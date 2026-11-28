@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 import shutil
 import time
@@ -552,6 +553,38 @@ KD_CHUNK_DEFAULT = 512
 #: in whether or not the probe is on, so a failed first step says whether the
 #: KD computation or the optimizer update exhausted the device.
 MEMORY_PROBE_ENV = "AADISTILL_MEMORY_PROBE_STEPS"
+#: EXECUTION-ONLY OPTIMIZER IMPLEMENTATION: ``0`` builds AdamW with ``foreach=False``, PyTorch's single-tensor
+#: implementation of the same update rule (the same hyperparameters, one group): it holds the temporaries of one
+#: parameter at a time, where the multi-tensor (foreach) path allocates, for instance, one copy of every second
+#: moment at once in its ``_foreach_sqrt``. ``1`` forces ``foreach=True``. Unset (the default) passes nothing, so
+#: PyTorch chooses as before. Never in the config or its hash; when set, the resolved value is logged
+#: (``execution_options``) and in `Trainer.execution_record`. No bitwise equality with the other path is claimed on
+#: CUDA; on CPU the two are compared in tests/training/test_train.py.
+OPTIMIZER_FOREACH_ENV = "AADISTILL_OPTIMIZER_FOREACH"
+#: The CUDA caching allocator's own setting, recorded beside it when the process runs with one.
+CUDA_ALLOC_CONF_ENV = "PYTORCH_CUDA_ALLOC_CONF"
+
+
+def optimizer_foreach() -> bool | None:
+    """`OPTIMIZER_FOREACH_ENV` as AdamW's ``foreach`` argument: None when unset (nothing passed)."""
+    v = os.environ.get(OPTIMIZER_FOREACH_ENV, "").strip()
+    if not v:
+        return None
+    if v in ("0", "1"):
+        return v == "1"
+    raise ValueError(f"{OPTIMIZER_FOREACH_ENV}={v!r}: expected 0 or 1")
+
+
+def execution_options(opt=None) -> dict:
+    """The execution-only options this process runs with (`OPTIMIZER_FOREACH_ENV`, `CUDA_ALLOC_CONF_ENV`), as
+    resolved -- ``foreach`` read off the constructed optimizer; empty when neither is set."""
+    out: dict = {}
+    if optimizer_foreach() is not None:
+        out["optimizer_foreach"] = (opt.defaults.get("foreach") if opt is not None else optimizer_foreach())
+        out["optimizer_foreach_source"] = OPTIMIZER_FOREACH_ENV
+    if os.environ.get(CUDA_ALLOC_CONF_ENV):
+        out["cuda_alloc_conf"] = os.environ[CUDA_ALLOC_CONF_ENV]
+    return out
 #: The phases a step runs, in order: each micro-batch's forwards and losses
 #: (student, teacher and the KD/CE reduction), its backward; then, only on a
 #: step the extra stream joins, that stream's forwards and backwards
@@ -877,12 +910,14 @@ class Trainer:
         # before Experiment 3, so A2 differs from A1 only by the adapter itself.
         self.params = [p for _, p in self.student.named_parameters() if p.requires_grad]
         opt_cfg = cfg["optim"]
+        foreach = optimizer_foreach()           #: execution only; unset passes nothing (OPTIMIZER_FOREACH_ENV)
         self.opt = OPTIMIZER_CLASS(
             self.params,
             lr=opt_cfg["lr"],
             betas=tuple(opt_cfg["betas"]),
             eps=opt_cfg["eps"],
             weight_decay=opt_cfg["weight_decay"],
+            **({} if foreach is None else {"foreach": foreach}),
         )
 
         # Block tuples are (ids, loss_mask), (ids, loss_mask, content_mask) or,
@@ -1593,6 +1628,8 @@ class Trainer:
             "step_at_record": int(self.step),
             "consumed_blocks_at_record": int(self.consumed_blocks()),
             "trainable_params": int(self.freeze_report["trainable_params"]),
+            # execution-only options, only when set (OPTIMIZER_FOREACH_ENV, CUDA_ALLOC_CONF_ENV)
+            **execution_options(self.opt),
         }
 
     def save_checkpoint(self) -> Path:
@@ -1709,6 +1746,9 @@ class Trainer:
         block_len = int(self.train_ids.shape[1])
         eval_blocks = iv["eval_blocks"] or None
         t_start = time.time()
+        opts = execution_options(self.opt)
+        if opts:                                  #: every start, a resumed one too
+            self.logger.log("execution_options", step=int(self.step), **opts)
 
         if self.step == 0:
             self.logger.log(

@@ -1,0 +1,19 @@
+{
+ "schema": "aadistill.dmr1.execution/v1",
+ "rule": "execution-only options per arm: the trainer process's environment after a MEASURED out-of-memory error, within the design's training.memory.on_oom. plan.py carries an arm's entry into its training plan (execution, with this file's sha256), so the session's one-use authorization binds it; single_operator_budget.train_driver.train_unit sets it for the trainer process only and restores it after (the evaluation's engines keep their environment); trainer_env accepts only single_operator_budget.train_driver.TRAINER_ENV_KEYS. Never in a unit's config or its hash: the recipe, data, steps, sequence length, effective batch size, attention and loss are SOB1's depth recipe unchanged",
+ "arms": {
+  "depth_merge_split": {
+   "trainer_env": {
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+    "AADISTILL_OPTIMIZER_FOREACH": "0"
+   },
+   "deviation": "the design's training.memory.on_oom, optimizer-step branch, both of its protocol-neutral steps at once: the CUDA caching allocator's expandable segments, and AdamW's single-tensor implementation (foreach=False: the same update rule, hyperparameters and one parameter group; it holds one parameter's temporaries at a time, not one copy of every second moment). Recorded as a deviation of execution, not of the recipe. Authorized kinds of measure (maintainer, 2026-11-29): allocator settings, KD chunking or less optimizer temporary memory; never a shorter context, less data or fewer steps, another effective batch size, attention or loss. No bitwise equality with the multi-tensor path is claimed on CUDA (on CPU they are equal: tests/training/test_train.py::test_the_optimizer_foreach_option_is_execution_only); flash-attention backward is already non-deterministic, so neither run would be bitwise reproducible",
+   "evidence": {
+    "run": "dmr1_split_train_20261128_180923",
+    "record": "logs/stages/stage-1/depth_merge/runs/dmr1_split_train_20261128_180923/evidence/depth_merge_split-s20260726/train/train_log.jsonl (memory_probe step 1, memory_oom step 2)",
+    "measured": "one L40S (44.39 GiB). Step 1: 22.60 GiB allocated after the gradient clip; the optimizer step peaked at 43.01 GiB allocated (36.19 GiB resident after it: fp32 weights, gradients, AdamW's two moments, the bf16 teacher; about 6.8 GiB of multi-tensor temporaries), 43.48 GiB reserved, 0.40 GiB free. Step 2: forward and backward completed with AdamW's moments resident; out of memory in the optimizer step (torch.optim.adam._multi_tensor_adam, _foreach_sqrt: 96 MiB asked, 0.03 GiB free, 43.85 GiB reserved, 36.20 GiB allocated before it)",
+    "why_both": "the optimizer step's peak is the same at every step (about 36.2 GiB resident + 6.8 GiB of temporaries = 43.0 GiB, under 1 GiB below what the device can give), so the allocator setting alone would remove fragmentation but leave that margin for 9,701 steps; the single-tensor implementation removes the temporaries, so the step's peak becomes forward/backward's (estimated 36.2 GiB resident + step 1's 5.4 GiB rise = about 41.6 GiB; step 2's forward and backward completed)"
+   }
+  }
+ }
+}

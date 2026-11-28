@@ -192,7 +192,9 @@ def test_a_complete_v1new_session_closes_complete_with_its_one_final_kept_on_the
     """The closeout's real entry (`session.completion` -> `completion.session` and `launch.retain` ->
     `common.final_placement`) bound to v1-new's REAL design: the real training driver (SOB1's stand-in trainer and
     engine, the relay faked) leaves one final and both modes' sets, the completion is COMPLETE, and the final is
-    checked where the design places it -- on the relay, by LFS sha256 -- with nothing fetched to the dev box."""
+    checked where the design places it -- on the relay, by LFS sha256 -- with nothing fetched to the dev box. The
+    plan's execution-only trainer environment (`execution.json`, after attempt 1's measured OOM) reaches the trainer
+    process and nothing after it."""
     import importlib
     RT = importlib.import_module("stages.depth_recurrence.tests.test_depth_recurrence")
     RT._eval_set_or_skip()
@@ -208,9 +210,28 @@ def test_a_complete_v1new_session_closes_complete_with_its_one_final_kept_on_the
     monkeypatch.setattr(R, "run_online", relay)
     fetched = []
     monkeypatch.setattr(R, "get", lambda *a, **k: fetched.append(a) or {"error": "nothing may be fetched"})
+    import os
+    from stages.single_operator_budget import train_driver as SD
+    from stages.single_operator_budget.tests import test_single_operator_budget as T
+    env_seen, real_trainer = [], T._trainer
+
+    def trainer(trained):
+        inner = real_trainer(trained)
+
+        def train(*a, **k):
+            env_seen.append({x: os.environ.get(x) for x in SD.TRAINER_ENV_KEYS})
+            return inner(*a, **k)
+        return train
+    monkeypatch.setattr(T, "_trainer", trainer)
+    for x in SD.TRAINER_ENV_KEYS:
+        monkeypatch.delenv(x, raising=False)
     root = tmp_path / "root"
     q, _ = split_init_record(root)
     plan = PL.derive(arm, q, root=root)
+    assert plan["execution"]["trainer_env"] == {"PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+                                                "AADISTILL_OPTIMIZER_FOREACH": "0"}
+    assert plan["execution"]["source"]["sha256"] == sha(PL.EXECUTION)
+    assert "execution" not in json.loads((DC.LOGS / "plans/training_plan_depth_merge.json").read_text())
     for u in plan["units"]:
         u["config"]["out_dir"] = str(tmp_path / "pod" / u["unit"] / "train")
         u["config"]["student_path"] = str(tmp_path / "pod" / "init" / arm)
@@ -219,6 +240,11 @@ def test_a_complete_v1new_session_closes_complete_with_its_one_final_kept_on_the
     got = RT._run(tmp_path, monkeypatch, arm, out)
     assert got["rc"] == 0 and got["units"]["terminal"] == "ALL_DONE", got["units"].get("error")
     assert got["trained"] == [20260726]
+    assert env_seen == [plan["execution"]["trainer_env"]]           #: the trainer process had it ...
+    assert all(os.environ.get(x) is None for x in SD.TRAINER_ENV_KEYS)  #: ... and nothing after it
+    assert got["units"]["units"][f"{arm}-s20260726"]["trainer_env"] == plan["execution"]["trainer_env"]
+    with pytest.raises(SD.DriverError):
+        SD.trainer_env({"execution": {"trainer_env": {"CUDA_VISIBLE_DEVICES": "1"}}})
     before = DC.bind_for(arm)
     try:
         assert C.final_placement(arm) == "relay"

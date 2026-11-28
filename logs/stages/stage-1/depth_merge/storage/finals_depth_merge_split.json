@@ -1,0 +1,14 @@
+{
+ "schema": "aadistill.stage1.single_operator_budget.local/v1",
+ "store": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
+ "products": {},
+ "status": "INCOMPLETE",
+ "missing": {
+  "depth_merge_split-s20260726/final": "no verified final record with its files in the secured evidence"
+ },
+ "expected_products": [
+  "depth_merge_split-s20260726/final"
+ ],
+ "last_run": "dmr1_split_train_20261128_180923",
+ "checked_utc": "2026-11-28T18:25:36Z"
+}

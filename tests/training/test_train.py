@@ -656,6 +656,41 @@ def test_truncation_defaults_off_so_logged_configs_keep_their_path(tmp_path):
         toy_cfg(tmp_path, batch={"truncate_padding": "yes"})
 
 
+def test_the_optimizer_foreach_option_is_execution_only(tmp_path, monkeypatch):
+    """`AADISTILL_OPTIMIZER_FOREACH` chooses AdamW's implementation and nothing else: unset passes nothing (PyTorch's
+    choice, the trainer as before, nothing recorded); 0 and 1 build the single-tensor and multi-tensor paths, which on
+    CPU give the same losses, gradient norms and weights (decoupled weight decay on); the resolved value is logged at
+    every start and in the execution record, with the allocator setting; any other value refuses."""
+    from aadistill.training import train as T
+    loss, optim = {"ce_weight": 0.5, "kd_weight": 1.0, "kd_scope": "all"}, {"weight_decay": 0.01}
+    monkeypatch.delenv(T.OPTIMIZER_FOREACH_ENV, raising=False)
+    monkeypatch.delenv(T.CUDA_ALLOC_CONF_ENV, raising=False)
+    plain = Trainer(toy_cfg(tmp_path / "u", loss=loss, optim=optim), tiny_model(1), toy_blocks(), teacher=tiny_model(2),
+                    device="cpu")
+    assert plain.opt.defaults["foreach"] is None and T.execution_options(plain.opt) == {}
+    assert not {"optimizer_foreach", "cuda_alloc_conf"} & set(plain.execution_record())
+    runs = {}
+    for v in ("0", "1"):
+        monkeypatch.setenv(T.OPTIMIZER_FOREACH_ENV, v)
+        monkeypatch.setenv(T.CUDA_ALLOC_CONF_ENV, "expandable_segments:True")
+        t = Trainer(toy_cfg(tmp_path / v, loss=loss, optim=optim), tiny_model(1), toy_blocks(), teacher=tiny_model(2),
+                    device="cpu")
+        assert t.opt.defaults["foreach"] is (v == "1")
+        rec = t.execution_record()
+        assert rec["optimizer_foreach"] is (v == "1") and rec["cuda_alloc_conf"] == "expandable_segments:True"
+        t.run()
+        rows = [json.loads(x) for x in (tmp_path / v / "run" / "train_log.jsonl").read_text().splitlines()]
+        opts = [r for r in rows if r["event"] == "execution_options"]
+        assert len(opts) == 1 and opts[0]["optimizer_foreach"] is (v == "1") and opts[0]["step"] == 0
+        runs[v] = ([(r["loss"], r["grad_norm"]) for r in rows if r["event"] == "train_step"],
+                   [q.detach().clone() for q in t.params])
+    assert runs["0"][0] and runs["0"][0] == runs["1"][0]
+    assert all(torch.equal(a, b) for a, b in zip(runs["0"][1], runs["1"][1]))
+    monkeypatch.setenv(T.OPTIMIZER_FOREACH_ENV, "no")
+    with pytest.raises(ValueError):
+        Trainer(toy_cfg(tmp_path / "bad", loss=loss), tiny_model(1), toy_blocks(), teacher=tiny_model(2), device="cpu")
+
+
 def test_the_memory_probe_logs_every_phase_and_changes_nothing(tmp_path, monkeypatch):
     """`AADISTILL_MEMORY_PROBE_STEPS` is execution only: the probed run's steps equal an unprobed one's, and on CPU
     the probe logs its phases (no device figures); an out-of-memory error is logged with the phase it was raised in."""

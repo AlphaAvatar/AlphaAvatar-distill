@@ -60,6 +60,22 @@ class DriverError(RuntimeError):
     pass
 
 
+#: the environment a plan may set for its TRAINER process only (``plan["execution"]["trainer_env"]``, e.g.
+#: `depth_merge.plan.execution_of`): the CUDA allocator's setting and AdamW's implementation
+#: (`aadistill.training.train.OPTIMIZER_FOREACH_ENV`), the protocol-neutral memory measures a design's
+#: ``training.memory.on_oom`` registers. Execution only: never in a unit's config or its hash. Anything else refuses.
+TRAINER_ENV_KEYS = ("PYTORCH_CUDA_ALLOC_CONF", "AADISTILL_OPTIMIZER_FOREACH")
+
+
+def trainer_env(plan: dict | None) -> dict[str, str]:
+    """The plan's trainer environment (empty without one), refusing a key outside `TRAINER_ENV_KEYS`."""
+    env = ((plan or {}).get("execution") or {}).get("trainer_env") or {}
+    bad = sorted(set(env) - set(TRAINER_ENV_KEYS))
+    if bad:
+        raise DriverError(f"the plan's trainer environment names {bad}, outside {list(TRAINER_ENV_KEYS)}")
+    return {k: str(v) for k, v in env.items()}
+
+
 def modes_of(u: dict) -> list[str]:
     """The plan's evaluations of a unit as the design's modes (by directory), refusing any other."""
     from stages.single_operator_budget import common as C
@@ -92,10 +108,12 @@ def final_here(out_dir: Path, cfg: dict, steps: int) -> Path | None:
 
 
 def train_unit(u: dict, row: dict, ev_unit: Path, out_dir: Path, unit_prefix: str, dur: dict, a, snap: Path,
-               mark, save, stage_init=None) -> Path:
+               mark, save, stage_init=None, env: dict[str, str] | None = None) -> Path:
     """Step 3 of the module docstring; returns the final model directory. ``stage_init(u, dur)`` places the unit's
     initialization at its student path when it is not there (`teacher_parent_initialization.train_driver.fetch_init`
-    by default; another study binding this chain passes its own, e.g. one that also writes an execution config)."""
+    by default; another study binding this chain passes its own, e.g. one that also writes an execution config).
+    ``env`` (`trainer_env`) is set for the trainer process only and restored after it, so the evaluation's engines
+    run in the environment they always had."""
     from stages.teacher_modes import a1_units as AU
     from stages.teacher_modes import packed_training_plan as PTP
     from stages.teacher_modes import training_plan as TP
@@ -133,11 +151,21 @@ def train_unit(u: dict, row: dict, ev_unit: Path, out_dir: Path, unit_prefix: st
     #: execution only: the trainer logs each phase's memory for its first steps (`memory_probe`) and the phase of an
     #: out-of-memory error (`memory_oom`); the probed steps are formal training steps and stay in the run
     os.environ["AADISTILL_MEMORY_PROBE_STEPS"] = str(int(dur.get("memory_probe_steps") or 0))
+    env = dict(env or {})
+    if env:
+        row["trainer_env"] = env
+    saved = {k: os.environ.get(k) for k in env}
+    os.environ.update(env)
     try:
         rc = AU.train(cfg_path, resume=resume, deadline_s=row["training_deadline"]["seconds"],
                       log=out_dir / "train_stdout.log")
     finally:
         mirror.close()
+        for k, v in saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
     row.update(train_rc=rc, train_seconds=round(time.time() - t0, 1), telemetry=AU.train_telemetry(out_dir),
                memory=TD.memory_telemetry(out_dir))
     save()
@@ -264,7 +292,8 @@ def run_unit(u: dict, *, out: Path, record: dict, dur: dict, prefix_root: str, s
         row["state_at_start"] = "final_on_pod" if model is not None else "train"
         save()
         if model is None:
-            model = train_unit(u, row, ev_unit, out_dir, unit_prefix, dur, a, snap, mark, save, stage_init)
+            model = train_unit(u, row, ev_unit, out_dir, unit_prefix, dur, a, snap, mark, save, stage_init,
+                               env=trainer_env(plan))
         secure_final(name, model, out_dir, cfg, ev_unit, unit_prefix, dur, row)
     else:
         row["state_at_start"] = "final_durable"

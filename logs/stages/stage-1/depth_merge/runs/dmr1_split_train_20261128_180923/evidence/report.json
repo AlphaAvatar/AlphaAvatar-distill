@@ -1,0 +1,226 @@
+{
+ "schema": "aadistill.dmr1.train_units/v1",
+ "started_utc": "2026-11-28T18:21:26Z",
+ "attempt": "dmr1_split_train_20261128_180923",
+ "units": {
+  "depth_merge_split-s20260726": {
+   "pending_removals_at_takeover": {
+    "freed": [],
+    "freed_bytes": 0,
+    "pending": [],
+    "utc": "2026-11-28T18:21:26Z"
+   },
+   "at_start": {
+    "final": null,
+    "final_problems": [
+     "depth_merge_split-s20260726: no final.json (no final weights secured)"
+    ],
+    "sets": {
+     "H-T": {
+      "complete": false,
+      "problems": {
+       "coverage": [
+        "fluid_reasoning_720__dev_v1: no generations",
+        "stage3_capability_846__math_verified: no generations",
+        "stage3_capability_846__gsm8k: no generations",
+        "stage3_capability_846__multihop: no generations",
+        "stage3_capability_846__rag: no generations",
+        "stage3_capability_846__answerability_paired: no generations",
+        "stage3_capability_846__safety_paired: no generations",
+        "stage3_capability_846__knowledge: no generations",
+        "stage3_capability_846__eval_behavior_v0: no generations",
+        "stage3_legacy_150__items: no generations"
+       ],
+       "formal_report": [
+        "not scorable: units without generations"
+       ],
+       "model_identity": [
+        "depth_merge_split_s20260726 has no verified final weights in /workspace/aad/artifacts/audit/dmr1_depth_merge/dmr1_split_train_20261128_180923"
+       ]
+      }
+     },
+     "H-N": {
+      "complete": false,
+      "problems": {
+       "coverage": [
+        "fluid_reasoning_720__dev_v1: no generations",
+        "stage3_capability_846__math_verified: no generations",
+        "stage3_capability_846__gsm8k: no generations",
+        "stage3_capability_846__multihop: no generations",
+        "stage3_capability_846__rag: no generations",
+        "stage3_capability_846__answerability_paired: no generations",
+        "stage3_capability_846__safety_paired: no generations",
+        "stage3_capability_846__knowledge: no generations",
+        "stage3_capability_846__eval_behavior_v0: no generations",
+        "stage3_legacy_150__items: no generations"
+       ],
+       "formal_report": [
+        "not scorable: units without generations"
+       ],
+       "model_identity": [
+        "depth_merge_split_s20260726 has no verified final weights in /workspace/aad/artifacts/audit/dmr1_depth_merge/dmr1_split_train_20261128_180923"
+       ]
+      }
+     }
+    }
+   },
+   "state_at_start": "train",
+   "init": {
+    "path": "/workspace/depth_merge/init/depth_merge_split",
+    "from": "AlphaAvatar/aadistill-artifacts:durable/stage1_depth_merge/depth_merge_split/init/7542805090724169/init",
+    "utc": "2026-11-28T18:21:48Z"
+   },
+   "admitted_utc": "2026-11-28T18:21:55Z",
+   "training_deadline": {
+    "seconds": 75960.0,
+    "session_deadline_utc": "2026-11-30T02:02:04Z",
+    "reserve_seconds": 17606.2,
+    "session_left_after_reserve_s": 96402.0,
+    "rule": "min(the unit's deadline, the session's hard deadline - now - the floor-rate copy of one save point and the final - the closeout reserve)"
+   },
+   "train_rc": 1,
+   "train_seconds": 102.5,
+   "telemetry": {
+    "logged_steps": 0,
+    "median_seconds_per_step": null,
+    "p95_seconds_per_step": null,
+    "kd_positions_per_step_median": null,
+    "peak_gpu_mem_gb": null,
+    "peak_gpu_mem_reserved_gb": null,
+    "save_points": [],
+    "resumed_at": [],
+    "context_strategies": []
+   },
+   "memory": {
+    "probes": [
+     {
+      "step": 1,
+      "peak_allocated_gib": 43.014,
+      "peak_reserved_gib": 43.48,
+      "min_device_free_gib": 0.398,
+      "device_total_gib": 44.394,
+      "phases": [
+       {
+        "after": "forward_loss",
+        "micro": 0,
+        "allocated_gib": 17.405,
+        "peak_allocated_gib": 21.186,
+        "reserved_gib": 22.281,
+        "peak_reserved_gib": 22.281,
+        "device_free_gib": 21.607,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 0,
+        "allocated_gib": 22.759,
+        "peak_allocated_gib": 24.343,
+        "reserved_gib": 25.066,
+        "peak_reserved_gib": 25.066,
+        "device_free_gib": 18.812,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "forward_loss",
+        "micro": 1,
+        "allocated_gib": 24.217,
+        "peak_allocated_gib": 27.97,
+        "reserved_gib": 29.404,
+        "peak_reserved_gib": 29.404,
+        "device_free_gib": 14.474,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 1,
+        "allocated_gib": 22.759,
+        "peak_allocated_gib": 27.97,
+        "reserved_gib": 30.277,
+        "peak_reserved_gib": 30.277,
+        "device_free_gib": 13.601,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "clip",
+        "micro": null,
+        "allocated_gib": 22.603,
+        "peak_allocated_gib": 27.97,
+        "reserved_gib": 30.277,
+        "peak_reserved_gib": 30.277,
+        "device_free_gib": 13.601,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "optimizer_step",
+        "micro": null,
+        "allocated_gib": 36.193,
+        "peak_allocated_gib": 43.014,
+        "reserved_gib": 43.48,
+        "peak_reserved_gib": 43.48,
+        "device_free_gib": 0.398,
+        "device_total_gib": 44.394
+       }
+      ]
+     }
+    ],
+    "oom": [
+     {
+      "time": "2026-11-28T18:23:37+00:00",
+      "step": 2,
+      "phase_in_progress": "optimizer_step",
+      "last_completed_phase": "clip",
+      "allocated_gib": 36.198,
+      "peak_allocated_gib": 43.014,
+      "reserved_gib": 43.846,
+      "peak_reserved_gib": 43.861,
+      "device_free_gib": 0.033,
+      "device_total_gib": 44.394
+     }
+    ],
+    "oom_phase": "optimizer_step"
+   }
+  }
+ },
+ "vllm_plugin_on_pythonpath": false,
+ "authorization": "stage1.depth_merge.dmr1_split_train_20261128_180923",
+ "authorized_plan": {
+  "problems": [],
+  "plan": "/workspace/aad/logs/stages/stage-1/depth_merge/plans/training_plan_depth_merge_split.json",
+  "arm": "depth_merge_split"
+ },
+ "plan": "/workspace/aad/logs/stages/stage-1/depth_merge/plans/training_plan_depth_merge_split.json",
+ "plan_sha256": "b1906b5d1f21de1c333072504244542b2155bf5b78a261e52db8723f40f8146b",
+ "arm": "depth_merge_split",
+ "prefix_root": "durable/stage1_depth_merge",
+ "durability": {
+  "listing_attempts": 5,
+  "listing_wait_seconds": 60,
+  "listing_timeout_seconds": 600,
+  "handoff_attempts": 4,
+  "handoff_wait_seconds": 120,
+  "upload_floor_bytes_per_second": 120000000.0,
+  "download_floor_bytes_per_second": 2600000.0,
+  "transfer_margin": 1.25,
+  "closeout_reserve_seconds": 1800,
+  "memory_probe_steps": 4,
+  "basis": "TPI1's 20 save points and finals: uploads 121-161 MB/s; verifying downloads 128-386 MB/s, with an episode of 2.6-4.6 MB/s on the private-repo download path (2026-11-17/18). A 2B save point is 20.9-22.6 GB, so a floor-rate verify takes up to 2.4 h: copies get their time from their bytes, and a session stops training early enough to secure its last save point and the final before its hard deadline",
+  "rules": [
+   "an unreadable relay listing is retried and never read as empty: a unit goes back to step 0 only when a listing that WAS read holds no save point (train_driver.restore_savepoint)",
+   "weights uploaded and verified are never sent again: only their record's publication (the handoff) is retried (SavepointMirror.mirror_once, hand_off_with_retries)",
+   "a save point is retired only after the next one hands off; save points only after the final hands off"
+  ]
+ },
+ "recurrent": false,
+ "tokenizer": {
+  "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+  "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+  "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+  "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+ },
+ "error": {
+  "error": "DriverError('depth_merge_split-s20260726: training exited 1 (out of memory in optimizer_step)')",
+  "traceback": "Traceback (most recent call last):\n  File \"/workspace/aad/scripts/stages/stage-1/depth_merge/train_driver.py\", line 207, in main\n    SD.run_unit(u, out=out, record=record, dur=dur, prefix_root=prefix_root, snap=snap, a=a, attempt=attempt,\n  File \"/workspace/aad/scripts/stages/stage-1/single_operator_budget/train_driver.py\", line 267, in run_unit\n    model = train_unit(u, row, ev_unit, out_dir, unit_prefix, dur, a, snap, mark, save, stage_init)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/aad/scripts/stages/stage-1/single_operator_budget/train_driver.py\", line 147, in train_unit\n    raise DriverError(f\"{name}: training exited {rc} (\"\nstages.single_operator_budget.train_driver.DriverError: depth_merge_split-s20260726: training exited 1 (out of memory in optimizer_step)\n"
+ },
+ "finished_utc": "2026-11-28T18:23:38Z",
+ "terminal": "RUN_FAILED"
+}

@@ -2870,7 +2870,13 @@ ROUNDS: tuple[tuple[str, str, dict[str, str]], ...] = (
             "both decoders without their heads, no graph) and `execution_record` names it. Never in a training step, "
             "never in a loss; without the key the trainer is the one before. tests/training/test_hidden_state.py "
             "(the probe's arithmetic against the plain formulas; identical losses, gradients, weights and RNG state "
-            "with and without it; its refusals).",
+            "with and without it; its refusals). EXECUTION-ONLY AdamW implementation (DMR1 v1-new, 2026-11-28, "
+            "after a measured L40S OOM in the multi-tensor optimizer step): `OPTIMIZER_FOREACH_ENV` "
+            "(`AADISTILL_OPTIMIZER_FOREACH`) = 0 / 1 passes foreach=False / True to AdamW; unset passes nothing, so the "
+            "construction is the one before; when set, `execution_options` (with `PYTORCH_CUDA_ALLOC_CONF`) is logged "
+            "at every start and added to `execution_record`. Never in the config or its hash. "
+            "tests/training/test_train.py::test_the_optimizer_foreach_option_is_execution_only (CPU: both paths "
+            "equal in losses, gradient norms and weights).",
         "src/aadistill/initialization/planning/layer_merge.py":
             "NEW FUNCTION `groups_from_kept_blocks(n_root, kept, *, separate_run_min=None)` (DMR1 v1-new, maintainer "
             "2026-11-28): the student's layer groups from a kept-block mapping -- each kept block with its run of "

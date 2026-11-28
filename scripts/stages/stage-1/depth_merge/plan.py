@@ -40,6 +40,11 @@ for _p in ("src", "scripts", "scripts/stages/stage-1"):
 from stages.depth_merge import common as DC  # noqa: E402
 
 SCHEMA = "aadistill.dmr1.training_plan/v1"
+#: execution-only options per arm (the trainer's environment after a measured out-of-memory error, within the
+#: design's ``training.memory.on_oom``): carried into the arm's plan (`execution_of`), so the session's authorization
+#: binds them, and applied to the trainer process only (`single_operator_budget.train_driver.trainer_env`). Never in
+#: a unit's config or its hash; an arm without an entry gets no ``execution`` key, its plan as before.
+EXECUTION = REPO / "configs/stages/stage-1/depth_merge/execution.json"
 UNITS_DIR = "units"
 
 
@@ -120,6 +125,25 @@ def init_problems(arm: str, rec: dict, rec_path: str, root: Path = REPO) -> list
         return bad
     from stages.depth_recurrence import schedule as SCH
     return SCH.init_record_problems(rec, arm=arm, root=root)
+
+
+def execution_of(arm: str) -> dict | None:
+    """``arm``'s entry of `EXECUTION` as the plan carries it (None without one), its keys checked against the
+    trainer environment the driver accepts."""
+    from stages.single_operator_budget.train_driver import TRAINER_ENV_KEYS
+    if not EXECUTION.is_file():
+        return None
+    ent = (json.loads(EXECUTION.read_text()).get("arms") or {}).get(arm)
+    if not ent:
+        return None
+    env = ent.get("trainer_env") or {}
+    bad = sorted(set(env) - set(TRAINER_ENV_KEYS))
+    if not env or bad:
+        raise PlanError(f"{EXECUTION.relative_to(REPO)} :: {arm}: trainer_env {sorted(env)} (allowed "
+                        f"{list(TRAINER_ENV_KEYS)})")
+    return {"source": {"path": str(EXECUTION.relative_to(REPO)), "sha256": sha256_file(EXECUTION)},
+            "trainer_env": {k: str(v) for k, v in env.items()}, "deviation": ent["deviation"],
+            "evidence": ent["evidence"]}
 
 
 def derive(arm: str, init_record: Path, root: Path = REPO) -> dict:
@@ -209,6 +233,7 @@ def derive(arm: str, init_record: Path, root: Path = REPO) -> dict:
                 "checkpoint_policy": src["checkpoint_policy"], "units": units, "derivation_checks": checks,
                 **({"seed_policy": policy} if policy else {}),
                 **({"engine_validation": engine_validation(d, arm)} if engine_validation(d, arm) else {}),
+                **({"execution": execution_of(arm)} if execution_of(arm) else {}),
                 "authorizes": "nothing"}
     finally:
         SC.restore(before)
