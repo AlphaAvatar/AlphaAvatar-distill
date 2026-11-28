@@ -68,7 +68,7 @@ def sequence(root: Path = REPO, arm: str = "depth_merge") -> dict:
     add("build closeout: its evidence archive", archive)
     for t in rot["trace"]:
         #: SOB1's depth units ARE this arm's units outside the declared fields (plan.py): the same rotation
-        steps.append({"step": "training: " + t["step"].replace(DC.SOB1_DEPTH, "depth_merge"),
+        steps.append({"step": "training: " + t["step"].replace(DC.SOB1_DEPTH, arm),
                       "net_bytes": build + archive + t["net_bytes"],
                       "net_gib": round((build + archive + t["net_bytes"]) / GIB, 2)})
     net = build + archive + rot["end_bytes"]

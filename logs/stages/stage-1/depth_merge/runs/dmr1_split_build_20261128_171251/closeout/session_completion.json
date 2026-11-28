@@ -1,0 +1,12 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "dmr1_split_build_20261128_171251",
+ "kind": "dmr1_split_build",
+ "arm": null,
+ "scr": "/home/ecs-user/aad-artifacts/stage1_depth_merge/dmr1_split_build_20261128_171251",
+ "init_record": "/home/ecs-user/aad-artifacts/stage1_depth_merge/dmr1_split_build_20261128_171251/store/out/depth_merge_split/init_record.json",
+ "build_arm": "depth_merge_split",
+ "status": "COMPLETE",
+ "unfinished": {},
+ "checked_utc": "2026-11-28T18:06:04Z"
+}
