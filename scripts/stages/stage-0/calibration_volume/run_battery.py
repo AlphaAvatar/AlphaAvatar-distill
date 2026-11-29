@@ -391,15 +391,15 @@ def main(argv=None) -> int:
     from aadistill.evaluation import degeneration
     from aadistill.evaluation.behavior import split_generation, template_opens_think
     from aadistill.infrastructure.env import library_versions
-    from shared.evaluation.uncapped_eval import (SAMPLING, engine_config,
+    from shared.evaluation.uncapped_eval import (SAMPLING, engine_config, model_config,
                                                  resolve_context, resolve_stop_ids,
                                                  tokenizer_files_sha256)
-    from transformers import AutoConfig, AutoTokenizer
+    from transformers import AutoTokenizer
     from vllm import LLM, SamplingParams
 
     rev = {"revision": args.revision} if args.revision else {}
     tok = AutoTokenizer.from_pretrained(args.model, **rev)
-    cfg = AutoConfig.from_pretrained(args.model, **rev)
+    cfg = model_config(args.model, **rev)
     ctx_info = resolve_context(cfg, None, args.trained_context)
     if args.diagnostic_context_cap and args.diagnostic_context_cap < ctx_info["resolved_context"]:
         ctx_info = {**ctx_info, "uncapped_context": ctx_info["resolved_context"],

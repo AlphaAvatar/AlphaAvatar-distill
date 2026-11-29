@@ -238,8 +238,11 @@ def problems(lineage: Mapping, *, kd_teacher: Mapping | None = None, loaded_teac
 
 
 def effective_config(model_dir) -> dict:
-    """The config a loader actually builds for ``model_dir`` (library defaults filled in), as a dict."""
+    """The config a loader actually builds for ``model_dir`` (library defaults filled in), as a dict. A custom model
+    family's config (`register_custom_model_families`, idempotent) reads as the trainer will load it."""
     from transformers import AutoConfig
+    from aadistill.initialization.adapters.families import register_custom_model_families
+    register_custom_model_families()
     return AutoConfig.from_pretrained(str(model_dir)).to_dict()
 
 

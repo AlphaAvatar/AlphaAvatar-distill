@@ -307,6 +307,13 @@ def unrolled_config_text(plan: dict) -> str:
     return json.dumps(cfg, indent=2, sort_keys=True) + "\n"
 
 
+def control_root(student: Path) -> Path:
+    """Where the control's weights are built: beside the staged init on the pod, OUTSIDE the session's evidence
+    directory, so no evidence poll or collector copies them (attempt 2 of V2-D pulled 8 GB of them to the dev box,
+    2026-11-29). `run` removes them when the check is done and records their sha256."""
+    return Path(student).resolve().parent / f".{Path(student).name}.engine_check_control"
+
+
 def unrolled_dir(student: Path, work: Path, plan: dict) -> Path:
     """The control (module docstring): the staged recurrent init's weights unrolled -- logical layer p a copy of block
     ``layer_to_block[p]``'s tensors, every other tensor as it is -- under `unrolled_config_text`, in ``work/control``."""
@@ -651,7 +658,7 @@ def run(plan: dict, student: Path, work: Path, vllm_python: str, train_python: s
         raise EngineCheckError(f"the pack on this pod is not the plan's: {bad}")
     prompts = {**INPUTS, "sequences": pack_prompts(plan["units"][0])}
     write_json(work / "prompts.json", prompts)
-    models = {"recurrent": Path(student), "control": unrolled_dir(Path(student), work, plan)}
+    models = {"recurrent": Path(student), "control": unrolled_dir(Path(student), control_root(student), plan)}
     me = str(Path(__file__).resolve())
     ctx = engine_context(plan)["max_model_len"]
     for name, d in models.items():
@@ -682,6 +689,11 @@ def run(plan: dict, student: Path, work: Path, vllm_python: str, train_python: s
                               **{f"vllm_{n}_engine_init": v["engine_init_seconds"] for n, v in vl.items()},
                               **{f"hf_{n}": h["seconds"] for n, h in hf.items()}},
            "hf_peak_allocated_gib": {n: h.get("peak_allocated_gib") for n, h in hf.items()}}
+    cw = models["control"] / "model.safetensors"
+    doc["control_weights"] = {"sha256": _sha(cw), "bytes": cw.stat().st_size, "built_at": str(models["control"]),
+                              "removed_after_the_check": True}
+    (work / "control_config.json").write_text((models["control"] / "config.json").read_text())
+    shutil.rmtree(control_root(student))
     write_json(work / "engine_check.json", doc)
     return doc
 

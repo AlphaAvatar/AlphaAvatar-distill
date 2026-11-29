@@ -700,6 +700,9 @@ def test_the_control_is_the_recurrent_model_unrolled_and_computes_the_same_logit
         a, b = m(x, use_cache=False).logits, u(x, use_cache=False).logits
         assert torch.allclose(a, b, atol=1e-5, rtol=1e-5)
         assert len(u(x, use_cache=True).past_key_values.layers) == len(SCHED)
+    #: the weights are built beside the staged init, outside the evidence directory a poll copies (attempt 2)
+    assert EC.control_root(Path("/workspace/depth_recurrence/init/depth_loop_kept")) == \
+        Path("/workspace/depth_recurrence/init/.depth_loop_kept.engine_check_control")
     #: the layers are independent copies, not one module: the unrolled model has a parameter set per logical layer
     assert len([n for n, _ in u.named_parameters() if n.startswith("model.layers.")]) == \
         len(SCHED) / (max(SCHED) + 1) * len([n for n, _ in m.named_parameters() if n.startswith("model.layers.")])

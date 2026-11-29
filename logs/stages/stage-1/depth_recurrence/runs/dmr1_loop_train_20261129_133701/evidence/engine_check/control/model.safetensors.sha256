@@ -1,0 +1,1 @@
+36650b8d224c41211bb9a3e768751e6740da79bc8bb9f9bc39ffcbd8451155da  engine_check/control/model.safetensors (8,044,982,080 B; the unrolled control's weights, removed on the pod after the check, 2026-11-29T14:15Z, so the teardown collector would not copy them)

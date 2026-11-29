@@ -72,6 +72,16 @@ def tokenizer_files_sha256(source: str) -> str | None:
     return hashlib.sha256(b"".join(p.read_bytes() for p in files)).hexdigest()
 
 
+def model_config(model, **kw):
+    """The model's Hugging Face config, a custom model family's included: its classes are registered first
+    (`register_custom_model_families`, idempotent). vLLM registers them too, through its general plugins, but only
+    once its engine is built -- after a runner has read the config. A stock model reads exactly as before."""
+    from transformers import AutoConfig
+    from aadistill.initialization.adapters.families import register_custom_model_families
+    register_custom_model_families()
+    return AutoConfig.from_pretrained(model, **kw)
+
+
 def resolve_context(cfg, override: int | None, trained_context: int | None) -> dict:
     """Resolve the effective context and return the derivation, not just a number.
 
@@ -287,7 +297,7 @@ def main() -> int:
 
     from aadistill.evaluation import degeneration  # noqa: E402
     from aadistill.infrastructure.env import library_versions  # noqa: E402
-    from transformers import AutoConfig, AutoTokenizer
+    from transformers import AutoTokenizer
     from vllm import LLM, SamplingParams
 
     from aadistill.evaluation.behavior import (  # noqa: E402
@@ -297,7 +307,7 @@ def main() -> int:
     rev = {"revision": args.revision} if args.revision else {}
     tok = AutoTokenizer.from_pretrained(args.tokenizer or args.model,
                                         **({} if args.tokenizer else rev))
-    cfg = AutoConfig.from_pretrained(args.model, **rev)
+    cfg = model_config(args.model, **rev)
     ctx_info = resolve_context(cfg, args.context_len, args.trained_context)
     ctx = ctx_info["resolved_context"]
     stop_ids = resolve_stop_ids(args.model, tok, cfg, args.revision)

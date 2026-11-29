@@ -750,7 +750,7 @@
  "counts": {
   "runs_legacy_v1": 41,
   "runs_current": 99,
-  "runs_unrecorded": 213,
+  "runs_unrecorded": 214,
   "legacy_components": 77,
   "by_experiment": {
    "c2_full_search_cuda": {
@@ -785,8 +785,8 @@
    },
    "depth_recurrence": {
     "recorded": 0,
-    "unrecorded": 1,
-    "total": 1
+    "unrecorded": 2,
+    "total": 2
    },
    "device_canary": {
     "recorded": 2,
@@ -3215,6 +3215,14 @@
    "root": "logs/stages/stage-1/depth_recurrence/runs/dmr1_loop_train_20261129_130930",
    "n_files": 15,
    "digest": "3db895f4d5752e7904509ef604dcbc8f346870e85b0bc238c0450e4a988f59e7",
+   "why": "no run manifest; its closeout states: INCOMPLETE"
+  },
+  {
+   "experiment_id": "depth_recurrence",
+   "run_id": "dmr1_loop_train_20261129_133701",
+   "root": "logs/stages/stage-1/depth_recurrence/runs/dmr1_loop_train_20261129_133701",
+   "n_files": 16,
+   "digest": "1671fb1279b4061a48593dfe34693e7f11a24fec07ec9a19972782a29cae8736",
    "why": "no run manifest; its closeout states: INCOMPLETE"
   },
   {
