@@ -206,14 +206,15 @@ def budget(v: Variant, kind: str, arm: str | None = None, *, snapshot: dict | No
         return {"kind": kind, "arm": arm, "closed": closed, "position": pos, "fundable": False,
                 "problems": [f"the {kind} kind is CLOSED"]}
     g = kind_grant(v, kind, dry_run=True)
+    scope = grant_scope_problems(v, kind, arm, g)
     k = session_terms(v, kind, arm, g)
     cap = k.get("per_session_hard_cap_usd")
     env = SE.envelope(st, g, REPO, kind)
     out = {"kind": kind, "arm": arm, "source": g["_source"], "status": g.get("status"),
            "expected_usd": k.get("expected_usd"), "hard_cap_usd": cap, "teardown_reserve_usd": g.get("teardown_reserve_usd"),
            "envelope": env, "position": pos}
-    out["problems"] = ([f"{g['_source']} names no cap for {kind}"] if cap is None else
-                       SE.funding_problems(float(cap), g, env, pos) + reserve_problems(float(cap), g, env, pos))
+    out["problems"] = scope + ([f"{g['_source']} names no cap for {kind}{f' {arm}' if arm else ''}"] if cap is None
+                               else SE.funding_problems(float(cap), g, env, pos) + reserve_problems(float(cap), g, env, pos))
     out["fundable"] = not out["problems"]
     return out
 
@@ -310,6 +311,52 @@ def arm_binding_problems(v: Variant, sc: dict, arm: str | None, root: Path = REP
         return [f"the plan for --arm {arm} is not on this tree: {exc}"]
     return [f"{k}: the artifact binds {sc.get(k)!r}, this launch runs {want[k]!r}"
             for k in ("arm", "plan", "plan_sha256", "init_record_sha256") if sc.get(k) != want[k]]
+
+
+def grant_scope_problems(v: Variant, kind: str, arm: str | None, g: dict, root: Path = REPO) -> list[str]:
+    """Why ``g`` (the grant that funds ``kind``) does not fund a session of ``arm`` as this tree would run it (empty
+    when it does): a grant of PART of its proposal (``arms_granted``) funds only those arms, and each arm it ``bound``
+    only with the plan, plan sha256 and init record the maintainer granted (`SE.write_grant`). A grant without either
+    restricts nothing."""
+    if kind not in v.train_kinds:
+        return []
+    granted, bound = g.get("arms_granted"), g.get("bound") or {}
+    if granted is None and not bound:
+        return []
+    try:
+        a = v.arm_of(kind, arm)
+    except SE.AuthorizationError as exc:
+        return [str(exc)]
+    if granted is not None and a not in granted:
+        return [f"{g.get('_source')} grants {kind} for {granted} only, not {a}"]
+    want = bound.get(a)
+    if want is None:
+        return [f"{g.get('_source')} binds no records for {a}"] if bound else []
+    try:
+        got = kind_conditions(v, kind, root, a)
+    except (OSError, KeyError, ValueError, SE.AuthorizationError) as exc:
+        return [f"the plan for {a} is not on this tree: {exc}"]
+    plan_order = None
+    try:
+        plan_order = json.loads((root / got["plan"]).read_text())["unit_order"]
+    except (OSError, KeyError, ValueError):
+        pass
+    got = {**got, "unit_order": plan_order}
+    return [f"{k}: the grant binds {want[k]!r}, this tree's {a} session would run {got.get(k)!r}"
+            for k in want if got.get(k) != want[k]]
+
+
+def grant_bindings(v: Variant, kind: str, arms: tuple[str, ...], root: Path = REPO) -> dict:
+    """What a grant of ``arms`` binds for each (`grant_scope_problems` enforces it): the plan, its sha256, the init
+    record's sha256 and the unit order, as this tree's `kind_conditions` give them."""
+    out = {}
+    for a in arms:
+        c = kind_conditions(v, kind, root, a)
+        plan = json.loads((root / c["plan"]).read_text())
+        out[a] = {"arm": a, "plan": c["plan"], "plan_sha256": c["plan_sha256"],
+                  "init_record_sha256": c["init_record_sha256"]}
+        out[a]["unit_order"] = plan["unit_order"]
+    return out
 
 
 def initialization_on_relay(arm: str) -> tuple[bool, str]:
@@ -679,6 +726,15 @@ def main(v: Variant, authorization: type, argv=None, *, description: str = "") -
         except SE.AuthorizationError as exc:
             print(f"REFUSED at $0: {exc}")
             return 11
+    if argv and argv[0] in ("issue", "launch") and kind in v.train_kinds:
+        try:
+            g0 = kind_grant(v, kind, dry_run="--dry-run" in argv)
+        except SE.AuthorizationError:
+            g0 = None                                   #: the issue path reports the missing grant itself
+        bad = grant_scope_problems(v, kind, arm, g0) if g0 else []
+        if bad:
+            print(f"REFUSED at $0: the grant does not fund this session: {bad}\nNo provider resource was created.")
+            return 11
     if argv and argv[0] == "launch" and kind in v.train_kinds:
         def val(flag):
             return argv[argv.index(flag) + 1] if flag in argv and argv.index(flag) + 1 < len(argv) else None
@@ -693,8 +749,16 @@ def main(v: Variant, authorization: type, argv=None, *, description: str = "") -
         ap = argparse.ArgumentParser(prog=f"{v.key} grant --kind {kind}")
         ap.add_argument("--decision", required=True)
         ap.add_argument("--granted-by", required=True)
+        ap.add_argument("--arms", default=None, help="comma-separated: grant only these arms of the proposal")
+        ap.add_argument("--project-cap-usd", type=float, default=None, help="the project cap the decision sets")
         a = ap.parse_args(argv[1:])
-        print(SE.write_grant(st, decision=a.decision, granted_by=a.granted_by, kind=kind))
+        arms = tuple(x for x in (a.arms or "").split(",") if x) or None
+        if arms:
+            for x in arms:
+                v.arm_of(kind, x)
+        print(SE.write_grant(st, decision=a.decision, granted_by=a.granted_by, kind=kind, arms=arms,
+                             project_cap_usd=a.project_cap_usd,
+                             bindings=grant_bindings(v, kind, arms) if arms else None))
         return 0
     if argv and argv[0] == "issue":
         from stages.reasoning_inheritance.layer_merge_launch import reserve_problems

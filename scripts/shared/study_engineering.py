@@ -923,10 +923,18 @@ def launch_main(study: Study, launch: Launch, argv=None, *, root: Path = REPO_RO
 
 # ---- the grant, written only from the maintainer's decision ---------------------------------------------------
 
-def write_grant(study: Study, *, decision: str, granted_by: str, root: Path = REPO_ROOT, kind: str | None = None) -> Path:
+def write_grant(study: Study, *, decision: str, granted_by: str, root: Path = REPO_ROOT, kind: str | None = None,
+                arms: tuple[str, ...] | None = None, project_cap_usd: float | None = None,
+                bindings: dict | None = None) -> Path:
     """The maintainer's grant from the study's proposal (or, with ``kind``, from that kind's own proposal into its own
     grant), unchanged but for the decision: run only on the maintainer's explicit approval, which `decision` quotes.
-    Binds the study identity at this commit."""
+    Binds the study identity at this commit.
+
+    When the maintainer grants PART of a proposal: ``arms`` keeps only those arms of every kind's ``per_arm`` (and of
+    ``terms``), the ceiling becoming their caps' sum and the per-session cap their largest; the proposal's
+    both-arm totals move under ``proposal_totals``. ``project_cap_usd`` is the project cap the decision sets (the
+    proposal's is kept as ``project_cap_before_usd``). ``bindings`` (arm -> the records that arm's sessions must bind,
+    by sha256) is recorded as ``bound``; the study's issuer and launcher enforce it."""
     root = Path(root)
     gpath, ppath = study.grant_of(kind)
     prop, dest = root / ppath, root / gpath
@@ -943,6 +951,25 @@ def write_grant(study: Study, *, decision: str, granted_by: str, root: Path = RE
     #: the proposal's own "funds nothing" notes describe the proposal, not the grant
     for k in ("authorizes", "_application", "to_grant"):
         doc.pop(k, None)
+    if arms:
+        for k, v in (doc.get("kinds") or {}).items():
+            per = v.get("per_arm") if isinstance(v, dict) else None
+            if not per or set(arms) - set(per):
+                raise AuthorizationError(f"{ppath} :: kinds.{k} proposes arms {sorted(per or {})}, not {sorted(arms)}")
+            v["per_arm"] = {a: per[a] for a in arms}
+        caps = [float(v["per_arm"][a]["per_session_hard_cap_usd"]) for v in doc["kinds"].values() for a in arms]
+        doc["proposal_totals"] = {k: doc.pop(k) for k in ("ceiling_usd", "per_session_hard_cap_usd", "per_session_rule",
+                                                          "expected_usd_total", "hard_caps_total_usd",
+                                                          "needed_with_reserves_usd", "fits_position") if k in doc}
+        doc["ceiling_usd"], doc["per_session_hard_cap_usd"] = round(sum(caps), 2), max(caps)
+        if isinstance(doc.get("terms"), dict) and set(arms) <= set(doc["terms"]):
+            doc["terms"] = {a: doc["terms"][a] for a in arms}
+        doc["arms_granted"] = list(arms)
+    if project_cap_usd is not None:
+        doc["project_cap_before_usd"] = doc.get("project_cumulative_cap_usd")
+        doc["project_cumulative_cap_usd"] = float(project_cap_usd)
+    if bindings:
+        doc["bound"] = bindings
     doc.update(status="granted", granted_by=granted_by, decision=decision,
                authorizes=(f"{study.key}'s engineering validation only (scope), inside ceiling_usd cumulatively and the "
                            "project cap; one-use artifacts from `issue`; nothing formal" if not study.formal else

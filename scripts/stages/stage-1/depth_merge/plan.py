@@ -241,7 +241,7 @@ def derive(arm: str, init_record: Path, root: Path = REPO) -> dict:
         policy = d["training"].get("single_seed")
         if policy and len(seeds) != 1:          #: AGENTS.md 4.3: one seed per condition unless the design says so
             raise PlanError(f"{arm}: the design registers one seed per condition and names {seeds}")
-        return {"schema": SCHEMA, "study_id": d["study_id"], "arm": arm,
+        doc = {"schema": SCHEMA, "study_id": d["study_id"], "arm": arm,
                 "derived_from": {"path": d["training"]["derived_from"]["path"],
                                  "sha256": d["training"]["derived_from"]["sha256"]},
                 "design_sha256": sha256_file(DC.files_of(arm)[0]),
@@ -255,6 +255,11 @@ def derive(arm: str, init_record: Path, root: Path = REPO) -> dict:
                 **({"engine_validation": engine_validation(d, arm)} if engine_validation(d, arm) else {}),
                 **({"execution": execution_of(arm)} if execution_of(arm) else {}),
                 "authorizes": "nothing"}
+        if doc.get("engine_validation"):
+            #: the formal evaluation's context each vLLM probe loads at (engine_check.engine_context)
+            from stages.depth_recurrence import engine_check as EC
+            doc["engine_validation"]["engine_context"] = EC.engine_context(doc)
+        return doc
     finally:
         SC.restore(before)
 

@@ -17824,3 +17824,50 @@ on a paid pod.
   - **Not parameter-matched:** the two schemes are not, so R3 and R4 are whole-scheme comparisons.
   - **Storage:** needs a maintainer decision.
 - Revisit when: the maintainer reviews the design, the grant, the project cap and balance, and the storage choice.
+
+## 2026-11-29 (UTC) — V2-D authorized alone; project cap $1,189.30; V1's two weights retired; two pre-run fixes
+
+- Context: the maintainer's approval of `11165a9c`:
+  - run V2-D (`depth_loop_kept`) only, one seed, to a complete closeout; the new V2-M stays planned and is not
+    started;
+  - raise the project cap from $1,161.06 to $1,189.30;
+  - grant `dmr1_loop_train` for V2-D alone: $56.56 cumulative over every attempt, plus a $1.00 teardown reserve;
+    no top-up;
+  - retire V1's untrained merged init (`99f63821…`) and V1 seed 20260726's final (`ed0ee3e1…`), only copies included,
+    lifting the final's earlier retention;
+  - load the engine check at the formal evaluation's context;
+  - correct the reserve wording.
+- Decision / what was done:
+  - **Grant** (`launch.py grant --kind dmr1_loop_train --arms depth_loop_kept --project-cap-usd 1189.30`).
+    `SE.write_grant(arms=...)` keeps only V2-D's terms: ceiling = per-session cap = $56.56. The two-arm proposal's
+    totals stay under `proposal_totals`, and the proposal itself is unchanged as the later plan. The grant binds
+    V2-D's plan, plan sha256, init record sha256 and unit order (`bound`). `session.grant_scope_problems` refuses
+    another arm or a moved plan in budget, issue and launch. The newest grant states $1,189.30, which
+    `derive_budget.latest_project_cap` reads.
+  - **Retirement.** `retire_eligible_checkpoints.py` gained a relay-only path for an only copy, allowed only on a
+    maintainer decision quoted in the row. It still checks identity (the LFS `file_oid` against the registry's
+    sha256), surviving evidence (every listed record present), references (each code or config mention classified as
+    identity-only) and declared launchers.
+    - The tombstone is written first; then permanent LFS deletion, and absence verified.
+    - V1's init (4,007,724,000 B) and V1's final (8,015,427,400 B) are gone: tombstones `DMR1-M_99f638218762ee3d` and
+      `DMR1-M_ed0ee3e1841e5982`, registry rows retired.
+    - The relay's listed LFS usage fell 45.854 → 34.657 GiB; its headroom rose 41.72 → 52.92 GiB once the quota
+      caught up.
+    - V1 seed 1's evaluation and training records were committed first
+      (`runs/dmr1_merge_train_20261127_201532/evidence/depth_merge-s20260726`); its raw generations stay on the dev
+      box. Its statistics, records and hashes stay.
+  - **Engine context.** `engine_check.engine_context`: the plan's `evaluation_protocol.context.tokens` through the
+    runners' `uncapped_eval.resolve_context` gives 8,192. The vLLM probes load at it, record the length the engine
+    reports, and the record binds it (`binding.engine_context`). The inputs stay 4 × (384 + 64) tokens.
+  - **Reserve wording** (proposal `money_rules`): every attempt is bounded by the ceiling alone; the reserve sits
+    outside it, the project remainder and the balance each cover cap + reserve, and nothing is deducted twice. The
+    code already did this.
+- Alternatives considered:
+  - a grant of both arms with V2-M unfunded: refused, a grant must not cover an arm the maintainer did not authorize;
+  - keeping V1's final: the maintainer lifted its retention, and its sealed sets are what comparisons read.
+- Risks:
+  - **Not reversible.** V1's init and final are not byte-reconstructible.
+  - **Reserve margin.** At the live position (committed $1,131.749: the records of five recent DMR1 pods sit $0.0121
+    above their bills, inside the posting window) the $1,189.30 cap leaves $57.551, $0.009 short of $56.56 + $1.00.
+    V2-D's artifact is therefore issued at $56.55, its cumulative ceiling staying $56.56.
+- Revisit when: V2-D closes out; then the new V2-M's grant and a top-up are the maintainer's.

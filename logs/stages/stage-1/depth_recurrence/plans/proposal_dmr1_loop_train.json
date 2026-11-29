@@ -4,7 +4,7 @@
  "status": "proposed",
  "kind": "dmr1_loop_train",
  "recorded_utc": "2026-11-29",
- "design_sha256": "bd060d6b0d6a9b8e927ca31bb4e61b7e94c1fb24c4b860603f32c9e708382f6a",
+ "design_sha256": "14f6d8b99f8721692f581783f8d1f618b6721b999a16d2b9a047e3dc7a09e0a9",
  "scope": "DMR1 variant 2 as revised 2026-11-29: depth_loop_kept (V2-D, SOB1's 16 blocks) and depth_loop_split (V2-M, v1-new's 18 blocks), seed 20260726 each, one session per arm, each running its own engine validation before training",
  "ceiling_usd": 113.7,
  "teardown_reserve_usd": 1.0,
@@ -214,8 +214,8 @@
  },
  "money_rules": {
   "own_envelope": "its own grant; variant 1's and v1-new's grants (dmr1_merge_*, dmr1_split_*) are closed and fund nothing here; SOB1's closed grants' remainders are void",
-  "cumulative": "the two sessions share the kind's envelope; a retry's cap is what the envelope leaves after every earlier attempt's closeout, minus the reserve",
-  "teardown_reserve": "$1.00 per session, held outside the ceiling, never issued"
+  "cumulative": "every attempt of a granted arm -- training and each retry -- is bounded cumulatively by the kind's ceiling (the granted arms' caps); a retry's cap is at most what that ceiling leaves after every earlier attempt's closeout. The teardown reserve is NOT taken from the ceiling (SE.funding_problems holds the cap to it alone)",
+  "teardown_reserve": "$1.00 per session, held OUTSIDE the ceiling and never issued: the project cap's remainder and the provider balance must each cover the session's cap PLUS the reserve (layer_merge_launch.reserve_problems); it is never deducted twice"
  },
  "superseded": {
   "what": "the 2026-11-28 proposal at this path (V2-D and the 16-block V2-M, depth_loop_merged)",

@@ -1,0 +1,31 @@
+[
+ {
+  "generation": "dmr1_merge_train_20261127_201532-depth_merge_s20260726-H-T-g1",
+  "attempt": "dmr1_merge_train_20261127_201532",
+  "utc": "2026-11-28T00:35:48Z",
+  "target": "depth_merge_s20260726",
+  "mode": "H-T",
+  "protocol_sha256": "2db89a2590b7f27434613656b0a39c1f3563098afbd9ac97454adbefab1744b0",
+  "parts_at_start": {},
+  "arm": "depth_merge",
+  "seed": 20260726,
+  "unit": "depth_merge-s20260726",
+  "model_dir": "/workspace/depth_merge/units/depth_merge-s20260726/train/checkpoints/step_009701/model",
+  "rule": "teacher_sidecars_v1",
+  "linked": [
+   "config.json",
+   "model.safetensors"
+  ],
+  "sidecars": {
+   "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+   "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+   "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+   "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+   "generation_config.json": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2"
+  },
+  "teacher_snapshot": "/root/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+  "weights_sha256": {
+   "model.safetensors": "ed0ee3e1841e59825467bcda7c6e2d09e2a530eeed03e953dc43b1fb232cec6e"
+  }
+ }
+]

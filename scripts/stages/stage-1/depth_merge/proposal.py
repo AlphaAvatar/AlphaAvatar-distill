@@ -337,9 +337,13 @@ def proposal_v2() -> dict:
             "money_rules": {
                 "own_envelope": "its own grant; variant 1's and v1-new's grants (dmr1_merge_*, dmr1_split_*) are "
                                 "closed and fund nothing here; SOB1's closed grants' remainders are void",
-                "cumulative": "the two sessions share the kind's envelope; a retry's cap is what the envelope leaves "
-                              "after every earlier attempt's closeout, minus the reserve",
-                "teardown_reserve": "$1.00 per session, held outside the ceiling, never issued"},
+                "cumulative": "every attempt of a granted arm -- training and each retry -- is bounded cumulatively by "
+                              "the kind's ceiling (the granted arms' caps); a retry's cap is at most what that ceiling "
+                              "leaves after every earlier attempt's closeout. The teardown reserve is NOT taken from "
+                              "the ceiling (SE.funding_problems holds the cap to it alone)",
+                "teardown_reserve": "$1.00 per session, held OUTSIDE the ceiling and never issued: the project cap's "
+                                    "remainder and the provider balance must each cover the session's cap PLUS the "
+                                    "reserve (layer_merge_launch.reserve_problems); it is never deducted twice"},
             "superseded": {"what": "the 2026-11-28 proposal at this path (V2-D and the 16-block V2-M, "
                                    "depth_loop_merged)",
                            "record": "configs/stages/stage-1/depth_recurrence/design.json :: superseded_2026_11_29."

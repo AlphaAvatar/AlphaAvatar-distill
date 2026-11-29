@@ -126,7 +126,13 @@
    "artifact_digest": "17fc769bd874e40176bd605e151d55b2856f01716a3bc34d4d28c6648860597d",
    "model_safetensors_sha256": "99f638218762ee3d2b8a09940e860e3efbb9e181cb759ecfe94ca6bfeadefc63",
    "bound_through": "logs/stages/stage-1/depth_merge/plans/training_plan_depth_merge.json :: init_record (schedule.legal_path)",
-   "used_by": "no arm since 2026-11-29 (the superseded V2-M; superseded_2026_11_29)"
+   "used_by": "no arm since 2026-11-29 (the superseded V2-M; superseded_2026_11_29)",
+   "weights_retired": {
+    "utc": "2026-11-29T12:54:19+00:00",
+    "tombstone": "logs/maintenance/inventories/checkpoint_tombstones.json :: DMR1-M_99f638218762ee3d",
+    "by": "the maintainer's 2026-11-29 decision (its only copy), retire_eligible_checkpoints.py relay-only path",
+    "kept": "its identity, init record, build records and statistics"
+   }
   },
   "merged_control": {
    "arm": "depth_merge (variant 1), seed 20260726 only",
@@ -142,7 +148,13 @@
     },
     "note": "the session is INCOMPLETE as a whole (seed 20260801 stopped by the maintainer); seed 20260726's final and both sets are complete on their files, and only they are read"
    },
-   "used_by": "v1-new's descriptive comparison with M (depth_merge.analysis split); no V2 comparison since 2026-11-29"
+   "used_by": "v1-new's descriptive comparison with M (depth_merge.analysis split); no V2 comparison since 2026-11-29",
+   "final_weights_retired": {
+    "utc": "2026-11-29T12:54:19+00:00",
+    "tombstone": "logs/maintenance/inventories/checkpoint_tombstones.json :: DMR1-M_ed0ee3e1841e5982",
+    "by": "the maintainer's 2026-11-29 decision (its only copy; its earlier explicit retention lifted)",
+    "kept": "its sealed sets and evaluation records (committed: runs/dmr1_merge_train_20261127_201532/evidence/depth_merge-s20260726; raw generations on the dev box), its final sha256 -- what every comparison reads"
+   }
   },
   "split_init": {
    "path": "logs/stages/stage-1/depth_merge/runs/dmr1_split_build_20261128_171251/evidence/depth_merge_split/init_record.json",
@@ -657,7 +669,7 @@
   "relay_margin_gib": 1.0,
   "closeout_archive_bytes_bound": 134217728,
   "need_rule": "a training session's relay need (session.training_relay_need, the launch gate's and the storage plan's one computation): the remaining rotation's peak from what the relay holds of the arm, its closeout archive after the rotation ends, plus relay_margin_gib; for a first run and a takeover alike",
-  "kept_for_v2": "v1-new's init (the new V2-M's base) and SOB1's depth init (V2-D's base) stay on the relay; v1-new's final and its evidence stay (the review's); none is counted as freeable for V2's space"
+  "kept_for_v2": "v1-new's init (the new V2-M's base) and SOB1's depth init (V2-D's base) stay on the relay; v1-new's final and its evidence stay (the review's), and so do V2-D's and V2-M's finals once made (maintainer 2026-11-29: no new V2 final is deleted for space); V1's init and V1's seed-1 final were retired 2026-11-29 (base.merged_*)"
  },
  "authorizes": "nothing",
  "step0_diagnostic": {
@@ -684,7 +696,8 @@
   "reuse": "an arm REUSES an earlier arm's adopted record only when both plans bind the same recurrent config and execution (plan.engine_validation derives it; record_problems re-derives the whole binding). This round neither does: V2-D's schedule runs 16 blocks, V2-M's 18 (different layer_to_block, configs, control configs), so each session runs its own check and D's PASS is never read as M's",
   "complete_or_fail": "before any threshold: every check scores exactly n_prompts x new_tokens positions with finite metrics; vLLM returns n_prompts outputs of new_tokens tokens each, ended by length, with one finite log-probability per token; every prompt is prompt_tokens long; one cache entry per logical layer for both models. Anything else is FAIL",
   "reuse_rederives": "the verdict is recomputed from the saved metrics; a stored PASS string is never trusted",
-  "covers": "both mappings, each in its own session: HF with the cache (one KV-cache entry per LOGICAL layer: 36 for each, while the blocks are 16 or 18) against a full no-cache forward; vLLM through the plugin against HF re-scoring; the shared-cache fault (every logical layer of a block writing one entry) must FAIL. Shared parameters and gradients through every call are the model's (tests/initialization: the HF recurrent model's gradients are the sum over a block's calls); the training's first four steps' memory probe measures the recurrent model's memory -- v1-new's single-execution run does not stand for it"
+  "covers": "both mappings, each in its own session: HF with the cache (one KV-cache entry per LOGICAL layer: 36 for each, while the blocks are 16 or 18) against a full no-cache forward; vLLM through the plugin against HF re-scoring; the shared-cache fault (every logical layer of a block writing one entry) must FAIL. Shared parameters and gradients through every call are the model's (tests/initialization: the HF recurrent model's gradients are the sum over a block's calls); the training's first four steps' memory probe measures the recurrent model's memory -- v1-new's single-execution run does not stand for it",
+  "engine_context": "each vLLM probe loads its model at the FORMAL evaluation's context: the plan's evaluation_protocol.context.tokens through the runners' own uncapped_eval.resolve_context (8,192 for both arms; maintainer 2026-11-29, replacing the probe's earlier fixed 1,024), recorded with the length the engine reports and bound in the record (binding.engine_context); a record whose engine ran at another length is refused. The inputs stay as registered (4 prompts of 384 tokens + 64 generated): loading, compilation, CUDA graphs and KV-cache sizing are exercised at 8,192, HF / vLLM agreement only on those 448 positions -- not long-context behaviour"
  },
  "diagnostics": {
   "role": "mechanism diagnostics: never a loss term, never a reason to drop, select or re-tune a run",

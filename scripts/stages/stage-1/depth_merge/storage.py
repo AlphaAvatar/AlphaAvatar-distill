@@ -119,11 +119,11 @@ def v2_sequence(root: Path = REPO, order: tuple[str, ...] = V2_ORDER) -> dict:
 
 #: the relay's objects by group (`inventory`): why each stays, or what it would take to free it
 INVENTORY_RULES = (
-    ("durable/stage1_depth_merge/depth_merge/depth_merge-s20260726", "KEEP", "V1 seed 1's final: the M control's "
-     "weights, their only copy (kept by the maintainer)"),
-    ("durable/stage1_depth_merge/depth_merge/init", "ELIGIBLE", "V1's training-pre init, its only copy: no active "
-     "or declared consumer since 2026-11-29 (V1 stopped and its kinds closed, v1-new's build done and closed, the "
-     "16-block V2-M superseded); AGENTS.md 2.5's conditions hold, not retired (FREEABLE: v1_init)"),
+    ("durable/stage1_depth_merge/depth_merge/depth_merge-s20260726", "RETIRED", "V1 seed 1's final (M): its weights "
+     "retired 2026-11-29 on the maintainer's decision (tombstone DMR1-M_ed0ee3e1841e5982); its sealed sets and records "
+     "stay; what is left here are small non-LFS files"),
+    ("durable/stage1_depth_merge/depth_merge/init", "RETIRED", "V1's training-pre init: retired 2026-11-29 on the "
+     "maintainer's decision (tombstone DMR1-M_99f638218762ee3d); its records and statistics stay"),
     ("durable/stage1_depth_merge/depth_merge/statistics", "KEEP", "V1's build statistics (the init's provenance)"),
     ("durable/stage1_depth_merge/depth_merge_split/init", "KEEP", "v1-new's training-pre init: V2-M's base since "
      "2026-11-29, its only copy (kept, maintainer 2026-11-29)"),
@@ -164,7 +164,7 @@ def inventory(root: Path = REPO) -> dict:
         g["gib"] = round(g["bytes"] / GIB, 3)
     total = sum(g["bytes"] for g in groups.values())
     by = {c: round(sum(g["bytes"] for g in groups.values() if g["class"] == c) / GIB, 2)
-          for c in ("KEEP", "ELIGIBLE", "UNCLASSIFIED")}
+          for c in ("KEEP", "RETIRED", "UNCLASSIFIED")}
     return {"groups": dict(sorted(groups.items(), key=lambda kv: -kv[1]["bytes"])), "total_gib": round(total / GIB, 2),
             "by_class_gib": by}
 
@@ -178,16 +178,7 @@ def v2_plan(live_state: dict, root: Path = REPO, dev_box: dict | None = None, in
     names = {"depth_loop_kept": "v2d", "depth_loop_split": "v2m"}
     #: scenarios: "before" is freed before the first session, "after" maps a session to what is freed after its
     #: closeout. Only v1_init meets AGENTS.md 2.5 today; every other object named is a maintainer's decision
-    scen = {"v2d_first": {"as_is": {},
-                          "v1_init": {"before": ["v1_init"]},
-                          "v1_init + V2-D's final after its sets": {"before": ["v1_init"], "after": {"v2d": ["v2d_final"]}},
-                          "v1_init + V1's final (M) after V2-D": {"before": ["v1_init"], "after": {"v2d": ["v1_final"]}},
-                          "v1_init + D's init relay copy and V2-D's final after V2-D":
-                              {"before": ["v1_init"], "after": {"v2d": ["sob1_depth_init_relay_copy", "v2d_final"]}}},
-            "v2m_first": {"as_is": {},
-                          "v1_init": {"before": ["v1_init"]},
-                          "v1_init + V2-M's final after its sets": {"before": ["v1_init"], "after": {"v2m": ["v2m_final"]}},
-                          "v1_init + V1's final (M) after V2-M": {"before": ["v1_init"], "after": {"v2m": ["v1_final"]}}}}
+    scen = {"v2d_first": {"as_is": {}}, "v2m_first": {"as_is": {}}}      #: nothing freeable since 2026-11-29
     out = {}
     for oname, order in orders.items():
         for sname, f in scen[oname].items():
@@ -255,33 +246,15 @@ def session_need(name: str, root: Path = REPO) -> dict:
             "rule": "session.training_relay_need (the launch gate's) + what it leaves: its final and archive"}
 
 
-#: objects that could be freed (none is freed by this plan): name -> (bytes, after, what). Each entry states whether
-#: AGENTS.md 2.5's standing rule covers it or it is a maintainer's decision
-FREEABLE = {
-    "v1_init": (4007703552 + 1154, "now",
-                "V1's alpha-merged training-pre init (16 blocks), its ONLY copy: no active or declared consumer (V1 "
-                "stopped and its kinds closed 2026-11-29; v1-new's build, which reused its seven absorbed blocks, is "
-                "complete and its kind closed; the 16-block V2-M is superseded). AGENTS.md 2.5's conditions hold; its "
-                "unique bytes are the two long-span merged blocks (the other 14 live byte for byte in SOB1's depth "
-                "init and v1-new's init), rebuildable from V1's statistics on the relay. Not retired by the agent: "
-                "deleting an only copy has no tool here and nothing launches this round"),
-    "v2d_final": (8015407104, "v2d", "V2-D's trained final: after its sets are sealed; kept or retired by the "
-                                     "maintainer (a scenario only)"),
-    "v2m_final": (8822853632, "v2m", "V2-M's trained final: after its sets are sealed; kept or retired by the "
-                                     "maintainer (a scenario only)"),
-    "v1_final": (8015407104, "any", "V1 seed 1's final (the M control): kept by the maintainer; its sealed sets, not "
-                                    "its weights, are what v1-new's comparison reads (a scenario only)"),
-    "sob1_depth_init_relay_copy": (4007703552 + 1154, "v2d",
-                                   "D's init on the relay, after V2-D has staged and trained from it; a verified "
-                                   "dev-box copy stays. D's init is kept (maintainer 2026-11-29): whether the relay "
-                                   "copy may go once the dev-box copy is the kept one is the maintainer's (a scenario "
-                                   "only)")}
+#: objects that could be freed (none is freed by this plan): name -> (bytes, after, what). Since 2026-11-29 none:
+#: V1's init and V1's final are retired, and the maintainer keeps every new V2 final and the bases
+FREEABLE: dict = {}
 #: what this plan never counts as freeable (maintainer 2026-11-29)
 KEPT_FOR_V2 = {
     "sob1_depth_init": "SOB1's depth init (D's): V2-D's base, staged by its session from the relay",
     "v1new_init": "v1-new's untrained init: V2-M's base, its only copy",
     "v1new_final": "v1-new's trained final and its evidence: kept for the maintainer's review, not retired for V2",
-    "v1_final": "V1 seed 1's final (M): kept by the maintainer",
+    "v2_finals": "V2-D's final and the new V2-M's, once made: no new V2 final is deleted for space",
     "wheelhouses_and_pack": "every session's environment and training pack"}
 
 

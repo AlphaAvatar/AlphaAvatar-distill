@@ -4,21 +4,21 @@
  "recorded_utc": "2026-11-29",
  "live": {
   "relay": "AlphaAvatar/aadistill-artifacts",
-  "headroom_bytes": 44795166720,
-  "headroom_gib": 41.719,
-  "refused_at_gib": 41.734,
-  "used_bytes": 49235658892,
-  "used_gib": 45.854,
-  "utc": "2026-11-29T11:19:50Z",
+  "headroom_bytes": 56824430592,
+  "headroom_gib": 52.922,
+  "refused_at_gib": 52.938,
+  "used_bytes": 37212507492,
+  "used_gib": 34.657,
+  "utc": "2026-11-29T12:58:10Z",
   "rule": "LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)"
  },
  "dev_box_live": {
   "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
-  "free_bytes": 4985905152,
-  "free_gib": 4.64,
+  "free_bytes": 5618208768,
+  "free_gib": 5.23,
   "peak_evidence_gib": 1.5,
-  "margin_after_peak_gib": 3.14,
-  "utc": "2026-11-29T11:19:50Z",
+  "margin_after_peak_gib": 3.73,
+  "utc": "2026-11-29T12:58:10Z",
   "note": "the filesystem is shared with another project; its use moves without this project"
  },
  "sequence": {
@@ -242,321 +242,56 @@
     "v2d",
     "v2m"
    ],
-   "fits": false,
+   "fits": true,
    "sessions": [
     {
      "session": "v2d",
      "need_gib": 39.99,
-     "headroom_gib": 41.72,
+     "headroom_gib": 52.92,
      "fits": true,
-     "margin_gib": 1.73,
+     "margin_gib": 12.93,
      "leaves_gib": 7.59
     },
     {
      "session": "v2m",
      "need_gib": 44.51,
-     "headroom_gib": 34.13,
-     "fits": false,
-     "margin_gib": -10.38,
+     "headroom_gib": 45.33,
+     "fits": true,
+     "margin_gib": 0.83,
      "leaves_gib": 8.34
     }
    ],
-   "headroom_after_gib": 25.79,
+   "headroom_after_gib": 36.99,
    "frees": {},
    "freed_before": []
-  },
-  "v2d_first / v1_init": {
-   "order": [
-    "v2d",
-    "v2m"
-   ],
-   "fits": false,
-   "sessions": [
-    {
-     "session": "v2d",
-     "need_gib": 39.99,
-     "headroom_gib": 45.45,
-     "fits": true,
-     "margin_gib": 5.46,
-     "leaves_gib": 7.59
-    },
-    {
-     "session": "v2m",
-     "need_gib": 44.51,
-     "headroom_gib": 37.86,
-     "fits": false,
-     "margin_gib": -6.64,
-     "leaves_gib": 8.34
-    }
-   ],
-   "headroom_after_gib": 29.52,
-   "frees": {},
-   "freed_before": [
-    "v1_init"
-   ]
-  },
-  "v2d_first / v1_init + V2-D's final after its sets": {
-   "order": [
-    "v2d",
-    "v2m"
-   ],
-   "fits": true,
-   "sessions": [
-    {
-     "session": "v2d",
-     "need_gib": 39.99,
-     "headroom_gib": 45.45,
-     "fits": true,
-     "margin_gib": 5.46,
-     "leaves_gib": 7.59,
-     "then_freed": [
-      {
-       "object": "v2d_final",
-       "gib": 7.46
-      }
-     ]
-    },
-    {
-     "session": "v2m",
-     "need_gib": 44.51,
-     "headroom_gib": 45.33,
-     "fits": true,
-     "margin_gib": 0.82,
-     "leaves_gib": 8.34
-    }
-   ],
-   "headroom_after_gib": 36.98,
-   "frees": {
-    "v2d": [
-     "v2d_final"
-    ]
-   },
-   "freed_before": [
-    "v1_init"
-   ]
-  },
-  "v2d_first / v1_init + V1's final (M) after V2-D": {
-   "order": [
-    "v2d",
-    "v2m"
-   ],
-   "fits": true,
-   "sessions": [
-    {
-     "session": "v2d",
-     "need_gib": 39.99,
-     "headroom_gib": 45.45,
-     "fits": true,
-     "margin_gib": 5.46,
-     "leaves_gib": 7.59,
-     "then_freed": [
-      {
-       "object": "v1_final",
-       "gib": 7.46
-      }
-     ]
-    },
-    {
-     "session": "v2m",
-     "need_gib": 44.51,
-     "headroom_gib": 45.33,
-     "fits": true,
-     "margin_gib": 0.82,
-     "leaves_gib": 8.34
-    }
-   ],
-   "headroom_after_gib": 36.98,
-   "frees": {
-    "v2d": [
-     "v1_final"
-    ]
-   },
-   "freed_before": [
-    "v1_init"
-   ]
-  },
-  "v2d_first / v1_init + D's init relay copy and V2-D's final after V2-D": {
-   "order": [
-    "v2d",
-    "v2m"
-   ],
-   "fits": true,
-   "sessions": [
-    {
-     "session": "v2d",
-     "need_gib": 39.99,
-     "headroom_gib": 45.45,
-     "fits": true,
-     "margin_gib": 5.46,
-     "leaves_gib": 7.59,
-     "then_freed": [
-      {
-       "object": "sob1_depth_init_relay_copy",
-       "gib": 3.73
-      },
-      {
-       "object": "v2d_final",
-       "gib": 7.46
-      }
-     ]
-    },
-    {
-     "session": "v2m",
-     "need_gib": 44.51,
-     "headroom_gib": 49.06,
-     "fits": true,
-     "margin_gib": 4.55,
-     "leaves_gib": 8.34
-    }
-   ],
-   "headroom_after_gib": 40.72,
-   "frees": {
-    "v2d": [
-     "sob1_depth_init_relay_copy",
-     "v2d_final"
-    ]
-   },
-   "freed_before": [
-    "v1_init"
-   ]
   },
   "v2m_first / as_is": {
    "order": [
     "v2m",
     "v2d"
    ],
-   "fits": false,
+   "fits": true,
    "sessions": [
     {
      "session": "v2m",
      "need_gib": 44.51,
-     "headroom_gib": 41.72,
-     "fits": false,
-     "margin_gib": -2.79,
+     "headroom_gib": 52.92,
+     "fits": true,
+     "margin_gib": 8.42,
      "leaves_gib": 8.34
     },
     {
      "session": "v2d",
      "need_gib": 39.99,
-     "headroom_gib": 33.38,
-     "fits": false,
-     "margin_gib": -6.62,
+     "headroom_gib": 44.58,
+     "fits": true,
+     "margin_gib": 4.59,
      "leaves_gib": 7.59
     }
    ],
-   "headroom_after_gib": 25.79,
+   "headroom_after_gib": 36.99,
    "frees": {},
    "freed_before": []
-  },
-  "v2m_first / v1_init": {
-   "order": [
-    "v2m",
-    "v2d"
-   ],
-   "fits": false,
-   "sessions": [
-    {
-     "session": "v2m",
-     "need_gib": 44.51,
-     "headroom_gib": 45.45,
-     "fits": true,
-     "margin_gib": 0.95,
-     "leaves_gib": 8.34
-    },
-    {
-     "session": "v2d",
-     "need_gib": 39.99,
-     "headroom_gib": 37.11,
-     "fits": false,
-     "margin_gib": -2.88,
-     "leaves_gib": 7.59
-    }
-   ],
-   "headroom_after_gib": 29.52,
-   "frees": {},
-   "freed_before": [
-    "v1_init"
-   ]
-  },
-  "v2m_first / v1_init + V2-M's final after its sets": {
-   "order": [
-    "v2m",
-    "v2d"
-   ],
-   "fits": true,
-   "sessions": [
-    {
-     "session": "v2m",
-     "need_gib": 44.51,
-     "headroom_gib": 45.45,
-     "fits": true,
-     "margin_gib": 0.95,
-     "leaves_gib": 8.34,
-     "then_freed": [
-      {
-       "object": "v2m_final",
-       "gib": 8.22
-      }
-     ]
-    },
-    {
-     "session": "v2d",
-     "need_gib": 39.99,
-     "headroom_gib": 45.33,
-     "fits": true,
-     "margin_gib": 5.33,
-     "leaves_gib": 7.59
-    }
-   ],
-   "headroom_after_gib": 37.74,
-   "frees": {
-    "v2m": [
-     "v2m_final"
-    ]
-   },
-   "freed_before": [
-    "v1_init"
-   ]
-  },
-  "v2m_first / v1_init + V1's final (M) after V2-M": {
-   "order": [
-    "v2m",
-    "v2d"
-   ],
-   "fits": true,
-   "sessions": [
-    {
-     "session": "v2m",
-     "need_gib": 44.51,
-     "headroom_gib": 45.45,
-     "fits": true,
-     "margin_gib": 0.95,
-     "leaves_gib": 8.34,
-     "then_freed": [
-      {
-       "object": "v1_final",
-       "gib": 7.46
-      }
-     ]
-    },
-    {
-     "session": "v2d",
-     "need_gib": 39.99,
-     "headroom_gib": 44.57,
-     "fits": true,
-     "margin_gib": 4.58,
-     "leaves_gib": 7.59
-    }
-   ],
-   "headroom_after_gib": 36.98,
-   "frees": {
-    "v2m": [
-     "v1_final"
-    ]
-   },
-   "freed_before": [
-    "v1_init"
-   ]
   }
  },
  "takeover": {
@@ -582,13 +317,6 @@
     "why": "v1-new's trained final, kept for the maintainer's review with its evidence (maintainer 2026-11-29)",
     "gib": 8.217
    },
-   "durable/stage1_depth_merge/depth_merge/depth_merge-s20260726": {
-    "bytes": 8015427400,
-    "objects": 1,
-    "class": "KEEP",
-    "why": "V1 seed 1's final: the M control's weights, their only copy (kept by the maintainer)",
-    "gib": 7.465
-   },
    "transfer/wheelhouse_": {
     "bytes": 7962512189,
     "objects": 169,
@@ -609,13 +337,6 @@
     "class": "KEEP",
     "why": "v1-new's training-pre init: V2-M's base since 2026-11-29, its only copy (kept, maintainer 2026-11-29)",
     "gib": 4.108
-   },
-   "durable/stage1_depth_merge/depth_merge/init": {
-    "bytes": 4007724000,
-    "objects": 1,
-    "class": "ELIGIBLE",
-    "why": "V1's training-pre init, its only copy: no active or declared consumer since 2026-11-29 (V1 stopped and its kinds closed, v1-new's build done and closed, the 16-block V2-M superseded); AGENTS.md 2.5's conditions hold, not retired (FREEABLE: v1_init)",
-    "gib": 3.732
    },
    "durable/stage1_single_operator_budget/depth_only/init": {
     "bytes": 4007724000,
@@ -1248,45 +969,19 @@
     "gib": 0.0
    }
   },
-  "total_gib": 45.85,
+  "total_gib": 34.66,
   "by_class_gib": {
-   "KEEP": 39.05,
-   "ELIGIBLE": 3.73,
+   "KEEP": 31.59,
+   "RETIRED": 0.0,
    "UNCLASSIFIED": 3.07
   }
  },
- "freeable": {
-  "v1_init": {
-   "gib": 3.73,
-   "after": "now",
-   "what": "V1's alpha-merged training-pre init (16 blocks), its ONLY copy: no active or declared consumer (V1 stopped and its kinds closed 2026-11-29; v1-new's build, which reused its seven absorbed blocks, is complete and its kind closed; the 16-block V2-M is superseded). AGENTS.md 2.5's conditions hold; its unique bytes are the two long-span merged blocks (the other 14 live byte for byte in SOB1's depth init and v1-new's init), rebuildable from V1's statistics on the relay. Not retired by the agent: deleting an only copy has no tool here and nothing launches this round"
-  },
-  "v2d_final": {
-   "gib": 7.46,
-   "after": "v2d",
-   "what": "V2-D's trained final: after its sets are sealed; kept or retired by the maintainer (a scenario only)"
-  },
-  "v2m_final": {
-   "gib": 8.22,
-   "after": "v2m",
-   "what": "V2-M's trained final: after its sets are sealed; kept or retired by the maintainer (a scenario only)"
-  },
-  "v1_final": {
-   "gib": 7.46,
-   "after": "any",
-   "what": "V1 seed 1's final (the M control): kept by the maintainer; its sealed sets, not its weights, are what v1-new's comparison reads (a scenario only)"
-  },
-  "sob1_depth_init_relay_copy": {
-   "gib": 3.73,
-   "after": "v2d",
-   "what": "D's init on the relay, after V2-D has staged and trained from it; a verified dev-box copy stays. D's init is kept (maintainer 2026-11-29): whether the relay copy may go once the dev-box copy is the kept one is the maintainer's (a scenario only)"
-  }
- },
+ "freeable": {},
  "kept": {
   "sob1_depth_init": "SOB1's depth init (D's): V2-D's base, staged by its session from the relay",
   "v1new_init": "v1-new's untrained init: V2-M's base, its only copy",
   "v1new_final": "v1-new's trained final and its evidence: kept for the maintainer's review, not retired for V2",
-  "v1_final": "V1 seed 1's final (M): kept by the maintainer",
+  "v2_finals": "V2-D's final and the new V2-M's, once made: no new V2 final is deleted for space",
   "wheelhouses_and_pack": "every session's environment and training pack"
  },
  "storage_option_a": "logs/maintenance/storage/dmr1_storage_option_a_20261128.json",

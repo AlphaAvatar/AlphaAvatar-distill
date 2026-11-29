@@ -193,7 +193,7 @@ class TestQ2IsTheHistoricalReferenceAndNotTheForwardArtifact:
                 == [a.identities["artifact_digest"] for a in baseline.reference_artifacts])
         assert row["forward_baseline"]["is_the_forward_profile_artifact"] is False
         protected = [c for c in reg["checkpoints"]
-                     if c["path_local"].endswith(Q2_STATE)]
+                     if (c.get("path_local") or "").endswith(Q2_STATE)]
         assert protected and all(c["protected"] for c in protected)
 
 

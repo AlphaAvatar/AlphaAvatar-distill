@@ -6,7 +6,7 @@
   "path": "logs/stages/stage-1/single_operator_budget/plans/training_plan_depth_only.json",
   "sha256": "4eeab53fee1d8c0ca22d7cf15ff79416eef57af52cc37b659d25818f257aa359"
  },
- "design_sha256": "bd060d6b0d6a9b8e927ca31bb4e61b7e94c1fb24c4b860603f32c9e708382f6a",
+ "design_sha256": "14f6d8b99f8721692f581783f8d1f618b6721b999a16d2b9a047e3dc7a09e0a9",
  "init_record": {
   "path": "logs/stages/stage-1/depth_recurrence/inits/KEPT/init_record.json",
   "sha256": "5f29f991dcdf79991eb345c42b178d913ac6e399c02ec721d6b4e4b62db190c7",
@@ -690,7 +690,14 @@
   "inputs": "the first 4 validation sequences of the training pack, their first 384 tokens as prompts; 64 greedy continuation tokens each",
   "control_config": "configs/stages/stage-1/depth_recurrence/base_config.json",
   "record": "logs/stages/stage-1/depth_recurrence/engine_check_depth_loop_kept.json",
-  "mode": "run"
+  "mode": "run",
+  "engine_context": {
+   "max_model_len": 8192,
+   "context_source": "trained_block_len",
+   "trained_context": 8192,
+   "from": "plan.evaluation_protocol.context.tokens (uncapped_eval.resolve_context)",
+   "inputs_positions": 448
+  }
  },
  "execution": {
   "source": {

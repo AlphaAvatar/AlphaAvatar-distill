@@ -24,6 +24,19 @@ byte, rather than inheriting the table's word:
   object whose ``file_oid`` is the weights' sha256 and whose filename is the
   registry's relay path (exactly one match, asserted).
 
+**A relay-only row** (``location: relay_only``: the weights' ONLY copy is the relay object, no local copy) is
+retired only on a maintainer's explicit decision recorded in the row (``maintainer_decision``: who, when, the quoted
+words), since 2.5 alone does not reach an only copy here. Its conditions replace the local re-hash, never drop it:
+
+* the relay holds exactly one LFS object at the row's ``relay_path`` and its ``file_oid`` is ``weights_sha256``;
+* every ``evidence_records`` path (the measurement, closeout and identity records that outlive the bytes) exists;
+* every file under ``src/``, ``configs/`` or ``scripts/`` that names the checkpoint is listed in
+  ``identity_only_references`` with why it names the hash as an identity and reads no byte; any other is a reader
+  and refuses; no current launcher declares the relay path.
+
+Its tombstone is written before the object goes, then the object is removed by ``permanently_delete_lfs_files`` and
+the relay listed again to verify it is absent; a removal that does not verify is reported, never counted as freed.
+
 A row any condition refuses is KEPT and reported; only the others are retired.
 A tombstone per checkpoint is appended to
 ``logs/maintenance/inventories/checkpoint_tombstones.json`` BEFORE its bytes go.
@@ -78,7 +91,30 @@ def code_references(needle: str) -> list[str]:
     return [h for h in hits if "/tests/" not in h and not h.endswith(Path(__file__).name)]
 
 
-def plan(rows: list[dict], declared: set[str]) -> list[dict]:
+def relay_only_problems(r: dict, lfs: dict | None) -> list[str]:
+    """Why a relay-only row may not go (module docstring): the maintainer's decision, the relay object's identity,
+    the surviving evidence and the references, each re-derived."""
+    why = []
+    dec = r.get("maintainer_decision") or {}
+    if not (dec.get("quote") or "").strip() or not dec.get("utc") or not dec.get("by"):
+        why.append("an only copy needs the maintainer's decision recorded in the row (by, utc, quote)")
+    rel = r.get("relay_path")
+    if not rel:
+        why.append("a relay-only row names no relay_path")
+    elif lfs is not None:
+        obj = lfs.get(rel)
+        if obj is None:
+            why.append(f"no LFS object at {rel}")
+        elif obj.file_oid != r.get("weights_sha256"):
+            why.append(f"the relay object at {rel} is {obj.file_oid[:12]}, not the registry's weights")
+    ev = r.get("evidence_records") or []
+    missing = [e for e in ev if not (REPO / e).is_file()]
+    if not ev or missing:
+        why.append(f"the surviving evidence is not all here: {missing or 'none listed'}")
+    return why
+
+
+def plan(rows: list[dict], declared: set[str], lfs: dict | None = None) -> list[dict]:
     out = []
     for r in rows:
         why = []
@@ -86,12 +122,17 @@ def plan(rows: list[dict], declared: set[str]) -> list[dict]:
             why.append("protected")
         if r.get("never_delete_clause"):
             why.append(f"never_delete: {r['never_delete_clause']}")
-        files = [Path(f) for f in r.get("weight_files") or []]
-        if not files or not all(f.is_file() for f in files):
-            why.append("the local weights are not where the registry says")
-        elif len(files) == 1 and _sha(files[0]) != r["weights_sha256"]:
-            why.append("the local weights do not re-hash to the registry's sha256")
-        refs = code_references(r["canonical_name"][:24])
+        if r.get("location") == "relay_only":
+            why += relay_only_problems(r, lfs)
+            listed = {x["path"] for x in r.get("identity_only_references") or []}
+            refs = [h for h in code_references(r["canonical_name"][:24]) if h not in listed]
+        else:
+            files = [Path(f) for f in r.get("weight_files") or []]
+            if not files or not all(f.is_file() for f in files):
+                why.append("the local weights are not where the registry says")
+            elif len(files) == 1 and _sha(files[0]) != r["weights_sha256"]:
+                why.append("the local weights do not re-hash to the registry's sha256")
+            refs = code_references(r["canonical_name"][:24])
         if refs:
             why.append(f"named by code or config: {refs[:4]}")
         if r.get("relay_path") and r["relay_path"] in declared:
@@ -105,13 +146,17 @@ def tombstone(r: dict, utc: str, relay_verified: bool | None) -> dict:
                 "sha256": r["weights_sha256"]} for f in r["weight_files"]]
     return {
         "canonical_id": f"{r['experiment']}_{r['canonical_name']}" + ("_duplicate" if r["retention"] == "duplicate" else ""),
-        "historical_paths": [r["path_local"]], "store": r["store"], "relay_path": r.get("relay_path"),
+        "historical_paths": [x for x in (r.get("path_local"), r.get("relay_path")) if x], "store": r["store"],
+        "relay_path": r.get("relay_path"),
         "retention_tier": "TIER_3_RECORD_ONLY", "experiment": r["experiment"], "seed": None,
         "scientific_role": r.get("role"), "weights_sha256": r["weights_sha256"],
         "config_sha256": r.get("config_sha256"), "architecture": r.get("architecture"),
         "size_bytes": r.get("size_bytes"), "size_human": r.get("size_human"), "n_files": len(members),
         "members": members, "references_at_deletion": list(r.get("referenced_by") or []),
-        "deletion_criterion": CRITERION,
+        "deletion_criterion": CRITERION if r.get("location") != "relay_only" else f"{CRITERION}+maintainer_only_copy",
+        **({"maintainer_decision": r["maintainer_decision"], "location": "relay_only",
+            "identity_only_references": r.get("identity_only_references") or [],
+            "evidence_records": r.get("evidence_records") or []} if r.get("location") == "relay_only" else {}),
         "deletion_criterion_meaning": ("AGENTS.md 2.5 (standing; restated by the maintainer 2026-10-28): the experiment "
                                        "is terminal, its evaluation evidence is durable, its hashes are preserved, no "
                                        "active or declared consumer reads the weights, and it is not an incumbent, a "
@@ -138,7 +183,12 @@ def main(argv=None) -> int:
     reg = json.loads(REGISTRY.read_text())
     rows = [r for r in reg["checkpoints"] if r.get("disposition") == "retire"]
     declared = declared_relay_paths()
-    p = plan(rows, declared)
+    lfs = None
+    if any(r.get("location") == "relay_only" for r in rows):
+        from huggingface_hub import HfApi
+        api0 = HfApi(token=Path(os.path.expanduser("~/.cache/huggingface/token")).read_text().strip())
+        lfs = {o.filename: o for o in api0.list_lfs_files(RELAY)}
+    p = plan(rows, declared, lfs)
     for x in p:
         r = x["row"]
         print(("ELIGIBLE " if x["eligible"] else "REFUSED  ") + f"{r['experiment']}/{r['canonical_name'][:16]} "
@@ -166,20 +216,32 @@ def main(argv=None) -> int:
                 raise SystemExit(f"{rel}: the relay object is not the registry's ({getattr(obj, 'file_oid', None)})")
         ts["tombstones"].append(tombstone(r, utc, relay_verified=(obj is not None) if rel else None))
         TOMBSTONES.write_text(json.dumps(ts, indent=1) + "\n")
-        freed += int(r["size_bytes"])
-        shutil.rmtree(r["path_local"])
-        print(f"retired local {r['path_local']}")
+        if r.get("location") != "relay_only":
+            freed += int(r["size_bytes"])
+            shutil.rmtree(r["path_local"])
+            print(f"retired local {r['path_local']}")
         if rel and rel not in relay_done:
             api.permanently_delete_lfs_files(RELAY, [obj], rewrite_history=True)
             relay_done.add(rel)
             print(f"retired relay {rel} ({obj.size / 2**30:.3f} GiB)")
+            if r.get("location") == "relay_only":
+                left = [o for o in api.list_lfs_files(RELAY) if o.file_oid == r["weights_sha256"]]
+                ts["tombstones"][-1]["relay_absent_verified"] = not left
+                ts["tombstones"][-1]["relay_absent_checked_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+                TOMBSTONES.write_text(json.dumps(ts, indent=1) + "\n")
+                if left:
+                    print(f"NOT VERIFIED: {rel} still listed; its bytes are not counted as freed")
+                else:
+                    freed += int(r["size_bytes"])
+                    print(f"verified absent: {rel}")
     #: the owner's totals are a running account (older entries carry no size), so they are advanced, not re-summed
     ts["totals"].update(tombstones_total=ts["totals"]["tombstones_total"] + len(p),
                         active=ts["totals"]["active"] + len(p),
                         active_retired_bytes=ts["totals"]["active_retired_bytes"] + freed)
     ts["totals"]["active_retired_human"] = f"{ts['totals']['active_retired_bytes'] / 2**30:.3f} GiB"
     TOMBSTONES.write_text(json.dumps(ts, indent=1) + "\n")
-    print(f"freed {freed / 2**30:.3f} GiB locally and {len(relay_done)} relay objects")
+    print(f"freed {freed / 2**30:.3f} GiB (local rows' bytes and verified-absent relay-only objects); "
+          f"{len(relay_done)} relay objects removed")
     return 0
 
 

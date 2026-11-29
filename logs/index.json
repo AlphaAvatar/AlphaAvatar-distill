@@ -3176,8 +3176,8 @@
    "experiment_id": "depth_merge",
    "run_id": "dmr1_merge_train_20261127_201532",
    "root": "logs/stages/stage-1/depth_merge/runs/dmr1_merge_train_20261127_201532",
-   "n_files": 6,
-   "digest": "c333730f15b8c1b95a08b98de5351ca7535f1c58c1faf60f67751aabe3e38be3",
+   "n_files": 24,
+   "digest": "277864143a61dcee493c3eb8899ca580670148887495f562a1093e8cae40c1cf",
    "why": "no run manifest; its closeout states: INCOMPLETE"
   },
   {

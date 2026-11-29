@@ -23,6 +23,13 @@ sequences of the training pack, their first ``prompt_tokens`` tokens as prompts.
 * ``sensitivity`` -- the HF cache check on the recurrent model with a deliberately WRONG cache (every logical layer of
   a block writing the block's first entry): it must FAIL the gate, else the gate cannot see a cache bug.
 
+**The engine's context.** Each vLLM probe loads its model at the FORMAL evaluation's context (`engine_context`: the
+plan's ``evaluation_protocol.context.tokens`` through the runners' own `uncapped_eval.resolve_context`, 8,192 for
+these plans), the value its vLLM engine then reports is recorded beside each model's outputs, and a record whose
+engine ran at another length is refused. The inputs stay ``INPUTS``: four prompts of ``prompt_tokens`` + ``new_tokens``
+positions. So the check covers loading, compilation, CUDA graphs and KV-cache sizing at 8,192, and agreement on those
+short inputs only -- not the behaviour of long contexts.
+
 Metrics per check: top-1 agreement (the reference's argmax is the compared path's token) and the mean absolute
 difference of the compared token's log-probability. The gate (fixed before any GPU reading, the design's): PASS iff for
 both checks the recurrent model's mean |dlogp| <= 3 x the control's + 0.02 and its top-1 agreement >= the control's -
@@ -186,11 +193,28 @@ def verdict(m: dict, outputs: dict, g: dict = GATE, inputs: dict = INPUTS, logic
                     "shared-cache fault fails hf_cache, and the recurrent cache holds one entry per logical layer"}
 
 
+def engine_context(plan: dict) -> dict:
+    """The context each vLLM probe loads its model at: the formal evaluation's (the plan's evaluation_protocol
+    context through `uncapped_eval.resolve_context`, the runners' own rule, over the plan's recurrent config)."""
+    from types import SimpleNamespace
+    from shared.evaluation.uncapped_eval import resolve_context
+    u = plan["units"][0]
+    cfg = json.loads(u["initialization"]["recurrent_config"]["text"])
+    tokens = int(plan["evaluation_protocol"]["context"]["tokens"])
+    r = resolve_context(SimpleNamespace(max_position_embeddings=cfg["max_position_embeddings"],
+                                        rope_scaling=cfg.get("rope_scaling")), None, tokens)
+    return {"max_model_len": int(r["resolved_context"]), "context_source": r["context_source"],
+            "trained_context": tokens, "from": "plan.evaluation_protocol.context.tokens (uncapped_eval.resolve_context)",
+            "inputs_positions": INPUTS["prompt_tokens"] + INPUTS["new_tokens"]}
+
+
 def summarize(vllm_doc: dict, prompts: dict) -> dict:
     """One model's vLLM outputs as `completeness_problems` reads them."""
     import math
     outs = (vllm_doc or {}).get("outputs") or []
     return {"n_outputs": len(outs), "lengths": [len(o.get("token_ids") or []) for o in outs],
+            "max_model_len": (vllm_doc or {}).get("max_model_len"),
+            "engine_max_model_len": (vllm_doc or {}).get("engine_max_model_len"),
             "logprob_lengths": [len(o.get("logprobs") or []) for o in outs],
             "finish_reasons": [o.get("finish_reason") for o in outs],
             "all_logprobs_finite": bool(outs) and all(isinstance(x, (int, float)) and math.isfinite(x)
@@ -241,7 +265,8 @@ def expected_binding(plan: dict, root: Path = REPO) -> dict:
                      "files_sha256": u["data"]["files_sha256"], "packed_content_sha256": u["data"]["packed_content_sha256"],
                      "data_manifest_sha256": u["data"]["data_manifest_sha256"],
                      "documents_sha256": (u["data"].get("documents_file") or {}).get("sha256")},
-            "gate": GATE, "implementation": source_identity(root=root), "check_code": check_code()}
+            "gate": GATE, "engine_context": engine_context(plan), "implementation": source_identity(root=root),
+            "check_code": check_code()}
 
 
 def environment(vllm_python: str | None = None) -> dict:
@@ -353,6 +378,11 @@ def record_problems(rec: dict, plan: dict, env: dict | None = None, root: Path =
         bad.append(f"the saved metrics re-derive {again['status']} ({again['checks']})")
     if rec.get("status") != again["status"]:
         bad.append(f"the record says {rec.get('status')!r}, its metrics say {again['status']!r}")
+    ctx = want["engine_context"]["max_model_len"]
+    for k, o in (rec.get("vllm_outputs") or {}).items():
+        if (o or {}).get("max_model_len") != ctx or (o or {}).get("engine_max_model_len") != ctx:
+            bad.append(f"the {k} vLLM engine ran at max_model_len {(o or {}).get('engine_max_model_len')}, not the "
+                       f"formal evaluation's {ctx}")
     if verify_inputs and not bad:
         bad += input_problems(rec, plan, root)
     return bad
@@ -504,6 +534,10 @@ def vllm_main(a) -> int:
     llm = LLM(model=a.model, dtype="bfloat16", max_model_len=int(a.max_model_len),
               gpu_memory_utilization=float(a.gpu_mem_util), skip_tokenizer_init=True, seed=0)
     init_s = round(time.time() - t0, 1)
+    try:
+        eff = int(llm.llm_engine.model_config.max_model_len)
+    except Exception:  # noqa: BLE001 -- an engine that does not expose it is recorded as unknown, and refused
+        eff = None
     sp = SamplingParams(temperature=0.0, max_tokens=n, logprobs=k, detokenize=False, ignore_eos=True)
     res = llm.generate([{"prompt_token_ids": s[:p_len]} for s in prompts["sequences"]], sp)
     outs = []
@@ -513,7 +547,8 @@ def vllm_main(a) -> int:
         outs.append({"token_ids": ids, "logprobs": [float(o.logprobs[t][tok].logprob) for t, tok in enumerate(ids)],
                      "finish_reason": o.finish_reason})
     write_json(Path(a.out), {"model": a.model, "engine_init_seconds": init_s, "seconds": round(time.time() - t0, 1),
-                             "outputs": outs})
+                             "max_model_len": int(a.max_model_len), "engine_max_model_len": eff,
+                             "gpu_memory_utilization": float(a.gpu_mem_util), "outputs": outs})
     return 0
 
 
@@ -592,9 +627,10 @@ def run(plan: dict, student: Path, work: Path, vllm_python: str, train_python: s
     write_json(work / "prompts.json", prompts)
     models = {"recurrent": Path(student), "control": control_dir(Path(student), work, control_config(plan))}
     me = str(Path(__file__).resolve())
+    ctx = engine_context(plan)["max_model_len"]
     for name, d in models.items():
         _run([vllm_python, me, "vllm", "--model", str(d), "--prompts", str(work / "prompts.json"),
-              "--out", str(work / f"vllm_{name}.json")], log, timeout_s)
+              "--out", str(work / f"vllm_{name}.json"), "--max-model-len", str(ctx)], log, timeout_s)
     for name, d in models.items():
         _run([train_python, me, "hf", "--model", str(d), "--prompts", str(work / "prompts.json"),
               "--continuations", str(work / f"vllm_{name}.json"), "--out", str(work / f"hf_{name}.json")]
@@ -631,7 +667,7 @@ def main(argv=None) -> int:
     v.add_argument("--model", required=True)
     v.add_argument("--prompts", required=True)
     v.add_argument("--out", required=True)
-    v.add_argument("--max-model-len", type=int, default=1024)
+    v.add_argument("--max-model-len", type=int, required=True, help="the formal evaluation's (engine_context)")
     v.add_argument("--gpu-mem-util", type=float, default=0.85)
     h = sub.add_parser("hf")
     h.add_argument("--model", required=True)

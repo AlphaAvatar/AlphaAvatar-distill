@@ -342,7 +342,7 @@ def test_dmr1ms_finished_kinds_are_closed_in_code_and_their_records_stay_readabl
                      "dmr1_split_train": 16.4247}
 
 
-def test_the_programme_storage_is_each_sessions_own_gate_need():
+def test_the_programme_storage_is_each_sessions_own_gate_need(monkeypatch):
     from stages.depth_merge import storage as ST
     GIB = 2 ** 30
     b = ST.session_need("v1new_build")
@@ -351,15 +351,17 @@ def test_the_programme_storage_is_each_sessions_own_gate_need():
     h = 100 * GIB
     r = ST.program(["v1new_build", "v1new_train"], h)
     assert r["sessions"][1]["headroom_gib"] == round((h - b["leaves_bytes"]) / GIB, 2)
-    f = ST.program(["v1new_build", "v1new_train"], h, frees={"v1new_build": ["v1_init"]})
-    assert f["sessions"][1]["headroom_gib"] == round((h - b["leaves_bytes"] + ST.FREEABLE["v1_init"][0]) / GIB, 2)
     #: variant 2's committed plan (2026-11-29) is the derivation from the live readings it records
     doc = json.loads((DC.RECURRENCE_LOGS / "plans/storage_plan.json").read_text())
     again = ST.v2_plan(doc["live"], dev_box=doc["dev_box_live"], inv=doc["inventory"])
     assert json.loads(json.dumps(again)) == doc
-    #: each session at its own arm's sizes; no order fits both as is; v1-new's init and final are never freeable
+    #: each session at its own arm's sizes; V1's weights retired (2026-11-29), nothing else freeable; the bases,
+    #: v1-new's final and every new V2 final are kept
     assert doc["sequence"]["sessions"]["depth_loop_split"]["need_gib"] == 44.51
     assert doc["sequence"]["sessions"]["depth_loop_kept"]["need_gib"] == 39.99
-    assert not doc["orders"]["v2d_first / as_is"]["fits"] and not doc["orders"]["v2m_first / as_is"]["fits"]
-    assert not {"v1new_init", "v1new_final", "sob1_depth_init"} & set(ST.FREEABLE)
-    assert {"v1new_init", "v1new_final", "sob1_depth_init"} <= set(ST.KEPT_FOR_V2)
+    assert set(doc["orders"]) == {"v2d_first / as_is", "v2m_first / as_is"} and ST.FREEABLE == {}
+    assert {"v1new_init", "v1new_final", "sob1_depth_init", "v2_finals"} <= set(ST.KEPT_FOR_V2)
+    assert doc["inventory"]["by_class_gib"].get("RETIRED", 0) < 0.01          #: V1's two LFS objects are gone
+    monkeypatch.setitem(ST.FREEABLE, "x", (3 * GIB, "v1new_build", "a stand-in"))   #: nothing is freeable today
+    f = ST.program(["v1new_build", "v1new_train"], h, frees={"v1new_build": ["x"]})
+    assert f["sessions"][1]["headroom_gib"] == round((h - b["leaves_bytes"] + 3 * GIB) / GIB, 2)

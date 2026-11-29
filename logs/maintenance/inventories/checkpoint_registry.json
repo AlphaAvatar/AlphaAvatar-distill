@@ -16219,6 +16219,123 @@
    "never_delete_clause": null,
    "protected": false,
    "disposition": "retire"
+  },
+  {
+   "canonical_name": "99f638218762ee3d",
+   "kind": "checkpoint",
+   "store": "relay",
+   "location": "relay_only",
+   "path_local": "",
+   "weight_files": [],
+   "relay_path": "durable/stage1_depth_merge/depth_merge/init/17fc769bd874e401/init/model.safetensors",
+   "experiment": "DMR1-M",
+   "role": "V1's training-pre alpha-merged initialization (16 blocks, bf16)",
+   "retention": "reproducibility_required",
+   "status": "retired",
+   "disposition": "retired",
+   "retention_reason": "V1 is terminal (stopped 2026-11-28; its kinds closed 2026-11-29); its consumers are done: V1's training (seed 1 complete, seed 2 abandoned), v1-new's build, which reused its seven absorbed blocks (COMPLETE, kind closed; those blocks are byte for byte in v1-new's init 1d556a8d), and the 16-block V2-M (superseded 2026-11-29, never run). Its identity, statistics and build records stay; git grep: no other file under src/, configs/ or scripts/ names it (2026-11-29)",
+   "architecture": {
+    "num_hidden_layers": 16,
+    "hidden_size": 2560,
+    "intermediate_size": 9728,
+    "num_attention_heads": 32,
+    "num_key_value_heads": 8,
+    "vocab_size": 151936
+   },
+   "size_bytes": 4007724000,
+   "size_human": "3.732 GiB",
+   "weights_sha256": "99f638218762ee3d2b8a09940e860e3efbb9e181cb759ecfe94ca6bfeadefc63",
+   "config_sha256": "191c51bba334acefae547b6f563f8229f6ca6b55ece3ff6d89b5e22807d9f019",
+   "artifact_digest": "17fc769bd874e40176bd605e151d55b2856f01716a3bc34d4d28c6648860597d",
+   "maintainer_decision": {
+    "by": "the maintainer",
+    "utc": "2026-11-29",
+    "quote": "为后续两组留出空间，我明确同意退役以下旧 V1 权重，包括其唯一副本：1. 旧 V1 的未训练合并初始化，权重哈希 `99f63821…`，约 3.73 GiB。2. 旧 V1 seed `20260726` 的 final，权重哈希 `ed0ee3e1…`，约 7.46 GiB。我在此解除它此前的明确保留要求。",
+    "record": "logs/budget/decisions.md 2026-11-29 (V2-D's round)"
+   },
+   "identity_only_references": [
+    {
+     "path": "configs/stages/stage-1/depth_recurrence/design.json",
+     "why": "names the hashes as identities only: base.merged_init (the superseded 16-block V2-M's base, used by no arm) and base.merged_control (M's final sha256, which analysis.control_problems compares with the sealed sets' binding -- records, never the weights); superseded_2026_11_29 keeps the old arm as a record"
+    }
+   ],
+   "evidence_records": [
+    "logs/stages/stage-1/depth_merge/runs/dmr1_merge_build_20261127_083526/evidence/depth_merge/init_record.json",
+    "logs/stages/stage-1/depth_merge/runs/dmr1_merge_build_20261127_083526/closeout/outcome.json",
+    "logs/stages/stage-1/depth_merge/plans/training_plan_depth_merge.json",
+    "logs/stages/stage-1/depth_recurrence/inits/MERGED/init_record.json"
+   ],
+   "byte_identical_reconstruction": "not_verified",
+   "reconstruction_recipe": "depth_merge build_driver.py from V1's statistics (relay durable/stage1_depth_merge/depth_merge/statistics/d3e9cd16073ebbe8, kept) and the teacher; not verified byte-identical",
+   "reconstruction_cost": "one L40S build session (~$1.40, V1's measured)",
+   "referenced_by": [
+    "configs/stages/stage-1/depth_recurrence/design.json",
+    "logs/stages/stage-1/depth_merge/plans/training_plan_depth_merge.json"
+   ],
+   "retired_utc": "2026-11-29T12:54:19+00:00",
+   "tombstone": {
+    "file": "logs/maintenance/inventories/checkpoint_tombstones.json",
+    "canonical_id": "DMR1-M_99f638218762ee3d"
+   }
+  },
+  {
+   "canonical_name": "ed0ee3e1841e5982",
+   "kind": "checkpoint",
+   "store": "relay",
+   "location": "relay_only",
+   "path_local": "",
+   "weight_files": [],
+   "relay_path": "durable/stage1_depth_merge/depth_merge/depth_merge-s20260726/final/ed0ee3e1841e5982/model.safetensors",
+   "experiment": "DMR1-M",
+   "role": "V1 seed 20260726's recovered final (fp32): the M control",
+   "retention": "reproducibility_required",
+   "status": "retired",
+   "disposition": "retired",
+   "retention_reason": "V1 seed 1 is a measured endpoint: its final was evaluated in both modes and its sealed sets are the evidence every comparison reads (v1-new's X2 = v1-new - M, DMR1_REVIEW 00 / 0X); no remaining computation reads the weights. Its explicit retention is lifted by the maintainer (2026-11-29). Its evaluation records are committed (runs/dmr1_merge_train_20261127_201532/evidence/depth_merge-s20260726) and its raw generations stay on the dev box (~/aad-artifacts/stage1_depth_merge/dmr1_merge_train_20261127_201532/store/out); git grep: no other file under src/, configs/ or scripts/ names it (2026-11-29)",
+   "architecture": {
+    "num_hidden_layers": 16,
+    "hidden_size": 2560,
+    "intermediate_size": 9728,
+    "num_attention_heads": 32,
+    "num_key_value_heads": 8,
+    "vocab_size": 151936
+   },
+   "size_bytes": 8015427400,
+   "size_human": "7.465 GiB",
+   "weights_sha256": "ed0ee3e1841e59825467bcda7c6e2d09e2a530eeed03e953dc43b1fb232cec6e",
+   "config_sha256": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+   "maintainer_decision": {
+    "by": "the maintainer",
+    "utc": "2026-11-29",
+    "quote": "为后续两组留出空间，我明确同意退役以下旧 V1 权重，包括其唯一副本：1. 旧 V1 的未训练合并初始化，权重哈希 `99f63821…`，约 3.73 GiB。2. 旧 V1 seed `20260726` 的 final，权重哈希 `ed0ee3e1…`，约 7.46 GiB。我在此解除它此前的明确保留要求。",
+    "record": "logs/budget/decisions.md 2026-11-29 (V2-D's round)"
+   },
+   "identity_only_references": [
+    {
+     "path": "configs/stages/stage-1/depth_recurrence/design.json",
+     "why": "names the hashes as identities only: base.merged_init (the superseded 16-block V2-M's base, used by no arm) and base.merged_control (M's final sha256, which analysis.control_problems compares with the sealed sets' binding -- records, never the weights); superseded_2026_11_29 keeps the old arm as a record"
+    }
+   ],
+   "evidence_records": [
+    "logs/stages/stage-1/depth_merge/runs/dmr1_merge_train_20261127_201532/closeout/session_completion.json",
+    "logs/stages/stage-1/depth_merge/runs/dmr1_merge_train_20261127_201532/evidence/depth_merge-s20260726/final.json",
+    "logs/stages/stage-1/depth_merge/runs/dmr1_merge_train_20261127_201532/evidence/depth_merge-s20260726/evaluation_thinking/formal_report.json",
+    "logs/stages/stage-1/depth_merge/runs/dmr1_merge_train_20261127_201532/evidence/depth_merge-s20260726/evaluation_non_thinking/formal_report.json",
+    "logs/stages/stage-1/depth_merge/runs/dmr1_merge_train_20261127_201532/evidence/depth_merge-s20260726/evaluation_thinking/completion.json",
+    "logs/stages/stage-1/depth_merge/runs/dmr1_merge_train_20261127_201532/evidence/depth_merge-s20260726/evaluation_non_thinking/completion.json",
+    "logs/stages/stage-1/depth_merge/results/split_seed20260726.json"
+   ],
+   "byte_identical_reconstruction": "not_verified",
+   "reconstruction_recipe": "V1's training recipe from V1's init (itself retired): not reconstructible byte for byte",
+   "reconstruction_cost": "a V1 build and a 9,701-step training session (~$12.8); not byte-identical",
+   "referenced_by": [
+    "configs/stages/stage-1/depth_recurrence/design.json"
+   ],
+   "retired_utc": "2026-11-29T12:54:19+00:00",
+   "tombstone": {
+    "file": "logs/maintenance/inventories/checkpoint_tombstones.json",
+    "canonical_id": "DMR1-M_ed0ee3e1841e5982"
+   }
   }
  ]
 }

@@ -61,7 +61,9 @@ def good_record(plan: dict, env: dict = ENV, **edit) -> dict:
                                              "cache_entries": ex["n_logical_layers"],
                                              "logical_layers": ex["n_logical_layers"]}},
          "vllm_generation": {"recurrent": dict(ok), "control": dict(ok)}}
+    ctx = EC.engine_context(plan)["max_model_len"]
     outs = {k: {"n_outputs": EC.INPUTS["n_prompts"], "lengths": [EC.INPUTS["new_tokens"]] * EC.INPUTS["n_prompts"],
+                "max_model_len": ctx, "engine_max_model_len": ctx,
                 "logprob_lengths": [EC.INPUTS["new_tokens"]] * EC.INPUTS["n_prompts"],
                 "finish_reasons": ["length"] * EC.INPUTS["n_prompts"], "all_logprobs_finite": True,
                 "prompt_lengths": [EC.INPUTS["prompt_tokens"]] * EC.INPUTS["n_prompts"]} for k in ("recurrent", "control")}
@@ -568,6 +570,37 @@ def test_the_launch_gate_asks_the_relay_for_the_storage_plans_need_margin_includ
     assert S.relay_room(L.VARIANT, L.LOOP_KIND, arm, {})[0] is True
 
 
+def test_a_grant_of_v2d_alone_funds_v2d_with_its_bound_plan_and_nothing_else(tmp_path):
+    """The maintainer's 2026-11-29 grant: part of the two-arm proposal. `SE.write_grant(arms=...)` keeps only the
+    granted arm's terms (ceiling = its cap), states the raised project cap and binds the arm's plan, plan sha256 and
+    init record; `grant_scope_problems` (issue, launch, budget) refuses another arm and a plan that moved."""
+    from stages.depth_merge import session as S
+    from stages.depth_recurrence import launch as L
+    st = L.VARIANT.study()
+    for f in (*L.VARIANT.identity_files, str(L.VARIANT.proposal_path(L.LOOP_KIND))):
+        link_into(tmp_path, f)
+    b = S.grant_bindings(L.VARIANT, L.LOOP_KIND, ("depth_loop_kept",))
+    gp = S.SE.write_grant(st, decision="test", granted_by="test", root=tmp_path, kind=L.LOOP_KIND,
+                          arms=("depth_loop_kept",), project_cap_usd=1189.30, bindings=b)
+    g = {**json.loads(Path(gp).read_text()), "_source": "g"}
+    prop = json.loads((REPO / L.VARIANT.proposal_path(L.LOOP_KIND)).read_text())
+    assert list(g["kinds"][L.LOOP_KIND]["per_arm"]) == ["depth_loop_kept"] and list(g["terms"]) == ["depth_loop_kept"]
+    assert g["ceiling_usd"] == g["per_session_hard_cap_usd"] == \
+        prop["kinds"][L.LOOP_KIND]["per_arm"]["depth_loop_kept"]["per_session_hard_cap_usd"]
+    assert g["proposal_totals"]["ceiling_usd"] == prop["ceiling_usd"] and g["arms_granted"] == ["depth_loop_kept"]
+    assert g["project_cumulative_cap_usd"] == 1189.30 and g["project_cap_before_usd"] == prop["project_cumulative_cap_usd"]
+    assert g["bound"]["depth_loop_kept"]["plan_sha256"] == sha(REPO / S.plan_path("depth_loop_kept"))
+    assert S.grant_scope_problems(L.VARIANT, L.LOOP_KIND, "depth_loop_kept", g) == []
+    assert S.grant_scope_problems(L.VARIANT, L.LOOP_KIND, "depth_loop_split", g)      #: not granted
+    assert S.session_terms(L.VARIANT, L.LOOP_KIND, "depth_loop_split", g) == {}          #: and no cap to issue at
+    moved = {**g, "bound": {"depth_loop_kept": {**b["depth_loop_kept"], "plan_sha256": "0" * 64}}}
+    assert any("plan_sha256" in x for x in S.grant_scope_problems(L.VARIANT, L.LOOP_KIND, "depth_loop_kept", moved))
+    link_into(tmp_path / "other", str(L.VARIANT.proposal_path(L.LOOP_KIND)))
+    with pytest.raises(S.SE.AuthorizationError, match="proposes arms"):              #: an arm it never proposed
+        S.SE.write_grant(st, decision="t", granted_by="t", root=tmp_path / "other", kind=L.LOOP_KIND,
+                         arms=("depth_loop_hidden",))
+
+
 def test_a_failed_engine_check_trains_nothing(tmp_path, monkeypatch):
     _eval_set_or_skip()
     from stages.teacher_parent_initialization import relay as R
@@ -638,6 +671,26 @@ def test_a_pass_bound_to_another_model_config_input_threshold_or_code_is_refused
     assert any(what in x for x in EC.record_problems(rec, kept, env=ENV))
     #: the thresholds in force are the registered ones: a record whose gate differs is not this protocol's
     assert EC.record_problems(good_record(kept), kept, env={**ENV, "vllm": {"vllm": "0.28.0", "torch": "t2"}})
+
+
+def test_the_engine_check_loads_at_the_formal_evaluations_context_and_refuses_another():
+    """The maintainer's 2026-11-29 fix: the vLLM probes load at the plan's formal evaluation context (8,192 through the
+    runners' resolve_context), not a fixed 1,024; the plan states it, the record binds it, and an engine that ran at
+    another length -- or reports none -- is refused. The inputs stay short (448 positions)."""
+    from stages.depth_recurrence import engine_check as EC
+    for arm, plan in _plans().items():
+        ctx = EC.engine_context(plan)
+        assert ctx["max_model_len"] == 8192 == plan["evaluation_protocol"]["context"]["tokens"]
+        assert ctx["inputs_positions"] == 448 and plan["engine_validation"]["engine_context"] == ctx
+        assert EC.expected_binding(plan)["engine_context"] == ctx
+        assert EC.record_problems(good_record(plan), plan, env=ENV) == []
+        short = good_record(plan, **{"vllm_outputs.recurrent.engine_max_model_len": 1024})
+        assert any("max_model_len 1024" in x for x in EC.record_problems(short, plan, env=ENV))
+        unknown = good_record(plan, **{"vllm_outputs.control.engine_max_model_len": None})
+        assert EC.record_problems(unknown, plan, env=ENV)
+        rebound = good_record(plan)
+        rebound["binding"]["engine_context"] = {**ctx, "max_model_len": 1024}
+        assert any("engine_context" in x for x in EC.record_problems(rebound, plan, env=ENV))
 
 
 def test_a_pass_stands_only_for_its_own_schedule_and_d_s_never_for_m(tmp_path):
