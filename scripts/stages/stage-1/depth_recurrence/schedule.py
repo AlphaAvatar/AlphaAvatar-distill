@@ -1,24 +1,33 @@
 #!/usr/bin/env python3
-"""DMR1 variant 2: the execution schedule, the recurrent config and each loop arm's recurrent init record ($0, dev box).
+"""DMR1 variant 2: each loop arm's execution schedule, recurrent config and recurrent init record ($0, dev box).
 
     PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python \\
         scripts/stages/stage-1/depth_recurrence/schedule.py \\
-        {schedule | config [--write] | init-record --arm <depth_loop_kept|depth_loop_merged> [--write]}
+        {schedule [--base KEPT|SPLIT] | config [--base KEPT|SPLIT] [--write] | init-record --arm <loop arm> [--write]}
 
-* ``schedule`` -- the 36-logical-layer schedule from SOB1's committed depth mapping (the spans of the kept blocks,
-  `recurrent_depth.schedule_from_spans`), checked against the design's copy.
-* ``config`` -- ``recurrent_config.json``: the base's ``config.json`` (``base_config.json``, a byte copy of the file
-  SOB1's depth init and variant 1's build both save; its sha256 is the design's) through
+Each loop arm executes the blocks of the base the design FIXES for it (``arms.<arm>.base``), block j once per teacher
+layer of its span S_j, consecutively (`recurrent_depth.schedule_from_spans`); a base's spans come from the real
+mapping, never from a number typed here:
+
+* ``KEPT`` (V2-D, ``depth_loop_kept``): SOB1's 16 kept blocks; S_j = kept block j and the removed run after it
+  (variant 1's `merge.all_spans` over SOB1's committed selection). Base config: ``base_config.json``.
+* ``SPLIT`` (V2-M since 2026-11-29, ``depth_loop_split``): v1-new's 18 blocks (`split.groups`: SOB1's selection,
+  runs of at least `split.json :: separate_run_min` removed layers their own block after the unchanged kept layer,
+  the shorter runs merged into their kept layer as in variant 1): a kept layer whose run split off runs once, the
+  run's own block once per removed layer of the run, every other block once per teacher layer of its span. Base
+  config: v1-new's ``split_config.json`` (the file its build saves).
+* ``MERGED`` (V2-M until 2026-11-29, superseded): V1's 16 alpha-merged blocks on the KEPT schedule. No arm uses it;
+  its record (``inits/MERGED``) and its arm's plan stay as written (design ``superseded_2026_11_29``).
+
+* ``schedule`` -- a base's schedule from its mapping, checked against the design's copy (``schedules.<base>``).
+* ``config`` -- a base's recurrent config (``schedules.<base>.config``): its base config through
   `recurrent_depth.recurrent_config_from`. ``--write`` writes it; without, it checks the committed file.
-* ``init-record`` -- the recurrent init record of one loop arm over the base the design FIXES for it
-  (``arms.<arm>.base``: KEPT = SOB1's depth init, MERGED = variant 1's COMPLETE build record), written to
-  ``inits/<KEPT|MERGED>/init_record.json``: the base's weights and relay copy, the recurrent config, the schedule. Its
+* ``init-record`` -- the recurrent init record of one loop arm over its fixed base, written to
+  ``inits/<base>/init_record.json``: the base's weights and relay copy, the recurrent config, the schedule. Its
   identity is its weights AND its config (``checkpoint.artifact_digest``, `execution_digest`).
 
-There is no selection (design ``superseded_2026_11_28``: the 2026-11-26 rule that picked one base from comparison 1 is
-kept there as history, and its code in git). `init_record_problems` is what `stages.depth_merge.plan` asks before
-deriving a loop arm's units: the arm's fixed base, that base's weights and verified relay copy, the committed
-recurrent config, the mapping's schedule.
+`init_record_problems` is what `stages.depth_merge.plan` asks before deriving a loop arm's units: the arm's fixed
+base, that base's weights and verified relay copy, the base's committed recurrent config, its mapping's schedule.
 """
 from __future__ import annotations
 
@@ -39,7 +48,9 @@ SCHEMA = "aadistill.stage1.depth_recurrence.init_record/v2"
 BASE_CONFIG = REPO / "configs/stages/stage-1/depth_recurrence/base_config.json"
 RECURRENT_CONFIG = DC.RECURRENT_CONFIG
 INITS = DC.RECURRENCE_LOGS / "inits"
-PATHS = ("KEPT", "MERGED")
+PATHS = ("KEPT", "MERGED", "SPLIT")
+#: the base whose schedule and config a path executes (MERGED, superseded, ran V1's blocks on the KEPT schedule)
+SCHEDULE_OF = {"KEPT": "KEPT", "MERGED": "KEPT", "SPLIT": "SPLIT"}
 
 
 class ScheduleError(RuntimeError):
@@ -60,37 +71,61 @@ def rel(p: Path, root: Path = REPO) -> str:
 
 # ---- the schedule and the config ----------------------------------------------------------------------------------
 
-def schedule(d: dict | None = None) -> dict:
-    """The schedule from the mapping (variant 1's `merge.all_spans`: SOB1's committed kept blocks), checked against
-    the design's copy."""
+def spans_of(base: str) -> list[tuple[int, ...]]:
+    """A base's spans from its real mapping (module docstring)."""
+    if SCHEDULE_OF.get(base) == "KEPT":
+        from stages.depth_merge import merge as M
+        return [tuple(s) for s in M.all_spans()]
+    if base == "SPLIT":
+        from stages.depth_merge import split as SPLIT
+        return [tuple(g["layers"]) for g in SPLIT.groups()]
+    raise ScheduleError(f"{base!r} is not one of {PATHS}")
+
+
+def schedule(d: dict | None = None, base: str = "KEPT") -> dict:
+    """A base's schedule from its mapping, checked against the design's copy (``schedules.<base>``)."""
     from aadistill.initialization.adapters.recurrent_depth import schedule_from_spans
-    from stages.depth_merge import merge as M
     d = d or DC.recurrence_design()
-    spans = M.all_spans()
+    key = SCHEDULE_OF[base]
+    spans = spans_of(key)
     got = schedule_from_spans(spans)
-    want = d["schedule"]
+    want = d["schedules"][key]
     if (got["layer_to_block"] != want["layer_to_block"] or got["root_layer_of_layer"] != want["root_layer_of_layer"]
             or [list(s) for s in spans] != want["spans"]):
-        raise ScheduleError("the mapping's schedule is not the design's")
+        raise ScheduleError(f"the {key} mapping's schedule is not the design's")
     return {**got, "spans": [list(s) for s in spans], "n_logical_layers": len(got["layer_to_block"]),
             "n_parameter_blocks": len(spans)}
 
 
-def config_text(base_text: str | None = None) -> str:
-    """The recurrent config's exact text: the base config through `recurrent_config_from`, two-space JSON + newline."""
+def base_config_of(base: str, d: dict | None = None) -> tuple[Path, str]:
+    """(the base config file a path's recurrent config is derived from, the sha256 the design pins for it)."""
+    d = d or DC.recurrence_design()
+    sch = d["schedules"][SCHEDULE_OF[base]]
+    return REPO / sch["base_config"]["path"], sch["base_config"]["sha256"]
+
+
+def recurrent_config_of(base: str, d: dict | None = None) -> Path:
+    return REPO / (d or DC.recurrence_design())["schedules"][SCHEDULE_OF[base]]["config"]["path"]
+
+
+def config_text(base_text: str | None = None, base: str = "KEPT") -> str:
+    """A base's recurrent config's exact text: its base config through `recurrent_config_from`, two-space JSON +
+    newline."""
     from aadistill.initialization.adapters.recurrent_depth import recurrent_config_from
     d = DC.recurrence_design()
-    base_text = BASE_CONFIG.read_text() if base_text is None else base_text
-    if hashlib.sha256(base_text.encode()).hexdigest() != d["base"]["kept_init"]["config_json_sha256"]:
-        raise ScheduleError("base_config.json is not the base's config file")
-    cfg = recurrent_config_from(json.loads(base_text), schedule(d)["layer_to_block"])
+    path, want = base_config_of(base, d)
+    base_text = path.read_text() if base_text is None else base_text
+    if hashlib.sha256(base_text.encode()).hexdigest() != want:
+        raise ScheduleError(f"{rel(path)} is not the {SCHEDULE_OF[base]} base's config file")
+    cfg = recurrent_config_from(json.loads(base_text), schedule(d, base)["layer_to_block"])
     return json.dumps(cfg, indent=2, sort_keys=True) + "\n"
 
 
-def config_problems() -> list[str]:
-    if not RECURRENT_CONFIG.is_file():
-        return [f"{rel(RECURRENT_CONFIG)} is not written"]
-    return [] if RECURRENT_CONFIG.read_text() == config_text() else [f"{rel(RECURRENT_CONFIG)} is not the derivation"]
+def config_problems(base: str = "KEPT") -> list[str]:
+    p = recurrent_config_of(base)
+    if not p.is_file():
+        return [f"{rel(p)} is not written"]
+    return [] if p.read_text() == config_text(base=base) else [f"{rel(p)} is not the derivation"]
 
 
 def execution_digest(weights_sha256: str, config_sha256: str) -> str:
@@ -117,19 +152,25 @@ def base_of(arm: str, d: dict | None = None) -> str:
 
 
 def legal_path(choice: str, root: Path = REPO) -> dict:
-    """The base init record and control of a path: KEPT = SOB1's depth init (the design's pin); MERGED = variant 1's
-    COMPLETE build record (its training plan's init record, which names it by sha256)."""
+    """The base init record and single-execution control of a path: KEPT = SOB1's depth init (the design's pin);
+    SPLIT = v1-new's COMPLETE build record (the design's pin, and the one v1-new's committed training plan binds);
+    MERGED (superseded) = variant 1's COMPLETE build record (its training plan's init record)."""
     d = DC.recurrence_design()
     if choice == "KEPT":
         k = d["base"]["kept_init"]
         return {"base_init_record": {"path": k["path"], "sha256": k["sha256"]}, "control_arm": DC.SOB1_DEPTH}
-    if choice == "MERGED":
+    if choice in ("SPLIT", "MERGED"):
         from stages.depth_merge import plan as PL
-        p = PL.out_path("depth_merge")
+        arm = "depth_merge_split" if choice == "SPLIT" else "depth_merge"
+        p = PL.out_path(arm)
         if not p.is_file():
-            raise ScheduleError("no committed depth_merge training plan: variant 1's init record is not bound")
+            raise ScheduleError(f"no committed {arm} training plan: its init record is not bound")
         ir = read_json(p)["init_record"]
-        return {"base_init_record": {"path": ir["path"], "sha256": ir["sha256"]}, "control_arm": "depth_merge"}
+        if choice == "SPLIT":
+            pin = d["base"]["split_init"]
+            if (ir["path"], ir["sha256"]) != (pin["path"], pin["sha256"]):
+                raise ScheduleError("v1-new's training plan binds another init record than the design's split_init")
+        return {"base_init_record": {"path": ir["path"], "sha256": ir["sha256"]}, "control_arm": arm}
     raise ScheduleError(f"{choice!r} is not one of {PATHS}")
 
 
@@ -145,18 +186,19 @@ def init_record(arm: str, root: Path = REPO) -> dict:
     base = read_json(bp)
     bck = base["checkpoint"]
     w = bck["shards"][0]["sha256"]
-    if bck["files_sha256"]["config.json"] != DC.recurrence_design()["base"]["kept_init"]["config_json_sha256"]:
+    if bck["files_sha256"]["config.json"] != base_config_of(path)[1]:
         raise ScheduleError("the base's config file is not the one the recurrent config is derived from")
-    bad = config_problems()
+    bad = config_problems(path)
     if bad:
         raise ScheduleError("; ".join(bad))
-    csha = sha256_file(RECURRENT_CONFIG)
-    sch = schedule()
+    cfg_p = recurrent_config_of(path)
+    csha = sha256_file(cfg_p)
+    sch = schedule(base=path)
     digest = execution_digest(w, csha)
     return {"schema": SCHEMA, "status": "COMPLETE", "arms": [arm], "path": path,
             "root_teacher": base["root_teacher"],
             "commit": {"selected_rows": [{"state_id": f"recurrent_{path.lower()}/{digest[:32]}",
-                                          "path": f"the {path} base executed on the 36-layer schedule",
+                                          "path": f"the {path} base executed on its 36-logical-layer schedule",
                                           "artifact_digest": digest, "single_shard_sha256": w}]},
             "checkpoint": {"artifact_digest": digest, "artifact_digest_rule": "execution_digest: sha256 over the "
                            "weights' and the config file's sha256 (identify_checkpoint's digest is the base's)",
@@ -167,7 +209,8 @@ def init_record(arm: str, root: Path = REPO) -> dict:
                            "base_artifact_digest": bck["artifact_digest"]},
             "execution": {**{k: sch[k] for k in ("layer_to_block", "root_layer_of_layer", "n_logical_layers",
                                                  "n_parameter_blocks", "spans")},
-                          "config": {"path": rel(RECURRENT_CONFIG), "sha256": csha}},
+                          "executions_per_block": [len(s) for s in sch["spans"]],
+                          "config": {"path": rel(cfg_p), "sha256": csha}},
             "base": {"init_record": base_ref, "arm": base.get("arm"), "artifact_digest": bck["artifact_digest"]},
             "fixed_by": f"configs/stages/stage-1/depth_recurrence/design.json :: arms.{arm}.base = {path}",
             "relay": {"init": base["relay"]["init"]},
@@ -205,11 +248,12 @@ def init_record_problems(rec: dict, *, arm: str, root: Path = REPO) -> list[str]
         bad.append("the relay copy is not the base's")
     if not (base["relay"]["init"] or {}).get("verified"):
         bad.append("the base's relay copy is not verified")
-    bad += config_problems()
-    if RECURRENT_CONFIG.is_file() and rec["checkpoint"]["files_sha256"]["config.json"] != sha256_file(RECURRENT_CONFIG):
-        bad.append("the config is not the committed recurrent config")
+    bad += config_problems(path)
+    cfg_p = recurrent_config_of(path)
+    if cfg_p.is_file() and rec["checkpoint"]["files_sha256"]["config.json"] != sha256_file(cfg_p):
+        bad.append(f"the config is not the committed recurrent config of the {path} base")
     try:
-        sch = schedule()
+        sch = schedule(base=path)
         if rec["execution"]["layer_to_block"] != sch["layer_to_block"]:
             bad.append("the schedule is not the mapping's")
     except ScheduleError as exc:
@@ -224,22 +268,25 @@ def init_record_problems(rec: dict, *, arm: str, root: Path = REPO) -> list[str]
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("schedule")
+    s = sub.add_parser("schedule")
+    s.add_argument("--base", choices=("KEPT", "SPLIT"), default="KEPT")
     c = sub.add_parser("config")
+    c.add_argument("--base", choices=("KEPT", "SPLIT"), default="KEPT")
     c.add_argument("--write", action="store_true")
     i = sub.add_parser("init-record")
     i.add_argument("--arm", required=True, choices=loop_arms())
     i.add_argument("--write", action="store_true")
     a = ap.parse_args(argv)
     if a.cmd == "schedule":
-        print(json.dumps(schedule()))
+        print(json.dumps(schedule(base=a.base)))
         return 0
     if a.cmd == "config":
         if a.write:
-            RECURRENT_CONFIG.write_text(config_text())
-            print(rel(RECURRENT_CONFIG), sha256_file(RECURRENT_CONFIG))
+            out = recurrent_config_of(a.base)
+            out.write_text(config_text(base=a.base))
+            print(rel(out), sha256_file(out))
             return 0
-        bad = config_problems()
+        bad = config_problems(a.base)
         print("the recurrent config is the derivation" if not bad else f"REFUSED: {bad}")
         return 0 if not bad else 1
     doc = init_record(a.arm)

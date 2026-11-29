@@ -7,10 +7,14 @@
 * ``logs/stages/stage-1/depth_merge/plans/proposal_dmr1_merge_build.json`` and ``..._dmr1_merge_train.json``:
   variant 1's build session and its training session, each a proposal its own grant would bind (status
   ``proposed``); nothing is granted or issued.
-* ``logs/stages/stage-1/depth_recurrence/plans/proposal_dmr1_loop_train.json`` (2026-11-28, the revised variant 2):
-  the kind ``dmr1_loop_train``, one session per arm (depth_loop_kept with the engine validation first, then
-  depth_loop_merged), one unit each; status ``proposed``, nothing granted. It replaces the 2026-11-26
-  ``estimates.json`` (variants 2 and 3 x two seeds, never proposed; in git history).
+* ``logs/stages/stage-1/depth_recurrence/plans/proposal_dmr1_loop_train.json`` (2026-11-29, variant 2 with the new
+  V2-M): the kind ``dmr1_loop_train``, one session per arm (depth_loop_kept, then depth_loop_split), one unit each,
+  EACH with its own engine validation; status ``proposed``, nothing granted. Priced on v1-new's MEASURED session
+  (`V1NEW`: the same execution settings, one L40S) rather than SOB1's; the 2026-11-28 proposal (the superseded
+  16-block V2-M) is in git history (design ``superseded_2026_11_29``).
+* ``logs/stages/stage-1/depth_recurrence/plans/programme_budget.json`` (2026-11-29): the two V2 sessions in order
+  against the live position: before each, the project cap's remainder and the balance on the expected and the worst
+  path, and the gap each issue would meet.
 
 Every hour figure is an estimate with its basis; ``bound`` is what a hard cap covers. The bases are measured, not
 assumed: SOB1's depth session (`sob1_train_depth_only_20261122_223829`: 4.83 s / optimizer step, 805-806 min per
@@ -53,6 +57,14 @@ POSITION_V2 = {"read_utc": "2026-11-28T12:36:08Z", "committed_usd": 1114.6477, "
                "spend_per_hour": 0.0, "relay_headroom_gib": 54.219, "relay_used_gib": 33.359, "dev_box_free_gib": 6.85,
                "note": "one reading of the ledger (SE.live_position) for the cap and the balance; committed rose "
                        "$1.1346 since 10:25Z as V1 attempt 2's last billing rows posted (no resource existed)"}
+#: the 2026-11-29 position variant 2 with the new V2-M is priced against (SE.live_position at 10:31:49Z, after
+#: v1-new's last billing rows posted; read again at every issue and launch)
+POSITION_V2B = {"read_utc": "2026-11-29T10:31:49Z", "committed_usd": 1131.7369, "project_cap_usd": 1161.06,
+                "project_remaining_usd": 29.3231, "balance_usd": 78.2626, "pods": 0, "volumes": 0,
+                "spend_per_hour": 0.0, "relay_headroom_gib": 41.719, "relay_used_gib": 45.854,
+                "dev_box_free_gib": 4.8,
+                "note": "one reading of the ledger (SE.live_position); the four DMR1-M kinds are closed (their "
+                        "remainders fund nothing); no pod, no volume"}
 #: the engine validation's hours (`depth_recurrence.engine_check`: two vLLM engines and two HF loads on a 2B model)
 ENGINE_CHECK_HOURS = {"expected": 0.4, "bound": 1.0}
 TEARDOWN_RESERVE = 1.00
@@ -61,6 +73,16 @@ DEPTH = {"s_per_step": 4.83, "s_per_step_bound": 7.241, "steps": 9701, "eval_h_p
          "eval_h_per_unit_bound": 3.0, "session_minutes_measured": 1708.3, "session_usd_measured": 31.6179}
 LOOP_WORK = (36 + 4 * 36) / (36 + 4 * 16)          #: 1.8
 LOOP_DECODE = 36 / 16                              #: 2.25
+#: v1-new's MEASURED session (dmr1_split_train_20261128_184258, one L40S, expandable segments + single-tensor AdamW --
+#: the settings both loop arms run under): 9,701 steps in 49,789 s of training wall time (5.13 s / step with its
+#: validations and save points; 5.03 s per logged step), 31.3 + 6.7 min of evaluation (thinking, non-thinking). The
+#: bound keeps SOB1's bound / measured ratio (7.241 / 4.83) and SOB1's evaluation bound at v1-new's 18 layers
+V1NEW = {"s_per_step": round(49788.9 / 9701, 3), "s_per_step_bound": round(49788.9 / 9701 * 7.241 / 4.83, 3),
+         "steps": 9701, "eval_h_per_unit": round((31.3 + 6.7) / 60, 3), "eval_h_per_unit_bound": round(3.0 * 18 / 16, 3),
+         "run": "dmr1_split_train_20261128_184258"}
+#: a recurrent arm's work and decode against v1-new's: 36 + 4 x 36 against 36 + 4 x 18; 36 against 18 logical layers
+LOOP_WORK_V1NEW = (36 + 4 * 36) / (36 + 4 * 18)    #: 1.667
+LOOP_DECODE_V1NEW = 36 / 18                        #: 2.0
 HIDDEN_OVERHEAD = 1.05
 
 
@@ -88,20 +110,22 @@ def transfers(sizes: dict, up: float = 120e6, down: float = 2.6e6, margin: float
 
 
 def train_session(work: float, decode: float, overhead: float = 1.0, seeds: int = 2,
-                  extra_hours: dict | None = None, sizes: dict | None = None) -> dict:
+                  extra_hours: dict | None = None, sizes: dict | None = None, basis: dict | None = None) -> dict:
     """One arm's ``seeds`` units: training, evaluation and copies (plus ``extra_hours`` -- an engine validation --
-    before them), expected and bound (driver hours), its cost and cap."""
+    before them), expected and bound (driver hours), its cost and cap. ``basis``: the measured session the step and
+    evaluation times scale from (SOB1's depth session, `DEPTH`, unless given)."""
     from stages.depth_merge import session as S
     SP = sob1_proposal()
     cm = cost_model()
+    B = basis or DEPTH
     sizes = sizes or S.checkpoint_bytes()
     tr = transfers(sizes)
-    sps = DEPTH["s_per_step"] * work * overhead
-    spb = DEPTH["s_per_step_bound"] * work * overhead
+    sps = B["s_per_step"] * work * overhead
+    spb = B["s_per_step_bound"] * work * overhead
     per_seed = {"seconds_per_step_expected": round(sps, 3), "seconds_per_step_bound": round(spb, 3),
-                "hours_expected": round(sps * DEPTH["steps"] / 3600, 2),
-                "hours_bound": round(spb * DEPTH["steps"] / 3600, 2)}
-    ev = {"expected": round(DEPTH["eval_h_per_unit"] * decode, 2), "bound": round(DEPTH["eval_h_per_unit_bound"] * decode, 2)}
+                "hours_expected": round(sps * B["steps"] / 3600, 2),
+                "hours_bound": round(spb * B["steps"] / 3600, 2)}
+    ev = {"expected": round(B["eval_h_per_unit"] * decode, 2), "bound": round(B["eval_h_per_unit_bound"] * decode, 2)}
     copies_e = tr["init_fetch"]["hours_expected"] + seeds * (tr["final_copy_per_seed"]["hours_expected"]
                                                              + tr["last_save_point_copy"]["hours_expected"])
     copies_b = tr["init_fetch"]["hours_bound"] + seeds * (tr["final_copy_per_seed"]["hours_bound"]
@@ -212,54 +236,9 @@ def documents() -> dict[Path, dict]:
                                                                "variant_1_total_with_reserves_usd": round(total_v1, 2)},
             DC.RECURRENCE_LOGS / "plans/proposal_dmr1_loop_train.json": proposal_v2(),
             **split_documents(),
-            DC.LOGS / "plans/programme_budget.json": programme_budget()}
-
-
-def programme_budget(order: tuple[str, ...] = ("v1new_build", "v1new_train", "v2d", "v2m")) -> dict:
-    """The money of the three-unit programme in ``order``, from the four sessions' proposals and the 2026-11-28
-    position: before each session, the project cap's remainder and the balance on the expected path (every earlier
-    session at its expected cost) and on the worst path (every earlier one at its cap), against that session's cap
-    plus its teardown reserve -- what its issue and its launch check. The balance, the project cap and the grants
-    stay separate; nothing is raised, topped up or granted here."""
-    from stages.depth_merge import session as S  # noqa: F401
-    sb = split_documents()
-    v2 = proposal_v2()["kinds"]["dmr1_loop_train"]["per_arm"]
-    sess = {"v1new_build": sb[DC.LOGS / "plans/proposal_dmr1_split_build.json"]["kinds"]["dmr1_split_build"],
-            "v1new_train": sb[DC.LOGS / "plans/proposal_dmr1_split_train.json"]["kinds"]["dmr1_split_train"]
-            ["per_arm"]["depth_merge_split"],
-            "v2d": v2["depth_loop_kept"], "v2m": v2["depth_loop_merged"]}
-    pos = POSITION_V2
-    rows, exp_spent, cap_spent = [], 0.0, 0.0
-    for name in order:
-        s = sess[name]
-        need = round(float(s["per_session_hard_cap_usd"]) + TEARDOWN_RESERVE, 2)
-        row = {"session": name, "expected_usd": s["expected_usd"], "cap_usd": s["per_session_hard_cap_usd"],
-               "reserve_usd": TEARDOWN_RESERVE, "needs_usd": need}
-        for path, spent in (("expected_path", exp_spent), ("worst_path", cap_spent)):
-            rem = round(float(pos["project_remaining_usd"]) - spent, 2)
-            bal = round(float(pos["balance_usd"]) - spent, 2)
-            row[path] = {"project_remaining_usd": rem, "project_cap_fits": need <= rem,
-                         "project_raise_needed_usd": round(max(0.0, need - rem), 2),
-                         "balance_usd": bal, "balance_fits": need <= bal,
-                         "top_up_needed_usd": round(max(0.0, need - bal), 2)}
-        rows.append(row)
-        exp_spent += float(s["expected_usd"])
-        cap_spent += float(s["per_session_hard_cap_usd"])
-    total_caps = round(sum(float(sess[n]["per_session_hard_cap_usd"]) for n in order) + TEARDOWN_RESERVE * len(order), 2)
-    return {"schema": "aadistill.dmr1.programme_budget/v1", "recorded_utc": "2026-11-28", "order": list(order),
-            "position": pos, "sessions": rows,
-            "totals": {"expected_usd": round(sum(float(sess[n]["expected_usd"]) for n in order), 2),
-                       "caps_with_reserves_usd": total_caps,
-                       "v1new_caps_with_reserves_usd": round(sum(float(sess[n]["per_session_hard_cap_usd"])
-                                                                 for n in ("v1new_build", "v1new_train"))
-                                                             + 2 * TEARDOWN_RESERVE, 2),
-                       "v2_caps_with_reserves_usd": round(sum(float(sess[n]["per_session_hard_cap_usd"])
-                                                              for n in ("v2d", "v2m")) + 2 * TEARDOWN_RESERVE, 2),
-                       "project_raise_to_fund_all_at_caps_usd": round(max(0.0, total_caps
-                                                                          - float(pos["project_remaining_usd"])), 2)},
-            "rule": "each session is checked alone at its issue and its launch against the live position; the "
-                    "rows are the two bounding paths of what earlier sessions would have spent",
-            "authorizes": "nothing: no cap raise, top-up or grant is implied"}
+            DC.RECURRENCE_LOGS / "plans/programme_budget.json": v2_programme_budget()}
+#: depth_merge/plans/programme_budget.json (2026-11-28: v1-new's two sessions and the 16-block V2-M) is a record of
+#: that day, no longer derived: v1-new is done and its V2-M superseded (its generator is in git at 7898158f)
 
 
 def split_documents() -> dict[Path, dict]:
@@ -280,25 +259,35 @@ def split_documents() -> dict[Path, dict]:
                      scope="DMR1 v1-new (depth_merge_split), its one-seed training session only", **kw)}
 
 
+def v2_arm_sessions() -> dict:
+    """The two V2 sessions on v1-new's measured basis (`V1NEW`), each with its own engine validation: V2-D at the
+    depth arm's sizes, V2-M at v1-new's (its arm's registered checkpoint_bytes)."""
+    from stages.depth_merge import session as S
+    kw = dict(seeds=1, extra_hours=ENGINE_CHECK_HOURS, basis=V1NEW)
+    return {"depth_loop_kept": train_session(LOOP_WORK_V1NEW, LOOP_DECODE_V1NEW, sizes=S.checkpoint_bytes(), **kw),
+            "depth_loop_split": train_session(LOOP_WORK_V1NEW, LOOP_DECODE_V1NEW,
+                                              sizes=S.checkpoint_bytes(arm="depth_loop_split"), **kw)}
+
+
 def proposal_v2() -> dict:
-    """The revised variant 2's kind (module docstring): one session per arm, one unit each, the engine validation in
-    the first; the money it needs against the 2026-11-28 position, and what that position does not cover."""
+    """Variant 2's kind with the new V2-M (module docstring): one session per arm, one unit each, each with its own
+    engine validation; the money it needs against the 2026-11-29 position, and what that position does not cover."""
     import hashlib
-    kept = train_session(LOOP_WORK, LOOP_DECODE, seeds=1, extra_hours=ENGINE_CHECK_HOURS)
-    merged = train_session(LOOP_WORK, LOOP_DECODE, seeds=1)
-    arms = {"depth_loop_kept": kept, "depth_loop_merged": merged}
+    arms = v2_arm_sessions()
+    kept, split = arms["depth_loop_kept"], arms["depth_loop_split"]
     blocks = {a: {k: v[k] for k in ("driver_minutes", "expected_usd", "per_session_hard_cap_usd", "unit_deadline_hours")}
               for a, v in arms.items()}
     caps = sum(v["per_session_hard_cap_usd"] for v in arms.values())
     ceiling = round(caps, 2)
     need = round(ceiling + 2 * TEARDOWN_RESERVE, 2)
     expected = round(sum(v["expected_usd"] for v in arms.values()), 2)
-    pos = POSITION_V2
+    pos = POSITION_V2B
     return {"schema": SCHEMA, "study": "DMR1-R", "status": "proposed", "kind": "dmr1_loop_train",
-            "recorded_utc": "2026-11-28",
+            "recorded_utc": "2026-11-29",
             "design_sha256": hashlib.sha256(DC.RECURRENCE_DESIGN.read_bytes()).hexdigest(),
-            "scope": "DMR1 variant 2 as revised 2026-11-28: depth_loop_kept and depth_loop_merged, seed 20260726 each, "
-                     "one session per arm; the first runs the engine validation before training",
+            "scope": "DMR1 variant 2 as revised 2026-11-29: depth_loop_kept (V2-D, SOB1's 16 blocks) and "
+                     "depth_loop_split (V2-M, v1-new's 18 blocks), seed 20260726 each, one session per arm, each "
+                     "running its own engine validation before training",
             "ceiling_usd": ceiling, "teardown_reserve_usd": TEARDOWN_RESERVE,
             "per_session_hard_cap_usd": max(v["per_session_hard_cap_usd"] for v in arms.values()),
             "per_session_rule": "each session's own cap is its arm's (kinds.dmr1_loop_train.per_arm); this field is "
@@ -316,35 +305,83 @@ def proposal_v2() -> dict:
                 "project_cap": {"remaining_usd": pos["project_remaining_usd"], "needed_usd": need,
                                 "fits": need <= pos["project_remaining_usd"],
                                 "raise_needed_usd": round(max(0.0, need - pos["project_remaining_usd"]), 2),
-                                "raise_needed_for_v2d_alone_usd": round(max(0.0, kept["per_session_hard_cap_usd"]
-                                                                            + TEARDOWN_RESERVE
-                                                                            - pos["project_remaining_usd"]), 2)},
+                                "raise_needed_per_session_alone_usd": {
+                                    a: round(max(0.0, v["per_session_hard_cap_usd"] + TEARDOWN_RESERVE
+                                                 - pos["project_remaining_usd"]), 2) for a, v in arms.items()}},
                 "balance": {"balance_usd": pos["balance_usd"], "needed_usd": need,
                             "fits": need <= pos["balance_usd"],
                             "top_up_needed_usd": round(max(0.0, need - pos["balance_usd"]), 2),
-                            "first_session_needs_usd": round(kept["per_session_hard_cap_usd"] + TEARDOWN_RESERVE, 2),
-                            "fits_first_session": kept["per_session_hard_cap_usd"] + TEARDOWN_RESERVE <= pos["balance_usd"],
+                            "per_session_needs_usd": {a: round(v["per_session_hard_cap_usd"] + TEARDOWN_RESERVE, 2)
+                                                      for a, v in arms.items()},
                             "rule": "the worst case of both sessions at their caps; each issue and launch also checks "
                                     "its own session's cap plus the reserve against the live balance"},
-                "not_authorized": "no cap raise, top-up or grant is implied; V1's closed grants fund nothing here"},
-            "basis": {"step_time": f"SOB1's measured 4.83 s / step (V1 measured 4.87) and the 7.241 s bound, x {LOOP_WORK:.2f} "
-                                   "(teacher 36 + 4 x 36 student logical-layer forward-equivalents vs 36 + 4 x 16): "
-                                   "NOT measured -- the first four steps measure it",
-                      "evaluation": f"SOB1's 1.22 h expected / 3.0 h bound per unit, x {LOOP_DECODE:.2f} (36 / 16 "
-                                    "logical layers of decode work and KV cache)",
-                      "engine_validation": ENGINE_CHECK_HOURS,
+                "not_authorized": "no cap raise, top-up or grant is implied; the closed DMR1-M kinds' remainders "
+                                  "(V1's and v1-new's) fund nothing here"},
+            "basis": {"step_time": f"v1-new's MEASURED {V1NEW['s_per_step']} s / step (training wall time with its "
+                                   "validations and save points, under the same execution settings) x "
+                                   f"{LOOP_WORK_V1NEW:.3f} (teacher 36 + 4 x 36 student logical-layer forward-"
+                                   "equivalents vs 36 + 4 x 18); the bound keeps SOB1's bound / measured ratio. NOT "
+                                   "measured for a recurrent model -- the first four steps measure it",
+                      "evaluation": f"v1-new's MEASURED {V1NEW['eval_h_per_unit']} h (both modes) x "
+                                    f"{LOOP_DECODE_V1NEW:.1f} (36 / 18 logical layers of decode work); the bound "
+                                    f"SOB1's 3.0 h at 18 layers ({V1NEW['eval_h_per_unit_bound']} h) x "
+                                    f"{LOOP_DECODE_V1NEW:.1f}",
+                      "engine_validation": {**ENGINE_CHECK_HOURS, "sessions": "each of the two"},
+                      "sizes": "V2-D: the depth arm's (16 blocks); V2-M: arms.depth_loop_split.checkpoint_bytes "
+                               "(v1-new's 18 blocks)",
                       "not_the_same_compute": "same data and optimizer steps as the single-execution controls, about "
-                                              f"{LOOP_WORK:.1f}x the training work per token and {LOOP_DECODE:.2f}x the "
-                                              "decode work: reported as measured GPU time, never as matched compute"},
+                                              f"{LOOP_WORK_V1NEW:.2f}x v1-new's training work per token "
+                                              f"({LOOP_WORK:.1f}x D's) and {LOOP_DECODE_V1NEW:.0f}x its decode work: "
+                                              "reported as measured GPU time, never as matched compute"},
             "memory_gib": memory_estimates(),
             "money_rules": {
-                "own_envelope": "its own grant; variant 1's grants (dmr1_merge_build, dmr1_merge_train) are not "
-                                "carried over and fund nothing here; SOB1's closed grants' remainders are void",
+                "own_envelope": "its own grant; variant 1's and v1-new's grants (dmr1_merge_*, dmr1_split_*) are "
+                                "closed and fund nothing here; SOB1's closed grants' remainders are void",
                 "cumulative": "the two sessions share the kind's envelope; a retry's cap is what the envelope leaves "
                               "after every earlier attempt's closeout, minus the reserve",
                 "teardown_reserve": "$1.00 per session, held outside the ceiling, never issued"},
+            "superseded": {"what": "the 2026-11-28 proposal at this path (V2-D and the 16-block V2-M, "
+                                   "depth_loop_merged)",
+                           "record": "configs/stages/stage-1/depth_recurrence/design.json :: superseded_2026_11_29."
+                                     "records.proposal (its sha256 and commit)"},
             "authorizes": "nothing: a proposal; the grant is the maintainer's", "decision": "PENDING",
             "granted_by": "nobody"}
+
+
+def v2_programme_budget(order: tuple[str, ...] = ("depth_loop_kept", "depth_loop_split")) -> dict:
+    """The two V2 sessions in ``order`` against the 2026-11-29 position: before each, the project cap's remainder and
+    the balance on the expected path (every earlier session at its expected cost) and on the worst path (at its cap),
+    against that session's cap plus its reserve -- the gap its issue and its launch would meet. The balance, the
+    project cap and the grants stay separate; nothing is raised, topped up or granted here."""
+    sess = v2_arm_sessions()
+    pos = POSITION_V2B
+    rows, exp_spent, cap_spent = [], 0.0, 0.0
+    for name in order:
+        s = sess[name]
+        need = round(float(s["per_session_hard_cap_usd"]) + TEARDOWN_RESERVE, 2)
+        row = {"session": name, "expected_usd": s["expected_usd"], "cap_usd": s["per_session_hard_cap_usd"],
+               "reserve_usd": TEARDOWN_RESERVE, "needs_usd": need}
+        for path, spent in (("expected_path", exp_spent), ("worst_path", cap_spent)):
+            rem = round(float(pos["project_remaining_usd"]) - spent, 2)
+            bal = round(float(pos["balance_usd"]) - spent, 2)
+            row[path] = {"project_remaining_usd": rem, "project_cap_fits": need <= rem,
+                         "project_raise_needed_usd": round(max(0.0, need - rem), 2),
+                         "balance_usd": bal, "balance_fits": need <= bal,
+                         "top_up_needed_usd": round(max(0.0, need - bal), 2)}
+        rows.append(row)
+        exp_spent += float(s["expected_usd"])
+        cap_spent += float(s["per_session_hard_cap_usd"])
+    total_caps = round(sum(float(sess[n]["per_session_hard_cap_usd"]) for n in order) + TEARDOWN_RESERVE * len(order), 2)
+    return {"schema": "aadistill.dmr1.v2_programme_budget/v1", "recorded_utc": "2026-11-29", "order": list(order),
+            "position": pos, "sessions": rows,
+            "totals": {"expected_usd": round(sum(float(sess[n]["expected_usd"]) for n in order), 2),
+                       "caps_with_reserves_usd": total_caps,
+                       "project_raise_to_fund_both_at_caps_usd": round(max(0.0, total_caps
+                                                                           - float(pos["project_remaining_usd"])), 2),
+                       "top_up_to_fund_both_at_caps_usd": round(max(0.0, total_caps - float(pos["balance_usd"])), 2)},
+            "rule": "each session is checked alone at its issue and its launch against the live position; the rows "
+                    "are the two bounding paths of what the earlier session would have spent",
+            "authorizes": "nothing: no cap raise, top-up or grant is implied"}
 
 
 def S_bytes(k: str) -> int:
@@ -353,21 +390,31 @@ def S_bytes(k: str) -> int:
 
 
 def memory_estimates() -> dict:
-    """L40S memory of the loop arms from SOB1's MEASURED depth peaks (39.39 GiB allocated, 40.98 GiB reserved), plus
-    what the schedule adds: 20 more checkpointed block inputs ([8,192, 2,560] fp32 each), and the
-    eval-only state probe's teacher rows at validation (36 layers x about 900 rows, bf16)."""
-    inputs = 20 * 8192 * 2560 * 4 / GIB
-    base_a, base_r = 39.39, 40.98
-    return {"device_gib": 44.39, "rule": "SOB1's measured depth peak plus the added tensors (not measured)",
-            "depth_loop_kept_and_merged": {"peak_allocated_gib": round(base_a + inputs, 2),
-                                           "peak_reserved_gib": round(base_r + inputs, 2),
-                                           "margin_to_device_gib": round(44.39 - (base_r + inputs), 2)},
+    """L40S memory of the two loop arms from v1-new's MEASURED run under the same execution settings (expandable
+    segments, single-tensor AdamW): 41.39 GiB peak allocated at 18 blocks / 18 logical layers, the device's free
+    memory down to 0.257 GiB, 0.58 GiB of it outside PyTorch's pool (CUDA context, workspaces: 44.39 - 43.56 reserved
+    - 0.257 free); plus what each arm changes: 18 more checkpointed block inputs ([8,192, 2,560] fp32 each) for 36
+    logical layers, and for V2-D the 16 blocks' smaller resident state (fp32 weights, gradients and AdamW's two
+    moments of 201,861,632 fewer parameters, all trainable). Not measured: each unit's first four steps measure it."""
+    inputs = 18 * 8192 * 2560 * 4 / GIB
+    base_a, outside = 41.388, round(44.394 - 43.562 - 0.257, 3)
+    pool = round(44.394 - outside, 2)
+    fewer = 201861632 * (4 + 4 + 8) / GIB
+    arms = {"depth_loop_split": round(base_a + inputs, 2), "depth_loop_kept": round(base_a + inputs - fewer, 2)}
+    return {"device_gib": 44.39, "pytorch_pool_gib": pool,
+            "rule": "v1-new's measured peak allocated plus the added tensors (not measured)",
+            "measured_basis": {"run": "dmr1_split_train_20261128_184258", "peak_allocated_gib": base_a,
+                               "peak_reserved_gib": [43.56, 43.86], "device_free_min_gib": 0.257,
+                               "outside_pytorch_gib": outside},
+            "per_arm": {a: {"peak_allocated_gib": v, "slack_to_pool_gib": round(pool - v, 2)} for a, v in arms.items()},
+            "added": {"checkpointed_inputs_gib": round(inputs, 2), "v2d_smaller_resident_gib": round(fewer, 2)},
             "state_probe_at_validation": round(36 * 2 * 3600 / 8 * 2560 * 2 / GIB, 3),
-            "added": {"checkpointed_inputs_gib": round(inputs, 2)},
-            "risk": "the loop arms' estimated reserved peak leaves about 1.9 GiB of the L40S: real. The first four "
-                    "steps' memory_probe measures it; an out-of-memory error is answered first by the recipe's "
-                    "protocol-neutral steps (expandable segments, kd_chunk), then -- only after a measured OOM and "
-                    "under a decision of its own -- an 80 GB card"}
+            "risk": ("V2-M: about 42.8 GiB allocated at peak against about 43.8 GiB PyTorch can hold -- about 1 GiB "
+                     "for fragmentation, a HIGH out-of-memory risk; V2-D about 39.8 GiB, about 4 GiB. Reserved memory "
+                     "is the allocator's cache, not a floor: v1-new held 2.2-2.5 GiB of it above its allocated peak. "
+                     "The first four steps' memory_probe measures each arm; an out-of-memory error is answered first "
+                     "by the design's remaining protocol-neutral step (a smaller kd_chunk, in the forward / KD phase), "
+                     "then -- only after a measured OOM and under a decision of its own -- an 80 GB card")}
 
 
 def render(doc: dict) -> str:

@@ -1,15 +1,18 @@
 # DMR1: depth recovery at SOB1's depth-only structure -- review report
 
-**State: READY_FOR_REVIEW (2026-11-29 UTC): v1-new built, trained in full at seed 20260726 and evaluated in both modes, closed out COMPLETE (section 0X); V2 and V3 deferred by the maintainer.**
-- **v1-new:** SOB1's depth selection; runs of three or more removed layers are merged into a NEW layer after the
-  unchanged kept layer. 18 layers, 2,205,713,408 parameters, one seed. Static fluid formal core, thinking /
-  non-thinking: 15.79% / 16.84%, against D 16.14% / 17.54% and M 12.28% / 12.11% (descriptive, section 0X.5).
-  $17.09 of the $42.24 granted. Init and final kept on the relay for review.
-- **V1:** stopped by the maintainer during seed 2, and closed out. Seed 1 is complete and reported descriptively
-  (section 00).
-- **V2:** revised at $0 into two initializations x seed 20260726 (section 0R). Deferred by the maintainer
-  (2026-11-29) until v1-new is reviewed; not started.
-- **Not authorized:** V2-D, V2-M, V3, a second v1-new seed, extra storage, a larger card.
+**State: READY_FOR_REVIEW (2026-11-29 UTC): v1-new's science complete and kept (section 0X); its closeout finished and V2 re-prepared at $0 with a NEW V2-M over v1-new's blocks (section 0Y). Nothing granted, issued or run for V2.**
+- **v1-new:** complete and kept: no second seed, no parameter-matched control (the maintainer, 2026-11-29). Static
+  fluid formal core, thinking / non-thinking: 15.79% / 16.84%, against D 16.14% / 17.54% and M 12.28% / 12.11%
+  (descriptive, section 0X.5). Its two kinds, and V1's, are now closed in code (0Y.1).
+- **V2 (revised 2026-11-29):** V2-D runs SOB1's 16 kept blocks and the new V2-M v1-new's 18 blocks, each once per
+  teacher layer of its span, on 36 logical layers, seed 20260726 each, from their untrained inits (0Y.3-0Y.6). The
+  16-block V2-M is superseded, kept as a record (0Y.3).
+- **Budget fix:** a partly posted session is no longer read as posted (0Y.2).
+- **Money:** V2 needs $115.70 at its caps with reserves (expected $56.72) against a project-cap remainder of $29.32 and
+  a balance of $78.26: a raise and a top-up are needed, both the maintainer's (0Y.8).
+- **Storage:** no order fits both V2 sessions as the relay stands; V1's init is the only standing-rule candidate, and
+  every fitting plan also needs one maintainer-decided object freed (0Y.9).
+- **Not authorized:** V2-D, V2-M, V3, a v1-new second seed, a cap raise, a top-up, extra storage, a larger card.
 - **Resources:** nothing is running and nothing is billing: no pod, no volume, no watcher.
 - **Stage:** DMR1's three variants are Stage 1 research (structural initialization and reasoning inheritance),
   and their recovery training is Stage 3 (`stage3_recovery`). Variants 2 and 3 moved from `stage-6` on 2026-11-28
@@ -17,7 +20,285 @@
 - **Branch:** committed and pushed on `research/reasoning-inheritance`, not merged into `main`.
 - **Earlier sections:** sections 0 onward are the READY_FOR_REVIEW report of 2026-11-26, kept as written. Their
   "Stage 6" for variants 2 and 3, `stage6_recurrent_depth` and `stage-6/...` paths read as section 0S states;
-  where the V2 design differs, section 0R holds.
+  where the V2 design differs, section 0Y holds (then 0R).
+
+## 0Y. The review of `7898158f` (2026-11-29): v1-new's closeout finished, V2 re-prepared with the new V2-M ($0)
+
+The maintainer's brief after reviewing v1-new's result and an independent audit:
+- v1-new's science is complete and kept; no second seed and no parameter-matched control;
+- prepare V2-D and a new V2-M, one seed each, with V2-M over v1-new's independently merged run layers;
+- finish v1-new's authorization and budget closeout; fix the partial-posting under-count in the shared budget code;
+- correct two report wordings;
+- recompute money, storage and artifact dependencies;
+- no V2 run, no V2 grant, no cap raise, no top-up, no merge into `main`.
+
+### 0Y.1 The four DMR1-M kinds are closed in code
+
+The audit found that `7898158f` left v1-new's two grants open to the funding checks: `kind_closure()` returned
+`None`, and `dmr1_split_build` / `dmr1_split_train` still computed $3.6307 / $19.5153 available. Each kind is now
+closed through the existing kind-level mechanism. Each grant's `kinds.<kind>.closed` holds the CLOSED status, the
+time, who decided, the spend by run, `remainder_usd: 0.0` and what enforces it. The original grant, its terms and its
+costs are unchanged.
+
+| kind | spent | cap | remainder made void |
+| --- | --- | --- | --- |
+| `dmr1_split_build` (v1-new) | $0.6693 (1 run) | $4.30 | $3.6307 |
+| `dmr1_split_train` (v1-new) | $16.4247 (2 runs) | $35.94 | $19.5153 |
+| `dmr1_merge_build` (V1) | $1.6091 (2 runs) | $5.43 | $3.8209 |
+| `dmr1_merge_train` (V1) | $26.7722 (2 runs) | $64.46 | $37.6878 |
+
+- **V1's two kinds are closed too.** They had the same defect: the train kind left $37.69 open in code, refused only
+  because one session's cap was larger than the remainder. The maintainer's brief states V1's grants are closed
+  (「不能复用 V1 已关闭 grant 的剩余额度」), and V1 was stopped on 2026-11-28.
+- **What refuses.** The real `issue` and `launch` (`depth_merge/launch.py`) refuse each of the four kinds at $0
+  (exit 11) before any artifact, bundle or provider read, and write nothing. `kind_grant`, which every funding read
+  goes through, refuses, and so does the runner's first precheck (`the_study_is_open`).
+- **What stays open.** The DMR1-M study itself, V2's study (DMR1-R) and its kind `dmr1_loop_train`, closeout,
+  retain, the completion check, the envelope and the grant records.
+- **No transfer.** No remainder moves to V2.
+- **Test.** `test_split.py::test_dmr1ms_finished_kinds_are_closed_in_code_and_their_records_stay_readable`.
+
+### 0Y.2 Partial posting no longer understates committed spend (shared budget code)
+
+- **The defect.** `mixed_governance.position` treated a pod with ANY posted billing row as fully posted. Three
+  minutes after v1-new's training pod was deleted, $15.2205 of its $16.2468 had posted, and committed was short by
+  $1.0263 until 10:31Z.
+- **The fix.** `posted_by_pod` sums each pod's posted rows. Inside the posting window a pod also owes
+  `still_owed = max(0, recorded − posted)`, so each pod counts at the larger of its bill and its record:
+  - nothing is counted twice;
+  - a bill above the record adds nothing (it is in the bill already);
+  - past the window the remainder is listed, not counted, as before.
+- **Where.** The same rule is used by the shared entry (`shared.project_position.position`, which every issuer reads
+  through `study_engineering.live_position`), by the campaign subruns (grouped by pod: subruns naming one pod are owed
+  once, at the highest booked cost) and by H1-PA's own position.
+- **Test.** `scripts/shared/tests/test_partial_posting.py`, 8 cases:
+  - unposted, partly posted (the 09:25Z reading), fully posted, and billed above the record;
+  - past the window;
+  - the next issue refused through the real shared issuer (`SE.issue`) when only the forgotten tail would have let
+    it fit, with no artifact written;
+  - campaign subruns, one pod owed once.
+- **Mutation check.** Under the old rule the partial, past-window, refusal and campaign cases fail; the three cases
+  where the rules agree pass.
+
+### 0Y.3 The new V2-M, and what happened to the old one
+
+| | V2-M until 2026-11-29 (superseded) | V2-M since 2026-11-29 |
+| --- | --- | --- |
+| arm | `depth_loop_merged` | `depth_loop_split` |
+| blocks | V1's 16: each kept layer merged with the removed run after it (merge(2,3,4,5) in the brief's example) | v1-new's 18: a run of three or more removed layers is its OWN merged block after the unchanged kept layer (M = merge(3,4,5)); shorter runs merged as V1 merged them |
+| base | V1's untrained init (`99f63821…`) | v1-new's untrained init (`1d556a8d…`, artifact `75428050…`) |
+| single-execution control | V1 (M) | v1-new |
+
+- **Nothing relabelled.** The old arm is not renamed into the new one. Its design block, plan
+  (`training_plan_depth_loop_merged.json`), init record (`inits/MERGED`) and proposal (in git at `7898158f`) are pinned
+  by sha256 under the design's `superseded_2026_11_29`. It is no arm of the design or of the kind. It is not run as a
+  third condition.
+- **Execution, the brief's example.** Teacher layers 1-6 with 3, 4 and 5 removed:
+  - V2-D: layer 1 once, layer 2 four times in all, layer 6 once;
+  - the new V2-M: layer 1 once, layer 2 once, M three times, layer 6 once.
+
+  Each call takes the previous call's output; "four times" includes layer 2's own call.
+
+### 0Y.4 The two schedules, from the real mapping
+
+| | V2-D | new V2-M |
+| --- | --- | --- |
+| parameter blocks | 16 (SOB1's kept blocks) | 18 (v1-new's: 9 kept, 7 absorbed, 2 separate) |
+| parameters | 2,003,851,776 | 2,205,713,408 |
+| logical layer calls | 36 | 36 |
+| executions per block | 1, 3, 1, 1, 1, 3, 2, **6**, 1, 3, 1, 1, **5**, 2, 3, 2 | 1, 3, 1, 1, 1, 3, 2, **1, 5**, 1, 3, 1, 1, **1, 4**, 2, 3, 2 |
+| teacher layers 13-18 (1-based) | layer 13 six times | layer 13 once, then M(14-18) five times |
+| teacher layers 25-29 | layer 25 five times | layer 25 once, then M(26-29) four times |
+| the seven short runs | the kept block, once per teacher layer of its span | v1-new's merged block (V1's, byte for byte), once per teacher layer of its span |
+
+- **Derived, not typed.** Both schedules come from code: `schedule.py` applies `recurrent_depth.schedule_from_spans` to
+  each base's spans (V2-D: `merge.all_spans()` over SOB1's committed selection; V2-M: `split.groups()` with v1-new's
+  threshold, not widened to every run). Each design copy (`schedules.KEPT`, `schedules.SPLIT`) is checked against the
+  derivation.
+- **The configs.** Each recurrent config is its base config through `recurrent_config_from`:
+  - KEPT `recurrent_config.json` (`3b8c0a8a…`), from `base_config.json`;
+  - SPLIT `recurrent_config_split.json` (`c83c6be5…`), from v1-new's `split_config.json` (`b79e231d…`, byte for byte
+    the init's own config).
+- **Core stays generic.** No core code changed for this; nothing in `src/aadistill` names a count or a span.
+
+### 0Y.5 Initializations, controls, plans and identities
+
+- **Bases.** No search, statistics or merge is re-run:
+  - V2-D: SOB1's depth init (`76c8ca19…`, record `413686f2…`);
+  - V2-M: v1-new's untrained init (`1d556a8d…`, record `81f0a40f…`), pinned in the design (`base.split_init`) and
+    checked against the record v1-new's committed plan binds.
+  - v1-new's trained final (`2ffba057…`) is the single-execution control (`base.split_control`, with its completion
+    record by sha256), never a starting point.
+- **Recurrent init records.** `inits/KEPT` (execution digest `c09176af…`, unchanged) and `inits/SPLIT`
+  (`345038fe…`), each the base's weights with its base's recurrent config, its schedule and its executions per block.
+- **Plans.** `training_plan_depth_loop_{kept,split}.json` are SOB1's depth unit outside the declared fields:
+  - the same recipe, data, proportions, order, packing, sequence length, 9,701 steps and teacher lineage;
+  - no hidden-state term;
+  - Stage 3 recovery inside Stage 1 research; Stage 6 untouched.
+  - Their configs differ only in the initialization's identity and the names and paths; the structure is in
+    `initialization.execution` and the checkpoint sizes (V2-M at v1-new's: save point 23,356,911,616 B, final
+    8,822,853,632 B).
+  - Every DMR1 plan is its own derivation (`plan.py --check`), V1's and v1-new's included.
+- **Execution settings.** Both arms run from their first step under `configs/stages/stage-1/depth_recurrence/
+  execution.json`: expandable segments and AdamW's single-tensor implementation, v1-new's measured remedy. It is
+  carried into each plan's `execution` with the file's sha256, so the authorization binds it, and it is never in a
+  unit's config or hash. It is a separate file so that v1-new's committed plan keeps binding the bytes it ran under.
+  The first four steps' memory probe stays on.
+- **Analysis** (`analysis.py recurrence`):
+  - R1 = V2-D − D and R2 = V2-M − v1-new, each holding the parameters fixed;
+  - R3 = V2-M − V2-D and R4 = (V2-M − v1-new) − (V2-D − D), formed per item, which is (V2-M − V2-D) − (v1-new − D),
+    both comparing whole schemes (16 vs 18 blocks), never "only the initialization";
+  - descriptive, one seed, item- and group-paired intervals, no test, no parameter-matched arm.
+  - The registered D and v1-new controls read clean from their secured evidence (`control_problems` empty).
+
+### 0Y.6 The engine validation covers each mapping in its own session
+
+- **Why there is no reuse now.** The earlier design let V2-M reuse V2-D's adopted PASS because both executed one
+  schedule. The two schedules now differ (16 vs 18 blocks, other `layer_to_block`, other configs). `plan.engine_validation` now
+  derives reuse: an arm reuses only an EARLIER arm whose recurrent config and control config are identical to its own.
+  Neither arm does this round, so each plan has `mode: run` and its own record path
+  (`engine_check_<arm>.json`).
+- **The control.** Each check's control is the same weights as a stock Qwen3 of the base's depth
+  (`engine_validation.control_config`: 16 layers for V2-D, 18 for V2-M).
+- **The binding.** A record is bound to its arm's recurrent config, execution, control config, inputs, gate,
+  implementation and environment, and to its own session's source.
+- **Tested refusals.**
+  - V2-D's PASS presented for V2-M's plan is refused on the source, the config, the execution and the control.
+  - `adopt` takes only an arm's own record.
+  - A V2-M plan altered to reuse V2-D's record trains nothing on the pod.
+- **Covered at $0** (both real schedules, a tiny-width HF model on the CPU):
+  - parameters registered once per block (16 / 18);
+  - each block's gradient the sum of its calls' gradients against unrolled copies;
+  - one KV-cache entry per LOGICAL layer (36);
+  - cached decoding equal to the full forward.
+  - The vLLM model's weight mapping and per-layer attention prefixes are the core's tests.
+- **Owed to each approved session on the pod, before training.** No separate canary:
+  - the vLLM plugin under the vLLM env;
+  - torch.compile / CUDA graphs over that arm's 36 logical-layer Attention modules;
+  - KV sizing;
+  - HF / vLLM agreement against the control;
+  - the shared-cache fault failing;
+  - the recurrent model's memory and step time in the first four steps.
+
+### 0Y.7 Memory (estimated from v1-new's measurement; not measured for a recurrent model)
+
+| | peak allocated (est.) | PyTorch's pool | slack |
+| --- | --- | --- | --- |
+| V2-D (16 blocks, 36 logical layers) | 39.8 GiB | 43.8 GiB | about 4.0 GiB |
+| V2-M (18 blocks, 36 logical layers) | 42.8 GiB | 43.8 GiB | **about 1.0 GiB: HIGH out-of-memory risk** |
+
+- **Basis.** v1-new's measured 41.39 GiB, plus 18 more checkpointed block inputs (1.41 GiB); for V2-D, the 16 blocks'
+  smaller fp32 weights, gradients and moments (−3.0 GiB).
+- **The pool.** The device's 44.39 GiB less the 0.58 GiB outside PyTorch's pool, as measured on v1-new. v1-new's
+  single-execution run does not stand for a recurrent model's memory; each unit's first four steps measure it.
+- **On a measured OOM.** The design's remaining protocol-neutral step is a smaller `kd_chunk` (forward / KD phase).
+  An 80 GB card needs a measured OOM and a decision of its own.
+
+### 0Y.8 Money (one reading, 2026-11-29 10:31:49Z: committed $1,131.74, cap $1,161.06, remaining $29.32, balance $78.26)
+
+Priced on v1-new's MEASURED session under the same execution settings:
+- **Step time.** 5.13 s / step of training wall time × 1.667 (180 / 108 forward-equivalents) = 8.55 s, bound 12.82 s.
+- **Evaluation.** 0.63 h × 2 (36 / 18 logical layers of decode) = 1.27 h, bound 6.75 h.
+- **Engine validation.** 0.4 h (bound 1.0 h) in each session.
+
+| session | expected | cap | reserve | cap + reserve |
+| --- | --- | --- | --- | --- |
+| V2-D | $28.35 (24.9 h) | $56.56 (46.8 h bound) | $1.00 | $57.56 |
+| new V2-M | $28.37 (24.9 h) | $57.14 (47.3 h bound) | $1.00 | $58.14 |
+| both | $56.72 | $113.70 | $2.00 | $115.70 |
+
+- **The project cap.** $29.32 remains: both at their caps need a raise of $86.38. V2-D alone needs $28.24 more,
+  V2-M alone $28.82.
+- **The balance.** $78.26: both at their caps need a top-up of $37.44. V2-D alone fits the balance.
+- **Each session's own gap at its issue** (`plans/programme_budget.json`, V2-D first). V2-M then meets:
+  - on the expected path, a raise of $57.17 and a top-up of $8.23;
+  - on the worst path, $85.38 and $36.44.
+- **Nothing is implied.** No raise, top-up or grant follows from these figures. The closed DMR1-M remainders fund
+  nothing.
+
+### 0Y.9 Storage, retention and the choices (live 2026-11-29 11:19Z: relay accepts 41.72 GiB, holds 45.85 GiB; dev box 4.64 GiB free)
+
+- **The rotation.** The registered two-copy rotation, unchanged: a new save point is uploaded, verified and handed
+  off before the old one goes, and a failed removal frees nothing.
+- **Each first session's relay need** (the launch gate's own computation, with its 1 GiB margin): V2-D 39.99 GiB,
+  V2-M 44.51 GiB (two 21.75 GiB save points at v1-new's size).
+- **A takeover** holding one save point needs 20.50 / 22.75 GiB more.
+- **The dev box** keeps 3.14 GiB after the largest session's evidence bound.
+
+| order / what is freed first | first session | second session |
+| --- | --- | --- |
+| V2-D first, as is | V2-D fits, margin 1.73 | V2-M short 10.38 |
+| V2-D first, V1's init freed | margin 5.46 | V2-M short 6.64 |
+| ... + V2-D's final after its sets are sealed | margin 5.46 | V2-M fits, margin 0.82 |
+| ... + V1's final (M) after V2-D | margin 5.46 | V2-M fits, margin 0.82 |
+| ... + D's init relay copy and V2-D's final after V2-D | margin 5.46 | V2-M fits, margin 4.55 |
+| V2-M first, as is | V2-M short 2.79 | V2-D short 6.62 |
+| V2-M first, V1's init freed | V2-M fits, margin 0.95 | V2-D short 2.88 |
+| ... + V2-M's final after its sets are sealed | margin 0.95 | V2-D fits, margin 5.33 |
+| ... + V1's final (M) after V2-M | margin 0.95 | V2-D fits, margin 4.58 |
+
+- **Kept, never counted as freeable** (`storage.KEPT_FOR_V2`):
+  - v1-new's init, now registered as V2-M's base;
+  - D's init (V2-D's base);
+  - v1-new's final and its full evidence;
+  - V1's final (M);
+  - the wheelhouses and the pack.
+
+  The 2026-11-28 programme's assumption that v1-new's init could go after its training is dropped
+  (`plans/programme_storage_plan.json` and `programme_budget.json` stay as records of that day, no longer derived).
+- **V1's init (3.73 GiB, its only copy) meets AGENTS.md 2.5's conditions.**
+  - V1 is terminal and its kinds are closed. v1-new's build, which reused its seven absorbed blocks, is complete and
+    its kind closed. The 16-block V2-M is superseded.
+  - No code, plan or registry consumes it.
+  - Its unique bytes are the two long-span merged blocks; the other 14 blocks are byte for byte in D's init and
+    v1-new's init, and V1's statistics on the relay can rebuild them.
+  - **It is not retired here.** It is an only copy, which neither retirement tool deletes (both require a verified
+    local copy or a registry row), nothing launches this round, and no plan fits both sessions on it alone.
+  - It is marked ELIGIBLE in the storage plan's inventory.
+- **What awaits you.** Every fitting plan needs, besides V1's init, one of these freed after the first session:
+  - that session's own trained final, once its sets are sealed;
+  - V1's final (M), whose sealed sets, not its weights, are what v1-new's comparison reads;
+  - for V2-D first, D's init relay copy as well (a verified dev-box copy stays), if keeping D's init allows the
+    dev-box copy to be the kept one.
+
+  The other relay objects (wheelhouses, permanent controls, the 0.6B anchors, the calibration finalists) are protected
+  or named by configs.
+
+### 0Y.10 Report corrections (no result or record changed)
+
+- **Memory headroom (0X.4).** "About 3 GiB below the device" was the device total minus the peak allocated. The three
+  quantities are now reported apart: 41.39 GiB allocated, 43.56-43.86 GiB reserved, and the device's free memory
+  down to 0.257 GiB. Allocated memory has about 2.4 GiB of room, not 3 GiB of free memory.
+- **Tokens (0X.4).** 158.9M is the packed token positions executed over 3 epochs (19,402 packed sequences x 8,192), a
+  compute count. The data is 11,862,564 unique supervised tokens before packing (45,363 examples, 56,408 turns).
+- **No retraining.** No training or evaluation was re-run, and no scientific record changed.
+
+### 0Y.11 Verification
+
+Once, after the implementation, over every suite the round touches. That is the DMR1, SOB1 and shared suites, the
+stage-0 position and H-1PA session tests, every other test file that calls the changed position code, the core
+recurrent-model and trainer tests, and `tests/docs`: 1,010 tests.
+
+* **979 passed, 1 skipped, 30 failed.** The same selection ran in a worktree at HEAD (`7898158f`, with `artifacts/` and
+  `.venv` linked):
+  - 29 of the failures fail identically there. They are closed experiments' historical-state assertions, unrelated to
+    this round: `phase_d1/test_d1_authorization` 17 (its $712.17 historical project cap against today's spend),
+    `phase_c2_behavioural/test_c2_behavioural_proposal` 7, `teacher_modes/test_tool_pilot` 4, and
+    `projected_residual/test_be_session` 1 (a volume that no longer exists).
+  - One was this round's: `test_h1pa_sessions::test_a_closed_session_the_provider_has_not_posted_is_still_counted`
+    asserted the old rule, that a pod posted at $16.40 of its recorded $16.50 owes nothing. It now asserts the
+    $0.10 tail, and that a fully posted pod owes nothing. Its file: 32 passed.
+* **After the index regeneration:** `tests/docs` 177 passed.
+* **Mutation check of the posting fix:** under the old rule its five partial-posting cases fail (0Y.2).
+* **Not run:** the core full suite, because no core code changed; no GPU, no pod, no canary.
+
+### 0Y.12 What awaits your review
+
+- **The design.** The new V2-M (0Y.3-0Y.6), its comparisons, and the engine validation in both sessions.
+- **The money.** A grant for `dmr1_loop_train` ($113.70 ceiling + $2.00 reserves at the proposed caps), a project-cap
+  raise (at least $28.24 for V2-D alone, $86.38 for both) and a balance top-up ($37.44 for both).
+- **The storage choice.** Of 0Y.9: V1's init (eligible) plus one of the listed finals or copies, and the order. V2-D
+  first fits as the relay stands, so a V2-D session could start before the V2-M decision.
 
 ## 0X. v1-new executed (2026-11-28/29 UTC): built, trained in full, evaluated in both modes
 
@@ -83,12 +364,23 @@ into `main`. Section 0W's design holds unchanged, except for the final's placeme
 * **Training.** 9,701 of 9,701 steps (`completed_all_steps`), 18:50:14Z to 08:40:19Z, 49,789 s.
   - 5.03 s per optimizer step (mean of the logged steps); 5.13 s including validation and save points. The proposal
     assumed 5.26 s.
-  - 158.9M tokens seen (packed sequences).
+  - Data (corrected 2026-11-29: the earlier "158.9M tokens seen" was a compute count, not a data size). Before
+    packing: 45,363 examples, 56,408 turns, 11,862,564 unique supervised tokens (reasoning 4,945,744, answer
+    6,916,820, tool calling 995,341). Packing and compute: 6,467 packed sequences of 8,192 tokens, 3 epochs,
+    19,402 packed sequences consumed, so 158.9M packed token positions executed (context and supervised positions
+    alike, repeated over the epochs). Supervised-token exposure is not totalled by the trainer: its log samples every
+    10th step.
   - 1,816,757,248 of 2,205,713,408 parameters trainable (the embedding / tied head frozen).
 * **Memory (measured).**
   - Step 1's optimizer step peaked at 36.31 GiB.
-  - From step 2 the peak is the forward and backward pass: 41.39 GiB allocated, 43.56-43.86 GiB reserved, about
-    3 GiB below the device.
+  - From step 2 the peak is the forward and backward pass. Three different quantities (corrected 2026-11-29: the
+    earlier "about 3 GiB below the device" was the device total minus the peak ALLOCATED, not free memory):
+    - peak allocated 41.39 GiB;
+    - reserved by PyTorch's caching allocator 43.56-43.86 GiB;
+    - the device's free memory down to 0.257 GiB (memory probe, step 4, backward), the device being 44.39 GiB.
+  - About 0.58 GiB of the device is outside PyTorch's pool (CUDA context, workspaces: 44.39 − 43.56 − 0.257). So
+    the room left for a larger model is about 2.4 GiB of ALLOCATED memory, not 3 GiB of free memory. Reserved
+    memory above the allocated peak is cache the allocator can return.
   - No out-of-memory error.
 * **Save points.**
   - 8 save points, every 1,104 steps, 21.75 GiB each, each verified by a fresh download.

@@ -290,12 +290,56 @@ def test_v1news_kinds_bind_its_files_and_v1s_kinds_do_not(monkeypatch):
         prop = json.loads((REPO / L.VARIANT.proposal_path(k)).read_text())
         assert prop["status"] == "proposed" and prop["authorizes"].startswith("nothing")
         assert prop["design_sha256"] == sha(SPLIT.DESIGN)
-        g = S.kind_grant(L.VARIANT, k)
+        g = json.loads((REPO / L.VARIANT.grant_path(k)).read_text())     #: the record (the kind is closed since 11-29)
         assert g["status"] == "granted" and g["kind"] == k and g["design_sha256"] == sha(SPLIT.DESIGN)
         assert g["ceiling_usd"] == g["per_session_hard_cap_usd"] == prop["per_session_hard_cap_usd"] == cap
         assert g["teardown_reserve_usd"] == 1.0 and g["proposal"]["sha256"] == sha(REPO / L.VARIANT.proposal_path(k))
         assert "2026-11-29" in g["decision"]
     assert L.VARIANT.arm_of(L.SPLIT_TRAIN_KIND, None) == "depth_merge_split"
+
+
+def test_dmr1ms_finished_kinds_are_closed_in_code_and_their_records_stay_readable(tmp_path, monkeypatch, capsys):
+    """The maintainer's 2026-11-29 brief: v1-new's two kinds (and V1's, stopped 2026-11-28) are closed at kind level.
+    The real issue and launch refuse at $0 before any artifact, bundle or provider read, `kind_grant` (every funding
+    read) refuses, and the runner's first precheck refuses; the study stays open, V2's study is untouched, and
+    the records a closeout, retain or report reads stay readable. Their remainder funds nothing."""
+    from stages.depth_merge import launch as L
+    from stages.depth_merge import session as S
+    from stages.depth_recurrence import launch as R
+    touched = []
+    monkeypatch.setattr(L.SE, "live_position", lambda *a, **k: touched.append("provider") or {})
+    monkeypatch.setattr(L.SE, "launch_main", lambda *a, **k: touched.append("launch_main") or 0)
+    st = L.VARIANT.study()
+    for kind in L.VARIANT.kinds:
+        art = tmp_path / f"{kind}.json"
+        assert L.main(["issue", "--kind", kind, "--run-id", "x", "--expected-usd", "1", "--hard-cap-usd", "1",
+                       "--dry-run", "--out", str(art)]) == 11
+        assert L.main(["launch", "--kind", kind, "--run-id", "x", "--scr", str(tmp_path / "scr"), "--max-price",
+                       "1.11", "--dry-run", "--authorization", str(art)]) == 11
+        assert capsys.readouterr().out.count(f"{kind} kind is CLOSED") == 2 and not art.exists()
+        assert touched == []                                          #: refused before any provider read
+        with pytest.raises(L.SE.AuthorizationError, match=f"{kind} kind is CLOSED"):
+            S.kind_grant(L.VARIANT, kind)
+        b = S.budget(L.VARIANT, kind)                                 #: the read-only budget command
+        assert not b["fundable"] and "CLOSED" in b["problems"][0]
+        touched.clear()
+        c = L.SE.kind_closure(st, kind)
+        g = json.loads((REPO / L.VARIANT.grant_path(kind)).read_text())
+        assert c["status"] == "CLOSED" and c["remainder_usd"] == 0.0 and g["status"] == "granted"
+        #: the record a report or closeout reads: the original grant, its spend by run, the void remainder
+        env = L.SE.envelope(st, {**g, "_source": str(L.VARIANT.grant_path(kind))}, REPO, kind)
+        assert env["spent_usd"] == c["spent_usd"] and {r["run_id"]: r["usd"] for r in env["runs"]} == c["by_run_usd"]
+        spec = S.launch_spec(L.VARIANT, L.Authorization, kind, 60.0)
+        by = {f.__name__: f for f in L.SE.prechecks(st, spec, REPO)}
+        assert not by["the_study_is_open"](None)[0]
+    assert touched == []
+    L.SE.require_open(st)                                             #: DMR1-M itself is not closed
+    st2 = R.VARIANT.study()                                           #: nor V2's study and kind
+    L.SE.require_open(st2)
+    assert all(L.SE.kind_closure(st2, k) is None for k in R.VARIANT.kinds)
+    spent = {k: L.SE.kind_closure(st, k)["spent_usd"] for k in L.VARIANT.kinds}
+    assert spent == {"dmr1_merge_build": 1.6091, "dmr1_split_build": 0.6693, "dmr1_merge_train": 26.7722,
+                     "dmr1_split_train": 16.4247}
 
 
 def test_the_programme_storage_is_each_sessions_own_gate_need():
@@ -309,6 +353,13 @@ def test_the_programme_storage_is_each_sessions_own_gate_need():
     assert r["sessions"][1]["headroom_gib"] == round((h - b["leaves_bytes"]) / GIB, 2)
     f = ST.program(["v1new_build", "v1new_train"], h, frees={"v1new_build": ["v1_init"]})
     assert f["sessions"][1]["headroom_gib"] == round((h - b["leaves_bytes"] + ST.FREEABLE["v1_init"][0]) / GIB, 2)
-    doc = json.loads((DC.LOGS / "plans/programme_storage_plan.json").read_text())
-    again = ST.split_plan(doc["live"])
-    assert again == doc
+    #: variant 2's committed plan (2026-11-29) is the derivation from the live readings it records
+    doc = json.loads((DC.RECURRENCE_LOGS / "plans/storage_plan.json").read_text())
+    again = ST.v2_plan(doc["live"], dev_box=doc["dev_box_live"], inv=doc["inventory"])
+    assert json.loads(json.dumps(again)) == doc
+    #: each session at its own arm's sizes; no order fits both as is; v1-new's init and final are never freeable
+    assert doc["sequence"]["sessions"]["depth_loop_split"]["need_gib"] == 44.51
+    assert doc["sequence"]["sessions"]["depth_loop_kept"]["need_gib"] == 39.99
+    assert not doc["orders"]["v2d_first / as_is"]["fits"] and not doc["orders"]["v2m_first / as_is"]["fits"]
+    assert not {"v1new_init", "v1new_final", "sob1_depth_init"} & set(ST.FREEABLE)
+    assert {"v1new_init", "v1new_final", "sob1_depth_init"} <= set(ST.KEPT_FOR_V2)

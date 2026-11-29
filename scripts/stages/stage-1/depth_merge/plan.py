@@ -15,14 +15,17 @@ schedule, seeds, save points).
 
 * **depth_merge** (variant 1): the unit and arm names, the run name, the student path, the output directory and
   ``lineage.initialization`` (the alpha-merged init's weights and its committed init record).
-* **depth_loop_kept / depth_loop_merged** (variant 2, revised 2026-11-28): the same -- ``config.stage`` stays SOB1's
+* **depth_loop_kept / depth_loop_split** (variant 2, revised 2026-11-29): the same -- ``config.stage`` stays SOB1's
   ``stage3_recovery`` -- plus ``config.state_probe`` (the design's eval-only diagnostic, alike for both), for the
   arm's own seeds (``arms.<arm>.seeds``: 20260726). Their initialization is the recurrent init record over the base
-  the design FIXES for the arm (`depth_recurrence.schedule`): the base's weights byte for byte and the recurrent
-  config, whose exact text the plan carries (``initialization.recurrent_config``) so the pod writes it over the base's
-  config and checks its sha256. The two plans differ in the initialization and the arm's names only (tested). The
-  design's engine validation is bound into the plan of the arm whose session runs it (``engine_validation``).
-  depth_loop_hidden (variant 3) has no base this round and is refused.
+  the design FIXES for the arm (`depth_recurrence.schedule`: KEPT = SOB1's 16 blocks, SPLIT = v1-new's 18): the
+  base's weights byte for byte and the base's recurrent config, whose exact text the plan carries
+  (``initialization.recurrent_config``) so the pod writes it over the base's config and checks its sha256; an arm of
+  another structure carries its own checkpoint sizes (``bytes``). The two plans differ in the initialization, the
+  structure (``initialization.execution``, ``bytes``) and the arm's names only (tested). Each binds its own engine
+  validation (``engine_validation``) and its variant's execution settings (``execution``, `execution_file`).
+  depth_loop_hidden (variant 3) has no base this round and is refused. The superseded depth_loop_merged is no arm;
+  its committed plan stays as written.
 """
 from __future__ import annotations
 
@@ -45,6 +48,9 @@ SCHEMA = "aadistill.dmr1.training_plan/v1"
 #: binds them, and applied to the trainer process only (`single_operator_budget.train_driver.trainer_env`). Never in
 #: a unit's config or its hash; an arm without an entry gets no ``execution`` key, its plan as before.
 EXECUTION = REPO / "configs/stages/stage-1/depth_merge/execution.json"
+#: variant 2's own (its arms' settings adopted before the first step, maintainer 2026-11-29): a file of its own, so
+#: variant 1 / v1-new's committed plans keep binding the bytes they were authorized under
+EXECUTION_RECURRENT = REPO / "configs/stages/stage-1/depth_recurrence/execution.json"
 UNITS_DIR = "units"
 
 
@@ -80,20 +86,29 @@ def seeds_of(d: dict, arm: str) -> list[int]:
 
 
 def engine_validation(d: dict, arm: str) -> dict | None:
-    """The design's engine validation as each loop arm's plan binds it (None for a stock arm): the first arm's session
-    RUNS it (``mode: run``) and its PASS is adopted at the canonical path; every later arm REUSES that record
-    (``mode: reuse``) and may train only when the record stands for ITS plan (`engine_check.record_problems`: the
-    same schedule, control, inputs, gate and implementation, re-derived; on a pod, the same environment)."""
+    """The design's engine validation as each loop arm's plan binds it (None for a stock arm). An arm RUNS it in its
+    own session (``mode: run``; its PASS may be adopted at its own record path) unless an EARLIER loop arm of the
+    unit order executes the SAME schedule -- the same recurrent config, so the same layer_to_block -- and the same
+    control config: then it REUSES that arm's adopted record (``mode: reuse``) and may train only when the record
+    stands for ITS plan (`engine_check.record_problems`: the same schedule, control, inputs, gate and implementation,
+    re-derived; on a pod, the same environment). A schedule of other blocks is never covered by another arm's PASS."""
     from stages.depth_recurrence import engine_check as EC
+    from stages.depth_recurrence import schedule as SCH
     ev = d.get("engine_validation")
     if not ev or not DC.is_recurrent(arm):
         return None
-    first = d["training"]["unit_order"]["arms"][0]
-    common = {"required": True, "record": EC.CANONICAL, "script": ev["script"], "gate": ev["gate"],
-              "inputs": ev["inputs"], "control_config": "configs/stages/stage-1/depth_recurrence/base_config.json"}
-    if arm == first:
-        return {**common, "mode": "run"}
-    return {**common, "mode": "reuse", "from_arm": first}
+    base = SCH.base_of(arm, d)
+
+    def ident(a: str) -> tuple:
+        b = SCH.base_of(a, d)
+        return (d["schedules"][SCH.SCHEDULE_OF[b]]["config"]["path"], d["schedules"][SCH.SCHEDULE_OF[b]]["base_config"]["path"])
+    common = {"required": True, "script": ev["script"], "gate": ev["gate"], "inputs": ev["inputs"],
+              "control_config": d["schedules"][SCH.SCHEDULE_OF[base]]["base_config"]["path"]}
+    order = d["training"]["unit_order"]["arms"]
+    earlier = [a for a in order[:order.index(arm)] if ident(a) == ident(arm)] if arm in order else []
+    if earlier:
+        return {**common, "record": EC.record_path(earlier[0]), "mode": "reuse", "from_arm": earlier[0]}
+    return {**common, "record": EC.record_path(arm), "mode": "run"}
 
 
 def outside(diff: list[str], allowed: set[str]) -> list[str]:
@@ -127,21 +142,26 @@ def init_problems(arm: str, rec: dict, rec_path: str, root: Path = REPO) -> list
     return SCH.init_record_problems(rec, arm=arm, root=root)
 
 
+def execution_file(arm: str) -> Path:
+    return EXECUTION_RECURRENT if DC.is_recurrent(arm) else EXECUTION
+
+
 def execution_of(arm: str) -> dict | None:
-    """``arm``'s entry of `EXECUTION` as the plan carries it (None without one), its keys checked against the
-    trainer environment the driver accepts."""
+    """``arm``'s entry of its variant's execution file (`execution_file`) as the plan carries it (None without one),
+    its keys checked against the trainer environment the driver accepts."""
     from stages.single_operator_budget.train_driver import TRAINER_ENV_KEYS
-    if not EXECUTION.is_file():
+    src = execution_file(arm)
+    if not src.is_file():
         return None
-    ent = (json.loads(EXECUTION.read_text()).get("arms") or {}).get(arm)
+    ent = (json.loads(src.read_text()).get("arms") or {}).get(arm)
     if not ent:
         return None
     env = ent.get("trainer_env") or {}
     bad = sorted(set(env) - set(TRAINER_ENV_KEYS))
     if not env or bad:
-        raise PlanError(f"{EXECUTION.relative_to(REPO)} :: {arm}: trainer_env {sorted(env)} (allowed "
+        raise PlanError(f"{src.relative_to(REPO)} :: {arm}: trainer_env {sorted(env)} (allowed "
                         f"{list(TRAINER_ENV_KEYS)})")
-    return {"source": {"path": str(EXECUTION.relative_to(REPO)), "sha256": sha256_file(EXECUTION)},
+    return {"source": {"path": str(src.relative_to(REPO)), "sha256": sha256_file(src)},
             "trainer_env": {k: str(v) for k, v in env.items()}, "deviation": ent["deviation"],
             "evidence": ent["evidence"]}
 

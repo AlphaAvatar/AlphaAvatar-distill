@@ -17766,3 +17766,61 @@ on a paid pod.
   - **Numerics:** AdamW's single-tensor path is not claimed bitwise equal to the multi-tensor one on CUDA.
 - Revisit when: the maintainer reviews v1-new (a second seed, a matched control, V2's order and money, and the
   final's retention).
+
+## 2026-11-29 (UTC) — v1-new's closeout finished; V2 re-prepared at $0 with a new V2-M over v1-new's blocks; READY_FOR_REVIEW
+
+- Context: the maintainer's brief after reviewing v1-new's result and an independent audit of `7898158f`:
+  - v1-new's science is complete and kept: no second seed, no parameter-matched control;
+  - prepare V2-D and a new V2-M, one seed each, V2-M executing v1-new's independently merged run layers;
+  - close v1-new's two finished kinds in code;
+  - fix the partial-posting under-count in the shared budget code;
+  - correct two report wordings;
+  - recompute money, storage and artifact dependencies;
+  - no V2 run, no V2 grant, no cap raise, no top-up, no merge into `main`.
+- Decision / what was done (review report `docs/stages/stage-1/reasoning_inheritance/DMR1_REVIEW.md` section 0Y):
+  - **Kind closures.** `kinds.<kind>.closed` in each grant, remainder void:
+    - v1-new: `dmr1_split_build` $0.6693 of $4.30 (void $3.6307); `dmr1_split_train` $16.4247 of $35.94 (void
+      $19.5153);
+    - V1, per the maintainer's statement that its grants are closed: `dmr1_merge_build` $1.6091 of $5.43;
+      `dmr1_merge_train` $26.7722 of $64.46 (void $37.6878).
+    - The real issue and launch refuse all four at $0 and write nothing; the study, V2's kind, closeout, retain and
+      the records stay open. Nothing moves to V2.
+  - **Partial posting.** `mixed_governance.posted_by_pod` / `still_owed`: inside the posting window a pod counts at
+    max(posted, recorded). The same rule applies in the shared position, the campaign subruns (one pod owed once) and
+    H1-PA's position. 8 regression cases, including the next issue refused through `SE.issue`.
+  - **The new V2-M** (`depth_loop_split`): v1-new's 18 blocks, each once per teacher layer of its span, on 36 logical
+    layers, from v1-new's untrained init (`1d556a8d…`); control v1-new (`2ffba057…`). The 16-block V2-M
+    (`depth_loop_merged`) is superseded: kept as a record by sha256, no arm, never run.
+  - **V2-D** unchanged in substance: SOB1's 16 kept blocks from D's init; control D.
+  - **Schedules from the real mappings.** V2-D calls teacher layer 13 six times and 25 five times; V2-M calls 13 once,
+    then M(14-18) five times, and 25 once, then M(26-29) four times. Per base: `schedules.KEPT` / `schedules.SPLIT`
+    and their recurrent configs.
+  - **Engine validation** in each session, against a stock control of the base's depth. Reuse is derived, and allowed
+    only for an identical schedule and control, so neither arm reuses this round.
+  - **Execution settings.** Both arms run under v1-new's measured memory remedy from the first step
+    (`configs/stages/stage-1/depth_recurrence/execution.json`), bound in each plan and authorization, never in a
+    config hash.
+  - **Comparisons.** R1 = V2-D − D, R2 = V2-M − v1-new, R3 = V2-M − V2-D, R4 = (V2-M − v1-new) − (V2-D − D);
+    descriptive, one seed; R3 and R4 compare whole schemes.
+  - **Money** (v1-new's measured basis): V2-D expected $28.35, cap $56.56; V2-M expected $28.37, cap $57.14; $115.70
+    at the caps with reserves against a $29.32 project remainder (raise $86.38) and a $78.26 balance (top-up $37.44).
+  - **Storage.** No order fits both sessions as the relay stands (41.72 GiB accepted; V2-D needs 39.99 GiB, V2-M
+    44.51). V1's init (3.73 GiB, its only copy) meets AGENTS.md 2.5 and is marked eligible, not retired: an only copy
+    and nothing launches. Every fitting plan also frees one maintainer-decided object after the first session.
+    v1-new's init (V2-M's base), D's init, v1-new's final with its evidence, and V1's final are kept.
+  - **Wording.** 0X.4's memory headroom is reported as allocated / reserved / device free (0.257 GiB minimum). 158.9M
+    is labelled packed token positions executed; the data is 11,862,564 unique supervised tokens before packing.
+- Alternatives considered:
+  - letting V2-M reuse V2-D's engine record: refused, the schedules differ;
+  - putting V2's execution settings in `depth_merge/execution.json`: refused, it would move the sha256 v1-new's
+    committed plan binds;
+  - retiring V1's init now: deferred to the storage decision;
+  - a parameter-matched arm or V1's loop as a third condition: excluded by the maintainer.
+- Expected upside: two recurrent conditions, each against its own same-parameter single-execution control.
+- Risks:
+  - **V2-M memory:** about 42.8 GiB allocated against a 43.8 GiB pool, a HIGH out-of-memory risk, measured in the
+    first steps.
+  - **Not measured:** the recurrent step time.
+  - **Not parameter-matched:** the two schemes are not, so R3 and R4 are whole-scheme comparisons.
+  - **Storage:** needs a maintainer decision.
+- Revisit when: the maintainer reviews the design, the grant, the project cap and balance, and the storage choice.

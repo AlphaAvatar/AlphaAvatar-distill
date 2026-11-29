@@ -26,7 +26,9 @@ RECURRENT_CONFIG = REPO / "configs/stages/stage-1/depth_recurrence/recurrent_con
 ARMS = {"depth_merge": ("DMR1-M", DESIGN, LOGS),
         "depth_merge_split": ("DMR1-M", SPLIT_DESIGN, LOGS),
         "depth_loop_kept": ("DMR1-R", RECURRENCE_DESIGN, RECURRENCE_LOGS),
-        "depth_loop_merged": ("DMR1-R", RECURRENCE_DESIGN, RECURRENCE_LOGS),
+        #: V2-M since 2026-11-29: recurrent execution of v1-new's 18 blocks; the earlier V2-M over V1's 16 alpha-merged
+        #: blocks (depth_loop_merged) is superseded and no longer an arm (its plan and init record stay as records)
+        "depth_loop_split": ("DMR1-R", RECURRENCE_DESIGN, RECURRENCE_LOGS),
         "depth_loop_hidden": ("DMR1-RH", RECURRENCE_DESIGN, RECURRENCE_LOGS)}
 #: the control arm of SOB1 (its sealed sets are reused, never regenerated)
 SOB1_DEPTH = "depth_only"
@@ -90,6 +92,16 @@ def merged_control_evidence() -> Path:
     doc = read_json(p)
     if doc.get("arm") != "depth_merge" or doc.get("run_id") != ses["run_id"]:
         raise DMR1Error(f"{ses['completion']['path']} is not variant 1's training session {ses['run_id']}")
+    return Path(doc["scr"]) / "store" / "out"
+
+
+def split_control_evidence() -> Path:
+    """v1-new's seed-20260726 control on the dev box (its COMPLETE training session's secured ``<scr>/store/out``, as
+    the recurrence design names it: ``base.split_control``)."""
+    ses = recurrence_design()["base"]["split_control"]["session"]
+    doc = read_json(REPO / ses["completion"]["path"])
+    if doc.get("arm") != "depth_merge_split" or doc.get("run_id") != ses["run_id"] or doc.get("status") != "COMPLETE":
+        raise DMR1Error(f"{ses['completion']['path']} is not v1-new's COMPLETE training session {ses['run_id']}")
     return Path(doc["scr"]) / "store" / "out"
 
 

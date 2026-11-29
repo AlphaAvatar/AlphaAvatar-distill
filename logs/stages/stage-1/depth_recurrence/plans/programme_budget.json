@@ -1,0 +1,78 @@
+{
+ "schema": "aadistill.dmr1.v2_programme_budget/v1",
+ "recorded_utc": "2026-11-29",
+ "order": [
+  "depth_loop_kept",
+  "depth_loop_split"
+ ],
+ "position": {
+  "read_utc": "2026-11-29T10:31:49Z",
+  "committed_usd": 1131.7369,
+  "project_cap_usd": 1161.06,
+  "project_remaining_usd": 29.3231,
+  "balance_usd": 78.2626,
+  "pods": 0,
+  "volumes": 0,
+  "spend_per_hour": 0.0,
+  "relay_headroom_gib": 41.719,
+  "relay_used_gib": 45.854,
+  "dev_box_free_gib": 4.8,
+  "note": "one reading of the ledger (SE.live_position); the four DMR1-M kinds are closed (their remainders fund nothing); no pod, no volume"
+ },
+ "sessions": [
+  {
+   "session": "depth_loop_kept",
+   "expected_usd": 28.35,
+   "cap_usd": 56.56,
+   "reserve_usd": 1.0,
+   "needs_usd": 57.56,
+   "expected_path": {
+    "project_remaining_usd": 29.32,
+    "project_cap_fits": false,
+    "project_raise_needed_usd": 28.24,
+    "balance_usd": 78.26,
+    "balance_fits": true,
+    "top_up_needed_usd": 0.0
+   },
+   "worst_path": {
+    "project_remaining_usd": 29.32,
+    "project_cap_fits": false,
+    "project_raise_needed_usd": 28.24,
+    "balance_usd": 78.26,
+    "balance_fits": true,
+    "top_up_needed_usd": 0.0
+   }
+  },
+  {
+   "session": "depth_loop_split",
+   "expected_usd": 28.37,
+   "cap_usd": 57.14,
+   "reserve_usd": 1.0,
+   "needs_usd": 58.14,
+   "expected_path": {
+    "project_remaining_usd": 0.97,
+    "project_cap_fits": false,
+    "project_raise_needed_usd": 57.17,
+    "balance_usd": 49.91,
+    "balance_fits": false,
+    "top_up_needed_usd": 8.23
+   },
+   "worst_path": {
+    "project_remaining_usd": -27.24,
+    "project_cap_fits": false,
+    "project_raise_needed_usd": 85.38,
+    "balance_usd": 21.7,
+    "balance_fits": false,
+    "top_up_needed_usd": 36.44
+   }
+  }
+ ],
+ "totals": {
+  "expected_usd": 56.72,
+  "caps_with_reserves_usd": 115.7,
+  "project_raise_to_fund_both_at_caps_usd": 86.38,
+  "top_up_to_fund_both_at_caps_usd": 37.44
+ },
+ "rule": "each session is checked alone at its issue and its launch against the live position; the rows are the two bounding paths of what the earlier session would have spent",
+ "authorizes": "nothing: no cap raise, top-up or grant is implied"
+}

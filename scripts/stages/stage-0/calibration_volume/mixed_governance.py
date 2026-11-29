@@ -22,9 +22,16 @@ every issue and before every launch (the maintainer's corrections of
 2026-10-26):
 
 1. everything the provider has billed (pods and network volumes);
-2. every session whose pod the provider has not posted yet, within the
-   posting window (`POSTING_WINDOW_HOURS`); a pod absent from the bill for
-   longer is listed, not counted -- the provider's bill is the charge;
+2. every session whose pod the provider has not FULLY posted yet, within the
+   posting window (`POSTING_WINDOW_HOURS`): what its record says it cost beyond
+   what the provider has posted for that pod so far (`posted_by_pod`,
+   `still_owed`). The provider posts by the hour, so a session that has just
+   ended is often partly posted; until 2026-11-29 any posted row made the whole
+   session count as posted, and committed understated by the unposted tail
+   (about $1.03 an hour after dmr1_split_train_20261128_184258 ended). A bill
+   above the record adds nothing: it is in the bill already, so nothing is
+   counted twice. Past the window the remainder is listed, not counted -- the
+   provider's bill is the charge;
 3. every retained volume's booked obligation LESS what the provider has
    already posted for it, and posted rows are attributed CONSERVATIVELY
    (`netted_posted`): the provider's volume rows carry no volume id, so a
@@ -360,6 +367,22 @@ def closeout_confirms_gone(outcome: dict | None, pod: str) -> bool:
     return rec.get("ok") is True and not any(str(x.get("id")) == pod for x in rec.get("pods") or [])
 
 
+def posted_by_pod(snap: dict) -> dict[str, float]:
+    """Per pod id, what the provider has posted for it so far: the sum of its billing rows (module docstring, 2)."""
+    out: dict[str, float] = {}
+    for r in snap.get("pods") or []:
+        pod = r.get("podId")
+        if pod:
+            out[pod] = out.get(pod, 0.0) + float(r["amount"])
+    return {k: round(v, 4) for k, v in out.items()}
+
+
+def still_owed(recorded_usd: float, posted_usd: float) -> float:
+    """What a pod's record says it cost beyond what the provider has posted for it: never negative (a bill above the
+    record is in the bill already), so posted + owed = max(posted, recorded) and nothing is counted twice."""
+    return round(max(0.0, float(recorded_usd) - float(posted_usd)), 4)
+
+
 def position(repo_root: Path = REPO, *, snapshot: dict | None = None, now: datetime | None = None,
              expect_pods: tuple[str, ...] = ()) -> dict:
     """The project's committed spend as the PROVIDER bills it now (module
@@ -374,12 +397,12 @@ def position(repo_root: Path = REPO, *, snapshot: dict | None = None, now: datet
         raise AuthorizationError(f"the provider position cannot be confirmed: {bad}; nothing is authorized or created")
     billed_pods = round(sum(float(r["amount"]) for r in snap["pods"]), 4)
     billed_vols = round(sum(float(r["amount"]) for r in snap["networkvolumes"]), 4)
-    posted = {r.get("podId") for r in snap["pods"]}
+    posted = posted_by_pod(snap)
     unposted, never_posted = [], []
     for p in sorted(root.glob("logs/stages/*/*/runs/*/runtime/session.json")):
         sess = json.loads(p.read_text())
         pod = sess.get("pod_id")
-        if not pod or pod in posted or not sess.get("provider_resource_created"):
+        if not pod or not sess.get("provider_resource_created"):
             continue
         run = p.parents[1]
         out_p = run / "closeout/outcome.json"
@@ -387,13 +410,23 @@ def position(repo_root: Path = REPO, *, snapshot: dict | None = None, now: datet
         usd = ((out or {}).get("money") or {}).get("all_in_usd")
         usd = usd if usd is not None else (sess.get("cost") or {}).get("actual_usd")
         ended = _utc((out or {}).get("recorded_utc")) or datetime.fromtimestamp(p.stat().st_mtime, timezone.utc)
-        row = {"run": str(run.relative_to(root)), "pod_id": pod, "usd": usd, "ended_utc": ended.isoformat()}
+        got = posted.get(pod, 0.0)
         if pod in expect_pods:
             continue
-        if not (sess.get("provider_confirms_gone") or closeout_confirms_gone(out, pod)):
-            raise AuthorizationError(f"{row['run']}: pod {pod} is not confirmed gone and not posted; reconcile first")
-        if usd is None:
-            raise AuthorizationError(f"{row['run']}: pod {pod} is unposted and its session records no cost")
+        if got <= 0:
+            if not (sess.get("provider_confirms_gone") or closeout_confirms_gone(out, pod)):
+                raise AuthorizationError(f"{run.relative_to(root)}: pod {pod} is not confirmed gone and not posted; "
+                                         "reconcile first")
+            if usd is None:
+                raise AuthorizationError(f"{run.relative_to(root)}: pod {pod} is unposted and its session records no "
+                                         "cost")
+        elif usd is None:
+            continue                       #: posted, and no record to say it costs more: the bill is the charge
+        due = still_owed(usd, got)
+        if due <= 0:
+            continue
+        row = {"run": str(run.relative_to(root)), "pod_id": pod, "usd": due, "recorded_usd": usd, "posted_usd": got,
+               "state": "partially posted" if got > 0 else "unposted", "ended_utc": ended.isoformat()}
         (unposted if (now - ended).total_seconds() / 3600 < POSTING_WINDOW_HOURS else never_posted).append(row)
     acct = snap["account"]
     records = volume_records(root)

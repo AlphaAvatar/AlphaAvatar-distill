@@ -3,7 +3,7 @@
 
     PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python scripts/stages/stage-1/depth_merge/analysis.py \\
         comparison --id C1 --a-evidence <depth_merge's secured out> [--write]
-    ... recurrence --kept-evidence <depth_loop_kept's secured out> --merged-evidence <depth_loop_merged's> [--write]
+    ... recurrence --kept-evidence <depth_loop_kept's secured out> --split-evidence <depth_loop_split's> [--write]
 
 * **C1** (variant 1's design, ``configs/stages/stage-1/depth_merge/design.json``; registered 2026-11-26): depth_merge
   against SOB1's depth_only, its own family -- the thinking-mode test at alpha 0.05 on the static fluid formal core
@@ -11,15 +11,18 @@
   formal only when both arms' records of both seeds cover all 570 items in the mode (TPI1's / SOB1's statistic, test
   and interval, `single_operator_budget.analysis.pair_comparison`). Variant 1 was stopped with one seed (2026-11-28),
   so C1 stays descriptive.
-* **recurrence** (variant 2 as revised 2026-11-28, ``configs/stages/stage-1/depth_recurrence/design.json :: analysis``):
-  one seed (20260726), four conditions -- V2-D (depth_loop_kept), V2-M (depth_loop_merged), D (SOB1's depth_only),
-  M (variant 1's depth_merge) -- and four estimates per mode, each with its percentile 95% group-bootstrap interval
-  and no test: R1 = V2-D - D, R2 = V2-M - M, R3 = V2-M - V2-D, R4 = I = (V2-M - V2-D) - (M - D). R4's item contrast
-  is formed per item from the four records of that item, so a group resample keeps all four together. Read in a mode
-  only when every condition it names covers all 570 items; the four conditions' accuracies and terminations beside.
+* **recurrence** (variant 2 as revised 2026-11-29, ``configs/stages/stage-1/depth_recurrence/design.json :: analysis``):
+  one seed (20260726), four conditions -- V2-D (depth_loop_kept, SOB1's 16 blocks), V2-M (depth_loop_split, v1-new's
+  18 blocks), D (SOB1's depth_only), v1-new (depth_merge_split) -- and four estimates per mode, each with its
+  percentile 95% group-bootstrap interval and no test: R1 = V2-D - D, R2 = V2-M - v1-new, R3 = V2-M - V2-D, R4 = I =
+  (V2-M - v1-new) - (V2-D - D), which equals (V2-M - V2-D) - (v1-new - D) item for item. R4's item contrast is formed
+  per item from the four records of that item, so a group resample keeps all four together. Read in a mode only when
+  every condition it names covers all 570 items; the four conditions' accuracies and terminations beside. R3 and R4
+  compare whole schemes (16 against 18 blocks), never the initialization alone.
 
 A set is read where it is: SOB1's depth arm from its COMPLETE session's secured evidence, variant 1's seed-20260726
-sets from its training session's (`common.merged_control_evidence`), the loop arms' from theirs. A unit's sets count
+sets from its training session's (`common.merged_control_evidence`), v1-new's from its COMPLETE session's
+(`common.split_control_evidence`), the loop arms' from theirs. A unit's sets count
 only when its final and both sets are complete on their files (`completion.session`, the arm's design bound).
 """
 from __future__ import annotations
@@ -46,8 +49,10 @@ MODES = ("H-T", "H-N")
 #: variant 1's registered comparison (its design's 2026-11-26 registry, kept in the recurrence design's history)
 C1 = {"pair": ["depth_merge", "depth_only"],
       "question": "alpha-merged initialization vs direct deletion, same structure, same recovery"}
-#: the revised variant 2's conditions: arm -> its role in R1-R4
-CONDITIONS = {"V2-D": "depth_loop_kept", "V2-M": "depth_loop_merged", "D": DC.SOB1_DEPTH, "M": "depth_merge"}
+#: the revised variant 2's conditions (2026-11-29): label -> arm, its role in R1-R4
+CONDITIONS = {"V2-D": "depth_loop_kept", "V2-M": "depth_loop_split", "D": DC.SOB1_DEPTH, "v1-new": "depth_merge_split"}
+#: R1-R3 as (A, B): the paired difference A - B
+RECURRENCE_PAIRS = {"R1": ("V2-D", "D"), "R2": ("V2-M", "v1-new"), "R3": ("V2-M", "V2-D")}
 
 
 def comparisons() -> dict:
@@ -209,20 +214,23 @@ def comparison(cid: str, a_out: Path, b_out: Path | None = None) -> dict:
 
 
 def registered_controls(d: dict | None = None) -> dict:
-    """The single-execution controls the recurrence design FIXES (``base.kept_control`` / ``base.merged_control``):
-    each one's arm, unit, final weights' sha256 and completion record (path and sha256)."""
+    """The single-execution controls the recurrence design FIXES (``base.kept_control`` / ``base.split_control``, and
+    ``base.merged_control`` for v1-new's comparison with M): each one's arm, unit, final weights' sha256 and
+    completion record (path and sha256)."""
     b = (d or DC.recurrence_design())["base"]
     seed = int((d or DC.recurrence_design())["arms"]["depth_loop_kept"]["seeds"][0])
-    kc, mc = b["kept_control"]["sessions"], b["merged_control"]["session"]
-    d_unit, m_unit = f"{DC.SOB1_DEPTH}-s{seed}", f"depth_merge-s{seed}"
+    kc, mc, sc = b["kept_control"]["sessions"], b["merged_control"]["session"], b["split_control"]["session"]
+    d_unit, m_unit, s_unit = f"{DC.SOB1_DEPTH}-s{seed}", f"depth_merge-s{seed}", f"depth_merge_split-s{seed}"
     return {"D": {"arm": DC.SOB1_DEPTH, "unit": d_unit, "final_sha256": kc["finals_sha256"][d_unit],
                   "completion": kc["completion"]},
             "M": {"arm": "depth_merge", "unit": m_unit, "final_sha256": mc["final_sha256"][m_unit],
-                  "completion": mc["completion"]}}
+                  "completion": mc["completion"]},
+            "v1-new": {"arm": "depth_merge_split", "unit": s_unit, "final_sha256": sc["final_sha256"][s_unit],
+                       "completion": sc["completion"]}}
 
 
 def control_problems(cond: str, unit: dict, root: Path = REPO) -> list[str]:
-    """Why the D or M records read (``unit``: `unit_sets_complete`'s answer for that evidence) are not the registered
+    """Why the D, M or v1-new records read (``unit``: `unit_sets_complete`'s answer for that evidence) are not the registered
     control (empty when they are): the completion record by sha256, the final weights' sha256, and each mode's set
     bound to those weights. A copy anywhere passes; a different, internally consistent record does not."""
     reg = registered_controls()[cond]
@@ -243,7 +251,8 @@ def control_problems(cond: str, unit: dict, root: Path = REPO) -> list[str]:
 def interaction_groups(y: dict[str, dict], groups: dict[str, list[str]]) -> tuple[list[str], "np.ndarray",
                                                                                  "np.ndarray"]:
     """(group keys, d_g, n_g) for R4: d_g sums, over the group's items, the item's interaction
-    (y_V2M - y_V2D) - (y_M - y_D) from that item's four records; n_g = |g|. Every item must be present in all four."""
+    (y_V2M - y_v1new) - (y_V2D - y_D) from that item's four records; n_g = |g|. Every item must be present in all
+    four."""
     import numpy as np
     keys, d, n = sorted(groups), [], []
     for k in keys:
@@ -252,7 +261,7 @@ def interaction_groups(y: dict[str, dict], groups: dict[str, list[str]]) -> tupl
             missing = [c for c in CONDITIONS if i not in y[c]]
             if missing:
                 raise ValueError(f"group {k}: item {i} has no record in {missing}")
-            tot += (int(y["V2-M"][i]) - int(y["V2-D"][i])) - (int(y["M"][i]) - int(y["D"][i]))
+            tot += (int(y["V2-M"][i]) - int(y["v1-new"][i])) - (int(y["V2-D"][i]) - int(y["D"][i]))
         d.append(tot)
         n.append(len(groups[k]))
     return keys, np.asarray(d, dtype=np.int64), np.asarray(n, dtype=np.int64)
@@ -264,7 +273,7 @@ def recurrence_modes(y: dict[str, dict[str, dict]], groups: dict[str, list[str]]
     from stages.single_operator_budget import analysis as SA
     from stages.teacher_parent_initialization import analysis as TA
     items = [i for v in groups.values() for i in v]
-    pairs = {"R1": ("V2-D", "D"), "R2": ("V2-M", "M"), "R3": ("V2-M", "V2-D")}
+    pairs = RECURRENCE_PAIRS
     out = {}
     for m in MODES:
         ym = y.get(m) or {}
@@ -286,31 +295,31 @@ def recurrence_modes(y: dict[str, dict[str, dict]], groups: dict[str, list[str]]
             row["R4"] = {"estimate_pp": round(100 * float(d.sum() / n.sum()), 2),
                          "ci95_pp": [round(100 * x, 2) for x in ei["ci95_percentile"]], "n_items": int(n.sum()),
                          "raw": {"estimate": float(d.sum() / n.sum()), "effect_interval": ei},
-                         "check": "equals R3 - (M - D) item for item"}
+                         "check": "equals R2 - R1, and R3 - (v1-new - D), item for item"}
         else:
             row["R4"] = {"status": "not_computed", "why": "a condition does not cover the items"}
         out[m] = row
     return out
 
 
-def recurrence(kept_out: Path, merged_out: Path, *, d_out: Path | None = None, m_out: Path | None = None) -> dict:
+def recurrence(kept_out: Path, split_out: Path, *, d_out: Path | None = None, n_out: Path | None = None) -> dict:
     """The revised variant 2's comparisons R1-R4 at seed 20260726 (module docstring)."""
     from stages.teacher_parent_initialization import analysis as TA
     s6 = DC.recurrence_design()
     seed = int(s6["arms"]["depth_loop_kept"]["seeds"][0])
-    if [int(x) for x in s6["arms"]["depth_loop_merged"]["seeds"]] != [seed]:
+    if [int(x) for x in s6["arms"]["depth_loop_split"]["seeds"]] != [seed]:
         raise SystemExit("the two loop arms do not register the same single seed")
     d = DC.design()
     primary = TA.registered_items(d)
     groups = TA.independence_groups(primary, d)
-    outs = {"V2-D": Path(kept_out), "V2-M": Path(merged_out),
+    outs = {"V2-D": Path(kept_out), "V2-M": Path(split_out),
             "D": Path(d_out) if d_out else DC.sob1_depth_evidence(),
-            "M": Path(m_out) if m_out else DC.merged_control_evidence()}
+            "v1-new": Path(n_out) if n_out else DC.split_control_evidence()}
     y, digests, terms, units = {}, {}, {}, {}
     with tempfile.TemporaryDirectory() as tmp:
         for c, arm in CONDITIONS.items():
             units[c] = {"arm": arm, "evidence": str(outs[c]), **unit_sets_complete(outs[c], arm, seed)}
-            if c in ("D", "M"):
+            if c in ("D", "v1-new"):
                 bad = control_problems(c, units[c])
                 if bad:
                     raise SystemExit(f"the {c} control read from {outs[c]} is not the registered one: {bad}")
@@ -321,6 +330,7 @@ def recurrence(kept_out: Path, merged_out: Path, *, d_out: Path | None = None, m
                 if units[c].get(m) and units[c]["final"] and seed in (yc.get(m) or {}):
                     y.setdefault(m, {})[c] = yc[m][seed]
     return {"schema": RECURRENCE_SCHEMA, "seed": seed, "conditions": CONDITIONS,
+            "structures": s6["analysis"]["structures"],
             "comparisons": s6["analysis"]["comparisons"],
             "protocol": protocol_identity(d) | {"seeds": [seed]}, "n_items": len(primary), "n_groups": len(groups),
             "units": units, "modes": recurrence_modes(y, groups, seed), "scored_digests": digests,
@@ -403,7 +413,7 @@ def main(argv=None) -> int:
     c.add_argument("--write", action="store_true")
     r = sub.add_parser("recurrence")
     r.add_argument("--kept-evidence", required=True)
-    r.add_argument("--merged-evidence", required=True)
+    r.add_argument("--split-evidence", required=True)
     r.add_argument("--write", action="store_true")
     s = sub.add_parser("split")
     s.add_argument("--evidence", required=True, help="v1-new's secured training evidence")
@@ -421,7 +431,7 @@ def main(argv=None) -> int:
         brief = {m: {k: (v.get("estimate_pp") if isinstance(v, dict) and "estimate_pp" in v else v)
                      for k, v in row.items() if k in ("accuracy_pct", "X1", "X2")} for m, row in doc["modes"].items()}
     else:
-        doc = recurrence(Path(a.kept_evidence), Path(a.merged_evidence))
+        doc = recurrence(Path(a.kept_evidence), Path(a.split_evidence))
         p = result_path("R")
         brief = {m: {k: (v.get("estimate_pp") if isinstance(v, dict) and "estimate_pp" in v else v)
                      for k, v in row.items() if k in ("accuracy_pct", "R1", "R2", "R3", "R4")}

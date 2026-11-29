@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-11-29 (UTC), DMR1 v1-new built, trained in full at seed 20260726 and evaluated in both modes, closed out COMPLETE, READY_FOR_REVIEW ($17.09 of the $42.24 granted); V1 stopped (seed 1 descriptive); V2 and V3 deferred by the maintainer; nothing running, nothing billing (no pod, no volume); on branch `research/reasoning-inheritance` (from `main` `50ed1a4f`, not merged). The human view. Every number here has an owner
+**Updated:** 2026-11-29 (UTC), v1-new's science complete and kept (no second seed); its four DMR1-M kinds closed in code; the partial-posting under-count fixed in the shared budget code; DMR1 variant 2 re-prepared at $0 with a NEW V2-M over v1-new's 18 blocks, READY_FOR_REVIEW (not granted; needs a cap raise, a top-up and a storage decision); nothing running, nothing billing (no pod, no volume); on branch `research/reasoning-inheritance` (from `main` `50ed1a4f`, not merged). The human view. Every number here has an owner
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -23,25 +23,31 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
   Not the registered two-seed completion; C1 not tested.
 - Money: training kind $26.7722 of $64.46 (two attempts); build kind $1.6091 of $5.43. Neither grant carries over.
 
-**DMR1 VARIANT 2 (STAGE 1: RECURRENT EXECUTION OF THE KEPT BLOCKS, BOTH INITIALIZATIONS x SEED 20260726, STAGE 3 RECOVERY): REVISED AT $0 (2026-11-28); DEFERRED BY THE MAINTAINER (2026-11-29) UNTIL V1-NEW IS REVIEWED -- NOT AUTHORIZED; NOTHING RUNNING. Its storage figures below are from before v1-new's round.**
-- Report `docs/stages/stage-1/reasoning_inheritance/DMR1_REVIEW.md` section 0R; design
-  `configs/stages/stage-1/depth_recurrence/design.json` (old selection under `superseded_2026_11_28`); decisions.md
-  2026-11-28.
-- Stage (maintainer correction 2026-11-28): DMR1's three variants are Stage 1 research recovered by Stage 3
-  (`stage3_recovery`); the V2/V3 trees moved from `stage-6` (`logs/maintenance/source-relocations/dmr1-stage-correction/v1`).
-  Stage 6 (AGENTS.md 4.8, clarified) starts from the model Stage 5 completes and has no experiment.
-- Conditions: V2-D `depth_loop_kept` (SOB1's depth init) and V2-M `depth_loop_merged` (V1's alpha-merged init), each
-  one unit from its training-pre init, identical but for the initialization. R1-R4 (incl. the interaction) are
-  descriptive, single seed. V3 is not started.
-- Proposal `logs/stages/stage-1/depth_recurrence/plans/proposal_dmr1_loop_train.json`: expected $60.39, caps $113.25
-  + $2 reserves. One ledger reading (11:58Z): the project cap leaves $46.41 (raise $68.84), the balance is $95.35
-  (top up $19.90 for both at their caps). Storage RESOLVED by option (a) (the maintainer, 2026-11-28; 27.00 GiB
-  freed, relay 54.22 GiB free): under the registered rotation and the launch gate's need (peak + 1 GiB), V2-D's margin
-  is 14.23 GiB and V2-M's, after V2-D's final, 6.64 GiB (`plans/storage_plan.json`, DMR1_REVIEW.md 0V). Engine
-  validation (source-checked, input-verified, re-derived on reuse; V2-M depends on V2-D's adopted PASS) is the first
-  stage of V2-D's session: NOT YET RUN.
+**DMR1 VARIANT 2 (STAGE 1: RECURRENT EXECUTION, V2-D OVER SOB1'S 16 KEPT BLOCKS AND A NEW V2-M OVER V1-NEW'S 18 BLOCKS, SEED 20260726 EACH, STAGE 3 RECOVERY): RE-PREPARED AT $0, READY_FOR_REVIEW (2026-11-29) -- NOT AUTHORIZED; NOTHING RUNNING.**
+- Report `docs/stages/stage-1/reasoning_inheritance/DMR1_REVIEW.md` section 0Y; design
+  `configs/stages/stage-1/depth_recurrence/design.json` (the 16-block V2-M under `superseded_2026_11_29`, kept as a
+  record, no arm); decisions.md 2026-11-29.
+- Conditions:
+  - V2-D `depth_loop_kept`: SOB1's depth init, 16 blocks;
+  - V2-M `depth_loop_split`: v1-new's untrained init `1d556a8d...`, 18 blocks.
 
-**DMR1 V1-NEW (STAGE 1: SOB1'S DEPTH SELECTION, RUNS OF >= 3 REMOVED LAYERS MERGED INTO A NEW LAYER, 18 LAYERS / 2,205,713,408 PARAMETERS, STAGE 3 RECOVERY, SEED 20260726): EXECUTED AND CLOSED OUT COMPLETE (2026-11-29), READY_FOR_REVIEW -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+  Each executes its blocks once per teacher layer of its span on 36 logical layers (`schedules.KEPT` / `SPLIT`).
+  R1 = V2-D − D, R2 = V2-M − v1-new, R3 = V2-M − V2-D, R4 = (V2-M − v1-new) − (V2-D − D): descriptive, one seed, R3/R4
+  whole-scheme.
+- Each session runs its own engine validation. Both arms carry v1-new's measured memory remedy
+  (`depth_recurrence/execution.json`). V2-M's estimated peak is about 42.8 GiB allocated: a HIGH out-of-memory risk,
+  measured in the first steps.
+- Money (`plans/proposal_dmr1_loop_train.json`, `plans/programme_budget.json`):
+  - V2-D: expected $28.35, cap $56.56; V2-M: expected $28.37, cap $57.14; $115.70 with reserves;
+  - the project cap leaves $29.32 (raise $86.38 for both, $28.24 for V2-D alone);
+  - the balance is $78.26 (top-up $37.44 for both).
+- Storage (`plans/storage_plan.json`, live 11:19Z):
+  - the relay accepts 41.72 GiB; V2-D needs 39.99 GiB (fits first), V2-M 44.51;
+  - no order fits both as is;
+  - V1's init (3.73 GiB) meets AGENTS.md 2.5, marked eligible, not retired;
+  - each fitting plan also frees one maintainer-decided final after the first session.
+
+**DMR1 V1-NEW (STAGE 1: SOB1'S DEPTH SELECTION, RUNS OF >= 3 REMOVED LAYERS MERGED INTO A NEW LAYER, 18 LAYERS / 2,205,713,408 PARAMETERS, STAGE 3 RECOVERY, SEED 20260726): COMPLETE AND KEPT (reviewed 2026-11-29: no second seed, no matched control); ITS KINDS CLOSED -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/reasoning_inheritance/DMR1_REVIEW.md` section 0X (0W: the design); decisions.md
   2026-11-29; result `logs/stages/stage-1/depth_merge/results/split_seed20260726.json`.
 - Runs, one L40S at $1.09/h:
@@ -55,10 +61,9 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
   - v1-new 15.79% / 16.84%, D 16.14% / 17.54%, M (V1) 12.28% / 12.11%;
   - v1-new - D: -0.35 pp [-3.51, +2.83] / -0.70 pp [-3.71, +2.13];
   - v1-new - M: +3.51 pp [+0.70, +6.35] / +4.74 pp [+1.93, +7.42].
-- Money: build kind $0.6693 of $4.30; training kind $16.4247 of $35.94; nothing more is drawn on either.
-- Storage: relay 41.72 GiB free after the round; v1-new's init and final are kept for review and not retired for V2.
-  V2-D would fit after v1-new; V2-M is about 6 GiB short unless something is freed (`plans/programme_storage_plan.json`,
-  a maintainer decision).
+- Money: build kind $0.6693 of $4.30; training kind $16.4247 of $35.94; both kinds CLOSED in code 2026-11-29 (remainders
+  void; V1's two kinds likewise).
+- Kept: v1-new's init (now V2-M's base), its final and its full evidence; not retired for V2.
 
 **SOB1 (STAGE 1 SINGLE-OPERATOR COMPRESSION AT N ~ 2): COMPLETE (2026-11-25) -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/single_operator_budget/REPORT.md`; decision `logs/stages/stage-1/single_operator_budget/

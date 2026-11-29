@@ -6,10 +6,10 @@
   "path": "logs/stages/stage-1/single_operator_budget/plans/training_plan_depth_only.json",
   "sha256": "4eeab53fee1d8c0ca22d7cf15ff79416eef57af52cc37b659d25818f257aa359"
  },
- "design_sha256": "a613186681b6c18a264cc92c118d43c0407f3ba65956ae9d983df00d0a411deb",
+ "design_sha256": "bd060d6b0d6a9b8e927ca31bb4e61b7e94c1fb24c4b860603f32c9e708382f6a",
  "init_record": {
   "path": "logs/stages/stage-1/depth_recurrence/inits/KEPT/init_record.json",
-  "sha256": "1bf97e862ba2d88b22852a9576403f0d105ac048316809960e800e488f40f7d7",
+  "sha256": "5f29f991dcdf79991eb345c42b178d913ac6e399c02ec721d6b4e4b62db190c7",
   "artifact_digest": "c09176afd1c6c6e10d5b348d8654f0abef27902f5fa2df7dea00366ce53b35fb",
   "model_safetensors_sha256": "76c8ca19f0d9a7df3669b80b9c80788d206a73d4ef8ffbc3150099a726336222"
  },
@@ -184,7 +184,7 @@
       "model_safetensors_sha256": "76c8ca19f0d9a7df3669b80b9c80788d206a73d4ef8ffbc3150099a726336222",
       "provenance": {
        "record": "logs/stages/stage-1/depth_recurrence/inits/KEPT/init_record.json",
-       "record_sha256": "1bf97e862ba2d88b22852a9576403f0d105ac048316809960e800e488f40f7d7"
+       "record_sha256": "5f29f991dcdf79991eb345c42b178d913ac6e399c02ec721d6b4e4b62db190c7"
       }
      },
      "data": [
@@ -682,14 +682,32 @@
    "outside_declared": []
   }
  },
+ "seed_policy": "one seed per condition (AGENTS.md 4.3, maintainer 2026-11-28 and 2026-11-29): seed 20260726, paired with D's and v1-new's same-seed results; the full recovery (9,701 steps, the same data and recipe) and evaluation; then report and wait for review -- no second seed starts on its own, and no promotion threshold is defined here",
  "engine_validation": {
   "required": true,
-  "record": "logs/stages/stage-1/depth_recurrence/engine_check.json",
   "script": "scripts/stages/stage-1/depth_recurrence/engine_check.py",
   "gate": "PASS iff for hf_cache and vllm_generation alike: recurrent mean |dlogp| <= 3 x control's + 0.02 nats AND recurrent top-1 agreement >= control's - 0.02; AND the shared-cache variant FAILS the hf_cache gate. Fixed before any GPU reading; the thresholds bound bf16 noise relative to the measured control, not an absolute accuracy",
   "inputs": "the first 4 validation sequences of the training pack, their first 384 tokens as prompts; 64 greedy continuation tokens each",
   "control_config": "configs/stages/stage-1/depth_recurrence/base_config.json",
+  "record": "logs/stages/stage-1/depth_recurrence/engine_check_depth_loop_kept.json",
   "mode": "run"
+ },
+ "execution": {
+  "source": {
+   "path": "configs/stages/stage-1/depth_recurrence/execution.json",
+   "sha256": "f5cb7a433266ff4cc234939b0b43017e2bdedd5588041a477785871b7618e24f"
+  },
+  "trainer_env": {
+   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+   "AADISTILL_OPTIMIZER_FOREACH": "0"
+  },
+  "deviation": "adopted before the first step (maintainer 2026-11-29: \u300c\u5c06\u672c\u8f6e\u5df2\u7ecf\u9a8c\u8bc1\u7684\u663e\u5b58\u4f18\u5316\u7eb3\u5165\u65b0\u6267\u884c\u8ba1\u5212\u2026\u2026\u907f\u514d\u91cd\u590d\u8e29\u5df2\u77e5\u7684 AdamW foreach \u4e34\u65f6\u5185\u5b58\u95ee\u9898\u300d): the design's training.memory.on_oom optimizer-step measures, the same two as depth_merge_split's -- the CUDA caching allocator's expandable segments, and AdamW's single-tensor implementation (foreach=False: the same update rule, hyperparameters and one parameter group). Not a response to a measured out-of-memory error of THIS arm: the recurrent model's memory is measured by its first four steps' memory probe, and v1-new's single-execution run does not stand for it. Recorded as a deviation of execution, not of the recipe; the recipe, data, steps, sequence length, effective batch size, attention and loss are SOB1's depth recipe unchanged. No bitwise equality with the multi-tensor path is claimed on CUDA",
+  "evidence": {
+   "run": "dmr1_split_train_20261128_184258",
+   "record": "logs/stages/stage-1/depth_merge/runs/dmr1_split_train_20261128_184258/evidence/depth_merge_split-s20260726/train/train_log.jsonl (execution_options at step 0, memory_probe steps 1-4)",
+   "measured": "one L40S (44.39 GiB), v1-new's 18-layer single-execution model under these settings: the optimizer step's peak 36.31 GiB at step 1; from step 2 the peak is the forward/backward's, 41.39 GiB allocated, 43.56-43.86 GiB reserved, the device's free memory down to 0.257 GiB (step 4, backward); 9,701 steps without an out-of-memory error at 5.03 s per step",
+   "why_here": "both loop arms carry 36 logical layers' activations; the multi-tensor temporaries (about 6.8 GiB at 18 blocks, 6.0 GiB at 16) are what made v1-new's first attempt run out of memory"
+  }
  },
  "authorizes": "nothing"
 }

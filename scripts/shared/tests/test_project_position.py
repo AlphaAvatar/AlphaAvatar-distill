@@ -40,7 +40,7 @@ def _sub(pod, hours_ago, usd=0.5, confirmed=True, **kw):
 
 def test_an_unposted_subrun_inside_the_window_is_counted_and_an_old_one_is_not(tmp_path):
     _campaign(tmp_path, [_sub("billed", 2), _sub("fresh", 5, usd=1.25), _sub("old", 200), {"subrun_id": "x"}])
-    out = PP.campaign_subruns(tmp_path, posted={"billed"}, now=NOW)
+    out = PP.campaign_subruns(tmp_path, posted={"billed": 0.5}, now=NOW)
     assert out["campaigns_scanned"] == 1 and out["subruns_with_a_pod"] == 3
     assert [r["pod_id"] for r in out["unposted"]] == ["fresh"] and out["unposted"][0]["usd"] == 1.25
     assert [r["pod_id"] for r in out["never_posted_not_counted"]] == ["old"]
@@ -50,9 +50,9 @@ def test_an_unposted_subrun_inside_the_window_is_counted_and_an_old_one_is_not(t
 def test_an_unposted_subrun_without_a_confirmed_teardown_refuses(tmp_path):
     _campaign(tmp_path, [_sub("live?", 1, confirmed=False)])
     with pytest.raises(AuthorizationError, match="teardown is not confirmed"):
-        PP.campaign_subruns(tmp_path, posted=set(), now=NOW)
+        PP.campaign_subruns(tmp_path, posted={}, now=NOW)
     # the pod the caller is about to own is not a stray
-    assert PP.campaign_subruns(tmp_path, posted=set(), now=NOW, expect_pods=("live?",))["unposted"] == []
+    assert PP.campaign_subruns(tmp_path, posted={}, now=NOW, expect_pods=("live?",))["unposted"] == []
 
 
 @pytest.mark.parametrize("posted, hours_ago", [(False, 200), (True, 2), (True, 200)])
@@ -60,7 +60,7 @@ def test_an_unconfirmed_teardown_refuses_whatever_the_bill_and_the_age(tmp_path,
     """Past the posting window or billed, a pod whose teardown nothing confirms may still exist."""
     _campaign(tmp_path, [_sub("p", hours_ago, confirmed=None)])
     with pytest.raises(AuthorizationError, match="teardown is not confirmed"):
-        PP.campaign_subruns(tmp_path, posted={"p"} if posted else set(), now=NOW)
+        PP.campaign_subruns(tmp_path, posted={"p": 0.5} if posted else {}, now=NOW)
 
 
 def _snapshot(root: Path, pods=(), billed=(("p", 0.5),), known=True) -> Path:
@@ -78,12 +78,12 @@ def test_a_reconciliation_confirms_a_teardown_and_is_rechecked_at_every_read(tmp
     snap = _snapshot(tmp_path)
     doc = PP.write_reconciliation(tmp_path, snap, tmp_path / PP.RECONCILIATIONS / "r.json")
     assert [r["pod_id"] for r in doc["teardowns"]] == ["p"] and doc["teardowns"][0]["provider_billed_usd"] == 0.5
-    out = PP.campaign_subruns(tmp_path, posted={"p"}, now=NOW)
+    out = PP.campaign_subruns(tmp_path, posted={"p": 0.5}, now=NOW)
     assert out["teardown_confirmed_by"] == {"subrun record": 1, "reconciliation": 1}
     # the cited snapshot changed after the reconciliation was written: it confirms nothing
     snap.write_text(snap.read_text().replace('"pods": []', '"pods": [{"id": "p"}]', 1))
     with pytest.raises(AuthorizationError, match="no longer the cited bytes"):
-        PP.campaign_subruns(tmp_path, posted={"p"}, now=NOW)
+        PP.campaign_subruns(tmp_path, posted={"p": 0.5}, now=NOW)
 
 
 def test_a_reconciliation_refuses_a_pod_still_listed_or_an_unread_listing(tmp_path):
@@ -97,12 +97,12 @@ def test_a_reconciliation_refuses_a_pod_still_listed_or_an_unread_listing(tmp_pa
 def test_an_unposted_subrun_without_a_cost_refuses(tmp_path):
     _campaign(tmp_path, [_sub("p", 1, usd=None)])
     with pytest.raises(AuthorizationError, match="records no cost"):
-        PP.campaign_subruns(tmp_path, posted=set(), now=NOW)
+        PP.campaign_subruns(tmp_path, posted={}, now=NOW)
 
 
 def test_a_subrun_without_ended_utc_is_dated_by_its_record(tmp_path):
     p = _campaign(tmp_path, [{"subrun_id": "s", "pod_id": "p", "cost_usd": 0.1, "teardown_confirmed": True}])
-    out = PP.campaign_subruns(tmp_path, posted=set(), now=datetime.now(timezone.utc))
+    out = PP.campaign_subruns(tmp_path, posted={}, now=datetime.now(timezone.utc))
     assert out["unposted"][0]["ended_basis"] == "the record's modification time"     # no git here
     assert p.is_file()
 
@@ -111,7 +111,7 @@ def test_other_schemas_are_not_campaigns(tmp_path):
     d = tmp_path / "logs/a"
     d.mkdir(parents=True)
     (d / "campaign.json").write_text(json.dumps({"schema": "something/v1", "subruns": [_sub("p", 1)]}))
-    assert PP.campaign_subruns(tmp_path, posted=set(), now=NOW)["campaigns_scanned"] == 0
+    assert PP.campaign_subruns(tmp_path, posted={}, now=NOW)["campaigns_scanned"] == 0
 
 
 def test_the_position_on_the_repository_is_the_issuers_rule_plus_campaign_subruns():

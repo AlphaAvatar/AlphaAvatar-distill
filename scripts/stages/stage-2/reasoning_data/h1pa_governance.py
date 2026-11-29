@@ -230,14 +230,19 @@ def live_position(repo_root: Path = REPO, *, snapshot: dict | None = None) -> di
     if bad:
         raise AuthorizationError(f"the provider position cannot be confirmed: {bad}; nothing is authorized or created")
     billed = round(sum(float(r["amount"]) for r in snap["pods"]) + sum(float(r["amount"]) for r in snap["networkvolumes"]), 4)
-    posted = {r.get("podId") for r in snap["pods"]}
+    from stages.calibration_volume import mixed_governance as MG
+    posted = MG.posted_by_pod(snap)
     s, root = spent(repo_root), Path(repo_root)
     unposted = []
     for r in s["runs"]:
         sess = root / run_dir(r["run_id"]) / "runtime/session.json"
         pod = json.loads(sess.read_text()).get("pod_id") if sess.is_file() else None
-        if pod and pod not in posted:
-            unposted.append({"run_id": r["run_id"], "pod_id": pod, "usd": r["usd"]})
+        #: what the record says beyond what the provider has posted for that pod (`MG.still_owed`): a partly posted
+        #: session still owes its unposted tail (2026-11-29)
+        due = MG.still_owed(r["usd"], posted.get(pod, 0.0)) if pod else 0.0
+        if due > 0:
+            unposted.append({"run_id": r["run_id"], "pod_id": pod, "usd": due, "recorded_usd": r["usd"],
+                             "posted_usd": posted.get(pod, 0.0)})
     storage = round(sum(h["usd"] for h in s["storage"] if h["basis"] == "reserved"), 4)
     acct = snap["account"]
     owned = {h["volume"] for h in s["storage"]}

@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""DMR1 variant 2's engine validation (design ``engine_validation``): on the pod, in the first V2 session, after setup
-and before any training step. A FAIL stops the session before anything trains.
+"""DMR1 variant 2's engine validation (design ``engine_validation``): on the pod, in EACH loop arm's own session,
+after setup and before any training step. A FAIL stops the session before anything trains.
 
     /opt/train/bin/python scripts/stages/stage-1/depth_recurrence/engine_check.py run --plan <training plan> \\
         --student <the staged recurrent init dir> --work <dir> --vllm-python /opt/vllm/bin/python
-    ... engine_check.py adopt --record <a session's engine_check.json> --arm depth_loop_kept --write   # dev box, $0
+    ... engine_check.py adopt --record <a session's engine_check.json> --arm <its loop arm> --write   # dev box, $0
     (internal) ... engine_check.py vllm --model <dir> --prompts <json> --out <json>     # under the vLLM env
     (internal) ... engine_check.py hf --model <dir> --prompts <json> --out <json> [--continuations <json>]
                    [--shared-cache-fault]
 
-Two models, one weight file: the RECURRENT one (the staged init: SOB1's depth weights + the 36-logical-layer
-recurrent config) and its CONTROL (the same weights under ``base_config.json``: a stock 16-layer Qwen3), so each
-engine path's bf16 noise is measured in the same session on the same bytes. Inputs: the first ``n_prompts`` validation
+Two models, one weight file: the RECURRENT one (the arm's staged init: its base's weights + its base's
+36-logical-layer recurrent config) and its CONTROL (the same weights under the base config the plan names,
+``engine_validation.control_config``: a stock Qwen3 of the base's own depth -- 16 layers for V2-D, 18 for V2-M), so
+each engine path's bf16 noise is measured in the same session on the same bytes. Inputs: the first ``n_prompts`` validation
 sequences of the training pack, their first ``prompt_tokens`` tokens as prompts.
 
 * ``hf_cache`` -- HF in bf16 on the GPU: incremental decoding with the cache vs one full no-cache forward over the same
@@ -40,27 +41,29 @@ An empty, missing or partial result is a FAIL, never a relative pass of zeros.
 
 **What a record is bound to** (`binding`):
 - the recurrent config (the schedule) and the execution the plan carries;
-- the control config;
+- the control config the plan names;
 - the inputs, the training pack's identity and the gate;
 - the implementation: docstring-free ast digests of the recurrent model's HF and vLLM files, the module they import
   and the plugin path, the plugin's entry points, and `code_identity` of this check's own probe functions;
 - the environment: the train and vLLM environments' versions and the GPU.
 
-The validated weights are recorded but are NOT part of the binding: D's and M's weights are the experiment's variable,
-and the check validates the execution path for this schedule, not a weight file. A PASS of one arm therefore covers
-every arm whose plan binds the same schedule, control, inputs, gate and implementation, run under the same
-environment.
+The validated weights are recorded but are NOT part of the binding: the check validates the execution path for this
+schedule, not a weight file. A PASS of one arm could therefore cover a later arm whose plan binds the same schedule,
+control, inputs, gate and implementation, run under the same environment (`plan.engine_validation` decides it from the
+two schedules); a schedule over other blocks -- V2-D's 16 and V2-M's 18 since 2026-11-29 -- never is, so each of this
+round's arms runs its own check.
 
-**Reuse.** `record_problems` re-derives everything before a record is reused:
-- its SOURCE (`source_problems`): made in the registered V2-D's session (arm, unit, init record, execution digest)
-  on D's registered initialization weights; a missing or other source is refused;
+**Reuse.** `record_problems` re-derives everything before a record stands (its own session's, or an adopted one):
+- its SOURCE (`source_problems`): made in the session of the arm the plan names (its own for ``mode: run``,
+  ``from_arm`` for ``mode: reuse``) -- arm, unit, init record, execution digest -- on that arm's registered
+  initialization weights; a missing or other source is refused;
 - the binding against the plan it is asked for (the pack by its CONTENT: files, packed content, manifest and
   documents hashes, not its path), and on a pod the live environment;
 - the completeness, and the verdict recomputed from the saved metrics; the stored status is never trusted;
 - with ``verify_inputs`` (adopt, the dev-box launch gate, the pod): the pack re-hashed and the prompts rebuilt from
   it, their digest equal to the record's ``prompts_sha256``.
 
-`adopt` writes the canonical copy V2-M's plan names, only for the registered V2-D's record with no problem.
+`adopt` writes an arm's record at its own path (`record_path`), only for that arm's own record with no problem.
 """
 from __future__ import annotations
 
@@ -82,7 +85,12 @@ SCHEMA = "aadistill.stage1.depth_recurrence.engine_check/v2"
 GATE = {"dlogp_factor": 3.0, "dlogp_slack": 0.02, "top1_slack": 0.02}
 INPUTS = {"n_prompts": 4, "prompt_tokens": 384, "new_tokens": 64, "top_logprobs": 20}
 BASE_CONFIG = REPO / "configs/stages/stage-1/depth_recurrence/base_config.json"
-CANONICAL = "logs/stages/stage-1/depth_recurrence/engine_check.json"
+RECORDS = "logs/stages/stage-1/depth_recurrence"
+
+
+def record_path(arm: str) -> str:
+    """Where an arm's adopted engine-check record lives (each loop arm has its own since 2026-11-29)."""
+    return f"{RECORDS}/engine_check_{arm}.json"
 #: the execution path the check validates (module docstring: the implementation half of the binding)
 IMPLEMENTATION = ("src/aadistill/initialization/adapters/recurrent_depth.py",
                   "src/aadistill/initialization/adapters/recurrent_depth_vllm.py",
@@ -227,7 +235,7 @@ def expected_binding(plan: dict, root: Path = REPO) -> dict:
     c = u["config"]
     return {"recurrent_config_sha256": u["initialization"]["recurrent_config"]["sha256"],
             "execution": u["initialization"]["execution"],
-            "control_config_sha256": hashlib.sha256(BASE_CONFIG.read_bytes()).hexdigest(),
+            "control_config_sha256": hashlib.sha256(control_config(plan, root).read_bytes()).hexdigest(),
             "inputs": INPUTS,
             "pack": {"data_dir": c["data_dir"], "rung": c["rung"], "val_blocks": c.get("val_blocks"),
                      "files_sha256": u["data"]["files_sha256"], "packed_content_sha256": u["data"]["packed_content_sha256"],
@@ -252,17 +260,26 @@ def environment(vllm_python: str | None = None) -> dict:
     return env
 
 
+def control_config(plan: dict, root: Path = REPO) -> Path:
+    """The stock config the control runs under: the plan's ``engine_validation.control_config`` (its base's config)."""
+    p = (plan.get("engine_validation") or {}).get("control_config")
+    if not p:
+        raise EngineCheckError(f"{plan.get('arm')}'s plan names no engine_validation.control_config")
+    return Path(root) / p
+
+
 def registered_source(plan: dict) -> dict:
     """Where a record for ``plan`` must come from: the arm whose session runs the check (``plan`` itself for ``mode:
-    run``; for ``mode: reuse`` its ``from_arm``, which must be the design's first loop arm -- the registered V2-D) and
-    that arm's registered unit, init record and initialization weights."""
+    run``; for ``mode: reuse`` its ``from_arm``, an EARLIER loop arm of the design's unit order) and that arm's
+    registered unit, init record and initialization weights."""
     from stages.depth_merge import common as DC
     from stages.depth_merge import plan as PL
     ev = plan.get("engine_validation") or {}
-    first = DC.recurrence_design()["training"]["unit_order"]["arms"][0]
+    order = DC.recurrence_design()["training"]["unit_order"]["arms"]
     arm = ev.get("from_arm") if ev.get("mode") == "reuse" else plan["arm"]
-    if arm != first:
-        raise EngineCheckError(f"an engine validation comes from {first}'s session, not {arm!r}")
+    if arm not in order or plan["arm"] not in order or order.index(arm) > order.index(plan["arm"]):
+        raise EngineCheckError(f"an engine validation for {plan['arm']} comes from its own session or an earlier loop "
+                               f"arm's ({order}), not {arm!r}")
     src = plan if arm == plan["arm"] else json.loads(PL.out_path(arm).read_text())
     u = src["units"][0]
     return {"arm": arm, "unit": u["unit"], "init_record_sha256": src["init_record"]["sha256"],
@@ -271,8 +288,8 @@ def registered_source(plan: dict) -> dict:
 
 
 def source_problems(rec: dict, plan: dict) -> list[str]:
-    """Is the record LEGITIMATE: made in the registered V2-D's session (`registered_source`) on D's registered
-    initialization weights? A missing or different source is refused."""
+    """Is the record LEGITIMATE: made in the session of the arm the plan names (`registered_source`) on that arm's
+    registered initialization weights? A missing or different source is refused."""
     try:
         want = registered_source(plan)
     except EngineCheckError as exc:
@@ -512,31 +529,33 @@ def _sha(p: Path) -> str:
 
 
 def adopt(record: Path, arm: str, root: Path = REPO, dest: Path | None = None) -> dict:
-    """The canonical copy (`CANONICAL`) of a session's record, for the plans that reuse it: written byte for byte, and
-    only when `record_problems` finds nothing against ``arm``'s committed plan (the environment is the pod's to check)."""
+    """An arm's own record at its path (`record_path`), for a later arm whose plan may reuse it: written byte for byte,
+    and only when ``arm``'s committed plan RUNS the check (``mode: run``) and `record_problems` finds nothing against
+    it (the environment is the pod's to check)."""
     from stages.depth_merge import plan as PL
-    from stages.depth_merge import common as DC
-    if arm != DC.recurrence_design()["training"]["unit_order"]["arms"][0]:
-        raise EngineCheckError(f"only the registered first loop arm's session record is adopted, not {arm}'s")
     rec = json.loads(Path(record).read_text())
     plan = json.loads(PL.out_path(arm).read_text())
+    if (plan.get("engine_validation") or {}).get("mode") != "run":
+        raise EngineCheckError(f"{arm}'s plan does not run its own engine validation; only an arm's own record is "
+                               "adopted")
     bad = record_problems(rec, plan, root=root, verify_inputs=True)
     if bad:
         raise EngineCheckError(f"{record} cannot be adopted for {arm}: {bad}")
-    dest = Path(dest) if dest is not None else Path(root) / CANONICAL
+    dest = Path(dest) if dest is not None else Path(root) / record_path(arm)
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_bytes(Path(record).read_bytes())
     return {"adopted": str(dest), "sha256": _sha(dest), "from": str(record), "arm": arm}
 
 
-def control_dir(student: Path, work: Path) -> Path:
-    """The same weight file under the stock 16-layer config (``base_config.json``)."""
+def control_dir(student: Path, work: Path, config: Path | None = None) -> Path:
+    """The same weight file under the stock config of its base (``config``: the plan's control_config; the KEPT
+    base's ``base_config.json`` when none is given)."""
     d = Path(work) / "control"
     d.mkdir(parents=True, exist_ok=True)
     w = d / "model.safetensors"
     if not w.exists():
         os.symlink(Path(student).resolve() / "model.safetensors", w)
-    shutil.copyfile(BASE_CONFIG, d / "config.json")
+    shutil.copyfile(config if config is not None else BASE_CONFIG, d / "config.json")
     return d
 
 
@@ -571,7 +590,7 @@ def run(plan: dict, student: Path, work: Path, vllm_python: str, train_python: s
         raise EngineCheckError(f"the pack on this pod is not the plan's: {bad}")
     prompts = {**INPUTS, "sequences": pack_prompts(plan["units"][0])}
     write_json(work / "prompts.json", prompts)
-    models = {"recurrent": Path(student), "control": control_dir(Path(student), work)}
+    models = {"recurrent": Path(student), "control": control_dir(Path(student), work, control_config(plan))}
     me = str(Path(__file__).resolve())
     for name, d in models.items():
         _run([vllm_python, me, "vllm", "--model", str(d), "--prompts", str(work / "prompts.json"),

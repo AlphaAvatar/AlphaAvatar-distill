@@ -18,7 +18,7 @@
   "selected_rows": [
    {
     "state_id": "recurrent_kept/c09176afd1c6c6e10d5b348d8654f0ab",
-    "path": "the KEPT base executed on the 36-layer schedule",
+    "path": "the KEPT base executed on its 36-logical-layer schedule",
     "artifact_digest": "c09176afd1c6c6e10d5b348d8654f0abef27902f5fa2df7dea00366ce53b35fb",
     "single_shard_sha256": "76c8ca19f0d9a7df3669b80b9c80788d206a73d4ef8ffbc3150099a726336222"
    }
@@ -189,6 +189,24 @@
     34,
     35
    ]
+  ],
+  "executions_per_block": [
+   1,
+   3,
+   1,
+   1,
+   1,
+   3,
+   2,
+   6,
+   1,
+   3,
+   1,
+   1,
+   5,
+   2,
+   3,
+   2
   ],
   "config": {
    "path": "configs/stages/stage-1/depth_recurrence/recurrent_config.json",

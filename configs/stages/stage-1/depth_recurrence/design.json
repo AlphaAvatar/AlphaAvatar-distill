@@ -16,11 +16,11 @@
  "experiment": "depth_recurrence",
  "stage": 1,
  "training_execution_stage": "stage3_recovery",
- "recorded_utc": "2026-11-26",
- "status": "REVISED 2026-11-28 (maintainer brief after V1's seed-1 result and stop), READY_FOR_REVIEW at $0: variant 2 runs both initializations x one seed; nothing granted, issued or run; variant 3 not started",
+ "recorded_utc": "2026-11-29",
+ "status": "REVISED 2026-11-29 (maintainer brief after v1-new's review): V2-D and a NEW V2-M over v1-new's blocks, one seed each; READY_FOR_REVIEW at $0 -- nothing granted, issued or run; variant 3 not started",
  "branch": "research/reasoning-inheritance",
  "question": {
-  "DMR1-R": "Does the alpha merge's single-execution deficit (V1 seed 20260726 below SOB1's same-seed depth_only) persist when the same 16 blocks are executed recurrently on the 36-logical-layer schedule? Two conditions, one training seed (20260726) each, identical but for the training-pre initialization: V2-D (the kept teacher blocks, SOB1's depth init) and V2-M (V1's verified alpha-merged init)",
+  "DMR1-R": "What does recurrent execution add over single execution at SOB1's depth selection? Two conditions, one training seed (20260726) each, each against its own single-execution control: V2-D executes SOB1's 16 kept blocks (SOB1's depth init), each once per teacher layer of its span, against D (SOB1's depth_only); V2-M executes v1-new's 18 blocks (v1-new's untrained init), each once per teacher layer of its span -- a long removed run's own merged block once per removed layer, its kept layer once -- against v1-new. The two conditions differ in the initialization AND the structure (16 vs 18 parameter blocks, two schedules over the same 36 logical layers): every comparison between them is a comparison of the whole scheme",
   "DMR1-RH": "NOT STARTED (maintainer 2026-11-28): variant 3 is not revised this round and has no plan, grant or base"
  },
  "teacher": {
@@ -125,7 +125,8 @@
    "sha256": "f57131792b5068ee8bf5ad199edd228a3f60ba6618c2b0f49226ee02d3097db5",
    "artifact_digest": "17fc769bd874e40176bd605e151d55b2856f01716a3bc34d4d28c6648860597d",
    "model_safetensors_sha256": "99f638218762ee3d2b8a09940e860e3efbb9e181cb759ecfe94ca6bfeadefc63",
-   "bound_through": "logs/stages/stage-1/depth_merge/plans/training_plan_depth_merge.json :: init_record (schedule.legal_path)"
+   "bound_through": "logs/stages/stage-1/depth_merge/plans/training_plan_depth_merge.json :: init_record (schedule.legal_path)",
+   "used_by": "no arm since 2026-11-29 (the superseded V2-M; superseded_2026_11_29)"
   },
   "merged_control": {
    "arm": "depth_merge (variant 1), seed 20260726 only",
@@ -140,181 +141,46 @@
      "depth_merge-s20260726": "ed0ee3e1841e59825467bcda7c6e2d09e2a530eeed03e953dc43b1fb232cec6e"
     },
     "note": "the session is INCOMPLETE as a whole (seed 20260801 stopped by the maintainer); seed 20260726's final and both sets are complete on their files, and only they are read"
-   }
+   },
+   "used_by": "v1-new's descriptive comparison with M (depth_merge.analysis split); no V2 comparison since 2026-11-29"
+  },
+  "split_init": {
+   "path": "logs/stages/stage-1/depth_merge/runs/dmr1_split_build_20261128_171251/evidence/depth_merge_split/init_record.json",
+   "sha256": "81f0a40f8a9ba56c26d2a73a9fc4d16817fdc6738f28305b6e3c1e82ca0b0fab",
+   "artifact_digest": "75428050907241691b5c6f83b66868d48546a16b645b74b82323d15bee7b0bce",
+   "model_safetensors_sha256": "1d556a8dba61d644ae5c266949a9c1b8cc8ab8c5139b8d7a370a8680a27e7d53",
+   "config_json_sha256": "b79e231d2348b3ff00d7928dbbfefdedef5c9fbcc23c3099435e73025f1f52f6",
+   "relay": {
+    "relay": "AlphaAvatar/aadistill-artifacts",
+    "prefix": "durable/stage1_depth_merge/depth_merge_split/init/7542805090724169",
+    "files_sha256": {
+     "init/model.safetensors": "1d556a8dba61d644ae5c266949a9c1b8cc8ab8c5139b8d7a370a8680a27e7d53",
+     "init/config.json": "b79e231d2348b3ff00d7928dbbfefdedef5c9fbcc23c3099435e73025f1f52f6"
+    },
+    "bytes": {
+     "init/model.safetensors": 4411449808,
+     "init/config.json": 1198
+    }
+   },
+   "bound_through": "logs/stages/stage-1/depth_merge/plans/training_plan_depth_merge_split.json :: init_record (schedule.legal_path)",
+   "what": "v1-new's TRAINING-PRE initialization (its COMPLETE build dmr1_split_build_20261128_171251), never its recovered final: the new V2-M's base, byte for byte"
+  },
+  "split_control": {
+   "arm": "depth_merge_split (v1-new), seed 20260726",
+   "session": {
+    "run_id": "dmr1_split_train_20261128_184258",
+    "completion": {
+     "path": "logs/stages/stage-1/depth_merge/runs/dmr1_split_train_20261128_184258/closeout/session_completion.json",
+     "sha256": "7106ba8df9f89810a0ace4356d4b8fb51808bc2fd2f6872311bd25ecd54da7de"
+    },
+    "secured_evidence": "~/aad-artifacts/stage1_depth_merge/dmr1_split_train_20261128_184258/store/out (the dev box)",
+    "final_sha256": {
+     "depth_merge_split-s20260726": "2ffba057748076a24ba78aa47e4ffdcca62b020983cf430688647a709488ce42"
+    },
+    "final_relay": "durable/stage1_depth_merge/depth_merge_split/depth_merge_split-s20260726/final/2ffba057748076a2"
+   },
+   "what": "the single-execution control of the new V2-M: its registered final and sealed sets, reused, never retrained"
   }
- },
- "schedule": {
-  "rule": "recurrent_depth.schedule_from_spans(layer_merge.spans_from_kept_blocks(36, kept_blocks)): logical layer p runs block layer_to_block[p] and stands where root block root_layer_of_layer[p] stood; block j runs |S_j| times in a row",
-  "spans": [
-   [
-    0
-   ],
-   [
-    1,
-    2,
-    3
-   ],
-   [
-    4
-   ],
-   [
-    5
-   ],
-   [
-    6
-   ],
-   [
-    7,
-    8,
-    9
-   ],
-   [
-    10,
-    11
-   ],
-   [
-    12,
-    13,
-    14,
-    15,
-    16,
-    17
-   ],
-   [
-    18
-   ],
-   [
-    19,
-    20,
-    21
-   ],
-   [
-    22
-   ],
-   [
-    23
-   ],
-   [
-    24,
-    25,
-    26,
-    27,
-    28
-   ],
-   [
-    29,
-    30
-   ],
-   [
-    31,
-    32,
-    33
-   ],
-   [
-    34,
-    35
-   ]
-  ],
-  "layer_to_block": [
-   0,
-   1,
-   1,
-   1,
-   2,
-   3,
-   4,
-   5,
-   5,
-   5,
-   6,
-   6,
-   7,
-   7,
-   7,
-   7,
-   7,
-   7,
-   8,
-   9,
-   9,
-   9,
-   10,
-   11,
-   12,
-   12,
-   12,
-   12,
-   12,
-   13,
-   13,
-   14,
-   14,
-   14,
-   15,
-   15
-  ],
-  "root_layer_of_layer": [
-   0,
-   1,
-   2,
-   3,
-   4,
-   5,
-   6,
-   7,
-   8,
-   9,
-   10,
-   11,
-   12,
-   13,
-   14,
-   15,
-   16,
-   17,
-   18,
-   19,
-   20,
-   21,
-   22,
-   23,
-   24,
-   25,
-   26,
-   27,
-   28,
-   29,
-   30,
-   31,
-   32,
-   33,
-   34,
-   35
-  ],
-  "n_parameter_blocks": 16,
-  "n_logical_layers": 36,
-  "executions_per_block": [
-   1,
-   3,
-   1,
-   1,
-   1,
-   3,
-   2,
-   6,
-   1,
-   3,
-   1,
-   1,
-   5,
-   2,
-   3,
-   2
-  ],
-  "what_an_iteration_is": "a whole decoder block -- input RMSNorm, attention with q/k norm and RoPE, residual add, post-attention RMSNorm, gated FFN, residual add -- with the block's shared parameters; each iteration's input is the previous iteration's output; the same token keeps its position id at every iteration; each logical layer has its own KV-cache entry",
-  "gradients": "through every iteration: the 16 blocks are registered once with the optimizer and each parameter's gradient is the sum over its calls",
-  "config": "configs/stages/stage-1/depth_recurrence/recurrent_config.json: the base's config.json (both paths share it: SOB1's depth init and variant 1's build both save it) with num_hidden_layers 36, layer_to_block, num_parameter_blocks 16, model_type aad_recurrent_depth (recurrent_depth.recurrent_config_from); the weight file is the base's, byte for byte",
-  "identity": "a recurrent initialization's identity is its weights AND this config (the schedule): the same weights on another schedule are another model; its init record binds both (schedule.py init-record)"
  },
  "hidden_state": {
   "applies_to": "DMR1-RH only; DMR1-R has no hidden-state term and runs the trainer's unchanged path",
@@ -485,7 +351,7 @@
  },
  "arms": {
   "depth_loop_kept": {
-   "label": "V2-D: recurrent depth over the kept teacher blocks",
+   "label": "V2-D: recurrent execution of SOB1's 16 kept blocks (each once per teacher layer of its span)",
    "variant": "DMR1-R",
    "base": "KEPT",
    "seeds": [
@@ -496,19 +362,29 @@
     "num_hidden_layers": 36,
     "num_parameter_blocks": 16
    },
-   "hidden_state": null
+   "hidden_state": null,
+   "num_parameters": 2003851776
   },
-  "depth_loop_merged": {
-   "label": "V2-M: recurrent depth over the alpha-merged blocks",
+  "depth_loop_split": {
+   "label": "V2-M: recurrent execution of v1-new's 18 blocks (a long removed run's own merged block once per removed layer, after its kept layer once)",
    "variant": "DMR1-R",
-   "base": "MERGED",
+   "base": "SPLIT",
    "seeds": [
     20260726
    ],
-   "single_execution_control": "depth_merge (variant 1)",
+   "single_execution_control": "depth_merge_split (v1-new)",
    "geometry": {
     "num_hidden_layers": 36,
-    "num_parameter_blocks": 16
+    "num_parameter_blocks": 18
+   },
+   "num_parameters": 2205713408,
+   "checkpoint_bytes": {
+    "init_bf16": 4411426816,
+    "final_fp32": 8822853632,
+    "save_point": 23356911616,
+    "num_parameters": 2205713408,
+    "trainable_parameters": 1816757248,
+    "rule": "derived: 2P / 4P / 4P + 8T (single_operator_budget.structures' rule), P and T from the config"
    },
    "hidden_state": null
   },
@@ -572,16 +448,16 @@
    20260726
   ],
   "same_data_and_steps": "the same pack, proportions, order (the trainer's per-epoch permutation from the seed), 9,701 optimizer steps and pre-packing token budget as the single-execution control: recurrence deepens the computation per token, it adds no training token; the loop arms are NOT shortened to match FLOPs",
-  "independent_runs": "each loop arm trains from its own training-pre initialization, independently: never from a recovered final (SOB1's or V1's) and never from the other loop arm's weights",
+  "independent_runs": "each loop arm trains from its own training-pre initialization, independently: never from a recovered final (SOB1's, V1's or v1-new's) and never from the other loop arm's weights",
   "unit_order": {
    "arms": [
     "depth_loop_kept",
-    "depth_loop_merged"
+    "depth_loop_split"
    ],
    "seeds": [
     20260726
    ],
-   "rule": "both conditions run; neither is cancelled because the other finished first or trails a baseline (maintainer principle 16): one session per arm, V2-D first (the first session carries the engine validation), V2-M second; then stop for review"
+   "rule": "both conditions run; neither is cancelled because the other finished first or trails a baseline (maintainer principle 16): one session per arm, each with its own engine validation before training, V2-D first, V2-M second (storage plan); then stop for review"
   },
   "plans": "logs/stages/stage-1/depth_recurrence/plans/training_plan_<arm>.json (stages.depth_merge.plan, from the arm's fixed base)",
   "durability": {
@@ -605,7 +481,7 @@
   },
   "memory": {
    "card": "one NVIDIA L40S",
-   "estimate": "logs/stages/stage-1/depth_recurrence/plans/proposal_dmr1_loop_train.json :: memory_gib (not measured: the first four optimizer steps of the first unit measure it)",
+   "estimate": "logs/stages/stage-1/depth_recurrence/plans/proposal_dmr1_loop_train.json :: memory_gib, from v1-new's MEASURED run (not measured for a recurrent model: the first four optimizer steps of each unit measure it)",
    "first_steps": "every unit's trainer logs, for its first `durability.memory_probe_steps` optimizer steps, the peak allocated, peak reserved and the device's free memory after each phase (forward + KD/CE loss, backward, gradient clip, optimizer step: AdamW allocates its state at the first one), and an out-of-memory error with the phase it was raised in (aadistill.training.train.MEMORY_PROBE_ENV; execution only, never in the config hash); the driver keeps them in units.json :: memory",
    "on_oom": [
     "locate the phase (units.json :: memory.oom_phase)",
@@ -613,10 +489,12 @@
     "in the optimizer step: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True, then AdamW without the multi-tensor (foreach) temporaries, recorded as a deviation",
     "never: a shorter sequence, another attention, another effective batch size",
     "an 80 GB card only for the affected arm, after these fail on a measured OOM, as a proposal to the maintainer (AGENTS.md P8.2)"
-   ]
+   ],
+   "execution": "both loop arms run from their first step under configs/stages/stage-1/depth_recurrence/execution.json's trainer_env: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True and AdamW's single-tensor implementation (AADISTILL_OPTIMIZER_FOREACH=0) -- on_oom's optimizer-step measures, which v1-new's measured out-of-memory error showed the multi-tensor temporaries need on the L40S (maintainer 2026-11-29: adopt them before the first step rather than meet the same error again). Execution only: carried into each plan (`execution`), bound by its authorization, never in a unit's config or hash; the memory probe stays on for the first four steps"
   },
   "seeds_rule": "each arm's own `arms.<arm>.seeds`: [20260726] for both loop arms this round (maintainer 2026-11-28); no second seed starts automatically",
-  "only_the_initialization_differs": "V2-D and V2-M are derived from the same SOB1 depth unit (seed 20260726) with the same changed fields; their plans differ in the initialization alone (weights, init record, relay copy) and the names that follow from the arm. The schedule (16 blocks, 36 logical-layer calls, each call reading the previous call's output, no detach, gradients summed over calls), one KV cache per logical layer in generation, the teacher lineage, data, proportions, order, packing (8,192 tokens, sequential, truncation, causal attention), micro-batch 1 x 2 accumulation steps, 9,701 optimizer steps, optimizer, learning rate, CE / KD, precision, trainable set, tokenizer, chat template, evaluation protocol and per-item seeds are the same. No hidden-state loss, no change of the iteration count, no residual scaling, no arm-specific learning rate: changing any of them is another experiment"
+  "the_arms_differ_in": "the initialization, the number of parameter blocks (16 / 18) and the schedule over the 36 logical layers: everything else -- data, proportions, order, packing, sequence length, recipe, steps, teacher lineage, loss (no hidden-state term), evaluation -- is SOB1's depth unit's, compared field by field (plan.py)",
+  "single_seed": "one seed per condition (AGENTS.md 4.3, maintainer 2026-11-28 and 2026-11-29): seed 20260726, paired with D's and v1-new's same-seed results; the full recovery (9,701 steps, the same data and recipe) and evaluation; then report and wait for review -- no second seed starts on its own, and no promotion threshold is defined here"
  },
  "evaluation": {
   "set": "eval-set-1 (development-exposed: no result here is a never-seen blind one)",
@@ -669,13 +547,13 @@
   },
   "models": {
    "post_recovery": "each loop arm's seed-20260726 final, both modes, every item of every unit",
-   "controls": "reused, never regenerated: D = SOB1 depth_only s20260726's sealed sets; M = V1 depth_merge s20260726's sealed sets (base.merged_control)"
+   "controls": "reused, never regenerated: D = SOB1 depth_only s20260726's sealed sets (base.kept_control); v1-new = depth_merge_split s20260726's sealed sets (base.split_control)"
   },
   "untrained": "not evaluated on eval-set-1: SOB1 found every untrained arm at 0/570 in both modes; the build's state evaluation is the diagnostic",
   "engine": "vLLM 0.27.1 with the recurrent-depth out-of-tree model (aadistill.initialization.adapters.recurrent_depth_vllm, loaded through scripts/shared/rollout/vllm_plugin on the runners' PYTHONPATH): the same 36-layer schedule as training, one KV cache per logical layer. Validated on a GPU in the first session BEFORE any training (engine_validation); until then NOT MEASURED"
  },
  "analysis": {
-  "registered_before": "any V2 initialization, training or evaluation exists (2026-11-28; V2's design revision)",
+  "registered_before": "any V2 training or evaluation exists (2026-11-29; the V2-M revision)",
   "primary_items": {
    "n": 570,
    "sha256": "40293ab158372c1eca07c308ed791e8f3f83f99e749fdfc3d603286d5cdbb051",
@@ -694,38 +572,38 @@
      "depth_loop_kept",
      "depth_only"
     ],
-    "question": "recurrence's change over single execution, kept-block initialization"
+    "question": "recurrent execution against single execution, SOB1's 16 kept blocks (same parameters)"
    },
    "R2": {
-    "what": "V2-M - M",
+    "what": "V2-M - v1-new",
     "pair": [
-     "depth_loop_merged",
-     "depth_merge"
+     "depth_loop_split",
+     "depth_merge_split"
     ],
-    "question": "recurrence's change over single execution, alpha-merged initialization"
+    "question": "recurrent execution against single execution, v1-new's 18 blocks (same parameters)"
    },
    "R3": {
     "what": "V2-M - V2-D",
     "pair": [
-     "depth_loop_merged",
+     "depth_loop_split",
      "depth_loop_kept"
     ],
-    "question": "the initialization's difference under recurrence"
+    "question": "the two recurrent schemes: v1-new's 18 blocks against SOB1's 16 (initialization AND structure)"
    },
    "R4": {
-    "what": "I = (p_V2M - p_V2D) - (p_M - p_D)",
+    "what": "I = (p_V2M - p_v1new) - (p_V2D - p_D)",
     "arms": [
-     "depth_loop_merged",
+     "depth_loop_split",
+     "depth_merge_split",
      "depth_loop_kept",
-     "depth_merge",
      "depth_only"
     ],
-    "question": "the interaction of initialization and recurrent execution: does the merge's single-execution difference (M - D = -3.86 pp thinking, seed 20260726) persist under recurrence"
+    "question": "whether recurrence changes v1-new's scheme as much as SOB1's kept blocks: equals (V2-M - V2-D) - (v1-new - D) item for item; v1-new - D was -0.35 pp thinking / -0.70 pp non-thinking at seed 20260726 (DMR1_REVIEW.md 0X.5)"
    }
   },
   "primary": "thinking mode (H-T), static fluid formal core (570 items, 558 independence groups), seed 20260726: R1-R4 with the four conditions' accuracies beside them",
   "key_secondary": "non-thinking mode (H-N), the same statistics",
-  "statistic": "per item i of the 570: R1-R3 the paired difference y_A(i) - y_B(i); R4 the item's interaction (y_V2M - y_V2D) - (y_M - y_D); each comparison's estimate the mean over the 570 items, in percentage points; all four conditions at the same seed (20260726) and the same item",
+  "statistic": "per item i of the 570: R1-R3 the paired difference y_A(i) - y_B(i); R4 the item's interaction (y_V2M - y_v1new) - (y_V2D - y_D); each comparison's estimate the mean over the 570 items, in percentage points; all four conditions at the same seed (20260726) and the same item",
   "test": "none: a single-seed exploration (maintainer 2026-11-28); no p-value, no verdict",
   "effect_interval": "per comparison, the percentile 95% group-bootstrap interval: the 558 independence groups resampled with replacement, the estimate sum_g d_g / sum_g n_g with d_g the group's summed item contrasts, 10,000 resamples, numpy default_rng(20261120). R4 resamples groups with all four conditions' records of each item together, so its interval keeps their pairing",
   "family": "no family and no error rate: descriptive single-seed estimates with item-sampling intervals",
@@ -744,18 +622,22 @@
   "exposure": "eval-set-1 is development-exposed: nothing here is a never-seen blind result",
   "nothing_eliminates": "no initial KL, CE, hidden error or generation score stops or drops a unit",
   "target": "the research target is inferring rules and abstractions from the information a task supplies and generalizing them (AGENTS.md P10.2); a lower diagnostic loss is never reported as a reasoning gain",
-  "selection_conditioning": "both initializations are run, so nothing is selected on these items; the M - D single-execution difference that motivated the round was read on the same items (DMR1_REVIEW.md section 00)",
-  "interpretation": "results are read as the four directly comparable differences. If the two recurrent conditions come out close, the merge's deficit is smaller under recurrence -- not that the merged initialization is better; the absolute accuracies are read beside it. This round cannot separate 'the weighting damaged the representation' from 'the training recipe suits it less': recurrence also changes the computation graph, the state distribution and gradient propagation. No mechanism is concluded here; whether variant 3 tests hidden-state supervision is decided after these results",
-  "no_rule_changes": "the primary metric, the comparisons and the reading are fixed here; none is changed after a result"
+  "selection_conditioning": "both recurrent conditions are run, so nothing is selected on these items; v1-new - D, which the reviewed result read on the same items, is reused as a sealed control pair, not re-measured",
+  "interpretation": "results are read as the four directly comparable differences. R1 and R2 each hold the parameters fixed and change only single vs recurrent execution; R3 and R4 compare the two schemes, which differ in initialization and structure. Recurrence also changes the computation graph, the state distribution and gradient propagation; no mechanism is concluded here, and whether variant 3 tests hidden-state supervision is decided after these results",
+  "no_rule_changes": "the primary metric, the comparisons and the reading are fixed here; none is changed after a result",
+  "structures": "V2-D 16 blocks / 2,003,851,776 parameters, V2-M 18 blocks / 2,205,713,408, both 36 logical layers: R3 and R4 compare whole schemes (initialization and structure), never 'only the initialization'; no parameter-matched arm is added (maintainer 2026-11-29)"
  },
  "compute_accounting": {
-  "parameters": "16 blocks: 2,003,851,776 parameters, the depth arm's",
+  "parameters": "V2-D 16 blocks: 2,003,851,776 parameters (D's); V2-M 18 blocks: 2,205,713,408 (v1-new's)",
   "logical_layers": {
-   "single_execution": 16,
+   "single_execution": {
+    "D": 16,
+    "v1-new": 18
+   },
    "recurrent": 36
   },
-  "training_forward_equivalents_per_token": "teacher 36 layer forwards + student 4 per logical layer under gradient checkpointing (forward, recomputation, backward 2x): single 36 + 64 = 100, recurrent 36 + 144 = 180 (1.8x)",
-  "inference": "decode work and KV cache per token scale with the logical layers: 36 / 16 = 2.25x the depth arm's (the teacher's 36 layers' KV size, 147,456 B per token in bf16)",
+  "training_forward_equivalents_per_token": "teacher 36 layer forwards + student 4 per logical layer under gradient checkpointing (forward, recomputation, backward 2x): D 36 + 64 = 100, v1-new 36 + 72 = 108, each recurrent arm 36 + 144 = 180 (1.8x D, 1.67x v1-new)",
+  "inference": "decode work and KV cache per token scale with the logical layers: 36 / 16 = 2.25x D's, 36 / 18 = 2x v1-new's (the teacher's 36 layers' KV size, 147,456 B per token in bf16)",
   "reported": "measured seconds per step, peak allocated / reserved memory of the first four steps, evaluation minutes and generated tokens, beside the comparison; the comparison is not FLOPs- or latency-matched",
   "matched": "the same training data, proportions, order and optimizer steps as the single-execution controls: NOT the same compute. Reported: measured GPU hours, seconds per step, peak memory, evaluation time and generated tokens; 'same token budget' is never written as 'same compute'"
  },
@@ -766,15 +648,16 @@
   "phase_2_finals": {
    "placement": {
     "depth_loop_kept": "relay",
-    "depth_loop_merged": "relay"
+    "depth_loop_split": "relay"
    }
   },
-  "sizes": "the depth arm's: init 4,007,724,000 B (bf16, the base's file), save point 20,934,572,032 B, final 8,015,407,104 B (fp32) -- 16 blocks whatever the schedule",
-  "shortfall": "RESOLVED 2026-11-28 by storage option (a), the maintainer's decision (logs/maintenance/storage/dmr1_storage_option_a_20261128.json): V1 seed 2's save point and SOB1's two init relay duplicates retired, 27.00 GiB freed; the relay accepts 54.22 GiB (12:35Z). Under the registered two-copy rotation and the launch gate's own need (session.training_relay_need: peak + 1 GiB margin), each session needs 39.99 GiB: V2-D margin 14.23 GiB; V2-M, after V2-D's final and archive (7.59 GiB) are held, margin 6.64 GiB",
+  "sizes": "per arm: V2-D the depth arm's -- init 4,007,724,000 B (bf16, the base's file), save point 20,934,572,032 B, final 8,015,407,104 B (fp32), 16 blocks whatever the schedule; V2-M v1-new's -- arms.depth_loop_split.checkpoint_bytes (init 4,411,426,816, save point 23,356,911,616, final 8,822,853,632), 18 blocks whatever the schedule",
+  "shortfall": "see logs/stages/stage-1/depth_recurrence/plans/storage_plan.json (2026-11-29, live): the earlier figures (V2-D margin 14.23 GiB, V2-M 6.64 GiB, and the programme's 'about 6 GiB short') were for the 16-block V2-M and before v1-new's round; they do not apply",
   "copy_time": "one save point's copy (relay put = upload, a verifying re-download and re-hash), V1's 13 save points: measured 151-298 s (upload 104-121, verify 38-185); expected about 5.8 min at the registered ~120 MB/s each way; bounded at 2.86 h at the registered floors (120 MB/s up, 2.6 MB/s down, x 1.25); the pointer handoff adds up to 4 x 120 s of retries. Under the two-copy rotation the previous save point stays through all of it",
   "relay_margin_gib": 1.0,
   "closeout_archive_bytes_bound": 134217728,
-  "need_rule": "a training session's relay need (session.training_relay_need, the launch gate's and the storage plan's one computation): the remaining rotation's peak from what the relay holds of the arm, its closeout archive after the rotation ends, plus relay_margin_gib; for a first run and a takeover alike"
+  "need_rule": "a training session's relay need (session.training_relay_need, the launch gate's and the storage plan's one computation): the remaining rotation's peak from what the relay holds of the arm, its closeout archive after the rotation ends, plus relay_margin_gib; for a first run and a takeover alike",
+  "kept_for_v2": "v1-new's init (the new V2-M's base) and SOB1's depth init (V2-D's base) stay on the relay; v1-new's final and its evidence stay (the review's); none is counted as freeable for V2's space"
  },
  "authorizes": "nothing",
  "step0_diagnostic": {
@@ -783,11 +666,11 @@
   "scope": "2 validation sequences truncated to 2,048 tokens on the dev box's CPU, the untrained KEPT recurrent init: evidence that THIS initialization starts degenerate on the 36-layer schedule (val CE 12.46, above the uniform 11.93; the single-execution base 3.46 on the same rows), nothing more. It says nothing about whether recovery training repairs it, and it is no reason to change the registered schedule, add a residual scale or change the initialization rule: the registered design runs as registered and the training log measures the recovery"
  },
  "engine_validation": {
-  "where": "the first approved V2 session (depth_loop_kept), on the pod, after setup and before any training step; its time is in that session's budget. A result that does not stand (record_problems) stops the session (RUN_FAILED) with nothing trained, the evidence collected and the pod deleted; a PASS that stands is adopted at logs/stages/stage-1/depth_recurrence/engine_check.json (engine_check.py adopt, $0)",
+  "where": "EACH loop arm's own session, on the pod, after setup and before any training step; its time is in that session's budget. A result that does not stand (record_problems) stops the session (RUN_FAILED) with nothing trained, the evidence collected and the pod deleted; a PASS that stands may be adopted at the arm's own record path (engine_check.py adopt, $0)",
   "script": "scripts/stages/stage-1/depth_recurrence/engine_check.py",
   "models": {
-   "recurrent": "the staged depth_loop_kept init (SOB1's depth weights + recurrent_config.json, 36 logical layers)",
-   "control": "the same weights as a stock 16-layer Qwen3 (base_config.json): the bf16 noise floor of each engine path, measured in the same session"
+   "recurrent": "the arm's staged init: its base's weights + its base's recurrent config (36 logical layers)",
+   "control": "the same weights as a stock Qwen3 of the base's own depth, under the base config its plan names (engine_validation.control_config: base_config.json, 16 layers, for V2-D; v1-new's split_config.json, 18 layers, for V2-M): the bf16 noise floor of each engine path, measured in the same session"
   },
   "inputs": "the first 4 validation sequences of the training pack, their first 384 tokens as prompts; 64 greedy continuation tokens each",
   "checks": {
@@ -797,15 +680,16 @@
   },
   "metrics": "per check: top-1 agreement (the reference's argmax equals the compared path's token) and the mean absolute difference of the compared token's log-probability",
   "gate": "PASS iff for hf_cache and vllm_generation alike: recurrent mean |dlogp| <= 3 x control's + 0.02 nats AND recurrent top-1 agreement >= control's - 0.02; AND the shared-cache variant FAILS the hf_cache gate. Fixed before any GPU reading; the thresholds bound bf16 noise relative to the measured control, not an absolute accuracy",
-  "not_validated_until_then": "the vLLM plugin's import under the vLLM env, torch.compile / CUDA graphs over 36 per-logical-layer Attention modules, the KV-cache sizing, HF / vLLM agreement, the recurrent model's L40S memory and step time (the first four training steps' memory_probe)",
-  "reuse": "depth_loop_merged REUSES that adopted record and trains only when it stands for ITS plan: the same recurrent config (schedule) and execution, control config, inputs and pack, gate, implementation (docstring-free ast digests of the recurrent model's HF and vLLM files, the module they import, the plugin path, its entry points) and the check's own code; on the pod also the same environment versions and GPU. The weights validated are recorded and NOT compared: D's and M's are the experiment's variable, and the check validates the execution path for this schedule. Checked on the dev box (the artifact pins the record's sha256; launch gate the_engine_validation_applies) and on the pod before training (train_driver.engine_validation); the check is never re-run for V2-M",
+  "not_validated_until_then": "for each arm in its session: the vLLM plugin's import under the vLLM env, torch.compile / CUDA graphs over 36 per-logical-layer Attention modules on that arm's layer_to_block, the KV-cache sizing, HF / vLLM agreement, the recurrent model's L40S memory and step time (the first four training steps' memory_probe)",
+  "reuse": "an arm REUSES an earlier arm's adopted record only when both plans bind the same recurrent config and execution (plan.engine_validation derives it; record_problems re-derives the whole binding). This round neither does: V2-D's schedule runs 16 blocks, V2-M's 18 (different layer_to_block, configs, control configs), so each session runs its own check and D's PASS is never read as M's",
   "complete_or_fail": "before any threshold: every check scores exactly n_prompts x new_tokens positions with finite metrics; vLLM returns n_prompts outputs of new_tokens tokens each, ended by length, with one finite log-probability per token; every prompt is prompt_tokens long; one cache entry per logical layer for both models. Anything else is FAIL",
-  "reuse_rederives": "the verdict is recomputed from the saved metrics; a stored PASS string is never trusted"
+  "reuse_rederives": "the verdict is recomputed from the saved metrics; a stored PASS string is never trusted",
+  "covers": "both mappings, each in its own session: HF with the cache (one KV-cache entry per LOGICAL layer: 36 for each, while the blocks are 16 or 18) against a full no-cache forward; vLLM through the plugin against HF re-scoring; the shared-cache fault (every logical layer of a block writing one entry) must FAIL. Shared parameters and gradients through every call are the model's (tests/initialization: the HF recurrent model's gradients are the sum over a block's calls); the training's first four steps' memory probe measures the recurrent model's memory -- v1-new's single-execution run does not stand for it"
  },
  "diagnostics": {
   "role": "mechanism diagnostics: never a loss term, never a reason to drop, select or re-tune a run",
   "state_probe": {
-   "what": "at every validation of each loop arm (step 0, every 1,212 steps, the final step): per logical layer p against teacher layer root_layer_of_layer[p] (here p), at fixed KD rows -- the first 2 validation sequences, every 8th KD row, the same rows for V2-D and V2-M -- the mean relative squared error ||s - h||^2 / ||h||^2, the mean L2 norms ||s|| and ||h||, and the mean cosine similarity (aadistill.training.hidden_state.StateProbe; logged in each eval_result as state_probe)",
+   "what": "at every validation of each loop arm (step 0, every 1,212 steps, the final step): per logical layer p against teacher layer root_layer_of_layer[p] (here p), at fixed KD rows -- the first 2 validation sequences, every 8th KD row, the same rows for both loop arms -- the mean relative squared error ||s - h||^2 / ||h||^2, the mean L2 norms ||s|| and ||h||, and the mean cosine similarity (aadistill.training.hidden_state.StateProbe; logged in each eval_result as state_probe)",
    "config": {
     "pairs": [
      [
@@ -981,16 +865,16 @@
  },
  "recurrent_execution_identity": {
   "rule": "recorded before the first run (AGENTS.md P4, P6): what is shared and how often it runs, the initialization, the data and packing, the objective, the lineage and how compute is counted",
-  "shared_blocks": "every one of the 16 kept blocks; block j is executed once per root block of its span S_j (|S_j| times), consecutively",
-  "iterations": "fixed per block, from the real mapping (not chosen per input): the schedule below",
-  "initialization": "fixed per arm, no selection: depth_loop_kept = SOB1's depth init (the kept teacher blocks, not a uniform average); depth_loop_merged = variant 1's alpha-merged init (its COMPLETE, verified build record). Each from its training-pre initialization, never from a recovered final",
+  "shared_blocks": "V2-D: every one of SOB1's 16 kept blocks, block j executed once per root block of its span S_j (|S_j| times), consecutively. V2-M: every one of v1-new's 18 blocks, the same rule over v1-new's groups: the 9 kept layers once, the 7 absorbed blocks once per teacher layer of their span, the 2 separate blocks once per removed layer of their run (schedules.SPLIT)",
+  "iterations": "fixed per block, from each base's real mapping (not chosen per input): schedules.<base>",
+  "initialization": "fixed per arm, no selection: depth_loop_kept = SOB1's depth init (76c8ca19..., the kept teacher blocks); depth_loop_split = v1-new's untrained init (1d556a8d..., artifact 75428050...; its COMPLETE, verified build record). Each from its training-pre initialization, never from a recovered final: v1-new's trained final (2ffba057...) is the single-execution control, not a starting point",
   "data_and_packing": "Stage 3 recovery's registered data and recipe (SOB1's depth unit): the A-MIX-6cat-sr pack, random order, sequential packing with truncation, 8,192 tokens, standard causal attention, continuous position ids (P19's Stage-3 rule); pre-packing token counts as registered",
   "objective": {
    "DMR1-R": "SOB1's: CE 0.25 + Top-200 + tail KD 1.0 against the original teacher online",
    "DMR1-RH": "the same plus lambda_hidden x L_hidden (hidden_state)"
   },
   "lineage": "one teacher lineage (P17.1): the original hybrid Qwen3-4B; the teacher's layer outputs are the hidden-state targets",
-  "compute": "recurrent iterations multiply FLOPs per token without adding parameters: parameter-matched (16 blocks = SOB1's depth arm), not FLOPs- or latency-matched; compute, time and memory are reported apart (compute_accounting)"
+  "compute": "recurrent iterations multiply FLOPs per token without adding parameters. V2-D: 16 blocks, 2,003,851,776 parameters (= D); V2-M: 18 blocks, 2,205,713,408 (= v1-new); both 36 logical layers. Each is parameter-matched with its own single-execution control, the two with each other NOT; not FLOPs- or latency-matched; compute, time and memory are reported apart (compute_accounting)"
  },
  "superseded_2026_11_28": {
   "recorded_utc": "2026-11-28",
@@ -1092,5 +976,496 @@
    }
   },
   "code_before": "schedule.py select / decide / selection_problems and analysis.py C2 / C3 at 6e3ee3a7..1d390c30 (git history); removed from the active chain, never run"
+ },
+ "superseded_2026_11_29": {
+  "recorded_utc": "2026-11-29",
+  "why": "the maintainer's 2026-11-29 brief after v1-new's review: V2-M is to execute v1-new's own blocks (each long removed run merged into its OWN layer after the unchanged kept layer), no longer V1's alpha-merged blocks that include the preceding kept layer (merge(2,3,4,5) in the brief's example). The earlier V2-M is not relabelled: it keeps its arm name, base, plan and init record as records, and no arm, plan, kind or grant uses it; it is not run as a third condition",
+  "status_before": "REVISED 2026-11-28 (maintainer brief after V1's seed-1 result and stop), READY_FOR_REVIEW at $0: variant 2 runs both initializations x one seed; nothing granted, issued or run; variant 3 not started",
+  "question_before": "Does the alpha merge's single-execution deficit (V1 seed 20260726 below SOB1's same-seed depth_only) persist when the same 16 blocks are executed recurrently on the 36-logical-layer schedule? Two conditions, one training seed (20260726) each, identical but for the training-pre initialization: V2-D (the kept teacher blocks, SOB1's depth init) and V2-M (V1's verified alpha-merged init)",
+  "arm_before": {
+   "depth_loop_merged": {
+    "label": "V2-M: recurrent depth over the alpha-merged blocks",
+    "variant": "DMR1-R",
+    "base": "MERGED",
+    "seeds": [
+     20260726
+    ],
+    "single_execution_control": "depth_merge (variant 1)",
+    "geometry": {
+     "num_hidden_layers": 36,
+     "num_parameter_blocks": 16
+    },
+    "hidden_state": null
+   }
+  },
+  "schedule_before": "the KEPT schedule (the `schedules.KEPT` below, unchanged): V1's 16 blocks on SOB1's spans",
+  "comparisons_before": {
+   "R1": {
+    "what": "V2-D - D",
+    "pair": [
+     "depth_loop_kept",
+     "depth_only"
+    ],
+    "question": "recurrence's change over single execution, kept-block initialization"
+   },
+   "R2": {
+    "what": "V2-M - M",
+    "pair": [
+     "depth_loop_merged",
+     "depth_merge"
+    ],
+    "question": "recurrence's change over single execution, alpha-merged initialization"
+   },
+   "R3": {
+    "what": "V2-M - V2-D",
+    "pair": [
+     "depth_loop_merged",
+     "depth_loop_kept"
+    ],
+    "question": "the initialization's difference under recurrence"
+   },
+   "R4": {
+    "what": "I = (p_V2M - p_V2D) - (p_M - p_D)",
+    "arms": [
+     "depth_loop_merged",
+     "depth_loop_kept",
+     "depth_merge",
+     "depth_only"
+    ],
+    "question": "the interaction of initialization and recurrent execution: does the merge's single-execution difference (M - D = -3.86 pp thinking, seed 20260726) persist under recurrence"
+   }
+  },
+  "engine_validation_reuse_before": "depth_loop_merged REUSES that adopted record and trains only when it stands for ITS plan: the same recurrent config (schedule) and execution, control config, inputs and pack, gate, implementation (docstring-free ast digests of the recurrent model's HF and vLLM files, the module they import, the plugin path, its entry points) and the check's own code; on the pod also the same environment versions and GPU. The weights validated are recorded and NOT compared: D's and M's are the experiment's variable, and the check validates the execution path for this schedule. Checked on the dev box (the artifact pins the record's sha256; launch gate the_engine_validation_applies) and on the pod before training (train_driver.engine_validation); the check is never re-run for V2-M",
+  "unit_order_before": {
+   "arms": [
+    "depth_loop_kept",
+    "depth_loop_merged"
+   ],
+   "seeds": [
+    20260726
+   ],
+   "rule": "both conditions run; neither is cancelled because the other finished first or trails a baseline (maintainer principle 16): one session per arm, V2-D first (the first session carries the engine validation), V2-M second; then stop for review"
+  },
+  "only_the_initialization_differs_before": "V2-D and V2-M are derived from the same SOB1 depth unit (seed 20260726) with the same changed fields; their plans differ in the initialization alone (weights, init record, relay copy) and the names that follow from the arm. The schedule (16 blocks, 36 logical-layer calls, each call reading the previous call's output, no detach, gradients summed over calls), one KV cache per logical layer in generation, the teacher lineage, data, proportions, order, packing (8,192 tokens, sequential, truncation, causal attention), micro-batch 1 x 2 accumulation steps, 9,701 optimizer steps, optimizer, learning rate, CE / KD, precision, trainable set, tokenizer, chat template, evaluation protocol and per-item seeds are the same. No hidden-state loss, no change of the iteration count, no residual scaling, no arm-specific learning rate: changing any of them is another experiment",
+  "storage_placement_before": {
+   "depth_loop_kept": "relay",
+   "depth_loop_merged": "relay"
+  },
+  "records": {
+   "design": {
+    "path": "configs/stages/stage-1/depth_recurrence/design.json",
+    "sha256": "a613186681b6c18a264cc92c118d43c0407f3ba65956ae9d983df00d0a411deb",
+    "at_commit": "7898158f"
+   },
+   "plan": {
+    "path": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_merged.json",
+    "sha256": "15b39221ee1f08456b5cb79789dc0b48d7d851135912b5ea8ca3455cbf57ee18",
+    "kept": "as written; no longer derived (its arm is not in `arms`)"
+   },
+   "init_record": {
+    "path": "logs/stages/stage-1/depth_recurrence/inits/MERGED/init_record.json",
+    "sha256": "eea07688769defa4632e5f818779d124dfd736973e46ea2fb3456d537d84c9e0",
+    "kept": "as written"
+   },
+   "proposal": {
+    "path": "logs/stages/stage-1/depth_recurrence/plans/proposal_dmr1_loop_train.json",
+    "sha256": "f20bfb1d45573f64f2860870eb2f06d474d16d4d0177119b1ce0500cffbfc923",
+    "at_commit": "7898158f",
+    "kept": "in git at that commit; the path now holds the 2026-11-29 proposal"
+   }
+  },
+  "never_run": "nothing of the earlier V2-M was granted, issued, built or trained"
+ },
+ "schedules": {
+  "rule": "one schedule per base, each from its real mapping (schedule.py); an arm executes its base's",
+  "KEPT": {
+   "rule": "recurrent_depth.schedule_from_spans(layer_merge.spans_from_kept_blocks(36, kept_blocks)): logical layer p runs block layer_to_block[p] and stands where root block root_layer_of_layer[p] stood; block j runs |S_j| times in a row",
+   "spans": [
+    [
+     0
+    ],
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     4
+    ],
+    [
+     5
+    ],
+    [
+     6
+    ],
+    [
+     7,
+     8,
+     9
+    ],
+    [
+     10,
+     11
+    ],
+    [
+     12,
+     13,
+     14,
+     15,
+     16,
+     17
+    ],
+    [
+     18
+    ],
+    [
+     19,
+     20,
+     21
+    ],
+    [
+     22
+    ],
+    [
+     23
+    ],
+    [
+     24,
+     25,
+     26,
+     27,
+     28
+    ],
+    [
+     29,
+     30
+    ],
+    [
+     31,
+     32,
+     33
+    ],
+    [
+     34,
+     35
+    ]
+   ],
+   "layer_to_block": [
+    0,
+    1,
+    1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    5,
+    5,
+    6,
+    6,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    8,
+    9,
+    9,
+    9,
+    10,
+    11,
+    12,
+    12,
+    12,
+    12,
+    12,
+    13,
+    13,
+    14,
+    14,
+    14,
+    15,
+    15
+   ],
+   "root_layer_of_layer": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35
+   ],
+   "n_parameter_blocks": 16,
+   "n_logical_layers": 36,
+   "executions_per_block": [
+    1,
+    3,
+    1,
+    1,
+    1,
+    3,
+    2,
+    6,
+    1,
+    3,
+    1,
+    1,
+    5,
+    2,
+    3,
+    2
+   ],
+   "what_an_iteration_is": "a whole decoder block -- input RMSNorm, attention with q/k norm and RoPE, residual add, post-attention RMSNorm, gated FFN, residual add -- with the block's shared parameters; each iteration's input is the previous iteration's output; the same token keeps its position id at every iteration; each logical layer has its own KV-cache entry",
+   "gradients": "through every iteration: the 16 blocks are registered once with the optimizer and each parameter's gradient is the sum over its calls",
+   "identity": "a recurrent initialization's identity is its weights AND this config (the schedule): the same weights on another schedule are another model; its init record binds both (schedule.py init-record)",
+   "base_config": {
+    "path": "configs/stages/stage-1/depth_recurrence/base_config.json",
+    "sha256": "191c51bba334acefae547b6f563f8229f6ca6b55ece3ff6d89b5e22807d9f019"
+   },
+   "config": {
+    "path": "configs/stages/stage-1/depth_recurrence/recurrent_config.json",
+    "rule": "configs/stages/stage-1/depth_recurrence/recurrent_config.json: SOB1's depth init's config.json (base_config.json; variant 1's build saved the same file) with num_hidden_layers 36, layer_to_block, num_parameter_blocks 16, model_type aad_recurrent_depth (recurrent_depth.recurrent_config_from); the weight file is the base's, byte for byte"
+   },
+   "of": "the KEPT base (V2-D): SOB1's 16 kept blocks"
+  },
+  "SPLIT": {
+   "of": "the SPLIT base (V2-M since 2026-11-29): v1-new's 18 blocks",
+   "rule": "recurrent_depth.schedule_from_spans(split.groups()): v1-new's groups from SOB1's committed selection (layer_merge.groups_from_kept_blocks(36, kept, separate_run_min) with split.json's threshold); logical layer p runs block layer_to_block[p] and stands where root block root_layer_of_layer[p] stood; block j runs |S_j| times in a row",
+   "spans": [
+    [
+     0
+    ],
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     4
+    ],
+    [
+     5
+    ],
+    [
+     6
+    ],
+    [
+     7,
+     8,
+     9
+    ],
+    [
+     10,
+     11
+    ],
+    [
+     12
+    ],
+    [
+     13,
+     14,
+     15,
+     16,
+     17
+    ],
+    [
+     18
+    ],
+    [
+     19,
+     20,
+     21
+    ],
+    [
+     22
+    ],
+    [
+     23
+    ],
+    [
+     24
+    ],
+    [
+     25,
+     26,
+     27,
+     28
+    ],
+    [
+     29,
+     30
+    ],
+    [
+     31,
+     32,
+     33
+    ],
+    [
+     34,
+     35
+    ]
+   ],
+   "kinds": [
+    "kept",
+    "absorbed",
+    "kept",
+    "kept",
+    "kept",
+    "absorbed",
+    "absorbed",
+    "kept",
+    "separate",
+    "kept",
+    "absorbed",
+    "kept",
+    "kept",
+    "kept",
+    "separate",
+    "absorbed",
+    "absorbed",
+    "absorbed"
+   ],
+   "layer_to_block": [
+    0,
+    1,
+    1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    5,
+    5,
+    6,
+    6,
+    7,
+    8,
+    8,
+    8,
+    8,
+    8,
+    9,
+    10,
+    10,
+    10,
+    11,
+    12,
+    13,
+    14,
+    14,
+    14,
+    14,
+    15,
+    15,
+    16,
+    16,
+    16,
+    17,
+    17
+   ],
+   "root_layer_of_layer": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35
+   ],
+   "n_parameter_blocks": 18,
+   "n_logical_layers": 36,
+   "executions_per_block": [
+    1,
+    3,
+    1,
+    1,
+    1,
+    3,
+    2,
+    1,
+    5,
+    1,
+    3,
+    1,
+    1,
+    1,
+    4,
+    2,
+    3,
+    2
+   ],
+   "by_kind": "kept (9): once each; absorbed (7, V1's blocks: a kept layer with the one or two removed layers after it): once per teacher layer of the span (3, 3, 2, 3, 2, 3, 2); separate (2, each long run's own block): once per removed layer of its run -- teacher layer 13 (1-based) once, then M(14-18) five times; layer 25 once, then M(26-29) four times. The threshold is v1-new's (runs of three or more); shorter runs are NOT split into new blocks",
+   "what_an_iteration_is": "a whole decoder block -- input RMSNorm, attention with q/k norm and RoPE, residual add, post-attention RMSNorm, gated FFN, residual add -- with the block's shared parameters; each iteration's input is the previous iteration's output; the same token keeps its position id at every iteration; each logical layer has its own KV-cache entry",
+   "gradients": "through every iteration: the 18 blocks are registered once with the optimizer and each parameter's gradient is the sum over its calls",
+   "base_config": {
+    "path": "configs/stages/stage-1/depth_merge/split_config.json",
+    "sha256": "b79e231d2348b3ff00d7928dbbfefdedef5c9fbcc23c3099435e73025f1f52f6"
+   },
+   "config": {
+    "path": "configs/stages/stage-1/depth_recurrence/recurrent_config_split.json",
+    "rule": "v1-new's config.json (split_config.json, the file its build saves) with num_hidden_layers 36, layer_to_block, num_parameter_blocks 18, model_type aad_recurrent_depth (recurrent_depth.recurrent_config_from); the weight file is v1-new's init, byte for byte"
+   },
+   "identity": "a recurrent initialization's identity is its weights AND this config (the schedule): the same weights on another schedule are another model; its init record binds both (schedule.py init-record)"
+  }
  }
 }

@@ -18,6 +18,20 @@
      "per_session_hard_cap_usd": 64.46,
      "unit_deadline_hours": 19.5
     }
+   },
+   "closed": {
+    "status": "CLOSED",
+    "utc": "2026-11-29T10:55:31Z",
+    "by": "the maintainer's stop of variant 1 (2026-11-28) and the 2026-11-29 brief (\u300c\u4e0d\u80fd\u590d\u7528 V1 \u5df2\u5173\u95ed grant \u7684\u5269\u4f59\u989d\u5ea6\u3002\u300d), recorded by the agent: variant 1 is stopped and its seed-2 resume abandoned, so nothing of the kind runs again",
+    "record": "V1 STOPPED by the maintainer during seed 2 (seed 1 complete): $26.7722 of $64.46 over 2 run(s)",
+    "spent_usd": 26.7722,
+    "by_run_usd": {
+     "dmr1_merge_train_20261127_095843": 11.2083,
+     "dmr1_merge_train_20261127_201532": 15.5639
+    },
+    "remainder_usd": 0.0,
+    "remainder": "void: the $37.6878 the ceiling left and the $1.0 reserve fund nothing, in this kind or any other (not V2's)",
+    "enforced_by": "shared.study_engineering.require_kind_open: issue and launch (stages.depth_merge.session.main, before any artifact, bundle or provider read), kind_grant and the runner's first precheck (the_study_is_open) refuse the kind; closeout, retain, the completion check, envelope and grant_record reads stay open"
    }
   }
  },

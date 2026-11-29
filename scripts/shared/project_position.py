@@ -21,10 +21,14 @@ the campaign subruns:
   true``, or an entry in a teardown reconciliation (below). Anything else
   refuses the position -- a missing bill is never read as a pod that is gone
   (maintainer, 2026-10-28), and neither is a posted one;
-* a subrun whose pod the provider has billed is in the bill already;
-* one the provider has not billed, ended less than ``POSTING_WINDOW_HOURS``
-  ago, is a liability at its booked ``cost_usd``;
-* one older than the window was never charged; it is listed, not counted.
+* a subrun whose pod the provider has billed in full is in the bill already;
+* one the provider has billed only in part, or not at all, ended less than
+  ``POSTING_WINDOW_HOURS`` ago, is a liability at its booked ``cost_usd`` LESS
+  what the provider has posted for that pod (`mixed_governance.still_owed`, the
+  issuers' rule since 2026-11-29); subruns naming the same pod are one pod,
+  owed once at the highest booked cost;
+* what is still owed past the window was never charged; it is listed, not
+  counted.
 
 A teardown reconciliation (``logs/budget/reconciliations/*.json``, schema
 ``RECONCILIATION_SCHEMA``, written by ``--write-reconciliation``) confirms the
@@ -119,18 +123,21 @@ def reconciled_teardowns(root: Path = REPO) -> dict[str, dict]:
     return out
 
 
-def campaign_subruns(root: Path = REPO, *, posted: set[str], now: datetime,
+def campaign_subruns(root: Path = REPO, *, posted: dict[str, float], now: datetime,
                      expect_pods: tuple[str, ...] = (), window_hours: float | None = None,
                      reconciled: dict[str, dict] | None = None) -> dict:
-    """Every engineering-campaign subrun with a pod, against the provider's posted pods.
+    """Every engineering-campaign subrun with a pod, against what the provider has posted for each pod
+    (``posted``: `mixed_governance.posted_by_pod`).
 
     Refuses when any subrun's teardown is unconfirmed (module docstring), before its
     posting or its age is looked at."""
     root = Path(root)
-    window = _mg().POSTING_WINDOW_HOURS if window_hours is None else window_hours
+    MG = _mg()
+    window = MG.POSTING_WINDOW_HOURS if window_hours is None else window_hours
     reconciled = reconciled_teardowns(root) if reconciled is None else reconciled
     unposted, never, scanned, subruns = [], [], 0, 0
     confirmed = {"subrun record": 0, "reconciliation": 0}
+    by_pod: dict[str, dict] = {}
     for path in sorted((root / "logs").rglob("campaign.json")):
         doc = json.loads(path.read_text())
         if doc.get("schema") != CAMPAIGN_SCHEMA:
@@ -152,19 +159,29 @@ def campaign_subruns(root: Path = REPO, *, posted: set[str], now: datetime,
                 raise AuthorizationError(f"{where}: pod {pod}'s teardown is not confirmed (no teardown_confirmed, "
                                          "no reconciliation entry); a missing or posted bill does not show it gone. "
                                          "Reconcile first")
-            if pod in posted:
-                continue
+            got = float(posted.get(pod, 0.0))
+            cost = sub.get("cost_usd")
+            if not isinstance(cost, (int, float)) and got > 0:
+                continue                   #: posted, and no booked cost to say it costs more: the bill is the charge
             ended, basis = _ended(root, path, sub)
             row = {"campaign": str(path.relative_to(root)), "subrun_id": sub.get("subrun_id"), "pod_id": pod,
-                   "usd": sub.get("cost_usd"), "ended_utc": ended.isoformat(), "ended_basis": basis,
+                   "recorded_usd": cost, "posted_usd": got, "ended_utc": ended.isoformat(), "ended_basis": basis,
                    "age_hours": round((now - ended).total_seconds() / 3600, 1)}
-            if row["age_hours"] >= window:
-                never.append(row)
+            if not isinstance(cost, (int, float)):
+                if row["age_hours"] < window:
+                    raise AuthorizationError(f"{row['campaign']} :: {row['subrun_id']}: pod {pod} is unposted and "
+                                             "records no cost")
+                never.append({**row, "usd": None, "state": "unposted"})
                 continue
-            if not isinstance(row["usd"], (int, float)):
-                raise AuthorizationError(f"{row['campaign']} :: {row['subrun_id']}: pod {pod} is unposted and "
-                                         "records no cost")
-            unposted.append(row)
+            #: subruns naming one pod are one pod: the provider bills it once, owed once at the highest booked cost
+            if pod not in by_pod or cost > by_pod[pod]["recorded_usd"]:
+                by_pod[pod] = row
+    for pod, row in by_pod.items():
+        row["usd"] = MG.still_owed(row["recorded_usd"], row["posted_usd"])
+        if row["usd"] <= 0:
+            continue
+        row["state"] = "partially posted" if row["posted_usd"] > 0 else "unposted"
+        (never if row["age_hours"] >= window else unposted).append(row)
     return {"campaigns_scanned": scanned, "subruns_with_a_pod": subruns, "teardown_confirmed_by": confirmed,
             "unposted": unposted, "never_posted_not_counted": never}
 
@@ -225,8 +242,7 @@ def position(root: Path = REPO, *, snapshot: dict, now: datetime | None = None,
     MG = _mg()
     base = MG.position(root, snapshot=snapshot, now=now, expect_pods=expect_pods)
     now = now or _utc(snapshot.get("fetched_utc")) or datetime.now(timezone.utc)
-    posted = {r.get("podId") for r in snapshot["pods"]}
-    camp = campaign_subruns(root, posted=posted, now=now, expect_pods=expect_pods)
+    camp = campaign_subruns(root, posted=MG.posted_by_pod(snapshot), now=now, expect_pods=expect_pods)
     committed = round(base["committed_usd"] + sum(float(u["usd"]) for u in camp["unposted"]), 4)
     cap = float(cap_usd) if cap_usd is not None else float(DB.latest_project_cap(root, None)["cap_usd"])
     return {**base, "campaign_subruns": camp, "committed_usd": committed, "project_cap_usd": cap,

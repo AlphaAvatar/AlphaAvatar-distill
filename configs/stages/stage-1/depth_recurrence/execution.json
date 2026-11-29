@@ -1,0 +1,32 @@
+{
+ "schema": "aadistill.dmr1.execution/v1",
+ "rule": "execution-only options per arm of variant 2 (configs/stages/stage-1/depth_recurrence/design.json :: training.memory.execution): the trainer process's environment, within the design's training.memory.on_oom, adopted before the first step by the maintainer's 2026-11-29 decision. plan.py carries an arm's entry into its training plan (execution, with this file's sha256), so the session's one-use authorization binds it; single_operator_budget.train_driver.train_unit sets it for the trainer process only and restores it after (the evaluation's engines keep their environment); trainer_env accepts only single_operator_budget.train_driver.TRAINER_ENV_KEYS. Never in a unit's config or its hash: the recipe, data, steps, sequence length, effective batch size, attention and loss are SOB1's depth recipe unchanged",
+ "arms": {
+  "depth_loop_kept": {
+   "trainer_env": {
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+    "AADISTILL_OPTIMIZER_FOREACH": "0"
+   },
+   "deviation": "adopted before the first step (maintainer 2026-11-29: 「将本轮已经验证的显存优化纳入新执行计划……避免重复踩已知的 AdamW foreach 临时内存问题」): the design's training.memory.on_oom optimizer-step measures, the same two as depth_merge_split's -- the CUDA caching allocator's expandable segments, and AdamW's single-tensor implementation (foreach=False: the same update rule, hyperparameters and one parameter group). Not a response to a measured out-of-memory error of THIS arm: the recurrent model's memory is measured by its first four steps' memory probe, and v1-new's single-execution run does not stand for it. Recorded as a deviation of execution, not of the recipe; the recipe, data, steps, sequence length, effective batch size, attention and loss are SOB1's depth recipe unchanged. No bitwise equality with the multi-tensor path is claimed on CUDA",
+   "evidence": {
+    "run": "dmr1_split_train_20261128_184258",
+    "record": "logs/stages/stage-1/depth_merge/runs/dmr1_split_train_20261128_184258/evidence/depth_merge_split-s20260726/train/train_log.jsonl (execution_options at step 0, memory_probe steps 1-4)",
+    "measured": "one L40S (44.39 GiB), v1-new's 18-layer single-execution model under these settings: the optimizer step's peak 36.31 GiB at step 1; from step 2 the peak is the forward/backward's, 41.39 GiB allocated, 43.56-43.86 GiB reserved, the device's free memory down to 0.257 GiB (step 4, backward); 9,701 steps without an out-of-memory error at 5.03 s per step",
+    "why_here": "both loop arms carry 36 logical layers' activations; the multi-tensor temporaries (about 6.8 GiB at 18 blocks, 6.0 GiB at 16) are what made v1-new's first attempt run out of memory"
+   }
+  },
+  "depth_loop_split": {
+   "trainer_env": {
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+    "AADISTILL_OPTIMIZER_FOREACH": "0"
+   },
+   "deviation": "adopted before the first step (maintainer 2026-11-29: 「将本轮已经验证的显存优化纳入新执行计划……避免重复踩已知的 AdamW foreach 临时内存问题」): the design's training.memory.on_oom optimizer-step measures, the same two as depth_merge_split's -- the CUDA caching allocator's expandable segments, and AdamW's single-tensor implementation (foreach=False: the same update rule, hyperparameters and one parameter group). Not a response to a measured out-of-memory error of THIS arm: the recurrent model's memory is measured by its first four steps' memory probe, and v1-new's single-execution run does not stand for it. Recorded as a deviation of execution, not of the recipe; the recipe, data, steps, sequence length, effective batch size, attention and loss are SOB1's depth recipe unchanged. No bitwise equality with the multi-tensor path is claimed on CUDA",
+   "evidence": {
+    "run": "dmr1_split_train_20261128_184258",
+    "record": "logs/stages/stage-1/depth_merge/runs/dmr1_split_train_20261128_184258/evidence/depth_merge_split-s20260726/train/train_log.jsonl (execution_options at step 0, memory_probe steps 1-4)",
+    "measured": "one L40S (44.39 GiB), v1-new's 18-layer single-execution model under these settings: the optimizer step's peak 36.31 GiB at step 1; from step 2 the peak is the forward/backward's, 41.39 GiB allocated, 43.56-43.86 GiB reserved, the device's free memory down to 0.257 GiB (step 4, backward); 9,701 steps without an out-of-memory error at 5.03 s per step",
+    "why_here": "both loop arms carry 36 logical layers' activations; the multi-tensor temporaries (about 6.8 GiB at 18 blocks, 6.0 GiB at 16) are what made v1-new's first attempt run out of memory"
+   }
+  }
+ }
+}

@@ -92,25 +92,27 @@ V2_RECORD = DC.RECURRENCE_LOGS / "plans/storage_plan.json"
 RETIRED_20261128 = "logs/maintenance/storage/dmr1_storage_option_a_20261128.json"
 
 
-def v2_sequence(root: Path = REPO) -> dict:
-    """The revised variant 2's relay steps against what the relay holds now, under the registered two-copy rotation:
-    the depth_loop_kept session, then the depth_loop_merged one; the first session's final and archive stay on the
-    relay while the second rotates. Each session's need is `session.training_relay_need` -- the computation its
-    launch gate makes -- from an empty state (a first run)."""
+V2_ORDER = ("depth_loop_kept", "depth_loop_split")
+
+
+def v2_sequence(root: Path = REPO, order: tuple[str, ...] = V2_ORDER) -> dict:
+    """Variant 2's relay steps in ``order`` against what the relay holds now, under the registered two-copy rotation:
+    each session at its own arm's checkpoint sizes (V2-D 16 blocks, V2-M v1-new's 18); an earlier session's final and
+    archive stay on the relay while the next one rotates. Each session's need is `session.training_relay_need` -- the
+    computation its launch gate makes -- from an empty state (a first run)."""
     from stages.depth_merge import plan as PL
     from stages.depth_merge import session as S
-    sz = sizes(root)
     steps, net, sessions = [], 0, {}
-    for arm in ("depth_loop_kept", "depth_loop_merged"):
+    for arm in order:
         plan = json.loads(PL.out_path(arm).read_text())
-        need = S.training_relay_need(arm, plan, {}, sz)
+        need = S.training_relay_need(arm, plan, {}, sizes(root, arm))
         for s in need["trace"]:
             steps.append({"step": f"{arm}: {s['step']}", "net_bytes": net + s["net_bytes"],
                           "net_gib": round((net + s["net_bytes"]) / GIB, 2)})
         sessions[arm] = {"held_before_bytes": net, **{k: v for k, v in need.items() if k != "trace"}}
         net += need["end_bytes"] + need["archive_bytes"]
         steps.append({"step": f"{arm} closeout: its evidence archive", "net_bytes": net, "net_gib": round(net / GIB, 2)})
-    return {"steps": steps, "sessions": sessions, "held_after_both_bytes": net,
+    return {"order": list(order), "steps": steps, "sessions": sessions, "held_after_both_bytes": net,
             "rotation": "registered two-copy (no single-copy branch exists)",
             "rule": "each session's need = session.training_relay_need (the launch gate's computation)"}
 
@@ -119,9 +121,18 @@ def v2_sequence(root: Path = REPO) -> dict:
 INVENTORY_RULES = (
     ("durable/stage1_depth_merge/depth_merge/depth_merge-s20260726", "KEEP", "V1 seed 1's final: the M control's "
      "weights, their only copy (kept by the maintainer)"),
-    ("durable/stage1_depth_merge/depth_merge/init", "KEEP", "V2-M's base (the only copy)"),
+    ("durable/stage1_depth_merge/depth_merge/init", "ELIGIBLE", "V1's training-pre init, its only copy: no active "
+     "or declared consumer since 2026-11-29 (V1 stopped and its kinds closed, v1-new's build done and closed, the "
+     "16-block V2-M superseded); AGENTS.md 2.5's conditions hold, not retired (FREEABLE: v1_init)"),
     ("durable/stage1_depth_merge/depth_merge/statistics", "KEEP", "V1's build statistics (the init's provenance)"),
-    ("durable/stage1_single_operator_budget/depth_only/init", "KEEP", "V2-D's base: the pod stages it from here"),
+    ("durable/stage1_depth_merge/depth_merge_split/init", "KEEP", "v1-new's training-pre init: V2-M's base since "
+     "2026-11-29, its only copy (kept, maintainer 2026-11-29)"),
+    ("durable/stage1_depth_merge/depth_merge_split/depth_merge_split-s20260726", "KEEP", "v1-new's trained final, "
+     "kept for the maintainer's review with its evidence (maintainer 2026-11-29)"),
+    ("durable/stage1_depth_merge/depth_merge_split/statistics", "KEEP", "v1-new's build statistics (the init's "
+     "provenance)"),
+    ("durable/stage1_single_operator_budget/depth_only/init", "KEEP", "V2-D's base: the pod stages it from here "
+     "(D's init, kept, maintainer 2026-11-29; a verified dev-box copy exists)"),
     ("durable/stage1_single_operator_budget/residual_width/init", "KEEP", "the init's mapping files (no dev-box "
      "copy); its init/ copy was retired 2026-11-28"),
     ("durable/stage1_single_operator_budget/ffn_attention/init", "KEEP", "the init's mapping file (no dev-box copy); "
@@ -153,24 +164,55 @@ def inventory(root: Path = REPO) -> dict:
         g["gib"] = round(g["bytes"] / GIB, 3)
     total = sum(g["bytes"] for g in groups.values())
     by = {c: round(sum(g["bytes"] for g in groups.values() if g["class"] == c) / GIB, 2)
-          for c in ("KEEP", "UNCLASSIFIED")}
+          for c in ("KEEP", "ELIGIBLE", "UNCLASSIFIED")}
     return {"groups": dict(sorted(groups.items(), key=lambda kv: -kv[1]["bytes"])), "total_gib": round(total / GIB, 2),
             "by_class_gib": by}
 
 
 def v2_plan(live_state: dict, root: Path = REPO, dev_box: dict | None = None, inv: dict | None = None) -> dict:
-    """The revised variant 2's storage under the registered rotation, after storage option (a): each session's need
-    (`session.training_relay_need`) against the live headroom, V2-M's after V2-D's final and archive are held."""
+    """Variant 2's storage (2026-11-29): for each order of the two sessions, each session's need
+    (`session.training_relay_need`) against the headroom it would find, as is and with each standing-rule-eligible
+    object freed first; a takeover's need; the dev box. Nothing is deleted or bought by this plan."""
     head = int(live_state["headroom_bytes"])
+    orders = {"v2d_first": ("depth_loop_kept", "depth_loop_split"), "v2m_first": ("depth_loop_split", "depth_loop_kept")}
+    names = {"depth_loop_kept": "v2d", "depth_loop_split": "v2m"}
+    #: scenarios: "before" is freed before the first session, "after" maps a session to what is freed after its
+    #: closeout. Only v1_init meets AGENTS.md 2.5 today; every other object named is a maintainer's decision
+    scen = {"v2d_first": {"as_is": {},
+                          "v1_init": {"before": ["v1_init"]},
+                          "v1_init + V2-D's final after its sets": {"before": ["v1_init"], "after": {"v2d": ["v2d_final"]}},
+                          "v1_init + V1's final (M) after V2-D": {"before": ["v1_init"], "after": {"v2d": ["v1_final"]}},
+                          "v1_init + D's init relay copy and V2-D's final after V2-D":
+                              {"before": ["v1_init"], "after": {"v2d": ["sob1_depth_init_relay_copy", "v2d_final"]}}},
+            "v2m_first": {"as_is": {},
+                          "v1_init": {"before": ["v1_init"]},
+                          "v1_init + V2-M's final after its sets": {"before": ["v1_init"], "after": {"v2m": ["v2m_final"]}},
+                          "v1_init + V1's final (M) after V2-M": {"before": ["v1_init"], "after": {"v2m": ["v1_final"]}}}}
+    out = {}
+    for oname, order in orders.items():
+        for sname, f in scen[oname].items():
+            pre = sum(int(FREEABLE[x][0]) for x in f.get("before", ()))
+            r = program([names[a] for a in order], head + pre, root, f.get("after"))
+            out[f"{oname} / {sname}"] = {**r, "freed_before": f.get("before", [])}
     seq = v2_sequence(root)
-    rows = {}
-    for arm, s in seq["sessions"].items():
-        room = head - int(s["held_before_bytes"])
-        rows[arm] = {"need_gib": s["need_gib"], "headroom_then_gib": round(room / GIB, 2),
-                     "fits": s["need_bytes"] <= room, "margin_gib": round((room - s["need_bytes"]) / GIB, 2),
-                     "held_before_gib": round(s["held_before_bytes"] / GIB, 2)}
-    return {"schema": "aadistill.dmr1.v2_storage_plan/v3", "variant": "DMR1-R", "live": live_state,
-            "dev_box_live": dev_box, "sequence": seq, "sessions": rows, "inventory": inv,
+    take = {}
+    for arm in V2_ORDER:
+        from stages.depth_merge import plan as PL
+        from stages.depth_merge import session as S
+        plan_ = json.loads(PL.out_path(arm).read_text())
+        u = plan_["units"][0]["unit"]
+        sz = sizes(root, arm)
+        every = int(plan_["units"][0]["config"]["checkpoint"]["save_every"])
+        r = S.training_relay_need(arm, plan_, {u: {"save_points": [every]}}, sz)
+        take[arm] = {"state": f"one valid save point (step {every}) held on the relay: a takeover after the first save",
+                     "need_gib": r["need_gib"], "held_gib": round(int(sz["save_point"]) / GIB, 2),
+                     "rule": "the remaining rotation from what the relay holds of the arm (the held save point is in "
+                             "the quota already and stays until the next one is handed off), + archive and margin"}
+    return {"schema": "aadistill.dmr1.v2_storage_plan/v4", "variant": "DMR1-R", "recorded_utc": "2026-11-29",
+            "live": live_state, "dev_box_live": dev_box, "sequence": seq,
+            "orders": out, "takeover": take, "inventory": inv,
+            "freeable": {k: {"gib": round(v[0] / GIB, 2), "after": v[1], "what": v[2]} for k, v in FREEABLE.items()},
+            "kept": KEPT_FOR_V2,
             "storage_option_a": RETIRED_20261128,
             "rule": "the registered two-copy rotation; need = session.training_relay_need (rotation peak or end + "
                     "archive, + the registered margin), the launch gate's computation; headroom = the live LFS "
@@ -179,7 +221,7 @@ def v2_plan(live_state: dict, root: Path = REPO, dev_box: dict | None = None, in
 
 #: the sessions of the three-unit programme (v1-new's build and training, V2-D, V2-M), as `program` sequences them
 SESSIONS = {"v1new_build": ("build", "depth_merge_split"), "v1new_train": ("train", "depth_merge_split"),
-            "v2d": ("train", "depth_loop_kept"), "v2m": ("train", "depth_loop_merged")}
+            "v2d": ("train", "depth_loop_kept"), "v2m": ("train", "depth_loop_split")}
 
 
 def session_need(name: str, root: Path = REPO) -> dict:
@@ -213,17 +255,34 @@ def session_need(name: str, root: Path = REPO) -> dict:
             "rule": "session.training_relay_need (the launch gate's) + what it leaves: its final and archive"}
 
 
-#: objects that could be freed once their last declared consumer has finished (none is freed by this plan; each is
-#: a maintainer's decision or AGENTS.md 2.5's standing retirement once its conditions hold): name -> (bytes, after)
+#: objects that could be freed (none is freed by this plan): name -> (bytes, after, what). Each entry states whether
+#: AGENTS.md 2.5's standing rule covers it or it is a maintainer's decision
 FREEABLE = {
+    "v1_init": (4007703552 + 1154, "now",
+                "V1's alpha-merged training-pre init (16 blocks), its ONLY copy: no active or declared consumer (V1 "
+                "stopped and its kinds closed 2026-11-29; v1-new's build, which reused its seven absorbed blocks, is "
+                "complete and its kind closed; the 16-block V2-M is superseded). AGENTS.md 2.5's conditions hold; its "
+                "unique bytes are the two long-span merged blocks (the other 14 live byte for byte in SOB1's depth "
+                "init and v1-new's init), rebuildable from V1's statistics on the relay. Not retired by the agent: "
+                "deleting an only copy has no tool here and nothing launches this round"),
+    "v2d_final": (8015407104, "v2d", "V2-D's trained final: after its sets are sealed; kept or retired by the "
+                                     "maintainer (a scenario only)"),
+    "v2m_final": (8822853632, "v2m", "V2-M's trained final: after its sets are sealed; kept or retired by the "
+                                     "maintainer (a scenario only)"),
+    "v1_final": (8015407104, "any", "V1 seed 1's final (the M control): kept by the maintainer; its sealed sets, not "
+                                    "its weights, are what v1-new's comparison reads (a scenario only)"),
     "sob1_depth_init_relay_copy": (4007703552 + 1154, "v2d",
-                                   "SOB1's depth init on the relay: V2-D's base; a verified dev-box copy exists"),
-    "v1_init": (4007703552 + 1154, "v2m+v1new_build", "V1's merged init: V2-M's base and v1-new's reuse source; its only "
-                                                      "copy"),
-    "v2d_final": (8015407104, "v2d", "V2-D's trained final: no declared consumer once its sets are sealed (2.5)"),
-    "v2m_final": (8015407104, "v2m", "V2-M's trained final: no declared consumer once its sets are sealed (2.5)"),
-    "v1new_init": (4411426816, "v1new_train", "v1-new's training-pre init: its only copy; its consumer is its training"),
-    "v1new_final": (8822853632, "v1new_train", "v1-new's trained final: no declared consumer once its sets are sealed")}
+                                   "D's init on the relay, after V2-D has staged and trained from it; a verified "
+                                   "dev-box copy stays. D's init is kept (maintainer 2026-11-29): whether the relay "
+                                   "copy may go once the dev-box copy is the kept one is the maintainer's (a scenario "
+                                   "only)")}
+#: what this plan never counts as freeable (maintainer 2026-11-29)
+KEPT_FOR_V2 = {
+    "sob1_depth_init": "SOB1's depth init (D's): V2-D's base, staged by its session from the relay",
+    "v1new_init": "v1-new's untrained init: V2-M's base, its only copy",
+    "v1new_final": "v1-new's trained final and its evidence: kept for the maintainer's review, not retired for V2",
+    "v1_final": "V1 seed 1's final (M): kept by the maintainer",
+    "wheelhouses_and_pack": "every session's environment and training pack"}
 
 
 def program(order: list[str], headroom_bytes: int, root: Path = REPO, frees: dict | None = None) -> dict:
@@ -245,34 +304,6 @@ def program(order: list[str], headroom_bytes: int, root: Path = REPO, frees: dic
             rows[-1].setdefault("then_freed", []).append({"object": f, "gib": round(FREEABLE[f][0] / GIB, 2)})
     return {"order": order, "fits": ok, "sessions": rows, "headroom_after_gib": round(room / GIB, 2),
             "frees": frees}
-
-
-def split_plan(live_state: dict, root: Path = REPO) -> dict:
-    """The three-unit programme's storage (v1-new and variant 2), by order and by what would have to be freed."""
-    H = int(live_state["headroom_bytes"])
-    orders = {"v2_first": ["v2d", "v2m", "v1new_build", "v1new_train"],
-              "v1new_first": ["v1new_build", "v1new_train", "v2d", "v2m"],
-              "interleaved": ["v2d", "v1new_build", "v1new_train", "v2m"]}
-    scen = {"v2_first + SOB1 depth init relay copy and V2-D's final freed after V2-D":
-            (orders["v2_first"], {"v2d": ["sob1_depth_init_relay_copy", "v2d_final"]}),
-            "v2_first + both V2 finals freed after their sessions":
-            (orders["v2_first"], {"v2d": ["v2d_final"], "v2m": ["v2m_final"]}),
-            "v1new_first + v1-new's final freed after its session":
-            (orders["v1new_first"], {"v1new_train": ["v1new_final"]}),
-            "v1new_first + SOB1 depth init relay copy freed after V2-D and v1-new's final after its session":
-            (orders["v1new_first"], {"v1new_train": ["v1new_final"], "v2d": ["sob1_depth_init_relay_copy"]}),
-            "v1new_first + SOB1 depth init relay copy after V2-D and v1-new's init after its training":
-            (orders["v1new_first"], {"v1new_train": ["v1new_init"], "v2d": ["sob1_depth_init_relay_copy"]})}
-    return {"schema": "aadistill.dmr1.programme_storage/v1", "live": live_state,
-            "sessions": {n: {(k.replace("_bytes", "_gib") if k.endswith("_bytes") else k):
-                             (round(v / GIB, 2) if k.endswith("_bytes") else v) for k, v in session_need(n, root).items()}
-                         for n in SESSIONS},
-            "as_is": {k: program(o, H, root) for k, o in orders.items()},
-            "with_frees": {k: program(o, H, root, f) for k, (o, f) in scen.items()},
-            "freeable": {k: {"gib": round(v[0] / GIB, 2), "after": v[1], "what": v[2]} for k, v in FREEABLE.items()},
-            "rule": "each session's need as its own launch gate computes it (a build: its whole chain; training: "
-                    "training_relay_need), against the headroom the earlier sessions leave; nothing is freed or bought "
-                    "by this plan"}
 
 
 def S_variant():
@@ -361,25 +392,21 @@ def plan(live_state: dict, root: Path = REPO, dev_box: dict | None = None) -> di
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--write", action="store_true")
-    ap.add_argument("--variant", choices=("1", "2", "programme"), default="1")
+    #: (the 2026-11-28 three-unit programme, plans/programme_storage_plan.json, is a record of that day: v1-new is done
+    #: and its V2-M superseded; variant 2's own plan, --variant 2, holds both orders)
+    ap.add_argument("--variant", choices=("1", "2"), default="1")
     a = ap.parse_args(argv)
-    if a.variant == "programme":
-        doc = split_plan(live())
-        if a.write:
-            p = DC.LOGS / "plans/programme_storage_plan.json"
-            p.write_text(json.dumps(doc, indent=1) + "\n")
-        print(json.dumps({"as_is": {k: (v["fits"], [(s["session"], s["margin_gib"]) for s in v["sessions"]])
-                                    for k, v in doc["as_is"].items()},
-                          "with_frees": {k: (v["fits"], [(s["session"], s["margin_gib"]) for s in v["sessions"]])
-                                         for k, v in doc["with_frees"].items()}}, indent=1))
-        return 0
     if a.variant == "2":
         doc = v2_plan(live(), dev_box=dev_box_live(), inv=inventory())
         if a.write:
             V2_RECORD.parent.mkdir(parents=True, exist_ok=True)
             V2_RECORD.write_text(json.dumps(doc, indent=1) + "\n")
-        print(json.dumps({"sessions": doc["sessions"], "inventory_by_class": doc["inventory"]["by_class_gib"],
-                          "live": {k: doc["live"][k] for k in ("headroom_gib", "used_gib", "utc")}}, indent=1))
+        print(json.dumps({"orders": {k: (v["fits"], [(s["session"], s["need_gib"], s["margin_gib"]) for s in v["sessions"]])
+                                     for k, v in doc["orders"].items()},
+                          "takeover": doc["takeover"], "inventory_by_class": doc["inventory"]["by_class_gib"],
+                          "live": {k: doc["live"][k] for k in ("headroom_gib", "used_gib", "utc")},
+                          "dev_box": {k: doc["dev_box_live"][k] for k in ("free_gib", "margin_after_peak_gib")}},
+                         indent=1))
         return 0
     doc = plan(live(), dev_box=dev_box_live())
     if a.write:

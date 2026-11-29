@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""DMR1 variant 2's sessions (study DMR1-R, revised 2026-11-28; Stage 1 research, Stage 3 recovery): grant, one-use artifacts, launch, closeout.
+"""DMR1 variant 2's sessions (study DMR1-R, revised 2026-11-29; Stage 1 research, Stage 3 recovery): grant, one-use artifacts, launch, closeout.
 
     PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python \\
         scripts/stages/stage-1/depth_recurrence/launch.py {budget|grant|issue|launch|closeout|position|stage-resume} \\
-        --kind dmr1_loop_train --arm {depth_loop_kept|depth_loop_merged} ...
+        --kind dmr1_loop_train --arm {depth_loop_kept|depth_loop_split} ...
 
 One training kind, ``dmr1_loop_train``, on one L40S, funded by a grant of its own and NOT authorized yet: one session
 per arm, each training that arm's single unit (seed 20260726) from the training-pre initialization the design FIXES
-for it (V2-D: SOB1's depth init; V2-M: variant 1's alpha-merged init), never from another arm's or a recovered final.
-The depth_loop_kept session runs the engine validation before any training (`depth_recurrence.engine_check`). Issued
+for it (V2-D: SOB1's depth init, 16 blocks; V2-M: v1-new's untrained init, 18 blocks), never from another arm's or a
+recovered final. EACH session runs its own engine validation before any training (`depth_recurrence.engine_check`:
+the two schedules differ, so neither PASS covers the other). The earlier V2-M (depth_loop_merged, V1's alpha-merged
+init) is superseded (design ``superseded_2026_11_29``) and is no arm of the kind. Issued
 only once `stages.depth_merge.plan` has derived the arm's plan from its recurrent init record. Variant 3 has no kind
 until it is revised. The mechanism and the gates are the round's (`stages.depth_merge.session`).
 """
@@ -29,10 +31,13 @@ LOOP_KIND = "dmr1_loop_train"
 VARIANT = S.Variant(
     key="DMR1-R", plan_id="stage1.depth_recurrence", logs=Path("logs/stages/stage-1/depth_recurrence"),
     session_kind="dmr1_depth_recurrence",
-    train_kinds={LOOP_KIND: ("depth_loop_kept", "depth_loop_merged")},
+    train_kinds={LOOP_KIND: ("depth_loop_kept", "depth_loop_split")},
     identity_files=("configs/stages/stage-1/depth_recurrence/design.json",
                     "configs/stages/stage-1/depth_recurrence/recurrent_config.json",
                     "configs/stages/stage-1/depth_recurrence/base_config.json",
+                    "configs/stages/stage-1/depth_recurrence/recurrent_config_split.json",
+                    "configs/stages/stage-1/depth_recurrence/execution.json",
+                    "configs/stages/stage-1/depth_merge/split_config.json",
                     "configs/stages/stage-1/depth_merge/design.json"),
     artifact_spec="configs/stages/stage-1/depth_recurrence/artifacts.json", label="variant 2")
 STUDY = VARIANT.study()

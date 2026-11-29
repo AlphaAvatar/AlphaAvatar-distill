@@ -18,6 +18,20 @@
      "per_session_hard_cap_usd": 35.94,
      "unit_deadline_hours": 21.1
     }
+   },
+   "closed": {
+    "status": "CLOSED",
+    "utc": "2026-11-29T10:55:31Z",
+    "by": "the maintainer's 2026-11-29 brief after the review of 7898158f (\u300c\u8bf7\u4f7f\u7528\u73b0\u6709\u7684 kind-level closure \u673a\u5236\u5173\u95ed\u8fd9\u4e24\u4e2a kind\uff0c\u4fdd\u7559\u539f\u59cb\u6388\u6743\u548c\u8d39\u7528\u8bb0\u5f55\u2026\u2026\u4f59\u6b3e\u4e0d\u8f6c\u4e3a V2 \u6388\u6743\u3002\u300d), recorded by the agent",
+    "record": "v1-new's training COMPLETE (dmr1_split_train_20261128_184258; attempt 1 INCOMPLETE): $16.4247 of $35.94 over 2 run(s)",
+    "spent_usd": 16.4247,
+    "by_run_usd": {
+     "dmr1_split_train_20261128_180923": 0.1779,
+     "dmr1_split_train_20261128_184258": 16.2468
+    },
+    "remainder_usd": 0.0,
+    "remainder": "void: the $19.5153 the ceiling left and the $1.0 reserve fund nothing, in this kind or any other (not V2's)",
+    "enforced_by": "shared.study_engineering.require_kind_open: issue and launch (stages.depth_merge.session.main, before any artifact, bundle or provider read), kind_grant and the runner's first precheck (the_study_is_open) refuse the kind; closeout, retain, the completion check, envelope and grant_record reads stay open"
    }
   }
  },

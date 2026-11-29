@@ -1,20 +1,24 @@
-"""DMR1 variant 2 as revised 2026-11-28 (recurrent depth, both initializations x seed 20260726), at $0.
+"""DMR1 variant 2 as revised 2026-11-29 (recurrent depth: V2-D over SOB1's 16 kept blocks, V2-M over v1-new's 18
+blocks, seed 20260726 each), at $0.
 
-* the schedule is the committed mapping's (16 blocks, 36 logical layers) and the recurrent config is the base config
-  through `recurrent_config_from`, byte for byte;
+* each base's schedule is its committed mapping's (KEPT 16 blocks, SPLIT 18, both 36 logical layers) and its
+  recurrent config is its base config through `recurrent_config_from`, byte for byte;
 * each loop arm's recurrent init record is over the base the design FIXES for it (V2-D: SOB1's depth init; V2-M:
-  variant 1's COMPLETE build record), with that base's weights and relay copy and the committed config; a record over
-  the other base, another arm, config or digest is refused; variant 3 has no base;
+  v1-new's COMPLETE build record), with that base's weights and relay copy and the base's committed config; a record
+  over the other base, another arm, config or digest is refused; variant 3 has no base; the 16-block V2-M is no arm;
 * the two loop arms' plans are SOB1's depth unit outside the declared fields, seed 20260726 only, the eval-only state
-  probe alike, and differ from each other only in the initialization and the arm's names; the engine validation is
-  bound into V2-D's plan only;
+  probe and the execution settings alike, and differ from each other in the initialization, the structure and the
+  arm's names; each binds its OWN engine validation (its control config, its record);
+* both real schedules on a tiny recurrent model on the CPU: the parameters registered once per block, each gradient
+  the sum over the block's calls, one cache entry per logical layer, cached decoding equal to the no-cache forward;
 * the real training driver's entry for depth_merge and both loop arms, with SOB1's stand-in trainer and engine: the
-  loop arms' student path holds the recurrent config when the trainer starts, the units end durable and their sets
-  complete against their finals, the closeout's completion is COMPLETE, and a takeover trains and generates nothing;
-  V2-D's engine check runs before any training, a FAIL trains nothing and a PASS is not repeated by a takeover;
+  loop arms' student path holds the arm's recurrent config when the trainer starts, the units end durable and their
+  sets complete against their finals, the closeout's completion is COMPLETE, and a takeover trains and generates
+  nothing; each loop arm's engine check runs before any training, a FAIL trains nothing and a PASS is not repeated by
+  a takeover; V2-D's PASS presented for V2-M trains nothing;
 * the engine check's gate and its HF cache check on a tiny recurrent model on the CPU: the real cache passes against
   the control, the shared-cache fault fails;
-* R1-R4: the interaction is (V2-M - V2-D) - (M - D) item by item with all four records of an item resampled
+* R1-R4: the interaction is (V2-M - v1-new) - (V2-D - D) item by item with all four records of an item resampled
   together; a condition that misses items computes nothing that needs it;
 * the real trainer on a tiny recurrent student and teacher with the hidden-state term: a resumed run continues
   exactly as the uninterrupted one, and every save point reloads as the recurrent model on its schedule.
@@ -80,7 +84,19 @@ def test_the_schedule_is_the_mappings_and_the_config_is_the_derivation():
     s = SCH.schedule()
     assert s["n_logical_layers"] == 36 and s["n_parameter_blocks"] == 16
     assert s["root_layer_of_layer"] == list(range(36))
-    assert SCH.config_problems() == []
+    assert SCH.config_problems() == [] and SCH.config_problems("SPLIT") == []
+    #: v1-new's 18 blocks: a kept layer whose long run split off runs once, the run's own block once per removed layer
+    v = SCH.schedule(base="SPLIT")
+    assert v["n_logical_layers"] == 36 and v["n_parameter_blocks"] == 18 and v["root_layer_of_layer"] == list(range(36))
+    assert [len(x) for x in v["spans"]] == [1, 3, 1, 1, 1, 3, 2, 1, 5, 1, 3, 1, 1, 1, 4, 2, 3, 2]
+    assert v["spans"][7] == [12] and v["spans"][8] == [13, 14, 15, 16, 17]       #: 1-based 13 once, M(14-18) x5
+    assert v["spans"][13] == [24] and v["spans"][14] == [25, 26, 27, 28]         #: 1-based 25 once, M(26-29) x4
+    assert [len(x) for x in s["spans"]][7] == 6 and [len(x) for x in s["spans"]][12] == 5     #: V2-D: 13 x6, 25 x5
+    vc = json.loads(SCH.recurrent_config_of("SPLIT").read_text())
+    vb = json.loads((REPO / "configs/stages/stage-1/depth_merge/split_config.json").read_text())
+    assert vc["layer_to_block"] == v["layer_to_block"] and vc["num_parameter_blocks"] == vb["num_hidden_layers"] == 18
+    assert sha(REPO / "configs/stages/stage-1/depth_merge/split_config.json") == \
+        DC.recurrence_design()["base"]["split_init"]["config_json_sha256"]
     cfg = json.loads(SCH.RECURRENT_CONFIG.read_text())
     base = json.loads(SCH.BASE_CONFIG.read_text())
     assert sha(SCH.BASE_CONFIG) == DC.recurrence_design()["base"]["kept_init"]["config_json_sha256"]
@@ -107,20 +123,14 @@ def _kept_root(tmp: Path) -> tuple[Path, dict]:
     return p, rec
 
 
-def _merged_root(tmp: Path, monkeypatch) -> tuple[Path, dict]:
-    """The MERGED base: variant 1's (synthetic) COMPLETE init record bound by its training plan."""
-    from stages.depth_merge import plan as PL
+def _split_root(tmp: Path) -> tuple[Path, dict]:
+    """The SPLIT base: v1-new's real COMPLETE init record (the design pins it, v1-new's committed plan binds it)."""
+    s = DC.recurrence_design()["base"]["split_init"]
+    link_into(tmp, s["path"])
     link_into(tmp, DC.design()["baseline"]["training_plan"]["path"])
-    link_into(tmp, "configs/stages/stage-1/depth_recurrence/recurrent_config.json")
-    ir = merge_init_record(tmp)
-    rel = str(ir.relative_to(tmp))
-    plan_p = tmp / "logs/stages/stage-1/depth_merge/plans/training_plan_depth_merge.json"
-    plan_p.parent.mkdir(parents=True, exist_ok=True)
-    plan_p.write_text(json.dumps({"init_record": {"path": rel, "sha256": sha(ir)}}))
-    real_out = PL.out_path
-    monkeypatch.setattr(PL, "out_path", lambda arm: plan_p if arm == "depth_merge" else real_out(arm))
-    rec = SCH.init_record("depth_loop_merged", root=tmp)
-    p = tmp / "logs/stages/stage-1/depth_recurrence/inits/MERGED/init_record.json"
+    link_into(tmp, "configs/stages/stage-1/depth_recurrence/recurrent_config_split.json")
+    rec = SCH.init_record("depth_loop_split", root=tmp)
+    p = tmp / "logs/stages/stage-1/depth_recurrence/inits/SPLIT/init_record.json"
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(rec, indent=1))
     return p, rec
@@ -128,12 +138,21 @@ def _merged_root(tmp: Path, monkeypatch) -> tuple[Path, dict]:
 
 def test_each_loop_arm_has_a_fixed_base_and_variant_3_has_none():
     d = DC.recurrence_design()
-    assert SCH.loop_arms(d) == ("depth_loop_kept", "depth_loop_merged")
-    assert SCH.base_of("depth_loop_kept") == "KEPT" and SCH.base_of("depth_loop_merged") == "MERGED"
-    with pytest.raises(SCH.ScheduleError):
-        SCH.base_of("depth_loop_hidden")
+    assert SCH.loop_arms(d) == ("depth_loop_kept", "depth_loop_split")
+    assert SCH.base_of("depth_loop_kept") == "KEPT" and SCH.base_of("depth_loop_split") == "SPLIT"
+    for arm in ("depth_loop_hidden", "depth_loop_merged"):          #: variant 3 has no base; the old V2-M is no arm
+        with pytest.raises(SCH.ScheduleError):
+            SCH.base_of(arm)
     assert "initialization_selection" not in d and "initialization_selection" in d["superseded_2026_11_28"]
-    assert d["arms"]["depth_loop_kept"]["seeds"] == d["arms"]["depth_loop_merged"]["seeds"] == [20260726]
+    assert d["arms"]["depth_loop_kept"]["seeds"] == d["arms"]["depth_loop_split"]["seeds"] == [20260726]
+    #: the earlier V2-M is kept as a record, not relabelled: its arm, its plan and its init record, by sha256
+    sup = d["superseded_2026_11_29"]
+    assert sup["arm_before"]["depth_loop_merged"]["base"] == "MERGED" and "depth_loop_merged" not in DC.ARMS
+    for k in ("plan", "init_record"):
+        assert sha(REPO / sup["records"][k]["path"]) == sup["records"][k]["sha256"]
+    assert d["training"]["unit_order"]["arms"] == ["depth_loop_kept", "depth_loop_split"]
+    assert d["arms"]["depth_loop_split"]["geometry"] == {"num_hidden_layers": 36, "num_parameter_blocks": 18}
+    assert d["stage"] == 1 and d["training_execution_stage"] == "stage3_recovery"
 
 
 def test_the_kept_arms_recurrent_init_is_sob1s_weights_on_the_36_layer_schedule(tmp_path):
@@ -158,24 +177,34 @@ def test_the_kept_arms_recurrent_init_is_sob1s_weights_on_the_36_layer_schedule(
     bad = json.loads(p.read_text())
     bad["checkpoint"]["artifact_digest"] = bad["base"]["artifact_digest"]
     assert SCH.init_record_problems(bad, arm="depth_loop_kept", root=tmp_path)
-    bad = {**json.loads(p.read_text()), "arms": ["depth_loop_merged"]}
-    assert SCH.init_record_problems(bad, arm="depth_loop_merged", root=tmp_path)
+    bad = {**json.loads(p.read_text()), "arms": ["depth_loop_split"]}
+    assert SCH.init_record_problems(bad, arm="depth_loop_split", root=tmp_path)
     assert SCH.init_record_problems(rec, arm="depth_loop_hidden", root=tmp_path)
 
 
-def test_the_merged_arms_recurrent_init_is_variant_1s_weights_and_its_relay_copy(tmp_path, monkeypatch):
-    p, rec = _merged_root(tmp_path, monkeypatch)
-    assert rec["path"] == "MERGED" and rec["arms"] == ["depth_loop_merged"]
-    assert rec["checkpoint"]["files_sha256"]["model.safetensors"] == "b" * 64
-    assert rec["relay"]["init"]["prefix"].startswith("durable/stage1_depth_merge/")
-    assert SCH.init_record_problems(rec, arm="depth_loop_merged", root=tmp_path) == []
-    relabeled = {**rec, "arms": ["depth_loop_kept"]}             #: a MERGED record presented for the kept arm
+def test_the_split_arms_recurrent_init_is_v1news_untrained_weights_and_its_relay_copy(tmp_path):
+    p, rec = _split_root(tmp_path)
+    pin = DC.recurrence_design()["base"]["split_init"]
+    assert rec["path"] == "SPLIT" and rec["arms"] == ["depth_loop_split"]
+    assert rec["checkpoint"]["files_sha256"]["model.safetensors"] == pin["model_safetensors_sha256"]
+    assert pin["model_safetensors_sha256"].startswith("1d556a8d") and pin["artifact_digest"].startswith("75428050")
+    assert rec["checkpoint"]["files_sha256"]["config.json"] == sha(SCH.recurrent_config_of("SPLIT"))
+    assert rec["relay"]["init"]["prefix"].startswith("durable/stage1_depth_merge/depth_merge_split/init/")
+    assert rec["execution"]["n_parameter_blocks"] == 18 and rec["execution"]["n_logical_layers"] == 36
+    assert SCH.init_record_problems(rec, arm="depth_loop_split", root=tmp_path) == []
+    #: never v1-new's trained final: the base is its training-pre init
+    final = DC.recurrence_design()["base"]["split_control"]["session"]["final_sha256"]["depth_merge_split-s20260726"]
+    assert rec["checkpoint"]["files_sha256"]["model.safetensors"] != final
+    relabeled = {**rec, "arms": ["depth_loop_kept"]}             #: a SPLIT record presented for the kept arm
     assert SCH.init_record_problems(relabeled, arm="depth_loop_kept", root=tmp_path)
+    bad = json.loads(p.read_text())
+    bad["checkpoint"]["files_sha256"]["config.json"] = sha(SCH.RECURRENT_CONFIG)       #: the KEPT schedule's config
+    assert SCH.init_record_problems(bad, arm="depth_loop_split", root=tmp_path)
 
 
 def test_the_committed_init_records_and_plans_are_the_derivations():
     from stages.depth_merge import plan as PL
-    for arm, path in (("depth_loop_kept", "KEPT"), ("depth_loop_merged", "MERGED")):
+    for arm, path in (("depth_loop_kept", "KEPT"), ("depth_loop_split", "SPLIT")):
         p = SCH.init_record_path(path)
         assert json.loads(p.read_text()) == SCH.init_record(arm)
         assert SCH.init_record_problems(json.loads(p.read_text()), arm=arm) == []
@@ -185,38 +214,50 @@ def test_the_committed_init_records_and_plans_are_the_derivations():
 
 # ---- the loop arms' plans -------------------------------------------------------------------------------------------
 
-def test_the_loop_arms_plans_differ_from_sob1s_depth_unit_only_where_declared_and_from_each_other_only_in_the_init(
-        tmp_path, monkeypatch):
+def test_the_loop_arms_plans_differ_from_sob1s_depth_unit_only_where_declared_and_from_each_other_in_init_and_structure(
+        tmp_path):
     from stages.depth_merge import plan as PL
     from stages.teacher_parent_initialization.plan import differences
     ik, _ = _kept_root(tmp_path)
-    im, _ = _merged_root(tmp_path, monkeypatch)
+    isp, _ = _split_root(tmp_path)
     d = DC.recurrence_design()
     docs = {"depth_loop_kept": PL.derive("depth_loop_kept", ik, root=tmp_path),
-            "depth_loop_merged": PL.derive("depth_loop_merged", im, root=tmp_path)}
+            "depth_loop_split": PL.derive("depth_loop_split", isp, root=tmp_path)}
+    base = {"depth_loop_kept": "KEPT", "depth_loop_split": "SPLIT"}
     for arm, doc in docs.items():
         assert [u["unit"] for u in doc["units"]] == [f"{arm}-s20260726"] and doc["unit_order"] == [f"{arm}-s20260726"]
         for u in doc["units"]:
             c = u["config"]
             assert c["stage"] == "stage3_recovery" and "hidden_state" not in c["loss"]
             assert c["state_probe"] == d["diagnostics"]["state_probe"]["config"]
-            assert u["initialization"]["recurrent_config"]["text"] == SCH.RECURRENT_CONFIG.read_text()
+            assert u["initialization"]["recurrent_config"]["text"] == SCH.recurrent_config_of(base[arm]).read_text()
             assert c["schedule"]["total_steps"] == 9701 and c["batch"]["blocks_per_step"] == 2
             assert c["batch"]["micro_blocks"] == 1 and c["block_len"] == 8192 and c["seed"] == 20260726
             assert c["loss"]["ce_weight"] == 0.25 and c["loss"]["kd_weight"] == 1.0
             assert doc["derivation_checks"][u["unit"]]["outside_declared"] == []
         assert doc["relay_prefix_root"] == "durable/stage1_depth_recurrence"
         assert "savepoint_copies" not in doc["durability"]
-    ek, em = docs["depth_loop_kept"]["engine_validation"], docs["depth_loop_merged"]["engine_validation"]
-    assert ek["required"] is em["required"] is True and ek["record"] == em["record"]
-    assert ek["mode"] == "run" and em["mode"] == "reuse" and em["from_arm"] == "depth_loop_kept"
-    #: the two conditions differ in the initialization and the arm's names only
-    k, m = docs["depth_loop_kept"]["units"][0], docs["depth_loop_merged"]["units"][0]
+        #: v1-new's measured memory remedy, from the first step, for both (execution only, bound by the plan)
+        assert doc["execution"]["trainer_env"] == {"PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+                                                   "AADISTILL_OPTIMIZER_FOREACH": "0"}
+        assert doc["execution"]["source"]["path"] == "configs/stages/stage-1/depth_recurrence/execution.json"
+        assert "PYTORCH_CUDA_ALLOC_CONF" not in json.dumps(doc["units"][0]["config"])      #: never in the config
+    ek, em = docs["depth_loop_kept"]["engine_validation"], docs["depth_loop_split"]["engine_validation"]
+    #: two schedules: each session runs its own check against its own stock control; D's PASS never stands for M
+    assert ek["required"] is em["required"] is True and ek["mode"] == em["mode"] == "run"
+    assert ek["record"] != em["record"] and "from_arm" not in em
+    assert ek["control_config"] == "configs/stages/stage-1/depth_recurrence/base_config.json"
+    assert em["control_config"] == "configs/stages/stage-1/depth_merge/split_config.json"
+    #: the two conditions differ in the initialization, the structure and the arm's names; the recipe is the same
+    k, m = docs["depth_loop_kept"]["units"][0], docs["depth_loop_split"]["units"][0]
     assert set(differences(k["config"], m["config"])) <= {
         "run_name", "student_path", "out_dir", "lineage.initialization.model_safetensors_sha256",
         "lineage.initialization.provenance.record", "lineage.initialization.provenance.record_sha256"}
-    assert k["initialization"]["recurrent_config"] == m["initialization"]["recurrent_config"]
-    assert k["initialization"]["execution"] == m["initialization"]["execution"]
+    assert k["initialization"]["recurrent_config"]["sha256"] != m["initialization"]["recurrent_config"]["sha256"]
+    assert (k["initialization"]["execution"]["n_parameter_blocks"], m["initialization"]["execution"]["n_parameter_blocks"]) \
+        == (16, 18)
+    assert k["initialization"]["execution"]["n_logical_layers"] == m["initialization"]["execution"]["n_logical_layers"] == 36
+    assert m["bytes"] == {"save_point": 23356911616, "final": 8822853632, "init": 4411426816}
     assert k["initialization"]["artifact_digest"] != m["initialization"]["artifact_digest"]
     with pytest.raises(Exception):
         PL.derive("depth_loop_hidden", ik, root=tmp_path)
@@ -235,19 +276,14 @@ def _plan_for(tmp: Path, arm: str, monkeypatch) -> tuple[Path, dict]:
     if arm == "depth_merge":
         link_into(root, DC.design()["baseline"]["training_plan"]["path"])
         ip = merge_init_record(root)
-    elif arm == "depth_loop_merged":
-        ip, _ = _merged_root(root, monkeypatch)
+    elif arm == "depth_loop_split":
+        ip, _ = _split_root(root)
     else:
         ip, _ = _kept_root(root)
     plan = PL.derive(arm, ip, root=root)
     for u in plan["units"]:
         u["config"]["out_dir"] = str(tmp / "pod" / u["unit"] / "train")
         u["config"]["student_path"] = str(tmp / "pod" / "init" / arm)
-    if arm == "depth_loop_merged":
-        #: the record V2-D's session would leave: made for the KEPT plan, adopted where V2-M's plan looks
-        rec = tmp / "adopted_engine_check.json"            #: as V2-D's real session would have written it
-        rec.write_text(json.dumps(good_record(json.loads(PL.out_path("depth_loop_kept").read_text()))))
-        plan["engine_validation"]["record"] = str(rec)
     p = tmp / f"plan_{arm}.json"
     p.write_text(json.dumps(plan))
     return p, plan
@@ -288,7 +324,8 @@ def _run(tmp: Path, monkeypatch, arm: str, out: Path, resume: Path | None = None
         sp = Path(u["config"]["student_path"])
         sp.mkdir(parents=True, exist_ok=True)
         (sp / "model.safetensors").write_bytes(b"base weights")
-        shutil.copyfile(SCH.BASE_CONFIG, sp / "config.json")
+        shutil.copyfile(SCH.base_config_of(SCH.base_of(arm))[0] if DC.is_recurrent(arm) else SCH.BASE_CONFIG,
+                        sp / "config.json")
         return {"stub": True}
     monkeypatch.setattr(TD, "fetch_init", fetch)
     monkeypatch.setattr(TD, "_sleep", lambda s: None)
@@ -330,7 +367,7 @@ def _run(tmp: Path, monkeypatch, arm: str, out: Path, resume: Path | None = None
             "plan": plan}
 
 
-@pytest.mark.parametrize("arm", ["depth_merge", "depth_loop_kept", "depth_loop_merged"])
+@pytest.mark.parametrize("arm", ["depth_merge", "depth_loop_kept", "depth_loop_split"])
 def test_each_arm_runs_through_the_real_driver_to_a_complete_session_and_a_takeover_does_nothing(tmp_path, monkeypatch,
                                                                                                arm):
     _eval_set_or_skip()
@@ -348,13 +385,13 @@ def test_each_arm_runs_through_the_real_driver_to_a_complete_session_and_a_takeo
     assert got["rc"] == 0 and got["units"]["terminal"] == "ALL_DONE", got["units"].get("error")
     assert got["trained"] == ([20260726, 20260801] if arm == "depth_merge" else [20260726])
     checks = [s for s in got["seen"] if "engine_check" in s]
-    assert len(checks) == (1 if arm == "depth_loop_kept" else 0)
+    assert len(checks) == (1 if DC.is_recurrent(arm) else 0)              #: each loop arm runs its own
     if checks:                         #: before any training, on the staged init
         assert "engine_check" in got["seen"][0] and checks[0]["student_has_weights"]
     assert got["units"]["vllm_plugin_on_pythonpath"] is DC.is_recurrent(arm)   #: a stock Qwen3 arm keeps SOB1's env
     for s in (x for x in got["seen"] if "engine_check" not in x):
         if DC.is_recurrent(arm):
-            assert s["config_json"] == json.loads(SCH.RECURRENT_CONFIG.read_text())
+            assert s["config_json"] == json.loads(SCH.recurrent_config_of(SCH.base_of(arm)).read_text())
             assert s["config_json"]["architectures"] == ["RecurrentDepthForCausalLM"]
             assert s["stage"] == "stage3_recovery"
         else:
@@ -487,11 +524,12 @@ def test_the_rotation_never_leaves_the_relay_without_a_durable_save_point():
             assert "uploaded" in trace[i - 1]["step"] or "removed" in trace[i - 1]["step"]
 
 
-@pytest.mark.parametrize("arm", ["depth_loop_kept", "depth_loop_merged"])
-def test_the_launch_gate_asks_the_relay_for_the_storage_plans_need_margin_included(monkeypatch, arm):
+@pytest.mark.parametrize("arm,first_gib", [("depth_loop_kept", 39.99), ("depth_loop_split", 44.51)])
+def test_the_launch_gate_asks_the_relay_for_the_storage_plans_need_margin_included(monkeypatch, arm, first_gib):
     """The launch gate (`session.relay_room`) and the storage plan share `session.training_relay_need`: a first run
-    needs two overlapping save points + the registered 1 GiB margin (39.99 GiB), so 39.50 GiB of headroom is REFUSED
-    and 40.5 GiB accepted; a takeover holding a valid save point needs its remaining rotation + the same margin."""
+    needs two overlapping save points + the registered 1 GiB margin, at the ARM's own sizes (V2-D 39.99 GiB, V2-M
+    44.51 GiB with v1-new's 18 blocks), so half a GiB less headroom is REFUSED and half a GiB more accepted; a takeover
+    holding a valid save point needs its remaining rotation + the same margin."""
     from types import SimpleNamespace
     import aadistill.runtime.hub_capacity as HC
     from stages.depth_merge import plan as PL
@@ -512,9 +550,9 @@ def test_the_launch_gate_asks_the_relay_for_the_storage_plans_need_margin_includ
     monkeypatch.setattr(HC, "would_accept", lambda repo, sizes, tok: asked.append(sum(sizes)) or SimpleNamespace(
         accepted=sum(sizes) <= room["bytes"], __str__=lambda self: "answer"))
     first = S.training_relay_need(arm, plan, {})
-    assert first["need_gib"] == 39.99 and first["margin_bytes"] == G
+    assert first["need_gib"] == first_gib and first["margin_bytes"] == G
     assert first["need_bytes"] == ST.v2_sequence()["sessions"][arm]["need_bytes"]       #: the plan's own figure
-    for gib, ok in ((39.50, False), (40.5, True)):
+    for gib, ok in ((first_gib - 0.5, False), (first_gib + 0.5, True)):
         room["bytes"] = int(gib * G)
         got, msg = S.relay_room(L.VARIANT, L.LOOP_KIND, arm, {})
         assert got is ok, (gib, msg)
@@ -522,7 +560,7 @@ def test_the_launch_gate_asks_the_relay_for_the_storage_plans_need_margin_includ
     #: a takeover that holds a valid save point: the rest of the rotation + the margin
     state["now"] = {unit: {"save_points": [1104]}}
     take = S.training_relay_need(arm, plan, state["now"])
-    sp = S.checkpoint_bytes()["save_point"]
+    sp = S.checkpoint_bytes(arm=arm)["save_point"]
     assert take["need_bytes"] == sp + G                            #: the next save point beside the held one
     room["bytes"] = take["need_bytes"] - 1
     assert S.relay_room(L.VARIANT, L.LOOP_KIND, arm, {})[0] is False
@@ -547,7 +585,7 @@ def test_a_failed_engine_check_trains_nothing(tmp_path, monkeypatch):
 
 def _plans():
     from stages.depth_merge import plan as PL
-    return {a: json.loads(PL.out_path(a).read_text()) for a in ("depth_loop_kept", "depth_loop_merged")}
+    return {a: json.loads(PL.out_path(a).read_text()) for a in ("depth_loop_kept", "depth_loop_split")}
 
 
 def test_the_engine_gate_reads_each_check_against_the_control_and_needs_the_fault_to_fail():
@@ -602,21 +640,23 @@ def test_a_pass_bound_to_another_model_config_input_threshold_or_code_is_refused
     assert EC.record_problems(good_record(kept), kept, env={**ENV, "vllm": {"vllm": "0.28.0", "torch": "t2"}})
 
 
-def test_one_pass_covers_both_initializations_but_not_another_schedule(tmp_path):
-    """D's and M's weights differ by design: a PASS made on V2-D's init stands for V2-M's plan (same schedule, control,
-    inputs, gate, implementation), while a plan with another schedule is refused."""
+def test_a_pass_stands_only_for_its_own_schedule_and_d_s_never_for_m(tmp_path):
+    """Each arm's record stands for its own plan; V2-D's PASS (16 blocks) is refused for V2-M's plan (18 blocks: another
+    recurrent config, execution and control config) -- the mapping changed, so the reuse premise is gone."""
     from stages.depth_recurrence import engine_check as EC
     plans = _plans()
-    rec = good_record(plans["depth_loop_kept"])
-    assert rec["validated_weights_sha256"]["model.safetensors"] == \
-        plans["depth_loop_kept"]["init_record"]["model_safetensors_sha256"]
-    assert EC.record_problems(rec, plans["depth_loop_merged"], env=ENV) == []
-    assert (plans["depth_loop_kept"]["init_record"]["model_safetensors_sha256"]
-            != plans["depth_loop_merged"]["init_record"]["model_safetensors_sha256"])
-    other = json.loads(json.dumps(plans["depth_loop_merged"]))
+    for arm, plan in plans.items():
+        rec = good_record(plan)
+        assert rec["validated_weights_sha256"]["model.safetensors"] == plan["init_record"]["model_safetensors_sha256"]
+        assert EC.record_problems(rec, plan, env=ENV) == []
+    d_rec = good_record(plans["depth_loop_kept"])
+    bad = EC.record_problems(d_rec, plans["depth_loop_split"], env=ENV)
+    for what in ("source.arm", "binding.recurrent_config_sha256", "binding.execution", "binding.control_config_sha256"):
+        assert any(what in x for x in bad), (what, bad)
+    other = json.loads(json.dumps(plans["depth_loop_kept"]))
     other["units"][0]["initialization"]["recurrent_config"]["sha256"] = "1" * 64
     other["units"][0]["initialization"]["execution"]["layer_to_block"] = list(range(36))
-    assert EC.record_problems(rec, other, env=ENV)
+    assert EC.record_problems(d_rec, other, env=ENV)
     #: a docstring edit leaves the implementation's identity alone; a statement edit does not
     src = REPO / EC.IMPLEMENTATION[0]
     root = tmp_path / "root"
@@ -632,23 +672,25 @@ def test_one_pass_covers_both_initializations_but_not_another_schedule(tmp_path)
 
 
 @pytest.mark.parametrize("why,edit", [
-    ("a missing source", lambda r, P: r.pop("source")),
-    ("another arm's session", lambda r, P: r["source"].update(arm="depth_loop_merged")),
-    ("another unit", lambda r, P: r["source"].update(unit="depth_loop_kept-s20260801")),
-    ("another init record", lambda r, P: r["source"].update(init_record_sha256="0" * 64)),
-    ("another execution", lambda r, P: r["source"].update(execution_digest="0" * 64)),
-    ("M's weights validated, not D's", lambda r, P: r.update(validated_weights_sha256={
-        "model.safetensors": P["depth_loop_merged"]["init_record"]["model_safetensors_sha256"]})),
-    ("no weights recorded", lambda r, P: r.pop("validated_weights_sha256")),
+    ("a missing source", lambda r, P, a: r.pop("source")),
+    ("another arm's session", lambda r, P, a: r["source"].update(
+        arm="depth_loop_split" if a == "depth_loop_kept" else "depth_loop_kept")),
+    ("another unit", lambda r, P, a: r["source"].update(unit=f"{a}-s20260801")),
+    ("another init record", lambda r, P, a: r["source"].update(init_record_sha256="0" * 64)),
+    ("another execution", lambda r, P, a: r["source"].update(execution_digest="0" * 64)),
+    ("the other arm's weights validated", lambda r, P, a: r.update(validated_weights_sha256={
+        "model.safetensors": P["depth_loop_split" if a == "depth_loop_kept" else "depth_loop_kept"]["init_record"]
+        ["model_safetensors_sha256"]})),
+    ("no weights recorded", lambda r, P, a: r.pop("validated_weights_sha256")),
 ])
-def test_a_record_not_made_in_the_registered_v2d_session_on_ds_init_is_refused(why, edit):
+def test_a_record_not_made_in_the_arms_own_session_on_its_init_is_refused(why, edit):
     from stages.depth_recurrence import engine_check as EC
     plans = _plans()
-    for asked in ("depth_loop_kept", "depth_loop_merged"):                 #: the source decides for both uses
-        rec = good_record(plans["depth_loop_kept"])
-        edit(rec, plans)
-        assert EC.source_problems(rec, plans[asked]) and EC.record_problems(rec, plans[asked], env=ENV), (why, asked)
-    assert EC.source_problems(good_record(plans["depth_loop_kept"]), plans["depth_loop_merged"]) == []
+    for arm in plans:
+        rec = good_record(plans[arm])
+        assert EC.source_problems(rec, plans[arm]) == []
+        edit(rec, plans, arm)
+        assert EC.source_problems(rec, plans[arm]) and EC.record_problems(rec, plans[arm], env=ENV), (why, arm)
 
 
 def test_the_inputs_are_the_packs_content_and_the_prompts_are_rebuilt_from_it(tmp_path, monkeypatch):
@@ -656,7 +698,7 @@ def test_the_inputs_are_the_packs_content_and_the_prompts_are_rebuilt_from_it(tm
     from stages.depth_recurrence import engine_check as EC
     plans = _plans()
     rec = good_record(plans["depth_loop_kept"])
-    other = json.loads(json.dumps(plans["depth_loop_merged"]))
+    other = json.loads(json.dumps(plans["depth_loop_kept"]))
     other["units"][0]["data"]["files_sha256"]["blocks.npz"] = "1" * 64          #: same path, other bytes
     assert any("binding.pack" in x for x in EC.record_problems(rec, other, env=ENV))
     #: the pack on disk is re-hashed: a directory with the plan's file names but other bytes is refused
@@ -674,10 +716,10 @@ def test_the_inputs_are_the_packs_content_and_the_prompts_are_rebuilt_from_it(tm
     rec = good_record(plans["depth_loop_kept"])        #: made under the patched probe (its code identity included)
     rec["binding"]["prompts_sha256"] = EC.prompts_digest(seqs)
     assert EC.input_problems(rec, plans["depth_loop_kept"]) == []
-    assert EC.record_problems(rec, plans["depth_loop_merged"], env=ENV, verify_inputs=True) == []   #: D -> M
+    assert EC.record_problems(rec, plans["depth_loop_kept"], env=ENV, verify_inputs=True) == []
     rec["binding"]["prompts_sha256"] = EC.prompts_digest([[1, 2, 3], [4, 5, 7]])
     assert EC.input_problems(rec, plans["depth_loop_kept"])
-    assert EC.record_problems(rec, plans["depth_loop_merged"], env=ENV, verify_inputs=True)
+    assert EC.record_problems(rec, plans["depth_loop_kept"], env=ENV, verify_inputs=True)
 
 
 def test_the_real_pack_rehashes_to_the_plan_and_gives_the_registered_prompts():
@@ -693,9 +735,10 @@ def test_the_real_pack_rehashes_to_the_plan_and_gives_the_registered_prompts():
     assert EC.input_problems(rec, kept) == []
 
 
-def test_adopt_takes_only_the_registered_v2d_record(tmp_path):
+def test_adopt_takes_only_an_arms_own_record(tmp_path, monkeypatch):
     from stages.depth_recurrence import engine_check as EC
     plans = _plans()
+    assert EC.record_path("depth_loop_kept") != EC.record_path("depth_loop_split")
     bad = good_record(plans["depth_loop_kept"])
     bad.pop("source")
     p = tmp_path / "rec.json"
@@ -703,46 +746,77 @@ def test_adopt_takes_only_the_registered_v2d_record(tmp_path):
     out = tmp_path / "adopted.json"
     with pytest.raises(EC.EngineCheckError, match="no source"):
         EC.adopt(p, "depth_loop_kept", dest=out)
-    with pytest.raises(EC.EngineCheckError, match="first loop arm"):
-        EC.adopt(p, "depth_loop_merged", dest=out)
+    d_rec = tmp_path / "d.json"
+    d_rec.write_text(json.dumps(good_record(plans["depth_loop_kept"])))
+    with pytest.raises(EC.EngineCheckError, match="cannot be adopted for depth_loop_split"):
+        EC.adopt(d_rec, "depth_loop_split", dest=out)                     #: D's record is not M's
     assert not out.exists()
+    monkeypatch.setattr(EC, "input_problems", lambda rec, plan, root=None: [])     #: the pack check has its own test
+    got = EC.adopt(d_rec, "depth_loop_kept", dest=out)
+    assert out.read_bytes() == d_rec.read_bytes() and got["arm"] == "depth_loop_kept"
 
 
-def test_v2m_cannot_train_without_a_pass_that_stands_for_its_plan(tmp_path, monkeypatch):
-    """On the dev box: the bound conditions and the launch gate refuse; on the pod: the driver trains nothing."""
+def test_v2m_never_trains_on_v2ds_pass(tmp_path, monkeypatch):
+    """Neither committed plan reuses: the dev box binds no reused record for either arm. A V2-M plan altered to reuse
+    V2-D's adopted PASS -- the old premise -- trains nothing on the pod: the record is bound to another schedule."""
     _eval_set_or_skip()
     from stages.depth_merge import plan as PL
     from stages.depth_merge import session as S
+    from stages.depth_recurrence import engine_check as EC
     from stages.depth_recurrence import launch as L
     from stages.teacher_parent_initialization import relay as R
     from stages.teacher_parent_initialization.tests.test_takeover import FakeRelay
-    merged = json.loads(PL.out_path("depth_loop_merged").read_text())
-    assert merged["engine_validation"]["mode"] == "reuse" and merged["engine_validation"]["from_arm"] == "depth_loop_kept"
-    canon = REPO / merged["engine_validation"]["record"]
-    if not canon.is_file():                                      #: today: V2-D has not run
-        with pytest.raises(S.SE.AuthorizationError, match="does not exist"):
-            L.kind_conditions(L.LOOP_KIND, arm="depth_loop_merged")
-        assert S.engine_validation_problems("depth_loop_merged")
-    assert S.engine_validation_problems("depth_loop_kept") == []        #: V2-D runs its own
+    for arm in ("depth_loop_kept", "depth_loop_split"):
+        assert json.loads(PL.out_path(arm).read_text())["engine_validation"]["mode"] == "run"
+        assert S.engine_validation_problems(arm) == []
+        assert "engine_record_sha256" not in L.kind_conditions(L.LOOP_KIND, arm=arm)
     monkeypatch.setattr(R, "run_online", FakeRelay())
-    for case in ("absent", "bound to another schedule", "incomplete"):
-        sub = tmp_path / case.replace(" ", "_")
-        _, plan = _plan_for(sub, "depth_loop_merged", monkeypatch)
-        rec_p = Path(plan["engine_validation"]["record"])
-        if case == "absent":
-            rec_p.unlink()
-        elif case == "bound to another schedule":
-            rec = json.loads(rec_p.read_text())
-            rec["binding"]["recurrent_config_sha256"] = "1" * 64
-            rec_p.write_text(json.dumps(rec))
-        else:
-            rec = json.loads(rec_p.read_text())
-            rec["metrics"]["vllm_generation"]["recurrent"]["positions"] = 0
-            rec_p.write_text(json.dumps(rec))
-        (sub / "plan_depth_loop_merged.json").write_text(json.dumps(plan))
-        got = _run(sub, monkeypatch, "depth_loop_merged", sub / "a/store/out")
-        assert got["rc"] != 0 and got["trained"] == [] and "no engine validation stands" in got["units"]["error"]["error"]
-        assert "TRAIN_START" not in (sub / "status_depth_loop_merged.log").read_text()
+    _, plan = _plan_for(tmp_path, "depth_loop_split", monkeypatch)
+    rec = tmp_path / "v2d_engine_check.json"
+    rec.write_text(json.dumps(good_record(json.loads(PL.out_path("depth_loop_kept").read_text()))))
+    plan["engine_validation"] = {**plan["engine_validation"], "mode": "reuse", "from_arm": "depth_loop_kept",
+                                 "record": str(rec)}
+    (tmp_path / "plan_depth_loop_split.json").write_text(json.dumps(plan))
+    assert EC.record_problems(json.loads(rec.read_text()), plan, env=ENV)
+    got = _run(tmp_path, monkeypatch, "depth_loop_split", tmp_path / "a/store/out")
+    assert got["rc"] != 0 and got["trained"] == [] and "no engine validation stands" in got["units"]["error"]["error"]
+    assert "TRAIN_START" not in (tmp_path / "status_depth_loop_split.log").read_text()
+
+
+@pytest.mark.parametrize("base,blocks", [("KEPT", 16), ("SPLIT", 18)])
+def test_each_real_schedule_shares_parameters_sums_gradients_and_caches_each_logical_layer(base, blocks):
+    """The two mappings on a tiny recurrent model (the HF implementation, CPU, float64): the parameters are registered
+    once per block, each block's gradient is the sum of its calls' gradients (against independent unrolled copies),
+    the cache holds one entry per LOGICAL layer, and cached decoding equals the no-cache forward."""
+    import sys
+    sys.path.insert(0, str(REPO / "tests/models"))
+    from test_recurrent_depth import ids, recurrent, unrolled_copies
+    sched = SCH.schedule(base=base)["layer_to_block"]
+    m = recurrent(sched=sched)
+    names = [n for n, _ in m.named_parameters()]
+    assert len(names) == len(set(names))
+    assert sorted({int(n.split(".")[2]) for n in names if n.startswith("model.layers.")}) == list(range(blocks))
+    copies = unrolled_copies(m)
+    x = ids(t=7)
+    m.train()
+    copies.train()
+    m(x, labels=x, use_cache=False).loss.backward()
+    copies(x, labels=x, use_cache=False).loss.backward()
+    cp = dict(copies.named_parameters())
+    for n, prm in m.named_parameters():
+        if n.startswith("model.layers."):
+            b = int(n.split(".")[2])
+            want = sum(cp[n.replace(f"layers.{b}.", f"layers.{q}.", 1)].grad for q, bb in enumerate(sched) if bb == b)
+            assert torch.allclose(prm.grad, want, atol=1e-12, rtol=1e-9), n
+    m.eval()
+    with torch.no_grad():
+        y = ids(n=1, t=5)
+        out = m(y, use_cache=True)
+        assert len(out.past_key_values.layers) == 36
+        nxt = out.logits[:, -1].argmax(-1, keepdim=True)
+        step = m(nxt, past_key_values=out.past_key_values, use_cache=True).logits[:, -1]
+        full = m(torch.cat([y, nxt], 1), use_cache=False).logits[:, -1]
+        assert torch.allclose(step, full, atol=1e-10, rtol=1e-9)
 
 
 def test_the_hf_cache_check_passes_the_real_cache_and_fails_the_shared_one_on_a_tiny_model():
@@ -772,16 +846,18 @@ def test_the_interaction_is_formed_item_by_item_and_resampled_with_all_four_reco
     rnd = random.Random(7)
     items = [f"i{j}" for j in range(60)]
     groups = {f"g{j}": items[3 * j:3 * j + 3] for j in range(20)}
-    y = {c: {i: rnd.random() < p for i in items} for c, p in (("V2-D", .3), ("V2-M", .4), ("D", .2), ("M", .1))}
+    y = {c: {i: rnd.random() < p for i in items} for c, p in (("V2-D", .3), ("V2-M", .4), ("D", .2), ("v1-new", .1))}
     row = A.recurrence_modes({"H-T": y}, groups, 1)["H-T"]
     e = lambda a, b: 100 * sum(int(y[a][i]) - int(y[b][i]) for i in items) / len(items)  # noqa: E731
-    assert row["R1"]["estimate_pp"] == round(e("V2-D", "D"), 2) and row["R2"]["estimate_pp"] == round(e("V2-M", "M"), 2)
+    assert row["R1"]["estimate_pp"] == round(e("V2-D", "D"), 2)
+    assert row["R2"]["estimate_pp"] == round(e("V2-M", "v1-new"), 2)
     assert row["R3"]["estimate_pp"] == round(e("V2-M", "V2-D"), 2)
-    assert row["R4"]["estimate_pp"] == round(e("V2-M", "V2-D") - e("M", "D"), 2)
+    assert row["R4"]["estimate_pp"] == round(e("V2-M", "v1-new") - e("V2-D", "D"), 2)
+    assert row["R4"]["estimate_pp"] == round(e("V2-M", "V2-D") - e("v1-new", "D"), 2)        #: the same, item for item
     lo, hi = row["R4"]["ci95_pp"]
     assert lo <= row["R4"]["estimate_pp"] <= hi
     #: recurrence changes nothing in either condition: the interaction is 0 in every resample
-    same = {"V2-D": y["D"], "V2-M": y["M"], "D": y["D"], "M": y["M"]}
+    same = {"V2-D": y["D"], "V2-M": y["v1-new"], "D": y["D"], "v1-new": y["v1-new"]}
     r0 = A.recurrence_modes({"H-T": same}, groups, 1)["H-T"]["R4"]
     assert r0["estimate_pp"] == 0 and r0["ci95_pp"] == [0.0, 0.0]
     #: a condition missing an item: nothing that needs it is computed
@@ -791,28 +867,34 @@ def test_the_interaction_is_formed_item_by_item_and_resampled_with_all_four_reco
     assert "estimate_pp" in rp["R1"] and rp["accuracy_pct"]["V2-M"] is None
 
 
-def test_the_d_and_m_controls_are_the_registered_weights_whatever_path_they_are_read_from(monkeypatch):
-    """The real D and M evidence passes; a replacement that is complete and self-consistent but bound to other weights
-    -- through the default path or an explicit d_out / m_out -- is refused before anything is computed."""
+def test_the_d_and_v1new_controls_are_the_registered_weights_whatever_path_they_are_read_from(monkeypatch):
+    """The real D and v1-new evidence passes (and M's, which v1-new's own comparison reads); a replacement that is
+    complete and self-consistent but bound to other weights -- through the default path or an explicit d_out -- is
+    refused before anything is computed."""
     _eval_set_or_skip()
     from stages.depth_merge import analysis as A
     reg = A.registered_controls()
     assert reg["D"]["final_sha256"].startswith("5635c33e") and reg["M"]["final_sha256"].startswith("ed0ee3e1")
-    real = {c: A.unit_sets_complete(o, reg[c]["arm"], 20260726)
-            for c, o in (("D", DC.sob1_depth_evidence()), ("M", DC.merged_control_evidence()))}
-    assert A.control_problems("D", real["D"]) == [] and A.control_problems("M", real["M"]) == []
+    assert reg["v1-new"]["final_sha256"].startswith("2ffba057")
+    assert A.CONDITIONS == {"V2-D": "depth_loop_kept", "V2-M": "depth_loop_split", "D": "depth_only",
+                            "v1-new": "depth_merge_split"}
+    srcs = (("D", DC.sob1_depth_evidence()), ("M", DC.merged_control_evidence()), ("v1-new", DC.split_control_evidence()))
+    if not all(Path(o).is_dir() for _, o in srcs):
+        pytest.skip("the controls' secured evidence is not on this machine")
+    real = {c: A.unit_sets_complete(o, reg[c]["arm"], 20260726) for c, o in srcs}
+    assert all(A.control_problems(c, real[c]) == [] for c in real)
     other = {**real["D"], "final_sha256": "e4159f1f" + "0" * 56,               #: SOB1 depth's seed-2 final, say
              "set_weights_sha256": {m: "e4159f1f" + "0" * 56 for m in A.MODES}}
     assert len(A.control_problems("D", other)) == 3
-    half = {**real["M"], "set_weights_sha256": {**real["M"]["set_weights_sha256"], "H-N": "1" * 64}}
-    assert A.control_problems("M", half) and "H-N" in A.control_problems("M", half)[0]
+    half = {**real["v1-new"], "set_weights_sha256": {**real["v1-new"]["set_weights_sha256"], "H-N": "1" * 64}}
+    assert A.control_problems("v1-new", half) and "H-N" in A.control_problems("v1-new", half)[0]
     real_usc = A.unit_sets_complete
     monkeypatch.setattr(A, "unit_sets_complete", lambda out, arm, seed: (
         other if arm == DC.SOB1_DEPTH else real_usc(out, arm, seed)))
     with pytest.raises(SystemExit, match="the D control"):
-        A.recurrence(Path("/nonexistent/kept"), Path("/nonexistent/merged"), d_out=Path("/elsewhere/depth_only_copy"))
+        A.recurrence(Path("/nonexistent/kept"), Path("/nonexistent/split"), d_out=Path("/elsewhere/depth_only_copy"))
     with pytest.raises(SystemExit, match="the D control"):
-        A.recurrence(Path("/nonexistent/kept"), Path("/nonexistent/merged"))
+        A.recurrence(Path("/nonexistent/kept"), Path("/nonexistent/split"))
 
 
 def test_a_recurrent_config_that_does_not_hash_to_the_plans_is_refused(tmp_path):

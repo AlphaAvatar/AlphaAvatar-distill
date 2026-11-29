@@ -96,10 +96,16 @@ def test_a_closed_session_the_provider_has_not_posted_is_still_counted(tmp_path,
     (d / "runtime").mkdir()
     (d / "runtime/session.json").write_text(json.dumps({"pod_id": "newpod", "provider_resource_created": True}))
     live = HG.live_position(tmp_path, snapshot=SNAP)
-    assert live["unposted_sessions"] == [{"run_id": "h1pa_closed", "pod_id": "newpod", "usd": 16.5}]
+    assert live["unposted_sessions"] == [{"run_id": "h1pa_closed", "pod_id": "newpod", "usd": 16.5,
+                                          "recorded_usd": 16.5, "posted_usd": 0.0}]
     assert live["committed_usd"] == pytest.approx(680.67 + 16.5)
+    #: partly posted (2026-11-29): the unposted tail is still owed, the bill is not counted twice
     posted = snap()
     posted["pods"].append({"amount": 16.4, "podId": "newpod"})
+    part = HG.live_position(tmp_path, snapshot=posted)
+    assert [u["usd"] for u in part["unposted_sessions"]] == [pytest.approx(0.1)]
+    assert part["committed_usd"] == pytest.approx(680.67 + 16.5)
+    posted["pods"][-1]["amount"] = 16.5                                  #: posted in full: nothing more owed
     assert HG.live_position(tmp_path, snapshot=posted)["unposted_sessions"] == []
 
 
