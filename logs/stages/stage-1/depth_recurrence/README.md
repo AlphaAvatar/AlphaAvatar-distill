@@ -6,11 +6,12 @@ Everything this experiment produced, in one place.
 | --- | --- |
 | [`inits/`](inits/) | material |
 | [`plans/`](plans/) | protocol, preregistration, pricing — what was registered before running |
-| runs | registered from components; see the index |
+| [`storage/`](storage/) | material |
+| [`runs/`](runs/) | one directory per execution attempt |
 
 ## Runs
 
-* none recorded
+* [`dmr1_loop_train_20261129_130930`](runs/dmr1_loop_train_20261129_130930/)
 
 Canonical list, always the index rather than this file.
 Nothing here authorizes anything.

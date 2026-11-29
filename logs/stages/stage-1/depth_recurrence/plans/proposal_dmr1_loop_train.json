@@ -4,7 +4,7 @@
  "status": "proposed",
  "kind": "dmr1_loop_train",
  "recorded_utc": "2026-11-29",
- "design_sha256": "14f6d8b99f8721692f581783f8d1f618b6721b999a16d2b9a047e3dc7a09e0a9",
+ "design_sha256": "6456835a16e6be62d8a23e0cc2dd90b41ea98380ca19b81d36cbee4618d108f4",
  "scope": "DMR1 variant 2 as revised 2026-11-29: depth_loop_kept (V2-D, SOB1's 16 blocks) and depth_loop_split (V2-M, v1-new's 18 blocks), seed 20260726 each, one session per arm, each running its own engine validation before training",
  "ceiling_usd": 113.7,
  "teardown_reserve_usd": 1.0,

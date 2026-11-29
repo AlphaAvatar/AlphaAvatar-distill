@@ -1,0 +1,21 @@
+{
+ "model": "/workspace/aad/artifacts/audit/dmr1_depth_recurrence/dmr1_loop_train_20261129_130930/engine_check/control",
+ "device": "cuda",
+ "load_seconds": 3.6,
+ "hf_cache": {
+  "positions": 256,
+  "top1_agreement": 0.93359375,
+  "mean_abs_dlogp": 0.06391055136919022,
+  "max_abs_dlogp": 0.349337100982666,
+  "cache_entries": 16,
+  "logical_layers": 16
+ },
+ "vllm_rescore": {
+  "positions": 256,
+  "top1_agreement": 0.98046875,
+  "mean_abs_dlogp": 0.03320239453849924,
+  "max_abs_dlogp": 0.29224157333374023
+ },
+ "peak_allocated_gib": 5.08,
+ "seconds": 7.7
+}

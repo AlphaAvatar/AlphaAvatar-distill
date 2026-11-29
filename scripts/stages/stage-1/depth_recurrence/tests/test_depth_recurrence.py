@@ -55,8 +55,8 @@ def good_record(plan: dict, env: dict = ENV, **edit) -> dict:
     ex = plan["units"][0]["initialization"]["execution"]
     ok = {"positions": n, "top1_agreement": 0.99, "mean_abs_dlogp": 0.01, "max_abs_dlogp": 0.2}
     m = {"hf_cache": {"recurrent": {**ok, "cache_entries": ex["n_logical_layers"], "logical_layers": ex["n_logical_layers"]},
-                      "control": {**ok, "cache_entries": ex["n_parameter_blocks"],
-                                  "logical_layers": ex["n_parameter_blocks"]},
+                      "control": {**ok, "cache_entries": ex["n_logical_layers"],         #: the unrolled control
+                                  "logical_layers": ex["n_logical_layers"]},
                       "shared_cache_fault": {**ok, "top1_agreement": 0.31, "mean_abs_dlogp": 2.4,
                                              "cache_entries": ex["n_logical_layers"],
                                              "logical_layers": ex["n_logical_layers"]}},
@@ -72,7 +72,7 @@ def good_record(plan: dict, env: dict = ENV, **edit) -> dict:
         for k in keys[:-1]:
             node = node[k]
         node[keys[-1]] = v
-    ll = {"recurrent": ex["n_logical_layers"], "control": ex["n_parameter_blocks"]}
+    ll = {"recurrent": ex["n_logical_layers"], "control": ex["n_logical_layers"]}
     src = EC.registered_source(plan)
     return {"schema": EC.SCHEMA, "arm": src["arm"], "source": src,
             "binding": {**EC.expected_binding(plan), "environment": env, "prompts_sha256": "p" * 64},
@@ -248,8 +248,11 @@ def test_the_loop_arms_plans_differ_from_sob1s_depth_unit_only_where_declared_an
     #: two schedules: each session runs its own check against its own stock control; D's PASS never stands for M
     assert ek["required"] is em["required"] is True and ek["mode"] == em["mode"] == "run"
     assert ek["record"] != em["record"] and "from_arm" not in em
-    assert ek["control_config"] == "configs/stages/stage-1/depth_recurrence/base_config.json"
-    assert em["control_config"] == "configs/stages/stage-1/depth_merge/split_config.json"
+    assert ek["control"] == em["control"] and ek["control"].startswith("unrolled")
+    from stages.depth_recurrence import engine_check as EC
+    #: both unroll to a stock Qwen3 of 36 layers of the same geometry (the same config); their weights differ
+    assert EC.unrolled_config_text(docs["depth_loop_kept"]) == EC.unrolled_config_text(docs["depth_loop_split"])
+    assert json.loads(EC.unrolled_config_text(docs["depth_loop_kept"]))["num_hidden_layers"] == 36
     #: the two conditions differ in the initialization, the structure and the arm's names; the recipe is the same
     k, m = docs["depth_loop_kept"]["units"][0], docs["depth_loop_split"]["units"][0]
     assert set(differences(k["config"], m["config"])) <= {
@@ -673,6 +676,35 @@ def test_a_pass_bound_to_another_model_config_input_threshold_or_code_is_refused
     assert EC.record_problems(good_record(kept), kept, env={**ENV, "vllm": {"vllm": "0.28.0", "torch": "t2"}})
 
 
+def test_the_control_is_the_recurrent_model_unrolled_and_computes_the_same_logits(tmp_path):
+    """The control (2026-11-29, after V2-D's first session): the staged weights unrolled into a stock Qwen3 of the
+    logical layers. In float32 on the CPU it gives the recurrent model's logits, with its own cache entry per layer;
+    its config is the plan's recurrent config as a stock Qwen3."""
+    import sys
+    sys.path.insert(0, str(REPO / "tests/models"))
+    from test_recurrent_depth import SCHED, ids, recurrent
+    from transformers import Qwen3ForCausalLM
+    from stages.depth_recurrence import engine_check as EC
+    m = recurrent(sched=SCHED, dtype=torch.float32)
+    src = tmp_path / "student"
+    m.save_pretrained(src)
+    plan = {"units": [{"initialization": {"recurrent_config": {"text": (src / "config.json").read_text()},
+                                          "execution": {"layer_to_block": SCHED}}}]}
+    d = EC.unrolled_dir(src, tmp_path / "work", plan)
+    cfg = json.loads((d / "config.json").read_text())
+    assert cfg["model_type"] == "qwen3" and cfg["architectures"] == ["Qwen3ForCausalLM"]
+    assert cfg["num_hidden_layers"] == len(SCHED) and "layer_to_block" not in cfg
+    u = Qwen3ForCausalLM.from_pretrained(d, dtype=torch.float32).eval()
+    x = ids(t=9)
+    with torch.no_grad():
+        a, b = m(x, use_cache=False).logits, u(x, use_cache=False).logits
+        assert torch.allclose(a, b, atol=1e-5, rtol=1e-5)
+        assert len(u(x, use_cache=True).past_key_values.layers) == len(SCHED)
+    #: the layers are independent copies, not one module: the unrolled model has a parameter set per logical layer
+    assert len([n for n, _ in u.named_parameters() if n.startswith("model.layers.")]) == \
+        len(SCHED) / (max(SCHED) + 1) * len([n for n, _ in m.named_parameters() if n.startswith("model.layers.")])
+
+
 def test_the_engine_check_loads_at_the_formal_evaluations_context_and_refuses_another():
     """The maintainer's 2026-11-29 fix: the vLLM probes load at the plan's formal evaluation context (8,192 through the
     runners' resolve_context), not a fixed 1,024; the plan states it, the record binds it, and an engine that ran at
@@ -695,7 +727,7 @@ def test_the_engine_check_loads_at_the_formal_evaluations_context_and_refuses_an
 
 def test_a_pass_stands_only_for_its_own_schedule_and_d_s_never_for_m(tmp_path):
     """Each arm's record stands for its own plan; V2-D's PASS (16 blocks) is refused for V2-M's plan (18 blocks: another
-    recurrent config, execution and control config) -- the mapping changed, so the reuse premise is gone."""
+    recurrent config, execution, source and validated weights) -- the mapping changed, so the reuse premise is gone."""
     from stages.depth_recurrence import engine_check as EC
     plans = _plans()
     for arm, plan in plans.items():
@@ -704,7 +736,7 @@ def test_a_pass_stands_only_for_its_own_schedule_and_d_s_never_for_m(tmp_path):
         assert EC.record_problems(rec, plan, env=ENV) == []
     d_rec = good_record(plans["depth_loop_kept"])
     bad = EC.record_problems(d_rec, plans["depth_loop_split"], env=ENV)
-    for what in ("source.arm", "binding.recurrent_config_sha256", "binding.execution", "binding.control_config_sha256"):
+    for what in ("source.arm", "binding.recurrent_config_sha256", "binding.execution", "validated"):
         assert any(what in x for x in bad), (what, bad)
     other = json.loads(json.dumps(plans["depth_loop_kept"]))
     other["units"][0]["initialization"]["recurrent_config"]["sha256"] = "1" * 64

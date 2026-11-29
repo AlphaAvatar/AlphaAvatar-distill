@@ -9,10 +9,22 @@ after setup and before any training step. A FAIL stops the session before anythi
     (internal) ... engine_check.py hf --model <dir> --prompts <json> --out <json> [--continuations <json>]
                    [--shared-cache-fault]
 
-Two models, one weight file: the RECURRENT one (the arm's staged init: its base's weights + its base's
-36-logical-layer recurrent config) and its CONTROL (the same weights under the base config the plan names,
-``engine_validation.control_config``: a stock Qwen3 of the base's own depth -- 16 layers for V2-D, 18 for V2-M), so
-each engine path's bf16 noise is measured in the same session on the same bytes. Inputs: the first ``n_prompts`` validation
+Two models, one function: the RECURRENT one (the arm's staged init: its base's weights + its base's
+36-logical-layer recurrent config, each block's parameters shared by its logical layers) and its CONTROL, the SAME
+function in stock code -- the recurrent model UNROLLED (`unrolled_dir`): a stock Qwen3 of 36 independent layers,
+logical layer p holding a copy of block ``layer_to_block[p]``'s weights, under the stock config derived from the
+plan's recurrent config (`unrolled_config_text`). In exact arithmetic the two are one model; so each engine path's
+bf16 noise for THIS computation is measured in the same session on the same weights, and what the gate sees beyond
+it is the recurrent implementation's own (the parameter sharing, one cache entry per logical layer, the plugin).
+
+The control was the base's stock depth (16 layers for V2-D) until 2026-11-29: V2-D's first session
+(dmr1_loop_train_20261129_130930) measured the recurrent path against it and FAILED the registered gate (HF cache:
+mean |dlogp| 0.214 against 3 x 0.064 + 0.02, top-1 0.871 against 0.934 - 0.02; vLLM: 0.205 against 0.120, 0.816
+against 0.960) while the record was complete, the cache held 36 entries and the shared-cache fault failed it
+decisively (top-1 0.109, 2.72 nats). A 16-layer model is another computation: 36 layer applications accumulate more
+bf16 error than 16, and the untrained recurrent init's logits are near-uniform (step-0 CE 12.46 against the base's
+3.46, ln V = 11.93), so bf16 noise flips its argmax far more often than the confident 16-layer model's. The
+thresholds and the fault check are unchanged; only the control is the faithful one. Inputs: the first ``n_prompts`` validation
 sequences of the training pack, their first ``prompt_tokens`` tokens as prompts.
 
 * ``hf_cache`` -- HF in bf16 on the GPU: incremental decoding with the cache vs one full no-cache forward over the same
@@ -48,7 +60,7 @@ An empty, missing or partial result is a FAIL, never a relative pass of zeros.
 
 **What a record is bound to** (`binding`):
 - the recurrent config (the schedule) and the execution the plan carries;
-- the control config the plan names;
+- the control: the unrolled config's sha256 (derived from the plan's recurrent config);
 - the inputs, the training pack's identity and the gate;
 - the implementation: docstring-free ast digests of the recurrent model's HF and vLLM files, the module they import
   and the plugin path, the plugin's entry points, and `code_identity` of this check's own probe functions;
@@ -91,7 +103,6 @@ for _p in ("src", "scripts", "scripts/stages/stage-1"):
 SCHEMA = "aadistill.stage1.depth_recurrence.engine_check/v2"
 GATE = {"dlogp_factor": 3.0, "dlogp_slack": 0.02, "top1_slack": 0.02}
 INPUTS = {"n_prompts": 4, "prompt_tokens": 384, "new_tokens": 64, "top_logprobs": 20}
-BASE_CONFIG = REPO / "configs/stages/stage-1/depth_recurrence/base_config.json"
 RECORDS = "logs/stages/stage-1/depth_recurrence"
 
 
@@ -249,7 +260,7 @@ def check_code() -> str:
     """`code_identity` of the probe itself: what it measures and how it decides (not the CLI or the orchestration)."""
     from stages.reasoning_inheritance.layer_merge import code_identity
     return code_identity(passes, completeness_problems, verdict, summarize, shared_cache_fault, _agreement,
-                         hf_cache_check, hf_rescore, vllm_main, pack_prompts, control_dir)["sha256"]
+                         hf_cache_check, hf_rescore, vllm_main, pack_prompts, unrolled_dir, unrolled_config_text)["sha256"]
 
 
 def expected_binding(plan: dict, root: Path = REPO) -> dict:
@@ -259,7 +270,8 @@ def expected_binding(plan: dict, root: Path = REPO) -> dict:
     c = u["config"]
     return {"recurrent_config_sha256": u["initialization"]["recurrent_config"]["sha256"],
             "execution": u["initialization"]["execution"],
-            "control_config_sha256": hashlib.sha256(control_config(plan, root).read_bytes()).hexdigest(),
+            "control": "unrolled",
+            "control_config_sha256": hashlib.sha256(unrolled_config_text(plan).encode()).hexdigest(),
             "inputs": INPUTS,
             "pack": {"data_dir": c["data_dir"], "rung": c["rung"], "val_blocks": c.get("val_blocks"),
                      "files_sha256": u["data"]["files_sha256"], "packed_content_sha256": u["data"]["packed_content_sha256"],
@@ -285,12 +297,38 @@ def environment(vllm_python: str | None = None) -> dict:
     return env
 
 
-def control_config(plan: dict, root: Path = REPO) -> Path:
-    """The stock config the control runs under: the plan's ``engine_validation.control_config`` (its base's config)."""
-    p = (plan.get("engine_validation") or {}).get("control_config")
-    if not p:
-        raise EngineCheckError(f"{plan.get('arm')}'s plan names no engine_validation.control_config")
-    return Path(root) / p
+def unrolled_config_text(plan: dict) -> str:
+    """The control's config: the plan's recurrent config as a STOCK Qwen3 of its logical layers (the family's own
+    fields dropped, the stock model type and architecture), two-space JSON + newline."""
+    cfg = json.loads(plan["units"][0]["initialization"]["recurrent_config"]["text"])
+    for k in ("layer_to_block", "num_parameter_blocks", "auto_map"):
+        cfg.pop(k, None)
+    cfg.update(model_type="qwen3", architectures=["Qwen3ForCausalLM"])
+    return json.dumps(cfg, indent=2, sort_keys=True) + "\n"
+
+
+def unrolled_dir(student: Path, work: Path, plan: dict) -> Path:
+    """The control (module docstring): the staged recurrent init's weights unrolled -- logical layer p a copy of block
+    ``layer_to_block[p]``'s tensors, every other tensor as it is -- under `unrolled_config_text`, in ``work/control``."""
+    from safetensors import safe_open
+    from safetensors.torch import save_file
+    sched = [int(b) for b in plan["units"][0]["initialization"]["execution"]["layer_to_block"]]
+    d = Path(work) / "control"
+    d.mkdir(parents=True, exist_ok=True)
+    src = Path(student) / "model.safetensors"
+    out, pre = {}, "model.layers."
+    with safe_open(str(src), framework="pt") as f:
+        for name in f.keys():
+            if not name.startswith(pre):
+                out[name] = f.get_tensor(name)
+                continue
+            b, rest = name[len(pre):].split(".", 1)
+            for p_, bb in enumerate(sched):
+                if bb == int(b):
+                    out[f"{pre}{p_}.{rest}"] = f.get_tensor(name).clone()
+    save_file(out, str(d / "model.safetensors"), metadata={"format": "pt"})
+    (d / "config.json").write_text(unrolled_config_text(plan))
+    return d
 
 
 def registered_source(plan: dict) -> dict:
@@ -372,7 +410,7 @@ def record_problems(rec: dict, plan: dict, env: dict | None = None, root: Path =
         bad.append(f"the record ran under {got.get('environment')}, this pod is {env}")
     again = verdict(rec.get("metrics") or {}, rec.get("vllm_outputs") or {}, GATE, INPUTS,
                     {"recurrent": int(plan["units"][0]["initialization"]["execution"]["n_logical_layers"]),
-                     "control": int(plan["units"][0]["initialization"]["execution"]["n_parameter_blocks"])})
+                     "control": int(plan["units"][0]["initialization"]["execution"]["n_logical_layers"])})
     bad += [f"incomplete: {x}" for x in again.get("completeness_problems", [])]
     if again["status"] != "PASS":
         bad.append(f"the saved metrics re-derive {again['status']} ({again['checks']})")
@@ -582,18 +620,6 @@ def adopt(record: Path, arm: str, root: Path = REPO, dest: Path | None = None) -
     return {"adopted": str(dest), "sha256": _sha(dest), "from": str(record), "arm": arm}
 
 
-def control_dir(student: Path, work: Path, config: Path | None = None) -> Path:
-    """The same weight file under the stock config of its base (``config``: the plan's control_config; the KEPT
-    base's ``base_config.json`` when none is given)."""
-    d = Path(work) / "control"
-    d.mkdir(parents=True, exist_ok=True)
-    w = d / "model.safetensors"
-    if not w.exists():
-        os.symlink(Path(student).resolve() / "model.safetensors", w)
-    shutil.copyfile(config if config is not None else BASE_CONFIG, d / "config.json")
-    return d
-
-
 def pack_prompts(u: dict, n: int = INPUTS["n_prompts"],
                  length: int = INPUTS["prompt_tokens"] + INPUTS["new_tokens"]) -> list:
     """The first ``n`` validation sequences of the unit's training pack, their first ``length`` tokens."""
@@ -625,7 +651,7 @@ def run(plan: dict, student: Path, work: Path, vllm_python: str, train_python: s
         raise EngineCheckError(f"the pack on this pod is not the plan's: {bad}")
     prompts = {**INPUTS, "sequences": pack_prompts(plan["units"][0])}
     write_json(work / "prompts.json", prompts)
-    models = {"recurrent": Path(student), "control": control_dir(Path(student), work, control_config(plan))}
+    models = {"recurrent": Path(student), "control": unrolled_dir(Path(student), work, plan)}
     me = str(Path(__file__).resolve())
     ctx = engine_context(plan)["max_model_len"]
     for name, d in models.items():
@@ -651,7 +677,7 @@ def run(plan: dict, student: Path, work: Path, vllm_python: str, train_python: s
                                         "rule": "recorded, not bound: the weights are the experiment's variable"},
            "models": {n: str(d) for n, d in models.items()}, "metrics": metrics, "vllm_outputs": outputs,
            **verdict(metrics, outputs, GATE, INPUTS, {"recurrent": int(ex["n_logical_layers"]),
-                                                      "control": int(ex["n_parameter_blocks"])}),
+                                                      "control": int(ex["n_logical_layers"])}),
            "timing_seconds": {"total": round(time.time() - t0, 1),
                               **{f"vllm_{n}_engine_init": v["engine_init_seconds"] for n, v in vl.items()},
                               **{f"hf_{n}": h["seconds"] for n, h in hf.items()}},

@@ -88,8 +88,8 @@ def seeds_of(d: dict, arm: str) -> list[int]:
 def engine_validation(d: dict, arm: str) -> dict | None:
     """The design's engine validation as each loop arm's plan binds it (None for a stock arm). An arm RUNS it in its
     own session (``mode: run``; its PASS may be adopted at its own record path) unless an EARLIER loop arm of the
-    unit order executes the SAME schedule -- the same recurrent config, so the same layer_to_block -- and the same
-    control config: then it REUSES that arm's adopted record (``mode: reuse``) and may train only when the record
+    unit order executes the SAME schedule -- the same recurrent config, so the same layer_to_block and the same
+    unrolled control: then it REUSES that arm's adopted record (``mode: reuse``) and may train only when the record
     stands for ITS plan (`engine_check.record_problems`: the same schedule, control, inputs, gate and implementation,
     re-derived; on a pod, the same environment). A schedule of other blocks is never covered by another arm's PASS."""
     from stages.depth_recurrence import engine_check as EC
@@ -97,13 +97,12 @@ def engine_validation(d: dict, arm: str) -> dict | None:
     ev = d.get("engine_validation")
     if not ev or not DC.is_recurrent(arm):
         return None
-    base = SCH.base_of(arm, d)
-
-    def ident(a: str) -> tuple:
-        b = SCH.base_of(a, d)
-        return (d["schedules"][SCH.SCHEDULE_OF[b]]["config"]["path"], d["schedules"][SCH.SCHEDULE_OF[b]]["base_config"]["path"])
+    def ident(a: str) -> str:
+        #: the control is the recurrent model's unrolled stock equivalent, so the recurrent config decides both
+        return d["schedules"][SCH.SCHEDULE_OF[SCH.base_of(a, d)]]["config"]["path"]
     common = {"required": True, "script": ev["script"], "gate": ev["gate"], "inputs": ev["inputs"],
-              "control_config": d["schedules"][SCH.SCHEDULE_OF[base]]["base_config"]["path"]}
+              "control": ("unrolled: the same weights as a stock Qwen3 of the plan's logical layers, block "
+                          "layer_to_block[p]'s copy at layer p (engine_check.unrolled_dir / unrolled_config_text)")}
     order = d["training"]["unit_order"]["arms"]
     earlier = [a for a in order[:order.index(arm)] if ident(a) == ident(arm)] if arm in order else []
     if earlier:

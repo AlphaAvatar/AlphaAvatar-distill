@@ -184,7 +184,7 @@
   "depth_loop_kept": {
    "arm": "depth_loop_kept",
    "plan": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_kept.json",
-   "plan_sha256": "22f48e2ac6a24c866003da980224fc897cd7432997677458fcd687e181fa99bb",
+   "plan_sha256": "2570be8ce83d4c7224d6545380cb516df81a0fb565917357e68037ac2af22226",
    "init_record_sha256": "5f29f991dcdf79991eb345c42b178d913ac6e399c02ec721d6b4e4b62db190c7",
    "unit_order": [
     "depth_loop_kept-s20260726"
@@ -197,6 +197,24 @@
   "path": "logs/stages/stage-1/depth_recurrence/plans/proposal_dmr1_loop_train.json",
   "sha256": "165024cbce90fcce783856f23bc0563ab61db001ebd188bbf76197a836bfae5f"
  },
- "study_identity_sha256": "90c6bcf684d67a93b9b02f1749f431851c5f4610830a7c5c1c2e0cf7b3de6361",
- "granted_at_commit": "5fbdd7f561728d4b1cba49e62b8c1fe7ec66931a"
+ "study_identity_sha256": "e823f6bfab7b9f6e31c6a23f4b48aaa1d9ed118500c97b1b5b17916ba6f278a2",
+ "granted_at_commit": "5fbdd7f561728d4b1cba49e62b8c1fe7ec66931a",
+ "amendments": [
+  {
+   "utc": "2026-11-29T13:32:26+00:00",
+   "by": "the agent, as an engineering repair inside the grant (AGENTS.md P12.1; the maintainer's 2026-11-29 brief: \u300c\u666e\u901a\u5b9e\u73b0\u3001\u4f9d\u8d56\u6216\u6267\u884c\u6545\u969c\uff0c\u8bf7\u5728\u6388\u6743\u8303\u56f4\u5185\u81ea\u4e3b\u4fee\u590d\u5e76\u7ee7\u7eed\u300d)",
+   "why": "attempt 1 (dmr1_loop_train_20261129_130930, $0.269, nothing trained) failed its engine validation against a control that was another computation (the 16-layer stock depth); the engine check's control is now the recurrent model unrolled into a stock Qwen3 of its 36 logical layers (engine_check.unrolled_dir), the gate's thresholds and fault check unchanged. The design (engine_validation.models.control, control_revised_2026_11_29) and V2-D's plan (engine_validation.control, design_sha256) changed with it",
+   "changed": {
+    "study_identity_sha256": [
+     "90c6bcf684d67a93b9b02f1749f431851c5f4610830a7c5c1c2e0cf7b3de6361",
+     "e823f6bfab7b9f6e31c6a23f4b48aaa1d9ed118500c97b1b5b17916ba6f278a2"
+    ],
+    "bound.depth_loop_kept.plan_sha256": [
+     "22f48e2ac6a24c866003da980224fc897cd7432997677458fcd687e181fa99bb",
+     "2570be8ce83d4c7224d6545380cb516df81a0fb565917357e68037ac2af22226"
+    ]
+   },
+   "unchanged": "the arm, the seed, the init record (5f29f991...), D's untrained weights, the schedule, the recipe, data, steps and evaluation protocol, the ceiling, the per-session cap and the reserve"
+  }
+ ]
 }

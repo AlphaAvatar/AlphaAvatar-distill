@@ -1,0 +1,291 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.engine_check/v2",
+ "utc": "2026-11-29T13:23:13Z",
+ "inputs": {
+  "n_prompts": 4,
+  "prompt_tokens": 384,
+  "new_tokens": 64,
+  "top_logprobs": 20
+ },
+ "binding": {
+  "recurrent_config_sha256": "3b8c0a8a6f5552c20246256a52f10ea14bfd53d736393d02ab5fb4dff630636c",
+  "execution": {
+   "layer_to_block": [
+    0,
+    1,
+    1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    5,
+    5,
+    6,
+    6,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    8,
+    9,
+    9,
+    9,
+    10,
+    11,
+    12,
+    12,
+    12,
+    12,
+    12,
+    13,
+    13,
+    14,
+    14,
+    14,
+    15,
+    15
+   ],
+   "root_layer_of_layer": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35
+   ],
+   "n_logical_layers": 36,
+   "n_parameter_blocks": 16
+  },
+  "control_config_sha256": "191c51bba334acefae547b6f563f8229f6ca6b55ece3ff6d89b5e22807d9f019",
+  "inputs": {
+   "n_prompts": 4,
+   "prompt_tokens": 384,
+   "new_tokens": 64,
+   "top_logprobs": 20
+  },
+  "pack": {
+   "data_dir": "artifacts/stages/stage-2/teacher_modes/packs_6cat/A-MIX-6cat-sr",
+   "rung": 11862564,
+   "val_blocks": 64,
+   "files_sha256": {
+    "blocks.npz": "4c794692a1d6072ced81c2192aa3493b14dab9a6904132a44645c93107cdbfee",
+    "ladder.json": "aaa6fcb0b708f7665c4e7b4f9c8fe94666f024425075984ecf90250b735d0519",
+    "audit.jsonl": "63ad3c7fbc8dd2ca2ee4992565f4f85f79184487dea15c512f41a9d40fb0b598"
+   },
+   "packed_content_sha256": "9cbb502b270bb1d4da67f2a58538826fdee650e0c8547045809ea03da80b5206",
+   "data_manifest_sha256": "cd4375785428399831204f562cc1cfef0d6d7b366557b496afc248f0e4da46fd",
+   "documents_sha256": "20b67f90a542e68d6210b554babcb94eae141c848a85d4e4234f961ba2f13c78"
+  },
+  "gate": {
+   "dlogp_factor": 3.0,
+   "dlogp_slack": 0.02,
+   "top1_slack": 0.02
+  },
+  "engine_context": {
+   "max_model_len": 8192,
+   "context_source": "trained_block_len",
+   "trained_context": 8192,
+   "from": "plan.evaluation_protocol.context.tokens (uncapped_eval.resolve_context)",
+   "inputs_positions": 448
+  },
+  "implementation": {
+   "src/aadistill/initialization/adapters/recurrent_depth.py": "b546b5b552a3cefc70ab05524bb85c2951ba0b85d35a0aee35de0e69cd056cdd",
+   "src/aadistill/initialization/adapters/recurrent_depth_vllm.py": "3c245ef1ab4f98fa308ce459fc9eb60d07bbc7d520c98e0c1e7eaa22a372ff4c",
+   "src/aadistill/initialization/adapters/projected_residual_vllm.py": "c99a1eb2f538684ef4b0f5faaed50df93f14485b36a2081389f88157f20fca27",
+   "scripts/shared/rollout/vllm_plugin_path.py": "81b07941ecc7ee142dfcd7c2f237563e12c08cbf22b7c177257c28bd027b2b78",
+   "scripts/shared/rollout/vllm_plugin/aadistill_vllm_plugin-1.0.dist-info/entry_points.txt": "544050fdcc1744e874a51454a3a192329db732f5e81b00eebb79d23c2be08920"
+  },
+  "check_code": "de2e8a939cb226dcdcf2f5a999017dc76309416ada03e50e0843f17ce71aa96f",
+  "environment": {
+   "train": {
+    "torch": "2.11.0+cu128",
+    "transformers": "5.13.1",
+    "cuda": "12.8",
+    "gpu": "NVIDIA L40S"
+   },
+   "vllm": {
+    "vllm": "0.27.1",
+    "torch": "2.13.0+cu130"
+   }
+  },
+  "prompts_sha256": "99c983a0b1ec9bdd1f5b6030fd8fa95c630959a7b557cba561b6e4756f6f4e57"
+ },
+ "arm": "depth_loop_kept",
+ "source": {
+  "arm": "depth_loop_kept",
+  "unit": "depth_loop_kept-s20260726",
+  "init_record_sha256": "5f29f991dcdf79991eb345c42b178d913ac6e399c02ec721d6b4e4b62db190c7",
+  "execution_digest": "c09176afd1c6c6e10d5b348d8654f0abef27902f5fa2df7dea00366ce53b35fb",
+  "registered_weights_sha256": "76c8ca19f0d9a7df3669b80b9c80788d206a73d4ef8ffbc3150099a726336222"
+ },
+ "validated_weights_sha256": {
+  "model.safetensors": "76c8ca19f0d9a7df3669b80b9c80788d206a73d4ef8ffbc3150099a726336222",
+  "rule": "recorded, not bound: the weights are the experiment's variable"
+ },
+ "models": {
+  "recurrent": "/workspace/depth_recurrence/init/depth_loop_kept",
+  "control": "/workspace/aad/artifacts/audit/dmr1_depth_recurrence/dmr1_loop_train_20261129_130930/engine_check/control"
+ },
+ "metrics": {
+  "hf_cache": {
+   "recurrent": {
+    "positions": 256,
+    "top1_agreement": 0.87109375,
+    "mean_abs_dlogp": 0.21418824791908264,
+    "max_abs_dlogp": 2.065492630004883,
+    "cache_entries": 36,
+    "logical_layers": 36
+   },
+   "control": {
+    "positions": 256,
+    "top1_agreement": 0.93359375,
+    "mean_abs_dlogp": 0.06391055136919022,
+    "max_abs_dlogp": 0.349337100982666,
+    "cache_entries": 16,
+    "logical_layers": 16
+   },
+   "shared_cache_fault": {
+    "positions": 256,
+    "top1_agreement": 0.109375,
+    "mean_abs_dlogp": 2.7204694747924805,
+    "max_abs_dlogp": 13.461381912231445,
+    "cache_entries": 36,
+    "logical_layers": 36
+   }
+  },
+  "vllm_generation": {
+   "recurrent": {
+    "positions": 256,
+    "top1_agreement": 0.81640625,
+    "mean_abs_dlogp": 0.20543463013837027,
+    "max_abs_dlogp": 2.812563180923462
+   },
+   "control": {
+    "positions": 256,
+    "top1_agreement": 0.98046875,
+    "mean_abs_dlogp": 0.03320239453849924,
+    "max_abs_dlogp": 0.29224157333374023
+   }
+  }
+ },
+ "vllm_outputs": {
+  "recurrent": {
+   "n_outputs": 4,
+   "lengths": [
+    64,
+    64,
+    64,
+    64
+   ],
+   "max_model_len": 8192,
+   "engine_max_model_len": 8192,
+   "logprob_lengths": [
+    64,
+    64,
+    64,
+    64
+   ],
+   "finish_reasons": [
+    "length",
+    "length",
+    "length",
+    "length"
+   ],
+   "all_logprobs_finite": true,
+   "prompt_lengths": [
+    384,
+    384,
+    384,
+    384
+   ]
+  },
+  "control": {
+   "n_outputs": 4,
+   "lengths": [
+    64,
+    64,
+    64,
+    64
+   ],
+   "max_model_len": 8192,
+   "engine_max_model_len": 8192,
+   "logprob_lengths": [
+    64,
+    64,
+    64,
+    64
+   ],
+   "finish_reasons": [
+    "length",
+    "length",
+    "length",
+    "length"
+   ],
+   "all_logprobs_finite": true,
+   "prompt_lengths": [
+    384,
+    384,
+    384,
+    384
+   ]
+  }
+ },
+ "status": "FAIL",
+ "checks": {
+  "complete": true,
+  "hf_cache": false,
+  "vllm_generation": false,
+  "sensitivity_fault_fails": true,
+  "cache_entries": true
+ },
+ "gate": {
+  "dlogp_factor": 3.0,
+  "dlogp_slack": 0.02,
+  "top1_slack": 0.02
+ },
+ "rule": "PASS iff the result is complete, hf_cache and vllm_generation pass against the control, the shared-cache fault fails hf_cache, and the recurrent cache holds one entry per logical layer",
+ "timing_seconds": {
+  "total": 280.9,
+  "vllm_recurrent_engine_init": 151.7,
+  "vllm_control_engine_init": 55.6,
+  "hf_recurrent": 20.9,
+  "hf_control": 7.7
+ },
+ "hf_peak_allocated_gib": {
+  "recurrent": 5.11,
+  "control": 5.08
+ }
+}

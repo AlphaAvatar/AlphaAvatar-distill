@@ -869,10 +869,13 @@ def test_the_launchers_kinds_grants_and_an_artifact_for_another_arm_is_refused(t
         assert terms == prop["kinds"] and g["gpus"] == prop["gpus"] == {"NVIDIA L40S": 1.11}
         assert g["kinds"][k]["closed"]["status"] == "CLOSED"
         assert g["proposal"]["path"] == str(L.VARIANT.proposal_path(k))
-    #: the loop kind is proposed (2026-11-28), not granted: no real grant exists, and an arm must be named
-    assert not (REPO / L6.VARIANT.grant_path(L6.LOOP_KIND)).exists()
-    with pytest.raises(S.SE.AuthorizationError):
-        S.kind_grant(L6.VARIANT, L6.LOOP_KIND)
+    #: the loop kind is granted for V2-D alone (maintainer 2026-11-29): its terms only, its plan bound, the raised
+    #: project cap; the new V2-M stays proposed and is refused; an arm must be named
+    g6 = S.kind_grant(L6.VARIANT, L6.LOOP_KIND)
+    assert g6["arms_granted"] == ["depth_loop_kept"] and list(g6["kinds"][L6.LOOP_KIND]["per_arm"]) == ["depth_loop_kept"]
+    assert g6["ceiling_usd"] == 56.56 and g6["teardown_reserve_usd"] == 1.0 and g6["project_cumulative_cap_usd"] == 1189.30
+    assert S.grant_scope_problems(L6.VARIANT, L6.LOOP_KIND, "depth_loop_kept", g6) == []
+    assert S.grant_scope_problems(L6.VARIANT, L6.LOOP_KIND, "depth_loop_split", g6)
     with pytest.raises(S.SE.AuthorizationError):
         L6.VARIANT.arm_of(L6.LOOP_KIND, None)
     assert L6.VARIANT.arm_of(L6.LOOP_KIND, "depth_loop_split") == "depth_loop_split"

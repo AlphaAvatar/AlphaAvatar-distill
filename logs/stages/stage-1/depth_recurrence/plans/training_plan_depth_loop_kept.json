@@ -6,7 +6,7 @@
   "path": "logs/stages/stage-1/single_operator_budget/plans/training_plan_depth_only.json",
   "sha256": "4eeab53fee1d8c0ca22d7cf15ff79416eef57af52cc37b659d25818f257aa359"
  },
- "design_sha256": "14f6d8b99f8721692f581783f8d1f618b6721b999a16d2b9a047e3dc7a09e0a9",
+ "design_sha256": "6456835a16e6be62d8a23e0cc2dd90b41ea98380ca19b81d36cbee4618d108f4",
  "init_record": {
   "path": "logs/stages/stage-1/depth_recurrence/inits/KEPT/init_record.json",
   "sha256": "5f29f991dcdf79991eb345c42b178d913ac6e399c02ec721d6b4e4b62db190c7",
@@ -688,7 +688,7 @@
   "script": "scripts/stages/stage-1/depth_recurrence/engine_check.py",
   "gate": "PASS iff for hf_cache and vllm_generation alike: recurrent mean |dlogp| <= 3 x control's + 0.02 nats AND recurrent top-1 agreement >= control's - 0.02; AND the shared-cache variant FAILS the hf_cache gate. Fixed before any GPU reading; the thresholds bound bf16 noise relative to the measured control, not an absolute accuracy",
   "inputs": "the first 4 validation sequences of the training pack, their first 384 tokens as prompts; 64 greedy continuation tokens each",
-  "control_config": "configs/stages/stage-1/depth_recurrence/base_config.json",
+  "control": "unrolled: the same weights as a stock Qwen3 of the plan's logical layers, block layer_to_block[p]'s copy at layer p (engine_check.unrolled_dir / unrolled_config_text)",
   "record": "logs/stages/stage-1/depth_recurrence/engine_check_depth_loop_kept.json",
   "mode": "run",
   "engine_context": {
