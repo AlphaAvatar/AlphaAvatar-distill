@@ -1,0 +1,202 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "DMR1-R",
+ "status": "granted",
+ "kind": "dmr1_loop_train",
+ "recorded_utc": "2026-11-29",
+ "design_sha256": "14f6d8b99f8721692f581783f8d1f618b6721b999a16d2b9a047e3dc7a09e0a9",
+ "scope": "DMR1 variant 2 as revised 2026-11-29: depth_loop_kept (V2-D, SOB1's 16 blocks) and depth_loop_split (V2-M, v1-new's 18 blocks), seed 20260726 each, one session per arm, each running its own engine validation before training",
+ "teardown_reserve_usd": 1.0,
+ "kinds": {
+  "dmr1_loop_train": {
+   "per_arm": {
+    "depth_loop_kept": {
+     "driver_minutes": 2807.7,
+     "expected_usd": 28.35,
+     "per_session_hard_cap_usd": 56.56,
+     "unit_deadline_hours": 34.6
+    }
+   }
+  }
+ },
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 1,
+ "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, 150 GB container disk, no network volume",
+ "usd_per_hour_all_in": 1.1105,
+ "terms": {
+  "depth_loop_kept": {
+   "units": 1,
+   "training_per_seed": {
+    "seconds_per_step_expected": 8.553,
+    "seconds_per_step_bound": 12.823,
+    "hours_expected": 23.05,
+    "hours_bound": 34.56
+   },
+   "post_recovery_evaluation_hours_per_unit": {
+    "expected": 1.27,
+    "bound": 6.75
+   },
+   "copies": {
+    "init_fetch": {
+     "bytes": 4007703552,
+     "hours_bound": 0.535,
+     "hours_expected": 0.009
+    },
+    "final_copy_per_seed": {
+     "bytes": 8015407104,
+     "hours_bound": 1.094,
+     "hours_expected": 0.037
+    },
+    "last_save_point_copy": {
+     "bytes": 20934572032,
+     "hours_bound": 2.856,
+     "hours_expected": 0.097
+    }
+   },
+   "engine_validation_hours": {
+    "expected": 0.4,
+    "bound": 1.0
+   },
+   "driver_hours_expected": 24.86,
+   "driver_hours_bound": 46.8,
+   "driver_minutes": 2807.7,
+   "unit_deadline_hours": 34.6,
+   "expected_usd": 28.35,
+   "hard_cap": {
+    "driver_minutes": 2807.7,
+    "billable_minutes": 3001.34,
+    "usd": 56.56
+   },
+   "per_session_hard_cap_usd": 56.56
+  }
+ },
+ "project_cumulative_cap_usd": 1189.3,
+ "position_at_proposal": {
+  "read_utc": "2026-11-29T10:31:49Z",
+  "committed_usd": 1131.7369,
+  "project_cap_usd": 1161.06,
+  "project_remaining_usd": 29.3231,
+  "balance_usd": 78.2626,
+  "pods": 0,
+  "volumes": 0,
+  "spend_per_hour": 0.0,
+  "relay_headroom_gib": 41.719,
+  "relay_used_gib": 45.854,
+  "dev_box_free_gib": 4.8,
+  "note": "one reading of the ledger (SE.live_position); the four DMR1-M kinds are closed (their remainders fund nothing); no pod, no volume"
+ },
+ "basis": {
+  "step_time": "v1-new's MEASURED 5.132 s / step (training wall time with its validations and save points, under the same execution settings) x 1.667 (teacher 36 + 4 x 36 student logical-layer forward-equivalents vs 36 + 4 x 18); the bound keeps SOB1's bound / measured ratio. NOT measured for a recurrent model -- the first four steps measure it",
+  "evaluation": "v1-new's MEASURED 0.633 h (both modes) x 2.0 (36 / 18 logical layers of decode work); the bound SOB1's 3.0 h at 18 layers (3.375 h) x 2.0",
+  "engine_validation": {
+   "expected": 0.4,
+   "bound": 1.0,
+   "sessions": "each of the two"
+  },
+  "sizes": "V2-D: the depth arm's (16 blocks); V2-M: arms.depth_loop_split.checkpoint_bytes (v1-new's 18 blocks)",
+  "not_the_same_compute": "same data and optimizer steps as the single-execution controls, about 1.67x v1-new's training work per token (1.8x D's) and 2x its decode work: reported as measured GPU time, never as matched compute"
+ },
+ "memory_gib": {
+  "device_gib": 44.39,
+  "pytorch_pool_gib": 43.82,
+  "rule": "v1-new's measured peak allocated plus the added tensors (not measured)",
+  "measured_basis": {
+   "run": "dmr1_split_train_20261128_184258",
+   "peak_allocated_gib": 41.388,
+   "peak_reserved_gib": [
+    43.56,
+    43.86
+   ],
+   "device_free_min_gib": 0.257,
+   "outside_pytorch_gib": 0.575
+  },
+  "per_arm": {
+   "depth_loop_split": {
+    "peak_allocated_gib": 42.79,
+    "slack_to_pool_gib": 1.03
+   },
+   "depth_loop_kept": {
+    "peak_allocated_gib": 39.79,
+    "slack_to_pool_gib": 4.03
+   }
+  },
+  "added": {
+   "checkpointed_inputs_gib": 1.41,
+   "v2d_smaller_resident_gib": 3.01
+  },
+  "state_probe_at_validation": 0.154,
+  "risk": "V2-M: about 42.8 GiB allocated at peak against about 43.8 GiB PyTorch can hold -- about 1 GiB for fragmentation, a HIGH out-of-memory risk; V2-D about 39.8 GiB, about 4 GiB. Reserved memory is the allocator's cache, not a floor: v1-new held 2.2-2.5 GiB of it above its allocated peak. The first four steps' memory_probe measures each arm; an out-of-memory error is answered first by the design's remaining protocol-neutral step (a smaller kd_chunk, in the forward / KD phase), then -- only after a measured OOM and under a decision of its own -- an 80 GB card"
+ },
+ "money_rules": {
+  "own_envelope": "its own grant; variant 1's and v1-new's grants (dmr1_merge_*, dmr1_split_*) are closed and fund nothing here; SOB1's closed grants' remainders are void",
+  "cumulative": "every attempt of a granted arm -- training and each retry -- is bounded cumulatively by the kind's ceiling (the granted arms' caps); a retry's cap is at most what that ceiling leaves after every earlier attempt's closeout. The teardown reserve is NOT taken from the ceiling (SE.funding_problems holds the cap to it alone)",
+  "teardown_reserve": "$1.00 per session, held OUTSIDE the ceiling and never issued: the project cap's remainder and the provider balance must each cover the session's cap PLUS the reserve (layer_merge_launch.reserve_problems); it is never deducted twice"
+ },
+ "superseded": {
+  "what": "the 2026-11-28 proposal at this path (V2-D and the 16-block V2-M, depth_loop_merged)",
+  "record": "configs/stages/stage-1/depth_recurrence/design.json :: superseded_2026_11_29.records.proposal (its sha256 and commit)"
+ },
+ "decision": "2026-11-29, after the review of 11165a9c: \u300c\u8fd9\u8f6e 11165a9c \u7684\u51c6\u5907\u5ba1\u6838\u901a\u8fc7\u3002\u63a5\u4e0b\u6765\u5148\u6267\u884c V2-D \u5355\u79cd\u5b50\u5b9e\u9a8c\u2026\u2026\u9879\u76ee\u603b\u4e0a\u9650\u4ece $1,161.06 \u63d0\u9ad8\u5230 $1,189.30\u3002\u672c\u8f6e\u7b7e\u53d1 dmr1_loop_train \u6388\u6743\uff0c\u4ec5\u8986\u76d6 depth_loop_kept\uff08V2-D\uff09\u3002V2-D \u7684\u6240\u6709 attempts \u7d2f\u8ba1\u652f\u51fa\u4e0a\u9650\u4e3a $56.56\uff0c\u53e6\u7559 $1.00 \u5173\u95ed\u9884\u7559\u3002\u5f53\u524d\u4e0d\u5145\u503c\uff0c\u4e0d\u7b7e\u53d1\u6216\u542f\u52a8\u65b0 V2-M\u3002\u300d",
+ "granted_by": "the maintainer (2026-11-29)",
+ "proposal_totals": {
+  "ceiling_usd": 113.7,
+  "per_session_hard_cap_usd": 57.14,
+  "per_session_rule": "each session's own cap is its arm's (kinds.dmr1_loop_train.per_arm); this field is the larger, which no single session may exceed; the ceiling is both sessions'",
+  "expected_usd_total": 56.72,
+  "hard_caps_total_usd": 113.7,
+  "needed_with_reserves_usd": 115.7,
+  "fits_position": {
+   "read_utc": "2026-11-29T10:31:49Z",
+   "both_sessions_at_their_caps_with_reserves_usd": 115.7,
+   "project_cap": {
+    "remaining_usd": 29.3231,
+    "needed_usd": 115.7,
+    "fits": false,
+    "raise_needed_usd": 86.38,
+    "raise_needed_per_session_alone_usd": {
+     "depth_loop_kept": 28.24,
+     "depth_loop_split": 28.82
+    }
+   },
+   "balance": {
+    "balance_usd": 78.2626,
+    "needed_usd": 115.7,
+    "fits": false,
+    "top_up_needed_usd": 37.44,
+    "per_session_needs_usd": {
+     "depth_loop_kept": 57.56,
+     "depth_loop_split": 58.14
+    },
+    "rule": "the worst case of both sessions at their caps; each issue and launch also checks its own session's cap plus the reserve against the live balance"
+   },
+   "not_authorized": "no cap raise, top-up or grant is implied; the closed DMR1-M kinds' remainders (V1's and v1-new's) fund nothing here"
+  }
+ },
+ "ceiling_usd": 56.56,
+ "per_session_hard_cap_usd": 56.56,
+ "arms_granted": [
+  "depth_loop_kept"
+ ],
+ "project_cap_before_usd": 1161.06,
+ "bound": {
+  "depth_loop_kept": {
+   "arm": "depth_loop_kept",
+   "plan": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_kept.json",
+   "plan_sha256": "22f48e2ac6a24c866003da980224fc897cd7432997677458fcd687e181fa99bb",
+   "init_record_sha256": "5f29f991dcdf79991eb345c42b178d913ac6e399c02ec721d6b4e4b62db190c7",
+   "unit_order": [
+    "depth_loop_kept-s20260726"
+   ]
+  }
+ },
+ "authorizes": "DMR1-R's phase only (scope): its session kinds ['dmr1_loop_train'], inside ceiling_usd cumulatively, per_session_hard_cap_usd per session and the project cap; one-use artifacts from `issue`; no other study and no follow-up",
+ "granted_utc": "2026-11-29",
+ "proposal": {
+  "path": "logs/stages/stage-1/depth_recurrence/plans/proposal_dmr1_loop_train.json",
+  "sha256": "165024cbce90fcce783856f23bc0563ab61db001ebd188bbf76197a836bfae5f"
+ },
+ "study_identity_sha256": "90c6bcf684d67a93b9b02f1749f431851c5f4610830a7c5c1c2e0cf7b3de6361",
+ "granted_at_commit": "5fbdd7f561728d4b1cba49e62b8c1fe7ec66931a"
+}
