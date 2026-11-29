@@ -1,14 +1,33 @@
 {
  "schema": "aadistill.stage1.single_operator_budget.local/v1",
  "store": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
- "products": {},
- "status": "INCOMPLETE",
- "missing": {
-  "depth_merge_split-s20260726/final": "no verified final record with its files in the secured evidence"
+ "products": {
+  "depth_merge_split-s20260726/final": {
+   "kept_on": "relay",
+   "relay": "AlphaAvatar/aadistill-artifacts",
+   "prefix": "durable/stage1_depth_merge/depth_merge_split/depth_merge_split-s20260726/final/2ffba057748076a2",
+   "files_sha256": {
+    "model.safetensors": "2ffba057748076a24ba78aa47e4ffdcca62b020983cf430688647a709488ce42",
+    "config.json": "6fd2da2910c8bd2f8fec07b0cbfe50dadc265b6877a32d2cbc49f583c32b4dc1",
+    "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "run_completion.json": "9432a6ed4efe5de84ee344648d8eb4b0c8c18744c98a237b11b5a69e10728166"
+   },
+   "relay_lfs_sha256": {
+    "durable/stage1_depth_merge/depth_merge_split/depth_merge_split-s20260726/final/2ffba057748076a2/model.safetensors": "2ffba057748076a24ba78aa47e4ffdcca62b020983cf430688647a709488ce42",
+    "durable/stage1_depth_merge/depth_merge_split/depth_merge_split-s20260726/final/2ffba057748076a2/config.json": null,
+    "durable/stage1_depth_merge/depth_merge_split/depth_merge_split-s20260726/final/2ffba057748076a2/generation_config.json": null,
+    "durable/stage1_depth_merge/depth_merge_split/depth_merge_split-s20260726/final/2ffba057748076a2/run_completion.json": null
+   },
+   "verified": true,
+   "producer_run": "dmr1_split_train_20261128_184258",
+   "checked": "every file listed at its relay prefix and each weight object's LFS sha256 the record's (placement: relay)"
+  }
  },
+ "status": "COMPLETE",
+ "missing": {},
  "expected_products": [
   "depth_merge_split-s20260726/final"
  ],
- "last_run": "dmr1_split_train_20261128_180923",
- "checked_utc": "2026-11-28T18:25:36Z"
+ "last_run": "dmr1_split_train_20261128_184258",
+ "checked_utc": "2026-11-29T09:22:51Z"
 }

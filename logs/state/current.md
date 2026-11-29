@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-11-28 (UTC), DMR1 variant 1 STOPPED by the maintainer during seed 2 (seed 1 complete, reported descriptively); variant 2 revised at $0, READY_FOR_REVIEW; v1-new (long removed runs merged into new layers) prepared at $0, READY_FOR_REVIEW; nothing running, nothing billing (no pod, no volume); on branch `research/reasoning-inheritance` (from `main` `50ed1a4f`, not merged). The human view. Every number here has an owner
+**Updated:** 2026-11-29 (UTC), DMR1 v1-new built, trained in full at seed 20260726 and evaluated in both modes, closed out COMPLETE, READY_FOR_REVIEW ($17.09 of the $42.24 granted); V1 stopped (seed 1 descriptive); V2 and V3 deferred by the maintainer; nothing running, nothing billing (no pod, no volume); on branch `research/reasoning-inheritance` (from `main` `50ed1a4f`, not merged). The human view. Every number here has an owner
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -23,7 +23,7 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
   Not the registered two-seed completion; C1 not tested.
 - Money: training kind $26.7722 of $64.46 (two attempts); build kind $1.6091 of $5.43. Neither grant carries over.
 
-**DMR1 VARIANT 2 (STAGE 1: RECURRENT EXECUTION OF THE KEPT BLOCKS, BOTH INITIALIZATIONS x SEED 20260726, STAGE 3 RECOVERY): REVISED AT $0, READY_FOR_REVIEW (2026-11-28) -- NOT AUTHORIZED; NOTHING RUNNING.**
+**DMR1 VARIANT 2 (STAGE 1: RECURRENT EXECUTION OF THE KEPT BLOCKS, BOTH INITIALIZATIONS x SEED 20260726, STAGE 3 RECOVERY): REVISED AT $0 (2026-11-28); DEFERRED BY THE MAINTAINER (2026-11-29) UNTIL V1-NEW IS REVIEWED -- NOT AUTHORIZED; NOTHING RUNNING. Its storage figures below are from before v1-new's round.**
 - Report `docs/stages/stage-1/reasoning_inheritance/DMR1_REVIEW.md` section 0R; design
   `configs/stages/stage-1/depth_recurrence/design.json` (old selection under `superseded_2026_11_28`); decisions.md
   2026-11-28.
@@ -41,17 +41,24 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
   validation (source-checked, input-verified, re-derived on reuse; V2-M depends on V2-D's adopted PASS) is the first
   stage of V2-D's session: NOT YET RUN.
 
-**DMR1 V1-NEW (STAGE 1: SOB1'S DEPTH SELECTION, RUNS OF >= 3 REMOVED LAYERS MERGED INTO A NEW LAYER, 18 LAYERS / 2,205,713,408 PARAMETERS, STAGE 3 RECOVERY, SEED 20260726): PREPARED AT $0, READY_FOR_REVIEW (2026-11-28) -- NOT AUTHORIZED; NOTHING RUNNING.**
-- Report `docs/stages/stage-1/reasoning_inheritance/DMR1_REVIEW.md` section 0W; spec
-  `configs/stages/stage-1/depth_merge/split.json`, design `split_design.json` (V1's outside its declared keys), config
-  `split_config.json`; decisions.md 2026-11-28. V1's design, results and identity are unchanged.
-- Compared only with SOB1's depth-only and V1 at seed 20260726 (reused, not retrained), descriptively: 18 layers
-  against 16, NOT parameter-matched. One seed per condition is now the default (AGENTS.md 4.3).
-- Proposals `logs/stages/stage-1/depth_merge/plans/proposal_dmr1_split_{build,train}.json`: build expected $1.64,
-  cap $4.30; training expected $18.05, cap $35.94; $1 reserve each ($42.24 in all, inside the project cap's $46.41).
-  Order and money: `plans/programme_budget.json`; storage by order: `plans/programme_storage_plan.json` (no order
-  fits all four sessions without freeing about 6 GiB of finished objects; a maintainer decision). Memory: estimated
-  peak about 42.4 GiB allocated on the L40S, HIGH out-of-memory risk, measured in the first steps.
+**DMR1 V1-NEW (STAGE 1: SOB1'S DEPTH SELECTION, RUNS OF >= 3 REMOVED LAYERS MERGED INTO A NEW LAYER, 18 LAYERS / 2,205,713,408 PARAMETERS, STAGE 3 RECOVERY, SEED 20260726): EXECUTED AND CLOSED OUT COMPLETE (2026-11-29), READY_FOR_REVIEW -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+- Report `docs/stages/stage-1/reasoning_inheritance/DMR1_REVIEW.md` section 0X (0W: the design); decisions.md
+  2026-11-29; result `logs/stages/stage-1/depth_merge/results/split_seed20260726.json`.
+- Runs, one L40S at $1.09/h:
+  - build `dmr1_split_build_20261128_171251`, $0.6693, COMPLETE: init `1d556a8d...` on the relay;
+  - training `dmr1_split_train_20261128_180923`, $0.1779: a measured out-of-memory error in AdamW's multi-tensor
+    step, repaired as an execution-only deviation (`configs/stages/stage-1/depth_merge/execution.json`);
+  - training `dmr1_split_train_20261128_184258`, $16.2468, COMPLETE: 9,701/9,701 steps, peak 41.39 GiB, final
+    `2ffba057...` kept on the relay, both modes evaluated, pod gone and provider-confirmed.
+- Static fluid formal core (570 items; descriptive, one seed, NOT parameter-matched, eval-set-1
+  development-exposed), thinking / non-thinking:
+  - v1-new 15.79% / 16.84%, D 16.14% / 17.54%, M (V1) 12.28% / 12.11%;
+  - v1-new - D: -0.35 pp [-3.51, +2.83] / -0.70 pp [-3.71, +2.13];
+  - v1-new - M: +3.51 pp [+0.70, +6.35] / +4.74 pp [+1.93, +7.42].
+- Money: build kind $0.6693 of $4.30; training kind $16.4247 of $35.94; nothing more is drawn on either.
+- Storage: relay 41.72 GiB free after the round; v1-new's init and final are kept for review and not retired for V2.
+  V2-D would fit after v1-new; V2-M is about 6 GiB short unless something is freed (`plans/programme_storage_plan.json`,
+  a maintainer decision).
 
 **SOB1 (STAGE 1 SINGLE-OPERATOR COMPRESSION AT N ~ 2): COMPLETE (2026-11-25) -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/single_operator_budget/REPORT.md`; decision `logs/stages/stage-1/single_operator_budget/
@@ -4806,7 +4813,7 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap | `$1062.7615` spent of `$1161.0600`, leaving `$98.2985` |
+| project cap | `$1079.8555` spent of `$1161.0600`, leaving `$81.2045` |
 
 **Full-ceiling sessions the FORMAL allowance funds: 3.** 4 ceilings cost `$120.0000` and the formal allowance has `$98.8304`. Dividing the PACKAGE balance instead gives 3, which is the error: the engineering allowance cannot pay for a formal probe.
 

@@ -4,7 +4,7 @@ Stage 1 owns this variant; its training is `stage3_recovery`. It is the first of
 review report: [`../reasoning_inheritance/DMR1_REVIEW.md`](../reasoning_inheritance/DMR1_REVIEW.md); variants 2 and
 3: [`../depth_recurrence/README.md`](../depth_recurrence/README.md)).
 
-**v1-new (section 7): PREPARED at $0 on 2026-11-28, READY_FOR_REVIEW; nothing granted, issued, built or run.**
+**v1-new (section 7): EXECUTED 2026-11-28/29 UTC and closed out COMPLETE -- built, trained in full at seed 20260726, evaluated in both modes; READY_FOR_REVIEW (review report section 0X).**
 
 **Status: EXECUTED 2026-11-27/28 and STOPPED by the maintainer during seed 2 (2026-11-28 UTC): the build COMPLETE, seed 20260726 trained (resumed once from save point 6,624) and evaluated, reported descriptively; seed 20260801 stopped at step 6,590 (durable to step 5,520); its resume was abandoned by the maintainer and that save point retired (2026-11-28, storage option (a)). Not the registered two-seed completion (review report section 00).** Branch
 `research/reasoning-inheritance`, not merged into `main`.
@@ -157,9 +157,10 @@ See the review report, sections 0.3, 9 and 10, and `logs/stages/stage-1/depth_me
 
 ## 7. v1-new: long removed runs merged into a new layer (arm `depth_merge_split`)
 
-Registered on 2026-11-28 beside V1, which keeps its design, results and identity. **PREPARED at $0,
-READY_FOR_REVIEW: nothing granted, issued, built or run.** The review report's section 0W holds the order, the storage
-and the money.
+Registered on 2026-11-28 beside V1, which keeps its design, results and identity. **EXECUTED 2026-11-28/29 UTC under
+the maintainer's 2026-11-29 grants and closed out COMPLETE: one final, both modes' sets, the final kept on the relay;
+READY_FOR_REVIEW.** Results, runs, memory and money: the review report's section 0X; the design and its preparation:
+section 0W.
 
 **The rule** (`layer_merge.groups_from_kept_blocks(36, kept, separate_run_min=3)`; the threshold counts removed layers
 only). It starts from SOB1's committed depth selection, which is not searched again. For each kept layer and the run
@@ -217,8 +218,9 @@ final, both evaluation modes.
 **One seed per condition** (AGENTS.md 4.3): the full recovery and evaluation, then a report and a wait for review.
 There is no automatic second seed and no promotion threshold.
 
-**Memory:** about 42.4 GiB allocated at peak (V1's measured 39.24 GiB, plus about 3.0 GiB of fp32 weights, gradients
-and AdamW state for two more trainable blocks, plus 0.16 GiB of activations). That is within about 1.5 GiB of the
-L40S's usable memory: **HIGH out-of-memory risk**. The first steps' memory probe measures it. An out-of-memory error
-is answered first by protocol-neutral steps; an 80 GB card needs a measured OOM and a decision of its own.
+**Memory:** estimated before the run at about 42.4 GiB allocated at peak (HIGH out-of-memory risk on the L40S).
+Measured: the first attempt ran out of memory in step 2's optimizer step (AdamW's multi-tensor temporaries). The
+design's protocol-neutral rule fixed it as a deviation of execution: expandable segments and AdamW's single-tensor
+implementation (`configs/stages/stage-1/depth_merge/execution.json`). The second attempt peaked at 41.39 GiB
+allocated over all 9,701 steps (section 0X.3-0X.4).
 

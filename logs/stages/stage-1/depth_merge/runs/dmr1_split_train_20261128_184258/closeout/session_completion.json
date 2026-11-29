@@ -1,0 +1,63 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "dmr1_split_train_20261128_184258",
+ "kind": "dmr1_split_train",
+ "arm": "depth_merge_split",
+ "scr": "/home/ecs-user/aad-artifacts/stage1_depth_merge/dmr1_split_train_20261128_184258",
+ "session": {
+  "schema": "aadistill.stage1.single_operator_budget.phase2_session_completion/v1",
+  "arm": "depth_merge_split",
+  "complete": true,
+  "finals": {
+   "depth_merge_split-s20260726": {
+    "problems": [],
+    "model_safetensors_sha256": "2ffba057748076a24ba78aa47e4ffdcca62b020983cf430688647a709488ce42"
+   }
+  },
+  "sets": {
+   "depth_merge_split_s20260726/H-T": {
+    "complete": true,
+    "problems": {},
+    "binding": {
+     "target": "depth_merge_split_s20260726",
+     "arm": "depth_merge_split",
+     "seed": 20260726,
+     "unit": "depth_merge_split-s20260726",
+     "mode": "H-T",
+     "protocol_sha256": "2db89a2590b7f27434613656b0a39c1f3563098afbd9ac97454adbefab1744b0",
+     "weights_sha256": {
+      "model.safetensors": "2ffba057748076a24ba78aa47e4ffdcca62b020983cf430688647a709488ce42"
+     }
+    },
+    "protocol_digest": "030ba2acc585c3a02e09c843e148a13dce09452f47160edc8e921d0344721fa2"
+   },
+   "depth_merge_split_s20260726/H-N": {
+    "complete": true,
+    "problems": {},
+    "binding": {
+     "target": "depth_merge_split_s20260726",
+     "arm": "depth_merge_split",
+     "seed": 20260726,
+     "unit": "depth_merge_split-s20260726",
+     "mode": "H-N",
+     "protocol_sha256": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6",
+     "weights_sha256": {
+      "model.safetensors": "2ffba057748076a24ba78aa47e4ffdcca62b020983cf430688647a709488ce42"
+     }
+    },
+    "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f"
+   }
+  },
+  "modes": [],
+  "n_sets": 2,
+  "n_complete": 2
+ },
+ "final_placement": "relay",
+ "final_retention": {
+  "status": "COMPLETE",
+  "missing": {}
+ },
+ "status": "COMPLETE",
+ "unfinished": {},
+ "checked_utc": "2026-11-29T09:22:51Z"
+}

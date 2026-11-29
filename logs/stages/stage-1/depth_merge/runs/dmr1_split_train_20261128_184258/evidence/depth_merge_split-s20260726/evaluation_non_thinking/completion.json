@@ -1,0 +1,296 @@
+{
+ "schema": "aadistill.stage1.single_operator_budget.evaluation_completion/v1",
+ "target": "depth_merge_split_s20260726",
+ "mode": "H-N",
+ "out": "/workspace/aad/artifacts/audit/dmr1_depth_merge/dmr1_split_train_20261128_184258",
+ "complete": true,
+ "problems": {},
+ "units": {
+  "fluid_reasoning_720__dev_v1": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "ed9838472cc451772aa355224c37960e11ed06b0525c21e1c5495ccde6c22e7c",
+   "records": 720,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__math_verified": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "f7e594c2899ff8a876ce155c7bfaf106abb1aef8dded00762af1977e158a76fd",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__gsm8k": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "f506f44972d1bd07827a8a654eb1258157758e7e64ef2bf2291e4e29440058df",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__multihop": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "d3bad2f1fdc98ef809c77ec222d33ac5466e50624f17392e81cdc6e873b303ac",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__rag": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "5e2b459b25f97097b56ce280dacbae3a9019397e5b752886193723ec1fc0d492",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__answerability_paired": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "df11d4ea897e31f85417c5f7daa7b44cdd94717186a80181702b7e3fcb97a49a",
+   "records": 120,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__safety_paired": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "dad3f4a45dd304cd9fbc994c233351ff321d85d4d53d44b92090518dfa5bdf4b",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__knowledge": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "dfb601b8e303d0585f1a970d92758ea3dcd4aef2a56be2bf3772d34bd593b12e",
+   "records": 150,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__eval_behavior_v0": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "a4b798d1cc58a7233520aee19e86edb5a13932e9750c446f8ca917ebb5548f6a",
+   "records": 76,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_legacy_150__items": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "4508246da4742ae4a0e1bbb7416e49de9f9d37859928931d97305d3e8d77b71b",
+   "records": 150,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  }
+ },
+ "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f",
+ "packages": [
+  {
+   "generation": "dmr1_split_train_20261128_184258-depth_merge_split_s20260726-H-N-g1",
+   "attempt": "dmr1_split_train_20261128_184258",
+   "utc": "2026-11-29T09:13:23Z",
+   "weights_sha256": {
+    "model.safetensors": "2ffba057748076a24ba78aa47e4ffdcca62b020983cf430688647a709488ce42"
+   }
+  }
+ ],
+ "parts": {
+  "parts/part_0000.dmr1_split_train_20261128_184258-depth_merge_split_s20260726-H-N-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "dmr1_split_train_20261128_184258-depth_merge_split_s20260726-H-N-g1",
+   "sha256": "04808360661d28028fc00c13187250cac7f8fe4053045bec0c0601e64ccf140d",
+   "records": 663,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0001.dmr1_split_train_20261128_184258-depth_merge_split_s20260726-H-N-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "dmr1_split_train_20261128_184258-depth_merge_split_s20260726-H-N-g1",
+   "sha256": "ed1ae14e7ec0d71b39123386a846ca89f243cb4eb180217801b78f8b1a895f0d",
+   "records": 57,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__math_verified/part_0000.dmr1_split_train_20261128_184258-depth_merge_split_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__math_verified",
+   "generation": "dmr1_split_train_20261128_184258-depth_merge_split_s20260726-H-N-g1",
+   "sha256": "72bff61be35e779d1645a31eb40d27cab0204937729b2231ec6e12dc2ce89cd2",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__gsm8k/part_0000.dmr1_split_train_20261128_184258-depth_merge_split_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__gsm8k",
+   "generation": "dmr1_split_train_20261128_184258-depth_merge_split_s20260726-H-N-g1",
+   "sha256": "26b7e680925214626ca9093593f8a490d194e142a4c1011b496f53d8806c9c7a",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__multihop/part_0000.dmr1_split_train_20261128_184258-depth_merge_split_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__multihop",
+   "generation": "dmr1_split_train_20261128_184258-depth_merge_split_s20260726-H-N-g1",
+   "sha256": "e8cf7f879b40a421242b8c33df15a9608bb2654a148d47208a0aaa0a4342c33c",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__rag/part_0000.dmr1_split_train_20261128_184258-depth_merge_split_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__rag",
+   "generation": "dmr1_split_train_20261128_184258-depth_merge_split_s20260726-H-N-g1",
+   "sha256": "0e75443e36d44a214fdcc24b9a8b4e333296a039e5e68760f523349087843543",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__answerability_paired/part_0000.dmr1_split_train_20261128_184258-depth_merge_split_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__answerability_paired",
+   "generation": "dmr1_split_train_20261128_184258-depth_merge_split_s20260726-H-N-g1",
+   "sha256": "30686f3fae8be351ff95f1d612eadeee3da86fad99f1581848f549abfdc4cf4d",
+   "records": 120,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__safety_paired/part_0000.dmr1_split_train_20261128_184258-depth_merge_split_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__safety_paired",
+   "generation": "dmr1_split_train_20261128_184258-depth_merge_split_s20260726-H-N-g1",
+   "sha256": "d08bf67d7861c1325945bd3c1ee031474f4c69ea997b307a78694cb71dcb9616",
+   "records": 39,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__safety_paired/part_0001.dmr1_split_train_20261128_184258-depth_merge_split_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__safety_paired",
+   "generation": "dmr1_split_train_20261128_184258-depth_merge_split_s20260726-H-N-g1",
+   "sha256": "86bfd76540390797da8762791b20c5686a53cfa734b1f0c69a5b78fe1cffa780",
+   "records": 61,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__knowledge/part_0000.dmr1_split_train_20261128_184258-depth_merge_split_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__knowledge",
+   "generation": "dmr1_split_train_20261128_184258-depth_merge_split_s20260726-H-N-g1",
+   "sha256": "c3539cfe6873bdc6cdc23095225fa9965a05dc41bb94acaf96b75ea5246c7f34",
+   "records": 150,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__eval_behavior_v0/part_0000.dmr1_split_train_20261128_184258-depth_merge_split_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__eval_behavior_v0",
+   "generation": "dmr1_split_train_20261128_184258-depth_merge_split_s20260726-H-N-g1",
+   "sha256": "6394d5fa4105e1cb88a64e6836404c425f3e5b96dce167fdf2965ad1ef214e4a",
+   "records": 76,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_legacy_150__items/part_0000.dmr1_split_train_20261128_184258-depth_merge_split_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_legacy_150__items",
+   "generation": "dmr1_split_train_20261128_184258-depth_merge_split_s20260726-H-N-g1",
+   "sha256": "bb4609e1982b7da1e9239a5d66c47a809b0bb677414725e93b3c7f0bb501bec0",
+   "records": 150,
+   "proven": true,
+   "why": null
+  }
+ },
+ "sealed_twice": [],
+ "expected_weights": {
+  "model.safetensors": "2ffba057748076a24ba78aa47e4ffdcca62b020983cf430688647a709488ce42"
+ },
+ "think_state": "preclosed",
+ "stored_report_matches": true,
+ "binding": {
+  "target": "depth_merge_split_s20260726",
+  "arm": "depth_merge_split",
+  "seed": 20260726,
+  "unit": "depth_merge_split-s20260726",
+  "mode": "H-N",
+  "protocol_sha256": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6",
+  "weights_sha256": {
+   "model.safetensors": "2ffba057748076a24ba78aa47e4ffdcca62b020983cf430688647a709488ce42"
+  }
+ }
+}

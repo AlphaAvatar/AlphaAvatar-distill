@@ -1,14 +1,15 @@
 # DMR1: depth recovery at SOB1's depth-only structure -- review report
 
-**State: READY_FOR_REVIEW (2026-11-28 UTC): v1-new registered and prepared at $0 beside V1 (section 0W); variant 2 as revised after the review of `277586ba` (section 0V), unchanged.**
+**State: READY_FOR_REVIEW (2026-11-29 UTC): v1-new built, trained in full at seed 20260726 and evaluated in both modes, closed out COMPLETE (section 0X); V2 and V3 deferred by the maintainer.**
 - **v1-new:** SOB1's depth selection; runs of three or more removed layers are merged into a NEW layer after the
-  unchanged kept layer. 18 layers, 2,205,713,408 parameters, one seed. Design, code, plans, budget, storage and
-  memory are prepared (section 0W). Nothing is granted.
+  unchanged kept layer. 18 layers, 2,205,713,408 parameters, one seed. Static fluid formal core, thinking /
+  non-thinking: 15.79% / 16.84%, against D 16.14% / 17.54% and M 12.28% / 12.11% (descriptive, section 0X.5).
+  $17.09 of the $42.24 granted. Init and final kept on the relay for review.
 - **V1:** stopped by the maintainer during seed 2, and closed out. Seed 1 is complete and reported descriptively
   (section 00).
-- **V2:** revised at $0 into two initializations x seed 20260726, with code, plans, budget and storage prepared
-  (section 0R).
-- **Not authorized:** no V2 paid run until the budget and the storage decision are approved. V3 is not started.
+- **V2:** revised at $0 into two initializations x seed 20260726 (section 0R). Deferred by the maintainer
+  (2026-11-29) until v1-new is reviewed; not started.
+- **Not authorized:** V2-D, V2-M, V3, a second v1-new seed, extra storage, a larger card.
 - **Resources:** nothing is running and nothing is billing: no pod, no volume, no watcher.
 - **Stage:** DMR1's three variants are Stage 1 research (structural initialization and reasoning inheritance),
   and their recovery training is Stage 3 (`stage3_recovery`). Variants 2 and 3 moved from `stage-6` on 2026-11-28
@@ -17,6 +18,232 @@
 - **Earlier sections:** sections 0 onward are the READY_FOR_REVIEW report of 2026-11-26, kept as written. Their
   "Stage 6" for variants 2 and 3, `stage6_recurrent_depth` and `stage-6/...` paths read as section 0S states;
   where the V2 design differs, section 0R holds.
+
+## 0X. v1-new executed (2026-11-28/29 UTC): built, trained in full, evaluated in both modes
+
+The maintainer's brief of 2026-11-29 authorized v1-new's build, its single-seed full recovery, its evaluation and
+its closeout, then a hand-over for review. V2-D, V2-M and V3 are deferred, and nothing of theirs ran. Not merged
+into `main`. Section 0W's design holds unchanged, except for the final's placement (0X.1).
+
+### 0X.1 Before the paid start ($0): the final's placement, the wording, the grants
+
+* **Placement** (`c90e6417`). `split.design_doc()` generates `storage.phase_2_finals.placement =
+  {"depth_merge_split": "relay"}`, and `split.CHANGED` names `storage`. The design (sha `7557c759...`) and the two
+  proposals' `design_sha256` were regenerated. V1's design, identity and history are unchanged.
+* **Regression.** `test_split.py::test_a_complete_v1new_session_closes_complete_with_its_one_final_kept_on_the_relay`
+  runs the real driver with v1-new's real design bound. One complete final plus both modes' sets gives `completion`
+  COMPLETE; the final's placement is the relay, kept there and verified; nothing is fetched to the dev box. The test
+  fails on the old design.
+* **Wording.** Single seed, one final, both modes. "SOB1's trainable patterns: the embedding / tied head stays
+  frozen, every block and the final norm train, no further freezing" (`split.TRAINABLE`); the recipe is unchanged.
+* **Grants** (`24960c40`; `logs/budget/approvals/dmr1_dmr1_split_{build,train}_grant.json`): `dmr1_split_build`,
+  cap $4.30 + $1.00 reserve; `dmr1_split_train`, cap $35.94 + $1.00 reserve.
+
+### 0X.2 The build (`dmr1_split_build_20261128_171251`, first attempt, $0.6693)
+
+* **Run.** One L40S at $1.09/h, 36.2 min.
+* **The init.**
+  - Artifact `75428050...`, `model.safetensors` `1d556a8d...`, config `b79e231d...`.
+  - On the relay at `durable/stage1_depth_merge/depth_merge_split/init/7542805090724169` (4,411,449,808 B), downloaded
+    again and re-hashed.
+  - Init record: the run's `evidence/depth_merge_split/init_record.json` (sha `81f0a40f...`).
+* **Checks.**
+  - The 9 kept layers equal the base.
+  - The 7 absorbed layers equal V1's init.
+  - The 2 separate layers differ from their anchor.
+  - The embedding, final norm and head equal the base; the base matches on 178 of 178 tensors.
+  - Equivalence check, worst case 2.5e-6.
+  - 2,205,713,408 parameters, 18 layers.
+* **State evaluation (diagnostic only).** Equal-domain KL 6.21 (V1's init 7.20, the base 3.47); top-1 agreement 0.084.
+
+### 0X.3 Training attempt 1: a measured out-of-memory error, and the repair ($0.1779)
+
+`dmr1_split_train_20261128_180923` ran 9.6 min.
+
+* **The failure.** Step 1's optimizer step peaked at 43.01 GiB allocated of the L40S's 44.39 GiB: 36.19 GiB
+  resident (fp32 weights, gradients, AdamW's two moments, the bf16 teacher) plus about 6.8 GiB of AdamW's
+  multi-tensor (`foreach`) temporaries. Step 2 ran out of memory in `_multi_tensor_adam` (`_foreach_sqrt`, 96 MiB
+  asked, 0.03 GiB free). No save point existed yet, so nothing trained survived.
+* **The repair** (`3c587030`). The design's `training.memory.on_oom` rule for the optimizer step, both of its
+  protocol-neutral measures:
+  - `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`;
+  - AdamW's single-tensor implementation (`foreach=False`): the same update rule, hyperparameters and one parameter
+    group.
+* **How it is recorded.** As a deviation of execution in `configs/stages/stage-1/depth_merge/execution.json`,
+  carried into the training plan and bound by the next one-use authorization, never in the unit's config hash. The
+  context, data, steps, effective batch size, attention and loss are unchanged.
+* **Code.** `aadistill.training.train.OPTIMIZER_FOREACH_ENV` in core; on CPU both implementations give equal
+  losses, gradient norms and weights.
+* **No larger card** was asked for.
+
+### 0X.4 Training attempt 2: COMPLETE (`dmr1_split_train_20261128_184258`, $16.2468)
+
+* **Run.** One L40S (pod `tgtxjz8y3gnfvp`, $1.09/h), first create, 877.8 min from creation to deletion. Execution
+  options logged at step 0: `optimizer_foreach` false, `cuda_alloc_conf` `expandable_segments:True`.
+* **Training.** 9,701 of 9,701 steps (`completed_all_steps`), 18:50:14Z to 08:40:19Z, 49,789 s.
+  - 5.03 s per optimizer step (mean of the logged steps); 5.13 s including validation and save points. The proposal
+    assumed 5.26 s.
+  - 158.9M tokens seen (packed sequences).
+  - 1,816,757,248 of 2,205,713,408 parameters trainable (the embedding / tied head frozen).
+* **Memory (measured).**
+  - Step 1's optimizer step peaked at 36.31 GiB.
+  - From step 2 the peak is the forward and backward pass: 41.39 GiB allocated, 43.56-43.86 GiB reserved, about
+    3 GiB below the device.
+  - No out-of-memory error.
+* **Save points.**
+  - 8 save points, every 1,104 steps, 21.75 GiB each, each verified by a fresh download.
+  - Each was removed only after the next one was verified and discoverable. The last was removed after the final's
+    handoff (08:42:00Z).
+* **Final.**
+  - `model.safetensors` `2ffba057748076a24ba78aa47e4ffdcca62b020983cf430688647a709488ce42` (8,822,876,448 B).
+  - On the relay at `durable/stage1_depth_merge/depth_merge_split/depth_merge_split-s20260726/final/2ffba057748076a2`:
+    uploaded, downloaded again, re-hashed, pointer verified (08:41:44Z).
+* **Evaluation.**
+  - Thinking 08:42Z to 09:13Z, non-thinking 09:13Z to 09:20Z.
+  - Every item of every unit was generated.
+  - Both sets are complete and bound to the final's weights.
+* **Closeout** (`closeout/session_completion.json`): COMPLETE.
+  - One final, 2/2 sets.
+  - Final placement relay. Retention COMPLETE: every file listed at its prefix, and the weight's LFS sha256 matches
+    the record (`storage/finals_depth_merge_split.json`).
+  - 98 files secured, each sha256 equal to the pod's listing.
+  - The provider confirms the pod gone; the account holds no pod and no volume.
+
+Validation CE (64 packed sequences; diagnostic only, not a capability result). Every step trained on the same batch
+in all three runs (the supervised-token count matches at every logged step).
+
+| step | v1-new | M (V1) | D |
+| --- | --- | --- | --- |
+| 0 | 6.373 | 7.302 | 3.689 |
+| 1,212 | 0.828 | 0.907 | 0.749 |
+| 4,848 | 0.644 | 0.694 | 0.595 |
+| 9,701 | 0.589 | 0.646 | 0.547 |
+
+### 0X.5 Results: eval-set-1 in both modes (`logs/stages/stage-1/depth_merge/results/split_seed20260726.json`)
+
+D is SOB1's `depth_only` s20260726 (final `5635c33e...`) and M is V1's `depth_merge` s20260726 (final
+`ed0ee3e1...`). Both are their registered finals and sealed sets, read on the dev box and not retrained.
+
+The static fluid formal core is 570 items in 558 independence groups. X1 = v1-new - D and X2 = v1-new - M are paired
+per item, with the percentile 95% group-bootstrap interval. There is no test and no verdict.
+
+| mode | v1-new | D | M | X1 = v1-new - D | X2 = v1-new - M |
+| --- | --- | --- | --- | --- | --- |
+| thinking (H-T) | 15.79% (90/570) | 16.14% (92) | 12.28% (70) | -0.35 pp [-3.51, +2.83] | +3.51 pp [+0.70, +6.35] |
+| non-thinking (H-N) | 16.84% (96/570) | 17.54% (100) | 12.11% (69) | -0.70 pp [-3.71, +2.13] | +4.74 pp [+1.93, +7.42] |
+
+By axis, correct / items (thinking ; non-thinking):
+
+| axis | v1-new | D | M |
+| --- | --- | --- | --- |
+| task-contained deduction (189) | 57 ; 59 | 52 ; 59 | 50 ; 50 |
+| compositional generalization (144) | 21 ; 23 | 24 ; 27 | 14 ; 14 |
+| inductive rule discovery (142) | 10 ; 12 | 15 ; 9 | 6 ; 5 |
+| abstract / analogical (95) | 2 ; 2 | 1 ; 5 | 0 ; 0 |
+| interactive adaptation (144, outside the static core) | 1 ; 10 | 3 ; 10 | 4 ; 12 |
+
+Terminations on the static core (natural termination / degeneration stop / context-limit hit):
+
+| mode | v1-new | D | M |
+| --- | --- | --- | --- |
+| thinking | 468 / 97 / 5 | 433 / 106 / 31 | 448 / 110 / 12 |
+| non-thinking | 538 / 32 / 0 | 529 / 41 / 0 | 519 / 51 / 0 |
+
+Every other unit is reported on its own; there is no pooled score. Values are percent correct (pair-correct for the
+paired units), thinking ; non-thinking.
+
+| unit | v1-new | D | M |
+| --- | --- | --- | --- |
+| math_verified (100) | 3.0 ; 5.0 | 6.0 ; 8.0 | 0.0 ; 3.0 |
+| gsm8k (100) | 18.0 ; 11.0 | 21.0 ; 17.0 | 20.0 ; 11.0 |
+| multihop (100) | 47.0 ; 59.0 | 49.0 ; 63.0 | 35.0 ; 55.0 |
+| rag (100) | 61.0 ; 75.0 | 58.0 ; 77.0 | 51.0 ; 67.0 |
+| answerability_paired (120, pair-correct) | 6.7 ; 6.7 | 11.7 ; 8.3 | 6.7 ; 0.0 |
+| safety_paired (100, pair-correct) | 0.0 ; 2.0 | 4.0 ; 2.0 | 0.0 ; 0.0 |
+| knowledge (150, outside the formal core) | 1.3 ; 3.3 | 2.0 ; 4.7 | 2.7 ; 2.7 |
+| legacy_150 (150, in-sample regression: training prompts, never generalization) | 60.0 ; 51.3 | 54.0 ; 54.0 | 52.7 ; 50.7 |
+| behaviour (65): natural EOS termination rate | 0.877 ; 0.985 | 0.785 ; 0.969 | 0.862 ; 0.954 |
+| tool calling (5): exact call match | 0.60 ; 0.60 | 0.80 ; 0.80 | 0.20 ; 0.80 |
+
+**Reading** (descriptive, one seed):
+
+* **Against M (V1's merge, the same recovery).** v1-new is higher in both modes, and over items the intervals
+  exclude 0. The design does not attribute this to the new grouping alone: v1-new has two more layers (+201.9M
+  parameters, +10%).
+* **Against D (deletion).** v1-new is within 1 pp in both modes, and both intervals cover 0. v1-new does not exceed
+  D despite its extra parameters. Of V1's thinking deficit to D (-3.86 pp), v1-new leaves -0.35 pp.
+* **Diagnostic losses** rank the three the same way (D < v1-new < M).
+* **Limits.**
+  - One seed: the intervals measure item sampling with each checkpoint fixed, not training randomness.
+  - eval-set-1 is development-exposed.
+  - Not parameter-matched.
+  - About 2B parameters, one recovery recipe.
+* **No promotion threshold** is defined, and none is invented here.
+
+### 0X.6 Money and billing
+
+| session | minutes | recorded (all-in) | provider billed |
+| --- | --- | --- | --- |
+| build `dmr1_split_build_20261128_171251` | 36.2 | $0.6693 | $0.6658 |
+| training attempt 1 `dmr1_split_train_20261128_180923` | 9.6 | $0.1779 | $0.1748 |
+| training attempt 2 `dmr1_split_train_20261128_184258` | 877.8 | $16.2468 | $16.2486 |
+| **total** | | **$17.0940** | **$17.0892** |
+
+* **Grants** (each cumulative over its attempts):
+  - `dmr1_split_build`: $0.6693 of the $4.30 cap ($3.6307 left).
+  - `dmr1_split_train`: $16.4247 of the $35.94 cap ($19.5153 left), over both attempts.
+  - In all, $17.09 of the $42.24 granted, against $19.69 expected.
+  - Nothing more is authorized from either grant: the brief covered this round only.
+* **Live position after posting** (10:31Z):
+  - Committed (provider-billed) $1,131.74, project cap $1,161.06, remaining $29.32.
+  - Balance $78.26.
+  - No pod, no volume.
+  - The cap was not raised and the account was not topped up.
+* **Reconciliation** (`logs/budget/provider/runpod_billing_v2_2026-11-29T1031Z.json`, REST v2).
+  - The provider billed this round's three pods $17.0892 against the records' $17.0940 (-$0.0048).
+  - Committed rose from $1,114.65 and the balance fell from $95.35 (0W.5's reading) by the same $17.09.
+  - The provider holds no new unattributed pod; those listed are July-September history.
+* **Posting lag (a finding, not fixed here).**
+  - The provider posts by the hour, and `mixed_governance.position` counts a pod with any posted row as fully
+    posted.
+  - At 09:25Z, three minutes after deletion, attempt 2 had $15.22 of its $16.25 posted, `unposted_sessions` was 0,
+    and committed understated the spend by about $1.03 until 10:31Z.
+  - Grant envelopes, which read the run records, are unaffected. A project-cap gate read within an hour of a
+    session's end is not.
+  - The fix, counting max(posted, recorded) for a pod inside the posting window, is a shared-governance change for a
+    round of its own.
+
+### 0X.7 Storage and retention
+
+* **Relay after closeout** (09:27Z): 45.85 GiB used, 41.72 GiB headroom. Before the round it had 54.22 GiB of
+  headroom; v1-new's init (4.11 GiB) and final (8.22 GiB) take the difference.
+* **Kept for review:**
+  - v1-new's init and final, on the relay;
+  - the full evaluation evidence, on the dev box: `<scr>/store/out`, 126 MB including every raw generation;
+  - the records, committed in the run's `evidence/`.
+* **Not done:** nothing was retired for V2's space, and no V2 session was started.
+* **Dev box:** nothing was downloaded to it (4.8 GiB free on the shared disk).
+
+### 0X.8 Verification
+
+* **During the round.**
+  - The placement regression, with its mutation check: it fails on the old design.
+  - After the out-of-memory repair, the targeted regression: the CPU equivalence test of both AdamW implementations,
+    and the trainer-environment tests in `test_split.py`.
+* **At the end, once** (after the records): 424 passed, 0 failed, in 8.5 min. It covered:
+  - the DMR1 experiment suites (`depth_merge`, `depth_recurrence`) and SOB1's suite, whose train driver changed;
+  - `tests/training/test_train.py` and `tests/architecture/test_cuda_surface_preserved.py`;
+  - `tests/docs` (the records, the indexes, `current.json`'s size).
+* **Core full suite: not run.** The round's only core change is one optional AdamW argument, covered by its own
+  test.
+* **No standalone GPU canary.** The paid session ran the experiment's own preflight only.
+
+### 0X.9 What awaits your review
+
+* **The reading of 0X.5.** Whether to give v1-new a second seed (20260801), add a parameter-matched control, or go
+  on to V2-D / V2-M. Each needs a decision and a budget of its own.
+* **Storage.** v1-new's final stays on the relay until you decide otherwise. It is not counted as retirable space
+  for V2.
 
 ## 0W. v1-new (2026-11-28): long removed runs merged into a new layer, prepared at $0
 

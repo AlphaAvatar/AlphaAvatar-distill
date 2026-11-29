@@ -17713,3 +17713,56 @@ on a paid pod.
   - **Evidence:** single-seed results are exploratory.
 - Revisit when: the maintainer has reviewed it (the order, the two grants, the storage decision before V2-M).
 
+
+## 2026-11-29 (UTC) — DMR1 v1-new built, trained in full and evaluated under the maintainer's two grants; READY_FOR_REVIEW
+
+- Context: the maintainer's brief of 2026-11-29:
+  - finish v1-new's build, its single-seed full recovery, its evaluation and its closeout, then hand it over;
+  - V2-D, V2-M and V3 deferred; not merged into `main`;
+  - first fix the final's placement in `split.design_doc()`;
+  - grants `dmr1_split_build` (cap $4.30, reserve $1.00) and `dmr1_split_train` (cap $35.94, reserve $1.00):
+    at most $42.24, expected $19.69;
+  - the project cap stays $1,161.06: no raise, no top-up;
+  - the single L40S; on a real out-of-memory error, protocol-neutral memory measures only; no change of card
+    authorized;
+  - keep v1-new's init, final and evaluation evidence; retire nothing for V2; start no V2.
+- Decision / what was done (review report `docs/stages/stage-1/reasoning_inheritance/DMR1_REVIEW.md` section 0X):
+  - **The placement** (`c90e6417`, $0). The design generates `phase_2_finals.placement = {depth_merge_split: relay}`.
+    The design and the proposals' `design_sha256` were regenerated; V1's design is unchanged. A regression runs a
+    complete v1-new session through the real closeout: COMPLETE, final on the relay, nothing downloaded.
+  - **The grants** (`24960c40`), as briefed.
+  - **The build** (`dmr1_split_build_20261128_171251`, first attempt): $0.6693, 36.2 min, COMPLETE. The init
+    (`model.safetensors` `1d556a8d...`, 18 layers, 2,205,713,408 parameters) is durable on the relay; every
+    provenance check holds.
+  - **Training attempt 1** (`dmr1_split_train_20261128_180923`): $0.1779, 9.6 min, INCOMPLETE. A measured
+    out-of-memory error in step 2's optimizer step: step 1 peaked at 43.01 of 44.39 GiB, including about 6.8 GiB of
+    AdamW multi-tensor temporaries. Nothing trained survived.
+  - **The repair** (`3c587030`). The design's `training.memory.on_oom` optimizer-step rule: expandable segments
+    plus AdamW `foreach=False` (the same update). It is a deviation of execution in
+    `configs/stages/stage-1/depth_merge/execution.json`, bound by the next authorization and outside the config
+    hash. The context, data, steps, batch size, attention and loss are unchanged.
+  - **Training attempt 2** (`dmr1_split_train_20261128_184258`): $16.2468, 877.8 min, COMPLETE.
+    - 9,701 of 9,701 steps at 5.03 s per step; peak 41.39 GiB allocated.
+    - The final `2ffba057...` is on the relay, verified by a fresh download.
+    - Both modes evaluated in full; the closeout is COMPLETE with the final retained on the relay.
+    - The pod is confirmed gone, and the account holds no pod and no volume.
+  - **Results** (`logs/stages/stage-1/depth_merge/results/split_seed20260726.json`; static fluid formal core, 570
+    items; descriptive, no test):
+    - thinking: v1-new 15.79%, D 16.14%, M 12.28%; X1 = v1-new - D -0.35 pp [-3.51, +2.83], X2 = v1-new - M
+      +3.51 pp [+0.70, +6.35];
+    - non-thinking: 16.84% / 17.54% / 12.11%; X1 -0.70 pp [-3.71, +2.13], X2 +4.74 pp [+1.93, +7.42].
+  - **Money.** $17.0940 in all: build $0.6693 of $4.30; training $16.4247 of $35.94 over both attempts.
+    Provider-billed $17.0892 for the three pods (DMR1_REVIEW.md 0X.6). Nothing more is drawn on either grant.
+- Alternatives considered:
+  - an 80 GB card: not authorized, and not needed after the measured repair;
+  - KD chunking: not the phase that failed (the optimizer step was);
+  - the allocator setting alone: it would have left under 1 GiB of margin at every one of 9,701 optimizer steps.
+- Expected upside: a full single-seed reading of whether giving long removed runs a layer of their own beats V1's
+  merge and deletion.
+- Risks:
+  - **Not parameter-matched:** 18 layers / 2.206B against 16 / 2.004B.
+  - **One seed:** the intervals measure item sampling only.
+  - **Exposure:** eval-set-1 is development-exposed.
+  - **Numerics:** AdamW's single-tensor path is not claimed bitwise equal to the multi-tensor one on CUDA.
+- Revisit when: the maintainer reviews v1-new (a second seed, a matched control, V2's order and money, and the
+  final's retention).

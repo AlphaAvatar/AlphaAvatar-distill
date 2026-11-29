@@ -750,7 +750,7 @@
  "counts": {
   "runs_legacy_v1": 41,
   "runs_current": 99,
-  "runs_unrecorded": 209,
+  "runs_unrecorded": 212,
   "legacy_components": 77,
   "by_experiment": {
    "c2_full_search_cuda": {
@@ -780,8 +780,8 @@
    },
    "depth_merge": {
     "recorded": 0,
-    "unrecorded": 4,
-    "total": 4
+    "unrecorded": 7,
+    "total": 7
    },
    "device_canary": {
     "recorded": 2,
@@ -3179,6 +3179,30 @@
    "n_files": 6,
    "digest": "c333730f15b8c1b95a08b98de5351ca7535f1c58c1faf60f67751aabe3e38be3",
    "why": "no run manifest; its closeout states: INCOMPLETE"
+  },
+  {
+   "experiment_id": "depth_merge",
+   "run_id": "dmr1_split_build_20261128_171251",
+   "root": "logs/stages/stage-1/depth_merge/runs/dmr1_split_build_20261128_171251",
+   "n_files": 17,
+   "digest": "f9f97cce903d3771441c1f94189758a56510192e2475a126be47d48f20d6b185",
+   "why": "no run manifest; its closeout states: COMPLETE"
+  },
+  {
+   "experiment_id": "depth_merge",
+   "run_id": "dmr1_split_train_20261128_180923",
+   "root": "logs/stages/stage-1/depth_merge/runs/dmr1_split_train_20261128_180923",
+   "n_files": 10,
+   "digest": "d69a6c59031084c7e1d0e61bc8e5fa48739f860cd0a12a00b8405db485579547",
+   "why": "no run manifest; its closeout states: INCOMPLETE"
+  },
+  {
+   "experiment_id": "depth_merge",
+   "run_id": "dmr1_split_train_20261128_184258",
+   "root": "logs/stages/stage-1/depth_merge/runs/dmr1_split_train_20261128_184258",
+   "n_files": 23,
+   "digest": "2134b35d566bb9ad5cb6d835f7ffc378971577be33b93afd6617dc89e21aac71",
+   "why": "no run manifest; its closeout states: COMPLETE"
   },
   {
    "experiment_id": "phase_a3",

@@ -1,0 +1,337 @@
+{
+ "schema": "aadistill.dmr1.split_comparisons/v1",
+ "seed": 20260726,
+ "conditions": {
+  "v1-new": "depth_merge_split",
+  "D": "depth_only",
+  "M": "depth_merge"
+ },
+ "comparisons": {
+  "X1": {
+   "what": "v1-new - D",
+   "pair": [
+    "depth_merge_split",
+    "depth_only"
+   ],
+   "question": "the new grouping against SOB1's deletion"
+  },
+  "X2": {
+   "what": "v1-new - M",
+   "pair": [
+    "depth_merge_split",
+    "depth_merge"
+   ],
+   "question": "the new grouping against V1's merge"
+  }
+ },
+ "protocol": {
+  "eval_set": "eval-set-1",
+  "manifest_sha256": "62a1a5d3357d73c94f7eadf56809e3853b24ff3a6a948e19c0177168cce77571",
+  "decoding_sha256": "912214c68db6acd8a42643b24e4aa7a420603884ca6b20ba845a099cfe5b00c4",
+  "action_protocol": "v2",
+  "modes": {
+   "H-T": {
+    "enable_thinking": true
+   },
+   "H-N": {
+    "enable_thinking": false
+   }
+  },
+  "primary_items": {
+   "n": 570,
+   "sha256": "40293ab158372c1eca07c308ed791e8f3f83f99e749fdfc3d603286d5cdbb051"
+  },
+  "independence": {
+   "groups": 558,
+   "sha256": "4e5a06d48624c14a1eb20aaa5267198b2dfd801d268b7cf13a3f67b8ef17a1c5"
+  },
+  "seeds": [
+   20260726
+  ]
+ },
+ "n_items": 570,
+ "n_groups": 558,
+ "units": {
+  "v1-new": {
+   "arm": "depth_merge_split",
+   "evidence": "/home/ecs-user/aad-artifacts/stage1_depth_merge/dmr1_split_train_20261128_184258/store/out",
+   "final": true,
+   "final_sha256": "2ffba057748076a24ba78aa47e4ffdcca62b020983cf430688647a709488ce42",
+   "set_weights_sha256": {
+    "H-T": "2ffba057748076a24ba78aa47e4ffdcca62b020983cf430688647a709488ce42",
+    "H-N": "2ffba057748076a24ba78aa47e4ffdcca62b020983cf430688647a709488ce42"
+   },
+   "H-T": true,
+   "H-N": true
+  },
+  "D": {
+   "arm": "depth_only",
+   "evidence": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/sob1_train_depth_only_20261122_223829/store/out",
+   "final": true,
+   "final_sha256": "5635c33e6b414bd0bd361c450f132c41050e69c68cd948a734c2bfd27a86f80b",
+   "set_weights_sha256": {
+    "H-T": "5635c33e6b414bd0bd361c450f132c41050e69c68cd948a734c2bfd27a86f80b",
+    "H-N": "5635c33e6b414bd0bd361c450f132c41050e69c68cd948a734c2bfd27a86f80b"
+   },
+   "H-T": true,
+   "H-N": true
+  },
+  "M": {
+   "arm": "depth_merge",
+   "evidence": "/home/ecs-user/aad-artifacts/stage1_depth_merge/dmr1_merge_train_20261127_201532/store/out",
+   "final": true,
+   "final_sha256": "ed0ee3e1841e59825467bcda7c6e2d09e2a530eeed03e953dc43b1fb232cec6e",
+   "set_weights_sha256": {
+    "H-T": "ed0ee3e1841e59825467bcda7c6e2d09e2a530eeed03e953dc43b1fb232cec6e",
+    "H-N": "ed0ee3e1841e59825467bcda7c6e2d09e2a530eeed03e953dc43b1fb232cec6e"
+   },
+   "H-T": true,
+   "H-N": true
+  }
+ },
+ "modes": {
+  "H-T": {
+   "accuracy_pct": {
+    "v1-new": 15.79,
+    "D": 16.14,
+    "M": 12.28
+   },
+   "covered": {
+    "v1-new": true,
+    "D": true,
+    "M": true
+   },
+   "X1": {
+    "estimate_pp": -0.35,
+    "ci95_pp": [
+     -3.51,
+     2.83
+    ],
+    "n_items": 570,
+    "raw": {
+     "delta": -0.0035087719298245615,
+     "n_paired_records": 570,
+     "accuracy": [
+      0.15789473684210525,
+      0.16140350877192983
+     ],
+     "effect_interval": {
+      "estimate": -0.0035087719298245615,
+      "ci95_percentile": [
+       -0.03508771929824561,
+       0.02831858407079646
+      ],
+      "draws": 10000,
+      "seed": 20261120,
+      "groups": 558,
+      "label": "effect interval, unadjusted for multiplicity; not the decision"
+     }
+    }
+   },
+   "X2": {
+    "estimate_pp": 3.51,
+    "ci95_pp": [
+     0.7,
+     6.35
+    ],
+    "n_items": 570,
+    "raw": {
+     "delta": 0.03508771929824561,
+     "n_paired_records": 570,
+     "accuracy": [
+      0.15789473684210525,
+      0.12280701754385964
+     ],
+     "effect_interval": {
+      "estimate": 0.03508771929824561,
+      "ci95_percentile": [
+       0.006980802792321117,
+       0.06349206349206349
+      ],
+      "draws": 10000,
+      "seed": 20261120,
+      "groups": 558,
+      "label": "effect interval, unadjusted for multiplicity; not the decision"
+     }
+    }
+   }
+  },
+  "H-N": {
+   "accuracy_pct": {
+    "v1-new": 16.84,
+    "D": 17.54,
+    "M": 12.11
+   },
+   "covered": {
+    "v1-new": true,
+    "D": true,
+    "M": true
+   },
+   "X1": {
+    "estimate_pp": -0.7,
+    "ci95_pp": [
+     -3.71,
+     2.13
+    ],
+    "n_items": 570,
+    "raw": {
+     "delta": -0.007017543859649123,
+     "n_paired_records": 570,
+     "accuracy": [
+      0.16842105263157894,
+      0.17543859649122806
+     ],
+     "effect_interval": {
+      "estimate": -0.007017543859649123,
+      "ci95_percentile": [
+       -0.037102473498233215,
+       0.02131533536026496
+      ],
+      "draws": 10000,
+      "seed": 20261120,
+      "groups": 558,
+      "label": "effect interval, unadjusted for multiplicity; not the decision"
+     }
+    }
+   },
+   "X2": {
+    "estimate_pp": 4.74,
+    "ci95_pp": [
+     1.93,
+     7.42
+    ],
+    "n_items": 570,
+    "raw": {
+     "delta": 0.04736842105263158,
+     "n_paired_records": 570,
+     "accuracy": [
+      0.16842105263157894,
+      0.12105263157894737
+     ],
+     "effect_interval": {
+      "estimate": 0.04736842105263158,
+      "ci95_percentile": [
+       0.01933131378534209,
+       0.07420494699646643
+      ],
+      "draws": 10000,
+      "seed": 20261120,
+      "groups": 558,
+      "label": "effect interval, unadjusted for multiplicity; not the decision"
+     }
+    }
+   }
+  }
+ },
+ "scored_digests": {
+  "depth_merge_split_s20260726/H-T": "ec6ead952f6cde0a3dc31f065d846642fbae03e3e98405e810a62b24822c9f86",
+  "depth_merge_split_s20260726/H-N": "48d65ff0f9890bb86c4b3643b946e72c810a0e0fbf8edfe88e67204cf87f44c3",
+  "depth_only_s20260726/H-T": "88ca2e212b52e9d4174e43a283bbb27bf9c5124524890b26a366f1e8028fb220",
+  "depth_only_s20260726/H-N": "871676e464122948684084baaf051729925f61f49539ab56fa7b91ea68fac17e",
+  "depth_merge_s20260726/H-T": "46ceea17ae647e83d4b1e56f06c2e9410819c04660e9df681927231073ed1a90",
+  "depth_merge_s20260726/H-N": "219a6d584d8692549f7aff64d3ec4a5b0e06b92c353d250c48a43abbe0d11395"
+ },
+ "terminations": {
+  "depth_merge_split_s20260726/H-T": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 468,
+    "degeneration_stop": 97,
+    "context_limit_hit": 5,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 1922,
+    "natural_termination": 1582,
+    "degeneration_stop": 313,
+    "context_limit_hit": 27,
+    "other_stop": 0
+   }
+  },
+  "depth_merge_split_s20260726/H-N": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 538,
+    "degeneration_stop": 32,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 2438,
+    "natural_termination": 2337,
+    "degeneration_stop": 99,
+    "context_limit_hit": 2,
+    "other_stop": 0
+   }
+  },
+  "depth_only_s20260726/H-T": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 433,
+    "degeneration_stop": 106,
+    "context_limit_hit": 31,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 1870,
+    "natural_termination": 1438,
+    "degeneration_stop": 361,
+    "context_limit_hit": 71,
+    "other_stop": 0
+   }
+  },
+  "depth_only_s20260726/H-N": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 529,
+    "degeneration_stop": 41,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 2472,
+    "natural_termination": 2362,
+    "degeneration_stop": 109,
+    "context_limit_hit": 1,
+    "other_stop": 0
+   }
+  },
+  "depth_merge_s20260726/H-T": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 448,
+    "degeneration_stop": 110,
+    "context_limit_hit": 12,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 1896,
+    "natural_termination": 1498,
+    "degeneration_stop": 358,
+    "context_limit_hit": 40,
+    "other_stop": 0
+   }
+  },
+  "depth_merge_s20260726/H-N": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 519,
+    "degeneration_stop": 51,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 2492,
+    "natural_termination": 2370,
+    "degeneration_stop": 121,
+    "context_limit_hit": 1,
+    "other_stop": 0
+   }
+  }
+ },
+ "structures": "v1-new 18 layers / 2,205,713,408 parameters; D and M 16 layers / 2,003,851,776: NOT parameter-matched",
+ "reading": "whether the whole new scheme is worth continuing; a gain is not attributed to the merge method alone (the two extra layers are part of it) and is never written as a win at equal parameters; the intervals measure item sampling with each checkpoint fixed, not training randomness",
+ "test": "none: a single-seed exploration; no p-value, no verdict",
+ "exposure": "eval-set-1 is development-exposed: nothing here is a never-seen blind result",
+ "measures": "item and group sampling with each checkpoint fixed (one training seed), not training randomness"
+}
