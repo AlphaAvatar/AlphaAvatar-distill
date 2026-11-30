@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-11-29 (UTC), v1-new's science complete and kept (no second seed); its four DMR1-M kinds closed in code; the partial-posting under-count fixed in the shared budget code; DMR1 variant 2 re-prepared at $0 with a NEW V2-M over v1-new's 18 blocks, READY_FOR_REVIEW (not granted; needs a cap raise, a top-up and a storage decision); nothing running, nothing billing (no pod, no volume); on branch `research/reasoning-inheritance` (from `main` `50ed1a4f`, not merged). The human view. Every number here has an owner
+**Updated:** 2026-11-30 (UTC), DMR1 V2-D complete (trained in full at seed 20260726, both modes evaluated, final kept on the relay; R1 = V2-D − D descriptive), the new V2-M not executed (not granted); V2-D's grant remainder void; nothing running, nothing billing (no pod, no volume); on branch `research/reasoning-inheritance` (from `main` `50ed1a4f`, not merged). The human view. Every number here has an owner
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -23,29 +23,30 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
   Not the registered two-seed completion; C1 not tested.
 - Money: training kind $26.7722 of $64.46 (two attempts); build kind $1.6091 of $5.43. Neither grant carries over.
 
-**DMR1 VARIANT 2 (STAGE 1: RECURRENT EXECUTION, V2-D OVER SOB1'S 16 KEPT BLOCKS AND A NEW V2-M OVER V1-NEW'S 18 BLOCKS, SEED 20260726 EACH, STAGE 3 RECOVERY): RE-PREPARED AT $0, READY_FOR_REVIEW (2026-11-29) -- NOT AUTHORIZED; NOTHING RUNNING.**
-- Report `docs/stages/stage-1/reasoning_inheritance/DMR1_REVIEW.md` section 0Y; design
-  `configs/stages/stage-1/depth_recurrence/design.json` (the 16-block V2-M under `superseded_2026_11_29`, kept as a
-  record, no arm); decisions.md 2026-11-29.
-- Conditions:
-  - V2-D `depth_loop_kept`: SOB1's depth init, 16 blocks;
-  - V2-M `depth_loop_split`: v1-new's untrained init `1d556a8d...`, 18 blocks.
-
-  Each executes its blocks once per teacher layer of its span on 36 logical layers (`schedules.KEPT` / `SPLIT`).
-  R1 = V2-D − D, R2 = V2-M − v1-new, R3 = V2-M − V2-D, R4 = (V2-M − v1-new) − (V2-D − D): descriptive, one seed, R3/R4
-  whole-scheme.
-- Each session runs its own engine validation. Both arms carry v1-new's measured memory remedy
-  (`depth_recurrence/execution.json`). V2-M's estimated peak is about 42.8 GiB allocated: a HIGH out-of-memory risk,
-  measured in the first steps.
-- Money (`plans/proposal_dmr1_loop_train.json`, `plans/programme_budget.json`):
-  - V2-D: expected $28.35, cap $56.56; V2-M: expected $28.37, cap $57.14; $115.70 with reserves;
-  - the project cap leaves $29.32 (raise $86.38 for both, $28.24 for V2-D alone);
-  - the balance is $78.26 (top-up $37.44 for both).
-- Storage (`plans/storage_plan.json`, live 11:19Z):
-  - the relay accepts 41.72 GiB; V2-D needs 39.99 GiB (fits first), V2-M 44.51;
-  - no order fits both as is;
-  - V1's init (3.73 GiB) meets AGENTS.md 2.5, marked eligible, not retired;
-  - each fitting plan also frees one maintainer-decided final after the first session.
+**DMR1 VARIANT 2 (STAGE 1: RECURRENT EXECUTION, STAGE 3 RECOVERY, SEED 20260726): V2-D COMPLETE (2026-11-30), THE NEW V2-M NOT EXECUTED -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+- Report `docs/stages/stage-1/reasoning_inheritance/DMR1_REVIEW.md` section 0Z (0Y: the design revision); design
+  `configs/stages/stage-1/depth_recurrence/design.json`; decisions.md 2026-11-30; result
+  `logs/stages/stage-1/depth_recurrence/results/recurrence_seed20260726.json`.
+- V2-D `depth_loop_kept`: SOB1's 16 kept blocks from D's init, each once per teacher layer of its span on 36 logical
+  layers. Granted alone (2026-11-29, $56.56 + $1.00 reserve; project cap raised to $1,189.30).
+- Runs, one L40S at $1.09/h:
+  - `dmr1_loop_train_20261129_130930`, $0.269: engine check FAIL against a mis-specified control (16 vs 36 layer
+    applications); control repaired to the unrolled 36-layer equivalent, thresholds unchanged;
+  - `dmr1_loop_train_20261129_133701`, $0.7012: engine check PASS, then admission could not read the recurrent
+    config; registration repaired in core admission and both formal runners;
+  - `dmr1_loop_train_20261129_142639`, $26.9245, COMPLETE: engine check PASS at 8,192; 9,701/9,701 steps at
+    8.32 s/step; peak 39.48 GiB allocated; final `b5d60710...` kept on the relay; both modes evaluated; pod gone and
+    provider-confirmed.
+- Static fluid formal core (570 items; descriptive, one seed, parameter-matched but not FLOPs-matched, eval-set-1
+  development-exposed), thinking / non-thinking:
+  - V2-D 18.07% / 18.60%, D 16.14% / 17.54%;
+  - R1 = V2-D − D: +1.93 pp [−1.39, +5.18] / +1.05 pp [−1.76, +3.89];
+  - thinking terminations worse than D's (natural 358 vs 433, degeneration 164 vs 106, context limit 48 vs 31).
+- R2-R4 not computed: the new V2-M (`depth_loop_split`, v1-new's 18 blocks) is not granted and not run.
+- Money: V2-D's three attempts $27.8947 of $56.56; the remainder $28.6653 VOID (grant `arms_closed.depth_loop_kept`),
+  not moved to V2-M. Provider-billed $27.78 at 15:36Z (attempt 3's last hour still posting); committed $1,159.64 of $1,189.30 ($29.66 left), balance $50.37. Before V2-M ($57.14 cap + $1.00): raise >= $28.48, top-up >= $7.77.
+- Storage (`plans/storage_plan.json`, live 14:48Z): relay headroom 45.28 GiB; V2-M needs 44.51 GiB, fits as is with
+  0.78 GiB to spare. Kept: V2-D's final, D's init, v1-new's init and final.
 
 **DMR1 V1-NEW (STAGE 1: SOB1'S DEPTH SELECTION, RUNS OF >= 3 REMOVED LAYERS MERGED INTO A NEW LAYER, 18 LAYERS / 2,205,713,408 PARAMETERS, STAGE 3 RECOVERY, SEED 20260726): COMPLETE AND KEPT (reviewed 2026-11-29: no second seed, no matched control); ITS KINDS CLOSED -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/reasoning_inheritance/DMR1_REVIEW.md` section 0X (0W: the design); decisions.md
@@ -4818,7 +4819,7 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap | `$1080.8257` spent of `$1189.3000`, leaving `$108.4743` |
+| project cap | `$1107.7502` spent of `$1189.3000`, leaving `$81.5498` |
 
 **Full-ceiling sessions the FORMAL allowance funds: 3.** 4 ceilings cost `$120.0000` and the formal allowance has `$98.8304`. Dividing the PACKAGE balance instead gives 3, which is the error: the engineering allowance cannot pay for a formal probe.
 

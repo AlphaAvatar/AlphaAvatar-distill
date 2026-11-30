@@ -1,0 +1,342 @@
+{
+ "schema": "aadistill.dmr1.recurrence_comparisons/v1",
+ "seed": 20260726,
+ "conditions": {
+  "V2-D": "depth_loop_kept",
+  "V2-M": "depth_loop_split",
+  "D": "depth_only",
+  "v1-new": "depth_merge_split"
+ },
+ "structures": "V2-D 16 blocks / 2,003,851,776 parameters, V2-M 18 blocks / 2,205,713,408, both 36 logical layers: R3 and R4 compare whole schemes (initialization and structure), never 'only the initialization'; no parameter-matched arm is added (maintainer 2026-11-29)",
+ "comparisons": {
+  "R1": {
+   "what": "V2-D - D",
+   "pair": [
+    "depth_loop_kept",
+    "depth_only"
+   ],
+   "question": "recurrent execution against single execution, SOB1's 16 kept blocks (same parameters)"
+  },
+  "R2": {
+   "what": "V2-M - v1-new",
+   "pair": [
+    "depth_loop_split",
+    "depth_merge_split"
+   ],
+   "question": "recurrent execution against single execution, v1-new's 18 blocks (same parameters)"
+  },
+  "R3": {
+   "what": "V2-M - V2-D",
+   "pair": [
+    "depth_loop_split",
+    "depth_loop_kept"
+   ],
+   "question": "the two recurrent schemes: v1-new's 18 blocks against SOB1's 16 (initialization AND structure)"
+  },
+  "R4": {
+   "what": "I = (p_V2M - p_v1new) - (p_V2D - p_D)",
+   "arms": [
+    "depth_loop_split",
+    "depth_merge_split",
+    "depth_loop_kept",
+    "depth_only"
+   ],
+   "question": "whether recurrence changes v1-new's scheme as much as SOB1's kept blocks: equals (V2-M - V2-D) - (v1-new - D) item for item; v1-new - D was -0.35 pp thinking / -0.70 pp non-thinking at seed 20260726 (DMR1_REVIEW.md 0X.5)"
+  }
+ },
+ "protocol": {
+  "eval_set": "eval-set-1",
+  "manifest_sha256": "62a1a5d3357d73c94f7eadf56809e3853b24ff3a6a948e19c0177168cce77571",
+  "decoding_sha256": "912214c68db6acd8a42643b24e4aa7a420603884ca6b20ba845a099cfe5b00c4",
+  "action_protocol": "v2",
+  "modes": {
+   "H-T": {
+    "enable_thinking": true
+   },
+   "H-N": {
+    "enable_thinking": false
+   }
+  },
+  "primary_items": {
+   "n": 570,
+   "sha256": "40293ab158372c1eca07c308ed791e8f3f83f99e749fdfc3d603286d5cdbb051"
+  },
+  "independence": {
+   "groups": 558,
+   "sha256": "4e5a06d48624c14a1eb20aaa5267198b2dfd801d268b7cf13a3f67b8ef17a1c5"
+  },
+  "seeds": [
+   20260726
+  ]
+ },
+ "n_items": 570,
+ "n_groups": 558,
+ "units": {
+  "V2-D": {
+   "arm": "depth_loop_kept",
+   "evidence": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/dmr1_loop_train_20261129_142639/store/out",
+   "final": true,
+   "final_sha256": "b5d607104f4ae731e8e099ad6e0740ae68417137e811b1b05fe0874b715102d5",
+   "set_weights_sha256": {
+    "H-T": "b5d607104f4ae731e8e099ad6e0740ae68417137e811b1b05fe0874b715102d5",
+    "H-N": "b5d607104f4ae731e8e099ad6e0740ae68417137e811b1b05fe0874b715102d5"
+   },
+   "H-T": true,
+   "H-N": true
+  },
+  "V2-M": {
+   "arm": "depth_loop_split",
+   "evidence": null,
+   "status": "not_executed",
+   "why": "not executed: the 2026-11-29 round ran V2-D alone; the new V2-M stays in the later plan"
+  },
+  "D": {
+   "arm": "depth_only",
+   "evidence": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/sob1_train_depth_only_20261122_223829/store/out",
+   "final": true,
+   "final_sha256": "5635c33e6b414bd0bd361c450f132c41050e69c68cd948a734c2bfd27a86f80b",
+   "set_weights_sha256": {
+    "H-T": "5635c33e6b414bd0bd361c450f132c41050e69c68cd948a734c2bfd27a86f80b",
+    "H-N": "5635c33e6b414bd0bd361c450f132c41050e69c68cd948a734c2bfd27a86f80b"
+   },
+   "H-T": true,
+   "H-N": true
+  },
+  "v1-new": {
+   "arm": "depth_merge_split",
+   "evidence": "/home/ecs-user/aad-artifacts/stage1_depth_merge/dmr1_split_train_20261128_184258/store/out",
+   "final": true,
+   "final_sha256": "2ffba057748076a24ba78aa47e4ffdcca62b020983cf430688647a709488ce42",
+   "set_weights_sha256": {
+    "H-T": "2ffba057748076a24ba78aa47e4ffdcca62b020983cf430688647a709488ce42",
+    "H-N": "2ffba057748076a24ba78aa47e4ffdcca62b020983cf430688647a709488ce42"
+   },
+   "H-T": true,
+   "H-N": true
+  }
+ },
+ "modes": {
+  "H-T": {
+   "accuracy_pct": {
+    "V2-D": 18.07,
+    "V2-M": null,
+    "D": 16.14,
+    "v1-new": 15.79
+   },
+   "covered": {
+    "V2-D": true,
+    "V2-M": false,
+    "D": true,
+    "v1-new": true
+   },
+   "R1": {
+    "estimate_pp": 1.93,
+    "ci95_pp": [
+     -1.39,
+     5.18
+    ],
+    "n_items": 570,
+    "raw": {
+     "delta": 0.01929824561403509,
+     "n_paired_records": 570,
+     "accuracy": [
+      0.18070175438596492,
+      0.16140350877192983
+     ],
+     "effect_interval": {
+      "estimate": 0.01929824561403509,
+      "ci95_percentile": [
+       -0.013937282229965157,
+       0.05181347150259067
+      ],
+      "draws": 10000,
+      "seed": 20261120,
+      "groups": 558,
+      "label": "effect interval, unadjusted for multiplicity; not the decision"
+     }
+    }
+   },
+   "R2": {
+    "status": "not_computed",
+    "why": "V2-M not executed: the 2026-11-29 round ran V2-D alone; the new V2-M stays in the later plan"
+   },
+   "R3": {
+    "status": "not_computed",
+    "why": "V2-M not executed: the 2026-11-29 round ran V2-D alone; the new V2-M stays in the later plan"
+   },
+   "R4": {
+    "status": "not_computed",
+    "why": "V2-M not executed: the 2026-11-29 round ran V2-D alone; the new V2-M stays in the later plan"
+   }
+  },
+  "H-N": {
+   "accuracy_pct": {
+    "V2-D": 18.6,
+    "V2-M": null,
+    "D": 17.54,
+    "v1-new": 16.84
+   },
+   "covered": {
+    "V2-D": true,
+    "V2-M": false,
+    "D": true,
+    "v1-new": true
+   },
+   "R1": {
+    "estimate_pp": 1.05,
+    "ci95_pp": [
+     -1.76,
+     3.89
+    ],
+    "n_items": 570,
+    "raw": {
+     "delta": 0.010526315789473684,
+     "n_paired_records": 570,
+     "accuracy": [
+      0.18596491228070175,
+      0.17543859649122806
+     ],
+     "effect_interval": {
+      "estimate": 0.010526315789473684,
+      "ci95_percentile": [
+       -0.017605633802816902,
+       0.03893805309734513
+      ],
+      "draws": 10000,
+      "seed": 20261120,
+      "groups": 558,
+      "label": "effect interval, unadjusted for multiplicity; not the decision"
+     }
+    }
+   },
+   "R2": {
+    "status": "not_computed",
+    "why": "V2-M not executed: the 2026-11-29 round ran V2-D alone; the new V2-M stays in the later plan"
+   },
+   "R3": {
+    "status": "not_computed",
+    "why": "V2-M not executed: the 2026-11-29 round ran V2-D alone; the new V2-M stays in the later plan"
+   },
+   "R4": {
+    "status": "not_computed",
+    "why": "V2-M not executed: the 2026-11-29 round ran V2-D alone; the new V2-M stays in the later plan"
+   }
+  }
+ },
+ "not_executed": [
+  "V2-M"
+ ],
+ "scored_digests": {
+  "depth_loop_kept_s20260726/H-T": "bd4dc58995462543e51a1dba798c91c4ad3ead4ea185282186b6956653f5a3f9",
+  "depth_loop_kept_s20260726/H-N": "9e9713890efc4c08632ec40e52affe3603148dcbb2c9a850466984e241b255a8",
+  "depth_only_s20260726/H-T": "88ca2e212b52e9d4174e43a283bbb27bf9c5124524890b26a366f1e8028fb220",
+  "depth_only_s20260726/H-N": "871676e464122948684084baaf051729925f61f49539ab56fa7b91ea68fac17e",
+  "depth_merge_split_s20260726/H-T": "ec6ead952f6cde0a3dc31f065d846642fbae03e3e98405e810a62b24822c9f86",
+  "depth_merge_split_s20260726/H-N": "48d65ff0f9890bb86c4b3643b946e72c810a0e0fbf8edfe88e67204cf87f44c3"
+ },
+ "terminations": {
+  "depth_loop_kept_s20260726/H-T": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 358,
+    "degeneration_stop": 164,
+    "context_limit_hit": 48,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 1902,
+    "natural_termination": 1350,
+    "degeneration_stop": 462,
+    "context_limit_hit": 90,
+    "other_stop": 0
+   }
+  },
+  "depth_loop_kept_s20260726/H-N": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 529,
+    "degeneration_stop": 41,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 2548,
+    "natural_termination": 2441,
+    "degeneration_stop": 105,
+    "context_limit_hit": 2,
+    "other_stop": 0
+   }
+  },
+  "depth_only_s20260726/H-T": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 433,
+    "degeneration_stop": 106,
+    "context_limit_hit": 31,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 1870,
+    "natural_termination": 1438,
+    "degeneration_stop": 361,
+    "context_limit_hit": 71,
+    "other_stop": 0
+   }
+  },
+  "depth_only_s20260726/H-N": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 529,
+    "degeneration_stop": 41,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 2472,
+    "natural_termination": 2362,
+    "degeneration_stop": 109,
+    "context_limit_hit": 1,
+    "other_stop": 0
+   }
+  },
+  "depth_merge_split_s20260726/H-T": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 468,
+    "degeneration_stop": 97,
+    "context_limit_hit": 5,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 1922,
+    "natural_termination": 1582,
+    "degeneration_stop": 313,
+    "context_limit_hit": 27,
+    "other_stop": 0
+   }
+  },
+  "depth_merge_split_s20260726/H-N": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 538,
+    "degeneration_stop": 32,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 2438,
+    "natural_termination": 2337,
+    "degeneration_stop": 99,
+    "context_limit_hit": 2,
+    "other_stop": 0
+   }
+  }
+ },
+ "primary": "thinking mode (H-T), static fluid formal core (570 items, 558 independence groups), seed 20260726: R1-R4 with the four conditions' accuracies beside them",
+ "statistic": "per item i of the 570: R1-R3 the paired difference y_A(i) - y_B(i); R4 the item's interaction (y_V2M - y_v1new) - (y_V2D - y_D); each comparison's estimate the mean over the 570 items, in percentage points; all four conditions at the same seed (20260726) and the same item",
+ "effect_interval": "per comparison, the percentile 95% group-bootstrap interval: the 558 independence groups resampled with replacement, the estimate sum_g d_g / sum_g n_g with d_g the group's summed item contrasts, 10,000 resamples, numpy default_rng(20261120). R4 resamples groups with all four conditions' records of each item together, so its interval keeps their pairing",
+ "test": "none: a single-seed exploration (maintainer 2026-11-28); no p-value, no verdict",
+ "interpretation": "results are read as the four directly comparable differences. R1 and R2 each hold the parameters fixed and change only single vs recurrent execution; R3 and R4 compare the two schemes, which differ in initialization and structure. Recurrence also changes the computation graph, the state distribution and gradient propagation; no mechanism is concluded here, and whether variant 3 tests hidden-state supervision is decided after these results",
+ "exposure": "eval-set-1 is development-exposed: nothing here is a never-seen blind result",
+ "measures": "item and group sampling with each checkpoint fixed (one training seed), not training randomness"
+}

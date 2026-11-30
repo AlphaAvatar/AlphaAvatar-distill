@@ -1,24 +1,25 @@
 {
- "schema": "aadistill.dmr1.v2_storage_plan/v4",
+ "schema": "aadistill.dmr1.v2_storage_plan/v5",
  "variant": "DMR1-R",
- "recorded_utc": "2026-11-29",
+ "recorded_utc": "2026-11-30T14:48:07Z",
+ "v2d": "COMPLETE 2026-11-30 (dmr1_loop_train_20261129_142639): its final is held in the live usage; its save points were removed by the rotation",
  "live": {
   "relay": "AlphaAvatar/aadistill-artifacts",
-  "headroom_bytes": 56824430592,
-  "headroom_gib": 52.922,
-  "refused_at_gib": 52.938,
-  "used_bytes": 37212507492,
-  "used_gib": 34.657,
-  "utc": "2026-11-29T12:58:10Z",
+  "headroom_bytes": 48620371968,
+  "headroom_gib": 45.281,
+  "refused_at_gib": 45.297,
+  "used_bytes": 45408388439,
+  "used_gib": 42.29,
+  "utc": "2026-11-30T14:48:07Z",
   "rule": "LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)"
  },
  "dev_box_live": {
   "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
-  "free_bytes": 5618208768,
-  "free_gib": 5.23,
+  "free_bytes": 3711246336,
+  "free_gib": 3.46,
   "peak_evidence_gib": 1.5,
-  "margin_after_peak_gib": 3.73,
-  "utc": "2026-11-29T12:58:10Z",
+  "margin_after_peak_gib": 1.96,
+  "utc": "2026-11-30T14:48:07Z",
   "note": "the filesystem is shared with another project; its use moves without this project"
  },
  "sequence": {
@@ -237,70 +238,27 @@
   "rule": "each session's need = session.training_relay_need (the launch gate's computation)"
  },
  "orders": {
-  "v2d_first / as_is": {
+  "v2m_after_v2d / as_is": {
    "order": [
-    "v2d",
     "v2m"
    ],
    "fits": true,
    "sessions": [
     {
-     "session": "v2d",
-     "need_gib": 39.99,
-     "headroom_gib": 52.92,
-     "fits": true,
-     "margin_gib": 12.93,
-     "leaves_gib": 7.59
-    },
-    {
      "session": "v2m",
      "need_gib": 44.51,
-     "headroom_gib": 45.33,
+     "headroom_gib": 45.28,
      "fits": true,
-     "margin_gib": 0.83,
+     "margin_gib": 0.78,
      "leaves_gib": 8.34
     }
    ],
-   "headroom_after_gib": 36.99,
-   "frees": {},
-   "freed_before": []
-  },
-  "v2m_first / as_is": {
-   "order": [
-    "v2m",
-    "v2d"
-   ],
-   "fits": true,
-   "sessions": [
-    {
-     "session": "v2m",
-     "need_gib": 44.51,
-     "headroom_gib": 52.92,
-     "fits": true,
-     "margin_gib": 8.42,
-     "leaves_gib": 8.34
-    },
-    {
-     "session": "v2d",
-     "need_gib": 39.99,
-     "headroom_gib": 44.58,
-     "fits": true,
-     "margin_gib": 4.59,
-     "leaves_gib": 7.59
-    }
-   ],
-   "headroom_after_gib": 36.99,
+   "headroom_after_gib": 36.94,
    "frees": {},
    "freed_before": []
   }
  },
  "takeover": {
-  "depth_loop_kept": {
-   "state": "one valid save point (step 1104) held on the relay: a takeover after the first save",
-   "need_gib": 20.5,
-   "held_gib": 19.5,
-   "rule": "the remaining rotation from what the relay holds of the arm (the held save point is in the quota already and stays until the next one is handed off), + archive and margin"
-  },
   "depth_loop_split": {
    "state": "one valid save point (step 1104) held on the relay: a takeover after the first save",
    "need_gib": 22.75,
@@ -316,6 +274,13 @@
     "class": "KEEP",
     "why": "v1-new's trained final, kept for the maintainer's review with its evidence (maintainer 2026-11-29)",
     "gib": 8.217
+   },
+   "durable/stage1_depth_recurrence/depth_loop_kept/depth_loop_kept-s20260726/final": {
+    "bytes": 8015427400,
+    "objects": 1,
+    "class": "KEEP",
+    "why": "V2-D's trained final (dmr1_loop_train_20261129_142639, 2026-11-30), kept with its evidence: no new V2 final is deleted for space (maintainer 2026-11-29)",
+    "gib": 7.465
    },
    "transfer/wheelhouse_": {
     "bytes": 7962512189,
@@ -457,8 +422,29 @@
     "why": "small or unrelated; consumers not audited here",
     "gib": 0.056
    },
+   "transfer/aad_autoinit_347a4e29.bundle": {
+    "bytes": 60197020,
+    "objects": 1,
+    "class": "UNCLASSIFIED",
+    "why": "small or unrelated; consumers not audited here",
+    "gib": 0.056
+   },
+   "transfer/aad_autoinit_62fb54f8.bundle": {
+    "bytes": 60155446,
+    "objects": 1,
+    "class": "UNCLASSIFIED",
+    "why": "small or unrelated; consumers not audited here",
+    "gib": 0.056
+   },
    "transfer/aad_autoinit_3ed7b29d.bundle": {
     "bytes": 60122902,
+    "objects": 1,
+    "class": "UNCLASSIFIED",
+    "why": "small or unrelated; consumers not audited here",
+    "gib": 0.056
+   },
+   "transfer/aad_autoinit_59ccaeac.bundle": {
+    "bytes": 60101081,
     "objects": 1,
     "class": "UNCLASSIFIED",
     "why": "small or unrelated; consumers not audited here",
@@ -969,11 +955,11 @@
     "gib": 0.0
    }
   },
-  "total_gib": 34.66,
+  "total_gib": 42.29,
   "by_class_gib": {
-   "KEEP": 31.59,
+   "KEEP": 39.05,
    "RETIRED": 0.0,
-   "UNCLASSIFIED": 3.07
+   "UNCLASSIFIED": 3.24
   }
  },
  "freeable": {},

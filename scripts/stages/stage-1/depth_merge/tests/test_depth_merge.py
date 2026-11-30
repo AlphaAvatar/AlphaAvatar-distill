@@ -874,8 +874,11 @@ def test_the_launchers_kinds_grants_and_an_artifact_for_another_arm_is_refused(t
     g6 = S.kind_grant(L6.VARIANT, L6.LOOP_KIND)
     assert g6["arms_granted"] == ["depth_loop_kept"] and list(g6["kinds"][L6.LOOP_KIND]["per_arm"]) == ["depth_loop_kept"]
     assert g6["ceiling_usd"] == 56.56 and g6["teardown_reserve_usd"] == 1.0 and g6["project_cumulative_cap_usd"] == 1189.30
-    assert S.grant_scope_problems(L6.VARIANT, L6.LOOP_KIND, "depth_loop_kept", g6) == []
-    assert S.grant_scope_problems(L6.VARIANT, L6.LOOP_KIND, "depth_loop_split", g6)
+    #: V2-D complete (2026-11-30): the grant closed its arm, the remainder void; V2-M was never granted
+    assert g6["arms_closed"]["depth_loop_kept"]["void_usd"] == 28.6653
+    assert any("void" in x for x in S.grant_scope_problems(L6.VARIANT, L6.LOOP_KIND, "depth_loop_kept", g6))
+    assert any("only, not depth_loop_split" in x
+               for x in S.grant_scope_problems(L6.VARIANT, L6.LOOP_KIND, "depth_loop_split", g6))
     with pytest.raises(S.SE.AuthorizationError):
         L6.VARIANT.arm_of(L6.LOOP_KIND, None)
     assert L6.VARIANT.arm_of(L6.LOOP_KIND, "depth_loop_split") == "depth_loop_split"

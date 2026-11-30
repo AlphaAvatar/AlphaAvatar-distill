@@ -359,7 +359,10 @@ def test_the_programme_storage_is_each_sessions_own_gate_need(monkeypatch):
     #: v1-new's final and every new V2 final are kept
     assert doc["sequence"]["sessions"]["depth_loop_split"]["need_gib"] == 44.51
     assert doc["sequence"]["sessions"]["depth_loop_kept"]["need_gib"] == 39.99
-    assert set(doc["orders"]) == {"v2d_first / as_is", "v2m_first / as_is"} and ST.FREEABLE == {}
+    #: V2-D complete (2026-11-30): V2-M alone is left, against the headroom with V2-D's final held and kept
+    assert set(doc["orders"]) == {"v2m_after_v2d / as_is"} and ST.FREEABLE == {} and doc["v2d"].startswith("COMPLETE")
+    assert doc["inventory"]["groups"]["durable/stage1_depth_recurrence/depth_loop_kept/depth_loop_kept-s20260726/final"][
+        "class"] == "KEEP"
     assert {"v1new_init", "v1new_final", "sob1_depth_init", "v2_finals"} <= set(ST.KEPT_FOR_V2)
     assert doc["inventory"]["by_class_gib"].get("RETIRED", 0) < 0.01          #: V1's two LFS objects are gone
     monkeypatch.setitem(ST.FREEABLE, "x", (3 * GIB, "v1new_build", "a stand-in"))   #: nothing is freeable today

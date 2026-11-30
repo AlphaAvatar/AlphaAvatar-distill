@@ -3,7 +3,7 @@
 
     PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python scripts/stages/stage-1/depth_merge/analysis.py \\
         comparison --id C1 --a-evidence <depth_merge's secured out> [--write]
-    ... recurrence --kept-evidence <depth_loop_kept's secured out> --split-evidence <depth_loop_split's> [--write]
+    ... recurrence --kept-evidence <depth_loop_kept's secured out> [--split-evidence <depth_loop_split's>] [--write]
 
 * **C1** (variant 1's design, ``configs/stages/stage-1/depth_merge/design.json``; registered 2026-11-26): depth_merge
   against SOB1's depth_only, its own family -- the thinking-mode test at alpha 0.05 on the static fluid formal core
@@ -18,7 +18,9 @@
   (V2-M - v1-new) - (V2-D - D), which equals (V2-M - V2-D) - (v1-new - D) item for item. R4's item contrast is formed
   per item from the four records of that item, so a group resample keeps all four together. Read in a mode only when
   every condition it names covers all 570 items; the four conditions' accuracies and terminations beside. R3 and R4
-  compare whole schemes (16 against 18 blocks), never the initialization alone.
+  compare whole schemes (16 against 18 blocks), never the initialization alone. Without V2-M's evidence (the
+  2026-11-29 round ran V2-D alone; the new V2-M stays in the later plan) V2-M is recorded ``not_executed`` and only
+  R1 is computed; R2-R4 say why they are not.
 
 A set is read where it is: SOB1's depth arm from its COMPLETE session's secured evidence, variant 1's seed-20260726
 sets from its training session's (`common.merged_control_evidence`), v1-new's from its COMPLETE session's
@@ -53,6 +55,8 @@ C1 = {"pair": ["depth_merge", "depth_only"],
 CONDITIONS = {"V2-D": "depth_loop_kept", "V2-M": "depth_loop_split", "D": DC.SOB1_DEPTH, "v1-new": "depth_merge_split"}
 #: R1-R3 as (A, B): the paired difference A - B
 RECURRENCE_PAIRS = {"R1": ("V2-D", "D"), "R2": ("V2-M", "v1-new"), "R3": ("V2-M", "V2-D")}
+#: why a condition run without V2-M's evidence lacks it (the maintainer's 2026-11-29 V2-D-only round)
+NOT_EXECUTED = "not executed: the 2026-11-29 round ran V2-D alone; the new V2-M stays in the later plan"
 
 
 def comparisons() -> dict:
@@ -267,9 +271,11 @@ def interaction_groups(y: dict[str, dict], groups: dict[str, list[str]]) -> tupl
     return keys, np.asarray(d, dtype=np.int64), np.asarray(n, dtype=np.int64)
 
 
-def recurrence_modes(y: dict[str, dict[str, dict]], groups: dict[str, list[str]], seed: int) -> dict:
+def recurrence_modes(y: dict[str, dict[str, dict]], groups: dict[str, list[str]], seed: int,
+                     not_executed: tuple[str, ...] = ()) -> dict:
     """R1-R4 in each mode from ``y[mode][condition][item]`` (module docstring): a comparison is computed in a mode only
-    when every condition it names covers all the registered items there."""
+    when every condition it names covers all the registered items there; one naming a condition in ``not_executed``
+    says so."""
     from stages.single_operator_budget import analysis as SA
     from stages.teacher_parent_initialization import analysis as TA
     items = [i for v in groups.values() for i in v]
@@ -288,7 +294,9 @@ def recurrence_modes(y: dict[str, dict[str, dict]], groups: dict[str, list[str]]
                             "ci95_pp": [round(100 * x, 2) for x in r["effect_interval"]["ci95_percentile"]],
                             "n_items": r["n_paired_records"], "raw": r}
             else:
-                row[rid] = {"status": "not_computed", "why": f"{a} or {b} does not cover the {len(items)} items"}
+                gone = [c for c in (a, b) if c in not_executed]
+                row[rid] = {"status": "not_computed", "why": f"{gone[0]} {NOT_EXECUTED}" if gone
+                            else f"{a} or {b} does not cover the {len(items)} items"}
         if all(covered.values()):
             _k, d, n = interaction_groups(ym, groups)
             ei = TA.LA.group_bootstrap(d, n, draws=TA.BOOT_DRAWS, seed=SA.BOOT_SEED)
@@ -297,13 +305,16 @@ def recurrence_modes(y: dict[str, dict[str, dict]], groups: dict[str, list[str]]
                          "raw": {"estimate": float(d.sum() / n.sum()), "effect_interval": ei},
                          "check": "equals R2 - R1, and R3 - (v1-new - D), item for item"}
         else:
-            row["R4"] = {"status": "not_computed", "why": "a condition does not cover the items"}
+            row["R4"] = {"status": "not_computed", "why": (f"{not_executed[0]} {NOT_EXECUTED}" if not_executed
+                                                           else "a condition does not cover the items")}
         out[m] = row
     return out
 
 
-def recurrence(kept_out: Path, split_out: Path, *, d_out: Path | None = None, n_out: Path | None = None) -> dict:
-    """The revised variant 2's comparisons R1-R4 at seed 20260726 (module docstring)."""
+def recurrence(kept_out: Path, split_out: Path | None = None, *, d_out: Path | None = None,
+               n_out: Path | None = None) -> dict:
+    """The revised variant 2's comparisons R1-R4 at seed 20260726 (module docstring); ``split_out`` None: V2-M was not
+    executed, R1 alone."""
     from stages.teacher_parent_initialization import analysis as TA
     s6 = DC.recurrence_design()
     seed = int(s6["arms"]["depth_loop_kept"]["seeds"][0])
@@ -312,12 +323,16 @@ def recurrence(kept_out: Path, split_out: Path, *, d_out: Path | None = None, n_
     d = DC.design()
     primary = TA.registered_items(d)
     groups = TA.independence_groups(primary, d)
-    outs = {"V2-D": Path(kept_out), "V2-M": Path(split_out),
+    outs = {"V2-D": Path(kept_out), "V2-M": Path(split_out) if split_out is not None else None,
             "D": Path(d_out) if d_out else DC.sob1_depth_evidence(),
             "v1-new": Path(n_out) if n_out else DC.split_control_evidence()}
     y, digests, terms, units = {}, {}, {}, {}
+    not_executed = tuple(c for c, o in outs.items() if o is None)
     with tempfile.TemporaryDirectory() as tmp:
         for c, arm in CONDITIONS.items():
+            if outs[c] is None:
+                units[c] = {"arm": arm, "evidence": None, "status": "not_executed", "why": NOT_EXECUTED}
+                continue
             units[c] = {"arm": arm, "evidence": str(outs[c]), **unit_sets_complete(outs[c], arm, seed)}
             if c in ("D", "v1-new"):
                 bad = control_problems(c, units[c])
@@ -333,7 +348,8 @@ def recurrence(kept_out: Path, split_out: Path, *, d_out: Path | None = None, n_
             "structures": s6["analysis"]["structures"],
             "comparisons": s6["analysis"]["comparisons"],
             "protocol": protocol_identity(d) | {"seeds": [seed]}, "n_items": len(primary), "n_groups": len(groups),
-            "units": units, "modes": recurrence_modes(y, groups, seed), "scored_digests": digests,
+            "units": units, "modes": recurrence_modes(y, groups, seed, not_executed),
+            "not_executed": list(not_executed), "scored_digests": digests,
             "terminations": terms, "primary": s6["analysis"]["primary"], "statistic": s6["analysis"]["statistic"],
             "effect_interval": s6["analysis"]["effect_interval"], "test": s6["analysis"]["test"],
             "interpretation": s6["analysis"]["interpretation"],
@@ -413,7 +429,7 @@ def main(argv=None) -> int:
     c.add_argument("--write", action="store_true")
     r = sub.add_parser("recurrence")
     r.add_argument("--kept-evidence", required=True)
-    r.add_argument("--split-evidence", required=True)
+    r.add_argument("--split-evidence", default=None, help="V2-M's secured evidence; omitted: V2-M not executed")
     r.add_argument("--write", action="store_true")
     s = sub.add_parser("split")
     s.add_argument("--evidence", required=True, help="v1-new's secured training evidence")
@@ -431,7 +447,7 @@ def main(argv=None) -> int:
         brief = {m: {k: (v.get("estimate_pp") if isinstance(v, dict) and "estimate_pp" in v else v)
                      for k, v in row.items() if k in ("accuracy_pct", "X1", "X2")} for m, row in doc["modes"].items()}
     else:
-        doc = recurrence(Path(a.kept_evidence), Path(a.split_evidence))
+        doc = recurrence(Path(a.kept_evidence), Path(a.split_evidence) if a.split_evidence else None)
         p = result_path("R")
         brief = {m: {k: (v.get("estimate_pp") if isinstance(v, dict) and "estimate_pp" in v else v)
                      for k, v in row.items() if k in ("accuracy_pct", "R1", "R2", "R3", "R4")}

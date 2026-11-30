@@ -216,5 +216,21 @@
    },
    "unchanged": "the arm, the seed, the init record (5f29f991...), D's untrained weights, the schedule, the recipe, data, steps and evaluation protocol, the ceiling, the per-session cap and the reserve"
   }
- ]
+ ],
+ "arms_closed": {
+  "depth_loop_kept": {
+   "utc": "2026-11-30T14:50Z",
+   "why": "V2-D reached its terminal state (dmr1_loop_train_20261129_142639 COMPLETE: trained 9,701/9,701 steps, final b5d607104f4ae731 durable and verified on the relay, both evaluation modes complete and bound to it, the pod deleted and confirmed gone); the maintainer's 2026-11-29 brief voids the unused remainder",
+   "spent_usd": 27.8947,
+   "runs": {
+    "dmr1_loop_train_20261129_130930": 0.269,
+    "dmr1_loop_train_20261129_133701": 0.7012,
+    "dmr1_loop_train_20261129_142639": 26.9245
+   },
+   "ceiling_usd": 56.56,
+   "void_usd": 28.6653,
+   "transferred_to": null,
+   "v2m": "not executed and not granted; a later grant may fund depth_loop_split under this kind (arms_granted); nothing of this remainder carries over to it"
+  }
+ }
 }

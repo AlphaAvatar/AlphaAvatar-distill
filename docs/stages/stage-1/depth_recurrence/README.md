@@ -8,7 +8,13 @@ registered recipe and packing). It is DMR1's second variant (review report:
 (per-iteration hidden-state distillation) is NOT STARTED; its term is kept in section 4 as designed. Stage 6 is not
 started.
 
-**Status: REVISED at $0, READY_FOR_REVIEW (2026-11-29 UTC). Proposed, not granted; no paid run is authorized.**
+**Status (2026-11-30 UTC): V2-D COMPLETE; the new V2-M NOT EXECUTED.** V2-D (`depth_loop_kept`) was granted alone
+(2026-11-29), trained in full at seed 20260726 and evaluated in both modes (`dmr1_loop_train_20261129_142639`,
+final `b5d60710…` on the relay); R1 = V2-D − D is in
+[`results/recurrence_seed20260726.json`](../../../../logs/stages/stage-1/depth_recurrence/results/recurrence_seed20260726.json)
+and the review report's section 0Z. Its grant is closed for its arm, the remainder void. V2-M is not granted and
+not run; R2-R4 wait for it. The design below is unchanged (its `status` line keeps its 2026-11-29 preparation
+wording: the design is bound by hash into the proposal V2-M would run under).
 
 The maintainer's 2026-11-29 brief replaced V2-M: it now executes v1-new's own blocks -- each long removed run merged
 into its OWN layer after the unchanged kept layer -- instead of V1's alpha-merged blocks, which include the preceding
@@ -136,9 +142,13 @@ differ in the initialization, the structure (`initialization.execution`, the che
   v1-new's. Measured GPU time, memory and evaluation time are reported.
 
 Evaluation: SOB1's protocol verbatim, through vLLM 0.27.1 with the recurrent out-of-tree model (one KV cache per
-logical layer). **Not measured on a GPU.** EACH approved session runs `engine_check.py` on its own arm before any
-training -- the two schedules differ, so V2-D's PASS never stands for V2-M:
-- HF cached vs no-cache, and vLLM's greedy generation re-scored by HF;
-- each against the same weights as a stock Qwen3 of the base's depth (16 layers for V2-D, 18 for V2-M);
+logical layer); V2-D's sets ran under the same protocol hashes as D's and v1-new's. EACH session runs
+`engine_check.py` on its own arm before any training -- the two schedules differ, so V2-D's PASS never stands for
+V2-M:
+- HF cached vs no-cache, and vLLM's greedy generation re-scored by HF, loaded at the formal evaluation's context
+  (8,192);
+- each against the same function as a stock model: the recurrent weights unrolled into a 36-layer Qwen3 (until
+  2026-11-29 a stock model of the base's depth, a different computation: `design.json ::
+  engine_validation.control_revised_2026_11_29`), built outside the evidence and removed after the check;
 - a shared-cache fault that must fail;
 - a FAIL trains nothing.

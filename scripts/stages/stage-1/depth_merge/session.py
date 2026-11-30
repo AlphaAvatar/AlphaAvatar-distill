@@ -317,16 +317,21 @@ def grant_scope_problems(v: Variant, kind: str, arm: str | None, g: dict, root: 
     """Why ``g`` (the grant that funds ``kind``) does not fund a session of ``arm`` as this tree would run it (empty
     when it does): a grant of PART of its proposal (``arms_granted``) funds only those arms, and each arm it ``bound``
     only with the plan, plan sha256 and init record the maintainer granted (`SE.write_grant`). A grant without either
-    restricts nothing."""
+    restricts nothing. An arm the grant CLOSED (``arms_closed.<arm>``: its terminal state reached, its unused remainder
+    void and moved to no other arm) is refused, while the kind stays open for an arm a later grant funds."""
     if kind not in v.train_kinds:
         return []
     granted, bound = g.get("arms_granted"), g.get("bound") or {}
-    if granted is None and not bound:
+    if granted is None and not bound and not g.get("arms_closed"):
         return []
     try:
         a = v.arm_of(kind, arm)
     except SE.AuthorizationError as exc:
         return [str(exc)]
+    shut = (g.get("arms_closed") or {}).get(a)
+    if shut:
+        return [f"{g.get('_source')} closed {kind} for {a} ({shut.get('utc')}): {shut.get('why')}; its remainder "
+                f"${shut.get('void_usd')} is void"]
     if granted is not None and a not in granted:
         return [f"{g.get('_source')} grants {kind} for {granted} only, not {a}"]
     want = bound.get(a)

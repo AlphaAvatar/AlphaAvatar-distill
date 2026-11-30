@@ -137,6 +137,9 @@ INVENTORY_RULES = (
      "copy); its init/ copy was retired 2026-11-28"),
     ("durable/stage1_single_operator_budget/ffn_attention/init", "KEEP", "the init's mapping file (no dev-box copy); "
      "its init/ copy was retired 2026-11-28"),
+    ("durable/stage1_depth_recurrence/depth_loop_kept/depth_loop_kept-s20260726/final", "KEEP", "V2-D's trained "
+     "final (dmr1_loop_train_20261129_142639, 2026-11-30), kept with its evidence: no new V2 final is deleted for "
+     "space (maintainer 2026-11-29)"),
     ("permanent_controls/", "KEEP", "permanent controls (protected)"),
     ("stage1/qwen3_0p6b_init_v0/", "KEEP", "the canonical 0.6B init and its random baseline (anchors)"),
     ("stage0_calvol/finalists/", "KEEP", "named by Stage-2 configs"),
@@ -174,11 +177,13 @@ def v2_plan(live_state: dict, root: Path = REPO, dev_box: dict | None = None, in
     (`session.training_relay_need`) against the headroom it would find, as is and with each standing-rule-eligible
     object freed first; a takeover's need; the dev box. Nothing is deleted or bought by this plan."""
     head = int(live_state["headroom_bytes"])
-    orders = {"v2d_first": ("depth_loop_kept", "depth_loop_split"), "v2m_first": ("depth_loop_split", "depth_loop_kept")}
+    #: V2-D is complete (dmr1_loop_train_20261129_142639, 2026-11-30): its final is in the live usage and its
+    #: rotation is gone, so what is left is V2-M alone against the headroom now
+    orders = {"v2m_after_v2d": ("depth_loop_split",)}
     names = {"depth_loop_kept": "v2d", "depth_loop_split": "v2m"}
     #: scenarios: "before" is freed before the first session, "after" maps a session to what is freed after its
     #: closeout. Only v1_init meets AGENTS.md 2.5 today; every other object named is a maintainer's decision
-    scen = {"v2d_first": {"as_is": {}}, "v2m_first": {"as_is": {}}}      #: nothing freeable since 2026-11-29
+    scen = {"v2m_after_v2d": {"as_is": {}}}                              #: nothing freeable since 2026-11-29
     out = {}
     for oname, order in orders.items():
         for sname, f in scen[oname].items():
@@ -187,7 +192,7 @@ def v2_plan(live_state: dict, root: Path = REPO, dev_box: dict | None = None, in
             out[f"{oname} / {sname}"] = {**r, "freed_before": f.get("before", [])}
     seq = v2_sequence(root)
     take = {}
-    for arm in V2_ORDER:
+    for arm in ("depth_loop_split",):
         from stages.depth_merge import plan as PL
         from stages.depth_merge import session as S
         plan_ = json.loads(PL.out_path(arm).read_text())
@@ -199,7 +204,10 @@ def v2_plan(live_state: dict, root: Path = REPO, dev_box: dict | None = None, in
                      "need_gib": r["need_gib"], "held_gib": round(int(sz["save_point"]) / GIB, 2),
                      "rule": "the remaining rotation from what the relay holds of the arm (the held save point is in "
                              "the quota already and stays until the next one is handed off), + archive and margin"}
-    return {"schema": "aadistill.dmr1.v2_storage_plan/v4", "variant": "DMR1-R", "recorded_utc": "2026-11-29",
+    return {"schema": "aadistill.dmr1.v2_storage_plan/v5", "variant": "DMR1-R",
+            "recorded_utc": live_state.get("utc"),
+            "v2d": "COMPLETE 2026-11-30 (dmr1_loop_train_20261129_142639): its final is held in the live usage; its "
+                   "save points were removed by the rotation",
             "live": live_state, "dev_box_live": dev_box, "sequence": seq,
             "orders": out, "takeover": take, "inventory": inv,
             "freeable": {k: {"gib": round(v[0] / GIB, 2), "after": v[1], "what": v[2]} for k, v in FREEABLE.items()},

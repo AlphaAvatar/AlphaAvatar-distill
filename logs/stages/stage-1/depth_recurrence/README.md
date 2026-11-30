@@ -6,6 +6,7 @@ Everything this experiment produced, in one place.
 | --- | --- |
 | [`inits/`](inits/) | material |
 | [`plans/`](plans/) | protocol, preregistration, pricing — what was registered before running |
+| [`results/`](results/) | aggregate results across runs |
 | [`storage/`](storage/) | material |
 | [`runs/`](runs/) | one directory per execution attempt |
 
@@ -13,6 +14,7 @@ Everything this experiment produced, in one place.
 
 * [`dmr1_loop_train_20261129_130930`](runs/dmr1_loop_train_20261129_130930/)
 * [`dmr1_loop_train_20261129_133701`](runs/dmr1_loop_train_20261129_133701/)
+* [`dmr1_loop_train_20261129_142639`](runs/dmr1_loop_train_20261129_142639/)
 
 Canonical list, always the index rather than this file.
 Nothing here authorizes anything.

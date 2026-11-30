@@ -32,7 +32,7 @@
   "_package_spent_usd": 179.7156,
   "_project_spend_before_this_package_usd": 267.8998,
   "authorized_cap_usd": 1189.3,
-  "cumulative_spend_usd": 1080.8257,
+  "cumulative_spend_usd": 1107.7502,
   "engineering_remaining_usd": 3.1804,
   "formal_remaining_usd": 98.8304,
   "full_ceiling_sessions_fundable": 3,
@@ -42,7 +42,7 @@
   "per_session_envelope_compatibility": "RESOLVED_FITS",
   "planning_floor_usd": 13.4401,
   "remaining_is_not_permission": true,
-  "remaining_usd": 108.4743,
+  "remaining_usd": 81.5498,
   "terms": "configs/experiments/phase_c1/authorization.json:execution_package"
  },
  "c2_closure": {
@@ -123,7 +123,7 @@
   "launch_bound_ready": false,
   "owned_by": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json"
  },
- "next": "DMR1 (decisions.md 2026-11-29): v1-new kept; V2-D + new V2-M (v1-new's 18 blocks) READY_FOR_REVIEW (DMR1_REVIEW.md 0Y); needs grant, cap raise, top-up, storage choice",
+ "next": "DMR1 (decisions.md 2026-11-30): V2-D complete, new V2-M not executed (DMR1_REVIEW.md 0Z); V2-D's grant remainder void; V2-M needs a grant, money and a storage decision",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
   "next_work": "Research A v2 A1 phase (TOKEN_MATCHED.md D)",
@@ -200,7 +200,7 @@
   "paid_compute": false,
   "pods": 0,
   "network_volumes": 0,
-  "run": "none: nothing is running, nothing is billing (last: dmr1_split_train_20261128_184258, pod deleted 2026-11-29T09:22Z, provider confirms gone)",
+  "run": "none: nothing is running, nothing is billing (last: dmr1_loop_train_20261129_142639, pod deleted 2026-11-30T14:42:53Z, provider confirms gone)",
   "volume": "none since 2026-11-14T10:46Z (maintainer)"
  },
  "schema": "aadistill.current_state/v2",

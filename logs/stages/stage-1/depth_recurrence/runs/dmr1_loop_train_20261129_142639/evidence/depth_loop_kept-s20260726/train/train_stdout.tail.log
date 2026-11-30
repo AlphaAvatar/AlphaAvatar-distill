@@ -1,0 +1,1230 @@
+device cuda; loading packed token ladder from artifacts/stages/stage-2/teacher_modes/packs_6cat/A-MIX-6cat-sr ...
+loading teacher Qwen/Qwen3-4B ...
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 5965.27it/s]
+loading student from /workspace/depth_recurrence/init/depth_loop_kept ...
+Loading weights:   0%|          | 0/178 [00:00<?, ?it/s]Loading weights:   1%|          | 1/178 [00:00<01:02,  2.82it/s]Loading weights:  13%|█▎        | 23/178 [00:00<00:02, 64.63it/s]Loading weights:  20%|██        | 36/178 [00:00<00:01, 78.75it/s]Loading weights:  29%|██▉       | 52/178 [00:00<00:01, 99.37it/s]Loading weights:  37%|███▋      | 66/178 [00:00<00:01, 92.47it/s]Loading weights:  44%|████▍     | 78/178 [00:00<00:01, 97.40it/s]Loading weights:  51%|█████     | 90/178 [00:01<00:00, 102.66it/s]Loading weights:  57%|█████▋    | 102/178 [00:01<00:00, 86.20it/s]Loading weights:  63%|██████▎   | 112/178 [00:01<00:00, 89.05it/s]Loading weights:  70%|███████   | 125/178 [00:01<00:00, 98.12it/s]Loading weights:  77%|███████▋  | 137/178 [00:01<00:00, 103.07it/s]Loading weights:  83%|████████▎ | 148/178 [00:01<00:00, 104.80it/s]Loading weights:  89%|████████▉ | 159/178 [00:01<00:00, 85.92it/s] Loading weights:  95%|█████████▍| 169/178 [00:01<00:00, 87.61it/s]Loading weights: 100%|██████████| 178/178 [00:01<00:00, 90.54it/s]
+eval step 0: {'val_blocks': 64, 'val_ce': 12.07417, 'val_ppl': 175285.2722, 'val_kd': 11.908798, 'state_probe': {'probe': 'state_probe/v1: per (student layer, teacher layer) pair at fixed KD rows of the first validation sequences (every row_stride-th row), no graph: the mean relative squared error ||s - h||^2 / ||h||^2, the mean L2 norms ||s|| and ||h||, and the mean cosine similarity of s and h', 'blocks': 2, 'row_stride': 8, 'rows': 613, 'by_layer': {'0': {'rel_sq_err': 2e-05, 'student_norm': 7.450135, 'teacher_norm': 7.448284, 'cosine': 0.999991}, '1': {'rel_sq_err': 3.2e-05, 'student_norm': 9.742944, 'teacher_norm': 9.736957, 'cosine': 0.999987}, '2': {'rel_sq_err': 0.1545, 'student_norm': 11.932757, 'teacher_norm': 11.79877, 'cosine': 0.93146}, '3': {'rel_sq_err': 0.405808, 'student_norm': 14.313015, 'teacher_norm': 14.874903, 'cosine': 0.838724}, '4': {'rel_sq_err': 0.300331, 'student_norm': 18.300152, 'teacher_norm': 20.360496, 'cosine': 0.862509}, '5': {'rel_sq_err': 0.260265, 'student_norm': 23.300211, 'teacher_norm': 26.292133, 'cosine': 0.870188}, '6': {'rel_sq_err': 0.355321, 'student_norm': 27.581335, 'teacher_norm': 30.836071, 'cosine': 0.870165}, '7': {'rel_sq_err': 0.362107, 'student_norm': 29.437149, 'teacher_norm': 33.912418, 'cosine': 0.848675}, '8': {'rel_sq_err': 0.51812, 'student_norm': 35.264556, 'teacher_norm': 35.912886, 'cosine': 0.770697}, '9': {'rel_sq_err': 1.11243, 'student_norm': 47.213907, 'teacher_norm': 36.699627, 'cosine': 0.646827}, '10': {'rel_sq_err': 0.94418, 'student_norm': 45.443222, 'teacher_norm': 36.989399, 'cosine': 0.686082}, '11': {'rel_sq_err': 1.211825, 'student_norm': 49.493552, 'teacher_norm': 37.803805, 'cosine': 0.635872}, '12': {'rel_sq_err': 1.285757, 'student_norm': 49.115747, 'teacher_norm': 38.559692, 'cosine': 0.626726}, '13': {'rel_sq_err': 2.883991, 'student_norm': 59.736918, 'teacher_norm': 39.902547, 'cosine': 0.547544}, '14': {'rel_sq_err': 7.260204, 'student_norm': 83.255329, 'teacher_norm': 41.404933, 'cosine': 0.45533}, '15': {'rel_sq_err': 18.097614, 'student_norm': 133.986222, 'teacher_norm': 42.377687, 'cosine': 0.329668}, '16': {'rel_sq_err': 49.646019, 'student_norm': 233.494819, 'teacher_norm': 41.581513, 'cosine': 0.220463}, '17': {'rel_sq_err': 99.84398, 'student_norm': 390.418997, 'teacher_norm': 45.529296, 'cosine': 0.157565}, '18': {'rel_sq_err': 84.868597, 'student_norm': 404.491617, 'teacher_norm': 50.545685, 'cosine': 0.182867}, '19': {'rel_sq_err': 67.827683, 'student_norm': 410.099985, 'teacher_norm': 57.117339, 'cosine': 0.191702}, '20': {'rel_sq_err': 57.796425, 'student_norm': 425.127942, 'teacher_norm': 62.96414, 'cosine': 0.200825}, '21': {'rel_sq_err': 50.870632, 'student_norm': 450.29049, 'teacher_norm': 70.181408, 'cosine': 0.203214}, '22': {'rel_sq_err': 41.347867, 'student_norm': 448.735847, 'teacher_norm': 77.846355, 'cosine': 0.197347}, '23': {'rel_sq_err': 28.674055, 'student_norm': 453.591687, 'teacher_norm': 94.568312, 'cosine': 0.205644}, '24': {'rel_sq_err': 17.488436, 'student_norm': 460.005979, 'teacher_norm': 121.122725, 'cosine': 0.227951}, '25': {'rel_sq_err': 14.542593, 'student_norm': 474.389035, 'teacher_norm': 136.816129, 'cosine': 0.234202}, '26': {'rel_sq_err': 11.928701, 'student_norm': 496.008272, 'teacher_norm': 156.63886, 'cosine': 0.239174}, '27': {'rel_sq_err': 10.687302, 'student_norm': 524.668998, 'teacher_norm': 174.804065, 'cosine': 0.22912}, '28': {'rel_sq_err': 9.198718, 'student_norm': 560.592589, 'teacher_norm': 200.766703, 'cosine': 0.221088}, '29': {'rel_sq_err': 7.305902, 'student_norm': 574.239756, 'teacher_norm': 230.98096, 'cosine': 0.230624}, '30': {'rel_sq_err': 5.63932, 'student_norm': 602.757213, 'teacher_norm': 277.641664, 'cosine': 0.232424}, '31': {'rel_sq_err': 4.450495, 'student_norm': 621.419445, 'teacher_norm': 324.057805, 'cosine': 0.243707}, '32': {'rel_sq_err': 3.757678, 'student_norm': 660.442841, 'teacher_norm': 377.47079, 'cosine': 0.239307}, '33': {'rel_sq_err': 3.163045, 'student_norm': 713.636014, 'teacher_norm': 451.720641, 'cosine': 0.234889}, '34': {'rel_sq_err': 2.826251, 'student_norm': 815.056517, 'teacher_norm': 596.493128, 'cosine': 0.190752}, '35': {'rel_sq_err': 7.179135, 'student_norm': 915.517251, 'teacher_norm': 392.233276, 'cosine': 0.06241}}}}
+/opt/train/lib/python3.12/site-packages/torch/autograd/graph.py:869: UserWarning: Flash Attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:124.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+step 10/9701  loss 15.2718  ce 12.2698  kd 12.2044  lr 1.03e-06  7.94s
+step 20/9701  loss 12.3879  ce 10.0031  kd 9.8872  lr 2.06e-06  8.34s
+step 30/9701  loss 9.0201  ce 7.3260  kd 7.1886  lr 3.09e-06  8.25s
+step 40/9701  loss 4.1354  ce 3.4721  kd 3.2674  lr 4.12e-06  8.53s
+step 50/9701  loss 3.1132  ce 2.5910  kd 2.4655  lr 5.15e-06  8.2s
+step 60/9701  loss 3.1794  ce 2.5913  kd 2.5316  lr 6.19e-06  7.95s
+step 70/9701  loss 1.8423  ce 1.5737  kd 1.4489  lr 7.22e-06  8.33s
+step 80/9701  loss 2.1713  ce 1.7899  kd 1.7238  lr 8.25e-06  7.95s
+step 90/9701  loss 1.5944  ce 1.4206  kd 1.2392  lr 9.28e-06  8.96s
+step 100/9701  loss 1.6241  ce 1.4470  kd 1.2624  lr 1.03e-05  8.1s
+step 110/9701  loss 1.5040  ce 1.3209  kd 1.1738  lr 1.13e-05  8.03s
+step 120/9701  loss 0.7697  ce 0.6623  kd 0.6041  lr 1.24e-05  8.18s
+step 130/9701  loss 1.1794  ce 1.0345  kd 0.9208  lr 1.34e-05  8.38s
+step 140/9701  loss 1.2505  ce 1.1570  kd 0.9612  lr 1.44e-05  8.71s
+step 150/9701  loss 1.2521  ce 1.0946  kd 0.9784  lr 1.55e-05  8.04s
+step 160/9701  loss 1.1193  ce 1.0123  kd 0.8662  lr 1.65e-05  8.23s
+step 170/9701  loss 1.2173  ce 1.0612  kd 0.9520  lr 1.75e-05  7.95s
+step 180/9701  loss 1.0503  ce 1.0113  kd 0.7974  lr 1.86e-05  8.59s
+step 190/9701  loss 1.0372  ce 0.9448  kd 0.8010  lr 1.96e-05  8.28s
+step 200/9701  loss 0.8408  ce 0.7872  kd 0.6440  lr 2.06e-05  8.34s
+step 210/9701  loss 1.0820  ce 0.9935  kd 0.8336  lr 2.16e-05  8.54s
+step 220/9701  loss 0.9221  ce 0.9457  kd 0.6856  lr 2.27e-05  8.1s
+step 230/9701  loss 0.9955  ce 0.8800  kd 0.7755  lr 2.37e-05  8.31s
+step 240/9701  loss 0.7161  ce 0.6343  kd 0.5575  lr 2.47e-05  8.02s
+step 250/9701  loss 0.9828  ce 0.8719  kd 0.7648  lr 2.58e-05  8.39s
+step 260/9701  loss 0.7586  ce 0.6976  kd 0.5842  lr 2.68e-05  8.09s
+step 270/9701  loss 1.5823  ce 1.3496  kd 1.2449  lr 2.78e-05  8.09s
+step 280/9701  loss 0.8349  ce 0.7485  kd 0.6477  lr 2.89e-05  8.45s
+step 290/9701  loss 0.9379  ce 0.8734  kd 0.7195  lr 2.99e-05  8.59s
+step 300/9701  loss 0.7503  ce 0.6989  kd 0.5756  lr 3.09e-05  8.25s
+step 310/9701  loss 0.7693  ce 0.6964  kd 0.5952  lr 3.20e-05  8.18s
+step 320/9701  loss 0.6152  ce 0.5990  kd 0.4655  lr 3.30e-05  8.4s
+step 330/9701  loss 1.4053  ce 1.2637  kd 1.0894  lr 3.40e-05  8.09s
+step 340/9701  loss 0.8596  ce 0.7466  kd 0.6729  lr 3.51e-05  8.1s
+step 350/9701  loss 0.9488  ce 0.9001  kd 0.7238  lr 3.61e-05  8.98s
+step 360/9701  loss 0.9255  ce 0.8571  kd 0.7112  lr 3.71e-05  8.07s
+step 370/9701  loss 0.6574  ce 0.5952  kd 0.5086  lr 3.81e-05  8.65s
+step 380/9701  loss 0.9008  ce 0.7938  kd 0.7023  lr 3.92e-05  7.98s
+step 390/9701  loss 0.7903  ce 0.6960  kd 0.6163  lr 4.02e-05  8.07s
+step 400/9701  loss 0.8981  ce 0.8713  kd 0.6802  lr 4.12e-05  8.34s
+step 410/9701  loss 1.1265  ce 1.0194  kd 0.8717  lr 4.23e-05  8.47s
+step 420/9701  loss 0.8014  ce 0.7062  kd 0.6249  lr 4.33e-05  8.07s
+step 430/9701  loss 0.6605  ce 0.5677  kd 0.5186  lr 4.43e-05  7.97s
+step 440/9701  loss 1.1638  ce 1.0676  kd 0.8969  lr 4.54e-05  8.22s
+step 450/9701  loss 0.9525  ce 0.8880  kd 0.7306  lr 4.64e-05  8.23s
+step 460/9701  loss 0.9514  ce 0.9068  kd 0.7248  lr 4.74e-05  8.42s
+step 470/9701  loss 0.8333  ce 0.7824  kd 0.6377  lr 4.85e-05  8.08s
+step 480/9701  loss 0.5685  ce 0.5570  kd 0.4293  lr 4.95e-05  8.14s
+step 490/9701  loss 0.8407  ce 0.7316  kd 0.6577  lr 5.00e-05  8.05s
+step 500/9701  loss 0.8356  ce 0.8011  kd 0.6353  lr 5.00e-05  8.12s
+step 510/9701  loss 0.7592  ce 0.6671  kd 0.5924  lr 5.00e-05  7.96s
+step 520/9701  loss 1.3582  ce 1.1602  kd 1.0681  lr 5.00e-05  7.9s
+step 530/9701  loss 1.1614  ce 1.0502  kd 0.8989  lr 5.00e-05  8.28s
+step 540/9701  loss 1.1102  ce 1.0349  kd 0.8514  lr 5.00e-05  8.6s
+step 550/9701  loss 0.8169  ce 0.7180  kd 0.6374  lr 5.00e-05  8.42s
+step 560/9701  loss 0.8522  ce 0.7654  kd 0.6608  lr 5.00e-05  8.06s
+step 570/9701  loss 1.0282  ce 0.8878  kd 0.8062  lr 5.00e-05  8.12s
+step 580/9701  loss 0.8037  ce 0.7186  kd 0.6241  lr 5.00e-05  7.94s
+step 590/9701  loss 0.7562  ce 0.6526  kd 0.5931  lr 5.00e-05  7.96s
+step 600/9701  loss 1.1963  ce 1.0594  kd 0.9314  lr 5.00e-05  8.31s
+step 610/9701  loss 0.8056  ce 0.7380  kd 0.6211  lr 5.00e-05  8.16s
+step 620/9701  loss 0.7414  ce 0.6771  kd 0.5721  lr 5.00e-05  8.54s
+step 630/9701  loss 0.7524  ce 0.6428  kd 0.5917  lr 5.00e-05  7.94s
+step 640/9701  loss 0.7878  ce 0.7000  kd 0.6128  lr 5.00e-05  8.1s
+step 650/9701  loss 0.8978  ce 0.7762  kd 0.7037  lr 5.00e-05  8.11s
+step 660/9701  loss 0.6255  ce 0.5529  kd 0.4873  lr 5.00e-05  8.44s
+step 670/9701  loss 0.9591  ce 0.8240  kd 0.7531  lr 5.00e-05  7.97s
+step 680/9701  loss 0.6446  ce 0.6290  kd 0.4873  lr 5.00e-05  8.3s
+step 690/9701  loss 0.8386  ce 0.8061  kd 0.6370  lr 4.99e-05  8.26s
+step 700/9701  loss 0.6272  ce 0.5547  kd 0.4885  lr 4.99e-05  8.07s
+step 710/9701  loss 0.8776  ce 0.7961  kd 0.6786  lr 4.99e-05  8.08s
+step 720/9701  loss 0.4775  ce 0.4167  kd 0.3733  lr 4.99e-05  7.96s
+step 730/9701  loss 0.6249  ce 0.6059  kd 0.4734  lr 4.99e-05  8.46s
+step 740/9701  loss 0.9250  ce 0.9495  kd 0.6876  lr 4.99e-05  8.48s
+step 750/9701  loss 0.8216  ce 0.6989  kd 0.6469  lr 4.99e-05  8.28s
+step 760/9701  loss 0.8934  ce 0.8185  kd 0.6888  lr 4.99e-05  8.7s
+step 770/9701  loss 0.6189  ce 0.5494  kd 0.4815  lr 4.99e-05  7.99s
+step 780/9701  loss 0.8025  ce 0.7396  kd 0.6176  lr 4.99e-05  8.16s
+step 790/9701  loss 1.0689  ce 0.9671  kd 0.8272  lr 4.99e-05  8.07s
+step 800/9701  loss 0.9536  ce 0.8783  kd 0.7340  lr 4.99e-05  8.16s
+step 810/9701  loss 0.5358  ce 0.5244  kd 0.4047  lr 4.99e-05  8.06s
+step 820/9701  loss 0.8553  ce 0.7836  kd 0.6594  lr 4.99e-05  8.16s
+step 830/9701  loss 0.5346  ce 0.5040  kd 0.4086  lr 4.98e-05  8.19s
+step 840/9701  loss 0.7425  ce 0.6729  kd 0.5743  lr 4.98e-05  8.06s
+step 850/9701  loss 0.7573  ce 0.7388  kd 0.5726  lr 4.98e-05  8.31s
+step 860/9701  loss 0.7276  ce 0.6511  kd 0.5649  lr 4.98e-05  8.04s
+step 870/9701  loss 0.5618  ce 0.5542  kd 0.4233  lr 4.98e-05  8.22s
+step 880/9701  loss 0.4835  ce 0.4216  kd 0.3781  lr 4.98e-05  7.94s
+step 890/9701  loss 0.8243  ce 0.7816  kd 0.6289  lr 4.98e-05  8.18s
+step 900/9701  loss 1.1092  ce 0.9991  kd 0.8594  lr 4.98e-05  8.34s
+step 910/9701  loss 0.5532  ce 0.5524  kd 0.4151  lr 4.98e-05  8.13s
+step 920/9701  loss 0.5424  ce 0.4988  kd 0.4177  lr 4.98e-05  8.07s
+step 930/9701  loss 0.6949  ce 0.6073  kd 0.5430  lr 4.97e-05  7.89s
+step 940/9701  loss 0.6909  ce 0.5963  kd 0.5418  lr 4.97e-05  8.14s
+step 950/9701  loss 0.6832  ce 0.6341  kd 0.5246  lr 4.97e-05  8.07s
+step 960/9701  loss 0.6056  ce 0.5865  kd 0.4590  lr 4.97e-05  8.36s
+step 970/9701  loss 0.9008  ce 0.8407  kd 0.6906  lr 4.97e-05  8.12s
+step 980/9701  loss 0.6617  ce 0.6933  kd 0.4884  lr 4.97e-05  8.83s
+step 990/9701  loss 0.5902  ce 0.5843  kd 0.4441  lr 4.97e-05  8.55s
+step 1000/9701  loss 0.9618  ce 0.8158  kd 0.7579  lr 4.97e-05  7.88s
+step 1010/9701  loss 0.4329  ce 0.4003  kd 0.3329  lr 4.96e-05  8.04s
+step 1020/9701  loss 0.6156  ce 0.5809  kd 0.4704  lr 4.96e-05  8.37s
+step 1030/9701  loss 0.5432  ce 0.5063  kd 0.4166  lr 4.96e-05  7.97s
+step 1040/9701  loss 0.5734  ce 0.5537  kd 0.4350  lr 4.96e-05  8.44s
+step 1050/9701  loss 0.8225  ce 0.7414  kd 0.6372  lr 4.96e-05  8.41s
+step 1060/9701  loss 0.6591  ce 0.6703  kd 0.4915  lr 4.96e-05  8.55s
+step 1070/9701  loss 0.5451  ce 0.5051  kd 0.4188  lr 4.96e-05  8.36s
+step 1080/9701  loss 0.8047  ce 0.7666  kd 0.6130  lr 4.95e-05  7.93s
+step 1090/9701  loss 0.7320  ce 0.6636  kd 0.5661  lr 4.95e-05  8.07s
+step 1100/9701  loss 0.8636  ce 0.7966  kd 0.6644  lr 4.95e-05  8.65s
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:06<00:00,  6.63s/it]Writing model shards: 100%|██████████| 1/1 [00:06<00:00,  6.63s/it]
+step 1110/9701  loss 0.8137  ce 0.7652  kd 0.6224  lr 4.95e-05  8.16s
+step 1120/9701  loss 0.6199  ce 0.5918  kd 0.4720  lr 4.95e-05  8.12s
+step 1130/9701  loss 0.6780  ce 0.6273  kd 0.5212  lr 4.95e-05  8.28s
+step 1140/9701  loss 0.4684  ce 0.4661  kd 0.3519  lr 4.94e-05  8.45s
+step 1150/9701  loss 0.5933  ce 0.5835  kd 0.4474  lr 4.94e-05  7.91s
+step 1160/9701  loss 0.6173  ce 0.5473  kd 0.4805  lr 4.94e-05  8.02s
+step 1170/9701  loss 0.6332  ce 0.5723  kd 0.4901  lr 4.94e-05  8.01s
+step 1180/9701  loss 0.4521  ce 0.4449  kd 0.3408  lr 4.94e-05  8.69s
+step 1190/9701  loss 1.3078  ce 1.1417  kd 1.0224  lr 4.94e-05  7.98s
+step 1200/9701  loss 0.4720  ce 0.4695  kd 0.3546  lr 4.93e-05  8.38s
+step 1210/9701  loss 0.5120  ce 0.5428  kd 0.3763  lr 4.93e-05  8.01s
+eval step 1212: {'val_blocks': 64, 'val_ce': 0.7645, 'val_ppl': 2.1479, 'val_kd': 0.620111, 'state_probe': {'probe': 'state_probe/v1: per (student layer, teacher layer) pair at fixed KD rows of the first validation sequences (every row_stride-th row), no graph: the mean relative squared error ||s - h||^2 / ||h||^2, the mean L2 norms ||s|| and ||h||, and the mean cosine similarity of s and h', 'blocks': 2, 'row_stride': 8, 'rows': 613, 'by_layer': {'0': {'rel_sq_err': 0.900119, 'student_norm': 13.408428, 'teacher_norm': 7.448284, 'cosine': 0.942439}, '1': {'rel_sq_err': 0.652376, 'student_norm': 15.845759, 'teacher_norm': 9.736957, 'cosine': 0.943179}, '2': {'rel_sq_err': 0.599767, 'student_norm': 17.87521, 'teacher_norm': 11.79877, 'cosine': 0.908216}, '3': {'rel_sq_err': 0.544019, 'student_norm': 19.843311, 'teacher_norm': 14.874903, 'cosine': 0.851193}, '4': {'rel_sq_err': 0.4051, 'student_norm': 25.47586, 'teacher_norm': 20.360496, 'cosine': 0.873365}, '5': {'rel_sq_err': 0.40968, 'student_norm': 35.126558, 'teacher_norm': 26.292133, 'cosine': 0.894758}, '6': {'rel_sq_err': 0.707986, 'student_norm': 51.468566, 'teacher_norm': 30.836071, 'cosine': 0.925054}, '7': {'rel_sq_err': 0.956186, 'student_norm': 61.375151, 'teacher_norm': 33.912418, 'cosine': 0.920604}, '8': {'rel_sq_err': 1.363127, 'student_norm': 70.080366, 'teacher_norm': 35.912886, 'cosine': 0.888699}, '9': {'rel_sq_err': 1.963354, 'student_norm': 78.405075, 'teacher_norm': 36.699627, 'cosine': 0.850371}, '10': {'rel_sq_err': 2.124313, 'student_norm': 82.048823, 'teacher_norm': 36.989399, 'cosine': 0.864084}, '11': {'rel_sq_err': 2.444226, 'student_norm': 87.572576, 'teacher_norm': 37.803805, 'cosine': 0.855867}, '12': {'rel_sq_err': 2.713824, 'student_norm': 92.111559, 'teacher_norm': 38.559692, 'cosine': 0.845905}, '13': {'rel_sq_err': 2.702904, 'student_norm': 93.506353, 'teacher_norm': 39.902547, 'cosine': 0.820142}, '14': {'rel_sq_err': 2.363983, 'student_norm': 93.16469, 'teacher_norm': 41.404933, 'cosine': 0.829764}, '15': {'rel_sq_err': 2.219631, 'student_norm': 91.92717, 'teacher_norm': 42.377687, 'cosine': 0.818628}, '16': {'rel_sq_err': 2.343453, 'student_norm': 90.419363, 'teacher_norm': 41.581513, 'cosine': 0.795422}, '17': {'rel_sq_err': 1.823693, 'student_norm': 89.16116, 'teacher_norm': 45.529296, 'cosine': 0.779778}, '18': {'rel_sq_err': 1.364001, 'student_norm': 89.639567, 'teacher_norm': 50.545685, 'cosine': 0.793643}, '19': {'rel_sq_err': 1.144293, 'student_norm': 93.126009, 'teacher_norm': 57.117339, 'cosine': 0.782391}, '20': {'rel_sq_err': 1.15381, 'student_norm': 99.834964, 'teacher_norm': 62.96414, 'cosine': 0.753642}, '21': {'rel_sq_err': 1.294304, 'student_norm': 109.98578, 'teacher_norm': 70.181408, 'cosine': 0.699127}, '22': {'rel_sq_err': 1.444648, 'student_norm': 123.517441, 'teacher_norm': 77.846355, 'cosine': 0.664431}, '23': {'rel_sq_err': 1.607629, 'student_norm': 168.692638, 'teacher_norm': 94.568312, 'cosine': 0.736202}, '24': {'rel_sq_err': 1.939066, 'student_norm': 248.154887, 'teacher_norm': 121.122725, 'cosine': 0.810159}, '25': {'rel_sq_err': 2.37722, 'student_norm': 300.328617, 'teacher_norm': 136.816129, 'cosine': 0.802544}, '26': {'rel_sq_err': 2.30615, 'student_norm': 340.858475, 'teacher_norm': 156.63886, 'cosine': 0.804503}, '27': {'rel_sq_err': 2.325134, 'student_norm': 375.839947, 'teacher_norm': 174.804065, 'cosine': 0.786426}, '28': {'rel_sq_err': 2.034659, 'student_norm': 407.770204, 'teacher_norm': 200.766703, 'cosine': 0.779972}, '29': {'rel_sq_err': 1.64837, 'student_norm': 441.290648, 'teacher_norm': 230.98096, 'cosine': 0.802482}, '30': {'rel_sq_err': 1.24616, 'student_norm': 479.33039, 'teacher_norm': 277.641664, 'cosine': 0.808182}, '31': {'rel_sq_err': 0.946475, 'student_norm': 516.698537, 'teacher_norm': 324.057805, 'cosine': 0.827226}, '32': {'rel_sq_err': 0.786067, 'student_norm': 555.260351, 'teacher_norm': 377.47079, 'cosine': 0.819516}, '33': {'rel_sq_err': 0.621914, 'student_norm': 595.466389, 'teacher_norm': 451.720641, 'cosine': 0.814715}, '34': {'rel_sq_err': 0.729828, 'student_norm': 867.644006, 'teacher_norm': 596.493128, 'cosine': 0.844275}, '35': {'rel_sq_err': 8.629277, 'student_norm': 1134.394996, 'teacher_norm': 392.233276, 'cosine': 0.321046}}}}
+step 1220/9701  loss 0.4622  ce 0.4256  kd 0.3558  lr 4.93e-05  8.1s
+step 1230/9701  loss 0.5872  ce 0.6078  kd 0.4353  lr 4.93e-05  8.27s
+step 1240/9701  loss 0.4825  ce 0.4560  kd 0.3685  lr 4.93e-05  8.2s
+step 1250/9701  loss 0.6067  ce 0.6118  kd 0.4538  lr 4.92e-05  8.35s
+step 1260/9701  loss 0.6248  ce 0.6690  kd 0.4576  lr 4.92e-05  8.5s
+step 1270/9701  loss 0.8020  ce 0.7402  kd 0.6169  lr 4.92e-05  8.13s
+step 1280/9701  loss 0.5263  ce 0.5356  kd 0.3924  lr 4.92e-05  8.05s
+step 1290/9701  loss 1.1578  ce 1.0181  kd 0.9033  lr 4.92e-05  8.18s
+step 1300/9701  loss 0.7771  ce 0.7466  kd 0.5904  lr 4.91e-05  8.26s
+step 1310/9701  loss 1.0155  ce 0.9043  kd 0.7894  lr 4.91e-05  8.03s
+step 1320/9701  loss 0.8110  ce 0.7947  kd 0.6123  lr 4.91e-05  8.23s
+step 1330/9701  loss 0.5140  ce 0.4983  kd 0.3894  lr 4.91e-05  8.13s
+step 1340/9701  loss 0.4555  ce 0.4091  kd 0.3533  lr 4.91e-05  7.99s
+step 1350/9701  loss 0.7069  ce 0.7233  kd 0.5261  lr 4.90e-05  8.14s
+step 1360/9701  loss 0.9074  ce 0.8099  kd 0.7049  lr 4.90e-05  8.06s
+step 1370/9701  loss 0.5166  ce 0.5519  kd 0.3786  lr 4.90e-05  8.36s
+step 1380/9701  loss 0.4684  ce 0.4772  kd 0.3491  lr 4.90e-05  8.36s
+step 1390/9701  loss 0.6666  ce 0.6316  kd 0.5087  lr 4.89e-05  8.37s
+step 1400/9701  loss 0.7690  ce 0.6912  kd 0.5963  lr 4.89e-05  8.24s
+step 1410/9701  loss 0.3056  ce 0.3247  kd 0.2244  lr 4.89e-05  8.2s
+step 1420/9701  loss 0.6592  ce 0.6365  kd 0.5000  lr 4.89e-05  8.14s
+step 1430/9701  loss 0.8727  ce 0.7369  kd 0.6885  lr 4.88e-05  7.94s
+step 1440/9701  loss 0.4209  ce 0.4160  kd 0.3169  lr 4.88e-05  8.32s
+step 1450/9701  loss 0.4266  ce 0.3664  kd 0.3350  lr 4.88e-05  8.02s
+step 1460/9701  loss 0.4414  ce 0.4318  kd 0.3335  lr 4.88e-05  8.13s
+step 1470/9701  loss 0.5285  ce 0.4867  kd 0.4068  lr 4.87e-05  7.85s
+step 1480/9701  loss 0.5200  ce 0.5583  kd 0.3804  lr 4.87e-05  8.28s
+step 1490/9701  loss 0.6256  ce 0.5513  kd 0.4878  lr 4.87e-05  7.9s
+step 1500/9701  loss 1.5561  ce 1.3765  kd 1.2119  lr 4.87e-05  7.99s
+step 1510/9701  loss 1.0046  ce 0.8682  kd 0.7876  lr 4.86e-05  7.88s
+step 1520/9701  loss 0.4792  ce 0.4415  kd 0.3689  lr 4.86e-05  8.1s
+step 1530/9701  loss 0.4400  ce 0.4248  kd 0.3338  lr 4.86e-05  7.99s
+step 1540/9701  loss 0.4577  ce 0.4539  kd 0.3442  lr 4.86e-05  8.34s
+step 1550/9701  loss 1.0543  ce 0.9443  kd 0.8182  lr 4.85e-05  8.15s
+step 1560/9701  loss 0.5026  ce 0.5027  kd 0.3769  lr 4.85e-05  8.41s
+step 1570/9701  loss 0.6544  ce 0.5911  kd 0.5066  lr 4.85e-05  8.23s
+step 1580/9701  loss 0.1755  ce 0.1842  kd 0.1295  lr 4.85e-05  7.84s
+step 1590/9701  loss 0.8075  ce 0.7690  kd 0.6153  lr 4.84e-05  8.17s
+step 1600/9701  loss 0.5803  ce 0.5565  kd 0.4412  lr 4.84e-05  8.14s
+step 1610/9701  loss 0.5316  ce 0.5375  kd 0.3973  lr 4.84e-05  8.3s
+step 1620/9701  loss 0.3854  ce 0.3830  kd 0.2896  lr 4.83e-05  8.38s
+step 1630/9701  loss 0.5371  ce 0.5208  kd 0.4069  lr 4.83e-05  8.53s
+step 1640/9701  loss 0.2626  ce 0.2507  kd 0.1999  lr 4.83e-05  7.9s
+step 1650/9701  loss 0.5601  ce 0.5581  kd 0.4206  lr 4.83e-05  8.1s
+step 1660/9701  loss 0.6407  ce 0.6112  kd 0.4879  lr 4.82e-05  8.54s
+step 1670/9701  loss 0.6523  ce 0.6387  kd 0.4926  lr 4.82e-05  8.44s
+step 1680/9701  loss 0.3890  ce 0.3949  kd 0.2903  lr 4.82e-05  8.21s
+step 1690/9701  loss 0.6414  ce 0.6666  kd 0.4747  lr 4.81e-05  9.15s
+step 1700/9701  loss 0.6239  ce 0.5843  kd 0.4779  lr 4.81e-05  8.42s
+step 1710/9701  loss 0.6198  ce 0.6029  kd 0.4691  lr 4.81e-05  8.35s
+step 1720/9701  loss 0.5777  ce 0.5716  kd 0.4348  lr 4.80e-05  8.26s
+step 1730/9701  loss 1.0665  ce 0.9323  kd 0.8335  lr 4.80e-05  8.07s
+step 1740/9701  loss 0.5694  ce 0.5479  kd 0.4325  lr 4.80e-05  8.02s
+step 1750/9701  loss 0.5260  ce 0.4908  kd 0.4033  lr 4.79e-05  7.95s
+step 1760/9701  loss 0.5358  ce 0.4812  kd 0.4155  lr 4.79e-05  7.96s
+step 1770/9701  loss 0.5854  ce 0.5585  kd 0.4458  lr 4.79e-05  8.14s
+step 1780/9701  loss 0.3664  ce 0.3507  kd 0.2788  lr 4.78e-05  7.94s
+step 1790/9701  loss 0.4099  ce 0.3858  kd 0.3134  lr 4.78e-05  8.04s
+step 1800/9701  loss 0.5597  ce 0.5809  kd 0.4145  lr 4.78e-05  8.51s
+step 1810/9701  loss 0.7499  ce 0.6951  kd 0.5761  lr 4.77e-05  8.0s
+step 1820/9701  loss 0.7080  ce 0.7995  kd 0.5081  lr 4.77e-05  8.66s
+step 1830/9701  loss 0.6427  ce 0.6277  kd 0.4858  lr 4.77e-05  8.58s
+step 1840/9701  loss 0.4268  ce 0.4405  kd 0.3167  lr 4.76e-05  8.21s
+step 1850/9701  loss 0.5478  ce 0.5381  kd 0.4133  lr 4.76e-05  8.37s
+step 1860/9701  loss 0.4873  ce 0.4839  kd 0.3663  lr 4.76e-05  8.05s
+step 1870/9701  loss 0.5268  ce 0.4586  kd 0.4122  lr 4.75e-05  7.9s
+step 1880/9701  loss 0.5134  ce 0.5178  kd 0.3839  lr 4.75e-05  8.22s
+step 1890/9701  loss 0.6045  ce 0.5587  kd 0.4648  lr 4.75e-05  8.11s
+step 1900/9701  loss 0.4614  ce 0.4718  kd 0.3435  lr 4.74e-05  8.31s
+step 1910/9701  loss 0.3498  ce 0.3574  kd 0.2604  lr 4.74e-05  8.09s
+step 1920/9701  loss 1.1350  ce 0.9774  kd 0.8906  lr 4.74e-05  7.94s
+step 1930/9701  loss 0.3861  ce 0.3412  kd 0.3008  lr 4.73e-05  7.81s
+step 1940/9701  loss 0.3935  ce 0.4273  kd 0.2867  lr 4.73e-05  8.3s
+step 1950/9701  loss 0.6779  ce 0.6636  kd 0.5120  lr 4.73e-05  8.57s
+step 1960/9701  loss 0.5987  ce 0.5909  kd 0.4510  lr 4.72e-05  8.12s
+step 1970/9701  loss 0.4808  ce 0.5011  kd 0.3556  lr 4.72e-05  8.36s
+step 1980/9701  loss 0.8407  ce 0.7595  kd 0.6508  lr 4.71e-05  8.17s
+step 1990/9701  loss 0.4805  ce 0.4685  kd 0.3634  lr 4.71e-05  8.05s
+step 2000/9701  loss 0.5641  ce 0.5428  kd 0.4284  lr 4.71e-05  7.9s
+step 2010/9701  loss 0.3600  ce 0.3518  kd 0.2720  lr 4.70e-05  7.9s
+step 2020/9701  loss 0.5507  ce 0.5625  kd 0.4100  lr 4.70e-05  8.22s
+step 2030/9701  loss 0.5477  ce 0.5537  kd 0.4093  lr 4.70e-05  8.19s
+step 2040/9701  loss 0.6780  ce 0.6439  kd 0.5171  lr 4.69e-05  8.24s
+step 2050/9701  loss 0.5967  ce 0.7074  kd 0.4198  lr 4.69e-05  8.5s
+step 2060/9701  loss 0.6754  ce 0.6777  kd 0.5059  lr 4.68e-05  8.57s
+step 2070/9701  loss 0.4610  ce 0.4787  kd 0.3413  lr 4.68e-05  8.12s
+step 2080/9701  loss 0.6906  ce 0.6455  kd 0.5292  lr 4.68e-05  8.12s
+step 2090/9701  loss 0.6199  ce 0.5971  kd 0.4707  lr 4.67e-05  8.14s
+step 2100/9701  loss 0.3172  ce 0.3113  kd 0.2394  lr 4.67e-05  8.29s
+step 2110/9701  loss 0.4762  ce 0.4534  kd 0.3628  lr 4.66e-05  8.25s
+step 2120/9701  loss 0.7868  ce 0.7679  kd 0.5948  lr 4.66e-05  8.69s
+step 2130/9701  loss 0.3772  ce 0.4049  kd 0.2760  lr 4.66e-05  8.39s
+step 2140/9701  loss 0.4080  ce 0.4348  kd 0.2993  lr 4.65e-05  8.25s
+step 2150/9701  loss 0.6327  ce 0.5961  kd 0.4837  lr 4.65e-05  8.16s
+step 2160/9701  loss 0.5472  ce 0.5413  kd 0.4119  lr 4.64e-05  7.94s
+step 2170/9701  loss 0.3088  ce 0.3130  kd 0.2306  lr 4.64e-05  8.12s
+step 2180/9701  loss 0.4287  ce 0.4502  kd 0.3161  lr 4.64e-05  8.31s
+step 2190/9701  loss 0.5340  ce 0.5472  kd 0.3972  lr 4.63e-05  8.39s
+step 2200/9701  loss 0.4103  ce 0.3898  kd 0.3129  lr 4.63e-05  8.21s
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:06<00:00,  6.55s/it]Writing model shards: 100%|██████████| 1/1 [00:06<00:00,  6.55s/it]
+step 2210/9701  loss 0.7009  ce 0.6276  kd 0.5440  lr 4.62e-05  7.98s
+step 2220/9701  loss 0.4291  ce 0.4561  kd 0.3150  lr 4.62e-05  8.58s
+step 2230/9701  loss 0.5077  ce 0.4673  kd 0.3908  lr 4.61e-05  8.11s
+step 2240/9701  loss 0.5380  ce 0.6277  kd 0.3811  lr 4.61e-05  8.77s
+step 2250/9701  loss 0.6165  ce 0.6521  kd 0.4534  lr 4.61e-05  7.96s
+step 2260/9701  loss 0.3279  ce 0.3425  kd 0.2423  lr 4.60e-05  7.92s
+step 2270/9701  loss 0.9103  ce 0.8269  kd 0.7036  lr 4.60e-05  7.96s
+step 2280/9701  loss 1.0239  ce 0.9664  kd 0.7823  lr 4.59e-05  8.28s
+step 2290/9701  loss 0.5958  ce 0.5663  kd 0.4543  lr 4.59e-05  8.12s
+step 2300/9701  loss 0.4630  ce 0.4241  kd 0.3569  lr 4.58e-05  7.88s
+step 2310/9701  loss 0.4100  ce 0.4122  kd 0.3070  lr 4.58e-05  8.4s
+step 2320/9701  loss 0.4553  ce 0.4545  kd 0.3417  lr 4.57e-05  8.45s
+step 2330/9701  loss 0.2988  ce 0.2776  kd 0.2294  lr 4.57e-05  8.26s
+step 2340/9701  loss 0.4384  ce 0.4599  kd 0.3234  lr 4.57e-05  8.23s
+step 2350/9701  loss 0.5006  ce 0.5117  kd 0.3726  lr 4.56e-05  8.09s
+step 2360/9701  loss 0.5215  ce 0.5278  kd 0.3895  lr 4.56e-05  8.34s
+step 2370/9701  loss 0.7338  ce 0.6802  kd 0.5637  lr 4.55e-05  8.3s
+step 2380/9701  loss 0.6828  ce 0.6846  kd 0.5116  lr 4.55e-05  8.9s
+step 2390/9701  loss 0.5377  ce 0.5337  kd 0.4043  lr 4.54e-05  8.29s
+step 2400/9701  loss 0.5305  ce 0.5936  kd 0.3821  lr 4.54e-05  8.56s
+step 2410/9701  loss 0.4227  ce 0.4176  kd 0.3183  lr 4.53e-05  8.21s
+step 2420/9701  loss 0.4457  ce 0.4504  kd 0.3331  lr 4.53e-05  8.34s
+eval step 2424: {'val_blocks': 64, 'val_ce': 0.667439, 'val_ppl': 1.9492, 'val_kd': 0.525931, 'state_probe': {'probe': 'state_probe/v1: per (student layer, teacher layer) pair at fixed KD rows of the first validation sequences (every row_stride-th row), no graph: the mean relative squared error ||s - h||^2 / ||h||^2, the mean L2 norms ||s|| and ||h||, and the mean cosine similarity of s and h', 'blocks': 2, 'row_stride': 8, 'rows': 613, 'by_layer': {'0': {'rel_sq_err': 1.192552, 'student_norm': 14.421831, 'teacher_norm': 7.448284, 'cosine': 0.933996}, '1': {'rel_sq_err': 0.874777, 'student_norm': 17.074337, 'teacher_norm': 9.736957, 'cosine': 0.934689}, '2': {'rel_sq_err': 0.746491, 'student_norm': 19.04237, 'teacher_norm': 11.79877, 'cosine': 0.902454}, '3': {'rel_sq_err': 0.613806, 'student_norm': 20.943114, 'teacher_norm': 14.874903, 'cosine': 0.851475}, '4': {'rel_sq_err': 0.490729, 'student_norm': 27.465339, 'teacher_norm': 20.360496, 'cosine': 0.870875}, '5': {'rel_sq_err': 0.528988, 'student_norm': 37.813258, 'teacher_norm': 26.292133, 'cosine': 0.887446}, '6': {'rel_sq_err': 0.967921, 'student_norm': 55.872507, 'teacher_norm': 30.836071, 'cosine': 0.918337}, '7': {'rel_sq_err': 1.336724, 'student_norm': 67.401377, 'teacher_norm': 33.912418, 'cosine': 0.913664}, '8': {'rel_sq_err': 1.775, 'student_norm': 76.078451, 'teacher_norm': 35.912886, 'cosine': 0.884601}, '9': {'rel_sq_err': 2.401803, 'student_norm': 84.080375, 'teacher_norm': 36.699627, 'cosine': 0.849948}, '10': {'rel_sq_err': 2.643573, 'student_norm': 88.429214, 'teacher_norm': 36.989399, 'cosine': 0.863022}, '11': {'rel_sq_err': 3.077094, 'student_norm': 94.971142, 'teacher_norm': 37.803805, 'cosine': 0.855449}, '12': {'rel_sq_err': 3.60617, 'student_norm': 101.963386, 'teacher_norm': 38.559692, 'cosine': 0.843225}, '13': {'rel_sq_err': 3.61305, 'student_norm': 104.077588, 'teacher_norm': 39.902547, 'cosine': 0.817909}, '14': {'rel_sq_err': 3.163137, 'student_norm': 103.540185, 'teacher_norm': 41.404933, 'cosine': 0.828921}, '15': {'rel_sq_err': 2.899008, 'student_norm': 101.555708, 'teacher_norm': 42.377687, 'cosine': 0.819162}, '16': {'rel_sq_err': 2.965732, 'student_norm': 99.011548, 'teacher_norm': 41.581513, 'cosine': 0.79751}, '17': {'rel_sq_err': 2.245952, 'student_norm': 96.702613, 'teacher_norm': 45.529296, 'cosine': 0.782482}, '18': {'rel_sq_err': 1.666002, 'student_norm': 96.805324, 'teacher_norm': 50.545685, 'cosine': 0.794488}, '19': {'rel_sq_err': 1.417533, 'student_norm': 101.382054, 'teacher_norm': 57.117339, 'cosine': 0.783453}, '20': {'rel_sq_err': 1.448885, 'student_norm': 109.037292, 'teacher_norm': 62.96414, 'cosine': 0.748949}, '21': {'rel_sq_err': 1.658329, 'student_norm': 120.975391, 'teacher_norm': 70.181408, 'cosine': 0.685452}, '22': {'rel_sq_err': 1.915055, 'student_norm': 138.198827, 'teacher_norm': 77.846355, 'cosine': 0.645275}, '23': {'rel_sq_err': 2.095474, 'student_norm': 185.697455, 'teacher_norm': 94.568312, 'cosine': 0.719529}, '24': {'rel_sq_err': 2.424203, 'student_norm': 268.760665, 'teacher_norm': 121.122725, 'cosine': 0.805946}, '25': {'rel_sq_err': 2.838839, 'student_norm': 320.952511, 'teacher_norm': 136.816129, 'cosine': 0.801629}, '26': {'rel_sq_err': 2.698925, 'student_norm': 361.380521, 'teacher_norm': 156.63886, 'cosine': 0.803661}, '27': {'rel_sq_err': 2.667227, 'student_norm': 396.36423, 'teacher_norm': 174.804065, 'cosine': 0.787338}, '28': {'rel_sq_err': 2.311294, 'student_norm': 428.452567, 'teacher_norm': 200.766703, 'cosine': 0.780809}, '29': {'rel_sq_err': 1.900339, 'student_norm': 465.478161, 'teacher_norm': 230.98096, 'cosine': 0.803164}, '30': {'rel_sq_err': 1.463827, 'student_norm': 508.381229, 'teacher_norm': 277.641664, 'cosine': 0.807622}, '31': {'rel_sq_err': 1.142158, 'student_norm': 552.517079, 'teacher_norm': 324.057805, 'cosine': 0.826378}, '32': {'rel_sq_err': 0.954674, 'student_norm': 596.964097, 'teacher_norm': 377.47079, 'cosine': 0.818848}, '33': {'rel_sq_err': 0.75588, 'student_norm': 642.636914, 'teacher_norm': 451.720641, 'cosine': 0.811653}, '34': {'rel_sq_err': 0.886018, 'student_norm': 925.195056, 'teacher_norm': 596.493128, 'cosine': 0.837752}, '35': {'rel_sq_err': 10.522552, 'student_norm': 1258.277021, 'teacher_norm': 392.233276, 'cosine': 0.334401}}}}
+step 2430/9701  loss 0.3577  ce 0.3520  kd 0.2697  lr 4.52e-05  8.05s
+step 2440/9701  loss 0.5119  ce 0.4716  kd 0.3940  lr 4.52e-05  8.02s
+step 2450/9701  loss 0.4168  ce 0.3998  kd 0.3168  lr 4.51e-05  8.18s
+step 2460/9701  loss 0.6934  ce 0.5994  kd 0.5435  lr 4.51e-05  8.03s
+step 2470/9701  loss 0.5696  ce 0.5888  kd 0.4225  lr 4.50e-05  8.31s
+step 2480/9701  loss 0.7873  ce 0.7101  kd 0.6098  lr 4.50e-05  8.0s
+step 2490/9701  loss 0.6516  ce 0.7254  kd 0.4703  lr 4.50e-05  8.4s
+step 2500/9701  loss 0.5484  ce 0.5082  kd 0.4213  lr 4.49e-05  8.01s
+step 2510/9701  loss 0.6111  ce 0.5576  kd 0.4717  lr 4.49e-05  8.14s
+step 2520/9701  loss 0.4189  ce 0.4254  kd 0.3126  lr 4.48e-05  7.97s
+step 2530/9701  loss 0.4108  ce 0.4184  kd 0.3062  lr 4.48e-05  8.24s
+step 2540/9701  loss 0.6210  ce 0.5711  kd 0.4783  lr 4.47e-05  8.46s
+step 2550/9701  loss 0.5001  ce 0.5308  kd 0.3674  lr 4.47e-05  8.55s
+step 2560/9701  loss 0.7019  ce 0.6115  kd 0.5490  lr 4.46e-05  8.16s
+step 2570/9701  loss 0.4901  ce 0.5989  kd 0.3404  lr 4.46e-05  8.53s
+step 2580/9701  loss 0.6961  ce 0.6288  kd 0.5389  lr 4.45e-05  8.03s
+step 2590/9701  loss 0.4508  ce 0.4651  kd 0.3345  lr 4.45e-05  8.26s
+step 2600/9701  loss 0.5837  ce 0.5295  kd 0.4513  lr 4.44e-05  8.1s
+step 2610/9701  loss 0.8692  ce 0.8744  kd 0.6506  lr 4.44e-05  8.22s
+step 2620/9701  loss 0.6679  ce 0.6528  kd 0.5047  lr 4.43e-05  8.64s
+step 2630/9701  loss 0.4541  ce 0.5050  kd 0.3279  lr 4.43e-05  8.05s
+step 2640/9701  loss 0.3778  ce 0.4049  kd 0.2766  lr 4.42e-05  8.08s
+step 2650/9701  loss 0.4259  ce 0.5317  kd 0.2929  lr 4.42e-05  8.03s
+step 2660/9701  loss 0.6270  ce 0.6443  kd 0.4659  lr 4.41e-05  8.04s
+step 2670/9701  loss 0.5378  ce 0.5160  kd 0.4088  lr 4.40e-05  8.06s
+step 2680/9701  loss 0.9075  ce 0.8422  kd 0.6969  lr 4.40e-05  8.03s
+step 2690/9701  loss 0.4126  ce 0.4325  kd 0.3044  lr 4.39e-05  8.34s
+step 2700/9701  loss 0.6508  ce 0.6324  kd 0.4927  lr 4.39e-05  8.18s
+step 2710/9701  loss 0.1773  ce 0.1567  kd 0.1381  lr 4.38e-05  7.95s
+step 2720/9701  loss 0.2709  ce 0.2799  kd 0.2009  lr 4.38e-05  8.2s
+step 2730/9701  loss 0.6809  ce 0.6693  kd 0.5136  lr 4.37e-05  8.53s
+step 2740/9701  loss 0.6910  ce 0.7365  kd 0.5068  lr 4.37e-05  8.26s
+step 2750/9701  loss 0.5148  ce 0.4782  kd 0.3953  lr 4.36e-05  8.04s
+step 2760/9701  loss 0.3940  ce 0.4020  kd 0.2935  lr 4.36e-05  8.34s
+step 2770/9701  loss 0.4875  ce 0.4857  kd 0.3661  lr 4.35e-05  8.15s
+step 2780/9701  loss 0.6223  ce 0.5512  kd 0.4845  lr 4.35e-05  8.1s
+step 2790/9701  loss 0.3097  ce 0.2925  kd 0.2366  lr 4.34e-05  8.0s
+step 2800/9701  loss 0.7583  ce 0.6801  kd 0.5883  lr 4.34e-05  8.1s
+step 2810/9701  loss 0.7295  ce 0.6463  kd 0.5679  lr 4.33e-05  7.93s
+step 2820/9701  loss 0.8324  ce 0.7486  kd 0.6453  lr 4.32e-05  7.93s
+step 2830/9701  loss 0.7491  ce 0.7155  kd 0.5702  lr 4.32e-05  8.26s
+step 2840/9701  loss 0.6315  ce 0.5976  kd 0.4820  lr 4.31e-05  8.2s
+step 2850/9701  loss 0.3195  ce 0.2850  kd 0.2482  lr 4.31e-05  7.87s
+step 2860/9701  loss 0.6781  ce 0.6194  kd 0.5232  lr 4.30e-05  7.99s
+step 2870/9701  loss 0.4451  ce 0.4343  kd 0.3365  lr 4.30e-05  7.95s
+step 2880/9701  loss 0.4201  ce 0.4457  kd 0.3087  lr 4.29e-05  8.13s
+step 2890/9701  loss 0.3775  ce 0.3588  kd 0.2878  lr 4.29e-05  8.16s
+step 2900/9701  loss 0.6135  ce 0.5623  kd 0.4729  lr 4.28e-05  7.94s
+step 2910/9701  loss 0.4667  ce 0.4328  kd 0.3585  lr 4.27e-05  8.12s
+step 2920/9701  loss 0.4712  ce 0.4957  kd 0.3473  lr 4.27e-05  8.26s
+step 2930/9701  loss 0.3984  ce 0.3941  kd 0.2999  lr 4.26e-05  8.2s
+step 2940/9701  loss 0.6787  ce 0.6035  kd 0.5279  lr 4.26e-05  8.15s
+step 2950/9701  loss 0.5792  ce 0.5456  kd 0.4428  lr 4.25e-05  8.15s
+step 2960/9701  loss 0.7178  ce 0.7414  kd 0.5325  lr 4.25e-05  8.54s
+step 2970/9701  loss 0.6126  ce 0.5702  kd 0.4701  lr 4.24e-05  8.11s
+step 2980/9701  loss 0.2803  ce 0.2765  kd 0.2111  lr 4.23e-05  7.99s
+step 2990/9701  loss 0.3053  ce 0.2738  kd 0.2368  lr 4.23e-05  7.95s
+step 3000/9701  loss 0.5184  ce 0.4976  kd 0.3940  lr 4.22e-05  8.04s
+step 3010/9701  loss 0.3667  ce 0.3720  kd 0.2737  lr 4.22e-05  8.3s
+step 3020/9701  loss 0.6080  ce 0.5987  kd 0.4583  lr 4.21e-05  8.16s
+step 3030/9701  loss 0.6142  ce 0.5500  kd 0.4767  lr 4.21e-05  7.98s
+step 3040/9701  loss 0.3599  ce 0.3796  kd 0.2650  lr 4.20e-05  8.33s
+step 3050/9701  loss 0.5243  ce 0.4765  kd 0.4051  lr 4.19e-05  8.12s
+step 3060/9701  loss 0.3879  ce 0.3339  kd 0.3044  lr 4.19e-05  7.9s
+step 3070/9701  loss 0.6288  ce 0.5903  kd 0.4812  lr 4.18e-05  8.08s
+step 3080/9701  loss 0.5560  ce 0.5876  kd 0.4091  lr 4.18e-05  8.34s
+step 3090/9701  loss 0.6445  ce 0.6470  kd 0.4827  lr 4.17e-05  8.31s
+step 3100/9701  loss 1.6353  ce 1.4191  kd 1.2805  lr 4.16e-05  8.06s
+step 3110/9701  loss 0.3692  ce 0.3297  kd 0.2868  lr 4.16e-05  7.99s
+step 3120/9701  loss 0.6346  ce 0.5783  kd 0.4900  lr 4.15e-05  8.1s
+step 3130/9701  loss 0.4511  ce 0.4772  kd 0.3318  lr 4.15e-05  8.41s
+step 3140/9701  loss 0.4739  ce 0.4570  kd 0.3597  lr 4.14e-05  8.19s
+step 3150/9701  loss 0.5430  ce 0.5395  kd 0.4082  lr 4.13e-05  8.09s
+step 3160/9701  loss 0.6461  ce 0.6000  kd 0.4961  lr 4.13e-05  8.09s
+step 3170/9701  loss 0.5995  ce 0.5533  kd 0.4611  lr 4.12e-05  8.3s
+step 3180/9701  loss 0.4076  ce 0.4443  kd 0.2965  lr 4.12e-05  8.05s
+step 3190/9701  loss 0.7569  ce 0.6707  kd 0.5892  lr 4.11e-05  8.13s
+step 3200/9701  loss 0.3481  ce 0.3716  kd 0.2552  lr 4.10e-05  8.3s
+step 3210/9701  loss 0.2961  ce 0.2771  kd 0.2269  lr 4.10e-05  8.21s
+step 3220/9701  loss 0.3750  ce 0.4235  kd 0.2692  lr 4.09e-05  8.4s
+step 3230/9701  loss 0.4722  ce 0.4846  kd 0.3510  lr 4.09e-05  8.37s
+step 3240/9701  loss 0.3188  ce 0.3554  kd 0.2300  lr 4.08e-05  8.4s
+step 3250/9701  loss 0.2060  ce 0.2430  kd 0.1452  lr 4.07e-05  7.95s
+step 3260/9701  loss 0.3060  ce 0.3384  kd 0.2214  lr 4.07e-05  8.14s
+step 3270/9701  loss 0.2421  ce 0.2672  kd 0.1753  lr 4.06e-05  8.08s
+step 3280/9701  loss 0.3597  ce 0.3930  kd 0.2615  lr 4.05e-05  8.27s
+step 3290/9701  loss 0.3667  ce 0.3514  kd 0.2788  lr 4.05e-05  7.89s
+step 3300/9701  loss 0.3609  ce 0.3494  kd 0.2735  lr 4.04e-05  8.05s
+step 3310/9701  loss 0.2636  ce 0.2836  kd 0.1927  lr 4.04e-05  8.14s
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:08<00:00,  8.65s/it]Writing model shards: 100%|██████████| 1/1 [00:08<00:00,  8.65s/it]
+step 3320/9701  loss 0.3717  ce 0.4352  kd 0.2629  lr 4.03e-05  8.23s
+step 3330/9701  loss 0.2169  ce 0.2273  kd 0.1600  lr 4.02e-05  7.93s
+step 3340/9701  loss 0.3607  ce 0.3499  kd 0.2732  lr 4.02e-05  7.95s
+step 3350/9701  loss 0.2418  ce 0.2742  kd 0.1732  lr 4.01e-05  8.23s
+step 3360/9701  loss 0.4390  ce 0.4753  kd 0.3202  lr 4.00e-05  8.84s
+step 3370/9701  loss 0.5965  ce 0.5272  kd 0.4647  lr 4.00e-05  7.88s
+step 3380/9701  loss 0.3084  ce 0.3214  kd 0.2281  lr 3.99e-05  8.04s
+step 3390/9701  loss 0.3404  ce 0.3598  kd 0.2505  lr 3.98e-05  8.27s
+step 3400/9701  loss 0.3087  ce 0.3298  kd 0.2262  lr 3.98e-05  8.19s
+step 3410/9701  loss 0.1831  ce 0.2202  kd 0.1280  lr 3.97e-05  8.1s
+step 3420/9701  loss 0.3584  ce 0.3551  kd 0.2696  lr 3.97e-05  8.35s
+step 3430/9701  loss 0.3321  ce 0.3501  kd 0.2446  lr 3.96e-05  8.2s
+step 3440/9701  loss 0.2965  ce 0.3493  kd 0.2092  lr 3.95e-05  8.44s
+step 3450/9701  loss 0.2760  ce 0.2423  kd 0.2154  lr 3.95e-05  8.02s
+step 3460/9701  loss 0.2856  ce 0.3717  kd 0.1927  lr 3.94e-05  8.43s
+step 3470/9701  loss 0.2066  ce 0.2445  kd 0.1455  lr 3.93e-05  8.32s
+step 3480/9701  loss 0.7563  ce 0.7447  kd 0.5702  lr 3.93e-05  8.79s
+step 3490/9701  loss 0.2370  ce 0.2694  kd 0.1697  lr 3.92e-05  7.97s
+step 3500/9701  loss 0.4768  ce 0.4634  kd 0.3610  lr 3.91e-05  8.29s
+step 3510/9701  loss 0.4177  ce 0.4916  kd 0.2948  lr 3.91e-05  8.27s
+step 3520/9701  loss 0.6079  ce 0.6238  kd 0.4519  lr 3.90e-05  8.54s
+step 3530/9701  loss 0.3149  ce 0.3266  kd 0.2332  lr 3.89e-05  8.46s
+step 3540/9701  loss 0.4044  ce 0.4377  kd 0.2949  lr 3.89e-05  8.31s
+step 3550/9701  loss 0.4356  ce 0.4936  kd 0.3122  lr 3.88e-05  8.38s
+step 3560/9701  loss 0.3470  ce 0.3817  kd 0.2515  lr 3.87e-05  8.49s
+step 3570/9701  loss 0.6051  ce 0.5777  kd 0.4607  lr 3.87e-05  8.08s
+step 3580/9701  loss 0.3378  ce 0.3139  kd 0.2593  lr 3.86e-05  7.91s
+step 3590/9701  loss 0.2206  ce 0.2771  kd 0.1513  lr 3.85e-05  8.13s
+step 3600/9701  loss 0.2579  ce 0.3010  kd 0.1827  lr 3.85e-05  8.26s
+step 3610/9701  loss 0.4511  ce 0.4310  kd 0.3434  lr 3.84e-05  7.78s
+step 3620/9701  loss 0.2370  ce 0.3032  kd 0.1612  lr 3.83e-05  8.06s
+step 3630/9701  loss 0.6065  ce 0.5988  kd 0.4568  lr 3.83e-05  8.3s
+eval step 3636: {'val_blocks': 64, 'val_ce': 0.630586, 'val_ppl': 1.8787, 'val_kd': 0.488043, 'state_probe': {'probe': 'state_probe/v1: per (student layer, teacher layer) pair at fixed KD rows of the first validation sequences (every row_stride-th row), no graph: the mean relative squared error ||s - h||^2 / ||h||^2, the mean L2 norms ||s|| and ||h||, and the mean cosine similarity of s and h', 'blocks': 2, 'row_stride': 8, 'rows': 613, 'by_layer': {'0': {'rel_sq_err': 1.31946, 'student_norm': 14.854774, 'teacher_norm': 7.448284, 'cosine': 0.933579}, '1': {'rel_sq_err': 1.018171, 'student_norm': 17.809416, 'teacher_norm': 9.736957, 'cosine': 0.934322}, '2': {'rel_sq_err': 0.851674, 'student_norm': 19.805866, 'teacher_norm': 11.79877, 'cosine': 0.903458}, '3': {'rel_sq_err': 0.682087, 'student_norm': 21.802622, 'teacher_norm': 14.874903, 'cosine': 0.854294}, '4': {'rel_sq_err': 0.542624, 'student_norm': 28.378155, 'teacher_norm': 20.360496, 'cosine': 0.870802}, '5': {'rel_sq_err': 0.590893, 'student_norm': 39.020887, 'teacher_norm': 26.292133, 'cosine': 0.885952}, '6': {'rel_sq_err': 1.128113, 'student_norm': 58.478937, 'teacher_norm': 30.836071, 'cosine': 0.917959}, '7': {'rel_sq_err': 1.630539, 'student_norm': 71.520315, 'teacher_norm': 33.912418, 'cosine': 0.909915}, '8': {'rel_sq_err': 2.115842, 'student_norm': 80.550987, 'teacher_norm': 35.912886, 'cosine': 0.881755}, '9': {'rel_sq_err': 2.776396, 'student_norm': 88.538196, 'teacher_norm': 36.699627, 'cosine': 0.848748}, '10': {'rel_sq_err': 3.053445, 'student_norm': 92.974106, 'teacher_norm': 36.989399, 'cosine': 0.859478}, '11': {'rel_sq_err': 3.507064, 'student_norm': 99.537976, 'teacher_norm': 37.803805, 'cosine': 0.852681}, '12': {'rel_sq_err': 4.187054, 'student_norm': 107.661239, 'teacher_norm': 38.559692, 'cosine': 0.83934}, '13': {'rel_sq_err': 4.191801, 'student_norm': 109.940277, 'teacher_norm': 39.902547, 'cosine': 0.814183}, '14': {'rel_sq_err': 3.652547, 'student_norm': 109.19386, 'teacher_norm': 41.404933, 'cosine': 0.826498}, '15': {'rel_sq_err': 3.317401, 'student_norm': 106.74027, 'teacher_norm': 42.377687, 'cosine': 0.817854}, '16': {'rel_sq_err': 3.329103, 'student_norm': 103.523768, 'teacher_norm': 41.581513, 'cosine': 0.797206}, '17': {'rel_sq_err': 2.463591, 'student_norm': 100.426427, 'teacher_norm': 45.529296, 'cosine': 0.784105}, '18': {'rel_sq_err': 1.814379, 'student_norm': 100.338867, 'teacher_norm': 50.545685, 'cosine': 0.797476}, '19': {'rel_sq_err': 1.53375, 'student_norm': 104.880828, 'teacher_norm': 57.117339, 'cosine': 0.786014}, '20': {'rel_sq_err': 1.521093, 'student_norm': 111.862025, 'teacher_norm': 62.96414, 'cosine': 0.753233}, '21': {'rel_sq_err': 1.695455, 'student_norm': 123.037213, 'teacher_norm': 70.181408, 'cosine': 0.689919}, '22': {'rel_sq_err': 1.968665, 'student_norm': 140.995158, 'teacher_norm': 77.846355, 'cosine': 0.650564}, '23': {'rel_sq_err': 2.222262, 'student_norm': 190.778409, 'teacher_norm': 94.568312, 'cosine': 0.721874}, '24': {'rel_sq_err': 2.690347, 'student_norm': 279.818975, 'teacher_norm': 121.122725, 'cosine': 0.807197}, '25': {'rel_sq_err': 3.073056, 'student_norm': 330.777212, 'teacher_norm': 136.816129, 'cosine': 0.801412}, '26': {'rel_sq_err': 2.859368, 'student_norm': 369.442761, 'teacher_norm': 156.63886, 'cosine': 0.803582}, '27': {'rel_sq_err': 2.77921, 'student_norm': 402.746824, 'teacher_norm': 174.804065, 'cosine': 0.787219}, '28': {'rel_sq_err': 2.373357, 'student_norm': 433.301173, 'teacher_norm': 200.766703, 'cosine': 0.781264}, '29': {'rel_sq_err': 1.960306, 'student_norm': 471.259598, 'teacher_norm': 230.98096, 'cosine': 0.80327}, '30': {'rel_sq_err': 1.523286, 'student_norm': 515.984549, 'teacher_norm': 277.641664, 'cosine': 0.806738}, '31': {'rel_sq_err': 1.219872, 'student_norm': 566.315462, 'teacher_norm': 324.057805, 'cosine': 0.826415}, '32': {'rel_sq_err': 1.028469, 'student_norm': 614.935329, 'teacher_norm': 377.47079, 'cosine': 0.819688}, '33': {'rel_sq_err': 0.80885, 'student_norm': 663.541222, 'teacher_norm': 451.720641, 'cosine': 0.814312}, '34': {'rel_sq_err': 0.931886, 'student_norm': 946.779721, 'teacher_norm': 596.493128, 'cosine': 0.839629}, '35': {'rel_sq_err': 11.080445, 'student_norm': 1290.004756, 'teacher_norm': 392.233276, 'cosine': 0.337758}}}}
+step 3640/9701  loss 0.2638  ce 0.2904  kd 0.1912  lr 3.82e-05  8.77s
+step 3650/9701  loss 0.2078  ce 0.2527  kd 0.1446  lr 3.81e-05  8.0s
+step 3660/9701  loss 0.3403  ce 0.3906  kd 0.2426  lr 3.81e-05  8.25s
+step 3670/9701  loss 0.2721  ce 0.3275  kd 0.1903  lr 3.80e-05  8.54s
+step 3680/9701  loss 0.3272  ce 0.3360  kd 0.2432  lr 3.79e-05  8.13s
+step 3690/9701  loss 0.3875  ce 0.4462  kd 0.2760  lr 3.79e-05  8.3s
+step 3700/9701  loss 0.2559  ce 0.2682  kd 0.1889  lr 3.78e-05  8.06s
+step 3710/9701  loss 0.3251  ce 0.3921  kd 0.2271  lr 3.77e-05  8.25s
+step 3720/9701  loss 0.2610  ce 0.3074  kd 0.1842  lr 3.77e-05  8.04s
+step 3730/9701  loss 0.5039  ce 0.4641  kd 0.3879  lr 3.76e-05  7.99s
+step 3740/9701  loss 0.4497  ce 0.4348  kd 0.3410  lr 3.75e-05  8.43s
+step 3750/9701  loss 0.2060  ce 0.2418  kd 0.1456  lr 3.75e-05  7.96s
+step 3760/9701  loss 0.5344  ce 0.6387  kd 0.3748  lr 3.74e-05  8.07s
+step 3770/9701  loss 0.3787  ce 0.4041  kd 0.2776  lr 3.73e-05  8.07s
+step 3780/9701  loss 0.4482  ce 0.4205  kd 0.3431  lr 3.72e-05  7.97s
+step 3790/9701  loss 0.4826  ce 0.4627  kd 0.3670  lr 3.72e-05  8.12s
+step 3800/9701  loss 0.2569  ce 0.2712  kd 0.1891  lr 3.71e-05  8.25s
+step 3810/9701  loss 0.5090  ce 0.4887  kd 0.3869  lr 3.70e-05  8.37s
+step 3820/9701  loss 0.2421  ce 0.3045  kd 0.1660  lr 3.70e-05  8.2s
+step 3830/9701  loss 0.3562  ce 0.3485  kd 0.2691  lr 3.69e-05  8.07s
+step 3840/9701  loss 0.4913  ce 0.5829  kd 0.3456  lr 3.68e-05  8.5s
+step 3850/9701  loss 0.3082  ce 0.3648  kd 0.2170  lr 3.68e-05  9.08s
+step 3860/9701  loss 0.3582  ce 0.3608  kd 0.2680  lr 3.67e-05  7.98s
+step 3870/9701  loss 0.3191  ce 0.3814  kd 0.2238  lr 3.66e-05  8.63s
+step 3880/9701  loss 0.2560  ce 0.2684  kd 0.1889  lr 3.65e-05  8.14s
+step 3890/9701  loss 0.3304  ce 0.3743  kd 0.2368  lr 3.65e-05  8.62s
+step 3900/9701  loss 0.3684  ce 0.4251  kd 0.2621  lr 3.64e-05  8.25s
+step 3910/9701  loss 0.1698  ce 0.2029  kd 0.1191  lr 3.63e-05  8.32s
+step 3920/9701  loss 0.2297  ce 0.2685  kd 0.1626  lr 3.63e-05  8.57s
+step 3930/9701  loss 0.2450  ce 0.2837  kd 0.1740  lr 3.62e-05  8.22s
+step 3940/9701  loss 0.3004  ce 0.3304  kd 0.2178  lr 3.61e-05  8.46s
+step 3950/9701  loss 0.3076  ce 0.2953  kd 0.2338  lr 3.61e-05  8.03s
+step 3960/9701  loss 0.3109  ce 0.3490  kd 0.2236  lr 3.60e-05  8.39s
+step 3970/9701  loss 0.4414  ce 0.4653  kd 0.3250  lr 3.59e-05  8.13s
+step 3980/9701  loss 0.2125  ce 0.2592  kd 0.1477  lr 3.58e-05  8.16s
+step 3990/9701  loss 0.4290  ce 0.4293  kd 0.3217  lr 3.58e-05  8.08s
+step 4000/9701  loss 0.4244  ce 0.4325  kd 0.3163  lr 3.57e-05  8.28s
+step 4010/9701  loss 0.3383  ce 0.3724  kd 0.2452  lr 3.56e-05  8.13s
+step 4020/9701  loss 0.2458  ce 0.2758  kd 0.1769  lr 3.56e-05  8.37s
+step 4030/9701  loss 0.3948  ce 0.4303  kd 0.2872  lr 3.55e-05  8.25s
+step 4040/9701  loss 0.3198  ce 0.3269  kd 0.2381  lr 3.54e-05  8.13s
+step 4050/9701  loss 0.2505  ce 0.2668  kd 0.1838  lr 3.53e-05  8.04s
+step 4060/9701  loss 0.2545  ce 0.2827  kd 0.1838  lr 3.53e-05  8.1s
+step 4070/9701  loss 0.4280  ce 0.3769  kd 0.3337  lr 3.52e-05  7.96s
+step 4080/9701  loss 0.4362  ce 0.4270  kd 0.3294  lr 3.51e-05  8.04s
+step 4090/9701  loss 0.3121  ce 0.3429  kd 0.2264  lr 3.51e-05  8.28s
+step 4100/9701  loss 0.3861  ce 0.3919  kd 0.2881  lr 3.50e-05  7.95s
+step 4110/9701  loss 0.3149  ce 0.3398  kd 0.2300  lr 3.49e-05  7.9s
+step 4120/9701  loss 0.4145  ce 0.4384  kd 0.3049  lr 3.48e-05  8.25s
+step 4130/9701  loss 0.2974  ce 0.3490  kd 0.2102  lr 3.48e-05  7.89s
+step 4140/9701  loss 0.4045  ce 0.3949  kd 0.3057  lr 3.47e-05  8.09s
+step 4150/9701  loss 0.1658  ce 0.1946  kd 0.1171  lr 3.46e-05  8.19s
+step 4160/9701  loss 0.2186  ce 0.2682  kd 0.1516  lr 3.45e-05  8.21s
+step 4170/9701  loss 0.4046  ce 0.4147  kd 0.3009  lr 3.45e-05  8.11s
+step 4180/9701  loss 0.2602  ce 0.3069  kd 0.1834  lr 3.44e-05  8.01s
+step 4190/9701  loss 0.3883  ce 0.4115  kd 0.2854  lr 3.43e-05  8.01s
+step 4200/9701  loss 0.6355  ce 0.6244  kd 0.4793  lr 3.43e-05  8.04s
+step 4210/9701  loss 0.6640  ce 0.6510  kd 0.5013  lr 3.42e-05  8.04s
+step 4220/9701  loss 0.5260  ce 0.5210  kd 0.3957  lr 3.41e-05  8.08s
+step 4230/9701  loss 0.2865  ce 0.3244  kd 0.2054  lr 3.40e-05  7.88s
+step 4240/9701  loss 0.5067  ce 0.4914  kd 0.3838  lr 3.40e-05  8.1s
+step 4250/9701  loss 0.3479  ce 0.3684  kd 0.2558  lr 3.39e-05  8.15s
+step 4260/9701  loss 0.3218  ce 0.3065  kd 0.2452  lr 3.38e-05  8.11s
+step 4270/9701  loss 0.2175  ce 0.2318  kd 0.1595  lr 3.37e-05  7.92s
+step 4280/9701  loss 0.3086  ce 0.3495  kd 0.2213  lr 3.37e-05  8.63s
+step 4290/9701  loss 0.2667  ce 0.2875  kd 0.1948  lr 3.36e-05  8.42s
+step 4300/9701  loss 0.4174  ce 0.4233  kd 0.3115  lr 3.35e-05  8.67s
+step 4310/9701  loss 0.2218  ce 0.2184  kd 0.1672  lr 3.34e-05  7.98s
+step 4320/9701  loss 0.4280  ce 0.3799  kd 0.3330  lr 3.34e-05  7.9s
+step 4330/9701  loss 0.3715  ce 0.4127  kd 0.2684  lr 3.33e-05  8.67s
+step 4340/9701  loss 0.4647  ce 0.4897  kd 0.3422  lr 3.32e-05  8.81s
+step 4350/9701  loss 0.2617  ce 0.2813  kd 0.1913  lr 3.31e-05  8.24s
+step 4360/9701  loss 0.1678  ce 0.2068  kd 0.1161  lr 3.31e-05  8.05s
+step 4370/9701  loss 0.4906  ce 0.4602  kd 0.3756  lr 3.30e-05  8.08s
+step 4380/9701  loss 0.3146  ce 0.3340  kd 0.2311  lr 3.29e-05  8.1s
+step 4390/9701  loss 0.4660  ce 0.4634  kd 0.3502  lr 3.28e-05  8.55s
+step 4400/9701  loss 0.3322  ce 0.3648  kd 0.2410  lr 3.28e-05  7.98s
+step 4410/9701  loss 0.4701  ce 0.4982  kd 0.3456  lr 3.27e-05  8.55s
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:07<00:00,  7.05s/it]Writing model shards: 100%|██████████| 1/1 [00:07<00:00,  7.05s/it]
+step 4420/9701  loss 0.5224  ce 0.4770  kd 0.4031  lr 3.26e-05  7.94s
+step 4430/9701  loss 0.1193  ce 0.1573  kd 0.0800  lr 3.25e-05  8.09s
+step 4440/9701  loss 0.4027  ce 0.3852  kd 0.3064  lr 3.25e-05  8.28s
+step 4450/9701  loss 0.3328  ce 0.3988  kd 0.2331  lr 3.24e-05  8.22s
+step 4460/9701  loss 0.2132  ce 0.2525  kd 0.1501  lr 3.23e-05  8.09s
+step 4470/9701  loss 0.3184  ce 0.3577  kd 0.2289  lr 3.23e-05  8.7s
+step 4480/9701  loss 0.4949  ce 0.4597  kd 0.3799  lr 3.22e-05  7.85s
+step 4490/9701  loss 0.2897  ce 0.3170  kd 0.2105  lr 3.21e-05  8.09s
+step 4500/9701  loss 0.1874  ce 0.1744  kd 0.1438  lr 3.20e-05  7.92s
+step 4510/9701  loss 0.3125  ce 0.3403  kd 0.2274  lr 3.19e-05  7.96s
+step 4520/9701  loss 0.5168  ce 0.5183  kd 0.3873  lr 3.19e-05  8.26s
+step 4530/9701  loss 0.2869  ce 0.3181  kd 0.2074  lr 3.18e-05  8.28s
+step 4540/9701  loss 0.4325  ce 0.5873  kd 0.2856  lr 3.17e-05  8.52s
+step 4550/9701  loss 0.4564  ce 0.4656  kd 0.3400  lr 3.16e-05  8.51s
+step 4560/9701  loss 0.4449  ce 0.4538  kd 0.3315  lr 3.16e-05  8.33s
+step 4570/9701  loss 0.3013  ce 0.3773  kd 0.2070  lr 3.15e-05  8.32s
+step 4580/9701  loss 0.3105  ce 0.3640  kd 0.2195  lr 3.14e-05  8.05s
+step 4590/9701  loss 0.1764  ce 0.2165  kd 0.1223  lr 3.13e-05  7.94s
+step 4600/9701  loss 0.4063  ce 0.4785  kd 0.2866  lr 3.13e-05  8.59s
+step 4610/9701  loss 0.3115  ce 0.2916  kd 0.2386  lr 3.12e-05  7.9s
+step 4620/9701  loss 0.2614  ce 0.3155  kd 0.1825  lr 3.11e-05  8.13s
+step 4630/9701  loss 0.3185  ce 0.3372  kd 0.2342  lr 3.10e-05  8.12s
+step 4640/9701  loss 0.2437  ce 0.2514  kd 0.1808  lr 3.10e-05  8.09s
+step 4650/9701  loss 0.2885  ce 0.3083  kd 0.2114  lr 3.09e-05  7.99s
+step 4660/9701  loss 0.4012  ce 0.4763  kd 0.2822  lr 3.08e-05  8.34s
+step 4670/9701  loss 0.3798  ce 0.3947  kd 0.2811  lr 3.07e-05  8.58s
+step 4680/9701  loss 0.3612  ce 0.3650  kd 0.2700  lr 3.07e-05  8.01s
+step 4690/9701  loss 0.2332  ce 0.2413  kd 0.1728  lr 3.06e-05  8.03s
+step 4700/9701  loss 0.3392  ce 0.3704  kd 0.2466  lr 3.05e-05  7.98s
+step 4710/9701  loss 0.4195  ce 0.4932  kd 0.2962  lr 3.04e-05  8.66s
+step 4720/9701  loss 0.4384  ce 0.3973  kd 0.3391  lr 3.04e-05  7.92s
+step 4730/9701  loss 0.1581  ce 0.1890  kd 0.1108  lr 3.03e-05  8.43s
+step 4740/9701  loss 0.6007  ce 0.5763  kd 0.4566  lr 3.02e-05  8.08s
+step 4750/9701  loss 0.1996  ce 0.2296  kd 0.1422  lr 3.01e-05  8.27s
+step 4760/9701  loss 0.3352  ce 0.3980  kd 0.2357  lr 3.01e-05  8.5s
+step 4770/9701  loss 0.3296  ce 0.3651  kd 0.2383  lr 3.00e-05  8.6s
+step 4780/9701  loss 0.3387  ce 0.3724  kd 0.2456  lr 2.99e-05  8.28s
+step 4790/9701  loss 0.3000  ce 0.3420  kd 0.2145  lr 2.98e-05  8.36s
+step 4800/9701  loss 0.1723  ce 0.1807  kd 0.1271  lr 2.98e-05  8.04s
+step 4810/9701  loss 0.2478  ce 0.2877  kd 0.1759  lr 2.97e-05  8.32s
+step 4820/9701  loss 0.2299  ce 0.2544  kd 0.1663  lr 2.96e-05  8.17s
+step 4830/9701  loss 0.3808  ce 0.3899  kd 0.2833  lr 2.95e-05  8.07s
+step 4840/9701  loss 0.3602  ce 0.3778  kd 0.2657  lr 2.94e-05  8.3s
+eval step 4848: {'val_blocks': 64, 'val_ce': 0.591623, 'val_ppl': 1.8069, 'val_kd': 0.452402, 'state_probe': {'probe': 'state_probe/v1: per (student layer, teacher layer) pair at fixed KD rows of the first validation sequences (every row_stride-th row), no graph: the mean relative squared error ||s - h||^2 / ||h||^2, the mean L2 norms ||s|| and ||h||, and the mean cosine similarity of s and h', 'blocks': 2, 'row_stride': 8, 'rows': 613, 'by_layer': {'0': {'rel_sq_err': 1.477368, 'student_norm': 15.349986, 'teacher_norm': 7.448284, 'cosine': 0.930946}, '1': {'rel_sq_err': 1.129186, 'student_norm': 18.315354, 'teacher_norm': 9.736957, 'cosine': 0.932344}, '2': {'rel_sq_err': 0.91772, 'student_norm': 20.245474, 'teacher_norm': 11.79877, 'cosine': 0.903247}, '3': {'rel_sq_err': 0.709178, 'student_norm': 22.158735, 'teacher_norm': 14.874903, 'cosine': 0.855967}, '4': {'rel_sq_err': 0.551255, 'student_norm': 28.682728, 'teacher_norm': 20.360496, 'cosine': 0.873642}, '5': {'rel_sq_err': 0.59276, 'student_norm': 39.280741, 'teacher_norm': 26.292133, 'cosine': 0.889574}, '6': {'rel_sq_err': 1.136933, 'student_norm': 58.593887, 'teacher_norm': 30.836071, 'cosine': 0.917507}, '7': {'rel_sq_err': 1.632599, 'student_norm': 71.575715, 'teacher_norm': 33.912418, 'cosine': 0.910263}, '8': {'rel_sq_err': 2.078905, 'student_norm': 80.11616, 'teacher_norm': 35.912886, 'cosine': 0.882614}, '9': {'rel_sq_err': 2.697046, 'student_norm': 87.69008, 'teacher_norm': 36.699627, 'cosine': 0.849895}, '10': {'rel_sq_err': 2.93707, 'student_norm': 91.775697, 'teacher_norm': 36.989399, 'cosine': 0.861375}, '11': {'rel_sq_err': 3.362843, 'student_norm': 98.115641, 'teacher_norm': 37.803805, 'cosine': 0.854719}, '12': {'rel_sq_err': 4.005798, 'student_norm': 106.025717, 'teacher_norm': 38.559692, 'cosine': 0.842177}, '13': {'rel_sq_err': 3.993275, 'student_norm': 108.098771, 'teacher_norm': 39.902547, 'cosine': 0.817136}, '14': {'rel_sq_err': 3.464069, 'student_norm': 107.166975, 'teacher_norm': 41.404933, 'cosine': 0.829099}, '15': {'rel_sq_err': 3.129716, 'student_norm': 104.574615, 'teacher_norm': 42.377687, 'cosine': 0.819917}, '16': {'rel_sq_err': 3.140009, 'student_norm': 101.29816, 'teacher_norm': 41.581513, 'cosine': 0.799168}, '17': {'rel_sq_err': 2.331942, 'student_norm': 98.27151, 'teacher_norm': 45.529296, 'cosine': 0.784176}, '18': {'rel_sq_err': 1.786576, 'student_norm': 99.666905, 'teacher_norm': 50.545685, 'cosine': 0.797457}, '19': {'rel_sq_err': 1.530969, 'student_norm': 104.860585, 'teacher_norm': 57.117339, 'cosine': 0.787593}, '20': {'rel_sq_err': 1.532795, 'student_norm': 112.374359, 'teacher_norm': 62.96414, 'cosine': 0.755854}, '21': {'rel_sq_err': 1.70361, 'student_norm': 123.655122, 'teacher_norm': 70.181408, 'cosine': 0.693748}, '22': {'rel_sq_err': 1.9913, 'student_norm': 141.924026, 'teacher_norm': 77.846355, 'cosine': 0.652811}, '23': {'rel_sq_err': 2.274158, 'student_norm': 192.916773, 'teacher_norm': 94.568312, 'cosine': 0.724156}, '24': {'rel_sq_err': 2.629832, 'student_norm': 277.852613, 'teacher_norm': 121.122725, 'cosine': 0.809604}, '25': {'rel_sq_err': 3.019146, 'student_norm': 329.181791, 'teacher_norm': 136.816129, 'cosine': 0.804563}, '26': {'rel_sq_err': 2.826878, 'student_norm': 368.450316, 'teacher_norm': 156.63886, 'cosine': 0.806148}, '27': {'rel_sq_err': 2.762023, 'student_norm': 402.53593, 'teacher_norm': 174.804065, 'cosine': 0.789695}, '28': {'rel_sq_err': 2.374558, 'student_norm': 434.022403, 'teacher_norm': 200.766703, 'cosine': 0.783085}, '29': {'rel_sq_err': 1.965485, 'student_norm': 472.371885, 'teacher_norm': 230.98096, 'cosine': 0.805059}, '30': {'rel_sq_err': 1.530547, 'student_norm': 517.670262, 'teacher_norm': 277.641664, 'cosine': 0.808425}, '31': {'rel_sq_err': 1.220953, 'student_norm': 567.236237, 'teacher_norm': 324.057805, 'cosine': 0.827776}, '32': {'rel_sq_err': 1.031179, 'student_norm': 615.995745, 'teacher_norm': 377.47079, 'cosine': 0.820369}, '33': {'rel_sq_err': 0.813286, 'student_norm': 664.905888, 'teacher_norm': 451.720641, 'cosine': 0.813907}, '34': {'rel_sq_err': 0.838136, 'student_norm': 904.028924, 'teacher_norm': 596.493128, 'cosine': 0.834041}, '35': {'rel_sq_err': 9.906951, 'student_norm': 1229.835541, 'teacher_norm': 392.233276, 'cosine': 0.36021}}}}
+step 4850/9701  loss 0.1866  ce 0.2458  kd 0.1252  lr 2.94e-05  8.04s
+step 4860/9701  loss 0.3606  ce 0.3615  kd 0.2702  lr 2.93e-05  8.33s
+step 4870/9701  loss 0.3558  ce 0.3517  kd 0.2679  lr 2.92e-05  8.12s
+step 4880/9701  loss 0.5181  ce 0.5307  kd 0.3854  lr 2.91e-05  8.42s
+step 4890/9701  loss 0.2709  ce 0.3243  kd 0.1898  lr 2.91e-05  8.43s
+step 4900/9701  loss 0.2250  ce 0.2520  kd 0.1620  lr 2.90e-05  8.13s
+step 4910/9701  loss 0.2825  ce 0.2982  kd 0.2080  lr 2.89e-05  8.2s
+step 4920/9701  loss 0.3731  ce 0.3926  kd 0.2750  lr 2.88e-05  8.61s
+step 4930/9701  loss 0.2094  ce 0.2358  kd 0.1505  lr 2.88e-05  8.21s
+step 4940/9701  loss 0.4992  ce 0.4935  kd 0.3758  lr 2.87e-05  8.95s
+step 4950/9701  loss 0.5199  ce 0.5678  kd 0.3780  lr 2.86e-05  8.37s
+step 4960/9701  loss 0.4266  ce 0.4048  kd 0.3254  lr 2.85e-05  7.99s
+step 4970/9701  loss 0.1594  ce 0.2315  kd 0.1015  lr 2.85e-05  8.19s
+step 4980/9701  loss 0.3606  ce 0.4124  kd 0.2575  lr 2.84e-05  8.32s
+step 4990/9701  loss 0.2945  ce 0.2960  kd 0.2205  lr 2.83e-05  8.09s
+step 5000/9701  loss 0.2938  ce 0.3125  kd 0.2156  lr 2.82e-05  8.08s
+step 5010/9701  loss 0.4034  ce 0.4463  kd 0.2919  lr 2.81e-05  8.38s
+step 5020/9701  loss 0.3006  ce 0.3745  kd 0.2070  lr 2.81e-05  8.11s
+step 5030/9701  loss 0.4962  ce 0.5086  kd 0.3690  lr 2.80e-05  8.09s
+step 5040/9701  loss 0.2902  ce 0.2702  kd 0.2226  lr 2.79e-05  7.91s
+step 5050/9701  loss 0.1568  ce 0.1510  kd 0.1190  lr 2.78e-05  7.93s
+step 5060/9701  loss 0.1909  ce 0.1827  kd 0.1452  lr 2.78e-05  7.85s
+step 5070/9701  loss 0.3238  ce 0.3875  kd 0.2269  lr 2.77e-05  8.46s
+step 5080/9701  loss 0.1798  ce 0.1822  kd 0.1342  lr 2.76e-05  8.2s
+step 5090/9701  loss 0.1213  ce 0.1429  kd 0.0856  lr 2.75e-05  7.92s
+step 5100/9701  loss 0.6284  ce 0.5834  kd 0.4826  lr 2.75e-05  8.09s
+step 5110/9701  loss 0.3688  ce 0.4191  kd 0.2640  lr 2.74e-05  8.02s
+step 5120/9701  loss 0.1299  ce 0.1806  kd 0.0847  lr 2.73e-05  8.07s
+step 5130/9701  loss 0.3829  ce 0.3679  kd 0.2910  lr 2.72e-05  7.97s
+step 5140/9701  loss 0.2771  ce 0.3007  kd 0.2019  lr 2.71e-05  8.38s
+step 5150/9701  loss 0.2660  ce 0.3117  kd 0.1881  lr 2.71e-05  8.42s
+step 5160/9701  loss 0.1706  ce 0.2408  kd 0.1104  lr 2.70e-05  8.27s
+step 5170/9701  loss 0.4409  ce 0.4485  kd 0.3288  lr 2.69e-05  8.05s
+step 5180/9701  loss 0.1858  ce 0.1860  kd 0.1393  lr 2.68e-05  8.12s
+step 5190/9701  loss 0.2978  ce 0.3483  kd 0.2108  lr 2.68e-05  8.41s
+step 5200/9701  loss 0.4382  ce 0.4111  kd 0.3354  lr 2.67e-05  8.08s
+step 5210/9701  loss 0.3706  ce 0.3915  kd 0.2727  lr 2.66e-05  8.29s
+step 5220/9701  loss 0.2789  ce 0.3532  kd 0.1906  lr 2.65e-05  8.39s
+step 5230/9701  loss 0.4729  ce 0.4779  kd 0.3534  lr 2.65e-05  8.14s
+step 5240/9701  loss 0.2248  ce 0.2753  kd 0.1560  lr 2.64e-05  8.42s
+step 5250/9701  loss 0.5440  ce 0.5541  kd 0.4055  lr 2.63e-05  7.99s
+step 5260/9701  loss 0.3114  ce 0.2977  kd 0.2370  lr 2.62e-05  8.14s
+step 5270/9701  loss 0.2536  ce 0.2637  kd 0.1877  lr 2.62e-05  8.24s
+step 5280/9701  loss 0.2614  ce 0.2897  kd 0.1890  lr 2.61e-05  8.1s
+step 5290/9701  loss 0.2671  ce 0.3111  kd 0.1894  lr 2.60e-05  8.14s
+step 5300/9701  loss 0.2518  ce 0.2674  kd 0.1850  lr 2.59e-05  7.93s
+step 5310/9701  loss 0.3929  ce 0.4635  kd 0.2770  lr 2.58e-05  8.31s
+step 5320/9701  loss 0.2251  ce 0.2751  kd 0.1563  lr 2.58e-05  8.63s
+step 5330/9701  loss 0.4304  ce 0.4788  kd 0.3107  lr 2.57e-05  8.39s
+step 5340/9701  loss 0.3314  ce 0.3428  kd 0.2457  lr 2.56e-05  8.08s
+step 5350/9701  loss 0.2308  ce 0.2864  kd 0.1592  lr 2.55e-05  8.28s
+step 5360/9701  loss 0.3328  ce 0.4926  kd 0.2097  lr 2.55e-05  8.54s
+step 5370/9701  loss 0.3188  ce 0.3290  kd 0.2365  lr 2.54e-05  8.41s
+step 5380/9701  loss 0.1789  ce 0.2204  kd 0.1238  lr 2.53e-05  8.86s
+step 5390/9701  loss 0.2895  ce 0.3538  kd 0.2010  lr 2.52e-05  8.94s
+step 5400/9701  loss 0.3959  ce 0.3883  kd 0.2988  lr 2.52e-05  8.0s
+step 5410/9701  loss 0.2331  ce 0.2665  kd 0.1665  lr 2.51e-05  8.64s
+step 5420/9701  loss 0.2900  ce 0.3044  kd 0.2139  lr 2.50e-05  8.22s
+step 5430/9701  loss 0.4434  ce 0.4889  kd 0.3212  lr 2.49e-05  8.72s
+step 5440/9701  loss 0.1704  ce 0.2077  kd 0.1185  lr 2.49e-05  7.85s
+step 5450/9701  loss 0.2547  ce 0.2849  kd 0.1835  lr 2.48e-05  8.22s
+step 5460/9701  loss 0.1821  ce 0.2122  kd 0.1290  lr 2.47e-05  7.87s
+step 5470/9701  loss 0.3277  ce 0.4043  kd 0.2266  lr 2.46e-05  8.78s
+step 5480/9701  loss 0.2247  ce 0.2084  kd 0.1726  lr 2.45e-05  7.8s
+step 5490/9701  loss 0.6143  ce 0.5729  kd 0.4711  lr 2.45e-05  7.98s
+step 5500/9701  loss 0.1825  ce 0.2372  kd 0.1232  lr 2.44e-05  8.76s
+step 5510/9701  loss 0.2496  ce 0.2706  kd 0.1820  lr 2.43e-05  8.11s
+step 5520/9701  loss 0.3300  ce 0.4480  kd 0.2180  lr 2.42e-05  8.38s
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:06<00:00,  6.56s/it]Writing model shards: 100%|██████████| 1/1 [00:06<00:00,  6.56s/it]
+step 5530/9701  loss 0.2778  ce 0.3462  kd 0.1913  lr 2.42e-05  8.82s
+step 5540/9701  loss 0.2727  ce 0.2779  kd 0.2032  lr 2.41e-05  8.22s
+step 5550/9701  loss 0.2755  ce 0.2769  kd 0.2063  lr 2.40e-05  8.04s
+step 5560/9701  loss 0.1799  ce 0.2207  kd 0.1247  lr 2.39e-05  8.44s
+step 5570/9701  loss 0.1726  ce 0.2142  kd 0.1190  lr 2.39e-05  8.22s
+step 5580/9701  loss 0.2335  ce 0.2341  kd 0.1750  lr 2.38e-05  8.12s
+step 5590/9701  loss 0.3202  ce 0.3601  kd 0.2301  lr 2.37e-05  8.33s
+step 5600/9701  loss 0.2463  ce 0.2861  kd 0.1748  lr 2.36e-05  8.25s
+step 5610/9701  loss 0.2036  ce 0.2183  kd 0.1490  lr 2.36e-05  8.2s
+step 5620/9701  loss 0.2680  ce 0.2713  kd 0.2001  lr 2.35e-05  8.17s
+step 5630/9701  loss 0.4178  ce 0.4377  kd 0.3084  lr 2.34e-05  8.22s
+step 5640/9701  loss 0.3136  ce 0.3533  kd 0.2252  lr 2.33e-05  8.43s
+step 5650/9701  loss 0.3230  ce 0.3511  kd 0.2353  lr 2.33e-05  8.4s
+step 5660/9701  loss 0.3075  ce 0.3519  kd 0.2196  lr 2.32e-05  8.14s
+step 5670/9701  loss 0.4235  ce 0.4357  kd 0.3145  lr 2.31e-05  8.05s
+step 5680/9701  loss 0.5682  ce 0.4886  kd 0.4460  lr 2.30e-05  7.92s
+step 5690/9701  loss 0.2721  ce 0.3019  kd 0.1966  lr 2.30e-05  8.16s
+step 5700/9701  loss 0.3282  ce 0.3864  kd 0.2316  lr 2.29e-05  8.1s
+step 5710/9701  loss 0.4353  ce 0.4488  kd 0.3231  lr 2.28e-05  8.04s
+step 5720/9701  loss 0.3456  ce 0.3570  kd 0.2563  lr 2.27e-05  8.26s
+step 5730/9701  loss 0.2501  ce 0.3079  kd 0.1732  lr 2.27e-05  8.63s
+step 5740/9701  loss 0.2672  ce 0.3090  kd 0.1899  lr 2.26e-05  8.08s
+step 5750/9701  loss 0.1821  ce 0.2140  kd 0.1286  lr 2.25e-05  8.12s
+step 5760/9701  loss 0.1581  ce 0.2017  kd 0.1076  lr 2.24e-05  8.17s
+step 5770/9701  loss 0.1565  ce 0.1870  kd 0.1098  lr 2.24e-05  8.13s
+step 5780/9701  loss 0.3797  ce 0.4325  kd 0.2716  lr 2.23e-05  8.46s
+step 5790/9701  loss 0.3190  ce 0.3269  kd 0.2373  lr 2.22e-05  8.17s
+step 5800/9701  loss 0.3034  ce 0.3261  kd 0.2219  lr 2.21e-05  8.02s
+step 5810/9701  loss 0.2596  ce 0.3203  kd 0.1795  lr 2.21e-05  8.11s
+step 5820/9701  loss 0.3252  ce 0.3227  kd 0.2445  lr 2.20e-05  8.01s
+step 5830/9701  loss 0.3113  ce 0.3311  kd 0.2285  lr 2.19e-05  8.01s
+step 5840/9701  loss 0.2413  ce 0.2670  kd 0.1745  lr 2.18e-05  7.91s
+step 5850/9701  loss 0.2992  ce 0.3181  kd 0.2197  lr 2.18e-05  8.22s
+step 5860/9701  loss 0.5290  ce 0.4944  kd 0.4054  lr 2.17e-05  8.08s
+step 5870/9701  loss 0.1553  ce 0.1735  kd 0.1119  lr 2.16e-05  8.59s
+step 5880/9701  loss 0.2074  ce 0.3354  kd 0.1235  lr 2.15e-05  7.83s
+step 5890/9701  loss 0.3197  ce 0.3631  kd 0.2290  lr 2.15e-05  8.21s
+step 5900/9701  loss 0.2725  ce 0.3022  kd 0.1969  lr 2.14e-05  8.48s
+step 5910/9701  loss 0.2872  ce 0.4214  kd 0.1818  lr 2.13e-05  8.7s
+step 5920/9701  loss 0.2918  ce 0.3175  kd 0.2125  lr 2.12e-05  8.13s
+step 5930/9701  loss 0.1313  ce 0.1451  kd 0.0951  lr 2.12e-05  8.02s
+step 5940/9701  loss 0.6872  ce 0.7264  kd 0.5056  lr 2.11e-05  8.1s
+step 5950/9701  loss 0.2873  ce 0.3094  kd 0.2099  lr 2.10e-05  8.09s
+step 5960/9701  loss 0.2246  ce 0.2347  kd 0.1660  lr 2.10e-05  7.95s
+step 5970/9701  loss 0.1619  ce 0.2170  kd 0.1076  lr 2.09e-05  8.12s
+step 5980/9701  loss 0.2046  ce 0.2425  kd 0.1440  lr 2.08e-05  8.05s
+step 5990/9701  loss 0.6225  ce 0.6308  kd 0.4648  lr 2.07e-05  8.4s
+step 6000/9701  loss 0.2801  ce 0.2892  kd 0.2078  lr 2.07e-05  8.1s
+step 6010/9701  loss 0.2225  ce 0.2432  kd 0.1617  lr 2.06e-05  8.03s
+step 6020/9701  loss 0.4038  ce 0.4434  kd 0.2929  lr 2.05e-05  8.38s
+step 6030/9701  loss 0.2694  ce 0.3303  kd 0.1868  lr 2.04e-05  8.48s
+step 6040/9701  loss 0.3051  ce 0.3087  kd 0.2279  lr 2.04e-05  8.14s
+step 6050/9701  loss 0.1767  ce 0.2165  kd 0.1226  lr 2.03e-05  8.26s
+step 6060/9701  loss 0.1969  ce 0.2572  kd 0.1326  lr 2.02e-05  8.29s
+eval step 6060: {'val_blocks': 64, 'val_ce': 0.556149, 'val_ppl': 1.7439, 'val_kd': 0.417666, 'state_probe': {'probe': 'state_probe/v1: per (student layer, teacher layer) pair at fixed KD rows of the first validation sequences (every row_stride-th row), no graph: the mean relative squared error ||s - h||^2 / ||h||^2, the mean L2 norms ||s|| and ||h||, and the mean cosine similarity of s and h', 'blocks': 2, 'row_stride': 8, 'rows': 613, 'by_layer': {'0': {'rel_sq_err': 1.308591, 'student_norm': 14.859397, 'teacher_norm': 7.448284, 'cosine': 0.936305}, '1': {'rel_sq_err': 1.021208, 'student_norm': 17.874125, 'teacher_norm': 9.736957, 'cosine': 0.936654}, '2': {'rel_sq_err': 0.835405, 'student_norm': 19.79389, 'teacher_norm': 11.79877, 'cosine': 0.907542}, '3': {'rel_sq_err': 0.656192, 'student_norm': 21.742895, 'teacher_norm': 14.874903, 'cosine': 0.861159}, '4': {'rel_sq_err': 0.517745, 'student_norm': 28.420435, 'teacher_norm': 20.360496, 'cosine': 0.880225}, '5': {'rel_sq_err': 0.550874, 'student_norm': 38.728662, 'teacher_norm': 26.292133, 'cosine': 0.895034}, '6': {'rel_sq_err': 1.086418, 'student_norm': 57.961966, 'teacher_norm': 30.836071, 'cosine': 0.920407}, '7': {'rel_sq_err': 1.572779, 'student_norm': 70.756749, 'teacher_norm': 33.912418, 'cosine': 0.910884}, '8': {'rel_sq_err': 1.994582, 'student_norm': 79.05157, 'teacher_norm': 35.912886, 'cosine': 0.883096}, '9': {'rel_sq_err': 2.583596, 'student_norm': 86.37221, 'teacher_norm': 36.699627, 'cosine': 0.850213}, '10': {'rel_sq_err': 2.813713, 'student_norm': 90.425609, 'teacher_norm': 36.989399, 'cosine': 0.861764}, '11': {'rel_sq_err': 3.233801, 'student_norm': 96.783834, 'teacher_norm': 37.803805, 'cosine': 0.855333}, '12': {'rel_sq_err': 3.976887, 'student_norm': 105.805261, 'teacher_norm': 38.559692, 'cosine': 0.842565}, '13': {'rel_sq_err': 3.998657, 'student_norm': 108.170724, 'teacher_norm': 39.902547, 'cosine': 0.81773}, '14': {'rel_sq_err': 3.456269, 'student_norm': 107.167976, 'teacher_norm': 41.404933, 'cosine': 0.83032}, '15': {'rel_sq_err': 3.104685, 'student_norm': 104.318596, 'teacher_norm': 42.377687, 'cosine': 0.82186}, '16': {'rel_sq_err': 3.075167, 'student_norm': 100.697585, 'teacher_norm': 41.581513, 'cosine': 0.801924}, '17': {'rel_sq_err': 2.2584, 'student_norm': 97.333909, 'teacher_norm': 45.529296, 'cosine': 0.787705}, '18': {'rel_sq_err': 1.721658, 'student_norm': 98.75851, 'teacher_norm': 50.545685, 'cosine': 0.802536}, '19': {'rel_sq_err': 1.485371, 'student_norm': 104.326539, 'teacher_norm': 57.117339, 'cosine': 0.793765}, '20': {'rel_sq_err': 1.498817, 'student_norm': 111.93784, 'teacher_norm': 62.96414, 'cosine': 0.760891}, '21': {'rel_sq_err': 1.683665, 'student_norm': 123.398193, 'teacher_norm': 70.181408, 'cosine': 0.696698}, '22': {'rel_sq_err': 2.012242, 'student_norm': 142.458681, 'teacher_norm': 77.846355, 'cosine': 0.651658}, '23': {'rel_sq_err': 2.310724, 'student_norm': 194.10714, 'teacher_norm': 94.568312, 'cosine': 0.724326}, '24': {'rel_sq_err': 2.693513, 'student_norm': 280.495942, 'teacher_norm': 121.122725, 'cosine': 0.811944}, '25': {'rel_sq_err': 3.07499, 'student_norm': 331.516532, 'teacher_norm': 136.816129, 'cosine': 0.80686}, '26': {'rel_sq_err': 2.863391, 'student_norm': 370.246127, 'teacher_norm': 156.63886, 'cosine': 0.808191}, '27': {'rel_sq_err': 2.783638, 'student_norm': 403.685615, 'teacher_norm': 174.804065, 'cosine': 0.791825}, '28': {'rel_sq_err': 2.38083, 'student_norm': 434.545018, 'teacher_norm': 200.766703, 'cosine': 0.785292}, '29': {'rel_sq_err': 1.961673, 'student_norm': 472.177041, 'teacher_norm': 230.98096, 'cosine': 0.80725}, '30': {'rel_sq_err': 1.523029, 'student_norm': 517.008055, 'teacher_norm': 277.641664, 'cosine': 0.810465}, '31': {'rel_sq_err': 1.223389, 'student_norm': 568.483324, 'teacher_norm': 324.057805, 'cosine': 0.830207}, '32': {'rel_sq_err': 1.033873, 'student_norm': 618.137299, 'teacher_norm': 377.47079, 'cosine': 0.82312}, '33': {'rel_sq_err': 0.815461, 'student_norm': 667.451553, 'teacher_norm': 451.720641, 'cosine': 0.816405}, '34': {'rel_sq_err': 0.795421, 'student_norm': 884.207214, 'teacher_norm': 596.493128, 'cosine': 0.833095}, '35': {'rel_sq_err': 9.246798, 'student_norm': 1197.255752, 'teacher_norm': 392.233276, 'cosine': 0.372223}}}}
+step 6070/9701  loss 0.2945  ce 0.3102  kd 0.2170  lr 2.02e-05  8.44s
+step 6080/9701  loss 0.2176  ce 0.2497  kd 0.1551  lr 2.01e-05  8.19s
+step 6090/9701  loss 0.1742  ce 0.2242  kd 0.1181  lr 2.00e-05  8.08s
+step 6100/9701  loss 0.4843  ce 0.4954  kd 0.3604  lr 1.99e-05  8.49s
+step 6110/9701  loss 0.1868  ce 0.2096  kd 0.1344  lr 1.99e-05  7.92s
+step 6120/9701  loss 0.4050  ce 0.4362  kd 0.2959  lr 1.98e-05  8.47s
+step 6130/9701  loss 0.1833  ce 0.2092  kd 0.1310  lr 1.97e-05  8.22s
+step 6140/9701  loss 0.3486  ce 0.3750  kd 0.2548  lr 1.96e-05  8.35s
+step 6150/9701  loss 0.2767  ce 0.2982  kd 0.2022  lr 1.96e-05  8.19s
+step 6160/9701  loss 0.2058  ce 0.2286  kd 0.1487  lr 1.95e-05  8.13s
+step 6170/9701  loss 0.2478  ce 0.2692  kd 0.1805  lr 1.94e-05  8.23s
+step 6180/9701  loss 0.2971  ce 0.3818  kd 0.2017  lr 1.94e-05  8.76s
+step 6190/9701  loss 0.5599  ce 0.5279  kd 0.4279  lr 1.93e-05  7.95s
+step 6200/9701  loss 0.1537  ce 0.2267  kd 0.0970  lr 1.92e-05  8.12s
+step 6210/9701  loss 0.3471  ce 0.3728  kd 0.2539  lr 1.91e-05  8.48s
+step 6220/9701  loss 0.4152  ce 0.4062  kd 0.3136  lr 1.91e-05  8.07s
+step 6230/9701  loss 0.1474  ce 0.1876  kd 0.1005  lr 1.90e-05  8.53s
+step 6240/9701  loss 0.2291  ce 0.3200  kd 0.1491  lr 1.89e-05  8.45s
+step 6250/9701  loss 0.3045  ce 0.3229  kd 0.2238  lr 1.89e-05  8.22s
+step 6260/9701  loss 0.1964  ce 0.2513  kd 0.1335  lr 1.88e-05  8.42s
+step 6270/9701  loss 0.2848  ce 0.3192  kd 0.2050  lr 1.87e-05  8.49s
+step 6280/9701  loss 0.2267  ce 0.2332  kd 0.1684  lr 1.86e-05  8.12s
+step 6290/9701  loss 0.2557  ce 0.3198  kd 0.1757  lr 1.86e-05  8.57s
+step 6300/9701  loss 0.1894  ce 0.2304  kd 0.1318  lr 1.85e-05  8.25s
+step 6310/9701  loss 0.3337  ce 0.3531  kd 0.2454  lr 1.84e-05  8.07s
+step 6320/9701  loss 0.3826  ce 0.3678  kd 0.2906  lr 1.84e-05  7.96s
+step 6330/9701  loss 0.1911  ce 0.2641  kd 0.1250  lr 1.83e-05  8.49s
+step 6340/9701  loss 0.3440  ce 0.3903  kd 0.2464  lr 1.82e-05  8.52s
+step 6350/9701  loss 0.2051  ce 0.2390  kd 0.1453  lr 1.82e-05  8.1s
+step 6360/9701  loss 0.2244  ce 0.2634  kd 0.1586  lr 1.81e-05  8.18s
+step 6370/9701  loss 0.2498  ce 0.2304  kd 0.1922  lr 1.80e-05  7.92s
+step 6380/9701  loss 0.1256  ce 0.1994  kd 0.0758  lr 1.79e-05  7.96s
+step 6390/9701  loss 0.1631  ce 0.2290  kd 0.1058  lr 1.79e-05  8.66s
+step 6400/9701  loss 0.2562  ce 0.3137  kd 0.1778  lr 1.78e-05  8.51s
+step 6410/9701  loss 0.3074  ce 0.3708  kd 0.2147  lr 1.77e-05  8.4s
+step 6420/9701  loss 0.2181  ce 0.2814  kd 0.1478  lr 1.77e-05  8.08s
+step 6430/9701  loss 0.2839  ce 0.2967  kd 0.2097  lr 1.76e-05  7.9s
+step 6440/9701  loss 0.2441  ce 0.3097  kd 0.1667  lr 1.75e-05  8.31s
+step 6450/9701  loss 0.3133  ce 0.4288  kd 0.2061  lr 1.75e-05  9.5s
+step 6460/9701  loss 0.2623  ce 0.3325  kd 0.1792  lr 1.74e-05  8.56s
+step 6470/9701  loss 0.1290  ce 0.1818  kd 0.0836  lr 1.73e-05  7.88s
+step 6480/9701  loss 0.1139  ce 0.1644  kd 0.0728  lr 1.73e-05  8.16s
+step 6490/9701  loss 0.1110  ce 0.1564  kd 0.0719  lr 1.72e-05  8.15s
+step 6500/9701  loss 0.1810  ce 0.2274  kd 0.1241  lr 1.71e-05  8.37s
+step 6510/9701  loss 0.2040  ce 0.2840  kd 0.1330  lr 1.71e-05  8.57s
+step 6520/9701  loss 0.1995  ce 0.2892  kd 0.1272  lr 1.70e-05  8.45s
+step 6530/9701  loss 0.1732  ce 0.2170  kd 0.1189  lr 1.69e-05  8.08s
+step 6540/9701  loss 0.1297  ce 0.1593  kd 0.0899  lr 1.69e-05  7.96s
+step 6550/9701  loss 0.1189  ce 0.1894  kd 0.0715  lr 1.68e-05  8.22s
+step 6560/9701  loss 0.0901  ce 0.1361  kd 0.0561  lr 1.67e-05  7.9s
+step 6570/9701  loss 0.1557  ce 0.2275  kd 0.0989  lr 1.67e-05  8.19s
+step 6580/9701  loss 0.1478  ce 0.2103  kd 0.0952  lr 1.66e-05  8.34s
+step 6590/9701  loss 0.1321  ce 0.1689  kd 0.0898  lr 1.65e-05  8.15s
+step 6600/9701  loss 0.1746  ce 0.2450  kd 0.1134  lr 1.64e-05  8.2s
+step 6610/9701  loss 0.2398  ce 0.3164  kd 0.1607  lr 1.64e-05  8.72s
+step 6620/9701  loss 0.0976  ce 0.1361  kd 0.0636  lr 1.63e-05  8.01s
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:06<00:00,  6.33s/it]Writing model shards: 100%|██████████| 1/1 [00:06<00:00,  6.33s/it]
+step 6630/9701  loss 0.2889  ce 0.3096  kd 0.2115  lr 1.63e-05  7.96s
+step 6640/9701  loss 0.1367  ce 0.1629  kd 0.0959  lr 1.62e-05  7.97s
+step 6650/9701  loss 0.1198  ce 0.1582  kd 0.0802  lr 1.61e-05  7.99s
+step 6660/9701  loss 0.1412  ce 0.1650  kd 0.1000  lr 1.61e-05  7.99s
+step 6670/9701  loss 0.2615  ce 0.3460  kd 0.1750  lr 1.60e-05  7.81s
+step 6680/9701  loss 0.1384  ce 0.1791  kd 0.0936  lr 1.59e-05  8.08s
+step 6690/9701  loss 0.1693  ce 0.1973  kd 0.1200  lr 1.59e-05  8.41s
+step 6700/9701  loss 0.1914  ce 0.2687  kd 0.1242  lr 1.58e-05  8.48s
+step 6710/9701  loss 0.0791  ce 0.1295  kd 0.0467  lr 1.57e-05  8.5s
+step 6720/9701  loss 0.2104  ce 0.3130  kd 0.1321  lr 1.57e-05  8.41s
+step 6730/9701  loss 0.1446  ce 0.1860  kd 0.0981  lr 1.56e-05  8.39s
+step 6740/9701  loss 0.1985  ce 0.2030  kd 0.1478  lr 1.55e-05  7.99s
+step 6750/9701  loss 0.0595  ce 0.0772  kd 0.0402  lr 1.55e-05  8.07s
+step 6760/9701  loss 0.1386  ce 0.2230  kd 0.0828  lr 1.54e-05  8.45s
+step 6770/9701  loss 0.1609  ce 0.1992  kd 0.1111  lr 1.53e-05  8.01s
+step 6780/9701  loss 0.1827  ce 0.2281  kd 0.1257  lr 1.53e-05  8.08s
+step 6790/9701  loss 0.1717  ce 0.2262  kd 0.1151  lr 1.52e-05  8.21s
+step 6800/9701  loss 0.1930  ce 0.2151  kd 0.1392  lr 1.51e-05  8.42s
+step 6810/9701  loss 0.1260  ce 0.1513  kd 0.0882  lr 1.51e-05  8.3s
+step 6820/9701  loss 0.1592  ce 0.1964  kd 0.1101  lr 1.50e-05  8.0s
+step 6830/9701  loss 0.2066  ce 0.3006  kd 0.1314  lr 1.49e-05  8.74s
+step 6840/9701  loss 0.1100  ce 0.1570  kd 0.0708  lr 1.49e-05  8.89s
+step 6850/9701  loss 0.1281  ce 0.1677  kd 0.0862  lr 1.48e-05  8.15s
+step 6860/9701  loss 0.1611  ce 0.2621  kd 0.0956  lr 1.48e-05  8.44s
+step 6870/9701  loss 0.1949  ce 0.2334  kd 0.1366  lr 1.47e-05  8.07s
+step 6880/9701  loss 0.1177  ce 0.1635  kd 0.0768  lr 1.46e-05  8.1s
+step 6890/9701  loss 0.1214  ce 0.1784  kd 0.0769  lr 1.46e-05  8.13s
+step 6900/9701  loss 0.1723  ce 0.2340  kd 0.1138  lr 1.45e-05  8.32s
+step 6910/9701  loss 0.1280  ce 0.1897  kd 0.0806  lr 1.44e-05  8.11s
+step 6920/9701  loss 0.1209  ce 0.1771  kd 0.0766  lr 1.44e-05  8.16s
+step 6930/9701  loss 0.1652  ce 0.1928  kd 0.1170  lr 1.43e-05  7.94s
+step 6940/9701  loss 0.1261  ce 0.1732  kd 0.0828  lr 1.43e-05  8.05s
+step 6950/9701  loss 0.2129  ce 0.2690  kd 0.1456  lr 1.42e-05  8.3s
+step 6960/9701  loss 0.2865  ce 0.3497  kd 0.1991  lr 1.41e-05  8.55s
+step 6970/9701  loss 0.1442  ce 0.1456  kd 0.1078  lr 1.41e-05  8.2s
+step 6980/9701  loss 0.1247  ce 0.1458  kd 0.0883  lr 1.40e-05  8.04s
+step 6990/9701  loss 0.1665  ce 0.2425  kd 0.1058  lr 1.39e-05  8.2s
+step 7000/9701  loss 0.1437  ce 0.2038  kd 0.0927  lr 1.39e-05  7.99s
+step 7010/9701  loss 0.1406  ce 0.2144  kd 0.0870  lr 1.38e-05  8.22s
+step 7020/9701  loss 0.2183  ce 0.2984  kd 0.1437  lr 1.38e-05  8.82s
+step 7030/9701  loss 0.1300  ce 0.1919  kd 0.0820  lr 1.37e-05  8.02s
+step 7040/9701  loss 0.2387  ce 0.2754  kd 0.1698  lr 1.36e-05  8.02s
+step 7050/9701  loss 0.2901  ce 0.2817  kd 0.2197  lr 1.36e-05  8.21s
+step 7060/9701  loss 0.1777  ce 0.2549  kd 0.1140  lr 1.35e-05  7.9s
+step 7070/9701  loss 0.1542  ce 0.2253  kd 0.0979  lr 1.35e-05  8.17s
+step 7080/9701  loss 0.1313  ce 0.1645  kd 0.0902  lr 1.34e-05  8.06s
+step 7090/9701  loss 0.1443  ce 0.2134  kd 0.0909  lr 1.33e-05  8.47s
+step 7100/9701  loss 0.1386  ce 0.2285  kd 0.0814  lr 1.33e-05  8.54s
+step 7110/9701  loss 0.1081  ce 0.1470  kd 0.0714  lr 1.32e-05  8.22s
+step 7120/9701  loss 0.1086  ce 0.1578  kd 0.0691  lr 1.32e-05  8.0s
+step 7130/9701  loss 0.1035  ce 0.1309  kd 0.0708  lr 1.31e-05  8.21s
+step 7140/9701  loss 0.1667  ce 0.2277  kd 0.1097  lr 1.30e-05  8.82s
+step 7150/9701  loss 0.1624  ce 0.2046  kd 0.1113  lr 1.30e-05  8.11s
+step 7160/9701  loss 0.1979  ce 0.1827  kd 0.1522  lr 1.29e-05  8.02s
+step 7170/9701  loss 0.1014  ce 0.1377  kd 0.0670  lr 1.29e-05  8.35s
+step 7180/9701  loss 0.0898  ce 0.1201  kd 0.0597  lr 1.28e-05  8.04s
+step 7190/9701  loss 0.1311  ce 0.1865  kd 0.0845  lr 1.28e-05  8.1s
+step 7200/9701  loss 0.1462  ce 0.1873  kd 0.0993  lr 1.27e-05  7.85s
+step 7210/9701  loss 0.1263  ce 0.1822  kd 0.0807  lr 1.26e-05  8.02s
+step 7220/9701  loss 0.0892  ce 0.1353  kd 0.0554  lr 1.26e-05  8.07s
+step 7230/9701  loss 0.1986  ce 0.2611  kd 0.1333  lr 1.25e-05  8.65s
+step 7240/9701  loss 0.1720  ce 0.2318  kd 0.1141  lr 1.25e-05  8.02s
+step 7250/9701  loss 0.1048  ce 0.1539  kd 0.0663  lr 1.24e-05  8.01s
+step 7260/9701  loss 0.1221  ce 0.1590  kd 0.0823  lr 1.24e-05  8.14s
+step 7270/9701  loss 0.0979  ce 0.1624  kd 0.0573  lr 1.23e-05  8.39s
+eval step 7272: {'val_blocks': 64, 'val_ce': 0.560705, 'val_ppl': 1.7519, 'val_kd': 0.424491, 'state_probe': {'probe': 'state_probe/v1: per (student layer, teacher layer) pair at fixed KD rows of the first validation sequences (every row_stride-th row), no graph: the mean relative squared error ||s - h||^2 / ||h||^2, the mean L2 norms ||s|| and ||h||, and the mean cosine similarity of s and h', 'blocks': 2, 'row_stride': 8, 'rows': 613, 'by_layer': {'0': {'rel_sq_err': 1.440186, 'student_norm': 15.248141, 'teacher_norm': 7.448284, 'cosine': 0.931849}, '1': {'rel_sq_err': 1.11443, 'student_norm': 18.304906, 'teacher_norm': 9.736957, 'cosine': 0.934036}, '2': {'rel_sq_err': 0.904798, 'student_norm': 20.253538, 'teacher_norm': 11.79877, 'cosine': 0.905379}, '3': {'rel_sq_err': 0.702353, 'student_norm': 22.227384, 'teacher_norm': 14.874903, 'cosine': 0.859165}, '4': {'rel_sq_err': 0.542709, 'student_norm': 28.745328, 'teacher_norm': 20.360496, 'cosine': 0.876923}, '5': {'rel_sq_err': 0.574976, 'student_norm': 39.108881, 'teacher_norm': 26.292133, 'cosine': 0.892185}, '6': {'rel_sq_err': 1.104889, 'student_norm': 58.207355, 'teacher_norm': 30.836071, 'cosine': 0.918963}, '7': {'rel_sq_err': 1.597319, 'student_norm': 71.151749, 'teacher_norm': 33.912418, 'cosine': 0.911049}, '8': {'rel_sq_err': 2.030318, 'student_norm': 79.540573, 'teacher_norm': 35.912886, 'cosine': 0.883018}, '9': {'rel_sq_err': 2.635523, 'student_norm': 86.972155, 'teacher_norm': 36.699627, 'cosine': 0.849575}, '10': {'rel_sq_err': 2.853251, 'student_norm': 90.820305, 'teacher_norm': 36.989399, 'cosine': 0.861007}, '11': {'rel_sq_err': 3.25982, 'student_norm': 97.023029, 'teacher_norm': 37.803805, 'cosine': 0.854794}, '12': {'rel_sq_err': 3.96894, 'student_norm': 105.678855, 'teacher_norm': 38.559692, 'cosine': 0.842164}, '13': {'rel_sq_err': 3.962404, 'student_norm': 107.789953, 'teacher_norm': 39.902547, 'cosine': 0.817562}, '14': {'rel_sq_err': 3.408613, 'student_norm': 106.595059, 'teacher_norm': 41.404933, 'cosine': 0.829911}, '15': {'rel_sq_err': 3.045175, 'student_norm': 103.595009, 'teacher_norm': 42.377687, 'cosine': 0.821133}, '16': {'rel_sq_err': 3.012188, 'student_norm': 99.86057, 'teacher_norm': 41.581513, 'cosine': 0.800836}, '17': {'rel_sq_err': 2.213942, 'student_norm': 96.444226, 'teacher_norm': 45.529296, 'cosine': 0.785421}, '18': {'rel_sq_err': 1.698445, 'student_norm': 97.909955, 'teacher_norm': 50.545685, 'cosine': 0.798821}, '19': {'rel_sq_err': 1.448649, 'student_norm': 102.897257, 'teacher_norm': 57.117339, 'cosine': 0.78997}, '20': {'rel_sq_err': 1.475709, 'student_norm': 110.293737, 'teacher_norm': 62.96414, 'cosine': 0.752809}, '21': {'rel_sq_err': 1.694326, 'student_norm': 122.018197, 'teacher_norm': 70.181408, 'cosine': 0.68231}, '22': {'rel_sq_err': 2.065665, 'student_norm': 142.027171, 'teacher_norm': 77.846355, 'cosine': 0.633998}, '23': {'rel_sq_err': 2.312878, 'student_norm': 192.054434, 'teacher_norm': 94.568312, 'cosine': 0.710515}, '24': {'rel_sq_err': 2.585366, 'student_norm': 275.452275, 'teacher_norm': 121.122725, 'cosine': 0.808425}, '25': {'rel_sq_err': 2.930738, 'student_norm': 324.715306, 'teacher_norm': 136.816129, 'cosine': 0.803879}, '26': {'rel_sq_err': 2.718788, 'student_norm': 362.040271, 'teacher_norm': 156.63886, 'cosine': 0.804513}, '27': {'rel_sq_err': 2.641935, 'student_norm': 394.497996, 'teacher_norm': 174.804065, 'cosine': 0.787832}, '28': {'rel_sq_err': 2.267425, 'student_norm': 424.741822, 'teacher_norm': 200.766703, 'cosine': 0.779988}, '29': {'rel_sq_err': 1.871574, 'student_norm': 461.601943, 'teacher_norm': 230.98096, 'cosine': 0.801673}, '30': {'rel_sq_err': 1.471499, 'student_norm': 506.418116, 'teacher_norm': 277.641664, 'cosine': 0.803255}, '31': {'rel_sq_err': 1.194478, 'student_norm': 559.334333, 'teacher_norm': 324.057805, 'cosine': 0.824423}, '32': {'rel_sq_err': 1.022411, 'student_norm': 610.910641, 'teacher_norm': 377.47079, 'cosine': 0.818029}, '33': {'rel_sq_err': 0.818181, 'student_norm': 662.245233, 'teacher_norm': 451.720641, 'cosine': 0.811256}, '34': {'rel_sq_err': 0.748248, 'student_norm': 852.31468, 'teacher_norm': 596.493128, 'cosine': 0.824756}, '35': {'rel_sq_err': 8.061198, 'student_norm': 1133.963383, 'teacher_norm': 392.233276, 'cosine': 0.392901}}}}
+step 7280/9701  loss 0.0748  ce 0.1218  kd 0.0444  lr 1.22e-05  7.81s
+step 7290/9701  loss 0.1423  ce 0.1829  kd 0.0966  lr 1.22e-05  8.2s
+step 7300/9701  loss 0.1401  ce 0.1937  kd 0.0916  lr 1.21e-05  8.45s
+step 7310/9701  loss 0.1134  ce 0.1741  kd 0.0698  lr 1.21e-05  8.17s
+step 7320/9701  loss 0.1441  ce 0.2191  kd 0.0893  lr 1.20e-05  8.21s
+step 7330/9701  loss 0.1269  ce 0.1965  kd 0.0777  lr 1.20e-05  8.2s
+step 7340/9701  loss 0.1569  ce 0.2107  kd 0.1042  lr 1.19e-05  8.05s
+step 7350/9701  loss 0.2661  ce 0.3255  kd 0.1847  lr 1.19e-05  8.63s
+step 7360/9701  loss 0.1226  ce 0.2018  kd 0.0722  lr 1.18e-05  8.2s
+step 7370/9701  loss 0.0908  ce 0.1284  kd 0.0588  lr 1.17e-05  8.03s
+step 7380/9701  loss 0.0605  ce 0.1038  kd 0.0346  lr 1.17e-05  8.07s
+step 7390/9701  loss 0.1897  ce 0.3098  kd 0.1123  lr 1.16e-05  8.91s
+step 7400/9701  loss 0.1867  ce 0.2369  kd 0.1275  lr 1.16e-05  8.19s
+step 7410/9701  loss 0.2117  ce 0.2491  kd 0.1494  lr 1.15e-05  8.26s
+step 7420/9701  loss 0.1044  ce 0.1281  kd 0.0724  lr 1.15e-05  8.02s
+step 7430/9701  loss 0.1256  ce 0.1685  kd 0.0835  lr 1.14e-05  8.17s
+step 7440/9701  loss 0.2310  ce 0.2687  kd 0.1638  lr 1.14e-05  8.13s
+step 7450/9701  loss 0.1871  ce 0.2379  kd 0.1276  lr 1.13e-05  8.54s
+step 7460/9701  loss 0.1593  ce 0.2194  kd 0.1044  lr 1.13e-05  8.18s
+step 7470/9701  loss 0.1945  ce 0.2279  kd 0.1375  lr 1.12e-05  8.17s
+step 7480/9701  loss 0.1849  ce 0.2174  kd 0.1305  lr 1.12e-05  8.36s
+step 7490/9701  loss 0.3690  ce 0.3769  kd 0.2748  lr 1.11e-05  8.17s
+step 7500/9701  loss 0.2591  ce 0.3443  kd 0.1731  lr 1.10e-05  8.21s
+step 7510/9701  loss 0.2026  ce 0.2567  kd 0.1384  lr 1.10e-05  8.29s
+step 7520/9701  loss 0.1659  ce 0.2121  kd 0.1129  lr 1.09e-05  8.12s
+step 7530/9701  loss 0.2477  ce 0.2567  kd 0.1835  lr 1.09e-05  7.9s
+step 7540/9701  loss 0.1559  ce 0.2244  kd 0.0998  lr 1.08e-05  8.6s
+step 7550/9701  loss 0.2395  ce 0.2708  kd 0.1719  lr 1.08e-05  8.2s
+step 7560/9701  loss 0.0627  ce 0.1128  kd 0.0345  lr 1.07e-05  8.0s
+step 7570/9701  loss 0.1556  ce 0.1976  kd 0.1062  lr 1.07e-05  8.12s
+step 7580/9701  loss 0.2256  ce 0.2954  kd 0.1518  lr 1.06e-05  8.55s
+step 7590/9701  loss 0.1405  ce 0.2097  kd 0.0881  lr 1.06e-05  8.17s
+step 7600/9701  loss 0.2636  ce 0.3056  kd 0.1872  lr 1.05e-05  8.78s
+step 7610/9701  loss 0.0742  ce 0.1036  kd 0.0483  lr 1.05e-05  7.98s
+step 7620/9701  loss 0.1520  ce 0.2031  kd 0.1013  lr 1.04e-05  8.11s
+step 7630/9701  loss 0.1484  ce 0.1656  kd 0.1070  lr 1.04e-05  7.9s
+step 7640/9701  loss 0.1480  ce 0.1719  kd 0.1051  lr 1.03e-05  8.33s
+step 7650/9701  loss 0.2781  ce 0.3410  kd 0.1928  lr 1.03e-05  8.43s
+step 7660/9701  loss 0.2068  ce 0.2116  kd 0.1539  lr 1.02e-05  8.14s
+step 7670/9701  loss 0.2264  ce 0.3076  kd 0.1495  lr 1.02e-05  8.42s
+step 7680/9701  loss 0.1739  ce 0.2406  kd 0.1137  lr 1.01e-05  8.13s
+step 7690/9701  loss 0.1784  ce 0.2994  kd 0.1036  lr 1.01e-05  8.21s
+step 7700/9701  loss 0.1785  ce 0.2204  kd 0.1234  lr 1.00e-05  8.09s
+step 7710/9701  loss 0.1638  ce 0.2346  kd 0.1051  lr 9.99e-06  8.92s
+step 7720/9701  loss 0.1519  ce 0.2024  kd 0.1012  lr 9.94e-06  8.06s
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:06<00:00,  6.31s/it]Writing model shards: 100%|██████████| 1/1 [00:06<00:00,  6.31s/it]
+step 7730/9701  loss 0.1645  ce 0.2337  kd 0.1060  lr 9.90e-06  8.44s
+step 7740/9701  loss 0.1924  ce 0.2243  kd 0.1363  lr 9.85e-06  8.17s
+step 7750/9701  loss 0.1830  ce 0.2648  kd 0.1168  lr 9.80e-06  8.37s
+step 7760/9701  loss 0.1302  ce 0.1848  kd 0.0840  lr 9.75e-06  8.1s
+step 7770/9701  loss 0.1305  ce 0.1967  kd 0.0813  lr 9.71e-06  8.31s
+step 7780/9701  loss 0.1616  ce 0.2519  kd 0.0986  lr 9.66e-06  8.71s
+step 7790/9701  loss 0.1129  ce 0.1521  kd 0.0749  lr 9.61e-06  8.08s
+step 7800/9701  loss 0.1421  ce 0.2004  kd 0.0920  lr 9.57e-06  8.2s
+step 7810/9701  loss 0.1653  ce 0.2359  kd 0.1064  lr 9.52e-06  8.54s
+step 7820/9701  loss 0.2434  ce 0.2745  kd 0.1747  lr 9.47e-06  8.08s
+step 7830/9701  loss 0.1357  ce 0.1857  kd 0.0893  lr 9.43e-06  8.24s
+step 7840/9701  loss 0.0994  ce 0.1401  kd 0.0643  lr 9.38e-06  8.36s
+step 7850/9701  loss 0.1996  ce 0.2598  kd 0.1347  lr 9.34e-06  8.52s
+step 7860/9701  loss 0.1111  ce 0.1967  kd 0.0619  lr 9.29e-06  7.99s
+step 7870/9701  loss 0.2631  ce 0.3284  kd 0.1810  lr 9.25e-06  8.17s
+step 7880/9701  loss 0.1055  ce 0.1595  kd 0.0656  lr 9.20e-06  8.06s
+step 7890/9701  loss 0.1666  ce 0.2160  kd 0.1126  lr 9.16e-06  8.17s
+step 7900/9701  loss 0.0537  ce 0.0664  kd 0.0371  lr 9.11e-06  8.08s
+step 7910/9701  loss 0.1048  ce 0.1366  kd 0.0707  lr 9.07e-06  8.07s
+step 7920/9701  loss 0.1769  ce 0.2049  kd 0.1257  lr 9.03e-06  8.2s
+step 7930/9701  loss 0.2340  ce 0.3141  kd 0.1554  lr 8.98e-06  8.8s
+step 7940/9701  loss 0.1212  ce 0.1786  kd 0.0766  lr 8.94e-06  7.92s
+step 7950/9701  loss 0.1591  ce 0.2215  kd 0.1037  lr 8.89e-06  8.33s
+step 7960/9701  loss 0.2435  ce 0.2792  kd 0.1737  lr 8.85e-06  8.48s
+step 7970/9701  loss 0.1182  ce 0.1512  kd 0.0804  lr 8.81e-06  7.81s
+step 7980/9701  loss 0.1502  ce 0.2121  kd 0.0971  lr 8.77e-06  8.34s
+step 7990/9701  loss 0.1580  ce 0.2050  kd 0.1068  lr 8.72e-06  8.27s
+step 8000/9701  loss 0.1054  ce 0.1797  kd 0.0605  lr 8.68e-06  8.1s
+step 8010/9701  loss 0.1356  ce 0.1761  kd 0.0915  lr 8.64e-06  8.03s
+step 8020/9701  loss 0.1546  ce 0.2420  kd 0.0941  lr 8.60e-06  8.55s
+step 8030/9701  loss 0.3133  ce 0.3116  kd 0.2354  lr 8.56e-06  8.03s
+step 8040/9701  loss 0.1231  ce 0.1220  kd 0.0927  lr 8.52e-06  7.89s
+step 8050/9701  loss 0.1635  ce 0.2439  kd 0.1025  lr 8.47e-06  8.08s
+step 8060/9701  loss 0.1239  ce 0.1729  kd 0.0806  lr 8.43e-06  8.51s
+step 8070/9701  loss 0.1091  ce 0.1495  kd 0.0717  lr 8.39e-06  8.28s
+step 8080/9701  loss 0.1858  ce 0.2132  kd 0.1326  lr 8.35e-06  8.29s
+step 8090/9701  loss 0.1147  ce 0.1623  kd 0.0742  lr 8.31e-06  8.08s
+step 8100/9701  loss 0.2041  ce 0.3055  kd 0.1277  lr 8.27e-06  9.03s
+step 8110/9701  loss 0.1452  ce 0.1987  kd 0.0956  lr 8.23e-06  8.61s
+step 8120/9701  loss 0.1692  ce 0.1831  kd 0.1234  lr 8.19e-06  8.21s
+step 8130/9701  loss 0.1924  ce 0.2252  kd 0.1361  lr 8.15e-06  8.14s
+step 8140/9701  loss 0.1618  ce 0.2466  kd 0.1002  lr 8.11e-06  8.41s
+step 8150/9701  loss 0.1277  ce 0.2008  kd 0.0775  lr 8.08e-06  8.1s
+step 8160/9701  loss 0.1544  ce 0.2314  kd 0.0966  lr 8.04e-06  8.3s
+step 8170/9701  loss 0.1824  ce 0.2587  kd 0.1177  lr 8.00e-06  8.42s
+step 8180/9701  loss 0.2009  ce 0.2508  kd 0.1382  lr 7.96e-06  8.16s
+step 8190/9701  loss 0.1295  ce 0.1930  kd 0.0812  lr 7.92e-06  8.18s
+step 8200/9701  loss 0.1824  ce 0.2573  kd 0.1181  lr 7.89e-06  8.14s
+step 8210/9701  loss 0.1627  ce 0.2201  kd 0.1077  lr 7.85e-06  8.08s
+step 8220/9701  loss 0.1756  ce 0.2063  kd 0.1241  lr 7.81e-06  8.32s
+step 8230/9701  loss 0.1705  ce 0.2260  kd 0.1140  lr 7.77e-06  8.06s
+step 8240/9701  loss 0.1158  ce 0.1490  kd 0.0786  lr 7.74e-06  8.22s
+step 8250/9701  loss 0.1363  ce 0.1466  kd 0.0997  lr 7.70e-06  7.98s
+step 8260/9701  loss 0.0824  ce 0.1024  kd 0.0568  lr 7.66e-06  7.97s
+step 8270/9701  loss 0.2715  ce 0.3311  kd 0.1887  lr 7.63e-06  8.76s
+step 8280/9701  loss 0.2552  ce 0.3018  kd 0.1797  lr 7.59e-06  8.3s
+step 8290/9701  loss 0.3254  ce 0.3476  kd 0.2385  lr 7.56e-06  8.01s
+step 8300/9701  loss 0.2878  ce 0.3560  kd 0.1988  lr 7.52e-06  8.42s
+step 8310/9701  loss 0.0808  ce 0.0896  kd 0.0583  lr 7.49e-06  8.05s
+step 8320/9701  loss 0.0986  ce 0.1508  kd 0.0609  lr 7.45e-06  8.23s
+step 8330/9701  loss 0.1347  ce 0.1948  kd 0.0860  lr 7.42e-06  8.26s
+step 8340/9701  loss 0.1573  ce 0.2190  kd 0.1026  lr 7.38e-06  8.13s
+step 8350/9701  loss 0.1687  ce 0.2598  kd 0.1038  lr 7.35e-06  8.6s
+step 8360/9701  loss 0.1629  ce 0.1875  kd 0.1160  lr 7.31e-06  8.08s
+step 8370/9701  loss 0.1923  ce 0.2234  kd 0.1364  lr 7.28e-06  8.04s
+step 8380/9701  loss 0.1571  ce 0.2208  kd 0.1019  lr 7.25e-06  8.29s
+step 8390/9701  loss 0.1388  ce 0.1820  kd 0.0933  lr 7.21e-06  8.31s
+step 8400/9701  loss 0.1193  ce 0.1719  kd 0.0763  lr 7.18e-06  8.04s
+step 8410/9701  loss 0.1135  ce 0.1592  kd 0.0737  lr 7.15e-06  8.26s
+step 8420/9701  loss 0.1357  ce 0.1694  kd 0.0933  lr 7.11e-06  8.09s
+step 8430/9701  loss 0.0985  ce 0.1485  kd 0.0614  lr 7.08e-06  8.17s
+step 8440/9701  loss 0.0926  ce 0.1554  kd 0.0537  lr 7.05e-06  8.31s
+step 8450/9701  loss 0.1212  ce 0.1790  kd 0.0765  lr 7.02e-06  8.38s
+step 8460/9701  loss 0.0966  ce 0.1539  kd 0.0581  lr 6.99e-06  8.02s
+step 8470/9701  loss 0.1768  ce 0.2462  kd 0.1153  lr 6.96e-06  8.55s
+step 8480/9701  loss 0.1013  ce 0.1305  kd 0.0687  lr 6.92e-06  8.07s
+eval step 8484: {'val_blocks': 64, 'val_ce': 0.546762, 'val_ppl': 1.7276, 'val_kd': 0.40863, 'state_probe': {'probe': 'state_probe/v1: per (student layer, teacher layer) pair at fixed KD rows of the first validation sequences (every row_stride-th row), no graph: the mean relative squared error ||s - h||^2 / ||h||^2, the mean L2 norms ||s|| and ||h||, and the mean cosine similarity of s and h', 'blocks': 2, 'row_stride': 8, 'rows': 613, 'by_layer': {'0': {'rel_sq_err': 1.419075, 'student_norm': 15.195302, 'teacher_norm': 7.448284, 'cosine': 0.932851}, '1': {'rel_sq_err': 1.099592, 'student_norm': 18.248055, 'teacher_norm': 9.736957, 'cosine': 0.934497}, '2': {'rel_sq_err': 0.889873, 'student_norm': 20.167925, 'teacher_norm': 11.79877, 'cosine': 0.905752}, '3': {'rel_sq_err': 0.686923, 'student_norm': 22.104019, 'teacher_norm': 14.874903, 'cosine': 0.859909}, '4': {'rel_sq_err': 0.531723, 'student_norm': 28.635589, 'teacher_norm': 20.360496, 'cosine': 0.878064}, '5': {'rel_sq_err': 0.558199, 'student_norm': 38.925153, 'teacher_norm': 26.292133, 'cosine': 0.894602}, '6': {'rel_sq_err': 1.072136, 'student_norm': 57.742166, 'teacher_norm': 30.836071, 'cosine': 0.919907}, '7': {'rel_sq_err': 1.544231, 'student_norm': 70.435263, 'teacher_norm': 33.912418, 'cosine': 0.911796}, '8': {'rel_sq_err': 1.955609, 'student_norm': 78.571447, 'teacher_norm': 35.912886, 'cosine': 0.883775}, '9': {'rel_sq_err': 2.536773, 'student_norm': 85.807339, 'teacher_norm': 36.699627, 'cosine': 0.850196}, '10': {'rel_sq_err': 2.750884, 'student_norm': 89.661098, 'teacher_norm': 36.989399, 'cosine': 0.861698}, '11': {'rel_sq_err': 3.151688, 'student_norm': 95.877306, 'teacher_norm': 37.803805, 'cosine': 0.855518}, '12': {'rel_sq_err': 3.892579, 'student_norm': 104.934853, 'teacher_norm': 38.559692, 'cosine': 0.84258}, '13': {'rel_sq_err': 3.900649, 'student_norm': 107.162806, 'teacher_norm': 39.902547, 'cosine': 0.817835}, '14': {'rel_sq_err': 3.355279, 'student_norm': 105.996658, 'teacher_norm': 41.404933, 'cosine': 0.830347}, '15': {'rel_sq_err': 2.993524, 'student_norm': 102.95943, 'teacher_norm': 42.377687, 'cosine': 0.821681}, '16': {'rel_sq_err': 2.952543, 'student_norm': 99.149549, 'teacher_norm': 41.581513, 'cosine': 0.801595}, '17': {'rel_sq_err': 2.163218, 'student_norm': 95.650298, 'teacher_norm': 45.529296, 'cosine': 0.786196}, '18': {'rel_sq_err': 1.660857, 'student_norm': 97.279931, 'teacher_norm': 50.545685, 'cosine': 0.800667}, '19': {'rel_sq_err': 1.429929, 'student_norm': 102.671215, 'teacher_norm': 57.117339, 'cosine': 0.79286}, '20': {'rel_sq_err': 1.450058, 'student_norm': 110.037974, 'teacher_norm': 62.96414, 'cosine': 0.757953}, '21': {'rel_sq_err': 1.647569, 'student_norm': 121.389363, 'teacher_norm': 70.181408, 'cosine': 0.690383}, '22': {'rel_sq_err': 2.001813, 'student_norm': 140.741145, 'teacher_norm': 77.846355, 'cosine': 0.640666}, '23': {'rel_sq_err': 2.265066, 'student_norm': 191.106886, 'teacher_norm': 94.568312, 'cosine': 0.716111}, '24': {'rel_sq_err': 2.570511, 'student_norm': 275.368744, 'teacher_norm': 121.122725, 'cosine': 0.811886}, '25': {'rel_sq_err': 2.904063, 'student_norm': 324.007544, 'teacher_norm': 136.816129, 'cosine': 0.806674}, '26': {'rel_sq_err': 2.678646, 'student_norm': 360.537173, 'teacher_norm': 156.63886, 'cosine': 0.80734}, '27': {'rel_sq_err': 2.591563, 'student_norm': 392.162429, 'teacher_norm': 174.804065, 'cosine': 0.790594}, '28': {'rel_sq_err': 2.213431, 'student_norm': 421.587194, 'teacher_norm': 200.766703, 'cosine': 0.78291}, '29': {'rel_sq_err': 1.816194, 'student_norm': 457.464447, 'teacher_norm': 230.98096, 'cosine': 0.804552}, '30': {'rel_sq_err': 1.419956, 'student_norm': 501.176707, 'teacher_norm': 277.641664, 'cosine': 0.806199}, '31': {'rel_sq_err': 1.15262, 'student_norm': 553.905647, 'teacher_norm': 324.057805, 'cosine': 0.82707}, '32': {'rel_sq_err': 0.988969, 'student_norm': 605.378011, 'teacher_norm': 377.47079, 'cosine': 0.820378}, '33': {'rel_sq_err': 0.793599, 'student_norm': 656.517328, 'teacher_norm': 451.720641, 'cosine': 0.81332}, '34': {'rel_sq_err': 0.726064, 'student_norm': 842.315005, 'teacher_norm': 596.493128, 'cosine': 0.825075}, '35': {'rel_sq_err': 7.727552, 'student_norm': 1115.082533, 'teacher_norm': 392.233276, 'cosine': 0.39866}}}}
+step 8490/9701  loss 0.1893  ce 0.2509  kd 0.1265  lr 6.89e-06  8.48s
+step 8500/9701  loss 0.2443  ce 0.3041  kd 0.1683  lr 6.86e-06  8.49s
+step 8510/9701  loss 0.1080  ce 0.1658  kd 0.0666  lr 6.83e-06  8.25s
+step 8520/9701  loss 0.1277  ce 0.1976  kd 0.0783  lr 6.80e-06  8.12s
+step 8530/9701  loss 0.2090  ce 0.2751  kd 0.1402  lr 6.77e-06  8.5s
+step 8540/9701  loss 0.2309  ce 0.3360  kd 0.1469  lr 6.74e-06  8.63s
+step 8550/9701  loss 0.3473  ce 0.3764  kd 0.2532  lr 6.71e-06  7.95s
+step 8560/9701  loss 0.1344  ce 0.1762  kd 0.0903  lr 6.68e-06  8.19s
+step 8570/9701  loss 0.1110  ce 0.1671  kd 0.0692  lr 6.65e-06  7.96s
+step 8580/9701  loss 0.1184  ce 0.1595  kd 0.0785  lr 6.63e-06  7.93s
+step 8590/9701  loss 0.0854  ce 0.1355  kd 0.0515  lr 6.60e-06  8.44s
+step 8600/9701  loss 0.2725  ce 0.2881  kd 0.2005  lr 6.57e-06  8.19s
+step 8610/9701  loss 0.2740  ce 0.2921  kd 0.2010  lr 6.54e-06  8.11s
+step 8620/9701  loss 0.1503  ce 0.2542  kd 0.0868  lr 6.51e-06  8.39s
+step 8630/9701  loss 0.1017  ce 0.1780  kd 0.0572  lr 6.49e-06  8.15s
+step 8640/9701  loss 0.1037  ce 0.1600  kd 0.0637  lr 6.46e-06  8.2s
+step 8650/9701  loss 0.1395  ce 0.1917  kd 0.0916  lr 6.43e-06  8.23s
+step 8660/9701  loss 0.1257  ce 0.1626  kd 0.0850  lr 6.40e-06  8.19s
+step 8670/9701  loss 0.1939  ce 0.2550  kd 0.1302  lr 6.38e-06  8.62s
+step 8680/9701  loss 0.1543  ce 0.2297  kd 0.0968  lr 6.35e-06  8.27s
+step 8690/9701  loss 0.2406  ce 0.2457  kd 0.1792  lr 6.33e-06  7.96s
+step 8700/9701  loss 0.1051  ce 0.1460  kd 0.0686  lr 6.30e-06  8.39s
+step 8710/9701  loss 0.1385  ce 0.1948  kd 0.0898  lr 6.27e-06  8.58s
+step 8720/9701  loss 0.1363  ce 0.1942  kd 0.0877  lr 6.25e-06  8.14s
+step 8730/9701  loss 0.1390  ce 0.2138  kd 0.0856  lr 6.22e-06  8.28s
+step 8740/9701  loss 0.0875  ce 0.1556  kd 0.0486  lr 6.20e-06  8.05s
+step 8750/9701  loss 0.1551  ce 0.2152  kd 0.1013  lr 6.17e-06  7.91s
+step 8760/9701  loss 0.1756  ce 0.2534  kd 0.1122  lr 6.15e-06  8.17s
+step 8770/9701  loss 0.0979  ce 0.1426  kd 0.0622  lr 6.13e-06  8.17s
+step 8780/9701  loss 0.1192  ce 0.1545  kd 0.0806  lr 6.10e-06  8.08s
+step 8790/9701  loss 0.1868  ce 0.2131  kd 0.1335  lr 6.08e-06  8.07s
+step 8800/9701  loss 0.1732  ce 0.2128  kd 0.1200  lr 6.06e-06  8.16s
+step 8810/9701  loss 0.0872  ce 0.1405  kd 0.0520  lr 6.03e-06  8.23s
+step 8820/9701  loss 0.2209  ce 0.3079  kd 0.1439  lr 6.01e-06  8.19s
+step 8830/9701  loss 0.1052  ce 0.1348  kd 0.0715  lr 5.99e-06  8.12s
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:07<00:00,  7.11s/it]Writing model shards: 100%|██████████| 1/1 [00:07<00:00,  7.11s/it]
+step 8840/9701  loss 0.1733  ce 0.2474  kd 0.1114  lr 5.96e-06  8.15s
+step 8850/9701  loss 0.1142  ce 0.1576  kd 0.0748  lr 5.94e-06  8.0s
+step 8860/9701  loss 0.1827  ce 0.2464  kd 0.1211  lr 5.92e-06  8.47s
+step 8870/9701  loss 0.2282  ce 0.2582  kd 0.1637  lr 5.90e-06  8.13s
+step 8880/9701  loss 0.1010  ce 0.1480  kd 0.0640  lr 5.88e-06  8.04s
+step 8890/9701  loss 0.0897  ce 0.1369  kd 0.0555  lr 5.86e-06  8.26s
+step 8900/9701  loss 0.1259  ce 0.1985  kd 0.0763  lr 5.84e-06  8.51s
+step 8910/9701  loss 0.0804  ce 0.1222  kd 0.0499  lr 5.82e-06  8.46s
+step 8920/9701  loss 0.0996  ce 0.1729  kd 0.0564  lr 5.79e-06  7.92s
+step 8930/9701  loss 0.0967  ce 0.1263  kd 0.0651  lr 5.77e-06  8.0s
+step 8940/9701  loss 0.0678  ce 0.1133  kd 0.0394  lr 5.75e-06  8.05s
+step 8950/9701  loss 0.1075  ce 0.1367  kd 0.0733  lr 5.74e-06  8.05s
+step 8960/9701  loss 0.0852  ce 0.1183  kd 0.0556  lr 5.72e-06  8.42s
+step 8970/9701  loss 0.1558  ce 0.2116  kd 0.1029  lr 5.70e-06  8.27s
+step 8980/9701  loss 0.1060  ce 0.1468  kd 0.0693  lr 5.68e-06  8.05s
+step 8990/9701  loss 0.0652  ce 0.1216  kd 0.0348  lr 5.66e-06  8.11s
+step 9000/9701  loss 0.1071  ce 0.1669  kd 0.0654  lr 5.64e-06  8.06s
+step 9010/9701  loss 0.1020  ce 0.1696  kd 0.0596  lr 5.62e-06  8.06s
+step 9020/9701  loss 0.1576  ce 0.1478  kd 0.1207  lr 5.61e-06  7.91s
+step 9030/9701  loss 0.1540  ce 0.2107  kd 0.1013  lr 5.59e-06  8.33s
+step 9040/9701  loss 0.1063  ce 0.1218  kd 0.0759  lr 5.57e-06  7.94s
+step 9050/9701  loss 0.0632  ce 0.1119  kd 0.0352  lr 5.55e-06  7.99s
+step 9060/9701  loss 0.1303  ce 0.1829  kd 0.0846  lr 5.54e-06  8.03s
+step 9070/9701  loss 0.1628  ce 0.2582  kd 0.0983  lr 5.52e-06  8.17s
+step 9080/9701  loss 0.3001  ce 0.4271  kd 0.1933  lr 5.50e-06  8.09s
+step 9090/9701  loss 0.1422  ce 0.1834  kd 0.0964  lr 5.49e-06  8.08s
+step 9100/9701  loss 0.1975  ce 0.3299  kd 0.1150  lr 5.47e-06  8.2s
+step 9110/9701  loss 0.1617  ce 0.2107  kd 0.1090  lr 5.46e-06  8.16s
+step 9120/9701  loss 0.1297  ce 0.1733  kd 0.0864  lr 5.44e-06  8.09s
+step 9130/9701  loss 0.1040  ce 0.1387  kd 0.0693  lr 5.43e-06  8.21s
+step 9140/9701  loss 0.2177  ce 0.2922  kd 0.1446  lr 5.41e-06  8.24s
+step 9150/9701  loss 0.2084  ce 0.3402  kd 0.1234  lr 5.40e-06  8.72s
+step 9160/9701  loss 0.1291  ce 0.2158  kd 0.0752  lr 5.38e-06  8.52s
+step 9170/9701  loss 0.1176  ce 0.1755  kd 0.0737  lr 5.37e-06  8.17s
+step 9180/9701  loss 0.1289  ce 0.2197  kd 0.0740  lr 5.36e-06  8.47s
+step 9190/9701  loss 0.1095  ce 0.1167  kd 0.0803  lr 5.34e-06  7.88s
+step 9200/9701  loss 0.2204  ce 0.3000  kd 0.1454  lr 5.33e-06  8.41s
+step 9210/9701  loss 0.1604  ce 0.2481  kd 0.0984  lr 5.32e-06  8.23s
+step 9220/9701  loss 0.1239  ce 0.1924  kd 0.0758  lr 5.30e-06  8.35s
+step 9230/9701  loss 0.1742  ce 0.1902  kd 0.1266  lr 5.29e-06  8.14s
+step 9240/9701  loss 0.1689  ce 0.2222  kd 0.1134  lr 5.28e-06  8.26s
+step 9250/9701  loss 0.0660  ce 0.1078  kd 0.0391  lr 5.27e-06  8.09s
+step 9260/9701  loss 0.1277  ce 0.2081  kd 0.0757  lr 5.25e-06  7.92s
+step 9270/9701  loss 0.1273  ce 0.1605  kd 0.0872  lr 5.24e-06  7.89s
+step 9280/9701  loss 0.1621  ce 0.2162  kd 0.1080  lr 5.23e-06  8.92s
+step 9290/9701  loss 0.0752  ce 0.1010  kd 0.0500  lr 5.22e-06  8.12s
+step 9300/9701  loss 0.1905  ce 0.2715  kd 0.1227  lr 5.21e-06  8.51s
+step 9310/9701  loss 0.1074  ce 0.1497  kd 0.0700  lr 5.20e-06  8.18s
+step 9320/9701  loss 0.1306  ce 0.2027  kd 0.0800  lr 5.19e-06  8.04s
+step 9330/9701  loss 0.1077  ce 0.1779  kd 0.0632  lr 5.18e-06  8.23s
+step 9340/9701  loss 0.3460  ce 0.4201  kd 0.2410  lr 5.17e-06  8.59s
+step 9350/9701  loss 0.0857  ce 0.1455  kd 0.0494  lr 5.16e-06  8.14s
+step 9360/9701  loss 0.1224  ce 0.1927  kd 0.0742  lr 5.15e-06  8.58s
+step 9370/9701  loss 0.1023  ce 0.1118  kd 0.0744  lr 5.14e-06  7.99s
+step 9380/9701  loss 0.1399  ce 0.2524  kd 0.0768  lr 5.14e-06  7.8s
+step 9390/9701  loss 0.1674  ce 0.2059  kd 0.1159  lr 5.13e-06  8.25s
+step 9400/9701  loss 0.1061  ce 0.1462  kd 0.0695  lr 5.12e-06  7.84s
+step 9410/9701  loss 0.1225  ce 0.1557  kd 0.0835  lr 5.11e-06  8.0s
+step 9420/9701  loss 0.2218  ce 0.2848  kd 0.1506  lr 5.10e-06  8.23s
+step 9430/9701  loss 0.1254  ce 0.1772  kd 0.0811  lr 5.10e-06  7.92s
+step 9440/9701  loss 0.0901  ce 0.1600  kd 0.0500  lr 5.09e-06  8.57s
+step 9450/9701  loss 0.1424  ce 0.2183  kd 0.0879  lr 5.08e-06  8.44s
+step 9460/9701  loss 0.1334  ce 0.2091  kd 0.0812  lr 5.08e-06  8.46s
+step 9470/9701  loss 0.0891  ce 0.1400  kd 0.0541  lr 5.07e-06  8.63s
+step 9480/9701  loss 0.2033  ce 0.2780  kd 0.1338  lr 5.06e-06  8.93s
+step 9490/9701  loss 0.1193  ce 0.1981  kd 0.0698  lr 5.06e-06  8.26s
+step 9500/9701  loss 0.1347  ce 0.2108  kd 0.0820  lr 5.05e-06  8.78s
+step 9510/9701  loss 0.1569  ce 0.2409  kd 0.0967  lr 5.05e-06  8.21s
+step 9520/9701  loss 0.1689  ce 0.2394  kd 0.1090  lr 5.04e-06  7.96s
+step 9530/9701  loss 0.2110  ce 0.2685  kd 0.1439  lr 5.04e-06  8.21s
+step 9540/9701  loss 0.1431  ce 0.1852  kd 0.0968  lr 5.03e-06  8.19s
+step 9550/9701  loss 0.1356  ce 0.1810  kd 0.0904  lr 5.03e-06  8.03s
+step 9560/9701  loss 0.0894  ce 0.1415  kd 0.0540  lr 5.03e-06  8.07s
+step 9570/9701  loss 0.0824  ce 0.1460  kd 0.0459  lr 5.02e-06  8.03s
+step 9580/9701  loss 0.2235  ce 0.2917  kd 0.1506  lr 5.02e-06  8.7s
+step 9590/9701  loss 0.1183  ce 0.1735  kd 0.0749  lr 5.02e-06  8.0s
+step 9600/9701  loss 0.1542  ce 0.2605  kd 0.0891  lr 5.01e-06  8.76s
+step 9610/9701  loss 0.1348  ce 0.2159  kd 0.0808  lr 5.01e-06  8.58s
+step 9620/9701  loss 0.0911  ce 0.1435  kd 0.0552  lr 5.01e-06  8.24s
+step 9630/9701  loss 0.0772  ce 0.1262  kd 0.0456  lr 5.01e-06  8.11s
+step 9640/9701  loss 0.1026  ce 0.1705  kd 0.0600  lr 5.01e-06  7.91s
+step 9650/9701  loss 0.1670  ce 0.2285  kd 0.1099  lr 5.00e-06  8.11s
+step 9660/9701  loss 0.1137  ce 0.1412  kd 0.0784  lr 5.00e-06  8.12s
+step 9670/9701  loss 0.1139  ce 0.1990  kd 0.0642  lr 5.00e-06  8.44s
+step 9680/9701  loss 0.1312  ce 0.1898  kd 0.0838  lr 5.00e-06  8.25s
+step 9690/9701  loss 0.1521  ce 0.1902  kd 0.1045  lr 5.00e-06  7.92s
+eval step 9696: {'val_blocks': 64, 'val_ce': 0.542915, 'val_ppl': 1.721, 'val_kd': 0.405191, 'state_probe': {'probe': 'state_probe/v1: per (student layer, teacher layer) pair at fixed KD rows of the first validation sequences (every row_stride-th row), no graph: the mean relative squared error ||s - h||^2 / ||h||^2, the mean L2 norms ||s|| and ||h||, and the mean cosine similarity of s and h', 'blocks': 2, 'row_stride': 8, 'rows': 613, 'by_layer': {'0': {'rel_sq_err': 1.381818, 'student_norm': 15.085743, 'teacher_norm': 7.448284, 'cosine': 0.933917}, '1': {'rel_sq_err': 1.070781, 'student_norm': 18.120771, 'teacher_norm': 9.736957, 'cosine': 0.934781}, '2': {'rel_sq_err': 0.860759, 'student_norm': 19.990209, 'teacher_norm': 11.79877, 'cosine': 0.906106}, '3': {'rel_sq_err': 0.664504, 'student_norm': 21.887577, 'teacher_norm': 14.874903, 'cosine': 0.860225}, '4': {'rel_sq_err': 0.516015, 'student_norm': 28.36656, 'teacher_norm': 20.360496, 'cosine': 0.878093}, '5': {'rel_sq_err': 0.539951, 'student_norm': 38.556571, 'teacher_norm': 26.292133, 'cosine': 0.894732}, '6': {'rel_sq_err': 1.036726, 'student_norm': 57.154362, 'teacher_norm': 30.836071, 'cosine': 0.919588}, '7': {'rel_sq_err': 1.500191, 'student_norm': 69.795412, 'teacher_norm': 33.912418, 'cosine': 0.911741}, '8': {'rel_sq_err': 1.904056, 'student_norm': 77.880368, 'teacher_norm': 35.912886, 'cosine': 0.883664}, '9': {'rel_sq_err': 2.476244, 'student_norm': 85.08014, 'teacher_norm': 36.699627, 'cosine': 0.850001}, '10': {'rel_sq_err': 2.685688, 'student_norm': 88.916737, 'teacher_norm': 36.989399, 'cosine': 0.861547}, '11': {'rel_sq_err': 3.082972, 'student_norm': 95.120159, 'teacher_norm': 37.803805, 'cosine': 0.855247}, '12': {'rel_sq_err': 3.816056, 'student_norm': 104.175054, 'teacher_norm': 38.559692, 'cosine': 0.842404}, '13': {'rel_sq_err': 3.827151, 'student_norm': 106.398432, 'teacher_norm': 39.902547, 'cosine': 0.817507}, '14': {'rel_sq_err': 3.288031, 'student_norm': 105.202404, 'teacher_norm': 41.404933, 'cosine': 0.83008}, '15': {'rel_sq_err': 2.928015, 'student_norm': 102.122131, 'teacher_norm': 42.377687, 'cosine': 0.821606}, '16': {'rel_sq_err': 2.879454, 'student_norm': 98.24358, 'teacher_norm': 41.581513, 'cosine': 0.801747}, '17': {'rel_sq_err': 2.100803, 'student_norm': 94.658735, 'teacher_norm': 45.529296, 'cosine': 0.786738}, '18': {'rel_sq_err': 1.609932, 'student_norm': 96.23718, 'teacher_norm': 50.545685, 'cosine': 0.80149}, '19': {'rel_sq_err': 1.384452, 'student_norm': 101.523214, 'teacher_norm': 57.117339, 'cosine': 0.79366}, '20': {'rel_sq_err': 1.395855, 'student_norm': 108.6016, 'teacher_norm': 62.96414, 'cosine': 0.759777}, '21': {'rel_sq_err': 1.58135, 'student_norm': 119.547907, 'teacher_norm': 70.181408, 'cosine': 0.692849}, '22': {'rel_sq_err': 1.942013, 'student_norm': 138.772841, 'teacher_norm': 77.846355, 'cosine': 0.640181}, '23': {'rel_sq_err': 2.210402, 'student_norm': 189.183704, 'teacher_norm': 94.568312, 'cosine': 0.715978}, '24': {'rel_sq_err': 2.527042, 'student_norm': 273.730079, 'teacher_norm': 121.122725, 'cosine': 0.812616}, '25': {'rel_sq_err': 2.85319, 'student_norm': 321.945295, 'teacher_norm': 136.816129, 'cosine': 0.807154}, '26': {'rel_sq_err': 2.627595, 'student_norm': 358.025691, 'teacher_norm': 156.63886, 'cosine': 0.807677}, '27': {'rel_sq_err': 2.540272, 'student_norm': 389.221817, 'teacher_norm': 174.804065, 'cosine': 0.790756}, '28': {'rel_sq_err': 2.168608, 'student_norm': 418.24868, 'teacher_norm': 200.766703, 'cosine': 0.782822}, '29': {'rel_sq_err': 1.77995, 'student_norm': 453.990173, 'teacher_norm': 230.98096, 'cosine': 0.804522}, '30': {'rel_sq_err': 1.396169, 'student_norm': 497.740476, 'teacher_norm': 277.641664, 'cosine': 0.805746}, '31': {'rel_sq_err': 1.136889, 'student_norm': 550.932438, 'teacher_norm': 324.057805, 'cosine': 0.826832}, '32': {'rel_sq_err': 0.978112, 'student_norm': 602.735775, 'teacher_norm': 377.47079, 'cosine': 0.820249}, '33': {'rel_sq_err': 0.787078, 'student_norm': 654.097702, 'teacher_norm': 451.720641, 'cosine': 0.813115}, '34': {'rel_sq_err': 0.708983, 'student_norm': 830.560091, 'teacher_norm': 596.493128, 'cosine': 0.822587}, '35': {'rel_sq_err': 7.35727, 'student_norm': 1093.078976, 'teacher_norm': 392.233276, 'cosine': 0.405759}}}}
+step 9700/9701  loss 0.0782  ce 0.1048  kd 0.0520  lr 5.00e-06  8.01s
+eval step 9701 (final): {'val_blocks': 64, 'val_ce': 0.542397, 'val_ppl': 1.7201, 'val_kd': 0.405095, 'state_probe': {'probe': 'state_probe/v1: per (student layer, teacher layer) pair at fixed KD rows of the first validation sequences (every row_stride-th row), no graph: the mean relative squared error ||s - h||^2 / ||h||^2, the mean L2 norms ||s|| and ||h||, and the mean cosine similarity of s and h', 'blocks': 2, 'row_stride': 8, 'rows': 613, 'by_layer': {'0': {'rel_sq_err': 1.376983, 'student_norm': 15.071213, 'teacher_norm': 7.448284, 'cosine': 0.934035}, '1': {'rel_sq_err': 1.067208, 'student_norm': 18.102992, 'teacher_norm': 9.736957, 'cosine': 0.934844}, '2': {'rel_sq_err': 0.857895, 'student_norm': 19.968291, 'teacher_norm': 11.79877, 'cosine': 0.90613}, '3': {'rel_sq_err': 0.662718, 'student_norm': 21.863705, 'teacher_norm': 14.874903, 'cosine': 0.860197}, '4': {'rel_sq_err': 0.515644, 'student_norm': 28.354354, 'teacher_norm': 20.360496, 'cosine': 0.87804}, '5': {'rel_sq_err': 0.540594, 'student_norm': 38.562205, 'teacher_norm': 26.292133, 'cosine': 0.894622}, '6': {'rel_sq_err': 1.038504, 'student_norm': 57.182733, 'teacher_norm': 30.836071, 'cosine': 0.919564}, '7': {'rel_sq_err': 1.503437, 'student_norm': 69.841717, 'teacher_norm': 33.912418, 'cosine': 0.911708}, '8': {'rel_sq_err': 1.907674, 'student_norm': 77.930215, 'teacher_norm': 35.912886, 'cosine': 0.883654}, '9': {'rel_sq_err': 2.480121, 'student_norm': 85.129259, 'teacher_norm': 36.699627, 'cosine': 0.850023}, '10': {'rel_sq_err': 2.68923, 'student_norm': 88.958013, 'teacher_norm': 36.989399, 'cosine': 0.861538}, '11': {'rel_sq_err': 3.085524, 'student_norm': 95.149159, 'teacher_norm': 37.803805, 'cosine': 0.855243}, '12': {'rel_sq_err': 3.816646, 'student_norm': 104.182108, 'teacher_norm': 38.559692, 'cosine': 0.842415}, '13': {'rel_sq_err': 3.827304, 'student_norm': 106.401554, 'teacher_norm': 39.902547, 'cosine': 0.817505}, '14': {'rel_sq_err': 3.288305, 'student_norm': 105.206078, 'teacher_norm': 41.404933, 'cosine': 0.830065}, '15': {'rel_sq_err': 2.928173, 'student_norm': 102.126554, 'teacher_norm': 42.377687, 'cosine': 0.82159}, '16': {'rel_sq_err': 2.879767, 'student_norm': 98.249952, 'teacher_norm': 41.581513, 'cosine': 0.801729}, '17': {'rel_sq_err': 2.101065, 'student_norm': 94.665295, 'teacher_norm': 45.529296, 'cosine': 0.786723}, '18': {'rel_sq_err': 1.61027, 'student_norm': 96.243303, 'teacher_norm': 50.545685, 'cosine': 0.801446}, '19': {'rel_sq_err': 1.385188, 'student_norm': 101.542952, 'teacher_norm': 57.117339, 'cosine': 0.793616}, '20': {'rel_sq_err': 1.396079, 'student_norm': 108.617174, 'teacher_norm': 62.96414, 'cosine': 0.759825}, '21': {'rel_sq_err': 1.580367, 'student_norm': 119.538494, 'teacher_norm': 70.181408, 'cosine': 0.693026}, '22': {'rel_sq_err': 1.940965, 'student_norm': 138.756839, 'teacher_norm': 77.846355, 'cosine': 0.640327}, '23': {'rel_sq_err': 2.209535, 'student_norm': 189.164406, 'teacher_norm': 94.568312, 'cosine': 0.716059}, '24': {'rel_sq_err': 2.530401, 'student_norm': 273.871546, 'teacher_norm': 121.122725, 'cosine': 0.812657}, '25': {'rel_sq_err': 2.85698, 'student_norm': 322.106987, 'teacher_norm': 136.816129, 'cosine': 0.807165}, '26': {'rel_sq_err': 2.630002, 'student_norm': 358.164181, 'teacher_norm': 156.63886, 'cosine': 0.807749}, '27': {'rel_sq_err': 2.541583, 'student_norm': 389.319941, 'teacher_norm': 174.804065, 'cosine': 0.790852}, '28': {'rel_sq_err': 2.168854, 'student_norm': 418.305907, 'teacher_norm': 200.766703, 'cosine': 0.782971}, '29': {'rel_sq_err': 1.77975, 'student_norm': 454.018292, 'teacher_norm': 230.98096, 'cosine': 0.80467}, '30': {'rel_sq_err': 1.395267, 'student_norm': 497.699396, 'teacher_norm': 277.641664, 'cosine': 0.805936}, '31': {'rel_sq_err': 1.135912, 'student_norm': 550.855655, 'teacher_norm': 324.057805, 'cosine': 0.827003}, '32': {'rel_sq_err': 0.977002, 'student_norm': 602.599536, 'teacher_norm': 377.47079, 'cosine': 0.820418}, '33': {'rel_sq_err': 0.785866, 'student_norm': 653.897142, 'teacher_norm': 451.720641, 'cosine': 0.81333}, '34': {'rel_sq_err': 0.708782, 'student_norm': 830.777907, 'teacher_norm': 596.493128, 'cosine': 0.822868}, '35': {'rel_sq_err': 7.371178, 'student_norm': 1093.819356, 'teacher_norm': 392.233276, 'cosine': 0.405305}}}}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:06<00:00,  6.82s/it]Writing model shards: 100%|██████████| 1/1 [00:06<00:00,  6.82s/it]
+{
+  "steps": 9701,
+  "final_eval": {
+    "val_blocks": 64,
+    "val_ce": 0.542397,
+    "val_ppl": 1.7201,
+    "val_kd": 0.405095,
+    "state_probe": {
+      "probe": "state_probe/v1: per (student layer, teacher layer) pair at fixed KD rows of the first validation sequences (every row_stride-th row), no graph: the mean relative squared error ||s - h||^2 / ||h||^2, the mean L2 norms ||s|| and ||h||, and the mean cosine similarity of s and h",
+      "blocks": 2,
+      "row_stride": 8,
+      "rows": 613,
+      "by_layer": {
+        "0": {
+          "rel_sq_err": 1.376983,
+          "student_norm": 15.071213,
+          "teacher_norm": 7.448284,
+          "cosine": 0.934035
+        },
+        "1": {
+          "rel_sq_err": 1.067208,
+          "student_norm": 18.102992,
+          "teacher_norm": 9.736957,
+          "cosine": 0.934844
+        },
+        "2": {
+          "rel_sq_err": 0.857895,
+          "student_norm": 19.968291,
+          "teacher_norm": 11.79877,
+          "cosine": 0.90613
+        },
+        "3": {
+          "rel_sq_err": 0.662718,
+          "student_norm": 21.863705,
+          "teacher_norm": 14.874903,
+          "cosine": 0.860197
+        },
+        "4": {
+          "rel_sq_err": 0.515644,
+          "student_norm": 28.354354,
+          "teacher_norm": 20.360496,
+          "cosine": 0.87804
+        },
+        "5": {
+          "rel_sq_err": 0.540594,
+          "student_norm": 38.562205,
+          "teacher_norm": 26.292133,
+          "cosine": 0.894622
+        },
+        "6": {
+          "rel_sq_err": 1.038504,
+          "student_norm": 57.182733,
+          "teacher_norm": 30.836071,
+          "cosine": 0.919564
+        },
+        "7": {
+          "rel_sq_err": 1.503437,
+          "student_norm": 69.841717,
+          "teacher_norm": 33.912418,
+          "cosine": 0.911708
+        },
+        "8": {
+          "rel_sq_err": 1.907674,
+          "student_norm": 77.930215,
+          "teacher_norm": 35.912886,
+          "cosine": 0.883654
+        },
+        "9": {
+          "rel_sq_err": 2.480121,
+          "student_norm": 85.129259,
+          "teacher_norm": 36.699627,
+          "cosine": 0.850023
+        },
+        "10": {
+          "rel_sq_err": 2.68923,
+          "student_norm": 88.958013,
+          "teacher_norm": 36.989399,
+          "cosine": 0.861538
+        },
+        "11": {
+          "rel_sq_err": 3.085524,
+          "student_norm": 95.149159,
+          "teacher_norm": 37.803805,
+          "cosine": 0.855243
+        },
+        "12": {
+          "rel_sq_err": 3.816646,
+          "student_norm": 104.182108,
+          "teacher_norm": 38.559692,
+          "cosine": 0.842415
+        },
+        "13": {
+          "rel_sq_err": 3.827304,
+          "student_norm": 106.401554,
+          "teacher_norm": 39.902547,
+          "cosine": 0.817505
+        },
+        "14": {
+          "rel_sq_err": 3.288305,
+          "student_norm": 105.206078,
+          "teacher_norm": 41.404933,
+          "cosine": 0.830065
+        },
+        "15": {
+          "rel_sq_err": 2.928173,
+          "student_norm": 102.126554,
+          "teacher_norm": 42.377687,
+          "cosine": 0.82159
+        },
+        "16": {
+          "rel_sq_err": 2.879767,
+          "student_norm": 98.249952,
+          "teacher_norm": 41.581513,
+          "cosine": 0.801729
+        },
+        "17": {
+          "rel_sq_err": 2.101065,
+          "student_norm": 94.665295,
+          "teacher_norm": 45.529296,
+          "cosine": 0.786723
+        },
+        "18": {
+          "rel_sq_err": 1.61027,
+          "student_norm": 96.243303,
+          "teacher_norm": 50.545685,
+          "cosine": 0.801446
+        },
+        "19": {
+          "rel_sq_err": 1.385188,
+          "student_norm": 101.542952,
+          "teacher_norm": 57.117339,
+          "cosine": 0.793616
+        },
+        "20": {
+          "rel_sq_err": 1.396079,
+          "student_norm": 108.617174,
+          "teacher_norm": 62.96414,
+          "cosine": 0.759825
+        },
+        "21": {
+          "rel_sq_err": 1.580367,
+          "student_norm": 119.538494,
+          "teacher_norm": 70.181408,
+          "cosine": 0.693026
+        },
+        "22": {
+          "rel_sq_err": 1.940965,
+          "student_norm": 138.756839,
+          "teacher_norm": 77.846355,
+          "cosine": 0.640327
+        },
+        "23": {
+          "rel_sq_err": 2.209535,
+          "student_norm": 189.164406,
+          "teacher_norm": 94.568312,
+          "cosine": 0.716059
+        },
+        "24": {
+          "rel_sq_err": 2.530401,
+          "student_norm": 273.871546,
+          "teacher_norm": 121.122725,
+          "cosine": 0.812657
+        },
+        "25": {
+          "rel_sq_err": 2.85698,
+          "student_norm": 322.106987,
+          "teacher_norm": 136.816129,
+          "cosine": 0.807165
+        },
+        "26": {
+          "rel_sq_err": 2.630002,
+          "student_norm": 358.164181,
+          "teacher_norm": 156.63886,
+          "cosine": 0.807749
+        },
+        "27": {
+          "rel_sq_err": 2.541583,
+          "student_norm": 389.319941,
+          "teacher_norm": 174.804065,
+          "cosine": 0.790852
+        },
+        "28": {
+          "rel_sq_err": 2.168854,
+          "student_norm": 418.305907,
+          "teacher_norm": 200.766703,
+          "cosine": 0.782971
+        },
+        "29": {
+          "rel_sq_err": 1.77975,
+          "student_norm": 454.018292,
+          "teacher_norm": 230.98096,
+          "cosine": 0.80467
+        },
+        "30": {
+          "rel_sq_err": 1.395267,
+          "student_norm": 497.699396,
+          "teacher_norm": 277.641664,
+          "cosine": 0.805936
+        },
+        "31": {
+          "rel_sq_err": 1.135912,
+          "student_norm": 550.855655,
+          "teacher_norm": 324.057805,
+          "cosine": 0.827003
+        },
+        "32": {
+          "rel_sq_err": 0.977002,
+          "student_norm": 602.599536,
+          "teacher_norm": 377.47079,
+          "cosine": 0.820418
+        },
+        "33": {
+          "rel_sq_err": 0.785866,
+          "student_norm": 653.897142,
+          "teacher_norm": 451.720641,
+          "cosine": 0.81333
+        },
+        "34": {
+          "rel_sq_err": 0.708782,
+          "student_norm": 830.777907,
+          "teacher_norm": 596.493128,
+          "cosine": 0.822868
+        },
+        "35": {
+          "rel_sq_err": 7.371178,
+          "student_norm": 1093.819356,
+          "teacher_norm": 392.233276,
+          "cosine": 0.405305
+        }
+      }
+    }
+  },
+  "checkpoint": "/workspace/depth_recurrence/units/depth_loop_kept-s20260726/train/checkpoints/step_009701"
+}

@@ -596,6 +596,11 @@ def test_a_grant_of_v2d_alone_funds_v2d_with_its_bound_plan_and_nothing_else(tmp
     assert S.grant_scope_problems(L.VARIANT, L.LOOP_KIND, "depth_loop_kept", g) == []
     assert S.grant_scope_problems(L.VARIANT, L.LOOP_KIND, "depth_loop_split", g)      #: not granted
     assert S.session_terms(L.VARIANT, L.LOOP_KIND, "depth_loop_split", g) == {}          #: and no cap to issue at
+    #: V2-D's terminal state closes V2-D alone: its remainder void, V2-M still a matter for a later grant
+    shut = {**g, "arms_closed": {"depth_loop_kept": {"utc": "t", "why": "complete", "void_usd": 1.0}}}
+    assert any("void" in x for x in S.grant_scope_problems(L.VARIANT, L.LOOP_KIND, "depth_loop_kept", shut))
+    later = {**shut, "arms_granted": ["depth_loop_kept", "depth_loop_split"], "bound": {}}
+    assert S.grant_scope_problems(L.VARIANT, L.LOOP_KIND, "depth_loop_split", later) == []
     moved = {**g, "bound": {"depth_loop_kept": {**b["depth_loop_kept"], "plan_sha256": "0" * 64}}}
     assert any("plan_sha256" in x for x in S.grant_scope_problems(L.VARIANT, L.LOOP_KIND, "depth_loop_kept", moved))
     link_into(tmp_path / "other", str(L.VARIANT.proposal_path(L.LOOP_KIND)))
@@ -953,6 +958,11 @@ def test_the_interaction_is_formed_item_by_item_and_resampled_with_all_four_reco
     rp = A.recurrence_modes({"H-T": part}, groups, 1)["H-T"]
     assert rp["R2"]["status"] == rp["R3"]["status"] == rp["R4"]["status"] == "not_computed"
     assert "estimate_pp" in rp["R1"] and rp["accuracy_pct"]["V2-M"] is None
+    #: V2-M not executed (the 2026-11-29 round): R1 alone, and R2-R4 say why
+    alone = {c: v for c, v in y.items() if c != "V2-M"}
+    ra = A.recurrence_modes({"H-T": alone}, groups, 1, not_executed=("V2-M",))["H-T"]
+    assert ra["R1"]["estimate_pp"] == row["R1"]["estimate_pp"] and ra["R1"]["ci95_pp"] == row["R1"]["ci95_pp"]
+    assert all(ra[r]["status"] == "not_computed" and "V2-M not executed" in ra[r]["why"] for r in ("R2", "R3", "R4"))
 
 
 def test_the_d_and_v1new_controls_are_the_registered_weights_whatever_path_they_are_read_from(monkeypatch):

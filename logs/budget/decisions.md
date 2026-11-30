@@ -17871,3 +17871,43 @@ on a paid pod.
     above their bills, inside the posting window) the $1,189.30 cap leaves $57.551, $0.009 short of $56.56 + $1.00.
     V2-D's artifact is therefore issued at $56.55, its cumulative ceiling staying $56.56.
 - Revisit when: V2-D closes out; then the new V2-M's grant and a top-up are the maintainer's.
+
+## 2026-11-30 (UTC) — DMR1 V2-D complete; its grant closed for its arm, remainder void; the new V2-M not executed
+
+- Context: the maintainer's 2026-11-29 brief:
+  - run V2-D (`depth_loop_kept`) alone to its terminal state: trained, final durable, both modes evaluated, the
+    comparison with D, billing reconciled, resources gone, records pushed;
+  - then void the grant's unused remainder, moving none of it to V2-M, while keeping V2-M possible later.
+- What happened:
+  - Three attempts:
+    - `dmr1_loop_train_20261129_130930`, $0.269: engine check FAIL against a mis-specified control;
+    - `dmr1_loop_train_20261129_133701`, $0.7012: engine PASS, then admission could not read the recurrent config;
+    - `dmr1_loop_train_20261129_142639`, $26.9245: COMPLETE.
+  - The first two failed before training (DMR1_REVIEW.md 0Z.2). Each was repaired inside the grant (P12.1), and no
+    measurement was retried.
+  - Attempt 3:
+    - 9,701/9,701 steps at 8.32 s/step;
+    - peak 39.48 GiB allocated;
+    - final `b5d60710…` verified on the relay;
+    - both modes evaluated under D's protocol hashes;
+    - pod deleted 14:42:53Z, the provider confirming it gone.
+  - R1 = V2-D − D, descriptive at one seed:
+    - thinking +1.93 pp [−1.39, +5.18];
+    - non-thinking +1.05 pp [−1.76, +3.89];
+    - `results/recurrence_seed20260726.json`.
+- Decision / what was done:
+  - **The grant is closed for its arm.** `dmr1_dmr1_loop_train_grant.json :: arms_closed.depth_loop_kept`:
+    $27.8947 spent of $56.56, $28.6653 VOID, transferred to nothing.
+  - `session.grant_scope_problems` now refuses an arm a grant closed. Issue and budget refuse V2-D at $0 and write
+    nothing.
+  - The kind stays open: a later grant may fund `depth_loop_split` through `arms_granted`.
+  - **Billing.** REST v2 snapshot `logs/budget/provider/runpod_billing_v2_2026-11-30T1536Z.json`: the three pods billed $27.7838 against $27.8947 recorded, attempt 3's last day row still filling; balance $50.37 unchanged since 14:50Z, spend $0/h, no pod, no volume. Committed $1,159.64 of $1,189.30 ($29.66 left).
+  - **Storage.** V2-D's final is kept (KEEP rule). The storage plan is V2-M-only (`v2m_after_v2d`): V2-M needs
+    44.51 GiB against 45.28 GiB of headroom.
+- Alternatives considered:
+  - closing the whole kind: it would also close V2-M's route, which the brief keeps open;
+  - leaving the remainder open: the brief voids it.
+- Risks:
+  - V2-M's estimated memory (42.79 GiB of a 43.82 GiB pool) stays a HIGH out-of-memory risk.
+  - The storage margin before V2-M is 0.78 GiB.
+- Revisit when: the maintainer decides on V2-M (a grant, a cap raise and a top-up: DMR1_REVIEW.md 0Z.9).
