@@ -874,11 +874,19 @@ def test_the_launchers_kinds_grants_and_an_artifact_for_another_arm_is_refused(t
     g6 = S.kind_grant(L6.VARIANT, L6.LOOP_KIND)
     assert g6["arms_granted"] == ["depth_loop_kept"] and list(g6["kinds"][L6.LOOP_KIND]["per_arm"]) == ["depth_loop_kept"]
     assert g6["ceiling_usd"] == 56.56 and g6["teardown_reserve_usd"] == 1.0 and g6["project_cumulative_cap_usd"] == 1189.30
-    #: V2-D complete (2026-11-30): the grant closed its arm, the remainder void; V2-M was never granted
+    #: V2-D complete (2026-11-30): the grant closed its arm, the remainder void; the file's top level never funds V2-M
     assert g6["arms_closed"]["depth_loop_kept"]["void_usd"] == 28.6653
     assert any("void" in x for x in S.grant_scope_problems(L6.VARIANT, L6.LOOP_KIND, "depth_loop_kept", g6))
     assert any("only, not depth_loop_split" in x
                for x in S.grant_scope_problems(L6.VARIANT, L6.LOOP_KIND, "depth_loop_split", g6))
+    #: the new V2-M (maintainer 2026-11-30): its own grant in the same file, $49.00 over every attempt, the project cap
+    #: raised to $1,210.00, V2-M's plan bound; V2-D read through its arm is still V2-D's closed grant
+    gm = S.kind_grant(L6.VARIANT, L6.LOOP_KIND, arm="depth_loop_split")
+    assert gm["_arm"] == "depth_loop_split" and gm["arms_granted"] == ["depth_loop_split"]
+    assert gm["ceiling_usd"] == 49.0 and gm["per_session_hard_cap_usd"] <= 49.0 and gm["teardown_reserve_usd"] == 1.0
+    assert gm["project_cumulative_cap_usd"] == 1210.0 and gm["project_cap_before_usd"] == 1189.30
+    assert S.grant_scope_problems(L6.VARIANT, L6.LOOP_KIND, "depth_loop_split", gm) == []
+    assert S.kind_grant(L6.VARIANT, L6.LOOP_KIND, arm="depth_loop_kept")["ceiling_usd"] == 56.56
     with pytest.raises(S.SE.AuthorizationError):
         L6.VARIANT.arm_of(L6.LOOP_KIND, None)
     assert L6.VARIANT.arm_of(L6.LOOP_KIND, "depth_loop_split") == "depth_loop_split"

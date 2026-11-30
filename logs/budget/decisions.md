@@ -17911,3 +17911,48 @@ on a paid pod.
   - V2-M's estimated memory (42.79 GiB of a 43.82 GiB pool) stays a HIGH out-of-memory risk.
   - The storage margin before V2-M is 0.78 GiB.
 - Revisit when: the maintainer decides on V2-M (a grant, a cap raise and a top-up: DMR1_REVIEW.md 0Z.9).
+
+## 2026-11-30 (UTC) — DMR1 V2-M granted ($49.00 over every attempt + $1.00 reserve; project cap $1,210.00) as its arm's own grant
+
+- Context: the maintainer's 2026-11-30 decision after reviewing V2-D (`f1004b4a`):
+  - run the new V2-M (`depth_loop_split`, v1-new's untrained init `1d556a8d…`, 18 blocks, 36 logical layers, seed
+    20260726, the full 9,701 steps, both modes) to its terminal state;
+  - $49.00 cumulative for every attempt, $1.00 teardown reserve outside it;
+  - project cap $1,189.30 → $1,210.00; no top-up.
+  - The decision adds two conditions:
+    - re-derive V2-M's time limit from V2-D's measurement with the existing pricing code;
+    - give V2-M a NEW $49 without deducting V2-D's spend and without restoring V2-D's void remainder.
+- Decision / what was done:
+  - **An arm's own grant in the kind's existing file.**
+    - `study_engineering.write_arm_grant` writes it under `dmr1_dmr1_loop_train_grant.json :: arm_grants.depth_loop_split`.
+    - The file's top level is byte-for-byte V2-D's grant, its `arms_closed` and void $28.6653: only the new key was added.
+    - `SE.grant(..., arm=)` reads the arm's block. `envelope` counts only runs whose artifact names that arm.
+    - `issue` and the launch gate pass the artifact's arm.
+    - `derive_budget.latest_project_cap` reads the arm's block, so the raised cap of $1,210.00 is in force.
+    - V2-D is still refused, as closed and void.
+  - **V2-M re-priced** (`proposal_dmr1_loop_train_depth_loop_split.json`):
+    - Basis: V2-D's measured 8.343 s/step (80,931 s for 9,701 steps, save points included), evaluation 1.49 h, and
+      relay copies at 146–558 MB/s.
+    - Bounds use SOB1's bound/measured ratios.
+    - Driver bound 38.51 h (was 47.29). Training stops at 33.7 h, or earlier if the session deadline less a
+      floor-rate copy of one save point and the final comes first.
+    - Cap $46.72 per session, expected $27.54. The grant's ceiling is the decision's $49.00, so a retry's cap is at
+      most what $49.00 leaves.
+    - The 2026-11-29 two-arm proposal stays as V2-D's grant bound it.
+  - **Live checks at $0** (18:4xZ):
+    - `budget` V2-M: fundable. Envelope $49.00 with $0 spent; committed $1,159.64; remainder $50.36; balance $50.37.
+    - `budget` / `issue` V2-D: refused, closed and void.
+    - A dry-run `issue` of V2-M at $46.72 passes. At $46.73 it is refused.
+    - Regression `test_a_later_grant_of_v2m_funds_v2m_alone_inside_its_own_cumulative_ceiling`: V2-D's runs are
+      not counted against V2-M; V2-M's attempts accumulate; a cap past what $49 leaves is refused; a second grant
+      for the same arm and a grant for a closed arm are refused.
+  - **Storage, live:** relay headroom 45.28 GiB against V2-M's 44.51 GiB (0.78 GiB margin); dev box 3.44 GiB free.
+- Alternatives considered:
+  - overwriting the grant with a $49 ceiling: V2-D's $27.8947 would be deducted from V2-M's money, and V2-D's
+    record would be lost;
+  - a second grant file per arm: every kind-keyed reader would need the arm to find its file.
+- Risks:
+  - Memory is estimated at 42.49 GiB allocated (V2-D measured 39.48 + 3.01 resident) of a 43.82 GiB pool: HIGH.
+    The answer is the design's `on_oom` (a smaller `loss.kd_chunk`); a card change needs the maintainer.
+  - Cash margin: the cap plus the reserve is $47.72 against a $50.37 balance.
+- Revisit when: V2-M closes out; its arm's grant is then closed and the remainder voided.

@@ -1,7 +1,7 @@
 {
  "schema": "aadistill.dmr1.v2_storage_plan/v5",
  "variant": "DMR1-R",
- "recorded_utc": "2026-11-30T14:48:07Z",
+ "recorded_utc": "2026-11-30T18:53:06Z",
  "v2d": "COMPLETE 2026-11-30 (dmr1_loop_train_20261129_142639): its final is held in the live usage; its save points were removed by the rotation",
  "live": {
   "relay": "AlphaAvatar/aadistill-artifacts",
@@ -10,16 +10,16 @@
   "refused_at_gib": 45.297,
   "used_bytes": 45408388439,
   "used_gib": 42.29,
-  "utc": "2026-11-30T14:48:07Z",
+  "utc": "2026-11-30T18:53:06Z",
   "rule": "LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)"
  },
  "dev_box_live": {
   "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
-  "free_bytes": 3711246336,
-  "free_gib": 3.46,
+  "free_bytes": 3695665152,
+  "free_gib": 3.44,
   "peak_evidence_gib": 1.5,
-  "margin_after_peak_gib": 1.96,
-  "utc": "2026-11-30T14:48:07Z",
+  "margin_after_peak_gib": 1.94,
+  "utc": "2026-11-30T18:53:06Z",
   "note": "the filesystem is shared with another project; its use moves without this project"
  },
  "sequence": {
