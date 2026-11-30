@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-11-30 (UTC), DMR1 V2-D complete (trained in full at seed 20260726, both modes evaluated, final kept on the relay; R1 = V2-D − D descriptive), the new V2-M not executed (not granted); V2-D's grant remainder void; nothing running, nothing billing (no pod, no volume); on branch `research/reasoning-inheritance` (from `main` `50ed1a4f`, not merged). The human view. Every number here has an owner
+**Updated:** 2026-11-30 (UTC), DMR1 V2-D complete (R1 = V2-D − D descriptive; its grant remainder void); the new V2-M GRANTED (2026-11-30: $49.00 over every attempt + $1.00 reserve, project cap $1,210.00) and RUNNING (`dmr1_loop_train_20261130_185329`, one L40S pod billing); on branch `research/reasoning-inheritance` (from `main` `50ed1a4f`, not merged). The human view. Every number here has an owner
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -23,7 +23,7 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
   Not the registered two-seed completion; C1 not tested.
 - Money: training kind $26.7722 of $64.46 (two attempts); build kind $1.6091 of $5.43. Neither grant carries over.
 
-**DMR1 VARIANT 2 (STAGE 1: RECURRENT EXECUTION, STAGE 3 RECOVERY, SEED 20260726): V2-D COMPLETE (2026-11-30), THE NEW V2-M NOT EXECUTED -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+**DMR1 VARIANT 2 (STAGE 1: RECURRENT EXECUTION, STAGE 3 RECOVERY, SEED 20260726): V2-D COMPLETE (2026-11-30); THE NEW V2-M RUNNING (`dmr1_loop_train_20261130_185329`, launched 18:55Z 2026-11-30) -- ONE L40S POD BILLING, NO VOLUME.**
 - Report `docs/stages/stage-1/reasoning_inheritance/DMR1_REVIEW.md` section 0Z (0Y: the design revision); design
   `configs/stages/stage-1/depth_recurrence/design.json`; decisions.md 2026-11-30; result
   `logs/stages/stage-1/depth_recurrence/results/recurrence_seed20260726.json`.
@@ -42,10 +42,13 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
   - V2-D 18.07% / 18.60%, D 16.14% / 17.54%;
   - R1 = V2-D − D: +1.93 pp [−1.39, +5.18] / +1.05 pp [−1.76, +3.89];
   - thinking terminations worse than D's (natural 358 vs 433, degeneration 164 vs 106, context limit 48 vs 31).
-- R2-R4 not computed: the new V2-M (`depth_loop_split`, v1-new's 18 blocks) is not granted and not run.
+- R2-R4 wait for the new V2-M (`depth_loop_split`, v1-new's untrained init `1d556a8d`, 18 blocks, 36 logical layers).
 - Money: V2-D's three attempts $27.8947 of $56.56; the remainder $28.6653 VOID (grant `arms_closed.depth_loop_kept`),
-  not moved to V2-M. Provider-billed $27.78 at 15:36Z (attempt 3's last hour still posting); committed $1,159.64 of $1,189.30 ($29.66 left), balance $50.37. Before V2-M ($57.14 cap + $1.00): raise >= $28.48, top-up >= $7.77.
-- Storage (`plans/storage_plan.json`, live 14:48Z): relay headroom 45.28 GiB; V2-M needs 44.51 GiB, fits as is with
+  not moved to V2-M. V2-M: its arm's own grant (`arm_grants.depth_loop_split`, decisions.md 2026-11-30): $49.00
+  over every attempt (its envelope counts its own runs only), $1.00 reserve, project cap $1,210.00; re-priced on
+  V2-D's measured session (`plans/proposal_dmr1_loop_train_depth_loop_split.json`): driver bound 38.51 h, cap
+  $46.72, expected $27.54. Attempt 1 issued at $46.72 against committed $1,159.64, remainder $50.36, balance $50.37.
+- Storage (`plans/storage_plan.json`, live 18:43Z): relay headroom 45.28 GiB; V2-M needs 44.51 GiB, fits as is with
   0.78 GiB to spare. Kept: V2-D's final, D's init, v1-new's init and final.
 
 **DMR1 V1-NEW (STAGE 1: SOB1'S DEPTH SELECTION, RUNS OF >= 3 REMOVED LAYERS MERGED INTO A NEW LAYER, 18 LAYERS / 2,205,713,408 PARAMETERS, STAGE 3 RECOVERY, SEED 20260726): COMPLETE AND KEPT (reviewed 2026-11-29: no second seed, no matched control); ITS KINDS CLOSED -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**

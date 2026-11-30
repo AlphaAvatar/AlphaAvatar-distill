@@ -123,7 +123,7 @@
   "launch_bound_ready": false,
   "owned_by": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json"
  },
- "next": "DMR1 (decisions.md 2026-11-30): V2-D complete, new V2-M not executed (DMR1_REVIEW.md 0Z); V2-D's grant remainder void; V2-M needs a grant, money and a storage decision",
+ "next": "DMR1 (decisions.md 2026-11-30): V2-D complete; the new V2-M granted ($49.00 + $1.00 reserve, project cap $1,210.00) and running (dmr1_loop_train_20261130_185329); then R1-R4 and close its arm's grant",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
   "next_work": "Research A v2 A1 phase (TOKEN_MATCHED.md D)",
@@ -197,10 +197,10 @@
   "docs/stages/stage-2/teacher_modes/TOKEN_MATCHED.md (Research A v2, for review), DESIGN.md and docs/stages/stage-1/projected_residual/DESIGN.md"
  ],
  "running": {
-  "paid_compute": false,
-  "pods": 0,
+  "paid_compute": true,
+  "pods": 1,
   "network_volumes": 0,
-  "run": "none: nothing is running, nothing is billing (last: dmr1_loop_train_20261129_142639, pod deleted 2026-11-30T14:42:53Z, provider confirms gone)",
+  "run": "dmr1_loop_train_20261130_185329 (DMR1 V2-M, one L40S, hard cap $46.72; launched 2026-11-30T18:55Z)",
   "volume": "none since 2026-11-14T10:46Z (maintainer)"
  },
  "schema": "aadistill.current_state/v2",
