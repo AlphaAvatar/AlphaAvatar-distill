@@ -1,0 +1,147 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "DMR1-R",
+ "status": "proposed",
+ "kind": "dmr1_loop_train",
+ "recorded_utc": "2026-11-30",
+ "design_sha256": "6456835a16e6be62d8a23e0cc2dd90b41ea98380ca19b81d36cbee4618d108f4",
+ "scope": "DMR1 variant 2's new V2-M alone: depth_loop_split (v1-new's untrained init, 18 blocks, 36 logical layers), seed 20260726, the full 9,701 steps and both evaluation modes, its own engine validation first; every attempt of the arm inside one cumulative ceiling",
+ "ceiling_usd": 46.72,
+ "per_session_hard_cap_usd": 46.72,
+ "teardown_reserve_usd": 1.0,
+ "kinds": {
+  "dmr1_loop_train": {
+   "per_arm": {
+    "depth_loop_split": {
+     "driver_minutes": 2310.5,
+     "expected_usd": 27.54,
+     "per_session_hard_cap_usd": 46.72,
+     "unit_deadline_hours": 33.7
+    }
+   }
+  }
+ },
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 1,
+ "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, 150 GB container disk, no network volume",
+ "usd_per_hour_all_in": 1.1105,
+ "terms": {
+  "depth_loop_split": {
+   "units": 1,
+   "training_per_seed": {
+    "seconds_per_step_expected": 8.343,
+    "seconds_per_step_bound": 12.507,
+    "hours_expected": 22.48,
+    "hours_bound": 33.7
+   },
+   "post_recovery_evaluation_hours_per_unit": {
+    "expected": 1.49,
+    "bound": 3.66
+   },
+   "copies": {
+    "init_fetch": {
+     "bytes": 4411426816,
+     "hours_bound": 0.01,
+     "hours_expected": 0.002
+    },
+    "final_copy_per_seed": {
+     "bytes": 8822853632,
+     "hours_bound": 0.038,
+     "hours_expected": 0.018
+    },
+    "last_save_point_copy": {
+     "bytes": 23356911616,
+     "hours_bound": 0.101,
+     "hours_expected": 0.048
+    }
+   },
+   "engine_validation_hours": {
+    "expected": 0.09,
+    "bound": 1.0
+   },
+   "driver_hours_expected": 24.13,
+   "driver_hours_bound": 38.51,
+   "driver_minutes": 2310.5,
+   "unit_deadline_hours": 33.7,
+   "expected_usd": 27.54,
+   "hard_cap": {
+    "driver_minutes": 2310.5,
+    "billable_minutes": 2479.32,
+    "usd": 46.72
+   },
+   "per_session_hard_cap_usd": 46.72
+  }
+ },
+ "project_cumulative_cap_usd": 1189.3,
+ "position_at_proposal": {
+  "read_utc": "2026-11-30T18:36:26Z",
+  "committed_usd": 1159.6428,
+  "provider_billed_usd": 1159.6268,
+  "project_cap_usd": 1189.3,
+  "project_remaining_usd": 29.6572,
+  "balance_usd": 50.3727,
+  "pods": 0,
+  "volumes": 0,
+  "spend_per_hour": 0.0,
+  "note": "one reading of the ledger (SE.live_position) before the maintainer's 2026-11-30 decision raised the project cap to $1,210.00; V2-D's grant arm is closed (its remainder void)"
+ },
+ "needs_usd": {
+  "cap_plus_reserve": 47.72,
+  "project_remaining_usd": 29.6572,
+  "balance_usd": 50.3727,
+  "project_raise_needed_usd": 18.06,
+  "top_up_needed_usd": 0.0
+ },
+ "replaces": {
+  "what": "proposal_dmr1_loop_train.json's depth_loop_split terms (2026-11-29)",
+  "terms": {
+   "driver_minutes": 2837.4,
+   "expected_usd": 28.37,
+   "per_session_hard_cap_usd": 57.14,
+   "unit_deadline_hours": 34.6
+  },
+  "driver_hours_bound": 47.29,
+  "why": "V2-D measured the recurrent step (8.343 s against the 8.553 s v1-new's basis gave), its evaluation (1.55 h against 1.27 h expected and 6.75 h bound) and nine relay copies (146-558 MB/s against SOB1's 2.6 MB/s floor); that proposal stays as V2-D's grant bound it"
+ },
+ "basis": {
+  "step_time": "V2-D's MEASURED 8.343 s / step (80,931 s of training wall time for 9,701 steps, validations and save points with their relay copies included) x 1.0 (teacher 36 + 4 x 36 student logical-layer forward-equivalents in both); the bound x 7.241 / 4.83 (SOB1's bound / measured)",
+  "evaluation": "V2-D's MEASURED 1.488 h (76.95 + 12.32 min) x 1.0 (36 logical layers of decode work in both); the bound x 3.0 / 1.22 (SOB1's bound / expected)",
+  "copies": "V2-M's sizes at V2-D's measured relay rates: expected at the medians (182.2 MB/s up, 520.8 MB/s down), bound at the slowest (176.2 / 146.3 MB/s) x 1.25",
+  "engine_validation": "V2-D's measured 323 s expected; the registered 1.0 h bound",
+  "training_stop": "the driver stops training at min(unit_deadline_hours, the session's hard deadline less a floor-rate (2.6 MB/s) copy of one save point and the final and the closeout reserve) (teacher_parent_initialization.train_driver.training_deadline_s); every 1,104 steps a save point is durable on the relay with the two-copy rotation, so a stop leaves a resumable checkpoint",
+  "not_the_same_compute": "V2-M and V2-D both run 36 logical layers per token (2x v1-new's 18, 2.25x D's 16): reported as measured GPU time, never as matched compute"
+ },
+ "memory_gib": {
+  "device_gib": 44.39,
+  "pytorch_pool_gib": 43.82,
+  "rule": "V2-D's measured peak allocated plus V2-M's added resident state (not measured)",
+  "measured_basis": {
+   "run": "dmr1_loop_train_20261129_142639",
+   "peak_allocated_gib": 39.48,
+   "peak_reserved_gib": 41.707,
+   "device_free_min_gib": 2.171,
+   "at": "step 2, forward + KD loss of micro-batch 1",
+   "estimate_2026_11_29_gib": 39.79
+  },
+  "estimate_2026_11_29": {
+   "peak_allocated_gib": 42.79,
+   "slack_to_pool_gib": 1.03
+  },
+  "depth_loop_split": {
+   "peak_allocated_gib": 42.49,
+   "slack_to_pool_gib": 1.33,
+   "added_resident_gib": 3.01
+  },
+  "risk": "about 42.49 GiB allocated at peak against about 43.82 GiB PyTorch can hold: about 1.3 GiB, where v1-new ran with 0.26 GiB of the device free at 41.39 GiB allocated -- a HIGH out-of-memory risk. An out-of-memory error is answered by the design's remaining protocol-neutral step (training.memory.on_oom: a smaller loss.kd_chunk in the forward / KD phase, recorded as a deviation); a card change only after a measured OOM survives it, as a proposal to the maintainer"
+ },
+ "money_rules": {
+  "own_envelope": "the arm's own grant (arm_grants.depth_loop_split in the kind's grant file): its envelope counts depth_loop_split's runs only; V2-D's spend, its closure and its void remainder stay V2-D's and fund nothing here",
+  "cumulative": "every attempt of the arm is bounded by its ceiling: a retry's cap is at most what that ceiling leaves after every earlier attempt's closeout",
+  "teardown_reserve": "$1.00 held OUTSIDE the ceiling and never issued: the project cap's remainder and the provider balance must each cover the session's cap PLUS the reserve (layer_merge_launch.reserve_problems)"
+ },
+ "authorizes": "nothing: a proposal; the grant is the maintainer's",
+ "decision": "PENDING",
+ "granted_by": "nobody"
+}

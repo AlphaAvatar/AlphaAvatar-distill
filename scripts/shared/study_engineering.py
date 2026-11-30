@@ -276,10 +276,23 @@ def require_kind_open(study: Study, kind: str | None, root: Path = REPO_ROOT) ->
                                  "and its remainder funds nothing")
 
 
-def grant(study: Study, root: Path = REPO_ROOT, *, dry_run: bool = False, kind: str | None = None) -> dict:
+def arm_grant_view(doc: dict, arm: str) -> dict:
+    """An arm's own grant inside its kind's grant file (``arm_grants.<arm>``, `write_arm_grant`): a later maintainer
+    decision funding one arm of a kind whose file already records another arm's grant. The block is a complete grant
+    of that arm alone (its ceiling, caps, terms, bindings and the project cap its decision set); it is read with the
+    file's closures (``arms_closed``, ``closed``) so a closed arm stays refused, and its envelope counts that arm's
+    runs only (`envelope`). The file's top level -- the earlier grant, its spend and its closures -- is unchanged."""
+    b = (doc.get("arm_grants") or {})[arm]
+    return {**b, "arms_closed": doc.get("arms_closed") or {}, "closed": doc.get("closed"), "_arm": arm,
+            "_grant": f"arm_grants.{arm}"}
+
+
+def grant(study: Study, root: Path = REPO_ROOT, *, dry_run: bool = False, kind: str | None = None,
+          arm: str | None = None) -> dict:
     """The maintainer's grant, read to FUND a session; for a dry run only, the study's proposal in its place.
-    ``kind``: the grant that funds that kind (`Study.grant_of`). A closed study or kind refuses (`require_open`,
-    `require_kind_open`)."""
+    ``kind``: the grant that funds that kind (`Study.grant_of`). ``arm``: when the kind's grant file holds that arm's
+    own grant (``arm_grants.<arm>``), that grant (`arm_grant_view`); otherwise the file's. A closed study or kind
+    refuses (`require_open`, `require_kind_open`)."""
     root = Path(root)
     gpath, ppath = study.grant_of(kind)
     p = root / gpath
@@ -289,6 +302,10 @@ def grant(study: Study, root: Path = REPO_ROOT, *, dry_run: bool = False, kind: 
         if g.get("status") != "granted":
             raise AuthorizationError(f"{gpath} is {g.get('status')!r}, not granted")
         require_open(study, root)
+        if arm and arm in (g.get("arm_grants") or {}):
+            g = arm_grant_view(g, arm)
+            if g.get("status") != "granted":
+                raise AuthorizationError(f"{gpath} :: arm_grants.{arm} is {g.get('status')!r}, not granted")
         g["_source"] = str(gpath)
     elif dry_run and (root / ppath).is_file():
         require_open(study, root)
@@ -309,10 +326,11 @@ def run_kind(auth: dict) -> str | None:
     return (auth.get("stage_conditions") or {}).get("kind")
 
 
-def spent(study: Study, root: Path = REPO_ROOT, kind: str | None = None) -> dict:
+def spent(study: Study, root: Path = REPO_ROOT, kind: str | None = None, arm: str | None = None) -> dict:
     """Every session of this study funded by the grant that funds ``kind`` (module docstring: PHASES): a kind with a
-    grant of its own counts its own runs only; the study's grant counts every run of the other kinds. Each run is its
-    closeout's all-in cost, or an unknown."""
+    grant of its own counts its own runs only; the study's grant counts every run of the other kinds. ``arm``: an arm's
+    own grant (`arm_grant_view`) counts only the runs whose artifact names that arm. Each run is its closeout's all-in
+    cost, or an unknown."""
     root = Path(root)
     own = {k for k, _g, _p in study.kind_grants}
     total, runs, unknown = 0.0, [], []
@@ -323,6 +341,8 @@ def spent(study: Study, root: Path = REPO_ROOT, kind: str | None = None) -> dict
             continue
         k = run_kind(doc)
         if (k != kind) if kind in own else (k in own):
+            continue
+        if arm is not None and (doc.get("stage_conditions") or {}).get("arm") != arm:
             continue
         out, sess = d / "closeout/outcome.json", d / "runtime/session.json"
         doc = json.loads(out.read_text()) if out.is_file() else {}
@@ -340,7 +360,8 @@ def spent(study: Study, root: Path = REPO_ROOT, kind: str | None = None) -> dict
 
 
 def envelope(study: Study, g: dict, root: Path = REPO_ROOT, kind: str | None = None) -> dict:
-    s = spent(study, root, kind)
+    """The grant's ceiling, what its runs spent and what it leaves; an arm's own grant counts that arm's runs only."""
+    s = spent(study, root, kind, arm=g.get("_arm"))
     if s["unknown"]:
         raise AuthorizationError(f"runs {s['unknown']} created provider resources and record no closeout cost; "
                                  "reconcile them before anything else is funded")
@@ -400,7 +421,7 @@ def issue(study: Study, run_id: str, *, expected_usd: float, hard_cap_usd: float
     kind = kind or study.kinds[0]
     if kind not in study.kinds:
         raise AuthorizationError(f"{kind!r} is not a session kind of {study.key} ({list(study.kinds)})")
-    g = grant(study, root, dry_run=dry_run, kind=kind)
+    g = grant(study, root, dry_run=dry_run, kind=kind, arm=(conditions or {}).get("arm") or None)
     ident = identity_hash(study, root)
     if g.get("study_identity_sha256") not in (None, ident):
         raise AuthorizationError(f"the grant names study identity {g['study_identity_sha256'][:12]}, not {ident[:12]}")
@@ -629,7 +650,8 @@ def prechecks(study: Study, launch: Launch, root: Path = REPO_ROOT) -> tuple:
 
     def the_project_cap_holds_now(ctx, snapshot: dict | None = None) -> tuple[bool, str]:
         try:
-            g = grant(study, root, dry_run=getattr(ctx.args, "dry_run", False), kind=launch.kind)
+            g = grant(study, root, dry_run=getattr(ctx.args, "dry_run", False), kind=launch.kind,
+                      arm=(ctx.auth.stage_conditions or {}).get("arm") or None)
             env = envelope(study, g, root, launch.kind)
             pos = live_position(root, snapshot=snapshot)
         except AuthorizationError as exc:
@@ -937,9 +959,61 @@ def write_grant(study: Study, *, decision: str, granted_by: str, root: Path = RE
     by sha256) is recorded as ``bound``; the study's issuer and launcher enforce it."""
     root = Path(root)
     gpath, ppath = study.grant_of(kind)
-    prop, dest = root / ppath, root / gpath
+    dest = root / gpath
     if dest.exists():
         raise AuthorizationError(f"{gpath} exists; a grant is written once")
+    doc = grant_document(study, ppath, decision=decision, granted_by=granted_by, root=root, kind=kind, arms=arms,
+                         project_cap_usd=project_cap_usd, bindings=bindings)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(doc, indent=1) + "\n")
+    return dest
+
+
+def write_arm_grant(study: Study, *, kind: str, arm: str, proposal: Path | str, decision: str, granted_by: str,
+                    root: Path = REPO_ROOT, ceiling_usd: float | None = None, project_cap_usd: float | None = None,
+                    bindings: dict | None = None) -> Path:
+    """A later maintainer decision funding ONE arm of a kind whose grant file already exists (`write_grant` writes a
+    file once): the arm's grant, built from ``proposal`` (that arm's own) as `write_grant` builds one, goes under the
+    file's ``arm_grants.<arm>``; nothing else in the file changes, so the earlier grant, its spend, its closures and
+    its void remainders stay as recorded. ``ceiling_usd`` is the decision's cumulative ceiling for every attempt of
+    the arm (the proposal's cap when not given); the per-session cap is the proposal's, never above that ceiling.
+    The arm's envelope counts its own runs only (`arm_grant_view`, `envelope`). Refused for an arm the file closed
+    (its remainder void and moved nowhere) and for an arm that already has a grant of its own."""
+    root = Path(root)
+    gpath, _ = study.grant_of(kind)
+    dest = root / gpath
+    if not dest.is_file():
+        raise AuthorizationError(f"no grant at {gpath}: write the kind's grant first (write_grant)")
+    base = json.loads(dest.read_text())
+    if base.get("status") != "granted" or base.get("study") != study.key:
+        raise AuthorizationError(f"{gpath} is not {study.key}'s granted grant")
+    if arm in (base.get("arms_closed") or {}):
+        raise AuthorizationError(f"{gpath} closed {arm} ({base['arms_closed'][arm].get('utc')}); its remainder is "
+                                 "void and a closed arm is not granted again")
+    if arm in (base.get("arm_grants") or {}):
+        raise AuthorizationError(f"{gpath} :: arm_grants.{arm} exists; an arm's grant is written once")
+    doc = grant_document(study, Path(proposal), decision=decision, granted_by=granted_by, root=root, kind=kind,
+                         arms=(arm,), project_cap_usd=project_cap_usd, bindings=bindings)
+    if ceiling_usd is not None:
+        doc["ceiling_usd"] = round(float(ceiling_usd), 2)
+        doc["per_session_hard_cap_usd"] = min(float(doc["per_session_hard_cap_usd"]), doc["ceiling_usd"])
+        doc["ceiling_rule"] = ("the decision's cumulative ceiling for every attempt of this arm (each retry's cap at "
+                               "most what it leaves after every earlier attempt's closeout); the per-session cap is "
+                               "the proposal's derived cap")
+    doc["envelope_scope"] = (f"this arm's runs only (stage_conditions.arm == {arm!r}); the file's other arms' spend, "
+                             "closures and void remainders are theirs and fund nothing here")
+    base.setdefault("arm_grants", {})[arm] = doc
+    dest.write_text(json.dumps(base, indent=1) + "\n")
+    return dest
+
+
+def grant_document(study: Study, ppath: Path, *, decision: str, granted_by: str, root: Path = REPO_ROOT,
+                   kind: str | None = None, arms: tuple[str, ...] | None = None, project_cap_usd: float | None = None,
+                   bindings: dict | None = None) -> dict:
+    """The grant `write_grant` and `write_arm_grant` write: the proposal at ``ppath``, unchanged but for the decision
+    (`write_grant`'s docstring)."""
+    root = Path(root)
+    prop = root / ppath
     doc = json.loads(prop.read_text())
     if doc.get("status") != "proposed" or doc.get("study") != study.key:
         raise AuthorizationError(f"{ppath} is not {study.key}'s proposal")
@@ -980,9 +1054,7 @@ def write_grant(study: Study, *, decision: str, granted_by: str, root: Path = RE
                granted_utc=datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                proposal={"path": str(ppath), "sha256": sha256_file(prop)},
                study_identity_sha256=identity_hash(study, root), granted_at_commit=git_head(root))
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text(json.dumps(doc, indent=1) + "\n")
-    return dest
+    return doc
 
 
 def cli(study: Study, launch_spec: Callable[[], Launch], argv=None, *, gpu: str, description: str) -> int:

@@ -184,8 +184,10 @@ def engine_validation_problems(arm: str | None, root: Path = REPO) -> list[str]:
     return EC.record_problems(json.loads(p.read_text()), plan, root=root, verify_inputs=True)
 
 
-def kind_grant(v: Variant, kind: str, *, dry_run: bool = False) -> dict:
-    return SE.grant(v.study(), REPO, dry_run=dry_run, kind=kind)
+def kind_grant(v: Variant, kind: str, *, dry_run: bool = False, arm: str | None = None) -> dict:
+    """The grant that funds ``kind`` -- for a training kind's ``arm``, that arm's own grant when the kind's file holds
+    one (`SE.arm_grant_view`: a later decision funding one arm, its envelope that arm's runs only)."""
+    return SE.grant(v.study(), REPO, dry_run=dry_run, kind=kind, arm=arm if kind in v.train_kinds else None)
 
 
 def session_terms(v: Variant, kind: str, arm: str | None, g: dict) -> dict:
@@ -205,7 +207,7 @@ def budget(v: Variant, kind: str, arm: str | None = None, *, snapshot: dict | No
     if closed:
         return {"kind": kind, "arm": arm, "closed": closed, "position": pos, "fundable": False,
                 "problems": [f"the {kind} kind is CLOSED"]}
-    g = kind_grant(v, kind, dry_run=True)
+    g = kind_grant(v, kind, dry_run=True, arm=arm)
     scope = grant_scope_problems(v, kind, arm, g)
     k = session_terms(v, kind, arm, g)
     cap = k.get("per_session_hard_cap_usd")
@@ -244,7 +246,7 @@ def gates(v: Variant, arm: str | None) -> tuple:
     def the_teardown_reserve_stays(ctx) -> tuple[bool, str]:
         from stages.reasoning_inheritance.layer_merge_launch import reserve_problems
         try:
-            g = kind_grant(v, _kind(ctx), dry_run=getattr(ctx.args, "dry_run", False))
+            g = kind_grant(v, _kind(ctx), dry_run=getattr(ctx.args, "dry_run", False), arm=_arm(ctx))
             env = SE.envelope(st, g, REPO, _kind(ctx))
             pos = ctx.evidence.get("live_position") or SE.live_position(REPO)
         except SE.AuthorizationError as exc:
@@ -535,7 +537,8 @@ def command(v: Variant, launch, kind: str, arm: str | None, ctx, plan) -> str:
         arm = v.arm_of(kind, arm)
         auth = f"{SE.POD_REPO}/{v.study().authorization_path(ctx.args.run_id)}"
         deadline = (ctx.evidence or {}).get("billed_window_deadline_utc")
-        hours = session_terms(v, kind, arm, kind_grant(v, kind, dry_run=getattr(ctx.args, "dry_run", False)))[
+        hours = session_terms(v, kind, arm, kind_grant(v, kind, dry_run=getattr(ctx.args, "dry_run", False),
+                                                       arm=arm))[
             "unit_deadline_hours"]
         cmd = (f"{DRIVERS['train']} --authorization {auth} --out {ev} --status {status} --plan {plan_path(arm)} "
                f"--prefix-root {DC.relay_root(arm)} --unit-deadline-hours {hours} "
@@ -567,7 +570,7 @@ def resume_input(v: Variant, spec: str | None):
 
 def driver_minutes(v: Variant, kind: str, arm: str | None) -> float:
     try:
-        g = kind_grant(v, kind)
+        g = kind_grant(v, kind, arm=arm)
     except SE.AuthorizationError:
         prop = REPO / v.proposal_path(kind)
         if not prop.is_file():
@@ -733,7 +736,7 @@ def main(v: Variant, authorization: type, argv=None, *, description: str = "") -
             return 11
     if argv and argv[0] in ("issue", "launch") and kind in v.train_kinds:
         try:
-            g0 = kind_grant(v, kind, dry_run="--dry-run" in argv)
+            g0 = kind_grant(v, kind, dry_run="--dry-run" in argv, arm=arm)
         except SE.AuthorizationError:
             g0 = None                                   #: the issue path reports the missing grant itself
         bad = grant_scope_problems(v, kind, arm, g0) if g0 else []
@@ -756,11 +759,24 @@ def main(v: Variant, authorization: type, argv=None, *, description: str = "") -
         ap.add_argument("--granted-by", required=True)
         ap.add_argument("--arms", default=None, help="comma-separated: grant only these arms of the proposal")
         ap.add_argument("--project-cap-usd", type=float, default=None, help="the project cap the decision sets")
+        ap.add_argument("--proposal", default=None,
+                        help="an arm's own proposal: grant that arm into the kind's EXISTING grant file "
+                             "(arm_grants.<arm>, SE.write_arm_grant); needs exactly one --arms")
+        ap.add_argument("--ceiling-usd", type=float, default=None,
+                        help="with --proposal: the decision's cumulative ceiling for every attempt of the arm")
         a = ap.parse_args(argv[1:])
         arms = tuple(x for x in (a.arms or "").split(",") if x) or None
         if arms:
             for x in arms:
                 v.arm_of(kind, x)
+        if a.proposal:
+            if not arms or len(arms) != 1:
+                print("REFUSED at $0: --proposal grants exactly one arm (--arms <arm>)")
+                return 11
+            print(SE.write_arm_grant(st, kind=kind, arm=arms[0], proposal=a.proposal, decision=a.decision,
+                                     granted_by=a.granted_by, ceiling_usd=a.ceiling_usd,
+                                     project_cap_usd=a.project_cap_usd, bindings=grant_bindings(v, kind, arms)))
+            return 0
         print(SE.write_grant(st, decision=a.decision, granted_by=a.granted_by, kind=kind, arms=arms,
                              project_cap_usd=a.project_cap_usd,
                              bindings=grant_bindings(v, kind, arms) if arms else None))
@@ -777,7 +793,7 @@ def main(v: Variant, authorization: type, argv=None, *, description: str = "") -
         x = ap.parse_args(argv[1:])
         try:
             a_ = v.arm_of(kind, arm)
-            g = kind_grant(v, kind, dry_run=x.dry_run)
+            g = kind_grant(v, kind, dry_run=x.dry_run, arm=a_)
             cap = session_terms(v, kind, a_, g).get("per_session_hard_cap_usd")
             if cap is None:
                 raise SE.AuthorizationError(f"{g['_source']} names no cap for the {kind} kind")

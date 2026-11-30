@@ -84,6 +84,35 @@ V1NEW = {"s_per_step": round(49788.9 / 9701, 3), "s_per_step_bound": round(49788
 LOOP_WORK_V1NEW = (36 + 4 * 36) / (36 + 4 * 18)    #: 1.667
 LOOP_DECODE_V1NEW = 36 / 18                        #: 2.0
 HIDDEN_OVERHEAD = 1.05
+#: V2-D's MEASURED session (dmr1_loop_train_20261129_142639, attempt 3: one L40S, the execution settings and the 36
+#: logical layers V2-M runs as well), from its records:
+#: * driver.status: the engine validation 14:34:23Z -> 14:39:46Z (323 s); training 14:39:55Z -> 13:08:46Z, 80,931 s
+#:   for 9,701 steps (8.343 s / step with its validations and its eight save points, each save point's relay copy
+#:   inside that time); evaluation 76.95 + 12.32 min (thinking, non-thinking);
+#: * savepoints.json and final.json (nine relay copies): uploads at 176.2-185.4 MB/s (median 182.2), verifying
+#:   downloads at 146.3-558.3 MB/s (median 520.8).
+#: The bounds keep SOB1's bound / measured ratios (7.241 / 4.83 per step, 3.0 / 1.22 h of evaluation); the copies'
+#: bound is the slowest measured rate x 1.25; the engine validation's bound stays the registered hour
+V2D = {"run": "dmr1_loop_train_20261129_142639", "steps": 9701, "train_seconds": 80931.0,
+       "s_per_step": round(80931.0 / 9701, 3), "s_per_step_bound": round(80931.0 / 9701 * 7.241 / 4.83, 3),
+       "eval_minutes": {"thinking": 76.95, "non_thinking": 12.32},
+       "eval_h_per_unit": round((76.95 + 12.32) / 60, 3),
+       "eval_h_per_unit_bound": round((76.95 + 12.32) / 60 * 3.0 / 1.22, 3),
+       "engine_validation_hours": {"expected": round(323 / 3600, 2), "bound": ENGINE_CHECK_HOURS["bound"]},
+       "rates": {"up": 176.2e6, "down": 146.3e6, "up_expected": 182.2e6, "down_expected": 520.8e6, "margin": 1.25}}
+#: V2-M against V2-D: the same teacher (36 layer forwards) and the same 36 logical student layers per token, so the same
+#: forward-equivalents (36 + 4 x 36 each) and the same decode work; V2-M's two more blocks (2,205,713,408 against
+#: 2,003,851,776 parameters) add optimizer and gradient-clip work per step that this rule does not count -- the bound's
+#: margin covers it, and the first four steps measure it
+LOOP_WORK_V2D = (36 + 4 * 36) / (36 + 4 * 36)      #: 1.0
+LOOP_DECODE_V2D = 36 / 36                          #: 1.0
+#: the position V2-M is re-priced against (SE.live_position at 18:36:26Z on 2026-11-30, after V2-D's billing rows posted;
+#: read again at every issue and launch)
+POSITION_V2M = {"read_utc": "2026-11-30T18:36:26Z", "committed_usd": 1159.6428, "provider_billed_usd": 1159.6268,
+                "project_cap_usd": 1189.3, "project_remaining_usd": 29.6572, "balance_usd": 50.3727, "pods": 0,
+                "volumes": 0, "spend_per_hour": 0.0,
+                "note": "one reading of the ledger (SE.live_position) before the maintainer's 2026-11-30 decision "
+                        "raised the project cap to $1,210.00; V2-D's grant arm is closed (its remainder void)"}
 
 
 def sob1_proposal():
@@ -95,31 +124,35 @@ def cost_model() -> dict:
     return json.loads((REPO / "configs/stages/stage-1/single_operator_budget/design.json").read_text())["cost_model"]
 
 
-def transfers(sizes: dict, up: float = 120e6, down: float = 2.6e6, margin: float = 1.25) -> dict:
-    """The floor-rate copies a training session owes (SOB1's): the init fetch, each final's verify, the last save
-    point's verify; hours bound, and expected at the measured medians (~120 MB/s each way)."""
+def transfers(sizes: dict, up: float = 120e6, down: float = 2.6e6, margin: float = 1.25,
+              up_expected: float = 120e6, down_expected: float = 120e6) -> dict:
+    """The copies a training session owes (SOB1's): the init fetch, each final's verify, the last save point's verify;
+    hours bound (at ``up`` / ``down`` x ``margin``: SOB1's floors unless given), and expected (at the measured medians,
+    ~120 MB/s each way unless given)."""
     h = lambda n, r: n / r / 3600 * margin  # noqa: E731
+    e = lambda n: n / up_expected / 3600 + n / down_expected / 3600  # noqa: E731
     return {"init_fetch": {"bytes": sizes["init_bf16"], "hours_bound": round(h(sizes["init_bf16"], down), 3),
-                           "hours_expected": round(sizes["init_bf16"] / 120e6 / 3600, 3)},
+                           "hours_expected": round(sizes["init_bf16"] / down_expected / 3600, 3)},
             "final_copy_per_seed": {"bytes": sizes["final_fp32"],
                                     "hours_bound": round(h(sizes["final_fp32"], up) + h(sizes["final_fp32"], down), 3),
-                                    "hours_expected": round(2 * sizes["final_fp32"] / 120e6 / 3600, 3)},
+                                    "hours_expected": round(e(sizes["final_fp32"]), 3)},
             "last_save_point_copy": {"bytes": sizes["save_point"],
                                      "hours_bound": round(h(sizes["save_point"], up) + h(sizes["save_point"], down), 3),
-                                     "hours_expected": round(2 * sizes["save_point"] / 120e6 / 3600, 3)}}
+                                     "hours_expected": round(e(sizes["save_point"]), 3)}}
 
 
 def train_session(work: float, decode: float, overhead: float = 1.0, seeds: int = 2,
                   extra_hours: dict | None = None, sizes: dict | None = None, basis: dict | None = None) -> dict:
     """One arm's ``seeds`` units: training, evaluation and copies (plus ``extra_hours`` -- an engine validation --
     before them), expected and bound (driver hours), its cost and cap. ``basis``: the measured session the step and
-    evaluation times scale from (SOB1's depth session, `DEPTH`, unless given)."""
+    evaluation times scale from (SOB1's depth session, `DEPTH`, unless given); its ``rates``, when it has them, are the
+    copies' measured rates (SOB1's floors otherwise)."""
     from stages.depth_merge import session as S
     SP = sob1_proposal()
     cm = cost_model()
     B = basis or DEPTH
     sizes = sizes or S.checkpoint_bytes()
-    tr = transfers(sizes)
+    tr = transfers(sizes, **(B.get("rates") or {}))
     sps = B["s_per_step"] * work * overhead
     spb = B["s_per_step_bound"] * work * overhead
     per_seed = {"seconds_per_step_expected": round(sps, 3), "seconds_per_step_bound": round(spb, 3),
@@ -235,6 +268,7 @@ def documents() -> dict[Path, dict]:
             DC.LOGS / "plans/proposal_dmr1_merge_train.json": {**proposal("dmr1_merge_train", t, per_arm="depth_merge"),
                                                                "variant_1_total_with_reserves_usd": round(total_v1, 2)},
             DC.RECURRENCE_LOGS / "plans/proposal_dmr1_loop_train.json": proposal_v2(),
+            V2M_PROPOSAL: proposal_v2m(),
             **split_documents(),
             DC.RECURRENCE_LOGS / "plans/programme_budget.json": v2_programme_budget()}
 #: depth_merge/plans/programme_budget.json (2026-11-28: v1-new's two sessions and the 16-block V2-M) is a record of
@@ -348,6 +382,109 @@ def proposal_v2() -> dict:
                                    "depth_loop_merged)",
                            "record": "configs/stages/stage-1/depth_recurrence/design.json :: superseded_2026_11_29."
                                      "records.proposal (its sha256 and commit)"},
+            "authorizes": "nothing: a proposal; the grant is the maintainer's", "decision": "PENDING",
+            "granted_by": "nobody"}
+
+
+#: V2-M's own proposal (2026-11-30), beside the two-arm one of 2026-11-29 (a record now: V2-D's grant binds its sha256)
+V2M_PROPOSAL = DC.RECURRENCE_LOGS / "plans/proposal_dmr1_loop_train_depth_loop_split.json"
+
+
+def v2m_session() -> dict:
+    """V2-M's one session re-priced on V2-D's MEASURED one (`V2D`): the same 36 logical layers and execution settings,
+    V2-M's sizes (v1-new's 18 blocks), its own engine validation; the full 9,701 steps and both evaluation modes."""
+    from stages.depth_merge import session as S
+    return train_session(LOOP_WORK_V2D, LOOP_DECODE_V2D, seeds=1, extra_hours=V2D["engine_validation_hours"],
+                         sizes=S.checkpoint_bytes(arm="depth_loop_split"), basis=V2D)
+
+
+def memory_v2m() -> dict:
+    """V2-M's L40S memory, the 2026-11-29 estimate corrected by V2-D's measurement: the same rule (v1-new's measured
+    peak plus the added tensors) estimated V2-D at 39.79 GiB allocated and V2-D's first four steps measured 39.48 GiB
+    (step 2, forward + KD of the second micro-batch; reserved 41.71 GiB, the device's free memory down to 2.17 GiB).
+    V2-M is V2-D plus the resident state (fp32 weights, gradients, AdamW's two moments) of its 201,861,632 more
+    parameters, all trainable: 39.48 + 3.01 GiB. Not measured: V2-M's first four steps measure it."""
+    est = memory_estimates()
+    measured_d, more = 39.48, round(201861632 * (4 + 4 + 8) / GIB, 2)
+    m = round(measured_d + more, 2)
+    pool = est["pytorch_pool_gib"]
+    return {"device_gib": est["device_gib"], "pytorch_pool_gib": pool,
+            "rule": "V2-D's measured peak allocated plus V2-M's added resident state (not measured)",
+            "measured_basis": {"run": V2D["run"], "peak_allocated_gib": measured_d, "peak_reserved_gib": 41.707,
+                               "device_free_min_gib": 2.171, "at": "step 2, forward + KD loss of micro-batch 1",
+                               "estimate_2026_11_29_gib": est["per_arm"]["depth_loop_kept"]["peak_allocated_gib"]},
+            "estimate_2026_11_29": est["per_arm"]["depth_loop_split"],
+            "depth_loop_split": {"peak_allocated_gib": m, "slack_to_pool_gib": round(pool - m, 2),
+                                 "added_resident_gib": more},
+            "risk": (f"about {m} GiB allocated at peak against about {pool} GiB PyTorch can hold: about "
+                     f"{round(pool - m, 1)} GiB, where v1-new ran with 0.26 GiB of the device free at 41.39 GiB "
+                     "allocated -- a HIGH out-of-memory risk. An out-of-memory error is answered by the design's "
+                     "remaining protocol-neutral step (training.memory.on_oom: a smaller loss.kd_chunk in the forward "
+                     "/ KD phase, recorded as a deviation); a card change only after a measured OOM survives it, as a "
+                     "proposal to the maintainer")}
+
+
+def proposal_v2m() -> dict:
+    """V2-M's session (the 2026-11-30 decision's arm): its time and cost re-derived from V2-D's measured session with
+    this module's pricing (`train_session`, SOB1's `hard_cap`), the 9,701 steps and both evaluation modes unchanged;
+    replaces the 2026-11-29 proposal's depth_loop_split terms (v1-new's basis x 1.667, 47.29 h of driver bound)."""
+    import hashlib
+    s = v2m_session()
+    old = json.loads((DC.RECURRENCE_LOGS / "plans/proposal_dmr1_loop_train.json").read_text())
+    block = {k: s[k] for k in ("driver_minutes", "expected_usd", "per_session_hard_cap_usd", "unit_deadline_hours")}
+    cap, pos = s["per_session_hard_cap_usd"], POSITION_V2M
+    need = round(cap + TEARDOWN_RESERVE, 2)
+    return {"schema": SCHEMA, "study": "DMR1-R", "status": "proposed", "kind": "dmr1_loop_train",
+            "recorded_utc": "2026-11-30",
+            "design_sha256": hashlib.sha256(DC.RECURRENCE_DESIGN.read_bytes()).hexdigest(),
+            "scope": "DMR1 variant 2's new V2-M alone: depth_loop_split (v1-new's untrained init, 18 blocks, 36 logical "
+                     "layers), seed 20260726, the full 9,701 steps and both evaluation modes, its own engine validation "
+                     "first; every attempt of the arm inside one cumulative ceiling",
+            "ceiling_usd": cap, "per_session_hard_cap_usd": cap, "teardown_reserve_usd": TEARDOWN_RESERVE,
+            "kinds": {"dmr1_loop_train": {"per_arm": {"depth_loop_split": block}}},
+            "gpus": {"NVIDIA L40S": 1.11}, "gpu_count_max": 1,
+            "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, 150 GB container disk, no network volume",
+            "usd_per_hour_all_in": round(sob1_proposal().rate(cost_model()), 4),
+            "terms": {"depth_loop_split": s},
+            "project_cumulative_cap_usd": pos["project_cap_usd"], "position_at_proposal": pos,
+            "needs_usd": {"cap_plus_reserve": need, "project_remaining_usd": pos["project_remaining_usd"],
+                          "balance_usd": pos["balance_usd"],
+                          "project_raise_needed_usd": round(max(0.0, need - pos["project_remaining_usd"]), 2),
+                          "top_up_needed_usd": round(max(0.0, need - pos["balance_usd"]), 2)},
+            "replaces": {"what": "proposal_dmr1_loop_train.json's depth_loop_split terms (2026-11-29)",
+                         "terms": old["kinds"]["dmr1_loop_train"]["per_arm"]["depth_loop_split"],
+                         "driver_hours_bound": old["terms"]["depth_loop_split"]["driver_hours_bound"],
+                         "why": "V2-D measured the recurrent step (8.343 s against the 8.553 s v1-new's basis gave), "
+                                "its evaluation (1.55 h against 1.27 h expected and 6.75 h bound) and nine relay copies "
+                                "(146-558 MB/s against SOB1's 2.6 MB/s floor); that proposal stays as V2-D's grant "
+                                "bound it"},
+            "basis": {"step_time": f"V2-D's MEASURED {V2D['s_per_step']} s / step (80,931 s of training wall time for "
+                                   "9,701 steps, validations and save points with their relay copies included) x "
+                                   f"{LOOP_WORK_V2D:.1f} (teacher 36 + 4 x 36 student logical-layer forward-equivalents "
+                                   "in both); the bound x 7.241 / 4.83 (SOB1's bound / measured)",
+                      "evaluation": f"V2-D's MEASURED {V2D['eval_h_per_unit']} h (76.95 + 12.32 min) x "
+                                    f"{LOOP_DECODE_V2D:.1f} (36 logical layers of decode work in both); the bound x "
+                                    "3.0 / 1.22 (SOB1's bound / expected)",
+                      "copies": "V2-M's sizes at V2-D's measured relay rates: expected at the medians (182.2 MB/s up, "
+                                "520.8 MB/s down), bound at the slowest (176.2 / 146.3 MB/s) x 1.25",
+                      "engine_validation": "V2-D's measured 323 s expected; the registered 1.0 h bound",
+                      "training_stop": "the driver stops training at min(unit_deadline_hours, the session's hard "
+                                       "deadline less a floor-rate (2.6 MB/s) copy of one save point and the final and "
+                                       "the closeout reserve) (teacher_parent_initialization.train_driver."
+                                       "training_deadline_s); every 1,104 steps a save point is durable on the relay "
+                                       "with the two-copy rotation, so a stop leaves a resumable checkpoint",
+                      "not_the_same_compute": "V2-M and V2-D both run 36 logical layers per token (2x v1-new's 18, "
+                                              "2.25x D's 16): reported as measured GPU time, never as matched compute"},
+            "memory_gib": memory_v2m(),
+            "money_rules": {
+                "own_envelope": "the arm's own grant (arm_grants.depth_loop_split in the kind's grant file): its "
+                                "envelope counts depth_loop_split's runs only; V2-D's spend, its closure and its void "
+                                "remainder stay V2-D's and fund nothing here",
+                "cumulative": "every attempt of the arm is bounded by its ceiling: a retry's cap is at most what that "
+                              "ceiling leaves after every earlier attempt's closeout",
+                "teardown_reserve": "$1.00 held OUTSIDE the ceiling and never issued: the project cap's remainder and "
+                                    "the provider balance must each cover the session's cap PLUS the reserve "
+                                    "(layer_merge_launch.reserve_problems)"},
             "authorizes": "nothing: a proposal; the grant is the maintainer's", "decision": "PENDING",
             "granted_by": "nobody"}
 

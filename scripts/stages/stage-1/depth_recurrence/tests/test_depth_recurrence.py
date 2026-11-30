@@ -609,6 +609,79 @@ def test_a_grant_of_v2d_alone_funds_v2d_with_its_bound_plan_and_nothing_else(tmp
                          arms=("depth_loop_hidden",))
 
 
+def test_a_later_grant_of_v2m_funds_v2m_alone_inside_its_own_cumulative_ceiling(tmp_path):
+    """The maintainer's 2026-11-30 decision: V2-M's own grant in the kind's EXISTING file (`SE.write_arm_grant`,
+    ``arm_grants.depth_loop_split``). V2-D's grant -- its terms, spend, closure and void remainder -- is unchanged and
+    still refuses V2-D; V2-M's envelope counts V2-M's runs only, so V2-D's spend is not deducted from V2-M's ceiling
+    and V2-D's void remainder funds nothing; V2-M's attempts accumulate and a cap past what its ceiling leaves is
+    refused; the arm's grant binds V2-M's plan and states the raised project cap (`derive_budget.latest_project_cap`)."""
+    from maintenance.consolidation import derive_budget as DB
+    from stages.depth_merge import proposal as PR
+    from stages.depth_merge import session as S
+    from stages.depth_recurrence import launch as L
+    from stages.reasoning_inheritance.layer_merge_launch import reserve_problems
+    st, K = L.VARIANT.study(), L.LOOP_KIND
+    m_prop = str(PR.V2M_PROPOSAL.relative_to(REPO))
+    for f in (*L.VARIANT.identity_files, str(L.VARIANT.proposal_path(K)), m_prop):
+        link_into(tmp_path, f)
+    gp = S.SE.write_grant(st, decision="d", granted_by="m", root=tmp_path, kind=K, arms=("depth_loop_kept",),
+                          project_cap_usd=1189.30, bindings=S.grant_bindings(L.VARIANT, K, ("depth_loop_kept",)))
+    d = json.loads(gp.read_text())
+    d["arms_closed"] = {"depth_loop_kept": {"utc": "t", "why": "complete", "spent_usd": 27.8947, "void_usd": 28.6653}}
+    d["granted_utc"] = "2026-11-29"                                                       #: V2-D's grant, a day earlier
+    gp.write_text(json.dumps(d, indent=1) + "\n")
+    before = json.loads(gp.read_text())
+    with pytest.raises(S.SE.AuthorizationError, match="closed depth_loop_kept"):           #: a closed arm stays closed
+        S.SE.write_arm_grant(st, kind=K, arm="depth_loop_kept", proposal=m_prop, decision="x", granted_by="m",
+                             root=tmp_path)
+    S.SE.write_arm_grant(st, kind=K, arm="depth_loop_split", proposal=m_prop, decision="M", granted_by="m",
+                         root=tmp_path, ceiling_usd=49.0, project_cap_usd=1210.0,
+                         bindings=S.grant_bindings(L.VARIANT, K, ("depth_loop_split",)))
+    after = json.loads(gp.read_text())
+    assert {k: x for k, x in after.items() if k != "arm_grants"} == before             #: V2-D's grant untouched
+    with pytest.raises(S.SE.AuthorizationError, match="written once"):
+        S.SE.write_arm_grant(st, kind=K, arm="depth_loop_split", proposal=m_prop, decision="M", granted_by="m",
+                             root=tmp_path, ceiling_usd=49.0)
+    gd = S.SE.grant(st, tmp_path, kind=K, arm="depth_loop_kept")
+    assert gd["ceiling_usd"] == before["ceiling_usd"] and "_arm" not in gd
+    assert any("void" in x for x in S.grant_scope_problems(L.VARIANT, K, "depth_loop_kept", gd))
+    gm = S.SE.grant(st, tmp_path, kind=K, arm="depth_loop_split")
+    prop = json.loads(PR.V2M_PROPOSAL.read_text())
+    cap = prop["kinds"][K]["per_arm"]["depth_loop_split"]["per_session_hard_cap_usd"]
+    assert gm["ceiling_usd"] == 49.0 and gm["per_session_hard_cap_usd"] == cap <= 49.0
+    assert gm["project_cumulative_cap_usd"] == 1210.0 and gm["project_cap_before_usd"] == 1189.3
+    assert gm["arms_granted"] == ["depth_loop_split"] and gm["arms_closed"] == before["arms_closed"]
+    assert S.grant_scope_problems(L.VARIANT, K, "depth_loop_split", gm) == []
+    assert S.session_terms(L.VARIANT, K, "depth_loop_split", gm)["driver_minutes"] == \
+        prop["terms"]["depth_loop_split"]["driver_minutes"]
+    #: the arm's envelope counts its own runs: V2-D's three attempts are V2-D's
+    runs = tmp_path / st.logs / "runs"
+
+    def run(name, arm, usd):
+        (runs / name / "governance").mkdir(parents=True)
+        (runs / name / "closeout").mkdir(parents=True)
+        (runs / name / "governance/authorization.json").write_text(json.dumps(
+            {"plan_id": st.plan_id, "stage_conditions": {"kind": K, "arm": arm}}))
+        (runs / name / "closeout/outcome.json").write_text(json.dumps({"money": {"all_in_usd": usd}}))
+    for i, usd in enumerate((0.269, 0.7012, 26.9245)):
+        run(f"d{i}", "depth_loop_kept", usd)
+    env = S.SE.envelope(st, gm, tmp_path, K)
+    assert env == {"ceiling_usd": 49.0, "spent_usd": 0.0, "remaining_usd": 49.0, "runs": []}
+    assert S.SE.envelope(st, gd, tmp_path, K)["spent_usd"] == 27.8947                     #: V2-D's own account
+    pos = {"project_cap_usd": 1210.0, "project_remaining_usd": 50.36, "balance_usd": 50.37}
+    assert S.SE.funding_problems(cap, gm, env, pos) == [] and reserve_problems(cap, gm, env, pos) == []
+    run("m1", "depth_loop_split", 30.0)                                                    #: V2-M's first attempt
+    env = S.SE.envelope(st, gm, tmp_path, K)
+    assert env["spent_usd"] == 30.0 and env["remaining_usd"] == 19.0
+    assert S.SE.funding_problems(cap, gm, env, pos)                                        #: the full cap no longer fits
+    assert reserve_problems(19.01, gm, env, pos) and not reserve_problems(19.0, gm, env, pos)
+    run("m2", "depth_loop_split", 19.0)
+    assert S.SE.envelope(st, gm, tmp_path, K)["remaining_usd"] == 0.0
+    #: the raised project cap is the newest grant's, read from the arm's grant
+    got = DB.latest_project_cap(tmp_path, None)
+    assert got["cap_usd"] == 1210.0 and got["owner"].endswith(":: arm_grants.depth_loop_split")
+
+
 def test_a_failed_engine_check_trains_nothing(tmp_path, monkeypatch):
     _eval_set_or_skip()
     from stages.teacher_parent_initialization import relay as R

@@ -106,10 +106,14 @@ def latest_project_cap(root: Path, package_cap: float | None) -> dict:
     """
     rows = []
     for p in sorted((root / APPROVALS).glob("*.json")):
-        d = json.loads(p.read_text())
-        if d.get("project_cumulative_cap_usd") is not None and d.get("granted_utc"):
-            rows.append((str(d["granted_utc"])[:10], float(d["project_cumulative_cap_usd"]),
-                         str(p.relative_to(root))))
+        doc = json.loads(p.read_text())
+        #: a grant file may hold a later decision's grant of one arm (``arm_grants.<arm>``, study_engineering.
+        #: write_arm_grant): its own date and project cap, read like a grant of its own
+        blocks = [(str(p.relative_to(root)), doc)] + [(f"{p.relative_to(root)} :: arm_grants.{a}", b)
+                                                       for a, b in (doc.get("arm_grants") or {}).items()]
+        for owner, d in blocks:
+            if d.get("project_cumulative_cap_usd") is not None and d.get("granted_utc"):
+                rows.append((str(d["granted_utc"])[:10], float(d["project_cumulative_cap_usd"]), owner))
     if not rows:
         return {"cap_usd": package_cap, "owner": f"{PACKAGE} :: accepted_pricing.cumulative_cap_usd",
                 "package_cap_usd": package_cap}
