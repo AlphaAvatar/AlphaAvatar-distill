@@ -1,0 +1,447 @@
+{
+ "schema": "aadistill.dmr1.train_units/v1",
+ "started_utc": "2026-11-30T19:00:59Z",
+ "attempt": "dmr1_loop_train_20261130_185329",
+ "units": {
+  "depth_loop_split-s20260726": {
+   "pending_removals_at_takeover": {
+    "freed": [],
+    "freed_bytes": 0,
+    "pending": [],
+    "utc": "2026-11-30T19:06:56Z"
+   },
+   "at_start": {
+    "final": null,
+    "final_problems": [
+     "depth_loop_split-s20260726: no final.json (no final weights secured)"
+    ],
+    "sets": {
+     "H-T": {
+      "complete": false,
+      "problems": {
+       "coverage": [
+        "fluid_reasoning_720__dev_v1: no generations",
+        "stage3_capability_846__math_verified: no generations",
+        "stage3_capability_846__gsm8k: no generations",
+        "stage3_capability_846__multihop: no generations",
+        "stage3_capability_846__rag: no generations",
+        "stage3_capability_846__answerability_paired: no generations",
+        "stage3_capability_846__safety_paired: no generations",
+        "stage3_capability_846__knowledge: no generations",
+        "stage3_capability_846__eval_behavior_v0: no generations",
+        "stage3_legacy_150__items: no generations"
+       ],
+       "formal_report": [
+        "not scorable: units without generations"
+       ],
+       "model_identity": [
+        "depth_loop_split_s20260726 has no verified final weights in /workspace/aad/artifacts/audit/dmr1_depth_recurrence/dmr1_loop_train_20261130_185329"
+       ]
+      }
+     },
+     "H-N": {
+      "complete": false,
+      "problems": {
+       "coverage": [
+        "fluid_reasoning_720__dev_v1: no generations",
+        "stage3_capability_846__math_verified: no generations",
+        "stage3_capability_846__gsm8k: no generations",
+        "stage3_capability_846__multihop: no generations",
+        "stage3_capability_846__rag: no generations",
+        "stage3_capability_846__answerability_paired: no generations",
+        "stage3_capability_846__safety_paired: no generations",
+        "stage3_capability_846__knowledge: no generations",
+        "stage3_capability_846__eval_behavior_v0: no generations",
+        "stage3_legacy_150__items: no generations"
+       ],
+       "formal_report": [
+        "not scorable: units without generations"
+       ],
+       "model_identity": [
+        "depth_loop_split_s20260726 has no verified final weights in /workspace/aad/artifacts/audit/dmr1_depth_recurrence/dmr1_loop_train_20261130_185329"
+       ]
+      }
+     }
+    }
+   },
+   "state_at_start": "train",
+   "admitted_utc": "2026-11-30T19:07:06Z",
+   "training_deadline": {
+    "seconds": 121320.00000000001,
+    "session_deadline_utc": "2026-12-02T12:13:14Z",
+    "reserve_seconds": 17606.2,
+    "session_left_after_reserve_s": 130361.3,
+    "rule": "min(the unit's deadline, the session's hard deadline - now - the floor-rate copy of one save point and the final - the closeout reserve)"
+   },
+   "trainer_env": {
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+    "AADISTILL_OPTIMIZER_FOREACH": "0"
+   },
+   "train_rc": 1,
+   "train_seconds": 2281.7,
+   "telemetry": {
+    "logged_steps": 25,
+    "median_seconds_per_step": 8.41,
+    "p95_seconds_per_step": 8.78,
+    "kd_positions_per_step_median": 4341,
+    "peak_gpu_mem_gb": 42.88,
+    "peak_gpu_mem_reserved_gb": 43.88,
+    "save_points": [],
+    "resumed_at": [],
+    "context_strategies": [
+     "cross_context"
+    ]
+   },
+   "memory": {
+    "probes": [
+     {
+      "step": 1,
+      "peak_allocated_gib": 36.307,
+      "peak_reserved_gib": 36.59,
+      "min_device_free_gib": 7.288,
+      "device_total_gib": 44.394,
+      "phases": [
+       {
+        "after": "forward_loss",
+        "micro": 0,
+        "allocated_gib": 18.704,
+        "peak_allocated_gib": 22.549,
+        "reserved_gib": 23.248,
+        "peak_reserved_gib": 23.248,
+        "device_free_gib": 20.638,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 0,
+        "allocated_gib": 22.65,
+        "peak_allocated_gib": 24.229,
+        "reserved_gib": 24.852,
+        "peak_reserved_gib": 24.852,
+        "device_free_gib": 19.027,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "forward_loss",
+        "micro": 1,
+        "allocated_gib": 25.514,
+        "peak_allocated_gib": 29.331,
+        "reserved_gib": 30.262,
+        "peak_reserved_gib": 30.262,
+        "device_free_gib": 13.617,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 1,
+        "allocated_gib": 22.65,
+        "peak_allocated_gib": 29.331,
+        "reserved_gib": 31.57,
+        "peak_reserved_gib": 31.57,
+        "device_free_gib": 12.308,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "clip",
+        "micro": null,
+        "allocated_gib": 22.493,
+        "peak_allocated_gib": 29.331,
+        "reserved_gib": 31.57,
+        "peak_reserved_gib": 31.57,
+        "device_free_gib": 12.308,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "optimizer_step",
+        "micro": null,
+        "allocated_gib": 36.029,
+        "peak_allocated_gib": 36.307,
+        "reserved_gib": 36.59,
+        "peak_reserved_gib": 36.59,
+        "device_free_gib": 7.288,
+        "device_total_gib": 44.394
+       }
+      ]
+     },
+     {
+      "step": 2,
+      "peak_allocated_gib": 42.864,
+      "peak_reserved_gib": 43.836,
+      "min_device_free_gib": 0.199,
+      "device_total_gib": 44.394,
+      "phases": [
+       {
+        "after": "forward_loss",
+        "micro": 0,
+        "allocated_gib": 32.249,
+        "peak_allocated_gib": 36.307,
+        "reserved_gib": 37.039,
+        "peak_reserved_gib": 37.039,
+        "device_free_gib": 6.839,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 0,
+        "allocated_gib": 36.185,
+        "peak_allocated_gib": 37.765,
+        "reserved_gib": 38.738,
+        "peak_reserved_gib": 38.738,
+        "device_free_gib": 5.14,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "forward_loss",
+        "micro": 1,
+        "allocated_gib": 39.037,
+        "peak_allocated_gib": 42.864,
+        "reserved_gib": 43.68,
+        "peak_reserved_gib": 43.68,
+        "device_free_gib": 0.199,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 1,
+        "allocated_gib": 36.185,
+        "peak_allocated_gib": 42.864,
+        "reserved_gib": 42.469,
+        "peak_reserved_gib": 43.836,
+        "device_free_gib": 1.409,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "clip",
+        "micro": null,
+        "allocated_gib": 36.029,
+        "peak_allocated_gib": 42.864,
+        "reserved_gib": 42.469,
+        "peak_reserved_gib": 43.836,
+        "device_free_gib": 1.409,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "optimizer_step",
+        "micro": null,
+        "allocated_gib": 36.029,
+        "peak_allocated_gib": 42.864,
+        "reserved_gib": 42.469,
+        "peak_reserved_gib": 43.836,
+        "device_free_gib": 1.409,
+        "device_total_gib": 44.394
+       }
+      ]
+     },
+     {
+      "step": 3,
+      "peak_allocated_gib": 42.864,
+      "peak_reserved_gib": 43.836,
+      "min_device_free_gib": 1.409,
+      "device_total_gib": 44.394,
+      "phases": [
+       {
+        "after": "forward_loss",
+        "micro": 0,
+        "allocated_gib": 32.246,
+        "peak_allocated_gib": 42.864,
+        "reserved_gib": 42.469,
+        "peak_reserved_gib": 43.836,
+        "device_free_gib": 1.409,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 0,
+        "allocated_gib": 36.185,
+        "peak_allocated_gib": 42.864,
+        "reserved_gib": 42.469,
+        "peak_reserved_gib": 43.836,
+        "device_free_gib": 1.409,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "forward_loss",
+        "micro": 1,
+        "allocated_gib": 39.01,
+        "peak_allocated_gib": 42.864,
+        "reserved_gib": 40.865,
+        "peak_reserved_gib": 43.836,
+        "device_free_gib": 3.013,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 1,
+        "allocated_gib": 36.185,
+        "peak_allocated_gib": 42.864,
+        "reserved_gib": 42.02,
+        "peak_reserved_gib": 43.836,
+        "device_free_gib": 1.859,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "clip",
+        "micro": null,
+        "allocated_gib": 36.029,
+        "peak_allocated_gib": 42.864,
+        "reserved_gib": 42.02,
+        "peak_reserved_gib": 43.836,
+        "device_free_gib": 1.859,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "optimizer_step",
+        "micro": null,
+        "allocated_gib": 36.029,
+        "peak_allocated_gib": 42.864,
+        "reserved_gib": 42.02,
+        "peak_reserved_gib": 43.836,
+        "device_free_gib": 1.859,
+        "device_total_gib": 44.394
+       }
+      ]
+     },
+     {
+      "step": 4,
+      "peak_allocated_gib": 42.864,
+      "peak_reserved_gib": 43.836,
+      "min_device_free_gib": 1.292,
+      "device_total_gib": 44.394,
+      "phases": [
+       {
+        "after": "forward_loss",
+        "micro": 0,
+        "allocated_gib": 32.251,
+        "peak_allocated_gib": 42.864,
+        "reserved_gib": 42.02,
+        "peak_reserved_gib": 43.836,
+        "device_free_gib": 1.859,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 0,
+        "allocated_gib": 36.185,
+        "peak_allocated_gib": 42.864,
+        "reserved_gib": 42.02,
+        "peak_reserved_gib": 43.836,
+        "device_free_gib": 1.859,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "forward_loss",
+        "micro": 1,
+        "allocated_gib": 39.023,
+        "peak_allocated_gib": 42.864,
+        "reserved_gib": 41.041,
+        "peak_reserved_gib": 43.836,
+        "device_free_gib": 2.837,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 1,
+        "allocated_gib": 36.185,
+        "peak_allocated_gib": 42.864,
+        "reserved_gib": 42.586,
+        "peak_reserved_gib": 43.836,
+        "device_free_gib": 1.292,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "clip",
+        "micro": null,
+        "allocated_gib": 36.029,
+        "peak_allocated_gib": 42.864,
+        "reserved_gib": 42.586,
+        "peak_reserved_gib": 43.836,
+        "device_free_gib": 1.292,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "optimizer_step",
+        "micro": null,
+        "allocated_gib": 36.029,
+        "peak_allocated_gib": 42.864,
+        "reserved_gib": 42.586,
+        "peak_reserved_gib": 43.836,
+        "device_free_gib": 1.292,
+        "device_total_gib": 44.394
+       }
+      ]
+     }
+    ],
+    "oom": [
+     {
+      "time": "2026-11-30T19:45:06+00:00",
+      "step": 257,
+      "phase_in_progress": "forward_loss",
+      "last_completed_phase": "backward",
+      "micro": 0,
+      "allocated_gib": 38.93,
+      "peak_allocated_gib": 42.875,
+      "reserved_gib": 43.324,
+      "peak_reserved_gib": 43.875,
+      "device_free_gib": 0.133,
+      "device_total_gib": 44.394
+     }
+    ],
+    "oom_phase": "forward_loss"
+   }
+  }
+ },
+ "vllm_plugin_on_pythonpath": true,
+ "authorization": "stage1.depth_recurrence.dmr1_loop_train_20261130_185329",
+ "authorized_plan": {
+  "problems": [],
+  "plan": "/workspace/aad/logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_split.json",
+  "arm": "depth_loop_split"
+ },
+ "plan": "/workspace/aad/logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_split.json",
+ "plan_sha256": "618847eacfccab140db0c0a6a60eb1809cadca0aec447b215cb0a28befe5cc75",
+ "arm": "depth_loop_split",
+ "prefix_root": "durable/stage1_depth_recurrence",
+ "durability": {
+  "listing_attempts": 5,
+  "listing_wait_seconds": 60,
+  "listing_timeout_seconds": 600,
+  "handoff_attempts": 4,
+  "handoff_wait_seconds": 120,
+  "upload_floor_bytes_per_second": 120000000.0,
+  "download_floor_bytes_per_second": 2600000.0,
+  "transfer_margin": 1.25,
+  "closeout_reserve_seconds": 1800,
+  "memory_probe_steps": 4,
+  "basis": "TPI1's 20 save points and finals: uploads 121-161 MB/s; verifying downloads 128-386 MB/s, with an episode of 2.6-4.6 MB/s on the private-repo download path (2026-11-17/18). A 2B save point is 20.9-22.6 GB, so a floor-rate verify takes up to 2.4 h: copies get their time from their bytes, and a session stops training early enough to secure its last save point and the final before its hard deadline",
+  "rules": [
+   "an unreadable relay listing is retried and never read as empty: a unit goes back to step 0 only when a listing that WAS read holds no save point (train_driver.restore_savepoint)",
+   "weights uploaded and verified are never sent again: only their record's publication (the handoff) is retried (SavepointMirror.mirror_once, hand_off_with_retries)",
+   "a save point is retired only after the next one hands off; save points only after the final hands off"
+  ],
+  "rotation_rule": "SOB1's registered rotation, unchanged: each new save point is uploaded, re-downloaded and re-hashed, and its pointer handed off, while the previous one is still on the relay; only then is the previous one removed (TPI1 SavepointMirror). From the first durable save point on, a valid discoverable copy exists at every moment; the review of 2026-11-28 refused a single-copy rotation (it left no durable copy for up to 2.86 h per save point)"
+ },
+ "recurrent": true,
+ "tokenizer": {
+  "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+  "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+  "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+  "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+ },
+ "engine_validation": {
+  "status": "PASS",
+  "record": "/workspace/aad/artifacts/audit/dmr1_depth_recurrence/dmr1_loop_train_20261130_185329/engine_check/engine_check.json",
+  "checks": {
+   "complete": true,
+   "hf_cache": true,
+   "vllm_generation": true,
+   "sensitivity_fault_fails": true,
+   "cache_entries": true
+  }
+ },
+ "error": {
+  "error": "DriverError('depth_loop_split-s20260726: training exited 1 (out of memory in forward_loss)')",
+  "traceback": "Traceback (most recent call last):\n  File \"/workspace/aad/scripts/stages/stage-1/depth_merge/train_driver.py\", line 207, in main\n    SD.run_unit(u, out=out, record=record, dur=dur, prefix_root=prefix_root, snap=snap, a=a, attempt=attempt,\n  File \"/workspace/aad/scripts/stages/stage-1/single_operator_budget/train_driver.py\", line 295, in run_unit\n    model = train_unit(u, row, ev_unit, out_dir, unit_prefix, dur, a, snap, mark, save, stage_init,\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/aad/scripts/stages/stage-1/single_operator_budget/train_driver.py\", line 175, in train_unit\n    raise DriverError(f\"{name}: training exited {rc} (\"\nstages.single_operator_budget.train_driver.DriverError: depth_loop_split-s20260726: training exited 1 (out of memory in forward_loss)\n"
+ },
+ "finished_utc": "2026-11-30T19:45:08Z",
+ "terminal": "RUN_FAILED"
+}

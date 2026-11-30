@@ -1,0 +1,28 @@
+{
+ "schema": "aadistill.dmr1.execution/v1",
+ "rule": "V2-M's (depth_loop_split's) own execution entry from attempt 2 on (plan.execution_file): the two settings of configs/stages/stage-1/depth_recurrence/execution.json unchanged, plus the design's next protocol-neutral out-of-memory step for the forward / KD phase (training.memory.on_oom: a smaller loss.kd_chunk, 512 -> 256) after a MEASURED out-of-memory error of this arm. A file of its own so that V2-D's completed plan, which binds execution.json by sha256, stays its derivation. plan.py writes `loss` into the arm's unit config (loss.kd_chunk: a recorded deviation, in the config and its hash) and carries the rest as the plan's `execution`; only loss.kd_chunk is accepted under `loss`",
+ "arms": {
+  "depth_loop_split": {
+   "trainer_env": {
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+    "AADISTILL_OPTIMIZER_FOREACH": "0"
+   },
+   "loss": {
+    "kd_chunk": 256
+   },
+   "deviation": "loss.kd_chunk 512 -> 256 (design training.memory.on_oom, forward / KD phase), after attempt 1's measured out-of-memory error; the same CE and Top-K + tail KD sums over the same rows, computed in blocks of 256 rows instead of 512 (each row's terms are independent of the block; only the floating-point summation grouping of the per-block sums differs). The recipe, data, order, steps, sequence length, effective batch size, attention, loss weights, temperature, Top-K support and every other field are SOB1's depth recipe unchanged. Expandable segments and AdamW foreach=False stay as adopted on 2026-11-29. Recorded as a deviation of the unit's config",
+   "evidence": {
+    "run": "dmr1_loop_train_20261130_185329",
+    "record": "logs/stages/stage-1/depth_recurrence/runs/dmr1_loop_train_20261130_185329/evidence/units.json :: units.depth_loop_split-s20260726.memory",
+    "measured": "one L40S (44.39 GiB), V2-M under expandable segments + AdamW foreach=False, kd_chunk 512: memory_probe steps 1-4 peak 42.864 GiB allocated / 43.836 GiB reserved, the device's free memory down to 0.199 GiB at step 2; trained 256 steps at 8.4 s/step, then at step 257 torch.OutOfMemoryError in forward_loss (micro 0, a student block's MLP: 152 MiB requested, 136 MiB free; 42.56 GiB allocated by PyTorch, 0.78 GiB reserved but unallocated); peak 42.875 GiB allocated, 43.875 GiB reserved",
+    "before_the_first_save_point": "step 257 < 1,104: nothing durable to resume; the next attempt trains the same unit from its initialization"
+   },
+   "inherits": {
+    "path": "configs/stages/stage-1/depth_recurrence/execution.json",
+    "sha256": "f5cb7a433266ff4cc234939b0b43017e2bdedd5588041a477785871b7618e24f",
+    "entry": "arms.depth_loop_split",
+    "what": "its trainer_env and the maintainer's 2026-11-29 adoption of it (that entry's deviation), unchanged"
+   }
+  }
+ }
+}

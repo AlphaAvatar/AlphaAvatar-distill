@@ -391,7 +391,7 @@
     "depth_loop_split": {
      "arm": "depth_loop_split",
      "plan": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_split.json",
-     "plan_sha256": "618847eacfccab140db0c0a6a60eb1809cadca0aec447b215cb0a28befe5cc75",
+     "plan_sha256": "63cabbcd10641d61b7a0f06e26788567d151a8b06c9baedc12ef12dbcf74c0ee",
      "init_record_sha256": "56e5ce363b8060cfd86962c8bdc60ac59ec65275b41d88ea267cb4337204ef25",
      "unit_order": [
       "depth_loop_split-s20260726"
@@ -407,7 +407,21 @@
    "study_identity_sha256": "e823f6bfab7b9f6e31c6a23f4b48aaa1d9ed118500c97b1b5b17916ba6f278a2",
    "granted_at_commit": "68092e0d77bc7b54d8667f08cab459924e80daac",
    "ceiling_rule": "the decision's cumulative ceiling for every attempt of this arm (each retry's cap at most what it leaves after every earlier attempt's closeout); the per-session cap is the proposal's derived cap",
-   "envelope_scope": "this arm's runs only (stage_conditions.arm == 'depth_loop_split'); the file's other arms' spend, closures and void remainders are theirs and fund nothing here"
+   "envelope_scope": "this arm's runs only (stage_conditions.arm == 'depth_loop_split'); the file's other arms' spend, closures and void remainders are theirs and fund nothing here",
+   "amendments": [
+    {
+     "utc": "2026-11-30T19:51:58+00:00",
+     "by": "the agent, as the registered out-of-memory step inside the grant (AGENTS.md P12.1; the maintainer's 2026-11-30 decision: \u300c\u5b9e\u9645 OOM \u65f6\u5148\u4f7f\u7528\u5df2\u767b\u8bb0\u3001\u4fdd\u6301\u5b9e\u9a8c\u534f\u8bae\u7684\u663e\u5b58\u63aa\u65bd\u300d)",
+     "why": "attempt 1 (dmr1_loop_train_20261130_185329, $0.9806) ran out of memory at step 257 in forward_loss (42.875 GiB allocated at peak, 0.133 GiB of the device free), before its first save point; the design's training.memory.on_oom next step for that phase is loss.kd_chunk 512 -> 256, now in configs/stages/stage-1/depth_recurrence/execution_depth_loop_split.json (V2-M's own execution file; execution.json, which V2-D's completed plan binds, unchanged) and in V2-M's re-derived plan",
+     "changed": {
+      "bound.depth_loop_split.plan_sha256": [
+       "618847eacfccab140db0c0a6a60eb1809cadca0aec447b215cb0a28befe5cc75",
+       "63cabbcd10641d61b7a0f06e26788567d151a8b06c9baedc12ef12dbcf74c0ee"
+      ]
+     },
+     "unchanged": "the arm, the seed, the init record (56e5ce36...), v1-new's untrained weights 1d556a8d..., the schedule, the study identity (e823f6bf...), the recipe, data, order, steps, sequence length, effective batch size, attention, loss weights and evaluation protocol, the $49.00 ceiling, the per-session cap and the reserve"
+    }
+   ]
   }
  }
 }

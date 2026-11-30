@@ -1,0 +1,103 @@
+device cuda; loading packed token ladder from artifacts/stages/stage-2/teacher_modes/packs_6cat/A-MIX-6cat-sr ...
+loading teacher Qwen/Qwen3-4B ...
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 5791.01it/s]
+loading student from /workspace/depth_recurrence/init/depth_loop_split ...
+Loading weights:   0%|          | 0/200 [00:00<?, ?it/s]Loading weights:   0%|          | 1/200 [00:00<01:18,  2.53it/s]Loading weights:   8%|▊         | 15/200 [00:00<00:04, 38.43it/s]Loading weights:  12%|█▎        | 25/200 [00:00<00:03, 55.08it/s]Loading weights:  18%|█▊        | 36/200 [00:00<00:02, 69.79it/s]Loading weights:  23%|██▎       | 46/200 [00:00<00:02, 63.77it/s]Loading weights:  28%|██▊       | 55/200 [00:00<00:02, 70.18it/s]Loading weights:  34%|███▎      | 67/200 [00:01<00:01, 82.70it/s]Loading weights:  40%|████      | 80/200 [00:01<00:01, 94.79it/s]Loading weights:  46%|████▌     | 91/200 [00:01<00:01, 96.95it/s]Loading weights:  51%|█████     | 102/200 [00:01<00:00, 100.55it/s]Loading weights:  56%|█████▋    | 113/200 [00:01<00:01, 82.25it/s] Loading weights:  64%|██████▍   | 128/200 [00:01<00:00, 98.02it/s]Loading weights:  70%|██████▉   | 139/200 [00:01<00:00, 99.16it/s]Loading weights:  76%|███████▌  | 152/200 [00:01<00:00, 105.98it/s]Loading weights:  83%|████████▎ | 166/200 [00:02<00:00, 93.44it/s] Loading weights:  90%|████████▉ | 179/200 [00:02<00:00, 101.38it/s]Loading weights:  95%|█████████▌| 190/200 [00:02<00:00, 102.77it/s]Loading weights: 100%|██████████| 200/200 [00:02<00:00, 86.82it/s] 
+eval step 0: {'val_blocks': 64, 'val_ce': 10.233304, 'val_ppl': 27814.2619, 'val_kd': 10.079644, 'state_probe': {'probe': 'state_probe/v1: per (student layer, teacher layer) pair at fixed KD rows of the first validation sequences (every row_stride-th row), no graph: the mean relative squared error ||s - h||^2 / ||h||^2, the mean L2 norms ||s|| and ||h||, and the mean cosine similarity of s and h', 'blocks': 2, 'row_stride': 8, 'rows': 613, 'by_layer': {'0': {'rel_sq_err': 2e-05, 'student_norm': 7.450135, 'teacher_norm': 7.448284, 'cosine': 0.999991}, '1': {'rel_sq_err': 0.634352, 'student_norm': 11.853585, 'teacher_norm': 9.736957, 'cosine': 0.850313}, '2': {'rel_sq_err': 0.956456, 'student_norm': 15.154934, 'teacher_norm': 11.79877, 'cosine': 0.778374}, '3': {'rel_sq_err': 1.99439, 'student_norm': 19.234895, 'teacher_norm': 14.874903, 'cosine': 0.741285}, '4': {'rel_sq_err': 2.275003, 'student_norm': 24.366087, 'teacher_norm': 20.360496, 'cosine': 0.756607}, '5': {'rel_sq_err': 1.463954, 'student_norm': 28.378786, 'teacher_norm': 26.292133, 'cosine': 0.770549}, '6': {'rel_sq_err': 1.068464, 'student_norm': 31.406601, 'teacher_norm': 30.836071, 'cosine': 0.796861}, '7': {'rel_sq_err': 0.959521, 'student_norm': 29.983093, 'teacher_norm': 33.912418, 'cosine': 0.766473}, '8': {'rel_sq_err': 0.963164, 'student_norm': 29.438444, 'teacher_norm': 35.912886, 'cosine': 0.731609}, '9': {'rel_sq_err': 0.996289, 'student_norm': 29.521255, 'teacher_norm': 36.699627, 'cosine': 0.698677}, '10': {'rel_sq_err': 1.046007, 'student_norm': 28.17273, 'teacher_norm': 36.989399, 'cosine': 0.684858}, '11': {'rel_sq_err': 1.127033, 'student_norm': 28.897272, 'teacher_norm': 37.803805, 'cosine': 0.643145}, '12': {'rel_sq_err': 1.101574, 'student_norm': 31.917665, 'teacher_norm': 38.559692, 'cosine': 0.646581}, '13': {'rel_sq_err': 1.135106, 'student_norm': 29.877691, 'teacher_norm': 39.902547, 'cosine': 0.598469}, '14': {'rel_sq_err': 1.183229, 'student_norm': 29.510972, 'teacher_norm': 41.404933, 'cosine': 0.548896}, '15': {'rel_sq_err': 1.220457, 'student_norm': 30.344766, 'teacher_norm': 42.377687, 'cosine': 0.499806}, '16': {'rel_sq_err': 1.279684, 'student_norm': 31.380698, 'teacher_norm': 41.581513, 'cosine': 0.477966}, '17': {'rel_sq_err': 1.282541, 'student_norm': 32.387947, 'teacher_norm': 45.529296, 'cosine': 0.449442}, '18': {'rel_sq_err': 1.549866, 'student_norm': 46.777008, 'teacher_norm': 50.545685, 'cosine': 0.411049}, '19': {'rel_sq_err': 1.393314, 'student_norm': 46.576221, 'teacher_norm': 57.117339, 'cosine': 0.38877}, '20': {'rel_sq_err': 1.347634, 'student_norm': 49.104957, 'teacher_norm': 62.96414, 'cosine': 0.360221}, '21': {'rel_sq_err': 1.318554, 'student_norm': 53.603271, 'teacher_norm': 70.181408, 'cosine': 0.330595}, '22': {'rel_sq_err': 1.439215, 'student_norm': 67.407027, 'teacher_norm': 77.846355, 'cosine': 0.282297}, '23': {'rel_sq_err': 1.287004, 'student_norm': 73.607719, 'teacher_norm': 94.568312, 'cosine': 0.283823}, '24': {'rel_sq_err': 1.073252, 'student_norm': 89.572689, 'teacher_norm': 121.122725, 'cosine': 0.371754}, '25': {'rel_sq_err': 0.981492, 'student_norm': 94.764082, 'teacher_norm': 136.816129, 'cosine': 0.403205}, '26': {'rel_sq_err': 0.916132, 'student_norm': 103.471082, 'teacher_norm': 156.63886, 'cosine': 0.428655}, '27': {'rel_sq_err': 0.90385, 'student_norm': 114.137084, 'teacher_norm': 174.804065, 'cosine': 0.431048}, '28': {'rel_sq_err': 0.880744, 'student_norm': 125.947223, 'teacher_norm': 200.766703, 'cosine': 0.435666}, '29': {'rel_sq_err': 0.821658, 'student_norm': 149.916245, 'teacher_norm': 230.98096, 'cosine': 0.4834}, '30': {'rel_sq_err': 0.805631, 'student_norm': 180.24191, 'teacher_norm': 277.641664, 'cosine': 0.491357}, '31': {'rel_sq_err': 0.771135, 'student_norm': 219.415469, 'teacher_norm': 324.057805, 'cosine': 0.521236}, '32': {'rel_sq_err': 0.816197, 'student_norm': 271.848365, 'teacher_norm': 377.47079, 'cosine': 0.500407}, '33': {'rel_sq_err': 0.849801, 'student_norm': 329.146043, 'teacher_norm': 451.720641, 'cosine': 0.481617}, '34': {'rel_sq_err': 0.921193, 'student_norm': 371.83142, 'teacher_norm': 596.493128, 'cosine': 0.382723}, '35': {'rel_sq_err': 2.692983, 'student_norm': 474.236399, 'teacher_norm': 392.233276, 'cosine': 0.039679}}}}
+/opt/train/lib/python3.12/site-packages/torch/autograd/graph.py:869: UserWarning: Flash Attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:124.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+step 10/9701  loss 10.0458  ce 8.0950  kd 8.0220  lr 1.03e-06  8.07s
+step 20/9701  loss 7.1508  ce 5.8171  kd 5.6966  lr 2.06e-06  8.52s
+step 30/9701  loss 5.3595  ce 4.3916  kd 4.2616  lr 3.09e-06  8.41s
+step 40/9701  loss 2.9719  ce 2.5459  kd 2.3354  lr 4.12e-06  8.74s
+step 50/9701  loss 2.5380  ce 2.1332  kd 2.0047  lr 5.15e-06  8.39s
+step 60/9701  loss 2.5766  ce 2.1070  kd 2.0499  lr 6.19e-06  8.07s
+step 70/9701  loss 1.6515  ce 1.4189  kd 1.2968  lr 7.22e-06  8.51s
+step 80/9701  loss 1.8068  ce 1.4908  kd 1.4341  lr 8.25e-06  8.07s
+step 90/9701  loss 1.5395  ce 1.3801  kd 1.1945  lr 9.28e-06  9.06s
+step 100/9701  loss 1.5134  ce 1.3617  kd 1.1730  lr 1.03e-05  8.23s
+step 110/9701  loss 1.4818  ce 1.3275  kd 1.1500  lr 1.13e-05  8.32s
+step 120/9701  loss 0.8337  ce 0.6990  kd 0.6589  lr 1.24e-05  8.32s
+step 130/9701  loss 1.1463  ce 1.0083  kd 0.8942  lr 1.34e-05  8.61s
+step 140/9701  loss 1.2502  ce 1.1577  kd 0.9608  lr 1.44e-05  9.09s
+step 150/9701  loss 1.2968  ce 1.1339  kd 1.0133  lr 1.55e-05  8.78s
+step 160/9701  loss 1.0862  ce 0.9812  kd 0.8409  lr 1.65e-05  8.46s
+step 170/9701  loss 1.2454  ce 1.0771  kd 0.9762  lr 1.75e-05  8.05s
+step 180/9701  loss 1.0935  ce 1.0489  kd 0.8312  lr 1.86e-05  8.77s
+step 190/9701  loss 1.0874  ce 0.9790  kd 0.8426  lr 1.96e-05  8.37s
+step 200/9701  loss 0.8983  ce 0.8274  kd 0.6914  lr 2.06e-05  8.33s
+step 210/9701  loss 1.0938  ce 0.9934  kd 0.8455  lr 2.16e-05  8.45s
+step 220/9701  loss 0.9993  ce 1.0014  kd 0.7489  lr 2.27e-05  8.27s
+step 230/9701  loss 1.0130  ce 0.8925  kd 0.7899  lr 2.37e-05  8.55s
+step 240/9701  loss 0.7187  ce 0.6304  kd 0.5611  lr 2.47e-05  8.22s
+step 250/9701  loss 1.0569  ce 0.9252  kd 0.8255  lr 2.58e-05  8.66s
+Traceback (most recent call last):
+  File "/workspace/aad/scripts/shared/training/train_stage3.py", line 487, in <module>
+    main()
+  File "/workspace/aad/scripts/shared/training/train_stage3.py", line 462, in main
+    summary = trainer.run()
+              ^^^^^^^^^^^^^
+  File "/workspace/aad/src/aadistill/training/train.py", line 1784, in run
+    m = self.step_once()
+        ^^^^^^^^^^^^^^^^
+  File "/workspace/aad/src/aadistill/training/train.py", line 1283, in step_once
+    out = self._step_body(cfg, bps, micro, loss_cfg, ids, mask, content, pos,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/aad/src/aadistill/training/train.py", line 1334, in _step_body
+    ce_sum, _, kd_sum, _ = self._micro_losses(mids, mmask, mcontent, mpos)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/aad/src/aadistill/training/train.py", line 1052, in _micro_losses
+    return self._row_micro_losses(ids, mask, content, fwd)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/aad/src/aadistill/training/train.py", line 1111, in _row_micro_losses
+    s_hidden = topk_kd.head_rows(self.student, ids, rows, **fwd, **student_kw)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/aad/src/aadistill/training/topk_kd.py", line 126, in head_rows
+    hidden = model.get_decoder()(input_ids=input_ids, use_cache=False,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/train/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/train/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/train/lib/python3.12/site-packages/transformers/utils/generic.py", line 1040, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/train/lib/python3.12/site-packages/transformers/utils/output_capturing.py", line 252, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/aad/src/aadistill/initialization/adapters/recurrent_depth.py", line 198, in forward
+    hidden_states = self.layers[b](
+                    ^^^^^^^^^^^^^^^
+  File "/opt/train/lib/python3.12/site-packages/transformers/modeling_layers.py", line 92, in __call__
+    return self._gradient_checkpointing_func(partial(super().__call__, **kwargs), *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/train/lib/python3.12/site-packages/torch/_compile.py", line 54, in inner
+    return disable_fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/train/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1263, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/train/lib/python3.12/site-packages/torch/utils/checkpoint.py", line 512, in checkpoint
+    ret = function(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/train/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/train/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/train/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 332, in forward
+    hidden_states = self.mlp(hidden_states)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/train/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/train/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/train/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 82, in forward
+    down_proj = self.down_proj(self.act_fn(self.gate_proj(x)) * self.up_proj(x))
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 152.00 MiB. GPU 0 has a total capacity of 44.39 GiB of which 136.00 MiB is free. Including non-PyTorch memory, this process has 43.83 GiB memory in use. Of the allocated memory 42.56 GiB is allocated by PyTorch, and 778.08 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)

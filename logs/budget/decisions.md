@@ -17956,3 +17956,33 @@ on a paid pod.
     The answer is the design's `on_oom` (a smaller `loss.kd_chunk`); a card change needs the maintainer.
   - Cash margin: the cap plus the reserve is $47.72 against a $50.37 balance.
 - Revisit when: V2-M closes out; its arm's grant is then closed and the remainder voided.
+
+## 2026-11-30 (UTC) — DMR1 V2-M attempt 1 ran out of memory at step 257; the registered on_oom step (loss.kd_chunk 512 → 256) adopted
+
+- Context: `dmr1_loop_train_20261130_185329` (pod `zk83m33vi2bhmy`, US-TX-4, $1.09/h):
+  - setup in 6 min; engine check PASS at 8,192 (the unrolled control, 8.04 GB, built outside the evidence and removed);
+  - training from 19:07Z at 8.4 s/step;
+  - memory probe peak 42.864 GiB allocated / 43.836 GiB reserved, 0.199 GiB of the device free (step 2);
+  - step 257: `torch.OutOfMemoryError` in `forward_loss`, in a student block's MLP: 152 MiB requested with 136 MiB
+    free (42.56 GiB allocated, 0.78 GiB reserved but unallocated).
+  - Before the first save point (step 1,104), so nothing durable to resume. Pod deleted 19:48:11Z, provider
+    confirms gone. $0.9806, counted in V2-M's envelope ($48.0194 left of $49.00).
+- Decision / what was done (AGENTS.md P12.1; the maintainer's 2026-11-30 brief: on a real OOM, first the
+  registered protocol-preserving memory measure):
+  - The design's `training.memory.on_oom` next step for the forward / KD phase: `loss.kd_chunk` 512 → 256. It is
+    the same CE and Top-K + tail KD sums over the same rows, in smaller blocks; the peak scratch memory and the
+    largest blocks halve.
+  - The step lives in V2-M's own `configs/stages/stage-1/depth_recurrence/execution_depth_loop_split.json`. It
+    inherits `execution.json`'s environment and the 2026-11-29 adoption. `execution.json` is unchanged because
+    V2-D's completed plan binds it.
+  - `plan.py` writes the entry's `loss` into the unit's config and allows only `kd_chunk`. V2-M's plan is now
+    `63cabbcd…`. The arm grant is amended for it: `bound.depth_loop_split.plan_sha256`, everything else and the
+    study identity unchanged.
+  - Attempt 2 trains the same unit and seed from the same init `1d556a8d…`. It is one replacement endpoint, not
+    a second measurement.
+- Alternatives considered: an 80 GB card (the maintainer's decision, and only after the registered step fails on a
+  measured OOM); a shorter sequence or another batch size (forbidden by the protocol).
+- Risks: the OOM was raised during the student forward, whose own peak a smaller KD chunk does not lower; what it
+  removes is the KD stage's ~0.5 GiB of scratch memory and the large blocks that leave fragments. If attempt 2
+  runs out of memory again, the run stops with the measurements and a card-change proposal for the maintainer.
+- Revisit when: attempt 2's memory probe and first save point.

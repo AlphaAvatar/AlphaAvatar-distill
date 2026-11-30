@@ -51,6 +51,12 @@ EXECUTION = REPO / "configs/stages/stage-1/depth_merge/execution.json"
 #: variant 2's own (its arms' settings adopted before the first step, maintainer 2026-11-29): a file of its own, so
 #: variant 1 / v1-new's committed plans keep binding the bytes they were authorized under
 EXECUTION_RECURRENT = REPO / "configs/stages/stage-1/depth_recurrence/execution.json"
+#: an arm's own execution file, when a later measured out-of-memory error moved it past its variant's entry (the
+#: variant's file stays as the completed plans that bind it by sha256 derived it): V2-M from its attempt 2 on
+EXECUTION_BY_ARM = {"depth_loop_split": REPO / "configs/stages/stage-1/depth_recurrence/execution_depth_loop_split.json"}
+#: the unit-config fields an execution entry may set (`loss`), each a protocol-neutral step of the design's
+#: training.memory.on_oom, recorded as a deviation in the unit's config and its hash
+EXECUTION_LOSS_KEYS = ("kd_chunk",)
 UNITS_DIR = "units"
 
 
@@ -142,6 +148,8 @@ def init_problems(arm: str, rec: dict, rec_path: str, root: Path = REPO) -> list
 
 
 def execution_file(arm: str) -> Path:
+    if arm in EXECUTION_BY_ARM:
+        return EXECUTION_BY_ARM[arm]
     return EXECUTION_RECURRENT if DC.is_recurrent(arm) else EXECUTION
 
 
@@ -160,9 +168,13 @@ def execution_of(arm: str) -> dict | None:
     if not env or bad:
         raise PlanError(f"{src.relative_to(REPO)} :: {arm}: trainer_env {sorted(env)} (allowed "
                         f"{list(TRAINER_ENV_KEYS)})")
+    loss = ent.get("loss") or {}
+    if set(loss) - set(EXECUTION_LOSS_KEYS) or any(not isinstance(v, int) or v < 1 for v in loss.values()):
+        raise PlanError(f"{src.relative_to(REPO)} :: {arm}: loss {loss} (allowed: positive ints for "
+                        f"{list(EXECUTION_LOSS_KEYS)})")
     return {"source": {"path": str(src.relative_to(REPO)), "sha256": sha256_file(src)},
-            "trainer_env": {k: str(v) for k, v in env.items()}, "deviation": ent["deviation"],
-            "evidence": ent["evidence"]}
+            "trainer_env": {k: str(v) for k, v in env.items()}, **({"loss": dict(loss)} if loss else {}),
+            "deviation": ent["deviation"], "evidence": ent["evidence"]}
 
 
 def derive(arm: str, init_record: Path, root: Path = REPO) -> dict:
@@ -226,8 +238,10 @@ def derive(arm: str, init_record: Path, root: Path = REPO) -> dict:
                 raise PlanError(f"{name}: a hidden-state term in a unit that registers none")
             if "state_probe" in allowed:
                 c["state_probe"] = copy.deepcopy(d["diagnostics"]["state_probe"]["config"])
+            ex_loss = (execution_of(arm) or {}).get("loss") or {}
+            c["loss"].update(ex_loss)               #: an on_oom step's unit-config field (execution file, deviation)
             diff = differences(u["config"], c)
-            out = outside(diff, allowed)
+            out = outside(diff, allowed | {f"loss.{k}" for k in ex_loss})
             if out:
                 raise PlanError(f"{name}: fields outside the declared changes differ from SOB1's depth unit: {out[:6]}")
             b = c["batch"]

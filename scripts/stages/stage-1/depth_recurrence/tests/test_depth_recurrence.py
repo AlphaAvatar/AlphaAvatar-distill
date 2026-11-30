@@ -242,7 +242,10 @@ def test_the_loop_arms_plans_differ_from_sob1s_depth_unit_only_where_declared_an
         #: v1-new's measured memory remedy, from the first step, for both (execution only, bound by the plan)
         assert doc["execution"]["trainer_env"] == {"PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
                                                    "AADISTILL_OPTIMIZER_FOREACH": "0"}
-        assert doc["execution"]["source"]["path"] == "configs/stages/stage-1/depth_recurrence/execution.json"
+        assert doc["execution"]["source"]["path"] == {
+            "depth_loop_kept": "configs/stages/stage-1/depth_recurrence/execution.json",
+            #: V2-M's own file from its attempt 2 (the same environment + loss.kd_chunk 256, after its measured OOM)
+            "depth_loop_split": "configs/stages/stage-1/depth_recurrence/execution_depth_loop_split.json"}[arm]
         assert "PYTORCH_CUDA_ALLOC_CONF" not in json.dumps(doc["units"][0]["config"])      #: never in the config
     ek, em = docs["depth_loop_kept"]["engine_validation"], docs["depth_loop_split"]["engine_validation"]
     #: two schedules: each session runs its own check against its own stock control; D's PASS never stands for M
@@ -257,7 +260,8 @@ def test_the_loop_arms_plans_differ_from_sob1s_depth_unit_only_where_declared_an
     k, m = docs["depth_loop_kept"]["units"][0], docs["depth_loop_split"]["units"][0]
     assert set(differences(k["config"], m["config"])) <= {
         "run_name", "student_path", "out_dir", "lineage.initialization.model_safetensors_sha256",
-        "lineage.initialization.provenance.record", "lineage.initialization.provenance.record_sha256"}
+        "lineage.initialization.provenance.record", "lineage.initialization.provenance.record_sha256",
+        "loss.kd_chunk"}                         #: V2-M's on_oom step (512 -> 256, the same sums in smaller blocks)
     assert k["initialization"]["recurrent_config"]["sha256"] != m["initialization"]["recurrent_config"]["sha256"]
     assert (k["initialization"]["execution"]["n_parameter_blocks"], m["initialization"]["execution"]["n_parameter_blocks"]) \
         == (16, 18)
@@ -680,6 +684,35 @@ def test_a_later_grant_of_v2m_funds_v2m_alone_inside_its_own_cumulative_ceiling(
     #: the raised project cap is the newest grant's, read from the arm's grant
     got = DB.latest_project_cap(tmp_path, None)
     assert got["cap_usd"] == 1210.0 and got["owner"].endswith(":: arm_grants.depth_loop_split")
+
+
+def test_v2ms_own_execution_entry_sets_its_kd_chunk_and_leaves_v2ds_plan_its_derivation(tmp_path, monkeypatch):
+    """After V2-M's measured out-of-memory error (attempt 1, step 257, forward_loss), the design's next on_oom step --
+    loss.kd_chunk 512 -> 256 -- lives in V2-M's own execution file: the unit's config carries it (a declared
+    deviation, nothing else of SOB1's unit moves), the trainer environment is the variant's, and V2-D's completed plan,
+    which binds the variant's execution.json, still derives byte for byte. Any other loss key is refused."""
+    from stages.depth_merge import plan as PL
+    m = json.loads((REPO / PL.out_path("depth_loop_split").relative_to(REPO)).read_text())
+    cfg = m["units"][0]["config"]
+    assert cfg["loss"]["kd_chunk"] == 256 and m["execution"]["loss"] == {"kd_chunk": 256}
+    assert m["execution"]["source"]["path"] == str(PL.EXECUTION_BY_ARM["depth_loop_split"].relative_to(REPO))
+    base = json.loads(PL.EXECUTION_RECURRENT.read_text())["arms"]
+    assert m["execution"]["trainer_env"] == base["depth_loop_split"]["trainer_env"] == base["depth_loop_kept"]["trainer_env"]
+    assert m["derivation_checks"]["depth_loop_split-s20260726"]["outside_declared"] == []
+    assert "loss.kd_chunk" in m["derivation_checks"]["depth_loop_split-s20260726"]["differs_from_sob1_depth_unit"]
+    k = json.loads((REPO / PL.out_path("depth_loop_kept").relative_to(REPO)).read_text())
+    assert "kd_chunk" not in k["units"][0]["config"]["loss"] and k["execution"]["source"]["sha256"] == sha(
+        PL.EXECUTION_RECURRENT)
+    assert PL.render(PL.derive("depth_loop_kept", REPO / k["init_record"]["path"])) == \
+        PL.out_path("depth_loop_kept").read_text()
+    bad = json.loads(PL.EXECUTION_BY_ARM["depth_loop_split"].read_text())
+    bad["arms"]["depth_loop_split"]["loss"] = {"kd_chunk": 256, "kd_temperature": 2}
+    f = tmp_path / "x.json"
+    f.write_text(json.dumps(bad))
+    monkeypatch.setitem(PL.EXECUTION_BY_ARM, "depth_loop_split", f)
+    monkeypatch.setattr(PL, "REPO", tmp_path)
+    with pytest.raises(PL.PlanError, match="kd_temperature"):
+        PL.execution_of("depth_loop_split")
 
 
 def test_a_failed_engine_check_trains_nothing(tmp_path, monkeypatch):
