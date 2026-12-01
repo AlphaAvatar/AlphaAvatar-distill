@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-11-30 (UTC), DMR1 V2-D complete (R1 = V2-D − D descriptive; its grant remainder void); the new V2-M GRANTED (2026-11-30: $49.00 over every attempt + $1.00 reserve, project cap $1,210.00) and RUNNING (attempt 2 `dmr1_loop_train_20261130_195548`, one L40S pod billing; attempt 1 out of memory at step 257); on branch `research/reasoning-inheritance` (from `main` `50ed1a4f`, not merged). The human view. Every number here has an owner
+**Updated:** 2026-12-01 (UTC), DMR1 V2-D complete (R1 = V2-D − D descriptive; its grant remainder void); the new V2-M GRANTED (2026-11-30: $49.00 over every attempt + $1.00 reserve, project cap $1,210.00) and RUNNING (attempt 3 `dmr1_loop_train_20261201_143710`, resuming save point 6,624; attempts 1 and 2 out of memory at steps 257 and 7,486); on branch `research/reasoning-inheritance` (from `main` `50ed1a4f`, not merged). The human view. Every number here has an owner
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -23,7 +23,7 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
   Not the registered two-seed completion; C1 not tested.
 - Money: training kind $26.7722 of $64.46 (two attempts); build kind $1.6091 of $5.43. Neither grant carries over.
 
-**DMR1 VARIANT 2 (STAGE 1: RECURRENT EXECUTION, STAGE 3 RECOVERY, SEED 20260726): V2-D COMPLETE (2026-11-30); THE NEW V2-M RUNNING (attempt 2 `dmr1_loop_train_20261130_195548`, launched 19:57Z 2026-11-30) -- ONE L40S POD BILLING, NO VOLUME.**
+**DMR1 VARIANT 2 (STAGE 1: RECURRENT EXECUTION, STAGE 3 RECOVERY, SEED 20260726): V2-D COMPLETE (2026-11-30); THE NEW V2-M RUNNING (attempt 3 `dmr1_loop_train_20261201_143710`, launched 14:40Z 2026-12-01, resuming save point 6,624) -- ONE L40S POD (ACQUIRING OR BILLING), NO VOLUME.**
 - Report `docs/stages/stage-1/reasoning_inheritance/DMR1_REVIEW.md` section 0Z (0Y: the design revision); design
   `configs/stages/stage-1/depth_recurrence/design.json`; decisions.md 2026-11-30; result
   `logs/stages/stage-1/depth_recurrence/results/recurrence_seed20260726.json`.
@@ -50,8 +50,13 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
   $46.72, expected $27.54. Attempt 1 `dmr1_loop_train_20261130_185329`, $0.9806: out of memory at step 257 (student
   MLP forward, 152 MiB asked, 136 MiB free), before the first save point; the registered memory step `loss.kd_chunk`
   512 -> 256 adopted (`configs/stages/stage-1/depth_recurrence/execution_depth_loop_split.json`, decisions.md
-  2026-11-30). Attempt 2 issued at $46.72 against committed $1,160.62; engine check PASS; 8.52 s/step, peak 42.88 GiB
-  allocated / 43.88 reserved; save point 1,104 on the relay and verified (22:57Z).
+  2026-11-30). Attempt 2 `dmr1_loop_train_20261130_195548`, $20.2887: engine check PASS; 7,485 steps at 8.49 s/step,
+  peak 42.88 GiB allocated; save points to 6,624 verified and handed off; out of memory at step 7,486 (second
+  micro-batch's forward; memory outside the caching allocator grew 0.52 -> 0.94 GiB). Repair (decisions.md
+  2026-12-01, 7b2da54e): the gradients' host offload between micro-batches (`AADISTILL_GRAD_HOST_OFFLOAD=1`, the
+  same numbers bit for bit, outside the config hash). Attempt 3 `dmr1_loop_train_20261201_143710` (session commit
+  190f0398): hard cap $27.73 (the envelope's remainder after $21.2693), driver window 1,300 min, resumes save point
+  6,624 (`--resume-from` attempt 2's archive) for steps 6,625-9,701, then both evaluations.
 - Storage (`plans/storage_plan.json`, live 18:43Z): relay headroom 45.28 GiB; V2-M needs 44.51 GiB, fits as is with
   0.78 GiB to spare. Kept: V2-D's final, D's init, v1-new's init and final.
 
