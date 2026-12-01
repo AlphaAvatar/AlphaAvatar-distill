@@ -132,7 +132,8 @@ INVENTORY_RULES = (
     ("durable/stage1_depth_merge/depth_merge_split/statistics", "KEEP", "v1-new's build statistics (the init's "
      "provenance)"),
     ("durable/stage1_single_operator_budget/depth_only/init", "KEEP", "V2-D's base: the pod stages it from here "
-     "(D's init, kept, maintainer 2026-11-29; a verified dev-box copy exists)"),
+     "(D's init, kept, maintainer 2026-11-29; its only copy since its dev-box copy was retired 2026-12-01, tombstone "
+     "devbox_20261201_sob1_depth_only_init_copy)"),
     ("durable/stage1_single_operator_budget/residual_width/init", "KEEP", "the init's mapping files (no dev-box "
      "copy); its init/ copy was retired 2026-11-28"),
     ("durable/stage1_single_operator_budget/ffn_attention/init", "KEEP", "the init's mapping file (no dev-box copy); "

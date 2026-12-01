@@ -17986,3 +17986,30 @@ on a paid pod.
   removes is the KD stage's ~0.5 GiB of scratch memory and the large blocks that leave fragments. If attempt 2
   runs out of memory again, the run stops with the measurements and a card-change proposal for the maintainer.
 - Revisit when: attempt 2's memory probe and first save point.
+
+## 2026-12-01 (UTC) — Dev-box disk: five checkpoint weight files retired (maintainer decision)
+
+- Context: the dev box's `/` was at 99% (3.3 GiB free of 197 GiB) while DMR1 V2-M trains. Pruning the uv cache
+  freed 0.3 GiB; the project's scratch holds raw generation records with no other copy. The space is in weights the
+  checkpoint registry keeps as protected, most of them only copies.
+- Decision: the maintainer (2026-12-01, in session: "好的", accepting the proposed list) retires the weight bytes
+  (`model.safetensors` only) of:
+  - D's training-pre init, dev-box copy `depth_only/init/36888440ef83bfd6/init` (`76c8ca19…`, 3.73 GiB): the relay
+    copy `durable/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6/init/model.safetensors` stays and
+    is what V2-D's session read; nothing is lost;
+  - SOB1's three seed-20260801 finals: depth only `e4159f1f…`, residual width `b701868f…`, FFN + attention
+    `64292e50…` (22.4 GiB): second-seed replicates, evaluated, results in SOB1's report and study completion;
+  - TPI1's two finals, `1a02ba42…` (seed 20260726) and `19396052…` (seed 20260801) (4.44 GiB): TPI1 closed
+    2026-11-18 (NOT_DISTINGUISHED); its method, not these weights, became the default baseline.
+- Kept: D's seed-20260726 final `5635c33e…` (DMR1's registered control), the width and FFN + attention seed-20260726
+  finals (one per SOB1 arm), SOB1's width and FFN + attention inits (only copies), TPI1's init and statistics,
+  `artifacts/stages/stage-2/teacher_modes`. Every config, completion record, evaluation, hash and record stays; each
+  retired file gets a tombstone in `logs/maintenance/inventories/checkpoint_tombstones.json` before it goes.
+- Consumers (audit 2026-12-01): no session launcher or driver reads these bytes. The DMR1 designs name
+  `e4159f1f…` only as an identity (`finals_sha256`), and `depth_merge/merge.py`'s usage line names the D init's
+  dev-box path for V1's `$0` digests command (V1 stopped; the relay copy restores the same bytes).
+- Alternatives considered: moving them to other storage (no backend with room); retiring every SOB1 final (D's is
+  DMR1's control; FFN + attention, the strongest arm, may be a later starting point).
+- Risks: the five retired finals can no longer be re-evaluated or trained further (their recorded scores stay); a
+  new measurement of those units means retraining.
+- Revisit when: the dev box needs space again (next candidate: the width seed-20260726 final, 7.49 GiB).

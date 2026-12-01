@@ -114,7 +114,8 @@ CLASSIFY: dict[str, dict] = {
         reconstruction_cost="one L40S, a few minutes", disposition="keep"),
     #: TPI1's products on the dev box (launch.py retain; logs/stages/stage-1/teacher_parent_initialization/storage/
     #: local_retention.json). The relay copies of the three weight files were retired 2026-11-18 (tombstones
-    #: relay_20261118_tpi1_*); the mapping and the statistics are also on the relay.
+    #: relay_20261118_tpi1_*); the mapping and the statistics are also on the relay. Both finals' weights were retired
+    #: 2026-12-01 for dev-box disk (maintainer; tombstones devbox_20261201_tpi1_*): their configs stay here.
     "aad-artifacts/stage1_teacher_parent_init/A_teacher_parent-s": dict(
         experiment="TPI1", role="A_teacher_parent's final weights of one training seed (A-MIX-6cat-sr, step 9701, fp32)",
         retention="canonical", status="active",
@@ -138,24 +139,30 @@ CLASSIFY: dict[str, dict] = {
     #: SOB1's three phase-1 initializations and mappings, retained from the relay (launch.py retain; logs/stages/stage-1/
     #: single_operator_budget/storage/local_retention.json), and phase 2's six finals (<arm>-s<seed>/final/;
     #: storage/local_retention_phase2.json): FFN + attention's two moved here from the relay on 2026-11-26 (maintainer
-    #: 2026-11-27, storage option a; relocate_relay_finals.py), their relay copies retired as redundant.
+    #: 2026-11-27, storage option a; relocate_relay_finals.py), their relay copies retired as redundant. 2026-12-01
+    #: (maintainer, dev-box disk): the three seed-20260801 finals' weights and the depth init's dev-box copy retired
+    #: (tombstones devbox_20261201_sob1_*); their configs and completion records stay here.
     "aad-artifacts/stage1_single_operator_budget/": dict(
         experiment="SOB1", role="a ~2B single-operator initialization (bf16) or its mapping, or a phase-2 final",
         retention="reproducibility_required", status="active",
         why="the initializations were the inputs of phase 2's six recovery runs (plans/training_plan_<arm>.json; "
             "phase 2 COMPLETE, its kind closed, so no run consumes them now); a final is a measured endpoint of the "
             "completed study (results/study_completion.json, 2026-11-25 COMPLETE)",
-        never_delete="the six finals here are their only copies (relay copies retired, tombstones "
-                     "relay_sob1_train_*; FFN + attention's two moved from the relay 2026-11-26, maintainer storage "
-                     "option a) and the endpoints the report measured, kept at their approved placement; "
-                     "the three initializations (here and on the relay) are kept until the next round's plan is "
+        never_delete="the three seed-20260726 finals here are their only copies (relay copies retired, tombstones "
+                     "relay_sob1_train_*; FFN + attention's moved from the relay 2026-11-26, maintainer storage "
+                     "option a) and the endpoints the report measured, kept at their approved placement (the three "
+                     "seed-20260801 finals' weights retired 2026-12-01, maintainer, tombstones "
+                     "devbox_20261201_sob1_*); the width and FFN + attention initializations (here only) and the "
+                     "depth one (on the relay only since 2026-12-01) are kept until the next round's plan is "
                      "fixed (maintainer, 2026-11-26), and their retirement is then decided by that plan's explicit "
                      "consumers (AGENTS.md 2.5). DECLARED CONSUMERS (DMR1, prepared 2026-11-26): the depth "
                      "initialization is variant 1's base (its tensor digests, configs/stages/stage-1/depth_merge/"
                      "depth_init_tensor_digests.json) and the KEPT path's training-pre initialization of variants 2 "
                      "and 3 (its relay copy; configs/stages/stage-1/depth_recurrence/design.json :: base.kept_init); "
-                     "the two depth finals are the retained weights of comparison 1's and the KEPT path's comparison "
-                     "2's control (their sealed sets are what the comparisons read; maintainer 2026-11-26: keep)",
+                     "the depth finals were the retained weights of comparison 1's and the KEPT path's comparison "
+                     "2's control (their sealed sets are what the comparisons read; maintainer 2026-11-26: keep); "
+                     "seed 20260726's is kept, seed 20260801's weights retired 2026-12-01 (maintainer), its sealed "
+                     "sets stay",
         reconstruction="phase1_driver.py's build of the arm from the teacher and selection.json (journal-gated)",
         reconstruction_cost="one L40S, 0.2-1.5 h per arm", disposition="keep"),
     #: RI-LM1's candidates were kept as span-block deltas over D; both deltas (and their second hard links) were retired
