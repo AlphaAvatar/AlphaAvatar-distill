@@ -61,10 +61,11 @@ class DriverError(RuntimeError):
 
 
 #: the environment a plan may set for its TRAINER process only (``plan["execution"]["trainer_env"]``, e.g.
-#: `depth_merge.plan.execution_of`): the CUDA allocator's setting and AdamW's implementation
-#: (`aadistill.training.train.OPTIMIZER_FOREACH_ENV`), the protocol-neutral memory measures a design's
-#: ``training.memory.on_oom`` registers. Execution only: never in a unit's config or its hash. Anything else refuses.
-TRAINER_ENV_KEYS = ("PYTORCH_CUDA_ALLOC_CONF", "AADISTILL_OPTIMIZER_FOREACH")
+#: `depth_merge.plan.execution_of`): the CUDA allocator's setting, AdamW's implementation
+#: (`aadistill.training.train.OPTIMIZER_FOREACH_ENV`) and the gradients' host offload between micro-batches
+#: (`aadistill.training.train.GRAD_HOST_OFFLOAD_ENV`, the same numbers bit for bit), protocol-neutral memory measures.
+#: Execution only: never in a unit's config or its hash. Anything else refuses.
+TRAINER_ENV_KEYS = ("PYTORCH_CUDA_ALLOC_CONF", "AADISTILL_OPTIMIZER_FOREACH", "AADISTILL_GRAD_HOST_OFFLOAD")
 
 
 def trainer_env(plan: dict | None) -> dict[str, str]:

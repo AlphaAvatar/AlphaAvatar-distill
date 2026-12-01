@@ -1328,22 +1328,34 @@
  "execution": {
   "source": {
    "path": "configs/stages/stage-1/depth_recurrence/execution_depth_loop_split.json",
-   "sha256": "76a17c79641a18556a11131bededa3fb3ce12688dec9b86c5baff191c879cd09"
+   "sha256": "587ea0d07bbb242fc4588489b33d2da74066ad0b86608266cb85bd1a87b8439f"
   },
   "trainer_env": {
    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
-   "AADISTILL_OPTIMIZER_FOREACH": "0"
+   "AADISTILL_OPTIMIZER_FOREACH": "0",
+   "AADISTILL_GRAD_HOST_OFFLOAD": "1"
   },
   "loss": {
    "kd_chunk": 256
   },
-  "deviation": "loss.kd_chunk 512 -> 256 (design training.memory.on_oom, forward / KD phase), after attempt 1's measured out-of-memory error; the same CE and Top-K + tail KD sums over the same rows, computed in blocks of 256 rows instead of 512 (each row's terms are independent of the block; only the floating-point summation grouping of the per-block sums differs). The recipe, data, order, steps, sequence length, effective batch size, attention, loss weights, temperature, Top-K support and every other field are SOB1's depth recipe unchanged. Expandable segments and AdamW foreach=False stay as adopted on 2026-11-29. Recorded as a deviation of the unit's config",
-  "evidence": {
-   "run": "dmr1_loop_train_20261130_185329",
-   "record": "logs/stages/stage-1/depth_recurrence/runs/dmr1_loop_train_20261130_185329/evidence/units.json :: units.depth_loop_split-s20260726.memory",
-   "measured": "one L40S (44.39 GiB), V2-M under expandable segments + AdamW foreach=False, kd_chunk 512: memory_probe steps 1-4 peak 42.864 GiB allocated / 43.836 GiB reserved, the device's free memory down to 0.199 GiB at step 2; trained 256 steps at 8.4 s/step, then at step 257 torch.OutOfMemoryError in forward_loss (micro 0, a student block's MLP: 152 MiB requested, 136 MiB free; 42.56 GiB allocated by PyTorch, 0.78 GiB reserved but unallocated); peak 42.875 GiB allocated, 43.875 GiB reserved",
-   "before_the_first_save_point": "step 257 < 1,104: nothing durable to resume; the next attempt trains the same unit from its initialization"
-  }
+  "deviation": "loss.kd_chunk 512 -> 256 (design training.memory.on_oom, forward / KD phase), after attempt 1's measured out-of-memory error; the same CE and Top-K + tail KD sums over the same rows, computed in blocks of 256 rows instead of 512 (each row's terms are independent of the block; only the floating-point summation grouping of the per-block sums differs). The recipe, data, order, steps, sequence length, effective batch size, attention, loss weights, temperature, Top-K support and every other field are SOB1's depth recipe unchanged. Expandable segments and AdamW foreach=False stay as adopted on 2026-11-29. Recorded as a deviation of the unit's config From attempt 3: AADISTILL_GRAD_HOST_OFFLOAD=1 (execution only, outside the config and its hash): while the second micro-batch of a step runs its forward and backward, the first micro-batch's accumulated gradients wait in pinned host memory and are added back right after that backward (g_2 + g_1 where the in-place accumulation computes g_1 + g_2: one IEEE-754 addition, commutative), so every gradient, the clip, the AdamW update and the losses are those of attempts 1-2's path bit for bit (tests/training/test_train.py :: test_the_gradient_host_offload_changes_no_number, a recurrent student under Top-K KD, bf16 autocast and gradient checkpointing); the device stops holding the trainable gradients (1.82B fp32, 6.77 GiB) together with the second micro-batch's activations, for one device-to-host and one host-to-device copy of them per step. Not a registered on_oom step: the registered ones (expandable segments, AdamW foreach=False, kd_chunk 256) were all in place when attempt 2 ran out of memory; it changes no number, no card, no budget and no part of the recipe",
+  "evidence": [
+   {
+    "run": "dmr1_loop_train_20261130_185329",
+    "record": "logs/stages/stage-1/depth_recurrence/runs/dmr1_loop_train_20261130_185329/evidence/units.json :: units.depth_loop_split-s20260726.memory",
+    "measured": "one L40S (44.39 GiB), V2-M under expandable segments + AdamW foreach=False, kd_chunk 512: memory_probe steps 1-4 peak 42.864 GiB allocated / 43.836 GiB reserved, the device's free memory down to 0.199 GiB at step 2; trained 256 steps at 8.4 s/step, then at step 257 torch.OutOfMemoryError in forward_loss (micro 0, a student block's MLP: 152 MiB requested, 136 MiB free; 42.56 GiB allocated by PyTorch, 0.78 GiB reserved but unallocated); peak 42.875 GiB allocated, 43.875 GiB reserved",
+    "before_the_first_save_point": "step 257 < 1,104: nothing durable to resume; the next attempt trains the same unit from its initialization",
+    "attempt": 1
+   },
+   {
+    "attempt": 2,
+    "run": "dmr1_loop_train_20261130_195548",
+    "record": "logs/stages/stage-1/depth_recurrence/runs/dmr1_loop_train_20261130_195548/evidence/units.json :: units.depth_loop_split-s20260726.memory",
+    "measured": "one L40S (44.39 GiB), V2-M under expandable segments + AdamW foreach=False + kd_chunk 256: memory_probe steps 1-4 peak 42.864 GiB allocated / 43.543 GiB reserved, the device's free memory 0.335 GiB, 0.516 GiB of the device outside the caching allocator; trained 7,485 steps at 8.49 s/step (median), save points to 6,624 verified and handed off; at step 7,486 torch.OutOfMemoryError in forward_loss of micro-batch 2 (a student block's MLP: 152 MiB requested, 155.94 MiB free; 42.57 GiB allocated by PyTorch, 0.75 GiB reserved but unallocated; 0.94 GiB of the device outside the caching allocator, 0.42 GiB more than at step 1); peak 42.876 GiB allocated, 43.875 GiB reserved over the run",
+    "where_the_peak_is": "the second micro-batch's forward: the base (fp32 parameters 8.23 GiB, AdamW moments 13.5 GiB, the bf16 teacher 7.5 GiB) plus the first micro-batch's gradients (6.77 GiB) plus that forward's checkpointed inputs and autocast weight copies (about 6.4 GiB): step 1's probe, before AdamW's state exists, shows the same 6.8 GiB rise from micro-batch 1's forward to micro-batch 2's (22.55 -> 29.33 GiB); with the offload the second forward runs on the first's base",
+    "resume": "attempt 3 restores save point 6,624 (model, AdamW state, RNG and data position; the brief of 2026-11-30: \u300c\u540c\u4e00\u5b9e\u9a8c\u7684\u65b0 attempt \u5fc5\u987b\u590d\u7528\u5df2\u7ecf\u6709\u6548\u4fdd\u5b58\u7684 checkpoint\u300d) and trains steps 6,625-9,701; attempt 2's steps 6,625-7,485 are not kept"
+   }
+  ]
  },
  "authorizes": "nothing"
 }

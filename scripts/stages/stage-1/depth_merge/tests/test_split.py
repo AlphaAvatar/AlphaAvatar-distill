@@ -240,7 +240,7 @@ def test_a_complete_v1new_session_closes_complete_with_its_one_final_kept_on_the
     got = RT._run(tmp_path, monkeypatch, arm, out)
     assert got["rc"] == 0 and got["units"]["terminal"] == "ALL_DONE", got["units"].get("error")
     assert got["trained"] == [20260726]
-    assert env_seen == [plan["execution"]["trainer_env"]]           #: the trainer process had it ...
+    assert env_seen == [{**dict.fromkeys(SD.TRAINER_ENV_KEYS), **plan["execution"]["trainer_env"]}]  #: the trainer had it
     assert all(os.environ.get(x) is None for x in SD.TRAINER_ENV_KEYS)  #: ... and nothing after it
     assert got["units"]["units"][f"{arm}-s20260726"]["trainer_env"] == plan["execution"]["trainer_env"]
     with pytest.raises(SD.DriverError):

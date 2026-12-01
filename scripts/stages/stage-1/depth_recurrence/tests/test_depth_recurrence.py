@@ -239,9 +239,12 @@ def test_the_loop_arms_plans_differ_from_sob1s_depth_unit_only_where_declared_an
             assert doc["derivation_checks"][u["unit"]]["outside_declared"] == []
         assert doc["relay_prefix_root"] == "durable/stage1_depth_recurrence"
         assert "savepoint_copies" not in doc["durability"]
-        #: v1-new's measured memory remedy, from the first step, for both (execution only, bound by the plan)
+        #: v1-new's measured memory remedy, from the first step, for both (execution only, bound by the plan); V2-M
+        #: from its attempt 3 also the gradients' host offload (attempt 2's OOM at step 7,486; the same numbers)
         assert doc["execution"]["trainer_env"] == {"PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
-                                                   "AADISTILL_OPTIMIZER_FOREACH": "0"}
+                                                   "AADISTILL_OPTIMIZER_FOREACH": "0",
+                                                   **({"AADISTILL_GRAD_HOST_OFFLOAD": "1"}
+                                                      if arm == "depth_loop_split" else {})}
         assert doc["execution"]["source"]["path"] == {
             "depth_loop_kept": "configs/stages/stage-1/depth_recurrence/execution.json",
             #: V2-M's own file from its attempt 2 (the same environment + loss.kd_chunk 256, after its measured OOM)
@@ -697,7 +700,10 @@ def test_v2ms_own_execution_entry_sets_its_kd_chunk_and_leaves_v2ds_plan_its_der
     assert cfg["loss"]["kd_chunk"] == 256 and m["execution"]["loss"] == {"kd_chunk": 256}
     assert m["execution"]["source"]["path"] == str(PL.EXECUTION_BY_ARM["depth_loop_split"].relative_to(REPO))
     base = json.loads(PL.EXECUTION_RECURRENT.read_text())["arms"]
-    assert m["execution"]["trainer_env"] == base["depth_loop_split"]["trainer_env"] == base["depth_loop_kept"]["trainer_env"]
+    assert base["depth_loop_split"]["trainer_env"] == base["depth_loop_kept"]["trainer_env"]
+    #: from attempt 3 (attempt 2's out-of-memory error at step 7,486): the variant's environment plus the gradients'
+    #: host offload, which changes no number (tests/training/test_train.py) and is outside the config and its hash
+    assert m["execution"]["trainer_env"] == {**base["depth_loop_split"]["trainer_env"], "AADISTILL_GRAD_HOST_OFFLOAD": "1"}
     assert m["derivation_checks"]["depth_loop_split-s20260726"]["outside_declared"] == []
     assert "loss.kd_chunk" in m["derivation_checks"]["depth_loop_split-s20260726"]["differs_from_sob1_depth_unit"]
     k = json.loads((REPO / PL.out_path("depth_loop_kept").relative_to(REPO)).read_text())

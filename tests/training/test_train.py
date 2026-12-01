@@ -691,6 +691,51 @@ def test_the_optimizer_foreach_option_is_execution_only(tmp_path, monkeypatch):
         Trainer(toy_cfg(tmp_path / "bad", loss=loss), tiny_model(1), toy_blocks(), teacher=tiny_model(2), device="cpu")
 
 
+def test_the_gradient_host_offload_changes_no_number(tmp_path, monkeypatch):
+    """`AADISTILL_GRAD_HOST_OFFLOAD=1` keeps the earlier micro-batches' gradients in host memory during each later
+    micro-batch and nothing else: for a recurrent student (one block's weights in several logical layers, the tied
+    embedding twice) under Top-K KD, bf16 autocast and gradient checkpointing, two micro-batches per step, the losses,
+    gradient norms and weights equal the run without it bit for bit; no gradient is on the device while the second
+    micro-batch's forward runs (and one is without the option, so the check can fail); the option is logged at every
+    start and in the execution record; any other value refuses."""
+    from transformers import Qwen3Config, Qwen3ForCausalLM
+
+    from aadistill.initialization.adapters import recurrent_depth as RD
+    from aadistill.training import train as T
+    geom = dict(vocab_size=VOCAB, hidden_size=32, intermediate_size=48, num_attention_heads=4, num_key_value_heads=2,
+                head_dim=8, tie_word_embeddings=True, max_position_embeddings=128)
+    sched = [0, 1, 1, 2]
+    loss = {"ce_weight": 0.25, "kd_weight": 1.0, "kd_scope": "assistant",
+            "kd_support": {"support_id": "reference_topk_tail_v1", "top_k": 8}}
+    runs = {}
+    for v in ("0", "1"):
+        monkeypatch.setenv(T.GRAD_HOST_OFFLOAD_ENV, v)
+        torch.manual_seed(1)
+        student = RD.RecurrentDepthForCausalLM(RD.RecurrentDepthConfig(
+            num_hidden_layers=len(sched), layer_to_block=sched, num_parameter_blocks=max(sched) + 1, **geom)).float()
+        torch.manual_seed(2)
+        teacher = Qwen3ForCausalLM(Qwen3Config(num_hidden_layers=4, **geom)).float()
+        t = Trainer(toy_cfg(tmp_path / v, loss=loss, autocast_bf16=True, gradient_checkpointing=True), student,
+                    toy_blocks(), teacher=teacher, device="cpu")
+        assert (t.grad_offload is not None) is (v == "1")
+        assert t.execution_record().get("grad_host_offload") is (True if v == "1" else None)
+        seen = []
+        t.student.get_decoder().register_forward_pre_hook(
+            lambda *_: seen.append(any(p.grad is not None for p in t.params)))
+        t.run()
+        rows = [json.loads(x) for x in (tmp_path / v / "run" / "train_log.jsonl").read_text().splitlines()]
+        opts = [r for r in rows if r["event"] == "execution_options"]
+        assert (len(opts) == 1 and opts[0]["grad_host_offload"] is True) if v == "1" else not opts
+        runs[v] = ([(r["loss"], r["ce"], r["kd"], r["grad_norm"]) for r in rows if r["event"] == "train_step"],
+                   [q.detach().clone() for q in t.params], seen)
+    assert len(runs["0"][0]) == 6 and runs["0"][0] == runs["1"][0]
+    assert all(torch.equal(a, b) for a, b in zip(runs["0"][1], runs["1"][1]))
+    assert not any(runs["1"][2]) and any(runs["0"][2])
+    monkeypatch.setenv(T.GRAD_HOST_OFFLOAD_ENV, "yes")
+    with pytest.raises(ValueError):
+        Trainer(toy_cfg(tmp_path / "bad", loss=loss), tiny_model(1), toy_blocks(), teacher=tiny_model(2), device="cpu")
+
+
 def test_the_memory_probe_logs_every_phase_and_changes_nothing(tmp_path, monkeypatch):
     """`AADISTILL_MEMORY_PROBE_STEPS` is execution only: the probed run's steps equal an unprobed one's, and on CPU
     the probe logs its phases (no device figures); an out-of-memory error is logged with the phase it was raised in."""

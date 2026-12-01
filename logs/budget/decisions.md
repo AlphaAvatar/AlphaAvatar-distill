@@ -18013,3 +18013,35 @@ on a paid pod.
 - Risks: the five retired finals can no longer be re-evaluated or trained further (their recorded scores stay); a
   new measurement of those units means retraining.
 - Revisit when: the dev box needs space again (next candidate: the width seed-20260726 final, 7.49 GiB).
+
+## 2026-12-01 (UTC) — DMR1 V2-M attempt 2 ran out of memory at step 7,486; gradient host offload (same numbers) and a resume from save point 6,624
+
+- Context: `dmr1_loop_train_20261130_195548` (pod `jzh2jywf5s1jg1`, US-NC-1, $1.09/h, $20.2887 all-in):
+  - engine check PASS, then 7,485 optimizer steps at 8.49 s/step (median) under every registered on_oom step: expandable segments, AdamW foreach=False, loss.kd_chunk 256;
+  - save points 1,104 … 6,624 uploaded, verified and handed off (two-copy rotation; 6,624 is the live one);
+  - step 7,486: `torch.OutOfMemoryError` in the second micro-batch's forward (a student block's MLP, 152 MiB requested, 155.94 MiB free; 42.57 GiB allocated, 0.75 GiB reserved but unallocated);
+  - the memory outside PyTorch's caching allocator had grown from 0.516 GiB (steps 1–4) to 0.94 GiB, which used up the 0.335 GiB margin the probe measured at step 2;
+  - pod deleted, provider confirms gone. V2-M so far: $0.9806 + $20.2887 = $21.2693 of $49.00.
+- Where the peak is: the second micro-batch's forward. It holds the base (fp32 parameters 8.23 GiB, AdamW moments 13.5 GiB, bf16 teacher 7.5 GiB), the first micro-batch's gradients (6.77 GiB), and the forward's checkpointed inputs plus autocast weight copies (about 6.4 GiB). Step 1's probe shows the same 6.8 GiB step from micro-batch 1's forward to micro-batch 2's.
+- Decision: the gradients' host offload between micro-batches (`AADISTILL_GRAD_HOST_OFFLOAD=1`, `aadistill.training.train.GradHostOffload`), then attempt 3 resumes save point 6,624.
+  - What it does: the first micro-batch's gradients wait in pinned host memory during the second micro-batch's forward and backward, and are then added back.
+  - Numerics: the result is `g_2 + g_1` where in-place accumulation gives `g_1 + g_2`. That is one commutative IEEE-754 addition, so the gradients, clip, update and losses are identical bit for bit. This is shown on CPU for a recurrent student under Top-K KD, bf16 autocast and gradient checkpointing (`tests/training/test_train.py :: test_the_gradient_host_offload_changes_no_number`; a mutation that drops the add-back fails it).
+  - Cost: one device-to-host and one host-to-device copy of 6.77 GiB per step (about 0.6 s expected).
+  - Identity: the setting is execution only, outside the unit config and its hash (3c1c39f7…), so the trainer accepts the save point. Attempt 2's steps 6,625–7,485 are retrained from it, not kept.
+  - Where it is recorded: V2-M's own execution file `configs/stages/stage-1/depth_recurrence/execution_depth_loop_split.json`, V2-M's plan (`7495d7b9…`), and the arm grant's bound plan sha (amendment).
+- Why this is not a card change: the brief of 2026-11-30 says 「实际 OOM 时先使用已登记、保持实验协议的显存措施；如果仍无法运行，再报告实测依据和换卡方案」.
+  - The registered steps were exhausted.
+  - This measure keeps the protocol and every number, and changes neither the card, the budget nor the recipe. It is an engineering repair inside the authorization (P12.1).
+  - The brief also requires a new attempt to reuse the saved checkpoint: 「同一实验的新 attempt 必须复用已经有效保存的 checkpoint」.
+  - If attempt 3 still runs out of memory, it stops and the measured evidence and a card plan go to the maintainer.
+- Alternatives considered:
+  - autocast `cache_enabled=False`: about 3.4 GiB saved, but recurrent blocks would sum their per-execution bf16 weight gradients in fp32 instead of bf16, which is a numerics change mid-run;
+  - optimizer-state CPU offload: larger saving, larger code change, not bitwise;
+  - a smaller `loss.kd_chunk`: it is in the config hash, so the save point could not be resumed;
+  - an 80 GB card: needs the maintainer.
+- Attempt 3 money: hard cap $27.73 (the envelope leaves $27.7307; cap + $1.00 reserve ≤ the $29.0884 the project cap leaves and the $29.11 balance); expected about $11.5.
+- Risks:
+  - host RAM for 8 GiB of pinned memory (pinned allocations round up to a power of two);
+  - the copy time;
+  - the save point restore at the relay's floor rate (up to 2.5 h, inside the cap).
+- Revisit when: attempt 3's memory probe (its first four steps after the resume) reads the new peak.

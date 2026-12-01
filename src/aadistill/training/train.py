@@ -563,6 +563,16 @@ MEMORY_PROBE_ENV = "AADISTILL_MEMORY_PROBE_STEPS"
 OPTIMIZER_FOREACH_ENV = "AADISTILL_OPTIMIZER_FOREACH"
 #: The CUDA caching allocator's own setting, recorded beside it when the process runs with one.
 CUDA_ALLOC_CONF_ENV = "PYTORCH_CUDA_ALLOC_CONF"
+#: EXECUTION-ONLY GRADIENT HOST OFFLOAD: ``1`` moves the gradients a step's earlier micro-batches accumulated to host
+#: memory while each later micro-batch runs its forward and backward, and adds them back right after that backward
+#: (`GradHostOffload`). The gradient is then ``g_i + G`` where the in-place accumulation computes ``G + g_i``: one
+#: IEEE-754 addition either way, and addition is commutative, so every gradient, the clip, the update and the losses
+#: are unchanged bit for bit. What changes is only where the accumulated gradients sit while a later micro-batch's
+#: activations are alive: the device no longer holds both, so that forward's peak falls by one copy of the trainable
+#: gradients, for one device-to-host and one host-to-device copy of them per step (pinned host memory on CUDA).
+#: ``0`` or unset: as before. Never in the config or its hash; logged (``execution_options``) and in
+#: `Trainer.execution_record` when set.
+GRAD_HOST_OFFLOAD_ENV = "AADISTILL_GRAD_HOST_OFFLOAD"
 
 
 def optimizer_foreach() -> bool | None:
@@ -575,16 +585,82 @@ def optimizer_foreach() -> bool | None:
     raise ValueError(f"{OPTIMIZER_FOREACH_ENV}={v!r}: expected 0 or 1")
 
 
+def grad_host_offload() -> bool:
+    """`GRAD_HOST_OFFLOAD_ENV` as a flag: False when unset or ``0``."""
+    v = os.environ.get(GRAD_HOST_OFFLOAD_ENV, "").strip()
+    if v in ("", "0"):
+        return False
+    if v == "1":
+        return True
+    raise ValueError(f"{GRAD_HOST_OFFLOAD_ENV}={v!r}: expected 0 or 1")
+
+
 def execution_options(opt=None) -> dict:
-    """The execution-only options this process runs with (`OPTIMIZER_FOREACH_ENV`, `CUDA_ALLOC_CONF_ENV`), as
-    resolved -- ``foreach`` read off the constructed optimizer; empty when neither is set."""
+    """The execution-only options this process runs with (`OPTIMIZER_FOREACH_ENV`, `CUDA_ALLOC_CONF_ENV`,
+    `GRAD_HOST_OFFLOAD_ENV`), as resolved -- ``foreach`` read off the constructed optimizer; empty when none is set."""
     out: dict = {}
     if optimizer_foreach() is not None:
         out["optimizer_foreach"] = (opt.defaults.get("foreach") if opt is not None else optimizer_foreach())
         out["optimizer_foreach_source"] = OPTIMIZER_FOREACH_ENV
     if os.environ.get(CUDA_ALLOC_CONF_ENV):
         out["cuda_alloc_conf"] = os.environ[CUDA_ALLOC_CONF_ENV]
+    if grad_host_offload():
+        out["grad_host_offload"] = True
     return out
+
+
+class GradHostOffload:
+    """`GRAD_HOST_OFFLOAD_ENV`: the accumulated gradients of ``params`` held in host memory during a later micro-batch.
+
+    ``stash()`` copies every existing ``.grad`` into a host buffer (one flat buffer per dtype, pinned on CUDA,
+    allocated at the first stash and reused), waits for the copies, and sets ``.grad`` to None so the device frees
+    it. ``restore()`` brings each stashed gradient back and adds it to the gradient the micro-batch's backward left
+    (``g_i + G``; the stashed one itself where the backward left none), so ``.grad`` holds the same values as the
+    in-place accumulation ``G + g_i``. Nothing else reads ``.grad`` between the two."""
+
+    def __init__(self, params: list, device) -> None:
+        self.params = list(params)
+        self.pin = torch.cuda.is_available() and str(device).startswith("cuda")
+        self.device = device
+        self.views: dict[int, torch.Tensor] = {}
+        self.held: list[int] = []
+
+    def _layout(self) -> None:
+        by_dtype: dict[torch.dtype, list[int]] = {}
+        for k, p in enumerate(self.params):
+            by_dtype.setdefault(p.dtype, []).append(k)
+        for dtype, ks in by_dtype.items():
+            flat = torch.empty(sum(self.params[k].numel() for k in ks), dtype=dtype, device="cpu",
+                               pin_memory=self.pin)
+            at = 0
+            for k in ks:
+                n = self.params[k].numel()
+                self.views[k] = flat[at : at + n].view(self.params[k].shape)
+                at += n
+
+    def stash(self) -> None:
+        if self.held:
+            raise RuntimeError("GradHostOffload.stash: the previous stash was never restored")
+        if not self.views:
+            self._layout()
+        for k, p in enumerate(self.params):
+            if p.grad is not None:
+                self.views[k].copy_(p.grad, non_blocking=self.pin)
+                self.held.append(k)
+        if self.pin and self.held:
+            torch.cuda.current_stream(self.device).synchronize()
+        for k in self.held:
+            self.params[k].grad = None
+
+    def restore(self) -> None:
+        for k in self.held:
+            p = self.params[k]
+            g = self.views[k].to(p.device, non_blocking=self.pin)
+            if p.grad is None:
+                p.grad = g
+            else:
+                p.grad.add_(g)
+        self.held = []
 #: The phases a step runs, in order: each micro-batch's forwards and losses
 #: (student, teacher and the KD/CE reduction), its backward; then, only on a
 #: step the extra stream joins, that stream's forwards and backwards
@@ -919,6 +995,8 @@ class Trainer:
             weight_decay=opt_cfg["weight_decay"],
             **({} if foreach is None else {"foreach": foreach}),
         )
+        #: execution only (GRAD_HOST_OFFLOAD_ENV): the same gradients, held off the device during later micro-batches
+        self.grad_offload = GradHostOffload(self.params, self.device) if grad_host_offload() else None
 
         # Block tuples are (ids, loss_mask), (ids, loss_mask, content_mask) or,
         # for isolated documents, (ids, loss_mask, content_mask, position_ids);
@@ -1325,6 +1403,10 @@ class Trainer:
         hidden_total = len(self.hidden_pairs) * kd_total if self.hidden_cfg else 0
         hidden_acc, hidden_by_layer = 0.0, {}
         for i in range(0, bps, micro):
+            #: GRAD_HOST_OFFLOAD_ENV: the earlier micro-batches' gradients wait in host memory until this backward ends
+            stashed = self.grad_offload is not None and i > 0
+            if stashed:
+                self.grad_offload.stash()
             mids = ids[i : i + micro].to(self.device)
             mmask = mask[i : i + micro].to(self.device)
             mcontent = (
@@ -1343,6 +1425,8 @@ class Trainer:
             mark("forward_loss", i // micro)
             if loss.requires_grad:
                 loss.backward()
+            if stashed:
+                self.grad_offload.restore()
             mark("backward", i // micro)
             ce_acc += float(ce_sum.detach())
             kd_acc += float(kd_sum.detach())
