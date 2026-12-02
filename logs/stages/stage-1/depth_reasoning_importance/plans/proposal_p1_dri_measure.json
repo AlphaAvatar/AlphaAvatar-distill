@@ -1,0 +1,69 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "P1-DRI",
+ "status": "proposed",
+ "kind": "p1_dri_measure",
+ "recorded_utc": "2026-12-02",
+ "design_sha256": "be78d8591ed4e0aaad605818d068772e3009de3aba2231a7a768d9926b88edef",
+ "design": "configs/stages/stage-1/depth_reasoning_importance/design.json",
+ "scope": "P1's measurement only: the teacher's gradient importance for every block on the frozen probe data (measurement and validation sets), the 36 real single-block deletions, the scaled-update check and the geometry diagnostics; no search, no training, no eval-set-1; every attempt inside one cumulative ceiling",
+ "ceiling_usd": 8.0,
+ "per_session_hard_cap_usd": 4.0,
+ "teardown_reserve_usd": 1.0,
+ "kinds": {
+  "p1_dri_measure": {
+   "driver_minutes": 120.0,
+   "expected_usd": 1.5,
+   "per_session_hard_cap_usd": 4.0
+  }
+ },
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 1,
+ "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, 120 GB container disk, no network volume",
+ "usd_per_hour_all_in": 1.1105,
+ "project_cumulative_cap_usd": 1210.0,
+ "position_at_proposal": {
+  "read_utc": "2026-12-02T20:01:27+00:00",
+  "committed_usd": 1192.0219,
+  "project_cap_usd": 1210.0,
+  "project_remaining_usd": 17.9781,
+  "balance_usd": 17.9908,
+  "pods": 0,
+  "volumes": 0,
+  "spend_per_hour": 0.0,
+  "unposted_sessions": 3,
+  "note": "the live ledger (SE.live_position, committed = provider-billed + every still-unposted tail) read just before the proposal; the maintainer's brief of 2026-12-02 (P1) keeps the $1,210.00 project cap: no top-up, no raise, no closed grant's remainder"
+ },
+ "terms": {
+  "minutes_expected": {
+   "teacher_load_and_data_tokenizer_packing_checks": 4,
+   "teacher_pass_22_rows_and_repeats": 1.5,
+   "gradient_sweeps_1024_decisions": 24,
+   "deletions_36_blocks_x_22_rows": 9,
+   "scaled_updates_72_x_10_rows": 8,
+   "report": 0.5
+  },
+  "driver_minutes_expected": 47.0,
+  "driver_minutes": 120.0,
+  "setup_minutes": 25.0,
+  "expected_usd": 1.5,
+  "hard_cap": {
+   "driver_minutes": 120.0,
+   "rule": "the launcher's own plan: setup 25 + transfer 5 + driver 120 x 1.05 contingency + closeout and teardown 10.5 + artifact recovery 10 = 176.5 min at $1.11/h = $3.27, under the $4.00 per-session cap; a second attempt's cap is what the first leaves of the $8.00"
+  },
+  "per_session_hard_cap_usd": 4.0,
+  "basis": "no P1 measurement exists yet: FLOP counts on Qwen3-4B (36 blocks, hidden 2560, FFN 9728, 32/8 heads) at ~100 TFLOP/s effective bf16 on the L40S -- one 8,192-token forward ~0.6-0.8 s, one decision's activation-gradient pass through 35 blocks ~1.1 s (no parameter gradient), 1,024 decisions; 22 packed rows (75,178 + 84,838 tokens before packing); the bound is 2.5x the expectation",
+  "memory": "the reverse sweep holds the teacher (8.0 GB), the 36 blocks' residual states of one row (1.5 GB), one block's graph (~1-4 GB) and two cotangents per decision of the row (up to 52 x 2 x 42 MB = 4.4 GB): ~20 GB, well inside the L40S's 44.4 GiB; the whole-graph alternative (~38 GB of activations) is not used"
+ },
+ "money_rules": {
+  "own_envelope": "its own grant; the envelope counts only this kind's runs; no closed experiment's remainder funds anything here",
+  "cumulative": "every attempt inside the one $8.00 ceiling; a later attempt's cap is what the earlier attempts leave",
+  "balance": "the provider balance must cover the hard cap plus the reserve at issue and at launch; no top-up",
+  "teardown_reserve": "$1.00 held outside the ceiling, never issued"
+ },
+ "authorizes": "nothing: a proposal",
+ "decision": "PENDING",
+ "granted_by": "nobody"
+}

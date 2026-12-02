@@ -83,6 +83,7 @@ Pods no run record created stay listed as such (`provider_billing.py report` sep
 | [`stages/stage-0/calibration_volume`](stages/stage-0/calibration_volume/budget/README.md) | 2 | 25 | 1 | 4 | audits 4 |
 | [`stages/stage-1/continuation_b`](stages/stage-1/continuation_b/budget/README.md) | 1 | 0 | 5 | 0 |  |
 | [`stages/stage-1/depth_merge`](stages/stage-1/depth_merge/budget/README.md) | 5 | 11 | 0 | 2 |  |
+| [`stages/stage-1/depth_reasoning_importance`](stages/stage-1/depth_reasoning_importance/budget/README.md) | 1 | 1 | 0 | 0 |  |
 | [`stages/stage-1/depth_recurrence`](stages/stage-1/depth_recurrence/budget/README.md) | 1 | 11 | 0 | 3 |  |
 | [`stages/stage-1/families/d_series`](stages/stage-1/families/d_series/budget/README.md) | 0 | 13 | 0 | 0 |  |
 | [`stages/stage-1/measurement`](stages/stage-1/measurement/budget/README.md) | 4 | 5 | 0 | 0 |  |

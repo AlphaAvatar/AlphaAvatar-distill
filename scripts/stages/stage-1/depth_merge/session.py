@@ -31,6 +31,7 @@ import json
 import os
 import shlex
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -84,8 +85,24 @@ COMMON_SCRIPTS = (
 
 
 @dataclass(frozen=True)
+class CustomKind:
+    """A session kind that runs its OWN driver outside DMR1's build / train chain (another study's measurement on
+    the same mechanism): what its artifact binds, what it asks of the relay, its driver, and its completion."""
+    arm: str                                       #: the experiment arm the kind serves (its build_kinds value)
+    driver: str                                    #: repo-relative; called --run-id --out --work --status --device [--resume]
+    description: str
+    teacher: tuple[str, str]                       #: (model, revision) setup downloads
+    conditions: Callable[[Path], dict]             #: root -> records the artifact binds by value (setup re-derives them)
+    completion: Callable[[Path], dict]             #: the secured ``out`` -> {what: why unfinished}; empty = complete
+    relay_need_bytes: int = 0                      #: what the session adds to the relay (0: evidence only)
+    evidence_bound_gib: float = 0.5
+    local_assets: tuple = ()
+    disk_gb: int = 150
+
+
+@dataclass(frozen=True)
 class Variant:
-    """One DMR1 study (a launcher's instance)."""
+    """One DMR1 study (a launcher's instance) -- or another study on the same mechanism (``custom`` kinds)."""
     key: str                                   #: the study key, DMR1-M / DMR1-R
     plan_id: str
     logs: Path                                 #: repo-relative
@@ -96,6 +113,12 @@ class Variant:
     kind_files: dict = field(default_factory=dict)    #: kind -> identity files only that kind's artifacts bind
     artifact_spec: str = ""
     label: str = ""
+    #: kinds that run their own driver (`CustomKind`); each is also listed in ``build_kinds`` (no training arm)
+    custom: dict = field(default_factory=dict)
+    #: the grant file's prefix (``<prefix><kind>_grant.json``): DMR1's own kinds keep ``dmr1_``
+    grant_prefix: str = "dmr1_"
+    #: the study's own scripts beyond DMR1's (harness identity)
+    scripts: tuple = ()
 
     @property
     def kinds(self) -> tuple[str, ...]:
@@ -105,7 +128,7 @@ class Variant:
         return kind in self.build_kinds
 
     def grant_path(self, kind: str) -> Path:
-        return self.logs / "budget/approvals" / f"dmr1_{kind}_grant.json"     #: its experiment's budget/ (since 2026-12-02)
+        return self.logs / "budget/approvals" / f"{self.grant_prefix}{kind}_grant.json"  #: its experiment's budget/
 
     def proposal_path(self, kind: str) -> Path:
         return self.logs / "plans" / f"proposal_{kind}.json"
@@ -116,7 +139,7 @@ class Variant:
             key=self.key, plan_id=self.plan_id, logs=self.logs, grant=self.grant_path(k0),
             proposal=self.proposal_path(k0),
             kind_grants=tuple((k, self.grant_path(k), self.proposal_path(k)) for k in self.kinds),
-            identity_files=self.identity_files, scripts=COMMON_SCRIPTS,
+            identity_files=self.identity_files, scripts=COMMON_SCRIPTS + tuple(self.scripts),
             wire_schema=f"aadistill.{self.plan_id}.authorization/v1",
             claims=frozenset({"formal", "training", "evaluation"}), kinds=self.kinds)
 
@@ -141,6 +164,8 @@ def plan_path(arm: str) -> str:
 def kind_conditions(v: Variant, kind: str, root: Path = REPO, arm: str | None = None) -> dict:
     """The records an artifact of ``kind`` binds, by sha256 (setup re-derives them from the pod's files)."""
     out = {f"identity:{p}": SE.sha256_file(root / p) for p in (*v.identity_files, *v.kind_files.get(kind, ()))}
+    if kind in v.custom:
+        return {**out, "build_arm": v.custom[kind].arm, **v.custom[kind].conditions(root)}
     if v.is_build(kind):
         out["digests_sha256"] = SE.sha256_file(root / "configs/stages/stage-1/depth_merge/depth_init_tensor_digests.json")
         if v.build_kinds[kind] == MIX_ARM:
@@ -306,6 +331,8 @@ def evidence_bound_gib(kind: str, v: Variant) -> float:
     """What a session brings back to the dev box at most (its evidence, the pull archive and the teardown archive),
     from SOB1's measured sessions (321-348 MB of evidence for two seeds and four sets) with a factor of 3; the weights
     stay on the relay."""
+    if kind in v.custom:
+        return float(v.custom[kind].evidence_bound_gib)
     return 0.5 if v.is_build(kind) else 1.5
 
 
@@ -483,8 +510,20 @@ def relay_room(v: Variant, kind: str, arm: str | None, evidence: dict, *,
     tok = Path(os.path.expanduser("~/.cache/huggingface/token"))
     if not tok.is_file():
         return False, "no hub token on the dev box to ask the relay"
+    if kind in v.custom:
+        need = int(v.custom[kind].relay_need_bytes)
+        evidence["relay_need"] = {"need_bytes": need}
+        if need <= 0:
+            return True, "the session adds nothing to the relay (its evidence comes to the dev box)"
+        res = would_accept(MAIN_RELAY, SL.chunks(need), tok.read_text().strip())
+        evidence["relay_room"] = str(res)
+        return res.accepted, f"the relay would accept the session's {need / GIB:.2f} GiB: {res}"
     sizes = checkpoint_bytes(arm=None if v.is_build(kind) else v.arm_of(kind, arm))
-    if v.is_build(kind) and v.build_kinds[kind] == MIX_ARM:
+    if kind in v.custom:
+        doc["build_arm"] = v.custom[kind].arm
+        unfinished.update(v.custom[kind].completion(out) if out.is_dir() else {"evidence": f"no secured evidence at {out}"})
+        doc["report"] = str(out / "report.json")
+    elif v.is_build(kind) and v.build_kinds[kind] == MIX_ARM:
         from stages.depth_merge import mix_driver as MX
         need = MX.relay_need()
         evidence["relay_need"] = need
@@ -543,7 +582,12 @@ def command(v: Variant, launch, kind: str, arm: str | None, ctx, plan) -> str:
     py = (f"cd {SE.POD_REPO} && HF_HUB_OFFLINE=1 PYTHONPATH={SE.POD_REPO}/src:{SE.POD_REPO}/scripts:"
           f"{SE.POD_REPO}/scripts/stages/stage-1:{SE.POD_REPO}/scripts/stages/stage-0/calibration_volume "
           "/opt/train/bin/python")
-    if v.is_build(kind):
+    if kind in v.custom:
+        ck = v.custom[kind]
+        work = f"/workspace/{v.session_kind}_work"
+        cmd = (f"{ck.driver} --run-id {shlex.quote(ctx.args.run_id)} --out {ev} --work {work} --status {status} "
+               f"--device cuda {resume}")
+    elif v.is_build(kind):
         from stages.depth_merge import build_driver as BD
         b_arm = v.build_kinds[kind]
         work = f"{DC.pod_root('depth_merge')}/build_work" + ("" if b_arm == "depth_merge" else f"_{b_arm}")
@@ -610,7 +654,12 @@ def launch_spec(v: Variant, authorization: type, kind: str, minutes: float = 0.0
 
     def asset(path: str) -> LocalAsset:
         return LocalAsset(repo_path=path, dest_name=Path(path).name, install_to=str(Path(path).parent))
-    if v.is_build(kind):
+    disk_gb, teacher = 150, (d["teacher"]["model"], d["teacher"]["revision"])
+    if kind in v.custom:
+        ck = v.custom[kind]
+        assets, relay, driver, desc = tuple(asset(a) for a in ck.local_assets), (), ck.driver, ck.description
+        disk_gb, teacher = int(ck.disk_gb), tuple(ck.teacher)
+    elif v.is_build(kind):
         assets = (asset("artifacts/stages/stage-2/teacher_modes/calibration_v3"),
                   asset("artifacts/stages/stage-2/teacher_modes/state_eval_hybrid_v3"))
         relay, driver = (), DRIVERS["build"]
@@ -630,8 +679,8 @@ def launch_spec(v: Variant, authorization: type, kind: str, minutes: float = 0.0
                         DRIVERS["train"])
     relay += resume_input(v, resume_from)
     launch = SE.Launch(
-        session_kind=v.session_kind, authorization=authorization, teacher_model=d["teacher"]["model"],
-        teacher_revision=d["teacher"]["revision"], kind=kind, local_assets=assets, disk_gb=150, relay_inputs=relay,
+        session_kind=v.session_kind, authorization=authorization, teacher_model=teacher[0],
+        teacher_revision=teacher[1], kind=kind, local_assets=assets, disk_gb=disk_gb, relay_inputs=relay,
         driver=driver, extra_prechecks=gates(v, arm),
         validation_minutes=float(minutes or driver_minutes(v, kind, arm)), setup_minutes=25.0,
         contingency_fraction=0.05, description=desc, artifact_spec=v.artifact_spec,
@@ -656,7 +705,11 @@ def completion(v: Variant, kind: str, arm: str | None, run_id: str, scr: Path, *
     unfinished: dict = {}
     doc: dict = {"schema": "aadistill.dmr1.session_completion/v1", "run_id": run_id, "kind": kind, "arm": arm,
                  "scr": str(scr)}
-    if v.is_build(kind) and v.build_kinds[kind] == MIX_ARM:
+    if kind in v.custom:
+        doc["build_arm"] = v.custom[kind].arm
+        unfinished.update(v.custom[kind].completion(out) if out.is_dir() else {"evidence": f"no secured evidence at {out}"})
+        doc["report"] = str(out / "report.json")
+    elif v.is_build(kind) and v.build_kinds[kind] == MIX_ARM:
         from stages.depth_merge import mix_driver as MX
         doc["build_arm"] = MIX_ARM
         unfinished.update(MX.completion_problems(out))

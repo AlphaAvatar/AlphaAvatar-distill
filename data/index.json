@@ -11,6 +11,13 @@
    "logs": "logs/stages/stage-0"
   },
   {
+   "logical_id": "stage-1",
+   "kind": "stage",
+   "stage_id": "1",
+   "data": "data/stages/stage-1",
+   "logs": "logs/stages/stage-1"
+  },
+  {
    "logical_id": "stage-2",
    "kind": "stage",
    "stage_id": "2",
@@ -34,6 +41,18 @@
    "configs": "configs/stages/stage-0/calibration_volume",
    "data": "data/stages/stage-0/calibration_volume",
    "docs": "docs/stages/stage-0/calibration_volume",
+   "live_state": null
+  },
+  {
+   "logical_id": "depth_reasoning_importance",
+   "kind": "experiment",
+   "stage_id": "1",
+   "scripts": "scripts/stages/stage-1/depth_reasoning_importance",
+   "logs": "logs/stages/stage-1/depth_reasoning_importance",
+   "artifacts": null,
+   "configs": "configs/stages/stage-1/depth_reasoning_importance",
+   "data": "data/stages/stage-1/depth_reasoning_importance",
+   "docs": "docs/stages/stage-1/depth_reasoning_importance",
    "live_state": null
   },
   {

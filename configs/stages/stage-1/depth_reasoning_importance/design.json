@@ -1,0 +1,155 @@
+{
+ "schema": "aadistill.stage1.depth_reasoning_importance.design/v1",
+ "study_id": "P1-DRI",
+ "experiment": "depth_reasoning_importance",
+ "stage": 1,
+ "recorded_utc": "2026-12-02",
+ "status": "REGISTERED before any measurement (the maintainer's brief of 2026-12-02, P1); every rule below is fixed before the GPU session and is not changed after its results",
+ "branch": "research/reasoning-inheritance",
+ "authorizes": "nothing",
+ "question": "Does a cheap first-order gradient estimate of each block's reasoning importance, read on the full teacher, rank the 36 blocks by the decision damage their REAL single-block removal causes, well enough that keeping only the K lowest-scored blocks as removal candidates (K = 4, 6, 8) would rarely miss the truly least damaging one?",
+ "levels": {
+  "tested_here": "whether the gradient estimate predicts the REAL single-block deletion damage on the full teacher",
+  "not_tested_here": [
+   "whether it supports a multi-round structure selection (the 36 -> 16 greedy search): a single round on the full teacher is one observation, not a search success rate",
+   "whether it predicts reasoning correctness after Stage-3 recovery"
+  ]
+ },
+ "teacher": {
+  "model": "Qwen/Qwen3-4B",
+  "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "n_blocks": 36,
+  "dtype": "bfloat16",
+  "attention": "sdpa"
+ },
+ "data": {
+  "version": "p1_probes@v1",
+  "generator": "scripts/stages/stage-1/depth_reasoning_importance/probes.py",
+  "builder": "scripts/stages/stage-1/depth_reasoning_importance/build_data.py",
+  "dir": "data/stages/stage-1/depth_reasoning_importance/p1_probes_v1",
+  "seed": 20261202,
+  "problems_per_family": 64,
+  "sets": {
+   "measurement": {
+    "families": [
+     "ded_implication@v1",
+     "ind_affine@v1",
+     "comp_seqops@v1",
+     "ana_letters@v1"
+    ],
+    "problems": 256,
+    "prompts": 512
+   },
+   "validation": {
+    "families": [
+     "ded_ordering@v1",
+     "ind_listmap@v1",
+     "comp_functions@v1",
+     "ana_objects@v1"
+    ],
+    "problems": 256,
+    "prompts": 512
+   }
+  },
+  "separation": "the validation set uses a DIFFERENT template / rule family for each reasoning type (not random instances of the measurement templates)",
+  "orders": "each problem is rendered twice, correct candidate at A and at B; the two orders are one statistical group and are read in different passes",
+  "isolation": "no prompt key shared with eval-set-1's held-out units (shared.eval_sets.require_disjoint); word 8-gram overlap with eval-set-1, the calibration profiles and the state-evaluation suite reported; eval-set-1 is not used to build, debug or tune anything here",
+  "scope": "static reasoning probes only (four types); interactive adaptation and planning are not measured and not in any score; the results are not a measurement of fluid reasoning as a whole"
+ },
+ "prompt_protocol": {
+  "mode": "non-thinking (enable_thinking=False): a DIRECT-DECISION PROXY -- the first answer token after the template's empty think block, never the thinking mode's reasoning",
+  "template": "the teacher's own chat template (tokenizer_config.json at the revision above), one user turn, add_generation_prompt=True",
+  "decision_position": "the item's last token; the next-token distribution read there decides between the label tokens 'A' and 'B' (one token each)",
+  "no_answer_in_input": "no item carries its answer token: a later item in a packed row never sees an earlier item's answer"
+ },
+ "forward_context": {
+  "attention": "causal_continuous_positions_v1",
+  "materialization": "prefix_restart_v1",
+  "packing": "sequential_truncate_v1",
+  "sequence_length": 8192,
+  "shuffle": "sha256_keyed_v1",
+  "shuffle_seed": 20261105,
+  "truncate": true
+ },
+ "forward_context_note": "Stage 1's rule (AGENTS.md P19), the core ForwardContext, one frozen materialization per (set, pass) read by the teacher, the gradient pass, every deletion and every scaled update alike; one packed sequence per forward (no padding)",
+ "metric": {
+  "margin": "m(c) = logit(r+) - logit(r-) of the next-token distribution at the decision position, in float32 from bfloat16 logits (= log P(r+) - log P(r-): one token each, same position)",
+  "gradient_importance": "I_grad(c, l) = sum over the positions t <= the decision position of the decision's packed row of < d m(c) / d h_{l+1}(t), h_{l+1}(t) - h_l(t) >, h_{l+1} the OUTPUT residual state of block l (aadistill.initialization.statistics.layer_importance.gradient_importance): one forward per packed row, one backward per decision, all blocks at once; gradients in bfloat16 from autograd, the inner product in float32, sums in float64",
+  "actual_damage": "I_actual(c, l) = m_T(c) - m_{T without l}(c): block l bypassed (contribution.bypassed_blocks, the DEPTH operator's own bypass), the other 35 blocks run on the bypassed stream, one block at a time, nothing accumulated",
+  "sign": "positive = removing the block is predicted (or measured) to LOWER the margin; near zero = little effect; negative = removal raises the margin, which is NOT read as the block being harmful",
+  "group": "a problem: the mean of its two orders",
+  "dimension_value": "the mean over a dimension's 64 groups",
+  "primary_aggregate": "the unweighted mean over the four dimensions (equal dimension weight), for I_grad and I_actual alike; each dimension also reported on its own",
+  "ranking": "removal candidates ordered by SIGNED I_grad ascending (ties to the lower block index); absolute values, variances and quantiles are diagnostics only",
+  "candidate_sets": {
+   "K": [
+    4,
+    6,
+    8
+   ],
+   "C_K": "the K blocks with the lowest primary I_grad"
+  },
+  "regret": "Regret_K = min over C_K of primary I_actual - min over all 36 blocks of primary I_actual (0 = the truly least damaging block is in C_K)",
+  "top_k_report": "whether C_K holds the truly least damaging block; how many of the K truly least damaging blocks C_K holds; the gradient rank of the truly least damaging block; Regret_K",
+  "correlations": "Spearman's rho and Kendall's tau-b between primary I_grad and primary I_actual over the 36 blocks; sign agreement (fraction of blocks with the same sign); per dimension; per pass",
+  "uncertainty": "bootstrap over problem groups, resampled with replacement WITHIN each dimension (both orders of a problem move together; I_grad and I_actual from the same resample), B = 2000, seed 20261202, percentile 95% intervals for rho, tau, the sign agreement, Regret_K and the frequency with which C_K holds the resample's least damaging block",
+  "sets": "the MEASUREMENT set is the primary analysis; the VALIDATION set (other template families) is analysed by the same code as an independent replication, and the measurement set's C_K is also scored against the validation set's I_actual",
+  "teacher_correct_subset": "groups the teacher answers correctly in BOTH orders (m > 0 twice), reported beside the full set, never instead of it",
+  "teacher_behaviour": "per type: prompt-level accuracy (m > 0), group-level accuracy (both orders), the margin distribution, P(A) + P(B) and the rate at which the teacher's top-1 token is one of the two labels",
+  "bootstrap_B": 2000,
+  "bootstrap_seed": 20261202
+ },
+ "comparisons": {
+  "block_influence": "BI_l = 1 - mean cos(h_l, h_{l+1}) over every non-padding position of the probe rows (same data, same forward)",
+  "update_norm": "mean ||h_{l+1} - h_l|| / mean ||h_l|| over the same positions",
+  "decision_kl": "mean KL(teacher || teacher without l) of the full next-token distribution (T = 1, float32) at the decision positions, from the deletion runs (same data)",
+  "historical_depth_kl": "the DEPTH operator's round-1 single-block KL scores on calib.hybrid_d4_base@v2 (SOB1 depth_only build record, search_rounds[0]: depth.causal_kl_greedy_v1, Top-200 + tail, the calibration's supervised positions): OTHER data and another metric, compared by RANK only",
+  "use": "measurement and diagnosis only: no weighted combination of metrics, no search"
+ },
+ "taylor_check": {
+  "what": "the block's residual update scaled to 1 - eps (aadistill.initialization.statistics.layer_importance.scaled_block_update) on the measurement set, every block, at each eps listed; with eps = 1 (the deletion) it traces how far the first-order estimate holds as the perturbation grows",
+  "purpose": "an implementation and linearity check of the gradient; never a substitute for the real deletion",
+  "eps": [
+   0.1,
+   0.5
+  ]
+ },
+ "repeatability_checks": [
+  "the teacher's no-grad forward of the first row of every pass run twice: identical margins",
+  "the gradient pass's own margins against the no-grad forward's (the traced forward must not move them)",
+  "the first row's gradient pass run twice: the largest difference in I_grad recorded (bfloat16 SDPA backward may not be bitwise repeatable)",
+  "block 0's bypass against the scaled update at alpha = 0 on one row: identical margins",
+  "the adapter path's decision logits against the model's own logits on one row"
+ ],
+ "execution": {
+  "gpu": "one NVIDIA L40S (48 GB), container disk, no network volume",
+  "batch": "one packed sequence per forward",
+  "teacher_frozen": "requires_grad False on every parameter, eval mode, no optimizer; only the first block's input is a grad-requiring leaf during the gradient pass",
+  "order": [
+   "teacher",
+   "grad:measurement",
+   "grad:validation",
+   "delete:0..35",
+   "scale:eps x block"
+  ],
+  "persistence": "each unit (the teacher pass, each set's gradient pass, each block's deletion, each (block, eps) scale) is written under out/records/units/ the moment it completes and pulled to the dev box on every poll; a later attempt resumes from the secured records (their identity re-checked), never re-measuring a valid unit and never regenerating the data"
+ },
+ "not_this_round": [
+  "the 36 -> 16 greedy depth search",
+  "recovery training",
+  "a second seed",
+  "V1 / V2 / V3",
+  "Stage 6",
+  "a multi-metric weighted search"
+ ],
+ "budget": {
+  "rule": "the maintainer's brief of 2026-12-02: every GPU attempt of P1's measurement together <= $8.00, a $1.00 teardown reserve beside it, within the $1,210.00 project cap; no top-up, no raise, no closed grant's remainder",
+  "grant": "logs/stages/stage-1/depth_reasoning_importance/budget/approvals/p1_dri_measure_grant.json"
+ },
+ "data_identity": {
+  "manifest.json": "6f9a443aec8d6d4c8b21a9d734177121e057470c2c5edca596fb061b8a23a8c6",
+  "items.jsonl": "353a006447394c09ca4dea112e66fc4e9951dcfcb794089d6925332ea91f1751",
+  "problems.jsonl": "0651972700cb9f7bee068ae21b9d1b94ee4b46164e319d20221c0f85ae831d84",
+  "_note": "the sha256 of each frozen data file (build_data.py write, before any measurement); the driver refuses any other bytes"
+ }
+}

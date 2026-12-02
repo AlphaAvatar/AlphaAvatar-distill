@@ -1,0 +1,29 @@
+{
+ "spec": "aadistill.artifact_spec/v1",
+ "session": "stage1_depth_reasoning_importance",
+ "note": "One spec for success and failure; every entry may match nothing (P8.2.1: preserved when they exist, never demanded). Finished unit records leave the pod on every poll (reasoning_inheritance.launch.secure_incremental); no weight is produced. This archive is the teardown's last copy of the evidence directory.",
+ "patterns_are_relative_to": "the collector's --root, <checkout>/artifacts",
+ "entries": [
+  {
+   "artifact_class": "driver_report",
+   "pattern": "audit/stage1_depth_reasoning_importance/*/report.json",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
+  },
+  {
+   "artifact_class": "driver_error",
+   "pattern": "audit/stage1_depth_reasoning_importance/*/error.json",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
+  },
+  {
+   "artifact_class": "unit_records",
+   "pattern": "audit/stage1_depth_reasoning_importance/*/records/units/*.json",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
+  }
+ ]
+}

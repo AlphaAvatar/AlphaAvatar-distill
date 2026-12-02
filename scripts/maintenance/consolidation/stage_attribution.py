@@ -1880,6 +1880,41 @@ STAGE_1 = [
             "(AGENTS.md 4.3), from the teacher before any recovery -- not a Stage-5 model (4.8); the Stage-3 "
             "recovery (execution stage stage3_recovery) and eval-set-1 are its fixed instruments."),
     ),
+    dict(
+        id="depth_reasoning_importance",
+        kind="experiment",
+        stage_id="1",
+        status=("REGISTERED 2026-12-02 (P1, the maintainer's brief of 2026-12-02): probe data built and frozen, the "
+                "measurement granted ($8.00 cumulative + $1.00 reserve); the 36 -> 16 search and any training are "
+                "not part of it"),
+        title="Depth reasoning importance (P1): a gradient estimate of each block's decision importance against its "
+              "real single-block deletion",
+        question=("Does a first-order gradient estimate of each teacher block's reasoning-decision importance rank "
+                  "the blocks by the damage their real single-block removal causes, well enough to keep only the K "
+                  "lowest-scored blocks as removal candidates?"),
+        canonical_config="configs/stages/stage-1/depth_reasoning_importance/design.json",
+        evidence=[
+            E("configs/stages/stage-1/depth_reasoning_importance/design.json",
+              "the registered protocol: data, prompt protocol, packing, the gradient and deletion definitions, the "
+              "aggregation, the ranking, K, the bootstrap, the comparisons, the Taylor check",
+              field="authorizes", equals="nothing"),
+            E("data/stages/stage-1/depth_reasoning_importance/p1_probes_v1/manifest.json",
+              "the frozen probe data: 512 verified problems (4 types x 2 template families x 64), 1,024 prompts, "
+              "their packing and isolation checks",
+              field="schema", equals="aadistill.stage1.depth_reasoning_importance.probe_data/v1"),
+            E("logs/stages/stage-1/depth_reasoning_importance/plans/proposal_p1_dri_measure.json",
+              "the measurement session's proposal", field="kind", equals="p1_dri_measure"),
+        ],
+        external_material=[
+            "docs/stages/stage-1/depth_reasoning_importance/README.md -- the design for review",
+        ],
+        decisions=["the maintainer's brief of 2026-12-02 (P1: gradient-based reasoning importance for depth "
+                   "selection; measurement only, $8.00 + $1.00)"],
+        canonical_log_destination="logs/stages/stage-1/depth_reasoning_importance",
+        classification_reason=(
+            "Stage 1 by subject: which teacher blocks a depth-compressed initialization keeps (AGENTS.md 4.3); "
+            "measured on the full teacher, no student is built or trained."),
+    ),
 ]
 
 #: ---------------------------------------------------------------------------

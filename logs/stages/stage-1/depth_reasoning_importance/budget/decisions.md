@@ -1,0 +1,38 @@
+# P1 (depth reasoning importance) -- budget and protocol decisions
+
+## 2026-12-02 (UTC) — P1 registered; its measurement granted ($8.00 over every attempt + $1.00 reserve); no search, no training
+
+- Context: the maintainer's brief of 2026-12-02 (P1, "Gradient-based Reasoning Importance for Depth Selection"):
+  「本轮只做单层重要性测量，不直接完成 36→16 的 20 轮搜索」; 「本次只批准测量，不批准恢复训练。在现有项目总上限
+  $1,210.00 内 … 所有 GPU 测量 attempts 累计执行上限 $8.00；额外 $1.00 资源关闭预留；不充值，不提高项目总上限，
+  不复用已关闭实验的作废余款」; 「可以在这个范围内签发仅限本次 P1 测量的独立授权，并直接完成必要 GPU 实验。优先 L40S。」
+- Decision:
+  - Experiment `depth_reasoning_importance` (study P1-DRI), protocol registered BEFORE any measurement in
+    `configs/stages/stage-1/depth_reasoning_importance/design.json`: the margin, the gradient importance at each
+    block's output residual state, the real single-block deletion, the problem / type / equal-type aggregation,
+    signed ascending ranking, K = 4 / 6 / 8, Regret_K, Spearman / Kendall tau-b / sign agreement, the bootstrap over
+    problems within type (B = 2000, seed 20261202), the validation set as an independent replication, the
+    teacher-correct subset beside the full set, the comparisons (Block Influence, update norm, decision KL, the
+    historical DEPTH KL by rank) and the scaled-update check (eps 0.1 and 0.5).
+  - Data `p1_probes@v1` built and frozen at $0 (`data/stages/stage-1/depth_reasoning_importance/p1_probes_v1/`,
+    pinned by sha256 in the design): 4 static types x 2 template families (measurement / validation) x 64 verified
+    problems, each in two orders; the teacher's non-thinking template (a direct-decision proxy); Stage 1's packing
+    (8,192 tokens, seed 20261105), a problem's two orders in different passes, no answer token in any input. The
+    first build's validation list template shared one word 8-gram ("turns each input list into an output list.")
+    with one item of the state-evaluation suite; it was reworded before any measurement and the isolation check now
+    attributes every shared 8-gram to its source (none remain).
+  - Kind `p1_dri_measure` on DMR1's session mechanism (`stages.depth_merge.session.CustomKind`), launcher
+    `scripts/stages/stage-1/depth_reasoning_importance/launch.py`, funded by its own grant
+    `budget/approvals/p1_dri_measure_grant.json` from `plans/proposal_p1_dri_measure.json`: ceiling $8.00 over every
+    attempt, per-session hard cap $4.00, teardown reserve $1.00 outside it; expected $1.50; one L40S, no volume.
+  - Fits: the live position 2026-12-02T20:01Z -- committed $1,192.0219 (three sessions' tails still unposted, counted),
+    $17.9781 left under the $1,210.00 cap, balance $17.9908, no pod, no volume; $8.00 + $1.00 = $9.00 fits both.
+  - NOT granted: the 36 -> 16 search, recovery training, a second seed, V1 / V2 / V3, Stage 6.
+- Alternatives considered: a whole-graph backward per decision (~38 GB of activations at 8,192 tokens on top of the
+  8 GB teacher: over the L40S; replaced by the reverse sweep, the same chain rule and compute, checked equal on CPU);
+  shorter sequences to save memory (would change the packing, a scientific term; refused); the decision read with the
+  answer token in the packed input (a later item would see an earlier item's answer; refused).
+- Risks: the non-thinking direct decision is a proxy, not the thinking mode's reasoning; a single deletion round on
+  the full teacher says nothing yet about a 20-round search or about recovery; the bf16 SDPA backward may not be
+  bitwise repeatable (measured in the session).
+- Revisit when: the measurement is reported and reviewed.

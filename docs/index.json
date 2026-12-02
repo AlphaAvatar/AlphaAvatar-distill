@@ -85,6 +85,42 @@
    "live_state": null
   },
   {
+   "logical_id": "depth_merge",
+   "kind": "experiment",
+   "stage_id": "1",
+   "scripts": "scripts/stages/stage-1/depth_merge",
+   "logs": "logs/stages/stage-1/depth_merge",
+   "artifacts": null,
+   "configs": "configs/stages/stage-1/depth_merge",
+   "data": null,
+   "docs": "docs/stages/stage-1/depth_merge",
+   "live_state": null
+  },
+  {
+   "logical_id": "depth_recurrence",
+   "kind": "experiment",
+   "stage_id": "1",
+   "scripts": "scripts/stages/stage-1/depth_recurrence",
+   "logs": "logs/stages/stage-1/depth_recurrence",
+   "artifacts": null,
+   "configs": "configs/stages/stage-1/depth_recurrence",
+   "data": null,
+   "docs": "docs/stages/stage-1/depth_recurrence",
+   "live_state": null
+  },
+  {
+   "logical_id": "depth_reasoning_importance",
+   "kind": "experiment",
+   "stage_id": "1",
+   "scripts": "scripts/stages/stage-1/depth_reasoning_importance",
+   "logs": "logs/stages/stage-1/depth_reasoning_importance",
+   "artifacts": null,
+   "configs": "configs/stages/stage-1/depth_reasoning_importance",
+   "data": "data/stages/stage-1/depth_reasoning_importance",
+   "docs": "docs/stages/stage-1/depth_reasoning_importance",
+   "live_state": null
+  },
+  {
    "logical_id": "reasoning_data",
    "kind": "experiment",
    "stage_id": "2",
