@@ -64,9 +64,19 @@ no watcher is left.
   - Every registered step was in use. Repair: the gradients' host offload between micro-batches
     (`AADISTILL_GRAD_HOST_OFFLOAD=1`, `aadistill.training.train.GradHostOffload`). The first micro-batch's
     gradients wait in pinned host memory during the second micro-batch, then are added back: `g_2 + g_1` instead of
-    `g_1 + g_2`, one commutative IEEE-754 addition, so losses, gradients, clip and update are identical bit for bit
-    (`tests/training/test_train.py :: test_the_gradient_host_offload_changes_no_number`; a mutation that drops the
-    add-back fails it).
+    `g_1 + g_2`, one commutative IEEE-754 addition, so the update rule, the loss, the data order and the training
+    protocol are unchanged.
+  - What was verified, and what was not (scope corrected 2026-12-02; the earlier wording here said the GPU
+    numbers were "identical bit for bit", which no evidence supports):
+    - checked: on CPU, a small recurrent student under Top-K KD, bf16 autocast and gradient checkpointing, two
+      micro-batches, 6 steps: losses, gradient norms and weights equal bit for bit with and without the offload
+      (`tests/training/test_train.py :: test_the_gradient_host_offload_changes_no_number`; a mutation that drops
+      the add-back fails it);
+    - not checked: any controlled GPU comparison. The trainer does not enable deterministic CUDA algorithms, so
+      even two runs without the offload are not expected to match bit for bit;
+    - observed on GPU: attempt 3's rerun of steps 6,625-7,480 (offload on, another pod) did NOT reproduce attempt
+      2's logged values bit for bit (next bullet). The cause (kernel nondeterminism, the new pod, the offload, or
+      a combination) was not isolated, and no GPU time was spent isolating it.
   - It is execution only, outside the unit config and its hash `3c1c39f7…`, so the trainer accepts the save point.
     Recorded in `configs/stages/stage-1/depth_recurrence/execution_depth_loop_split.json`, V2-M's plan `7495d7b9…`
     and the grant's amendment. It is not on the design's registered `on_oom` list; it was adopted as an engineering
@@ -82,9 +92,11 @@ no watcher is left.
   - Model, AdamW state, scheduler, RNG and data position (13,248 packed sequences consumed) came from the save point.
   - Attempt 2's steps 6,625-7,485 were retrained; only attempt 3's copy counts. The train log holds both copies
     and a reader takes the rows after the last `resume_loaded`.
-  - Continuity: the resumed losses match attempt 2's at the same steps to 3-4 significant figures (step 6,630:
-    0.27979 vs 0.27986; grad norm 3.2113 vs 3.2126), and validation CE at 7,272 is 0.593476 vs 0.593443. The
-    differences are CUDA kernel nondeterminism on another pod, not the offload (bitwise on CPU).
+  - Continuity: the resumed run is close to attempt 2 at the same steps but not bit for bit (step 6,630: loss
+    0.279789 vs 0.279856, grad norm 3.2113 vs 3.2126). Over the 86 logged steps 6,630-7,480 the median relative
+    difference is 0.11% for the loss and 0.21% for the gradient norm (largest 0.74% and 21.5%, one step's
+    gradient norm); validation CE at 7,272 is 0.593476 vs 0.593443. What caused the differences was not isolated
+    (see the offload bullet above); the GPU trajectory of attempt 3 is not claimed to be attempt 2's.
 * **Engine validation: reused, not re-run.** Attempt 3 carried M's own PASS from attempt 2 (2026-11-30 20:14Z,
   `evidence/engine_check/engine_check.json`), not D's:
   - loaded at 8,192 (`trained_block_len`), 4 prompts of 384 positions + 64 new tokens;
@@ -256,6 +268,16 @@ differ.)
     pod and no volume. The lag is the bill catching up; nothing is billing.
 * **Live position** (00:16Z; each pod at max(posted, recorded) in the posting window): committed $1,191.34 of the
   $1,210.00 cap, so $18.66 remains; balance $18.67. No top-up was made. The $1.00 reserve was never issued.
+* **Final settlement (2026-12-02 10:06Z, `logs/budget/provider/runpod_billing_v2_2026-12-02T1006Z.json`; the grant's
+  `arms_closed.depth_loop_split.provider_settlement`).** Every row is posted:
+  - per pod billed $0.9764 + $20.2905 + $10.4315 = **$31.6984**, against $31.7008 recorded ($0.0024 under);
+  - the balance fell from $50.37 (2026-11-30 15:36Z, before attempt 1) to $18.6742, a drop of $31.6958;
+  - project (`shared.project_position`): provider-billed $1,191.3253 plus $0.0131 still owed inside the posting
+    window on three V2 pods billed fractions of a cent under their records = committed **$1,191.3384** of $1,210.00,
+    **$18.6616** left. Each pod is counted once from the provider's bill, whatever grant funded it: no run is
+    missing and none is counted under two grants;
+  - 0 pods, 0 volumes, $0/h. The closure was exercised on the real paths at $0: `issue --dry-run` and `launch` for
+    V2-M print `REFUSED at $0` (the arm closed) and write nothing.
 * **A shared accounting fix found at closeout.** The file's top-level grant (V2-D's) counted V2-M's runs in its own
   envelope (−$3.0355 left instead of V2-D's $28.6653 void), because `study_engineering.envelope` filtered by arm
   only for an arm's own grant. Both arms were closed, so nothing was funded or refused wrongly. The top level now
@@ -275,6 +297,17 @@ differ.)
   `/home/ecs-user/aad-artifacts/stage1_depth_recurrence/dmr1_loop_train_20261201_143710/store/out` (139 MB).
   Attempts 1 and 2's records are committed in their own run directories.
 * **Dev box:** 36.24 GiB free.
+* **Located by hash (checked 2026-12-02, read-only).**
+  - final: `evidence/depth_loop_split-s20260726/final.json` and `storage/finals_depth_loop_split.json` name the
+    relay prefix and each file's sha256 (`model.safetensors` `2cfa7bed…`, relay LFS sha256 equal);
+  - evaluations: both modes' `completion.json` (complete, 10 units each) carry each unit's `generations_sha256`;
+    all 20 raw generation files on the dev box hash to those values;
+  - resume source: attempt 2's `savepoints.json` names save point 6,624 (`model.safetensors` `c74f0e04…`,
+    `trainer_state.pt` `ae89e9ce…`, `resume_identity.json` `56de1257…`); attempt 3's report records its restore
+    (15:00:28Z) and its train log the `resume_loaded` event at step 6,624 (13,248 packed sequences consumed). Its
+    bytes were removed after the final's handoff under the two-copy rotation (verified absent 17:49:21Z, recorded
+    in attempt 3's `savepoints.json`); only the final is kept;
+  - retention: `logs/maintenance/inventories/checkpoint_registry.json` and `storage.INVENTORY_RULES` (KEEP).
 
 ### 0M.7 Code changed this round
 
@@ -292,7 +325,7 @@ differ.)
 * **GPU (the paid sessions themselves).** The engine check ran in attempts 1 and 2 (PASS both); attempt 3 resumed
   and reused attempt 2's. Attempt 3's memory probe measured the offload's effect on the real model. No standalone
   GPU canary.
-* **During the repairs** (each an observed failure): the offload's bitwise CPU test; the plan and execution-entry
+* **During the repairs** (each an observed failure): the offload's CPU equality test (CPU only; no GPU comparison); the plan and execution-entry
   tests; the envelope regression (checked against a mutation).
 * **At the end, once:** the DMR1 experiment suites (`depth_merge`, `depth_recurrence`), the trainer's tests and
   `tests/docs`, with `scripts/shared/tests/test_study_engineering.py` and `test_partial_posting.py`: 333 passed,

@@ -244,7 +244,37 @@
    "ceiling_usd": 49.0,
    "void_usd": 17.2992,
    "transferred_to": null,
-   "follow_up": "none: no V3, no second seed and no other experiment is started (the maintainer's 2026-11-30 brief)"
+   "follow_up": "none: no V3, no second seed and no other experiment is started (the maintainer's 2026-11-30 brief)",
+   "provider_settlement": {
+    "utc": "2026-12-02T10:06Z",
+    "snapshot": {
+     "path": "logs/budget/provider/runpod_billing_v2_2026-12-02T1006Z.json",
+     "sha256": "2ae6566bf61c0b4514c38752d66ecfed75b0d0528bbc9ab88ecfdd20a9574b92"
+    },
+    "per_pod_billed_usd": {
+     "dmr1_loop_train_20261130_185329 (zk83m33vi2bhmy)": 0.9764,
+     "dmr1_loop_train_20261130_195548 (jzh2jywf5s1jg1)": 20.2905,
+     "dmr1_loop_train_20261201_143710 (e9060h6gt10fim)": 10.4315
+    },
+    "billed_usd": 31.6984,
+    "recorded_usd": 31.7008,
+    "billed_minus_recorded_usd": -0.0024,
+    "balance_usd": {
+     "before_attempt_1": 50.37,
+     "before_source": "logs/budget/provider/runpod_billing_v2_2026-11-30T1536Z.json :: account (decisions.md 2026-11-30)",
+     "after": 18.6742,
+     "drop": 31.6958
+    },
+    "project": {
+     "committed_usd": 1191.3384,
+     "provider_billed_usd": 1191.3253,
+     "cap_usd": 1210.0,
+     "remaining_usd": 18.6616,
+     "rule": "shared.project_position on this snapshot: provider-billed pods and volumes plus what is still owed on recorded sessions inside the posting window (here $0.0131 on three V2 pods billed a few tenths of a cent under their records); a pod is counted once, from the provider's bill, whatever grant funded it"
+    },
+    "resources": "0 pods, 0 network volumes, spend $0/h (the snapshot's account read)",
+    "status": "SETTLED: every V2-M pod's rows are posted; the unused $17.2992 stays void and is not transferred"
+   }
   }
  },
  "arm_grants": {

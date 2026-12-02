@@ -694,8 +694,9 @@ def test_the_optimizer_foreach_option_is_execution_only(tmp_path, monkeypatch):
 def test_the_gradient_host_offload_changes_no_number(tmp_path, monkeypatch):
     """`AADISTILL_GRAD_HOST_OFFLOAD=1` keeps the earlier micro-batches' gradients in host memory during each later
     micro-batch and nothing else: for a recurrent student (one block's weights in several logical layers, the tied
-    embedding twice) under Top-K KD, bf16 autocast and gradient checkpointing, two micro-batches per step, the losses,
-    gradient norms and weights equal the run without it bit for bit; no gradient is on the device while the second
+    embedding twice) under Top-K KD, bf16 autocast and gradient checkpointing, two micro-batches per step, ON CPU, the
+    losses, gradient norms and weights equal the run without it bit for bit (a CPU check of the arithmetic; nothing
+    here claims a bitwise CUDA trajectory); no gradient is on the device while the second
     micro-batch's forward runs (and one is without the option, so the check can fail); the option is logged at every
     start and in the execution record; any other value refuses."""
     from transformers import Qwen3Config, Qwen3ForCausalLM

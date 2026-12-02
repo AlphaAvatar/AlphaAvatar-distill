@@ -34,7 +34,8 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
   - `dmr1_loop_train_20261130_185329`, $0.9806: out of memory at step 257; the registered step `loss.kd_chunk`
     512 -> 256 adopted;
   - `dmr1_loop_train_20261130_195548`, $20.2887: 7,485 steps, save points to 6,624 verified; out of memory at step
-    7,486; repaired with the gradients' host offload between micro-batches (same numbers bit for bit, execution only);
+    7,486; repaired with the gradients' host offload between micro-batches (same update rule, execution only;
+    bitwise equality checked on CPU only, not on the GPU);
   - `dmr1_loop_train_20261201_143710`, $10.4315, COMPLETE: resumed save point 6,624, steps 6,625-9,701, peak 40.26
     GiB allocated, both modes evaluated, pod gone and provider-confirmed.
 - Static fluid formal core (570 items; descriptive, one seed, not FLOPs-matched, eval-set-1 development-exposed),

@@ -566,12 +566,15 @@ CUDA_ALLOC_CONF_ENV = "PYTORCH_CUDA_ALLOC_CONF"
 #: EXECUTION-ONLY GRADIENT HOST OFFLOAD: ``1`` moves the gradients a step's earlier micro-batches accumulated to host
 #: memory while each later micro-batch runs its forward and backward, and adds them back right after that backward
 #: (`GradHostOffload`). The gradient is then ``g_i + G`` where the in-place accumulation computes ``G + g_i``: one
-#: IEEE-754 addition either way, and addition is commutative, so every gradient, the clip, the update and the losses
-#: are unchanged bit for bit. What changes is only where the accumulated gradients sit while a later micro-batch's
-#: activations are alive: the device no longer holds both, so that forward's peak falls by one copy of the trainable
-#: gradients, for one device-to-host and one host-to-device copy of them per step (pinned host memory on CUDA).
-#: ``0`` or unset: as before. Never in the config or its hash; logged (``execution_options``) and in
-#: `Trainer.execution_record` when set.
+#: IEEE-754 addition either way, and addition is commutative, so the update rule, the loss, the data order and the
+#: training protocol are unchanged. What has been CHECKED is narrower: on CPU, tests/training/test_train.py compares
+#: the two paths for a few steps of a small model and finds losses, gradient norms and weights equal bit for bit.
+#: No bitwise equality is claimed on CUDA: this trainer does not enable deterministic algorithms, and no controlled
+#: GPU comparison of the two paths has been run. What changes by construction is only where the accumulated
+#: gradients sit while a later micro-batch's activations are alive: the device no longer holds both, so that
+#: forward's peak falls by one copy of the trainable gradients, for one device-to-host and one host-to-device copy of
+#: them per step (pinned host memory on CUDA). ``0`` or unset: as before. Never in the config or its hash; logged
+#: (``execution_options``) and in `Trainer.execution_record` when set.
 GRAD_HOST_OFFLOAD_ENV = "AADISTILL_GRAD_HOST_OFFLOAD"
 
 
