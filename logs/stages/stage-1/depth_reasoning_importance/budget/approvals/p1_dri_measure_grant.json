@@ -4,7 +4,7 @@
  "status": "granted",
  "kind": "p1_dri_measure",
  "recorded_utc": "2026-12-02",
- "design_sha256": "be78d8591ed4e0aaad605818d068772e3009de3aba2231a7a768d9926b88edef",
+ "design_sha256": "02b92ba1e209419b2a6adafe4a87af576cafeb6689b0d3bd3cfe57c3ce035b5b",
  "design": "configs/stages/stage-1/depth_reasoning_importance/design.json",
  "scope": "P1's measurement only: the teacher's gradient importance for every block on the frozen probe data (measurement and validation sets), the 36 real single-block deletions, the scaled-update check and the geometry diagnostics; no search, no training, no eval-set-1; every attempt inside one cumulative ceiling",
  "ceiling_usd": 8.0,
@@ -63,7 +63,7 @@
   "balance": "the provider balance must cover the hard cap plus the reserve at issue and at launch; no top-up",
   "teardown_reserve": "$1.00 held outside the ceiling, never issued"
  },
- "decision": "\u300c\u672c\u6b21\u53ea\u6279\u51c6\u6d4b\u91cf\uff0c\u4e0d\u6279\u51c6\u6062\u590d\u8bad\u7ec3\u3002\u5728\u73b0\u6709\u9879\u76ee\u603b\u4e0a\u9650 $1,210.00 \u5185\uff0c\u5efa\u8bae\u4f7f\u7528\u4ee5\u4e0b\u672c\u8f6e\u4e0a\u9650\uff1a\u6240\u6709 GPU \u6d4b\u91cf attempts \u7d2f\u8ba1\u6267\u884c\u4e0a\u9650 $8.00\uff1b\u989d\u5916 $1.00 \u8d44\u6e90\u5173\u95ed\u9884\u7559\uff1b\u4e0d\u5145\u503c\uff0c\u4e0d\u63d0\u9ad8\u9879\u76ee\u603b\u4e0a\u9650\uff0c\u4e0d\u590d\u7528\u5df2\u5173\u95ed\u5b9e\u9a8c\u7684\u4f5c\u5e9f\u4f59\u6b3e\u3002\u300d\u300c\u53ef\u4ee5\u5728\u8fd9\u4e2a\u8303\u56f4\u5185\u7b7e\u53d1\u4ec5\u9650\u672c\u6b21 P1 \u6d4b\u91cf\u7684\u72ec\u7acb\u6388\u6743\uff0c\u5e76\u76f4\u63a5\u5b8c\u6210\u5fc5\u8981 GPU \u5b9e\u9a8c\u3002\u4f18\u5148 L40S\u3002\u300d",
+ "decision": "「本次只批准测量，不批准恢复训练。在现有项目总上限 $1,210.00 内，建议使用以下本轮上限：所有 GPU 测量 attempts 累计执行上限 $8.00；额外 $1.00 资源关闭预留；不充值，不提高项目总上限，不复用已关闭实验的作废余款。」「可以在这个范围内签发仅限本次 P1 测量的独立授权，并直接完成必要 GPU 实验。优先 L40S。」",
  "granted_by": "maintainer (brief of 2026-12-02, P1)",
  "project_cap_before_usd": 1210.0,
  "authorizes": "P1-DRI's phase only (scope): its session kinds ['p1_dri_measure'], inside ceiling_usd cumulatively, per_session_hard_cap_usd per session and the project cap; one-use artifacts from `issue`; no other study and no follow-up",
@@ -72,6 +72,24 @@
   "path": "logs/stages/stage-1/depth_reasoning_importance/plans/proposal_p1_dri_measure.json",
   "sha256": "386d560f1e7786fe22d51d5c1d204c11b9431a11f9eb5637e88aede9f4367d4f"
  },
- "study_identity_sha256": "6a717fa06ba5b8a3ff2f82e44c07e74fadbf5b5a80d043d7cdf84ed8b2558d97",
- "granted_at_commit": "e59f0f0461ea6e587da4e9e30c7a8327ee1a6d7b"
+ "study_identity_sha256": "1d5cdf8e3f4b91fd5f8249f399f44c44dc190585a9e0b18a8f1ff23b2b4fd25f",
+ "granted_at_commit": "e59f0f0461ea6e587da4e9e30c7a8327ee1a6d7b",
+ "amendments": [
+  {
+   "utc": "2026-12-02T21:06:09+00:00",
+   "by": "the agent, inside the grant, under the maintainer's brief of 2026-12-02 (P1): 「如果数据格式与连续 packing 不兼容，应修正数据物化或评分位置定义，而不是隐式改变因果注意力协议」 and 「正常工程失败应在已授权范围内自主修复」",
+   "why": "design amendment 1 (design.json :: amendments[0]): attempt 3's teacher unit showed the registered readout invalid (top-1 '</think>' for 899 of 1,024 decisions, P(A)+P(B) 0.017) before any importance measurement; the items became complete turns read after the answer prefix (data p1_probes_v2, problems byte-identical) and a readout gate was registered. The study identity binds the design, so the grant is rebound to it",
+   "changed": {
+    "study_identity_sha256": [
+     "6a717fa06ba5b8a3ff2f82e44c07e74fadbf5b5a80d043d7cdf84ed8b2558d97",
+     "1d5cdf8e3f4b91fd5f8249f399f44c44dc190585a9e0b18a8f1ff23b2b4fd25f"
+    ],
+    "design_sha256": [
+     "be78d8591ed4e0aaad605818d068772e3009de3aba2231a7a768d9926b88edef",
+     "02b92ba1e209419b2a6adafe4a87af576cafeb6689b0d3bd3cfe57c3ce035b5b"
+    ]
+   },
+   "unchanged": "the kind, the scope (P1's measurement only), the $8.00 ceiling over every attempt (attempts 1-3's $0.8196 counted), the $4.00 per-session cap, the $1.00 teardown reserve, the hardware, the project cap"
+  }
+ ]
 }

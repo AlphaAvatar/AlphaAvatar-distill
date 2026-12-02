@@ -99,3 +99,7 @@
   each pass) -- in-context examples of the format and of solved problems; it is the same for the teacher, the gradient
   and every deletion (one frozen materialization), and the diagnostic reports its effect on the A/B preference.
 - Money: the kind's envelope $8.00 - ($0.153 + $0.4856 + $0.181) = $7.1804 left; attempt 4's cap stays $4.00.
+- Grant rebound (2026-12-02): the issuer refused attempt 4 at $0 because the grant named the pre-amendment study
+  identity (6a717fa0... vs 1d5cdf8e...); `p1_dri_measure_grant.json :: amendments[0]` records the rebinding (study
+  identity and design sha256, old -> new), as DMR1 V2-D's grant did on 2026-11-29. Ceiling, caps, reserve and scope
+  unchanged.
