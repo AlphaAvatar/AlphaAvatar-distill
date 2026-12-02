@@ -1,0 +1,514 @@
+{
+ "schema": "aadistill.stage1.depth_merge_mix.selection_result/v1",
+ "arm": "depth_merge_mix",
+ "name": "V1-mix",
+ "run": "dmr1_mix_select_20261202_115213",
+ "design": {
+  "path": "configs/stages/stage-1/depth_merge/mix_design.json",
+  "sha256": "2ac4bb0225a10ac45f6b42b942c644b95309228eba04beb54251a00566261a7e"
+ },
+ "outcome": "NO NEW INITIALIZATION: every one of the nine spans kept Keep; the final is D tensor for tensor (identity 53a1633e86e9e37a = D's)",
+ "final_equals_D": true,
+ "spans": [
+  {
+   "span": [
+    1,
+    2,
+    3
+   ],
+   "student_block": 1,
+   "local_block_update": {
+    "Keep": {
+     "normalized_error": 0.5944856887526738,
+     "norm_ratio": 0.4326436282655098,
+     "cosine": 0.6849688538141824
+    },
+    "Alpha": {
+     "normalized_error": 0.8036499626950078,
+     "norm_ratio": 0.7268889390560754,
+     "cosine": 0.4985063935407821
+    },
+    "Delta": {
+     "normalized_error": 386.14601368937616,
+     "norm_ratio": 19.59433527273341,
+     "cosine": -0.03082622840419732
+    }
+   },
+   "whole_model_kl": {
+    "Keep": 3.455808086613753,
+    "Alpha": 4.109975310899989,
+    "Delta": 12.738503368488471
+   },
+   "decision": "Keep",
+   "within_tolerance": [
+    "Keep"
+   ],
+   "kl_before": 3.455808086613753,
+   "kl_after": 3.455808086613753,
+   "keep_rescore_minus_accepted": null,
+   "weight_sources": {
+    "Keep": "teacher block 1",
+    "Alpha": "M-act of teacher blocks [1, 2, 3]",
+    "Delta": "theta_1 + sum over [2, 3] of (theta_i - theta_1)"
+   }
+  },
+  {
+   "span": [
+    7,
+    8,
+    9
+   ],
+   "student_block": 5,
+   "local_block_update": {
+    "Keep": {
+     "normalized_error": 0.7407034822549631,
+     "norm_ratio": 0.5991307487772309,
+     "cosine": 0.5159593069936745
+    },
+    "Alpha": {
+     "normalized_error": 0.8689887609566449,
+     "norm_ratio": 0.26993411516103766,
+     "cosine": 0.37763967968535456
+    },
+    "Delta": {
+     "normalized_error": 21.896512989416067,
+     "norm_ratio": 4.62887140396796,
+     "cosine": 0.05724262339649298
+    }
+   },
+   "whole_model_kl": {
+    "Keep": 3.455808086613753,
+    "Alpha": 3.9662557342679796,
+    "Delta": 11.231394726480628
+   },
+   "decision": "Keep",
+   "within_tolerance": [
+    "Keep"
+   ],
+   "kl_before": 3.455808086613753,
+   "kl_after": 3.455808086613753,
+   "keep_rescore_minus_accepted": 0.0,
+   "weight_sources": {
+    "Keep": "teacher block 7",
+    "Alpha": "M-act of teacher blocks [7, 8, 9]",
+    "Delta": "theta_7 + sum over [8, 9] of (theta_i - theta_7)"
+   }
+  },
+  {
+   "span": [
+    10,
+    11
+   ],
+   "student_block": 6,
+   "local_block_update": {
+    "Keep": {
+     "normalized_error": 0.545875217048581,
+     "norm_ratio": 0.7872651600282815,
+     "cosine": 0.6820517848822342
+    },
+    "Alpha": {
+     "normalized_error": 0.695389578372895,
+     "norm_ratio": 0.46909324474376496,
+     "cosine": 0.5592266567150485
+    },
+    "Delta": {
+     "normalized_error": 0.5220338613984834,
+     "norm_ratio": 0.7670575915582394,
+     "cosine": 0.6950869785425237
+    }
+   },
+   "whole_model_kl": {
+    "Keep": 3.455808086613753,
+    "Alpha": 3.8368259041403983,
+    "Delta": 4.114920348763579
+   },
+   "decision": "Keep",
+   "within_tolerance": [
+    "Keep"
+   ],
+   "kl_before": 3.455808086613753,
+   "kl_after": 3.455808086613753,
+   "keep_rescore_minus_accepted": 0.0,
+   "weight_sources": {
+    "Keep": "teacher block 10",
+    "Alpha": "M-act of teacher blocks [10, 11]",
+    "Delta": "teacher block 11 (the formula's two-block reduction, bit for bit)"
+   }
+  },
+  {
+   "span": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+   ],
+   "student_block": 7,
+   "local_block_update": {
+    "Keep": {
+     "normalized_error": 0.9802566817521267,
+     "norm_ratio": 0.15419765324444568,
+     "cosine": 0.1411183425890912
+    },
+    "Alpha": {
+     "normalized_error": 0.993553759242878,
+     "norm_ratio": 0.039057375410785126,
+     "cosine": 0.10205139550799779
+    },
+    "Delta": {
+     "normalized_error": 13721.199935566747,
+     "norm_ratio": 117.1295035688599,
+     "cosine": -0.0037536626229059756
+    }
+   },
+   "whole_model_kl": {
+    "Keep": 3.455808086613753,
+    "Alpha": 5.705105587234582,
+    "Delta": 17.436021500256338
+   },
+   "decision": "Keep",
+   "within_tolerance": [
+    "Keep"
+   ],
+   "kl_before": 3.455808086613753,
+   "kl_after": 3.455808086613753,
+   "keep_rescore_minus_accepted": 0.0,
+   "weight_sources": {
+    "Keep": "teacher block 12",
+    "Alpha": "M-act of teacher blocks [12, 13, 14, 15, 16, 17]",
+    "Delta": "theta_12 + sum over [13, 14, 15, 16, 17] of (theta_i - theta_12)"
+   }
+  },
+  {
+   "span": [
+    19,
+    20,
+    21
+   ],
+   "student_block": 9,
+   "local_block_update": {
+    "Keep": {
+     "normalized_error": 0.7150599587532207,
+     "norm_ratio": 0.5328113285284716,
+     "cosine": 0.5337986662427519
+    },
+    "Alpha": {
+     "normalized_error": 0.8962820153633877,
+     "norm_ratio": 0.2020239360144473,
+     "cosine": 0.3577092353775472
+    },
+    "Delta": {
+     "normalized_error": 22.28364493457311,
+     "norm_ratio": 4.604818115008795,
+     "cosine": -0.008610010241394064
+    }
+   },
+   "whole_model_kl": {
+    "Keep": 3.455808086613753,
+    "Alpha": 4.244799011532989,
+    "Delta": 14.426187194390508
+   },
+   "decision": "Keep",
+   "within_tolerance": [
+    "Keep"
+   ],
+   "kl_before": 3.455808086613753,
+   "kl_after": 3.455808086613753,
+   "keep_rescore_minus_accepted": 0.0,
+   "weight_sources": {
+    "Keep": "teacher block 19",
+    "Alpha": "M-act of teacher blocks [19, 20, 21]",
+    "Delta": "theta_19 + sum over [20, 21] of (theta_i - theta_19)"
+   }
+  },
+  {
+   "span": [
+    24,
+    25,
+    26,
+    27,
+    28
+   ],
+   "student_block": 12,
+   "local_block_update": {
+    "Keep": {
+     "normalized_error": 0.6759556071482836,
+     "norm_ratio": 0.3437488363486177,
+     "cosine": 0.6432133124288953
+    },
+    "Alpha": {
+     "normalized_error": 0.8959251801858839,
+     "norm_ratio": 0.11882619728680323,
+     "cosine": 0.4973418643133068
+    },
+    "Delta": {
+     "normalized_error": 5035.728733737398,
+     "norm_ratio": 70.87687174264929,
+     "cosine": -0.07899463843509281
+    }
+   },
+   "whole_model_kl": {
+    "Keep": 3.455808086613753,
+    "Alpha": 3.7541155615380104,
+    "Delta": 17.162320548461334
+   },
+   "decision": "Keep",
+   "within_tolerance": [
+    "Keep"
+   ],
+   "kl_before": 3.455808086613753,
+   "kl_after": 3.455808086613753,
+   "keep_rescore_minus_accepted": 0.0,
+   "weight_sources": {
+    "Keep": "teacher block 24",
+    "Alpha": "M-act of teacher blocks [24, 25, 26, 27, 28]",
+    "Delta": "theta_24 + sum over [25, 26, 27, 28] of (theta_i - theta_24)"
+   }
+  },
+  {
+   "span": [
+    29,
+    30
+   ],
+   "student_block": 13,
+   "local_block_update": {
+    "Keep": {
+     "normalized_error": 0.46960843742175423,
+     "norm_ratio": 0.5501154332882029,
+     "cosine": 0.7571306875912518
+    },
+    "Alpha": {
+     "normalized_error": 0.4992971040295184,
+     "norm_ratio": 0.45878877222761266,
+     "cosine": 0.7750734941043512
+    },
+    "Delta": {
+     "normalized_error": 0.3846653508452071,
+     "norm_ratio": 0.7559322342448099,
+     "cosine": 0.7849699603766375
+    }
+   },
+   "whole_model_kl": {
+    "Keep": 3.455808086613753,
+    "Alpha": 3.955074393289498,
+    "Delta": 3.8486365076977385
+   },
+   "decision": "Keep",
+   "within_tolerance": [
+    "Keep"
+   ],
+   "kl_before": 3.455808086613753,
+   "kl_after": 3.455808086613753,
+   "keep_rescore_minus_accepted": 0.0,
+   "weight_sources": {
+    "Keep": "teacher block 29",
+    "Alpha": "M-act of teacher blocks [29, 30]",
+    "Delta": "teacher block 30 (the formula's two-block reduction, bit for bit)"
+   }
+  },
+  {
+   "span": [
+    31,
+    32,
+    33
+   ],
+   "student_block": 14,
+   "local_block_update": {
+    "Keep": {
+     "normalized_error": 0.6589869715164509,
+     "norm_ratio": 0.3658102402872539,
+     "cosine": 0.6490115749762841
+    },
+    "Alpha": {
+     "normalized_error": 0.6389377229130382,
+     "norm_ratio": 0.38879756367554025,
+     "cosine": 0.6587307515055064
+    },
+    "Delta": {
+     "normalized_error": 42.94062952551856,
+     "norm_ratio": 6.287505510013922,
+     "cosine": -0.19148325064909721
+    }
+   },
+   "whole_model_kl": {
+    "Keep": 3.455808086613753,
+    "Alpha": 3.5023288917614055,
+    "Delta": 16.70132998680796
+   },
+   "decision": "Keep",
+   "within_tolerance": [
+    "Keep"
+   ],
+   "kl_before": 3.455808086613753,
+   "kl_after": 3.455808086613753,
+   "keep_rescore_minus_accepted": 0.0,
+   "weight_sources": {
+    "Keep": "teacher block 31",
+    "Alpha": "M-act of teacher blocks [31, 32, 33]",
+    "Delta": "theta_31 + sum over [32, 33] of (theta_i - theta_31)"
+   }
+  },
+  {
+   "span": [
+    34,
+    35
+   ],
+   "student_block": 15,
+   "local_block_update": {
+    "Keep": {
+     "normalized_error": 1.4147359372781567,
+     "norm_ratio": 0.6219353578342998,
+     "cosine": -0.022455989679493357
+    },
+    "Alpha": {
+     "normalized_error": 0.3758635277491313,
+     "norm_ratio": 0.7467194425787396,
+     "cosine": 0.7912787124538833
+    },
+    "Delta": {
+     "normalized_error": 0.5729506609196164,
+     "norm_ratio": 1.2707035259912733,
+     "cosine": 0.8033883389338538
+    }
+   },
+   "whole_model_kl": {
+    "Keep": 3.455808086613753,
+    "Alpha": 4.213169184662599,
+    "Delta": 5.7554663847267955
+   },
+   "decision": "Keep",
+   "within_tolerance": [
+    "Keep"
+   ],
+   "kl_before": 3.455808086613753,
+   "kl_after": 3.455808086613753,
+   "keep_rescore_minus_accepted": 0.0,
+   "weight_sources": {
+    "Keep": "teacher block 34",
+    "Alpha": "M-act of teacher blocks [34, 35]",
+    "Delta": "teacher block 35 (the formula's two-block reduction, bit for bit)"
+   }
+  }
+ ],
+ "selection_set": {
+  "suite": "calib.hybrid_d4_base@v2 items (558), the held-out suite's domain table",
+  "items_sha256": "c335032d9bf497724489d646713810492512c50da545e57817734f9e59893a7e",
+  "measurement_protocol_id": "838b4fcb91b3146d845048087982d673",
+  "metric": "state.teacher_kl.equal_domain_mean (KL(teacher||student), T=1, Top-200 + tail, supervised_target_v1 positions, equal sub-type then equal domain)",
+  "D": {
+   "state.teacher_kl.equal_domain_mean": 3.455808086613753,
+   "state.teacher_kl.worst_domain": 3.8574080936329587,
+   "state.teacher_kl.token_mean": 3.4912757731849537,
+   "state.reverse_kl.token_mean": 19.105100000787942,
+   "state.nll.pooled_all_domains": 3.64362925869251,
+   "state.nll.teacher_reference_pooled": 0.19773425975973732,
+   "state.nll_delta_vs_teacher_pooled": 3.4458949989327725,
+   "state.top1_agreement": 0.34934715007979517,
+   "state.teacher_kl.abstract_analogical": 2.6260632135181403,
+   "state.teacher_kl.compositional_generalization": 3.675102628710921,
+   "state.teacher_kl.inductive_rule_discovery": 3.403569373258342,
+   "state.teacher_kl.task_contained_deduction": 3.8574080936329587,
+   "state.teacher_kl.supporting": 3.7168971239484043,
+   "state.nll.abstract_analogical": 2.7716546262592847,
+   "state.nll.compositional_generalization": 3.81976294590766,
+   "state.nll.inductive_rule_discovery": 3.5828228104274107,
+   "state.nll.task_contained_deduction": 3.9855420510417967,
+   "state.nll.supporting": 3.854522073817573
+  },
+  "final": "= D (the same student)",
+  "absolute_change": 0.0,
+  "relative_change": 0.0
+ },
+ "held_out": {
+  "suite": "state_eval_hybrid@v3",
+  "measurement_protocol_id": "b760ab7ec7ab4b557dc4eb971801835d",
+  "D": {
+   "state.teacher_kl.equal_domain_mean": 3.4693978550358375,
+   "state.teacher_kl.worst_domain": 3.940232107170526,
+   "state.teacher_kl.token_mean": 3.6734712430265617,
+   "state.reverse_kl.token_mean": 19.3332301505278,
+   "state.nll.pooled_all_domains": 3.821140973496272,
+   "state.nll.teacher_reference_pooled": 0.20392156168380815,
+   "state.nll_delta_vs_teacher_pooled": 3.6172194118124636,
+   "state.top1_agreement": 0.34063095030180146,
+   "state.teacher_kl.abstract_analogical": 2.460991930284276,
+   "state.teacher_kl.compositional_generalization": 3.6550693537796635,
+   "state.teacher_kl.inductive_rule_discovery": 3.420592329192176,
+   "state.teacher_kl.task_contained_deduction": 3.940232107170526,
+   "state.teacher_kl.supporting": 3.870103554752546,
+   "state.nll.abstract_analogical": 2.6024878996651477,
+   "state.nll.compositional_generalization": 3.79749655512627,
+   "state.nll.inductive_rule_discovery": 3.5946366693418415,
+   "state.nll.task_contained_deduction": 4.081032782396434,
+   "state.nll.supporting": 3.9892945666333826
+  },
+  "D_historical_equal_domain_mean": 3.468487612718699,
+  "final": "= D (not re-measured: the same weights)"
+ },
+ "gates": {
+  "alpha_reproduces_v1": {
+   "model_safetensors_sha256": "99f638218762ee3d2b8a09940e860e3efbb9e181cb759ecfe94ca6bfeadefc63",
+   "v1": "99f638218762ee3d2b8a09940e860e3efbb9e181cb759ecfe94ca6bfeadefc63",
+   "equal": true
+  },
+  "equivalence_worst": 2.515874939490459e-06,
+  "base_rebuilt_from_teacher": {
+   "tensors": 178,
+   "equal_to_base": 178
+  }
+ },
+ "structure": {
+  "blocks": 16,
+  "num_parameters": 2003851776,
+  "init": "D's untrained init (SOB1 depth_only)",
+  "model_safetensors_sha256": "76c8ca19f0d9a7df3669b80b9c80788d206a73d4ef8ffbc3150099a726336222",
+  "artifact_digest": "2c738b963335dcb286b9eabec35901f089b383c6077d0979b4e6d4308bed73c6",
+  "relay": "AlphaAvatar/aadistill-artifacts:durable/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6"
+ },
+ "compute": {
+  "seconds_per_selection_score": [
+   77.8,
+   25.4,
+   25.3,
+   25.4,
+   25.5,
+   25.4,
+   25.4,
+   25.4,
+   25.3
+  ],
+  "held_out_seconds": 206.1,
+  "gpu_peak": {
+   "max_allocated_gib": 30.16,
+   "max_reserved_gib": 32.85
+  }
+ },
+ "evidence": {
+  "depth_merge_mix/records/selection.json": "3805b85bfde900e33820fdcaaa2f7e92351901e62e131a26a130b107eff8b619",
+  "depth_merge_mix/records/steps/00.json": "04f850c5fa6b374eb26e26690a4aa653ebc7fda92eefb837727b00b920488af4",
+  "depth_merge_mix/records/steps/01.json": "29fe56bbe1f6921d9d703d50213a6610692866d35b5295e4d0781a2659642b41",
+  "depth_merge_mix/records/steps/02.json": "b3bfea18d1d106c51c53b074584d2a0dd416b01907760af2b7148404d9ccbb3d",
+  "depth_merge_mix/records/steps/03.json": "ec22e002e0889e10746c76d7190b63dbf6b7e97c29980131ea86539bd3fea4db",
+  "depth_merge_mix/records/steps/04.json": "cd9f0a46dd5cacc0bc94933dd9c234197c2ac9caff75571526acb66ca5646807",
+  "depth_merge_mix/records/steps/05.json": "a6e8b008cdb3cd7718faf1c7e1bf00c74d0c02f942d8b144ed19ec97586e3d60",
+  "depth_merge_mix/records/steps/06.json": "9af669014f26cc2fcd8498252fe5308a32c9a89afb63e7fbcfb39bd61c86c2a3",
+  "depth_merge_mix/records/steps/07.json": "487fc63d62575075242390309f33183dfd281a4e6f562812f3ecaf0134fb3ccf",
+  "depth_merge_mix/records/steps/08.json": "0cec3fde425be39dde5be4c2c34e96685e050db62b393902ddd182a708caeafd",
+  "depth_merge_mix/report.json": "e6d172f8900501ca4fbda597b4b64071a57f0f30f1689ff574b28353e22d8452",
+  "driver.status": "776026dd178f9d353270b06a9bdb1d00d679601865ef868c0902ed6509d5a161",
+  "report.json": "e6d172f8900501ca4fbda597b4b64071a57f0f30f1689ff574b28353e22d8452"
+ },
+ "money": {
+  "runs": {
+   "dmr1_mix_select_20261202_113855": 0.0,
+   "dmr1_mix_select_20261202_114103": 0.1628,
+   "dmr1_mix_select_20261202_115213": 0.5296
+  },
+  "total_usd": 0.6924,
+  "ceiling_usd": 4.5,
+  "void_usd": 3.8076
+ },
+ "scope": "an initialization-time KL measurement on calibration data (in-sample for Alpha's statistics) with a held-out check on the state-evaluation suite; not a recovery or reasoning result",
+ "authorizes": "nothing"
+}

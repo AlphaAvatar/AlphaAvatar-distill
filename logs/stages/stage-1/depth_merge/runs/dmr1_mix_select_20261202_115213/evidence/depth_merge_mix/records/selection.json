@@ -1,0 +1,1158 @@
+{
+ "schema": "aadistill.stage1.depth_merge_mix.selection_record/v1",
+ "run_id": "dmr1_mix_select_20261202_115213",
+ "started_utc": "2026-12-02T12:19:48Z",
+ "design_sha256": "2ac4bb0225a10ac45f6b42b942c644b95309228eba04beb54251a00566261a7e",
+ "attempts": [
+  {
+   "run_id": "dmr1_mix_select_20261202_115213",
+   "utc": "2026-12-02T12:19:48Z"
+  }
+ ],
+ "root": {
+  "verified": [
+   "model-00001-of-00003.safetensors",
+   "model-00002-of-00003.safetensors",
+   "model-00003-of-00003.safetensors"
+  ],
+  "root_teacher_id": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c",
+  "root_teacher_sha256": "a8b9dec375a8f2c5238cac67e7542b3cbaed02d02385e08b05806a75be911192"
+ },
+ "checks": {
+  "base": {
+   "tensors": 178,
+   "equal_to_base": 178
+  }
+ },
+ "equivalence": {
+  "tolerance": 0.0001,
+  "worst": 2.515874939490459e-06,
+  "non_finite": [],
+  "passed": true,
+  "blocks": {
+   "1": {
+    "fold": 6.975107567086525e-07
+   },
+   "2": {
+    "fold": 8.499181944898737e-07,
+    "permutation": 2.013418679780443e-06
+   },
+   "3": {
+    "fold": 9.384072541251953e-07,
+    "permutation": 2.1089051642775303e-06
+   },
+   "7": {
+    "fold": 1.2933736570630572e-06
+   },
+   "8": {
+    "fold": 1.2585725244207424e-06,
+    "permutation": 2.3211405277834274e-06
+   },
+   "9": {
+    "fold": 1.3297864143169136e-06,
+    "permutation": 2.3904774479888147e-06
+   },
+   "10": {
+    "fold": 1.3780039580524317e-06
+   },
+   "11": {
+    "fold": 1.3882007579013589e-06,
+    "permutation": 2.3968111690919613e-06
+   },
+   "12": {
+    "fold": 1.3365131508180639e-06
+   },
+   "13": {
+    "fold": 1.4526112863677554e-06,
+    "permutation": 2.401005303909187e-06
+   },
+   "14": {
+    "fold": 1.5176327679000678e-06,
+    "permutation": 2.3593347577843815e-06
+   },
+   "15": {
+    "fold": 1.5853695458645234e-06,
+    "permutation": 2.44519833358936e-06
+   },
+   "16": {
+    "fold": 2.8765910542460915e-07,
+    "permutation": 1.4756304835827905e-06
+   },
+   "17": {
+    "fold": 1.6040640957726282e-06,
+    "permutation": 2.515874939490459e-06
+   },
+   "19": {
+    "fold": 1.4968619552746532e-06
+   },
+   "20": {
+    "fold": 1.5854985804253374e-06,
+    "permutation": 2.483892103555263e-06
+   },
+   "21": {
+    "fold": 1.612069695511309e-06,
+    "permutation": 2.4774024041107623e-06
+   },
+   "24": {
+    "fold": 1.2244298659425112e-06
+   },
+   "25": {
+    "fold": 1.2488233096519252e-06,
+    "permutation": 2.2859524051455082e-06
+   },
+   "26": {
+    "fold": 1.1910839248230332e-06,
+    "permutation": 2.2540903046319727e-06
+   },
+   "27": {
+    "fold": 1.184745087812189e-06,
+    "permutation": 2.319080067536561e-06
+   },
+   "28": {
+    "fold": 1.218166630678752e-06,
+    "permutation": 2.2722058474755613e-06
+   },
+   "29": {
+    "fold": 1.1281701972620795e-06
+   },
+   "30": {
+    "fold": 1.0859721442102455e-06,
+    "permutation": 2.1237553937680786e-06
+   },
+   "31": {
+    "fold": 1.0847039675354608e-06
+   },
+   "32": {
+    "fold": 1.182931896437367e-06,
+    "permutation": 2.233139866802958e-06
+   },
+   "33": {
+    "fold": 1.145093733612157e-06,
+    "permutation": 2.213378593296511e-06
+   },
+   "34": {
+    "fold": 8.218094649237173e-07
+   },
+   "35": {
+    "fold": 6.476127509813523e-07,
+    "permutation": 2.1288415155140683e-06
+   }
+  },
+  "positions": 8192,
+  "precision": "float32 copies of the bf16 teacher blocks",
+  "rule": "||y' - y||_F / ||y - x||_F over every position of the first packed sequence; a non-finite error (NaN or inf, in the output or in the block's own update) fails the check, whatever the others"
+ },
+ "candidates": {
+  "[1, 2, 3]": {
+   "Keep": "the teacher's block 1 (D's)",
+   "Alpha": {
+    "weights": "per FFN neuron E|a|*||down col||, per query head and KV group the write energy, per block its share of head energy; uniform where every score of a slot is zero",
+    "uniform_fallback_slots": {
+     "ffn": 0,
+     "query_head": 0,
+     "kv_group": 0
+    },
+    "ffn_weight_of_anchor_mean": 0.22837266199269202,
+    "head_weight_of_anchor_mean": 0.2070761572833149,
+    "block_weights": [
+     0.205042,
+     0.285844,
+     0.509114
+    ]
+   },
+   "Delta": {
+    "formula": "theta_1 + sum over [2, 3] of (theta_i - theta_1)",
+    "precision": "float64 from the bf16 teacher tensors, cast once to the block's dtype"
+   }
+  },
+  "[7, 8, 9]": {
+   "Keep": "the teacher's block 7 (D's)",
+   "Alpha": {
+    "weights": "per FFN neuron E|a|*||down col||, per query head and KV group the write energy, per block its share of head energy; uniform where every score of a slot is zero",
+    "uniform_fallback_slots": {
+     "ffn": 0,
+     "query_head": 0,
+     "kv_group": 0
+    },
+    "ffn_weight_of_anchor_mean": 0.2729871072007432,
+    "head_weight_of_anchor_mean": 0.24259929804835484,
+    "block_weights": [
+     0.250073,
+     0.334035,
+     0.415892
+    ]
+   },
+   "Delta": {
+    "formula": "theta_7 + sum over [8, 9] of (theta_i - theta_7)",
+    "precision": "float64 from the bf16 teacher tensors, cast once to the block's dtype"
+   }
+  },
+  "[10, 11]": {
+   "Keep": "the teacher's block 10 (D's)",
+   "Alpha": {
+    "weights": "per FFN neuron E|a|*||down col||, per query head and KV group the write energy, per block its share of head energy; uniform where every score of a slot is zero",
+    "uniform_fallback_slots": {
+     "ffn": 0,
+     "query_head": 0,
+     "kv_group": 0
+    },
+    "ffn_weight_of_anchor_mean": 0.5080760214075685,
+    "head_weight_of_anchor_mean": 0.4874038341582677,
+    "block_weights": [
+     0.518115,
+     0.481885
+    ]
+   },
+   "Delta": {
+    "formula": "theta_10 + sum over [11] of (theta_i - theta_10)",
+    "precision": "float64 from the bf16 teacher tensors, cast once to the block's dtype",
+    "two_block_span": {
+     "equals_theta_b_bit_for_bit": true,
+     "weight_source": "teacher block 11"
+    }
+   }
+  },
+  "[12, 13, 14, 15, 16, 17]": {
+   "Keep": "the teacher's block 12 (D's)",
+   "Alpha": {
+    "weights": "per FFN neuron E|a|*||down col||, per query head and KV group the write energy, per block its share of head energy; uniform where every score of a slot is zero",
+    "uniform_fallback_slots": {
+     "ffn": 0,
+     "query_head": 0,
+     "kv_group": 0
+    },
+    "ffn_weight_of_anchor_mean": 0.15149025965063934,
+    "head_weight_of_anchor_mean": 0.12312994808474367,
+    "block_weights": [
+     0.13527,
+     0.12569,
+     0.170922,
+     0.191248,
+     0.142683,
+     0.234188
+    ]
+   },
+   "Delta": {
+    "formula": "theta_12 + sum over [13, 14, 15, 16, 17] of (theta_i - theta_12)",
+    "precision": "float64 from the bf16 teacher tensors, cast once to the block's dtype"
+   }
+  },
+  "[19, 20, 21]": {
+   "Keep": "the teacher's block 19 (D's)",
+   "Alpha": {
+    "weights": "per FFN neuron E|a|*||down col||, per query head and KV group the write energy, per block its share of head energy; uniform where every score of a slot is zero",
+    "uniform_fallback_slots": {
+     "ffn": 0,
+     "query_head": 0,
+     "kv_group": 0
+    },
+    "ffn_weight_of_anchor_mean": 0.2938257826345074,
+    "head_weight_of_anchor_mean": 0.30651325224335974,
+    "block_weights": [
+     0.297259,
+     0.316043,
+     0.386698
+    ]
+   },
+   "Delta": {
+    "formula": "theta_19 + sum over [20, 21] of (theta_i - theta_19)",
+    "precision": "float64 from the bf16 teacher tensors, cast once to the block's dtype"
+   }
+  },
+  "[24, 25, 26, 27, 28]": {
+   "Keep": "the teacher's block 24 (D's)",
+   "Alpha": {
+    "weights": "per FFN neuron E|a|*||down col||, per query head and KV group the write energy, per block its share of head energy; uniform where every score of a slot is zero",
+    "uniform_fallback_slots": {
+     "ffn": 0,
+     "query_head": 0,
+     "kv_group": 0
+    },
+    "ffn_weight_of_anchor_mean": 0.1731539414094207,
+    "head_weight_of_anchor_mean": 0.22192261266608287,
+    "block_weights": [
+     0.241484,
+     0.1728,
+     0.106832,
+     0.16341,
+     0.315475
+    ]
+   },
+   "Delta": {
+    "formula": "theta_24 + sum over [25, 26, 27, 28] of (theta_i - theta_24)",
+    "precision": "float64 from the bf16 teacher tensors, cast once to the block's dtype"
+   }
+  },
+  "[29, 30]": {
+   "Keep": "the teacher's block 29 (D's)",
+   "Alpha": {
+    "weights": "per FFN neuron E|a|*||down col||, per query head and KV group the write energy, per block its share of head energy; uniform where every score of a slot is zero",
+    "uniform_fallback_slots": {
+     "ffn": 0,
+     "query_head": 0,
+     "kv_group": 0
+    },
+    "ffn_weight_of_anchor_mean": 0.48153032552993846,
+    "head_weight_of_anchor_mean": 0.41055493377137553,
+    "block_weights": [
+     0.429467,
+     0.570533
+    ]
+   },
+   "Delta": {
+    "formula": "theta_29 + sum over [30] of (theta_i - theta_29)",
+    "precision": "float64 from the bf16 teacher tensors, cast once to the block's dtype",
+    "two_block_span": {
+     "equals_theta_b_bit_for_bit": true,
+     "weight_source": "teacher block 30"
+    }
+   }
+  },
+  "[31, 32, 33]": {
+   "Keep": "the teacher's block 31 (D's)",
+   "Alpha": {
+    "weights": "per FFN neuron E|a|*||down col||, per query head and KV group the write energy, per block its share of head energy; uniform where every score of a slot is zero",
+    "uniform_fallback_slots": {
+     "ffn": 0,
+     "query_head": 0,
+     "kv_group": 0
+    },
+    "ffn_weight_of_anchor_mean": 0.2945800467910234,
+    "head_weight_of_anchor_mean": 0.17425038925489567,
+    "block_weights": [
+     0.151429,
+     0.332261,
+     0.51631
+    ]
+   },
+   "Delta": {
+    "formula": "theta_31 + sum over [32, 33] of (theta_i - theta_31)",
+    "precision": "float64 from the bf16 teacher tensors, cast once to the block's dtype"
+   }
+  },
+  "[34, 35]": {
+   "Keep": "the teacher's block 34 (D's)",
+   "Alpha": {
+    "weights": "per FFN neuron E|a|*||down col||, per query head and KV group the write energy, per block its share of head energy; uniform where every score of a slot is zero",
+    "uniform_fallback_slots": {
+     "ffn": 0,
+     "query_head": 0,
+     "kv_group": 0
+    },
+    "ffn_weight_of_anchor_mean": 0.5771174255233151,
+    "head_weight_of_anchor_mean": 0.5193649506549226,
+    "block_weights": [
+     0.360433,
+     0.639567
+    ]
+   },
+   "Delta": {
+    "formula": "theta_34 + sum over [35] of (theta_i - theta_34)",
+    "precision": "float64 from the bf16 teacher tensors, cast once to the block's dtype",
+    "two_block_span": {
+     "equals_theta_b_bit_for_bit": true,
+     "weight_source": "teacher block 35"
+    }
+   }
+  }
+ },
+ "alpha_reproduces_v1": {
+  "model_safetensors_sha256": "99f638218762ee3d2b8a09940e860e3efbb9e181cb759ecfe94ca6bfeadefc63",
+  "v1": "99f638218762ee3d2b8a09940e860e3efbb9e181cb759ecfe94ca6bfeadefc63",
+  "equal": true
+ },
+ "held_out_D": {
+  "measurement_protocol_id": "b760ab7ec7ab4b557dc4eb971801835d",
+  "kl": 3.4693978550358375,
+  "seconds": 206.1,
+  "values": {
+   "state.teacher_kl.equal_domain_mean": 3.4693978550358375,
+   "state.teacher_kl.worst_domain": 3.940232107170526,
+   "state.teacher_kl.token_mean": 3.6734712430265617,
+   "state.reverse_kl.token_mean": 19.3332301505278,
+   "state.nll.pooled_all_domains": 3.821140973496272,
+   "state.nll.teacher_reference_pooled": 0.20392156168380815,
+   "state.nll_delta_vs_teacher_pooled": 3.6172194118124636,
+   "state.top1_agreement": 0.34063095030180146,
+   "state.teacher_kl.abstract_analogical": 2.460991930284276,
+   "state.teacher_kl.compositional_generalization": 3.6550693537796635,
+   "state.teacher_kl.inductive_rule_discovery": 3.420592329192176,
+   "state.teacher_kl.task_contained_deduction": 3.940232107170526,
+   "state.teacher_kl.supporting": 3.870103554752546,
+   "state.nll.abstract_analogical": 2.6024878996651477,
+   "state.nll.compositional_generalization": 3.79749655512627,
+   "state.nll.inductive_rule_discovery": 3.5946366693418415,
+   "state.nll.task_contained_deduction": 4.081032782396434,
+   "state.nll.supporting": 3.9892945666333826
+  }
+ },
+ "diagnostics": {
+  "positions": 231242,
+  "spans": {
+   "[1, 2, 3]": {
+    "Keep": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 6.265442302771155,
+      "rms_candidate": 2.578774407683131,
+      "norm_ratio": 0.41158696913425563,
+      "cosine": 0.6578594537803616,
+      "normalized_error": 0.6278710757655711
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 7.7292786294043445,
+      "rms_candidate": 3.4550844117796737,
+      "norm_ratio": 0.44701253214440523,
+      "cosine": 0.6581551596905212,
+      "normalized_error": 0.6114129949398223
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 10.300439370450453,
+      "rms_candidate": 4.4564194619605875,
+      "norm_ratio": 0.4326436282655098,
+      "cosine": 0.6849688538141824,
+      "normalized_error": 0.5944856887526738
+     }
+    },
+    "Alpha": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 6.265442302771155,
+      "rms_candidate": 1.603557661230175,
+      "norm_ratio": 0.2559368650671213,
+      "cosine": 0.37081590942169834,
+      "normalized_error": 0.8756927561515797
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 7.7292786294043445,
+      "rms_candidate": 7.256422306349705,
+      "norm_ratio": 0.9388227096309142,
+      "cosine": 0.49296541434503366,
+      "normalized_error": 0.9557738280192707
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 10.300439370450453,
+      "rms_candidate": 7.48727544579816,
+      "norm_ratio": 0.7268889390560754,
+      "cosine": 0.4985063935407821,
+      "normalized_error": 0.8036499626950078
+     }
+    },
+    "Delta": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 6.265442302771155,
+      "rms_candidate": 12.355526734917545,
+      "norm_ratio": 1.9720118928320183,
+      "cosine": 0.1523789480713785,
+      "normalized_error": 4.287844709842939
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 7.7292786294043445,
+      "rms_candidate": 201.13011847954832,
+      "norm_ratio": 26.02184862561338,
+      "cosine": -0.04825250616588628,
+      "normalized_error": 680.6478447168471
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 10.300439370450453,
+      "rms_candidate": 201.83026248106924,
+      "norm_ratio": 19.59433527273341,
+      "cosine": -0.03082622840419732,
+      "normalized_error": 386.14601368937616
+     }
+    }
+   },
+   "[7, 8, 9]": {
+    "Keep": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 14.38567129495164,
+      "rms_candidate": 6.881946205519198,
+      "norm_ratio": 0.4783889513681769,
+      "cosine": 0.596874482908617,
+      "normalized_error": 0.657779672836992
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 17.570666978946072,
+      "rms_candidate": 9.286773595067942,
+      "norm_ratio": 0.5285384787154496,
+      "cosine": 0.4888111532549492,
+      "normalized_error": 0.7626419168418114
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 18.626490391078118,
+      "rms_candidate": 11.15970313509853,
+      "norm_ratio": 0.5991307487772309,
+      "cosine": 0.5159593069936745,
+      "normalized_error": 0.7407034822549631
+     }
+    },
+    "Alpha": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 14.38567129495164,
+      "rms_candidate": 3.0301075383393674,
+      "norm_ratio": 0.21063372547673337,
+      "cosine": 0.17627144907695927,
+      "normalized_error": 0.9701091422796833
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 17.570666978946072,
+      "rms_candidate": 4.242991242138974,
+      "norm_ratio": 0.24148151275208324,
+      "cosine": 0.4790146391011813,
+      "normalized_error": 0.826966961639942
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 18.626490391078118,
+      "rms_candidate": 5.027925202271242,
+      "norm_ratio": 0.26993411516103766,
+      "cosine": 0.37763967968535456,
+      "normalized_error": 0.8689887609566449
+     }
+    },
+    "Delta": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 14.38567129495164,
+      "rms_candidate": 25.142484662938646,
+      "norm_ratio": 1.7477449711896234,
+      "cosine": 0.15555939403811764,
+      "normalized_error": 3.510856187015766
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 17.570666978946072,
+      "rms_candidate": 83.12562899772423,
+      "norm_ratio": 4.730931904709647,
+      "cosine": 0.039731736544784374,
+      "normalized_error": 23.00578040690117
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 18.626490391078118,
+      "rms_candidate": 86.21962872754548,
+      "norm_ratio": 4.62887140396796,
+      "cosine": 0.05724262339649298,
+      "normalized_error": 21.896512989416067
+     }
+    }
+   },
+   "[10, 11]": {
+    "Keep": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 12.842692053202422,
+      "rms_candidate": 8.337441207296376,
+      "norm_ratio": 0.6491973156996607,
+      "cosine": 0.7529878395867144,
+      "normalized_error": 0.44378178628328174
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 16.181750925995562,
+      "rms_candidate": 11.509235182194736,
+      "norm_ratio": 0.7112478269397565,
+      "cosine": 0.7156202960956068,
+      "normalized_error": 0.48790671030255545
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 16.095414420306575,
+      "rms_candidate": 12.671359009324165,
+      "norm_ratio": 0.7872651600282815,
+      "cosine": 0.6820517848822342,
+      "normalized_error": 0.545875217048581
+     }
+    },
+    "Alpha": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 12.842692053202422,
+      "rms_candidate": 4.484792474509332,
+      "norm_ratio": 0.34920968718478423,
+      "cosine": 0.3097935259575768,
+      "normalized_error": 0.9055816050406611
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 16.181750925995562,
+      "rms_candidate": 6.8465000113828225,
+      "norm_ratio": 0.42310007382353776,
+      "cosine": 0.6629366125929828,
+      "normalized_error": 0.6180366130126494
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 16.095414420306575,
+      "rms_candidate": 7.5502501759171965,
+      "norm_ratio": 0.46909324474376496,
+      "cosine": 0.5592266567150485,
+      "normalized_error": 0.695389578372895
+     }
+    },
+    "Delta": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 12.842692053202422,
+      "rms_candidate": 7.690655603283413,
+      "norm_ratio": 0.5988351641092017,
+      "cosine": 0.5895117076416898,
+      "normalized_error": 0.6525628733938802
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 16.181750925995562,
+      "rms_candidate": 11.639210553830019,
+      "norm_ratio": 0.7192800462113114,
+      "cosine": 0.6805349438980857,
+      "normalized_error": 0.5383733730868916
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 16.095414420306575,
+      "rms_candidate": 12.346109820372117,
+      "norm_ratio": 0.7670575915582394,
+      "cosine": 0.6950869785425237,
+      "normalized_error": 0.5220338613984834
+     }
+    }
+   },
+   "[12, 13, 14, 15, 16, 17]": {
+    "Keep": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 40.91541524774352,
+      "rms_candidate": 9.941010523961735,
+      "norm_ratio": 0.24296491832647307,
+      "cosine": 0.599542371044219,
+      "normalized_error": 0.7676964251093523
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 87.2848309110636,
+      "rms_candidate": 11.532473755299618,
+      "norm_ratio": 0.13212460441208054,
+      "cosine": 0.22258119211891828,
+      "normalized_error": 0.9586400071744858
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 83.61714106063457,
+      "rms_candidate": 12.89356692255963,
+      "norm_ratio": 0.15419765324444568,
+      "cosine": 0.1411183425890912,
+      "normalized_error": 0.9802566817521267
+     }
+    },
+    "Alpha": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 40.91541524774352,
+      "rms_candidate": 2.1726299503720385,
+      "norm_ratio": 0.05310052304777376,
+      "cosine": 0.12130476973920441,
+      "normalized_error": 0.9899369721052639
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 87.2848309110636,
+      "rms_candidate": 2.5086571143683676,
+      "norm_ratio": 0.02874104341136311,
+      "cosine": 0.18992581535918698,
+      "normalized_error": 0.9899087153680196
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 83.61714106063457,
+      "rms_candidate": 3.26586606918178,
+      "norm_ratio": 0.039057375410785126,
+      "cosine": 0.10205139550799779,
+      "normalized_error": 0.993553759242878
+     }
+    },
+    "Delta": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 40.91541524774352,
+      "rms_candidate": 1078.530309970425,
+      "norm_ratio": 26.359999121111347,
+      "cosine": 0.08760342012937057,
+      "normalized_error": 691.2311015097579
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 87.2848309110636,
+      "rms_candidate": 9370.836643943177,
+      "norm_ratio": 107.35928048587648,
+      "cosine": -0.0004953012070096775,
+      "normalized_error": 11527.121456807516
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 83.61714106063457,
+      "rms_candidate": 9794.034222279459,
+      "norm_ratio": 117.1295035688599,
+      "cosine": -0.0037536626229059756,
+      "normalized_error": 13721.199935566747
+     }
+    }
+   },
+   "[19, 20, 21]": {
+    "Keep": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 36.84196062713978,
+      "rms_candidate": 16.09672132162809,
+      "norm_ratio": 0.43691272254849484,
+      "cosine": 0.7124231982208719,
+      "normalized_error": 0.5683592088419639
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 34.70764679680168,
+      "rms_candidate": 16.44406658284902,
+      "norm_ratio": 0.4737880006421047,
+      "cosine": 0.5825854310402926,
+      "normalized_error": 0.6724310964008452
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 36.444013789742584,
+      "rms_candidate": 19.417783404222686,
+      "norm_ratio": 0.5328113285284716,
+      "cosine": 0.5337986662427519,
+      "normalized_error": 0.7150599587532207
+     }
+    },
+    "Alpha": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 36.84196062713978,
+      "rms_candidate": 5.529251762971169,
+      "norm_ratio": 0.15008027989959968,
+      "cosine": 0.35508230560391746,
+      "normalized_error": 0.9159423867898803
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 34.70764679680168,
+      "rms_candidate": 5.670060209491753,
+      "norm_ratio": 0.16336631067751475,
+      "cosine": 0.4523901995100808,
+      "normalized_error": 0.878877915703129
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 36.444013789742584,
+      "rms_candidate": 7.36256310996859,
+      "norm_ratio": 0.2020239360144473,
+      "cosine": 0.3577092353775472,
+      "normalized_error": 0.8962820153633877
+     }
+    },
+    "Delta": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 36.84196062713978,
+      "rms_candidate": 38.21058843871882,
+      "norm_ratio": 1.037148615010756,
+      "cosine": 0.3157484430136659,
+      "normalized_error": 1.4207211288918773
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 34.70764679680168,
+      "rms_candidate": 164.76791655446425,
+      "norm_ratio": 4.747308785268832,
+      "cosine": 0.07640942719758693,
+      "normalized_error": 22.811462412665687
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 36.444013789742584,
+      "rms_candidate": 167.81805488263697,
+      "norm_ratio": 4.604818115008795,
+      "cosine": -0.008610010241394064,
+      "normalized_error": 22.28364493457311
+     }
+    }
+   },
+   "[24, 25, 26, 27, 28]": {
+    "Keep": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 72.89395456748584,
+      "rms_candidate": 31.460806687537485,
+      "norm_ratio": 0.4315969256189936,
+      "cosine": 0.6505210990911929,
+      "normalized_error": 0.6247500933676721
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 101.85005564433534,
+      "rms_candidate": 31.503862773333626,
+      "norm_ratio": 0.30931610762537465,
+      "cosine": 0.4814021351309371,
+      "normalized_error": 0.7978655851540198
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 135.74237201747448,
+      "rms_candidate": 46.66128242420802,
+      "norm_ratio": 0.3437488363486177,
+      "cosine": 0.6432133124288953,
+      "normalized_error": 0.6759556071482836
+     }
+    },
+    "Alpha": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 72.89395456748584,
+      "rms_candidate": 10.519090526372972,
+      "norm_ratio": 0.14430676163459222,
+      "cosine": 0.2756732283328937,
+      "normalized_error": 0.9412614197533165
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 101.85005564433534,
+      "rms_candidate": 11.949574678727085,
+      "norm_ratio": 0.117325165932707,
+      "cosine": 0.579475614217725,
+      "normalized_error": 0.8777910493770332
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 135.74237201747448,
+      "rms_candidate": 16.12974987752706,
+      "norm_ratio": 0.11882619728680323,
+      "cosine": 0.4973418643133068,
+      "normalized_error": 0.8959251801858839
+     }
+    },
+    "Delta": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 72.89395456748584,
+      "rms_candidate": 1377.128657406122,
+      "norm_ratio": 18.892220425922492,
+      "cosine": 0.1748471090762197,
+      "normalized_error": 351.30949237063675
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 101.85005564433534,
+      "rms_candidate": 9426.617800930499,
+      "norm_ratio": 92.55387973324868,
+      "cosine": -0.08138633964713556,
+      "normalized_error": 8582.285896659921
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 135.74237201747448,
+      "rms_candidate": 9620.994691525524,
+      "norm_ratio": 70.87687174264929,
+      "cosine": -0.07899463843509281,
+      "normalized_error": 5035.728733737398
+     }
+    }
+   },
+   "[29, 30]": {
+    "Keep": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 55.141102682805965,
+      "rms_candidate": 32.65950315701925,
+      "norm_ratio": 0.5922896273019781,
+      "cosine": 0.7215272818485879,
+      "normalized_error": 0.4961007529008974
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 94.93299471411264,
+      "rms_candidate": 53.118061542482,
+      "norm_ratio": 0.5595321384566575,
+      "cosine": 0.7470581659570493,
+      "normalized_error": 0.47707010766696695
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 115.79148052518335,
+      "rms_candidate": 63.698680480193744,
+      "norm_ratio": 0.5501154332882029,
+      "cosine": 0.7571306875912518,
+      "normalized_error": 0.46960843742175423
+     }
+    },
+    "Alpha": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 55.141102682805965,
+      "rms_candidate": 29.329281881691507,
+      "norm_ratio": 0.5318950919499281,
+      "cosine": 0.5710396874524457,
+      "normalized_error": 0.6754459747112691
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 94.93299471411264,
+      "rms_candidate": 40.470286609773744,
+      "norm_ratio": 0.4263036969564542,
+      "cosine": 0.8280803198785985,
+      "normalized_error": 0.47570743855648084
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 115.79148052518335,
+      "rms_candidate": 53.12383118456639,
+      "norm_ratio": 0.45878877222761266,
+      "cosine": 0.7750734941043512,
+      "normalized_error": 0.4992971040295184
+     }
+    },
+    "Delta": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 55.141102682805965,
+      "rms_candidate": 51.79306443105596,
+      "norm_ratio": 0.9392823485774435,
+      "cosine": 0.7315083636993311,
+      "normalized_error": 0.5080655426300567
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 94.93299471411264,
+      "rms_candidate": 66.14329265678718,
+      "norm_ratio": 0.6967366072878599,
+      "cosine": 0.7883941650038477,
+      "normalized_error": 0.3868357484743453
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 115.79148052518335,
+      "rms_candidate": 87.53051257991625,
+      "norm_ratio": 0.7559322342448099,
+      "cosine": 0.7849699603766375,
+      "normalized_error": 0.3846653508452071
+     }
+    }
+   },
+   "[31, 32, 33]": {
+    "Keep": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 102.71211530489809,
+      "rms_candidate": 34.93726303339302,
+      "norm_ratio": 0.3401474395662354,
+      "cosine": 0.527366718365861,
+      "normalized_error": 0.7569354027142745
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 187.28861565905262,
+      "rms_candidate": 73.43622193756144,
+      "norm_ratio": 0.3921018994088117,
+      "cosine": 0.6222698587400145,
+      "normalized_error": 0.6657575124063727
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 231.82404341765778,
+      "rms_candidate": 84.80360902697618,
+      "norm_ratio": 0.3658102402872539,
+      "cosine": 0.6490115749762841,
+      "normalized_error": 0.6589869715164509
+     }
+    },
+    "Alpha": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 102.71211530489809,
+      "rms_candidate": 61.744456957308685,
+      "norm_ratio": 0.6011409342901951,
+      "cosine": 0.4568370423354204,
+      "normalized_error": 0.8121235299835209
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 187.28861565905262,
+      "rms_candidate": 62.034159086948954,
+      "norm_ratio": 0.3312222628623531,
+      "cosine": 0.7534156706503105,
+      "normalized_error": 0.6106121007981509
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 231.82404341765778,
+      "rms_candidate": 90.13262328219801,
+      "norm_ratio": 0.38879756367554025,
+      "cosine": 0.6587307515055064,
+      "normalized_error": 0.6389377229130382
+     }
+    },
+    "Delta": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 102.71211530489809,
+      "rms_candidate": 445.5456128503175,
+      "norm_ratio": 4.337809726999854,
+      "cosine": 0.18542424926432746,
+      "normalized_error": 18.207923003493654
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 187.28861565905262,
+      "rms_candidate": 1432.9105437367796,
+      "norm_ratio": 7.650814966486297,
+      "cosine": -0.19459163512385283,
+      "normalized_error": 62.512538840127924
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 231.82404341765778,
+      "rms_candidate": 1457.59495034223,
+      "norm_ratio": 6.287505510013922,
+      "cosine": -0.19148325064909721,
+      "normalized_error": 42.94062952551856
+     }
+    }
+   },
+   "[34, 35]": {
+    "Keep": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 222.42250230180525,
+      "rms_candidate": 118.52855079196529,
+      "norm_ratio": 0.5328981985425819,
+      "cosine": 0.7035636871706219,
+      "normalized_error": 0.5341248471035267
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 449.8160697760317,
+      "rms_candidate": 195.95224685486073,
+      "norm_ratio": 0.43562749314942767,
+      "cosine": -0.04919161485092728,
+      "normalized_error": 1.2326297525106178
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 391.48077878176116,
+      "rms_candidate": 243.47573823688498,
+      "norm_ratio": 0.6219353578342998,
+      "cosine": -0.022455989679493357,
+      "normalized_error": 1.4147359372781567
+     }
+    },
+    "Alpha": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 222.42250230180525,
+      "rms_candidate": 103.74510738430398,
+      "norm_ratio": 0.4664326060118331,
+      "cosine": 0.7128275517512774,
+      "normalized_error": 0.5525873507502235
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 449.8160697760317,
+      "rms_candidate": 320.69265118116476,
+      "norm_ratio": 0.712941739366584,
+      "cosine": 0.8620196547484481,
+      "normalized_error": 0.27914633968196884
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 391.48077878176116,
+      "rms_candidate": 292.32630891220754,
+      "norm_ratio": 0.7467194425787396,
+      "cosine": 0.7912787124538833,
+      "normalized_error": 0.3758635277491313
+     }
+    },
+    "Delta": {
+     "attention": {
+      "positions": 231242,
+      "rms_reference": 222.42250230180525,
+      "rms_candidate": 149.2582357670379,
+      "norm_ratio": 0.6710572636419191,
+      "cosine": 0.7304535659958856,
+      "normalized_error": 0.4699655086572178
+     },
+     "ffn": {
+      "positions": 231242,
+      "rms_reference": 449.8160697760317,
+      "rms_candidate": 541.4562233779092,
+      "norm_ratio": 1.2037280563309045,
+      "cosine": 0.8754918794953969,
+      "normalized_error": 0.34125295672120975
+     },
+     "block": {
+      "positions": 231242,
+      "rms_reference": 391.48077878176116,
+      "rms_candidate": 497.4560059557936,
+      "norm_ratio": 1.2707035259912733,
+      "cosine": 0.8033883389338538,
+      "normalized_error": 0.5729506609196164
+     }
+    }
+   }
+  },
+  "reference": "the teacher's own span on the same input: attention = the sum of its blocks' attention updates, ffn = the sum of their FFN updates, block = the span's whole residual update",
+  "role": "diagnostic only (design.json :: diagnostics): it selects, gates and judges nothing"
+ },
+ "selection_suite": {
+  "suite": "calib.hybrid_d4_base@v2 items, the held-out suite's domain table",
+  "items_sha256": "c335032d9bf497724489d646713810492512c50da545e57817734f9e59893a7e",
+  "n_items": 558,
+  "measurement_protocol_id": "838b4fcb91b3146d845048087982d673",
+  "forward_context": {
+   "packing": "sequential_truncate_v1",
+   "truncate": true,
+   "materialization": "prefix_restart_v1",
+   "shuffle": "sha256_keyed_v1",
+   "attention": "causal_continuous_positions_v1",
+   "sequence_length": 8192,
+   "shuffle_seed": 20261105
+  }
+ },
+ "selection": {
+  "decisions": {
+   "[1, 2, 3]": "Keep",
+   "[7, 8, 9]": "Keep",
+   "[10, 11]": "Keep",
+   "[12, 13, 14, 15, 16, 17]": "Keep",
+   "[19, 20, 21]": "Keep",
+   "[24, 25, 26, 27, 28]": "Keep",
+   "[29, 30]": "Keep",
+   "[31, 32, 33]": "Keep",
+   "[34, 35]": "Keep"
+  },
+  "D_kl": 3.455808086613753,
+  "final_kl": 3.455808086613753,
+  "final_identity": "53a1633e86e9e37a0717425ede23b2ceb4426356dd550da9dc18c7de413bcfb3",
+  "D_identity": "53a1633e86e9e37a0717425ede23b2ceb4426356dd550da9dc18c7de413bcfb3"
+ },
+ "final": {
+  "no_new_initialization": true,
+  "why": "every span kept Keep: the final is D, tensor for tensor"
+ },
+ "gpu_peak": {
+  "max_allocated_gib": 30.16,
+  "max_reserved_gib": 32.85
+ },
+ "finished_utc": "2026-12-02T12:39:59Z",
+ "status": "COMPLETE"
+}

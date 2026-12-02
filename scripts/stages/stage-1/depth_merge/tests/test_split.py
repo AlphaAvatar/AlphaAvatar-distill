@@ -312,8 +312,8 @@ def test_dmr1ms_finished_kinds_are_closed_in_code_and_their_records_stay_readabl
     monkeypatch.setattr(L.SE, "live_position", lambda *a, **k: touched.append("provider") or {})
     monkeypatch.setattr(L.SE, "launch_main", lambda *a, **k: touched.append("launch_main") or 0)
     st = L.VARIANT.study()
-    #: the finished kinds (V1-mix's selection kind, registered 2026-12-02, is its own grant's, open)
-    for kind in (k for k in L.VARIANT.kinds if k != L.MIX_SELECT_KIND):
+    #: every kind is finished: V1's and v1-new's (2026-11-29) and V1-mix's selection (closed 2026-12-02 at its terminal state)
+    for kind in L.VARIANT.kinds:
         art = tmp_path / f"{kind}.json"
         assert L.main(["issue", "--kind", kind, "--run-id", "x", "--expected-usd", "1", "--hard-cap-usd", "1",
                        "--dry-run", "--out", str(art)]) == 11
@@ -340,9 +340,9 @@ def test_dmr1ms_finished_kinds_are_closed_in_code_and_their_records_stay_readabl
     st2 = R.VARIANT.study()                                           #: nor V2's study and kind
     L.SE.require_open(st2)
     assert all(L.SE.kind_closure(st2, k) is None for k in R.VARIANT.kinds)
-    spent = {k: L.SE.kind_closure(st, k)["spent_usd"] for k in L.VARIANT.kinds if k != L.MIX_SELECT_KIND}
+    spent = {k: L.SE.kind_closure(st, k)["spent_usd"] for k in L.VARIANT.kinds}
     assert spent == {"dmr1_merge_build": 1.6091, "dmr1_split_build": 0.6693, "dmr1_merge_train": 26.7722,
-                     "dmr1_split_train": 16.4247}
+                     "dmr1_split_train": 16.4247, "dmr1_mix_select": 0.6924}
 
 
 def test_the_programme_storage_is_each_sessions_own_gate_need(monkeypatch):

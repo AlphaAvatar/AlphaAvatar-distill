@@ -290,3 +290,14 @@ New decision records of this owner are appended below.
 - Cause: an ordinary implementation error in `mix_driver.fetch_statistics` (AGENTS.md P12.1): the relay's `get` takes the verified record the upload wrote, not a sketch of it.
 - Repair: the driver reads V1's own verified relay record, committed with V1's build evidence (`mix_design.json :: candidates.alpha_reuse.statistics.relay_record`), checks it names the pinned file and sha256, restores through it and re-hashes. Verified at $0 on the dev box: the 3.8 MB file restored, sha256 `d3e9cd16...`, 118 tensors. The design's science is unchanged (only where the pinned bytes are fetched from).
 - Money: attempts 1-2 $0.1628 of the $4.50 ceiling; attempt 3 issued at $4.30 (what the ceiling leaves, rounded down), the launcher's dry-run price at 175 driver minutes $4.36 hard -> attempt 3 runs at --minutes 165 ($4.17 hard).
+
+## 2026-12-02 (UTC) — V1-mix's selection COMPLETE: every span kept Keep, no new initialization; the kind closed, $3.8076 void
+
+- Context: `dmr1_mix_select_20261202_115213` (pod `fcpyev6rk3j7zg`, US-MO-1, $1.09/h, 28.6 min, $0.5296), attempt 3 after attempts 1 ($0) and 2 ($0.1628).
+- Result (`logs/stages/stage-1/depth_merge/results/mix_selection.json`; DMR1_REVIEW section 0V):
+  - gates passed: D rebuilt from the teacher (178 tensors equal to its digests); V1's fold / permutation checks (worst 2.5e-6); D with V1's nine Alpha blocks saved to V1's `99f63821…` bytes exactly; Delta over each two-block span equals its later block bit for bit;
+  - selection-set KL (calib.hybrid_d4_base@v2, equal-domain, Top-200 + tail): D 3.4558; at every span Alpha (3.50 to 5.71) and Delta (3.85 to 17.44) were higher; Keep each time; the re-scored Keep matched the accepted value to 0.0;
+  - the final is D (identity `53a1633e…` = D's digests); held-out D 3.4694 on state_eval_hybrid@v3 (historical 3.4685); no change on either set.
+- Decision (the brief: 「如果最终全部选择 Keep，或最终模型张量与 D 相同，就明确报告没有得到不同于 D 的新初始化，复用已有 D 的训练与评测，不重复训练 D」): no new initialization; nothing uploaded; no recovery training for V1-mix; D's training and sealed evaluations stand. The selection kind is closed (`kinds.dmr1_mix_select.closed`): spent $0.6924 of $4.50 over three runs, $3.8076 and the $1.00 reserve void, transferred to nothing.
+- Money: provider snapshot `depth_merge/budget/provider/runpod_billing_v2_2026-12-02T1242Z.json` (the two pods not yet posted, counted at their records): committed $1,192.0308 of $1,210.00, $17.9692 left; balance $17.9908; 0 pods, 0 volumes.
+- Revisit when: the maintainer reviews the report (another candidate family, another selection set or a non-greedy order would be a new design).

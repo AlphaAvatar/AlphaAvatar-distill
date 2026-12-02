@@ -14,7 +14,22 @@
   "dmr1_mix_select": {
    "driver_minutes": 200.0,
    "expected_usd": 1.7,
-   "per_session_hard_cap_usd": 4.5
+   "per_session_hard_cap_usd": 4.5,
+   "closed": {
+    "status": "CLOSED",
+    "utc": "2026-12-02T12:45:00Z",
+    "by": "the maintainer's 2026-12-02 brief (V1-mix: \u300c\u521d\u59cb\u5316\u9009\u62e9\u9636\u6bb5\u7684\u4ed8\u8d39\u5de5\u4f5c\u2026\u4ec5\u8986\u76d6\u5019\u9009\u6784\u5efa\u4e0e\u521d\u59cb\u5316\u9009\u62e9\u300d; \u300c\u7ed3\u675f\u540e\u5173\u95ed\u672c\u9636\u6bb5\u8d44\u6e90\u300d): the selection reached its terminal state, recorded by the agent",
+    "record": "V1-mix's selection COMPLETE (dmr1_mix_select_20261202_115213): every one of the nine spans kept Keep; the final IS D (no new initialization, nothing uploaded); $0.6924 of $4.5 over 3 run(s)",
+    "spent_usd": 0.6924,
+    "by_run_usd": {
+     "dmr1_mix_select_20261202_113855": 0.0,
+     "dmr1_mix_select_20261202_114103": 0.1628,
+     "dmr1_mix_select_20261202_115213": 0.5296
+    },
+    "remainder_usd": 0.0,
+    "remainder": "void: the $3.8076 the ceiling left and the $1.0 reserve fund nothing, in this kind or any other (not a recovery training; that needs a grant of its own after the maintainer's review)",
+    "enforced_by": "shared.study_engineering.require_kind_open: issue and launch refuse the kind before any artifact, bundle or provider read; closeout, the completion check, envelope and grant_record reads stay open"
+   }
   }
  },
  "gpus": {

@@ -1,6 +1,6 @@
 # DMR1: depth recovery at SOB1's depth-only structure -- review report
 
-**State: V2-D and the new V2-M COMPLETE; DMR1 variant 2's four comparisons computed (2026-12-02 UTC, section 0M).**
+**State (2026-12-02 UTC): V1-mix's initialization selection COMPLETE -- no new initialization, every span kept D's block (section 0V); V2-D and the new V2-M COMPLETE, DMR1 variant 2's four comparisons computed (section 0M).**
 - **V2-M:** v1-new's untrained init (18 blocks), each block run once per teacher layer of its span (36 logical
   layers), seed 20260726, trained 9,701 steps and evaluated in both modes. It took three attempts: two out-of-memory
   errors, then a resume from attempt 2's save point 6,624 (0M.1, 0M.2). Its final `2cfa7bed…` is kept on the relay.
@@ -25,6 +25,81 @@
   "Stage 6" for variants 2 and 3, `stage6_recurrent_depth` and `stage-6/...` paths read as section 0S states;
   where the V2 design differs, section 0Y holds (then 0R); V2-D's execution and R1 are section 0Z, V2-M's execution
   and R1-R4 section 0M.
+
+## 0V. V1-mix: per-span Keep / Alpha / Delta chosen by the whole model's KL (2026-12-02 UTC) -- NO NEW INITIALIZATION
+
+**Outcome.** Every one of the nine spans kept Keep: the selected initialization IS D, tensor for tensor (its identity
+`53a1633e…` is D's per-tensor digest set). By the maintainer's brief this means no new initialization: D's training and
+evaluation stand, D is not retrained, and no recovery training is proposed for V1-mix. Nothing was uploaded.
+
+### 0V.1 What was run
+
+* **Design** `configs/stages/stage-1/depth_merge/mix_design.json`, fixed before any score: D's untrained init and
+  mapping (16 blocks, 2,003,851,776 parameters); V1's nine multi-block spans in teacher-layer order; per span three
+  candidates written into the CURRENT student (earlier spans as accepted, later spans D's):
+  - **Keep**: the kept block (teacher block a);
+  - **Alpha**: V1's M-act merge, from V1's statistics file `d3e9cd16…` (gate: D with all nine Alpha blocks saves to
+    V1's `99f63821…` bytes -- **passed, byte for byte**; fold / permutation checks worst 2.5e-6 < 1e-4);
+  - **Delta**: theta_a + sum_i (theta_i - theta_a), unit coefficients, on every parameter tensor (projections and the
+    four RMSNorm gains), no alignment or folding. For the two-block spans (10-11, 29-30, 34-35) it is the later
+    block bit for bit (checked). It is LaCo's difference form with unit coefficients, not LaCo's search.
+* **Selection metric**: the forward baseline's state evaluation, KL(teacher || student), T = 1, the teacher's
+  Top-200 + one tail bucket (not the exact full-vocabulary KL), supervised-target positions, per sub-type then equal
+  over the five domains (`state.teacher_kl.equal_domain_mean`); the original teacher fixed as reference.
+* **Selection data**: `calib.hybrid_d4_base@v2` (558 examples, 28 sub-types; checked id-for-id and token-for-token
+  equal to the profile V1's statistics read), packed 8,192, causal. Not eval-set-1. It is in-sample for Alpha.
+* **Rule**: Keep within 1e-4 nats of the minimum keeps the weights; else the first of Alpha, Delta within it.
+* **Held-out**: `state_eval_hybrid@v3` (protocol `b760ab7e…`), D only (the final is D).
+* **Session** `dmr1_mix_select_20261202_115213` (pod `fcpyev6rk3j7zg`, US-MO-1, $1.09/h, 28.6 min, $0.5296):
+  27 whole-student scores, 25 s each after the first (78 s with the teacher's sketches); GPU peak 30.2 GiB.
+
+### 0V.2 The selection, span by span (selection-set KL, nats; local residual-update diagnostics on the teacher span input)
+
+| span (teacher layers) | local block error K / A / D | norm ratio K / A / D | cosine K / A / D | KL Keep | KL Alpha | KL Delta | choice | KL before -> after |
+| --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
+| 1-3 | 0.594 / 0.804 / 386.1 | 0.433 / 0.727 / 19.59 | 0.685 / 0.499 / -0.031 | 3.4558 | 4.1100 | 12.7385 | Keep | 3.4558 -> 3.4558 |
+| 7-9 | 0.741 / 0.869 / 21.90 | 0.599 / 0.270 / 4.629 | 0.516 / 0.378 / 0.057 | 3.4558 | 3.9663 | 11.2314 | Keep | 3.4558 -> 3.4558 |
+| 10-11 | 0.546 / 0.695 / 0.522 | 0.787 / 0.469 / 0.767 | 0.682 / 0.559 / 0.695 | 3.4558 | 3.8368 | 4.1149 | Keep | 3.4558 -> 3.4558 |
+| 12-17 | 0.980 / 0.994 / 13,721 | 0.154 / 0.039 / 117.1 | 0.141 / 0.102 / -0.004 | 3.4558 | 5.7051 | 17.4360 | Keep | 3.4558 -> 3.4558 |
+| 19-21 | 0.715 / 0.896 / 22.28 | 0.533 / 0.202 / 4.605 | 0.534 / 0.358 / -0.009 | 3.4558 | 4.2448 | 14.4262 | Keep | 3.4558 -> 3.4558 |
+| 24-28 | 0.676 / 0.896 / 5,036 | 0.344 / 0.119 / 70.88 | 0.643 / 0.497 / -0.079 | 3.4558 | 3.7541 | 17.1623 | Keep | 3.4558 -> 3.4558 |
+| 29-30 | 0.470 / 0.499 / 0.385 | 0.550 / 0.459 / 0.756 | 0.757 / 0.775 / 0.785 | 3.4558 | 3.9551 | 3.8486 | Keep | 3.4558 -> 3.4558 |
+| 31-33 | 0.659 / 0.639 / 42.94 | 0.366 / 0.389 / 6.288 | 0.649 / 0.659 / -0.191 | 3.4558 | 3.5023 | 16.7013 | Keep | 3.4558 -> 3.4558 |
+| 34-35 | 1.415 / 0.376 / 0.573 | 0.622 / 0.747 / 1.271 | -0.022 / 0.791 / 0.803 | 3.4558 | 4.2132 | 5.7555 | Keep | 3.4558 -> 3.4558 |
+
+* No candidate came within the tolerance of Keep anywhere; the closest was Alpha at 31-33 (+0.0465 nats).
+* The measurement repeats exactly: the Keep student of spans 2-9 is the student accepted before, re-scored with a
+  difference of 0.0 every time.
+* The local error does not predict the whole-model KL: at 34-35 Keep's own block reproduces the teacher span worst
+  (error 1.415, cosine -0.02) and Alpha / Delta are far better locally (0.376 / 0.573), yet both raise the model's KL
+  (4.21 / 5.76 against 3.46). Unit-coefficient Delta over three or more blocks multiplies the update (norm ratio 4.6 to
+  117); over two blocks it is just the later block.
+
+### 0V.3 D against the final (the same model)
+
+| | selection set (calib, 558) | held-out (state_eval_hybrid@v3, 1,366) |
+| --- | ---: | ---: |
+| D, equal-domain KL | 3.4558 | 3.4694 (historical 3.4685, another pod) |
+| V1-mix final | = D | = D |
+| change | 0 (0%) | 0 (0%) |
+
+Per domain (selection / held-out): abstract 2.626 / 2.461, compositional 3.675 / 3.655, inductive 3.404 / 3.421,
+deduction 3.857 / 3.940, supporting 3.717 / 3.870; top-1 agreement 0.349 / 0.341. There is no improvement to scope:
+neither the selection set nor the held-out set moves.
+
+### 0V.4 Money, resources, records
+
+* Grant `logs/stages/stage-1/depth_merge/budget/approvals/dmr1_dmr1_mix_select_grant.json`: $4.50 cumulative +
+  $1.00 reserve; three runs $0.0000 (launcher plan refused, $4.85 > $4.50), $0.1628 (unverified relay record, repaired)
+  and $0.5296 = **$0.6924**; the kind is CLOSED, $3.8076 void.
+* Provider (`depth_merge/budget/provider/runpod_billing_v2_2026-12-02T1242Z.json`, 12:42Z): the two pods' rows not yet
+  posted, counted at their records; balance $18.6742 -> $17.9908 ($0.6834 drop); committed $1,192.0308 of $1,210.00
+  ($17.9692 left); 0 pods, 0 volumes, $0/h.
+* Records: `logs/stages/stage-1/depth_merge/results/mix_selection.json` (every span, both sets, gates, evidence
+  sha256); the runs' `evidence/`; decisions in `depth_merge/budget/decisions.md`.
+* Recovery training: not needed (the final is D). Had a new initialization been selected, a single-seed recovery
+  (~13-14 h at D's 4.9 s/step, ~$16 expected) would not have fit the $17.97 the project cap leaves with a bound and the
+  reserve; that is moot.
 
 ## 0M. The new V2-M executed (2026-11-30 to 12-02 UTC): three attempts, trained in full, evaluated in both modes; R1-R4
 

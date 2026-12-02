@@ -20,15 +20,15 @@ Rules every issuer applies: the hard cap must fit what the grant's envelope leav
 
 ## Project position (rendered)
 
-From `logs/stages/stage-1/depth_recurrence/budget/provider/runpod_billing_v2_2026-12-02T1006Z.json` (fetched 2026-12-02T10:06:26+00:00), by `shared.project_position`:
+From `logs/stages/stage-1/depth_merge/budget/provider/runpod_billing_v2_2026-12-02T1242Z.json` (fetched 2026-12-02T12:42:43+00:00), by `shared.project_position`:
 
 | | USD |
 | --- | ---: |
 | provider billed | 1191.3253 |
-| committed | 1191.5012 |
+| committed | 1192.0308 |
 | project cap (logs/stages/stage-1/depth_merge/budget/approvals/dmr1_dmr1_mix_select_grant.json) | 1210.0 |
-| remaining under the cap | 18.4988 |
-| account balance at the fetch | 18.674233209 |
+| remaining under the cap | 17.9692 |
+| account balance at the fetch | 17.9908223841 |
 
 Re-render after committing a new snapshot. A paid launch reads the provider live, never this table.
 
@@ -82,7 +82,7 @@ Pods no run record created stay listed as such (`provider_billing.py report` sep
 | [`shared/validations/micro-preflight`](shared/validations/micro-preflight/budget/README.md) | 1 | 13 | 0 | 0 |  |
 | [`stages/stage-0/calibration_volume`](stages/stage-0/calibration_volume/budget/README.md) | 2 | 25 | 1 | 4 | audits 4 |
 | [`stages/stage-1/continuation_b`](stages/stage-1/continuation_b/budget/README.md) | 1 | 0 | 5 | 0 |  |
-| [`stages/stage-1/depth_merge`](stages/stage-1/depth_merge/budget/README.md) | 5 | 10 | 0 | 1 |  |
+| [`stages/stage-1/depth_merge`](stages/stage-1/depth_merge/budget/README.md) | 5 | 11 | 0 | 2 |  |
 | [`stages/stage-1/depth_recurrence`](stages/stage-1/depth_recurrence/budget/README.md) | 1 | 11 | 0 | 3 |  |
 | [`stages/stage-1/families/d_series`](stages/stage-1/families/d_series/budget/README.md) | 0 | 13 | 0 | 0 |  |
 | [`stages/stage-1/measurement`](stages/stage-1/measurement/budget/README.md) | 4 | 5 | 0 | 0 |  |

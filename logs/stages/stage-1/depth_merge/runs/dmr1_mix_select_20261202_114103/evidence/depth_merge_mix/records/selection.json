@@ -1,0 +1,12 @@
+{
+ "schema": "aadistill.stage1.depth_merge_mix.selection_record/v1",
+ "run_id": "dmr1_mix_select_20261202_114103",
+ "started_utc": "2026-12-02T11:48:11Z",
+ "design_sha256": "ece16f5e3362b053eb713b2b68bf20cb73b2fac9185a478fa7a6ad25f1dfcd69",
+ "attempts": [
+  {
+   "run_id": "dmr1_mix_select_20261202_114103",
+   "utc": "2026-12-02T11:48:11Z"
+  }
+ ]
+}

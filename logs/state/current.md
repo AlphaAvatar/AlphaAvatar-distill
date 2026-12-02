@@ -9,6 +9,12 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
+**V1-MIX (DMR1-M arm `depth_merge_mix`, STAGE 1): INITIALIZATION SELECTION COMPLETE 2026-12-02 -- NO NEW INITIALIZATION (every span kept D's block) -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+- Report `docs/stages/stage-1/reasoning_inheritance/DMR1_REVIEW.md` section 0V; result `logs/stages/stage-1/depth_merge/results/mix_selection.json`; design `configs/stages/stage-1/depth_merge/mix_design.json`.
+- Per span Keep / Alpha (V1's M-act) / Delta (unit difference sum) scored as whole students by the teacher KL on calib.hybrid_d4_base@v2: D 3.4558, every Alpha and Delta higher, Keep nine times; held-out D 3.4694 (state_eval_hybrid@v3).
+- The final is D: D's training and evaluation stand; no V1-mix training. Selection kind closed: $0.6924 of $4.50 over three runs, $3.8076 void.
+- Budget records now live in each experiment's `budget/` (index `logs/budget.md`).
+
 **DMR1 VARIANT 1 (ALPHA-MERGED INIT AT SOB1'S DEPTH STRUCTURE, THEN SOB1'S DEPTH RECOVERY): STOPPED BY THE MAINTAINER DURING SEED 2 (2026-11-28) -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/reasoning_inheritance/DMR1_REVIEW.md` section 00; decisions.md 2026-11-28.
 - Seed 20260726 complete (final `ed0ee3e1...`, relay; resumed once from save point 6,624 after attempt 1's
@@ -4824,7 +4830,7 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap | `$1139.6138` spent of `$1210.0000`, leaving `$70.3862` |
+| project cap | `$1140.1434` spent of `$1210.0000`, leaving `$69.8566` |
 
 **Full-ceiling sessions the FORMAL allowance funds: 3.** 4 ceilings cost `$120.0000` and the formal allowance has `$98.8304`. Dividing the PACKAGE balance instead gives 3, which is the error: the engineering allowance cannot pay for a formal probe.
 

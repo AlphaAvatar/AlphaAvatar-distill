@@ -1,0 +1,138 @@
+{
+ "span": [
+  31,
+  32,
+  33
+ ],
+ "student_block": 14,
+ "order": 7,
+ "current_before": "53a1633e86e9e37a0717425ede23b2ceb4426356dd550da9dc18c7de413bcfb3",
+ "keep_is_the_previous_acceptance": true,
+ "keep_rescore_minus_accepted": 0.0,
+ "scores": {
+  "Keep": {
+   "identity": "53a1633e86e9e37a0717425ede23b2ceb4426356dd550da9dc18c7de413bcfb3",
+   "kl": 3.455808086613753,
+   "seconds": 25.4,
+   "values": {
+    "state.teacher_kl.equal_domain_mean": 3.455808086613753,
+    "state.teacher_kl.worst_domain": 3.8574080936329587,
+    "state.teacher_kl.token_mean": 3.4912757731849537,
+    "state.reverse_kl.token_mean": 19.105100000787942,
+    "state.nll.pooled_all_domains": 3.64362925869251,
+    "state.nll.teacher_reference_pooled": 0.19773425975973732,
+    "state.nll_delta_vs_teacher_pooled": 3.4458949989327725,
+    "state.top1_agreement": 0.34934715007979517,
+    "state.teacher_kl.abstract_analogical": 2.6260632135181403,
+    "state.teacher_kl.compositional_generalization": 3.675102628710921,
+    "state.teacher_kl.inductive_rule_discovery": 3.403569373258342,
+    "state.teacher_kl.task_contained_deduction": 3.8574080936329587,
+    "state.teacher_kl.supporting": 3.7168971239484043,
+    "state.nll.abstract_analogical": 2.7716546262592847,
+    "state.nll.compositional_generalization": 3.81976294590766,
+    "state.nll.inductive_rule_discovery": 3.5828228104274107,
+    "state.nll.task_contained_deduction": 3.9855420510417967,
+    "state.nll.supporting": 3.854522073817573
+   }
+  },
+  "Alpha": {
+   "identity": "7acc18cb8bb5ccaaff291eec60aab6ce90473bc07fc275b3fcf98c3676a78a17",
+   "kl": 3.5023288917614055,
+   "seconds": 25.3,
+   "values": {
+    "state.teacher_kl.equal_domain_mean": 3.5023288917614055,
+    "state.teacher_kl.worst_domain": 3.7992053338542995,
+    "state.teacher_kl.token_mean": 3.5571472666568553,
+    "state.reverse_kl.token_mean": 21.178811550441825,
+    "state.nll.pooled_all_domains": 3.7121595624193167,
+    "state.nll.teacher_reference_pooled": 0.19773425975973732,
+    "state.nll_delta_vs_teacher_pooled": 3.5144253026595793,
+    "state.top1_agreement": 0.3587452479705212,
+    "state.teacher_kl.abstract_analogical": 2.907788360487981,
+    "state.teacher_kl.compositional_generalization": 3.7281403875938017,
+    "state.teacher_kl.inductive_rule_discovery": 3.396181003512873,
+    "state.teacher_kl.task_contained_deduction": 3.6803293733580724,
+    "state.teacher_kl.supporting": 3.7992053338542995,
+    "state.nll.abstract_analogical": 3.05583502683188,
+    "state.nll.compositional_generalization": 3.879646301849226,
+    "state.nll.inductive_rule_discovery": 3.5721534011174993,
+    "state.nll.task_contained_deduction": 3.8157891317949493,
+    "state.nll.supporting": 3.9371216667433218
+   }
+  },
+  "Delta": {
+   "identity": "996cde9d6a8f95095262e75848069e4870b6df58c1d081093fadcb8f2ea52d98",
+   "kl": 16.70132998680796,
+   "seconds": 25.4,
+   "values": {
+    "state.teacher_kl.equal_domain_mean": 16.70132998680796,
+    "state.teacher_kl.worst_domain": 16.909893170542908,
+    "state.teacher_kl.token_mean": 16.728831017828412,
+    "state.reverse_kl.token_mean": 31.789771565703546,
+    "state.nll.pooled_all_domains": 16.889560437848672,
+    "state.nll.teacher_reference_pooled": 0.19773425975973732,
+    "state.nll_delta_vs_teacher_pooled": 16.691826178088935,
+    "state.top1_agreement": 2.1624707525830714e-05,
+    "state.teacher_kl.abstract_analogical": 16.325761345391186,
+    "state.teacher_kl.compositional_generalization": 16.907874600744023,
+    "state.teacher_kl.inductive_rule_discovery": 16.63071294420478,
+    "state.teacher_kl.task_contained_deduction": 16.732407873156905,
+    "state.teacher_kl.supporting": 16.909893170542908,
+    "state.nll.abstract_analogical": 16.481729963265703,
+    "state.nll.compositional_generalization": 17.066413745993742,
+    "state.nll.inductive_rule_discovery": 16.81429220814564,
+    "state.nll.task_contained_deduction": 16.88321111125156,
+    "state.nll.supporting": 17.04194827845865
+   }
+  }
+ },
+ "within_tolerance": [
+  "Keep"
+ ],
+ "tolerance_nats": 0.0001,
+ "decision": "Keep",
+ "accepted_identity": "53a1633e86e9e37a0717425ede23b2ceb4426356dd550da9dc18c7de413bcfb3",
+ "accepted_kl": 3.455808086613753,
+ "block_digests": {
+  "Keep": {
+   "model.layers.14.self_attn.q_proj.weight": "60fdcc3ccba1652258ee7a11e7b249b2d26726cb2e1f92ab5c63878c8f433f80",
+   "model.layers.14.self_attn.k_proj.weight": "4033750813f5689694cd0d93576d6c41872dc24fe86024684eee9b50ff0aafe8",
+   "model.layers.14.self_attn.v_proj.weight": "c71fa44d3e5a442d2d54e612567c3420bd2c9fe82c6fdb15ba19c8efc77b68b2",
+   "model.layers.14.self_attn.o_proj.weight": "c03c0c89c65c9e8535ddd9c2433e2ee1a0bfe2ec1bfcf4bcdfd8cc5faaf2e476",
+   "model.layers.14.self_attn.q_norm.weight": "865b5abda9c894ad7e7262caa24041cc9d37022b637a8bbf97b0a9df7e1d2b50",
+   "model.layers.14.self_attn.k_norm.weight": "83abe0ab1693e3898c1e2d3bf2ce0db7b1a7c9ca6a2245215ef6366165722eb8",
+   "model.layers.14.mlp.gate_proj.weight": "1703f9ac26c979b31e66140aec09235c48707f3306e860d8422c06273bab911f",
+   "model.layers.14.mlp.up_proj.weight": "029d160ea1b8ed29f5722d9681acfb0ea22a13783ea8ba432e85015c5ef67b3b",
+   "model.layers.14.mlp.down_proj.weight": "2ac992fee9099c6d289efeb8a7bfe71e4b3062db0a91cf96542300ff4c6cd38d",
+   "model.layers.14.input_layernorm.weight": "25fa5efefb3509e7071b1c0af302748728346bc5f96d5e03585a728ec1cadd0c",
+   "model.layers.14.post_attention_layernorm.weight": "69265a976909c897eb12099c9b20e75c5c1e1b8004ead3f39d7ee07023e7a219"
+  },
+  "Alpha": {
+   "model.layers.14.self_attn.q_proj.weight": "4a010079f74a5f94790eadc0941e4c7bac113e83b7c4b240d7f0923603590a49",
+   "model.layers.14.self_attn.k_proj.weight": "b4562ae67323591000531f3121dd12ed5566c913fca23ed758895d008e66a3a7",
+   "model.layers.14.self_attn.v_proj.weight": "25b7f780be514320373a78ea9a473415a9f322fdadcd8035afb243069d0655c3",
+   "model.layers.14.self_attn.o_proj.weight": "44e3f613464f787107d4b0e47bd535da15184d0d351014b12d249c73878358be",
+   "model.layers.14.self_attn.q_norm.weight": "43e76825755a004b54d4e9737080a41245271d77703dc0f4fe0f31e47ca69c02",
+   "model.layers.14.self_attn.k_norm.weight": "49eb13ab425d8c29220cee8afbf958bd31f96a7824643a606eee6f5a500e48dd",
+   "model.layers.14.mlp.gate_proj.weight": "7f341d19c05884970b14560d178692ac5cba56a6f01c6a4dd158a2d61fbe8d83",
+   "model.layers.14.mlp.up_proj.weight": "e4294679ba42c3baacc469a218e82badde0de0e018fe8575010756681eac155a",
+   "model.layers.14.mlp.down_proj.weight": "ee29d6615d272d51b2f564015ab0f5dcf021285b28dd417890c22890f55d9efd",
+   "model.layers.14.input_layernorm.weight": "8afba934d65bd87521f50849352102f53dc1bc2aa853fb832c02b5830e05fdde",
+   "model.layers.14.post_attention_layernorm.weight": "8afba934d65bd87521f50849352102f53dc1bc2aa853fb832c02b5830e05fdde"
+  },
+  "Delta": {
+   "model.layers.14.self_attn.q_proj.weight": "6cd418a4ec622fd96b53a18531e96741a10f9ccdedd06b3865e105c994c1f41d",
+   "model.layers.14.self_attn.k_proj.weight": "52c3825ca7727d98ed5e9c1fac9d90e6bb0b475d8e8f1d077dab31be25aa7728",
+   "model.layers.14.self_attn.v_proj.weight": "851c64f77807f695ca657917ce7ccd813fe765c144c001ce8e9e5218e0b281fe",
+   "model.layers.14.self_attn.o_proj.weight": "42e8983652ff843c7f63eb002a0bb447b06ce981177aad10d1998d8850ebdfb8",
+   "model.layers.14.self_attn.q_norm.weight": "e69e53ec075c709d3ad90edbffe5eb97c4317fab1a20365df786f1180f324aff",
+   "model.layers.14.self_attn.k_norm.weight": "ef5b42cd593402f923594a6ddb45785aef732ba57109340949ae9762739f0525",
+   "model.layers.14.mlp.gate_proj.weight": "3ab02af07e13e49b97071db29753f12337914320956b22ac2c6ab6056a0118c9",
+   "model.layers.14.mlp.up_proj.weight": "16be74a6c111eae16c637bb251e034d4e7560dca37f446da9bb01e5b5378a376",
+   "model.layers.14.mlp.down_proj.weight": "c63526cc1f6723cebed5f963b4ec30a1b12203a1c747bc1221a54eb27337eb9b",
+   "model.layers.14.input_layernorm.weight": "a47fa9e54044f3773a996d645b8105bc409803bd458d403551cc0a8c27d71274",
+   "model.layers.14.post_attention_layernorm.weight": "9fbe64bc0848cdb100ecaba56dcc70fd5e001e18c3cdc14f9d3f558f6f3092e7"
+  }
+ },
+ "utc": "2026-12-02T12:38:42Z"
+}

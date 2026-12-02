@@ -3323,17 +3323,17 @@
    "experiment_id": "depth_merge",
    "run_id": "dmr1_mix_select_20261202_114103",
    "root": "logs/stages/stage-1/depth_merge/runs/dmr1_mix_select_20261202_114103",
-   "n_files": 4,
-   "digest": "1da188faad0acda0c302af653cab31112c95d965e997b1fc191b993385ded28d",
+   "n_files": 7,
+   "digest": "a78b29df499f71d6eed8bb26877cdd347954836c831bdd12cb28b8cd82c63012",
    "why": "no run manifest; its closeout states: INCOMPLETE"
   },
   {
    "experiment_id": "depth_merge",
    "run_id": "dmr1_mix_select_20261202_115213",
    "root": "logs/stages/stage-1/depth_merge/runs/dmr1_mix_select_20261202_115213",
-   "n_files": 1,
-   "digest": "cc39cf14afde3231f60bdf5b198386632a5e0ba84b8ee40cb97926ab498a8a31",
-   "why": "no run manifest, and only governance inputs are present: PREPARED but not executed"
+   "n_files": 17,
+   "digest": "b62df25067afc8d0ae8cbe039dd0bd5615177eff11d5c5abd33852fca62da6b0",
+   "why": "no run manifest; its closeout states: COMPLETE"
   },
   {
    "experiment_id": "depth_merge",

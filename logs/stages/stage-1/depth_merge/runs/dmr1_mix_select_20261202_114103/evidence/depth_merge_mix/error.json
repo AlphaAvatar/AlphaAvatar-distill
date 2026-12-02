@@ -1,0 +1,5 @@
+{
+ "error": "MixError: V1's statistics did not restore from the relay: {'verified': False, 'error': 'RelayError: durable/stage1_depth_merge/depth_merge/statistics/d3e9cd16073ebbe8: the record was never verified'}",
+ "traceback": "Traceback (most recent call last):\n  File \"/workspace/aad/scripts/stages/stage-1/depth_merge/mix_driver.py\", line 522, in main\n    rec = run(out, work, a.device, status, a.run_id)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/aad/scripts/stages/stage-1/depth_merge/mix_driver.py\", line 294, in run\n    stats = load_file(str(fetch_statistics(Path(work))))\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/aad/scripts/stages/stage-1/depth_merge/mix_driver.py\", line 250, in fetch_statistics\n    raise MixError(f\"V1's statistics did not restore from the relay: {str(got)[:400]}\")\nMixError: V1's statistics did not restore from the relay: {'verified': False, 'error': 'RelayError: durable/stage1_depth_merge/depth_merge/statistics/d3e9cd16073ebbe8: the record was never verified'}\n",
+ "utc": "2026-12-02T11:48:53Z"
+}

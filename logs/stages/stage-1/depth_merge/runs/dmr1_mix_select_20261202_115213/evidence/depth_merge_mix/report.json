@@ -1,0 +1,27 @@
+{
+ "schema": "aadistill.stage1.depth_merge_mix.selection_record/v1",
+ "run_id": "dmr1_mix_select_20261202_115213",
+ "status": "COMPLETE",
+ "selection": {
+  "decisions": {
+   "[1, 2, 3]": "Keep",
+   "[7, 8, 9]": "Keep",
+   "[10, 11]": "Keep",
+   "[12, 13, 14, 15, 16, 17]": "Keep",
+   "[19, 20, 21]": "Keep",
+   "[24, 25, 26, 27, 28]": "Keep",
+   "[29, 30]": "Keep",
+   "[31, 32, 33]": "Keep",
+   "[34, 35]": "Keep"
+  },
+  "D_kl": 3.455808086613753,
+  "final_kl": 3.455808086613753,
+  "final_identity": "53a1633e86e9e37a0717425ede23b2ceb4426356dd550da9dc18c7de413bcfb3",
+  "D_identity": "53a1633e86e9e37a0717425ede23b2ceb4426356dd550da9dc18c7de413bcfb3"
+ },
+ "final": {
+  "no_new_initialization": true,
+  "why": "every span kept Keep: the final is D, tensor for tensor"
+ },
+ "finished_utc": "2026-12-02T12:39:59Z"
+}
