@@ -848,7 +848,8 @@ def test_the_launchers_kinds_grants_and_an_artifact_for_another_arm_is_refused(t
     from stages.depth_merge import launch as L
     from stages.depth_merge import session as S
     from stages.depth_recurrence import launch as L6
-    assert L.STUDY.kinds == ("dmr1_merge_build", "dmr1_split_build", "dmr1_merge_train", "dmr1_split_train")
+    assert L.STUDY.kinds == ("dmr1_merge_build", "dmr1_split_build", "dmr1_mix_select", "dmr1_merge_train",
+                             "dmr1_split_train")
     assert L.STUDY.formal
     assert L6.STUDY.kinds == ("dmr1_loop_train",)
     assert L6.VARIANT.train_kinds == {"dmr1_loop_train": ("depth_loop_kept", "depth_loop_split")}

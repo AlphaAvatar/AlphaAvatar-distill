@@ -1,0 +1,81 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "DMR1-M",
+ "status": "granted",
+ "kind": "dmr1_mix_select",
+ "recorded_utc": "2026-12-02",
+ "design_sha256": "ece16f5e3362b053eb713b2b68bf20cb73b2fac9185a478fa7a6ad25f1dfcd69",
+ "design": "configs/stages/stage-1/depth_merge/mix_design.json",
+ "scope": "V1-mix (depth_merge_mix): its initialization selection only -- the three candidates of the nine spans built from the teacher and V1's statistics, the greedy whole-model KL selection, the held-out check, the selected initialization made durable. No recovery training, no evaluation of eval-set-1, every attempt inside one cumulative ceiling",
+ "ceiling_usd": 4.5,
+ "per_session_hard_cap_usd": 4.5,
+ "teardown_reserve_usd": 1.0,
+ "kinds": {
+  "dmr1_mix_select": {
+   "driver_minutes": 200.0,
+   "expected_usd": 1.7,
+   "per_session_hard_cap_usd": 4.5
+  }
+ },
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 1,
+ "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, 150 GB container disk, no network volume",
+ "usd_per_hour_all_in": 1.1105,
+ "project_cumulative_cap_usd": 1210.0,
+ "position_at_proposal": {
+  "read_utc": "2026-12-02T11:37:04Z",
+  "committed_usd": 1191.3384,
+  "project_cap_usd": 1210.0,
+  "project_remaining_usd": 18.6616,
+  "balance_usd": 18.6742,
+  "pods": 0,
+  "volumes": 0,
+  "spend_per_hour": 0.0,
+  "note": "the live ledger (SE.live_position) read just before the proposal; the maintainer's brief of 2026-12-02 keeps the $1,210.00 project cap, no top-up, no reuse of the closed V1/V2 grants' remainders"
+ },
+ "terms": {
+  "minutes_expected": {
+   "session_and_contract": 3,
+   "teacher_load_and_base_check": 3,
+   "statistics_fetch_and_equivalence_checks": 1.5,
+   "candidates_27_blocks_cpu_float64": 10,
+   "alpha_reproduction_save_and_hash": 2,
+   "held_out_D_state_eval_hybrid_v3": 3.5,
+   "diagnostics_27_candidates": 12,
+   "selection_27_scores_plus_teacher_pass": 23,
+   "final_save_reload_and_two_scores": 6.5,
+   "relay_init_expected": 1.5
+  },
+  "driver_minutes_expected": 66.0,
+  "driver_minutes": 200.0,
+  "setup_minutes": 25.0,
+  "expected_usd": 1.7,
+  "hard_cap": {
+   "driver_minutes": 200.0,
+   "billable_minutes": 235.0,
+   "usd": 4.5,
+   "rule": "setup 25 min + driver bound 200 min x 1.05 contingency = 235 billable minutes at $1.1105/h = $4.35, rounded up to $4.50"
+  },
+  "per_session_hard_cap_usd": 4.5,
+  "basis": "V1's measured build (dmr1_merge_build_20261127_083526, $1.4043): the M-act merge of the nine spans about 8 min on the pod's CPU, the state evaluation 206 s, the GPU peak 31.8 GiB; a whole-student score on the 558-item selection set is about 40% of the 1,366-item suite's (tokens), the teacher's sketches cached after the first; the bound triples every compute step and takes the init's upload at the 2.6 MB/s floor x 1.25",
+  "memory": "teacher 8 GB + D 4 GB + 27 candidate blocks 5.4 GB + scoring activations: under the 31.8 GiB V1's build peaked at plus the blocks, well inside the L40S's 44.4 GiB"
+ },
+ "money_rules": {
+  "own_envelope": "its own grant; the envelope counts only this kind's runs; the closed V1, v1-new and V2 grants' remainders are void and fund nothing here",
+  "cumulative": "every attempt of the kind inside the one ceiling; a later attempt's cap is what the earlier attempts leave",
+  "balance": "the provider balance must cover the hard cap plus the reserve at issue and at launch; no top-up",
+  "teardown_reserve": "$1.00 held outside the ceiling, never issued"
+ },
+ "decision": "maintainer 2026-12-02 (UTC), brief 'V1-mix': \u300c\u6267\u884c V1-mix \u521d\u59cb\u5316\u6784\u5efa\u4e0e\u9009\u62e9 \u2192 \u62a5\u544a\u662f\u5426\u6539\u5584\uff0c\u7b49\u5f85\u5ba1\u6838\u300d; \u300c\u672c\u6d88\u606f\u5141\u8bb8\u5728\u4e0a\u8ff0\u73b0\u6709\u8fb9\u754c\u5185\u7b7e\u53d1\u5e76\u4f7f\u7528\u4ec5\u8986\u76d6\u5019\u9009\u6784\u5efa\u4e0e\u521d\u59cb\u5316\u9009\u62e9\u7684 grant\uff1b\u91d1\u989d\u5fc5\u987b\u5177\u4f53\u3001\u53ef\u590d\u6838\uff0c\u591a\u6b21 attempt \u7d2f\u8ba1\u8ba1\u8d39\u300d; \u300c\u4e0d\u590d\u7528\u5df2\u7ecf\u5173\u95ed\u7684 V1/V2 grant \u4f59\u989d\uff0c\u4e0d\u63d0\u9ad8\u9879\u76ee\u603b\u4e0a\u9650\uff0c\u4e0d\u5145\u503c\u300d. Granted on the proposal's terms: ceiling $4.50 cumulative over every attempt of dmr1_mix_select, $4.50 per session, $1.00 teardown reserve outside it, project cap $1,210.00 unchanged; covers the candidate build and the initialization selection ONLY (no recovery training, no eval-set-1 evaluation)",
+ "granted_by": "maintainer (brief of 2026-12-02)",
+ "authorizes": "DMR1-M's phase only (scope): its session kinds ['dmr1_mix_select'], inside ceiling_usd cumulatively, per_session_hard_cap_usd per session and the project cap; one-use artifacts from `issue`; no other study and no follow-up",
+ "granted_utc": "2026-12-02",
+ "proposal": {
+  "path": "logs/stages/stage-1/depth_merge/plans/proposal_dmr1_mix_select.json",
+  "sha256": "953bf2e7c8ddc98add5e1573f99d1e5462a7c1ff62a5d2df580fe1db26d2304f"
+ },
+ "study_identity_sha256": "297d341a3703ec08036c2480c03a433d3fc0cd058f8e863c1b5a6f671559bf63",
+ "granted_at_commit": "55f6b7e841de67af680bd2c540d55d7b9c07a26c"
+}

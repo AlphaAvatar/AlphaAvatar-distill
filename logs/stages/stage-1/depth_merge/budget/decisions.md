@@ -264,3 +264,15 @@ New decision records of this owner are appended below.
 - Revisit when: the maintainer reviews v1-new (a second seed, a matched control, V2's order and money, and the
   final's retention).
 
+
+## 2026-12-02 (UTC) — V1-mix registered and its initialization selection granted ($4.50 over every attempt + $1.00 reserve); recovery training NOT granted
+
+- Context: the maintainer's brief of 2026-12-02: 「完成 V2-M 收尾 → 执行 V1-mix 初始化构建与选择 → 报告是否改善，等待审核 → 获准后进行单种子恢复训练和完整评测」; 「本消息允许在上述现有边界内签发并使用仅覆盖候选构建与初始化选择的 grant；金额必须具体、可复核」. V2-M's closeout and the logs/budget/ migration are done first.
+- Decision:
+  - V1-mix = arm `depth_merge_mix` of DMR1-M, its design `configs/stages/stage-1/depth_merge/mix_design.json` (registered before any selection measurement): D's untrained init and mapping; per span in teacher-layer order Keep / Alpha (V1's M-act, V1's statistics file `d3e9cd16…` reused and required to reproduce V1's `99f63821…` bytes) / Delta (theta_a + sum (theta_i - theta_a), unit coefficients, every parameter tensor, no folding or permutation); each candidate written into the CURRENT student and the whole student scored by the forward baseline's state evaluation (KL(teacher || student), T = 1, Top-200 + tail, supervised_target_v1 positions, equal sub-type then equal domain) on the calibration profile `calib.hybrid_d4_base@v2` (558 examples; the data D's DEPTH selection and V1's statistics read; not eval-set-1); Keep within 1e-4 nats of the minimum keeps the weights, else the first of Alpha, Delta within it; held-out check on `state_eval_hybrid@v3` (D and the final only); residual-update diagnostics for all 27 candidates.
+  - Kind `dmr1_mix_select` (DMR1-M's launcher, driver `mix_driver.py`), funded by a grant of its own, `logs/stages/stage-1/depth_merge/budget/approvals/dmr1_dmr1_mix_select_grant.json`, from `plans/proposal_dmr1_mix_select.json`: ceiling $4.50 cumulative over every attempt, per-session hard cap $4.50, teardown reserve $1.00 outside it; expected $1.70 (66 driver minutes + 25 setup at $1.1105/h); one L40S, no volume.
+  - Fits: the live position (2026-12-02 11:37Z: committed $1,191.3384, provider-billed $1,191.3253, 0 pods, 0 volumes, $0/h); $4.50 + $1.00 = $5.50 against $18.6616 under the $1,210.00 cap and the $18.6742 balance. No cap raise, no top-up, no closed grant's remainder.
+  - NOT granted: V1-mix's recovery training and evaluation. They wait for the maintainer's review of the selection report (no promotion threshold is set here).
+- Alternatives considered: selecting on `state_eval_hybrid@v3` (then the only out-of-selection data, the calibration, would be in-sample for Alpha's statistics); a per-step relay copy of the accepted student (4 GB a span; the accepted student is instead rebuilt from the teacher, the statistics and the recorded decisions and must reproduce its recorded identity).
+- Risks: the selection is in-sample for Alpha (its statistics read the same calibration): the held-out suite measures whether it generalizes; one greedy pass is not a global optimum; a KL gain at initialization is not a recovery result.
+- Revisit when: the selection report is reviewed.

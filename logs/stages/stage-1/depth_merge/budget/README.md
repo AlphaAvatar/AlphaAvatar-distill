@@ -8,6 +8,7 @@ This experiment's money and permission records (`logs/stages/stage-1/depth_merge
 
 * [`approvals/dmr1_dmr1_merge_build_grant.json`](approvals/dmr1_dmr1_merge_build_grant.json) — granted; kinds closed: dmr1_merge_build; project cap $1161.06
 * [`approvals/dmr1_dmr1_merge_train_grant.json`](approvals/dmr1_dmr1_merge_train_grant.json) — granted; kinds closed: dmr1_merge_train; project cap $1161.06
+* [`approvals/dmr1_dmr1_mix_select_grant.json`](approvals/dmr1_dmr1_mix_select_grant.json) — granted; project cap $1210.0
 * [`approvals/dmr1_dmr1_split_build_grant.json`](approvals/dmr1_dmr1_split_build_grant.json) — granted; kinds closed: dmr1_split_build; project cap $1161.06
 * [`approvals/dmr1_dmr1_split_train_grant.json`](approvals/dmr1_dmr1_split_train_grant.json) — granted; kinds closed: dmr1_split_train; project cap $1161.06
 
@@ -15,7 +16,7 @@ This experiment's money and permission records (`logs/stages/stage-1/depth_merge
 
 * [`provider/runpod_billing_v2_2026-11-29T1031Z.json`](provider/runpod_billing_v2_2026-11-29T1031Z.json) — account-wide snapshot fetched 2026-11-29T10:31:36+00:00: every pod and volume of the account in its window; held here because this experiment fetched or settled it; rows of other experiments' pods are theirs (`logs/budget.md`)
 
-* [`decisions.md`](decisions.md) — decision records: 7 entries, 2026-11-26 .. 2026-11-29
+* [`decisions.md`](decisions.md) — decision records: 8 entries, 2026-11-26 .. 2026-12-02
 
 ## Runs: each cost is its own closeout
 

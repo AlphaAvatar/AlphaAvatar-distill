@@ -143,6 +143,12 @@ def kind_conditions(v: Variant, kind: str, root: Path = REPO, arm: str | None = 
     out = {f"identity:{p}": SE.sha256_file(root / p) for p in (*v.identity_files, *v.kind_files.get(kind, ()))}
     if v.is_build(kind):
         out["digests_sha256"] = SE.sha256_file(root / "configs/stages/stage-1/depth_merge/depth_init_tensor_digests.json")
+        if v.build_kinds[kind] == MIX_ARM:
+            #: V1-mix's selection reuses V1's statistics file (pinned by sha256 in its design) and builds nothing else
+            from stages.depth_merge import mix_driver as MX
+            out["build_arm"] = MIX_ARM
+            out["v1_statistics_sha256"] = MX.statistics_ref()["sha256"]
+            return out
         if v.build_kinds[kind] != "depth_merge":
             out["build_arm"] = v.build_kinds[kind]
             #: v1-new's build reuses V1's init: the artifact pins the record it reuses and the derived config
@@ -478,6 +484,13 @@ def relay_room(v: Variant, kind: str, arm: str | None, evidence: dict, *,
     if not tok.is_file():
         return False, "no hub token on the dev box to ask the relay"
     sizes = checkpoint_bytes(arm=None if v.is_build(kind) else v.arm_of(kind, arm))
+    if v.is_build(kind) and v.build_kinds[kind] == MIX_ARM:
+        from stages.depth_merge import mix_driver as MX
+        need = MX.relay_need()
+        evidence["relay_need"] = need
+        res = would_accept(MAIN_RELAY, SL.chunks(need["need_bytes"]), tok.read_text().strip())
+        evidence["relay_room"] = str(res)
+        return res.accepted, f"the relay would accept the selected initialization and the margin ({need['need_gib']} GiB): {res}"
     if v.is_build(kind):
         #: the WHOLE chain, not the build's products alone: an init built for a training session the relay cannot
         #: hold would wait on storage after its money was spent (storage.py; design storage.chain_rule)
@@ -517,7 +530,10 @@ def relay_room(v: Variant, kind: str, arm: str | None, evidence: dict, *,
 # ---- the launch ---------------------------------------------------------------------------------------------------
 
 DRIVERS = {"build": "scripts/stages/stage-1/depth_merge/build_driver.py",
-           "train": "scripts/stages/stage-1/depth_merge/train_driver.py"}
+           "train": "scripts/stages/stage-1/depth_merge/train_driver.py",
+           "mix": "scripts/stages/stage-1/depth_merge/mix_driver.py"}
+#: V1-mix's arm: its kind runs the selection driver (`mix_driver`), not the build driver
+MIX_ARM = "depth_merge_mix"
 
 
 def command(v: Variant, launch, kind: str, arm: str | None, ctx, plan) -> str:
@@ -531,8 +547,12 @@ def command(v: Variant, launch, kind: str, arm: str | None, ctx, plan) -> str:
         from stages.depth_merge import build_driver as BD
         b_arm = v.build_kinds[kind]
         work = f"{DC.pod_root('depth_merge')}/build_work" + ("" if b_arm == "depth_merge" else f"_{b_arm}")
-        cmd = (f"{DRIVERS['build']} --arm {b_arm} --run-id {shlex.quote(ctx.args.run_id)} --out {ev} "
-               f"--work {work} --status {status} --device {BD.BUILD_DEVICE} {resume}")
+        if b_arm == MIX_ARM:
+            cmd = (f"{DRIVERS['mix']} --run-id {shlex.quote(ctx.args.run_id)} --out {ev} --work {work} "
+                   f"--status {status} --device {BD.BUILD_DEVICE} {resume}")
+        else:
+            cmd = (f"{DRIVERS['build']} --arm {b_arm} --run-id {shlex.quote(ctx.args.run_id)} --out {ev} "
+                   f"--work {work} --status {status} --device {BD.BUILD_DEVICE} {resume}")
     else:
         arm = v.arm_of(kind, arm)
         auth = f"{SE.POD_REPO}/{v.study().authorization_path(ctx.args.run_id)}"
@@ -595,6 +615,8 @@ def launch_spec(v: Variant, authorization: type, kind: str, minutes: float = 0.0
                   asset("artifacts/stages/stage-2/teacher_modes/state_eval_hybrid_v3"))
         relay, driver = (), DRIVERS["build"]
         desc = ("DMR1-M build: the alpha-merged initialization from the teacher" if v.build_kinds[kind] == "depth_merge"
+                else "V1-mix: Keep / Alpha / Delta chosen span by span by the whole model's KL to the teacher"
+                if v.build_kinds[kind] == MIX_ARM
                 else f"DMR1-M build of {v.build_kinds[kind]} (v1-new): the separate runs merged, V1's spans reused")
     else:
         from stages.teacher_modes import token_matched_phase as TM
@@ -634,7 +656,12 @@ def completion(v: Variant, kind: str, arm: str | None, run_id: str, scr: Path, *
     unfinished: dict = {}
     doc: dict = {"schema": "aadistill.dmr1.session_completion/v1", "run_id": run_id, "kind": kind, "arm": arm,
                  "scr": str(scr)}
-    if v.is_build(kind):
+    if v.is_build(kind) and v.build_kinds[kind] == MIX_ARM:
+        from stages.depth_merge import mix_driver as MX
+        doc["build_arm"] = MIX_ARM
+        unfinished.update(MX.completion_problems(out))
+        doc["selection_record"] = str(out / MX.ARM / "records/selection.json")
+    elif v.is_build(kind):
         import tempfile
         with BD.bound(v.build_kinds[kind]):
             with tempfile.TemporaryDirectory() as tmp:      #: this tree's identity of the build's products ($0, CPU)

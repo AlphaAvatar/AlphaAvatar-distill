@@ -278,8 +278,10 @@ def test_a_complete_v1new_session_closes_complete_with_its_one_final_kept_on_the
 def test_v1news_kinds_bind_its_files_and_v1s_kinds_do_not(monkeypatch):
     from stages.depth_merge import launch as L
     from stages.depth_merge import session as S
-    assert L.STUDY.kinds == ("dmr1_merge_build", "dmr1_split_build", "dmr1_merge_train", "dmr1_split_train")
-    assert L.VARIANT.build_kinds == {"dmr1_merge_build": "depth_merge", "dmr1_split_build": "depth_merge_split"}
+    assert L.STUDY.kinds == ("dmr1_merge_build", "dmr1_split_build", "dmr1_mix_select", "dmr1_merge_train",
+                             "dmr1_split_train")
+    assert L.VARIANT.build_kinds == {"dmr1_merge_build": "depth_merge", "dmr1_split_build": "depth_merge_split",
+                                     "dmr1_mix_select": "depth_merge_mix"}
     v1 = L.kind_conditions(L.BUILD_KIND)
     new = L.kind_conditions(L.SPLIT_BUILD_KIND)
     assert not any("split" in k for k in v1) and "build_arm" not in v1
@@ -310,7 +312,8 @@ def test_dmr1ms_finished_kinds_are_closed_in_code_and_their_records_stay_readabl
     monkeypatch.setattr(L.SE, "live_position", lambda *a, **k: touched.append("provider") or {})
     monkeypatch.setattr(L.SE, "launch_main", lambda *a, **k: touched.append("launch_main") or 0)
     st = L.VARIANT.study()
-    for kind in L.VARIANT.kinds:
+    #: the finished kinds (V1-mix's selection kind, registered 2026-12-02, is its own grant's, open)
+    for kind in (k for k in L.VARIANT.kinds if k != L.MIX_SELECT_KIND):
         art = tmp_path / f"{kind}.json"
         assert L.main(["issue", "--kind", kind, "--run-id", "x", "--expected-usd", "1", "--hard-cap-usd", "1",
                        "--dry-run", "--out", str(art)]) == 11
@@ -337,7 +340,7 @@ def test_dmr1ms_finished_kinds_are_closed_in_code_and_their_records_stay_readabl
     st2 = R.VARIANT.study()                                           #: nor V2's study and kind
     L.SE.require_open(st2)
     assert all(L.SE.kind_closure(st2, k) is None for k in R.VARIANT.kinds)
-    spent = {k: L.SE.kind_closure(st, k)["spent_usd"] for k in L.VARIANT.kinds}
+    spent = {k: L.SE.kind_closure(st, k)["spent_usd"] for k in L.VARIANT.kinds if k != L.MIX_SELECT_KIND}
     assert spent == {"dmr1_merge_build": 1.6091, "dmr1_split_build": 0.6693, "dmr1_merge_train": 26.7722,
                      "dmr1_split_train": 16.4247}
 
