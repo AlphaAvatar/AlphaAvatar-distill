@@ -283,3 +283,10 @@ New decision records of this owner are appended below.
 - Cause: the proposal's arithmetic (235 billable minutes, $4.35) is not the launcher's (`study_engineering.all_in` with its contingency and reserves); the plan was not dry-run before the issue.
 - Decision: a new attempt under a new run id, the same grant ($4.50 cumulative, nothing spent), `--minutes 175`: the launcher's own dry run prices it at 235.8 min hard, $4.36 hard ($3.79 expected), inside $4.50. 175 driver minutes is still 2.6x the 66 expected. Nothing else changes.
 - Revisit when: never for this attempt; a later attempt re-runs the launcher's dry-run price first.
+
+## 2026-12-02 (UTC) — V1-mix selection attempt 2 failed at its first step (the statistics' relay record); repaired, attempt 3
+
+- Context: `dmr1_mix_select_20261202_114103` (pod `wm6z8xnb4qg363`, US-TX-3, $1.09/h, 8.8 min, $0.1628 all-in): setup passed, the teacher and D loaded (D rebuilt from the teacher and checked against its digests), then `fetch_statistics` asked the relay for V1's statistics file with a hand-built record; the relay helper refuses a record that was never verified (`RelayError: ... the record was never verified`). Nothing was scored; the pod was deleted, the provider confirms it gone; the evidence is secured.
+- Cause: an ordinary implementation error in `mix_driver.fetch_statistics` (AGENTS.md P12.1): the relay's `get` takes the verified record the upload wrote, not a sketch of it.
+- Repair: the driver reads V1's own verified relay record, committed with V1's build evidence (`mix_design.json :: candidates.alpha_reuse.statistics.relay_record`), checks it names the pinned file and sha256, restores through it and re-hashes. Verified at $0 on the dev box: the 3.8 MB file restored, sha256 `d3e9cd16...`, 118 tensors. The design's science is unchanged (only where the pinned bytes are fetched from).
+- Money: attempts 1-2 $0.1628 of the $4.50 ceiling; attempt 3 issued at $4.30 (what the ceiling leaves, rounded down), the launcher's dry-run price at 175 driver minutes $4.36 hard -> attempt 3 runs at --minutes 165 ($4.17 hard).

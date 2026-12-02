@@ -876,7 +876,7 @@
  "counts": {
   "runs_legacy_v1": 41,
   "runs_current": 99,
-  "runs_unrecorded": 219,
+  "runs_unrecorded": 221,
   "legacy_components": 77,
   "by_experiment": {
    "c2_full_search_cuda": {
@@ -906,8 +906,8 @@
    },
    "depth_merge": {
     "recorded": 0,
-    "unrecorded": 8,
-    "total": 8
+    "unrecorded": 10,
+    "total": 10
    },
    "depth_recurrence": {
     "recorded": 0,
@@ -3318,6 +3318,22 @@
    "n_files": 4,
    "digest": "78a08c8c8f0221ed7e4d2985e1516618d8262454625c6ccb883a646a7d763221",
    "why": "no run manifest; its closeout states: INCOMPLETE"
+  },
+  {
+   "experiment_id": "depth_merge",
+   "run_id": "dmr1_mix_select_20261202_114103",
+   "root": "logs/stages/stage-1/depth_merge/runs/dmr1_mix_select_20261202_114103",
+   "n_files": 4,
+   "digest": "1da188faad0acda0c302af653cab31112c95d965e997b1fc191b993385ded28d",
+   "why": "no run manifest; its closeout states: INCOMPLETE"
+  },
+  {
+   "experiment_id": "depth_merge",
+   "run_id": "dmr1_mix_select_20261202_115213",
+   "root": "logs/stages/stage-1/depth_merge/runs/dmr1_mix_select_20261202_115213",
+   "n_files": 1,
+   "digest": "cc39cf14afde3231f60bdf5b198386632a5e0ba84b8ee40cb97926ab498a8a31",
+   "why": "no run manifest, and only governance inputs are present: PREPARED but not executed"
   },
   {
    "experiment_id": "depth_merge",

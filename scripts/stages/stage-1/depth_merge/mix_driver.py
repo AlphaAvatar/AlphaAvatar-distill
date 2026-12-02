@@ -243,9 +243,11 @@ def fetch_statistics(work: Path) -> Path:
     dest = Path(work) / "statistics"
     p = dest / ref["file"]
     if not (p.is_file() and sha256_file(p) == ref["sha256"]):
-        got = R.run_online("get", {"record": {"relay": ref["relay"], "prefix": ref["prefix"],
-                                               "files_sha256": {ref["file"]: ref["sha256"]}}, "dest": str(dest)},
-                           timeout_s=1800)
+        #: V1's own verified relay record (committed with its evidence): the relay refuses a record never verified
+        rec = read_json(REPO / ref["relay_record"]["path"])[ref["relay_record"]["key"]]
+        if rec.get("files_sha256", {}).get(ref["file"]) != ref["sha256"] or rec.get("prefix") != ref["prefix"]:
+            raise MixError("V1's relay record does not name the pinned statistics file")
+        got = R.run_online("get", {"record": rec, "dest": str(dest)}, timeout_s=1800)
         if not got.get("verified"):
             raise MixError(f"V1's statistics did not restore from the relay: {str(got)[:400]}")
     if sha256_file(p) != ref["sha256"]:

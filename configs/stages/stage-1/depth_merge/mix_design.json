@@ -18,7 +18,55 @@
  },
  "segments": {
   "rule": "layer_merge.spans_from_kept_blocks(36, kept_blocks) -- each removed teacher block joins the nearest kept block before it (V1's spans); a = the span's first (kept) block, S = the span",
-  "processed_in_order": [[1, 2, 3], [7, 8, 9], [10, 11], [12, 13, 14, 15, 16, 17], [19, 20, 21], [24, 25, 26, 27, 28], [29, 30], [31, 32, 33], [34, 35]],
+  "processed_in_order": [
+   [
+    1,
+    2,
+    3
+   ],
+   [
+    7,
+    8,
+    9
+   ],
+   [
+    10,
+    11
+   ],
+   [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+   ],
+   [
+    19,
+    20,
+    21
+   ],
+   [
+    24,
+    25,
+    26,
+    27,
+    28
+   ],
+   [
+    29,
+    30
+   ],
+   [
+    31,
+    32,
+    33
+   ],
+   [
+    34,
+    35
+   ]
+  ],
   "order": "ascending teacher layer index, each span once",
   "not_processed": "the 7 single-block spans (0, 4, 5, 6, 18, 22, 23): Keep, Alpha and Delta are the same block there",
   "structure": "every span stays ONE block executed once: 16 blocks, D's config.json file, 2,003,851,776 parameters"
@@ -34,7 +82,12 @@
     "file": "statistics/merge_statistics.safetensors",
     "sha256": "d3e9cd16073ebbe87d35e89f341e56f431c5760385e34ad8c3a45ee60d089aa8",
     "made_by": "dmr1_merge_build_20261127_083526 (V1's build: 79 packed sequences, 231,242 statistics positions, the 20 pairs' alignments)",
-    "identity_sha256": "c088e943bd58238a6e0bbc02bffeb1427bd965c5ef0b86c9f4481457de9226b3"
+    "identity_sha256": "c088e943bd58238a6e0bbc02bffeb1427bd965c5ef0b86c9f4481457de9226b3",
+    "relay_record": {
+     "path": "logs/stages/stage-1/depth_merge/runs/dmr1_merge_build_20261127_083526/evidence/depth_merge/records/relay.json",
+     "key": "statistics",
+     "rule": "the relay record V1's build verified (uploaded, downloaded again into a fresh cache, re-hashed) and committed with its evidence; the pod restores the file through it and re-hashes it"
+    }
    },
    "reproduction_check": "before any selection, D with all nine Alpha blocks is saved and its model.safetensors must hash to V1's 99f638218762ee3d2b8a09940e860e3efbb9e181cb759ecfe94ca6bfeadefc63 (V1's init record): the statistics and the merge code reproduce V1 bit for bit, or the run stops (a mechanism problem, AGENTS.md P12.1)",
    "equivalence_checks": "V1's fold and permutation checks are re-run on the pod (tolerance 1e-4) before Alpha is used"
