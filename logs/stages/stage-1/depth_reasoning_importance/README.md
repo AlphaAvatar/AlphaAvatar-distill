@@ -11,6 +11,7 @@ Everything this experiment produced, in one place.
 ## Runs
 
 * [`p1_dri_measure_20261202_200521`](runs/p1_dri_measure_20261202_200521/)
+* [`p1_dri_measure_20261202_201647`](runs/p1_dri_measure_20261202_201647/)
 
 Canonical list, always the index rather than this file.
 Nothing here authorizes anything.

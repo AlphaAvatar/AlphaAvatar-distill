@@ -52,3 +52,22 @@
   empties the process registry first (red without the repair, green with it). Attempt 2 under a fresh run id and a
   fresh one-use authorization; nothing of attempt 1 is reused (it produced no unit).
 - Money: the kind's envelope $8.00 - $0.153 = $7.847 left; attempt 2's cap stays $4.00 (its plan $3.29).
+
+## 2026-12-02 (UTC) — P1 attempt 2 lost its orchestrator to an operator error ($0.4856, no setup ran); pod deleted and reconciled; attempt 3
+
+- Context: `p1_dri_measure_20261202_201647` created pod `4cffj7yc644wcd` ($1.09/h) at 20:17:46Z. Seconds later, tidying
+  attempt 1's already-exited tmux session with `tmux kill-session -t p1_launch`, the operator (the agent) killed this
+  attempt's live orchestrator: tmux resolves a target by PREFIX when no exact session exists, and the live session was
+  `p1_launch2`. No setup or driver ran; the pod stood idle under the detached watchdog.
+- Found at 20:43Z (the attempt's monitor was silent). Billing state known (the watchdog journal: pod RUNNING, owned):
+  deleted with `runpodctl pod delete` (answer deleted: true; `pod list` empty); the watchdog's 20:44:06Z poll read it
+  gone and ended (pod_gone). `launch.py closeout` ran; because the killed launcher wrote no teardown cost, the
+  closeout recorded money null and the project position refused ("not confirmed gone and not posted") -- the
+  fail-closed rule working. The closeout's `outcome.json` now carries `provider_confirms_gone: true` (with its own
+  provider reconciliation: ok, no pods), a `manual_teardown` block, and money $0.4856 = createdAt to the first
+  gone-poll (26.33 min, the upper end of the deletion window) at $1.09/h + 120 GB disk; `runtime/session.json` is kept
+  as the launcher wrote it. The watchdog journal and the launch log are in the run's `evidence/`.
+- Decision: attempt 3 under a fresh run id and one-use authorization, the session commit unchanged in code; launch
+  sessions are named so none is a prefix of another, and no session is killed during a launch.
+- Money: the kind's envelope $8.00 - $0.153 - $0.4856 = $7.3614 left; attempt 3's cap stays $4.00. Live position after
+  the reconciliation: committed $1,192.6605, $17.3395 left under the cap, balance $17.3679, no pod, no volume.

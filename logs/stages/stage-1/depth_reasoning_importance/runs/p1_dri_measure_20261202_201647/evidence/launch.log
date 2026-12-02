@@ -1,0 +1,26 @@
+bundle OK: transfer/aad_autoinit_ef901e09.bundle on the relay
+[20:17:41] polling 180.0 min: the plan's 178.0 min hard bound plus two 60 s polls (derived)
+[20:17:41] budget: expected 150 min $2.78 · soft $3.11 · hard $3.29 (authorized $4.00)
+[20:17:42] NVIDIA L40S $1.09/h, stock Low
+[20:17:42] account funds OK: the provider account holds $17.8420 against the $3.2930 this session must be able to fund
+[20:17:43] account resources OK: the provider account holds only the 0 resource(s) the records account for
+[20:17:43] P1-DRI and its p1_dri_measure kind are open
+[20:17:43] a P1-DRI p1_dri_measure artifact, unused
+[20:17:43] 1 x NVIDIA L40S at no more than $1.11/h for the pod, as granted
+[20:17:43] all-in $3.3653 over 179.25 min, inside $4.00
+[20:17:43] study identity 6a717fa06ba5 is the authorized one
+[20:17:43] every bound file is in the session commit
+[20:17:45] $4.00 inside the envelope ($7.847) and the $17.8251 the project cap leaves now
+[20:17:45] the authorization is in session commit ef901e090ef4
+[20:17:45] the cap and the teardown reserve fit
+[20:17:45] the artifact binds this tree's records
+[20:17:45] a build session
+[20:17:45] no engine validation to reuse, or the reused record stands for this plan
+[20:17:45] the session adds nothing to the relay (its evidence comes to the dev box)
+[20:17:45] /home/ecs-user/aad-artifacts/stage1_depth_reasoning_importance/p1_dri_measure_20261202_201647: 34.33 GiB free for the session's 0.50 GiB evidence bound
+[20:17:45] precheck OK: 0 relay inputs (), 0 local assets
+[20:17:47] watchdog detached — hard 178 min = $3.29
+[20:17:47] created 4cffj7yc644wcd at $1.09/h in an unread datacenter
+k OK: 0 relay inputs (), 0 local assets
+[20:17:47] watchdog detached — hard 178 min = $3.29
+[20:17:47] created 4cffj7yc644wcd at $1.09/h in an unread datacenter

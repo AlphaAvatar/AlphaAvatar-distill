@@ -1,0 +1,61 @@
+{
+ "schema": "aadistill.stage1.depth_reasoning_importance.authorization_outcome/v1",
+ "run_id": "p1_dri_measure_20261202_201647",
+ "study": "P1-DRI",
+ "recorded_utc": "2026-12-02T20:48:53+00:00",
+ "status": "INCOMPLETE",
+ "validation_passed": null,
+ "validation": "not applicable: this kind defines no verdict (Launch.verdict is None); completion is status, from the secured products or the verified evidence",
+ "products_secured": null,
+ "terminal": null,
+ "runner_terminal": null,
+ "provider_resource_created": true,
+ "evidence": null,
+ "verdict_rederived": null,
+ "money": {
+  "all_in_usd": 0.4856,
+  "gpu_usd": 0.4784,
+  "disk_usd": 0.0072,
+  "elapsed_minutes": 26.33,
+  "price_per_hour": 1.09,
+  "authorized_usd": 4.0,
+  "_basis": "the launcher's orchestrator was killed after the create (runtime/session.json records no teardown cost); billed from the provider's createdAt (runtime/session.json :: start) to the first watchdog poll that found the pod gone (evidence/watchdog_4cffj7yc644wcd.jsonl, the upper end of the deletion window) at the pod's actual $1.09/h, plus 120 GB container disk at $0.1/GB-month; the provider's billing rows settle it"
+ },
+ "provider_confirms_gone": true,
+ "provider_reconciliation_after": {
+  "checked": true,
+  "known": true,
+  "pods": [],
+  "network_volumes": [],
+  "error": null,
+  "accounted": [],
+  "unaccounted": [],
+  "ok": true,
+  "why": "the provider account holds only the 0 resource(s) the records account for"
+ },
+ "kind": "p1_dri_measure",
+ "scientific_use": true,
+ "authorizes": "nothing",
+ "study_completion": {
+  "status": "INCOMPLETE",
+  "unfinished": [
+   "evidence"
+  ],
+  "record": "logs/stages/stage-1/depth_reasoning_importance/runs/p1_dri_measure_20261202_201647/closeout/session_completion.json"
+ },
+ "manual_teardown": {
+  "pod_id": "4cffj7yc644wcd",
+  "why": "the orchestrator (tmux session p1_launch2) was killed by an operator error at about 20:18Z, right after the create: `tmux kill-session -t p1_launch`, meant for attempt 1's already-exited session, matched p1_launch2 by prefix; the pod stood idle (no setup ran) under the detached watchdog",
+  "deleted_by": "runpodctl 3.0.1 `pod delete 4cffj7yc644wcd` (operator), answer {\"deleted\": true}",
+  "deletion_window_utc": [
+   "2026-12-02T20:43:06Z",
+   "2026-12-02T20:44:06Z"
+  ],
+  "confirmations": [
+   "`runpodctl pod list` returned [] right after the delete",
+   "the watchdog's poll at 2026-12-02T20:44:06Z read pod_exists false / TERMINATED and ended (reason pod_gone)",
+   "the closeout's provider reconciliation (provider_reconciliation_after: ok, no pods, no volumes)"
+  ],
+  "recorded_utc": "2026-12-02T20:50:10+00:00"
+ }
+}

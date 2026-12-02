@@ -1,0 +1,14 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "p1_dri_measure_20261202_201647",
+ "kind": "p1_dri_measure",
+ "arm": null,
+ "scr": "/home/ecs-user/aad-artifacts/stage1_depth_reasoning_importance/p1_dri_measure_20261202_201647",
+ "build_arm": "depth_reasoning_importance",
+ "report": "/home/ecs-user/aad-artifacts/stage1_depth_reasoning_importance/p1_dri_measure_20261202_201647/store/out/report.json",
+ "status": "INCOMPLETE",
+ "unfinished": {
+  "evidence": "no secured evidence at /home/ecs-user/aad-artifacts/stage1_depth_reasoning_importance/p1_dri_measure_20261202_201647/store/out"
+ },
+ "checked_utc": "2026-12-02T20:48:53Z"
+}
