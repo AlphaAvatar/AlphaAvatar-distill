@@ -24,8 +24,8 @@ never in its context, and the decision position precedes the item's own label. I
 as Stage 1's packed calibration items are: an earlier item's label is visible to later items of its row (another
 problem, its label assigned by hash, balanced within each pass). The first readout (``p1_probes_v1``: the item ended
 at the empty think block, no answer anywhere) was invalid: the teacher's top-1 there was ``</think>`` for 899 of
-1,024 decisions and P(A) + P(B) averaged 0.017 (design :: amendments). ``check`` rebuilds everything in memory and
-refuses unless the committed files are byte-identical.
+1,024 decisions and P(A) + P(B) averaged 0.019 (design :: amendments, whose text says 0.017 in error).
+``check`` rebuilds everything in memory and refuses unless the committed files are byte-identical.
 """
 from __future__ import annotations
 

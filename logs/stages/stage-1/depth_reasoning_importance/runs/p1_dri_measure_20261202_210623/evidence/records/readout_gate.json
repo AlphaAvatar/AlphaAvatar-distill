@@ -1,0 +1,21 @@
+{
+"thresholds": {
+"p_labels_mean_min": 0.8,
+"top1_label_rate_min": 0.9,
+"rule": "after the teacher unit and before any gradient or deletion, per set: the mean P(' A') + P(' B') at the decision positions and the share of decisions whose top-1 token is a label must reach these values, else the session stops (READOUT_INVALID): a readout that does not put the teacher's probability on the two candidates does not measure the decision",
+"registered": "2026-12-02, with amendment 1, before any gradient or deletion measurement"
+},
+"sets": {
+"measurement": {
+"p_labels_mean": 0.9592436466755727,
+"top1_label_rate": 0.958984375,
+"passed": true
+},
+"validation": {
+"p_labels_mean": 0.9645015587546253,
+"top1_label_rate": 0.96484375,
+"passed": true
+}
+},
+"passed": true
+}

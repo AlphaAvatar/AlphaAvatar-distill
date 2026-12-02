@@ -14,7 +14,23 @@
   "p1_dri_measure": {
    "driver_minutes": 120.0,
    "expected_usd": 1.5,
-   "per_session_hard_cap_usd": 4.0
+   "per_session_hard_cap_usd": 4.0,
+   "closed": {
+    "status": "CLOSED",
+    "utc": "2026-12-02T21:57:32Z",
+    "by": "the maintainer's 2026-12-02 brief (P1: 「本次只批准测量，不批准恢复训练」; 「授权关闭、余额作废」): the measurement reached its terminal state, recorded by the agent",
+    "record": "P1's measurement COMPLETE (p1_dri_measure_20261202_210623: the teacher, both gradient sweeps, 36 deletions, 72 scaled updates; results/p1_measurement.json); $1.6185 of $8.0 over 4 run(s)",
+    "spent_usd": 1.6185,
+    "by_run_usd": {
+     "p1_dri_measure_20261202_200521": 0.153,
+     "p1_dri_measure_20261202_201647": 0.4856,
+     "p1_dri_measure_20261202_205042": 0.181,
+     "p1_dri_measure_20261202_210623": 0.7989
+    },
+    "remainder_usd": 0.0,
+    "remainder": "void: the $6.3815 the ceiling left and the $1.0 reserve fund nothing, in this kind or any other (not the 36 -> 16 search, not recovery training: each needs a grant of its own after the maintainer's review)",
+    "enforced_by": "shared.study_engineering.require_kind_open: issue and launch refuse the kind before any artifact, bundle or provider read; closeout, the completion check, envelope and grant_record reads stay open"
+   }
   }
  },
  "gpus": {

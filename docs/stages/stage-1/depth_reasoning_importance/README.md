@@ -2,7 +2,7 @@
 
 Registered 2026-12-02 (maintainer's brief, P1). The protocol is fixed in
 [`configs/stages/stage-1/depth_reasoning_importance/design.json`](../../../../configs/stages/stage-1/depth_reasoning_importance/design.json)
-before any measurement. The report (`REPORT.md` in this directory) follows the measurement.
+before any measurement. The measurement is complete; the report is [`REPORT.md`](REPORT.md).
 
 ## Question
 

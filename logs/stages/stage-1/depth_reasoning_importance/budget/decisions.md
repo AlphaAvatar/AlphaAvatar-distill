@@ -103,3 +103,33 @@
   identity (6a717fa0... vs 1d5cdf8e...); `p1_dri_measure_grant.json :: amendments[0]` records the rebinding (study
   identity and design sha256, old -> new), as DMR1 V2-D's grant did on 2026-11-29. Ceiling, caps, reserve and scope
   unchanged.
+
+## 2026-12-02 (UTC) — P1 measurement COMPLETE (attempt 4, $0.7989); the kind closed ($1.6185 of $8.00 over four runs, $6.3815 and the $1.00 reserve void); report for review
+
+- Run: `p1_dri_measure_20261202_210623` (pod `7jo63xed19n3ss`, EUR-IS-1, $1.09/h, 43.3 min, all-in $0.7989, provider
+  confirms gone). Readout gate passed (P(' A') + P(' B') 0.959 / 0.965; label top-1 0.959 / 0.965); every unit of the
+  design: the teacher, both gradient sweeps (608.6 s / 587.1 s, 1.15-1.19 s per decision, peak 14.8 GiB), 36
+  deletions (446.8 s), 72 scaled updates (414.6 s). Evidence in the run's `evidence/` (111 unit records, 11 MB);
+  results `results/p1_measurement.json` (`analysis.py`, committed before the measurement).
+- Result (the level tested: the gradient against the REAL single-block deletion, on the full teacher):
+  - rank agreement weak: Spearman +0.158 [+0.083, +0.280] (measurement), +0.268 [+0.132, +0.331] (validation);
+    sign agreement 0.50 / 0.56 (chance; the real damage is negative for block 25 only);
+  - C_4 / C_6 / C_8 hold the truly least damaging block (25, gradient rank 2 in both sets): Regret_K 0, bootstrap
+    rate 1.000 (measurement), 0.959 / 1.000 / 1.000 (validation); apart from block 25, no overlap with the truly K
+    least damaging blocks; the most damaging blocks 0 and 6 are gradient ranks 6 / 5 (measurement), 1 / 6 (validation);
+  - existing metrics rank the real damage better (rho 0.48-0.76) and find 2-3 of the 4 least damaging blocks, but all
+    miss block 25 (Regret_4 0.69-1.06); the gradient is near-orthogonal to them (|rho| <= 0.15);
+  - scaled-update check: rho(dm, I_grad) 0.919 at eps 0.1 (median ratio 1.01), 0.653 at 0.5, 0.158 at the deletion --
+    the implementation is verified, the deletion is outside the first-order regime;
+  - teacher direct decision near chance on three of the four types (deduction 0.93 / 0.98, the others 0.45-0.64)
+    with a strong label-A preference.
+  Report: `docs/stages/stage-1/depth_reasoning_importance/REPORT.md` (recommendation: no gradient-only Top-4 / Top-6
+  prefilter on this evidence; a few-round real greedy deletion on the probes is the next informative test, if wanted).
+- Kind closed: `p1_dri_measure_grant.json :: kinds.p1_dri_measure.closed` (spent $1.6185: $0.153 + $0.4856 + $0.181 +
+  $0.7989); issue and launch refuse at $0 (checked). Provider snapshot
+  `budget/provider/runpod_billing_v2_2026-12-02T2157Z.json`: attempts 1-3 posted $0.1488 / $0.4741 / $0.0985 (partial),
+  attempt 4 not yet; live position 21:57Z committed $1,193.6404 (seven unposted tails counted), $16.3596 left under
+  the cap, balance $16.3952, no pod, no volume.
+- Erratum: amendment 1's text (in `design.json`, the grant's amendment and the entry above) gives attempt 3's mean
+  P(A) + P(B) as 0.017; the teacher record gives 0.019 (all 1,024 decisions). The design is left as the runs bound it.
+- Not started: the 36 -> 16 search, recovery training, a second seed, V1 / V2 / V3, Stage 6.

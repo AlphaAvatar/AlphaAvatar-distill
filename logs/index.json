@@ -876,7 +876,7 @@
  "counts": {
   "runs_legacy_v1": 41,
   "runs_current": 99,
-  "runs_unrecorded": 224,
+  "runs_unrecorded": 225,
   "legacy_components": 77,
   "by_experiment": {
    "c2_full_search_cuda": {
@@ -911,8 +911,8 @@
    },
    "depth_reasoning_importance": {
     "recorded": 0,
-    "unrecorded": 3,
-    "total": 3
+    "unrecorded": 4,
+    "total": 4
    },
    "depth_recurrence": {
     "recorded": 0,
@@ -3387,6 +3387,14 @@
    "n_files": 6,
    "digest": "fda5d3e255efc1a987a2d3fffa2171a808a7cf6f2b9c86c6d9eb5818591720fa",
    "why": "no run manifest; its closeout states: INCOMPLETE"
+  },
+  {
+   "experiment_id": "depth_reasoning_importance",
+   "run_id": "p1_dri_measure_20261202_210623",
+   "root": "logs/stages/stage-1/depth_reasoning_importance/runs/p1_dri_measure_20261202_210623",
+   "n_files": 118,
+   "digest": "ded84089d41360763566f6d716db5ca860988e2a7e6f0de818b6555778fe3484",
+   "why": "no run manifest; its closeout states: COMPLETE"
   },
   {
    "experiment_id": "depth_recurrence",

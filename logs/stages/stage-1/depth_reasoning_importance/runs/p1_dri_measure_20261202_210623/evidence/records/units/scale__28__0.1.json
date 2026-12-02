@@ -1,0 +1,1563 @@
+{
+"schema": "aadistill.stage1.depth_reasoning_importance.unit/v1",
+"unit": "scale__28__0.1",
+"run_id": "p1_dri_measure_20261202_210623",
+"identity": {
+"configs/stages/stage-1/depth_reasoning_importance/design.json": "02b92ba1e209419b2a6adafe4a87af576cafeb6689b0d3bd3cfe57c3ce035b5b",
+"scripts/stages/stage-1/depth_reasoning_importance/measure.py": "b42499236621d47c5181a28dde3a75385451df64ecc7c2d53335e33c5f2da5fc",
+"src/aadistill/initialization/statistics/layer_importance.py": "92a59780a5b76a1fab7a859aa9b8eb46047d568a208e8df050a00143d2fea1d4",
+"src/aadistill/initialization/statistics/contribution.py": "ac2db46fb98cbae250268ebcef18ad7c17f4d068e672d6cff17cf47dd1d2bfb5",
+"data:manifest.json": "6a731a3367516fb32e6ac5fc04e14818b93d5bfe89f1afa4954aa72104036f2a",
+"data:items.jsonl": "b3deea8973af162064c69573e444ba33c9056361b590b2989e83097169ea844a",
+"data:problems.jsonl": "0651972700cb9f7bee068ae21b9d1b94ee4b46164e319d20221c0f85ae831d84",
+"teacher": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c",
+"dtype": "bfloat16",
+"attention": "sdpa",
+"torch": "2.11.0+cu128",
+"transformers": "5.13.1"
+},
+"complete": true,
+"seconds": 5.76,
+"gpu_peak_gib": 8.288,
+"finished_utc": "2026-12-02T21:49:47Z",
+"items": {
+"ca2951d0d8fae9fa4df9|A": {
+"margin": -2.75
+},
+"1f40fb82c35ddd97e331|A": {
+"margin": 25.25
+},
+"fdf6a38fe9968ae5572c|A": {
+"margin": 11.75
+},
+"51d3f660ad65199a126c|A": {
+"margin": 28.125
+},
+"70b413d6d934b4ea6409|A": {
+"margin": 29.5
+},
+"e19d09f5c10d94456cc7|B": {
+"margin": -11.25
+},
+"634602b51720e924e759|B": {
+"margin": -21.25
+},
+"17f70f7c14a0b25e25e9|B": {
+"margin": -12.75
+},
+"065b1614de87d0a0e791|A": {
+"margin": 19.25
+},
+"f1eb0e9d46ad5b6c3b28|B": {
+"margin": 24.0
+},
+"ca39401d28318ddf8d12|B": {
+"margin": 6.75
+},
+"b7775e2311b24829d32f|A": {
+"margin": 11.0
+},
+"a05e240ba9a42e5b14b2|B": {
+"margin": 25.0
+},
+"5970bd8ce786d81c59da|B": {
+"margin": 12.75
+},
+"9cc52e53075c897dea62|A": {
+"margin": 22.25
+},
+"1eb606b2cac131588ee6|B": {
+"margin": -7.5
+},
+"e20611a3d4a4a1e34fd0|A": {
+"margin": 3.5
+},
+"6b0ea411923066c542c8|B": {
+"margin": 1.0
+},
+"e040b132efd2fb65afd5|B": {
+"margin": 25.5
+},
+"618882fd58accc7224b1|A": {
+"margin": 21.0
+},
+"da4ec35e24ee4df3d648|B": {
+"margin": 0.0
+},
+"7647f85e03c9ee117e94|A": {
+"margin": 7.25
+},
+"822fee23c50aecb6408c|B": {
+"margin": -10.75
+},
+"69f176ef267ee441258b|A": {
+"margin": -1.0
+},
+"43fa9da1016eac30e8a6|B": {
+"margin": 16.5
+},
+"11bc4722292fe053c898|A": {
+"margin": 20.5
+},
+"1deec9338056f9110cb7|A": {
+"margin": 5.25
+},
+"f81126424f4a10d5adb6|B": {
+"margin": 20.0
+},
+"e297e7c2c1aa21c81471|A": {
+"margin": 3.25
+},
+"db317c5a871d1b03c1dd|A": {
+"margin": 11.5
+},
+"35784a73a9a8338731ac|B": {
+"margin": -19.0
+},
+"d1981f8b4af456369753|A": {
+"margin": 26.0
+},
+"4bdd13e315b829d56dab|A": {
+"margin": 16.5
+},
+"0f1e5af7e3e469bc7061|B": {
+"margin": -3.5
+},
+"ca464d5371c682ed2ce2|B": {
+"margin": 6.25
+},
+"d5da95a85edd09c875c2|A": {
+"margin": 0.25
+},
+"558abbe785b4a4593973|B": {
+"margin": 23.75
+},
+"6c9115145488ffe49dd8|A": {
+"margin": -2.25
+},
+"1286183c7a6b0ce10e35|A": {
+"margin": 13.75
+},
+"f073871a3db499ad64e6|B": {
+"margin": -0.75
+},
+"94af73e67d8cb76c4a37|A": {
+"margin": 8.0
+},
+"652f3d9d2efe1adf6b55|A": {
+"margin": 9.75
+},
+"af19d344f759acbfb348|A": {
+"margin": 8.25
+},
+"5a20aa65e6b3fd47e18d|A": {
+"margin": 17.75
+},
+"4848bc10e6fef63be8e7|A": {
+"margin": 13.0
+},
+"516d7c41e19d278483e6|B": {
+"margin": -10.0
+},
+"9beea7e8335b5276c031|A": {
+"margin": 14.5
+},
+"969a7fcb75faecd05406|A": {
+"margin": 5.25
+},
+"4efbad6272755d3614a4|B": {
+"margin": 27.75
+},
+"2adab58aeb75f605a633|A": {
+"margin": -6.5
+},
+"c915f9552296ff4b47df|A": {
+"margin": 8.0
+},
+"01c3e739add17363d37d|B": {
+"margin": -18.5
+},
+"98c3d6b4f0af0aa92b83|B": {
+"margin": -5.0
+},
+"3a23ddb64612174c0838|A": {
+"margin": 1.5
+},
+"29ec9ff8ba2a4d5abb09|B": {
+"margin": -8.5
+},
+"4630fdc53b9a660a9b7d|A": {
+"margin": 18.5
+},
+"048b1ba32c934dac04f2|A": {
+"margin": 7.0
+},
+"dfd1c0bc37fb6466f486|A": {
+"margin": 20.25
+},
+"90e0893b442b5e9ce3da|B": {
+"margin": 27.5
+},
+"d7cc8451095f3a5478f9|B": {
+"margin": -7.5
+},
+"dd94502e56f15649df3c|A": {
+"margin": 16.0
+},
+"0c2a4878fa7268fd9c8c|A": {
+"margin": 3.75
+},
+"76591da767dcc266e16a|B": {
+"margin": 29.75
+},
+"e75ad85f4ba4db42abb8|A": {
+"margin": 14.5
+},
+"5f886a49ae065c30c42d|B": {
+"margin": -6.25
+},
+"b42cc3b5e6efb2b1dc27|A": {
+"margin": 19.0
+},
+"13ad33251d7a32f4f003|B": {
+"margin": -13.25
+},
+"3264efb69e6e345f043a|A": {
+"margin": 11.0
+},
+"ae23787076e3c8b52ab5|A": {
+"margin": -7.0
+},
+"22dbb6ceb42230b297b8|B": {
+"margin": 7.25
+},
+"67b0f7a28e671300e325|A": {
+"margin": 22.75
+},
+"6d5cea615d6aaa409abe|A": {
+"margin": 3.25
+},
+"dc037d70565643197fe2|B": {
+"margin": -25.25
+},
+"ea954960f6d912d9c9b5|B": {
+"margin": 24.0
+},
+"fa293ecb7f041f316f31|A": {
+"margin": -2.5
+},
+"8ca8804de66939a7f433|B": {
+"margin": 2.75
+},
+"0c703dab8fa1074d5305|B": {
+"margin": -9.0
+},
+"daff6d0ca8957ad9357a|A": {
+"margin": -2.0
+},
+"51dcab1aeda6fb36ad99|B": {
+"margin": -11.25
+},
+"636f67a09e53de7023c5|B": {
+"margin": 3.25
+},
+"e08cac485ffadb2ae733|A": {
+"margin": 1.5
+},
+"13fcb90918beec474bcf|A": {
+"margin": 10.25
+},
+"3d3ea56bffe5b6fb3215|B": {
+"margin": 25.5
+},
+"2f67c8d9eba4807d7071|B": {
+"margin": 3.75
+},
+"8008894b0d4ab342c1b0|A": {
+"margin": 8.75
+},
+"4f9e3a96914cd04963b4|B": {
+"margin": 12.25
+},
+"acc22764b8caed208e36|A": {
+"margin": -13.0
+},
+"47816024a4e47c7ba28a|B": {
+"margin": 16.0
+},
+"82b21f7c8b8b91b7abf8|A": {
+"margin": 13.75
+},
+"ca637aa0df141ac87dec|B": {
+"margin": -10.5
+},
+"1a9b7072aa5a8a04ecc2|A": {
+"margin": 7.5
+},
+"c8839d632a5b5707f7f2|A": {
+"margin": 17.5
+},
+"2fcf005a67d9c0f24fb1|B": {
+"margin": 0.5
+},
+"214f91b3e5f4640819de|B": {
+"margin": 15.25
+},
+"605c4f7f906d290e24df|B": {
+"margin": -11.5
+},
+"9d4e43155ef1c4946ada|B": {
+"margin": 3.75
+},
+"45ebfffb2fd85835f3cb|B": {
+"margin": -4.0
+},
+"08cc3290b89239c088c2|B": {
+"margin": 19.75
+},
+"d142d4c3c2e23470a8fe|B": {
+"margin": -6.5
+},
+"7e09b4f754ff4aa51d44|A": {
+"margin": 1.5
+},
+"c33e3eabc7deea08d021|A": {
+"margin": -21.0
+},
+"6aec9f84597c99a00619|A": {
+"margin": 2.5
+},
+"109cc247cb40f1eb1d6e|A": {
+"margin": -4.25
+},
+"fab4b7a390bf3de56dce|A": {
+"margin": 6.5
+},
+"0759938e20ee4f626773|B": {
+"margin": 5.75
+},
+"326ae1be42af5ce26016|A": {
+"margin": 18.25
+},
+"b6b533fb18682dac7703|B": {
+"margin": -3.0
+},
+"519631c965a671013ae0|A": {
+"margin": -6.0
+},
+"715b83b16539053f864a|A": {
+"margin": 29.25
+},
+"327389b055cb367e869d|B": {
+"margin": -13.25
+},
+"f355e9f549bc3242b604|B": {
+"margin": 27.5
+},
+"ed5991bb6b02e1b8a295|B": {
+"margin": 25.0
+},
+"ab42f25fdd814256d4da|B": {
+"margin": -13.75
+},
+"80ba46817f7de3c9e9a6|B": {
+"margin": 23.0
+},
+"107c9bd07004a271ec66|A": {
+"margin": 1.5
+},
+"842cf9ff3fc6202b2550|A": {
+"margin": -4.0
+},
+"a65309554bbc651c85c0|B": {
+"margin": -9.5
+},
+"fa42030cdc48eda077c5|B": {
+"margin": -0.75
+},
+"2a680f30631b68d622b4|A": {
+"margin": 14.5
+},
+"e0bbc79a8cc4c67ec022|B": {
+"margin": 2.25
+},
+"447e81952f831bf9c0f7|B": {
+"margin": -1.0
+},
+"43faa4aef877d8483768|A": {
+"margin": 20.0
+},
+"af9b1c6291a15b7a1e37|B": {
+"margin": 2.5
+},
+"fae01e9753a9f71ea4e3|A": {
+"margin": 7.75
+},
+"1f682aeb843b4ad4dea9|A": {
+"margin": 6.25
+},
+"715534a1e8303706cefc|B": {
+"margin": -14.25
+},
+"1fff2bebae6022159005|B": {
+"margin": 7.5
+},
+"de289f346fb5200234db|A": {
+"margin": 14.5
+},
+"1ea8ac1ad3d7182a3ed9|B": {
+"margin": 28.0
+},
+"e510a87836b7fb9d09bc|A": {
+"margin": -3.5
+},
+"0bef2e25595414b84f0b|B": {
+"margin": 5.75
+},
+"98fe6bab512a3a9649e7|A": {
+"margin": 10.75
+},
+"7811b87447fca72f8c3f|A": {
+"margin": 21.5
+},
+"ce5758ee64612aeacfdc|A": {
+"margin": 9.5
+},
+"af79f889433535f66ced|A": {
+"margin": 25.0
+},
+"aa54a0d46f30428ea667|A": {
+"margin": 26.75
+},
+"ee60d19427b9997380c9|A": {
+"margin": 1.25
+},
+"f5b4b9a1162713cf7fe1|B": {
+"margin": 5.5
+},
+"71aac3b95783948ec2b2|B": {
+"margin": -4.75
+},
+"5807412ffaadc682ffed|A": {
+"margin": 0.75
+},
+"02ceadcaf98300ec973e|B": {
+"margin": 2.5
+},
+"a68d6f2bce800a51955a|A": {
+"margin": 0.75
+},
+"650d96e98bc2b9cfc1c1|B": {
+"margin": 24.0
+},
+"d9a2e76e13c67041b6d0|B": {
+"margin": -4.25
+},
+"4bf9bb1735e89a756d59|B": {
+"margin": -3.5
+},
+"552b0ddda389cd07b2e9|B": {
+"margin": 26.75
+},
+"bc8f77d62445a71a7a1d|A": {
+"margin": 5.25
+},
+"a5561957a0f83f712d4c|B": {
+"margin": 5.0
+},
+"b24c1a2124225ad57e47|B": {
+"margin": -3.25
+},
+"c523d4013d9dc9bad7eb|A": {
+"margin": 23.5
+},
+"cc4de3a80f51d49476f1|B": {
+"margin": -3.0
+},
+"7abe37486406a86d3194|B": {
+"margin": 25.75
+},
+"91af5062d7899a3f7f93|B": {
+"margin": 32.25
+},
+"350110c8a613a2998bb2|B": {
+"margin": 25.25
+},
+"f9a4bcd94d019cd5d9c3|B": {
+"margin": -23.25
+},
+"71ba5ce5fdccd99f1409|A": {
+"margin": 8.75
+},
+"b57899d19eaaff41b73c|B": {
+"margin": -6.0
+},
+"80ad7009be14a33d7ed1|A": {
+"margin": -5.875
+},
+"f426d8e1329e20565ea6|A": {
+"margin": 5.25
+},
+"6913822ad1a8f1c3a3f0|B": {
+"margin": 25.0
+},
+"940ee156dd14abc5106b|A": {
+"margin": 3.75
+},
+"73a6771c8a85e28132be|A": {
+"margin": 24.25
+},
+"baac84db97c48422cb03|B": {
+"margin": 15.0
+},
+"ddb4fbc24ff2122dfa57|A": {
+"margin": 23.75
+},
+"e0e950f82ae7a385b0a3|B": {
+"margin": -15.0
+},
+"479a8b7eb4776bbf744e|A": {
+"margin": 14.0
+},
+"9f7f3695569256c78afa|B": {
+"margin": 1.25
+},
+"fc29ed47b85bc2344de0|B": {
+"margin": 8.75
+},
+"2f77330f13a37b0cfba7|A": {
+"margin": 13.0
+},
+"99f7709ea901d817a28a|A": {
+"margin": 17.75
+},
+"a1abe8026f7e29c3434e|A": {
+"margin": -3.5
+},
+"16600cc60051b65c919e|B": {
+"margin": 0.5
+},
+"f59cebf5b0eaba17bc94|A": {
+"margin": 8.75
+},
+"5fa4de0b055cd4c5341f|A": {
+"margin": 11.75
+},
+"9144eee46477cbc13fcc|B": {
+"margin": -5.75
+},
+"dd32336c83316deeb499|A": {
+"margin": 20.0
+},
+"62e3568ca268157f5d80|B": {
+"margin": 27.0
+},
+"0610eab41d8592065867|A": {
+"margin": 14.75
+},
+"3c6e0fa2cce2954d603d|A": {
+"margin": -5.5
+},
+"eaaa8b64d79bb29afa75|B": {
+"margin": -1.0
+},
+"e615dd47aac1c8e25a08|B": {
+"margin": 5.75
+},
+"c3683c7400e3fb99c846|B": {
+"margin": -11.5
+},
+"087cf7d7d1fc81e9529e|B": {
+"margin": -5.0
+},
+"6ac7b6bb8d92b6dad2b2|B": {
+"margin": -8.75
+},
+"5e6ad1d7eb60ee8d3657|A": {
+"margin": 9.5
+},
+"f793d0ec76f8c6185ec3|A": {
+"margin": 21.5
+},
+"8bd2dbc4d41ae0328942|B": {
+"margin": 0.25
+},
+"d95b2f34bae9910d677f|B": {
+"margin": -3.0
+},
+"517000ba128d329d418a|A": {
+"margin": 11.5
+},
+"924876602b5bccc580cf|B": {
+"margin": 2.0
+},
+"bfc9da05853ffcbfe499|A": {
+"margin": 6.0
+},
+"e9fff8292fa5f97ccda0|B": {
+"margin": -10.5
+},
+"5d6fc9de758c672915eb|B": {
+"margin": 12.0
+},
+"4e5eab4f254561b1daf2|B": {
+"margin": 26.75
+},
+"ed822d401cc0be64796e|B": {
+"margin": 4.5
+},
+"1d466738d218eda04d4a|B": {
+"margin": -7.25
+},
+"d23c0195c780562434d5|A": {
+"margin": -5.0
+},
+"919ef63f0a1cdae2eebe|A": {
+"margin": -1.5
+},
+"fb2d40e8fcc9bdfacdad|B": {
+"margin": 27.0
+},
+"f93881dd5f9527223e75|B": {
+"margin": 20.25
+},
+"d8c8ee8a418bbc96b869|B": {
+"margin": 0.25
+},
+"21ce5b0a63421f7ba3cb|A": {
+"margin": -1.5
+},
+"e69c5c458293ad14b0ad|B": {
+"margin": -6.5
+},
+"867b8af79700dd5c308a|A": {
+"margin": -2.0
+},
+"fd9c81ae5113a3474583|B": {
+"margin": -12.75
+},
+"f495c5ef2edd00051126|A": {
+"margin": 16.25
+},
+"48d1e3d70948927de310|A": {
+"margin": -3.75
+},
+"d5608d786f4a9fb0f054|B": {
+"margin": 1.75
+},
+"05387513e0a80593c090|B": {
+"margin": -8.5
+},
+"a7847d24ba6e98308b2a|B": {
+"margin": 5.5
+},
+"b81e9d5f7fb640618708|A": {
+"margin": 16.0
+},
+"275f1fcc635b65ef6401|B": {
+"margin": 9.75
+},
+"dc5283bc06152f7fd6b5|B": {
+"margin": -17.25
+},
+"cc7e97d8ac27dbcba550|A": {
+"margin": 2.75
+},
+"abbb671e62bfb3a686eb|A": {
+"margin": 8.0
+},
+"90f017682d0b042c55a8|A": {
+"margin": 16.75
+},
+"0086b257e96f217b1c9b|A": {
+"margin": 12.0
+},
+"3f5ced6a8b647ca8f1e0|A": {
+"margin": 11.25
+},
+"565dfab8a36ff8188472|B": {
+"margin": -12.0
+},
+"0f23c65caa52f9ac4ebe|B": {
+"margin": 29.25
+},
+"dd5a5adf9f4bdb694c0b|B": {
+"margin": 13.0
+},
+"9623292238c8aeac5361|B": {
+"margin": 24.25
+},
+"4bf884088a7dcdc967f4|B": {
+"margin": -13.0
+},
+"2e2e1cdd4cb4778fccd3|B": {
+"margin": 27.0
+},
+"ba09f72c916e9dccfec5|A": {
+"margin": 17.0
+},
+"3c056c44a5c7e4c059c8|A": {
+"margin": 15.75
+},
+"ccdf5522f25637620cf6|B": {
+"margin": -10.0
+},
+"930cc25f5427e5c7c166|B": {
+"margin": 4.0
+},
+"87cc50cf50fff154d619|A": {
+"margin": 20.75
+},
+"13631b9658d17899fbd4|A": {
+"margin": -20.75
+},
+"9cfd598ea47d8accf53e|B": {
+"margin": -7.75
+},
+"027cb0a842eb7dcee95b|A": {
+"margin": 10.0
+},
+"c703b7050c6777bb253b|B": {
+"margin": 4.5
+},
+"691dec8630162240b783|B": {
+"margin": -3.5
+},
+"37793af0686f4ef82087|B": {
+"margin": 29.75
+},
+"b8a99e32c0684ccae14f|B": {
+"margin": -11.5
+},
+"1df341310f1ea3f50de5|A": {
+"margin": -2.25
+},
+"256e3363c80d5910e046|A": {
+"margin": 16.75
+},
+"59df9c369114657e0cc9|A": {
+"margin": 8.25
+},
+"ac7abae6f7c697b99beb|A": {
+"margin": 4.0
+},
+"f8f0fef33ce5ce0c401d|A": {
+"margin": 10.5
+},
+"c84b357edf94f0e3fc6e|B": {
+"margin": -7.75
+},
+"db5189ac6a2945c8ffa1|B": {
+"margin": 1.5
+},
+"8996135c22c2bafc2634|A": {
+"margin": 17.0
+},
+"8643966a6e683c41cc4d|B": {
+"margin": 8.5
+},
+"4715b810ce61f87b4f1b|A": {
+"margin": -3.5
+},
+"16f046bb1d781029c0b7|A": {
+"margin": 10.5
+},
+"375a49055661a20a9931|B": {
+"margin": -0.25
+},
+"d14793acf79579e23280|A": {
+"margin": 22.5
+},
+"6efec24e7150ec4bb6ba|A": {
+"margin": -9.25
+},
+"1daa144785a868fcdac4|A": {
+"margin": 4.75
+},
+"67285e475e957b9a8fb1|A": {
+"margin": 15.0
+},
+"ae9f5080481a7891335c|A": {
+"margin": -6.0
+},
+"0f67469057765e1ae8cf|A": {
+"margin": -1.0
+},
+"b1f0b625b031498c4484|A": {
+"margin": 20.75
+},
+"b605f12db2a9dd6e8cd7|B": {
+"margin": 1.25
+},
+"d5608d786f4a9fb0f054|A": {
+"margin": -2.25
+},
+"5807412ffaadc682ffed|B": {
+"margin": 6.75
+},
+"e510a87836b7fb9d09bc|B": {
+"margin": -7.5
+},
+"e0e950f82ae7a385b0a3|A": {
+"margin": 10.0
+},
+"b605f12db2a9dd6e8cd7|A": {
+"margin": -2.25
+},
+"d1981f8b4af456369753|B": {
+"margin": 26.75
+},
+"ce5758ee64612aeacfdc|B": {
+"margin": -6.5
+},
+"99f7709ea901d817a28a|B": {
+"margin": 22.5
+},
+"7abe37486406a86d3194|A": {
+"margin": 22.75
+},
+"dd94502e56f15649df3c|B": {
+"margin": 24.0
+},
+"51d3f660ad65199a126c|B": {
+"margin": -6.75
+},
+"552b0ddda389cd07b2e9|A": {
+"margin": 24.75
+},
+"c33e3eabc7deea08d021|B": {
+"margin": -19.25
+},
+"87cc50cf50fff154d619|B": {
+"margin": 20.75
+},
+"6c9115145488ffe49dd8|B": {
+"margin": 3.25
+},
+"d95b2f34bae9910d677f|A": {
+"margin": 13.0
+},
+"842cf9ff3fc6202b2550|B": {
+"margin": 2.0
+},
+"4f9e3a96914cd04963b4|A": {
+"margin": 10.75
+},
+"ca2951d0d8fae9fa4df9|B": {
+"margin": -1.5
+},
+"c703b7050c6777bb253b|A": {
+"margin": -3.5
+},
+"a1abe8026f7e29c3434e|B": {
+"margin": 0.0
+},
+"4bf884088a7dcdc967f4|A": {
+"margin": 7.25
+},
+"70b413d6d934b4ea6409|B": {
+"margin": 30.0
+},
+"0c703dab8fa1074d5305|A": {
+"margin": 2.75
+},
+"350110c8a613a2998bb2|A": {
+"margin": 25.0
+},
+"45ebfffb2fd85835f3cb|A": {
+"margin": -8.75
+},
+"90f017682d0b042c55a8|B": {
+"margin": -12.75
+},
+"b24c1a2124225ad57e47|A": {
+"margin": 17.75
+},
+"11bc4722292fe053c898|B": {
+"margin": -8.0
+},
+"80ba46817f7de3c9e9a6|A": {
+"margin": 17.5
+},
+"516d7c41e19d278483e6|A": {
+"margin": 1.0
+},
+"1286183c7a6b0ce10e35|B": {
+"margin": 8.5
+},
+"2fcf005a67d9c0f24fb1|A": {
+"margin": 2.75
+},
+"13631b9658d17899fbd4|B": {
+"margin": -20.5
+},
+"715b83b16539053f864a|B": {
+"margin": 20.5
+},
+"1daa144785a868fcdac4|B": {
+"margin": 2.0
+},
+"fae01e9753a9f71ea4e3|B": {
+"margin": 11.0
+},
+"fa293ecb7f041f316f31|B": {
+"margin": 5.75
+},
+"f426d8e1329e20565ea6|B": {
+"margin": 4.75
+},
+"4bf9bb1735e89a756d59|A": {
+"margin": 3.0
+},
+"924876602b5bccc580cf|A": {
+"margin": 11.75
+},
+"daff6d0ca8957ad9357a|B": {
+"margin": 11.25
+},
+"dc037d70565643197fe2|A": {
+"margin": -12.0
+},
+"98c3d6b4f0af0aa92b83|A": {
+"margin": 10.25
+},
+"82b21f7c8b8b91b7abf8|B": {
+"margin": -3.25
+},
+"8ca8804de66939a7f433|A": {
+"margin": -3.25
+},
+"fab4b7a390bf3de56dce|B": {
+"margin": -8.75
+},
+"ee60d19427b9997380c9|B": {
+"margin": 2.0
+},
+"c8839d632a5b5707f7f2|B": {
+"margin": 19.0
+},
+"5fa4de0b055cd4c5341f|B": {
+"margin": 22.0
+},
+"919ef63f0a1cdae2eebe|B": {
+"margin": -13.25
+},
+"8996135c22c2bafc2634|B": {
+"margin": 4.5
+},
+"de289f346fb5200234db|B": {
+"margin": -14.75
+},
+"a65309554bbc651c85c0|A": {
+"margin": -1.75
+},
+"565dfab8a36ff8188472|A": {
+"margin": 7.5
+},
+"517000ba128d329d418a|B": {
+"margin": 4.5
+},
+"1d466738d218eda04d4a|A": {
+"margin": 6.25
+},
+"9beea7e8335b5276c031|B": {
+"margin": -12.75
+},
+"ddb4fbc24ff2122dfa57|B": {
+"margin": 29.0
+},
+"9cfd598ea47d8accf53e|A": {
+"margin": -2.5
+},
+"4bdd13e315b829d56dab|B": {
+"margin": -1.5
+},
+"7e09b4f754ff4aa51d44|B": {
+"margin": 10.5
+},
+"e9fff8292fa5f97ccda0|A": {
+"margin": 15.25
+},
+"326ae1be42af5ce26016|B": {
+"margin": 27.0
+},
+"4848bc10e6fef63be8e7|B": {
+"margin": -10.75
+},
+"62e3568ca268157f5d80|A": {
+"margin": 26.25
+},
+"ea954960f6d912d9c9b5|A": {
+"margin": 11.5
+},
+"17f70f7c14a0b25e25e9|A": {
+"margin": 8.75
+},
+"51dcab1aeda6fb36ad99|A": {
+"margin": 20.5
+},
+"d9a2e76e13c67041b6d0|A": {
+"margin": 6.5
+},
+"c3683c7400e3fb99c846|A": {
+"margin": -9.75
+},
+"107c9bd07004a271ec66|B": {
+"margin": -4.25
+},
+"691dec8630162240b783|A": {
+"margin": 5.5
+},
+"5e6ad1d7eb60ee8d3657|B": {
+"margin": 6.75
+},
+"0610eab41d8592065867|B": {
+"margin": -2.75
+},
+"1fff2bebae6022159005|A": {
+"margin": 1.25
+},
+"0f23c65caa52f9ac4ebe|A": {
+"margin": 20.0
+},
+"b81e9d5f7fb640618708|B": {
+"margin": 26.25
+},
+"f93881dd5f9527223e75|A": {
+"margin": 6.25
+},
+"35784a73a9a8338731ac|A": {
+"margin": 18.0
+},
+"acc22764b8caed208e36|B": {
+"margin": 3.25
+},
+"e297e7c2c1aa21c81471|B": {
+"margin": -0.75
+},
+"2f77330f13a37b0cfba7|B": {
+"margin": -4.75
+},
+"ccdf5522f25637620cf6|A": {
+"margin": 6.25
+},
+"e20611a3d4a4a1e34fd0|B": {
+"margin": -3.25
+},
+"dc5283bc06152f7fd6b5|A": {
+"margin": 16.75
+},
+"cc4de3a80f51d49476f1|A": {
+"margin": -7.75
+},
+"16600cc60051b65c919e|A": {
+"margin": 13.0
+},
+"6efec24e7150ec4bb6ba|B": {
+"margin": -5.25
+},
+"dd5a5adf9f4bdb694c0b|A": {
+"margin": 24.0
+},
+"5f886a49ae065c30c42d|A": {
+"margin": 8.75
+},
+"8bd2dbc4d41ae0328942|A": {
+"margin": 3.0
+},
+"ca637aa0df141ac87dec|A": {
+"margin": 15.0
+},
+"275f1fcc635b65ef6401|A": {
+"margin": 18.75
+},
+"bc8f77d62445a71a7a1d|B": {
+"margin": 10.0
+},
+"e615dd47aac1c8e25a08|A": {
+"margin": 12.75
+},
+"fc29ed47b85bc2344de0|A": {
+"margin": 13.75
+},
+"256e3363c80d5910e046|B": {
+"margin": -20.75
+},
+"1a9b7072aa5a8a04ecc2|B": {
+"margin": 21.0
+},
+"ca464d5371c682ed2ce2|A": {
+"margin": -7.75
+},
+"1df341310f1ea3f50de5|B": {
+"margin": 8.5
+},
+"930cc25f5427e5c7c166|A": {
+"margin": 3.75
+},
+"48d1e3d70948927de310|B": {
+"margin": -11.5
+},
+"98fe6bab512a3a9649e7|B": {
+"margin": -6.75
+},
+"ae9f5080481a7891335c|B": {
+"margin": 6.0
+},
+"ab42f25fdd814256d4da|A": {
+"margin": 2.75
+},
+"f59cebf5b0eaba17bc94|B": {
+"margin": 0.125
+},
+"2f67c8d9eba4807d7071|A": {
+"margin": 5.75
+},
+"f8f0fef33ce5ce0c401d|B": {
+"margin": -4.75
+},
+"fdf6a38fe9968ae5572c|B": {
+"margin": -6.0
+},
+"baac84db97c48422cb03|A": {
+"margin": 11.25
+},
+"558abbe785b4a4593973|A": {
+"margin": 27.5
+},
+"da4ec35e24ee4df3d648|A": {
+"margin": 0.75
+},
+"f495c5ef2edd00051126|B": {
+"margin": -7.5
+},
+"94af73e67d8cb76c4a37|B": {
+"margin": -10.75
+},
+"02ceadcaf98300ec973e|A": {
+"margin": 2.25
+},
+"4630fdc53b9a660a9b7d|B": {
+"margin": -12.5
+},
+"b42cc3b5e6efb2b1dc27|B": {
+"margin": 26.75
+},
+"e19d09f5c10d94456cc7|A": {
+"margin": 7.25
+},
+"f793d0ec76f8c6185ec3|B": {
+"margin": 24.5
+},
+"16f046bb1d781029c0b7|B": {
+"margin": 5.75
+},
+"db317c5a871d1b03c1dd|B": {
+"margin": 2.0
+},
+"ac7abae6f7c697b99beb|B": {
+"margin": -3.0
+},
+"22dbb6ceb42230b297b8|A": {
+"margin": -7.0
+},
+"aa54a0d46f30428ea667|B": {
+"margin": -11.25
+},
+"71ba5ce5fdccd99f1409|B": {
+"margin": 5.75
+},
+"d5da95a85edd09c875c2|B": {
+"margin": 5.75
+},
+"652f3d9d2efe1adf6b55|B": {
+"margin": -4.75
+},
+"c523d4013d9dc9bad7eb|B": {
+"margin": 22.0
+},
+"9f7f3695569256c78afa|A": {
+"margin": -4.25
+},
+"0bef2e25595414b84f0b|A": {
+"margin": 17.75
+},
+"2adab58aeb75f605a633|B": {
+"margin": -3.5
+},
+"05387513e0a80593c090|A": {
+"margin": 8.25
+},
+"e75ad85f4ba4db42abb8|B": {
+"margin": 15.0
+},
+"db5189ac6a2945c8ffa1|A": {
+"margin": 6.25
+},
+"087cf7d7d1fc81e9529e|A": {
+"margin": -0.25
+},
+"e0bbc79a8cc4c67ec022|A": {
+"margin": -7.75
+},
+"d142d4c3c2e23470a8fe|A": {
+"margin": -6.75
+},
+"027cb0a842eb7dcee95b|B": {
+"margin": 1.25
+},
+"0f1e5af7e3e469bc7061|A": {
+"margin": -7.0
+},
+"a68d6f2bce800a51955a|B": {
+"margin": 1.25
+},
+"048b1ba32c934dac04f2|B": {
+"margin": -12.75
+},
+"4efbad6272755d3614a4|A": {
+"margin": 23.75
+},
+"f9a4bcd94d019cd5d9c3|A": {
+"margin": -9.25
+},
+"76591da767dcc266e16a|A": {
+"margin": 24.75
+},
+"479a8b7eb4776bbf744e|B": {
+"margin": -3.25
+},
+"109cc247cb40f1eb1d6e|B": {
+"margin": -7.75
+},
+"e69c5c458293ad14b0ad|A": {
+"margin": 9.75
+},
+"71aac3b95783948ec2b2|A": {
+"margin": -1.0
+},
+"8643966a6e683c41cc4d|A": {
+"margin": 13.0
+},
+"969a7fcb75faecd05406|B": {
+"margin": 1.25
+},
+"91af5062d7899a3f7f93|A": {
+"margin": 23.5
+},
+"5970bd8ce786d81c59da|A": {
+"margin": -2.0
+},
+"e040b132efd2fb65afd5|A": {
+"margin": 20.0
+},
+"0c2a4878fa7268fd9c8c|B": {
+"margin": 5.75
+},
+"4715b810ce61f87b4f1b|B": {
+"margin": -2.0
+},
+"ed5991bb6b02e1b8a295|A": {
+"margin": 18.25
+},
+"43faa4aef877d8483768|B": {
+"margin": 20.5
+},
+"f5b4b9a1162713cf7fe1|A": {
+"margin": 4.375
+},
+"6aec9f84597c99a00619|B": {
+"margin": -5.0
+},
+"ba09f72c916e9dccfec5|B": {
+"margin": -6.25
+},
+"0086b257e96f217b1c9b|B": {
+"margin": -1.5
+},
+"73a6771c8a85e28132be|B": {
+"margin": 28.5
+},
+"d8c8ee8a418bbc96b869|A": {
+"margin": 2.25
+},
+"29ec9ff8ba2a4d5abb09|A": {
+"margin": 12.0
+},
+"8008894b0d4ab342c1b0|B": {
+"margin": -7.25
+},
+"fd9c81ae5113a3474583|A": {
+"margin": -0.75
+},
+"327389b055cb367e869d|A": {
+"margin": 6.5
+},
+"605c4f7f906d290e24df|A": {
+"margin": 8.5
+},
+"fa42030cdc48eda077c5|A": {
+"margin": 3.0
+},
+"cc7e97d8ac27dbcba550|B": {
+"margin": -0.5
+},
+"43fa9da1016eac30e8a6|A": {
+"margin": 19.75
+},
+"a5561957a0f83f712d4c|A": {
+"margin": 1.0
+},
+"9cc52e53075c897dea62|B": {
+"margin": 16.75
+},
+"67b0f7a28e671300e325|B": {
+"margin": 30.25
+},
+"a7847d24ba6e98308b2a|A": {
+"margin": 1.25
+},
+"90e0893b442b5e9ce3da|A": {
+"margin": 28.0
+},
+"3a23ddb64612174c0838|B": {
+"margin": -23.25
+},
+"08cc3290b89239c088c2|A": {
+"margin": 21.75
+},
+"3f5ced6a8b647ca8f1e0|B": {
+"margin": -3.25
+},
+"a05e240ba9a42e5b14b2|A": {
+"margin": 23.75
+},
+"13fcb90918beec474bcf|B": {
+"margin": 1.0
+},
+"1eb606b2cac131588ee6|A": {
+"margin": 12.25
+},
+"01c3e739add17363d37d|A": {
+"margin": 11.75
+},
+"636f67a09e53de7023c5|A": {
+"margin": 9.25
+},
+"3c6e0fa2cce2954d603d|B": {
+"margin": -7.25
+},
+"6913822ad1a8f1c3a3f0|A": {
+"margin": 20.5
+},
+"940ee156dd14abc5106b|B": {
+"margin": 16.25
+},
+"d14793acf79579e23280|B": {
+"margin": 29.0
+},
+"b1f0b625b031498c4484|B": {
+"margin": 11.25
+},
+"b7775e2311b24829d32f|B": {
+"margin": -2.0
+},
+"2e2e1cdd4cb4778fccd3|A": {
+"margin": 20.25
+},
+"5a20aa65e6b3fd47e18d|B": {
+"margin": 24.5
+},
+"b57899d19eaaff41b73c|A": {
+"margin": 16.0
+},
+"69f176ef267ee441258b|B": {
+"margin": 6.75
+},
+"13ad33251d7a32f4f003|A": {
+"margin": 9.25
+},
+"5d6fc9de758c672915eb|A": {
+"margin": 9.25
+},
+"e08cac485ffadb2ae733|B": {
+"margin": -11.5
+},
+"ae23787076e3c8b52ab5|B": {
+"margin": -5.0
+},
+"065b1614de87d0a0e791|B": {
+"margin": 26.25
+},
+"dd32336c83316deeb499|B": {
+"margin": -8.5
+},
+"dfd1c0bc37fb6466f486|B": {
+"margin": -1.25
+},
+"867b8af79700dd5c308a|B": {
+"margin": 3.5
+},
+"d23c0195c780562434d5|B": {
+"margin": 2.0
+},
+"618882fd58accc7224b1|B": {
+"margin": 26.75
+},
+"fb2d40e8fcc9bdfacdad|A": {
+"margin": 16.0
+},
+"af79f889433535f66ced|B": {
+"margin": 8.0
+},
+"3d3ea56bffe5b6fb3215|A": {
+"margin": 19.0
+},
+"3264efb69e6e345f043a|B": {
+"margin": 8.25
+},
+"3c056c44a5c7e4c059c8|B": {
+"margin": -1.25
+},
+"f073871a3db499ad64e6|A": {
+"margin": 5.875
+},
+"ed822d401cc0be64796e|A": {
+"margin": 3.0
+},
+"f355e9f549bc3242b604|A": {
+"margin": 27.375
+},
+"af19d344f759acbfb348|B": {
+"margin": -9.5
+},
+"4e5eab4f254561b1daf2|A": {
+"margin": 20.75
+},
+"21ce5b0a63421f7ba3cb|B": {
+"margin": -11.25
+},
+"6b0ea411923066c542c8|A": {
+"margin": -3.5
+},
+"519631c965a671013ae0|B": {
+"margin": -1.25
+},
+"6d5cea615d6aaa409abe|B": {
+"margin": 0.75
+},
+"eaaa8b64d79bb29afa75|A": {
+"margin": 1.0
+},
+"af9b1c6291a15b7a1e37|A": {
+"margin": 3.0
+},
+"6ac7b6bb8d92b6dad2b2|A": {
+"margin": 2.75
+},
+"7647f85e03c9ee117e94|B": {
+"margin": -6.5
+},
+"634602b51720e924e759|A": {
+"margin": 2.75
+},
+"650d96e98bc2b9cfc1c1|A": {
+"margin": 14.5
+},
+"67285e475e957b9a8fb1|B": {
+"margin": -7.25
+},
+"d7cc8451095f3a5478f9|A": {
+"margin": 7.25
+},
+"7811b87447fca72f8c3f|B": {
+"margin": 23.25
+},
+"822fee23c50aecb6408c|A": {
+"margin": -13.25
+},
+"0759938e20ee4f626773|A": {
+"margin": 19.0
+},
+"715534a1e8303706cefc|A": {
+"margin": 5.5
+},
+"c84b357edf94f0e3fc6e|A": {
+"margin": 8.25
+},
+"2a680f30631b68d622b4|B": {
+"margin": 21.5
+},
+"214f91b3e5f4640819de|A": {
+"margin": -2.0
+},
+"80ad7009be14a33d7ed1|B": {
+"margin": 0.5
+},
+"abbb671e62bfb3a686eb|B": {
+"margin": -6.25
+},
+"47816024a4e47c7ba28a|A": {
+"margin": 15.0
+},
+"f1eb0e9d46ad5b6c3b28|A": {
+"margin": 24.0
+},
+"1f40fb82c35ddd97e331|B": {
+"margin": 28.75
+},
+"1deec9338056f9110cb7|B": {
+"margin": -10.25
+},
+"447e81952f831bf9c0f7|A": {
+"margin": -3.5
+},
+"bfc9da05853ffcbfe499|B": {
+"margin": 8.0
+},
+"0f67469057765e1ae8cf|B": {
+"margin": 23.75
+},
+"f81126424f4a10d5adb6|A": {
+"margin": 21.5
+},
+"9d4e43155ef1c4946ada|A": {
+"margin": -1.25
+},
+"375a49055661a20a9931|A": {
+"margin": 4.0
+},
+"1ea8ac1ad3d7182a3ed9|A": {
+"margin": 24.75
+},
+"b6b533fb18682dac7703|A": {
+"margin": 8.75
+},
+"ca39401d28318ddf8d12|A": {
+"margin": 22.5
+},
+"9144eee46477cbc13fcc|A": {
+"margin": -16.5
+},
+"1f682aeb843b4ad4dea9|B": {
+"margin": -6.25
+},
+"b8a99e32c0684ccae14f|A": {
+"margin": 9.5
+},
+"c915f9552296ff4b47df|B": {
+"margin": -3.25
+},
+"9623292238c8aeac5361|A": {
+"margin": 19.5
+},
+"37793af0686f4ef82087|A": {
+"margin": 21.75
+},
+"59df9c369114657e0cc9|B": {
+"margin": -8.25
+}
+},
+"block": 28,
+"eps": 0.1
+}

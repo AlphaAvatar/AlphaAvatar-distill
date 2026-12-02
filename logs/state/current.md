@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-02 (UTC). V2-M's closeout finished (billing settled, $31.6984 billed of $31.7008 recorded); `logs/budget/` dissolved into each experiment's `budget/` (index [`budget.md`](../budget.md), record `logs/maintenance/source-relocations/logs_budget_2026-12-02.json`); V1-mix's initialization selection next. DMR1 variant 2 COMPLETE: V2-D (2026-11-30) and the new V2-M (2026-12-02, attempt 3 `dmr1_loop_train_20261201_143710` resumed save point 6,624 after two out-of-memory errors), R1-R4 computed (descriptive, one seed, every interval covering 0), both arms' grants closed and their remainders void; nothing running; on branch `research/reasoning-inheritance` (from `main` `50ed1a4f`, not merged). The human view. Every number here has an owner
+**Updated:** 2026-12-02 (UTC). P1 (depth reasoning importance) measurement COMPLETE and waiting for review (`docs/stages/stage-1/depth_reasoning_importance/REPORT.md`); nothing running, nothing billing. Earlier the same day: V2-M's closeout finished, `logs/budget/` dissolved into each experiment's `budget/` (index [`budget.md`](../budget.md)), V1-mix's selection completed (no new initialization).
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -8,6 +8,12 @@ disagree.
 Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
+
+**P1 (DEPTH REASONING IMPORTANCE, STAGE 1, `depth_reasoning_importance`): MEASUREMENT COMPLETE 2026-12-02, WAITING FOR REVIEW -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+- Report `docs/stages/stage-1/depth_reasoning_importance/REPORT.md`; design `configs/stages/stage-1/depth_reasoning_importance/design.json` (amendment 1: complete-turn readout, before any importance measurement); results `logs/stages/stage-1/depth_reasoning_importance/results/p1_measurement.json`.
+- First-order gradient importance vs the REAL single-block deletion on the full teacher (non-thinking direct-decision proxy, 4 static types, measurement + independent validation sets): Spearman +0.158 [+0.083, +0.280] / +0.268 [+0.132, +0.331]; sign agreement at chance; Top-4/6/8 hold the least damaging block (25), regret 0, in this one round only; existing metrics rank damage better (rho 0.48-0.76) but miss block 25. Recommendation: no gradient-only Top-4/Top-6 prefilter on this evidence.
+- Money: kind `p1_dri_measure` closed, $1.6185 of $8.00 over four runs, $6.3815 and the $1.00 reserve void; committed $1,193.64 (unposted tails counted), $16.36 left under the cap, balance $16.40 (21:57Z).
+- Not started: the 36 -> 16 search, recovery training, a second seed, V1/V2/V3, Stage 6.
 
 **V1-MIX (DMR1-M arm `depth_merge_mix`, STAGE 1): INITIALIZATION SELECTION COMPLETE 2026-12-02 -- NO NEW INITIALIZATION (every span kept D's block) -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/reasoning_inheritance/DMR1_REVIEW.md` section 0V; result `logs/stages/stage-1/depth_merge/results/mix_selection.json`; design `configs/stages/stage-1/depth_merge/mix_design.json`.
@@ -4830,7 +4836,7 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap | `$1140.9630` spent of `$1210.0000`, leaving `$69.0370` |
+| project cap | `$1141.7619` spent of `$1210.0000`, leaving `$68.2381` |
 
 **Full-ceiling sessions the FORMAL allowance funds: 3.** 4 ceilings cost `$120.0000` and the formal allowance has `$98.8304`. Dividing the PACKAGE balance instead gives 3, which is the error: the engineering allowance cannot pay for a formal probe.
 

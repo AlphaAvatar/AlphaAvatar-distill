@@ -1884,9 +1884,10 @@ STAGE_1 = [
         id="depth_reasoning_importance",
         kind="experiment",
         stage_id="1",
-        status=("REGISTERED 2026-12-02 (P1, the maintainer's brief of 2026-12-02): probe data built and frozen, the "
-                "measurement granted ($8.00 cumulative + $1.00 reserve); the 36 -> 16 search and any training are "
-                "not part of it"),
+        status=("MEASUREMENT COMPLETE 2026-12-02, waiting for review (P1, the maintainer's brief of 2026-12-02): "
+                "gradient vs real single-block deletion on the full teacher, rank agreement weak (Spearman +0.16 / "
+                "+0.27), Top-4/6/8 hold the least damaging block (regret 0, one round); kind closed, $1.6185 of "
+                "$8.00 over four runs, remainder void; the 36 -> 16 search and any training not started"),
         title="Depth reasoning importance (P1): a gradient estimate of each block's decision importance against its "
               "real single-block deletion",
         question=("Does a first-order gradient estimate of each teacher block's reasoning-decision importance rank "
@@ -1904,9 +1905,13 @@ STAGE_1 = [
               field="schema", equals="aadistill.stage1.depth_reasoning_importance.probe_data/v1"),
             E("logs/stages/stage-1/depth_reasoning_importance/plans/proposal_p1_dri_measure.json",
               "the measurement session's proposal", field="kind", equals="p1_dri_measure"),
+            E("logs/stages/stage-1/depth_reasoning_importance/results/p1_measurement.json",
+              "the registered analysis of the measurement: agreement, Top-K, regret, comparisons, Taylor check",
+              field="schema", equals="aadistill.stage1.depth_reasoning_importance.results/v1"),
         ],
         external_material=[
-            "docs/stages/stage-1/depth_reasoning_importance/README.md -- the design for review",
+            "docs/stages/stage-1/depth_reasoning_importance/README.md -- the design",
+            "docs/stages/stage-1/depth_reasoning_importance/REPORT.md -- the measurement report for review",
         ],
         decisions=["the maintainer's brief of 2026-12-02 (P1: gradient-based reasoning importance for depth "
                    "selection; measurement only, $8.00 + $1.00)"],

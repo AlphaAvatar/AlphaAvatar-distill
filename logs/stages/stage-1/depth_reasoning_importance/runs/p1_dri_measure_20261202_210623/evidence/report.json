@@ -1,0 +1,523 @@
+{
+"run_id": "p1_dri_measure_20261202_210623",
+"identity": {
+"configs/stages/stage-1/depth_reasoning_importance/design.json": "02b92ba1e209419b2a6adafe4a87af576cafeb6689b0d3bd3cfe57c3ce035b5b",
+"scripts/stages/stage-1/depth_reasoning_importance/measure.py": "b42499236621d47c5181a28dde3a75385451df64ecc7c2d53335e33c5f2da5fc",
+"src/aadistill/initialization/statistics/layer_importance.py": "92a59780a5b76a1fab7a859aa9b8eb46047d568a208e8df050a00143d2fea1d4",
+"src/aadistill/initialization/statistics/contribution.py": "ac2db46fb98cbae250268ebcef18ad7c17f4d068e672d6cff17cf47dd1d2bfb5",
+"data:manifest.json": "6a731a3367516fb32e6ac5fc04e14818b93d5bfe89f1afa4954aa72104036f2a",
+"data:items.jsonl": "b3deea8973af162064c69573e444ba33c9056361b590b2989e83097169ea844a",
+"data:problems.jsonl": "0651972700cb9f7bee068ae21b9d1b94ee4b46164e319d20221c0f85ae831d84",
+"teacher": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c",
+"dtype": "bfloat16",
+"attention": "sdpa",
+"torch": "2.11.0+cu128",
+"transformers": "5.13.1"
+},
+"checks": {
+"teacher_identity": {
+"model_id": "Qwen/Qwen3-4B",
+"revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+"dtype": "bfloat16",
+"device": "cuda",
+"attn_implementation": "sdpa",
+"num_parameters": 4022468096,
+"architecture": [
+"Qwen3ForCausalLM"
+],
+"hidden_size": 2560,
+"num_hidden_layers": 36,
+"intermediate_size": 9728,
+"vocab_size": 151936,
+"tokenizer_sha256": "7781771acc3798ee454c1253c751f930eb1c18c1c3df62e2552cc6f1d394f654"
+},
+"teacher_load_seconds": 3.9,
+"tokenizer": {
+"items_retokenized": 1024,
+"identical": true
+},
+"materialization": {
+"replanned": true,
+"passes": [
+"measurement|0",
+"measurement|1",
+"validation|0",
+"validation|1"
+]
+}
+},
+"units": {
+"teacher": {
+"seconds": 19.96,
+"gpu_peak_gib": 9.912
+},
+"grad__measurement": {
+"seconds": 608.64,
+"gpu_peak_gib": 14.823
+},
+"grad__validation": {
+"seconds": 587.07,
+"gpu_peak_gib": 14.665
+},
+"delete__00": {
+"seconds": 14.47,
+"gpu_peak_gib": 8.258
+},
+"delete__01": {
+"seconds": 12.82,
+"gpu_peak_gib": 8.288
+},
+"delete__02": {
+"seconds": 12.19,
+"gpu_peak_gib": 8.288
+},
+"delete__03": {
+"seconds": 12.61,
+"gpu_peak_gib": 8.288
+},
+"delete__04": {
+"seconds": 12.95,
+"gpu_peak_gib": 8.288
+},
+"delete__05": {
+"seconds": 12.46,
+"gpu_peak_gib": 8.288
+},
+"delete__06": {
+"seconds": 12.58,
+"gpu_peak_gib": 8.288
+},
+"delete__07": {
+"seconds": 12.52,
+"gpu_peak_gib": 8.288
+},
+"delete__08": {
+"seconds": 12.48,
+"gpu_peak_gib": 8.288
+},
+"delete__09": {
+"seconds": 12.32,
+"gpu_peak_gib": 8.288
+},
+"delete__10": {
+"seconds": 12.38,
+"gpu_peak_gib": 8.288
+},
+"delete__11": {
+"seconds": 12.43,
+"gpu_peak_gib": 8.288
+},
+"delete__12": {
+"seconds": 12.44,
+"gpu_peak_gib": 8.288
+},
+"delete__13": {
+"seconds": 12.3,
+"gpu_peak_gib": 8.288
+},
+"delete__14": {
+"seconds": 12.22,
+"gpu_peak_gib": 8.288
+},
+"delete__15": {
+"seconds": 12.13,
+"gpu_peak_gib": 8.288
+},
+"delete__16": {
+"seconds": 12.19,
+"gpu_peak_gib": 8.288
+},
+"delete__17": {
+"seconds": 12.4,
+"gpu_peak_gib": 8.288
+},
+"delete__18": {
+"seconds": 12.12,
+"gpu_peak_gib": 8.288
+},
+"delete__19": {
+"seconds": 12.18,
+"gpu_peak_gib": 8.288
+},
+"delete__20": {
+"seconds": 12.15,
+"gpu_peak_gib": 8.288
+},
+"delete__21": {
+"seconds": 12.15,
+"gpu_peak_gib": 8.288
+},
+"delete__22": {
+"seconds": 12.36,
+"gpu_peak_gib": 8.288
+},
+"delete__23": {
+"seconds": 12.19,
+"gpu_peak_gib": 8.288
+},
+"delete__24": {
+"seconds": 12.26,
+"gpu_peak_gib": 8.288
+},
+"delete__25": {
+"seconds": 12.35,
+"gpu_peak_gib": 8.288
+},
+"delete__26": {
+"seconds": 12.34,
+"gpu_peak_gib": 8.288
+},
+"delete__27": {
+"seconds": 12.18,
+"gpu_peak_gib": 8.288
+},
+"delete__28": {
+"seconds": 12.52,
+"gpu_peak_gib": 8.288
+},
+"delete__29": {
+"seconds": 12.79,
+"gpu_peak_gib": 8.288
+},
+"delete__30": {
+"seconds": 12.33,
+"gpu_peak_gib": 8.288
+},
+"delete__31": {
+"seconds": 12.19,
+"gpu_peak_gib": 8.288
+},
+"delete__32": {
+"seconds": 12.24,
+"gpu_peak_gib": 8.288
+},
+"delete__33": {
+"seconds": 12.21,
+"gpu_peak_gib": 8.288
+},
+"delete__34": {
+"seconds": 12.23,
+"gpu_peak_gib": 8.288
+},
+"delete__35": {
+"seconds": 12.12,
+"gpu_peak_gib": 8.288
+},
+"scale__00__0.1": {
+"seconds": 5.77,
+"gpu_peak_gib": 8.288
+},
+"scale__01__0.1": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__02__0.1": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__03__0.1": {
+"seconds": 5.75,
+"gpu_peak_gib": 8.288
+},
+"scale__04__0.1": {
+"seconds": 5.75,
+"gpu_peak_gib": 8.288
+},
+"scale__05__0.1": {
+"seconds": 5.75,
+"gpu_peak_gib": 8.288
+},
+"scale__06__0.1": {
+"seconds": 5.75,
+"gpu_peak_gib": 8.288
+},
+"scale__07__0.1": {
+"seconds": 5.75,
+"gpu_peak_gib": 8.288
+},
+"scale__08__0.1": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__09__0.1": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__10__0.1": {
+"seconds": 5.75,
+"gpu_peak_gib": 8.288
+},
+"scale__11__0.1": {
+"seconds": 5.75,
+"gpu_peak_gib": 8.288
+},
+"scale__12__0.1": {
+"seconds": 5.75,
+"gpu_peak_gib": 8.288
+},
+"scale__13__0.1": {
+"seconds": 5.75,
+"gpu_peak_gib": 8.288
+},
+"scale__14__0.1": {
+"seconds": 5.75,
+"gpu_peak_gib": 8.288
+},
+"scale__15__0.1": {
+"seconds": 5.75,
+"gpu_peak_gib": 8.288
+},
+"scale__16__0.1": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__17__0.1": {
+"seconds": 5.75,
+"gpu_peak_gib": 8.288
+},
+"scale__18__0.1": {
+"seconds": 5.75,
+"gpu_peak_gib": 8.288
+},
+"scale__19__0.1": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__20__0.1": {
+"seconds": 5.75,
+"gpu_peak_gib": 8.288
+},
+"scale__21__0.1": {
+"seconds": 5.75,
+"gpu_peak_gib": 8.288
+},
+"scale__22__0.1": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__23__0.1": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__24__0.1": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__25__0.1": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__26__0.1": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__27__0.1": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__28__0.1": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__29__0.1": {
+"seconds": 5.75,
+"gpu_peak_gib": 8.288
+},
+"scale__30__0.1": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__31__0.1": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__32__0.1": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__33__0.1": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__34__0.1": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__35__0.1": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__00__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__01__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__02__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__03__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__04__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__05__0.5": {
+"seconds": 5.77,
+"gpu_peak_gib": 8.288
+},
+"scale__06__0.5": {
+"seconds": 5.77,
+"gpu_peak_gib": 8.288
+},
+"scale__07__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__08__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__09__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__10__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__11__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__12__0.5": {
+"seconds": 5.77,
+"gpu_peak_gib": 8.288
+},
+"scale__13__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__14__0.5": {
+"seconds": 5.77,
+"gpu_peak_gib": 8.288
+},
+"scale__15__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__16__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__17__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__18__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__19__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__20__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__21__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__22__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__23__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__24__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__25__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__26__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__27__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__28__0.5": {
+"seconds": 5.75,
+"gpu_peak_gib": 8.288
+},
+"scale__29__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__30__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__31__0.5": {
+"seconds": 5.75,
+"gpu_peak_gib": 8.288
+},
+"scale__32__0.5": {
+"seconds": 5.75,
+"gpu_peak_gib": 8.288
+},
+"scale__33__0.5": {
+"seconds": 5.75,
+"gpu_peak_gib": 8.288
+},
+"scale__34__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+},
+"scale__35__0.5": {
+"seconds": 5.76,
+"gpu_peak_gib": 8.288
+}
+},
+"resumed": [],
+"readout_gate": {
+"thresholds": {
+"p_labels_mean_min": 0.8,
+"top1_label_rate_min": 0.9,
+"rule": "after the teacher unit and before any gradient or deletion, per set: the mean P(' A') + P(' B') at the decision positions and the share of decisions whose top-1 token is a label must reach these values, else the session stops (READOUT_INVALID): a readout that does not put the teacher's probability on the two candidates does not measure the decision",
+"registered": "2026-12-02, with amendment 1, before any gradient or deletion measurement"
+},
+"sets": {
+"measurement": {
+"p_labels_mean": 0.9592436466755727,
+"top1_label_rate": 0.958984375,
+"passed": true
+},
+"validation": {
+"p_labels_mean": 0.9645015587546253,
+"top1_label_rate": 0.96484375,
+"passed": true
+}
+},
+"passed": true
+},
+"status": "COMPLETE",
+"missing": [],
+"gpu": "NVIDIA L40S",
+"schema": "aadistill.stage1.depth_reasoning_importance.report/v1",
+"restored": [],
+"finished_utc": "2026-12-02T21:53:55Z"
+}
