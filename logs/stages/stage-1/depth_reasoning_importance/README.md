@@ -6,11 +6,11 @@ Everything this experiment produced, in one place.
 | --- | --- |
 | [`budget/`](budget/) | material |
 | [`plans/`](plans/) | protocol, preregistration, pricing — what was registered before running |
-| runs | registered from components; see the index |
+| [`runs/`](runs/) | one directory per execution attempt |
 
 ## Runs
 
-* none recorded
+* [`p1_dri_measure_20261202_200521`](runs/p1_dri_measure_20261202_200521/)
 
 Canonical list, always the index rather than this file.
 Nothing here authorizes anything.

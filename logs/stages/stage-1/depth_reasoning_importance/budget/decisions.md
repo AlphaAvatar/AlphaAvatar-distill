@@ -36,3 +36,19 @@
   the full teacher says nothing yet about a 20-round search or about recovery; the bf16 SDPA backward may not be
   bitwise repeatable (measured in the session).
 - Revisit when: the measurement is reported and reviewed.
+
+## 2026-12-02 (UTC) — P1 attempt 1 failed before any measurement ($0.153): the driver never registered the architecture adapters; repaired, attempt 2
+
+- Context: `p1_dri_measure_20261202_200521` (pod `8vxm9neb4s20ma`, EU-NL-1, $1.09/h, 8.3 min, all-in $0.153). Setup
+  passed (AUTHORIZATION_OK); the driver passed DATA_OK, loaded the teacher, and stopped 4 s later:
+  `KeyError: no architecture adapter registered for family 'qwen3'; registered: []`
+  (`runs/p1_dri_measure_20261202_200521/evidence/error.json`). No unit was measured; the pod was deleted and the
+  provider confirms it gone.
+- Cause: registration is explicit in the core (`register_builtin_adapters()`); the repository's root `conftest.py`
+  registers the builtin adapters for every test process, so the CPU end-to-end test of the driver passed while a
+  bare pod process starts with an empty registry.
+- Decision (ordinary pre-science engineering failure, AGENTS.md P12.1 -- repaired and retried inside the grant):
+  the driver calls `register_builtin_adapters()` before resolving the adapter; the driver's end-to-end test now
+  empties the process registry first (red without the repair, green with it). Attempt 2 under a fresh run id and a
+  fresh one-use authorization; nothing of attempt 1 is reused (it produced no unit).
+- Money: the kind's envelope $8.00 - $0.153 = $7.847 left; attempt 2's cap stays $4.00 (its plan $3.29).

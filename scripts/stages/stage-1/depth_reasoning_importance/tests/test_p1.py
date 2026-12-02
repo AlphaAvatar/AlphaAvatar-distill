@@ -178,6 +178,10 @@ def tiny(tmp_path, monkeypatch):
     monkeypatch.setattr(BDATA, "render_ids", lambda tok, text: _fake_ids(text))
     import aadistill.models.teacher as T
     monkeypatch.setattr(T, "load_teacher", lambda *a, **k: (model, object(), {"tiny": True}))
+    #: the pod's process starts with an EMPTY adapter registry (the repository conftest fills it for tests): the
+    #: driver must register what it resolves itself -- attempt 1 died on exactly this
+    from aadistill.initialization.specs.arch import DEFAULT_REGISTRY
+    monkeypatch.setattr(DEFAULT_REGISTRY, "_adapters", {})
     return tmp_path
 
 

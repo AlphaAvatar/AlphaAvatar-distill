@@ -1,0 +1,15 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "p1_dri_measure_20261202_200521",
+ "kind": "p1_dri_measure",
+ "arm": null,
+ "scr": "/home/ecs-user/aad-artifacts/stage1_depth_reasoning_importance/p1_dri_measure_20261202_200521",
+ "build_arm": "depth_reasoning_importance",
+ "report": "/home/ecs-user/aad-artifacts/stage1_depth_reasoning_importance/p1_dri_measure_20261202_200521/store/out/report.json",
+ "status": "INCOMPLETE",
+ "unfinished": {
+  "report": "no /home/ecs-user/aad-artifacts/stage1_depth_reasoning_importance/p1_dri_measure_20261202_200521/store/out/report.json",
+  "units": "111 units not secured, e.g. ['teacher', 'grad__measurement', 'grad__validation', 'delete__00']"
+ },
+ "checked_utc": "2026-12-02T20:15:19Z"
+}

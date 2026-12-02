@@ -190,6 +190,7 @@ def reset_peak() -> None:
 
 def run(out: Path, device: str, status: Status, run_id: str) -> dict:
     import torch
+    from aadistill.initialization.adapters import register_builtin_adapters
     from aadistill.initialization.specs.arch import adapter_for_config
     from aadistill.models.teacher import load_teacher
     from stages.depth_reasoning_importance import measure as MS
@@ -202,6 +203,7 @@ def run(out: Path, device: str, status: Status, run_id: str) -> dict:
     model.config.use_cache = False
     for p in model.parameters():
         p.requires_grad_(False)
+    register_builtin_adapters()          #: registration is explicit; nothing registers on import (attempt 1)
     adapter = adapter_for_config(model.config)
     if len(adapter.blocks(model)) != int(d["teacher"]["n_blocks"]):
         raise DriverError(f"the teacher has {len(adapter.blocks(model))} blocks, the design says "
