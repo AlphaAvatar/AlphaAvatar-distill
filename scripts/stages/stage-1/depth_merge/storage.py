@@ -141,6 +141,9 @@ INVENTORY_RULES = (
     ("durable/stage1_depth_recurrence/depth_loop_kept/depth_loop_kept-s20260726/final", "KEEP", "V2-D's trained "
      "final (dmr1_loop_train_20261129_142639, 2026-11-30), kept with its evidence: no new V2 final is deleted for "
      "space (maintainer 2026-11-29)"),
+    ("durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/final", "KEEP", "V2-M's trained "
+     "final (dmr1_loop_train_20261201_143710, 2026-12-01; resumed from attempt 2's save point 6,624), kept with its "
+     "evidence: no new V2 final is deleted for space (maintainer 2026-11-30)"),
     ("permanent_controls/", "KEEP", "permanent controls (protected)"),
     ("stage1/qwen3_0p6b_init_v0/", "KEEP", "the canonical 0.6B init and its random baseline (anchors)"),
     ("stage0_calvol/finalists/", "KEEP", "named by Stage-2 configs"),
@@ -177,38 +180,17 @@ def v2_plan(live_state: dict, root: Path = REPO, dev_box: dict | None = None, in
     """Variant 2's storage (2026-11-29): for each order of the two sessions, each session's need
     (`session.training_relay_need`) against the headroom it would find, as is and with each standing-rule-eligible
     object freed first; a takeover's need; the dev box. Nothing is deleted or bought by this plan."""
-    head = int(live_state["headroom_bytes"])
-    #: V2-D is complete (dmr1_loop_train_20261129_142639, 2026-11-30): its final is in the live usage and its
-    #: rotation is gone, so what is left is V2-M alone against the headroom now
-    orders = {"v2m_after_v2d": ("depth_loop_split",)}
-    names = {"depth_loop_kept": "v2d", "depth_loop_split": "v2m"}
-    #: scenarios: "before" is freed before the first session, "after" maps a session to what is freed after its
-    #: closeout. Only v1_init meets AGENTS.md 2.5 today; every other object named is a maintainer's decision
-    scen = {"v2m_after_v2d": {"as_is": {}}}                              #: nothing freeable since 2026-11-29
-    out = {}
-    for oname, order in orders.items():
-        for sname, f in scen[oname].items():
-            pre = sum(int(FREEABLE[x][0]) for x in f.get("before", ()))
-            r = program([names[a] for a in order], head + pre, root, f.get("after"))
-            out[f"{oname} / {sname}"] = {**r, "freed_before": f.get("before", [])}
+    #: V2-D (dmr1_loop_train_20261129_142639, 2026-11-30) and V2-M (dmr1_loop_train_20261201_143710, 2026-12-02) are
+    #: complete: both finals are in the live usage and both rotations are gone, so no session is left to fit and no
+    #: takeover to price; what remains is the live inventory and each session's registered need (the sequence)
+    out, take = {}, {}
     seq = v2_sequence(root)
-    take = {}
-    for arm in ("depth_loop_split",):
-        from stages.depth_merge import plan as PL
-        from stages.depth_merge import session as S
-        plan_ = json.loads(PL.out_path(arm).read_text())
-        u = plan_["units"][0]["unit"]
-        sz = sizes(root, arm)
-        every = int(plan_["units"][0]["config"]["checkpoint"]["save_every"])
-        r = S.training_relay_need(arm, plan_, {u: {"save_points": [every]}}, sz)
-        take[arm] = {"state": f"one valid save point (step {every}) held on the relay: a takeover after the first save",
-                     "need_gib": r["need_gib"], "held_gib": round(int(sz["save_point"]) / GIB, 2),
-                     "rule": "the remaining rotation from what the relay holds of the arm (the held save point is in "
-                             "the quota already and stays until the next one is handed off), + archive and margin"}
     return {"schema": "aadistill.dmr1.v2_storage_plan/v5", "variant": "DMR1-R",
             "recorded_utc": live_state.get("utc"),
             "v2d": "COMPLETE 2026-11-30 (dmr1_loop_train_20261129_142639): its final is held in the live usage; its "
                    "save points were removed by the rotation",
+            "v2m": "COMPLETE 2026-12-02 (dmr1_loop_train_20261201_143710, resumed from attempt 2's save point 6,624): "
+                   "its final is held in the live usage; its save points were removed by the rotation",
             "live": live_state, "dev_box_live": dev_box, "sequence": seq,
             "orders": out, "takeover": take, "inventory": inv,
             "freeable": {k: {"gib": round(v[0] / GIB, 2), "after": v[1], "what": v[2]} for k, v in FREEABLE.items()},

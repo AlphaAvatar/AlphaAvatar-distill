@@ -750,7 +750,7 @@
  "counts": {
   "runs_legacy_v1": 41,
   "runs_current": 99,
-  "runs_unrecorded": 215,
+  "runs_unrecorded": 218,
   "legacy_components": 77,
   "by_experiment": {
    "c2_full_search_cuda": {
@@ -785,8 +785,8 @@
    },
    "depth_recurrence": {
     "recorded": 0,
-    "unrecorded": 3,
-    "total": 3
+    "unrecorded": 6,
+    "total": 6
    },
    "device_canary": {
     "recorded": 2,
@@ -3231,6 +3231,30 @@
    "root": "logs/stages/stage-1/depth_recurrence/runs/dmr1_loop_train_20261129_142639",
    "n_files": 31,
    "digest": "ae630603bf9c3e350d19809329ef2047f7f32dd57b69248901c5160825eaaf74",
+   "why": "no run manifest; its closeout states: COMPLETE"
+  },
+  {
+   "experiment_id": "depth_recurrence",
+   "run_id": "dmr1_loop_train_20261130_185329",
+   "root": "logs/stages/stage-1/depth_recurrence/runs/dmr1_loop_train_20261130_185329",
+   "n_files": 18,
+   "digest": "ca157046e2650bb0c7a397f3e2b7747ecb956f79047185afbabf5c21ea9ceca5",
+   "why": "no run manifest; its closeout states: INCOMPLETE"
+  },
+  {
+   "experiment_id": "depth_recurrence",
+   "run_id": "dmr1_loop_train_20261130_195548",
+   "root": "logs/stages/stage-1/depth_recurrence/runs/dmr1_loop_train_20261130_195548",
+   "n_files": 19,
+   "digest": "9f6541d4eb9e532231c30fb1cff18d3611561032d0a27305d1967bf562137d81",
+   "why": "no run manifest; its closeout states: INCOMPLETE"
+  },
+  {
+   "experiment_id": "depth_recurrence",
+   "run_id": "dmr1_loop_train_20261201_143710",
+   "root": "logs/stages/stage-1/depth_recurrence/runs/dmr1_loop_train_20261201_143710",
+   "n_files": 31,
+   "digest": "abc09f3e716e86f0677f0ae01414aab4394421c947b5791c2dd08a4269a7b108",
    "why": "no run manifest; its closeout states: COMPLETE"
   },
   {

@@ -86,9 +86,15 @@
   },
   "V2-M": {
    "arm": "depth_loop_split",
-   "evidence": null,
-   "status": "not_executed",
-   "why": "not executed: the 2026-11-29 round ran V2-D alone; the new V2-M stays in the later plan"
+   "evidence": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/dmr1_loop_train_20261201_143710/store/out",
+   "final": true,
+   "final_sha256": "2cfa7bedb87afa3ddc7a7a455b1e797821302e142de43e7105115c0d7b990a46",
+   "set_weights_sha256": {
+    "H-T": "2cfa7bedb87afa3ddc7a7a455b1e797821302e142de43e7105115c0d7b990a46",
+    "H-N": "2cfa7bedb87afa3ddc7a7a455b1e797821302e142de43e7105115c0d7b990a46"
+   },
+   "H-T": true,
+   "H-N": true
   },
   "D": {
    "arm": "depth_only",
@@ -119,13 +125,13 @@
   "H-T": {
    "accuracy_pct": {
     "V2-D": 18.07,
-    "V2-M": null,
+    "V2-M": 16.14,
     "D": 16.14,
     "v1-new": 15.79
    },
    "covered": {
     "V2-D": true,
-    "V2-M": false,
+    "V2-M": true,
     "D": true,
     "v1-new": true
    },
@@ -157,28 +163,93 @@
     }
    },
    "R2": {
-    "status": "not_computed",
-    "why": "V2-M not executed: the 2026-11-29 round ran V2-D alone; the new V2-M stays in the later plan"
+    "estimate_pp": 0.35,
+    "ci95_pp": [
+     -2.48,
+     3.18
+    ],
+    "n_items": 570,
+    "raw": {
+     "delta": 0.0035087719298245615,
+     "n_paired_records": 570,
+     "accuracy": [
+      0.16140350877192983,
+      0.15789473684210525
+     ],
+     "effect_interval": {
+      "estimate": 0.0035087719298245615,
+      "ci95_percentile": [
+       -0.024778761061946902,
+       0.03180212014134275
+      ],
+      "draws": 10000,
+      "seed": 20261120,
+      "groups": 558,
+      "label": "effect interval, unadjusted for multiplicity; not the decision"
+     }
+    }
    },
    "R3": {
-    "status": "not_computed",
-    "why": "V2-M not executed: the 2026-11-29 round ran V2-D alone; the new V2-M stays in the later plan"
+    "estimate_pp": -1.93,
+    "ci95_pp": [
+     -5.1,
+     1.22
+    ],
+    "n_items": 570,
+    "raw": {
+     "delta": -0.01929824561403509,
+     "n_paired_records": 570,
+     "accuracy": [
+      0.16140350877192983,
+      0.18070175438596492
+     ],
+     "effect_interval": {
+      "estimate": -0.01929824561403509,
+      "ci95_percentile": [
+       -0.050966608084358524,
+       0.012238298041713095
+      ],
+      "draws": 10000,
+      "seed": 20261120,
+      "groups": 558,
+      "label": "effect interval, unadjusted for multiplicity; not the decision"
+     }
+    }
    },
    "R4": {
-    "status": "not_computed",
-    "why": "V2-M not executed: the 2026-11-29 round ran V2-D alone; the new V2-M stays in the later plan"
+    "estimate_pp": -1.58,
+    "ci95_pp": [
+     -6.15,
+     3.01
+    ],
+    "n_items": 570,
+    "raw": {
+     "estimate": -0.015789473684210527,
+     "effect_interval": {
+      "estimate": -0.015789473684210527,
+      "ci95_percentile": [
+       -0.061511423550087874,
+       0.03008849557522124
+      ],
+      "draws": 10000,
+      "seed": 20261120,
+      "groups": 558,
+      "label": "effect interval, unadjusted for multiplicity; not the decision"
+     }
+    },
+    "check": "equals R2 - R1, and R3 - (v1-new - D), item for item"
    }
   },
   "H-N": {
    "accuracy_pct": {
     "V2-D": 18.6,
-    "V2-M": null,
+    "V2-M": 17.37,
     "D": 17.54,
     "v1-new": 16.84
    },
    "covered": {
     "V2-D": true,
-    "V2-M": false,
+    "V2-M": true,
     "D": true,
     "v1-new": true
    },
@@ -210,25 +281,90 @@
     }
    },
    "R2": {
-    "status": "not_computed",
-    "why": "V2-M not executed: the 2026-11-29 round ran V2-D alone; the new V2-M stays in the later plan"
+    "estimate_pp": 0.53,
+    "ci95_pp": [
+     -2.46,
+     3.53
+    ],
+    "n_items": 570,
+    "raw": {
+     "delta": 0.005263157894736842,
+     "n_paired_records": 570,
+     "accuracy": [
+      0.1736842105263158,
+      0.16842105263157894
+     ],
+     "effect_interval": {
+      "estimate": 0.005263157894736842,
+      "ci95_percentile": [
+       -0.02464788732394366,
+       0.03527336860670194
+      ],
+      "draws": 10000,
+      "seed": 20261120,
+      "groups": 558,
+      "label": "effect interval, unadjusted for multiplicity; not the decision"
+     }
+    }
    },
    "R3": {
-    "status": "not_computed",
-    "why": "V2-M not executed: the 2026-11-29 round ran V2-D alone; the new V2-M stays in the later plan"
+    "estimate_pp": -1.23,
+    "ci95_pp": [
+     -4.29,
+     1.76
+    ],
+    "n_items": 570,
+    "raw": {
+     "delta": -0.012280701754385965,
+     "n_paired_records": 570,
+     "accuracy": [
+      0.1736842105263158,
+      0.18596491228070175
+     ],
+     "effect_interval": {
+      "estimate": -0.012280701754385965,
+      "ci95_percentile": [
+       -0.04285714285714286,
+       0.01763668430335097
+      ],
+      "draws": 10000,
+      "seed": 20261120,
+      "groups": 558,
+      "label": "effect interval, unadjusted for multiplicity; not the decision"
+     }
+    }
    },
    "R4": {
-    "status": "not_computed",
-    "why": "V2-M not executed: the 2026-11-29 round ran V2-D alone; the new V2-M stays in the later plan"
+    "estimate_pp": -0.53,
+    "ci95_pp": [
+     -4.52,
+     3.5
+    ],
+    "n_items": 570,
+    "raw": {
+     "estimate": -0.005263157894736842,
+     "effect_interval": {
+      "estimate": -0.005263157894736842,
+      "ci95_percentile": [
+       -0.04521739130434783,
+       0.03496503496503497
+      ],
+      "draws": 10000,
+      "seed": 20261120,
+      "groups": 558,
+      "label": "effect interval, unadjusted for multiplicity; not the decision"
+     }
+    },
+    "check": "equals R2 - R1, and R3 - (v1-new - D), item for item"
    }
   }
  },
- "not_executed": [
-  "V2-M"
- ],
+ "not_executed": [],
  "scored_digests": {
   "depth_loop_kept_s20260726/H-T": "bd4dc58995462543e51a1dba798c91c4ad3ead4ea185282186b6956653f5a3f9",
   "depth_loop_kept_s20260726/H-N": "9e9713890efc4c08632ec40e52affe3603148dcbb2c9a850466984e241b255a8",
+  "depth_loop_split_s20260726/H-T": "732dc7d95a1cc9c9fc1c9e4eb5f85fbfa4193e6961492097f7a4a9f466b8588a",
+  "depth_loop_split_s20260726/H-N": "0d67279d32a2207252fe32763b043c569935a2e8d5862c43d1a3bb29a3ab5af0",
   "depth_only_s20260726/H-T": "88ca2e212b52e9d4174e43a283bbb27bf9c5124524890b26a366f1e8028fb220",
   "depth_only_s20260726/H-N": "871676e464122948684084baaf051729925f61f49539ab56fa7b91ea68fac17e",
   "depth_merge_split_s20260726/H-T": "ec6ead952f6cde0a3dc31f065d846642fbae03e3e98405e810a62b24822c9f86",
@@ -263,6 +399,38 @@
     "turns": 2548,
     "natural_termination": 2441,
     "degeneration_stop": 105,
+    "context_limit_hit": 2,
+    "other_stop": 0
+   }
+  },
+  "depth_loop_split_s20260726/H-T": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 424,
+    "degeneration_stop": 117,
+    "context_limit_hit": 29,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 1966,
+    "natural_termination": 1571,
+    "degeneration_stop": 336,
+    "context_limit_hit": 59,
+    "other_stop": 0
+   }
+  },
+  "depth_loop_split_s20260726/H-N": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 525,
+    "degeneration_stop": 45,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 2517,
+    "natural_termination": 2413,
+    "degeneration_stop": 102,
     "context_limit_hit": 2,
     "other_stop": 0
    }

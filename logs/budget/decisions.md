@@ -18045,3 +18045,35 @@ on a paid pod.
   - the copy time;
   - the save point restore at the relay's floor rate (up to 2.5 h, inside the cap).
 - Revisit when: attempt 3's memory probe (its first four steps after the resume) reads the new peak.
+
+## 2026-12-02 (UTC) — DMR1 V2-M complete (attempt 3 resumed save point 6,624); R1-R4 computed; its arm's grant closed, remainder void
+
+- Context: `dmr1_loop_train_20261201_143710` (pod `e9060h6gt10fim`, US-TX-4, $1.09/h, 563.6 min, $10.4315 all-in):
+  - resumed attempt 2's verified save point 6,624 (model, AdamW state, scheduler, RNG, data position), config hash
+    and resume identity checked; engine PASS carried from attempt 2 (M's own, not D's);
+  - gradient host offload on: probe 37.77 GiB allocated / 5.47 GiB free; after the step-7,272 validation 40.26 / 40.83
+    GiB to the end; no out-of-memory error; steps 6,625-9,701 at 8.80 s (logged), save points 7,728 and 8,832 rotated;
+  - final `2cfa7bed…` (8,822,876,448 B) uploaded, re-downloaded, re-hashed and kept on the relay; both modes complete
+    and bound to it (thinking 70.0 min, non-thinking 13.4 min); session COMPLETE; pod deleted, provider confirms gone.
+- Result (static fluid formal core, 570 items / 558 groups, percentile 95% group-bootstrap, one seed, descriptive;
+  thinking / non-thinking): V2-M 16.14% / 17.37%.
+  - R1 = V2-D − D +1.93 [−1.39, +5.18] / +1.05 [−1.76, +3.89] pp (unchanged);
+  - R2 = V2-M − v1-new +0.35 [−2.48, +3.18] / +0.53 [−2.46, +3.53];
+  - R3 = V2-M − V2-D −1.93 [−5.10, +1.22] / −1.23 [−4.29, +1.76];
+  - R4 = (V2-M − v1-new) − (V2-D − D) −1.58 [−6.15, +3.01] / −0.53 [−4.52, +3.50]. Every interval covers 0.
+  - `logs/stages/stage-1/depth_recurrence/results/recurrence_seed20260726.json`; DMR1_REVIEW.md section 0M.
+- Decision / what was done (the maintainer's 2026-11-30 brief: 「完成后关闭本轮 M 授权并作废余款，不自动启动 V3、第二个种子或其他实验」):
+  - `arms_closed.depth_loop_split` in `logs/budget/approvals/dmr1_dmr1_loop_train_grant.json`: spent $31.7008
+    ($0.9806 + $20.2887 + $10.4315) of $49.00; $17.2992 VOID, transferred to nothing. `budget` / `issue` refuse it.
+  - Billing (`logs/budget/provider/runpod_billing_v2_2026-12-02T0016Z.json`): attempts 1-2 billed in full; attempt
+    3 $9.4726 posted of $10.4315 (the last rows still posting); balance $18.67, spend $0/h, no pod, no volume.
+    Committed $1,191.34 of the $1,210.00 cap ($18.66 left).
+  - Storage: V2-M's final classified KEEP (`storage.INVENTORY_RULES`); relay 50.68 GiB used, 36.89 GiB headroom.
+  - A shared accounting defect found and fixed: the grant file's top level (V2-D) counted V2-M's runs in its envelope
+    (`study_engineering.envelope` filtered by arm only for an arm's own grant); now it leaves out arms with a grant
+    of their own. Nothing was funded or refused wrongly (both arms closed); regression added.
+  - Nothing else is started: no V3, no second seed, no other experiment.
+- Alternatives considered: none for the closure (the brief fixes it).
+- Risks: one seed; eval-set-1 is development-exposed; compute is not matched (36 layer applications per token against
+  v1-new's 18 and D's 16); the offload is an engineering measure outside the registered `on_oom` list.
+- Revisit when: the maintainer decides on seeds, V3 or another structure.

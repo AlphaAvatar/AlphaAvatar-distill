@@ -1,6 +1,6 @@
 {
   "schema": "aadistill.checkpoint_registry/v2",
-  "created_utc": "2026-12-01T10:50:41+00:00",
+  "created_utc": "2026-12-02T00:24:01+00:00",
   "command": "scripts/maintenance/consolidation/build_checkpoint_registry.py --hash --relay --out logs/maintenance/inventories/checkpoint_registry.json",
   "hashed": true,
   "scope": "every checkpoint and weight artifact in the three storage areas: local artifacts/, the relay, and anything git tracks",
@@ -1406,7 +1406,7 @@
     "total_bytes": 41799129473,
     "total_human": "38.928 GiB",
     "artifacts_tree_bytes": 18986686584,
-    "external_store_tree_bytes": 46547361770,
+    "external_store_tree_bytes": 46695589200,
     "by_store": {
       "external_store": {
         "units": 43,
@@ -1431,17 +1431,17 @@
   "relay": {
     "repo": "AlphaAvatar/aadistill-artifacts",
     "queried": true,
-    "queried_utc": "2026-12-01T10:47:42+00:00",
-    "n_files": 1368,
-    "total_bytes": 69739824146,
+    "queried_utc": "2026-12-02T00:21:03+00:00",
+    "n_files": 1369,
+    "total_bytes": 55266052592,
     "by_prefix": {
       "durable": {
-        "files": 74,
-        "bytes": 49220348162
+        "files": 73,
+        "bytes": 34686110701
       },
       "transfer": {
-        "files": 351,
-        "bytes": 9905754048
+        "files": 353,
+        "bytes": 9966219881
       },
       "permanent_controls": {
         "files": 18,
@@ -1533,7 +1533,7 @@
       },
       ".gitattributes": {
         "files": 1,
-        "bytes": 61727
+        "bytes": 61801
       },
       "c1_preserved_probes": {
         "files": 18,
@@ -1548,7 +1548,7 @@
     "files": [
       {
         "path": ".gitattributes",
-        "size_bytes": 61727,
+        "size_bytes": 61801,
         "sha256": null
       },
       {
@@ -1842,34 +1842,29 @@
         "sha256": null
       },
       {
-        "path": "durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/savepoints/step_005520/model/config.json",
+        "path": "durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/final/2cfa7bedb87afa3d/config.json",
         "size_bytes": 1941,
         "sha256": null
       },
       {
-        "path": "durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/savepoints/step_005520/model/generation_config.json",
+        "path": "durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/final/2cfa7bedb87afa3d/generation_config.json",
         "size_bytes": 143,
         "sha256": null
       },
       {
-        "path": "durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/savepoints/step_005520/model/model.safetensors",
+        "path": "durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/final/2cfa7bedb87afa3d/model.safetensors",
         "size_bytes": 8822876448,
-        "sha256": "fc68f55542d72ba437fda326f18b5262ab74215a4fbb7e8107b2ad181f483976"
+        "sha256": "2cfa7bedb87afa3ddc7a7a455b1e797821302e142de43e7105115c0d7b990a46"
       },
       {
-        "path": "durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/savepoints/step_005520/record.json",
-        "size_bytes": 1322,
+        "path": "durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/final/2cfa7bedb87afa3d/record.json",
+        "size_bytes": 1104,
         "sha256": null
       },
       {
-        "path": "durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/savepoints/step_005520/resume_identity.json",
-        "size_bytes": 544,
+        "path": "durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/final/2cfa7bedb87afa3d/run_completion_resume_step009701.json",
+        "size_bytes": 12204,
         "sha256": null
-      },
-      {
-        "path": "durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/savepoints/step_005520/trainer_state.pt",
-        "size_bytes": 14534248903,
-        "sha256": "a1d8d245ba308939a260953b895b9e490f88d464774216179be2433121dd49a1"
       },
       {
         "path": "durable/stage1_reasoning_inheritance/913433664fce0fed/groups/D/config.json",
@@ -5937,6 +5932,11 @@
         "sha256": "298dac6ee0a64b122b8116640ca9b75a2185c32d389b1e3461ee89230318ae6b"
       },
       {
+        "path": "transfer/aad_autoinit_190f0398.bundle",
+        "size_bytes": 60361248,
+        "sha256": "5063eb0b8b67a192b4f922ec62e8b00ff5937cf48683cebd04c283dda19f08dd"
+      },
+      {
         "path": "transfer/aad_autoinit_347a4e29.bundle",
         "size_bytes": 60197020,
         "sha256": "902b3a79ac1f16eb0aab85005927afea7ecb46f234e96fbd6285df33b702ac58"
@@ -6105,6 +6105,11 @@
         "path": "transfer/stage1_depth_merge/dmr1_merge_train_20261127_201532/resume_dmr1_merge_train_20261127_201532.tgz",
         "size_bytes": 66510,
         "sha256": "b1aa52a0854fa9db47e0a56fb635bb7737849105f3a64cb5fbbfe14580b25b8b"
+      },
+      {
+        "path": "transfer/stage1_depth_recurrence/dmr1_loop_train_20261130_195548/resume_dmr1_loop_train_20261130_195548.tgz",
+        "size_bytes": 104585,
+        "sha256": "d76ac95120e5758fb98c1ea8f224707df44743091896dd27f3fda172422c6ecc"
       },
       {
         "path": "transfer/stage1_reasoning_inheritance/ri_diagnosis_20261113_130551/46cf7bfddeba30c3/resume.tgz",
@@ -15903,13 +15908,13 @@
         "logs/budget/approvals/dmr1_dmr1_split_build_grant.json",
         "logs/budget/decisions.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
         "logs/stages/stage-1/depth_merge/README.md",
         "logs/stages/stage-1/depth_merge/plans/training_plan_depth_merge_split.json",
         "logs/stages/stage-1/depth_merge/runs/dmr1_split_build_20261128_171251/closeout/outcome.json",
         "logs/stages/stage-1/depth_merge/runs/dmr1_split_build_20261128_171251/closeout/session_completion.json",
         "logs/stages/stage-1/depth_merge/runs/dmr1_split_build_20261128_171251/evidence/depth_merge_split/init_record.json",
-        "logs/stages/stage-1/depth_merge/runs/dmr1_split_build_20261128_171251/evidence/depth_merge_split/records/alignments/13-14.json",
-        "logs/stages/stage-1/depth_merge/runs/dmr1_split_build_20261128_171251/evidence/depth_merge_split/records/alignments/13-15.json"
+        "logs/stages/stage-1/depth_merge/runs/dmr1_split_build_20261128_171251/evidence/depth_merge_split/records/alignments/13-14.json"
       ],
       "relay_path": "durable/stage1_depth_merge/depth_merge_split/statistics/700a89c974ef1b3e/statistics/merge_statistics.safetensors",
       "relay_verified": true,

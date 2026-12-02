@@ -326,11 +326,13 @@ def run_kind(auth: dict) -> str | None:
     return (auth.get("stage_conditions") or {}).get("kind")
 
 
-def spent(study: Study, root: Path = REPO_ROOT, kind: str | None = None, arm: str | None = None) -> dict:
+def spent(study: Study, root: Path = REPO_ROOT, kind: str | None = None, arm: str | None = None,
+          exclude_arms: tuple = ()) -> dict:
     """Every session of this study funded by the grant that funds ``kind`` (module docstring: PHASES): a kind with a
     grant of its own counts its own runs only; the study's grant counts every run of the other kinds. ``arm``: an arm's
-    own grant (`arm_grant_view`) counts only the runs whose artifact names that arm. Each run is its closeout's all-in
-    cost, or an unknown."""
+    own grant (`arm_grant_view`) counts only the runs whose artifact names that arm; ``exclude_arms``: the file's
+    top-level grant leaves out the runs of the arms an ``arm_grants`` entry funds, whose spend is theirs. Each run is
+    its closeout's all-in cost, or an unknown."""
     root = Path(root)
     own = {k for k, _g, _p in study.kind_grants}
     total, runs, unknown = 0.0, [], []
@@ -343,6 +345,8 @@ def spent(study: Study, root: Path = REPO_ROOT, kind: str | None = None, arm: st
         if (k != kind) if kind in own else (k in own):
             continue
         if arm is not None and (doc.get("stage_conditions") or {}).get("arm") != arm:
+            continue
+        if (doc.get("stage_conditions") or {}).get("arm") in exclude_arms:
             continue
         out, sess = d / "closeout/outcome.json", d / "runtime/session.json"
         doc = json.loads(out.read_text()) if out.is_file() else {}
@@ -360,8 +364,10 @@ def spent(study: Study, root: Path = REPO_ROOT, kind: str | None = None, arm: st
 
 
 def envelope(study: Study, g: dict, root: Path = REPO_ROOT, kind: str | None = None) -> dict:
-    """The grant's ceiling, what its runs spent and what it leaves; an arm's own grant counts that arm's runs only."""
-    s = spent(study, root, kind, arm=g.get("_arm"))
+    """The grant's ceiling, what its runs spent and what it leaves; an arm's own grant counts that arm's runs only, and
+    the file's top-level grant every run but those of the arms with a grant of their own (``arm_grants``)."""
+    s = spent(study, root, kind, arm=g.get("_arm"),
+              exclude_arms=() if g.get("_arm") else tuple(g.get("arm_grants") or {}))
     if s["unknown"]:
         raise AuthorizationError(f"runs {s['unknown']} created provider resources and record no closeout cost; "
                                  "reconcile them before anything else is funded")

@@ -684,6 +684,8 @@ def test_a_later_grant_of_v2m_funds_v2m_alone_inside_its_own_cumulative_ceiling(
     assert reserve_problems(19.01, gm, env, pos) and not reserve_problems(19.0, gm, env, pos)
     run("m2", "depth_loop_split", 19.0)
     assert S.SE.envelope(st, gm, tmp_path, K)["remaining_usd"] == 0.0
+    #: and V2-M's spend is not V2-D's: the top-level grant leaves out the arms with a grant of their own
+    assert S.SE.envelope(st, gd, tmp_path, K)["spent_usd"] == 27.8947
     #: the raised project cap is the newest grant's, read from the arm's grant
     got = DB.latest_project_cap(tmp_path, None)
     assert got["cap_usd"] == 1210.0 and got["owner"].endswith(":: arm_grants.depth_loop_split")

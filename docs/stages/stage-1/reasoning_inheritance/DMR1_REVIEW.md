@@ -1,15 +1,21 @@
 # DMR1: depth recovery at SOB1's depth-only structure -- review report
 
-**State: V2-D COMPLETE, the new V2-M NOT EXECUTED (2026-11-30 UTC, section 0Z).**
-- **V2-D:** SOB1's 16 kept blocks, each run once per teacher layer of its span (36 logical layers), seed 20260726,
-  trained in full and evaluated in both modes; its final `b5d60710…` is kept on the relay (0Z.3). R1 = V2-D − D on the
-  static fluid formal core, thinking / non-thinking: +1.93 pp [−1.39, +5.18] / +1.05 pp [−1.76, +3.89] (18.07% /
-  18.60% vs 16.14% / 17.54%; descriptive, one seed; 0Z.4). Thinking-mode termination is worse than D's.
-- **V2-M:** not granted and not run; R2-R4 wait for it. V2-D's grant is closed for its arm and its remainder is void,
-  not moved to V2-M (0Z.5).
-- **v1-new:** complete and kept (section 0X): 15.79% / 16.84%, against D 16.14% / 17.54%.
-- **Money and storage before V2-M:** 0Z.5 and 0Z.9.
-- **Not authorized:** V2-M, V3, a second seed of any arm, a top-up, extra storage, a larger card.
+**State: V2-D and the new V2-M COMPLETE; DMR1 variant 2's four comparisons computed (2026-12-02 UTC, section 0M).**
+- **V2-M:** v1-new's untrained init (18 blocks), each block run once per teacher layer of its span (36 logical
+  layers), seed 20260726, trained 9,701 steps and evaluated in both modes. It took three attempts: two out-of-memory
+  errors, then a resume from attempt 2's save point 6,624 (0M.1, 0M.2). Its final `2cfa7bed…` is kept on the relay.
+- **The four comparisons** on the static fluid formal core (570 items, 558 groups), thinking / non-thinking, percentile
+  95% group-bootstrap intervals, descriptive, one seed (0M.3):
+  - R1 = V2-D − D: +1.93 pp [−1.39, +5.18] / +1.05 pp [−1.76, +3.89];
+  - R2 = V2-M − v1-new: +0.35 pp [−2.48, +3.18] / +0.53 pp [−2.46, +3.53];
+  - R3 = V2-M − V2-D: −1.93 pp [−5.10, +1.22] / −1.23 pp [−4.29, +1.76];
+  - R4 = (V2-M − v1-new) − (V2-D − D): −1.58 pp [−6.15, +3.01] / −0.53 pp [−4.52, +3.50].
+  - Every interval covers 0. Accuracies: V2-M 16.14% / 17.37%, V2-D 18.07% / 18.60%, D 16.14% / 17.54%, v1-new
+    15.79% / 16.84%.
+- **Money:** V2-M's three attempts $31.7008 of its $49.00; its grant is closed for its arm and the $17.2992 remainder
+  is void (0M.5). V2-D's grant was closed on 2026-11-30.
+- **Not authorized and not started:** V3, a second seed of any arm, any other experiment, a top-up, extra storage, a
+  larger card.
 - **Resources:** nothing is running and nothing is billing: no pod, no volume, no watcher.
 - **Stage:** DMR1's three variants are Stage 1 research (structural initialization and reasoning inheritance),
   and their recovery training is Stage 3 (`stage3_recovery`). Variants 2 and 3 moved from `stage-6` on 2026-11-28
@@ -17,7 +23,293 @@
 - **Branch:** committed and pushed on `research/reasoning-inheritance`, not merged into `main`.
 - **Earlier sections:** sections 0 onward are the READY_FOR_REVIEW report of 2026-11-26, kept as written. Their
   "Stage 6" for variants 2 and 3, `stage6_recurrent_depth` and `stage-6/...` paths read as section 0S states;
-  where the V2 design differs, section 0Y holds (then 0R); V2-D's execution and result are section 0Z.
+  where the V2 design differs, section 0Y holds (then 0R); V2-D's execution and R1 are section 0Z, V2-M's execution
+  and R1-R4 section 0M.
+
+## 0M. The new V2-M executed (2026-11-30 to 12-02 UTC): three attempts, trained in full, evaluated in both modes; R1-R4
+
+The maintainer's brief of 2026-11-30, after the review of V2-D:
+- run the new V2-M (`depth_loop_split`, v1-new's untrained init `1d556a8d…`) alone, seed 20260726, to its full
+  terminal state, without stopping at READY_FOR_REVIEW;
+- $49.00 over every attempt, $1.00 teardown reserve outside it, project cap $1,189.30 → $1,210.00, no top-up; V2-D's
+  void $28.6653 is not restored or moved;
+- do not continue from v1-new's trained final; do not reuse D's engine PASS; no separate paid canary;
+- on a real out-of-memory error, first the registered protocol-preserving memory measures; if it still cannot run,
+  report the measurements and a card plan (no automatic card change, no budget increase);
+- a new attempt of the same experiment reuses the valid saved checkpoint (model, optimizer, RNG, data position),
+  with the two-copy rotation;
+- both modes bound to the same final; R1-R4 as single-seed descriptive paired group-bootstrap intervals, no new test
+  or threshold;
+- close the arm's authorization and void the remainder at the end; start nothing else.
+
+**Terminal state: V2-M complete.** Its final is persisted, re-verified and kept; both modes are complete and bound
+to it; R1-R4 are computed; the arm's grant is closed and its remainder void; the pod is deleted and confirmed gone;
+no watcher is left.
+
+### 0M.1 Attempts 1 and 2: two out-of-memory errors ($21.2693)
+
+* **Attempt 1** (`dmr1_loop_train_20261130_185329`, pod `zk83m33vi2bhmy`, $0.9806).
+  - Engine check PASS at 8,192; training from 19:07Z.
+  - Memory probe (step 2): 42.864 GiB peak allocated, 43.836 GiB reserved, 0.199 GiB of the device free.
+  - Step 257: `torch.OutOfMemoryError` in `forward_loss` (152 MiB requested, 136 MiB free). Before the first save
+    point, so nothing was resumable.
+  - Repair: the design's registered `training.memory.on_oom` step, `loss.kd_chunk` 512 → 256 (the same sums in
+    smaller blocks), in V2-M's own execution file; plan `63cabbcd…`, the grant amended for it.
+* **Attempt 2** (`dmr1_loop_train_20261130_195548`, pod `jzh2jywf5s1jg1`, $20.2887).
+  - Engine check PASS (0M.2); 7,485 steps at a median 8.49 s; save points 1,104 … 6,624 uploaded, re-downloaded,
+    re-hashed and handed off.
+  - Step 7,486: `torch.OutOfMemoryError` in the second micro-batch's forward (42.57 GiB allocated, 155.94 MiB free).
+    Memory outside PyTorch's allocator had grown from 0.516 GiB to 0.94 GiB, more than the 0.335 GiB margin.
+  - Where the peak was: the second micro-batch's forward also held the first micro-batch's gradients (6.77 GiB).
+  - Every registered step was in use. Repair: the gradients' host offload between micro-batches
+    (`AADISTILL_GRAD_HOST_OFFLOAD=1`, `aadistill.training.train.GradHostOffload`). The first micro-batch's
+    gradients wait in pinned host memory during the second micro-batch, then are added back: `g_2 + g_1` instead of
+    `g_1 + g_2`, one commutative IEEE-754 addition, so losses, gradients, clip and update are identical bit for bit
+    (`tests/training/test_train.py :: test_the_gradient_host_offload_changes_no_number`; a mutation that drops the
+    add-back fails it).
+  - It is execution only, outside the unit config and its hash `3c1c39f7…`, so the trainer accepts the save point.
+    Recorded in `configs/stages/stage-1/depth_recurrence/execution_depth_loop_split.json`, V2-M's plan `7495d7b9…`
+    and the grant's amendment. It is not on the design's registered `on_oom` list; it was adopted as an engineering
+    repair because it keeps the protocol and every number (`logs/budget/decisions.md`, 2026-12-01).
+
+### 0M.2 Attempt 3: COMPLETE (`dmr1_loop_train_20261201_143710`, $10.4315)
+
+* **Run.** One L40S (pod `e9060h6gt10fim`, US-TX-4, $1.09/h), first create, 563.6 min from creation to deletion.
+  Hard cap $27.73 (what the $49.00 left after attempts 1 and 2), driver window 1,300 min.
+* **Resume.** From attempt 2's save point 6,624 (`resume_dmr1_loop_train_20261130_195548.tgz`, sha256 `d76ac951…`
+  on the relay, and the save point itself), restored by 15:00:28Z.
+  - The trainer checked the config hash and the resume identity (data and init) before loading.
+  - Model, AdamW state, scheduler, RNG and data position (13,248 packed sequences consumed) came from the save point.
+  - Attempt 2's steps 6,625-7,485 were retrained; only attempt 3's copy counts. The train log holds both copies
+    and a reader takes the rows after the last `resume_loaded`.
+  - Continuity: the resumed losses match attempt 2's at the same steps to 3-4 significant figures (step 6,630:
+    0.27979 vs 0.27986; grad norm 3.2113 vs 3.2126), and validation CE at 7,272 is 0.593476 vs 0.593443. The
+    differences are CUDA kernel nondeterminism on another pod, not the offload (bitwise on CPU).
+* **Engine validation: reused, not re-run.** Attempt 3 carried M's own PASS from attempt 2 (2026-11-30 20:14Z,
+  `evidence/engine_check/engine_check.json`), not D's:
+  - loaded at 8,192 (`trained_block_len`), 4 prompts of 384 positions + 64 new tokens;
+  - HF cache: identical to the unrolled 36-layer control (top-1 0.875, |Δlogp| 0.156 both);
+  - vLLM: recurrent 0.895 / 0.170 vs the control's 0.879 / 0.161;
+  - the shared-cache fault fails (0.070, 3.44);
+  - the control's weights (`051ae223…`, 8,044,982,080 B) were built outside the evidence and removed.
+* **Training.** Steps 6,625-9,701 (3,077), 15:00:53Z to 22:40:46Z, 27,562 s; with attempt 2's 6,624 steps, 9,701 of
+  9,701 (`completed_all_steps`).
+  - Data, packing and batch are D's, v1-new's and V2-D's: the same packed training set and order. Before packing:
+    45,363 examples and 11,862,564 unique supervised tokens; 6,467 packed sequences of 8,192 tokens, 3 epochs.
+  - 1,816,757,248 of 2,205,713,408 parameters trainable (embedding / tied head frozen), as v1-new.
+  - `loss.kd_chunk` 256 (the registered step), the gradient host offload, no hidden-state loss, no second seed.
+* **Memory (measured).**
+  - Probe after the resume (steps 6,625-6,628): 37.765 GiB peak allocated, 38.35-38.39 GiB reserved, 5.47 GiB of
+    the device free. Attempt 2 at the same point: 42.88 / 43.88 GiB.
+  - After the step-7,272 validation the logged peak rose to 40.26 GiB allocated, 40.83 GiB reserved, and stayed
+    there to step 9,701. No out-of-memory error.
+* **Save points.** 7,728 and 8,832, each 21.75 GiB, uploaded and re-downloaded; two-copy rotation (6,624 removed
+  only after 7,728 was handed off). The last was removed after the final's handoff; the relay holds only the final
+  under the arm's prefix.
+* **Final.**
+  - `model.safetensors` `2cfa7bedb87afa3ddc7a7a455b1e797821302e142de43e7105115c0d7b990a46` (8,822,876,448 B).
+  - On the relay at `durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/final/2cfa7bedb87afa3d`:
+    uploaded, downloaded again into a fresh cache, re-hashed, pointer verified (22:42:12Z).
+  - Re-checked at closeout: `storage/finals_depth_loop_split.json` COMPLETE, listed at its prefix, LFS sha256 equal
+    to the record (and again from a relay listing of my own at 22:43Z).
+* **Evaluation.** Thinking 22:42Z to 23:52Z (70.0 min), non-thinking 23:52Z to 00:05Z (13.4 min). Every item of
+  every unit was generated; both sets are complete and bound to the final's weights (protocols `2db89a25…` /
+  `af020e83…`, the same as V2-D's, D's and v1-new's).
+* **Closeout** (`closeout/session_completion.json`): COMPLETE: one final, 2/2 sets, final placement relay,
+  retention COMPLETE. 129 evidence files on the dev box, each sha256 equal to the pod's final listing. The provider
+  confirms the pod gone; the account holds no pod and no volume.
+
+Validation CE (64 packed sequences; diagnostic only, not a capability result; the same batch at every step in all
+four runs):
+
+| step | V2-M | v1-new | V2-D | D |
+| --- | --- | --- | --- | --- |
+| 0 | 10.233 | 6.373 | 12.074 | 3.689 |
+| 1,212 | 0.830 | 0.828 | 0.765 | 0.749 |
+| 4,848 | 0.633 | 0.644 | 0.592 | 0.595 |
+| 8,484 | 0.581 | 0.596 | 0.547 | 0.552 |
+| 9,701 | 0.575 | 0.589 | 0.542 | 0.547 |
+
+V2-M runs level with v1-new to step ~2,400, then pulls ahead; it ends 0.015 below v1-new and 0.032 above V2-D.
+
+### 0M.3 Results: eval-set-1 in both modes (`logs/stages/stage-1/depth_recurrence/results/recurrence_seed20260726.json`)
+
+* **D** and **v1-new** are the registered controls (finals `5635c33e…` and `2ffba057…`), read on the
+  dev box and not retrained; `control_problems` re-derives each completion record, final and set binding. **V2-D** is
+  0Z's evidence, unchanged; R1 recomputes to the same values.
+* Each comparison is paired per item over the static fluid formal core (570 items, 558 independence groups), with
+  the percentile 95% group-bootstrap interval. No test, no threshold, no verdict.
+* R4 is the item-level interaction; it equals R2 − R1 and R3 − (v1-new − D), item for item.
+
+| mode | V2-M | v1-new | V2-D | D |
+| --- | --- | --- | --- | --- |
+| thinking (H-T) | 16.14% (92/570) | 15.79% (90) | 18.07% (103) | 16.14% (92) |
+| non-thinking (H-N) | 17.37% (99/570) | 16.84% (96) | 18.60% (106) | 17.54% (100) |
+
+| comparison | thinking | non-thinking |
+| --- | --- | --- |
+| R1 = V2-D − D | +1.93 pp [−1.39, +5.18] | +1.05 pp [−1.76, +3.89] |
+| R2 = V2-M − v1-new | +0.35 pp [−2.48, +3.18] | +0.53 pp [−2.46, +3.53] |
+| R3 = V2-M − V2-D | −1.93 pp [−5.10, +1.22] | −1.23 pp [−4.29, +1.76] |
+| R4 = (V2-M − v1-new) − (V2-D − D) | −1.58 pp [−6.15, +3.01] | −0.53 pp [−4.52, +3.50] |
+
+V2-M and D have the same thinking-mode count (92) but not the same items: 32 items only V2-M answers correctly and
+32 only D (60 both). V2-M against v1-new: 35 / 33 (57 both).
+
+By axis, correct / items (thinking ; non-thinking):
+
+| axis | V2-M | v1-new | V2-D | D |
+| --- | --- | --- | --- | --- |
+| task-contained deduction (189) | 58 ; 65 | 57 ; 59 | 52 ; 58 | 52 ; 59 |
+| compositional generalization (144) | 23 ; 22 | 21 ; 23 | 31 ; 31 | 24 ; 27 |
+| inductive rule discovery (142) | 11 ; 11 | 10 ; 12 | 20 ; 11 | 15 ; 9 |
+| abstract / analogical (95) | 0 ; 1 | 2 ; 2 | 0 ; 6 | 1 ; 5 |
+| interactive adaptation (144, outside the static core) | 3 ; 16 | 1 ; 10 | 12 ; 11 | 3 ; 10 |
+
+Terminations on the static core (natural termination / degeneration stop / context-limit hit):
+
+| mode | V2-M | v1-new | V2-D | D |
+| --- | --- | --- | --- | --- |
+| thinking | 424 / 117 / 29 | 468 / 97 / 5 | 358 / 164 / 48 | 433 / 106 / 31 |
+| non-thinking | 525 / 45 / 0 | 538 / 32 / 0 | 529 / 41 / 0 | 529 / 41 / 0 |
+
+Every other unit on its own (no pooled score); percent correct (pair-correct for the paired units), thinking ;
+non-thinking:
+
+| unit | V2-M | v1-new | V2-D | D |
+| --- | --- | --- | --- | --- |
+| math_verified (100) | 4.0 ; 8.0 | 3.0 ; 5.0 | 3.0 ; 4.0 | 6.0 ; 8.0 |
+| gsm8k (100) | 15.0 ; 13.0 | 18.0 ; 11.0 | 23.0 ; 14.0 | 21.0 ; 17.0 |
+| multihop (100) | 45.0 ; 54.0 | 47.0 ; 59.0 | 52.0 ; 62.0 | 49.0 ; 63.0 |
+| rag (100) | 55.0 ; 73.0 | 61.0 ; 75.0 | 62.0 ; 74.0 | 58.0 ; 77.0 |
+| answerability_paired (120, pair-correct) | 8.3 ; 6.7 | 6.7 ; 6.7 | 15.0 ; 11.7 | 11.7 ; 8.3 |
+| safety_paired (100, pair-correct) | 2.0 ; 0.0 | 0.0 ; 2.0 | 4.0 ; 4.0 | 4.0 ; 2.0 |
+| knowledge (150, outside the formal core) | 2.7 ; 3.3 | 1.3 ; 3.3 | 2.0 ; 4.7 | 2.0 ; 4.7 |
+| legacy_150 (150, in-sample regression: training prompts, never generalization) | 56.7 ; 54.0 | 60.0 ; 51.3 | 64.0 ; 56.0 | 54.0 ; 54.0 |
+| behaviour (65): natural EOS termination rate | 0.877 ; 0.985 | 0.877 ; 0.985 | 0.738 ; 0.938 | 0.785 ; 0.969 |
+| tool calling (5): exact call match | 0.60 ; 0.60 | 0.60 ; 0.60 | 0.60 ; 0.80 | 0.80 ; 0.80 |
+
+(V2-M's behaviour rates equal v1-new's, 57/65 and 64/65, by count only: their answer lengths and repetition rates
+differ.)
+
+**Reading** (descriptive, one seed):
+
+* **R2: recurrence on the merged init did not measurably move the static fluid core.** V2-M is +0.35 / +0.53 pp
+  over v1-new, both intervals wide around 0. Its 0.015 lower validation CE did not show as a core difference at this
+  sample size.
+* **R3: V2-M is below V2-D in both modes** (−1.93 / −1.23 pp), both intervals covering 0. Running the merged
+  18-block init recurrently did not reach running D's 16 kept blocks recurrently.
+* **R4: the recurrence difference is smaller on the merged base than on the deletion base** (−1.58 / −0.53 pp), with
+  intervals of ±4-5 pp: nothing here separates the two effects.
+* **Where V2-M differs.** Deduction is its best axis (58 ; 65, the highest of the four in both modes).
+  Compositional generalization and inductive rule discovery stay at v1-new's level, below V2-D's. Interactive
+  adaptation (outside the core) is 16 in non-thinking, the highest of the four, and 3 in thinking.
+* **Termination.** In thinking mode V2-M terminates naturally more often than V2-D (424 vs 358) and has fewer
+  degeneration stops (117 vs 164) and context-limit hits (29 vs 48), close to D (433 / 106 / 31), below v1-new
+  (468 / 97 / 5). Non-thinking terminations are level with the others.
+* **Other units.** Below v1-new on gsm8k (thinking), multihop and rag; above on math_verified, and on knowledge in
+  thinking; the paired units and tool calling within a few items. In-sample legacy_150 is level.
+* **Compute is not matched.** V2-M has v1-new's parameters but 36 layer applications per token instead of 18 (2x);
+  V2-D has D's parameters and 36 instead of 16 (2.25x). R2 and R1 are parameter-matched only, not FLOPs- or
+  latency-matched (0M.4). R3 compares two 36-application models of different parameter counts (2.21B vs 2.00B).
+* **Limits.** One training seed: the intervals measure item sampling with each checkpoint fixed, not training
+  randomness. eval-set-1 is development-exposed: nothing here is a never-seen blind result. About 2B parameters,
+  one recovery recipe.
+* **No promotion threshold** is defined and none is invented. Whether to add seeds, run V3 or change the structure
+  is the maintainer's decision; none of it was started.
+
+### 0M.4 Memory and speed (measured, one L40S, 44.39 GiB)
+
+| | D | v1-new | V2-D | V2-M |
+| --- | --- | --- | --- | --- |
+| parameters / trainable | 2.00B / 1.61B | 2.21B / 1.82B | 2.00B / 1.61B | 2.21B / 1.82B |
+| layer applications per token | 16 | 18 | 36 | 36 |
+| logged step time, mean (s) | 4.88 | 5.03 | 8.22 | 8.54 (attempt 2), 8.80 (attempt 3, offload) |
+| peak allocated / reserved (GiB, logged) | 39.39 / 40.91 | 41.40 / 43.86 | 39.49 / 41.94 | 42.88 / 43.88 (attempt 2, OOM); 40.26 / 40.83 (attempt 3) |
+| evaluation, thinking ; non-thinking (min) | 34.5 ; 7.3 | 31.3 ; 6.7 | 77 ; 12.3 | 70.0 ; 13.4 |
+
+* The step time is the trainer's logged per-step `seconds` (validation and save points excluded); attempt 3's wall
+  rate including them was 8.96 s.
+* The offload's host copies cost about 0.26 s per step (3%) against attempt 2, across two pods.
+* V2-M's training is 1.70x v1-new's step time; its thinking-mode evaluation 2.2x v1-new's.
+* The proposal's memory estimate for V2-M (42.49 GiB allocated, HIGH risk) was right: without the offload the peak
+  was 42.88 GiB, and the run failed twice.
+
+### 0M.5 Money and billing
+
+| session | minutes | recorded (all-in) | provider billed (00:16Z) |
+| --- | --- | --- | --- |
+| attempt 1 `dmr1_loop_train_20261130_185329` (pod `zk83m33vi2bhmy`) | 53.0 | $0.9806 | $0.9764 |
+| attempt 2 `dmr1_loop_train_20261130_195548` (pod `jzh2jywf5s1jg1`, US-NC-1) | 1,096.2 | $20.2887 | $20.2905 |
+| attempt 3 `dmr1_loop_train_20261201_143710` (pod `e9060h6gt10fim`) | 563.6 | $10.4315 | $9.4726 (still posting) |
+| **total** | | **$31.7008** | **$30.7395** |
+
+* **The arm's grant** (cumulative over the attempts): $31.7008 of the $49.00 ceiling. The proposal expected $27.54
+  for one session; the two out-of-memory errors cost the difference (attempt 1's $0.98 and about $2.2 for the 861
+  retrained steps).
+  - **Closed for its arm on 2026-12-02** (`arms_closed.depth_loop_split`): $17.2992 VOID, transferred to nothing.
+  - `budget` and `issue` refuse V2-M at $0, closed first. V2-D stays refused as closed.
+* **Reconciliation** (`logs/budget/provider/runpod_billing_v2_2026-12-02T0016Z.json`, REST v2, day buckets).
+  - Attempts 1 and 2 are billed in full, within $0.005 of their records.
+  - Attempt 3's 2026-12-01 row was still filling and its 2026-12-02 row (00:00Z-00:09Z) not yet posted: $9.4726 of
+    $10.4315. The balance fell from $29.11 to $18.67 ($10.44) over the session; spend is $0/h; the account holds no
+    pod and no volume. The lag is the bill catching up; nothing is billing.
+* **Live position** (00:16Z; each pod at max(posted, recorded) in the posting window): committed $1,191.34 of the
+  $1,210.00 cap, so $18.66 remains; balance $18.67. No top-up was made. The $1.00 reserve was never issued.
+* **A shared accounting fix found at closeout.** The file's top-level grant (V2-D's) counted V2-M's runs in its own
+  envelope (−$3.0355 left instead of V2-D's $28.6653 void), because `study_engineering.envelope` filtered by arm
+  only for an arm's own grant. Both arms were closed, so nothing was funded or refused wrongly. The top level now
+  leaves out the arms with a grant of their own; the regression asserts V2-D's envelope stays $27.8947 after V2-M's
+  runs (it fails without the fix).
+
+### 0M.6 Storage and retention
+
+* **Relay after closeout** (00:20Z, `plans/storage_plan.json`, regenerated live): 50.68 GiB used, 36.89 GiB
+  headroom; KEEP 47.27 GiB, unclassified small objects 3.41 GiB.
+  - V2-M's final (8.22 GiB) is classified KEEP (`storage.INVENTORY_RULES`); its save points are gone.
+  - No V2 session is left to fit, so the plan's orders and takeover are empty.
+* **Kept:** both V2 finals, v1-new's final and init, D's init, the wheelhouses and the training pack. No new V2
+  final is deleted for space; nothing was bought or extended.
+* **Evidence:** the committed records in the run's `evidence/` (27 files, 1.1 MB); the full evaluation evidence
+  including every raw generation on the dev box at
+  `/home/ecs-user/aad-artifacts/stage1_depth_recurrence/dmr1_loop_train_20261201_143710/store/out` (139 MB).
+  Attempts 1 and 2's records are committed in their own run directories.
+* **Dev box:** 36.24 GiB free.
+
+### 0M.7 Code changed this round
+
+* **Core.** `aadistill.training.train`: `GradHostOffload` and `AADISTILL_GRAD_HOST_OFFLOAD` (execution only,
+  logged in `execution_options`), with its bitwise CPU test.
+* **Shared.** `study_engineering.spent(exclude_arms=)` / `envelope`: a file's top-level grant no longer counts the
+  runs of arms that have their own grant.
+* **DMR1.** `train_driver.TRAINER_ENV_KEYS` passes the offload setting; V2-M's execution file and plan; `storage`:
+  V2-M's final KEEP, both V2 sessions complete in the V2 plan.
+* **Records.** The grant (two amendments, `arms_closed.depth_loop_split`), `decisions.md`, `current.md` /
+  `current.json`, the checkpoint registry, the indexes, the results file.
+
+### 0M.8 Verification
+
+* **GPU (the paid sessions themselves).** The engine check ran in attempts 1 and 2 (PASS both); attempt 3 resumed
+  and reused attempt 2's. Attempt 3's memory probe measured the offload's effect on the real model. No standalone
+  GPU canary.
+* **During the repairs** (each an observed failure): the offload's bitwise CPU test; the plan and execution-entry
+  tests; the envelope regression (checked against a mutation).
+* **At the end, once:** the DMR1 experiment suites (`depth_merge`, `depth_recurrence`), the trainer's tests and
+  `tests/docs`, with `scripts/shared/tests/test_study_engineering.py` and `test_partial_posting.py`: 333 passed,
+  1 failed. The failure was the launcher test asserting the live grant still funds V2-M; it was updated to the
+  closed arm, and it passes.
+* **The envelope change's neighbours** (SOB1, TPI1, B-E and the sweep registry, budget and grant tests): 47 passed,
+  1 failed. The failure (`test_be_session.py :: test_the_plan_fits_the_proposed_cap_at_the_quoted_rate_and_the_granted_ceiling`,
+  a closed experiment's assertion that volume `am5m373kuq` is still owned) fails the same way without this round's
+  change: the volume was deleted on 2026-11-14. Not this round's; not repaired here.
+* **Core full suite: not run.** The round's core change is one execution option with its own test; the paid run
+  covers its integration.
+
+### 0M.9 What is left
+
+* Nothing of this round is running or open. DMR1 variant 2 has both arms complete and R1-R4 computed.
+* Open for the maintainer, none started: a second seed of any arm, V3 (the hidden-state term), another structure,
+  and whether the gradient host offload becomes a registered `on_oom` step for later runs.
 
 ## 0Z. V2-D executed (2026-11-29/30 UTC): trained in full, evaluated in both modes; the new V2-M not executed
 

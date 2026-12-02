@@ -15,6 +15,9 @@ Everything this experiment produced, in one place.
 * [`dmr1_loop_train_20261129_130930`](runs/dmr1_loop_train_20261129_130930/)
 * [`dmr1_loop_train_20261129_133701`](runs/dmr1_loop_train_20261129_133701/)
 * [`dmr1_loop_train_20261129_142639`](runs/dmr1_loop_train_20261129_142639/)
+* [`dmr1_loop_train_20261130_185329`](runs/dmr1_loop_train_20261130_185329/)
+* [`dmr1_loop_train_20261130_195548`](runs/dmr1_loop_train_20261130_195548/)
+* [`dmr1_loop_train_20261201_143710`](runs/dmr1_loop_train_20261201_143710/)
 
 Canonical list, always the index rather than this file.
 Nothing here authorizes anything.

@@ -1,25 +1,26 @@
 {
  "schema": "aadistill.dmr1.v2_storage_plan/v5",
  "variant": "DMR1-R",
- "recorded_utc": "2026-11-30T18:53:06Z",
+ "recorded_utc": "2026-12-02T00:20:17Z",
  "v2d": "COMPLETE 2026-11-30 (dmr1_loop_train_20261129_142639): its final is held in the live usage; its save points were removed by the rotation",
+ "v2m": "COMPLETE 2026-12-02 (dmr1_loop_train_20261201_143710, resumed from attempt 2's save point 6,624): its final is held in the live usage; its save points were removed by the rotation",
  "live": {
   "relay": "AlphaAvatar/aadistill-artifacts",
-  "headroom_bytes": 48620371968,
-  "headroom_gib": 45.281,
-  "refused_at_gib": 45.297,
-  "used_bytes": 45408388439,
-  "used_gib": 42.29,
-  "utc": "2026-11-30T18:53:06Z",
+  "headroom_bytes": 39611006976,
+  "headroom_gib": 36.891,
+  "refused_at_gib": 36.906,
+  "used_bytes": 54412556308,
+  "used_gib": 50.676,
+  "utc": "2026-12-02T00:20:17Z",
   "rule": "LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)"
  },
  "dev_box_live": {
   "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
-  "free_bytes": 3695665152,
-  "free_gib": 3.44,
+  "free_bytes": 38916157440,
+  "free_gib": 36.24,
   "peak_evidence_gib": 1.5,
-  "margin_after_peak_gib": 1.94,
-  "utc": "2026-11-30T18:53:06Z",
+  "margin_after_peak_gib": 34.74,
+  "utc": "2026-12-02T00:20:17Z",
   "note": "the filesystem is shared with another project; its use moves without this project"
  },
  "sequence": {
@@ -237,37 +238,17 @@
   "rotation": "registered two-copy (no single-copy branch exists)",
   "rule": "each session's need = session.training_relay_need (the launch gate's computation)"
  },
- "orders": {
-  "v2m_after_v2d / as_is": {
-   "order": [
-    "v2m"
-   ],
-   "fits": true,
-   "sessions": [
-    {
-     "session": "v2m",
-     "need_gib": 44.51,
-     "headroom_gib": 45.28,
-     "fits": true,
-     "margin_gib": 0.78,
-     "leaves_gib": 8.34
-    }
-   ],
-   "headroom_after_gib": 36.94,
-   "frees": {},
-   "freed_before": []
-  }
- },
- "takeover": {
-  "depth_loop_split": {
-   "state": "one valid save point (step 1104) held on the relay: a takeover after the first save",
-   "need_gib": 22.75,
-   "held_gib": 21.75,
-   "rule": "the remaining rotation from what the relay holds of the arm (the held save point is in the quota already and stays until the next one is handed off), + archive and margin"
-  }
- },
+ "orders": {},
+ "takeover": {},
  "inventory": {
   "groups": {
+   "durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/final": {
+    "bytes": 8822876448,
+    "objects": 1,
+    "class": "KEEP",
+    "why": "V2-M's trained final (dmr1_loop_train_20261201_143710, 2026-12-01; resumed from attempt 2's save point 6,624), kept with its evidence: no new V2 final is deleted for space (maintainer 2026-11-30)",
+    "gib": 8.217
+   },
    "durable/stage1_depth_merge/depth_merge_split/depth_merge_split-s20260726": {
     "bytes": 8822876448,
     "objects": 1,
@@ -307,7 +288,7 @@
     "bytes": 4007724000,
     "objects": 1,
     "class": "KEEP",
-    "why": "V2-D's base: the pod stages it from here (D's init, kept, maintainer 2026-11-29; a verified dev-box copy exists)",
+    "why": "V2-D's base: the pod stages it from here (D's init, kept, maintainer 2026-11-29; its only copy since its dev-box copy was retired 2026-12-01, tombstone devbox_20261201_sob1_depth_only_init_copy)",
     "gib": 3.732
    },
    "stage1/qwen3_0p6b_init_v0/": {
@@ -408,8 +389,29 @@
     "why": "small or unrelated; consumers not audited here",
     "gib": 0.059
    },
+   "transfer/aad_autoinit_a6f66cb9.bundle": {
+    "bytes": 60438945,
+    "objects": 1,
+    "class": "UNCLASSIFIED",
+    "why": "small or unrelated; consumers not audited here",
+    "gib": 0.056
+   },
+   "transfer/aad_autoinit_4ff931f0.bundle": {
+    "bytes": 60386643,
+    "objects": 1,
+    "class": "UNCLASSIFIED",
+    "why": "small or unrelated; consumers not audited here",
+    "gib": 0.056
+   },
    "transfer/aad_autoinit_3ddeca0b.bundle": {
     "bytes": 60373636,
+    "objects": 1,
+    "class": "UNCLASSIFIED",
+    "why": "small or unrelated; consumers not audited here",
+    "gib": 0.056
+   },
+   "transfer/aad_autoinit_190f0398.bundle": {
+    "bytes": 60361248,
     "objects": 1,
     "class": "UNCLASSIFIED",
     "why": "small or unrelated; consumers not audited here",
@@ -933,6 +935,13 @@
     "why": "small or unrelated; consumers not audited here",
     "gib": 0.0
    },
+   "transfer/stage1_depth_recurrence/dmr1_loop_train_20261130_195548": {
+    "bytes": 104585,
+    "objects": 1,
+    "class": "UNCLASSIFIED",
+    "why": "small or unrelated; consumers not audited here",
+    "gib": 0.0
+   },
    "durable/tool_generation_sessions/a_tool_generation_sr_20261105_162909": {
     "bytes": 68400,
     "objects": 1,
@@ -955,11 +964,11 @@
     "gib": 0.0
    }
   },
-  "total_gib": 42.29,
+  "total_gib": 50.68,
   "by_class_gib": {
-   "KEEP": 39.05,
+   "KEEP": 47.27,
    "RETIRED": 0.0,
-   "UNCLASSIFIED": 3.24
+   "UNCLASSIFIED": 3.41
   }
  },
  "freeable": {},
