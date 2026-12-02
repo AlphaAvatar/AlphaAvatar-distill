@@ -16,7 +16,7 @@ and a link.
 | **Phase A** | COMPLETE | **`unresolved_equivalence`** — no winner. Numerical leader `cca699c93f34` |
 | **Phase B** | COMPLETE | **`resolved`** — winner `fe9683e6a9c7`, but the separation is razor-thin |
 | **Phase C0** | **COMPLETE / APPROVED / FROZEN** 2026-09-01 | protocol [`phase_c0_preregistration.json`](../stages/stage-1/phase_c1/plans/phase_c0_preregistration.json), sizing [`phase_c0_sizing_evidence.json`](../stages/stage-1/phase_c1/plans/phase_c0_sizing_evidence.json). N=850 scorable / 950 total, 3 fresh paired seeds |
-| **Phase C1** | **REPLAY MEASURED / TREATMENT AND ENDPOINT UNMEASURED / NOT AUTHORIZED** | fixed-path ATTENTION isolation using short 0.86M recovery probes. Ten attempt labels, nine paid. Attempt 9 reached and **PASSED both frozen replay gates**, then aborted in stage F before any training: no probe trained, no arm evaluated, **NO DECISION**. Status and money are owned by [`current_state.json`](current.json) and [`BUDGET_LEDGER.md`](../budget/ledger.md) and are deliberately not restated here — an earlier revision of this row carried a copied ceiling and went stale. Structure in [`phase_c_roadmap.md`](../stages/stage-1/phase_c1/plans/phase_c_roadmap.md) |
+| **Phase C1** | **REPLAY MEASURED / TREATMENT AND ENDPOINT UNMEASURED / NOT AUTHORIZED** | fixed-path ATTENTION isolation using short 0.86M recovery probes. Ten attempt labels, nine paid. Attempt 9 reached and **PASSED both frozen replay gates**, then aborted in stage F before any training: no probe trained, no arm evaluated, **NO DECISION**. Status and money are owned by [`current_state.json`](current.json) and [`budget.md`](../budget.md) and are deliberately not restated here — an earlier revision of this row carried a copied ceiling and went stale. Structure in [`phase_c_roadmap.md`](../stages/stage-1/phase_c1/plans/phase_c_roadmap.md) |
 | **Phase C2** | **NOT STARTED** | runs only if C1 finds a worthwhile ATTENTION formulation |
 
 > The two phases' best candidates are **not distinguishable**: `16/510` vs
@@ -34,7 +34,7 @@ operator order gives the best behavioural starting point?
 
 | attempt | status | record |
 | --- | --- | --- |
-| 1–5 | failed before the current session architecture | [`decisions.md`](../budget/decisions.md) |
+| 1–5 | failed before the current session architecture | [`budget.md`](../budget.md) |
 | 6 | failed | [`autoinit_phase_a_attempt6/`](../stages/stage-1/phase_a/runs/attempt6/) |
 | 7 | failed | [`autoinit_phase_a_attempt7/`](../stages/stage-1/phase_a/runs/attempt7/) |
 | 8 | failed, `$0.1900` | [`autoinit_phase_a_attempt8/`](../stages/stage-1/phase_a/runs/attempt8/) |
@@ -142,7 +142,7 @@ universe collapses to **six distinct candidates**; rung 1 advanced
 * result → [`autoinit_continuation_b_attempt5/phase_a_result.json`](../stages/stage-1/continuation_b/runs/attempt5/phase_a_result.json)
 * preregistration → [`autoinit_continuation_b_preregistration.json`](../stages/stage-1/continuation_b/plans/autoinit_continuation_b_preregistration.json)
 * pricing → [`autoinit_behavioural_continuation_pricing.json`](../shared/analyses/autoinit_behavioural_continuation_pricing.json)
-* grant → [`autoinit_continuation_b_grant.json`](../budget/approvals/autoinit_continuation_b_grant.json)
+* grant → [`autoinit_continuation_b_grant.json`](../stages/stage-1/continuation_b/budget/approvals/autoinit_continuation_b_grant.json)
 * consumed authorizations → [`history/superseded_authorizations/`](../stages/stage-1/continuation_b/history/superseded_authorizations/)
 
 ---
@@ -170,12 +170,12 @@ Phase-C starting point.
 
 ## Operational lessons
 
-Every paid failure and what closed it: [`decisions.md`](../budget/decisions.md). The
+Every paid failure and what closed it: [`budget.md`](../budget.md). The
 continuation's four failures are also summarized in the attempt table above —
 each closed a distinct defect class, and all four were found on hardware after
 `$0` checks had passed.
 
 ## Budget
 
-[`BUDGET_LEDGER.md`](../budget/ledger.md) owns all spend, caps and authorization
+[`budget.md`](../budget.md) owns all spend, caps and authorization
 status. Nothing else does.

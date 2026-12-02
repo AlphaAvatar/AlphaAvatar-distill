@@ -1,0 +1,421 @@
+# depth_recurrence: decision records
+
+Moved here on 2026-12-02 from the project-wide `logs/budget/decisions.md` (sha256 `c851e641cfddd3abc2da9b0614636a2778664b3d9aa9d140445980d55a6f9140` at commit `413e4b22f08330a49111269447d8b2a4f829e77b`), entry by entry, to the experiment or level that owns each entry. Every entry's text is unchanged; a comment before it names its source lines. Paths written inside an entry are where things were then (`logs/index.json :: historical_paths` resolves them). Why each entry is here: `logs/maintenance/source-relocations/logs_budget_2026-12-02.json`.
+New decision records of this owner are appended below.
+
+<!-- logs/budget/decisions.md lines 17536-17584 -->
+## 2026-11-28 (UTC) — DMR1 variant 2 revised: both initializations x seed 20260726, prepared at $0 for review
+
+- Context: V1 (depth_merge) seed 20260726 read below SOB1's same-seed depth_only (thinking −3.86 pp [−6.79, −0.87]),
+  and the maintainer stopped V1 during seed 2 (entry above). The maintainer's brief of 2026-11-28 asks whether the
+  merge's single-execution deficit persists under recurrent execution. That needs both initializations under
+  recurrence, not the one a C1 two-seed rule would have selected.
+- Decision (design `configs/stages/stage-6/depth_recurrence/design.json`, revised; the old rule, arms and
+  comparisons are kept under `superseded_2026_11_28`; DMR1_REVIEW.md section 0R):
+  - **conditions:** two, each with a fixed base and one seed (20260726):
+    - V2-D (`depth_loop_kept`, over SOB1's depth init);
+    - V2-M (`depth_loop_merged`, over V1's verified alpha-merged init);
+    - both from their training-pre initialization;
+  - **only the initialization differs:** the schedule (16 blocks, 36 calls), data, packing, steps, optimizer, loss
+    and protocol are SOB1's depth recipe in both; no hidden-state term, no residual scaling, no arm-specific
+    learning rate;
+  - **analysis:** R1 = V2-D − D, R2 = V2-M − M, R3 = V2-M − V2-D and R4 = (V2-M − V2-D) − (M − D), each with an
+    item-paired group-bootstrap interval; descriptive, single seed, no test. The controls' sealed same-seed sets are
+    reused;
+  - **engine validation:** an explicit first stage of V2-D's session (`engine_check.py`), budgeted; a FAIL trains
+    nothing;
+  - **diagnostics:** an eval-only state probe per logical layer (core `hidden_state.StateProbe`), declared, never a
+    loss;
+  - **variant 3:** not started;
+  - **C1:** not completed and not forged; V1's seed 2 is not resumed for it.
+- Money (`logs/stages/stage-6/depth_recurrence/plans/proposal_dmr1_loop_train.json`, proposed):
+  - expected $60.39 for the two sessions;
+  - hard caps $113.25, plus $2.00 of reserves;
+  - the project cap leaves $46.99 now, so the proposal needs a cap raise (about $68.3 for both sessions at their
+    caps, about $11.2 for V2-D alone);
+  - V1's grants do not carry over.
+- Storage (`plans/storage_plan.json`, live 10:25Z): the relay accepts 27.22 GiB, but the two sessions need 28.09 GiB
+  with one save-point copy, or 47.58 GiB with the registered two. Proposed:
+  - a single copy (implemented: TPI1 `savepoint_copies`, SOB1 `rotation_need`);
+  - removal of the relay copies of SOB1's residual_width and ffn_attention inits (7.50 GiB; their dev-box copies are
+    verified);
+  - result: 6.64 GiB of margin. Nothing was deleted or bought.
+- Alternatives considered:
+  - the registered two-copy rotation: does not fit even after the removal, unless V1's seed-2 save point goes, and
+    the maintainer keeps it;
+  - save points only on the pod: no relay room needed, but a pod loss would cost a whole unit;
+  - a GPU validation session separate from training: a second pod setup for the same check, and P8.3 asks for none.
+- Risks:
+  - the step time (1.8x) and the memory (1.85 GiB margin on the L40S) are not measured until the first steps;
+  - the vLLM half of the engine check has never run;
+  - one seed is limited evidence;
+  - the single save-point copy leaves a window of a few minutes per save point with no durable save point.
+- Revisit when: the maintainer reviews section 0R (budget, project cap, storage), and again after V2-D and V2-M are
+  evaluated.
+
+<!-- logs/budget/decisions.md lines 17620-17655 -->
+## 2026-11-28 (UTC) — DMR1 V2 pre-launch fixes after the maintainer's review of 1e42b144 ($0)
+
+- Context: the maintainer approved V2's design and the Stage 1 / Stage 3 classification, and refused four things
+  before any launch:
+  - the single-copy save-point rotation (no durable copy during each copy, up to 2.86 h);
+  - an engine-check reuse that trusted a PASS string;
+  - unbound D / M controls;
+  - an imprecise statement of V1 seed 2's resumable progress.
+
+  The maintainer also asked for storage and money to be recomputed from one ledger reading.
+- Decision (DMR1_REVIEW.md section 0U):
+  - **Rotation.** The single-copy rotation is removed; the registered two-copy rotation is the only one. Takeover
+    from a durable save point is proven through `train_driver.main --resume` at four cut points (upload,
+    verification, unfinished handoff, refused removal);
+  - **Engine record.** It is bound to the schedule, the control, the inputs and pack, the gate, the implementation
+    (docstring-free ast digests) and the environment, but not to the weights. It is reused only after re-deriving
+    the binding, the completeness and the verdict. V2-M reuses V2-D's adopted record and trains only if it stands
+    for V2-M's plan, checked on the dev box (pinned in the artifact, a launch gate) and on the pod. An empty or
+    partial result is FAIL;
+  - **Controls.** D and M are bound to their registered completion records and final weights (`5635c33e…`,
+    `ed0ee3e1…`), on the default and on explicit paths;
+  - **V1 seed 2.** Stopped at 6,590; durable save point 5,520; a resume recomputes 1,070 steps;
+  - **Storage.** Each V2 session needs 39.99 GiB, and the relay accepts 27.22 GiB: V2-D is short 12.77 GiB, V2-M
+    20.36 GiB. Nothing authorized closes the gap, and nothing was deleted or bought. The options (free V1 seed 2's
+    save point plus the two SOB1 duplicates; buy storage; a second backend) are the maintainer's;
+  - **Money** (11:58:20Z): the caps with reserves are $115.25, against a project-cap remainder of $46.41 (a raise of
+    $68.84) and a balance of $95.35 (a $19.90 top-up for both sessions at their caps). Nothing is approved.
+- Alternatives considered: keeping a single copy with a smaller window (refused by the review: any window without a
+  durable copy breaks cross-attempt reuse); running the engine check again in V2-M's session (needless: the same
+  execution path, re-checked by its record's binding).
+- Risks:
+  - the storage gap blocks both sessions until a decision;
+  - the vLLM half of the engine check still has not executed;
+  - the L40S memory margin is still unmeasured.
+- Revisit when: the maintainer decides storage, money and the grant.
+
+<!-- logs/budget/decisions.md lines 17656-17678 -->
+## 2026-11-28 (UTC) — Storage option (a) executed; the launch gate's margin and the engine record's provenance fixed
+
+- Context: the maintainer's brief after the review of 277586ba:
+  - resuming V1 seed 2 is abandoned;
+  - storage option (a) is approved: retire seed 2's step-5,520 save point, and the HF copies of SOB1's
+    residual_width and ffn_attention initializations, after re-verifying their dev-box copies;
+  - two fixes are owed: the launch gate omitted the registered 1 GiB margin, and the engine record lacked its
+    provenance and the pack's content identity.
+- Decision:
+  - **The three retirements.** Executed with tombstones first (`retire_dmr1_storage_option_a.py`; record
+    `logs/maintenance/storage/dmr1_storage_option_a_20261128.json`). 27.00 GiB was freed; the relay went from 27.22 to
+    54.22 GiB free. The init copies' `mapping/` files stay, as they have no dev-box copy;
+  - **The margin.** `session.training_relay_need` is the one computation for the launch gate and the storage plan:
+    peak + the registered margin, first run and takeover alike. 39.50 GiB of headroom now refuses a 39.99 GiB first
+    run. V2-D's margin is 14.23 GiB; V2-M's, after V2-D's final, 6.64 GiB;
+  - **The engine record.** It carries its `source` (the registered V2-D's arm, unit, init record, execution and
+    weights), checked on adopt, takeover and reuse. The pack is bound by content hashes. `prompts_sha256` is verified
+    by rebuilding the prompts from the re-hashed pack. D → M reuse stays valid without equal weights.
+- Alternatives considered: buying storage (not needed after (a)).
+- Risks: V1 seed 2 can no longer be resumed (accepted by the maintainer). The money is unchanged and still needs
+  approval: $115.25 at the caps with reserves, a $68.84 project-cap raise and a $19.90 top-up.
+- Revisit when: the maintainer reviews money, the grant and the paid start.
+
+<!-- logs/budget/decisions.md lines 17770-17827 -->
+## 2026-11-29 (UTC) — v1-new's closeout finished; V2 re-prepared at $0 with a new V2-M over v1-new's blocks; READY_FOR_REVIEW
+
+- Context: the maintainer's brief after reviewing v1-new's result and an independent audit of `7898158f`:
+  - v1-new's science is complete and kept: no second seed, no parameter-matched control;
+  - prepare V2-D and a new V2-M, one seed each, V2-M executing v1-new's independently merged run layers;
+  - close v1-new's two finished kinds in code;
+  - fix the partial-posting under-count in the shared budget code;
+  - correct two report wordings;
+  - recompute money, storage and artifact dependencies;
+  - no V2 run, no V2 grant, no cap raise, no top-up, no merge into `main`.
+- Decision / what was done (review report `docs/stages/stage-1/reasoning_inheritance/DMR1_REVIEW.md` section 0Y):
+  - **Kind closures.** `kinds.<kind>.closed` in each grant, remainder void:
+    - v1-new: `dmr1_split_build` $0.6693 of $4.30 (void $3.6307); `dmr1_split_train` $16.4247 of $35.94 (void
+      $19.5153);
+    - V1, per the maintainer's statement that its grants are closed: `dmr1_merge_build` $1.6091 of $5.43;
+      `dmr1_merge_train` $26.7722 of $64.46 (void $37.6878).
+    - The real issue and launch refuse all four at $0 and write nothing; the study, V2's kind, closeout, retain and
+      the records stay open. Nothing moves to V2.
+  - **Partial posting.** `mixed_governance.posted_by_pod` / `still_owed`: inside the posting window a pod counts at
+    max(posted, recorded). The same rule applies in the shared position, the campaign subruns (one pod owed once) and
+    H1-PA's position. 8 regression cases, including the next issue refused through `SE.issue`.
+  - **The new V2-M** (`depth_loop_split`): v1-new's 18 blocks, each once per teacher layer of its span, on 36 logical
+    layers, from v1-new's untrained init (`1d556a8d…`); control v1-new (`2ffba057…`). The 16-block V2-M
+    (`depth_loop_merged`) is superseded: kept as a record by sha256, no arm, never run.
+  - **V2-D** unchanged in substance: SOB1's 16 kept blocks from D's init; control D.
+  - **Schedules from the real mappings.** V2-D calls teacher layer 13 six times and 25 five times; V2-M calls 13 once,
+    then M(14-18) five times, and 25 once, then M(26-29) four times. Per base: `schedules.KEPT` / `schedules.SPLIT`
+    and their recurrent configs.
+  - **Engine validation** in each session, against a stock control of the base's depth. Reuse is derived, and allowed
+    only for an identical schedule and control, so neither arm reuses this round.
+  - **Execution settings.** Both arms run under v1-new's measured memory remedy from the first step
+    (`configs/stages/stage-1/depth_recurrence/execution.json`), bound in each plan and authorization, never in a
+    config hash.
+  - **Comparisons.** R1 = V2-D − D, R2 = V2-M − v1-new, R3 = V2-M − V2-D, R4 = (V2-M − v1-new) − (V2-D − D);
+    descriptive, one seed; R3 and R4 compare whole schemes.
+  - **Money** (v1-new's measured basis): V2-D expected $28.35, cap $56.56; V2-M expected $28.37, cap $57.14; $115.70
+    at the caps with reserves against a $29.32 project remainder (raise $86.38) and a $78.26 balance (top-up $37.44).
+  - **Storage.** No order fits both sessions as the relay stands (41.72 GiB accepted; V2-D needs 39.99 GiB, V2-M
+    44.51). V1's init (3.73 GiB, its only copy) meets AGENTS.md 2.5 and is marked eligible, not retired: an only copy
+    and nothing launches. Every fitting plan also frees one maintainer-decided object after the first session.
+    v1-new's init (V2-M's base), D's init, v1-new's final with its evidence, and V1's final are kept.
+  - **Wording.** 0X.4's memory headroom is reported as allocated / reserved / device free (0.257 GiB minimum). 158.9M
+    is labelled packed token positions executed; the data is 11,862,564 unique supervised tokens before packing.
+- Alternatives considered:
+  - letting V2-M reuse V2-D's engine record: refused, the schedules differ;
+  - putting V2's execution settings in `depth_merge/execution.json`: refused, it would move the sha256 v1-new's
+    committed plan binds;
+  - retiring V1's init now: deferred to the storage decision;
+  - a parameter-matched arm or V1's loop as a third condition: excluded by the maintainer.
+- Expected upside: two recurrent conditions, each against its own same-parameter single-execution control.
+- Risks:
+  - **V2-M memory:** about 42.8 GiB allocated against a 43.8 GiB pool, a HIGH out-of-memory risk, measured in the
+    first steps.
+  - **Not measured:** the recurrent step time.
+  - **Not parameter-matched:** the two schemes are not, so R3 and R4 are whole-scheme comparisons.
+  - **Storage:** needs a maintainer decision.
+- Revisit when: the maintainer reviews the design, the grant, the project cap and balance, and the storage choice.
+
+<!-- logs/budget/decisions.md lines 17828-17874 -->
+## 2026-11-29 (UTC) — V2-D authorized alone; project cap $1,189.30; V1's two weights retired; two pre-run fixes
+
+- Context: the maintainer's approval of `11165a9c`:
+  - run V2-D (`depth_loop_kept`) only, one seed, to a complete closeout; the new V2-M stays planned and is not
+    started;
+  - raise the project cap from $1,161.06 to $1,189.30;
+  - grant `dmr1_loop_train` for V2-D alone: $56.56 cumulative over every attempt, plus a $1.00 teardown reserve;
+    no top-up;
+  - retire V1's untrained merged init (`99f63821…`) and V1 seed 20260726's final (`ed0ee3e1…`), only copies included,
+    lifting the final's earlier retention;
+  - load the engine check at the formal evaluation's context;
+  - correct the reserve wording.
+- Decision / what was done:
+  - **Grant** (`launch.py grant --kind dmr1_loop_train --arms depth_loop_kept --project-cap-usd 1189.30`).
+    `SE.write_grant(arms=...)` keeps only V2-D's terms: ceiling = per-session cap = $56.56. The two-arm proposal's
+    totals stay under `proposal_totals`, and the proposal itself is unchanged as the later plan. The grant binds
+    V2-D's plan, plan sha256, init record sha256 and unit order (`bound`). `session.grant_scope_problems` refuses
+    another arm or a moved plan in budget, issue and launch. The newest grant states $1,189.30, which
+    `derive_budget.latest_project_cap` reads.
+  - **Retirement.** `retire_eligible_checkpoints.py` gained a relay-only path for an only copy, allowed only on a
+    maintainer decision quoted in the row. It still checks identity (the LFS `file_oid` against the registry's
+    sha256), surviving evidence (every listed record present), references (each code or config mention classified as
+    identity-only) and declared launchers.
+    - The tombstone is written first; then permanent LFS deletion, and absence verified.
+    - V1's init (4,007,724,000 B) and V1's final (8,015,427,400 B) are gone: tombstones `DMR1-M_99f638218762ee3d` and
+      `DMR1-M_ed0ee3e1841e5982`, registry rows retired.
+    - The relay's listed LFS usage fell 45.854 → 34.657 GiB; its headroom rose 41.72 → 52.92 GiB once the quota
+      caught up.
+    - V1 seed 1's evaluation and training records were committed first
+      (`runs/dmr1_merge_train_20261127_201532/evidence/depth_merge-s20260726`); its raw generations stay on the dev
+      box. Its statistics, records and hashes stay.
+  - **Engine context.** `engine_check.engine_context`: the plan's `evaluation_protocol.context.tokens` through the
+    runners' `uncapped_eval.resolve_context` gives 8,192. The vLLM probes load at it, record the length the engine
+    reports, and the record binds it (`binding.engine_context`). The inputs stay 4 × (384 + 64) tokens.
+  - **Reserve wording** (proposal `money_rules`): every attempt is bounded by the ceiling alone; the reserve sits
+    outside it, the project remainder and the balance each cover cap + reserve, and nothing is deducted twice. The
+    code already did this.
+- Alternatives considered:
+  - a grant of both arms with V2-M unfunded: refused, a grant must not cover an arm the maintainer did not authorize;
+  - keeping V1's final: the maintainer lifted its retention, and its sealed sets are what comparisons read.
+- Risks:
+  - **Not reversible.** V1's init and final are not byte-reconstructible.
+  - **Reserve margin.** At the live position (committed $1,131.749: the records of five recent DMR1 pods sit $0.0121
+    above their bills, inside the posting window) the $1,189.30 cap leaves $57.551, $0.009 short of $56.56 + $1.00.
+    V2-D's artifact is therefore issued at $56.55, its cumulative ceiling staying $56.56.
+- Revisit when: V2-D closes out; then the new V2-M's grant and a top-up are the maintainer's.
+
+<!-- logs/budget/decisions.md lines 17875-17914 -->
+## 2026-11-30 (UTC) — DMR1 V2-D complete; its grant closed for its arm, remainder void; the new V2-M not executed
+
+- Context: the maintainer's 2026-11-29 brief:
+  - run V2-D (`depth_loop_kept`) alone to its terminal state: trained, final durable, both modes evaluated, the
+    comparison with D, billing reconciled, resources gone, records pushed;
+  - then void the grant's unused remainder, moving none of it to V2-M, while keeping V2-M possible later.
+- What happened:
+  - Three attempts:
+    - `dmr1_loop_train_20261129_130930`, $0.269: engine check FAIL against a mis-specified control;
+    - `dmr1_loop_train_20261129_133701`, $0.7012: engine PASS, then admission could not read the recurrent config;
+    - `dmr1_loop_train_20261129_142639`, $26.9245: COMPLETE.
+  - The first two failed before training (DMR1_REVIEW.md 0Z.2). Each was repaired inside the grant (P12.1), and no
+    measurement was retried.
+  - Attempt 3:
+    - 9,701/9,701 steps at 8.32 s/step;
+    - peak 39.48 GiB allocated;
+    - final `b5d60710…` verified on the relay;
+    - both modes evaluated under D's protocol hashes;
+    - pod deleted 14:42:53Z, the provider confirming it gone.
+  - R1 = V2-D − D, descriptive at one seed:
+    - thinking +1.93 pp [−1.39, +5.18];
+    - non-thinking +1.05 pp [−1.76, +3.89];
+    - `results/recurrence_seed20260726.json`.
+- Decision / what was done:
+  - **The grant is closed for its arm.** `dmr1_dmr1_loop_train_grant.json :: arms_closed.depth_loop_kept`:
+    $27.8947 spent of $56.56, $28.6653 VOID, transferred to nothing.
+  - `session.grant_scope_problems` now refuses an arm a grant closed. Issue and budget refuse V2-D at $0 and write
+    nothing.
+  - The kind stays open: a later grant may fund `depth_loop_split` through `arms_granted`.
+  - **Billing.** REST v2 snapshot `logs/budget/provider/runpod_billing_v2_2026-11-30T1536Z.json`: the three pods billed $27.7838 against $27.8947 recorded, attempt 3's last day row still filling; balance $50.37 unchanged since 14:50Z, spend $0/h, no pod, no volume. Committed $1,159.64 of $1,189.30 ($29.66 left).
+  - **Storage.** V2-D's final is kept (KEEP rule). The storage plan is V2-M-only (`v2m_after_v2d`): V2-M needs
+    44.51 GiB against 45.28 GiB of headroom.
+- Alternatives considered:
+  - closing the whole kind: it would also close V2-M's route, which the brief keeps open;
+  - leaving the remainder open: the brief voids it.
+- Risks:
+  - V2-M's estimated memory (42.79 GiB of a 43.82 GiB pool) stays a HIGH out-of-memory risk.
+  - The storage margin before V2-M is 0.78 GiB.
+- Revisit when: the maintainer decides on V2-M (a grant, a cap raise and a top-up: DMR1_REVIEW.md 0Z.9).
+
+<!-- logs/budget/decisions.md lines 17915-17959 -->
+## 2026-11-30 (UTC) — DMR1 V2-M granted ($49.00 over every attempt + $1.00 reserve; project cap $1,210.00) as its arm's own grant
+
+- Context: the maintainer's 2026-11-30 decision after reviewing V2-D (`f1004b4a`):
+  - run the new V2-M (`depth_loop_split`, v1-new's untrained init `1d556a8d…`, 18 blocks, 36 logical layers, seed
+    20260726, the full 9,701 steps, both modes) to its terminal state;
+  - $49.00 cumulative for every attempt, $1.00 teardown reserve outside it;
+  - project cap $1,189.30 → $1,210.00; no top-up.
+  - The decision adds two conditions:
+    - re-derive V2-M's time limit from V2-D's measurement with the existing pricing code;
+    - give V2-M a NEW $49 without deducting V2-D's spend and without restoring V2-D's void remainder.
+- Decision / what was done:
+  - **An arm's own grant in the kind's existing file.**
+    - `study_engineering.write_arm_grant` writes it under `dmr1_dmr1_loop_train_grant.json :: arm_grants.depth_loop_split`.
+    - The file's top level is byte-for-byte V2-D's grant, its `arms_closed` and void $28.6653: only the new key was added.
+    - `SE.grant(..., arm=)` reads the arm's block. `envelope` counts only runs whose artifact names that arm.
+    - `issue` and the launch gate pass the artifact's arm.
+    - `derive_budget.latest_project_cap` reads the arm's block, so the raised cap of $1,210.00 is in force.
+    - V2-D is still refused, as closed and void.
+  - **V2-M re-priced** (`proposal_dmr1_loop_train_depth_loop_split.json`):
+    - Basis: V2-D's measured 8.343 s/step (80,931 s for 9,701 steps, save points included), evaluation 1.49 h, and
+      relay copies at 146–558 MB/s.
+    - Bounds use SOB1's bound/measured ratios.
+    - Driver bound 38.51 h (was 47.29). Training stops at 33.7 h, or earlier if the session deadline less a
+      floor-rate copy of one save point and the final comes first.
+    - Cap $46.72 per session, expected $27.54. The grant's ceiling is the decision's $49.00, so a retry's cap is at
+      most what $49.00 leaves.
+    - The 2026-11-29 two-arm proposal stays as V2-D's grant bound it.
+  - **Live checks at $0** (18:4xZ):
+    - `budget` V2-M: fundable. Envelope $49.00 with $0 spent; committed $1,159.64; remainder $50.36; balance $50.37.
+    - `budget` / `issue` V2-D: refused, closed and void.
+    - A dry-run `issue` of V2-M at $46.72 passes. At $46.73 it is refused.
+    - Regression `test_a_later_grant_of_v2m_funds_v2m_alone_inside_its_own_cumulative_ceiling`: V2-D's runs are
+      not counted against V2-M; V2-M's attempts accumulate; a cap past what $49 leaves is refused; a second grant
+      for the same arm and a grant for a closed arm are refused.
+  - **Storage, live:** relay headroom 45.28 GiB against V2-M's 44.51 GiB (0.78 GiB margin); dev box 3.44 GiB free.
+- Alternatives considered:
+  - overwriting the grant with a $49 ceiling: V2-D's $27.8947 would be deducted from V2-M's money, and V2-D's
+    record would be lost;
+  - a second grant file per arm: every kind-keyed reader would need the arm to find its file.
+- Risks:
+  - Memory is estimated at 42.49 GiB allocated (V2-D measured 39.48 + 3.01 resident) of a 43.82 GiB pool: HIGH.
+    The answer is the design's `on_oom` (a smaller `loss.kd_chunk`); a card change needs the maintainer.
+  - Cash margin: the cap plus the reserve is $47.72 against a $50.37 balance.
+- Revisit when: V2-M closes out; its arm's grant is then closed and the remainder voided.
+
+<!-- logs/budget/decisions.md lines 17960-17989 -->
+## 2026-11-30 (UTC) — DMR1 V2-M attempt 1 ran out of memory at step 257; the registered on_oom step (loss.kd_chunk 512 → 256) adopted
+
+- Context: `dmr1_loop_train_20261130_185329` (pod `zk83m33vi2bhmy`, US-TX-4, $1.09/h):
+  - setup in 6 min; engine check PASS at 8,192 (the unrolled control, 8.04 GB, built outside the evidence and removed);
+  - training from 19:07Z at 8.4 s/step;
+  - memory probe peak 42.864 GiB allocated / 43.836 GiB reserved, 0.199 GiB of the device free (step 2);
+  - step 257: `torch.OutOfMemoryError` in `forward_loss`, in a student block's MLP: 152 MiB requested with 136 MiB
+    free (42.56 GiB allocated, 0.78 GiB reserved but unallocated).
+  - Before the first save point (step 1,104), so nothing durable to resume. Pod deleted 19:48:11Z, provider
+    confirms gone. $0.9806, counted in V2-M's envelope ($48.0194 left of $49.00).
+- Decision / what was done (AGENTS.md P12.1; the maintainer's 2026-11-30 brief: on a real OOM, first the
+  registered protocol-preserving memory measure):
+  - The design's `training.memory.on_oom` next step for the forward / KD phase: `loss.kd_chunk` 512 → 256. It is
+    the same CE and Top-K + tail KD sums over the same rows, in smaller blocks; the peak scratch memory and the
+    largest blocks halve.
+  - The step lives in V2-M's own `configs/stages/stage-1/depth_recurrence/execution_depth_loop_split.json`. It
+    inherits `execution.json`'s environment and the 2026-11-29 adoption. `execution.json` is unchanged because
+    V2-D's completed plan binds it.
+  - `plan.py` writes the entry's `loss` into the unit's config and allows only `kd_chunk`. V2-M's plan is now
+    `63cabbcd…`. The arm grant is amended for it: `bound.depth_loop_split.plan_sha256`, everything else and the
+    study identity unchanged.
+  - Attempt 2 trains the same unit and seed from the same init `1d556a8d…`. It is one replacement endpoint, not
+    a second measurement.
+- Alternatives considered: an 80 GB card (the maintainer's decision, and only after the registered step fails on a
+  measured OOM); a shorter sequence or another batch size (forbidden by the protocol).
+- Risks: the OOM was raised during the student forward, whose own peak a smaller KD chunk does not lower; what it
+  removes is the KD stage's ~0.5 GiB of scratch memory and the large blocks that leave fragments. If attempt 2
+  runs out of memory again, the run stops with the measurements and a card-change proposal for the maintainer.
+- Revisit when: attempt 2's memory probe and first save point.
+
+<!-- logs/budget/decisions.md lines 18017-18048 -->
+## 2026-12-01 (UTC) — DMR1 V2-M attempt 2 ran out of memory at step 7,486; gradient host offload (same numbers) and a resume from save point 6,624
+
+- Context: `dmr1_loop_train_20261130_195548` (pod `jzh2jywf5s1jg1`, US-NC-1, $1.09/h, $20.2887 all-in):
+  - engine check PASS, then 7,485 optimizer steps at 8.49 s/step (median) under every registered on_oom step: expandable segments, AdamW foreach=False, loss.kd_chunk 256;
+  - save points 1,104 … 6,624 uploaded, verified and handed off (two-copy rotation; 6,624 is the live one);
+  - step 7,486: `torch.OutOfMemoryError` in the second micro-batch's forward (a student block's MLP, 152 MiB requested, 155.94 MiB free; 42.57 GiB allocated, 0.75 GiB reserved but unallocated);
+  - the memory outside PyTorch's caching allocator had grown from 0.516 GiB (steps 1–4) to 0.94 GiB, which used up the 0.335 GiB margin the probe measured at step 2;
+  - pod deleted, provider confirms gone. V2-M so far: $0.9806 + $20.2887 = $21.2693 of $49.00.
+- Where the peak is: the second micro-batch's forward. It holds the base (fp32 parameters 8.23 GiB, AdamW moments 13.5 GiB, bf16 teacher 7.5 GiB), the first micro-batch's gradients (6.77 GiB), and the forward's checkpointed inputs plus autocast weight copies (about 6.4 GiB). Step 1's probe shows the same 6.8 GiB step from micro-batch 1's forward to micro-batch 2's.
+- Decision: the gradients' host offload between micro-batches (`AADISTILL_GRAD_HOST_OFFLOAD=1`, `aadistill.training.train.GradHostOffload`), then attempt 3 resumes save point 6,624.
+  - What it does: the first micro-batch's gradients wait in pinned host memory during the second micro-batch's forward and backward, and are then added back.
+  - Numerics: the result is `g_2 + g_1` where in-place accumulation gives `g_1 + g_2`. That is one commutative IEEE-754 addition, so the update rule and the training protocol are unchanged. Bitwise equality was checked on CPU only, for a small recurrent student under Top-K KD, bf16 autocast and gradient checkpointing over 6 steps (`tests/training/test_train.py :: test_the_gradient_host_offload_changes_no_number`; a mutation that drops the add-back fails it). [Scope corrected 2026-12-02: this line first said the gradients, clip, update and losses were "identical bit for bit" without that limit; no GPU comparison exists, and the resumed GPU run did not match attempt 2 bit for bit. See the 2026-12-02 V2-M closeout entry.]
+  - Cost: one device-to-host and one host-to-device copy of 6.77 GiB per step (about 0.6 s expected).
+  - Identity: the setting is execution only, outside the unit config and its hash (3c1c39f7…), so the trainer accepts the save point. Attempt 2's steps 6,625–7,485 are retrained from it, not kept.
+  - Where it is recorded: V2-M's own execution file `configs/stages/stage-1/depth_recurrence/execution_depth_loop_split.json`, V2-M's plan (`7495d7b9…`), and the arm grant's bound plan sha (amendment).
+- Why this is not a card change: the brief of 2026-11-30 says 「实际 OOM 时先使用已登记、保持实验协议的显存措施；如果仍无法运行，再报告实测依据和换卡方案」.
+  - The registered steps were exhausted.
+  - This measure keeps the protocol and every number, and changes neither the card, the budget nor the recipe. It is an engineering repair inside the authorization (P12.1).
+  - The brief also requires a new attempt to reuse the saved checkpoint: 「同一实验的新 attempt 必须复用已经有效保存的 checkpoint」.
+  - If attempt 3 still runs out of memory, it stops and the measured evidence and a card plan go to the maintainer.
+- Alternatives considered:
+  - autocast `cache_enabled=False`: about 3.4 GiB saved, but recurrent blocks would sum their per-execution bf16 weight gradients in fp32 instead of bf16, which is a numerics change mid-run;
+  - optimizer-state CPU offload: larger saving, larger code change, not bitwise;
+  - a smaller `loss.kd_chunk`: it is in the config hash, so the save point could not be resumed;
+  - an 80 GB card: needs the maintainer.
+- Attempt 3 money: hard cap $27.73 (the envelope leaves $27.7307; cap + $1.00 reserve ≤ the $29.0884 the project cap leaves and the $29.11 balance); expected about $11.5.
+- Risks:
+  - host RAM for 8 GiB of pinned memory (pinned allocations round up to a power of two);
+  - the copy time;
+  - the save point restore at the relay's floor rate (up to 2.5 h, inside the cap).
+- Revisit when: attempt 3's memory probe (its first four steps after the resume) reads the new peak.
+
+<!-- logs/budget/decisions.md lines 18049-18080 -->
+## 2026-12-02 (UTC) — DMR1 V2-M complete (attempt 3 resumed save point 6,624); R1-R4 computed; its arm's grant closed, remainder void
+
+- Context: `dmr1_loop_train_20261201_143710` (pod `e9060h6gt10fim`, US-TX-4, $1.09/h, 563.6 min, $10.4315 all-in):
+  - resumed attempt 2's verified save point 6,624 (model, AdamW state, scheduler, RNG, data position), config hash
+    and resume identity checked; engine PASS carried from attempt 2 (M's own, not D's);
+  - gradient host offload on: probe 37.77 GiB allocated / 5.47 GiB free; after the step-7,272 validation 40.26 / 40.83
+    GiB to the end; no out-of-memory error; steps 6,625-9,701 at 8.80 s (logged), save points 7,728 and 8,832 rotated;
+  - final `2cfa7bed…` (8,822,876,448 B) uploaded, re-downloaded, re-hashed and kept on the relay; both modes complete
+    and bound to it (thinking 70.0 min, non-thinking 13.4 min); session COMPLETE; pod deleted, provider confirms gone.
+- Result (static fluid formal core, 570 items / 558 groups, percentile 95% group-bootstrap, one seed, descriptive;
+  thinking / non-thinking): V2-M 16.14% / 17.37%.
+  - R1 = V2-D − D +1.93 [−1.39, +5.18] / +1.05 [−1.76, +3.89] pp (unchanged);
+  - R2 = V2-M − v1-new +0.35 [−2.48, +3.18] / +0.53 [−2.46, +3.53];
+  - R3 = V2-M − V2-D −1.93 [−5.10, +1.22] / −1.23 [−4.29, +1.76];
+  - R4 = (V2-M − v1-new) − (V2-D − D) −1.58 [−6.15, +3.01] / −0.53 [−4.52, +3.50]. Every interval covers 0.
+  - `logs/stages/stage-1/depth_recurrence/results/recurrence_seed20260726.json`; DMR1_REVIEW.md section 0M.
+- Decision / what was done (the maintainer's 2026-11-30 brief: 「完成后关闭本轮 M 授权并作废余款，不自动启动 V3、第二个种子或其他实验」):
+  - `arms_closed.depth_loop_split` in `logs/budget/approvals/dmr1_dmr1_loop_train_grant.json`: spent $31.7008
+    ($0.9806 + $20.2887 + $10.4315) of $49.00; $17.2992 VOID, transferred to nothing. `budget` / `issue` refuse it.
+  - Billing (`logs/budget/provider/runpod_billing_v2_2026-12-02T0016Z.json`): attempts 1-2 billed in full; attempt
+    3 $9.4726 posted of $10.4315 (the last rows still posting); balance $18.67, spend $0/h, no pod, no volume.
+    Committed $1,191.34 of the $1,210.00 cap ($18.66 left).
+  - Storage: V2-M's final classified KEEP (`storage.INVENTORY_RULES`); relay 50.68 GiB used, 36.89 GiB headroom.
+  - A shared accounting defect found and fixed: the grant file's top level (V2-D) counted V2-M's runs in its envelope
+    (`study_engineering.envelope` filtered by arm only for an arm's own grant); now it leaves out arms with a grant
+    of their own. Nothing was funded or refused wrongly (both arms closed); regression added.
+  - Nothing else is started: no V3, no second seed, no other experiment.
+- Alternatives considered: none for the closure (the brief fixes it).
+- Risks: one seed; eval-set-1 is development-exposed; compute is not matched (36 layer applications per token against
+  v1-new's 18 and D's 16); the offload is an engineering measure outside the registered `on_oom` list.
+- Revisit when: the maintainer decides on seeds, V3 or another structure.
+
+<!-- logs/budget/decisions.md lines 18081-18093 -->
+## 2026-12-02 (UTC) — DMR1 V2-M closeout finished: billing settled, closure checked on the real paths, the offload's numerics claim scoped
+
+- Context: the maintainer's brief of 2026-12-02 (V2-M's remaining closeout before V1-mix): settle once the provider's last rows post; confirm the closure on the issue and launch paths; locate the final, both modes' evaluations, the raw generations and the resume source by hash; correct the wording 「CPU 梯度暂存逐位不改变任何数字」 to what the evidence supports.
+- Settlement (`logs/budget/provider/runpod_billing_v2_2026-12-02T1006Z.json`, sha256 `2ae6566b…`; written into the grant's `arms_closed.depth_loop_split.provider_settlement`):
+  - billed per pod $0.9764 + $20.2905 + $10.4315 = $31.6984 against $31.7008 recorded (−$0.0024);
+  - balance $50.37 (2026-11-30 15:36Z) → $18.6742, a $31.6958 drop;
+  - project (`shared.project_position`): provider-billed $1,191.3253 + $0.0131 still owed in the posting window = committed $1,191.3384 of $1,210.00, $18.6616 left. Each pod counted once from the bill; no run missing, none counted under two grants. 0 pods, 0 volumes.
+- Closure on the real paths, at $0: `depth_recurrence/launch.py issue --dry-run --arm depth_loop_split` and `launch --arm depth_loop_split` both print `REFUSED at $0` (the arm closed, $17.2992 void) and write nothing; `budget` lists the closure first.
+- Located by hash (read-only): the final (`final.json`, `storage/finals_depth_loop_split.json`); each mode's `completion.json` `generations_sha256` for all 20 units, every raw generation file on the dev box matching; the resume source save point 6,624 (attempt 2's `savepoints.json`; attempt 3's restore record and `resume_loaded` event), its bytes removed after the final's handoff (recorded). DMR1_REVIEW 0M.6.
+- Wording corrected: the gradient host offload keeps the update rule and the training protocol (one commutative IEEE-754 addition); bitwise equality was checked on CPU only (`test_the_gradient_host_offload_changes_no_number`, a small recurrent student, 6 steps). No GPU comparison was run; the trainer does not enable deterministic CUDA algorithms; and attempt 3's GPU rerun of steps 6,625-7,480 did NOT match attempt 2 bit for bit (step 6,630 loss 0.279789 vs 0.279856; median relative difference over 86 logged steps 0.11% loss, 0.21% gradient norm; validation CE at 7,272 0.593476 vs 0.593443), cause not isolated. Corrected in DMR1_REVIEW 0M.1/0M.2/0M.8, the 2026-12-01 entry above, `logs/state/current.md`, the core comment (`aadistill.training.train.GRAD_HOST_OFFLOAD_ENV`), the CPU test's docstring and SOB1's `train_driver.TRAINER_ENV_KEYS` comment. The frozen, sha-bound records that carry the old phrase (V2-M's `execution_depth_loop_split.json`, its plan `7495d7b9…`, the grant's amendment) are not rewritten; this entry scopes them. No GPU was used for this.
+- Alternatives considered: a GPU A/B of the offload to rescue the strong wording — not done (the brief: 不要为了保留这句强表述另开 GPU 或重训).
+- Risks: none to the results; the V2-M trajectory after step 6,624 is attempt 3's own, as recorded.
+- Revisit when: a later run needs bitwise GPU reproducibility (then deterministic algorithms and a controlled comparison are the work).

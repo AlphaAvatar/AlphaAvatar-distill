@@ -5,6 +5,7 @@ Everything this experiment produced, in one place.
 | area | what it holds |
 | --- | --- |
 | [`analyses/`](analyses/) | working analyses and audits |
+| [`budget/`](budget/) | material |
 | [`investigations/`](investigations/) | material |
 | [`pilots/`](pilots/) | material |
 | [`plans/`](plans/) | protocol, preregistration, pricing — what was registered before running |

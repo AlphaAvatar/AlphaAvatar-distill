@@ -4,7 +4,7 @@
 runner executes them; the shared setup script is manifest-driven. The design was
 specified on 2026-08-18 after being built and deliberately reverted once; this
 page now describes what the repository does. The reverted attempt and why it was
-reverted are in [`../logs/budget/decisions.md`](../../logs/budget/decisions.md).
+reverted are in [`../logs/budget/decisions.md`](../../logs/budget.md).
 
 ## The problem, stated in money
 

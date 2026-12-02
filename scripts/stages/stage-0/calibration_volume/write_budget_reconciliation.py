@@ -2,7 +2,7 @@
 """The Stage-0 calibration-volume programme's money, reconciled three ways.
 
     PYTHONPATH=src python scripts/stages/stage-0/calibration_volume/write_budget_reconciliation.py \
-        --snapshot logs/budget/provider/runpod_billing_2026-10-21.json
+        --snapshot logs/stages/stage-0/calibration_volume/budget/provider/runpod_billing_2026-10-21.json
 
 Writes `closeout/budget_reconciliation.json`:
 
@@ -34,7 +34,7 @@ from maintenance.consolidation.provider_billing import (  # noqa: E402
 )
 
 EXP = "logs/stages/stage-0/calibration_volume"
-GRANT = "logs/budget/approvals/stage0_calibration_volume_programme_grant.json"
+GRANT = "logs/stages/stage-0/calibration_volume/budget/approvals/stage0_calibration_volume_programme_grant.json"
 OUT = f"{EXP}/closeout/budget_reconciliation.json"
 
 #: The maintainer's messages in the executing session. They are not repository
@@ -174,7 +174,7 @@ CAP_CHAIN = (
     ("2026-10-05", 410.0, 465.0, "complete D1 phase (_cap_amendment)"),
     ("2026-10-07", 465.0, 490.0, "execution_package._amendment_2026_10_07 (D1 search stopped "
                                  "by an exhausted account)"),
-    ("2026-10-10", 490.0, 590.0, "logs/budget/approvals/autoinit_d1_behavioural_phase_grant.json "
+    ("2026-10-10", 490.0, 590.0, "logs/stages/stage-1/phase_d1/budget/approvals/autoinit_d1_behavioural_phase_grant.json "
                                  "(+$100 D1 behavioural phase; commit 786f275e on the preserved "
                                  "exec/d1-behavioural-readiness branch)"),
     ("2026-10-14", 590.0, 595.0, "decisions.md 2026-10-14 (D2 v3 GO)"),

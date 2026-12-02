@@ -105,7 +105,7 @@ class Variant:
         return kind in self.build_kinds
 
     def grant_path(self, kind: str) -> Path:
-        return Path("logs/budget/approvals") / f"dmr1_{kind}_grant.json"
+        return self.logs / "budget/approvals" / f"dmr1_{kind}_grant.json"     #: its experiment's budget/ (since 2026-12-02)
 
     def proposal_path(self, kind: str) -> Path:
         return self.logs / "plans" / f"proposal_{kind}.json"

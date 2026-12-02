@@ -143,9 +143,9 @@ copied here.
 
 ## Decisions
 
-* logs/budget/decisions.md — 2026-07-25: Stage 3 sub-stage 2 sizing, fixed-budget A/B from s1@660
-* logs/budget/decisions.md — 2026-07-27: Stage 3 sub-stage 2 verdict on mixture v1
-* logs/budget/decisions.md — 2026-08-03: Experiment 2 is three sequential 2.96M diagnostics, not a mixture study
+* logs/stages/stage-3/history/decisions.md — 2026-07-25: Stage 3 sub-stage 2 sizing, fixed-budget A/B from s1@660
+* logs/stages/stage-3/history/decisions.md — 2026-07-27: Stage 3 sub-stage 2 verdict on mixture v1
+* logs/stages/stage-3/e2/budget/decisions.md — 2026-08-03: Experiment 2 is three sequential 2.96M diagnostics, not a mixture study
 * logs/budget/decisions.md — e2_d1_sb_pca@127 holds the best held-out NLL of its lineage with 98.7% degeneration
 
 ## Current status
@@ -153,5 +153,5 @@ copied here.
 **The stage where the open problem lives.** Recovery reliably restores autonomous *stability* — the student terminates, stays in protocol and stops degenerating — and eleven interventions have not moved reasoning *correctness*. Scale, objective weights, attention restriction, prefix conditioning and extra general-text KD have all been tested; the conclusions and the ones they do **not** support are in `logs/state/experiment_index.md`.
 
 Money, authorizations and what is running right now are not
-here: they belong to [`../../budget/`](../../budget/) and
+here: they belong to each experiment's `budget/` (index: [`../../budget.md`](../../budget.md)) and
 [`../../state/`](../../state/).

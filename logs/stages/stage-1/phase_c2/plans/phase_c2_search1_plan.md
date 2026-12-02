@@ -310,7 +310,7 @@ cannot reproduce the past cannot bound the future.
 ## Budget arithmetic
 
 Recomputed from committed evidence, not restated from memory:
-[`../../../../budget/ledger.md`](../../../../budget/ledger.md) and
+[`../../../../budget/ledger.md`](../../../../budget.md) and
 `scripts/consolidate/derive_budget.py`.
 
 ```text

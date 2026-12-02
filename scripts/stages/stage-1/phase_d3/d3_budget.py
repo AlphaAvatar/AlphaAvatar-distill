@@ -321,8 +321,8 @@ def build(*, limits: dict[str, float] | None = None,
 
 
 PROPOSAL = "logs/stages/stage-1/phase_d3/plans/d3_grant_proposal.json"
-GRANTS = {"structural": "logs/budget/approvals/autoinit_d3_structural_grant.json",
-          "probes": "logs/budget/approvals/autoinit_d3_probes_grant.json"}
+GRANTS = {"structural": "logs/stages/stage-1/phase_d3/budget/approvals/autoinit_d3_structural_grant.json",
+          "probes": "logs/stages/stage-1/phase_d3/budget/approvals/autoinit_d3_probes_grant.json"}
 
 
 def state(repo_root: Path = REPO_ROOT) -> dict[str, Any]:

@@ -15,7 +15,7 @@ sys.path.insert(0, str(REPO / "scripts/maintenance/consolidation"))
 import retire_eligible_checkpoints as R  # noqa: E402
 
 W = "a" * 64
-EV = "logs/budget/decisions.md"
+EV = "logs/maintenance/decisions.md"
 
 
 def row(**kw):

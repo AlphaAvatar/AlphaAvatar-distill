@@ -147,7 +147,7 @@ no pod, no volume afterwards.
   downloaded again and re-hashed).
 * **Records:** `logs/stages/stage-1/reasoning_inheritance/runs/ri_merge_*` (governance, runtime, closeout), the
   analysis `logs/stages/stage-1/reasoning_inheritance/analyses/layer_merge.json`, the grant with its `closed` block
-  (`logs/budget/approvals/stage1_layer_merge_grant.json`).
+  (`logs/stages/stage-1/reasoning_inheritance/budget/approvals/stage1_layer_merge_grant.json`).
 
 Reproduce the decision ($0): `scripts/stages/stage-1/reasoning_inheritance/layer_merge_analysis.py --d-store
 artifacts/stages/stage-1/reasoning_inheritance/runs/ri_diagnosis_20261113_193508/scr/store --store

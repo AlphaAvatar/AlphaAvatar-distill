@@ -21,7 +21,7 @@ that owns it, in [`../stages/stage-3/history/`](../stages/stage-3/history/).
 `current.json` and `current.md` are **replaced, not appended**. A narrative of
 what happened belongs to the experiment that owns it, under
 [`../stages/`](../stages/); the money belongs to
-[`../budget/`](../budget/).
+[`budget.md`](../budget.md).
 
 The readiness block in `current.md` and `latest_verification` in `current.json`
 are **generated** from the readiness record by

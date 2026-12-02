@@ -23,7 +23,7 @@ from stages.teacher_modes import l40s_check as L  # noqa: E402
 from stages.teacher_modes import phase as PH  # noqa: E402
 from stages.teacher_modes import teacher_session as TS  # noqa: E402
 
-APP = REPO / "logs/budget/applications/research_a_2026-10-29"
+APP = REPO / "logs/stages/stage-2/teacher_modes/budget/applications/research_a_2026-10-29"
 IDENT = "e" * 64
 
 

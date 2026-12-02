@@ -180,7 +180,7 @@ domain alone and demoted out of the beam objectives, delayed pruning with
 epsilon-dominance and lineage diversity, a constraint-then-objective recovery
 selector, an activation-statistics cache keyed on the parent artifact, and
 recompute-per-candidate reference logits. Nine items, each pinned by a test in
-`tests/initialization/test_corrections.py`; see [`../logs/budget/decisions.md`](../../../../logs/budget/decisions.md)
+`tests/initialization/test_corrections.py`; see [`../logs/budget/decisions.md`](../../../../logs/budget.md)
 2026-08-12.
 
 **What is still missing, and blocks a paid run:** the initializer-state evaluation
@@ -205,7 +205,7 @@ what each costs are in
 
 E8b's termination released its earmark. Full reconciliation, including the
 E6b $0.56 overrun and the limit of the evidence-file record, is in
-[`../logs/budget/ledger.md`](../../../../logs/budget/ledger.md). **Plan from actual spend, never
+[`../logs/stages/stage-1/history/ledger.md`](../../../../logs/stages/stage-1/history/ledger.md). **Plan from actual spend, never
 from unused room under a previous authorization.**
 
 ## 7. Read these, in order
@@ -214,7 +214,7 @@ from unused room under a previous authorization.**
 2. **this file**
 3. [`../logs/state/experiment_index.md`](../../../../logs/state/experiment_index.md) — what each of E1–E8
    proved and what it does *not* support
-4. [`../logs/budget/decisions.md`](../../../../logs/budget/decisions.md) — decision records, including the
+4. [`../logs/budget/decisions.md`](../../../../logs/budget.md) — decision records, including the
    AutoInitializer constraints and the backend freeze
 5. [`../logs/maintenance/inventories/checkpoint_registry.json`](../../../../logs/maintenance/inventories/checkpoint_registry.json) +
    [`../logs/maintenance/inventories/checkpoint_tombstones.json`](../../../../logs/maintenance/inventories/checkpoint_tombstones.json)

@@ -65,7 +65,7 @@ from shared.pod.autoinit_science_inputs import (  # noqa: E402
 
 STATUS = f"{WS}/autoinit_continuation.status"
 RUN_LOG = f"{WS}/autoinit_continuation_run.log"
-AUTH_PATH = "logs/budget/approvals/autoinit_continuation_authorization.json"
+AUTH_PATH = "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_continuation_authorization.json"
 CONTROLS = ("preflight_ctl_r0860k_sa", "preflight_ctl_r0860k_sb")
 CKPT_STORE = "/home/ecs-user/aad-artifacts/autoinit"
 #: Dev-box-only inputs the pod cannot fetch from git: the frozen battery, and the

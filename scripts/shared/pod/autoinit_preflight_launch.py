@@ -60,7 +60,7 @@ from shared.pod.autoinit_science_inputs import (  # noqa: E402
 
 STATUS = f"{WS}/autoinit_preflight.status"
 RUN_LOG = f"{WS}/autoinit_preflight_run.log"
-AUTH_PATH = "logs/budget/approvals/autoinit_micro_preflight_authorization.json"
+AUTH_PATH = "logs/shared/validations/micro-preflight/budget/approvals/autoinit_micro_preflight_authorization.json"
 CONTROLS = ("preflight_ctl_r0860k_sa", "preflight_ctl_r0860k_sb")
 
 #: Dev-box-only artifacts the pod cannot fetch from the relay (~1.6 MB). Each one

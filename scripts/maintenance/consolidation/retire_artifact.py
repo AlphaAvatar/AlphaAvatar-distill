@@ -64,7 +64,7 @@ Refusals, which are the point of the tool:
 
   * the path is `protected` in logs/maintenance/inventories/checkpoint_registry.json, or carries a
     `never_delete_clause` -- unless `--maintainer-decision` quotes the recorded maintainer decision that
-    retires it (logs/budget/decisions.md); the tombstone then carries the decision and the class and
+    retires it (its owner's decision records: an experiment's budget/decisions.md, or logs/maintenance/decisions.md); the tombstone then carries the decision and the class and
     clause it lifted (`protection_lifted`);
   * `--canonical` names something that does not exist;
   * a criterion of `byte_identical_duplicate` without one verified same-hash copy (above);
@@ -392,7 +392,7 @@ def main() -> int:
     ap.add_argument("--consumer-audit", default="",
                     help="an audit_relay_weights.py record whose entry for this object decides `retire`")
     ap.add_argument("--maintainer-decision", default="",
-                    help="the recorded maintainer decision (logs/budget/decisions.md, quoted with its date) that "
+                    help="the recorded maintainer decision (its decision record, quoted with its date) that "
                          "retires an artifact the registry protects")
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args()

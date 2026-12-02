@@ -50,7 +50,7 @@ decision 2026-10-28. The 900M transpose-shared design below, its B-E FAIL
 | [`plans/independent_gated_preregistration.json`](../../../../logs/stages/stage-1/projected_residual/plans/independent_gated_preregistration.json) | comparisons P and R, the decision rule |
 | [`independent_gated_validation.json`](../../../../configs/stages/stage-1/projected_residual/independent_gated_validation.json), [`independent_gated_validation.py`](../../../../scripts/stages/stage-1/projected_residual/independent_gated_validation.py), [`igv_launch.py`](../../../../scripts/stages/stage-1/projected_residual/igv_launch.py) | the engineering validation, its thresholds, its launcher |
 | [`recovery_driver.py`](../../../../scripts/stages/stage-1/projected_residual/recovery_driver.py) | both arms' formal units on H1-PA's unit driver |
-| [`logs/budget/applications/research_ab_2026-10-28/`](../../../../logs/budget/applications/research_ab_2026-10-28/) | the phase application and its forecast |
+| [`logs/budget/applications/research_ab_2026-10-28/`](../../../../logs/stages/stage-2/teacher_modes/budget/applications/research_ab_2026-10-28/) | the phase application and its forecast |
 
 ---
 

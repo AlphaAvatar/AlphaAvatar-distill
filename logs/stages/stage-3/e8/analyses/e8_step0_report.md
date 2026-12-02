@@ -77,7 +77,7 @@ Both initializations measured **on one device, by one evaluator, in one
 environment** (L40S, bf16, transformers 5.13.1, torch 2.11.0+cu128), each record
 hash-bound to its own checkpoint. The control was **remeasured**, not inherited —
 its historical 11.7482 came from a different reader path and is not comparable
-(see [`decisions.md`](../../../../budget/decisions.md), 2026-08-10).
+(see [`decisions.md`](../../../../budget.md), 2026-08-10).
 
 | series · metric | contribution | positional | Δ |
 | --- | ---: | ---: | ---: |

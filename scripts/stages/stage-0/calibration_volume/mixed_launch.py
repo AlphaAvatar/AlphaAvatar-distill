@@ -576,7 +576,7 @@ def read_back_top1(store: Path, repo_root: Path = REPO_ROOT, token: str | None =
         and v["config_matched"] is not False
     rec = {"schema": "aadistill.stage2.reasoning_data.initialization_materialization/v1",
            "written_utc": _now(), "study_id": man["study_id"],
-           "decision": "logs/budget/approvals/mixed_calibration_grant.json (MC1: the committed Top-1 of the "
+           "decision": "logs/stages/stage-0/calibration_volume/budget/approvals/mixed_calibration_grant.json (MC1: the committed Top-1 of the "
                        "single-profile D1 full search on calib.s0m_mix_2x@v2)",
            "method_identity": {"baseline": "stage1_init.d1_target_aware.scored_v1@v1",
                                "search_run_id": man["search_run_id"], "search_config_hash": man["search_config_hash"],

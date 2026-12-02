@@ -2,7 +2,7 @@
 """H1's budget position: the records, the provider, and every unexplained dollar. $0.
 
     PYTHONPATH=src:scripts .venv/bin/python -m stages.reasoning_data.budget_position \
-        --snapshot logs/budget/provider/runpod_billing_<stamp>.json
+        --snapshot logs/stages/stage-<n>/<experiment>/budget/provider/runpod_billing_<stamp>.json
 
 Reads a COMMITTED read-only provider snapshot (`provider_billing.py fetch`) and
 the derived project books (`derive_budget.py`), then attributes every billed pod

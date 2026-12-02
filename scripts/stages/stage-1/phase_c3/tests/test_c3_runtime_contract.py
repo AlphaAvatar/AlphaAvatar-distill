@@ -284,7 +284,7 @@ def test_the_launcher_plan_hash_is_what_the_authorization_bound(registered):
     """
     import importlib.util
 
-    auth_path = REPO / "logs/budget/approvals/autoinit_c3_authorization.json"
+    auth_path = REPO / "logs/stages/stage-1/phase_c3/budget/approvals/autoinit_c3_authorization.json"
     if not auth_path.is_file():
         pytest.skip("no C3 authorization has been issued in this checkout")
     sys.path.insert(0, str(REPO / "scripts/pod"))
@@ -583,7 +583,7 @@ def test_the_driver_validates_the_hash_the_authorization_actually_binds(register
     """
     import importlib.util
 
-    auth_path = REPO / "logs/budget/approvals/autoinit_c3_authorization.json"
+    auth_path = REPO / "logs/stages/stage-1/phase_c3/budget/approvals/autoinit_c3_authorization.json"
     src = DRIVER.read_text()
     assert "self.auth.require_plan(CS.C3SessionContract().contract_hash)" in src, (
         "the driver validates something other than the session contract hash")
@@ -622,7 +622,7 @@ def test_every_identity_the_driver_asserts_is_one_the_authorization_binds(regist
     So this asks the artifact what it binds and the driver what it asserts,
     rather than trusting either in isolation.
     """
-    auth_path = REPO / "logs/budget/approvals/autoinit_c3_authorization.json"
+    auth_path = REPO / "logs/stages/stage-1/phase_c3/budget/approvals/autoinit_c3_authorization.json"
     src = DRIVER.read_text()
 
     assert "self.auth.require_plan(CS.C3SessionContract().contract_hash)" in src

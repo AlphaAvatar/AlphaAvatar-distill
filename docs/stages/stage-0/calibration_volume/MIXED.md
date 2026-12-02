@@ -427,7 +427,7 @@ Owner:
   4× cost is in it.
 
 **Project position, from the provider's billing**
-([snapshot 2026-10-26T09:28Z](../../../../logs/budget/provider/runpod_billing_2026-10-26T0928Z.json),
+([snapshot 2026-10-26T09:28Z](../../../../logs/stages/stage-0/calibration_volume/budget/provider/runpod_billing_2026-10-26T0928Z.json),
 read-only):
 
 | | USD |
@@ -700,7 +700,7 @@ Whether to run 4× or anything else is the maintainer's decision.
 ## Storage (2026-11-14, appended)
 
 The text above is unchanged. The volume `am5m373kuq` was deleted on 2026-11-14 by the maintainer's decision
-(`logs/budget/decisions.md :: All three volumes retired; necessary checkpoints kept on the dev box only`). The final
+(`logs/maintenance/decisions.md :: All three volumes retired; necessary checkpoints kept on the dev box only`). The final
 weights on it went with it, and their role as declared anchors ended with that decision. Every unit's evaluation
 evidence stays where this report says it is; `logs/stages/stage-2/reasoning_data/storage/h1pa_volume_am5m373kuq.json ::
 retirement` lists what went and what stayed.

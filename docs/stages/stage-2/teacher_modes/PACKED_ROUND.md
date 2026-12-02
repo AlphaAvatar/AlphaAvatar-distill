@@ -95,7 +95,7 @@
 | [`audit/schema_arguments_options.json`](../../../../logs/stages/stage-2/teacher_modes/audit/schema_arguments_options.json) | option 1 (call-only gold episodes) against option 2 (WorkBench): volume per split, reach, verification, protocol impact, cost (`schema_arguments_audit.py`) |
 | [`audit/single_step_supply_audit.json`](../../../../logs/stages/stage-2/teacher_modes/audit/single_step_supply_audit.json) | the single-step implementation's dry pool (schema v4) against v3: every earlier task's admission, split and order; `schema_arguments` supply per split and shape; the plan's `schema_arguments` cells; reach at the priors (`schema_arguments_audit.py --supply-pool`) |
 | [`audit/a2_recovery_audit.json`](../../../../logs/stages/stage-2/teacher_modes/audit/a2_recovery_audit.json) | A2-6cat's one selected task outside A2's pack, recovered from the frozen records, with the counts it completes (`packed_packs.py --recovery-audit`) |
-| [`budget/applications/research_a_tool_pilot_2026-11-04/application.json`](../../../../logs/budget/applications/research_a_tool_pilot_2026-11-04/application.json) | the proposed L40S tool pilot: sample, measurements, price, hard cap, stop conditions; authorizes nothing (`tool_generation_plan.py --pilot-application`) |
+| [`budget/applications/research_a_tool_pilot_2026-11-04/application.json`](../../../../logs/stages/stage-2/teacher_modes/budget/applications/research_a_tool_pilot_2026-11-04/application.json) | the proposed L40S tool pilot: sample, measurements, price, hard cap, stop conditions; authorizes nothing (`tool_generation_plan.py --pilot-application`) |
 | [`plans/tool_pilot_plan.json`](../../../../logs/stages/stage-2/teacher_modes/plans/tool_pilot_plan.json) | the pilot's frozen cells: exact task ids per mode and cell, every task's sha256, the task file's sha256, the pool, protocol, design and plan cells it binds (`tool_pilot.py build`) |
 | [`audit/tool_pilot_source_admission.json`](../../../../logs/stages/stage-2/teacher_modes/audit/tool_pilot_source_admission.json) | Toucan SFT and Pivot Conversational admitted for the pilot's measurement only; SIGNED 2026-11-04 by the maintainer's written decision (`tool_pilot.py admission`) |
 | [`audit/l40s_generation_scope.json`](../../../../logs/stages/stage-2/teacher_modes/audit/l40s_generation_scope.json) | the L40S check's identity files at its session commit (reproducing `848f6508…`), the engine its generation ran and the measurement, read by the generation-scoped gate (`l40s_check.py generation-scope`) |
@@ -687,7 +687,7 @@ of $58.46. That is more than the $30.05 left.
 
 **The L40S pilot** (design accepted in principle in the review of `2468c1aa`; AUTHORIZED 2026-11-04 as option B: one
 L40S, 55 driver minutes, new-cost hard cap $2.50, measurement only;
-[`application.json`](../../../../logs/budget/applications/research_a_tool_pilot_2026-11-04/application.json), written
+[`application.json`](../../../../logs/stages/stage-2/teacher_modes/budget/applications/research_a_tool_pilot_2026-11-04/application.json), written
 by `tool_pilot.py application --live-position`).
 - **Frozen cells** ([`plans/tool_pilot_plan.json`](../../../../logs/stages/stage-2/teacher_modes/plans/tool_pilot_plan.json),
   `tool_pilot.py build`): the plan's pilot sample -- per mode, the first 24 full episodes of every training category,
@@ -869,7 +869,7 @@ by `tool_pilot.py application --live-position`).
   requires a `tool_pilot` block in the study grant -- approving exactly `tool_pilot measurement only`, granted by the
   maintainer with a decision and a date, naming the frozen plan and task file by sha256, the source admission, the
   cap, the L40S, `am5m373kuq` and the ceiling it was written under (still the grant's). The exact amendment is drafted,
-  not applied ([`grant_amendment_proposal.json`](../../../../logs/budget/applications/research_a_tool_pilot_2026-11-04/grant_amendment_proposal.json)):
+  not applied ([`grant_amendment_proposal.json`](../../../../logs/stages/stage-2/teacher_modes/budget/applications/research_a_tool_pilot_2026-11-04/grant_amendment_proposal.json)):
   the block (decision and date left to the maintainer), `session_hard_caps_usd.tool_pilot = 2.50`, and appends to the
   scope, the amendments and `authorizes`; the ceiling ($79.5289), the per-session cap, the $868 project cap, the card
   list, `never`, the A1 kinds' caps and `phase_a1` unchanged.
@@ -951,7 +951,7 @@ by `tool_pilot.py application --live-position`).
       needs the plan rebuilt with these measured strata, so it is left to the maintainer's choice of composition.
     - Records: `runs/a_tool_generation_t2507_20261104_195411/evidence/generation_summary.json`; the device admission
       and session record inside the secured archive (`artifacts/.../tool_generation_sessions/`, sha256 `7cdb61f3`).
-    - Provider posting (`logs/budget/provider/runpod_posting_t2507_2026-11-04T2100Z.json`): attempt 1 is posted at
+    - Provider posting (`logs/stages/stage-2/teacher_modes/budget/provider/runpod_posting_t2507_2026-11-04T2100Z.json`): attempt 1 is posted at
       $0.1417. Attempt 2 was only partly posted at fetch time; the ledger keeps the estimates.
 
 - **The review of `f06ccd4` (2026-11-05): cross-plan reuse, common support registered, the Thinking-2507 top-up
@@ -1073,7 +1073,7 @@ packed search runs unless it is requested. The review of `f06ccd4` (2026-11-05) 
 conditionally), the Thinking-2507 top-up and the hybrid generation; all four are done (section 8).
 
 0. **The registered composition restored: design R1** (section 11; application
-   `logs/budget/applications/research_a_schema_restoration_2026-11-05/application.json`). One package: admit
+   `logs/stages/stage-2/teacher_modes/budget/applications/research_a_schema_restoration_2026-11-05/application.json`). One package: admit
    `schema_synth@v1` as a task source of the extension `tool_pool@v1+schema_synth@v1`, register
    `six_category_schema_restored@v1` (A1/A2/C1-6cat-sr), and two generation caps (hybrid $6.16, Thinking-2507 $2.31).
    R2 (the non-thinking cell only, cap $4.96) is priced and not recommended.
@@ -1124,7 +1124,7 @@ The assertion, the identity comparison and the 1e-9 tolerance are unchanged. Reg
 ## 11. The registered composition restored, and what packing really costs (2026-11-05)
 
 The maintainer's brief "原始数据配比恢复、Packed Forward 效率审查与 Full Search 前置准备". Nothing was generated,
-searched, trained or evaluated; no pod. The decision record is `logs/budget/decisions.md` 2026-11-05.
+searched, trained or evaluated; no pod. The decision record is `logs/stages/stage-2/teacher_modes/budget/decisions.md` 2026-11-05.
 
 **schema_arguments supply, per teacher** (`audit/schema_arguments_supply_v3.json`, from the six import records and the
 admitted documents):
@@ -1183,7 +1183,7 @@ mounted and `am5m373kuq` holds 55 GB, so a new volume belongs to the search's bu
 
 ## 12. R1 approved: the registered composition's generation (2026-11-05)
 
-The maintainer's R1 approval. The decision record is `logs/budget/decisions.md` 2026-11-05 ("R1 approved").
+The maintainer's R1 approval. The decision record is `logs/stages/stage-2/teacher_modes/budget/decisions.md` 2026-11-05 ("R1 approved").
 
 **The source, final.** Training instances 160 -> 220 per domain (5,070 instances, every earlier one byte for byte).
 An independent semantic review (`audit/schema_synth_v1_semantic_review.json`) re-derived every gold from the request
@@ -1222,11 +1222,11 @@ lineage's 95% reach bound, since each needed about one more session.
 Every arm passes its registered proportions; the whole-episode overshoot is in the record. `state_eval_hybrid@v3` is
 FROZEN (`audit/state_eval_hybrid_v3_freeze.json`: 1,366 items, every category and source group met; H-N schema_arguments
 Pivot 1,038 + schema_synth 847); `@v2-lc1` unchanged. The Full Search's application:
-`logs/budget/applications/research_a_packed_full_search_2026-11-05/`.
+`logs/stages/stage-2/teacher_modes/budget/applications/research_a_packed_full_search_2026-11-05/`.
 
 ## 13. The packed Full Search authorized (2026-11-05)
 
-The maintainer's "Packed Full Search 正式授权" (decision record: `logs/budget/decisions.md` 2026-11-05, "Packed Full
+The maintainer's "Packed Full Search 正式授权" (decision record: `logs/stages/stage-2/teacher_modes/budget/decisions.md` 2026-11-05, "Packed Full
 Search authorized").
 
 **Inputs.** `packed_round_design.json :: full_search.formal_inputs` is `v3`: the frozen calibration v2 profiles and
@@ -1314,7 +1314,7 @@ search's evidence (off-volume: the evidence archive, the Top-1's relay copy). St
 against an estimated 65-76 GB of room; no deletion is needed or proposed. The relay takes the packs (0.37 GiB) but
 not six copies of the trained weights.
 
-**The request** ([`application.json`](../../../../logs/budget/applications/research_a_stage3_sr_2026-11-07/application.json)):
+**The request** ([`application.json`](../../../../logs/stages/stage-2/teacher_modes/budget/applications/research_a_stage3_sr_2026-11-07/application.json)):
 the three kinds' caps, the A-TM ceiling $135.25 -> $158.38, the project cap $930 -> $989, Research A's cumulative cap
 $211.25 -> $258.04, the volume's reserve extended by $13.34, and a provider top-up of at least $35 ($50 recommended).
 
@@ -1516,7 +1516,7 @@ Each needs its own controlled experiment; none is run.
 The maintainer added one arm ("Research A 新增 Hybrid Mixed Stage 3 与 Checkpoint 精简"): the hybrid's thinking and
 non-thinking documents trained together, a fresh student from the packed search's Top-1, each checkpoint evaluated in
 both modes. Everything below ran at $0 on the dev box; nothing trains before the maintainer's one-use authorization
-([`applications/research_a_mix_2026-11-09/application.json`](../../../../logs/budget/applications/research_a_mix_2026-11-09/application.json)).
+([`applications/research_a_mix_2026-11-09/application.json`](../../../../logs/stages/stage-2/teacher_modes/budget/applications/research_a_mix_2026-11-09/application.json)).
 
 **Data** ([`audit/mixed_6cat_sr_freeze.json`](../../../../logs/stages/stage-2/teacher_modes/audit/mixed_6cat_sr_freeze.json),
 `mixed_packs.py`). A1-6cat-sr's and A2-6cat-sr's admitted documents are read from their frozen `data_documents.npz`
@@ -1621,7 +1621,7 @@ cumulative, first attempt $40.31) and the `stage3_mix` block; `stage3_sr` is clo
   ([`storage/stage3_cpu_backup_probe.json`](../../../../logs/stages/stage-2/teacher_modes/storage/stage3_cpu_backup_probe.json)).
   The backup stays on the L40S session's polls.
 - **Launch.** It waits until the live provider balance covers the session's hard cap
-  (`logs/budget/decisions.md`, 2026-11-09, third entry).
+  (`logs/stages/stage-2/teacher_modes/budget/decisions.md`, 2026-11-09, third entry).
 
 ## 19. A-MIX-6cat-sr COMPLETE: two seeds trained, each evaluated in both modes (2026-11-10)
 
@@ -1692,7 +1692,7 @@ and is not generalization.
 validation CE 0.749 / 0.746 and KD 0.613 / 0.608; 8.98 h of training per seed; evaluations 3,992 / 4,005 s (thinking)
 and 1,153 / 1,390 s (non-thinking). Cost **$23.4143** all-in (GPU $22.9813, container disk $0.4329, 1,265 min at
 $1.09/h) of the first attempt's $40.31 and the kind's cumulative $45.17; expected $23.70. Provider billing at
-2026-11-10T17:27Z (`logs/budget/provider/runpod_billing_v2_2026-11-10T1727Z.json`) shows $22.37 for the pod, the last
+2026-11-10T17:27Z (`logs/stages/stage-2/teacher_modes/budget/provider/runpod_billing_v2_2026-11-10T1727Z.json`) shows $22.37 for the pod, the last
 hour not yet billed; live balance $43.13.
 
 **Persistence.** Final weights and the last save point of both units on `thprcgh7s9`. All eight Stage-3 students'
@@ -1767,8 +1767,8 @@ and descriptive comparison stands; nothing was regenerated, rescored or retraine
 are unchanged; a closeout for a kind without a verdict writes `null` with a note (section 20).
 
 **The grants are closed as studies.** A-TM
-([`teacher_modes_token_matched_grant.json`](../../../../logs/budget/approvals/teacher_modes_token_matched_grant.json))
-and A-E ([`teacher_modes_engineering_grant.json`](../../../../logs/budget/approvals/teacher_modes_engineering_grant.json))
+([`teacher_modes_token_matched_grant.json`](../../../../logs/stages/stage-2/teacher_modes/budget/approvals/teacher_modes_token_matched_grant.json))
+and A-E ([`teacher_modes_engineering_grant.json`](../../../../logs/stages/stage-2/teacher_modes/budget/approvals/teacher_modes_engineering_grant.json))
 each end with a `closed` block: the decision, its UTC time and source, the spend (A-TM by kind), the remainder that
 lapses (A-TM $21.7557 of $161.1023, A-E $2.7911 of $3.50: not carried forward, refunded or transferred), and the
 commit and sha256 of the grant before the closure. Everything above the block is unchanged, `status: granted`
@@ -1905,7 +1905,7 @@ PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python -m stages.teacher
 ## Storage after Research A (2026-11-14, appended)
 
 The text above is unchanged; this records where things are now. By the maintainer's decision of 2026-11-14
-(`logs/budget/decisions.md :: All three volumes retired; necessary checkpoints kept on the dev box only`), the volumes
+(`logs/maintenance/decisions.md :: All three volumes retired; necessary checkpoints kept on the dev box only`), the volumes
 `thprcgh7s9`, `4rhubprswo` and `am5m373kuq` were deleted, with the provider's confirmation. Each storage record carries
 a `retirement` block saying what went and what stayed. The eight Stage-3 students' final weights were retired from the
 dev box under AGENTS.md 2.5 (tombstones `devbox_20261114_stage3_sr_*`); their receipts, configs and evaluation evidence

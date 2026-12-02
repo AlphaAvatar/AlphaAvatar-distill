@@ -62,7 +62,7 @@ from shared.pod.autoinit_science_inputs import (  # noqa: E402
 
 STATUS = f"{WS}/autoinit_measurement.status"
 RUN_LOG = f"{WS}/autoinit_measurement_run.log"
-AUTH_PATH = "logs/budget/approvals/autoinit_measurement_authorization.json"
+AUTH_PATH = "logs/stages/stage-1/measurement/budget/approvals/autoinit_measurement_authorization.json"
 #: The two frozen assets the SHARED SETUP verifies, not the ones this session
 #: reads. It reads neither: the measurement needs only the calibration and the
 #: teacher, both from the relay. But `autoinit_preflight_setup.sh` runs

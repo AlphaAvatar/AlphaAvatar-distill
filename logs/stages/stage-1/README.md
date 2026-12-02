@@ -144,11 +144,11 @@ copied here.
 
 ## Decisions
 
-* logs/budget/decisions.md -- 2026-10-27: the next research programme (Research A and B) opened at $0
-* logs/budget/decisions.md -- 2026-11-13: RI-S1 opened; 2026-11-14: RI-S1 complete; 2026-11-14: volumes retired, checkpoints on the dev box only; 2026-11-14: RI-S1 closed; 2026-11-14: review fixes (teacher prompt check, tombstones, A-MIX relay copy, the next round's layer-merging plan); 2026-11-14: third review (M-act, literature, decision rule, retirement tool, 24 relay weights retired, RI-LM1 prepared); 2026-11-15: fourth review (Holm over both registered comparisons, per-candidate durability, capability sealing, reuse by identity, centered Pearson moments, candidates kept as D + delta); 2026-11-15: RI-LM1 granted, executed, closed (both merges WORSE than deletion; relay deltas retired)
-* logs/budget/decisions.md -- 2026-11-17: TPI1 prepared at $0 (first experiment of the new round); 2026-11-17: granted; 2026-11-17: training session lost to the provider, resumed; 2026-11-18: COMPLETE and closed (primary NOT_DISTINGUISHED; relay weight copies retired); 2026-11-18: A becomes the research's default baseline (driver repairs and the protocol re-check, $0)
-* logs/budget/decisions.md -- 2026-11-18: A becomes the research's default baseline
-* logs/budget/decisions.md -- 2026-11-19: SOB1's protocol fixed; dev-box checkpoint retirement
+* logs/stages/stage-2/teacher_modes/budget/decisions.md -- 2026-10-27: the next research programme (Research A and B) opened at $0
+* logs/stages/stage-1/reasoning_inheritance/budget/decisions.md -- 2026-11-13: RI-S1 opened; 2026-11-14: RI-S1 complete; 2026-11-14: volumes retired, checkpoints on the dev box only; 2026-11-14: RI-S1 closed; 2026-11-14: review fixes (teacher prompt check, tombstones, A-MIX relay copy, the next round's layer-merging plan); 2026-11-14: third review (M-act, literature, decision rule, retirement tool, 24 relay weights retired, RI-LM1 prepared); 2026-11-15: fourth review (Holm over both registered comparisons, per-candidate durability, capability sealing, reuse by identity, centered Pearson moments, candidates kept as D + delta); 2026-11-15: RI-LM1 granted, executed, closed (both merges WORSE than deletion; relay deltas retired)
+* logs/stages/stage-1/teacher_parent_initialization/budget/decisions.md -- 2026-11-17: TPI1 prepared at $0 (first experiment of the new round); 2026-11-17: granted; 2026-11-17: training session lost to the provider, resumed; 2026-11-18: COMPLETE and closed (primary NOT_DISTINGUISHED; relay weight copies retired); 2026-11-18: A becomes the research's default baseline (driver repairs and the protocol re-check, $0)
+* logs/stages/stage-1/teacher_parent_initialization/budget/decisions.md -- 2026-11-18: A becomes the research's default baseline
+* logs/stages/stage-1/single_operator_budget/budget/decisions.md -- 2026-11-19: SOB1's protocol fixed; dev-box checkpoint retirement
 * the maintainer's brief of 2026-11-26 (DMR1: three variants; variant 1 first, after review)
 * the maintainer's brief of 2026-11-28 (v1-new registered beside V1; one seed per condition)
 * the maintainer's brief of 2026-11-26 (DMR1: variants 2 and 3 prepared, not authorized)
@@ -160,5 +160,5 @@ copied here.
 **Complete for the canonical recipe; the operator search is the open work.** `qwen3_0p6b_init_v0` exists and is pinned. Phase A ended `unresolved_equivalence` with no winner; Phase B resolved one, but by a margin its own record puts at about 3.6% of a single correct answer, and its winner is not distinguishable from Phase A's leader. Phase C1 — the ATTENTION isolation that would give the first operator-level causal claim — is authorized and has never been executed. The figures are in `logs/state/experiment_index.md`, which owns them.
 
 Money, authorizations and what is running right now are not
-here: they belong to [`../../budget/`](../../budget/) and
+here: they belong to each experiment's `budget/` (index: [`../../budget.md`](../../budget.md)) and
 [`../../state/`](../../state/).

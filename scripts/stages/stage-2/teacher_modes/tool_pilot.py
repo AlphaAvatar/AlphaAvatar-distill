@@ -617,7 +617,7 @@ def turn_telemetry(records: dict[str, dict]) -> dict:
 
 # --- the grant: envelope and the pilot-only amendment -----------------------------------------------------------------
 
-AMENDMENT = REPO / "logs/budget/applications/research_a_tool_pilot_2026-11-04/grant_amendment_proposal.json"
+AMENDMENT = REPO / "logs/stages/stage-2/teacher_modes/budget/applications/research_a_tool_pilot_2026-11-04/grant_amendment_proposal.json"
 
 
 def envelope_reconciliation() -> dict:
@@ -714,7 +714,7 @@ def grant_amendment(plan_path: Path = PLAN) -> dict:
 
 # --- the application -------------------------------------------------------------------------------------------------
 
-APPLICATION = REPO / "logs/budget/applications/research_a_tool_pilot_2026-11-04/application.json"
+APPLICATION = REPO / "logs/stages/stage-2/teacher_modes/budget/applications/research_a_tool_pilot_2026-11-04/application.json"
 #: the maintainer's 2026-11-04 amendment of the grant's tool_pilot block (`pilot_grant_problems` requires it): the
 #: placement above in place of am5m373kuq in EUR-IS-2, and the kind cap made cumulative over every attempt
 PLACEMENT_AMENDMENT = {
@@ -815,7 +815,7 @@ def application(plan_path: Path = PLAN, admission_path: Path = ADMISSION, *, pos
                     f"{APPROVAL!r}, the decision quoted, the date, and the plan sha256, task file sha256 and task count "
                     "copied from the record; issue and the pod refuse anything less (admission_problems)"},
             {"step": "the maintainer writes the pilot-only grant amendment", "who": "maintainer",
-             "how": f"{_rel(AMENDMENT)} into logs/budget/approvals/teacher_modes_token_matched_grant.json: "
+             "how": f"{_rel(AMENDMENT)} into logs/stages/stage-2/teacher_modes/budget/approvals/teacher_modes_token_matched_grant.json: "
                     f"session_hard_caps_usd.tool_pilot = {CAP_OPTIONS['B'][0]:.2f} and the tool_pilot block (decision, "
                     "date filled) with the scope, amendments and authorizes appends; issue refuses a cap without the "
                     "block (pilot_grant_problems)"},

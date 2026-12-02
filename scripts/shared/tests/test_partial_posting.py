@@ -32,7 +32,8 @@ def _repo(tmp_path: Path) -> Path:
     (root / MG.GRANT).parent.mkdir(parents=True)
     shutil.copy(REPO / MG.GRANT, root / MG.GRANT)
     #: the newest grant states the project cap the shared position reads (derive_budget.latest_project_cap)
-    (root / "logs/budget/approvals/t_grant.json").write_text(json.dumps({
+    (root / "logs/stages/stage-x/t/budget/approvals").mkdir(parents=True)
+    (root / "logs/stages/stage-x/t/budget/approvals/t_grant.json").write_text(json.dumps({
         "study": "T", "status": "granted", "ceiling_usd": 50.0, "per_session_hard_cap_usd": 50.0,
         "project_cumulative_cap_usd": CAP, "gpu": "NVIDIA L40S", "max_price_usd_per_hour": 1.11,
         "granted_by": "test", "decision": "test", "granted_utc": "2099-01-01T00:00:00Z"}))
@@ -101,7 +102,7 @@ def test_a_partly_posted_session_makes_the_next_issue_refuse_when_the_cap_is_sho
     remaining = round(CAP - (1114.6477 + RECORDED), 4)
     request = round(remaining + 0.5, 2)                                  #: between the two
     assert remaining < request <= old_rule_remaining
-    study = SE.Study(key="T", plan_id="t", logs=Path("logs/stages/stage-x/t"), grant=Path("logs/budget/approvals/t_grant.json"),
+    study = SE.Study(key="T", plan_id="t", logs=Path("logs/stages/stage-x/t"), grant=Path("logs/stages/stage-x/t/budget/approvals/t_grant.json"),
                      proposal=Path("logs/stages/stage-x/t/plans/proposal.json"), identity_files=(), scripts=(),
                      wire_schema="aadistill.t.authorization/v1")
     with pytest.raises(AuthorizationError, match="does not fit") as e:

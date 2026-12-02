@@ -10,7 +10,7 @@ reviewer's.
 
 Sources: [`autoinit_pilot_proposal.md`](../phase_a/analyses/autoinit_pilot_proposal.md) §4, §5, §6, §9;
 [`../docs/AUTOINIT_REFERENCE.md`](../../../../docs/stages/stage-1/AUTOINIT_REFERENCE.md) §9.4;
-[`decisions.md`](../../../budget/decisions.md) 2026-08-12 Decision (1), (7), (8);
+[`decisions.md`](../../../budget.md) 2026-08-12 Decision (1), (7), (8);
 [`autoinit_v1_search_space.json`](../../../shared/analyses/autoinit_v1_search_space.json);
 `src/aadistill/autoinit/calibration.py`.
 

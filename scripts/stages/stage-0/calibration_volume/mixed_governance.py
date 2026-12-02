@@ -66,7 +66,7 @@ from stages.calibration_volume import governance as G
 
 REPO = G.REPO
 EXPERIMENT_LOGS = G.EXPERIMENT_LOGS
-GRANT = Path("logs/budget/approvals/mixed_calibration_grant.json")
+GRANT = Path("logs/stages/stage-0/calibration_volume/budget/approvals/mixed_calibration_grant.json")
 SEARCH_PLAN = "mixed_search"
 RECOVERY_STUDY = Path("configs/stages/stage-0/calibration_volume/mixed_recovery.json")
 PREREG = EXPERIMENT_LOGS / "plans/mixed_preregistration.json"

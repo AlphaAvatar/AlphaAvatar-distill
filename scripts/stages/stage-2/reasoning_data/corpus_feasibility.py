@@ -366,8 +366,9 @@ def topup_application(*, rows: dict, sess: dict, speed: float, limit: int, propo
     session: setup and teardown as measured, two passes each with the slowest
     measured engine start and the longest possible candidate at the decode
     speed bound; P1's hard-cap rule (1.5 x expected + closeout reserve)."""
-    grant = A.read_json(A.REPO / "logs/budget/approvals/h1_p1_generation_grant.json")
-    snap = sorted((A.REPO / "logs/budget/provider").glob("runpod_billing_*.json"))[-1]
+    grant = A.read_json(A.REPO / "logs/stages/stage-2/reasoning_data/budget/approvals/h1_p1_generation_grant.json")
+    from shared import budget_records as BR
+    snap = sorted((q for q in BR.provider_snapshots(A.REPO) if q.name.startswith("runpod_billing_")), key=lambda q: q.name)[-1]
     billed = provider_billed(snap)
     per_pass_s = limit / speed
     engine_s = max(sess["engine_start_seconds_by_pass"] or [180.0])
@@ -408,7 +409,7 @@ def topup_application(*, rows: dict, sess: dict, speed: float, limit: int, propo
         "budget": {"provider_snapshot": {"path": SP.repo_path(snap), "sha256": A.sha256_file(snap)},
                    "provider_billed_total_usd": billed,
                    "project_cumulative_cap_usd": cap,
-                   "cap_source": "logs/budget/approvals/h1_p1_generation_grant.json (absolute; never raised by a snapshot)",
+                   "cap_source": "logs/stages/stage-2/reasoning_data/budget/approvals/h1_p1_generation_grant.json (absolute; never raised by a snapshot)",
                    "headroom_usd": round(cap - billed, 2),
                    "after_hard_cap_usd": round(billed + hard, 2),
                    "fits_under_the_existing_cap": billed + hard <= cap,

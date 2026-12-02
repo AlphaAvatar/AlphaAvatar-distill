@@ -109,7 +109,7 @@ class TestTheAttemptCountIsOneNumber:
         was refused at $0 and made a second. Requiring one would have forced the
         true count out of the documentation to keep a test green.
         """
-        ledger = (REPO / "logs/budget/ledger.md").read_text()
+        ledger = (REPO / "logs/stages/stage-1/phase_c1/budget/ledger.md").read_text()   #: C1's entries since the split
         missing = [n for n in self.FREE_LABELS
                    if not re.search(rf"C1 attempt {n}[^|]*\|\s*`?\$0\.0000",
                                     ledger)]

@@ -8,7 +8,7 @@
 `shared.study_engineering` is the mechanism; this module is the instance. RI-S1 is CLOSED and its unspent allowance
 lapsed: this study has its own proposal (``logs/stages/stage-1/reasoning_inheritance/plans/layer_merge_proposal.json``,
 ``status: proposed``) and, only once the maintainer grants it, its own grant
-(``logs/budget/approvals/stage1_layer_merge_grant.json``). Its envelope counts only its own runs (`SE.spent` filters by
+(``logs/stages/stage-1/reasoning_inheritance/budget/approvals/stage1_layer_merge_grant.json``). Its envelope counts only its own runs (`SE.spent` filters by
 plan id). Dollar amounts live in the proposal / grant, never here.
 
 Beyond the mechanism's gates, two of this round's own, both read at $0 before the create:
@@ -64,7 +64,7 @@ def relay_object_sizes(design: dict | None = None) -> list[int]:
 
 STUDY = SE.Study(
     key="RI-LM1", plan_id="stage1.reasoning_inheritance.layer_merge", logs=LOGS,
-    grant=Path("logs/budget/approvals/stage1_layer_merge_grant.json"),
+    grant=Path("logs/stages/stage-1/reasoning_inheritance/budget/approvals/stage1_layer_merge_grant.json"),
     proposal=LOGS / "plans/layer_merge_proposal.json",
     identity_files=(DESIGN, DIGESTS, RIL.DESIGN, RIL.SELECTION),
     scripts=(DRIVER, "scripts/stages/stage-1/reasoning_inheritance/layer_merge.py",

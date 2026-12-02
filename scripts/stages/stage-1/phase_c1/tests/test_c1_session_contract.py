@@ -297,7 +297,7 @@ def test_a_superseded_committed_authorization_cannot_authorize():
     """
     from stages.phase_c1.authorization import C1Authorization, c1_hard_ceiling_usd, c1_harness_digest
 
-    p = REPO / "logs/budget/approvals/autoinit_c1_authorization.json"
+    p = REPO / "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_authorization.json"
     assert p.is_file(), "the authorization record must be retained"
     auth = C1Authorization.load(p)
     assert auth.allows_phase_a is False and auth.allows_beam_search is False

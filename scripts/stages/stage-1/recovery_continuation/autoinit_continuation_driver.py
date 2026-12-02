@@ -108,7 +108,7 @@ class ContinuationDriver:
             "stages": {}}
         AUDIT.mkdir(parents=True, exist_ok=True)
         self.auth = SpendAuthorization.load(
-            REPO / "logs/budget/approvals/autoinit_continuation_authorization.json")
+            REPO / "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_continuation_authorization.json")
         self.auth.require_plan(CONTINUATION_PLAN_V1.plan_hash)
         self.ev["authorization"] = self.auth.as_dict()
 

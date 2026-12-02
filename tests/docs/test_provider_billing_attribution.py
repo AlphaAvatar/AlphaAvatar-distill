@@ -23,9 +23,9 @@ _spec.loader.exec_module(PB)
 
 def _repo(tmp_path: Path) -> Path:
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
-    (tmp_path / "logs/budget/provider").mkdir(parents=True)
+    (tmp_path / "logs/stages/stage-9/x/budget/provider").mkdir(parents=True)
     (tmp_path / "logs/stages/x/closeout").mkdir(parents=True)
-    (tmp_path / "logs/budget/provider/runpod_billing_2026-01-01.json").write_text(
+    (tmp_path / "logs/stages/stage-9/x/budget/provider/runpod_billing_2026-01-01.json").write_text(
         json.dumps({"pods": [{"podId": "podlistedonly"}, {"podId": "podinaledger"}]}))
     (tmp_path / "logs/stages/x/closeout/budget_reconciliation.json").write_text(
         json.dumps({"pods_only_mentioned": ["podlistedonly"]}))

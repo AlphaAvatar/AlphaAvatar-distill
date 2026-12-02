@@ -40,7 +40,7 @@ sys.path.insert(0, str(REPO / "scripts/autoinit"))
 #: The protocol the Stage-3 controls materialized this run's thresholds under.
 STAGE3_HASH = "250f72efbd43b86a475e8dda293b45f07ee61a4d858e147f4a5bd7681c32c2e4"
 STAGE3_PROBE = REPO / "logs/stages/stage-1/phase_a/results/autoinit_stage3_complete/engine_probe.json"
-AUTH = REPO / "logs/budget/approvals/autoinit_phase_a_authorization.json"
+AUTH = REPO / "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_authorization.json"
 
 pytestmark = pytest.mark.skipif(
     not (AUTH.is_file() and STAGE3_PROBE.is_file()

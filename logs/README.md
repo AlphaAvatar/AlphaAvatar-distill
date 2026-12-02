@@ -5,7 +5,7 @@ The project's records. **Stage → Experiment → Run.**
 | I want to know… | read |
 | --- | --- |
 | what is true right now | [`state/`](state/) |
-| what has been spent | [`budget/`](budget/) |
+| what has been spent, and who may spend | [`budget.md`](budget.md) (each experiment's `budget/`) |
 | what each pipeline stage contains | [`stages/`](stages/) |
 | shared infrastructure | [`shared/`](shared/) |
 | looking after the repository itself | [`maintenance/`](maintenance/) |
@@ -20,13 +20,13 @@ logs/
 ├── README.md
 ├── index.json          every run, across every stage
 ├── state/              what is true now
-├── budget/             ledger, decisions, approvals/
+├── budget.md           budget rules and where each experiment's budget/ is (rendered)
 ├── stages/
 │   ├── index.json      which stage each experiment belongs to, and why
 │   └── stage-<id>/
 │       ├── history/    records spanning the stage's experiments
 │       └── <experiment>/
-│           ├── plans/  analyses/  results/  history/  validations/
+│           ├── plans/  analyses/  results/  history/  validations/  budget/
 │           └── runs/<run_id>/{governance,runtime,evidence,artifacts,closeout}/
 ├── shared/             infrastructure owned by no stage
 └── maintenance/        storage/, inventories/, cleanup/, source-relocations/
@@ -117,7 +117,7 @@ old layout — is git's, and is not copied here.
 **One fact, one owner — physically.** A run's result is in its own
 `evidence/`, `artifacts/`, `closeout/`; a cross-run aggregate in the
 experiment's `results/`; engineering evidence in its `validations/`; money in
-`budget/`; current state in `state/`. Never three editable copies.
+the experiment's `budget/` (index: `budget.md`); current state in `state/`. Never three editable copies.
 
 Configuration is **not** here — `configs/` is the source of truth, and a run's
 manifest records the config path and hash it ran under. The same rule keeps a

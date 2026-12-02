@@ -4,7 +4,7 @@
     PYTHONPATH=src python scripts/maintenance/architecture/record_run_index.py --write
 
 The first version of this index counted 77 "runs". It was counting artifact
-roots: `logs/stages/stage-1/phase_c1/runs/attempt9` and `logs/budget/approvals/autoinit_c1_attempt9_grant.json`
+roots: `logs/stages/stage-1/phase_c1/runs/attempt9` and `logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt9_grant.json`
 are one attempt with two surviving components, and the index recorded them as
 two peers. A reader asking "how many C1 attempts have run?" got 19 for a phase
 that has had 9.

@@ -21,7 +21,7 @@ from aadistill.governance.authorization import AuthorizationError
 from shared import project_position as PP
 
 REPO = Path(__file__).resolve().parents[3]
-SNAPSHOT = REPO / "logs/budget/provider/runpod_billing_2026-10-27T1011Z.json"
+SNAPSHOT = REPO / "logs/stages/stage-0/calibration_volume/budget/provider/runpod_billing_2026-10-27T1011Z.json"
 NOW = datetime(2026, 10, 28, 12, 0, tzinfo=timezone.utc)
 
 
@@ -64,7 +64,7 @@ def test_an_unconfirmed_teardown_refuses_whatever_the_bill_and_the_age(tmp_path,
 
 
 def _snapshot(root: Path, pods=(), billed=(("p", 0.5),), known=True) -> Path:
-    d = root / "logs/budget/provider"
+    d = root / "logs/stages/stage-9/x/budget/provider"
     d.mkdir(parents=True, exist_ok=True)
     f = d / "snap.json"
     f.write_text(json.dumps({"fetched_utc": NOW.isoformat(), "account": {
@@ -76,7 +76,7 @@ def _snapshot(root: Path, pods=(), billed=(("p", 0.5),), known=True) -> Path:
 def test_a_reconciliation_confirms_a_teardown_and_is_rechecked_at_every_read(tmp_path):
     _campaign(tmp_path, [_sub("p", 200, confirmed=None), _sub("q", 1, usd=0.25)])
     snap = _snapshot(tmp_path)
-    doc = PP.write_reconciliation(tmp_path, snap, tmp_path / PP.RECONCILIATIONS / "r.json")
+    doc = PP.write_reconciliation(tmp_path, snap, tmp_path / "logs/stages/stage-9/x/budget/reconciliations/r.json")
     assert [r["pod_id"] for r in doc["teardowns"]] == ["p"] and doc["teardowns"][0]["provider_billed_usd"] == 0.5
     out = PP.campaign_subruns(tmp_path, posted={"p": 0.5}, now=NOW)
     assert out["teardown_confirmed_by"] == {"subrun record": 1, "reconciliation": 1}

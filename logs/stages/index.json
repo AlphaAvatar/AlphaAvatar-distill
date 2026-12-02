@@ -406,9 +406,9 @@
     "artifacts/stages/stage-0/ \u2014 the activation cache itself, outside git"
    ],
    "decisions": [
-    "logs/budget/decisions.md \u2014 2026-07-12: Stage 0 caches streaming sufficient statistics, not raw activations",
-    "logs/budget/decisions.md \u2014 2026-08-10: the Stage 0 activation cache was lost; regenerate it and prove the initialization is unchanged",
-    "logs/budget/decisions.md \u2014 2026-08-10: RESOLVED, the Stage 0 / initialization hash gate passed"
+    "logs/stages/stage-0/history/decisions.md \u2014 2026-07-12: Stage 0 caches streaming sufficient statistics, not raw activations",
+    "logs/stages/stage-3/e8/budget/decisions.md \u2014 2026-08-10: the Stage 0 activation cache was lost; regenerate it and prove the initialization is unchanged",
+    "logs/stages/stage-3/e8/budget/decisions.md \u2014 2026-08-10: RESOLVED, the Stage 0 / initialization hash gate passed"
    ],
    "classification_reason": "Pipeline production work, not a study: it collects the teacher signals Stage 1 initializes from. It has configs, a collector, a dataset manifest and an artifact, and no experiment-run logs \u2014 so the stage is represented by a README, and no run, experiment or manifest is invented to fill it.",
    "canonical_scripts": null,
@@ -1123,8 +1123,8 @@
    ],
    "external_material": [],
    "decisions": [
-    "logs/budget/decisions.md -- 2026-10-18: Stage-0 calibration-volume programme started; battery valid, students at floor, root-level pilot; pilot attempt 1 OOM repaired on an 80 GB card; programme terminal; permanent evaluation registry; resolution attempts 1-2 repaired; design amended to one draw per dose, still NOT RUN",
-    "logs/budget/decisions.md -- 2026-10-19: $90 new-spend authority, eval-set-1 frozen, formal study preregistered and run; 2026-10-20: Top-4 extension (+$30, +$6, two sessions at once); 2026-10-21: final closeout at $0"
+    "logs/stages/stage-0/calibration_volume/budget/decisions.md -- 2026-10-18: Stage-0 calibration-volume programme started; battery valid, students at floor, root-level pilot; pilot attempt 1 OOM repaired on an 80 GB card; programme terminal; permanent evaluation registry; resolution attempts 1-2 repaired; design amended to one draw per dose, still NOT RUN",
+    "logs/stages/stage-0/calibration_volume/budget/decisions.md -- 2026-10-19: $90 new-spend authority, eval-set-1 frozen, formal study preregistered and run; 2026-10-20: Top-4 extension (+$30, +$6, two sessions at once); 2026-10-21: final closeout at $0"
    ],
    "classification_reason": "Stage 0 by subject and product: it varies the teacher-signal calibration data a Stage-1 initialization is built from (AGENTS.md 4.2, reasoning-oriented calibration). The Stage-1 search and any Stage-3 probe are its instruments, as Stage-3 probes were for Stage-1 experiments.",
    "canonical_scripts": "scripts/stages/stage-0/calibration_volume",
@@ -1481,7 +1481,7 @@
    ],
    "external_material": [],
    "decisions": [
-    "logs/budget/decisions.md -- 2026-10-27: the next research programme (Research A and B) opened at $0"
+    "logs/stages/stage-2/teacher_modes/budget/decisions.md -- 2026-10-27: the next research programme (Research A and B) opened at $0"
    ],
    "classification_reason": "Stage 1 by subject and product: a student architecture and its structural initialization from teacher activations (AGENTS.md 4.3). Stage-3 recovery and eval-set-1 are its instruments, the rule phase_c1 declares.",
    "canonical_scripts": "scripts/stages/stage-1/projected_residual",
@@ -1564,7 +1564,7 @@
     "~/aad-artifacts/stage1_reasoning_inheritance/ -- D, W, DW (= the packed Top-1), the mapping and the teacher tokenizer, the only copy (MANIFEST.json)"
    ],
    "decisions": [
-    "logs/budget/decisions.md -- 2026-11-13: RI-S1 opened; 2026-11-14: RI-S1 complete; 2026-11-14: volumes retired, checkpoints on the dev box only; 2026-11-14: RI-S1 closed; 2026-11-14: review fixes (teacher prompt check, tombstones, A-MIX relay copy, the next round's layer-merging plan); 2026-11-14: third review (M-act, literature, decision rule, retirement tool, 24 relay weights retired, RI-LM1 prepared); 2026-11-15: fourth review (Holm over both registered comparisons, per-candidate durability, capability sealing, reuse by identity, centered Pearson moments, candidates kept as D + delta); 2026-11-15: RI-LM1 granted, executed, closed (both merges WORSE than deletion; relay deltas retired)"
+    "logs/stages/stage-1/reasoning_inheritance/budget/decisions.md -- 2026-11-13: RI-S1 opened; 2026-11-14: RI-S1 complete; 2026-11-14: volumes retired, checkpoints on the dev box only; 2026-11-14: RI-S1 closed; 2026-11-14: review fixes (teacher prompt check, tombstones, A-MIX relay copy, the next round's layer-merging plan); 2026-11-14: third review (M-act, literature, decision rule, retirement tool, 24 relay weights retired, RI-LM1 prepared); 2026-11-15: fourth review (Holm over both registered comparisons, per-candidate durability, capability sealing, reuse by identity, centered Pearson moments, candidates kept as D + delta); 2026-11-15: RI-LM1 granted, executed, closed (both merges WORSE than deletion; relay deltas retired)"
    ],
    "classification_reason": "Stage 1 by subject: what the structural initialization of the packed search's Top-1 keeps of the teacher before any training (AGENTS.md 4.3); eval-set-1 and the state suite are its instruments.",
    "canonical_scripts": "scripts/stages/stage-1/reasoning_inheritance",
@@ -1634,7 +1634,7 @@
     "~/aad-artifacts/stage1_teacher_parent_init/ -- A's init, mapping, statistics, both finals (the only copy of the weights) and the training session's evidence archive (also on the private relay)"
    ],
    "decisions": [
-    "logs/budget/decisions.md -- 2026-11-17: TPI1 prepared at $0 (first experiment of the new round); 2026-11-17: granted; 2026-11-17: training session lost to the provider, resumed; 2026-11-18: COMPLETE and closed (primary NOT_DISTINGUISHED; relay weight copies retired); 2026-11-18: A becomes the research's default baseline (driver repairs and the protocol re-check, $0)"
+    "logs/stages/stage-1/teacher_parent_initialization/budget/decisions.md -- 2026-11-17: TPI1 prepared at $0 (first experiment of the new round); 2026-11-17: granted; 2026-11-17: training session lost to the provider, resumed; 2026-11-18: COMPLETE and closed (primary NOT_DISTINGUISHED; relay weight copies retired); 2026-11-18: A becomes the research's default baseline (driver repairs and the protocol re-check, $0)"
    ],
    "classification_reason": "Stage 1 by subject: the structural initialization method (which parent each operator selects on, and the PCA's points) is what is compared (AGENTS.md 4.3); the Stage-3 recovery (execution stage stage3_recovery) and eval-set-1 are its fixed instruments.",
    "canonical_scripts": "scripts/stages/stage-1/teacher_parent_initialization",
@@ -1720,8 +1720,8 @@
     "docs/stages/stage-1/reasoning_inheritance/README.md -- the research index and the baseline decision"
    ],
    "decisions": [
-    "logs/budget/decisions.md -- 2026-11-18: A becomes the research's default baseline",
-    "logs/budget/decisions.md -- 2026-11-19: SOB1's protocol fixed; dev-box checkpoint retirement"
+    "logs/stages/stage-1/teacher_parent_initialization/budget/decisions.md -- 2026-11-18: A becomes the research's default baseline",
+    "logs/stages/stage-1/single_operator_budget/budget/decisions.md -- 2026-11-19: SOB1's protocol fixed; dev-box checkpoint retirement"
    ],
    "classification_reason": "Stage 1 by subject: which structural compression operator to apply at a parameter budget, and the initialization it gives (AGENTS.md 4.3); the Stage-3 recovery (execution stage stage3_recovery) and eval-set-1 are its fixed instruments.",
    "canonical_scripts": "scripts/stages/stage-1/single_operator_budget",
@@ -1871,10 +1871,10 @@
     "artifacts/stages/stage-2/v0/ \u2014 build console and dry-run reports"
    ],
    "decisions": [
-    "logs/budget/decisions.md \u2014 2026-07-21: Stage 2 offline mixture v0, grouped public sources, no teacher-generated data",
-    "logs/budget/decisions.md \u2014 2026-07-21: offline data rendering, assistant-span masking, empty-think targets",
-    "logs/budget/decisions.md \u2014 2026-07-26: Stage 2 mixture v1, approved 4x scale-up, carry-plus-fresh design, named val sets",
-    "logs/budget/decisions.md \u2014 2026-08-01: difficulty-aware mixture replaces equal four-way balance"
+    "logs/stages/stage-2/history/decisions.md \u2014 2026-07-21: Stage 2 offline mixture v0, grouped public sources, no teacher-generated data",
+    "logs/stages/stage-2/history/decisions.md \u2014 2026-07-21: offline data rendering, assistant-span masking, empty-think targets",
+    "logs/stages/stage-2/history/decisions.md \u2014 2026-07-26: Stage 2 mixture v1, approved 4x scale-up, carry-plus-fresh design, named val sets",
+    "logs/stages/stage-2/history/decisions.md \u2014 2026-08-01: difficulty-aware mixture replaces equal four-way balance"
    ],
    "classification_reason": "Data production, not a study of it. Its records are the dataset manifests, which live beside the data by the same rule that keeps configs in `configs/`, plus four decision records. The two 2026-07 build notes were folded into the historical index and the decision log; nothing is reconstructed to give the stage a run.",
    "canonical_scripts": null,
@@ -2137,19 +2137,19 @@
    ],
    "external_material": [],
    "decisions": [
-    "logs/budget/decisions.md -- 2026-10-21: Stage-2/3 reasoning-data round opened at $0: audit, contracts and a PROPOSED design",
-    "logs/budget/decisions.md -- 2026-10-21: Maintainer: H1 fixes D4 Top-1; budget and durability first; TIP as an H3 candidate",
-    "logs/budget/decisions.md -- 2026-10-22: Independent review of H1 preparation: eight targeted corrections at $0, no paid authorization",
-    "logs/budget/decisions.md -- 2026-10-22: Maintainer: H1 design choices (arm B = stage2.reasoning_master@v1, interactive exploratory); two corrections and the P1 + P1v application at $0",
-    "logs/budget/decisions.md -- 2026-10-22: Maintainer: P1 must be launchable; comparators, completion-time saving and launch wiring at $0, final P1 + P1v application",
-    "logs/budget/decisions.md -- 2026-10-22: Maintainer: two launch-boundary checks before any P1 grant",
-    "logs/budget/decisions.md -- 2026-10-22: Maintainer: H1 P1 + P1v formally authorized; P1 executed ($3.33), P1v stopped at four short cells",
-    "logs/budget/decisions.md -- 2026-10-23: Maintainer: a $0 corpus revision before any top-up; @v2 infeasible, plan 2 applied for",
-    "logs/budget/decisions.md -- 2026-10-23: Maintainer: B's corpus is @v3; P1t prepared at $0 for a separate grant",
-    "logs/budget/decisions.md -- 2026-10-23: Maintainer review of P1t: the all-in bound and complete-run admission ($0)",
-    "logs/budget/decisions.md -- 2026-10-23: Maintainer: H1 P1t authorized; P1t executed ($0.64), arm B's pack built, M1 measured, code verifier v3",
-    "logs/budget/decisions.md -- 2026-10-23: Maintainer: H1 P1g + P2 authorized ($50); protocol frozen; P1g passed; P2 started",
-    "logs/budget/decisions.md -- 2026-10-24: H1 P2 executed: the frozen decision is NOT_RESOLVED (FLOOR); scientific terminal"
+    "logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-21: Stage-2/3 reasoning-data round opened at $0: audit, contracts and a PROPOSED design",
+    "logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-21: Maintainer: H1 fixes D4 Top-1; budget and durability first; TIP as an H3 candidate",
+    "logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-22: Independent review of H1 preparation: eight targeted corrections at $0, no paid authorization",
+    "logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-22: Maintainer: H1 design choices (arm B = stage2.reasoning_master@v1, interactive exploratory); two corrections and the P1 + P1v application at $0",
+    "logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-22: Maintainer: P1 must be launchable; comparators, completion-time saving and launch wiring at $0, final P1 + P1v application",
+    "logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-22: Maintainer: two launch-boundary checks before any P1 grant",
+    "logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-22: Maintainer: H1 P1 + P1v formally authorized; P1 executed ($3.33), P1v stopped at four short cells",
+    "logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-23: Maintainer: a $0 corpus revision before any top-up; @v2 infeasible, plan 2 applied for",
+    "logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-23: Maintainer: B's corpus is @v3; P1t prepared at $0 for a separate grant",
+    "logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-23: Maintainer review of P1t: the all-in bound and complete-run admission ($0)",
+    "logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-23: Maintainer: H1 P1t authorized; P1t executed ($0.64), arm B's pack built, M1 measured, code verifier v3",
+    "logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-23: Maintainer: H1 P1g + P2 authorized ($50); protocol frozen; P1g passed; P2 started",
+    "logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-24: H1 P2 executed: the frozen decision is NOT_RESOLVED (FLOOR); scientific terminal"
    ],
    "classification_reason": "Stage 2 by subject and product: it varies the offline training DATA a recovered student is taught with (AGENTS.md 4.4, reasoning-transfer priority). Stage-3 recovery and eval-set-1 are its instruments, as Stage-3 probes were for the Stage-0 and Stage-1 experiments.",
    "canonical_scripts": "scripts/stages/stage-2/reasoning_data",
@@ -2202,7 +2202,7 @@
    ],
    "external_material": [],
    "decisions": [
-    "logs/budget/decisions.md -- 2026-10-27: the next research programme (Research A and B) opened at $0"
+    "logs/stages/stage-2/teacher_modes/budget/decisions.md -- 2026-10-27: the next research programme (Research A and B) opened at $0"
    ],
    "classification_reason": "Stage 2 by subject and product: which native teacher distribution the offline training data is generated from (AGENTS.md 4.4). The initialization, Stage-3 recovery and eval-set-1 are its instruments.",
    "canonical_scripts": "scripts/stages/stage-2/teacher_modes",
@@ -2269,7 +2269,7 @@
    ],
    "external_material": [],
    "decisions": [
-    "logs/budget/decisions.md \u2014 2026-07-25: Stage 3 sub-stage 2 sizing, fixed-budget A/B from s1@660"
+    "logs/stages/stage-3/history/decisions.md \u2014 2026-07-25: Stage 3 sub-stage 2 sizing, fixed-budget A/B from s1@660"
    ],
    "classification_reason": "A sizing decision for the stage's own recovery recipe \u2014 which tensors to unfreeze \u2014 taken before the E-series existed. Recorded as pipeline activity, with its decision record.",
    "canonical_scripts": null,
@@ -2307,7 +2307,7 @@
    ],
    "external_material": [],
    "decisions": [
-    "logs/budget/decisions.md \u2014 2026-07-27: Stage 3 sub-stage 2 verdict on mixture v1"
+    "logs/stages/stage-3/history/decisions.md \u2014 2026-07-27: Stage 3 sub-stage 2 verdict on mixture v1"
    ],
    "classification_reason": "The stage's own recovery run on mixture v1. Its checkpoint is an input to later experiments, which does not make it one.",
    "canonical_scripts": null,
@@ -2575,7 +2575,7 @@
    ],
    "external_material": [],
    "decisions": [
-    "logs/budget/decisions.md \u2014 2026-08-03: Experiment 2 is three sequential 2.96M diagnostics, not a mixture study",
+    "logs/stages/stage-3/e2/budget/decisions.md \u2014 2026-08-03: Experiment 2 is three sequential 2.96M diagnostics, not a mixture study",
     "logs/budget/decisions.md \u2014 e2_d1_sb_pca@127 holds the best held-out NLL of its lineage with 98.7% degeneration"
    ],
    "classification_reason": "A real experiment that RAN \u2014 two D1 arms, two audits, a decision record \u2014 and wrote no run logs of its own. Its one surviving document is the phases 2-3 proposal, which is a plan for this experiment and now sits in `plans/` under it; the directory holds that and nothing invented. Its runs remain absent because they were never recorded, not because they are filed elsewhere.",

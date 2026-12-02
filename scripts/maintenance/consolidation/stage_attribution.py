@@ -400,11 +400,11 @@ STAGE_0 = [
             "artifacts/stages/stage-0/ — the activation cache itself, outside git",
         ],
         decisions=[
-            "logs/budget/decisions.md — 2026-07-12: Stage 0 caches streaming "
+            "logs/stages/stage-0/history/decisions.md — 2026-07-12: Stage 0 caches streaming "
             "sufficient statistics, not raw activations",
-            "logs/budget/decisions.md — 2026-08-10: the Stage 0 activation cache "
+            "logs/stages/stage-3/e8/budget/decisions.md — 2026-08-10: the Stage 0 activation cache "
             "was lost; regenerate it and prove the initialization is unchanged",
-            "logs/budget/decisions.md — 2026-08-10: RESOLVED, the Stage 0 / "
+            "logs/stages/stage-3/e8/budget/decisions.md — 2026-08-10: RESOLVED, the Stage 0 / "
             "initialization hash gate passed",
         ],
         canonical_log_destination=None,
@@ -1224,13 +1224,13 @@ STAGE_1 = [
               field="authorizes", equals="nothing"),
         ],
         external_material=[],
-        decisions=["logs/budget/decisions.md -- 2026-10-18: Stage-0 "
+        decisions=["logs/stages/stage-0/calibration_volume/budget/decisions.md -- 2026-10-18: Stage-0 "
                    "calibration-volume programme started; battery valid, "
                    "students at floor, root-level pilot; pilot attempt 1 OOM "
                    "repaired on an 80 GB card; programme terminal; permanent "
                    "evaluation registry; resolution attempts 1-2 repaired; "
                    "design amended to one draw per dose, still NOT RUN",
-                   "logs/budget/decisions.md -- 2026-10-19: $90 new-spend "
+                   "logs/stages/stage-0/calibration_volume/budget/decisions.md -- 2026-10-19: $90 new-spend "
                    "authority, eval-set-1 frozen, formal study preregistered and "
                    "run; 2026-10-20: Top-4 extension (+$30, +$6, two sessions at "
                    "once); 2026-10-21: final closeout at $0"],
@@ -1601,7 +1601,7 @@ STAGE_1 = [
               field="authorizes", equals="nothing"),
         ],
         external_material=[],
-        decisions=["logs/budget/decisions.md -- 2026-10-27: the next research programme "
+        decisions=["logs/stages/stage-2/teacher_modes/budget/decisions.md -- 2026-10-27: the next research programme "
                    "(Research A and B) opened at $0"],
         canonical_log_destination="logs/stages/stage-1/projected_residual",
         classification_reason=(
@@ -1661,7 +1661,7 @@ STAGE_1 = [
             "~/aad-artifacts/stage1_reasoning_inheritance/ -- D, W, DW (= the packed Top-1), the mapping and the "
             "teacher tokenizer, the only copy (MANIFEST.json)",
         ],
-        decisions=["logs/budget/decisions.md -- 2026-11-13: RI-S1 opened; 2026-11-14: RI-S1 complete; "
+        decisions=["logs/stages/stage-1/reasoning_inheritance/budget/decisions.md -- 2026-11-13: RI-S1 opened; 2026-11-14: RI-S1 complete; "
                    "2026-11-14: volumes retired, checkpoints on the dev box only; 2026-11-14: RI-S1 closed; "
                    "2026-11-14: review fixes (teacher prompt check, tombstones, A-MIX relay copy, the next "
                    "round's layer-merging plan); 2026-11-14: third review (M-act, literature, decision rule, "
@@ -1721,7 +1721,7 @@ STAGE_1 = [
             "~/aad-artifacts/stage1_teacher_parent_init/ -- A's init, mapping, statistics, both finals (the only copy "
             "of the weights) and the training session's evidence archive (also on the private relay)",
         ],
-        decisions=["logs/budget/decisions.md -- 2026-11-17: TPI1 prepared at $0 (first experiment of the new round); "
+        decisions=["logs/stages/stage-1/teacher_parent_initialization/budget/decisions.md -- 2026-11-17: TPI1 prepared at $0 (first experiment of the new round); "
                    "2026-11-17: granted; 2026-11-17: training session lost to the provider, resumed; 2026-11-18: "
                    "COMPLETE and closed (primary NOT_DISTINGUISHED; relay weight copies retired); 2026-11-18: A "
                    "becomes the research's default baseline (driver repairs and the protocol re-check, $0)"],
@@ -1790,8 +1790,8 @@ STAGE_1 = [
             "docs/stages/stage-1/single_operator_budget/README.md -- the design for review",
             "docs/stages/stage-1/reasoning_inheritance/README.md -- the research index and the baseline decision",
         ],
-        decisions=["logs/budget/decisions.md -- 2026-11-18: A becomes the research's default baseline",
-                   "logs/budget/decisions.md -- 2026-11-19: SOB1's protocol fixed; dev-box checkpoint retirement"],
+        decisions=["logs/stages/stage-1/teacher_parent_initialization/budget/decisions.md -- 2026-11-18: A becomes the research's default baseline",
+                   "logs/stages/stage-1/single_operator_budget/budget/decisions.md -- 2026-11-19: SOB1's protocol fixed; dev-box checkpoint retirement"],
         canonical_log_destination="logs/stages/stage-1/single_operator_budget",
         classification_reason=(
             "Stage 1 by subject: which structural compression operator to apply at a parameter budget, and the "
@@ -1912,13 +1912,13 @@ STAGE_2 = [
             "artifacts/stages/stage-2/v0/ — build console and dry-run reports",
         ],
         decisions=[
-            "logs/budget/decisions.md — 2026-07-21: Stage 2 offline mixture v0, "
+            "logs/stages/stage-2/history/decisions.md — 2026-07-21: Stage 2 offline mixture v0, "
             "grouped public sources, no teacher-generated data",
-            "logs/budget/decisions.md — 2026-07-21: offline data rendering, "
+            "logs/stages/stage-2/history/decisions.md — 2026-07-21: offline data rendering, "
             "assistant-span masking, empty-think targets",
-            "logs/budget/decisions.md — 2026-07-26: Stage 2 mixture v1, approved "
+            "logs/stages/stage-2/history/decisions.md — 2026-07-26: Stage 2 mixture v1, approved "
             "4x scale-up, carry-plus-fresh design, named val sets",
-            "logs/budget/decisions.md — 2026-08-01: difficulty-aware mixture "
+            "logs/stages/stage-2/history/decisions.md — 2026-08-01: difficulty-aware mixture "
             "replaces equal four-way balance",
         ],
         canonical_log_destination=None,
@@ -2108,40 +2108,40 @@ STAGE_2 = [
               field="authorizes", equals="nothing"),
         ],
         external_material=[],
-        decisions=["logs/budget/decisions.md -- 2026-10-21: Stage-2/3 "
+        decisions=["logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-21: Stage-2/3 "
                    "reasoning-data round opened at $0: audit, contracts and a "
                    "PROPOSED design",
-                   "logs/budget/decisions.md -- 2026-10-21: Maintainer: H1 "
+                   "logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-21: Maintainer: H1 "
                    "fixes D4 Top-1; budget and durability first; TIP as an H3 "
                    "candidate",
-                   "logs/budget/decisions.md -- 2026-10-22: Independent review "
+                   "logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-22: Independent review "
                    "of H1 preparation: eight targeted corrections at $0, no "
                    "paid authorization",
-                   "logs/budget/decisions.md -- 2026-10-22: Maintainer: H1 "
+                   "logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-22: Maintainer: H1 "
                    "design choices (arm B = stage2.reasoning_master@v1, "
                    "interactive exploratory); two corrections and the P1 + P1v "
                    "application at $0",
-                   "logs/budget/decisions.md -- 2026-10-22: Maintainer: P1 must "
+                   "logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-22: Maintainer: P1 must "
                    "be launchable; comparators, completion-time saving and launch "
                    "wiring at $0, final P1 + P1v application",
-                   "logs/budget/decisions.md -- 2026-10-22: Maintainer: two "
+                   "logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-22: Maintainer: two "
                    "launch-boundary checks before any P1 grant",
-                   "logs/budget/decisions.md -- 2026-10-22: Maintainer: H1 P1 + "
+                   "logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-22: Maintainer: H1 P1 + "
                    "P1v formally authorized; P1 executed ($3.33), P1v stopped at "
                    "four short cells",
-                   "logs/budget/decisions.md -- 2026-10-23: Maintainer: a $0 "
+                   "logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-23: Maintainer: a $0 "
                    "corpus revision before any top-up; @v2 infeasible, plan 2 "
                    "applied for",
-                   "logs/budget/decisions.md -- 2026-10-23: Maintainer: B's "
+                   "logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-23: Maintainer: B's "
                    "corpus is @v3; P1t prepared at $0 for a separate grant",
-                   "logs/budget/decisions.md -- 2026-10-23: Maintainer review of "
+                   "logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-23: Maintainer review of "
                    "P1t: the all-in bound and complete-run admission ($0)",
-                   "logs/budget/decisions.md -- 2026-10-23: Maintainer: H1 P1t "
+                   "logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-23: Maintainer: H1 P1t "
                    "authorized; P1t executed ($0.64), arm B's pack built, M1 "
                    "measured, code verifier v3",
-                   "logs/budget/decisions.md -- 2026-10-23: Maintainer: H1 P1g "
+                   "logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-23: Maintainer: H1 P1g "
                    "+ P2 authorized ($50); protocol frozen; P1g passed; P2 started",
-                   "logs/budget/decisions.md -- 2026-10-24: H1 P2 executed: the "
+                   "logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-24: H1 P2 executed: the "
                    "frozen decision is NOT_RESOLVED (FLOOR); scientific terminal"],
         canonical_log_destination="logs/stages/stage-2/reasoning_data",
         classification_reason=(
@@ -2187,7 +2187,7 @@ STAGE_2 = [
               field="authorizes", equals="nothing"),
         ],
         external_material=[],
-        decisions=["logs/budget/decisions.md -- 2026-10-27: the next research programme "
+        decisions=["logs/stages/stage-2/teacher_modes/budget/decisions.md -- 2026-10-27: the next research programme "
                    "(Research A and B) opened at $0"],
         canonical_log_destination="logs/stages/stage-2/teacher_modes",
         classification_reason=(
@@ -2233,7 +2233,7 @@ STAGE_3 = [
         evidence=[E("artifacts/stages/stage-3/s1_ext_v0/run_manifest.json", "arm A, the continuation control"),
                   E("artifacts/stages/stage-3/s2_blocks_v0/run_manifest.json", "arm B, attention unfrozen"),
                   E(INDEX, "§3: freeze-set sizing; attention-unfrozen adopted")],
-        decisions=["logs/budget/decisions.md — 2026-07-25: Stage 3 sub-stage 2 "
+        decisions=["logs/stages/stage-3/history/decisions.md — 2026-07-25: Stage 3 sub-stage 2 "
                    "sizing, fixed-budget A/B from s1@660"],
         classification_reason=(
             "A sizing decision for the stage's own recovery recipe — which "
@@ -2248,7 +2248,7 @@ STAGE_3 = [
                   E("artifacts/stages/stage-3/s2v1_from_init/run_manifest.json", "its run"),
                   E(INDEX, "§3: holdout 3.8285 at step_002700, the standing "
                            "branch point")],
-        decisions=["logs/budget/decisions.md — 2026-07-27: Stage 3 sub-stage 2 "
+        decisions=["logs/stages/stage-3/history/decisions.md — 2026-07-27: Stage 3 sub-stage 2 "
                    "verdict on mixture v1"],
         classification_reason=(
             "The stage's own recovery run on mixture v1. Its checkpoint is an "
@@ -2341,7 +2341,7 @@ STAGE_3 = [
                     "its phases 2-3 proposal, registered and never authorized; "
                     "two builders name it as their pre-registration"),
                   E(INDEX, "§12: phase 1 COMPLETE 2026-08-04; phases 2-3 unauthorized")],
-        decisions=["logs/budget/decisions.md — 2026-08-03: Experiment 2 is three "
+        decisions=["logs/stages/stage-3/e2/budget/decisions.md — 2026-08-03: Experiment 2 is three "
                    "sequential 2.96M diagnostics, not a mixture study",
                    "logs/budget/decisions.md — e2_d1_sb_pca@127 holds the best "
                    "held-out NLL of its lineage with 98.7% degeneration"],

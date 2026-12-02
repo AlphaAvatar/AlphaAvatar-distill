@@ -366,7 +366,7 @@ elapsed minutes, from the run's `closeout/outcome.json`.
   * The +$0.0204 against the closeouts' all-in is under 0.03% per pod; its cause is not attributed further.
   * Nothing remains to post: the account has billed $0.00/h since the last delete, and the balance read $123.7283
     at 13:54Z and again at 18:46Z.
-  * Snapshots: `logs/budget/provider/runpod_billing_v2_2026-11-25T1403Z.json` (posting) and
+  * Snapshots: `logs/stages/stage-1/single_operator_budget/budget/provider/runpod_billing_v2_2026-11-25T1403Z.json` (posting) and
     `runpod_billing_v2_2026-11-25T1846Z.json` (settled). The grant's `phase_2_closed.provider_settlement` records the
     settled figures; its `provider_reconciliation` keeps the 13:54Z reading.
 * **Project position** (`shared.project_position` on the full-history snapshot):

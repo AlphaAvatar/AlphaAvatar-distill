@@ -47,7 +47,7 @@ from stages.reasoning_data import unit_governance as UG
 
 REPO = UG.REPO
 EXPERIMENT_LOGS = UG.EXPERIMENT_LOGS
-GRANT = Path("logs/budget/approvals/h1pa_training_grant.json")
+GRANT = Path("logs/stages/stage-2/reasoning_data/budget/approvals/h1pa_training_grant.json")
 STUDY = Path("configs/stages/stage-2/reasoning_data/h1pa.json")
 PREREG = EXPERIMENT_LOGS / "plans/h1pa_preregistration.json"
 PLAN_ID = "stage2.reasoning_data.h1pa"

@@ -7,7 +7,7 @@ every incident becomes a place where the current state is hard to find.
 
 It is history. For what is true **now** read [`../../STATE.md`](../../../../state/current.md)
 and [`../../current_state.json`](../../../../state/current.json); for money read
-[`../../BUDGET_LEDGER.md`](../../../../budget/ledger.md); for the runs themselves
+[`../../BUDGET_LEDGER.md`](../../../../budget.md); for the runs themselves
 read [`../../runs/index.json`](../../../../index.json).
 
 Nothing here authorizes anything.
@@ -22,7 +22,7 @@ approval is not a launch.** A formal attempt still needs, in this order: this
 run's grant, a `launch_bound` readiness sweep on the clean pre-authorization
 tree, a new one-use authorization, an exact-session bundle, a live quote at or
 below the accepted rate, and every pre-provider gate. Full terms:
-[`BUDGET_LEDGER.md`](../../../../budget/ledger.md), [`decisions.md`](../../../../budget/decisions.md) and
+[`BUDGET_LEDGER.md`](../../../../budget.md), [`decisions.md`](../../../../budget.md) and
 `execution_package` in
 [`configs/experiments/phase_c1/authorization.json`](../../../../../configs/stages/stage-1/phase_c1/authorization.json),
 which is also where the issuer reads the cap it refuses a mis-stated grant
@@ -889,7 +889,7 @@ statistical `INCONCLUSIVE`.
 > ordinary-failure attribution with atomic Stage-E replay evidence. No further
 > source repair, canary or rehearsal is authorized.
 >
-> **[`autoinit_c1_attempt9_grant.json`](../../../../budget/approvals/autoinit_c1_attempt9_grant.json) is a
+> **[`autoinit_c1_attempt9_grant.json`](../budget/approvals/autoinit_c1_attempt9_grant.json) is a
 > GRANT, not an authorization.** It permits ONE issuance. It creates no pod,
 > reserves no provider resource, stages no bundle and spends nothing. The
 > canonical authorization artifact is untouched and still holds the CONSUMED
@@ -1135,7 +1135,7 @@ statistical `INCONCLUSIVE`.
 > never promised.
 
 > **Attempt-8 grant CONSUMED, 2026-09-06 — a provider resource was created.**
-> A NEW one-use grant ([`autoinit_c1_attempt8_grant.json`](../../../../budget/approvals/autoinit_c1_attempt8_grant.json)).
+> A NEW one-use grant ([`autoinit_c1_attempt8_grant.json`](../budget/approvals/autoinit_c1_attempt8_grant.json)).
 > Attempt 7's grant and authorization remain CONSUMED and are not reused.
 > Spend stays `$266.1910` of `$283.7600` with `$17.5690` uncommitted; one
 > full `$15.1475` ceiling fits, leaving about `$2.4215` — **which is not
@@ -1212,7 +1212,7 @@ statistical `INCONCLUSIVE`.
 > launcher→driver seam was left without the equivalent. **Unrepaired.**
 
 > **Attempt-7 grant CONSUMED, 2026-09-06 — a provider resource was created.**
-> A NEW one-use grant ([`autoinit_c1_attempt7_grant.json`](../../../../budget/approvals/autoinit_c1_attempt7_grant.json)).
+> A NEW one-use grant ([`autoinit_c1_attempt7_grant.json`](../budget/approvals/autoinit_c1_attempt7_grant.json)).
 > Attempt 6's grant and authorization remain CONSUMED and are not reused. Spend
 > stays `$265.7679` of `$283.7600` with `$17.9921` uncommitted; one full
 > `$15.1475` ceiling fits, leaving about `$2.8446` — **which is not
@@ -1291,7 +1291,7 @@ statistical `INCONCLUSIVE`.
 > the one claim that could not be tested on a CPU box.
 
 > **Attempt-6 grant CONSUMED, 2026-09-06 — a provider resource was created.**
-> A NEW one-use grant ([`autoinit_c1_attempt6_grant.json`](../../../../budget/approvals/autoinit_c1_attempt6_grant.json)).
+> A NEW one-use grant ([`autoinit_c1_attempt6_grant.json`](../budget/approvals/autoinit_c1_attempt6_grant.json)).
 > Attempt 5's grant and authorization remain CONSUMED and are not reused. Spend
 > stays `$265.4014` of `$283.7600`; one full `$15.1475` ceiling still fits,
 > leaving about `$3.2111` — **which is not authorization for another attempt**,

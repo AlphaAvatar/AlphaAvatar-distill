@@ -8,7 +8,7 @@ Owners:
 - the objective and the capability taxonomy: [`AGENTS.md`](../../AGENTS.md)
   P10.2, with the stage clauses in §4.2 (Stage 0), §4.4 (Stage 2), §4.5
   (Stage 3) and §4.6 (Stage 4);
-- the recipe's capability scope: [`decisions.md`](../../logs/budget/decisions.md),
+- the recipe's capability scope: [`decisions.md`](../../logs/shared/decisions.md),
   2026-10-16, "Maintainer clarification: the primary target is fluid reasoning".
 
 This page uses the axis names that P10.2 defines and does not restate them.

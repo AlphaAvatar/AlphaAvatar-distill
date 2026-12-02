@@ -68,7 +68,8 @@ ANNOTATIONS: dict[str, str] = {}
 KNOWN: dict[str, tuple[str, str]] = {
     "README.md": ("CURRENT", "the single entry point for this directory"),
     "state": ("CURRENT", "what is true now: current.json, current.md, ownership"),
-    "budget": ("CURRENT", "the ledger, the decision records and every approval"),
+    #: one file since 2026-12-02: each experiment keeps its budget records in its own budget/
+    "budget.md": ("CURRENT", "budget rules, the source of every figure, and where each experiment's budget records are"),
     #: Stage-first: `experiments/`, `runs/` and `validations/` are not
     #: top-level axes -- an experiment's plans, analyses, results, history,
     #: validations and runs are all inside its own directory, under the stage
@@ -467,7 +468,7 @@ def render_stage_readme(stage_dir: Path, root: Path) -> str:
     if desc.get("status"):
         lines += ["## Current status", "", desc["status"], "",
                   "Money, authorizations and what is running right now are not",
-                  "here: they belong to [`../../budget/`](../../budget/) and",
+                  "here: they belong to each experiment's `budget/` (index: [`../../budget.md`](../../budget.md)) and",
                   "[`../../state/`](../../state/).", ""]
     return "\n".join(lines)
 

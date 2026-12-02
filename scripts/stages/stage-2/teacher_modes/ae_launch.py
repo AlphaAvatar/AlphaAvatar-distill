@@ -49,7 +49,7 @@ def _e1_config() -> str:
 STUDY = SE.Study(
     key="A-E", plan_id="stage2.teacher_modes.engineering",
     logs=Path("logs/stages/stage-2/teacher_modes"),
-    grant=Path("logs/budget/approvals/teacher_modes_engineering_grant.json"),
+    grant=Path("logs/stages/stage-2/teacher_modes/budget/approvals/teacher_modes_engineering_grant.json"),
     proposal=Path("logs/stages/stage-2/teacher_modes/plans/engineering_grant_proposal.json"),
     identity_files=(DESIGN, "configs/stages/stage-2/teacher_modes/teacher_identity.json",
                     "configs/stages/stage-2/teacher_modes/evaluation_identity.json", CHECK_CONFIG,

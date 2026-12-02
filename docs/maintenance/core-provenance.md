@@ -13,7 +13,7 @@ outside the core, keyed by the module and the mechanism they justify.
 
 **This file authorizes nothing.** It is a register of why code exists. The
 authoritative accounts stay where they already are: `logs/stages/stage-3/history/EXPERIMENTS.md` for
-runs, `logs/budget/ledger.md` for money, `logs/state/phase_index.md` for phase
+runs, `logs/stages/stage-1/history/ledger.md` for money, `logs/state/phase_index.md` for phase
 history, and the per-validation directories under the experiment that each validation serves, `logs/stages/stage-<id>/<experiment>/validations/`.
 
 `scripts/maintenance/architecture/core_ownership.py` rule `instance_prose` is what keeps

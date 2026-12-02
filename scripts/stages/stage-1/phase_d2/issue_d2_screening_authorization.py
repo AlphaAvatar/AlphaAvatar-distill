@@ -7,7 +7,7 @@ confirmation), from a logged command.
 
     PYTHONPATH=src:scripts python \
         scripts/stages/stage-1/phase_d2/issue_d2_screening_authorization.py \
-        --grant logs/budget/approvals/autoinit_d2_screening_grant.json \
+        --grant logs/stages/stage-1/phase_d2/budget/approvals/autoinit_d2_screening_grant.json \
         --run-id d2_screening_<utc>
 
 The D2 search issuer's shape, for the screening type. Everything of substance

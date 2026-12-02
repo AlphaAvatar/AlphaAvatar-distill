@@ -18,7 +18,10 @@ from aadistill.evaluation import eval_registry as ER
 from shared import eval_sets as ES
 
 REPO = Path(__file__).resolve().parents[2]
-DECISIONS = REPO / "logs/budget/decisions.md"
+#: the decision records: the project log was split by owner on 2026-12-02 (`shared.budget_records.decision_records`)
+def _decision_text() -> str:
+    from shared import budget_records as BR
+    return "\n".join(q.read_text() for q in BR.decision_records(REPO))
 
 pytestmark = pytest.mark.skipif(not ES.registry_path().is_file(),
                                 reason="no evaluation registry in this checkout")
@@ -39,8 +42,9 @@ def test_registered_set_matches_its_authorized_identity(set_id):
 
 @pytest.mark.parametrize("set_id", _sets() if ES.registry_path().is_file() else [])
 def test_every_identity_cites_an_existing_decision_record(set_id):
-    headings = set(re.findall(r"^## (\d{4}-\d{2}-\d{2}) — (.+)$", DECISIONS.read_text(), re.M))
+    headings = set(re.findall(r"^## (\d{4}-\d{2}-\d{2}) — (.+)$", _decision_text(), re.M))
     for h in ER.entry(ES.registry(), set_id)["identity_history"]:
+        #: the frozen registry keeps the spelling it was authorized under (the project log, before the split)
         m = re.match(r"logs/budget/decisions\.md (\d{4}-\d{2}-\d{2}) \((.+)\)$", h["authorization"])
         assert m, f"authorization must cite a decisions.md heading: {h['authorization']!r}"
         assert (m.group(1), m.group(2)) in headings, f"no such decision record: {m.groups()}"

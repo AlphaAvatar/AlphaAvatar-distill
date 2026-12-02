@@ -6,6 +6,7 @@ Everything this experiment produced, in one place.
 | --- | --- |
 | [`analyses/`](analyses/) | working analyses and audits |
 | [`audit/`](audit/) | material |
+| [`budget/`](budget/) | material |
 | [`plans/`](plans/) | protocol, preregistration, pricing — what was registered before running |
 | [`storage/`](storage/) | material |
 | [`runs/`](runs/) | one directory per execution attempt |

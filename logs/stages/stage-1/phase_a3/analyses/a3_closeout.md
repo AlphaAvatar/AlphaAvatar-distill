@@ -292,7 +292,7 @@ Transients — capacity, cold host, unreachable — are excluded by design so th
 existing backoff policy still applies to them.
 
 Per-attempt costs and causes are in each run's `closeout/outcome.json`; the
-spend narrative is in [`logs/budget/ledger.md`](../../../../budget/ledger.md).
+spend narrative is in [`logs/budget/ledger.md`](../../../../budget.md).
 
 **One recorded gap, left open deliberately.** A3's launcher calls `open_run`
 and never `record_run`, so none of its 38 runs wrote a `manifest.json` and the

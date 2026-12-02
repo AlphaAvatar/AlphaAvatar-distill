@@ -78,7 +78,7 @@ register_builtin_adapters()
 
 STATUS = f"{WS}/autoinit_recovery_continuation.status"
 RUN_LOG = f"{WS}/autoinit_recovery_continuation_run.log"
-AUTH_PATH = "logs/budget/approvals/autoinit_recovery_continuation_authorization.json"
+AUTH_PATH = "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_authorization.json"
 FROZEN_SCIENCE_PLAN = "logs/stages/stage-1/phase_a/analyses/autoinit_phase_a_recovery_plan_frozen.json"
 #: Attempt 12's committed durability record — the five ids, in order, with the
 #: digests the bytes must reproduce.

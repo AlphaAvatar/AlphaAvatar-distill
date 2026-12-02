@@ -314,7 +314,7 @@ class TestTheEntryPointsResolve:
         text = p.read_text()
         assert "derive_budget.py" in text, (
             "the budget table states figures without naming the deriver")
-        for owner in ("../budget/ledger.md", "../index.json"):
+        for owner in ("../budget.md", "../index.json"):        #: logs/budget/ dissolved 2026-12-02: budget.md indexes the owners
             assert f"]({owner})" in text, f"no owner links to {owner}"
         #: Every label that looks like a path must BE the path it links to.
         for label, target in re.findall(r"\[`([^`]+)`\]\(([^)#\s]+)\)", text):

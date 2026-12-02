@@ -154,7 +154,7 @@ PY
 
   # ---- fresh one-use chain ------------------------------------------------
   mkdir -p "logs/stages/stage-1/phase_c3/runs/attempt$N/governance"
-  cp logs/budget/approvals/autoinit_c3_grant.json \
+  cp logs/stages/stage-1/phase_c3/budget/approvals/autoinit_c3_grant.json \
      "logs/stages/stage-1/phase_c3/runs/attempt$N/governance/grant.json"
   git add -A >/dev/null 2>&1 && git commit -q -m "attempt$N: grant and live pricing on $GPU" >/dev/null 2>&1
 

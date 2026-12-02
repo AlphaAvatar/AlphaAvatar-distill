@@ -44,7 +44,7 @@ from aadistill.governance.authorization import (  # noqa: E402
 )
 from aadistill.infrastructure.manifest import sha256_json  # noqa: E402
 
-AUTH_REL = "logs/budget/approvals/autoinit_d1_replay_authorization.json"
+AUTH_REL = "logs/stages/stage-1/phase_d1_replay/budget/approvals/autoinit_d1_replay_authorization.json"
 CAMPAIGN_REL = ("logs/stages/stage-1/phase_d1/validations/"
                 "finalist-rematerialization/v1/campaign.json")
 

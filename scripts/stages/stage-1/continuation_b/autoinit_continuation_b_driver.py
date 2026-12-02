@@ -157,7 +157,7 @@ class ContinuationDriver(PhaseADriver):
     #:
     #: `PhaseADriver` declares them as a seam precisely so a subclass can name
     #: its own grant, and its comment there names THIS subclass as the reason.
-    #: Left unset, the driver loaded `logs/budget/approvals/autoinit_phase_a_authorization.json`
+    #: Left unset, the driver loaded `logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_authorization.json`
     #: — a real, committed Phase-A grant — and `stage_bind` then called
     #: `require_evidence`, which only `ContinuationAuthorization` has. Every
     #: other `PhaseADriver` subclass sets both; this one did not.

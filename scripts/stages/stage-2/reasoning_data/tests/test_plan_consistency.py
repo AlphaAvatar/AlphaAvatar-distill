@@ -134,7 +134,7 @@ def test_the_application_names_the_identities_it_was_granted_or_those_on_disk():
     from stages.reasoning_data import governance as GOV
     from aadistill.governance.authorization import harness_source_digest
     launch = A.read_json(PLANS / "authorization_proposal.json")["launch"]
-    grant_path = A.REPO / "logs/budget/approvals/h1_p1_generation_grant.json"
+    grant_path = A.REPO / "logs/stages/stage-2/reasoning_data/budget/approvals/h1_p1_generation_grant.json"
     if not grant_path.exists():
         assert launch["launch_identity_sha256"] == GOV.launch_hash()
         assert launch["harness_digest"] == harness_source_digest(GOV.REPO, files=GOV.HARNESS)["digest"]

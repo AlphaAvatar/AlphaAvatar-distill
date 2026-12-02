@@ -107,7 +107,7 @@ generation or evaluation before the initialization is persisted.
 | [`plans/d4_scale_preregistration.json`](../../../../logs/stages/stage-2/teacher_modes/plans/d4_scale_preregistration.json) | S and C, the bound decision rule (`mode_statistics.py`), the data-size rules |
 | [`data/.../tasks/order_v1.manifest.json`](../../../../data/stages/stage-2/teacher_modes/tasks/order_v1.manifest.json) | the frozen order: cells, slices, substitutions, exports, isolation |
 | [`l40s_check.json`](../../../../configs/stages/stage-2/teacher_modes/l40s_check.json), [`data/.../tasks/diagnostic_v1.manifest.json`](../../../../data/stages/stage-2/teacher_modes/tasks/diagnostic_v1.manifest.json) | the L40S check's phases and margins; its diagnostic tasks (never training, calibration or evaluation data) |
-| [`logs/budget/applications/research_a_2026-10-29/`](../../../../logs/budget/applications/research_a_2026-10-29/) | the L40S phase application (memory assessment, storage comparison), its proposal and its forecast |
+| [`logs/budget/applications/research_a_2026-10-29/`](../../../../logs/stages/stage-2/teacher_modes/budget/applications/research_a_2026-10-29/) | the L40S phase application (memory assessment, storage comparison), its proposal and its forecast |
 
 ---
 

@@ -9,7 +9,7 @@ Live state is elsewhere and this file must not restate it:
 
 * [`logs/state/current.json`](../../../logs/state/current.json) — the machine snapshot
 * [`logs/state/current.md`](../../../logs/state/current.md) — its human view
-* [`logs/budget/ledger.md`](../../../logs/budget/ledger.md) — spend and caps
+* [`logs/stages/stage-1/history/ledger.md`](../../../logs/stages/stage-1/history/ledger.md) — spend and caps
 
 Moved here from `logs/state/current.md` on 2026-08-18, unchanged, because STATE.md is a
 snapshot and this is reference material that was making it 1,100 lines long.
@@ -159,7 +159,7 @@ without it. Regenerated at $0 in 4,972 s of CPU (949,859 tokens, the historical
 count) and it hashes to **`aaeb2e4c…`**; rebuilding the **positional** init from it
 gives **`86fbba78…`**, byte-identical to the pinned control init, with every
 projection diagnostic equal to the last digit. **E8 is therefore a
-single-variable experiment.** [decisions](../../../logs/budget/decisions.md) 2026-08-10.
+single-variable experiment.** [decisions](../../../logs/stages/stage-3/e8/budget/decisions.md) 2026-08-10.
 
 The recovery worked only because the pipeline is deterministic and the hash was
 logged. **A 1.95 GB artifact on the critical path of every future initialization
@@ -279,7 +279,7 @@ regardless of which text.
 Record [`EXPERIMENTS.md`](../../../logs/stages/stage-3/history/EXPERIMENTS.md) §34 · report
 [`e7_report.md`](../../../logs/stages/stage-3/e7/analyses/e7_report.md) · preregistration
 [`e7_preregistration.md`](../../../logs/stages/stage-3/e7/analyses/e7_preregistration.md) · decision
-[`decisions.md`](../../../logs/budget/decisions.md) 2026-08-09.
+[`decisions.md`](../../../logs/budget.md) 2026-08-09.
 
 ## 4. Protocol requirements (binding)
 
@@ -330,7 +330,7 @@ Record [`EXPERIMENTS.md`](../../../logs/stages/stage-3/history/EXPERIMENTS.md) �
 > run. Deleting the superseded `tt2x2`/`ttb` weights (19.07 GB, approved) dropped
 > the tree to 80.31 GB but reclaimed **nothing** — HF bills LFS storage including
 > history. The maintainer approved squashing history to reclaim it (see
-> [decisions](../../../logs/budget/decisions.md), 2026-08-02); until that runs, **four arms are
+> [decisions](../../../logs/maintenance/decisions.md), 2026-08-02); until that runs, **four arms are
 > dev-box-only**: `e1_r2960k_sb_pca`, `e1_r5500k_sb_pca`, `e1_r2960k_sb_rand`,
 > `e1_r5500k_sb_rand`, each hash-verified under
 > `artifacts/stages/stage-3/rescued/`.

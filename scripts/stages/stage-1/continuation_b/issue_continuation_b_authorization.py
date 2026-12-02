@@ -2,7 +2,7 @@
 """Issue the ONE-USE behavioural-continuation authorization. Zero cost; launches nothing.
 
     PYTHONPATH=src python scripts/stages/stage-1/continuation_b/issue_continuation_b_authorization.py \
-        --grant logs/budget/approvals/autoinit_continuation_b_grant.json --require-clean
+        --grant logs/stages/stage-1/continuation_b/budget/approvals/autoinit_continuation_b_grant.json --require-clean
 
 Same contract as the Phase-A and Phase-B issuers, and the same reason for it: the
 grant is an **input**, not a constant. `phase_b_continuation.py` carries the

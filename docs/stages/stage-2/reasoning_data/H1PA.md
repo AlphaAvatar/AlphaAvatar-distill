@@ -359,7 +359,7 @@ PYTHONPATH=src:scripts .venv/bin/python -m stages.reasoning_data.h1pa_audit audi
   `governance.PHASE_PLANS`. It excludes every task P1 or P1t generated; every
   task has a verifier; no prompt repeats; R0–R9 pass on the prompts.
 - **Identities:** launch identity `0c102842…`, harness `7aea3763…`.
-- **Grant and authorization:** `logs/budget/approvals/h1pa_topup_generation_grant.json`
+- **Grant and authorization:** `logs/stages/stage-2/reasoning_data/budget/approvals/h1pa_topup_generation_grant.json`
   records the maintainer's approval; the one-use authorization was issued from
   it.
 - **Budget:** `h1_generation_launch.h1pa_topup_budget` sets
@@ -761,14 +761,14 @@ before anything paid. Each is done; nothing paid ran.
 
 PA2v first, then PA2-s20260726, then PA2-s20260801. Each needs its own one-use
 authorization, inside the $50 envelope and the live project cap. The maintainer
-signed the grant on 2026-10-25 (`logs/budget/approvals/h1pa_training_grant.json`):
+signed the grant on 2026-10-25 (`logs/stages/stage-2/reasoning_data/budget/approvals/h1pa_training_grant.json`):
 $50 cumulative, the project cap raised to $731, effective once the two fixes
 above were committed.
 
 
 ## 14. PA2v executed (2026-10-24 UTC): passed on the fifth attempt, $1.39
 
-Under the maintainer's PA2v/PA2 grant (`logs/budget/approvals/h1pa_training_grant.json`).
+Under the maintainer's PA2v/PA2 grant (`logs/stages/stage-2/reasoning_data/budget/approvals/h1pa_training_grant.json`).
 
 **Before anything was created.**
 - **Pre-launch fixes (`534a4037`).**
@@ -921,7 +921,7 @@ nothing was retried, resumed or pooled.
 | **remaining** | **$23.8126** |
 
 - Project committed: $706.8547 of the $731.00 cap (`h1pa_governance.remaining_envelope`).
-- Provider check (`logs/budget/provider/runpod_billing_2026-10-25T1512Z.json`):
+- Provider check (`logs/stages/stage-2/reasoning_data/budget/provider/runpod_billing_2026-10-25T1512Z.json`):
   - every H1-PA pod's billed amount is within $0.005 of its record;
   - the exception is PA2-s20260801, where 500.9 of 557.7 billed minutes had
     posted when the snapshot was fetched, three minutes after teardown;
@@ -1064,7 +1064,7 @@ What the table shows:
 ## Storage (2026-11-14, appended)
 
 The text above is unchanged. The volume `am5m373kuq` was deleted on 2026-11-14 by the maintainer's decision
-(`logs/budget/decisions.md :: All three volumes retired; necessary checkpoints kept on the dev box only`). The final
+(`logs/maintenance/decisions.md :: All three volumes retired; necessary checkpoints kept on the dev box only`). The final
 weights on it went with it, and their role as declared anchors ended with that decision. Every unit's evaluation
 evidence stays where this report says it is; `logs/stages/stage-2/reasoning_data/storage/h1pa_volume_am5m373kuq.json ::
 retirement` lists what went and what stayed.

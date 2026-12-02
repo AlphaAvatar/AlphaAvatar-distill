@@ -3,7 +3,7 @@
 
     # the position and whether requested hard caps fit it, from a snapshot or read live (read-only)
     PYTHONPATH=src:scripts python scripts/shared/project_position.py \\
-        --snapshot logs/budget/provider/runpod_billing_<ts>.json --request A-E=3.50 --request B-E=3.00
+        --snapshot logs/stages/stage-<n>/<experiment>/budget/provider/runpod_billing_<ts>.json --request A-E=3.50
     PYTHONPATH=src:scripts python scripts/shared/project_position.py --live --request A-E=3.50
 
 `mixed_governance.position` is the rule every issuer since the mixed
@@ -30,7 +30,7 @@ the campaign subruns:
 * what is still owed past the window was never charged; it is listed, not
   counted.
 
-A teardown reconciliation (``logs/budget/reconciliations/*.json``, schema
+A teardown reconciliation (``<experiment>/budget/reconciliations/*.json``, schema
 ``RECONCILIATION_SCHEMA``, written by ``--write-reconciliation``) confirms the
 teardown of subruns whose records predate the field: it cites a committed
 provider snapshot by path and sha256, and lists each pod with the snapshot's
@@ -63,7 +63,8 @@ from aadistill.governance.authorization import AuthorizationError  # noqa: E402
 
 CAMPAIGN_SCHEMA = "aadistill.engineering_campaign/v1"
 RECONCILIATION_SCHEMA = "aadistill.campaign_teardown_reconciliation/v1"
-RECONCILIATIONS = "logs/budget/reconciliations"
+#: teardown reconciliations live in the budget/reconciliations/ of the experiment that wrote each
+#: (`shared.budget_records.reconciliations`; before 2026-12-02, all in logs/budget/reconciliations/)
 
 
 def _mg():
@@ -102,12 +103,17 @@ def reconciled_teardowns(root: Path = REPO) -> dict[str, dict]:
     against the snapshot it cites (module docstring). Refuses on any entry that does not hold."""
     root = Path(root)
     out: dict[str, dict] = {}
-    for path in sorted((root / RECONCILIATIONS).glob("*.json")) if (root / RECONCILIATIONS).is_dir() else []:
+    from shared import budget_records as BR
+    for path in BR.reconciliations(root):
         doc = json.loads(path.read_text())
         if doc.get("schema") != RECONCILIATION_SCHEMA:
             continue
         rel = str(path.relative_to(root))
-        snap_p = root / doc["snapshot"]["path"]
+        try:
+            #: the snapshot as the reconciliation names it (a path before the 2026-12-02 move resolves forward)
+            snap_p = root / BR.resolve(doc["snapshot"]["path"], root)
+        except BR.BudgetRecordError as exc:
+            raise AuthorizationError(f"{rel}: {exc}; the teardowns it confirms are unconfirmed") from exc
         if not snap_p.is_file() or _sha256(snap_p) != doc["snapshot"]["sha256"]:
             raise AuthorizationError(f"{rel}: its snapshot {doc['snapshot']['path']} is missing or no longer the "
                                      "cited bytes; the teardowns it confirms are unconfirmed")
@@ -281,7 +287,8 @@ def main(argv=None) -> int:
     if a.write_reconciliation:
         if not a.snapshot:
             ap.error("--write-reconciliation reads a committed --snapshot")
-        doc = write_reconciliation(REPO, Path(a.snapshot), Path(a.write_reconciliation))
+        from shared import budget_records as BR
+        doc = write_reconciliation(REPO, Path(a.snapshot), BR.refuse_legacy(Path(a.write_reconciliation), REPO))
         print(json.dumps({"teardowns": len(doc["teardowns"]), "attribution_notes": doc["attribution_notes"]}, indent=1))
         return 0
     snap = _mg().provider_snapshot() if a.live else json.loads(Path(a.snapshot).read_text())

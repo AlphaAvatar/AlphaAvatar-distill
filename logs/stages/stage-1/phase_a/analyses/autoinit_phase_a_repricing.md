@@ -242,7 +242,7 @@ would under-book each probe by ~8 min), and the battery uses the **conservative*
 
 Against the cap raised to `$213.00` on 2026-08-15, remaining is `$21.4538` and
 the hard bound fits with `$1.4412` of margin. See
-[`BUDGET_LEDGER.md`](../../../../budget/ledger.md).
+[`BUDGET_LEDGER.md`](../../../../budget.md).
 
 **Correction, later on 2026-08-15.** The `$21.4538 remaining / $1.4412 margin`
 above was true when written. Two attempts have since failed closed without

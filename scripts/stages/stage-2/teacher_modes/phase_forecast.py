@@ -39,7 +39,7 @@ import math
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
-OUT = REPO / "logs/budget/applications/research_a_2026-10-29/forecast.json"
+OUT = REPO / "logs/stages/stage-2/teacher_modes/budget/applications/research_a_2026-10-29/forecast.json"
 GB = 1e9
 
 MEASURED = {

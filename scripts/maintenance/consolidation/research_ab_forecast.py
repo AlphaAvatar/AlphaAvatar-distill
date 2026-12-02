@@ -18,7 +18,7 @@ import math
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-OUT = REPO / "logs/budget/applications/research_ab_2026-10-28/forecast.json"
+OUT = REPO / "logs/stages/stage-2/teacher_modes/budget/applications/research_ab_2026-10-28/forecast.json"
 
 MEASURED = {
     "l40s_usd_per_hour": (1.11, "logs/stages/stage-2/teacher_modes/plans/cost_forecast.json :: measured.l40s_usd_per_hour"),

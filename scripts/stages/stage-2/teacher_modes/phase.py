@@ -90,8 +90,8 @@ def _t0_lists() -> tuple[str, ...]:
 STUDY = SE.Study(
     key="A-D4", plan_id="stage2.teacher_modes.d4_scale",
     logs=Path("logs/stages/stage-2/teacher_modes"),
-    grant=Path("logs/budget/approvals/teacher_modes_d4_scale_phase_grant.json"),
-    proposal=Path("logs/budget/applications/research_a_2026-10-29/proposal.json"),
+    grant=Path("logs/stages/stage-2/teacher_modes/budget/approvals/teacher_modes_d4_scale_phase_grant.json"),
+    proposal=Path("logs/stages/stage-2/teacher_modes/budget/applications/research_a_2026-10-29/proposal.json"),
     identity_files=(DESIGN, PREREG, PROTOCOL, "configs/stages/stage-2/teacher_modes/teacher_identity.json",
                     "configs/stages/stage-2/teacher_modes/evaluation_identity.json", ORDER,
                     "data/stages/stage-2/teacher_modes/tasks/order_v1.manifest.json",

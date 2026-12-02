@@ -4383,7 +4383,7 @@ else. No GPU was used. **Nothing has been trained or evaluated, and E7 is not
 authorized.**
 
 Full design: [`e7_preregistration.md`](../e7/analyses/e7_preregistration.md). Decision records:
-[`decisions.md`](../../../budget/decisions.md), 2026-08-09.
+[`decisions.md`](../../../budget.md), 2026-08-09.
 
 ### 31.1 The question, and the fact behind it
 
@@ -4847,7 +4847,7 @@ streams.
   tokens (the historical count), hashing to `aaeb2e4c…`; rebuilding the positional
   init from it gives `86fbba78…`, byte-identical to the pinned control, with every
   projection diagnostic equal to the last digit. **E8 is a single-variable
-  experiment.** See [decisions](../../../budget/decisions.md), 2026-08-10.
+  experiment.** See [decisions](../../../budget.md), 2026-08-10.
 * **A silent 500× RoPE misread on the measurement path.** The Stage 1 checkpoint's
   config stores `rope_theta` in the transformers-5 `rope_parameters` dict; a 4.x
   reader falls back to 10,000 and reports holdout NLL 11.3953 instead of 11.7482

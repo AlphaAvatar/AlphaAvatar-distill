@@ -80,7 +80,7 @@ register_builtin_adapters()
 
 STATUS = f"{WS}/autoinit_phase_a.status"
 RUN_LOG = f"{WS}/autoinit_phase_a_run.log"
-AUTH_PATH = "logs/budget/approvals/autoinit_phase_a_authorization.json"
+AUTH_PATH = "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_authorization.json"
 FROZEN_SCIENCE_PLAN = "logs/stages/stage-1/phase_a/analyses/autoinit_phase_a_recovery_plan_frozen.json"
 #: Dev-box-only inputs the pod cannot fetch from git: the two frozen assets.
 LOCAL_ASSETS = (

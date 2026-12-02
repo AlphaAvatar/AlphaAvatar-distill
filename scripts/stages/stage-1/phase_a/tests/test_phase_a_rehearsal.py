@@ -812,7 +812,7 @@ def test_a_non_auth_path_changed_after_the_authorized_base_is_refused(tmp_path):
         lineage_from_authorized_base, session_commit_gate,
     )
 
-    AUTH = "logs/budget/approvals/autoinit_phase_a_authorization.json"
+    AUTH = "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_authorization.json"
     repo = tmp_path / "repo"
     (repo / "logs").mkdir(parents=True)
     #: The canonical layout is nested: an authorization lives under

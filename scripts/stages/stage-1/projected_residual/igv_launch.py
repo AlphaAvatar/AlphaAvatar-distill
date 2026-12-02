@@ -50,7 +50,7 @@ def _e1_configs() -> tuple[str, ...]:
 STUDY = SE.Study(
     key="independent-gated-E", plan_id="stage1.projected_residual.independent_gated.engineering",
     logs=Path("logs/stages/stage-1/projected_residual"),
-    grant=Path("logs/budget/approvals/independent_gated_engineering_grant.json"),
+    grant=Path("logs/stages/stage-1/projected_residual/budget/approvals/independent_gated_engineering_grant.json"),
     proposal=Path("logs/stages/stage-1/projected_residual/plans/independent_gated_engineering_proposal.json"),
     identity_files=(DESIGN, "configs/stages/stage-1/projected_residual/d4_top1_selection.json", CHECK_CONFIG,
                     "configs/stages/stage-1/projected_residual/engineering_validation.json",

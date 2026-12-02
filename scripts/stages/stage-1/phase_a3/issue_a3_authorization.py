@@ -41,7 +41,7 @@ from stages.phase_a3.a3_authorization_payload import (  # noqa: E402
     A3AuthorizationRefused, build_a3_authorization_payload,
 )
 
-DEFAULT_GRANT = "logs/budget/approvals/autoinit_a3_grant.json"
+DEFAULT_GRANT = "logs/stages/stage-1/phase_a3/budget/approvals/autoinit_a3_grant.json"
 
 
 def git(*args: str) -> str:

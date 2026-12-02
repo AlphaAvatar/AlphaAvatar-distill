@@ -12,7 +12,7 @@ C1-6cat; $0, not authorized). Before A1, the $0 work after the maintainer's inde
   - the lineage and tokenizer gaps closed and C1's tool-calling sources checked (C);
   - the budget re-estimated (Budget).
 
-Decided by the maintainer on 2026-10-31, in four briefs and one answer in session (logs/budget/decisions.md,
+Decided by the maintainer on 2026-10-31, in four briefs and one answer in session (logs/stages/stage-2/teacher_modes/budget/decisions.md,
 2026-10-31):
 1. Research A v1 stops. Its six units are historical evidence and are never read as v2 results.
 2. The scale is unique supervised tokens: per mode 5,923,021 = 2,960,507 + 2,962,514.

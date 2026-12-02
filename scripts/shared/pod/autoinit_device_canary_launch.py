@@ -75,7 +75,7 @@ from shared.pod.autoinit_science_inputs import (  # noqa: E402
 
 STATUS = f"{WS}/autoinit_device_canary.status"
 RUN_LOG = f"{WS}/autoinit_device_canary_run.log"
-AUTH_PATH = "logs/budget/approvals/autoinit_device_canary_authorization.json"
+AUTH_PATH = "logs/shared/validations/device-canary/budget/approvals/autoinit_device_canary_authorization.json"
 #: The canary reads the frozen calibration mixture and the canonical student.
 #: Both come from the relay; neither is a dev-box-only asset, so nothing is
 #: scp'd and no asset is installed. Under the old shared setup that declaration

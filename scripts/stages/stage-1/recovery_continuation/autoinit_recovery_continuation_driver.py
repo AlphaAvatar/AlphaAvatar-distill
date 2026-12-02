@@ -82,7 +82,7 @@ class RecoveryContinuationDriver(PhaseADriver):
     #: attempt 12's consumed Phase-A authorization — which is committed at that
     #: path — and enforced a $23.0484 ceiling on a session priced at $16.7456.
     AUTHORIZATION_TYPE = RecoveryContinuationAuthorization
-    AUTHORIZATION_PATH = "logs/budget/approvals/autoinit_recovery_continuation_authorization.json"
+    AUTHORIZATION_PATH = "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_authorization.json"
 
     def stage1(self) -> bool:
         """Import the verified Stage-1 result. No search is reachable from here."""

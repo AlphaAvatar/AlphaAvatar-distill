@@ -1,5 +1,5 @@
 {
- "_contract": "Minimal machine-readable CURRENT snapshot: live facts only, each with its owner named. Human view: logs/state/current.md. History: logs/budget/decisions.md. Index: logs/README.md.",
+ "_contract": "Minimal machine-readable CURRENT snapshot: live facts only, each with its owner named. Human view: logs/state/current.md. History: each experiment's budget/decisions.md (logs/budget.md). Index: logs/README.md.",
  "a_bsz3": {
   "authorizes": "nothing",
   "blocks": "nothing any more: the numerical execution fingerprint is now bound to materialization/resume identity, so the precondition it imposed on D1/D2/D3 is MET. See `d_series.a3_precondition`.",
@@ -36,7 +36,7 @@
   "engineering_remaining_usd": 3.1804,
   "formal_remaining_usd": 98.8304,
   "full_ceiling_sessions_fundable": 3,
-  "ledger": "logs/budget/ledger.md",
+  "ledger": "logs/budget.md",
   "package_remaining_usd": 102.0108,
   "per_session_ceiling_usd": 30.0,
   "per_session_envelope_compatibility": "RESOLVED_FITS",
@@ -100,7 +100,7 @@
  },
  "generated_utc": "2026-11-03T18:00:00Z",
  "handoff": "logs/state/current.md -- the human view; logs/README.md is the index",
- "history": "per-attempt records, failure patterns and costs: logs/budget/decisions.md, logs/budget/ledger.md, the per-run dirs.",
+ "history": "per-attempt records, failure patterns and costs: each experiment's budget/ (logs/budget.md) and its run dirs.",
  "latest_run": {
   "_derived_by": "scripts/maintenance/consolidation/render_log_navigation.py, from logs/index.json and the run's own closeout",
   "experiment_id": "phase_a3",

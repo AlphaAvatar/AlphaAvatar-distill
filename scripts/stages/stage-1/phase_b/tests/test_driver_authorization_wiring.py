@@ -214,9 +214,9 @@ def test_the_mutation_that_caused_attempt_2_is_caught(tmp_path, monkeypatch):
         json.dumps(fixture_auth_payload()))
     #: Nested destination: the canonical layout puts approvals under
     #: `logs/budget/approvals/`, so a bare `logs/` has nowhere to copy into.
-    dest = repo / "logs/budget/approvals/autoinit_phase_a_authorization.json"
+    dest = repo / "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_authorization.json"
     dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy(REPO / "logs/budget/approvals/autoinit_phase_a_authorization.json",
+    shutil.copy(REPO / "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_authorization.json",
                 dest)
     monkeypatch.setattr(mod, "REPO", repo)
     monkeypatch.setattr(mod, "AUDIT", tmp_path / "audit")
@@ -242,12 +242,12 @@ def test_the_mutation_that_caused_attempt_2_is_caught(tmp_path, monkeypatch):
 #: that bug is a wrong ceiling rather than a crash.
 DRIVER_WIRING = (
     ("autoinit_phase_a_driver", "PhaseADriver",
-     "PhaseAAuthorization", "logs/budget/approvals/autoinit_phase_a_authorization.json"),
+     "PhaseAAuthorization", "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_authorization.json"),
     ("autoinit_phase_b_driver", "PhaseBDriver",
      "PhaseBAuthorization", "logs/autoinit_phase_b_authorization.json"),
     ("autoinit_recovery_continuation_driver", "RecoveryContinuationDriver",
      "RecoveryContinuationAuthorization",
-     "logs/budget/approvals/autoinit_recovery_continuation_authorization.json"),
+     "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_authorization.json"),
     ("autoinit_continuation_b_driver", "ContinuationDriver",
      "ContinuationAuthorization",
      "logs/autoinit_continuation_b_authorization.json"),

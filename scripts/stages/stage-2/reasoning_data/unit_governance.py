@@ -36,7 +36,7 @@ from aadistill.infrastructure.manifest import sha256_file, sha256_json
 
 REPO = Path(__file__).resolve().parents[4]
 EXPERIMENT_LOGS = Path("logs/stages/stage-2/reasoning_data")
-UNITS_GRANT = Path("logs/budget/approvals/h1_units_phase_grant.json")
+UNITS_GRANT = Path("logs/stages/stage-2/reasoning_data/budget/approvals/h1_units_phase_grant.json")
 UNITS_CONFIG = Path("configs/stages/stage-2/reasoning_data/h1_units.json")
 #: the storage this phase pays for, booked at its reservation until retired
 STORAGE = EXPERIMENT_LOGS / "storage"

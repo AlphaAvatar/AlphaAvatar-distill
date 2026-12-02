@@ -60,6 +60,15 @@ id, revision, license and sample count:
 
 * `data/stages/stage-2/stage2_v1` — the v1 mixture on disk: `train/`, `val/` and `calib/` per group. Untracked; rebuildable from the manifest and its builder
 
+## This stage's own areas
+
+Material that belongs to the stage rather than to one of its
+experiments.
+
+| area | what it holds |
+| --- | --- |
+| [`history/`](history/) | records spanning this stage's experiments, kept verbatim |
+
 ## Pipeline activity
 
 The stage's own work, and measurements supporting it. Not
@@ -108,29 +117,29 @@ copied here.
 
 ## Decisions
 
-* logs/budget/decisions.md — 2026-07-21: Stage 2 offline mixture v0, grouped public sources, no teacher-generated data
-* logs/budget/decisions.md — 2026-07-21: offline data rendering, assistant-span masking, empty-think targets
-* logs/budget/decisions.md — 2026-07-26: Stage 2 mixture v1, approved 4x scale-up, carry-plus-fresh design, named val sets
-* logs/budget/decisions.md — 2026-08-01: difficulty-aware mixture replaces equal four-way balance
-* logs/budget/decisions.md -- 2026-10-21: Stage-2/3 reasoning-data round opened at $0: audit, contracts and a PROPOSED design
-* logs/budget/decisions.md -- 2026-10-21: Maintainer: H1 fixes D4 Top-1; budget and durability first; TIP as an H3 candidate
-* logs/budget/decisions.md -- 2026-10-22: Independent review of H1 preparation: eight targeted corrections at $0, no paid authorization
-* logs/budget/decisions.md -- 2026-10-22: Maintainer: H1 design choices (arm B = stage2.reasoning_master@v1, interactive exploratory); two corrections and the P1 + P1v application at $0
-* logs/budget/decisions.md -- 2026-10-22: Maintainer: P1 must be launchable; comparators, completion-time saving and launch wiring at $0, final P1 + P1v application
-* logs/budget/decisions.md -- 2026-10-22: Maintainer: two launch-boundary checks before any P1 grant
-* logs/budget/decisions.md -- 2026-10-22: Maintainer: H1 P1 + P1v formally authorized; P1 executed ($3.33), P1v stopped at four short cells
-* logs/budget/decisions.md -- 2026-10-23: Maintainer: a $0 corpus revision before any top-up; @v2 infeasible, plan 2 applied for
-* logs/budget/decisions.md -- 2026-10-23: Maintainer: B's corpus is @v3; P1t prepared at $0 for a separate grant
-* logs/budget/decisions.md -- 2026-10-23: Maintainer review of P1t: the all-in bound and complete-run admission ($0)
-* logs/budget/decisions.md -- 2026-10-23: Maintainer: H1 P1t authorized; P1t executed ($0.64), arm B's pack built, M1 measured, code verifier v3
-* logs/budget/decisions.md -- 2026-10-23: Maintainer: H1 P1g + P2 authorized ($50); protocol frozen; P1g passed; P2 started
-* logs/budget/decisions.md -- 2026-10-24: H1 P2 executed: the frozen decision is NOT_RESOLVED (FLOOR); scientific terminal
-* logs/budget/decisions.md -- 2026-10-27: the next research programme (Research A and B) opened at $0
+* logs/stages/stage-2/history/decisions.md — 2026-07-21: Stage 2 offline mixture v0, grouped public sources, no teacher-generated data
+* logs/stages/stage-2/history/decisions.md — 2026-07-21: offline data rendering, assistant-span masking, empty-think targets
+* logs/stages/stage-2/history/decisions.md — 2026-07-26: Stage 2 mixture v1, approved 4x scale-up, carry-plus-fresh design, named val sets
+* logs/stages/stage-2/history/decisions.md — 2026-08-01: difficulty-aware mixture replaces equal four-way balance
+* logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-21: Stage-2/3 reasoning-data round opened at $0: audit, contracts and a PROPOSED design
+* logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-21: Maintainer: H1 fixes D4 Top-1; budget and durability first; TIP as an H3 candidate
+* logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-22: Independent review of H1 preparation: eight targeted corrections at $0, no paid authorization
+* logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-22: Maintainer: H1 design choices (arm B = stage2.reasoning_master@v1, interactive exploratory); two corrections and the P1 + P1v application at $0
+* logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-22: Maintainer: P1 must be launchable; comparators, completion-time saving and launch wiring at $0, final P1 + P1v application
+* logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-22: Maintainer: two launch-boundary checks before any P1 grant
+* logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-22: Maintainer: H1 P1 + P1v formally authorized; P1 executed ($3.33), P1v stopped at four short cells
+* logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-23: Maintainer: a $0 corpus revision before any top-up; @v2 infeasible, plan 2 applied for
+* logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-23: Maintainer: B's corpus is @v3; P1t prepared at $0 for a separate grant
+* logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-23: Maintainer review of P1t: the all-in bound and complete-run admission ($0)
+* logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-23: Maintainer: H1 P1t authorized; P1t executed ($0.64), arm B's pack built, M1 measured, code verifier v3
+* logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-23: Maintainer: H1 P1g + P2 authorized ($50); protocol frozen; P1g passed; P2 started
+* logs/stages/stage-2/reasoning_data/budget/decisions.md -- 2026-10-24: H1 P2 executed: the frozen decision is NOT_RESOLVED (FLOOR); scientific terminal
+* logs/stages/stage-2/teacher_modes/budget/decisions.md -- 2026-10-27: the next research programme (Research A and B) opened at $0
 
 ## Current status
 
 **Complete — v0 and v1 built, and the teacher-target pilot exists.** Every group's dataset revision, license, sample count and content hash is owned by the manifests above; the split rule and the deduplication and holdout-exclusion rules are recorded there too. Which groups a given recipe should actually train on is a capability-scope decision (AGENTS.md P3, P10.1), not a completeness checklist — a group existing here does not mean it enters a mixture.
 
 Money, authorizations and what is running right now are not
-here: they belong to [`../../budget/`](../../budget/) and
+here: they belong to each experiment's `budget/` (index: [`../../budget.md`](../../budget.md)) and
 [`../../state/`](../../state/).

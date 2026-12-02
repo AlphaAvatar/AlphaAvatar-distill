@@ -2,8 +2,8 @@
 """The independent accounting audit: provider billing against every record ($0, read-only).
 
     PYTHONPATH=src:scripts .venv/bin/python scripts/maintenance/consolidation/accounting_audit.py \\
-        --snapshot logs/budget/provider/runpod_billing_<ts>.json \\
-        --write logs/budget/audits/accounting_audit_<date>.json
+        --snapshot logs/stages/stage-<n>/<experiment>/budget/provider/runpod_billing_<ts>.json \\
+        --write logs/stages/stage-<n>/<experiment>/budget/audits/accounting_audit_<date>.json
 
 It reads one committed provider snapshot and the repository's records and
 answers, with each figure derived rather than restated:
@@ -44,7 +44,7 @@ for _p in ("src", "scripts"):
     if str(REPO_ROOT / _p) not in sys.path:
         sys.path.insert(0, str(REPO_ROOT / _p))
 
-EVIDENCE = "logs/budget/audits/attribution_evidence.json"
+EVIDENCE = "logs/stages/stage-0/calibration_volume/budget/audits/attribution_evidence.json"
 POSTING_WINDOW_HOURS = 72.0
 MIXED_ITEMS = (("MC1 attempt 1", "logs/stages/stage-0/calibration_volume/runs/mixs_20261026_102914"),
                ("MC1 attempt 2", "logs/stages/stage-0/calibration_volume/runs/mixs_20261026_103634"),
@@ -211,7 +211,7 @@ def audit(root: Path, snapshot_path: Path) -> dict:
                   "provider_billed_usd": None,
                   "_provider": "volume rows carry no volume id: 2026-10-26's row (1,560 GB-h, $0.1517) holds this "
                                "150 GB x 4 h (600 GB-h) and am5m373kuq's 720 GB-h; see network_volumes"})
-    grant = json.loads((root / "logs/budget/approvals/mixed_calibration_grant.json").read_text())
+    grant = json.loads((root / "logs/stages/stage-0/calibration_volume/budget/approvals/mixed_calibration_grant.json").read_text())
     booked_total = round(sum(float(m["booked_usd"]) for m in mixed), 4)
 
     # 6. caps and the binding position: the issuers' rule with engineering-campaign
@@ -231,7 +231,7 @@ def audit(root: Path, snapshot_path: Path) -> dict:
         findings.append({"id": "misrecorded_pod_id", "severity": "attribution",
                          "what": "a billed pod named by no record is the C3 packing pilot's subrun v6, booked "
                                  "under v5's pod id", "rows": evidence,
-                         "fix": "attributed by logs/budget/audits/attribution_evidence.json; its cost was "
+                         "fix": "attributed by logs/stages/stage-0/calibration_volume/budget/audits/attribution_evidence.json; its cost was "
                                 "already in the records, so nothing is added"})
     camp = pos["campaign_subruns"]
     findings.append({"id": "campaign_subruns_not_scanned_for_unposted_pods", "severity": "governance",
@@ -306,7 +306,8 @@ def main(argv=None) -> int:
     doc = audit(REPO_ROOT, Path(a.snapshot).resolve())
     text = json.dumps(doc, indent=1, default=str) + "\n"
     if a.write:
-        Path(a.write).write_text(text)
+        from shared import budget_records as BR
+        BR.refuse_legacy(Path(a.write)).write_text(text)
         print(a.write)
     print(json.dumps({k: doc[k] for k in ("verdict", "gap", "position")}, indent=1, default=str))
     return 0

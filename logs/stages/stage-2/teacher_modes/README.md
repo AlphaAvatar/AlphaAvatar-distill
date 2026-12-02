@@ -7,6 +7,7 @@ Everything this experiment produced, in one place.
 | [`analyses/`](analyses/) | working analyses and audits |
 | [`assets/`](assets/) | material |
 | [`audit/`](audit/) | material |
+| [`budget/`](budget/) | material |
 | [`data/`](data/) | material |
 | [`plans/`](plans/) | protocol, preregistration, pricing — what was registered before running |
 | [`storage/`](storage/) | material |

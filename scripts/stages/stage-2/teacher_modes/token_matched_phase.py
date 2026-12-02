@@ -13,7 +13,7 @@
 The study binds token_matched_design.json, its preregistration, the supplement protocol and plan, order_v2 and
 the source catalogue extension (`STUDY.identity_files`): Research A v1's frozen identity (phase.py, 848f6508...)
 never funds or authorizes anything here, and its grant is closed for new work. The grant
-(``logs/budget/approvals/teacher_modes_token_matched_grant.json``) is the maintainer's 2026-10-31 order to
+(``logs/stages/stage-2/teacher_modes/budget/approvals/teacher_modes_token_matched_grant.json``) is the maintainer's 2026-10-31 order to
 complete the data inside Research A's and the project's existing caps: its ceiling is Research A's $142.19 minus
 everything v1 spent (sessions and storage), so the cumulative phase cap is unchanged.
 
@@ -87,8 +87,8 @@ SESSION_KIND = "stage2_teacher_modes_tm"
 STUDY = SE.Study(
     key="A-TM", plan_id="stage2.teacher_modes.token_matched",
     logs=Path("logs/stages/stage-2/teacher_modes"),
-    grant=Path("logs/budget/approvals/teacher_modes_token_matched_grant.json"),
-    proposal=Path("logs/budget/applications/research_a_tm_2026-10-31/proposal.json"),
+    grant=Path("logs/stages/stage-2/teacher_modes/budget/approvals/teacher_modes_token_matched_grant.json"),
+    proposal=Path("logs/stages/stage-2/teacher_modes/budget/applications/research_a_tm_2026-10-31/proposal.json"),
     identity_files=(DESIGN, PREREG, SUPPLEMENT_PROTOCOL, PLAN,
                     "data/stages/stage-2/teacher_modes/tasks/order_v2.manifest.json",
                     "data/stages/stage-2/teacher_modes/tasks/calibration_v2.jsonl",

@@ -548,13 +548,13 @@ generating, unseen, to the 40,960-token context.
 | `ri_diagnosis_20261113_193508` | abort fixed; every remaining unit of D, W and DW in both modes | 625.5 | $11.5765 |
 | **total** | | | **$19.9554** |
 
-The study's ceiling was $35 (grant `logs/budget/approvals/stage1_reasoning_inheritance_grant.json`, $24 per session,
+The study's ceiling was $35 (grant `logs/stages/stage-1/reasoning_inheritance/budget/approvals/stage1_reasoning_inheritance_grant.json`, $24 per session,
 L40S at $1.09 per hour). **The maintainer closed RI-S1 on 2026-11-14** (the grant's `closed` block): $19.9554 spent,
 and the unspent $15.0446 lapsed; it is not carried to the next round, which needs its own study and grant.
 `study_engineering.require_open` now refuses any issue or launch of RI-S1. Every attempt is closed with the provider's
 confirmation that its pod is gone. The closeout itself cost $0: no pod was created (below).
 
-Storage, by the maintainer's decision of 2026-11-14 (`logs/budget/decisions.md`): the necessary checkpoints are kept
+Storage, by the maintainer's decision of 2026-11-14 (`logs/maintenance/decisions.md`): the necessary checkpoints are kept
 on the dev box only.
 
 * **Kept, on the dev box:** D, W and DW (DW is also the packed Top-1), the mapping, the teacher's tokenizer, chat
@@ -582,7 +582,7 @@ on the dev box only.
   deleted on 2026-11-14 at 10:46Z. The provider read back no volume and no pod; each storage record carries what went
   and what was kept. The one small record that had looked uncopied (Research A v1 unit 6's training records) was
   already on the dev box, so no pod was needed to read a volume. Provider balance afterwards: $16.63, spend
-  $0.00 per hour (`logs/budget/provider/runpod_billing_v2_2026-11-14T1048Z.json`).
+  $0.00 per hour (`logs/stages/stage-1/reasoning_inheritance/budget/provider/runpod_billing_v2_2026-11-14T1048Z.json`).
 
 ## 11. Next round: layer merging at D's fixed structure (RI-LM1: the plan as registered)
 

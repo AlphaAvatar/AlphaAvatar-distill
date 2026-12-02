@@ -47,7 +47,7 @@ def _e1_config() -> str:
 STUDY = SE.Study(
     key="B-E", plan_id="stage1.projected_residual.engineering",
     logs=Path("logs/stages/stage-1/projected_residual"),
-    grant=Path("logs/budget/approvals/projected_residual_engineering_grant.json"),
+    grant=Path("logs/stages/stage-1/projected_residual/budget/approvals/projected_residual_engineering_grant.json"),
     proposal=Path("logs/stages/stage-1/projected_residual/plans/engineering_grant_proposal.json"),
     identity_files=(DESIGN, "configs/stages/stage-1/projected_residual/d4_top1_selection.json", CHECK_CONFIG,
                     "logs/stages/stage-1/projected_residual/plans/preregistration.json", H1PA, _e1_config()),

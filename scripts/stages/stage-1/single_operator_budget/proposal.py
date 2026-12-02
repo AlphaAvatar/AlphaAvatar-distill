@@ -271,7 +271,7 @@ def ceil_cents(x: float) -> float:
 
 def phase1_frozen() -> bool:
     """Phase 1's proposal is the one its grant was written from (the grant binds its sha256)."""
-    g1 = json.loads((REPO / "logs/budget/approvals/stage1_single_operator_budget_grant.json").read_text())
+    g1 = json.loads((REPO / "logs/stages/stage-1/single_operator_budget/budget/approvals/stage1_single_operator_budget_grant.json").read_text())
     return sha256_file(OUT) == g1["proposal"]["sha256"]
 
 

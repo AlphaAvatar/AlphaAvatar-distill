@@ -303,7 +303,7 @@ and the least supported today.*
 
 > **INTERPRETATION WITHDRAWN AND CORRECTED, 2026-09-01.** The reading below is
 > **wrong** and must not be cited. No number in it changes; the inference from
-> those numbers does. Decision record: [`decisions.md`](../../../budget/decisions.md) 2026-09-01.
+> those numbers does. Decision record: [`decisions.md`](../../../budget.md) 2026-09-01.
 > Corrected motivation of record:
 > [`phase_c0_preregistration.json`](../phase_c1/plans/phase_c0_preregistration.json).
 >
@@ -435,4 +435,4 @@ Proposed direction:
 | corrected rung 2 | [`autoinit_continuation_b_corrected_rung2.json`](../continuation_b/analyses/autoinit_continuation_b_corrected_rung2.json) |
 | Phase-B final | [`autoinit_continuation_b_attempt5.json`](../continuation_b/analyses/autoinit_continuation_b_attempt5.json) |
 | reuse records | [`autoinit_historical_probe_reuse.json`](../../../shared/analyses/autoinit_historical_probe_reuse.json), [`autoinit_attempt5_probe_reuse.json`](../../../shared/analyses/autoinit_attempt5_probe_reuse.json), [`autoinit_attempt4_probe_reuse.json`](../../../shared/analyses/autoinit_attempt4_probe_reuse.json) |
-| spend | [`BUDGET_LEDGER.md`](../../../budget/ledger.md) |
+| spend | [`BUDGET_LEDGER.md`](../../../budget.md) |

@@ -4,7 +4,7 @@ logged command.
 
     PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python \
         scripts/stages/stage-1/phase_d3/issue_d3_authorization.py \
-        --rung structural --grant logs/budget/approvals/autoinit_d3_structural_grant.json \
+        --rung structural --grant logs/stages/stage-1/phase_d3/budget/approvals/autoinit_d3_structural_grant.json \
         --run-id d3_structural_<utc>
 
 Everything of substance is `d3_authorization.build_payload`'s: it refuses an

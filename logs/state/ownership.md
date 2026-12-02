@@ -30,7 +30,7 @@ under the experiment or stage that owns it.
 | --- | --- |
 | everything current, machine-readable | [`current_state.json`](current.json) |
 | the same, in prose | [`STATE.md`](current.md) — must agree with the above |
-| spend, caps, authorizations | [`BUDGET_LEDGER.md`](../budget/ledger.md) |
+| spend, caps, authorizations | [`budget.md`](../budget.md) |
 
 `README.md` owns **no** live facts: no spend, no cap, no attempt count, no
 authorization status, no "current state" table. It is a timeless public
@@ -50,7 +50,7 @@ meant maintaining every one of them twice.
 ### CURRENT
 
 * `README.md` — the single entry point for this directory
-* `budget/` — the ledger, the decision records and every approval
+* `budget.md` — budget rules, the source of every figure, and where each experiment's budget records are
 * `index.json` — every run, across every stage
 * `maintenance/` — storage, inventories, cleanup and source relocations
 * `shared/` — records owned by no single experiment; each states whether it is stage-neutral

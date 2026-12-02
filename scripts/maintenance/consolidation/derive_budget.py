@@ -48,6 +48,8 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(REPO_ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 PACKAGE = "configs/stages/stage-1/phase_c1/authorization.json"
 RUN_INDEX = "logs/index.json"
@@ -89,8 +91,10 @@ def load(rel: str, root: Path) -> dict:
 
 
 #: Where the maintainer's project-cap decisions are recorded since 2026-10-22:
-#: every study grant states the project cap it was issued under.
-APPROVALS = "logs/budget/approvals"
+#: every study grant states the project cap it was issued under. Since
+#: 2026-12-02 the grants live in each experiment's ``budget/approvals/``
+#: (`shared.budget_records.approvals` finds every one; before, they were all in
+#: ``logs/budget/approvals/``).
 
 
 def latest_project_cap(root: Path, package_cap: float | None) -> dict:
@@ -104,9 +108,13 @@ def latest_project_cap(root: Path, package_cap: float | None) -> dict:
     removes the hand step; nothing is edited. Grants sharing the newest date
     must agree, or this refuses rather than choose.
     """
+    from shared import budget_records as BR
     rows = []
-    for p in sorted((root / APPROVALS).glob("*.json")):
-        doc = json.loads(p.read_text())
+    for p in BR.approvals(root):
+        try:
+            doc = json.loads(p.read_text())
+        except ValueError as exc:
+            raise SystemExit(f"{p.relative_to(root)}: a grant that does not parse cannot state the cap: {exc}")
         #: a grant file may hold a later decision's grant of one arm (``arm_grants.<arm>``, study_engineering.
         #: write_arm_grant): its own date and project cap, read like a grant of its own
         blocks = [(str(p.relative_to(root)), doc)] + [(f"{p.relative_to(root)} :: arm_grants.{a}", b)
@@ -578,7 +586,7 @@ def derive(root: Path = REPO_ROOT) -> dict:
                     "_remaining_is_records_based": (
                         "cap minus the RECORDS' cumulative. The binding position is the provider's "
                         "billing plus unposted sessions and committed storage (mixed_governance.position; "
-                        "logs/budget/audits/), which is higher: the provider has billed more than the "
+                        "<experiment>/budget/audits/), which is higher: the provider has billed more than the "
                         "records' anchor accounts for")},
         "engineering_campaigns": campaigns,
         "pending_reconciliation": [c["campaign"] for c in unattributed],

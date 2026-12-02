@@ -40,6 +40,15 @@ source of truth.
 
 * `artifacts/stages/stage-0/qwen3_4b_thinking_v1` — the statistics cache Stage 1 initializes from. Outside git; regenerable from the config and the corpus
 
+## This stage's own areas
+
+Material that belongs to the stage rather than to one of its
+experiments.
+
+| area | what it holds |
+| --- | --- |
+| [`history/`](history/) | records spanning this stage's experiments, kept verbatim |
+
 ## Pipeline activity
 
 The stage's own work, and measurements supporting it. Not
@@ -85,16 +94,16 @@ copied here.
 
 ## Decisions
 
-* logs/budget/decisions.md — 2026-07-12: Stage 0 caches streaming sufficient statistics, not raw activations
-* logs/budget/decisions.md — 2026-08-10: the Stage 0 activation cache was lost; regenerate it and prove the initialization is unchanged
-* logs/budget/decisions.md — 2026-08-10: RESOLVED, the Stage 0 / initialization hash gate passed
-* logs/budget/decisions.md -- 2026-10-18: Stage-0 calibration-volume programme started; battery valid, students at floor, root-level pilot; pilot attempt 1 OOM repaired on an 80 GB card; programme terminal; permanent evaluation registry; resolution attempts 1-2 repaired; design amended to one draw per dose, still NOT RUN
-* logs/budget/decisions.md -- 2026-10-19: $90 new-spend authority, eval-set-1 frozen, formal study preregistered and run; 2026-10-20: Top-4 extension (+$30, +$6, two sessions at once); 2026-10-21: final closeout at $0
+* logs/stages/stage-0/history/decisions.md — 2026-07-12: Stage 0 caches streaming sufficient statistics, not raw activations
+* logs/stages/stage-3/e8/budget/decisions.md — 2026-08-10: the Stage 0 activation cache was lost; regenerate it and prove the initialization is unchanged
+* logs/stages/stage-3/e8/budget/decisions.md — 2026-08-10: RESOLVED, the Stage 0 / initialization hash gate passed
+* logs/stages/stage-0/calibration_volume/budget/decisions.md -- 2026-10-18: Stage-0 calibration-volume programme started; battery valid, students at floor, root-level pilot; pilot attempt 1 OOM repaired on an 80 GB card; programme terminal; permanent evaluation registry; resolution attempts 1-2 repaired; design amended to one draw per dose, still NOT RUN
+* logs/stages/stage-0/calibration_volume/budget/decisions.md -- 2026-10-19: $90 new-spend authority, eval-set-1 frozen, formal study preregistered and run; 2026-10-20: Top-4 extension (+$30, +$6, two sessions at once); 2026-10-21: final closeout at $0
 
 ## Current status
 
 **Complete.** The v0 cache was lost and v1 was regenerated; the initialization hash gate then passed, so the Stage-1 result is unchanged by the regeneration (decisions 2026-08-10). No experiment ran on top of the collection, so there are no experiment-run logs — and none are invented.
 
 Money, authorizations and what is running right now are not
-here: they belong to [`../../budget/`](../../budget/) and
+here: they belong to each experiment's `budget/` (index: [`../../budget.md`](../../budget.md)) and
 [`../../state/`](../../state/).

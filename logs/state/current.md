@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-02 (UTC), DMR1 variant 2 COMPLETE: V2-D (2026-11-30) and the new V2-M (2026-12-02, attempt 3 `dmr1_loop_train_20261201_143710` resumed save point 6,624 after two out-of-memory errors), R1-R4 computed (descriptive, one seed, every interval covering 0), both arms' grants closed and their remainders void; nothing running; on branch `research/reasoning-inheritance` (from `main` `50ed1a4f`, not merged). The human view. Every number here has an owner
+**Updated:** 2026-12-02 (UTC). V2-M's closeout finished (billing settled, $31.6984 billed of $31.7008 recorded); `logs/budget/` dissolved into each experiment's `budget/` (index [`budget.md`](../budget.md), record `logs/maintenance/source-relocations/logs_budget_2026-12-02.json`); V1-mix's initialization selection next. DMR1 variant 2 COMPLETE: V2-D (2026-11-30) and the new V2-M (2026-12-02, attempt 3 `dmr1_loop_train_20261201_143710` resumed save point 6,624 after two out-of-memory errors), R1-R4 computed (descriptive, one seed, every interval covering 0), both arms' grants closed and their remainders void; nothing running; on branch `research/reasoning-inheritance` (from `main` `50ed1a4f`, not merged). The human view. Every number here has an owner
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -128,7 +128,7 @@ default baseline; B a historical reference (`docs/stages/stage-1/reasoning_inher
 - Runs: init `tpi_init_20261117_142049` ($0.4217); `tpi_train_20261117_145734` aborted at $0;
   `tpi_train_20261117_145939` lost to the provider at step 2540 ($3.0779; `evidence/failure.json`);
   `tpi_train_20261117_180111` resumed the verified step_002208 save point and completed both seeds ($19.6325).
-- Closed on the grant's own terminal condition (`logs/budget/approvals/stage1_teacher_parent_init_grant.json ::
+- Closed on the grant's own terminal condition (`logs/stages/stage-1/teacher_parent_initialization/budget/approvals/stage1_teacher_parent_init_grant.json ::
   closed`): $23.1321 of $31.50; $8.3679 and the $1.00 reserve lapse. `require_open` refuses TPI1 issue and launch.
 - Storage: A's init, mapping, statistics and both finals on the dev box only for the weights (kept 2026-11-19: the baseline's)
   (`~/aad-artifacts/stage1_teacher_parent_init/`, `storage/local_retention.json`); the relay weight copies retired
@@ -136,7 +136,7 @@ default baseline; B a historical reference (`docs/stages/stage-1/reasoning_inher
 - After closeout ($0): `restore_final` reads the resumed completion record, save points and finals hand off on
   the relay before any deletion, the protocol check records missing fields; re-check of all four cells agrees item
   by item (REPORT section 10). A merge into `main` is the maintainer's.
-- Owner: `logs/budget/decisions.md` 2026-11-18.
+- Owner: `logs/stages/stage-1/teacher_parent_initialization/budget/decisions.md` 2026-11-18.
 
 **RI-S1 (STAGE 1 STRUCTURAL ABLATION): COMPLETE AND CLOSED (2026-11-14) -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Branch `research/reasoning-inheritance` from `main` `50ed1a4f` (not merged). Four untrained groups from one frozen
@@ -155,7 +155,7 @@ default baseline; B a historical reference (`docs/stages/stage-1/reasoning_inher
   requests ran on to the context (sealed records unaffected, 8,881 stops checked; fixed `30494d3b`).
 - Closed by the maintainer 2026-11-14 (the grant's `closed` block): $19.9554 of $35 over six attempts; $15.0446
   lapsed. `require_open` refuses RI-S1 issue and launch.
-- Storage (maintainer 2026-11-14, `logs/budget/decisions.md`): D, W and DW (DW = the packed Top-1), the mapping,
+- Storage (maintainer 2026-11-14, `logs/maintenance/decisions.md`): D, W and DW (DW = the packed Top-1), the mapping,
   the teacher tokenizer / template and source records on the dev box only,
   `~/aad-artifacts/stage1_reasoning_inheritance/913433664fce0fed/`
   (`logs/stages/stage-1/reasoning_inheritance/storage/local_checkpoints.json`); their relay weight copies deleted
@@ -177,7 +177,7 @@ default baseline; B a historical reference (`docs/stages/stage-1/reasoning_inher
 - Live 2026-11-15T14:19Z (`shared.project_position`): balance $12.57, $966.19 of $1,000 committed, $0.00/h, 0 pods,
   0 volumes. A merge into `main` and
   any follow-up study are the maintainer's.
-- Owner: `logs/budget/decisions.md` 2026-11-13 / 11-14 / 11-15.
+- Owner: `logs/stages/stage-1/reasoning_inheritance/budget/decisions.md` 2026-11-13 / 11-14 / 11-15.
 
 **RESEARCH A: CLOSED (maintainer, 2026-11-11) -- CURRENT_METHOD_NO_GO FROZEN; EVERY PAID AUTHORIZATION CLOSED; THE BRANCH SQUASH-MERGED INTO `main`. NOTHING RUNNING; NOTHING BILLING BUT THE THREE VOLUMES.**
 - Verdict (`analyses/research_a_closeout.json`): static fluid 7.19% (A1), 10.96% (A2), 10.26% / 11.23% (A-MIX
@@ -198,7 +198,7 @@ default baseline; B a historical reference (`docs/stages/stage-1/reasoning_inher
   engineering validations, the closure); the branch is kept and tagged
   `archive/research-teacher-modes-and-projected-residual-2026-11-11`. New work starts on a fresh branch from `main`.
 - Not authorized: new GPU work, Stage 4/5/6, Research B, a re-search, deleting a volume, the relay upload.
-- Owner: `logs/budget/decisions.md` 2026-11-11; `PACKED_ROUND.md` sections 20-21.
+- Owner: `logs/stages/stage-2/teacher_modes/budget/decisions.md` 2026-11-11; `PACKED_ROUND.md` sections 20-21.
 
 **RESEARCH A: A-MIX-6cat-sr COMPLETE (2026-11-10) -- TWO SEEDS TRAINED, EACH EVALUATED IN BOTH MODES. NOTHING RUNNING; NOTHING BILLING BUT THE THREE VOLUMES.**
 - Run `a_train_sr_mix_20261109_193709`: one L40S on `thprcgh7s9`, one attempt, $23.4143 of $40.31 (cumulative $45.17);
@@ -213,7 +213,7 @@ default baseline; B a historical reference (`docs/stages/stage-1/reasoning_inher
   E-series by the maintainer's decision), all behind tombstones. Dev box 82% used.
 - Open, maintainer: the next retirement decision for `4rhubprswo` and `thprcgh7s9` (search states, closed trainer
   state); no volume deletion is authorized. Not authorized: Stage 4/5/6, a merge into main.
-- Owner: `logs/budget/decisions.md` 2026-11-09 / 11-10; `PACKED_ROUND.md` sections 18-19.
+- Owner: `logs/stages/stage-2/teacher_modes/budget/decisions.md` 2026-11-09 / 11-10; `PACKED_ROUND.md` sections 18-19.
 
 **RESEARCH A: STAGE 3 OF six_category_schema_restored@v1 COMPLETE (2026-11-08) -- SIX UNITS TRAINED AND EVALUATED.**
 - Result (`analyses/stage3_sr_result.json`): static fluid correctness on eval-set-1, two-seed means A1-6cat-sr 7.19%,
@@ -229,7 +229,7 @@ default baseline; B a historical reference (`docs/stages/stage-1/reasoning_inher
   thinking students fail inside the reasoning, and no training-side defect; PACKED_ROUND.md section 17.
 - Corrected 2026-11-08: the behaviour unit's aggregates in every hybrid-template report were rescored under each
   record's think state (`audit/behaviour_aggregate_rescoring.json`); no correctness number or comparison changed.
-- Owner: `logs/budget/decisions.md` 2026-11-08 (two entries); `PACKED_ROUND.md` sections 15-17; runs `a_train_sr_*`.
+- Owner: `logs/stages/stage-2/teacher_modes/budget/decisions.md` 2026-11-08 (two entries); `PACKED_ROUND.md` sections 15-17; runs `a_train_sr_*`.
 
 **RESEARCH A: THE PACKED FULL SEARCH IS COMPLETE (2026-11-06) -- TOP-1 `1f5e4b42...`, ONE ATTEMPT, $28.17 OF $55.72.**
 - Top-1: FFN(base) -> DEPTH(base) -> WIDTH(rh) -> ATTENTION(rh), 596,049,920 parameters, single shard `b74dede8...`; on
@@ -244,7 +244,7 @@ Earlier the same round:
 - Grant: kind `packed_search`, $55.72 cumulative over every attempt; ceiling $135.2489, project cap $930, Research A
   $211.25. Volume `thprcgh7s9` (350 GB, US-TX-3, reserve $13.34) is the only one the search may attach.
 - Not authorized: Stage 3's six units, any formal benchmark, Stage 5 rollout, a merge into main.
-- Owner: `logs/budget/decisions.md` 2026-11-05 ("Packed Full Search authorized"); `PACKED_ROUND.md` section 13.
+- Owner: `logs/stages/stage-2/teacher_modes/budget/decisions.md` 2026-11-05 ("Packed Full Search authorized"); `PACKED_ROUND.md` section 13.
 
 **RESEARCH A: R1 GENERATION COMPLETE -- A1/A2/C1-6cat-sr FROZEN AT THE REGISTERED COMPOSITION (schema_arguments ~15%), state_eval_hybrid@v3 FROZEN; STOPPED AT THE FULL SEARCH'S AUTHORIZATION BOUNDARY (2026-11-05).**
 - Source: `schema_synth@v1` admitted in the extension `e771393a...` (220 training instances per domain; the independent
@@ -256,7 +256,7 @@ Earlier the same round:
   A2/A1 3.53x the packed sequences); `audit/state_eval_hybrid_v3_freeze.json` (`c39d0ec9...`, protocol `b760ab7e...`);
   `@v2-lc1`, the -cs packs and the calibration v2 profiles unchanged.
 - The packed Full Search's application was approved 2026-11-05 (above).
-- Owner: `logs/budget/decisions.md` 2026-11-05 (R1 approved; R1 generation complete); `PACKED_ROUND.md` section 12.
+- Owner: `logs/stages/stage-2/teacher_modes/budget/decisions.md` 2026-11-05 (R1 approved; R1 generation complete); `PACKED_ROUND.md` section 12.
 
 **RESEARCH A: THE REGISTERED TOOL COMPOSITION CAN BE RESTORED -- DESIGN R1 READY FOR ONE DECISION; THE PACKED FORWARD RE-PRICED ON THE FROZEN INPUTS (2026-11-05, $0, nothing generated, searched, trained or evaluated).**
 - schema_arguments supply recounted (`audit/schema_arguments_supply_v3.json`): non-thinking EXHAUSTED (all 1,928
@@ -266,14 +266,14 @@ Earlier the same round:
   `audit/schema_synth_v1_audit.json`) as the pool extension `tool_pool@v1+schema_synth@v1` (`6139e647...`, base
   byte for byte); sealed sessions reused by task identity; per-source strata and cells.
 - The one decision owed: design R1 (`configs/.../six_category_schema_restored.json`), caps hybrid $6.16 + Thinking-2507
-  $2.31 (expected $1.12); application `logs/budget/applications/research_a_schema_restoration_2026-11-05/`.
+  $2.31 (expected $1.12); application `logs/stages/stage-2/teacher_modes/budget/applications/research_a_schema_restoration_2026-11-05/`.
 - Packed forward (`audit/packed_forward_compute.json`): 84-86% fewer forwards, about 1.4x the FLOPs per pass on the
   same items; the search re-priced at $34.12 expected ($26.46-$39.09) vs $25.58 for the same inputs read alone;
   unmeasured on a GPU. The search still needs its suite binding (`@v2-lc1` or a v3), a ~350 GB volume and a raised
   project cap ($27.17 left).
 - Unchanged: the -cs packs, `@v2-lc1`, the calibration v2 profiles, every sealed shard. No pod, no watcher; volumes
   `4rhubprswo` and `am5m373kuq` untouched.
-- Owner: `PACKED_ROUND.md` sections 9 and 11; the decision record is `logs/budget/decisions.md` 2026-11-05.
+- Owner: `PACKED_ROUND.md` sections 9 and 11; the decision record is `logs/stages/stage-2/teacher_modes/budget/decisions.md` 2026-11-05.
 
 **RESEARCH A: TOOL GENERATION COMPLETE FOR ALL THREE ARMS; `six_category_common_support@v1` FROZEN (A1/A2/C1-6cat-cs); `state_eval_hybrid@v2-lc1` FROZEN; `@v2` PENDING (maintainer review of `f06ccd4`, 2026-11-05).**
 - Done (2026-11-05 UTC):
@@ -295,7 +295,7 @@ Earlier the same round:
   project cap has $27.18 left.
 - **Not authorized:** the packed full search (its binding to `@v2-lc1` and a raised project cap are owed), Stage 3
   training, formal benchmark evaluation, a merge.
-- Owner: `PACKED_ROUND.md` sections 8 and 9; the decision record is `logs/budget/decisions.md` 2026-11-05.
+- Owner: `PACKED_ROUND.md` sections 8 and 9; the decision record is `logs/stages/stage-2/teacher_modes/budget/decisions.md` 2026-11-05.
 
 **RESEARCH A TOOL PILOT: COMPLETE AND ACCEPTED (`a_tool_pilot_20261104_164531`; $0.4328 estimated, $0.4286 posted by the provider). THE BOUNDED TOOL GENERATION: REVISED ON IT, READY FOR ONE REVIEW, NOT AUTHORIZED.**
 - Revised (2026-11-04, $0): measured priors, an explicit import of the pilot's 794 tasks, the plan's sealed /
@@ -319,7 +319,7 @@ was created after 15 minutes and finished ALL_DONE in 23.4 billed minutes. The p
   runner's per-attempt deadline, datacenter rotation and reconciliation of ambiguous creates; the official
   `runpodctl` skill from `runpod-plugins-official`; the project skill `aadistill-gpu-experiments`; AGENTS.md P17.1.
 - **Owners:** [`docs/stages/stage-2/teacher_modes/PACKED_ROUND.md`](../../docs/stages/stage-2/teacher_modes/PACKED_ROUND.md)
-  section 8; the decision record is `logs/budget/decisions.md` 2026-11-04.
+  section 8; the decision record is `logs/stages/stage-2/teacher_modes/budget/decisions.md` 2026-11-04.
 - **Already in force (2026-11-04):**
   - the generation-scoped L40S gate admits the pilot (`l40s_check.generation_scope_problems`), and the whole-phase gate
     still refuses every other A-TM generation kind;
@@ -330,7 +330,7 @@ was created after 15 minutes and finished ALL_DONE in 23.4 billed minutes. The p
 
 **RESEARCH A PACKED ROUND: PREPARATION_BLOCKED (2026-11-04; maintainer brief "Stage-1 Forward / Stage-3 Training Packing 重构及 Research A 前置准备"). Code, identities, tests, $0 audits, the new full-search chain, the training plans and the bounded tool-generation plan are done; nothing searched, trained, generated or evaluated (only candidate-source and decontamination-reference files downloaded, gitignored); no pod; no cap raised.**
 The owner: [`docs/stages/stage-2/teacher_modes/PACKED_ROUND.md`](../../docs/stages/stage-2/teacher_modes/PACKED_ROUND.md)
-(design `configs/stages/stage-2/teacher_modes/packed_round_design.json`). Decision record: `logs/budget/decisions.md`
+(design `configs/stages/stage-2/teacher_modes/packed_round_design.json`). Decision record: `logs/stages/stage-2/teacher_modes/budget/decisions.md`
 2026-11-03 (sequential packing). AGENTS.md P19 states the rule by stage.
 - **The rule:** Stage-1 search forwards and Stage-3 training read examples randomly shuffled, sequentially packed
   with truncation (the maintainer's `packing_conversation`) and standard causal attention; Stage-5 rollouts keep
@@ -379,7 +379,7 @@ The owner: [`docs/stages/stage-2/teacher_modes/PACKED_ROUND.md`](../../docs/stag
   - the token identity audit's intermittent failure: a cold first-forward CPU effect on eight threads, repaired by a
     single-threaded probe (PACKED_ROUND.md section 10);
   - the L40S pilot's application prepared, not authorized
-    (`logs/budget/applications/research_a_tool_pilot_2026-11-04/application.json`).
+    (`logs/stages/stage-2/teacher_modes/budget/applications/research_a_tool_pilot_2026-11-04/application.json`).
 - **Review of `2468c1aa` (2026-11-04).** The identity hardening and the single-step protocol are accepted. Done at $0:
   - `verify_pack` re-derives the packed sequences from the documents the admission froze (`data_documents.npz`), so
     `truncate=True` is verified rather than refused;
@@ -413,7 +413,7 @@ The owner: [`docs/stages/stage-2/teacher_modes/PACKED_ROUND.md`](../../docs/stag
 
 **RESEARCH A: SIX BASE-CORPUS TYPES — A1-6cat, A2-6cat, C1-6cat DESIGNED AT $0 (2026-11-03; maintainer brief "Thinking-2507 六类数据对照方案补充"). STOPPED at the maintainer's review: nothing generated, downloaded, searched, trained or evaluated; no pod; no cap raised.**
 The owner: [`docs/stages/stage-2/teacher_modes/SIX_CATEGORY.md`](../../docs/stages/stage-2/teacher_modes/SIX_CATEGORY.md)
-(design `configs/stages/stage-2/teacher_modes/six_category_design.json`). Decision record: `logs/budget/decisions.md`
+(design `configs/stages/stage-2/teacher_modes/six_category_design.json`). Decision record: `logs/stages/stage-2/teacher_modes/budget/decisions.md`
 2026-11-03.
 - **Sources** (`audit/tool_calling_source_review.json`): none covered outright. Proposed under conditions:
   Toucan-1.5M, the two NeMo Gym Pivot sets and WorkBench. Glaive, xLAM and everything built from them are excluded.
@@ -429,8 +429,8 @@ The owner: [`docs/stages/stage-2/teacher_modes/SIX_CATEGORY.md`](../../docs/stag
 
 **RESEARCH A v2: THE A1 PHASE IS COMPLETE (2026-11-03; maintainer 2026-11-01, "Execute A1 First"). Both seeds trained and evaluated; A1 spent $33.74 of its $63.66 sessions envelope plus the volume's $13.34 storage reserve (cap $77.00). STOPPED: A2, C1 and Research B are NOT authorized; no merge.**
 The owner: [`docs/stages/stage-2/teacher_modes/TOKEN_MATCHED.md`](../../docs/stages/stage-2/teacher_modes/TOKEN_MATCHED.md)
-section D. Decision record: `logs/budget/decisions.md` 2026-11-01 (three entries). Grant:
-`logs/budget/approvals/teacher_modes_token_matched_grant.json` (amended). Branch
+section D. Decision record: `logs/stages/stage-2/teacher_modes/budget/decisions.md` 2026-11-01 (three entries). Grant:
+`logs/stages/stage-2/teacher_modes/budget/approvals/teacher_modes_token_matched_grant.json` (amended). Branch
 `research/teacher-modes-and-projected-residual`; `main` stays at `72492e46`.
 - **Resources:** the new 350 GB volume `4rhubprswo` (US-TX-3, record `storage/a1_phase_volume_4rhubprswo.json`);
   `am5m373kuq` kept as the archive. One L40S at a time.
@@ -451,9 +451,9 @@ section D. Decision record: `logs/budget/decisions.md` 2026-11-01 (three entries
 - **Spent before the phase:** A-TM $15.8689; project position read at issue: $67.21 left after the new volume's reserve.
 
 **RESEARCH A AND B: A-E ($3.50) AND B-E ($3.00) PAID ENGINEERING VALIDATIONS AUTHORIZED (maintainer, 2026-10-28 UTC). A-E: PASS (attempt 2 `ae_20261028_093428`; $0.7089 of $3.50 across two attempts). B-E: FAIL (`be_20261028_095332`, $0.4366 of $3.00): trainer smoke OOM on the L40S at the frozen E1 recipe, so resume unmeasured; vLLM median |Δ log-prob| 0.234 > 0.1 nat. Initialization, both fold checks, checkpoint identity and GPU isolation PASS. Both closed; no pod; committed $725.4993 of $740. STOPPED at the maintainer's next decision.**
-Decision record: `logs/budget/decisions.md` 2026-10-28 "A-E ($3.50) and B-E ($3.00) ... authorized". Neither PASS is a scientific GO; A1–A3, B1 and 600M stay unauthorized. The text below is the $0 readiness state the authorization was granted on.
+Decision record: `logs/stages/stage-2/teacher_modes/budget/decisions.md` 2026-10-28 "A-E ($3.50) and B-E ($3.00) ... authorized". Neither PASS is a scientific GO; A1–A3, B1 and 600M stay unauthorized. The text below is the $0 readiness state the authorization was granted on.
 The maintainer agreed in principle to A-E ($3.50) and B-E ($3.00) and issued no grant
-(`logs/budget/decisions.md` 2026-10-28). Branch `research/teacher-modes-and-projected-residual`; `main` stays at
+(`logs/stages/stage-2/teacher_modes/budget/decisions.md` 2026-10-28). Branch `research/teacher-modes-and-projected-residual`; `main` stays at
 `72492e46`, and this branch is NOT merged. Nothing runs. The account holds 0 pods and the retained volume
 `am5m373kuq`.
 - **The issuance chain** (`shared.study_engineering`; instances `ae_launch.py`, `be_launch.py`):
@@ -471,13 +471,13 @@ The maintainer agreed in principle to A-E ($3.50) and B-E ($3.00) and issued no 
   - The final runs (`20261028T0625Z`, commit `6b1fb231`) end `DRY_RUN_GATES_PASSED` for both studies.
   - The only refusal is the expected one: no relay bundle until the granted commit exists.
   - Nothing was created. The first run found a $0 defect, fixed in `19fcab54`.
-- **Budget, four views kept apart** (owner `logs/budget/provider/runpod_billing_2026-10-28T0537Z.json` through
+- **Budget, four views kept apart** (owner `logs/stages/stage-2/teacher_modes/budget/provider/runpod_billing_2026-10-28T0537Z.json` through
   `scripts/shared/project_position.py`; the 2026-10-27 audit stays CLOSED):
   - *provider bill and live resources*: billed $720.2558; 0 pods; `am5m373kuq` only. The balance ($139.18) is
     not a grant.
   - *project commitment*: $724.3538 of the $740 cap, headroom $15.6462. A-E + B-E caps would take it to $730.8538.
     Every one of the 55 campaign subruns has a confirmed teardown (25 by their own records, 30 by
-    `logs/budget/reconciliations/campaign_teardowns_2026-10-28.json`); an unconfirmed one now refuses whatever its
+    `logs/stages/stage-2/teacher_modes/budget/reconciliations/campaign_teardowns_2026-10-28.json`); an unconfirmed one now refuses whatever its
     age.
   - *historical budget records*: as booked. `current.json`'s records-based remainder is not headroom.
   - *unfinished attribution*, NOT explained: +$37.53 billed before the 2026-09-11 anchor beyond the maintainer's
@@ -514,7 +514,7 @@ The maintainer agreed in principle to A-E ($3.50) and B-E ($3.00) and issued no 
 **MIXED CALIBRATION 2x: COMPLETE; PREREGISTERED M = NO_GO (2026-10-27).**
 Owner: [`docs/stages/stage-0/calibration_volume/MIXED.md`](../../docs/stages/stage-0/calibration_volume/MIXED.md)
 section 13; `logs/stages/stage-0/calibration_volume/analyses/mixed_result.json`. Grant (closed):
-`logs/budget/approvals/mixed_calibration_grant.json`. Nothing is running and nothing is billing apart from the
+`logs/stages/stage-0/calibration_volume/budget/approvals/mixed_calibration_grant.json`. Nothing is running and nothing is billing apart from the
 retained volume `am5m373kuq` (provider 2026-10-26T23:57Z: 0 pods; `closeout/mixed_position_final.json`).
 - **M = Mix-Augmented - D4-Augmented** (static fluid correctness, 570 items x 2 seeds, nucleus_v1): 3.25% vs 4.56%,
   -1.32 pp [-2.71, -0.17] -> NO_GO (a >= 5 pp difference is excluded; the small loss is below the SESOI). Deduction
@@ -526,7 +526,7 @@ retained volume `am5m373kuq` (provider 2026-10-26T23:57Z: 0 pods; `closeout/mixe
 - **Next:** the maintainer's review; 4x or anything else is the maintainer's decision.
 
 **H1-PA: PA2v + PA2 COMPLETE; PREREGISTERED RESULT INCONCLUSIVE (FLOOR_A) (2026-10-25 UTC).** Granted by the maintainer
-(`logs/budget/approvals/h1pa_training_grant.json`: $50.00 cumulative over PA2v + PA2, project cap $731).
+(`logs/stages/stage-2/reasoning_data/budget/approvals/h1pa_training_grant.json`: $50.00 cumulative over PA2v + PA2, project cap $731).
 Owner: [`docs/stages/stage-2/reasoning_data/H1PA.md`](../../docs/stages/stage-2/reasoning_data/H1PA.md)
 sections 14-16, `analyses/h1pa_result.json`.
 H1-PA itself runs and bills nothing apart from its retained volume `am5m373kuq` ($2.10/month, booked in its storage
@@ -576,7 +576,7 @@ state, usable output, reasoning) in
 Stage-0 volume CLOSED; Stage-0 mixture ratio DEFERRED (never run); D-series
 CLOSED; forward baseline D1 + `scored_v1`.
 At Stage-0's close the account held 0 pods, 0 volumes, `$0/h` (provider query 2026-10-21 16:33Z,
-[`runpod_billing_2026-10-21.json`](../budget/provider/runpod_billing_2026-10-21.json) `:: account`).
+[`runpod_billing_2026-10-21.json`](../stages/stage-0/calibration_volume/budget/provider/runpod_billing_2026-10-21.json) `:: account`).
 - **Budget, reconciled against the provider's billing**
   ([`budget_reconciliation.json`](../stages/stage-0/calibration_volume/closeout/budget_reconciliation.json);
   ledger and decisions 2026-10-21):
@@ -904,7 +904,7 @@ protocol and engineering work only.
     [`d2v3_stage_w_r2_evidence_review.md`](../stages/stage-1/families/d_series/analyses/d2v3_stage_w_r2_evidence_review.md).
 - Owners:
   - [`d2_d3_objective_design.md` §12](../stages/stage-1/families/d_series/plans/d2_d3_objective_design.md);
-  - `logs/budget/decisions.md`, entry for 2026-10-14 (D2 version 3).
+  - `logs/stages/stage-1/phase_d2/budget/decisions.md`, entry for 2026-10-14 (D2 version 3).
 
 **D3 OBJECTIVE (maintainer decision, 2026-10-13; unchanged by the D2
 redesign).** D3 reads the candidate student's own Top-200 conditional entropy,
@@ -963,7 +963,7 @@ and `logs/budget/decisions.md`.
   - ONE formal search is granted: scored_v1, about $23.69 hard at $1.09/h,
     search and Top-4 only.
   - The rubric's literal BETWEEN stays as recorded.
-  - Owner: `logs/budget/decisions.md` 2026-10-14.
+  - Owner: `logs/stages/stage-1/phase_d2/budget/decisions.md` 2026-10-14.
 - **Not authorized:** D2 recovery, screening and confirmation; D3; a fresh
   confirmation.
 
@@ -1488,7 +1488,7 @@ squash commit : `git log -1 main`
 
 - **What was tested** on the final tree: the core full suite and the experiment suites of every directory the branch
   changed (teacher_modes, shared, projected_residual, calibration_volume, reasoning_data, migration), reported apart;
-  the counts are in `logs/budget/decisions.md` 2026-11-11. Four failures of the closed migration suite fail on
+  the counts are in `logs/stages/stage-2/teacher_modes/budget/decisions.md` 2026-11-11. Four failures of the closed migration suite fail on
   `main` as well and are left as they are.
 - **Reachability.** 769 commit hashes the records cite resolve; 139 exist only on the source branch, which is why
   it and its tag are kept permanently.
@@ -1541,7 +1541,7 @@ squash commit : `git log -1 main`
      that closeout. The provider-based accounting audit of 2026-10-27 is newer
      and puts it at $724.345 (headroom $15.655). It lives on
      `research/teacher-modes-and-projected-residual` (commit `811664f9`,
-     `logs/budget/audits/`), verdict CLOSED, and reaches `main` only with that
+     `logs/stages/stage-0/calibration_volume/budget/audits/`), verdict CLOSED, and reaches `main` only with that
      branch.
   3. *Historical budget records*: run records, grants and closeouts as booked.
      `derive_budget.py` on `main` still reads the stale $712.17 cap of the C1
@@ -2217,7 +2217,7 @@ consumed per-sample rows and scored records, never weights.
 Terminal run 78.9 min, `$1.43`, clean `DRIVER_EXITED:0`. Four limits after
 execution: formal `$7.2431` of `$76.6523` · GPU engineering `$1.9395` of
 `$10.0000` · package `$9.1826` of `$86.6523` · project `$23.8977` of
-`$410.0000`. Owner: [`ledger.md`](../budget/ledger.md).
+`$410.0000`. Owner: [`budget.md`](../budget.md).
 
 ## The 21 paid rediscoveries of one missing dictionary entry
 
@@ -2926,7 +2926,7 @@ closed: no behavioural run was in `logs/index.json`, and the extractor read only
 states `money.all_in_usd` — the only one of the three that is all-in. An
 affirmative `provider_resource_created: false` is now read as a stated `$0.0000`;
 a genuinely unknown cost still stays UNKNOWN, leaving **`$58.2532`**. Owner:
-[`budget/ledger.md`](../budget/ledger.md), derived by `derive_budget.py`.
+[`budget.md`](../budget.md), derived by `derive_budget.py`.
 
 **attempt3's grant carries a wrong date.** `granted_utc = 2026-09-21` while the
 session ran on 2026-09-20 UTC — a local-timezone date in a UTC field. The grant
@@ -3918,8 +3918,8 @@ floor. A complete valid verdict ends the round.
 | treatment, endpoint | **MEASURED** — six probes trained and six evaluated on the frozen battery; the frozen Stage-I rule returned **`GO`**. Figures in the block below | [`attempt18/evidence/c1_decision.json`](../stages/stage-1/phase_c1/runs/attempt18/evidence/c1_decision.json) |
 | launch chain | **every C2 chain is consumed and nothing is prepared** — Search-1 attempts 1–4, baseline completion 5–8, and behavioural 1–14. **No C2 chain may be built:** the stage is closed and no further C2 scientific spend is authorized. No further C1 attempt is authorized or prepared either; a complete verdict ended that round. The **C3 batching-adoption pilot is authorized** (`$5.00` all-in) but has no readiness record, authorization document or bundle yet; **formal C3 has no chain of any kind** | [`phase_c2_baseline_completion/runs/attempt8/governance/`](../stages/stage-1/phase_c2_baseline_completion/runs/attempt8/governance/) |
 | last attempt | **behavioural attempt14 — COMPLETE, `$2.0670`.** It reconstructed probe 11's evaluation for the P4 repair and reproduced the terminal state with a recorded two-prompt discrepancy, which is preserved rather than resolved. It also left a pod billing ~116 min behind a blocked artifact gate; that defect is repaired and accounted as PHB-HA-026/027 | [`attempt8/closeout/outcome.json`](../stages/stage-1/phase_c2_baseline_completion/runs/attempt8/closeout/outcome.json) |
-| blocker | **NOTHING IS BLOCKED.** C2 is **CLOSED WITHOUT PROMOTION**: no probes owed, no canonical verdict claimed, no new incumbent, **B stands by absence of a valid challenger**, no C2 launch prepared, and **no further C2 scientific spend authorized** — remaining allowance under the `$25.00` stage envelope or the `$42.0000` campaign ceiling is not permission. **Formal C3 is FUNDED** by the 2026-09-28 amendment (project cap `$400.0000`, per-session envelope `$30.0000`, formal allowance `$55.0000`) and its 3-arm/9-probe design is preregistered and hash-bound; the envelope is not the grant, and C3's one-use authorization takes the ceiling **derived from live `securePrice` at issuance**. All three C3 engineering pilots are closed and are not formal C3 | [`budget/decisions.md`](../budget/decisions.md) · [`c3_preregistration.json`](../stages/stage-1/phase_c3/plans/c3_preregistration.json) |
-| spend | owned by the budget block below | [`budget/ledger.md`](../budget/ledger.md) |
+| blocker | **NOTHING IS BLOCKED.** C2 is **CLOSED WITHOUT PROMOTION**: no probes owed, no canonical verdict claimed, no new incumbent, **B stands by absence of a valid challenger**, no C2 launch prepared, and **no further C2 scientific spend authorized** — remaining allowance under the `$25.00` stage envelope or the `$42.0000` campaign ceiling is not permission. **Formal C3 is FUNDED** by the 2026-09-28 amendment (project cap `$400.0000`, per-session envelope `$30.0000`, formal allowance `$55.0000`) and its 3-arm/9-probe design is preregistered and hash-bound; the envelope is not the grant, and C3's one-use authorization takes the ceiling **derived from live `securePrice` at issuance**. All three C3 engineering pilots are closed and are not formal C3 | [`budget.md`](../budget.md) · [`c3_preregistration.json`](../stages/stage-1/phase_c3/plans/c3_preregistration.json) |
+| spend | owned by the budget block below | [`budget.md`](../budget.md) |
 
 ## C3 — the operator, the pilots, and the formal run
 
@@ -5148,5 +5148,5 @@ about, and is unedited:
 * [`experiment_index.md`](experiment_index.md) — what each experiment proved,
   what it does **not** support, and which conclusions still bind
 * [`phase_index.md`](phase_index.md) — the same history organized by phase
-* [`decisions.md`](../budget/decisions.md) — decision records
-* [`budget/ledger.md`](../budget/ledger.md) — every cost, per session
+* [`budget.md`](../budget.md) — decision records
+* [`budget.md`](../budget.md) — every cost, per session

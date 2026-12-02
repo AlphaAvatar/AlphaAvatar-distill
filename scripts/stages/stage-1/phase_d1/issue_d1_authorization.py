@@ -2,7 +2,7 @@
 """Issue D1's ONE-USE formal search authorization. Reproducibly, from a command.
 
     PYTHONPATH=src:scripts python scripts/stages/stage-1/phase_d1/issue_d1_authorization.py \
-        --grant logs/budget/approvals/autoinit_d1_grant.json \
+        --grant logs/stages/stage-1/phase_d1/budget/approvals/autoinit_d1_grant.json \
         --run-id d1_search_20261006_120000
 
 **This script did not exist.** The committed

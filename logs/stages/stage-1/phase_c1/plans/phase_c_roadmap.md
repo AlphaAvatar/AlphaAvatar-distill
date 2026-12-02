@@ -70,7 +70,7 @@ winner is authorization for it.
 > once, against the `NO_CALIBRATION` sentinel**, however many profiles are active
 > (`src/aadistill/autoinit/search.py`, `src/aadistill/autoinit/calibration.py`).
 > The search never had a second option to reject. See
-> [`decisions.md`](../../../../budget/decisions.md) 2026-09-01.
+> [`decisions.md`](../../../../budget.md) 2026-09-01.
 
 The correct motivation:
 

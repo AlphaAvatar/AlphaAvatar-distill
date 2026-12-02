@@ -35,7 +35,7 @@ REPO = Path(__file__).resolve().parents[4]
 EXPERIMENT_ID = "calibration_volume"
 STAGE_ID = "0"
 EXPERIMENT_LOGS = Path("logs/stages/stage-0/calibration_volume")
-PROGRAMME_GRANT = Path("logs/budget/approvals/stage0_calibration_volume_programme_grant.json")
+PROGRAMME_GRANT = Path("logs/stages/stage-0/calibration_volume/budget/approvals/stage0_calibration_volume_programme_grant.json")
 PLANS = Path("configs/stages/stage-0/calibration_volume")
 
 SESSION_KINDS = ("battery", "search", "probes", "bench", "dose")

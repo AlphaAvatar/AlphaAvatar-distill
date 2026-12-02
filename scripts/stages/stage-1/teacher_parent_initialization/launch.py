@@ -8,7 +8,7 @@ resume archive and local retention (dev box).
 
 `shared.study_engineering` is the mechanism; this module is the instance. The study has its own proposal
 (``plans/proposal.json``) and, only once the maintainer grants it, its own grant
-(``logs/budget/approvals/stage1_teacher_parent_init_grant.json``); its envelope counts only its own runs. No earlier
+(``logs/stages/stage-1/teacher_parent_initialization/budget/approvals/stage1_teacher_parent_init_grant.json``); its envelope counts only its own runs. No earlier
 study's unspent allowance funds anything here. Dollar amounts live in the proposal / grant, never here.
 
 Two session kinds, one L40S each, on the container disk (no network volume):
@@ -63,7 +63,7 @@ SAVEPOINT_BYTES, FINAL_BYTES = 6_200_000_000, 2_500_000_000
 
 STUDY = SE.Study(
     key="TPI1", plan_id="stage1.teacher_parent_initialization", logs=LOGS,
-    grant=Path("logs/budget/approvals/stage1_teacher_parent_init_grant.json"),
+    grant=Path("logs/stages/stage-1/teacher_parent_initialization/budget/approvals/stage1_teacher_parent_init_grant.json"),
     proposal=LOGS / "plans/proposal.json",
     identity_files=(DESIGN, SELECTION),
     scripts=(f"{HERE}/__init__.py", f"{HERE}/init_driver.py", f"{HERE}/train_driver.py", f"{HERE}/relay.py",

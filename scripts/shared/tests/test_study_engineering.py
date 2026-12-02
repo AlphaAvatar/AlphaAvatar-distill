@@ -27,7 +27,7 @@ def _study(root: Path) -> SE.Study:
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
         (root / rel).write_text(text)
     return SE.Study(key="X-E", plan_id="stage9.x.engineering", logs=Path("logs/stages/stage-9/x"),
-                    grant=Path("logs/budget/approvals/x_engineering_grant.json"),
+                    grant=Path("logs/stages/stage-9/x/budget/approvals/x_engineering_grant.json"),
                     proposal=Path("logs/stages/stage-9/x/plans/engineering_grant_proposal.json"),
                     identity_files=("configs/x/design.json", "configs/x/check.json"), scripts=("scripts/x/driver.py",),
                     wire_schema="aadistill.stage9.x.engineering_authorization/v1")
@@ -416,7 +416,7 @@ def test_a_later_phase_has_its_own_grant_and_envelope_and_a_closed_kind_issues_n
     for issue and launch while the study and its other kinds stay open."""
     import dataclasses
     st = _study(tmp_path)
-    p2g, p2p = Path("logs/budget/approvals/x_phase2_grant.json"), Path("logs/stages/stage-9/x/plans/phase2_proposal.json")
+    p2g, p2p = Path("logs/stages/stage-9/x/budget/approvals/x_phase2_grant.json"), Path("logs/stages/stage-9/x/plans/phase2_proposal.json")
     ph = dataclasses.replace(st, key="X-P", plan_id="stage9.x.phase", claims=frozenset({"formal", "training"}),
                              kinds=("one", "two"), kind_grants=(("two", p2g, p2p),),
                              wire_schema="aadistill.stage9.x.phase_authorization/v1")

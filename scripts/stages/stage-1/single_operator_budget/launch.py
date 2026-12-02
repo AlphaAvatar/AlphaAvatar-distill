@@ -10,7 +10,7 @@
 
 `shared.study_engineering` is the mechanism; this module is the instance (TPI1's launcher, with this study's files).
 Each phase has its own money (`study_engineering`'s PHASES): phase 1 the study grant
-(``logs/budget/approvals/stage1_single_operator_budget_grant.json``, from ``plans/proposal.json``), phase 2 a grant of
+(``logs/stages/stage-1/single_operator_budget/budget/approvals/stage1_single_operator_budget_grant.json``, from ``plans/proposal.json``), phase 2 a grant of
 its own (``..._phase2_grant.json``, from ``plans/proposal_phase2.json``, only once the maintainer grants it). Each
 envelope counts only its own kind's runs, so phase 1's remainder funds nothing in phase 2 and phase 2 -- the Stage-3
 recovery training AND its evaluation -- is budgeted once. Dollar amounts live in the proposals / grants, never here.
@@ -77,12 +77,12 @@ RELAY_TRANSFER = "transfer/stage1_single_operator_budget"
 LOCAL_RECORD = LOGS / "storage/local_retention.json"
 ARMS = ("depth_only", "ffn_attention", "residual_width")
 
-PHASE2_GRANT = Path("logs/budget/approvals/stage1_single_operator_budget_phase2_grant.json")
+PHASE2_GRANT = Path("logs/stages/stage-1/single_operator_budget/budget/approvals/stage1_single_operator_budget_phase2_grant.json")
 PHASE2_PROPOSAL = LOGS / "plans/proposal_phase2.json"
 
 STUDY = SE.Study(
     key="SOB1", plan_id="stage1.single_operator_budget", logs=LOGS,
-    grant=Path("logs/budget/approvals/stage1_single_operator_budget_grant.json"),
+    grant=Path("logs/stages/stage-1/single_operator_budget/budget/approvals/stage1_single_operator_budget_grant.json"),
     proposal=LOGS / "plans/proposal.json",
     kind_grants=((TRAIN_KIND, PHASE2_GRANT, PHASE2_PROPOSAL),),
     identity_files=(DESIGN, SELECTION, STRUCTURES),

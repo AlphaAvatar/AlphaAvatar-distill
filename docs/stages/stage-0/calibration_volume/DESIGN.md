@@ -1,7 +1,7 @@
 # Stage-0 calibration volume: design
 
 The first Stage-0 calibration-data study (maintainer decision 2026-10-18,
-`logs/budget/decisions.md`). Results and the terminal verdict live in
+`logs/stages/stage-0/calibration_volume/budget/decisions.md`). Results and the terminal verdict live in
 `logs/stages/stage-0/calibration_volume/`; this page explains the instruments
 so they can be reused without the conversation that built them.
 
@@ -245,4 +245,4 @@ larger doses. The frozen protocol is `plans/volume_preregistration.json`.
 | audit inputs, session plans, artifact specs, pilot design, profile document | `configs/stages/stage-0/calibration_volume/` |
 | audit, design analyses, frozen plans, runs, programme closeout | `logs/stages/stage-0/calibration_volume/` (README generated) |
 | heavy bytes: raw generations, base pool, profile items, search records | `artifacts/stages/stage-0/calibration_volume/` (gitignored; each run's closeout names them by sha256) |
-| money | `logs/budget/approvals/stage0_calibration_volume_programme_grant.json` |
+| money | `logs/stages/stage-0/calibration_volume/budget/approvals/stage0_calibration_volume_programme_grant.json` |

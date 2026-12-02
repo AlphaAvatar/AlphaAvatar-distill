@@ -37,7 +37,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 SNAPSHOT = REPO / "logs/state/current.json"
 PRICING = REPO / "logs/stages/stage-1/phase_c1/plans/phase_c1_pricing.json"
-LEDGER = REPO / "logs/budget/ledger.md"
+#: C1's cost entries (the project ledger was split by experiment on 2026-12-02; these are C1's)
+LEDGER = REPO / "logs/stages/stage-1/phase_c1/budget/ledger.md"
 STATE = REPO / "logs/state/current.md"
 
 #: Prose that asserts a full attempt does NOT fit. Each is a claim of

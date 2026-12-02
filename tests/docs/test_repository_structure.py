@@ -46,7 +46,7 @@ def test_the_readme_carries_no_live_spend_or_authorization_state():
     money = [m for m in re.findall(r"\$[0-9]+\.[0-9]{2,4}", text)]
     assert not money, (
         f"the README states dollar amounts {money}; spend and caps are owned by "
-        "logs/budget/ledger.md")
+        "logs/budget.md and each experiment's budget/")
 
     forbidden = [
         # Naming the concept and linking to its owner is the desired shape;

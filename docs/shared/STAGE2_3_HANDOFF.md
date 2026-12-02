@@ -26,7 +26,7 @@ from sha256-verified stored records, not a registered result.
 | Stage-0 programme result (read round 3 first) | `logs/stages/stage-0/calibration_volume/closeout/REPORT.md` |
 | derived figures and money | `logs/stages/stage-0/calibration_volume/closeout/programme_closeout.json` |
 | forward design for Stage 0/2/4 (authorizes nothing) | `docs/shared/REASONING_TRANSFER_DESIGN.md` §4 |
-| capability scope, re-declared | `logs/budget/decisions.md` 2026-10-16 ("the primary target is fluid reasoning") |
+| capability scope, re-declared | `logs/shared/decisions.md` 2026-10-16 ("the primary target is fluid reasoning") |
 | evaluation contract | `data/eval-set/README.md`, `data/eval-set/eval-set-1/README.md` |
 | consolidated Stage-3 history | `logs/stages/stage-3/history/EXPERIMENTS.md` |
 
@@ -391,7 +391,7 @@ money`). No session or authorization is open (`current.md`, "Right now").
 - **Provider billing beside the records.**
   `scripts/maintenance/consolidation/provider_billing.py` fetches the provider's
   billing (read-only) and attributes each billed pod to the run that created it;
-  snapshot `logs/budget/provider/runpod_billing_2026-10-21.json`.
+  snapshot `logs/stages/stage-0/calibration_volume/budget/provider/runpod_billing_2026-10-21.json`.
 
 **Open risks:**
 - **Provider billing versus records** (`closeout/budget_reconciliation.json`):
@@ -408,7 +408,7 @@ money`). No session or authorization is open (`current.md`, "Right now").
 ## 10. Directions the maintainer has named (DIRECTIONS ONLY)
 
 **Source.** The maintainer's final-closeout instruction of 2026-10-21, recorded
-in `logs/budget/decisions.md` 2026-10-21 (final closeout). These are **not** a
+in `logs/stages/stage-0/calibration_volume/budget/decisions.md` 2026-10-21 (final closeout). These are **not** a
 frozen protocol, and they carry **no budget and no grant**.
 
 1. **Verified teacher-native reasoning training data** for Stage 2, then Stage-3

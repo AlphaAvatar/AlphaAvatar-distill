@@ -683,7 +683,7 @@ def main() -> None:
                 # An act, not a measurement: it stays listed until it happens.
                 ("a PhaseAAuthorization artifact issued against the rehearsed "
                  "harness digest and the hash of THIS preregistration",
-                 (REPO_ROOT / "logs/budget/approvals/autoinit_phase_a_authorization.json").is_file()),
+                 (REPO_ROOT / "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_authorization.json").is_file()),
                 ("the Phase-A harness rehearsed end to end at toy scale before "
                  "any pod exists",
                  all((REPO_ROOT / p).is_file() for p in (

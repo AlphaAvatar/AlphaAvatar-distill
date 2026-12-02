@@ -339,7 +339,7 @@ class PhaseADriver:
     #: budget derives. Not a crash; a silently wrong ceiling, and evidence
     #: naming the wrong grant.
     AUTHORIZATION_TYPE = PhaseAAuthorization
-    AUTHORIZATION_PATH = "logs/budget/approvals/autoinit_phase_a_authorization.json"
+    AUTHORIZATION_PATH = "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_authorization.json"
 
     def __init__(self, a):
         self.a = a

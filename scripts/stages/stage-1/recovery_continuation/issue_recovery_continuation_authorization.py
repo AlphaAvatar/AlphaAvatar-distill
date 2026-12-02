@@ -53,7 +53,7 @@ from stages.phase_a.plan import PHASE_A_PLAN_V1  # noqa: E402
 from stages.recovery_continuation.session import CONTINUATION_GRANT_PROSE_REQUIRED, RECOVERY_CONTINUATION_AUTHORIZATION, RECOVERY_CONTINUATION_HARNESS_FILES_V1, RecoveryContinuationAuthorization, recovery_continuation_harness_digest  # noqa: E402
 
 FROZEN_PLAN = "logs/stages/stage-1/phase_a/analyses/autoinit_phase_a_recovery_plan_frozen.json"
-OUT = "logs/budget/approvals/autoinit_recovery_continuation_authorization.json"
+OUT = "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_authorization.json"
 
 #: What a continuation grant document must say. Nothing here is derived: a
 #: maintainer writes it, and everything the ISSUER can establish for itself — the

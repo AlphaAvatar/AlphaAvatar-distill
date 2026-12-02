@@ -3,7 +3,7 @@
 Produced before staging anything, because **deleting from this relay reclaims
 nothing**: Hugging Face bills LFS storage including history, and the 2026-08-01
 attempt to free space by deleting 19.07 GB of superseded weights dropped the
-working tree to 80.31 GB and reclaimed **zero** ([`decisions.md`](../../budget/decisions.md)
+working tree to 80.31 GB and reclaimed **zero** ([`decisions.md`](../../budget.md)
 2026-08-02, STATE §6). Every gigabyte staged here is permanent.
 
 ## Current position

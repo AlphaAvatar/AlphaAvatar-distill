@@ -126,6 +126,14 @@ def _load(rel: str, repo_root: Path) -> dict[str, Any]:
     return json.loads((repo_root / rel).read_text())
 
 
+def _at(rel: str, repo_root: Path) -> Path:
+    """Where a grant this record names by its closure-time path is now: the record keeps the spelling it closed
+    (its identity), the bytes moved with logs/budget/ on 2026-12-02 (`shared.budget_records.resolve`, which refuses a
+    path the map does not move)."""
+    from shared import budget_records as BR
+    return Path(repo_root) / BR.resolve(rel, Path(repo_root))
+
+
 def closed_authorities(repo_root: str | Path = REPO_ROOT) -> dict[str, str]:
     """``{path: sha256}`` of every authority the RECORDED closeout closed.
 
@@ -137,8 +145,14 @@ def closed_authorities(repo_root: str | Path = REPO_ROOT) -> dict[str, str]:
     if not path.is_file():
         return {}
     doc = json.loads(path.read_text())
-    return {a["path"]: a["sha256_at_closure"]
-            for a in doc.get("closed_authorities", [])}
+    out = {a["path"]: a["sha256_at_closure"] for a in doc.get("closed_authorities", [])}
+    #: the same authority under its current address (logs/budget/ moved on 2026-12-02): refused by either path
+    for a in doc.get("closed_authorities", []):
+        try:
+            out[str(_at(a["path"], Path(repo_root)).relative_to(Path(repo_root)))] = a["sha256_at_closure"]
+        except Exception:  # noqa: BLE001 -- the content hash still refuses it
+            pass
+    return out
 
 
 def refuse_closed_authority(grant_path: str | Path, *,
@@ -244,7 +258,7 @@ def _authorities(repo_root: Path, money: dict[str, Any]) -> list[dict[str, Any]]
     spent = money["run_closeouts_by_rung_usd"]
     out = []
     for rel, meta in AUTHORITIES.items():
-        p = repo_root / rel
+        p = _at(rel, repo_root)
         row: dict[str, Any] = {"path": rel, "sha256_at_closure": _sha256(p),
                                "status": "CLOSED", **meta}
         if rel in UNSPENT_CLOSED:

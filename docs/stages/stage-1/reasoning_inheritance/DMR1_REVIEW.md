@@ -80,7 +80,7 @@ no watcher is left.
   - It is execution only, outside the unit config and its hash `3c1c39f7…`, so the trainer accepts the save point.
     Recorded in `configs/stages/stage-1/depth_recurrence/execution_depth_loop_split.json`, V2-M's plan `7495d7b9…`
     and the grant's amendment. It is not on the design's registered `on_oom` list; it was adopted as an engineering
-    repair because it keeps the protocol and every number (`logs/budget/decisions.md`, 2026-12-01).
+    repair because it keeps the protocol and every number (`logs/stages/stage-1/depth_recurrence/budget/decisions.md`, 2026-12-01).
 
 ### 0M.2 Attempt 3: COMPLETE (`dmr1_loop_train_20261201_143710`, $10.4315)
 
@@ -261,14 +261,14 @@ differ.)
   retrained steps).
   - **Closed for its arm on 2026-12-02** (`arms_closed.depth_loop_split`): $17.2992 VOID, transferred to nothing.
   - `budget` and `issue` refuse V2-M at $0, closed first. V2-D stays refused as closed.
-* **Reconciliation** (`logs/budget/provider/runpod_billing_v2_2026-12-02T0016Z.json`, REST v2, day buckets).
+* **Reconciliation** (`logs/stages/stage-1/depth_recurrence/budget/provider/runpod_billing_v2_2026-12-02T0016Z.json`, REST v2, day buckets).
   - Attempts 1 and 2 are billed in full, within $0.005 of their records.
   - Attempt 3's 2026-12-01 row was still filling and its 2026-12-02 row (00:00Z-00:09Z) not yet posted: $9.4726 of
     $10.4315. The balance fell from $29.11 to $18.67 ($10.44) over the session; spend is $0/h; the account holds no
     pod and no volume. The lag is the bill catching up; nothing is billing.
 * **Live position** (00:16Z; each pod at max(posted, recorded) in the posting window): committed $1,191.34 of the
   $1,210.00 cap, so $18.66 remains; balance $18.67. No top-up was made. The $1.00 reserve was never issued.
-* **Final settlement (2026-12-02 10:06Z, `logs/budget/provider/runpod_billing_v2_2026-12-02T1006Z.json`; the grant's
+* **Final settlement (2026-12-02 10:06Z, `logs/stages/stage-1/depth_recurrence/budget/provider/runpod_billing_v2_2026-12-02T1006Z.json`; the grant's
   `arms_closed.depth_loop_split.provider_settlement`).** Every row is posted:
   - per pod billed $0.9764 + $20.2905 + $10.4315 = **$31.6984**, against $31.7008 recorded ($0.0024 under);
   - the balance fell from $50.37 (2026-11-30 15:36Z, before attempt 1) to $18.6742, a drop of $31.6958;
@@ -360,7 +360,7 @@ is void (`arms_closed.depth_loop_kept`); nothing of it carries over to V2-M.
 
 ### 0Z.1 Before the paid start ($0; `5fbdd7f5`, `60e5c40b`)
 
-* **The grant.** `logs/budget/approvals/dmr1_dmr1_loop_train_grant.json` funds `depth_loop_kept` alone
+* **The grant.** `logs/stages/stage-1/depth_recurrence/budget/approvals/dmr1_dmr1_loop_train_grant.json` funds `depth_loop_kept` alone
   (`arms_granted`).
   - It binds V2-D's plan, plan sha256, init record and unit order (`bound`).
   - It states the raised project cap and the cap before it.
@@ -562,7 +562,7 @@ paired units), thinking ; non-thinking.
   - Expected $28.35; the hard caps issued were $56.55 / $56.28 / $55.58.
   - **Closed for its arm on 2026-11-30.** `arms_closed.depth_loop_kept`: $28.6653 VOID, transferred to nothing.
   - Issue and budget now refuse V2-D at $0 and write nothing. V2-M is refused as never granted.
-* **Reconciliation** (`logs/budget/provider/runpod_billing_v2_2026-11-30T1536Z.json`, REST v2, day buckets).
+* **Reconciliation** (`logs/stages/stage-1/depth_recurrence/budget/provider/runpod_billing_v2_2026-11-30T1536Z.json`, REST v2, day buckets).
   - Attempts 1 and 2 are billed in full, $0.0089 below their records.
   - Attempt 3's 2026-11-30 row was still filling at 15:36Z: $26.8225 of $26.9245, GPU $26.3191 and container disk
     $0.5035.
@@ -949,7 +949,7 @@ into `main`. Section 0W's design holds unchanged, except for the final's placeme
   fails on the old design.
 * **Wording.** Single seed, one final, both modes. "SOB1's trainable patterns: the embedding / tied head stays
   frozen, every block and the final norm train, no further freezing" (`split.TRAINABLE`); the recipe is unchanged.
-* **Grants** (`24960c40`; `logs/budget/approvals/dmr1_dmr1_split_{build,train}_grant.json`): `dmr1_split_build`,
+* **Grants** (`24960c40`; `logs/stages/stage-1/depth_merge/budget/approvals/dmr1_dmr1_split_{build,train}_grant.json`): `dmr1_split_build`,
   cap $4.30 + $1.00 reserve; `dmr1_split_train`, cap $35.94 + $1.00 reserve.
 
 ### 0X.2 The build (`dmr1_split_build_20261128_171251`, first attempt, $0.6693)
@@ -1123,7 +1123,7 @@ paired units), thinking ; non-thinking.
   - Balance $78.26.
   - No pod, no volume.
   - The cap was not raised and the account was not topped up.
-* **Reconciliation** (`logs/budget/provider/runpod_billing_v2_2026-11-29T1031Z.json`, REST v2).
+* **Reconciliation** (`logs/stages/stage-1/depth_merge/budget/provider/runpod_billing_v2_2026-11-29T1031Z.json`, REST v2).
   - The provider billed this round's three pods $17.0892 against the records' $17.0940 (-$0.0048).
   - Committed rose from $1,114.65 and the balance fell from $95.35 (0W.5's reading) by the same $17.09.
   - The provider holds no new unattributed pod; those listed are July-September history.

@@ -45,7 +45,7 @@ APPLICATION = A.LOG_DIR / "plans/h1pa_topup_application.json"
 PLAN = A.REPO / GOV.PHASE_PLANS[PHASE]
 INPUTS = PLAN.parent / "generation_inputs"
 REQUEST = PLAN.parent / "authorization_request.json"
-P1T_GRANT = A.REPO / "logs/budget/approvals/h1_p1t_generation_grant.json"
+P1T_GRANT = A.REPO / "logs/stages/stage-2/reasoning_data/budget/approvals/h1_p1t_generation_grant.json"
 
 
 def p1t_bound() -> tuple[dict, set[str]]:
@@ -166,7 +166,8 @@ def request(run_id: str) -> dict:
     bp = b.plan(price_per_hour=price, authorized_usd=cap)
     disk_gb = L.build_parser().get_default("disk_gb")
     bound = L.all_in(bp, price, disk_gb, cap)
-    snap = sorted((A.REPO / "logs/budget/provider").glob("runpod_billing_*.json"))[-1]
+    from shared import budget_records as BR
+    snap = sorted((q for q in BR.provider_snapshots(A.REPO) if q.name.startswith("runpod_billing_")), key=lambda q: q.name)[-1]
     live = A.read_json(snap)["account"]
     billed = CF.provider_billed(snap)
     project_cap = A.read_json(A.REPO / "configs/stages/stage-1/phase_c1/authorization.json")[

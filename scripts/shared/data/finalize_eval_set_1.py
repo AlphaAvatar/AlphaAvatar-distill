@@ -24,7 +24,7 @@ result scored under it stay valid as what they measured. What this adds:
   vectors, and `audit/rescoring_v1_v2.json`: every historical generation
   re-scored under both protocols, item by item.
 
-Refuses unless `logs/budget/decisions.md` carries the authorizing heading.
+Refuses unless a decision record (`shared.budget_records.decision_records`) carries the authorizing heading.
 """
 from __future__ import annotations
 
@@ -516,7 +516,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--write", action="store_true")
     args = ap.parse_args(argv)
-    if f"## {DECISION_HEADING}" not in (REPO / "logs/budget/decisions.md").read_text():
+    from shared import budget_records as BR     #: the decision log was split by owner on 2026-12-02
+    if not BR.has_decision(DECISION_HEADING, REPO):
         raise SystemExit("no authorizing decision record; refusing")
     reg = ES.registry()
     entry = ER.entry(reg, SET_ID)

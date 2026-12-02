@@ -1559,7 +1559,7 @@ def main(argv=None) -> int:
     a.add_argument("--volume-gb", type=int, default=50)
     t = sub.add_parser("application")
     t.add_argument("--price", type=float, required=True, help="the L40S secure price per hour, read live")
-    t.add_argument("--billing", required=True, help="the provider billing snapshot (logs/budget/provider/...)")
+    t.add_argument("--billing", required=True, help="the provider billing snapshot (<experiment>/budget/provider/...)")
     t.add_argument("--storage-months", type=int, default=2)
     g = sub.add_parser("pregen")
     g.add_argument("--store", action="append", required=True, metavar="RUN_ID=DIR")

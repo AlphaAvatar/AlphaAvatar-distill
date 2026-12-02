@@ -154,7 +154,7 @@ Two reading notes:
   token-for-token (sampled decoding; bf16 decoding is not batch-invariant) — the
   hashes pin the experiment (P5), not a re-derivable procedure.
 - **Related logs:** [`EXPERIMENTS.md`](../stages/stage-3/history/EXPERIMENTS.md) §10, [`STATE.md`](current.md)
-  §6–§8, and the three 2026-08-01 [decision records](../budget/decisions.md).
+  §6–§8, and the three 2026-08-01 [decision records](../budget.md).
 
 ## stage3_teacher_corpus_20260730 — teacher corpus v1 (superseded)
 
@@ -952,7 +952,7 @@ retrain.
   byte-identical to the relay first: 123 by LFS oid, 73 downloaded and hashed,
   recorded in [`relay_mirror_verification.json`](../shared/validations/relay-mirror/relay_mirror_verification.json).
   Pods fetch from the relay, never from the dev box, whose uplink is 0.72 MB/s.
-- **Related:** `logs/budget/decisions.md` 2026-08-18 (cleanup);
+- **Related:** `logs/maintenance/decisions.md` 2026-08-18 (cleanup);
   `requirements-vllm.txt`; `docs/POD_SCRIPTS.md` (`build_wheelhouse.py`).
 
 ## Preserved sole-copy Phase-A/B raw evidence — promoted 2026-09-01

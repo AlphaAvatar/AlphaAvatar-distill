@@ -52,7 +52,7 @@ AUDIT = A.LOG_DIR / "audit/corpus_v2_feasibility.json"
 PLAN = A.REPO / GOV.TOPUP_PLAN
 INPUTS = PLAN.parent / "generation_inputs"
 REQUEST = PLAN.parent / "authorization_request.json"
-P1_GRANT = A.REPO / "logs/budget/approvals/h1_p1_generation_grant.json"
+P1_GRANT = A.REPO / "logs/stages/stage-2/reasoning_data/budget/approvals/h1_p1_generation_grant.json"
 
 
 def _ids_sha(tasks: list[dict]) -> str:
@@ -183,7 +183,8 @@ def request(run_id: str) -> dict:
     hard_min = bp.as_dict()["hard_terminate_minutes"]
     disk_gb = L.build_parser().get_default("disk_gb")
     bound = L.all_in(bp, m["price_per_hour"], disk_gb, hard_cap)
-    snap = sorted((A.REPO / "logs/budget/provider").glob("runpod_billing_*.json"))[-1]
+    from shared import budget_records as BR
+    snap = sorted((q for q in BR.provider_snapshots(A.REPO) if q.name.startswith("runpod_billing_")), key=lambda q: q.name)[-1]
     live = A.read_json(snap)["account"]
     billed = CF.provider_billed(snap)
     cap = A.read_json(P1_GRANT)["project_cumulative_cap_usd"]

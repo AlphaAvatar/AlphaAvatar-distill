@@ -3,7 +3,7 @@
 
     PYTHONPATH=src:scripts .venv/bin/python \
         scripts/stages/stage-1/phase_d1/issue_d1_behavioural_authorization.py \
-        --grant logs/budget/approvals/autoinit_d1_behavioural_screening_grant.json \
+        --grant logs/stages/stage-1/phase_d1/budget/approvals/autoinit_d1_behavioural_screening_grant.json \
         --run-id d1_behavioural_<utc> --rung screening
 
 Everything of substance is `behavioural_authorization.build_payload`'s, not

@@ -6,7 +6,7 @@ exists for it; nothing below is a released or validated result.
 Only the dense text baseline below has been attempted. The methods are *intended*
 to generalize to other families (MoE, VLM, Omni-models) — that is intent, not
 support, and no such model gets a row here until real work exists for it
-([decision 2026-07-28](../budget/decisions.md)). No entry becomes a README Optim record
+([decision 2026-07-28](../budget.md)). No entry becomes a README Optim record
 during baseline construction (same date).
 
 | Model | Teacher | Student target | Status | Stages passed | Best checkpoint | Notes |
@@ -26,7 +26,7 @@ reasoning and adaptive problem-solving (AGENTS.md P10.2). Supporting: the
 knowledge, language and procedure reasoning needs. Guard rail: autonomous
 rollout and protocol integrity. Math, RAG, knowledge-QA and code scores below are
 mixed-capability measurements, not fluid-reasoning results. Group-by-group
-classification: [decision 2026-10-16](../budget/decisions.md).
+classification: [decision 2026-10-16](../budget.md).
 
 **What passed.** Stage 0 collected 949,859 tokens of teacher sufficient
 statistics. Stage 1's PCA/sandwich init reached holdout NLL 11.748 against a
@@ -87,7 +87,7 @@ holding the best held-out NLL of its trajectory (`sb`@127) produces **zero
 protocol-valid generations across all 726 battery prompts** — general-text
 perplexity peaks *before* the student specialises onto the teacher protocol, so
 the metric and the objective diverge by construction
-([decision](../budget/decisions.md), [record](../stages/stage-3/history/EXPERIMENTS.md) §12.15).
+([decision](../budget.md), [record](../stages/stage-3/history/EXPERIMENTS.md) §12.15).
 
 **What exists for the next step.** Corpus v2 (11,174 accepted sessions, 66.08M
 generated tokens, gate-passed) cut into the six-rung nested token ladder, plus a
@@ -104,7 +104,7 @@ weight fake-quantization at two scopes.
 
 **No arm has completed the Stage 2/3 objective.** Primary metric is
 `usable_rollout`; correctness is secondary; teacher-forced top-1 is a diagnostic
-only ([`decisions.md`](../budget/decisions.md) 2026-08-05, [`EXPERIMENTS.md`](../stages/stage-3/history/EXPERIMENTS.md) §19).
+only ([`budget.md`](../budget.md) 2026-08-05, [`EXPERIMENTS.md`](../stages/stage-3/history/EXPERIMENTS.md) §19).
 
 150 fixed examples, mask `d6e24e0b…`, unrestricted generation.
 

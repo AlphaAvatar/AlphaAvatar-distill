@@ -2,7 +2,7 @@
 """Issue D2's ONE-USE formal search authorization, from a logged command.
 
     PYTHONPATH=src:scripts python scripts/stages/stage-1/phase_d2/issue_d2_authorization.py \
-        --grant logs/budget/approvals/autoinit_d2_grant.json \
+        --grant logs/stages/stage-1/phase_d2/budget/approvals/autoinit_d2_grant.json \
         --run-id d2_search_<utc> --prediction-rows scored_v1
 
 D1's issuer, for D2's type. Everything of substance is

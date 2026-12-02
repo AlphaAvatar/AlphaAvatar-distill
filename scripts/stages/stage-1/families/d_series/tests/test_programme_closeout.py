@@ -26,6 +26,11 @@ REPO = Path(__file__).resolve().parents[6]
 from stages.d_series import programme_closeout as PC  # noqa: E402
 
 
+def _now(rel: str) -> Path:
+    """A grant the record names by its closure-time path, where it is now (logs/budget/ moved on 2026-12-02)."""
+    return PC._at(rel, REPO)
+
+
 @pytest.fixture(scope="module")
 def committed() -> dict:
     return json.loads((REPO / PC.CLOSEOUT).read_text())
@@ -71,7 +76,7 @@ class TestNoIssuerIssuesUnderAClosedAuthority:
     def test_the_issuer_refuses_its_grant(self, grant):
         issuer = _issuer(PC.AUTHORITIES[grant]["issuer"])
         with pytest.raises(PC.AuthorityClosed, match="CLOSED D-series"):
-            issuer.main(["--grant", str(REPO / grant), *ISSUER_ARGS[grant]])
+            issuer.main(["--grant", str(_now(grant)), *ISSUER_ARGS[grant]])
 
     def test_the_replay_issuer_refuses_even_a_dry_run(self):
         issuer = _issuer("scripts/stages/stage-1/phase_d1/"
@@ -85,7 +90,7 @@ class TestNoIssuerIssuesUnderAClosedAuthority:
 
     def test_a_copy_of_a_closed_grant_is_refused_by_content(self, tmp_path):
         copy = tmp_path / "renamed.json"
-        shutil.copy(REPO / "logs/budget/approvals/autoinit_d3_probes_grant.json",
+        shutil.copy(_now("logs/budget/approvals/autoinit_d3_probes_grant.json"),
                     copy)
         with pytest.raises(PC.AuthorityClosed):
             PC.refuse_closed_authority(copy, repo_root=REPO)
@@ -105,7 +110,7 @@ class TestTheRecordReadsItsOwners:
 
     def test_the_grants_are_untouched_since_closure(self, committed):
         for a in committed["closed_authorities"]:
-            got = hashlib.sha256((REPO / a["path"]).read_bytes()).hexdigest()
+            got = hashlib.sha256(_now(a["path"]).read_bytes()).hexdigest()
             assert got == a["sha256_at_closure"], a["path"]
             assert a["status"] == "CLOSED"
 
@@ -134,7 +139,7 @@ class TestTheRecordReadsItsOwners:
                 if "unspent_usd" in a}
         assert set(rows) == {"structural", "probes"}
         for rung, row in rows.items():
-            grant = json.loads((REPO / row["path"]).read_text())
+            grant = json.loads(_now(row["path"]).read_text())
             assert row["unspent_usd"] == round(
                 grant["cumulative_envelope_usd"] - spent[rung], 4)
 

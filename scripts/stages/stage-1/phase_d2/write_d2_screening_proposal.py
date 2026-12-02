@@ -152,7 +152,7 @@ def build(*, live_rate: float | None = None) -> dict[str, Any]:
         "issuance_and_launch": [
             "1. commit and push this tree; it is the executable commit",
             "2. the maintainer writes the grant (template below) to "
-            "logs/budget/approvals/autoinit_d2_screening_grant.json",
+            "logs/stages/stage-1/phase_d2/budget/approvals/autoinit_d2_screening_grant.json",
             "3. issue: PYTHONPATH=src:scripts .venv/bin/python scripts/stages/"
             "stage-1/phase_d2/issue_d2_screening_authorization.py --grant "
             "<grant> --run-id d2_screening_<utc>  (quotes the live rate, "

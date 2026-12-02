@@ -53,7 +53,7 @@ REPO = Path(__file__).resolve().parents[5]
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(REPO / "scripts/autoinit"))
 
-AUTH = REPO / "logs/budget/approvals/autoinit_phase_a_authorization.json"
+AUTH = REPO / "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_authorization.json"
 STAGE3_PROBE = REPO / "logs/stages/stage-1/phase_a/results/autoinit_stage3_complete/engine_probe.json"
 STATE_EVAL = REPO / "artifacts/stages/stage-1/state_eval_v1"
 CALIBRATION = REPO / "artifacts/stages/stage-1/e8_calibration_v1/items.jsonl"

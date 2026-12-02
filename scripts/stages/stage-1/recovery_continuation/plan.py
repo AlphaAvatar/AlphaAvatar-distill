@@ -496,7 +496,7 @@ CONTINUATION_AUTHORIZATION = SpendAuthorization(
     harness_source_files=CONTINUATION_HARNESS_SOURCE_FILES_V1,
     #: The continuation's artifact is written under the same WIRE contract as
     #: the preflight's -- same schema, same `preflight_plan_hash` key -- which
-    #: is why `logs/budget/approvals/autoinit_continuation_authorization.json` reads with it.
+    #: is why `logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_continuation_authorization.json` reads with it.
     #: That contract used to be literals inside the generic `as_dict`, one of
     #: which named Phase A. The policy still grants nothing.
     action_policy=PREFLIGHT_POLICY,

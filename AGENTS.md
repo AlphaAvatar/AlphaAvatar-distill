@@ -1721,6 +1721,24 @@ monitoring it; do **not** redesign the logging system again. A new experiment
 adds a row to the stage attribution and gets its directory from the same
 layout helper every other experiment uses.
 
+**Budget records belong to their experiment** (maintainer decision
+2026-12-02). Grants and issued authorizations, applications and forecasts,
+the provider snapshots an experiment fetches or settles, its reconciliations
+and audits, and its decision records live in
+`logs/stages/stage-<id>/<experiment>/budget/` (`approvals/`, `applications/`,
+`provider/`, `reconciliations/`, `audits/`, `decisions.md`; a stage-neutral
+validation uses its own `logs/shared/validations/<name>/budget/`).
+`scripts/shared/budget_records.py` is the one place that says where they are;
+code finds grants, snapshots and reconciliations through it, never by a
+hard-coded directory. A run's cost stays in its own `closeout/` and is never
+copied into a second editable ledger. `logs/budget.md` is the root index,
+rendered from those sources (`render_budget_index.py`); it authorizes nothing
+and no issuer reads a figure from it. An account-wide provider snapshot is
+kept once, by the experiment that fetched it; other experiments cite it, and a
+pod no run record created stays unattributed. `logs/budget/` was dissolved on
+2026-12-02 and is never recreated; a record written before then keeps the path
+it names, and `logs/index.json :: historical_paths` resolves it.
+
 ### 3.3 Current state log
 
 Once the first meaningful implementation or experiment session begins, maintain a single current-state file at:

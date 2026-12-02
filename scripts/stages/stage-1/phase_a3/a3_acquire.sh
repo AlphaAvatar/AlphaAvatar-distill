@@ -147,7 +147,7 @@ for ROUND in $(seq 1 "$ROUNDS"); do
     { say "$RUN: grant copy failed"; BACKOFF=$((BACKOFF + 60)); continue; }
 import json, pathlib, sys
 run = sys.argv[1]
-src = pathlib.Path("logs/budget/approvals/autoinit_a3_grant.json")
+src = pathlib.Path("logs/stages/stage-1/phase_a3/budget/approvals/autoinit_a3_grant.json")
 doc = json.loads(src.read_text())
 #: The run id and the experiment go in HERE, not in the template: the
 #: grant_provenance gate refuses a chain whose grant names another run, which

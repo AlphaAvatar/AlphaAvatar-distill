@@ -14,7 +14,7 @@
 `shared.study_engineering` is the mechanism (grant, envelope, live position, one use, the shared runner's session,
 closeout); this module is the instance: the study's bound files, its one session kind, its pod driver
 (`driver.py`), its inputs and how finished work leaves the pod while it runs. Dollar amounts live in the grant
-(``logs/budget/approvals/stage1_reasoning_inheritance_grant.json``), never here.
+(``logs/stages/stage-1/reasoning_inheritance/budget/approvals/stage1_reasoning_inheritance_grant.json``), never here.
 
 FINISHED WORK LEAVES THE POD AS IT IS WRITTEN. The driver writes every finished file atomically under its evidence
 directory (``live/``, at any depth, holds the streams still being written and is never pulled); each poll lists the
@@ -55,7 +55,7 @@ RELAY_TRANSFER = "transfer/stage1_reasoning_inheritance"
 
 STUDY = SE.Study(
     key="RI-S1", plan_id="stage1.reasoning_inheritance", logs=LOGS,
-    grant=Path("logs/budget/approvals/stage1_reasoning_inheritance_grant.json"),
+    grant=Path("logs/stages/stage-1/reasoning_inheritance/budget/approvals/stage1_reasoning_inheritance_grant.json"),
     proposal=LOGS / "plans/proposal.json",
     identity_files=(DESIGN, SELECTION),
     scripts=(DRIVER, "scripts/stages/stage-1/reasoning_inheritance/launch.py",

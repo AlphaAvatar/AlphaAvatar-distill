@@ -1255,7 +1255,7 @@ leaned on hardest, and it was circular.
 comparisons it is already used for — P1 vs P0-assistant vs P2 — because those
 share teacher distribution, architecture, initialization and evaluation set. It
 is a **within-family controlled-comparison metric**. It must not be promoted into
-a cross-model capacity scale. See [`decisions.md`](../../../../budget/decisions.md), 2026-08-05.
+a cross-model capacity scale. See [`decisions.md`](../../../../budget.md), 2026-08-05.
 
 **The capacity question needs no anchor.** It is already answered by the
 completed capability battery (`EXPERIMENTS.md` §14.2, rescored §15.1): the

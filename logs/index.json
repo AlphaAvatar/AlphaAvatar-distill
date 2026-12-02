@@ -105,7 +105,7 @@
    "docs/archive/HANDOFF_AUTOINITIALIZER_20260812.md": "docs/stages/stage-1/archive/HANDOFF_AUTOINITIALIZER_20260812.md",
    "docs/core-provenance.md": "docs/maintenance/core-provenance.md",
    "docs/stages/stage-6/depth_recurrence": "docs/stages/stage-1/depth_recurrence",
-   "logs/BUDGET_LEDGER.md": "logs/budget/ledger.md",
+   "logs/BUDGET_LEDGER.md": "logs/maintenance/source-relocations/logs_budget_2026-12-02.json",
    "logs/CATALOG.md": "logs/state/ownership.md",
    "logs/EXPERIMENTS.md": "logs/stages/stage-3/history/EXPERIMENTS.md",
    "logs/EXPERIMENT_INDEX.md": "logs/state/experiment_index.md",
@@ -129,31 +129,31 @@
    "logs/autoinit_behavioural_continuation_pricing.json": "logs/shared/analyses/autoinit_behavioural_continuation_pricing.json",
    "logs/autoinit_c1_attempt1": "logs/stages/stage-1/phase_c1/runs/attempt1",
    "logs/autoinit_c1_attempt2": "logs/stages/stage-1/phase_c1/runs/attempt2",
-   "logs/autoinit_c1_attempt2_grant.json": "logs/budget/approvals/autoinit_c1_attempt2_grant.json",
+   "logs/autoinit_c1_attempt2_grant.json": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt2_grant.json",
    "logs/autoinit_c1_attempt3": "logs/stages/stage-1/phase_c1/runs/attempt3",
-   "logs/autoinit_c1_attempt3_grant.json": "logs/budget/approvals/autoinit_c1_attempt3_grant.json",
+   "logs/autoinit_c1_attempt3_grant.json": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt3_grant.json",
    "logs/autoinit_c1_attempt3r": "logs/stages/stage-1/phase_c1/runs/attempt3r",
-   "logs/autoinit_c1_attempt3r_grant.json": "logs/budget/approvals/autoinit_c1_attempt3r_grant.json",
+   "logs/autoinit_c1_attempt3r_grant.json": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt3r_grant.json",
    "logs/autoinit_c1_attempt4": "logs/stages/stage-1/phase_c1/runs/attempt4",
-   "logs/autoinit_c1_attempt4_grant.json": "logs/budget/approvals/autoinit_c1_attempt4_grant.json",
+   "logs/autoinit_c1_attempt4_grant.json": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt4_grant.json",
    "logs/autoinit_c1_attempt5": "logs/stages/stage-1/phase_c1/runs/attempt5",
-   "logs/autoinit_c1_attempt5_grant.json": "logs/budget/approvals/autoinit_c1_attempt5_grant.json",
+   "logs/autoinit_c1_attempt5_grant.json": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt5_grant.json",
    "logs/autoinit_c1_attempt6": "logs/stages/stage-1/phase_c1/runs/attempt6",
-   "logs/autoinit_c1_attempt6_grant.json": "logs/budget/approvals/autoinit_c1_attempt6_grant.json",
+   "logs/autoinit_c1_attempt6_grant.json": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt6_grant.json",
    "logs/autoinit_c1_attempt7": "logs/stages/stage-1/phase_c1/runs/attempt7",
-   "logs/autoinit_c1_attempt7_grant.json": "logs/budget/approvals/autoinit_c1_attempt7_grant.json",
+   "logs/autoinit_c1_attempt7_grant.json": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt7_grant.json",
    "logs/autoinit_c1_attempt8": "logs/stages/stage-1/phase_c1/runs/attempt8",
-   "logs/autoinit_c1_attempt8_grant.json": "logs/budget/approvals/autoinit_c1_attempt8_grant.json",
+   "logs/autoinit_c1_attempt8_grant.json": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt8_grant.json",
    "logs/autoinit_c1_attempt9": "logs/stages/stage-1/phase_c1/runs/attempt9",
-   "logs/autoinit_c1_attempt9_grant.json": "logs/budget/approvals/autoinit_c1_attempt9_grant.json",
-   "logs/autoinit_c1_authorization.json": "logs/budget/approvals/autoinit_c1_authorization.json",
+   "logs/autoinit_c1_attempt9_grant.json": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt9_grant.json",
+   "logs/autoinit_c1_authorization.json": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_authorization.json",
    "logs/autoinit_c1_bundle.json": "logs/stages/stage-1/phase_c1/analyses/autoinit_c1_bundle.json",
-   "logs/autoinit_c1_grant.json": "logs/budget/approvals/autoinit_c1_grant.json",
+   "logs/autoinit_c1_grant.json": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_grant.json",
    "logs/autoinit_c1_session.json": "logs/stages/stage-1/phase_c1/analyses/autoinit_c1_session.json",
    "logs/autoinit_c1_stage_f_device_repair.json": "logs/stages/stage-1/phase_c1/analyses/stage_f_device_repair.json",
    "logs/autoinit_causal_depth_pricing_bound.json": "logs/stages/stage-1/measurement/analyses/autoinit_causal_depth_pricing_bound.json",
    "logs/autoinit_continuation_attempts": "logs/stages/stage-1/recovery_continuation/history/autoinit_continuation_attempts",
-   "logs/autoinit_continuation_authorization.json": "logs/budget/approvals/autoinit_continuation_authorization.json",
+   "logs/autoinit_continuation_authorization.json": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_continuation_authorization.json",
    "logs/autoinit_continuation_b_assets.json": "logs/stages/stage-1/continuation_b/analyses/autoinit_continuation_b_assets.json",
    "logs/autoinit_continuation_b_attempt1": "logs/stages/stage-1/continuation_b/runs/attempt1",
    "logs/autoinit_continuation_b_attempt1.json": "logs/stages/stage-1/continuation_b/analyses/autoinit_continuation_b_attempt1.json",
@@ -167,7 +167,7 @@
    "logs/autoinit_continuation_b_attempt5.json": "logs/stages/stage-1/continuation_b/analyses/autoinit_continuation_b_attempt5.json",
    "logs/autoinit_continuation_b_capacity.json": "logs/stages/stage-1/continuation_b/analyses/autoinit_continuation_b_capacity.json",
    "logs/autoinit_continuation_b_corrected_rung2.json": "logs/stages/stage-1/continuation_b/analyses/autoinit_continuation_b_corrected_rung2.json",
-   "logs/autoinit_continuation_b_grant.json": "logs/budget/approvals/autoinit_continuation_b_grant.json",
+   "logs/autoinit_continuation_b_grant.json": "logs/stages/stage-1/continuation_b/budget/approvals/autoinit_continuation_b_grant.json",
    "logs/autoinit_continuation_b_post_freeze_changes.json": "logs/stages/stage-1/continuation_b/analyses/autoinit_continuation_b_post_freeze_changes.json",
    "logs/autoinit_continuation_b_preregistration.json": "logs/stages/stage-1/continuation_b/plans/autoinit_continuation_b_preregistration.json",
    "logs/autoinit_continuation_b_session.json": "logs/stages/stage-1/continuation_b/analyses/autoinit_continuation_b_session.json",
@@ -177,7 +177,7 @@
    "logs/autoinit_depth_backend_equivalence.json": "logs/shared/validations/depth-backend/autoinit_depth_backend_equivalence.json",
    "logs/autoinit_device_canary_attempt1": "logs/shared/validations/device-canary/runs/autoinit_device_canary_attempt1",
    "logs/autoinit_device_canary_attempt2": "logs/shared/validations/device-canary/runs/autoinit_device_canary_attempt2",
-   "logs/autoinit_device_canary_authorization.json": "logs/budget/approvals/autoinit_device_canary_authorization.json",
+   "logs/autoinit_device_canary_authorization.json": "logs/shared/validations/device-canary/budget/approvals/autoinit_device_canary_authorization.json",
    "logs/autoinit_device_canary_session.json": "logs/shared/validations/device-canary/autoinit_device_canary_session.json",
    "logs/autoinit_dryrun_fresh.json": "logs/shared/validations/dryrun/autoinit_dryrun_fresh.json",
    "logs/autoinit_dryrun_resume.json": "logs/shared/validations/dryrun/autoinit_dryrun_resume.json",
@@ -187,28 +187,28 @@
    "logs/autoinit_measurement_attempt1": "logs/stages/stage-1/measurement/runs/attempt1",
    "logs/autoinit_measurement_attempt2": "logs/stages/stage-1/measurement/runs/attempt2",
    "logs/autoinit_measurement_attempt3": "logs/stages/stage-1/measurement/runs/attempt3",
-   "logs/autoinit_measurement_authorization.json": "logs/budget/approvals/autoinit_measurement_authorization.json",
-   "logs/autoinit_measurement_grant.json": "logs/budget/approvals/autoinit_measurement_grant.json",
-   "logs/autoinit_measurement_grant2.json": "logs/budget/approvals/autoinit_measurement_grant2.json",
-   "logs/autoinit_measurement_grant3.json": "logs/budget/approvals/autoinit_measurement_grant3.json",
+   "logs/autoinit_measurement_authorization.json": "logs/stages/stage-1/measurement/budget/approvals/autoinit_measurement_authorization.json",
+   "logs/autoinit_measurement_grant.json": "logs/stages/stage-1/measurement/budget/approvals/autoinit_measurement_grant.json",
+   "logs/autoinit_measurement_grant2.json": "logs/stages/stage-1/measurement/budget/approvals/autoinit_measurement_grant2.json",
+   "logs/autoinit_measurement_grant3.json": "logs/stages/stage-1/measurement/budget/approvals/autoinit_measurement_grant3.json",
    "logs/autoinit_measurement_session.json": "logs/stages/stage-1/measurement/analyses/autoinit_measurement_session.json",
-   "logs/autoinit_micro_preflight_authorization.json": "logs/budget/approvals/autoinit_micro_preflight_authorization.json",
+   "logs/autoinit_micro_preflight_authorization.json": "logs/shared/validations/micro-preflight/budget/approvals/autoinit_micro_preflight_authorization.json",
    "logs/autoinit_micro_preflight_plan.md": "logs/shared/validations/micro-preflight/autoinit_micro_preflight_plan.md",
    "logs/autoinit_permanent_controls": "logs/stages/stage-1/phase_a/results/autoinit_permanent_controls",
    "logs/autoinit_phase_a_attempt10": "logs/stages/stage-1/phase_a/runs/attempt10",
-   "logs/autoinit_phase_a_attempt10_grant.json": "logs/budget/approvals/autoinit_phase_a_attempt10_grant.json",
+   "logs/autoinit_phase_a_attempt10_grant.json": "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_attempt10_grant.json",
    "logs/autoinit_phase_a_attempt11": "logs/stages/stage-1/phase_a/runs/attempt11",
-   "logs/autoinit_phase_a_attempt11_grant.json": "logs/budget/approvals/autoinit_phase_a_attempt11_grant.json",
+   "logs/autoinit_phase_a_attempt11_grant.json": "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_attempt11_grant.json",
    "logs/autoinit_phase_a_attempt12": "logs/stages/stage-1/phase_a/runs/attempt12",
-   "logs/autoinit_phase_a_attempt12_grant.json": "logs/budget/approvals/autoinit_phase_a_attempt12_grant.json",
+   "logs/autoinit_phase_a_attempt12_grant.json": "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_attempt12_grant.json",
    "logs/autoinit_phase_a_attempt6": "logs/stages/stage-1/phase_a/runs/attempt6",
    "logs/autoinit_phase_a_attempt7": "logs/stages/stage-1/phase_a/runs/attempt7",
    "logs/autoinit_phase_a_attempt8": "logs/stages/stage-1/phase_a/runs/attempt8",
-   "logs/autoinit_phase_a_attempt8_grant.json": "logs/budget/approvals/autoinit_phase_a_attempt8_grant.json",
+   "logs/autoinit_phase_a_attempt8_grant.json": "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_attempt8_grant.json",
    "logs/autoinit_phase_a_attempt9": "logs/stages/stage-1/phase_a/runs/attempt9",
-   "logs/autoinit_phase_a_attempt9_grant.json": "logs/budget/approvals/autoinit_phase_a_attempt9_grant.json",
+   "logs/autoinit_phase_a_attempt9_grant.json": "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_attempt9_grant.json",
    "logs/autoinit_phase_a_attempts": "logs/stages/stage-1/phase_a/history/autoinit_phase_a_attempts",
-   "logs/autoinit_phase_a_authorization.json": "logs/budget/approvals/autoinit_phase_a_authorization.json",
+   "logs/autoinit_phase_a_authorization.json": "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_authorization.json",
    "logs/autoinit_phase_a_fallback_audit.json": "logs/stages/stage-1/phase_a/analyses/autoinit_phase_a_fallback_audit.json",
    "logs/autoinit_phase_a_full_mixture_depth.json": "logs/stages/stage-1/phase_a/analyses/autoinit_phase_a_full_mixture_depth.json",
    "logs/autoinit_phase_a_preregistration.json": "logs/stages/stage-1/phase_a/plans/autoinit_phase_a_preregistration.json",
@@ -247,19 +247,19 @@
    "logs/autoinit_preflight_session.json": "logs/shared/validations/micro-preflight/autoinit_preflight_session.json",
    "logs/autoinit_recovery_continuation_attempt1": "logs/stages/stage-1/recovery_continuation/runs/attempt1",
    "logs/autoinit_recovery_continuation_attempt2": "logs/stages/stage-1/recovery_continuation/runs/attempt2",
-   "logs/autoinit_recovery_continuation_attempt2_grant.json": "logs/budget/approvals/autoinit_recovery_continuation_attempt2_grant.json",
+   "logs/autoinit_recovery_continuation_attempt2_grant.json": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_attempt2_grant.json",
    "logs/autoinit_recovery_continuation_attempt3": "logs/stages/stage-1/recovery_continuation/runs/attempt3",
-   "logs/autoinit_recovery_continuation_attempt3_grant.json": "logs/budget/approvals/autoinit_recovery_continuation_attempt3_grant.json",
+   "logs/autoinit_recovery_continuation_attempt3_grant.json": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_attempt3_grant.json",
    "logs/autoinit_recovery_continuation_attempt4": "logs/stages/stage-1/recovery_continuation/runs/attempt4",
-   "logs/autoinit_recovery_continuation_attempt4_grant.json": "logs/budget/approvals/autoinit_recovery_continuation_attempt4_grant.json",
+   "logs/autoinit_recovery_continuation_attempt4_grant.json": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_attempt4_grant.json",
    "logs/autoinit_recovery_continuation_attempt5": "logs/stages/stage-1/recovery_continuation/runs/attempt5",
-   "logs/autoinit_recovery_continuation_attempt5_grant.json": "logs/budget/approvals/autoinit_recovery_continuation_attempt5_grant.json",
+   "logs/autoinit_recovery_continuation_attempt5_grant.json": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_attempt5_grant.json",
    "logs/autoinit_recovery_continuation_attempt6": "logs/stages/stage-1/recovery_continuation/runs/attempt6",
-   "logs/autoinit_recovery_continuation_attempt6_grant.json": "logs/budget/approvals/autoinit_recovery_continuation_attempt6_grant.json",
+   "logs/autoinit_recovery_continuation_attempt6_grant.json": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_attempt6_grant.json",
    "logs/autoinit_recovery_continuation_attempt7": "logs/stages/stage-1/recovery_continuation/runs/attempt7",
-   "logs/autoinit_recovery_continuation_attempt7_grant.json": "logs/budget/approvals/autoinit_recovery_continuation_attempt7_grant.json",
-   "logs/autoinit_recovery_continuation_authorization.json": "logs/budget/approvals/autoinit_recovery_continuation_authorization.json",
-   "logs/autoinit_recovery_continuation_grant.json": "logs/budget/approvals/autoinit_recovery_continuation_grant.json",
+   "logs/autoinit_recovery_continuation_attempt7_grant.json": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_attempt7_grant.json",
+   "logs/autoinit_recovery_continuation_authorization.json": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_authorization.json",
+   "logs/autoinit_recovery_continuation_grant.json": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_grant.json",
    "logs/autoinit_recovery_continuation_session.json": "logs/stages/stage-1/recovery_continuation/analyses/autoinit_recovery_continuation_session.json",
    "logs/autoinit_recovery_fingerprint_audit.json": "logs/stages/stage-1/recovery_continuation/analyses/autoinit_recovery_fingerprint_audit.json",
    "logs/autoinit_recovery_scoring_validation.json": "logs/stages/stage-1/recovery_continuation/analyses/autoinit_recovery_scoring_validation.json",
@@ -280,6 +280,132 @@
    "logs/autoinit_tool_rendering_migration.md": "logs/shared/analyses/autoinit_tool_rendering_migration.md",
    "logs/autoinit_tool_scoring_audit.json": "logs/shared/analyses/autoinit_tool_scoring_audit.json",
    "logs/autoinit_v1_search_space.json": "logs/shared/analyses/autoinit_v1_search_space.json",
+   "logs/budget/README.md": "logs/budget.md",
+   "logs/budget/applications/research_a_2026-10-29/application.json": "logs/stages/stage-2/teacher_modes/budget/applications/research_a_2026-10-29/application.json",
+   "logs/budget/applications/research_a_2026-10-29/dry_run_issue_2026-10-28.json": "logs/stages/stage-2/teacher_modes/budget/applications/research_a_2026-10-29/dry_run_issue_2026-10-28.json",
+   "logs/budget/applications/research_a_2026-10-29/dry_run_issue_2026-10-29.json": "logs/stages/stage-2/teacher_modes/budget/applications/research_a_2026-10-29/dry_run_issue_2026-10-29.json",
+   "logs/budget/applications/research_a_2026-10-29/forecast.json": "logs/stages/stage-2/teacher_modes/budget/applications/research_a_2026-10-29/forecast.json",
+   "logs/budget/applications/research_a_2026-10-29/proposal.json": "logs/stages/stage-2/teacher_modes/budget/applications/research_a_2026-10-29/proposal.json",
+   "logs/budget/applications/research_a_mix_2026-11-09/application.json": "logs/stages/stage-2/teacher_modes/budget/applications/research_a_mix_2026-11-09/application.json",
+   "logs/budget/applications/research_a_packed_full_search_2026-11-05/application.json": "logs/stages/stage-2/teacher_modes/budget/applications/research_a_packed_full_search_2026-11-05/application.json",
+   "logs/budget/applications/research_a_schema_restoration_2026-11-05/application.json": "logs/stages/stage-2/teacher_modes/budget/applications/research_a_schema_restoration_2026-11-05/application.json",
+   "logs/budget/applications/research_a_stage3_sr_2026-11-07/application.json": "logs/stages/stage-2/teacher_modes/budget/applications/research_a_stage3_sr_2026-11-07/application.json",
+   "logs/budget/applications/research_a_tm_2026-10-31/proposal.json": "logs/stages/stage-2/teacher_modes/budget/applications/research_a_tm_2026-10-31/proposal.json",
+   "logs/budget/applications/research_a_tool_pilot_2026-11-04/application.json": "logs/stages/stage-2/teacher_modes/budget/applications/research_a_tool_pilot_2026-11-04/application.json",
+   "logs/budget/applications/research_a_tool_pilot_2026-11-04/grant_amendment_proposal.json": "logs/stages/stage-2/teacher_modes/budget/applications/research_a_tool_pilot_2026-11-04/grant_amendment_proposal.json",
+   "logs/budget/applications/research_ab_2026-10-28/application.json": "logs/stages/stage-2/teacher_modes/budget/applications/research_ab_2026-10-28/application.json",
+   "logs/budget/applications/research_ab_2026-10-28/forecast.json": "logs/stages/stage-2/teacher_modes/budget/applications/research_ab_2026-10-28/forecast.json",
+   "logs/budget/approvals/autoinit_a3_grant.json": "logs/stages/stage-1/phase_a3/budget/approvals/autoinit_a3_grant.json",
+   "logs/budget/approvals/autoinit_c1_attempt2_grant.json": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt2_grant.json",
+   "logs/budget/approvals/autoinit_c1_attempt3_grant.json": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt3_grant.json",
+   "logs/budget/approvals/autoinit_c1_attempt3r_grant.json": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt3r_grant.json",
+   "logs/budget/approvals/autoinit_c1_attempt4_grant.json": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt4_grant.json",
+   "logs/budget/approvals/autoinit_c1_attempt5_grant.json": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt5_grant.json",
+   "logs/budget/approvals/autoinit_c1_attempt6_grant.json": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt6_grant.json",
+   "logs/budget/approvals/autoinit_c1_attempt7_grant.json": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt7_grant.json",
+   "logs/budget/approvals/autoinit_c1_attempt8_grant.json": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt8_grant.json",
+   "logs/budget/approvals/autoinit_c1_attempt9_grant.json": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt9_grant.json",
+   "logs/budget/approvals/autoinit_c1_authorization.json": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_authorization.json",
+   "logs/budget/approvals/autoinit_c1_grant.json": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_grant.json",
+   "logs/budget/approvals/autoinit_c3_authorization.json": "logs/stages/stage-1/phase_c3/budget/approvals/autoinit_c3_authorization.json",
+   "logs/budget/approvals/autoinit_c3_grant.json": "logs/stages/stage-1/phase_c3/budget/approvals/autoinit_c3_grant.json",
+   "logs/budget/approvals/autoinit_continuation_authorization.json": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_continuation_authorization.json",
+   "logs/budget/approvals/autoinit_continuation_b_grant.json": "logs/stages/stage-1/continuation_b/budget/approvals/autoinit_continuation_b_grant.json",
+   "logs/budget/approvals/autoinit_d1_behavioural_confirmation_grant.json": "logs/stages/stage-1/phase_d1/budget/approvals/autoinit_d1_behavioural_confirmation_grant.json",
+   "logs/budget/approvals/autoinit_d1_behavioural_phase_grant.json": "logs/stages/stage-1/phase_d1/budget/approvals/autoinit_d1_behavioural_phase_grant.json",
+   "logs/budget/approvals/autoinit_d1_behavioural_screening_grant.json": "logs/stages/stage-1/phase_d1/budget/approvals/autoinit_d1_behavioural_screening_grant.json",
+   "logs/budget/approvals/autoinit_d1_behavioural_screening_grant_amendment.json": "logs/stages/stage-1/phase_d1/budget/approvals/autoinit_d1_behavioural_screening_grant_amendment.json",
+   "logs/budget/approvals/autoinit_d1_grant.json": "logs/stages/stage-1/phase_d1/budget/approvals/autoinit_d1_grant.json",
+   "logs/budget/approvals/autoinit_d1_replay_authorization.json": "logs/stages/stage-1/phase_d1_replay/budget/approvals/autoinit_d1_replay_authorization.json",
+   "logs/budget/approvals/autoinit_d2_confirmation_grant.json": "logs/stages/stage-1/phase_d2/budget/approvals/autoinit_d2_confirmation_grant.json",
+   "logs/budget/approvals/autoinit_d2_grant.json": "logs/stages/stage-1/phase_d2/budget/approvals/autoinit_d2_grant.json",
+   "logs/budget/approvals/autoinit_d2_screening_grant.json": "logs/stages/stage-1/phase_d2/budget/approvals/autoinit_d2_screening_grant.json",
+   "logs/budget/approvals/autoinit_d3_probes_grant.json": "logs/stages/stage-1/phase_d3/budget/approvals/autoinit_d3_probes_grant.json",
+   "logs/budget/approvals/autoinit_d3_structural_grant.json": "logs/stages/stage-1/phase_d3/budget/approvals/autoinit_d3_structural_grant.json",
+   "logs/budget/approvals/autoinit_device_canary_authorization.json": "logs/shared/validations/device-canary/budget/approvals/autoinit_device_canary_authorization.json",
+   "logs/budget/approvals/autoinit_measurement_authorization.json": "logs/stages/stage-1/measurement/budget/approvals/autoinit_measurement_authorization.json",
+   "logs/budget/approvals/autoinit_measurement_grant.json": "logs/stages/stage-1/measurement/budget/approvals/autoinit_measurement_grant.json",
+   "logs/budget/approvals/autoinit_measurement_grant2.json": "logs/stages/stage-1/measurement/budget/approvals/autoinit_measurement_grant2.json",
+   "logs/budget/approvals/autoinit_measurement_grant3.json": "logs/stages/stage-1/measurement/budget/approvals/autoinit_measurement_grant3.json",
+   "logs/budget/approvals/autoinit_micro_preflight_authorization.json": "logs/shared/validations/micro-preflight/budget/approvals/autoinit_micro_preflight_authorization.json",
+   "logs/budget/approvals/autoinit_phase_a_attempt10_grant.json": "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_attempt10_grant.json",
+   "logs/budget/approvals/autoinit_phase_a_attempt11_grant.json": "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_attempt11_grant.json",
+   "logs/budget/approvals/autoinit_phase_a_attempt12_grant.json": "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_attempt12_grant.json",
+   "logs/budget/approvals/autoinit_phase_a_attempt8_grant.json": "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_attempt8_grant.json",
+   "logs/budget/approvals/autoinit_phase_a_attempt9_grant.json": "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_attempt9_grant.json",
+   "logs/budget/approvals/autoinit_phase_a_authorization.json": "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_authorization.json",
+   "logs/budget/approvals/autoinit_recovery_continuation_attempt2_grant.json": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_attempt2_grant.json",
+   "logs/budget/approvals/autoinit_recovery_continuation_attempt3_grant.json": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_attempt3_grant.json",
+   "logs/budget/approvals/autoinit_recovery_continuation_attempt4_grant.json": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_attempt4_grant.json",
+   "logs/budget/approvals/autoinit_recovery_continuation_attempt5_grant.json": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_attempt5_grant.json",
+   "logs/budget/approvals/autoinit_recovery_continuation_attempt6_grant.json": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_attempt6_grant.json",
+   "logs/budget/approvals/autoinit_recovery_continuation_attempt7_grant.json": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_attempt7_grant.json",
+   "logs/budget/approvals/autoinit_recovery_continuation_authorization.json": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_authorization.json",
+   "logs/budget/approvals/autoinit_recovery_continuation_grant.json": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_grant.json",
+   "logs/budget/approvals/dmr1_dmr1_loop_train_grant.json": "logs/stages/stage-1/depth_recurrence/budget/approvals/dmr1_dmr1_loop_train_grant.json",
+   "logs/budget/approvals/dmr1_dmr1_merge_build_grant.json": "logs/stages/stage-1/depth_merge/budget/approvals/dmr1_dmr1_merge_build_grant.json",
+   "logs/budget/approvals/dmr1_dmr1_merge_train_grant.json": "logs/stages/stage-1/depth_merge/budget/approvals/dmr1_dmr1_merge_train_grant.json",
+   "logs/budget/approvals/dmr1_dmr1_split_build_grant.json": "logs/stages/stage-1/depth_merge/budget/approvals/dmr1_dmr1_split_build_grant.json",
+   "logs/budget/approvals/dmr1_dmr1_split_train_grant.json": "logs/stages/stage-1/depth_merge/budget/approvals/dmr1_dmr1_split_train_grant.json",
+   "logs/budget/approvals/h1_p1_generation_grant.json": "logs/stages/stage-2/reasoning_data/budget/approvals/h1_p1_generation_grant.json",
+   "logs/budget/approvals/h1_p1t_generation_grant.json": "logs/stages/stage-2/reasoning_data/budget/approvals/h1_p1t_generation_grant.json",
+   "logs/budget/approvals/h1_units_phase_grant.json": "logs/stages/stage-2/reasoning_data/budget/approvals/h1_units_phase_grant.json",
+   "logs/budget/approvals/h1pa_topup_generation_grant.json": "logs/stages/stage-2/reasoning_data/budget/approvals/h1pa_topup_generation_grant.json",
+   "logs/budget/approvals/h1pa_training_grant.json": "logs/stages/stage-2/reasoning_data/budget/approvals/h1pa_training_grant.json",
+   "logs/budget/approvals/mixed_calibration_grant.json": "logs/stages/stage-0/calibration_volume/budget/approvals/mixed_calibration_grant.json",
+   "logs/budget/approvals/projected_residual_engineering_grant.json": "logs/stages/stage-1/projected_residual/budget/approvals/projected_residual_engineering_grant.json",
+   "logs/budget/approvals/stage0_calibration_volume_programme_grant.json": "logs/stages/stage-0/calibration_volume/budget/approvals/stage0_calibration_volume_programme_grant.json",
+   "logs/budget/approvals/stage1_layer_merge_grant.json": "logs/stages/stage-1/reasoning_inheritance/budget/approvals/stage1_layer_merge_grant.json",
+   "logs/budget/approvals/stage1_reasoning_inheritance_grant.json": "logs/stages/stage-1/reasoning_inheritance/budget/approvals/stage1_reasoning_inheritance_grant.json",
+   "logs/budget/approvals/stage1_single_operator_budget_grant.json": "logs/stages/stage-1/single_operator_budget/budget/approvals/stage1_single_operator_budget_grant.json",
+   "logs/budget/approvals/stage1_single_operator_budget_phase2_grant.json": "logs/stages/stage-1/single_operator_budget/budget/approvals/stage1_single_operator_budget_phase2_grant.json",
+   "logs/budget/approvals/stage1_teacher_parent_init_grant.json": "logs/stages/stage-1/teacher_parent_initialization/budget/approvals/stage1_teacher_parent_init_grant.json",
+   "logs/budget/approvals/teacher_modes_d4_scale_phase_grant.json": "logs/stages/stage-2/teacher_modes/budget/approvals/teacher_modes_d4_scale_phase_grant.json",
+   "logs/budget/approvals/teacher_modes_engineering_grant.json": "logs/stages/stage-2/teacher_modes/budget/approvals/teacher_modes_engineering_grant.json",
+   "logs/budget/approvals/teacher_modes_token_matched_grant.json": "logs/stages/stage-2/teacher_modes/budget/approvals/teacher_modes_token_matched_grant.json",
+   "logs/budget/audits/README.md": "logs/stages/stage-0/calibration_volume/budget/audits/README.md",
+   "logs/budget/audits/accounting_audit_2026-10-27.json": "logs/stages/stage-0/calibration_volume/budget/audits/accounting_audit_2026-10-27.json",
+   "logs/budget/audits/accounting_audit_2026-10-27T1913Z.json": "logs/stages/stage-0/calibration_volume/budget/audits/accounting_audit_2026-10-27T1913Z.json",
+   "logs/budget/audits/attribution_evidence.json": "logs/stages/stage-0/calibration_volume/budget/audits/attribution_evidence.json",
+   "logs/budget/decisions.md": "logs/maintenance/source-relocations/logs_budget_2026-12-02.json",
+   "logs/budget/ledger.md": "logs/maintenance/source-relocations/logs_budget_2026-12-02.json",
+   "logs/budget/provider/runpod_billing_2026-10-21.json": "logs/stages/stage-0/calibration_volume/budget/provider/runpod_billing_2026-10-21.json",
+   "logs/budget/provider/runpod_billing_2026-10-21T1859Z.json": "logs/stages/stage-2/reasoning_data/budget/provider/runpod_billing_2026-10-21T1859Z.json",
+   "logs/budget/provider/runpod_billing_2026-10-22T1905Z.json": "logs/stages/stage-2/reasoning_data/budget/provider/runpod_billing_2026-10-22T1905Z.json",
+   "logs/budget/provider/runpod_billing_2026-10-22T2106Z.json": "logs/stages/stage-2/reasoning_data/budget/provider/runpod_billing_2026-10-22T2106Z.json",
+   "logs/budget/provider/runpod_billing_2026-10-23T0503Z.json": "logs/stages/stage-2/reasoning_data/budget/provider/runpod_billing_2026-10-23T0503Z.json",
+   "logs/budget/provider/runpod_billing_2026-10-23T0942Z.json": "logs/stages/stage-2/reasoning_data/budget/provider/runpod_billing_2026-10-23T0942Z.json",
+   "logs/budget/provider/runpod_billing_2026-10-23T1637Z.json": "logs/stages/stage-2/reasoning_data/budget/provider/runpod_billing_2026-10-23T1637Z.json",
+   "logs/budget/provider/runpod_billing_2026-10-23T1703Z.json": "logs/stages/stage-2/reasoning_data/budget/provider/runpod_billing_2026-10-23T1703Z.json",
+   "logs/budget/provider/runpod_billing_2026-10-23T1858Z.json": "logs/stages/stage-2/reasoning_data/budget/provider/runpod_billing_2026-10-23T1858Z.json",
+   "logs/budget/provider/runpod_billing_2026-10-24T0507Z.json": "logs/stages/stage-2/reasoning_data/budget/provider/runpod_billing_2026-10-24T0507Z.json",
+   "logs/budget/provider/runpod_billing_2026-10-24T1154Z.json": "logs/stages/stage-2/reasoning_data/budget/provider/runpod_billing_2026-10-24T1154Z.json",
+   "logs/budget/provider/runpod_billing_2026-10-24T1251Z.json": "logs/stages/stage-2/reasoning_data/budget/provider/runpod_billing_2026-10-24T1251Z.json",
+   "logs/budget/provider/runpod_billing_2026-10-24T1616Z.json": "logs/stages/stage-2/reasoning_data/budget/provider/runpod_billing_2026-10-24T1616Z.json",
+   "logs/budget/provider/runpod_billing_2026-10-24T1726Z.json": "logs/stages/stage-2/reasoning_data/budget/provider/runpod_billing_2026-10-24T1726Z.json",
+   "logs/budget/provider/runpod_billing_2026-10-24T1858Z.json": "logs/stages/stage-2/reasoning_data/budget/provider/runpod_billing_2026-10-24T1858Z.json",
+   "logs/budget/provider/runpod_billing_2026-10-25T1512Z.json": "logs/stages/stage-2/reasoning_data/budget/provider/runpod_billing_2026-10-25T1512Z.json",
+   "logs/budget/provider/runpod_billing_2026-10-26T0928Z.json": "logs/stages/stage-0/calibration_volume/budget/provider/runpod_billing_2026-10-26T0928Z.json",
+   "logs/budget/provider/runpod_billing_2026-10-27T1011Z.json": "logs/stages/stage-0/calibration_volume/budget/provider/runpod_billing_2026-10-27T1011Z.json",
+   "logs/budget/provider/runpod_billing_2026-10-27T1913Z.json": "logs/stages/stage-0/calibration_volume/budget/provider/runpod_billing_2026-10-27T1913Z.json",
+   "logs/budget/provider/runpod_billing_2026-10-28T0537Z.json": "logs/stages/stage-2/teacher_modes/budget/provider/runpod_billing_2026-10-28T0537Z.json",
+   "logs/budget/provider/runpod_billing_v1_v2_2026-11-04T1833Z.json": "logs/stages/stage-2/teacher_modes/budget/provider/runpod_billing_v1_v2_2026-11-04T1833Z.json",
+   "logs/budget/provider/runpod_billing_v1_v2_raw_2026-11-04T1833Z.json": "logs/stages/stage-2/teacher_modes/budget/provider/runpod_billing_v1_v2_raw_2026-11-04T1833Z.json",
+   "logs/budget/provider/runpod_billing_v2_2026-11-05T1039Z.json": "logs/stages/stage-2/teacher_modes/budget/provider/runpod_billing_v2_2026-11-05T1039Z.json",
+   "logs/budget/provider/runpod_billing_v2_2026-11-05T1133Z.json": "logs/stages/stage-2/teacher_modes/budget/provider/runpod_billing_v2_2026-11-05T1133Z.json",
+   "logs/budget/provider/runpod_billing_v2_2026-11-08T1835Z.json": "logs/stages/stage-2/teacher_modes/budget/provider/runpod_billing_v2_2026-11-08T1835Z.json",
+   "logs/budget/provider/runpod_billing_v2_2026-11-09T1017Z.json": "logs/stages/stage-2/teacher_modes/budget/provider/runpod_billing_v2_2026-11-09T1017Z.json",
+   "logs/budget/provider/runpod_billing_v2_2026-11-09T1849Z.json": "logs/stages/stage-2/teacher_modes/budget/provider/runpod_billing_v2_2026-11-09T1849Z.json",
+   "logs/budget/provider/runpod_billing_v2_2026-11-10T1727Z.json": "logs/stages/stage-2/teacher_modes/budget/provider/runpod_billing_v2_2026-11-10T1727Z.json",
+   "logs/budget/provider/runpod_billing_v2_2026-11-14T1048Z.json": "logs/stages/stage-1/reasoning_inheritance/budget/provider/runpod_billing_v2_2026-11-14T1048Z.json",
+   "logs/budget/provider/runpod_billing_v2_2026-11-25T1403Z.json": "logs/stages/stage-1/single_operator_budget/budget/provider/runpod_billing_v2_2026-11-25T1403Z.json",
+   "logs/budget/provider/runpod_billing_v2_2026-11-25T1846Z.json": "logs/stages/stage-1/single_operator_budget/budget/provider/runpod_billing_v2_2026-11-25T1846Z.json",
+   "logs/budget/provider/runpod_billing_v2_2026-11-29T1031Z.json": "logs/stages/stage-1/depth_merge/budget/provider/runpod_billing_v2_2026-11-29T1031Z.json",
+   "logs/budget/provider/runpod_billing_v2_2026-11-30T1536Z.json": "logs/stages/stage-1/depth_recurrence/budget/provider/runpod_billing_v2_2026-11-30T1536Z.json",
+   "logs/budget/provider/runpod_billing_v2_2026-12-02T0016Z.json": "logs/stages/stage-1/depth_recurrence/budget/provider/runpod_billing_v2_2026-12-02T0016Z.json",
+   "logs/budget/provider/runpod_billing_v2_2026-12-02T1006Z.json": "logs/stages/stage-1/depth_recurrence/budget/provider/runpod_billing_v2_2026-12-02T1006Z.json",
+   "logs/budget/provider/runpod_posting_t2507_2026-11-04T2100Z.json": "logs/stages/stage-2/teacher_modes/budget/provider/runpod_posting_t2507_2026-11-04T2100Z.json",
+   "logs/budget/reconciliations/campaign_teardowns_2026-10-28.json": "logs/stages/stage-2/teacher_modes/budget/reconciliations/campaign_teardowns_2026-10-28.json",
    "logs/c1_pod_environment_verification.json": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json",
    "logs/c1_renderer_parity.json": "logs/stages/stage-1/phase_c1/validations/renderer-parity/c1_renderer_parity.json",
    "logs/c1_skip_predicate_audit.json": "logs/stages/stage-1/phase_c1/analyses/skip_predicate_audit.json",
@@ -287,7 +413,7 @@
    "logs/checkpoint_registry.json": "logs/maintenance/inventories/checkpoint_registry.json",
    "logs/checkpoint_tombstones.json": "logs/maintenance/inventories/checkpoint_tombstones.json",
    "logs/current_state.json": "logs/state/current.json",
-   "logs/decisions.md": "logs/budget/decisions.md",
+   "logs/decisions.md": "logs/maintenance/source-relocations/logs_budget_2026-12-02.json",
    "logs/derived_cache_cleanup.json": "logs/maintenance/cleanup/derived_cache_cleanup.json",
    "logs/derived_cache_cleanup_20260827.json": "logs/maintenance/cleanup/derived_cache_cleanup_20260827.json",
    "logs/e1_test_cases.jsonl": "logs/stages/stage-3/e1/analyses/e1_test_cases.jsonl",
@@ -1060,14 +1186,14 @@
    "run_id": "attempt10",
    "layout_version": 1,
    "components": {
-    "grant": "logs/budget/approvals/autoinit_phase_a_attempt10_grant.json",
+    "grant": "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_attempt10_grant.json",
     "root": "logs/stages/stage-1/phase_a/runs/attempt10"
    },
    "component_digests": {
     "grant": "a87a4863acffbcd9ce26e84b18ebca797577d0d4be8e08c969c7a6a36e59006f",
     "root": "cff24a5f8f6bce94442ac7ec65bf85a8852cd5d2544c4d96724e09f7f22f01f7"
    },
-   "aggregate_digest": "7764b2b8c9e0bd759a0511b5c3af4eb0ed4da876bed91017fa25a6356478f8b5",
+   "aggregate_digest": "4e0a1733e5b3bdbd88142faaebf9d3cbb72273766be016c8291f99ae9f5374c1",
    "n_components": 2
   },
   {
@@ -1075,14 +1201,14 @@
    "run_id": "attempt11",
    "layout_version": 1,
    "components": {
-    "grant": "logs/budget/approvals/autoinit_phase_a_attempt11_grant.json",
+    "grant": "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_attempt11_grant.json",
     "root": "logs/stages/stage-1/phase_a/runs/attempt11"
    },
    "component_digests": {
     "grant": "d77d7466fa23f1d5904da1608b1fc5c6f7fe1d17b2b6b2009a28e2a02f022a8c",
     "root": "d62be19586a7e47a89b1ed3bf8883c09afbb7b1ac48d15466a9f914bb4a9983a"
    },
-   "aggregate_digest": "22e8bc13c1f995c15323c5cceab6ec3233a5314b44d734c7369dd98a973d81cb",
+   "aggregate_digest": "84c5e54f8ff7fefd5a44cc813195319024c8ba1b82f4951136d03209222e8b8b",
    "n_components": 2
   },
   {
@@ -1090,14 +1216,14 @@
    "run_id": "attempt12",
    "layout_version": 1,
    "components": {
-    "grant": "logs/budget/approvals/autoinit_phase_a_attempt12_grant.json",
+    "grant": "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_attempt12_grant.json",
     "root": "logs/stages/stage-1/phase_a/runs/attempt12"
    },
    "component_digests": {
     "grant": "8bc6f0333581138b56453755d3a376ee63687495b9812c257a31bdf7c30cb82a",
     "root": "3fd1fb8593385b2bbfbd0027351a5ea44af823541ac02cb8a844cf3b27bf1e9e"
    },
-   "aggregate_digest": "faed5b66f90f3849ebde3dcc2ebdd8ec9916a76ea089370f588b2520ab6d0a08",
+   "aggregate_digest": "77347d88b98092c37df744c29601e35f1bae12ec929d73cedba7d900d5c01761",
    "n_components": 2
   },
   {
@@ -1131,14 +1257,14 @@
    "run_id": "attempt8",
    "layout_version": 1,
    "components": {
-    "grant": "logs/budget/approvals/autoinit_phase_a_attempt8_grant.json",
+    "grant": "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_attempt8_grant.json",
     "root": "logs/stages/stage-1/phase_a/runs/attempt8"
    },
    "component_digests": {
     "grant": "0f6d5b80958cc18c236636c2993002c9150fd4a07ed616bd44f35ad82cee072d",
     "root": "88193e5e8a15e9c3a8c3e031298bc1fa1560108a915d24bed6dbb71e485f281f"
    },
-   "aggregate_digest": "2af025dc812111a544b05ab28fa067b317e19c3537cf029d0693ef7ae58c9425",
+   "aggregate_digest": "ea01897fb9dea9ca999994fcced0a5f27f969606745b4d67e39f379e6b143cc8",
    "n_components": 2
   },
   {
@@ -1146,14 +1272,14 @@
    "run_id": "attempt9",
    "layout_version": 1,
    "components": {
-    "grant": "logs/budget/approvals/autoinit_phase_a_attempt9_grant.json",
+    "grant": "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_attempt9_grant.json",
     "root": "logs/stages/stage-1/phase_a/runs/attempt9"
    },
    "component_digests": {
     "grant": "877700864cc7763a745deedbaf77f8f0c677b46e20d2bb75c4a656f30d20b1fc",
     "root": "400792e43d840cb5bc083e06964f47a60615e2251050d041dee7b7c4456fbf96"
    },
-   "aggregate_digest": "23c8b021d91859ef50ef8b5990bfd743df94802d994f51fb09887d29fde5e1ab",
+   "aggregate_digest": "5e1b3199d8f79aab0026bf6a6668393df5eb1c95e6ed0fb472fcd9d2f517223e",
    "n_components": 2
   },
   {
@@ -1268,14 +1394,14 @@
    "run_id": "attempt2",
    "layout_version": 1,
    "components": {
-    "grant": "logs/budget/approvals/autoinit_c1_attempt2_grant.json",
+    "grant": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt2_grant.json",
     "root": "logs/stages/stage-1/phase_c1/runs/attempt2"
    },
    "component_digests": {
     "grant": "43b252d5301fed7a8919bd1d5b4e7ccd21b854d6bb972d137a7fb93ee93b435e",
     "root": "885ffb44fdb1a92b310f7ca0ad2423c958f3d401317d6b741d093c99625a6619"
    },
-   "aggregate_digest": "4b45f5c79552a178e160d14151953c1c8e89718c9c074c67b60762d77661414b",
+   "aggregate_digest": "b9fbfa678ab90f39d3c87a79e14bdab5887a65554c5bb58a584474b9f6c87590",
    "n_components": 2
   },
   {
@@ -1283,14 +1409,14 @@
    "run_id": "attempt3",
    "layout_version": 1,
    "components": {
-    "grant": "logs/budget/approvals/autoinit_c1_attempt3_grant.json",
+    "grant": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt3_grant.json",
     "root": "logs/stages/stage-1/phase_c1/runs/attempt3"
    },
    "component_digests": {
     "grant": "74cf9f258b0b725c6e84f4fc1cac116b14fbe00d9ed9ffa8455892218dde3a2c",
     "root": "a2ef41cddf72ef00322577de5fc81b721ca294523de1e95e8b8e2620c646084a"
    },
-   "aggregate_digest": "f363ec910f886c6f5962087c23f2c008c1640c94acd244c6bd83a48e70ead92a",
+   "aggregate_digest": "3febcb163d905f261f716cf54dc76dd80ff52993feb9ec2d89f0afacecb42bbd",
    "n_components": 2
   },
   {
@@ -1298,14 +1424,14 @@
    "run_id": "attempt3r",
    "layout_version": 1,
    "components": {
-    "grant": "logs/budget/approvals/autoinit_c1_attempt3r_grant.json",
+    "grant": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt3r_grant.json",
     "root": "logs/stages/stage-1/phase_c1/runs/attempt3r"
    },
    "component_digests": {
     "grant": "551e27eb246d1ee1832f10d701676de77b63f650b9a5b4908ecf05a8d6a5339b",
     "root": "104dd51f52a6e72744ce74a76766636d8df6bd396f25b5e2e4f531403ef7bd10"
    },
-   "aggregate_digest": "cc372618f29977283df62769843719278cdc0a672cd9a603626b9ba1000040f2",
+   "aggregate_digest": "d0c65f6b5b575c00bd30a1721dfbb5c1e930063da97691f7bf10044d58b7d964",
    "n_components": 2
   },
   {
@@ -1313,14 +1439,14 @@
    "run_id": "attempt4",
    "layout_version": 1,
    "components": {
-    "grant": "logs/budget/approvals/autoinit_c1_attempt4_grant.json",
+    "grant": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt4_grant.json",
     "root": "logs/stages/stage-1/phase_c1/runs/attempt4"
    },
    "component_digests": {
     "grant": "b6824bee08658fb6488e2ed7ed3383e47817663dac3fbbdc61ecaadf5566c12c",
     "root": "c275ed0e17e2896093041f8f5be4e88c36080cebd44aba168be56a870ba1aa4b"
    },
-   "aggregate_digest": "70b222231e8560b24d1873276dceeeac9b9f79706a5f2bb53212504547354198",
+   "aggregate_digest": "4976b72a707341e45e19cae762e37ed2b927efc0a45109a4c8f4e11e98231ed9",
    "n_components": 2
   },
   {
@@ -1328,14 +1454,14 @@
    "run_id": "attempt5",
    "layout_version": 1,
    "components": {
-    "grant": "logs/budget/approvals/autoinit_c1_attempt5_grant.json",
+    "grant": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt5_grant.json",
     "root": "logs/stages/stage-1/phase_c1/runs/attempt5"
    },
    "component_digests": {
     "grant": "099894f16d255530511d4a08aac55d717bf16bc8297a0ed33d5b62ce916efeaf",
     "root": "06d9c7ef33781924538bcc676c522d617899c404b6a4ea4a88a90413de728f82"
    },
-   "aggregate_digest": "b4c81a451b4fa3a4f55814a305d3c77493f71b58e8b85f3d96b9cda1d9c54cdc",
+   "aggregate_digest": "ec681a9333c28a935c6481a51957f064a8674474d084658668348680e2f86715",
    "n_components": 2
   },
   {
@@ -1343,14 +1469,14 @@
    "run_id": "attempt6",
    "layout_version": 1,
    "components": {
-    "grant": "logs/budget/approvals/autoinit_c1_attempt6_grant.json",
+    "grant": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt6_grant.json",
     "root": "logs/stages/stage-1/phase_c1/runs/attempt6"
    },
    "component_digests": {
     "grant": "80c420379cf3ca14e7631acc47c2d7ecd94f8eec1b5f6995aabb8266027af2ee",
     "root": "6f0e53fed09fe8f817475c2759247f44c11eaeb68a311d264d613cc939e3e539"
    },
-   "aggregate_digest": "e1a189c93afeedefb1b7f10acb88cc338139e4fbe8a3afd910e714cb34f6f71f",
+   "aggregate_digest": "6a0c05cccbf8f48950f00f8a20bc3c052a0e11dc5cc348a585fe35bd634dc9bb",
    "n_components": 2
   },
   {
@@ -1358,14 +1484,14 @@
    "run_id": "attempt7",
    "layout_version": 1,
    "components": {
-    "grant": "logs/budget/approvals/autoinit_c1_attempt7_grant.json",
+    "grant": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt7_grant.json",
     "root": "logs/stages/stage-1/phase_c1/runs/attempt7"
    },
    "component_digests": {
     "grant": "86ab754ef448cf028bbd34ea002f68694a1f898354da12e84ae2dd1a6e99eaf3",
     "root": "18e01c2d2e9ba26374e1e9a0531eff40f07943fb2b92ca5e7f503ee99af18659"
    },
-   "aggregate_digest": "64f0a5407bdb286078de87d32114131b9e8e05a21c55ee3b566fba5d06cc9a48",
+   "aggregate_digest": "e9b86a801d1848cbbc30f01d364a55eaeb6f7c3842a43eac2e69cfc0e5add8d3",
    "n_components": 2
   },
   {
@@ -1373,14 +1499,14 @@
    "run_id": "attempt8",
    "layout_version": 1,
    "components": {
-    "grant": "logs/budget/approvals/autoinit_c1_attempt8_grant.json",
+    "grant": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt8_grant.json",
     "root": "logs/stages/stage-1/phase_c1/runs/attempt8"
    },
    "component_digests": {
     "grant": "00b1ac471273b19a6a08c4d253300f7f0c382400f3d595c223b8652dacd3834b",
     "root": "8eaa2502857d3c7104e4fa768f8418ff015c0639054f99a0e406d93fd4f1a62f"
    },
-   "aggregate_digest": "834261dfacd9d36246e4cc380ec81c7289812bae58b3aa8cdf2bf538863105c6",
+   "aggregate_digest": "2a7f6d494bd9da8039aa1dd5e5a6f04e43282ccdb9860a83d74603e8ccd77d44",
    "n_components": 2
   },
   {
@@ -1388,14 +1514,14 @@
    "run_id": "attempt9",
    "layout_version": 1,
    "components": {
-    "grant": "logs/budget/approvals/autoinit_c1_attempt9_grant.json",
+    "grant": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt9_grant.json",
     "root": "logs/stages/stage-1/phase_c1/runs/attempt9"
    },
    "component_digests": {
     "grant": "97c22c7cc2d622445132cd7d22e2c4e5888d255f530c82f3eddca4b59e975dee",
     "root": "417684047d8e56322751954e9ff2a13fb49c5cdbb35682fe694ad4648f0bc2d5"
    },
-   "aggregate_digest": "d8f0406fa4908aed4ba579cbbce9b88734d52b42145330f1be2a5b9c36137533",
+   "aggregate_digest": "017bf2ff4d77bddba444039b1986f9ae3bc79af80c2b8c935471c755c9f06f0a",
    "n_components": 2
   },
   {
@@ -1416,14 +1542,14 @@
    "run_id": "attempt2",
    "layout_version": 1,
    "components": {
-    "grant": "logs/budget/approvals/autoinit_recovery_continuation_attempt2_grant.json",
+    "grant": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_attempt2_grant.json",
     "root": "logs/stages/stage-1/recovery_continuation/runs/attempt2"
    },
    "component_digests": {
     "grant": "5fd3e39e509a2ba0d5257d7ac2f8695fdd82345e8c7e45b19fea47a15173c41e",
     "root": "5bb8a3bbfcf89e9d541127d4cdd13c1f8ede74750dd0f1d9a891c209df35f1e5"
    },
-   "aggregate_digest": "c29ca3b2c5f7ce17f8db03ba03d05514996d590aeee4f6515bd1628c4c245b58",
+   "aggregate_digest": "ce027ed6ebb3a2e9ad171cd56cbcb6ccd5fdc5742611a1065b1ce6b06ce5ebf4",
    "n_components": 2
   },
   {
@@ -1431,14 +1557,14 @@
    "run_id": "attempt3",
    "layout_version": 1,
    "components": {
-    "grant": "logs/budget/approvals/autoinit_recovery_continuation_attempt3_grant.json",
+    "grant": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_attempt3_grant.json",
     "root": "logs/stages/stage-1/recovery_continuation/runs/attempt3"
    },
    "component_digests": {
     "grant": "9766453e1a1dcf3615f96798819f4ac8de59b57ba15ce9b885f88694de3ed580",
     "root": "e60de9b9123ca930565e200a9f7dbdba773996130d4dedaf85c51e1af42afed7"
    },
-   "aggregate_digest": "bfd091c16cf4f04da7c7c077c57d68b13efa960a5b572a61c851d2caee1acaf4",
+   "aggregate_digest": "ae606eaabaa5b9f1268d48c7211a48d3921e5a0a035d7a31e6172912e0a7612c",
    "n_components": 2
   },
   {
@@ -1446,7 +1572,7 @@
    "run_id": "attempt4",
    "layout_version": 1,
    "components": {
-    "grant": "logs/budget/approvals/autoinit_recovery_continuation_attempt4_grant.json",
+    "grant": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_attempt4_grant.json",
     "probe_reuse": "logs/shared/analyses/autoinit_attempt4_probe_reuse.json",
     "root": "logs/stages/stage-1/recovery_continuation/runs/attempt4"
    },
@@ -1455,7 +1581,7 @@
     "probe_reuse": "7738f5e123881028d5dc85ca1f4d91ed0f6cce878b95ed20ffb5708adc76338a",
     "root": "1891a3987c0c786ebd1fb9a7e798f7fd6e272b480422ee7f58c919197a296c91"
    },
-   "aggregate_digest": "0be4170639739d8111756dba9afed6cb91f77023abe07776b39eb5fafd68af0a",
+   "aggregate_digest": "95d9be3a2eba20b9947b6f466eafeb6e3f3e858c8476e647006b99a6da92806a",
    "n_components": 3
   },
   {
@@ -1463,7 +1589,7 @@
    "run_id": "attempt5",
    "layout_version": 1,
    "components": {
-    "grant": "logs/budget/approvals/autoinit_recovery_continuation_attempt5_grant.json",
+    "grant": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_attempt5_grant.json",
     "probe_reuse": "logs/shared/analyses/autoinit_attempt5_probe_reuse.json",
     "retention": "logs/maintenance/cleanup/autoinit_attempt5_retention_verification.json",
     "root": "logs/stages/stage-1/recovery_continuation/runs/attempt5"
@@ -1474,7 +1600,7 @@
     "retention": "17008a1d20dfed15c443ce36a8cec90795057754eb41b6dd386ec236795e818c",
     "root": "fea2460ceb2d340404bcf79b74851aecb38bf94a1a3505a3c14c74ac4e8847a3"
    },
-   "aggregate_digest": "f56a5c118e6aabf7474cdcbc653259c0025dd075be8be6d1cb1ce4c69887cd62",
+   "aggregate_digest": "44fadb165a1a2aacbdb6c7de2b456d49f5467ebdf2603c20d398baf5c86bada6",
    "n_components": 4
   },
   {
@@ -1482,14 +1608,14 @@
    "run_id": "attempt6",
    "layout_version": 1,
    "components": {
-    "grant": "logs/budget/approvals/autoinit_recovery_continuation_attempt6_grant.json",
+    "grant": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_attempt6_grant.json",
     "root": "logs/stages/stage-1/recovery_continuation/runs/attempt6"
    },
    "component_digests": {
     "grant": "c5674c0e93fd6728b2efa60b6063def922cbd760f7ba2022632bb4536198fc2f",
     "root": "3c26b3fca3066a41d11bd4893b3805b02959706b45923584ae15e6244f9ea215"
    },
-   "aggregate_digest": "99944fa55859f48fe7bea83cf901cebe2b4273a2af02a26a129e74595db44e8f",
+   "aggregate_digest": "81c7ae3c6f3bd3a55ee3e0d42e74eeb86fe8511d6ee79204095b4aa8094db77e",
    "n_components": 2
   },
   {
@@ -1497,14 +1623,14 @@
    "run_id": "attempt7",
    "layout_version": 1,
    "components": {
-    "grant": "logs/budget/approvals/autoinit_recovery_continuation_attempt7_grant.json",
+    "grant": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_attempt7_grant.json",
     "root": "logs/stages/stage-1/recovery_continuation/runs/attempt7"
    },
    "component_digests": {
     "grant": "20ac203d6fcda3747f01dae917eb57e357f69ca8b9c62b95bf271a1d728f4b2e",
     "root": "13bb4fcdfbac5fe1833790b752293f3c20d2891718d89b4425f08004eb90444b"
    },
-   "aggregate_digest": "0be0e3c7c1aecd352431bb031d79ca9b70855555c995cadcbb7f4b079c42142f",
+   "aggregate_digest": "18b90611e1fc7e212e8d2b05614deb54d1d7051f3ecabf28335b2585c92675bf",
    "n_components": 2
   },
   {

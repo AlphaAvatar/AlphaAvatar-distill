@@ -396,7 +396,7 @@ def test_the_pod_gate_names_every_failing_nodeid_before_it_exits():
 
 # --- the record on disk, once it exists -------------------------------------
 
-C1_AUTH_PATH = "logs/budget/approvals/autoinit_c1_authorization.json"
+C1_AUTH_PATH = "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_authorization.json"
 
 
 #: These two CONSUME the readiness record. `record_pod_environment.py` moves the
@@ -431,7 +431,7 @@ def test_the_committed_record_still_binds_the_live_executable():
     `authorization_path`, so only the readiness record counted as a permitted
     post-sweep path. That is not the shape a pod is ever in: a pod checks out the
     SESSION commit, which by construction also carries
-    `logs/budget/approvals/autoinit_c1_authorization.json`, so the authorization read as post-sweep
+    `logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_authorization.json`, so the authorization read as post-sweep
     drift and the record was refused. It cost one of attempt 4's six failures.
 
     The production gate was already correct and passed — `pod_environment_gate`
@@ -740,7 +740,7 @@ def test_the_canonical_authorization_is_accepted_only_in_the_issued_shape(
         tmp_path, monkeypatch):
     """An issued session commits its authorization after the sweep. That is the
     ONE extra path, and only when a session actually carries an authorization."""
-    auth = "logs/budget/approvals/autoinit_c1_authorization.json"
+    auth = "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_authorization.json"
     root, rec, base = _swept_repo(tmp_path, monkeypatch)
     _commit(root, pe.RECORD_PATH, '{"record": true}\n', "record the sweep")
     head = _commit(root, auth, '{"authorization": true}\n', "issue")
@@ -777,7 +777,7 @@ def test_an_arbitrary_second_log_or_doc_file_is_refused(tmp_path, monkeypatch):
     _commit(root, pe.RECORD_PATH, '{"record": true}\n', "record the sweep")
     head = _commit(root, "logs/some_other_note.json", "{}\n", "add a note")
     ok, why = pe.verify_record(rec, root, session_commit=head,
-                               authorization_path="logs/budget/approvals/autoinit_c1_authorization.json")
+                               authorization_path="logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_authorization.json")
     assert not ok
     assert "post-sweep drift" in why and "logs/some_other_note.json" in why
 

@@ -10,7 +10,7 @@ is a `Study` and a `Launch` its own module declares. Dollar amounts live in the
 grant document, never here (P3).
 
 * GRANT. Written only from the maintainer's decision, at ``Study.grant`` under
-  ``logs/budget/approvals/``, ``status: "granted"``. Until then the study holds
+  the study's experiment ``budget/approvals/`` (`shared.budget_records`), ``status: "granted"``. Until then the study holds
   a PROPOSAL (``Study.proposal``, ``status: "proposed"``) beside its plans. The
   issuer refuses a proposal, except for a dry run: that artifact is written
   outside the run directory, carries ``stage_conditions.dry_run = "true"``, and
@@ -88,7 +88,7 @@ class Study:
     key: str                                  #: "A-E", "B-E", "A-D4"
     plan_id: str
     logs: Path                                #: the experiment's log area (runs live under it)
-    grant: Path                               #: logs/budget/approvals/<...>.json, the maintainer's
+    grant: Path                               #: <experiment logs>/budget/approvals/<...>.json, the maintainer's
     proposal: Path                            #: the proposal beside the study's plans
     identity_files: tuple[str, ...]           #: the bound files: design, preregistration, check config...
     scripts: tuple[str, ...]                  #: every script the session runs, beyond src/aadistill
@@ -964,8 +964,9 @@ def write_grant(study: Study, *, decision: str, granted_by: str, root: Path = RE
     proposal's is kept as ``project_cap_before_usd``). ``bindings`` (arm -> the records that arm's sessions must bind,
     by sha256) is recorded as ``bound``; the study's issuer and launcher enforce it."""
     root = Path(root)
+    from shared import budget_records as BR
     gpath, ppath = study.grant_of(kind)
-    dest = root / gpath
+    dest = BR.refuse_legacy(root / gpath, root)
     if dest.exists():
         raise AuthorizationError(f"{gpath} exists; a grant is written once")
     doc = grant_document(study, ppath, decision=decision, granted_by=granted_by, root=root, kind=kind, arms=arms,

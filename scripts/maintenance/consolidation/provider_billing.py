@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """What the PROVIDER billed, set beside what the run records booked.
 
-    # fetch a snapshot (read-only provider calls, $0) and commit it as evidence
+    # fetch a snapshot (read-only provider calls, $0) and commit it as evidence, in the budget/provider/ of the
+    # experiment that fetches it (`shared.budget_records`; an account-wide snapshot is kept once, there)
     PYTHONPATH=src python scripts/maintenance/consolidation/provider_billing.py \
-        fetch --start 2026-06-01 --out logs/budget/provider/runpod_billing_<date>.json
+        fetch --start 2026-06-01 --out logs/stages/stage-<n>/<experiment>/budget/provider/runpod_billing_<date>.json
     # compare a committed snapshot with the records
     PYTHONPATH=src python scripts/maintenance/consolidation/provider_billing.py \
-        report --snapshot logs/budget/provider/runpod_billing_<date>.json
+        report --snapshot logs/stages/stage-<n>/<experiment>/budget/provider/runpod_billing_<date>.json
 
 Every balance in this repository is derived from run records
 (`derive_budget.py`), which is right for what each book is PERMITTED to spend
@@ -124,8 +125,10 @@ def run_records(root: Path) -> dict[str, list[dict]]:
 #: snapshots themselves and every reconciliation written from them. A pod they
 #: name is not thereby known to the repository -- committing the list of
 #: unattributed pods once made all 53 of them read as "mentioned".
-BILLING_EVIDENCE = (":(exclude)logs/budget/provider/**",
-                    ":(exclude)logs/budget/audits/**",
+#: Since 2026-12-02 the snapshots and audits live in each experiment's ``budget/`` (`shared.budget_records`), so the
+#: exclusions are globs over every owner (before, the one ``logs/budget/{provider,audits}/``).
+BILLING_EVIDENCE = (":(exclude,glob)**/budget/provider/**",
+                    ":(exclude,glob)**/budget/audits/**",
                     ":(exclude)**/budget_reconciliation.json",
                     ":(exclude)**/provider_attribution.json")
 
@@ -135,7 +138,11 @@ BILLING_EVIDENCE = (":(exclude)logs/budget/provider/**",
 #: NEW reconciliation, wherever it is committed, from changing attribution: the
 #: path list above only knows the reports that existed when it was written (the
 #: H1 budget position, committed after it, made all 53 pods read as mentioned).
-SNAPSHOT_CITATIONS = ("logs/budget/provider/", SCHEMA)
+#: ``budget/provider/`` matches a snapshot path before the 2026-12-02 move (``logs/budget/provider/...``) and after it
+#: (``logs/stages/.../budget/provider/...``). The decision records split out of the old ``logs/budget/decisions.md``
+#: carry its source marker: that file cited snapshots, so each of its pieces stays what the whole file was -- billing-
+#: derived -- and a pod named only there stays unattributed, exactly as before the split.
+SNAPSHOT_CITATIONS = ("budget/provider/", SCHEMA, "<!-- logs/budget/decisions.md lines ")
 
 
 def _git_grep(root: Path, *args: str) -> list[str]:
