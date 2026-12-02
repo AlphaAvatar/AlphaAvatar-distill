@@ -1,0 +1,14 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "dmr1_mix_select_20261202_113855",
+ "kind": "dmr1_mix_select",
+ "arm": null,
+ "scr": "/home/ecs-user/aad-artifacts/stage1_depth_merge/dmr1_mix_select_20261202_113855",
+ "build_arm": "depth_merge_mix",
+ "selection_record": "/home/ecs-user/aad-artifacts/stage1_depth_merge/dmr1_mix_select_20261202_113855/store/out/depth_merge_mix/records/selection.json",
+ "status": "INCOMPLETE",
+ "unfinished": {
+  "selection": "no selection record at /home/ecs-user/aad-artifacts/stage1_depth_merge/dmr1_mix_select_20261202_113855/store/out/depth_merge_mix/records/selection.json"
+ },
+ "checked_utc": "2026-12-02T11:40:52Z"
+}

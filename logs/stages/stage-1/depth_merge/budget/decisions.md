@@ -276,3 +276,10 @@ New decision records of this owner are appended below.
 - Alternatives considered: selecting on `state_eval_hybrid@v3` (then the only out-of-selection data, the calibration, would be in-sample for Alpha's statistics); a per-step relay copy of the accepted student (4 GB a span; the accepted student is instead rebuilt from the teacher, the statistics and the recorded decisions and must reproduce its recorded identity).
 - Risks: the selection is in-sample for Alpha (its statistics read the same calibration): the held-out suite measures whether it generalizes; one greedy pass is not a global optimum; a KL gain at initialization is not a recovery result.
 - Revisit when: the selection report is reviewed.
+
+## 2026-12-02 (UTC) — V1-mix selection attempt 1 refused at $0 by the launcher's own plan; the driver bound lowered to 175 min
+
+- Context: `dmr1_mix_select_20261202_113855` (issued with a $4.50 hard cap, `--minutes 200`): the launcher priced its plan at 262 billable minutes, $4.85 at $1.11/h (setup, the contingency, the soft stop and the recovery reserve on top of the 200 driver minutes), above the $4.50 the artifact authorizes, and aborted before any provider call. No pod, $0; the one-use artifact is consumed and closed out.
+- Cause: the proposal's arithmetic (235 billable minutes, $4.35) is not the launcher's (`study_engineering.all_in` with its contingency and reserves); the plan was not dry-run before the issue.
+- Decision: a new attempt under a new run id, the same grant ($4.50 cumulative, nothing spent), `--minutes 175`: the launcher's own dry run prices it at 235.8 min hard, $4.36 hard ($3.79 expected), inside $4.50. 175 driver minutes is still 2.6x the 66 expected. Nothing else changes.
+- Revisit when: never for this attempt; a later attempt re-runs the launcher's dry-run price first.

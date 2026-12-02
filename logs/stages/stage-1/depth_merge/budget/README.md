@@ -16,7 +16,7 @@ This experiment's money and permission records (`logs/stages/stage-1/depth_merge
 
 * [`provider/runpod_billing_v2_2026-11-29T1031Z.json`](provider/runpod_billing_v2_2026-11-29T1031Z.json) — account-wide snapshot fetched 2026-11-29T10:31:36+00:00: every pod and volume of the account in its window; held here because this experiment fetched or settled it; rows of other experiments' pods are theirs (`logs/budget.md`)
 
-* [`decisions.md`](decisions.md) — decision records: 8 entries, 2026-11-26 .. 2026-12-02
+* [`decisions.md`](decisions.md) — decision records: 9 entries, 2026-11-26 .. 2026-12-02
 
 ## Runs: each cost is its own closeout
 
@@ -26,6 +26,7 @@ This experiment's money and permission records (`logs/stages/stage-1/depth_merge
 | [`dmr1_merge_build_20261127_083526`](../runs/dmr1_merge_build_20261127_083526/closeout/outcome.json) | $1.4043 | COMPLETE |
 | [`dmr1_merge_train_20261127_095843`](../runs/dmr1_merge_train_20261127_095843/closeout/outcome.json) | $11.2083 | INCOMPLETE |
 | [`dmr1_merge_train_20261127_201532`](../runs/dmr1_merge_train_20261127_201532/closeout/outcome.json) | $15.5639 | INCOMPLETE |
+| [`dmr1_mix_select_20261202_113855`](../runs/dmr1_mix_select_20261202_113855/closeout/outcome.json) | $0.0 | INCOMPLETE |
 | [`dmr1_split_build_20261128_171251`](../runs/dmr1_split_build_20261128_171251/closeout/outcome.json) | $0.6693 | COMPLETE |
 | [`dmr1_split_train_20261128_180923`](../runs/dmr1_split_train_20261128_180923/closeout/outcome.json) | $0.1779 | INCOMPLETE |
 | [`dmr1_split_train_20261128_184258`](../runs/dmr1_split_train_20261128_184258/closeout/outcome.json) | $16.2468 | COMPLETE |
