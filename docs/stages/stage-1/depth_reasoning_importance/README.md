@@ -54,13 +54,20 @@ an independent brute-force verifier. No teacher output decides correctness.
   orders (correct at A, correct at B), giving 512 + 512 prompts.
 - **Prompting.** The teacher's own chat template in **non-thinking** mode. This is a **direct-decision proxy**, not
   the thinking mode's reasoning.
+  - Each item is a complete turn: the assistant text is prefilled with "The correct option is", and the decision is
+    the next token (" A" or " B").
+  - This readout comes from amendment 1 (design `amendments`). The first readout, at the first answer token after
+    the empty think block, was invalid: the teacher's top-1 was `</think>` for 899 of 1,024 decisions.
+  - A registered readout gate stops the session before any gradient if the label probability is not where the
+    teacher's choice is.
 - **Packing.** Stage 1's forward context:
   - random shuffle, then sequential packing with truncation, then standard causal attention;
   - 8,192-token sequences; shuffle seed 20261105.
 - **Leakage guards.**
-  - No item carries its answer token.
   - A problem's two orders are read in different passes.
-  - Each decision position holds its item's last token.
+  - The item's own label is the token AFTER its decision.
+  - Earlier items' labels (other problems, balanced A/B) are visible, as in any packed conversation data. A
+    diagnostic reports how they move the teacher's A/B preference.
 - **Isolation.** No prompt or content key is shared with eval-set-1's held-out units, and no word 8-gram is shared
   with eval-set-1, the two calibration profiles or the state-evaluation suite.
 

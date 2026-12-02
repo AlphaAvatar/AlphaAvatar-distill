@@ -5,21 +5,27 @@
         {write|check}
 
 From `probes.py` (the generators and verifiers) and the design (`configs/stages/stage-1/depth_reasoning_importance/
-design.json :: data`), it writes under ``data/stages/stage-1/depth_reasoning_importance/p1_probes_v1/``:
+design.json :: data`), it writes under the design's data directory (``data/stages/stage-1/depth_reasoning_importance/
+p1_probes_v2/``; ``p1_probes_v1/`` is the first readout, kept as attempt 3's evidence):
 
 * ``problems.jsonl`` -- every problem: type, template family, state, the decision, the correct and incorrect
   candidates, the incorrect candidate's mechanism, the generation seed and the verifier's result;
-* ``items.jsonl`` -- every scoring prompt: the problem's two orders (correct at A, correct at B), rendered with the
-  teacher's own tokenizer and chat template in NON-thinking mode (`enable_thinking=False`: a direct-decision proxy),
-  its token ids, the decision position (the item's last token, after ``</think>\\n\\n``), the label token ids and
-  the pass it is read in;
+* ``items.jsonl`` -- every scoring item: the problem's two orders (correct at A, correct at B), rendered with the
+  teacher's own tokenizer and chat template in NON-thinking mode (`enable_thinking=False`: a direct-decision proxy)
+  as a COMPLETE turn -- the generation prompt, the answer prefix ``The correct option is``, the correct label
+  (`` A`` / `` B``), ``.`` and ``<|im_end|>\\n`` -- its token ids, the decision position (the prefix's last token,
+  whose next token is the item's own label), the label token ids and the pass it is read in;
 * ``manifest.json`` -- counts, file hashes, the tokenizer's file hashes, the packing of every (set, pass) and its
   identity, the per-item scoring positions inside the packed rows, and the isolation checks.
 
 The two orders of one problem are read in DIFFERENT passes (each pass holds every problem of its set once, half of
-them with the correct candidate at A), so a problem's twin is never in its context; no answer token is ever in the
-packed input, so no item's answer is visible to another. ``check`` rebuilds everything in memory and refuses unless
-the committed files are byte-identical.
+them with the correct candidate at A), so a problem's twin -- the only item whose answer would reveal its own -- is
+never in its context, and the decision position precedes the item's own label. Items are complete conversations,
+as Stage 1's packed calibration items are: an earlier item's label is visible to later items of its row (another
+problem, its label assigned by hash, balanced within each pass). The first readout (``p1_probes_v1``: the item ended
+at the empty think block, no answer anywhere) was invalid: the teacher's top-1 there was ``</think>`` for 899 of
+1,024 decisions and P(A) + P(B) averaged 0.017 (design :: amendments). ``check`` rebuilds everything in memory and
+refuses unless the committed files are byte-identical.
 """
 from __future__ import annotations
 
@@ -37,9 +43,16 @@ for _p in ("src", "scripts"):
 from stages.depth_reasoning_importance import probes as P  # noqa: E402
 
 DESIGN = REPO / "configs/stages/stage-1/depth_reasoning_importance/design.json"
-OUT = REPO / "data/stages/stage-1/depth_reasoning_importance/p1_probes_v1"
 TOKENIZER_FILES = ("tokenizer.json", "tokenizer_config.json", "vocab.json", "merges.txt")
 LABELS = ("A", "B")
+ITEMS_VERSION = "p1_items@v2"
+ANSWER_PREFIX = "The correct option is"
+LABEL_TEXT = {"A": " A", "B": " B"}
+END = ".<|im_end|>\n"
+
+
+def out_dir() -> Path:
+    return REPO / design()["data"]["dir"]
 
 
 def sha256_bytes(b: bytes) -> str:
@@ -62,19 +75,37 @@ def load_tokenizer(path: Path):
     return AutoTokenizer.from_pretrained(str(path))
 
 
-def render_ids(tok, text: str) -> list[int]:
+def generation_prompt(tok, text: str) -> str:
     """The teacher's own chat template, one user turn, the generation prompt, NON-thinking mode."""
-    s = tok.apply_chat_template([{"role": "user", "content": text}], tokenize=False, add_generation_prompt=True,
-                                enable_thinking=False)
-    return tok(s, add_special_tokens=False)["input_ids"]
+    return tok.apply_chat_template([{"role": "user", "content": text}], tokenize=False, add_generation_prompt=True,
+                                   enable_thinking=False)
+
+
+def render_item(tok, text: str, label: str) -> tuple[list[int], int]:
+    """``(ids, decision_position)``: the complete turn -- the generation prompt, the answer prefix, the correct
+    label, ``.<|im_end|>\\n`` -- tokenized as ONE string, and the position of the prefix's last token. Refuses unless
+    the prefix tokenizes as a prefix of the whole and the next token is the label's single token."""
+    gen = generation_prompt(tok, text)
+    ids = tok(gen + ANSWER_PREFIX + LABEL_TEXT[label] + END, add_special_tokens=False)["input_ids"]
+    pre = tok(gen + ANSWER_PREFIX, add_special_tokens=False)["input_ids"]
+    lab = label_ids(tok)[label]
+    if ids[: len(pre)] != pre or ids[len(pre)] != lab:
+        raise SystemExit(f"the answer prefix and label do not tokenize at a clean boundary: {ids[len(pre) - 3:]}")
+    if not gen.endswith("<think>\n\n</think>\n\n"):
+        raise SystemExit("the generation prompt does not end in the non-thinking empty think block")
+    return ids, len(pre) - 1
+
+
+def render_ids(tok, text: str, label: str) -> list[int]:
+    return render_item(tok, text, label)[0]
 
 
 def label_ids(tok) -> dict[str, int]:
     out = {}
     for lab in LABELS:
-        ids = tok(lab, add_special_tokens=False)["input_ids"]
+        ids = tok(LABEL_TEXT[lab], add_special_tokens=False)["input_ids"]
         if len(ids) != 1:
-            raise SystemExit(f"label {lab!r} is not one token: {ids}")
+            raise SystemExit(f"label {LABEL_TEXT[lab]!r} is not one token: {ids}")
         out[lab] = ids[0]
     return out
 
@@ -107,19 +138,16 @@ def build(d: dict | None = None) -> dict[str, bytes]:
     tok = load_tokenizer(tdir)
     labs = label_ids(tok)
     passes = assign_passes(problems)
-    suffix = tok("<think>\n\n</think>\n\n", add_special_tokens=False)["input_ids"]
     items = []
     for p in problems:
         for lab in LABELS:
             text = P.render(p, lab)
-            ids = render_ids(tok, text)
-            if ids[-len(suffix):] != suffix:
-                raise SystemExit(f"{p['problem_id']}: the rendered prompt does not end in the non-thinking prefix")
+            ids, dec = render_item(tok, text, lab)
             other = "B" if lab == "A" else "A"
             items.append({"item_id": f"{p['problem_id']}|{lab}", "problem_id": p["problem_id"],
                           "group_id": p["group_id"], "family_id": p["family_id"], "dimension": p["dimension"],
                           "split": p["split"], "correct_label": lab, "pass": passes[p["problem_id"]][lab],
-                          "prompt_text": text, "n_tokens": len(ids), "decision_position": len(ids) - 1,
+                          "prompt_text": text, "n_tokens": len(ids), "decision_position": dec,
                           "positive_token_id": labs[lab], "negative_token_id": labs[other], "input_ids": ids})
     materialization = materialize(items, d)
     iso = isolation(problems, items, tok)
@@ -128,7 +156,7 @@ def build(d: dict | None = None) -> dict[str, bytes]:
     t = d["teacher"]
     manifest = {
         "schema": "aadistill.stage1.depth_reasoning_importance.probe_data/v1",
-        "data_version": P.DATA_VERSION, "authorizes": "nothing",
+        "data_version": P.DATA_VERSION, "items_version": ITEMS_VERSION, "authorizes": "nothing",
         "generator": {"code": "scripts/stages/stage-1/depth_reasoning_importance/probes.py",
                       "seed": int(dd["seed"]), "problems_per_family": int(dd["problems_per_family"]),
                       "families": {f.family_id: {"dimension": f.dimension, "split": f.split, "template": f.template}
@@ -152,14 +180,16 @@ def build(d: dict | None = None) -> dict[str, bytes]:
         "teacher": {"model": t["model"], "revision": t["revision"],
                     "tokenizer_files_sha256": {f: sha256_bytes((tdir / f).read_bytes()) for f in TOKENIZER_FILES}},
         "prompt_protocol": {"chat_template": "the teacher's tokenizer_config.json template, one user turn, "
-                                             "add_generation_prompt=True, enable_thinking=False",
-                            "proxy": "direct-decision proxy: the non-thinking mode's first answer token, NOT the "
-                                     "thinking mode's reasoning",
-                            "instruction": P.INSTRUCTION, "label_token_ids": labs,
-                            "decision_position": "the item's last token (the end of '<think>\\n\\n</think>\\n\\n'); "
-                                                 "the margin is logit(correct label) - logit(other label) of the "
-                                                 "next-token distribution read there",
-                            "suffix_token_ids": suffix},
+                                             "add_generation_prompt=True, enable_thinking=False, then the assistant "
+                                             "text 'The correct option is <label>.' and '<|im_end|>\\n': a complete "
+                                             "turn, tokenized as one string",
+                            "proxy": "direct-decision proxy: the non-thinking mode's forced choice after the answer "
+                                     "prefix, NOT the thinking mode's reasoning",
+                            "instruction": P.INSTRUCTION, "answer_prefix": ANSWER_PREFIX,
+                            "label_token_ids": labs, "label_text": LABEL_TEXT,
+                            "decision_position": "the answer prefix's last token (' is'); the margin is "
+                                                 "logit(correct label) - logit(other label) of the next-token "
+                                                 "distribution read there; the item's own label is the next token"},
         "files": {"problems.jsonl": sha256_bytes(prob_bytes), "items.jsonl": sha256_bytes(item_bytes)},
         "materialization": materialization,
         "isolation": iso,
@@ -205,15 +235,17 @@ def materialize(items: list[dict], d: dict) -> dict:
                     raise SystemExit(f"{split} pass {k} row {r}: a problem appears twice in one row")
             if sorted(decisions) != sorted(i["item_id"] for i in sub):
                 raise SystemExit(f"{split} pass {k}: not every item has exactly one scored decision")
-            #: the token at each decision position IS the item's last token (no other item's token, no label)
+            #: each decision position holds the item's own answer-prefix token and the next token of the row is the
+            #: item's OWN label (no other item's token, nothing of it before the decision)
             for r, seq in enumerate(plan):
                 row_ids = [t for pl in seq for t in sub[pl.index]["input_ids"][: pl.tokens]]
                 for pl in seq:
                     it = sub[pl.index]
                     if pl.final and decisions[it["item_id"]][0] == r:
                         pos = decisions[it["item_id"]][1]
-                        if row_ids[pos] != it["input_ids"][-1] or pos >= len(row_ids):
-                            raise SystemExit(f"{it['item_id']}: the decision position does not hold its last token")
+                        if (pos + 1 >= len(row_ids) or row_ids[pos] != it["input_ids"][it["decision_position"]]
+                                or row_ids[pos + 1] != it["positive_token_id"]):
+                            raise SystemExit(f"{it['item_id']}: the decision position does not precede its own label")
             ident = fc.packing_identity(views)
             out["passes"][f"{split}|{k}"] = {"items": len(sub), "rows": rows, "decisions": decisions,
                                             "report": report, "packing_identity": ident}
@@ -274,6 +306,7 @@ def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     cmd = argv[0] if argv else "check"
     files = build()
+    OUT = out_dir()
     if cmd == "write":
         OUT.mkdir(parents=True, exist_ok=True)
         for name, b in files.items():

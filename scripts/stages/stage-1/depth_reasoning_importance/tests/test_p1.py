@@ -63,7 +63,7 @@ def test_measurement_and_validation_use_different_families_per_type():
 # ---- the frozen data ----------------------------------------------------------------------------------------------
 
 def _frozen():
-    dd = REPO / "data/stages/stage-1/depth_reasoning_importance/p1_probes_v1"
+    dd = REPO / json.loads(BDATA.DESIGN.read_text())["data"]["dir"]
     m = json.loads((dd / "manifest.json").read_text())
     items = [json.loads(x) for x in (dd / "items.jsonl").open()]
     return m, items
@@ -86,9 +86,11 @@ def test_the_frozen_data_is_pinned_by_the_design_and_balanced():
     assert all(x["overlap"] == {"content": 0, "prompt": 0} for x in m["isolation"]["eval_set_1_held_out_prompt_keys"])
 
 
-def test_every_decision_is_the_items_last_token_in_its_packed_row():
+def test_every_decision_precedes_its_own_label_in_its_packed_row():
     m, items = _frozen()
     by_id = {i["item_id"]: i for i in items}
+    lab = m["prompt_protocol"]["label_token_ids"]
+    assert lab == {"A": 362, "B": 425}                          #: ' A', ' B'
     for key, ps in m["materialization"]["passes"].items():
         for r, seq in enumerate(ps["rows"]):
             row = [t for iid, n, _ in seq for t in by_id[iid]["input_ids"][:n]]
@@ -96,9 +98,12 @@ def test_every_decision_is_the_items_last_token_in_its_packed_row():
             for iid, n, final in seq:
                 if final:
                     rr, c = ps["decisions"][iid]
-                    assert rr == r and row[c] == by_id[iid]["input_ids"][-1] == 271
-                    #: nothing of the label: the next token in the row (if any) starts another item
-                    assert c + 1 == len(row) or row[c + 1] == 151644
+                    it = by_id[iid]
+                    assert rr == r and row[c] == 374                 #: ' is' of 'The correct option is'
+                    assert row[c + 1] == it["positive_token_id"] == lab[it["correct_label"]]
+            #: a problem's two orders are never in one row
+            probs = [iid.split("|")[0] for iid, _, _ in seq]
+            assert len(probs) == len(set(probs))
 
 
 @pytest.mark.skipif(not (REPO / "artifacts/stages/stage-2/teacher_modes/state_eval_hybrid_v3/items.jsonl").is_file(),
@@ -129,9 +134,13 @@ def test_top_k_and_regret():
 
 # ---- the driver end to end (tiny CPU model) -------------------------------------------------------------------------
 
-def _fake_ids(text: str) -> list[int]:
+LAB = {"A": 50, "B": 51}
+
+
+def _fake_ids(text: str, label: str) -> list[int]:
+    """prompt tokens, the answer prefix (41..44), the label, the end (45, 46)"""
     h = hashlib.sha256(text.encode()).digest()
-    return [1 + b % 40 for b in h[:10]] + [41, 42, 43, 44]
+    return [1 + b % 40 for b in h[:10]] + [41, 42, 43, 44, LAB[label], 45, 46]
 
 
 @pytest.fixture
@@ -148,12 +157,12 @@ def tiny(tmp_path, monkeypatch):
     items = []
     for p in problems:
         for lab in ("A", "B"):
-            ids = _fake_ids(P.render(p, lab))
+            ids = _fake_ids(P.render(p, lab), lab)
             items.append({"item_id": f"{p['problem_id']}|{lab}", "problem_id": p["problem_id"],
                           "group_id": p["group_id"], "family_id": p["family_id"], "dimension": p["dimension"],
                           "split": p["split"], "correct_label": lab, "pass": passes[p["problem_id"]][lab],
-                          "prompt_text": P.render(p, lab), "n_tokens": len(ids), "decision_position": len(ids) - 1,
-                          "positive_token_id": {"A": 50, "B": 51}[lab], "negative_token_id": {"A": 51, "B": 50}[lab],
+                          "prompt_text": P.render(p, lab), "n_tokens": len(ids), "decision_position": len(ids) - 4,
+                          "positive_token_id": LAB[lab], "negative_token_id": LAB["B" if lab == "A" else "A"],
                           "input_ids": ids})
     d = json.loads(BDATA.DESIGN.read_text())
     d["teacher"].update(n_blocks=3, dtype="float32", attention="sdpa")
@@ -167,7 +176,7 @@ def tiny(tmp_path, monkeypatch):
     (dd / "problems.jsonl").write_text("".join(json.dumps(p) + "\n" for p in problems))
     (dd / "items.jsonl").write_text("".join(json.dumps(i) + "\n" for i in items))
     (dd / "manifest.json").write_text(json.dumps({"materialization": mat,
-                                                  "prompt_protocol": {"label_token_ids": {"A": 50, "B": 51}}}))
+                                                  "prompt_protocol": {"label_token_ids": LAB}}))
     d["data"]["dir"] = str(dd)
     d["data_identity"] = {n: hashlib.sha256((dd / n).read_bytes()).hexdigest()
                           for n in ("manifest.json", "items.jsonl", "problems.jsonl")}
@@ -175,7 +184,10 @@ def tiny(tmp_path, monkeypatch):
     design.write_text(json.dumps(d))
     monkeypatch.setattr(DRV, "DESIGN", design)
     monkeypatch.setattr(AN, "DESIGN", design)
-    monkeypatch.setattr(BDATA, "render_ids", lambda tok, text: _fake_ids(text))
+    monkeypatch.setattr(BDATA, "render_ids", lambda tok, text, label: _fake_ids(text, label))
+    #: the tiny random model answers nothing: the readout gate is exercised by its own test, here it is open
+    d["readout_gate"] = {"p_labels_mean_min": 0.0, "top1_label_rate_min": 0.0}
+    design.write_text(json.dumps(d))
     import aadistill.models.teacher as T
     monkeypatch.setattr(T, "load_teacher", lambda *a, **k: (model, object(), {"tiny": True}))
     #: the pod's process starts with an EMPTY adapter registry (the repository conftest fills it for tests): the
@@ -216,6 +228,19 @@ def test_the_driver_runs_every_unit_persists_them_and_resumes_without_remeasurin
     m = res["sets"]["measurement"]
     assert set(m["agreement"]["top_k"]) == {"1", "2"} and len(m["per_block"]["gradient"]) == 3
     assert m["taylor"]["0.5"]["spearman_vs_gradient"] is not None
+
+
+def test_the_driver_stops_at_the_readout_gate_before_any_gradient(tiny):
+    d = json.loads(DRV.DESIGN.read_text())
+    d["readout_gate"] = {"p_labels_mean_min": 0.99, "top1_label_rate_min": 0.99}
+    DRV.DESIGN.write_text(json.dumps(d))
+    out = tiny / "out"
+    assert DRV.main(["--out", str(out), "--work", str(tiny / "w"), "--status", str(tiny / "s"), "--device",
+                     "cpu"]) == 1
+    assert "READOUT_INVALID" in json.loads((out / "error.json").read_text())["error"]
+    assert (out / "records/units/teacher.json").is_file() and (out / "records/readout_gate.json").is_file()
+    assert not list((out / "records/units").glob("grad__*.json"))
+    assert "MARKER:READOUT_INVALID" in (tiny / "s").read_text()
 
 
 def test_the_driver_refuses_other_data_bytes(tiny):

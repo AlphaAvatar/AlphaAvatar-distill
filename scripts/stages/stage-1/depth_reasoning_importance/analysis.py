@@ -311,6 +311,39 @@ def analyse_set(tab: Table, recs: dict, d: dict, n: int) -> dict:
     return res
 
 
+def label_context(recs: dict, items: dict, manifest: dict) -> dict:
+    """Amendment 1's diagnostic: items are complete turns, so a decision sees the labels of the earlier items of its
+    row. Per set: how the teacher's logit(' A') - logit(' B') moves with the share of A among those earlier labels and
+    with the immediately preceding item's label."""
+    t = recs["teacher"]["items"]
+    out = {}
+    for s in SETS:
+        xs, share, prev = [], [], []
+        for key, ps in manifest["materialization"]["passes"].items():
+            if not key.startswith(s + "|"):
+                continue
+            for r, seq in enumerate(ps["rows"]):
+                seen = []
+                for iid, _n, final in seq:
+                    if not final:
+                        continue
+                    it = items[iid]
+                    m = t[iid]["margin"]
+                    a_minus_b = m if it["correct_label"] == "A" else -m
+                    if seen:
+                        xs.append(a_minus_b)
+                        share.append(sum(x == "A" for x in seen) / len(seen))
+                        prev.append(seen[-1])
+                    seen.append(it["correct_label"])
+        xs, share = np.array(xs), np.array(share)
+        prev_a = np.array([p == "A" for p in prev])
+        out[s] = {"decisions_with_earlier_items": int(len(xs)),
+                  "spearman_logit_a_minus_b_vs_share_of_a_before": spearman(xs, share),
+                  "mean_logit_a_minus_b_after_an_a": float(xs[prev_a].mean()),
+                  "mean_logit_a_minus_b_after_a_b": float(xs[~prev_a].mean())}
+    return out
+
+
 def costs(recs: dict) -> dict:
     out = {}
     for s in SETS:
@@ -358,6 +391,8 @@ def analyse(units: Path) -> dict:
                                                                "kendall_tau_b": kendall_tau_b(ma, va)},
                         "gradient_measurement_vs_validation": {"spearman": spearman(mg, vg),
                                                                "kendall_tau_b": kendall_tau_b(mg, vg)}}
+    manifest = json.loads((REPO / d["data"]["dir"] / "manifest.json").read_text())
+    out["label_context"] = label_context(recs, items, manifest)
     out["checks"] = {u: recs[u].get("checks") for u in recs if recs[u].get("checks")}
     out["costs"] = costs(recs)
     return out

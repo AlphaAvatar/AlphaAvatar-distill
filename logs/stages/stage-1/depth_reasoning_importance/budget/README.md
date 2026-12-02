@@ -8,7 +8,7 @@ This experiment's money and permission records (`logs/stages/stage-1/depth_reaso
 
 * [`approvals/p1_dri_measure_grant.json`](approvals/p1_dri_measure_grant.json) — granted; project cap $1210.0
 
-* [`decisions.md`](decisions.md) — decision records: 3 entries, 2026-12-02 .. 2026-12-02
+* [`decisions.md`](decisions.md) — decision records: 4 entries, 2026-12-02 .. 2026-12-02
 
 ## Runs: each cost is its own closeout
 
@@ -16,3 +16,4 @@ This experiment's money and permission records (`logs/stages/stage-1/depth_reaso
 | --- | --- | --- |
 | [`p1_dri_measure_20261202_200521`](../runs/p1_dri_measure_20261202_200521/closeout/outcome.json) | $0.153 | INCOMPLETE |
 | [`p1_dri_measure_20261202_201647`](../runs/p1_dri_measure_20261202_201647/closeout/outcome.json) | $0.4856 | INCOMPLETE |
+| [`p1_dri_measure_20261202_205042`](../runs/p1_dri_measure_20261202_205042/closeout/outcome.json) | $0.181 | INCOMPLETE |

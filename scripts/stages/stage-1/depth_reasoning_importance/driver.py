@@ -153,9 +153,10 @@ def check_data(d: dict) -> tuple[dict, dict]:
 
 
 def check_tokenizer(tok, items: dict) -> dict:
-    """Every prompt re-rendered with the pod's teacher tokenizer and chat template equals its frozen ids."""
+    """Every item re-rendered with the pod's teacher tokenizer and chat template equals its frozen ids."""
     from stages.depth_reasoning_importance import build_data as BDATA
-    bad = [i for i, it in items.items() if BDATA.render_ids(tok, it["prompt_text"]) != it["input_ids"]]
+    bad = [i for i, it in items.items()
+           if BDATA.render_ids(tok, it["prompt_text"], it["correct_label"]) != it["input_ids"]]
     if bad:
         raise DriverError(f"{len(bad)} prompts do not re-tokenize to their frozen ids on this pod, e.g. {bad[:3]}")
     return {"items_retokenized": len(items), "identical": True}
@@ -170,6 +171,22 @@ def check_materialization(d: dict, manifest: dict, items: dict) -> dict:
 
 
 # ---- the run ------------------------------------------------------------------------------------------------------
+
+def readout_gate(d: dict, teacher: dict, items: dict, label_ids: tuple[int, int]) -> dict:
+    """The design's pre-registered readout validity gate on the intact teacher, per set: the mean probability of the
+    two label tokens at the decision positions and the share of decisions whose top-1 token is a label. A readout
+    that fails it does not measure the decision; nothing more is run on it."""
+    g = d["readout_gate"]
+    out = {"thresholds": g, "sets": {}}
+    for s in SETS:
+        xs = [x for i, x in teacher.items() if items[i]["split"] == s]
+        pab = sum(x["p_ab"] for x in xs) / len(xs)
+        top = sum(x["top1"] in label_ids for x in xs) / len(xs)
+        out["sets"][s] = {"p_labels_mean": pab, "top1_label_rate": top,
+                          "passed": pab >= float(g["p_labels_mean_min"]) and top >= float(g["top1_label_rate_min"])}
+    out["passed"] = all(v["passed"] for v in out["sets"].values())
+    return out
+
 
 def gpu_peak_gib() -> float | None:
     import torch
@@ -258,6 +275,13 @@ def run(out: Path, device: str, status: Status, run_id: str) -> dict:
     else:
         write("teacher", {"items": teacher, "geometry_by_row": geo, "row_seconds": row_seconds,
                           "checks": teacher_checks}, started)
+    gate = readout_gate(d, teacher, items, label_ids)
+    summary["readout_gate"] = gate
+    write_json(out / "records" / "readout_gate.json", gate)
+    if not gate["passed"]:
+        status.mark("READOUT_INVALID")
+        raise DriverError(f"READOUT_INVALID: the teacher's readout fails the registered gate {gate['sets']}")
+    status.mark("READOUT_OK")
     empty_cache()
 
     # -- the gradient sweeps --
