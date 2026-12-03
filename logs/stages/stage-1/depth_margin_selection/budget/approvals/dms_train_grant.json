@@ -1,0 +1,113 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "DMS",
+ "status": "granted",
+ "kind": "dms_train",
+ "recorded_utc": "2026-12-03",
+ "design_sha256": "6878e12c9afa1795b645190fa994d44f7a3c45eb6dfc8ecdddc84bdc89947ab0",
+ "scope": "depth_margin_selection, session kind dms_train only (depth_margin_grad, depth_margin_real)",
+ "ceiling_usd": 89.23,
+ "per_session_hard_cap_usd": 33.05,
+ "teardown_reserve_usd": 1.0,
+ "sessions": {
+  "count": 2,
+  "per_session_hard_cap_usd": 33.05,
+  "hard_caps_all_sessions_usd": 66.1,
+  "rule": "one session per arm: $33.05 hard cap per session, $66.10 for the 2 sessions together; $89.23 for every attempt of every arm (retries included)"
+ },
+ "kinds": {
+  "dms_train": {
+   "per_arm": {
+    "depth_margin_grad": {
+     "driver_minutes": 1619.7,
+     "expected_usd": 16.71,
+     "per_session_hard_cap_usd": 33.05,
+     "unit_deadline_hours": 19.5
+    },
+    "depth_margin_real": {
+     "driver_minutes": 1619.7,
+     "expected_usd": 16.71,
+     "per_session_hard_cap_usd": 33.05,
+     "unit_deadline_hours": 19.5
+    }
+   }
+  }
+ },
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 1,
+ "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, container disk, no network volume",
+ "usd_per_hour_all_in": 1.1105,
+ "project_cumulative_cap_usd": 1310.0,
+ "position_at_proposal": {
+  "read_utc": "2026-12-03T18:29:19+00:00",
+  "committed_usd": 1194.6817,
+  "project_cap_usd": 1210.0,
+  "project_remaining_usd": 15.3183,
+  "balance_usd": 165.363808173,
+  "pods": [],
+  "volumes": [],
+  "spend_per_hour": 0.0,
+  "note": "one live reading of the ledger (SE.live_position) for the cap and the balance"
+ },
+ "terms": {
+  "what": "one arm: D's recipe, seed 20260726, 9,701 steps, eval-set-1 in both modes",
+  "units": 1,
+  "training_per_seed": {
+   "seconds_per_step_expected": 4.83,
+   "seconds_per_step_bound": 7.241,
+   "hours_expected": 13.02,
+   "hours_bound": 19.51
+  },
+  "post_recovery_evaluation_hours_per_unit": {
+   "expected": 1.22,
+   "bound": 3.0
+  },
+  "copies": {
+   "init_fetch": {
+    "bytes": 4007703552,
+    "hours_bound": 0.535,
+    "hours_expected": 0.009
+   },
+   "final_copy_per_seed": {
+    "bytes": 8015407104,
+    "hours_bound": 1.094,
+    "hours_expected": 0.037
+   },
+   "last_save_point_copy": {
+    "bytes": 20934572032,
+    "hours_bound": 2.856,
+    "hours_expected": 0.097
+   }
+  },
+  "driver_hours_expected": 14.38,
+  "driver_hours_bound": 27.0,
+  "driver_minutes": 1619.7,
+  "unit_deadline_hours": 19.5,
+  "expected_usd": 16.71,
+  "hard_cap": {
+   "driver_minutes": 1619.7,
+   "billable_minutes": 1753.94,
+   "usd": 33.05
+  },
+  "per_session_hard_cap_usd": 33.05
+ },
+ "money_rules": {
+  "own_envelope": "its own grant; the envelope counts only this kind's runs; no closed grant's remainder funds anything here",
+  "cumulative": "every attempt of the kind inside the one ceiling (x1.35 the per-session cap per arm): a takeover resumes from secured work, so a later attempt's cap is what earlier ones leave",
+  "balance": "the provider balance covers the hard cap plus the reserve at issue and at launch",
+  "teardown_reserve": "$1.00 per kind, held outside the ceiling, never issued"
+ },
+ "decision": "Maintainer brief 2026-12-04 (eighth round, review of 442147a3): dms_train \u8986\u76d6\u4e24\u7ec4\u5404\u4e00\u6b21\u7684\u5355\u79cd\u5b50\uff0820260726\uff09\u5b8c\u6574 9,701 \u6b65\u6062\u590d\u8bad\u7ec3\u53ca eval-set-1 \u4e24\u79cd\u6a21\u5f0f\u5168\u91cf\u8bc4\u4f30\uff0c\u6cbf\u7528 D \u7684\u8bad\u7ec3\u6570\u636e\u3001\u914d\u65b9\u3001\u53ef\u8bad\u7ec3\u53c2\u6570\u8bbe\u7f6e\u548c\u8bc4\u6d4b\u534f\u8bae\uff1a\u6bcf\u6b21\u4f1a\u8bdd\u786c\u4e0a\u9650 $33.05\uff08\u4e24\u7ec4\u8bad\u7ec3\u5404\u8dd1\u4e00\u6b21\u5408\u8ba1 $66.10\uff09\uff0c\u4e24\u7ec4\u8bad\u7ec3\u3001\u8bc4\u4f30\u548c\u5168\u90e8\u91cd\u8bd5\u5171\u4eab\u7d2f\u8ba1\u4e0a\u9650 $89.23\uff0c\u72ec\u7acb\u6536\u5c3e\u9884\u7559 $1.00\u3002\u9879\u76ee\u603b\u4e0a\u9650\u4ece $1,210 \u63d0\u9ad8\u5230 $1,310\u3002\u4e0d\u5145\u503c\uff0c\u4e0d\u4f7f\u7528\u4efb\u4f55\u5df2\u5173\u95ed grant \u7684\u5269\u4f59\u989d\u5ea6\u3002\u4f7f\u7528\u5df2\u767b\u8bb0\u7684\u4e00\u5f20 L40S\u3002",
+ "granted_by": "maintainer",
+ "project_cap_before_usd": 1210.0,
+ "authorizes": "DMS's phase only (scope): its session kinds ['dms_train'], inside ceiling_usd cumulatively, per_session_hard_cap_usd per session and the project cap; one-use artifacts from `issue`; no other study and no follow-up",
+ "granted_utc": "2026-12-03",
+ "proposal": {
+  "path": "logs/stages/stage-1/depth_margin_selection/plans/proposal_dms_train.json",
+  "sha256": "98e6cbb4a33c307458c8b787e8273108c62d9ee80c8f0b51dca41daebe73fae8"
+ },
+ "study_identity_sha256": "90f72f96dfe9f08c7a1eb4cbfd65b2d7b9e494eb4e745b9117cf00c1a8d488ef",
+ "granted_at_commit": "442147a3239d03a3a9fa8e8c79539d8413bcd561"
+}

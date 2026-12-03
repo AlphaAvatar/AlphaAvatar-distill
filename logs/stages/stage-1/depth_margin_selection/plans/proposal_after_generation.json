@@ -2,7 +2,7 @@
  "schema": "aadistill.stage1.depth_margin_selection.proposal/v3",
  "status": "ESTIMATE for review: the future sessions only; closed kinds' ACTUAL spend is listed apart",
  "position": {
-  "read_utc": "2026-12-03T17:21:07+00:00",
+  "read_utc": "2026-12-03T18:29:19+00:00",
   "committed_usd": 1194.6817,
   "project_cap_usd": 1210.0,
   "project_remaining_usd": 15.3183,
@@ -104,5 +104,5 @@
   "not_a_request": "the future sessions need their own grants and a project-cap raise; this record grants and requests nothing"
  },
  "authorizes": "nothing",
- "layout_source": "data/stages/stage-1/depth_margin_selection/generated_v7/candidate/pairs.jsonl"
+ "layout_source": "data/stages/stage-1/depth_margin_selection/frozen_v1/pairs.jsonl"
 }

@@ -184,6 +184,55 @@ def require(items: list[dict], frozen_path: Path | None, path: Path = CONTRACT) 
     return c
 
 
+#: where the approved pair set is frozen: a copy of the reviewed candidate, never rewritten (a later assembly writes
+#: its own candidate directory, and the contract names these bytes by sha256)
+FROZEN_DIR = REPO / "data/stages/stage-1/depth_margin_selection/frozen_v1"
+
+
+def approve(candidate_dir: Path, *, sha256_prefix: str, decision: str, approved_by: str, reviewed_commit: str,
+            items: list[dict], path: Path = CONTRACT, frozen_dir: Path = FROZEN_DIR) -> dict:
+    """The maintainer's approval of the PROPOSED contract over ``candidate_dir``'s pair set: the candidate's full
+    sha256 must begin with the prefix the decision names and equal its own manifest's; ``pairs.jsonl`` and
+    ``manifest.json`` are copied to ``frozen_dir`` (refused over different bytes); the contract becomes APPROVED over
+    that frozen file, with the decision, and is refused unless `problems` then finds nothing. Written once."""
+    import shutil
+    from datetime import datetime, timezone
+    con = load(path)
+    if con.get("status") != "PROPOSED" or con.get("frozen"):
+        raise DMSError(f"{path.name} is {con.get('status')!r}: only a PROPOSED contract with no frozen set is approved")
+    src = Path(candidate_dir) / "pairs.jsonl"
+    full = sha256_file(src)
+    man = json.loads((Path(candidate_dir) / "manifest.json").read_text())
+    if not full.startswith(sha256_prefix) or man.get("pairs_sha256") != full:
+        raise DMSError(f"{src} is {full}: not the approved {sha256_prefix}... or not its manifest's pair set")
+    frozen_dir = Path(frozen_dir)
+    frozen_dir.mkdir(parents=True, exist_ok=True)
+    for name in ("pairs.jsonl", "manifest.json"):
+        dest = frozen_dir / name
+        if dest.is_file() and dest.read_bytes() != (Path(candidate_dir) / name).read_bytes():
+            raise DMSError(f"{dest} holds other bytes; a frozen set is never rewritten")
+        shutil.copyfile(Path(candidate_dir) / name, dest)
+    fz = frozen_dir / "pairs.jsonl"
+    if sha256_file(fz) != full:
+        raise DMSError(f"{fz} does not copy {src}")
+    rel = lambda q: str(Path(q).resolve().relative_to(REPO))  # noqa: E731
+    new = {**con, "status": "APPROVED", "approved_by": approved_by,
+           "approved_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+           "approval": {"decision": decision, "reviewed_commit": reviewed_commit,
+                        "candidate": {"path": rel(src), "sha256": full},
+                        "manifest": {"path": rel(frozen_dir / "manifest.json"),
+                                     "sha256": sha256_file(frozen_dir / "manifest.json")}},
+           "frozen": {"path": rel(fz), "sha256": full,
+                      "rule": "a copy of the reviewed candidate; the formal selection reads exactly these bytes "
+                              "(contract.require), both searches the same file"}}
+    new["accept"] = {**new["accept"], "pending": None}
+    bad = problems(new, items, fz)
+    if bad:
+        raise DMSError(f"the approved contract would refuse its own frozen set: {bad}")
+    Path(path).write_text(json.dumps(new, indent=1) + "\n")
+    return new
+
+
 def preference_terms() -> dict:
     from stages.depth_margin_selection import preference as PR
     return {"rule_version": PR.PREF_VERSION, "relations": ["strict"],

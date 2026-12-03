@@ -643,8 +643,7 @@ def test_the_candidate_reuses_outputs_and_records_every_change():
     assert "squad_v2-001864|H-N" in ch and len(ch) == 32      #: round 7: exactly the 32 preference-read turns
     assert all(c["why"] for c in ch.values())
     rows = P.load(A.OUT / "pairs.jsonl")
-    #: COMPLETE under the PROPOSED v2 contract only; nothing is frozen or approved
-    assert len(rows) == 558 and man["data_status"] == "COMPLETE" and C.load()["status"] == "PROPOSED"
+    assert len(rows) == 558 and man["data_status"] == "COMPLETE"
 
 
 def test_choose_takes_only_the_wanted_class():
@@ -745,12 +744,21 @@ def test_the_contract_refuses_an_incomplete_set_a_missing_domain_or_other_weight
 
 
 @needs_local
-def test_the_committed_contract_is_proposed_and_the_entry_refuses_it(items):
+def test_the_committed_contract_is_approved_over_the_reviewed_candidate(items):
+    """Round 8: the maintainer approved contract v2 over the round-7 candidate (9ce465c8...); the frozen copy is those
+    bytes, the formal entry passes on it and refuses any other file; the approval is written once."""
+    from stages.depth_margin_selection import assemble as A
     con = C.load()
-    assert con["status"] == "PROPOSED" and con["frozen"] is None
+    assert con["status"] == "APPROVED" and con["approved_by"] == "maintainer"
+    fz = REPO / con["frozen"]["path"]
+    assert con["frozen"]["sha256"].startswith("9ce465c8") and C.sha256_file(fz) == con["frozen"]["sha256"]
+    assert con["approval"]["candidate"]["sha256"] == con["frozen"]["sha256"] == C.sha256_file(A.OUT / "pairs.jsonl")
     assert con["weights_sha256"] == C.weights_sha256(C.full_set_weights(items))
-    with pytest.raises(DMSError, match="not APPROVED"):
-        C.require(items, None)
+    assert C.require(items, fz)["status"] == "APPROVED"
+    with pytest.raises(DMSError, match="not the frozen pair set"):
+        C.require(items, A.OUT / "manifest.json")
+    with pytest.raises(DMSError, match="only a PROPOSED contract"):
+        C.approve(A.OUT, sha256_prefix="9ce465c8", decision="x", approved_by="x", reviewed_commit="x", items=items)
 
 
 @needs_local
@@ -761,6 +769,8 @@ def test_the_selection_driver_refuses_before_loading_the_teacher(tmp_path, monke
     def no(*a, **k):
         raise AssertionError("the teacher was loaded")
     monkeypatch.setattr(T, "load", no)
+    real = C.load()
+    monkeypatch.setattr(C, "load", lambda path=None: {**real, "status": "PROPOSED"})   #: a contract not approved
     with pytest.raises(DMSError, match="data contract refuses"):
         DRV.run(tmp_path / "out", tmp_path / "work", "cpu", DRV.Status(tmp_path / "st"), "t")
 
@@ -932,9 +942,10 @@ def test_the_init_state_machine_reuses_only_what_the_record_proves():
 
 # ---- the execution chain at $0 ------------------------------------------------------------------------------------
 
-def test_only_generation_is_granted_and_the_chain_refuses_the_rest():
-    """Round 3 granted dms_generate alone ($2.06 per attempt, $3.09 cumulative, $1.00 reserve) and closed it after
-    both rounds; selection and training have no grant, and the chain refuses them."""
+def test_generation_is_closed_and_selection_and_training_are_granted():
+    """Round 3 granted dms_generate ($2.06 per attempt, $3.09 cumulative, $1.00 reserve) and closed it after both
+    rounds; round 8 granted dms_select ($12.67 / $19.00 / $1.00) and dms_train ($33.05 per session, $89.23 for every
+    attempt of both arms, $1.00) under a $1,310 project cap."""
     from shared import study_engineering as SE
     from stages.depth_margin_selection import launch as L
     from stages.depth_merge import session as S
@@ -945,18 +956,30 @@ def test_only_generation_is_granted_and_the_chain_refuses_the_rest():
     assert g["kinds"][L.GEN]["closed"]["status"] == "CLOSED"
     with pytest.raises(SE.AuthorizationError, match="CLOSED"):
         SE.require_kind_open(L.STUDY, L.GEN)
+    want = {L.SEL: (12.67, 19.0), L.TRAIN: (33.05, 89.23)}
     for kind in (L.SEL, L.TRAIN):
-        assert not (REPO / L.VARIANT.grant_path(kind)).exists()
-        with pytest.raises(SE.AuthorizationError):
-            S.kind_grant(L.VARIANT, kind, dry_run=False, arm=ARMS[0] if kind == L.TRAIN else None)
+        g = json.loads((REPO / L.VARIANT.grant_path(kind)).read_text())
+        assert (g["status"], g["per_session_hard_cap_usd"], g["ceiling_usd"], g["teardown_reserve_usd"],
+                g["project_cumulative_cap_usd"], g["project_cap_before_usd"]) == ("granted", *want[kind], 1.0, 1310.0,
+                                                                                   1210.0)
+        assert "arms_granted" not in g                       #: the train ceiling covers both arms' attempts
+        S.kind_grant(L.VARIANT, kind, dry_run=False, arm=ARMS[0] if kind == L.TRAIN else None)
 
 
 @needs_local
-def test_the_selection_kind_refuses_a_contract_that_is_not_approved():
+def test_the_selection_kind_binds_the_approved_contract_and_refuses_one_not_approved(tmp_path):
     from shared import study_engineering as SE
     from stages.depth_margin_selection import launch as L
+    from stages.depth_margin_selection.pairs import ITEMS
+    got = L.select_conditions(REPO)
+    con = C.load()
+    assert got["frozen_sha256"] == con["frozen"]["sha256"] and got["contract_sha256"] == C.sha256_file(C.CONTRACT)
+    for p in (ITEMS, REPO / con["frozen"]["path"]):                 #: the same tree but a PROPOSED contract
+        (tmp_path / p.relative_to(REPO)).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / p.relative_to(REPO)).symlink_to(p)
+    (tmp_path / C.CONTRACT.relative_to(REPO)).write_text(json.dumps({**con, "status": "PROPOSED"}))
     with pytest.raises(SE.AuthorizationError, match="not APPROVED"):
-        L.select_conditions(REPO)
+        L.select_conditions(tmp_path)
     man = json.loads(G.MANIFEST.read_text())
     cur = man["rounds"][str(man["current_round"])]
     got = L.generate_conditions(REPO) if (REPO / cur["path"]).is_file() else None

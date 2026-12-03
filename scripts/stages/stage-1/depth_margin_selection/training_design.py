@@ -28,6 +28,31 @@ OUT = REPO / "configs/stages/stage-1/depth_margin_selection/training_design.json
 KEEP = ("teacher", "lineage", "evaluation", "training_execution_stage", "stage", "cost_model")
 #: SOB1's depth structure: 16 kept teacher blocks (structures.json :: arms.depth_only)
 STRUCTURES = REPO / "logs/stages/stage-1/single_operator_budget/plans/structures.json"
+#: D's own training session: the same 16-layer geometry, recipe and chain as these arms; its memory probes are the
+#: basis of the memory expectation (v1-new's, which the source design carries, had two more trainable blocks)
+D_TRAIN_REPORT = REPO / ("logs/stages/stage-1/single_operator_budget/runs/sob1_train_depth_only_20261122_223829/"
+                         "evidence/report.json")
+
+
+def memory_expected() -> dict:
+    """The memory these 16-layer arms expect: D's MEASURED L40S probes (both seeds, first four optimizer steps)."""
+    units = json.loads(D_TRAIN_REPORT.read_text())["units"]
+    probes = [p for u in units.values() for p in (u.get("memory") or {}).get("probes") or []]
+    if not probes:
+        raise DMSError(f"{rel(D_TRAIN_REPORT)} holds no memory probes")
+    alloc = max(p["peak_allocated_gib"] for p in probes)
+    res = [min(p["peak_reserved_gib"] for p in probes), max(p["peak_reserved_gib"] for p in probes)]
+    free = min(p["min_device_free_gib"] for p in probes)
+    total = max(p["device_total_gib"] for p in probes)
+    return {"basis": f"D's MEASURED L40S peaks ({rel(D_TRAIN_REPORT)} :: units.*.memory.probes, {len(probes)} probes "
+                     "over both seeds): the same 16 layers, recipe, trainable parameters and chain as these arms",
+            "measured_gib": {"peak_allocated": round(alloc, 2), "peak_reserved": [round(x, 2) for x in res],
+                             "least_device_free": round(free, 2), "device_total": round(total, 2)},
+            "estimate_gib": {"peak_allocated": round(alloc, 2), "peak_reserved": [round(x, 2) for x in res]},
+            "risk": f"LOW-MODERATE: D ran this geometry with {free:.2f} GiB least free of {total:.2f}; each arm's "
+                    "first four steps' memory_probe measures its own peak, reported after the run",
+            "replaces": "v1-new's estimate in the source design (two more trainable fp32 blocks than D, about 42.4 GiB "
+                        "allocated), which does not apply to 16-layer arms"}
 
 
 def doc() -> dict:
@@ -49,6 +74,7 @@ def doc() -> dict:
     tr["plans"] = "logs/stages/stage-1/depth_margin_selection/plans/training_plan_<arm>.json (depth_merge/plan.py " \
                   "--arm <arm> --init-record <its committed init record>)"
     tr["single_seed"] = copy.deepcopy(d["training"]["single_seed"])
+    tr["memory"]["expected"] = memory_expected()
     if tr["derived_from"]["sha256"][:8] != d["training"]["source_plan"]["sha256_prefix"]:
         raise DMSError("v1-new's design derives from another depth plan than this design pins")
     out["training"] = tr

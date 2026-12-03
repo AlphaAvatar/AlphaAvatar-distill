@@ -90,6 +90,22 @@ def test_the_project_cap_is_the_newest_grant_s_across_owners_and_a_broken_grant_
         DB.latest_project_cap(root, None)
 
 
+def test_a_same_day_raise_is_ordered_by_the_cap_it_replaces(tmp_path):
+    """Two decisions on one UTC day: the earlier grant states $12, a later one raises it to $15 and records the $12 it
+    replaces -- the reader takes $15. Same-day caps that no recorded replacement orders still refuse."""
+    from maintenance.consolidation import derive_budget as DB
+    root = _tree(tmp_path)
+    d = root / "logs/stages/stage-2/b/budget/approvals"
+    (d / "b2_grant.json").write_text(json.dumps({"status": "granted", "project_cumulative_cap_usd": 15.0,
+                                                 "project_cap_before_usd": 12.0, "granted_utc": "2026-02-01"}))
+    got = DB.latest_project_cap(root, None)
+    assert got["cap_usd"] == 15.0 and got["owner"].endswith("b2_grant.json")
+    (d / "b3_grant.json").write_text(json.dumps({"status": "granted", "project_cumulative_cap_usd": 13.0,
+                                                 "granted_utc": "2026-02-01"}))       #: a third cap, unordered
+    with pytest.raises(SystemExit, match="different project caps"):
+        DB.latest_project_cap(root, None)
+
+
 def test_a_reconciliation_follows_its_pre_move_snapshot_path_and_refuses_an_unmapped_one(tmp_path):
     from shared import project_position as PP
     root = _tree(tmp_path)

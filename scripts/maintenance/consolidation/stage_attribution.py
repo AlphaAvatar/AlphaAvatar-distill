@@ -1924,10 +1924,8 @@ STAGE_1 = [
         id="depth_margin_selection",
         kind="experiment",
         stage_id="1",
-        status=("READY_FOR_DATA_REVIEW 2026-12-04, round 7 ($0): response-preference pairs (dms_pref@v1) for the "
-                "turns with no correct response; candidate generated_v7/candidate COMPLETE under the PROPOSED data "
-                "contract v2 (558 / 558: 526 correct_vs_wrong, 32 strict evidence-backed preference pairs); not frozen "
-                "or approved; no selection, initialization, training or evaluation"),
+        status=("RUNNING 2026-12-04, round 8: data approved and frozen (frozen_v1, 9ce465c8); dms_select and dms_train "
+                "granted under a $1,310 project cap; selection, then one single-seed recovery per arm and eval-set-1"),
         title="Depth margin selection: KL vs signed-gradient vs real-margin greedy depth selection at 36 -> 16",
         question=("With the calibration task, the final structure and the recovery training fixed, does changing "
                   "the depth-selection metric improve the recovered student's real capability?"),
@@ -1944,7 +1942,7 @@ STAGE_1 = [
               "identity rechecks, inputs by sha256",
               field="authorizes", equals="nothing"),
             E("data/stages/stage-1/depth_margin_selection/data_contract_v2.json",
-              "the data contract v2: full-set frozen weights, correct and preference pairs accepted, approval (PROPOSED)",
+              "the data contract v2: full-set frozen weights, correct and preference pairs accepted, approval (APPROVED over frozen_v1)",
               field="authorizes", equals="nothing"),
             E("logs/stages/stage-1/depth_margin_selection/plans/proposal_formal.json",
               "the formal phase's budget, memory and storage estimate", field="authorizes", equals="nothing"),

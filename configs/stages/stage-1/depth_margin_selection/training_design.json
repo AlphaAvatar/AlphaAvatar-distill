@@ -10,7 +10,7 @@
  },
  "design": {
   "path": "configs/stages/stage-1/depth_margin_selection/design.json",
-  "sha256": "ceb01f9d1cf84e024a78c8226622dc24a193172226d5e8ceb82f26f8dfa21b9d"
+  "sha256": "6878e12c9afa1795b645190fa994d44f7a3c45eb6dfc8ecdddc84bdc89947ab0"
  },
  "teacher": {
   "model": "Qwen/Qwen3-4B",
@@ -164,19 +164,25 @@
   "memory": {
    "card": "one NVIDIA L40S",
    "expected": {
-    "basis": "V1's MEASURED L40S peaks at 16 layers (the same recipe): 39.24 GiB allocated, 40.48-41.39 GiB reserved, 3.06 GiB least free of about 43.9 GiB usable (memory_probe, dmr1_merge_train_2026112*)",
-    "added_gib": {
-     "two_trainable_fp32_blocks_weights_grads_adamw": 3.008,
-     "two_checkpointed_block_inputs": 0.156
+    "basis": "D's MEASURED L40S peaks (logs/stages/stage-1/single_operator_budget/runs/sob1_train_depth_only_20261122_223829/evidence/report.json :: units.*.memory.probes, 8 probes over both seeds): the same 16 layers, recipe, trainable parameters and chain as these arms",
+    "measured_gib": {
+     "peak_allocated": 39.39,
+     "peak_reserved": [
+      39.88,
+      40.98
+     ],
+     "least_device_free": 2.9,
+     "device_total": 44.39
     },
     "estimate_gib": {
-     "peak_allocated": 42.4,
+     "peak_allocated": 39.39,
      "peak_reserved": [
-      43.64,
-      44.55
+      39.88,
+      40.98
      ]
     },
-    "risk": "HIGH: the estimated peak (about 42.4 GiB allocated, 43.6-44.6 reserved) is within about 1.5 GiB of the L40S's usable memory and may exceed it. The first four steps' memory_probe measures it; an out-of-memory error is answered first by protocol-neutral steps (expandable segments, kd_chunk), and only after a measured OOM and a decision of its own by an 80 GB card"
+    "risk": "LOW-MODERATE: D ran this geometry with 2.90 GiB least free of 44.39; each arm's first four steps' memory_probe measures its own peak, reported after the run",
+    "replaces": "v1-new's estimate in the source design (two more trainable fp32 blocks than D, about 42.4 GiB allocated), which does not apply to 16-layer arms"
    },
    "first_steps": "every unit's trainer logs, for its first `durability.memory_probe_steps` optimizer steps, the peak allocated, peak reserved and the device's free memory after each phase (forward + KD/CE loss, backward, gradient clip, optimizer step: AdamW allocates its state at the first one), and an out-of-memory error with the phase it was raised in (aadistill.training.train.MEMORY_PROBE_ENV; execution only, never in the config hash); the driver keeps them in units.json :: memory",
    "on_oom": [
@@ -236,7 +242,7 @@
     "depth_margin_grad": "dev_box",
     "depth_margin_real": "dev_box"
    },
-   "_placement": "PENDING the maintainer's storage decision (plans/storage_plan.json): each fp32 final is fetched to the dev box at closeout and verified there; its relay copy is relocated only under that decision"
+   "_placement": "option A (maintainer brief 2026-12-04): each fp32 final is fetched to the dev box at closeout and verified there, then its relay copy relocated (download, full manifest and hashes, registration, record and tombstone, relay removal, re-check); before the first training: the V2-D final b5d60710 and the v1-new init 1d556a8d relocated the same way, and the 21 rebuildable session bundles retired under the bundle rule"
   },
   "relay_rotation": "keep",
   "relay_margin_gib": 1.0,

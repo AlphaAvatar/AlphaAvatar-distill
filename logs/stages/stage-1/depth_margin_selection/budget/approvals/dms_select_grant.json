@@ -1,0 +1,66 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "DMS",
+ "status": "granted",
+ "kind": "dms_select",
+ "recorded_utc": "2026-12-03",
+ "design_sha256": "6878e12c9afa1795b645190fa994d44f7a3c45eb6dfc8ecdddc84bdc89947ab0",
+ "scope": "depth_margin_selection, session kind dms_select only",
+ "ceiling_usd": 19.0,
+ "per_session_hard_cap_usd": 12.67,
+ "teardown_reserve_usd": 1.0,
+ "kinds": {
+  "dms_select": {
+   "driver_minutes": 589.3,
+   "expected_usd": 6.56,
+   "per_session_hard_cap_usd": 12.67
+  }
+ },
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 1,
+ "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, container disk, no network volume",
+ "usd_per_hour_all_in": 1.1105,
+ "project_cumulative_cap_usd": 1310.0,
+ "position_at_proposal": {
+  "read_utc": "2026-12-03T18:29:19+00:00",
+  "committed_usd": 1194.6817,
+  "project_cap_usd": 1210.0,
+  "project_remaining_usd": 15.3183,
+  "balance_usd": 165.363808173,
+  "pods": [],
+  "volumes": [],
+  "spend_per_hour": 0.0,
+  "note": "one live reading of the ledger (SE.live_position) for the cap and the balance"
+ },
+ "terms": {
+  "what": "both searches 36 -> 16, both inits on the relay",
+  "driver_minutes_expected": 314.0,
+  "driver_minutes": 589.3,
+  "expected_usd": 6.56,
+  "hard_cap": {
+   "driver_minutes": 589.3,
+   "billable_minutes": 671.97,
+   "usd": 12.67
+  },
+  "per_session_hard_cap_usd": 12.67
+ },
+ "money_rules": {
+  "own_envelope": "its own grant; the envelope counts only this kind's runs; no closed grant's remainder funds anything here",
+  "cumulative": "every attempt of the kind inside the one ceiling (x1.5 the per-session cap): a takeover resumes from secured work, so a later attempt's cap is what earlier ones leave",
+  "balance": "the provider balance covers the hard cap plus the reserve at issue and at launch",
+  "teardown_reserve": "$1.00 per kind, held outside the ceiling, never issued"
+ },
+ "decision": "Maintainer brief 2026-12-04 (eighth round, review of 442147a3): \u6279\u51c6\u6570\u636e\u51bb\u7ed3\u53ca\u4e24\u7ec4\u9009\u5c42\u3001\u521d\u59cb\u5316\u3001\u5355\u79cd\u5b50\u6062\u590d\u8bad\u7ec3\u548c\u5b8c\u6574\u8bc4\u4f30\u3002dms_select \u8986\u76d6\u4e24\u79cd\u9009\u5c42\uff08\u7eaf\u68af\u5ea6\u7ec4\uff1a\u6bcf\u8f6e\u5728\u5f53\u524d\u6a21\u578b\u4e0a\u91cd\u7b97\u5e26\u7b26\u53f7\u68af\u5ea6\u91cd\u8981\u6027\uff0c\u5220\u9664\u5206\u6570\u6700\u5c0f\u7684\u5c42\uff0c\u4e0d\u53d6\u7edd\u5bf9\u503c\uff0c\u4e0d\u52a0\u5165 KL \u6216\u771f\u5b9e\u5220\u9664\u590d\u7b5b\uff1b\u771f\u5b9e\u8fb9\u9645\u7ec4\uff1a\u6bcf\u8f6e\u5b9e\u9645\u65c1\u8def\u5019\u9009\u5c42\uff0c\u8ba1\u7b97\u54cd\u5e94\u504f\u597d\u8fb9\u9645\u635f\u4f24\uff0c\u5220\u9664\u635f\u4f24\u6700\u5c0f\u7684\u5c42\uff1b\u5404\u81ea\u4ece\u5b8c\u6574 36 \u5c42 Teacher \u5f00\u59cb\u9010\u5c42\u5220\u9664\u81f3 16 \u5c42\uff09\u53ca\u4e24\u4efd\u521d\u59cb\u5316\uff1a\u6bcf\u6b21\u4f1a\u8bdd\u786c\u4e0a\u9650 $12.67\uff0c\u5168\u90e8\u5c1d\u8bd5\u7d2f\u8ba1\u4e0a\u9650 $19.00\uff0c\u72ec\u7acb\u6536\u5c3e\u9884\u7559 $1.00\u3002\u9879\u76ee\u603b\u4e0a\u9650\u4ece $1,210 \u63d0\u9ad8\u5230 $1,310\u3002\u4e0d\u5145\u503c\uff0c\u4e0d\u4f7f\u7528\u4efb\u4f55\u5df2\u5173\u95ed grant \u7684\u5269\u4f59\u989d\u5ea6\u3002\u4f7f\u7528\u5df2\u767b\u8bb0\u7684\u4e00\u5f20 L40S\u3002",
+ "granted_by": "maintainer",
+ "project_cap_before_usd": 1210.0,
+ "authorizes": "DMS's phase only (scope): its session kinds ['dms_select'], inside ceiling_usd cumulatively, per_session_hard_cap_usd per session and the project cap; one-use artifacts from `issue`; no other study and no follow-up",
+ "granted_utc": "2026-12-03",
+ "proposal": {
+  "path": "logs/stages/stage-1/depth_margin_selection/plans/proposal_dms_select.json",
+  "sha256": "2050fe51e4617b80cb097607ad88e09780328c4df64e45919d4ecb7a256f3f13"
+ },
+ "study_identity_sha256": "90f72f96dfe9f08c7a1eb4cbfd65b2d7b9e494eb4e745b9117cf00c1a8d488ef",
+ "granted_at_commit": "442147a3239d03a3a9fa8e8c79539d8413bcd561"
+}

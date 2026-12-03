@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-04 (UTC). depth_margin_selection (Stage 1) round 7 READY_FOR_DATA_REVIEW ($0): response-preference pairs admitted where no correct response exists; the candidate is COMPLETE under a PROPOSED contract v2 (558 / 558: 526 correct_vs_wrong, 32 strict preference pairs), not frozen or approved (`docs/stages/stage-1/depth_margin_selection/DATA_REVIEW.md`, round 7); nothing running, nothing billing. Ledger: $15.32 left under the $1,210 cap, balance $165.36. Earlier: rounds 1-6 (dms_generate $0.7207 and dms_resample $0.3207, both closed); `AGENTS.md` became an index over [`docs/agents/`](../../docs/agents/). P1 COMPLETE and waiting for review. Earlier: V2-M closeout, `logs/budget/` dissolved into each experiment's `budget/` (index [`budget.md`](../budget.md)), V1-mix selection completed.
+**Updated:** 2026-12-04 (UTC). depth_margin_selection (Stage 1) round 8: data approved and frozen (frozen_v1, 9ce465c8...), selection / initialization / single-seed recovery / evaluation granted, project cap $1,310, storage option A approved; the selection session is next. Earlier: rounds 1-7 (dms_generate $0.7207 and dms_resample $0.3207, both closed); `AGENTS.md` became an index over [`docs/agents/`](../../docs/agents/). P1 COMPLETE and waiting for review.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,11 +9,10 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**DEPTH MARGIN SELECTION (STAGE 1, `depth_margin_selection`): ROUND 7 READY_FOR_DATA_REVIEW 2026-12-04 ($0) -- RESPONSE-PREFERENCE PAIRS; CANDIDATE COMPLETE UNDER A PROPOSED CONTRACT V2 -- NOTHING RUNNING; NOTHING BILLING.**
-- Report `docs/stages/stage-1/depth_margin_selection/DATA_REVIEW.md` (round 7 at the top). Candidate `data/stages/stage-1/depth_margin_selection/generated_v7/candidate/pairs.jsonl`; contract `data_contract_v2.json` PROPOSED (v1 kept).
-- dms_pref@v1 (`preference.py`): absolute verdicts apart from the relative order; the 32 remaining turns take the teacher's own response as preferred and the same text with one task-given fact, verifiable step or tool value made false as dispreferred (18 wrong_vs_wrong, 7 unverifiable_vs_wrong, 7 unverifiable_vs_unverifiable); natural outputs gave no evidence-based order.
-- The objective is now the RESPONSE PREFERENCE MARGIN (both arms, same frozen file); score, positions, truncation, EOS, weights, packing, teacher, Stage 3 unchanged. auto_override now requires the edited response's sha256.
-- Owed: approve (or not) contract v2 and the preference rule; then the selection grant ($6.56 / $12.67 / $19.00, $1.00 reserve), the cap (+$65.45 / +$94.91 for selection and training) and storage (option A or C).
+**DEPTH MARGIN SELECTION (STAGE 1, `depth_margin_selection`): ROUND 8 -- DATA APPROVED AND FROZEN; SELECTION, INITIALIZATION, SINGLE-SEED RECOVERY AND EVALUATION GRANTED (2026-12-04).**
+- Frozen pair set `data/stages/stage-1/depth_margin_selection/frozen_v1/pairs.jsonl` (9ce465c8...); `data_contract_v2.json` APPROVED.
+- Grants: `dms_select` $12.67 / $19.00 / $1.00; `dms_train` $33.05 per session ($66.10 for both) / $89.23 / $1.00. Project cap $1,310.
+- Next: the selection session (both searches 36 -> 16, both inits), then one training session per arm (seed 20260726, 9,701 steps, eval-set-1 both modes), then the three comparisons. Storage option A runs beside the selection.
 
 **P1 (DEPTH REASONING IMPORTANCE, STAGE 1, `depth_reasoning_importance`): MEASUREMENT COMPLETE 2026-12-02, WAITING FOR REVIEW -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/depth_reasoning_importance/REPORT.md`; design `configs/stages/stage-1/depth_reasoning_importance/design.json` (amendment 1: complete-turn readout, before any importance measurement); results `logs/stages/stage-1/depth_reasoning_importance/results/p1_measurement.json`.
@@ -4842,7 +4841,7 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap | `$1142.8033` spent of `$1210.0000`, leaving `$67.1967` |
+| project cap | `$1142.8033` spent of `$1310.0000`, leaving `$167.1967` |
 
 **Full-ceiling sessions the FORMAL allowance funds: 3.** 4 ceilings cost `$120.0000` and the formal allowance has `$98.8304`. Dividing the PACKAGE balance instead gives 3, which is the error: the engineering allowance cannot pay for a formal probe.
 

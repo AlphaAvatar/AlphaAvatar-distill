@@ -156,3 +156,23 @@ gradient margin, real-bypass margin). Records here follow AGENTS.md 3.2 (budget 
   $89.23; reserves $1.00 per kind; future totals $80.77 (hard caps + reserves) / $110.23 (ceilings + reserves);
   project cap raise +$65.45 / +$94.91. Storage plan unchanged (39.99 GiB per training session; relay 36.20 GiB).
 - Revisit when: the maintainer reviews DATA_REVIEW.md round 7 (contract v2, the preference rule, then the grants).
+
+## 2026-12-04 — Round 8: data approved and frozen; selection, initialization, single-seed recovery and evaluation granted; cap $1,310; storage option A
+
+- Brief: the maintainer's eighth-round brief (review of 442147a3). Approved: `data_contract_v2.json`, `dms_pref@v1`,
+  the candidate `generated_v7/candidate/pairs.jsonl` (9ce465c89c355fa180cfd2b33ebffce90003ba6d29ce0a5d9d92a76b0ca61794),
+  the 526 correct–wrong pairs and the 32 evidence-backed preference pairs (the 4 bound overrides included).
+- Frozen: `data/stages/stage-1/depth_margin_selection/frozen_v1/{pairs.jsonl,manifest.json}`, a copy of the reviewed
+  candidate checked by its full sha256 (`contract.approve`); the contract is APPROVED over it and the formal entry
+  passes (558 turns, weight 1.0, packing f134fa8c, weights 6850895a). Both searches read this one file.
+- Grants (`budget/approvals/`): `dms_select` $12.67 per session / $19.00 all attempts / $1.00 reserve (both searches and
+  both inits); `dms_train` $33.05 per session -- the two training sessions together $66.10 -- / $89.23 for every
+  attempt of both arms, evaluation and retries included / $1.00 reserve. Ceilings + reserves $110.23.
+- Project cap: $1,210 -> $1,310 (+$100), stated by both grants (`project_cap_before_usd` 1210). Both grants fell on
+  UTC 2026-12-03, the day `dms_resample` stated $1,210: `derive_budget.latest_project_cap` now orders same-day caps
+  by the cap a raising grant records as replaced, and still refuses an unordered pair (regression test).
+- No top-up; `dms_generate` and `dms_resample` stay CLOSED and their remainders void. One registered L40S.
+- Storage option A approved: relocate the V2-D final b5d60710 and the v1-new init 1d556a8d to the dev box (download,
+  full manifest and hashes, registration, record and tombstone, relay removal, re-check), retire the 21 rebuildable
+  session bundles under the bundle rule, relocate each new DMS final after its session.
+- Revisit when: the selection session closes (adopt the init records, derive the plans), and at each training closeout.

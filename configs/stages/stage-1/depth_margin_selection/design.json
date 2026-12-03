@@ -6,7 +6,7 @@
  "training_execution_stage": "stage3_recovery",
  "recorded_utc": "2026-12-03",
  "branch": "research/reasoning-inheritance",
- "status": "READY_FOR_DATA_REVIEW (2026-12-04, seventh round, $0): response-preference pairs (dms_pref@v1) admitted where no correct pair exists; candidate generated_v7/candidate COMPLETE under the PROPOSED contract v2 (558 / 558 turns: 526 correct_vs_wrong, 32 strict evidence-backed preference pairs); no grant, no formal selection, initialization, training or evaluation exists",
+ "status": "APPROVED 2026-12-04 (maintainer brief, eighth round, review of 442147a3): contract v2, dms_pref@v1 and the candidate 9ce465c8 frozen (frozen_v1/pairs.jsonl); both selections, both initializations, one single-seed recovery per arm and the full eval-set-1 evaluation granted (dms_select, dms_train); project cap $1,310; storage option A",
  "question": "With the calibration task, the final structure and the recovery training fixed, does changing the depth-selection metric improve the recovered student's real capability?",
  "arms": {
   "D": {
@@ -118,7 +118,8 @@
    "builder": "scripts/stages/stage-1/depth_margin_selection/pairs.py",
    "supersedes": "pairs_v5 (commit 9a911a62), pairs_v4 (commit 2b8c3717), pairs_v3 (commit 6ab757b4), pairs_v2 (commit fc265819) and pairs_v1 (commit 268d64bc), kept as written",
    "construction_v4": "approved in the maintainer's 2026-12-03 fourth-round brief: counterfactual same-type QA answers (a number, number word or ordinal moved from the reference itself, format kept, a value the passage states skipped; a choice question's other option, the two exchanged; names only of a confirmed same kind, aliases excluded) and deterministic terminal edits of verified responses (mechanism terminal_edit, contrast terminal_answer: the final answer, or a thinking call turn's final call argument, replaced by a minimal same-format value shown wrong; an edited derived response, never a teacher or process error)",
-   "negative_readings": "data/stages/stage-1/depth_margin_selection/pairs_v6/negative_readings.json: per-item readings (the maintainer's fifth-round brief, inside the round-4 approval) -- the source response by sha256, the edit, its semantic type, the evidence and the excluded alternatives; the build refuses a record the automatic verifier reads as correct (a plain QA edit must read wrong) or whose edited call does not parse; a reading that decides against the automatic verifier (a negation keeping the reference words) names the edited response's sha256 and builds nothing else"
+   "negative_readings": "data/stages/stage-1/depth_margin_selection/pairs_v6/negative_readings.json: per-item readings (the maintainer's fifth-round brief, inside the round-4 approval) -- the source response by sha256, the edit, its semantic type, the evidence and the excluded alternatives; the build refuses a record the automatic verifier reads as correct (a plain QA edit must read wrong) or whose edited call does not parse; a reading that decides against the automatic verifier (a negation keeping the reference words) names the edited response's sha256 and builds nothing else",
+   "superseded_by": "the frozen set (data.frozen): pairs_v6 is the round-6 construction; rounds 7's candidate (generated_v7, dms_pref@v1) was approved and frozen"
   },
   "verification": {
    "version": "dms_verify@v6",
@@ -161,7 +162,7 @@
   "contract": {
    "path": "data/stages/stage-1/depth_margin_selection/data_contract_v2.json",
    "module": "scripts/stages/stage-1/depth_margin_selection/contract.py",
-   "status": "PROPOSED v2 (response-preference pairs; not approved; no frozen set): the formal entry refuses it",
+   "status": "APPROVED 2026-12-04 by the maintainer over frozen_v1/pairs.jsonl (data_contract_v2.json :: approval)",
    "supersedes": "data/stages/stage-1/depth_margin_selection/data_contract.json (v1, kept)"
   },
   "eval_set_1": "not read, not used to build, choose or adjust anything",
@@ -171,7 +172,14 @@
    "builder": "scripts/stages/stage-1/depth_margin_selection/assemble.py",
    "changes": "data/stages/stage-1/depth_margin_selection/generated_v7/candidate/changes.json",
    "preference_readings": "data/stages/stage-1/depth_margin_selection/generated_v7/preference_readings.json",
-   "status": "PENDING DATA REVIEW (not frozen, not approved)"
+   "status": "FROZEN 2026-12-04 as frozen_v1 (approved by the maintainer)"
+  },
+  "frozen": {
+   "path": "data/stages/stage-1/depth_margin_selection/frozen_v1/pairs.jsonl",
+   "manifest": "data/stages/stage-1/depth_margin_selection/frozen_v1/manifest.json",
+   "sha256": "9ce465c89c355fa180cfd2b33ebffce90003ba6d29ce0a5d9d92a76b0ca61794",
+   "from": "data/stages/stage-1/depth_margin_selection/generated_v7/candidate (round 7, commit 442147a3)",
+   "rule": "the only pair set the formal selection reads (contract.require); both searches read the same file; the pairs are Stage-1 selection data only and enter no Stage-3 training data"
   }
  },
  "objective": {
@@ -221,7 +229,7 @@
    "config.out_dir",
    "config.lineage.initialization"
   ],
-  "pending": "each arm's plan is derived from its real init record after selection (plan.py); no plan exists now",
+  "pending": "each arm's plan is derived from its COMPLETE init record after the selection (plan.py adopt, then the derivation)",
   "chain": "DMR1's train_driver (SOB1's unit state machine) via depth_merge.common.ARMS (variant DMS) and the generated training_design.json; each arm's plan is depth_merge/plan.py's derivation from its committed init record"
  },
  "evaluation": {
@@ -252,12 +260,23 @@
   "pod_root": "/workspace/depth_margin_selection",
   "local_store": "~/aad-artifacts/stage1_depth_margin_selection",
   "finals_placement": "dev_box",
-  "_finals_placement": "PENDING the maintainer's storage decision (plans/storage_plan.json): each fp32 final is fetched to the dev box at closeout and verified there; its relay copy is relocated only under that decision",
+  "_finals_placement": "option A (maintainer brief 2026-12-04): each fp32 final is fetched to the dev box at closeout and verified there, then its relay copy relocated (download, full manifest and hashes, registration, record and tombstone, relay removal, re-check); before the first training: the V2-D final b5d60710 and the v1-new init 1d556a8d relocated the same way, and the 21 rebuildable session bundles retired under the bundle rule",
   "plan": "logs/stages/stage-1/depth_margin_selection/plans/storage_plan.json"
  },
  "budget": {
-  "proposal": "logs/stages/stage-1/depth_margin_selection/plans/proposal_formal.json",
-  "rule": "no grant exists; the $150 top-up raised the balance, not the project cap"
+  "grants": {
+   "dms_select": "logs/stages/stage-1/depth_margin_selection/budget/approvals/dms_select_grant.json",
+   "dms_train": "logs/stages/stage-1/depth_margin_selection/budget/approvals/dms_train_grant.json"
+  },
+  "project_cap_usd": {
+   "before": 1210.0,
+   "after": 1310.0,
+   "decision": "maintainer brief 2026-12-04 (eighth round): +$100"
+  },
+  "dms_select": "per session hard cap $12.67, all attempts $19.00, closeout reserve $1.00: both searches and both initializations",
+  "dms_train": "per training session hard cap $33.05; the two training sessions (one per arm) together $66.10; all attempts of both arms, evaluation and retries included, $89.23; closeout reserve $1.00",
+  "totals": "ceilings $108.23 + reserves $2.00 = $110.23",
+  "rule": "no top-up; no closed grant's remainder (dms_generate, dms_resample) funds anything; every attempt, failed ones included, counts against its kind's ceiling; the live ledger (unposted costs included) is re-read at issue, launch and takeover"
  },
  "authorizes": "nothing"
 }

@@ -121,14 +121,29 @@ def latest_project_cap(root: Path, package_cap: float | None) -> dict:
                                                        for a, b in (doc.get("arm_grants") or {}).items()]
         for owner, d in blocks:
             if d.get("project_cumulative_cap_usd") is not None and d.get("granted_utc"):
-                rows.append((str(d["granted_utc"])[:10], float(d["project_cumulative_cap_usd"]), owner))
+                before = d.get("project_cap_before_usd")
+                rows.append((str(d["granted_utc"])[:10], float(d["project_cumulative_cap_usd"]), owner,
+                             None if before is None else float(before)))
     if not rows:
         return {"cap_usd": package_cap, "owner": f"{PACKAGE} :: accepted_pricing.cumulative_cap_usd",
                 "package_cap_usd": package_cap}
     day = max(r[0] for r in rows)
     newest = [r for r in rows if r[0] == day]
-    if len({r[1] for r in newest}) != 1:
-        raise SystemExit(f"grants dated {day} state different project caps: {newest}")
+    caps = {r[1] for r in newest}
+    if len(caps) != 1:
+        #: grants of one day that state different caps are ordered only by what a raising grant names as the cap it
+        #: replaces (``project_cap_before_usd``, written by the decision that sets a new cap): the newest is the one
+        #: cap no grant of the day replaced, and every other cap of the day lies on its chain of replaced caps
+        replaced = {r[3] for r in newest if r[3] is not None and r[3] != r[1]}
+        heads = caps - replaced
+        chain, cur = set(), next(iter(heads)) if len(heads) == 1 else None
+        while cur is not None and cur not in chain:
+            chain.add(cur)
+            nxt = {r[3] for r in newest if r[1] == cur and r[3] is not None and r[3] != cur}
+            cur = next(iter(nxt)) if len(nxt) == 1 else None
+        if len(heads) != 1 or not caps <= chain:
+            raise SystemExit(f"grants dated {day} state different project caps: {[r[:3] for r in newest]}")
+        newest = [r for r in newest if r[1] == next(iter(heads))]
     cap = newest[0][1]
     if package_cap is not None and cap < float(package_cap):
         raise SystemExit(f"the newest grant's project cap {cap} is below the package's "

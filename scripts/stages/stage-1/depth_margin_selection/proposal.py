@@ -277,6 +277,11 @@ def proposal_doc(kind: str, terms: dict, position: dict, *, arms: tuple[str, ...
             "design_sha256": sha256_file(REPO / "configs/stages/stage-1/depth_margin_selection/design.json"),
             "scope": f"depth_margin_selection, session kind {kind} only" + (f" ({', '.join(arms)})" if arms else ""),
             "ceiling_usd": ceiling, "per_session_hard_cap_usd": cap, "teardown_reserve_usd": TEARDOWN_RESERVE,
+            **({"sessions": {"count": n, "per_session_hard_cap_usd": cap,
+                             "hard_caps_all_sessions_usd": round(cap * n, 2),
+                             "rule": f"one session per arm: ${cap:.2f} hard cap per session, ${cap * n:.2f} for the "
+                                     f"{n} sessions together; ${ceiling:.2f} for every attempt of every arm "
+                                     "(retries included)"}} if arms else {}),
             "kinds": {kind: ({"per_arm": {a: dict(block) for a in arms}} if arms else block)},
             "gpus": {"NVIDIA L40S": 1.11}, "gpu_count_max": 1,
             "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, container disk, no network volume",

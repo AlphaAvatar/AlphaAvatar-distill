@@ -1,12 +1,16 @@
 {
  "schema": "aadistill.stage1.depth_margin_selection.data_contract/v2",
- "status": "PROPOSED",
- "approved_by": null,
- "approved_utc": null,
+ "status": "APPROVED",
+ "approved_by": "maintainer",
+ "approved_utc": "2026-12-03",
  "turns": 558,
  "weights_sha256": "6850895aa136a485bf9c3581813be426996248e7feb813459f33806cd2f23028",
  "weights_rule": "the KL's aggregation on the FULL original set: 1/5 per domain, equal over its sub-types (mode included), equal over each sub-type's turns; frozen, never renormalised",
- "frozen": null,
+ "frozen": {
+  "path": "data/stages/stage-1/depth_margin_selection/frozen_v1/pairs.jsonl",
+  "sha256": "9ce465c89c355fa180cfd2b33ebffce90003ba6d29ce0a5d9d92a76b0ca61794",
+  "rule": "a copy of the reviewed candidate; the formal selection reads exactly these bytes (contract.require), both searches the same file"
+ },
  "accept": {
   "unverified_tool_positives": null,
   "mechanisms": [
@@ -47,7 +51,7 @@
    ],
    "objective": "the RESPONSE PREFERENCE MARGIN: sum_i w_i [s(y_pref | x_i) - s(y_disp | x_i)], s the length-normalised log-probability over the registered scored positions"
   },
-  "pending": "the maintainer's review: this v2 itself (the preference rule dms_pref@v1 and its pair types); unverified_tool_positives stays closed (the six unverifiable tool turns pair only through strict preference readings that keep them unverifiable)"
+  "pending": null
  },
  "rule": "every one of the original turns ready: a correct_vs_wrong pair, or (only where no correct pair exists) a strict, evidence-backed preference pair of an accepted type; the formal entry refuses anything else before loading the teacher; the formal search identity binds this contract's sha256",
  "authorizes": "nothing",
@@ -55,5 +59,17 @@
   "path": "data/stages/stage-1/depth_margin_selection/data_contract.json",
   "schema": "aadistill.stage1.depth_margin_selection.data_contract/v1",
   "why": "round 7 (maintainer brief 2026-12-04): a turn with no correct response may pair two responses ordered by evidence (dms_pref@v1); v1 required every positive correct and stays as written"
+ },
+ "approval": {
+  "decision": "maintainer brief 2026-12-04 (eighth round, review of 442147a3): \u300c\u7b2c 7 \u8f6e\u5ba1\u6838\u901a\u8fc7\u2026\u2026\u6211\u6279\u51c6\uff1a\u6570\u636e\u5408\u540c data_contract_v2.json\uff1b\u54cd\u5e94\u504f\u597d\u89c4\u5219 dms_pref@v1\uff1bgenerated_v7/candidate/pairs.jsonl\uff0c\u5f53\u524d\u54c8\u5e0c 9ce465c8\u2026\uff1b\u539f\u6709 526 \u5bf9\u6b63\u786e\u2014\u9519\u8bef\u914d\u5bf9\uff1b\u65b0\u589e 32 \u5bf9\u6709\u8bc1\u636e\u7684\u76f8\u5bf9\u504f\u597d\u914d\u5bf9\uff0c\u5305\u62ec\u5176\u4e2d 4 \u6761\u7ed1\u5b9a\u7f16\u8f91\u540e\u54cd\u5e94\u54c8\u5e0c\u7684\u8986\u76d6\u5224\u5b9a\u3002\u8bf7\u6838\u5bf9\u5b8c\u6574\u54c8\u5e0c\u540e\u51bb\u7ed3\u6b63\u5f0f\u6570\u636e\u2026\u2026\u4e24\u79cd\u9009\u5c42\u4f7f\u7528\u5b8c\u5168\u76f8\u540c\u7684\u6b63\u5f0f\u914d\u5bf9\u6570\u636e\u3002\u8fd9\u4e9b\u6d3e\u751f\u54cd\u5e94\u4e0d\u8fdb\u5165 Stage 3 \u8bad\u7ec3\u6570\u636e\u3002\u300d",
+  "reviewed_commit": "442147a3",
+  "candidate": {
+   "path": "data/stages/stage-1/depth_margin_selection/generated_v7/candidate/pairs.jsonl",
+   "sha256": "9ce465c89c355fa180cfd2b33ebffce90003ba6d29ce0a5d9d92a76b0ca61794"
+  },
+  "manifest": {
+   "path": "data/stages/stage-1/depth_margin_selection/frozen_v1/manifest.json",
+   "sha256": "d3f67998b64b28a754766afc78ff4a339e99b0e4931d4156cad775105ec7ecc3"
+  }
  }
 }

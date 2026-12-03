@@ -4,11 +4,17 @@
  "status": "proposed",
  "kind": "dms_train",
  "recorded_utc": "2026-12-03",
- "design_sha256": "ceb01f9d1cf84e024a78c8226622dc24a193172226d5e8ceb82f26f8dfa21b9d",
+ "design_sha256": "6878e12c9afa1795b645190fa994d44f7a3c45eb6dfc8ecdddc84bdc89947ab0",
  "scope": "depth_margin_selection, session kind dms_train only (depth_margin_grad, depth_margin_real)",
  "ceiling_usd": 89.23,
  "per_session_hard_cap_usd": 33.05,
  "teardown_reserve_usd": 1.0,
+ "sessions": {
+  "count": 2,
+  "per_session_hard_cap_usd": 33.05,
+  "hard_caps_all_sessions_usd": 66.1,
+  "rule": "one session per arm: $33.05 hard cap per session, $66.10 for the 2 sessions together; $89.23 for every attempt of every arm (retries included)"
+ },
  "kinds": {
   "dms_train": {
    "per_arm": {
@@ -35,7 +41,7 @@
  "usd_per_hour_all_in": 1.1105,
  "project_cumulative_cap_usd": 1210.0,
  "position_at_proposal": {
-  "read_utc": "2026-12-03T17:21:07+00:00",
+  "read_utc": "2026-12-03T18:29:19+00:00",
   "committed_usd": 1194.6817,
   "project_cap_usd": 1210.0,
   "project_remaining_usd": 15.3183,
