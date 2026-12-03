@@ -191,6 +191,47 @@ def round2(rows: dict[str, dict], ctx: Context) -> tuple[dict[str, dict], list[d
     return out, reqs
 
 
+def coverage_report(rows: dict[str, dict], items: list[dict], accept: dict) -> dict:
+    """What the review reads: per domain, sub-type and mode -- turns, positives (original verified, derived verified,
+    derived pending or unresolved, tool content unverified), negatives (built by mechanism, pending, unresolved), ready
+    turns and the frozen weight they carry; GSM8K and OpenMath apart; the contrast of every built negative."""
+    import collections
+    from stages.depth_margin_selection import contract as C
+    w = C.full_set_weights(items)
+    by = collections.defaultdict(collections.Counter)
+    wt = collections.defaultdict(lambda: [0.0, 0.0])
+    contrast = collections.Counter()
+    math = collections.defaultdict(collections.Counter)
+    for it in items:
+        r = rows[it["item_id"]]
+        k = f"{it['domain']}|{it['subtype']}"
+        c = by[k]
+        c["turns"] += 1
+        p, n = r["positive"], r["negative"]
+        c[{("original", "verified"): "pos_original", ("derived", "verified"): "pos_derived",
+           ("original", "unverified_content"): "pos_tool_unverified"}.get((p["source"], p["status"]),
+                                                                          f"pos_{p['source']}_{p['status']}")] += 1
+        c["neg_" + (n.get("mechanism") if n["status"] == "built" else n["status"])] += 1
+        if n["status"] == "built":
+            contrast[n.get("contrast")] += 1
+        ready = C.positive_ready(r, accept)[0] and C.negative_ready(r, accept)[0]
+        c["ready"] += int(ready)
+        wt[k][0] += w[it["item_id"]]
+        wt[k][1] += w[it["item_id"]] * ready
+        st = it["subtype"].split("@")[0].split("|")[0]
+        if st in ("gsm8k", "openmath"):
+            m = math[f"{st}|{it['mode']}"]
+            m["turns"] += 1
+            m["positive_ready"] += int(C.positive_ready(r, accept)[0])
+            m["negative_built"] += int(n["status"] == "built")
+            m["unresolved"] += int(n["status"] == "unresolved" or p["status"] == "unresolved")
+            m["pending"] += int(n["status"] in ("needs_generation", "awaits_positive") or p["status"] == "needs_generation")
+    table = {k: {**dict(sorted(v.items())), "weight": round(wt[k][0], 6), "ready_weight": round(wt[k][1], 6)}
+             for k, v in sorted(by.items())}
+    return {"by_domain_subtype": table, "gsm8k_openmath": {k: dict(v) for k, v in sorted(math.items())},
+            "contrast_of_built_negatives": dict(contrast), "total": C.coverage(rows, items, accept)["total"]}
+
+
 def write(rows: dict[str, dict], out_dir: Path, meta: dict) -> dict:
     from stages.depth_margin_selection import contract as C
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -199,9 +240,11 @@ def write(rows: dict[str, dict], out_dir: Path, meta: dict) -> dict:
     items = [json.loads(x) for x in __import__("stages.depth_margin_selection.pairs",
                                                fromlist=["ITEMS"]).ITEMS.open()]
     con = C.load()
+    cov = coverage_report(rows, items, con["accept"])
     man = {"schema": "aadistill.stage1.depth_margin_selection.frozen_pairs/v1", "pairs_sha256": sha256_bytes(body),
-           "n_rows": len(rows), **meta, "coverage_under_proposed_contract": C.coverage(rows, items, con["accept"]),
-           "status": "CANDIDATE for the data contract (frozen when the maintainer approves it)",
+           "n_rows": len(rows), **meta, "coverage_under_proposed_contract": cov,
+           "data_status": "COMPLETE" if cov["total"]["ready"] == len(items) else "INCOMPLETE",
+           "status": "PENDING DATA REVIEW: a candidate for the data contract; never APPROVED here",
            "authorizes": "nothing"}
     (out_dir / "manifest.json").write_text(json.dumps(man, indent=1) + "\n")
     return man
@@ -269,7 +312,9 @@ def main(argv=None) -> int:
             raise DMSError("the round-2 plans are not the ones the request file was built from")
         pairs = P.load(plans)
     rows = apply(pairs, reqs, outs, Context(pairs))
-    meta = {"requests": {"round": a.round, "sha256": rnd["sha256"]}, "shards": [str(x) for x in a.shards],
+    files = {f"{Path(d).name}/{f.name}": P.sha256_file(f) for d in a.shards for f in sorted(Path(d).glob("shard_*"))}
+    meta = {"requests": {"round": a.round, "sha256": rnd["sha256"]}, "shards": [rel(Path(x)) if Path(x).resolve()
+            .is_relative_to(REPO) else str(x) for x in a.shards], "shard_files_sha256": files,
             "outputs": len(outs), "pairs": rel(P.OUT / "pairs.jsonl"),
             **({"base": str(a.base)} if a.base else {})}
     print(json.dumps(write(rows, Path(a.out), meta)["coverage_under_proposed_contract"]["total"], indent=1))

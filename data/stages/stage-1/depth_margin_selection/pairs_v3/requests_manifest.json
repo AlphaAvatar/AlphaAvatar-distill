@@ -18,7 +18,7 @@
  "samples_per_derived_positive": 16,
  "seed_rule": "generation.seed_of(kind, item, candidate, sample): sha256 of 'dms_generation@v1|...' -- independent of position and attempt",
  "allowance_rule": "the original generation's allowance (8,184 minus the prompt) minus the fixed tokens",
- "current_round": 1,
+ "current_round": 2,
  "rounds": {
   "1": {
    "round": 1,
@@ -40,6 +40,33 @@
      "max_new_tokens": 7674640
     }
    }
+  },
+  "2": {
+   "round": 2,
+   "path": "artifacts/stages/stage-1/depth_margin_selection/requests_v3/round2.jsonl",
+   "sha256": "305b0c9f1ab6aac0290d0b0af67c5da375705cd9bb09622f35e8c87ae183bfe3",
+   "bytes": 27974,
+   "n_requests": 12,
+   "by_kind": {
+    "continuation_on_derived": {
+     "requests": 12,
+     "items": 1,
+     "prompt_tokens": 3100,
+     "max_new_tokens": 95108
+    }
+   },
+   "derived_from": {
+    "round": 1,
+    "applied": "data/stages/stage-1/depth_margin_selection/generated_v3/round1/pairs.jsonl",
+    "applied_sha256": "ee335aa022fc82daeb0e606c898625543a017b8ba3e53e5872cafdfd2bcbd086",
+    "round1_requests_sha256": "090d994501ff9aceae6d4a91d6a8090178474f4def8cb22f9c70c08912febf93",
+    "round1_shards": [
+     "data/stages/stage-1/depth_margin_selection/generated_v3/round1/shards (repository copy, each file's sha256 in round1/manifest.json)",
+     "~/aad-artifacts/stage1_depth_margin_selection/dms_generate_20261203_113721/store/out/shards (the session's secured evidence)"
+    ],
+    "round1_run": "dms_generate_20261203_113721"
+   },
+   "plans_sha256": "d6cb600ba280d2046c803e76cabebd11359cafa39f55390ddbadbef8d88679a3"
   }
  },
  "round_2": "built only after round 1 is applied: an injection plan on a derived positive whose original is neither correct nor shown wrong (freeze.apply records these as awaits_positive)",

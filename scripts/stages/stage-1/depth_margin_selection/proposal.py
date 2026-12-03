@@ -70,7 +70,7 @@ def block_ms(row_tokens: int, row_pairs: int, branches: list[tuple[int, int]]) -
     return t
 
 
-def estimated_layout() -> tuple[list, dict]:
+def estimated_layout(pairs_path: Path | None = None) -> tuple[list, dict]:
     """The rows as the formal selection would read them, every turn's pending response at an estimated length:
     a derived positive the original's length diverging at its first token, a continuation the original's tail after
     the first candidate point, a negative that waits for a derived positive like a one-token answer edit."""
@@ -80,14 +80,14 @@ def estimated_layout() -> tuple[list, dict]:
     raw = load_items()
     items = R.calibration_items(raw)
     rows, _pack = R.packed_rows(items)
-    pairs = load_pairs()
+    pairs = load_pairs(pairs_path)
     X = 0                                              #: a token that never continues the original (`!`)
     est = {}
     for it in items:
         p = json.loads(json.dumps(pairs[it["item_id"]]))
         a = p["response"]["start"]
         orig = list(it["ids"][a:])
-        if p["positive"]["source"] == "derived":
+        if p["positive"]["source"] == "derived" and p["positive"]["status"] != "verified":
             p["positive"] = {"source": "derived", "status": "verified", "tokens": [X] * len(orig),
                              "verdict": {"class": "correct"}}
         n = p["negative"]
@@ -221,8 +221,8 @@ def proposal_doc(kind: str, terms: dict, position: dict, *, arms: tuple[str, ...
             "granted_by": "nobody"}
 
 
-def build(position: dict) -> dict:
-    specs, stats = estimated_layout()
+def build(position: dict, pairs_path: Path | None = None) -> dict:
+    specs, stats = estimated_layout(pairs_path)
     hours = search_hours(specs)
     gen = generation_tokens()
     terms = kind_terms(stats, hours, gen)
@@ -269,7 +269,9 @@ def main(argv=None) -> int:
                 "balance_usd": pos.get("balance_usd"), "pods": pos.get("account_pods"), "volumes": pos.get("account_volumes"),
                 "spend_per_hour": pos.get("spend_per_hour"),
                 "note": "one live reading of the ledger (SE.live_position) for the cap and the balance"}
-    out = build(position)
+    pp = next((Path(x.split("=", 1)[1]) for x in a if x.startswith("--pairs=")), None)
+    out = build(position, pp)
+    out["summary"]["layout_source"] = str(pp) if pp else "pairs_v3 (every pending response estimated)"
     print(json.dumps(out["summary"], indent=1, default=str))
     if "--write" in a:
         (LOGS / "plans").mkdir(parents=True, exist_ok=True)
