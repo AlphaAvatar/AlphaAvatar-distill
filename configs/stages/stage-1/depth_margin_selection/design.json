@@ -1,0 +1,208 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.design/v1",
+ "study_id": "stage1.depth_margin_selection",
+ "experiment": "depth_margin_selection",
+ "stage": "1",
+ "training_execution_stage": "stage3_recovery",
+ "recorded_utc": "2026-12-03",
+ "branch": "research/reasoning-inheritance",
+ "status": "READY_FOR_REVIEW: preparation only; no formal selection, initialization, training or evaluation exists",
+ "question": "With the calibration task, the final structure and the recovery training fixed, does changing the depth-selection metric improve the recovered student's real capability?",
+ "arms": {
+  "D": {
+   "arm": "depth_only",
+   "selection": "the registered KL greedy search (SOB1, causal KL against the intact teacher, Top-200 + tail, domain-balanced)",
+   "kept": [
+    0,
+    1,
+    4,
+    5,
+    6,
+    7,
+    10,
+    12,
+    18,
+    19,
+    22,
+    23,
+    24,
+    29,
+    31,
+    34
+   ],
+   "removal_order": [
+    2,
+    32,
+    3,
+    26,
+    30,
+    8,
+    20,
+    28,
+    27,
+    9,
+    16,
+    35,
+    15,
+    21,
+    14,
+    25,
+    11,
+    17,
+    33,
+    13
+   ],
+   "init_sha256": "76c8ca19f0d9a7df3669b80b9c80788d206a73d4ef8ffbc3150099a726336222",
+   "final_sha256": "5635c33e6b414bd0bd361c450f132c41050e69c68cd948a734c2bfd27a86f80b",
+   "training_run": "logs/stages/stage-1/single_operator_budget/runs/sob1_train_depth_only_20261122_223829",
+   "reuse": "not re-searched, not retrained, not re-evaluated: its seed-20260726 final and both modes' sealed sets are bound by sha256 (depth_merge.analysis.control_problems' rule)"
+  },
+  "depth_margin_grad": {
+   "selection": "greedy 36 -> 16, one block per round, each round the signed gate derivative I_l = dJ/dg_l at g = 1 on the CURRENT model; remove the smallest I_l",
+   "seeds": [
+    20260726
+   ]
+  },
+  "depth_margin_real": {
+   "selection": "greedy 36 -> 16, one block per round, each round the real bypass damage J(S) - J(S without l) on the CURRENT model; remove the smallest damage",
+   "seeds": [
+    20260726
+   ]
+  }
+ },
+ "fixed": [
+  "teacher Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c, its tokenizer, chat template and modes",
+  "16 blocks of the teacher, verbatim (frozen_mapping.keep_blocks), 2,003,851,776 parameters like D; no merge, recurrence, hidden-state loss or other change",
+  "D's recovery recipe unit for unit (9,701 steps, pack, order, packing, context, losses, optimizer, schedule, batch, trainable parameters, teacher lineage)",
+  "eval-set-1's protocol as D's: 8,192 context minus prompt, nucleus_v1, both modes, the 570-item static fluid core as primary"
+ ],
+ "teacher": {
+  "model": "Qwen/Qwen3-4B",
+  "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "root_teacher_id": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c",
+  "root_teacher_sha256": "a8b9dec375a8f2c5238cac67e7542b3cbaed02d02385e08b05806a75be911192"
+ },
+ "calibration": {
+  "profile_id": "calib.hybrid_d4_base@v2",
+  "items_path": "artifacts/stages/stage-2/teacher_modes/calibration_v3/calib.hybrid_d4_base.v2.items.jsonl",
+  "items_sha256": "c335032d9bf497724489d646713810492512c50da545e57817734f9e59893a7e",
+  "content_sha256": "81064733168199ffb5fd4370c5babc76b0d3a48783796a930dafa2729fe55356",
+  "examples": 532,
+  "turns": 558,
+  "unique_scored_positions": 211203,
+  "forward_context": {
+   "sequence_length": 8192,
+   "shuffle": "sha256_keyed_v1",
+   "shuffle_seed": 20261105,
+   "packing": "sequential_truncate_v1",
+   "materialization": "prefix_restart_v1",
+   "attention": "causal_continuous_positions_v1"
+  },
+  "packing_identity": "f134fa8ce401bfba529c1f5aaf2d1de48a17447229160ad457951a11fd837093",
+  "packing_counts": {
+   "sequences": 79,
+   "segments": 636,
+   "fragments": 78,
+   "non_padding_tokens": 644493,
+   "scored_positions": 231217,
+   "repeated_scored_positions": 20014
+  },
+  "scored_positions": "positions.supervised_target_v1 (the assistant-tagged response tokens, reasoning included)",
+  "traced_from": "SOB1 build.json :: depth (config hash 58c86cde...) and the Research A search record; rebuilt on CPU by rows.packed_rows and checked before any read",
+  "unchanged": "the calibration file is not edited; negatives are derived data registered apart; nothing derived enters Stage-3 training data"
+ },
+ "data": {
+  "pairs": {
+   "path": "data/stages/stage-1/depth_margin_selection/pairs_v1/pairs.jsonl",
+   "manifest": "data/stages/stage-1/depth_margin_selection/pairs_v1/manifest.json",
+   "builder": "scripts/stages/stage-1/depth_margin_selection/pairs.py"
+  },
+  "adjudication": "data/stages/stage-1/depth_margin_selection/pairs_v1/adjudication.json",
+  "continuations": {
+   "builder": "scripts/stages/stage-1/depth_margin_selection/continuations.py",
+   "decoder": "configs/shared/evaluation/decoding/nucleus_v1.json",
+   "samples_per_candidate": 4,
+   "choice": "first continuation, candidates in plan order then samples in seed order, that ends naturally and whose final answer the task's verifier refuses",
+   "status": "PENDING: needs the teacher on a GPU (session dms_generate)"
+  },
+  "eval_set_1": "not read, not used to build, choose or adjust anything"
+ },
+ "objective": {
+  "score": "s(y|x) = (1/|T_y|) Σ_{t in T_y} log p(y_t | x, y_<t) over the response's scored tokens (supervised_target_v1), pooled over the item's placements (a fragment holds the same number of response tokens of both responses)",
+  "margin": "m_i = s(y+|x_i) - s(y-|x_i)",
+  "J": "J(S) = Σ_i w_i m_i",
+  "weights": "the KL's own aggregation over the items carrying a valid pair: 1/5 per domain, equal over its sub-types (mode included) with such an item, equal over those items",
+  "thinking_mode": "every assistant token is scored, the think block included; the negative carries its error inside the reasoning (an injection at the first derived value, the teacher continuing) and is accepted only if its final answer is wrong; no correct reasoning is pre-filled as unscored context and the final answer is never compared alone",
+  "materialization": "each negative is a branch read after its own positive's context (tree attention: causal over the row, causal over each branch, branch positions continuing from its branch point); the packed positive stream is unchanged",
+  "implementation": "src/aadistill/initialization/statistics/response_margin.py"
+ },
+ "selection": {
+  "keep": 16,
+  "n_layers": 36,
+  "eligibility": "every surviving block, none protected (as the KL search)",
+  "tie_rule": "lowest score, then the lower block index (contribution.greedy_removal)",
+  "grad": "dJ/dg_l from one forward and one backward per packed row with residual gates on the surviving blocks (activation checkpointing); both responses enter; signed, no absolute value, no KL or real-deletion re-screen",
+  "real": "J(S) - J(S without l) by the bypass, the prefix of each candidate reused from one capture forward (as the KL search)",
+  "rounds_from": "the full teacher, round 1; nothing inherited from D's journal",
+  "journal": "one record per committed round with every candidate's score and J; restart replays it after the greedy-rule and identity checks; the real search must re-score its last replayed choice exactly, the gradient search records the difference",
+  "arms_by_objective": {
+   "grad": "depth_margin_grad",
+   "real": "depth_margin_real"
+  },
+  "accept_adjudication": false,
+  "accept_adjudication_status": "PENDING REVIEW (data-definition decision 2)",
+  "head_chunk": 1024,
+  "init_seed": 20260726
+ },
+ "training": {
+  "seed": 20260726,
+  "single_seed": {
+   "rule": "AGENTS.md 4.3: one seed per condition; no automatic second seed; no promotion threshold"
+  },
+  "source_plan": {
+   "path": "logs/stages/stage-1/single_operator_budget/plans/training_plan_depth_only.json",
+   "sha256_prefix": "4eeab53f"
+  },
+  "changed_fields": [
+   "unit",
+   "arm",
+   "config.run_name",
+   "config.student_path",
+   "config.out_dir",
+   "config.lineage.initialization"
+  ],
+  "pending": "each arm's plan is derived from its real init record after selection (plan.py); no plan exists now"
+ },
+ "evaluation": {
+  "protocol": "D's (single_operator_budget design :: evaluation.protocol)",
+  "primary": "thinking mode, static fluid formal core, 570 items (sha256 40293ab1...)",
+  "secondary": "non-thinking mode, same items; every other eval-set-1 unit reported separately"
+ },
+ "analysis": {
+  "comparisons": [
+   [
+    "depth_margin_grad",
+    "D"
+   ],
+   [
+    "depth_margin_real",
+    "D"
+   ],
+   [
+    "depth_margin_grad",
+    "depth_margin_real"
+   ]
+  ],
+  "statistic": "paired per-item difference at seed 20260726, percentile 95% group-bootstrap interval over the 558 independence groups (10,000 draws, seed 20261120), no test, descriptive (one seed)",
+  "diagnostics": "initial KL, margin J and CE of each init are reported; none of them cancels an approved training"
+ },
+ "storage": {
+  "relay_prefix_root": "durable/stage1_depth_margin_selection",
+  "pod_root": "/workspace/depth_margin_selection"
+ },
+ "budget": {
+  "proposal": "logs/stages/stage-1/depth_margin_selection/plans/proposal_formal.json",
+  "rule": "no grant exists; the $150 top-up raised the balance, not the project cap"
+ },
+ "authorizes": "nothing"
+}

@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-03 (UTC). `AGENTS.md` is now an index; its four sections live one file each under [`docs/agents/`](../../docs/agents/) (maintainer request; text moved verbatim). P1 (depth reasoning importance) measurement COMPLETE and waiting for review (`docs/stages/stage-1/depth_reasoning_importance/REPORT.md`); nothing running, nothing billing. Earlier the same day: V2-M's closeout finished, `logs/budget/` dissolved into each experiment's `budget/` (index [`budget.md`](../budget.md)), V1-mix's selection completed (no new initialization).
+**Updated:** 2026-12-03 (UTC). depth_margin_selection (Stage 1) READY_FOR_REVIEW: preparation only, $0, nothing running, nothing billing (`docs/stages/stage-1/depth_margin_selection/REVIEW.md`). The $150 top-up arrived (balance $166.40); the project cap is unchanged ($16.36 left). Earlier today: `AGENTS.md` is now an index; its four sections live one file each under [`docs/agents/`](../../docs/agents/) (maintainer request; text moved verbatim). P1 (depth reasoning importance) measurement COMPLETE and waiting for review (`docs/stages/stage-1/depth_reasoning_importance/REPORT.md`); nothing running, nothing billing. Earlier the same day: V2-M's closeout finished, `logs/budget/` dissolved into each experiment's `budget/` (index [`budget.md`](../budget.md)), V1-mix's selection completed (no new initialization).
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -8,6 +8,12 @@ disagree.
 Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
+
+**DEPTH MARGIN SELECTION (STAGE 1, `depth_margin_selection`): PREPARATION READY_FOR_REVIEW 2026-12-03 -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+- Question: with calibration task, structure (16 teacher blocks) and recovery fixed, does the depth-selection metric (D's KL vs signed gradient vs real bypass margin of a fixed positive/negative response margin) change recovered capability?
+- D's calibration (`calib.hybrid_d4_base@v2`, c335032d...) and packing (f134fa8c..., 79/636/78/644,493/231,217/20,014) rebuilt exactly on CPU. Positives: 487/558 verified (71 refused, 21 QA read: 10 paraphrase, 11 wrong). Negatives: 260 built deterministically (all supporting domain), 235 need teacher continuations on a GPU, 63 unresolved.
+- Core `response_margin` (tree-mask branches, length-normalised sums, residual gates) + searches, plan, analysis: 11 core + 16 experiment CPU tests. No grant; launch wiring waits for the storage decision.
+- Owed to the maintainer (REVIEW.md section 9): wrong-positive policy, adjudication, continuation mechanism, unresolved turns, tree-mask branching, cap raise >= $35.76 (caps) / $25.14 (expected), relay room ~6.8 GiB per training session.
 
 **P1 (DEPTH REASONING IMPORTANCE, STAGE 1, `depth_reasoning_importance`): MEASUREMENT COMPLETE 2026-12-02, WAITING FOR REVIEW -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/depth_reasoning_importance/REPORT.md`; design `configs/stages/stage-1/depth_reasoning_importance/design.json` (amendment 1: complete-turn readout, before any importance measurement); results `logs/stages/stage-1/depth_reasoning_importance/results/p1_measurement.json`.

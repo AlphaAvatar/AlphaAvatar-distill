@@ -56,6 +56,18 @@
    "live_state": null
   },
   {
+   "logical_id": "depth_margin_selection",
+   "kind": "experiment",
+   "stage_id": "1",
+   "scripts": "scripts/stages/stage-1/depth_margin_selection",
+   "logs": "logs/stages/stage-1/depth_margin_selection",
+   "artifacts": null,
+   "configs": "configs/stages/stage-1/depth_margin_selection",
+   "data": "data/stages/stage-1/depth_margin_selection",
+   "docs": "docs/stages/stage-1/depth_margin_selection",
+   "live_state": null
+  },
+  {
    "logical_id": "reasoning_data",
    "kind": "experiment",
    "stage_id": "2",

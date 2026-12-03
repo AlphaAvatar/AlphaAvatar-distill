@@ -1920,6 +1920,39 @@ STAGE_1 = [
             "Stage 1 by subject: which teacher blocks a depth-compressed initialization keeps (AGENTS.md 4.3); "
             "measured on the full teacher, no student is built or trained."),
     ),
+    dict(
+        id="depth_margin_selection",
+        kind="experiment",
+        stage_id="1",
+        status=("READY_FOR_REVIEW 2026-12-03 (preparation only, $0): D's calibration data and packing traced and "
+                "rebuilt exactly; 260 deterministic negatives built, 235 injection continuations planned (need the "
+                "teacher on a GPU); both greedy searches (signed gradient, real margin) and the plan and analysis "
+                "implemented and tested on CPU; no selection, initialization, training or evaluation exists; the "
+                "project cap and the relay storage need maintainer decisions"),
+        title="Depth margin selection: KL vs signed-gradient vs real-margin greedy depth selection at 36 -> 16",
+        question=("With the calibration task, the final structure and the recovery training fixed, does changing "
+                  "the depth-selection metric improve the recovered student's real capability?"),
+        canonical_config="configs/stages/stage-1/depth_margin_selection/design.json",
+        evidence=[
+            E("configs/stages/stage-1/depth_margin_selection/design.json",
+              "the protocol: arms, fixed conditions, calibration identity, objective, selection rules, training, "
+              "evaluation, analysis", field="authorizes", equals="nothing"),
+            E("data/stages/stage-1/depth_margin_selection/pairs_v1/manifest.json",
+              "the derived positive/negative pairs: verification, mechanisms, coverage, sources by sha256",
+              field="schema", equals="aadistill.stage1.depth_margin_selection.pairs/v1"),
+            E("logs/stages/stage-1/depth_margin_selection/plans/proposal_formal.json",
+              "the formal phase's budget, memory and storage estimate", field="authorizes", equals="nothing"),
+        ],
+        external_material=[
+            "docs/stages/stage-1/depth_margin_selection/REVIEW.md -- the preparation report for review",
+        ],
+        decisions=["the maintainer's brief of 2026-12-03 (preparation of the depth-selection-metric comparison; "
+                   "stop at READY_FOR_REVIEW)"],
+        canonical_log_destination="logs/stages/stage-1/depth_margin_selection",
+        classification_reason=(
+            "Stage 1 by subject: which teacher blocks a depth-only initialization keeps (AGENTS.md 4.3); its "
+            "recovery runs under the stage3_recovery entry without changing the study's stage."),
+    ),
 ]
 
 #: ---------------------------------------------------------------------------

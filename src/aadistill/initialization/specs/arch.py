@@ -276,8 +276,12 @@ class ArchitectureAdapter(ABC):
         raise UnsupportedCapability(f"{self.family} adapter has no final norm accessor")
 
     def final_hidden_states(self, model: Any, input_ids: Any,
-                            attention_mask: Any = None) -> Any:
+                            attention_mask: Any = None, *, position_ids: Any = None) -> Any:
         """``[B, T, H]``: exactly what the model's output head reads.
+
+        ``position_ids`` (optional, ``[B, T]``) are passed to the model as given; ``None`` keeps the model's own
+        default (positions ``0 .. T-1``). A caller that runs a prepared 4D attention mask over a sequence whose
+        positions do not run ``0 .. T-1`` (a branch read after a shared prefix) supplies them.
 
         Everything the family applies between the last block and the output
         projection -- the final norm, any scaling -- is applied here, so that

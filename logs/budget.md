@@ -20,15 +20,15 @@ Rules every issuer applies: the hard cap must fit what the grant's envelope leav
 
 ## Project position (rendered)
 
-From `logs/stages/stage-1/depth_reasoning_importance/budget/provider/runpod_billing_v2_2026-12-02T2157Z.json` (fetched 2026-12-02T21:57:59+00:00), by `shared.project_position`:
+From `logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json` (fetched 2026-12-03T08:01:37+00:00), by `shared.project_position`:
 
 | | USD |
 | --- | ---: |
-| provider billed | 1192.7301 |
-| committed | 1193.6404 |
+| provider billed | 1193.6043 |
+| committed | 1193.6403 |
 | project cap (logs/stages/stage-1/depth_merge/budget/approvals/dmr1_dmr1_mix_select_grant.json) | 1210.0 |
-| remaining under the cap | 16.3596 |
-| account balance at the fetch | 16.3951972729 |
+| remaining under the cap | 16.3597 |
+| account balance at the fetch | 166.3951972729 |
 
 Re-render after committing a new snapshot. A paid launch reads the provider live, never this table.
 
@@ -42,7 +42,7 @@ Re-render after committing a new snapshot. A paid launch reads the provider live
 | `stages/stage-1/c2_full_search_perf` | 3 | 0.215 |
 | `stages/stage-1/c2_state_eval_cert` | 2 | 0.8398 |
 | `stages/stage-1/depth_merge` | 9 | 46.1491 |
-| `stages/stage-1/depth_reasoning_importance` | 3 | 0.7214 |
+| `stages/stage-1/depth_reasoning_importance` | 4 | 1.5956 |
 | `stages/stage-1/depth_recurrence` | 6 | 59.5884 |
 | `stages/stage-1/phase_a3` | 30 | 12.4317 |
 | `stages/stage-1/phase_c1` | 6 | 23.1705 |
@@ -83,6 +83,7 @@ Pods no run record created stay listed as such (`provider_billing.py report` sep
 | [`shared/validations/micro-preflight`](shared/validations/micro-preflight/budget/README.md) | 1 | 13 | 0 | 0 |  |
 | [`stages/stage-0/calibration_volume`](stages/stage-0/calibration_volume/budget/README.md) | 2 | 25 | 1 | 4 | audits 4 |
 | [`stages/stage-1/continuation_b`](stages/stage-1/continuation_b/budget/README.md) | 1 | 0 | 5 | 0 |  |
+| [`stages/stage-1/depth_margin_selection`](stages/stage-1/depth_margin_selection/budget/README.md) | 0 | 2 | 0 | 1 |  |
 | [`stages/stage-1/depth_merge`](stages/stage-1/depth_merge/budget/README.md) | 5 | 11 | 0 | 2 |  |
 | [`stages/stage-1/depth_reasoning_importance`](stages/stage-1/depth_reasoning_importance/budget/README.md) | 1 | 5 | 0 | 1 |  |
 | [`stages/stage-1/depth_recurrence`](stages/stage-1/depth_recurrence/budget/README.md) | 1 | 11 | 0 | 3 |  |

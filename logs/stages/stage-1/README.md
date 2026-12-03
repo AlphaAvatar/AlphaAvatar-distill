@@ -93,6 +93,7 @@ What each one asked of this stage.
 | `depth_merge` — Depth recovery, variant 1: importance-merged initialization at SOB1's depth-only structure (DMR1-M) | At SOB1's depth-only structure, does writing each kept block from its whole span by the alpha merge, instead of keeping it as it is, leave more static fluid reasoning after the same Stage-3 recovery? | [`depth_merge/`](depth_merge/) | EXECUTED and STOPPED by the maintainer during seed 2 (DMR1 variant 1, 2026-11-27/28): the build COMPLETE; seed 20260726 trained and evaluated, reported descriptively (below SOB1's same-seed depth_only); seed 20260801 stopped at step 6,590 (durable to 5,520), its resume abandoned and save point retired 2026-11-28; not the two-seed completion. v1-new (arm depth_merge_split: runs of >= 3 removed layers merged into a new layer, 18 layers, seed 20260726) PREPARED at $0, READY_FOR_REVIEW 2026-11-28, nothing granted |
 | `depth_recurrence` — Depth recovery, variants 2 and 3: recurrent execution of the kept blocks from both initializations, and per-iteration hidden-state distillation (DMR1-R, DMR1-RH) | Does the alpha merge's single-execution deficit persist when the same blocks are executed recurrently, from the kept and from the merged initialization alike, after the same Stage-3 recovery? | [`depth_recurrence/`](depth_recurrence/) | REVISED at $0, READY_FOR_REVIEW (DMR1 variant 2, 2026-11-28; nothing granted, issued or run): SOB1's 16 kept blocks executed on the 36-logical-layer schedule from BOTH training-pre initializations (kept / alpha-merged) x seed 20260726, recovered by Stage 3; proposed, not granted. Variant 3 not started |
 | `depth_reasoning_importance` — Depth reasoning importance (P1): a gradient estimate of each block's decision importance against its real single-block deletion | Does a first-order gradient estimate of each teacher block's reasoning-decision importance rank the blocks by the damage their real single-block removal causes, well enough to keep only the K lowest-scored blocks as removal candidates? | [`depth_reasoning_importance/`](depth_reasoning_importance/) | MEASUREMENT COMPLETE 2026-12-02, waiting for review (P1, the maintainer's brief of 2026-12-02): gradient vs real single-block deletion on the full teacher, rank agreement weak (Spearman +0.16 / +0.27), Top-4/6/8 hold the least damaging block (regret 0, one round); kind closed, $1.6185 of $8.00 over four runs, remainder void; the 36 -> 16 search and any training not started |
+| `depth_margin_selection` — Depth margin selection: KL vs signed-gradient vs real-margin greedy depth selection at 36 -> 16 | With the calibration task, the final structure and the recovery training fixed, does changing the depth-selection metric improve the recovered student's real capability? | [`depth_margin_selection/`](depth_margin_selection/) | READY_FOR_REVIEW 2026-12-03 (preparation only, $0): D's calibration data and packing traced and rebuilt exactly; 260 deterministic negatives built, 235 injection continuations planned (need the teacher on a GPU); both greedy searches (signed gradient, real margin) and the plan and analysis implemented and tested on CPU; no selection, initialization, training or evaluation exists; the project cap and the relay storage need maintainer decisions |
 
 ## Runs
 
@@ -110,6 +111,7 @@ the config path and hash it ran under.
 * `configs/stages/stage-1/c2_full_search_cuda/c2_full_search_cuda.json`
 * `configs/stages/stage-1/c2_full_search_perf/c2_full_search_performance.json`
 * `configs/stages/stage-1/c2_state_eval_cert/c2_state_eval_certification.json`
+* `configs/stages/stage-1/depth_margin_selection/design.json`
 * `configs/stages/stage-1/depth_merge/design.json`
 * `configs/stages/stage-1/depth_reasoning_importance/design.json`
 * `configs/stages/stage-1/depth_recurrence/design.json`
@@ -157,6 +159,7 @@ copied here.
 * the maintainer's brief of 2026-11-28 (variant 2: both initializations x seed 20260726, at $0 to READY_FOR_REVIEW)
 * the maintainer's stage correction of 2026-11-28 (Stage 1 research, Stage 3 recovery; moved from stage-6, AGENTS.md 4.8 clarified)
 * the maintainer's brief of 2026-12-02 (P1: gradient-based reasoning importance for depth selection; measurement only, $8.00 + $1.00)
+* the maintainer's brief of 2026-12-03 (preparation of the depth-selection-metric comparison; stop at READY_FOR_REVIEW)
 
 ## Current status
 

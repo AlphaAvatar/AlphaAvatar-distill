@@ -147,3 +147,4 @@ artifacts/audit/
 # ignored artifact, and a sweep that is interrupted leaves it there — which
 # then REFUSES the next sweep until it is restored by hand. It happened once.
 !.scratch/README.md
+data/stages/stage-1/depth_margin_selection/pairs_v1/continuation_requests.jsonl

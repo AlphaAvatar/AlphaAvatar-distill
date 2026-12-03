@@ -223,12 +223,14 @@ class Qwen3Adapter(ArchitectureAdapter):
         return model.model.norm
 
     def final_hidden_states(self, model: Any, input_ids: Any,
-                            attention_mask: Any = None) -> Any:
+                            attention_mask: Any = None, *, position_ids: Any = None) -> Any:
         #: `Qwen3Model` applies the final norm itself, and `Qwen3ForCausalLM`
         #: computes `lm_head(last_hidden_state[:, slice])` with nothing between
         #: them, so this is the tensor its own logits are a projection of.
+        #: `position_ids=None` is the model's own default, so a caller that
+        #: passes none gets exactly the call this method made before.
         return model.model(input_ids=input_ids, attention_mask=attention_mask,
-                           use_cache=False).last_hidden_state
+                           position_ids=position_ids, use_cache=False).last_hidden_state
 
     def output_logits(self, model: Any, hidden: Any) -> Any:
         #: No softcapping or logit scale in this family.

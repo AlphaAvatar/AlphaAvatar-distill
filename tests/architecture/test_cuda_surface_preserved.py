@@ -2885,6 +2885,36 @@ ROUNDS: tuple[tuple[str, str, dict[str, str]], ...] = (
             "Without the threshold every group is a span. No caller of the existing functions changes. "
             "tests/initialization/test_layer_merge.py.",
      }),
+    ("e59f0f0461ea6e587da4e9e30c7a8327ee1a6d7b",
+     "P1 depth reasoning importance (2026-12-02): a first-order estimate of one block's removal against its real "
+     "bypass (declared late, with the next round: P1's own round did not add it)",
+     {
+        "src/aadistill/initialization/statistics/layer_importance.py":
+            "NEW module: `traced_residual_stream`, `scaled_block_update`, `decision_logits`, `margins`, "
+            "`gradient_importance`, `gradient_importance_sweep` (memory-bounded reverse sweep), `block_geometry`. Model-"
+            "generic through the adapter; no family, depth or experiment. tests/initialization/test_layer_importance.py "
+            "(CPU, float64); the P1 measurement ran it on an L40S (logs/stages/stage-1/depth_reasoning_importance).",
+     }),
+    ("037edda44d9c209574267f47c3116c45ef936ff9",
+     "depth_margin_selection preparation (2026-12-03, $0): a response margin read in a packed row with each negative "
+     "branched from its own positive's context, and residual gates whose derivative is the signed first-order score",
+     {
+        "src/aadistill/initialization/specs/arch.py":
+            "`ArchitectureAdapter.final_hidden_states` gains an optional keyword `position_ids` (default None, documented: "
+            "the model's own default positions). No existing caller passes it and its behaviour is unchanged.",
+        "src/aadistill/initialization/adapters/qwen3.py":
+            "Qwen3's `final_hidden_states` forwards the optional `position_ids` to `model.model(...)`; None is the model's "
+            "own default, so every existing call is the call it made before. ON THE HISTORICAL SURFACE: the 7027a8f4 "
+            "validation does not cover this argument, and nothing here claims it does; the GPU path that passes it (a "
+            "prepared tree mask under SDPA) is unvalidated on CUDA until the formal selection session.",
+        "src/aadistill/initialization/statistics/response_margin.py":
+            "NEW module: `branched_row` (a packed row followed by branches, a boolean tree mask and branch position ids), "
+            "`model_mask` (SDPA keep-mask or eager additive bias; flash refused), `response_logprob_sums` / `row_margins` "
+            "(length-normalised response log-probabilities; a shared token read once), `residual_gates` "
+            "(y = h_{l+1} + (g - sg(g)) (h_{l+1} - h_l), forward bit for bit, dJ/dg = the traced output derivative dotted "
+            "with the update; optional activation checkpointing). tests/initialization/test_response_margin.py (CPU, "
+            "float64 and bf16).",
+     }),
 )
 
 

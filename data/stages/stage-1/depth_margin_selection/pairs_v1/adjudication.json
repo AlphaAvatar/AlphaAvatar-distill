@@ -1,0 +1,31 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.adjudication/v1",
+ "by": "the agent preparing the experiment, by reading each case (2026-12-03); for the maintainer's review",
+ "scope": "the QA positives the span rule (aadistill.data.verify, span) refuses; the rule accepts only a verbatim normalised gold span, so a correct paraphrase is refused",
+ "rule": "an adjudicated equivalent counts as a verified-correct positive only if the review accepts this file; the verifier's own verdict is kept beside it in pairs.jsonl",
+ "equivalent": {
+  "hotpot-000165|H-N": "the 2017 Summer Deaflympics are the 23rd Summer Deaflympics",
+  "hotpot-000385|H-N": "'beverages' answers 'drink'",
+  "hotpot-000970|H-N": "states The Hague, Netherlands, the gold's location; the gold is a longer sentence",
+  "squad_v2-001589|H-N": "'1398 to 1402' is the gold '1398-1402'",
+  "squad_v2-008735|H-N": "'from 1581' is what the gold states; the gold adds the reason",
+  "squad_v2-009968|H-N": "'daylight ... through windows, skylights' is daylighting",
+  "squad_v2-015913|H-N": "'three' is the gold '3'",
+  "squad_v2-017050|H-N": "'Spanish linguists' is the gold 'Spanish ones'",
+  "squad_v2-017158|H-N": "'as archaisms' is the gold 'as an archaism'",
+  "squad_v2-017671|H-N": "'a director' is the gold 'Directors'"
+ },
+ "wrong": {
+  "hotpot-000016|H-N": "answers about another production; the gold names Metallica's members",
+  "hotpot-000113|H-N": "names the Castle of Bass Rock, not Tantallon Castle",
+  "hotpot-000113|H-T": "names the castle on the rock, not Tantallon Castle",
+  "hotpot-000348|H-N": "names Invisible Cities, not Cosmicomics",
+  "hotpot-001117|H-N": "does not give New Jersey",
+  "squad_v2-000036|H-N": "declines although the passage gives 118 million",
+  "squad_v2-000828|H-N": "gives 1 March, not the gold's 22 February 1810",
+  "squad_v2-001382|H-N": "names ternary form, not études",
+  "squad_v2-001864|H-N": "declines although the passage names BMW",
+  "squad_v2-009090|H-T": "declines although the passage lists plants, animals, fungi and protists",
+  "squad_v2-009219|H-N": "names World War I, not the Second World War"
+ }
+}

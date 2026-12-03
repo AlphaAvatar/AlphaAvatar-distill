@@ -1,0 +1,84 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.proposal/v1",
+ "status": "ESTIMATE for review",
+ "price": {
+  "gpu_usd_per_hour": 1.11,
+  "disk_usd_per_hour": 0.0205
+ },
+ "inputs": {
+  "extended_tokens": 777021,
+  "non_padding_tokens": 644493,
+  "unique_head_rows": 363745,
+  "generated_new_tokens_expected": 499880,
+  "block_factor": 1.567,
+  "head_ms_per_candidate_sequence": 70.2,
+  "tree_mask_penalty": 1.3,
+  "tree_mask_penalty_status": "assumed, unmeasured"
+ },
+ "model_check": {
+  "kl_search_36_to_16_hours_by_this_model": 3.29,
+  "recorded_kl_search_note": "the fit predicts D's 36->28 journal at 6,930 s against 7,032 s recorded"
+ },
+ "searches_hours": {
+  "real": 5.16,
+  "grad": 1.29
+ },
+ "sessions": [
+  {
+   "session": "dms_generate",
+   "count": 1,
+   "expected_hours": 0.68,
+   "expected_usd": 0.76,
+   "hard_cap_hours": 2.0,
+   "hard_cap_usd": 2.26,
+   "teardown_reserve_usd": 1.0,
+   "what": "the injection continuations (vLLM, nucleus_v1)"
+  },
+  {
+   "session": "dms_select",
+   "count": 1,
+   "expected_hours": 7.28,
+   "expected_usd": 8.23,
+   "hard_cap_hours": 8.38,
+   "hard_cap_usd": 9.47,
+   "teardown_reserve_usd": 1.0,
+   "what": "both greedy searches 36 -> 16 and both initializations"
+  },
+  {
+   "session": "dms_train",
+   "count": 2,
+   "expected_hours": 14.38,
+   "expected_usd": 32.51,
+   "hard_cap_hours": 16.1,
+   "hard_cap_usd": 36.39,
+   "teardown_reserve_usd": 2.0,
+   "what": "D's recipe, 9,701 steps, seed 20260726, then eval-set-1 in both modes; one session per arm"
+  }
+ ],
+ "total_expected_usd": 41.5,
+ "total_hard_caps_with_reserves_usd": 52.12,
+ "memory_gib_estimate": {
+  "select_real": "teacher 7.5 + captured block inputs (<= 36 x tokens x 2,560 x 2 B, 1.8-2.6) + head chunk 0.6 + mask 0.2: about 11-12",
+  "select_grad": "teacher 7.5 + checkpointed block inputs 1.8-2.6 + one block's activations 1.2-1.7 + head chunks 1.2: about 13-15 (P1's sweep peaked at 14.8)",
+  "train": "D's measured peak 39.39 allocated / 40.91 reserved of 44.39 (same geometry)"
+ },
+ "authorizes": "nothing",
+ "materialized_now": {
+  "packing": {
+   "packing_identity": "f134fa8ce401bfba529c1f5aaf2d1de48a17447229160ad457951a11fd837093",
+   "segments": 636,
+   "scored_positions": 231217,
+   "fragments": 78,
+   "repeated_scored_positions": 20014,
+   "sequences": 79,
+   "non_padding_tokens": 644493
+  },
+  "eligible_items": 260,
+  "branch_tokens": 7558,
+  "extended_tokens": 652051,
+  "max_extended_row": 9221,
+  "weights_by_domain": {
+   "supporting": 1.0
+  }
+ }
+}
