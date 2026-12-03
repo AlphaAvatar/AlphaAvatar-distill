@@ -24,7 +24,7 @@
  "usd_per_hour_all_in": 1.1105,
  "project_cumulative_cap_usd": 1210.0,
  "position_at_proposal": {
-  "read_utc": "2026-12-03T15:12:49+00:00",
+  "read_utc": "2026-12-03T15:42:49+00:00",
   "committed_usd": 1194.361,
   "project_cap_usd": 1210.0,
   "project_remaining_usd": 15.639,
@@ -82,6 +82,12 @@
   "cumulative": "every attempt of the kind inside the one ceiling (x1.5 the per-session cap): a takeover resumes from secured work, so a later attempt's cap is what earlier ones leave",
   "balance": "the provider balance covers the hard cap plus the reserve at issue and at launch",
   "teardown_reserve": "$1.00 per kind, held outside the ceiling, never issued"
+ },
+ "authorized_terms": {
+  "per_session_hard_cap_usd": 1.56,
+  "ceiling_usd": 2.34,
+  "teardown_reserve_usd": 1.0,
+  "decision": "maintainer brief 2026-12-03 (sixth round, review of 9a911a62): authorize dms_resample for the registered A+B list only (784 requests, requests sha256 a3382d58...); single attempt hard cap $1.56; every attempt together $2.34; $1.00 closeout reserve, never for generation; $3.34 in all; one L40S, 120 GB container disk, no network volume; project cap unchanged, no top-up; dms_generate stays closed, its remainder void"
  },
  "authorizes": "nothing: a proposal; the grant is the maintainer's",
  "decision": "PENDING",

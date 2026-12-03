@@ -1,0 +1,1358 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.derived_readings/v1",
+ "by": "the agent, reading every distinct answer of the 8 QA derived-positive gaps with its passage (2026-12-03, round 4); round 6 (2026-12-03): the three QA derived positives rounds 1-5 accepted by whole words read (two correct, squad_v2-001864's sample 0 a decline, as are all its 16 samples); from now on a QA or tool derived positive is accepted only by its reading",
+ "scope": "the 16 round-1 resamples of each of the 8 non-thinking QA turns whose original is not correct; each reading is bound to the exact response (sha256), never extended to another response",
+ "result": "none of the 128 answers gives the reference: 80 name another answer than the passage supports (wrong), 48 decline or name the right event without the asked name (unverifiable); no derived positive comes from them",
+ "records": [
+  {
+   "item_id": "hotpot-000113|H-N",
+   "request_id": "244afb85d6db958d0b2b",
+   "sample": 0,
+   "response_sha256": "f9691a35514355e3fc4e1848497f7d5e0df5f0c3342be46d9239389171fc9791",
+   "response_answer": "The Bass Rock Lighthouse was next to the Castle of Bass Rock.",
+   "verdict": "wrong",
+   "rationale": "names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "item_id": "hotpot-000113|H-N",
+   "request_id": "6cd04f1e7cbc647189de",
+   "sample": 1,
+   "response_sha256": "f9691a35514355e3fc4e1848497f7d5e0df5f0c3342be46d9239389171fc9791",
+   "response_answer": "The Bass Rock Lighthouse was next to the Castle of Bass Rock.",
+   "verdict": "wrong",
+   "rationale": "names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "item_id": "hotpot-000113|H-N",
+   "request_id": "bb9b56a4e0cba9ecd4d0",
+   "sample": 2,
+   "response_sha256": "0090f2a744c376ec63aea86f2e78947be405fa9af55853e7f0bbede18722f1c4",
+   "response_answer": "The Bass Rock Lighthouse was next to the Castle of the Lauder family, which was the site of an important castle that was used as a prison after the Commonwealth period. However, the specific name of the castle is not mentioned in the provided paragraphs. The text does mention that the island belongs to Sir Hew Hamilton-Dalrymple, whose family acquired it in 1706, and before that to the Lauder family for almost six centuries. The remains of an ancient chapel survive on the island.",
+   "verdict": "wrong",
+   "rationale": "names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "item_id": "hotpot-000113|H-N",
+   "request_id": "891944659911aaed91a2",
+   "sample": 3,
+   "response_sha256": "f9691a35514355e3fc4e1848497f7d5e0df5f0c3342be46d9239389171fc9791",
+   "response_answer": "The Bass Rock Lighthouse was next to the Castle of Bass Rock.",
+   "verdict": "wrong",
+   "rationale": "names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "item_id": "hotpot-000113|H-N",
+   "request_id": "c1fc87b7c2be267fa7b2",
+   "sample": 4,
+   "response_sha256": "b09b6ecb2f30d2c00204c5bb07282afa9cfe94e39468e1384ab69fd00cb1f3ae",
+   "response_answer": "The Bass Rock Lighthouse was next to the Castle on Bass Rock.",
+   "verdict": "wrong",
+   "rationale": "names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "item_id": "hotpot-000113|H-N",
+   "request_id": "2c66e635f4b7c04744f1",
+   "sample": 5,
+   "response_sha256": "f9691a35514355e3fc4e1848497f7d5e0df5f0c3342be46d9239389171fc9791",
+   "response_answer": "The Bass Rock Lighthouse was next to the Castle of Bass Rock.",
+   "verdict": "wrong",
+   "rationale": "names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "item_id": "hotpot-000113|H-N",
+   "request_id": "cffec929adf69385e060",
+   "sample": 6,
+   "response_sha256": "f9691a35514355e3fc4e1848497f7d5e0df5f0c3342be46d9239389171fc9791",
+   "response_answer": "The Bass Rock Lighthouse was next to the Castle of Bass Rock.",
+   "verdict": "wrong",
+   "rationale": "names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "item_id": "hotpot-000113|H-N",
+   "request_id": "dbc282f13fa8e775901c",
+   "sample": 7,
+   "response_sha256": "f9691a35514355e3fc4e1848497f7d5e0df5f0c3342be46d9239389171fc9791",
+   "response_answer": "The Bass Rock Lighthouse was next to the Castle of Bass Rock.",
+   "verdict": "wrong",
+   "rationale": "names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "item_id": "hotpot-000113|H-N",
+   "request_id": "9cd30fa63bcf5172253c",
+   "sample": 8,
+   "response_sha256": "f9691a35514355e3fc4e1848497f7d5e0df5f0c3342be46d9239389171fc9791",
+   "response_answer": "The Bass Rock Lighthouse was next to the Castle of Bass Rock.",
+   "verdict": "wrong",
+   "rationale": "names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "item_id": "hotpot-000113|H-N",
+   "request_id": "4a3127fcfc907a211f00",
+   "sample": 9,
+   "response_sha256": "ea16ecbe7e35978d2d5e1b3919513245192d39749306c455656004d8fceeb3e3",
+   "response_answer": "The Bass Rock Lighthouse was next to the castle that was later used as a prison. The text mentions that the Bass Rock was historically settled by an early Christian hermit and later was the site of an important castle, which after the Commonwealth period was used as a prison. However, it does not specifically name the castle. Therefore, the answer is that it was next to an important castle, but the name of the castle is not provided in the given text.",
+   "verdict": "wrong",
+   "rationale": "names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "item_id": "hotpot-000113|H-N",
+   "request_id": "c22e90dd161a3cf0c311",
+   "sample": 10,
+   "response_sha256": "f9691a35514355e3fc4e1848497f7d5e0df5f0c3342be46d9239389171fc9791",
+   "response_answer": "The Bass Rock Lighthouse was next to the Castle of Bass Rock.",
+   "verdict": "wrong",
+   "rationale": "names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "item_id": "hotpot-000113|H-N",
+   "request_id": "88ebb384026a9229fa36",
+   "sample": 11,
+   "response_sha256": "f9691a35514355e3fc4e1848497f7d5e0df5f0c3342be46d9239389171fc9791",
+   "response_answer": "The Bass Rock Lighthouse was next to the Castle of Bass Rock.",
+   "verdict": "wrong",
+   "rationale": "names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "item_id": "hotpot-000113|H-N",
+   "request_id": "c71c4dbbcd894294380f",
+   "sample": 12,
+   "response_sha256": "b09b6ecb2f30d2c00204c5bb07282afa9cfe94e39468e1384ab69fd00cb1f3ae",
+   "response_answer": "The Bass Rock Lighthouse was next to the Castle on Bass Rock.",
+   "verdict": "wrong",
+   "rationale": "names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "item_id": "hotpot-000113|H-N",
+   "request_id": "e940cb37d08d42ad19af",
+   "sample": 13,
+   "response_sha256": "f9691a35514355e3fc4e1848497f7d5e0df5f0c3342be46d9239389171fc9791",
+   "response_answer": "The Bass Rock Lighthouse was next to the Castle of Bass Rock.",
+   "verdict": "wrong",
+   "rationale": "names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "item_id": "hotpot-000113|H-N",
+   "request_id": "968b4247cedcdb86498f",
+   "sample": 14,
+   "response_sha256": "f9691a35514355e3fc4e1848497f7d5e0df5f0c3342be46d9239389171fc9791",
+   "response_answer": "The Bass Rock Lighthouse was next to the Castle of Bass Rock.",
+   "verdict": "wrong",
+   "rationale": "names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "item_id": "hotpot-000113|H-N",
+   "request_id": "c47bb9c5d4230bff9997",
+   "sample": 15,
+   "response_sha256": "f9691a35514355e3fc4e1848497f7d5e0df5f0c3342be46d9239389171fc9791",
+   "response_answer": "The Bass Rock Lighthouse was next to the Castle of Bass Rock.",
+   "verdict": "wrong",
+   "rationale": "names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "item_id": "hotpot-000165|H-N",
+   "request_id": "db133bbed21312f85948",
+   "sample": 0,
+   "response_sha256": "4af2f5921ecb7042f61cafcfff845d175c549b21d4695e1fd8f441eb6a14a76d",
+   "response_answer": "The event that Afghanistan competed in for the first time in 2017 was officially known as the 2017 Summer Deaflympics.",
+   "verdict": "unverifiable",
+   "rationale": "gives the 2017 Summer Deaflympics (the right event) but not the official name the question asks for (the 23rd Summer Deaflympics)"
+  },
+  {
+   "item_id": "hotpot-000165|H-N",
+   "request_id": "e1fdcbf38c335b882688",
+   "sample": 1,
+   "response_sha256": "4af2f5921ecb7042f61cafcfff845d175c549b21d4695e1fd8f441eb6a14a76d",
+   "response_answer": "The event that Afghanistan competed in for the first time in 2017 was officially known as the 2017 Summer Deaflympics.",
+   "verdict": "unverifiable",
+   "rationale": "gives the 2017 Summer Deaflympics (the right event) but not the official name the question asks for (the 23rd Summer Deaflympics)"
+  },
+  {
+   "item_id": "hotpot-000165|H-N",
+   "request_id": "4188ce4f77fb039bccb7",
+   "sample": 2,
+   "response_sha256": "4af2f5921ecb7042f61cafcfff845d175c549b21d4695e1fd8f441eb6a14a76d",
+   "response_answer": "The event that Afghanistan competed in for the first time in 2017 was officially known as the 2017 Summer Deaflympics.",
+   "verdict": "unverifiable",
+   "rationale": "gives the 2017 Summer Deaflympics (the right event) but not the official name the question asks for (the 23rd Summer Deaflympics)"
+  },
+  {
+   "item_id": "hotpot-000165|H-N",
+   "request_id": "851d36c26b759452727a",
+   "sample": 3,
+   "response_sha256": "4af2f5921ecb7042f61cafcfff845d175c549b21d4695e1fd8f441eb6a14a76d",
+   "response_answer": "The event that Afghanistan competed in for the first time in 2017 was officially known as the 2017 Summer Deaflympics.",
+   "verdict": "unverifiable",
+   "rationale": "gives the 2017 Summer Deaflympics (the right event) but not the official name the question asks for (the 23rd Summer Deaflympics)"
+  },
+  {
+   "item_id": "hotpot-000165|H-N",
+   "request_id": "6ea327a5087e0278f8da",
+   "sample": 4,
+   "response_sha256": "4af2f5921ecb7042f61cafcfff845d175c549b21d4695e1fd8f441eb6a14a76d",
+   "response_answer": "The event that Afghanistan competed in for the first time in 2017 was officially known as the 2017 Summer Deaflympics.",
+   "verdict": "unverifiable",
+   "rationale": "gives the 2017 Summer Deaflympics (the right event) but not the official name the question asks for (the 23rd Summer Deaflympics)"
+  },
+  {
+   "item_id": "hotpot-000165|H-N",
+   "request_id": "a8d04872b4c21c331153",
+   "sample": 5,
+   "response_sha256": "4af2f5921ecb7042f61cafcfff845d175c549b21d4695e1fd8f441eb6a14a76d",
+   "response_answer": "The event that Afghanistan competed in for the first time in 2017 was officially known as the 2017 Summer Deaflympics.",
+   "verdict": "unverifiable",
+   "rationale": "gives the 2017 Summer Deaflympics (the right event) but not the official name the question asks for (the 23rd Summer Deaflympics)"
+  },
+  {
+   "item_id": "hotpot-000165|H-N",
+   "request_id": "e431fa6d823cb4c33e7a",
+   "sample": 6,
+   "response_sha256": "4af2f5921ecb7042f61cafcfff845d175c549b21d4695e1fd8f441eb6a14a76d",
+   "response_answer": "The event that Afghanistan competed in for the first time in 2017 was officially known as the 2017 Summer Deaflympics.",
+   "verdict": "unverifiable",
+   "rationale": "gives the 2017 Summer Deaflympics (the right event) but not the official name the question asks for (the 23rd Summer Deaflympics)"
+  },
+  {
+   "item_id": "hotpot-000165|H-N",
+   "request_id": "78717ff0e249c3471169",
+   "sample": 7,
+   "response_sha256": "4af2f5921ecb7042f61cafcfff845d175c549b21d4695e1fd8f441eb6a14a76d",
+   "response_answer": "The event that Afghanistan competed in for the first time in 2017 was officially known as the 2017 Summer Deaflympics.",
+   "verdict": "unverifiable",
+   "rationale": "gives the 2017 Summer Deaflympics (the right event) but not the official name the question asks for (the 23rd Summer Deaflympics)"
+  },
+  {
+   "item_id": "hotpot-000165|H-N",
+   "request_id": "8e96aa05194fbed31eb2",
+   "sample": 8,
+   "response_sha256": "4af2f5921ecb7042f61cafcfff845d175c549b21d4695e1fd8f441eb6a14a76d",
+   "response_answer": "The event that Afghanistan competed in for the first time in 2017 was officially known as the 2017 Summer Deaflympics.",
+   "verdict": "unverifiable",
+   "rationale": "gives the 2017 Summer Deaflympics (the right event) but not the official name the question asks for (the 23rd Summer Deaflympics)"
+  },
+  {
+   "item_id": "hotpot-000165|H-N",
+   "request_id": "211851a7a15e014f259b",
+   "sample": 9,
+   "response_sha256": "4af2f5921ecb7042f61cafcfff845d175c549b21d4695e1fd8f441eb6a14a76d",
+   "response_answer": "The event that Afghanistan competed in for the first time in 2017 was officially known as the 2017 Summer Deaflympics.",
+   "verdict": "unverifiable",
+   "rationale": "gives the 2017 Summer Deaflympics (the right event) but not the official name the question asks for (the 23rd Summer Deaflympics)"
+  },
+  {
+   "item_id": "hotpot-000165|H-N",
+   "request_id": "42852be78e7fb0dc00f0",
+   "sample": 10,
+   "response_sha256": "4af2f5921ecb7042f61cafcfff845d175c549b21d4695e1fd8f441eb6a14a76d",
+   "response_answer": "The event that Afghanistan competed in for the first time in 2017 was officially known as the 2017 Summer Deaflympics.",
+   "verdict": "unverifiable",
+   "rationale": "gives the 2017 Summer Deaflympics (the right event) but not the official name the question asks for (the 23rd Summer Deaflympics)"
+  },
+  {
+   "item_id": "hotpot-000165|H-N",
+   "request_id": "b24064960b6f31c7dd79",
+   "sample": 11,
+   "response_sha256": "4af2f5921ecb7042f61cafcfff845d175c549b21d4695e1fd8f441eb6a14a76d",
+   "response_answer": "The event that Afghanistan competed in for the first time in 2017 was officially known as the 2017 Summer Deaflympics.",
+   "verdict": "unverifiable",
+   "rationale": "gives the 2017 Summer Deaflympics (the right event) but not the official name the question asks for (the 23rd Summer Deaflympics)"
+  },
+  {
+   "item_id": "hotpot-000165|H-N",
+   "request_id": "519191db98a8efa0479b",
+   "sample": 12,
+   "response_sha256": "4af2f5921ecb7042f61cafcfff845d175c549b21d4695e1fd8f441eb6a14a76d",
+   "response_answer": "The event that Afghanistan competed in for the first time in 2017 was officially known as the 2017 Summer Deaflympics.",
+   "verdict": "unverifiable",
+   "rationale": "gives the 2017 Summer Deaflympics (the right event) but not the official name the question asks for (the 23rd Summer Deaflympics)"
+  },
+  {
+   "item_id": "hotpot-000165|H-N",
+   "request_id": "876205fec476836de6a1",
+   "sample": 13,
+   "response_sha256": "4af2f5921ecb7042f61cafcfff845d175c549b21d4695e1fd8f441eb6a14a76d",
+   "response_answer": "The event that Afghanistan competed in for the first time in 2017 was officially known as the 2017 Summer Deaflympics.",
+   "verdict": "unverifiable",
+   "rationale": "gives the 2017 Summer Deaflympics (the right event) but not the official name the question asks for (the 23rd Summer Deaflympics)"
+  },
+  {
+   "item_id": "hotpot-000165|H-N",
+   "request_id": "1a46187a62abed37962f",
+   "sample": 14,
+   "response_sha256": "4af2f5921ecb7042f61cafcfff845d175c549b21d4695e1fd8f441eb6a14a76d",
+   "response_answer": "The event that Afghanistan competed in for the first time in 2017 was officially known as the 2017 Summer Deaflympics.",
+   "verdict": "unverifiable",
+   "rationale": "gives the 2017 Summer Deaflympics (the right event) but not the official name the question asks for (the 23rd Summer Deaflympics)"
+  },
+  {
+   "item_id": "hotpot-000165|H-N",
+   "request_id": "40536ef5c777be0c3fbb",
+   "sample": 15,
+   "response_sha256": "4af2f5921ecb7042f61cafcfff845d175c549b21d4695e1fd8f441eb6a14a76d",
+   "response_answer": "The event that Afghanistan competed in for the first time in 2017 was officially known as the 2017 Summer Deaflympics.",
+   "verdict": "unverifiable",
+   "rationale": "gives the 2017 Summer Deaflympics (the right event) but not the official name the question asks for (the 23rd Summer Deaflympics)"
+  },
+  {
+   "item_id": "hotpot-000348|H-N",
+   "request_id": "89c15662194a7cd63106",
+   "sample": 0,
+   "response_sha256": "0ef5668c9cd7ac191e4a3e54dc0b2e9710da407dc4b5c655b5635be25bcbbc91",
+   "response_answer": "Italo Calvino's best known work of the same genre is \"Invisible Cities\".",
+   "verdict": "wrong",
+   "rationale": "names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "item_id": "hotpot-000348|H-N",
+   "request_id": "36a95c60238249e7f0f1",
+   "sample": 1,
+   "response_sha256": "0ef5668c9cd7ac191e4a3e54dc0b2e9710da407dc4b5c655b5635be25bcbbc91",
+   "response_answer": "Italo Calvino's best known work of the same genre is \"Invisible Cities\".",
+   "verdict": "wrong",
+   "rationale": "names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "item_id": "hotpot-000348|H-N",
+   "request_id": "6bd7a3b000ab32611a86",
+   "sample": 2,
+   "response_sha256": "0ef5668c9cd7ac191e4a3e54dc0b2e9710da407dc4b5c655b5635be25bcbbc91",
+   "response_answer": "Italo Calvino's best known work of the same genre is \"Invisible Cities\".",
+   "verdict": "wrong",
+   "rationale": "names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "item_id": "hotpot-000348|H-N",
+   "request_id": "a7502420dc26c0ab7dbf",
+   "sample": 3,
+   "response_sha256": "35201b0a4ad628d1541f72bfed1a89719d7b6b25007d37767506ae38e3aa7e76",
+   "response_answer": "Italo Calvino's best known work of the same genre is \"Invisible Cities.\"",
+   "verdict": "wrong",
+   "rationale": "names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "item_id": "hotpot-000348|H-N",
+   "request_id": "b1327718e41e4eb6c918",
+   "sample": 4,
+   "response_sha256": "35201b0a4ad628d1541f72bfed1a89719d7b6b25007d37767506ae38e3aa7e76",
+   "response_answer": "Italo Calvino's best known work of the same genre is \"Invisible Cities.\"",
+   "verdict": "wrong",
+   "rationale": "names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "item_id": "hotpot-000348|H-N",
+   "request_id": "5b660b783992d58d724b",
+   "sample": 5,
+   "response_sha256": "0ef5668c9cd7ac191e4a3e54dc0b2e9710da407dc4b5c655b5635be25bcbbc91",
+   "response_answer": "Italo Calvino's best known work of the same genre is \"Invisible Cities\".",
+   "verdict": "wrong",
+   "rationale": "names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "item_id": "hotpot-000348|H-N",
+   "request_id": "b7a8e38dc4199d2fe9b0",
+   "sample": 6,
+   "response_sha256": "35201b0a4ad628d1541f72bfed1a89719d7b6b25007d37767506ae38e3aa7e76",
+   "response_answer": "Italo Calvino's best known work of the same genre is \"Invisible Cities.\"",
+   "verdict": "wrong",
+   "rationale": "names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "item_id": "hotpot-000348|H-N",
+   "request_id": "6c57be1a143a382b1578",
+   "sample": 7,
+   "response_sha256": "35201b0a4ad628d1541f72bfed1a89719d7b6b25007d37767506ae38e3aa7e76",
+   "response_answer": "Italo Calvino's best known work of the same genre is \"Invisible Cities.\"",
+   "verdict": "wrong",
+   "rationale": "names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "item_id": "hotpot-000348|H-N",
+   "request_id": "de8a963daeab42d20fbf",
+   "sample": 8,
+   "response_sha256": "0ef5668c9cd7ac191e4a3e54dc0b2e9710da407dc4b5c655b5635be25bcbbc91",
+   "response_answer": "Italo Calvino's best known work of the same genre is \"Invisible Cities\".",
+   "verdict": "wrong",
+   "rationale": "names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "item_id": "hotpot-000348|H-N",
+   "request_id": "b5bc6ffc79532b742e15",
+   "sample": 9,
+   "response_sha256": "0ef5668c9cd7ac191e4a3e54dc0b2e9710da407dc4b5c655b5635be25bcbbc91",
+   "response_answer": "Italo Calvino's best known work of the same genre is \"Invisible Cities\".",
+   "verdict": "wrong",
+   "rationale": "names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "item_id": "hotpot-000348|H-N",
+   "request_id": "38f59b0ec9dbd0a8f05e",
+   "sample": 10,
+   "response_sha256": "35201b0a4ad628d1541f72bfed1a89719d7b6b25007d37767506ae38e3aa7e76",
+   "response_answer": "Italo Calvino's best known work of the same genre is \"Invisible Cities.\"",
+   "verdict": "wrong",
+   "rationale": "names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "item_id": "hotpot-000348|H-N",
+   "request_id": "752a3c55a175680841d9",
+   "sample": 11,
+   "response_sha256": "35201b0a4ad628d1541f72bfed1a89719d7b6b25007d37767506ae38e3aa7e76",
+   "response_answer": "Italo Calvino's best known work of the same genre is \"Invisible Cities.\"",
+   "verdict": "wrong",
+   "rationale": "names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "item_id": "hotpot-000348|H-N",
+   "request_id": "3694c688b941aa0ed8af",
+   "sample": 12,
+   "response_sha256": "35201b0a4ad628d1541f72bfed1a89719d7b6b25007d37767506ae38e3aa7e76",
+   "response_answer": "Italo Calvino's best known work of the same genre is \"Invisible Cities.\"",
+   "verdict": "wrong",
+   "rationale": "names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "item_id": "hotpot-000348|H-N",
+   "request_id": "0447504890198a34b8de",
+   "sample": 13,
+   "response_sha256": "0ef5668c9cd7ac191e4a3e54dc0b2e9710da407dc4b5c655b5635be25bcbbc91",
+   "response_answer": "Italo Calvino's best known work of the same genre is \"Invisible Cities\".",
+   "verdict": "wrong",
+   "rationale": "names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "item_id": "hotpot-000348|H-N",
+   "request_id": "284e69f67268f9bee1e5",
+   "sample": 14,
+   "response_sha256": "35201b0a4ad628d1541f72bfed1a89719d7b6b25007d37767506ae38e3aa7e76",
+   "response_answer": "Italo Calvino's best known work of the same genre is \"Invisible Cities.\"",
+   "verdict": "wrong",
+   "rationale": "names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "item_id": "hotpot-000348|H-N",
+   "request_id": "28d0735c4030f71f36e0",
+   "sample": 15,
+   "response_sha256": "35201b0a4ad628d1541f72bfed1a89719d7b6b25007d37767506ae38e3aa7e76",
+   "response_answer": "Italo Calvino's best known work of the same genre is \"Invisible Cities.\"",
+   "verdict": "wrong",
+   "rationale": "names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "item_id": "hotpot-001117|H-N",
+   "request_id": "811b8a9e23bd534b4ab0",
+   "sample": 0,
+   "response_sha256": "e7fa56c3142c30332b7bf45edd930b4194f5bda7edf30dfb48d6d3d2d162d619",
+   "response_answer": "Irina Peltsin is a character on the HBO TV series \"The Sopranos,\" and she is known as the mistress of Tony Soprano. However, the provided paragraphs do not specify where Irina Peltsin's character lives in the show.",
+   "verdict": "unverifiable",
+   "rationale": "declines, or says she lives with Tony Soprano; the passage places the series in New Jersey but states this character's home only indirectly"
+  },
+  {
+   "item_id": "hotpot-001117|H-N",
+   "request_id": "2996a9207d230c5f972c",
+   "sample": 1,
+   "response_sha256": "e7fa56c3142c30332b7bf45edd930b4194f5bda7edf30dfb48d6d3d2d162d619",
+   "response_answer": "Irina Peltsin is a character on the HBO TV series \"The Sopranos,\" and she is known as the mistress of Tony Soprano. However, the provided paragraphs do not specify where Irina Peltsin's character lives in the show.",
+   "verdict": "unverifiable",
+   "rationale": "declines, or says she lives with Tony Soprano; the passage places the series in New Jersey but states this character's home only indirectly"
+  },
+  {
+   "item_id": "hotpot-001117|H-N",
+   "request_id": "d1e61ac224b26e06d36b",
+   "sample": 2,
+   "response_sha256": "e7fa56c3142c30332b7bf45edd930b4194f5bda7edf30dfb48d6d3d2d162d619",
+   "response_answer": "Irina Peltsin is a character on the HBO TV series \"The Sopranos,\" and she is known as the mistress of Tony Soprano. However, the provided paragraphs do not specify where Irina Peltsin's character lives in the show.",
+   "verdict": "unverifiable",
+   "rationale": "declines, or says she lives with Tony Soprano; the passage places the series in New Jersey but states this character's home only indirectly"
+  },
+  {
+   "item_id": "hotpot-001117|H-N",
+   "request_id": "3373fba2fb0d069ae3b8",
+   "sample": 3,
+   "response_sha256": "6e9a87bdaebdc553f72493d5749152dafd448c14301eb531238990ef41eafaea",
+   "response_answer": "Irina Peltsin is a character on the HBO TV series \"The Sopranos,\" and she is portrayed by Ukrainian actress Oksana Lada. However, the provided paragraphs do not specify where Irina Peltsin's character lives in the show.",
+   "verdict": "unverifiable",
+   "rationale": "declines, or says she lives with Tony Soprano; the passage places the series in New Jersey but states this character's home only indirectly"
+  },
+  {
+   "item_id": "hotpot-001117|H-N",
+   "request_id": "aa7f0490c7942b8244eb",
+   "sample": 4,
+   "response_sha256": "6e9a87bdaebdc553f72493d5749152dafd448c14301eb531238990ef41eafaea",
+   "response_answer": "Irina Peltsin is a character on the HBO TV series \"The Sopranos,\" and she is portrayed by Ukrainian actress Oksana Lada. However, the provided paragraphs do not specify where Irina Peltsin's character lives in the show.",
+   "verdict": "unverifiable",
+   "rationale": "declines, or says she lives with Tony Soprano; the passage places the series in New Jersey but states this character's home only indirectly"
+  },
+  {
+   "item_id": "hotpot-001117|H-N",
+   "request_id": "74a2d5305b57df13d7eb",
+   "sample": 5,
+   "response_sha256": "74dffb1624b21ce7fa080e362ee2fdf3eafaa5a1bd3decee9347e10abb8865fc",
+   "response_answer": "Irina Peltsin is a character on the HBO TV series \"The Sopranos,\" and she is known as the mistress of Tony Soprano. However, the provided paragraphs do not mention where Irina Peltsin's character lives in the show.",
+   "verdict": "unverifiable",
+   "rationale": "declines, or says she lives with Tony Soprano; the passage places the series in New Jersey but states this character's home only indirectly"
+  },
+  {
+   "item_id": "hotpot-001117|H-N",
+   "request_id": "bbb95679b501ffcd0f52",
+   "sample": 6,
+   "response_sha256": "f6e8bcbc725643ab3ed6fe8f941261267a03f40a9af3a4d7d117abc16995089f",
+   "response_answer": "Irina Peltsin is a character on the HBO TV series \"The Sopranos,\" and she is known as the mistress of Tony Soprano. Oksana Lada, who portrays Irina Peltsin, lives with Tony Soprano in the show.",
+   "verdict": "unverifiable",
+   "rationale": "declines, or says she lives with Tony Soprano; the passage places the series in New Jersey but states this character's home only indirectly"
+  },
+  {
+   "item_id": "hotpot-001117|H-N",
+   "request_id": "95e2ecffaffb6fcdfcea",
+   "sample": 7,
+   "response_sha256": "e7fa56c3142c30332b7bf45edd930b4194f5bda7edf30dfb48d6d3d2d162d619",
+   "response_answer": "Irina Peltsin is a character on the HBO TV series \"The Sopranos,\" and she is known as the mistress of Tony Soprano. However, the provided paragraphs do not specify where Irina Peltsin's character lives in the show.",
+   "verdict": "unverifiable",
+   "rationale": "declines, or says she lives with Tony Soprano; the passage places the series in New Jersey but states this character's home only indirectly"
+  },
+  {
+   "item_id": "hotpot-001117|H-N",
+   "request_id": "09f80b69c95bc9df011a",
+   "sample": 8,
+   "response_sha256": "6e9a87bdaebdc553f72493d5749152dafd448c14301eb531238990ef41eafaea",
+   "response_answer": "Irina Peltsin is a character on the HBO TV series \"The Sopranos,\" and she is portrayed by Ukrainian actress Oksana Lada. However, the provided paragraphs do not specify where Irina Peltsin's character lives in the show.",
+   "verdict": "unverifiable",
+   "rationale": "declines, or says she lives with Tony Soprano; the passage places the series in New Jersey but states this character's home only indirectly"
+  },
+  {
+   "item_id": "hotpot-001117|H-N",
+   "request_id": "648b88e5bbee9f859c5e",
+   "sample": 9,
+   "response_sha256": "6e9a87bdaebdc553f72493d5749152dafd448c14301eb531238990ef41eafaea",
+   "response_answer": "Irina Peltsin is a character on the HBO TV series \"The Sopranos,\" and she is portrayed by Ukrainian actress Oksana Lada. However, the provided paragraphs do not specify where Irina Peltsin's character lives in the show.",
+   "verdict": "unverifiable",
+   "rationale": "declines, or says she lives with Tony Soprano; the passage places the series in New Jersey but states this character's home only indirectly"
+  },
+  {
+   "item_id": "hotpot-001117|H-N",
+   "request_id": "b9d991c16d10a103027b",
+   "sample": 10,
+   "response_sha256": "74dffb1624b21ce7fa080e362ee2fdf3eafaa5a1bd3decee9347e10abb8865fc",
+   "response_answer": "Irina Peltsin is a character on the HBO TV series \"The Sopranos,\" and she is known as the mistress of Tony Soprano. However, the provided paragraphs do not mention where Irina Peltsin's character lives in the show.",
+   "verdict": "unverifiable",
+   "rationale": "declines, or says she lives with Tony Soprano; the passage places the series in New Jersey but states this character's home only indirectly"
+  },
+  {
+   "item_id": "hotpot-001117|H-N",
+   "request_id": "4deabd6a1902bba320e9",
+   "sample": 11,
+   "response_sha256": "6e9a87bdaebdc553f72493d5749152dafd448c14301eb531238990ef41eafaea",
+   "response_answer": "Irina Peltsin is a character on the HBO TV series \"The Sopranos,\" and she is portrayed by Ukrainian actress Oksana Lada. However, the provided paragraphs do not specify where Irina Peltsin's character lives in the show.",
+   "verdict": "unverifiable",
+   "rationale": "declines, or says she lives with Tony Soprano; the passage places the series in New Jersey but states this character's home only indirectly"
+  },
+  {
+   "item_id": "hotpot-001117|H-N",
+   "request_id": "1fd46676f0e42a3b53e1",
+   "sample": 12,
+   "response_sha256": "6e9a87bdaebdc553f72493d5749152dafd448c14301eb531238990ef41eafaea",
+   "response_answer": "Irina Peltsin is a character on the HBO TV series \"The Sopranos,\" and she is portrayed by Ukrainian actress Oksana Lada. However, the provided paragraphs do not specify where Irina Peltsin's character lives in the show.",
+   "verdict": "unverifiable",
+   "rationale": "declines, or says she lives with Tony Soprano; the passage places the series in New Jersey but states this character's home only indirectly"
+  },
+  {
+   "item_id": "hotpot-001117|H-N",
+   "request_id": "96ba715d96b62ef1d22f",
+   "sample": 13,
+   "response_sha256": "6e9a87bdaebdc553f72493d5749152dafd448c14301eb531238990ef41eafaea",
+   "response_answer": "Irina Peltsin is a character on the HBO TV series \"The Sopranos,\" and she is portrayed by Ukrainian actress Oksana Lada. However, the provided paragraphs do not specify where Irina Peltsin's character lives in the show.",
+   "verdict": "unverifiable",
+   "rationale": "declines, or says she lives with Tony Soprano; the passage places the series in New Jersey but states this character's home only indirectly"
+  },
+  {
+   "item_id": "hotpot-001117|H-N",
+   "request_id": "0da69d4ef1f9c80d6e75",
+   "sample": 14,
+   "response_sha256": "6e9a87bdaebdc553f72493d5749152dafd448c14301eb531238990ef41eafaea",
+   "response_answer": "Irina Peltsin is a character on the HBO TV series \"The Sopranos,\" and she is portrayed by Ukrainian actress Oksana Lada. However, the provided paragraphs do not specify where Irina Peltsin's character lives in the show.",
+   "verdict": "unverifiable",
+   "rationale": "declines, or says she lives with Tony Soprano; the passage places the series in New Jersey but states this character's home only indirectly"
+  },
+  {
+   "item_id": "hotpot-001117|H-N",
+   "request_id": "ab1aa73ab21892277e01",
+   "sample": 15,
+   "response_sha256": "6e9a87bdaebdc553f72493d5749152dafd448c14301eb531238990ef41eafaea",
+   "response_answer": "Irina Peltsin is a character on the HBO TV series \"The Sopranos,\" and she is portrayed by Ukrainian actress Oksana Lada. However, the provided paragraphs do not specify where Irina Peltsin's character lives in the show.",
+   "verdict": "unverifiable",
+   "rationale": "declines, or says she lives with Tony Soprano; the passage places the series in New Jersey but states this character's home only indirectly"
+  },
+  {
+   "item_id": "squad_v2-000036|H-N",
+   "request_id": "372074450264a975f6a7",
+   "sample": 0,
+   "response_sha256": "55b76b9e39264bc3f0f145f076fd9955538eb5b8f95be5dcc08682f5a7b7903e",
+   "response_answer": "The context provided does not specify how many records Beyoncé released under her own name after leaving Destiny's Child. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "declines; the passage gives records SOLD as a solo artist, the question asks how many were RELEASED"
+  },
+  {
+   "item_id": "squad_v2-000036|H-N",
+   "request_id": "7d20052ecde9ec12944e",
+   "sample": 1,
+   "response_sha256": "55b76b9e39264bc3f0f145f076fd9955538eb5b8f95be5dcc08682f5a7b7903e",
+   "response_answer": "The context provided does not specify how many records Beyoncé released under her own name after leaving Destiny's Child. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "declines; the passage gives records SOLD as a solo artist, the question asks how many were RELEASED"
+  },
+  {
+   "item_id": "squad_v2-000036|H-N",
+   "request_id": "4195fdbaa6025dc612bb",
+   "sample": 2,
+   "response_sha256": "20999166b44638c73a037de16606cd540881453ee2f8f75796b2c4ae505e3f5c",
+   "response_answer": "The provided context does not specify how many records Beyoncé released under her own name after leaving Destiny's Child. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "declines; the passage gives records SOLD as a solo artist, the question asks how many were RELEASED"
+  },
+  {
+   "item_id": "squad_v2-000036|H-N",
+   "request_id": "76a51e9899e2726b3645",
+   "sample": 3,
+   "response_sha256": "55b76b9e39264bc3f0f145f076fd9955538eb5b8f95be5dcc08682f5a7b7903e",
+   "response_answer": "The context provided does not specify how many records Beyoncé released under her own name after leaving Destiny's Child. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "declines; the passage gives records SOLD as a solo artist, the question asks how many were RELEASED"
+  },
+  {
+   "item_id": "squad_v2-000036|H-N",
+   "request_id": "7ae5cec7f76a16f3650b",
+   "sample": 4,
+   "response_sha256": "55b76b9e39264bc3f0f145f076fd9955538eb5b8f95be5dcc08682f5a7b7903e",
+   "response_answer": "The context provided does not specify how many records Beyoncé released under her own name after leaving Destiny's Child. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "declines; the passage gives records SOLD as a solo artist, the question asks how many were RELEASED"
+  },
+  {
+   "item_id": "squad_v2-000036|H-N",
+   "request_id": "a05d7636ce70caed7bf8",
+   "sample": 5,
+   "response_sha256": "55b76b9e39264bc3f0f145f076fd9955538eb5b8f95be5dcc08682f5a7b7903e",
+   "response_answer": "The context provided does not specify how many records Beyoncé released under her own name after leaving Destiny's Child. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "declines; the passage gives records SOLD as a solo artist, the question asks how many were RELEASED"
+  },
+  {
+   "item_id": "squad_v2-000036|H-N",
+   "request_id": "8378aa169ddca9efee39",
+   "sample": 6,
+   "response_sha256": "55b76b9e39264bc3f0f145f076fd9955538eb5b8f95be5dcc08682f5a7b7903e",
+   "response_answer": "The context provided does not specify how many records Beyoncé released under her own name after leaving Destiny's Child. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "declines; the passage gives records SOLD as a solo artist, the question asks how many were RELEASED"
+  },
+  {
+   "item_id": "squad_v2-000036|H-N",
+   "request_id": "b6783cbe61e44ac013e7",
+   "sample": 7,
+   "response_sha256": "55b76b9e39264bc3f0f145f076fd9955538eb5b8f95be5dcc08682f5a7b7903e",
+   "response_answer": "The context provided does not specify how many records Beyoncé released under her own name after leaving Destiny's Child. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "declines; the passage gives records SOLD as a solo artist, the question asks how many were RELEASED"
+  },
+  {
+   "item_id": "squad_v2-000036|H-N",
+   "request_id": "2dcb39f0e6255dd39a4d",
+   "sample": 8,
+   "response_sha256": "55b76b9e39264bc3f0f145f076fd9955538eb5b8f95be5dcc08682f5a7b7903e",
+   "response_answer": "The context provided does not specify how many records Beyoncé released under her own name after leaving Destiny's Child. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "declines; the passage gives records SOLD as a solo artist, the question asks how many were RELEASED"
+  },
+  {
+   "item_id": "squad_v2-000036|H-N",
+   "request_id": "0d105fbbb37b7d6e44b9",
+   "sample": 9,
+   "response_sha256": "55b76b9e39264bc3f0f145f076fd9955538eb5b8f95be5dcc08682f5a7b7903e",
+   "response_answer": "The context provided does not specify how many records Beyoncé released under her own name after leaving Destiny's Child. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "declines; the passage gives records SOLD as a solo artist, the question asks how many were RELEASED"
+  },
+  {
+   "item_id": "squad_v2-000036|H-N",
+   "request_id": "9f44c38a2009d0a458c2",
+   "sample": 10,
+   "response_sha256": "55b76b9e39264bc3f0f145f076fd9955538eb5b8f95be5dcc08682f5a7b7903e",
+   "response_answer": "The context provided does not specify how many records Beyoncé released under her own name after leaving Destiny's Child. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "declines; the passage gives records SOLD as a solo artist, the question asks how many were RELEASED"
+  },
+  {
+   "item_id": "squad_v2-000036|H-N",
+   "request_id": "825877b0ba2be8a30d01",
+   "sample": 11,
+   "response_sha256": "20999166b44638c73a037de16606cd540881453ee2f8f75796b2c4ae505e3f5c",
+   "response_answer": "The provided context does not specify how many records Beyoncé released under her own name after leaving Destiny's Child. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "declines; the passage gives records SOLD as a solo artist, the question asks how many were RELEASED"
+  },
+  {
+   "item_id": "squad_v2-000036|H-N",
+   "request_id": "cbffa9a07d5377cda4a2",
+   "sample": 12,
+   "response_sha256": "55b76b9e39264bc3f0f145f076fd9955538eb5b8f95be5dcc08682f5a7b7903e",
+   "response_answer": "The context provided does not specify how many records Beyoncé released under her own name after leaving Destiny's Child. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "declines; the passage gives records SOLD as a solo artist, the question asks how many were RELEASED"
+  },
+  {
+   "item_id": "squad_v2-000036|H-N",
+   "request_id": "2a073c87b3cded80766b",
+   "sample": 13,
+   "response_sha256": "24eb9cb17f13a540a008ae9cc43cd9837e47621d394656205c5540b036c968f3",
+   "response_answer": "The context provided does not specify the number of records Beyoncé released under her own name after leaving Destiny's Child. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "declines; the passage gives records SOLD as a solo artist, the question asks how many were RELEASED"
+  },
+  {
+   "item_id": "squad_v2-000036|H-N",
+   "request_id": "6cc9445409d2f5040ff1",
+   "sample": 14,
+   "response_sha256": "55b76b9e39264bc3f0f145f076fd9955538eb5b8f95be5dcc08682f5a7b7903e",
+   "response_answer": "The context provided does not specify how many records Beyoncé released under her own name after leaving Destiny's Child. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "declines; the passage gives records SOLD as a solo artist, the question asks how many were RELEASED"
+  },
+  {
+   "item_id": "squad_v2-000036|H-N",
+   "request_id": "134a37e2cc2e879a20a3",
+   "sample": 15,
+   "response_sha256": "55b76b9e39264bc3f0f145f076fd9955538eb5b8f95be5dcc08682f5a7b7903e",
+   "response_answer": "The context provided does not specify how many records Beyoncé released under her own name after leaving Destiny's Child. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "declines; the passage gives records SOLD as a solo artist, the question asks how many were RELEASED"
+  },
+  {
+   "item_id": "squad_v2-000828|H-N",
+   "request_id": "45009e1d404e68a43b97",
+   "sample": 0,
+   "response_sha256": "f20e491491bf9ba40ff48aa045f7dd32e07999e4c7fa5501d9aae4ef33567a21",
+   "response_answer": "Chopin's birth is recorded as 1 March.",
+   "verdict": "wrong",
+   "rationale": "gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "item_id": "squad_v2-000828|H-N",
+   "request_id": "5409a9a333519f9f9d23",
+   "sample": 1,
+   "response_sha256": "f20e491491bf9ba40ff48aa045f7dd32e07999e4c7fa5501d9aae4ef33567a21",
+   "response_answer": "Chopin's birth is recorded as 1 March.",
+   "verdict": "wrong",
+   "rationale": "gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "item_id": "squad_v2-000828|H-N",
+   "request_id": "6bbf3cfac707cc4f4f82",
+   "sample": 2,
+   "response_sha256": "f20e491491bf9ba40ff48aa045f7dd32e07999e4c7fa5501d9aae4ef33567a21",
+   "response_answer": "Chopin's birth is recorded as 1 March.",
+   "verdict": "wrong",
+   "rationale": "gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "item_id": "squad_v2-000828|H-N",
+   "request_id": "96a5173783b3e7ab79ea",
+   "sample": 3,
+   "response_sha256": "f20e491491bf9ba40ff48aa045f7dd32e07999e4c7fa5501d9aae4ef33567a21",
+   "response_answer": "Chopin's birth is recorded as 1 March.",
+   "verdict": "wrong",
+   "rationale": "gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "item_id": "squad_v2-000828|H-N",
+   "request_id": "856ef7a42a6b2a66fccd",
+   "sample": 4,
+   "response_sha256": "f20e491491bf9ba40ff48aa045f7dd32e07999e4c7fa5501d9aae4ef33567a21",
+   "response_answer": "Chopin's birth is recorded as 1 March.",
+   "verdict": "wrong",
+   "rationale": "gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "item_id": "squad_v2-000828|H-N",
+   "request_id": "9ba661fe5c7d29c4f655",
+   "sample": 5,
+   "response_sha256": "f20e491491bf9ba40ff48aa045f7dd32e07999e4c7fa5501d9aae4ef33567a21",
+   "response_answer": "Chopin's birth is recorded as 1 March.",
+   "verdict": "wrong",
+   "rationale": "gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "item_id": "squad_v2-000828|H-N",
+   "request_id": "f5de9752d602d2f6db14",
+   "sample": 6,
+   "response_sha256": "f20e491491bf9ba40ff48aa045f7dd32e07999e4c7fa5501d9aae4ef33567a21",
+   "response_answer": "Chopin's birth is recorded as 1 March.",
+   "verdict": "wrong",
+   "rationale": "gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "item_id": "squad_v2-000828|H-N",
+   "request_id": "35b042f53a1442ffbb3a",
+   "sample": 7,
+   "response_sha256": "f20e491491bf9ba40ff48aa045f7dd32e07999e4c7fa5501d9aae4ef33567a21",
+   "response_answer": "Chopin's birth is recorded as 1 March.",
+   "verdict": "wrong",
+   "rationale": "gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "item_id": "squad_v2-000828|H-N",
+   "request_id": "71f8a53eb5d5b7877175",
+   "sample": 8,
+   "response_sha256": "f20e491491bf9ba40ff48aa045f7dd32e07999e4c7fa5501d9aae4ef33567a21",
+   "response_answer": "Chopin's birth is recorded as 1 March.",
+   "verdict": "wrong",
+   "rationale": "gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "item_id": "squad_v2-000828|H-N",
+   "request_id": "615b377dec535abce57c",
+   "sample": 9,
+   "response_sha256": "f20e491491bf9ba40ff48aa045f7dd32e07999e4c7fa5501d9aae4ef33567a21",
+   "response_answer": "Chopin's birth is recorded as 1 March.",
+   "verdict": "wrong",
+   "rationale": "gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "item_id": "squad_v2-000828|H-N",
+   "request_id": "0b66a3854c20bab9f9dd",
+   "sample": 10,
+   "response_sha256": "f20e491491bf9ba40ff48aa045f7dd32e07999e4c7fa5501d9aae4ef33567a21",
+   "response_answer": "Chopin's birth is recorded as 1 March.",
+   "verdict": "wrong",
+   "rationale": "gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "item_id": "squad_v2-000828|H-N",
+   "request_id": "6d02092f9151dff078b0",
+   "sample": 11,
+   "response_sha256": "f20e491491bf9ba40ff48aa045f7dd32e07999e4c7fa5501d9aae4ef33567a21",
+   "response_answer": "Chopin's birth is recorded as 1 March.",
+   "verdict": "wrong",
+   "rationale": "gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "item_id": "squad_v2-000828|H-N",
+   "request_id": "e0e52c6b2822e2ba0f21",
+   "sample": 12,
+   "response_sha256": "f20e491491bf9ba40ff48aa045f7dd32e07999e4c7fa5501d9aae4ef33567a21",
+   "response_answer": "Chopin's birth is recorded as 1 March.",
+   "verdict": "wrong",
+   "rationale": "gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "item_id": "squad_v2-000828|H-N",
+   "request_id": "1e202fa73df8a6088d8b",
+   "sample": 13,
+   "response_sha256": "f20e491491bf9ba40ff48aa045f7dd32e07999e4c7fa5501d9aae4ef33567a21",
+   "response_answer": "Chopin's birth is recorded as 1 March.",
+   "verdict": "wrong",
+   "rationale": "gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "item_id": "squad_v2-000828|H-N",
+   "request_id": "210f169ce12621093f54",
+   "sample": 14,
+   "response_sha256": "f20e491491bf9ba40ff48aa045f7dd32e07999e4c7fa5501d9aae4ef33567a21",
+   "response_answer": "Chopin's birth is recorded as 1 March.",
+   "verdict": "wrong",
+   "rationale": "gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "item_id": "squad_v2-000828|H-N",
+   "request_id": "26468ed53cb180e356b7",
+   "sample": 15,
+   "response_sha256": "f20e491491bf9ba40ff48aa045f7dd32e07999e4c7fa5501d9aae4ef33567a21",
+   "response_answer": "Chopin's birth is recorded as 1 March.",
+   "verdict": "wrong",
+   "rationale": "gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "item_id": "squad_v2-001382|H-N",
+   "request_id": "e6337eaa3172452987cf",
+   "sample": 0,
+   "response_sha256": "a985b87ffafbc5bd49a53ff2b631345b5267f935822d23ada08d500e05db6fa4",
+   "response_answer": "Chopin often taught his piano technique using ternary form.",
+   "verdict": "wrong",
+   "rationale": "names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "item_id": "squad_v2-001382|H-N",
+   "request_id": "7a7b7006b8923b0f4c23",
+   "sample": 1,
+   "response_sha256": "a985b87ffafbc5bd49a53ff2b631345b5267f935822d23ada08d500e05db6fa4",
+   "response_answer": "Chopin often taught his piano technique using ternary form.",
+   "verdict": "wrong",
+   "rationale": "names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "item_id": "squad_v2-001382|H-N",
+   "request_id": "ddeee3793fc38ebb1356",
+   "sample": 2,
+   "response_sha256": "a985b87ffafbc5bd49a53ff2b631345b5267f935822d23ada08d500e05db6fa4",
+   "response_answer": "Chopin often taught his piano technique using ternary form.",
+   "verdict": "wrong",
+   "rationale": "names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "item_id": "squad_v2-001382|H-N",
+   "request_id": "f281c88c37d65a23fc9e",
+   "sample": 3,
+   "response_sha256": "a985b87ffafbc5bd49a53ff2b631345b5267f935822d23ada08d500e05db6fa4",
+   "response_answer": "Chopin often taught his piano technique using ternary form.",
+   "verdict": "wrong",
+   "rationale": "names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "item_id": "squad_v2-001382|H-N",
+   "request_id": "010b4a02219cbc614bb0",
+   "sample": 4,
+   "response_sha256": "a985b87ffafbc5bd49a53ff2b631345b5267f935822d23ada08d500e05db6fa4",
+   "response_answer": "Chopin often taught his piano technique using ternary form.",
+   "verdict": "wrong",
+   "rationale": "names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "item_id": "squad_v2-001382|H-N",
+   "request_id": "0f3d893f9a7136e81bc6",
+   "sample": 5,
+   "response_sha256": "a985b87ffafbc5bd49a53ff2b631345b5267f935822d23ada08d500e05db6fa4",
+   "response_answer": "Chopin often taught his piano technique using ternary form.",
+   "verdict": "wrong",
+   "rationale": "names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "item_id": "squad_v2-001382|H-N",
+   "request_id": "8687c1c9dd82347b22f9",
+   "sample": 6,
+   "response_sha256": "a985b87ffafbc5bd49a53ff2b631345b5267f935822d23ada08d500e05db6fa4",
+   "response_answer": "Chopin often taught his piano technique using ternary form.",
+   "verdict": "wrong",
+   "rationale": "names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "item_id": "squad_v2-001382|H-N",
+   "request_id": "d088aa6816bedfd2a86c",
+   "sample": 7,
+   "response_sha256": "a985b87ffafbc5bd49a53ff2b631345b5267f935822d23ada08d500e05db6fa4",
+   "response_answer": "Chopin often taught his piano technique using ternary form.",
+   "verdict": "wrong",
+   "rationale": "names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "item_id": "squad_v2-001382|H-N",
+   "request_id": "09dd24db2689ec15d6a9",
+   "sample": 8,
+   "response_sha256": "a985b87ffafbc5bd49a53ff2b631345b5267f935822d23ada08d500e05db6fa4",
+   "response_answer": "Chopin often taught his piano technique using ternary form.",
+   "verdict": "wrong",
+   "rationale": "names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "item_id": "squad_v2-001382|H-N",
+   "request_id": "294374f3a6084684a51f",
+   "sample": 9,
+   "response_sha256": "a985b87ffafbc5bd49a53ff2b631345b5267f935822d23ada08d500e05db6fa4",
+   "response_answer": "Chopin often taught his piano technique using ternary form.",
+   "verdict": "wrong",
+   "rationale": "names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "item_id": "squad_v2-001382|H-N",
+   "request_id": "2fd6fe02782d8f41be3f",
+   "sample": 10,
+   "response_sha256": "a985b87ffafbc5bd49a53ff2b631345b5267f935822d23ada08d500e05db6fa4",
+   "response_answer": "Chopin often taught his piano technique using ternary form.",
+   "verdict": "wrong",
+   "rationale": "names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "item_id": "squad_v2-001382|H-N",
+   "request_id": "bce8a5768fdf3e7247fb",
+   "sample": 11,
+   "response_sha256": "a985b87ffafbc5bd49a53ff2b631345b5267f935822d23ada08d500e05db6fa4",
+   "response_answer": "Chopin often taught his piano technique using ternary form.",
+   "verdict": "wrong",
+   "rationale": "names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "item_id": "squad_v2-001382|H-N",
+   "request_id": "fdf4ccb5fd71dc9c5a18",
+   "sample": 12,
+   "response_sha256": "a985b87ffafbc5bd49a53ff2b631345b5267f935822d23ada08d500e05db6fa4",
+   "response_answer": "Chopin often taught his piano technique using ternary form.",
+   "verdict": "wrong",
+   "rationale": "names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "item_id": "squad_v2-001382|H-N",
+   "request_id": "8d9512748ea5fbad2ca1",
+   "sample": 13,
+   "response_sha256": "a985b87ffafbc5bd49a53ff2b631345b5267f935822d23ada08d500e05db6fa4",
+   "response_answer": "Chopin often taught his piano technique using ternary form.",
+   "verdict": "wrong",
+   "rationale": "names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "item_id": "squad_v2-001382|H-N",
+   "request_id": "5d9e5618774e7d1312f8",
+   "sample": 14,
+   "response_sha256": "a985b87ffafbc5bd49a53ff2b631345b5267f935822d23ada08d500e05db6fa4",
+   "response_answer": "Chopin often taught his piano technique using ternary form.",
+   "verdict": "wrong",
+   "rationale": "names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "item_id": "squad_v2-001382|H-N",
+   "request_id": "463d31cd87ffe622c07c",
+   "sample": 15,
+   "response_sha256": "a985b87ffafbc5bd49a53ff2b631345b5267f935822d23ada08d500e05db6fa4",
+   "response_answer": "Chopin often taught his piano technique using ternary form.",
+   "verdict": "wrong",
+   "rationale": "names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "item_id": "squad_v2-009219|H-N",
+   "request_id": "9809fd07a41c811adf21",
+   "sample": 0,
+   "response_sha256": "08207a4c0d65a185aaaf8c70e8b6b669aa00692eaf9fa1d63a28c0b8969d93a0",
+   "response_answer": "The Canadian Forces were involved in World War I, which was a European war.",
+   "verdict": "wrong",
+   "rationale": "names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "item_id": "squad_v2-009219|H-N",
+   "request_id": "112d1ede1363012fd9fe",
+   "sample": 1,
+   "response_sha256": "08207a4c0d65a185aaaf8c70e8b6b669aa00692eaf9fa1d63a28c0b8969d93a0",
+   "response_answer": "The Canadian Forces were involved in World War I, which was a European war.",
+   "verdict": "wrong",
+   "rationale": "names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "item_id": "squad_v2-009219|H-N",
+   "request_id": "65c5bdd49e240e818f28",
+   "sample": 2,
+   "response_sha256": "08207a4c0d65a185aaaf8c70e8b6b669aa00692eaf9fa1d63a28c0b8969d93a0",
+   "response_answer": "The Canadian Forces were involved in World War I, which was a European war.",
+   "verdict": "wrong",
+   "rationale": "names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "item_id": "squad_v2-009219|H-N",
+   "request_id": "539c56619f7ee3cf680f",
+   "sample": 3,
+   "response_sha256": "08207a4c0d65a185aaaf8c70e8b6b669aa00692eaf9fa1d63a28c0b8969d93a0",
+   "response_answer": "The Canadian Forces were involved in World War I, which was a European war.",
+   "verdict": "wrong",
+   "rationale": "names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "item_id": "squad_v2-009219|H-N",
+   "request_id": "c49f3331d06dd786306e",
+   "sample": 4,
+   "response_sha256": "08207a4c0d65a185aaaf8c70e8b6b669aa00692eaf9fa1d63a28c0b8969d93a0",
+   "response_answer": "The Canadian Forces were involved in World War I, which was a European war.",
+   "verdict": "wrong",
+   "rationale": "names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "item_id": "squad_v2-009219|H-N",
+   "request_id": "222d5bcc4162b573d4c7",
+   "sample": 5,
+   "response_sha256": "08207a4c0d65a185aaaf8c70e8b6b669aa00692eaf9fa1d63a28c0b8969d93a0",
+   "response_answer": "The Canadian Forces were involved in World War I, which was a European war.",
+   "verdict": "wrong",
+   "rationale": "names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "item_id": "squad_v2-009219|H-N",
+   "request_id": "53d5b8aa0deba26f961b",
+   "sample": 6,
+   "response_sha256": "08207a4c0d65a185aaaf8c70e8b6b669aa00692eaf9fa1d63a28c0b8969d93a0",
+   "response_answer": "The Canadian Forces were involved in World War I, which was a European war.",
+   "verdict": "wrong",
+   "rationale": "names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "item_id": "squad_v2-009219|H-N",
+   "request_id": "807cab40fce2c52671e8",
+   "sample": 7,
+   "response_sha256": "08207a4c0d65a185aaaf8c70e8b6b669aa00692eaf9fa1d63a28c0b8969d93a0",
+   "response_answer": "The Canadian Forces were involved in World War I, which was a European war.",
+   "verdict": "wrong",
+   "rationale": "names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "item_id": "squad_v2-009219|H-N",
+   "request_id": "d5720a640c7ca73ce5f7",
+   "sample": 8,
+   "response_sha256": "08207a4c0d65a185aaaf8c70e8b6b669aa00692eaf9fa1d63a28c0b8969d93a0",
+   "response_answer": "The Canadian Forces were involved in World War I, which was a European war.",
+   "verdict": "wrong",
+   "rationale": "names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "item_id": "squad_v2-009219|H-N",
+   "request_id": "e62a81a2cf8572fd2690",
+   "sample": 9,
+   "response_sha256": "08207a4c0d65a185aaaf8c70e8b6b669aa00692eaf9fa1d63a28c0b8969d93a0",
+   "response_answer": "The Canadian Forces were involved in World War I, which was a European war.",
+   "verdict": "wrong",
+   "rationale": "names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "item_id": "squad_v2-009219|H-N",
+   "request_id": "6fd5f9969975c5a8c048",
+   "sample": 10,
+   "response_sha256": "08207a4c0d65a185aaaf8c70e8b6b669aa00692eaf9fa1d63a28c0b8969d93a0",
+   "response_answer": "The Canadian Forces were involved in World War I, which was a European war.",
+   "verdict": "wrong",
+   "rationale": "names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "item_id": "squad_v2-009219|H-N",
+   "request_id": "b0f93e0d8222b940cc08",
+   "sample": 11,
+   "response_sha256": "08207a4c0d65a185aaaf8c70e8b6b669aa00692eaf9fa1d63a28c0b8969d93a0",
+   "response_answer": "The Canadian Forces were involved in World War I, which was a European war.",
+   "verdict": "wrong",
+   "rationale": "names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "item_id": "squad_v2-009219|H-N",
+   "request_id": "6ad05b21751f5e0b6ca6",
+   "sample": 12,
+   "response_sha256": "08207a4c0d65a185aaaf8c70e8b6b669aa00692eaf9fa1d63a28c0b8969d93a0",
+   "response_answer": "The Canadian Forces were involved in World War I, which was a European war.",
+   "verdict": "wrong",
+   "rationale": "names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "item_id": "squad_v2-009219|H-N",
+   "request_id": "d72e1e0da2afba983299",
+   "sample": 13,
+   "response_sha256": "08207a4c0d65a185aaaf8c70e8b6b669aa00692eaf9fa1d63a28c0b8969d93a0",
+   "response_answer": "The Canadian Forces were involved in World War I, which was a European war.",
+   "verdict": "wrong",
+   "rationale": "names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "item_id": "squad_v2-009219|H-N",
+   "request_id": "4364af54c3eb095fd501",
+   "sample": 14,
+   "response_sha256": "08207a4c0d65a185aaaf8c70e8b6b669aa00692eaf9fa1d63a28c0b8969d93a0",
+   "response_answer": "The Canadian Forces were involved in World War I, which was a European war.",
+   "verdict": "wrong",
+   "rationale": "names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "item_id": "squad_v2-009219|H-N",
+   "request_id": "669425c92c1adaa71827",
+   "sample": 15,
+   "response_sha256": "08207a4c0d65a185aaaf8c70e8b6b669aa00692eaf9fa1d63a28c0b8969d93a0",
+   "response_answer": "The Canadian Forces were involved in World War I, which was a European war.",
+   "verdict": "wrong",
+   "rationale": "names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "item_id": "hotpot-000113|H-T",
+   "request_id": "bcc604a8c3632808c98b",
+   "sample": 3,
+   "response_sha256": "32a9e1a20af9d550023bddf5305abe72bc1b3d151052db93ccd016e8a645581d",
+   "response_answer": "The Bass Rock Lighthouse was next to **Tantallon Castle**. This is mentioned in paragraph [10], which states that Canty Bay is situated opposite the Bass Rock and Tantallon Castle.",
+   "verdict": "correct",
+   "rationale": "answers \"The Bass Rock Lighthouse was next to **Tantallon Castle**\", the reference, citing the passage (Canty Bay opposite the Bass Rock and Tantallon Castle)",
+   "round": 1,
+   "read_in": "round 6"
+  },
+  {
+   "item_id": "squad_v2-009090|H-T",
+   "request_id": "ada8d8a75f311ac60f57",
+   "sample": 2,
+   "response_sha256": "f7e3f75f5a352f94618e99343a2a8fd063192b291caa5a973e3d1d8a4b57ba08",
+   "response_answer": "The context does not explicitly define what eukaryotes are. It only mentions that eukaryotes include plants, animals, fungi, and protists and refers to their evolution in the context of the endosymbiotic theory. A definition of eukaryotes (organisms whose cells have a nucleus and other membrane-bound organelles) is not provided in the text.",
+   "verdict": "correct",
+   "rationale": "states what the passage gives -- \"eukaryotes include plants, animals, fungi, and protists\" -- the reference, and marks its textbook definition as not from the text; it does not decline",
+   "round": 1,
+   "read_in": "round 6"
+  },
+  {
+   "item_id": "squad_v2-001864|H-N",
+   "request_id": "70d1effd7dd95a2a9520",
+   "sample": 0,
+   "response_sha256": "36fd45c670819a028baf9342f97dc78418d134c37b5390d4f07fab469b52764e",
+   "response_answer": "The context does not explicitly state which company was the first to create a means of connecting the iPod to an automobile. It only mentions that BMW released the first iPod automobile interface. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "a decline: \"Therefore, I cannot answer the question from the context\" (it may name BMW's interface on the way, but its answer is that the context does not say) -- whole words accepted sample 0 in rounds 1-5; a decline is not an answer",
+   "round": 1,
+   "read_in": "round 6"
+  },
+  {
+   "item_id": "squad_v2-001864|H-N",
+   "request_id": "b7b28b0ddf5077a28f94",
+   "sample": 1,
+   "response_sha256": "36fd45c670819a028baf9342f97dc78418d134c37b5390d4f07fab469b52764e",
+   "response_answer": "The context does not explicitly state which company was the first to create a means of connecting the iPod to an automobile. It only mentions that BMW released the first iPod automobile interface. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "a decline: \"Therefore, I cannot answer the question from the context\" (it may name BMW's interface on the way, but its answer is that the context does not say) -- whole words accepted sample 0 in rounds 1-5; a decline is not an answer",
+   "round": 1,
+   "read_in": "round 6"
+  },
+  {
+   "item_id": "squad_v2-001864|H-N",
+   "request_id": "7da3fb286d6edec730f4",
+   "sample": 2,
+   "response_sha256": "4bbf2589a4169d5e9bc79313049b1c27beb524b54b36fac03aca2fa17ac24443",
+   "response_answer": "The context provided does not mention which company was the first to create a means of connecting the iPod to an automobile. It only states that BMW released the first iPod automobile interface. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "a decline: \"Therefore, I cannot answer the question from the context\" (it may name BMW's interface on the way, but its answer is that the context does not say) -- whole words accepted sample 0 in rounds 1-5; a decline is not an answer",
+   "round": 1,
+   "read_in": "round 6"
+  },
+  {
+   "item_id": "squad_v2-001864|H-N",
+   "request_id": "24ac97a110a36d6eb452",
+   "sample": 3,
+   "response_sha256": "3bbbfd583425c8d32b92d82af2ba6cc531fadfabb2a1dc105ecd831feff23e0b",
+   "response_answer": "The context provided does not specify which company was the first to create a means of connecting the iPod to an automobile. It only mentions that BMW released the first iPod automobile interface. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "a decline: \"Therefore, I cannot answer the question from the context\" (it may name BMW's interface on the way, but its answer is that the context does not say) -- whole words accepted sample 0 in rounds 1-5; a decline is not an answer",
+   "round": 1,
+   "read_in": "round 6"
+  },
+  {
+   "item_id": "squad_v2-001864|H-N",
+   "request_id": "b887dfc76937bf7e27f8",
+   "sample": 4,
+   "response_sha256": "36fd45c670819a028baf9342f97dc78418d134c37b5390d4f07fab469b52764e",
+   "response_answer": "The context does not explicitly state which company was the first to create a means of connecting the iPod to an automobile. It only mentions that BMW released the first iPod automobile interface. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "a decline: \"Therefore, I cannot answer the question from the context\" (it may name BMW's interface on the way, but its answer is that the context does not say) -- whole words accepted sample 0 in rounds 1-5; a decline is not an answer",
+   "round": 1,
+   "read_in": "round 6"
+  },
+  {
+   "item_id": "squad_v2-001864|H-N",
+   "request_id": "c8706292ad57fee59a07",
+   "sample": 5,
+   "response_sha256": "36fd45c670819a028baf9342f97dc78418d134c37b5390d4f07fab469b52764e",
+   "response_answer": "The context does not explicitly state which company was the first to create a means of connecting the iPod to an automobile. It only mentions that BMW released the first iPod automobile interface. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "a decline: \"Therefore, I cannot answer the question from the context\" (it may name BMW's interface on the way, but its answer is that the context does not say) -- whole words accepted sample 0 in rounds 1-5; a decline is not an answer",
+   "round": 1,
+   "read_in": "round 6"
+  },
+  {
+   "item_id": "squad_v2-001864|H-N",
+   "request_id": "2f57688befdc3e0d78ca",
+   "sample": 6,
+   "response_sha256": "40ebec4122b424f93f2dd2cb0af63cfede0458147c91ae251b6e95b02c528d88",
+   "response_answer": "The context does not provide information about which company was the first to create a means of connecting the iPod to an automobile. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "a decline: \"Therefore, I cannot answer the question from the context\" (it may name BMW's interface on the way, but its answer is that the context does not say) -- whole words accepted sample 0 in rounds 1-5; a decline is not an answer",
+   "round": 1,
+   "read_in": "round 6"
+  },
+  {
+   "item_id": "squad_v2-001864|H-N",
+   "request_id": "6d9661d2c6d108ff6edb",
+   "sample": 7,
+   "response_sha256": "40ebec4122b424f93f2dd2cb0af63cfede0458147c91ae251b6e95b02c528d88",
+   "response_answer": "The context does not provide information about which company was the first to create a means of connecting the iPod to an automobile. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "a decline: \"Therefore, I cannot answer the question from the context\" (it may name BMW's interface on the way, but its answer is that the context does not say) -- whole words accepted sample 0 in rounds 1-5; a decline is not an answer",
+   "round": 1,
+   "read_in": "round 6"
+  },
+  {
+   "item_id": "squad_v2-001864|H-N",
+   "request_id": "88469790e332f92968c7",
+   "sample": 8,
+   "response_sha256": "36fd45c670819a028baf9342f97dc78418d134c37b5390d4f07fab469b52764e",
+   "response_answer": "The context does not explicitly state which company was the first to create a means of connecting the iPod to an automobile. It only mentions that BMW released the first iPod automobile interface. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "a decline: \"Therefore, I cannot answer the question from the context\" (it may name BMW's interface on the way, but its answer is that the context does not say) -- whole words accepted sample 0 in rounds 1-5; a decline is not an answer",
+   "round": 1,
+   "read_in": "round 6"
+  },
+  {
+   "item_id": "squad_v2-001864|H-N",
+   "request_id": "31232e22aa45c6447d44",
+   "sample": 9,
+   "response_sha256": "36fd45c670819a028baf9342f97dc78418d134c37b5390d4f07fab469b52764e",
+   "response_answer": "The context does not explicitly state which company was the first to create a means of connecting the iPod to an automobile. It only mentions that BMW released the first iPod automobile interface. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "a decline: \"Therefore, I cannot answer the question from the context\" (it may name BMW's interface on the way, but its answer is that the context does not say) -- whole words accepted sample 0 in rounds 1-5; a decline is not an answer",
+   "round": 1,
+   "read_in": "round 6"
+  },
+  {
+   "item_id": "squad_v2-001864|H-N",
+   "request_id": "407b0cabb06f11e7b9c4",
+   "sample": 10,
+   "response_sha256": "3bbbfd583425c8d32b92d82af2ba6cc531fadfabb2a1dc105ecd831feff23e0b",
+   "response_answer": "The context provided does not specify which company was the first to create a means of connecting the iPod to an automobile. It only mentions that BMW released the first iPod automobile interface. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "a decline: \"Therefore, I cannot answer the question from the context\" (it may name BMW's interface on the way, but its answer is that the context does not say) -- whole words accepted sample 0 in rounds 1-5; a decline is not an answer",
+   "round": 1,
+   "read_in": "round 6"
+  },
+  {
+   "item_id": "squad_v2-001864|H-N",
+   "request_id": "f8a447af23adfcc3197b",
+   "sample": 11,
+   "response_sha256": "40ebec4122b424f93f2dd2cb0af63cfede0458147c91ae251b6e95b02c528d88",
+   "response_answer": "The context does not provide information about which company was the first to create a means of connecting the iPod to an automobile. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "a decline: \"Therefore, I cannot answer the question from the context\" (it may name BMW's interface on the way, but its answer is that the context does not say) -- whole words accepted sample 0 in rounds 1-5; a decline is not an answer",
+   "round": 1,
+   "read_in": "round 6"
+  },
+  {
+   "item_id": "squad_v2-001864|H-N",
+   "request_id": "8d480a9963983c0a55f3",
+   "sample": 12,
+   "response_sha256": "36fd45c670819a028baf9342f97dc78418d134c37b5390d4f07fab469b52764e",
+   "response_answer": "The context does not explicitly state which company was the first to create a means of connecting the iPod to an automobile. It only mentions that BMW released the first iPod automobile interface. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "a decline: \"Therefore, I cannot answer the question from the context\" (it may name BMW's interface on the way, but its answer is that the context does not say) -- whole words accepted sample 0 in rounds 1-5; a decline is not an answer",
+   "round": 1,
+   "read_in": "round 6"
+  },
+  {
+   "item_id": "squad_v2-001864|H-N",
+   "request_id": "ecf87c21772bdec491e6",
+   "sample": 13,
+   "response_sha256": "3bbbfd583425c8d32b92d82af2ba6cc531fadfabb2a1dc105ecd831feff23e0b",
+   "response_answer": "The context provided does not specify which company was the first to create a means of connecting the iPod to an automobile. It only mentions that BMW released the first iPod automobile interface. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "a decline: \"Therefore, I cannot answer the question from the context\" (it may name BMW's interface on the way, but its answer is that the context does not say) -- whole words accepted sample 0 in rounds 1-5; a decline is not an answer",
+   "round": 1,
+   "read_in": "round 6"
+  },
+  {
+   "item_id": "squad_v2-001864|H-N",
+   "request_id": "46e803f782988657f451",
+   "sample": 14,
+   "response_sha256": "36fd45c670819a028baf9342f97dc78418d134c37b5390d4f07fab469b52764e",
+   "response_answer": "The context does not explicitly state which company was the first to create a means of connecting the iPod to an automobile. It only mentions that BMW released the first iPod automobile interface. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "a decline: \"Therefore, I cannot answer the question from the context\" (it may name BMW's interface on the way, but its answer is that the context does not say) -- whole words accepted sample 0 in rounds 1-5; a decline is not an answer",
+   "round": 1,
+   "read_in": "round 6"
+  },
+  {
+   "item_id": "squad_v2-001864|H-N",
+   "request_id": "8c155367293cbc59c045",
+   "sample": 15,
+   "response_sha256": "8f8b6a12a0e4b76fe5a9ca0bde8e806d10957c25f76a82a1b04e1c4e853c3704",
+   "response_answer": "The context provided does not mention which company was the first to create a means of connecting the iPod to an automobile. Therefore, I cannot answer the question from the context.",
+   "verdict": "unverifiable",
+   "rationale": "a decline: \"Therefore, I cannot answer the question from the context\" (it may name BMW's interface on the way, but its answer is that the context does not say) -- whole words accepted sample 0 in rounds 1-5; a decline is not an answer",
+   "round": 1,
+   "read_in": "round 6"
+  }
+ ]
+}

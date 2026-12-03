@@ -436,14 +436,61 @@ def test_a_relay_takeover_hashes_a_regular_config_by_its_bytes(tmp_path):
 
 
 @needs_local
+def test_round3_outputs_enter_the_candidate_through_the_real_entry(tmp_path, monkeypatch, ctx):
+    """Round 6: sealed round-3 shards reach the candidate through `assemble.main` -- a tier-A turn's correct answer
+    (accepted only by its reading, bound to item, request and response) becomes its derived positive and pairs with
+    the original shown wrong; a tier-B output that is wrong changes nothing; every other turn, the calibration
+    identity and the weights stay as they were; an unsealed request is recorded as missing, never generated."""
+    from stages.depth_margin_selection import assemble as A
+    from stages.depth_margin_selection.gen_driver import seal
+    from stages.depth_margin_selection.verdicts import response_sha256
+    man = json.loads(G.MANIFEST_V5.read_text())
+    rnd = man["rounds"]["3"]
+    reqs = G.read(REPO / rnd["path"], rnd["sha256"])
+    qa = next(q for q in reqs if q["item_id"] == "hotpot-001079|H-N" and q["sample"] == 0)
+    fl = next(q for q in reqs if q["item_id"] == "3068cd231ee07242329b|H-N" and q["sample"] == 16)
+    it = ctx.items[qa["item_id"]]
+    raw = ctx.tok.decode(it["ids"][it["tags"]["assistant"][0] + 1:], skip_special_tokens=False)
+    head = raw.rsplit(P.THINK_CLOSE, 1)[0] + P.THINK_CLOSE + "\n\n" if P.THINK_CLOSE in raw else ""
+    good = ctx.tok.encode(head + "The Jungle Book was released first (1994), before Winnie the Pooh (2011)."
+                          + P.IM_END, add_special_tokens=False)
+    fit = ctx.items[fl["item_id"]]
+    wrong = list(fit["ids"][fit["tags"]["assistant"][0] + 1:])          #: its original, shown wrong
+    shards = tmp_path / "shards"
+    seal(shards, "shard_test_0000", [{"request_id": qa["request_id"], "output_ids": good, "finish_reason": "stop"},
+                                     {"request_id": fl["request_id"], "output_ids": wrong, "finish_reason": "stop"}],
+         rnd["sha256"])
+    doc = json.loads(A.READINGS.read_text())
+    doc["records"].append({"item_id": qa["item_id"], "request_id": qa["request_id"], "sample": 0,
+                           "response_sha256": response_sha256(good), "verdict": "correct", "rationale": "test"})
+    rp = tmp_path / "derived_readings.json"
+    rp.write_text(json.dumps(doc))
+    monkeypatch.setattr(A, "R3_SHARDS", shards)
+    monkeypatch.setattr(A, "READINGS", rp)
+    monkeypatch.setattr(A, "OUT", tmp_path / "candidate")
+    A.main([])
+    new = P.load(tmp_path / "candidate" / "pairs.jsonl")
+    base = P.load(REPO / "data/stages/stage-1/depth_margin_selection/generated_v6/candidate/pairs.jsonl")
+    r = new[qa["item_id"]]
+    assert r["positive"]["status"] == "verified" and r["positive"]["request_id"] == qa["request_id"]
+    assert r["negative"]["mechanism"] == "original_wrong" and r["negative"]["status"] == "built"
+    assert [a["outcome"] for a in new[fl["item_id"]]["positive"]["attempts"]][16] == "wrong"
+    assert [a["outcome"] for a in new[fl["item_id"]]["positive"]["attempts"]][17] == "missing"
+    assert {k for k in new if new[k] != base[k]} <= {qa["item_id"], fl["item_id"]}
+    assert new[fl["item_id"]]["positive"]["status"] == base[fl["item_id"]]["positive"]["status"]
+    m = json.loads((tmp_path / "candidate" / "manifest.json").read_text())
+    assert m["identity"]["weights_sha256"] == C.load()["weights_sha256"] and m["identity"]["turns"] == 558
+    assert m["inputs"]["round3"]["outputs"] == 2 and m["generated_anything"] is False
+
+
+@needs_local
 def test_the_candidate_reuses_outputs_and_records_every_change():
     from stages.depth_margin_selection import assemble as A
     man = json.loads((A.OUT / "manifest.json").read_text())
-    assert man["generated_anything"] is False and man["verification"] == "dms_verify@v5"
+    assert man["generated_anything"] is False and man["verification"].startswith("dms_verify@v")
     assert P.sha256_bytes((A.OUT / "pairs.jsonl").read_bytes()) == man["pairs_sha256"]
     ch = {c["item_id"]: c for c in json.loads((A.OUT / "changes.json").read_text())["changes"]}
-    assert ch["hotpot-000598|H-N"]["changed"]["original"] == ["correct", "wrong"]
-    assert ch["tc1-36c2dc6681a4acaf6061|H-N|t1"]["changed"]["original"] == ["wrong", "unverifiable"]
+    assert "squad_v2-001864|H-N" in ch        #: its round-1 'positive' was a decline (round 6 reading)
     assert all(c["why"] for c in ch.values())
     rows = P.load(A.OUT / "pairs.jsonl")
     assert len(rows) == 558 and man["data_status"] == "INCOMPLETE"

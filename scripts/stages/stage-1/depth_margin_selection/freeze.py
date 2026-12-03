@@ -261,6 +261,8 @@ def main(argv=None) -> int:
     b.add_argument("--shards", action="append", required=True)
     b.add_argument("--out", required=True)
     b.add_argument("--round", type=int, default=1)
+    b.add_argument("--manifest", default=None, help="the request manifest (default generation.MANIFEST; round 3: "
+                                                    "generation.MANIFEST_V5)")
     b.add_argument("--base", default=None, help="round 2: round 1's applied directory")
     r3 = sub.add_parser("resample", help="round 3: the derived-positive resamples the v5 candidate still needs")
     r3.add_argument("--candidate", required=True, help="the assembled candidate (generated_v5/candidate)")
@@ -336,6 +338,8 @@ def main(argv=None) -> int:
         G.MANIFEST.write_text(json.dumps(man, indent=1) + "\n")
         print(json.dumps(rec, indent=1))
         return 0
+    if getattr(a, "manifest", None):                    #: round 3 lives in its own manifest (generation.MANIFEST_V5)
+        man = json.loads((REPO / a.manifest).read_text())
     rnd = man["rounds"][str(a.round)]
     reqs = G.read(REPO / rnd["path"], rnd["sha256"])
     outs = outputs([Path(x) for x in a.shards], rnd["sha256"])

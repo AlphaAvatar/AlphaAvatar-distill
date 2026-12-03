@@ -40,10 +40,15 @@ V3_MANIFEST = DATA / "pairs_v3/requests_manifest.json"
 R1_SHARDS = DATA / "generated_v3/round1/shards"
 R2_SHARDS = DATA / "generated_v3/round2/shards"
 R2_PLANS = DATA / "generated_v3/round1/round2_plans.jsonl"
-OUT = DATA / "generated_v5/candidate"
-READINGS = DATA / "generated_v5/derived_readings.json"
+OUT = DATA / "generated_v6/candidate"
+READINGS = DATA / "generated_v6/derived_readings.json"
 #: the previous round's candidate, the baseline of `changes.json`
-PREV_CANDIDATE = DATA / "generated_v4/candidate/pairs.jsonl"
+PREV_CANDIDATE = DATA / "generated_v5/candidate/pairs.jsonl"
+#: round 3 (dms_resample): the repository copy of its sealed shards; requests and identity in `generation.MANIFEST_V5`
+R3_SHARDS = DATA / "generated_v6/round3/shards"
+#: a QA or tool derived positive is accepted only by its reading: no gold decides a tool answer, and whole words are
+#: not answering (an answer may conclude another value, or decline)
+READ_POSITIVES = ("qa", "tool")
 
 
 def _requests(man: dict, rnd: str) -> list[dict]:
@@ -57,6 +62,12 @@ def _outs(shards: Path, sha: str) -> dict[str, list[int]]:
     return {k: v["output_ids"] for k, v in sealed(shards, sha).items()}
 
 
+def where(p: Path) -> str:
+    """A path as the records write it: repository-relative, or absolute when outside the repository (a test's)."""
+    p = Path(p)
+    return rel(p) if p.resolve().is_relative_to(REPO) else str(p)
+
+
 class Readings:
     """Recorded readings of derived (generated) QA answers, keyed by (item_id, response sha256): a reading decides only
     a response of the item it was read for -- the same text under another item is never covered, and an identical
@@ -64,7 +75,8 @@ class Readings:
     checked against the generation it reads: its request exists, belongs to its item, and that request's sealed output
     has its sha256; two readings of one (item, response) must agree."""
 
-    def __init__(self, path: Path = READINGS, *, requests: dict | None = None, outputs: dict | None = None):
+    def __init__(self, path: Path | None = None, *, requests: dict | None = None, outputs: dict | None = None):
+        path = Path(path or READINGS)
         from stages.depth_margin_selection.verdicts import response_sha256
         doc = json.loads(Path(path).read_text()) if Path(path).is_file() else {"records": []}
         self.by: dict[tuple[str, str], dict] = {}
@@ -86,6 +98,21 @@ class Readings:
         return self.by.get((item_id, response_sha256(ids)))
 
 
+def round3() -> tuple[list[dict], dict[str, list[int]], str | None]:
+    """Round 3's frozen requests and whatever of them is sealed in the repository copy (`R3_SHARDS`); an unsealed
+    request is recorded as missing by `generation.choose`, never generated here."""
+    from stages.depth_margin_selection import generation as G
+    if not G.MANIFEST_V5.is_file():
+        return [], {}, None
+    man = json.loads(G.MANIFEST_V5.read_text())
+    rnd = man["rounds"][str(man["current_round"])]
+    reqs = G.read(REPO / rnd["path"], rnd["sha256"])
+    outs = _outs(R3_SHARDS, rnd["sha256"]) if R3_SHARDS.is_dir() else {}
+    if set(outs) - {q["request_id"] for q in reqs}:
+        raise DMSError("round 3's shards hold outputs of requests it does not have")
+    return reqs, outs, rnd["sha256"]
+
+
 def assemble() -> tuple[dict[str, dict], dict]:
     from stages.depth_margin_selection import freeze as F
     from stages.depth_margin_selection import generation as G
@@ -101,17 +128,22 @@ def assemble() -> tuple[dict[str, dict], dict]:
     if len(out1) != len(req1) or len(out2) != len(req2):
         raise DMSError("a round's sealed outputs do not cover its requests")
     plans2 = P.load(R2_PLANS)
+    req3, out3, sha3 = round3()
     ctx3 = F.Context(v3)                      #: the generated continuations are read against the plans that made them
-    readings = Readings(requests={r["request_id"]: r for r in req1}, outputs=out1)
+    readings = Readings(READINGS, requests={r["request_id"]: r for r in req1 + req3}, outputs={**out1, **out3})
     negreads = P.negative_readings()
     tok, items = ctx3.tok, ctx3.items
 
     def classify_positive(iid, kind, r, ids):
-        if v4[iid]["category"] == "qa":
-            rd = readings.get(iid, ids)
-            if rd is not None:
-                return V.out(rd["verdict"], f"recorded reading: {rd['rationale']}", "derived_readings.json")
-        return ctx3.classify(iid, kind, r, ids)
+        rd = readings.get(iid, ids)
+        if rd is not None:
+            return V.out(rd["verdict"], f"recorded reading: {rd['rationale']}", f"recorded reading ({READINGS.name})")
+        auto = ctx3.classify(iid, kind, r, ids)
+        if v4[iid]["category"] in READ_POSITIVES and auto["class"] in ("correct", "unverifiable"):
+            return V.out("unverifiable", f"awaits its reading (a {v4[iid]['category']} derived positive is accepted "
+                                         f"only by a recorded reading); automatic: {auto['class']}: {auto['evidence']}",
+                         auto["verifier"], {"automatic": auto})
+        return auto
 
     evidence: dict[str, str] = {}             #: request_id -> why v4 classifies that output as it does
 
@@ -121,7 +153,9 @@ def assemble() -> tuple[dict[str, dict], dict]:
             evidence[r["request_id"]] = v.get("evidence")
             return v
         return f
-    pos_choice = G.choose(v4, [r for r in req1 if r["kind"] == "positive_resample"], out1, remember(classify_positive))
+    #: rounds 1 and 3 together, in sample order (round 1's indices 0-15, round 3's tier-A 0-15 or tier-B 16-47)
+    pos_choice = G.choose(v4, [r for r in req1 if r["kind"] == "positive_resample"] + req3, {**out1, **out3},
+                          remember(classify_positive))
     neg_choice = G.choose(v3, [r for r in req1 if r["kind"] == "continuation"], out1, remember(ctx3.classify))
     ctx2 = F.Context(plans2)
     neg2_choice = G.choose(plans2, req2, out2, remember(ctx2.classify))
@@ -217,7 +251,9 @@ def assemble() -> tuple[dict[str, dict], dict]:
         "round1": {"requests_sha256": man["rounds"]["1"]["sha256"], "shards": rel(R1_SHARDS), "outputs": len(out1)},
         "round2": {"requests_sha256": man["rounds"]["2"]["sha256"], "shards": rel(R2_SHARDS), "outputs": len(out2),
                    "plans": {"path": rel(R2_PLANS), "sha256": sha256_file(R2_PLANS)}},
-        "derived_readings": {"path": rel(READINGS), "sha256": sha256_file(READINGS)} if READINGS.is_file() else None,
+        "round3": {"requests_sha256": sha3, "manifest": rel(G.MANIFEST_V5), "shards": where(R3_SHARDS),
+                   "outputs": len(out3), "requests": len(req3)} if sha3 else None,
+        "derived_readings": {"path": where(READINGS), "sha256": sha256_file(READINGS)} if READINGS.is_file() else None,
         "negative_readings": ({"path": rel(P.NEGATIVE_READING), "sha256": sha256_file(P.NEGATIVE_READING)}
                               if P.NEGATIVE_READING.is_file() else None)},
         "generated_anything": False, "_evidence": evidence}
@@ -306,7 +342,7 @@ def main(argv=None) -> int:
                                                   "n_changed": len(ch), "changes": ch,
                                                   "n_outputs_reclassified": len(oc), "outputs_reclassified": oc},
                                                  indent=1, ensure_ascii=False) + "\n")
-    man = F.write(rows, OUT, {**meta, "assembled_by": rel(Path(__file__)), "changes": rel(OUT / "changes.json"),
+    man = F.write(rows, OUT, {**meta, "assembled_by": rel(Path(__file__)), "changes": where(OUT / "changes.json"),
                               "verification": V.VERSION, "pairs": rel(P.OUT / "pairs.jsonl")})
     print(json.dumps(man["coverage_under_proposed_contract"]["total"], indent=1), len(ch), "changed turns")
     return 0

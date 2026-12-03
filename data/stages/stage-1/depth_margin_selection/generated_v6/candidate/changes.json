@@ -1,0 +1,33 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.changes/v2",
+ "from": {
+  "path": "data/stages/stage-1/depth_margin_selection/generated_v5/candidate/pairs.jsonl",
+  "sha256": "940bc2524cbbeedbcf3d70d8db40e9bb4858c25ac9e48f9a04248860e18992ec"
+ },
+ "n_changed": 1,
+ "changes": [
+  {
+   "item_id": "squad_v2-001864|H-N",
+   "changed": {
+    "positive": [
+     "derived:verified",
+     "derived:unresolved"
+    ]
+   },
+   "why": [
+    "no generated response is correct"
+   ]
+  }
+ ],
+ "n_outputs_reclassified": 1,
+ "outputs_reclassified": [
+  {
+   "side": "positive",
+   "request_id": "70d1effd7dd95a2a9520",
+   "item_id": "squad_v2-001864|H-N",
+   "v3": "correct",
+   "v4": "unverifiable",
+   "why": "recorded reading: a decline: \"Therefore, I cannot answer the question from the context\" (it may name BMW's interface on the way, but its answer is that the context does not say) -- whole words accepted sample 0 in rounds 1-5; a decline is not an answer"
+  }
+ ]
+}

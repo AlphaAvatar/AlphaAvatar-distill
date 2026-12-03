@@ -51,7 +51,14 @@ MEASURED_TOK_S = 1110.0            #: round 1: 1,305,416 tokens in 1,301.1 s, le
 MEASURED_LOAD_S = 125.0            #: round 2: 12 requests (1,042 tokens) in 125.0 s -- the load itself
 #: what the maintainer authorized (brief of 2026-12-03, third round): dms_generate only -- $2.06 per attempt, $3.09
 #: for every attempt and both rounds together, $1.00 reserve for closeout only
-AUTHORIZED = {"dms_generate": {"per_session_hard_cap_usd": 2.06, "ceiling_usd": 3.09, "teardown_reserve_usd": 1.00,
+AUTHORIZED = {"dms_resample": {"per_session_hard_cap_usd": 1.56, "ceiling_usd": 2.34, "teardown_reserve_usd": 1.00,
+                               "decision": "maintainer brief 2026-12-03 (sixth round, review of 9a911a62): authorize "
+                                           "dms_resample for the registered A+B list only (784 requests, requests "
+                                           "sha256 a3382d58...); single attempt hard cap $1.56; every attempt "
+                                           "together $2.34; $1.00 closeout reserve, never for generation; $3.34 in all; "
+                                           "one L40S, 120 GB container disk, no network volume; project cap unchanged, "
+                                           "no top-up; dms_generate stays closed, its remainder void"},
+              "dms_generate": {"per_session_hard_cap_usd": 2.06, "ceiling_usd": 3.09, "teardown_reserve_usd": 1.00,
                                "decision": "maintainer brief 2026-12-03 (third round): authorize dms_generate only; "
                                            "single attempt hard cap $2.06; cumulative cap over every attempt, round 1 "
                                            "and a necessary round 2: $3.09; $1.00 closeout reserve; total $4.09"}}
