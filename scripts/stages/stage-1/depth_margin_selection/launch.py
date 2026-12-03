@@ -63,7 +63,7 @@ def generate_conditions(root: Path) -> dict:
     if got != rnd["sha256"]:
         raise SE.AuthorizationError(f"{rnd['path']} is not the frozen round-{man['current_round']} request file")
     return {"requests_manifest_sha256": SE.sha256_file(man_p), "requests_sha256": got,
-            "round": int(man["current_round"])}
+            "round": str(man["current_round"])}
 
 
 def select_conditions(root: Path) -> dict:

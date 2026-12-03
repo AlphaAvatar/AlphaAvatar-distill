@@ -422,6 +422,8 @@ def test_the_selection_kind_refuses_a_contract_that_is_not_approved():
         else None
     if got is not None:
         assert got["requests_sha256"] == json.loads(G.MANIFEST.read_text())["rounds"]["1"]["sha256"]
+        #: the artifact stores bound conditions as strings: an int here aborted attempt 1 at $0 ('round')
+        assert all(isinstance(v, str) for v in got.values())
 
 
 def test_the_training_design_is_generated_and_keeps_the_recipe_keys():
