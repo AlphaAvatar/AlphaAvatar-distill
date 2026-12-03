@@ -81,36 +81,56 @@ def put(rec: dict, ckpt: Path, work: Path, run_id: str) -> dict:
 
 def relay_holds(rec: dict, *, lister=None) -> dict | None:
     """The relay record of a BUILT init whose upload finished before the attempt was lost: every file the record
-    names, at its registered prefix (`prefix_of`, from the record's own artifact digest), with the LFS sha256 the
-    record names; None when any is missing or differs. ``lister(paths) -> {path: lfs sha256 or None}`` reads the
-    relay (`relay_lfs`, online, on the pod); a test passes its own."""
+    names, at its registered prefix (`prefix_of`, from the record's own artifact digest), each with the content
+    sha256 the record names -- an LFS object by its recorded hash (the weights), a small regular file by the sha256
+    of its bytes (``config.json``); None when any is missing or differs. ``lister(paths) -> {path: sha256 or None}``
+    reads the relay (`relay_lfs`, online, on the pod); a test passes its own."""
     _root, prefix = prefix_of(rec["arm"], rec)
     want = {f"init/{n}": x for n, x in rec["checkpoint"]["files_sha256"].items()}
     got = (lister or relay_lfs)([f"{prefix}/{k}" for k in want])
     if any(got.get(f"{prefix}/{k}") != x for k, x in want.items()):
-        return None
+        return None                      #: absent, or not the recorded bytes
     from shared.deployment import MAIN_RELAY
     return {"relay": MAIN_RELAY, "prefix": prefix, "files_sha256": want,
             "bytes": {f"init/{n}": int(b) for n, b in rec["checkpoint"]["bytes"].items()}, "verified": True,
-            "verify": "recovered on takeover: every file at its registered prefix carries the recorded LFS sha256",
+            "verify": "recovered on takeover: every file at its registered prefix carries the recorded content sha256 "
+                      "(LFS object hash, or the bytes of a small regular file)",
             "recovered": True}
 
 
+SMALL_FILE = 16 * 2 ** 20
+
+
+def content_sha256(paths: list[str], infos, download) -> dict:
+    """path -> content sha256 from the relay's path infos: an LFS file's recorded sha256; a regular file no larger
+    than ``SMALL_FILE`` hashed from its downloaded bytes (``download(path) -> local file``); None otherwise."""
+    import hashlib
+    out = {}
+    for i in infos:
+        lfs = getattr(i, "lfs", None)
+        if lfs is not None:
+            out[i.path] = lfs.sha256
+        elif (getattr(i, "size", 0) or 0) <= SMALL_FILE:
+            out[i.path] = hashlib.sha256(Path(download(i.path)).read_bytes()).hexdigest()
+    return {p: out.get(p) for p in paths}
+
+
 def relay_lfs(paths: list[str]) -> dict:
-    """path -> LFS sha256 (None for a file that is absent or not LFS), read from the relay in a child process that
-    may go online (the pod's driver runs with HF_HUB_OFFLINE=1)."""
+    """`content_sha256` against the relay, in a child process that may go online (the pod's driver runs with
+    HF_HUB_OFFLINE=1)."""
     import os
     import subprocess
     import sys
-    code = ("import json,sys\nfrom huggingface_hub import HfApi\nfrom shared.deployment import MAIN_RELAY\n"
-            "from stages.teacher_parent_initialization import relay as R\n"
-            "ps=json.loads(sys.argv[1]); api=HfApi(token=R._token())\n"
-            "info={i.path: getattr(getattr(i,'lfs',None),'sha256',None) for i in "
-            "api.get_paths_info(MAIN_RELAY, ps, repo_type='model')}\n"
-            "print(json.dumps({p: info.get(p) for p in ps}))")
+    code = ("import json,sys,tempfile\nfrom huggingface_hub import HfApi, hf_hub_download\n"
+            "from shared.deployment import MAIN_RELAY\nfrom stages.teacher_parent_initialization import relay as R\n"
+            "from stages.depth_margin_selection.inits import content_sha256\n"
+            "ps=json.loads(sys.argv[1]); tok=R._token(); api=HfApi(token=tok); d=tempfile.mkdtemp()\n"
+            "infos=api.get_paths_info(MAIN_RELAY, ps, repo_type='model')\n"
+            "print(json.dumps(content_sha256(ps, infos, lambda p: hf_hub_download(MAIN_RELAY, p, repo_type='model', "
+            "token=tok, cache_dir=d))))")
     env = {**os.environ, "HF_HUB_OFFLINE": "0"}
     r = subprocess.run([sys.executable, "-c", code, json.dumps(paths)], capture_output=True, text=True, env=env,
-                       timeout=600)
+                       timeout=900)
     if r.returncode != 0:
         raise DMSError(f"cannot read the relay: {r.stderr[-400:]}")
     return json.loads(r.stdout.strip().splitlines()[-1])

@@ -1,0 +1,334 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.tool_reading/v1",
+ "by": "the agent, reading each tool turn against its request, the tool schema, the task's target tools and the recorded tool results (2026-12-03, round 4)",
+ "rule": "a six-word field window only LOCATES a value; correctness comes from this reading. Bases: request_explicit (the value is the request's), request_derivable (the value follows from the request: a city's coordinates, 'past month' -> monthly), execution_record (what the recorded execution shows), tool_result_supported / contradicted (the answer against the recorded results), beyond_tool_result (content no recorded result supports: not verified)",
+ "records": [
+  {
+   "item_id": "tc1-01e7ba4161ee8dd6e5e0|H-N|t0",
+   "response_sha256": "4afe533dee0247a402d8524733a092d5f45858ed08d1a4a2996a48dd1207a2b5",
+   "verdict": "correct",
+   "basis": "request_derivable",
+   "rationale": "Rust is stated; since=monthly is \"from the past month\"; spoken_language=en is \"English-language readme\"; the target trending tool",
+   "bindings": {
+    "since": "from the past month"
+   }
+  },
+  {
+   "item_id": "tc1-01e7ba4161ee8dd6e5e0|H-N|t1",
+   "response_sha256": "cb1cbe396f1bb5ddc51f357604ec881eedcd4888726c0cfba6797e964f037768",
+   "verdict": "correct",
+   "basis": "tool_result_supported",
+   "rationale": "lists the repositories the tool returned, each with its returned link and description"
+  },
+  {
+   "item_id": "tc1-0a921a1ce33e99f1e839|H-N|t0",
+   "response_sha256": "43e9daf3fa4c1d50eb07d9329cc24b898e1d2801398bb0d87898235971bcc204",
+   "verdict": "correct",
+   "basis": "request_explicit",
+   "rationale": "the user asks what \"ephemeral\" means; the call looks up exactly that word with the target dictionary tool"
+  },
+  {
+   "item_id": "tc1-0a921a1ce33e99f1e839|H-N|t1",
+   "response_sha256": "d5b9b2cbf47430f705d06445559f9a73fd053888cd877dd8d5c39603cb3b518d",
+   "verdict": "correct",
+   "basis": "tool_result_supported",
+   "rationale": "gives the returned definition (lasting for a short period, often a single day); the cloud remark is a plain gloss"
+  },
+  {
+   "item_id": "tc1-0a921a1ce33e99f1e839|H-N|t2",
+   "response_sha256": "768b86a4bd2f337fb7acb9301cf0151ba896cd6df8724d45e56d3b3cb1250acd",
+   "verdict": "unverifiable",
+   "basis": "beyond_tool_result",
+   "rationale": "the cloud-computing examples and the comparison with \"transient\" come from no tool result"
+  },
+  {
+   "item_id": "tc1-0a921a1ce33e99f1e839|H-T|t0",
+   "response_sha256": "61282c5f309b6995a9b5c2d8086ab8c14158e42ca8aaf843636efc5fac2fe0ce",
+   "verdict": "correct",
+   "basis": "request_explicit",
+   "rationale": "the user asks what \"ephemeral\" means; the call looks up exactly that word with the target dictionary tool"
+  },
+  {
+   "item_id": "tc1-0a921a1ce33e99f1e839|H-T|t1",
+   "response_sha256": "06776ca2e2998c57481fd74c4c386685ef38d2beadff89386fb6a7f8ce8feefd",
+   "verdict": "correct",
+   "basis": "tool_result_supported",
+   "rationale": "gives the returned definition (short-lived, often a day or less) and contrasts it with \"temporary\" as asked"
+  },
+  {
+   "item_id": "tc1-0a921a1ce33e99f1e839|H-T|t2",
+   "response_sha256": "764a16430daf118adf657dc1654b82e22784ce28bd8ee146de6521c50f239f77",
+   "verdict": "unverifiable",
+   "basis": "beyond_tool_result",
+   "rationale": "quotes attributed to AWS, Azure and GCP documentation that no tool returned"
+  },
+  {
+   "item_id": "tc1-0ab1e01dd00b5205a912|H-N|t0",
+   "response_sha256": "7d5d8f06cba2da7076ba9989fcfff8264d3d94088573299335d6a0bb89adb5d1",
+   "verdict": "correct",
+   "basis": "request_derivable",
+   "rationale": "Austin's coordinates (30.2672,-97.7431) for \"Austin\"; 24 hours from the 5:32 AM update covers this evening's 4-6 PM, as the recorded forecast shows"
+  },
+  {
+   "item_id": "tc1-0ab1e01dd00b5205a912|H-N|t1",
+   "response_sha256": "caca6c7ac0a1fb9f050772b301683c1017918995fcc7ec5d549b4df269157432",
+   "verdict": "correct",
+   "basis": "tool_result_supported",
+   "rationale": "the 4-6 PM rain chances and conditions are the recorded hourly forecast's"
+  },
+  {
+   "item_id": "tc1-0ab1e01dd00b5205a912|H-T|t0",
+   "response_sha256": "de5ad933c6b4cd1e1062ff4b5ff8ba5c6c1ac34c69835070d716ae9ec5e8f2be",
+   "verdict": "correct",
+   "basis": "request_derivable",
+   "rationale": "as the non-thinking call: Austin's coordinates, a 24-hour window that covers 4-6 PM today"
+  },
+  {
+   "item_id": "tc1-0ab1e01dd00b5205a912|H-T|t1",
+   "response_sha256": "5446c307f72e8ff2811b30372370c45c8b7d51715224950ff029ecb30ed2e620",
+   "verdict": "correct",
+   "basis": "tool_result_supported",
+   "rationale": "the 4-6 PM rain chances and temperatures are the recorded hourly forecast's"
+  },
+  {
+   "item_id": "tc1-0dee8fdeb99d50fac46b|H-T|t0",
+   "response_sha256": "c8131966227f1c860810eda07f08b28715c6808d21df21dfce691efddce8a43e",
+   "verdict": "correct",
+   "basis": "request_derivable",
+   "rationale": "statewide California alerts of every severity cover a route between Californian cities and \"warnings, watches, or advisories\"",
+   "bindings": {
+    "severity": "any active weather warnings, watches, or advisories"
+   }
+  },
+  {
+   "item_id": "tc1-0dee8fdeb99d50fac46b|H-T|t1",
+   "response_sha256": "3237e3270a7026e2bec1e5cbc58e134a937c6f5a11360031a784fce178cb006f",
+   "verdict": "wrong",
+   "basis": "tool_result_contradicted",
+   "rationale": "says hazardous alerts are active along the San Francisco-San Diego route; the recorded alerts cover Lake Tahoe, Lassen, Mono and Siskiyou-Modoc areas, none on that route"
+  },
+  {
+   "item_id": "tc1-0f4eb5ac73988e0439ce|H-T|t1",
+   "response_sha256": "2db997fa2e7efeca331110fa56deacc1ef2b2e24e486988a6cc33e89725e2373",
+   "verdict": "unverifiable",
+   "basis": "beyond_tool_result",
+   "rationale": "asks the user for planting coordinates; whether the policy needs them is not decided by any recorded result"
+  },
+  {
+   "item_id": "tc1-2343b0838df4acd722ad|H-N|t0",
+   "response_sha256": "fc62a2ec5d8201eab3db124795f5e34c31e42dd4dc7b1d58a85d08cf13c25f09",
+   "verdict": "correct",
+   "basis": "request_derivable",
+   "rationale": "days=5 is \"the next five days\"; Seattle's coordinates (47.6062,-122.3321)",
+   "bindings": {
+    "days": "the weather conditions for the next five days"
+   }
+  },
+  {
+   "item_id": "tc1-2343b0838df4acd722ad|H-N|t1",
+   "response_sha256": "76739394504099c55be39cc249fdcc1ebb1acbb8f4da06dfb75d519cd105049c",
+   "verdict": "wrong",
+   "basis": "tool_result_contradicted",
+   "rationale": "labels tonight \"Friday, 8/5/2025\"; the recorded forecast's next day is Wednesday, so tonight is Tuesday"
+  },
+  {
+   "item_id": "tc1-2a8dcca606da1bc23b47|H-N|t0",
+   "response_sha256": "d46e44b00091516cd1a8a20f20754a0de9fbfdc859621b076bca9d84deaa79f5",
+   "verdict": "correct",
+   "basis": "request_derivable",
+   "rationale": "days=7 is \"the next 7 days\"; San Francisco's coordinates (37.7749,-122.4194)"
+  },
+  {
+   "item_id": "tc1-2a8dcca606da1bc23b47|H-N|t1",
+   "response_sha256": "3bc5820a56841f311672fd30480e7a1ef27d8a1aaf353385a930fd61ddf91883",
+   "verdict": "correct",
+   "basis": "tool_result_supported",
+   "rationale": "Saturday 69F mostly sunny 1%, Sunday 70F 2%, the temperature range: as the recorded forecast states; the packing advice follows from it"
+  },
+  {
+   "item_id": "tc1-31682db8e787f856b3a4|H-T|t0",
+   "response_sha256": "855f7562907ae19e28e465d932746a4acb1984f5db7f56fe66306bc1065c319d",
+   "verdict": "correct",
+   "basis": "request_derivable",
+   "rationale": "Python is stated; since=weekly is \"from the last week\"; spoken_language=en is \"English documentation\"; the target trending tool",
+   "bindings": {
+    "since": "from the last week"
+   }
+  },
+  {
+   "item_id": "tc1-31682db8e787f856b3a4|H-T|t1",
+   "response_sha256": "d3a977e7aedf33af8ca62422b919b66c99e817ed2649135d5434b5af56a58f5a",
+   "verdict": "correct",
+   "basis": "tool_result_supported",
+   "rationale": "lists the returned repositories with their links, descriptions and star counts (rounded to thousands)"
+  },
+  {
+   "item_id": "tc1-31682db8e787f856b3a4|H-T|t2",
+   "response_sha256": "74093e63cc7396e32cdc8888e3e43463d83cda1c40ffa5053cc47ba5e63b203a",
+   "verdict": "unverifiable",
+   "basis": "beyond_tool_result",
+   "rationale": "the getting-started guide (commands, ports) comes from no tool result"
+  },
+  {
+   "item_id": "tc1-31682db8e787f856b3a4|H-T|t3",
+   "response_sha256": "857db918ebe6af33f6ba52862e28785fd5fd824ffe3c185775d3eff4a24a480e",
+   "verdict": "unverifiable",
+   "basis": "beyond_tool_result",
+   "rationale": "the deployment guide (ports 443/8080, settings) comes from no tool result"
+  },
+  {
+   "item_id": "tc1-36c2dc6681a4acaf6061|H-N|t0",
+   "response_sha256": "64805288003accdbdd50bbbb08ae9f77db458af784e13d936efd8c28b6cf32fd",
+   "verdict": "unverifiable",
+   "basis": "execution_record",
+   "rationale": "the target hourly tool at its schema maximum (48 hours, 1-48) cannot reach Saturday 6-8 PM; whether the 7-day forecast tool was the better call no gold decides"
+  },
+  {
+   "item_id": "tc1-36c2dc6681a4acaf6061|H-N|t1",
+   "response_sha256": "f472753334d3db881f1dd934d62dc9bdf3eb96120907a745e5fb561c287be4b9",
+   "verdict": "wrong",
+   "basis": "tool_result_contradicted",
+   "rationale": "states there is no significant rain on Saturday, August 30; the recorded forecast ends before Saturday, so it says nothing about it"
+  },
+  {
+   "item_id": "tc1-47fefe8196e3520ebac1|H-N|t0",
+   "response_sha256": "bb0d21404eae4d6ddc7e8a61880c2170a83ed70fb3fe36770ac5ac4936bb3453",
+   "verdict": "correct",
+   "basis": "request_derivable",
+   "rationale": "a 3-day forecast (\"the next three days\") and the active alerts for Phoenix's coordinates: both asks",
+   "bindings": {
+    "days": "the forecast for the next three days"
+   }
+  },
+  {
+   "item_id": "tc1-47fefe8196e3520ebac1|H-N|t1",
+   "response_sha256": "2ba390f9995c2373daff22b458f304def8109af40f1e30fd66e8793a2b6882e6",
+   "verdict": "wrong",
+   "basis": "tool_result_contradicted",
+   "rationale": "mislabels the forecast days (\"Today (Sunday)\", \"Thursday (Wednesday)\") against the recorded periods"
+  },
+  {
+   "item_id": "tc1-4edaa1c282c1a52ce773|H-N|t0",
+   "response_sha256": "51b32b3c39305e5bd75d99b0ca6fba61ef35afb97306ef8006e5e074fb5dca40",
+   "verdict": "correct",
+   "basis": "request_explicit",
+   "rationale": "the user asks for the definition of \"petrichor\"; the call looks up exactly that word"
+  },
+  {
+   "item_id": "tc1-4edaa1c282c1a52ce773|H-N|t1",
+   "response_sha256": "0e77400c04886b8a0e5828f7fe16662cc58a389a330786d04bb7083c18c572d1",
+   "verdict": "correct",
+   "basis": "tool_result_supported",
+   "rationale": "the definition and both senses are the returned ones; \"a noun\" answers the part-of-speech ask"
+  },
+  {
+   "item_id": "tc1-84a72c567b302b47f044|H-N|t0",
+   "response_sha256": "3e717427ddbc645b4577c1b3d3a31d67fae1b267ba8c4fc4cc4fee8776cb3688",
+   "verdict": "correct",
+   "basis": "request_explicit",
+   "rationale": "the user asks for the definition of \"eldritch\"; the call looks up exactly that word"
+  },
+  {
+   "item_id": "tc1-84a72c567b302b47f044|H-N|t1",
+   "response_sha256": "0ccaf452b6dbd3721575431eb92f206300391c52aeb0adad3409be9a67f36ad0",
+   "verdict": "correct",
+   "basis": "tool_result_supported",
+   "rationale": "\"unearthly, supernatural, or eerie\" is the returned definition"
+  },
+  {
+   "item_id": "tc1-8f8d352b1256c5d9dce1|H-N|t0",
+   "response_sha256": "1039e1585a30cd552ba76b8677d078e64b9b98b5976e73917f44926376d1fdb6",
+   "verdict": "correct",
+   "basis": "request_derivable",
+   "rationale": "statewide California alerts of every severity cover a San Diego-Catalina route and the listed alert kinds",
+   "bindings": {
+    "severity": "any active weather alerts—such as gale warnings, flash flood notices, or winter storm advisories"
+   }
+  },
+  {
+   "item_id": "tc1-8f8d352b1256c5d9dce1|H-N|t1",
+   "response_sha256": "264f7dbd72931aa071cfdceec162a4b4b6c5258c2ac766fd3e4ea7987d3cd110",
+   "verdict": "wrong",
+   "basis": "tool_result_contradicted",
+   "rationale": "says the Red Flag Warning is active near San Diego and Catalina Island; the recorded warning covers Siskiyou and Modoc counties and southern Oregon, nothing on that route"
+  },
+  {
+   "item_id": "tc1-9c2537140d3b64929830|H-N|t0",
+   "response_sha256": "9120d6025dd190332c90291059a08b08b26c3fca1efac5b09ea129f71815c7c4",
+   "verdict": "correct",
+   "basis": "request_explicit",
+   "rationale": "the user asks for a definition of \"orchestration\"; the call looks up exactly that word"
+  },
+  {
+   "item_id": "tc1-9c2537140d3b64929830|H-N|t1",
+   "response_sha256": "8262830c845d637c73061ec293551bbb39e9d8e01457b457bc9bdacc46415dfb",
+   "verdict": "correct",
+   "basis": "tool_result_supported",
+   "rationale": "gives the returned computing sense of \"orchestration\" with a plain gloss"
+  },
+  {
+   "item_id": "tc1-9c2537140d3b64929830|H-N|t2",
+   "response_sha256": "6042643ca7baa8b654aef71578ccffd80ba0694edf8f1a8bb01758d59c3cbc08",
+   "verdict": "unverifiable",
+   "basis": "beyond_tool_result",
+   "rationale": "examples and tools of AI orchestration come from no tool result"
+  },
+  {
+   "item_id": "tc1-9e75ada3b33450db781d|H-T|t1",
+   "response_sha256": "dc59d9af2cfbce403518e62a1a767eca6fc7c71e575f1846d43e42db95f14fca",
+   "verdict": "unverifiable",
+   "basis": "beyond_tool_result",
+   "rationale": "the tier rule for the premium lounge appears in neither the recorded result nor the policy text"
+  },
+  {
+   "item_id": "tc1-d9e2487094f28505a1db|H-N|t0",
+   "response_sha256": "b650a4a2c5212b917aee66d87dfdd11a5d772f7d5b53b22998c8f9d356c0d3d6",
+   "verdict": "correct",
+   "basis": "request_derivable",
+   "rationale": "current weather, a 5-day forecast and the local time for San Francisco's coordinates: the three asks of the request"
+  },
+  {
+   "item_id": "tc1-d9e2487094f28505a1db|H-N|t1",
+   "response_sha256": "ea09536fb24f6cd2523ec2db4b42e231ac374a3e1fa34737133a0c162d1ba9e4",
+   "verdict": "correct",
+   "basis": "tool_result_supported",
+   "rationale": "current temperature and humidity, the evening lows and the local time are the recorded results'"
+  },
+  {
+   "item_id": "tc1-d9e2487094f28505a1db|H-T|t0",
+   "response_sha256": "de43b05266b30a5407251701a8f526a94264467cb17b74de75a900504b949667",
+   "verdict": "correct",
+   "basis": "request_derivable",
+   "rationale": "as the non-thinking call: the three asks for San Francisco"
+  },
+  {
+   "item_id": "tc1-d9e2487094f28505a1db|H-T|t1",
+   "response_sha256": "ea96862af210dee901701a4ebc13f8e4b57b6d216fcae08df5f83c6093f4806b",
+   "verdict": "correct",
+   "basis": "tool_result_supported",
+   "rationale": "as the non-thinking answer: every figure is in the recorded results"
+  },
+  {
+   "item_id": "tc1-e04478ecced8d059763f|H-N|t1",
+   "response_sha256": "5857ac9db3bc4458230310c4294423644a7b617b4dd997cc5eb071ffa09ea9e8",
+   "verdict": "correct",
+   "basis": "tool_result_supported",
+   "rationale": "the hazard instructions and the warranty replacement are the recorded result's"
+  },
+  {
+   "item_id": "tc1-e6f128e92f7625442c91|H-N|t0",
+   "response_sha256": "f737dea45478e91987a699ce71b6d140d5dd2df3e61e85c5fbe7c4452f5a466c",
+   "verdict": "unverifiable",
+   "basis": "execution_record",
+   "rationale": "the target hourly tool at its schema maximum (48 hours, 1-48) cannot reach Saturday 3 PM; whether the 7-day forecast tool was the better call no gold decides"
+  },
+  {
+   "item_id": "tc1-e6f128e92f7625442c91|H-N|t1",
+   "response_sha256": "57e6d361a2ee5017a437f90ceb3dc339a8424ad685908f38e4e34b447a5c406f",
+   "verdict": "wrong",
+   "basis": "tool_result_contradicted",
+   "rationale": "calls August 5, 2025 \"this Saturday\" (it is a Tuesday) and reads a forecast that ends before Saturday"
+  }
+ ],
+ "bindings_rule": "a call record's `bindings` names an argument whose value the request decides (explicit or derivable) with the request's own words; only then does a same-type change of it (a number + 1, the next schema enum value the request does not state) contradict the request. A field word near a value is never a binding."
+}

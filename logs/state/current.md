@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-03 (UTC). depth_margin_selection (Stage 1) round 3 READY_FOR_DATA_REVIEW: `dms_generate` ran both rounds ($0.7207 of $3.09) and is closed; the candidate pair set is INCOMPLETE (212 / 558 turns, 65.2% of the frozen weight) and pending review (`docs/stages/stage-1/depth_margin_selection/DATA_REVIEW.md`); nothing running, nothing billing. Ledger: $15.64 left under the $1,210 cap, balance $165.74. Earlier today: rounds 1-2 of the same preparation; `AGENTS.md` became an index over [`docs/agents/`](../../docs/agents/). P1 COMPLETE and waiting for review. Earlier: V2-M closeout, `logs/budget/` dissolved into each experiment's `budget/` (index [`budget.md`](../budget.md)), V1-mix selection completed.
+**Updated:** 2026-12-03 (UTC). depth_margin_selection (Stage 1) round 4 READY_FOR_DATA_REVIEW ($0): verdict repairs (dms_verify@v4), every existing output re-read without regeneration, the two approved negative rules applied; the candidate pair set is INCOMPLETE (333 / 558 turns, 91.25% of the frozen weight) and pending review (`docs/stages/stage-1/depth_margin_selection/DATA_REVIEW.md`, round 4); nothing running, nothing billing. Ledger: $15.64 left under the $1,210 cap, balance $165.68. Earlier today: round 3 (`dms_generate`, $0.7207, closed), rounds 1-2 of the same preparation; `AGENTS.md` became an index over [`docs/agents/`](../../docs/agents/). P1 COMPLETE and waiting for review. Earlier: V2-M closeout, `logs/budget/` dissolved into each experiment's `budget/` (index [`budget.md`](../budget.md)), V1-mix selection completed.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,12 +9,12 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**DEPTH MARGIN SELECTION (STAGE 1, `depth_margin_selection`): ROUND 3 READY_FOR_DATA_REVIEW 2026-12-03 -- GENERATION DONE AND CLOSED; DATA INCOMPLETE -- NOTHING RUNNING; NOTHING BILLING.**
-- Report `docs/stages/stage-1/depth_margin_selection/DATA_REVIEW.md`. Candidate `data/stages/stage-1/depth_margin_selection/generated_v3/round2/pairs.jsonl` (sha256 c27a75b5...), PENDING review; contract PROPOSED.
-- pairs_v3 / dms_verify@v3 repairs: field-bound request evidence (request-word swaps removed), same-type QA replacements (answer span 252 -> 44; 211 QA turns unresolved), grid one-cell flips, whole-word matching; init takeover recovers BUILT inits from the relay.
-- Generation: round 1 2,520 requests $0.5482, round 2 12 requests $0.1725, one $0 abort; 42/61 derived positives, 115 + 1 continuation negatives; the teacher corrected 805 injected errors.
-- Ready 212 / 558 (weight 0.6519); unresolved 312 + 4 pending. Re-priced: selection $6.53 / $12.60 / $18.90; cap raise for the rest +$65.06 / +$94.49; relay headroom 36.20 GiB.
-- Owed (DATA_REVIEW section 9): QA negative rule (211), more samples for teacher-corrected injections (59) and derived positives (19), the 40 tool turns, contrast types; then the contract, cap and storage.
+**DEPTH MARGIN SELECTION (STAGE 1, `depth_margin_selection`): ROUND 4 READY_FOR_DATA_REVIEW 2026-12-03 ($0) -- VERDICTS REPAIRED, OUTPUTS RE-READ, APPROVED NEGATIVE RULES APPLIED; DATA INCOMPLETE -- NOTHING RUNNING; NOTHING BILLING.**
+- Report `docs/stages/stage-1/depth_margin_selection/DATA_REVIEW.md` (round 4 at the top). Candidate `data/stages/stage-1/depth_margin_selection/generated_v4/candidate/pairs.jsonl` (sha256 in `data_contract.json :: candidate`), PENDING review; contract PROPOSED (accepts the approved `terminal_edit`).
+- dms_verify@v4: QA by whole words with numbers whole (the answer key's containment kept as the original result), choice questions by the option the answer commits to (hotpot-001079 correct -> wrong), OpenMath last-line extraction (2 format failures -> correct), tool content only from 44 recorded readings (29 correct / 6 wrong / 9 unverifiable; `unverified_tool_positives` closed).
+- Approved rules: 86 counterfactual QA negatives (64 numeric, 8 choice exchanges, 10 confirmed names, 4 yes/no); 67 terminal edits (59 where the teacher corrected the injected error); 4 reading-bound tool request values. Nothing regenerated; 84 outputs reclassified, 172 turns changed (`changes.json`).
+- Ready 333 / 558 (weight 0.9125; round 3 212 / 0.6519, none lost). Not ready 225: 191 positives without a provable negative (178 QA, 13 tool), 25 positives sampling could fill, 9 unverifiable tool positives.
+- Owed (DATA_REVIEW R4.11): accept v4 verdicts and readings; tier A/B positive sampling (est. $0.30, $1.90 with caps and reserve; a request, not a grant); the 191 without a negative; then the contract, cap (+$65.13 / +$94.59 for select + train) and storage.
 
 **P1 (DEPTH REASONING IMPORTANCE, STAGE 1, `depth_reasoning_importance`): MEASUREMENT COMPLETE 2026-12-02, WAITING FOR REVIEW -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/depth_reasoning_importance/REPORT.md`; design `configs/stages/stage-1/depth_reasoning_importance/design.json` (amendment 1: complete-turn readout, before any importance measurement); results `logs/stages/stage-1/depth_reasoning_importance/results/p1_measurement.json`.

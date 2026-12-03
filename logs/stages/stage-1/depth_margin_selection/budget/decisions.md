@@ -84,3 +84,20 @@ gradient margin, real-bypass margin). Records here follow AGENTS.md 3.2 (budget 
   $18.90 ceiling; training x 2 unchanged ($33.42 / $66.10 / $89.23); remaining phases need +$65.06 (hard caps +
   reserves) or +$94.49 (ceilings + reserves) of project cap. Relay headroom 36.20 GiB (12:22Z).
 - Revisit when: the maintainer reviews DATA_REVIEW.md (decisions in its section 9).
+
+## 2026-12-03 — Round 4 ($0): verdict and construction repairs; existing outputs re-read; no generation
+
+- Brief: the maintainer's fourth-round brief of 2026-12-03 approves two construction rules (counterfactual same-type
+  QA answers; deterministic terminal edits of verified responses) and grants no paid generation, GPU session, cap
+  raise, storage purchase or later-stage authorization. `dms_generate` stays CLOSED; its void remainder funds nothing.
+- Spent this round: $0. No pod, no volume, no relay write; the ledger was only read (13:39Z: committed $1,194.361,
+  project remaining $15.639, balance $165.68; the earlier $165.74 moved as the provider posted round 3's tails).
+- Data: `generated_v4/candidate` (pairs sha256 recorded in `data_contract.json :: candidate`), 333 of 558 turns ready,
+  ready weight 0.9125 -- INCOMPLETE, PENDING DATA REVIEW; the data contract stays PROPOSED and accepts the approved
+  `terminal_edit` mechanism.
+- Re-priced (`plans/proposal_after_generation.json`, schema v3): closed generation's ACTUAL $0.7207 is listed apart
+  (`closed_actuals`); future sessions only, all estimates: selection $6.56 expected / $12.67 cap / $19.00 ceiling,
+  training x 2 $33.42 / $66.10 / $89.23; future hard caps + reserves $80.77, ceilings + reserves $110.23; project cap
+  raise +$65.13 / +$94.59. `DATA_REVIEW.md` round 4 states the same figures.
+- A further generation round (positive resamples, listed in DATA_REVIEW.md round 4, R4.9) is a request, not a grant.
+- Revisit when: the maintainer reviews DATA_REVIEW.md round 4.

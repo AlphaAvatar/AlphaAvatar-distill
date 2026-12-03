@@ -45,6 +45,12 @@ def items():
     return P.load_items()
 
 
+@pytest.fixture(scope="module")
+def ctx(pairs):
+    from stages.depth_margin_selection import freeze as F
+    return F.Context(pairs)
+
+
 # ---- verification: four classes ------------------------------------------------------------------------------------
 
 @needs_local
@@ -60,10 +66,19 @@ def test_a_paraphrase_is_unverifiable_never_wrong(items, pairs):
 
 
 @needs_local
-def test_a_missing_box_is_a_format_failure_never_wrong(pairs):
-    fmt = [r for r in pairs.values() if r["original"]["class"] == "format_failure"]
-    assert fmt and all(r["negative"]["mechanism"] == "after_derived_positive" for r in fmt)
-    assert all(r["original"]["original"]["reason"] in ("no_boxed", "no_final_number") for r in fmt)
+def test_a_missing_box_is_a_format_failure_never_wrong(ctx, pairs):
+    """No \\boxed{} is never wrong for that alone. Round 4: dms_math_extract@v1 reads the single number of the answer's
+    last line against the reference's boxed value (openmath-002937 and -003616 state 39 and 495); none, or two, stays a
+    format failure. The outputs are never rewritten."""
+    for iid, want in (("openmath-002937|H-N", "39"), ("openmath-003616|H-N", "495")):
+        o = pairs[iid]["original"]
+        assert o["class"] == "correct" and o["original"]["reason"] == "no_boxed" and o["original"]["extracted"] == want
+    iid = "openmath-002937|H-N"
+    assert _static(ctx, iid, "math", "It is 39 or 40.", "\\boxed{39}")["class"] == "format_failure"
+    assert _static(ctx, iid, "math", "We get\n40.", "\\boxed{39}")["class"] == "wrong"
+    assert _static(ctx, iid, "math", "We get\n39.", "\\boxed{39}")["class"] == "correct"
+    assert all(r["negative"]["mechanism"] == "after_derived_positive" for r in pairs.values()
+               if r["original"]["class"] == "format_failure")
 
 
 @needs_local
@@ -90,7 +105,10 @@ def test_a_call_without_a_replay_record_is_not_evidence(pairs):
                 assert n["mechanism"] in ("tool_argument", "request_value", "original_wrong")
                 assert "replay" not in n["verdict"]["evidence"] or "is not the evidence" in n["verdict"]["evidence"]
                 if n["mechanism"] == "request_value":
-                    assert "for `" in n["verdict"]["evidence"]       #: bound to the field the request states it for
+                    #: bound to its field: the request states the value for it, or (v4) decides it in its own words
+                    #: as the turn's tool reading binds -- never a field word merely near a value
+                    ev = n["verdict"]["evidence"]
+                    assert "for `" in ev or ("decides `" in ev and "the tool reading's binding" in ev)
 
 
 def test_a_request_word_swap_is_never_evidence_and_a_field_bound_value_is():
@@ -116,10 +134,12 @@ def test_replacements_keep_the_semantic_type_and_unit():
     ctx = ("Context: Founded in 1863 by Alexander Bell, the firm grew for five months and then two years. Revenue "
            "was $3.5 billion, then $2.1 billion and $400 million; margins 30.69% and 12%. Harvard University and "
            "Yale University. The Clinton Fund met.\nQuestion: x")
-    assert P.qa_distractors(ctx, "five months") == []                       #: never 'two years', a name or a firm
-    assert P.qa_distractors(ctx, "$3.5 billion") == ["$2.1 billion"]       #: money of the same scale, never 30.69%
+    #: v4 (approved 2026-12-03): a counterfactual of the reference's own type, unit and format -- never 'two years',
+    #: a name, a firm or 30.69%
+    assert P.qa_distractors(ctx, "five months")[0] == "six months"
+    assert P.qa_distractors(ctx, "$3.5 billion")[0] == "$3.6 billion"
     assert all(P.value_type(x) == ("percent",) for x in P.qa_distractors(ctx, "12.5%"))
-    assert P.qa_distractors(ctx, "1901") == ["1863"]                        #: a year for a year, never a name
+    assert P.qa_distractors(ctx, "1901")[0] == "1902"
     assert P.qa_distractors(ctx, "Harvard University") == ["Yale University"]
     assert P.qa_distractors(ctx, "speech balloons") == []                    #: no confirmable type: unresolved
     assert P.value_type("three") == ("count", False) and P.value_type("December 13, 2013") == ("date",)
@@ -132,6 +152,193 @@ def test_grids_keep_their_shape_and_numbers_match_whole():
     assert P.find_value("13 apples and 3 pears", "3") == 14
     assert not V.has_words("I do not know", "no") and V.has_words("No, it is not.", "no")
     assert not V.has_words("in 13 days", "3") and V.has_words("in 3 days", "3")
+
+
+# ---- round 4: the QA verdict entry, choice questions, counterfactual values, terminal edits ----------------------
+
+def _qa(ctx, iid, answer, reference, injected=None):
+    return _static(ctx, iid, "qa", answer, reference, injected)
+
+
+def _static(ctx, iid, cat, answer, reference, injected=None):
+    """``answer`` as the answer part of the real turn ``iid`` (its own think block kept), judged against
+    ``reference`` through the REAL entry `verdicts.classify_static` (the answer key's own verifier inside it)."""
+    import copy
+    from stages.depth_margin_selection import verdicts as V
+    it = ctx.items[iid]
+    raw = ctx.tok.decode(it["ids"][it["tags"]["assistant"][0] + 1:], skip_special_tokens=False)
+    head = raw.rsplit(P.THINK_CLOSE, 1)[0] + P.THINK_CLOSE + "\n\n" if P.THINK_CLOSE in raw else ""
+    text = head + answer + P.IM_END
+    uid = it["unit_id"].split("|")[0]
+    src = copy.deepcopy(ctx.gold["support"][uid])
+    src["messages"][-1]["content"] = reference
+    gold = {**ctx.gold, "support": {**ctx.gold["support"], uid: src}}
+    ids = ctx.tok.encode(text, add_special_tokens=False)
+    return V.classify_static(cat, it, ctx.recs[iid], text, ids, gold, injected=injected)
+
+
+@needs_local
+def test_the_answer_keys_containment_is_never_correctness_by_itself(ctx):
+    """Round 4, the brief's case: the answer key's span rule accepts '3' inside '13' (string containment); its result
+    is kept as the original verifier's, and DMS decides by whole words -- through the real classify_static."""
+    iid = "squad_v2-016860|H-N"
+    v = _qa(ctx, iid, "It took 13 days.", "3")
+    assert v["original"]["ok"] is True and v["class"] != "correct"
+    assert _qa(ctx, iid, "It took 3 days.", "3")["class"] == "correct"
+    assert _qa(ctx, iid, "About 1,600 people.", "600")["class"] != "correct"      #: grouped digits are one number
+    assert _qa(ctx, iid, "About 1,600 people.", "1600")["class"] == "correct"
+    assert _qa(ctx, iid, "It costs $3.5 billion.", "5 billion")["class"] != "correct"
+    assert _qa(ctx, iid, "The band formed in 1863.", "1863")["class"] == "correct"
+    assert _qa(ctx, iid, "The bands formed late.", "band")["class"] != "correct"     #: 'band' inside 'bands'
+    #: yes/no by the leading word: 'know' holds 'no', and a leading 'No' is wrong against 'yes'
+    assert _qa(ctx, iid, "Yes, both are.", "yes")["class"] == "correct"
+    assert _qa(ctx, iid, "I do not know.", "no")["class"] == "unverifiable"
+    assert _qa(ctx, iid, "No, they are not.", "yes")["class"] == "wrong"
+    #: an injected counterfactual value decides a negative only when the answer names it and not the reference
+    assert _qa(ctx, iid, "It took 201 people.", "200", injected="201")["class"] == "wrong"
+    assert _qa(ctx, iid, "201 or 200 people.", "200", injected="201")["class"] != "wrong"
+
+
+@needs_local
+def test_a_choice_answer_is_read_by_the_option_it_commits_to(ctx, pairs):
+    """Naming both options is not choosing the reference: hotpot-001079's teacher concludes 'Winnie the Pooh (2011)
+    was released before The Jungle Book (1994)' -- wrong, though it writes the reference as whole words."""
+    from stages.depth_margin_selection import verdicts as V
+    o = ("Jonathan Stark", "Henri Leconte")
+    assert V.chosen_option("Henri Leconte won 1. Jonathan Stark won 2. Therefore, Jonathan Stark won more titles "
+                           "than Henri Leconte.", o) == "Jonathan Stark"
+    assert V.chosen_option("Therefore, Henri Leconte won fewer titles than Jonathan Stark.", o) is None
+    assert V.chosen_option("Jonathan Stark won more. Henri Leconte was French.", o) == "Jonathan Stark"
+    assert V.choice_options("Was Winnie the Pooh or The Jungle Book released first?", "The Jungle Book",
+                            "Winnie the Pooh is ... The Jungle Book") == ("The Jungle Book", "Winnie the Pooh")
+    assert V.choice_options("Was he a democrat or a republican?", "Democrat", "") == ("Democrat", "Republican")
+    assert V.choice_options("What do customers seek at restaurants or taverns?", "food and drink", "") is None
+    r = pairs["hotpot-001079|H-N"]
+    assert r["original"]["class"] == "wrong" and r["original"]["original"]["choice"]["chosen"] == "Winnie the Pooh"
+    #: the negative of a choice question exchanges the two options: coherent, and committed to the other one
+    n = pairs["hotpot-000005|H-N"]["negative"]
+    text = ctx.tok.decode(n["tokens"], skip_special_tokens=False)
+    assert n["edit"]["to"] == "Henri Leconte" and n["edit"]["exchanged_options"] == 2
+    assert "Therefore, Henri Leconte won more Grand Slam titles than Jonathan Stark" in text
+
+
+def test_counterfactual_values_keep_type_unit_and_format():
+    """Round 4 (approved): a same-type value moved from the reference itself -- it need not be in the passage, and a
+    value the passage states is skipped; the format (width, grouping, unit, number word, ordinal) is kept."""
+    body = "The trip took five months and the hall seats 201 people; Lincoln spoke in 1863."
+    assert P.numeric_counterfactuals("five months", body)[0] == "six months"
+    assert P.numeric_counterfactuals("200 people", body)[0] == "199 people"          #: 201 is stated: skipped
+    assert P.numeric_counterfactuals("1863", "") [0] == "1864"
+    assert P.numeric_counterfactuals("one kilometre", "")[:1] == ["two kilometres"]
+    assert P.numeric_counterfactuals("7,585", "")[0] == "7,586"
+    assert P.numeric_counterfactuals("9th century", "")[0] == "10th century"
+    #: a list's comma is not a thousands separator: '(0, \\infty)' keeps its comma
+    assert [m.group(0) for m in P.NUMBERISH.finditer("(0, \\infty) and 1,2")] == ["0", "1", "2"]
+    from stages.depth_margin_selection import verdicts as V
+    assert V.final_line_number("so the total is\n39.") == "39" and V.final_line_number("1, 2") is None
+    assert V.final_line_number("Total: $1,234.") == "1234"
+
+
+def test_a_name_takes_its_type_only_from_its_own_whole_subject():
+    body = ("The Funtastic World of Hanna-Barbera (replaced by Jimmy Neutron's Nicktoon Blast) is a ride at Universal "
+            "Studios. Jimmy Neutron's Nicktoon Blast is a ride too. Yorkshire (in England) is a county.")
+    assert P.copula_type(body, "The Funtastic World of Hanna-Barbera") == "ride"
+    assert P.copula_type(body, "Jimmy") is None                    #: inside another subject's name or parenthesis
+    assert P.copula_type(body, "England") is None
+
+
+@needs_local
+def test_terminal_edits_are_recorded_edits_of_verified_responses(ctx):
+    """Round 4 (approved): an edited derived response -- the verified response with only its final answer replaced
+    by a minimal value of the same format, shown wrong; recorded with its source, position, values and evidence;
+    never called a teacher error or a process error."""
+    from stages.depth_margin_selection import assemble as A
+    from stages.depth_margin_selection.verdicts import response_sha256
+    rows = P.load(A.OUT / "pairs.jsonl")
+    seen = 0
+    for iid, r in rows.items():
+        n = r["negative"]
+        if n.get("mechanism") != "terminal_edit":
+            continue
+        e = n["edit"]
+        it = ctx.items[iid]
+        src = (list(r["positive"]["tokens"]) if r["positive"]["source"] == "derived"
+               else list(it["ids"][r["response"]["start"]:]))
+        assert r["positive"]["status"] == "verified" and e["source_response_sha256"] == response_sha256(src)
+        assert n["contrast"] == "terminal_answer" and "not a teacher generation, not a process error" in n["origin"]
+        assert n["verdict"]["class"] == "wrong" and n["tokens"][-1] == G.IM_END_ID and e["from"] != e["to"]
+        a = ctx.tok.decode(src, skip_special_tokens=False)
+        b = ctx.tok.decode(n["tokens"], skip_special_tokens=False)
+        if e["where"] == "call":                  #: a thinking call turn: only its final call's argument changes
+            assert a.rsplit(P.THINK_CLOSE, 1)[0] == b.rsplit(P.THINK_CLOSE, 1)[0]
+            assert json.dumps(e["to"]) in b.rsplit(P.THINK_CLOSE, 1)[1] or str(e["to"]) in b
+        elif not e.get("exchanged_options"):
+            assert b == a[:e["char_offset"]] + a[e["char_offset"]:].replace(e["from"], e["to"], e["occurrences"])
+        assert n["tokens"][:e["token_offset"]] == src[:e["token_offset"]]
+        seen += 1
+    assert seen > 50
+
+
+@needs_local
+def test_tool_content_is_decided_by_its_reading_never_by_a_field_window(pairs, items):
+    """Round 4: a field word near a value only locates it. A tool turn's content is correct or wrong only by the
+    recorded reading bound to its response's sha256 (or a step gold / the no-tool rule); unverified tool positives
+    stay closed."""
+    from stages.depth_margin_selection.verdicts import response_sha256
+    by = {it["item_id"]: it for it in items}
+    reading = {r["item_id"]: r for r in json.loads(P.TOOL_READING.read_text())["records"]}
+    assert {"request_explicit", "request_derivable", "tool_result_supported"} <= {r["basis"] for r in reading.values()}
+    for iid, r in pairs.items():
+        if r["category"] != "tool":
+            continue
+        ev = r["original"]["evidence"]
+        assert "for its own field" not in ev
+        if iid in reading:
+            it = by[iid]
+            assert reading[iid]["response_sha256"] == response_sha256(it["ids"][r["response"]["start"]:])
+            assert ev.startswith("tool reading") and r["original"]["class"] == reading[iid]["verdict"]
+    assert C.load()["accept"]["unverified_tool_positives"] is None
+
+
+def test_a_relay_takeover_hashes_a_regular_config_by_its_bytes(tmp_path):
+    """Round 4: the weights are LFS objects (their recorded sha256); config.json is a regular small file with no LFS
+    hash -- its content sha256 is read from its bytes, so a finished upload is recognised and a changed one is not."""
+    import hashlib
+    from types import SimpleNamespace as NS
+    cfg = tmp_path / "config.json"
+    cfg.write_bytes(b'{"num_hidden_layers": 16}')
+    infos = [NS(path="p/init/model.safetensors", lfs=NS(sha256="a" * 64), size=10 ** 9),
+             NS(path="p/init/config.json", lfs=None, size=cfg.stat().st_size)]
+    got = I.content_sha256(["p/init/model.safetensors", "p/init/config.json", "p/init/missing"], infos,
+                           lambda path: cfg)
+    assert got == {"p/init/model.safetensors": "a" * 64,
+                   "p/init/config.json": hashlib.sha256(cfg.read_bytes()).hexdigest(), "p/init/missing": None}
+    big = [NS(path="p/x.bin", lfs=None, size=I.SMALL_FILE + 1)]
+    assert I.content_sha256(["p/x.bin"], big, lambda path: 1 / 0) == {"p/x.bin": None}   #: never downloaded
+    rec = {"arm": ARMS[0], "checkpoint": {"artifact_digest": "f" * 64,
+                                          "files_sha256": {"model.safetensors": "a" * 64,
+                                                           "config.json": hashlib.sha256(cfg.read_bytes()).hexdigest()},
+                                          "bytes": {"model.safetensors": 10 ** 9, "config.json": 25}}}
+    _root, prefix = I.prefix_of(ARMS[0], rec)
+    lfs_and_regular = [NS(path=f"{prefix}/init/model.safetensors", lfs=NS(sha256="a" * 64), size=10 ** 9),
+                       NS(path=f"{prefix}/init/config.json", lfs=None, size=25)]
+    held = I.relay_holds(rec, lister=lambda ps: I.content_sha256(ps, lfs_and_regular, lambda path: cfg))
+    assert held is not None and held["recovered"] is True
+    cfg.write_bytes(b'{"num_hidden_layers": 17}')
+    assert I.relay_holds(rec, lister=lambda ps: I.content_sha256(ps, lfs_and_regular, lambda path: cfg)) is None
+
+
+@needs_local
+def test_the_v4_candidate_reuses_outputs_and_records_every_change():
+    from stages.depth_margin_selection import assemble as A
+    man = json.loads((A.OUT / "manifest.json").read_text())
+    assert man["generated_anything"] is False and man["verification"] == "dms_verify@v4"
+    assert P.sha256_bytes((A.OUT / "pairs.jsonl").read_bytes()) == man["pairs_sha256"]
+    ch = {c["item_id"]: c for c in json.loads((A.OUT / "changes.json").read_text())["changes"]}
+    assert ch["hotpot-001079|H-N"]["changed"]["original"] == ["correct", "wrong"]
+    assert all(c["why"] for c in ch.values())
+    rows = P.load(A.OUT / "pairs.jsonl")
+    assert len(rows) == 558 and man["data_status"] == "INCOMPLETE"
 
 
 def test_choose_takes_only_the_wanted_class():

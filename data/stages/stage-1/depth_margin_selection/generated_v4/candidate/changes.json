@@ -1,0 +1,3479 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.changes/v2",
+ "from": {
+  "path": "data/stages/stage-1/depth_margin_selection/generated_v3/round2/pairs.jsonl",
+  "sha256": "c27a75b50bc83b48e1919809e12fb409894a244f17f4fab507be0138253465dc"
+ },
+ "n_changed": 172,
+ "changes": [
+  {
+   "item_id": "02260c81cdadde652207|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "607622769de7cee0648ddd1c90f605e8627d6f71d42acdbab24161aaa32f6d42"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '5'; the gold key is '4'"
+   ]
+  },
+  {
+   "item_id": "13505c6f56d2ed912db8|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "f131686362f04806ffd10823f4525936a837203bcc33ac1be739d2f7fd28ad6b"
+    ]
+   },
+   "why": [
+    "the boxed answer reads 'qb'; the gold key is 'qa'"
+   ]
+  },
+  {
+   "item_id": "13505c6f56d2ed912db8|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "98550731811c0a4cf12b867985aed0104fd4bfe77192bd5a7cdc0ee4e00081ff"
+    ]
+   },
+   "why": [
+    "the boxed answer reads 'qb'; the gold key is 'qa'"
+   ]
+  },
+  {
+   "item_id": "18573762bd2104bcc839|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "22c14ce2f966b24729e120c55430f6587166326f4dd278d198d735ef947c159f"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[2, 5, 6]'; the gold key is '[2, 5, 5]'"
+   ]
+  },
+  {
+   "item_id": "1d12faf32e0f29cbdb50|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "dd37796506084f67da86a7a521057b0809513cc8533aef3d036783971db01285"
+    ]
+   },
+   "why": [
+    "the boxed answer parses and differs from the generator's gold"
+   ]
+  },
+  {
+   "item_id": "1ecc7007c0f7f6f9b2f1|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "1a94195ed3ba8787d699eda9b4d9e060c059ab86d36895bc73011662f3c41053"
+    ]
+   },
+   "why": [
+    "the boxed answer reads 'gus'; the gold key is 'ben'"
+   ]
+  },
+  {
+   "item_id": "2176561de06a4bc72e5a|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "da12e667d4d867651432515de2bf737f71cb1bb7d20930322053ed39b55c692c"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '3'; the gold key is '2'"
+   ]
+  },
+  {
+   "item_id": "2176561de06a4bc72e5a|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "75225d233a536f910b4f9f157b1df211f9b6d3c1fb03d8a2866b971a2b885d8b"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '3'; the gold key is '2'"
+   ]
+  },
+  {
+   "item_id": "21cef2b042d103bde135|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "6b272aabd93fc9730cb256bacf2745f58818a2f818cdeac602a43050e1d4461f"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[5]'; the gold key is '[4]'"
+   ]
+  },
+  {
+   "item_id": "23e73ff14b00e7bdbafe|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "389cc929998420623d3fb962e956bc67a7fe6305a0d0e7f76258998561b65e2a"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[4, 8, 17]'; the gold key is '[4, 8, 16]'"
+   ]
+  },
+  {
+   "item_id": "249f90ed0a6657629356|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "9e0a3af9a61f08897e34630878c827317a8f5c72dbe2bfde3502c50bc3d20fe7"
+    ]
+   },
+   "why": [
+    "the boxed answer parses and differs from the generator's gold"
+   ]
+  },
+  {
+   "item_id": "2d9996e0760401045de7|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "47ad6f4371b70ce2e064ef5d3bdfa8b392ad38732e6e87170c89f1ac961b6156"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[1, 8, 10, 18, 37, 38]'; the gold key is '[1, 8, 10, 18, 37, 37]'"
+   ]
+  },
+  {
+   "item_id": "396b4ae94a763e1171cf|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "63e5ab66a28770b07b72fb683d4443aec57217e22d049029442b1b089d69f92c"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '4'; the gold key is '3'"
+   ]
+  },
+  {
+   "item_id": "53a6b1131955bcf31ccd|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "8af5873046166a554a69d278e3f1137147d65d3db333aa652e8beef2956c2a3b"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '4'; the gold key is '3'"
+   ]
+  },
+  {
+   "item_id": "5860802585003bcc535e|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "b9a49e55e2a87e28011fc1ea4f4a46189d3100812390d0b1ac408a012bbbeca8"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[19, 19, 24, 11]'; the gold key is '[19, 19, 24, 10]'"
+   ]
+  },
+  {
+   "item_id": "5860802585003bcc535e|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "0dee3fa6ef89cdeff9e2d61d5c636aacb5e32c89e189d54ea1de846aef4883e9"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[19, 19, 24, 11]'; the gold key is '[19, 19, 24, 10]'"
+   ]
+  },
+  {
+   "item_id": "5a2cc163ed7ec3ac782c|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "88501a4ac3af8e630e499aa25b5d93b45290fc9c7685a3d54e2a7864cfbf4e70"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[17, 34, 35, 33, 23, 15]'; the gold key is '[17, 34, 35, 33, 23, 14]'"
+   ]
+  },
+  {
+   "item_id": "5d7a779fad38dad245a0|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "cd5c31ce9a608cf124a6cbd90c22c7811d160aafea53a4d99799e42f551a2b77"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '4'; the gold key is '3'"
+   ]
+  },
+  {
+   "item_id": "6489da787939fc59d302|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "2051b0c1cb1f92716d22df6c90cfd2101ff3c9a81d85c28c47f3a70748ced151"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[9, 0, 15, 12, 39, 54, 37]'; the gold key is '[9, 0, 15, 12, 39, 54, 36]'"
+   ]
+  },
+  {
+   "item_id": "6489da787939fc59d302|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "ddb8ec6b7f4f546bd7d1fae8ca0b1b525707f247386738c33dad9e6f4c56cff7"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[9, 0, 15, 12, 39, 54, 37]'; the gold key is '[9, 0, 15, 12, 39, 54, 36]'"
+   ]
+  },
+  {
+   "item_id": "6f8b21f54bd0e565e1ed|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "1265940412c8255af22ed509dbc0110cbe46f79bf2a8ea06f4af02874752e825"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[2, 4, 10, 12, 29]'; the gold key is '[2, 4, 10, 12, 28]'"
+   ]
+  },
+  {
+   "item_id": "72066d30bda4d50f2e90|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "9c54fed3150c0a5127e8e42b1dfbceb740fb730379f962c1b2933c9c196ae149"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[1, 4, 12, 15]'; the gold key is '[1, 4, 12, 14]'"
+   ]
+  },
+  {
+   "item_id": "72066d30bda4d50f2e90|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "2da664c33085ca2ba336d2284398cc194b4aaff4d377188023616488ddd1fa69"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[1, 4, 12, 15]'; the gold key is '[1, 4, 12, 14]'"
+   ]
+  },
+  {
+   "item_id": "7fc0d2a6b01f15592f28|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "58dd1bed2142cd2abceebf7b2e477192b55b9ef9f84c63371cfcc37f71514912"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[30, 31]'; the gold key is '[30, 30]'"
+   ]
+  },
+  {
+   "item_id": "93e7d88e3fb3272fc986|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "277ec9a17257b1fdbd4dd74b455714c1df9aa27940e13325eb6feef9e837d84a"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[20, 8, 24, 14, 22, 23]'; the gold key is '[20, 8, 24, 14, 22, 22]'"
+   ]
+  },
+  {
+   "item_id": "9873044ffdf56179cb62|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "777b8db112eab6c64705a044abd29b8849108f73462734214e6d2c41d7a62fe0"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[6, 9, 11, 12, 12, 12, 15]'; the gold key is '[6, 9, 11, 12, 12, 12, 14]'"
+   ]
+  },
+  {
+   "item_id": "ad2feca29823e9a9a3f6|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "b2b2b73481c16f9743c5afc7e50c5a267c185dec292a193632a375cc92a094f6"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[3, 20, 43, 7, 50, 19, 143]'; the gold key is '[3, 20, 43, 7, 50, 19, 142]'"
+   ]
+  },
+  {
+   "item_id": "b8fc76750c477f5fc227|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "13e7f82179abfe86514ef764a24316f2be6763a2f45727a4bed5c7f865b785f7"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[14, 4, 18, 32, 25, 8]'; the gold key is '[14, 4, 18, 32, 25, 7]'"
+   ]
+  },
+  {
+   "item_id": "bd08ac8d828581dbd3ae|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "bb766b5bfccb085351b7b851697c36e134cb869d1fb3fb7d1352fab6d31a573f"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[10, 0, 11]'; the gold key is '[10, 0, 10]'"
+   ]
+  },
+  {
+   "item_id": "c085f69a5ee59543c2c2|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "cb9d1ce5623591065f0e657aed6bb866a038cbc7099990ecf66d798798a3d4f8"
+    ]
+   },
+   "why": [
+    "the boxed answer reads 'vcjjca'; the gold key is 'vcjjcv'"
+   ]
+  },
+  {
+   "item_id": "cab7d3d752e74ea2ad9c|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "7d113717e563e0e1135f2a8a14a5756ec827b4d76d1e7041ece4c8d47a0fb82e"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[5, 8, 8, 2]'; the gold key is '[5, 8, 8, 1]'"
+   ]
+  },
+  {
+   "item_id": "cab7d3d752e74ea2ad9c|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "53a0bc7f9cdc4034844b4ea04955a6143ffc49e240c996f3f8091a99b2a6d294"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[5, 8, 8, 2]'; the gold key is '[5, 8, 8, 1]'"
+   ]
+  },
+  {
+   "item_id": "d138e275f20e251b10bc|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "fdeb1de55cc4db8c0642648212862aea13c8707b4514a404b58ba6ce151b3853"
+    ]
+   },
+   "why": [
+    "the boxed answer reads 'gieggeia'; the gold key is 'gieggeig'"
+   ]
+  },
+  {
+   "item_id": "d6e53cc592433bbf4cf6|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "a7b9217636ab84fd9f21189b3e03aa214ec7b9cfadfadd4caefe1cb176b454d5"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[2, 6, 4, 8, 9]'; the gold key is '[2, 6, 4, 8, 8]'"
+   ]
+  },
+  {
+   "item_id": "d70f1b224aa30441b662|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "a2c4bae2ee77c67d66dd8ce2221c691cfdf44088645f058acd969302e7329fae"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[6, 21, 15, 5, 19, 22, 23]'; the gold key is '[6, 21, 15, 5, 19, 22, 22]'"
+   ]
+  },
+  {
+   "item_id": "d70f1b224aa30441b662|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "6268142df98072d7c67244f9592498327cd15de60fd31ef42ddcbf61af5e162d"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[6, 21, 15, 5, 19, 22, 23]'; the gold key is '[6, 21, 15, 5, 19, 22, 22]'"
+   ]
+  },
+  {
+   "item_id": "d92aaec42a10863b5b01|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "5b4f58702064fc9747d94488e0be753ff3b7290438bd701a0952c60433192948"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[13]'; the gold key is '[12]'"
+   ]
+  },
+  {
+   "item_id": "e1e2c25c8e5726ded461|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "87391012c20f5494fb2eedd714182965523d5a44ee8fbd0596c137b408eea241"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[8, 23]'; the gold key is '[8, 22]'"
+   ]
+  },
+  {
+   "item_id": "e1e2c25c8e5726ded461|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "36e6ea0d57cf0bb598e01fac898d5d6f307bfedc9123099aaa33a94dc065fcf2"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[8, 23]'; the gold key is '[8, 22]'"
+   ]
+  },
+  {
+   "item_id": "ec9ff31d10da0f54d20b|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "4ea1ba053c3140f15562a01979bb0962daf933e3cbba8d1f878a85961c6994c8"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[46, 36, 40, 15]'; the gold key is '[46, 36, 40, 14]'"
+   ]
+  },
+  {
+   "item_id": "ec9ff31d10da0f54d20b|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "c299c50a572eb8aa50d06d494e322342918e1818ebbb40d5ccf2248a7a01e2ce"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '[46, 36, 40, 15]'; the gold key is '[46, 36, 40, 14]'"
+   ]
+  },
+  {
+   "item_id": "eff7e17059d53fd1b741|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "bfdc8efa076bc8b50107cfd9590aa31a5cc492a5ea766baac28b02f5d40de546"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '0'; the gold key is '1'"
+   ]
+  },
+  {
+   "item_id": "f8234e07384efa71a99c|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "0d5f392db91f56ba9eaacafcd50bb8613797eecc7228956e65cb8a7ab3004161"
+    ]
+   },
+   "why": [
+    "the boxed answer reads '0'; the gold key is '1'"
+   ]
+  },
+  {
+   "item_id": "ff084bb13766db32dd11|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "963390c0db8684620a19b8cbebe034b08b76b366bab99c8d090d0f018087f78d"
+    ]
+   },
+   "why": [
+    "the boxed answer reads 'omar'; the gold key is 'ben'"
+   ]
+  },
+  {
+   "item_id": "gsm8k-001256|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "1ae7907abcd39acb60d60eb5045c4d935761d0fb1d9f1a2ca0a0197b561fa49f"
+    ]
+   },
+   "why": [
+    "the final answer parses and differs from the reference"
+   ]
+  },
+  {
+   "item_id": "gsm8k-001343|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "470254b75ebbfb82e289418c2d239d467c6192af23fa9cdd2988ed8af704f0aa"
+    ]
+   },
+   "why": [
+    "the final answer parses and differs from the reference"
+   ]
+  },
+  {
+   "item_id": "gsm8k-006715|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "2a3abf199644b82e5efb32872e9db7a006a3c40101ef20eed4f680e55123fb8f"
+    ]
+   },
+   "why": [
+    "the final answer parses and differs from the reference"
+   ]
+  },
+  {
+   "item_id": "hotpot-000005|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "7a27dd62755cef045604320d7a7ee570523c84fa2b29c69f45e6dd770655e24a"
+    ]
+   },
+   "why": [
+    "a choice question: the answer commits to 'Henri Leconte', the question's other option; the reference is 'Jonathan Stark' (`chosen_option`)"
+   ]
+  },
+  {
+   "item_id": "hotpot-000015|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "eb1cde81a31e7d664145bc688fc5e7485be24df891730d9af0f5ccc343f84694",
+     "84d9e474b793e8e5e40298f10e8591119f2cf7fd1ba4507a0057a46a84ad957c"
+    ]
+   },
+   "why": [
+    "the answer names '2007', a value of the reference's type distinct from the reference '2006', and not the reference"
+   ]
+  },
+  {
+   "item_id": "hotpot-000015|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "6cbff1ca739987f93121434535a1791d0add8568d489d582d026220459ef3159"
+    ]
+   },
+   "why": [
+    "the answer names '2007', a value of the reference's type distinct from the reference '2006', and not the reference"
+   ]
+  },
+  {
+   "item_id": "hotpot-000058|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "403083a34bb56e473eb31b9b6db88dd5971f1ca8799ab7dc41d39a56513ad4e7",
+     "cdc0aa590c5d1f6bfb6c9482e6e4eb0aa795938bacdfb2da7c0ad648f85c4603"
+    ]
+   },
+   "why": [
+    "the answer names '1934', a value of the reference's type distinct from the reference '1932', and not the reference"
+   ]
+  },
+  {
+   "item_id": "hotpot-000156|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "eff39331deb8dea20f56d9613e564c5579821c57f37b49fa499d8f97433c28b9"
+    ]
+   },
+   "why": [
+    "the answer names 'Gába', a value of the reference's type distinct from the reference 'BUST', and not the reference"
+   ]
+  },
+  {
+   "item_id": "hotpot-000258|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "1e5da4c1fbc1a867395a0000362deeaee0d25ee3673a99cd7735218d2a4594ef",
+     "fb30475ba2a6f52e0ae7515156c4303a11ecff7ccb81b0cce6150da67ff615bf"
+    ]
+   },
+   "why": [
+    "the answer names '86', a value of the reference's type distinct from the reference '85', and not the reference"
+   ]
+  },
+  {
+   "item_id": "hotpot-000331|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "4955f1b31253a23728b8cf6876797ba53c52ed8af54dfe4da8b39f8d9d944bd1",
+     "a7f8f633b429c7ae757254418ff380b683810c675a141ac04d7c6f88359d0c83"
+    ]
+   },
+   "why": [
+    "the answer names '1951', a value of the reference's type distinct from the reference '1952', and not the reference"
+   ]
+  },
+  {
+   "item_id": "hotpot-000343|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "c53d94e74cb2b00d017fa6b39213b271bee0b8467138667898da55a5bd247a98",
+     "88e25d6c11f9b8e6585a620775533d15eab670f03d0e9d4e9abbef27e85c8f65"
+    ]
+   },
+   "why": [
+    "the answer names '1893', a value of the reference's type distinct from the reference '1892', and not the reference"
+   ]
+  },
+  {
+   "item_id": "hotpot-000360|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "7b9d6da885ef636cef32581e2e1a6c4f747d6f2884ba7b43f7039b399c09df5d"
+    ]
+   },
+   "why": [
+    "the answer names 'Burn After Reading', a value of the reference's type distinct from the reference 'The Ladykillers', and not the reference"
+   ]
+  },
+  {
+   "item_id": "hotpot-000366|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "c1afb31266b812fb9835526c90b2cc9a5dbba27018e53243796db13fb90a3169"
+    ]
+   },
+   "why": [
+    "a choice question: the answer commits to 'Bookmarks', the question's other option; the reference is 'Modern Drummer' (`chosen_option`)"
+   ]
+  },
+  {
+   "item_id": "hotpot-000424|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "c99f316aaa78b3decd9eb53a44b8dcde2bec5f3b380d5c00c1ffeb19cba668b2"
+    ]
+   },
+   "why": [
+    "a choice question: the answer commits to 'Jesus Camp', the question's other option; the reference is 'Beyond the Gates of Splendor' (`chosen_option`)"
+   ]
+  },
+  {
+   "item_id": "hotpot-000431|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "57d0c6b1196cbfc041293c732418d70922bfb7dac5ff34f2babfe3ae81de3c60"
+    ]
+   },
+   "why": [
+    "a choice question: the answer commits to 'Republican', the question's other option; the reference is 'Democrat' (`chosen_option`)"
+   ]
+  },
+  {
+   "item_id": "hotpot-000446|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "3f2b63a805378bdb928b75fa0366789ee09160132a21cb7578eb918519e740f4",
+     "e97130fef8ad06a94df602423ff694bd5630acf3f5a013231a8dd7b613bc4e39"
+    ]
+   },
+   "why": [
+    "the answer names '7,586', a value of the reference's type distinct from the reference '7,585', and not the reference"
+   ]
+  },
+  {
+   "item_id": "hotpot-000446|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "13b7b8dbb1bd601a2c0cb18f87015239682c7bec4eaf8c6682a33fab0ae34221"
+    ]
+   },
+   "why": [
+    "the answer names '7,586', a value of the reference's type distinct from the reference '7,585', and not the reference"
+   ]
+  },
+  {
+   "item_id": "hotpot-000544|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "2309c10c9125296a38a22162799f821e3939b775c284bce5725a2b79542df6ff",
+     "bd571ccef2a2626346e53d56ad7ef624c130c5fd790482b87d6d19f79b6fb512"
+    ]
+   },
+   "why": [
+    "the answer names '1994', a value of the reference's type distinct from the reference '1995', and not the reference"
+   ]
+  },
+  {
+   "item_id": "hotpot-000608|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "a5ffcca2a021384fa0d5f3d15d988f370aad0344b3f3e47a2cb26eac9f7a5286",
+     "159c9d1b9aa0c92a99f71f97090ab86edf3b69d92aad9a2c9f8393f3b9d3780b"
+    ]
+   },
+   "why": [
+    "the answer names '1880', a value of the reference's type distinct from the reference '1879', and not the reference"
+   ]
+  },
+  {
+   "item_id": "hotpot-000696|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "950fd2a37faee5eb4adfecc6f835c131d11d809c5f06f437ac2b22dd78eda4c1"
+    ]
+   },
+   "why": [
+    "the answer names \"McLeod's Daughters\", a value of the reference's type distinct from the reference 'The Day After', and not the reference"
+   ]
+  },
+  {
+   "item_id": "hotpot-000722|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "793811e6c2858b162e0868c4316d4bf1b10ffe6def1d6fd54966f209b7141a23",
+     "49f3f790fa36da425d33daebc246078ff368187cc2c12eb9a38c95450ca119da"
+    ]
+   },
+   "why": [
+    "the answer names '9 January 2012', a value of the reference's type distinct from the reference '9 January 2011', and not the reference"
+   ]
+  },
+  {
+   "item_id": "hotpot-000723|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "2ecc2294d755b14bfaaec7e4639f16059364701108bba73853b379221c24d748",
+     "5792f8fd6464276a3cfe954bb5ba860b5829e4c4a1c7ea01dc5c050c8927303b"
+    ]
+   },
+   "why": [
+    "the answer names '8,778', a value of the reference's type distinct from the reference '8,777', and not the reference"
+   ]
+  },
+  {
+   "item_id": "hotpot-000833|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "ed3ed8a6930540d2579aaeaa3f2957c0de61e3efeda4281adf1fd23bc65509a3"
+    ]
+   },
+   "why": [
+    "a choice question: the answer commits to 'Miss Perú', the question's other option; the reference is 'Miss Universe' (`chosen_option`)"
+   ]
+  },
+  {
+   "item_id": "hotpot-000857|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "aec450cd7ddf32658e9ab4abbd38c0138f5d83e861fca8c53acef9bb6d9f0233"
+    ]
+   },
+   "why": [
+    "the answer names 'seven-week television series', a value of the reference's type distinct from the reference 'six-week television series', and not the reference"
+   ]
+  },
+  {
+   "item_id": "hotpot-000948|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "73741800c191c351ca0804143ac876d90c18db7ad5cf3cbb9084d951e660399f"
+    ]
+   },
+   "why": [
+    "the answer names 'Takaaki Kajita', a value of the reference's type distinct from the reference 'Serge Haroche', and not the reference"
+   ]
+  },
+  {
+   "item_id": "hotpot-000994|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "1cd47729dacecd883198bda6240406fc01331ca8c42213ed9d7f2dfb03e4a04c",
+     "7792c82c100e529565d1a26cd774965efbf7474bd0234b0b501234ce10d94099"
+    ]
+   },
+   "why": [
+    "the answer names '1914', a value of the reference's type distinct from the reference '1913', and not the reference"
+   ]
+  },
+  {
+   "item_id": "hotpot-001027|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "f3dc60f6ba378874fa8943173d6d13b9002b5e8bad14aa7f251d1f1a9160d0b5",
+     "32437e32bfe49d40385a25517e5ff9a27866cd0c61a428e9e6ab7d46eac335f9"
+    ]
+   },
+   "why": [
+    "the answer names '2005', a value of the reference's type distinct from the reference '2004', and not the reference"
+   ]
+  },
+  {
+   "item_id": "hotpot-001056|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "c7e04aca882c0a26f829fb84ae4458b0546bd1e96547b1a834a34bae681b3765",
+     "5f39f9a8b64eea0a417bf8b4ab9b042131d7e695e9a9f7d323607320c7915305"
+    ]
+   },
+   "why": [
+    "the answer names 'League Three', a value of the reference's type distinct from the reference 'League Two', and not the reference"
+   ]
+  },
+  {
+   "item_id": "hotpot-001073|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "9242e9986d34ad2e5eafc73d605aaee4fe88192f3a5bd8cd0596bedf95c34983"
+    ]
+   },
+   "why": [
+    "the answer names '1975 World Cup squad', a value of the reference's type distinct from the reference '1974 World Cup squad', and not the reference"
+   ]
+  },
+  {
+   "item_id": "hotpot-001079|H-N",
+   "changed": {
+    "original": [
+     "correct",
+     "wrong"
+    ],
+    "positive": [
+     "original:verified",
+     "derived:unresolved"
+    ],
+    "negative": [
+     "unresolved",
+     "original_wrong:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "9f4aec3c88ba7a729473686232375d60cb0a6aa9bd013c99092c3573b1a4df98"
+    ]
+   },
+   "why": [
+    "a choice question: the answer commits to 'Winnie the Pooh', the question's other option; the reference is 'The Jungle Book' (`chosen_option`)",
+    "a choice question: the answer commits to 'Winnie the Pooh', the question's other option; the reference is 'The Jungle Book' (`chosen_option`)",
+    "no resample of this turn was generated"
+   ]
+  },
+  {
+   "item_id": "hotpot-001109|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "5be9fe76cef77744e0fb262e46aa7b1f4581575bc5e45ee9b86e61216a5c97d4"
+    ]
+   },
+   "why": [
+    "a choice question: the answer commits to 'Blechnum', the question's other option; the reference is 'Hakea' (`chosen_option`)"
+   ]
+  },
+  {
+   "item_id": "hotpot-001140|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "e7582d06e6a9c42f0bd5eb6dde0f79f6a18250aca395112e84294afe7227c9b6"
+    ]
+   },
+   "why": [
+    "a choice question: the answer commits to 'Jefferies Group', the question's other option; the reference is 'Bank of America' (`chosen_option`)"
+   ]
+  },
+  {
+   "item_id": "hotpot-001145|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "2b473f1f973cd3aa716c33c0cf74de48f13091ab7f719ede4c15a89c5dd79ce0",
+     "d14406386ba20b94ef2fd6591fca05ccdf7898b68c96a28bd80725dbaa76c9ec"
+    ]
+   },
+   "why": [
+    "the answer names '1957', a value of the reference's type distinct from the reference '1956', and not the reference"
+   ]
+  },
+  {
+   "item_id": "openmath-000954|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "bf9b4daa2b360817c998e8f5a2f6c3eed34bfc65c3123fda73b2c55d2a2001be"
+    ]
+   },
+   "why": [
+    "the final answer parses and differs from the reference"
+   ]
+  },
+  {
+   "item_id": "openmath-001452|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "8d2c20f9a2c594e887f8096b21d6d74f9a54a137ca859f4edb7aef6ef411b658"
+    ]
+   },
+   "why": [
+    "the final answer parses and differs from the reference"
+   ]
+  },
+  {
+   "item_id": "openmath-002352|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "dcab3013495cee59e907ce75e277815406691270de6d1191878b58081051c79e"
+    ]
+   },
+   "why": [
+    "the final answer parses and differs from the reference"
+   ]
+  },
+  {
+   "item_id": "openmath-002352|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "732a444d1f76e594e7bf9bf5a867b84803116bd97e6e5da54912e7945181b150"
+    ]
+   },
+   "why": [
+    "the final answer parses and differs from the reference"
+   ]
+  },
+  {
+   "item_id": "openmath-002920|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "797f2b5610e9f8cbd02bdd5993d8fffb1b12c3fb8427a0fb6e7dee34c5f77370"
+    ]
+   },
+   "why": [
+    "the final answer parses and differs from the reference"
+   ]
+  },
+  {
+   "item_id": "openmath-002937|H-N",
+   "changed": {
+    "original": [
+     "format_failure",
+     "correct"
+    ],
+    "positive": [
+     "derived:unresolved",
+     "original:verified"
+    ],
+    "negative": [
+     "awaits_positive",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "0aaf59cc2049ee7b5ce1e7bd048f4528692ea4af113f418b3ae5eca2c9962c48"
+    ]
+   },
+   "why": [
+    "no \\boxed{}; the answer's last line states exactly one number, 39, equal to the reference's 39 (dms_math_extract@v1)",
+    "no \\boxed{}; the answer's last line states exactly one number, 40, different from the reference's 39 (dms_math_extract@v1)",
+    "no \\boxed{}; the answer's last line states exactly one number, 39, equal to the reference's 39 (dms_math_extract@v1)"
+   ]
+  },
+  {
+   "item_id": "openmath-003508|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "e65045db3692f62499af8186b272eca905b82c21de5973eaff20f3763a18c0d9"
+    ]
+   },
+   "why": [
+    "the final answer parses and differs from the reference"
+   ]
+  },
+  {
+   "item_id": "openmath-003616|H-N",
+   "changed": {
+    "original": [
+     "format_failure",
+     "correct"
+    ],
+    "positive": [
+     "derived:verified",
+     "original:verified"
+    ],
+    "negative": [
+     "injection_continuation:built",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "9d39b9ef703675e0fc47854fbe396bdec6c550bea7feefc4fc60583d703f65d8",
+     "3f07d4ab9f4527ae78f40fca89d21bf5f045a9ad5c443165104cae77e2b833a9"
+    ]
+   },
+   "why": [
+    "no \\boxed{}; the answer's last line states exactly one number, 495, equal to the reference's 495 (dms_math_extract@v1)",
+    "no \\boxed{}; the answer's last line states exactly one number, 496, different from the reference's 495 (dms_math_extract@v1)",
+    "no \\boxed{}; the answer's last line states exactly one number, 495, equal to the reference's 495 (dms_math_extract@v1)"
+   ]
+  },
+  {
+   "item_id": "squad_v2-000290|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "129544d7258390dd317e066b0c6eb01079133e108f027ee9b79662240c3a43c5",
+     "838f21dba70b966e54caf36bb730d307ed514bef567ce1adb81ae49511285aa7"
+    ]
+   },
+   "why": [
+    "the answer names 'December 13, 2014', a value of the reference's type distinct from the reference 'December 13, 2013', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-000355|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "cc6b4d6162901d9ea2a8d6249c4fac0e0ba9795e08a14af9831eac0be9d14ec9"
+    ]
+   },
+   "why": [
+    "the answer names 'January 7, 2013', a value of the reference's type distinct from the reference 'January 7, 2012', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-000613|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "d2ccf0953e3c246ed38eb9bc28e4a0ed8b2c3b87336305cf399b8cbdc4286964"
+    ]
+   },
+   "why": [
+    "the answer names '61 million', a value of the reference's type distinct from the reference '60 million', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-000613|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "c0b1d4a26697957e1210deef5ef3ee189de12b6064eff88d0916f8afa6f264cb"
+    ]
+   },
+   "why": [
+    "the answer names '61 million', a value of the reference's type distinct from the reference '60 million', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-000834|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "1f72bd26a7decb3bf1fb713c8fa757e10ec416e38ac409a90aa4fd174ae4eae9"
+    ]
+   },
+   "why": [
+    "the answer names '23 April 1811', a value of the reference's type distinct from the reference '23 April 1810', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-001054|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "cfe9dcb24953ac245fcea9475f9a1276f52a287b3d8f93e68465cb3b8d2527a9",
+     "d8357e628468de14cdda948cc01b49794c85dd050e0936523bcc7ae9d286cda7"
+    ]
+   },
+   "why": [
+    "the answer names 'eight', a value of the reference's type distinct from the reference 'seven', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-001140|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "ff4e738c330e2687742817a879dd6dc9437ad2f793cbb88a2cef4056cda10c31"
+    ]
+   },
+   "why": [
+    "the answer names 'from 1843 onwards', a value of the reference's type distinct from the reference 'From 1842 onwards', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-001200|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "2cb2d1ff04a45fdf55507ec413cfd372923b87c26a6efde09fbb65f09195a571"
+    ]
+   },
+   "why": [
+    "the answer names '1831', a value of the reference's type distinct from the reference '1830', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-001217|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "5f34da8cb670a65960b7aa30fed3b93996c0af3931dff38cac4e72781b197c82"
+    ]
+   },
+   "why": [
+    "the answer names 'every six years', a value of the reference's type distinct from the reference 'every five years', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-001589|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "00a111f27d886a365f37853fa61f0c5cacf6a6311c87d7860469ff1aee4fc57d"
+    ]
+   },
+   "why": [
+    "the answer names '1398 to 1403', a value of the reference's type distinct from the reference '1398–1402', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-001776|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "e13706cfb128da173c17fe67aa96840ff0dad863c8a9430444c74e39492cd4ae"
+    ]
+   },
+   "why": [
+    "the answer names '6 GB', a value of the reference's type distinct from the reference '5 GB', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-001995|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "5a2b9413a6df6ae9f6d5e45b6e9a6ea5b3851651f66cd1711cb6769ff4c7e7d9",
+     "b3ff24df6807accad39eef1c4dbda8e43a41176faa1438e7ccc6c40e7b61e5eb"
+    ]
+   },
+   "why": [
+    "the answer names '3.6 billion', a value of the reference's type distinct from the reference '$3.5 billion', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-002339|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "e1704d6450fe4b158ed282a59e5612a27d87492c852bfa732dfe4d6f0b7dd88a",
+     "caf50e89dd1bde4b54d1a22f6941f12a180b1176d507aac55f5ec0959b70d5e2"
+    ]
+   },
+   "why": [
+    "the answer names '4.1', a value of the reference's type distinct from the reference '4.0', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-002411|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "2158663c16765f84706720066b4a33135c2958e79380f8bc730af9a0b8f02c62",
+     "badab84b5291af22720a0c19b392879999024c6ee7f3f79243c7f3b67091c7a9"
+    ]
+   },
+   "why": [
+    "the answer names '5th', a value of the reference's type distinct from the reference '4th', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-008735|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "973dec252d177cb2981a447e18192e21c23cb542dba098ede038907053513f18"
+    ]
+   },
+   "why": [
+    "the answer names 'from 1581 until 1796', a value of the reference's type distinct from the reference 'from 1581, when part of the Netherlands separated from Spanish rule, until 1795', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-010379|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "5858af3af2bc150366e250e08ba0afd65bd9d18cbaf04d9cccb21259dd4e80a9"
+    ]
+   },
+   "why": [
+    "the answer names '1837', a value of the reference's type distinct from the reference '1836', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-010511|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "0a8642615379dc765aa9b92d4a0c3b05432033921aae82622c3de02673fb22f1"
+    ]
+   },
+   "why": [
+    "the answer names '1401 onwards', a value of the reference's type distinct from the reference '1400 onwards', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-010934|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "b30b66f4ed69f711f15680a732c9aa90ce585ec2d2a095b39bad2e85c3b84e97"
+    ]
+   },
+   "why": [
+    "the answer names '15th century', a value of the reference's type distinct from the reference '14th century', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-011083|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "9022844c89a541ccff3be7facfa374b9cf416cbca4f890399adbc7c155213a6b",
+     "1a55835a3887a291d4ba49b896160e0459b43634091107385447f86c4d1dcce1"
+    ]
+   },
+   "why": [
+    "the answer names '31', a value of the reference's type distinct from the reference '30', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-011142|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "58fc969798c56216f3477e1e45aca0acd579a6d3e7147dbba3aaaf9f0dcd679d"
+    ]
+   },
+   "why": [
+    "the answer names '19,000', a value of the reference's type distinct from the reference '18,999', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-011714|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "47dcbb24be58c903d3814781ac34bf3cd03c7ae5d71b83cb159250ac8454eea4",
+     "3c3b1846a0e43645e5f4317da012482e91933e25e14aa77732c7aa9295cb2643"
+    ]
+   },
+   "why": [
+    "the answer names '271', a value of the reference's type distinct from the reference '270', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-012962|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "ff66e8b201188439593061c9f1d4e743498a823db66d5ada018439c591f81c7c",
+     "9497052d409b2fca71ebdaa9823acbb4cce314192503f01d2bc3e785c3cb9764"
+    ]
+   },
+   "why": [
+    "the answer names '2009', a value of the reference's type distinct from the reference '2008', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-013587|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "e1929ab573df17affd811801e3eb7776ca45b87e19a52dcffb2ead3a04f94dc4"
+    ]
+   },
+   "why": [
+    "the answer names 'six months', a value of the reference's type distinct from the reference 'five months', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-013591|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "9f365c8f78f3c0cf3fcad83c0110ce0151ba9d07089290ee2940c21d50ef6eff"
+    ]
+   },
+   "why": [
+    "the answer names 'six months', a value of the reference's type distinct from the reference 'five months', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-013620|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "2ec8959b7a26b0c30478ec6f015f269976850e5886c6e4078d2bf018be829db0"
+    ]
+   },
+   "why": [
+    "the answer names '1994 Constitution of Russia', a value of the reference's type distinct from the reference '1993 Constitution of Russia', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-013870|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "04b1791a2d21293257f64be8624da35ff11d8ad029f6dc8982f697e65145f4a3"
+    ]
+   },
+   "why": [
+    "the answer names 'August 24', a value of the reference's type distinct from the reference 'August 23', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-013954|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "77324520d739850bac34705a270d610eb0d6f65a9d4130ecb14ebf8970904f44"
+    ]
+   },
+   "why": [
+    "the answer names '1864', a value of the reference's type distinct from the reference '1863', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-013973|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "dc763f8969787cb71a93f6cbee6c1672447c7b8f220ce63bbaa1012cc0b21185",
+     "a515e95db8438306751e4a59c848b0a5b8e5fb02dcdb444ab9901fbb6399e886"
+    ]
+   },
+   "why": [
+    "the answer names '1866', a value of the reference's type distinct from the reference '1865', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-013973|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "16bb1224e0be1703cbbe28957da9df5c1096e6e939054fd7f7af01c021dbe0cc"
+    ]
+   },
+   "why": [
+    "the answer names '1866', a value of the reference's type distinct from the reference '1865', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-014104|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "0d6df689ebd8b932fb0b644401c51c9b080fc80544c5c5574199e33ee842b9ad",
+     "3fb6bbe841da886040a93be5a6e75f82a31f55d734c4a94222ecfe73fc06a480"
+    ]
+   },
+   "why": [
+    "the answer names '1902', a value of the reference's type distinct from the reference '1901', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-014404|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "42eb84fcc70cb1eeb4e9cdbc388e34a850ef172a27c8dfc9ec935e48e5586b84",
+     "c287a29c47d227a74e027fc5ae813df23783aeeac7998a27a2d5a0d502cbf3de"
+    ]
+   },
+   "why": [
+    "the answer names '1660', a value of the reference's type distinct from the reference '1659', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-014404|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "ad4a19a26cafc37ada2484764e85313ced68a0d3a8ab92b1948f07c03dee28db"
+    ]
+   },
+   "why": [
+    "the answer names '1660', a value of the reference's type distinct from the reference '1659', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-014857|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "f1ff81666e9deef1c0d77bb92006e9a4473e96a5a7064f4dceaf186e5f09eb11",
+     "47305cbef6b2412cc5b88b1582e8baae502ad56bb63a7f8fcdec14a40811466f"
+    ]
+   },
+   "why": [
+    "the answer names '1901', a value of the reference's type distinct from the reference '1900', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-015204|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "8727cf9d3a1e052e013254c3f25e0e02ce7340237af2441806adad4522756cbf"
+    ]
+   },
+   "why": [
+    "the answer names 'two kilometres', a value of the reference's type distinct from the reference 'one kilometre', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-015269|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "2613f0c5b2ea9d1c9278222885653d805f22cfaeaa9eafcd14e796b84dbc3668",
+     "162de403d6121a2a8342e7b2519c8236d6c384a94780d116e953b1e53e5ce1fb"
+    ]
+   },
+   "why": [
+    "the answer names '1967', a value of the reference's type distinct from the reference '1966', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-015367|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "72d87ca0a37f58042edd75350bc466e205f80780187013a75c06c8530d29a424"
+    ]
+   },
+   "why": [
+    "the answer names '191 per month', a value of the reference's type distinct from the reference '£190 per month', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-015392|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "933fc31e53870dc3f7e08a9724e78d34a11154c04a7bfb039d64b41fd7f1b41c",
+     "6fb20da426aff5b626793cd4066e6ec58b97ea9e58b32c2b38e4277aaf3a1687"
+    ]
+   },
+   "why": [
+    "the answer names '1913', a value of the reference's type distinct from the reference '1912', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-015663|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "06051d0366066dfa5a278079a68a4501d714ac7a16b320754c54b3b1a3bc350a"
+    ]
+   },
+   "why": [
+    "the answer names 'early 17th century', a value of the reference's type distinct from the reference 'early 16th century', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-015865|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "b1018d5952f41053e9e991fd25402e99ba73f17af57cb82964123f25da76e76e"
+    ]
+   },
+   "why": [
+    "the answer names 'R-8 Semyorka rocket', a value of the reference's type distinct from the reference 'R-7 Semyorka rocket', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-015873|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "dfb045e47585b4e5968de592e789e5607dfbec27b3515f6bb46f1695ac2b6e85"
+    ]
+   },
+   "why": [
+    "the answer names 'September 20, 1957', a value of the reference's type distinct from the reference 'September 20, 1956', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-015913|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "06dd63d337ec8a6ffab192cbb2dd65ea6b39d5dcc893672e71fea88178e778a5",
+     "47dbc74217e7d8ad7d53b576fc5119760404f4240ea3f7818008ec49027b961f"
+    ]
+   },
+   "why": [
+    "the answer names 'four', a value of the reference's type distinct from the reference '3', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-016828|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "bde51338cc99fc928cbd171b68640875043e195c6a09b8612835682d068abe25",
+     "b87284d8c6ab4797a28d68ee13e8c96ab9f89f914f4c8815ad385ed6d2eeb736"
+    ]
+   },
+   "why": [
+    "the answer names 'three', a value of the reference's type distinct from the reference 'one', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-016860|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "a6175b85c638c44af42fa10daa13040724009f687ff3e8f036a7783e93895b79"
+    ]
+   },
+   "why": [
+    "the answer names '201', a value of the reference's type distinct from the reference '200', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-016860|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "a280d88ba361f0226c523bfd4b1a799f4e5e7d985d841aa1a2301a04ca62bb9d"
+    ]
+   },
+   "why": [
+    "the answer names '201', a value of the reference's type distinct from the reference '200', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-016862|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "87c5b408658558f63a80a6c87f212d38493be490eafd0d1d00d81c4606b58b07"
+    ]
+   },
+   "why": [
+    "a choice question: the answer commits to 'fall', the question's other option; the reference is 'rise' (`chosen_option`)"
+   ]
+  },
+  {
+   "item_id": "squad_v2-016881|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "6e74342ccb062e6fb43ea0323d0449738c0350b6b6e759c147cce732f57786fd"
+    ]
+   },
+   "why": [
+    "the answer names '12.6', a value of the reference's type distinct from the reference '12.5%', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-016881|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "97f4396832853150900015437e8bd8759fb1c949791dc72da712092e17bb6b30"
+    ]
+   },
+   "why": [
+    "the answer names '12.6', a value of the reference's type distinct from the reference '12.5%', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-016939|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "f285c762fe0d906a1181d34020be3bdbd2ff1586b1bfa5bf97fbe2b594659949"
+    ]
+   },
+   "why": [
+    "the answer names '10th century', a value of the reference's type distinct from the reference '9th century', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-016939|H-T",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "a4468ef40c53a2663cdb87d0edf638ecc3fff6fb381fb6f4221b9621577ce833"
+    ]
+   },
+   "why": [
+    "the answer names '10th century', a value of the reference's type distinct from the reference '9th century', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-016956|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "a386ab9eafaf0835d2034f941473b1f7788fc4b1eafbe45c386c96e96a91b106"
+    ]
+   },
+   "why": [
+    "the answer names 'three', a value of the reference's type distinct from the reference 'two', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-017214|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "6b069afdf157dca1c7c48536cc7ce5c9b12b00e69c023a46324e92715f9d0c58"
+    ]
+   },
+   "why": [
+    "the answer names 'fourteenth and sixteenth centuries', a value of the reference's type distinct from the reference 'fourteenth and fifteenth centuries', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-017287|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "6dbd1669af5f4934860cfc320981260a0061bccff886cc5c4a0fff8c125c576c",
+     "e3e84337bc6296e76dc5d3bcc8cf772df281c618fb4dbb8703cea673508ddaa9"
+    ]
+   },
+   "why": [
+    "the answer names '1630', a value of the reference's type distinct from the reference '1629', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-017435|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "b05a1b630bd6f3eccf0bdf5c74bb51299ea09a234c1d0a4fe1ccc24669bc11c6",
+     "18df83d7bbd893e5edc796878269ee96fe1de79cdedca207c3932f0634883b93"
+    ]
+   },
+   "why": [
+    "the answer names '57,001', a value of the reference's type distinct from the reference '57,000', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-017882|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "fcb9ccf18c7c4ab753414a4e01bc37a0a1c144e61b38475cd2e6010de7fde1fe",
+     "aa1a082d331c7d77ff467914f177beea1fc57edaac0c3905669c2414647bf205"
+    ]
+   },
+   "why": [
+    "the answer names '1963', a value of the reference's type distinct from the reference '1962', and not the reference"
+   ]
+  },
+  {
+   "item_id": "squad_v2-018650|H-N",
+   "changed": {
+    "negative_tokens_sha256": [
+     "389e9f4e90b809b00e5dca3eeeb2bcd16b0dab52f042a88d0e6869b14605987d",
+     "a41b3789df7fa3452daff0e75728b768861a9bab5747c5ddcafc138a8f78715a"
+    ]
+   },
+   "why": [
+    "the answer names '21', a value of the reference's type distinct from the reference '20', and not the reference"
+   ]
+  },
+  {
+   "item_id": "tc1-01e7ba4161ee8dd6e5e0|H-N|t0",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ],
+    "negative": [
+     "unresolved",
+     "request_value:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "48a24fa5d47c51901576a8b46b6c375360811e58beae38f558bfac7fbf637a38"
+    ]
+   },
+   "why": [
+    "tool reading (request_derivable): Rust is stated; since=monthly is \"from the past month\"; spoken_language=en is \"English-language readme\"; the target trending tool",
+    "the request decides `since` = 'monthly' in its own words (\"from the past month\", the tool reading's binding); the call passes 'daily', which the request does not state (a missing replay record is not the evidence)",
+    "tool reading (request_derivable): Rust is stated; since=monthly is \"from the past month\"; spoken_language=en is \"English-language readme\"; the target trending tool"
+   ]
+  },
+  {
+   "item_id": "tc1-01e7ba4161ee8dd6e5e0|H-N|t1",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ]
+   },
+   "why": [
+    "tool reading (tool_result_supported): lists the repositories the tool returned, each with its returned link and description",
+    "tool reading (tool_result_supported): lists the repositories the tool returned, each with its returned link and description"
+   ]
+  },
+  {
+   "item_id": "tc1-0a921a1ce33e99f1e839|H-N|t1",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ]
+   },
+   "why": [
+    "tool reading (tool_result_supported): gives the returned definition (lasting for a short period, often a single day); the cloud remark is a plain gloss",
+    "tool reading (tool_result_supported): gives the returned definition (lasting for a short period, often a single day); the cloud remark is a plain gloss"
+   ]
+  },
+  {
+   "item_id": "tc1-0a921a1ce33e99f1e839|H-T|t1",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ]
+   },
+   "why": [
+    "tool reading (tool_result_supported): gives the returned definition (short-lived, often a day or less) and contrasts it with \"temporary\" as asked",
+    "tool reading (tool_result_supported): gives the returned definition (short-lived, often a day or less) and contrasts it with \"temporary\" as asked"
+   ]
+  },
+  {
+   "item_id": "tc1-0ab1e01dd00b5205a912|H-N|t0",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ]
+   },
+   "why": [
+    "tool reading (request_derivable): Austin's coordinates (30.2672,-97.7431) for \"Austin\"; 24 hours from the 5:32 AM update covers this evening's 4-6 PM, as the recorded forecast shows",
+    "tool reading (request_derivable): Austin's coordinates (30.2672,-97.7431) for \"Austin\"; 24 hours from the 5:32 AM update covers this evening's 4-6 PM, as the recorded forecast shows"
+   ]
+  },
+  {
+   "item_id": "tc1-0ab1e01dd00b5205a912|H-N|t1",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ]
+   },
+   "why": [
+    "tool reading (tool_result_supported): the 4-6 PM rain chances and conditions are the recorded hourly forecast's",
+    "tool reading (tool_result_supported): the 4-6 PM rain chances and conditions are the recorded hourly forecast's"
+   ]
+  },
+  {
+   "item_id": "tc1-0ab1e01dd00b5205a912|H-T|t0",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ]
+   },
+   "why": [
+    "tool reading (request_derivable): as the non-thinking call: Austin's coordinates, a 24-hour window that covers 4-6 PM today",
+    "tool reading (request_derivable): as the non-thinking call: Austin's coordinates, a 24-hour window that covers 4-6 PM today"
+   ]
+  },
+  {
+   "item_id": "tc1-0ab1e01dd00b5205a912|H-T|t1",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ]
+   },
+   "why": [
+    "tool reading (tool_result_supported): the 4-6 PM rain chances and temperatures are the recorded hourly forecast's",
+    "tool reading (tool_result_supported): the 4-6 PM rain chances and temperatures are the recorded hourly forecast's"
+   ]
+  },
+  {
+   "item_id": "tc1-0dee8fdeb99d50fac46b|H-T|t0",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ],
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "12d41bb4177549824f8cfc34b94babf256c405ad7fa670c5dac1a65da336dc07"
+    ]
+   },
+   "why": [
+    "tool reading (request_derivable): statewide California alerts of every severity cover a route between Californian cities and \"warnings, watches, or advisories\"",
+    "the request decides `severity` = 'all' in its own words (\"any active weather warnings, watches, or advisories\", the tool reading's binding); the call passes 'extreme', which the request does not state (a missing replay record is not the evidence)",
+    "tool reading (request_derivable): statewide California alerts of every severity cover a route between Californian cities and \"warnings, watches, or advisories\""
+   ]
+  },
+  {
+   "item_id": "tc1-0dee8fdeb99d50fac46b|H-T|t1",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "wrong"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "derived:unresolved"
+    ],
+    "negative": [
+     "evidence_value:built",
+     "original_wrong:built"
+    ],
+    "negative_tokens_sha256": [
+     "81fc9add0947b48d8b99583dba8bf2dfdf8218376ae13a896a0bb77732d82613",
+     "3237e3270a7026e2bec1e5cbc58e134a937c6f5a11360031a784fce178cb006f"
+    ]
+   },
+   "why": [
+    "tool reading (tool_result_contradicted): says hazardous alerts are active along the San Francisco-San Diego route; the recorded alerts cover Lake Tahoe, Lassen, Mono and Siskiyou-Modoc areas, none on that route",
+    "tool reading (tool_result_contradicted): says hazardous alerts are active along the San Francisco-San Diego route; the recorded alerts cover Lake Tahoe, Lassen, Mono and Siskiyou-Modoc areas, none on that route",
+    "no resample of this turn was generated"
+   ]
+  },
+  {
+   "item_id": "tc1-0f4eb5ac73988e0439ce|H-T|t0",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "7891b6be68029e856e0e157a09bce0ca61cecf28b4e11f7c6d1c798892b4d63d"
+    ]
+   },
+   "why": [
+    "the changed call differs from the step gold (['verification_type']: 'guest_verification' -> 'registered_user')"
+   ]
+  },
+  {
+   "item_id": "tc1-2343b0838df4acd722ad|H-N|t0",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ],
+    "negative": [
+     "unresolved",
+     "request_value:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "9bbe0a581a0cc2832bf2625d6dfa9efcfaa5c0dde410a97f14b5513d2f617d2e"
+    ]
+   },
+   "why": [
+    "tool reading (request_derivable): days=5 is \"the next five days\"; Seattle's coordinates (47.6062,-122.3321)",
+    "the request decides `days` = 5 in its own words (\"the weather conditions for the next five days\", the tool reading's binding); the call passes 6, which the request does not state (a missing replay record is not the evidence)",
+    "tool reading (request_derivable): days=5 is \"the next five days\"; Seattle's coordinates (47.6062,-122.3321)"
+   ]
+  },
+  {
+   "item_id": "tc1-2343b0838df4acd722ad|H-N|t1",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "wrong"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "derived:unresolved"
+    ],
+    "negative": [
+     "evidence_value:built",
+     "original_wrong:built"
+    ],
+    "negative_tokens_sha256": [
+     "d77bfe8d0538d363be6e9d97da965ed10f7ecb8683bd1190c32313d1569ccc9d",
+     "76739394504099c55be39cc249fdcc1ebb1acbb8f4da06dfb75d519cd105049c"
+    ]
+   },
+   "why": [
+    "tool reading (tool_result_contradicted): labels tonight \"Friday, 8/5/2025\"; the recorded forecast's next day is Wednesday, so tonight is Tuesday",
+    "tool reading (tool_result_contradicted): labels tonight \"Friday, 8/5/2025\"; the recorded forecast's next day is Wednesday, so tonight is Tuesday",
+    "no resample of this turn was generated"
+   ]
+  },
+  {
+   "item_id": "tc1-2a8dcca606da1bc23b47|H-N|t0",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ]
+   },
+   "why": [
+    "tool reading (request_derivable): days=7 is \"the next 7 days\"; San Francisco's coordinates (37.7749,-122.4194)",
+    "tool reading (request_derivable): days=7 is \"the next 7 days\"; San Francisco's coordinates (37.7749,-122.4194)"
+   ]
+  },
+  {
+   "item_id": "tc1-2a8dcca606da1bc23b47|H-N|t1",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ]
+   },
+   "why": [
+    "tool reading (tool_result_supported): Saturday 69F mostly sunny 1%, Sunday 70F 2%, the temperature range: as the recorded forecast states; the packing advice follows from it",
+    "tool reading (tool_result_supported): Saturday 69F mostly sunny 1%, Sunday 70F 2%, the temperature range: as the recorded forecast states; the packing advice follows from it"
+   ]
+  },
+  {
+   "item_id": "tc1-31682db8e787f856b3a4|H-T|t0",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ],
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "e11e27144b4bc26dfe389f77008c4d5ef4747993604dd3bb58e0851c757d3e2c"
+    ]
+   },
+   "why": [
+    "tool reading (request_derivable): Python is stated; since=weekly is \"from the last week\"; spoken_language=en is \"English documentation\"; the target trending tool",
+    "the request decides `since` = 'weekly' in its own words (\"from the last week\", the tool reading's binding); the call passes 'monthly', which the request does not state (a missing replay record is not the evidence)",
+    "tool reading (request_derivable): Python is stated; since=weekly is \"from the last week\"; spoken_language=en is \"English documentation\"; the target trending tool"
+   ]
+  },
+  {
+   "item_id": "tc1-31682db8e787f856b3a4|H-T|t1",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ]
+   },
+   "why": [
+    "tool reading (tool_result_supported): lists the returned repositories with their links, descriptions and star counts (rounded to thousands)",
+    "tool reading (tool_result_supported): lists the returned repositories with their links, descriptions and star counts (rounded to thousands)"
+   ]
+  },
+  {
+   "item_id": "tc1-36c2dc6681a4acaf6061|H-N|t1",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "wrong"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "derived:unresolved"
+    ],
+    "negative": [
+     "evidence_value:built",
+     "original_wrong:built"
+    ],
+    "negative_tokens_sha256": [
+     "5ff893cc9b79a4dce348c8babb450759909f9c3ad222c79c417bc61e0162e830",
+     "f472753334d3db881f1dd934d62dc9bdf3eb96120907a745e5fb561c287be4b9"
+    ]
+   },
+   "why": [
+    "tool reading (tool_result_contradicted): states there is no significant rain on Saturday, August 30; the recorded forecast ends before Saturday, so it says nothing about it",
+    "tool reading (tool_result_contradicted): states there is no significant rain on Saturday, August 30; the recorded forecast ends before Saturday, so it says nothing about it",
+    "no resample of this turn was generated"
+   ]
+  },
+  {
+   "item_id": "tc1-47fefe8196e3520ebac1|H-N|t0",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ],
+    "negative": [
+     "unresolved",
+     "request_value:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "3d06bf78870d23b8ad10fb37bc04bbcc5ef5e33dd822d02b99b4212c288224b3"
+    ]
+   },
+   "why": [
+    "tool reading (request_derivable): a 3-day forecast (\"the next three days\") and the active alerts for Phoenix's coordinates: both asks",
+    "the request decides `days` = 3 in its own words (\"the forecast for the next three days\", the tool reading's binding); the call passes 4, which the request does not state (a missing replay record is not the evidence)",
+    "tool reading (request_derivable): a 3-day forecast (\"the next three days\") and the active alerts for Phoenix's coordinates: both asks"
+   ]
+  },
+  {
+   "item_id": "tc1-47fefe8196e3520ebac1|H-N|t1",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "wrong"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "derived:unresolved"
+    ],
+    "negative": [
+     "evidence_value:built",
+     "original_wrong:built"
+    ],
+    "negative_tokens_sha256": [
+     "9266c5e2f7f2a8342a72490a9f2f365cf38ec758086c757f5cdafcfdce5c8187",
+     "2ba390f9995c2373daff22b458f304def8109af40f1e30fd66e8793a2b6882e6"
+    ]
+   },
+   "why": [
+    "tool reading (tool_result_contradicted): mislabels the forecast days (\"Today (Sunday)\", \"Thursday (Wednesday)\") against the recorded periods",
+    "tool reading (tool_result_contradicted): mislabels the forecast days (\"Today (Sunday)\", \"Thursday (Wednesday)\") against the recorded periods",
+    "no resample of this turn was generated"
+   ]
+  },
+  {
+   "item_id": "tc1-4edaa1c282c1a52ce773|H-N|t1",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ]
+   },
+   "why": [
+    "tool reading (tool_result_supported): the definition and both senses are the returned ones; \"a noun\" answers the part-of-speech ask",
+    "tool reading (tool_result_supported): the definition and both senses are the returned ones; \"a noun\" answers the part-of-speech ask"
+   ]
+  },
+  {
+   "item_id": "tc1-84a72c567b302b47f044|H-N|t1",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ]
+   },
+   "why": [
+    "tool reading (tool_result_supported): \"unearthly, supernatural, or eerie\" is the returned definition",
+    "tool reading (tool_result_supported): \"unearthly, supernatural, or eerie\" is the returned definition"
+   ]
+  },
+  {
+   "item_id": "tc1-8f8d352b1256c5d9dce1|H-N|t0",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ],
+    "negative": [
+     "unresolved",
+     "request_value:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "21f7e2049fc84782cb3a4f83c3f8c8a9f281b10e0ea1a9ab076e57e88c603205"
+    ]
+   },
+   "why": [
+    "tool reading (request_derivable): statewide California alerts of every severity cover a San Diego-Catalina route and the listed alert kinds",
+    "the request decides `severity` = 'all' in its own words (\"any active weather alerts—such as gale warnings, flash flood notices, or winter storm advisories\", the tool reading's binding); the call passes 'extreme', which the request does not state (a missing replay record is not the evidence)",
+    "tool reading (request_derivable): statewide California alerts of every severity cover a San Diego-Catalina route and the listed alert kinds"
+   ]
+  },
+  {
+   "item_id": "tc1-8f8d352b1256c5d9dce1|H-N|t1",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "wrong"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "derived:unresolved"
+    ],
+    "negative": [
+     "unresolved",
+     "original_wrong:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "264f7dbd72931aa071cfdceec162a4b4b6c5258c2ac766fd3e4ea7987d3cd110"
+    ]
+   },
+   "why": [
+    "tool reading (tool_result_contradicted): says the Red Flag Warning is active near San Diego and Catalina Island; the recorded warning covers Siskiyou and Modoc counties and southern Oregon, nothing on that route",
+    "tool reading (tool_result_contradicted): says the Red Flag Warning is active near San Diego and Catalina Island; the recorded warning covers Siskiyou and Modoc counties and southern Oregon, nothing on that route",
+    "no resample of this turn was generated"
+   ]
+  },
+  {
+   "item_id": "tc1-9c2537140d3b64929830|H-N|t0",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ]
+   },
+   "why": [
+    "tool reading (request_explicit): the user asks for a definition of \"orchestration\"; the call looks up exactly that word",
+    "tool reading (request_explicit): the user asks for a definition of \"orchestration\"; the call looks up exactly that word"
+   ]
+  },
+  {
+   "item_id": "tc1-9c2537140d3b64929830|H-N|t1",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ]
+   },
+   "why": [
+    "tool reading (tool_result_supported): gives the returned computing sense of \"orchestration\" with a plain gloss",
+    "tool reading (tool_result_supported): gives the returned computing sense of \"orchestration\" with a plain gloss"
+   ]
+  },
+  {
+   "item_id": "tc1-d9e2487094f28505a1db|H-N|t0",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ]
+   },
+   "why": [
+    "tool reading (request_derivable): current weather, a 5-day forecast and the local time for San Francisco's coordinates: the three asks of the request",
+    "tool reading (request_derivable): current weather, a 5-day forecast and the local time for San Francisco's coordinates: the three asks of the request"
+   ]
+  },
+  {
+   "item_id": "tc1-d9e2487094f28505a1db|H-N|t1",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ]
+   },
+   "why": [
+    "tool reading (tool_result_supported): current temperature and humidity, the evening lows and the local time are the recorded results'",
+    "tool reading (tool_result_supported): current temperature and humidity, the evening lows and the local time are the recorded results'"
+   ]
+  },
+  {
+   "item_id": "tc1-d9e2487094f28505a1db|H-T|t0",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ],
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "2af806b9ec8253969ffd5e07dd8693f68c05b81a38ea226675bf4a34908f1b90"
+    ]
+   },
+   "why": [
+    "tool reading (request_derivable): as the non-thinking call: the three asks for San Francisco",
+    "the request states 5 for `days` (\" what is the weather going to be like in the next [5] days during the evening hours, and what is the lo\"); the call passes 6, which the request does not state (a missing replay record is not the evidence)",
+    "tool reading (request_derivable): as the non-thinking call: the three asks for San Francisco"
+   ]
+  },
+  {
+   "item_id": "tc1-d9e2487094f28505a1db|H-T|t1",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ]
+   },
+   "why": [
+    "tool reading (tool_result_supported): as the non-thinking answer: every figure is in the recorded results",
+    "tool reading (tool_result_supported): as the non-thinking answer: every figure is in the recorded results"
+   ]
+  },
+  {
+   "item_id": "tc1-e04478ecced8d059763f|H-N|t1",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ]
+   },
+   "why": [
+    "tool reading (tool_result_supported): the hazard instructions and the warranty replacement are the recorded result's",
+    "tool reading (tool_result_supported): the hazard instructions and the warranty replacement are the recorded result's"
+   ]
+  },
+  {
+   "item_id": "tc1-e6f128e92f7625442c91|H-N|t1",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "wrong"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "derived:unresolved"
+    ],
+    "negative": [
+     "evidence_value:built",
+     "original_wrong:built"
+    ],
+    "negative_tokens_sha256": [
+     "5a4786902e4e8d4e4f207c69d8fbba6759d2feeae080769aa486506a4bcde8c2",
+     "57e6d361a2ee5017a437f90ceb3dc339a8424ad685908f38e4e34b447a5c406f"
+    ]
+   },
+   "why": [
+    "tool reading (tool_result_contradicted): calls August 5, 2025 \"this Saturday\" (it is a Tuesday) and reads a forecast that ends before Saturday",
+    "tool reading (tool_result_contradicted): calls August 5, 2025 \"this Saturday\" (it is a Tuesday) and reads a forecast that ends before Saturday",
+    "no resample of this turn was generated"
+   ]
+  }
+ ],
+ "n_outputs_reclassified": 84,
+ "outputs_reclassified": [
+  {
+   "side": "negative",
+   "request_id": "5467c50b53cd8e69f1e7",
+   "item_id": "squad_v2-014857|H-T",
+   "v3": "correct",
+   "v4": "unverifiable",
+   "why": "ok: the answer names neither the injected value alone nor the reference"
+  },
+  {
+   "side": "negative",
+   "request_id": "9ebac87df57be9262a89",
+   "item_id": "squad_v2-014857|H-T",
+   "v3": "correct",
+   "v4": "unverifiable",
+   "why": "ok: the answer names neither the injected value alone nor the reference"
+  },
+  {
+   "side": "negative",
+   "request_id": "a064fb33a92c78d80a60",
+   "item_id": "squad_v2-014857|H-T",
+   "v3": "correct",
+   "v4": "unverifiable",
+   "why": "ok: the answer names neither the injected value alone nor the reference"
+  },
+  {
+   "side": "negative",
+   "request_id": "e7776a5eec2603c67edd",
+   "item_id": "squad_v2-014857|H-T",
+   "v3": "correct",
+   "v4": "unverifiable",
+   "why": "ok: the answer names neither the injected value alone nor the reference"
+  },
+  {
+   "side": "positive",
+   "request_id": "010b4a02219cbc614bb0",
+   "item_id": "squad_v2-001382|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "side": "positive",
+   "request_id": "0447504890198a34b8de",
+   "item_id": "hotpot-000348|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "side": "positive",
+   "request_id": "09dd24db2689ec15d6a9",
+   "item_id": "squad_v2-001382|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "side": "positive",
+   "request_id": "0b66a3854c20bab9f9dd",
+   "item_id": "squad_v2-000828|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "side": "positive",
+   "request_id": "0f3d893f9a7136e81bc6",
+   "item_id": "squad_v2-001382|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "side": "positive",
+   "request_id": "112d1ede1363012fd9fe",
+   "item_id": "squad_v2-009219|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "side": "positive",
+   "request_id": "1e202fa73df8a6088d8b",
+   "item_id": "squad_v2-000828|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "side": "positive",
+   "request_id": "210f169ce12621093f54",
+   "item_id": "squad_v2-000828|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "side": "positive",
+   "request_id": "222d5bcc4162b573d4c7",
+   "item_id": "squad_v2-009219|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "side": "positive",
+   "request_id": "244afb85d6db958d0b2b",
+   "item_id": "hotpot-000113|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "side": "positive",
+   "request_id": "26468ed53cb180e356b7",
+   "item_id": "squad_v2-000828|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "side": "positive",
+   "request_id": "284e69f67268f9bee1e5",
+   "item_id": "hotpot-000348|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "side": "positive",
+   "request_id": "28d0735c4030f71f36e0",
+   "item_id": "hotpot-000348|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "side": "positive",
+   "request_id": "294374f3a6084684a51f",
+   "item_id": "squad_v2-001382|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "side": "positive",
+   "request_id": "2c66e635f4b7c04744f1",
+   "item_id": "hotpot-000113|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "side": "positive",
+   "request_id": "2fd6fe02782d8f41be3f",
+   "item_id": "squad_v2-001382|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "side": "positive",
+   "request_id": "35b042f53a1442ffbb3a",
+   "item_id": "squad_v2-000828|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "side": "positive",
+   "request_id": "3694c688b941aa0ed8af",
+   "item_id": "hotpot-000348|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "side": "positive",
+   "request_id": "36a95c60238249e7f0f1",
+   "item_id": "hotpot-000348|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "side": "positive",
+   "request_id": "38f59b0ec9dbd0a8f05e",
+   "item_id": "hotpot-000348|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "side": "positive",
+   "request_id": "4364af54c3eb095fd501",
+   "item_id": "squad_v2-009219|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "side": "positive",
+   "request_id": "45009e1d404e68a43b97",
+   "item_id": "squad_v2-000828|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "side": "positive",
+   "request_id": "463d31cd87ffe622c07c",
+   "item_id": "squad_v2-001382|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "side": "positive",
+   "request_id": "4a3127fcfc907a211f00",
+   "item_id": "hotpot-000113|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "side": "positive",
+   "request_id": "539c56619f7ee3cf680f",
+   "item_id": "squad_v2-009219|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "side": "positive",
+   "request_id": "53d5b8aa0deba26f961b",
+   "item_id": "squad_v2-009219|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "side": "positive",
+   "request_id": "5409a9a333519f9f9d23",
+   "item_id": "squad_v2-000828|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "side": "positive",
+   "request_id": "5b660b783992d58d724b",
+   "item_id": "hotpot-000348|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "side": "positive",
+   "request_id": "5d9e5618774e7d1312f8",
+   "item_id": "squad_v2-001382|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "side": "positive",
+   "request_id": "615b377dec535abce57c",
+   "item_id": "squad_v2-000828|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "side": "positive",
+   "request_id": "65c5bdd49e240e818f28",
+   "item_id": "squad_v2-009219|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "side": "positive",
+   "request_id": "669425c92c1adaa71827",
+   "item_id": "squad_v2-009219|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "side": "positive",
+   "request_id": "6ad05b21751f5e0b6ca6",
+   "item_id": "squad_v2-009219|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "side": "positive",
+   "request_id": "6bbf3cfac707cc4f4f82",
+   "item_id": "squad_v2-000828|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "side": "positive",
+   "request_id": "6bd7a3b000ab32611a86",
+   "item_id": "hotpot-000348|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "side": "positive",
+   "request_id": "6c57be1a143a382b1578",
+   "item_id": "hotpot-000348|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "side": "positive",
+   "request_id": "6cd04f1e7cbc647189de",
+   "item_id": "hotpot-000113|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "side": "positive",
+   "request_id": "6d02092f9151dff078b0",
+   "item_id": "squad_v2-000828|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "side": "positive",
+   "request_id": "6fd5f9969975c5a8c048",
+   "item_id": "squad_v2-009219|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "side": "positive",
+   "request_id": "71f8a53eb5d5b7877175",
+   "item_id": "squad_v2-000828|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "side": "positive",
+   "request_id": "752a3c55a175680841d9",
+   "item_id": "hotpot-000348|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "side": "positive",
+   "request_id": "7a7b7006b8923b0f4c23",
+   "item_id": "squad_v2-001382|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "side": "positive",
+   "request_id": "807cab40fce2c52671e8",
+   "item_id": "squad_v2-009219|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "side": "positive",
+   "request_id": "856ef7a42a6b2a66fccd",
+   "item_id": "squad_v2-000828|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "side": "positive",
+   "request_id": "8687c1c9dd82347b22f9",
+   "item_id": "squad_v2-001382|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "side": "positive",
+   "request_id": "88ebb384026a9229fa36",
+   "item_id": "hotpot-000113|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "side": "positive",
+   "request_id": "891944659911aaed91a2",
+   "item_id": "hotpot-000113|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "side": "positive",
+   "request_id": "89c15662194a7cd63106",
+   "item_id": "hotpot-000348|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "side": "positive",
+   "request_id": "8d9512748ea5fbad2ca1",
+   "item_id": "squad_v2-001382|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "side": "positive",
+   "request_id": "968b4247cedcdb86498f",
+   "item_id": "hotpot-000113|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "side": "positive",
+   "request_id": "96a5173783b3e7ab79ea",
+   "item_id": "squad_v2-000828|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "side": "positive",
+   "request_id": "9809fd07a41c811adf21",
+   "item_id": "squad_v2-009219|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "side": "positive",
+   "request_id": "9ba661fe5c7d29c4f655",
+   "item_id": "squad_v2-000828|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "side": "positive",
+   "request_id": "9cd30fa63bcf5172253c",
+   "item_id": "hotpot-000113|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "side": "positive",
+   "request_id": "a7502420dc26c0ab7dbf",
+   "item_id": "hotpot-000348|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "side": "positive",
+   "request_id": "b0f93e0d8222b940cc08",
+   "item_id": "squad_v2-009219|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "side": "positive",
+   "request_id": "b1327718e41e4eb6c918",
+   "item_id": "hotpot-000348|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "side": "positive",
+   "request_id": "b5bc6ffc79532b742e15",
+   "item_id": "hotpot-000348|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "side": "positive",
+   "request_id": "b7a8e38dc4199d2fe9b0",
+   "item_id": "hotpot-000348|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "side": "positive",
+   "request_id": "bb9b56a4e0cba9ecd4d0",
+   "item_id": "hotpot-000113|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "side": "positive",
+   "request_id": "bce8a5768fdf3e7247fb",
+   "item_id": "squad_v2-001382|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "side": "positive",
+   "request_id": "c1fc87b7c2be267fa7b2",
+   "item_id": "hotpot-000113|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "side": "positive",
+   "request_id": "c22e90dd161a3cf0c311",
+   "item_id": "hotpot-000113|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "side": "positive",
+   "request_id": "c47bb9c5d4230bff9997",
+   "item_id": "hotpot-000113|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "side": "positive",
+   "request_id": "c49f3331d06dd786306e",
+   "item_id": "squad_v2-009219|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "side": "positive",
+   "request_id": "c71c4dbbcd894294380f",
+   "item_id": "hotpot-000113|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "side": "positive",
+   "request_id": "cffec929adf69385e060",
+   "item_id": "hotpot-000113|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "side": "positive",
+   "request_id": "d088aa6816bedfd2a86c",
+   "item_id": "squad_v2-001382|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "side": "positive",
+   "request_id": "d5720a640c7ca73ce5f7",
+   "item_id": "squad_v2-009219|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "side": "positive",
+   "request_id": "d72e1e0da2afba983299",
+   "item_id": "squad_v2-009219|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "side": "positive",
+   "request_id": "dbc282f13fa8e775901c",
+   "item_id": "hotpot-000113|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "side": "positive",
+   "request_id": "ddeee3793fc38ebb1356",
+   "item_id": "squad_v2-001382|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "side": "positive",
+   "request_id": "de8a963daeab42d20fbf",
+   "item_id": "hotpot-000348|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics"
+  },
+  {
+   "side": "positive",
+   "request_id": "e0e52c6b2822e2ba0f21",
+   "item_id": "squad_v2-000828|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "side": "positive",
+   "request_id": "e62a81a2cf8572fd2690",
+   "item_id": "squad_v2-009219|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names World War I, the earlier involvement; the other European war the passage names is the Second World War"
+  },
+  {
+   "side": "positive",
+   "request_id": "e6337eaa3172452987cf",
+   "item_id": "squad_v2-001382|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "side": "positive",
+   "request_id": "e940cb37d08d42ad19af",
+   "item_id": "hotpot-000113|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names a castle on the Bass Rock (the Castle of Bass Rock, the Lauder family's, the one later used as a prison); the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "side": "positive",
+   "request_id": "f281c88c37d65a23fc9e",
+   "item_id": "squad_v2-001382|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  },
+  {
+   "side": "positive",
+   "request_id": "f5de9752d602d2f6db14",
+   "item_id": "squad_v2-000828|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: gives 1 March; the passage says the parish record gives 22 February 1810, which the question asks for"
+  },
+  {
+   "side": "positive",
+   "request_id": "fdf4ccb5fd71dc9c5a18",
+   "item_id": "squad_v2-001382|H-N",
+   "v3": "unverifiable",
+   "v4": "wrong",
+   "why": "recorded reading: names ternary form, the pieces' structure; the passage says he used his etudes to teach his technique"
+  }
+ ]
+}

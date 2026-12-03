@@ -53,7 +53,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from stages.depth_margin_selection.common import REPO, DMSError, canonical, rel, sha256_bytes, sha256_file  # noqa: E402
 
-PAIRS_VERSION = "dms_pairs@v3"
+PAIRS_VERSION = "dms_pairs@v4"
 ITEMS = REPO / "artifacts/stages/stage-2/teacher_modes/calibration_v3/calib.hybrid_d4_base.v2.items.jsonl"
 ITEMS_SHA256 = "c335032d9bf497724489d646713810492512c50da545e57817734f9e59893a7e"
 TOKENIZER_DIR = Path.home() / (".cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/"
@@ -66,10 +66,12 @@ TOOL_TASKS = REPO / "data/stages/stage-2/teacher_modes/tool_pool_v1/calibration.
 SEALED = (".scratch/research_a/*/store/generation/cal_H-*_pass0_cal_g0.part*.jsonl",
           ".scratch/research_a/*/store/generation/s00*_pass0_*.part*.jsonl",
           ".scratch/research_a/*/store/inputs_generation/c00*_pass0_*.part*.jsonl")
-OUT = REPO / "data/stages/stage-1/depth_margin_selection/pairs_v3"
+OUT = REPO / "data/stages/stage-1/depth_margin_selection/pairs_v4"
 #: the agent's reading of every QA positive the verbatim span rule refuses (hand-written; the builder adds the
 #: question, reference, response and the original verifier's result to each record it applies)
 READING = OUT / "verification_reading.json"
+#: v4: each tool turn's content as read against its request, schema, target tools and recorded results
+TOOL_READING = OUT / "tool_reading.json"
 #: the original generation's allowance rule (every sealed record: prompt + allowance = 8,184)
 TRAINING_CONTEXT = 8184
 THINK_CLOSE = "</think>"
@@ -146,7 +148,8 @@ def gold_tables() -> dict:
 
 
 def source_files() -> dict:
-    return {rel(p): sha256_file(p) for p in [ITEMS, FLUID_TASKS, CODE_TASKS, *SUPPORT_GOLD, TOOL_TASKS, READING]} | \
+    return {rel(p): sha256_file(p) for p in [ITEMS, FLUID_TASKS, CODE_TASKS, *SUPPORT_GOLD, TOOL_TASKS, READING,
+                                             *([TOOL_READING] if TOOL_READING.is_file() else [])]} | \
         {f"tokenizer:{n}": sha256_file(TOKENIZER_DIR / n) for n in ("tokenizer.json", "tokenizer_config.json")}
 
 
@@ -265,6 +268,32 @@ def replace_spans(text: str, spans: list[tuple[int, int]], new: str) -> str:
     for a, b in sorted(spans, reverse=True):
         text = text[:a] + new + text[b:]
     return text
+
+
+def _first_diff(a: str, b: str) -> int:
+    """The first character offset at which ``a`` and ``b`` differ (an exchange may edit before the first span)."""
+    return next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+
+
+def choice_of(context: str, reference: str) -> tuple[str, str] | None:
+    """`verdicts.choice_options` on a turn's context: (the reference, the question's other option) or None."""
+    from stages.depth_margin_selection.verdicts import choice_options, question_and_passage
+    q, passage = question_and_passage(context)
+    return choice_options(q, reference, passage)
+
+
+def substitute(text: str, spans: list[tuple[int, int]], new: str, swap: str | None = None) -> tuple[str, int]:
+    """``spans`` replaced by ``new``; with ``swap`` (a choice question's other option, ``new`` itself) the options
+    are EXCHANGED: its own occurrences outside ``spans`` become the reference as the text wrote it, so the answer stays
+    coherent and commits to the other option. (the text, how many occurrences of ``swap`` were exchanged)."""
+    if swap is None or not spans:
+        return replace_spans(text, spans, new), 0
+    back = text[spans[0][0]:spans[0][1]]
+    exact = [m.span() for m in re.finditer(rf"(?<!\w){re.escape(swap)}(?!\w)", text, flags=re.I)]
+    other = [(a, b) for a, b in exact or locate(text, swap) if not any(a < y and x < b for x, y in spans)]
+    for a, b, t in sorted([(a, b, new) for a, b in spans] + [(a, b, back) for a, b in other], reverse=True):
+        text = text[:a] + t + text[b:]
+    return text, len(other)
 
 
 # ---- token surgery ---------------------------------------------------------------------------------------------
@@ -448,12 +477,15 @@ def question_type(context: str) -> tuple[str, str] | None:
         return ("person", "")
     if re.match(r"\s*where\b", q, flags=re.I):
         return ("place", "")
-    m = re.search(r"\b(?:what|which)\s+((?:[a-z]+\s+){0,3})", q, flags=re.I)
-    if m:
+    found = None
+    for m in re.finditer(r"\b(?:what|which)\s+((?:[a-z]+\s*){0,3})", q, flags=re.I):
         for w in m.group(1).lower().split():
+            if w in ("is", "was", "are", "were", "did", "does", "do", "has", "have", "had"):
+                break                                  #: 'which is shared ...': a relative clause, not the asked type
             if w not in TYPE_SKIP and w != "of":
-                return ("noun", w.rstrip("s"))
-    return None
+                found = ("noun", w.rstrip("s"))        #: the LAST typed wh-phrase is the one asked ('in which country?')
+                break
+    return found
 
 
 def fits_question(body: str, cand: str, qt: tuple[str, str] | None) -> bool:
@@ -504,6 +536,99 @@ def name_kind(body: str, name: str) -> str:
     return "unconfirmed"
 
 
+WORD_NUMBERS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven",
+                "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"]
+WORD_ORDINALS = ["zeroth", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth",
+                 "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth", "seventeenth",
+                 "eighteenth", "nineteenth", "twentieth"]
+#: digits: grouped thousands only as ``\d{1,3}(,\d{3})+`` (never a list's separating comma, '(0, \infty)')
+DIGITS = r"(?:\d{1,3}(?:,\d{3})+|\d+)"
+NUMBERISH = re.compile(r"(?<![\w.])" + DIGITS + r"(?:\.\d+)?(?:st|nd|rd|th)?(?![\w])|\b(?:"
+                       + "|".join(WORD_NUMBERS + WORD_ORDINALS) + r")\b", re.I)
+
+
+def _ordinal(n: int) -> str:
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+def _step(tok: str, k: int) -> str | None:
+    """A number token moved by ``k`` in its own format: digits keep their width, separators and decimals, an ordinal
+    keeps its suffix rule, a number or ordinal word stays a word."""
+    low = tok.lower()
+    cap = tok[:1].isupper()
+    for table in (WORD_NUMBERS, WORD_ORDINALS):
+        if low in table:
+            i = table.index(low) + k
+            if not 0 < i < len(table):
+                return None
+            w = table[i]
+            return w.capitalize() if cap else w
+    m = re.fullmatch(r"(" + DIGITS + r")(\.\d+)?(st|nd|rd|th)?", tok)
+    if not m:
+        return None
+    if m.group(3):
+        n = int(m.group(1).replace(",", "")) + k
+        return _ordinal(n) if n > 0 else None
+    if m.group(2):
+        whole_, frac = m.group(1), m.group(2)[1:]
+        val = int(whole_.replace(",", "") + frac) + k
+        if val < 0:
+            return None
+        s_ = str(val).zfill(len(frac) + 1)
+        head, tail = s_[:-len(frac)], s_[-len(frac):]
+        return f"{int(head):,}.{tail}" if "," in whole_ else f"{int(head)}.{tail}"
+    digits = m.group(1).replace(",", "")
+    n = int(digits) + k
+    if n < 0:
+        return None
+    return f"{n:,}" if "," in m.group(1) else str(n).zfill(len(digits))
+
+
+def numeric_counterfactuals(reference: str, body: str) -> list[str]:
+    """The reference with its LAST number (digits, a number word or an ordinal) moved by one in its own unit and
+    format ('200 people' -> '201 people', 'five months' -> 'six months', '1863' -> '1864', '$3.5 billion' -> '$3.6
+    billion', '9th century' -> '10th century'), +1 first, then -1, then +2: the first that the passage does not state
+    as a whole value. That the passage does not state it is not the evidence of the error (the reference is); it only
+    keeps a second legal answer of the passage out."""
+    ms = list(NUMBERISH.finditer(reference))
+    if not ms:
+        return []
+    m = ms[-1]
+    out = []
+    for k in (1, -1, 2):
+        new = _step(m.group(0), k)
+        if new is None:
+            continue
+        cand = reference[:m.start()] + new + reference[m.end():]
+        if m.group(0).lower() in ("one", "1") and new.lower() not in ("one", "1"):
+            #: 'one kilometre' -> 'two kilometres': the unit after the number takes the plural
+            cut = m.start() + len(new)
+            cand = cand[:cut] + re.sub(r"^(\s+[a-z]+?)(?<!s)\b", r"\1s", cand[cut:], count=1)
+        if cand.strip() and not re.search(whole(cand.strip()), body, flags=re.I) and cand not in out:
+            out.append(cand.strip())
+    return out
+
+
+COPULA = re.compile(r"\b(?:is|was|are|were)\s+(?:an?|the)\s+((?:[\w'-]+\s+){0,5}?)([a-z][\w-]*)"
+                    r"(?=\s+(?:based|from|who|which|that|of|in|with|for|by|known|born|and|founded|formed|located|"
+                    r"created|written|directed|released|whose|on|at)\b|\s*[,.;(]|\s*$)")
+
+
+def copula_type(body: str, name: str) -> str | None:
+    """The type the passage itself gives a name: the head noun of the first 'NAME ... is/was a(n) ... NOUN' clause
+    ('Greta Garbo ... was a Swedish-born American actress' -> actress); None when no sentence says what it is."""
+    for sent in re.split(r"(?<=[.!?])\s+|\s*\[\d+\]\s*", body):
+        m = COPULA.search(sent)
+        #: the name must be the clause's SUBJECT: what opens the line before the copula, parentheses removed
+        pre = re.sub(r"\([^()]*\)", " ", sent[:m.start()] if m else "").strip().splitlines()
+        subj = re.sub(r"\s+", " ", pre[-1]).strip(" ,") if pre else ""
+        rest = subj[len(name):].strip(" ,")
+        if m and subj.startswith(name) and (not rest or rest.startswith(name)):   #: the WHOLE subject, never a part
+            h = m.group(2).lower()
+            return h[:-1] if h.endswith("s") and not h.endswith("ss") else h
+    return None
+
+
 def qa_distractors(context: str, reference: str) -> list[str]:
     """Values of the supplied passage that can stand where the reference stands: the SAME semantic type
     (`value_type`: a date for a date, a year for a year, a duration in the same time unit, money in the same currency
@@ -515,16 +640,23 @@ def qa_distractors(context: str, reference: str) -> list[str]:
     low = g.lower().rstrip(".")
     if low in ("yes", "no"):
         return ["no" if low == "yes" else "yes"]
+    opts = choice_of(context, g)
+    if opts is not None:                  #: a choice question: its other option, the type evidence the question's
+        return [opts[1]]
+    head, sep, body = context.partition("Context:")
+    body = body or head
+    body = re.split(r"\n\s*Question\s*:", body)[0]
+    if NUMBERISH.search(g):
+        #: v4 (maintainer, 2026-12-03): a counterfactual of the same type and unit, built from the reference itself
+        return numeric_counterfactuals(g, body)
     want = value_type(g)
     if want is None or want == ("calendar",):
         return []
     qt = question_type(context) if want[0] == "name" else None
-    head, sep, body = context.partition("Context:")
-    body = body or head
-    body = re.split(r"\n\s*Question\s*:", body)[0]
     gkind = name_kind(body, g) if want[0] == "name" else None
     if gkind == "person" and qt and qt[0] == "noun" and qt[1] not in PERSON_NOUNS:
         gkind = "unconfirmed"             #: 'which magazine' asks for no person: the cue near the name misleads
+    gtype = copula_type(body, g) if want[0] == "name" else None
     stop = {w.lower() for w in re.findall(r"[A-Za-z][\w'-]*", head if sep else "")} | STOP
     gw = set(WORD.findall(low))
     stems = {w[:4] for w in gw - GROUPS.get(want[1] if want[0] == "name" else "", set()) if len(w) >= 4}
@@ -537,9 +669,15 @@ def qa_distractors(context: str, reference: str) -> list[str]:
         if not cw or c.lower() in seen or value_type(c) != want:
             continue
         kw = GROUPS.get(want[1], set()) if want[0] == "name" else set()
-        if want[0] == "name" and (gkind == "unconfirmed" or not mid_sentence(body, c) or ". " in c
-                                  or not fits_question(body, c, qt) or name_kind(body, c) != gkind):
-            continue                                       #: not a name, two sentences, not the asked or same kind
+        if want[0] == "name":
+            same_copula = gtype is not None and copula_type(body, c) == gtype
+            same_kind = gkind != "unconfirmed" and name_kind(body, c) == gkind and fits_question(body, c, qt)
+            if re.search(r"['’]s$", c) or abs(len(c.split()) - len(g.split())) > 1:
+                continue                  #: a possessive, or a name of another length class (a title vs a word)
+            alias = re.search(rf"{re.escape(g)}\s*\([^)]*{re.escape(c)}|(?:also known as|a\.k\.a\.?|better known as)"
+                              rf"\s+(?:the\s+)?{re.escape(c)}|{re.escape(c)}\s*\([^)]*{re.escape(g)}", body)
+            if not (same_copula or same_kind) or ". " in c or (not same_copula and not mid_sentence(body, c)) or alias:
+                continue                  #: not the same kind or type, two sentences, or an alias of the reference
         if want[0] in ("name",) and ((cw & gw) - kw or cw <= stop or words_[0] in FUNCTION | PRONOUNS
                                     or any(w[:4] in stems for w in cw - kw if len(w) >= 4)
                                     or (len(words_) == 1 and words_[0] in lower_words)):
@@ -561,7 +699,9 @@ def negative_answer_span(tok, it, rec, raw, out_ids, reference: str, span: str, 
     if not spans:
         return {"status": "unresolved", "reason": f"the answer does not write {span!r} (normalised)"}
     tried = []
-    cands = qa_distractors(_context_text(tok, it), reference)
+    surface = ans[spans[0][0]:spans[0][1]]
+    cands = (numeric_counterfactuals(surface, _context_text(tok, it)) if NUMBERISH.search(surface)
+             else qa_distractors(_context_text(tok, it), reference))
     if not cands:
         vt = value_type(reference)
         why = ("the reference is a common-noun phrase: no surface rule confirms a replacement of its type"
@@ -570,14 +710,16 @@ def negative_answer_span(tok, it, rec, raw, out_ids, reference: str, span: str, 
                and name_kind(_context_text(tok, it), reference.strip()) == "unconfirmed"
                else "the passage holds no other value of the reference's type")
         return {"status": "unresolved", "reason": why, "reference_type": value_type(reference)}
+    opts = choice_of(_context_text(tok, it), reference)
     for dis in cands[:6]:
-        new_raw = head + replace_spans(ans, spans, dis)
-        neg, d = respliced(tok, out_ids, new_raw, len(head) + spans[0][0])
+        new_ans, swapped = substitute(ans, spans, dis, dis if opts and dis == opts[1] else None)
+        neg, d = respliced(tok, out_ids, head + new_ans, len(head) + min(spans[0][0], _first_diff(ans, new_ans)))
         v = classify(tok.decode(neg, skip_special_tokens=False), neg, dis)
         tried.append({"to": dis, "class": v["class"]})
         if v["class"] == "wrong":
             return {"status": "built", "mechanism": "answer_span", "contrast": "answer_substitution", "tokens": neg,
-                    "divergence": d, "edit": {"from": span, "to": dis, "occurrences": len(spans)},
+                    "divergence": d, "edit": {"from": span, "to": dis, "occurrences": len(spans),
+                                              **({"exchanged_options": swapped} if opts and dis == opts[1] else {})},
                     "verdict": v, "tried": tried}
     return {"status": "unresolved", "reason": "no passage distractor is classified wrong", "tried": tried}
 
@@ -668,6 +810,79 @@ def injection_plan(tok, cat, it, raw, out_ids, reference, classify) -> dict:
             **({"injected_entity": wrongs[0], "reference_span": surf} if cat == "qa" and wrongs else {})}
 
 
+# ---- the deterministic terminal edit (v4, maintainer 2026-12-03) ------------------------------------------------------
+
+def terminal_edit(tok, cat: str, it: dict, raw: str, out_ids, reference: str | None, classify, *,
+                  source: str) -> dict:
+    """An EDITED derived response, not a teacher generation: a verified-correct response (``raw``, ``source`` names
+    it) with only its final answer replaced -- the last ``\\boxed{}`` (or, without one, the single number of the last
+    line), or for QA every whole occurrence of the reference in the answer part -- by the first minimal,
+    format-valid value of the same type that the task's own evidence classifies ``wrong``. Everything else is kept.
+    Contrast ``terminal_answer``: the shared prefix is the correct response's own reasoning; never a process error."""
+    from stages.depth_margin_selection.verdicts import response_sha256
+    at = raw.rfind(THINK_CLOSE) + len(THINK_CLOSE) if THINK_CLOSE in raw else 0
+    ans = raw[at:]
+    edits = []                                        #: (start, end, old, [new values], injected?)
+    if cat == "qa":
+        spans = locate(ans, reference) if reference else []
+        if spans:
+            surface = ans[spans[0][0]:spans[0][1]]
+            vals = (numeric_counterfactuals(surface, _context_text(tok, it)) if NUMBERISH.search(surface)
+                    else qa_distractors(_context_text(tok, it), reference))
+            edits = [("qa", spans, surface, vals)]
+    else:
+        boxed = list(re.finditer(r"\\boxed\{((?:[^{}]|\{[^{}]*\})*)\}", ans))
+        if boxed:
+            m = boxed[-1]
+            v = m.group(1)
+            vals = []
+            ms = list(NUMBERISH.finditer(v)) if cat == "math" else []
+            if ms:                                     #: a mathematical answer: its last number moved by one
+                last = ms[-1]
+                vals = [v[:last.start()] + x + v[last.end():] for x in (_step(last.group(0), 1),
+                                                                         _step(last.group(0), 2)) if x]
+            if cat == "fluid" and re.fullmatch(r"[A-Z][a-z]+", v.strip()):
+                #: a single name (who has the ball, who is the knight): another entity the task's own prompt names,
+                #: never a respelling that names nobody
+                prompt = _context_text(tok, it)
+                names = [w for w in dict.fromkeys(re.findall(r"\b[A-Z][a-z]+\b", prompt))
+                         if w != v.strip() and w.lower() not in FUNCTION | PRONOUNS | STOP
+                         and len(re.findall(rf"\b{w}\b", prompt)) >= 2]
+                vals += names
+            else:
+                vals += [x for x in wrong_values(v) if x not in vals]
+            edits = [("box", [(m.start(1), m.end(1))], v, vals)]
+        elif cat == "math":
+            lines = list(re.finditer(r"[^\n]*\S[^\n]*", ans))
+            if lines:
+                ln = lines[-1]
+                nums = list(re.finditer(r"(?<![\w.])" + DIGITS + r"(?:\.\d+)?", ln.group(0)))
+                if len(nums) == 1:
+                    n = nums[0]
+                    edits = [("line", [(ln.start() + n.start(), ln.start() + n.end())], n.group(0),
+                              [c for c in (_step(n.group(0), 1), _step(n.group(0), 2)) if c])]
+    opts = choice_of(_context_text(tok, it), reference) if cat == "qa" and reference else None
+    for kind, spans, old, vals in edits:
+        for new in vals[:6]:
+            new_ans, swapped = substitute(ans, spans, new, new if opts and new == opts[1] else None)
+            new_raw = raw[:at] + new_ans
+            neg, d = respliced(tok, out_ids, new_raw, at + min(spans[0][0], _first_diff(ans, new_ans)))
+            text = tok.decode(neg, skip_special_tokens=False)
+            v = classify(text, neg, new if kind == "qa" else None, old if kind == "qa" else None)
+            if v["class"] == "wrong":
+                return {"status": "built", "mechanism": "terminal_edit", "contrast": "terminal_answer",
+                        "origin": "edited derived response: the verified response with its final answer replaced "
+                                  "(not a teacher generation, not a process error)",
+                        "tokens": neg, "divergence": d,
+                        "edit": {"source": source, "source_response_sha256": response_sha256(out_ids),
+                                 "char_offset": at + min(spans[0][0], _first_diff(ans, new_ans)), "token_offset": d,
+                                 "from": old, "to": new, "occurrences": len(spans), "where": kind,
+                                 **({"exchanged_options": swapped} if opts and new == opts[1] else {})},
+                        "verdict": v}
+    return {"status": "unresolved", "reason": "no final answer that a minimal same-type edit makes wrong "
+                                              "(none located, ambiguous, or every edit still verified correct)"}
+
+
 # ---- tool turns ---------------------------------------------------------------------------------------------------
 
 def _calls(raw: str, TE, parse_tool_calls):
@@ -745,34 +960,17 @@ def stated(request: str, value) -> bool:
     return bool(re.search(whole(str(value)), request, flags=re.I))
 
 
-def target_tools(task: dict) -> list[str]:
-    fc = task.get("final_check") or {}
-    return [str(x) for x in fc.get("values") or []] if fc.get("kind") == "calls_tools" else []
-
-
-def request_binding(raw: str, task: dict, request: str, TE, parse_tool_calls) -> dict:
-    """Whether the request alone decides a call turn's content: every argument of every call stated in the request
-    for its own field (`bound_in_request`), every called tool one of the task's target tools."""
-    calls = _calls(raw, TE, parse_tool_calls)
-    want = target_tools(task)
-    bound, unbound, tools_ok = [], [], bool(calls) and bool(want)
-    for call in calls:
-        name, args = _call_parts(call)
-        tools_ok = tools_ok and any(name == w or str(name).endswith("-" + w) for w in want)
-        for path, val in _leaves(args):
-            (bound if bound_in_request(request, val, path) else unbound).append(f"{'.'.join(map(str, path))}={val!r}")
-    return {"all_bound": bool(calls) and not unbound and bool(bound), "target_tools": tools_ok,
-            "bound": bound, "unbound": unbound}
-
-
-def tool_call_edits(raw: str, task: dict, request: str, TE, parse_tool_calls, *, has_gold: bool):
+def tool_call_edits(raw: str, task: dict, request: str, TE, parse_tool_calls, *, has_gold: bool,
+                    bindings: dict | None = None):
     """Candidate call edits, in order: (path, old, new, basis, evidence).
 
     * With a step gold: a numeric argument + 1, an enumerated one to the next schema value, an identifier's digits
       + 1 -- the step gold decides (a plain word has no same-type replacement and is not edited).
     * Without: only an argument the request states FOR ITS FIELD (`bound_in_request`), changed to a value of the
       same type the request does not state: a number + 1, an identifier's digits + 1, the next schema enum value.
-      A different string that merely appears elsewhere in the request is never evidence."""
+      A different string that merely appears elsewhere in the request is never evidence.
+    * v4: ``bindings`` (the turn's tool reading, `TOOL_READING`): an argument whose value the request decides in other
+      words ('the next five days' for ``days=5``, 'from the past month' for ``since=monthly``) is bound by them."""
     calls = _calls(raw, TE, parse_tool_calls)
     out = []
     for ci, call in enumerate(calls):
@@ -782,7 +980,8 @@ def tool_call_edits(raw: str, task: dict, request: str, TE, parse_tool_calls, *,
         for path, val in _leaves(args):
             if isinstance(val, bool) or val is None:
                 continue
-            ctx = None if has_gold else bound_in_request(request, val, path)
+            verbatim = None if has_gold else bound_in_request(request, val, path)
+            ctx = verbatim or (None if has_gold else (bindings or {}).get(".".join(map(str, path))))
             if not has_gold and ctx is None:
                 continue
             enum = (props.get(path[0]) or {}).get("enum") if len(path) == 1 else None
@@ -797,11 +996,15 @@ def tool_call_edits(raw: str, task: dict, request: str, TE, parse_tool_calls, *,
                 continue
             if new is None or (not has_gold and stated(request, new)):
                 continue                        #: the request states the changed value too: no contradiction
-            ev = (f"the step gold decides `{'.'.join(map(str, path))}`" if has_gold else
-                  f"the request states {val!r} for `{'.'.join(map(str, path))}` (\"{ctx}\"); the call passes "
-                  f"{new!r}, which the request does not state")
+            where = ".".join(map(str, path))
+            ev = (f"the step gold decides `{where}`" if has_gold else
+                  f"the request states {val!r} for `{where}` (\"{ctx}\"); the call passes {new!r}, which the "
+                  "request does not state" if verbatim else
+                  f"the request decides `{where}` = {val!r} in its own words (\"{ctx}\", the tool reading's "
+                  f"binding); the call passes {new!r}, which the request does not state")
             out.append({"call": ci, "path": list(path), "from": val, "to": new,
-                        "basis": "step_gold" if has_gold else "request", "evidence": ev})
+                        "basis": "step_gold" if has_gold else "request" if verbatim else "request_reading",
+                        "evidence": ev})
     return out
 
 
@@ -827,10 +1030,11 @@ def apply_call_edit(raw: str, edit: dict, TE, parse_tool_calls) -> str | None:
     return raw[:a] + lead + json.dumps(obj, ensure_ascii=False) + trail + raw[b:]
 
 
-def negative_tool_call(tok, it, raw, out_ids, task, episodes, request, TE, parse_tool_calls, has_gold) -> dict:
+def negative_tool_call(tok, it, raw, out_ids, task, episodes, request, TE, parse_tool_calls, has_gold,
+                       bindings=None) -> dict:
     """A non-thinking call turn: the first argument edit whose episode the task's own evidence shows wrong."""
     tried = []
-    for e in tool_call_edits(raw, task, request, TE, parse_tool_calls, has_gold=has_gold):
+    for e in tool_call_edits(raw, task, request, TE, parse_tool_calls, has_gold=has_gold, bindings=bindings):
         new_raw = apply_call_edit(raw, e, TE, parse_tool_calls)
         if new_raw is None:
             continue
@@ -962,6 +1166,8 @@ def build() -> tuple[list[dict], dict]:
     corrections.path, corrections.by = V.CORRECTIONS, {(r["item_id"], r["response_sha256"]): r
                                                          for r in corr_doc["records"]}
     reading = {r["item_id"]: r for r in corr_recs}
+    tool_reading = {(r["item_id"], r["response_sha256"]): r for r in
+                    json.loads(TOOL_READING.read_text())["records"]} if TOOL_READING.is_file() else {}
     episodes = collections.defaultdict(list)
     for it in items:
         if category(it) == "tool":
@@ -1023,8 +1229,13 @@ def build() -> tuple[list[dict], dict]:
             has_gold = any(g is not None for g in task.get("gold_steps") or [])
             row["tool_turn"] = kind
             request, tools = _user_and_tools(_context_text(tok, it))
-            rb = request_binding(raw, task, request, TE, parse_tool_calls) if kind == "call" and not has_gold else None
-            orig = V.classify_tool_positive(kind, task, ev["checks"], step_gold_for_turn=has_gold, request_binding=rb)
+            orig = V.classify_tool_positive(kind, task, ev["checks"], step_gold_for_turn=has_gold)
+            rd = tool_reading.get((it["item_id"], V.response_sha256(out_ids)))
+            if rd is not None and orig["class"] == "unverifiable":
+                #: v4: the turn's content as read against its request, schema, target tools and recorded results
+                orig = V.out(rd["verdict"], f"tool reading ({rd['basis']}): {rd['rationale']}",
+                             "tool_episodes.verify + pairs_v4/tool_reading.json", {"checks": ev["checks"],
+                                                                                   "basis": rd["basis"]})
             row["original"] = {**orig, "episode_admitted": ev["admitted"]}
             row["positive"] = ({"source": "original", "status": "verified", "verdict": orig} if orig["class"] == "correct"
                                else {"source": "original", "status": "unverified_content", "verdict": orig}
@@ -1035,10 +1246,23 @@ def build() -> tuple[list[dict], dict]:
                                    "tokens": list(out_ids), "divergence": None, "verdict": orig}
             elif kind == "call" and it["mode"] == "H-N":
                 row["negative"] = negative_tool_call(tok, it, raw, out_ids, task, episodes, request, TE,
-                                                     parse_tool_calls, has_gold)
+                                                     parse_tool_calls, has_gold, (rd or {}).get("bindings"))
             elif kind == "call":
                 row["negative"] = thinking_call_plan(tok, it, raw, out_ids, task, request, TE, parse_tool_calls,
-                                                     has_gold)
+                                                     has_gold, (rd or {}).get("bindings"))
+                if orig["class"] == "correct":
+                    fb = negative_tool_call(tok, it, raw, out_ids, task, episodes, request, TE, parse_tool_calls,
+                                            has_gold, (rd or {}).get("bindings"))
+                    if fb["status"] == "built":
+                        #: v4 (approved): the TERMINAL EDIT of a thinking call turn -- its final call's argument
+                        #: changed, the think block kept -- taken only when the continuation route yields nothing
+                        row["negative"]["terminal_fallback"] = {
+                            **fb, "mechanism": "terminal_edit", "contrast": "terminal_answer",
+                            "origin": "edited derived response: the verified response with its final call's argument "
+                                      "replaced (not a teacher generation, not a process error)",
+                            "edit": {**fb["edit"], "source": "original response",
+                                     "source_response_sha256": V.response_sha256(out_ids), "where": "call",
+                                     "token_offset": fb["divergence"]}}
             elif kind == "answer":
                 row["negative"] = negative_evidence(tok, it, raw, out_ids, request, tools)
             else:
@@ -1047,10 +1271,10 @@ def build() -> tuple[list[dict], dict]:
     return out_rows, {"sealed_records": sealed_files, "corrections": corr_doc}
 
 
-def thinking_call_plan(tok, it, raw, out_ids, task, request, TE, parse_tool_calls, has_gold) -> dict:
+def thinking_call_plan(tok, it, raw, out_ids, task, request, TE, parse_tool_calls, has_gold, bindings=None) -> dict:
     """A thinking call turn: the argument edit injected where the think block first writes the old value (the
     teacher then continues and writes its own call), else at the call itself (contrast ``terminal_answer``)."""
-    edits = tool_call_edits(raw, task, request, TE, parse_tool_calls, has_gold=has_gold)
+    edits = tool_call_edits(raw, task, request, TE, parse_tool_calls, has_gold=has_gold, bindings=bindings)
     if not edits:
         return {"status": "unresolved", "reason": ("no argument to edit against the step gold" if has_gold else
                                                    "no argument states a value the user's request gives verbatim")}
@@ -1114,19 +1338,23 @@ def write() -> dict:
     (OUT / "pairs.jsonl").write_bytes(body)
     corr = json.dumps(extra["corrections"], indent=1, ensure_ascii=False) + "\n"
     (OUT / "verification_corrections.json").write_text(corr)
+    from stages.depth_margin_selection.verdicts import VERSION
     man = {"schema": "aadistill.stage1.depth_margin_selection.pairs/v3", "version": PAIRS_VERSION,
-           "supersedes": [{"version": "dms_pairs@v2", "dir": "data/stages/stage-1/depth_margin_selection/pairs_v2",
+           "supersedes": [{"version": "dms_pairs@v3", "dir": "data/stages/stage-1/depth_margin_selection/pairs_v3",
+                           "commit": "6ab757b4"},
+                          {"version": "dms_pairs@v2", "dir": "data/stages/stage-1/depth_margin_selection/pairs_v2",
                            "commit": "fc265819"},
                           {"version": "dms_pairs@v1", "dir": "data/stages/stage-1/depth_margin_selection/pairs_v1",
                            "commit": "268d64bc"}],
            "pairs_sha256": sha256_bytes(body), "corrections_sha256": sha256_bytes(corr.encode()), "n_rows": len(rows),
-           "verification": "dms_verify@v3 (verdicts.py)", "sources": source_files(),
+           "verification": f"{VERSION} (verdicts.py)", "sources": source_files(),
            "sealed_records": extra["sealed_records"],
            "builder": {p: sha256_file(REPO / p) for p in (rel(Path(__file__)),
                                                           "scripts/stages/stage-1/depth_margin_selection/verdicts.py")},
            "summary": summary(rows),
            "status": "classified and every deterministic negative built at $0; derived positives and continuations "
-                     "need the teacher on a GPU (needs_generation), not run; NOT a frozen data set",
+                     "need the teacher on a GPU (needs_generation): the existing outputs are reused by assemble.py "
+                     "(generated_v4/candidate); NOT a frozen data set",
            "uses_eval_set_1": False, "enters_stage3_training": False, "authorizes": "nothing"}
     (OUT / "manifest.json").write_text(json.dumps(man, indent=1, ensure_ascii=False) + "\n")
     return man
@@ -1156,7 +1384,7 @@ def main(argv=None) -> int:
         print(json.dumps(write()["summary"]["total"], indent=1))
         return 0
     bad = check()
-    print("\n".join(bad) or "pairs_v3 rebuilds byte for byte")
+    print("\n".join(bad) or f"{OUT.name} rebuilds byte for byte")
     return 1 if bad else 0
 
 

@@ -1,0 +1,333 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.verification_corrections/v1",
+ "version": "dms_verify@v3",
+ "by": "the agent preparing the experiment, reading each case with its passage (2026-12-03, second preparation round); accepted by the maintainer's brief of 2026-12-03 (third round) with the four corrections to round 1, each bound to its response's sha256",
+ "scope": "every QA positive (squad_v2, hotpot) the verbatim span rule refuses (gold_span_missing): 21 turns; v4 adds the two QA originals whose reference the answer writes only in the plural (accepted by the answer key's string containment, not by dms_verify@v4's whole-word rule)",
+ "rule": "a correction applies only to the response it was read on (its sha256); an 'unverifiable' reading changes nothing (the verifier's refusal stands as unverifiable, not wrong)",
+ "records": [
+  {
+   "item_id": "hotpot-000016|H-N",
+   "response_sha256": "452ad8fe422a710c631869c1dedc5794e614be416c2c1a308889deb8dec8f9c3",
+   "question": "What are the names of the current members of  American heavy metal band who wrote the music for  Hurt Locker The Musical?",
+   "reference": "Hetfield and Ulrich, longtime lead guitarist Kirk Hammett, and bassist Robert Trujillo.",
+   "response_answer": "The question refers to the musical \"Hurt Locker The Musical,\" which is part of the Broadway production of \"Hedwig and the Angry Inch.\" According to the provided paragraph, the music for this musical was written by Metallica and Stephen R. Schwartz. However, the current members of the American heavy metal band Metallica are James Hetfield (vocalist/guitarist), Lars Ulrich (drummer), Kirk Hammett (guitarist), and Robert Trujillo (bassist). Therefore, the names of the current members of the American heavy metal band who wrote the music for \"Hurt Locker The Musical\" are James Hetfield, Lars Ulrich, Kirk Hammett, and Robert Trujillo.",
+   "response_span": "Kirk Hammett",
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "correct",
+   "rationale": "names James Hetfield, Lars Ulrich, Kirk Hammett and Robert Trujillo, the reference's four current members; its side claim about another production is unsupported but is not the answer"
+  },
+  {
+   "item_id": "hotpot-000113|H-N",
+   "response_sha256": "f9691a35514355e3fc4e1848497f7d5e0df5f0c3342be46d9239389171fc9791",
+   "question": "The Bass Rock Lighthouse was next to what Castle?",
+   "reference": "Tantallon Castle",
+   "response_answer": "The Bass Rock Lighthouse was next to the Castle of Bass Rock.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "wrong",
+   "rationale": "names the Castle of Bass Rock; the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "item_id": "hotpot-000113|H-T",
+   "response_sha256": "86416bb20e3030a71978f6ea828c47411b27989002e6e4e9be406ee0d668bf04",
+   "question": "The Bass Rock Lighthouse was next to what Castle?",
+   "reference": "Tantallon Castle",
+   "response_answer": "The Bass Rock Lighthouse was next to the castle that was on the same rock. The text mentions that the lighthouse was built by demolishing the 13th-century keep (part of the castle) on Bass Rock. However, the specific name of the castle is not provided in the paragraphs. The answer is that the lighthouse was next to the castle on Bass Rock. \n\n**Answer:** The Bass Rock Lighthouse was next to the castle that was on the same rock.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "wrong",
+   "rationale": "names the castle on the Bass Rock and says the name is not given; the passage names Tantallon Castle, the reference"
+  },
+  {
+   "item_id": "hotpot-000348|H-N",
+   "response_sha256": "35201b0a4ad628d1541f72bfed1a89719d7b6b25007d37767506ae38e3aa7e76",
+   "question": "Richard Yates published a work by the name of \"Eleven Kinds of Loneliness\", one of Italo Calvino's best known works was of the same genre and named what?",
+   "reference": "\"Cosmicomics\"",
+   "response_answer": "Italo Calvino's best known work of the same genre is \"Invisible Cities.\"",
+   "response_span": null,
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "wrong",
+   "rationale": "names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics, the reference"
+  },
+  {
+   "item_id": "hotpot-000368|H-N",
+   "response_sha256": "e203b40d6f2c34325778944cd2cdcdbd1f9604f1ee542ed5045f2f48ea91b540",
+   "question": "Mindless Self Indulgence and Tappi Tíkarrass are both what?",
+   "reference": "band",
+   "response_answer": "Mindless Self Indulgence and Tappi Tíkarrass are both punk bands.",
+   "response_span": "punk bands",
+   "original_verifier": {
+    "ok": true,
+    "reason": "ok"
+   },
+   "verdict": "correct",
+   "rationale": "'are both punk bands' gives the reference 'band' in the plural (with a genre); the answer key accepted it by string containment, the whole-word rule does not, so the reading decides it"
+  },
+  {
+   "item_id": "hotpot-000385|H-N",
+   "response_sha256": "c2f2bdfb1d6b1c3e0bc6c97711f46eccf682dc516e907ee7574f864d9bafd5a3",
+   "question": "Robinsons and Pocari Sweat are both what kind of product?",
+   "reference": "drink",
+   "response_answer": "Robinsons and Pocari Sweat are both beverages.",
+   "response_span": "beverages",
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "correct",
+   "rationale": "'beverages' is the reference 'drink'"
+  },
+  {
+   "item_id": "hotpot-000832|H-N",
+   "response_sha256": "ba569c7d0f9a8e4dad19e3d1ef52000bb7a4ab72e45ed39f4ef0b68014ec2b25",
+   "question": "Both Martha Stewart Living and Tall Timber Short Lines are considered what?",
+   "reference": "magazine",
+   "response_answer": "Both Martha Stewart Living and Tall Timber Short Lines are considered magazines.",
+   "response_span": "magazines",
+   "original_verifier": {
+    "ok": true,
+    "reason": "ok"
+   },
+   "verdict": "correct",
+   "rationale": "'Both ... are considered magazines' gives the reference 'magazine' in the plural for the two titles the question names; the answer key accepted it by string containment, dms_verify@v4's whole-word rule does not, so the reading decides it"
+  },
+  {
+   "item_id": "hotpot-000970|H-N",
+   "response_sha256": "df4c50eebfdf6464155c971a247933361aeafa0d90a212eff9199761a22e5717",
+   "question": "Where is the Peace Palace Library located?",
+   "reference": "It is located in The Hague, Netherlands, and was established to support the Permanent Court of Justice",
+   "response_answer": "The Peace Palace Library is located in The Hague, Netherlands.",
+   "response_span": "The Hague, Netherlands",
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "correct",
+   "rationale": "states The Hague, Netherlands, the reference's location; the reference is a longer sentence"
+  },
+  {
+   "item_id": "squad_v2-000828|H-N",
+   "response_sha256": "f20e491491bf9ba40ff48aa045f7dd32e07999e4c7fa5501d9aae4ef33567a21",
+   "question": "Chopin's birth is recorded as when?",
+   "reference": "22 February 1810",
+   "response_answer": "Chopin's birth is recorded as 1 March.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "wrong",
+   "rationale": "gives 1 March (the date the family used); the question asks how the birth is recorded, and the passage says the parish record gives 22 February 1810, the reference"
+  },
+  {
+   "item_id": "squad_v2-001382|H-N",
+   "response_sha256": "a985b87ffafbc5bd49a53ff2b631345b5267f935822d23ada08d500e05db6fa4",
+   "question": "Chopin often taught his piano technique using what form of music he wrote?",
+   "reference": "études",
+   "response_answer": "Chopin often taught his piano technique using ternary form.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "wrong",
+   "rationale": "names ternary form, the structure of the pieces; the passage says he used his etudes to teach his technique, the reference"
+  },
+  {
+   "item_id": "squad_v2-001589|H-N",
+   "response_sha256": "386aaacd045fd4363f345a0e5d70b0a474d3cab87304c4020cc0eed9e28044b4",
+   "question": "What year did the Jianwen Emperor reign start and end?",
+   "reference": "1398–1402",
+   "response_answer": "The Jianwen Emperor reigned from 1398 to 1402.",
+   "response_span": "1398 to 1402",
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "correct",
+   "rationale": "'1398 to 1402' is the reference '1398-1402'"
+  },
+  {
+   "item_id": "squad_v2-001864|H-N",
+   "response_sha256": "8f8b6a12a0e4b76fe5a9ca0bde8e806d10957c25f76a82a1b04e1c4e853c3704",
+   "question": "What company was first to create a means of connecting the iPod to an automobile?",
+   "reference": "BMW",
+   "response_answer": "The context provided does not mention which company was the first to create a means of connecting the iPod to an automobile. Therefore, I cannot answer the question from the context.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "wrong",
+   "rationale": "declines; the passage's first sentence says BMW released the first iPod automobile interface, the reference"
+  },
+  {
+   "item_id": "squad_v2-008735|H-N",
+   "response_sha256": "dbe894c305d2bb885d9e0514e7d472c64932a6941ad9f0b5e9c7d70fcb0c2a0f",
+   "question": "The Dutch Republic was a republic of Europe during what time?",
+   "reference": "from 1581, when part of the Netherlands separated from Spanish rule, until 1795",
+   "response_answer": "The Dutch Republic was a republic in Europe existing from 1581 until 1795.",
+   "response_span": "from 1581 until 1795",
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "correct",
+   "rationale": "'from 1581 until 1795' is the reference's period; the reference adds the reason"
+  },
+  {
+   "item_id": "squad_v2-009090|H-T",
+   "response_sha256": "c158cf0b8df8833e48f6ef4b11cb000a5c2d2bfdaf471b724374e295f83ee7f9",
+   "question": "What are eukaryotes?",
+   "reference": "plants, animals, fungi, and protists",
+   "response_answer": "The context does not provide a direct definition of eukaryotes. It mentions eukaryotes in the context of the endosymbiotic theory but does not explain what they are. Therefore, I cannot answer the question from the context.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "wrong",
+   "rationale": "declines; the passage lists eukaryotes as plants, animals, fungi and protists, the reference"
+  },
+  {
+   "item_id": "squad_v2-009219|H-N",
+   "response_sha256": "08207a4c0d65a185aaaf8c70e8b6b669aa00692eaf9fa1d63a28c0b8969d93a0",
+   "question": "What other European war were the Canadian Forces involved in?",
+   "reference": "Second World War",
+   "response_answer": "The Canadian Forces were involved in World War I, which was a European war.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "wrong",
+   "rationale": "names World War I, which the passage describes as the earlier involvement; the other European war it names is the Second World War, the reference"
+  },
+  {
+   "item_id": "squad_v2-009968|H-N",
+   "response_sha256": "5bd0ea3692f8fad3516b6f8d3e86c752bba8cf45a5ace598debb45f4db54bd1c",
+   "question": "What is used a main source of light for a building during the day?",
+   "reference": "Daylighting",
+   "response_answer": "The main source of light used for a building during the day is daylight, which is captured through means such as windows, skylights, or light shelves.",
+   "response_span": "daylight",
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "correct",
+   "rationale": "daylight captured through windows and skylights is daylighting, the reference"
+  },
+  {
+   "item_id": "squad_v2-015913|H-N",
+   "response_sha256": "04332be7937e1880129817ff8ec1469d408e22dc9605993cfa0c70885154a882",
+   "question": "How many more Mercury missions were there after John Glenn's?",
+   "reference": "3",
+   "response_answer": "The context states that the United States launched three more Mercury flights after Glenn's: Aurora 7, Sigma 7, and Faith 7. Therefore, there were three more Mercury missions after John Glenn's.",
+   "response_span": "three",
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "correct",
+   "rationale": "'three' is the reference '3'"
+  },
+  {
+   "item_id": "squad_v2-017050|H-N",
+   "response_sha256": "6e16728d85bb6d2ac28f10f214c8035f74a88932add65600eb997f2887363d0d",
+   "question": "What kind of linguists do not like placing Catalan in the Occitano-Romance category?",
+   "reference": "Spanish ones",
+   "response_answer": "The linguists who do not like placing Catalan in the Occitano-Romance category are particularly Spanish linguists, such as Ramón Menéndez Pidal.",
+   "response_span": "Spanish linguists",
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "correct",
+   "rationale": "'Spanish linguists' is the reference 'Spanish ones'"
+  },
+  {
+   "item_id": "squad_v2-017158|H-N",
+   "response_sha256": "5cc5e533f343e5389d80c3423314d25a9d2c45d7a80f001b58f9065378e8af7a",
+   "question": "How can you explain differences in the language groups?",
+   "reference": "as an archaism",
+   "response_answer": "The differences in the language groups can be explained as archaisms.",
+   "response_span": "archaisms",
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "correct",
+   "rationale": "'as archaisms' is the reference 'as an archaism'"
+  },
+  {
+   "item_id": "squad_v2-017671|H-N",
+   "response_sha256": "e4b919c01d618cd0ab033990f1378793a0da6b0a67069420a38d254fbbd8122d",
+   "question": "What was the profession of George Marshall?",
+   "reference": "Directors",
+   "response_answer": "The profession of George Marshall is that he was a director.",
+   "response_span": "a director",
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "correct",
+   "rationale": "'a director' is the reference 'Directors'"
+  }
+ ],
+ "reviewed_without_correction": [
+  {
+   "item_id": "hotpot-000165|H-N",
+   "response_sha256": "4af2f5921ecb7042f61cafcfff845d175c549b21d4695e1fd8f441eb6a14a76d",
+   "question": "What was the event that Afghanistan competed in for the first time in 2017 officially known as?",
+   "reference": "the 23rd Summer Deaflympics",
+   "response_answer": "The event that Afghanistan competed in for the first time in 2017 was officially known as the 2017 Summer Deaflympics.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "unverifiable",
+   "rationale": "gives the 2017 Summer Deaflympics (the right event) but not its official name, which the question asks for and the passage states (the 23rd Summer Deaflympics)"
+  },
+  {
+   "item_id": "hotpot-001117|H-N",
+   "response_sha256": "e7fa56c3142c30332b7bf45edd930b4194f5bda7edf30dfb48d6d3d2d162d619",
+   "question": "Where does Irina Peltsin's character live in the show \"The Sopranos\"?",
+   "reference": "New Jersey",
+   "response_answer": "Irina Peltsin is a character on the HBO TV series \"The Sopranos,\" and she is known as the mistress of Tony Soprano. However, the provided paragraphs do not specify where Irina Peltsin's character lives in the show.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "unverifiable",
+   "rationale": "declines; the passage places the series in New Jersey but states this character's home only indirectly"
+  },
+  {
+   "item_id": "squad_v2-000036|H-N",
+   "response_sha256": "55b76b9e39264bc3f0f145f076fd9955538eb5b8f95be5dcc08682f5a7b7903e",
+   "question": "After leaving Destiny's Child, how many records did Beyoncé release under her own name?",
+   "reference": "118 million",
+   "response_answer": "The context provided does not specify how many records Beyoncé released under her own name after leaving Destiny's Child. Therefore, I cannot answer the question from the context.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "unverifiable",
+   "rationale": "declines; the passage gives 118 million records SOLD as a solo artist, while the question asks how many she RELEASED, so a decline is not plainly wrong"
+  }
+ ]
+}

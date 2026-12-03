@@ -6,7 +6,7 @@
  "training_execution_stage": "stage3_recovery",
  "recorded_utc": "2026-12-03",
  "branch": "research/reasoning-inheritance",
- "status": "READY_FOR_DATA_REVIEW (2026-12-03, third round): dms_generate ran both rounds ($0.7207) and is closed; the candidate pair set is INCOMPLETE (212 / 558 turns ready) and pending review; no formal selection, initialization, training or evaluation exists",
+ "status": "READY_FOR_DATA_REVIEW (2026-12-03, fourth round, $0): verdict and construction repairs, every existing output re-read without regeneration; candidate generated_v4/candidate INCOMPLETE (333 / 558 turns ready, 0.9125 of the frozen weight) and pending review; no paid generation; no formal selection, initialization, training or evaluation exists",
  "question": "With the calibration task, the final structure and the recovery training fixed, does changing the depth-selection metric improve the recovered student's real capability?",
  "arms": {
   "D": {
@@ -109,17 +109,18 @@
   },
   "scored_positions": "positions.supervised_target_v1 (the assistant-tagged response tokens, reasoning included)",
   "traced_from": "SOB1 build.json :: depth (config hash 58c86cde...) and the Research A search record; rebuilt on CPU by rows.packed_rows and checked before any read",
-  "unchanged": "the calibration file is not edited and every one of its 558 turns stays in the objective at its full-set weight; derived positives and negatives are registered apart (pairs_v3); nothing derived enters Stage-3 training data"
+  "unchanged": "the calibration file is not edited and every one of its 558 turns stays in the objective at its full-set weight; derived positives and negatives are registered apart (pairs_v4 and generated_v4); nothing derived enters Stage-3 training data"
  },
  "data": {
   "pairs": {
-   "path": "data/stages/stage-1/depth_margin_selection/pairs_v3/pairs.jsonl",
-   "manifest": "data/stages/stage-1/depth_margin_selection/pairs_v3/manifest.json",
+   "path": "data/stages/stage-1/depth_margin_selection/pairs_v4/pairs.jsonl",
+   "manifest": "data/stages/stage-1/depth_margin_selection/pairs_v4/manifest.json",
    "builder": "scripts/stages/stage-1/depth_margin_selection/pairs.py",
-   "supersedes": "pairs_v2 (commit fc265819) and pairs_v1 (commit 268d64bc), kept as written"
+   "supersedes": "pairs_v3 (commit 6ab757b4), pairs_v2 (commit fc265819) and pairs_v1 (commit 268d64bc), kept as written",
+   "construction_v4": "approved in the maintainer's 2026-12-03 fourth-round brief: counterfactual same-type QA answers (a number, number word or ordinal moved from the reference itself, format kept, a value the passage states skipped; a choice question's other option, the two exchanged; names only of a confirmed same kind, aliases excluded) and deterministic terminal edits of verified responses (mechanism terminal_edit, contrast terminal_answer: the final answer, or a thinking call turn's final call argument, replaced by a minimal same-format value shown wrong; an edited derived response, never a teacher or process error)"
   },
   "verification": {
-   "version": "dms_verify@v3",
+   "version": "dms_verify@v4",
    "module": "scripts/stages/stage-1/depth_margin_selection/verdicts.py",
    "classes": [
     "correct",
@@ -128,7 +129,13 @@
     "format_failure"
    ],
    "rule": "only correct makes a positive, only wrong (evidence-backed) makes a negative; the original verifier's result is kept beside the class",
-   "corrections": "data/stages/stage-1/depth_margin_selection/pairs_v3/verification_corrections.json (from the hand reading verification_reading.json; each keyed by the exact response)"
+   "corrections": "data/stages/stage-1/depth_margin_selection/pairs_v4/verification_corrections.json (from the hand reading verification_reading.json; each keyed by the exact response)",
+   "rules_v4": "QA: the answer key's string containment is kept as the original result and never decides: a reference is matched as whole words with every number whole ('3' not in '13', '600' not in '1,600'); yes/no by the leading word; a choice question ('A or B') by the option the answer commits to (its conclusion, else its first sentence naming one option). Math: no \\boxed{} -> dms_math_extract@v1 (the single number of the answer's last line, checked for equality with the reference's boxed value). Tool turns: content decided only by the recorded tool reading bound to the response's sha256 (pairs_v4/tool_reading.json: request_explicit, request_derivable, execution_record, tool_result_supported / contradicted, beyond_tool_result); a field word near a value only locates it",
+   "readings": [
+    "data/stages/stage-1/depth_margin_selection/pairs_v4/verification_reading.json",
+    "data/stages/stage-1/depth_margin_selection/pairs_v4/tool_reading.json",
+    "data/stages/stage-1/depth_margin_selection/generated_v4/derived_readings.json"
+   ]
   },
   "derived_positives": "a turn whose original response is not correct keeps it as written in the packed stream (context) and gets a DERIVED positive: a fresh sample of the same teacher on the same prompt ids (nucleus_v1, 16 seeds, the original allowance) whose class is correct; the original becomes the negative only when its class is wrong",
   "generation": {
@@ -138,14 +145,21 @@
    "samples_per_continuation_candidate": 4,
    "samples_per_derived_positive": 16,
    "choice": "positives: the first natural-termination sample (seed order) whose class is correct; negatives: the first continuation (plan order, then seeds) that ends naturally and whose own class is wrong",
-   "status": "DONE and closed: round 1 dms_generate_20261203_113721, round 2 dms_generate_20261203_121005; candidate generated_v3/round2 (pending data review)"
+   "status": "DONE and closed: round 1 dms_generate_20261203_113721, round 2 dms_generate_20261203_121005; every output re-read under dms_verify@v4 without regeneration (assemble.py -> generated_v4/candidate, pending data review)"
   },
   "contract": {
    "path": "data/stages/stage-1/depth_margin_selection/data_contract.json",
    "module": "scripts/stages/stage-1/depth_margin_selection/contract.py",
    "status": "PROPOSED (not approved; no frozen set): the formal entry refuses it"
   },
-  "eval_set_1": "not read, not used to build, choose or adjust anything"
+  "eval_set_1": "not read, not used to build, choose or adjust anything",
+  "candidate": {
+   "path": "data/stages/stage-1/depth_margin_selection/generated_v4/candidate/pairs.jsonl",
+   "manifest": "data/stages/stage-1/depth_margin_selection/generated_v4/candidate/manifest.json",
+   "builder": "scripts/stages/stage-1/depth_margin_selection/assemble.py",
+   "changes": "data/stages/stage-1/depth_margin_selection/generated_v4/candidate/changes.json",
+   "status": "PENDING DATA REVIEW (not frozen, not approved)"
+  }
  },
  "objective": {
   "score": "s(y|x) = (1/|T_y|) Σ_{t in T_y} log p(y_t | x, y_<t) over the response's scored tokens (supervised_target_v1), pooled over the item's placements (a fragment holds the same number of response tokens of both responses)",

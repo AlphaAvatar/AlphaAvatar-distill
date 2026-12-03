@@ -30,7 +30,7 @@ from pathlib import Path
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from stages.depth_margin_selection.common import LOGS, REPO, design, sha256_file  # noqa: E402
+from stages.depth_margin_selection.common import LOGS, REPO, design, rel, sha256_file  # noqa: E402
 
 BLOCK_MS = 16.45
 HEAD_MS = 44.6
@@ -221,6 +221,19 @@ def proposal_doc(kind: str, terms: dict, position: dict, *, arms: tuple[str, ...
             "granted_by": "nobody"}
 
 
+def closed_kinds() -> dict:
+    """kind -> its closure as its grant records it: ACTUAL spend, per run, and the void remainder. A closed kind is
+    history, never a future estimate."""
+    out = {}
+    for f in sorted((LOGS / "budget/approvals").glob("*_grant.json")):
+        for k, v in (json.loads(f.read_text()).get("kinds") or {}).items():
+            c = v.get("closed") if isinstance(v, dict) else None
+            if c:
+                out[k] = {"status": "CLOSED", "actual_usd": c["spent_usd"], "by_run_usd": c["by_run_usd"],
+                          "remainder": c["remainder"], "closed_utc": c["utc"], "grant": rel(f)}
+    return out
+
+
 def build(position: dict, pairs_path: Path | None = None) -> dict:
     specs, stats = estimated_layout(pairs_path)
     hours = search_hours(specs)
@@ -230,8 +243,11 @@ def build(position: dict, pairs_path: Path | None = None) -> dict:
     docs = {"dms_generate": proposal_doc("dms_generate", terms["dms_generate"], position),
             "dms_select": proposal_doc("dms_select", terms["dms_select"], position),
             "dms_train": proposal_doc("dms_train", terms["dms_train"], position, arms=ARMS)}
+    closed = closed_kinds()
     rows = []
     for k, doc in docs.items():
+        if k in closed:
+            continue                     #: its actual spend is in `closed_kinds`, apart from every estimate
         n = 2 if k == "dms_train" else 1
         rows.append({"kind": k, "sessions": n, "expected_usd": round(n * terms[k]["expected_usd"], 2),
                      "hard_caps_usd": round(n * terms[k]["per_session_hard_cap_usd"], 2),
@@ -241,21 +257,31 @@ def build(position: dict, pairs_path: Path | None = None) -> dict:
            "hard_caps_plus_reserves_usd": round(sum(r["hard_caps_usd"] + r["teardown_reserve_usd"] for r in rows), 2),
            "ceilings_plus_reserves_usd": round(sum(r["ceiling_usd"] + r["teardown_reserve_usd"] for r in rows), 2)}
     rem = position["project_remaining_usd"]
-    summary = {"schema": "aadistill.stage1.depth_margin_selection.proposal/v2", "status": "ESTIMATE for review",
-               "position": position, "layout_estimate": stats, "search_hours": hours, "generation": gen,
-               "memory": memory(stats), "sessions": rows, "totals": tot,
+    gen_open = "dms_generate" not in closed
+    summary = {"schema": "aadistill.stage1.depth_margin_selection.proposal/v3",
+               "status": "ESTIMATE for review: the future sessions only; closed kinds' ACTUAL spend is listed apart",
+               "position": position, "layout_estimate": stats, "search_hours_estimate": hours,
+               **({"generation_estimate": gen} if gen_open else {}),
+               "memory_estimate": memory(stats),
+               "closed_actuals": closed,
+               "future_sessions_estimate": rows, "future_totals_estimate": tot,
                "project_cap": {"remaining_usd": rem,
-                               "raise_for_ceilings_plus_reserves_usd": round(max(0.0, tot["ceilings_plus_reserves_usd"]
-                                                                                 - rem), 2),
-                               "raise_for_hard_caps_plus_reserves_usd": round(max(0.0, tot["hard_caps_plus_reserves_usd"]
-                                                                                  - rem), 2),
-                               "generation_alone": {"ceiling_plus_reserve_usd": round(
+                               "raise_for_future_ceilings_plus_reserves_usd": round(
+                                   max(0.0, tot["ceilings_plus_reserves_usd"] - rem), 2),
+                               "raise_for_future_hard_caps_plus_reserves_usd": round(
+                                   max(0.0, tot["hard_caps_plus_reserves_usd"] - rem), 2),
+                               **({"generation_alone": {"ceiling_plus_reserve_usd": round(
                                    docs["dms_generate"]["ceiling_usd"] + TEARDOWN_RESERVE, 2),
-                                   "fits_remaining": docs["dms_generate"]["ceiling_usd"] + TEARDOWN_RESERVE <= rem},
+                                   "fits_remaining": docs["dms_generate"]["ceiling_usd"] + TEARDOWN_RESERVE <= rem}}
+                                  if gen_open else {}),
                                "balance_usd": position["balance_usd"]},
                "notes": {"expected_vs_caps": "expected is the running cost alone; a hard cap is the session's bound; "
                                              "reserves ($1 per kind) sit outside the ceilings",
-                         "selection_is_estimated": "re-priced from the frozen set after generation, before its grant"},
+                         "estimates": "every *_estimate field is a model (layout, search hours, memory, session "
+                                      "costs), re-priced from the frozen set before any grant; closed_actuals are the "
+                                      "sessions' recorded costs",
+                         "not_a_request": "the future sessions need their own grants and a project-cap raise; this "
+                                          "record grants and requests nothing"},
                "authorizes": "nothing"}
     return {"summary": summary, "docs": docs}
 

@@ -1924,10 +1924,12 @@ STAGE_1 = [
         id="depth_margin_selection",
         kind="experiment",
         stage_id="1",
-        status=("READY_FOR_DATA_REVIEW 2026-12-03, round 3: dms_generate ran both rounds ($0.7207 of $3.09) and is "
-                "closed; pairs_v3 under dms_verify@v3 (field-bound request evidence, same-type QA replacements); "
-                "candidate generated_v3/round2 INCOMPLETE (212 / 558 turns ready, 0.6519 of the frozen weight) and "
-                "pending review; the data contract PROPOSED; no selection, initialization, training or evaluation"),
+        status=("READY_FOR_DATA_REVIEW 2026-12-03, round 4 ($0): dms_verify@v4 (whole-word QA verdicts with the "
+                "answer key's containment kept as the original result, choice questions read by their commitment, "
+                "OpenMath last-line extraction, tool content from a recorded reading); approved counterfactual QA "
+                "values and terminal edits; existing outputs re-read, nothing regenerated; candidate generated_v4/"
+                "candidate INCOMPLETE (333 / 558 turns ready, 0.9125 of the frozen weight) and pending review; the data "
+                "contract PROPOSED; no selection, initialization, training or evaluation"),
         title="Depth margin selection: KL vs signed-gradient vs real-margin greedy depth selection at 36 -> 16",
         question=("With the calibration task, the final structure and the recovery training fixed, does changing "
                   "the depth-selection metric improve the recovered student's real capability?"),
@@ -1936,11 +1938,12 @@ STAGE_1 = [
             E("configs/stages/stage-1/depth_margin_selection/design.json",
               "the protocol: arms, fixed conditions, calibration identity, objective, selection rules, training, "
               "evaluation, analysis", field="authorizes", equals="nothing"),
-            E("data/stages/stage-1/depth_margin_selection/pairs_v3/manifest.json",
-              "the classified positive/negative pairs (v3): verification, mechanisms, coverage, sources by sha256",
-              field="schema", equals="aadistill.stage1.depth_margin_selection.pairs/v3"),
-            E("data/stages/stage-1/depth_margin_selection/generated_v3/round2/manifest.json",
-              "the applied generation: the candidate pair set pending data review, its coverage and shard hashes",
+            E("data/stages/stage-1/depth_margin_selection/pairs_v4/manifest.json",
+              "the classified positive/negative pairs (v4): verification, mechanisms, coverage, sources by sha256",
+              field="version", equals="dms_pairs@v4"),
+            E("data/stages/stage-1/depth_margin_selection/generated_v4/candidate/manifest.json",
+              "the candidate pair set pending data review (existing outputs re-read under dms_verify@v4): coverage, "
+              "identity rechecks, inputs by sha256",
               field="authorizes", equals="nothing"),
             E("data/stages/stage-1/depth_margin_selection/data_contract.json",
               "the data contract: full-set frozen weights, what is accepted, approval (PROPOSED)",
@@ -1957,7 +1960,9 @@ STAGE_1 = [
                    "the maintainer's review of 948d4e6c (2026-12-03: repairs, execution chain, re-derived budget and "
                    "storage; stop at READY_FOR_REVIEW, generation awaiting its own authorization)",
                    "the maintainer's brief of 2026-12-03, third round (dms_generate only, $2.06 / $3.09 / $1.00; "
-                   "stop at READY_FOR_DATA_REVIEW)"],
+                   "stop at READY_FOR_DATA_REVIEW)",
+                   "the maintainer's brief of 2026-12-03, fourth round (verdict repairs, re-read of existing outputs, "
+                   "two approved negative-construction rules; no paid generation; stop at READY_FOR_DATA_REVIEW)"],
         canonical_log_destination="logs/stages/stage-1/depth_margin_selection",
         classification_reason=(
             "Stage 1 by subject: which teacher blocks a depth-only initialization keeps (AGENTS.md 4.3); its "

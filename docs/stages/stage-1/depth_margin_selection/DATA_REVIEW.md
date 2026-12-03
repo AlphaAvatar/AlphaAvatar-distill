@@ -1,4 +1,320 @@
-# depth_margin_selection: data generation and verification (READY_FOR_DATA_REVIEW, 2026-12-03, round 3)
+# depth_margin_selection: data review (READY_FOR_DATA_REVIEW, 2026-12-03, round 4)
+
+Stage 1, branch `research/reasoning-inheritance`, not merged. The maintainer's fourth-round brief of 2026-12-03 asked
+for verdict repairs, a re-read of every existing output, and two approved negative-construction rules. It granted no
+paid generation and no GPU session. This round spent **$0**: no pod, no volume, no relay write, and the closed
+`dms_generate` grant was not reopened.
+
+**The data is still INCOMPLETE:**
+- 333 of the 558 turns carry an accepted pair (round 3: 212).
+- Those 333 hold **91.25%** of the frozen weight (round 3: 65.19%).
+- None of round 3's 212 accepted turns was lost.
+
+**Status:** the candidate `generated_v4/candidate` is PENDING DATA REVIEW. It is not frozen, and the data contract
+stays PROPOSED. No selection, initialization, optimizer step or evaluation was started. Round 3's report follows
+below as history; where the two differ, round 4 is current.
+
+## R4.1 Identity rechecks: the original task is unchanged
+
+Re-checked on the assembled v4 candidate (`assemble.identity`, recorded in its `manifest.json :: identity`; packing
+by `rows.materialize`):
+
+| identity | value | check |
+| --- | --- | --- |
+| calibration file `calib.hybrid_d4_base@v2` | sha256 `c335032d…`, 532 examples, 558 turns | re-hashed; every one of the 558 turns is a row, none added |
+| D's packing | `f134fa8c…`: 79 sequences, 636 segments, 78 fragments, 644,493 non-padding tokens, 231,217 scored positions, 20,014 repeated | rebuilt; all equal |
+| frozen full-set weights | sha256 `6850895a…`, 1/5 per domain | equal to the data contract; nothing re-normalised, no zero weight |
+| every original response | start, length and sha256 of all 558 equal to the calibration file's ids | no original response changed |
+| teacher lineage | round 1/2 sealed shards re-verified by sha256 on read | nothing regenerated; no other teacher |
+
+- eval-set-1 is not read.
+- Every derived response (resample, continuation or edit) is used for this Stage-1 objective only
+  (`enters_stage3_training: false`).
+
+## R4.2 Label changes (dms_verify@v4), previously accepted pairs included
+
+**Verdict repairs.** The answer key's result is still recorded beside every verdict (`original`); it no longer decides
+alone:
+
+- **QA containment.** `verify_answer_key` accepts a reference found as a substring ("3" inside "13"). DMS now decides
+  QA by whole words, and every number stays whole: its normalisation splits "1,600" into "1 600" and "3.5" into
+  "3 5", so "600" or "5" no longer match inside them. Yes/no is decided by the leading word. This is tested through
+  the real `classify_static()` entry.
+- **Choice questions** ("A or B?", 9 in the set). Naming the reference is not choosing it. The answer is read by the
+  option it commits to: its conclusion (therefore / thus / so / the answer is…), else its first sentence naming
+  exactly one option. In a "X … than / before Y" conclusion, X is the choice; an inverted comparison (fewer, later,
+  after…) gets no reading.
+- **OpenMath without `\boxed{}`** (`dms_math_extract@v1`):
+  - the single number on the answer's last line is checked for equality with the reference's boxed value;
+  - none, or more than one, stays a format failure;
+  - outputs are never rewritten.
+- **Tool turns.** Content is decided only by a recorded reading bound to the response's sha256 (R4.8). The round-3
+  rule that took a six-word field window as proof is removed: that window only locates a value.
+
+**Original responses: 34 change class.**
+
+| turn(s) | v3 → v4 | why |
+| --- | --- | --- |
+| hotpot-001079 H-N | correct → **wrong** | a choice question: it concludes "Winnie the Pooh (2011) was released before The Jungle Book (1994)"; the reference is The Jungle Book. v3's containment accepted it because it also names the reference. |
+| openmath-002937 H-N, openmath-003616 H-N | format_failure → correct | no box; the last line states 39 and 495, equal to the references |
+| 25 tool turns | unverifiable → correct | the tool reading (R4.8); 4 more calls round 3 called correct by the field window keep the class, now by the reading |
+| 6 tool answer turns | unverifiable → **wrong** | the tool reading: each contradicts the recorded tool results |
+
+**Existing generated outputs: 84 reclassified.**
+- 80 derived QA answers (the 8 QA gaps' resamples) go from unverifiable to wrong. Each has a recorded reading,
+  `generated_v4/derived_readings.json`: 128 records, 80 wrong, 48 unverifiable.
+- 4 continuations of squad_v2-014857 H-T go from correct to unverifiable: v3's containment had read them as the
+  teacher correcting the injection.
+
+**Previously accepted pairs.**
+- All 212 stay accepted.
+- 34 QA negatives changed value: v4's counterfactual of the reference replaces v3's passage value.
+- openmath-003616 now pairs its own original positive with a terminal edit. Round 2's continuation was built on a
+  derived positive it no longer uses.
+
+Every changed turn (172) and every reclassified output (84) is listed with its reason in
+`generated_v4/candidate/changes.json`.
+
+## R4.3 Output reuse and the review of the 19 derived-positive gaps
+
+Nothing was regenerated. `assemble.py` re-read all 2,532 sealed outputs under v4:
+- round 1: 2,520;
+- round 2: 12.
+
+Per turn it took:
+- the original positive if correct, else the first correct resample (seed order);
+- then the deterministic negative, else the first wrong continuation, else a terminal edit.
+
+| gap (round 3) | review | result |
+| --- | --- | --- |
+| 8 QA (hotpot-000113, -000165, -000348, -001117; squad_v2-000036, -000828, -001382, -009219) | all 128 resamples read, each bound to its response sha256 with a rationale | 80 wrong (a consistent wrong answer or a decline), 48 unverifiable, **none correct**: still open |
+| OpenMath format failure (openmath-003616 H-N) | `dms_math_extract@v1` | the original is correct (495); no derived positive needed |
+| GSM8K-002195 H-N | resamples re-read | 16/16 answer 800 against 1,600: still open |
+| 9 fluid H-N | resamples re-read | 16/16 wrong (2 with one non-natural stop): still open |
+
+There are now 25 derived-positive gaps: the 18 above, hotpot-001079, and 6 tool answer turns. They are listed in R4.9.
+
+## R4.4 What the approved mechanisms filled, with evidence
+
+**Counterfactual same-type QA answers (`answer_span`; 86 built, round 3: 44).**
+
+| kind | count | examples (from → to) |
+| --- | ---: | --- |
+| number, number word, ordinal (format kept; a value the passage states is skipped) | 64 | 200 → 201, five months → six months, one kilometre → two kilometres, 9th century → 10th century, 7,585 → 7,586 |
+| choice question: the two options exchanged throughout the answer | 8 | Jonathan Stark ↔ Henri Leconte ("Therefore, Henri Leconte won more…"), Modern Drummer ↔ Bookmarks, Democrat → Republican, rise → fall |
+| name of a confirmed same kind (copula over the whole subject, or a confirmed role; aliases, possessives and other word-count classes excluded) | 10 | Serge Haroche → Takaaki Kajita, The Ladykillers → Burn After Reading |
+| yes / no | 4 | the opposite answer |
+
+Every negative is verified wrong: it names the injected value as whole words and not the reference (for a choice
+question, it commits to the other option).
+
+**Terminal edits (`terminal_edit`, contrast `terminal_answer`; 67 built).** Each is an edited derived response: a
+verified response with only its final answer replaced by a minimal value of the same format, verified wrong. Each
+records:
+- its source and the source's sha256;
+- character and token offsets;
+- before and after values, and the evidence.
+
+It is never called a teacher error or a process error.
+
+| where | count | examples |
+| --- | ---: | --- |
+| fluid `\boxed{}` (lists, counts, strings; a single name → another name the prompt uses) | 42 | [2, 5, 5] → [2, 5, 6], Ben → Gus |
+| math `\boxed{}` / last line | 11 | 355 → 356, 3\sqrt{5} → 3\sqrt{6}, (0, \infty) → (1, \infty) |
+| QA thinking answers | 8 | 2006 → 2007, 60 million → 61 million |
+| code `\boxed{}` | 2 | [10, 15, -4] → [10, 15, -5] |
+| thinking tool calls (final call's argument) | 4 | `since` weekly → monthly, `severity` all → extreme, `days` 5 → 6 |
+
+- 59 of the 67 fill turns whose continuation plan failed in round 1 (the teacher corrected the injected error), as the
+  brief asks, before any further sampling.
+- 4 more tool negatives come from reading-bound request values (`request_value`): `days` 5 → 6 and 3 → 4, `since`
+  monthly → daily, `severity` all → extreme.
+
+## R4.5 Complete pairs and weight per domain and mode
+
+| group | mode | turns | ready (v3 → v4) | weight | ready weight |
+| --- | --- | ---: | ---: | ---: | ---: |
+| abstract / analogical | non-thinking | 20 | 17 → 17 | 0.1000 | 0.0850 |
+| abstract / analogical | thinking | 6 | 6 → 6 | 0.1000 | 0.1000 |
+| compositional generalization | non-thinking | 43 | 24 → 38 | 0.1000 | 0.0868 |
+| compositional generalization | thinking | 10 | 3 → 10 | 0.1000 | 0.1000 |
+| inductive rule discovery | non-thinking | 23 | 16 → 22 | 0.1000 | 0.0962 |
+| inductive rule discovery | thinking | 9 | 4 → 9 | 0.1000 | 0.1000 |
+| task-contained deduction | non-thinking | 46 | 38 → 46 | 0.1000 | 0.1000 |
+| task-contained deduction | thinking | 11 | 9 → 11 | 0.1000 | 0.1000 |
+| supporting: GSM8K | non-thinking | 17 | 16 → 16 | 0.0167 | 0.0157 |
+| supporting: GSM8K | thinking | 5 | 2 → 5 | 0.0167 | 0.0167 |
+| supporting: OpenMath | non-thinking | 11 | 7 → 11 | 0.0167 | 0.0167 |
+| supporting: OpenMath | thinking | 3 | 0 → 3 | 0.0167 | 0.0167 |
+| supporting: code | non-thinking | 7 | 7 → 7 | 0.0167 | 0.0167 |
+| supporting: code | thinking | 3 | 1 → 3 | 0.0167 | 0.0167 |
+| supporting: HotpotQA | non-thinking | 109 | 23 → 36 | 0.0167 | 0.0055 |
+| supporting: HotpotQA | thinking | 6 | 1 → 3 | 0.0167 | 0.0083 |
+| supporting: SQuAD v2 | non-thinking | 155 | 22 → 51 | 0.0167 | 0.0055 |
+| supporting: SQuAD v2 | thinking | 15 | 2 → 8 | 0.0167 | 0.0089 |
+| supporting: tool calling | non-thinking | 41 | 12 → 22 | 0.0167 | 0.0089 |
+| supporting: tool calling | thinking | 18 | 2 → 9 | 0.0167 | 0.0083 |
+| **total** | | **558** | **212 → 333** | **1.0000** | **0.9125** |
+
+GSM8K and OpenMath are complete except gsm8k-002195 H-N, which has no correct sample.
+
+Contrasts of the 356 built negatives:
+
+| contrast | count |
+| --- | ---: |
+| terminal_answer | 127 |
+| answer_substitution | 86 |
+| independent_responses | 63 |
+| process | 27 |
+| answer_after_reasoning | 26 |
+| tool_decision | 17 |
+| evidence_report | 8 |
+| unneeded_call | 2 |
+
+## R4.6 Built negatives versus usable complete pairs (counted apart)
+
+- **356 negatives are built; 333 complete pairs are usable.**
+  - 23 built negatives have no accepted positive.
+  - 22 of these are originals shown wrong, whose turn has no correct derived positive.
+  - The 23rd is tc1-31682db8e787f856b3a4 H-T t2: its `evidence_value` negative waits on an unverifiable positive.
+
+| mechanism | built | in a usable pair |
+| --- | ---: | ---: |
+| injection_continuation | 113 | 113 |
+| answer_span | 86 | 86 |
+| terminal_edit | 67 | 67 |
+| original_wrong | 63 | 41 |
+| tool_argument | 11 | 11 |
+| evidence_value | 8 | 7 |
+| request_value | 6 | 6 |
+| forced_call | 2 | 2 |
+
+- 524 positives are accepted. 191 of them still have no negative (R4.7).
+
+## R4.7 Not ready: 225 turns, no double counting
+
+Each turn is counted once, by its positive and negative states:
+
+| positive | negative | turns | what it is |
+| --- | --- | ---: | --- |
+| verified | unresolved | 191 | 178 QA (168 non-thinking, 10 thinking) + 13 tool |
+| unresolved (no correct derived positive) | built (original wrong) | 22 | 9 fluid, 1 GSM8K, 6 QA (incl. hotpot-001079), 6 tool |
+| unresolved | awaits positive | 3 | QA originals unverifiable (hotpot-000165, -001117, squad_v2-000036) |
+| unverified tool content | unresolved / built | 8 / 1 | tool turns the reading leaves unverifiable (R4.8) |
+
+Nothing is pending generation inside the candidate. The 25 positive gaps (22 + 3) are the only ones sampling could fill.
+
+**The 178 QA turns without a negative** are left unresolved, because no rule proves a same-type wrong value:
+
+| reason | turns |
+| --- | ---: |
+| non-thinking: the reference is a name whose kind the passage does not confirm | 78 |
+| non-thinking: a common-noun phrase ("band", "food and drink", "temporal lobe epilepsy") with no type rule | 74 |
+| non-thinking: the passage holds no other value of the type | 16 |
+| thinking: no edit of the reference is classified wrong | 10 |
+
+They carry 0.0373 of the weight. Building them would need an approved typed rule beyond R4.4 (for example closed
+gazetteers for countries or cities) or a reading per item. Sampling does not help: a free-text QA answer that is not
+the reference is unverifiable, not wrong.
+
+## R4.8 Tool turns: evidence by category
+
+`pairs_v4/tool_reading.json` holds 44 readings, each bound to the response sha256, with its basis and rationale:
+
+| basis | turns | verdict |
+| --- | ---: | --- |
+| request_explicit: every argument is the request's own value (the word to define) | 5 | correct |
+| request_derivable: values that follow from the request (a city's coordinates; "past month" → `monthly`; "next five days" → `days=5`; statewide alerts for a Californian route) | 11 | correct |
+| execution_record: the hourly target tool at its 48-hour schema maximum cannot reach Saturday | 2 | unverifiable |
+| tool_result_supported: every figure or definition the answer gives is in the recorded results | 13 | correct |
+| tool_result_contradicted: the answer contradicts them (mislabelled days, alerts placed on a route they do not cover, a forecast read past its end) | 6 | wrong |
+| beyond_tool_result: content no recorded result supports (cloud-vendor quotes, setup guides, a tier rule) | 7 | unverifiable |
+
+- **Totals:** 29 correct, 6 wrong, 9 unverifiable.
+- `unverified_tool_positives` stays closed (`accept.unverified_tool_positives: null`).
+- **Bindings:** six call readings name the request words that decide an argument (for example `days` ← "the next five
+  days"). Only these let a +1 or next-enum change count as wrong: 4 `request_value` negatives and 2 thinking-call
+  terminal edits.
+- A definition (`word`), coordinates, or a 24-hour window has no same-type wrong value, so 13 verified tool positives
+  keep no negative.
+
+## R4.9 Remaining sampling gaps and the request
+
+Sampling can fill only positives: 25 turns need a correct derived positive.
+
+| tier | turns | why existing outputs cannot be used | proposed |
+| --- | --- | --- | --- |
+| A, likely to fill | hotpot-001079 H-N; tool answer turns tc1-0dee8fdeb99d50fac46b H-T t1, tc1-2343b0838df4acd722ad H-N t1, tc1-36c2dc6681a4acaf6061 H-N t1, tc1-47fefe8196e3520ebac1 H-N t1, tc1-8f8d352b1256c5d9dce1 H-N t1, tc1-e6f128e92f7625442c91 H-N t1 | **no resample exists**: until this round they were read correct or unverifiable | 16 samples each, seeds 0-15 |
+| B, repeat failures (low yield) | 9 fluid H-N (3068cd23, 3476c6d3, 3d5a94cd, 48472a14, 7371b6a2, 7b5b3b8c, 7c3531ea, b676e32f, be6d5e28); gsm8k-002195 H-N; 8 QA H-N (R4.3) | all 16 resamples per turn were read and none is correct | 32 more each, seeds 16-47, or leave unresolved |
+
+Parameters, unchanged from round 1:
+- the same teacher and lineage, and the same prompt ids and mode;
+- `nucleus_v1`, with each turn's original allowance;
+- one L40S, no volume.
+
+Tool resamples need a reading per response (no gold decides them), as R4.8 did.
+
+**Budget (estimate, not a grant):**
+- Tier A is 112 requests, about 40k generated tokens. Tier B is 576 requests, about 205k.
+- Round 1 measured about 1,000 tokens/s, and round 2's overhead was 9.4 min.
+- A + B together: expected about 17 min and **$0.30**.
+- Proposed per-attempt hard cap $0.60, cumulative ceiling $0.90, closeout reserve $1.00: **$1.90** in all.
+- This fits the $15.64 left under the project cap.
+
+**Even with every positive filled**, 191 turns (weight 0.0441) would still have no negative. R4.7 says what those
+need.
+
+## R4.10 Init takeover, the budget record, validation
+
+**Init takeover.**
+- `inits.relay_holds` recognises a finished upload by content sha256 (`inits.content_sha256`):
+  - an LFS object by its recorded hash;
+  - a regular small file such as `config.json` (a plain git blob with no LFS hash) by its downloaded bytes;
+  - a file over 16 MiB without LFS is never downloaded and never matches.
+- A test covers LFS weights plus a regular config, and a changed config is refused.
+
+**Budget record.** `plans/proposal_after_generation.json` (schema v3) and this report state the same figures, all
+estimates except the closed actual:
+
+| | expected | hard cap | ceiling | reserve |
+| --- | ---: | ---: | ---: | ---: |
+| generation (closed, `closed_actuals`) | **$0.7207 actual** | — | — | — |
+| `dms_select` (estimate) | $6.56 | $12.67 | $19.00 | $1.00 |
+| `dms_train` × 2 (estimate) | $33.42 | $66.10 | $89.23 | $1.00 |
+| future totals (estimate) | $39.98 | $78.77 (+ reserves $80.77) | ceilings + reserves $110.23 | |
+
+- The project cap has **$15.639** left (ledger read 13:39Z, balance $165.68).
+- The future sessions need **+$65.13** (hard caps + reserves) or **+$94.59** (ceilings + reserves).
+- Neither is requested here.
+- Storage is unchanged from round 3 (relay headroom 36.20 GiB against 39.99 GiB per training session).
+
+**Validation (dev box).**
+- The experiment suite has 44 tests. New this round:
+  - containment through `classify_static()`;
+  - choice reading;
+  - counterfactual values;
+  - the whole-subject copula;
+  - terminal-edit records;
+  - tool readings;
+  - the relay content hash;
+  - candidate changes.
+- Core suites: response margin, architecture and docs, 491 tests.
+- `pairs.py check` rebuilds pairs_v4 byte for byte.
+
+## R4.11 Decisions owed
+
+1. Accept the v4 verdicts and readings: the QA whole-word, choice and extraction rules; the 44 tool readings; the 128
+   derived QA readings.
+2. Tier A and/or B sampling (R4.9), as its own grant, or leave those 25 turns unresolved.
+3. The 178 QA and 13 tool turns without a negative: a further typed construction rule, readings, or leave them.
+4. The 9 unverifiable tool positives (`unverified_tool_positives`).
+5. Then the contract (freeze only when all 558 are ready), the cap and storage.
+
+---
+
+# Round 3 report (history; superseded by round 4 where they differ)
+
+## Round 3: data generation and verification (2026-12-03)
 
 Stage 1, branch `research/reasoning-inheritance`, not merged. The maintainer's brief of 2026-12-03 (third round) authorized `dms_generate` only. Both
 rounds ran and were verified on the dev box. The kind is closed.
@@ -198,7 +514,7 @@ The 19 derived-positive turns overlap this table: 15 of them have a built negati
 Nothing was dropped or re-weighted, and no turn was relabelled to fill coverage. The formal entry refuses this set (it
 requires all 558 ready).
 
-## 7. Re-priced from the generated data (estimates; `plans/proposal_after_generation.json`)
+## 7. Re-priced from the generated data (round 3; superseded by R4.10, which the current `plans/proposal_after_generation.json` states)
 
 - **Layout:** the selection's branch layout uses the real generated responses where they exist. A turn still pending
   is estimated. Result: 570 branches, 59,160 branch tokens, longest branch sequence 8,192, worst row 3,290 branch

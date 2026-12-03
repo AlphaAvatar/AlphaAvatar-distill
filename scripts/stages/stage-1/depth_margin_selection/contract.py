@@ -29,7 +29,7 @@ from stages.depth_margin_selection.common import REPO, DMSError, canonical, sha2
 CONTRACT = REPO / "data/stages/stage-1/depth_margin_selection/data_contract.json"
 SCHEMA = "aadistill.stage1.depth_margin_selection.data_contract/v1"
 MECHANISMS = ("original_wrong", "answer_span", "tool_argument", "request_value", "evidence_value", "evidence_entity",
-              "injection_continuation", "forced_call", "after_derived_positive")
+              "injection_continuation", "forced_call", "after_derived_positive", "terminal_edit")
 CONTRASTS = ("process", "answer_after_reasoning", "terminal_answer", "answer_substitution", "tool_decision",
              "evidence_report", "unneeded_call", "independent_responses")
 
@@ -157,8 +157,9 @@ def proposed(items: list[dict]) -> dict:
                             "(mode included), equal over each sub-type's turns; frozen, never renormalised",
             "frozen": None,
             "accept": {"unverified_tool_positives": None, "mechanisms": list(MECHANISMS), "contrasts": list(CONTRASTS),
-                       "pending": "unverified_tool_positives (44 tool turns whose content no gold decides) and whether "
-                                  "every mechanism and contrast stays accepted are the maintainer's decisions"},
+                       "pending": "unverified_tool_positives (tool turns whose content neither a gold nor the recorded "
+                                  "tool reading decides) and whether every mechanism and contrast stays accepted are "
+                                  "the maintainer's decisions"},
             "rule": "every one of the original turns ready (positive and negative accepted); the formal entry refuses "
                     "anything else before loading the teacher",
             "authorizes": "nothing"}
