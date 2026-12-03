@@ -11,6 +11,10 @@
   "relay_used_gib": 51.133,
   "dev_box_free_gib": 34.17
  },
+ "relay_headroom_used": {
+  "gib": 36.203,
+  "read_utc": "2026-12-03T12:22:10Z"
+ },
  "sizes_gib": {
   "init_bf16": 3.732,
   "final_fp32": 7.465,
@@ -37,107 +41,107 @@
     "each DMS final relocated to the dev box after its session"
    ],
    "fits": true,
-   "min_relay_margin_gib": 1.36,
+   "min_relay_margin_gib": 1.13,
    "min_dev_free_gib": 3.16,
    "stages": [
     {
      "stage": "relocate the V2-D final (b5d60710, 7.465 GiB) relay -> dev box",
-     "relay_headroom_gib": 36.44,
+     "relay_headroom_gib": 36.2,
      "relay_need_gib": 0.0,
      "relay_margin_gib": null,
      "fits": true,
      "dev_free_gib_before": 34.17,
      "note": "fetched, re-hashed, registered, then its relay copy tombstoned (relocate_relay_finals.py)",
      "dev_free_gib_after": 26.7,
-     "relay_headroom_gib_after": 43.9
+     "relay_headroom_gib_after": 43.67
     },
     {
      "stage": "relocate the v1-new init (1d556a8d, 4.108 GiB) relay -> dev box",
-     "relay_headroom_gib": 43.9,
+     "relay_headroom_gib": 43.67,
      "relay_need_gib": 0.0,
      "relay_margin_gib": null,
      "fits": true,
      "dev_free_gib_before": 26.7,
      "note": "the same procedure",
      "dev_free_gib_after": 22.59,
-     "relay_headroom_gib_after": 48.01
+     "relay_headroom_gib_after": 47.78
     },
     {
      "stage": "retire 21 rebuildable aad_autoinit session bundles (1.178 GiB)",
-     "relay_headroom_gib": 48.01,
+     "relay_headroom_gib": 47.78,
      "relay_need_gib": 0.0,
      "relay_margin_gib": null,
      "fits": true,
      "dev_free_gib_before": 22.59,
      "note": "under the 2026-11-26 bundle rule (each commit is on a pushed ref), if the maintainer confirms it",
      "dev_free_gib_after": 22.59,
-     "relay_headroom_gib_after": 49.19
+     "relay_headroom_gib_after": 48.95
     },
     {
      "stage": "dms_generate",
-     "relay_headroom_gib": 49.19,
+     "relay_headroom_gib": 48.95,
      "relay_need_gib": 0.06,
-     "relay_margin_gib": 49.13,
+     "relay_margin_gib": 48.89,
      "fits": true,
      "dev_free_gib_before": 22.59,
      "note": "evidence (sealed shards) to the dev box; nothing to the relay",
      "dev_free_gib_after": 21.59,
-     "relay_headroom_gib_after": 49.13
+     "relay_headroom_gib_after": 48.89
     },
     {
      "stage": "dms_select",
-     "relay_headroom_gib": 49.13,
+     "relay_headroom_gib": 48.89,
      "relay_need_gib": 8.53,
-     "relay_margin_gib": 40.6,
+     "relay_margin_gib": 40.37,
      "fits": true,
      "dev_free_gib_before": 21.59,
      "note": "both inits put on the relay with their handoff",
      "dev_free_gib_after": 21.09,
-     "relay_headroom_gib_after": 41.6
+     "relay_headroom_gib_after": 41.37
     },
     {
      "stage": "dms_train depth_margin_grad",
-     "relay_headroom_gib": 41.6,
+     "relay_headroom_gib": 41.37,
      "relay_need_gib": 40.05,
-     "relay_margin_gib": 1.55,
+     "relay_margin_gib": 1.31,
      "fits": true,
      "dev_free_gib_before": 21.09,
      "note": "two-copy save-point rotation; ends holding the final and the closeout archive",
      "dev_free_gib_after": 19.59,
-     "relay_headroom_gib_after": 33.95
+     "relay_headroom_gib_after": 33.72
     },
     {
      "stage": "depth_margin_grad final to the dev box",
-     "relay_headroom_gib": 33.95,
+     "relay_headroom_gib": 33.72,
      "relay_need_gib": 0.0,
      "relay_margin_gib": null,
      "fits": true,
      "dev_free_gib_before": 19.59,
      "note": "closeout fetches and verifies it (placement dev_box); its relay copy is relocated under the decision",
      "dev_free_gib_after": 12.13,
-     "relay_headroom_gib_after": 41.42
+     "relay_headroom_gib_after": 41.18
     },
     {
      "stage": "dms_train depth_margin_real",
-     "relay_headroom_gib": 41.42,
+     "relay_headroom_gib": 41.18,
      "relay_need_gib": 40.05,
-     "relay_margin_gib": 1.36,
+     "relay_margin_gib": 1.13,
      "fits": true,
      "dev_free_gib_before": 12.13,
      "note": "two-copy save-point rotation; ends holding the final and the closeout archive",
      "dev_free_gib_after": 10.63,
-     "relay_headroom_gib_after": 33.77
+     "relay_headroom_gib_after": 33.53
     },
     {
      "stage": "depth_margin_real final to the dev box",
-     "relay_headroom_gib": 33.77,
+     "relay_headroom_gib": 33.53,
      "relay_need_gib": 0.0,
      "relay_margin_gib": null,
      "fits": true,
      "dev_free_gib_before": 10.63,
      "note": "closeout fetches and verifies it (placement dev_box); its relay copy is relocated under the decision",
      "dev_free_gib_after": 3.16,
-     "relay_headroom_gib_after": 41.23
+     "relay_headroom_gib_after": 41.0
     }
    ]
   },
@@ -148,85 +152,85 @@
     "each DMS final relocated to the dev box after its session"
    ],
    "fits": true,
-   "min_relay_margin_gib": 2.61,
+   "min_relay_margin_gib": 2.38,
    "min_dev_free_gib": 14.74,
    "stages": [
     {
      "stage": "relay storage purchase: +14 GiB",
-     "relay_headroom_gib": 36.44,
+     "relay_headroom_gib": 36.2,
      "relay_need_gib": 0.0,
      "relay_margin_gib": null,
      "fits": true,
      "dev_free_gib_before": 34.17,
      "note": "the maintainer's purchase; a provider action",
      "dev_free_gib_after": 34.17,
-     "relay_headroom_gib_after": 50.44
+     "relay_headroom_gib_after": 50.2
     },
     {
      "stage": "dms_generate",
-     "relay_headroom_gib": 50.44,
+     "relay_headroom_gib": 50.2,
      "relay_need_gib": 0.06,
-     "relay_margin_gib": 50.38,
+     "relay_margin_gib": 50.14,
      "fits": true,
      "dev_free_gib_before": 34.17,
      "note": "evidence (sealed shards) to the dev box; nothing to the relay",
      "dev_free_gib_after": 33.17,
-     "relay_headroom_gib_after": 50.38
+     "relay_headroom_gib_after": 50.14
     },
     {
      "stage": "dms_select",
-     "relay_headroom_gib": 50.38,
+     "relay_headroom_gib": 50.14,
      "relay_need_gib": 8.53,
-     "relay_margin_gib": 41.85,
+     "relay_margin_gib": 41.62,
      "fits": true,
      "dev_free_gib_before": 33.17,
      "note": "both inits put on the relay with their handoff",
      "dev_free_gib_after": 32.67,
-     "relay_headroom_gib_after": 42.85
+     "relay_headroom_gib_after": 42.62
     },
     {
      "stage": "dms_train depth_margin_grad",
-     "relay_headroom_gib": 42.85,
+     "relay_headroom_gib": 42.62,
      "relay_need_gib": 40.05,
-     "relay_margin_gib": 2.8,
+     "relay_margin_gib": 2.56,
      "fits": true,
      "dev_free_gib_before": 32.67,
      "note": "two-copy save-point rotation; ends holding the final and the closeout archive",
      "dev_free_gib_after": 31.17,
-     "relay_headroom_gib_after": 35.2
+     "relay_headroom_gib_after": 34.97
     },
     {
      "stage": "depth_margin_grad final to the dev box",
-     "relay_headroom_gib": 35.2,
+     "relay_headroom_gib": 34.97,
      "relay_need_gib": 0.0,
      "relay_margin_gib": null,
      "fits": true,
      "dev_free_gib_before": 31.17,
      "note": "closeout fetches and verifies it (placement dev_box); its relay copy is relocated under the decision",
      "dev_free_gib_after": 23.7,
-     "relay_headroom_gib_after": 42.67
+     "relay_headroom_gib_after": 42.43
     },
     {
      "stage": "dms_train depth_margin_real",
-     "relay_headroom_gib": 42.67,
+     "relay_headroom_gib": 42.43,
      "relay_need_gib": 40.05,
-     "relay_margin_gib": 2.61,
+     "relay_margin_gib": 2.38,
      "fits": true,
      "dev_free_gib_before": 23.7,
      "note": "two-copy save-point rotation; ends holding the final and the closeout archive",
      "dev_free_gib_after": 22.2,
-     "relay_headroom_gib_after": 35.02
+     "relay_headroom_gib_after": 34.78
     },
     {
      "stage": "depth_margin_real final to the dev box",
-     "relay_headroom_gib": 35.02,
+     "relay_headroom_gib": 34.78,
      "relay_need_gib": 0.0,
      "relay_margin_gib": null,
      "fits": true,
      "dev_free_gib_before": 22.2,
      "note": "closeout fetches and verifies it (placement dev_box); its relay copy is relocated under the decision",
      "dev_free_gib_after": 14.74,
-     "relay_headroom_gib_after": 42.48
+     "relay_headroom_gib_after": 42.25
     }
    ]
   },
@@ -234,74 +238,74 @@
    "option": "none: no decision (for reference)",
    "decisions": [],
    "fits": false,
-   "min_relay_margin_gib": -11.39,
+   "min_relay_margin_gib": -11.62,
    "min_dev_free_gib": 14.74,
    "stages": [
     {
      "stage": "dms_generate",
-     "relay_headroom_gib": 36.44,
+     "relay_headroom_gib": 36.2,
      "relay_need_gib": 0.06,
-     "relay_margin_gib": 36.38,
+     "relay_margin_gib": 36.14,
      "fits": true,
      "dev_free_gib_before": 34.17,
      "note": "evidence (sealed shards) to the dev box; nothing to the relay",
      "dev_free_gib_after": 33.17,
-     "relay_headroom_gib_after": 36.38
+     "relay_headroom_gib_after": 36.14
     },
     {
      "stage": "dms_select",
-     "relay_headroom_gib": 36.38,
+     "relay_headroom_gib": 36.14,
      "relay_need_gib": 8.53,
-     "relay_margin_gib": 27.85,
+     "relay_margin_gib": 27.62,
      "fits": true,
      "dev_free_gib_before": 33.17,
      "note": "both inits put on the relay with their handoff",
      "dev_free_gib_after": 32.67,
-     "relay_headroom_gib_after": 28.85
+     "relay_headroom_gib_after": 28.62
     },
     {
      "stage": "dms_train depth_margin_grad",
-     "relay_headroom_gib": 28.85,
+     "relay_headroom_gib": 28.62,
      "relay_need_gib": 40.05,
-     "relay_margin_gib": -11.2,
+     "relay_margin_gib": -11.44,
      "fits": false,
      "dev_free_gib_before": 32.67,
      "note": "two-copy save-point rotation; ends holding the final and the closeout archive",
      "dev_free_gib_after": 31.17,
-     "relay_headroom_gib_after": 21.2
+     "relay_headroom_gib_after": 20.97
     },
     {
      "stage": "depth_margin_grad final to the dev box",
-     "relay_headroom_gib": 21.2,
+     "relay_headroom_gib": 20.97,
      "relay_need_gib": 0.0,
      "relay_margin_gib": null,
      "fits": true,
      "dev_free_gib_before": 31.17,
      "note": "closeout fetches and verifies it (placement dev_box); its relay copy is relocated under the decision",
      "dev_free_gib_after": 23.7,
-     "relay_headroom_gib_after": 28.67
+     "relay_headroom_gib_after": 28.43
     },
     {
      "stage": "dms_train depth_margin_real",
-     "relay_headroom_gib": 28.67,
+     "relay_headroom_gib": 28.43,
      "relay_need_gib": 40.05,
-     "relay_margin_gib": -11.39,
+     "relay_margin_gib": -11.62,
      "fits": false,
      "dev_free_gib_before": 23.7,
      "note": "two-copy save-point rotation; ends holding the final and the closeout archive",
      "dev_free_gib_after": 22.2,
-     "relay_headroom_gib_after": 21.02
+     "relay_headroom_gib_after": 20.78
     },
     {
      "stage": "depth_margin_real final to the dev box",
-     "relay_headroom_gib": 21.02,
+     "relay_headroom_gib": 20.78,
      "relay_need_gib": 0.0,
      "relay_margin_gib": null,
      "fits": true,
      "dev_free_gib_before": 22.2,
      "note": "closeout fetches and verifies it (placement dev_box); its relay copy is relocated under the decision",
      "dev_free_gib_after": 14.74,
-     "relay_headroom_gib_after": 28.48
+     "relay_headroom_gib_after": 28.25
     }
    ]
   }

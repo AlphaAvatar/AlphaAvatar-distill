@@ -13,7 +13,23 @@
   "dms_generate": {
    "driver_minutes": 52.7,
    "expected_usd": 1.14,
-   "per_session_hard_cap_usd": 2.06
+   "per_session_hard_cap_usd": 2.06,
+   "closed": {
+    "status": "CLOSED",
+    "utc": "2026-12-03T12:23:52Z",
+    "by": "the maintainer's 2026-12-03 brief (third round: dms_generate only, round 1 and a necessary round 2 inside $3.09); both rounds reached their terminal state, recorded by the agent",
+    "record": "round 1 dms_generate_20261203_113721 COMPLETE (2,520/2,520 requests sealed); round 2 dms_generate_20261203_121005 COMPLETE (12/12); dms_generate_20261203_113338 aborted at $0 before any resource (bound condition type); applied candidate data/stages/stage-1/depth_margin_selection/generated_v3/round2 (pairs sha256 c27a75b5), PENDING DATA REVIEW",
+    "spent_usd": 0.7207,
+    "by_run_usd": {
+     "dms_generate_20261203_113338": 0.0,
+     "dms_generate_20261203_113721": 0.5482,
+     "dms_generate_20261203_121005": 0.1725
+    },
+    "remainder_usd": 0.0,
+    "remainder": "void: the $2.3693 the $3.09 ceiling left and the $1.00 reserve fund nothing, in this kind or any other; further generation (other seeds, other mechanisms) needs the maintainer's review and a grant of its own",
+    "provider_settlement": "the provider's billing rows were not yet posted at closure (12:21Z: billed $1,193.6043, committed $1,194.3610 with the unposted tails); recorded costs are the sessions' own",
+    "enforced_by": "shared.study_engineering.require_kind_open: issue and launch refuse the kind before any artifact, bundle or provider read"
+   }
   }
  },
  "gpus": {

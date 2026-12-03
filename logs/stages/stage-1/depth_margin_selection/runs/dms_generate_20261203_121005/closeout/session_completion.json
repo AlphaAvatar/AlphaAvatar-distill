@@ -1,0 +1,12 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "dms_generate_20261203_121005",
+ "kind": "dms_generate",
+ "arm": null,
+ "scr": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/dms_generate_20261203_121005",
+ "build_arm": "depth_margin_generation",
+ "report": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/dms_generate_20261203_121005/store/out/report.json",
+ "status": "COMPLETE",
+ "unfinished": {},
+ "checked_utc": "2026-12-03T12:20:35Z"
+}

@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-03 (UTC). depth_margin_selection (Stage 1) round 2 READY_FOR_REVIEW (review of 948d4e6c): repairs and execution preparation done at $0, data generation awaiting its own authorization; nothing running, nothing billing (`docs/stages/stage-1/depth_margin_selection/REVIEW.md`). Ledger unchanged (balance $166.40; $16.36 left under the $1,210 cap). Earlier today: round 1 of the same preparation; `AGENTS.md` became an index over [`docs/agents/`](../../docs/agents/). P1 (depth reasoning importance) COMPLETE and waiting for review (`docs/stages/stage-1/depth_reasoning_importance/REPORT.md`). Earlier: V2-M closeout, `logs/budget/` dissolved into each experiment's `budget/` (index [`budget.md`](../budget.md)), V1-mix selection completed (no new initialization).
+**Updated:** 2026-12-03 (UTC). depth_margin_selection (Stage 1) round 3 READY_FOR_DATA_REVIEW: `dms_generate` ran both rounds ($0.7207 of $3.09) and is closed; the candidate pair set is INCOMPLETE (212 / 558 turns, 65.2% of the frozen weight) and pending review (`docs/stages/stage-1/depth_margin_selection/DATA_REVIEW.md`); nothing running, nothing billing. Ledger: $15.64 left under the $1,210 cap, balance $165.74. Earlier today: rounds 1-2 of the same preparation; `AGENTS.md` became an index over [`docs/agents/`](../../docs/agents/). P1 COMPLETE and waiting for review. Earlier: V2-M closeout, `logs/budget/` dissolved into each experiment's `budget/` (index [`budget.md`](../budget.md)), V1-mix selection completed.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,11 +9,12 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**DEPTH MARGIN SELECTION (STAGE 1, `depth_margin_selection`): ROUND 2 READY_FOR_REVIEW 2026-12-03 -- REPAIRS AND EXECUTION PREPARATION DONE; DATA GENERATION AWAITS ITS OWN AUTHORIZATION -- NOTHING RUNNING; NOTHING BILLING.**
-- pairs_v2 (dms_verify@v2: correct / wrong / unverifiable / format failure; the original verifier's result kept): originals 453 / 56 / 47 / 2; 61 derived positives requested (same teacher, same prompt); negatives 340 built, 187 continuations requested, 5 wait for a derived positive, 26 unresolved. All 558 turns at frozen full-set weights; the data contract is PROPOSED and the formal entry refuses it.
-- 2,616 frozen generation requests (`requests_manifest.json`, file 042d0302...); ordinary causal branches with prefix KV reuse (tree mask retired); three session kinds (dms_generate / dms_select / dms_train) on DMR1's mechanism, setup branch stage1_depth_margin_selection; no grant for any kind.
-- Budget: expected $41.91; hard caps + reserves $85.26; ceilings + reserves $116.47 -> cap raise $68.90 / $100.11; generation alone $4.09 fits now. Storage: a training session needs 39.99 GiB vs 36.44 relay headroom; option A (relocations, 1.36 GiB margin) or C (buy >= 14 GiB).
-- Owed (REVIEW.md section 7): generation grant first; tool-content positives; the 26 unresolved; mechanisms/contrasts; the QA reading; cap; storage; finals placement.
+**DEPTH MARGIN SELECTION (STAGE 1, `depth_margin_selection`): ROUND 3 READY_FOR_DATA_REVIEW 2026-12-03 -- GENERATION DONE AND CLOSED; DATA INCOMPLETE -- NOTHING RUNNING; NOTHING BILLING.**
+- Report `docs/stages/stage-1/depth_margin_selection/DATA_REVIEW.md`. Candidate `data/stages/stage-1/depth_margin_selection/generated_v3/round2/pairs.jsonl` (sha256 c27a75b5...), PENDING review; contract PROPOSED.
+- pairs_v3 / dms_verify@v3 repairs: field-bound request evidence (request-word swaps removed), same-type QA replacements (answer span 252 -> 44; 211 QA turns unresolved), grid one-cell flips, whole-word matching; init takeover recovers BUILT inits from the relay.
+- Generation: round 1 2,520 requests $0.5482, round 2 12 requests $0.1725, one $0 abort; 42/61 derived positives, 115 + 1 continuation negatives; the teacher corrected 805 injected errors.
+- Ready 212 / 558 (weight 0.6519); unresolved 312 + 4 pending. Re-priced: selection $6.53 / $12.60 / $18.90; cap raise for the rest +$65.06 / +$94.49; relay headroom 36.20 GiB.
+- Owed (DATA_REVIEW section 9): QA negative rule (211), more samples for teacher-corrected injections (59) and derived positives (19), the 40 tool turns, contrast types; then the contract, cap and storage.
 
 **P1 (DEPTH REASONING IMPORTANCE, STAGE 1, `depth_reasoning_importance`): MEASUREMENT COMPLETE 2026-12-02, WAITING FOR REVIEW -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/depth_reasoning_importance/REPORT.md`; design `configs/stages/stage-1/depth_reasoning_importance/design.json` (amendment 1: complete-turn readout, before any importance measurement); results `logs/stages/stage-1/depth_reasoning_importance/results/p1_measurement.json`.
@@ -4842,7 +4843,7 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap | `$1141.7619` spent of `$1210.0000`, leaving `$68.2381` |
+| project cap | `$1142.4826` spent of `$1210.0000`, leaving `$67.5174` |
 
 **Full-ceiling sessions the FORMAL allowance funds: 3.** 4 ceilings cost `$120.0000` and the formal allowance has `$98.8304`. Dividing the PACKAGE balance instead gives 3, which is the error: the engineering allowance cannot pay for a formal probe.
 

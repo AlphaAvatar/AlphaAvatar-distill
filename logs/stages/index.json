@@ -152,7 +152,7 @@
     "pipeline_activity": 4,
     "experiments": 23,
     "experiments_with_logs": 23,
-    "runs": 269,
+    "runs": 272,
     "canonical_configs": 26,
     "canonical_data_manifests": 1,
     "_note": "a stage with 0 experiments is not an empty stage: its material may be configs, datasets and artifacts, whose canonical owners are outside logs/"
@@ -1890,7 +1890,7 @@
    "experiment_id": "depth_margin_selection",
    "stage_id": "1",
    "classification": "experiment",
-   "status": "READY_FOR_REVIEW 2026-12-03, round 2 ($0): repairs and execution preparation done, data generation awaits its own authorization. pairs_v2 classified by dms_verify@v2 (correct / wrong / unverifiable / format failure) with full-set frozen weights; 340 negatives built, 61 derived positives and 187 continuations requested (2,616 frozen requests), 26 turns unresolved; ordinary causal branches with prefix KV reuse; the data contract PROPOSED (the formal entry refuses it); three session kinds on DMR1's mechanism; no grant, selection, initialization, training or evaluation exists",
+   "status": "READY_FOR_DATA_REVIEW 2026-12-03, round 3: dms_generate ran both rounds ($0.7207 of $3.09) and is closed; pairs_v3 under dms_verify@v3 (field-bound request evidence, same-type QA replacements); candidate generated_v3/round2 INCOMPLETE (212 / 558 turns ready, 0.6519 of the frozen weight) and pending review; the data contract PROPOSED; no selection, initialization, training or evaluation",
    "title": "Depth margin selection: KL vs signed-gradient vs real-margin greedy depth selection at 36 -> 16",
    "question": "With the calibration task, the final structure and the recovery training fixed, does changing the depth-selection metric improve the recovered student's real capability?",
    "canonical_path": "logs/stages/stage-1/depth_margin_selection",
@@ -1903,10 +1903,16 @@
      "equals": "nothing"
     },
     {
-     "path": "data/stages/stage-1/depth_margin_selection/pairs_v2/manifest.json",
-     "says": "the classified positive/negative pairs (v2): verification, mechanisms, coverage, sources by sha256",
+     "path": "data/stages/stage-1/depth_margin_selection/pairs_v3/manifest.json",
+     "says": "the classified positive/negative pairs (v3): verification, mechanisms, coverage, sources by sha256",
      "field": "schema",
-     "equals": "aadistill.stage1.depth_margin_selection.pairs/v2"
+     "equals": "aadistill.stage1.depth_margin_selection.pairs/v3"
+    },
+    {
+     "path": "data/stages/stage-1/depth_margin_selection/generated_v3/round2/manifest.json",
+     "says": "the applied generation: the candidate pair set pending data review, its coverage and shard hashes",
+     "field": "authorizes",
+     "equals": "nothing"
     },
     {
      "path": "data/stages/stage-1/depth_margin_selection/data_contract.json",
@@ -1922,11 +1928,13 @@
     }
    ],
    "external_material": [
-    "docs/stages/stage-1/depth_margin_selection/REVIEW.md -- the preparation report for review"
+    "docs/stages/stage-1/depth_margin_selection/REVIEW.md -- the preparation report for review",
+    "docs/stages/stage-1/depth_margin_selection/DATA_REVIEW.md -- the data generation report for review"
    ],
    "decisions": [
     "the maintainer's brief of 2026-12-03 (preparation of the depth-selection-metric comparison; stop at READY_FOR_REVIEW)",
-    "the maintainer's review of 948d4e6c (2026-12-03: repairs, execution chain, re-derived budget and storage; stop at READY_FOR_REVIEW, generation awaiting its own authorization)"
+    "the maintainer's review of 948d4e6c (2026-12-03: repairs, execution chain, re-derived budget and storage; stop at READY_FOR_REVIEW, generation awaiting its own authorization)",
+    "the maintainer's brief of 2026-12-03, third round (dms_generate only, $2.06 / $3.09 / $1.00; stop at READY_FOR_DATA_REVIEW)"
    ],
    "classification_reason": "Stage 1 by subject: which teacher blocks a depth-only initialization keeps (AGENTS.md 4.3); its recovery runs under the stage3_recovery entry without changing the study's stage.",
    "canonical_scripts": "scripts/stages/stage-1/depth_margin_selection",

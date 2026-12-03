@@ -149,6 +149,10 @@ def test_choose_takes_only_the_wanted_class():
     pos = [{**r, "kind": "positive_resample"} for r in reqs]
     got = G.choose({}, pos, outs, classify)["x"]["positive"]
     assert got["request_id"] == "r1"
+    #: round 2's kind carries its contrast too (a missing field stopped round 2's first apply)
+    r2 = [{**r, "kind": "continuation_on_derived"} for r in reqs]
+    got = G.choose({}, r2, outs, classify)["x"]["negative"]
+    assert got["request_id"] == "r4" and got["contrast"] == "terminal_answer"
     none = G.choose({}, reqs[:3], {"r1": [3, G.IM_END_ID]}, classify)["x"]["negative"]
     assert none["status"] == "unresolved" and none["attempts"][0]["outcome"] == "missing"
 
@@ -403,14 +407,18 @@ def test_the_init_state_machine_reuses_only_what_the_record_proves():
 # ---- the execution chain at $0 ------------------------------------------------------------------------------------
 
 def test_only_generation_is_granted_and_the_chain_refuses_the_rest():
-    """Round 3 granted dms_generate alone ($2.06 per attempt, $3.09 cumulative, $1.00 reserve); selection and training
-    have no grant, and the chain refuses them."""
+    """Round 3 granted dms_generate alone ($2.06 per attempt, $3.09 cumulative, $1.00 reserve) and closed it after
+    both rounds; selection and training have no grant, and the chain refuses them."""
     from shared import study_engineering as SE
     from stages.depth_margin_selection import launch as L
     from stages.depth_merge import session as S
-    g = S.kind_grant(L.VARIANT, L.GEN, dry_run=False)
+    g = json.loads((REPO / L.VARIANT.grant_path(L.GEN)).read_text())
     assert (g["status"], g["per_session_hard_cap_usd"], g["ceiling_usd"], g["teardown_reserve_usd"]) == \
         ("granted", 2.06, 3.09, 1.0)
+    #: both rounds done: the kind is closed and refuses any further issue or launch at $0
+    assert g["kinds"][L.GEN]["closed"]["status"] == "CLOSED"
+    with pytest.raises(SE.AuthorizationError, match="CLOSED"):
+        SE.require_kind_open(L.STUDY, L.GEN)
     for kind in (L.SEL, L.TRAIN):
         assert not (REPO / L.VARIANT.grant_path(kind)).exists()
         with pytest.raises(SE.AuthorizationError):
@@ -423,10 +431,11 @@ def test_the_selection_kind_refuses_a_contract_that_is_not_approved():
     from stages.depth_margin_selection import launch as L
     with pytest.raises(SE.AuthorizationError, match="not APPROVED"):
         L.select_conditions(REPO)
-    got = L.generate_conditions(REPO) if (REPO / json.loads(G.MANIFEST.read_text())["rounds"]["1"]["path"]).is_file() \
-        else None
+    man = json.loads(G.MANIFEST.read_text())
+    cur = man["rounds"][str(man["current_round"])]
+    got = L.generate_conditions(REPO) if (REPO / cur["path"]).is_file() else None
     if got is not None:
-        assert got["requests_sha256"] == json.loads(G.MANIFEST.read_text())["rounds"]["1"]["sha256"]
+        assert got["requests_sha256"] == cur["sha256"] and got["round"] == str(man["current_round"])
         #: the artifact stores bound conditions as strings: an int here aborted attempt 1 at $0 ('round')
         assert all(isinstance(v, str) for v in got.values())
 

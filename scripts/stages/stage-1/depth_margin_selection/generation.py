@@ -140,7 +140,7 @@ def choose(pairs: dict[str, dict], reqs: list[dict], outputs: dict[str, list[int
                 chosen = {"status": "built", "tokens": ids, "request_id": r["request_id"], "seed": r["seed"],
                           "candidate": r["candidate"], "sample": r["sample"], "verdict": v,
                           **({"contrast": r.get("contrast"), "candidate_kind": r.get("candidate_kind")}
-                             if kind == "continuation" else {})}
+                             if kind != "positive_resample" else {})}
                 break
         side = "positive" if kind == "positive_resample" else "negative"
         out.setdefault(iid, {})[side] = (chosen or {"status": "unresolved",

@@ -273,7 +273,11 @@ def main(argv=None) -> int:
     out = build(position, pp)
     out["summary"]["layout_source"] = str(pp) if pp else "pairs_v3 (every pending response estimated)"
     print(json.dumps(out["summary"], indent=1, default=str))
-    if "--write" in a:
+    if "--write" in a and pp is not None:
+        #: a re-pricing from generated data: its own record; the kind proposals (one of them granted) stay as written
+        (LOGS / "plans/proposal_after_generation.json").write_text(json.dumps(out["summary"], indent=1, default=str)
+                                                                    + "\n")
+    elif "--write" in a:
         (LOGS / "plans").mkdir(parents=True, exist_ok=True)
         (LOGS / "plans/proposal_formal.json").write_text(json.dumps(out["summary"], indent=1, default=str) + "\n")
         for k, doc in out["docs"].items():

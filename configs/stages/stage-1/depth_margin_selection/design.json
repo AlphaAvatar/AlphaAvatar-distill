@@ -6,7 +6,7 @@
  "training_execution_stage": "stage3_recovery",
  "recorded_utc": "2026-12-03",
  "branch": "research/reasoning-inheritance",
- "status": "DATA GENERATION authorized (maintainer brief of 2026-12-03, third round: dms_generate only, $2.06 per attempt, $3.09 cumulative, $1.00 reserve); no formal selection, initialization, training or evaluation exists",
+ "status": "READY_FOR_DATA_REVIEW (2026-12-03, third round): dms_generate ran both rounds ($0.7207) and is closed; the candidate pair set is INCOMPLETE (212 / 558 turns ready) and pending review; no formal selection, initialization, training or evaluation exists",
  "question": "With the calibration task, the final structure and the recovery training fixed, does changing the depth-selection metric improve the recovered student's real capability?",
  "arms": {
   "D": {
@@ -138,7 +138,7 @@
    "samples_per_continuation_candidate": 4,
    "samples_per_derived_positive": 16,
    "choice": "positives: the first natural-termination sample (seed order) whose class is correct; negatives: the first continuation (plan order, then seeds) that ends naturally and whose own class is wrong",
-   "status": "AUTHORIZED (dms_generate only): round 1, and a round 2 for the pairs already described, inside $3.09 cumulative"
+   "status": "DONE and closed: round 1 dms_generate_20261203_113721, round 2 dms_generate_20261203_121005; candidate generated_v3/round2 (pending data review)"
   },
   "contract": {
    "path": "data/stages/stage-1/depth_margin_selection/data_contract.json",

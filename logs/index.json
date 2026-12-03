@@ -876,7 +876,7 @@
  "counts": {
   "runs_legacy_v1": 41,
   "runs_current": 99,
-  "runs_unrecorded": 225,
+  "runs_unrecorded": 228,
   "legacy_components": 77,
   "by_experiment": {
    "c2_full_search_cuda": {
@@ -903,6 +903,11 @@
     "recorded": 5,
     "unrecorded": 0,
     "total": 5
+   },
+   "depth_margin_selection": {
+    "recorded": 0,
+    "unrecorded": 3,
+    "total": 3
    },
    "depth_merge": {
     "recorded": 0,
@@ -3283,6 +3288,30 @@
    "n_files": 2,
    "digest": "fa26f8248e4eff52ac7d77f54ebdbcd40bf0e4f1649a8842732438d85e2da8bd",
    "why": "no run manifest; its closeout states: NO_RESOURCE_CREATED"
+  },
+  {
+   "experiment_id": "depth_margin_selection",
+   "run_id": "dms_generate_20261203_113338",
+   "root": "logs/stages/stage-1/depth_margin_selection/runs/dms_generate_20261203_113338",
+   "n_files": 4,
+   "digest": "345ba9e29061496a63b535539a0789049cc928448d9585571967177ad47ddc32",
+   "why": "no run manifest; its closeout states: INCOMPLETE"
+  },
+  {
+   "experiment_id": "depth_margin_selection",
+   "run_id": "dms_generate_20261203_113721",
+   "root": "logs/stages/stage-1/depth_margin_selection/runs/dms_generate_20261203_113721",
+   "n_files": 4,
+   "digest": "6742b73ac6cff564c34c0bb3825a1da305c93c19207dc097660b13b305b6363e",
+   "why": "no run manifest; its closeout states: COMPLETE"
+  },
+  {
+   "experiment_id": "depth_margin_selection",
+   "run_id": "dms_generate_20261203_121005",
+   "root": "logs/stages/stage-1/depth_margin_selection/runs/dms_generate_20261203_121005",
+   "n_files": 4,
+   "digest": "f83925f2719240d894c6d8b6f6dbfd5ca2a364d41bdae6b7d2f72a6cb6e9fd9a",
+   "why": "no run manifest; its closeout states: COMPLETE"
   },
   {
    "experiment_id": "depth_merge",

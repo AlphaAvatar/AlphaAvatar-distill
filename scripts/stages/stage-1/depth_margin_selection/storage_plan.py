@@ -40,6 +40,16 @@ def training_need() -> dict:
     return S.training_relay_need(ARMS[0], plan, {}, sizes())
 
 
+def latest_relay(inv: dict) -> tuple[int, str]:
+    """The relay headroom of the newest reading: a later ``storage/relay_read_<utc>.json`` (the live bisection alone)
+    over the full inventory's."""
+    reads = sorted((LOGS / "storage").glob("relay_read_*.json"))
+    if reads:
+        r = json.loads(reads[-1].read_text())
+        return int(r["headroom_bytes"]), r["read_utc"]
+    return int(inv["relay"]["headroom_bytes"]), str(inv["read_utc"])
+
+
 def walk(inv: dict, option: dict) -> dict:
     sz = sizes()
     init = int(sz["init_bf16"]) + (1 << 20)
@@ -47,7 +57,7 @@ def walk(inv: dict, option: dict) -> dict:
     need = training_need()
     archive = int(need["archive_bytes"])
     margin = int(need["margin_bytes"])
-    relay = int(inv["relay"]["headroom_bytes"])
+    relay, _when = latest_relay(inv)
     dev = int(inv["dev_box"]["df"]["avail_bytes"])
     stages = []
 
@@ -117,6 +127,7 @@ def plan() -> dict:
             "inventory": {"path": str(INVENTORY.relative_to(REPO)), "read_utc": inv["read_utc"],
                           "relay_headroom_gib": inv["relay"]["headroom_gib"], "relay_used_gib": inv["relay"]["used_lfs_gib"],
                           "dev_box_free_gib": inv["dev_box"]["df"]["avail_gib"]},
+            "relay_headroom_used": {"gib": round(latest_relay(inv)[0] / GIB, 3), "read_utc": latest_relay(inv)[1]},
             "sizes_gib": {k: round(int(v) / GIB, 3) for k, v in sz.items() if k != "rule"},
             "training_session_need": {k: (round(v / GIB, 2) if isinstance(v, int) else v) for k, v in need.items()
                                       if k != "trace"},

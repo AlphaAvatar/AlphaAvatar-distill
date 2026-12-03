@@ -1,5 +1,8 @@
 # depth_margin_selection: repairs and execution preparation (READY_FOR_REVIEW, 2026-12-03, round 2)
 
+> **Round 3 (data generation, READY_FOR_DATA_REVIEW): [`DATA_REVIEW.md`](DATA_REVIEW.md).** This page is the
+> round-2 report, kept as written.
+
 Stage 1, branch `research/reasoning-inheritance`, not merged. This round answers the review of `948d4e6c`, at **$0**.
 
 **State.** The repairs and the execution preparation are done, and data generation awaits its own authorization.

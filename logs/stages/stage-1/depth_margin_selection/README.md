@@ -7,11 +7,13 @@ Everything this experiment produced, in one place.
 | [`budget/`](budget/) | material |
 | [`plans/`](plans/) | protocol, preregistration, pricing — what was registered before running |
 | [`storage/`](storage/) | material |
-| runs | registered from components; see the index |
+| [`runs/`](runs/) | one directory per execution attempt |
 
 ## Runs
 
-* none recorded
+* [`dms_generate_20261203_113338`](runs/dms_generate_20261203_113338/)
+* [`dms_generate_20261203_113721`](runs/dms_generate_20261203_113721/)
+* [`dms_generate_20261203_121005`](runs/dms_generate_20261203_121005/)
 
 Canonical list, always the index rather than this file.
 Nothing here authorizes anything.

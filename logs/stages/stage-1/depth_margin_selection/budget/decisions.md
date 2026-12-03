@@ -69,3 +69,18 @@ gradient margin, real-bypass margin). Records here follow AGENTS.md 3.2 (budget 
 - Round 1 binds `requests_v3/round1.jsonl` sha256 090d9945... (2,520 requests); a round 2 is issued only after round
   1 is applied, with its own request file, hash and artifact, inside what round 1 leaves of $3.09.
 - Not granted: dms_select, dms_train, any cap raise or storage action.
+
+## 2026-12-03 — Round 3: generation COMPLETE ($0.7207 of $3.09); kind closed; data INCOMPLETE, pending review
+
+- Runs: dms_generate_20261203_113338 aborted at $0 before any resource (a bound condition's type; fixed);
+  dms_generate_20261203_113721 round 1 COMPLETE $0.5482 (2,520/2,520 sealed, pod 29.7 min, provider confirms gone);
+  dms_generate_20261203_121005 round 2 COMPLETE $0.1725 (12/12 sealed, 9.4 min, provider confirms gone).
+- The kind is CLOSED in its grant (`kinds.dms_generate.closed`): $2.3693 of the ceiling and the $1.00 reserve void.
+- Ledger at 12:21Z: committed $1,194.3610 (unposted tails counted), project remaining $15.639, balance $165.74, no pods
+  or volumes; the provider's rows for both pods not yet posted.
+- Data: `generated_v3/round2` (pairs sha256 c27a75b5...), 212 of 558 turns ready, ready weight 0.6519 -- INCOMPLETE,
+  PENDING DATA REVIEW; the data contract stays PROPOSED.
+- Re-priced from the generated data (`plans/proposal_after_generation.json`): selection $6.53 expected / $12.60 cap /
+  $18.90 ceiling; training x 2 unchanged ($33.42 / $66.10 / $89.23); remaining phases need +$65.06 (hard caps +
+  reserves) or +$94.49 (ceilings + reserves) of project cap. Relay headroom 36.20 GiB (12:22Z).
+- Revisit when: the maintainer reviews DATA_REVIEW.md (decisions in its section 9).

@@ -361,7 +361,7 @@
    "stage_id": "1",
    "scripts": "scripts/stages/stage-1/depth_margin_selection",
    "logs": "logs/stages/stage-1/depth_margin_selection",
-   "artifacts": null,
+   "artifacts": "artifacts/stages/stage-1/depth_margin_selection",
    "configs": "configs/stages/stage-1/depth_margin_selection",
    "data": "data/stages/stage-1/depth_margin_selection",
    "docs": "docs/stages/stage-1/depth_margin_selection",

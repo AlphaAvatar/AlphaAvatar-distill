@@ -33,5 +33,14 @@
   "pending": "unverified_tool_positives (44 tool turns whose content no gold decides) and whether every mechanism and contrast stays accepted are the maintainer's decisions"
  },
  "rule": "every one of the original turns ready (positive and negative accepted); the formal entry refuses anything else before loading the teacher",
- "authorizes": "nothing"
+ "authorizes": "nothing",
+ "candidate": {
+  "path": "data/stages/stage-1/depth_margin_selection/generated_v3/round2/pairs.jsonl",
+  "sha256": "c27a75b50bc83b48e1919809e12fb409894a244f17f4fab507be0138253465dc",
+  "manifest": "data/stages/stage-1/depth_margin_selection/generated_v3/round2/manifest.json",
+  "status": "PENDING DATA REVIEW (not frozen, not approved)",
+  "data_status": "INCOMPLETE",
+  "ready_turns": 212,
+  "ready_weight": 0.651896
+ }
 }

@@ -1,0 +1,21 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.generation_shard/v1",
+ "shard_sha256": "500969667c49e6317cc50c0fd420c54860809bc106a550f455ecc38584d84977",
+ "requests_sha256": "305b0c9f1ab6aac0290d0b0af67c5da375705cd9bb09622f35e8c87ae183bfe3",
+ "n": 12,
+ "request_ids": [
+  "06550ce7323ee8382fbe",
+  "2ef690214e18ee1260a6",
+  "4f5a23e82c889cc8da3f",
+  "e0f8727902f73ed5208a",
+  "d9323e694fd6dcc3a6fb",
+  "d89910e46a6953d0d402",
+  "3a239215cf0097a62859",
+  "c06db33c83c2229dfc0e",
+  "7c42a760c321f71e282e",
+  "cc546e953d5a2716d533",
+  "8a010da37cff156f6732",
+  "286bd0d4668ed521a31b"
+ ],
+ "utc": "2026-12-03T12:18:30Z"
+}
