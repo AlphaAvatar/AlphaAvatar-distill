@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-03 (UTC). depth_margin_selection (Stage 1) round 5 READY_FOR_DATA_REVIEW ($0): four verdict repairs, every existing output re-read, 188 per-item negative readings; candidate INCOMPLETE (515 / 558 turns, 92.29% of turns, 95.56% of the frozen weight), pending review; round-3 resamples frozen and proposed as a new kind `dms_resample` (no grant) (`docs/stages/stage-1/depth_margin_selection/DATA_REVIEW.md`, round 5); nothing running, nothing billing. Ledger: $15.64 left under the $1,210 cap, balance $165.68. Earlier today: rounds 1-4 (round 3 `dms_generate` $0.7207, closed); `AGENTS.md` became an index over [`docs/agents/`](../../docs/agents/). P1 COMPLETE and waiting for review. Earlier: V2-M closeout, `logs/budget/` dissolved into each experiment's `budget/` (index [`budget.md`](../budget.md)), V1-mix selection completed.
+**Updated:** 2026-12-04 (UTC). depth_margin_selection (Stage 1) round 6 READY_FOR_DATA_REVIEW: `dms_resample` ran the granted round 3 (784/784 sealed, $0.3207 of $2.34) and is closed; the candidate pair set is INCOMPLETE (526 / 558 turns, 94.27% of turns, 96.93% of the frozen weight) and pending review (`docs/stages/stage-1/depth_margin_selection/DATA_REVIEW.md`, round 6); nothing running, nothing billing. Ledger: $15.32 left under the $1,210 cap, balance $165.36 (this session's billing rows not yet posted). Earlier: rounds 1-5 of the same preparation (`dms_generate` $0.7207, closed); `AGENTS.md` became an index over [`docs/agents/`](../../docs/agents/). P1 COMPLETE and waiting for review. Earlier: V2-M closeout, `logs/budget/` dissolved into each experiment's `budget/` (index [`budget.md`](../budget.md)), V1-mix selection completed.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,11 +9,12 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**DEPTH MARGIN SELECTION (STAGE 1, `depth_margin_selection`): ROUND 5 READY_FOR_DATA_REVIEW 2026-12-03 ($0) -- VERDICT REPAIRS, PER-ITEM READINGS, RESAMPLE PROPOSAL (NO GRANT); DATA INCOMPLETE -- NOTHING RUNNING; NOTHING BILLING.**
-- Report `docs/stages/stage-1/depth_margin_selection/DATA_REVIEW.md` (round 5 at the top). Candidate `data/stages/stage-1/depth_margin_selection/generated_v5/candidate/pairs.jsonl` (sha256 in `data_contract.json :: candidate`), PENDING review; contract PROPOSED.
-- dms_verify@v5: choice answers read by rule only when unambiguous (9 originals read: 8 correct, hotpot-001079 wrong); last-line extraction only of a complete number (the two OpenMath originals re-read: 39, 495); tc1-36c2 t1 wrong -> unverifiable (uncovered, not contradicted); derived readings keyed by (item, response). Reading every open turn found 7 QA originals the whole-word rule had called correct (2 other conclusions, 5 declines).
-- 188 per-item negative readings (175 QA, 13 tool): 515 / 558 ready (weight 0.9556; round 4 333 / 0.9125). Not ready 43: 31 need a derived positive, 10 tool positives unverifiable, 2 open QA questions.
-- Owed: the `dms_resample` grant (784 requests, tier A 13 x 16, tier B 18 x 32; expected $0.31, $1.56 per attempt, $2.34 all attempts, $1.00 reserve); the 10 unverifiable tool positives; then the contract, cap (+$67.67 / +$97.91 for every future session) and storage.
+**DEPTH MARGIN SELECTION (STAGE 1, `depth_margin_selection`): ROUND 6 READY_FOR_DATA_REVIEW 2026-12-04 -- RESAMPLING DONE AND CLOSED; DATA INCOMPLETE -- NOTHING RUNNING; NOTHING BILLING.**
+- Report `docs/stages/stage-1/depth_margin_selection/DATA_REVIEW.md` (round 6 at the top). Candidate `data/stages/stage-1/depth_margin_selection/generated_v6/candidate/pairs.jsonl` (sha256 in `data_contract.json :: candidate`), PENDING review; contract PROPOSED.
+- dms_resample_20261203_154315: 784/784 sealed in one attempt, $0.3207 (cap $1.56, all attempts $2.34, reserve $1.00); kind CLOSED, remainder void. Tier A 13 turns -> 3 complete pairs; tier B 18 turns -> 4.
+- QA/tool derived positives accepted only by readings (squad_v2-001864's round-1 "positive" was a decline: 515 -> 514 before round 3). squad_v2-017072 / -017075 built from their passages' facts; tool re-reading: 3 correct (pairs built), tc1-31682 t3 wrong, 6 unverifiable.
+- Ready 526 / 558 (weight 0.9693). Not ready 32: 24 tried in round 3 without a correct sample, 2 need a first resample (squad_v2-001864, tc1-31682 t3), 6 tool positives unverifiable.
+- Owed (DATA_REVIEW R6.6): whether to request more sampling for any of the 26; the 6 tool positives; then the contract, cap (+$65.47 / +$94.95 for selection and training) and storage.
 
 **P1 (DEPTH REASONING IMPORTANCE, STAGE 1, `depth_reasoning_importance`): MEASUREMENT COMPLETE 2026-12-02, WAITING FOR REVIEW -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/depth_reasoning_importance/REPORT.md`; design `configs/stages/stage-1/depth_reasoning_importance/design.json` (amendment 1: complete-turn readout, before any importance measurement); results `logs/stages/stage-1/depth_reasoning_importance/results/p1_measurement.json`.
@@ -4842,7 +4843,7 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap | `$1142.4826` spent of `$1210.0000`, leaving `$67.5174` |
+| project cap | `$1142.8033` spent of `$1210.0000`, leaving `$67.1967` |
 
 **Full-ceiling sessions the FORMAL allowance funds: 3.** 4 ceilings cost `$120.0000` and the formal allowance has `$98.8304`. Dividing the PACKAGE balance instead gives 3, which is the error: the engineering allowance cannot pay for a formal probe.
 

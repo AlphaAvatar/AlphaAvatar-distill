@@ -363,7 +363,7 @@ def build(position: dict, pairs_path: Path | None = None) -> dict:
                                **({"resample_alone": {"ceiling_plus_reserve_usd": round(
                                    docs["dms_resample"]["ceiling_usd"] + TEARDOWN_RESERVE, 2),
                                    "fits_remaining": docs["dms_resample"]["ceiling_usd"] + TEARDOWN_RESERVE <= rem}}
-                                  if "dms_resample" in docs else {}),
+                                  if "dms_resample" in docs and "dms_resample" not in closed else {}),
                                **({"generation_alone": {"ceiling_plus_reserve_usd": round(
                                    docs["dms_generate"]["ceiling_usd"] + TEARDOWN_RESERVE, 2),
                                    "fits_remaining": docs["dms_generate"]["ceiling_usd"] + TEARDOWN_RESERVE <= rem}}

@@ -252,7 +252,8 @@ def test_a_record_that_does_not_cover_a_claim_is_not_a_contradiction(pairs):
     assert row["positive"]["status"] == "unverified_content"          #: no pair while its content is unverified
     for x in reading.values():
         if x["verdict"] == "wrong":
-            assert x["basis"] == "tool_result_contradicted" and '"' in x["rationale"], x["item_id"]
+            assert x["basis"].startswith("tool_result") and "contradicted" in x["basis"] and '"' in x["rationale"], \
+                x["item_id"]
 
 
 def test_a_derived_reading_binds_its_item_and_response(tmp_path):
@@ -291,7 +292,10 @@ def test_negative_readings_are_bound_edits_shown_wrong(ctx):
         assert n["edit"]["source_response_sha256"] == rec["source_response_sha256"]
         assert n["result_response_sha256"] == response_sha256(n["tokens"]) and n["verdict"]["class"] == "wrong"
         auto = n["verdict"]["original"]["auto"]
-        if auto is not None:
+        if rec.get("auto_override"):
+            #: a reading that decides against the automatic rule is bound to the exact edited response
+            assert rec["result_response_sha256"] == n["result_response_sha256"], iid
+        elif auto is not None:
             assert auto["class"] != "correct"
             if rec["category"] == "qa" and not rec["edit"].get("exchange"):
                 assert auto["class"] == "wrong", iid
@@ -324,9 +328,13 @@ def test_round3_requests_repeat_nothing_and_price_as_the_launcher_does():
     assert prop["per_session_hard_cap_usd"] == PR.SP_hard_cap(t["driver_minutes"])["usd"]
     assert prop["ceiling_usd"] == round(1.5 * prop["per_session_hard_cap_usd"], 2) and prop["decision"] == "PENDING"
     assert L.kind_conditions(L.RES)["requests_sha256"] == rnd["sha256"]
-    assert not (REPO / L.VARIANT.grant_path(L.RES)).is_file()
-    with pytest.raises(SE.AuthorizationError):
-        SE.require_kind_open(L.STUDY, L.GEN, REPO)
+    #: round 6: granted for exactly this request file, then CLOSED; dms_generate stays closed
+    g = json.loads((REPO / L.VARIANT.grant_path(L.RES)).read_text())
+    assert g["per_session_hard_cap_usd"] == prop["per_session_hard_cap_usd"] and g["ceiling_usd"] == prop["ceiling_usd"]
+    assert g["kinds"][L.RES]["closed"]["status"] == "CLOSED"
+    for k in (L.RES, L.GEN):
+        with pytest.raises(SE.AuthorizationError):
+            SE.require_kind_open(L.STUDY, k, REPO)
 
 
 def test_counterfactual_values_keep_type_unit_and_format():
@@ -435,6 +443,34 @@ def test_a_relay_takeover_hashes_a_regular_config_by_its_bytes(tmp_path):
     assert I.relay_holds(rec, lister=lambda ps: I.content_sha256(ps, lfs_and_regular, lambda path: cfg)) is None
 
 
+def test_an_override_reading_binds_its_edited_response(monkeypatch):
+    """Round 6: a reading that decides against the automatic verifier (a negation that keeps the reference words)
+    builds only the response it was read on; another edited text is refused."""
+    from stages.depth_margin_selection.verdicts import response_sha256
+
+    class Tok:
+        def decode(self, ids, skip_special_tokens=False):
+            return "".join(chr(i) for i in ids)
+
+        def encode(self, text, add_special_tokens=False):
+            return [ord(c) for c in text]
+    tok = Tok()
+    src = tok.encode("Arabic loanwords occur in both." + P.IM_END)
+    rec = {"item_id": "x", "category": "qa", "source_response_sha256": response_sha256(src), "mechanism": "answer_span",
+           "contrast": "answer_substitution", "edit": {"from": "occur in both", "to": "occur only in Spanish"},
+           "evidence": "e", "auto_override": "the negation keeps the reference words"}
+    auto = lambda text, ids, injected: {"class": "correct", "evidence": "whole words"}  # noqa: E731
+    it = {"item_id": "x"}
+    built = P.reading_negative(tok, it, tok.decode(src), src, rec, auto=auto)
+    rec2 = {**rec, "result_response_sha256": built["result_response_sha256"]}
+    assert P.reading_negative(tok, it, tok.decode(src), src, rec2, auto=auto)["status"] == "built"
+    with pytest.raises(DMSError, match="another response"):
+        P.reading_negative(tok, it, tok.decode(src), src, {**rec2, "result_response_sha256": "0" * 64}, auto=auto)
+    with pytest.raises(DMSError, match="reads the edited response as correct"):
+        P.reading_negative(tok, it, tok.decode(src), src, {k: v for k, v in rec.items() if k != "auto_override"},
+                           auto=auto)
+
+
 @needs_local
 def test_round3_outputs_enter_the_candidate_through_the_real_entry(tmp_path, monkeypatch, ctx):
     """Round 6: sealed round-3 shards reach the candidate through `assemble.main` -- a tier-A turn's correct answer
@@ -461,6 +497,8 @@ def test_round3_outputs_enter_the_candidate_through_the_real_entry(tmp_path, mon
                                      {"request_id": fl["request_id"], "output_ids": wrong, "finish_reason": "stop"}],
          rnd["sha256"])
     doc = json.loads(A.READINGS.read_text())
+    #: the real readings of these two requests are bound to the real outputs: a fabricated output would be refused
+    doc["records"] = [r for r in doc["records"] if r["request_id"] not in (qa["request_id"], fl["request_id"])]
     doc["records"].append({"item_id": qa["item_id"], "request_id": qa["request_id"], "sample": 0,
                            "response_sha256": response_sha256(good), "verdict": "correct", "rationale": "test"})
     rp = tmp_path / "derived_readings.json"
@@ -476,8 +514,9 @@ def test_round3_outputs_enter_the_candidate_through_the_real_entry(tmp_path, mon
     assert r["negative"]["mechanism"] == "original_wrong" and r["negative"]["status"] == "built"
     assert [a["outcome"] for a in new[fl["item_id"]]["positive"]["attempts"]][16] == "wrong"
     assert [a["outcome"] for a in new[fl["item_id"]]["positive"]["attempts"]][17] == "missing"
-    assert {k for k in new if new[k] != base[k]} <= {qa["item_id"], fl["item_id"]}
-    assert new[fl["item_id"]]["positive"]["status"] == base[fl["item_id"]]["positive"]["status"]
+    r3_items = {q["item_id"] for q in reqs}
+    assert {k for k in new if new[k] != base[k]} <= r3_items          #: only turns round 3 resamples can change
+    assert all(new[k] == base[k] for k in new if k not in r3_items)
     m = json.loads((tmp_path / "candidate" / "manifest.json").read_text())
     assert m["identity"]["weights_sha256"] == C.load()["weights_sha256"] and m["identity"]["turns"] == 558
     assert m["inputs"]["round3"]["outputs"] == 2 and m["generated_anything"] is False

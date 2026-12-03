@@ -53,7 +53,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from stages.depth_margin_selection.common import REPO, DMSError, canonical, rel, sha256_bytes, sha256_file  # noqa: E402
 
-PAIRS_VERSION = "dms_pairs@v5"
+PAIRS_VERSION = "dms_pairs@v6"
 ITEMS = REPO / "artifacts/stages/stage-2/teacher_modes/calibration_v3/calib.hybrid_d4_base.v2.items.jsonl"
 ITEMS_SHA256 = "c335032d9bf497724489d646713810492512c50da545e57817734f9e59893a7e"
 TOKENIZER_DIR = Path.home() / (".cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/"
@@ -66,7 +66,7 @@ TOOL_TASKS = REPO / "data/stages/stage-2/teacher_modes/tool_pool_v1/calibration.
 SEALED = (".scratch/research_a/*/store/generation/cal_H-*_pass0_cal_g0.part*.jsonl",
           ".scratch/research_a/*/store/generation/s00*_pass0_*.part*.jsonl",
           ".scratch/research_a/*/store/inputs_generation/c00*_pass0_*.part*.jsonl")
-OUT = REPO / "data/stages/stage-1/depth_margin_selection/pairs_v5"
+OUT = REPO / "data/stages/stage-1/depth_margin_selection/pairs_v6"
 #: the agent's reading of every QA positive the verbatim span rule refuses (hand-written; the builder adds the
 #: question, reference, response and the original verifier's result to each record it applies)
 READING = OUT / "verification_reading.json"
@@ -920,13 +920,21 @@ def reading_negative(tok, it: dict, raw: str, out_ids, rec: dict, *, auto=None, 
     if e.get("occurrences", "all") != "all":
         spans = spans[:int(e["occurrences"])]
     new_ans, swapped = substitute(ans, spans, e["to"], e["to"] if e.get("exchange") else None)
+    for more in rec.get("edits_more") or ():            #: further edits of the same response, each every occurrence
+        sp2 = [m.span() for m in re.finditer(rf"(?<![\w-]){re.escape(more['from'])}(?![\w-])", new_ans)]
+        if not sp2:
+            raise DMSError(f"{iid}: the reading's {more['from']!r} is not in the response's answer")
+        new_ans = replace_spans(new_ans, sp2, more["to"])
     new_raw = raw[:at] + new_ans
     first = at + min(spans[0][0], _first_diff(ans, new_ans))
     neg, d = respliced(tok, out_ids, new_raw, first)
     text = tok.decode(neg, skip_special_tokens=False)
     a = auto(text, neg, e["to"]) if auto is not None else None
-    if a is not None and (a["class"] == "correct" or (it_cat(rec) == "qa" and not e.get("exchange")
-                                                         and a["class"] != "wrong")):
+    override = rec.get("auto_override")
+    if override and rec.get("result_response_sha256") not in (None, response_sha256(neg)):
+        raise DMSError(f"{iid}: the reading overrides the automatic verdict of another response")
+    if a is not None and not override and (a["class"] == "correct" or (
+            it_cat(rec) == "qa" and not e.get("exchange") and a["class"] != "wrong")):
         raise DMSError(f"{iid}: the automatic verifier reads the edited response as {a['class']}: {a['evidence']}")
     if calls is not None and not calls(new_raw):
         raise DMSError(f"{iid}: the edited call does not parse")
@@ -937,10 +945,13 @@ def reading_negative(tok, it: dict, raw: str, out_ids, rec: dict, *, auto=None, 
             "edit": {"source": rec.get("source", "original response"), "source_response_sha256": rec[
                 "source_response_sha256"], "char_offset": first, "token_offset": d, "from": e["from"], "to": e["to"],
                      "occurrences": len(spans), **({"exchanged_options": swapped} if e.get("exchange") else {}),
-                     "where": rec.get("where", "answer"), "type": rec.get("type"), "basis": "reading"},
-            "verdict": verdict("wrong", rec["evidence"], "pairs_v5/negative_readings.json (per-item reading)",
+                     "where": rec.get("where", "answer"), "type": rec.get("type"), "basis": "reading",
+                     **({"edits_more": rec["edits_more"]} if rec.get("edits_more") else {})},
+            "verdict": verdict("wrong", rec["evidence"], f"{NEGATIVE_READING.parent.name}/negative_readings.json "
+                                                         "(per-item reading)",
                                {"auto": {k: a[k] for k in ("class", "evidence")} if a else None,
-                                "excluded": rec.get("excluded")}),
+                                "excluded": rec.get("excluded"),
+                                **({"auto_override": override} if override else {})}),
             "result_response_sha256": response_sha256(neg)}
 
 
@@ -1300,7 +1311,7 @@ def build() -> tuple[list[dict], dict]:
             if rd is not None and orig["class"] == "unverifiable":
                 #: v4: the turn's content as read against its request, schema, target tools and recorded results
                 orig = V.out(rd["verdict"], f"tool reading ({rd['basis']}): {rd['rationale']}",
-                             "tool_episodes.verify + pairs_v5/tool_reading.json", {"checks": ev["checks"],
+                             "tool_episodes.verify + pairs_v6/tool_reading.json", {"checks": ev["checks"],
                                                                                    "basis": rd["basis"]})
             row["original"] = {**orig, "episode_admitted": ev["admitted"]}
             row["positive"] = ({"source": "original", "status": "verified", "verdict": orig} if orig["class"] == "correct"
@@ -1406,7 +1417,9 @@ def write() -> dict:
     (OUT / "verification_corrections.json").write_text(corr)
     from stages.depth_margin_selection.verdicts import VERSION
     man = {"schema": "aadistill.stage1.depth_margin_selection.pairs/v3", "version": PAIRS_VERSION,
-           "supersedes": [{"version": "dms_pairs@v4", "dir": "data/stages/stage-1/depth_margin_selection/pairs_v4",
+           "supersedes": [{"version": "dms_pairs@v5", "dir": "data/stages/stage-1/depth_margin_selection/pairs_v5",
+                           "commit": "9a911a62"},
+                          {"version": "dms_pairs@v4", "dir": "data/stages/stage-1/depth_margin_selection/pairs_v4",
                            "commit": "2b8c3717"},
                           {"version": "dms_pairs@v3", "dir": "data/stages/stage-1/depth_margin_selection/pairs_v3",
                            "commit": "6ab757b4"},
@@ -1422,7 +1435,7 @@ def write() -> dict:
            "summary": summary(rows),
            "status": "classified and every deterministic negative built at $0; derived positives and continuations "
                      "need the teacher on a GPU (needs_generation): the existing outputs are reused by assemble.py "
-                     "(generated_v5/candidate); NOT a frozen data set",
+                     "(generated_v6/candidate); NOT a frozen data set",
            "uses_eval_set_1": False, "enters_stage3_training": False, "authorizes": "nothing"}
     (OUT / "manifest.json").write_text(json.dumps(man, indent=1, ensure_ascii=False) + "\n")
     return man

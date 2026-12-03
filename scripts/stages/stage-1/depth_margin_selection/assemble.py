@@ -2,7 +2,7 @@
 
     PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python scripts/stages/stage-1/depth_margin_selection/assemble.py
 
-Inputs, all existing and verified by sha256: ``pairs_v5`` (every original response re-classified by dms_verify@v5,
+Inputs, all existing and verified by sha256: ``pairs_v6`` (every original response re-classified by dms_verify@v6,
 the deterministic negatives rebuilt -- the QA answer spans with same-type counterfactual values), ``pairs_v3``
 (the injection plans round 1's continuations were generated from), the round-1 and round-2 request files and their
 sealed shards (the repository copies under ``generated_v3``), and the reading of derived QA answers
@@ -85,6 +85,8 @@ class Readings:
                 q = requests.get(r["request_id"])
                 if q is None or q["item_id"] != r["item_id"]:
                     raise DMSError(f"reading of {r['item_id']}: request {r['request_id']} is not that item's")
+                if r["request_id"] not in outputs:
+                    continue                     #: its output is not sealed here: the reading applies to nothing
                 if response_sha256(outputs[r["request_id"]]) != r["response_sha256"]:
                     raise DMSError(f"reading of {r['item_id']}: the sealed output of {r['request_id']} is not the "
                                    "response it read")

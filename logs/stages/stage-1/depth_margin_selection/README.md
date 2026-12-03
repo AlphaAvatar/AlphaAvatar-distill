@@ -14,6 +14,7 @@ Everything this experiment produced, in one place.
 * [`dms_generate_20261203_113338`](runs/dms_generate_20261203_113338/)
 * [`dms_generate_20261203_113721`](runs/dms_generate_20261203_113721/)
 * [`dms_generate_20261203_121005`](runs/dms_generate_20261203_121005/)
+* [`dms_resample_20261203_154315`](runs/dms_resample_20261203_154315/)
 
 Canonical list, always the index rather than this file.
 Nothing here authorizes anything.

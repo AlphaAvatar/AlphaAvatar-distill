@@ -1924,12 +1924,10 @@ STAGE_1 = [
         id="depth_margin_selection",
         kind="experiment",
         stage_id="1",
-        status=("READY_FOR_DATA_REVIEW 2026-12-03, round 5 ($0): dms_verify@v5 (choice answers read by rule only "
-                "when unambiguous, complete-number last-line extraction, uncovered tool claims unverifiable, derived "
-                "readings bound to item and response, a reading of the exact response decides first); 188 per-item "
-                "negative readings; candidate generated_v5/candidate INCOMPLETE (515 / 558 turns ready, 0.9556 of the "
-                "frozen weight) and pending review; round-3 resample requests frozen for a dms_resample kind with a "
-                "proposal and no grant; no selection, initialization, training or evaluation"),
+        status=("READY_FOR_DATA_REVIEW 2026-12-04, round 6: dms_resample ran the granted round 3 (784/784 sealed, "
+                "$0.3207 of $2.34) and is closed; QA and tool derived positives accepted only by readings; candidate "
+                "generated_v6/candidate INCOMPLETE (526 / 558 turns ready, 0.9693 of the frozen weight) and pending "
+                "review; the data contract PROPOSED; no selection, initialization, training or evaluation"),
         title="Depth margin selection: KL vs signed-gradient vs real-margin greedy depth selection at 36 -> 16",
         question=("With the calibration task, the final structure and the recovery training fixed, does changing "
                   "the depth-selection metric improve the recovered student's real capability?"),
@@ -1938,11 +1936,11 @@ STAGE_1 = [
             E("configs/stages/stage-1/depth_margin_selection/design.json",
               "the protocol: arms, fixed conditions, calibration identity, objective, selection rules, training, "
               "evaluation, analysis", field="authorizes", equals="nothing"),
-            E("data/stages/stage-1/depth_margin_selection/pairs_v5/manifest.json",
-              "the classified positive/negative pairs (v5): verification, mechanisms, coverage, sources by sha256",
-              field="version", equals="dms_pairs@v5"),
-            E("data/stages/stage-1/depth_margin_selection/generated_v5/candidate/manifest.json",
-              "the candidate pair set pending data review (existing outputs re-read under dms_verify@v5): coverage, "
+            E("data/stages/stage-1/depth_margin_selection/pairs_v6/manifest.json",
+              "the classified positive/negative pairs (v6): verification, mechanisms, coverage, sources by sha256",
+              field="version", equals="dms_pairs@v6"),
+            E("data/stages/stage-1/depth_margin_selection/generated_v6/candidate/manifest.json",
+              "the candidate pair set pending data review (rounds 1-3's outputs read under dms_verify@v6): coverage, "
               "identity rechecks, inputs by sha256",
               field="authorizes", equals="nothing"),
             E("data/stages/stage-1/depth_margin_selection/data_contract.json",
@@ -1964,7 +1962,9 @@ STAGE_1 = [
                    "the maintainer's brief of 2026-12-03, fourth round (verdict repairs, re-read of existing outputs, "
                    "two approved negative-construction rules; no paid generation; stop at READY_FOR_DATA_REVIEW)",
                    "the maintainer's review of 2b8c3717 (2026-12-03, fifth round: four verdict repairs, per-item "
-                   "readings, resample preparation at $0; stop at the data review and resample authorization boundary)"],
+                   "readings, resample preparation at $0; stop at the data review and resample authorization boundary)",
+                   "the maintainer's review of 9a911a62 (2026-12-03, sixth round: dms_resample A+B granted, $1.56 / "
+                   "$2.34 / $1.00; the open QA and tool turns; stop at READY_FOR_DATA_REVIEW)"],
         canonical_log_destination="logs/stages/stage-1/depth_margin_selection",
         classification_reason=(
             "Stage 1 by subject: which teacher blocks a depth-only initialization keeps (AGENTS.md 4.3); its "

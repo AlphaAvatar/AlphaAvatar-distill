@@ -27,9 +27,9 @@ from pathlib import Path
 
 from stages.depth_margin_selection.common import REPO, DMSError
 
-VERSION = "dms_verify@v5"
+VERSION = "dms_verify@v6"
 CLASSES = ("correct", "wrong", "unverifiable", "format_failure")
-CORRECTIONS = REPO / "data/stages/stage-1/depth_margin_selection/pairs_v5/verification_corrections.json"
+CORRECTIONS = REPO / "data/stages/stage-1/depth_margin_selection/pairs_v6/verification_corrections.json"
 IM_END = "<|im_end|>"
 
 

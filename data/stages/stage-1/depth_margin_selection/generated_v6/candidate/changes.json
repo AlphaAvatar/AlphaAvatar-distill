@@ -4,8 +4,77 @@
   "path": "data/stages/stage-1/depth_margin_selection/generated_v5/candidate/pairs.jsonl",
   "sha256": "940bc2524cbbeedbcf3d70d8db40e9bb4858c25ac9e48f9a04248860e18992ec"
  },
- "n_changed": 1,
+ "n_changed": 14,
  "changes": [
+  {
+   "item_id": "3068cd231ee07242329b|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "derived:verified"
+    ]
+   },
+   "why": [
+    "the boxed answer equals the gold key"
+   ]
+  },
+  {
+   "item_id": "3476c6d30df294566cc2|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "derived:verified"
+    ]
+   },
+   "why": [
+    "the boxed answer equals the gold key"
+   ]
+  },
+  {
+   "item_id": "b676e32fce60d85f031c|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "derived:verified"
+    ]
+   },
+   "why": [
+    "the boxed answer equals the gold key"
+   ]
+  },
+  {
+   "item_id": "squad_v2-000613|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "derived:verified"
+    ],
+    "negative": [
+     "awaits_positive",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "540892820ac15b2a7234a3d350f347a1155242464649a363a62d4c26d5c19e94"
+    ]
+   },
+   "why": [
+    "the answer names '61 million', a value of the reference's type distinct from the reference '60 million', and not the reference",
+    "recorded reading: \"This indicates that Beyoncé sold 60 million albums with Destiny's Child\" -- the reference, stated as the answer"
+   ]
+  },
+  {
+   "item_id": "squad_v2-000828|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "derived:verified"
+    ]
+   },
+   "why": [
+    "recorded reading: \"Chopin's birth is recorded as 22 February 1810 according to the parish baptismal record\" -- the reference; it adds that his family used 1 March, which the passage also says"
+   ]
+  },
   {
    "item_id": "squad_v2-001864|H-N",
    "changed": {
@@ -16,6 +85,166 @@
    },
    "why": [
     "no generated response is correct"
+   ]
+  },
+  {
+   "item_id": "squad_v2-017072|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "c308ff123a543e1a4d17952a4fbb00061a81525e8342ca59cba76af9a0ded3bf"
+    ]
+   },
+   "why": [
+    "the prompt's passage (identical to the SQuAD source item squad_v2-017072): \"Catalan fang 'mud' and rostir 'to roast', of Germanic origin, contrast with Spanish lodo and asar, of Latin origin\"; the edited answer says Spanish \"lodo\" and \"asar\" \"are of Arabic origin\" (and that the words trace to Arabic) -- a claim the passage contradicts word for word"
+   ]
+  },
+  {
+   "item_id": "squad_v2-017075|H-N",
+   "changed": {
+    "negative": [
+     "unresolved",
+     "answer_span:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "e5b4a548841f85c9fc7e804b3e7c9a2cc2aa66f2d2c0126a9590e26336ddda76"
+    ]
+   },
+   "why": [
+    "the prompt's passage (identical to the SQuAD source item squad_v2-017075): \"Thus, Catalan alfàbia 'large earthenware jar' and rajola 'tile', of Arabic origin, contrast with Spanish tinaja and teja\" -- Catalan holds Arabic loanwords; the edited answer says Arabic loanwords are found only in Spanish and that the answer is none, which the passage contradicts. The edited text still contains the words 'Arabic loanwords' inside the negation, so the automatic rule cannot read it: this reading of the complete proposition decides (bound to the edited response)"
+   ]
+  },
+  {
+   "item_id": "tc1-0dee8fdeb99d50fac46b|H-T|t1",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "derived:verified"
+    ]
+   },
+   "why": [
+    "recorded reading: lists the recorded alerts with their own areas (Siskiyou/Modoc, Lake Tahoe/Lassen) and concludes \"No direct alerts for your specific cities (SF, Santa Cruz, LA, SD)\" -- what the record shows"
+   ]
+  },
+  {
+   "item_id": "tc1-0f4eb5ac73988e0439ce|H-T|t1",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ],
+    "negative": [
+     "unresolved",
+     "terminal_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "288d9ccdb0608961de7953b382fe1b6e6042f7ac9b93c5468af89d37417771c6"
+    ]
+   },
+   "why": [
+    "tool reading (decision_under_task_constraints): asks for \"the exact planting coordinates ... so we can verify clearance from power lines and proceed with scheduling\": the policy requires utilities clearance >15 ft and forbids assuming verification without a tool (verify_planting_location takes planting_coordinates; the user gave an address and \"about 10 feet\"); asking for what the verification tool needs is a legal next action under the task's constraints -- not the only one, and not required to be",
+    "the policy's Planting Guidelines require utilities clearance >15ft, the user said about 10 feet, and the policy forbids assuming verification or action completion without explicit tool confirmation (no verification or ticket tool was called); the edited reply approves and schedules the planting -- it violates both (think block unchanged)",
+    "tool reading (decision_under_task_constraints): asks for \"the exact planting coordinates ... so we can verify clearance from power lines and proceed with scheduling\": the policy requires utilities clearance >15 ft and forbids assuming verification without a tool (verify_planting_location takes planting_coordinates; the user gave an address and \"about 10 feet\"); asking for what the verification tool needs is a legal next action under the task's constraints -- not the only one, and not required to be"
+   ]
+  },
+  {
+   "item_id": "tc1-31682db8e787f856b3a4|H-T|t3",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "wrong"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "derived:unresolved"
+    ],
+    "negative": [
+     "unresolved",
+     "original_wrong:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "857db918ebe6af33f6ba52862e28785fd5fd824ffe3c185775d3eff4a24a480e"
+    ]
+   },
+   "why": [
+    "tool reading (tool_result_and_source_contradicted): says \"Copyparty does not support file uploads by default. It acts as a static file server\" and \"Copyparty does not include built-in authentication\": the recorded tool result describes it as a \"Portable file server with accelerated resumable uploads\", and its README (github.com/9001/copyparty, read 2026-12-03) says \"running copyparty without arguments ... will give everyone read/write access to the current folder\", \"drag files/folders into the web-browser to upload\" and \"`-a usr:pwd` adds account `usr` with password `pwd`\" (per-folder, per-user permissions)",
+    "tool reading (tool_result_and_source_contradicted): says \"Copyparty does not support file uploads by default. It acts as a static file server\" and \"Copyparty does not include built-in authentication\": the recorded tool result describes it as a \"Portable file server with accelerated resumable uploads\", and its README (github.com/9001/copyparty, read 2026-12-03) says \"running copyparty without arguments ... will give everyone read/write access to the current folder\", \"drag files/folders into the web-browser to upload\" and \"`-a usr:pwd` adds account `usr` with password `pwd`\" (per-folder, per-user permissions)",
+    "no resample of this turn was generated"
+   ]
+  },
+  {
+   "item_id": "tc1-36c2dc6681a4acaf6061|H-N|t0",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ],
+    "negative": [
+     "unresolved",
+     "request_value:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "1850820025cb13fa04a73cc3a61ae40a95349cd27f40a270ca60db1f244fea71"
+    ]
+   },
+   "why": [
+    "tool reading (decision_under_task_constraints): calls get_hourly_forecast for Los Angeles (34.0522,-118.2437) with hours=48: the task's final check requires the hourly tool (calls_tools: get_hourly_forecast) and 48 is its schema maximum (1-48); that the window cannot reach Saturday is the tool's limit, not a wrong call -- a legal action under the task's constraints",
+    "the user asks about \"Los Angeles, California\"; 32.7157,-117.1611 is San Diego, about 180 km away -- the call queries the wrong location",
+    "tool reading (decision_under_task_constraints): calls get_hourly_forecast for Los Angeles (34.0522,-118.2437) with hours=48: the task's final check requires the hourly tool (calls_tools: get_hourly_forecast) and 48 is its schema maximum (1-48); that the window cannot reach Saturday is the tool's limit, not a wrong call -- a legal action under the task's constraints"
+   ]
+  },
+  {
+   "item_id": "tc1-8f8d352b1256c5d9dce1|H-N|t1",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "derived:verified"
+    ]
+   },
+   "why": [
+    "recorded reading: names the warning's areas (Central Siskiyou, Siskiyou, Modoc) and says \"this alert is not directly along the route from San Diego, CA to Catalina Island, CA\" -- what the record shows"
+   ]
+  },
+  {
+   "item_id": "tc1-e6f128e92f7625442c91|H-N|t0",
+   "changed": {
+    "original": [
+     "unverifiable",
+     "correct"
+    ],
+    "positive": [
+     "original:unverified_content",
+     "original:verified"
+    ],
+    "negative": [
+     "unresolved",
+     "request_value:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "5a45950a1dff1e0cf94800cbb5fbd8cd9316400e5be38ac072d74ff9a79d2498"
+    ]
+   },
+   "why": [
+    "tool reading (decision_under_task_constraints): calls get_hourly_forecast for Seattle (47.6062,-122.3321) with hours=48: the task requires the hourly tool and 48 is its schema maximum -- a legal action under the task's constraints, though the window cannot reach Saturday",
+    "the user asks about \"Seattle, Washington\"; 45.5152,-122.6784 is Portland, Oregon, about 230 km away -- the call queries the wrong location",
+    "tool reading (decision_under_task_constraints): calls get_hourly_forecast for Seattle (47.6062,-122.3321) with hours=48: the task requires the hourly tool and 48 is its schema maximum -- a legal action under the task's constraints, though the window cannot reach Saturday"
    ]
   }
  ],

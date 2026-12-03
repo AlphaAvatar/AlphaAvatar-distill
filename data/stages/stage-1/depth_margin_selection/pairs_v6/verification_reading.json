@@ -1,0 +1,214 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.verification_reading/v1",
+ "by": "the agent preparing the experiment, reading each case with its passage (2026-12-03, second preparation round); accepted by the maintainer's brief of 2026-12-03 (third round) with the four corrections to round 1, each bound to its response's sha256",
+ "scope": "every QA positive (squad_v2, hotpot) the verbatim span rule refuses (gold_span_missing): 21 turns; v4 adds the two QA originals whose reference the answer writes only in the plural (accepted by the answer key's string containment, not by dms_verify@v4's whole-word rule)",
+ "classes": "correct: the response answers with the reference's content (response_span is where it says it); wrong: the response gives another answer than the passage supports, or declines where the passage answers plainly; unverifiable: neither is clear (left as the verifier left it, no correction)",
+ "changes_from_v1": "pairs_v1/adjudication.json read hotpot-000016|H-N as wrong (it names all four current members: correct), hotpot-000165|H-N as equivalent (it does not give the official name the question asks for: unverifiable), squad_v2-000036|H-N and hotpot-001117|H-N as wrong (the passage answers only indirectly: unverifiable)",
+ "records": {
+  "hotpot-000016|H-N": {
+   "verdict": "correct",
+   "response_span": "Kirk Hammett",
+   "rationale": "names James Hetfield, Lars Ulrich, Kirk Hammett and Robert Trujillo, the reference's four current members; its side claim about another production is unsupported but is not the answer"
+  },
+  "hotpot-000113|H-N": {
+   "verdict": "wrong",
+   "rationale": "names the Castle of Bass Rock; the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  "hotpot-000113|H-T": {
+   "verdict": "wrong",
+   "rationale": "names the castle on the Bass Rock and says the name is not given; the passage names Tantallon Castle, the reference"
+  },
+  "hotpot-000165|H-N": {
+   "verdict": "unverifiable",
+   "rationale": "gives the 2017 Summer Deaflympics (the right event) but not its official name, which the question asks for and the passage states (the 23rd Summer Deaflympics)"
+  },
+  "hotpot-000348|H-N": {
+   "verdict": "wrong",
+   "rationale": "names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics, the reference"
+  },
+  "hotpot-000385|H-N": {
+   "verdict": "correct",
+   "response_span": "beverages",
+   "rationale": "'beverages' is the reference 'drink'"
+  },
+  "hotpot-000970|H-N": {
+   "verdict": "correct",
+   "response_span": "The Hague, Netherlands",
+   "rationale": "states The Hague, Netherlands, the reference's location; the reference is a longer sentence"
+  },
+  "hotpot-001117|H-N": {
+   "verdict": "unverifiable",
+   "rationale": "declines; the passage places the series in New Jersey but states this character's home only indirectly"
+  },
+  "squad_v2-000036|H-N": {
+   "verdict": "unverifiable",
+   "rationale": "declines; the passage gives 118 million records SOLD as a solo artist, while the question asks how many she RELEASED, so a decline is not plainly wrong"
+  },
+  "squad_v2-000828|H-N": {
+   "verdict": "wrong",
+   "rationale": "gives 1 March (the date the family used); the question asks how the birth is recorded, and the passage says the parish record gives 22 February 1810, the reference"
+  },
+  "squad_v2-001382|H-N": {
+   "verdict": "wrong",
+   "rationale": "names ternary form, the structure of the pieces; the passage says he used his etudes to teach his technique, the reference"
+  },
+  "squad_v2-001589|H-N": {
+   "verdict": "correct",
+   "response_span": "1398 to 1402",
+   "rationale": "'1398 to 1402' is the reference '1398-1402'"
+  },
+  "squad_v2-001864|H-N": {
+   "verdict": "wrong",
+   "rationale": "declines; the passage's first sentence says BMW released the first iPod automobile interface, the reference"
+  },
+  "squad_v2-008735|H-N": {
+   "verdict": "correct",
+   "response_span": "from 1581 until 1795",
+   "rationale": "'from 1581 until 1795' is the reference's period; the reference adds the reason"
+  },
+  "squad_v2-009090|H-T": {
+   "verdict": "wrong",
+   "rationale": "declines; the passage lists eukaryotes as plants, animals, fungi and protists, the reference"
+  },
+  "squad_v2-009219|H-N": {
+   "verdict": "wrong",
+   "rationale": "names World War I, which the passage describes as the earlier involvement; the other European war it names is the Second World War, the reference"
+  },
+  "squad_v2-009968|H-N": {
+   "verdict": "correct",
+   "response_span": "daylight",
+   "rationale": "daylight captured through windows and skylights is daylighting, the reference"
+  },
+  "squad_v2-015913|H-N": {
+   "verdict": "correct",
+   "response_span": "three",
+   "rationale": "'three' is the reference '3'"
+  },
+  "squad_v2-017050|H-N": {
+   "verdict": "correct",
+   "response_span": "Spanish linguists",
+   "rationale": "'Spanish linguists' is the reference 'Spanish ones'"
+  },
+  "squad_v2-017158|H-N": {
+   "verdict": "correct",
+   "response_span": "archaisms",
+   "rationale": "'as archaisms' is the reference 'as an archaism'"
+  },
+  "squad_v2-017671|H-N": {
+   "verdict": "correct",
+   "response_span": "a director",
+   "rationale": "'a director' is the reference 'Directors'"
+  },
+  "hotpot-000832|H-N": {
+   "verdict": "correct",
+   "response_span": "magazines",
+   "rationale": "'Both ... are considered magazines' gives the reference 'magazine' in the plural for the two titles the question names; the answer key accepted it by string containment, dms_verify@v4's whole-word rule does not, so the reading decides it"
+  },
+  "hotpot-000368|H-N": {
+   "verdict": "correct",
+   "response_span": "punk bands",
+   "rationale": "'are both punk bands' gives the reference 'band' in the plural (with a genre); the answer key accepted it by string containment, the whole-word rule does not, so the reading decides it"
+  },
+  "hotpot-000005|H-N": {
+   "verdict": "correct",
+   "rationale": "choice question (Henri Leconte or Jonathan Stark, more Grand Slam titles): it counts 1 for Leconte and 2 for Stark and concludes \"Therefore, Jonathan Stark won more Grand Slam titles than Henri Leconte\" -- it commits to Jonathan Stark, the reference",
+   "response_span": "Jonathan Stark"
+  },
+  "hotpot-000366|H-N": {
+   "verdict": "correct",
+   "rationale": "choice question (Modern Drummer or Bookmarks, published more often): its first sentence answers \"Modern Drummer is published more often\", and the second gives monthly against bimonthly -- it commits to Modern Drummer, the reference",
+   "response_span": "Modern Drummer"
+  },
+  "hotpot-000424|H-N": {
+   "verdict": "correct",
+   "rationale": "choice question (Beyond the Gates of Splendor or Jesus Camp, released first): it answers \"\\\"Beyond the Gates of Splendor\\\" was released first\" with 2004 against 2006 -- it commits to the reference",
+   "response_span": "Beyond the Gates of Splendor"
+  },
+  "hotpot-000431|H-N": {
+   "verdict": "correct",
+   "rationale": "choice question (democrat or republican): it names Lyndon B. Johnson as the appointing president and concludes \"Therefore, the answer is Democrat\" -- the reference",
+   "response_span": "Democrat"
+  },
+  "hotpot-000833|H-N": {
+   "verdict": "correct",
+   "rationale": "choice question (Miss Universe or Miss Perú, around longer in 2010): it concludes \"Therefore, Miss Universe was around longer in 2010\" -- it commits to the reference (its comparison of the 2010 event dates is its own reasoning, not the answer)",
+   "response_span": "Miss Universe"
+  },
+  "hotpot-001079|H-N": {
+   "verdict": "wrong",
+   "rationale": "choice question (Winnie the Pooh or The Jungle Book, released first): it answers \"Winnie the Pooh was released first\" and concludes \"\\\"Winnie the Pooh\\\" (2011) was released before \\\"The Jungle Book\\\" (1994)\" -- it commits to Winnie the Pooh; the reference is The Jungle Book (its own dates, 1994 before 2011, also contradict its conclusion)"
+  },
+  "hotpot-001109|H-N": {
+   "verdict": "correct",
+   "rationale": "choice question (Hakea or Blechnum, only found in Australia): it answers \"Hakea is the plant that is only found in Australia\" and gives Blechnum a cosmopolitan distribution -- it commits to the reference",
+   "response_span": "Hakea"
+  },
+  "hotpot-001140|H-N": {
+   "verdict": "correct",
+   "rationale": "choice question (Jefferies Group or Bank of America, headquartered in North Carolina): \"Bank of America is headquartered in North Carolina\" -- the reference",
+   "response_span": "Bank of America"
+  },
+  "squad_v2-016862|H-N": {
+   "verdict": "correct",
+   "rationale": "choice question (rise or fall): \"the number of internet users in Somalia is expected to continue to rise\" -- the reference",
+   "response_span": "rise"
+  },
+  "hotpot-000598|H-N": {
+   "verdict": "wrong",
+   "rationale": "it names the brand (\"Product Red\") and then concludes \"Therefore, the answer is Head\" -- the Dutch partner company; the question asks who owns the brand, (RED). The whole-word rule accepted it only because \"Product Red\" contains the word Red"
+  },
+  "squad_v2-009978|H-N": {
+   "verdict": "unverifiable",
+   "rationale": "it notes that \"indoor lighting is usually accomplished using light fixtures\" and then declines: \"Therefore, I cannot answer the question from the context\" -- a decline, not an answer; the whole-word rule accepted it only because the declining sentence quotes the reference"
+  },
+  "squad_v2-013250|H-N": {
+   "verdict": "unverifiable",
+   "rationale": "it mentions \"mutual exchange and sharing of resources\" and then declines: \"Therefore, I cannot answer the question based on the provided context\" -- a decline, not an answer; the whole-word rule accepted it only because the declining text quotes the reference"
+  },
+  "squad_v2-014027|H-N": {
+   "verdict": "unverifiable",
+   "rationale": "it describes the phonautograph as \"a pen-like machine\" and then declines: \"It does not explicitly state what instrument a phonautograph is similar to. Therefore, I cannot answer the question from the context\" -- a decline, not an answer"
+  },
+  "squad_v2-014258|H-N": {
+   "verdict": "wrong",
+   "rationale": "it concludes \"pubs tended to cease selling alcohol for off-premises drinking in the 1980s\"; the reference is the 1970s (the passage: \"In the 1970s the newly built supermarkets ... undercut the pub prices\"). The whole-word rule accepted it only because it also writes \"1970s\" while reasoning"
+  },
+  "squad_v2-000613|H-N": {
+   "verdict": "unverifiable",
+   "rationale": "the question asks how many albums she sold with Destiny's Child; it says \"with Destiny's Child, she sold 60 million records\" and then declines: \"Therefore, I cannot provide a precise number of albums sold with Destiny's Child\" -- its answer is a decline; found by the round-5 scan of whole-word verdicts for declines and other conclusions"
+  },
+  "squad_v2-015367|H-N": {
+   "verdict": "unverifiable",
+   "rationale": "it reads \"gold+ level costing £190 per month\" and then declines: \"Therefore, I cannot answer the question from the context\" -- a decline, not an answer; found by the round-5 scan"
+  }
+ },
+ "history": [
+  "pairs_v1/adjudication.json (round 1: 10 equivalent, 11 wrong)",
+  "pairs_v2/verification_reading.json (round 2: 10 correct, 8 wrong, 3 unverifiable; four changes from round 1)",
+  "pairs_v3: the round-2 reading unchanged, accepted",
+  "pairs_v4: unchanged; dms_verify@v4 decides QA by whole words first, so a correction applies only where the answer does not already write the reference as whole words",
+  {
+   "round": 5,
+   "utc": "2026-12-03",
+   "added": [
+    "hotpot-000005|H-N",
+    "hotpot-000366|H-N",
+    "hotpot-000424|H-N",
+    "hotpot-000431|H-N",
+    "hotpot-000598|H-N",
+    "hotpot-000833|H-N",
+    "hotpot-001079|H-N",
+    "hotpot-001109|H-N",
+    "hotpot-001140|H-N",
+    "squad_v2-000613|H-N",
+    "squad_v2-009978|H-N",
+    "squad_v2-013250|H-N",
+    "squad_v2-014027|H-N",
+    "squad_v2-014258|H-N",
+    "squad_v2-015367|H-N",
+    "squad_v2-016862|H-N"
+   ],
+   "why": "the maintainer's fifth-round brief: the nine choice questions' original responses read by their actual conclusion and bound to the item and the response sha256 (the automatic rule now reads only unambiguous answers); and five QA originals the whole-word rule called correct whose conclusion is another answer or a decline, found while reading every turn without a negative"
+  }
+ ]
+}

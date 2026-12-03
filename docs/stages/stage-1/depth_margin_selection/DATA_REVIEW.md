@@ -1,4 +1,170 @@
-# depth_margin_selection: data review (READY_FOR_DATA_REVIEW, 2026-12-03, round 5)
+# depth_margin_selection: data review (READY_FOR_DATA_REVIEW, 2026-12-04, round 6)
+
+Stage 1, branch `research/reasoning-inheritance`, not merged. The maintainer's sixth-round review of `9a911a62`
+granted `dms_resample` for the registered A+B list. Its terms: $1.56 per attempt, $2.34 over all attempts, and a
+$1.00 closeout reserve. The review also asked for the open QA and tool turns to be finished.
+
+**Two states, reported apart:**
+
+| state | result |
+| --- | --- |
+| generation | **complete** -- all 784 requests sealed in one attempt; the kind is closed |
+| data | **incomplete** -- 526 / 558 turns ready (94.27%), covering 0.9693 of the frozen weight (round 5: 515 / 0.9556) |
+
+- The candidate `generated_v6/candidate` is PENDING DATA REVIEW. The contract stays PROPOSED.
+- No selection, initialization, training or evaluation was started.
+- "A" and "B" below are only the resample tiers. Both selection arms (gradient and real margin) will use the one
+  reviewed data set.
+
+## R6.1 The resampling session
+
+| | |
+| --- | --- |
+| run | `dms_resample_20261203_154315`, one L40S at $1.09/h, 120 GB container disk, no network volume |
+| requests | 784 / 784 sealed in one attempt (none resumed or repeated); 346,297 generated tokens; worker 421.6 s |
+| time and cost | pod 17.4 min; **$0.3207** all-in (GPU $0.3159 + disk $0.0048) against the $1.56 cap |
+| clean-up | pod deleted, the provider confirms it gone; the account holds no pod or volume |
+| grant | `kinds.dms_resample.closed`; the unused $2.0193 of the ceiling and the $1.00 reserve are void, and dms_generate is still closed |
+| ledger (16:07Z) | committed $1,194.6817 (the session's $0.3207 included); project remaining $15.3183; balance $165.3638 (moved −$0.3169) |
+| **unposted** | the provider's billing rows for this pod were not yet posted (billed $1,194.3188 unchanged); the tail is this session's $0.3207 |
+| evidence | 4 sealed shards with their markers, copied to `generated_v6/round3/shards`; the run's records are under `logs/.../runs/dms_resample_20261203_154315` |
+
+## R6.2 What A and B produced
+
+| tier | turns | requests | turns with a verified positive | complete pairs |
+| --- | ---: | ---: | ---: | ---: |
+| A (never resampled; samples 0-15) | 13 | 208 | 3: squad_v2-000613, tc1-0dee H-T t1, tc1-8f8d t1 | 3 |
+| B (16 earlier failures; samples 16-47) | 18 | 576 | 4: fluid reasoning 3068cd23, 3476c6d3, b676e32f; squad_v2-000828 | 4 |
+
+- **How positives were chosen.** Each turn took its first correct sample in sample order.
+  - Fluid reasoning and math are decided by their own verifiers.
+  - QA and tool derived positives are accepted **only by a reading bound to item, request and response**: whole words
+    are not answering, and no gold decides a tool answer.
+  - 110 round-3 responses were read, plus 18 round-1 ones (R6.3).
+- **Negatives.**
+  - Five new pairs pair with their original, already shown wrong.
+  - squad_v2-000613's original is a decline, so its negative is built on the derived positive ("60 million" → "61
+    million"); the automatic verifier reads it as wrong.
+
+## R6.3 Repairs and corrections at $0
+
+- **Round-3 consumers.**
+  - `assemble.py` reads round 3's sealed shards with its own manifest (`pairs_v5/requests_manifest.json`) and merges
+    them with round 1 in sample order. `freeze.py apply --manifest` covers the per-round path.
+  - Derived readings are checked against both rounds' requests and outputs. A reading whose output is not sealed is
+    skipped; one whose output differs is refused.
+  - A real-entry test runs synthetic sealed shards through `assemble.main`. A read positive pairs with its original
+    shown wrong, a wrong or unsealed request changes nothing, and identity and weights are kept.
+- **A previously accepted pair withdrawn.** Reading the three QA derived positives rounds 1-5 had accepted on whole
+  words found that squad_v2-001864's was a decline ("Therefore, I cannot answer..."), and so are all 16 of its
+  samples. The turn left the ready set (515 → 514) before round 3 was applied. The other two were read as correct:
+  hotpot-000113 H-T and squad_v2-009090 H-T.
+- **Identity, rechecked on v6:**
+  - calibration file `c335032d…`;
+  - packing `f134fa8c…`, with all six counts equal (79 / 636 / 78 / 644,493 / 231,217 / 20,014);
+  - weights `6850895a…`, unrenormalised;
+  - all 558 original responses.
+
+  Derived responses are for this Stage-1 selection only.
+
+## R6.4 The two QA turns and the ten tool positives
+
+**QA.** Both in-project prompts are the SQuAD source items' (`squad_v2-017072`, `-017075`); the passages were read
+directly.
+
+| turn | negative | proof | automatic verifier |
+| --- | --- | --- | --- |
+| squad_v2-017072 | "Latin" → "Arabic": the answer now says Spanish *lodo* and *asar* "are of Arabic origin" | the passage says they are "of Latin origin" | wrong |
+| squad_v2-017075 | "Arabic loanwords are found only in Spanish, not in Catalan … the answer is that there are none" | the passage says Catalan *alfàbia* and *rajola* are "of Arabic origin" | unverifiable (never correct) |
+
+- For squad_v2-017072, Germanic origin was excluded as a second legal answer.
+- squad_v2-017075's negation keeps the reference words. Its reading decides the complete proposition and is bound
+  to that edited response's sha256; a test refuses any other text.
+
+**Tools.** The task's system prompt does not limit answers to tool results.
+- **Correct, 3 (pairs built):**
+  - tc1-0f4e H-T t1: asking for coordinates is a legal step under the policy (a >15 ft clearance rule, and the
+    verification tool needs coordinates). Its negative falsely approves the 10 ft planting.
+  - tc1-36c2 t0 and tc1-e6f1 t0: the task's required hourly tool, called at its 48-hour maximum. Their negatives query
+    San Diego and Portland instead.
+- **Wrong, 1:** tc1-31682 H-T t3. It says copyparty "does not support file uploads by default" and has no built-in
+  authentication. The recorded tool result says "accelerated resumable uploads"; the README says running without
+  arguments gives "everyone read/write access" and "`-a usr:pwd` adds account".
+- **Still unverifiable, 6, with their gaps:**
+  - tc1-0a92 H-N t2: a usage-frequency claim with no traceable evidence.
+  - tc1-0a92 H-T t2: quotes attributed to vendor documentation that the record lacks.
+  - tc1-31682 H-T t2: the README's verbatim text gives no default port.
+  - tc1-9c25 t2: categorisations no single check decides.
+  - tc1-9e75 H-T t1: no lounge policy exists.
+  - tc1-36c2 t1: Saturday is outside the record.
+
+`unverified_tool_positives` stays closed.
+
+## R6.5 Not ready: 32 turns, each counted once
+
+| class | turns | weight | turns |
+| --- | ---: | ---: | --- |
+| no correct sample in round 3 | 24 | 0.0257 | fluid reasoning 3d5a94cd, 48472a14, 7371b6a2, 7b5b3b8c, 7c3531ea, be6d5e28 (48 samples each); gsm8k-002195 (48); QA hotpot-000113, -000165, -000348, -001117, squad_v2-000036, -001382, -009219 (48 each: consistent wrong answers or declines), hotpot-000598, -001079, squad_v2-009978, -013250, -014027, -014258, -015367 (16 each: the same wrong answer or a decline); tool tc1-2343 t1, tc1-47fe t1, tc1-e6f1 t1 (16 each: day mislabels, or incomplete) |
+| need a derived positive, never in a granted round | 2 | 0.0010 | squad_v2-001864 (16 round-1 samples, all declines); tc1-31682 H-T t3 (wrong this round, never resampled) |
+| tool positive unverifiable | 6 | 0.0040 | R6.4 |
+
+For the 26 derived-positive turns, only new sampling could add a positive, and this grant's list is spent. More
+samples look unlikely to help for most of them:
+- The 24 above failed every attempt, mostly with the same wrong answer or a decline.
+- The two never-sampled turns would need a new grant: 16 samples each, about $0.20–0.30 at this session's measured
+  rates. This is a figure to review, not a request.
+
+## R6.6 Coverage
+
+| group | mode | turns | ready (v5 → v6) | weight | ready weight |
+| --- | --- | ---: | ---: | ---: | ---: |
+| abstract / analogical | non-thinking | 20 | 17 → 18 | 0.1000 | 0.0900 |
+| abstract / analogical | thinking | 6 | 6 → 6 | 0.1000 | 0.1000 |
+| compositional generalization | non-thinking | 43 | 38 → 40 | 0.1000 | 0.0921 |
+| compositional generalization | thinking | 10 | 10 → 10 | 0.1000 | 0.1000 |
+| inductive rule discovery | non-thinking | 23 | 22 → 22 | 0.1000 | 0.0962 |
+| inductive rule discovery | thinking | 9 | 9 → 9 | 0.1000 | 0.1000 |
+| task-contained deduction | non-thinking | 46 | 46 → 46 | 0.1000 | 0.1000 |
+| task-contained deduction | thinking | 11 | 11 → 11 | 0.1000 | 0.1000 |
+| supporting: GSM8K | non-thinking | 17 | 16 → 16 | 0.0167 | 0.0157 |
+| supporting: GSM8K | thinking | 5 | 5 → 5 | 0.0167 | 0.0167 |
+| supporting: OpenMath | non-thinking | 11 | 11 → 11 | 0.0167 | 0.0167 |
+| supporting: OpenMath | thinking | 3 | 3 → 3 | 0.0167 | 0.0167 |
+| supporting: code | non-thinking | 7 | 7 → 7 | 0.0167 | 0.0167 |
+| supporting: code | thinking | 3 | 3 → 3 | 0.0167 | 0.0167 |
+| supporting: HotpotQA | non-thinking | 109 | 103 → 103 | 0.0167 | 0.0157 |
+| supporting: HotpotQA | thinking | 6 | 6 → 6 | 0.0167 | 0.0167 |
+| supporting: SQuAD v2 | non-thinking | 155 | 143 → 146 | 0.0167 | 0.0157 |
+| supporting: SQuAD v2 | thinking | 15 | 15 → 15 | 0.0167 | 0.0167 |
+| supporting: tool calling | non-thinking | 41 | 32 → 35 | 0.0167 | 0.0142 |
+| supporting: tool calling | thinking | 18 | 12 → 14 | 0.0167 | 0.0130 |
+| **total** | | **558** | **515 → 526** | **1.0000** | **0.9693** |
+
+547 negatives are built and 526 pairs are usable. The 21 apart are 19 originals shown wrong with no positive and 2
+`evidence_value` negatives on unverifiable tool positives.
+
+## R6.7 Validation
+
+- **Experiment suite:** 51 tests. New this round:
+  - the round-3 real-entry import;
+  - the override binding;
+  - the closed grant refusing both kinds;
+  - readings bound across rounds.
+- **Rebuilds:** pairs_v6 rebuilds byte for byte; the candidate reassembles identically.
+- **Core suites:** DMR1 mechanism, depth recurrence, response margin (167 with the experiment suite), architecture and docs pass. The 2 migration-test failures (`data/eval_behavior_v0`) also fail at HEAD.
+
+## R6.8 Decisions owed
+
+1. Any further sampling for the 26 derived-positive turns: a new request (R6.5).
+2. The 6 unverifiable tool positives.
+3. The v6 readings.
+4. Then the contract (frozen only when all 558 are ready, or after a decision on the rest), the project cap
+   (+$65.47 hard caps and reserves / +$94.95 ceilings and reserves for selection and training, estimates) and
+   storage.
+
+---
+
+# Round 5 report (history; superseded by round 6 where they differ)
 
 Stage 1, branch `research/reasoning-inheritance`, not merged. The maintainer's fifth-round review of `2b8c3717`
 asked for four verdict repairs, per-item construction and verification of the open negatives, and resample

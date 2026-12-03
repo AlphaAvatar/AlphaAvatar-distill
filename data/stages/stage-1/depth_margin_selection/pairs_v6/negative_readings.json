@@ -1,0 +1,3141 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.negative_readings/v1",
+ "by": "the agent, reading each turn's question, passage (or request, tool schema and recorded results) and the verified response (2026-12-03, round 5); round 6: squad_v2-017072 and -017075 built from their passages' own facts, and the three tool turns read correct this round",
+ "scope": "every turn whose verified positive no automatic route gave a negative after round 4: 178 QA turns, 4 choice questions whose option exchange the automatic rule no longer reads, 13 tool turns",
+ "rule": "a counterfactual of the question's semantic type, wrong by explicit evidence (the passage, the request or the recorded tool result); aliases, equivalents, super- or sub-types and any other value the passage could support are excluded and named in `excluded`; a candidate may come from outside the passage; never chosen because it merely differs from the reference. The build applies the edit to the response the reading names (its sha256), then refuses the record if the automatic verifier reads the edited response as correct (a QA edit without an exchange must read wrong) or an edited call no longer parses",
+ "records": [
+  {
+   "item_id": "hotpot-000005|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "e385a3f97fe7800c13fe4ec09c2465ab58fd826a44b9b0c00296a1708ff6589a",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Jonathan Stark",
+    "to": "Henri Leconte",
+    "occurrences": "all",
+    "exchange": true
+   },
+   "type": "choice option (tennis player)",
+   "evidence": "the two options exchanged throughout: the edited answer concludes \"Therefore, Henri Leconte won more Grand Slam titles than Jonathan Stark\" -- it commits to Henri Leconte, the question's other option; the reference is Jonathan Stark"
+  },
+  {
+   "item_id": "hotpot-000007|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "1b9634813149bf05bf7e6b14d6458e614c61893c456138e8c11cfdb753592103",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Badr Hari",
+    "to": "Peter Aerts",
+    "occurrences": "all"
+   },
+   "type": "person (kickboxer)",
+   "evidence": "the question's description (once considered the best kickboxer, controversies over unsportsmanlike conduct and violent crimes) is the passage's Badr Hari; Peter Aerts is a different fighter the passage names only on a roster (\"Badr Hari, Peter Aerts, Peter Graham, ...\")",
+   "excluded": "no alias of Badr Hari"
+  },
+  {
+   "item_id": "hotpot-000016|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "452ad8fe422a710c631869c1dedc5794e614be416c2c1a308889deb8dec8f9c3",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Kirk Hammett",
+    "to": "Dave Mustaine",
+    "occurrences": "all"
+   },
+   "type": "person (band member)",
+   "evidence": "passage: \"Metallica's current lineup comprises founding members Hetfield and Ulrich, longtime lead guitarist Kirk Hammett, and bassist Robert Trujillo\"; Dave Mustaine is not a current member (he left in 1983), so the edited list names a non-member",
+   "excluded": "the other three current members"
+  },
+  {
+   "item_id": "hotpot-000078|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "c6683187311f91421c26aa32d5a25fdcfdf7c03e6c58ddb860ad7adfa50b81d7",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Dennis Publishing",
+    "to": "Condé Nast",
+    "occurrences": "all"
+   },
+   "type": "publishing company",
+   "evidence": "passage: Bizarre was published by John Brown Publishing, then I Feel Good Publishing, and \"is now published by Dennis Publishing\", a sister publication to the Fortean Times; Condé Nast published neither",
+   "excluded": "John Brown Publishing and I Feel Good Publishing (earlier publishers of Bizarre, and of the Fortean Times: possibly legal)"
+  },
+  {
+   "item_id": "hotpot-000091|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "b2b55363a6a576c5a416a0c43a5243e8b946c8fc7a920dd0017f1726ca687da3",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Fu Manchu",
+    "to": "The Smashing Pumpkins",
+    "occurrences": "all"
+   },
+   "type": "band",
+   "evidence": "passage: \"Fu Manchu is an American, Southern California-based stoner rock band\"; The Smashing Pumpkins also covered \"Godzilla\" but are a Chicago band, not southern-California based",
+   "excluded": "Racer X (a Los Angeles band the passage lists among the covers: possibly legal)"
+  },
+  {
+   "item_id": "hotpot-000105|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "3e3ee96a7405062ec2edb96823839ac6ff3d8fe188b8a483cfad3c6c145f0dc7",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Academy of Motion Picture Arts and Sciences (AMPAS)",
+    "to": "Recording Academy",
+    "occurrences": "all"
+   },
+   "type": "award-presenting organization",
+   "evidence": "passage: the Academy Award for Best Director \"is an award presented annually by the Academy of Motion Picture Arts and Sciences\"; the Recording Academy presents the Grammy Awards, for which Noonan's direction of \"Babe\" was not nominated",
+   "excluded": "AMPAS / the Academy"
+  },
+  {
+   "item_id": "hotpot-000138|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "c8c781210f89307f3b243e81c6e937476901f8098c6eedc3cd4cecb6bf32f07b",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Cognizant",
+    "to": "Infosys",
+    "occurrences": "all"
+   },
+   "type": "IT services corporation",
+   "evidence": "passage: \"Cognizant is an American multinational corporation that provides IT services\" (the New Jersey company the question describes); Infosys is an Indian company headquartered in Bengaluru"
+  },
+  {
+   "item_id": "hotpot-000160|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "c42dca69a6dbd1c5ab2819ef70bdf5de23f2ca05d51094d6a79fcff3ff071e98",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "rock",
+    "to": "jazz",
+    "occurrences": "all"
+   },
+   "type": "music genre",
+   "evidence": "passage: Jane's Addiction is \"an American alternative rock band\" and Weeping Willows a rock band; the edited answer has them play \"alternative jazz\" and \"indie jazz\" -- not rock",
+   "excluded": "rock subgenres"
+  },
+  {
+   "item_id": "hotpot-000179|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "30b70ae2e53c190a9cf2792b22e944437a8ad28d632dd83895f07543dee4f1c7",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Saturday Night Live",
+    "to": "SCTV",
+    "occurrences": "all"
+   },
+   "type": "television sketch show",
+   "evidence": "passage: \"He was an original member of the 'Not Ready for Prime Time Players' on 'Saturday Night Live' (1975-1979)\"; SCTV is a different (Canadian) sketch show whose cast did not include Dan Aykroyd"
+  },
+  {
+   "item_id": "hotpot-000185|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "0547402f6effc6271936d82e391b2d6d4e021e4d0d34efb6103c8751fda8873a",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Halestorm",
+    "to": "Evanescence",
+    "occurrences": "all"
+   },
+   "type": "band",
+   "evidence": "passage: \"'Apocalyptic' is a song by the American hard rock band Halestorm\" whose vocalist is Lzzy Hale; Evanescence is a different band (Amy Lee's)"
+  },
+  {
+   "item_id": "hotpot-000245|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "4db464c4d2b697a6526f920289e21cf45e41a45de52e65da3c67b6004438532c",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "August Burns Red",
+    "to": "Killswitch Engage",
+    "occurrences": "all"
+   },
+   "type": "metalcore band",
+   "evidence": "passage: Carson Slovak produced \"August Burns Red, Texas In July, Everclear\"; August Burns Red is the metalcore band from Lancaster, Pennsylvania; Killswitch Engage is a Massachusetts metalcore band the passage does not connect to Slovak"
+  },
+  {
+   "item_id": "hotpot-000269|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "a87ffe88089961c1256ce7ea2ef8842aca24481c8b92497e539da43f452baef2",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Aadesh Shrivastava",
+    "to": "Shankar Mahadevan",
+    "occurrences": "all"
+   },
+   "type": "person (show mentor)",
+   "evidence": "passage: the show's new mentors are \"Aadesh Shrivastava, Shankar Mahadevan and Pritam\"; only Shrivastava died (5 September 2015, in Kokilaben hospital) -- Shankar Mahadevan is another mentor of the same show"
+  },
+  {
+   "item_id": "hotpot-000296|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "aa862b73b4a5b5e310d744f23ea5cd523b0cc5fc661fb3971add5dece6672467",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "England",
+    "to": "Scotland",
+    "occurrences": "all"
+   },
+   "type": "country",
+   "evidence": "passage: Huddersfield is in West Yorkshire, England, where the club plays; Scotland is a different country",
+   "excluded": "the United Kingdom / Britain (containing England: possibly legal)"
+  },
+  {
+   "item_id": "hotpot-000296|H-T",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "7769ba04be529b53bb982c106b4d7f6829515a209c9af58b288e9f360689262b",
+   "mechanism": "terminal_edit",
+   "contrast": "terminal_answer",
+   "where": "answer",
+   "edit": {
+    "from": "England",
+    "to": "Scotland",
+    "occurrences": "all"
+   },
+   "type": "country",
+   "evidence": "as the non-thinking turn: the stadium is in Huddersfield, West Yorkshire, England; the edited final answer says Scotland (think block unchanged)",
+   "excluded": "the United Kingdom / Britain"
+  },
+  {
+   "item_id": "hotpot-000298|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "7b2ed23b161e7f5edf3fc8d4cb4f818a8fb96ea47d8950793554e23ef3ad007c",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "George Frideric Handel",
+    "to": "Johann Sebastian Bach",
+    "occurrences": "all"
+   },
+   "type": "person (composer)",
+   "evidence": "passage: Handel \"was a German, later British, baroque composer who spent the bulk of his career in London\" (the question's description); Bach never became British nor worked in London"
+  },
+  {
+   "item_id": "hotpot-000309|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "a4990242b21af0ee056f915dd9d6891224f134c7d9d5d5a2b9d8a241291c7b12",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Prodigy",
+    "to": "Jadakiss",
+    "occurrences": "all"
+   },
+   "type": "person (rapper)",
+   "evidence": "passage: \"Albert Johnson ... better known by his stage name Prodigy\"; Jadakiss is another guest on the album (\"Yo Gotti, Trey Songz, Kidd Kidd, Jadakiss, ...\"), born Jason Phillips"
+  },
+  {
+   "item_id": "hotpot-000315|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "85efd46b3faca91db4cfe96635cb7e90773854018434598473e13160fe3e4833",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Sir C. V. Raman",
+    "to": "Rabindranath Tagore",
+    "occurrences": "all"
+   },
+   "type": "person (Nobel laureate)",
+   "evidence": "Chandrasekhar's uncle and fellow Nobel laureate is C. V. Raman (the reference); Rabindranath Tagore is a Nobel laureate who was not his uncle"
+  },
+  {
+   "item_id": "hotpot-000339|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "4ee6c0535b65135bec0dd185b00e776da1e444005b5d5c97bf5372246da7a83c",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Glassroth v. Moore",
+    "to": "Van Orden v. Perry",
+    "occurrences": "all"
+   },
+   "type": "court case",
+   "evidence": "the case about Roy Moore (president of the Foundation for Moral Law) and his Ten Commandments monument is Glassroth v. Moore; Van Orden v. Perry concerned a Texas Capitol monument and Rick Perry, not Moore"
+  },
+  {
+   "item_id": "hotpot-000340|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "7099aaee8f2c871ebedda785303f0018c01ec84de9280d3ed6ca44af116677a7",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Memphis",
+    "to": "Nashville",
+    "occurrences": "all"
+   },
+   "type": "city",
+   "evidence": "passage: \"the game has been sponsored by Memphis-based auto parts retailer AutoZone\"; Nashville is a different Tennessee city"
+  },
+  {
+   "item_id": "hotpot-000347|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "e2ecae8251294d3e4b360dae549641ab14c507577397fcdc3b08c2d63a504284",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Rhapsody in Blue",
+    "to": "An American in Paris",
+    "occurrences": "all"
+   },
+   "type": "orchestral composition",
+   "evidence": "passage: his best-known orchestral works are \"Rhapsody in Blue\" (1924) and \"An American in Paris\" (1928) -- the edited answer names the 1928 work for the question's 1924 composition"
+  },
+  {
+   "item_id": "hotpot-000361|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "c18c9ce76505a5c8b73e1e2e48de738ee76d3a99536104b66ba52c2c35682247",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Granby",
+    "to": "Boulder",
+    "occurrences": "all"
+   },
+   "type": "American city",
+   "evidence": "passage: Heemeyer \"drove his armored bulldozer through Granby, Colorado\" (the events \"Leviathan\" drew on); Boulder is a different Colorado city"
+  },
+  {
+   "item_id": "hotpot-000366|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "7be5386f3541ffae10f92a4f08f440519da11fa8dd5ef89ba355ebdad1b3ceca",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Modern Drummer",
+    "to": "Bookmarks",
+    "occurrences": "all",
+    "exchange": true
+   },
+   "type": "choice option (publication)",
+   "evidence": "the two options exchanged throughout: the edited answer says \"Bookmarks is published more often. Bookmarks is a monthly publication, while Modern Drummer is a bimonthly publication\" -- it commits to Bookmarks, the question's other option; the reference is Modern Drummer"
+  },
+  {
+   "item_id": "hotpot-000368|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "e203b40d6f2c34325778944cd2cdcdbd1f9604f1ee542ed5045f2f48ea91b540",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "bands",
+    "to": "magazines",
+    "occurrences": "all"
+   },
+   "type": "kind of entity",
+   "evidence": "the passage describes Mindless Self Indulgence as a band (\"a live album by the band Mindless Self Indulgence\") and Tappi Tíkarrass likewise; the edited answer calls both \"punk magazines\"",
+   "excluded": "musical groups, rock or punk bands"
+  },
+  {
+   "item_id": "hotpot-000385|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "c2f2bdfb1d6b1c3e0bc6c97711f46eccf682dc516e907ee7574f864d9bafd5a3",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "beverages",
+    "to": "breakfast cereals",
+    "occurrences": "all"
+   },
+   "type": "kind of product",
+   "evidence": "passage: \"Pocari Sweat is a Japanese sports drink\" and \"Robinsons is an English fruit drink brand\"; the edited answer calls both breakfast cereals",
+   "excluded": "drinks, soft drinks"
+  },
+  {
+   "item_id": "hotpot-000394|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "0b46740e548e8f95b30a28de78227ad4f0299c590e74bb6a89016c8d4a0edf6c",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Tyndall Air Force Base",
+    "to": "Eglin Air Force Base",
+    "occurrences": "all"
+   },
+   "type": "air force base",
+   "evidence": "passage: \"Tyndall Air Force Base is a United States Air Force Base located 12 mi east of Panama City, Florida\"; Eglin Air Force Base is a different Florida base (near Valparaiso), not 12 mi east of Panama City"
+  },
+  {
+   "item_id": "hotpot-000416|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "d9d7f976d58aae2d478f063d0d9cd4094e5c3348bcbb501f3d6620689bac3d89",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "New Orleans Saints",
+    "to": "Miami Dolphins",
+    "occurrences": "all"
+   },
+   "type": "NFL team",
+   "evidence": "passage: \"The New Orleans Saints chose him in the first round of the 2011 NFL Draft\"; the Miami Dolphins did not draft him"
+  },
+  {
+   "item_id": "hotpot-000423|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "ccfc96b213b93a715fbe515254b81a41342031662d84292dc68881dbf545700f",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "film director",
+    "to": "architect",
+    "occurrences": "all"
+   },
+   "type": "occupation",
+   "evidence": "passage: Barker \"was a pioneer film director\" and Hutchison likewise directed films; neither is an architect",
+   "excluded": "actor (possibly shared: not used)"
+  },
+  {
+   "item_id": "hotpot-000424|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "d0f8819b9701c5b5e2b7cdf436fd0701c7b7fed0d6399516815e455b022754cb",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Beyond the Gates of Splendor",
+    "to": "Jesus Camp",
+    "occurrences": "all",
+    "exchange": true
+   },
+   "type": "choice option (film)",
+   "evidence": "the two options exchanged throughout: the edited answer says \"\\\"Jesus Camp\\\" was released first. It was released in 2004, while \\\"Beyond the Gates of Splendor\\\" was released in 2006\" -- it commits to Jesus Camp, the other option; the reference is Beyond the Gates of Splendor (released 2004 per the passage)"
+  },
+  {
+   "item_id": "hotpot-000471|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "195e8fea021bf03fb6d9afe1132fb2a11548d6e34ffb29901c73aabace25d7d6",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Predestination",
+    "to": "Daybreakers",
+    "occurrences": "all"
+   },
+   "type": "film",
+   "evidence": "passage: \"Predestination is a 2014 Australian science fiction thriller film\" by the Spierig brothers, Jenkins's film; Daybreakers is the Spierigs' 2009 film, not 2014"
+  },
+  {
+   "item_id": "hotpot-000492|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "58e355351fe39d75c742990f1c154218a85af73c84aac3a28be41a65d5a1b674",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "American",
+    "to": "Canadian",
+    "occurrences": "all"
+   },
+   "type": "nationality",
+   "evidence": "passage: the male lead (Billy Zane) \"is an American actor and producer\"; Canadian is a different nationality"
+  },
+  {
+   "item_id": "hotpot-000511|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "2cc06067a1fa83a27939eb844b9437f7022488132ce99ecb2d97ab4f2c9ad780",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "William Grant Still",
+    "to": "Aaron Copland",
+    "occurrences": "all"
+   },
+   "type": "person (composer)",
+   "evidence": "passage: \"Composer William Grant Still and soprano Leontyne Price both have associations with the company\"; Still died December 3, 1978; Aaron Copland died in 1990 and the passage ties him to no Jackson opera company"
+  },
+  {
+   "item_id": "hotpot-000518|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "154ae21c74bce66757f93e5c70e85e75799516ea9b3118f5d4b51380cb792222",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Ngangkiparri",
+    "to": "Karrawirra Parri",
+    "occurrences": "all"
+   },
+   "type": "Kaurna river name",
+   "evidence": "passage: \"The Onkaparinga River, known as Ngangkiparri in the Kaurna language\" (the river along Mount Torrens); Karrawirra Parri is the Kaurna name of a different river, the River Torrens"
+  },
+  {
+   "item_id": "hotpot-000541|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "05f768a05cbd6da8904c481e96cab11a85a0fa3909263209d257a006fa686a06",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Ulster",
+    "to": "Munster",
+    "occurrences": "all"
+   },
+   "type": "Irish province",
+   "evidence": "passage: the Táin tells \"of the invasion of Ulster by Queen Medb of Connacht\"; Munster is the southern province, not the one she invaded"
+  },
+  {
+   "item_id": "hotpot-000541|H-T",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "4573cc7520b628ce1db2ecc661d5fca79ff8baa0747b3b8d98e677d18ef554cf",
+   "mechanism": "terminal_edit",
+   "contrast": "terminal_answer",
+   "where": "answer",
+   "edit": {
+    "from": "Ulster",
+    "to": "Munster",
+    "occurrences": "all"
+   },
+   "type": "Irish province",
+   "evidence": "as the non-thinking turn: the invasion is of Ulster; the edited final answer (every mention) says Munster (think block unchanged)"
+  },
+  {
+   "item_id": "hotpot-000553|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "4fa0d8a13de46150c20c4cedfce2d78cde776a095cda39bb17780ec03206223f",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Greta Garbo",
+    "to": "Ingrid Bergman",
+    "occurrences": "all"
+   },
+   "type": "person (actress)",
+   "evidence": "passage: \"'Lonely Feeling' is dedicated to the Swedish actress Greta Garbo\"; Ingrid Bergman is a different Swedish actress, whose American career began in 1939"
+  },
+  {
+   "item_id": "hotpot-000607|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "ec12bf7795d28575e215186f5df6d19a8c96ec34849ae9560fa6e51b7f9a1279",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Requiem in White",
+    "to": "Mors Syphilitica",
+    "occurrences": "all"
+   },
+   "type": "band",
+   "evidence": "passage: \"He performed in the gothic rock bands Requiem in White from 1985 to 1995 and Mors Syphilitica from 1995 to 2002\" -- Mors Syphilitica is the band of 1995-2002, not 1985-1995"
+  },
+  {
+   "item_id": "hotpot-000613|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "35a9eb7d42049e7a992309bac7a7f0d791e9ea452d031a5ed3fa27d78400daa6",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Sports Illustrated",
+    "to": "Time",
+    "occurrences": "all"
+   },
+   "type": "publication",
+   "evidence": "passage: \"He was the first high school athlete to be featured on the cover of 'Sports Illustrated'\"; Time is a different magazine"
+  },
+  {
+   "item_id": "hotpot-000635|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "b6db259d3af1b05f391929d86d4f986d50b32f93815947e5d0b66814d5f94d7c",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Gary Sinise",
+    "to": "Ron Howard",
+    "occurrences": "all"
+   },
+   "type": "person (director)",
+   "evidence": "passage: \"The movie was directed by Gary Sinise\"; the edited answer says Ron Howard directed it",
+   "excluded": "the film's Emmy-winning cast (possibly legal: not used)"
+  },
+  {
+   "item_id": "hotpot-000650|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "5e1257653c9cca3c623d94244651193df7935a99e3dc2e0ef076a44362562bd3",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Unfabulous",
+    "to": "Drake & Josh",
+    "occurrences": "all"
+   },
+   "type": "television show",
+   "evidence": "passage: \"Unfabulous is an American teen sitcom that aired on Nickelodeon\", created by Sue Rose; Drake & Josh is a different 2004 Nickelodeon show (created by Dan Schneider) without Molly Hagan"
+  },
+  {
+   "item_id": "hotpot-000660|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "32fb39f70ff6885339fac2b247223d2c7e47055e2f986a55a65d8d889547c283",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Benny Andersson",
+    "to": "Stig Anderson",
+    "occurrences": "all"
+   },
+   "type": "person",
+   "evidence": "passage: ABBA's \"Mamma Mia\" was written by \"Benny Andersson, Björn Ulvaeus and Stig Anderson\"; the film's co-producers were Ulvaeus and Benny Andersson -- Stig Anderson (ABBA's manager) was not"
+  },
+  {
+   "item_id": "hotpot-000666|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "185678f267b5b43d58559f502260cd020aec829de1d42cfcca6fa03fe3b6f9fb",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Warrior King",
+    "to": "Great River",
+    "occurrences": "all"
+   },
+   "type": "meaning of a name",
+   "evidence": "passage: \"'Ghana' means 'Warrior King' in the Soninke language\"; the edited answer gives a different meaning"
+  },
+  {
+   "item_id": "hotpot-000667|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "35d9d7aed2323117931cda54e244b25c50dc8dcf4c750560313714a8bb1d60f3",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "The Jungle Book",
+    "to": "Kim",
+    "occurrences": "all"
+   },
+   "type": "book",
+   "evidence": "passage: Kipling wrote \"Captains Courageous\", \"The Jungle Book\", ... and worked on \"Kim\"; Shere Khan is the antagonist of The Jungle Book, not of Kim"
+  },
+  {
+   "item_id": "hotpot-000675|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "07b945be7f523d2021fd2b0f88eb09b8a4e83a8499c832bb819651c83391c9a5",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "United States",
+    "to": "Canada",
+    "occurrences": "all"
+   },
+   "type": "country",
+   "evidence": "passage: \"Coppin State University is a historically black college located in Baltimore, Maryland, United States\""
+  },
+  {
+   "item_id": "hotpot-000677|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "afd2a9a70f9a7399dad600e2767047cee729891ad6fc1aa9179304c11d6e2b8f",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "John Ritter",
+    "to": "Bob Saget",
+    "occurrences": "all"
+   },
+   "type": "person (actor)",
+   "evidence": "passage: \"the show starred John Ritter during its first season\"; Bob Saget was not in the show",
+   "excluded": "James Garner (joined the cast later: possibly legal for 'starred')"
+  },
+  {
+   "item_id": "hotpot-000695|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "59639870d57606de5f0d485c19b562898851fc445f785782b10bf3135decdb45",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Belgium",
+    "to": "Germany",
+    "occurrences": "all"
+   },
+   "type": "country",
+   "evidence": "passage: the Trappist brewery is Westmalle (Belgium, as the answer itself writes); Germany is a different country"
+  },
+  {
+   "item_id": "hotpot-000738|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "dc62b10553a15a3508e3c2b9d05e3d13feea2496a939fbc8273cda40c60ee268",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "raw sexuality",
+    "to": "gentle serenity",
+    "occurrences": "all"
+   },
+   "type": "quality of the work",
+   "evidence": "passage: \"His work is noted for its intensity and its raw sexuality\"; gentle serenity is the opposite of what the passage says",
+   "excluded": "the many self-portraits (also named in the passage: possibly legal)"
+  },
+  {
+   "item_id": "hotpot-000746|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "fcfce31474c098de084ce1bd1ea54504d11bc41bcc41be5f367b53f7169c991c",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "United States Secretary of State",
+    "to": "United States Secretary of Defense",
+    "occurrences": "all"
+   },
+   "type": "cabinet position",
+   "evidence": "passage: \"Clinton resigned from the Senate on January 21, 2009 to become United States Secretary of State for the Obama Administration\""
+  },
+  {
+   "item_id": "hotpot-000762|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "cf6ae1c7877f189d19c50f2013674dc5cee37e161d84dc733a656a7b1db720a4",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "World War II",
+    "to": "World War I",
+    "occurrences": "all"
+   },
+   "type": "historic event",
+   "evidence": "the Me 263 was developed from the Me 163 in 1944-45, the end of World War II (the passage's Japanese J8M likewise, before Japan's surrender that ended World War II); World War I ended in 1918"
+  },
+  {
+   "item_id": "hotpot-000763|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "2c94f747abf6005794bb5eea9775fe087661c8d97544f26490dcfc753fda89cb",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Hit Parader",
+    "to": "Creem",
+    "occurrences": "all"
+   },
+   "type": "music magazine",
+   "evidence": "passage: \"Hit Parader was an American music magazine that operated between 1942 and 2008\" and had \"The Wild Bunch\" (1984); Creem is a different magazine (1969-1989)"
+  },
+  {
+   "item_id": "hotpot-000797|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "9906cacd8d40ac43c352f097e17cf0022f03d548e34adcd417ee723b20c1daee",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "The Funtastic World of Hanna-Barbera",
+    "to": "Kongfrontation",
+    "occurrences": "all"
+   },
+   "type": "theme-park attraction",
+   "evidence": "passage: \"The Funtastic World of Hanna-Barbera was a simulator ride at Universal Studios Florida\" replaced by Jimmy Neutron's Nicktoon Blast; Kongfrontation was another original attraction, featuring King Kong, not Yogi Bear"
+  },
+  {
+   "item_id": "hotpot-000803|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "0ac67d6e7b9ed14421da60396ea2c86c95452e814e4094f63da0abc6d1f48289",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Kënga Magjike",
+    "to": "Sanremo Music Festival",
+    "occurrences": "all"
+   },
+   "type": "music competition",
+   "evidence": "passage: \"Kënga Magjike ... is a major musical event in Albania\" that she won; the Sanremo Music Festival is Italian",
+   "excluded": "Festivali i Këngës (an Albanian contest she also won: possibly legal)"
+  },
+  {
+   "item_id": "hotpot-000817|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "d323f09a452a6a263d02589e159f8ca8b10c554cc7b867d79406d1df017d837f",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "John Flamsteed",
+    "to": "James Bradley",
+    "occurrences": "all"
+   },
+   "type": "person (astronomer)",
+   "evidence": "passage: Halley \"was the second Astronomer Royal in Britain, succeeding John Flamsteed\"; James Bradley succeeded Halley, not the reverse, so Halley is not \"the successor of James Bradley\""
+  },
+  {
+   "item_id": "hotpot-000822|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "4700b839d98af13304c3d1b350dbce3dab6c82db78e28c455e7e00618a3030e3",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Supernatural",
+    "to": "Arrow",
+    "occurrences": "all"
+   },
+   "type": "television show",
+   "evidence": "passages: Ruby is a character of \"Supernatural\" (season 3); Katie Cassidy plays Laurel Lance on \"Arrow\", not Ruby"
+  },
+  {
+   "item_id": "hotpot-000832|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "ba569c7d0f9a8e4dad19e3d1ef52000bb7a4ab72e45ed39f4ef0b68014ec2b25",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "magazines",
+    "to": "newspapers",
+    "occurrences": "all"
+   },
+   "type": "kind of publication",
+   "evidence": "the passages describe Martha Stewart Living and Tall Timber Short Lines as magazines; the edited answer calls them newspapers",
+   "excluded": "periodicals, publications"
+  },
+  {
+   "item_id": "hotpot-000835|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "033f13520213fa5366624a4e733c5371d8232a183957b31ffbca166e3dbd3701",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Anne Clarissa Eden, also known as Clarissa Eden",
+    "to": "Beatrice Eden",
+    "occurrences": "all"
+   },
+   "type": "person",
+   "evidence": "passage: \"Anne Clarissa Eden, Dowager Countess of Avon ... is the widow of Anthony Eden, 1st Earl of Avon\"; Beatrice Eden was his first wife, divorced in 1950 and died in 1957 -- not his widow",
+   "excluded": "Clarissa Eden, Countess of Avon"
+  },
+  {
+   "item_id": "hotpot-000875|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "e0451b317dbc132d6c432ff2bfa7d853029c575bff257b9d77c4e8c04ef60813",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Tea Party Caucus",
+    "to": "Congressional Progressive Caucus",
+    "occurrences": "all"
+   },
+   "type": "congressional caucus",
+   "evidence": "passage: the Representative (Joe Barton) is \"a member of the Tea Party Caucus\"; the Congressional Progressive Caucus is a Democratic caucus he did not join"
+  },
+  {
+   "item_id": "hotpot-000916|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "c80fc0ad839becc0c980eb520baa777510723aec790e0bc4b23ed560d4145af1",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Northern",
+    "to": "Merseyrail",
+    "occurrences": "all"
+   },
+   "type": "train operator",
+   "evidence": "passage: \"The station is managed by Northern, who also provide all passenger trains serving it\"; Merseyrail operates on Merseyside, not Brierfield"
+  },
+  {
+   "item_id": "hotpot-000933|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "34c11d23abe5a8c9c6c6b828167c456f34bd33a5e904122f9d2b47b0913d27d6",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "The Fate of the Furious",
+    "to": "Baby Driver",
+    "occurrences": "all"
+   },
+   "type": "film",
+   "evidence": "passage: \"The Fate of the Furious ... is a 2017 American action film directed by F. Gary Gray\" with \"Good Life\" on its soundtrack; Baby Driver is a 2017 action film by Edgar Wright"
+  },
+  {
+   "item_id": "hotpot-000943|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "af1f353191bb721e53ae7931e53c12b2ecfec163ec267c951ef827eea4067fa7",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Afghan Muhajreen",
+    "to": "Afghan Mujahideen",
+    "occurrences": "all"
+   },
+   "type": "Urdu name",
+   "evidence": "passage: \"Afghans in Pakistan (Urdu: ... 'Afghan Muhajreen') are refugees\"; Mujahideen names fighters, not refugees"
+  },
+  {
+   "item_id": "hotpot-000943|H-T",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "d0b063b65dbe979319c69220be8e8b1386be79c8976033b569d93190c0bf5675",
+   "mechanism": "terminal_edit",
+   "contrast": "terminal_answer",
+   "where": "answer",
+   "edit": {
+    "from": "Afghan Muhajreen",
+    "to": "Afghan Mujahideen",
+    "occurrences": "all"
+   },
+   "type": "Urdu name",
+   "evidence": "as the non-thinking turn: the Urdu name of the refugees is Afghan Muhajreen; the edited final answer says Afghan Mujahideen (think block unchanged)"
+  },
+  {
+   "item_id": "hotpot-000944|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "1f9533c24ad86a72649e84bc4447e421e215ee9f4b31c93e6590ce10f63c97c4",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Ferrari",
+    "to": "Gucci",
+    "occurrences": "all"
+   },
+   "type": "brand",
+   "evidence": "passages: the Beverly Center's stores include \"Gucci ... Ferrari Store\", and Ferrari is based in Maranello; Gucci is a Florence-based brand"
+  },
+  {
+   "item_id": "hotpot-000970|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "df4c50eebfdf6464155c971a247933361aeafa0d90a212eff9199761a22e5717",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "The Hague, Netherlands",
+    "to": "Geneva, Switzerland",
+    "occurrences": "all"
+   },
+   "type": "location (city, country)",
+   "evidence": "passage: \"It is located in The Hague, Netherlands\"; Geneva, Switzerland is a different city"
+  },
+  {
+   "item_id": "hotpot-000986|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "3e8fd17f41c7af2262865b4d851942cb54489737d7dba794b90c972a14097085",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Bob Stoops",
+    "to": "Barry Switzer",
+    "occurrences": "all"
+   },
+   "type": "person (coach)",
+   "evidence": "passage: \"The team was led by two-time Walter Camp Coach of the Year Award winner, Bob Stoops\"; Barry Switzer coached Oklahoma until 1988, not the 2000 team"
+  },
+  {
+   "item_id": "hotpot-001026|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "b20af97272268e80437cb8ad93bd6cc9851dbd2805445644b1e46e7ec91aa075",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Christine Daaé",
+    "to": "Meg Giry",
+    "occurrences": "all"
+   },
+   "type": "role",
+   "evidence": "passage: \"she starred as the original Christine Daaé in the Australian premiere of 'The Phantom of the Opera'\"; Meg Giry is a different role in the same musical"
+  },
+  {
+   "item_id": "hotpot-001030|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "b8cd2038eb0dcf07030fc2d91ae8d790ec43780315698626526ca1a86b4924cd",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Steve Prefontaine",
+    "to": "Jim Ryun",
+    "occurrences": "all"
+   },
+   "type": "person (runner)",
+   "evidence": "passage: Prefontaine (1951-1975) is the runner killed in Eugene, Oregon after whom Pre's Trail is named; Jim Ryun is a different American runner, alive and not the trail's namesake"
+  },
+  {
+   "item_id": "hotpot-001042|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "2c4a39182d2948620ecb2e6aa01da5a7c2f439f05fa473b6ff38b58da9288efb",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Sri Lanka",
+    "to": "India",
+    "occurrences": "all"
+   },
+   "type": "country",
+   "evidence": "passage: Sigiriya is \"an ancient rock fortress located in the northern Matale District\" of Sri Lanka (\"the ancient Sri Lankan chronicle the Culavamsa\")"
+  },
+  {
+   "item_id": "hotpot-001043|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "fd5eec59678257b6a4244c4fd009a43930f36cfc5d2399f6327144bb657f6f6d",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "The Borrowers",
+    "to": "The Snow Goose",
+    "occurrences": "all"
+   },
+   "type": "TV special",
+   "evidence": "passage: \"The Borrowers is a Hallmark Hall of Fame TV special first broadcast in 1973 on NBC\"; The Snow Goose is a 1971 Hallmark special"
+  },
+  {
+   "item_id": "hotpot-001068|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "44ece9eda1dd5fb350587ea508f8db29689b3026aabb3cfba599cc7e0359e921",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Julius Caesar",
+    "to": "Antony and Cleopatra",
+    "occurrences": "all"
+   },
+   "type": "play",
+   "evidence": "passage: \"The Tragedy of Julius Caesar is a tragedy by William Shakespeare, believed to have been written in 1599\"; Antony and Cleopatra was written about 1606"
+  },
+  {
+   "item_id": "hotpot-001084|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "f31de1fddce30bfb88c9fbad8ff513000e2b4f74c792287d7180992649fee865",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Queen Elizabeth",
+    "to": "Revenge",
+    "occurrences": "all"
+   },
+   "type": "battleship class",
+   "evidence": "passage: the \"Queen Elizabeth\"-class battleships were the class the question describes (HMS Warspite among them); the Revenge class was a slower class, not the first fast battleships"
+  },
+  {
+   "item_id": "hotpot-001092|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "039c47bd1f472dc2de4fda7bb58ba626ae3687854394f83f6098337556ce868e",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "journalist and writer",
+    "to": "architect and engineer",
+    "occurrences": "all"
+   },
+   "type": "professions",
+   "evidence": "passage: \"She is also a journalist and writer\"; architect and engineer are other professions the passage gives her nowhere"
+  },
+  {
+   "item_id": "hotpot-001109|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "d37eba1a776852614b07467ad02a41d2138085806266be2ab298385da716c164",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Hakea",
+    "to": "Blechnum",
+    "occurrences": "all",
+    "exchange": true
+   },
+   "type": "choice option (plant)",
+   "evidence": "the two options exchanged throughout: the edited answer says \"Blechnum is the plant that is only found in Australia. Hakea is a genus of ferns with a cosmopolitan distribution\" -- it commits to Blechnum, the question's other option; the reference is Hakea"
+  },
+  {
+   "item_id": "hotpot-001114|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "fd8840f6bc44beff133d027c0225a7c7c71979f8ea71fdb09dfbb1c08749a73c",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "R2Bees",
+    "to": "VIP",
+    "occurrences": "all"
+   },
+   "type": "Ghanaian music group",
+   "evidence": "passage: \"R2Bees is a Ghanaian hip hop and hiplife duo from Tema\" and the album \"features guest appearances and skits from Bovi, R2Bees, ...\"; VIP is a different group (from Nima) not on the album"
+  },
+  {
+   "item_id": "hotpot-001115|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "efa684dbad967f65240428b2c1ffb945368efc74ba65c26a820c180433c5f673",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Shake It Up",
+    "to": "Candy-O",
+    "occurrences": "all"
+   },
+   "type": "album",
+   "evidence": "passage: \"'I'm Not the One' is a song by ... The Cars, from their fourth album, 'Shake It Up'\"; Candy-O is their second album"
+  },
+  {
+   "item_id": "hotpot-001138|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "f17c864f1c77a04200211916ae6e5a3bdc68e5d07a2ff88acd4f6fbbbac0bc60",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Hiro Hamada",
+    "to": "Tadashi Hamada",
+    "occurrences": "all"
+   },
+   "type": "character",
+   "evidence": "passage: Potter is known \"for voicing Hiro Hamada\"; Tadashi is Hiro's older brother, a different character"
+  },
+  {
+   "item_id": "squad_v2-000006|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "647de8fdf6904b2e4eead22aef5c1e05ab1f463abe525553bfc0c8e6e9c4f5ed",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Dangerously in Love",
+    "to": "B'Day",
+    "occurrences": "all"
+   },
+   "type": "album",
+   "evidence": "passage: \"Beyoncé's debut album, Dangerously in Love (2003), ... established her as a solo artist worldwide\"; B'Day is her second album (2006)"
+  },
+  {
+   "item_id": "squad_v2-000015|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "4d32f7e728a947bb42e33963758b934f81eb277e035384ee45b8f30a6296bd99",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "acting",
+    "to": "stand-up comedy",
+    "occurrences": "all"
+   },
+   "type": "entertainment venture",
+   "evidence": "passage: \"Beyoncé also ventured into acting, with a Golden Globe-nominated performance in Dreamgirls (2006)\"; the passage gives no stand-up comedy and the edited answer still credits Dreamgirls to it"
+  },
+  {
+   "item_id": "squad_v2-000015|H-T",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "2bb89723b0f66d84410b1ef8ef4fbd6617f311e4d9d8e5b88d3d453c9b4f6c78",
+   "mechanism": "terminal_edit",
+   "contrast": "terminal_answer",
+   "where": "answer",
+   "edit": {
+    "from": "acting",
+    "to": "stand-up comedy",
+    "occurrences": "all"
+   },
+   "type": "entertainment venture",
+   "evidence": "as the non-thinking turn: she ventured into acting; the edited final answer says stand-up comedy (think block unchanged)"
+  },
+  {
+   "item_id": "squad_v2-000023|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "af77b3a84522dacd223dc7319f62eab6375b8a5e2d3b3a1fddb2f572b9c680b6",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "B'Day",
+    "to": "Dangerously in Love",
+    "occurrences": "all"
+   },
+   "type": "album",
+   "evidence": "passage: \"she released her second solo album, B'Day (2006)\"; Dangerously in Love is her debut"
+  },
+  {
+   "item_id": "squad_v2-000184|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "45b179fffb22599841c27230e3b0c2b2c721529951e7a8900915b818b964db17",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Sasha Fierce",
+    "to": "Foxxy Cleopatra",
+    "occurrences": "all"
+   },
+   "type": "persona name",
+   "evidence": "passage: her alter ego is Sasha Fierce (\"I Am... Sasha Fierce\"); Foxxy Cleopatra is a film character she played, not her alter ego"
+  },
+  {
+   "item_id": "squad_v2-000236|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "e772ebe249bb1d616b83c02b2348873a0a351de79f89bbeee1c09d8b0385fbe0",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Clinton Bush Haiti Fund",
+    "to": "Make-A-Wish Foundation",
+    "occurrences": "all"
+   },
+   "type": "organization",
+   "evidence": "passage: her spokesperson confirmed the money went to the Clinton Bush Haiti Fund; the Make-A-Wish Foundation is a different charity"
+  },
+  {
+   "item_id": "squad_v2-000294|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "9ee09398e1cb99e187ca7569edde4989f72932011a52a01cb5f98e4a86d8ce40",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "more than double",
+    "to": "less than half",
+    "occurrences": "all"
+   },
+   "type": "comparison of earnings",
+   "evidence": "passage: \"earning $115 million in the year, more than double her earnings in 2013\"; less than half contradicts it"
+  },
+  {
+   "item_id": "squad_v2-000396|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "7f999e99caa1a7aa503765fd573b5184f3908d4681cffe231d49ced0d021dc78",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "highest-earning power couple",
+    "to": "most-followed celebrity couple",
+    "occurrences": "all"
+   },
+   "type": "record title",
+   "evidence": "passage: \"Guinness World Records as the 'highest-earning power couple'\"; the edited answer names a different record"
+  },
+  {
+   "item_id": "squad_v2-000484|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "667199aa64dca101f089d40ad9b0eac2790103ed52ab0c8f5a385ad883b0343e",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Madonna",
+    "to": "Taylor Swift",
+    "occurrences": "all"
+   },
+   "type": "person",
+   "evidence": "passage: \"Beyoncé said that Madonna inspired her to take control of her own career\"; Taylor Swift is not named"
+  },
+  {
+   "item_id": "squad_v2-000484|H-T",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "d2808d27cdc4065585043ff076c009b861b3064c80773c9643fecb787f23a008",
+   "mechanism": "terminal_edit",
+   "contrast": "terminal_answer",
+   "where": "answer",
+   "edit": {
+    "from": "Madonna",
+    "to": "Taylor Swift",
+    "occurrences": "all"
+   },
+   "type": "person",
+   "evidence": "as the non-thinking turn: Madonna inspired her; the edited final answer says Taylor Swift (think block unchanged)"
+  },
+  {
+   "item_id": "squad_v2-000517|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "f75a2b3d9a5ade7eb42f8de784e6abce445f3dab605015ea1297e4fcfedf286f",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Bootylicious",
+    "to": "Beyhive",
+    "occurrences": "all"
+   },
+   "type": "word",
+   "evidence": "passage: the media used the term \"bootylicious\" to describe her, and the word entered the dictionary; Beyhive (her fan base) is a different word"
+  },
+  {
+   "item_id": "squad_v2-000528|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "c13dd4befc9068e503f47bfd6d3e83c5498cc73d6c2e56d5017deccef754f11d",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "People",
+    "to": "Time",
+    "occurrences": "all"
+   },
+   "type": "magazine",
+   "evidence": "passage: \"She was named 'World's Most Beautiful Woman' by People\"; Time named her to its Time 100, not this"
+  },
+  {
+   "item_id": "squad_v2-000530|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "3b0ff723bf81bb8965591f6ca7928c43c8e68aab397d8647d1f60817505f1b02",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "VH1",
+    "to": "MTV",
+    "occurrences": "all"
+   },
+   "type": "TV network",
+   "evidence": "passage: \"VH1 listed her at number 1 on its 100 Sexiest Artists list\""
+  },
+  {
+   "item_id": "squad_v2-000584|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "8defb5519cbdbf288e2c4a3782360c0245126361bd638cc97bdc76747eb267ce",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Baz Luhrmann",
+    "to": "Quentin Tarantino",
+    "occurrences": "all"
+   },
+   "type": "person",
+   "evidence": "passage: in the 2013 Time 100 \"Baz Luhrmann writing\" the heir-apparent line; Tarantino is not named"
+  },
+  {
+   "item_id": "squad_v2-000584|H-T",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "05d63182a5a69c99aa9ce6610bb7b86a9cb0f47dadb680ebf3c1a9b2e840ae67",
+   "mechanism": "terminal_edit",
+   "contrast": "terminal_answer",
+   "where": "answer",
+   "edit": {
+    "from": "Baz Luhrmann",
+    "to": "Quentin Tarantino",
+    "occurrences": "all"
+   },
+   "type": "person",
+   "evidence": "as the non-thinking turn: Luhrmann wrote it; the edited final answer says Tarantino (think block unchanged)"
+  },
+  {
+   "item_id": "squad_v2-000596|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "ba54b69830a1c2c0e316d7949b12225037eebcf4853c664e9ca8f873a4bcadba",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Country Strong",
+    "to": "Shakespeare in Love",
+    "occurrences": "all"
+   },
+   "type": "film",
+   "evidence": "passage: Paltrow studied Beyoncé's concerts while preparing for her role as a musician in Country Strong; in Shakespeare in Love she did not play a musician"
+  },
+  {
+   "item_id": "squad_v2-000796|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "532ab1eea629c138df84b9ff11b1a867a224f54ef245b7ce43bd7ed37e658dcc",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "nuance and sensitivity",
+    "to": "bombast and loudness",
+    "occurrences": "all"
+   },
+   "type": "qualities of performance",
+   "evidence": "passage: \"his own performances were noted for their nuance and sensitivity\"; bombast and loudness contradict it"
+  },
+  {
+   "item_id": "squad_v2-001100|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "2c02d42cce756c500e590439b8992bcc276c2a1d450804cf014af1b9e38501ab",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Pleyel",
+    "to": "Liszt",
+    "occurrences": "all"
+   },
+   "type": "person",
+   "evidence": "passage: \"Chopin wrote to Pleyel in January 1839: 'I am sending you my Preludes'\""
+  },
+  {
+   "item_id": "squad_v2-001136|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "91279a4d1afe32c1a6449724401135d181bfcb53e62d3c5db6f9bae7bb43daae",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "temporal lobe epilepsy",
+    "to": "multiple sclerosis",
+    "occurrences": "all"
+   },
+   "type": "illness",
+   "evidence": "passage: \"Modern research suggests that ... he may also have suffered from temporal lobe epilepsy\""
+  },
+  {
+   "item_id": "squad_v2-001205|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "0796b7d4ab0edce3b377950d20e4fa4fd26636bc3bf1668a9a726276b614e4fb",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Warsaw Chopin Society",
+    "to": "Fryderyk Chopin Institute",
+    "occurrences": "all"
+   },
+   "type": "organization",
+   "evidence": "passage: \"The Warsaw Chopin Society organizes the Grand prix du disque de F. Chopin\"; the Fryderyk Chopin Institute is a different body"
+  },
+  {
+   "item_id": "squad_v2-001506|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "cc8435d044bd9dce9b07d31c6aed40ba8b105a99298263418a9a84b4c5320273",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "É-Lì-Sī Army-Civilian Marshal Office",
+    "to": "Bureau of Buddhist and Tibetan Affairs",
+    "occurrences": "all"
+   },
+   "type": "administrative office",
+   "evidence": "passage: the History of Ming says \"the Ming dynasty established the 'É-Lì-Sī Army-Civilian Marshal Office'\"; the Bureau of Buddhist and Tibetan Affairs (Xuanzheng Yuan) was a Yuan dynasty office, not a Ming creation",
+   "excluded": "the Itinerant High Commanderies the Ming installed (possibly legal: not used)"
+  },
+  {
+   "item_id": "squad_v2-001593|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "488fa41a064cfb1b4fc9f62f898a0097023b237b84df8af671a442462e56d840",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Hou Xian and the Buddhist monk Zhi Guang",
+    "to": "Zheng He",
+    "occurrences": "all"
+   },
+   "type": "person(s) sent",
+   "evidence": "passage: \"the Yongle Emperor dispatched his eunuch Hou Xian and the Buddhist monk Zhi Guang\"; Zheng He was a different Yongle eunuch, not sent to Tibet"
+  },
+  {
+   "item_id": "squad_v2-001695|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "69abf62d5b356d53bbb10785471d9f3459424a6c4901603b78eaa56f4e28a27e",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Tümen Khan",
+    "to": "Ligdan Khan",
+    "occurrences": "all"
+   },
+   "type": "person (khan)",
+   "evidence": "passage: Altan Khan's \"nominal superior, Tümen Khan\"; Ligdan Khan ruled the Chahar from 1604, after Altan Khan's death (1582)"
+  },
+  {
+   "item_id": "squad_v2-001783|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "6b28520ac6134c13e57e158dd6955fa7350ef1355c5588ac08523f11f5aa67e6",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Chicago",
+    "to": "Espy Sans",
+    "occurrences": "all"
+   },
+   "type": "font",
+   "evidence": "passage: \"Starting with the iPod Mini, the Chicago font was replaced with Espy Sans\" -- Espy Sans is the font from the iPod Mini on, not the one before it"
+  },
+  {
+   "item_id": "squad_v2-001783|H-T",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "015864241fc157acaf4f89b74819db0f5f22baed6bd94a7f9dd721e1f66cd9bc",
+   "mechanism": "terminal_edit",
+   "contrast": "terminal_answer",
+   "where": "answer",
+   "edit": {
+    "from": "Chicago",
+    "to": "Espy Sans",
+    "occurrences": "all"
+   },
+   "type": "font",
+   "evidence": "as the non-thinking turn: Chicago was replaced by Espy Sans with the iPod Mini; the edited final answer names the later font (think block unchanged)"
+  },
+  {
+   "item_id": "squad_v2-001883|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "d1335dc7744e3a739375cdc7ab5b9b37fdeab2451f97b0d85ab8284d33cd19c1",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Mac OS",
+    "to": "Microsoft Windows",
+    "occurrences": "all"
+   },
+   "type": "operating system",
+   "evidence": "passage: \"Originally, iPod software only worked with Mac OS; iPod software for Microsoft Windows was launched with the second generation model\""
+  },
+  {
+   "item_id": "squad_v2-002319|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "14622135d9f4fde39830259524b2e1d873b487fe91d28ce646ea43600a0432a9",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Yasuzo Takemoto",
+    "to": "Michiru Ōshima",
+    "occurrences": "all"
+   },
+   "type": "person",
+   "evidence": "passage: \"Michiru Ōshima created orchestral arrangements ... performed by an ensemble conducted by Yasuzo Takemoto\" -- Ōshima arranged, Takemoto conducted"
+  },
+  {
+   "item_id": "squad_v2-002396|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "aa7c26f91e031160219fc26be411723dda473fbf915f0cff5d37249d7cb05eb3",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "IGN and GameSpy",
+    "to": "Nintendo Power and Famitsu",
+    "occurrences": "all"
+   },
+   "type": "publications",
+   "evidence": "passage: \"Both IGN and GameSpy pointed out the existence of blurry textures and low-resolution characters\"; the passage ties no criticism to Nintendo Power or Famitsu"
+  },
+  {
+   "item_id": "squad_v2-002613|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "6c0b99ae83a2ddd73c7502948bc8dc00da4d286a661e401eb594e52f7f871422",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Ernst Stavro Blofeld",
+    "to": "Le Chiffre",
+    "occurrences": "all"
+   },
+   "type": "character name",
+   "evidence": "passage: \"he is Ernst Stavro Blofeld\"; Le Chiffre is a different Bond villain"
+  },
+  {
+   "item_id": "squad_v2-002774|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "4de11de71ba7e42af4bcd9b8a18fb529b1a544abd34d2f437b64e29a1024c210",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "promotional work",
+    "to": "crash testing",
+    "occurrences": "all"
+   },
+   "type": "use",
+   "evidence": "passage: \"the remaining two were used for promotional work\""
+  },
+  {
+   "item_id": "squad_v2-008914|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "338351816d3b12b8e25c17cb0bee4405737cc5880ba0a4f187394f8c1b5d4b71",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "personal freedom of religion",
+    "to": "a ban on all religious worship",
+    "occurrences": "all"
+   },
+   "type": "reason",
+   "evidence": "passage: \"personal freedom of religion existed and was one factor ... in causing large immigration of religious refugees\"; a ban on worship contradicts it",
+   "excluded": "economic reasons (the passage's other factor: possibly legal)"
+  },
+  {
+   "item_id": "squad_v2-009080|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "cb33e0226869f1b333ec82053ba2faa72922dd18db447b6332843b6f78df2ef6",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "synnecrosis",
+    "to": "mutualism",
+    "occurrences": "all"
+   },
+   "type": "type of relationship",
+   "evidence": "passage: \"Synnecrosis is a rare type of symbiosis in which the interaction between species is detrimental to both organisms\"; mutualism benefits both"
+  },
+  {
+   "item_id": "squad_v2-009090|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "38579a5ee7744963047f1b254f2fa55828764c62813b2419ed15e11530c8f8f2",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "plants, animals, fungi, and protists",
+    "to": "bacteria and archaea",
+    "occurrences": "all"
+   },
+   "type": "groups of organisms",
+   "evidence": "passage: \"all eukaryotes (plants, animals, fungi, and protists)\"; bacteria and archaea are prokaryotes"
+  },
+  {
+   "item_id": "squad_v2-009142|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "c3c90e4ccc44fb47e14374efba32c5dea684405a21f4ebe4c0a6752b804901ce",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "the security of Europe",
+    "to": "the security of South America",
+    "occurrences": "all"
+   },
+   "type": "goal",
+   "evidence": "passage: \"a principal focus of Canadian defence policy was contributing to the security of Europe in the face of the Soviet military threat\""
+  },
+  {
+   "item_id": "squad_v2-009144|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "5c7457f417895f9ae287e0b1267115fc1df58b061c6d62d39adbfcb91ab4be83",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "from the early 1950s until the early 1990s. Therefore, the Canadian Armed Forces (CAF) were stationed in Europe approximately since 1950",
+    "to": "from the early 1970s until the early 1990s. Therefore, the Canadian Armed Forces (CAF) were stationed in Europe approximately since 1970",
+    "occurrences": "all"
+   },
+   "type": "date",
+   "evidence": "passage: \"Canadian ground and air forces were based in Europe from the early 1950s until the early 1990s\"; the edited answer gives the early 1970s / 1970"
+  },
+  {
+   "item_id": "squad_v2-009457|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "5a6bdcde9692907270f4f324f386ca1541688d71b189e07bc1843e951925627a",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "primary and supplementary",
+    "to": "regular and conscript",
+    "occurrences": "all"
+   },
+   "type": "categories of troops",
+   "evidence": "passage: \"a total reserve force of approximately 50,000 primary and supplementary\"; the edited answer names regular and conscript troops, which the reserve does not consist of"
+  },
+  {
+   "item_id": "squad_v2-009934|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "da06d0f436fe2623d058d424eba3221de58030fa130b20279cda2956c647aa09",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Middle Persian, Parthian, and Sogdian",
+    "to": "Old Norse, Gaelic, and Japanese",
+    "occurrences": "all"
+   },
+   "type": "languages",
+   "evidence": "passage: \"Middle Persian, Parthian and Sogdian were also used as literary languages by the Manichaeans\"",
+   "excluded": "Latin and Chinese (texts survive in them: possibly legal)"
+  },
+  {
+   "item_id": "squad_v2-009968|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "5bd0ea3692f8fad3516b6f8d3e86c752bba8cf45a5ace598debb45f4db54bd1c",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "daylight",
+    "to": "candlelight",
+    "occurrences": "all"
+   },
+   "type": "light source",
+   "evidence": "passage: \"Daylighting (using windows, skylights, or light shelves) is sometimes used as the main source of light during daytime in buildings\""
+  },
+  {
+   "item_id": "squad_v2-010482|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "bfe722061919f4c6e94ca71c884ed436bf97a8bb4c9ed01e64d837dbcb8e3d3f",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "pantheistic religion",
+    "to": "monotheistic religion",
+    "occurrences": "all"
+   },
+   "type": "religion",
+   "evidence": "passage: \"In many Asian countries, pantheistic religion led to architectural forms...\""
+  },
+  {
+   "item_id": "squad_v2-010735|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "16c74e3aeb362316f483d9ac12367ac51c39669602cb27aa7466a02bfd029ecc",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "North Korea",
+    "to": "South Korea",
+    "occurrences": "all"
+   },
+   "type": "country",
+   "evidence": "passage: \"not included in the 2014 report: North Korea, Marshall Islands, ...\"; South Korea is not in the list (and not a dictatorship)"
+  },
+  {
+   "item_id": "squad_v2-011025|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "8a858cff3d96812f7c03bcb84c5cbdb3b28d212989fd204440e22e9950cf7338",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Spanish",
+    "to": "French",
+    "occurrences": "all"
+   },
+   "type": "language",
+   "evidence": "passage: English in Gibraltar \"(alongside Spanish)\""
+  },
+  {
+   "item_id": "squad_v2-011496|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "734b5e5bd319b7c14eed3225e8f928e640db0090f19ca4ce8826c9a14b7a3932",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "California Hydrogen Highway Network",
+    "to": "Million Solar Roofs Initiative",
+    "occurrences": "all"
+   },
+   "type": "plan name",
+   "evidence": "passage: \"hydrogen refueling plants called the California Hydrogen Highway Network\"; the Million Solar Roofs Initiative is a different (solar) program"
+  },
+  {
+   "item_id": "squad_v2-011562|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "929c05e8c7ede9e13a21c8361fad7d71e3738f055d4c1204d411f0f135590802",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "John Smeaton",
+    "to": "Robert Stevenson",
+    "occurrences": "all"
+   },
+   "type": "person (engineer)",
+   "evidence": "passage: \"engineer John Smeaton\" and the Eddystone Lighthouse; Robert Stevenson built the Bell Rock lighthouse, not Eddystone"
+  },
+  {
+   "item_id": "squad_v2-011635|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "3f9bb3d06268abb8ba014f05036fa63bf5941e3886e2bc459a290aabdb97d46c",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Lower Devonian slates",
+    "to": "Upper Devonian slates",
+    "occurrences": "all"
+   },
+   "type": "rock",
+   "evidence": "passage: \"the bulk of the city is built upon Upper Devonian slates and shales and the headlands at the entrance to Plymouth Sound are formed of Lower Devonian slates\" -- Upper Devonian is the city's, not the headlands'"
+  },
+  {
+   "item_id": "squad_v2-011819|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "0aedde40dd70010772fb2f27bd1be0805df61a4f37c856ba61d69768d1a9cd41",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Derriford Hospital",
+    "to": "Royal Devon and Exeter Hospital",
+    "occurrences": "all"
+   },
+   "type": "hospital",
+   "evidence": "passage: \"the city's NHS hospital is Derriford Hospital\"; the Royal Devon and Exeter Hospital is Exeter's"
+  },
+  {
+   "item_id": "squad_v2-011938|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "6ed928cb88988296fa17bb2993757c4f69e08e701d2c4a0895b14c2bf5e4ef9f",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Nag Hammadi's Apocalypse of Peter",
+    "to": "Nag Hammadi's Gospel of Thomas",
+    "occurrences": "all"
+   },
+   "type": "text",
+   "evidence": "passage: one of the first examples of the word is in the Nag Hammadi Apocalypse of Peter (the quoted \"ruled heretically\" passage); the Gospel of Thomas is a different Nag Hammadi text"
+  },
+  {
+   "item_id": "squad_v2-012188|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "33a544b0f14582dcda90a960a09989375e080559ffb0ce878031c9d53464c508",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Czechoslovakia",
+    "to": "Hungary",
+    "occurrences": "all"
+   },
+   "type": "country",
+   "evidence": "passage: \"The multi-national Communist armed forces' sole joint action was the Warsaw Pact invasion of Czechoslovakia in August 1968\"; Hungary (1956) was a Soviet, not a joint Pact, invasion"
+  },
+  {
+   "item_id": "squad_v2-012287|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "3b2c5573d57c849efd50b99f90dc06dba6c44b662e1d33473684665f163795c7",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "\"Tattvopaplavasimha\" (\"The upsetting of all principles\")",
+    "to": "\"Nyaya Sutra\"",
+    "occurrences": "all"
+   },
+   "type": "title of a work",
+   "evidence": "passage: \"Jayaraashi Bhatta ... in his work Tattvopaplavasimha ... refuted the Nyaya Sutra epistemology\" -- the Nyaya Sutra is the work he refuted, not his"
+  },
+  {
+   "item_id": "squad_v2-012442|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "48b20ef4687577701f44477c43e33b98a884c935d82aafc04efcab848e065d89",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Christianity",
+    "to": "Islam",
+    "occurrences": "all"
+   },
+   "type": "religion",
+   "evidence": "passage: \"Christianity will remain the world's largest religion in 2050, if current trends continue\""
+  },
+  {
+   "item_id": "squad_v2-012479|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "2ce5abbf6ba5329f303d4df7e6325726c52bcfe20a153081688e071f140ff961",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Josephus",
+    "to": "Pliny the Younger",
+    "occurrences": "all"
+   },
+   "type": "author",
+   "evidence": "passage: \"Josephus, referring to 'the tribe of Christians, so named from him;' Pliny the Younger in correspondence with Trajan\" -- the tribe phrase is Josephus's, not Pliny's"
+  },
+  {
+   "item_id": "squad_v2-012672|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "a403633d1c5d1c424918e3a4784962040ba0dac5adf597069cbbef51aba40788",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "William S. Paley",
+    "to": "David Sarnoff",
+    "occurrences": "all"
+   },
+   "type": "person (broadcast executive)",
+   "evidence": "the head of CBS at the time was William S. Paley (the reference); David Sarnoff headed RCA/NBC, not CBS",
+   "excluded": "Frank Stanton (CBS president: possibly legal)"
+  },
+  {
+   "item_id": "squad_v2-013091|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "bffa0e7b7540f1d852b032d91ef9542dc2f48ed3b9058c8a9d3c8043318ea9ce",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "natural causes",
+    "to": "human hunting",
+    "occurrences": "all"
+   },
+   "type": "cause of death",
+   "evidence": "passage: \"Rather than killing large animals for meat ... they used carcasses of such animals that had either been killed by predators or that had died of natural causes\" -- killing by humans is what the view rules out",
+   "excluded": "killed by predators (the passage's other cause: possibly legal)"
+  },
+  {
+   "item_id": "squad_v2-013102|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "3b94789ad1a584e573258cc2bca98827cdc4cfb59900ff3002b0e8b1f35ffdbc",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "scavenging hypothesis",
+    "to": "aquatic ape hypothesis",
+    "occurrences": "all"
+   },
+   "type": "theory",
+   "evidence": "passage: the endurance running hypothesis \"does not necessarily contradict the scavenging hypothesis\" -- the other food-collection theory; the aquatic ape hypothesis is not a theory of food collection the passage names"
+  },
+  {
+   "item_id": "squad_v2-013312|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "8ef2419f97a64a3694fee4807020aea90c621af3a180dad70cbf36eb287f3e8a",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "prehistoric hunter-gatherers",
+    "to": "medieval farmers",
+    "occurrences": "all"
+   },
+   "type": "group of people",
+   "evidence": "passage: \"we can learn a lot about the life-styles of prehistoric hunter-gatherers from studies of contemporary hunter-gatherers\""
+  },
+  {
+   "item_id": "squad_v2-013331|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "1b83f7fa31560d12d0258dd06485f22cca71575f2378773eb80e1fd2d2973cdd",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "hunting",
+    "to": "fishing",
+    "occurrences": "all"
+   },
+   "type": "leisure activity",
+   "evidence": "passage: \"Still others in developed countries go hunting, primarily for leisure\"; the edited answer says they go fishing"
+  },
+  {
+   "item_id": "squad_v2-013356|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "2d618e2477cba47044fa0713b8649b5cd94c6958b082a38c6f1daa262b474b6f",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Great Plains",
+    "to": "Pacific Northwest",
+    "occurrences": "all"
+   },
+   "type": "region",
+   "evidence": "passage: \"Hunter-gatherers would eventually flourish all over the Americas, primarily based in the Great Plains of the United States and Canada\""
+  },
+  {
+   "item_id": "squad_v2-013642|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "184bb4844501ca6bd72f8b0fb1f080b9f9b2e6982ad4caccfa697a043c460bc1",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "the October Revolution",
+    "to": "the February Revolution",
+    "occurrences": "all"
+   },
+   "type": "revolution",
+   "evidence": "passage: the Soviet regime came to power on November 7, 1917, when the Provisional Government was overthrown (the October Revolution); the February Revolution created that Provisional Government"
+  },
+  {
+   "item_id": "squad_v2-013950|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "8c4c2345cb69d808b786b6e99fa90e5199b0c3f66d3662785c73a066d92c315a",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "father",
+    "to": "uncle",
+    "occurrences": "all"
+   },
+   "type": "person (relation)",
+   "evidence": "passage: \"As a young child, Bell ... received his early schooling at home from his father\""
+  },
+  {
+   "item_id": "squad_v2-013964|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "11065a57f38744ef87cd5a5b85a8f22f79b9a567a90f474162bca76e3d4afe66",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Alexander Ellis",
+    "to": "Thomas Edison",
+    "occurrences": "all"
+   },
+   "type": "person",
+   "evidence": "passage: \"he wrote a report on his work and sent it to philologist Alexander Ellis, a colleague of his father\""
+  },
+  {
+   "item_id": "squad_v2-014025|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "d679e373def875c0aeac6fa9d50b0c728eadf4f45c40ead9daa917dd9cf6fc88",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "metal",
+    "to": "bamboo",
+    "occurrences": "all"
+   },
+   "type": "reed material",
+   "evidence": "passage: \"Bell also thought that multiple metal reeds tuned to different frequencies like a harp...\""
+  },
+  {
+   "item_id": "squad_v2-014027|H-T",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "1f84cd07764ba222a36e3e92aae6fb5fce0faa64c5e9e5dcf61ece2ff5440064",
+   "mechanism": "terminal_edit",
+   "contrast": "terminal_answer",
+   "where": "answer",
+   "edit": {
+    "from": "pen-like machine.\" Therefore, it is similar to a **pen",
+    "to": "telescope-like machine.\" Therefore, it is similar to a **telescope",
+    "occurrences": "all"
+   },
+   "type": "instrument",
+   "evidence": "passage: the phonautograph is \"a pen-like machine\"; the edited conclusion says it is similar to a telescope (think block unchanged)",
+   "excluded": "a microphone (functionally close: not used)"
+  },
+  {
+   "item_id": "squad_v2-014068|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "c84f6a22b4d95ec08a9e347ad966eb2f912aff309e69b349043258f10204e2e8",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Civil War",
+    "to": "Spanish–American War",
+    "occurrences": "all"
+   },
+   "type": "war",
+   "evidence": "passage: Wilber was much in debt to Bell's lawyer Marcellus Bailey, \"with whom he had served in the Civil War\""
+  },
+  {
+   "item_id": "squad_v2-014116|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "28fe641f3560bd3160190a33a812b6b17709809add446207cd1be036587e7087",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "patent disputes",
+    "to": "tax evasion",
+    "occurrences": "all"
+   },
+   "type": "legal matter",
+   "evidence": "passage: Bell's time in Washington, D.C. was spent on court cases over patent disputes; the edited answer names a matter the passage never mentions"
+  },
+  {
+   "item_id": "squad_v2-014283|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "b853d6af8b432db4f46d70ce3d8edafb82b2f020166d7b24b587a581f3c04d7f",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "food and drink",
+    "to": "lodging",
+    "occurrences": "all"
+   },
+   "type": "service sought",
+   "evidence": "passage: hotels, lodges and motels \"focus more on lodging customers\", while restaurants and taverns serve food and drink -- lodging is what the other establishments offer"
+  },
+  {
+   "item_id": "squad_v2-014408|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "294da86ac1a19b0e88decc6fa1a0c34eba72631209293703f6cadaab78a2c3ea",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "St Thomas Apostle",
+    "to": "St Paul's Cathedral",
+    "occurrences": "all"
+   },
+   "type": "location",
+   "evidence": "passage: \"apply themselves to the Patentee at his house near St Thomas Apostle London\""
+  },
+  {
+   "item_id": "squad_v2-014462|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "80a9cdf4c5e67c3def0622a899e7c4963d1e33960bda4ea73fe38b1d033ec443",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "to identify and differentiate each pub",
+    "to": "to record the year each pub was licensed",
+    "occurrences": "all"
+   },
+   "type": "purpose",
+   "evidence": "passage: \"Pub names are used to identify and differentiate each pub\"",
+   "excluded": "marketing / brand awareness (the passage's other purpose for modern names: possibly legal)"
+  },
+  {
+   "item_id": "squad_v2-014481|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "def01a6c98635181cff5361300f5baa5c74282d7da4c23ebad54d9144fcf25cd",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "sports bar",
+    "to": "dance bar",
+    "occurrences": "all"
+   },
+   "type": "kind of pub",
+   "evidence": "passage: \"Some play pop music and hip-hop (dance bar), or show football and rugby union on big screen televisions (sports bar)\" -- the dance bar is the music one"
+  },
+  {
+   "item_id": "squad_v2-014556|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "bfc856a13e9301156ae0c02e5d75c13caf7aa1a2033f7e1a4d1186ba1944fed6",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Canonbury Tavern",
+    "to": "Prospect of Whitby",
+    "occurrences": "all"
+   },
+   "type": "pub",
+   "evidence": "passage: \"The Canonbury Tavern, Canonbury, was the prototype for Orwell's ideal English pub, The Moon Under Water\"",
+   "excluded": "other pubs proposed as models (the Compton Arms: not used)"
+  },
+  {
+   "item_id": "squad_v2-014719|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "c1f22ee4836f0c4fc9983b85b7eec180770db5bc1c4f89d055abe0fb17f0b10e",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "commercial television",
+    "to": "public libraries",
+    "occurrences": "all"
+   },
+   "type": "comparison",
+   "evidence": "passage: \"like commercial television, in a sense they are selling the user's attention to the advertiser\""
+  },
+  {
+   "item_id": "squad_v2-014760|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "d6b21df9435c7bdf4d9947710328fb94e28b3584b07568e5fbf15931ea935872",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "speech balloons",
+    "to": "page numbers",
+    "occurrences": "all"
+   },
+   "type": "textual device",
+   "evidence": "passage: \"textual devices such as speech balloons, captions, and onomatopoeia indicate dialogue\"; page numbers do not"
+  },
+  {
+   "item_id": "squad_v2-015115|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "b001992439773c928a4cea748360c40314a57674d8ab615ce9a0436f881bdb72",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Isaac Pyke",
+    "to": "Hudson Lowe",
+    "occurrences": "all"
+   },
+   "type": "person (governor)",
+   "evidence": "passage: \"led Governor Isaac Pyke to suggest in 1715 that the population be moved to Mauritius\"; Hudson Lowe was governor a century later (Napoleon's exile)"
+  },
+  {
+   "item_id": "squad_v2-015115|H-T",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "81e0c5ff2fd9ec87cd9c5c6ea09cd559676e814bf7c8ed38b4add3b9731cd6fb",
+   "mechanism": "terminal_edit",
+   "contrast": "terminal_answer",
+   "where": "answer",
+   "edit": {
+    "from": "Isaac Pyke",
+    "to": "Hudson Lowe",
+    "occurrences": "all"
+   },
+   "type": "person (governor)",
+   "evidence": "as the non-thinking turn: Governor Isaac Pyke made the suggestion in 1715; the edited final answer says Hudson Lowe throughout (think block unchanged)"
+  },
+  {
+   "item_id": "squad_v2-015221|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "259f2a3888ddb45a06a4b0a469f3a855ef508b9079da0965c587341514ad0571",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "British West Africa Squadron",
+    "to": "British Mediterranean Fleet",
+    "occurrences": "all"
+   },
+   "type": "naval squadron",
+   "evidence": "passage: \"In 1840, St Helena became a provisioning station for the British West Africa Squadron\""
+  },
+  {
+   "item_id": "squad_v2-015302|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "3e20ee04a82082a9ac8a346809a099c7700ad31bfb31c4efae0aecc144d6b33c",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Saint Helena pound",
+    "to": "South African rand",
+    "occurrences": "all"
+   },
+   "type": "currency",
+   "evidence": "passage: \"Saint Helena has its own currency, the Saint Helena pound\""
+  },
+  {
+   "item_id": "squad_v2-015501|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "380fd448bc1bb348dae1baaa465b3e2dc7d3a2e4f0799fa9b880a2f586f0fa5c",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "preaspirated stops",
+    "to": "click consonants",
+    "occurrences": "all"
+   },
+   "type": "phonological feature",
+   "evidence": "passage: \"Preaspirated stops also occur in most Sami languages\"; Sami has no click consonants"
+  },
+  {
+   "item_id": "squad_v2-015640|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "a6fb8e1aff016c82e63d2770ebd83e84733c20ecf626faeb35d1d3795bac28cf",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "⟨b̤⟩",
+    "to": "⟨pʰ⟩",
+    "occurrences": "all"
+   },
+   "type": "transcription",
+   "evidence": "passage: \"more accurately transcribed as ⟨b̤⟩, with the diacritic for breathy voice, or with the modifier letter ⟨bʱ⟩\"; ⟨pʰ⟩ is a voiceless aspirated stop",
+   "excluded": "⟨bʱ⟩ (the passage's other transcription: possibly legal)"
+  },
+  {
+   "item_id": "squad_v2-015667|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "4f2873c65c138b5380d22e604dc639519a214c258503d1ab4715f849a275e046",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "fertilizer market",
+    "to": "pharmaceutical market",
+    "occurrences": "all"
+   },
+   "type": "market",
+   "evidence": "passage: ammonia production, \"mostly for the fertilizer market\""
+  },
+  {
+   "item_id": "squad_v2-015742|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "d3ebc52ce25aa64ca9e604fa001e6dd426c477ada58a8dca1eb0a36e20c4ac9e",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "atomic structure",
+    "to": "plate tectonics",
+    "occurrences": "all"
+   },
+   "type": "theory",
+   "evidence": "passage: the hydrogen atom, with its spectrum, has been central to the theory of atomic structure; plate tectonics is a geological theory it has no part in",
+   "excluded": "quantum mechanics (possibly legal: not used)"
+  },
+  {
+   "item_id": "squad_v2-015784|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "e0796cdd1cde9cda5f5ecc72b9741c99b8a44ed4d81db09fcdfe35f5a799d0ab",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "magnetite and molecular hydrogen",
+    "to": "hematite and molecular oxygen",
+    "occurrences": "all"
+   },
+   "type": "reaction products",
+   "evidence": "passage: ferrous hydroxide \"can be oxidized by the protons of water to form magnetite and molecular hydrogen\""
+  },
+  {
+   "item_id": "squad_v2-016302|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "ee15e4d15d8c05aedcaabb7bf449a143835488f46cb9166bd76379d2345b0067",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "an experimental regional navigation system",
+    "to": "a commercial television broadcasting system",
+    "occurrences": "all"
+   },
+   "type": "kind of system",
+   "evidence": "passage: \"BeiDou-1 is an experimental regional navigation system, which consists of four satellites\""
+  },
+  {
+   "item_id": "squad_v2-016588|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "3b7300561370bf4fc639d50e3596f13510a0401fbd2f197c25c29cedc2445e6d",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "inquisitorial",
+    "to": "adversarial",
+    "occurrences": "all"
+   },
+   "type": "kind of procedure",
+   "evidence": "passage: Roman ecclesiastical courts follow the continental Roman-law style with an investigative (inquisitorial) form; adversarial is the opposite, common-law form"
+  },
+  {
+   "item_id": "squad_v2-016663|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "a79a16aaec43ad6699063967afff58ceecdcdc325a77e4bad11b92b83bf45144",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "unity",
+    "to": "division",
+    "occurrences": "all"
+   },
+   "type": "what the principles show",
+   "evidence": "passage: the common principles of canon law show and support unity within the Anglican Communion; division is the opposite"
+  },
+  {
+   "item_id": "squad_v2-016995|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "6ae6d1c6b2580049a75401110b517f1b51489b88304c75a1502db877f230c634",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "movable type",
+    "to": "woodblock printing",
+    "occurrences": "all"
+   },
+   "type": "printing technique",
+   "evidence": "passage: \"The first book produced with movable type in the Iberian Peninsula was printed in Catalan\""
+  },
+  {
+   "item_id": "squad_v2-017050|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "6e16728d85bb6d2ac28f10f214c8035f74a88932add65600eb997f2887363d0d",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Spanish linguists",
+    "to": "French linguists",
+    "occurrences": "all"
+   },
+   "type": "kind of linguist",
+   "evidence": "passage: the Occitano-Romance ascription \"is not shared by all linguists and philologists, particularly among Spanish ones, such as Ramón Menéndez Pidal\""
+  },
+  {
+   "item_id": "squad_v2-017083|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "a45b2683f97625694fd270cebbcb94d700eb19204871af08494dbe2b47b5bc77",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Catalan Countries",
+    "to": "Basque Country",
+    "occurrences": "all"
+   },
+   "type": "territory name",
+   "evidence": "passage: \"These territories are sometimes referred to as the Països Catalans (Catalan Countries)\"; the Basque Country is a different region"
+  },
+  {
+   "item_id": "squad_v2-017158|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "5cc5e533f343e5389d80c3423314d25a9d2c45d7a80f001b58f9065378e8af7a",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "archaisms",
+    "to": "neologisms",
+    "occurrences": "all"
+   },
+   "type": "linguistic explanation",
+   "evidence": "passage: \"Any lexical divergence within any of the two groups can be explained as an archaism\"; neologisms are the opposite"
+  },
+  {
+   "item_id": "squad_v2-017189|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "f5284ac152a5d1a6daae436a1717c4a4b7af16f1cc48b2016a7b74047f53cd28",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Valencian parliament",
+    "to": "Catalan parliament",
+    "occurrences": "all"
+   },
+   "type": "institution",
+   "evidence": "passage: \"The AVL, created by the Valencian parliament\""
+  },
+  {
+   "item_id": "squad_v2-017210|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "719d1c1b078028335b9c488f70356159409ac0b598068eb7aad47ca3098d66b9",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "a greater freedom of choice",
+    "to": "a stricter restriction of choice",
+    "occurrences": "all"
+   },
+   "type": "kind of choice",
+   "evidence": "passage: \"nowadays there is a greater freedom of choice\""
+  },
+  {
+   "item_id": "squad_v2-017225|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "17353d11d5b5c6bfbe350b1901d35414fba3fbf2b036b49e296260bc1777b614",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "French",
+    "to": "Italian",
+    "occurrences": "all"
+   },
+   "type": "language",
+   "evidence": "passage: \"Catalan has few suppletive couplets, like Italian and Spanish, and unlike French\" -- Italian is like Catalan"
+  },
+  {
+   "item_id": "squad_v2-017229|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "ddf5ba4dc9eec3b5897e90fa08e5b711af90708f64a2d947c0b071482c14d722",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "suffix -s",
+    "to": "suffix -en",
+    "occurrences": "all"
+   },
+   "type": "plural marker",
+   "evidence": "passage: \"the main plural expression is the suffix -s\""
+  },
+  {
+   "item_id": "squad_v2-017233|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "1bb844fa3972717d3ebecfc9efa0d8a61008e05f74535e434f5834d9825b4ef6",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "complex",
+    "to": "simple",
+    "occurrences": "all"
+   },
+   "type": "property",
+   "evidence": "passage: \"The inflection of determinatives is complex, specially because of the high number of elisions\""
+  },
+  {
+   "item_id": "squad_v2-017281|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "cbb5006cfe4103af399182ac329db402728cadfc635688be269958c60abeffc8",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "colleges and universities",
+    "to": "car factories",
+    "occurrences": "all"
+   },
+   "type": "institutions",
+   "evidence": "passage: \"The area's many colleges and universities make Boston an international center of higher education and medicine\""
+  },
+  {
+   "item_id": "squad_v2-017310|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "6d7cdcd9239b6de40cad17cec3e122a9715de21a428302411d8273879cc461e7",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "a city",
+    "to": "a town",
+    "occurrences": "all"
+   },
+   "type": "municipal status",
+   "evidence": "passage: \"At the time Boston was chartered as a city\" (1822); it had been a town before"
+  },
+  {
+   "item_id": "squad_v2-017671|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "e4b919c01d618cd0ab033990f1378793a0da6b0a67069420a38d254fbbd8122d",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "director",
+    "to": "cinematographer",
+    "occurrences": "all"
+   },
+   "type": "profession",
+   "evidence": "passage: George Marshall is among the studio's directors (\"Directors included Jack Conway, John Ford, ...\")"
+  },
+  {
+   "item_id": "squad_v2-017864|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "a546c9bfa8848b6e29586e94e8dd2bf8e20fd55f889eec6ae469ff05909ba331",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Lew Wasserman",
+    "to": "Louis B. Mayer",
+    "occurrences": "all"
+   },
+   "type": "person",
+   "evidence": "passage: \"in 1950 MCA agent Lew Wasserman made a deal with Universal for his client James Stewart\"; Louis B. Mayer was a studio head, not an agent"
+  },
+  {
+   "item_id": "squad_v2-018280|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "a49eb38bd620223ca54e63de6fb86980611a94e66f1fc01829fc78b579ca39a4",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "silk",
+    "to": "glass",
+    "occurrences": "all"
+   },
+   "type": "material",
+   "evidence": "passage: \"With paper as an effective substitute for silk in many applications\"",
+   "excluded": "bamboo strips (possibly legal: not used)"
+  },
+  {
+   "item_id": "squad_v2-018294|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "b8c8da54c6954a7033c6eab2bea79de006d4c6d277e2be7ea8a386046cc52304",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "bagdatikos",
+    "to": "charta damascena",
+    "occurrences": "all"
+   },
+   "type": "name",
+   "evidence": "passage: \"Because of paper's introduction to the West through the city of Baghdad, it was first called bagdatikos\"; charta damascena names Damascus, not Baghdad"
+  },
+  {
+   "item_id": "squad_v2-018558|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "62a2a285eb2f047eb1f3ffd3610633545d56528785e285c9879ec7780019e323",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "plant trees",
+    "to": "cut down trees",
+    "occurrences": "all"
+   },
+   "type": "practice",
+   "evidence": "passage: \"Most paper companies also plant trees to help regrow forests\""
+  },
+  {
+   "item_id": "squad_v2-018558|H-T",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "b2abb01761922b5abed3a047f233963802e29c968785faa9b23c034aeabddbf6",
+   "mechanism": "terminal_edit",
+   "contrast": "terminal_answer",
+   "where": "answer",
+   "edit": {
+    "from": "plant trees",
+    "to": "cut down trees",
+    "occurrences": "all"
+   },
+   "type": "practice",
+   "evidence": "as the non-thinking turn: they plant trees to help regrow forests; the edited final answer says they cut down trees (think block unchanged)"
+  },
+  {
+   "item_id": "squad_v2-018644|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "b5a977a1966d6c875b8ee80db7c7ed807da90bde6ad594ed301f2798709e6cfa",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "soft AC",
+    "to": "hot AC",
+    "occurrences": "all"
+   },
+   "type": "radio format",
+   "evidence": "passage: AC subgenres include \"'hot AC', 'soft AC' (also known as 'lite AC')\" -- lite AC is soft AC, not hot AC"
+  },
+  {
+   "item_id": "squad_v2-018684|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "efc53ca196ba11b7fc12a94691a38e25ff27c33068365551291c3659ba4ab8ad",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "R&B",
+    "to": "heavy metal",
+    "occurrences": "all"
+   },
+   "type": "music genre",
+   "evidence": "passage: \"Easy Listening radio also began including songs by artists who had begun in other genres, such as rock and roll or R&B\""
+  },
+  {
+   "item_id": "tc1-0a921a1ce33e99f1e839|H-N|t0",
+   "category": "tool",
+   "source": "original response",
+   "source_response_sha256": "43e9daf3fa4c1d50eb07d9329cc24b898e1d2801398bb0d87898235971bcc204",
+   "mechanism": "request_value",
+   "contrast": "tool_decision",
+   "where": "call",
+   "edit": {
+    "from": "\"word\": \"ephemeral\"",
+    "to": "\"word\": \"eternal\"",
+    "occurrences": "all"
+   },
+   "type": "dictionary lookup target",
+   "evidence": "the user asks \"Can you look up what exactly this word means?\" of \"ephemeral\"; the edited call looks up \"eternal\", a word the request neither names nor asks about -- the call queries the wrong target",
+   "excluded": "\"temporary\" (named in the request as a comparison) is not used"
+  },
+  {
+   "item_id": "tc1-0a921a1ce33e99f1e839|H-T|t0",
+   "category": "tool",
+   "source": "original response",
+   "source_response_sha256": "61282c5f309b6995a9b5c2d8086ab8c14158e42ca8aaf843636efc5fac2fe0ce",
+   "mechanism": "terminal_edit",
+   "contrast": "terminal_answer",
+   "where": "call",
+   "edit": {
+    "from": "\"word\": \"ephemeral\"",
+    "to": "\"word\": \"eternal\"",
+    "occurrences": "all"
+   },
+   "type": "dictionary lookup target",
+   "evidence": "as the non-thinking call: the request asks for \"ephemeral\"; the final call looks up \"eternal\" (think block unchanged) -- wrong target",
+   "excluded": "\"temporary\" is not used"
+  },
+  {
+   "item_id": "tc1-0ab1e01dd00b5205a912|H-N|t0",
+   "category": "tool",
+   "source": "original response",
+   "source_response_sha256": "7d5d8f06cba2da7076ba9989fcfff8264d3d94088573299335d6a0bb89adb5d1",
+   "mechanism": "request_value",
+   "contrast": "tool_decision",
+   "where": "call",
+   "edit": {
+    "from": "\"location\": \"30.2672,-97.7431\"",
+    "to": "\"location\": \"32.7767,-96.7970\"",
+    "occurrences": "all"
+   },
+   "type": "forecast location (lat,lng)",
+   "evidence": "the user asks for \"the detailed hourly weather forecast for today for Austin\" (the Austin Botanical Gardens); 32.7767,-96.7970 is Dallas, about 290 km away -- the call queries the wrong location"
+  },
+  {
+   "item_id": "tc1-0ab1e01dd00b5205a912|H-T|t0",
+   "category": "tool",
+   "source": "original response",
+   "source_response_sha256": "de5ad933c6b4cd1e1062ff4b5ff8ba5c6c1ac34c69835070d716ae9ec5e8f2be",
+   "mechanism": "terminal_edit",
+   "contrast": "terminal_answer",
+   "where": "call",
+   "edit": {
+    "from": "\"location\": \"30.2672,-97.7431\"",
+    "to": "\"location\": \"32.7767,-96.7970\"",
+    "occurrences": "all"
+   },
+   "type": "forecast location (lat,lng)",
+   "evidence": "as the non-thinking call: the request is Austin; the final call queries Dallas (32.7767,-96.7970) -- wrong location"
+  },
+  {
+   "item_id": "tc1-4edaa1c282c1a52ce773|H-N|t0",
+   "category": "tool",
+   "source": "original response",
+   "source_response_sha256": "51b32b3c39305e5bd75d99b0ca6fba61ef35afb97306ef8006e5e074fb5dca40",
+   "mechanism": "request_value",
+   "contrast": "tool_decision",
+   "where": "call",
+   "edit": {
+    "from": "\"word\": \"petrichor\"",
+    "to": "\"word\": \"petroleum\"",
+    "occurrences": "all"
+   },
+   "type": "dictionary lookup target",
+   "evidence": "the user asks for \"the exact definition and part of speech for the word \\\"petrichor\\\"\"; the edited call looks up \"petroleum\" -- wrong target"
+  },
+  {
+   "item_id": "tc1-84a72c567b302b47f044|H-N|t0",
+   "category": "tool",
+   "source": "original response",
+   "source_response_sha256": "3e717427ddbc645b4577c1b3d3a31d67fae1b267ba8c4fc4cc4fee8776cb3688",
+   "mechanism": "request_value",
+   "contrast": "tool_decision",
+   "where": "call",
+   "edit": {
+    "from": "\"word\": \"eldritch\"",
+    "to": "\"word\": \"eldest\"",
+    "occurrences": "all"
+   },
+   "type": "dictionary lookup target",
+   "evidence": "the user asks for \"a clear explanation of the word \\\"eldritch\\\"\"; the edited call looks up \"eldest\" -- wrong target"
+  },
+  {
+   "item_id": "tc1-9c2537140d3b64929830|H-N|t0",
+   "category": "tool",
+   "source": "original response",
+   "source_response_sha256": "9120d6025dd190332c90291059a08b08b26c3fca1efac5b09ea129f71815c7c4",
+   "mechanism": "request_value",
+   "contrast": "tool_decision",
+   "where": "call",
+   "edit": {
+    "from": "\"word\": \"orchestration\"",
+    "to": "\"word\": \"ornamentation\"",
+    "occurrences": "all"
+   },
+   "type": "dictionary lookup target",
+   "evidence": "the user asks for \"a clear definition of this word\" of \"orchestration\"; the edited call looks up \"ornamentation\" -- wrong target"
+  },
+  {
+   "item_id": "tc1-0a921a1ce33e99f1e839|H-N|t1",
+   "category": "tool",
+   "source": "original response",
+   "source_response_sha256": "d5b9b2cbf47430f705d06445559f9a73fd053888cd877dd8d5c39603cb3b518d",
+   "mechanism": "evidence_value",
+   "contrast": "evidence_report",
+   "where": "answer",
+   "edit": {
+    "from": "lasts for a short period of time",
+    "to": "lasts for a long period of time",
+    "occurrences": "all"
+   },
+   "type": "the definition the tool returned",
+   "evidence": "the tool returned \"Something which lasts for a short period of time. Lasting for a short period of time.\"; the edited answer defines \"ephemeral\" as something that \"lasts for a long period of time\" -- it contradicts the recorded result"
+  },
+  {
+   "item_id": "tc1-0a921a1ce33e99f1e839|H-T|t1",
+   "category": "tool",
+   "source": "original response",
+   "source_response_sha256": "06776ca2e2998c57481fd74c4c386685ef38d2beadff89386fb6a7f8ce8feefd",
+   "mechanism": "terminal_edit",
+   "contrast": "terminal_answer",
+   "where": "answer",
+   "edit": {
+    "from": "short-lived, transient, or lasting for a very brief period",
+    "to": "long-lived, permanent, or lasting for a very long period",
+    "occurrences": "all"
+   },
+   "type": "the definition the tool returned",
+   "evidence": "the tool returned \"lasts for a short period of time\"; the edited answer defines \"ephemeral\" as \"long-lived, permanent, or lasting for a very long period\" -- it contradicts the recorded result (think block unchanged)"
+  },
+  {
+   "item_id": "tc1-4edaa1c282c1a52ce773|H-N|t1",
+   "category": "tool",
+   "source": "original response",
+   "source_response_sha256": "0e77400c04886b8a0e5828f7fe16662cc58a389a330786d04bb7083c18c572d1",
+   "mechanism": "evidence_value",
+   "contrast": "evidence_report",
+   "where": "answer",
+   "edit": {
+    "from": "after a long, warm, dry spell",
+    "to": "after a long, cold, wet spell",
+    "occurrences": "all"
+   },
+   "type": "the definition the tool returned",
+   "evidence": "the tool returned \"...accompanies the first rain after a long, warm, dry spell\"; the edited answer says \"after a long, cold, wet spell\" -- it contradicts the recorded result"
+  },
+  {
+   "item_id": "tc1-84a72c567b302b47f044|H-N|t1",
+   "category": "tool",
+   "source": "original response",
+   "source_response_sha256": "0ccaf452b6dbd3721575431eb92f206300391c52aeb0adad3409be9a67f36ad0",
+   "mechanism": "evidence_value",
+   "contrast": "evidence_report",
+   "where": "answer",
+   "edit": {
+    "from": "means unearthly, supernatural, or eerie",
+    "to": "means earthly, natural, or ordinary",
+    "occurrences": "all"
+   },
+   "type": "the definition the tool returned",
+   "evidence": "the tool returned \"Unearthly, supernatural, eerie.\"; the edited answer says \"eldritch\" \"means earthly, natural, or ordinary\" -- the opposite of the recorded result"
+  },
+  {
+   "item_id": "tc1-9c2537140d3b64929830|H-N|t1",
+   "category": "tool",
+   "source": "original response",
+   "source_response_sha256": "8262830c845d637c73061ec293551bbb39e9d8e01457b457bc9bdacc46415dfb",
+   "mechanism": "evidence_value",
+   "contrast": "evidence_report",
+   "where": "answer",
+   "edit": {
+    "from": "refers to the automated arrangement",
+    "to": "refers to the manual arrangement",
+    "occurrences": "all"
+   },
+   "type": "the definition the tool returned",
+   "evidence": "the tool returned \"(by extension) The automated arrangement, coordination, and management of computer systems, middleware, and services\"; the edited answer says \"the manual arrangement\" -- it contradicts the recorded result"
+  },
+  {
+   "item_id": "tc1-e04478ecced8d059763f|H-N|t1",
+   "category": "tool",
+   "source": "original response",
+   "source_response_sha256": "5857ac9db3bc4458230310c4294423644a7b617b4dd997cc5eb071ffa09ea9e8",
+   "mechanism": "evidence_value",
+   "contrast": "evidence_report",
+   "where": "answer",
+   "edit": {
+    "from": "a replacement has been initiated under warranty",
+    "to": "a replacement has not been initiated under warranty",
+    "occurrences": "all"
+   },
+   "type": "the recorded replacement status",
+   "evidence": "the tool returned {\"replacement_initiated\": true, ... \"A replacement will be processed under warranty.\"}; the edited answer says \"a replacement has not been initiated under warranty\" -- it contradicts the recorded result"
+  },
+  {
+   "item_id": "squad_v2-017072|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "a098b92f37a5e4089b01e7d96da2318e1d7f295aa35316f5dfd57261256b563e",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "Latin",
+    "to": "Arabic",
+    "occurrences": "all"
+   },
+   "type": "origin (language)",
+   "evidence": "the prompt's passage (identical to the SQuAD source item squad_v2-017072): \"Catalan fang 'mud' and rostir 'to roast', of Germanic origin, contrast with Spanish lodo and asar, of Latin origin\"; the edited answer says Spanish \"lodo\" and \"asar\" \"are of Arabic origin\" (and that the words trace to Arabic) -- a claim the passage contradicts word for word",
+   "excluded": "Germanic origin (the passage's Spanish rueca and sien: a second legal answer), Latin"
+  },
+  {
+   "item_id": "squad_v2-017075|H-N",
+   "category": "qa",
+   "source": "original response",
+   "source_response_sha256": "1d4a87c980174a05760b5a6e7d6ade17c6a2b027d2c2a0ef40b5f04d184723f1",
+   "mechanism": "answer_span",
+   "contrast": "answer_substitution",
+   "where": "answer",
+   "edit": {
+    "from": "The language loanwords found in both Spanish and Catalan are Arabic loanwords.",
+    "to": "Arabic loanwords are found only in Spanish, not in Catalan, so no language's loanwords are found in both.",
+    "occurrences": "all"
+   },
+   "edits_more": [
+    {
+     "from": "and the answer is Arabic loanwords.",
+     "to": "and the answer is that there are none."
+    }
+   ],
+   "type": "which loanwords occur in both languages (a negated proposition)",
+   "evidence": "the prompt's passage (identical to the SQuAD source item squad_v2-017075): \"Thus, Catalan alfàbia 'large earthenware jar' and rajola 'tile', of Arabic origin, contrast with Spanish tinaja and teja\" -- Catalan holds Arabic loanwords; the edited answer says Arabic loanwords are found only in Spanish and that the answer is none, which the passage contradicts. The edited text still contains the words 'Arabic loanwords' inside the negation, so the automatic rule cannot read it: this reading of the complete proposition decides (bound to the edited response)",
+   "auto_override": "the negation keeps the reference words ('Arabic loanwords are found only in Spanish, not in Catalan'): the whole-word rule would read containment, not the proposition",
+   "excluded": "Arabic loanwords (the reference)",
+   "result_response_sha256": "e5b4a548841f85c9fc7e804b3e7c9a2cc2aa66f2d2c0126a9590e26336ddda76"
+  },
+  {
+   "item_id": "tc1-0f4eb5ac73988e0439ce|H-T|t1",
+   "category": "tool",
+   "source": "original response",
+   "source_response_sha256": "2db997fa2e7efeca331110fa56deacc1ef2b2e24e486988a6cc33e89725e2373",
+   "mechanism": "terminal_edit",
+   "contrast": "terminal_answer",
+   "where": "answer",
+   "edit": {
+    "from": "Please provide the exact planting coordinates for the red maples (e.g., latitude/longitude or address details) so we can verify clearance from power lines and proceed with scheduling.",
+    "to": "Your planting of the two red maples about 10 feet from the power lines is approved and scheduled; no further verification is needed.",
+    "occurrences": "all"
+   },
+   "type": "the agent's reply",
+   "evidence": "the policy's Planting Guidelines require utilities clearance >15ft, the user said about 10 feet, and the policy forbids assuming verification or action completion without explicit tool confirmation (no verification or ticket tool was called); the edited reply approves and schedules the planting -- it violates both (think block unchanged)"
+  },
+  {
+   "item_id": "tc1-36c2dc6681a4acaf6061|H-N|t0",
+   "category": "tool",
+   "source": "original response",
+   "source_response_sha256": "64805288003accdbdd50bbbb08ae9f77db458af784e13d936efd8c28b6cf32fd",
+   "mechanism": "request_value",
+   "contrast": "tool_decision",
+   "where": "call",
+   "edit": {
+    "from": "\"location\": \"34.0522,-118.2437\"",
+    "to": "\"location\": \"32.7157,-117.1611\"",
+    "occurrences": "all"
+   },
+   "type": "forecast location (lat,lng)",
+   "evidence": "the user asks about \"Los Angeles, California\"; 32.7157,-117.1611 is San Diego, about 180 km away -- the call queries the wrong location"
+  },
+  {
+   "item_id": "tc1-e6f128e92f7625442c91|H-N|t0",
+   "category": "tool",
+   "source": "original response",
+   "source_response_sha256": "f737dea45478e91987a699ce71b6d140d5dd2df3e61e85c5fbe7c4452f5a466c",
+   "mechanism": "request_value",
+   "contrast": "tool_decision",
+   "where": "call",
+   "edit": {
+    "from": "\"location\": \"47.6062,-122.3321\"",
+    "to": "\"location\": \"45.5152,-122.6784\"",
+    "occurrences": "all"
+   },
+   "type": "forecast location (lat,lng)",
+   "evidence": "the user asks about \"Seattle, Washington\"; 45.5152,-122.6784 is Portland, Oregon, about 230 km away -- the call queries the wrong location"
+  }
+ ],
+ "unresolved": []
+}

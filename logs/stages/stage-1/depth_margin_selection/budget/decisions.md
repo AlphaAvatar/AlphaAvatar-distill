@@ -117,3 +117,26 @@ gradient margin, real-bypass margin). Records here follow AGENTS.md 3.2 (budget 
   all-in $1.5497 at $1.11/h), every attempt together $2.34, closeout reserve $1.00 outside it -- $3.34 in all, inside
   the $15.639 the project cap leaves. `launch.py budget --kind dms_resample` reads the same figures (fundable now).
 - Revisit when: the maintainer reviews DATA_REVIEW.md round 5 and decides the resample grant.
+
+## 2026-12-03 — Round 6: dms_resample granted (the maintainer's brief); nothing else
+
+- Decision (maintainer, quoted in `budget/approvals/dms_resample_grant.json`): authorize `dms_resample` for the
+  registered A+B list only (784 requests, requests sha256 a3382d58...); single attempt hard cap $1.56; every attempt
+  together $2.34; $1.00 closeout reserve, never for generation; $3.34 in all; one L40S at the proposal's price limit,
+  120 GB container disk, no network volume. The project cap stays $1,210.00; no top-up; dms_generate stays CLOSED and
+  its void remainder is not restored or transferred.
+- Before the grant ($0): round-3 consumers (assemble.py reads its shards, freeze.py apply --manifest), QA and tool
+  derived positives accepted only by readings, a real-entry test; committed cee5cb25. Launch gates at 15:44Z: funds
+  $165.68, project remaining $15.639, all-in $1.5497 over 82.5 min inside $1.56.
+
+## 2026-12-03 — Round 6: resampling COMPLETE ($0.3207 of $2.34); kind closed; data INCOMPLETE, pending review
+
+- Run: dms_resample_20261203_154315 COMPLETE in one attempt -- 784/784 requests sealed (346,297 generated tokens,
+  worker 421.6 s), pod 17.4 min at $1.09/h, provider confirms gone; no resource remains on the account.
+- The kind is CLOSED in its grant (`kinds.dms_resample.closed`): $2.0193 of the ceiling and the $1.00 reserve void.
+- Ledger at 16:07Z: committed $1,194.6817 (the session's $0.3207 included), project remaining $15.3183, provider
+  balance $165.3638 (moved -$0.3169); the provider's billing rows for this pod were not yet posted (billed $1,194.3188
+  unchanged) -- the unposted tail is this session's own.
+- Data: `generated_v6/candidate` (sha256 in `data_contract.json :: candidate`), 526 of 558 turns ready, ready weight
+  0.9693 -- INCOMPLETE, PENDING DATA REVIEW; the data contract stays PROPOSED.
+- Revisit when: the maintainer reviews DATA_REVIEW.md round 6 (any further sampling is a new request).

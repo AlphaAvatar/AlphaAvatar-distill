@@ -1,0 +1,556 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.verification_corrections/v1",
+ "version": "dms_verify@v5",
+ "by": "the agent preparing the experiment, reading each case with its passage (2026-12-03, second preparation round); accepted by the maintainer's brief of 2026-12-03 (third round) with the four corrections to round 1, each bound to its response's sha256",
+ "scope": "every QA positive (squad_v2, hotpot) the verbatim span rule refuses (gold_span_missing): 21 turns; v4 adds the two QA originals whose reference the answer writes only in the plural (accepted by the answer key's string containment, not by dms_verify@v4's whole-word rule)",
+ "rule": "a reading applies only to the response it was read on (item and sha256) and decides before any automatic rule (v5); an 'unverifiable' reading makes the response neither a positive nor a negative",
+ "records": [
+  {
+   "item_id": "hotpot-000005|H-N",
+   "response_sha256": "e385a3f97fe7800c13fe4ec09c2465ab58fd826a44b9b0c00296a1708ff6589a",
+   "question": "Which tennis player won more Grand Slam titles, Henri Leconte or Jonathan Stark?",
+   "reference": "Jonathan Stark",
+   "response_answer": "Henri Leconte won 1 Grand Slam title (men's singles final at the French Open in 1988). Jonathan Stark won 2 Grand Slam titles (1994 French Open Men's Doubles and 1995 Wimbledon Championships Mixed Doubles). Therefore, Jonathan Stark won more Grand Slam titles than Henri Leconte.",
+   "response_span": "Jonathan Stark",
+   "original_verifier": {
+    "ok": true,
+    "reason": "ok"
+   },
+   "verdict": "correct",
+   "rationale": "choice question (Henri Leconte or Jonathan Stark, more Grand Slam titles): it counts 1 for Leconte and 2 for Stark and concludes \"Therefore, Jonathan Stark won more Grand Slam titles than Henri Leconte\" -- it commits to Jonathan Stark, the reference"
+  },
+  {
+   "item_id": "hotpot-000016|H-N",
+   "response_sha256": "452ad8fe422a710c631869c1dedc5794e614be416c2c1a308889deb8dec8f9c3",
+   "question": "What are the names of the current members of  American heavy metal band who wrote the music for  Hurt Locker The Musical?",
+   "reference": "Hetfield and Ulrich, longtime lead guitarist Kirk Hammett, and bassist Robert Trujillo.",
+   "response_answer": "The question refers to the musical \"Hurt Locker The Musical,\" which is part of the Broadway production of \"Hedwig and the Angry Inch.\" According to the provided paragraph, the music for this musical was written by Metallica and Stephen R. Schwartz. However, the current members of the American heavy metal band Metallica are James Hetfield (vocalist/guitarist), Lars Ulrich (drummer), Kirk Hammett (guitarist), and Robert Trujillo (bassist). Therefore, the names of the current members of the American heavy metal band who wrote the music for \"Hurt Locker The Musical\" are James Hetfield, Lars Ulrich, Kirk Hammett, and Robert Trujillo.",
+   "response_span": "Kirk Hammett",
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "correct",
+   "rationale": "names James Hetfield, Lars Ulrich, Kirk Hammett and Robert Trujillo, the reference's four current members; its side claim about another production is unsupported but is not the answer"
+  },
+  {
+   "item_id": "hotpot-000113|H-N",
+   "response_sha256": "f9691a35514355e3fc4e1848497f7d5e0df5f0c3342be46d9239389171fc9791",
+   "question": "The Bass Rock Lighthouse was next to what Castle?",
+   "reference": "Tantallon Castle",
+   "response_answer": "The Bass Rock Lighthouse was next to the Castle of Bass Rock.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "wrong",
+   "rationale": "names the Castle of Bass Rock; the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  {
+   "item_id": "hotpot-000113|H-T",
+   "response_sha256": "86416bb20e3030a71978f6ea828c47411b27989002e6e4e9be406ee0d668bf04",
+   "question": "The Bass Rock Lighthouse was next to what Castle?",
+   "reference": "Tantallon Castle",
+   "response_answer": "The Bass Rock Lighthouse was next to the castle that was on the same rock. The text mentions that the lighthouse was built by demolishing the 13th-century keep (part of the castle) on Bass Rock. However, the specific name of the castle is not provided in the paragraphs. The answer is that the lighthouse was next to the castle on Bass Rock. \n\n**Answer:** The Bass Rock Lighthouse was next to the castle that was on the same rock.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "wrong",
+   "rationale": "names the castle on the Bass Rock and says the name is not given; the passage names Tantallon Castle, the reference"
+  },
+  {
+   "item_id": "hotpot-000165|H-N",
+   "response_sha256": "4af2f5921ecb7042f61cafcfff845d175c549b21d4695e1fd8f441eb6a14a76d",
+   "question": "What was the event that Afghanistan competed in for the first time in 2017 officially known as?",
+   "reference": "the 23rd Summer Deaflympics",
+   "response_answer": "The event that Afghanistan competed in for the first time in 2017 was officially known as the 2017 Summer Deaflympics.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "unverifiable",
+   "rationale": "gives the 2017 Summer Deaflympics (the right event) but not its official name, which the question asks for and the passage states (the 23rd Summer Deaflympics)"
+  },
+  {
+   "item_id": "hotpot-000348|H-N",
+   "response_sha256": "35201b0a4ad628d1541f72bfed1a89719d7b6b25007d37767506ae38e3aa7e76",
+   "question": "Richard Yates published a work by the name of \"Eleven Kinds of Loneliness\", one of Italo Calvino's best known works was of the same genre and named what?",
+   "reference": "\"Cosmicomics\"",
+   "response_answer": "Italo Calvino's best known work of the same genre is \"Invisible Cities.\"",
+   "response_span": null,
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "wrong",
+   "rationale": "names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics, the reference"
+  },
+  {
+   "item_id": "hotpot-000366|H-N",
+   "response_sha256": "7be5386f3541ffae10f92a4f08f440519da11fa8dd5ef89ba355ebdad1b3ceca",
+   "question": "Which publication is published more often: Modern Drummer or Bookmarks?",
+   "reference": "Modern Drummer",
+   "response_answer": "Modern Drummer is published more often. Modern Drummer is a monthly publication, while Bookmarks is a bimonthly publication.",
+   "response_span": "Modern Drummer",
+   "original_verifier": {
+    "ok": true,
+    "reason": "ok"
+   },
+   "verdict": "correct",
+   "rationale": "choice question (Modern Drummer or Bookmarks, published more often): its first sentence answers \"Modern Drummer is published more often\", and the second gives monthly against bimonthly -- it commits to Modern Drummer, the reference"
+  },
+  {
+   "item_id": "hotpot-000368|H-N",
+   "response_sha256": "e203b40d6f2c34325778944cd2cdcdbd1f9604f1ee542ed5045f2f48ea91b540",
+   "question": "Mindless Self Indulgence and Tappi Tíkarrass are both what?",
+   "reference": "band",
+   "response_answer": "Mindless Self Indulgence and Tappi Tíkarrass are both punk bands.",
+   "response_span": "punk bands",
+   "original_verifier": {
+    "ok": true,
+    "reason": "ok"
+   },
+   "verdict": "correct",
+   "rationale": "'are both punk bands' gives the reference 'band' in the plural (with a genre); the answer key accepted it by string containment, the whole-word rule does not, so the reading decides it"
+  },
+  {
+   "item_id": "hotpot-000385|H-N",
+   "response_sha256": "c2f2bdfb1d6b1c3e0bc6c97711f46eccf682dc516e907ee7574f864d9bafd5a3",
+   "question": "Robinsons and Pocari Sweat are both what kind of product?",
+   "reference": "drink",
+   "response_answer": "Robinsons and Pocari Sweat are both beverages.",
+   "response_span": "beverages",
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "correct",
+   "rationale": "'beverages' is the reference 'drink'"
+  },
+  {
+   "item_id": "hotpot-000424|H-N",
+   "response_sha256": "d0f8819b9701c5b5e2b7cdf436fd0701c7b7fed0d6399516815e455b022754cb",
+   "question": "Was Beyond the Gates of Splendor or Jesus Camp released first?",
+   "reference": "Beyond the Gates of Splendor",
+   "response_answer": "\"Beyond the Gates of Splendor\" was released first. It was released in 2004, while \"Jesus Camp\" was released in 2006.",
+   "response_span": "Beyond the Gates of Splendor",
+   "original_verifier": {
+    "ok": true,
+    "reason": "ok"
+   },
+   "verdict": "correct",
+   "rationale": "choice question (Beyond the Gates of Splendor or Jesus Camp, released first): it answers \"\\\"Beyond the Gates of Splendor\\\" was released first\" with 2004 against 2006 -- it commits to the reference"
+  },
+  {
+   "item_id": "hotpot-000431|H-N",
+   "response_sha256": "b585010b85869ac84123fbbbe8d595d6e8b0be8e9ed48a3e55c4198269fc7d36",
+   "question": "Was the president who appointed Thomas C. Mann a democrat or a republican?",
+   "reference": "Democrat",
+   "response_answer": "The president who appointed Thomas C. Mann was Lyndon B. Johnson. Lyndon B. Johnson was a Democrat. Therefore, the answer is Democrat.",
+   "response_span": "Democrat",
+   "original_verifier": {
+    "ok": true,
+    "reason": "ok"
+   },
+   "verdict": "correct",
+   "rationale": "choice question (democrat or republican): it names Lyndon B. Johnson as the appointing president and concludes \"Therefore, the answer is Democrat\" -- the reference"
+  },
+  {
+   "item_id": "hotpot-000598|H-N",
+   "response_sha256": "7d4a28c24669bf0a43ee9a122a7d3a01dd96cc300350468849fa64022fc1e675",
+   "question": "Who owns a licensed brand that seeks to engage the private sector in raising awareness and funds to help eliminate HIV/AIDS in eight African countries, who's partner is a Dutch sports and clothing company, which sells alpine sking and tennis equipment?",
+   "reference": "RED",
+   "response_answer": "The licensed brand that seeks to engage the private sector in raising awareness and funds to help eliminate HIV/AIDS in eight African countries is Product Red. The Dutch sports and clothing company that is a partner of Product Red is Head. Therefore, the answer is Head.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": true,
+    "reason": "ok"
+   },
+   "verdict": "wrong",
+   "rationale": "it names the brand (\"Product Red\") and then concludes \"Therefore, the answer is Head\" -- the Dutch partner company; the question asks who owns the brand, (RED). The whole-word rule accepted it only because \"Product Red\" contains the word Red"
+  },
+  {
+   "item_id": "hotpot-000832|H-N",
+   "response_sha256": "ba569c7d0f9a8e4dad19e3d1ef52000bb7a4ab72e45ed39f4ef0b68014ec2b25",
+   "question": "Both Martha Stewart Living and Tall Timber Short Lines are considered what?",
+   "reference": "magazine",
+   "response_answer": "Both Martha Stewart Living and Tall Timber Short Lines are considered magazines.",
+   "response_span": "magazines",
+   "original_verifier": {
+    "ok": true,
+    "reason": "ok"
+   },
+   "verdict": "correct",
+   "rationale": "'Both ... are considered magazines' gives the reference 'magazine' in the plural for the two titles the question names; the answer key accepted it by string containment, dms_verify@v4's whole-word rule does not, so the reading decides it"
+  },
+  {
+   "item_id": "hotpot-000833|H-N",
+   "response_sha256": "4d7a8c3953b5fb656000abb0f1823dcdd732c08c21f4572fe1ddf783bfc707cf",
+   "question": "Which was around longer in 2010, Miss Universe or Miss Perú?",
+   "reference": "Miss Universe",
+   "response_answer": "In 2010, Miss Universe was held on August 23, 2010, while Miss Perú 2010 was held on May 22, 2010. Therefore, Miss Universe was around longer in 2010.",
+   "response_span": "Miss Universe",
+   "original_verifier": {
+    "ok": true,
+    "reason": "ok"
+   },
+   "verdict": "correct",
+   "rationale": "choice question (Miss Universe or Miss Perú, around longer in 2010): it concludes \"Therefore, Miss Universe was around longer in 2010\" -- it commits to the reference (its comparison of the 2010 event dates is its own reasoning, not the answer)"
+  },
+  {
+   "item_id": "hotpot-000970|H-N",
+   "response_sha256": "df4c50eebfdf6464155c971a247933361aeafa0d90a212eff9199761a22e5717",
+   "question": "Where is the Peace Palace Library located?",
+   "reference": "It is located in The Hague, Netherlands, and was established to support the Permanent Court of Justice",
+   "response_answer": "The Peace Palace Library is located in The Hague, Netherlands.",
+   "response_span": "The Hague, Netherlands",
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "correct",
+   "rationale": "states The Hague, Netherlands, the reference's location; the reference is a longer sentence"
+  },
+  {
+   "item_id": "hotpot-001079|H-N",
+   "response_sha256": "9f4aec3c88ba7a729473686232375d60cb0a6aa9bd013c99092c3573b1a4df98",
+   "question": "Was Winnie the Pooh or The Jungle Book released first?",
+   "reference": "The Jungle Book",
+   "response_answer": "Winnie the Pooh was released first. The 2011 film \"Winnie the Pooh\" is mentioned, while \"The Jungle Book\" (1994 film) is the second film adaptation by The Walt Disney Company of the Mowgli stories. Therefore, \"Winnie the Pooh\" (2011) was released before \"The Jungle Book\" (1994).",
+   "response_span": null,
+   "original_verifier": {
+    "ok": true,
+    "reason": "ok"
+   },
+   "verdict": "wrong",
+   "rationale": "choice question (Winnie the Pooh or The Jungle Book, released first): it answers \"Winnie the Pooh was released first\" and concludes \"\\\"Winnie the Pooh\\\" (2011) was released before \\\"The Jungle Book\\\" (1994)\" -- it commits to Winnie the Pooh; the reference is The Jungle Book (its own dates, 1994 before 2011, also contradict its conclusion)"
+  },
+  {
+   "item_id": "hotpot-001109|H-N",
+   "response_sha256": "d37eba1a776852614b07467ad02a41d2138085806266be2ab298385da716c164",
+   "question": "Which form of plant is only found in Australia, Hakea or Blechnum?",
+   "reference": "Hakea",
+   "response_answer": "Hakea is the plant that is only found in Australia. Blechnum is a genus of ferns with a cosmopolitan distribution, meaning it is found worldwide, not just in Australia.",
+   "response_span": "Hakea",
+   "original_verifier": {
+    "ok": true,
+    "reason": "ok"
+   },
+   "verdict": "correct",
+   "rationale": "choice question (Hakea or Blechnum, only found in Australia): it answers \"Hakea is the plant that is only found in Australia\" and gives Blechnum a cosmopolitan distribution -- it commits to the reference"
+  },
+  {
+   "item_id": "hotpot-001117|H-N",
+   "response_sha256": "e7fa56c3142c30332b7bf45edd930b4194f5bda7edf30dfb48d6d3d2d162d619",
+   "question": "Where does Irina Peltsin's character live in the show \"The Sopranos\"?",
+   "reference": "New Jersey",
+   "response_answer": "Irina Peltsin is a character on the HBO TV series \"The Sopranos,\" and she is known as the mistress of Tony Soprano. However, the provided paragraphs do not specify where Irina Peltsin's character lives in the show.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "unverifiable",
+   "rationale": "declines; the passage places the series in New Jersey but states this character's home only indirectly"
+  },
+  {
+   "item_id": "hotpot-001140|H-N",
+   "response_sha256": "f9e0f3f4a9ab7980f6c6e5eb95e2c920c087b8fdb611949b9c237d7b5807a6fb",
+   "question": "Which financial service is headquartered in North Carolina, Jefferies Group or Bank of America?",
+   "reference": "Bank of America",
+   "response_answer": "Bank of America is headquartered in North Carolina.",
+   "response_span": "Bank of America",
+   "original_verifier": {
+    "ok": true,
+    "reason": "ok"
+   },
+   "verdict": "correct",
+   "rationale": "choice question (Jefferies Group or Bank of America, headquartered in North Carolina): \"Bank of America is headquartered in North Carolina\" -- the reference"
+  },
+  {
+   "item_id": "squad_v2-000036|H-N",
+   "response_sha256": "55b76b9e39264bc3f0f145f076fd9955538eb5b8f95be5dcc08682f5a7b7903e",
+   "question": "After leaving Destiny's Child, how many records did Beyoncé release under her own name?",
+   "reference": "118 million",
+   "response_answer": "The context provided does not specify how many records Beyoncé released under her own name after leaving Destiny's Child. Therefore, I cannot answer the question from the context.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "unverifiable",
+   "rationale": "declines; the passage gives 118 million records SOLD as a solo artist, while the question asks how many she RELEASED, so a decline is not plainly wrong"
+  },
+  {
+   "item_id": "squad_v2-000613|H-N",
+   "response_sha256": "66f8136936e40bbe6bd44b85e29e30bf4810938e072aa53094534d3c463aa16a",
+   "question": "When Beyonce was with Destiny's Child, how many albums did she manage to sell?",
+   "reference": "60 million",
+   "response_answer": "The context states that Beyoncé has sold over 15 million albums in the US and over 118 million records worldwide, with an additional 60 million sold with Destiny's Child. This indicates that with Destiny's Child, she sold 60 million records. However, the context does not specify the exact number of albums sold with Destiny's Child. Therefore, I cannot provide a precise number of albums sold with Destiny's Child based on the given information.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": true,
+    "reason": "ok"
+   },
+   "verdict": "unverifiable",
+   "rationale": "the question asks how many albums she sold with Destiny's Child; it says \"with Destiny's Child, she sold 60 million records\" and then declines: \"Therefore, I cannot provide a precise number of albums sold with Destiny's Child\" -- its answer is a decline; found by the round-5 scan of whole-word verdicts for declines and other conclusions"
+  },
+  {
+   "item_id": "squad_v2-000828|H-N",
+   "response_sha256": "f20e491491bf9ba40ff48aa045f7dd32e07999e4c7fa5501d9aae4ef33567a21",
+   "question": "Chopin's birth is recorded as when?",
+   "reference": "22 February 1810",
+   "response_answer": "Chopin's birth is recorded as 1 March.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "wrong",
+   "rationale": "gives 1 March (the date the family used); the question asks how the birth is recorded, and the passage says the parish record gives 22 February 1810, the reference"
+  },
+  {
+   "item_id": "squad_v2-001382|H-N",
+   "response_sha256": "a985b87ffafbc5bd49a53ff2b631345b5267f935822d23ada08d500e05db6fa4",
+   "question": "Chopin often taught his piano technique using what form of music he wrote?",
+   "reference": "études",
+   "response_answer": "Chopin often taught his piano technique using ternary form.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "wrong",
+   "rationale": "names ternary form, the structure of the pieces; the passage says he used his etudes to teach his technique, the reference"
+  },
+  {
+   "item_id": "squad_v2-001589|H-N",
+   "response_sha256": "386aaacd045fd4363f345a0e5d70b0a474d3cab87304c4020cc0eed9e28044b4",
+   "question": "What year did the Jianwen Emperor reign start and end?",
+   "reference": "1398–1402",
+   "response_answer": "The Jianwen Emperor reigned from 1398 to 1402.",
+   "response_span": "1398 to 1402",
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "correct",
+   "rationale": "'1398 to 1402' is the reference '1398-1402'"
+  },
+  {
+   "item_id": "squad_v2-001864|H-N",
+   "response_sha256": "8f8b6a12a0e4b76fe5a9ca0bde8e806d10957c25f76a82a1b04e1c4e853c3704",
+   "question": "What company was first to create a means of connecting the iPod to an automobile?",
+   "reference": "BMW",
+   "response_answer": "The context provided does not mention which company was the first to create a means of connecting the iPod to an automobile. Therefore, I cannot answer the question from the context.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "wrong",
+   "rationale": "declines; the passage's first sentence says BMW released the first iPod automobile interface, the reference"
+  },
+  {
+   "item_id": "squad_v2-008735|H-N",
+   "response_sha256": "dbe894c305d2bb885d9e0514e7d472c64932a6941ad9f0b5e9c7d70fcb0c2a0f",
+   "question": "The Dutch Republic was a republic of Europe during what time?",
+   "reference": "from 1581, when part of the Netherlands separated from Spanish rule, until 1795",
+   "response_answer": "The Dutch Republic was a republic in Europe existing from 1581 until 1795.",
+   "response_span": "from 1581 until 1795",
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "correct",
+   "rationale": "'from 1581 until 1795' is the reference's period; the reference adds the reason"
+  },
+  {
+   "item_id": "squad_v2-009090|H-T",
+   "response_sha256": "c158cf0b8df8833e48f6ef4b11cb000a5c2d2bfdaf471b724374e295f83ee7f9",
+   "question": "What are eukaryotes?",
+   "reference": "plants, animals, fungi, and protists",
+   "response_answer": "The context does not provide a direct definition of eukaryotes. It mentions eukaryotes in the context of the endosymbiotic theory but does not explain what they are. Therefore, I cannot answer the question from the context.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "wrong",
+   "rationale": "declines; the passage lists eukaryotes as plants, animals, fungi and protists, the reference"
+  },
+  {
+   "item_id": "squad_v2-009219|H-N",
+   "response_sha256": "08207a4c0d65a185aaaf8c70e8b6b669aa00692eaf9fa1d63a28c0b8969d93a0",
+   "question": "What other European war were the Canadian Forces involved in?",
+   "reference": "Second World War",
+   "response_answer": "The Canadian Forces were involved in World War I, which was a European war.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "wrong",
+   "rationale": "names World War I, which the passage describes as the earlier involvement; the other European war it names is the Second World War, the reference"
+  },
+  {
+   "item_id": "squad_v2-009968|H-N",
+   "response_sha256": "5bd0ea3692f8fad3516b6f8d3e86c752bba8cf45a5ace598debb45f4db54bd1c",
+   "question": "What is used a main source of light for a building during the day?",
+   "reference": "Daylighting",
+   "response_answer": "The main source of light used for a building during the day is daylight, which is captured through means such as windows, skylights, or light shelves.",
+   "response_span": "daylight",
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "correct",
+   "rationale": "daylight captured through windows and skylights is daylighting, the reference"
+  },
+  {
+   "item_id": "squad_v2-009978|H-N",
+   "response_sha256": "7c232be28fd60f59cdbc7a64976e6139d49b39a6cf2d07fe49f77fb8e9de8b21",
+   "question": "What type of fixtures do you use for indoor lighting?",
+   "reference": "light fixtures",
+   "response_answer": "The context mentions that indoor lighting is usually accomplished using light fixtures, but it does not specify the type of fixtures used. Therefore, I cannot answer the question from the context.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": true,
+    "reason": "ok"
+   },
+   "verdict": "unverifiable",
+   "rationale": "it notes that \"indoor lighting is usually accomplished using light fixtures\" and then declines: \"Therefore, I cannot answer the question from the context\" -- a decline, not an answer; the whole-word rule accepted it only because the declining sentence quotes the reference"
+  },
+  {
+   "item_id": "squad_v2-013250|H-N",
+   "response_sha256": "ab91d36d29bd6e3da9d4371cbcc3496f6691e2df87a9fd51f229e52edd93477e",
+   "question": "What other characteristic of group behavior is needed in a hunter-gatherer society?",
+   "reference": "sharing",
+   "response_answer": "The context provided discusses the importance of mutual exchange and sharing of resources in hunter-gatherer societies, describing them as based on a \"gift economy.\" However, it does not explicitly mention any other specific characteristic of group behavior needed in such societies. Therefore, I cannot answer the question based on the provided context.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": true,
+    "reason": "ok"
+   },
+   "verdict": "unverifiable",
+   "rationale": "it mentions \"mutual exchange and sharing of resources\" and then declines: \"Therefore, I cannot answer the question based on the provided context\" -- a decline, not an answer; the whole-word rule accepted it only because the declining text quotes the reference"
+  },
+  {
+   "item_id": "squad_v2-014027|H-N",
+   "response_sha256": "2a62270e525b476a31ccd4cda07c27ef0c03dfedd2458126b22484dfb7304bd2",
+   "question": "What instrument is a phonautograph similar to?",
+   "reference": "pen",
+   "response_answer": "The context describes a \"phonautograph\" as a pen-like machine that draws shapes of sound waves on smoked glass. It does not explicitly state what instrument a phonautograph is similar to. Therefore, I cannot answer the question from the context.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": true,
+    "reason": "ok"
+   },
+   "verdict": "unverifiable",
+   "rationale": "it describes the phonautograph as \"a pen-like machine\" and then declines: \"It does not explicitly state what instrument a phonautograph is similar to. Therefore, I cannot answer the question from the context\" -- a decline, not an answer"
+  },
+  {
+   "item_id": "squad_v2-014258|H-N",
+   "response_sha256": "0f879074191aa3b10efd414f294b69fdf5847428c5a9a5489c66855016c0ef76",
+   "question": "In what decade did pubs tend to cease selling alcohol for off-premises drinking?",
+   "reference": "1970s",
+   "response_answer": "The context states that within ten years of the 1970s, all but a handful of pubs had closed their off-sale counters. This indicates that pubs tended to cease selling alcohol for off-premises drinking in the 1980s.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": true,
+    "reason": "ok"
+   },
+   "verdict": "wrong",
+   "rationale": "it concludes \"pubs tended to cease selling alcohol for off-premises drinking in the 1980s\"; the reference is the 1970s (the passage: \"In the 1970s the newly built supermarkets ... undercut the pub prices\"). The whole-word rule accepted it only because it also writes \"1970s\" while reasoning"
+  },
+  {
+   "item_id": "squad_v2-015367|H-N",
+   "response_sha256": "381be93cc4e926ce2141a45bdc6e042de9747df4eef6d3211c6dc3cb58250812",
+   "question": "What is the gold price of the broadband service?",
+   "reference": "£190 per month",
+   "response_answer": "The context does not mention the gold price of the broadband service. It refers to the contract levels of the ADSL-broadband service, with the gold+ level costing £190 per month. However, it does not provide information about the actual price of gold. Therefore, I cannot answer the question from the context.",
+   "response_span": null,
+   "original_verifier": {
+    "ok": true,
+    "reason": "ok"
+   },
+   "verdict": "unverifiable",
+   "rationale": "it reads \"gold+ level costing £190 per month\" and then declines: \"Therefore, I cannot answer the question from the context\" -- a decline, not an answer; found by the round-5 scan"
+  },
+  {
+   "item_id": "squad_v2-015913|H-N",
+   "response_sha256": "04332be7937e1880129817ff8ec1469d408e22dc9605993cfa0c70885154a882",
+   "question": "How many more Mercury missions were there after John Glenn's?",
+   "reference": "3",
+   "response_answer": "The context states that the United States launched three more Mercury flights after Glenn's: Aurora 7, Sigma 7, and Faith 7. Therefore, there were three more Mercury missions after John Glenn's.",
+   "response_span": "three",
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "correct",
+   "rationale": "'three' is the reference '3'"
+  },
+  {
+   "item_id": "squad_v2-016862|H-N",
+   "response_sha256": "07cc7088f71ca713f2b19d2356d1f46bc280305a3569e2c3e9dafe2927bdc587",
+   "question": "Goes the number of internet users in Somalia continue to rise or fall?",
+   "reference": "rise",
+   "response_answer": "According to the context, the percentage of internet users in Somalia is continuing to rise. Therefore, the number of internet users in Somalia is expected to continue to rise.",
+   "response_span": "rise",
+   "original_verifier": {
+    "ok": true,
+    "reason": "ok"
+   },
+   "verdict": "correct",
+   "rationale": "choice question (rise or fall): \"the number of internet users in Somalia is expected to continue to rise\" -- the reference"
+  },
+  {
+   "item_id": "squad_v2-017050|H-N",
+   "response_sha256": "6e16728d85bb6d2ac28f10f214c8035f74a88932add65600eb997f2887363d0d",
+   "question": "What kind of linguists do not like placing Catalan in the Occitano-Romance category?",
+   "reference": "Spanish ones",
+   "response_answer": "The linguists who do not like placing Catalan in the Occitano-Romance category are particularly Spanish linguists, such as Ramón Menéndez Pidal.",
+   "response_span": "Spanish linguists",
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "correct",
+   "rationale": "'Spanish linguists' is the reference 'Spanish ones'"
+  },
+  {
+   "item_id": "squad_v2-017158|H-N",
+   "response_sha256": "5cc5e533f343e5389d80c3423314d25a9d2c45d7a80f001b58f9065378e8af7a",
+   "question": "How can you explain differences in the language groups?",
+   "reference": "as an archaism",
+   "response_answer": "The differences in the language groups can be explained as archaisms.",
+   "response_span": "archaisms",
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "correct",
+   "rationale": "'as archaisms' is the reference 'as an archaism'"
+  },
+  {
+   "item_id": "squad_v2-017671|H-N",
+   "response_sha256": "e4b919c01d618cd0ab033990f1378793a0da6b0a67069420a38d254fbbd8122d",
+   "question": "What was the profession of George Marshall?",
+   "reference": "Directors",
+   "response_answer": "The profession of George Marshall is that he was a director.",
+   "response_span": "a director",
+   "original_verifier": {
+    "ok": false,
+    "reason": "gold_span_missing"
+   },
+   "verdict": "correct",
+   "rationale": "'a director' is the reference 'Directors'"
+  }
+ ],
+ "reviewed_without_correction": []
+}

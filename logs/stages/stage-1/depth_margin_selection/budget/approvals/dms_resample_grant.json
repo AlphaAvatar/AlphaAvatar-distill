@@ -13,7 +13,21 @@
   "dms_resample": {
    "driver_minutes": 27.9,
    "expected_usd": 0.31,
-   "per_session_hard_cap_usd": 1.56
+   "per_session_hard_cap_usd": 1.56,
+   "closed": {
+    "status": "CLOSED",
+    "utc": "2026-12-03T16:07:38Z",
+    "by": "the maintainer's 2026-12-03 sixth-round brief (dms_resample: the registered A+B list, 784 requests, $1.56 / $2.34 / $1.00); its scope reached its terminal state, recorded by the agent",
+    "record": "dms_resample_20261203_154315 COMPLETE in one attempt: 784/784 requests sealed (346,297 generated tokens, worker 421.6 s), pod 17.4 min, provider confirms gone; shards copied to data/stages/stage-1/depth_margin_selection/generated_v6/round3/shards with their markers",
+    "spent_usd": 0.3207,
+    "by_run_usd": {
+     "dms_resample_20261203_154315": 0.3207
+    },
+    "remainder_usd": 0.0,
+    "remainder": "void: the $2.0193 the $2.34 ceiling left and the $1.00 reserve fund nothing, in this kind or any other; no request outside the 784 was generated; further sampling (the gaps listed in DATA_REVIEW.md round 6) needs the maintainer's review and a grant of its own",
+    "provider_settlement": "at 16:07Z the provider balance had moved -$0.3169 (165.6807 -> 165.3638) while its billing rows were not yet posted (billed $1,194.3188 unchanged); committed $1,194.6817 carries the session's recorded $0.3207 -- the unposted tail is this session's own",
+    "enforced_by": "shared.study_engineering.require_kind_open: issue and launch refuse the kind before any artifact, bundle or provider read"
+   }
   }
  },
  "gpus": {
@@ -89,7 +103,7 @@
   "teardown_reserve_usd": 1.0,
   "decision": "maintainer brief 2026-12-03 (sixth round, review of 9a911a62): authorize dms_resample for the registered A+B list only (784 requests, requests sha256 a3382d58...); single attempt hard cap $1.56; every attempt together $2.34; $1.00 closeout reserve, never for generation; $3.34 in all; one L40S, 120 GB container disk, no network volume; project cap unchanged, no top-up; dms_generate stays closed, its remainder void"
  },
- "decision": "Maintainer brief 2026-12-03 (sixth round, review of 9a911a62): \u6279\u51c6 dms_resample \u6267\u884c\u5df2\u767b\u8bb0\u7684 A+B \u6e05\u5355\uff08A \u6863 13 \u8f6e x 16 = 208 \u6761\uff0cB \u6863 18 \u8f6e x 32 = 576 \u6761\uff0c\u5408\u8ba1 784 \u6761\uff0c\u8bf7\u6c42\u6587\u4ef6 a3382d58\u2026\uff09\uff0c\u4e0d\u81ea\u52a8\u8ffd\u52a0\u6e05\u5355\u4e4b\u5916\u7684\u9898\u76ee\u6216\u66f4\u591a\u91c7\u6837\u6b21\u6570\u3002\u5355\u6b21\u5c1d\u8bd5\u786c\u4e0a\u9650 $1.56\uff1b\u6240\u6709\u5c1d\u8bd5\u7d2f\u8ba1\u4e0a\u9650 $2.34\uff1b\u5355\u72ec\u7684\u5173\u95ed\u9884\u7559 $1.00\uff0c\u4e0d\u5f97\u7528\u4e8e\u6b63\u5e38\u751f\u6210\uff1b\u672c\u6b21\u603b\u6279\u51c6\u989d\u5ea6 $3.34\u3002\u4e00\u5f20 L40S\uff0c\u6cbf\u7528\u63d0\u6848\u7684\u4ef7\u683c\u9650\u5236\u548c 120 GB \u5bb9\u5668\u76d8\uff0c\u4e0d\u521b\u5efa\u7f51\u7edc\u5377\u3002\u539f dms_generate \u4fdd\u6301\u5173\u95ed\uff0c\u539f\u5269\u4f59\u989d\u5ea6\u4e0d\u6062\u590d\u3001\u4e0d\u8f6c\u5165\uff1b\u4e0d\u63d0\u9ad8\u9879\u76ee\u4e0a\u9650\uff0c\u4e5f\u4e0d\u5145\u503c\u3002",
+ "decision": "Maintainer brief 2026-12-03 (sixth round, review of 9a911a62): 批准 dms_resample 执行已登记的 A+B 清单（A 档 13 轮 x 16 = 208 条，B 档 18 轮 x 32 = 576 条，合计 784 条，请求文件 a3382d58…），不自动追加清单之外的题目或更多采样次数。单次尝试硬上限 $1.56；所有尝试累计上限 $2.34；单独的关闭预留 $1.00，不得用于正常生成；本次总批准额度 $3.34。一张 L40S，沿用提案的价格限制和 120 GB 容器盘，不创建网络卷。原 dms_generate 保持关闭，原剩余额度不恢复、不转入；不提高项目上限，也不充值。",
  "granted_by": "maintainer",
  "authorizes": "DMS's phase only (scope): its session kinds ['dms_resample'], inside ceiling_usd cumulatively, per_session_hard_cap_usd per session and the project cap; one-use artifacts from `issue`; no other study and no follow-up",
  "granted_utc": "2026-12-03",
