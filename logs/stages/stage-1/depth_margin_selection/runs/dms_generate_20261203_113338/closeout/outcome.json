@@ -1,0 +1,46 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.authorization_outcome/v1",
+ "run_id": "dms_generate_20261203_113338",
+ "study": "DMS",
+ "recorded_utc": "2026-12-03T11:36:08+00:00",
+ "status": "INCOMPLETE",
+ "validation_passed": null,
+ "validation": "not applicable: this kind defines no verdict (Launch.verdict is None); completion is status, from the secured products or the verified evidence",
+ "products_secured": null,
+ "terminal": null,
+ "runner_terminal": null,
+ "provider_resource_created": false,
+ "evidence": null,
+ "verdict_rederived": null,
+ "money": {
+  "all_in_usd": 0.0,
+  "gpu_usd": 0.0,
+  "disk_usd": 0.0,
+  "elapsed_minutes": 0.0,
+  "price_per_hour": null,
+  "authorized_usd": null,
+  "_basis": "GPU actual from runtime/session.json :: cost plus container disk at $0.1/GB-month over the elapsed minutes (120 GB)"
+ },
+ "provider_confirms_gone": null,
+ "provider_reconciliation_after": {
+  "checked": true,
+  "known": true,
+  "pods": [],
+  "network_volumes": [],
+  "error": null,
+  "accounted": [],
+  "unaccounted": [],
+  "ok": true,
+  "why": "the provider account holds only the 0 resource(s) the records account for"
+ },
+ "kind": "dms_generate",
+ "scientific_use": true,
+ "authorizes": "nothing",
+ "study_completion": {
+  "status": "INCOMPLETE",
+  "unfinished": [
+   "evidence"
+  ],
+  "record": "logs/stages/stage-1/depth_margin_selection/runs/dms_generate_20261203_113338/closeout/session_completion.json"
+ }
+}
