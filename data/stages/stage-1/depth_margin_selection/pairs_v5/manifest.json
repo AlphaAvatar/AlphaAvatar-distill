@@ -1,0 +1,209 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.pairs/v3",
+ "version": "dms_pairs@v5",
+ "supersedes": [
+  {
+   "version": "dms_pairs@v4",
+   "dir": "data/stages/stage-1/depth_margin_selection/pairs_v4",
+   "commit": "2b8c3717"
+  },
+  {
+   "version": "dms_pairs@v3",
+   "dir": "data/stages/stage-1/depth_margin_selection/pairs_v3",
+   "commit": "6ab757b4"
+  },
+  {
+   "version": "dms_pairs@v2",
+   "dir": "data/stages/stage-1/depth_margin_selection/pairs_v2",
+   "commit": "fc265819"
+  },
+  {
+   "version": "dms_pairs@v1",
+   "dir": "data/stages/stage-1/depth_margin_selection/pairs_v1",
+   "commit": "268d64bc"
+  }
+ ],
+ "pairs_sha256": "dca4d2d3ad28f47a2a7d8564e150ac9ca35a4b63645083e179d5394510d3bc66",
+ "corrections_sha256": "1bf03094c6b910a58e93e5a8a6d0988f2d9714357c70d29e2f1693ed9e9f6d1f",
+ "n_rows": 558,
+ "verification": "dms_verify@v5 (verdicts.py)",
+ "sources": {
+  "artifacts/stages/stage-2/teacher_modes/calibration_v3/calib.hybrid_d4_base.v2.items.jsonl": "c335032d9bf497724489d646713810492512c50da545e57817734f9e59893a7e",
+  "data/stages/stage-0/calibration_volume/tasks/calibration_v2.jsonl": "a888a171bbad787fbaed791692b45d136d2f487c47a12c54fc7eb1b2bbe8db25",
+  "data/stages/stage-2/teacher_modes/tasks/calibration_code_v1.jsonl": "0e8a5fffbee5ad5d6dc3e0b64c07be408c0b22dd49785a0b19807f4eb35b0b73",
+  "data/stages/stage-2/stage2_v1/train/code_math.jsonl": "c29c94250a1517b005ae00ce09bff84451972ac7b44538740568c6c71c22d1e5",
+  "data/stages/stage-2/stage2_v1/train/rag_evidence.jsonl": "1d2fd3a72ecbcb5609bbdd29b7b67773eff5c4b386a86fe7d4a7c877ec668b9f",
+  "data/stages/stage-2/stage2_v1/train/multihop_qa.jsonl": "63de1990b6a4f4df1e99bbd0d8d08ad61f198d29868874a7882b7b8cf796b0ab",
+  "data/stages/stage-2/teacher_modes/tool_pool_v1/calibration.tasks.jsonl": "1f9547bfe6c7aca185099e82e8e74d6ffa1d3361b16f9d92fbb50d0f3af0760d",
+  "data/stages/stage-1/depth_margin_selection/pairs_v5/verification_reading.json": "34c240f48044500c1d5cc8a26d55d87fda89409a9613669c3b7e734a536e3ea9",
+  "data/stages/stage-1/depth_margin_selection/pairs_v5/tool_reading.json": "4412f90564059742129f02b1d3b9ad4ae1ceb9bf4bf8c51c43ba4c11a99f26f6",
+  "tokenizer:tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+  "tokenizer:tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+ },
+ "sealed_records": {
+  ".scratch/research_a/a_teacher_20261029_201915/store/generation/cal_H-N_pass0_cal_g0.part0000.jsonl": "cd400f4d1a99a1b9d50f85b481dd24f9ff047e77f0c6ee4ee5fc052b9ea09dbc",
+  ".scratch/research_a/a_teacher_20261029_201915/store/generation/cal_H-N_pass0_cal_g0.part0001.jsonl": "f9223fd7dd33566cbd8f39d284c46a895e694a2810cb7a843ba3782212334d38",
+  ".scratch/research_a/a_teacher_20261029_201915/store/generation/cal_H-T_pass0_cal_g0.part0000.jsonl": "205c55e0d45a724414856e25140bda2ab4cd17177b9be55381d7c4d534363709",
+  ".scratch/research_a/a_teacher_20261029_201915/store/generation/cal_H-T_pass0_cal_g0.part0001.jsonl": "293501a8d49e7b4844f04fefc67599f765e37b22200f3cf2cb15e299587ac4c9",
+  ".scratch/research_a/a_teacher_20261030_012648/store/generation/cal_H-N_pass0_cal_g0.part0000.jsonl": "cd400f4d1a99a1b9d50f85b481dd24f9ff047e77f0c6ee4ee5fc052b9ea09dbc",
+  ".scratch/research_a/a_teacher_20261030_012648/store/generation/cal_H-N_pass0_cal_g0.part0001.jsonl": "f9223fd7dd33566cbd8f39d284c46a895e694a2810cb7a843ba3782212334d38",
+  ".scratch/research_a/a_teacher_20261030_012648/store/generation/cal_H-T_pass0_cal_g0.part0000.jsonl": "205c55e0d45a724414856e25140bda2ab4cd17177b9be55381d7c4d534363709",
+  ".scratch/research_a/a_teacher_20261030_012648/store/generation/cal_H-T_pass0_cal_g0.part0001.jsonl": "293501a8d49e7b4844f04fefc67599f765e37b22200f3cf2cb15e299587ac4c9",
+  ".scratch/research_a/a_supplement_20261031_092108/store/generation/s00n_H-N_pass0_s00n_g0.part0000.jsonl": "6b595b79acea6105d5f42a2ea2c4d1de06bcf172868e627e290eace2ed59a567",
+  ".scratch/research_a/a_supplement_20261031_092108/store/generation/s00n_H-N_pass0_s00n_g0.part0001.jsonl": "e259fba05493b576f22fca8aef0fa0faae553909116daf49a2ec5980cb27f6d0",
+  ".scratch/research_a/a_supplement_20261031_092108/store/generation/s00n_H-N_pass0_s00n_g0.part0002.jsonl": "edc1e255686e4e4c267daf038dfa049f64a16eb5b9e7366a548c74ace97cd04c",
+  ".scratch/research_a/a_supplement_20261031_092108/store/generation/s00t_H-T_pass0_s00t_g0.part0000.jsonl": "33577a9703fee71d8b1b78ccdf1e8f80c76781785698b152876d93d86a31bfda",
+  ".scratch/research_a/a_supplement_20261031_144618/store/generation/s00n_H-N_pass0_s00n_g0.part0000.jsonl": "6b595b79acea6105d5f42a2ea2c4d1de06bcf172868e627e290eace2ed59a567",
+  ".scratch/research_a/a_supplement_20261031_144618/store/generation/s00n_H-N_pass0_s00n_g0.part0001.jsonl": "e259fba05493b576f22fca8aef0fa0faae553909116daf49a2ec5980cb27f6d0",
+  ".scratch/research_a/a_supplement_20261031_144618/store/generation/s00n_H-N_pass0_s00n_g0.part0002.jsonl": "edc1e255686e4e4c267daf038dfa049f64a16eb5b9e7366a548c74ace97cd04c",
+  ".scratch/research_a/a_supplement_20261031_144618/store/generation/s00t_H-T_pass0_s00t_g0.part0000.jsonl": "33577a9703fee71d8b1b78ccdf1e8f80c76781785698b152876d93d86a31bfda",
+  ".scratch/research_a/a_inputs_20261101_125916/store/inputs_generation/c00n_H-N_pass0_c00n_g0.part0000.jsonl": "64702f2890a1b306785c1a8512fe245e01c7c28ef3ea3fa843979a34091fa07e",
+  ".scratch/research_a/a_inputs_20261101_125916/store/inputs_generation/c00t_H-T_pass0_c00t_g0.part0000.jsonl": "084ef9b914e52ceede55f51f77dcb87f3076549fd2c1b23b70b9edeefd553992"
+ },
+ "builder": {
+  "scripts/stages/stage-1/depth_margin_selection/pairs.py": "8485ec6667100e0011f3d993747dd5a32bce3f186491023ecca8d5e0e10173ed",
+  "scripts/stages/stage-1/depth_margin_selection/verdicts.py": "1f84f21dfc9e04c5330f0258635909909e5848a7540dc2e759053bf49d6c1fd7"
+ },
+ "summary": {
+  "by_domain_mode": {
+   "abstract_analogical|H-N": {
+    "mechanism:injection_continuation": 4,
+    "mechanism:original_wrong": 16,
+    "negative:built": 16,
+    "negative:needs_generation": 4,
+    "original:correct": 4,
+    "original:wrong": 16,
+    "positive:derived:needs_generation": 16,
+    "positive:original:verified": 4,
+    "turns": 20
+   },
+   "abstract_analogical|H-T": {
+    "mechanism:injection_continuation": 6,
+    "negative:needs_generation": 6,
+    "original:correct": 6,
+    "positive:original:verified": 6,
+    "turns": 6
+   },
+   "compositional_generalization|H-N": {
+    "mechanism:injection_continuation": 27,
+    "mechanism:original_wrong": 16,
+    "negative:built": 16,
+    "negative:needs_generation": 27,
+    "original:correct": 27,
+    "original:wrong": 16,
+    "positive:derived:needs_generation": 16,
+    "positive:original:verified": 27,
+    "turns": 43
+   },
+   "compositional_generalization|H-T": {
+    "mechanism:injection_continuation": 10,
+    "negative:needs_generation": 10,
+    "original:correct": 10,
+    "positive:original:verified": 10,
+    "turns": 10
+   },
+   "inductive_rule_discovery|H-N": {
+    "mechanism:injection_continuation": 16,
+    "mechanism:original_wrong": 7,
+    "negative:built": 7,
+    "negative:needs_generation": 16,
+    "original:correct": 16,
+    "original:wrong": 7,
+    "positive:derived:needs_generation": 7,
+    "positive:original:verified": 16,
+    "turns": 23
+   },
+   "inductive_rule_discovery|H-T": {
+    "mechanism:injection_continuation": 8,
+    "mechanism:original_wrong": 1,
+    "negative:built": 1,
+    "negative:needs_generation": 8,
+    "original:correct": 8,
+    "original:wrong": 1,
+    "positive:derived:needs_generation": 1,
+    "positive:original:verified": 8,
+    "turns": 9
+   },
+   "supporting|H-N": {
+    "mechanism:after_derived_positive": 8,
+    "mechanism:answer_span": 80,
+    "mechanism:evidence_value": 5,
+    "mechanism:forced_call": 1,
+    "mechanism:injection_continuation": 32,
+    "mechanism:original_wrong": 16,
+    "mechanism:request_value": 6,
+    "mechanism:tool_argument": 11,
+    "negative:awaits_positive": 8,
+    "negative:built": 118,
+    "negative:needs_generation": 33,
+    "negative:unresolved": 181,
+    "original:correct": 311,
+    "original:unverifiable": 13,
+    "original:wrong": 16,
+    "positive:derived:needs_generation": 24,
+    "positive:original:unverified_content": 5,
+    "positive:original:verified": 311,
+    "turns": 340
+   },
+   "supporting|H-T": {
+    "mechanism:evidence_value": 4,
+    "mechanism:forced_call": 1,
+    "mechanism:injection_continuation": 25,
+    "mechanism:original_wrong": 3,
+    "negative:built": 7,
+    "negative:needs_generation": 26,
+    "negative:unresolved": 17,
+    "original:correct": 42,
+    "original:unverifiable": 5,
+    "original:wrong": 3,
+    "positive:derived:needs_generation": 3,
+    "positive:original:unverified_content": 5,
+    "positive:original:verified": 42,
+    "turns": 50
+   },
+   "task_contained_deduction|H-N": {
+    "mechanism:injection_continuation": 41,
+    "mechanism:original_wrong": 5,
+    "negative:built": 5,
+    "negative:needs_generation": 41,
+    "original:correct": 41,
+    "original:wrong": 5,
+    "positive:derived:needs_generation": 5,
+    "positive:original:verified": 41,
+    "turns": 46
+   },
+   "task_contained_deduction|H-T": {
+    "mechanism:injection_continuation": 11,
+    "negative:needs_generation": 11,
+    "original:correct": 11,
+    "positive:original:verified": 11,
+    "turns": 11
+   }
+  },
+  "total": {
+   "mechanism:after_derived_positive": 8,
+   "mechanism:answer_span": 80,
+   "mechanism:evidence_value": 9,
+   "mechanism:forced_call": 2,
+   "mechanism:injection_continuation": 180,
+   "mechanism:original_wrong": 64,
+   "mechanism:request_value": 6,
+   "mechanism:tool_argument": 11,
+   "negative:awaits_positive": 8,
+   "negative:built": 170,
+   "negative:needs_generation": 182,
+   "negative:unresolved": 198,
+   "original:correct": 476,
+   "original:unverifiable": 18,
+   "original:wrong": 64,
+   "positive:derived:needs_generation": 72,
+   "positive:original:unverified_content": 10,
+   "positive:original:verified": 476,
+   "turns": 558
+  }
+ },
+ "status": "classified and every deterministic negative built at $0; derived positives and continuations need the teacher on a GPU (needs_generation): the existing outputs are reused by assemble.py (generated_v5/candidate); NOT a frozen data set",
+ "uses_eval_set_1": false,
+ "enters_stage3_training": false,
+ "authorizes": "nothing"
+}

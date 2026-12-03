@@ -1,4 +1,208 @@
-# depth_margin_selection: data review (READY_FOR_DATA_REVIEW, 2026-12-03, round 4)
+# depth_margin_selection: data review (READY_FOR_DATA_REVIEW, 2026-12-03, round 5)
+
+Stage 1, branch `research/reasoning-inheritance`, not merged. The maintainer's fifth-round review of `2b8c3717`
+asked for four verdict repairs, per-item construction and verification of the open negatives, and resample
+preparation, all at $0.
+
+This round spent **$0**: no pod, no volume, no relay write. The closed `dms_generate` grant was not reopened. Nothing
+was regenerated: all 2,532 sealed outputs were re-read.
+
+**The data is still INCOMPLETE:**
+
+| | round 4 | round 5 |
+| --- | ---: | ---: |
+| complete pairs (turns) | 333 / 558 (59.68%) | **515 / 558 (92.29%)** |
+| frozen weight covered | 0.9125 | **0.9556** |
+
+- 184 turns became ready.
+- 2 turns stopped being ready: squad_v2-000613 and squad_v2-015367, whose originals turned out to be declines (R5.2).
+- The candidate `generated_v5/candidate` is PENDING DATA REVIEW. It is not frozen, the contract stays PROPOSED, and
+  the verdict rules are not approved by this report.
+- The round-3 resamples are frozen and proposed as their own kind `dms_resample`. **No grant exists.** This round
+  stops at the data review and the resample authorization.
+- No selection, initialization, optimizer step or evaluation was started.
+
+## R5.1 The four repairs: what each changed
+
+| repair | the defect | what it changed in the data |
+| --- | --- | --- |
+| **Choice reading** (`verdicts.chosen_option`) | "The answer is not X", a narrative naming X first, and a negated comparison were each read as choosing an option | The rule now reads only an unambiguous conclusion (one option, no negation) or a one-sentence answer; anything else is unverifiable unless read. All 9 choice originals were read and bound to item and sha256: 8 correct, hotpot-001079 wrong. **No original label changed.** The 4 option exchanges the rule no longer reads (hotpot-000005, -000366, -000424, -001109) were re-read and rebuilt byte for byte. |
+| **OpenMath last line** (`final_line_number`, dms_math_extract@v2) | "sqrt(39)", "39%" and "not 39" all read as 39 | Only one complete number is accepted: no negation, operation, percent or magnitude word. Both originals were re-read whole ("Total cost of Gabrielle's purchases is $39.", "Final Answer: 495 ways."). **They stay correct.** |
+| **Tool evidence** | tc1-36c2 t1 was "wrong" only because the 48-hour record ends before Saturday | **wrong → unverifiable**: the record does not cover the Saturday claim. Its original-wrong negative is gone and it leaves tier A. The other 5 wrong readings were re-read, each now quoting its contradiction (R5.6). |
+| **Derived readings keyed by (item, response)** (`assemble.Readings`) | keyed by response sha256 only, with no check against the request | Keyed by (item_id, sha256). At load, each of the 128 records is checked: its request belongs to its item and its sealed output has its sha256. **Effect on the data: none.** No reading had been applied across items, and all 128 pass the new checks. This was an implementation defect. |
+
+**A fifth finding while reading.** Reading every open turn found 7 QA originals the whole-word rule had called
+correct although their conclusion is another answer or a decline. They are now decided by readings of the exact
+response, and a reading of the exact response now decides before any automatic rule:
+
+| turn | v4 → v5 | the answer |
+| --- | --- | --- |
+| hotpot-000598 H-N | correct → wrong | "Therefore, the answer is Head" (the partner company; the owner asked for is (RED)) |
+| squad_v2-014258 H-N | correct → wrong | "...in the 1980s" (reference 1970s) |
+| squad_v2-009978, -013250, -014027, -000613, -015367 H-N | correct → unverifiable | each ends "I cannot answer / provide..." |
+
+A scan of every other whole-word "correct" QA original for declines and other conclusions flagged 8. On reading, 6
+stand; the 2 declines above came from this scan.
+
+`generated_v5/candidate/changes.json` lists every changed turn (192) and every reclassified output, with the reason.
+
+## R5.2 Coverage, previously accepted pairs included
+
+**Identity, rechecked on the v5 candidate:**
+- calibration file `c335032d…` (532 examples, 558 turns);
+- packing `f134fa8c…`, with all six counts equal: 79 sequences, 636 segments, 78 fragments, 644,493 non-padding
+  tokens, 231,217 scored positions, 20,014 repeated;
+- weights `6850895a…`, unrenormalised;
+- all 558 original responses: start, length and sha256.
+
+Derived responses are used for this Stage-1 selection only.
+
+| group | mode | turns | ready (v4 → v5) | weight | ready weight |
+| --- | --- | ---: | ---: | ---: | ---: |
+| abstract / analogical | non-thinking | 20 | 17 → 17 | 0.1000 | 0.0850 |
+| abstract / analogical | thinking | 6 | 6 → 6 | 0.1000 | 0.1000 |
+| compositional generalization | non-thinking | 43 | 38 → 38 | 0.1000 | 0.0868 |
+| compositional generalization | thinking | 10 | 10 → 10 | 0.1000 | 0.1000 |
+| inductive rule discovery | non-thinking | 23 | 22 → 22 | 0.1000 | 0.0962 |
+| inductive rule discovery | thinking | 9 | 9 → 9 | 0.1000 | 0.1000 |
+| task-contained deduction | non-thinking | 46 | 46 → 46 | 0.1000 | 0.1000 |
+| task-contained deduction | thinking | 11 | 11 → 11 | 0.1000 | 0.1000 |
+| supporting: GSM8K | non-thinking | 17 | 16 → 16 | 0.0167 | 0.0157 |
+| supporting: GSM8K | thinking | 5 | 5 → 5 | 0.0167 | 0.0167 |
+| supporting: OpenMath | non-thinking | 11 | 11 → 11 | 0.0167 | 0.0167 |
+| supporting: OpenMath | thinking | 3 | 3 → 3 | 0.0167 | 0.0167 |
+| supporting: code | non-thinking | 7 | 7 → 7 | 0.0167 | 0.0167 |
+| supporting: code | thinking | 3 | 3 → 3 | 0.0167 | 0.0167 |
+| supporting: HotpotQA | non-thinking | 109 | 36 → 103 | 0.0167 | 0.0157 |
+| supporting: HotpotQA | thinking | 6 | 3 → 6 | 0.0167 | 0.0167 |
+| supporting: SQuAD v2 | non-thinking | 155 | 51 → 143 | 0.0167 | 0.0154 |
+| supporting: SQuAD v2 | thinking | 15 | 8 → 15 | 0.0167 | 0.0167 |
+| supporting: tool calling | non-thinking | 41 | 22 → 32 | 0.0167 | 0.0130 |
+| supporting: tool calling | thinking | 18 | 9 → 12 | 0.0167 | 0.0111 |
+| **total** | | **558** | **333 → 515** | **1.0000** | **0.9556** |
+
+**Previously accepted pairs:**
+- 331 of round 4's 333 stay accepted, with the same positive and negative tokens.
+- 2 drop (squad_v2-000613, -015367): their originals are declines and now need a derived positive.
+
+**Built negatives versus usable pairs.** 540 negatives are built and 515 pairs are usable. The 25 apart are 23
+originals shown wrong with no correct positive yet, and 2 `evidence_value` negatives on unverifiable tool positives.
+
+| mechanism | built | in a usable pair |
+| --- | ---: | ---: |
+| answer_span | 245 | 245 |
+| injection_continuation | 113 | 113 |
+| terminal_edit | 80 | 80 |
+| original_wrong | 64 | 41 |
+| evidence_value | 14 | 12 |
+| request_value | 11 | 11 |
+| tool_argument | 11 | 11 |
+| forced_call | 2 | 2 |
+
+## R5.3 Per-item construction and verification (188 readings)
+
+`pairs_v5/negative_readings.json` holds 175 QA and 13 tool readings. Each binds the item and the source response's
+sha256, and records:
+- the edit (`from` → `to`, every whole occurrence, or an option exchange);
+- its semantic type;
+- the evidence: the passage, request or record quoted;
+- the alternatives excluded (aliases, equivalents, super- and sub-types, and other values the passage could support).
+
+The build applies each edit and refuses the record if the automatic verifier reads the edited response as correct;
+a plain QA edit must read wrong. All 188 built. Examples:
+- **QA, outside the passage:** Badr Hari → Peter Aerts; AutoZone's Memphis → Nashville; World War II → World War I;
+  Saturday Night Live → SCTV.
+- **QA, from the passage's own contrasts:**
+  - "Rhapsody in Blue" (1924) → "An American in Paris" (1928);
+  - Lower → Upper Devonian slates;
+  - sports bar → dance bar.
+- **QA, exclusions recorded:**
+  - Fu Manchu → The Smashing Pumpkins (Chicago), excluding Racer X (Los Angeles, also a cover);
+  - Dennis Publishing → Condé Nast, excluding Bizarre's earlier publishers.
+- **Tool calls:** the requested word or city replaced by one the request neither names nor asks about. "ephemeral" →
+  "eternal" ("temporary", named in the request, is excluded); Austin → Dallas coordinates.
+- **Tool answers:** the returned record contradicted, e.g. "a short period" → "a long period", "has been initiated" →
+  "has not been initiated".
+
+Every QA turn and every tool turn whose positive is verified now has a negative, except 2 QA turns.
+
+## R5.4 Not ready: 43 turns, each counted once
+
+| class | turns | weight | turns, and why |
+| --- | ---: | ---: | --- |
+| needs a derived positive (sampling can fill) | 31 | 0.0375 | tier A (13): hotpot-000598, -001079; squad_v2-000613, -009978, -013250, -014027, -014258, -015367; tool answers tc1-0dee H-T t1, tc1-2343 t1, tc1-47fe t1, tc1-8f8d t1, tc1-e6f1 t1 -- never resampled. tier B (18): 9 fluid reasoning non-thinking turns, gsm8k-002195, hotpot-000113, -000165, -000348, -001117, squad_v2-000036, -000828, -001382, -009219 -- 16 resamples each read, none correct |
+| tool positive unverifiable (the maintainer's decision) | 10 | 0.0067 | tc1-0a92 H-N/H-T t2, tc1-31682 H-T t2/t3, tc1-9c25 t2 (content beyond any tool result); tc1-9e75 H-T t1 (a lounge tier rule no policy states); tc1-0f4e H-T t1 (asks for coordinates; no gold decides the step); tc1-36c2 t0, tc1-e6f1 t0 (the hourly tool at its 48-hour limit); tc1-36c2 t1 (Saturday not covered) |
+| no provable negative | 2 | 0.0002 | squad_v2-017072 ("the origin of some Spanish words": Latin, Arabic, Germanic and Nahuatl are all real); squad_v2-017075 (loanwords in both languages): open questions, no value is provably wrong |
+
+Only the first class needs new generation. The second needs a decision; the third has no proof to construct.
+
+## R5.5 The round-3 resample request (frozen; NOT granted)
+
+**Requests.** `pairs_v5/requests_manifest.json` (round 3; request file sha256 `a3382d58…`, gitignored like rounds
+1-2) holds 784 `positive_resample` requests.
+
+| tier | turns | requests | sample indices |
+| --- | ---: | ---: | --- |
+| A | 13 | 208 | 0-15 |
+| B | 18 | 576 | 16-47 |
+
+- They were recomputed after the repairs and the re-read. Resolved turns are not regenerated, and 688 was never a
+  target.
+- Each sample keeps the same teacher, its own prompt ids, mode, `nucleus_v1` decoder and original allowance. No
+  reference enters a prompt.
+- **Sample index vs seed:** the index (0-47) is the record's position in the tier; the seed is derived from (kind,
+  item, candidate, index) by `generation.seed_of`. No new request shares a request id, an (item, index) or an
+  (item, seed) with rounds 1-2's 2,532 requests; this is checked when the file is built and in a test.
+
+**Executable budget (estimates, `plans/proposal_dms_resample.json`):**
+
+| | figure | how it is obtained |
+| --- | ---: | --- |
+| generated tokens expected | 325,208 | tier B at its turns' measured round-1 lengths, tier A at the originals' |
+| driver minutes | 9.0 expected / 27.9 bound | measured rate: 1,110 tokens/s after a 125 s load; bound = 2 × expected + 10 |
+| **expected cost** | **$0.31** | driver + 8.0 min of measured session overhead (rounds 1-2) |
+| **per-attempt hard cap** | **$1.56** | the launcher's plan for this kind: setup 25 + transfer 5 + driver 27.9, × 1.05, + closeout 10.5 + recovery 10 = hard deadline 81.3 min; all-in $1.5497 at $1.11/h with 120 GB disk |
+| **all attempts together** | **$2.34** | 1.5 × the per-attempt cap; a later attempt resumes from sealed shards |
+| **closeout reserve** | **$1.00** | outside the ceiling, never issued |
+| total to approve | $3.34 | |
+
+- **The launcher's fixed terms are kept.** The same setup script has taken 5 or 150 minutes depending on whether the
+  host is warm; a shorter allowance would let a slow host kill an attempt. The cap is the watchdog's own deadline at
+  the highest admitted price, not a separate formula.
+- **One set of execution conditions.** The proposal, the launcher's budget read (`launch.py budget --kind
+  dms_resample`: expected $0.31, cap $1.56, envelope $2.34, reserve $1.00, fundable, no problems) and the launch
+  precheck (`proposal.launcher_check`: all-in $1.5497 ≤ $1.56) use the same figures; a test enforces this.
+- **Live funds (15:08Z):** committed $1,194.361, project remaining $15.639, balance $165.68, no pods or volumes.
+  $3.34 fits; no cap raise is needed for it.
+- **The kind.** `dms_resample` is a new kind on the same mechanism. `gen_driver` reads its own manifest through the
+  new `CustomKind.driver_args`; dms_generate is untouched and stays closed. With no grant, `issue` and `launch`
+  refuse it.
+- **Future sessions together** (estimate, `proposal_after_generation.json`): resample + selection + training × 2 need
+  +$67.67 (hard caps and reserves) or +$97.91 (ceilings and reserves) of project cap. Not requested here.
+
+## R5.6 Validation and resources
+
+- **Experiment suite:** 49 tests. New this round, through the real entries:
+  - the choice counterexamples via `classify_static()`;
+  - complete-number extraction;
+  - uncovered versus contradicted tool claims;
+  - (item, response) reading isolation, including two items sharing a response hash with different verdicts;
+  - every negative reading bound and shown wrong;
+  - round-3 requests repeat nothing and price as the launcher does.
+- **Core suites:** response margin, architecture, docs.
+- **Rebuilds:** `pairs.py check` rebuilds pairs_v5 byte for byte; the candidate reassembles identically.
+- **Resources:** no pod, no volume, nothing billing. The tmux sessions and monitors of earlier rounds are closed.
+
+## R5.7 Decisions owed
+
+1. The `dms_resample` grant: tier A alone or A + B; $1.56 per attempt, $2.34 all attempts, $1.00 reserve.
+2. The 10 unverifiable tool positives (`unverified_tool_positives`).
+3. The v5 verdicts and the 188 + 44 + 128 + 37 readings.
+4. Then the contract (frozen only when all 558 are ready), the cap and storage.
+
+---
+
+# Round 4 report (history; superseded by round 5 where they differ)
 
 Stage 1, branch `research/reasoning-inheritance`, not merged. The maintainer's fourth-round brief of 2026-12-03 asked
 for verdict repairs, a re-read of every existing output, and two approved negative-construction rules. It granted no

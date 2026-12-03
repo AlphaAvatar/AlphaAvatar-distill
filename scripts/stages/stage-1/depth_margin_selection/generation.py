@@ -85,6 +85,51 @@ def requests(pairs: dict[str, dict], items_by_id: dict[str, dict]) -> list[dict]
     return out
 
 
+#: round 3 (`resample_requests`): the derived-positive gaps left after every existing output was read (dms_verify@v5)
+TIER_A_SAMPLES = 16             #: a turn never resampled: sample indices 0-15, as round 1
+TIER_B_EXTRA = 32               #: a turn whose 16 round-1 resamples were all read and none is correct: at most 32 more
+REQUESTS_DIR_V5 = REPO / "artifacts/stages/stage-1/depth_margin_selection/requests_v5"
+MANIFEST_V5 = REPO / "data/stages/stage-1/depth_margin_selection/pairs_v5/requests_manifest.json"
+
+
+def resample_requests(rows: dict[str, dict], items_by_id: dict[str, dict], prior: list[dict]) -> list[dict]:
+    """The positive resamples a candidate still needs, never repeating a request: every turn whose derived positive is
+    not verified gets ``positive_resample`` requests on its own prompt ids with its original allowance -- tier A (no
+    earlier resample) at sample indices 0-15, tier B (exactly 16 earlier resamples, every one read and none correct)
+    at 16-47. The seed is derived from (kind, item, candidate, sample index) as in round 1 (`seed_of`), so a new
+    sample index is a new seed; any request id, (item, sample index) or seed an earlier round holds is refused."""
+    done: dict[str, set] = {}
+    for q in prior:
+        if q["kind"] == "positive_resample":
+            done.setdefault(q["item_id"], set()).add(int(q["sample"]))
+    out = []
+    for iid in sorted(rows):
+        r = rows[iid]
+        if r["positive"]["source"] != "derived" or r["positive"]["status"] == "verified":
+            continue
+        had = done.get(iid, set())
+        if not had:
+            tier, samples = "A", range(TIER_A_SAMPLES)
+        elif had == set(range(RESAMPLES)) and len(r["positive"].get("attempts") or []) == RESAMPLES:
+            tier, samples = "B", range(RESAMPLES, RESAMPLES + TIER_B_EXTRA)
+        else:
+            raise DMSError(f"{iid}: {len(had)} earlier resamples, not the 0 or 16 the tiers define")
+        it = items_by_id[iid]
+        a = r["response"]["start"]
+        for s in samples:
+            out.append(_req("positive_resample", iid, 0, s, it["ids"][:a], [], r["allowance"], {"tier": tier}))
+    old_ids = {q["request_id"] for q in prior}
+    old_seeds = {(q["item_id"], q["seed"]) for q in prior}
+    old_samples = {(q["item_id"], q["kind"], q["candidate"], q["sample"]) for q in prior}
+    for q in out:
+        if (q["request_id"] in old_ids or (q["item_id"], q["seed"]) in old_seeds
+                or (q["item_id"], q["kind"], q["candidate"], q["sample"]) in old_samples):
+            raise DMSError(f"{q['item_id']} sample {q['sample']}: an earlier round already holds this request")
+    if len({q["request_id"] for q in out}) != len(out):
+        raise DMSError("two new requests share an id")
+    return out
+
+
 def body(reqs: list[dict]) -> bytes:
     return "".join(canonical(r) + "\n" for r in reqs).encode()
 

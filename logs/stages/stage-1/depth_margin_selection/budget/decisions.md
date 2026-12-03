@@ -101,3 +101,19 @@ gradient margin, real-bypass margin). Records here follow AGENTS.md 3.2 (budget 
   raise +$65.13 / +$94.59. `DATA_REVIEW.md` round 4 states the same figures.
 - A further generation round (positive resamples, listed in DATA_REVIEW.md round 4, R4.9) is a request, not a grant.
 - Revisit when: the maintainer reviews DATA_REVIEW.md round 4.
+
+## 2026-12-03 — Round 5 ($0): four verdict repairs, per-item readings, round-3 resample proposal (no grant)
+
+- Brief: the maintainer's fifth-round review of 2b8c3717 -- $0 repairs, readings, derived-data construction and execution
+  preparation; no GPU generation, selection, initialization, training or evaluation; no grant, cap raise or storage.
+  `dms_generate` stays CLOSED and its void remainder is not reused.
+- Spent this round: $0. No pod, no volume, no relay write; the ledger was only read (15:08Z: committed $1,194.361,
+  provider billed $1,194.3188, project remaining $15.639, balance $165.68, no pods or volumes).
+- Data: `generated_v5/candidate` (sha256 in `data_contract.json :: candidate`), 515 of 558 turns ready (92.29%), ready
+  weight 0.9556 -- INCOMPLETE, PENDING DATA REVIEW; the data contract stays PROPOSED.
+- Proposed, NOT granted: a new kind `dms_resample` (round 3: 784 positive resamples, tier A 13 turns x 16, tier B 18
+  turns x 32 more; `pairs_v5/requests_manifest.json`, requests sha256 a3382d58...). `plans/proposal_dms_resample.json`:
+  expected $0.31 (measured overhead), per-attempt hard cap $1.56 (the launcher's plan: hard deadline 81.3 min,
+  all-in $1.5497 at $1.11/h), every attempt together $2.34, closeout reserve $1.00 outside it -- $3.34 in all, inside
+  the $15.639 the project cap leaves. `launch.py budget --kind dms_resample` reads the same figures (fundable now).
+- Revisit when: the maintainer reviews DATA_REVIEW.md round 5 and decides the resample grant.

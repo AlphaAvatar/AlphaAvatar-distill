@@ -53,7 +53,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from stages.depth_margin_selection.common import REPO, DMSError, canonical, rel, sha256_bytes, sha256_file  # noqa: E402
 
-PAIRS_VERSION = "dms_pairs@v4"
+PAIRS_VERSION = "dms_pairs@v5"
 ITEMS = REPO / "artifacts/stages/stage-2/teacher_modes/calibration_v3/calib.hybrid_d4_base.v2.items.jsonl"
 ITEMS_SHA256 = "c335032d9bf497724489d646713810492512c50da545e57817734f9e59893a7e"
 TOKENIZER_DIR = Path.home() / (".cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/"
@@ -66,12 +66,15 @@ TOOL_TASKS = REPO / "data/stages/stage-2/teacher_modes/tool_pool_v1/calibration.
 SEALED = (".scratch/research_a/*/store/generation/cal_H-*_pass0_cal_g0.part*.jsonl",
           ".scratch/research_a/*/store/generation/s00*_pass0_*.part*.jsonl",
           ".scratch/research_a/*/store/inputs_generation/c00*_pass0_*.part*.jsonl")
-OUT = REPO / "data/stages/stage-1/depth_margin_selection/pairs_v4"
+OUT = REPO / "data/stages/stage-1/depth_margin_selection/pairs_v5"
 #: the agent's reading of every QA positive the verbatim span rule refuses (hand-written; the builder adds the
 #: question, reference, response and the original verifier's result to each record it applies)
 READING = OUT / "verification_reading.json"
 #: v4: each tool turn's content as read against its request, schema, target tools and recorded results
 TOOL_READING = OUT / "tool_reading.json"
+#: v5: negatives built from a per-item reading -- the source response, the edit, its type and the evidence -- where
+#: the automatic rules leave a verified positive without one
+NEGATIVE_READING = OUT / "negative_readings.json"
 #: the original generation's allowance rule (every sealed record: prompt + allowance = 8,184)
 TRAINING_CONTEXT = 8184
 THINK_CLOSE = "</think>"
@@ -883,6 +886,68 @@ def terminal_edit(tok, cat: str, it: dict, raw: str, out_ids, reference: str | N
                                               "(none located, ambiguous, or every edit still verified correct)"}
 
 
+def negative_readings(path: Path | None = None) -> dict[str, dict]:
+    """item_id -> its recorded negative reading (`NEGATIVE_READING`); one per item."""
+    path = Path(path or NEGATIVE_READING)
+    if not path.is_file():
+        return {}
+    out = {}
+    for r in json.loads(path.read_text())["records"]:
+        if r["item_id"] in out:
+            raise DMSError(f"two negative readings of {r['item_id']}")
+        out[r["item_id"]] = r
+    return out
+
+
+def reading_negative(tok, it: dict, raw: str, out_ids, rec: dict, *, auto=None, calls=None) -> dict:
+    """The negative a per-item reading records: in the answer part (after the think block) of the response the reading
+    was made on (its sha256, checked), ``edit.from`` -> ``edit.to`` at every whole occurrence (or the first
+    ``occurrences``); ``edit.exchange`` swaps two options both ways. The verdict is the reading's (``evidence``), with
+    two guards that refuse the record instead of building: ``auto(text, ids, to)`` -- the automatic verifier on the
+    edited response -- must not call it correct (for a QA edit without an exchange it must call it wrong), and
+    ``calls(new_raw)`` -- for a tool call edit -- must find every call still parsing."""
+    from stages.depth_margin_selection.verdicts import out as verdict
+    from stages.depth_margin_selection.verdicts import response_sha256
+    iid = it["item_id"]
+    if rec["source_response_sha256"] != response_sha256(out_ids):
+        raise DMSError(f"{iid}: the negative reading was made on another response")
+    at = raw.rfind(THINK_CLOSE) + len(THINK_CLOSE) if THINK_CLOSE in raw else 0
+    ans = raw[at:]
+    e = rec["edit"]
+    spans = [m.span() for m in re.finditer(rf"(?<![\w-]){re.escape(e['from'])}(?![\w-])", ans)]
+    if not spans:
+        raise DMSError(f"{iid}: the reading's {e['from']!r} is not in the response's answer")
+    if e.get("occurrences", "all") != "all":
+        spans = spans[:int(e["occurrences"])]
+    new_ans, swapped = substitute(ans, spans, e["to"], e["to"] if e.get("exchange") else None)
+    new_raw = raw[:at] + new_ans
+    first = at + min(spans[0][0], _first_diff(ans, new_ans))
+    neg, d = respliced(tok, out_ids, new_raw, first)
+    text = tok.decode(neg, skip_special_tokens=False)
+    a = auto(text, neg, e["to"]) if auto is not None else None
+    if a is not None and (a["class"] == "correct" or (it_cat(rec) == "qa" and not e.get("exchange")
+                                                         and a["class"] != "wrong")):
+        raise DMSError(f"{iid}: the automatic verifier reads the edited response as {a['class']}: {a['evidence']}")
+    if calls is not None and not calls(new_raw):
+        raise DMSError(f"{iid}: the edited call does not parse")
+    return {"status": "built", "mechanism": rec["mechanism"], "contrast": rec["contrast"], "tokens": neg,
+            "divergence": d,
+            "origin": "edited derived response from a recorded per-item reading (pairs NEGATIVE_READING): the verified "
+                      "response with the read value replaced (not a teacher generation, not a process error)",
+            "edit": {"source": rec.get("source", "original response"), "source_response_sha256": rec[
+                "source_response_sha256"], "char_offset": first, "token_offset": d, "from": e["from"], "to": e["to"],
+                     "occurrences": len(spans), **({"exchanged_options": swapped} if e.get("exchange") else {}),
+                     "where": rec.get("where", "answer"), "type": rec.get("type"), "basis": "reading"},
+            "verdict": verdict("wrong", rec["evidence"], "pairs_v5/negative_readings.json (per-item reading)",
+                               {"auto": {k: a[k] for k in ("class", "evidence")} if a else None,
+                                "excluded": rec.get("excluded")}),
+            "result_response_sha256": response_sha256(neg)}
+
+
+def it_cat(rec: dict) -> str:
+    return rec.get("category") or ("tool" if rec["item_id"].startswith("tc1-") else "qa")
+
+
 # ---- tool turns ---------------------------------------------------------------------------------------------------
 
 def _calls(raw: str, TE, parse_tool_calls):
@@ -1145,11 +1210,12 @@ def corrections_for(items_by_id, tok, gold) -> tuple[list[dict], dict]:
                      "reference": ref, "response_answer": ans, "response_span": r.get("response_span"),
                      "original_verifier": {"ok": bool(ok), "reason": why}, "verdict": r["verdict"],
                      "rationale": r["rationale"]})
-    applied = [x for x in recs if x["verdict"] in ("correct", "wrong")]
+    applied = [x for x in recs if x["verdict"] in ("correct", "wrong", "unverifiable")]
     return recs, {"schema": "aadistill.stage1.depth_margin_selection.verification_corrections/v1",
-                  "version": "dms_verify@v3", "by": reading["by"], "scope": reading["scope"],
-                  "rule": "a correction applies only to the response it was read on (its sha256); an 'unverifiable' "
-                          "reading changes nothing (the verifier's refusal stands as unverifiable, not wrong)",
+                  "version": "dms_verify@v5", "by": reading["by"], "scope": reading["scope"],
+                  "rule": "a reading applies only to the response it was read on (item and sha256) and decides before any "
+                          "automatic rule (v5); an 'unverifiable' reading makes the response neither a positive nor a "
+                          "negative",
                   "records": applied, "reviewed_without_correction": [x for x in recs if x not in applied]}
 
 
@@ -1234,7 +1300,7 @@ def build() -> tuple[list[dict], dict]:
             if rd is not None and orig["class"] == "unverifiable":
                 #: v4: the turn's content as read against its request, schema, target tools and recorded results
                 orig = V.out(rd["verdict"], f"tool reading ({rd['basis']}): {rd['rationale']}",
-                             "tool_episodes.verify + pairs_v4/tool_reading.json", {"checks": ev["checks"],
+                             "tool_episodes.verify + pairs_v5/tool_reading.json", {"checks": ev["checks"],
                                                                                    "basis": rd["basis"]})
             row["original"] = {**orig, "episode_admitted": ev["admitted"]}
             row["positive"] = ({"source": "original", "status": "verified", "verdict": orig} if orig["class"] == "correct"
@@ -1340,7 +1406,9 @@ def write() -> dict:
     (OUT / "verification_corrections.json").write_text(corr)
     from stages.depth_margin_selection.verdicts import VERSION
     man = {"schema": "aadistill.stage1.depth_margin_selection.pairs/v3", "version": PAIRS_VERSION,
-           "supersedes": [{"version": "dms_pairs@v3", "dir": "data/stages/stage-1/depth_margin_selection/pairs_v3",
+           "supersedes": [{"version": "dms_pairs@v4", "dir": "data/stages/stage-1/depth_margin_selection/pairs_v4",
+                           "commit": "2b8c3717"},
+                          {"version": "dms_pairs@v3", "dir": "data/stages/stage-1/depth_margin_selection/pairs_v3",
                            "commit": "6ab757b4"},
                           {"version": "dms_pairs@v2", "dir": "data/stages/stage-1/depth_margin_selection/pairs_v2",
                            "commit": "fc265819"},
@@ -1354,7 +1422,7 @@ def write() -> dict:
            "summary": summary(rows),
            "status": "classified and every deterministic negative built at $0; derived positives and continuations "
                      "need the teacher on a GPU (needs_generation): the existing outputs are reused by assemble.py "
-                     "(generated_v4/candidate); NOT a frozen data set",
+                     "(generated_v5/candidate); NOT a frozen data set",
            "uses_eval_set_1": False, "enters_stage3_training": False, "authorizes": "nothing"}
     (OUT / "manifest.json").write_text(json.dumps(man, indent=1, ensure_ascii=False) + "\n")
     return man

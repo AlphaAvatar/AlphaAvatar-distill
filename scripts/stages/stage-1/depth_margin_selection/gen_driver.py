@@ -154,10 +154,12 @@ def worker(argv) -> int:                                         # pragma: no co
     return 0
 
 
-def run(out: Path, work: Path, status: Status, run_id: str) -> dict:
+def run(out: Path, work: Path, status: Status, run_id: str, manifest: Path | None = None) -> dict:
+    """``manifest``: the request manifest whose current round this session generates (the kind's own, passed by its
+    launcher: `generation.MANIFEST` for dms_generate, `generation.MANIFEST_V5` for dms_resample)."""
     from stages.depth_margin_selection import generation as G
     from stages.depth_margin_selection import teacher as T
-    man = json.loads(G.MANIFEST.read_text())
+    man = json.loads(Path(manifest or G.MANIFEST).read_text())
     rnd = man["rounds"][str(man["current_round"])]
     path = G.REPO / rnd["path"]
     reqs = G.read(path, rnd["sha256"])
@@ -198,12 +200,14 @@ def main(argv=None) -> int:
     ap.add_argument("--status", required=True)
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--resume", default=None)
+    ap.add_argument("--manifest", default=None, help="repo-relative request manifest (default: generation.MANIFEST)")
     a = ap.parse_args(argv)
     status, out = Status(Path(a.status)), Path(a.out)
     Path(a.work).mkdir(parents=True, exist_ok=True)
     try:
         restored = restore(Path(a.resume), out) if a.resume else []
-        rep = run(out, Path(a.work), status, a.run_id)
+        from stages.depth_margin_selection.common import REPO
+        rep = run(out, Path(a.work), status, a.run_id, REPO / a.manifest if a.manifest else None)
         rep.update(schema="aadistill.stage1.depth_margin_selection.generation_report/v1", restored=restored,
                    finished_utc=utc())
         write_atomic(out / "report.json", json.dumps(rep, indent=1).encode())

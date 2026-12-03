@@ -5,13 +5,15 @@ a granted launch).
     PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python scripts/stages/stage-1/depth_margin_selection/launch.py \\
         {budget|grant|issue|launch|closeout|position|stage-resume} --kind <kind> [--arm <arm>] ...
 
-Three kinds on DMR1's session mechanism (`stages.depth_merge.session`; one L40S, the container disk, no network
+Four kinds on DMR1's session mechanism (`stages.depth_merge.session`; one L40S, the container disk, no network
 volume), each funded by its own grant (``logs/stages/stage-1/depth_margin_selection/budget/approvals/<kind>_grant.json``)
 -- none exists:
 
 * ``dms_generate`` (`gen_driver`): the frozen generation requests (staged with the session, bound by sha256), the
   teacher checked by its bytes; every finished chunk sealed and secured to the dev box as it appears; a later
   attempt resumes from the secured shards (``stage-resume``) and generates only the rest. Nothing to the relay.
+* ``dms_resample`` (`gen_driver --manifest pairs_v5/requests_manifest.json`): round 3, the positive resamples the
+  v5 candidate still needs (`generation.resample_requests`); a kind of its own because dms_generate is CLOSED.
 * ``dms_select`` (`driver`): refused on the pod unless the data contract is APPROVED over its own frozen set (and
   refused here at issue: `conditions`); both searches journaled and resumable; both initializations put on the relay
   with their handoff (``relay_need_bytes``: the two inits and the margin).
@@ -39,6 +41,9 @@ from stages.depth_merge import session as S  # noqa: E402
 DESIGN = "configs/stages/stage-1/depth_margin_selection/design.json"
 TRAINING_DESIGN = "configs/stages/stage-1/depth_margin_selection/training_design.json"
 GEN, SEL, TRAIN = "dms_generate", "dms_select", "dms_train"
+#: round 3 of generation (positive resamples only), a kind of its own: dms_generate is CLOSED and its remainder void
+RES = "dms_resample"
+RES_MANIFEST = "data/stages/stage-1/depth_margin_selection/pairs_v5/requests_manifest.json"
 SCRIPTS = tuple(f"scripts/stages/stage-1/depth_margin_selection/{n}" for n in (
     "__init__.py", "common.py", "pairs.py", "verdicts.py", "generation.py", "gen_driver.py", "freeze.py",
     "contract.py", "rows.py", "search.py", "teacher.py", "inits.py", "driver.py", "training_design.py", "plan.py",
@@ -53,10 +58,11 @@ def _design(root: Path) -> dict:
     return json.loads((Path(root) / DESIGN).read_text())
 
 
-def generate_conditions(root: Path) -> dict:
+def generate_conditions(root: Path, manifest: str = "data/stages/stage-1/depth_margin_selection/pairs_v3/"
+                                                  "requests_manifest.json") -> dict:
     """The frozen request file the generation reads (its manifest's current round), by sha256: setup re-derives it
     from the staged file."""
-    man_p = Path(root) / "data/stages/stage-1/depth_margin_selection/pairs_v3/requests_manifest.json"
+    man_p = Path(root) / manifest
     man = json.loads(man_p.read_text())
     rnd = man["rounds"][str(man["current_round"])]
     got = SE.sha256_file(Path(root) / rnd["path"])
@@ -64,6 +70,11 @@ def generate_conditions(root: Path) -> dict:
         raise SE.AuthorizationError(f"{rnd['path']} is not the frozen round-{man['current_round']} request file")
     return {"requests_manifest_sha256": SE.sha256_file(man_p), "requests_sha256": got,
             "round": str(man["current_round"])}
+
+
+def resample_conditions(root: Path) -> dict:
+    """dms_resample: round 3's frozen request file (`generation.MANIFEST_V5`), by sha256."""
+    return generate_conditions(root, RES_MANIFEST)
 
 
 def select_conditions(root: Path) -> dict:
@@ -119,7 +130,7 @@ def init_relay_bytes() -> int:
 VARIANT = S.Variant(
     key="DMS", plan_id="stage1.depth_margin_selection", logs=Path("logs/stages/stage-1/depth_margin_selection"),
     session_kind="stage1_depth_margin_selection",
-    build_kinds={GEN: "depth_margin_generation", SEL: "depth_margin_selection"},
+    build_kinds={GEN: "depth_margin_generation", SEL: "depth_margin_selection", RES: "depth_margin_resample"},
     train_kinds={TRAIN: ("depth_margin_grad", "depth_margin_real")},
     identity_files=(DESIGN, TRAINING_DESIGN), artifact_spec="configs/stages/stage-1/depth_margin_selection/artifacts.json",
     label="DMS", grant_prefix="", scripts=SCRIPTS,
@@ -130,6 +141,12 @@ VARIANT = S.Variant(
             teacher=_teacher(), conditions=generate_conditions, completion=generate_completion, relay_need_bytes=0,
             evidence_bound_gib=1.0, local_assets=("artifacts/stages/stage-1/depth_margin_selection/requests_v3",),
             disk_gb=120),
+        RES: S.CustomKind(
+            arm="depth_margin_resample", driver="scripts/stages/stage-1/depth_margin_selection/gen_driver.py",
+            description="DMS resampling (round 3): derived positives for the turns the existing outputs left open",
+            teacher=_teacher(), conditions=resample_conditions, completion=generate_completion, relay_need_bytes=0,
+            evidence_bound_gib=1.0, local_assets=("artifacts/stages/stage-1/depth_margin_selection/requests_v5",),
+            disk_gb=120, driver_args=f"--manifest {RES_MANIFEST}"),
         SEL: S.CustomKind(
             arm="depth_margin_selection", driver="scripts/stages/stage-1/depth_margin_selection/driver.py",
             description="DMS selection: the gradient and real-margin greedy searches 36 -> 16 and both initializations",

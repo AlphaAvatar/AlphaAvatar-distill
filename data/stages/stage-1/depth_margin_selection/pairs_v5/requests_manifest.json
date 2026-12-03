@@ -1,0 +1,95 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.requests_manifest/v2",
+ "current_round": 3,
+ "rounds": {
+  "3": {
+   "round": 3,
+   "path": "artifacts/stages/stage-1/depth_margin_selection/requests_v5/round3.jsonl",
+   "sha256": "a3382d586e662c40874d8b116fbaf14f207f77f4816f2b6eb299f49ea51e6512",
+   "bytes": 3075244,
+   "n_requests": 784,
+   "by_kind": {
+    "positive_resample": {
+     "requests": 784,
+     "items": 31,
+     "prompt_tokens": 657392,
+     "max_new_tokens": 5758864
+    }
+   },
+   "tiers": {
+    "A": {
+     "requests": 208,
+     "items": [
+      "hotpot-000598|H-N",
+      "hotpot-001079|H-N",
+      "squad_v2-000613|H-N",
+      "squad_v2-009978|H-N",
+      "squad_v2-013250|H-N",
+      "squad_v2-014027|H-N",
+      "squad_v2-014258|H-N",
+      "squad_v2-015367|H-N",
+      "tc1-0dee8fdeb99d50fac46b|H-T|t1",
+      "tc1-2343b0838df4acd722ad|H-N|t1",
+      "tc1-47fefe8196e3520ebac1|H-N|t1",
+      "tc1-8f8d352b1256c5d9dce1|H-N|t1",
+      "tc1-e6f128e92f7625442c91|H-N|t1"
+     ],
+     "sample_indices": [
+      0,
+      15
+     ]
+    },
+    "B": {
+     "requests": 576,
+     "items": [
+      "3068cd231ee07242329b|H-N",
+      "3476c6d30df294566cc2|H-N",
+      "3d5a94cd89623f43abce|H-N",
+      "48472a14fcf4838c8f9c|H-N",
+      "7371b6a26bd4040082cb|H-N",
+      "7b5b3b8cb7e72d10a26e|H-N",
+      "7c3531eac13c87257c0d|H-N",
+      "b676e32fce60d85f031c|H-N",
+      "be6d5e288d201e6900b7|H-N",
+      "gsm8k-002195|H-N",
+      "hotpot-000113|H-N",
+      "hotpot-000165|H-N",
+      "hotpot-000348|H-N",
+      "hotpot-001117|H-N",
+      "squad_v2-000036|H-N",
+      "squad_v2-000828|H-N",
+      "squad_v2-001382|H-N",
+      "squad_v2-009219|H-N"
+     ],
+     "sample_indices": [
+      16,
+      47
+     ]
+    }
+   },
+   "derived_from": {
+    "candidate": "data/stages/stage-1/depth_margin_selection/generated_v5/candidate/pairs.jsonl",
+    "candidate_sha256": "940bc2524cbbeedbcf3d70d8db40e9bb4858c25ac9e48f9a04248860e18992ec",
+    "prior_manifest": "data/stages/stage-1/depth_margin_selection/pairs_v3/requests_manifest.json",
+    "prior_manifest_sha256": "b97eb7b7f8cac81fe8df7a27b15cca812c492114d62fef8d65571c9336b683c0",
+    "prior_requests": 2532
+   },
+   "no_repeat": "checked: no new request shares a request id, an (item, kind, candidate, sample index) or an (item, seed) with the 2,532 requests of rounds 1-2; the seed is derived from the sample index (`generation.seed_of`), which is not the seed itself"
+  }
+ },
+ "decoder": {
+  "path": "configs/shared/evaluation/decoding/nucleus_v1.json",
+  "sha256": "912214c68db6acd8a42643b24e4aa7a420603884ca6b20ba845a099cfe5b00c4",
+  "sampling": {
+   "temperature": 0.6,
+   "top_p": 0.95,
+   "top_k": -1,
+   "min_p": 0.0,
+   "repetition_penalty": 1.0,
+   "presence_penalty": 0.0,
+   "frequency_penalty": 0.0
+  }
+ },
+ "teacher_lineage": "the design's teacher (unchanged); the turn's own prompt ids, mode and allowance; no reference answer in any prompt",
+ "status": "FROZEN for review: a request, not a grant; nothing generated"
+}

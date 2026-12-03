@@ -262,6 +262,8 @@ def main(argv=None) -> int:
     b.add_argument("--out", required=True)
     b.add_argument("--round", type=int, default=1)
     b.add_argument("--base", default=None, help="round 2: round 1's applied directory")
+    r3 = sub.add_parser("resample", help="round 3: the derived-positive resamples the v5 candidate still needs")
+    r3.add_argument("--candidate", required=True, help="the assembled candidate (generated_v5/candidate)")
     c = sub.add_parser("round2")
     c.add_argument("--base", required=True, help="round 1's applied directory")
     a = ap.parse_args(argv)
@@ -283,6 +285,38 @@ def main(argv=None) -> int:
         print(json.dumps(rec, indent=1))
         return 0
     man = json.loads(G.MANIFEST.read_text())
+    if a.cmd == "resample":
+        cand = Path(a.candidate)
+        rows = P.load(cand / "pairs.jsonl")
+        items = {it["item_id"]: it for it in P.load_items()}
+        man3 = json.loads(G.MANIFEST.read_text())
+        prior = [q for k in sorted(man3["rounds"]) for q in G.read(REPO / man3["rounds"][k]["path"],
+                                                                     man3["rounds"][k]["sha256"])]
+        reqs = G.resample_requests(rows, items, prior)
+        rec = G.write(reqs, G.REQUESTS_DIR_V5 / "round3.jsonl", round_=3)
+        tiers = {}
+        for q in reqs:
+            t = tiers.setdefault(q["tier"], {"requests": 0, "items": set(), "samples": set()})
+            t["requests"] += 1
+            t["items"].add(q["item_id"])
+            t["samples"].add(q["sample"])
+        rec["tiers"] = {k: {"requests": v["requests"], "items": sorted(v["items"]),
+                            "sample_indices": [min(v["samples"]), max(v["samples"])]} for k, v in sorted(tiers.items())}
+        rec["derived_from"] = {"candidate": rel(cand / "pairs.jsonl"),
+                               "candidate_sha256": sha256_bytes((cand / "pairs.jsonl").read_bytes()),
+                               "prior_manifest": rel(G.MANIFEST), "prior_manifest_sha256": P.sha256_file(G.MANIFEST),
+                               "prior_requests": len(prior)}
+        rec["no_repeat"] = ("checked: no new request shares a request id, an (item, kind, candidate, sample index) or an "
+                            "(item, seed) with the 2,532 requests of rounds 1-2; the seed is derived from the sample "
+                            "index (`generation.seed_of`), which is not the seed itself")
+        man = {"schema": "aadistill.stage1.depth_margin_selection.requests_manifest/v2", "current_round": 3,
+               "rounds": {"3": rec}, "decoder": G.decoder(),
+               "teacher_lineage": "the design's teacher (unchanged); the turn's own prompt ids, mode and allowance; no "
+                                  "reference answer in any prompt",
+               "status": "FROZEN for review: a request, not a grant; nothing generated"}
+        G.MANIFEST_V5.write_text(json.dumps(man, indent=1) + "\n")
+        print(json.dumps(rec["tiers"], indent=1), rec["n_requests"], rec["sha256"])
+        return 0
     if a.cmd == "round2":
         base = Path(a.base)
         bm = json.loads((base / "manifest.json").read_text())

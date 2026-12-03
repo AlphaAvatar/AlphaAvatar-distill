@@ -1,25 +1,27 @@
-"""The v4 candidate pair set, assembled from what already exists (CPU, $0; no generation).
+"""The candidate pair set (v5), assembled from what already exists (CPU, $0; no generation).
 
     PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python scripts/stages/stage-1/depth_margin_selection/assemble.py
 
-Inputs, all existing and verified by sha256: ``pairs_v4`` (every original response re-classified by dms_verify@v4,
-the deterministic negatives rebuilt -- the QA answer spans with v4's same-type counterfactual values), ``pairs_v3``
+Inputs, all existing and verified by sha256: ``pairs_v5`` (every original response re-classified by dms_verify@v5,
+the deterministic negatives rebuilt -- the QA answer spans with same-type counterfactual values), ``pairs_v3``
 (the injection plans round 1's continuations were generated from), the round-1 and round-2 request files and their
 sealed shards (the repository copies under ``generated_v3``), and the reading of derived QA answers
-(``generated_v4/derived_readings.json``). For each of the 558 turns, in this order:
+(``generated_v5/derived_readings.json``, each bound to its item and response). For each of the 558 turns, in order:
 
-1. **positive** -- the original when dms_verify@v4 calls it correct; else the first round-1 resample (seed order)
-   v4 calls correct (a derived QA answer may be decided by its own recorded reading, bound to its sha256);
-2. **negative** -- the v4 deterministic negative when it is built (an original wrong response only against a derived
+1. **positive** -- the original when dms_verify calls it correct; else the first round-1 resample (seed order)
+   it calls correct (a derived QA answer may be decided by its own recorded reading, bound to item and sha256);
+2. **negative** -- the deterministic negative when it is built (an original wrong response only against a derived
    positive); else, when the positive is the one a generated plan was built on, the first generated continuation
-   (plan order, then seed) v4 calls wrong; else the deterministic TERMINAL EDIT of the verified positive
+   (plan order, then seed) it calls wrong; else the deterministic TERMINAL EDIT of the verified positive
    (`pairs.terminal_edit`: an edited derived response, contrast ``terminal_answer``; a thinking tool call turn's is
    its final call's argument, built by `pairs` as the plan's ``terminal_fallback``);
-3. what remains is recorded with its reason. Nothing is regenerated, dropped or re-weighted, and no output is chosen
+3. where every automatic route leaves a verified positive without a negative, the per-item reading
+   (`pairs.NEGATIVE_READING`), applied to the response it names and refused if the verifier reads it correct;
+4. what remains is recorded with its reason. Nothing is regenerated, dropped or re-weighted, and no output is chosen
    by a later score.
 
-Written: ``generated_v4/candidate/{pairs.jsonl, manifest.json, changes.json}`` -- ``changes.json`` lists every turn
-whose original class, positive or negative differs from v3's candidate (``generated_v3/round2``), with why.
+Written: ``generated_v5/candidate/{pairs.jsonl, manifest.json, changes.json}`` -- ``changes.json`` lists every turn
+whose original class, positive or negative differs from the previous candidate (``generated_v4/candidate``), with why.
 """
 from __future__ import annotations
 
@@ -38,9 +40,10 @@ V3_MANIFEST = DATA / "pairs_v3/requests_manifest.json"
 R1_SHARDS = DATA / "generated_v3/round1/shards"
 R2_SHARDS = DATA / "generated_v3/round2/shards"
 R2_PLANS = DATA / "generated_v3/round1/round2_plans.jsonl"
-V3_CANDIDATE = DATA / "generated_v3/round2/pairs.jsonl"
-OUT = DATA / "generated_v4/candidate"
-READINGS = DATA / "generated_v4/derived_readings.json"
+OUT = DATA / "generated_v5/candidate"
+READINGS = DATA / "generated_v5/derived_readings.json"
+#: the previous round's candidate, the baseline of `changes.json`
+PREV_CANDIDATE = DATA / "generated_v4/candidate/pairs.jsonl"
 
 
 def _requests(man: dict, rnd: str) -> list[dict]:
@@ -55,11 +58,32 @@ def _outs(shards: Path, sha: str) -> dict[str, list[int]]:
 
 
 class Readings:
-    """Recorded readings of derived (generated) QA answers, keyed by the exact response's sha256."""
+    """Recorded readings of derived (generated) QA answers, keyed by (item_id, response sha256): a reading decides only
+    a response of the item it was read for -- the same text under another item is never covered, and an identical
+    repeat output of the same item shares it. At load, when ``requests`` and ``outputs`` are given, every record is
+    checked against the generation it reads: its request exists, belongs to its item, and that request's sealed output
+    has its sha256; two readings of one (item, response) must agree."""
 
-    def __init__(self, path: Path = READINGS):
-        doc = json.loads(path.read_text()) if path.is_file() else {"records": []}
-        self.by = {r["response_sha256"]: r for r in doc["records"]}
+    def __init__(self, path: Path = READINGS, *, requests: dict | None = None, outputs: dict | None = None):
+        from stages.depth_margin_selection.verdicts import response_sha256
+        doc = json.loads(Path(path).read_text()) if Path(path).is_file() else {"records": []}
+        self.by: dict[tuple[str, str], dict] = {}
+        for r in doc["records"]:
+            if requests is not None:
+                q = requests.get(r["request_id"])
+                if q is None or q["item_id"] != r["item_id"]:
+                    raise DMSError(f"reading of {r['item_id']}: request {r['request_id']} is not that item's")
+                if response_sha256(outputs[r["request_id"]]) != r["response_sha256"]:
+                    raise DMSError(f"reading of {r['item_id']}: the sealed output of {r['request_id']} is not the "
+                                   "response it read")
+            key = (r["item_id"], r["response_sha256"])
+            if key in self.by and self.by[key]["verdict"] != r["verdict"]:
+                raise DMSError(f"two readings of one response of {r['item_id']} disagree")
+            self.by[key] = r
+
+    def get(self, item_id: str, ids) -> dict | None:
+        from stages.depth_margin_selection.verdicts import response_sha256
+        return self.by.get((item_id, response_sha256(ids)))
 
 
 def assemble() -> tuple[dict[str, dict], dict]:
@@ -78,12 +102,13 @@ def assemble() -> tuple[dict[str, dict], dict]:
         raise DMSError("a round's sealed outputs do not cover its requests")
     plans2 = P.load(R2_PLANS)
     ctx3 = F.Context(v3)                      #: the generated continuations are read against the plans that made them
-    readings = Readings()
+    readings = Readings(requests={r["request_id"]: r for r in req1}, outputs=out1)
+    negreads = P.negative_readings()
     tok, items = ctx3.tok, ctx3.items
 
     def classify_positive(iid, kind, r, ids):
         if v4[iid]["category"] == "qa":
-            rd = readings.by.get(response_sha256(ids))
+            rd = readings.get(iid, ids)
             if rd is not None:
                 return V.out(rd["verdict"], f"recorded reading: {rd['rationale']}", "derived_readings.json")
         return ctx3.classify(iid, kind, r, ids)
@@ -163,14 +188,38 @@ def assemble() -> tuple[dict[str, dict], dict]:
                     **({"attempts": got["attempts"]} if got else {})}}
             elif got:
                 r["negative"] = {**n, "status": "unresolved", "reason": got.get("reason"), "attempts": got["attempts"]}
+        # 3. a per-item reading, where every automatic route left a verified positive without a negative
+        if pos_ok and r["negative"]["status"] != "built" and iid in negreads:
+            ids = (list(r["positive"]["tokens"]) if r["positive"]["source"] == "derived"
+                   else list(it["ids"][r["response"]["start"]:]))
+            raw = tok.decode(ids, skip_special_tokens=False)
+            nr = negreads[iid]
+            if r["category"] == "qa":
+                reading = json.loads(P.READING.read_text())["records"].get(iid) or {}
+                span = reading.get("response_span") if reading.get("verdict") == "correct" else None
+
+                def auto(text, i, injected, _it=it, _rec=ctx3.recs[iid], _sp=span):
+                    return V.classify_static("qa", _it, _rec, text, i, ctx3.gold, injected=injected,
+                                             reference_span=_sp)
+                built = P.reading_negative(tok, it, raw, ids, nr, auto=auto)
+            else:
+                n_calls = len(P._calls(raw, ctx3.TE, ctx3.parse))
+
+                def calls(new_raw, _n=n_calls):
+                    return len(P._calls(new_raw, ctx3.TE, ctx3.parse)) == _n
+                built = P.reading_negative(tok, it, raw, ids, nr, calls=calls if nr.get("where") == "call" else None)
+            r["negative"] = {**built, "automatic_route": {"status": r["negative"]["status"],
+                                                          "reason": r["negative"].get("reason")}}
         rows[iid] = r
     return rows, {"identity": identity(rows, items), "inputs": {
-        "pairs_v4": {"path": rel(P.OUT / "pairs.jsonl"), "sha256": sha256_file(P.OUT / "pairs.jsonl")},
+        "pairs": {"path": rel(P.OUT / "pairs.jsonl"), "sha256": sha256_file(P.OUT / "pairs.jsonl")},
         "pairs_v3_plans": {"path": rel(V3_PAIRS), "sha256": sha256_file(V3_PAIRS)},
         "round1": {"requests_sha256": man["rounds"]["1"]["sha256"], "shards": rel(R1_SHARDS), "outputs": len(out1)},
         "round2": {"requests_sha256": man["rounds"]["2"]["sha256"], "shards": rel(R2_SHARDS), "outputs": len(out2),
                    "plans": {"path": rel(R2_PLANS), "sha256": sha256_file(R2_PLANS)}},
-        "derived_readings": {"path": rel(READINGS), "sha256": sha256_file(READINGS)} if READINGS.is_file() else None},
+        "derived_readings": {"path": rel(READINGS), "sha256": sha256_file(READINGS)} if READINGS.is_file() else None,
+        "negative_readings": ({"path": rel(P.NEGATIVE_READING), "sha256": sha256_file(P.NEGATIVE_READING)}
+                              if P.NEGATIVE_READING.is_file() else None)},
         "generated_anything": False, "_evidence": evidence}
 
 
@@ -244,19 +293,21 @@ def output_changes(rows: dict[str, dict], old: dict[str, dict], evidence: dict[s
 def main(argv=None) -> int:
     from stages.depth_margin_selection import freeze as F
     from stages.depth_margin_selection import pairs as P
+    from stages.depth_margin_selection import verdicts as V
     rows, meta = assemble()
     evidence = meta.pop("_evidence")
-    old = P.load(V3_CANDIDATE)
+    old = P.load(PREV_CANDIDATE)
     ch = changes(rows, old)
     oc = output_changes(rows, old, evidence)
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "changes.json").write_text(json.dumps({"schema": "aadistill.stage1.depth_margin_selection.changes/v2",
-                                                  "from": {"path": rel(V3_CANDIDATE), "sha256": sha256_file(V3_CANDIDATE)},
+                                                  "from": {"path": rel(PREV_CANDIDATE),
+                                                           "sha256": sha256_file(PREV_CANDIDATE)},
                                                   "n_changed": len(ch), "changes": ch,
                                                   "n_outputs_reclassified": len(oc), "outputs_reclassified": oc},
                                                  indent=1, ensure_ascii=False) + "\n")
     man = F.write(rows, OUT, {**meta, "assembled_by": rel(Path(__file__)), "changes": rel(OUT / "changes.json"),
-                              "verification": "dms_verify@v4", "pairs": rel(P.OUT / "pairs.jsonl")})
+                              "verification": V.VERSION, "pairs": rel(P.OUT / "pairs.jsonl")})
     print(json.dumps(man["coverage_under_proposed_contract"]["total"], indent=1), len(ch), "changed turns")
     return 0
 

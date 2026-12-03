@@ -98,6 +98,7 @@ class CustomKind:
     evidence_bound_gib: float = 0.5
     local_assets: tuple = ()
     disk_gb: int = 150
+    driver_args: str = ""                          #: appended to the driver's command (e.g. which manifest it reads)
 
 
 @dataclass(frozen=True)
@@ -586,7 +587,7 @@ def command(v: Variant, launch, kind: str, arm: str | None, ctx, plan) -> str:
         ck = v.custom[kind]
         work = f"/workspace/{v.session_kind}_work"
         cmd = (f"{ck.driver} --run-id {shlex.quote(ctx.args.run_id)} --out {ev} --work {work} --status {status} "
-               f"--device cuda {resume}")
+               f"--device cuda {ck.driver_args} {resume}")
     elif v.is_build(kind):
         from stages.depth_merge import build_driver as BD
         b_arm = v.build_kinds[kind]

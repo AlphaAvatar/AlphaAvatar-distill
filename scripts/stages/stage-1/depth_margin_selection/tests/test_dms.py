@@ -29,7 +29,7 @@ from stages.depth_margin_selection import generation as G  # noqa: E402
 from stages.depth_margin_selection import inits as I  # noqa: E402
 from stages.depth_margin_selection import pairs as P  # noqa: E402
 from stages.depth_margin_selection import rows as R  # noqa: E402
-from stages.depth_margin_selection.common import ARMS, DMSError, design  # noqa: E402
+from stages.depth_margin_selection.common import ARMS, REPO as _REPO, DMSError, design  # noqa: E402
 
 LOCAL = P.ITEMS.is_file() and P.TOKENIZER_DIR.is_dir()
 needs_local = pytest.mark.skipif(not LOCAL, reason="the calibration file and tokenizer are local to the dev box")
@@ -201,25 +201,132 @@ def test_the_answer_keys_containment_is_never_correctness_by_itself(ctx):
 
 @needs_local
 def test_a_choice_answer_is_read_by_the_option_it_commits_to(ctx, pairs):
-    """Naming both options is not choosing the reference: hotpot-001079's teacher concludes 'Winnie the Pooh (2011)
-    was released before The Jungle Book (1994)' -- wrong, though it writes the reference as whole words."""
+    """Round 5 (review of 2b8c3717): mentioning an option is not choosing it. Through the real entry, a negation, a
+    narrative that names one option first, and a negated comparison are not read by rule (unverifiable, never the
+    first-mentioned option); an unambiguous conclusion is. The nine choice questions' originals are decided by readings
+    bound to the item and the response's sha256."""
     from stages.depth_margin_selection import verdicts as V
-    o = ("Jonathan Stark", "Henri Leconte")
-    assert V.chosen_option("Henri Leconte won 1. Jonathan Stark won 2. Therefore, Jonathan Stark won more titles "
-                           "than Henri Leconte.", o) == "Jonathan Stark"
-    assert V.chosen_option("Therefore, Henri Leconte won fewer titles than Jonathan Stark.", o) is None
-    assert V.chosen_option("Jonathan Stark won more. Henri Leconte was French.", o) == "Jonathan Stark"
+    iid = "hotpot-000005|H-N"               #: 'Which tennis player won more Grand Slam titles, Henri Leconte or Jonathan Stark?'
+    for text in ("The answer is not Jonathan Stark.",
+                 "Jonathan Stark won one title. Henri Leconte won more titles.",
+                 "Therefore, Henri Leconte did not win more titles than Jonathan Stark.",
+                 "Therefore, Jonathan Stark won more titles than Henri Leconte."):
+        assert _qa(ctx, iid, text, "Jonathan Stark")["class"] == "unverifiable", text
+    assert _qa(ctx, iid, "Therefore, the answer is Jonathan Stark.", "Jonathan Stark")["class"] == "correct"
+    assert _qa(ctx, iid, "Therefore, the answer is Henri Leconte.", "Jonathan Stark")["class"] == "wrong"
+    assert _qa(ctx, iid, "Jonathan Stark won more titles.", "Jonathan Stark")["class"] == "correct"
     assert V.choice_options("Was Winnie the Pooh or The Jungle Book released first?", "The Jungle Book",
                             "Winnie the Pooh is ... The Jungle Book") == ("The Jungle Book", "Winnie the Pooh")
     assert V.choice_options("Was he a democrat or a republican?", "Democrat", "") == ("Democrat", "Republican")
     assert V.choice_options("What do customers seek at restaurants or taverns?", "food and drink", "") is None
-    r = pairs["hotpot-001079|H-N"]
-    assert r["original"]["class"] == "wrong" and r["original"]["original"]["choice"]["chosen"] == "Winnie the Pooh"
-    #: the negative of a choice question exchanges the two options: coherent, and committed to the other one
-    n = pairs["hotpot-000005|H-N"]["negative"]
-    text = ctx.tok.decode(n["tokens"], skip_special_tokens=False)
-    assert n["edit"]["to"] == "Henri Leconte" and n["edit"]["exchanged_options"] == 2
-    assert "Therefore, Henri Leconte won more Grand Slam titles than Jonathan Stark" in text
+    want = {"hotpot-000005": "correct", "hotpot-000366": "correct", "hotpot-000424": "correct",
+            "hotpot-000431": "correct", "hotpot-000833": "correct", "hotpot-001079": "wrong", "hotpot-001109": "correct",
+            "hotpot-001140": "correct", "squad_v2-016862": "correct"}
+    for u, cls in want.items():
+        o = pairs[f"{u}|H-N"]["original"]
+        assert o["class"] == cls and o["evidence"].startswith("recorded reading"), u
+
+
+@needs_local
+def test_an_openmath_last_line_is_read_only_as_a_complete_number(ctx, pairs):
+    """Round 5: 'sqrt(39)', '39%' and 'not 39' are not the number 39; the two originals the extraction reads were
+    re-read whole (their last lines: 'Total cost of Gabrielle's purchases is $39.' and 'Final Answer: 495 ways.')."""
+    iid = "openmath-002937|H-N"
+    for text in ("The answer is sqrt(39).", "The answer is 39%.", "The answer is not 39.", "It is 39 thousand."):
+        assert _static(ctx, iid, "math", text, "\\boxed{39}")["class"] == "format_failure", text
+    assert _static(ctx, iid, "math", "**Total cost is $39.**", "\\boxed{39}")["class"] == "correct"
+    for u, n in (("openmath-002937|H-N", "39"), ("openmath-003616|H-N", "495")):
+        o = pairs[u]["original"]
+        assert o["class"] == "correct" and o["original"]["extracted"] == n and "dms_math_extract@v2" in o["verifier"]
+
+
+@needs_local
+def test_a_record_that_does_not_cover_a_claim_is_not_a_contradiction(pairs):
+    """Round 5: tc1-36c2 t1 talks about a Saturday the 48-hour record does not reach -- unverifiable, not wrong; every
+    wrong tool reading quotes what the record says against the answer."""
+    reading = {r["item_id"]: r for r in json.loads(P.TOOL_READING.read_text())["records"]}
+    r = reading["tc1-36c2dc6681a4acaf6061|H-N|t1"]
+    assert r["verdict"] == "unverifiable" and r["basis"] == "beyond_tool_result"
+    row = pairs["tc1-36c2dc6681a4acaf6061|H-N|t1"]
+    assert row["original"]["class"] == "unverifiable" and row["negative"].get("mechanism") != "original_wrong"
+    assert row["positive"]["status"] == "unverified_content"          #: no pair while its content is unverified
+    for x in reading.values():
+        if x["verdict"] == "wrong":
+            assert x["basis"] == "tool_result_contradicted" and '"' in x["rationale"], x["item_id"]
+
+
+def test_a_derived_reading_binds_its_item_and_response(tmp_path):
+    """Round 5: two items whose answers have the same sha256 keep their own readings; another item's identical answer
+    is not covered; a reading whose request is another item's, or whose output is not the read one, is refused."""
+    from stages.depth_margin_selection import assemble as A
+    from stages.depth_margin_selection.verdicts import response_sha256
+    ids = [1, 2, 3]
+    h = response_sha256(ids)
+    doc = {"records": [{"item_id": "qa-1", "request_id": "r1", "response_sha256": h, "verdict": "correct"},
+                       {"item_id": "qa-2", "request_id": "r2", "response_sha256": h, "verdict": "wrong"}]}
+    p = tmp_path / "readings.json"
+    p.write_text(json.dumps(doc))
+    reqs = {"r1": {"item_id": "qa-1"}, "r2": {"item_id": "qa-2"}}
+    R = A.Readings(p, requests=reqs, outputs={"r1": ids, "r2": ids})
+    assert R.get("qa-1", ids)["verdict"] == "correct" and R.get("qa-2", ids)["verdict"] == "wrong"
+    assert R.get("qa-3", ids) is None
+    with pytest.raises(DMSError, match="not that item's"):
+        A.Readings(p, requests={"r1": {"item_id": "qa-2"}, "r2": {"item_id": "qa-2"}}, outputs={"r1": ids, "r2": ids})
+    with pytest.raises(DMSError, match="not the response it read"):
+        A.Readings(p, requests=reqs, outputs={"r1": [9], "r2": ids})
+
+
+@needs_local
+def test_negative_readings_are_bound_edits_shown_wrong(ctx):
+    """Round 5: every per-item negative reading is applied to the response it names (sha256) and built; the automatic
+    verifier never reads the edited response as correct (a plain QA edit reads wrong)."""
+    from stages.depth_margin_selection import assemble as A
+    from stages.depth_margin_selection.verdicts import response_sha256
+    rows = P.load(A.OUT / "pairs.jsonl")
+    recs = P.negative_readings()
+    built = 0
+    for iid, rec in recs.items():
+        n = rows[iid]["negative"]
+        assert n["status"] == "built" and n["edit"]["basis"] == "reading", iid
+        assert n["edit"]["source_response_sha256"] == rec["source_response_sha256"]
+        assert n["result_response_sha256"] == response_sha256(n["tokens"]) and n["verdict"]["class"] == "wrong"
+        auto = n["verdict"]["original"]["auto"]
+        if auto is not None:
+            assert auto["class"] != "correct"
+            if rec["category"] == "qa" and not rec["edit"].get("exchange"):
+                assert auto["class"] == "wrong", iid
+        built += 1
+    assert built == len(recs) > 150
+
+
+@needs_local
+def test_round3_requests_repeat_nothing_and_price_as_the_launcher_does():
+    """Round 5: the resample requests avoid every earlier request id, (item, sample index) and seed; the proposal's
+    cap is the launcher's own plan (its hard deadline, all-in at the granted price) and no grant exists for the kind;
+    dms_generate stays closed."""
+    from shared import study_engineering as SE
+    from stages.depth_margin_selection import launch as L
+    from stages.depth_margin_selection import proposal as PR
+    man3 = json.loads(G.MANIFEST.read_text())
+    prior = [q for k in man3["rounds"] for q in G.read(REPO / man3["rounds"][k]["path"], man3["rounds"][k]["sha256"])]
+    man = json.loads(G.MANIFEST_V5.read_text())
+    rnd = man["rounds"]["3"]
+    new = G.read(REPO / rnd["path"], rnd["sha256"])
+    assert not {q["request_id"] for q in new} & {q["request_id"] for q in prior}
+    assert not {(q["item_id"], q["seed"]) for q in new} & {(q["item_id"], q["seed"]) for q in prior}
+    assert not {(q["item_id"], q["sample"]) for q in new} & {(q["item_id"], q["sample"]) for q in prior
+                                                                if q["kind"] == "positive_resample"}
+    assert {q["tier"] for q in new} == {"A", "B"} and all(q["kind"] == "positive_resample" for q in new)
+    prop = json.loads((REPO / L.VARIANT.proposal_path(L.RES)).read_text())
+    t = prop["terms"]
+    lc = PR.launcher_check(L.RES, t["driver_minutes"], prop["per_session_hard_cap_usd"])
+    assert lc["within_cap"] and lc["all_in"]["all_in_usd"] <= prop["per_session_hard_cap_usd"]
+    assert prop["per_session_hard_cap_usd"] == PR.SP_hard_cap(t["driver_minutes"])["usd"]
+    assert prop["ceiling_usd"] == round(1.5 * prop["per_session_hard_cap_usd"], 2) and prop["decision"] == "PENDING"
+    assert L.kind_conditions(L.RES)["requests_sha256"] == rnd["sha256"]
+    assert not (REPO / L.VARIANT.grant_path(L.RES)).is_file()
+    with pytest.raises(SE.AuthorizationError):
+        SE.require_kind_open(L.STUDY, L.GEN, REPO)
 
 
 def test_counterfactual_values_keep_type_unit_and_format():
@@ -329,13 +436,14 @@ def test_a_relay_takeover_hashes_a_regular_config_by_its_bytes(tmp_path):
 
 
 @needs_local
-def test_the_v4_candidate_reuses_outputs_and_records_every_change():
+def test_the_candidate_reuses_outputs_and_records_every_change():
     from stages.depth_margin_selection import assemble as A
     man = json.loads((A.OUT / "manifest.json").read_text())
-    assert man["generated_anything"] is False and man["verification"] == "dms_verify@v4"
+    assert man["generated_anything"] is False and man["verification"] == "dms_verify@v5"
     assert P.sha256_bytes((A.OUT / "pairs.jsonl").read_bytes()) == man["pairs_sha256"]
     ch = {c["item_id"]: c for c in json.loads((A.OUT / "changes.json").read_text())["changes"]}
-    assert ch["hotpot-001079|H-N"]["changed"]["original"] == ["correct", "wrong"]
+    assert ch["hotpot-000598|H-N"]["changed"]["original"] == ["correct", "wrong"]
+    assert ch["tc1-36c2dc6681a4acaf6061|H-N|t1"]["changed"]["original"] == ["wrong", "unverifiable"]
     assert all(c["why"] for c in ch.values())
     rows = P.load(A.OUT / "pairs.jsonl")
     assert len(rows) == 558 and man["data_status"] == "INCOMPLETE"

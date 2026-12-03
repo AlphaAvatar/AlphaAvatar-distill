@@ -10,7 +10,7 @@
  },
  "design": {
   "path": "configs/stages/stage-1/depth_margin_selection/design.json",
-  "sha256": "561fc7906d6e5c812cfc7527aec159ce3bf4b65d87042afa9aaedb382e9bbd1f"
+  "sha256": "e3216988409a440198b1614c2962df8aa8490cde70027a6dbf6aaf1d44334270"
  },
  "teacher": {
   "model": "Qwen/Qwen3-4B",

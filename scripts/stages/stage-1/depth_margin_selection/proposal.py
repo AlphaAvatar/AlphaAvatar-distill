@@ -45,7 +45,10 @@ N_LAYERS, KEEP = 36, 16
 SETUP_MIN, TRANSFER_MIN, CLOSE_MIN, RECOVER_MIN = 25.0, 5.0, 10.5, 10.0
 TEARDOWN_RESERVE = 1.00
 #: cumulative ceiling per kind over its attempts (a takeover resumes; it never repeats sealed work)
-CEILING_FACTOR = {"dms_generate": 1.5, "dms_select": 1.5, "dms_train": 1.35}
+CEILING_FACTOR = {"dms_generate": 1.5, "dms_select": 1.5, "dms_train": 1.35, "dms_resample": 1.5}
+#: measured by rounds 1-2 of dms_generate (their reports): the worker's steady rate after vLLM's load, and that load
+MEASURED_TOK_S = 1110.0            #: round 1: 1,305,416 tokens in 1,301.1 s, less the 125 s load
+MEASURED_LOAD_S = 125.0            #: round 2: 12 requests (1,042 tokens) in 125.0 s -- the load itself
 #: what the maintainer authorized (brief of 2026-12-03, third round): dms_generate only -- $2.06 per attempt, $3.09
 #: for every attempt and both rounds together, $1.00 reserve for closeout only
 AUTHORIZED = {"dms_generate": {"per_session_hard_cap_usd": 2.06, "ceiling_usd": 3.09, "teardown_reserve_usd": 1.00,
@@ -184,6 +187,69 @@ def kind_terms(stats: dict, hours: dict, gen: dict) -> dict:
     return out
 
 
+def SP_hard_cap(driver_minutes: float) -> dict:
+    from stages.depth_merge import proposal as DP
+    return DP.sob1_proposal().hard_cap(driver_minutes, DP.cost_model())
+
+
+def DP_rate() -> float:
+    from stages.depth_merge import proposal as DP
+    return DP.sob1_proposal().rate(DP.cost_model())
+
+
+def resample_terms() -> dict:
+    """dms_resample's driver minutes from round 3's frozen requests (`generation.MANIFEST_V5`) and the measured rates:
+    each tier-B request expected at the mean length of its turn's 16 round-1 outputs (measured), each tier-A request at
+    its turn's original response length; expected = the load + tokens at the measured rate; the bound = 2 x expected
+    + 10 min (round 1's rule, which held: 21.7 min against 52.7)."""
+    from stages.depth_margin_selection import assemble as A
+    from stages.depth_margin_selection import generation as G
+    from stages.depth_margin_selection.pairs import load as load_pairs
+    man = json.loads(G.MANIFEST_V5.read_text())
+    rnd = man["rounds"][str(man["current_round"])]
+    reqs = G.read(REPO / rnd["path"], rnd["sha256"])
+    m3 = json.loads(G.MANIFEST.read_text())
+    r1 = G.read(REPO / m3["rounds"]["1"]["path"], m3["rounds"]["1"]["sha256"])
+    out1 = A._outs(A.R1_SHARDS, m3["rounds"]["1"]["sha256"])
+    lens: dict[str, list[int]] = {}
+    for q in r1:
+        if q["kind"] == "positive_resample":
+            lens.setdefault(q["item_id"], []).append(len(out1[q["request_id"]]))
+    rows = load_pairs()
+    exp = sum((sum(lens[q["item_id"]]) / len(lens[q["item_id"]])) if q["tier"] == "B"
+              else rows[q["item_id"]]["response"]["n_tokens"] for q in reqs)
+    e = (MEASURED_LOAD_S + exp / MEASURED_TOK_S) / 60 + 2.0       #: + the driver's teacher check and sealing
+    b = 2 * e + 10
+    return {"requests": len(reqs), "requests_sha256": rnd["sha256"], "expected_new_tokens": round(exp),
+            "max_new_tokens": sum(q["max_tokens"] for q in reqs),
+            "prompt_tokens": sum(len(q["prompt_ids"]) for q in reqs),
+            "rate": {"tokens_per_second": MEASURED_TOK_S, "load_seconds": MEASURED_LOAD_S,
+                     "source": "dms_generate rounds 1-2 (store/out/report.json: generated_tokens, worker_seconds)"},
+            "driver_minutes_expected": round(e, 1), "driver_minutes": round(b, 1)}
+
+
+def launcher_check(kind: str, driver_minutes: float, cap_usd: float, price: float | None = None) -> dict:
+    """The launch's own pricing, at $0: the kind's real `launch_spec` and `session_spec`, its plan at the granted
+    price, and the precheck's all-in bound (`study_engineering.all_in`) against ``cap_usd`` -- the numbers the
+    session's watchdog and hard deadline will use."""
+    from types import SimpleNamespace
+    from shared import study_engineering as SE
+    from stages.depth_margin_selection import launch as L
+    from stages.single_operator_budget.proposal import MAX_PRICE
+    price = float(price or MAX_PRICE)
+    lspec = L.launch_spec(kind, minutes=driver_minutes)
+    spec = SE.session_spec(L.STUDY, lspec, SimpleNamespace(run_id="price_check", dry_run=True), REPO)
+    plan = spec.budget.plan(price_per_hour=price, authorized_usd=10 ** 6)
+    b = SE.all_in(plan, price, lspec.disk_gb, cap_usd)
+    return {"driver_minutes": driver_minutes, "setup_minutes": lspec.setup_minutes, "transfer_minutes": 5.0,
+            "contingency_fraction": lspec.contingency_fraction, "expected_minutes": round(plan.expected_minutes, 2),
+            "soft_stop_minutes": round(plan.soft_stop_minutes, 2),
+            "hard_terminate_minutes": round(plan.hard_terminate_minutes, 2), "all_in": b,
+            "within_cap": b["all_in_usd"] <= cap_usd,
+            "note": "the watchdog kills the pod at the hard deadline: create + hard_terminate_minutes (+ its own "
+                    "termination minutes); the precheck refuses a launch whose all-in bound exceeds the granted cap"}
+
+
 def proposal_doc(kind: str, terms: dict, position: dict, *, arms: tuple[str, ...] = ()) -> dict:
     from stages.depth_merge import proposal as DP
     cap = float(terms["per_session_hard_cap_usd"])
@@ -243,6 +309,23 @@ def build(position: dict, pairs_path: Path | None = None) -> dict:
     docs = {"dms_generate": proposal_doc("dms_generate", terms["dms_generate"], position),
             "dms_select": proposal_doc("dms_select", terms["dms_select"], position),
             "dms_train": proposal_doc("dms_train", terms["dms_train"], position, arms=ARMS)}
+    from stages.depth_margin_selection import generation as G
+    if G.MANIFEST_V5.is_file():
+        rt = resample_terms()
+        cap = SP_hard_cap(rt["driver_minutes"])
+        lc = launcher_check("dms_resample", rt["driver_minutes"], cap["usd"])
+        if not lc["within_cap"]:
+            raise SystemExit(f"dms_resample: the launcher's all-in bound {lc['all_in']['all_in_usd']} exceeds {cap['usd']}")
+        #: expected at the MEASURED session overhead (rounds 1-2: 8.0 and 7.3 min outside the worker), not the plan's
+        #: 25-min setup allowance; the cap is the plan's hard deadline at the highest admitted price
+        overhead = 8.0
+        terms["dms_resample"] = {
+            "what": "round 3: derived-positive resamples (tier A 0-15, tier B 16-47)", **rt,
+            "expected_usd": round((rt["driver_minutes_expected"] + overhead) / 60 * DP_rate(), 2),
+            "expected_basis": f"driver {rt['driver_minutes_expected']} min + {overhead} min measured session overhead "
+                              "(rounds 1-2: create to provider-confirmed deletion, less the worker)",
+            "hard_cap": cap, "per_session_hard_cap_usd": cap["usd"], "launcher_check": lc}
+        docs["dms_resample"] = proposal_doc("dms_resample", terms["dms_resample"], position)
     closed = closed_kinds()
     rows = []
     for k, doc in docs.items():
@@ -270,6 +353,10 @@ def build(position: dict, pairs_path: Path | None = None) -> dict:
                                    max(0.0, tot["ceilings_plus_reserves_usd"] - rem), 2),
                                "raise_for_future_hard_caps_plus_reserves_usd": round(
                                    max(0.0, tot["hard_caps_plus_reserves_usd"] - rem), 2),
+                               **({"resample_alone": {"ceiling_plus_reserve_usd": round(
+                                   docs["dms_resample"]["ceiling_usd"] + TEARDOWN_RESERVE, 2),
+                                   "fits_remaining": docs["dms_resample"]["ceiling_usd"] + TEARDOWN_RESERVE <= rem}}
+                                  if "dms_resample" in docs else {}),
                                **({"generation_alone": {"ceiling_plus_reserve_usd": round(
                                    docs["dms_generate"]["ceiling_usd"] + TEARDOWN_RESERVE, 2),
                                    "fits_remaining": docs["dms_generate"]["ceiling_usd"] + TEARDOWN_RESERVE <= rem}}
@@ -299,6 +386,10 @@ def main(argv=None) -> int:
     out = build(position, pp)
     out["summary"]["layout_source"] = str(pp) if pp else "pairs_v3 (every pending response estimated)"
     print(json.dumps(out["summary"], indent=1, default=str))
+    if "--write-resample" in a and "dms_resample" in out["docs"]:
+        #: the round-3 proposal alone: a request for review, never a grant; every other kind's file stays as written
+        (LOGS / "plans/proposal_dms_resample.json").write_text(json.dumps(out["docs"]["dms_resample"], indent=1,
+                                                                          default=str) + "\n")
     if "--write" in a and pp is not None:
         #: a re-pricing from generated data: its own record; the kind proposals (one of them granted) stay as written
         (LOGS / "plans/proposal_after_generation.json").write_text(json.dumps(out["summary"], indent=1, default=str)

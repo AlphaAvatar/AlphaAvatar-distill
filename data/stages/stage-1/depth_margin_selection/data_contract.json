@@ -31,23 +31,23 @@
    "unneeded_call",
    "independent_responses"
   ],
-  "pending": "unverified_tool_positives (the 9 tool turns the round-4 tool reading leaves unverifiable) and whether every mechanism and contrast stays accepted are the maintainer's decisions; terminal_edit (contrast terminal_answer) and the counterfactual same-type QA answers inside answer_span were approved as construction rules in the round-4 brief (2026-12-03)"
+  "pending": "unverified_tool_positives (the 10 tool turns the round-5 tool reading leaves unverifiable) and whether every mechanism and contrast stays accepted are the maintainer's decisions; terminal_edit and the counterfactual QA answers were approved in the round-4 brief, and per-item negative readings (pairs_v5/negative_readings.json) build them under that approval (round-5 brief)"
  },
  "rule": "every one of the original turns ready (positive and negative accepted); the formal entry refuses anything else before loading the teacher",
  "authorizes": "nothing",
  "candidate": {
-  "path": "data/stages/stage-1/depth_margin_selection/generated_v4/candidate/pairs.jsonl",
-  "sha256": "5a0aa5dc5a49d50970f39ba4eadb3ffa6134d48e018d17e5bfc316159a226fd5",
-  "manifest": "data/stages/stage-1/depth_margin_selection/generated_v4/candidate/manifest.json",
+  "path": "data/stages/stage-1/depth_margin_selection/generated_v5/candidate/pairs.jsonl",
+  "sha256": "940bc2524cbbeedbcf3d70d8db40e9bb4858c25ac9e48f9a04248860e18992ec",
+  "manifest": "data/stages/stage-1/depth_margin_selection/generated_v5/candidate/manifest.json",
   "status": "PENDING DATA REVIEW (not frozen, not approved)",
   "data_status": "INCOMPLETE",
-  "ready_turns": 325,
-  "ready_weight": 0.907173,
+  "ready_turns": 515,
+  "ready_weight": 0.955594,
   "previous": {
-   "path": "data/stages/stage-1/depth_margin_selection/generated_v3/round2/pairs.jsonl",
-   "sha256": "c27a75b50bc83b48e1919809e12fb409894a244f17f4fab507be0138253465dc",
-   "ready_turns": 212,
-   "ready_weight": 0.651896
+   "path": "data/stages/stage-1/depth_margin_selection/generated_v4/candidate/pairs.jsonl",
+   "sha256": "5a0aa5dc5a49d50970f39ba4eadb3ffa6134d48e018d17e5bfc316159a226fd5",
+   "ready_turns": 333,
+   "ready_weight": 0.912503
   }
  }
 }

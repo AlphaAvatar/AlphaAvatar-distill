@@ -27,9 +27,9 @@ from pathlib import Path
 
 from stages.depth_margin_selection.common import REPO, DMSError
 
-VERSION = "dms_verify@v4"
+VERSION = "dms_verify@v5"
 CLASSES = ("correct", "wrong", "unverifiable", "format_failure")
-CORRECTIONS = REPO / "data/stages/stage-1/depth_margin_selection/pairs_v4/verification_corrections.json"
+CORRECTIONS = REPO / "data/stages/stage-1/depth_margin_selection/pairs_v5/verification_corrections.json"
 IM_END = "<|im_end|>"
 
 
@@ -74,16 +74,35 @@ def words(s: str) -> list[str]:
     return _norm(s).split()
 
 
+#: words that change what a stated number means, or deny it
+NEGATION = re.compile(r"\b(?:not|no|never|neither|nor|cannot|without)\b|n['’]t\b", re.I)
+MAGNITUDE = {"hundred", "thousand", "million", "billion", "trillion", "percent", "percentage", "dozen", "squared",
+             "cubed", "degree", "degrees", "times", "half", "quarter"}
+OPERATION_NEAR = re.compile(r"sqrt|√|\^|%|\\frac|\\sqrt|/|\bpi\b|π|°|\be\^", re.I)
+
+
 def final_line_number(answer: str) -> str | None:
-    """The single number on the answer's last non-empty line (currency, thousands separators and markup dropped);
-    None when that line holds no number or more than one."""
+    """The answer's last non-empty line read as ONE complete numeric answer (dms_math_extract@v2), or None. Markup,
+    a currency sign and a trailing full stop are dropped; then the line must hold exactly one number, nothing that
+    denies it ('not 39'), no operation or symbol that changes it ('sqrt(39)', '39%', '39/2', '39^2', '39°'), nothing
+    after it but at most two plain unit words that are not magnitudes ('495 ways', never '39 thousand'). Anything
+    else is not an answer this rule reads."""
     lines = [x for x in answer.strip().splitlines() if x.strip()]
     if not lines:
         return None
-    #: grouped thousands only as \d{1,3}(,\d{3})+: '1, 2' is two numbers, never 12
-    nums = re.findall(r"(?<![\w.])-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?", lines[-1].replace("$", ""))
-    nums = [n.replace(",", "") for n in nums]
-    return nums[0] if len(nums) == 1 else None
+    s = re.sub(r"[*_`#]|\\[()\[\]]|\$|✅", " ", lines[-1])
+    if NEGATION.search(s) or OPERATION_NEAR.search(s):
+        return None
+    nums = list(re.finditer(r"(?<![\w.])-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?![\w.]\w)", s))
+    if len(nums) != 1:
+        return None
+    m = nums[0]
+    if re.search(r"[(\[{×*+]\s*$", s[:m.start()]):
+        return None                                   #: inside an expression
+    tail = re.sub(r"[.!]+\s*$", "", s[m.end():].strip()).strip()
+    if tail and (not re.fullmatch(r"[A-Za-z]+(?:\s+[A-Za-z]+)?", tail) or set(tail.lower().split()) & MAGNITUDE):
+        return None
+    return m.group(0).replace(",", "")
 
 
 def reference_boxed(ref: str) -> str | None:
@@ -154,35 +173,25 @@ def choice_options(question: str | None, reference: str, passage: str) -> tuple[
 
 
 CONCLUSION = re.compile(r"^\W*(?:therefore|thus|hence|so|in conclusion|in summary|overall)\b|\bthe answer is\b", re.I)
-COMPARED = re.compile(r"\b(?:than|before)\b", re.I)
-INVERTED = re.compile(r"\b(?:fewer|less|later|after|younger|smaller|lower|shorter|worse)\b", re.I)
 
 
 def chosen_option(answer: str, options: tuple[str, str]) -> str | None:
-    """The option a choice answer commits to. Its CONCLUSION decides: the last sentence led by therefore / thus /
-    hence / so / in conclusion / in summary / overall, or holding 'the answer is', that names an option -- the one it
-    names; naming both in a comparison ('X won more titles than Y', 'X was released before Y'), the one it names
-    first, unless the comparison is inverted (fewer, less, later, after, ...: then no reading). Without such a
-    sentence, the first sentence that names exactly one option, as a yes/no answer's leading word decides. None when
-    neither reads one option."""
-    sents = re.findall(r"[^.!?\n]+(?:[.!?]+|$)", answer)
+    """The option a choice answer commits to, only where no reading is needed: its LAST conclusion sentence (led by
+    therefore / thus / hence / so / in conclusion / in summary / overall, or holding 'the answer is') names exactly
+    one option and denies nothing; or the whole answer is one sentence that does. Otherwise None -- a sentence naming
+    both options, a negation ('The answer is not X', 'X did not win more than Y') or a narrative of several sentences
+    is not read by rule (no first-mentioned option, no comparison parsing): a recorded reading of the response decides,
+    else it is unverifiable."""
+    sents = [x for x in re.findall(r"[^.!?\n]+(?:[.!?]+|$)", answer) if x.strip()]
 
     def named(sent):
-        hits = []
-        for o in options:
-            m = re.search(rf"(?<!\w){re.escape(o)}(?!\w)", sent, flags=re.I)
-            if m is not None or has_words(sent, o):
-                hits.append((m.start() if m else len(sent), o))
-        return [o for _, o in sorted(hits)]
-
-    concl = [n for n in (named(x) for x in sents if CONCLUSION.search(x)) if n]
-    if concl:
-        last = concl[-1]
-        sent = [x for x in sents if CONCLUSION.search(x) and named(x) == last][-1]
-        if len(last) == 1:
-            return last[0]
-        return last[0] if COMPARED.search(sent) and not INVERTED.search(sent) else None
-    return next((n[0] for n in (named(x) for x in sents) if len(n) == 1), None)
+        return [o for o in options if re.search(rf"(?<!\w){re.escape(o)}(?!\w)", sent, flags=re.I) or has_words(sent, o)]
+    concl = [x for x in sents if CONCLUSION.search(x) and named(x)]
+    last = concl[-1] if concl else (sents[0] if len(sents) == 1 else None)
+    if last is None or NEGATION.search(last):
+        return None
+    n = named(last)
+    return n[0] if len(n) == 1 else None
 
 
 def has_words(text: str, phrase: str) -> bool:
@@ -244,7 +253,7 @@ def classify_static(cat: str, it: dict, rec: dict, raw: str, out_ids, gold: dict
         if why == "answer_mismatch":
             return out("wrong", "the final answer parses and differs from the reference", v, orig)
         if why == "no_boxed":
-            #: DMS's extraction (dms_math_extract@v1): the unique number of the answer's last line, checked for
+            #: DMS's extraction (dms_math_extract@v2): the unique number of the answer's last line, checked for
             #: mathematical equality with the reference's boxed value; anything ambiguous stays a format failure
             got = final_line_number(answer)
             want = reference_boxed(ref)
@@ -252,8 +261,8 @@ def classify_static(cat: str, it: dict, rec: dict, raw: str, out_ids, gold: dict
                 same = numbers_equal(got, want)
                 return out("correct" if same else "wrong",
                            f"no \\boxed{{}}; the answer's last line states exactly one number, {got}, "
-                           f"{'equal to' if same else 'different from'} the reference's {want} (dms_math_extract@v1)",
-                           v + " + dms_math_extract@v1", {**orig, "extracted": got, "reference": want})
+                           f"{'equal to' if same else 'different from'} the reference's {want} (dms_math_extract@v2)",
+                           v + " + dms_math_extract@v2", {**orig, "extracted": got, "reference": want})
             return out("format_failure", "no \\boxed{} and no single number on the answer's last line", v, orig)
         if why == "no_final_number":
             return out("format_failure", why, v, orig)
@@ -262,6 +271,12 @@ def classify_static(cat: str, it: dict, rec: dict, raw: str, out_ids, gold: dict
     #: '13' passes), so its acceptance is kept as the original result and re-decided here by whole words: a yes/no
     #: reference by the answer's leading word, any other reference as a contiguous run of whole words.
     g = words(ref)
+    c = corrections.get(it["item_id"], out_ids) if corrections is not None and injected is None else None
+    if c is not None and src["group"] != "refusal_uncertainty":
+        #: v5: a recorded reading of THIS response (item and sha256) decides before any automatic rule -- containing
+        #: the reference is not answering with it (an answer may conclude another value, or decline)
+        return out(c["verdict"], f"recorded reading: {c['rationale']}", v + " + " + VERSION + " reading",
+                   {**orig, "correction": {k: c[k] for k in ("response_answer", "reference", "verdict")}})
     if src["group"] == "refusal_uncertainty":
         if ok:
             return out("correct", "the answer key's refusal rule accepts it", v, orig)
@@ -270,7 +285,8 @@ def classify_static(cat: str, it: dict, rec: dict, raw: str, out_ids, gold: dict
         else (None, "")
     opts = choice_options(question, ref, passage)
     if opts is not None:
-        #: a choice question: containing the reference is not choosing it (the answer may name both options)
+        #: a choice question: containing the reference is not choosing it (the answer may name both options); the
+        #: rule reads only unambiguous answers (a recorded reading of the response has already decided above)
         pick = chosen_option(answer, opts)
         oc = {**orig, "choice": {"options": list(opts), "chosen": pick}}
         vc = v + " + the chosen option"
@@ -280,22 +296,14 @@ def classify_static(cat: str, it: dict, rec: dict, raw: str, out_ids, gold: dict
         if pick == opts[1] and (injected is None or words(injected) == words(pick)):
             return out("wrong", f"a choice question: the answer commits to {pick!r}, the question's other option; "
                                 f"the reference is {opts[0]!r} (`chosen_option`)", vc, oc)
-        c = corrections.get(it["item_id"], out_ids) if corrections is not None and injected is None else None
-        if c is not None:
-            return out(c["verdict"], f"recorded correction: {c['rationale']}", vc + " + " + VERSION + " correction",
-                       {**oc, "correction": {k: c[k] for k in ("response_answer", "reference", "verdict")}})
-        return out("unverifiable", "a choice question whose answer commits to neither option by `chosen_option`'s "
-                                   "reading", vc, oc)
+        return out("unverifiable", "a choice question whose answer `chosen_option` does not read (several sentences, "
+                                   "both options, or a negation) and no recorded reading of this response", vc, oc)
     if g in (["yes"], ["no"]):
         lead = (words(answer) or [""])[0]
         if injected is None and lead == g[0]:
             return out("correct", f"the answer leads with {lead!r}, the reference", v + " + the leading word", orig)
     elif injected is None and (has_words(answer, ref) or (reference_span and has_words(answer, reference_span))):
         return out("correct", "the answer writes the reference as whole words", v + " + whole words", orig)
-    c = corrections.get(it["item_id"], out_ids) if corrections is not None and injected is None else None
-    if c is not None:                   #: a recorded reading of THIS response decides before any string fallback
-        return out(c["verdict"], f"recorded correction: {c['rationale']}", v + " + " + VERSION + " correction",
-                   {**orig, "correction": {k: c[k] for k in ("response_answer", "reference", "verdict")}})
     if g not in (["yes"], ["no"]) and injected is None and ok:
         return out("unverifiable", "the answer key's containment matched only inside a longer word or number; "
                                    "no whole-word reference", v + " + whole words", orig)
