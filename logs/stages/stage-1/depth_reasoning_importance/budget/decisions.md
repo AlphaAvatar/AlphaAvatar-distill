@@ -79,8 +79,8 @@
   teacher unit's own report (`evidence/records/units/teacher.json`) showed the readout invalid:
   - at the decision position (the end of the empty think block) the teacher's top-1 token was `</think>` for 899 of
     1,024 decisions; P(A) + P(B) averaged 0.017; prompt-level accuracy 0.48-0.63, chance;
-  - the 22 decisions at the start of a packed row (no earlier item) began an explanation (`We`, `To`), P(A) + P(B)
-    0.002: this teacher does not put its choice on the first answer token, and a row of answer-less turns teaches it
+  - the 22 decisions at the start of a packed sequence (no earlier item) began an explanation (`We`, `To`), P(A) + P(B)
+    0.002: this teacher does not put its choice on the first answer token, and a packed sequence of answer-less turns teaches it
     to close the think block again.
   The driver was stopped on the pod (SIGTERM; the session wrapper marked RUN_FAILED) during the first gradient sweep,
   which had run 2.5 min at 100% GPU and 16.8 GB of 46 GB (the reverse sweep's memory, as estimated); the launcher
@@ -89,13 +89,13 @@
   位置定义，而不是隐式改变因果注意力协议」): items become complete turns -- the generation prompt, the prefilled answer
   prefix "The correct option is", the correct label (` A` / ` B`, one token each), `.<|im_end|>\n` -- and the decision
   is read at the prefix's last token, whose next token is the item's own label. Data `p1_probes_v2`: the problems are
-  byte-identical to `p1_probes_v1`; only the items and their packing changed (still 22 rows). A registered readout gate
+  byte-identical to `p1_probes_v1`; only the items and their packing changed (still 22 packed sequences). A registered readout gate
   (`design.json :: readout_gate`: per set, mean P(' A') + P(' B') >= 0.8 and top-1 a label >= 0.9) now stops a session
   after the teacher unit, before any gradient. A label-context diagnostic is added to the analysis.
 - Seen before amending: the intact teacher's decision distribution only -- no gradient importance, deletion, scaled
   update or ranking existed. Unchanged: problems, verifiers, orders and passes, the packing rule and seed, the margin,
   the gradient and deletion definitions, the aggregation, ranking, K, bootstrap, comparisons and Taylor check.
-- Risks: an earlier item's correct label is visible to later items of its row (other problems, balanced A/B within
+- Risks: an earlier item's correct label is visible to later items of its packed sequence (other problems, balanced A/B within
   each pass) -- in-context examples of the format and of solved problems; it is the same for the teacher, the gradient
   and every deletion (one frozen materialization), and the diagnostic reports its effect on the A/B preference.
 - Money: the kind's envelope $8.00 - ($0.153 + $0.4856 + $0.181) = $7.1804 left; attempt 4's cap stays $4.00.

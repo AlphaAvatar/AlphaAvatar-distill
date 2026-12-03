@@ -105,7 +105,7 @@ How the gradient compares with the real deletion damage:
     - P(A) + P(B) was 0.019 (the design's and the grant's amendment text say 0.017, an arithmetic slip corrected in
       `budget/decisions.md`);
     - accuracy was at chance;
-    - items at the start of a row began an explanation ("We", "To").
+    - items at the start of a packed sequence began an explanation ("We", "To").
   - The fix, made under the brief's clause 「应修正数据物化或评分位置定义」:
     - items became complete turns with the answer prefix;
     - the problems are byte-identical;
@@ -114,7 +114,7 @@ How the gradient compares with the real deletion damage:
     - measurement: P(' A') + P(' B') = 0.959, label as top-1 = 0.959;
     - validation: 0.965 and 0.965.
   - Nothing of the gradient, the deletions or any ranking existed when the amendment was made.
-  - The cost of the fix: earlier items' correct labels are visible to later items in the same row. They belong to
+  - The cost of the fix: earlier items' correct labels are visible to later items in the same packed sequence. They belong to
     other problems and are balanced A/B. The effect on the teacher's logit(A) − logit(B):
 
     | Set | Mean after an A | Mean after a B | Spearman with the share of A before it |
@@ -292,7 +292,7 @@ measured after the deletion; the intact teacher scores 0.660 (measurement) and 0
 
 **Evidence of measurement limits:**
 
-- **Bf16 backward nondeterminism.** Recomputing one row's gradient changed item-level I_grad by up to 0.47
+- **Bf16 backward nondeterminism.** Recomputing one packed sequence's gradient changed item-level I_grad by up to 0.47
   (measurement) and 0.97 (validation). The median item-level |I_grad| is 1.6. The deletions and the teacher forward
   are bitwise repeatable.
 - **The aggregate effect of that noise was not measured.** It is averaged over 128 problems per type, and the

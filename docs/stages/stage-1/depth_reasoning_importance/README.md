@@ -25,7 +25,7 @@ Only the first of three levels is tested here:
   `m(c) = logit(r+) - logit(r-) = log P(r+|c) - log P(r-|c)`.
 - **Gradient importance.** For block `l` with residual update `Δh_l = h_{l+1} - h_l`:
   `I_grad(c, l) = Σ_t <∂m(c)/∂h_{l+1}(t), Δh_l(t)>`.
-  - `t` runs over every position up to the decision in its packed row.
+  - `t` runs over every position up to the decision in its packed sequence.
   - `h_{l+1}` is the block's **output residual state**. The core test checks this placement against the next block's
     input and the final norm's input.
   - This is the first-order Taylor term of `m(T) - m(T without l)`.

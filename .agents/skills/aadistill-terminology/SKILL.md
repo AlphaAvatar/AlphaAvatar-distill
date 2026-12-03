@@ -36,6 +36,7 @@ supervised tokens, never in packed sequences.
 | in code | say |
 | --- | --- |
 | block, `block_len` | packed sequence (打包序列), sequence length (序列长度) |
+| row, `Row`, `build_rows` (P1 `measure.py`): one 8,192-token packed sequence | packed sequence (打包序列); never 行 / 每行 (corrected 2026-12-03) |
 | `blocks_per_step` | batch size (批大小), sequences per optimizer step |
 | `micro_blocks` | micro-batch; gradient accumulation steps = `blocks_per_step / micro_blocks` |
 | passes | epochs (轮次 / epoch) |
