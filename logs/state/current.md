@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-03 (UTC). `AGENTS.md` is now an index; its clauses live one per file under [`docs/agents/`](../../docs/agents/) (maintainer request; text moved verbatim). P1 (depth reasoning importance) measurement COMPLETE and waiting for review (`docs/stages/stage-1/depth_reasoning_importance/REPORT.md`); nothing running, nothing billing. Earlier the same day: V2-M's closeout finished, `logs/budget/` dissolved into each experiment's `budget/` (index [`budget.md`](../budget.md)), V1-mix's selection completed (no new initialization).
+**Updated:** 2026-12-03 (UTC). `AGENTS.md` is now an index; its four sections live one file each under [`docs/agents/`](../../docs/agents/) (maintainer request; text moved verbatim). P1 (depth reasoning importance) measurement COMPLETE and waiting for review (`docs/stages/stage-1/depth_reasoning_importance/REPORT.md`); nothing running, nothing billing. Earlier the same day: V2-M's closeout finished, `logs/budget/` dissolved into each experiment's `budget/` (index [`budget.md`](../budget.md)), V1-mix's selection completed (no new initialization).
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.

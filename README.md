@@ -52,7 +52,7 @@ Detailed results: the [experiment index](./logs/state/experiment_index.md), the
 
 ## 🤖 Running the agent
 
-This project is developed by autonomous coding agents (e.g. Claude Code, Codex, Cursor). [`AGENTS.md`](./AGENTS.md) and the clause files it indexes under [`docs/agents/`](./docs/agents/) are the single source of truth for agent instructions: read the index, and the clauses it names for the task, before making any change to this repository.
+This project is developed by autonomous coding agents (e.g. Claude Code, Codex, Cursor). [`AGENTS.md`](./AGENTS.md) and the section files it indexes under [`docs/agents/`](./docs/agents/) are the single source of truth for agent instructions: read the index, and the clauses it names for the task, before making any change to this repository.
 
 The first dense-model compression experiment was kicked off with this instruction:
 
@@ -88,7 +88,7 @@ All six trees — scripts, logs, artifacts, configs, data, docs — share one ow
 ```text
 AlphaAvatar-distill/
 ├── AGENTS.md               # agent working contract: the index of its clauses
-├── docs/agents/            # the contract's clauses, one file each (P1-P19, 2.x, 3.x, 4.x)
+├── docs/agents/            # the contract's four sections, one file each
 ├── docs/maintenance/REPO_LAYOUT.md     # where code, configs, logs and artifacts belong
 ├── pyproject.toml          # uv-managed env; CPU torch index by default
 ├── src/aadistill/          # algorithm core — model-agnostic, config-driven
