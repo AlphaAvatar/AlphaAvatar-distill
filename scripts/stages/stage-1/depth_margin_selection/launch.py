@@ -56,7 +56,7 @@ def _design(root: Path) -> dict:
 def generate_conditions(root: Path) -> dict:
     """The frozen request file the generation reads (its manifest's current round), by sha256: setup re-derives it
     from the staged file."""
-    man_p = Path(root) / "data/stages/stage-1/depth_margin_selection/pairs_v2/requests_manifest.json"
+    man_p = Path(root) / "data/stages/stage-1/depth_margin_selection/pairs_v3/requests_manifest.json"
     man = json.loads(man_p.read_text())
     rnd = man["rounds"][str(man["current_round"])]
     got = SE.sha256_file(Path(root) / rnd["path"])
@@ -128,7 +128,7 @@ VARIANT = S.Variant(
             arm="depth_margin_generation", driver="scripts/stages/stage-1/depth_margin_selection/gen_driver.py",
             description="DMS generation: derived positives and injection continuations from the frozen requests",
             teacher=_teacher(), conditions=generate_conditions, completion=generate_completion, relay_need_bytes=0,
-            evidence_bound_gib=1.0, local_assets=("artifacts/stages/stage-1/depth_margin_selection/requests_v1",),
+            evidence_bound_gib=1.0, local_assets=("artifacts/stages/stage-1/depth_margin_selection/requests_v3",),
             disk_gb=120),
         SEL: S.CustomKind(
             arm="depth_margin_selection", driver="scripts/stages/stage-1/depth_margin_selection/driver.py",

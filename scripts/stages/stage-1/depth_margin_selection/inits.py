@@ -4,8 +4,10 @@ off, and reused on a takeover -- never rebuilt over a valid one, never handed to
 The record (``init_record_<arm>.json``) moves through ``BUILT`` (weights saved and hashed, descriptor written before
 any upload) -> ``ON_RELAY`` (the relay put verified by a fresh download) -> ``COMPLETE`` (the handoff pointer
 verified in the relay listing). A takeover (`state`) reuses whatever stage the secured record proves: a COMPLETE
-record is reused as is; an ON_RELAY one retries only the handoff; a BUILT one uploads the files it names (rebuilt
-from the teacher only when they are not on this pod); nothing earlier is trusted. `record_problems` is what the
+record is reused as is; an ON_RELAY one retries only the handoff; a BUILT one is first looked up on the relay
+(`relay_holds`: an upload that finished before the attempt was lost is recovered by its registered prefix and LFS
+hashes, never sent again), then uploaded from this pod's files, and rebuilt from the teacher only when neither
+exists; nothing earlier is trusted. `record_problems` is what the
 training plan's derivation asks of a record (`depth_merge.plan.init_problems` for this experiment's arms).
 """
 from __future__ import annotations
@@ -75,6 +77,43 @@ def put(rec: dict, ckpt: Path, work: Path, run_id: str) -> dict:
     if res.get("verified") is not True or res.get("files_sha256") != want:
         raise DMSError(f"the {rec['arm']} init did not verify on the relay: {str(res)[:300]}")
     return res
+
+
+def relay_holds(rec: dict, *, lister=None) -> dict | None:
+    """The relay record of a BUILT init whose upload finished before the attempt was lost: every file the record
+    names, at its registered prefix (`prefix_of`, from the record's own artifact digest), with the LFS sha256 the
+    record names; None when any is missing or differs. ``lister(paths) -> {path: lfs sha256 or None}`` reads the
+    relay (`relay_lfs`, online, on the pod); a test passes its own."""
+    _root, prefix = prefix_of(rec["arm"], rec)
+    want = {f"init/{n}": x for n, x in rec["checkpoint"]["files_sha256"].items()}
+    got = (lister or relay_lfs)([f"{prefix}/{k}" for k in want])
+    if any(got.get(f"{prefix}/{k}") != x for k, x in want.items()):
+        return None
+    from shared.deployment import MAIN_RELAY
+    return {"relay": MAIN_RELAY, "prefix": prefix, "files_sha256": want,
+            "bytes": {f"init/{n}": int(b) for n, b in rec["checkpoint"]["bytes"].items()}, "verified": True,
+            "verify": "recovered on takeover: every file at its registered prefix carries the recorded LFS sha256",
+            "recovered": True}
+
+
+def relay_lfs(paths: list[str]) -> dict:
+    """path -> LFS sha256 (None for a file that is absent or not LFS), read from the relay in a child process that
+    may go online (the pod's driver runs with HF_HUB_OFFLINE=1)."""
+    import os
+    import subprocess
+    import sys
+    code = ("import json,sys\nfrom huggingface_hub import HfApi\nfrom shared.deployment import MAIN_RELAY\n"
+            "from stages.teacher_parent_initialization import relay as R\n"
+            "ps=json.loads(sys.argv[1]); api=HfApi(token=R._token())\n"
+            "info={i.path: getattr(getattr(i,'lfs',None),'sha256',None) for i in "
+            "api.get_paths_info(MAIN_RELAY, ps, repo_type='model')}\n"
+            "print(json.dumps({p: info.get(p) for p in ps}))")
+    env = {**os.environ, "HF_HUB_OFFLINE": "0"}
+    r = subprocess.run([sys.executable, "-c", code, json.dumps(paths)], capture_output=True, text=True, env=env,
+                       timeout=600)
+    if r.returncode != 0:
+        raise DMSError(f"cannot read the relay: {r.stderr[-400:]}")
+    return json.loads(r.stdout.strip().splitlines()[-1])
 
 
 def hand_off(rec: dict, work: Path, run_id: str) -> dict:

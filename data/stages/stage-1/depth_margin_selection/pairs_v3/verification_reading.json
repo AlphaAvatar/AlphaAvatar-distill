@@ -1,0 +1,108 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.verification_reading/v1",
+ "by": "the agent preparing the experiment, reading each case with its passage (2026-12-03, second preparation round); accepted by the maintainer's brief of 2026-12-03 (third round) with the four corrections to round 1, each bound to its response's sha256",
+ "scope": "every QA positive (squad_v2, hotpot) the verbatim span rule refuses (gold_span_missing): 21 turns",
+ "classes": "correct: the response answers with the reference's content (response_span is where it says it); wrong: the response gives another answer than the passage supports, or declines where the passage answers plainly; unverifiable: neither is clear (left as the verifier left it, no correction)",
+ "changes_from_v1": "pairs_v1/adjudication.json read hotpot-000016|H-N as wrong (it names all four current members: correct), hotpot-000165|H-N as equivalent (it does not give the official name the question asks for: unverifiable), squad_v2-000036|H-N and hotpot-001117|H-N as wrong (the passage answers only indirectly: unverifiable)",
+ "records": {
+  "hotpot-000016|H-N": {
+   "verdict": "correct",
+   "response_span": "Kirk Hammett",
+   "rationale": "names James Hetfield, Lars Ulrich, Kirk Hammett and Robert Trujillo, the reference's four current members; its side claim about another production is unsupported but is not the answer"
+  },
+  "hotpot-000113|H-N": {
+   "verdict": "wrong",
+   "rationale": "names the Castle of Bass Rock; the passage places the lighthouse opposite Tantallon Castle, the reference"
+  },
+  "hotpot-000113|H-T": {
+   "verdict": "wrong",
+   "rationale": "names the castle on the Bass Rock and says the name is not given; the passage names Tantallon Castle, the reference"
+  },
+  "hotpot-000165|H-N": {
+   "verdict": "unverifiable",
+   "rationale": "gives the 2017 Summer Deaflympics (the right event) but not its official name, which the question asks for and the passage states (the 23rd Summer Deaflympics)"
+  },
+  "hotpot-000348|H-N": {
+   "verdict": "wrong",
+   "rationale": "names Invisible Cities, a novel; the short-story collection of the same genre the passage lists is Cosmicomics, the reference"
+  },
+  "hotpot-000385|H-N": {
+   "verdict": "correct",
+   "response_span": "beverages",
+   "rationale": "'beverages' is the reference 'drink'"
+  },
+  "hotpot-000970|H-N": {
+   "verdict": "correct",
+   "response_span": "The Hague, Netherlands",
+   "rationale": "states The Hague, Netherlands, the reference's location; the reference is a longer sentence"
+  },
+  "hotpot-001117|H-N": {
+   "verdict": "unverifiable",
+   "rationale": "declines; the passage places the series in New Jersey but states this character's home only indirectly"
+  },
+  "squad_v2-000036|H-N": {
+   "verdict": "unverifiable",
+   "rationale": "declines; the passage gives 118 million records SOLD as a solo artist, while the question asks how many she RELEASED, so a decline is not plainly wrong"
+  },
+  "squad_v2-000828|H-N": {
+   "verdict": "wrong",
+   "rationale": "gives 1 March (the date the family used); the question asks how the birth is recorded, and the passage says the parish record gives 22 February 1810, the reference"
+  },
+  "squad_v2-001382|H-N": {
+   "verdict": "wrong",
+   "rationale": "names ternary form, the structure of the pieces; the passage says he used his etudes to teach his technique, the reference"
+  },
+  "squad_v2-001589|H-N": {
+   "verdict": "correct",
+   "response_span": "1398 to 1402",
+   "rationale": "'1398 to 1402' is the reference '1398-1402'"
+  },
+  "squad_v2-001864|H-N": {
+   "verdict": "wrong",
+   "rationale": "declines; the passage's first sentence says BMW released the first iPod automobile interface, the reference"
+  },
+  "squad_v2-008735|H-N": {
+   "verdict": "correct",
+   "response_span": "from 1581 until 1795",
+   "rationale": "'from 1581 until 1795' is the reference's period; the reference adds the reason"
+  },
+  "squad_v2-009090|H-T": {
+   "verdict": "wrong",
+   "rationale": "declines; the passage lists eukaryotes as plants, animals, fungi and protists, the reference"
+  },
+  "squad_v2-009219|H-N": {
+   "verdict": "wrong",
+   "rationale": "names World War I, which the passage describes as the earlier involvement; the other European war it names is the Second World War, the reference"
+  },
+  "squad_v2-009968|H-N": {
+   "verdict": "correct",
+   "response_span": "daylight",
+   "rationale": "daylight captured through windows and skylights is daylighting, the reference"
+  },
+  "squad_v2-015913|H-N": {
+   "verdict": "correct",
+   "response_span": "three",
+   "rationale": "'three' is the reference '3'"
+  },
+  "squad_v2-017050|H-N": {
+   "verdict": "correct",
+   "response_span": "Spanish linguists",
+   "rationale": "'Spanish linguists' is the reference 'Spanish ones'"
+  },
+  "squad_v2-017158|H-N": {
+   "verdict": "correct",
+   "response_span": "archaisms",
+   "rationale": "'as archaisms' is the reference 'as an archaism'"
+  },
+  "squad_v2-017671|H-N": {
+   "verdict": "correct",
+   "response_span": "a director",
+   "rationale": "'a director' is the reference 'Directors'"
+  }
+ },
+ "history": [
+  "pairs_v1/adjudication.json (round 1: 10 equivalent, 11 wrong)",
+  "pairs_v2/verification_reading.json (round 2: 10 correct, 8 wrong, 3 unverifiable; four changes from round 1)",
+  "pairs_v3: the round-2 reading unchanged, accepted"
+ ]
+}

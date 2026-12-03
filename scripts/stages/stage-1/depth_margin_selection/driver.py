@@ -185,9 +185,16 @@ def init_for(arm, search, out, work, model, adapter, trec, run_id, status) -> di
         I.write(p, rec)                                          #: the descriptor before the risky step
         status.mark(f"INIT_BUILT_{arm}")
     elif st == "built" and not I.local_matches(rec, ckpt):
-        I.build(adapter, model, search["kept"], ckpt, seed=int(design()["selection"]["init_seed"]))
-        if not I.local_matches(rec, ckpt):
-            raise DMSError(f"{arm}: the rebuilt init is not the recorded one")
+        held = I.relay_holds(rec)                         #: an upload that finished before the attempt was lost
+        if held is not None:
+            rec["relay"]["init"] = held
+            rec["status"] = "ON_RELAY"
+            I.write(p, rec)
+            status.mark(f"INIT_RECOVERED_ON_RELAY_{arm}")
+        else:
+            I.build(adapter, model, search["kept"], ckpt, seed=int(design()["selection"]["init_seed"]))
+            if not I.local_matches(rec, ckpt):
+                raise DMSError(f"{arm}: the rebuilt init is not the recorded one")
     if rec["status"] == "BUILT":
         rec["relay"]["init"] = I.put(rec, ckpt, Path(work), run_id)
         rec["status"] = "ON_RELAY"

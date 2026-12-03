@@ -29,7 +29,7 @@ from stages.depth_margin_selection.common import REPO, DMSError, canonical, sha2
 CONTRACT = REPO / "data/stages/stage-1/depth_margin_selection/data_contract.json"
 SCHEMA = "aadistill.stage1.depth_margin_selection.data_contract/v1"
 MECHANISMS = ("original_wrong", "answer_span", "tool_argument", "request_value", "evidence_value", "evidence_entity",
-              "request_entity", "injection_continuation", "forced_call", "after_derived_positive")
+              "injection_continuation", "forced_call", "after_derived_positive")
 CONTRASTS = ("process", "answer_after_reasoning", "terminal_answer", "answer_substitution", "tool_decision",
              "evidence_report", "unneeded_call", "independent_responses")
 

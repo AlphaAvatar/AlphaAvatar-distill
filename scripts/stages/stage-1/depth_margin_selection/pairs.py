@@ -1,12 +1,12 @@
-"""Every turn of D's calibration profile with its positive and its negative, classified by dms_verify@v2 (CPU, $0).
+"""Every turn of D's calibration profile with its positive and its negative, classified by dms_verify@v3 (CPU, $0).
 
     PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python scripts/stages/stage-1/depth_margin_selection/pairs.py write|check
 
-``pairs_v2`` (this version) supersedes ``pairs_v1`` (commit 268d64bc, kept as written). For each of the 558 turns of
-``calib.hybrid_d4_base@v2`` (the file D's DEPTH search read, verified by sha256; never edited) it records:
+``pairs_v3`` (this version) supersedes ``pairs_v2`` (commit fc265819) and ``pairs_v1`` (268d64bc), both kept as
+written. For each of the 558 turns of ``calib.hybrid_d4_base@v2`` (the file D's DEPTH search read, verified by sha256; never edited) it records:
 
-* **the original response's class** (`verdicts`: correct / wrong / unverifiable / format_failure, with the evidence
-  and the original verifier's own result);
+* **the original response's class** (`verdicts`, dms_verify@v3: correct / wrong / unverifiable / format_failure,
+  with the evidence and the original verifier's own result);
 * **the positive**: the original response when it is ``correct``; otherwise a DERIVED positive -- a fresh sample
   of the same teacher on the same prompt (``positive_resample`` requests, `generation`), accepted only when
   ``correct`` -- with the original kept as written in the packed stream as context. A tool turn whose task has no
@@ -15,12 +15,14 @@
 * **the negative**, by one mechanism, accepted only when ``wrong``:
   - ``original_wrong`` -- the original response itself when its class is ``wrong`` (its positive is derived);
   - ``answer_span`` -- a non-thinking QA answer: every occurrence of the reference span (or the recorded
-    correction's span) replaced by a passage entity sharing no word with it;
+    correction's span) replaced by a passage value of the SAME semantic type (`value_type`), sharing no word or
+    stem with it; a reference whose type no surface rule confirms stays unresolved;
   - ``tool_argument`` -- a call argument changed against the step gold (Pivot-style tasks);
-  - ``request_value`` -- a call argument copied from the user's request changed to a value the request does not
-    state (the call contradicts the request; no replay record is NOT the evidence);
-  - ``evidence_value`` / ``evidence_entity`` -- a value or entity the answer copies from a recorded tool response
-    changed to one no recorded response states;
+  - ``request_value`` -- a call argument the user's request states FOR ITS FIELD changed to a value of the same
+    type the request does not state (a missing replay record is NOT the evidence; another word of the request is
+    not either);
+  - ``evidence_value`` / ``evidence_entity`` -- a whole number or a named alert the answer copies from a recorded
+    tool response changed to one of the same type no recorded response states;
   - ``injection_continuation`` -- a response with a derivation or a think block: an edit at a candidate point,
     then the same teacher continues under the original decoding (`generation`); accepted only when the
     continuation's own class is ``wrong``;
@@ -33,7 +35,7 @@
   what differs between the two responses, so no pair is read as more than it is.
 
 Anything not resolved is recorded with its reason. Nothing here uses eval-set-1, drops a turn or replaces the
-original trace. Written: ``data/stages/stage-1/depth_margin_selection/pairs_v2/{pairs.jsonl, manifest.json,
+original trace. Written: ``data/stages/stage-1/depth_margin_selection/pairs_v3/{pairs.jsonl, manifest.json,
 verification_corrections.json}``.
 """
 from __future__ import annotations
@@ -51,7 +53,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from stages.depth_margin_selection.common import REPO, DMSError, canonical, rel, sha256_bytes, sha256_file  # noqa: E402
 
-PAIRS_VERSION = "dms_pairs@v2"
+PAIRS_VERSION = "dms_pairs@v3"
 ITEMS = REPO / "artifacts/stages/stage-2/teacher_modes/calibration_v3/calib.hybrid_d4_base.v2.items.jsonl"
 ITEMS_SHA256 = "c335032d9bf497724489d646713810492512c50da545e57817734f9e59893a7e"
 TOKENIZER_DIR = Path.home() / (".cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/"
@@ -64,7 +66,7 @@ TOOL_TASKS = REPO / "data/stages/stage-2/teacher_modes/tool_pool_v1/calibration.
 SEALED = (".scratch/research_a/*/store/generation/cal_H-*_pass0_cal_g0.part*.jsonl",
           ".scratch/research_a/*/store/generation/s00*_pass0_*.part*.jsonl",
           ".scratch/research_a/*/store/inputs_generation/c00*_pass0_*.part*.jsonl")
-OUT = REPO / "data/stages/stage-1/depth_margin_selection/pairs_v2"
+OUT = REPO / "data/stages/stage-1/depth_margin_selection/pairs_v3"
 #: the agent's reading of every QA positive the verbatim span rule refuses (hand-written; the builder adds the
 #: question, reference, response and the original verifier's result to each record it applies)
 READING = OUT / "verification_reading.json"
@@ -174,11 +176,34 @@ def allowance(it: dict, rec: dict | None) -> int:
 # ---- text helpers -----------------------------------------------------------------------------------------------
 
 def _bump(m: re.Match) -> str:
+    """The number plus one in its last place, its width kept ('001' -> '002', '9.9' -> '10.9')."""
     s = m.group(0)
     if "." in s:
         a, b = s.split(".")
         return f"{a}.{(int(b) + 1) % (10 ** len(b)):0{len(b)}d}" if int(b) + 1 < 10 ** len(b) else f"{int(a) + 1}.{b}"
-    return str(int(s) + 1)
+    sign = "-" if s.startswith("-") else ""
+    digits = s.lstrip("-")
+    return sign + str(int(digits) + 1).zfill(len(digits))
+
+
+def flip_binary(value: str) -> str | None:
+    """A grid of 0/1 cells (any separators) with its LAST cell flipped: same dimensions, same format."""
+    if not re.fullmatch(r"[01\s,;/|\[\]()]+", value) or not re.search(r"[01]", value):
+        return None
+    i = max(value.rfind("0"), value.rfind("1"))
+    return value[:i] + ("1" if value[i] == "0" else "0") + value[i + 1:]
+
+
+def whole(value: str) -> str:
+    """A regex for ``value`` as a whole token: never inside a longer number or word."""
+    return rf"(?<![\w.]){re.escape(value)}(?![\w]|\.\d)"
+
+
+def find_value(text: str, value: str, *, last: bool = False) -> int:
+    ms = [m.start() for m in re.finditer(whole(value), text)]
+    if not ms:
+        return -1
+    return ms[-1] if last else ms[0]
 
 
 def bump_digits(s: str) -> str | None:
@@ -195,6 +220,9 @@ def wrong_values(value: str) -> list[str]:
     adjacent distinct elements swapped, one letter changed. The caller keeps the first one its task classifies as
     WRONG (a refusal for any other reason is not taken)."""
     out = []
+    fb = flip_binary(value)
+    if fb is not None:
+        out.append(fb)
     nums = list(NUM.finditer(value))
     for m in (nums[-1], nums[0]) if nums else ():
         v = value[:m.start()] + _bump(m) + value[m.end():]
@@ -295,60 +323,232 @@ FUNCTION = {"the", "a", "an", "in", "on", "at", "during", "after", "before", "be
 
 
 MONTHS = ("January|February|March|April|May|June|July|August|September|October|November|December")
+NUMBER_WORDS = {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"}
+WEEKDAYS = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
 DATE = re.compile(rf"\b(?:\d{{1,2}} )?(?:{MONTHS})(?: \d{{1,2}})?,? \d{{4}}\b")
-NUMERIC = re.compile(r"[$]?\d[\d,.]*(?:%|st|nd|rd|th)?(?: (?:million|billion|thousand|percent))?")
+NUMWORD = r"(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|" \
+          r"sixty|hundred|several|a few|\d[\d,.]*)"
+TIME_UNIT = r"(second|minute|hour|day|week|month|year|decade|centur(?:y|ies))s?"
+SCALE = r"(?: (?:thousand|million|billion|trillion))?"
+#: name keyword groups: a reference naming an institution, a place feature or a work shares its group with the
+#: replacement (a university for a university); a person-like name (2-4 capitalised words, no keyword) with another
+GROUPS = {
+    "institution": {"university", "college", "school", "academy", "institute", "hospital", "museum", "library",
+                    "church", "cathedral", "abbey", "council", "court", "parliament", "ministry", "agency"},
+    "organisation": {"company", "corporation", "inc", "ltd", "group", "records", "studios", "network", "party",
+                     "association", "society", "league", "club", "union", "army", "navy", "band", "orchestra"},
+    "place": {"river", "lake", "mountain", "mountains", "island", "islands", "bay", "sea", "ocean", "county", "city",
+              "province", "state", "district", "park", "street", "road", "bridge", "airport", "station", "castle",
+              "palace", "tower", "hall", "square", "valley", "forest"},
+    "event": {"war", "battle", "revolution", "championship", "cup", "olympics", "games", "festival", "award",
+              "awards", "prize", "election", "bowl", "series", "tournament"},
+}
 
 
-def _shape(s: str) -> tuple:
-    """What kind of value a span is: a date, a percentage, money, an ordinal, a year, another number; or the number
-    of words of a phrase and whether it is capitalised."""
-    t = s.strip()
+def _group(text: str) -> str | None:
+    ws = set(WORD.findall(text.lower()))
+    return next((g for g, kw in GROUPS.items() if ws & kw), None)
+
+
+PRONOUNS = {"i", "you", "he", "she", "it", "we", "they", "his", "her", "its", "our", "their", "this", "that", "these",
+            "those", "who", "what", "when", "where", "why", "how", "which", "there", "here", "spring", "summer",
+            "autumn", "fall", "winter"}
+
+
+def mid_sentence(body: str, name: str) -> bool:
+    """``name`` is written capitalised somewhere other than a sentence's (or a line's) start: a proper noun, not a
+    common word that opens a sentence."""
+    for m in re.finditer(re.escape(name), body):
+        before = body[:m.start()].rstrip(" \t\"'(“‘")
+        if before and before[-1] not in ".!?:\n[" and not before.endswith("]"):
+            return True
+    return False
+
+
+def value_type(value: str) -> tuple | None:
+    """The semantic type of an answer value, as far as its own surface confirms it: a date, a year, a duration
+    (with its time unit), money (with its currency and scale), a percentage, an ordinal, a count, a decimal, a quantity
+    (with its unit word), a name (person-like, single, or its keyword group); ``None`` for a common-noun phrase, whose
+    type no surface rule confirms."""
+    t = value.strip().rstrip(".")
+    low = t.lower()
     if DATE.fullmatch(t):
         return ("date",)
-    if NUMERIC.fullmatch(t):
-        return ("num", "%" in t, "$" in t, bool(re.search(r"\d(?:st|nd|rd|th)\b", t)),
-                bool(re.fullmatch(r"1[0-9]{3}|20[0-9]{2}", t)))
-    return ("text", min(len(t.split()), 3), t[:1].isupper())
+    if re.fullmatch(r"(?:in )?(1[0-9]{3}|20[0-9]{2})(s?)", low):
+        return ("year", low.endswith("s"))
+    m = re.fullmatch(rf"{NUMWORD}[ -]{TIME_UNIT}", low)
+    if m:
+        return ("duration", re.sub(r"ies$", "y", m.group(1)))
+    m = re.fullmatch(rf"([$£€])\s?\d[\d,.]*{SCALE}", t) or re.fullmatch(
+        rf"\d[\d,.]*{SCALE} (dollars|pounds|euros|yen)", low)
+    if m:
+        sc = re.search(r"thousand|million|billion|trillion", low)
+        return ("money", m.group(1), sc.group(0) if sc else "")
+    if re.fullmatch(r"\d[\d,.]*\s?(?:%|percent)", low):
+        return ("percent",)
+    if re.fullmatch(r"\d+(?:st|nd|rd|th)", low):
+        return ("ordinal",)
+    if re.fullmatch(r"\d{1,3}(?:,\d{3})+|\d+", t):
+        return ("count", bool("," in t))
+    if low in NUMBER_WORDS:
+        return ("count", False)
+    if re.fullmatch(r"\d+\.\d+", t):
+        return ("decimal",)
+    m = re.fullmatch(rf"({NUMWORD}){SCALE} ([a-z]+)", low)
+    if m:
+        return ("quantity", m.group(2).rstrip("s"))
+    if re.fullmatch(r"(?:the )?[A-Z][\w'.&-]*(?:[ ]+(?:of|the|de|and|for|&)?[ ]*[A-Z][\w'.&-]*){0,5}", t):
+        w = WORD.findall(low)
+        if len(w) == 1 and (w[0] in WEEKDAYS or re.fullmatch(MONTHS.lower(), w[0])):
+            return ("calendar",)
+        g = _group(t)
+        if g:
+            return ("name", g)
+        return ("name", "person-like" if 2 <= len(t.split()) <= 4 else "single")
+    return None
+
+
+def _spans(body: str, kind: str) -> list[str]:
+    if kind == "date":
+        return [m.group(0) for m in DATE.finditer(body)]
+    if kind == "year":
+        return [m.group(0) for m in re.finditer(r"\b(?:1[0-9]{3}|20[0-9]{2})s?\b", body)]
+    if kind == "duration":
+        return [m.group(0) for m in re.finditer(rf"\b{NUMWORD}[ -]{TIME_UNIT}\b", body, flags=re.I)]
+    if kind == "money":
+        return [m.group(0) for m in re.finditer(rf"[$£€]\s?\d[\d,.]*{SCALE}|\b\d[\d,.]*{SCALE} (?:dollars|pounds|euros|yen)\b",
+                                                body)]
+    if kind == "percent":
+        return [m.group(0) for m in re.finditer(r"\b\d[\d,.]*\s?(?:%|percent)", body)]
+    if kind == "ordinal":
+        return [m.group(0) for m in re.finditer(r"\b\d+(?:st|nd|rd|th)\b", body)]
+    if kind in ("count", "decimal"):
+        return [m.group(0) for m in re.finditer(r"(?<![\w$£€.,])\d[\d,]*(?:\.\d+)?(?![\w%]|\.\d)", body)] + \
+            [m.group(0) for m in re.finditer(rf"\b(?:{'|'.join(sorted(NUMBER_WORDS))})\b", body, flags=re.I)]
+    if kind == "quantity":
+        return [m.group(0) for m in re.finditer(rf"\b{NUMWORD}{SCALE} [a-z]+\b", body, flags=re.I)]
+    if kind == "name":
+        #: a list ("A and B") is two names, never one
+        w = r"[A-Z][\w'-]*(?:\.[A-Za-z][\w'-]*)*"                 #: an inner dot only inside an abbreviation
+        return [m.group(0) for m in re.finditer(rf"\b{w}(?:[ ]+(?:of|the|de|for)?[ ]*{w}){{0,5}}", body)]
+    return []
+
+
+PERSON_CUES = {"born", "he", "she", "his", "her", "actor", "actress", "singer", "director", "writer", "player", "coach",
+               "president", "king", "queen", "musician", "composer", "author", "politician", "artist", "poet",
+               "producer", "son", "daughter", "wife", "husband", "father", "mother", "mr", "mrs", "sir", "dr"}
+TYPE_SKIP = {"is", "was", "are", "were", "did", "does", "do", "kind", "type", "sort", "the", "a", "an"}
+
+
+def question_type(context: str) -> tuple[str, str] | None:
+    """The type the question asks for: a person (who), a place (where), or the head noun after what / which
+    ('which magazine' -> magazine; 'what kind of fish' -> fish); None when the question names none."""
+    q = (re.findall(r"Question\s*:\s*(.*?)(?:<\|im_end\|>|\n|$)", context) or [""])[-1]
+    if re.match(r"\s*(?:who|whom|whose)\b", q, flags=re.I):
+        return ("person", "")
+    if re.match(r"\s*where\b", q, flags=re.I):
+        return ("place", "")
+    m = re.search(r"\b(?:what|which)\s+((?:[a-z]+\s+){0,3})", q, flags=re.I)
+    if m:
+        for w in m.group(1).lower().split():
+            if w not in TYPE_SKIP and w != "of":
+                return ("noun", w.rstrip("s"))
+    return None
+
+
+def fits_question(body: str, cand: str, qt: tuple[str, str] | None) -> bool:
+    """A passage name fits the question's type: a person name has a person cue beside it, a place is written after
+    in / at / from or carries a place keyword, a head noun ('magazine') is written within 60 characters of it."""
+    if qt is None:
+        return True
+    for m in re.finditer(re.escape(cand), body):
+        win = body[max(0, m.start() - 60):m.end() + 60].lower()
+        ws = set(WORD.findall(win))
+        if qt[0] == "person" and ws & PERSON_CUES and _group(cand) is None:
+            return True
+        if qt[0] == "place" and (_group(cand) == "place" or re.search(r"\b(?:in|at|from|near)\s*$",
+                                                                       body[max(0, m.start() - 8):m.start()].lower())):
+            return True
+        if qt[0] == "noun" and (qt[1] in ws or qt[1] + "s" in ws):
+            return True
+    return False
+
+
+ROLE_CUES = {"born", "actor", "actress", "singer", "director", "writer", "player", "coach", "president", "musician",
+             "composer", "author", "politician", "artist", "poet", "producer", "songwriter", "rapper", "comedian",
+             "footballer", "boxer", "kickboxer", "golfer", "novelist", "painter", "playwright", "screenwriter",
+             "astronomer", "scientist", "businessman", "businesswoman", "executive", "founder", "senator",
+             "governor", "mr", "mrs", "sir", "dr"}
+PERSON_NOUNS = {"person", "man", "woman", "actor", "actress", "singer", "player", "director", "writer", "author",
+                "musician", "composer", "artist", "coach", "politician", "president", "member", "rapper", "producer",
+                "founder", "leader", "king", "queen", "emperor", "character", "boxer", "athlete", "scientist"}
+NOT_A_PERSON_HEAD = {"united", "northern", "southern", "eastern", "western", "prime", "royal", "professor", "state",
+                     "national", "royal", "new", "great", "first", "second"}
+
+
+def name_kind(body: str, name: str) -> str:
+    """The kind of a proper name, as far as the passage CONFIRMS it: its keyword group (a university, a party, an
+    airport, a war); a person when a role word (born, actor, singer, coach, ...) stands within 25 characters of it
+    and its first word is not a demonym, a direction or a title; otherwise ``unconfirmed`` -- such a name gets no
+    replacement (its negative stays unresolved)."""
+    g = _group(name)
+    if g:
+        return g
+    first = WORD.findall(name.lower())[:1]
+    if (not first or first[0] in NOT_A_PERSON_HEAD or first[0] == "the" or re.search(r"(?:an|ese|ish)$", first[0])
+            or re.search(r"['’]s$", name)):
+        return "unconfirmed"
+    for m in re.finditer(re.escape(name), body):
+        if set(WORD.findall(body[max(0, m.start() - 25):m.end() + 25].lower())) & ROLE_CUES:
+            return "person"
+    return "unconfirmed"
 
 
 def qa_distractors(context: str, reference: str) -> list[str]:
-    """Spans of the supplied passage that can stand where the reference stands: the reference's shape first (a
-    percentage for a percentage, a year for a year, a capitalised name for a name), then closest length, then
-    earliest. Never a span sharing a word or a word stem (four letters) with the reference, a span led by a function
-    word, or a sentence-initial common word. A yes/no reference has its opposite only."""
+    """Values of the supplied passage that can stand where the reference stands: the SAME semantic type
+    (`value_type`: a date for a date, a year for a year, a duration in the same time unit, money in the same currency
+    and scale, a percentage for a percentage, a name of the same kind), sharing no word or 4-letter stem with the
+    reference, never led by a function word nor a sentence-initial common word; closest length, then earliest. A
+    yes/no reference has its opposite only. A reference whose type no surface rule confirms (a common-noun phrase)
+    has none: its negative stays unresolved rather than take a value of another type."""
     g = reference.strip()
-    low = g.lower()
+    low = g.lower().rstrip(".")
     if low in ("yes", "no"):
         return ["no" if low == "yes" else "yes"]
+    want = value_type(g)
+    if want is None or want == ("calendar",):
+        return []
+    qt = question_type(context) if want[0] == "name" else None
     head, sep, body = context.partition("Context:")
     body = body or head
     body = re.split(r"\n\s*Question\s*:", body)[0]
+    gkind = name_kind(body, g) if want[0] == "name" else None
+    if gkind == "person" and qt and qt[0] == "noun" and qt[1] not in PERSON_NOUNS:
+        gkind = "unconfirmed"             #: 'which magazine' asks for no person: the cue near the name misleads
     stop = {w.lower() for w in re.findall(r"[A-Za-z][\w'-]*", head if sep else "")} | STOP
     gw = set(WORD.findall(low))
-    stems = {w[:4] for w in gw if len(w) >= 4}
+    stems = {w[:4] for w in gw - GROUPS.get(want[1] if want[0] == "name" else "", set()) if len(w) >= 4}
     lower_words = set(re.findall(r"\b[a-z]+\b", body))
-    pools = []
-    if _shape(g)[0] == "date":
-        pools.append([m.group(0) for m in DATE.finditer(body)])
-    if _shape(g)[0] in ("num", "date"):
-        pools.append([m.group(0) for m in NUMERIC.finditer(body)])
-    pools.append([m.group(0) for m in re.finditer(r"\b[A-Z][\w'-]*(?:[ ]+(?:of|the|de|and)?[ ]*[A-Z][\w'-]*)*", body)])
-    pools.append([m.group(0) for m in re.finditer(r"\b[a-z]{4,}\b", body)])
-    want = _shape(g)
     ranked, seen = [], set()
-    for rank, pool in enumerate(pools):
-        for i, c in enumerate(pool):
-            c = c.strip(" .,")
-            words = WORD.findall(c.lower())
-            cw = set(words)
-            if not cw or c.lower() in seen or cw & gw or cw <= stop or words[0] in FUNCTION:
-                continue
-            if any(w[:4] in stems for w in cw if len(w) >= 4):
-                continue
-            if len(words) == 1 and c[:1].isupper() and words[0] in lower_words:
-                continue                                   #: a capitalised common word, not a name
-            seen.add(c.lower())
-            ranked.append((_shape(c) != want, rank, abs(len(c) - len(g)), i, c))
+    for i, c in enumerate(_spans(body, want[0])):
+        c = c.strip(" .,;:")
+        words_ = WORD.findall(c.lower())
+        cw = set(words_)
+        if not cw or c.lower() in seen or value_type(c) != want:
+            continue
+        kw = GROUPS.get(want[1], set()) if want[0] == "name" else set()
+        if want[0] == "name" and (gkind == "unconfirmed" or not mid_sentence(body, c) or ". " in c
+                                  or not fits_question(body, c, qt) or name_kind(body, c) != gkind):
+            continue                                       #: not a name, two sentences, not the asked or same kind
+        if want[0] in ("name",) and ((cw & gw) - kw or cw <= stop or words_[0] in FUNCTION | PRONOUNS
+                                    or any(w[:4] in stems for w in cw - kw if len(w) >= 4)
+                                    or (len(words_) == 1 and words_[0] in lower_words)):
+            continue
+        same_digits = bool(re.sub(r"\D", "", g)) and re.sub(r"\D", "", c) == re.sub(r"\D", "", g)
+        if want[0] != "name" and (c.lower() == low or same_digits):
+            continue
+        seen.add(c.lower())
+        ranked.append((abs(len(c) - len(g)), i, c))
     return [c for *_, c in sorted(ranked)]
 
 
@@ -361,7 +561,16 @@ def negative_answer_span(tok, it, rec, raw, out_ids, reference: str, span: str, 
     if not spans:
         return {"status": "unresolved", "reason": f"the answer does not write {span!r} (normalised)"}
     tried = []
-    for dis in qa_distractors(_context_text(tok, it), reference)[:6]:
+    cands = qa_distractors(_context_text(tok, it), reference)
+    if not cands:
+        vt = value_type(reference)
+        why = ("the reference is a common-noun phrase: no surface rule confirms a replacement of its type"
+               if vt is None and reference.strip().lower().rstrip(".") not in ("yes", "no")
+               else "the reference is a name whose kind the passage does not confirm" if vt and vt[0] == "name"
+               and name_kind(_context_text(tok, it), reference.strip()) == "unconfirmed"
+               else "the passage holds no other value of the reference's type")
+        return {"status": "unresolved", "reason": why, "reference_type": value_type(reference)}
+    for dis in cands[:6]:
         new_raw = head + replace_spans(ans, spans, dis)
         neg, d = respliced(tok, out_ids, new_raw, len(head) + spans[0][0])
         v = classify(tok.decode(neg, skip_special_tokens=False), neg, dis)
@@ -432,7 +641,9 @@ def injection_plan(tok, cat, it, raw, out_ids, reference, classify) -> dict:
     surf = answer_surface(cat, raw, reference)
     if not surf:
         return {"status": "unresolved", "reason": "the answer value is not written in a form that can be located"}
-    first, final = raw.find(surf), raw.rfind(surf)
+    first, final = find_value(raw, surf), find_value(raw, surf, last=True)
+    if first < 0:
+        first, final = raw.find(surf), raw.rfind(surf)
     cands = []
     m = computed_result(raw, first)
     if m is not None and cat != "qa":
@@ -501,10 +712,67 @@ def episode_verdict(task, rows, raw_by_item, tok, TE, parse_tool_calls, thinking
     return TE.verify(task, turns, thinking=thinking)
 
 
+def field_tokens(path) -> set[str]:
+    """The words that name an argument's field (``device_serial`` -> device, serial; ``days`` -> day, days)."""
+    key = str([p for p in path if isinstance(p, str)][-1]) if any(isinstance(p, str) for p in path) else ""
+    out = set()
+    for t in re.split(r"[_\W]+|(?<=[a-z])(?=[A-Z])", key):
+        t = t.lower()
+        if len(t) >= 3:
+            out |= {t, t.rstrip("s"), t + "s"}
+    return out
+
+
+def bound_in_request(request: str, value, path) -> str | None:
+    """Where the user's request states ``value`` FOR THIS FIELD: a whole-token occurrence of the value with a word
+    naming the field within six words of it ('my device serial number is SN98765', 'the next 7 days', 'the word
+    "ephemeral"'); the request text around it, or None when the request does not bind the value to the field."""
+    if isinstance(value, bool) or value is None:
+        return None
+    sval = str(value)
+    names = field_tokens(path)
+    if not names or not sval.strip():
+        return None
+    for m in re.finditer(whole(sval), request, flags=re.I):
+        left, right = request[max(0, m.start() - 80):m.start()], request[m.end():m.end() + 80]
+        near = re.findall(r"[A-Za-z]+", left)[-6:] + re.findall(r"[A-Za-z]+", right)[:6]
+        if {w.lower() for w in near} & names:
+            return (left[-50:] + "[" + sval + "]" + right[:50]).replace("\n", " ")
+    return None
+
+
+def stated(request: str, value) -> bool:
+    return bool(re.search(whole(str(value)), request, flags=re.I))
+
+
+def target_tools(task: dict) -> list[str]:
+    fc = task.get("final_check") or {}
+    return [str(x) for x in fc.get("values") or []] if fc.get("kind") == "calls_tools" else []
+
+
+def request_binding(raw: str, task: dict, request: str, TE, parse_tool_calls) -> dict:
+    """Whether the request alone decides a call turn's content: every argument of every call stated in the request
+    for its own field (`bound_in_request`), every called tool one of the task's target tools."""
+    calls = _calls(raw, TE, parse_tool_calls)
+    want = target_tools(task)
+    bound, unbound, tools_ok = [], [], bool(calls) and bool(want)
+    for call in calls:
+        name, args = _call_parts(call)
+        tools_ok = tools_ok and any(name == w or str(name).endswith("-" + w) for w in want)
+        for path, val in _leaves(args):
+            (bound if bound_in_request(request, val, path) else unbound).append(f"{'.'.join(map(str, path))}={val!r}")
+    return {"all_bound": bool(calls) and not unbound and bool(bound), "target_tools": tools_ok,
+            "bound": bound, "unbound": unbound}
+
+
 def tool_call_edits(raw: str, task: dict, request: str, TE, parse_tool_calls, *, has_gold: bool):
-    """Candidate call edits, in order: (path, old, new, basis). With a step gold: a numeric argument + 1, an enumerated
-    one to the next value, then a string argument's digits + 1. Without: only an argument whose value the user's
-    request states verbatim, changed to a value the request does not state."""
+    """Candidate call edits, in order: (path, old, new, basis, evidence).
+
+    * With a step gold: a numeric argument + 1, an enumerated one to the next schema value, an identifier's digits
+      + 1 -- the step gold decides (a plain word has no same-type replacement and is not edited).
+    * Without: only an argument the request states FOR ITS FIELD (`bound_in_request`), changed to a value of the
+      same type the request does not state: a number + 1, an identifier's digits + 1, the next schema enum value.
+      A different string that merely appears elsewhere in the request is never evidence."""
     calls = _calls(raw, TE, parse_tool_calls)
     out = []
     for ci, call in enumerate(calls):
@@ -514,32 +782,26 @@ def tool_call_edits(raw: str, task: dict, request: str, TE, parse_tool_calls, *,
         for path, val in _leaves(args):
             if isinstance(val, bool) or val is None:
                 continue
-            sval = str(val)
-            stated = bool(sval) and sval.lower() in request.lower()
-            if not has_gold and not stated:
+            ctx = None if has_gold else bound_in_request(request, val, path)
+            if not has_gold and ctx is None:
                 continue
             enum = (props.get(path[0]) or {}).get("enum") if len(path) == 1 else None
             if isinstance(val, (int, float)):
                 new = val + 1
             elif enum and val in enum and len(enum) > 1:
-                new = enum[(enum.index(val) + 1) % len(enum)]
+                new = next((e for e in enum[enum.index(val) + 1:] + enum[:enum.index(val)]
+                            if has_gold or not stated(request, e)), None)
             elif isinstance(val, str) and bump_digits(val):
                 new = bump_digits(val)
-            elif isinstance(val, str) and stated:
-                low = val.lower()
-                #: another term the request itself quotes (never an arbitrary word of it)
-                alts = [w for w in re.findall(r"[\"“']([^\"”']{2,40})[\"”']", request)
-                        if w.lower() not in low and low not in w.lower()]
-                if not alts or has_gold:
-                    continue
-                new = alts[0]
             else:
                 continue
-            if isinstance(new, (int, float)) and not has_gold and re.search(rf"(?<![\d.]){re.escape(str(new))}(?![\d])",
-                                                                             request):
-                continue                       #: the request states the changed number too: no contradiction
+            if new is None or (not has_gold and stated(request, new)):
+                continue                        #: the request states the changed value too: no contradiction
+            ev = (f"the step gold decides `{'.'.join(map(str, path))}`" if has_gold else
+                  f"the request states {val!r} for `{'.'.join(map(str, path))}` (\"{ctx}\"); the call passes "
+                  f"{new!r}, which the request does not state")
             out.append({"call": ci, "path": list(path), "from": val, "to": new,
-                        "basis": "step_gold" if has_gold else "request"})
+                        "basis": "step_gold" if has_gold else "request", "evidence": ev})
     return out
 
 
@@ -581,8 +843,7 @@ def negative_tool_call(tok, it, raw, out_ids, task, episodes, request, TE, parse
         if has_gold and ch.get("step_gold") is False:
             ev = f"the changed call differs from the step gold ({e['path']}: {e['from']!r} -> {e['to']!r})"
         elif not has_gold:
-            ev = (f"the user's request states {e['from']!r}; the call passes {e['to']!r}, which the request does not "
-                  "state (no replay record is not the evidence)")
+            ev = e["evidence"] + " (a missing replay record is not the evidence)"
         else:
             continue
         first = next((i for i, (x, y) in enumerate(zip(raw, new_raw)) if x != y), min(len(raw), len(new_raw)))
@@ -590,7 +851,7 @@ def negative_tool_call(tok, it, raw, out_ids, task, episodes, request, TE, parse
         from stages.depth_margin_selection.verdicts import out as verdict
         return {"status": "built", "mechanism": "tool_argument" if has_gold else "request_value",
                 "contrast": "tool_decision", "tokens": neg, "divergence": d,
-                "edit": {k: e[k] for k in ("path", "from", "to", "basis")},
+                "edit": {k: e[k] for k in ("path", "from", "to", "basis", "evidence")},
                 "verdict": verdict("wrong", ev, "tool_episodes.verify + " + ("step gold" if has_gold else
                                                                              "the user's request text"),
                                    {"checks": ch}), "tried": tried}
@@ -599,63 +860,60 @@ def negative_tool_call(tok, it, raw, out_ids, task, episodes, request, TE, parse
             "tried": tried}
 
 
+ALERT = re.compile(r"\b(?:[A-Z][\w-]*\s+){1,3}(?:Warning|Watch|Advisory|Alert|Statement)s?\b")
+
+
 def negative_evidence(tok, it, raw, out_ids, request: str, tools: str) -> dict:
-    """An answer turn: one value or entity the response copies from a recorded tool response, changed everywhere in
-    the response to one no recorded response states."""
+    """An answer turn: one value the response copies from a recorded tool response, changed everywhere in the
+    response to a value of the same type that no recorded response (and not the request) states:
+
+    * ``evidence_value`` -- a whole number of at least two digits (never a year, never a number the request also
+      states), plus one in its last place;
+    * ``evidence_entity`` -- a named alert (``... Warning / Watch / Advisory``) the recorded output reports, replaced by
+      another named alert the user asks about and no recorded output reports.
+
+    A requested term swapped for another word is never evidence (removed in v3)."""
     from stages.depth_margin_selection.verdicts import out as verdict
-    ev_nums = set(NUM.findall(tools))
+
     def year(x):
         return bool(re.fullmatch(r"(?:19|20)\d\d", x.group(0)))
     for m in sorted(NUM.finditer(raw), key=lambda x: (year(x), -len(x.group(0).strip("-").replace(".", "")),
                                                       x.start())):
         old = m.group(0)
-        if old in ev_nums and len(old.lstrip("-")) >= 2:
-            new = _bump(m)
-            if new in ev_nums:
-                continue
-            pat = rf"(?<![\d.]){re.escape(old)}(?![\d])"
-            new_raw = re.sub(pat, new, raw)
-            neg, d = respliced(tok, out_ids, new_raw, re.search(pat, raw).start())
-            return {"status": "built", "mechanism": "evidence_value", "contrast": "evidence_report", "tokens": neg,
-                    "divergence": d, "edit": {"from": old, "to": new},
-                    "verdict": verdict("wrong", f"the recorded tool output states {old}; the response reports {new}, "
-                                                "which no recorded output states", "the recorded tool responses")}
-    ents = [m.group(0) for m in re.finditer(r"\b[A-Z][\w'-]*(?:[ ]+[A-Z][\w'-]*)+", raw)]
+        if year(m) or len(old.lstrip("-").replace(".", "")) < 2 or stated(request, old):
+            continue
+        at = re.search(whole(old), tools)
+        if at is None or not re.fullmatch(whole(old), old) or re.search(whole(old), raw) is None:
+            continue
+        new = _bump(m)
+        if re.search(whole(new), tools) or stated(request, new):
+            continue
+        new_raw = re.sub(whole(old), new, raw)
+        neg, d = respliced(tok, out_ids, new_raw, re.search(whole(old), raw).start())
+        ctx = tools[max(0, at.start() - 60):at.end() + 40].replace("\n", " ")
+        return {"status": "built", "mechanism": "evidence_value", "contrast": "evidence_report", "tokens": neg,
+                "divergence": d, "edit": {"from": old, "to": new},
+                "verdict": verdict("wrong", f"the recorded tool response states {old} (\"{ctx}\"); the response "
+                                            f"reports {new}, which no recorded response states",
+                                   "the recorded tool responses")}
     tl = tools.lower()
-    for old in sorted(dict.fromkeys(ents), key=lambda s: -len(s)):
+    for m in ALERT.finditer(raw):
+        old = m.group(0).strip()
         if old.lower() not in tl:
             continue
-        alts = [m.group(0) for m in re.finditer(r"\b[A-Z][\w'-]*(?:[ ]+[A-Z][\w'-]*)+", request)
-                if m.group(0).lower() not in tl and not set(WORD.findall(m.group(0).lower())) &
-                set(WORD.findall(old.lower()))]
-        alts += [w.title() for w in re.findall(r"\b([a-z]{4,}\s+(?:warning|watch|advisory|alert)s?)\b", request.lower())
-                 if w.lower() not in tl]
+        alts = [x.group(0).strip().title() for x in ALERT.finditer(request.title())
+                if x.group(0).strip().lower() not in tl]
         if not alts:
             continue
-        new = re.sub(r"s$", "", alts[0]) if old[-1] != "s" else alts[0]
+        new = alts[0]
         new_raw = raw.replace(old, new)
         neg, d = respliced(tok, out_ids, new_raw, raw.find(old))
         return {"status": "built", "mechanism": "evidence_entity", "contrast": "evidence_report", "tokens": neg,
                 "divergence": d, "edit": {"from": old, "to": new},
                 "verdict": verdict("wrong", f"the recorded tool output reports {old!r}; the response reports {new!r}, "
-                                            "which no recorded output contains", "the recorded tool responses")}
-    terms = [w for w in re.findall(r"[\"“']([A-Za-z][\w -]{1,30})[\"”']", request)]
-    for old in terms:
-        spans = locate(raw, old)
-        if not spans:
-            continue
-        alts = [w for w in re.findall(r"[\"“']([A-Za-z][\w -]{1,30})[\"”']", request) if w.lower() != old.lower()]
-        if not alts:
-            continue
-        new = alts[0]
-        new_raw = replace_spans(raw, spans, new)
-        neg, d = respliced(tok, out_ids, new_raw, spans[0][0])
-        return {"status": "built", "mechanism": "request_entity", "contrast": "evidence_report", "tokens": neg,
-                "divergence": d, "edit": {"from": old, "to": new},
-                "verdict": verdict("wrong", f"the user asks about {old!r}; the response answers about {new!r} in its "
-                                            "place", "the user's request text")}
-    return {"status": "unresolved", "reason": "the answer copies no value or entity from a recorded tool response and "
-                                              "names no requested term that can be replaced"}
+                                            "an alert no recorded output reports", "the recorded tool responses")}
+    return {"status": "unresolved", "reason": "the answer copies no whole value of a confirmable type from a recorded "
+                                              "tool response (a requested word swapped for another is not evidence)"}
 
 
 # ---- the build -------------------------------------------------------------------------------------------------
@@ -685,7 +943,7 @@ def corrections_for(items_by_id, tok, gold) -> tuple[list[dict], dict]:
                      "rationale": r["rationale"]})
     applied = [x for x in recs if x["verdict"] in ("correct", "wrong")]
     return recs, {"schema": "aadistill.stage1.depth_margin_selection.verification_corrections/v1",
-                  "version": "dms_verify@v2", "by": reading["by"], "scope": reading["scope"],
+                  "version": "dms_verify@v3", "by": reading["by"], "scope": reading["scope"],
                   "rule": "a correction applies only to the response it was read on (its sha256); an 'unverifiable' "
                           "reading changes nothing (the verifier's refusal stands as unverifiable, not wrong)",
                   "records": applied, "reviewed_without_correction": [x for x in recs if x not in applied]}
@@ -764,13 +1022,14 @@ def build() -> tuple[list[dict], dict]:
                                          else "answer")
             has_gold = any(g is not None for g in task.get("gold_steps") or [])
             row["tool_turn"] = kind
-            orig = V.classify_tool_positive(kind, task, ev["checks"], step_gold_for_turn=has_gold)
+            request, tools = _user_and_tools(_context_text(tok, it))
+            rb = request_binding(raw, task, request, TE, parse_tool_calls) if kind == "call" and not has_gold else None
+            orig = V.classify_tool_positive(kind, task, ev["checks"], step_gold_for_turn=has_gold, request_binding=rb)
             row["original"] = {**orig, "episode_admitted": ev["admitted"]}
             row["positive"] = ({"source": "original", "status": "verified", "verdict": orig} if orig["class"] == "correct"
                                else {"source": "original", "status": "unverified_content", "verdict": orig}
                                if orig["class"] == "unverifiable"
                                else {"source": "derived", "status": "needs_generation", "reason": orig["evidence"]})
-            request, tools = _user_and_tools(_context_text(tok, it))
             if orig["class"] == "wrong":
                 row["negative"] = {"status": "built", "mechanism": "original_wrong", "contrast": "independent_responses",
                                    "tokens": list(out_ids), "divergence": None, "verdict": orig}
@@ -808,7 +1067,7 @@ def thinking_call_plan(tok, it, raw, out_ids, task, request, TE, parse_tool_call
             if body_at < 0:
                 continue
             c = _candidate(tok, out_ids, raw, body_at, old, new, "call_argument", "terminal_answer")
-        cands.append({**c, "edit": {k: e[k] for k in ("call", "path", "from", "to", "basis")}})
+        cands.append({**c, "edit": {k: e[k] for k in ("call", "path", "from", "to", "basis", "evidence")}})
     if not cands:
         return {"status": "unresolved", "reason": "the edited value is written nowhere it can be injected"}
     return {"status": "needs_generation", "mechanism": "injection_continuation", "candidates": cands,
@@ -855,11 +1114,13 @@ def write() -> dict:
     (OUT / "pairs.jsonl").write_bytes(body)
     corr = json.dumps(extra["corrections"], indent=1, ensure_ascii=False) + "\n"
     (OUT / "verification_corrections.json").write_text(corr)
-    man = {"schema": "aadistill.stage1.depth_margin_selection.pairs/v2", "version": PAIRS_VERSION,
-           "supersedes": {"version": "dms_pairs@v1", "dir": "data/stages/stage-1/depth_margin_selection/pairs_v1",
-                          "commit": "268d64bc"},
+    man = {"schema": "aadistill.stage1.depth_margin_selection.pairs/v3", "version": PAIRS_VERSION,
+           "supersedes": [{"version": "dms_pairs@v2", "dir": "data/stages/stage-1/depth_margin_selection/pairs_v2",
+                           "commit": "fc265819"},
+                          {"version": "dms_pairs@v1", "dir": "data/stages/stage-1/depth_margin_selection/pairs_v1",
+                           "commit": "268d64bc"}],
            "pairs_sha256": sha256_bytes(body), "corrections_sha256": sha256_bytes(corr.encode()), "n_rows": len(rows),
-           "verification": "dms_verify@v2 (verdicts.py)", "sources": source_files(),
+           "verification": "dms_verify@v3 (verdicts.py)", "sources": source_files(),
            "sealed_records": extra["sealed_records"],
            "builder": {p: sha256_file(REPO / p) for p in (rel(Path(__file__)),
                                                           "scripts/stages/stage-1/depth_margin_selection/verdicts.py")},
@@ -895,7 +1156,7 @@ def main(argv=None) -> int:
         print(json.dumps(write()["summary"]["total"], indent=1))
         return 0
     bad = check()
-    print("\n".join(bad) or "pairs_v2 rebuilds byte for byte")
+    print("\n".join(bad) or "pairs_v3 rebuilds byte for byte")
     return 1 if bad else 0
 
 

@@ -46,6 +46,12 @@ SETUP_MIN, TRANSFER_MIN, CLOSE_MIN, RECOVER_MIN = 25.0, 5.0, 10.5, 10.0
 TEARDOWN_RESERVE = 1.00
 #: cumulative ceiling per kind over its attempts (a takeover resumes; it never repeats sealed work)
 CEILING_FACTOR = {"dms_generate": 1.5, "dms_select": 1.5, "dms_train": 1.35}
+#: what the maintainer authorized (brief of 2026-12-03, third round): dms_generate only -- $2.06 per attempt, $3.09
+#: for every attempt and both rounds together, $1.00 reserve for closeout only
+AUTHORIZED = {"dms_generate": {"per_session_hard_cap_usd": 2.06, "ceiling_usd": 3.09, "teardown_reserve_usd": 1.00,
+                               "decision": "maintainer brief 2026-12-03 (third round): authorize dms_generate only; "
+                                           "single attempt hard cap $2.06; cumulative cap over every attempt, round 1 "
+                                           "and a necessary round 2: $3.09; $1.00 closeout reserve; total $4.09"}}
 
 
 def _ms_per_flop() -> float:
@@ -186,6 +192,12 @@ def proposal_doc(kind: str, terms: dict, position: dict, *, arms: tuple[str, ...
         block["unit_deadline_hours"] = terms["unit_deadline_hours"]
     n = max(1, len(arms))
     ceiling = round(cap * CEILING_FACTOR[kind] * n, 2)
+    auth = AUTHORIZED.get(kind)
+    if auth:
+        if cap > auth["per_session_hard_cap_usd"] + 1e-9:
+            raise SystemExit(f"{kind}: the priced cap ${cap} exceeds the authorized ${auth['per_session_hard_cap_usd']}")
+        cap, ceiling = auth["per_session_hard_cap_usd"], auth["ceiling_usd"]
+        block["per_session_hard_cap_usd"] = cap
     return {"schema": "aadistill.dmr1.proposal/v1", "study": "DMS", "status": "proposed", "kind": kind,
             "recorded_utc": position["read_utc"][:10],
             "design_sha256": sha256_file(REPO / "configs/stages/stage-1/depth_margin_selection/design.json"),
@@ -204,6 +216,7 @@ def proposal_doc(kind: str, terms: dict, position: dict, *, arms: tuple[str, ...
                                           "resumes from secured work, so a later attempt's cap is what earlier ones leave",
                             "balance": "the provider balance covers the hard cap plus the reserve at issue and at launch",
                             "teardown_reserve": "$1.00 per kind, held outside the ceiling, never issued"},
+            **({"authorized_terms": auth} if auth else {}),
             "authorizes": "nothing: a proposal; the grant is the maintainer's", "decision": "PENDING",
             "granted_by": "nobody"}
 

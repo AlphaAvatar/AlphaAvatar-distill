@@ -6,7 +6,7 @@
  "training_execution_stage": "stage3_recovery",
  "recorded_utc": "2026-12-03",
  "branch": "research/reasoning-inheritance",
- "status": "READY_FOR_REVIEW (second preparation round, review of 948d4e6c): repairs and execution preparation done; data generation awaits its own authorization; no formal selection, initialization, training or evaluation exists",
+ "status": "DATA GENERATION authorized (maintainer brief of 2026-12-03, third round: dms_generate only, $2.06 per attempt, $3.09 cumulative, $1.00 reserve); no formal selection, initialization, training or evaluation exists",
  "question": "With the calibration task, the final structure and the recovery training fixed, does changing the depth-selection metric improve the recovered student's real capability?",
  "arms": {
   "D": {
@@ -109,17 +109,17 @@
   },
   "scored_positions": "positions.supervised_target_v1 (the assistant-tagged response tokens, reasoning included)",
   "traced_from": "SOB1 build.json :: depth (config hash 58c86cde...) and the Research A search record; rebuilt on CPU by rows.packed_rows and checked before any read",
-  "unchanged": "the calibration file is not edited and every one of its 558 turns stays in the objective at its full-set weight; derived positives and negatives are registered apart (pairs_v2); nothing derived enters Stage-3 training data"
+  "unchanged": "the calibration file is not edited and every one of its 558 turns stays in the objective at its full-set weight; derived positives and negatives are registered apart (pairs_v3); nothing derived enters Stage-3 training data"
  },
  "data": {
   "pairs": {
-   "path": "data/stages/stage-1/depth_margin_selection/pairs_v2/pairs.jsonl",
-   "manifest": "data/stages/stage-1/depth_margin_selection/pairs_v2/manifest.json",
+   "path": "data/stages/stage-1/depth_margin_selection/pairs_v3/pairs.jsonl",
+   "manifest": "data/stages/stage-1/depth_margin_selection/pairs_v3/manifest.json",
    "builder": "scripts/stages/stage-1/depth_margin_selection/pairs.py",
-   "supersedes": "pairs_v1 (commit 268d64bc), kept as written"
+   "supersedes": "pairs_v2 (commit fc265819) and pairs_v1 (commit 268d64bc), kept as written"
   },
   "verification": {
-   "version": "dms_verify@v2",
+   "version": "dms_verify@v3",
    "module": "scripts/stages/stage-1/depth_margin_selection/verdicts.py",
    "classes": [
     "correct",
@@ -128,17 +128,17 @@
     "format_failure"
    ],
    "rule": "only correct makes a positive, only wrong (evidence-backed) makes a negative; the original verifier's result is kept beside the class",
-   "corrections": "data/stages/stage-1/depth_margin_selection/pairs_v2/verification_corrections.json (from the hand reading verification_reading.json; each keyed by the exact response)"
+   "corrections": "data/stages/stage-1/depth_margin_selection/pairs_v3/verification_corrections.json (from the hand reading verification_reading.json; each keyed by the exact response)"
   },
   "derived_positives": "a turn whose original response is not correct keeps it as written in the packed stream (context) and gets a DERIVED positive: a fresh sample of the same teacher on the same prompt ids (nucleus_v1, 16 seeds, the original allowance) whose class is correct; the original becomes the negative only when its class is wrong",
   "generation": {
    "module": "scripts/stages/stage-1/depth_margin_selection/generation.py",
-   "requests_manifest": "data/stages/stage-1/depth_margin_selection/pairs_v2/requests_manifest.json",
+   "requests_manifest": "data/stages/stage-1/depth_margin_selection/pairs_v3/requests_manifest.json",
    "decoder": "configs/shared/evaluation/decoding/nucleus_v1.json",
    "samples_per_continuation_candidate": 4,
    "samples_per_derived_positive": 16,
    "choice": "positives: the first natural-termination sample (seed order) whose class is correct; negatives: the first continuation (plan order, then seeds) that ends naturally and whose own class is wrong",
-   "status": "PENDING: needs the teacher on a GPU (session dms_generate), not authorized"
+   "status": "AUTHORIZED (dms_generate only): round 1, and a round 2 for the pairs already described, inside $3.09 cumulative"
   },
   "contract": {
    "path": "data/stages/stage-1/depth_margin_selection/data_contract.json",

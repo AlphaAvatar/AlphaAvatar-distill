@@ -2,7 +2,7 @@
  "schema": "aadistill.stage1.depth_margin_selection.proposal/v2",
  "status": "ESTIMATE for review",
  "position": {
-  "read_utc": "2026-12-03T10:47:26+00:00",
+  "read_utc": "2026-12-03T11:31:19+00:00",
   "committed_usd": 1193.6403,
   "project_cap_usd": 1210.0,
   "project_remaining_usd": 16.3597,
@@ -15,24 +15,24 @@
  "layout_estimate": {
   "rows": 79,
   "row_tokens": 644493,
-  "branches": 579,
-  "branch_tokens": 142132,
+  "branches": 578,
+  "branch_tokens": 132640,
   "max_branch_sequence": 8192,
   "max_branches_in_a_row": 15,
-  "max_branch_tokens_in_a_row": 4794,
-  "branch_attention_pairs": 594944943,
+  "max_branch_tokens_in_a_row": 4806,
+  "branch_attention_pairs": 557389093,
   "row_attention_pairs": 2632786587
  },
  "search_hours": {
-  "real_hours": 4.5,
-  "grad_hours": 1.1,
+  "real_hours": 4.44,
+  "grad_hours": 1.09,
   "kl_check_hours": 3.29
  },
  "generation": {
-  "requests": 2616,
-  "expected_new_tokens": 1043040,
-  "max_new_tokens": 19894500,
-  "prompt_tokens": 1514844
+  "requests": 2520,
+  "expected_new_tokens": 1022020,
+  "max_new_tokens": 19157784,
+  "prompt_tokens": 1465896
  },
  "memory": {
   "select_real_gib": 14.7,
@@ -40,7 +40,7 @@
   "parts_gib": {
    "teacher_bf16": 7.49,
    "row_block_inputs_36": 1.41,
-   "branch_block_inputs_36_worst_row": 0.82,
+   "branch_block_inputs_36_worst_row": 0.83,
    "row_keys_values_36": 1.12,
    "head_chunk_logits_fp32_x2": 1.16,
    "one_block_activations": 1.2,
@@ -54,17 +54,17 @@
   {
    "kind": "dms_generate",
    "sessions": 1,
-   "expected_usd": 1.15,
-   "hard_caps_usd": 2.06,
+   "expected_usd": 1.14,
+   "hard_caps_usd": 2.05,
    "ceiling_usd": 3.09,
    "teardown_reserve_usd": 1.0
   },
   {
    "kind": "dms_select",
    "sessions": 1,
-   "expected_usd": 7.34,
-   "hard_caps_usd": 14.1,
-   "ceiling_usd": 21.15,
+   "expected_usd": 7.26,
+   "hard_caps_usd": 13.96,
+   "ceiling_usd": 20.94,
    "teardown_reserve_usd": 1.0
   },
   {
@@ -77,15 +77,15 @@
   }
  ],
  "totals": {
-  "expected_usd": 41.91,
-  "hard_caps_usd": 82.26,
-  "hard_caps_plus_reserves_usd": 85.26,
-  "ceilings_plus_reserves_usd": 116.47
+  "expected_usd": 41.82,
+  "hard_caps_usd": 82.11,
+  "hard_caps_plus_reserves_usd": 85.11,
+  "ceilings_plus_reserves_usd": 116.26
  },
  "project_cap": {
   "remaining_usd": 16.3597,
-  "raise_for_ceilings_plus_reserves_usd": 100.11,
-  "raise_for_hard_caps_plus_reserves_usd": 68.9,
+  "raise_for_ceilings_plus_reserves_usd": 99.9,
+  "raise_for_hard_caps_plus_reserves_usd": 68.75,
   "generation_alone": {
    "ceiling_plus_reserve_usd": 4.09,
    "fits_remaining": true

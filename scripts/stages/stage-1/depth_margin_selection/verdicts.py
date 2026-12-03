@@ -1,13 +1,14 @@
-"""dms_verify@v2: what a task's own evidence says about ONE response, in four classes (CPU, $0).
+"""dms_verify@v3: what a task's own evidence says about ONE response, in four classes (CPU, $0).
 
 A verifier's refusal is not evidence that a response is wrong. Each response is classified as
 
 * ``correct`` -- the task's gold accepts it (the fluid canonical answer key, the math answer key, the code
   comparator, a QA gold span, a tool step gold), or a recorded correction says so (`Corrections`);
 * ``wrong`` -- the task's evidence shows an error: a final answer that parses and differs from the gold, a call that
-  differs from the step gold, a reported value that contradicts a recorded tool response or the user's request, a QA
-  answer that names an injected passage entity instead of the gold, a no-tool task answered with a call; or a
-  recorded correction with its rationale;
+  differs from the step gold, a call argument that contradicts the value the user's request states FOR THAT FIELD, a
+  reported value that contradicts a recorded tool response, a QA answer that names an injected passage value of the
+  reference's type instead of the reference (whole words; a yes/no reference by the answer's leading word), a no-tool
+  task answered with a call; or a recorded correction with its rationale;
 * ``unverifiable`` -- nothing in the task decides it (a QA paraphrase the verbatim span rule cannot see, a tool turn
   without a gold, a call no replay records);
 * ``format_failure`` -- no final answer the verifier can read (no ``\\boxed{}``, an unparseable answer, no natural
@@ -26,9 +27,9 @@ from pathlib import Path
 
 from stages.depth_margin_selection.common import REPO, DMSError
 
-VERSION = "dms_verify@v2"
+VERSION = "dms_verify@v3"
 CLASSES = ("correct", "wrong", "unverifiable", "format_failure")
-CORRECTIONS = REPO / "data/stages/stage-1/depth_margin_selection/pairs_v2/verification_corrections.json"
+CORRECTIONS = REPO / "data/stages/stage-1/depth_margin_selection/pairs_v3/verification_corrections.json"
 IM_END = "<|im_end|>"
 
 
@@ -60,6 +61,18 @@ class Corrections:
 def _norm(s: str) -> str:
     from aadistill.data.verify import normalize_text
     return normalize_text(s)
+
+
+def words(s: str) -> list[str]:
+    """The span rule's normalisation as a word list (lower case, alphanumeric runs)."""
+    return _norm(s).split()
+
+
+def has_words(text: str, phrase: str) -> bool:
+    """``phrase``'s words appear as a contiguous run of WHOLE words of ``text`` ('no' is not in 'know', '3' is not in
+    '13'); an empty phrase is never contained."""
+    t, p = words(text), words(phrase)
+    return bool(p) and any(t[i:i + len(p)] == p for i in range(len(t) - len(p) + 1))
 
 
 def classify_static(cat: str, it: dict, rec: dict, raw: str, out_ids, gold: dict, *, injected: str | None = None,
@@ -118,12 +131,20 @@ def classify_static(cat: str, it: dict, rec: dict, raw: str, out_ids, gold: dict
         return out("unverifiable", why, v, orig)
     #: QA (span rule): a missing verbatim span is not evidence of an error
     if injected is not None:
-        a, g, x = _norm(answer), _norm(ref), _norm(injected)
-        sp = _norm(reference_span) if reference_span else g
-        if x and x in a and g not in a and sp not in a:
-            return out("wrong", f"the answer names {injected!r}, a passage entity distinct from the reference "
-                                f"{ref.strip()!r}, and not the reference", v + " + the injected entity", orig)
-        return out("unverifiable", f"{why}: the answer names neither the injected entity alone nor the reference", v,
+        g = words(ref)
+        if g in (["yes"], ["no"]):
+            #: a yes/no reference: the answer's leading word decides (the span rule's own yes/no reading)
+            lead = (words(answer) or [""])[0]
+            if lead == _norm(injected) and lead != g[0]:
+                return out("wrong", f"the answer leads with {lead!r}; the reference is {g[0]!r}",
+                           v + " + the leading word", orig)
+            return out("unverifiable", f"{why}: the answer does not lead with the injected {injected!r}", v, orig)
+        span = reference_span or ref
+        if has_words(answer, injected) and not has_words(answer, ref) and not has_words(answer, span):
+            return out("wrong", f"the answer names {injected!r}, a passage value of the reference's type distinct "
+                                f"from the reference {ref.strip()!r}, and not the reference", v + " + the injected value",
+                       orig)
+        return out("unverifiable", f"{why}: the answer names neither the injected value alone nor the reference", v,
                    orig)
     c = corrections.get(it["item_id"], out_ids) if corrections is not None else None
     if c is not None:
@@ -134,10 +155,14 @@ def classify_static(cat: str, it: dict, rec: dict, raw: str, out_ids, gold: dict
 
 # ---- tool turns -------------------------------------------------------------------------------------------------
 
-def classify_tool_positive(kind: str, task: dict, checks: dict, *, step_gold_for_turn: bool) -> dict:
-    """A recorded tool turn: what its task's own checks decide about it (never upgraded from episode admission)."""
+def classify_tool_positive(kind: str, task: dict, checks: dict, *, step_gold_for_turn: bool,
+                           request_binding: dict | None = None) -> dict:
+    """A recorded tool turn: what its task's own evidence decides about it (never upgraded from episode admission).
+    ``request_binding`` (a call turn without a step gold): `pairs.request_binding`'s reading -- every argument the
+    turn's calls pass stated in the user's request for its own field, each called tool one of the task's target
+    tools; only then is the call's content decided (``correct``)."""
     v = "tool_episodes.verify (tool_verification@v2)"
-    orig = {"checks": checks}
+    orig = {"checks": checks, **({"request_binding": request_binding} if request_binding else {})}
     if kind == "call" and step_gold_for_turn:
         if checks.get("step_gold") is True:
             return out("correct", "the call equals the task's step gold", v, orig)
@@ -148,8 +173,14 @@ def classify_tool_positive(kind: str, task: dict, checks: dict, *, step_gold_for
                                   "text is not checked", v, orig)
         return out("wrong", "the turn calls a tool in a no-tool task", v, orig)
     if kind == "call":
+        rb = request_binding or {}
+        if rb.get("all_bound") and rb.get("target_tools") and checks.get("recorded_execution") is True:
+            return out("correct", "every argument the call passes is stated in the user's request for its own field "
+                                  f"({rb['bound']}), each called tool is one of the task's target tools, and the "
+                                  "recorded execution answers it", v + " + the user's request", orig)
         return out("unverifiable", "no gold decides this call: the episode is admitted at protocol, schema, recorded "
-                                   "execution and target-tool recall only", v, orig)
+                                   "execution and target-tool recall only, and not every argument is stated in the "
+                                   "request for its field", v, orig)
     return out("unverifiable", "no gold decides this answer's content: the episode is admitted at protocol, schema, "
                                "recorded execution and target-tool recall only", v, orig)
 

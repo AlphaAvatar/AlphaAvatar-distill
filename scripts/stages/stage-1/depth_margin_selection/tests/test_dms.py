@@ -90,7 +90,48 @@ def test_a_call_without_a_replay_record_is_not_evidence(pairs):
                 assert n["mechanism"] in ("tool_argument", "request_value", "original_wrong")
                 assert "replay" not in n["verdict"]["evidence"] or "is not the evidence" in n["verdict"]["evidence"]
                 if n["mechanism"] == "request_value":
-                    assert r["positive"]["status"] == "unverified_content"
+                    assert "for `" in n["verdict"]["evidence"]       #: bound to the field the request states it for
+
+
+def test_a_request_word_swap_is_never_evidence_and_a_field_bound_value_is():
+    """v3 (review of fc265819): 'ephemeral' -> 'temporary' was taken from the same request; a different string that
+    appears in the request is not an error. Only a value the request states FOR THAT FIELD, changed to a value of the
+    same type the request does not state, is."""
+    from stages.teacher_modes import tool_episodes as TE
+    from aadistill.data.tool_calls import parse_tool_calls
+    task = {"tools": [{"function": {"name": "get_definitions", "parameters": {"properties": {"word": {}}}}},
+                      {"function": {"name": "forecast", "parameters": {"properties": {"days": {}}}}}]}
+    word = '<tool_call>\n{"name": "get_definitions", "arguments": {"word": "ephemeral"}}\n</tool_call>'
+    req = 'I saw the word "ephemeral"; it seems similar to "temporary". Define it.'
+    assert P.tool_call_edits(word, task, req, TE, parse_tool_calls, has_gold=False) == []
+    days = '<tool_call>\n{"name": "forecast", "arguments": {"days": 7}}\n</tool_call>'
+    e = P.tool_call_edits(days, task, "Give me the forecast for the next 7 days.", TE, parse_tool_calls, has_gold=False)
+    assert [(x["from"], x["to"]) for x in e] == [(7, 8)] and "for `days`" in e[0]["evidence"]
+    assert P.tool_call_edits(days, task, "the next 7 days, or 8 days", TE, parse_tool_calls, has_gold=False) == []
+    assert P.tool_call_edits(days, task, "I have 7 kids; what is the weather?", TE, parse_tool_calls,
+                             has_gold=False) == []          #: 7 is stated, but not for `days`
+
+
+def test_replacements_keep_the_semantic_type_and_unit():
+    ctx = ("Context: Founded in 1863 by Alexander Bell, the firm grew for five months and then two years. Revenue "
+           "was $3.5 billion, then $2.1 billion and $400 million; margins 30.69% and 12%. Harvard University and "
+           "Yale University. The Clinton Fund met.\nQuestion: x")
+    assert P.qa_distractors(ctx, "five months") == []                       #: never 'two years', a name or a firm
+    assert P.qa_distractors(ctx, "$3.5 billion") == ["$2.1 billion"]       #: money of the same scale, never 30.69%
+    assert all(P.value_type(x) == ("percent",) for x in P.qa_distractors(ctx, "12.5%"))
+    assert P.qa_distractors(ctx, "1901") == ["1863"]                        #: a year for a year, never a name
+    assert P.qa_distractors(ctx, "Harvard University") == ["Yale University"]
+    assert P.qa_distractors(ctx, "speech balloons") == []                    #: no confirmable type: unresolved
+    assert P.value_type("three") == ("count", False) and P.value_type("December 13, 2013") == ("date",)
+
+
+def test_grids_keep_their_shape_and_numbers_match_whole():
+    from stages.depth_margin_selection import verdicts as V
+    assert P.wrong_values("001 / 000 / 000")[0] == "001 / 000 / 001"         #: one cell, zeros and shape kept
+    assert P._bump(P.NUM.search("007")) == "008"
+    assert P.find_value("13 apples and 3 pears", "3") == 14
+    assert not V.has_words("I do not know", "no") and V.has_words("No, it is not.", "no")
+    assert not V.has_words("in 13 days", "3") and V.has_words("in 3 days", "3")
 
 
 def test_choose_takes_only_the_wanted_class():
@@ -313,6 +354,38 @@ def test_sealed_generation_resumes_per_request(tmp_path):
     (sh / "shard_a_0001.jsonl").write_text('{"request_id": "r2", "output_ids": [4]}\n')    #: altered after sealing
     with pytest.raises(RuntimeError, match="does not hash"):
         GD.sealed(sh, "S")
+
+
+def test_a_built_init_already_on_the_relay_is_recovered_not_rebuilt(tmp_path, monkeypatch):
+    """The interruption window the review found: the upload verified, the pod lost before the record left BUILT, the
+    weights gone with the pod. The takeover finds the files on the relay by their registered prefix and LFS sha256
+    and continues to the handoff; it rebuilds only when the relay does not hold them."""
+    from stages.depth_margin_selection import driver as DRV
+    search = {"identity_sha256": "abc", "kept": list(range(16))}
+    rec = {"schema": I.SCHEMA, "status": "BUILT", "arm": ARMS[0], "search": search, "relay": {},
+           "checkpoint": {"kept": list(range(16)), "artifact_digest": "f" * 64,
+                          "files_sha256": {"model.safetensors": "a" * 64, "config.json": "b" * 64},
+                          "bytes": {"model.safetensors": 10, "config.json": 2}}}
+    out = tmp_path / "out"
+    I.write(out / "inits" / f"init_record_{ARMS[0]}.json", rec)
+    calls = []
+    monkeypatch.setattr(I, "build", lambda *a, **k: calls.append("build"))
+    monkeypatch.setattr(I, "put", lambda *a, **k: calls.append("put") or {})
+    monkeypatch.setattr(I, "hand_off", lambda r, w, run: calls.append("handoff") or {"verified": True})
+    root, prefix = I.prefix_of(ARMS[0], rec)
+    held = {f"{prefix}/init/model.safetensors": "a" * 64, f"{prefix}/init/config.json": "b" * 64}
+    monkeypatch.setattr(I, "relay_lfs", lambda paths: {p: held.get(p) for p in paths})
+    got = DRV.init_for(ARMS[0], search, out, tmp_path / "work", None, None, {}, "t", DRV.Status(tmp_path / "st"))
+    assert got["status"] == "COMPLETE" and calls == ["handoff"]
+    after = json.loads((out / "inits" / f"init_record_{ARMS[0]}.json").read_text())
+    assert after["relay"]["init"]["recovered"] is True and after["relay"]["init"]["prefix"] == prefix
+    #: the relay does not hold it (a different hash): the init is rebuilt, then put
+    I.write(out / "inits" / f"init_record_{ARMS[0]}.json", rec)
+    held[f"{prefix}/init/model.safetensors"] = "c" * 64
+    calls.clear()
+    with pytest.raises(DMSError, match="rebuilt init is not the recorded one"):
+        DRV.init_for(ARMS[0], search, out, tmp_path / "work", None, None, {}, "t", DRV.Status(tmp_path / "st"))
+    assert calls == ["build"]
 
 
 def test_the_init_state_machine_reuses_only_what_the_record_proves():

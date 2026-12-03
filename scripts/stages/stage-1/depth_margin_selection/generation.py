@@ -35,8 +35,8 @@ RESAMPLES = 16                 #: per derived positive (the non-thinking grid fa
 IM_END_ID = 151645
 SCHEMA = "aadistill.stage1.depth_margin_selection.generation_requests/v1"
 #: the frozen request file lives outside git (its manifest and sha256 are tracked)
-REQUESTS_DIR = REPO / "artifacts/stages/stage-1/depth_margin_selection/requests_v1"
-MANIFEST = REPO / "data/stages/stage-1/depth_margin_selection/pairs_v2/requests_manifest.json"
+REQUESTS_DIR = REPO / "artifacts/stages/stage-1/depth_margin_selection/requests_v3"
+MANIFEST = REPO / "data/stages/stage-1/depth_margin_selection/pairs_v3/requests_manifest.json"
 
 
 def seed_of(kind: str, item_id: str, candidate: int, sample: int) -> int:
@@ -116,7 +116,7 @@ def read(path: Path, sha256: str) -> list[dict]:
 
 def choose(pairs: dict[str, dict], reqs: list[dict], outputs: dict[str, list[int]], classify) -> dict:
     """item_id -> ``{"positive": ..., "negative": ...}`` for the generated parts, from ``outputs[request_id]`` (the
-    generated ids). ``classify(item_id, kind, request, ids)`` is the turn's dms_verify@v2 class of the full response
+    generated ids). ``classify(item_id, kind, request, ids)`` is the turn's dms_verify@v3 class of the full response
     (fixed tokens + continuation). A missing output is recorded as missing: never a choice."""
     by: dict[tuple[str, str], list[dict]] = {}
     for r in reqs:

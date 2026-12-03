@@ -16,7 +16,6 @@
    "request_value",
    "evidence_value",
    "evidence_entity",
-   "request_entity",
    "injection_continuation",
    "forced_call",
    "after_derived_positive"

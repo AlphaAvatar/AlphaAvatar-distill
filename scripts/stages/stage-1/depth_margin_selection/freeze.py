@@ -21,7 +21,7 @@ from pathlib import Path
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from stages.depth_margin_selection.common import REPO, DMSError, canonical, rel, sha256_bytes  # noqa: E402
+from stages.depth_margin_selection.common import REPO, DMSError, canonical, rel, sha256_bytes  # noqa: E402,F401
 
 
 class Context:
@@ -43,7 +43,7 @@ class Context:
         text = self.tok.decode(ids, skip_special_tokens=False)
         if row["category"] != "tool":
             neg = row["negative"]
-            inj = neg.get("injected_entity") if kind == "continuation" else None
+            inj = neg.get("injected_entity") if kind != "positive_resample" else None
             return V.classify_static(row["category"], it, self.recs[iid], text, ids, self.gold, injected=inj,
                                      reference_span=neg.get("reference_span") if inj else None)
         return self.classify_tool(row, it, kind, req, text)
@@ -61,7 +61,7 @@ class Context:
                 return V.out("wrong", "the turn calls a tool in a task whose final check forbids any call",
                              "tool_episodes.final_check(no_call)")
             return V.out("format_failure", "no parseable call after the opened <tool_call>", "tool_calls.parse")
-        if kind == "positive_resample" or kind == "continuation":
+        if kind in ("positive_resample", "continuation", "continuation_on_derived"):
             rows = sorted((x for x in self.items.values() if x.get("task_id") == it["task_id"]
                            and x["mode"] == it["mode"]), key=lambda x: x["turn"])
             v = P.episode_verdict(task, rows, {it["item_id"]: text}, self.tok, TE, self.parse, it["mode"] == "H-T")
@@ -124,7 +124,8 @@ def apply(pairs: dict[str, dict], reqs: list[dict], outs: dict[str, list[int]], 
                                                              "reason": g["reason"], "attempts": g["attempts"]})
         if "negative" in got:
             g = got["negative"]
-            base = {k: r["negative"][k] for k in ("mechanism",) if k in r["negative"]}
+            base = {k: r["negative"][k] for k in ("mechanism", "built_on", "injected_entity", "reference_span")
+                    if k in r["negative"]}
             if g["status"] == "built":
                 r["negative"] = {**base, "status": "built", "contrast": g["contrast"], "tokens": g["tokens"],
                                  "divergence": None, "verdict": g["verdict"], "request_id": g["request_id"],
@@ -146,6 +147,48 @@ def apply(pairs: dict[str, dict], reqs: list[dict], outs: dict[str, list[int]], 
             r["negative"] = {**ctx.P.negative_answer_span(ctx.tok, it, None, raw, ids, ref, ref, cls),
                              "built_on": "the derived positive"}
     return rows
+
+
+def round2(rows: dict[str, dict], ctx: Context) -> tuple[dict[str, dict], list[dict]]:
+    """Round 2, from round 1's APPLIED rows: a turn whose derived positive is verified and whose negative waits for
+    it (and the dev box could not build it at $0) gets an injection plan on that positive (`pairs.injection_plan`,
+    the registered mechanism) and its continuation requests (kind ``continuation_on_derived``), each linked to the
+    round-1 request that produced the positive."""
+    from stages.depth_margin_selection import generation as G
+    from stages.depth_margin_selection import verdicts as V
+    P = ctx.P
+    out = copy.deepcopy(rows)
+    reqs = []
+    for iid in sorted(out):
+        r = out[iid]
+        if r["negative"]["status"] != "awaits_positive" or r["positive"]["status"] != "verified" \
+                or r["positive"]["source"] != "derived":
+            continue
+        it = ctx.items[iid]
+        ids = list(r["positive"]["tokens"])
+        raw = ctx.tok.decode(ids, skip_special_tokens=False)
+        rec = ctx.recs[iid]
+
+        def classify(text, i, injected=None, span=None, _it=it, _rec=rec, _cat=r["category"]):
+            return V.classify_static(_cat, _it, _rec, text, i, ctx.gold, injected=injected, reference_span=span)
+        src = ctx.gold["support"].get(it["unit_id"].split("|")[0]) if r["category"] in ("qa", "math") else None
+        ref = src["messages"][-1]["content"].strip() if src else None
+        plan = P.injection_plan(ctx.tok, r["category"], it, raw, ids, ref, classify)
+        plan["built_on"] = {"positive_request_id": r["positive"]["request_id"], "round": 1}
+        r["negative"] = plan
+        if plan["status"] != "needs_generation":
+            continue
+        a = r["response"]["start"]
+        prompt = it["ids"][:a]
+        for ci, c in enumerate(plan["candidates"]):
+            fixed = ids[:c["prefix_tokens"]] + list(c["inserted"])
+            if r["allowance"] - len(fixed) <= 0:
+                continue
+            for smp in range(G.SAMPLES):
+                reqs.append(G._req("continuation_on_derived", iid, ci, smp, prompt, fixed, r["allowance"],
+                                   {"candidate_kind": c["kind"], "contrast": c["contrast"],
+                                    "built_on": plan["built_on"]}))
+    return out, reqs
 
 
 def write(rows: dict[str, dict], out_dir: Path, meta: dict) -> dict:
@@ -174,6 +217,10 @@ def main(argv=None) -> int:
     b = sub.add_parser("apply")
     b.add_argument("--shards", action="append", required=True)
     b.add_argument("--out", required=True)
+    b.add_argument("--round", type=int, default=1)
+    b.add_argument("--base", default=None, help="round 2: round 1's applied directory")
+    c = sub.add_parser("round2")
+    c.add_argument("--base", required=True, help="round 1's applied directory")
     a = ap.parse_args(argv)
     pairs = P.load()
     if a.cmd == "requests":
@@ -193,12 +240,38 @@ def main(argv=None) -> int:
         print(json.dumps(rec, indent=1))
         return 0
     man = json.loads(G.MANIFEST.read_text())
-    rnd = man["rounds"][str(man["current_round"])]
+    if a.cmd == "round2":
+        base = Path(a.base)
+        bm = json.loads((base / "manifest.json").read_text())
+        if P.sha256_bytes((base / "pairs.jsonl").read_bytes()) != bm["pairs_sha256"]:
+            raise DMSError(f"{base}/pairs.jsonl is not its manifest's")
+        rows = P.load(base / "pairs.jsonl")
+        out, reqs = round2(rows, Context(rows))
+        rec = G.write(reqs, G.REQUESTS_DIR / "round2.jsonl", round_=2)
+        rec["derived_from"] = {"round": 1, "applied": rel(base / "pairs.jsonl") if (base / "pairs.jsonl").resolve()
+                               .is_relative_to(REPO) else str(base / "pairs.jsonl"),
+                               "applied_sha256": bm["pairs_sha256"], "round1_requests_sha256": man["rounds"]["1"]["sha256"],
+                               "round1_shards": bm.get("shards")}
+        (base / "round2_plans.jsonl").write_text("".join(canonical(out[k]) + "\n" for k in sorted(out)))
+        rec["plans_sha256"] = P.sha256_bytes((base / "round2_plans.jsonl").read_bytes())
+        man["rounds"]["2"] = rec
+        man["current_round"] = 2
+        G.MANIFEST.write_text(json.dumps(man, indent=1) + "\n")
+        print(json.dumps(rec, indent=1))
+        return 0
+    rnd = man["rounds"][str(a.round)]
     reqs = G.read(REPO / rnd["path"], rnd["sha256"])
     outs = outputs([Path(x) for x in a.shards], rnd["sha256"])
+    if a.round == 2:
+        base = Path(a.base)
+        plans = base / "round2_plans.jsonl"
+        if P.sha256_bytes(plans.read_bytes()) != rnd["plans_sha256"]:
+            raise DMSError("the round-2 plans are not the ones the request file was built from")
+        pairs = P.load(plans)
     rows = apply(pairs, reqs, outs, Context(pairs))
-    meta = {"requests": {"round": man["current_round"], "sha256": rnd["sha256"]}, "shards": [str(x) for x in a.shards],
-            "outputs": len(outs), "pairs_v2": rel(P.OUT / "pairs.jsonl")}
+    meta = {"requests": {"round": a.round, "sha256": rnd["sha256"]}, "shards": [str(x) for x in a.shards],
+            "outputs": len(outs), "pairs": rel(P.OUT / "pairs.jsonl"),
+            **({"base": str(a.base)} if a.base else {})}
     print(json.dumps(write(rows, Path(a.out), meta)["coverage_under_proposed_contract"]["total"], indent=1))
     return 0
 
