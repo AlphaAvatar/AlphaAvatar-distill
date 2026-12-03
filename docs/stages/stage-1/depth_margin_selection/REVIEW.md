@@ -1,322 +1,292 @@
-# depth_margin_selection: preparation for review (READY_FOR_REVIEW, 2026-12-03)
+# depth_margin_selection: repairs and execution preparation (READY_FOR_REVIEW, 2026-12-03, round 2)
 
-Stage 1. Branch `research/reasoning-inheritance`, not merged. Prepared at **$0**:
+Stage 1, branch `research/reasoning-inheritance`, not merged. This round answers the review of `948d4e6c`, at **$0**.
 
-- no formal selection has run;
-- no initialization weights exist;
-- no optimizer step has run;
-- no evaluation has run.
+**State.** The repairs and the execution preparation are done, and data generation awaits its own authorization.
+Nothing has been done in the formal phase:
 
-Design: [`configs/stages/stage-1/depth_margin_selection/design.json`](../../../../configs/stages/stage-1/depth_margin_selection/design.json).
-Budget record: [`logs/stages/stage-1/depth_margin_selection/budget/decisions.md`](../../../../logs/stages/stage-1/depth_margin_selection/budget/decisions.md).
+- no generation has run, so no derived positive or continuation exists and nothing is frozen;
+- the data contract is PROPOSED, not approved, and the formal entry refuses it;
+- no selection, initialization weights, optimizer step or evaluation exists;
+- no grant, issue or provider resource was created.
 
-## 1. Question, conditions, what is fixed
+Design: [`design.json`](../../../../configs/stages/stage-1/depth_margin_selection/design.json) (the arms, the objective
+and the fixed recovery are unchanged in science). Budget record:
+[`budget/decisions.md`](../../../../logs/stages/stage-1/depth_margin_selection/budget/decisions.md).
 
-> With the calibration task, the final structure and the recovery training fixed, does changing the depth-selection
-> metric improve the recovered student's real capability?
+## 1. Repairs done and how each is verified
 
-The three conditions differ only in how the 20 removed blocks are chosen. Each new arm is a greedy search that starts
-at the full 36-block teacher and removes one block per round, re-scoring the current model every round.
-
-| condition | how blocks are chosen | structure | training |
-| --- | --- | --- | --- |
-| **D** (`depth_only`, reused) | KL greedy search, already done | 16 blocks, 2,003,851,776 parameters | seed 20260726, done; nothing re-run |
-| **G** (`depth_margin_grad`) | signed gate derivative `dJ/dg_l` | 16 teacher blocks, verbatim | after review: D's recipe, seed 20260726 |
-| **R** (`depth_margin_real`) | real bypass damage `J(S) − J(S∖l)` | 16 teacher blocks, verbatim | after review: same |
-
-**D's details:**
-- Kept blocks: `[0,1,4,5,6,7,10,12,18,19,22,23,24,29,31,34]`.
-- Init sha256 `76c8ca19…`; final `5635c33e…`.
-- Its first eight rounds came from an earlier search journal. G and R inherit nothing from that journal.
-
-**Fixed across all three conditions:**
-- the teacher `Qwen/Qwen3-4B@1cfa9a72…`, with its tokenizer, chat template and modes;
-- the calibration data, packing and scored positions (§2);
-- verbatim teacher blocks: no merge, no recurrence, no hidden-state loss;
-- D's recovery unit field for field (§7);
-- D's eval-set-1 protocol.
-
-## 2. The original calibration data, traced from D's records
-
-D's DEPTH search (SOB1 `build.json :: depth`, config hash `58c86cde…`) read `calib.hybrid_d4_base@v2`. Its profile record is `hybrid_profiles_v2.json`.
-
-| identity | value | checked |
+| review item | repair | verified by |
 | --- | --- | --- |
-| items file | `artifacts/stages/stage-2/teacher_modes/calibration_v3/calib.hybrid_d4_base.v2.items.jsonl`, sha256 `c335032d…` | re-hashed now; equal to the profile record |
-| size | 532 examples, 558 turns, 211,203 unique scored positions | |
-| packing | `ForwardContext(8192, 20261105)`, sha256-keyed shuffle, sequential packing with truncation, prefix restart, continuous causal positions | |
-| packing identity | `f134fa8ce401bfba…` | **rebuilt on CPU by `rows.packed_rows`** with the operator's own functions; equal to the Research A search record |
-| packing counts | 79 sequences, 636 segments, 78 fragments, 644,493 non-padding tokens, 231,217 scored, 20,014 repeated | **all six equal D's record** |
-| scored positions | `positions.supervised_target_v1`: every assistant-tagged response token, reasoning included | |
-| KL aggregation | per-item mean over all its placements, then per sub-type (mode included), then per domain, then 1/5 per domain | read from `causal_kl_greedy.py` |
+| 1. the original task kept whole | all 558 turns keep their KL-aggregation weight on the **full** set, frozen (`contract.full_set_weights`, sha256 `6850895a…`); a turn without a ready pair leaves its weight unfilled. Nothing is excluded by default or renormalised. The formal entry (`contract.require`) refuses any set that is not APPROVED, not its named frozen bytes, not complete, or not those weights, and it does so before the teacher loads | `test_dms`: weights are frozen and not renormalised; an incomplete set, a missing domain, other weights, a PROPOSED contract or altered bytes are each refused; the committed contract is refused; the selection driver refuses before `teacher.load` is reached |
+| 2. wrong positives | the original stays in the packed stream as written. A **derived** positive is a fresh sample of the same teacher on the same prompt ids (16 seeds, `nucleus_v1`, the original allowance), accepted only when its class is `correct`. The original becomes the negative only when its class is `wrong`. A derived positive is scored as a branch from the same original context, and the original's own row positions are not scored for it | `test_dms` (a derived positive is a branch from the response start); `test_response_margin` and `test_search` (a corrected positive branch equals a separate forward) |
+| 3. a refusal is not an error | `verdicts.py` (dms_verify@v2) has four classes: correct, wrong (evidence-backed), unverifiable, format failure. The original verifier's result is kept beside each class. Only `correct` makes a positive and only `wrong` makes a negative (`generation.choose`) | `test_dms`: a paraphrase stays unverifiable; a missing `\boxed{}` is a format failure; a call with no replay record is not evidence; `choose` passes over not-natural, correct, unverifiable and format-failure samples |
+| 3. the 21 QA span refusals | each was re-read with its passage. Question, reference, response, verdict and rationale are in [`verification_corrections.json`](../../../../data/stages/stage-1/depth_margin_selection/pairs_v2/verification_corrections.json), built from the hand reading [`verification_reading.json`](../../../../data/stages/stage-1/depth_margin_selection/pairs_v2/verification_reading.json). Each correction is keyed by the exact response (sha256) | **Four of last round's readings were wrong**: hotpot-000016 names all four members (correct, not wrong); hotpot-000165 does not give the official name asked for (unverifiable, not equivalent); squad_v2-000036 and hotpot-001117 are only indirectly answered (unverifiable, not wrong). Result: 10 correct, 8 wrong, 3 unverifiable |
+| 4. the 7 thinking tool-call turns | real candidates now exist: the argument edit is injected where the think block first writes the value (else at the call), and the teacher continues. The continuation's own call is checked by the step gold, or against the user's request. Four turns have plans (5 candidates); three remain unresolved because no argument is stated verbatim in the request | `freeze.Context.classify_tool` |
+| 4. injection points described accurately | `computed_result` is a **heuristic**: the first number written as the result of an arithmetic step (after `=`, `is`, `gives`… on a line with an operation). It replaces last round's "first number not in the prompt", which picked "### Step 1", "Row 3" and "Example 1" in about 15 of a 40-case sample. Every pair records its contrast (§2) | `test_dms`: no candidate follows a step/row/example label; `computed_result("### Step 1: …")` is None |
+| 5. ordinary causal branches | the tree mask is retired from the core. Each response that is not the row's original is the causal sequence `row[:start] + y[d:]`, with its prefix keys and values reused from the row (`RowKV` / `BranchKV`) under the standard causal mask offset by `start` | `test_response_margin` (14): hidden states, margins and **gate gradients** equal separate plain forwards (float64), with and without activation checkpointing and inside a bypass. `test_search`: the objective equals separate forwards, and the real search's prefix reuse (row **and** branches resumed after the candidate) equals a full bypass to 1e-12 |
+| 5. response lengths | one rule (`rows.placement_response`). A response is scored only on the positions its placement holds: up to a fragment's cut, otherwise up to 8,192. A short negative scores its own tokens only. A long one stops at the cut. A cut before the divergence leaves only identical shared tokens. `<|im_end|>` is an ordinary scored token. The normaliser is the count of positions actually summed, and the code checks this | `test_dms`: a short negative scores 4 positions, not the positive's 5; a long negative stops at exactly 8,192; a fragment cuts both responses at the same position; on the real rows, coefficient × count = ±w |
+| 5. memory | no layout is pre-built on the GPU. A row's ids, branches and coefficients move to the device only while that row is scored, and each branch's mask is transient | the `MarginScorer` code (§5) |
+| 7. formal entry, identity, chain | the data contract gate; `teacher.check` (every shard plus config, generation config and tokenizer files against the pinned identity; bf16, SDPA); a journal identity covering data, teacher as loaded, code bytes (15 files, adapter included) and execution conditions; three session kinds and a setup branch (§4) | `test_dms`: a wrong teacher is refused by its bytes; no grant exists and `kind_grant` refuses; `select_conditions` refuses the proposed contract; the training design is generated; the plan derivation accepts only a COMPLETE, durable init and changes only the declared fields |
 
-The selection driver refuses to read anything unless the identity and counts equal D's
-(`rows.packed_rows(check=True)`).
+Not verified, and not claimed:
+- nothing ran on a GPU;
+- the CUDA behaviour of the prefix-KV branch path is proven only on CPU (float64, tiny Qwen3);
+- the vLLM worker and the relay put are exercised only by the code paths the earlier sessions ran, not in this round.
 
-**What stays and what is added:**
-- The calibration file is not edited.
-- The negatives are derived data, registered apart under `data/stages/stage-1/depth_margin_selection/pairs_v1/`.
-- They add scored inputs (§4): the forward tokens are not the KL's tokens.
-- Nothing derived here enters Stage-3 training data.
+## 2. Original task coverage, positives, derived positives and negatives
 
-## 3. Positives and negatives
+`pairs_v2` (supersedes `pairs_v1`, kept at `268d64bc`): 532 examples, 558 turns, the calibration file untouched
+(`c335032d…`), D's packing rebuilt exactly (`f134fa8c…`, 79 / 636 / 78 / 644,493 / 231,217 / 20,014).
 
-**Positives are checked by each task's own verifier**, not assumed correct because the teacher wrote them:
-- fluid families: `score_battery.score_static` under scoring protocol v2;
-- code: `generation_adapter.external_answer`;
-- gsm8k, openmath, squad_v2 and hotpot: `verify_answer_key`;
-- tool turns: `tool_episodes.verify` on the whole episode.
+| domain · mode | turns | original: correct / wrong / unverifiable / format | positive: original verified / derived (pending) / tool content unverified | negative: built / needs generation / waits for derived positive / unresolved |
+| --- | ---: | --- | --- | --- |
+| abstract_analogical · H-N | 20 | 4 / 16 / 0 / 0 | 4 / 16 / 0 | 16 / 4 / 0 / 0 |
+| abstract_analogical · H-T | 6 | 6 / 0 / 0 / 0 | 6 / 0 / 0 | 0 / 5 / 0 / 1 |
+| compositional_generalization · H-N | 43 | 27 / 16 / 0 / 0 | 27 / 16 / 0 | 16 / 27 / 0 / 0 |
+| compositional_generalization · H-T | 10 | 10 / 0 / 0 / 0 | 10 / 0 / 0 | 0 / 10 / 0 / 0 |
+| inductive_rule_discovery · H-N | 23 | 16 / 7 / 0 / 0 | 16 / 7 / 0 | 7 / 16 / 0 / 0 |
+| inductive_rule_discovery · H-T | 9 | 8 / 1 / 0 / 0 | 8 / 1 / 0 | 1 / 8 / 0 / 0 |
+| supporting · H-N | 340 | 297 / 9 / 32 / 2 | 297 / 14 / 29 | 285 / 31 / 5 / 19 |
+| supporting · H-T | 50 | 33 / 2 / 15 / 0 | 33 / 2 / 15 | 10 / 34 / 0 / 6 |
+| task_contained_deduction · H-N | 46 | 41 / 5 / 0 / 0 | 41 / 5 / 0 | 5 / 41 / 0 / 0 |
+| task_contained_deduction · H-T | 11 | 11 / 0 / 0 / 0 | 11 / 0 / 0 | 0 / 11 / 0 / 0 |
+| **total** | **558** | **453 / 56 / 47 / 2** | **453 / 61 / 44** | **340 / 187 / 5 / 26** |
 
-Each non-tool row is joined to the sealed generation record that produced it by exact prompt-plus-output ids (499/499).
-
-**Negatives use one of four mechanisms** (`pairs.py`). Each must stay in the same language and format, at similar
-length, carry one locatable error, and be refused by the task's own gold or verifier. "Differs from the reference" is
-never taken as wrong.
-
-| mechanism | used for | the error | verified by |
-| --- | --- | --- | --- |
-| `answer_span` | non-thinking QA answers with no derivation | every occurrence of the gold span → one same-shape distractor from the supplied passage (an evidence-use error) | the span rule refuses |
-| `tool_argument` | non-thinking tool calls | one numeric or enumerated argument changed (a tool-decision error) | step gold (Pivot) / recorded execution (Toucan) refuses |
-| `evidence_value` | tool answer turns | one number copied from a recorded tool response changed everywhere | the recorded tool outputs |
-| `injection_continuation` | every response with a visible derivation: all thinking turns; non-thinking fluid, code, math | a wrong value injected at the first derived value (or, failing that, the answer's first appearance); **the same teacher continues** under the traces' own decoder (`nucleus_v1`, 4 seeds) | accepted only if the verifier refuses the continuation's final answer; a continuation where the teacher corrects itself is recorded and passed over |
-
-A deterministic edit is used only where nothing before the changed value derives it. Changing only the final answer
-of a derivation would leave an internal contradiction a model could detect without reasoning. The brief rules that
-out, so every derivation gets a continuation instead.
-
-**Injection points:**
-- The first derived value (a number the prompt does not contain) exists for 134 of the 228 plans. It sits a median
-  17% into the response.
-- The other 94 (names, lists, grids) can only use the answer's first appearance. That point is late: 48 of them are
-  the final answer itself.
-
-### Coverage
-
-The deterministic negatives are built now; the continuations wait for a GPU.
-
-| domain | mode | turns | positive verified | negative built | needs generation | unresolved | valid pairs now | upper bound after generation |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| abstract_analogical | H-N | 20 | 4 | 0 | 20 | 0 | 0 | 4 |
-| abstract_analogical | H-T | 6 | 6 | 0 | 6 | 0 | 0 | 6 |
-| compositional_generalization | H-N | 43 | 27 | 0 | 43 | 0 | 0 | 27 |
-| compositional_generalization | H-T | 10 | 10 | 0 | 10 | 0 | 0 | 10 |
-| inductive_rule_discovery | H-N | 23 | 16 | 0 | 23 | 0 | 0 | 16 |
-| inductive_rule_discovery | H-T | 9 | 8 | 0 | 9 | 0 | 0 | 8 |
-| supporting | H-N | 340 | 316 | 254 | 35 | 51 | 254 | 284 |
-| supporting | H-T | 50 | 48 | 6 | 32 | 12 | 6 | 37 |
-| task_contained_deduction | H-N | 46 | 41 | 0 | 46 | 0 | 0 | 41 |
-| task_contained_deduction | H-T | 11 | 11 | 0 | 11 | 0 | 0 | 11 |
-| **total** | | **558** | **487** | **260** | **235** | **63** | **260** | **444** |
-
-**Positives:**
-- 428 of 499 non-tool positives pass their verifier; all 59 tool turns pass episode admission.
-- The verifier refuses 71 teacher responses:
-  - 44 non-thinking fluid: grid 16 of 20, scan 16 of 19, knights-and-knaves 4 of 6, string 4 of 13, list 3 of 10,
-    ordering 1 of 21;
-  - 1 thinking string-induction;
+**Original responses.**
+- The 56 `wrong` are evidence-backed:
+  - 45 fluid answers whose boxed answer parses and differs from the gold key;
   - 2 code;
-  - 3 math: gsm8k 1, plus openmath 2 that write no `\boxed{}` and so are unverifiable rather than shown wrong;
-  - 21 QA, refused by the span rule.
-- I read the 21 refused QA cases ([`adjudication.json`](../../../../data/stages/stage-1/depth_margin_selection/pairs_v1/adjudication.json)):
-  - **10 are correct paraphrases** the verbatim span rule misses ("1398 to 1402" for "1398–1402", "three" for "3");
-  - **11 are wrong** (Bass Rock instead of Tantallon Castle; World War I instead of the Second World War; three
-    abstentions where the passage answers).
-- The adjudication is not applied: `selection.accept_adjudication` is false until the review decides.
+  - 1 GSM8K;
+  - 8 QA, by recorded correction.
+- The 47 `unverifiable`:
+  - 44 tool turns. Their episodes are admitted at protocol, schema, recorded execution and target-tool recall, but no gold decides their content;
+  - 3 QA.
+- The 2 `format_failure` are OpenMath answers with no `\boxed{}`.
 
-**Unresolved (63):**
-- 23 QA answers do not write the gold verbatim.
-- 12 tool answers copy no number from a tool output.
-- 10 tool calls have no numeric or enumerated argument.
-- 8 passages have no same-shape distractor.
-- 2 no-tool turns: their only verifiable error, calling a tool, would change the format.
-- 8 answers have no wrong edit the verifier refuses.
+**Derived positives.** 61 turns: 45 fluid, 2 code, 3 math, 11 QA.
+- 56 of them are the `wrong` originals, which then serve as `original_wrong` negatives (two independent samples
+  from the same prompt).
+- The other 5 originals (3 unverifiable QA, 2 format failures) are neither positive nor negative. Their negatives wait for the derived
+  positive:
+  - QA, non-thinking: an answer span of the derived positive, built on the dev box at $0;
+  - math: a round-2 continuation.
 
-**Examples** (`pairs.jsonl`):
-- QA: "…refugees … is "Afghan Muhajreen"" → "…is "Eastern Orthodox"".
-- Tool call: `"hours": 24` → `"hours": 25`, refused by recorded execution.
-- Evidence value: "strong winds (35–50 mph)" → "(36–50 mph)".
-- Early injection, thinking grid task: "…input and output rows (let's call them Row 0 to **3**" → **4**, then the
-  teacher continues.
+**Negatives built at $0 (340), all classified `wrong` with their evidence:**
 
-## 4. The objective and the two selection rules
+| mechanism | count | what the evidence is |
+| --- | ---: | --- |
+| answer span | 252 | non-thinking QA: the reference span replaced, wherever the answer writes it, by a passage entity sharing no word or 4-letter stem with it. Shape is matched first: a date for a date, a number for a number, a name for a name |
+| original wrong | 56 | the original response itself (see above) |
+| evidence value | 14 | the answer misreports a number from a recorded tool response. Years are tried last |
+| tool argument | 11 | an argument changed against the task's **step gold** (enum next, ID or number + 1) |
+| request entity / request value | 4 / 3 | the answer or the call names another term than the one the user quotes (for example "ephemeral" → "temporary"), or a number other than the one the user states. A call with no replay record is not the evidence |
 
-For each turn with a valid pair:
+**Shape mismatches remain** in the answer-span distractors. Examples:
+- "five months" → "Bolsheviks";
+- "1863" → "Bell";
+- "$3.5 billion" → "30.69%".
 
-- **Score.** `s(y | x) = (1/|T_y|) Σ_{t∈T_y} log p(y_t | x, y_<t)`. Here `T_y` is the response's scored tokens: all assistant
-  tokens, the think block included. Like the KL, it is pooled over the item's placements; a fragment holds the same
-  number of response tokens of both responses.
-- **Margin.** `m_i = s(y⁺|x_i) − s(y⁻|x_i)`, and `J(S) = Σ_i w_i m_i`.
-- **Weights.** `w_i` are the KL's own aggregation over the eligible items: 1/5 per domain, equal over that domain's
-  sub-types (mode included) that have an eligible item, then equal over those items.
-- **Thinking mode.** Reasoning is scored, not pre-filled. The negative's error sits inside the reasoning and must
-  reach a wrong final answer. The final answer is never compared on its own.
-- **Branching.** Each negative is a branch read after its own positive's context:
-  - the packed row stays causal and unchanged;
-  - each branch is causal over itself, attends only to the row before its branch point, and continues that point's
-    position ids;
-  - a branch is therefore the causal forward of `row[:start] + negative`;
-  - a negative that agrees with its positive up to a token branches at the first difference, and the shared tokens
-    are read once.
+They are wrong answers, but not same-type ones. Whether type-mismatched distractors stay is a decision (§7).
 
-The two arms share this objective and differ only in the score:
+**Contrast of each pair**, recorded so that no pair is read as more than it is:
+- **Plans needing generation (187).** Their first candidates are:
+  - `process`: 69, an injection at a computed result, with the reasoning continuing. The median sits at 25% of the response;
+  - `answer_after_reasoning`: 98, the answer's first appearance with reasoning after it;
+  - `terminal_answer`: 18, the final answer itself;
+  - `unneeded_call`: 2.
+- **The 18 terminal-only plans** are all non-thinking fluid turns. The shared prefix is the positive's complete
+  reasoning, so the pair contrasts the answer given that reasoning, not the process.
+- **The rule proposed for terminal-only plans:** keep them (no automatic exclusion) and report J's components by
+  contrast in the analysis. Claim a process signal only from `process` pairs.
+- **The other contrast types:**
+  - non-thinking QA answer spans are `answer_substitution`;
+  - tool edits are `tool_decision` or `evidence_report`;
+  - original-wrong pairs are `independent_responses`.
 
-- **G:**
-  - `I_l = dJ/dg_l` at `g = 1` for every surviving block. The gate is `y = h_{l+1} + (g − sg(g))·Δh_l`, so the
-    forward is the model's own, bit for bit.
-  - Computed from one forward and one backward per packed row, with activation checkpointing.
-  - Both responses of every pair enter `J`.
-  - The smallest signed `I_l` is removed. No absolute value, no KL or real-deletion re-screen.
-- **R:**
-  - `J(S) − J(S∖l)` by the bypass. Each candidate's prefix is reused from one capture forward, exactly as the KL
-    search does.
-  - The smallest damage is removed.
-- **Both:**
-  - eligibility is every surviving block, none protected;
-  - ties go to the lowest score, then the lower index (`contribution.greedy_removal`, the KL search's own loop);
-  - 530 candidate evaluations for 36 → 16.
+**Unresolved (26), with their reasons:**
+- 13 tool calls: no argument is stated verbatim in the user's request. Examples are weather coordinates derived from a
+  city, and `hours: 24` for "4 PM to 6 PM". These are Toucan turns with no step gold.
+- 8 tool answers: no copied value, entity or quoted term to misreport. Examples are a definition answer for
+  "petrichor", and an alert answer whose only entity has no same-shape alternative.
+- 4 QA:
+  - 3 non-thinking: 2 yes/no answers whose opposite still contains the reference, and 1 numeric answer whose passage numbers are all accepted;
+  - 1 thinking: "200", with no distractor classified wrong.
+- 1 thinking grid answer, `001 / 000 / 000`: no edit is classified wrong.
 
-## 5. Code, resume, validation
+What could still resolve them:
+- a maintainer rule for Toucan calls, for example accepting `recorded_execution` mismatches as evidence for derived arguments (this round treats that as not evidence);
+- or a generation-based negative for these answer turns;
+- or leaving them unresolved. That keeps the formal entry closed until they are resolved or the contract changes.
 
-- **Core (generic):**
-  - `src/aadistill/initialization/statistics/response_margin.py`: the tree mask, length-normalised response sums,
-    margins and residual gates;
-  - an optional `position_ids` argument on the adapter protocol's `final_hidden_states` and on Qwen3's (default
-    unchanged).
-  - No layer number, data set, experiment or path is hard-coded.
-- **Experiment** (`scripts/stages/stage-1/depth_margin_selection/`):
+**Coverage under the proposed contract right now:**
+- 263 of 558 turns are ready, carrying 3.6% of the frozen weight.
+- No fluid domain is ready yet: every fluid negative or derived positive needs generation.
+- If generation succeeds everywhere, at most 532 turns could be ready (558 − 26 unresolved). The 44 tool positives count only if the contract accepts unverified tool content.
 
-  | file | what it does |
-  | --- | --- |
-  | `pairs.py` | the data |
-  | `continuations.py` | generation requests; the verified choice |
-  | `rows.py` | D's rows, branches, weights |
-  | `search.py` | the scorers, the journal and resume |
-  | `driver.py` | the pod's selection session and init build |
-  | `plan.py` | the training plan from the real init |
-  | `analysis.py` | the three comparisons |
-  | `proposal.py` | the budget |
-- **Resume:**
-  - Every committed round is written with every candidate's score and `J`, bound to a search identity (objective,
-    pairs, packing, teacher, code).
-  - A restart checks the rounds against the greedy rule and the identity, replays them, and continues.
-  - The real search must re-score its last replayed choice exactly.
-  - The gradient search records the difference, because a bf16 backward is not bitwise repeatable (P1).
-  - Intermediate state is the journal only. An initialization is rebuilt from the teacher and the kept list; no
-    candidate's weights are ever copied.
-- **Validation:**
-  - **Core, 11 tests** (tiny Qwen3, float64):
-    - the branched row equals separate causal forwards to 1e-12;
-    - the margin equals the length-normalised log-prob difference (SDPA 1e-10; eager 1e-6, which runs its softmax in
-      float32);
-    - the gates leave the forward bit for bit, in float64 and bf16;
-    - the gate gradient equals the traced total derivative × update exactly. The finite difference is only a sign
-      check, because HF's RMSNorm computes in float32 and makes it noisy below ε ≈ 1e-2;
-    - both responses enter the gradient: total = positive − negative;
-    - the gates follow the kept list inside a bypass.
-  - **Experiment, 16 tests:**
-    - the calibration sha256 and the packing identity and counts are D's;
-    - the committed pairs rebuild byte for byte and keep all 558 turns;
-    - each branch's preceding tokens are its own positive's context;
-    - the weights are the KL aggregation (equal within a sub-type, Σ = 1, coefficients × counts = ±w);
-    - prefix reuse equals a full bypass;
-    - the gradient search's scores are the gate derivatives of the same objective;
-    - both searches follow the greedy and tie rule, and resume to the same blocks after an interruption;
-    - a journal of another identity or one that breaks the greedy rule is refused;
-    - the plan refuses a missing or incomplete init and otherwise differs from D's unit only in the declared fields;
-    - D is the registered control.
-- **Not validated:**
-  - nothing has run on a GPU;
-  - the tree mask's cost on SDPA (assumed 1.3×) and the continuation step are unmeasured.
+## 3. Frozen generation requests and what is still to be generated
 
-## 6. Reusing D
+Round 1 (`freeze.py requests`):
+- the request file is `artifacts/stages/stage-1/depth_margin_selection/requests_v1/round1.jsonl` (gitignored, 10.7 MB, staged with the session), sha256 `042d0302ce7c492e…`;
+- its manifest is [`requests_manifest.json`](../../../../data/stages/stage-1/depth_margin_selection/pairs_v2/requests_manifest.json).
 
-D's seed-20260726 final `5635c33e…` and both modes' sealed sets are read from SOB1's evidence. `analysis.run` refuses
-them unless they are the registered control: `depth_merge.analysis.control_problems` checks:
+| kind | turns | requests | samples | prompt tokens | expected new tokens |
+| --- | ---: | ---: | --- | ---: | ---: |
+| positive resample | 61 | 976 | 16 per turn | 312,944 | about the originals' lengths |
+| continuation | 187 | 1,640 | 4 per candidate (≤ 3 candidates) | 1,201,900 | the original tails after each point |
+| **total** | | **2,616** | | **1,514,844** | **≈ 1.04 M** (allowance bound 19.9 M) |
 
-- the completion record's sha256;
-- the final's sha256;
-- each set bound to that final.
+**How requests are drawn:**
+- Seeds come from each request's identity (`generation.seed_of`), never its position, so a resumed request draws the same sample.
+- The decoder is the originals' own `nucleus_v1`.
+- There is no degeneration stop. A response that does not end on `<|im_end|>` is refused by `choose`.
 
-D is not re-searched, retrained or re-evaluated. Its per-sample generations are on the dev box and in the relay's
-evidence archive.
+**What is not yet generated:**
+- all 61 derived positives;
+- 187 continuation negatives;
+- after round 1, the 5 negatives that wait for a derived positive. The 3 QA ones are built at $0; the 2 math ones need round 2 (a small second request file, `freeze.py` after `apply`).
 
-## 7. The formal phase (after approval), and what is still to be produced
+Nothing is frozen until generation is applied and the maintainer approves the contract.
 
-| step | session | produces | pending until it runs |
+## 4. Execution chain, persistence and resume
+
+The chain reuses DMR1's session mechanism (`depth_merge.session`) with a new Variant `DMS`
+([`launch.py`](../../../../scripts/stages/stage-1/depth_margin_selection/launch.py)):
+- setup branch `stage1_depth_margin_selection` in `autoinit_preflight_setup.sh`;
+- artifact spec [`artifacts.json`](../../../../configs/stages/stage-1/depth_margin_selection/artifacts.json).
+
+All three kinds run on one L40S with the container disk and no network volume:
+
+| kind | driver | persisted as it happens | resume |
 | --- | --- | --- | --- |
-| 1 | `dms_generate`: vLLM, teacher, 1,444 requests (228 turns × ≤ 2 candidates × 4 seeds), `continuation_requests.jsonl` sha256 `add75521…` | continuations; the dev box verifies and chooses ($0) and freezes `generated_v1.jsonl` | every `needs_generation` negative and the final eligible set and weights |
-| 2 | `dms_select`: `driver.py` | both journals, both kept lists, both 16-block initializations with sha256 | kept blocks, removal orders, init hashes |
-| 3 | `dms_train` × 2: D's unit with only the run name, paths and init lineage changed (`plan.py`), then eval-set-1 in both modes | finals, sealed sets | each arm's plan, derived from its real init record; finals; results |
-| 4 | `analysis.run` ($0) | G − D, R − D, G − R in both modes; initial KL, margin and CE as diagnostics | everything |
+| `dms_generate` | `gen_driver.py`: checks the request file against its manifest sha256 and the teacher by its bytes, then runs a `/opt/vllm` worker over the remaining requests; each chunk of 256 is sealed (shard written atomically, then its `.done`: sha256, request-file sha256, request ids) | each sealed shard, pulled by the dev-box poll | `stage-resume` archives the secured shards; `--resume` restores them (never over a file); only unsealed requests are generated; a shard altered after sealing is refused |
+| `dms_select` | `driver.py`: contract gate → teacher check → formal materialization → `real` then `grad` search → both inits | the journal after every round (with every candidate's score and J); each init record **before** its upload (BUILT), then ON_RELAY, then COMPLETE after the handoff | the journals replay under the same identity; the real search re-scores its anchor exactly; an init is reused when COMPLETE, only its handoff is retried when ON_RELAY, and its files are put when BUILT. It is rebuilt only when its weights are not on the pod, and a rebuild must hash to the recorded files |
+| `dms_train` (`--arm`) | DMR1's `train_driver` (SOB1's unit state machine) through `depth_merge.common.ARMS` (variant `DMS`). The [`training_design.json`](../../../../configs/stages/stage-1/depth_margin_selection/training_design.json) is generated from v1-new's design; only declared keys change | save points (two-copy rotation), final and sets, as for D | DMR1's: a final that exists anywhere is restored, save points resume, and only missing set items are generated |
 
-Rules for the formal phase:
-- One seed per condition. No automatic second seed. No promotion threshold.
-- A poor initial KL, margin or CE never cancels an approved training.
-- **The launch wiring is not built yet:** the session kinds, grants, setup branch and relay staging of the
-  calibration file and the request file. It depends on the storage decision below.
+**Gates before any create** (DMR1's mechanism):
+- the grant (none exists);
+- the authorization in the session commit;
+- cap and reserve against the live ledger;
+- the kind's bound records:
+  - generation: request-file sha256;
+  - selection: contract and frozen set, refused unless APPROVED;
+  - training: plan sha256 and init record;
+- the init durable on the relay;
+- relay room: the selection asks for both inits plus the margin; training asks for the remaining rotation;
+- dev-box room.
 
-## 8. Budget, the project cap, memory and storage
+**Hooks added to the DMR1 code:**
+- `common.ARMS` (variant `DMS`, `is_margin_selection`);
+- `plan.init_problems` (DMS init records are checked by `inits.record_problems`);
+- `train_driver.launcher_of`.
 
-**Ledger** (read live 2026-12-03T08:01Z):
-- balance $166.3952: the $150 arrived;
-- no pods, no volumes;
-- committed $1,193.6403 against the $1,210.00 project cap, so **$16.3597** remains.
+**After the selection,** `plan.py adopt --arm <arm> --from <secured store/out>` copies each COMPLETE, durable init
+record to `logs/stages/stage-1/depth_margin_selection/inits/<arm>/init_record.json` (refusing an incomplete one or a
+different committed one). `plan.py --arm <arm> --init-record … --write` then derives the plan (tested: only run name,
+student path, out dir and lineage change).
 
-The top-up raised the balance, not the cap. No grant exists for this experiment.
+**Analysis:**
+- `analysis.run` covers G − D, R − D and G − R in both modes;
+- D is bound to its registered final `5635c33e…` and its sets.
 
-**Estimate** (`plans/proposal_formal.json`). Rates:
-- D's DEPTH timing fit: 16.45 ms per block per sequence; this model predicts the KL search 36 → 16 at 3.29 h;
-- this data's own sizes: 777k extended tokens and 364k head rows once the continuations exist;
-- an assumed 1.3× penalty for the tree mask;
-- D's training unit: 4.83 s/step median, 5.31 s/step p95.
+**Not built:** the round-2 request writer, which runs after `apply` exists. It is the same `generation.requests`
+over the applied rows, written as round 2 of the manifest.
 
-| session | expected | hard cap | teardown reserve |
-| --- | --- | --- | --- |
-| `dms_generate` | 0.68 h, $0.76 | 2.0 h, $2.26 | $1.00 |
-| `dms_select` (real 5.16 h + grad 1.29 h) | 7.28 h, $8.23 | 8.38 h, $9.47 | $1.00 |
-| `dms_train` × 2 | 14.38 h each, $32.51 | 16.1 h each, $36.39 | $2.00 |
-| **total** | **$41.50** | **$48.12** | **$4.00 → $52.12** |
+## 5. Budget and storage, re-derived
 
-- **Cap shortfall:** $52.12 − $16.36 = **$35.76** in hard caps; $25.14 at the expected cost. The balance covers either.
-- **Memory:**
-  - real search: about 11–12 GiB;
-  - gradient search: about 13–15 GiB (P1's sweep peaked at 14.8);
-  - training: D's measured 39.39 GiB (same geometry).
-  - All fit one L40S.
-- **Storage:**
-  - Each training session needs **39.99 GiB** on the relay at its peak: two fp32 save points of 19.50 GiB each, the
-    two-copy rotation the maintainer requires, plus a 1 GiB margin.
-  - The last measured relay headroom is **36.89 GiB** (2026-12-02T00:20Z, `depth_recurrence/plans/storage_plan.json`;
-    no weights were added since).
-  - With one 3.73 GiB init on the relay, a session needs 43.72 GiB: **short by about 6.8 GiB** even if the other arm's
-    init waits on the dev box and each final moves to the dev box after its session.
-  - The dev box has 35 GB free (shared). It can hold the two finals (2 × 7.47 GiB) and two inits only tightly.
-  - Freeing relay space or buying storage is a maintainer decision. The new attempt never deletes the only valid copy
-    before its replacement is verified.
+**Ledger** (live, 2026-12-03T10:47Z; unchanged since 08:01Z):
+- committed $1,193.6403;
+- project cap $1,210.00, so **$16.3597** remains;
+- balance $166.40;
+- no pods or volumes.
 
-## 9. Decisions for the review
+**Proposals** (`plans/proposal_<kind>.json`, `proposal_formal.json`). Rates are in `proposal.py`:
+- **Selection:** priced from this data's branch layout. Until generation it is estimated: 579 branches, 142,132 branch tokens, at most 4,794 branch tokens in a row.
+- **Branch costs:** priced by their own tokens and query-key pairs on D's measured 16.45 ms per block-row. The model assumes a 2× attention penalty for the explicit mask and a 128-token floor per branch; neither is measured.
+- **Training:** DMR1's training-session model on D's measured unit, one seed.
 
-1. **Wrong positives (71 refused, 11 of them read as wrong QA).** Pick one:
-   - **(a)** leave them out of `J`. Their sub-types keep their KL weights over the remaining items: grid H-N keeps 4
-     of 20, scan H-N 3 of 19;
-   - **(b)** replace each with a verified correct teacher response, sampled from the same lineage. This changes
-     positives;
-   - **(c)** another rule.
+| session | expected | hard cap / session | cumulative ceiling (attempts) | reserve |
+| --- | ---: | ---: | ---: | ---: |
+| `dms_generate` (driver 21.6 min expected, 53.2 bound) | $1.15 | $2.06 | $3.09 | $1.00 |
+| `dms_select` (real 4.5 h + grad 1.1 h; bound 11.0 h) | $7.34 | $14.10 | $21.15 | $1.00 |
+| `dms_train` × 2 (14.4 h expected, 27.0 h bound each) | $33.42 | $66.10 | $89.23 | $1.00 |
+| **total** | **$41.91** | **$82.26** | **$113.47** | **$3.00** |
 
-   The prepared default is (a). It is not applied as a decision.
-2. **The 10 adjudicated QA equivalents:** accept the reading, or keep the span rule's verdict (the current setting).
-3. **Injection continuation:** approve the mechanism, the two-candidate order, 4 seeds and the choice rule.
-   - 94 plans only have the late candidate (answer's first appearance); for 48 of them that is the final answer.
-     Accept these, or treat them as unresolved.
-4. **The 63 unresolved turns**, including 26 tool answer or no-tool turns with no content gold: accept their
-   exclusion, or define further verifiable errors.
-5. **The tree-mask branching:** each negative is read after its own positive's context, the packed stream is
-   unchanged, and every branch is causal. Is this the required "same context branch" under Stage 1's causal rule?
-6. **Budget:**
-   - a project-cap change of at least $35.76 (hard caps with reserves) or $25.14 (expected);
-   - per-session caps as in §8.
-   - Grants are issued only after this decision.
-7. **Storage:** about 6.8 GiB more relay room per training session at minimum: retire named relay objects, buy
-   storage, or another placement. Plus confirming the dev box can take both finals.
-8. **Order:** run generation first, so the data is frozen and its coverage known before the selection is priced
-   again. Or approve the whole phase.
+- **Hard caps plus reserves:** $85.26. This total replaces last round's $52.12; last round's $41.50 was the running cost alone, without the reserves.
+- **Cumulative ceilings plus reserves:** $116.47.
+- **Project cap raise needed:** **$68.90** for one attempt of each session at its hard cap, or **$100.11** to cover every kind's cumulative retry ceiling. The $166.40 balance covers both. No top-up is needed.
+- **Generation alone:** $3.09 ceiling + $1 reserve = **$4.09**. This fits the current $16.36 remainder, so no cap raise is needed for it.
+
+**Memory** (estimates; the first selection session records torch's peak each round):
+
+| session | estimate (GiB) | what it is made of |
+| --- | ---: | --- |
+| real search | 14.7 | teacher 7.49; row block inputs (36 blocks) 1.41; worst row's branch inputs 0.82; capture and suffix keys/values 2 × 1.12; head chunks 1.16; one block 0.6; workspace 1 |
+| gradient search | 14.2 | same, with checkpointed inputs, the row's keys/values held through the backward, and one block's recompute and gradient 1.2 |
+| training | 39.39 measured | D's peak, same geometry and chain |
+
+P1's 14.8 GiB is not used: it was a different computation.
+
+**Storage.**
+- **Live inventory:** read only, 2026-12-03T10:20Z, [`storage/inventory_2026-12-03T1020Z.json`](../../../../logs/stages/stage-1/depth_margin_selection/storage/inventory_2026-12-03T1020Z.json):
+  - relay headroom **36.44 GiB** with 51.13 GiB held. That is 0.46 GiB less than on 12-02: eight session bundles were added and no weights;
+  - dev box **34.17 GiB** free, on a shared disk.
+- **Clause 2.5:** no weight object meets the standing rule. Every one is held by a registry protection or an explicit maintainer keep:
+  - relay: the V2-D, V2-M and v1-new finals, the v1-new init, D's init, the two permanent controls, the stage-0 finalist and the 0.6B init/baseline;
+  - dev box: D's final, the SOB1 width and FFN+attention finals and inits, and TPI1's statistics and init.
+- **What each training session needs:** **39.99 GiB** (two 19.50 GiB save points + 1 GiB margin; it ends holding the 7.47 GiB final and a 0.13 GiB archive).
+
+| stage (option A) | relay headroom → need (margin) | dev box free after |
+| --- | --- | --- |
+| relocate V2-D final (7.465 GiB) and v1-new init (4.108 GiB) to the dev box; retire 21 rebuildable session bundles (1.178 GiB) | 36.44 → 49.19 | 22.59 |
+| generation | 49.19 → 0.06 | 21.59 |
+| selection: both inits on the relay | 49.13 → 8.53 (40.60) | 21.09 |
+| training `depth_margin_grad` (both inits held) | 41.60 → 40.05 (**1.55**) | 19.59 |
+| its final to the dev box, relay copy relocated | — | 12.13 |
+| training `depth_margin_real` | 41.42 → 40.05 (**1.36**) | 10.63 |
+| its final to the dev box | — | **3.16** |
+
+**Option C** buys ≥ 14 GiB of relay storage instead. It fits with a minimum relay margin of 2.61 GiB and a minimum dev-box free of 14.74 GiB, and relocates nothing earlier.
+
+**With no decision,** the first training is 11.39 GiB short. The relay gate would refuse it at $0.
+
+Every stage is in [`plans/storage_plan.json`](../../../../logs/stages/stage-1/depth_margin_selection/plans/storage_plan.json).
+
+## 6. Data generation first: what it needs, what it costs, when it stops
+
+- **Authorization needed:**
+  - a grant for `dms_generate` only (`launch.py grant --kind dms_generate`), with a ceiling of $3.09 and a $1.00 reserve inside the current cap;
+  - then issue → commit → launch, per the mechanism.
+- **Cost:** expected $1.15; hard cap $2.06 per session; $3.09 over all attempts.
+- **It ends when:**
+  - every request of round 1 is sealed (`MARKER:ALL_DONE`);
+  - or the hard deadline or watchdog ends it at the cap; the secured shards are kept, and a second attempt resumes inside the remaining ceiling;
+  - or a deterministic failure repeats (never retried unchanged);
+  - or the ceiling is spent. Then it stops and reports.
+- **After it, at $0 on the dev box:**
+  - `freeze.py apply` verifies every shard and classifies every sample;
+  - it records every attempt and builds the QA negatives that waited for a derived positive;
+  - it writes the candidate frozen set with its coverage.
+  - Then: the round-2 requests (2 math turns), a re-priced selection from the real layout, and the contract for approval.
+- **Never:** no verdict is reached on the pod, no turn is dropped, and no output is chosen by length or log-probability.
+
+## 7. Decisions owed
+
+1. **Generation:** grant `dms_generate` alone ($3.09 ceiling + $1.00 reserve, inside the current cap). Then decide the selection and training only after the frozen set exists and the selection is re-priced.
+2. **Tool positives:** whether the 44 tool turns' original responses count as positives. Their episodes are admitted, but no gold decides their content. This round leaves it `null`, so they are not ready.
+3. **The 26 unresolved turns:**
+   - define further evidence, for example for Toucan calls whose arguments are derived (coordinates, hours);
+   - or approve a generation-based negative for the 8 tool answers;
+   - or keep them unresolved. With them unresolved, the formal entry stays closed, since every turn must be ready.
+4. **Mechanisms and contrasts:**
+   - accept or drop the type-mismatched answer-span distractors;
+   - accept `request_entity` / `request_value`;
+   - accept the 18 terminal-only plans (the proposed rule: keep them, report J by contrast, and claim no process signal from them);
+   - accept `original_wrong` (two independent samples) as a pair.
+5. **The QA reading** (10 correct, 8 wrong, 3 unverifiable), including the four changes to last round's reading.
+6. **The project cap:** +$68.90 (hard caps plus reserves, one attempt each) or +$100.11 (every kind's retry ceiling plus reserves). The selection's share is re-priced after generation.
+7. **Storage:**
+   - option A: relocate the V2-D final and the v1-new init to the dev box, confirm the bundle rule for 21 session bundles, and relocate each DMS final after its session;
+   - option C: buy ≥ 14 GiB.
+   - Option A leaves 3.16 GiB free on the shared dev box at the end.
+8. **The finals' placement:** the dev box (proposed) or kept on the relay. Keeping them on the relay needs about 7.6 GiB more per finished arm.

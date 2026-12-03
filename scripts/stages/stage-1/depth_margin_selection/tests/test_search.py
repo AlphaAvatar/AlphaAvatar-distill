@@ -1,6 +1,8 @@
-"""The two depth searches on a tiny random Qwen3 (CPU, float64): the real search's prefix reuse equals a full
-bypass, the gradient search's scores are the gate derivatives of the same objective, both follow the greedy rule,
-and a search interrupted after a committed round resumes to the same result."""
+"""The two depth searches on a tiny random Qwen3 (CPU, float64): the objective equals separate plain causal forwards
+of every sequence, the real search's prefix reuse (row AND branches resumed after the candidate) equals a full
+bypass, the gradient search's scores are the gate derivatives of that same objective, both follow the greedy rule,
+and a search interrupted after a committed round resumes to the same result. Responses differ in length (a short
+negative, a long negative, a derived positive branched from the response start)."""
 from __future__ import annotations
 
 import json
@@ -16,7 +18,6 @@ for _p in ("src", "scripts"):
 
 from aadistill.initialization.adapters import register_builtin_adapters  # noqa: E402
 from aadistill.initialization.specs.arch import get_adapter  # noqa: E402
-from aadistill.initialization.statistics import layer_importance as LI  # noqa: E402
 from aadistill.initialization.statistics.contribution import bypassed_blocks  # noqa: E402
 from aadistill.initialization.statistics.response_margin import Branch, ScoredResponse  # noqa: E402
 from stages.depth_margin_selection import search as S  # noqa: E402
@@ -47,22 +48,56 @@ def _specs():
     for _row in range(2):
         ids = torch.randint(0, 48, (20,), generator=g).tolist()
         br, resp, own = [], [], []
-        for start in (4, 13):                       #: two items per row, responses [start, start+5)
-            neg = torch.randint(0, 48, (4,), generator=g).tolist()
-            br.append(Branch(start=start + 1, tokens=tuple(neg)))
-            resp += [ScoredResponse(row_targets=tuple(range(start, start + 5))),
-                     ScoredResponse(row_targets=(start,), branch=len(br) - 1, branch_targets=(0, 1, 2, 3))]
-            own += [(item, +1), (item, -1)]
-            coef[(item, +1)], coef[(item, -1)] = 0.25 / 5, -0.25 / 5
-            item += 1
+        #: item A: response [4, 9), a SHORT negative (shares 1 token, 2 of its own); item B: response [13, 18), a
+        #: derived positive (3 tokens from the response start) and a LONG negative (6 tokens)
+        br.append(Branch(start=5, tokens=tuple(torch.randint(0, 48, (2,), generator=g).tolist())))
+        resp += [ScoredResponse(row_targets=tuple(range(4, 9))),
+                 ScoredResponse(row_targets=(4,), branch=0, branch_targets=(0, 1))]
+        own += [(item, +1), (item, -1)]
+        coef[(item, +1)], coef[(item, -1)] = 0.25 / 5, -0.25 / 3
+        item += 1
+        br.append(Branch(start=13, tokens=tuple(torch.randint(0, 48, (3,), generator=g).tolist())))
+        br.append(Branch(start=13, tokens=tuple(torch.randint(0, 48, (6,), generator=g).tolist())))
+        resp += [ScoredResponse(branch=1, branch_targets=(0, 1, 2)),
+                 ScoredResponse(branch=2, branch_targets=tuple(range(6)))]
+        own += [(item, +1), (item, -1)]
+        coef[(item, +1)], coef[(item, -1)] = 0.25 / 3, -0.25 / 6
+        item += 1
         specs.append(RowSpec(ids=ids, branches=br, responses=resp, owners=own))
     return specs, coef
+
+
+def _plain_j(m, specs, coef):
+    """J from SEPARATE plain causal forwards: the row alone for row targets, ``row[:start] + branch`` for each
+    branch's targets (no recorded prefix, no checkpointing)."""
+    total = torch.zeros((), dtype=torch.float64)
+    for sp in specs:
+        lp_row = torch.log_softmax(m(torch.tensor([sp.ids])).logits[0].double(), -1)
+        for (i, s), r in zip(sp.owners, sp.responses):
+            acc = sum((lp_row[p - 1, sp.ids[p]] for p in r.row_targets), torch.zeros((), dtype=torch.float64))
+            if r.branch_targets:
+                b = sp.branches[r.branch]
+                seq = sp.ids[:b.start] + list(b.tokens)
+                lp = torch.log_softmax(m(torch.tensor([seq])).logits[0].double(), -1)
+                acc = acc + sum(lp[b.start + k - 1, seq[b.start + k]] for k in r.branch_targets)
+            total = total + coef[(i, s)] * acc
+    return total
 
 
 def _scorer():
     m = _qwen()
     specs, coef = _specs()
     return m, S.MarginScorer(ADAPTER, m, specs, coef)
+
+
+def test_the_objective_is_separate_plain_forwards():
+    m, sc = _scorer()
+    with torch.no_grad():
+        want = float(_plain_j(m, *_specs()))
+    assert sc.objective() == pytest.approx(want, abs=1e-12)
+    with bypassed_blocks(m, {1, 3}), torch.no_grad():
+        want_b = float(_plain_j(m, *_specs()))
+    assert sc.objective(frozenset({1, 3})) == pytest.approx(want_b, abs=1e-12)
 
 
 def test_real_round_prefix_reuse_equals_a_full_bypass():
@@ -77,20 +112,16 @@ def test_real_round_prefix_reuse_equals_a_full_bypass():
 
 
 def test_grad_round_is_the_gate_derivative_of_the_same_objective():
+    from aadistill.initialization.statistics.response_margin import residual_gates
     m, sc = _scorer()
     skipped = {4}
     cands = [c for c in range(N) if c not in skipped]
     got = sc.grad_round(skipped, cands, checkpoint=True)
-    #: against the traced total derivative at each surviving block's output, on the bypassed model
-    kept = [i for i in range(N) if i not in skipped]
-    want = torch.zeros(len(kept), dtype=torch.float64)
     with bypassed_blocks(m, skipped):
-        for r in sc.rows:
-            with torch.enable_grad(), LI.traced_residual_stream(ADAPTER, m, requires_grad=True) as tr:
-                jr = sc._row_j(r)
-                grads = torch.autograd.grad(jr, [tr.outputs[i] for i in range(tr.n_blocks)])
-            want += torch.stack([(gr * tr.update(i)).sum() for i, gr in enumerate(grads)])
-    assert got == pytest.approx([float(x) for x in want], rel=1e-6, abs=1e-12)
+        with torch.enable_grad(), residual_gates(ADAPTER, m) as g:
+            _plain_j(m, *_specs()).backward()
+        want = g.grad.double()
+    assert got == pytest.approx([float(x) for x in want], rel=1e-6, abs=1e-12)     #: float32 gates
     assert sc.last["J_current"] == pytest.approx(sc.objective(frozenset(skipped)), abs=1e-12)
 
 

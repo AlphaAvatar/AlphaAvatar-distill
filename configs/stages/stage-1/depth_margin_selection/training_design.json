@@ -1,0 +1,263 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.training_design/v1",
+ "study_id": "DMS",
+ "experiment": "depth_margin_selection",
+ "status": "PREPARED at $0: nothing granted, issued, selected, built, trained or evaluated",
+ "derived_from": {
+  "path": "configs/stages/stage-1/depth_merge/split_design.json",
+  "sha256": "7557c7595991059dd21aa85631f5a2f9e7b750a82a831bc3b7a6ea74d5f7c243",
+  "rule": "keys ['teacher', 'lineage', 'evaluation', 'training_execution_stage', 'stage', 'cost_model'] kept verbatim; every other key below is this experiment's"
+ },
+ "design": {
+  "path": "configs/stages/stage-1/depth_margin_selection/design.json",
+  "sha256": "bd43034fb152b2f04e68fcc85011597e9216e7371f397e8ba3781bbaffdd0441"
+ },
+ "teacher": {
+  "model": "Qwen/Qwen3-4B",
+  "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "root_teacher_id": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c",
+  "root_teacher_sha256": "a8b9dec375a8f2c5238cac67e7542b3cbaed02d02385e08b05806a75be911192",
+  "identity": {
+   "path": "configs/stages/stage-2/teacher_modes/teacher_identity.json",
+   "sha256": "624027db1f8608f9637a72ef77e82e30c2a8b1b4c1ebd513422f89bbdeba7b7f"
+  },
+  "lineage": "the hybrid Qwen3-4B, NOT Qwen3-4B-Thinking-2507 (AGENTS.md P17.1): selection, calibration, statistics, training data, the online KD teacher, tokenizer, chat template and configuration all derive from this one checkpoint",
+  "config_sha256": "8ba006f74fecfaaeb392872a60f4a480e7ec9860153d2e1b769ec81f9a147f8a",
+  "num_parameters": 4022468096
+ },
+ "lineage": {
+  "rule": "one teacher lineage (AGENTS.md P17.1): the original hybrid Qwen3-4B for calibration, statistics, initialization, the online KD teacher, the tokenizer, chat template and configuration; the training pack is that teacher's"
+ },
+ "evaluation": {
+  "set": "eval-set-1 (development-exposed: no result here is a never-seen blind one)",
+  "every_item": "every item of every unit, in both modes, for every model evaluated",
+  "protocol": {
+   "eval_set": "eval-set-1",
+   "manifest_sha256": "62a1a5d3357d73c94f7eadf56809e3853b24ff3a6a948e19c0177168cce77571",
+   "decoding": {
+    "path": "configs/shared/evaluation/decoding/nucleus_v1.json",
+    "sha256": "912214c68db6acd8a42643b24e4aa7a420603884ca6b20ba845a099cfe5b00c4"
+   },
+   "context": {
+    "tokens": 8192,
+    "rule": "every model here -- each untrained arm, the teacher, each recovered arm -- generates until EOS or 8,192 tokens minus its rendered prompt, passed explicitly to both runners (--trained-context 8192): the recovered students' trained context, and the same value for the other two so the three are read under one context (maintainer 2026-11-19)"
+   },
+   "action_protocol": "v2",
+   "system_message": "You are a helpful Assistant.",
+   "degeneration_check_every": 256,
+   "modes": {
+    "H-T": {
+     "template_kwargs": {
+      "enable_thinking": true
+     },
+     "dir": "evaluation_thinking",
+     "role": "primary",
+     "think_state": "self_opening"
+    },
+    "H-N": {
+     "template_kwargs": {
+      "enable_thinking": false
+     },
+     "dir": "evaluation_non_thinking",
+     "role": "key secondary",
+     "think_state": "preclosed"
+    }
+   },
+   "package": {
+    "rule": "teacher_sidecars_v1",
+    "sidecars": [
+     "tokenizer.json",
+     "tokenizer_config.json",
+     "vocab.json",
+     "merges.txt",
+     "generation_config.json"
+    ],
+    "what": "the model's weights and config linked, the teacher's tokenizer files and generation config copied and hashed against teacher_identity.json -- one rule for every model evaluated (common.package), as RI-S1 packaged its groups"
+   },
+   "resume": "each finished sample is streamed and sealed (reasoning_inheritance.driver.fluid / capability with this protocol passed in): a later attempt generates only the samples without a sealed record, each under the seed its item derives; nothing is generated twice and nothing is chosen by outcome",
+   "think_state_rule": "the think state every rendered prompt of the mode carries, as the A-MIX plan's evaluations declare it (training_plan.json :: evaluations[].think_state): thinking self_opening, non-thinking preclosed; checked record by record (completion.py)"
+  },
+  "models": {
+   "post_recovery": "depth_merge_split's one seed (20260726) after recovery: one final, both modes (H-T, H-N), every item",
+   "control": "D = SOB1 depth_only s20260726 and M = V1 depth_merge s20260726: their registered finals and sealed sets, reused"
+  },
+  "untrained": "not evaluated on eval-set-1: SOB1 found every untrained arm at 0/570 in both modes; the build's state evaluation is the diagnostic"
+ },
+ "training_execution_stage": "stage3_recovery",
+ "stage": 1,
+ "cost_model": {
+  "basis": "SOB1's measured depth session (sob1_train_depth_only_20261122_223829: 1,708.3 min, $31.6179; 4.83 s / step; evaluation 34.5-35.5 / 6.9-7.2 min per seed and mode) for training; RI-LM1's measured statistics (117 s for 14 blocks) and assignment (178 s each) for the build",
+  "rate_usd_per_h": 1.1105,
+  "price_cap_usd_per_h": 1.11,
+  "container_disk_gb": 150
+ },
+ "training": {
+  "derived_from": {
+   "path": "logs/stages/stage-1/single_operator_budget/plans/training_plan_depth_only.json",
+   "sha256": "4eeab53fee1d8c0ca22d7cf15ff79416eef57af52cc37b659d25818f257aa359",
+   "rule": "each unit is SOB1's depth unit of the same seed with only changed_fields replaced (depth_merge/plan.py compares every other field): SOB1's depth recovery recipe, unchanged"
+  },
+  "changed_fields": [
+   "unit",
+   "arm",
+   "config.run_name",
+   "config.student_path",
+   "config.out_dir",
+   "config.lineage.initialization"
+  ],
+  "recipe": "every other field of SOB1's depth unit, compared field by field (`plan.py`): stage stage3_recovery; seed 20260726 only (one seed: training.single_seed); 9,701 optimizer steps, 3 epochs of 6,467 packed sequences of 8,192 tokens; batch size 2, micro-batch size 1, 2 gradient accumulation steps; fp32 parameters with bf16 autocast and gradient checkpointing; the teacher in bf16 as the online KD teacher; CE 0.25 + KD 1.0, temperature 1.0, assistant scope, Top-200 + tail; AdamW lr 5e-5, weight decay 0.01, betas (0.9, 0.95), eps 1e-8, clip 1.0; 485 warmup steps, cosine to 0.1; SOB1's trainable patterns, unchanged: every block's attention (q/k/v/o projections, q/k norms), MLP (gate/up/down projections) and both layer norms, and the final norm, train; the embedding, tied with the head, stays frozen; no further freezing; cross_context packing (sequential, truncation allowed, standard causal attention); the same pack, tokenizer and save points (every 1,104 steps, keep 1)",
+  "data": {
+   "before_packing": {
+    "examples": 45363,
+    "turns": 56408,
+    "unique_supervised_tokens": 11862564,
+    "reasoning_tokens": 4945744,
+    "answer_tokens": 6916820,
+    "tool_calling_tokens": 995341,
+    "thinking_unique_supervised_tokens": 5935809,
+    "non_thinking_unique_supervised_tokens": 5926755
+   },
+   "after_packing": {
+    "packed_sequences": 6467,
+    "sequence_length": 8192,
+    "epochs": 3,
+    "optimizer_steps": 9701,
+    "kd_positions_per_step_median_measured": [
+     3541.5,
+     3585.5
+    ],
+    "note": "supervised-token exposure is counted from the trainer's log (sum of kd_positions), never derived"
+   },
+   "source": "logs/stages/stage-2/teacher_modes/plans/mixed_training_plan.json :: units[*].data"
+  },
+  "seeds": [
+   20260726
+  ],
+  "unit_order": {
+   "arms": [
+    "depth_margin_grad",
+    "depth_margin_real"
+   ],
+   "seeds": [
+    20260726
+   ]
+  },
+  "plans": "logs/stages/stage-1/depth_margin_selection/plans/training_plan_<arm>.json (depth_merge/plan.py --arm <arm> --init-record <its committed init record>)",
+  "durability": {
+   "listing_attempts": 5,
+   "listing_wait_seconds": 60,
+   "listing_timeout_seconds": 600,
+   "handoff_attempts": 4,
+   "handoff_wait_seconds": 120,
+   "upload_floor_bytes_per_second": 120000000.0,
+   "download_floor_bytes_per_second": 2600000.0,
+   "transfer_margin": 1.25,
+   "closeout_reserve_seconds": 1800,
+   "memory_probe_steps": 4,
+   "basis": "TPI1's 20 save points and finals: uploads 121-161 MB/s; verifying downloads 128-386 MB/s, with an episode of 2.6-4.6 MB/s on the private-repo download path (2026-11-17/18). A 2B save point is 20.9-22.6 GB, so a floor-rate verify takes up to 2.4 h: copies get their time from their bytes, and a session stops training early enough to secure its last save point and the final before its hard deadline",
+   "rules": [
+    "an unreadable relay listing is retried and never read as empty: a unit goes back to step 0 only when a listing that WAS read holds no save point (train_driver.restore_savepoint)",
+    "weights uploaded and verified are never sent again: only their record's publication (the handoff) is retried (SavepointMirror.mirror_once, hand_off_with_retries)",
+    "a save point is retired only after the next one hands off; save points only after the final hands off"
+   ]
+  },
+  "memory": {
+   "card": "one NVIDIA L40S",
+   "expected": {
+    "basis": "V1's MEASURED L40S peaks at 16 layers (the same recipe): 39.24 GiB allocated, 40.48-41.39 GiB reserved, 3.06 GiB least free of about 43.9 GiB usable (memory_probe, dmr1_merge_train_2026112*)",
+    "added_gib": {
+     "two_trainable_fp32_blocks_weights_grads_adamw": 3.008,
+     "two_checkpointed_block_inputs": 0.156
+    },
+    "estimate_gib": {
+     "peak_allocated": 42.4,
+     "peak_reserved": [
+      43.64,
+      44.55
+     ]
+    },
+    "risk": "HIGH: the estimated peak (about 42.4 GiB allocated, 43.6-44.6 reserved) is within about 1.5 GiB of the L40S's usable memory and may exceed it. The first four steps' memory_probe measures it; an out-of-memory error is answered first by protocol-neutral steps (expandable segments, kd_chunk), and only after a measured OOM and a decision of its own by an 80 GB card"
+   },
+   "first_steps": "every unit's trainer logs, for its first `durability.memory_probe_steps` optimizer steps, the peak allocated, peak reserved and the device's free memory after each phase (forward + KD/CE loss, backward, gradient clip, optimizer step: AdamW allocates its state at the first one), and an out-of-memory error with the phase it was raised in (aadistill.training.train.MEMORY_PROBE_ENV; execution only, never in the config hash); the driver keeps them in units.json :: memory",
+   "on_oom": [
+    "locate the phase (units.json :: memory.oom_phase)",
+    "in the forward / KD phase: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True, then a smaller loss.kd_chunk (512 -> 256; the same reduction in smaller row chunks), recorded as a deviation",
+    "in the optimizer step: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True, then AdamW without the multi-tensor (foreach) temporaries, recorded as a deviation",
+    "never: a shorter sequence, another attention, another effective batch size",
+    "an 80 GB card only for the affected arm, after these fail on a measured OOM, as a proposal to the maintainer (AGENTS.md P8.2)"
+   ]
+  },
+  "single_seed": {
+   "rule": "AGENTS.md 4.3: one seed per condition; no automatic second seed; no promotion threshold"
+  }
+ },
+ "arms": {
+  "depth_margin_grad": {
+   "label": "greedy 36 -> 16, one block per round, each round the signed gate derivative I_l = dJ/dg_l at g = 1 on the CURRENT model; remove the smallest I_l",
+   "geometry": {
+    "num_hidden_layers": 16
+   },
+   "num_parameters": 2003851776,
+   "execution": "each layer once",
+   "seeds": [
+    20260726
+   ],
+   "checkpoint_bytes": {
+    "init_bf16": 4007703552,
+    "final_fp32": 8015407104,
+    "save_point": 20934572032,
+    "rule": "derived: 2P / 4P / 4P + 8T (module docstring)"
+   }
+  },
+  "depth_margin_real": {
+   "label": "greedy 36 -> 16, one block per round, each round the real bypass damage J(S) - J(S without l) on the CURRENT model; remove the smallest damage",
+   "geometry": {
+    "num_hidden_layers": 16
+   },
+   "num_parameters": 2003851776,
+   "execution": "each layer once",
+   "seeds": [
+    20260726
+   ],
+   "checkpoint_bytes": {
+    "init_bf16": 4007703552,
+    "final_fp32": 8015407104,
+    "save_point": 20934572032,
+    "rule": "derived: 2P / 4P / 4P + 8T (module docstring)"
+   }
+  }
+ },
+ "storage": {
+  "relay_prefix_root": "durable/stage1_depth_margin_selection",
+  "pod_root": "/workspace/depth_margin_selection",
+  "local_store": "~/aad-artifacts/stage1_depth_margin_selection",
+  "phase_2_finals": {
+   "placement": {
+    "depth_margin_grad": "dev_box",
+    "depth_margin_real": "dev_box"
+   },
+   "_placement": "PENDING the maintainer's storage decision (plans/storage_plan.json): each fp32 final is fetched to the dev box at closeout and verified there; its relay copy is relocated only under that decision"
+  },
+  "relay_rotation": "keep",
+  "relay_margin_gib": 1.0,
+  "closeout_archive_bytes_bound": 134217728
+ },
+ "analysis": {
+  "comparisons": [
+   [
+    "depth_margin_grad",
+    "D"
+   ],
+   [
+    "depth_margin_real",
+    "D"
+   ],
+   [
+    "depth_margin_grad",
+    "depth_margin_real"
+   ]
+  ],
+  "module": "depth_margin_selection/analysis.py"
+ },
+ "authorizes": "nothing"
+}

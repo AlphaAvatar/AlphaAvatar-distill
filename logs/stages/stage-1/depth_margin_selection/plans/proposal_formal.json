@@ -1,84 +1,100 @@
 {
- "schema": "aadistill.stage1.depth_margin_selection.proposal/v1",
+ "schema": "aadistill.stage1.depth_margin_selection.proposal/v2",
  "status": "ESTIMATE for review",
- "price": {
-  "gpu_usd_per_hour": 1.11,
-  "disk_usd_per_hour": 0.0205
+ "position": {
+  "read_utc": "2026-12-03T10:47:26+00:00",
+  "committed_usd": 1193.6403,
+  "project_cap_usd": 1210.0,
+  "project_remaining_usd": 16.3597,
+  "balance_usd": 166.3951972729,
+  "pods": [],
+  "volumes": [],
+  "spend_per_hour": 0.0,
+  "note": "one live reading of the ledger (SE.live_position) for the cap and the balance"
  },
- "inputs": {
-  "extended_tokens": 777021,
-  "non_padding_tokens": 644493,
-  "unique_head_rows": 363745,
-  "generated_new_tokens_expected": 499880,
-  "block_factor": 1.567,
-  "head_ms_per_candidate_sequence": 70.2,
-  "tree_mask_penalty": 1.3,
-  "tree_mask_penalty_status": "assumed, unmeasured"
+ "layout_estimate": {
+  "rows": 79,
+  "row_tokens": 644493,
+  "branches": 579,
+  "branch_tokens": 142132,
+  "max_branch_sequence": 8192,
+  "max_branches_in_a_row": 15,
+  "max_branch_tokens_in_a_row": 4794,
+  "branch_attention_pairs": 594944943,
+  "row_attention_pairs": 2632786587
  },
- "model_check": {
-  "kl_search_36_to_16_hours_by_this_model": 3.29,
-  "recorded_kl_search_note": "the fit predicts D's 36->28 journal at 6,930 s against 7,032 s recorded"
+ "search_hours": {
+  "real_hours": 4.5,
+  "grad_hours": 1.1,
+  "kl_check_hours": 3.29
  },
- "searches_hours": {
-  "real": 5.16,
-  "grad": 1.29
+ "generation": {
+  "requests": 2616,
+  "expected_new_tokens": 1043040,
+  "max_new_tokens": 19894500,
+  "prompt_tokens": 1514844
+ },
+ "memory": {
+  "select_real_gib": 14.7,
+  "select_grad_gib": 14.2,
+  "parts_gib": {
+   "teacher_bf16": 7.49,
+   "row_block_inputs_36": 1.41,
+   "branch_block_inputs_36_worst_row": 0.82,
+   "row_keys_values_36": 1.12,
+   "head_chunk_logits_fp32_x2": 1.16,
+   "one_block_activations": 1.2,
+   "workspace": 1.0
+  },
+  "rule": "per row, nothing of another row resident (no dense mask, no stacked layouts); real: the capture's block inputs of the row and its branches + its keys/values + one candidate's suffix keys/values; grad: checkpointed block inputs + the row's keys/values held through the backward + one block's recompute and gradient",
+  "train_gib": "D's measured peak 39.39 allocated / 40.91 reserved of 44.39 (the same geometry and chain)",
+  "generate": "vLLM's own pool (gpu_memory_utilization 0.9 of 44.4 GiB), the 4B teacher in bf16"
  },
  "sessions": [
   {
-   "session": "dms_generate",
-   "count": 1,
-   "expected_hours": 0.68,
-   "expected_usd": 0.76,
-   "hard_cap_hours": 2.0,
-   "hard_cap_usd": 2.26,
-   "teardown_reserve_usd": 1.0,
-   "what": "the injection continuations (vLLM, nucleus_v1)"
+   "kind": "dms_generate",
+   "sessions": 1,
+   "expected_usd": 1.15,
+   "hard_caps_usd": 2.06,
+   "ceiling_usd": 3.09,
+   "teardown_reserve_usd": 1.0
   },
   {
-   "session": "dms_select",
-   "count": 1,
-   "expected_hours": 7.28,
-   "expected_usd": 8.23,
-   "hard_cap_hours": 8.38,
-   "hard_cap_usd": 9.47,
-   "teardown_reserve_usd": 1.0,
-   "what": "both greedy searches 36 -> 16 and both initializations"
+   "kind": "dms_select",
+   "sessions": 1,
+   "expected_usd": 7.34,
+   "hard_caps_usd": 14.1,
+   "ceiling_usd": 21.15,
+   "teardown_reserve_usd": 1.0
   },
   {
-   "session": "dms_train",
-   "count": 2,
-   "expected_hours": 14.38,
-   "expected_usd": 32.51,
-   "hard_cap_hours": 16.1,
-   "hard_cap_usd": 36.39,
-   "teardown_reserve_usd": 2.0,
-   "what": "D's recipe, 9,701 steps, seed 20260726, then eval-set-1 in both modes; one session per arm"
+   "kind": "dms_train",
+   "sessions": 2,
+   "expected_usd": 33.42,
+   "hard_caps_usd": 66.1,
+   "ceiling_usd": 89.23,
+   "teardown_reserve_usd": 1.0
   }
  ],
- "total_expected_usd": 41.5,
- "total_hard_caps_with_reserves_usd": 52.12,
- "memory_gib_estimate": {
-  "select_real": "teacher 7.5 + captured block inputs (<= 36 x tokens x 2,560 x 2 B, 1.8-2.6) + head chunk 0.6 + mask 0.2: about 11-12",
-  "select_grad": "teacher 7.5 + checkpointed block inputs 1.8-2.6 + one block's activations 1.2-1.7 + head chunks 1.2: about 13-15 (P1's sweep peaked at 14.8)",
-  "train": "D's measured peak 39.39 allocated / 40.91 reserved of 44.39 (same geometry)"
+ "totals": {
+  "expected_usd": 41.91,
+  "hard_caps_usd": 82.26,
+  "hard_caps_plus_reserves_usd": 85.26,
+  "ceilings_plus_reserves_usd": 116.47
  },
- "authorizes": "nothing",
- "materialized_now": {
-  "packing": {
-   "packing_identity": "f134fa8ce401bfba529c1f5aaf2d1de48a17447229160ad457951a11fd837093",
-   "segments": 636,
-   "scored_positions": 231217,
-   "fragments": 78,
-   "repeated_scored_positions": 20014,
-   "sequences": 79,
-   "non_padding_tokens": 644493
+ "project_cap": {
+  "remaining_usd": 16.3597,
+  "raise_for_ceilings_plus_reserves_usd": 100.11,
+  "raise_for_hard_caps_plus_reserves_usd": 68.9,
+  "generation_alone": {
+   "ceiling_plus_reserve_usd": 4.09,
+   "fits_remaining": true
   },
-  "eligible_items": 260,
-  "branch_tokens": 7558,
-  "extended_tokens": 652051,
-  "max_extended_row": 9221,
-  "weights_by_domain": {
-   "supporting": 1.0
-  }
- }
+  "balance_usd": 166.3951972729
+ },
+ "notes": {
+  "expected_vs_caps": "expected is the running cost alone; a hard cap is the session's bound; reserves ($1 per kind) sit outside the ceilings",
+  "selection_is_estimated": "re-priced from the frozen set after generation, before its grant"
+ },
+ "authorizes": "nothing"
 }

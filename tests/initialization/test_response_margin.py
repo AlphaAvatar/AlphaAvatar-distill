@@ -1,11 +1,12 @@
-"""`response_margin`: the branched forward equals separate causal forwards, the margin is the length-normalised
-log-probability difference, the gates leave the forward untouched and their gradient is the total derivative at
-each block's output dotted with its update (CPU, tiny random Qwen3, float64 unless stated).
+"""`response_margin`: every branch is the ordinary causal forward of ``row[:start] + branch`` (values AND gradients,
+with and without activation checkpointing, inside a bypass), the margin is the length-normalised log-probability
+difference with each response's own token count, the gates leave the forward untouched and their gradient is the
+total derivative at each block's output dotted with its update (CPU, tiny random Qwen3, float64 unless stated).
 
-The gate gradient is checked EXACTLY against `layer_importance.traced_residual_stream` (autograd at the recorded
-block outputs), and only for sign and size against a finite difference of the scaled update: HF's RMSNorm computes
-in float32 even in a float64 model, so a finite difference of ``J`` is noisy below ``eps ~ 1e-2`` (measured:
-0.000634, 0.000638, 0.000622, 0.0010 at eps 1e-2 ... 1e-5 for a gradient of 0.000634).
+The references are separate plain forwards of each sequence (`_plain`): nothing shares a prefix there. The gate
+gradient is also checked EXACTLY against `layer_importance.traced_residual_stream` and only for sign and size against
+a finite difference of the scaled update (HF's RMSNorm computes in float32 even in a float64 model, so a finite
+difference of ``J`` is noisy below ``eps ~ 1e-2``).
 """
 from __future__ import annotations
 
@@ -44,114 +45,136 @@ def _qwen(n_layers=4, dtype=torch.float64, attn="sdpa"):
 
 #: a packed row of two items: item A = context [0, 4) + response [4, 9); item B = context [9, 12) + response [12, 16)
 ROW = [5, 9, 2, 33, 17, 8, 40, 3, 12, 25, 6, 19, 31, 2, 44, 10]
-#: A's negative differs from its positive from response token 2 on (row position 6); B's from its first token
-BR = (RM.Branch(start=6, tokens=(21, 22, 23)), RM.Branch(start=12, tokens=(30, 1, 2, 7, 4)))
+#: A's negative differs from its positive from response token 2 on (row position 6) and is SHORTER (3 tokens after
+#: the shared 2 vs the positive's 3 more; then it ends); B's negative is LONGER than B's positive (6 vs 4 tokens) and
+#: differs from its first token; B also has a corrected positive read as a branch from its response start
+BR = (RM.Branch(start=6, tokens=(21, 22)),
+      RM.Branch(start=12, tokens=(30, 1, 2, 7, 4, 11)),
+      RM.Branch(start=12, tokens=(31, 2, 47)))
 PAIRS = (
     RM.Pair(positive=RM.ScoredResponse(row_targets=(4, 5, 6, 7, 8)),
-            negative=RM.ScoredResponse(row_targets=(4, 5), branch=0, branch_targets=(0, 1, 2)), weight=0.75),
-    RM.Pair(positive=RM.ScoredResponse(row_targets=(12, 13, 14, 15)),
-            negative=RM.ScoredResponse(branch=1, branch_targets=(0, 1, 2, 3, 4)), weight=0.25),
+            negative=RM.ScoredResponse(row_targets=(4, 5), branch=0, branch_targets=(0, 1)), weight=0.75),
+    #: B's positive is the corrected branch 2; its negative branch 1; B's own row tokens are context only
+    RM.Pair(positive=RM.ScoredResponse(branch=2, branch_targets=(0, 1, 2)),
+            negative=RM.ScoredResponse(branch=1, branch_targets=(0, 1, 2, 3, 4, 5)), weight=0.25),
 )
+#: the eager path runs its softmax in float32 (over a longer key list for a branch), so it agrees to float32 rounding
+TOL = {"sdpa": 1e-12, "eager": 1e-6}
+SEQS = {"A+": (ROW, range(4, 9)), "A-": (ROW[:6] + [21, 22], range(4, 8)),
+        "B+": (ROW[:12] + [31, 2, 47], range(12, 15)), "B-": (ROW[:12] + [30, 1, 2, 7, 4, 11], range(12, 18))}
 
 
-def _logprobs_separate(m, ids, targets):
+def _plain_logprobs(m, ids, targets, *, grad=False):
     """log p(ids[t]) for each target position t, from a plain causal forward of ``ids`` alone."""
-    with torch.no_grad():
+    with torch.set_grad_enabled(grad):
         logits = m(torch.tensor([ids])).logits[0].to(torch.float64)
     lp = torch.log_softmax(logits, dim=-1)
     return torch.stack([lp[t - 1, ids[t]] for t in targets])
 
 
-def test_the_row_and_every_branch_equal_separate_causal_forwards():
-    m = _qwen()
-    lay = RM.branched_row(ROW, BR)
+def _plain_objective(m, *, grad=False):
+    s = {k: _plain_logprobs(m, ids, t, grad=grad).mean() for k, (ids, t) in SEQS.items()}
+    return 0.75 * (s["A+"] - s["A-"]) + 0.25 * (s["B+"] - s["B-"]), s
+
+
+@pytest.mark.parametrize("attn", ["sdpa", "eager"])
+def test_each_branch_is_the_causal_forward_of_its_own_sequence(attn):
+    m = _qwen(attn=attn)
+    ids = torch.tensor([ROW])
+    tol = TOL[attn]
     with torch.no_grad():
-        h = ADAPTER.final_hidden_states(m, lay.input_ids, RM.model_mask(m, lay.attention_mask),
-                                        position_ids=lay.position_ids)[0]
-        plain = ADAPTER.final_hidden_states(m, torch.tensor([ROW]))[0]
-    assert torch.allclose(h[:len(ROW)], plain, atol=1e-12, rtol=0)
-    for b, o in zip(BR, lay.offsets):
-        seq = ROW[:b.start] + list(b.tokens)
-        with torch.no_grad():
-            sep = ADAPTER.final_hidden_states(m, torch.tensor([seq]))[0]
-        assert torch.allclose(h[o:o + len(b.tokens)], sep[b.start:], atol=1e-12, rtol=0)
+        h_row, kv = RM.row_forward(ADAPTER, m, ids)
+        plain = ADAPTER.final_hidden_states(m, ids)[0]
+        assert torch.allclose(h_row[0], plain, atol=tol, rtol=0)
+        for b in BR:
+            h = RM.branch_forward(ADAPTER, m, b, kv, "cpu")[0]
+            sep = ADAPTER.final_hidden_states(m, torch.tensor([ROW[:b.start] + list(b.tokens)]))[0]
+            assert torch.allclose(h, sep[b.start:], atol=tol, rtol=0)
 
 
 @pytest.mark.parametrize("attn", ["sdpa", "eager"])
 def test_the_margin_is_the_length_normalised_logprob_difference(attn):
     m = _qwen(attn=attn)
-    got = RM.row_margins(ADAPTER, m, RM.branched_row(ROW, BR), PAIRS)
-    pos_a = _logprobs_separate(m, ROW, [4, 5, 6, 7, 8]).mean()
-    neg_a = _logprobs_separate(m, ROW[:6] + [21, 22, 23], [4, 5, 6, 7, 8]).mean()
-    pos_b = _logprobs_separate(m, ROW, [12, 13, 14, 15]).mean()
-    neg_b = _logprobs_separate(m, ROW[:12] + [30, 1, 2, 7, 4], [12, 13, 14, 15, 16]).mean()
-    want = torch.stack([pos_a - neg_a, pos_b - neg_b])
-    #: the eager path's softmax runs in float32 over a longer (masked) key list, so it agrees to float32 rounding
-    tol = 1e-10 if attn == "sdpa" else 1e-6
-    assert torch.allclose(got.margins, want, atol=tol, rtol=0)
-    assert torch.allclose(got.objective, 0.75 * want[0] + 0.25 * want[1], atol=tol, rtol=0)
+    got = RM.row_margins(ADAPTER, m, ROW, BR, PAIRS)
+    want, s = _plain_objective(m)
+    tol = TOL[attn]
+    assert torch.allclose(got.positive, torch.stack([s["A+"], s["B+"]]), atol=tol, rtol=0)
+    assert torch.allclose(got.negative, torch.stack([s["A-"], s["B-"]]), atol=tol, rtol=0)
+    assert torch.allclose(got.objective, want, atol=tol, rtol=0)
+
+
+def test_each_response_is_normalised_by_its_own_scored_count():
+    m = _qwen()
+    r = RM.response_logprob_sums(ADAPTER, m, ROW, BR, [x for p in PAIRS for x in (p.positive, p.negative)])
+    #: the short negative scores 4 tokens (2 shared + 2 of its own), the long one 6, the corrected positive 3
+    assert r.counts == [5, 4, 3, 6]
+    for (k, (ids, t)), total in zip(SEQS.items(), r.sums):
+        assert total.item() == pytest.approx(_plain_logprobs(m, ids, t).sum().item(), abs=1e-12)
 
 
 def test_a_branch_is_invisible_to_the_row_and_to_other_branches():
     m = _qwen()
-    a = RM.row_margins(ADAPTER, m, RM.branched_row(ROW, BR), PAIRS)
-    other = (BR[0], RM.Branch(start=12, tokens=(30, 1, 2, 7, 4)))
-    #: changing branch 0's tokens moves only pair 0's negative
-    changed = (RM.Branch(start=6, tokens=(3, 3, 3)), BR[1])
-    b = RM.row_margins(ADAPTER, m, RM.branched_row(ROW, changed), PAIRS)
+    a = RM.row_margins(ADAPTER, m, ROW, BR, PAIRS)
+    changed = (RM.Branch(start=6, tokens=(3, 3)), BR[1], BR[2])
+    b = RM.row_margins(ADAPTER, m, ROW, changed, PAIRS)
     assert torch.equal(a.positive, b.positive) and torch.equal(a.negative[1], b.negative[1])
     assert not torch.equal(a.negative[0], b.negative[0])
-    assert other == BR
 
 
 @pytest.mark.parametrize("dtype", [torch.float64, torch.bfloat16])
 def test_the_gates_leave_the_forward_bit_for_bit(dtype):
     m = _qwen(dtype=dtype)
-    lay = RM.branched_row(ROW, BR)
-    plain = RM.row_margins(ADAPTER, m, lay, PAIRS)
+    plain = RM.row_margins(ADAPTER, m, ROW, BR, PAIRS)
     with torch.enable_grad(), RM.residual_gates(ADAPTER, m) as g:
-        gated = RM.row_margins(ADAPTER, m, lay, PAIRS)
+        gated = RM.row_margins(ADAPTER, m, ROW, BR, PAIRS)
     assert torch.equal(plain.margins, gated.margins.detach())
     assert g.shape == (4,)
     assert "forward" not in vars(m.model.layers[0])                      #: restored
 
 
-def _objective_scaled(m, layer, alpha, lay):
-    with LI.scaled_block_update(ADAPTER, m, layer, alpha):
-        return float(RM.row_margins(ADAPTER, m, lay, PAIRS).objective)
-
-
-def _traced(m, lay, pairs=PAIRS):
-    """Σ_t <∂J/∂h_{l+1}(t), Δh_l(t)> per block, by autograd at the traced block outputs."""
-    with torch.enable_grad(), LI.traced_residual_stream(ADAPTER, m, requires_grad=True) as tr:
-        j = RM.row_margins(ADAPTER, m, lay, pairs).objective
-        outs = [tr.outputs[i] for i in range(tr.n_blocks)]
-        grads = torch.autograd.grad(j, outs)
-    return torch.stack([(g * tr.update(i)).sum() for i, g in enumerate(grads)])
+def _gate_grad_plain(m):
+    """dJ/dg from SEPARATE plain forwards of every sequence (no recorded prefix, no checkpointing)."""
+    with torch.enable_grad(), RM.residual_gates(ADAPTER, m) as g:
+        j, _ = _plain_objective(m, grad=True)
+        j.backward()
+    return g.grad.double().clone()
 
 
 @pytest.mark.parametrize("checkpoint", [False, True])
-def test_the_gate_gradient_is_the_output_derivative_dotted_with_the_update(checkpoint):
+def test_the_gate_gradient_equals_separate_forwards_through_the_prefix(checkpoint):
+    """The branch's gradient reaches the row's blocks through the recorded prefix keys and values, with and without
+    activation checkpointing (a recomputed block does not re-record): equal to separate plain forwards."""
     m = _qwen()
-    lay = RM.branched_row(ROW, BR)
     with torch.enable_grad(), RM.residual_gates(ADAPTER, m, checkpoint=checkpoint) as g:
-        RM.row_margins(ADAPTER, m, lay, PAIRS, checkpoint=checkpoint).objective.backward()
-    grad = g.grad.double()
-    assert torch.allclose(grad, _traced(m, lay), atol=1e-12, rtol=1e-6)
-    eps = 1e-2                                             #: sign and size against the scaled update
-    for layer in range(4):
-        fd = (_objective_scaled(m, layer, 1 + eps, lay) - _objective_scaled(m, layer, 1 - eps, lay)) / (2 * eps)
-        assert grad[layer].item() == pytest.approx(fd, rel=2e-2, abs=1e-6)
+        RM.row_margins(ADAPTER, m, ROW, BR, PAIRS, checkpoint=checkpoint).objective.backward()
+    assert torch.allclose(g.grad.double(), _gate_grad_plain(m), atol=1e-12, rtol=1e-6)  #: the gates are float32
     assert not any(p.grad is not None for p in m.parameters())
+
+
+def _objective_scaled(m, layer, alpha):
+    with LI.scaled_block_update(ADAPTER, m, layer, alpha):
+        return float(RM.row_margins(ADAPTER, m, ROW, BR, PAIRS).objective)
+
+
+def test_the_gate_gradient_has_the_sign_and_size_of_the_scaled_update():
+    """Sign and size against a finite difference of ``J`` in each block's update scale (the exact identity
+    gate gradient = output derivative x update is `layer_importance`'s, tested there)."""
+    m = _qwen()
+    with torch.enable_grad(), RM.residual_gates(ADAPTER, m) as g:
+        RM.row_margins(ADAPTER, m, ROW, BR, PAIRS).objective.backward()
+    grad = g.grad.double()
+    eps = 1e-2
+    for layer in range(4):
+        fd = (_objective_scaled(m, layer, 1 + eps) - _objective_scaled(m, layer, 1 - eps)) / (2 * eps)
+        assert grad[layer].item() == pytest.approx(fd, rel=2e-2, abs=1e-6)
 
 
 def test_both_responses_enter_the_gradient():
     m = _qwen()
-    lay = RM.branched_row(ROW, BR)
 
     def grad_of(select):
-        with torch.enable_grad(), RM.residual_gates(ADAPTER, m) as g:
-            r = RM.row_margins(ADAPTER, m, lay, PAIRS)
+        with torch.enable_grad(), RM.residual_gates(ADAPTER, m, checkpoint=True) as g:
+            r = RM.row_margins(ADAPTER, m, ROW, BR, PAIRS, checkpoint=True)
             w = torch.tensor([p.weight for p in PAIRS], dtype=r.positive.dtype)
             select(r, w).backward()
         return g.grad.clone()
@@ -163,37 +186,44 @@ def test_both_responses_enter_the_gradient():
     assert neg.abs().max() > 0 and pos.abs().max() > 0
 
 
-def test_gates_follow_the_current_block_list_inside_a_bypass():
+def test_gates_and_branches_follow_the_current_block_list_inside_a_bypass():
     m = _qwen()
-    m.config.use_cache = False
-    lay = RM.branched_row(ROW, BR)
     with bypassed_blocks(m, [1]):
-        plain = RM.row_margins(ADAPTER, m, lay, PAIRS).objective
-        with torch.enable_grad(), RM.residual_gates(ADAPTER, m) as g:
-            RM.row_margins(ADAPTER, m, lay, PAIRS).objective.backward()
+        got = RM.row_margins(ADAPTER, m, ROW, BR, PAIRS).objective
+        want, _ = _plain_objective(m)
+        assert torch.allclose(got, want, atol=1e-12, rtol=0)              #: branches read the bypassed model's prefix
+        with torch.enable_grad(), RM.residual_gates(ADAPTER, m, checkpoint=True) as g:
+            RM.row_margins(ADAPTER, m, ROW, BR, PAIRS, checkpoint=True).objective.backward()
         assert g.shape == (3,)
-        #: aligned with the kept list (root blocks 0, 2, 3), and equal to the traced derivative of the bypassed model
-        assert torch.allclose(g.grad.double(), _traced(m, lay), atol=1e-12, rtol=1e-6)
-    assert float(plain) != float(RM.row_margins(ADAPTER, m, lay, PAIRS).objective)
+        assert torch.allclose(g.grad.double(), _gate_grad_plain(m), atol=1e-12, rtol=1e-6)  #: the gates are float32
+    assert float(got) != float(RM.row_margins(ADAPTER, m, ROW, BR, PAIRS).objective)
 
 
 def test_refusals():
-    with pytest.raises(ValueError, match="outside"):
-        RM.branched_row(ROW, [RM.Branch(start=0, tokens=(1,))])
-    with pytest.raises(ValueError, match="empty"):
-        RM.branched_row(ROW, [RM.Branch(start=3, tokens=())])
-    lay = RM.branched_row(ROW, BR)
-    with pytest.raises(ValueError, match="row target"):
-        RM.targets(lay, RM.ScoredResponse(row_targets=(0,)))
-    with pytest.raises(ValueError, match="branch target"):
-        RM.targets(lay, RM.ScoredResponse(branch=0, branch_targets=(3,)))
     m = _qwen()
-    with pytest.raises(ValueError, match="no scored token"):
-        RM.row_margins(ADAPTER, m, lay, [RM.Pair(RM.ScoredResponse(), PAIRS[0].negative, 1.0)])
+    with pytest.raises(ValueError, match="outside"):
+        RM.check_layout(len(ROW), [RM.Branch(start=0, tokens=(1,))], [RM.ScoredResponse(row_targets=(4,))])
+    with pytest.raises(ValueError, match="empty"):
+        RM.check_layout(len(ROW), [RM.Branch(start=3, tokens=())], [RM.ScoredResponse(row_targets=(4,))])
+    with pytest.raises(ValueError, match="row target"):
+        RM.check_layout(len(ROW), [], [RM.ScoredResponse(row_targets=(0,))])
+    #: a short negative may not score positions its branch does not hold
+    with pytest.raises(ValueError, match="branch target outside"):
+        RM.check_layout(len(ROW), BR[:1], [RM.ScoredResponse(branch=0, branch_targets=(0, 1, 2))])
+    #: a long negative may not run past the caller's sequence length
+    with pytest.raises(ValueError, match="over the limit"):
+        RM.check_layout(len(ROW), BR, [PAIRS[1].negative], max_length=17)
+    RM.check_layout(len(ROW), BR, [PAIRS[1].negative], max_length=18)
+    with pytest.raises(ValueError, match="counted twice"):
+        RM.check_layout(len(ROW), BR, [RM.ScoredResponse(branch=0, branch_targets=(0, 0))])
+    with pytest.raises(ValueError, match="scores no token"):
+        RM.row_margins(ADAPTER, m, ROW, BR, [RM.Pair(RM.ScoredResponse(), PAIRS[0].negative, 1.0)])
+    with pytest.raises(RuntimeError, match="recorded no keys"):
+        RM.BranchKV(RM.RowKV(), 3).update(torch.zeros(1, 2, 1, 8), torch.zeros(1, 2, 1, 8), 0)
     with RM.residual_gates(ADAPTER, m):
         with pytest.raises(RuntimeError, match="refusing to stack"):
             with RM.residual_gates(ADAPTER, m):
                 pass
     m.config._attn_implementation = "flash_attention_2"
-    with pytest.raises(ValueError, match="takes no prepared tree mask"):
-        RM.model_mask(m, lay.attention_mask)
+    with pytest.raises(ValueError, match="only sdpa and eager"):
+        RM.causal_mask(m, 3, 2, "cpu")

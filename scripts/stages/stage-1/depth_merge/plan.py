@@ -133,6 +133,9 @@ def init_problems(arm: str, rec: dict, rec_path: str, root: Path = REPO) -> list
     """Why ``rec`` is not a legal training-pre initialization of ``arm`` (empty when it is)."""
     if rec.get("status") != "COMPLETE":
         return [f"{rec_path} is {rec.get('status')!r}, not COMPLETE"]
+    if DC.is_margin_selection(arm):
+        from stages.depth_margin_selection import inits as DMSI
+        return [f"{rec_path}: {b}" for b in DMSI.record_problems(arm, rec)]
     if not DC.is_recurrent(arm):
         import tempfile
         from stages.depth_merge import build_driver as BD

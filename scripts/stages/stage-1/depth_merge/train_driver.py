@@ -56,6 +56,8 @@ def launcher_of(arm: str):
     """The variant's launch module (its STUDY, Authorization and training kind of ``arm``)."""
     if DC.is_recurrent(arm):
         from stages.depth_recurrence import launch as L
+    elif DC.is_margin_selection(arm):
+        from stages.depth_margin_selection import launch as L
     else:
         from stages.depth_merge import launch as L
     kind = next(k for k, arms in L.VARIANT.train_kinds.items() if arm in arms)

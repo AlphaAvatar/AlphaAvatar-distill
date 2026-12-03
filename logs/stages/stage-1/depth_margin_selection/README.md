@@ -6,6 +6,7 @@ Everything this experiment produced, in one place.
 | --- | --- |
 | [`budget/`](budget/) | material |
 | [`plans/`](plans/) | protocol, preregistration, pricing — what was registered before running |
+| [`storage/`](storage/) | material |
 | runs | registered from components; see the index |
 
 ## Runs

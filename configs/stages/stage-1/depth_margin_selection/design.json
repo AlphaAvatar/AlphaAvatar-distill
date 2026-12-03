@@ -6,7 +6,7 @@
  "training_execution_stage": "stage3_recovery",
  "recorded_utc": "2026-12-03",
  "branch": "research/reasoning-inheritance",
- "status": "READY_FOR_REVIEW: preparation only; no formal selection, initialization, training or evaluation exists",
+ "status": "READY_FOR_REVIEW (second preparation round, review of 948d4e6c): repairs and execution preparation done; data generation awaits its own authorization; no formal selection, initialization, training or evaluation exists",
  "question": "With the calibration task, the final structure and the recovery training fixed, does changing the depth-selection metric improve the recovered student's real capability?",
  "arms": {
   "D": {
@@ -109,21 +109,41 @@
   },
   "scored_positions": "positions.supervised_target_v1 (the assistant-tagged response tokens, reasoning included)",
   "traced_from": "SOB1 build.json :: depth (config hash 58c86cde...) and the Research A search record; rebuilt on CPU by rows.packed_rows and checked before any read",
-  "unchanged": "the calibration file is not edited; negatives are derived data registered apart; nothing derived enters Stage-3 training data"
+  "unchanged": "the calibration file is not edited and every one of its 558 turns stays in the objective at its full-set weight; derived positives and negatives are registered apart (pairs_v2); nothing derived enters Stage-3 training data"
  },
  "data": {
   "pairs": {
-   "path": "data/stages/stage-1/depth_margin_selection/pairs_v1/pairs.jsonl",
-   "manifest": "data/stages/stage-1/depth_margin_selection/pairs_v1/manifest.json",
-   "builder": "scripts/stages/stage-1/depth_margin_selection/pairs.py"
+   "path": "data/stages/stage-1/depth_margin_selection/pairs_v2/pairs.jsonl",
+   "manifest": "data/stages/stage-1/depth_margin_selection/pairs_v2/manifest.json",
+   "builder": "scripts/stages/stage-1/depth_margin_selection/pairs.py",
+   "supersedes": "pairs_v1 (commit 268d64bc), kept as written"
   },
-  "adjudication": "data/stages/stage-1/depth_margin_selection/pairs_v1/adjudication.json",
-  "continuations": {
-   "builder": "scripts/stages/stage-1/depth_margin_selection/continuations.py",
+  "verification": {
+   "version": "dms_verify@v2",
+   "module": "scripts/stages/stage-1/depth_margin_selection/verdicts.py",
+   "classes": [
+    "correct",
+    "wrong",
+    "unverifiable",
+    "format_failure"
+   ],
+   "rule": "only correct makes a positive, only wrong (evidence-backed) makes a negative; the original verifier's result is kept beside the class",
+   "corrections": "data/stages/stage-1/depth_margin_selection/pairs_v2/verification_corrections.json (from the hand reading verification_reading.json; each keyed by the exact response)"
+  },
+  "derived_positives": "a turn whose original response is not correct keeps it as written in the packed stream (context) and gets a DERIVED positive: a fresh sample of the same teacher on the same prompt ids (nucleus_v1, 16 seeds, the original allowance) whose class is correct; the original becomes the negative only when its class is wrong",
+  "generation": {
+   "module": "scripts/stages/stage-1/depth_margin_selection/generation.py",
+   "requests_manifest": "data/stages/stage-1/depth_margin_selection/pairs_v2/requests_manifest.json",
    "decoder": "configs/shared/evaluation/decoding/nucleus_v1.json",
-   "samples_per_candidate": 4,
-   "choice": "first continuation, candidates in plan order then samples in seed order, that ends naturally and whose final answer the task's verifier refuses",
-   "status": "PENDING: needs the teacher on a GPU (session dms_generate)"
+   "samples_per_continuation_candidate": 4,
+   "samples_per_derived_positive": 16,
+   "choice": "positives: the first natural-termination sample (seed order) whose class is correct; negatives: the first continuation (plan order, then seeds) that ends naturally and whose own class is wrong",
+   "status": "PENDING: needs the teacher on a GPU (session dms_generate), not authorized"
+  },
+  "contract": {
+   "path": "data/stages/stage-1/depth_margin_selection/data_contract.json",
+   "module": "scripts/stages/stage-1/depth_margin_selection/contract.py",
+   "status": "PROPOSED (not approved; no frozen set): the formal entry refuses it"
   },
   "eval_set_1": "not read, not used to build, choose or adjust anything"
  },
@@ -131,9 +151,9 @@
   "score": "s(y|x) = (1/|T_y|) Σ_{t in T_y} log p(y_t | x, y_<t) over the response's scored tokens (supervised_target_v1), pooled over the item's placements (a fragment holds the same number of response tokens of both responses)",
   "margin": "m_i = s(y+|x_i) - s(y-|x_i)",
   "J": "J(S) = Σ_i w_i m_i",
-  "weights": "the KL's own aggregation over the items carrying a valid pair: 1/5 per domain, equal over its sub-types (mode included) with such an item, equal over those items",
-  "thinking_mode": "every assistant token is scored, the think block included; the negative carries its error inside the reasoning (an injection at the first derived value, the teacher continuing) and is accepted only if its final answer is wrong; no correct reasoning is pre-filled as unscored context and the final answer is never compared alone",
-  "materialization": "each negative is a branch read after its own positive's context (tree attention: causal over the row, causal over each branch, branch positions continuing from its branch point); the packed positive stream is unchanged",
+  "weights": "the KL's own aggregation on the FULL original set (all 558 turns): 1/5 per domain, equal over its sub-types (mode included), equal over each sub-type's turns; frozen (contract.full_set_weights), never renormalised over the turns that carry a pair",
+  "thinking_mode": "every assistant token is scored, the think block included; each pair records its contrast (process / answer_after_reasoning / terminal_answer / answer_substitution / tool_decision / evidence_report / unneeded_call / independent_responses) so a terminal-answer pair is never read as a process contrast",
+  "materialization": "each response that is not the row's original is an ordinary causal branch row[:start] + its tokens (its prefix's keys and values reused from the row, proven equal to a separate forward); the packed stream is unchanged; a response is scored only on the positions its placement holds (a fragment's cut, else 8,192), each normalised by its own scored count (rows.py)",
   "implementation": "src/aadistill/initialization/statistics/response_margin.py"
  },
  "selection": {
@@ -141,18 +161,17 @@
   "n_layers": 36,
   "eligibility": "every surviving block, none protected (as the KL search)",
   "tie_rule": "lowest score, then the lower block index (contribution.greedy_removal)",
-  "grad": "dJ/dg_l from one forward and one backward per packed row with residual gates on the surviving blocks (activation checkpointing); both responses enter; signed, no absolute value, no KL or real-deletion re-screen",
-  "real": "J(S) - J(S without l) by the bypass, the prefix of each candidate reused from one capture forward (as the KL search)",
+  "grad": "dJ/dg_l from, per packed row, the row's causal forward and one causal forward per branch through residual gates on the surviving blocks (activation checkpointing) and one backward of the row's J; both responses enter; signed, no absolute value, no KL or real-deletion re-screen",
+  "real": "J(S) - J(S without l) by the bypass; for the row and for every branch, the blocks before l are reused from one capture forward (the KL search's own prefix reuse)",
   "rounds_from": "the full teacher, round 1; nothing inherited from D's journal",
   "journal": "one record per committed round with every candidate's score and J; restart replays it after the greedy-rule and identity checks; the real search must re-score its last replayed choice exactly, the gradient search records the difference",
   "arms_by_objective": {
    "grad": "depth_margin_grad",
    "real": "depth_margin_real"
   },
-  "accept_adjudication": false,
-  "accept_adjudication_status": "PENDING REVIEW (data-definition decision 2)",
   "head_chunk": 1024,
-  "init_seed": 20260726
+  "init_seed": 20260726,
+  "entry": "driver.py: the approved data contract before the teacher loads; the staged teacher checked by its bytes; the journal bound to data, teacher, code and execution"
  },
  "training": {
   "seed": 20260726,
@@ -171,7 +190,8 @@
    "config.out_dir",
    "config.lineage.initialization"
   ],
-  "pending": "each arm's plan is derived from its real init record after selection (plan.py); no plan exists now"
+  "pending": "each arm's plan is derived from its real init record after selection (plan.py); no plan exists now",
+  "chain": "DMR1's train_driver (SOB1's unit state machine) via depth_merge.common.ARMS (variant DMS) and the generated training_design.json; each arm's plan is depth_merge/plan.py's derivation from its committed init record"
  },
  "evaluation": {
   "protocol": "D's (single_operator_budget design :: evaluation.protocol)",
@@ -198,7 +218,11 @@
  },
  "storage": {
   "relay_prefix_root": "durable/stage1_depth_margin_selection",
-  "pod_root": "/workspace/depth_margin_selection"
+  "pod_root": "/workspace/depth_margin_selection",
+  "local_store": "~/aad-artifacts/stage1_depth_margin_selection",
+  "finals_placement": "dev_box",
+  "_finals_placement": "PENDING the maintainer's storage decision (plans/storage_plan.json): each fp32 final is fetched to the dev box at closeout and verified there; its relay copy is relocated only under that decision",
+  "plan": "logs/stages/stage-1/depth_margin_selection/plans/storage_plan.json"
  },
  "budget": {
   "proposal": "logs/stages/stage-1/depth_margin_selection/plans/proposal_formal.json",

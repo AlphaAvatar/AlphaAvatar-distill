@@ -1,30 +1,40 @@
-"""Positive verification and negative construction for every turn of D's calibration profile (CPU, $0).
+"""Every turn of D's calibration profile with its positive and its negative, classified by dms_verify@v2 (CPU, $0).
 
-    PYTHONPATH=src:scripts .venv/bin/python scripts/stages/stage-1/depth_margin_selection/pairs.py write|check
+    PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python scripts/stages/stage-1/depth_margin_selection/pairs.py write|check
 
-For each of the 558 turns of ``calib.hybrid_d4_base@v2`` (the file D's DEPTH search read, verified by sha256) this
-records, without changing the original file:
+``pairs_v2`` (this version) supersedes ``pairs_v1`` (commit 268d64bc, kept as written). For each of the 558 turns of
+``calib.hybrid_d4_base@v2`` (the file D's DEPTH search read, verified by sha256; never edited) it records:
 
-* **the positive**: the stored teacher response, checked by the task's own verifier (fluid families: the stage-0
-  battery's ``score_static`` under scoring protocol v2; code: ``generation_adapter.external_answer``; gsm8k /
-  openmath / squad_v2 / hotpot: ``aadistill.data.verify.verify_answer_key``; tool turns: ``tool_episodes.verify``
-  on the whole episode and, for a call turn, its step gold or recorded execution). A response that does not pass is
-  recorded as such, never replaced or dropped.
-* **the negative**, by one of these mechanisms (``negative.mechanism``):
-  - ``answer_span`` -- a non-thinking QA answer with no derivation before it: every occurrence of the gold span is
-    replaced by one distractor of the same shape taken from the supplied passage (one evidence-use error);
-  - ``tool_argument`` -- a non-thinking tool call: one numeric or enumerated argument changed (one tool-decision
-    error), refused by the step gold (Pivot) or by the recorded execution (Toucan) and not itself a recorded call;
-  - ``evidence_value`` -- a tool answer turn: one number copied from a recorded tool response changed everywhere in
-    the answer, checked against those responses;
-  - ``injection_continuation`` -- every response with a visible derivation (all thinking turns; non-thinking fluid,
-    code and math): the answer's FIRST appearance is replaced by a pre-verified wrong value and the same teacher
-    continues from there under the original decoding; the continuation is accepted only if the task's verifier
-    refuses its final answer. This needs the teacher on a GPU and is recorded here as a plan
-    (``status: needs_generation``), not as a negative.
-  Anything else is ``unresolved`` with its reason. Nothing here uses eval-set-1.
+* **the original response's class** (`verdicts`: correct / wrong / unverifiable / format_failure, with the evidence
+  and the original verifier's own result);
+* **the positive**: the original response when it is ``correct``; otherwise a DERIVED positive -- a fresh sample
+  of the same teacher on the same prompt (``positive_resample`` requests, `generation`), accepted only when
+  ``correct`` -- with the original kept as written in the packed stream as context. A tool turn whose task has no
+  gold for it keeps its original as an ``unverified_content`` positive (admission is not correctness); whether that
+  counts is the data contract's decision;
+* **the negative**, by one mechanism, accepted only when ``wrong``:
+  - ``original_wrong`` -- the original response itself when its class is ``wrong`` (its positive is derived);
+  - ``answer_span`` -- a non-thinking QA answer: every occurrence of the reference span (or the recorded
+    correction's span) replaced by a passage entity sharing no word with it;
+  - ``tool_argument`` -- a call argument changed against the step gold (Pivot-style tasks);
+  - ``request_value`` -- a call argument copied from the user's request changed to a value the request does not
+    state (the call contradicts the request; no replay record is NOT the evidence);
+  - ``evidence_value`` / ``evidence_entity`` -- a value or entity the answer copies from a recorded tool response
+    changed to one no recorded response states;
+  - ``injection_continuation`` -- a response with a derivation or a think block: an edit at a candidate point,
+    then the same teacher continues under the original decoding (`generation`); accepted only when the
+    continuation's own class is ``wrong``;
+  - ``forced_call`` -- a no-tool task: the teacher continues after an opened ``<tool_call>``; a parseable call in a
+    task whose check forbids calls is a wrong decision;
+  - ``after_derived_positive`` -- the original is neither correct nor shown wrong: the negative is built from the
+    derived positive once it exists.
+* **the contrast** the pair carries (``process``, ``answer_after_reasoning``, ``terminal_answer``,
+  ``answer_substitution``, ``tool_decision``, ``evidence_report``, ``unneeded_call``, ``independent_responses``):
+  what differs between the two responses, so no pair is read as more than it is.
 
-Written: ``data/stages/stage-1/depth_margin_selection/pairs_v1/{pairs.jsonl, manifest.json}``.
+Anything not resolved is recorded with its reason. Nothing here uses eval-set-1, drops a turn or replaces the
+original trace. Written: ``data/stages/stage-1/depth_margin_selection/pairs_v2/{pairs.jsonl, manifest.json,
+verification_corrections.json}``.
 """
 from __future__ import annotations
 
@@ -41,7 +51,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from stages.depth_margin_selection.common import REPO, DMSError, canonical, rel, sha256_bytes, sha256_file  # noqa: E402
 
-PAIRS_VERSION = "dms_pairs@v1"
+PAIRS_VERSION = "dms_pairs@v2"
 ITEMS = REPO / "artifacts/stages/stage-2/teacher_modes/calibration_v3/calib.hybrid_d4_base.v2.items.jsonl"
 ITEMS_SHA256 = "c335032d9bf497724489d646713810492512c50da545e57817734f9e59893a7e"
 TOKENIZER_DIR = Path.home() / (".cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/"
@@ -54,12 +64,16 @@ TOOL_TASKS = REPO / "data/stages/stage-2/teacher_modes/tool_pool_v1/calibration.
 SEALED = (".scratch/research_a/*/store/generation/cal_H-*_pass0_cal_g0.part*.jsonl",
           ".scratch/research_a/*/store/generation/s00*_pass0_*.part*.jsonl",
           ".scratch/research_a/*/store/inputs_generation/c00*_pass0_*.part*.jsonl")
-OUT = REPO / "data/stages/stage-1/depth_margin_selection/pairs_v1"
-#: the agent's reading of the QA positives the span rule refuses (for review; never overrides the verifier's field)
-ADJ = json.loads((OUT / "adjudication.json").read_text())
+OUT = REPO / "data/stages/stage-1/depth_margin_selection/pairs_v2"
+#: the agent's reading of every QA positive the verbatim span rule refuses (hand-written; the builder adds the
+#: question, reference, response and the original verifier's result to each record it applies)
+READING = OUT / "verification_reading.json"
+#: the original generation's allowance rule (every sealed record: prompt + allowance = 8,184)
+TRAINING_CONTEXT = 8184
 THINK_CLOSE = "</think>"
 IM_END = "<|im_end|>"
 NUM = re.compile(r"-?\d+(?:\.\d+)?")
+WORD = re.compile(r"[a-z0-9]+")
 
 
 def _imports():
@@ -130,13 +144,11 @@ def gold_tables() -> dict:
 
 
 def source_files() -> dict:
-    return {rel(p): sha256_file(p) for p in [ITEMS, FLUID_TASKS, CODE_TASKS, *SUPPORT_GOLD, TOOL_TASKS]} | \
+    return {rel(p): sha256_file(p) for p in [ITEMS, FLUID_TASKS, CODE_TASKS, *SUPPORT_GOLD, TOOL_TASKS, READING]} | \
         {f"tokenizer:{n}": sha256_file(TOKENIZER_DIR / n) for n in ("tokenizer.json", "tokenizer_config.json")}
 
 
-# ---- verification ----------------------------------------------------------------------------------------------
-
-def _turn(rec: dict, raw: str, out_ids: list[int], GA) -> dict:
+def _turn(rec: dict, raw: str, out_ids, GA) -> dict:
     """A copy of the record's turn carrying another response: raw text, output ids and the split answer."""
     t = copy.deepcopy(rec["turns"][0])
     t["raw"] = raw
@@ -147,28 +159,19 @@ def _turn(rec: dict, raw: str, out_ids: list[int], GA) -> dict:
     return t
 
 
-def check_static(cat: str, it: dict, rec: dict, raw: str, out_ids: list[int], gold: dict) -> dict:
-    """The task's own verdict on a response of a non-tool turn: {"ok", "reason", "extracted"}."""
-    SB, GA, _TE, verify_answer_key, _ = _imports()
-    t = _turn(rec, raw, out_ids, GA)
-    uid = it["unit_id"].split("|")[0]
-    if cat == "fluid":
-        s = SB.score_static(gold["fluid"][uid], {**rec, "turns": [t]}, "v2")
-        return {"ok": bool(s["answer_correct"]), "reason": s["reason"], "extracted": s.get("extracted"),
-                "verifier": "score_battery.score_static@v2"}
-    parts = GA.split_turn(t)
-    answer = parts[1] if parts else ""
-    if cat == "code":
-        c = GA.external_answer(gold["code"][uid], answer)
-        return {"ok": c.state == "correct", "reason": c.reason, "verifier": "generation_adapter.external_answer"}
-    src = gold["support"][uid]
-    sample = {"group": src["group"], "source": src["source"],
-              "messages": [{"role": "assistant", "content": src["messages"][-1]["content"]}]}
-    ok, why = verify_answer_key(sample, answer)
-    return {"ok": bool(ok), "reason": why, "verifier": "aadistill.data.verify.verify_answer_key"}
+def allowance(it: dict, rec: dict | None) -> int:
+    """What the original generation allowed this turn: the sealed record's own ``generation_allowance``; a tool turn
+    (no static record) the same rule, 8,184 minus its prompt."""
+    a = it["tags"]["assistant"][0] + 1
+    if rec is not None:
+        t = rec["turns"][0]
+        if int(t["prompt_tokens"]) + int(t["generation_allowance"]) != TRAINING_CONTEXT:
+            raise DMSError(f"{it['item_id']}: the record's allowance breaks the {TRAINING_CONTEXT} rule")
+        return int(t["generation_allowance"])
+    return TRAINING_CONTEXT - a
 
 
-# ---- wrong values ----------------------------------------------------------------------------------------------
+# ---- text helpers -----------------------------------------------------------------------------------------------
 
 def _bump(m: re.Match) -> str:
     s = m.group(0)
@@ -178,17 +181,25 @@ def _bump(m: re.Match) -> str:
     return str(int(s) + 1)
 
 
+def bump_digits(s: str) -> str | None:
+    """``s`` with its LAST run of digits plus one (an identifier, a street number); None without digits."""
+    ms = list(re.finditer(r"\d+", s))
+    if not ms:
+        return None
+    m = ms[-1]
+    return s[:m.start()] + str(int(m.group(0)) + 1).zfill(len(m.group(0))) + s[m.end():]
+
+
 def wrong_values(value: str) -> list[str]:
     """Minimal surface edits of an answer value, in a fixed order: the last number + 1, the first number + 1, two
-    adjacent distinct elements swapped, one character changed. The caller keeps the first one its verifier
-    refuses."""
+    adjacent distinct elements swapped, one letter changed. The caller keeps the first one its task classifies as
+    WRONG (a refusal for any other reason is not taken)."""
     out = []
     nums = list(NUM.finditer(value))
-    if nums:
-        for m in (nums[-1], nums[0]):
-            v = value[:m.start()] + _bump(m) + value[m.end():]
-            if v not in out:
-                out.append(v)
+    for m in (nums[-1], nums[0]) if nums else ():
+        v = value[:m.start()] + _bump(m) + value[m.end():]
+        if v not in out:
+            out.append(v)
     parts = re.split(r"(\s*[,;]\s*|\s+)", value)
     elems = [i for i in range(0, len(parts), 2) if parts[i]]
     for a, b in zip(elems, elems[1:]):
@@ -206,29 +217,47 @@ def wrong_values(value: str) -> list[str]:
     return [v for v in out if v != value]
 
 
+def locate(text: str, phrase: str) -> list[tuple[int, int]]:
+    """Character spans of ``text`` whose words, normalised as the span rule normalises them (lower case, alphanumeric
+    runs), are exactly ``phrase``'s words."""
+    want = WORD.findall(phrase.lower())
+    if not want:
+        return []
+    words = [(m.start(), m.end(), m.group(0)) for m in WORD.finditer(text.lower())]
+    out = []
+    for i in range(len(words) - len(want) + 1):
+        if all(words[i + k][2] == w for k, w in enumerate(want)):
+            out.append((words[i][0], words[i + len(want) - 1][1]))
+    if not out:          #: the span rule's containment is on the normalised STRING ('band' in 'bands'): follow it
+        out = [m.span() for m in re.finditer(re.escape(phrase.strip()), text, flags=re.I)]
+    return out
+
+
+def replace_spans(text: str, spans: list[tuple[int, int]], new: str) -> str:
+    for a, b in sorted(spans, reverse=True):
+        text = text[:a] + new + text[b:]
+    return text
+
+
 # ---- token surgery ---------------------------------------------------------------------------------------------
 
-def token_prefix(tok, out_ids: list[int], offset: int) -> tuple[int, str]:
+def token_prefix(tok, out_ids, offset: int) -> tuple[int, str]:
     """The largest k with decode(out_ids[:k]) a prefix of the response text up to ``offset`` characters; that text."""
-    k, text = 0, ""
-    lo, hi = 0, len(out_ids)
     full = tok.decode(out_ids, skip_special_tokens=False)
     target = full[:offset]
+    lo, hi = 0, len(out_ids)
     while lo < hi:                                  #: decode is monotone in k for these responses
         mid = (lo + hi + 1) // 2
-        d = tok.decode(out_ids[:mid], skip_special_tokens=False)
-        if target.startswith(d):
+        if target.startswith(tok.decode(out_ids[:mid], skip_special_tokens=False)):
             lo = mid
         else:
             hi = mid - 1
-    k = lo
-    text = tok.decode(out_ids[:k], skip_special_tokens=False)
-    return k, text
+    return lo, tok.decode(out_ids[:lo], skip_special_tokens=False)
 
 
-def respliced(tok, out_ids: list[int], new_text: str, first_change: int) -> tuple[list[int], int]:
-    """Negative ids: the original tokens before the first changed character, then the changed text re-tokenised.
-    Returns the ids and the first token index where they differ from ``out_ids``."""
+def respliced(tok, out_ids, new_text: str, first_change: int) -> tuple[list[int], int]:
+    """Negative ids: the original tokens before the first changed character, then the changed text re-tokenised
+    (``new_text`` ends on ``<|im_end|>``). Returns the ids and the first token index where they differ."""
     k, head = token_prefix(tok, out_ids, first_change)
     tail = tok.encode(new_text[len(head):], add_special_tokens=False)
     neg = list(out_ids[:k]) + tail
@@ -236,126 +265,135 @@ def respliced(tok, out_ids: list[int], new_text: str, first_change: int) -> tupl
     return neg, d
 
 
-# ---- negatives -------------------------------------------------------------------------------------------------
+def _candidate(tok, out_ids, raw, at, old, new, kind, contrast) -> dict:
+    """An injection point: the original tokens before ``at``, then the re-tokenised text up to ``at`` and ``new``."""
+    k, head = token_prefix(tok, out_ids, at)
+    return {"kind": kind, "contrast": contrast, "prefix_tokens": k,
+            "inserted": tok.encode(raw[len(head):at] + new, add_special_tokens=False), "from": old, "to": new,
+            "char_offset": at, "fraction_of_response": round(k / max(1, len(out_ids)), 4)}
+
 
 def _context_text(tok, it: dict) -> str:
     return tok.decode(it["ids"][: it["tags"]["assistant"][0] + 1], skip_special_tokens=False)
 
 
-def qa_distractor(context: str, gold: str) -> str | None:
-    """A span of the supplied passage of the gold's shape (a number if the gold has one, a capitalised phrase
-    otherwise, a word of similar length as a last resort), overlapping neither way with the gold; closest length
-    first, earliest first."""
-    g = gold.strip()
+def _user_and_tools(context: str) -> tuple[str, str]:
+    """The user's own words in the context and the recorded tool responses, apart."""
+    users = re.findall(r"<\|im_start\|>user\n(.*?)<\|im_end\|>", context, flags=re.S)
+    tools = " ".join(re.findall(r"<tool_response>(.*?)</tool_response>", context, flags=re.S))
+    request = " ".join(re.sub(r"<tool_response>.*?</tool_response>", " ", u, flags=re.S) for u in users)
+    return request, tools
+
+
+# ---- QA -----------------------------------------------------------------------------------------------------------
+
+STOP = {"answer", "question", "assistant", "context", "user", "the", "a", "an"}
+FUNCTION = {"the", "a", "an", "in", "on", "at", "during", "after", "before", "because", "however", "although",
+            "while", "when", "since", "this", "that", "these", "those", "it", "its", "his", "her", "their", "there",
+            "then", "also", "both", "some", "many", "most", "such", "other", "for", "from", "with", "by", "as", "of",
+            "and", "but", "or", "if", "unlike", "like", "according", "following", "today", "interesting"}
+
+
+MONTHS = ("January|February|March|April|May|June|July|August|September|October|November|December")
+DATE = re.compile(rf"\b(?:\d{{1,2}} )?(?:{MONTHS})(?: \d{{1,2}})?,? \d{{4}}\b")
+NUMERIC = re.compile(r"[$]?\d[\d,.]*(?:%|st|nd|rd|th)?(?: (?:million|billion|thousand|percent))?")
+
+
+def _shape(s: str) -> tuple:
+    """What kind of value a span is: a date, a percentage, money, an ordinal, a year, another number; or the number
+    of words of a phrase and whether it is capitalised."""
+    t = s.strip()
+    if DATE.fullmatch(t):
+        return ("date",)
+    if NUMERIC.fullmatch(t):
+        return ("num", "%" in t, "$" in t, bool(re.search(r"\d(?:st|nd|rd|th)\b", t)),
+                bool(re.fullmatch(r"1[0-9]{3}|20[0-9]{2}", t)))
+    return ("text", min(len(t.split()), 3), t[:1].isupper())
+
+
+def qa_distractors(context: str, reference: str) -> list[str]:
+    """Spans of the supplied passage that can stand where the reference stands: the reference's shape first (a
+    percentage for a percentage, a year for a year, a capitalised name for a name), then closest length, then
+    earliest. Never a span sharing a word or a word stem (four letters) with the reference, a span led by a function
+    word, or a sentence-initial common word. A yes/no reference has its opposite only."""
+    g = reference.strip()
     low = g.lower()
     if low in ("yes", "no"):
-        return "no" if low == "yes" else "yes"
-    head, _sep, body = context.partition("Context:")
+        return ["no" if low == "yes" else "yes"]
+    head, sep, body = context.partition("Context:")
     body = body or head
-    body = re.split(r"\n\s*Question\s*:", body)[0]          #: the passage only, not the question or labels
-    stop = {w.lower() for w in re.findall(r"[A-Za-z][\w'-]*", head if _sep else "")} | {"answer", "question", "assistant",
-                                                                                        "context", "user"}
-    if any(ch.isdigit() for ch in g):
-        cands = [m.group(0) for m in re.finditer(r"\b\d[\d,.]*\b", body)]
-    else:
-        cands = [m.group(0) for m in re.finditer(r"\b[A-Z][\w'-]*(?:[ ]+(?:of|the|de|and)?[ ]*[A-Z][\w'-]*)*", body)]
-        if not cands:
-            cands = [m.group(0) for m in re.finditer(r"\b[a-z]{3,}\b", body)]
-    seen, ok = set(), []
-    for i, c in enumerate(cands):
-        cl = c.lower().strip(" .,")
-        if not cl or cl in seen or cl in low or low in cl or cl in stop:
-            continue
-        seen.add(cl)
-        ok.append((abs(len(cl) - len(low)), i, c.strip(" .,")))
-    return min(ok)[2] if ok else None
+    body = re.split(r"\n\s*Question\s*:", body)[0]
+    stop = {w.lower() for w in re.findall(r"[A-Za-z][\w'-]*", head if sep else "")} | STOP
+    gw = set(WORD.findall(low))
+    stems = {w[:4] for w in gw if len(w) >= 4}
+    lower_words = set(re.findall(r"\b[a-z]+\b", body))
+    pools = []
+    if _shape(g)[0] == "date":
+        pools.append([m.group(0) for m in DATE.finditer(body)])
+    if _shape(g)[0] in ("num", "date"):
+        pools.append([m.group(0) for m in NUMERIC.finditer(body)])
+    pools.append([m.group(0) for m in re.finditer(r"\b[A-Z][\w'-]*(?:[ ]+(?:of|the|de|and)?[ ]*[A-Z][\w'-]*)*", body)])
+    pools.append([m.group(0) for m in re.finditer(r"\b[a-z]{4,}\b", body)])
+    want = _shape(g)
+    ranked, seen = [], set()
+    for rank, pool in enumerate(pools):
+        for i, c in enumerate(pool):
+            c = c.strip(" .,")
+            words = WORD.findall(c.lower())
+            cw = set(words)
+            if not cw or c.lower() in seen or cw & gw or cw <= stop or words[0] in FUNCTION:
+                continue
+            if any(w[:4] in stems for w in cw if len(w) >= 4):
+                continue
+            if len(words) == 1 and c[:1].isupper() and words[0] in lower_words:
+                continue                                   #: a capitalised common word, not a name
+            seen.add(c.lower())
+            ranked.append((_shape(c) != want, rank, abs(len(c) - len(g)), i, c))
+    return [c for *_, c in sorted(ranked)]
 
 
-def negative_answer_span(tok, it, rec, raw, out_ids, gold, check) -> dict:
-    uid = it["unit_id"].split("|")[0]
-    g = gold["support"][uid]["messages"][-1]["content"].strip()
-    if THINK_CLOSE in raw:
-        head, ans = raw.rsplit(THINK_CLOSE, 1)
-        head += THINK_CLOSE
-    else:
-        head, ans = "", raw
-    hits = [m.start() for m in re.finditer(re.escape(g), ans, flags=re.I)]
-    if not hits:
-        return {"status": "unresolved", "reason": "the gold span is not written verbatim in the answer"}
-    dis = qa_distractor(_context_text(tok, it), g)
-    if dis is None:
-        return {"status": "unresolved", "reason": "no distractor of the gold's shape in the passage"}
-    new_ans = re.sub(re.escape(g), dis.replace("\\", "\\\\"), ans, flags=re.I)
-    new_raw = head + new_ans
-    neg, d = respliced(tok, out_ids, new_raw, len(head) + hits[0])
-    v = check(tok.decode(neg, skip_special_tokens=False), neg)
-    if v["ok"]:
-        return {"status": "unresolved", "reason": f"the verifier still accepts the distractor {dis!r}"}
-    return {"status": "built", "mechanism": "answer_span", "tokens": neg, "divergence": d,
-            "edit": {"from": g, "to": dis, "occurrences": len(hits)}, "verification": v}
-
-
-def _calls(raw: str, TE, parse_tool_calls):
-    P = TE.TOOL_PROTOCOL
-    calls, _ = parse_tool_calls(raw, open_tag=P["open_tag"], close_tag=P["close_tag"])
-    return calls
-
-
-def negative_tool_argument(tok, it, raw, out_ids, task) -> dict:
-    _SB, _GA, TE, _v, parse_tool_calls = _imports()
-    calls = _calls(raw, TE, parse_tool_calls)
-    if not calls:
-        return {"status": "unresolved", "reason": "no tool call in the turn"}
-    call = calls[0]
-    name = call.get("name") if isinstance(call, dict) else getattr(call, "name", None)
-    args = call.get("arguments") if isinstance(call, dict) else getattr(call, "arguments", None)
-    schema = next((t for t in task["tools"] if (t.get("function") or t).get("name") == name), None)
-    props = (((schema or {}).get("function") or schema or {}).get("parameters") or {}).get("properties") or {}
-    for key, val in (args or {}).items():
-        enum = (props.get(key) or {}).get("enum")
-        if isinstance(val, bool):
-            continue
-        if isinstance(val, (int, float)):
-            new = val + 1
-        elif isinstance(val, str) and enum and val in enum and len(enum) > 1:
-            new = enum[(enum.index(val) + 1) % len(enum)]
-        else:
-            continue
-        old_s, new_s = json.dumps(val, ensure_ascii=False), json.dumps(new, ensure_ascii=False)
-        pat = f'"{key}": {old_s}'
-        at = raw.find(pat)
-        if at < 0:
-            continue
-        new_raw = raw[:at] + f'"{key}": {new_s}' + raw[at + len(pat):]
-        neg, d = respliced(tok, out_ids, new_raw, at)
-        return {"status": "candidate", "mechanism": "tool_argument", "tokens": neg, "divergence": d,
-                "edit": {"tool": name, "argument": key, "from": val, "to": new}, "raw": new_raw}
-    return {"status": "unresolved", "reason": "no numeric or enumerated argument to change"}
-
-
-def negative_evidence_value(tok, it, raw, out_ids) -> dict:
-    ctx = _context_text(tok, it)
-    evidence = " ".join(re.findall(r"<tool_response>(.*?)</tool_response>", ctx, flags=re.S))
+def negative_answer_span(tok, it, rec, raw, out_ids, reference: str, span: str, classify) -> dict:
+    """``span`` (the reference as the answer writes it) replaced wherever the answer writes it by the first passage
+    distractor the task classifies as WRONG."""
     head, ans = (raw.rsplit(THINK_CLOSE, 1)[0] + THINK_CLOSE, raw.rsplit(THINK_CLOSE, 1)[1]) \
         if THINK_CLOSE in raw else ("", raw)
-    ev_nums = set(NUM.findall(evidence))
-    #: the most specific copied value first (most digits), then the earliest
-    for m in sorted(NUM.finditer(ans), key=lambda x: (-len(x.group(0).strip("-").replace(".", "")), x.start())):
-        if m.group(0) in ev_nums and len(m.group(0).lstrip("-")) >= 2:
-            new = _bump(m)
-            if new in ev_nums:
-                continue
-            new_ans = re.sub(rf"(?<![\d.]){re.escape(m.group(0))}(?![\d])", new, ans)
-            neg, d = respliced(tok, out_ids, head + new_ans, len(head) + m.start())
-            return {"status": "built", "mechanism": "evidence_value", "tokens": neg, "divergence": d,
-                    "edit": {"from": m.group(0), "to": new},
-                    "verification": {"ok": False, "verifier": "recorded tool responses in the turn's context",
-                                     "reason": f"the recorded tool output states {m.group(0)}; the negative "
-                                               f"reports {new}, which no recorded output states"}}
-    return {"status": "unresolved", "reason": "no number copied from a recorded tool response into the answer"}
+    spans = locate(ans, span)
+    if not spans:
+        return {"status": "unresolved", "reason": f"the answer does not write {span!r} (normalised)"}
+    tried = []
+    for dis in qa_distractors(_context_text(tok, it), reference)[:6]:
+        new_raw = head + replace_spans(ans, spans, dis)
+        neg, d = respliced(tok, out_ids, new_raw, len(head) + spans[0][0])
+        v = classify(tok.decode(neg, skip_special_tokens=False), neg, dis)
+        tried.append({"to": dis, "class": v["class"]})
+        if v["class"] == "wrong":
+            return {"status": "built", "mechanism": "answer_span", "contrast": "answer_substitution", "tokens": neg,
+                    "divergence": d, "edit": {"from": span, "to": dis, "occurrences": len(spans)},
+                    "verdict": v, "tried": tried}
+    return {"status": "unresolved", "reason": "no passage distractor is classified wrong", "tried": tried}
 
 
-def answer_surface(cat: str, it: dict, raw: str, gold: dict, positive: dict) -> str | None:
+# ---- derivations: injection points --------------------------------------------------------------------------------
+
+RESULT_AFTER = re.compile(r"(?:=|→|\bis|\bequals|\bgives|\bbecomes|\bmakes it)\s*\$?\s*\**\s*$")
+OPERATION = re.compile(r"[+\-×*/÷^]|\b(?:add|adding|added|plus|minus|subtract|times|multiply|multiplied|divide|"
+                       r"divided|sum|total|product|difference)\b", re.I)
+
+
+def computed_result(raw: str, before: int) -> re.Match | None:
+    """A CANDIDATE HEURISTIC, not a verified intermediate value: the first number, before ``before``, that the
+    response writes as the result of an arithmetic step -- right after ``=``, ``→``, ``is``, ``equals``, ``gives``,
+    ``becomes`` or ``makes it`` (optionally after ``$`` or ``**``), on a line whose text before it shows an operation
+    (an operator symbol or an operation word). Step numbers, row labels and restated givens do not qualify."""
+    for m in NUM.finditer(raw[:before]):
+        line_start = raw.rfind("\n", 0, m.start()) + 1
+        left = raw[line_start:m.start()]
+        if RESULT_AFTER.search(left) and OPERATION.search(left[:-1] if left else left):
+            return m
+    return None
+
+
+def answer_surface(cat: str, raw: str, reference: str | None) -> str | None:
     """The answer value as the response writes it (the string an injection replaces)."""
     ans = raw.rsplit(THINK_CLOSE, 1)[-1]
     boxed = re.findall(r"\\boxed\{((?:[^{}]|\{[^{}]*\})*)\}", ans)
@@ -364,210 +402,491 @@ def answer_surface(cat: str, it: dict, raw: str, gold: dict, positive: dict) -> 
     if cat == "math":
         nums = NUM.findall(ans)
         return nums[-1] if nums else None
-    if cat == "qa":
-        uid = it["unit_id"].split("|")[0]
-        g = gold["support"][uid]["messages"][-1]["content"].strip()
-        return g if re.search(re.escape(g), raw, flags=re.I) else None
+    if cat == "qa" and reference and locate(ans, reference):
+        a, b = locate(ans, reference)[-1]
+        return ans[a:b]
     return None
 
 
-ENUMERATOR = re.compile(r"(?:^|\n)\s*(?:[-*#]\s*)?(?:step\s*)?$", re.I)
+def _in_answer(raw: str, surf: str, new: str) -> str:
+    """``raw`` with every occurrence of ``surf`` in its ANSWER part (after the think block) replaced: what a
+    continuation that carries the injected value through would end with."""
+    at = raw.rfind(THINK_CLOSE) + len(THINK_CLOSE) if THINK_CLOSE in raw else 0
+    spans = locate(raw[at:], surf)
+    return raw[:at] + replace_spans(raw[at:], spans, new) if spans else raw
 
 
-def first_computed_value(raw: str, prompt: str, before: int) -> re.Match | None:
-    """The first number the response writes before ``before`` that the prompt does not contain: a value the
-    reasoning derived (step enumerators and list markers are passed over)."""
-    given = set(NUM.findall(prompt))
-    for m in NUM.finditer(raw[:before]):
-        nxt = raw[m.end():m.end() + 1]
-        if m.group(0) in given or (ENUMERATOR.search(raw[max(0, m.start() - 12):m.start()]) and nxt in ".):"):
-            continue
-        return m
-    return None
+def injection_plan(tok, cat, it, raw, out_ids, reference, classify) -> dict:
+    """Candidate injection points for a response with a derivation, tried in this order on the GPU:
 
+    1. ``computed_result`` (contrast ``process``) -- `computed_result`'s number, plus one;
+    2. ``answer_first_appearance`` (contrast ``answer_after_reasoning``) -- the answer's first appearance when the
+       reasoning continues after it, replaced by the first wrong value whose substitution into the FINAL answer the
+       task classifies as wrong;
+    3. ``final_answer`` (contrast ``terminal_answer``) -- the final answer itself, replaced by that value: the shared
+       prefix is the positive's complete reasoning, so the pair contrasts the answer given that reasoning, not the
+       process.
 
-def _candidate(tok, out_ids, raw, at, old, new, kind) -> dict:
-    k, head = token_prefix(tok, out_ids, at)
-    return {"kind": kind, "prefix_tokens": k, "inserted": tok.encode(raw[len(head):at] + new, add_special_tokens=False),
-            "from": old, "to": new, "char_offset": at, "fraction_of_response": round(k / max(1, len(out_ids)), 4)}
-
-
-def injection_plan(tok, cat, it, rec, raw, out_ids, gold, positive, check) -> dict:
-    """Where the continuation starts and with what, as ranked candidates tried in order on the GPU:
-
-    1. ``first_computed_value`` -- the first value the reasoning derives (a number the prompt does not contain),
-       before the answer first appears, plus one;
-    2. ``answer_first_appearance`` -- the answer's first appearance, replaced by the first wrong value whose
-       substitution into the FINAL answer the task's verifier refuses (``late`` when that appearance is the final
-       answer itself).
-
-    A continuation is accepted only if the verifier refuses its own final answer."""
-    surf = answer_surface(cat, it, raw, gold, positive)
+    QA (thinking) uses passage distractors instead of value edits. A continuation is accepted only if its own class
+    is ``wrong``."""
+    surf = answer_surface(cat, raw, reference)
     if not surf:
         return {"status": "unresolved", "reason": "the answer value is not written in a form that can be located"}
-    first = raw.find(surf)
-    final = raw.rfind(surf)
-    cands, check_v = [], None
-    m = first_computed_value(raw, _context_text(tok, it), first)
-    if m is not None:
-        cands.append(_candidate(tok, out_ids, raw, m.start(), m.group(0), _bump(m), "first_computed_value"))
-    for wv in wrong_values(surf):
-        v = check(raw[:final] + wv + raw[final + len(surf):], out_ids)
-        if not v["ok"]:
-            c = _candidate(tok, out_ids, raw, first, surf, wv, "answer_first_appearance")
-            cands.append({**c, "late": first == final})
-            check_v = v
-            break
+    first, final = raw.find(surf), raw.rfind(surf)
+    cands = []
+    m = computed_result(raw, first)
+    if m is not None and cat != "qa":
+        cands.append(_candidate(tok, out_ids, raw, m.start(), m.group(0), _bump(m), "computed_result", "process"))
+    if cat == "qa":
+        wrongs = []
+        for dis in qa_distractors(_context_text(tok, it), reference)[:6]:
+            if classify(_in_answer(raw, surf, dis), out_ids, dis, surf)["class"] == "wrong":
+                wrongs.append(dis)
+                break
+    else:
+        wrongs = [w for w in wrong_values(surf) if classify(_in_answer(raw, surf, w), out_ids, None)["class"] == "wrong"][:1]
+    if wrongs:
+        w = wrongs[0]
+        if first != final:
+            cands.append(_candidate(tok, out_ids, raw, first, surf, w, "answer_first_appearance",
+                                    "answer_after_reasoning"))
+        cands.append(_candidate(tok, out_ids, raw, final, surf, w, "final_answer", "terminal_answer"))
     if not cands:
-        return {"status": "unresolved", "reason": f"no candidate edit of {surf[:40]!r} is refused by the verifier"}
+        return {"status": "unresolved", "reason": f"no edit of {surf[:40]!r} is classified wrong"}
     return {"status": "needs_generation", "mechanism": "injection_continuation", "candidates": cands,
-            **({"wrong_value_check": check_v} if check_v else {})}
+            **({"injected_entity": wrongs[0], "reference_span": surf} if cat == "qa" and wrongs else {})}
 
 
-# ---- the build -------------------------------------------------------------------------------------------------
+# ---- tool turns ---------------------------------------------------------------------------------------------------
 
-def build() -> tuple[list[dict], dict]:
-    items = load_items()
-    tok = tokenizer()
-    gold = gold_tables()
-    recs, sealed_files = sealed_records(items)
-    SB, GA, TE, _v, parse_tool_calls = _imports()
-    episodes = collections.defaultdict(list)
-    for it in items:
-        if category(it) == "tool":
-            episodes[(it["task_id"], it["mode"])].append(it)
-    episode_verdict = {}
-    for (tid, mode), rows in episodes.items():
-        rows.sort(key=lambda r: r["turn"])
-        task = gold["tool"][tid]
-        be = TE.backend_of(task)
-        single = TE.episode_shape(task) == TE.SINGLE_STEP
-        turns = []
-        for r in rows:
-            raw = tok.decode(r["ids"][r["tags"]["assistant"][0] + 1:], skip_special_tokens=False)
-            calls = _calls(raw, TE, parse_tool_calls)
-            turns.append({"raw": raw, "stop_reason": "eos", "responses": [] if single else [be(c) for c in calls]})
-        v = TE.verify(task, turns, thinking=(mode == "H-T"))
-        episode_verdict[(tid, mode)] = {"admitted": bool(v.admitted), "levels": list(v.verified_levels()),
-                                        "problems": list(v.problems)[:3]}
-    rows = []
-    for it in items:
-        cat = category(it)
-        a0 = it["tags"]["assistant"][0]
-        out_ids = it["ids"][a0 + 1:]
-        raw = tok.decode(out_ids, skip_special_tokens=False)
-        row = {"item_id": it["item_id"], "domain": it["domain"], "subtype": it["subtype"], "mode": it["mode"],
-               "category": cat, "response": {"start": a0 + 1, "n_tokens": len(out_ids)}}
-        if cat != "tool":
-            rec = recs.get(it["item_id"])
-            if rec is None or list(rec["turns"][0]["output_token_ids"]) != out_ids:
-                raise DMSError(f"{it['item_id']}: no sealed record with these exact ids")
-
-            def check(text, ids, _cat=cat, _it=it, _rec=rec):
-                return check_static(_cat, _it, _rec, text.replace(IM_END, ""), ids, gold)
-            pos = check(raw, out_ids)
-            row["positive"] = {**pos, "verdict": "correct" if pos["ok"] else "refused_by_verifier"}
-            if not pos["ok"] and it["item_id"] in ADJ["equivalent"]:
-                row["positive"]["adjudication"] = {"verdict": "equivalent", "why": ADJ["equivalent"][it["item_id"]]}
-            elif not pos["ok"] and it["item_id"] in ADJ["wrong"]:
-                row["positive"]["adjudication"] = {"verdict": "wrong", "why": ADJ["wrong"][it["item_id"]]}
-            if cat == "qa" and it["mode"] == "H-N":
-                row["negative"] = negative_answer_span(tok, it, rec, raw, out_ids, gold, lambda t, i: check(t, i))
-            else:
-                row["negative"] = injection_plan(tok, cat, it, rec, raw, out_ids, gold, pos, lambda t, i: check(t, i))
-        else:
-            task = gold["tool"][it["task_id"]]
-            ev = episode_verdict[(it["task_id"], it["mode"])]
-            calls = _calls(raw, TE, parse_tool_calls)
-            kind = "call" if calls else ("no_tool" if (task.get("final_check") or {}).get("kind") == "no_call"
-                                         else "answer")
-            row["tool_turn"] = kind
-            row["positive"] = {"ok": ev["admitted"], "verdict": "admitted_episode" if ev["admitted"]
-                               else "refused_by_verifier", "verifier": "tool_episodes.verify (tool_verification@v2)",
-                               "levels": ev["levels"], "content_gold": bool(task.get("gold_steps")) and kind == "call"}
-            if kind == "call" and it["mode"] == "H-N":
-                neg = negative_tool_argument(tok, it, raw, out_ids, task)
-                if neg["status"] == "candidate":
-                    neg = verify_tool_negative(tok, it, task, neg, episodes, TE, parse_tool_calls)
-                row["negative"] = neg
-            elif kind == "answer":
-                row["negative"] = negative_evidence_value(tok, it, raw, out_ids)
-            elif kind == "call":
-                row["negative"] = {"status": "needs_generation", "mechanism": "injection_continuation",
-                                   "reason": "a thinking call turn: the argument is decided in the think block",
-                                   "plan": "inject the changed argument at its first appearance in the think "
-                                           "block; accept a continuation the step gold / recorded execution refuses"}
-            else:
-                row["negative"] = {"status": "unresolved", "reason": "a no-tool turn: its only verifiable error "
-                                   "(calling a tool) changes the response's format, against the brief's rule"}
-        rows.append(row)
-    return rows, {"sealed_records": sealed_files}
+def _calls(raw: str, TE, parse_tool_calls):
+    P = TE.TOOL_PROTOCOL
+    calls, _ = parse_tool_calls(raw, open_tag=P["open_tag"], close_tag=P["close_tag"])
+    return calls
 
 
-def verify_tool_negative(tok, it, task, neg, episodes, TE, parse_tool_calls) -> dict:
-    """The changed call inside its whole episode: refused by the step gold or the recorded execution, and the
-    changed call is not itself a recorded call of the replay table."""
-    rows = sorted(episodes[(it["task_id"], it["mode"])], key=lambda r: r["turn"])
+def _call_parts(call):
+    name = call.get("name") if isinstance(call, dict) else getattr(call, "name", None)
+    args = call.get("arguments") if isinstance(call, dict) else getattr(call, "arguments", None)
+    return name, args or {}
+
+
+def _leaves(args, path=()):
+    """(path, value) for every scalar argument, nested objects included."""
+    if isinstance(args, dict):
+        for k, v in args.items():
+            yield from _leaves(v, (*path, k))
+    elif isinstance(args, list):
+        for i, v in enumerate(args):
+            yield from _leaves(v, (*path, i))
+    else:
+        yield path, args
+
+
+def episode_verdict(task, rows, raw_by_item, tok, TE, parse_tool_calls, thinking: bool):
     be = TE.backend_of(task)
     single = TE.episode_shape(task) == TE.SINGLE_STEP
     turns = []
     for r in rows:
-        raw = neg["raw"] if r["item_id"] == it["item_id"] else \
-            tok.decode(r["ids"][r["tags"]["assistant"][0] + 1:], skip_special_tokens=False)
-        calls = _calls(raw, TE, parse_tool_calls)
-        resp = [] if single else []
+        raw = raw_by_item.get(r["item_id"]) or tok.decode(r["ids"][r["tags"]["assistant"][0] + 1:],
+                                                          skip_special_tokens=False)
+        resp = []
         if not single:
-            for c in calls:
+            for c in _calls(raw, TE, parse_tool_calls):
                 try:
                     resp.append(be(c))
                 except Exception as exc:                       # noqa: BLE001 -- an off-script call
                     resp.append(f"<off-script: {type(exc).__name__}>")
         turns.append({"raw": raw, "stop_reason": "eos", "responses": resp})
-    v = TE.verify(task, turns, thinking=(it["mode"] == "H-T"))
-    out = {k: v for k, v in neg.items() if k not in ("raw", "status")}
-    if v.admitted:
-        return {"status": "unresolved", "reason": "the episode verifier still admits the changed call", **out}
-    return {"status": "built", **out, "verification": {"ok": False, "verifier": "tool_episodes.verify",
-                                                       "problems": list(v.problems)[:3]}}
+    return TE.verify(task, turns, thinking=thinking)
+
+
+def tool_call_edits(raw: str, task: dict, request: str, TE, parse_tool_calls, *, has_gold: bool):
+    """Candidate call edits, in order: (path, old, new, basis). With a step gold: a numeric argument + 1, an enumerated
+    one to the next value, then a string argument's digits + 1. Without: only an argument whose value the user's
+    request states verbatim, changed to a value the request does not state."""
+    calls = _calls(raw, TE, parse_tool_calls)
+    out = []
+    for ci, call in enumerate(calls):
+        name, args = _call_parts(call)
+        schema = next((t for t in task["tools"] if (t.get("function") or t).get("name") == name), None)
+        props = (((schema or {}).get("function") or schema or {}).get("parameters") or {}).get("properties") or {}
+        for path, val in _leaves(args):
+            if isinstance(val, bool) or val is None:
+                continue
+            sval = str(val)
+            stated = bool(sval) and sval.lower() in request.lower()
+            if not has_gold and not stated:
+                continue
+            enum = (props.get(path[0]) or {}).get("enum") if len(path) == 1 else None
+            if isinstance(val, (int, float)):
+                new = val + 1
+            elif enum and val in enum and len(enum) > 1:
+                new = enum[(enum.index(val) + 1) % len(enum)]
+            elif isinstance(val, str) and bump_digits(val):
+                new = bump_digits(val)
+            elif isinstance(val, str) and stated:
+                low = val.lower()
+                #: another term the request itself quotes (never an arbitrary word of it)
+                alts = [w for w in re.findall(r"[\"“']([^\"”']{2,40})[\"”']", request)
+                        if w.lower() not in low and low not in w.lower()]
+                if not alts or has_gold:
+                    continue
+                new = alts[0]
+            else:
+                continue
+            if isinstance(new, (int, float)) and not has_gold and re.search(rf"(?<![\d.]){re.escape(str(new))}(?![\d])",
+                                                                             request):
+                continue                       #: the request states the changed number too: no contradiction
+            out.append({"call": ci, "path": list(path), "from": val, "to": new,
+                        "basis": "step_gold" if has_gold else "request"})
+    return out
+
+
+def apply_call_edit(raw: str, edit: dict, TE, parse_tool_calls) -> str | None:
+    """The response with one argument of one call changed (the call's JSON re-serialised in place)."""
+    P = TE.TOOL_PROTOCOL
+    spans = [m.span(1) for m in re.finditer(re.escape(P["open_tag"]) + r"(.*?)" + re.escape(P["close_tag"]), raw,
+                                            flags=re.S)]
+    if edit["call"] >= len(spans):
+        return None
+    a, b = spans[edit["call"]]
+    body = raw[a:b]
+    try:
+        obj = json.loads(body)
+    except ValueError:
+        return None
+    node = obj["arguments"]
+    for k in edit["path"][:-1]:
+        node = node[k]
+    node[edit["path"][-1]] = edit["to"]
+    lead = body[:len(body) - len(body.lstrip())]
+    trail = body[len(body.rstrip()):]
+    return raw[:a] + lead + json.dumps(obj, ensure_ascii=False) + trail + raw[b:]
+
+
+def negative_tool_call(tok, it, raw, out_ids, task, episodes, request, TE, parse_tool_calls, has_gold) -> dict:
+    """A non-thinking call turn: the first argument edit whose episode the task's own evidence shows wrong."""
+    tried = []
+    for e in tool_call_edits(raw, task, request, TE, parse_tool_calls, has_gold=has_gold):
+        new_raw = apply_call_edit(raw, e, TE, parse_tool_calls)
+        if new_raw is None:
+            continue
+        rows = sorted(episodes[(it["task_id"], it["mode"])], key=lambda r: r["turn"])
+        v = episode_verdict(task, rows, {it["item_id"]: new_raw}, tok, TE, parse_tool_calls, it["mode"] == "H-T")
+        ch = v.checks
+        tried.append({**e, "checks": {k: ch.get(k) for k in ("protocol", "schema_validity", "step_gold")}})
+        if not (ch.get("protocol") and ch.get("schema_validity")):
+            continue                                   #: a format failure is never the negative
+        if has_gold and ch.get("step_gold") is False:
+            ev = f"the changed call differs from the step gold ({e['path']}: {e['from']!r} -> {e['to']!r})"
+        elif not has_gold:
+            ev = (f"the user's request states {e['from']!r}; the call passes {e['to']!r}, which the request does not "
+                  "state (no replay record is not the evidence)")
+        else:
+            continue
+        first = next((i for i, (x, y) in enumerate(zip(raw, new_raw)) if x != y), min(len(raw), len(new_raw)))
+        neg, d = respliced(tok, out_ids, new_raw, first)
+        from stages.depth_margin_selection.verdicts import out as verdict
+        return {"status": "built", "mechanism": "tool_argument" if has_gold else "request_value",
+                "contrast": "tool_decision", "tokens": neg, "divergence": d,
+                "edit": {k: e[k] for k in ("path", "from", "to", "basis")},
+                "verdict": verdict("wrong", ev, "tool_episodes.verify + " + ("step gold" if has_gold else
+                                                                             "the user's request text"),
+                                   {"checks": ch}), "tried": tried}
+    return {"status": "unresolved", "reason": ("no argument edit is refused by the step gold" if has_gold else
+                                               "no argument states a value the user's request gives verbatim"),
+            "tried": tried}
+
+
+def negative_evidence(tok, it, raw, out_ids, request: str, tools: str) -> dict:
+    """An answer turn: one value or entity the response copies from a recorded tool response, changed everywhere in
+    the response to one no recorded response states."""
+    from stages.depth_margin_selection.verdicts import out as verdict
+    ev_nums = set(NUM.findall(tools))
+    def year(x):
+        return bool(re.fullmatch(r"(?:19|20)\d\d", x.group(0)))
+    for m in sorted(NUM.finditer(raw), key=lambda x: (year(x), -len(x.group(0).strip("-").replace(".", "")),
+                                                      x.start())):
+        old = m.group(0)
+        if old in ev_nums and len(old.lstrip("-")) >= 2:
+            new = _bump(m)
+            if new in ev_nums:
+                continue
+            pat = rf"(?<![\d.]){re.escape(old)}(?![\d])"
+            new_raw = re.sub(pat, new, raw)
+            neg, d = respliced(tok, out_ids, new_raw, re.search(pat, raw).start())
+            return {"status": "built", "mechanism": "evidence_value", "contrast": "evidence_report", "tokens": neg,
+                    "divergence": d, "edit": {"from": old, "to": new},
+                    "verdict": verdict("wrong", f"the recorded tool output states {old}; the response reports {new}, "
+                                                "which no recorded output states", "the recorded tool responses")}
+    ents = [m.group(0) for m in re.finditer(r"\b[A-Z][\w'-]*(?:[ ]+[A-Z][\w'-]*)+", raw)]
+    tl = tools.lower()
+    for old in sorted(dict.fromkeys(ents), key=lambda s: -len(s)):
+        if old.lower() not in tl:
+            continue
+        alts = [m.group(0) for m in re.finditer(r"\b[A-Z][\w'-]*(?:[ ]+[A-Z][\w'-]*)+", request)
+                if m.group(0).lower() not in tl and not set(WORD.findall(m.group(0).lower())) &
+                set(WORD.findall(old.lower()))]
+        alts += [w.title() for w in re.findall(r"\b([a-z]{4,}\s+(?:warning|watch|advisory|alert)s?)\b", request.lower())
+                 if w.lower() not in tl]
+        if not alts:
+            continue
+        new = re.sub(r"s$", "", alts[0]) if old[-1] != "s" else alts[0]
+        new_raw = raw.replace(old, new)
+        neg, d = respliced(tok, out_ids, new_raw, raw.find(old))
+        return {"status": "built", "mechanism": "evidence_entity", "contrast": "evidence_report", "tokens": neg,
+                "divergence": d, "edit": {"from": old, "to": new},
+                "verdict": verdict("wrong", f"the recorded tool output reports {old!r}; the response reports {new!r}, "
+                                            "which no recorded output contains", "the recorded tool responses")}
+    terms = [w for w in re.findall(r"[\"“']([A-Za-z][\w -]{1,30})[\"”']", request)]
+    for old in terms:
+        spans = locate(raw, old)
+        if not spans:
+            continue
+        alts = [w for w in re.findall(r"[\"“']([A-Za-z][\w -]{1,30})[\"”']", request) if w.lower() != old.lower()]
+        if not alts:
+            continue
+        new = alts[0]
+        new_raw = replace_spans(raw, spans, new)
+        neg, d = respliced(tok, out_ids, new_raw, spans[0][0])
+        return {"status": "built", "mechanism": "request_entity", "contrast": "evidence_report", "tokens": neg,
+                "divergence": d, "edit": {"from": old, "to": new},
+                "verdict": verdict("wrong", f"the user asks about {old!r}; the response answers about {new!r} in its "
+                                            "place", "the user's request text")}
+    return {"status": "unresolved", "reason": "the answer copies no value or entity from a recorded tool response and "
+                                              "names no requested term that can be replaced"}
+
+
+# ---- the build -------------------------------------------------------------------------------------------------
+
+def corrections_for(items_by_id, tok, gold) -> tuple[list[dict], dict]:
+    """The recorded corrections: the hand reading (`READING`) completed with the question, the reference, the
+    response, its sha256 and the original verifier's result."""
+    from aadistill.data.verify import verify_answer_key
+    from stages.depth_margin_selection.verdicts import response_sha256
+    reading = json.loads(READING.read_text())
+    recs = []
+    for iid, r in sorted(reading["records"].items()):
+        it = items_by_id[iid]
+        a = it["tags"]["assistant"][0] + 1
+        raw = tok.decode(it["ids"][a:], skip_special_tokens=False)
+        src = gold["support"][it["unit_id"].split("|")[0]]
+        ref = src["messages"][-1]["content"]
+        ans = raw.rsplit(THINK_CLOSE, 1)[-1].replace(IM_END, "").strip()
+        q = re.findall(r"Question\s*:\s*(.*?)(?:<\|im_end\|>|\n)", _context_text(tok, it))
+        ok, why = verify_answer_key({"group": src["group"], "source": src["source"],
+                                     "messages": [{"role": "assistant", "content": ref}]}, ans)
+        if r["verdict"] in ("correct", "wrong") and r["verdict"] == "correct" and not locate(ans, r["response_span"]):
+            raise DMSError(f"{iid}: the reading's span {r['response_span']!r} is not in the response")
+        recs.append({"item_id": iid, "response_sha256": response_sha256(it["ids"][a:]), "question": q[-1] if q else None,
+                     "reference": ref, "response_answer": ans, "response_span": r.get("response_span"),
+                     "original_verifier": {"ok": bool(ok), "reason": why}, "verdict": r["verdict"],
+                     "rationale": r["rationale"]})
+    applied = [x for x in recs if x["verdict"] in ("correct", "wrong")]
+    return recs, {"schema": "aadistill.stage1.depth_margin_selection.verification_corrections/v1",
+                  "version": "dms_verify@v2", "by": reading["by"], "scope": reading["scope"],
+                  "rule": "a correction applies only to the response it was read on (its sha256); an 'unverifiable' "
+                          "reading changes nothing (the verifier's refusal stands as unverifiable, not wrong)",
+                  "records": applied, "reviewed_without_correction": [x for x in recs if x not in applied]}
+
+
+def build() -> tuple[list[dict], dict]:
+    from stages.depth_margin_selection import verdicts as V
+    items = load_items()
+    by_id = {it["item_id"]: it for it in items}
+    tok = tokenizer()
+    gold = gold_tables()
+    recs, sealed_files = sealed_records(items)
+    _SB, _GA, TE, _v, parse_tool_calls = _imports()
+    corr_recs, corr_doc = corrections_for(by_id, tok, gold)
+    corrections = V.Corrections.__new__(V.Corrections)
+    corrections.path, corrections.by = V.CORRECTIONS, {(r["item_id"], r["response_sha256"]): r
+                                                         for r in corr_doc["records"]}
+    reading = {r["item_id"]: r for r in corr_recs}
+    episodes = collections.defaultdict(list)
+    for it in items:
+        if category(it) == "tool":
+            episodes[(it["task_id"], it["mode"])].append(it)
+    ep_checks = {}
+    for (tid, mode), rows in episodes.items():
+        v = episode_verdict(gold["tool"][tid], sorted(rows, key=lambda r: r["turn"]), {}, tok, TE, parse_tool_calls,
+                            mode == "H-T")
+        ep_checks[(tid, mode)] = {"admitted": bool(v.admitted), "checks": dict(v.checks)}
+    out_rows = []
+    for it in items:
+        cat = category(it)
+        a0 = it["tags"]["assistant"][0]
+        out_ids = it["ids"][a0 + 1:]
+        raw = tok.decode(out_ids, skip_special_tokens=False)
+        rec = recs.get(it["item_id"])
+        row = {"item_id": it["item_id"], "domain": it["domain"], "subtype": it["subtype"], "mode": it["mode"],
+               "category": cat, "response": {"start": a0 + 1, "n_tokens": len(out_ids),
+                                             "sha256": V.response_sha256(out_ids)},
+               "allowance": allowance(it, rec if cat != "tool" else None)}
+        if cat != "tool":
+            if rec is None or list(rec["turns"][0]["output_token_ids"]) != out_ids:
+                raise DMSError(f"{it['item_id']}: no sealed record with these exact ids")
+            src = gold["support"].get(it["unit_id"].split("|")[0]) if cat in ("qa", "math") else None
+            reference = src["messages"][-1]["content"].strip() if src else None
+
+            def classify(text, ids, injected=None, span=None, _cat=cat, _it=it, _rec=rec):
+                return V.classify_static(_cat, _it, _rec, text, ids, gold, injected=injected, reference_span=span)
+            orig = V.classify_static(cat, it, rec, raw, out_ids, gold, corrections=corrections)
+            row["original"] = orig
+            row["original_seed"] = int(rec["turns"][0]["seed"])
+            if orig["class"] == "correct":
+                row["positive"] = {"source": "original", "status": "verified", "verdict": orig}
+            else:
+                row["positive"] = {"source": "derived", "status": "needs_generation",
+                                   "reason": f"the original is {orig['class']}: {orig['evidence']}"}
+            if orig["class"] == "wrong":
+                row["negative"] = {"status": "built", "mechanism": "original_wrong", "contrast": "independent_responses",
+                                   "tokens": list(out_ids), "divergence": None, "verdict": orig,
+                                   "note": "the original response, kept as written; the divergence is computed against "
+                                           "the derived positive"}
+            elif orig["class"] != "correct":
+                row["negative"] = {"status": "awaits_positive", "mechanism": "after_derived_positive",
+                                   "reason": f"the original is {orig['class']}, neither a positive nor a shown error"}
+            elif cat == "qa" and it["mode"] == "H-N":
+                c = reading.get(it["item_id"])
+                span = c["response_span"] if c and c["verdict"] == "correct" else reference
+                row["negative"] = negative_answer_span(tok, it, rec, raw, out_ids, reference, span,
+                                                       lambda t, i, d, _s=span: classify(t, i, d, _s))
+            else:
+                ref = (reading.get(it["item_id"]) or {}).get("response_span") or reference
+                row["negative"] = injection_plan(tok, cat, it, raw, out_ids, ref, classify)
+        else:
+            task = gold["tool"][it["task_id"]]
+            ev = ep_checks[(it["task_id"], it["mode"])]
+            calls = _calls(raw, TE, parse_tool_calls)
+            kind = "call" if calls else ("no_tool" if (task.get("final_check") or {}).get("kind") == "no_call"
+                                         else "answer")
+            has_gold = any(g is not None for g in task.get("gold_steps") or [])
+            row["tool_turn"] = kind
+            orig = V.classify_tool_positive(kind, task, ev["checks"], step_gold_for_turn=has_gold)
+            row["original"] = {**orig, "episode_admitted": ev["admitted"]}
+            row["positive"] = ({"source": "original", "status": "verified", "verdict": orig} if orig["class"] == "correct"
+                               else {"source": "original", "status": "unverified_content", "verdict": orig}
+                               if orig["class"] == "unverifiable"
+                               else {"source": "derived", "status": "needs_generation", "reason": orig["evidence"]})
+            request, tools = _user_and_tools(_context_text(tok, it))
+            if orig["class"] == "wrong":
+                row["negative"] = {"status": "built", "mechanism": "original_wrong", "contrast": "independent_responses",
+                                   "tokens": list(out_ids), "divergence": None, "verdict": orig}
+            elif kind == "call" and it["mode"] == "H-N":
+                row["negative"] = negative_tool_call(tok, it, raw, out_ids, task, episodes, request, TE,
+                                                     parse_tool_calls, has_gold)
+            elif kind == "call":
+                row["negative"] = thinking_call_plan(tok, it, raw, out_ids, task, request, TE, parse_tool_calls,
+                                                     has_gold)
+            elif kind == "answer":
+                row["negative"] = negative_evidence(tok, it, raw, out_ids, request, tools)
+            else:
+                row["negative"] = forced_call_plan(tok, raw, out_ids)
+        out_rows.append(row)
+    return out_rows, {"sealed_records": sealed_files, "corrections": corr_doc}
+
+
+def thinking_call_plan(tok, it, raw, out_ids, task, request, TE, parse_tool_calls, has_gold) -> dict:
+    """A thinking call turn: the argument edit injected where the think block first writes the old value (the
+    teacher then continues and writes its own call), else at the call itself (contrast ``terminal_answer``)."""
+    edits = tool_call_edits(raw, task, request, TE, parse_tool_calls, has_gold=has_gold)
+    if not edits:
+        return {"status": "unresolved", "reason": ("no argument to edit against the step gold" if has_gold else
+                                                   "no argument states a value the user's request gives verbatim")}
+    cands = []
+    head = raw.rsplit(THINK_CLOSE, 1)[0] if THINK_CLOSE in raw else ""
+    for e in edits[:2]:
+        old, new = (str(e["from"]), str(e["to"]))
+        at = head.find(old)
+        if at >= 0:
+            c = _candidate(tok, out_ids, raw, at, old, new, "think_argument", "process")
+        else:
+            body_at = raw.find(json.dumps(e["from"], ensure_ascii=False) if not isinstance(e["from"], str) else old,
+                               len(head))
+            if body_at < 0:
+                continue
+            c = _candidate(tok, out_ids, raw, body_at, old, new, "call_argument", "terminal_answer")
+        cands.append({**c, "edit": {k: e[k] for k in ("call", "path", "from", "to", "basis")}})
+    if not cands:
+        return {"status": "unresolved", "reason": "the edited value is written nowhere it can be injected"}
+    return {"status": "needs_generation", "mechanism": "injection_continuation", "candidates": cands,
+            "verify": "the continuation's own call: step gold refuses it" if has_gold else
+                      "the continuation's own call passes the injected value the request does not state"}
+
+
+def forced_call_plan(tok, raw, out_ids) -> dict:
+    """A no-tool turn: the teacher continues after an opened ``<tool_call>`` (after the think block in thinking
+    mode); a parseable call fails the task's no-call check (tool selection) -- a wrong decision, whatever its
+    wording."""
+    at = (raw.rfind(THINK_CLOSE) + len(THINK_CLOSE)) if THINK_CLOSE in raw else 0
+    lead = raw[at:at + len(raw[at:]) - len(raw[at:].lstrip())]
+    c = _candidate(tok, out_ids, raw, at + len(lead), raw[at + len(lead):][:20], "<tool_call>\n", "open_call",
+                   "unneeded_call")
+    return {"status": "needs_generation", "mechanism": "forced_call", "candidates": [c],
+            "verify": "the continuation contains a call that parses; the task's final check forbids any call"}
 
 
 def summary(rows: list[dict]) -> dict:
     by = collections.defaultdict(collections.Counter)
     for r in rows:
-        by[r["subtype"]][f"positive:{r['positive']['verdict']}"] += 1
-        by[r["subtype"]][f"negative:{r['negative']['status']}"] += 1
+        k = f"{r['domain']}|{r['mode']}"
+        by[k]["turns"] += 1
+        by[k][f"original:{r['original']['class']}"] += 1
+        by[k][f"positive:{r['positive']['source']}:{r['positive']['status']}"] += 1
+        by[k][f"negative:{r['negative']['status']}"] += 1
+        if r["negative"].get("mechanism"):
+            by[k][f"mechanism:{r['negative']['mechanism']}"] += 1
     tot = collections.Counter()
     for c in by.values():
         tot.update(c)
-    return {"by_subtype": {k: dict(v) for k, v in sorted(by.items())}, "total": dict(tot)}
+    return {"by_domain_mode": {k: dict(sorted(v.items())) for k, v in sorted(by.items())}, "total": dict(sorted(tot.items()))}
+
+
+def _body(rows) -> bytes:
+    return "".join(canonical(r) + "\n" for r in rows).encode()
 
 
 def write() -> dict:
     rows, extra = build()
     OUT.mkdir(parents=True, exist_ok=True)
-    body = "".join(canonical(r) + "\n" for r in rows).encode()
+    body = _body(rows)
     (OUT / "pairs.jsonl").write_bytes(body)
-    man = {"schema": "aadistill.stage1.depth_margin_selection.pairs/v1", "version": PAIRS_VERSION,
-           "pairs_sha256": sha256_bytes(body), "n_rows": len(rows), "sources": source_files(), **extra,
-           "builder": {"path": rel(Path(__file__)), "sha256": sha256_file(Path(__file__))},
+    corr = json.dumps(extra["corrections"], indent=1, ensure_ascii=False) + "\n"
+    (OUT / "verification_corrections.json").write_text(corr)
+    man = {"schema": "aadistill.stage1.depth_margin_selection.pairs/v2", "version": PAIRS_VERSION,
+           "supersedes": {"version": "dms_pairs@v1", "dir": "data/stages/stage-1/depth_margin_selection/pairs_v1",
+                          "commit": "268d64bc"},
+           "pairs_sha256": sha256_bytes(body), "corrections_sha256": sha256_bytes(corr.encode()), "n_rows": len(rows),
+           "verification": "dms_verify@v2 (verdicts.py)", "sources": source_files(),
+           "sealed_records": extra["sealed_records"],
+           "builder": {p: sha256_file(REPO / p) for p in (rel(Path(__file__)),
+                                                          "scripts/stages/stage-1/depth_margin_selection/verdicts.py")},
            "summary": summary(rows),
-           "status": "positives verified and deterministic negatives built at $0; injection continuations need "
-                     "the teacher on a GPU (status needs_generation), not yet run",
-           "uses_eval_set_1": False, "authorizes": "nothing"}
+           "status": "classified and every deterministic negative built at $0; derived positives and continuations "
+                     "need the teacher on a GPU (needs_generation), not run; NOT a frozen data set",
+           "uses_eval_set_1": False, "enters_stage3_training": False, "authorizes": "nothing"}
     (OUT / "manifest.json").write_text(json.dumps(man, indent=1, ensure_ascii=False) + "\n")
     return man
 
 
 def check() -> list[str]:
     man = json.loads((OUT / "manifest.json").read_text())
-    rows, _extra = build()
-    body = "".join(canonical(r) + "\n" for r in rows).encode()
+    rows, extra = build()
     bad = []
-    if sha256_bytes(body) != man["pairs_sha256"]:
+    if sha256_bytes(_body(rows)) != man["pairs_sha256"]:
         bad.append("a rebuild differs from the committed pairs.jsonl")
     if sha256_bytes((OUT / "pairs.jsonl").read_bytes()) != man["pairs_sha256"]:
         bad.append("pairs.jsonl is not the manifest's")
+    corr = json.dumps(extra["corrections"], indent=1, ensure_ascii=False) + "\n"
+    if sha256_bytes(corr.encode()) != man["corrections_sha256"]:
+        bad.append("the corrections file does not rebuild")
     return bad
+
+
+def load(path: Path | None = None) -> dict[str, dict]:
+    return {r["item_id"]: r for r in (json.loads(x) for x in Path(path or OUT / "pairs.jsonl").open())}
 
 
 def main(argv=None) -> int:
@@ -576,7 +895,7 @@ def main(argv=None) -> int:
         print(json.dumps(write()["summary"]["total"], indent=1))
         return 0
     bad = check()
-    print("\n".join(bad) or "pairs_v1 rebuilds byte for byte")
+    print("\n".join(bad) or "pairs_v2 rebuilds byte for byte")
     return 1 if bad else 0
 
 

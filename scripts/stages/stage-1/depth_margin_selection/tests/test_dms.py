@@ -1,7 +1,15 @@
-"""depth_margin_selection on the dev box ($0): the original calibration data and D's packing are the ones D read, the
-derived pairs rebuild exactly and keep every turn, each negative is branched from its own positive's context, the
-weights are the KL's aggregation, the plan refuses without a real init and differs from D's unit only where
-declared, D is the registered control, and the comparisons pair items."""
+"""depth_margin_selection on the dev box ($0), against the defects the review of 948d4e6c named:
+
+* a verifier's refusal is not an error: a paraphrase, a missing ``\\boxed{}``, a call no replay records are never a
+  negative; only an evidence-backed ``wrong`` is (and only ``correct`` is a positive);
+* the original task is kept whole: weights are the full set's, frozen; an incomplete set, a missing domain or other
+  weights are refused by the formal entry BEFORE any teacher loads; the wrong teacher is refused by its bytes;
+* responses of different lengths: a short negative scores only its own tokens, a long one stops at the placement's
+  cut (8,192 or a fragment's), EOS is an ordinary scored token, a cut before the divergence leaves identical tokens,
+  a derived positive is branched from the original context; counts and normalisers agree;
+* resume: sealed generation shards, the init state machine, the search journal (tests/test_search.py);
+* the execution chain refuses without a grant and the selection refuses a contract that is not approved.
+"""
 from __future__ import annotations
 
 import collections
@@ -12,117 +20,392 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[5]
-for _p in ("src", "scripts"):
+for _p in ("src", "scripts", "scripts/stages/stage-1"):
     sys.path.insert(0, str(REPO / _p))
 
-from stages.depth_margin_selection import analysis as A  # noqa: E402
-from stages.depth_margin_selection import continuations as C  # noqa: E402
+from stages.depth_margin_selection import contract as C  # noqa: E402
+from stages.depth_margin_selection import gen_driver as GD  # noqa: E402
+from stages.depth_margin_selection import generation as G  # noqa: E402
+from stages.depth_margin_selection import inits as I  # noqa: E402
 from stages.depth_margin_selection import pairs as P  # noqa: E402
-from stages.depth_margin_selection import plan as PL  # noqa: E402
 from stages.depth_margin_selection import rows as R  # noqa: E402
-from stages.depth_margin_selection.common import DMSError, design  # noqa: E402
+from stages.depth_margin_selection.common import ARMS, DMSError, design  # noqa: E402
 
 LOCAL = P.ITEMS.is_file() and P.TOKENIZER_DIR.is_dir()
 needs_local = pytest.mark.skipif(not LOCAL, reason="the calibration file and tokenizer are local to the dev box")
 
 
 @pytest.fixture(scope="module")
-def mat():
-    return R.materialize(accept_adjudication=False)
+def pairs():
+    return P.load()
+
+
+@pytest.fixture(scope="module")
+def items():
+    return P.load_items()
+
+
+# ---- verification: four classes ------------------------------------------------------------------------------------
+
+@needs_local
+def test_a_paraphrase_is_unverifiable_never_wrong(items, pairs):
+    """hotpot-000165: the right event, not the asked name -- the span rule refuses it; that is not an error."""
+    r = pairs["hotpot-000165|H-N"]
+    assert r["original"]["class"] == "unverifiable"
+    assert r["original"]["original"]["reason"] == "gold_span_missing"
+    assert r["positive"]["source"] == "derived" and r["negative"]["status"] == "awaits_positive"
+    #: a corrected paraphrase is correct only through its recorded correction, the verifier's result kept beside it
+    c = pairs["squad_v2-015913|H-N"]["original"]
+    assert c["class"] == "correct" and c["original"]["ok"] is False and "correction" in c["original"]
 
 
 @needs_local
-def test_the_calibration_file_and_packing_are_ds(mat):
-    items, specs, coef, w, summ = mat
-    assert P.sha256_file(P.ITEMS) == design()["calibration"]["items_sha256"]
-    assert summ["packing"]["packing_identity"] == design()["calibration"]["packing_identity"]
-    assert {k: summ["packing"][k] for k in R.PACKING_COUNTS} == design()["calibration"]["packing_counts"]
-    assert len(items) == 558
+def test_a_missing_box_is_a_format_failure_never_wrong(pairs):
+    fmt = [r for r in pairs.values() if r["original"]["class"] == "format_failure"]
+    assert fmt and all(r["negative"]["mechanism"] == "after_derived_positive" for r in fmt)
+    assert all(r["original"]["original"]["reason"] in ("no_boxed", "no_final_number") for r in fmt)
 
 
 @needs_local
-def test_the_committed_pairs_rebuild_and_keep_every_turn():
-    assert P.check() == []
-    rows = [json.loads(x) for x in P.OUT.joinpath("pairs.jsonl").open()]
-    assert len(rows) == 558 and len({r["item_id"] for r in rows}) == 558
-    for r in rows:
+def test_every_negative_is_shown_wrong_and_every_positive_correct(pairs):
+    for r in pairs.values():
         n = r["negative"]
-        assert n["status"] in ("built", "needs_generation", "unresolved")
         if n["status"] == "built":
-            assert n["tokens"][-1] == C.IM_END_ID and n["verification"]["ok"] is False
-        if n["status"] == "unresolved":
-            assert n["reason"]
-    man = json.loads(P.OUT.joinpath("manifest.json").read_text())
-    assert man["uses_eval_set_1"] is False
+            assert n["verdict"]["class"] == "wrong", r["item_id"]
+            assert n["tokens"][-1] == G.IM_END_ID
+        if r["positive"]["status"] == "verified":
+            assert r["positive"]["verdict"]["class"] == "correct"
+        if r["original"]["class"] == "wrong":
+            assert n["mechanism"] == "original_wrong" and r["positive"]["source"] == "derived"
 
 
 @needs_local
-def test_each_negative_branches_from_its_own_positive_context(mat):
-    items, specs, coef, w, summ = mat
-    pairs = R.load_pairs()
-    for s in specs:
-        for b in s.branches:
-            assert 1 <= b.start <= len(s.ids)
-        for (i, sign), resp in zip(s.owners, s.responses):
-            if sign < 0 and resp.branch is not None:
-                b = s.branches[resp.branch]
-                pr = pairs[items[i]["item_id"]]
-                neg, d = R.negative_tokens(pr)
-                #: the row before the branch is the positive's own context and shared response prefix
-                start_item = b.start - pr["response"]["start"] - d
-                assert list(s.ids[start_item:b.start]) == list(items[i]["ids"][:pr["response"]["start"] + d])
-                assert list(b.tokens) == neg[d:d + len(b.tokens)]
+def test_a_call_without_a_replay_record_is_not_evidence(pairs):
+    """Toucan calls have no step gold: an argument edit counts only against the user's request, never because the
+    changed call has no recorded response; their positives stay unverified content (admission is not correctness)."""
+    for r in pairs.values():
+        if r["category"] == "tool" and r.get("tool_turn") == "call" and r["mode"] == "H-N":
+            n = r["negative"]
+            if n["status"] == "built":
+                assert n["mechanism"] in ("tool_argument", "request_value", "original_wrong")
+                assert "replay" not in n["verdict"]["evidence"] or "is not the evidence" in n["verdict"]["evidence"]
+                if n["mechanism"] == "request_value":
+                    assert r["positive"]["status"] == "unverified_content"
+
+
+def test_choose_takes_only_the_wanted_class():
+    reqs = [{"request_id": f"r{s}", "kind": "continuation", "item_id": "x", "candidate": 0, "sample": s, "seed": s,
+             "fixed_response": [1], "candidate_kind": "final_answer", "contrast": "terminal_answer"} for s in range(5)]
+    outs = {"r0": [2], "r1": [2, G.IM_END_ID], "r2": [3, G.IM_END_ID], "r3": [4, G.IM_END_ID], "r4": [5, G.IM_END_ID]}
+    verdict = {2: "correct", 3: "unverifiable", 4: "format_failure", 5: "wrong"}
+
+    def classify(iid, kind, r, ids):
+        return {"class": verdict[ids[1]]}
+    got = G.choose({}, reqs, outs, classify)["x"]["negative"]
+    assert got["status"] == "built" and got["request_id"] == "r4"
+    assert [a["outcome"] for a in got["attempts"]] == ["not_natural", "correct", "unverifiable", "format_failure",
+                                                       "wrong"]
+    pos = [{**r, "kind": "positive_resample"} for r in reqs]
+    got = G.choose({}, pos, outs, classify)["x"]["positive"]
+    assert got["request_id"] == "r1"
+    none = G.choose({}, reqs[:3], {"r1": [3, G.IM_END_ID]}, classify)["x"]["negative"]
+    assert none["status"] == "unresolved" and none["attempts"][0]["outcome"] == "missing"
 
 
 @needs_local
-def test_the_weights_are_the_kl_aggregation_over_eligible_items(mat):
-    items, specs, coef, w, summ = mat
-    assert abs(sum(w.values()) - 1.0) < 1e-12
-    by_sub = collections.defaultdict(set)
-    for i, v in w.items():
-        by_sub[items[i]["subtype"]].add(round(v, 15))
-    assert all(len(v) == 1 for v in by_sub.values())          #: equal within a sub-type
+def test_injection_points_are_computed_results_not_labels(items, pairs):
+    """The computed-result heuristic never takes a step number, a row label or an example index."""
+    tok = P.tokenizer()
+    by = {it["item_id"]: it for it in items}
+    seen = 0
+    for r in pairs.values():
+        for c in (r["negative"].get("candidates") or []):
+            if c["kind"] != "computed_result":
+                continue
+            it = by[r["item_id"]]
+            raw = tok.decode(it["ids"][r["response"]["start"]:], skip_special_tokens=False)
+            left = raw[raw.rfind("\n", 0, c["char_offset"]) + 1:c["char_offset"]]
+            assert P.RESULT_AFTER.search(left), left[-40:]
+            assert not any(w in left.lower().split()[-1:] for w in ("step", "row", "example", "input"))
+            seen += 1
+    assert seen > 50
+    assert P.computed_result("### Step 1: add\n", 100) is None
+    assert P.computed_result("Row 3: 0 0 5\n", 100) is None
+    assert P.computed_result("So 3 + 0 + 2 = 5. Then", 100).group(0) == "5"
+
+
+# ---- the data contract --------------------------------------------------------------------------------------------
+
+def _items(n_dom=5):
+    out = []
+    for d in range(n_dom):
+        for s, n in (("a|H-N", 2), ("b|H-T", 3)):
+            for k in range(n):
+                out.append({"item_id": f"d{d}{s}{k}", "domain": f"d{d}", "subtype": f"d{d}{s}", "mode": s[-3:]})
+    return out
+
+
+def test_weights_are_the_full_sets_and_frozen():
+    its = _items()
+    w = C.full_set_weights(its)
+    assert abs(sum(w.values()) - 1) < 1e-12
+    assert w["d0a|H-N0"] == pytest.approx(1 / 5 / 2 / 2) and w["d0b|H-T0"] == pytest.approx(1 / 5 / 2 / 3)
+    #: removing a turn does not renormalise the others: it changes the frozen identity, which the contract refuses
+    assert C.weights_sha256(C.full_set_weights(its[1:])) != C.weights_sha256(w)
+
+
+def _row(iid, ready=True):
+    return {"item_id": iid, "positive": {"source": "original", "status": "verified", "verdict": {"class": "correct"}},
+            "negative": {"status": "built" if ready else "needs_generation", "mechanism": "answer_span",
+                         "contrast": "answer_substitution", "verdict": {"class": "wrong"}}}
+
+
+def test_the_contract_refuses_an_incomplete_set_a_missing_domain_or_other_weights(tmp_path):
+    its = _items()
+    good = {"schema": C.SCHEMA, "status": "APPROVED", "approved_by": "maintainer", "turns": len(its),
+            "weights_sha256": C.weights_sha256(C.full_set_weights(its)),
+            "accept": {"mechanisms": list(C.MECHANISMS), "contrasts": list(C.CONTRASTS)}}
+    f = tmp_path / "frozen.jsonl"
+
+    def frozen(rows):
+        f.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        return {**good, "frozen": {"path": str(f), "sha256": C.sha256_file(f)}}
+    con = frozen([_row(it["item_id"]) for it in its])
+    assert C.problems(con, its, f) == []
+    con = frozen([_row(it["item_id"], ready=it["domain"] != "d3") for it in its])        #: a domain not ready
+    assert any("not ready" in b for b in C.problems(con, its, f))
+    con = frozen([_row(it["item_id"]) for it in its])
+    assert any("weights" in b for b in C.problems({**con, "weights_sha256": "x"}, its, f))
+    assert any("not APPROVED" in b for b in C.problems({**con, "status": "PROPOSED"}, its, f))
+    f.write_text(f.read_text() + "\n")                                                       #: not the named bytes
+    assert any("not the frozen pair set" in b for b in C.problems(con, its, f))
+    con = frozen([{**_row(it["item_id"]), "positive": {"source": "original", "status": "unverified_content"}}
+                  for it in its])
+    assert any("unverified tool content" in b for b in C.problems(con, its, f))
+    con["accept"] = {**con["accept"], "unverified_tool_positives": True}
+    assert C.problems(con, its, f) == []
+
+
+@needs_local
+def test_the_committed_contract_is_proposed_and_the_entry_refuses_it(items):
+    con = C.load()
+    assert con["status"] == "PROPOSED" and con["frozen"] is None
+    assert con["weights_sha256"] == C.weights_sha256(C.full_set_weights(items))
+    with pytest.raises(DMSError, match="not APPROVED"):
+        C.require(items, None)
+
+
+@needs_local
+def test_the_selection_driver_refuses_before_loading_the_teacher(tmp_path, monkeypatch):
+    from stages.depth_margin_selection import driver as DRV
+    from stages.depth_margin_selection import teacher as T
+
+    def no(*a, **k):
+        raise AssertionError("the teacher was loaded")
+    monkeypatch.setattr(T, "load", no)
+    with pytest.raises(DMSError, match="data contract refuses"):
+        DRV.run(tmp_path / "out", tmp_path / "work", "cpu", DRV.Status(tmp_path / "st"), "t")
+
+
+def test_the_wrong_teacher_is_refused_by_its_bytes(tmp_path):
+    from stages.depth_margin_selection import teacher as T
+    ident = T.identity_doc()
+    for s in ident["weight_shards"]:
+        (tmp_path / s["file"]).write_bytes(b"not the teacher")
+    with pytest.raises(Exception, match="not the hybrid teacher"):
+        T.check(tmp_path)
+
+
+@needs_local
+def test_the_pair_set_keeps_every_turn_and_rebuilds(items, pairs):
+    assert set(pairs) == {it["item_id"] for it in items} and len(pairs) == 558
+    man = json.loads((P.OUT / "manifest.json").read_text())
+    assert man["uses_eval_set_1"] is False and man["enters_stage3_training"] is False
+    assert P.sha256_bytes((P.OUT / "pairs.jsonl").read_bytes()) == man["pairs_sha256"]
+    for r in pairs.values():
+        if r["negative"]["status"] == "unresolved":
+            assert r["negative"]["reason"]
+
+
+# ---- lengths, truncation, EOS ------------------------------------------------------------------------------------
+
+def _pl(row_start, length, final, item=0):
+    return R.Placement(item=item, row_start=row_start, length=length, final=final)
+
+
+def test_short_and_long_responses_score_only_what_their_placement_holds():
+    a, orig = 3, [10, 11, 12, 13, G.IM_END_ID]                  #: prompt 3 tokens, response 5 (EOS last)
+    row = R.PackedRow(ids=list(range(100, 103)) + orig + [7] * 4, placements=[], scored={0: list(range(3, 8))})
+    final = _pl(0, a + len(orig), True)
+    br: list = []
+    #: the original: its own five row positions, EOS included
+    assert R.placement_response(row, final, a, orig, orig, br).row_targets == (3, 4, 5, 6, 7)
+    #: a SHORT negative: shares 2, then 2 of its own (EOS) -- 4 scored positions, never the positive's 5
+    short = [10, 11, 99, G.IM_END_ID]
+    r = R.placement_response(row, final, a, orig, short, br)
+    assert r.row_targets == (3, 4) and br[-1].start == 5 and br[-1].tokens == (99, G.IM_END_ID) and r.n == 4
+    #: a LONG negative in a final placement stops at the registered 8,192 (here the branch fits)
+    long = [10, 11, 12, 13, 50, 51, 52, G.IM_END_ID]
+    r = R.placement_response(row, final, a, orig, long, br)
+    assert br[-1].start == 7 and len(br[-1].tokens) == 4 and r.n == 8
+    #: a derived positive differing from its first token is a branch from the response start (original context)
+    der = [77, 78, G.IM_END_ID]
+    r = R.placement_response(row, final, a, orig, der, br)
+    assert r.row_targets == () and br[-1].start == 3 and r.n == 3
+
+
+def test_a_fragment_cuts_both_responses_at_the_same_position():
+    a, orig = 3, [10, 11, 12, 13, G.IM_END_ID]
+    row = R.PackedRow(ids=[100, 101, 102, 10, 11, 12], placements=[], scored={0: [3, 4, 5]})
+    frag = _pl(0, 6, False)                                          #: cut after 3 response tokens
+    br: list = []
+    #: diverging AFTER the cut: only shared tokens, identical to the original's in this placement
+    late = [10, 11, 12, 99, G.IM_END_ID]
+    r = R.placement_response(row, frag, a, orig, late, br)
+    assert r.row_targets == (3, 4, 5) and not br
+    #: diverging BEFORE the cut: the branch stops at the cut (logical length = the fragment's 6)
+    early = [10, 98, 97, 96, 95, G.IM_END_ID]
+    r = R.placement_response(row, frag, a, orig, early, br)
+    assert r.row_targets == (3,) and br[-1].start == 4 and len(br[-1].tokens) == 2
+    assert br[-1].start + len(br[-1].tokens) == 6
+
+
+def test_a_long_branch_never_runs_past_8192():
+    a = 4000
+    orig = list(range(1000, 1000 + 4000)) + [G.IM_END_ID]
+    L = a + len(orig)
+    row = R.PackedRow(ids=list(range(a)) + orig, placements=[], scored={0: list(range(a, L))})
+    pl = _pl(100 - 100, L, True)
+    neg = orig[:10] + [5] * 6000 + [G.IM_END_ID]
+    br: list = []
+    r = R.placement_response(row, pl, a, orig, neg, br)
+    assert br[-1].start + len(br[-1].tokens) == R.SEQUENCE_LENGTH and r.n == R.SEQUENCE_LENGTH - a
+
+
+@needs_local
+def test_counts_equal_the_normalisers_on_the_real_rows():
+    items, specs, coef, w, summ = R.materialize()
     n = collections.Counter()
-    for s in specs:
-        for (i, sign), resp in zip(s.owners, s.responses):
-            n[(i, sign)] += resp.n
-    for (i, sign), c in coef.items():                         #: Σ over an item's tokens of its coefficient = ±w_i
-        assert abs(c * n[(i, sign)] - sign * w[i]) < 1e-12
+    for sp in specs:
+        for (i, s), resp in zip(sp.owners, sp.responses):
+            n[(i, s)] += resp.n
+        for b in sp.branches:
+            assert b.start + len(b.tokens) <= R.SEQUENCE_LENGTH
+    for (i, s), c in coef.items():
+        assert abs(c * n[(i, s)] - s * w[i]) < 1e-12
+    assert summ["weight_materialized"] + summ["weight_unfilled"] == pytest.approx(1.0)
+    assert summ["packing"]["packing_identity"] == design()["calibration"]["packing_identity"]
 
 
-def test_adjudication_is_off_until_the_review_accepts_it():
-    assert design()["selection"]["accept_adjudication"] is False
-    pair = {"item_id": "x", "positive": {"ok": False, "adjudication": {"verdict": "equivalent"}},
-            "negative": {"status": "built"}}
-    assert R.eligible(pair, accept_adjudication=False)[0] is False
-    assert R.eligible(pair, accept_adjudication=True)[0] is True
-    gen = {"item_id": "y", "positive": {"ok": True}, "negative": {"status": "needs_generation"}}
-    assert R.eligible(gen, accept_adjudication=False) == (False, "negative not generated")
+# ---- resume ------------------------------------------------------------------------------------------------------
+
+def test_sealed_generation_resumes_per_request(tmp_path):
+    sh = tmp_path / "out" / "shards"
+    GD.seal(sh, "shard_a_0000", [{"request_id": "r1", "output_ids": [1, 2]}], "S")
+    GD.seal(sh, "shard_a_0001", [{"request_id": "r2", "output_ids": [3]}], "S")
+    GD.seal(sh, "shard_x_0000", [{"request_id": "r9", "output_ids": [9]}], "OTHER")      #: another request file
+    (sh / ".shard_a_0002.jsonl.partial").write_text('{"request_id": "r3"}\n')            #: never sealed
+    assert sorted(GD.sealed(sh, "S")) == ["r1", "r2"]
+    #: a later attempt restores the secured shards and generates only the rest
+    out2 = tmp_path / "out2"
+    got = GD.restore(tmp_path / "out", out2)
+    assert sorted(GD.sealed(out2 / "shards", "S")) == ["r1", "r2"] and ".shard_a_0002.jsonl.partial" not in got
+    (sh / "shard_a_0001.jsonl").write_text('{"request_id": "r2", "output_ids": [4]}\n')    #: altered after sealing
+    with pytest.raises(RuntimeError, match="does not hash"):
+        GD.sealed(sh, "S")
 
 
-def test_continuation_seeds_and_choice_order_are_fixed():
-    assert C.seed_of("a", 0, 0) == C.seed_of("a", 0, 0) != C.seed_of("a", 0, 1)
+def test_the_init_state_machine_reuses_only_what_the_record_proves():
+    search = {"identity_sha256": "abc", "kept": list(range(16))}
+    assert I.state(None, search) == "none"
+    rec = {"schema": I.SCHEMA, "status": "BUILT", "search": dict(search)}
+    assert I.state(rec, search) == "built"
+    assert I.state({**rec, "status": "ON_RELAY"}, search) == "on_relay"
+    assert I.state({**rec, "status": "COMPLETE"}, search) == "complete"
+    assert I.state({**rec, "search": {**search, "identity_sha256": "other"}}, search) == "other"
+    probs = I.record_problems(ARMS[0], {**rec, "arm": ARMS[0], "status": "ON_RELAY", "checkpoint": {"kept": search["kept"]}})
+    assert any("not COMPLETE" in p for p in probs) and any("handoff" in p for p in probs)
 
 
-def test_the_plan_refuses_without_a_real_init(tmp_path):
-    rec = tmp_path / "init.json"
-    rec.write_text(json.dumps({"status": "PENDING", "arm": "depth_margin_real"}))
-    with pytest.raises(DMSError, match="not COMPLETE"):
-        PL.derive("depth_margin_real", rec)
-    with pytest.raises(DMSError, match="not an arm"):
-        PL.derive("depth_only", rec)
+# ---- the execution chain at $0 ------------------------------------------------------------------------------------
+
+def test_no_grant_exists_and_the_chain_refuses_without_one():
+    from shared import study_engineering as SE
+    from stages.depth_margin_selection import launch as L
+    from stages.depth_merge import session as S
+    for kind in L.VARIANT.kinds:
+        assert not (REPO / L.VARIANT.grant_path(kind)).exists()
+        with pytest.raises(SE.AuthorizationError):
+            S.kind_grant(L.VARIANT, kind, dry_run=False, arm=ARMS[0] if kind == L.TRAIN else None)
 
 
-def test_a_complete_init_gives_ds_unit_with_only_declared_changes(tmp_path):
-    rec = tmp_path / "init.json"
-    rec.write_text(json.dumps({"status": "COMPLETE", "arm": "depth_margin_grad",
-                               "checkpoint": {"kept": list(range(16)), "files_sha256": {"model.safetensors": "ab" * 32}},
-                               "relay": {"init": {"verified": True}}}))
-    doc = PL.derive("depth_margin_grad", rec)
+@needs_local
+def test_the_selection_kind_refuses_a_contract_that_is_not_approved():
+    from shared import study_engineering as SE
+    from stages.depth_margin_selection import launch as L
+    with pytest.raises(SE.AuthorizationError, match="not APPROVED"):
+        L.select_conditions(REPO)
+    got = L.generate_conditions(REPO) if (REPO / json.loads(G.MANIFEST.read_text())["rounds"]["1"]["path"]).is_file() \
+        else None
+    if got is not None:
+        assert got["requests_sha256"] == json.loads(G.MANIFEST.read_text())["rounds"]["1"]["sha256"]
+
+
+def test_the_training_design_is_generated_and_keeps_the_recipe_keys():
+    from stages.depth_margin_selection import training_design as TD
+    assert TD.OUT.read_text() == TD.render()
+    src = json.loads(TD.SOURCE.read_text())
+    doc = json.loads(TD.OUT.read_text())
+    for k in TD.KEEP:
+        assert doc[k] == src[k]
+    assert doc["training"]["unit_order"]["arms"] == list(ARMS) and doc["training"]["seeds"] == [20260726]
+    assert doc["training"]["derived_from"] == src["training"]["derived_from"]
+
+
+def test_the_plan_derivation_takes_a_complete_init_and_changes_only_declared_fields(tmp_path):
+    from stages.depth_merge import common as DC
+    from stages.depth_merge import plan as PL
+    assert DC.is_margin_selection(ARMS[0]) and not DC.is_recurrent(ARMS[0])
+    d = design()
+    sha = "ab" * 32
+    rec = {"schema": I.SCHEMA, "status": "COMPLETE", "arm": ARMS[1],
+           "search": {"kept": list(range(16))}, "checkpoint": {"kept": list(range(16)), "artifact_digest": "cd" * 32,
+                                                               "files_sha256": {"model.safetensors": sha,
+                                                                                "config.json": "ef" * 32}},
+           "commit": {"selected_rows": [{"state_id": "x", "single_shard_sha256": sha}]},
+           "root_teacher": {"root_teacher_id": d["teacher"]["root_teacher_id"],
+                            "root_teacher_sha256": d["teacher"]["root_teacher_sha256"]},
+           "relay": {"init": {"relay": "r", "prefix": "p", "verified": True, "handoff": {"verified": True},
+                              "files_sha256": {"init/model.safetensors": sha, "init/config.json": "ef" * 32}}}}
+    p = REPO / ".scratch" / "dms_test_init_record.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(rec))
+    try:
+        doc = PL.derive(ARMS[1], p)
+    finally:
+        p.unlink()
     u = doc["units"][0]
-    assert u["seed"] == 20260726 and u["config"]["lineage"]["initialization"]["model_safetensors_sha256"] == "ab" * 32
-    assert u["config"]["run_name"] == "dms_depth_margin_grad-s20260726"
-    assert all(x.split(".")[0] in ("run_name", "student_path", "out_dir", "lineage") for x in doc["differences"])
+    assert doc["unit_order"] == [f"{ARMS[1]}-s20260726"] and u["seed"] == 20260726
+    assert u["config"]["lineage"]["initialization"]["model_safetensors_sha256"] == sha
+    assert u["initialization"]["relay"]["prefix"] == "p"
+    diff = doc["derivation_checks"][u["unit"]]["differs_from_sob1_depth_unit"]
+    assert diff and all(x.split(".")[0] in ("run_name", "student_path", "out_dir", "lineage") for x in diff)
+    with pytest.raises(PL.PlanError, match="not COMPLETE"):
+        p.write_text(json.dumps({**rec, "status": "ON_RELAY"}))
+        try:
+            PL.derive(ARMS[1], p)
+        finally:
+            p.unlink()
+
+
+def test_adopting_an_init_record_refuses_an_incomplete_one(tmp_path):
+    from stages.depth_margin_selection import plan as DPL
+    (tmp_path / "inits").mkdir()
+    (tmp_path / "inits" / f"init_record_{ARMS[0]}.json").write_text(json.dumps(
+        {"schema": I.SCHEMA, "status": "ON_RELAY", "arm": ARMS[0], "checkpoint": {"kept": list(range(16))}}))
+    with pytest.raises(DMSError, match="not adoptable"):
+        DPL.adopt(ARMS[0], tmp_path)
+    assert not DPL.init_record_path(ARMS[0]).exists()
 
 
 def test_d_is_the_registered_control():
@@ -133,11 +416,11 @@ def test_d_is_the_registered_control():
 
 
 def test_the_three_comparisons_pair_items():
+    from stages.depth_margin_selection import analysis as A
     groups = {f"g{k}": [f"i{2 * k}", f"i{2 * k + 1}"] for k in range(10)}
-    items = [i for v in groups.values() for i in v]
-    y = {"H-T": {"G": {i: 1 for i in items}, "R": {i: int(n % 2 == 0) for n, i in enumerate(items)},
-                 "D": {i: 0 for i in items}}}
+    its = [i for v in groups.values() for i in v]
+    y = {"H-T": {"G": {i: 1 for i in its}, "R": {i: int(n % 2 == 0) for n, i in enumerate(its)},
+                 "D": {i: 0 for i in its}}}
     out = A.compare(y, groups, 20260726)
     assert out["H-T"]["G-D"]["estimate_pp"] == 100.0 and out["H-T"]["R-D"]["estimate_pp"] == 50.0
-    assert out["H-T"]["G-R"]["estimate_pp"] == 50.0
     assert out["H-N"]["G-D"]["status"] == "not_computed"

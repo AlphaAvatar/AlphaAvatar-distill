@@ -1924,11 +1924,12 @@ STAGE_1 = [
         id="depth_margin_selection",
         kind="experiment",
         stage_id="1",
-        status=("READY_FOR_REVIEW 2026-12-03 (preparation only, $0): D's calibration data and packing traced and "
-                "rebuilt exactly; 260 deterministic negatives built, 235 injection continuations planned (need the "
-                "teacher on a GPU); both greedy searches (signed gradient, real margin) and the plan and analysis "
-                "implemented and tested on CPU; no selection, initialization, training or evaluation exists; the "
-                "project cap and the relay storage need maintainer decisions"),
+        status=("READY_FOR_REVIEW 2026-12-03, round 2 ($0): repairs and execution preparation done, data generation "
+                "awaits its own authorization. pairs_v2 classified by dms_verify@v2 (correct / wrong / unverifiable / "
+                "format failure) with full-set frozen weights; 340 negatives built, 61 derived positives and 187 "
+                "continuations requested (2,616 frozen requests), 26 turns unresolved; ordinary causal branches with "
+                "prefix KV reuse; the data contract PROPOSED (the formal entry refuses it); three session kinds on "
+                "DMR1's mechanism; no grant, selection, initialization, training or evaluation exists"),
         title="Depth margin selection: KL vs signed-gradient vs real-margin greedy depth selection at 36 -> 16",
         question=("With the calibration task, the final structure and the recovery training fixed, does changing "
                   "the depth-selection metric improve the recovered student's real capability?"),
@@ -1937,9 +1938,12 @@ STAGE_1 = [
             E("configs/stages/stage-1/depth_margin_selection/design.json",
               "the protocol: arms, fixed conditions, calibration identity, objective, selection rules, training, "
               "evaluation, analysis", field="authorizes", equals="nothing"),
-            E("data/stages/stage-1/depth_margin_selection/pairs_v1/manifest.json",
-              "the derived positive/negative pairs: verification, mechanisms, coverage, sources by sha256",
-              field="schema", equals="aadistill.stage1.depth_margin_selection.pairs/v1"),
+            E("data/stages/stage-1/depth_margin_selection/pairs_v2/manifest.json",
+              "the classified positive/negative pairs (v2): verification, mechanisms, coverage, sources by sha256",
+              field="schema", equals="aadistill.stage1.depth_margin_selection.pairs/v2"),
+            E("data/stages/stage-1/depth_margin_selection/data_contract.json",
+              "the data contract: full-set frozen weights, what is accepted, approval (PROPOSED)",
+              field="authorizes", equals="nothing"),
             E("logs/stages/stage-1/depth_margin_selection/plans/proposal_formal.json",
               "the formal phase's budget, memory and storage estimate", field="authorizes", equals="nothing"),
         ],
@@ -1947,7 +1951,9 @@ STAGE_1 = [
             "docs/stages/stage-1/depth_margin_selection/REVIEW.md -- the preparation report for review",
         ],
         decisions=["the maintainer's brief of 2026-12-03 (preparation of the depth-selection-metric comparison; "
-                   "stop at READY_FOR_REVIEW)"],
+                   "stop at READY_FOR_REVIEW)",
+                   "the maintainer's review of 948d4e6c (2026-12-03: repairs, execution chain, re-derived budget and "
+                   "storage; stop at READY_FOR_REVIEW, generation awaiting its own authorization)"],
         canonical_log_destination="logs/stages/stage-1/depth_margin_selection",
         classification_reason=(
             "Stage 1 by subject: which teacher blocks a depth-only initialization keeps (AGENTS.md 4.3); its "

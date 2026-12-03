@@ -1,0 +1,38 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.data_contract/v1",
+ "status": "PROPOSED",
+ "approved_by": null,
+ "approved_utc": null,
+ "turns": 558,
+ "weights_sha256": "6850895aa136a485bf9c3581813be426996248e7feb813459f33806cd2f23028",
+ "weights_rule": "the KL's aggregation on the FULL original set: 1/5 per domain, equal over its sub-types (mode included), equal over each sub-type's turns; frozen, never renormalised",
+ "frozen": null,
+ "accept": {
+  "unverified_tool_positives": null,
+  "mechanisms": [
+   "original_wrong",
+   "answer_span",
+   "tool_argument",
+   "request_value",
+   "evidence_value",
+   "evidence_entity",
+   "request_entity",
+   "injection_continuation",
+   "forced_call",
+   "after_derived_positive"
+  ],
+  "contrasts": [
+   "process",
+   "answer_after_reasoning",
+   "terminal_answer",
+   "answer_substitution",
+   "tool_decision",
+   "evidence_report",
+   "unneeded_call",
+   "independent_responses"
+  ],
+  "pending": "unverified_tool_positives (44 tool turns whose content no gold decides) and whether every mechanism and contrast stays accepted are the maintainer's decisions"
+ },
+ "rule": "every one of the original turns ready (positive and negative accepted); the formal entry refuses anything else before loading the teacher",
+ "authorizes": "nothing"
+}

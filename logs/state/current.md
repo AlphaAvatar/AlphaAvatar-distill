@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-03 (UTC). depth_margin_selection (Stage 1) READY_FOR_REVIEW: preparation only, $0, nothing running, nothing billing (`docs/stages/stage-1/depth_margin_selection/REVIEW.md`). The $150 top-up arrived (balance $166.40); the project cap is unchanged ($16.36 left). Earlier today: `AGENTS.md` is now an index; its four sections live one file each under [`docs/agents/`](../../docs/agents/) (maintainer request; text moved verbatim). P1 (depth reasoning importance) measurement COMPLETE and waiting for review (`docs/stages/stage-1/depth_reasoning_importance/REPORT.md`); nothing running, nothing billing. Earlier the same day: V2-M's closeout finished, `logs/budget/` dissolved into each experiment's `budget/` (index [`budget.md`](../budget.md)), V1-mix's selection completed (no new initialization).
+**Updated:** 2026-12-03 (UTC). depth_margin_selection (Stage 1) round 2 READY_FOR_REVIEW (review of 948d4e6c): repairs and execution preparation done at $0, data generation awaiting its own authorization; nothing running, nothing billing (`docs/stages/stage-1/depth_margin_selection/REVIEW.md`). Ledger unchanged (balance $166.40; $16.36 left under the $1,210 cap). Earlier today: round 1 of the same preparation; `AGENTS.md` became an index over [`docs/agents/`](../../docs/agents/). P1 (depth reasoning importance) COMPLETE and waiting for review (`docs/stages/stage-1/depth_reasoning_importance/REPORT.md`). Earlier: V2-M closeout, `logs/budget/` dissolved into each experiment's `budget/` (index [`budget.md`](../budget.md)), V1-mix selection completed (no new initialization).
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,11 +9,11 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**DEPTH MARGIN SELECTION (STAGE 1, `depth_margin_selection`): PREPARATION READY_FOR_REVIEW 2026-12-03 -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
-- Question: with calibration task, structure (16 teacher blocks) and recovery fixed, does the depth-selection metric (D's KL vs signed gradient vs real bypass margin of a fixed positive/negative response margin) change recovered capability?
-- D's calibration (`calib.hybrid_d4_base@v2`, c335032d...) and packing (f134fa8c..., 79/636/78/644,493/231,217/20,014) rebuilt exactly on CPU. Positives: 487/558 verified (71 refused, 21 QA read: 10 paraphrase, 11 wrong). Negatives: 260 built deterministically (all supporting domain), 235 need teacher continuations on a GPU, 63 unresolved.
-- Core `response_margin` (tree-mask branches, length-normalised sums, residual gates) + searches, plan, analysis: 11 core + 16 experiment CPU tests. No grant; launch wiring waits for the storage decision.
-- Owed to the maintainer (REVIEW.md section 9): wrong-positive policy, adjudication, continuation mechanism, unresolved turns, tree-mask branching, cap raise >= $35.76 (caps) / $25.14 (expected), relay room ~6.8 GiB per training session.
+**DEPTH MARGIN SELECTION (STAGE 1, `depth_margin_selection`): ROUND 2 READY_FOR_REVIEW 2026-12-03 -- REPAIRS AND EXECUTION PREPARATION DONE; DATA GENERATION AWAITS ITS OWN AUTHORIZATION -- NOTHING RUNNING; NOTHING BILLING.**
+- pairs_v2 (dms_verify@v2: correct / wrong / unverifiable / format failure; the original verifier's result kept): originals 453 / 56 / 47 / 2; 61 derived positives requested (same teacher, same prompt); negatives 340 built, 187 continuations requested, 5 wait for a derived positive, 26 unresolved. All 558 turns at frozen full-set weights; the data contract is PROPOSED and the formal entry refuses it.
+- 2,616 frozen generation requests (`requests_manifest.json`, file 042d0302...); ordinary causal branches with prefix KV reuse (tree mask retired); three session kinds (dms_generate / dms_select / dms_train) on DMR1's mechanism, setup branch stage1_depth_margin_selection; no grant for any kind.
+- Budget: expected $41.91; hard caps + reserves $85.26; ceilings + reserves $116.47 -> cap raise $68.90 / $100.11; generation alone $4.09 fits now. Storage: a training session needs 39.99 GiB vs 36.44 relay headroom; option A (relocations, 1.36 GiB margin) or C (buy >= 14 GiB).
+- Owed (REVIEW.md section 7): generation grant first; tool-content positives; the 26 unresolved; mechanisms/contrasts; the QA reading; cap; storage; finals placement.
 
 **P1 (DEPTH REASONING IMPORTANCE, STAGE 1, `depth_reasoning_importance`): MEASUREMENT COMPLETE 2026-12-02, WAITING FOR REVIEW -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/depth_reasoning_importance/REPORT.md`; design `configs/stages/stage-1/depth_reasoning_importance/design.json` (amendment 1: complete-turn readout, before any importance measurement); results `logs/stages/stage-1/depth_reasoning_importance/results/p1_measurement.json`.

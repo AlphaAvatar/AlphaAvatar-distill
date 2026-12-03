@@ -223,14 +223,29 @@ class Qwen3Adapter(ArchitectureAdapter):
         return model.model.norm
 
     def final_hidden_states(self, model: Any, input_ids: Any,
-                            attention_mask: Any = None, *, position_ids: Any = None) -> Any:
+                            attention_mask: Any = None, *, position_ids: Any = None,
+                            past_key_values: Any = None) -> Any:
         #: `Qwen3Model` applies the final norm itself, and `Qwen3ForCausalLM`
         #: computes `lm_head(last_hidden_state[:, slice])` with nothing between
         #: them, so this is the tensor its own logits are a projection of.
         #: `position_ids=None` is the model's own default, so a caller that
         #: passes none gets exactly the call this method made before.
-        return model.model(input_ids=input_ids, attention_mask=attention_mask,
-                           position_ids=position_ids, use_cache=False).last_hidden_state
+        if past_key_values is None:
+            return model.model(input_ids=input_ids, attention_mask=attention_mask,
+                               position_ids=position_ids, use_cache=False).last_hidden_state
+        #: an external key/value store: `Qwen3Model` takes a prepared mask per
+        #: layer type as a mapping and then derives nothing from the store; every
+        #: attention layer calls `store.update(k, v, layer_idx)` and attends over
+        #: what it returns. A sliding-window layer would need its own mask.
+        types = set(getattr(model.config, "layer_types", None) or ["full_attention"])
+        if types != {"full_attention"}:
+            raise ValueError(f"an external key/value store with layer types {sorted(types)}: "
+                             "only full-attention layers are supported")
+        if position_ids is None:
+            raise ValueError("an external key/value store needs explicit position_ids")
+        return model.model(input_ids=input_ids, attention_mask={"full_attention": attention_mask},
+                           position_ids=position_ids, past_key_values=past_key_values,
+                           use_cache=False).last_hidden_state
 
     def output_logits(self, model: Any, hidden: Any) -> Any:
         #: No softcapping or logit scale in this family.

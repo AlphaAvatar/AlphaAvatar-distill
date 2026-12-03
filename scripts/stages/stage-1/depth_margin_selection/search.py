@@ -9,11 +9,12 @@ search's own (`contribution.greedy_removal`); only the score differs:
   forward and one backward per packed row of the fixed weighted objective; both responses of every pair enter it.
   The block with the smallest signed ``I_l`` is removed. No absolute value, no KL or real-deletion re-screen.
 * ``real`` -- ``J(S) - J(S without l)`` measured by bypassing ``l`` (`captured_block_inputs` /
-  `resumed_after_block`: only the blocks after ``l`` are recomputed, exactly as the KL search does). The block with
-  the smallest damage is removed.
+  `resumed_after_block`: only the blocks after ``l`` are recomputed, for the row and for each branch, exactly as the
+  KL search does). The block with the smallest damage is removed.
 
-``J = Σ_rows Σ_responses coef * Σ log p`` (`rows.row_specs`), computed per row with each negative branched from its
-positive's context (`response_margin`). Each committed round is appended to the journal with the search's identity;
+``J = Σ_rows Σ_responses coef * Σ log p`` (`rows.row_specs`), computed per row: the row's causal forward and one
+causal forward per branch (``row[:start] + branch``, its prefix keys and values read from the row's;
+`response_margin`). Each committed round is appended to the journal with the search's identity;
 a restart replays the journal's rounds after checking them against the greedy rule and the identity, and continues.
 The real search re-scores the last replayed choice and must reproduce it exactly (forwards are bitwise repeatable);
 the gradient search records that re-score's difference (bf16 backward is not bitwise repeatable, P1) and does not
@@ -23,10 +24,8 @@ from __future__ import annotations
 
 import json
 import time
-from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
 
 import torch
 
@@ -40,72 +39,81 @@ def _utc() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-@dataclass
-class Layout:
-    """A row moved to the device once: its branched layout and its responses' coefficients."""
-    layout: Any
-    responses: list
-    coef: torch.Tensor
-
-
 class MarginScorer:
-    def __init__(self, adapter, model, specs, coef: dict, *, device=None, chunk: int = 1024):
-        from aadistill.initialization.statistics.response_margin import branched_row
-        self.adapter, self.model, self.chunk = adapter, model, int(chunk)
+    """``J`` of the current model over every packed row, each row moved to the device only while it is scored (its
+    ids, its branches' tokens and its coefficients; no row's state outlives its own scoring)."""
+
+    def __init__(self, adapter, model, specs, coef: dict, *, device=None, chunk: int = 1024,
+                 max_length: int = 8192):
+        self.adapter, self.model, self.chunk, self.max_length = adapter, model, int(chunk), int(max_length)
         self.n_layers = len(adapter.blocks(model))
-        dev = device or next(model.parameters()).device
-        self.rows = []
-        for s in specs:
-            if not s.responses:
-                continue
-            c = torch.tensor([coef[o] for o in s.owners], dtype=torch.float64, device=dev)
-            self.rows.append(Layout(layout=branched_row(s.ids, s.branches, device=dev), responses=s.responses,
-                                    coef=c))
+        self.device = device or next(model.parameters()).device
+        self.rows = [(sp, [coef[o] for o in sp.owners]) for sp in specs if sp.responses]
         if not self.rows:
             raise DMSError("no row carries a scored pair")
         self.last: dict = {}
 
     # -- the objective -------------------------------------------------------------------------------------------
 
-    def _row_j(self, r: Layout, *, checkpoint: bool = False) -> torch.Tensor:
+    def _row_j(self, sp, c, *, checkpoint: bool = False, forward=None) -> torch.Tensor:
         from aadistill.initialization.statistics.response_margin import response_logprob_sums
-        s = response_logprob_sums(self.adapter, self.model, r.layout, r.responses, chunk=self.chunk,
-                                  checkpoint=checkpoint)
-        return (r.coef * s.sums.to(torch.float64)).sum()
+        ids = torch.tensor([sp.ids], dtype=torch.long, device=self.device)
+        s = response_logprob_sums(self.adapter, self.model, ids, sp.branches, sp.responses, chunk=self.chunk,
+                                  checkpoint=checkpoint, max_length=self.max_length, device=self.device,
+                                  forward=forward)
+        return (torch.tensor(c, dtype=torch.float64, device=s.sums.device) * s.sums.to(torch.float64)).sum()
 
     @torch.no_grad()
     def objective(self, skip=frozenset()) -> float:
         from aadistill.initialization.statistics.contribution import bypassed_blocks
         with bypassed_blocks(self.model, set(skip)):
-            return float(sum(float(self._row_j(r)) for r in self.rows))
+            return float(sum(float(self._row_j(sp, c)) for sp, c in self.rows))
 
     # -- the real search -----------------------------------------------------------------------------------------
 
     @torch.no_grad()
     def real_round(self, skipped, candidates) -> list[float]:
-        """``J(S) - J(S without c)`` per candidate, the prefix of each candidate reused from one capture forward."""
-        from aadistill.initialization.statistics.contribution import (captured_block_inputs, has_suffix,
-                                                                      resumed_after_block, bypassed_blocks)
+        """``J(S) - J(S without c)`` per candidate. One capture forward of the row and of each branch records every
+        surviving block's input; each candidate then recomputes only the blocks after it, for the row (its keys and
+        values recorded anew) and for each branch (reading those) -- the KL search's own prefix reuse, applied to
+        every sequence of the row."""
+        from aadistill.initialization.statistics.contribution import (bypassed_blocks, captured_block_inputs,
+                                                                      has_suffix, resumed_after_block)
+        from aadistill.initialization.statistics.response_margin import branch_forward, row_forward
         skipped = set(skipped)
         j_cur, j_after = 0.0, {int(c): 0.0 for c in candidates}
-        for r in self.rows:
-            with captured_block_inputs(self.model, skipped) as store:
-                j_cur += float(self._row_j(r))
+        for sp, coef in self.rows:
+            stores: dict = {}
+
+            def capture(src, *a):
+                with captured_block_inputs(self.model, skipped) as st:
+                    out = row_forward(self.adapter, self.model, a[0]) if src == "row" else \
+                        branch_forward(self.adapter, self.model, a[0], a[1], self.device)
+                stores[src] = st
+                return out
+
+            j_cur += float(self._row_j(sp, coef, forward=capture))
             for c in candidates:
                 c = int(c)
                 if has_suffix(self.n_layers, skipped, c):
-                    with resumed_after_block(self.model, skipped, c, store[c]):
-                        j_after[c] += float(self._row_j(r))
+                    def resumed(src, *a, _c=c):
+                        with resumed_after_block(self.model, skipped, _c, stores[src][_c]):
+                            return row_forward(self.adapter, self.model, a[0]) if src == "row" else \
+                                branch_forward(self.adapter, self.model, a[0], a[1], self.device)
+                    j_after[c] += float(self._row_j(sp, coef, forward=resumed))
                 else:
                     with bypassed_blocks(self.model, skipped | {c}):
-                        j_after[c] += float(self._row_j(r))
+                        j_after[c] += float(self._row_j(sp, coef))
+            del stores
         self.last = {"J_current": j_cur, "J_after": {str(c): v for c, v in j_after.items()}}
         return [j_cur - j_after[int(c)] for c in candidates]
 
     # -- the gradient search -------------------------------------------------------------------------------------
 
     def grad_round(self, skipped, candidates, *, checkpoint: bool = True) -> list[float]:
-        """``dJ/dg_c`` per candidate: one forward and one backward per row through gates on the surviving blocks."""
+        """``dJ/dg_c`` per candidate: per row, one forward of the row and of each branch through gates on the
+        surviving blocks (activation checkpointing), and one backward of the row's ``J`` (both responses of every
+        pair; a branch's gradient reaches the row's blocks through its prefix)."""
         from aadistill.initialization.statistics.contribution import bypassed_blocks
         from aadistill.initialization.statistics.response_margin import residual_gates
         skipped = set(skipped)
@@ -113,9 +121,9 @@ class MarginScorer:
         total = torch.zeros(len(kept), dtype=torch.float64)
         j_cur = 0.0
         with bypassed_blocks(self.model, skipped):
-            for r in self.rows:
+            for sp, coef in self.rows:
                 with torch.enable_grad(), residual_gates(self.adapter, self.model, checkpoint=checkpoint) as g:
-                    j = self._row_j(r, checkpoint=checkpoint)
+                    j = self._row_j(sp, coef, checkpoint=checkpoint)
                     j.backward()
                 total += g.grad.detach().to("cpu", torch.float64)
                 j_cur += float(j.detach())

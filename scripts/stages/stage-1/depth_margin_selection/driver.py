@@ -1,14 +1,27 @@
-"""The formal selection session's driver (pod, after review): both greedy searches and both initializations.
+#!/usr/bin/env python3
+"""On-pod driver of the selection session (``dms_select``): both greedy 36 -> 16 searches and both initializations,
+each product persisted the moment it exists and reused on a takeover.
 
-    PYTHONPATH=src:scripts python scripts/stages/stage-1/depth_margin_selection/driver.py \\
-        --teacher <dir> --generated <generated.jsonl> --out <dir> [--objective grad|real ...]
+    cd /workspace/aad && HF_HUB_OFFLINE=1 PYTHONPATH=src:scripts:scripts/stages/stage-1 /opt/train/bin/python \\
+        scripts/stages/stage-1/depth_margin_selection/driver.py --run-id <id> --out <evidence> --work <dir> \\
+        --status <file> --device cuda [--resume <earlier attempt's secured evidence archive>]
 
-1. Load the teacher (bf16, SDPA, no KV cache) and check its identity against the design.
-2. Materialize D's rows with every valid pair (`rows.materialize`): packing identity and counts must be D's.
-3. For each objective: the greedy search to ``keep`` blocks, journaled per round (`search.run`); a restart resumes
-   from the journal of the same identity.
-4. For each finished search: the initialization holding exactly the kept teacher blocks, in order, verbatim
-   (`frozen_mapping.keep_blocks`), saved, hashed and recorded at once.
+Order, each step refusing before the expensive one after it:
+
+1. ``--resume``: an earlier attempt's journals and init records copied into ``out`` (never over a file).
+2. The data contract (`contract.require`): APPROVED by the maintainer, naming this frozen pair set by sha256, every
+   one of the 558 turns ready under the full set's weights. Refused here, before any teacher is loaded: no partial
+   set is ever searched, and no flag lets one through.
+3. The teacher actually staged (`teacher.load`: every shard and config / tokenizer file against the pinned identity;
+   bf16, SDPA attention, no cache).
+4. The materialization (`rows.materialize(formal=True)`): D's packing identity and counts, every turn's responses.
+5. Per objective (``real`` then ``grad``): the search's identity (`identity_terms`: data, teacher, code, execution),
+   its journal (`search.run`: every committed round persisted; a restart replays the journal of the same identity
+   after the greedy-rule check and continues).
+6. Per arm: the initialization (`inits`): reused when the secured record is COMPLETE for this search; otherwise
+   built from the teacher (only when its weights are not already on this pod), described BEFORE the upload, put on
+   the relay with a verified download, handed off; the record is COMPLETE only then.
+7. ``selection.json`` and ``report.json`` (COMPLETE when both inits are), ``MARKER:ALL_DONE``.
 
 Nothing here trains, evaluates or touches eval-set-1.
 """
@@ -16,90 +29,201 @@ from __future__ import annotations
 
 import argparse
 import json
+import platform
+import shutil
 import sys
+import tarfile
+import time
+import traceback
 from pathlib import Path
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from stages.depth_margin_selection.common import (REPO, DMSError, design, rel, sha256_bytes,  # noqa: E402
-                                                  sha256_file)
+from stages.depth_margin_selection.common import REPO, DMSError, design, rel, sha256_file  # noqa: E402
 
+SCHEMA = "aadistill.stage1.depth_margin_selection.selection_report/v1"
+#: every file whose code decides a score, a choice or an initialization (the search identity binds their bytes)
 CODE = ("src/aadistill/initialization/statistics/response_margin.py",
         "src/aadistill/initialization/statistics/contribution.py",
+        "src/aadistill/initialization/statistics/layer_importance.py",
+        "src/aadistill/initialization/adapters/qwen3.py",
+        "src/aadistill/initialization/specs/arch.py",
+        "src/aadistill/initialization/calibration/packing.py",
+        "src/aadistill/initialization/calibration/items.py",
+        "src/aadistill/initialization/scoring/positions.py",
+        "src/aadistill/initialization/planning/frozen_mapping.py",
         "scripts/stages/stage-1/depth_margin_selection/rows.py",
         "scripts/stages/stage-1/depth_margin_selection/search.py",
-        "scripts/stages/stage-1/depth_margin_selection/pairs.py")
+        "scripts/stages/stage-1/depth_margin_selection/contract.py",
+        "scripts/stages/stage-1/depth_margin_selection/inits.py",
+        "scripts/stages/stage-1/depth_margin_selection/teacher.py",
+        "scripts/stages/stage-1/depth_margin_selection/driver.py")
+ORDER = ("real", "grad")
 
 
-def search_terms(generated_sha: str | None, pack: dict, d: dict) -> dict:
-    """The scientific identity every journal round is bound to (the objective is added per search)."""
+def utc() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+class Status:
+    def __init__(self, path: Path):
+        self.path = Path(path)
+
+    def mark(self, m: str) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self.path.open("a") as fh:
+            fh.write(f"{utc()} MARKER:{m}\n")
+        print(f"MARKER:{m}", flush=True)
+
+
+def write_json(p: Path, doc: dict) -> None:
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_name("." + p.name + ".partial")
+    tmp.write_text(json.dumps(doc, indent=1, default=str) + "\n")
+    tmp.replace(p)
+
+
+def restore(src: Path, out: Path) -> list[str]:
+    """An earlier attempt's secured journals and init records into ``out`` (never over a file)."""
+    src = Path(src)
+    if src.is_file():
+        tmp = out.parent / "resume_extract"
+        shutil.rmtree(tmp, ignore_errors=True)
+        tmp.mkdir(parents=True)
+        with tarfile.open(src) as t:
+            t.extractall(tmp, filter="data")
+        src = tmp
+    got = []
+    for pat in ("journals/*.json", "inits/*.json"):
+        for p in sorted(src.rglob(pat)):
+            dest = out / p.parent.name / p.name
+            if not dest.exists():
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(p, dest)
+                got.append(f"{p.parent.name}/{p.name}")
+    return got
+
+
+def frozen_path(d: dict | None = None) -> Path | None:
+    from stages.depth_margin_selection import contract as C
+    fz = C.load().get("frozen") or {}
+    return REPO / fz["path"] if fz.get("path") else None
+
+
+def identity_terms(summary: dict, teacher: dict, device: str, d: dict) -> dict:
+    """What every journal round is bound to: the data (contract, frozen set, weights, calibration, packing), the
+    teacher as loaded, the code's bytes and the execution conditions."""
+    import torch
+    import transformers
+    from stages.depth_margin_selection import contract as C
     sel = d["selection"]
-    return {"pairs_sha256": sha256_file(REPO / d["data"]["pairs"]["path"]), "generated_sha256": generated_sha,
-            "items_sha256": d["calibration"]["items_sha256"], "packing_identity": pack["packing_identity"],
-            "teacher": d["teacher"]["root_teacher_id"], "keep": int(sel["keep"]),
-            "accept_adjudication": bool(sel["accept_adjudication"]), "chunk": int(sel["head_chunk"]),
-            "code": {p: sha256_file(REPO / p) for p in CODE}}
+    fz = frozen_path(d)
+    return {"data": {"contract_sha256": sha256_file(C.CONTRACT), "frozen_sha256": sha256_file(fz),
+                     "weights_sha256": summary["weights_sha256"], "items_sha256": d["calibration"]["items_sha256"],
+                     "packing_identity": summary["packing"]["packing_identity"]},
+            "teacher": {k: teacher[k] for k in ("root_teacher_id", "root_teacher_sha256", "files_sha256")},
+            "code": {p: sha256_file(REPO / p) for p in CODE},
+            "execution": {"torch": torch.__version__, "transformers": transformers.__version__,
+                          "dtype": "bfloat16", "attention": teacher["loaded"]["attention"],
+                          "device": torch.cuda.get_device_name(0) if str(device).startswith("cuda") else "cpu",
+                          "python": platform.python_version(), "head_chunk": int(sel["head_chunk"]),
+                          "max_length": int(d["calibration"]["forward_context"]["sequence_length"]),
+                          "grad_checkpoint": True, "keep": int(sel["keep"])}}
 
 
-def build_init(adapter, teacher, kept: list[int], out: Path, seed: int) -> dict:
-    """The child holding exactly ``kept`` teacher blocks; its files' sha256 and parameter count."""
-    from aadistill.initialization.planning.frozen_mapping import keep_blocks
-    out.mkdir(parents=True, exist_ok=True)
-    child = keep_blocks(adapter, teacher, kept, seed=seed)
-    model = getattr(child, "model", child)
-    model.save_pretrained(str(out), safe_serialization=True)
-    files = {p.name: sha256_file(p) for p in sorted(out.iterdir()) if p.is_file()}
-    return {"kept": kept, "files_sha256": files, "num_parameters": int(sum(p.numel() for p in model.parameters()))}
+def run(out: Path, work: Path, device: str, status: Status, run_id: str) -> dict:
+    from aadistill.initialization.adapters import register_builtin_adapters
+    from aadistill.initialization.specs.arch import get_adapter
+    from stages.depth_margin_selection import contract as C
+    from stages.depth_margin_selection import inits as I
+    from stages.depth_margin_selection import rows as R
+    from stages.depth_margin_selection import search as S
+    from stages.depth_margin_selection import teacher as T
+    from stages.depth_margin_selection.pairs import load_items
+    d = design()
+    fz = frozen_path(d)
+    C.require(load_items(), fz)                                  #: 2. before any teacher is loaded
+    register_builtin_adapters()
+    adapter = get_adapter("qwen3")
+    model, trec = T.load(device)                                 #: 3.
+    status.mark("TEACHER_LOADED")
+    items, specs, coef, w, summary = R.materialize(fz, formal=True)  #: 4.
+    write_json(out / "materialization.json", summary)
+    terms = identity_terms(summary, trec, device, d)
+    scorer = S.MarginScorer(adapter, model, specs, coef, chunk=int(d["selection"]["head_chunk"]),
+                            max_length=int(d["calibration"]["forward_context"]["sequence_length"]))
+    report = {"run_id": run_id, "teacher": trec, "searches": {}, "inits": {}}
+    for objective in ORDER:                                      #: 5.
+        ident = S.identity(objective, terms)
+        j = out / "journals" / f"journal_{objective}.json"
+        j.parent.mkdir(parents=True, exist_ok=True)
+        res = S.run(scorer, objective, j, ident, keep=int(d["selection"]["keep"]),
+                    on_round=lambda r, _o=objective: status.mark(f"ROUND_{_o}_{r['round']}"))
+        arm = d["selection"]["arms_by_objective"][objective]
+        search = {**res, "identity_sha256": ident["identity_sha256"], "journal": rel(j) if j.is_relative_to(REPO)
+                  else str(j), "journal_sha256": sha256_file(j)}
+        report["searches"][objective] = {"arm": arm, "kept": res["kept"], "removal_order": res["removal_order"],
+                                         "rounds_resumed": res["rounds_resumed"], "resume_anchor": res["resume_anchor"]}
+        report["inits"][arm] = init_for(arm, search, out, work, model, adapter, trec, run_id, status)  #: 6.
+    done = all(v["status"] == "COMPLETE" for v in report["inits"].values()) and len(report["inits"]) == 2
+    write_json(out / "selection.json", {k: report["searches"][k] for k in ORDER})
+    report["status"] = "COMPLETE" if done else "INCOMPLETE"
+    return report
+
+
+def init_for(arm, search, out, work, model, adapter, trec, run_id, status) -> dict:
+    from stages.depth_margin_selection import inits as I
+    p = out / "inits" / f"init_record_{arm}.json"
+    rec = json.loads(p.read_text()) if p.is_file() else None
+    st = I.state(rec, search)
+    ckpt = Path(work) / "init" / arm
+    if st == "complete":
+        return {"status": "COMPLETE", "reused": True, "record": str(p)}
+    if st in ("none", "other"):
+        I.build(adapter, model, search["kept"], ckpt, seed=int(design()["selection"]["init_seed"]))
+        rec = I.describe(arm, search, ckpt, trec, adapter)
+        I.write(p, rec)                                          #: the descriptor before the risky step
+        status.mark(f"INIT_BUILT_{arm}")
+    elif st == "built" and not I.local_matches(rec, ckpt):
+        I.build(adapter, model, search["kept"], ckpt, seed=int(design()["selection"]["init_seed"]))
+        if not I.local_matches(rec, ckpt):
+            raise DMSError(f"{arm}: the rebuilt init is not the recorded one")
+    if rec["status"] == "BUILT":
+        rec["relay"]["init"] = I.put(rec, ckpt, Path(work), run_id)
+        rec["status"] = "ON_RELAY"
+        I.write(p, rec)
+        status.mark(f"INIT_ON_RELAY_{arm}")
+    rec["relay"]["init"]["handoff"] = I.hand_off(rec, Path(work), run_id)
+    if rec["relay"]["init"]["handoff"].get("verified") is True:
+        rec["status"] = "COMPLETE"
+    I.write(p, rec)
+    return {"status": rec["status"], "reused": st != "none", "record": str(p)}
 
 
 def main(argv=None) -> int:
-    import torch
-    from transformers import AutoModelForCausalLM
-
-    from aadistill.initialization.adapters import register_builtin_adapters
-    from aadistill.initialization.specs.arch import get_adapter
-    from stages.depth_margin_selection import rows as R
-    from stages.depth_margin_selection import search as S
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--teacher", required=True)
-    ap.add_argument("--generated", default=None)
+    ap.add_argument("--run-id", default="check")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--objective", action="append", choices=S.OBJECTIVES)
+    ap.add_argument("--work", required=True)
+    ap.add_argument("--status", required=True)
+    ap.add_argument("--device", default="cuda")
+    ap.add_argument("--resume", default=None)
     a = ap.parse_args(argv)
-    d = design()
-    out = Path(a.out)
-    out.mkdir(parents=True, exist_ok=True)
-    register_builtin_adapters()
-    adapter = get_adapter("qwen3")
-    model = AutoModelForCausalLM.from_pretrained(a.teacher, torch_dtype=torch.bfloat16, attn_implementation="sdpa")
-    model.config.use_cache = False
-    model = model.to("cuda").eval()
-    for p in model.parameters():
-        p.requires_grad_(False)
-    gen = None
-    gen_sha = None
-    if a.generated:
-        gen_sha = sha256_file(Path(a.generated))
-        gen = {r["item_id"]: r for r in (json.loads(x) for x in Path(a.generated).open())}
-    items, specs, coef, w, summary = R.materialize(accept_adjudication=bool(d["selection"]["accept_adjudication"]),
-                                                   generated=gen)
-    (out / "materialization.json").write_text(json.dumps(summary, indent=1) + "\n")
-    scorer = S.MarginScorer(adapter, model, specs, coef, chunk=int(d["selection"]["head_chunk"]))
-    terms = search_terms(gen_sha, summary["packing"], d)
-    results = {}
-    for objective in a.objective or list(S.OBJECTIVES):
-        ident = S.identity(objective, terms)
-        res = S.run(scorer, objective, out / f"journal_{objective}.json", ident, keep=int(d["selection"]["keep"]))
-        arm = d["selection"]["arms_by_objective"][objective]
-        init = build_init(adapter, model, res["kept"], out / "init" / arm, seed=int(d["selection"]["init_seed"]))
-        rec = {"schema": "aadistill.stage1.depth_margin_selection.init/v1", "status": "COMPLETE", "arm": arm,
-               "search": {**res, "identity_sha256": ident["identity_sha256"]}, "checkpoint": init,
-               "teacher": d["teacher"]["root_teacher_id"], "authorizes": "nothing"}
-        (out / f"init_record_{arm}.json").write_text(json.dumps(rec, indent=1) + "\n")
-        results[objective] = {"arm": arm, "kept": res["kept"], "removal_order": res["removal_order"]}
-    (out / "selection.json").write_text(json.dumps(results, indent=1) + "\n")
-    print(json.dumps(results))
-    return 0
+    status, out = Status(Path(a.status)), Path(a.out)
+    Path(a.work).mkdir(parents=True, exist_ok=True)
+    try:
+        restored = restore(Path(a.resume), out) if a.resume else []
+        status.mark("SELECTION_STARTED")
+        rep = run(out, Path(a.work), a.device, status, a.run_id)
+        rep.update(schema=SCHEMA, restored=restored, finished_utc=utc())
+        write_json(out / "report.json", rep)
+        status.mark("ALL_DONE" if rep["status"] == "COMPLETE" else "RUN_FAILED")
+        return 0 if rep["status"] == "COMPLETE" else 1
+    except Exception as exc:  # noqa: BLE001
+        write_json(out / "error.json", {"error": f"{type(exc).__name__}: {exc}",
+                                        "traceback": traceback.format_exc()[-8000:], "utc": utc()})
+        status.mark("RUN_FAILED")
+        return 1
 
 
 if __name__ == "__main__":

@@ -1,0 +1,47 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.generation_requests/v1",
+ "pairs_sha256": "2c8a5b328bbfc69ed0cbbcecd2b21994d9579af15d9a42e079f23b42fec4465c",
+ "decoder": {
+  "path": "configs/shared/evaluation/decoding/nucleus_v1.json",
+  "sha256": "912214c68db6acd8a42643b24e4aa7a420603884ca6b20ba845a099cfe5b00c4",
+  "sampling": {
+   "temperature": 0.6,
+   "top_p": 0.95,
+   "top_k": -1,
+   "min_p": 0.0,
+   "repetition_penalty": 1.0,
+   "presence_penalty": 0.0,
+   "frequency_penalty": 0.0
+  }
+ },
+ "samples_per_continuation_candidate": 4,
+ "samples_per_derived_positive": 16,
+ "seed_rule": "generation.seed_of(kind, item, candidate, sample): sha256 of 'dms_generation@v1|...' -- independent of position and attempt",
+ "allowance_rule": "the original generation's allowance (8,184 minus the prompt) minus the fixed tokens",
+ "current_round": 1,
+ "rounds": {
+  "1": {
+   "round": 1,
+   "path": "artifacts/stages/stage-1/depth_margin_selection/requests_v1/round1.jsonl",
+   "sha256": "042d0302ce7c492edde0ee7b8a0ef500e939a912ccd7ab4a3c9e6093e9431a00",
+   "bytes": 10678296,
+   "n_requests": 2616,
+   "by_kind": {
+    "continuation": {
+     "requests": 1640,
+     "items": 187,
+     "prompt_tokens": 1201900,
+     "max_new_tokens": 12219860
+    },
+    "positive_resample": {
+     "requests": 976,
+     "items": 61,
+     "prompt_tokens": 312944,
+     "max_new_tokens": 7674640
+    }
+   }
+  }
+ },
+ "round_2": "built only after round 1 is applied: an injection plan on a derived positive whose original is neither correct nor shown wrong (freeze.apply records these as awaits_positive)",
+ "authorizes": "nothing"
+}

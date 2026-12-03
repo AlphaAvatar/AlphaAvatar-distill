@@ -33,3 +33,28 @@ gradient margin, real-bypass margin). Records here follow AGENTS.md 3.2 (budget 
   reserves ($25.14 at the expected cost). The $166.40 balance covers either; the cap is the maintainer's decision.
 - Decision: none issued. No grant, kind or authorization exists for this experiment.
 - Revisit when: the review decides the data definition, the cap and the storage (REVIEW.md section 9).
+
+## 2026-12-03 — Round 2 (review of 948d4e6c): proposal re-derived; generation first; no authorization issued
+
+- Context: the maintainer's review kept the experiment and asked for repairs, the execution chain and a re-derived
+  budget and storage plan; no grant, no cap raise, no use of closed remainders; paid generation awaits its own approval.
+- Ledger read live at 2026-12-03T10:47Z (`SE.live_position`): committed $1,193.6403, cap $1,210.00, remaining
+  $16.3597, balance $166.40, no pods or volumes (unchanged since 08:01Z).
+- Proposals (`plans/proposal_{dms_generate,dms_select,dms_train}.json`, summary `plans/proposal_formal.json`; the
+  selection priced from an ESTIMATED branch layout until generation exists):
+  - `dms_generate`: expected $1.15, hard cap $2.06, ceiling over attempts $3.09, reserve $1.00;
+  - `dms_select`: expected $7.34, hard cap $14.10, ceiling $21.15, reserve $1.00;
+  - `dms_train` x 2 arms: expected $33.42, hard caps $66.10, ceiling $89.23, reserve $1.00;
+  - totals: expected $41.91 (running cost alone), hard caps + reserves $85.26, ceilings + reserves $116.47.
+  - Last round's figures are superseded: its $41.50 was the expected running cost without reserves and its $52.12
+    the hard caps with reserves, both under a tree-mask path this round retired.
+- Cap: a raise of $68.90 (hard caps + reserves, one attempt each) or $100.11 (every kind's retry ceiling + reserves);
+  the balance covers either. Generation alone ($3.09 + $1.00) fits the current remainder.
+- Storage (`plans/storage_plan.json`, live inventory `storage/inventory_2026-12-03T1020Z.json`): a training session
+  needs 39.99 GiB against 36.44 GiB relay headroom; with no decision the first training is 11.39 GiB short. Option A
+  (relocate the V2-D final and the v1-new init to the dev box, confirm the bundle rule for 21 rebuildable session
+  bundles, each DMS final to the dev box) fits with a 1.36 GiB relay margin and 3.16 GiB dev-box free at the end;
+  option C (buy >= 14 GiB) fits with 2.61 / 14.74 GiB. No named object meets AGENTS.md 2.5's standing rule.
+- Decision: none issued. `launch.py budget` (read-only) shows generation and selection within the remainder and
+  each training session outside it; no grant file exists for any kind.
+- Revisit when: the maintainer decides generation first (REVIEW.md section 7, item 1), then the cap and storage.

@@ -1424,6 +1424,25 @@ bad = {k: v for k, v in kind_conditions(kind, arm=(a.stage_conditions or {}).get
 assert not bad, f'the artifact binds other records than this pod holds: {sorted(bad)}'
 print(f'  {a.authorization_id}: {a.STUDY.key} {got[\"kind\"]}, hard \${a.hard_cap_usd:.4f}, study {got[\"identity\"][:12]}, harness {got[\"harness\"][:12]}')
 " || { say "THE SESSION AUTHORIZATION DOES NOT BIND TO THIS SESSION'S PLAN"; mark "AUTHORIZATION_MISMATCH"; exit 98; }
+elif [ "$SESSION_KIND" = "stage1_depth_margin_selection" ]; then
+  # depth_margin_selection (study DMS, `stages.depth_margin_selection.launch`): dms_generate (frozen generation
+  # requests), dms_select (the two greedy searches and their initializations; the data contract must be APPROVED)
+  # and dms_train (DMR1's training chain for one arm). FORMAL, never a dry-run artifact. The study identity (its
+  # designs), the harness and the kind's bound records (request file / contract and frozen set / plan and init record,
+  # by sha256) are recomputed HERE from the pod's own files.
+  cd "$REPO" && PYTHONPATH=src:scripts:scripts/stages/stage-1 SESSION_AUTH_PATH="$SESSION_AUTH_PATH" \
+    SESSION_PLAN_HASH="$SESSION_PLAN_HASH" PHASE_KIND="${PHASE_KIND:-}" /opt/train/bin/python -c "
+import os
+from shared import study_engineering as SE
+from stages.depth_margin_selection.launch import Authorization, kind_conditions
+a = Authorization.load(os.environ['SESSION_AUTH_PATH'])
+kind = (a.stage_conditions or {}).get('kind')
+assert kind in Authorization.STUDY.kinds, f'the artifact names kind {kind!r}, none of the study kinds'
+got = SE.require_on_pod(a, Authorization.STUDY, os.environ['SESSION_PLAN_HASH'], kind=kind)
+bad = {k: v for k, v in kind_conditions(kind, arm=(a.stage_conditions or {}).get('arm') or None).items() if a.stage_conditions.get(k) != v}
+assert not bad, f'the artifact binds other records than this pod holds: {sorted(bad)}'
+print(f'  {a.authorization_id}: {a.STUDY.key} {got[\"kind\"]}, hard \${a.hard_cap_usd:.4f}, study {got[\"identity\"][:12]}, harness {got[\"harness\"][:12]}')
+" || { say "THE SESSION AUTHORIZATION DOES NOT BIND TO THIS SESSION'S PLAN"; mark "AUTHORIZATION_MISMATCH"; exit 98; }
 elif [ "$SESSION_KIND" = "stage1_depth_reasoning_importance" ]; then
   # P1 (study P1-DRI, `stages.depth_reasoning_importance.launch`): one session kind (p1_dri_measure), the teacher's
   # gradient importance against its single-block deletions on the frozen probe data. FORMAL, never a dry-run

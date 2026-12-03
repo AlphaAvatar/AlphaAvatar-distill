@@ -1,0 +1,58 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "DMS",
+ "status": "proposed",
+ "kind": "dms_generate",
+ "recorded_utc": "2026-12-03",
+ "design_sha256": "bd43034fb152b2f04e68fcc85011597e9216e7371f397e8ba3781bbaffdd0441",
+ "scope": "depth_margin_selection, session kind dms_generate only",
+ "ceiling_usd": 3.09,
+ "per_session_hard_cap_usd": 2.06,
+ "teardown_reserve_usd": 1.0,
+ "kinds": {
+  "dms_generate": {
+   "driver_minutes": 53.2,
+   "expected_usd": 1.15,
+   "per_session_hard_cap_usd": 2.06
+  }
+ },
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 1,
+ "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, container disk, no network volume",
+ "usd_per_hour_all_in": 1.1105,
+ "project_cumulative_cap_usd": 1210.0,
+ "position_at_proposal": {
+  "read_utc": "2026-12-03T10:47:26+00:00",
+  "committed_usd": 1193.6403,
+  "project_cap_usd": 1210.0,
+  "project_remaining_usd": 16.3597,
+  "balance_usd": 166.3951972729,
+  "pods": [],
+  "volumes": [],
+  "spend_per_hour": 0.0,
+  "note": "one live reading of the ledger (SE.live_position) for the cap and the balance"
+ },
+ "terms": {
+  "what": "round 1: the derived positives and continuations",
+  "driver_minutes_expected": 21.6,
+  "driver_minutes": 53.2,
+  "expected_usd": 1.15,
+  "hard_cap": {
+   "driver_minutes": 53.2,
+   "billable_minutes": 109.09,
+   "usd": 2.06
+  },
+  "per_session_hard_cap_usd": 2.06
+ },
+ "money_rules": {
+  "own_envelope": "its own grant; the envelope counts only this kind's runs; no closed grant's remainder funds anything here",
+  "cumulative": "every attempt of the kind inside the one ceiling (x1.5 the per-session cap): a takeover resumes from secured work, so a later attempt's cap is what earlier ones leave",
+  "balance": "the provider balance covers the hard cap plus the reserve at issue and at launch",
+  "teardown_reserve": "$1.00 per kind, held outside the ceiling, never issued"
+ },
+ "authorizes": "nothing: a proposal; the grant is the maintainer's",
+ "decision": "PENDING",
+ "granted_by": "nobody"
+}

@@ -1,5 +1,5 @@
-"""A fixed preference margin between two responses to the same context, computed inside a packed row, and its
-derivative with respect to each block's residual gate.
+"""A fixed preference margin between two responses to the same context, read inside a packed row, and its derivative
+with respect to each block's residual gate.
 
 **Score and margin.** For a context ``x`` with a positive response ``y+`` and a negative response ``y-``::
 
@@ -10,27 +10,28 @@ derivative with respect to each block's residual gate.
 ``T_y`` are the response's scored tokens (the caller says which; the length normaliser is their count) and the
 weights ``w_i`` are fixed by the caller. Nothing here decides what a positive or a negative is.
 
-**Branches.** In a packed row the positive response sits where packing placed it, after everything packed before it
-(earlier items included). Its negative must be read in EXACTLY that context. `branched_row` appends every negative
-after the row and builds a boolean attention mask (True = attend) in which
+**Branches are ordinary causal forwards.** In a packed row a response sits where packing placed it, after everything
+packed before it (earlier items included). A response that is NOT the row's own continuation is a `Branch`: the
+sequence ``row[:start] + branch.tokens``, read with standard causal attention and position ids ``0 .. start+n-1`` --
+exactly what a separate forward of that sequence computes. Nothing a branch adds is visible to the row or to another
+branch, and the row itself is the row's own causal forward.
 
-* row tokens attend causally to row tokens only, so the row's forward is the row's own causal forward;
-* the tokens of branch ``j`` attend to row positions ``[0, start_j)`` and causally to their own branch, with position
-  ids continuing from ``start_j``,
-
-so every branch is the causal forward of ``row[:start_j] + branch_j`` and nothing a branch adds is visible to the row
-or to another branch (tree attention over a shared prefix). A negative that agrees with its positive up to some token
-branches at the first differing token: the shared tokens are the same tokens in the same context, so their
-log-probabilities are read once, from the row.
+**Prefix reuse.** In a causal model the keys and values of ``row[:start]`` at every layer are the same in the row's
+forward and in the branch's (same tokens, same positions, nothing later visible), so a branch does not recompute its
+prefix: the row's forward records each attention layer's keys and values (`RowKV`), and each branch's forward reads
+the first ``start`` of them before its own (`BranchKV`) under the standard causal mask offset by ``start``. A
+response's tokens before its branch point are the row's tokens in the row's context, so their log-probabilities are
+read from the row. Both reuses are equalities, tested against separate forwards (values and gradients).
 
 **Gates.** `residual_gates` runs each block of the adapter's current list as
 ``y = h_{l+1} + (g_l - stopgrad(g_l)) * (h_{l+1} - h_l)`` at ``g_l = 1``. The forward is the model's own, bit for bit
 (the added term is exactly zero), and ``dJ/dg_l = Σ_t < ∂J/∂h_{l+1}(t), Δh_l(t) >``: the first-order estimate of what
 bypassing block ``l`` does to ``J`` (``J(without l) ≈ J - dJ/dg_l``; see `layer_importance`). With ``checkpoint`` each
-block runs under activation checkpointing, so one backward over a long row holds one block's activations at a time.
+block runs under activation checkpointing; the recorded keys and values keep their autograd history, so a branch's
+gradient reaches the row's blocks through its prefix exactly as in a separate forward.
 
-Model-generic: blocks, final hidden states (with explicit position ids) and the output head come from the caller's
-adapter; no family, depth, data set or experiment lives here.
+Model-generic: blocks, final hidden states (with explicit position ids, a per-layer key/value store and its mask)
+and the output head come from the caller's adapter; no family, depth, length, data set or experiment lives here.
 """
 from __future__ import annotations
 
@@ -52,7 +53,8 @@ from aadistill.initialization.statistics.layer_importance import (
 
 @dataclass(frozen=True)
 class Branch:
-    """Tokens read after row position ``start - 1``: the first branch token sits at position id ``start``."""
+    """The causal sequence ``row[:start] + tokens``: its first token sits at position id ``start`` and is predicted
+    from row position ``start - 1``."""
     start: int
     tokens: tuple[int, ...]
 
@@ -78,68 +80,112 @@ class Pair:
     weight: float
 
 
-@dataclass
-class BranchedRow:
-    input_ids: torch.Tensor        # [1, N]
-    position_ids: torch.Tensor     # [1, N]
-    attention_mask: torch.Tensor   # [1, 1, N, N], bool, True = attend
-    row_len: int
-    branches: tuple[Branch, ...]
-    offsets: tuple[int, ...]       # index of each branch's first token in the extended sequence
+class RowKV:
+    """The row forward's per-layer keys and values, recorded as each attention layer computes them (passed to the
+    model as its key/value store; returns them unchanged, so the row's forward is the model's own). Indexed by the
+    attention layer's own index, so a bypass or a resumed forward records the layers that ran. `freeze` ends the
+    recording: a block recomputed later by activation checkpointing does not replace what branches already read."""
 
-    @property
-    def length(self) -> int:
-        return int(self.input_ids.shape[1])
+    def __init__(self) -> None:
+        self.keys: dict[int, torch.Tensor] = {}
+        self.values: dict[int, torch.Tensor] = {}
+        self.frozen = False
+
+    def update(self, key_states, value_states, layer_idx, *args, **kwargs):
+        if not self.frozen:
+            self.keys[int(layer_idx)], self.values[int(layer_idx)] = key_states, value_states
+        return key_states, value_states
+
+    def freeze(self) -> RowKV:
+        self.frozen = True
+        return self
 
 
-def branched_row(row_ids: Sequence[int], branches: Sequence[Branch], *, device: Any = None) -> BranchedRow:
-    """The row followed by its branches, with the tree mask and position ids described in the module docstring."""
-    row = [int(t) for t in row_ids]
-    L = len(row)
-    if L < 1:
-        raise ValueError("an empty row")
-    offsets, ids, pos = [], list(row), list(range(L))
+class BranchKV:
+    """A branch's key/value store: each layer's keys and values are the row's first ``start`` (`RowKV`) followed by
+    the branch's own. A layer the row's forward did not run is refused (the branch would read another model)."""
+
+    def __init__(self, row: RowKV, start: int) -> None:
+        self.row, self.start = row, int(start)
+
+    def update(self, key_states, value_states, layer_idx, *args, **kwargs):
+        i = int(layer_idx)
+        if i not in self.row.keys:
+            raise RuntimeError(f"the row's forward recorded no keys for layer {i}: the branch runs another model")
+        k, v = self.row.keys[i], self.row.values[i]
+        if k.shape[-2] < self.start:
+            raise RuntimeError(f"the row recorded {k.shape[-2]} positions, the branch starts at {self.start}")
+        return (torch.cat([k[..., :self.start, :], key_states], dim=-2),
+                torch.cat([v[..., :self.start, :], value_states], dim=-2))
+
+
+def causal_mask(model: Any, start: int, n: int, device: Any) -> torch.Tensor | None:
+    """The standard causal mask of ``n`` queries at positions ``start .. start+n-1`` over ``start + n`` keys, in the
+    form the model's attention reads (``[1, 1, n, start+n]``: a boolean keep-mask for SDPA, an additive bias for the
+    eager path, which adds it to the scores). ``None`` for the row itself under SDPA (its own causal path). Any other
+    attention implementation is refused rather than given a mask it might not apply."""
+    impl = getattr(getattr(model, "config", None), "_attn_implementation", None)
+    if impl not in ("sdpa", "eager"):
+        raise ValueError(f"attention implementation {impl!r}: only sdpa and eager take an explicit causal mask here")
+    if impl == "sdpa" and start == 0:
+        return None
+    q = torch.arange(start, start + n, device=device)[:, None]
+    keep = torch.arange(start + n, device=device)[None, :] <= q
+    if impl == "sdpa":
+        return keep[None, None]
+    dtype = next(model.parameters()).dtype
+    bias = torch.zeros(keep.shape, dtype=dtype, device=device).masked_fill(~keep, torch.finfo(dtype).min)
+    return bias[None, None]
+
+
+def row_forward(adapter: Any, model: Any, row_ids: torch.Tensor) -> tuple[torch.Tensor, RowKV]:
+    """The row's causal forward (``row_ids`` ``[1, L]``): final hidden states ``[1, L, H]`` and its recorded keys and
+    values (frozen)."""
+    L = int(row_ids.shape[1])
+    kv = RowKV()
+    pos = torch.arange(L, device=row_ids.device)[None]
+    h = adapter.final_hidden_states(model, row_ids, causal_mask(model, 0, L, row_ids.device), position_ids=pos,
+                                    past_key_values=kv)
+    return h, kv.freeze()
+
+
+def branch_forward(adapter: Any, model: Any, branch: Branch, row: RowKV, device: Any) -> torch.Tensor:
+    """``branch``'s own tokens' final hidden states ``[1, n, H]``: the causal forward of ``row[:start] + tokens``
+    with the prefix's keys and values read from ``row``."""
+    n = len(branch.tokens)
+    ids = torch.tensor([list(branch.tokens)], dtype=torch.long, device=device)
+    pos = torch.arange(branch.start, branch.start + n, device=device)[None]
+    return adapter.final_hidden_states(model, ids, causal_mask(model, branch.start, n, device), position_ids=pos,
+                                       past_key_values=BranchKV(row, branch.start))
+
+
+def check_layout(row_len: int, branches: Sequence[Branch], responses: Sequence[ScoredResponse], *,
+                 max_length: int | None = None) -> None:
+    """Refuse a response that scores a position its sequence does not hold, a branch outside the row, an empty
+    branch, or (``max_length``) a branch whose causal sequence ``start + n`` is longer than the caller's limit."""
     for j, b in enumerate(branches):
-        if not 1 <= int(b.start) <= L:
-            raise ValueError(f"branch {j} starts at {b.start}, outside [1, {L}] (its first token is predicted from "
-                             "the row position before it)")
+        if not 1 <= int(b.start) <= row_len:
+            raise ValueError(f"branch {j} starts at {b.start}, outside [1, {row_len}] (its first token is predicted "
+                             "from the row position before it)")
         if not b.tokens:
             raise ValueError(f"branch {j} is empty")
-        offsets.append(len(ids))
-        ids.extend(int(t) for t in b.tokens)
-        pos.extend(int(b.start) + k for k in range(len(b.tokens)))
-    N = len(ids)
-    mask = torch.zeros(N, N, dtype=torch.bool)
-    mask[:L, :L] = torch.ones(L, L, dtype=torch.bool).tril()
-    for b, o in zip(branches, offsets):
-        n = len(b.tokens)
-        mask[o:o + n, :int(b.start)] = True
-        mask[o:o + n, o:o + n] = torch.ones(n, n, dtype=torch.bool).tril()
-    return BranchedRow(input_ids=torch.tensor([ids], dtype=torch.long, device=device),
-                       position_ids=torch.tensor([pos], dtype=torch.long, device=device),
-                       attention_mask=mask[None, None].to(device), row_len=L, branches=tuple(branches),
-                       offsets=tuple(offsets))
-
-
-def targets(layout: BranchedRow, response: ScoredResponse) -> tuple[list[int], list[int]]:
-    """``(predicting index, target token)`` for each scored token of ``response``, in the extended sequence."""
-    ids = layout.input_ids[0].tolist()
-    pred, tok = [], []
-    for p in response.row_targets:
-        if not 1 <= int(p) < layout.row_len:
-            raise ValueError(f"row target {p} outside [1, {layout.row_len})")
-        pred.append(int(p) - 1)
-        tok.append(ids[int(p)])
-    if response.branch_targets:
-        if response.branch is None:
-            raise ValueError("branch targets without a branch")
-        b, o = layout.branches[response.branch], layout.offsets[response.branch]
-        for k in response.branch_targets:
-            if not 0 <= int(k) < len(b.tokens):
-                raise ValueError(f"branch target {k} outside the branch's {len(b.tokens)} tokens")
-            pred.append(int(b.start) - 1 if int(k) == 0 else o + int(k) - 1)
-            tok.append(int(b.tokens[int(k)]))
-    return pred, tok
+        if max_length is not None and int(b.start) + len(b.tokens) > int(max_length):
+            raise ValueError(f"branch {j}: its sequence holds {int(b.start) + len(b.tokens)} positions, over the "
+                             f"limit {max_length}")
+    for r, resp in enumerate(responses):
+        if resp.n == 0:
+            raise ValueError(f"response {r} scores no token")
+        if any(not 1 <= int(p) < row_len for p in resp.row_targets):
+            raise ValueError(f"response {r}: a row target outside [1, {row_len})")
+        if resp.branch_targets:
+            if resp.branch is None or not 0 <= int(resp.branch) < len(branches):
+                raise ValueError(f"response {r}: branch targets without a branch of this row")
+            nb = len(branches[resp.branch].tokens)
+            if any(not 0 <= int(k) < nb for k in resp.branch_targets):
+                raise ValueError(f"response {r}: a branch target outside the branch's {nb} tokens")
+            if len(set(resp.branch_targets)) != len(resp.branch_targets) or \
+                    len(set(resp.row_targets)) != len(resp.row_targets):
+                raise ValueError(f"response {r}: a scored position counted twice")
 
 
 def _chunk_logprobs(adapter: Any, model: Any, hidden: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
@@ -164,47 +210,67 @@ def token_logprobs(adapter: Any, model: Any, hidden: torch.Tensor, pred: Sequenc
     return torch.cat(out)
 
 
-def model_mask(model: Any, mask: torch.Tensor) -> torch.Tensor:
-    """The tree mask in the form the model's attention implementation reads: a boolean keep-mask for SDPA, an
-    additive bias (0 where attended, the dtype's minimum elsewhere) for the eager path, which ADDS the mask to the
-    scores. A kernel that takes no custom mask is refused rather than silently given a causal one."""
-    impl = getattr(getattr(model, "config", None), "_attn_implementation", None)
-    if impl == "sdpa":
-        return mask
-    if impl == "eager":
-        dtype = next(model.parameters()).dtype
-        bias = torch.zeros(mask.shape, dtype=dtype, device=mask.device)
-        return bias.masked_fill(~mask, torch.finfo(dtype).min)
-    raise ValueError(f"attention implementation {impl!r} takes no prepared tree mask (sdpa or eager only)")
-
-
 @dataclass
 class RowSums:
     sums: torch.Tensor             # [R] float32: Σ log p over each response's scored tokens in this row
     counts: list[int]              # [R] how many scored tokens each sum covers
 
 
-def response_logprob_sums(adapter: Any, model: Any, layout: BranchedRow, responses: Sequence[ScoredResponse], *,
-                          chunk: int = 1024, checkpoint: bool = False) -> RowSums:
-    """One forward of the branched row; the sum of log-probabilities over each response's scored tokens.
+def response_logprob_sums(adapter: Any, model: Any, row_ids: Sequence[int] | torch.Tensor,
+                          branches: Sequence[Branch], responses: Sequence[ScoredResponse], *, chunk: int = 1024,
+                          checkpoint: bool = False, max_length: int | None = None, device: Any = None,
+                          forward=None) -> RowSums:
+    """The row's causal forward and one causal forward per branch; the sum of log-probabilities over each response's
+    scored tokens.
 
-    A token two responses share (same predicting index, same target: a negative's tokens before its branch point)
-    goes through the output head once. Sums rather than means so that a caller can pool one response over several
-    placements (a fragment and its restart) before normalising: the objective stays linear in these sums."""
+    A token two responses share (the same position of the same sequence, the same target) goes through the output
+    head once. A branch's first token is read from the row's state at ``start - 1``. Sums rather than means so that a
+    caller can pool one response over several placements (a fragment and its restart) before normalising: the
+    objective stays linear in these sums. ``forward`` (optional) replaces the two forwards with the caller's own
+    (``forward("row", ids)`` -> ``(hidden, RowKV)``; ``forward(j, branch, row_kv)`` -> branch hidden), for a caller
+    that resumes them from recorded block inputs; the default is `row_forward` / `branch_forward`."""
     if not responses:
         raise ValueError("no responses in the row")
-    hidden = adapter.final_hidden_states(model, layout.input_ids, model_mask(model, layout.attention_mask),
-                                         position_ids=layout.position_ids)
-    key: dict[tuple[int, int], int] = {}
+    dev = device if device is not None else next(model.parameters()).device
+    ids = row_ids if isinstance(row_ids, torch.Tensor) else torch.tensor([list(row_ids)], dtype=torch.long, device=dev)
+    L = int(ids.shape[1])
+    check_layout(L, branches, responses, max_length=max_length)
+    row_list = ids[0].tolist()
+    #: (source, index) -> the hidden state it is read from: source -1 = the row, j = branch j
+    key: dict[tuple[int, int, int], int] = {}
     members: list[list[int]] = []
     for resp in responses:
-        if resp.n == 0:
-            raise ValueError("a response with no scored token")
-        pred, tok = targets(layout, resp)
-        members.append([key.setdefault((p, t), len(key)) for p, t in zip(pred, tok)])
-    uniq = list(key)
-    lp = token_logprobs(adapter, model, hidden, [p for p, _ in uniq], [t for _, t in uniq], chunk=chunk,
-                        checkpoint=checkpoint)
+        m = []
+        for p in resp.row_targets:
+            m.append(key.setdefault((-1, int(p) - 1, row_list[int(p)]), len(key)))
+        if resp.branch_targets:
+            b = branches[resp.branch]
+            for k in resp.branch_targets:
+                k = int(k)
+                src = (-1, int(b.start) - 1) if k == 0 else (int(resp.branch), k - 1)
+                m.append(key.setdefault((*src, int(b.tokens[k])), len(key)))
+        members.append(m)
+    if forward is None:
+        h_row, kv = row_forward(adapter, model, ids)
+    else:
+        h_row, kv = forward("row", ids)
+    by_src: dict[int, list[tuple[int, int, int]]] = {}
+    for (src, idx, tok), slot in key.items():
+        by_src.setdefault(src, []).append((idx, tok, slot))
+    parts = []
+    for src in sorted(by_src):
+        if src == -1:
+            h = h_row
+        else:
+            h = branch_forward(adapter, model, branches[src], kv, ids.device) if forward is None \
+                else forward(src, branches[src], kv)
+        rows = by_src[src]
+        vals = token_logprobs(adapter, model, h, [r[0] for r in rows], [r[1] for r in rows], chunk=chunk,
+                              checkpoint=checkpoint)
+        parts.append((torch.as_tensor([r[2] for r in rows], dtype=torch.long, device=vals.device), vals))
+    lp = torch.zeros(len(key), dtype=parts[0][1].dtype, device=parts[0][1].device)
+    for slots, vals in parts:
+        lp = lp.index_put((slots,), vals)
     sums = torch.stack([lp[torch.as_tensor(m, dtype=torch.long, device=lp.device)].sum() for m in members])
     return RowSums(sums=sums, counts=[len(m) for m in members])
 
@@ -217,14 +283,14 @@ class RowMargins:
     objective: torch.Tensor        # scalar Σ w m
 
 
-def row_margins(adapter: Any, model: Any, layout: BranchedRow, pairs: Sequence[Pair], *, chunk: int = 1024,
-                checkpoint: bool = False) -> RowMargins:
-    """Every pair's length-normalised scores, margin and the weighted sum, from one forward of the branched row
+def row_margins(adapter: Any, model: Any, row_ids: Sequence[int], branches: Sequence[Branch], pairs: Sequence[Pair],
+                *, chunk: int = 1024, checkpoint: bool = False, max_length: int | None = None) -> RowMargins:
+    """Every pair's length-normalised scores, margin and the weighted sum, from the row's forward and its branches'
     (each response wholly inside this row)."""
     if not pairs:
         raise ValueError("no pairs in the row")
-    r = response_logprob_sums(adapter, model, layout, [x for pr in pairs for x in (pr.positive, pr.negative)],
-                              chunk=chunk, checkpoint=checkpoint)
+    r = response_logprob_sums(adapter, model, row_ids, branches, [x for pr in pairs for x in (pr.positive, pr.negative)],
+                              chunk=chunk, checkpoint=checkpoint, max_length=max_length)
     n = torch.as_tensor(r.counts, dtype=r.sums.dtype, device=r.sums.device)
     means = r.sums / n
     pos, neg = means[0::2], means[1::2]
@@ -267,5 +333,6 @@ def residual_gates(adapter: Any, model: Any, *, checkpoint: bool = False):
             del block.forward
 
 
-__all__ = ["Branch", "BranchedRow", "Pair", "RowMargins", "RowSums", "ScoredResponse", "branched_row", "model_mask",
-           "residual_gates", "response_logprob_sums", "row_margins", "targets", "token_logprobs"]
+__all__ = ["Branch", "BranchKV", "Pair", "RowKV", "RowMargins", "RowSums", "ScoredResponse", "branch_forward",
+           "causal_mask", "check_layout", "residual_gates", "response_logprob_sums", "row_forward", "row_margins",
+           "token_logprobs"]

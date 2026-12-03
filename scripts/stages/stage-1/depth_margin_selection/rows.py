@@ -1,23 +1,32 @@
-"""D's calibration rows with each valid pair's negative attached as a branch, and the margin objective's weights.
+"""D's calibration rows with each turn's positive and negative read as ordinary causal branches, and the margin
+objective's coefficients under the frozen full-set weights.
 
 The packed rows are rebuilt with the operator's own functions exactly as D's DEPTH search built them
 (``prepare_calibration_items`` -> ``ForwardContext(8192, 20261105)`` -> ``packed_batches(original_order_v1)``;
 scored positions ``positions.supervised_target_v1``) and checked against the recorded packing identity and counts
-before anything is read. The positive stream is not changed: every negative is a branch read after its own
-positive's context (`response_margin.branched_row`), never inserted into the packed stream.
+before anything is read. The packed stream is never changed: it holds every turn's ORIGINAL response, which is what
+later turns of the row see as context.
 
-**Pooling over placements.** The KL search averaged an item over all its placements (a fragment cut at a row's end
-and its restart in the next row) before averaging items within a sub-type. The margin does the same:
+**A response is the row's own continuation or a branch.** For a placement of turn ``i`` (its first ``a`` tokens the
+prompt) and a response ``y`` (its positive or its negative): if ``y`` is the original response, its scored tokens are
+the placement's own scored row positions. Otherwise ``d`` = the tokens ``y`` shares with the original from its start;
+those are read from the row (same tokens, same context), and the rest is the causal sequence
+``row[:start] + y[d:]`` with ``start = row_start + a + d`` (`response_margin.Branch`). A DERIVED positive (the
+original was not correct) is therefore scored from the same original context as its negative, and the original's
+own row positions are not scored for it.
 
-    s_i(y) = Σ_{placements} Σ_{scored tokens of y} log p  /  (number of those tokens)
+**Lengths, truncation and EOS (one rule).** Each response is scored only on the positions its placement holds:
+a fragment (cut at the row's end, restarted in the next row) holds response positions up to its cut, the final
+placement up to the registered sequence length 8,192. A branch is cut at the same logical position (``start + n <=
+cut``), so a short response scores only its own tokens (never the positive's count) and a long one never runs past
+the limit; a cut before the divergence leaves only shared tokens, identical in both. The response's ``<|im_end|>`` is
+an ordinary scored token when its placement holds it. The normaliser is the number of positions actually scored,
+summed over the turn's placements: ``s_i(y) = Σ log p / n_i(y)``, with ``n_i(y)`` counted from the same positions the
+sums run over (`row_specs` asserts the two counts agree).
 
-A fragment holds the same number of response tokens of the negative as of the positive (same room, same cut), so a
-fragment cut before the negative diverges adds identical terms to both. ``J`` is then linear in per-row log-prob
-sums with fixed coefficients ``+w_i / n_i(y+)`` and ``-w_i / n_i(y-)``, so it splits exactly across rows.
-
-**Weights.** ``w_i`` mirror the KL's domain-balanced aggregation over the items that carry a valid pair: each of the
-five domains 1/5, split equally over its sub-types (mode included) that have such an item, split equally over those
-items. Which items carry a valid pair is the review's data-definition decision (`eligible`).
+**Weights** are the full original set's, frozen (`contract.full_set_weights`): a turn without a ready pair is never
+silently dropped. The formal entry admits only a set in which every turn is ready (`contract.require`); a
+preparation-time materialization of a partial set reports the weight it leaves unfilled and is never searched.
 """
 from __future__ import annotations
 
@@ -36,7 +45,6 @@ PACKING_IDENTITY = "f134fa8ce401bfba529c1f5aaf2d1de48a17447229160ad457951a11fd83
 PACKING_COUNTS = {"sequences": 79, "segments": 636, "fragments": 78, "non_padding_tokens": 644493,
                   "scored_positions": 231217, "repeated_scored_positions": 20014}
 SEQUENCE_LENGTH, SHUFFLE_SEED = 8192, 20261105
-PAIRS = REPO / "data/stages/stage-1/depth_margin_selection/pairs_v1/pairs.jsonl"
 
 
 def calibration_items(raw: list[dict] | None = None):
@@ -102,54 +110,24 @@ def packed_rows(items, *, check: bool = True) -> tuple[list[PackedRow], dict]:
     return rows, summary
 
 
-# ---- which items carry a pair, and their weights -----------------------------------------------------------------
+# ---- responses, branches and coefficients ------------------------------------------------------------------------
 
-def load_pairs(path: Path = PAIRS) -> dict[str, dict]:
-    return {r["item_id"]: r for r in (json.loads(x) for x in Path(path).open())}
-
-
-def eligible(pair: dict, *, accept_adjudication: bool, generated: dict | None = None) -> tuple[bool, str]:
-    """Whether a turn carries a valid pair: a verified positive (the verifier's verdict; an adjudicated equivalent
-    only if the review accepts the adjudication) and a built negative (a generated one only once its continuation
-    exists and the verifier refused it)."""
-    pos = pair["positive"]
-    ok = bool(pos.get("ok")) or (accept_adjudication and (pos.get("adjudication") or {}).get("verdict") == "equivalent")
-    if not ok:
-        return False, "positive not verified"
-    neg = pair["negative"]
-    if neg["status"] == "built":
-        return True, "built"
-    if neg["status"] == "needs_generation":
-        g = (generated or {}).get(pair["item_id"])
-        return (True, "generated") if g and g.get("status") == "built" else (False, "negative not generated")
-    return False, f"negative {neg['status']}"
+def common_prefix(a, b) -> int:
+    n = 0
+    for x, y in zip(a, b):
+        if x != y:
+            break
+        n += 1
+    return n
 
 
-def negative_tokens(pair: dict, generated: dict | None = None) -> tuple[list[int], int]:
-    neg = pair["negative"] if pair["negative"]["status"] == "built" else (generated or {})[pair["item_id"]]
-    return list(neg["tokens"]), int(neg["divergence"])
+def responses_of(item: dict, pair: dict) -> tuple[list[int], list[int], list[int]]:
+    """(original, positive, negative) token ids of a turn's response."""
+    a = pair["response"]["start"]
+    orig = list(item["ids"][a:])
+    pos = orig if pair["positive"]["source"] == "original" else list(pair["positive"]["tokens"])
+    return orig, pos, list(pair["negative"]["tokens"])
 
-
-def weights(items, pairs: dict[str, dict], *, accept_adjudication: bool, generated: dict | None = None) -> dict[int, float]:
-    """item index -> w_i over the eligible items (module docstring)."""
-    sub = collections.defaultdict(list)
-    dom = collections.defaultdict(set)
-    for i, it in enumerate(items):
-        ok, _why = eligible(pairs[it["item_id"]], accept_adjudication=accept_adjudication, generated=generated)
-        if ok:
-            sub[it["subtype"]].append(i)
-            dom[it["domain"]].add(it["subtype"])
-    if not dom:
-        raise DMSError("no item carries a valid pair")
-    w = {}
-    for d, subs in dom.items():
-        for s in subs:
-            for i in sub[s]:
-                w[i] = 1.0 / len(dom) / len(subs) / len(sub[s])
-    return w
-
-
-# ---- branches and coefficients -----------------------------------------------------------------------------------
 
 @dataclass
 class RowSpec:
@@ -161,10 +139,33 @@ class RowSpec:
     owners: list[tuple[int, int]]          # (item index, +1 positive / -1 negative) per response
 
 
-def row_specs(items, rows: list[PackedRow], pairs: dict[str, dict], w: dict[int, float],
-              generated: dict | None = None) -> tuple[list[RowSpec], dict[tuple[int, int], float]]:
-    """Every row's branches and scored responses, and the coefficient of each (item, sign) response sum."""
+def placement_response(row: PackedRow, pl: Placement, a: int, orig: list[int], y: list[int], branches: list):
+    """``y``'s scored positions in this placement (`ScoredResponse`), appending its branch to ``branches``;
+    ``None`` when the placement holds none of the response."""
     from aadistill.initialization.statistics.response_margin import Branch, ScoredResponse
+    held = pl.length - a                                    #: response tokens this placement holds
+    if held <= 0:
+        return None
+    r0 = pl.row_start + a                                   #: row position of the response's first token
+    own = sorted(t for t in row.scored.get(pl.item, []) if pl.row_start <= t < pl.row_start + pl.length)
+    if own != list(range(r0, r0 + held)):
+        raise DMSError(f"item {pl.item}: the scored positions are not exactly its response's tokens")
+    if y == orig:
+        return ScoredResponse(row_targets=tuple(own))
+    d = common_prefix(orig, y)
+    shared = tuple(range(r0, r0 + min(d, held)))
+    cut = pl.row_start + pl.length if not pl.final else SEQUENCE_LENGTH
+    start = r0 + d
+    n = min(len(y) - d, cut - start) if d < held or pl.final else 0
+    if n <= 0:
+        return ScoredResponse(row_targets=shared) if shared else None
+    branches.append(Branch(start=start, tokens=tuple(y[d:d + n])))
+    return ScoredResponse(row_targets=shared, branch=len(branches) - 1, branch_targets=tuple(range(n)))
+
+
+def row_specs(items, rows: list[PackedRow], pairs: dict[str, dict], w: dict[int, float]):
+    """Every row's branches and scored responses, the coefficient of each (item, sign) response sum, and the counts
+    the coefficients were built from."""
     count = collections.Counter()
     specs = []
     for row in rows:
@@ -173,54 +174,75 @@ def row_specs(items, rows: list[PackedRow], pairs: dict[str, dict], w: dict[int,
             i = pl.item
             if i not in w:
                 continue
-            it = items[i]
-            pair = pairs[it["item_id"]]
-            a = pair["response"]["start"]                     #: the item position of the first response token
-            targets = sorted(row.scored.get(i, []))
-            mine = [t for t in targets if pl.row_start <= t < pl.row_start + pl.length]
-            if not mine:
-                continue
-            pos_t = tuple(mine)
-            neg, d = negative_tokens(pair, generated)
-            contained = pl.length - a                          #: response tokens this placement holds
-            if contained <= 0:
-                continue
-            q = a + d                                          #: the item position where the negative diverges
-            shared = tuple(t for t in mine if t - pl.row_start < q)
-            if q >= pl.length:                                 #: cut before the negative diverges: identical
-                neg_r = ScoredResponse(row_targets=shared)
-            else:
-                n_branch = (len(neg) - d) if pl.final else (contained - d)
-                if n_branch <= 0:
-                    neg_r = ScoredResponse(row_targets=shared)
-                else:
-                    br.append(Branch(start=pl.row_start + q, tokens=tuple(neg[d:d + n_branch])))
-                    neg_r = ScoredResponse(row_targets=shared, branch=len(br) - 1,
-                                           branch_targets=tuple(range(n_branch)))
-            resp += [ScoredResponse(row_targets=pos_t), neg_r]
-            own += [(i, +1), (i, -1)]
-            count[(i, +1)] += len(pos_t)
-            count[(i, -1)] += neg_r.n
+            pair = pairs[items[i]["item_id"]]
+            orig, pos, neg = responses_of(items[i], pair)
+            a = pair["response"]["start"]
+            rp = placement_response(row, pl, a, orig, pos, br)
+            rn = placement_response(row, pl, a, orig, neg, br)
+            for r, sign in ((rp, +1), (rn, -1)):
+                if r is not None:
+                    resp.append(r)
+                    own.append((i, sign))
+                    count[(i, sign)] += r.n
         specs.append(RowSpec(ids=row.ids, branches=br, responses=resp, owners=own))
+    for i in w:
+        if count[(i, +1)] == 0 or count[(i, -1)] == 0:
+            raise DMSError(f"item {i}: a response with no scored position in any placement")
     coef = {(i, s): s * w[i] / n for (i, s), n in count.items()}
-    return specs, coef
+    #: the normaliser is the count of the very positions the sums run over
+    recount = collections.Counter()
+    for sp in specs:
+        for (i, s), r in zip(sp.owners, sp.responses):
+            recount[(i, s)] += r.n
+    if recount != count:
+        raise DMSError("the scored counts and the normalisers disagree")
+    return specs, coef, count
 
 
-def materialize(*, accept_adjudication: bool, generated: dict | None = None):
-    """Items, rows, weights, specs and coefficients, every identity checked; and a summary for the records."""
+def layout_stats(specs: list[RowSpec]) -> dict:
+    """What the forward passes read: row tokens, branch tokens, each branch's causal length (``start + n``), and the
+    attention work of the branches' queries over their prefixes (query x key pairs)."""
+    br = [b for s in specs for b in s.branches]
+    return {"rows": len(specs), "row_tokens": sum(len(s.ids) for s in specs), "branches": len(br),
+            "branch_tokens": sum(len(b.tokens) for b in br),
+            "max_branch_sequence": max((b.start + len(b.tokens) for b in br), default=0),
+            "max_branches_in_a_row": max((len(s.branches) for s in specs), default=0),
+            "max_branch_tokens_in_a_row": max((sum(len(b.tokens) for b in s.branches) for s in specs), default=0),
+            "branch_attention_pairs": sum(len(b.tokens) * b.start + len(b.tokens) * (len(b.tokens) + 1) // 2
+                                          for b in br),
+            "row_attention_pairs": sum(len(s.ids) * (len(s.ids) + 1) // 2 for s in specs)}
+
+
+def materialize(frozen: Path | None = None, *, accept: dict | None = None, formal: bool = False):
+    """Items, rows, weights, specs and coefficients, every identity checked; and a summary for the records.
+
+    ``formal``: the data contract is required first (`contract.require`: approved, its own frozen set, every turn
+    ready) and every turn is materialized. Otherwise (preparation): only the turns ready under ``accept`` (the
+    proposed contract's) are materialized, under their FULL-set weights, and the unfilled weight is reported; such a
+    materialization is for checks and pricing and is never searched."""
+    from stages.depth_margin_selection import contract as C
+    from stages.depth_margin_selection.pairs import load as load_pairs
     from stages.depth_margin_selection.pairs import load_items
     raw = load_items()
+    if formal:
+        con = C.require(raw, frozen)
+        accept = con["accept"]
     items = calibration_items(raw)
     rows, pack = packed_rows(items)
-    pairs = load_pairs()
+    pairs = load_pairs(frozen)
     if set(pairs) != {it["item_id"] for it in items}:
-        raise DMSError("the pairs file does not cover exactly the calibration items")
-    w = weights(items, pairs, accept_adjudication=accept_adjudication, generated=generated)
-    specs, coef = row_specs(items, rows, pairs, w, generated)
-    branch_tokens = sum(len(b.tokens) for s in specs for b in s.branches)
-    ext = [len(s.ids) + sum(len(b.tokens) for b in s.branches) for s in specs]
-    summary = {"packing": pack, "eligible_items": len(w), "branch_tokens": branch_tokens,
-               "extended_tokens": sum(ext), "max_extended_row": max(ext),
-               "weights_by_domain": {d: round(sum(v for i, v in w.items() if items[i]["domain"] == d), 6)
-                                     for d in sorted({items[i]["domain"] for i in w})}}
+        raise DMSError("the pair set does not cover exactly the original calibration turns")
+    accept = accept if accept is not None else C.load()["accept"]
+    full = C.full_set_weights(raw)
+    w = {}
+    for i, it in enumerate(items):
+        pr = pairs[it["item_id"]]
+        if C.positive_ready(pr, accept)[0] and C.negative_ready(pr, accept)[0]:
+            w[i] = full[it["item_id"]]
+    if formal and len(w) != len(items):
+        raise DMSError("a formal materialization with turns not ready")
+    specs, coef, count = row_specs(items, rows, pairs, w)
+    summary = {"packing": pack, "ready_turns": len(w), "turns": len(items),
+               "weight_materialized": round(sum(w.values()), 6), "weight_unfilled": round(1 - sum(w.values()), 6),
+               "weights_sha256": C.weights_sha256(full), "formal": bool(formal), **layout_stats(specs)}
     return items, specs, coef, w, summary

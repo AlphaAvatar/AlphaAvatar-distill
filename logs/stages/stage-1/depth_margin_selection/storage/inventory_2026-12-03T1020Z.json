@@ -1,0 +1,896 @@
+{
+ "schema": "scratch.depth_margin_selection.storage_inventory/v1",
+ "read_utc": {
+  "relay_live_start": "2026-12-03T10:19:51Z",
+  "relay_headroom_read": "2026-12-03T10:20:19Z",
+  "relay_end": "2026-12-03T10:20:19Z"
+ },
+ "read_only": "no delete/move/upload/retire/issue/launch/grant; relay read via LFS batch bisection (fresh oids, nothing stored) and list_lfs_files",
+ "relay": {
+  "repo": "AlphaAvatar/aadistill-artifacts",
+  "headroom_bytes": 39124467712,
+  "headroom_gib": 36.438,
+  "refused_at_gib": 36.453,
+  "used_lfs_bytes": 54903279296,
+  "used_lfs_gib": 51.133,
+  "n_lfs_objects": 300,
+  "quota_implied_gib": 87.57,
+  "vs_last_plan": {
+   "plan": "logs/stages/stage-1/depth_recurrence/plans/storage_plan.json (2026-12-02T00:20:17Z)",
+   "headroom_gib_then": 36.891,
+   "used_gib_then": 50.676,
+   "delta_used_gib": 0.457,
+   "cause": "8 transfer/aad_autoinit_*.bundle pushed 2026-12-02 11:39-21:07Z (0.457 GiB): repo bundles of that day's pod sessions; no weights added"
+  },
+  "by_class_storage_py": {
+   "KEEP": 47.27,
+   "RETIRED": 0.0,
+   "UNCLASSIFIED": 3.86
+  },
+  "by_top_level_prefix": {
+   "durable": {
+    "bytes": 34682600427,
+    "files": 26,
+    "gib": 32.301
+   },
+   "transfer": {
+    "bytes": 10414631702,
+    "files": 230,
+    "gib": 9.699
+   },
+   "permanent_controls": {
+    "bytes": 4768469936,
+    "files": 2,
+    "gib": 4.441
+   },
+   "stage1": {
+    "bytes": 2430675169,
+    "files": 6,
+    "gib": 2.264
+   },
+   "stage0_calvol": {
+    "bytes": 1192135096,
+    "files": 1,
+    "gib": 1.11
+   },
+   "stage3_recovery_corpus_v2": {
+    "bytes": 1003108365,
+    "files": 4,
+    "gib": 0.934
+   },
+   "stage0_calibration_volume": {
+    "bytes": 136195910,
+    "files": 3,
+    "gib": 0.127
+   },
+   "stage2_h1pa": {
+    "bytes": 82405887,
+    "files": 12,
+    "gib": 0.077
+   },
+   "phase_c2_full_search": {
+    "bytes": 64386774,
+    "files": 1,
+    "gib": 0.06
+   },
+   "stage3_teacher_corpus_20260730": {
+    "bytes": 63094824,
+    "files": 1,
+    "gib": 0.059
+   },
+   "e7_streams_20260809": {
+    "bytes": 20655664,
+    "files": 3,
+    "gib": 0.019
+   },
+   "e5_start": {
+    "bytes": 17590389,
+    "files": 4,
+    "gib": 0.016
+   },
+   "stage2_h1": {
+    "bytes": 14064100,
+    "files": 5,
+    "gib": 0.013
+   },
+   "stage3": {
+    "bytes": 11422650,
+    "files": 1,
+    "gib": 0.011
+   },
+   "e2p1_20260803": {
+    "bytes": 1842403,
+    "files": 1,
+    "gib": 0.002
+   }
+  },
+  "by_named_artifact": {
+   "durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726": {
+    "bytes": 8822876448,
+    "files": 1,
+    "gib": 8.217
+   },
+   "durable/stage1_depth_merge/depth_merge_split/depth_merge_split-s20260726": {
+    "bytes": 8822876448,
+    "files": 1,
+    "gib": 8.217
+   },
+   "durable/stage1_depth_recurrence/depth_loop_kept/depth_loop_kept-s20260726": {
+    "bytes": 8015427400,
+    "files": 1,
+    "gib": 7.465
+   },
+   "durable/stage1_depth_merge/depth_merge_split/init": {
+    "bytes": 4411449808,
+    "files": 1,
+    "gib": 4.108
+   },
+   "transfer/wheelhouse_cu128_cp312": {
+    "bytes": 4102119846,
+    "files": 62,
+    "gib": 3.82
+   },
+   "durable/stage1_single_operator_budget/depth_only/init": {
+    "bytes": 4007724000,
+    "files": 1,
+    "gib": 3.732
+   },
+   "transfer/wheelhouse_vllm_cp312": {
+    "bytes": 3860392343,
+    "files": 107,
+    "gib": 3.595
+   },
+   "permanent_controls/preflight_ctl_r0860k_sb": {
+    "bytes": 2384234968,
+    "files": 1,
+    "gib": 2.22
+   },
+   "permanent_controls/preflight_ctl_r0860k_sa": {
+    "bytes": 2384234968,
+    "files": 1,
+    "gib": 2.22
+   },
+   "transfer/aad_autoinit_*.bundle": {
+    "bytes": 1315715114,
+    "files": 23,
+    "gib": 1.225
+   },
+   "stage0_calvol/finalists/formal_v1": {
+    "bytes": 1192135096,
+    "files": 1,
+    "gib": 1.11
+   },
+   "stage1/qwen3_0p6b_init_v0/random_baseline": {
+    "bytes": 1192135096,
+    "files": 1,
+    "gib": 1.11
+   },
+   "stage1/qwen3_0p6b_init_v0/checkpoint": {
+    "bytes": 1192135096,
+    "files": 1,
+    "gib": 1.11
+   },
+   "stage3_recovery_corpus_v2/candidates.jsonl": {
+    "bytes": 897625556,
+    "files": 1,
+    "gib": 0.836
+   },
+   "transfer/stage3_sr/A-MIX-6cat-sr": {
+    "bytes": 334788931,
+    "files": 2,
+    "gib": 0.312
+   },
+   "transfer/tool_generation/hybrid": {
+    "bytes": 261698622,
+    "files": 3,
+    "gib": 0.244
+   },
+   "transfer/stage3_sr/A2-6cat-sr": {
+    "bytes": 261582546,
+    "files": 2,
+    "gib": 0.244
+   },
+   "durable/stage3_sr/evidence/a_train_sr_mix_20261109_193709": {
+    "bytes": 110894387,
+    "files": 1,
+    "gib": 0.103
+   },
+   "stage3_recovery_corpus_v2/sessions.jsonl": {
+    "bytes": 76664450,
+    "files": 1,
+    "gib": 0.071
+   },
+   "durable/stage3_sr/evidence/a_train_sr_c1_20261108_104542": {
+    "bytes": 72910107,
+    "files": 1,
+    "gib": 0.068
+   },
+   "transfer/stage3_sr/A1-6cat-sr": {
+    "bytes": 72008454,
+    "files": 1,
+    "gib": 0.067
+   },
+   "stage0_calibration_volume/battery_20261018_092345/teacher_dev": {
+    "bytes": 66095435,
+    "files": 1,
+    "gib": 0.062
+   },
+   "phase_c2_full_search/attempt3": {
+    "bytes": 64386774,
+    "files": 1,
+    "gib": 0.06
+   },
+   "stage3_teacher_corpus_20260730/rollout_snapshot": {
+    "bytes": 63094824,
+    "files": 1,
+    "gib": 0.059
+   },
+   "transfer/stage3_sr/C1-6cat-sr": {
+    "bytes": 62817030,
+    "files": 1,
+    "gib": 0.059
+   },
+   "stage0_calibration_volume/teachercal_20261018_112755/teacher_cal": {
+    "bytes": 59193209,
+    "files": 1,
+    "gib": 0.055
+   },
+   "durable/stage1_reasoning_inheritance/evidence/ri_diagnosis_20261113_193508": {
+    "bytes": 52450012,
+    "files": 1,
+    "gib": 0.049
+   },
+   "durable/stage1_single_operator_budget/phase2_evidence/sob1_train_ffn_attention_20261124_033254": {
+    "bytes": 42332116,
+    "files": 1,
+    "gib": 0.039
+   },
+   "durable/stage1_single_operator_budget/phase2_evidence/sob1_train_residual_width_20261121_074426": {
+    "bytes": 40824708,
+    "files": 1,
+    "gib": 0.038
+   },
+   "durable/stage1_single_operator_budget/phase2_evidence/sob1_train_depth_only_20261122_223829": {
+    "bytes": 38491146,
+    "files": 1,
+    "gib": 0.036
+   },
+   "stage2_h1pa/packs": {
+    "bytes": 34973570,
+    "files": 2,
+    "gib": 0.033
+   },
+   "durable/stage3_sr/evidence/a_train_sr_a2_20261107_174531": {
+    "bytes": 33945575,
+    "files": 1,
+    "gib": 0.032
+   },
+   "durable/stage1_single_operator_budget/phase1_evidence/sob1_phase1_20261119_194259": {
+    "bytes": 29614165,
+    "files": 1,
+    "gib": 0.028
+   },
+   "durable/stage1_teacher_parent_init/evidence/tpi_train_20261117_180111": {
+    "bytes": 28981348,
+    "files": 1,
+    "gib": 0.027
+   },
+   "transfer/stage2_data_20260726.tar.zst": {
+    "bytes": 26553594,
+    "files": 1,
+    "gib": 0.025
+   },
+   "durable/stage1_single_operator_budget/residual_width/init": {
+    "bytes": 26224816,
+    "files": 1,
+    "gib": 0.024
+   },
+   "stage1/phase_d2/d2_search_20261015_051722": {
+    "bytes": 26043743,
+    "files": 1,
+    "gib": 0.024
+   },
+   "stage2_h1pa/units/evidence": {
+    "bytes": 25173944,
+    "files": 6,
+    "gib": 0.023
+   },
+   "durable/stage3_sr/evidence/a_train_sr_a1_20261107_104149": {
+    "bytes": 23489262,
+    "files": 1,
+    "gib": 0.022
+   },
+   "durable/packed_full_search/research_a_packed_hybrid_full_search/evidence": {
+    "bytes": 21396795,
+    "files": 1,
+    "gib": 0.02
+   },
+   "durable/stage1_teacher_parent_init/A_teacher_parent/init": {
+    "bytes": 20979888,
+    "files": 1,
+    "gib": 0.02
+   },
+   "durable/stage1_reasoning_inheritance/913433664fce0fed/mapping": {
+    "bytes": 20979888,
+    "files": 1,
+    "gib": 0.02
+   },
+   "transfer/stage1_reasoning_inheritance/ri_diagnosis_20261113_193508": {
+    "bytes": 20968891,
+    "files": 1,
+    "gib": 0.02
+   },
+   "transfer/stage1_reasoning_inheritance/ri_diagnosis_20261113_180718": {
+    "bytes": 20906051,
+    "files": 1,
+    "gib": 0.019
+   },
+   "transfer/stage1_reasoning_inheritance/ri_diagnosis_20261113_161911": {
+    "bytes": 20812251,
+    "files": 1,
+    "gib": 0.019
+   },
+   "transfer/stage1_reasoning_inheritance/ri_diagnosis_20261113_130551": {
+    "bytes": 20563107,
+    "files": 1,
+    "gib": 0.019
+   },
+   "transfer/repo_*.bundle": {
+    "bytes": 20182061,
+    "files": 17,
+    "gib": 0.019
+   },
+   "durable/tool_generation_sessions/a_tool_generation_sr_20261105_153741": {
+    "bytes": 18221797,
+    "files": 1,
+    "gib": 0.017
+   },
+   "stage3_recovery_corpus_v2/ladder_weighted": {
+    "bytes": 14429712,
+    "files": 1,
+    "gib": 0.013
+   },
+   "stage3_recovery_corpus_v2/ladder_uniform": {
+    "bytes": 14388647,
+    "files": 1,
+    "gib": 0.013
+   },
+   "stage1/phase_d2/d2_screening_20261015_203346": {
+    "bytes": 11474699,
+    "files": 1,
+    "gib": 0.011
+   },
+   "stage3/s1_ffn_norm_v0/step_000660": {
+    "bytes": 11422650,
+    "files": 1,
+    "gib": 0.011
+   },
+   "stage0_calibration_volume/battery_20261018_092345/e1_r2960k_sa_pca_dev": {
+    "bytes": 10907266,
+    "files": 1,
+    "gib": 0.01
+   },
+   "durable/stage1_reasoning_inheritance/layer_merge/evidence": {
+    "bytes": 9521046,
+    "files": 1,
+    "gib": 0.009
+   },
+   "e7_streams_20260809/e7_control_kd": {
+    "bytes": 9016848,
+    "files": 1,
+    "gib": 0.008
+   },
+   "e7_streams_20260809/e7_fineweb_kd": {
+    "bytes": 9016848,
+    "files": 1,
+    "gib": 0.008
+   },
+   "e5_start/e5_arm_r_corpora.tar.gz": {
+    "bytes": 8687380,
+    "files": 2,
+    "gib": 0.008
+   },
+   "stage2_h1/generation/h1pat_20261024_115517": {
+    "bytes": 8592782,
+    "files": 1,
+    "gib": 0.008
+   },
+   "stage2_h1pa/packs/D4A_merged_final": {
+    "bytes": 8344933,
+    "files": 1,
+    "gib": 0.008
+   },
+   "stage2_h1pa/packs/D4A_merged_whole": {
+    "bytes": 8331713,
+    "files": 1,
+    "gib": 0.008
+   },
+   "transfer/stage3_corpus_transfer_20260730.tar.gz": {
+    "bytes": 7522410,
+    "files": 1,
+    "gib": 0.007
+   },
+   "stage2_h1/units/evidence": {
+    "bytes": 5471318,
+    "files": 4,
+    "gib": 0.005
+   },
+   "stage1/phase_d3/d3_probes_20261017_110022": {
+    "bytes": 4547800,
+    "files": 1,
+    "gib": 0.004
+   },
+   "e5_start/e5_arm_r.tar.gz": {
+    "bytes": 4461186,
+    "files": 1,
+    "gib": 0.004
+   },
+   "e5_start/e5_arm_c.tar.gz": {
+    "bytes": 4441823,
+    "files": 1,
+    "gib": 0.004
+   },
+   "stage1/phase_d2/d2_confirmation_20261016_105802": {
+    "bytes": 4338735,
+    "files": 1,
+    "gib": 0.004
+   },
+   "durable/tool_generation_sessions/a_tool_generation_sr_t2507_20261105_164515": {
+    "bytes": 4108091,
+    "files": 1,
+    "gib": 0.004
+   },
+   "durable/stage1_depth_merge/depth_merge/statistics": {
+    "bytes": 3837152,
+    "files": 1,
+    "gib": 0.004
+   },
+   "transfer/aad_e8a_*.bundle": {
+    "bytes": 2890756,
+    "files": 1,
+    "gib": 0.003
+   },
+   "stage2_h1pa/packs/D4A_fluid_final": {
+    "bytes": 2866563,
+    "files": 1,
+    "gib": 0.003
+   },
+   "stage2_h1pa/packs/D4A_fluid_whole": {
+    "bytes": 2715164,
+    "files": 1,
+    "gib": 0.003
+   },
+   "e7_streams_20260809/e7_fineweb_val": {
+    "bytes": 2621968,
+    "files": 1,
+    "gib": 0.002
+   },
+   "e2p1_20260803/rung_0860k_clean_median": {
+    "bytes": 1842403,
+    "files": 1,
+    "gib": 0.002
+   },
+   "durable/stage1_reasoning_inheritance/layer_merge/statistics": {
+    "bytes": 1722632,
+    "files": 1,
+    "gib": 0.002
+   },
+   "transfer/pilot_transfer_20260730.tar.gz": {
+    "bytes": 1652092,
+    "files": 1,
+    "gib": 0.002
+   },
+   "transfer/stage3_pilot_20260730.tar.gz": {
+    "bytes": 1259924,
+    "files": 1,
+    "gib": 0.001
+   },
+   "durable/stage1_depth_merge/depth_merge_split/statistics": {
+    "bytes": 1252992,
+    "files": 1,
+    "gib": 0.001
+   },
+   "transfer/stage1_depth_recurrence/dmr1_loop_train_20261130_195548": {
+    "bytes": 104585,
+    "files": 1,
+    "gib": 0.0
+   },
+   "durable/tool_generation_sessions/a_tool_generation_sr_20261105_162909": {
+    "bytes": 68400,
+    "files": 1,
+    "gib": 0.0
+   },
+   "transfer/stage1_depth_merge/dmr1_merge_train_20261127_201532": {
+    "bytes": 66510,
+    "files": 1,
+    "gib": 0.0
+   },
+   "transfer/stage1_teacher_parent/tpi_train_20261117_180111": {
+    "bytes": 26584,
+    "files": 1,
+    "gib": 0.0
+   }
+  },
+  "weight_objects": [
+   {
+    "name": "V2-M final (DMR1 variant 2, arm depth_loop_split, seed 20260726)",
+    "location": "relay",
+    "path": "durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/final/2cfa7bedb87afa3d/model.safetensors",
+    "bytes": 8822876448,
+    "gib": 8.217,
+    "sha256": "2cfa7bedb87afa3ddc7a7a455b1e797821302e142de43e7105115c0d7b990a46",
+    "kind": "trained final (fp32, 18 blocks)",
+    "record": "logs/stages/stage-1/depth_recurrence/runs/dmr1_loop_train_20261201_143710 (final.json, storage/finals_depth_loop_split.json); decisions logs/stages/stage-1/depth_recurrence/budget/decisions.md 2026-12-02",
+    "consumers": "no code/config reads the bytes (grep: only storage.INVENTORY_RULES names the prefix); its sealed eval sets are what R2-R4 read",
+    "protection": "maintainer keep: 'no new V2 final is deleted for space' (maintainer 2026-11-30; configs/stages/stage-1/depth_recurrence/design.json kept_for_v2; DMR1_REVIEW.md l.663); storage.INVENTORY_RULES KEEP",
+    "eligible_2_5": false,
+    "why": "experiment terminal (arm closed 2026-12-02) and evidence durable, but an explicit maintainer retention exists -> criterion 5 (explicitly retained) fails; needs a maintainer decision"
+   },
+   {
+    "name": "v1-new final (DMR1-M variant 1-new, arm depth_merge_split, seed 20260726)",
+    "location": "relay",
+    "path": "durable/stage1_depth_merge/depth_merge_split/depth_merge_split-s20260726/final/2ffba057748076a2/model.safetensors",
+    "bytes": 8822876448,
+    "gib": 8.217,
+    "sha256": "2ffba057748076a24ba78aa47e4ffdcca62b020983cf430688647a709488ce42",
+    "kind": "trained final (fp32, 18 blocks)",
+    "record": "logs/stages/stage-1/depth_merge/runs/dmr1_split_train_20261128_184258; configs/stages/stage-1/depth_merge/split_design.json phase_2_finals",
+    "consumers": "configs/stages/stage-1/depth_recurrence/design.json names its sha (v1-new control identity for R2/R4; the sealed sets are read, not the bytes)",
+    "protection": "maintainer 2026-11-29: 'keep v1-new's init, final and evaluation evidence; retire nothing for V2' (depth_merge/budget/decisions.md); split_design: 'kept ... for the maintainer's review ... not retired ahead of any later round's storage'",
+    "eligible_2_5": false,
+    "why": "explicitly retained for the maintainer's review -> criterion 5 fails"
+   },
+   {
+    "name": "V2-D final (DMR1 variant 2, arm depth_loop_kept, seed 20260726)",
+    "location": "relay",
+    "path": "durable/stage1_depth_recurrence/depth_loop_kept/depth_loop_kept-s20260726/final/b5d607104f4ae731/model.safetensors",
+    "bytes": 8015427400,
+    "gib": 7.465,
+    "sha256": "b5d607104f4ae731e8e099ad6e0740ae68417137e811b1b05fe0874b715102d5",
+    "kind": "trained final (fp32, 16 blocks)",
+    "record": "logs/stages/stage-1/depth_recurrence/runs/dmr1_loop_train_20261129_142639",
+    "consumers": "no code/config reads the bytes; its sealed sets feed R1/R3/R4",
+    "protection": "maintainer 2026-11-29: no new V2 final is deleted for space; INVENTORY_RULES KEEP",
+    "eligible_2_5": false,
+    "why": "explicit maintainer retention -> criterion 5 fails"
+   },
+   {
+    "name": "v1-new training-pre init (V2-M's base)",
+    "location": "relay",
+    "path": "durable/stage1_depth_merge/depth_merge_split/init/7542805090724169/init/model.safetensors",
+    "bytes": 4411449808,
+    "gib": 4.108,
+    "sha256": "1d556a8dba61d644ae5c266949a9c1b8cc8ab8c5139b8d7a370a8680a27e7d53",
+    "kind": "init (bf16, 18 blocks), ONLY copy",
+    "record": "logs/stages/stage-1/depth_merge/runs/dmr1_split_build_20261128_171251; configs/stages/stage-1/depth_recurrence/design.json (base)",
+    "consumers": "configs/stages/stage-1/depth_recurrence/design.json (V2-M base; V2-M COMPLETE, arm closed 2026-12-02); V3 deferred (not planned)",
+    "protection": "maintainer 2026-11-29 keep (v1-new's init; 'V2-M's base since 2026-11-29, its only copy (kept, maintainer 2026-11-29)')",
+    "eligible_2_5": false,
+    "why": "explicit maintainer retention; only copy; its declared consumer (V2-M) is now terminal, so this is a candidate for a maintainer decision, not the standing rule"
+   },
+   {
+    "name": "D's training-pre init (SOB1 depth_only; V2-D's base)",
+    "location": "relay",
+    "path": "durable/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6/init/model.safetensors",
+    "bytes": 4007724000,
+    "gib": 3.732,
+    "sha256": "76c8ca19f0d9a7df3669b80b9c80788d206a73d4ef8ffbc3150099a726336222",
+    "kind": "init (bf16, 16 blocks), ONLY copy (dev-box copy retired 2026-12-01)",
+    "record": "logs/stages/stage-1/single_operator_budget/runs/sob1_phase1_20261119_194259/evidence/depth_only/init_record.json",
+    "consumers": "named by sha in depth_margin_selection/design.json (arms.D.init_sha256, identity only: D is not retrained), depth_merge/design.json, split_design.json, depth_recurrence/design.json (base.kept_init), depth_init_tensor_digests.json; depth_merge/merge.py usage line",
+    "protection": "maintainer 2026-11-29 keep (INVENTORY_RULES: 'D's init, kept, maintainer 2026-11-29; its only copy'); registry never_delete: SOB1 inits 'kept until the next round's plan is fixed (maintainer, 2026-11-26), and their retirement is then decided by that plan's explicit consumers (AGENTS.md 2.5)'",
+    "eligible_2_5": false,
+    "why": "explicit maintainer retention + declared identity consumers in open/proposed designs"
+   },
+   {
+    "name": "permanent control preflight_ctl_r0860k_sa",
+    "location": "relay",
+    "path": "permanent_controls/preflight_ctl_r0860k_sa/model/model.safetensors",
+    "bytes": 2384234968,
+    "gib": 2.22,
+    "sha256": "573847a730c1a4997a2fa4554ac2fe45d72633b1d8f3234c6ca72aac2ec4468f",
+    "kind": "control, only copy",
+    "record": "logs/maintenance/inventories/relay_weight_dispositions_20261120.json",
+    "consumers": "configs/shared/pod/preflight/preflight_artifacts.json, recovery_continuation/continuation_artifacts.json, stage-0 battery_session.json, stage-2 h1pa.json, autoinit_continuation launcher (13 non-test files)",
+    "protection": "protected class 'control'; dispositions 2026-11-20 keep",
+    "eligible_2_5": false,
+    "why": "registered control (protected) with declared consumers"
+   },
+   {
+    "name": "permanent control preflight_ctl_r0860k_sb",
+    "location": "relay",
+    "path": "permanent_controls/preflight_ctl_r0860k_sb/model/model.safetensors",
+    "bytes": 2384234968,
+    "gib": 2.22,
+    "sha256": "4c6adcf8618716902d763c00a1e64db1d9a6fdcb77472d3f8a0fd5ff157a7629",
+    "kind": "control, only copy",
+    "record": "relay_weight_dispositions_20261120.json",
+    "consumers": "as sa",
+    "protection": "protected control",
+    "eligible_2_5": false,
+    "why": "registered control"
+   },
+   {
+    "name": "Stage-0 calvol finalist formal_v1/d4 1301deb7",
+    "location": "relay",
+    "path": "stage0_calvol/finalists/formal_v1/d4/1301deb71685aa1ca5c7b6cf2c491ac4/model.safetensors",
+    "bytes": 1192135096,
+    "gib": 1.11,
+    "sha256": "fc28e0dd916d14438163ce9b5bd3f335165dafdf0d61075c065e97caa86dcfe8",
+    "kind": "Stage-0 finalist checkpoint, only copy",
+    "record": "relay_weight_dispositions_20261120.json; logs/stages/stage-0/calibration_volume/runs/dose_d4_20261020_212310/evidence/d4/finalists/finalists_manifest.json",
+    "consumers": "configs/stages/stage-2/reasoning_data/h1pa.json, stage-1 projected_residual/d4_top1_selection.json, stage-0 probes_d4_session.json, h1pa_driver.py, igv_launch (proposed study)",
+    "protection": "dispositions keep: declared by a proposed study's launcher",
+    "eligible_2_5": false,
+    "why": "declared downstream consumers"
+   },
+   {
+    "name": "canonical 0.6B init qwen3_0p6b_init_v0/checkpoint",
+    "location": "relay (+ repo artifacts/ local copy)",
+    "path": "stage1/qwen3_0p6b_init_v0/checkpoint/model.safetensors",
+    "bytes": 1192135096,
+    "gib": 1.11,
+    "sha256": "86fbba78e8a2a32481ca77e5ac362ed1f17a39dbc30bcbc952cabd5df2633e54",
+    "kind": "canonical anchor",
+    "record": "checkpoint_registry.json (retention canonical)",
+    "consumers": "121 non-test files name the path (preflight driver, h1pa.json, e1 configs, ...)",
+    "protection": "protected class canonical",
+    "eligible_2_5": false,
+    "why": "anchor/canonical"
+   },
+   {
+    "name": "0.6B random_baseline",
+    "location": "relay only",
+    "path": "stage1/qwen3_0p6b_init_v0/random_baseline/model.safetensors",
+    "bytes": 1192135096,
+    "gib": 1.11,
+    "sha256": "0e2e2b28cfe5dc5b9cb014e3b317d0e7d1744249b3b39c49361df53bec6b8e91",
+    "kind": "random-init control, only copy",
+    "record": "relay_weight_dispositions_20261120.json ('whether it is a retained control is the maintainer's decision (listed, not retired)')",
+    "consumers": "configs/stages/stage-3/e1/*_rand.json, configs/stages/stage-1/qwen3_0p6b_from_4b_thinking*.json (17-21 files)",
+    "protection": "listed as keep pending a maintainer decision",
+    "eligible_2_5": false,
+    "why": "control status undecided by the maintainer; configs name it"
+   }
+  ],
+  "non_weight_groups": [
+   {
+    "name": "pod wheelhouses (cu128_cp312 62 files 3.820 GiB; vllm_cp312 107 files 3.595 GiB)",
+    "gib": 7.415,
+    "protection": "INVENTORY_RULES KEEP: every session installs from them (autoinit_preflight_setup.sh); not a checkpoint",
+    "eligible_2_5": false
+   },
+   {
+    "name": "transfer/aad_autoinit_*.bundle (23 files) + repo_*.bundle (10) + aad_e8a bundle (1)",
+    "gib": 1.236,
+    "note": "code bundles, not checkpoints (2.5 does not apply). 21 aad_autoinit bundles (1.178 GiB) prefix exactly one commit in `git rev-list --remotes` (local remote-tracking refs, not fetched): rebuildable under the maintainer's 2026-11-26 bundle rule (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); 8 of them (0.457 GiB) were pushed 2026-12-02 by the P1/V1-mix sessions and explain the headroom drop since the last plan. 13 others (51762aff, 778e2bcb, e8a, repo_2026072x/0801) match no pushed commit: KEPT by that rule (possible only copy). Applying the rule again is a maintainer call (it was a brief, not a standing clause)."
+   },
+   {
+    "name": "stage3_recovery_corpus_v2/* (4 files)",
+    "gib": 0.934,
+    "note": "data (candidates.jsonl 0.836 GiB; local hard-linked copy at artifacts/stages/stage-3/corpus_v2/candidates.jsonl); named by 20 non-test files (h1pa.json, run_env.sh, autoinit_science_inputs.py); not a checkpoint"
+   },
+   {
+    "name": "transfer/stage3_sr packs: A-MIX-6cat-sr 0.312 (KEEP: the training pack every depth training session stages), A2 0.244, A1 0.067, C1 0.059",
+    "gib": 0.682,
+    "note": "data; A2/A1/C1 have no literal path in code (may be built from names); unclassified"
+   },
+   {
+    "name": "everything else (evidence archives, small statistics/mappings, Stage-0/2/3 data)",
+    "gib": "~1.6",
+    "note": "small; see groups"
+   }
+  ],
+  "raw_listing": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/relay_raw.json"
+ },
+ "dev_box": {
+  "df": {
+   "filesystem": "/dev/nvme0n1p3 mounted on /",
+   "size": "197G",
+   "used": "155G",
+   "avail_bytes": 36686737408,
+   "avail_gib": 34.17,
+   "use_pct": 82,
+   "read_utc": "2026-12-03T10:2xZ"
+  },
+  "shared": "the filesystem is shared with directories outside this project (about 53 GiB at the read); free space moves without this project",
+  "aad_artifacts_du": {
+   "total_disk": "38G",
+   "stage1_single_operator_budget": "32G (ffn_attention-s20260726 7.6G, residual_width-s20260726 7.5G, depth_only-s20260726 7.5G, residual_width 3.8G, ffn_attention 3.8G, four run dirs 321-348M each, archives 29M; depth_only/ 36K = its init weights retired 2026-12-01; *-s20260801 24K each = finals retired)",
+   "stage1_teacher_parent_init": "3.2G (init 3.0G = init 1.11 + statistics 1.81 GiB; tpi_train run 261M)",
+   "research_a": "2.9G (scratch_evidence_20261110 2.8G: evidence, no file >200 MB)",
+   "phase_d1": "1.4G (d1_replay_002 1.2G = afd50c9 canonical init)",
+   "stage0_calvol": "782M",
+   "e5": "371M",
+   "stage1_depth_recurrence": "294M (V2-D run 150M, V2-M run 141M; evidence only)",
+   "stage3_sr": "266M",
+   "stage1_depth_merge": "258M (evidence only)",
+   "phase_d2": "250M",
+   "autoinit": "177M",
+   "stage1_depth_reasoning_importance": "26M",
+   "stage1_reasoning_inheritance": "24M (37M 913433664fce0fed)",
+   "stage1_layer_merge": "20K",
+   "other": "< 62M each"
+  },
+  "repo_artifacts_du": "17G under ~/AlphaAvatar-distill/artifacts (mostly Stage-2 tool-source data; weights: activation_stats 1.81 GiB, qwen3_0p6b_init_v0 1.11 GiB)",
+  "registry_local": "logs/maintenance/inventories/checkpoint_registry.json (2026-12-02T00:24Z): 85 units, 38.93 GiB; external_store 43 units 35.47 GiB; repo_artifacts 42 units 3.46 GiB",
+  "weight_objects": [
+   {
+    "name": "SOB1 ffn_attention seed-20260726 final",
+    "path": "~/aad-artifacts/stage1_single_operator_budget/ffn_attention-s20260726/final/589acf286481f495/model.safetensors",
+    "bytes": 8068316426,
+    "gib": 7.514,
+    "sha256": "589acf286481f495a587ac76ad8956af66a623d3134e029fb55bed12a8c8c16b",
+    "kind": "trained final fp32, only copy",
+    "consumers": "no code/config by sha or path (docs/logs only)",
+    "protection": "registry protected (reproducibility_required, never_delete: 'the three seed-20260726 finals here are their only copies ... the endpoints the report measured'); maintainer 2026-12-01 kept it ('FFN + attention, the strongest arm, may be a later starting point')",
+    "eligible_2_5": false,
+    "why": "explicitly retained (maintainer 2026-12-01); needs a maintainer decision"
+   },
+   {
+    "name": "SOB1 residual_width seed-20260726 final",
+    "path": "~/aad-artifacts/stage1_single_operator_budget/residual_width-s20260726/final/00b430fdcef27257/model.safetensors",
+    "bytes": 8045005042,
+    "gib": 7.492,
+    "sha256": "00b430fdcef27257e8b4b08f8c98794eb5f8dd8c60e51de1b84df12ba4e82263",
+    "kind": "trained final fp32, only copy",
+    "consumers": "no code/config by sha or path",
+    "protection": "registry protected, never_delete as above; maintainer 2026-12-01 kept it but named it 'next candidate' when the dev box needs space (logs/maintenance/decisions.md 2026-12-01 'Revisit when')",
+    "eligible_2_5": false,
+    "why": "explicitly retained; the maintainer's own next candidate -> ask first"
+   },
+   {
+    "name": "SOB1 depth_only seed-20260726 final = D (DMR1 and depth_margin_selection control)",
+    "path": "~/aad-artifacts/stage1_single_operator_budget/depth_only-s20260726/final/5635c33e6b414bd0/model.safetensors",
+    "bytes": 8015431885,
+    "gib": 7.465,
+    "sha256": "5635c33e6b414bd0bd361c450f132c41050e69c68cd948a734c2bfd27a86f80b",
+    "kind": "trained final fp32, only copy",
+    "consumers": "configs/stages/stage-1/depth_margin_selection/design.json arms.D.final_sha256 (registered control; analysis checks sha via depth_merge.analysis.control_problems, reads records not bytes); depth_merge/design.json, split_design.json, depth_recurrence/design.json",
+    "protection": "registry protected; maintainer 2026-12-01 kept as 'DMR1's registered control'",
+    "eligible_2_5": false,
+    "why": "registered control/anchor of the current experiment"
+   },
+   {
+    "name": "SOB1 ffn_attention init",
+    "path": "~/aad-artifacts/stage1_single_operator_budget/ffn_attention/init/4429c94994a5bd1f/init/model.safetensors",
+    "bytes": 4034180450,
+    "gib": 3.757,
+    "sha256": "1b8eaa4c85d9a0309e390d2b3169c1af00d286ad64ad4394f77089a27bd27d14",
+    "kind": "init bf16, only copy",
+    "consumers": "none in code/config by sha or path",
+    "protection": "registry protected; never_delete 'kept until the next round's plan is fixed (maintainer 2026-11-26) ... then decided by that plan's explicit consumers (2.5)'; maintainer 2026-12-01 explicitly kept 'SOB1's width and FFN + attention inits (only copies)'",
+    "eligible_2_5": false,
+    "why": "explicit retention 2026-12-01 overrides; once depth_margin_selection's plan is fixed and names no consumer, the 2026-11-26 condition points to 2.5 -- still confirm with the maintainer"
+   },
+   {
+    "name": "SOB1 residual_width init",
+    "path": "~/aad-artifacts/stage1_single_operator_budget/residual_width/init/c853640b1ce2392c/init/model.safetensors",
+    "bytes": 4022524682,
+    "gib": 3.746,
+    "sha256": "599f86fe6c77339aaf09062ee29264c2769b90f0029beed33c774ed84bfd7ada",
+    "kind": "init bf16, only copy",
+    "consumers": "none in code/config",
+    "protection": "as ffn_attention init",
+    "eligible_2_5": false,
+    "why": "as ffn_attention init"
+   },
+   {
+    "name": "TPI1 teacher residual statistics",
+    "path": "~/aad-artifacts/stage1_teacher_parent_init/init/statistics/01e63327e3d02b2f/teacher_residual_statistics.safetensors",
+    "bytes": 1947442680,
+    "gib": 1.814,
+    "sha256": "e4145e38450de26e3c5ae203434fce3d754dd4182f2b10d63e3420dbdee113eb",
+    "kind": "tensor file, only copy",
+    "consumers": "configs/stages/stage-1/single_operator_budget/design.json, selection.json (recorded input)",
+    "protection": "registry protected; maintainer 2026-12-01 kept",
+    "eligible_2_5": false,
+    "why": "only copy, explicitly kept; A baseline's input"
+   },
+   {
+    "name": "TPI1 A_teacher_parent init",
+    "path": "~/aad-artifacts/stage1_teacher_parent_init/init/init/01e63327e3d02b2f/init/model.safetensors",
+    "bytes": 1192136514,
+    "gib": 1.11,
+    "sha256": "9120eb2e7d49a3a7f7a6d6153712617787f714b43429e4242a1d0ccbbfc0d3ea",
+    "kind": "init bf16, only copy",
+    "consumers": "none in code by sha",
+    "protection": "registry protected; maintainer 2026-12-01 kept (TPI1's method is the default baseline)",
+    "eligible_2_5": false,
+    "why": "explicitly kept"
+   },
+   {
+    "name": "D1 finalist q2 afd50c9 (forward baseline's historical reference init)",
+    "path": "~/aad-artifacts/phase_d1/d1_replay_002/products/afd50c9ff0e3d20542bb5473ea745b55/model.safetensors",
+    "bytes": 1192136721,
+    "gib": 1.11,
+    "sha256": "ca2d7368e3adce3e167a4376dcab425902530e7a77106146d336d676d2370c5d",
+    "kind": "canonical",
+    "consumers": "configs/shared/baselines/initialization_forward_baseline_v1/v2/v3.json",
+    "protection": "canonical",
+    "eligible_2_5": false,
+    "why": "canonical anchor"
+   },
+   {
+    "name": "Stage-0 teacher activation_stats (repo artifacts/)",
+    "path": "~/AlphaAvatar-distill/artifacts/stages/stage-0/qwen3_4b_thinking_v1/activation_stats.safetensors",
+    "bytes": 1947442680,
+    "gib": 1.814,
+    "sha256": "aaeb2e4c1ec67e6f6dd21ca40eceb0c193a9da5b010e8d12fcd5d24376cc47c1",
+    "kind": "tensor cache",
+    "consumers": "configs/stages/stage-1/calibration/profiles.json, e8 stage_e8_inputs.py; reconstruction recipe of tombstoned inits",
+    "protection": "protected (living recovery path)",
+    "eligible_2_5": false,
+    "why": "living recovery path"
+   },
+   {
+    "name": "canonical 0.6B init local copy (repo artifacts/)",
+    "path": "~/AlphaAvatar-distill/artifacts/stages/stage-1/qwen3_0p6b_init_v0/checkpoint/model.safetensors",
+    "bytes": 1203564112,
+    "gib": 1.121,
+    "sha256": "86fbba78e8a2a32481ca77e5ac362ed1f17a39dbc30bcbc952cabd5df2633e54",
+    "kind": "canonical (relay has the same sha)",
+    "consumers": "36 files by sha",
+    "protection": "canonical",
+    "eligible_2_5": false,
+    "why": "canonical"
+   }
+  ]
+ },
+ "clause_2_5_criteria_applied": [
+  "its experiment or unit is terminal;",
+  "valid measurement/evaluation evidence is durable;",
+  "artifact, config and input hashes are preserved;",
+  "no active or declared downstream consumer requires the bytes;",
+  "it is not the live incumbent, a release artifact, or another explicitly retained anchor.",
+  "plus: a real consumer audit before deletion (launchers that declare the prefix, setups that fetch it, registries that protect it, code that reads it); tombstone after; never an artifact with an unresolved consumer"
+ ],
+ "eligibility_summary": "No weight object on either store meets 2.5's standing rule today: every one is protected by the registry and/or an explicit maintainer keep (2026-11-26, 2026-11-29, 2026-11-30, 2026-12-01). Freeing any of them is a maintainer decision. Weakest-held (terminal experiment, zero code consumers, only an explicit keep): relay -- v1-new init 4.108, v1-new final 8.217, V2-D final 7.465, V2-M final 8.217; dev box -- SOB1 width final 7.492 (maintainer's named 'next candidate'), SOB1 FFN+attention final 7.514, SOB1 width/FFN inits 3.746/3.757. Non-checkpoint: 21 rebuildable repo bundles 1.178 GiB (2026-11-26 bundle rule).",
+ "experiment_sizes_and_need": {
+  "source": "logs/stages/stage-1/single_operator_budget/plans/structures.json :: arms.depth_only.checkpoint_bytes (rule 'derived: 2P / 4P / 4P + 8T'); used by scripts/stages/stage-1/depth_merge/session.py::checkpoint_bytes(arm=None)",
+  "init_bf16": 4007703552,
+  "init_bf16_gib": 3.732,
+  "init_real_file_bytes_D": 4007724000,
+  "save_point": 20934572032,
+  "save_point_gib": 19.497,
+  "final_fp32": 8015407104,
+  "final_fp32_gib": 7.465,
+  "final_real_file_bytes_V2D": 8015427400,
+  "rotation": "single_operator_budget/launch.py::rotation_need(plan, state, sizes): for each unit not finished, for k in range(save_every, total_steps, save_every) [1104..8832, 8 save points for D's unit: save_every 1104, total_steps 9701]: +save_point (upload while the previous is held), then -save_point per earlier one; then +final while the last save point is held, then -save_point; need = peak of the running net",
+  "session_need": "depth_merge/session.py::training_relay_need(arm, plan, state, sizes) = max(rotation_peak, rotation_end + closeout_archive_bytes_bound) + relay_margin_gib*2^30",
+  "first_run_one_16_block_arm": {
+   "state": {},
+   "rotation_peak_bytes": 41869144064,
+   "rotation_peak_gib": 38.99,
+   "rotation_end_bytes": 8015407104,
+   "closeout_archive_bytes": 134217728,
+   "margin_bytes": 1073741824,
+   "need_bytes": 42942885888,
+   "need_gib": 39.99,
+   "formula": "2 x 20,934,572,032 (two save points held) + 1 GiB margin; end+archive (8.15e9) is below the peak",
+   "checked_by": "training_relay_need('depth_loop_kept', depth_recurrence plan, {}, SOB1 depth sizes) and the same on SOB1's depth_only-s20260726 unit alone: both 42,942,885,888 B",
+   "note": "depth_margin_selection/design.json storage registers no relay_margin_gib or closeout_archive_bytes_bound; the numbers use depth_recurrence's (1.0 GiB, 128 MiB), as REVIEW.md 8 does"
+  },
+  "against_live_headroom": {
+   "headroom_bytes": 39124467712,
+   "short_with_nothing_added_gib": 3.56,
+   "short_with_one_init_on_relay_gib": 7.29,
+   "short_with_both_inits_on_relay_gib": 11.02,
+   "second_session_extra_if_first_final_and_archive_stay_gib": 7.59,
+   "note": "REVIEW.md section 8's 'short by about 6.8 GiB' used 36.89 GiB; at the live 36.44 GiB it is about 7.29 GiB with one init on the relay"
+  },
+  "dev_box_side": {
+   "two_finals_gib": 14.93,
+   "two_inits_gib": 7.46,
+   "evidence_bound_gib": "1.5 per training session, 0.5 per build-type session (session.evidence_bound_gib default)",
+   "free_now_gib": 34.17
+  },
+  "plan_constraint": "depth_margin_selection/plan.py::init_problems refuses an init record whose `relay` copies are missing or unverified: each new init needs a verified durable copy recorded before its training plan can be derived (launch wiring not built yet)"
+ },
+ "commands": [
+  "PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python scripts/stages/stage-1/depth_merge/storage.py --variant 2   # storage.live(): would_accept bisection (0..128 GiB to 16 MiB) and storage.inventory(); prints, writes only with --write",
+  "HfApi(token).list_lfs_files(shared.deployment.MAIN_RELAY)   # every LFS object and its size",
+  "df -B1 /home/ecs-user; du -sh ~/aad-artifacts/* ~/aad-artifacts/stage1_*/*"
+ ],
+ "recorded_by": "a read-only inventory run during the second preparation round (nothing deleted, moved or uploaded)"
+}

@@ -2930,6 +2930,30 @@ ROUNDS: tuple[tuple[str, str, dict[str, str]], ...] = (
             "with the update; optional activation checkpointing). tests/initialization/test_response_margin.py (CPU, "
             "float64 and bf16).",
      }),
+    ("948d4e6ce5afd37d886c578a8143752b83c65882",
+     "depth_margin_selection repair round (2026-12-03, review of 948d4e6c, $0): every response branch is an ordinary "
+     "causal forward of row[:start] + branch, its prefix's keys and values reused from the row (the tree mask retired)",
+     {
+        "src/aadistill/initialization/specs/arch.py":
+            "`ArchitectureAdapter.final_hidden_states` gains an optional keyword `past_key_values` (default None: the "
+            "call is the one it made before): an external key/value store every attention layer calls as "
+            "update(k, v, layer_idx); with a store the given 4D mask is applied as given, never derived from it.",
+        "src/aadistill/initialization/adapters/qwen3.py":
+            "Qwen3's `final_hidden_states` with a `past_key_values` store passes the mask as the per-layer-type "
+            "mapping `Qwen3Model` accepts ({'full_attention': mask}), the store and explicit position ids; it refuses "
+            "sliding-window layers and missing position ids. Without a store the call is unchanged. ON THE HISTORICAL "
+            "SURFACE: the 7027a8f4 validation does not cover this path; CPU tests prove it equal to separate forwards, "
+            "and it is unvalidated on CUDA until the formal selection session.",
+        "src/aadistill/initialization/statistics/response_margin.py":
+            "REWRITTEN: the tree mask (`branched_row`, `model_mask`) is removed. `RowKV` records each attention layer's "
+            "keys and values in the row's forward (frozen after it, so a checkpoint recompute does not re-record), "
+            "`BranchKV` prepends the first `start` of them to a branch's own; `causal_mask` is the standard causal mask "
+            "offset by `start` (SDPA keep-mask / eager bias); `row_forward` / `branch_forward`; `check_layout` refuses "
+            "a target outside its sequence, a branch past `max_length`, a position counted twice; "
+            "`response_logprob_sums(row_ids, branches, responses, ..., forward=)` reads a branch's first token from the "
+            "row's state at start-1. Values and gate gradients equal separate plain forwards (with and without "
+            "activation checkpointing, inside a bypass): tests/initialization/test_response_margin.py (CPU, float64).",
+     }),
 )
 
 
