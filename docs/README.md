@@ -6,6 +6,7 @@ describes; this page only says where to look.
 
 | you want | go to |
 | --- | --- |
+| the agent contract: every clause (P1-P19, 2.x, 3.x, 4.x), one file each | [`agents/`](agents/), indexed by the root [`AGENTS.md`](../AGENTS.md) |
 | stage/experiment/family technical references | `docs/stages/stage-<n>/` — e.g. the Stage-1 autoinit program's [`AUTOINIT_REFERENCE.md`](stages/stage-1/AUTOINIT_REFERENCE.md), [`OPERATOR_PROMOTION_CYCLE.md`](stages/stage-1/OPERATOR_PROMOTION_CYCLE.md), [`POST_PHASE_B_GENERALIZATION.md`](stages/stage-1/POST_PHASE_B_GENERALIZATION.md), and the historical handoff under [`stages/stage-1/archive/`](stages/stage-1/archive/) |
 | shared framework design: provider/session machinery, pod scripts | [`shared/SESSION_ARCHITECTURE.md`](shared/SESSION_ARCHITECTURE.md), [`shared/POD_SCRIPTS.md`](shared/POD_SCRIPTS.md) |
 | what every reported metric is: benchmark-defined metrics vs internal ones, each with its numerator and denominator | [`shared/METRIC_CONTRACT.md`](shared/METRIC_CONTRACT.md) |
