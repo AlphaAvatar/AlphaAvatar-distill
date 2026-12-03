@@ -2885,6 +2885,21 @@ ROUNDS: tuple[tuple[str, str, dict[str, str]], ...] = (
             "Without the threshold every group is a span. No caller of the existing functions changes. "
             "tests/initialization/test_layer_merge.py.",
      }),
+    ("62fb54f8c3bbb58703e77bbc4a0cb416adea280b",
+     "DMR1 V2-D and V2-M execution repairs (f82aa922 2026-11-29, 7b2da54e/413e4b22 2026-12-01/02; declared late, "
+     "2026-12-03, by the next round that ran this check)",
+     {
+        "src/aadistill/training/train.py":
+            "EXECUTION-ONLY gradient host offload (`AADISTILL_GRAD_HOST_OFFLOAD=1`, `GradHostOffload`): a step's "
+            "earlier micro-batches' accumulated gradients wait in host memory during a later micro-batch and are added "
+            "back after its backward (g_i + G for G + g_i). Unset or 0: as before. Never in the config or its hash; "
+            "logged in `execution_options`. CPU-checked bit for bit (tests/training/test_train.py); no CUDA bitwise "
+            "claim. Used by DMR1 V2-M only.",
+        "src/aadistill/training/lineage.py":
+            "`effective_config(model_dir)` registers the custom model families (`register_custom_model_families`, "
+            "idempotent) before `AutoConfig.from_pretrained`, so a custom family's config (the recurrent-depth student) "
+            "reads as the trainer loads it. For a stock family the returned config is unchanged.",
+     }),
     ("e59f0f0461ea6e587da4e9e30c7a8327ee1a6d7b",
      "P1 depth reasoning importance (2026-12-02): a first-order estimate of one block's removal against its real "
      "bypass (declared late, with the next round: P1's own round did not add it)",
