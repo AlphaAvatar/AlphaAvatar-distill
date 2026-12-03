@@ -1,4 +1,227 @@
-# depth_margin_selection: data review (READY_FOR_DATA_REVIEW, 2026-12-04, round 6)
+# depth_margin_selection: data review (READY_FOR_DATA_REVIEW, 2026-12-04, round 7)
+
+Stage 1, branch `research/reasoning-inheritance`, not merged. The maintainer's seventh-round brief changed the pairing
+rule: a turn that cannot get a fully correct response may pair two responses that are both not correct, ordered by
+task evidence (preferred / dispreferred).
+
+This round spent **$0**: no paid resource, no new generation, and both generation kinds stay closed. No selection,
+initialization, training or evaluation was started.
+
+**Status:**
+- All 558 turns now have an accepted pair under the **PROPOSED** contract v2.
+- That is complete only under a proposed rule: the contract, the preference rule and the 32 preference pairs await
+  your review. Nothing is frozen or approved.
+
+## R7.1 The rule (dms_pref@v1, `scripts/stages/stage-1/depth_margin_selection/preference.py`)
+
+- **Two notions, kept apart.** Each response keeps its **absolute verdict** (correct / wrong / unverifiable, from the
+  verifiers and the recorded readings). Each turn carries a **pair block**: rule version, type, relation (strict /
+  tie / incomparable), basis, aspect, evidence, and both responses' sources, sha256 and absolute verdicts.
+- **The 526 earlier pairs** are `correct_vs_wrong`: their absolute verdicts are the evidence. Their tokens are
+  byte-identical to round 6, and none was relabelled.
+- **Preference pairs** are allowed only where no correct pair exists.
+  - The preferred response is never relabelled correct, and the dispreferred is never correct.
+  - A tie or an incomparable reading builds nothing.
+  - Unverifiable tool positives pair only through a strict reading that keeps them unverifiable;
+    `unverified_tool_positives` stays closed.
+- **What decides an order:** task evidence only -- a fact the prompt or passage gives, a verifiable step, a tool
+  record. Never style, length, a teacher probability, closeness of a wrong number to the reference, or "a decline
+  beats an attempt". The readings were written before any layer is ranked, and are bound by sha256 in the candidate
+  manifest.
+- **The metric** is now the **response preference margin**: J(S) = Σ_i w_i [s(y_pref|x_i) − s(y_disp|x_i)]. It is
+  reported by pair type and is no longer a correct-answer margin.
+  - Unchanged: the score, its scored positions, the merging of repeated positions, the truncation and EOS rules,
+    the weights and both algorithms (signed gradient; real margin).
+  - Nothing added: no DPO loss, KL mixture or preference-strength weight.
+  - Both arms read the same frozen pair file.
+  - Reporting: the selection driver writes the margin by pair type (correct_vs_wrong, wrong_vs_wrong,
+    unverifiable_vs_wrong, unverifiable_vs_unverifiable; the groups add up to J). It does this at the full set and
+    at each search's kept set. The cost is three extra forward passes over the 79 packed sequences, inside the
+    registered contingency. These numbers are reported, never searched.
+
+## R7.2 The 32 remaining turns, one by one
+
+**Natural outputs first.** For each turn, the original response and every sealed sample of the same teacher were
+examined:
+- 24 turns had 16 to 48 samples; squad_v2-001864 has its 16 round-1 samples.
+- Seven tool turns have only their original.
+- Natural pairs give **no evidence-based order**: the samples repeat the same wrong answer or the same kind of
+  decline. Where they differ (different wrong grids or numbers), ranking them would mean closeness to the reference.
+- One sample of tc1-2343 is accurate but omits requested days. That trades accuracy against completeness, so it is
+  incomparable and not used.
+
+**So every pair uses the edit route the brief allows:**
+- The **preferred** response is the teacher's own: the original, or for hotpot-000113, -000348 and squad_v2-001864 a
+  sealed sample of the same answer that also states a checkable fact.
+- The **dispreferred** response is the same text with **one** task-given fact, verifiable step or tool value made
+  false, and nothing else changed. It is an edited derived response, not a teacher generation.
+- **The order holds on that one claim.** The rest is shared, including the shared wrong answer or decline.
+
+**Overrides.** Four dispreferred QA texts keep the reference's words in a claim that is not their answer:
+hotpot-000598 ("Product Red"), squad_v2-013250 ("sharing"), squad_v2-014027 ("pen-like") and squad_v2-014258
+("1970s"). Each decides by a reading bound to the edited response's sha256.
+
+| turn (item, mode, tool turn) | kind | preferred (absolute) | dispreferred edit (absolute) | the order holds on |
+| --- | --- | --- | --- | --- |
+| 3d5a94cd89623f43abce H-N | fluid non-thinking | original (wrong) | `0 0 0 5 3` → `0 0 0 5 4` (wrong) | its restatement of the test input |
+| 48472a14fcf4838c8f9c H-N | fluid non-thinking | original (wrong) | `` `siwo` means **TURN** `` → `` `siwo` means **SWIM** `` (wrong) | its statement of the vocabulary |
+| 7371b6a26bd4040082cb H-N | fluid non-thinking | original (wrong) | `mecgp → cegmp` → `mecgp → cegpm` (wrong) | its restatement of example 1 |
+| 7b5b3b8cb7e72d10a26e H-N | fluid non-thinking | original (wrong) | `"kebi" means **WALK**` → `"kebi" means **LOOK**` (wrong) | its statement of the vocabulary |
+| 7c3531eac13c87257c0d H-N | fluid non-thinking | original (wrong) | `in the third and fifth columns` → `in the second and fourth columns` (wrong) | its observation of example 1 |
+| be6d5e288d201e6900b7 H-N | fluid non-thinking | original (wrong) | `` `rasi` means **JUMP** `` → `` `rasi` means **SWIM** `` (wrong) | its statement of the vocabulary |
+| gsm8k-002195 H-N | math non-thinking | original (wrong) | `800` → `900` (wrong) | its computation 10 x 80 |
+| hotpot-000113 H-N | qa non-thinking | sealed sample bed17603 (wrong) | `1706` → `1806` (wrong) | its account of the island's ownership |
+| hotpot-000165 H-N | qa non-thinking | original (unverifiable) | `Deaflympics` → `Paralympics` (wrong) | the event it names |
+| hotpot-000348 H-N | qa non-thinking | sealed sample df05fc2e (wrong) | `(1972)` → `(1992)` (wrong) | the date it gives |
+| hotpot-000598 H-N | qa non-thinking | original (wrong) | `eight African countries` → `eighteen African countries` (wrong) | its restatement of the brand's scope |
+| hotpot-001079 H-N | qa non-thinking | original (wrong) | `second film adaptation` → `fourth film adaptation` (wrong) | its description of The Jungle Book (1994) |
+| hotpot-001117 H-N | qa non-thinking | original (unverifiable) | `mistress of Tony Soprano` → `mistress of Paulie Gualtieri` (unverifiable) | who the character is |
+| squad_v2-000036 H-N | qa non-thinking | original (unverifiable) | `after leaving Destiny's Child` → `after leaving the Supremes` (unverifiable) | which group it says she left |
+| squad_v2-001382 H-N | qa non-thinking | original (wrong) | `piano technique` → `violin technique` (wrong) | the instrument it names |
+| squad_v2-001864 H-N | qa non-thinking | sealed sample 70d1effd (unverifiable) | `BMW` → `Ford` (unverifiable) | which company it says released the interface |
+| squad_v2-009219 H-N | qa non-thinking | original (wrong) | `which was a European war` → `which was an Asian war` (wrong) | where it places the war |
+| squad_v2-009978 H-N | qa non-thinking | original (unverifiable) | `using light fixtures` → `using candles` (unverifiable) | what it says the context uses |
+| squad_v2-013250 H-N | qa non-thinking | original (unverifiable) | `"gift economy."` → `"market economy."` (unverifiable) | how it says the societies are described |
+| squad_v2-014027 H-N | qa non-thinking | original (unverifiable) | `on smoked glass` → `on paper tape` (unverifiable) | what it says the machine draws on |
+| squad_v2-014258 H-N | qa non-thinking | original (wrong) | `all but a handful of pubs had closed` → `only a handful of pubs had closed` (wrong) | its restatement of the passage |
+| squad_v2-015367 H-N | qa non-thinking | original (unverifiable) | `190 per month` → `290 per month` (unverifiable) | the gold+ price it cites |
+| tc1-0a921a1ce33e99f1e839 H-N t2 | tool non-thinking | original (unverifiable) | `short-lived or temporary` → `long-lived or permanent` (wrong) | its gloss of the looked-up definition |
+| tc1-0a921a1ce33e99f1e839 H-T t2 | tool thinking | original (unverifiable) | `**short-lived, fleeting, or lasting for a ver…` → `**long-lived, enduring, or lasting for a very…` (wrong) | its definition row in the table |
+| tc1-2343b0838df4acd722ad H-N t1 | tool non-thinking | original (wrong) | `**Precipitation:** 88% chance` → `**Precipitation:** 8% chance` (wrong) | tonight's precipitation |
+| tc1-31682db8e787f856b3a4 H-T t2 | tool thinking | original (unverifiable) | `single-file Python application` → `single-file PHP application` (wrong) | the language it names |
+| tc1-31682db8e787f856b3a4 H-T t3 | tool thinking | original (wrong) | `single-file Python server` → `single-file PHP server` (wrong) | the language it names |
+| tc1-36c2dc6681a4acaf6061 H-N t1 | tool non-thinking | original (unverifiable) | `Thursday, August 28` → `Wednesday, August 28` (wrong) | the day it gives for August 28 |
+| tc1-47fefe8196e3520ebac1 H-N t1 | tool non-thinking | original (wrong) | `High of 115` → `High of 105` (wrong) | today's high |
+| tc1-9c2537140d3b64929830 H-N t2 | tool non-thinking | original (unverifiable) | `by automating the coordination` → `by manually performing the coordination` (wrong) | how it says orchestration manages components |
+| tc1-9e75ada3b33450db781d H-T t1 | tool thinking | original (unverifiable) | `As a Basic member` → `As a Premium member` (wrong) | the member's tier |
+| tc1-e6f128e92f7625442c91 H-N t1 | tool non-thinking | original (wrong) | `**74` → `**84` (wrong) | the temperature it reports |
+
+The full evidence of each turn (the quoted prompt, passage or record) is in `generated_v7/preference_readings.json`.
+
+**Pair types of the 32:**
+
+| pair type | turns |
+| --- | ---: |
+| wrong_vs_wrong | 18 |
+| unverifiable_vs_wrong | 7 |
+| unverifiable_vs_unverifiable | 7 |
+
+No turn was left as a tie or incomparable.
+
+## R7.3 Coverage under the proposed contract v2
+
+| | pairs | turns | frozen weight |
+| --- | ---: | ---: | ---: |
+| correct_vs_wrong | 526 | 94.27% | 0.9693 |
+| preference pairs | 32 | 5.73% | 0.0307 |
+| **total** | **558** | **100%** | **1.0000** |
+
+| domain | mode | correct_vs_wrong | wrong_vs_wrong | unverifiable_vs_wrong | unverifiable_vs_unverifiable |
+| --- | --- | ---: | ---: | ---: | ---: |
+| abstract / analogical | non-thinking | 18 | 2 | 0 | 0 |
+| abstract / analogical | thinking | 6 | 0 | 0 | 0 |
+| compositional generalization | non-thinking | 40 | 3 | 0 | 0 |
+| compositional generalization | thinking | 10 | 0 | 0 | 0 |
+| inductive rule discovery | non-thinking | 22 | 1 | 0 | 0 |
+| inductive rule discovery | thinking | 9 | 0 | 0 | 0 |
+| task-contained deduction | non-thinking | 46 | 0 | 0 | 0 |
+| task-contained deduction | thinking | 11 | 0 | 0 | 0 |
+| supporting (math, code, QA, tool) | non-thinking | 318 | 11 | 4 | 7 |
+| supporting (math, code, QA, tool) | thinking | 46 | 1 | 3 | 0 |
+
+The 18 wrong_vs_wrong pairs break down as 6 fluid reasoning (2 abstract / analogical, 3 compositional generalization,
+1 inductive rule discovery), gsm8k-002195, 7 QA and 4 tool. The 7 unverifiable_vs_wrong pairs are 6 tool turns and
+hotpot-000165; the 7 unverifiable_vs_unverifiable pairs are QA declines. GSM8K and OpenMath now all pair: GSM8K 21 correct + 1
+preference; OpenMath 14 correct.
+
+## R7.4 Identity: unchanged
+
+| | check |
+| --- | --- |
+| calibration file | `c335032d…`: 532 examples, 558 turns; the original responses (start, length, sha256) |
+| packing | `f134fa8c…`; 79 sequences, 636 segments, 78 fragments, 644,493 non-padding tokens, 231,217 scored positions, 20,014 repeated |
+| weights | `6850895a…`, full-set and unrenormalised; no turn dropped or zero-weighted |
+| teacher lineage | no new generation; every preferred response is the same teacher's (original or sealed sample) |
+| Stage 3 | the training design differs from round 6 only in its pointer to the design's sha256: training data, recipe, seed and steps are unchanged; the pairs enter no Stage-3 data |
+| KL control | unchanged |
+
+The selection layout from the actual pairs is 569 branches and 62,248 branch tokens (longest 8,192; worst row 3,294
+branch tokens). The proposal's estimate and the materialization now agree. The estimate had been replacing the
+three preferred samples with placeholder tokens of the original's length; that is fixed.
+
+## R7.5 Contract, candidate and code
+
+- **Contract.** `data_contract_v2.json` (PROPOSED; v1 kept as written) accepts:
+  - `correct_vs_wrong` pairs;
+  - strict `dms_pref@v1` pairs of the types wrong_vs_wrong, wrong_vs_unverifiable, unverifiable_vs_wrong and
+    unverifiable_vs_unverifiable, each with evidence;
+  - the mechanism `preference_edit` and the contrast `added_error`.
+
+  `contract.preference_ok`, `positive_ready` and `negative_ready` check the preference relation, not "preferred is
+  correct". The formal search identity binds this contract's sha256 and the frozen set (`driver.identity_terms`), so
+  no earlier identity carries over.
+- **Candidate.** `generated_v7/candidate/pairs.jsonl`, sha256 `9ce465c89c355fa180cfd2b33ebffce90003ba6d29ce0a5d9d92a76b0ca61794`.
+  It is not frozen: freezing writes it into `data_contract_v2.json` after your approval. Its manifest binds the
+  preference readings by sha256; `changes.json` lists the 32 changed turns.
+- **Code** (experiment layer only; nothing added to `src/aadistill`):
+  - `preference.py` (new);
+  - `assemble.py`: step 4, the pair block;
+  - `contract.py` v2;
+  - `freeze.py`: pair-type coverage;
+  - `proposal.py`: `--write-future`, and the layout estimate reads an existing preferred sample as it is;
+  - `pairs.py`: the override hash;
+  - `search.py` / `driver.py`: the margin by pair type (`MarginScorer.objective_by`; the selection report's
+    `response_preference_margin.json`, at the full set and at each search's kept set).
+- **Override hash fix.** An `auto_override` now requires `result_response_sha256`, and it must match; missing or
+  mismatched is refused. The committed records already carried matching hashes, so nothing was regenerated.
+- **Validation** (one consolidated pass, CPU, after all changes): experiment 56 passed, including the new tests:
+  - preference readiness under contract v2;
+  - building from the read responses only;
+  - the 32 real pairs as single edits;
+  - the override hash, missing or mismatched;
+  - the driver's pair-type groups;
+  - the margin by pair type against plain forwards.
+
+  Neighbouring suites: depth merge 43, depth recurrence 59, depth reasoning importance 26, architecture 300, docs
+  177, core initialization 1,428. The by-pair-type margin's GPU path is the same row scoring the search uses; it has
+  not run on a GPU.
+
+## R7.6 Budget and storage, from the actual pair layout (estimates)
+
+| session | expected | per-attempt hard cap | all attempts (ceiling) | closeout reserve |
+| --- | ---: | ---: | ---: | ---: |
+| `dms_select` (both searches 36 → 16, both inits) | $6.56 | $12.67 | $19.00 | $1.00 |
+| `dms_train` × 2 (one arm each) | $33.42 | $66.10 | $89.23 | $1.00 |
+| **future totals** | $39.98 | $78.77 | $108.23 | $2.00 |
+
+- The proposals are `plans/proposal_dms_select.json`, `proposal_dms_train.json` and the summary
+  `proposal_after_generation.json`. The granted and closed generation proposals are untouched.
+- **Search time and memory:** real search 3.92 h, gradient 0.98 h; memory 14.5 / 13.9 GiB. Training is D's measured
+  39.39 GiB peak.
+- **Evaluation** runs inside each training session (eval-set-1 in both modes), as registered.
+- **Funds:** project remaining $15.3183, balance $165.36. The future sessions need +$65.45 (hard caps and reserves)
+  or +$94.91 (ceilings and reserves) of project cap.
+- **Storage:** unchanged (the pairs change compute, not bytes). A training session needs 39.99 GiB against 36.20 GiB
+  of relay headroom (last read 2026-12-03 12:22Z). Option A (relocate, 1.13 GiB margin) or C (buy ≥ 14 GiB,
+  2.38 GiB margin).
+
+## R7.7 Decisions owed
+
+1. Contract v2 and the preference rule dms_pref@v1: the pair types, and the 32 readings (R7.2), including the four
+   bound overrides.
+2. Freezing the candidate as the formal pair set (only after 1).
+3. The selection grant ($12.67 per attempt, $19.00 all attempts, $1.00 reserve).
+4. The project cap (+$65.45 / +$94.91 for selection and training).
+5. Storage (option A or C) before the first training.
+6. Further sampling is **not needed**: every turn is covered without it. If wanted, the one candidate is
+   tc1-31682 H-T t3, which was never resampled (a new request, new sample indices). It would be priced from the real
+   session plan before any grant; round 6's whole session (784 requests) cost $0.3207, mostly the session's fixed
+   overhead. squad_v2-001864 needs none: it has its 16 round-1 samples (all declines), and its request ids and
+   sample indices are never to be repeated.
+
+---
+
+# Round 6 report (history; superseded by round 7 where they differ)
 
 Stage 1, branch `research/reasoning-inheritance`, not merged. The maintainer's sixth-round review of `9a911a62`
 granted `dms_resample` for the registered A+B list. Its terms: $1.56 per attempt, $2.34 over all attempts, and a
@@ -105,7 +328,7 @@ directly.
 | class | turns | weight | turns |
 | --- | ---: | ---: | --- |
 | no correct sample in round 3 | 24 | 0.0257 | fluid reasoning 3d5a94cd, 48472a14, 7371b6a2, 7b5b3b8c, 7c3531ea, be6d5e28 (48 samples each); gsm8k-002195 (48); QA hotpot-000113, -000165, -000348, -001117, squad_v2-000036, -001382, -009219 (48 each: consistent wrong answers or declines), hotpot-000598, -001079, squad_v2-009978, -013250, -014027, -014258, -015367 (16 each: the same wrong answer or a decline); tool tc1-2343 t1, tc1-47fe t1, tc1-e6f1 t1 (16 each: day mislabels, or incomplete) |
-| need a derived positive, never in a granted round | 2 | 0.0010 | squad_v2-001864 (16 round-1 samples, all declines); tc1-31682 H-T t3 (wrong this round, never resampled) |
+| need a derived positive, not in round 3's request list | 2 | 0.0010 | squad_v2-001864 (16 round-1 samples, all declines; **round-7 correction:** it was sampled in round 1, only not in round 3's resample list, so it is not "never generated" and its round-1 requests and sample indices are not repeated); tc1-31682 H-T t3 (wrong this round, never resampled) |
 | tool positive unverifiable | 6 | 0.0040 | R6.4 |
 
 For the 26 derived-positive turns, only new sampling could add a positive, and this grant's list is spent. More

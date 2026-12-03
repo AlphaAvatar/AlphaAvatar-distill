@@ -228,7 +228,15 @@ def coverage_report(rows: dict[str, dict], items: list[dict], accept: dict) -> d
             m["pending"] += int(n["status"] in ("needs_generation", "awaits_positive") or p["status"] == "needs_generation")
     table = {k: {**dict(sorted(v.items())), "weight": round(wt[k][0], 6), "ready_weight": round(wt[k][1], 6)}
              for k, v in sorted(by.items())}
+    types = collections.Counter()
+    types_by = collections.defaultdict(collections.Counter)
+    for it in items:
+        r = rows[it["item_id"]]
+        t = (r.get("pair") or {}).get("type") or "none"
+        types[t] += 1
+        types_by[f"{it['domain']}|{it['mode']}"][t] += 1
     return {"by_domain_subtype": table, "gsm8k_openmath": {k: dict(v) for k, v in sorted(math.items())},
+            "pair_types": dict(types), "pair_types_by_domain_mode": {k: dict(v) for k, v in sorted(types_by.items())},
             "contrast_of_built_negatives": dict(contrast), "total": C.coverage(rows, items, accept)["total"]}
 
 

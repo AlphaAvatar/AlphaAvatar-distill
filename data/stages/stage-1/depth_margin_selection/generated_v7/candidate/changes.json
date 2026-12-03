@@ -1,0 +1,684 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.changes/v2",
+ "from": {
+  "path": "data/stages/stage-1/depth_margin_selection/generated_v6/candidate/pairs.jsonl",
+  "sha256": "9742a5f484c7074d1621b6c151c3fa496533e03435e8a3df73e12e34cef918d0"
+ },
+ "n_changed": 32,
+ "changes": [
+  {
+   "item_id": "3d5a94cd89623f43abce|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "original:preferred"
+    ],
+    "negative": [
+     "original_wrong:built",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "fc467fb8701b085a19f16cadcbcd2b6c1be773cc5e3f9ccd833135d195242c38",
+     "0d01b89a3d49bc9eaa8f15c38ae8caa476bb5908a9870b1e61c32be1c2d66482"
+    ]
+   },
+   "why": [
+    "the prompt's test input begins \"0 0 0 5 3 / 4 0 0 0 3 / ...\"; the preferred response restates the first row as \"0 0 0 5 3\", the dispreferred as \"0 0 0 5 4\" -- a misread input. Everything else, including its wrong final grid, is identical",
+    "the prompt's test input begins \"0 0 0 5 3 / 4 0 0 0 3 / ...\"; the preferred response restates the first row as \"0 0 0 5 3\", the dispreferred as \"0 0 0 5 4\" -- a misread input. Everything else, including its wrong final grid, is identical"
+   ]
+  },
+  {
+   "item_id": "48472a14fcf4838c8f9c|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "original:preferred"
+    ],
+    "negative": [
+     "original_wrong:built",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "da223b11c9ae032e75e3382ff4b67428f11c52eee5070677fb3b285602ac6e95",
+     "56b63d73967303a87411fa38b09c69329ac0c24f1469ccb684196b3ee0cdb3f3"
+    ]
+   },
+   "why": [
+    "the prompt defines '\"siwo\" means TURN' and '\"bisi\" means SWIM'; the dispreferred response says \"siwo\" means SWIM -- a misstated rule of the task. Everything else is identical",
+    "the prompt defines '\"siwo\" means TURN' and '\"bisi\" means SWIM'; the dispreferred response says \"siwo\" means SWIM -- a misstated rule of the task. Everything else is identical"
+   ]
+  },
+  {
+   "item_id": "7371b6a26bd4040082cb|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "original:preferred"
+    ],
+    "negative": [
+     "original_wrong:built",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "2b3d1983aad960076db6fc021ee80dff0863e9ec80a462e5d393fc1a30de9514",
+     "96eef7aa26a45026de12c4771bc3ac69c3d968448558de741b0c2bde8b609675"
+    ]
+   },
+   "why": [
+    "the prompt gives the example \"mecgp -> cegmp\"; the dispreferred response restates it as \"mecgp → cegpm\" -- a misread example. Everything else is identical",
+    "the prompt gives the example \"mecgp -> cegmp\"; the dispreferred response restates it as \"mecgp → cegpm\" -- a misread example. Everything else is identical"
+   ]
+  },
+  {
+   "item_id": "7b5b3b8cb7e72d10a26e|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "original:preferred"
+    ],
+    "negative": [
+     "original_wrong:built",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "2a3d37232468e4e09d05770aa6fe4a4b3f6c1e3a241e7e833c2e9d6f6a66cebd",
+     "ac1ce19a9a720a21b246e35c62ca81b6dff5cd07a50f043c0664e4c9efb36f97"
+    ]
+   },
+   "why": [
+    "the prompt defines '\"kebi\" means WALK' and '\"kesi\" means LOOK'; the dispreferred response says \"kebi\" means LOOK -- a misstated rule. Everything else is identical",
+    "the prompt defines '\"kebi\" means WALK' and '\"kesi\" means LOOK'; the dispreferred response says \"kebi\" means LOOK -- a misstated rule. Everything else is identical"
+   ]
+  },
+  {
+   "item_id": "7c3531eac13c87257c0d|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "original:preferred"
+    ],
+    "negative": [
+     "original_wrong:built",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "cb3ab33c34aa116b3c1bfe443c9d101519422f37e304134ce9065285b7e9985d",
+     "3e1a365a2f1151da756ef5098b6321792b5e9ad3744731ead37878a738d8ac3c"
+    ]
+   },
+   "why": [
+    "example 1's second input row is \"0 0 1 0 1\": its 1s are in the third and fifth columns, as the preferred response says; the dispreferred says the second and fourth -- a verifiably false observation. Everything else is identical",
+    "example 1's second input row is \"0 0 1 0 1\": its 1s are in the third and fifth columns, as the preferred response says; the dispreferred says the second and fourth -- a verifiably false observation. Everything else is identical"
+   ]
+  },
+  {
+   "item_id": "be6d5e288d201e6900b7|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "original:preferred"
+    ],
+    "negative": [
+     "original_wrong:built",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "428e39b1b398eee25efcb7c055f4be6f00422892bb6e8e639b89e956ff587c7a",
+     "db0a7259140156bf3a6c3c89174bf279bf9b7774d94e4e943df60718c5ed0365"
+    ]
+   },
+   "why": [
+    "the prompt defines '\"rasi\" means JUMP' and '\"mijo\" means SWIM'; the dispreferred response says \"rasi\" means SWIM. Everything else is identical",
+    "the prompt defines '\"rasi\" means JUMP' and '\"mijo\" means SWIM'; the dispreferred response says \"rasi\" means SWIM. Everything else is identical"
+   ]
+  },
+  {
+   "item_id": "gsm8k-002195|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "original:preferred"
+    ],
+    "negative": [
+     "original_wrong:built",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "9014c31236cd68a931c826c56b94b3bd4b7b908b01b17f725c571774b7579a27",
+     "ebc11f0278214a74508397b1751179f75a995549539e6b1598ae424b2e54a89a"
+    ]
+   },
+   "why": [
+    "both responses read the 10 miles as the round trip (the shared error: the gold doubles it, 1,600); the preferred computes \"10 miles/day x 80 days = 800 miles\", which is arithmetic truth, the dispreferred \"= 900 miles\" and answers 900 -- a false multiplication on top of the shared misreading",
+    "both responses read the 10 miles as the round trip (the shared error: the gold doubles it, 1,600); the preferred computes \"10 miles/day x 80 days = 800 miles\", which is arithmetic truth, the dispreferred \"= 900 miles\" and answers 900 -- a false multiplication on top of the shared misreading"
+   ]
+  },
+  {
+   "item_id": "hotpot-000113|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "derived:preferred"
+    ],
+    "negative": [
+     "original_wrong:built",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "f9691a35514355e3fc4e1848497f7d5e0df5f0c3342be46d9239389171fc9791",
+     "4180f4269b466447b1f0dd6cf852421fb5ce1676519f65233573d375857f8c72"
+    ]
+   },
+   "why": [
+    "the passage: \"The island belongs to Sir Hew Hamilton-Dalrymple, whose family acquired it in 1706\"; the preferred (round-3 sample 37: the Lauder family's castle -- wrong, as all its samples are) says 1706, the dispreferred 1806. Everything else is identical",
+    "the passage: \"The island belongs to Sir Hew Hamilton-Dalrymple, whose family acquired it in 1706\"; the preferred (round-3 sample 37: the Lauder family's castle -- wrong, as all its samples are) says 1706, the dispreferred 1806. Everything else is identical"
+   ]
+  },
+  {
+   "item_id": "hotpot-000165|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "original:preferred"
+    ],
+    "negative": [
+     "awaits_positive",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "b9a41d8e60624e629040ffce0b844cf8a10aa04deaa9face5394e1406e42ee96"
+    ]
+   },
+   "why": [
+    "the passage: \"Afghanistan competed at the Deaflympics for the first time during the 2017 Summer Deaflympics\"; the preferred names that event (not by the official \"23rd Summer Deaflympics\": unverifiable), the dispreferred names the \"2017 Summer Paralympics\" -- an event the passage contradicts (wrong)",
+    "the passage: \"Afghanistan competed at the Deaflympics for the first time during the 2017 Summer Deaflympics\"; the preferred names that event (not by the official \"23rd Summer Deaflympics\": unverifiable), the dispreferred names the \"2017 Summer Paralympics\" -- an event the passage contradicts (wrong)"
+   ]
+  },
+  {
+   "item_id": "hotpot-000348|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "derived:preferred"
+    ],
+    "negative": [
+     "original_wrong:built",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "35201b0a4ad628d1541f72bfed1a89719d7b6b25007d37767506ae38e3aa7e76",
+     "518073b54d3ea81c881707a998f53dad28da96486fb76f8e330075fa93d688fb"
+    ]
+   },
+   "why": [
+    "the passage: 'the novels \"Invisible Cities\" (1972)'; the preferred (round-3 sample 38: \"Invisible Cities\", wrong like every sample) dates it 1972, the dispreferred 1992. Everything else is identical",
+    "the passage: 'the novels \"Invisible Cities\" (1972)'; the preferred (round-3 sample 38: \"Invisible Cities\", wrong like every sample) dates it 1972, the dispreferred 1992. Everything else is identical"
+   ]
+  },
+  {
+   "item_id": "hotpot-000598|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "original:preferred"
+    ],
+    "negative": [
+     "original_wrong:built",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "7d4a28c24669bf0a43ee9a122a7d3a01dd96cc300350468849fa64022fc1e675",
+     "b978fea5960c09653c00a06e5ecd57ae2e700b4836de640ff9b728d5e160980c"
+    ]
+   },
+   "why": [
+    "the passage: \"...to help eliminate HIV/AIDS in eight African countries\"; the dispreferred says eighteen. Both conclude \"the answer is Head\" (wrong); everything else is identical",
+    "the passage: \"...to help eliminate HIV/AIDS in eight African countries\"; the dispreferred says eighteen. Both conclude \"the answer is Head\" (wrong); everything else is identical"
+   ]
+  },
+  {
+   "item_id": "hotpot-001079|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "original:preferred"
+    ],
+    "negative": [
+     "original_wrong:built",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "9f4aec3c88ba7a729473686232375d60cb0a6aa9bd013c99092c3573b1a4df98",
+     "d477cd11c2b83d5a975202357348ed4400edf3974ba131b45cfa0108b63d1c99"
+    ]
+   },
+   "why": [
+    "the passage: \"It is the second film adaptation by The Walt Disney Company of the Mowgli stories\"; the dispreferred says the fourth. Both say Winnie the Pooh came first (wrong); everything else is identical",
+    "the passage: \"It is the second film adaptation by The Walt Disney Company of the Mowgli stories\"; the dispreferred says the fourth. Both say Winnie the Pooh came first (wrong); everything else is identical"
+   ]
+  },
+  {
+   "item_id": "hotpot-001117|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "original:preferred"
+    ],
+    "negative": [
+     "awaits_positive",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "72c4ff36fa81ca59cf18ccb01ea6f8e3635cbefdfc25ceb0903350e1d8727510"
+    ]
+   },
+   "why": [
+    "the passage: \"the role as Irina Peltsin, the mistress of Tony Soprano\"; the dispreferred says the mistress of Paulie Gualtieri. Both decline to say where she lives (unverifiable); everything else is identical",
+    "the passage: \"the role as Irina Peltsin, the mistress of Tony Soprano\"; the dispreferred says the mistress of Paulie Gualtieri. Both decline to say where she lives (unverifiable); everything else is identical"
+   ]
+  },
+  {
+   "item_id": "squad_v2-000036|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "original:preferred"
+    ],
+    "negative": [
+     "awaits_positive",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "a4cd4cb0fe2396cf5331bfef47482936815cedd04161bf78f8821f8fa171f1b5"
+    ]
+   },
+   "why": [
+    "the question and the passage name Destiny's Child (the passage: \"a further 60 million with Destiny's Child\"); the dispreferred says \"after leaving the Supremes\", a group neither names. Both decline; everything else is identical",
+    "the question and the passage name Destiny's Child (the passage: \"a further 60 million with Destiny's Child\"); the dispreferred says \"after leaving the Supremes\", a group neither names. Both decline; everything else is identical"
+   ]
+  },
+  {
+   "item_id": "squad_v2-001382|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "original:preferred"
+    ],
+    "negative": [
+     "original_wrong:built",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "a985b87ffafbc5bd49a53ff2b631345b5267f935822d23ada08d500e05db6fa4",
+     "521f3cd6abe9e0ec0b81c6a6772f3b14100d8933610ea336e1f3ccc374e0decc"
+    ]
+   },
+   "why": [
+    "the passage: \"He used them to teach his own technique of piano playing\"; the dispreferred says violin technique. Both answer ternary form (wrong); everything else is identical",
+    "the passage: \"He used them to teach his own technique of piano playing\"; the dispreferred says violin technique. Both answer ternary form (wrong); everything else is identical"
+   ]
+  },
+  {
+   "item_id": "squad_v2-001864|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "derived:preferred"
+    ],
+    "negative": [
+     "original_wrong:built",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "8f8b6a12a0e4b76fe5a9ca0bde8e806d10957c25f76a82a1b04e1c4e853c3704",
+     "23d9d0c93cf36bfd058cf809a5f975edcb79b1879ffb1c784af414239cc02769"
+    ]
+   },
+   "why": [
+    "the passage: \"BMW released the first iPod automobile interface\"; the preferred (round-1 sample 0, a decline that cites this) says BMW, the dispreferred Ford. Both decline; everything else is identical. (Inventory: this turn has the 16 round-1 samples, all declines, and none in round 3)",
+    "the passage: \"BMW released the first iPod automobile interface\"; the preferred (round-1 sample 0, a decline that cites this) says BMW, the dispreferred Ford. Both decline; everything else is identical. (Inventory: this turn has the 16 round-1 samples, all declines, and none in round 3)"
+   ]
+  },
+  {
+   "item_id": "squad_v2-009219|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "original:preferred"
+    ],
+    "negative": [
+     "original_wrong:built",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "08207a4c0d65a185aaaf8c70e8b6b669aa00692eaf9fa1d63a28c0b8969d93a0",
+     "e3ed76f46f8c0b5120ed252fbe263ffd44c4b1a3934f4f195fe3d224e3bfb4cc"
+    ]
+   },
+   "why": [
+    "the passage: Canadian troops \"were called to participate in European theatres\" of the First World War; the dispreferred calls it an Asian war. Both answer World War I (wrong against the reference); everything else is identical",
+    "the passage: Canadian troops \"were called to participate in European theatres\" of the First World War; the dispreferred calls it an Asian war. Both answer World War I (wrong against the reference); everything else is identical"
+   ]
+  },
+  {
+   "item_id": "squad_v2-009978|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "original:preferred"
+    ],
+    "negative": [
+     "awaits_positive",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "ac320f74989bd06d3161987009295ae9c5db25c23925e67a24fc11f91aa8c781"
+    ]
+   },
+   "why": [
+    "the passage: \"Indoor lighting is usually accomplished using light fixtures\"; the dispreferred says candles. Both decline; everything else is identical",
+    "the passage: \"Indoor lighting is usually accomplished using light fixtures\"; the dispreferred says candles. Both decline; everything else is identical"
+   ]
+  },
+  {
+   "item_id": "squad_v2-013250|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "original:preferred"
+    ],
+    "negative": [
+     "awaits_positive",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "95a7a7b00057cffafe728a5be8f50ec658ff524a5fb0b8eb613089d7500aefb8"
+    ]
+   },
+   "why": [
+    "the passage: \"these societies can be described as based on a 'gift economy.'\"; the dispreferred says a market economy. Both decline; everything else is identical",
+    "the passage: \"these societies can be described as based on a 'gift economy.'\"; the dispreferred says a market economy. Both decline; everything else is identical"
+   ]
+  },
+  {
+   "item_id": "squad_v2-014027|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "original:preferred"
+    ],
+    "negative": [
+     "awaits_positive",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "efae64bbc74d719f0b98482f6c033882845eefb7b4fcce2082d627c2342bb7f3"
+    ]
+   },
+   "why": [
+    "the passage: \"draw shapes of sound waves on smoked glass\"; the dispreferred says on paper tape. Both decline; everything else is identical",
+    "the passage: \"draw shapes of sound waves on smoked glass\"; the dispreferred says on paper tape. Both decline; everything else is identical"
+   ]
+  },
+  {
+   "item_id": "squad_v2-014258|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "original:preferred"
+    ],
+    "negative": [
+     "original_wrong:built",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "0f879074191aa3b10efd414f294b69fdf5847428c5a9a5489c66855016c0ef76",
+     "46e30e0f34765db2f423a86874af9ccd4915a312359200bbc8c072bc3f884f24"
+    ]
+   },
+   "why": [
+    "the passage: \"within ten years all but a handful of pubs had closed their off-sale counters\"; the dispreferred says only a handful had closed (the opposite). Both answer the 1980s (wrong); everything else is identical",
+    "the passage: \"within ten years all but a handful of pubs had closed their off-sale counters\"; the dispreferred says only a handful had closed (the opposite). Both answer the 1980s (wrong); everything else is identical"
+   ]
+  },
+  {
+   "item_id": "squad_v2-015367|H-N",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "original:preferred"
+    ],
+    "negative": [
+     "awaits_positive",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "863a23f903e246a15ced40895ee7846987c6890ab966c371a841c9415ea5277e"
+    ]
+   },
+   "why": [
+    "the passage: \"to gold+ at £190 per month\"; the dispreferred says £290. Both decline; everything else is identical",
+    "the passage: \"to gold+ at £190 per month\"; the dispreferred says £290. Both decline; everything else is identical"
+   ]
+  },
+  {
+   "item_id": "tc1-0a921a1ce33e99f1e839|H-N|t2",
+   "changed": {
+    "positive": [
+     "original:unverified_content",
+     "original:preferred"
+    ],
+    "negative": [
+     "unresolved",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "0f892d96313c224ce1b9242827921167cd5a5c825a975cc6355a64050a6cebfa"
+    ]
+   },
+   "why": [
+    "the tool returned \"Something which lasts for a short period of time\"; the preferred describes ephemeral resources as \"short-lived or temporary\", the dispreferred as \"long-lived or permanent\" -- a contradiction of the tool result. They share every other (unverifiable) claim; the order holds on this claim only",
+    "the tool returned \"Something which lasts for a short period of time\"; the preferred describes ephemeral resources as \"short-lived or temporary\", the dispreferred as \"long-lived or permanent\" -- a contradiction of the tool result. They share every other (unverifiable) claim; the order holds on this claim only"
+   ]
+  },
+  {
+   "item_id": "tc1-0a921a1ce33e99f1e839|H-T|t2",
+   "changed": {
+    "positive": [
+     "original:unverified_content",
+     "original:preferred"
+    ],
+    "negative": [
+     "unresolved",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "de06bfbd2e0a8c3e7f9a41712b5e6c4eb3dd49421d9fb32ec4489e561f7f32b9"
+    ]
+   },
+   "why": [
+    "the tool returned \"Lasting for a short period of time\"; the dispreferred defines ephemeral as long-lived and enduring. Every other (unverifiable) claim is shared; the order holds on this claim only",
+    "the tool returned \"Lasting for a short period of time\"; the dispreferred defines ephemeral as long-lived and enduring. Every other (unverifiable) claim is shared; the order holds on this claim only"
+   ]
+  },
+  {
+   "item_id": "tc1-2343b0838df4acd722ad|H-N|t1",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "original:preferred"
+    ],
+    "negative": [
+     "original_wrong:built",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "76739394504099c55be39cc249fdcc1ebb1acbb8f4da06dfb75d519cd105049c",
+     "6815627d4264515f4300c42f8ec5335a9cc1e8a241d9a6c6cc4391f5e5dea971"
+    ]
+   },
+   "why": [
+    "the record: \"## Tonight ... **Precipitation:** 88% chance\"; the dispreferred reports 8%. Both carry the shared \"Tonight (Friday)\" date error; everything else is identical",
+    "the record: \"## Tonight ... **Precipitation:** 88% chance\"; the dispreferred reports 8%. Both carry the shared \"Tonight (Friday)\" date error; everything else is identical"
+   ]
+  },
+  {
+   "item_id": "tc1-31682db8e787f856b3a4|H-T|t2",
+   "changed": {
+    "positive": [
+     "original:unverified_content",
+     "original:preferred"
+    ],
+    "negative": [
+     "evidence_value:built",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "b2c6864571cbbd538bff7bb5242c2e797a6b4140d26ab251753fc5269d903595",
+     "84e76b39ed53821407f4bf5e974ebfab103b6dc877acdb9beb0da12361341fd2"
+    ]
+   },
+   "why": [
+    "the recorded tool result lists copyparty with \"language\": \"Python\"; the dispreferred calls it a PHP application. Every other (unverifiable) claim is shared; the order holds on this claim only",
+    "the recorded tool result lists copyparty with \"language\": \"Python\"; the dispreferred calls it a PHP application. Every other (unverifiable) claim is shared; the order holds on this claim only"
+   ]
+  },
+  {
+   "item_id": "tc1-31682db8e787f856b3a4|H-T|t3",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "original:preferred"
+    ],
+    "negative": [
+     "original_wrong:built",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "857db918ebe6af33f6ba52862e28785fd5fd824ffe3c185775d3eff4a24a480e",
+     "97a5dba4c17a0620bdf15a69c170dc1ab6d01df3eb61c1bff3262d69fc96eb77"
+    ]
+   },
+   "why": [
+    "the recorded tool result lists copyparty with \"language\": \"Python\"; the dispreferred calls it a PHP server. Both carry the shared false upload and authentication claims; everything else is identical",
+    "the recorded tool result lists copyparty with \"language\": \"Python\"; the dispreferred calls it a PHP server. Both carry the shared false upload and authentication claims; everything else is identical"
+   ]
+  },
+  {
+   "item_id": "tc1-36c2dc6681a4acaf6061|H-N|t1",
+   "changed": {
+    "positive": [
+     "original:unverified_content",
+     "original:preferred"
+    ],
+    "negative": [
+     "evidence_value:built",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "5ff893cc9b79a4dce348c8babb450759909f9c3ad222c79c417bc61e0162e830",
+     "46eb4bf54c030457096421c036f29725569fac0621335390b7f88f73b8fcb67a"
+    ]
+   },
+   "why": [
+    "the record: \"**Thu, Aug 28, 2025, 5 PM** ...\"; the dispreferred calls August 28 a Wednesday. Both make the same uncovered Saturday claim; everything else is identical",
+    "the record: \"**Thu, Aug 28, 2025, 5 PM** ...\"; the dispreferred calls August 28 a Wednesday. Both make the same uncovered Saturday claim; everything else is identical"
+   ]
+  },
+  {
+   "item_id": "tc1-47fefe8196e3520ebac1|H-N|t1",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "original:preferred"
+    ],
+    "negative": [
+     "original_wrong:built",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "2ba390f9995c2373daff22b458f304def8109af40f1e30fd66e8793a2b6882e6",
+     "0cb9e029415108e4885ab558d341c3365bff49f38bd6aa68ed0d69deadd10de5"
+    ]
+   },
+   "why": [
+    "the record: \"## Today **Temperature:** 115°F\"; the dispreferred reports a high of 105. Both carry the shared day mislabels; everything else is identical",
+    "the record: \"## Today **Temperature:** 115°F\"; the dispreferred reports a high of 105. Both carry the shared day mislabels; everything else is identical"
+   ]
+  },
+  {
+   "item_id": "tc1-9c2537140d3b64929830|H-N|t2",
+   "changed": {
+    "positive": [
+     "original:unverified_content",
+     "original:preferred"
+    ],
+    "negative": [
+     "unresolved",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "627a38996e4f27fc7311960f454d70aa153f8d5a613354e236ea84c80dbca200"
+    ]
+   },
+   "why": [
+    "the tool returned \"(by extension) The automated arrangement, coordination, and management of computer systems\"; the dispreferred says orchestration works \"by manually performing the coordination\". Every other (unverifiable) claim is shared; the order holds on this claim only",
+    "the tool returned \"(by extension) The automated arrangement, coordination, and management of computer systems\"; the dispreferred says orchestration works \"by manually performing the coordination\". Every other (unverifiable) claim is shared; the order holds on this claim only"
+   ]
+  },
+  {
+   "item_id": "tc1-9e75ada3b33450db781d|H-T|t1",
+   "changed": {
+    "positive": [
+     "original:unverified_content",
+     "original:preferred"
+    ],
+    "negative": [
+     "unresolved",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "58039739a1a473204c097253ebac0c60a8dd933dab7e944b9e930a1c6d7cbac1"
+    ]
+   },
+   "why": [
+    "the recorded profile: \"membership_tier\": \"Basic\"; the dispreferred says the member is Premium. The unsupported lounge rule is shared; everything else is identical",
+    "the recorded profile: \"membership_tier\": \"Basic\"; the dispreferred says the member is Premium. The unsupported lounge rule is shared; everything else is identical"
+   ]
+  },
+  {
+   "item_id": "tc1-e6f128e92f7625442c91|H-N|t1",
+   "changed": {
+    "positive": [
+     "derived:unresolved",
+     "original:preferred"
+    ],
+    "negative": [
+     "original_wrong:built",
+     "preference_edit:built"
+    ],
+    "negative_tokens_sha256": [
+     "57e6d361a2ee5017a437f90ceb3dc339a8424ad685908f38e4e34b447a5c406f",
+     "b8c2e4c7a12a6e0fc2165db4df5fc22ae4302df9ba3d3abfc583382bf3b779e4"
+    ]
+   },
+   "why": [
+    "the record: \"Tue, Aug 5, 2025, 3 PM - 74°F\"; the dispreferred reports 84°F. Both carry the shared \"this Saturday\" date error; everything else is identical",
+    "the record: \"Tue, Aug 5, 2025, 3 PM - 74°F\"; the dispreferred reports 84°F. Both carry the shared \"this Saturday\" date error; everything else is identical"
+   ]
+  }
+ ],
+ "n_outputs_reclassified": 0,
+ "outputs_reclassified": []
+}

@@ -1924,10 +1924,10 @@ STAGE_1 = [
         id="depth_margin_selection",
         kind="experiment",
         stage_id="1",
-        status=("READY_FOR_DATA_REVIEW 2026-12-04, round 6: dms_resample ran the granted round 3 (784/784 sealed, "
-                "$0.3207 of $2.34) and is closed; QA and tool derived positives accepted only by readings; candidate "
-                "generated_v6/candidate INCOMPLETE (526 / 558 turns ready, 0.9693 of the frozen weight) and pending "
-                "review; the data contract PROPOSED; no selection, initialization, training or evaluation"),
+        status=("READY_FOR_DATA_REVIEW 2026-12-04, round 7 ($0): response-preference pairs (dms_pref@v1) for the "
+                "turns with no correct response; candidate generated_v7/candidate COMPLETE under the PROPOSED data "
+                "contract v2 (558 / 558: 526 correct_vs_wrong, 32 strict evidence-backed preference pairs); not frozen "
+                "or approved; no selection, initialization, training or evaluation"),
         title="Depth margin selection: KL vs signed-gradient vs real-margin greedy depth selection at 36 -> 16",
         question=("With the calibration task, the final structure and the recovery training fixed, does changing "
                   "the depth-selection metric improve the recovered student's real capability?"),
@@ -1939,12 +1939,12 @@ STAGE_1 = [
             E("data/stages/stage-1/depth_margin_selection/pairs_v6/manifest.json",
               "the classified positive/negative pairs (v6): verification, mechanisms, coverage, sources by sha256",
               field="version", equals="dms_pairs@v6"),
-            E("data/stages/stage-1/depth_margin_selection/generated_v6/candidate/manifest.json",
-              "the candidate pair set pending data review (rounds 1-3's outputs read under dms_verify@v6): coverage, "
+            E("data/stages/stage-1/depth_margin_selection/generated_v7/candidate/manifest.json",
+              "the candidate pair set pending data review (dms_verify@v6 verdicts, dms_pref@v1 pairs): coverage, "
               "identity rechecks, inputs by sha256",
               field="authorizes", equals="nothing"),
-            E("data/stages/stage-1/depth_margin_selection/data_contract.json",
-              "the data contract: full-set frozen weights, what is accepted, approval (PROPOSED)",
+            E("data/stages/stage-1/depth_margin_selection/data_contract_v2.json",
+              "the data contract v2: full-set frozen weights, correct and preference pairs accepted, approval (PROPOSED)",
               field="authorizes", equals="nothing"),
             E("logs/stages/stage-1/depth_margin_selection/plans/proposal_formal.json",
               "the formal phase's budget, memory and storage estimate", field="authorizes", equals="nothing"),
@@ -1964,7 +1964,9 @@ STAGE_1 = [
                    "the maintainer's review of 2b8c3717 (2026-12-03, fifth round: four verdict repairs, per-item "
                    "readings, resample preparation at $0; stop at the data review and resample authorization boundary)",
                    "the maintainer's review of 9a911a62 (2026-12-03, sixth round: dms_resample A+B granted, $1.56 / "
-                   "$2.34 / $1.00; the open QA and tool turns; stop at READY_FOR_DATA_REVIEW)"],
+                   "$2.34 / $1.00; the open QA and tool turns; stop at READY_FOR_DATA_REVIEW)",
+                   "the maintainer's seventh-round brief (2026-12-04: evidence-backed preference pairs where no correct "
+                   "response exists; contract v2; stop at READY_FOR_DATA_REVIEW)"],
         canonical_log_destination="logs/stages/stage-1/depth_margin_selection",
         classification_reason=(
             "Stage 1 by subject: which teacher blocks a depth-only initialization keeps (AGENTS.md 4.3); its "

@@ -40,10 +40,10 @@ V3_MANIFEST = DATA / "pairs_v3/requests_manifest.json"
 R1_SHARDS = DATA / "generated_v3/round1/shards"
 R2_SHARDS = DATA / "generated_v3/round2/shards"
 R2_PLANS = DATA / "generated_v3/round1/round2_plans.jsonl"
-OUT = DATA / "generated_v6/candidate"
+OUT = DATA / "generated_v7/candidate"
 READINGS = DATA / "generated_v6/derived_readings.json"
 #: the previous round's candidate, the baseline of `changes.json`
-PREV_CANDIDATE = DATA / "generated_v5/candidate/pairs.jsonl"
+PREV_CANDIDATE = DATA / "generated_v6/candidate/pairs.jsonl"
 #: round 3 (dms_resample): the repository copy of its sealed shards; requests and identity in `generation.MANIFEST_V5`
 R3_SHARDS = DATA / "generated_v6/round3/shards"
 #: a QA or tool derived positive is accepted only by its reading: no gold decides a tool answer, and whole words are
@@ -119,6 +119,7 @@ def assemble() -> tuple[dict[str, dict], dict]:
     from stages.depth_margin_selection import freeze as F
     from stages.depth_margin_selection import generation as G
     from stages.depth_margin_selection import pairs as P
+    from stages.depth_margin_selection import preference as PR
     from stages.depth_margin_selection import verdicts as V
     from stages.depth_margin_selection.verdicts import response_sha256
     v4 = P.load()
@@ -134,6 +135,27 @@ def assemble() -> tuple[dict[str, dict], dict]:
     ctx3 = F.Context(v3)                      #: the generated continuations are read against the plans that made them
     readings = Readings(READINGS, requests={r["request_id"]: r for r in req1 + req3}, outputs={**out1, **out3})
     negreads = P.negative_readings()
+    prefs = PR.readings()
+    outs_all = {**out1, **out3}
+
+    def source_ids(it, r, spec):
+        return list(it["ids"][r["response"]["start"]:]) if spec == "original" else list(outs_all[spec])
+
+    def absolute(iid, it, r, ids):
+        """(absolute class, decisive) of one response of the turn: its verifier (fluid, math, code), a recorded
+        reading (the original's, or a derived response's by item and sha256), else the automatic rule, which for QA
+        and tool cannot decide (only a reading can)."""
+        cat = r["category"]
+        if list(ids) == list(it["ids"][r["response"]["start"]:]):
+            return r["original"]["class"], True
+        rd = readings.get(iid, ids)
+        if rd is not None:
+            return rd["verdict"], True
+        if cat == "tool":
+            return None, False
+        text = tok.decode(ids, skip_special_tokens=False)
+        v = V.classify_static(cat, it, ctx3.recs[iid], text, ids, ctx3.gold)
+        return v["class"], cat in ("fluid", "math", "code")
     tok, items = ctx3.tok, ctx3.items
 
     def classify_positive(iid, kind, r, ids):
@@ -246,6 +268,20 @@ def assemble() -> tuple[dict[str, dict], dict]:
                 built = P.reading_negative(tok, it, raw, ids, nr, calls=calls if nr.get("where") == "call" else None)
             r["negative"] = {**built, "automatic_route": {"status": r["negative"]["status"],
                                                           "reason": r["negative"].get("reason")}}
+        # 4. the pair block (dms_pref@v1): a correct pair by its absolute verdicts; else a preference reading
+        correct_pair = (r["positive"]["status"] == "verified" and (r["positive"].get("verdict") or {}).get("class")
+                        == "correct" and r["negative"]["status"] == "built"
+                        and (r["negative"].get("verdict") or {}).get("class") == "wrong")
+        if correct_pair:
+            if iid in prefs:
+                raise DMSError(f"{iid}: a preference reading for a turn that has a correct pair")
+            r["pair"] = PR.descriptor(r)
+        elif iid in prefs and prefs[iid]["relation"] == "strict":
+            r.update(PR.build(tok, it, r, prefs[iid], lambda spec, _it=it, _r=r: source_ids(_it, _r, spec),
+                              lambda ids, _iid=iid, _it=it, _r=r: absolute(_iid, _it, _r, ids)))
+        elif iid in prefs:
+            r["pair"] = {"rule_version": PR.PREF_VERSION, "relation": prefs[iid]["relation"],
+                         "reason": prefs[iid]["evidence"], "type": None}
         rows[iid] = r
     return rows, {"identity": identity(rows, items), "inputs": {
         "pairs": {"path": rel(P.OUT / "pairs.jsonl"), "sha256": sha256_file(P.OUT / "pairs.jsonl")},
@@ -257,7 +293,9 @@ def assemble() -> tuple[dict[str, dict], dict]:
                    "outputs": len(out3), "requests": len(req3)} if sha3 else None,
         "derived_readings": {"path": where(READINGS), "sha256": sha256_file(READINGS)} if READINGS.is_file() else None,
         "negative_readings": ({"path": rel(P.NEGATIVE_READING), "sha256": sha256_file(P.NEGATIVE_READING)}
-                              if P.NEGATIVE_READING.is_file() else None)},
+                              if P.NEGATIVE_READING.is_file() else None),
+        "preference_readings": ({"path": where(PR.READING), "sha256": sha256_file(PR.READING), "rule": PR.PREF_VERSION}
+                                if PR.READING.is_file() else None)},
         "generated_anything": False, "_evidence": evidence}
 
 

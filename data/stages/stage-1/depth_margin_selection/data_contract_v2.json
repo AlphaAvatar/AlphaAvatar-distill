@@ -1,0 +1,59 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.data_contract/v2",
+ "status": "PROPOSED",
+ "approved_by": null,
+ "approved_utc": null,
+ "turns": 558,
+ "weights_sha256": "6850895aa136a485bf9c3581813be426996248e7feb813459f33806cd2f23028",
+ "weights_rule": "the KL's aggregation on the FULL original set: 1/5 per domain, equal over its sub-types (mode included), equal over each sub-type's turns; frozen, never renormalised",
+ "frozen": null,
+ "accept": {
+  "unverified_tool_positives": null,
+  "mechanisms": [
+   "original_wrong",
+   "answer_span",
+   "tool_argument",
+   "request_value",
+   "evidence_value",
+   "evidence_entity",
+   "injection_continuation",
+   "forced_call",
+   "after_derived_positive",
+   "terminal_edit",
+   "preference_edit"
+  ],
+  "contrasts": [
+   "process",
+   "answer_after_reasoning",
+   "terminal_answer",
+   "answer_substitution",
+   "tool_decision",
+   "evidence_report",
+   "unneeded_call",
+   "independent_responses",
+   "added_error"
+  ],
+  "preference": {
+   "rule_version": "dms_pref@v1",
+   "relations": [
+    "strict"
+   ],
+   "types": [
+    "correct_vs_wrong",
+    "wrong_vs_wrong",
+    "wrong_vs_unverifiable",
+    "unverifiable_vs_wrong",
+    "unverifiable_vs_unverifiable"
+   ],
+   "objective": "the RESPONSE PREFERENCE MARGIN: sum_i w_i [s(y_pref | x_i) - s(y_disp | x_i)], s the length-normalised log-probability over the registered scored positions"
+  },
+  "pending": "the maintainer's review: this v2 itself (the preference rule dms_pref@v1 and its pair types); unverified_tool_positives stays closed (the six unverifiable tool turns pair only through strict preference readings that keep them unverifiable)"
+ },
+ "rule": "every one of the original turns ready: a correct_vs_wrong pair, or (only where no correct pair exists) a strict, evidence-backed preference pair of an accepted type; the formal entry refuses anything else before loading the teacher; the formal search identity binds this contract's sha256",
+ "authorizes": "nothing",
+ "supersedes": {
+  "path": "data/stages/stage-1/depth_margin_selection/data_contract.json",
+  "schema": "aadistill.stage1.depth_margin_selection.data_contract/v1",
+  "why": "round 7 (maintainer brief 2026-12-04): a turn with no correct response may pair two responses ordered by evidence (dms_pref@v1); v1 required every positive correct and stays as written"
+ }
+}

@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-04 (UTC). depth_margin_selection (Stage 1) round 6 READY_FOR_DATA_REVIEW: `dms_resample` ran the granted round 3 (784/784 sealed, $0.3207 of $2.34) and is closed; the candidate pair set is INCOMPLETE (526 / 558 turns, 94.27% of turns, 96.93% of the frozen weight) and pending review (`docs/stages/stage-1/depth_margin_selection/DATA_REVIEW.md`, round 6); nothing running, nothing billing. Ledger: $15.32 left under the $1,210 cap, balance $165.36 (this session's billing rows not yet posted). Earlier: rounds 1-5 of the same preparation (`dms_generate` $0.7207, closed); `AGENTS.md` became an index over [`docs/agents/`](../../docs/agents/). P1 COMPLETE and waiting for review. Earlier: V2-M closeout, `logs/budget/` dissolved into each experiment's `budget/` (index [`budget.md`](../budget.md)), V1-mix selection completed.
+**Updated:** 2026-12-04 (UTC). depth_margin_selection (Stage 1) round 7 READY_FOR_DATA_REVIEW ($0): response-preference pairs admitted where no correct response exists; the candidate is COMPLETE under a PROPOSED contract v2 (558 / 558: 526 correct_vs_wrong, 32 strict preference pairs), not frozen or approved (`docs/stages/stage-1/depth_margin_selection/DATA_REVIEW.md`, round 7); nothing running, nothing billing. Ledger: $15.32 left under the $1,210 cap, balance $165.36. Earlier: rounds 1-6 (dms_generate $0.7207 and dms_resample $0.3207, both closed); `AGENTS.md` became an index over [`docs/agents/`](../../docs/agents/). P1 COMPLETE and waiting for review. Earlier: V2-M closeout, `logs/budget/` dissolved into each experiment's `budget/` (index [`budget.md`](../budget.md)), V1-mix selection completed.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,12 +9,11 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**DEPTH MARGIN SELECTION (STAGE 1, `depth_margin_selection`): ROUND 6 READY_FOR_DATA_REVIEW 2026-12-04 -- RESAMPLING DONE AND CLOSED; DATA INCOMPLETE -- NOTHING RUNNING; NOTHING BILLING.**
-- Report `docs/stages/stage-1/depth_margin_selection/DATA_REVIEW.md` (round 6 at the top). Candidate `data/stages/stage-1/depth_margin_selection/generated_v6/candidate/pairs.jsonl` (sha256 in `data_contract.json :: candidate`), PENDING review; contract PROPOSED.
-- dms_resample_20261203_154315: 784/784 sealed in one attempt, $0.3207 (cap $1.56, all attempts $2.34, reserve $1.00); kind CLOSED, remainder void. Tier A 13 turns -> 3 complete pairs; tier B 18 turns -> 4.
-- QA/tool derived positives accepted only by readings (squad_v2-001864's round-1 "positive" was a decline: 515 -> 514 before round 3). squad_v2-017072 / -017075 built from their passages' facts; tool re-reading: 3 correct (pairs built), tc1-31682 t3 wrong, 6 unverifiable.
-- Ready 526 / 558 (weight 0.9693). Not ready 32: 24 tried in round 3 without a correct sample, 2 need a first resample (squad_v2-001864, tc1-31682 t3), 6 tool positives unverifiable.
-- Owed (DATA_REVIEW R6.6): whether to request more sampling for any of the 26; the 6 tool positives; then the contract, cap (+$65.47 / +$94.95 for selection and training) and storage.
+**DEPTH MARGIN SELECTION (STAGE 1, `depth_margin_selection`): ROUND 7 READY_FOR_DATA_REVIEW 2026-12-04 ($0) -- RESPONSE-PREFERENCE PAIRS; CANDIDATE COMPLETE UNDER A PROPOSED CONTRACT V2 -- NOTHING RUNNING; NOTHING BILLING.**
+- Report `docs/stages/stage-1/depth_margin_selection/DATA_REVIEW.md` (round 7 at the top). Candidate `data/stages/stage-1/depth_margin_selection/generated_v7/candidate/pairs.jsonl`; contract `data_contract_v2.json` PROPOSED (v1 kept).
+- dms_pref@v1 (`preference.py`): absolute verdicts apart from the relative order; the 32 remaining turns take the teacher's own response as preferred and the same text with one task-given fact, verifiable step or tool value made false as dispreferred (18 wrong_vs_wrong, 7 unverifiable_vs_wrong, 7 unverifiable_vs_unverifiable); natural outputs gave no evidence-based order.
+- The objective is now the RESPONSE PREFERENCE MARGIN (both arms, same frozen file); score, positions, truncation, EOS, weights, packing, teacher, Stage 3 unchanged. auto_override now requires the edited response's sha256.
+- Owed: approve (or not) contract v2 and the preference rule; then the selection grant ($6.56 / $12.67 / $19.00, $1.00 reserve), the cap (+$65.45 / +$94.91 for selection and training) and storage (option A or C).
 
 **P1 (DEPTH REASONING IMPORTANCE, STAGE 1, `depth_reasoning_importance`): MEASUREMENT COMPLETE 2026-12-02, WAITING FOR REVIEW -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/depth_reasoning_importance/REPORT.md`; design `configs/stages/stage-1/depth_reasoning_importance/design.json` (amendment 1: complete-turn readout, before any importance measurement); results `logs/stages/stage-1/depth_reasoning_importance/results/p1_measurement.json`.

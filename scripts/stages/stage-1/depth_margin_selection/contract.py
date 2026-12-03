@@ -6,12 +6,20 @@ gives it on the FULL set: 1/5 per domain, equal over that domain's sub-types (mo
 sub-type's turns. Nothing is renormalised over the turns that happen to carry a pair: a turn without a ready pair
 leaves its weight unfilled, and the formal entry refuses (`problems`).
 
-**Ready.** A turn is ready when its positive and its negative are both accepted under the contract:
+**Ready (v2: response-preference pairs, `preference`).** A turn is ready when its PREFERRED and DISPREFERRED responses
+are accepted under the contract. The two notions stay apart: a response's absolute verdict (correct / wrong /
+unverifiable) and the pair's relative order (``pair``: rule version, type, strict / tie / incomparable, basis,
+evidence).
 
-* positive -- the original ``correct`` response, or a DERIVED response (a fresh sample of the same teacher) whose
-  class is ``correct``; an original tool turn whose content no gold decides (``unverified_content``) only if the
-  contract's ``accept.unverified_tool_positives`` is true (a maintainer decision; pending);
-* negative -- a response whose class is ``wrong``, by a mechanism and with a contrast the contract accepts.
+* a ``correct_vs_wrong`` pair -- the preferred response correct (original or a derived sample of the same teacher),
+  the dispreferred shown wrong, by a mechanism and with a contrast the contract accepts;
+* a preference pair -- only for a turn with no correct pair: a ``strict`` reading under the contract's rule version,
+  of a pair type the contract accepts, with its evidence; the preferred response keeps its own absolute verdict
+  (wrong or unverifiable, never relabelled correct) and the dispreferred is never correct;
+* an original tool turn whose content no gold decides (``unverified_content``) pairs only if the contract's
+  ``accept.unverified_tool_positives`` is true (pending) -- or through a strict preference reading that keeps it
+  unverifiable;
+* a tie or an incomparable reading is never ready.
 
 **Approval.** The contract file names the frozen pair set (path and sha256) and the maintainer's approval; the
 formal entry (`require`) refuses a contract that is not approved, a frozen set that is not that file, a turn that is
@@ -26,12 +34,13 @@ from pathlib import Path
 
 from stages.depth_margin_selection.common import REPO, DMSError, canonical, sha256_bytes, sha256_file
 
-CONTRACT = REPO / "data/stages/stage-1/depth_margin_selection/data_contract.json"
-SCHEMA = "aadistill.stage1.depth_margin_selection.data_contract/v1"
+#: v2 (round 7): response-preference pairs; v1 (`data_contract.json`) is kept as written
+CONTRACT = REPO / "data/stages/stage-1/depth_margin_selection/data_contract_v2.json"
+SCHEMA = "aadistill.stage1.depth_margin_selection.data_contract/v2"
 MECHANISMS = ("original_wrong", "answer_span", "tool_argument", "request_value", "evidence_value", "evidence_entity",
-              "injection_continuation", "forced_call", "after_derived_positive", "terminal_edit")
+              "injection_continuation", "forced_call", "after_derived_positive", "terminal_edit", "preference_edit")
 CONTRASTS = ("process", "answer_after_reasoning", "terminal_answer", "answer_substitution", "tool_decision",
-             "evidence_report", "unneeded_call", "independent_responses")
+             "evidence_report", "unneeded_call", "independent_responses", "added_error")
 
 
 def full_set_weights(items: list[dict]) -> dict[str, float]:
@@ -53,10 +62,33 @@ def weights_sha256(w: dict[str, float]) -> str:
     return sha256_bytes(canonical({k: repr(v) for k, v in sorted(w.items())}).encode())
 
 
+def preference_ok(row: dict, accept: dict) -> tuple[bool, str]:
+    """A turn's pair block meets the contract's preference terms: its rule version, a strict relation, an accepted
+    type, recorded evidence."""
+    pair = row.get("pair") or {}
+    pref = accept.get("preference") or {}
+    if pair.get("rule_version") != pref.get("rule_version"):
+        return False, f"pair rule {pair.get('rule_version')} is not the contract's {pref.get('rule_version')}"
+    if pair.get("relation") != "strict":
+        return False, f"pair relation {pair.get('relation')} (only strict pairs are ready)"
+    if pair.get("type") not in (pref.get("types") or ()):
+        return False, f"pair type {pair.get('type')} not accepted"
+    if not pair.get("evidence"):
+        return False, "pair without evidence"
+    return True, pair["type"]
+
+
 def positive_ready(row: dict, accept: dict) -> tuple[bool, str]:
     p = row["positive"]
     if p["status"] == "verified" and (p.get("verdict") or {}).get("class") == "correct":
+        if accept.get("preference") and not preference_ok(row, accept)[0]:
+            return False, preference_ok(row, accept)[1]
         return True, p["source"]
+    if p["status"] == "preferred":
+        ok, why = preference_ok(row, accept)
+        if ok and (p.get("verdict") or {}).get("class") == "correct":
+            return False, "a correct response is a verified positive, never a preference-read one"
+        return ok, (f"preferred ({why})" if ok else why)
     if p["status"] == "unverified_content":
         ok = accept.get("unverified_tool_positives") is True
         return ok, "unverified tool content accepted" if ok else "unverified tool content (contract decision pending)"
@@ -67,7 +99,11 @@ def negative_ready(row: dict, accept: dict) -> tuple[bool, str]:
     n = row["negative"]
     if n["status"] != "built":
         return False, f"negative {n['status']}"
-    if (n.get("verdict") or {}).get("class") != "wrong":
+    cls = (n.get("verdict") or {}).get("class")
+    if row["positive"]["status"] == "preferred":
+        if cls == "correct" or not preference_ok(row, accept)[0]:
+            return False, "dispreferred response not under an accepted strict preference"
+    elif cls != "wrong":
         return False, "negative not shown wrong"
     if n.get("mechanism") not in (accept.get("mechanisms") or ()):
         return False, f"mechanism {n.get('mechanism')} not accepted"
@@ -148,6 +184,15 @@ def require(items: list[dict], frozen_path: Path | None, path: Path = CONTRACT) 
     return c
 
 
+def preference_terms() -> dict:
+    from stages.depth_margin_selection import preference as PR
+    return {"rule_version": PR.PREF_VERSION, "relations": ["strict"],
+            "types": ["correct_vs_wrong", "wrong_vs_wrong", "wrong_vs_unverifiable", "unverifiable_vs_wrong",
+                      "unverifiable_vs_unverifiable"],
+            "objective": "the RESPONSE PREFERENCE MARGIN: sum_i w_i [s(y_pref | x_i) - s(y_disp | x_i)], s the "
+                         "length-normalised log-probability over the registered scored positions"}
+
+
 def proposed(items: list[dict]) -> dict:
     """The contract this round proposes (not approved; no frozen set yet)."""
     w = full_set_weights(items)
@@ -157,6 +202,7 @@ def proposed(items: list[dict]) -> dict:
                             "(mode included), equal over each sub-type's turns; frozen, never renormalised",
             "frozen": None,
             "accept": {"unverified_tool_positives": None, "mechanisms": list(MECHANISMS), "contrasts": list(CONTRASTS),
+                       "preference": preference_terms(),
                        "pending": "unverified_tool_positives (tool turns whose content neither a gold nor the recorded "
                                   "tool reading decides) and whether every mechanism and contrast stays accepted are "
                                   "the maintainer's decisions"},

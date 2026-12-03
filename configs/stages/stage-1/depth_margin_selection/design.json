@@ -6,7 +6,7 @@
  "training_execution_stage": "stage3_recovery",
  "recorded_utc": "2026-12-03",
  "branch": "research/reasoning-inheritance",
- "status": "READY_FOR_DATA_REVIEW (2026-12-04, sixth round): dms_resample ran the granted round 3 (784 requests, $0.3207 of $2.34) and is closed; candidate generated_v6/candidate INCOMPLETE (526 / 558 turns ready, 0.9693 of the frozen weight) and pending review; no formal selection, initialization, training or evaluation exists",
+ "status": "READY_FOR_DATA_REVIEW (2026-12-04, seventh round, $0): response-preference pairs (dms_pref@v1) admitted where no correct pair exists; candidate generated_v7/candidate COMPLETE under the PROPOSED contract v2 (558 / 558 turns: 526 correct_vs_wrong, 32 strict evidence-backed preference pairs); no grant, no formal selection, initialization, training or evaluation exists",
  "question": "With the calibration task, the final structure and the recovery training fixed, does changing the depth-selection metric improve the recovered student's real capability?",
  "arms": {
   "D": {
@@ -136,7 +136,8 @@
     "data/stages/stage-1/depth_margin_selection/pairs_v6/verification_reading.json",
     "data/stages/stage-1/depth_margin_selection/pairs_v6/tool_reading.json",
     "data/stages/stage-1/depth_margin_selection/pairs_v6/negative_readings.json",
-    "data/stages/stage-1/depth_margin_selection/generated_v6/derived_readings.json"
+    "data/stages/stage-1/depth_margin_selection/generated_v6/derived_readings.json",
+    "data/stages/stage-1/depth_margin_selection/generated_v7/preference_readings.json"
    ],
    "rules_v5": "a recorded reading of the exact response decides first (v5); choice questions are read by rule only from an unambiguous conclusion (no negation, one option named; or a one-sentence answer) -- else unverifiable unless read; math without \\boxed{}: dms_math_extract@v2 (exactly one complete number on the last line: no negation, operation, percent or magnitude word); tool turns: a record that does not cover a claim is unverifiable, wrong needs a quoted contradiction",
    "rules_v6": "a QA or tool DERIVED positive is accepted only by a reading bound to its item, request and response (whole words are not answering; no gold decides a tool answer); tool decisions are judged under the task's own constraints, not as the one legal action; general knowledge is checked against traceable sources where the task does not limit answers to tool results"
@@ -158,27 +159,32 @@
    }
   },
   "contract": {
-   "path": "data/stages/stage-1/depth_margin_selection/data_contract.json",
+   "path": "data/stages/stage-1/depth_margin_selection/data_contract_v2.json",
    "module": "scripts/stages/stage-1/depth_margin_selection/contract.py",
-   "status": "PROPOSED (not approved; no frozen set): the formal entry refuses it"
+   "status": "PROPOSED v2 (response-preference pairs; not approved; no frozen set): the formal entry refuses it",
+   "supersedes": "data/stages/stage-1/depth_margin_selection/data_contract.json (v1, kept)"
   },
   "eval_set_1": "not read, not used to build, choose or adjust anything",
   "candidate": {
-   "path": "data/stages/stage-1/depth_margin_selection/generated_v6/candidate/pairs.jsonl",
-   "manifest": "data/stages/stage-1/depth_margin_selection/generated_v6/candidate/manifest.json",
+   "path": "data/stages/stage-1/depth_margin_selection/generated_v7/candidate/pairs.jsonl",
+   "manifest": "data/stages/stage-1/depth_margin_selection/generated_v7/candidate/manifest.json",
    "builder": "scripts/stages/stage-1/depth_margin_selection/assemble.py",
-   "changes": "data/stages/stage-1/depth_margin_selection/generated_v6/candidate/changes.json",
+   "changes": "data/stages/stage-1/depth_margin_selection/generated_v7/candidate/changes.json",
+   "preference_readings": "data/stages/stage-1/depth_margin_selection/generated_v7/preference_readings.json",
    "status": "PENDING DATA REVIEW (not frozen, not approved)"
   }
  },
  "objective": {
   "score": "s(y|x) = (1/|T_y|) Σ_{t in T_y} log p(y_t | x, y_<t) over the response's scored tokens (supervised_target_v1), pooled over the item's placements (a fragment holds the same number of response tokens of both responses)",
-  "margin": "m_i = s(y+|x_i) - s(y-|x_i)",
-  "J": "J(S) = Σ_i w_i m_i",
+  "margin": "m_i = s(y_pref|x_i) - s(y_disp|x_i): y_pref the preferred, y_disp the dispreferred response of the turn's pair (a correct_vs_wrong pair: the correct response and one shown wrong; a preference pair: an evidence-backed strict order, both responses keeping their absolute verdicts)",
+  "J": "J(S) = Σ_i w_i m_i over all 558 turns at the full set's frozen weights",
   "weights": "the KL's own aggregation on the FULL original set (all 558 turns): 1/5 per domain, equal over its sub-types (mode included), equal over each sub-type's turns; frozen (contract.full_set_weights), never renormalised over the turns that carry a pair",
   "thinking_mode": "every assistant token is scored, the think block included; each pair records its contrast (process / answer_after_reasoning / terminal_answer / answer_substitution / tool_decision / evidence_report / unneeded_call / independent_responses) so a terminal-answer pair is never read as a process contrast",
   "materialization": "each response that is not the row's original is an ordinary causal branch row[:start] + its tokens (its prefix's keys and values reused from the row, proven equal to a separate forward); the packed stream is unchanged; a response is scored only on the positions its placement holds (a fragment's cut, else 8,192), each normalised by its own scored count (rows.py)",
-  "implementation": "src/aadistill/initialization/statistics/response_margin.py"
+  "implementation": "src/aadistill/initialization/statistics/response_margin.py",
+  "name": "RESPONSE PREFERENCE MARGIN (round 7): no longer a correct-answer margin; reported by pair type",
+  "pairs": "dms_pref@v1 (scripts/stages/stage-1/depth_margin_selection/preference.py): absolute verdicts (correct / wrong / unverifiable) apart from the relative order (strict / tie / incomparable, basis, evidence); a preference pair only where the turn has no correct pair; ties and incomparable turns are never ready; the readings (data/stages/stage-1/depth_margin_selection/generated_v7/preference_readings.json) are fixed before any layer is ranked or deleted, never adjusted by a ranking, a deletion or an evaluation",
+  "unchanged": "the score, its scored positions, the merging of repeated positions, the truncation and EOS rules, the materialization and the weights are those registered before round 7; no DPO loss, KL mixture or preference-strength weight is added"
  },
  "selection": {
   "keep": 16,
@@ -195,7 +201,8 @@
   },
   "head_chunk": 1024,
   "init_seed": 20260726,
-  "entry": "driver.py: the approved data contract before the teacher loads; the staged teacher checked by its bytes; the journal bound to data, teacher, code and execution"
+  "entry": "driver.py: the approved data contract before the teacher loads; the staged teacher checked by its bytes; the journal bound to data, teacher, code and execution",
+  "objective_note": "both searches (signed gradient, real margin) read the same frozen pair file and weights; the formal search identity binds the contract v2 sha256 and the frozen set (driver.identity_terms)"
  },
  "training": {
   "seed": 20260726,

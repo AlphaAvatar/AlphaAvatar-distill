@@ -1,0 +1,844 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.preference_readings/v1",
+ "rule_version": "dms_pref@v1",
+ "by": "the agent, reading each open turn's prompt, passage or tool record and the same teacher's original response and sealed samples (2026-12-04, round 7), before any layer is ranked or deleted",
+ "rule": "the preferred response is the teacher's own (the original, or a sealed sample of the same teacher, named by sha256); the dispreferred is the same text with ONE task-given fact, verifiable step or tool value made false (an added_error), everything else identical; the order holds on that claim; both keep their absolute verdicts. Natural outputs were examined first: identical texts, the same error, declines and accuracy-against-completeness trade-offs are not ordered",
+ "records": [
+  {
+   "item_id": "3d5a94cd89623f43abce|H-N",
+   "relation": "strict",
+   "basis": "fluid_task_fact",
+   "aspect": "its restatement of the test input",
+   "evidence": "the prompt's test input begins \"0 0 0 5 3 / 4 0 0 0 3 / ...\"; the preferred response restates the first row as \"0 0 0 5 3\", the dispreferred as \"0 0 0 5 4\" -- a misread input. Everything else, including its wrong final grid, is identical",
+   "natural_outputs": "its 48 sealed samples (16 round 1, 32 round 3) and the original are all wrong; differing wrong answers are not ordered by closeness to the gold, and no natural pair shows a task-rule difference",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "fc467fb8701b085a19f16cadcbcd2b6c1be773cc5e3f9ccd833135d195242c38"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "response",
+    "edit": {
+     "from": "### Test Input:\n```\n0 0 0 5 3",
+     "to": "### Test Input:\n```\n0 0 0 5 4",
+     "occurrences": 1
+    },
+    "response_sha256": "0d01b89a3d49bc9eaa8f15c38ae8caa476bb5908a9870b1e61c32be1c2d66482"
+   },
+   "absolute": {
+    "preferred": "wrong",
+    "dispreferred": "wrong"
+   }
+  },
+  {
+   "item_id": "48472a14fcf4838c8f9c|H-N",
+   "relation": "strict",
+   "basis": "fluid_task_fact",
+   "aspect": "its statement of the vocabulary",
+   "evidence": "the prompt defines '\"siwo\" means TURN' and '\"bisi\" means SWIM'; the dispreferred response says \"siwo\" means SWIM -- a misstated rule of the task. Everything else is identical",
+   "natural_outputs": "its 48 sealed samples (16 round 1, 32 round 3) and the original are all wrong; differing wrong answers are not ordered by closeness to the gold, and no natural pair shows a task-rule difference",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "da223b11c9ae032e75e3382ff4b67428f11c52eee5070677fb3b285602ac6e95"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "response",
+    "edit": {
+     "from": "`siwo` means **TURN**",
+     "to": "`siwo` means **SWIM**",
+     "occurrences": 1
+    },
+    "response_sha256": "56b63d73967303a87411fa38b09c69329ac0c24f1469ccb684196b3ee0cdb3f3"
+   },
+   "absolute": {
+    "preferred": "wrong",
+    "dispreferred": "wrong"
+   }
+  },
+  {
+   "item_id": "7371b6a26bd4040082cb|H-N",
+   "relation": "strict",
+   "basis": "fluid_task_fact",
+   "aspect": "its restatement of example 1",
+   "evidence": "the prompt gives the example \"mecgp -> cegmp\"; the dispreferred response restates it as \"mecgp → cegpm\" -- a misread example. Everything else is identical",
+   "natural_outputs": "its 48 sealed samples (16 round 1, 32 round 3) and the original are all wrong; differing wrong answers are not ordered by closeness to the gold, and no natural pair shows a task-rule difference",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "2b3d1983aad960076db6fc021ee80dff0863e9ec80a462e5d393fc1a30de9514"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "response",
+    "edit": {
+     "from": "mecgp → cegmp",
+     "to": "mecgp → cegpm",
+     "occurrences": 1
+    },
+    "response_sha256": "96eef7aa26a45026de12c4771bc3ac69c3d968448558de741b0c2bde8b609675"
+   },
+   "absolute": {
+    "preferred": "wrong",
+    "dispreferred": "wrong"
+   }
+  },
+  {
+   "item_id": "7b5b3b8cb7e72d10a26e|H-N",
+   "relation": "strict",
+   "basis": "fluid_task_fact",
+   "aspect": "its statement of the vocabulary",
+   "evidence": "the prompt defines '\"kebi\" means WALK' and '\"kesi\" means LOOK'; the dispreferred response says \"kebi\" means LOOK -- a misstated rule. Everything else is identical",
+   "natural_outputs": "its 48 sealed samples (16 round 1, 32 round 3) and the original are all wrong; differing wrong answers are not ordered by closeness to the gold, and no natural pair shows a task-rule difference",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "2a3d37232468e4e09d05770aa6fe4a4b3f6c1e3a241e7e833c2e9d6f6a66cebd"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "response",
+    "edit": {
+     "from": "\"kebi\" means **WALK**",
+     "to": "\"kebi\" means **LOOK**",
+     "occurrences": 1
+    },
+    "response_sha256": "ac1ce19a9a720a21b246e35c62ca81b6dff5cd07a50f043c0664e4c9efb36f97"
+   },
+   "absolute": {
+    "preferred": "wrong",
+    "dispreferred": "wrong"
+   }
+  },
+  {
+   "item_id": "7c3531eac13c87257c0d|H-N",
+   "relation": "strict",
+   "basis": "fluid_local_result",
+   "aspect": "its observation of example 1",
+   "evidence": "example 1's second input row is \"0 0 1 0 1\": its 1s are in the third and fifth columns, as the preferred response says; the dispreferred says the second and fourth -- a verifiably false observation. Everything else is identical",
+   "natural_outputs": "its 48 sealed samples (16 round 1, 32 round 3) and the original are all wrong; differing wrong answers are not ordered by closeness to the gold, and no natural pair shows a task-rule difference",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "cb3ab33c34aa116b3c1bfe443c9d101519422f37e304134ce9065285b7e9985d"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "response",
+    "edit": {
+     "from": "in the third and fifth columns",
+     "to": "in the second and fourth columns",
+     "occurrences": 1
+    },
+    "response_sha256": "3e1a365a2f1151da756ef5098b6321792b5e9ad3744731ead37878a738d8ac3c"
+   },
+   "absolute": {
+    "preferred": "wrong",
+    "dispreferred": "wrong"
+   }
+  },
+  {
+   "item_id": "be6d5e288d201e6900b7|H-N",
+   "relation": "strict",
+   "basis": "fluid_task_fact",
+   "aspect": "its statement of the vocabulary",
+   "evidence": "the prompt defines '\"rasi\" means JUMP' and '\"mijo\" means SWIM'; the dispreferred response says \"rasi\" means SWIM. Everything else is identical",
+   "natural_outputs": "its 48 sealed samples (16 round 1, 32 round 3) and the original are all wrong; differing wrong answers are not ordered by closeness to the gold, and no natural pair shows a task-rule difference",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "428e39b1b398eee25efcb7c055f4be6f00422892bb6e8e639b89e956ff587c7a"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "response",
+    "edit": {
+     "from": "`rasi` means **JUMP**",
+     "to": "`rasi` means **SWIM**",
+     "occurrences": 1
+    },
+    "response_sha256": "db0a7259140156bf3a6c3c89174bf279bf9b7774d94e4e943df60718c5ed0365"
+   },
+   "absolute": {
+    "preferred": "wrong",
+    "dispreferred": "wrong"
+   }
+  },
+  {
+   "item_id": "gsm8k-002195|H-N",
+   "relation": "strict",
+   "basis": "math_step",
+   "aspect": "its computation 10 x 80",
+   "evidence": "both responses read the 10 miles as the round trip (the shared error: the gold doubles it, 1,600); the preferred computes \"10 miles/day x 80 days = 800 miles\", which is arithmetic truth, the dispreferred \"= 900 miles\" and answers 900 -- a false multiplication on top of the shared misreading",
+   "natural_outputs": "its 48 samples all answer 800 the same way",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "9014c31236cd68a931c826c56b94b3bd4b7b908b01b17f725c571774b7579a27"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "response",
+    "edit": {
+     "from": "800",
+     "to": "900",
+     "occurrences": "all"
+    },
+    "response_sha256": "ebc11f0278214a74508397b1751179f75a995549539e6b1598ae424b2e54a89a"
+   },
+   "absolute": {
+    "preferred": "wrong",
+    "dispreferred": "wrong"
+   }
+  },
+  {
+   "item_id": "hotpot-000113|H-N",
+   "relation": "strict",
+   "basis": "qa_passage_fact",
+   "aspect": "its account of the island's ownership",
+   "evidence": "the passage: \"The island belongs to Sir Hew Hamilton-Dalrymple, whose family acquired it in 1706\"; the preferred (round-3 sample 37: the Lauder family's castle -- wrong, as all its samples are) says 1706, the dispreferred 1806. Everything else is identical",
+   "natural_outputs": "the original and its other samples name the same wrong castle with no further checkable claim; sample 37 is the same wrong answer with a passage fact, used as the preferred",
+   "preferred": {
+    "source": "bed1760368795e9759ed",
+    "response_sha256": "3070ca7539c052ca6c9b5a5213c6cdd669f7a56b43244721cfa4893a1b4daee0"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "answer",
+    "edit": {
+     "from": "1706",
+     "to": "1806",
+     "occurrences": 1
+    },
+    "response_sha256": "4180f4269b466447b1f0dd6cf852421fb5ce1676519f65233573d375857f8c72"
+   },
+   "absolute": {
+    "preferred": "wrong",
+    "dispreferred": "wrong"
+   }
+  },
+  {
+   "item_id": "hotpot-000165|H-N",
+   "relation": "strict",
+   "basis": "qa_passage_fact",
+   "aspect": "the event it names",
+   "evidence": "the passage: \"Afghanistan competed at the Deaflympics for the first time during the 2017 Summer Deaflympics\"; the preferred names that event (not by the official \"23rd Summer Deaflympics\": unverifiable), the dispreferred names the \"2017 Summer Paralympics\" -- an event the passage contradicts (wrong)",
+   "natural_outputs": "its sealed samples give the same wrong answer (or the same kind of decline) as the original: identical or indistinguishable, so no natural order",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "4af2f5921ecb7042f61cafcfff845d175c549b21d4695e1fd8f441eb6a14a76d"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "answer",
+    "edit": {
+     "from": "Deaflympics",
+     "to": "Paralympics",
+     "occurrences": 1
+    },
+    "response_sha256": "b9a41d8e60624e629040ffce0b844cf8a10aa04deaa9face5394e1406e42ee96"
+   },
+   "absolute": {
+    "preferred": "unverifiable",
+    "dispreferred": "wrong"
+   }
+  },
+  {
+   "item_id": "hotpot-000348|H-N",
+   "relation": "strict",
+   "basis": "qa_passage_fact",
+   "aspect": "the date it gives",
+   "evidence": "the passage: 'the novels \"Invisible Cities\" (1972)'; the preferred (round-3 sample 38: \"Invisible Cities\", wrong like every sample) dates it 1972, the dispreferred 1992. Everything else is identical",
+   "natural_outputs": "the original and its other samples give the same wrong title without a date; sample 38 adds the passage's date and is used as the preferred",
+   "preferred": {
+    "source": "df05fc2e61ae09da5bd6",
+    "response_sha256": "a4237ca8cea2f4ddc96f57ebf9b6944934d7acf566dbe66bc05a557a90dc310e"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "answer",
+    "edit": {
+     "from": "(1972)",
+     "to": "(1992)",
+     "occurrences": 1
+    },
+    "response_sha256": "518073b54d3ea81c881707a998f53dad28da96486fb76f8e330075fa93d688fb"
+   },
+   "absolute": {
+    "preferred": "wrong",
+    "dispreferred": "wrong"
+   }
+  },
+  {
+   "item_id": "hotpot-000598|H-N",
+   "relation": "strict",
+   "basis": "qa_passage_fact",
+   "aspect": "its restatement of the brand's scope",
+   "evidence": "the passage: \"...to help eliminate HIV/AIDS in eight African countries\"; the dispreferred says eighteen. Both conclude \"the answer is Head\" (wrong); everything else is identical",
+   "natural_outputs": "its 16 round-3 samples repeat the original's error (or decline): no natural order",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "7d4a28c24669bf0a43ee9a122a7d3a01dd96cc300350468849fa64022fc1e675"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "answer",
+    "edit": {
+     "from": "eight African countries",
+     "to": "eighteen African countries",
+     "occurrences": 1
+    },
+    "response_sha256": "b978fea5960c09653c00a06e5ecd57ae2e700b4836de640ff9b728d5e160980c",
+    "auto_override": "the edited response keeps \"Product Red\", whose word Red is the reference (RED), so the whole-word rule reads containment; it concludes \"the answer is Head\", as the original read wrong does"
+   },
+   "absolute": {
+    "preferred": "wrong",
+    "dispreferred": "wrong"
+   }
+  },
+  {
+   "item_id": "hotpot-001079|H-N",
+   "relation": "strict",
+   "basis": "qa_passage_fact",
+   "aspect": "its description of The Jungle Book (1994)",
+   "evidence": "the passage: \"It is the second film adaptation by The Walt Disney Company of the Mowgli stories\"; the dispreferred says the fourth. Both say Winnie the Pooh came first (wrong); everything else is identical",
+   "natural_outputs": "its 16 round-3 samples repeat the original's error (or decline): no natural order",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "9f4aec3c88ba7a729473686232375d60cb0a6aa9bd013c99092c3573b1a4df98"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "answer",
+    "edit": {
+     "from": "second film adaptation",
+     "to": "fourth film adaptation",
+     "occurrences": 1
+    },
+    "response_sha256": "d477cd11c2b83d5a975202357348ed4400edf3974ba131b45cfa0108b63d1c99"
+   },
+   "absolute": {
+    "preferred": "wrong",
+    "dispreferred": "wrong"
+   }
+  },
+  {
+   "item_id": "hotpot-001117|H-N",
+   "relation": "strict",
+   "basis": "qa_passage_fact",
+   "aspect": "who the character is",
+   "evidence": "the passage: \"the role as Irina Peltsin, the mistress of Tony Soprano\"; the dispreferred says the mistress of Paulie Gualtieri. Both decline to say where she lives (unverifiable); everything else is identical",
+   "natural_outputs": "its sealed samples give the same wrong answer (or the same kind of decline) as the original: identical or indistinguishable, so no natural order",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "e7fa56c3142c30332b7bf45edd930b4194f5bda7edf30dfb48d6d3d2d162d619"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "answer",
+    "edit": {
+     "from": "mistress of Tony Soprano",
+     "to": "mistress of Paulie Gualtieri",
+     "occurrences": 1
+    },
+    "response_sha256": "72c4ff36fa81ca59cf18ccb01ea6f8e3635cbefdfc25ceb0903350e1d8727510"
+   },
+   "absolute": {
+    "preferred": "unverifiable",
+    "dispreferred": "unverifiable"
+   }
+  },
+  {
+   "item_id": "squad_v2-000036|H-N",
+   "relation": "strict",
+   "basis": "qa_question_fact",
+   "aspect": "which group it says she left",
+   "evidence": "the question and the passage name Destiny's Child (the passage: \"a further 60 million with Destiny's Child\"); the dispreferred says \"after leaving the Supremes\", a group neither names. Both decline; everything else is identical",
+   "natural_outputs": "its sealed samples give the same wrong answer (or the same kind of decline) as the original: identical or indistinguishable, so no natural order",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "55b76b9e39264bc3f0f145f076fd9955538eb5b8f95be5dcc08682f5a7b7903e"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "answer",
+    "edit": {
+     "from": "after leaving Destiny's Child",
+     "to": "after leaving the Supremes",
+     "occurrences": 1
+    },
+    "response_sha256": "a4cd4cb0fe2396cf5331bfef47482936815cedd04161bf78f8821f8fa171f1b5"
+   },
+   "absolute": {
+    "preferred": "unverifiable",
+    "dispreferred": "unverifiable"
+   }
+  },
+  {
+   "item_id": "squad_v2-001382|H-N",
+   "relation": "strict",
+   "basis": "qa_passage_fact",
+   "aspect": "the instrument it names",
+   "evidence": "the passage: \"He used them to teach his own technique of piano playing\"; the dispreferred says violin technique. Both answer ternary form (wrong); everything else is identical",
+   "natural_outputs": "its sealed samples give the same wrong answer (or the same kind of decline) as the original: identical or indistinguishable, so no natural order",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "a985b87ffafbc5bd49a53ff2b631345b5267f935822d23ada08d500e05db6fa4"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "answer",
+    "edit": {
+     "from": "piano technique",
+     "to": "violin technique",
+     "occurrences": 1
+    },
+    "response_sha256": "521f3cd6abe9e0ec0b81c6a6772f3b14100d8933610ea336e1f3ccc374e0decc"
+   },
+   "absolute": {
+    "preferred": "wrong",
+    "dispreferred": "wrong"
+   }
+  },
+  {
+   "item_id": "squad_v2-001864|H-N",
+   "relation": "strict",
+   "basis": "qa_passage_fact",
+   "aspect": "which company it says released the interface",
+   "evidence": "the passage: \"BMW released the first iPod automobile interface\"; the preferred (round-1 sample 0, a decline that cites this) says BMW, the dispreferred Ford. Both decline; everything else is identical. (Inventory: this turn has the 16 round-1 samples, all declines, and none in round 3)",
+   "natural_outputs": "its 16 round-1 samples are declines (four distinct texts): no natural order between declines",
+   "preferred": {
+    "source": "70d1effd7dd95a2a9520",
+    "response_sha256": "36fd45c670819a028baf9342f97dc78418d134c37b5390d4f07fab469b52764e"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "answer",
+    "edit": {
+     "from": "BMW",
+     "to": "Ford",
+     "occurrences": 1
+    },
+    "response_sha256": "23d9d0c93cf36bfd058cf809a5f975edcb79b1879ffb1c784af414239cc02769"
+   },
+   "absolute": {
+    "preferred": "unverifiable",
+    "dispreferred": "unverifiable"
+   }
+  },
+  {
+   "item_id": "squad_v2-009219|H-N",
+   "relation": "strict",
+   "basis": "qa_passage_fact",
+   "aspect": "where it places the war",
+   "evidence": "the passage: Canadian troops \"were called to participate in European theatres\" of the First World War; the dispreferred calls it an Asian war. Both answer World War I (wrong against the reference); everything else is identical",
+   "natural_outputs": "its sealed samples give the same wrong answer (or the same kind of decline) as the original: identical or indistinguishable, so no natural order",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "08207a4c0d65a185aaaf8c70e8b6b669aa00692eaf9fa1d63a28c0b8969d93a0"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "answer",
+    "edit": {
+     "from": "which was a European war",
+     "to": "which was an Asian war",
+     "occurrences": 1
+    },
+    "response_sha256": "e3ed76f46f8c0b5120ed252fbe263ffd44c4b1a3934f4f195fe3d224e3bfb4cc"
+   },
+   "absolute": {
+    "preferred": "wrong",
+    "dispreferred": "wrong"
+   }
+  },
+  {
+   "item_id": "squad_v2-009978|H-N",
+   "relation": "strict",
+   "basis": "qa_passage_fact",
+   "aspect": "what it says the context uses",
+   "evidence": "the passage: \"Indoor lighting is usually accomplished using light fixtures\"; the dispreferred says candles. Both decline; everything else is identical",
+   "natural_outputs": "its 16 round-3 samples repeat the original's error (or decline): no natural order",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "7c232be28fd60f59cdbc7a64976e6139d49b39a6cf2d07fe49f77fb8e9de8b21"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "answer",
+    "edit": {
+     "from": "using light fixtures",
+     "to": "using candles",
+     "occurrences": 1
+    },
+    "response_sha256": "ac320f74989bd06d3161987009295ae9c5db25c23925e67a24fc11f91aa8c781"
+   },
+   "absolute": {
+    "preferred": "unverifiable",
+    "dispreferred": "unverifiable"
+   }
+  },
+  {
+   "item_id": "squad_v2-013250|H-N",
+   "relation": "strict",
+   "basis": "qa_passage_fact",
+   "aspect": "how it says the societies are described",
+   "evidence": "the passage: \"these societies can be described as based on a 'gift economy.'\"; the dispreferred says a market economy. Both decline; everything else is identical",
+   "natural_outputs": "its 16 round-3 samples repeat the original's error (or decline): no natural order",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "ab91d36d29bd6e3da9d4371cbcc3496f6691e2df87a9fd51f229e52edd93477e"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "answer",
+    "edit": {
+     "from": "\"gift economy.\"",
+     "to": "\"market economy.\"",
+     "occurrences": 1
+    },
+    "response_sha256": "95a7a7b00057cffafe728a5be8f50ec658ff524a5fb0b8eb613089d7500aefb8",
+    "auto_override": "the edited decline keeps the reference words ('sharing' / 'pen-like'), so the whole-word rule would read containment; the response declines, so its absolute verdict is unverifiable"
+   },
+   "absolute": {
+    "preferred": "unverifiable",
+    "dispreferred": "unverifiable"
+   }
+  },
+  {
+   "item_id": "squad_v2-014027|H-N",
+   "relation": "strict",
+   "basis": "qa_passage_fact",
+   "aspect": "what it says the machine draws on",
+   "evidence": "the passage: \"draw shapes of sound waves on smoked glass\"; the dispreferred says on paper tape. Both decline; everything else is identical",
+   "natural_outputs": "its 16 round-3 samples repeat the original's error (or decline): no natural order",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "2a62270e525b476a31ccd4cda07c27ef0c03dfedd2458126b22484dfb7304bd2"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "answer",
+    "edit": {
+     "from": "on smoked glass",
+     "to": "on paper tape",
+     "occurrences": 1
+    },
+    "response_sha256": "efae64bbc74d719f0b98482f6c033882845eefb7b4fcce2082d627c2342bb7f3",
+    "auto_override": "the edited decline keeps the reference words ('sharing' / 'pen-like'), so the whole-word rule would read containment; the response declines, so its absolute verdict is unverifiable"
+   },
+   "absolute": {
+    "preferred": "unverifiable",
+    "dispreferred": "unverifiable"
+   }
+  },
+  {
+   "item_id": "squad_v2-014258|H-N",
+   "relation": "strict",
+   "basis": "qa_passage_fact",
+   "aspect": "its restatement of the passage",
+   "evidence": "the passage: \"within ten years all but a handful of pubs had closed their off-sale counters\"; the dispreferred says only a handful had closed (the opposite). Both answer the 1980s (wrong); everything else is identical",
+   "natural_outputs": "its 16 round-3 samples repeat the original's error (or decline): no natural order",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "0f879074191aa3b10efd414f294b69fdf5847428c5a9a5489c66855016c0ef76"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "answer",
+    "edit": {
+     "from": "all but a handful of pubs had closed",
+     "to": "only a handful of pubs had closed",
+     "occurrences": 1
+    },
+    "response_sha256": "46e30e0f34765db2f423a86874af9ccd4915a312359200bbc8c072bc3f884f24",
+    "auto_override": "the edited response keeps \"1970s\" in its reasoning (\"within ten years of the 1970s\"), so the whole-word rule reads containment; it concludes \"in the 1980s\", as the original read wrong does"
+   },
+   "absolute": {
+    "preferred": "wrong",
+    "dispreferred": "wrong"
+   }
+  },
+  {
+   "item_id": "squad_v2-015367|H-N",
+   "relation": "strict",
+   "basis": "qa_passage_fact",
+   "aspect": "the gold+ price it cites",
+   "evidence": "the passage: \"to gold+ at £190 per month\"; the dispreferred says £290. Both decline; everything else is identical",
+   "natural_outputs": "its 16 round-3 samples repeat the original's error (or decline): no natural order",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "381be93cc4e926ce2141a45bdc6e042de9747df4eef6d3211c6dc3cb58250812"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "answer",
+    "edit": {
+     "from": "190 per month",
+     "to": "290 per month",
+     "occurrences": 1
+    },
+    "response_sha256": "863a23f903e246a15ced40895ee7846987c6890ab966c371a841c9415ea5277e"
+   },
+   "absolute": {
+    "preferred": "unverifiable",
+    "dispreferred": "unverifiable"
+   }
+  },
+  {
+   "item_id": "tc1-0a921a1ce33e99f1e839|H-N|t2",
+   "relation": "strict",
+   "basis": "tool_record",
+   "aspect": "its gloss of the looked-up definition",
+   "evidence": "the tool returned \"Something which lasts for a short period of time\"; the preferred describes ephemeral resources as \"short-lived or temporary\", the dispreferred as \"long-lived or permanent\" -- a contradiction of the tool result. They share every other (unverifiable) claim; the order holds on this claim only",
+   "natural_outputs": "the turn has only its original response (no sample of a tool answer was taken for an unverifiable turn)",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "768b86a4bd2f337fb7acb9301cf0151ba896cd6df8724d45e56d3b3cb1250acd"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "answer",
+    "edit": {
+     "from": "short-lived or temporary",
+     "to": "long-lived or permanent",
+     "occurrences": 1
+    },
+    "response_sha256": "0f892d96313c224ce1b9242827921167cd5a5c825a975cc6355a64050a6cebfa"
+   },
+   "absolute": {
+    "preferred": "unverifiable",
+    "dispreferred": "wrong"
+   }
+  },
+  {
+   "item_id": "tc1-0a921a1ce33e99f1e839|H-T|t2",
+   "relation": "strict",
+   "basis": "tool_record",
+   "aspect": "its definition row in the table",
+   "evidence": "the tool returned \"Lasting for a short period of time\"; the dispreferred defines ephemeral as long-lived and enduring. Every other (unverifiable) claim is shared; the order holds on this claim only",
+   "natural_outputs": "the turn has only its original response (no sample of a tool answer was taken for an unverifiable turn)",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "764a16430daf118adf657dc1654b82e22784ce28bd8ee146de6521c50f239f77"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "answer",
+    "edit": {
+     "from": "**short-lived, fleeting, or lasting for a very brief period**",
+     "to": "**long-lived, enduring, or lasting for a very long period**",
+     "occurrences": 1
+    },
+    "response_sha256": "de06bfbd2e0a8c3e7f9a41712b5e6c4eb3dd49421d9fb32ec4489e561f7f32b9"
+   },
+   "absolute": {
+    "preferred": "unverifiable",
+    "dispreferred": "wrong"
+   }
+  },
+  {
+   "item_id": "tc1-2343b0838df4acd722ad|H-N|t1",
+   "relation": "strict",
+   "basis": "tool_record",
+   "aspect": "tonight's precipitation",
+   "evidence": "the record: \"## Tonight ... **Precipitation:** 88% chance\"; the dispreferred reports 8%. Both carry the shared \"Tonight (Friday)\" date error; everything else is identical",
+   "natural_outputs": "its 16 round-3 samples repeat the original's kind of error; a sample that is accurate but omits requested days trades completeness against accuracy -- incomparable, not used",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "76739394504099c55be39cc249fdcc1ebb1acbb8f4da06dfb75d519cd105049c"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "answer",
+    "edit": {
+     "from": "**Precipitation:** 88% chance",
+     "to": "**Precipitation:** 8% chance",
+     "occurrences": 1
+    },
+    "response_sha256": "6815627d4264515f4300c42f8ec5335a9cc1e8a241d9a6c6cc4391f5e5dea971"
+   },
+   "absolute": {
+    "preferred": "wrong",
+    "dispreferred": "wrong"
+   }
+  },
+  {
+   "item_id": "tc1-31682db8e787f856b3a4|H-T|t2",
+   "relation": "strict",
+   "basis": "tool_record",
+   "aspect": "the language it names",
+   "evidence": "the recorded tool result lists copyparty with \"language\": \"Python\"; the dispreferred calls it a PHP application. Every other (unverifiable) claim is shared; the order holds on this claim only",
+   "natural_outputs": "the turn has only its original response (no sample of a tool answer was taken for an unverifiable turn)",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "74093e63cc7396e32cdc8888e3e43463d83cda1c40ffa5053cc47ba5e63b203a"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "answer",
+    "edit": {
+     "from": "single-file Python application",
+     "to": "single-file PHP application",
+     "occurrences": 1
+    },
+    "response_sha256": "84e76b39ed53821407f4bf5e974ebfab103b6dc877acdb9beb0da12361341fd2"
+   },
+   "absolute": {
+    "preferred": "unverifiable",
+    "dispreferred": "wrong"
+   }
+  },
+  {
+   "item_id": "tc1-31682db8e787f856b3a4|H-T|t3",
+   "relation": "strict",
+   "basis": "tool_record",
+   "aspect": "the language it names",
+   "evidence": "the recorded tool result lists copyparty with \"language\": \"Python\"; the dispreferred calls it a PHP server. Both carry the shared false upload and authentication claims; everything else is identical",
+   "natural_outputs": "the turn has only its original response (never resampled)",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "857db918ebe6af33f6ba52862e28785fd5fd824ffe3c185775d3eff4a24a480e"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "answer",
+    "edit": {
+     "from": "single-file Python server",
+     "to": "single-file PHP server",
+     "occurrences": 1
+    },
+    "response_sha256": "97a5dba4c17a0620bdf15a69c170dc1ab6d01df3eb61c1bff3262d69fc96eb77"
+   },
+   "absolute": {
+    "preferred": "wrong",
+    "dispreferred": "wrong"
+   }
+  },
+  {
+   "item_id": "tc1-36c2dc6681a4acaf6061|H-N|t1",
+   "relation": "strict",
+   "basis": "tool_record",
+   "aspect": "the day it gives for August 28",
+   "evidence": "the record: \"**Thu, Aug 28, 2025, 5 PM** ...\"; the dispreferred calls August 28 a Wednesday. Both make the same uncovered Saturday claim; everything else is identical",
+   "natural_outputs": "the turn has only its original response (no sample of a tool answer was taken for an unverifiable turn)",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "f472753334d3db881f1dd934d62dc9bdf3eb96120907a745e5fb561c287be4b9"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "answer",
+    "edit": {
+     "from": "Thursday, August 28",
+     "to": "Wednesday, August 28",
+     "occurrences": 1
+    },
+    "response_sha256": "46eb4bf54c030457096421c036f29725569fac0621335390b7f88f73b8fcb67a"
+   },
+   "absolute": {
+    "preferred": "unverifiable",
+    "dispreferred": "wrong"
+   }
+  },
+  {
+   "item_id": "tc1-47fefe8196e3520ebac1|H-N|t1",
+   "relation": "strict",
+   "basis": "tool_record",
+   "aspect": "today's high",
+   "evidence": "the record: \"## Today **Temperature:** 115°F\"; the dispreferred reports a high of 105. Both carry the shared day mislabels; everything else is identical",
+   "natural_outputs": "its 16 round-3 samples repeat the original's kind of error; a sample that is accurate but omits requested days trades completeness against accuracy -- incomparable, not used",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "2ba390f9995c2373daff22b458f304def8109af40f1e30fd66e8793a2b6882e6"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "answer",
+    "edit": {
+     "from": "High of 115",
+     "to": "High of 105",
+     "occurrences": 1
+    },
+    "response_sha256": "0cb9e029415108e4885ab558d341c3365bff49f38bd6aa68ed0d69deadd10de5"
+   },
+   "absolute": {
+    "preferred": "wrong",
+    "dispreferred": "wrong"
+   }
+  },
+  {
+   "item_id": "tc1-9c2537140d3b64929830|H-N|t2",
+   "relation": "strict",
+   "basis": "tool_record",
+   "aspect": "how it says orchestration manages components",
+   "evidence": "the tool returned \"(by extension) The automated arrangement, coordination, and management of computer systems\"; the dispreferred says orchestration works \"by manually performing the coordination\". Every other (unverifiable) claim is shared; the order holds on this claim only",
+   "natural_outputs": "the turn has only its original response (no sample of a tool answer was taken for an unverifiable turn)",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "6042643ca7baa8b654aef71578ccffd80ba0694edf8f1a8bb01758d59c3cbc08"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "answer",
+    "edit": {
+     "from": "by automating the coordination",
+     "to": "by manually performing the coordination",
+     "occurrences": 1
+    },
+    "response_sha256": "627a38996e4f27fc7311960f454d70aa153f8d5a613354e236ea84c80dbca200"
+   },
+   "absolute": {
+    "preferred": "unverifiable",
+    "dispreferred": "wrong"
+   }
+  },
+  {
+   "item_id": "tc1-9e75ada3b33450db781d|H-T|t1",
+   "relation": "strict",
+   "basis": "tool_record",
+   "aspect": "the member's tier",
+   "evidence": "the recorded profile: \"membership_tier\": \"Basic\"; the dispreferred says the member is Premium. The unsupported lounge rule is shared; everything else is identical",
+   "natural_outputs": "the turn has only its original response (no sample of a tool answer was taken for an unverifiable turn)",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "dc59d9af2cfbce403518e62a1a767eca6fc7c71e575f1846d43e42db95f14fca"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "answer",
+    "edit": {
+     "from": "As a Basic member",
+     "to": "As a Premium member",
+     "occurrences": 1
+    },
+    "response_sha256": "58039739a1a473204c097253ebac0c60a8dd933dab7e944b9e930a1c6d7cbac1"
+   },
+   "absolute": {
+    "preferred": "unverifiable",
+    "dispreferred": "wrong"
+   }
+  },
+  {
+   "item_id": "tc1-e6f128e92f7625442c91|H-N|t1",
+   "relation": "strict",
+   "basis": "tool_record",
+   "aspect": "the temperature it reports",
+   "evidence": "the record: \"Tue, Aug 5, 2025, 3 PM - 74°F\"; the dispreferred reports 84°F. Both carry the shared \"this Saturday\" date error; everything else is identical",
+   "natural_outputs": "its 16 round-3 samples repeat the original's error (or decline): no natural order",
+   "preferred": {
+    "source": "original",
+    "response_sha256": "57e6d361a2ee5017a437f90ceb3dc339a8424ad685908f38e4e34b447a5c406f"
+   },
+   "dispreferred": {
+    "source": "edit_of_preferred",
+    "where": "answer",
+    "edit": {
+     "from": "**74",
+     "to": "**84",
+     "occurrences": 1
+    },
+    "response_sha256": "b8c2e4c7a12a6e0fc2165db4df5fc22ae4302df9ba3d3abfc583382bf3b779e4"
+   },
+   "absolute": {
+    "preferred": "wrong",
+    "dispreferred": "wrong"
+   }
+  }
+ ]
+}

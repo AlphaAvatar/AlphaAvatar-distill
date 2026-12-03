@@ -140,3 +140,19 @@ gradient margin, real-bypass margin). Records here follow AGENTS.md 3.2 (budget 
 - Data: `generated_v6/candidate` (sha256 in `data_contract.json :: candidate`), 526 of 558 turns ready, ready weight
   0.9693 -- INCOMPLETE, PENDING DATA REVIEW; the data contract stays PROPOSED.
 - Revisit when: the maintainer reviews DATA_REVIEW.md round 6 (any further sampling is a new request).
+
+## 2026-12-04 — Round 7 ($0): response-preference pairs; candidate complete under a PROPOSED contract v2
+
+- Brief: the maintainer's seventh-round brief -- admit, for turns with no correct response, two responses ordered by
+  task evidence (preferred / dispreferred), keeping absolute verdicts apart; no selection, initialization, training,
+  evaluation, paid resource or reopened grant. Both generation kinds stay CLOSED.
+- Spent this round: $0; the ledger was only read (17:18Z: committed $1,194.6817, remaining $15.3183, balance
+  $165.36; round 6's billing rows still unposted).
+- Data: `generated_v7/candidate` -- 558 / 558 ready under the PROPOSED `data_contract_v2.json` (526
+  correct_vs_wrong unchanged, 32 strict preference pairs from `generated_v7/preference_readings.json`); not frozen,
+  not approved.
+- Re-priced from the actual pair layout (estimates, `plans/proposal_after_generation.json`, `proposal_dms_select.json`,
+  `proposal_dms_train.json`): selection $6.56 expected / $12.67 cap / $19.00 ceiling; training x 2 $33.42 / $66.10 /
+  $89.23; reserves $1.00 per kind; future totals $80.77 (hard caps + reserves) / $110.23 (ceilings + reserves);
+  project cap raise +$65.45 / +$94.91. Storage plan unchanged (39.99 GiB per training session; relay 36.20 GiB).
+- Revisit when: the maintainer reviews DATA_REVIEW.md round 7 (contract v2, the preference rule, then the grants).

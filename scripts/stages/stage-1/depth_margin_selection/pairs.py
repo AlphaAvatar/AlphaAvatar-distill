@@ -931,7 +931,10 @@ def reading_negative(tok, it: dict, raw: str, out_ids, rec: dict, *, auto=None, 
     text = tok.decode(neg, skip_special_tokens=False)
     a = auto(text, neg, e["to"]) if auto is not None else None
     override = rec.get("auto_override")
-    if override and rec.get("result_response_sha256") not in (None, response_sha256(neg)):
+    if override and not rec.get("result_response_sha256"):
+        raise DMSError(f"{iid}: a reading that overrides the automatic verdict must name the edited response's "
+                       "sha256 (result_response_sha256)")
+    if override and rec["result_response_sha256"] != response_sha256(neg):
         raise DMSError(f"{iid}: the reading overrides the automatic verdict of another response")
     if a is not None and not override and (a["class"] == "correct" or (
             it_cat(rec) == "qa" and not e.get("exchange") and a["class"] != "wrong")):

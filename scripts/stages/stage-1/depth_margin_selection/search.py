@@ -69,6 +69,30 @@ class MarginScorer:
         with bypassed_blocks(self.model, set(skip)):
             return float(sum(float(self._row_j(sp, c)) for sp, c in self.rows))
 
+    @torch.no_grad()
+    def objective_by(self, groups: dict[str, set[int]], skip=frozenset()) -> dict[str, float]:
+        """``J`` split over groups of items (the pair types: correct_vs_wrong, wrong_vs_wrong, ...), each item's
+        weighted terms summed into its group, and the whole ``J`` as "all"; one forward per row, the same sums as
+        `objective` (the groups add up to it). Reported, never searched."""
+        from aadistill.initialization.statistics.contribution import bypassed_blocks
+        from aadistill.initialization.statistics.response_margin import response_logprob_sums
+        of = {i: g for g, members in groups.items() for i in members}
+        out = {g: 0.0 for g in groups}
+        out["all"] = 0.0
+        with bypassed_blocks(self.model, set(skip)):
+            for sp, c in self.rows:
+                ids = torch.tensor([sp.ids], dtype=torch.long, device=self.device)
+                s = response_logprob_sums(self.adapter, self.model, ids, sp.branches, sp.responses, chunk=self.chunk,
+                                          max_length=self.max_length, device=self.device)
+                terms = (torch.tensor(c, dtype=torch.float64, device=s.sums.device)
+                         * s.sums.to(torch.float64)).tolist()
+                for (i, _sign), x in zip(sp.owners, terms):
+                    if i not in of:
+                        raise DMSError(f"item {i} is in no reported group")
+                    out[of[i]] += x
+                    out["all"] += x
+        return out
+
     # -- the real search -----------------------------------------------------------------------------------------
 
     @torch.no_grad()

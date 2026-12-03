@@ -131,6 +131,19 @@ def identity_terms(summary: dict, teacher: dict, device: str, d: dict) -> dict:
                           "grad_checkpoint": True, "keep": int(sel["keep"])}}
 
 
+def pair_type_groups(items: list[dict], frozen: Path) -> dict[str, set[int]]:
+    """Item index -> its pair's type (correct_vs_wrong, wrong_vs_wrong, ...), from the frozen pair set."""
+    from stages.depth_margin_selection.pairs import load as load_pairs
+    pairs = load_pairs(frozen)
+    groups: dict[str, set[int]] = {}
+    for i, it in enumerate(items):
+        t = (pairs[it["item_id"]].get("pair") or {}).get("type")
+        if not t:
+            raise DMSError(f"{it['item_id']}: a pair without a type")
+        groups.setdefault(t, set()).add(i)
+    return groups
+
+
 def run(out: Path, work: Path, device: str, status: Status, run_id: str) -> dict:
     from aadistill.initialization.adapters import register_builtin_adapters
     from aadistill.initialization.specs.arch import get_adapter
@@ -152,7 +165,12 @@ def run(out: Path, work: Path, device: str, status: Status, run_id: str) -> dict
     terms = identity_terms(summary, trec, device, d)
     scorer = S.MarginScorer(adapter, model, specs, coef, chunk=int(d["selection"]["head_chunk"]),
                             max_length=int(d["calibration"]["forward_context"]["sequence_length"]))
-    report = {"run_id": run_id, "teacher": trec, "searches": {}, "inits": {}}
+    groups = pair_type_groups(items, fz)
+    #: the RESPONSE PREFERENCE MARGIN by pair type (reported apart; never read as a correct-answer margin)
+    report = {"run_id": run_id, "teacher": trec, "searches": {}, "inits": {},
+              "response_preference_margin": {"metric": "response preference margin (dms_pref@v1 pairs)",
+                                             "turns_by_type": {g: len(v) for g, v in groups.items()},
+                                             "full": scorer.objective_by(groups)}}
     for objective in ORDER:                                      #: 5.
         ident = S.identity(objective, terms)
         j = out / "journals" / f"journal_{objective}.json"
@@ -164,9 +182,12 @@ def run(out: Path, work: Path, device: str, status: Status, run_id: str) -> dict
                   else str(j), "journal_sha256": sha256_file(j)}
         report["searches"][objective] = {"arm": arm, "kept": res["kept"], "removal_order": res["removal_order"],
                                          "rounds_resumed": res["rounds_resumed"], "resume_anchor": res["resume_anchor"]}
+        report["response_preference_margin"][objective] = scorer.objective_by(groups,
+                                                                              frozenset(res["removal_order"]))
         report["inits"][arm] = init_for(arm, search, out, work, model, adapter, trec, run_id, status)  #: 6.
     done = all(v["status"] == "COMPLETE" for v in report["inits"].values()) and len(report["inits"]) == 2
     write_json(out / "selection.json", {k: report["searches"][k] for k in ORDER})
+    write_json(out / "response_preference_margin.json", report["response_preference_margin"])
     report["status"] = "COMPLETE" if done else "INCOMPLETE"
     return report
 

@@ -461,14 +461,123 @@ def test_an_override_reading_binds_its_edited_response(monkeypatch):
            "evidence": "e", "auto_override": "the negation keeps the reference words"}
     auto = lambda text, ids, injected: {"class": "correct", "evidence": "whole words"}  # noqa: E731
     it = {"item_id": "x"}
-    built = P.reading_negative(tok, it, tok.decode(src), src, rec, auto=auto)
-    rec2 = {**rec, "result_response_sha256": built["result_response_sha256"]}
+    #: round 7: an override without the edited response's sha256 is refused (it was allowed before)
+    with pytest.raises(DMSError, match="must name the edited response"):
+        P.reading_negative(tok, it, tok.decode(src), src, rec, auto=auto)
+    edited = tok.encode("Arabic loanwords occur only in Spanish." + P.IM_END)
+    rec2 = {**rec, "result_response_sha256": response_sha256(edited)}
     assert P.reading_negative(tok, it, tok.decode(src), src, rec2, auto=auto)["status"] == "built"
     with pytest.raises(DMSError, match="another response"):
         P.reading_negative(tok, it, tok.decode(src), src, {**rec2, "result_response_sha256": "0" * 64}, auto=auto)
     with pytest.raises(DMSError, match="reads the edited response as correct"):
         P.reading_negative(tok, it, tok.decode(src), src, {k: v for k, v in rec.items() if k != "auto_override"},
                            auto=auto)
+
+
+def _pref_row(pref_class="wrong", disp_class="wrong", relation="strict", rule=None, status="preferred",
+              ptype=None, evidence="the passage says X"):
+    from stages.depth_margin_selection import preference as PR
+    return {"positive": {"source": "original", "status": status, "verdict": {"class": pref_class}},
+            "negative": {"status": "built", "mechanism": "preference_edit", "contrast": "added_error", "tokens": [1],
+                         "verdict": {"class": disp_class}},
+            "pair": {"rule_version": rule or PR.PREF_VERSION, "relation": relation, "evidence": evidence,
+                     "type": ptype or f"{pref_class}_vs_{disp_class}"}}
+
+
+def test_the_v2_contract_accepts_strict_evidence_backed_preferences_only():
+    """Round 7: absolute verdicts and relative order are kept apart -- a strict, evidence-backed preference pair of an
+    accepted type is ready although its preferred response is wrong; a tie, an incomparable reading, another rule
+    version, a missing evidence, a dispreferred response read correct, or a preferred one relabelled correct is not."""
+    acc = {"mechanisms": list(C.MECHANISMS), "contrasts": list(C.CONTRASTS), "preference": C.preference_terms()}
+    ready = lambda r: C.positive_ready(r, acc)[0] and C.negative_ready(r, acc)[0]  # noqa: E731
+    assert ready(_pref_row()) and ready(_pref_row("unverifiable", "unverifiable"))
+    assert not ready(_pref_row(relation="tie")) and not ready(_pref_row(relation="incomparable"))
+    assert not ready(_pref_row(rule="dms_pref@v0")) and not ready(_pref_row(evidence=""))
+    assert not ready(_pref_row(disp_class="correct", ptype="wrong_vs_wrong"))
+    assert not ready(_pref_row(pref_class="correct", ptype="wrong_vs_wrong"))
+    #: a correct pair still needs the absolute verdicts: a negative not shown wrong is refused
+    from stages.depth_margin_selection import preference as PR
+    good = {"positive": {"source": "original", "status": "verified", "verdict": {"class": "correct"}},
+            "negative": {"status": "built", "mechanism": "answer_span", "contrast": "answer_substitution",
+                         "verdict": {"class": "wrong"}}}
+    good["pair"] = PR.descriptor(good)
+    assert ready(good)
+    bad = {**good, "negative": {**good["negative"], "verdict": {"class": "unverifiable"}}}
+    assert not ready(bad)
+
+
+def test_a_preference_pair_is_built_only_from_the_read_responses():
+    """Round 7: `preference.build` refuses a source that is not the read response, a tie, an automatic verdict that
+    contradicts a deciding one, and an override not bound to the dispreferred response; an edit that applies builds
+    the dispreferred response as the preferred one with that edit and nothing else."""
+    from stages.depth_margin_selection import preference as PR
+    from stages.depth_margin_selection.verdicts import response_sha256
+
+    class Tok:
+        def decode(self, ids, skip_special_tokens=False):
+            return "".join(chr(i) for i in ids)
+
+        def encode(self, text, add_special_tokens=False):
+            return [ord(c) for c in text]
+    tok = Tok()
+    pref = tok.encode("The lighthouse was built in 1902 next to the wrong castle." + P.IM_END)
+    rec = {"item_id": "x", "relation": "strict", "basis": "qa_passage_fact", "aspect": "the date",
+           "evidence": "the passage: built in 1902", "preferred": {"source": "original",
+                                                                    "response_sha256": response_sha256(pref)},
+           "dispreferred": {"source": "edit_of_preferred", "where": "response",
+                            "edit": {"from": "1902", "to": "1802", "occurrences": 1}},
+           "absolute": {"preferred": "wrong", "dispreferred": "wrong"}}
+    row = {"negative": {"status": "unresolved"}}
+    got = PR.build(tok, {"item_id": "x"}, row, rec, lambda s: pref, lambda ids: (None, False))
+    disp = got["negative"]["tokens"]
+    assert tok.decode(disp) == tok.decode(pref).replace("1902", "1802")
+    assert got["pair"]["type"] == "wrong_vs_wrong" and got["positive"]["status"] == "preferred"
+    assert got["positive"]["verdict"]["class"] == "wrong"                   #: never relabelled correct
+    with pytest.raises(DMSError, match="not the response the reading names"):
+        PR.build(tok, {"item_id": "x"}, row, rec, lambda s: pref[:-1], lambda ids: (None, False))
+    with pytest.raises(DMSError, match="builds no pair"):
+        PR.build(tok, {"item_id": "x"}, row, {**rec, "relation": "tie"}, lambda s: pref, lambda ids: (None, False))
+    with pytest.raises(DMSError, match="by its verifier or reading"):
+        PR.build(tok, {"item_id": "x"}, row, rec, lambda s: pref, lambda ids: ("unverifiable", True))
+    with pytest.raises(DMSError, match="reads the dispreferred response as correct"):
+        PR.build(tok, {"item_id": "x"}, row, rec, lambda s: pref,
+                 lambda ids: ("wrong", True) if ids == pref else ("correct", False))
+    over = {**rec, "dispreferred": {**rec["dispreferred"], "auto_override": "keeps the reference words"}}
+    with pytest.raises(DMSError, match="must name the dispreferred response"):
+        PR.build(tok, {"item_id": "x"}, row, over, lambda s: pref,
+                 lambda ids: ("wrong", True) if ids == pref else ("correct", False))
+    bound = {**over, "dispreferred": {**over["dispreferred"], "response_sha256": response_sha256(disp)}}
+    assert PR.build(tok, {"item_id": "x"}, row, bound, lambda s: pref,
+                    lambda ids: ("wrong", True) if ids == pref else ("correct", False))["negative"]["tokens"] == disp
+
+
+@needs_local
+def test_the_preference_pairs_are_single_edits_of_the_teachers_own_responses(ctx):
+    """Round 7, on the real candidate: each of the 32 preference pairs keeps the preferred response's absolute verdict
+    (wrong or unverifiable), its dispreferred is the preferred response with exactly its recorded edit, the shared
+    prefix is untouched; the 526 correct pairs keep their tokens and carry correct_vs_wrong."""
+    from stages.depth_margin_selection import assemble as A
+    from stages.depth_margin_selection import preference as PR
+    rows = P.load(A.OUT / "pairs.jsonl")
+    recs = PR.readings()
+    assert len(recs) == 32
+    for iid, rec in recs.items():
+        r = rows[iid]
+        assert r["positive"]["status"] == "preferred" and r["positive"]["verdict"]["class"] in ("wrong", "unverifiable")
+        assert r["pair"]["relation"] == "strict" and r["pair"]["evidence"] and r["pair"]["rule_version"] == PR.PREF_VERSION
+        it = ctx.items[iid]
+        pref = (list(it["ids"][r["response"]["start"]:]) if r["positive"]["source"] == "original"
+                else list(r["positive"]["tokens"]))
+        a, b = ctx.tok.decode(pref, skip_special_tokens=False), ctx.tok.decode(r["negative"]["tokens"],
+                                                                               skip_special_tokens=False)
+        e = rec["dispreferred"]["edit"]
+        n = a.count(e["from"]) if e.get("occurrences", "all") == "all" else int(e["occurrences"])
+        assert b == a.replace(e["from"], e["to"], n), iid
+        assert r["negative"]["tokens"][:r["negative"]["divergence"]] == pref[:r["negative"]["divergence"]]
+    cw = [r for r in rows.values() if r["pair"]["type"] == "correct_vs_wrong"]
+    assert len(cw) == 526 and all(r["positive"]["status"] == "verified" for r in cw)
+    m = json.loads((A.OUT / "manifest.json").read_text())
+    assert m["inputs"]["preference_readings"]["sha256"] == P.sha256_file(PR.READING)
 
 
 @needs_local
@@ -506,17 +615,19 @@ def test_round3_outputs_enter_the_candidate_through_the_real_entry(tmp_path, mon
     monkeypatch.setattr(A, "R3_SHARDS", shards)
     monkeypatch.setattr(A, "READINGS", rp)
     monkeypatch.setattr(A, "OUT", tmp_path / "candidate")
+    from stages.depth_margin_selection import preference as PR
+    monkeypatch.setattr(PR, "READING", tmp_path / "no_preference_readings.json")   #: round 7's readings name real outputs
     A.main([])
     new = P.load(tmp_path / "candidate" / "pairs.jsonl")
-    base = P.load(REPO / "data/stages/stage-1/depth_margin_selection/generated_v6/candidate/pairs.jsonl")
+    base = P.load(A.OUT / "pairs.jsonl")
     r = new[qa["item_id"]]
     assert r["positive"]["status"] == "verified" and r["positive"]["request_id"] == qa["request_id"]
     assert r["negative"]["mechanism"] == "original_wrong" and r["negative"]["status"] == "built"
     assert [a["outcome"] for a in new[fl["item_id"]]["positive"]["attempts"]][16] == "wrong"
     assert [a["outcome"] for a in new[fl["item_id"]]["positive"]["attempts"]][17] == "missing"
     r3_items = {q["item_id"] for q in reqs}
-    assert {k for k in new if new[k] != base[k]} <= r3_items          #: only turns round 3 resamples can change
-    assert all(new[k] == base[k] for k in new if k not in r3_items)
+    kept = [k for k in new if k not in r3_items and (base[k].get("pair") or {}).get("type") == "correct_vs_wrong"]
+    assert kept and all(new[k] == base[k] for k in kept)      #: every correct pair outside round 3 is untouched
     m = json.loads((tmp_path / "candidate" / "manifest.json").read_text())
     assert m["identity"]["weights_sha256"] == C.load()["weights_sha256"] and m["identity"]["turns"] == 558
     assert m["inputs"]["round3"]["outputs"] == 2 and m["generated_anything"] is False
@@ -529,10 +640,11 @@ def test_the_candidate_reuses_outputs_and_records_every_change():
     assert man["generated_anything"] is False and man["verification"].startswith("dms_verify@v")
     assert P.sha256_bytes((A.OUT / "pairs.jsonl").read_bytes()) == man["pairs_sha256"]
     ch = {c["item_id"]: c for c in json.loads((A.OUT / "changes.json").read_text())["changes"]}
-    assert "squad_v2-001864|H-N" in ch        #: its round-1 'positive' was a decline (round 6 reading)
+    assert "squad_v2-001864|H-N" in ch and len(ch) == 32      #: round 7: exactly the 32 preference-read turns
     assert all(c["why"] for c in ch.values())
     rows = P.load(A.OUT / "pairs.jsonl")
-    assert len(rows) == 558 and man["data_status"] == "INCOMPLETE"
+    #: COMPLETE under the PROPOSED v2 contract only; nothing is frozen or approved
+    assert len(rows) == 558 and man["data_status"] == "COMPLETE" and C.load()["status"] == "PROPOSED"
 
 
 def test_choose_takes_only_the_wanted_class():
@@ -651,6 +763,19 @@ def test_the_selection_driver_refuses_before_loading_the_teacher(tmp_path, monke
     monkeypatch.setattr(T, "load", no)
     with pytest.raises(DMSError, match="data contract refuses"):
         DRV.run(tmp_path / "out", tmp_path / "work", "cpu", DRV.Status(tmp_path / "st"), "t")
+
+
+@needs_local
+def test_the_driver_groups_the_margin_by_the_frozen_pair_types():
+    """Round 7: the driver reports the response preference margin by pair type, the groups read from the pair set the
+    search reads (here the v7 candidate): every item in exactly one group."""
+    from stages.depth_margin_selection import assemble as A
+    from stages.depth_margin_selection import driver as DRV
+    items = R.calibration_items(P.load_items())
+    g = DRV.pair_type_groups(items, A.OUT / "pairs.jsonl")
+    assert {k: len(v) for k, v in g.items()} == {"correct_vs_wrong": 526, "wrong_vs_wrong": 18,
+                                                  "unverifiable_vs_wrong": 7, "unverifiable_vs_unverifiable": 7}
+    assert sorted(i for v in g.values() for i in v) == list(range(len(items)))
 
 
 def test_the_wrong_teacher_is_refused_by_its_bytes(tmp_path):

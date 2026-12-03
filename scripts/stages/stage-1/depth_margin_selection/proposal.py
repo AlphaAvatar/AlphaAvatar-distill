@@ -97,7 +97,8 @@ def estimated_layout(pairs_path: Path | None = None) -> tuple[list, dict]:
         p = json.loads(json.dumps(pairs[it["item_id"]]))
         a = p["response"]["start"]
         orig = list(it["ids"][a:])
-        if p["positive"]["source"] == "derived" and p["positive"]["status"] != "verified":
+        #: a derived response that exists (verified, or preferred by a dms_pref reading) is read as it is
+        if p["positive"]["source"] == "derived" and p["positive"]["status"] not in ("verified", "preferred"):
             p["positive"] = {"source": "derived", "status": "verified", "tokens": [X] * len(orig),
                              "verdict": {"class": "correct"}}
         n = p["negative"]
@@ -397,6 +398,11 @@ def main(argv=None) -> int:
         #: the round-3 proposal alone: a request for review, never a grant; every other kind's file stays as written
         (LOGS / "plans/proposal_dms_resample.json").write_text(json.dumps(out["docs"]["dms_resample"], indent=1,
                                                                           default=str) + "\n")
+    if "--write-future" in a and pp is not None:
+        #: the sessions still ahead (selection, training) re-priced from this pair set's actual layout; the granted
+        #: and closed kinds' proposals stay as written
+        for k in ("dms_select", "dms_train"):
+            (LOGS / "plans" / f"proposal_{k}.json").write_text(json.dumps(out["docs"][k], indent=1, default=str) + "\n")
     if "--write" in a and pp is not None:
         #: a re-pricing from generated data: its own record; the kind proposals (one of them granted) stay as written
         (LOGS / "plans/proposal_after_generation.json").write_text(json.dumps(out["summary"], indent=1, default=str)

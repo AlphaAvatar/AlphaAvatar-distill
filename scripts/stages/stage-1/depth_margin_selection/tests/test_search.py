@@ -100,6 +100,24 @@ def test_the_objective_is_separate_plain_forwards():
     assert sc.objective(frozenset({1, 3})) == pytest.approx(want_b, abs=1e-12)
 
 
+def test_the_margin_by_pair_type_adds_up_to_the_objective():
+    """Round 7: the response preference margin reported by pair type -- each group equals J over its items alone (plain
+    forwards), the groups add up to J, with and without bypassed blocks; an item in no group is refused."""
+    m, sc = _scorer()
+    specs, coef = _specs()
+    groups = {"correct_vs_wrong": {0, 2}, "wrong_vs_wrong": {1, 3}}
+    for skip in (frozenset(), frozenset({1, 3})):
+        got = sc.objective_by(groups, skip)
+        assert got["all"] == pytest.approx(sc.objective(skip), abs=1e-12)
+        assert got["correct_vs_wrong"] + got["wrong_vs_wrong"] == pytest.approx(got["all"], abs=1e-12)
+        for g, members in groups.items():
+            sub = {k: (v if k[0] in members else 0.0) for k, v in coef.items()}
+            with bypassed_blocks(m, set(skip)), torch.no_grad():
+                assert got[g] == pytest.approx(float(_plain_j(m, specs, sub)), abs=1e-12)
+    with pytest.raises(DMSError, match="in no reported group"):
+        sc.objective_by({"correct_vs_wrong": {0, 1, 2}})
+
+
 def test_real_round_prefix_reuse_equals_a_full_bypass():
     m, sc = _scorer()
     skipped = {2}
