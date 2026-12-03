@@ -402,11 +402,16 @@ def test_the_init_state_machine_reuses_only_what_the_record_proves():
 
 # ---- the execution chain at $0 ------------------------------------------------------------------------------------
 
-def test_no_grant_exists_and_the_chain_refuses_without_one():
+def test_only_generation_is_granted_and_the_chain_refuses_the_rest():
+    """Round 3 granted dms_generate alone ($2.06 per attempt, $3.09 cumulative, $1.00 reserve); selection and training
+    have no grant, and the chain refuses them."""
     from shared import study_engineering as SE
     from stages.depth_margin_selection import launch as L
     from stages.depth_merge import session as S
-    for kind in L.VARIANT.kinds:
+    g = S.kind_grant(L.VARIANT, L.GEN, dry_run=False)
+    assert (g["status"], g["per_session_hard_cap_usd"], g["ceiling_usd"], g["teardown_reserve_usd"]) == \
+        ("granted", 2.06, 3.09, 1.0)
+    for kind in (L.SEL, L.TRAIN):
         assert not (REPO / L.VARIANT.grant_path(kind)).exists()
         with pytest.raises(SE.AuthorizationError):
             S.kind_grant(L.VARIANT, kind, dry_run=False, arm=ARMS[0] if kind == L.TRAIN else None)
