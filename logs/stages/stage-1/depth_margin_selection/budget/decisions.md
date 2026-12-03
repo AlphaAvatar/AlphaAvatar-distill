@@ -58,3 +58,14 @@ gradient margin, real-bypass margin). Records here follow AGENTS.md 3.2 (budget 
 - Decision: none issued. `launch.py budget` (read-only) shows generation and selection within the remainder and
   each training session outside it; no grant file exists for any kind.
 - Revisit when: the maintainer decides generation first (REVIEW.md section 7, item 1), then the cap and storage.
+
+## 2026-12-03 — Round 3: dms_generate granted (the maintainer's brief); nothing else
+
+- Decision (maintainer, quoted in `budget/approvals/dms_generate_grant.json`): authorize `dms_generate` only;
+  single attempt hard cap $2.06; every attempt, round 1 and a necessary round 2 together inside $3.09; $1.00 reserve
+  for closeout only (never extra generation); $4.09 in all. The project cap stays $1,210.00; no top-up; no closed
+  grant's remainder.
+- Before the grant: live ledger committed $1,193.6403, remaining $16.3597, balance $166.40, no pods or volumes.
+- Round 1 binds `requests_v3/round1.jsonl` sha256 090d9945... (2,520 requests); a round 2 is issued only after round
+  1 is applied, with its own request file, hash and artifact, inside what round 1 leaves of $3.09.
+- Not granted: dms_select, dms_train, any cap raise or storage action.
