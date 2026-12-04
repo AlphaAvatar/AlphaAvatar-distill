@@ -1,0 +1,32 @@
+{
+ "schema": "aadistill.stage1.single_operator_budget.relay_reclaim/v1",
+ "reclaims": [
+  {
+   "schema": "aadistill.stage1.single_operator_budget.relay_reclaim/v1",
+   "arm": "depth_margin_grad",
+   "units": {
+    "depth_margin_grad-s20260726": {
+     "kept": {
+      "tag": "step_007728",
+      "step": 7728,
+      "prefix": "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/savepoints/step_007728",
+      "why": "the latest valid save point: the one a takeover restores"
+     },
+     "removed": [
+      {
+       "tag": "step_006624",
+       "step": 6624,
+       "verified_absent": true,
+       "freed_bytes": 20934762735,
+       "error": null,
+       "utc": "2026-12-04T14:56:01Z"
+      }
+     ],
+     "not_removed": [],
+     "invalid": []
+    }
+   },
+   "checked_utc": "2026-12-04T14:56:01Z"
+  }
+ ]
+}

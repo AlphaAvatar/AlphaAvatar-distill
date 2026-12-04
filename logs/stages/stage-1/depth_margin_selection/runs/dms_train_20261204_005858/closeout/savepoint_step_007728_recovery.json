@@ -1,0 +1,127 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.savepoint_recovery/v1",
+ "run_id": "dms_train_20261204_005858",
+ "unit": "depth_margin_grad-s20260726",
+ "verification": {
+  "prefix": "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/savepoints/step_007728",
+  "files": {
+   "model/config.json": {
+    "downloaded_sha256": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+    "bytes": 1153,
+    "seconds": 0.3,
+    "listed_size": 1153,
+    "reference": "step_006624's verified record",
+    "reference_sha256": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+    "match": true
+   },
+   "model/generation_config.json": {
+    "downloaded_sha256": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "bytes": 143,
+    "seconds": 0.3,
+    "listed_size": 143,
+    "reference": "step_006624's verified record",
+    "reference_sha256": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "match": true
+   },
+   "model/model.safetensors": {
+    "downloaded_sha256": "72ef243410774130322f8555ee8be068f6cd6ee8cb5943ba4e9f708d60cf62b7",
+    "bytes": 8015427400,
+    "seconds": 1490.6,
+    "listed_size": 8015427400,
+    "reference": "uploader's LFS sha256",
+    "reference_sha256": "72ef243410774130322f8555ee8be068f6cd6ee8cb5943ba4e9f708d60cf62b7",
+    "match": true
+   },
+   "trainer_state.pt": {
+    "downloaded_sha256": "739fae201fbf3fe080f765a7edc688f1c33e0032227f9b4c9e36a51c682e88c0",
+    "bytes": 12919335335,
+    "seconds": 2059.7,
+    "listed_size": 12919335335,
+    "reference": "uploader's LFS sha256",
+    "reference_sha256": "739fae201fbf3fe080f765a7edc688f1c33e0032227f9b4c9e36a51c682e88c0",
+    "match": true
+   },
+   "resume_identity.json": {
+    "downloaded_sha256": "a906fe14bae18e1aea4378161d711be02666620865cf185dd1a2f0ceedc0071d",
+    "bytes": 544,
+    "seconds": 0.3,
+    "listed_size": 544,
+    "reference": "step_006624's verified record",
+    "reference_sha256": "a906fe14bae18e1aea4378161d711be02666620865cf185dd1a2f0ceedc0071d",
+    "match": true
+   }
+  },
+  "all_match": true,
+  "old_record_prefix": "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/savepoints/step_006624",
+  "utc": "2026-12-04T14:53:43Z"
+ },
+ "record": {
+  "tag": "step_007728",
+  "step": 7728,
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "prefix": "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/savepoints/step_007728",
+  "files_sha256": {
+   "model/config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "72ef243410774130322f8555ee8be068f6cd6ee8cb5943ba4e9f708d60cf62b7",
+   "trainer_state.pt": "739fae201fbf3fe080f765a7edc688f1c33e0032227f9b4c9e36a51c682e88c0",
+   "resume_identity.json": "a906fe14bae18e1aea4378161d711be02666620865cf185dd1a2f0ceedc0071d"
+  },
+  "bytes": {
+   "model/config.json": 1153,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 8015427400,
+   "trainer_state.pt": 12919335335,
+   "resume_identity.json": 544
+  },
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_utc": "2026-12-04T12:46:53Z/12:48:27Z (the LFS objects' pushed_at)",
+  "downloaded_sha256": {
+   "model/config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "72ef243410774130322f8555ee8be068f6cd6ee8cb5943ba4e9f708d60cf62b7",
+   "trainer_state.pt": "739fae201fbf3fe080f765a7edc688f1c33e0032227f9b4c9e36a51c682e88c0",
+   "resume_identity.json": "a906fe14bae18e1aea4378161d711be02666620865cf185dd1a2f0ceedc0071d"
+  },
+  "verified": true,
+  "verify_seconds": 2059.7,
+  "utc": "2026-12-04T14:53:43Z",
+  "rule": "uploaded by the pod of dms_train_20261204_005858 (its verifying download was still running when the pod was deleted); downloaded again on the dev box and re-hashed: each weight object against the sha256 the uploader computed from the pod's own file (its LFS oid), each small file against the verified step_006624 record (the same config, generation config and resume identity)",
+  "verified_on": "dev box",
+  "latest_txt": "step_007728",
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/savepoints/step_007728",
+    "files_sha256": {
+     "record.json": "15890e21a5b9afaa7aac8fe51264feccdb7b9f4a3c75cbe9beca652f46c9d80e"
+    },
+    "verified": true,
+    "utc": "2026-12-04T14:54:07Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-04T14:54:09Z",
+   "why": null,
+   "attempts": [
+    {
+     "verified": true,
+     "why": null,
+     "utc": "2026-12-04T14:54:09Z"
+    }
+   ]
+  }
+ },
+ "handed_off": true,
+ "why": "the takeover restores the latest listed, verified save point (train_driver.restore_savepoint); without this record step_007728's verified bytes would be retrained from step_006624 (1,104 steps)",
+ "written_utc": "2026-12-04T14:54:09Z"
+}
