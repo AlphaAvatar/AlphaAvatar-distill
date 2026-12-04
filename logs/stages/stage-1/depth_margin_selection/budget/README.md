@@ -27,3 +27,4 @@ This experiment's money and permission records (`logs/stages/stage-1/depth_margi
 | [`dms_resample_20261203_154315`](../runs/dms_resample_20261203_154315/closeout/outcome.json) | $0.3207 | COMPLETE |
 | [`dms_select_20261203_183219`](../runs/dms_select_20261203_183219/closeout/outcome.json) | $6.9961 | COMPLETE |
 | [`dms_train_20261204_005858`](../runs/dms_train_20261204_005858/closeout/outcome.json) | $14.6818 | INCOMPLETE |
+| [`dms_train_20261204_145702`](../runs/dms_train_20261204_145702/closeout/outcome.json) | $1.1709 | INCOMPLETE |

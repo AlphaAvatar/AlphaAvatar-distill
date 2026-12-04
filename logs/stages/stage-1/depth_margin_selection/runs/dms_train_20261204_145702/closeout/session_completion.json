@@ -1,0 +1,23 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "dms_train_20261204_145702",
+ "kind": "dms_train",
+ "arm": "depth_margin_grad",
+ "scr": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/dms_train_20261204_145702",
+ "session": null,
+ "final_placement": "dev_box",
+ "final_retention": {
+  "status": "INCOMPLETE",
+  "missing": {
+   "depth_margin_grad-s20260726/final": "no verified final record with its files in the secured evidence"
+  }
+ },
+ "status": "INCOMPLETE",
+ "unfinished": {
+  "evidence": "no secured evidence at /home/ecs-user/aad-artifacts/stage1_depth_margin_selection/dms_train_20261204_145702/store/out",
+  "final_retention": {
+   "depth_margin_grad-s20260726/final": "no verified final record with its files in the secured evidence"
+  }
+ },
+ "checked_utc": "2026-12-04T16:05:17Z"
+}

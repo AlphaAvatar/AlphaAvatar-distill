@@ -1,0 +1,1163 @@
+{
+  "schema": "aadistill.stage1.depth_margin_selection.authorization_session/v1",
+  "provider_cli": {
+    "path": "/home/ecs-user/.local/bin/runpodctl",
+    "version": "runpodctl 3.0.1-551d6a4",
+    "pod_create_terminate_after": false
+  },
+  "session_id": "stage1_depth_margin_selection-dms_train",
+  "session_spec": {
+    "session_id": "stage1_depth_margin_selection-dms_train",
+    "schema": "aadistill.stage1.depth_margin_selection.authorization_session/v1",
+    "description": "DMS: depth_margin_grad's one seed trained (SOB1's depth recipe) and evaluated at 8,192 tokens",
+    "deployment": {
+      "artifact_collector": "scripts/shared/pod/collect_artifacts.py",
+      "checkout_root": "/workspace/aad",
+      "min_cuda_version": "13.0",
+      "provider_cli_candidates": [
+        "/home/ecs-user/.local/bin/runpodctl",
+        "/home/ecs-user/.local/bin/runpodctl"
+      ],
+      "remote_python": "/opt/train/bin/python",
+      "setup_script": "scripts/shared/pod/autoinit_preflight_setup.sh",
+      "watchdog": "scripts/shared/pod/watchdog.py",
+      "workspace_root": "/workspace",
+      "selected_provider_cli": "/home/ecs-user/.local/bin/runpodctl"
+    },
+    "deployment_digest": "37616bcfa390f46d38bcbb320cec690f8b3333b062c3ea26c5d3e7248008edae",
+    "authorization_path": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_145702/governance/authorization.json",
+    "authorization_type": "EngineeringAuthorization.load",
+    "plan_id": "stage1.depth_margin_selection",
+    "plan_hash": "90f72f96dfe9f08c7a1eb4cbfd65b2d7b9e494eb4e745b9117cf00c1a8d488ef",
+    "status_path": "/workspace/stage1_depth_margin_selection.status",
+    "run_log_path": "/workspace/stage1_depth_margin_selection_run.log",
+    "driver_job_id": "stage1_depth_margin_selection_driver",
+    "markers": {
+      "success": "ALL_DONE",
+      "failure": [
+        "RUN_FAILED"
+      ],
+      "incomplete": []
+    },
+    "artifacts": {
+      "audit_dirname": "stage1_depth_margin_selection",
+      "evidence_filename": "report.json",
+      "archive_basename": "stage1_depth_margin_selection",
+      "spec_success": "configs/stages/stage-1/depth_margin_selection/artifacts.json",
+      "spec_failed": "configs/stages/stage-1/depth_margin_selection/artifacts.json",
+      "report_names": []
+    },
+    "setup": {
+      "env": {
+        "SESSION_KIND": "stage1_depth_margin_selection",
+        "TEACHER_MODEL": "Qwen/Qwen3-4B"
+      },
+      "required_env": [
+        "SESSION_COMMIT",
+        "BUNDLE_NAME",
+        "SESSION_STATUS",
+        "SESSION_KIND",
+        "TEACHER_REVISION",
+        "TEACHER_MODEL"
+      ],
+      "relay_inputs": [
+        {
+          "repo": "AlphaAvatar/aadistill-artifacts",
+          "path": "transfer/stage3_sr/A-MIX-6cat-sr/4c794692a1d6072c/blocks.npz",
+          "dest": "artifacts/stages/stage-2/teacher_modes/packs_6cat/A-MIX-6cat-sr",
+          "sha256": "4c794692a1d6072ced81c2192aa3493b14dab9a6904132a44645c93107cdbfee",
+          "also_stage_to": null
+        },
+        {
+          "repo": "AlphaAvatar/aadistill-artifacts",
+          "path": "transfer/stage3_sr/A-MIX-6cat-sr/aaa6fcb0b708f766/ladder.json",
+          "dest": "artifacts/stages/stage-2/teacher_modes/packs_6cat/A-MIX-6cat-sr",
+          "sha256": "aaa6fcb0b708f7665c4e7b4f9c8fe94666f024425075984ecf90250b735d0519",
+          "also_stage_to": null
+        },
+        {
+          "repo": "AlphaAvatar/aadistill-artifacts",
+          "path": "transfer/stage3_sr/A-MIX-6cat-sr/63ad3c7fbc8dd2ca/audit.jsonl",
+          "dest": "artifacts/stages/stage-2/teacher_modes/packs_6cat/A-MIX-6cat-sr",
+          "sha256": "63ad3c7fbc8dd2ca2ee4992565f4f85f79184487dea15c512f41a9d40fb0b598",
+          "also_stage_to": null
+        },
+        {
+          "repo": "AlphaAvatar/aadistill-artifacts",
+          "path": "transfer/stage1_depth_margin_selection/dms_train_20261204_005858/resume_dms_train_20261204_005858.tgz",
+          "dest": "artifacts/stages/stage-1/depth_margin_selection/resume",
+          "sha256": "2d81dd1d00698a4762fca27c220ca517cc96927963b849a3e5a58f3619129cbb",
+          "also_stage_to": null
+        }
+      ],
+      "local_assets": [
+        "battery_v2:artifacts/stages/stage-3/eval"
+      ],
+      "uv_max_seconds": 1500,
+      "tests_max_seconds": 600,
+      "teacher_revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+      "test_ignores": [],
+      "test_paths": [],
+      "setup_markers": [
+        "ENV_READY",
+        "REPO_READY",
+        "ASSETS_STAGED",
+        "TRAIN_ENV",
+        "VLLM_READY",
+        "TEACHER_READY",
+        "AUTHORIZATION_OK",
+        "SETUP_DONE"
+      ]
+    },
+    "n_prechecks": 15,
+    "teardown": {
+      "always": true,
+      "require_provider_confirmation": true
+    }
+  },
+  "timeline": [
+    {
+      "utc": "2026-12-04T14:58:18+00:00",
+      "elapsed_min": 0.0,
+      "msg": "polling 951.8 min: the plan's 949.8 min hard bound plus two 60 s polls (derived)"
+    },
+    {
+      "utc": "2026-12-04T14:58:18+00:00",
+      "elapsed_min": 0.0,
+      "msg": "budget: expected 885 min $16.37 \u00b7 soft $17.39 \u00b7 hard $17.57 (authorized $17.86)"
+    },
+    {
+      "utc": "2026-12-04T14:58:19+00:00",
+      "elapsed_min": 0.0,
+      "msg": "NVIDIA L40S $1.09/h, stock Low"
+    },
+    {
+      "utc": "2026-12-04T14:58:19+00:00",
+      "elapsed_min": 0.0,
+      "msg": "account funds OK: the provider account holds $143.7683 against the $17.5704 this session must be able to fund"
+    },
+    {
+      "utc": "2026-12-04T14:58:20+00:00",
+      "elapsed_min": 0.0,
+      "msg": "account resources OK: the provider account holds only the 0 resource(s) the records account for"
+    },
+    {
+      "utc": "2026-12-04T14:58:20+00:00",
+      "elapsed_min": 0.0,
+      "msg": "DMS and its dms_train kind are open"
+    },
+    {
+      "utc": "2026-12-04T14:58:20+00:00",
+      "elapsed_min": 0.0,
+      "msg": "a DMS dms_train artifact, unused"
+    },
+    {
+      "utc": "2026-12-04T14:58:20+00:00",
+      "elapsed_min": 0.0,
+      "msg": "1 x NVIDIA L40S at no more than $1.11/h for the pod, as granted"
+    },
+    {
+      "utc": "2026-12-04T14:58:20+00:00",
+      "elapsed_min": 0.0,
+      "msg": "all-in $17.8539 over 951.0 min, inside $17.86"
+    },
+    {
+      "utc": "2026-12-04T14:58:20+00:00",
+      "elapsed_min": 0.0,
+      "msg": "study identity 90f72f96dfe9 is the authorized one"
+    },
+    {
+      "utc": "2026-12-04T14:58:20+00:00",
+      "elapsed_min": 0.0,
+      "msg": "every bound file is in the session commit"
+    },
+    {
+      "utc": "2026-12-04T14:58:22+00:00",
+      "elapsed_min": 0.0,
+      "msg": "$17.86 inside the envelope ($74.5482) and the $93.6445 the project cap leaves now"
+    },
+    {
+      "utc": "2026-12-04T14:58:22+00:00",
+      "elapsed_min": 0.0,
+      "msg": "the authorization is in session commit 7ae5b5992314"
+    },
+    {
+      "utc": "2026-12-04T14:58:22+00:00",
+      "elapsed_min": 0.0,
+      "msg": "the cap and the teardown reserve fit"
+    },
+    {
+      "utc": "2026-12-04T14:58:22+00:00",
+      "elapsed_min": 0.0,
+      "msg": "the artifact binds this tree's records"
+    },
+    {
+      "utc": "2026-12-04T14:58:22+00:00",
+      "elapsed_min": 0.0,
+      "msg": "depth_margin_grad's initialization is on the relay with its recorded hashes"
+    },
+    {
+      "utc": "2026-12-04T14:58:22+00:00",
+      "elapsed_min": 0.0,
+      "msg": "no engine validation to reuse, or the reused record stands for this plan"
+    },
+    {
+      "utc": "2026-12-04T14:58:28+00:00",
+      "elapsed_min": 0.0,
+      "msg": "the remaining rotation needs 20.5 GiB (its peak 19.50 GiB + the 1.00 GiB margin): 3 object(s), 20.50 GiB: ACCEPTED (200) 3/3 granted an upload action"
+    },
+    {
+      "utc": "2026-12-04T14:58:28+00:00",
+      "elapsed_min": 0.0,
+      "msg": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/dms_train_20261204_145702: 19.86 GiB free for the session's 1.50 GiB evidence bound"
+    },
+    {
+      "utc": "2026-12-04T14:58:28+00:00",
+      "elapsed_min": 0.0,
+      "msg": "the artifact funds the plan this launch runs (depth_margin_grad)"
+    },
+    {
+      "utc": "2026-12-04T14:58:28+00:00",
+      "elapsed_min": 0.0,
+      "msg": "precheck OK: 4 relay inputs (4 from AlphaAvatar/aadistill-artifacts), 1 local assets"
+    },
+    {
+      "utc": "2026-12-04T14:58:31+00:00",
+      "elapsed_min": 0.02,
+      "msg": "watchdog detached \u2014 hard 950 min = $17.57"
+    },
+    {
+      "utc": "2026-12-04T14:58:31+00:00",
+      "elapsed_min": 0.02,
+      "msg": "created nfjoxmm5or64o5 at $1.09/h in an unread datacenter"
+    },
+    {
+      "utc": "2026-12-04T14:59:25+00:00",
+      "elapsed_min": 0.92,
+      "msg": "  starting (60s) \u2014 $0.02"
+    },
+    {
+      "utc": "2026-12-04T15:00:31+00:00",
+      "elapsed_min": 2.02,
+      "msg": "  starting (120s) \u2014 $0.04"
+    },
+    {
+      "utc": "2026-12-04T15:01:03+00:00",
+      "elapsed_min": 2.56,
+      "msg": "TCP 22 at 202.181.159.229:15639 after 2.6 min"
+    },
+    {
+      "utc": "2026-12-04T15:01:05+00:00",
+      "elapsed_min": 2.6,
+      "msg": "draw 1: ssh reachable \u2014 $0.05"
+    },
+    {
+      "utc": "2026-12-04T15:01:28+00:00",
+      "elapsed_min": 2.98,
+      "msg": "draw 1: image identity runpod/pytorch:1.1.0-cu1300-torch291-ubuntu2404@595.112.07"
+    },
+    {
+      "utc": "2026-12-04T15:01:28+00:00",
+      "elapsed_min": 2.98,
+      "msg": "draw 1: running setup"
+    },
+    {
+      "utc": "2026-12-04T16:01:34+00:00",
+      "elapsed_min": 63.07,
+      "msg": "setup did not reach SETUP_DONE:\n\u2588\u2588\u2588\u258c  | 149/196 [10:21<00:50,  1.08s/it]\nFetching 196 files:  77%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b  | 150/196 [10:22<00:50,  1.10s/it]\nFetching 196 files:  77%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b  | 151/196 [10:24<00:53,  1.19s/it]\nFetching 196 files:  78%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a  | 152/196 [10:26<01:03,  1.43s/it]\nFetching 196 files:  78%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a  | 153/196 [10:26<00:47,  1.09s/it]\nFetching 196 files:  79%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a  | 154/196 [10:27<00:36,  1.14it/s]\nFetching 196 files:  79%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589  | 155/196 [10:28<00:44,  1.08s/it]\nFetching 196 files:  80%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589  | 156/196 [10:28<00:34,  1.18it/s]\nFetching 196 files:  80%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588  | 157/196 [10:29<00:26,  1.46it/s]\nFetching 196 files:  81%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588  | 158/196 [10:29<00:19,  1.92it/s]\nFetching 196 files:  81%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588  | 159/196 [10:29<00:15,  2.41it/s]\nFetching 196 files:  82%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f | 160/196 [10:29<00:12,  2.82it/s]\nFetching 196 files:  82%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f | 161/196 [10:29<00:09,  3.58it/s]\nFetching 196 files:  83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 162/196 [10:30<00:17,  1.90it/s]\nFetching 196 files:  83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 163/196 [10:31<00:15,  2.18it/s]\nFetching 196 files:  84%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 164/196 [10:34<00:41,  1.29s/it]\nFetching 196 files:  84%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d | 165/196 [10:35<00:34,  1.10s/it]\nFetching 196 files:  85%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d | 166/196 [10:36<00:37,  1.25s/it]\nFetching 196 files:  85%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c | 167/196 [10:39<00:45,  1.58s/it]\nFetching 196 files:  86%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c | 168/196 [10:46<01:32,  3.30s/it]\nFetching 196 files:  86%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c | 169/196 [11:14<04:51, 10.78s/it]\nFetching 196 files:  87%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b | 170/196 [11:15<03:26,  7.94s/it]\nFetching 196 files:  87%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b | 171/196 [11:18<02:38,  6.34s/it]\nFetching 196 files:  88%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a | 172/196 [11:52<05:51, 14.64s/it]\nFetching 196 files:  88%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a | 173/196 [12:52<10:50, 28.28s/it]\nFetching 196 files:  89%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589 | 174/196 [12:52<07:17, 19.89s/it]\nFetching 196 files:  89%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589 | 175/196 [14:15<13:29, 38.53s/it]\nFetching 196 files:  90%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589 | 176/196 [14:51<12:38, 37.91s/it]\nFetching 196 files:  90%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588 | 177/196 [14:51<08:25, 26.63s/it]"
+    },
+    {
+      "utc": "2026-12-04T16:01:34+00:00",
+      "elapsed_min": 63.07,
+      "msg": "ABORT after draw 1: setup_failed"
+    },
+    {
+      "utc": "2026-12-04T16:01:34+00:00",
+      "elapsed_min": 63.07,
+      "msg": "deleting pod (setup setup_failed)"
+    },
+    {
+      "utc": "2026-12-04T16:01:45+00:00",
+      "elapsed_min": 63.26,
+      "msg": "pod deleted \u2014 63.3 min, $1.15; provider confirms gone: True"
+    }
+  ],
+  "stages": {
+    "setup": [
+      {
+        "draw": 1,
+        "setup_done": "0",
+        "host_cold": "0",
+        "setup_rc": "",
+        "tail": ""
+      }
+    ]
+  },
+  "authorization": {
+    "schema": "aadistill.stage1.depth_margin_selection.authorization/v1",
+    "authorization_id": "stage1.depth_margin_selection.dms_train_20261204_145702",
+    "version": 1,
+    "granted_utc": "2026-12-04T14:57:07+00:00",
+    "granted_by": "maintainer",
+    "plan_id": "stage1.depth_margin_selection",
+    "study_identity_sha256": "90f72f96dfe9f08c7a1eb4cbfd65b2d7b9e494eb4e745b9117cf00c1a8d488ef",
+    "expected_usd": 5.02,
+    "hard_cap_usd": 17.86,
+    "authorized_stages": [],
+    "stage_conditions": {
+      "identity:configs/stages/stage-1/depth_margin_selection/design.json": "6878e12c9afa1795b645190fa994d44f7a3c45eb6dfc8ecdddc84bdc89947ab0",
+      "identity:configs/stages/stage-1/depth_margin_selection/training_design.json": "08e5ae605a8391abfb910dc66b69b4d1b79d7f5f15746f91d3cd129cce18d561",
+      "arm": "depth_margin_grad",
+      "plan": "logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_grad.json",
+      "plan_sha256": "2620a1405f88a7eddfa66ab1abeed9d399c6c593a1d4a9fcf71c49376cbe8fb9",
+      "init_record_sha256": "c4bd0db591d46a8e7b0f309b67691ee1678809ec17749f71315aed2e8e233421",
+      "resume_from": "transfer/stage1_depth_margin_selection/dms_train_20261204_005858/resume_dms_train_20261204_005858.tgz@2d81dd1d00698a4762fca27c220ca517cc96927963b849a3e5a58f3619129cbb",
+      "kind": "dms_train",
+      "study": "DMS",
+      "dry_run": "false",
+      "grant": "logs/stages/stage-1/depth_margin_selection/budget/approvals/dms_train_grant.json",
+      "grant_sha256": "55e528f0a0f19bdcd4feb7bc6647857b9ab1b0aeb308d5edd235ac66f38b8d10",
+      "gpus": "{\"NVIDIA L40S\": 1.11}",
+      "gpu_count_max": "1",
+      "envelope": "{\"ceiling_usd\": 89.23, \"spent_usd\": 14.6818, \"remaining_usd\": 74.5482, \"runs\": [{\"run_id\": \"dms_train_20261204_005858\", \"usd\": 14.6818}]}",
+      "live_position": "{\"fetched_utc\": \"2026-12-04T14:57:05+00:00\", \"provider_billed_usd\": 1215.9307, \"committed_usd\": 1216.3555, \"project_cap_usd\": 1310.0, \"project_remaining_usd\": 93.6445, \"account_pods\": [], \"account_volumes\": [], \"balance_usd\": 143.7683008035, \"spend_per_hour\": 0.0, \"rule\": \"shared.project_position: mixed_governance.position + engineering-campaign subruns\", \"unposted_sessions\": 11, \"campaign_unposted\": 0, \"campaign_teardown_confirmed_by\": {\"subrun record\": 25, \"reconciliation\": 30}}"
+    },
+    "scope_note": "takeover of dms_train_20261204_005858 (RUN_FAILED: the final refused by the relay quota, lost with the pod) from step_007728 verified on the dev box: steps 7,729-9,701, the final, eval-set-1 in both modes; 855 driver minutes at the floor-rate bounds (training 1,973 x 7.241 s, the save point's restore, the last save point's and the final's copies, the init fetch, evaluation 3.0 h)",
+    "authorizes_engineering_validation": false,
+    "authorizes_formal": true,
+    "authorizes_training": true,
+    "authorizes_evaluation": true,
+    "authorizes_teacher_generation": false,
+    "authorizes_paid_storage": false,
+    "authorized_session_commit": null,
+    "harness_source_digest": "6ce05e2186c323dde953bff20d076edd708d6cf6fa08c4a4b954f83d8816ee26",
+    "harness_source_files": [
+      "src/aadistill/__init__.py",
+      "src/aadistill/data/__init__.py",
+      "src/aadistill/data/cleaning.py",
+      "src/aadistill/data/code_exec.py",
+      "src/aadistill/data/dataset.py",
+      "src/aadistill/data/diversity.py",
+      "src/aadistill/data/e5_pack.py",
+      "src/aadistill/data/extra_stream.py",
+      "src/aadistill/data/ladder.py",
+      "src/aadistill/data/mixture.py",
+      "src/aadistill/data/nested_ladder.py",
+      "src/aadistill/data/paired_corpus.py",
+      "src/aadistill/data/prefix_split.py",
+      "src/aadistill/data/recovery.py",
+      "src/aadistill/data/sequence_packing.py",
+      "src/aadistill/data/sessions.py",
+      "src/aadistill/data/target_policy.py",
+      "src/aadistill/data/target_quality.py",
+      "src/aadistill/data/token_documents.py",
+      "src/aadistill/data/tool_calls.py",
+      "src/aadistill/data/tools.py",
+      "src/aadistill/data/verify.py",
+      "src/aadistill/evaluation/__init__.py",
+      "src/aadistill/evaluation/behavior.py",
+      "src/aadistill/evaluation/capability.py",
+      "src/aadistill/evaluation/degeneration.py",
+      "src/aadistill/evaluation/eval_registry.py",
+      "src/aadistill/evaluation/function_error.py",
+      "src/aadistill/evaluation/general_text.py",
+      "src/aadistill/evaluation/init_nll.py",
+      "src/aadistill/evaluation/isolation.py",
+      "src/aadistill/evaluation/oracle_reasoning.py",
+      "src/aadistill/evaluation/paired_stats.py",
+      "src/aadistill/evaluation/protocol_field.py",
+      "src/aadistill/evaluation/strict_answer.py",
+      "src/aadistill/evaluation/usable_rollout.py",
+      "src/aadistill/governance/__init__.py",
+      "src/aadistill/governance/artifact_manifest.py",
+      "src/aadistill/governance/authorization.py",
+      "src/aadistill/governance/closure.py",
+      "src/aadistill/governance/grant.py",
+      "src/aadistill/governance/post_freeze.py",
+      "src/aadistill/infrastructure/__init__.py",
+      "src/aadistill/infrastructure/artifact_gate.py",
+      "src/aadistill/infrastructure/budget.py",
+      "src/aadistill/infrastructure/bundle_transport.py",
+      "src/aadistill/infrastructure/env.py",
+      "src/aadistill/infrastructure/failure_signature.py",
+      "src/aadistill/infrastructure/log_relay.py",
+      "src/aadistill/infrastructure/manifest.py",
+      "src/aadistill/infrastructure/provider.py",
+      "src/aadistill/infrastructure/remote.py",
+      "src/aadistill/infrastructure/session.py",
+      "src/aadistill/infrastructure/session_prechecks.py",
+      "src/aadistill/infrastructure/session_runner.py",
+      "src/aadistill/infrastructure/source_identity.py",
+      "src/aadistill/infrastructure/transfer.py",
+      "src/aadistill/infrastructure/watchdog.py",
+      "src/aadistill/initialization/__init__.py",
+      "src/aadistill/initialization/adapters/__init__.py",
+      "src/aadistill/initialization/adapters/families.py",
+      "src/aadistill/initialization/adapters/projected_residual.py",
+      "src/aadistill/initialization/adapters/projected_residual_vllm.py",
+      "src/aadistill/initialization/adapters/qwen3.py",
+      "src/aadistill/initialization/adapters/recurrent_depth.py",
+      "src/aadistill/initialization/adapters/recurrent_depth_vllm.py",
+      "src/aadistill/initialization/baseline.py",
+      "src/aadistill/initialization/calibration/__init__.py",
+      "src/aadistill/initialization/calibration/batching.py",
+      "src/aadistill/initialization/calibration/datasets.py",
+      "src/aadistill/initialization/calibration/items.py",
+      "src/aadistill/initialization/calibration/packing.py",
+      "src/aadistill/initialization/calibration/profiles.py",
+      "src/aadistill/initialization/device.py",
+      "src/aadistill/initialization/execution.py",
+      "src/aadistill/initialization/operators/__init__.py",
+      "src/aadistill/initialization/operators/_common.py",
+      "src/aadistill/initialization/operators/attention/__init__.py",
+      "src/aadistill/initialization/operators/attention/gqa/__init__.py",
+      "src/aadistill/initialization/operators/attention/gqa/_common.py",
+      "src/aadistill/initialization/operators/attention/gqa/_statistics.py",
+      "src/aadistill/initialization/operators/attention/gqa/activation_importance.py",
+      "src/aadistill/initialization/operators/attention/gqa/causal_kl.py",
+      "src/aadistill/initialization/operators/attention/gqa/weight_proxy.py",
+      "src/aadistill/initialization/operators/base.py",
+      "src/aadistill/initialization/operators/composite/__init__.py",
+      "src/aadistill/initialization/operators/composite/stage1_sandwich.py",
+      "src/aadistill/initialization/operators/depth/__init__.py",
+      "src/aadistill/initialization/operators/depth/_common.py",
+      "src/aadistill/initialization/operators/depth/causal_kl_greedy.py",
+      "src/aadistill/initialization/operators/depth/positional.py",
+      "src/aadistill/initialization/operators/ffn/__init__.py",
+      "src/aadistill/initialization/operators/ffn/dense/__init__.py",
+      "src/aadistill/initialization/operators/ffn/dense/activation_importance.py",
+      "src/aadistill/initialization/operators/register.py",
+      "src/aadistill/initialization/operators/width/__init__.py",
+      "src/aadistill/initialization/operators/width/residual/__init__.py",
+      "src/aadistill/initialization/operators/width/residual/global_pca.py",
+      "src/aadistill/initialization/planning/__init__.py",
+      "src/aadistill/initialization/planning/fixed_path.py",
+      "src/aadistill/initialization/planning/frozen_mapping.py",
+      "src/aadistill/initialization/planning/generation.py",
+      "src/aadistill/initialization/planning/generation_compat.py",
+      "src/aadistill/initialization/planning/isolation.py",
+      "src/aadistill/initialization/planning/layer_merge.py",
+      "src/aadistill/initialization/planning/metrics.py",
+      "src/aadistill/initialization/planning/operator_config.py",
+      "src/aadistill/initialization/planning/ranking.py",
+      "src/aadistill/initialization/planning/recovery.py",
+      "src/aadistill/initialization/planning/search.py",
+      "src/aadistill/initialization/planning/stage1_import.py",
+      "src/aadistill/initialization/planning/stage1_selection.py",
+      "src/aadistill/initialization/scoring/__init__.py",
+      "src/aadistill/initialization/scoring/batches.py",
+      "src/aadistill/initialization/scoring/content.py",
+      "src/aadistill/initialization/scoring/kl_reference.py",
+      "src/aadistill/initialization/scoring/objective.py",
+      "src/aadistill/initialization/scoring/output_head.py",
+      "src/aadistill/initialization/scoring/positions.py",
+      "src/aadistill/initialization/scoring/protocol_identity.py",
+      "src/aadistill/initialization/scoring/reference_store.py",
+      "src/aadistill/initialization/scoring/rows.py",
+      "src/aadistill/initialization/scoring/support.py",
+      "src/aadistill/initialization/specs/__init__.py",
+      "src/aadistill/initialization/specs/arch.py",
+      "src/aadistill/initialization/specs/artifact.py",
+      "src/aadistill/initialization/specs/identity_collapse.py",
+      "src/aadistill/initialization/specs/materialization.py",
+      "src/aadistill/initialization/specs/metrics.py",
+      "src/aadistill/initialization/specs/state.py",
+      "src/aadistill/initialization/statistics/__init__.py",
+      "src/aadistill/initialization/statistics/collect.py",
+      "src/aadistill/initialization/statistics/contribution.py",
+      "src/aadistill/initialization/statistics/layer_importance.py",
+      "src/aadistill/initialization/statistics/response_margin.py",
+      "src/aadistill/initialization/statistics/reweight.py",
+      "src/aadistill/initialization/statistics/spec.py",
+      "src/aadistill/initialization/transforms/__init__.py",
+      "src/aadistill/initialization/transforms/nll_gate.py",
+      "src/aadistill/initialization/transforms/project.py",
+      "src/aadistill/initialization/transforms/projected_residual.py",
+      "src/aadistill/initialization/transforms/sandwich.py",
+      "src/aadistill/models/__init__.py",
+      "src/aadistill/models/cost_model.py",
+      "src/aadistill/models/quant.py",
+      "src/aadistill/models/student.py",
+      "src/aadistill/models/teacher.py",
+      "src/aadistill/models/tokenizer_contract.py",
+      "src/aadistill/rollout/__init__.py",
+      "src/aadistill/rollout/engines.py",
+      "src/aadistill/rollout/generate.py",
+      "src/aadistill/rollout/snapshots.py",
+      "src/aadistill/runtime/__init__.py",
+      "src/aadistill/runtime/cost.py",
+      "src/aadistill/runtime/cpu_test_env.py",
+      "src/aadistill/runtime/device_handoff.py",
+      "src/aadistill/runtime/durable_store.py",
+      "src/aadistill/runtime/hub_capacity.py",
+      "src/aadistill/runtime/leaf_durability.py",
+      "src/aadistill/runtime/pod_environment.py",
+      "src/aadistill/runtime/run_layout.py",
+      "src/aadistill/runtime/setup_steps.py",
+      "src/aadistill/runtime/staging_contract.py",
+      "src/aadistill/runtime/telemetry.py",
+      "src/aadistill/training/__init__.py",
+      "src/aadistill/training/accounting.py",
+      "src/aadistill/training/hidden_state.py",
+      "src/aadistill/training/lineage.py",
+      "src/aadistill/training/lora.py",
+      "src/aadistill/training/topk_kd.py",
+      "src/aadistill/training/train.py",
+      "scripts/stages/stage-1/depth_merge/__init__.py",
+      "scripts/stages/stage-1/depth_merge/common.py",
+      "scripts/stages/stage-1/depth_merge/merge.py",
+      "scripts/stages/stage-1/depth_merge/split.py",
+      "scripts/stages/stage-1/depth_merge/build_driver.py",
+      "scripts/stages/stage-1/depth_merge/train_driver.py",
+      "scripts/stages/stage-1/depth_merge/plan.py",
+      "scripts/stages/stage-1/depth_merge/session.py",
+      "scripts/stages/stage-1/depth_merge/launch.py",
+      "scripts/stages/stage-1/depth_merge/analysis.py",
+      "scripts/stages/stage-1/depth_recurrence/__init__.py",
+      "scripts/stages/stage-1/depth_recurrence/schedule.py",
+      "scripts/stages/stage-1/depth_recurrence/launch.py",
+      "scripts/stages/stage-1/depth_recurrence/engine_check.py",
+      "scripts/stages/stage-1/single_operator_budget/__init__.py",
+      "scripts/stages/stage-1/single_operator_budget/common.py",
+      "scripts/stages/stage-1/single_operator_budget/train_driver.py",
+      "scripts/stages/stage-1/single_operator_budget/completion.py",
+      "scripts/stages/stage-1/single_operator_budget/launch.py",
+      "scripts/stages/stage-1/single_operator_budget/analysis.py",
+      "scripts/stages/stage-1/teacher_parent_initialization/__init__.py",
+      "scripts/stages/stage-1/teacher_parent_initialization/init_driver.py",
+      "scripts/stages/stage-1/teacher_parent_initialization/train_driver.py",
+      "scripts/stages/stage-1/teacher_parent_initialization/relay.py",
+      "scripts/stages/stage-1/teacher_parent_initialization/plan.py",
+      "scripts/stages/stage-1/teacher_parent_initialization/analysis.py",
+      "scripts/stages/stage-1/teacher_parent_initialization/b_evidence.py",
+      "scripts/stages/stage-1/reasoning_inheritance/analysis.py",
+      "scripts/stages/stage-1/reasoning_inheritance/layer_merge.py",
+      "scripts/stages/stage-1/reasoning_inheritance/layer_merge_analysis.py",
+      "scripts/stages/stage-1/reasoning_inheritance/driver.py",
+      "scripts/stages/stage-1/reasoning_inheritance/launch.py",
+      "scripts/stages/stage-1/reasoning_inheritance/layer_merge_launch.py",
+      "scripts/stages/stage-2/teacher_modes/a1_units.py",
+      "scripts/stages/stage-2/teacher_modes/training_plan.py",
+      "scripts/stages/stage-2/teacher_modes/packed_training_plan.py",
+      "scripts/stages/stage-2/teacher_modes/packed_full_search.py",
+      "scripts/stages/stage-2/teacher_modes/full_search.py",
+      "scripts/stages/stage-0/calibration_volume/score_battery.py",
+      "scripts/stages/stage-0/calibration_volume/run_battery.py",
+      "scripts/shared/evaluation/uncapped_eval.py",
+      "scripts/shared/evaluation/eval_set_scoring.py",
+      "scripts/shared/training/train_stage3.py",
+      "scripts/shared/training/initialization_provenance.py",
+      "scripts/shared/rollout/vllm_plugin_path.py",
+      "scripts/shared/rollout/vllm_plugin/aadistill_vllm_plugin-1.0.dist-info/entry_points.txt",
+      "scripts/shared/study_engineering.py",
+      "scripts/stages/stage-1/depth_margin_selection/__init__.py",
+      "scripts/stages/stage-1/depth_margin_selection/common.py",
+      "scripts/stages/stage-1/depth_margin_selection/pairs.py",
+      "scripts/stages/stage-1/depth_margin_selection/verdicts.py",
+      "scripts/stages/stage-1/depth_margin_selection/generation.py",
+      "scripts/stages/stage-1/depth_margin_selection/gen_driver.py",
+      "scripts/stages/stage-1/depth_margin_selection/freeze.py",
+      "scripts/stages/stage-1/depth_margin_selection/contract.py",
+      "scripts/stages/stage-1/depth_margin_selection/rows.py",
+      "scripts/stages/stage-1/depth_margin_selection/search.py",
+      "scripts/stages/stage-1/depth_margin_selection/teacher.py",
+      "scripts/stages/stage-1/depth_margin_selection/inits.py",
+      "scripts/stages/stage-1/depth_margin_selection/driver.py",
+      "scripts/stages/stage-1/depth_margin_selection/training_design.py",
+      "scripts/stages/stage-1/depth_margin_selection/plan.py",
+      "scripts/stages/stage-1/depth_margin_selection/analysis.py",
+      "scripts/stages/stage-1/depth_margin_selection/launch.py",
+      "scripts/stages/stage-2/teacher_modes/full_search.py",
+      "scripts/stages/stage-2/teacher_modes/tool_episodes.py",
+      "scripts/stages/stage-2/reasoning_data/generation_adapter.py",
+      "scripts/shared/pod/teacher_cache.py"
+    ],
+    "per_launch_hard_usd": 17.86,
+    "provenance_commit": "c8bdaa8b7da9a4ab8fa71e49e9804fb1b8991c48",
+    "enforcement": "the launcher refuses a pod unless this artifact is bound to the study identity and the harness on disk, is not a dry run, has not been used, and its hard cap covers the planned all-in bound and fits the project cap as the provider bills it at launch; setup re-checks the binding on the pod; one artifact funds one run inside the grant's envelope",
+    "authorization_sha256": "d5de0b1a4301cc33278ea634bfa641b7524005738c8bee9b01353cbb510f9a00"
+  },
+  "session_plan_hash": "90f72f96dfe9f08c7a1eb4cbfd65b2d7b9e494eb4e745b9117cf00c1a8d488ef",
+  "harness_source_digest": "6ce05e2186c323dde953bff20d076edd708d6cf6fa08c4a4b954f83d8816ee26",
+  "harness_source_files": [
+    "scripts/shared/evaluation/eval_set_scoring.py",
+    "scripts/shared/evaluation/uncapped_eval.py",
+    "scripts/shared/pod/teacher_cache.py",
+    "scripts/shared/rollout/vllm_plugin/aadistill_vllm_plugin-1.0.dist-info/entry_points.txt",
+    "scripts/shared/rollout/vllm_plugin_path.py",
+    "scripts/shared/study_engineering.py",
+    "scripts/shared/training/initialization_provenance.py",
+    "scripts/shared/training/train_stage3.py",
+    "scripts/stages/stage-0/calibration_volume/run_battery.py",
+    "scripts/stages/stage-0/calibration_volume/score_battery.py",
+    "scripts/stages/stage-1/depth_margin_selection/__init__.py",
+    "scripts/stages/stage-1/depth_margin_selection/analysis.py",
+    "scripts/stages/stage-1/depth_margin_selection/common.py",
+    "scripts/stages/stage-1/depth_margin_selection/contract.py",
+    "scripts/stages/stage-1/depth_margin_selection/driver.py",
+    "scripts/stages/stage-1/depth_margin_selection/freeze.py",
+    "scripts/stages/stage-1/depth_margin_selection/gen_driver.py",
+    "scripts/stages/stage-1/depth_margin_selection/generation.py",
+    "scripts/stages/stage-1/depth_margin_selection/inits.py",
+    "scripts/stages/stage-1/depth_margin_selection/launch.py",
+    "scripts/stages/stage-1/depth_margin_selection/pairs.py",
+    "scripts/stages/stage-1/depth_margin_selection/plan.py",
+    "scripts/stages/stage-1/depth_margin_selection/rows.py",
+    "scripts/stages/stage-1/depth_margin_selection/search.py",
+    "scripts/stages/stage-1/depth_margin_selection/teacher.py",
+    "scripts/stages/stage-1/depth_margin_selection/training_design.py",
+    "scripts/stages/stage-1/depth_margin_selection/verdicts.py",
+    "scripts/stages/stage-1/depth_merge/__init__.py",
+    "scripts/stages/stage-1/depth_merge/analysis.py",
+    "scripts/stages/stage-1/depth_merge/build_driver.py",
+    "scripts/stages/stage-1/depth_merge/common.py",
+    "scripts/stages/stage-1/depth_merge/launch.py",
+    "scripts/stages/stage-1/depth_merge/merge.py",
+    "scripts/stages/stage-1/depth_merge/plan.py",
+    "scripts/stages/stage-1/depth_merge/session.py",
+    "scripts/stages/stage-1/depth_merge/split.py",
+    "scripts/stages/stage-1/depth_merge/train_driver.py",
+    "scripts/stages/stage-1/depth_recurrence/__init__.py",
+    "scripts/stages/stage-1/depth_recurrence/engine_check.py",
+    "scripts/stages/stage-1/depth_recurrence/launch.py",
+    "scripts/stages/stage-1/depth_recurrence/schedule.py",
+    "scripts/stages/stage-1/reasoning_inheritance/analysis.py",
+    "scripts/stages/stage-1/reasoning_inheritance/driver.py",
+    "scripts/stages/stage-1/reasoning_inheritance/launch.py",
+    "scripts/stages/stage-1/reasoning_inheritance/layer_merge.py",
+    "scripts/stages/stage-1/reasoning_inheritance/layer_merge_analysis.py",
+    "scripts/stages/stage-1/reasoning_inheritance/layer_merge_launch.py",
+    "scripts/stages/stage-1/single_operator_budget/__init__.py",
+    "scripts/stages/stage-1/single_operator_budget/analysis.py",
+    "scripts/stages/stage-1/single_operator_budget/common.py",
+    "scripts/stages/stage-1/single_operator_budget/completion.py",
+    "scripts/stages/stage-1/single_operator_budget/launch.py",
+    "scripts/stages/stage-1/single_operator_budget/train_driver.py",
+    "scripts/stages/stage-1/teacher_parent_initialization/__init__.py",
+    "scripts/stages/stage-1/teacher_parent_initialization/analysis.py",
+    "scripts/stages/stage-1/teacher_parent_initialization/b_evidence.py",
+    "scripts/stages/stage-1/teacher_parent_initialization/init_driver.py",
+    "scripts/stages/stage-1/teacher_parent_initialization/plan.py",
+    "scripts/stages/stage-1/teacher_parent_initialization/relay.py",
+    "scripts/stages/stage-1/teacher_parent_initialization/train_driver.py",
+    "scripts/stages/stage-2/reasoning_data/generation_adapter.py",
+    "scripts/stages/stage-2/teacher_modes/a1_units.py",
+    "scripts/stages/stage-2/teacher_modes/full_search.py",
+    "scripts/stages/stage-2/teacher_modes/full_search.py",
+    "scripts/stages/stage-2/teacher_modes/packed_full_search.py",
+    "scripts/stages/stage-2/teacher_modes/packed_training_plan.py",
+    "scripts/stages/stage-2/teacher_modes/tool_episodes.py",
+    "scripts/stages/stage-2/teacher_modes/training_plan.py",
+    "src/aadistill/__init__.py",
+    "src/aadistill/data/__init__.py",
+    "src/aadistill/data/cleaning.py",
+    "src/aadistill/data/code_exec.py",
+    "src/aadistill/data/dataset.py",
+    "src/aadistill/data/diversity.py",
+    "src/aadistill/data/e5_pack.py",
+    "src/aadistill/data/extra_stream.py",
+    "src/aadistill/data/ladder.py",
+    "src/aadistill/data/mixture.py",
+    "src/aadistill/data/nested_ladder.py",
+    "src/aadistill/data/paired_corpus.py",
+    "src/aadistill/data/prefix_split.py",
+    "src/aadistill/data/recovery.py",
+    "src/aadistill/data/sequence_packing.py",
+    "src/aadistill/data/sessions.py",
+    "src/aadistill/data/target_policy.py",
+    "src/aadistill/data/target_quality.py",
+    "src/aadistill/data/token_documents.py",
+    "src/aadistill/data/tool_calls.py",
+    "src/aadistill/data/tools.py",
+    "src/aadistill/data/verify.py",
+    "src/aadistill/evaluation/__init__.py",
+    "src/aadistill/evaluation/behavior.py",
+    "src/aadistill/evaluation/capability.py",
+    "src/aadistill/evaluation/degeneration.py",
+    "src/aadistill/evaluation/eval_registry.py",
+    "src/aadistill/evaluation/function_error.py",
+    "src/aadistill/evaluation/general_text.py",
+    "src/aadistill/evaluation/init_nll.py",
+    "src/aadistill/evaluation/isolation.py",
+    "src/aadistill/evaluation/oracle_reasoning.py",
+    "src/aadistill/evaluation/paired_stats.py",
+    "src/aadistill/evaluation/protocol_field.py",
+    "src/aadistill/evaluation/strict_answer.py",
+    "src/aadistill/evaluation/usable_rollout.py",
+    "src/aadistill/governance/__init__.py",
+    "src/aadistill/governance/artifact_manifest.py",
+    "src/aadistill/governance/authorization.py",
+    "src/aadistill/governance/closure.py",
+    "src/aadistill/governance/grant.py",
+    "src/aadistill/governance/post_freeze.py",
+    "src/aadistill/infrastructure/__init__.py",
+    "src/aadistill/infrastructure/artifact_gate.py",
+    "src/aadistill/infrastructure/budget.py",
+    "src/aadistill/infrastructure/bundle_transport.py",
+    "src/aadistill/infrastructure/env.py",
+    "src/aadistill/infrastructure/failure_signature.py",
+    "src/aadistill/infrastructure/log_relay.py",
+    "src/aadistill/infrastructure/manifest.py",
+    "src/aadistill/infrastructure/provider.py",
+    "src/aadistill/infrastructure/remote.py",
+    "src/aadistill/infrastructure/session.py",
+    "src/aadistill/infrastructure/session_prechecks.py",
+    "src/aadistill/infrastructure/session_runner.py",
+    "src/aadistill/infrastructure/source_identity.py",
+    "src/aadistill/infrastructure/transfer.py",
+    "src/aadistill/infrastructure/watchdog.py",
+    "src/aadistill/initialization/__init__.py",
+    "src/aadistill/initialization/adapters/__init__.py",
+    "src/aadistill/initialization/adapters/families.py",
+    "src/aadistill/initialization/adapters/projected_residual.py",
+    "src/aadistill/initialization/adapters/projected_residual_vllm.py",
+    "src/aadistill/initialization/adapters/qwen3.py",
+    "src/aadistill/initialization/adapters/recurrent_depth.py",
+    "src/aadistill/initialization/adapters/recurrent_depth_vllm.py",
+    "src/aadistill/initialization/baseline.py",
+    "src/aadistill/initialization/calibration/__init__.py",
+    "src/aadistill/initialization/calibration/batching.py",
+    "src/aadistill/initialization/calibration/datasets.py",
+    "src/aadistill/initialization/calibration/items.py",
+    "src/aadistill/initialization/calibration/packing.py",
+    "src/aadistill/initialization/calibration/profiles.py",
+    "src/aadistill/initialization/device.py",
+    "src/aadistill/initialization/execution.py",
+    "src/aadistill/initialization/operators/__init__.py",
+    "src/aadistill/initialization/operators/_common.py",
+    "src/aadistill/initialization/operators/attention/__init__.py",
+    "src/aadistill/initialization/operators/attention/gqa/__init__.py",
+    "src/aadistill/initialization/operators/attention/gqa/_common.py",
+    "src/aadistill/initialization/operators/attention/gqa/_statistics.py",
+    "src/aadistill/initialization/operators/attention/gqa/activation_importance.py",
+    "src/aadistill/initialization/operators/attention/gqa/causal_kl.py",
+    "src/aadistill/initialization/operators/attention/gqa/weight_proxy.py",
+    "src/aadistill/initialization/operators/base.py",
+    "src/aadistill/initialization/operators/composite/__init__.py",
+    "src/aadistill/initialization/operators/composite/stage1_sandwich.py",
+    "src/aadistill/initialization/operators/depth/__init__.py",
+    "src/aadistill/initialization/operators/depth/_common.py",
+    "src/aadistill/initialization/operators/depth/causal_kl_greedy.py",
+    "src/aadistill/initialization/operators/depth/positional.py",
+    "src/aadistill/initialization/operators/ffn/__init__.py",
+    "src/aadistill/initialization/operators/ffn/dense/__init__.py",
+    "src/aadistill/initialization/operators/ffn/dense/activation_importance.py",
+    "src/aadistill/initialization/operators/register.py",
+    "src/aadistill/initialization/operators/width/__init__.py",
+    "src/aadistill/initialization/operators/width/residual/__init__.py",
+    "src/aadistill/initialization/operators/width/residual/global_pca.py",
+    "src/aadistill/initialization/planning/__init__.py",
+    "src/aadistill/initialization/planning/fixed_path.py",
+    "src/aadistill/initialization/planning/frozen_mapping.py",
+    "src/aadistill/initialization/planning/generation.py",
+    "src/aadistill/initialization/planning/generation_compat.py",
+    "src/aadistill/initialization/planning/isolation.py",
+    "src/aadistill/initialization/planning/layer_merge.py",
+    "src/aadistill/initialization/planning/metrics.py",
+    "src/aadistill/initialization/planning/operator_config.py",
+    "src/aadistill/initialization/planning/ranking.py",
+    "src/aadistill/initialization/planning/recovery.py",
+    "src/aadistill/initialization/planning/search.py",
+    "src/aadistill/initialization/planning/stage1_import.py",
+    "src/aadistill/initialization/planning/stage1_selection.py",
+    "src/aadistill/initialization/scoring/__init__.py",
+    "src/aadistill/initialization/scoring/batches.py",
+    "src/aadistill/initialization/scoring/content.py",
+    "src/aadistill/initialization/scoring/kl_reference.py",
+    "src/aadistill/initialization/scoring/objective.py",
+    "src/aadistill/initialization/scoring/output_head.py",
+    "src/aadistill/initialization/scoring/positions.py",
+    "src/aadistill/initialization/scoring/protocol_identity.py",
+    "src/aadistill/initialization/scoring/reference_store.py",
+    "src/aadistill/initialization/scoring/rows.py",
+    "src/aadistill/initialization/scoring/support.py",
+    "src/aadistill/initialization/specs/__init__.py",
+    "src/aadistill/initialization/specs/arch.py",
+    "src/aadistill/initialization/specs/artifact.py",
+    "src/aadistill/initialization/specs/identity_collapse.py",
+    "src/aadistill/initialization/specs/materialization.py",
+    "src/aadistill/initialization/specs/metrics.py",
+    "src/aadistill/initialization/specs/state.py",
+    "src/aadistill/initialization/statistics/__init__.py",
+    "src/aadistill/initialization/statistics/collect.py",
+    "src/aadistill/initialization/statistics/contribution.py",
+    "src/aadistill/initialization/statistics/layer_importance.py",
+    "src/aadistill/initialization/statistics/response_margin.py",
+    "src/aadistill/initialization/statistics/reweight.py",
+    "src/aadistill/initialization/statistics/spec.py",
+    "src/aadistill/initialization/transforms/__init__.py",
+    "src/aadistill/initialization/transforms/nll_gate.py",
+    "src/aadistill/initialization/transforms/project.py",
+    "src/aadistill/initialization/transforms/projected_residual.py",
+    "src/aadistill/initialization/transforms/sandwich.py",
+    "src/aadistill/models/__init__.py",
+    "src/aadistill/models/cost_model.py",
+    "src/aadistill/models/quant.py",
+    "src/aadistill/models/student.py",
+    "src/aadistill/models/teacher.py",
+    "src/aadistill/models/tokenizer_contract.py",
+    "src/aadistill/rollout/__init__.py",
+    "src/aadistill/rollout/engines.py",
+    "src/aadistill/rollout/generate.py",
+    "src/aadistill/rollout/snapshots.py",
+    "src/aadistill/runtime/__init__.py",
+    "src/aadistill/runtime/cost.py",
+    "src/aadistill/runtime/cpu_test_env.py",
+    "src/aadistill/runtime/device_handoff.py",
+    "src/aadistill/runtime/durable_store.py",
+    "src/aadistill/runtime/hub_capacity.py",
+    "src/aadistill/runtime/leaf_durability.py",
+    "src/aadistill/runtime/pod_environment.py",
+    "src/aadistill/runtime/run_layout.py",
+    "src/aadistill/runtime/setup_steps.py",
+    "src/aadistill/runtime/staging_contract.py",
+    "src/aadistill/runtime/telemetry.py",
+    "src/aadistill/training/__init__.py",
+    "src/aadistill/training/accounting.py",
+    "src/aadistill/training/hidden_state.py",
+    "src/aadistill/training/lineage.py",
+    "src/aadistill/training/lora.py",
+    "src/aadistill/training/topk_kd.py",
+    "src/aadistill/training/train.py"
+  ],
+  "budget_plan": {
+    "price_per_hour": 1.11,
+    "authorized_usd": 17.86,
+    "expected_minutes": 885.0,
+    "soft_stop_minutes": 939.75,
+    "artifact_recovery_reserve_minutes": 10.0,
+    "hard_terminate_minutes": 949.75,
+    "step_time": {
+      "seconds": 1.0,
+      "source": "unused: the validation is one phase (arms=0)",
+      "measured": true
+    },
+    "breakdown": [
+      {
+        "name": "setup",
+        "minutes": 25.0
+      },
+      {
+        "name": "train",
+        "minutes": 0.0
+      },
+      {
+        "name": "evaluate",
+        "minutes": 0.0
+      },
+      {
+        "name": "transfer",
+        "minutes": 5.0
+      },
+      {
+        "name": "DMS_dms_train",
+        "minutes": 855.0
+      }
+    ],
+    "soft_stop_reserves": [
+      {
+        "name": "closeout_and_teardown",
+        "minutes": 10.5
+      }
+    ],
+    "notes": [],
+    "soft_stop_reserve_minutes": 10.5,
+    "expected_usd": 16.3725,
+    "soft_stop_usd": 17.3854,
+    "artifact_recovery_reserve_usd": 0.185,
+    "hard_terminate_usd": 17.5704
+  },
+  "poll_lifetime": {
+    "ok": true,
+    "message": "polling 951.8 min: the plan's 949.8 min hard bound plus two 60 s polls (derived)",
+    "poll_limit_min": 951.8
+  },
+  "quoted_price_per_hour": 1.09,
+  "gpu_count": 1,
+  "stock_status": "Low",
+  "account_balance": {
+    "known": true,
+    "client_balance_usd": 143.7683008035,
+    "current_spend_per_hr": 0.0,
+    "min_balance_usd": 0.0,
+    "under_balance": false,
+    "error": null,
+    "required_usd": 17.5704,
+    "ok": true,
+    "why": "the provider account holds $143.7683 against the $17.5704 this session must be able to fund",
+    "_rule": "the provider account and this repository's allowances are different things and both must be sufficient; this is the provider half"
+  },
+  "account_resources": {
+    "checked": true,
+    "known": true,
+    "pods": [],
+    "network_volumes": [],
+    "error": null,
+    "accounted": [],
+    "unaccounted": [],
+    "ok": true,
+    "why": "the provider account holds only the 0 resource(s) the records account for"
+  },
+  "prechecks": [
+    {
+      "check": "the_study_is_open",
+      "ok": true,
+      "message": "DMS and its dms_train kind are open"
+    },
+    {
+      "check": "the_artifact_is_this_studys_and_unused",
+      "ok": true,
+      "message": "a DMS dms_train artifact, unused"
+    },
+    {
+      "check": "the_gpu_and_price_are_the_grants",
+      "ok": true,
+      "message": "1 x NVIDIA L40S at no more than $1.11/h for the pod, as granted"
+    },
+    {
+      "check": "all_in_within_cap",
+      "ok": true,
+      "message": "all-in $17.8539 over 951.0 min, inside $17.86"
+    },
+    {
+      "check": "the_study_identity_is_the_authorized_one",
+      "ok": true,
+      "message": "study identity 90f72f96dfe9 is the authorized one"
+    },
+    {
+      "check": "bound_files_are_in_the_session_commit",
+      "ok": true,
+      "message": "every bound file is in the session commit"
+    },
+    {
+      "check": "the_project_cap_holds_now",
+      "ok": true,
+      "message": "$17.86 inside the envelope ($74.5482) and the $93.6445 the project cap leaves now"
+    },
+    {
+      "check": "the_authorization_is_in_the_session_commit",
+      "ok": true,
+      "message": "the authorization is in session commit 7ae5b5992314"
+    },
+    {
+      "check": "the_teardown_reserve_stays",
+      "ok": true,
+      "message": "the cap and the teardown reserve fit"
+    },
+    {
+      "check": "the_kind_records_are_the_bound_ones",
+      "ok": true,
+      "message": "the artifact binds this tree's records"
+    },
+    {
+      "check": "the_initialization_is_durable",
+      "ok": true,
+      "message": "depth_margin_grad's initialization is on the relay with its recorded hashes"
+    },
+    {
+      "check": "the_engine_validation_applies",
+      "ok": true,
+      "message": "no engine validation to reuse, or the reused record stands for this plan"
+    },
+    {
+      "check": "the_relay_has_room",
+      "ok": true,
+      "message": "the remaining rotation needs 20.5 GiB (its peak 19.50 GiB + the 1.00 GiB margin): 3 object(s), 20.50 GiB: ACCEPTED (200) 3/3 granted an upload action"
+    },
+    {
+      "check": "the_dev_box_has_room",
+      "ok": true,
+      "message": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/dms_train_20261204_145702: 19.86 GiB free for the session's 1.50 GiB evidence bound"
+    },
+    {
+      "check": "the_launch_runs_the_authorized_arm_and_plan",
+      "ok": true,
+      "message": "the artifact funds the plan this launch runs (depth_margin_grad)"
+    }
+  ],
+  "all_in_bound": {
+    "billable_minutes": 951.0,
+    "price_per_hour": 1.11,
+    "container_disk_gb": 120,
+    "gpu_usd": 17.5935,
+    "disk_usd": 0.2604,
+    "all_in_usd": 17.8539,
+    "highest_price_inside_cap": 1.11
+  },
+  "live_position": {
+    "fetched_utc": "2026-12-04T14:58:20+00:00",
+    "provider_billed_usd": 1215.9307,
+    "committed_usd": 1216.3555,
+    "project_cap_usd": 1310.0,
+    "project_remaining_usd": 93.6445,
+    "account_pods": [],
+    "account_volumes": [],
+    "balance_usd": 143.7683008035,
+    "spend_per_hour": 0.0,
+    "rule": "shared.project_position: mixed_governance.position + engineering-campaign subruns",
+    "unposted_sessions": 11,
+    "campaign_unposted": 0,
+    "campaign_teardown_confirmed_by": {
+      "subrun record": 25,
+      "reconciliation": 30
+    }
+  },
+  "envelope": {
+    "ceiling_usd": 89.23,
+    "spent_usd": 14.6818,
+    "remaining_usd": 74.5482,
+    "runs": [
+      {
+        "run_id": "dms_train_20261204_005858",
+        "usd": 14.6818
+      },
+      {
+        "run_id": "dms_train_20261204_145702",
+        "usd": 0.0
+      }
+    ]
+  },
+  "relay_reclaim": {
+    "schema": "aadistill.stage1.single_operator_budget.relay_reclaim/v1",
+    "arm": "depth_margin_grad",
+    "units": {
+      "depth_margin_grad-s20260726": {
+        "kept": {
+          "tag": "step_007728",
+          "step": 7728,
+          "prefix": "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/savepoints/step_007728",
+          "why": "the latest valid save point: the one a takeover restores"
+        },
+        "removed": [],
+        "not_removed": [],
+        "invalid": []
+      }
+    },
+    "checked_utc": "2026-12-04T14:58:24Z"
+  },
+  "relay_state": {
+    "depth_margin_grad-s20260726": {
+      "save_points": [
+        7728
+      ],
+      "final": false,
+      "not_reusable": []
+    }
+  },
+  "relay_need": {
+    "rotation_peak_bytes": 20934572032,
+    "end_bytes": -12919164928,
+    "archive_bytes": 134217728,
+    "peak_bytes": 20934572032,
+    "margin_bytes": 1073741824,
+    "need_bytes": 22008313856,
+    "need_gib": 20.5,
+    "rule": "max(rotation peak, rotation end + closeout archive) + the registered margin"
+  },
+  "relay_room": "3 object(s), 20.50 GiB: ACCEPTED (200) 3/3 granted an upload action",
+  "dev_box_room": {
+    "free_bytes": 21320388608,
+    "bound_bytes": 1610612736,
+    "path": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/dms_train_20261204_145702"
+  },
+  "precheck": {
+    "relay_needed": [
+      "transfer/stage3_sr/A-MIX-6cat-sr/4c794692a1d6072c/blocks.npz",
+      "transfer/stage3_sr/A-MIX-6cat-sr/aaa6fcb0b708f766/ladder.json",
+      "transfer/stage3_sr/A-MIX-6cat-sr/63ad3c7fbc8dd2ca/audit.jsonl",
+      "transfer/stage1_depth_margin_selection/dms_train_20261204_005858/resume_dms_train_20261204_005858.tgz"
+    ],
+    "relay_missing": [],
+    "relay_repos": {
+      "AlphaAvatar/aadistill-artifacts": 4
+    },
+    "relay_repo_files_listed": {
+      "AlphaAvatar/aadistill-artifacts": 1363
+    },
+    "local_assets": [
+      "artifacts/stages/stage-3/eval/battery_v2"
+    ],
+    "local_missing": []
+  },
+  "acquisition": {
+    "create_attempts": 12,
+    "create_retry_seconds": 300.0,
+    "attempts": [
+      {
+        "draw": 1,
+        "attempt": 1,
+        "request": "d1a1fad050",
+        "placement": [],
+        "request_utc": "2026-12-04T14:58:28+00:00",
+        "terminate_after_utc": "2026-12-05T06:48:13Z",
+        "outcome": "created",
+        "pod_id": "nfjoxmm5or64o5"
+      }
+    ]
+  },
+  "pod_id": "nfjoxmm5or64o5",
+  "actual_price_per_hour": 1.09,
+  "pod_record": {
+    "dataCenterId": null,
+    "createdAt": "2026-12-04T14:58:29.86Z",
+    "costPerHr": null,
+    "cost": 1.09,
+    "machineId": null,
+    "name": "aadistill-stage1_depth_margin_selection-dms_train-d1a1fad050"
+  },
+  "start": {
+    "basis": "provider createdAt",
+    "request_utc": "2026-12-04T14:58:28+00:00",
+    "provider_created_utc": "2026-12-04T14:58:29.86Z",
+    "start_epoch": 1796396309.86
+  },
+  "provider_resource_created": true,
+  "one_use_grant_consumed": true,
+  "watchdog_journals": [
+    "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/dms_train_20261204_145702/watchdog_nfjoxmm5or64o5.jsonl"
+  ],
+  "watchdog_owns_pod": "nfjoxmm5or64o5",
+  "billed_window_deadline_utc": "2026-12-05T06:48:14Z",
+  "terminate_after_utc": null,
+  "image_identity": {
+    "image_name": "runpod/pytorch:1.1.0-cu1300-torch291-ubuntu2404",
+    "observed": [
+      "595.112.07"
+    ],
+    "digest": "runpod/pytorch:1.1.0-cu1300-torch291-ubuntu2404@595.112.07"
+  },
+  "setup_environment": {
+    "BUNDLE_NAME": "aad_autoinit_7ae5b599.bundle",
+    "SESSION_ASSETS": "battery_v2:artifacts/stages/stage-3/eval",
+    "SESSION_AUTH_PATH": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_145702/governance/authorization.json",
+    "SESSION_COMMIT": "7ae5b5992314031f6148b12ad75fd8b6956e2be6",
+    "SESSION_KIND": "stage1_depth_margin_selection",
+    "SESSION_PLAN_HASH": "90f72f96dfe9f08c7a1eb4cbfd65b2d7b9e494eb4e745b9117cf00c1a8d488ef",
+    "SESSION_RELAY_INPUTS": "[{\"also_stage_to\":null,\"dest\":\"artifacts/stages/stage-2/teacher_modes/packs_6cat/A-MIX-6cat-sr\",\"path\":\"transfer/stage3_sr/A-MIX-6cat-sr/4c794692a1d6072c/blocks.npz\",\"repo\":\"AlphaAvatar/aadistill-artifacts\",\"sha256\":\"4c794692a1d6072ced81c2192aa3493b14dab9a6904132a44645c93107cdbfee\"},{\"also_stage_to\":null,\"dest\":\"artifacts/stages/stage-2/teacher_modes/packs_6cat/A-MIX-6cat-sr\",\"path\":\"transfer/stage3_sr/A-MIX-6cat-sr/aaa6fcb0b708f766/ladder.json\",\"repo\":\"AlphaAvatar/aadistill-artifacts\",\"sha256\":\"aaa6fcb0b708f7665c4e7b4f9c8fe94666f024425075984ecf90250b735d0519\"},{\"also_stage_to\":null,\"dest\":\"artifacts/stages/stage-2/teacher_modes/packs_6cat/A-MIX-6cat-sr\",\"path\":\"transfer/stage3_sr/A-MIX-6cat-sr/63ad3c7fbc8dd2ca/audit.jsonl\",\"repo\":\"AlphaAvatar/aadistill-artifacts\",\"sha256\":\"63ad3c7fbc8dd2ca2ee4992565f4f85f79184487dea15c512f41a9d40fb0b598\"},{\"also_stage_to\":null,\"dest\":\"artifacts/stages/stage-1/depth_margin_selection/resume\",\"path\":\"transfer/stage1_depth_margin_selection/dms_train_20261204_005858/resume_dms_train_20261204_005858.tgz\",\"repo\":\"AlphaAvatar/aadistill-artifacts\",\"sha256\":\"2d81dd1d00698a4762fca27c220ca517cc96927963b849a3e5a58f3619129cbb\"}]",
+    "SESSION_SETUP_MARKERS": "ENV_READY REPO_READY ASSETS_STAGED TRAIN_ENV VLLM_READY TEACHER_READY AUTHORIZATION_OK SETUP_DONE",
+    "SESSION_STATUS": "/workspace/stage1_depth_margin_selection.status",
+    "SESSION_TEST_IGNORES": "",
+    "SESSION_TEST_PATHS": "",
+    "TEACHER_MODEL": "Qwen/Qwen3-4B",
+    "TEACHER_REVISION": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "TESTS_MAX_S": "600",
+    "UV_MAX_S": "1500"
+  },
+  "final_pod_state": {
+    "exists": false,
+    "desired_status": "TERMINATED",
+    "billing": false
+  },
+  "provider_confirms_gone": true,
+  "cost": {
+    "price_per_hour": 1.09,
+    "elapsed_minutes": 63.26,
+    "actual_usd": 1.1492,
+    "extra_resources_usd": 0,
+    "authorized_usd": 17.86,
+    "within_authorization": true
+  },
+  "passed": false,
+  "cleanup_is_not_success": "artifacts are collected and the pod is torn down on every path; the session outcome is decided by the driver's terminal marker alone",
+  "finished_utc": "2026-12-04T16:01:45+00:00"
+}
