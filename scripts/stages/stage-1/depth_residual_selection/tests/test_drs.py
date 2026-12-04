@@ -523,7 +523,7 @@ def test_the_driver_saves_a_refusal_and_stops(rehearsal, monkeypatch):
     assert not (tmp / "out" / "inits").exists() and calls["put"] == 0
 
 
-@pytest.mark.parametrize("delta,reading", [(1.0, "implementation_suspect"), ("ulp", "floating_point_rounding_scale")])
+@pytest.mark.parametrize("delta,reading", [(1.0, "implementation_suspect"), ("eps", "floating_point_rounding_scale")])
 def test_a_preflight_mismatch_is_recorded_read_and_refused(rehearsal, monkeypatch, delta, reading):
     DR, I, calls, tmp = rehearsal
     from aadistill.initialization.statistics import window_residual as WRm
@@ -531,7 +531,7 @@ def test_a_preflight_mismatch_is_recorded_read_and_refused(rehearsal, monkeypatc
 
     def shifted(*a, **k):
         out = real(*a, **k).clone()
-        out[0, 3, 0] = out[0, 3, 0] + (out[0, 3, 0].abs() * torch.finfo(out.dtype).eps if delta == "ulp" else delta)
+        out[0, 3, 0] = out[0, 3, 0] + (out[0, 3, 0].abs() * torch.finfo(out.dtype).eps if delta == "eps" else delta)
         return out
     monkeypatch.setattr(WRm, "window_output_without", shifted)
     with pytest.raises(DRSError, match="not bitwise"):
@@ -556,3 +556,106 @@ def test_no_state_of_an_earlier_student_is_reused():
     #: and differs from what the teacher's (stale) activations would give for the same windows
     stale = _scorer(model).round_scores(set(), [1, 3, 4])
     assert after != stale
+
+
+def test_a_change_of_one_compute_condition_refuses_the_old_journal(tmp_path):
+    """The search identity binds the execution conditions that can change the numbers: a journal written under one
+    value of a single condition (here TF32 for cuDNN, then cuDNN's deterministic flag) is refused under another;
+    nothing else in the identity differs."""
+    from stages.depth_residual_selection import driver as DR
+    d = json.loads((REPO / "configs/stages/stage-1/depth_residual_selection/design.json").read_text())
+    summary = {"packing": {"packing_identity": "p"}, "weights_sha256": "w", "scored_positions": 1, "positions_rule": "r"}
+    teacher = {"root_teacher_id": "t", "root_teacher_sha256": "s", "files_sha256": {}, "loaded": {"attention": "sdpa"}}
+    ident = S.identity(DR.identity_terms(summary, teacher, "cpu", d))
+    assert {"tf32_cudnn", "float32_matmul_precision", "sdpa", "cuda", "cudnn", "deterministic_algorithms",
+            "cudnn_deterministic", "gpu"} <= set(ident["execution"])
+    assert not {"pod", "pod_id", "utc", "device"} & set(ident["execution"])
+    sc = _scorer(_qwen())
+    with pytest.raises(KeyboardInterrupt):
+        S.run(sc, tmp_path / "journal.json", ident, keep=3,
+              on_round=lambda r: (_ for _ in ()).throw(KeyboardInterrupt()))
+    import torch.backends.cudnn as cudnn
+    saved_tf32, saved_det = cudnn.allow_tf32, cudnn.deterministic
+    try:
+        cudnn.allow_tf32 = not saved_tf32
+        other = S.identity(DR.identity_terms(summary, teacher, "cpu", d))
+        assert {k for k in ident["execution"] if ident["execution"][k] != other["execution"][k]} == {"tf32_cudnn"}
+        with pytest.raises(DRSError, match="another search identity"):
+            S.run(sc, tmp_path / "journal.json", other, keep=3)
+        cudnn.allow_tf32 = saved_tf32
+        cudnn.deterministic = not saved_det
+        other = S.identity(DR.identity_terms(summary, teacher, "cpu", d))
+        assert {k for k in ident["execution"] if ident["execution"][k] != other["execution"][k]} == \
+            {"cudnn_deterministic"}
+        with pytest.raises(DRSError, match="another search identity"):
+            S.run(sc, tmp_path / "journal.json", other, keep=3)
+    finally:
+        cudnn.allow_tf32, cudnn.deterministic = saved_tf32, saved_det
+    #: the unchanged identity resumes
+    assert S.run(sc, tmp_path / "journal.json", ident, keep=3)["rounds_resumed"] == 1
+
+
+# ---- reuse of a tensor-identical initialization's completed training and evaluation ------------------------------
+
+def _d_identical_record(tmp_path):
+    from stages.depth_residual_selection import reuse as RU
+    d = json.loads((REPO / "configs/stages/stage-1/depth_residual_selection/design.json").read_text())
+    rec = {"checkpoint": {"kept": d["arms"]["D"]["kept"], "tensor_sha256": json.loads(RU.D_DIGESTS.read_text())["tensors"],
+                          "files_sha256": {"model.safetensors": d["arms"]["D"]["init_sha256"]}}}
+    p = tmp_path / "init_record.json"
+    p.write_text(json.dumps(rec))
+    return p
+
+
+def test_a_reuse_record_binds_the_source_s_training_and_evaluation(tmp_path):
+    from stages.depth_residual_selection import reuse as RU
+    doc = RU.record(_d_identical_record(tmp_path))
+    assert doc["reuses"] == "D" and doc["statement"].startswith("E reuses D") and doc["seed"] == 20260726
+    assert doc["checkpoint"]["final_sha256"].startswith("5635c33e")
+    assert set(doc["evidence"]) == {"final.json", "evaluation_thinking/formal_report.json",
+                                    "evaluation_non_thinking/formal_report.json"}
+    assert doc["training_protocol"]["plan"].endswith("training_plan_depth_only.json")
+    assert RU.record_problems(doc) == []
+    bad = json.loads(json.dumps(doc))
+    bad["evidence"]["final.json"]["sha256"] = "0" * 64
+    assert any("final.json" in b for b in RU.record_problems(bad))
+    #: an init that is not identical has no reuse record
+    rec = json.loads((tmp_path / "init_record.json").read_text())
+    rec["checkpoint"]["tensor_sha256"]["model.norm.weight"] = "1" * 64
+    (tmp_path / "other.json").write_text(json.dumps(rec))
+    assert RU.record(tmp_path / "other.json") is None
+
+
+def test_the_analysis_reads_a_reused_condition_as_e_and_never_as_an_independent_run(tmp_path, monkeypatch):
+    """No depth_residual unit exists: with a verified reuse record, E's sets are D's (read from D's evidence), the
+    E - D comparison is reported as identical by reuse, and the other two are computed; a record that does not hold
+    refuses."""
+    from stages.depth_merge import analysis as DA
+    from stages.depth_residual_selection import analysis as AN
+    from stages.depth_residual_selection import reuse as RU
+    from stages.teacher_parent_initialization import analysis as TA
+    items = [f"i{k}" for k in range(8)]
+    monkeypatch.setattr(TA, "registered_items", lambda d: items)
+    monkeypatch.setattr(TA, "independence_groups", lambda p, d: {i: [i] for i in items})
+    monkeypatch.setattr(DA, "unit_sets_complete", lambda out, arm, seed: {})
+    monkeypatch.setattr(DA, "control_problems", lambda c, u: [])
+    reads = []
+    sets = {"depth_only": [1, 1, 0, 0, 1, 0, 1, 0], "depth_margin_grad": [0, 1, 0, 0, 1, 0, 0, 0],
+            "depth_margin_real": [1, 1, 1, 0, 1, 0, 1, 1]}
+
+    def read_arm(out, arm, seeds, primary, tmp):
+        reads.append((str(out), arm))
+        y = {i: v for i, v in zip(items, sets[arm])}
+        return {"H-T": {20260726: y}, "H-N": {20260726: y}}, {f"{arm}": "dig"}, {}
+    monkeypatch.setattr(DA, "read_arm", read_arm)
+    outs = {"D": tmp_path / "d", "G": tmp_path / "g", "R": tmp_path / "r"}
+    doc = RU.record(_d_identical_record(tmp_path))
+    res = AN.run(outs, reuse=doc)
+    assert ("%s" % (tmp_path / "d"), "depth_only") in reads and not any(a == "depth_residual" for _, a in reads)
+    m = res["modes"]["H-T"]
+    assert m["accuracy_pct"]["E"] == m["accuracy_pct"]["D"] and m["E-D"]["status"] == "identical_by_reuse"
+    assert "estimate_pp" in m["E-G"] and "estimate_pp" in m["E-R"] and res["reuse"]["E_reuses"] == "D"
+    bad = json.loads(json.dumps(doc))
+    bad["seed"] = 1
+    with pytest.raises(DRSError, match="reuse record does not hold"):
+        AN.run(outs, reuse=bad)

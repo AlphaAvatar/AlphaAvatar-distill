@@ -119,11 +119,34 @@ def restore(src: Path, out: Path) -> list[str]:
     return got
 
 
-def identity_terms(summary: dict, teacher: dict, device: str, d: dict) -> dict:
-    """What every journal round is bound to: the metric and its numerical rules, the data (items, packing, weights,
-    positions), the teacher as loaded, the code's bytes and the execution conditions."""
+def compute_conditions(device: str) -> dict:
+    """The execution conditions that can change a forward's numbers: library and toolkit versions, the GPU model,
+    the SDPA backends allowed, TF32 and float32 matmul precision, the determinism settings. Nothing that does not
+    change the computation (a pod id, a time, a device ordinal) is here."""
     import torch
     import transformers
+    c = {"torch": torch.__version__, "transformers": transformers.__version__, "python": platform.python_version(),
+         "device_type": "cuda" if str(device).startswith("cuda") else "cpu",
+         "float32_matmul_precision": torch.get_float32_matmul_precision(),
+         "tf32_matmul": bool(torch.backends.cuda.matmul.allow_tf32), "tf32_cudnn": bool(torch.backends.cudnn.allow_tf32),
+         "deterministic_algorithms": bool(torch.are_deterministic_algorithms_enabled()),
+         "cudnn_deterministic": bool(torch.backends.cudnn.deterministic),
+         "cudnn_benchmark": bool(torch.backends.cudnn.benchmark)}
+    b = torch.backends.cuda
+    c["sdpa"] = {"flash": bool(b.flash_sdp_enabled()), "mem_efficient": bool(b.mem_efficient_sdp_enabled()),
+                 "math": bool(b.math_sdp_enabled()),
+                 "cudnn": bool(b.cudnn_sdp_enabled()) if hasattr(b, "cudnn_sdp_enabled") else None}
+    if c["device_type"] == "cuda":
+        c.update(gpu=torch.cuda.get_device_name(0), cuda=torch.version.cuda, cudnn=torch.backends.cudnn.version())
+    else:
+        c.update(gpu=None, cuda=None, cudnn=None)
+    return c
+
+
+def identity_terms(summary: dict, teacher: dict, device: str, d: dict) -> dict:
+    """What every journal round is bound to: the metric and its numerical rules, the data (items, packing, weights,
+    positions), the teacher as loaded, the code's bytes and the execution conditions that can change the numbers
+    (`compute_conditions`); a takeover under any other value of any of them is refused."""
     from stages.depth_residual_selection import metric as M
     return {"metric": M.RULES,
             "data": {"items_sha256": d["calibration"]["items_sha256"],
@@ -132,39 +155,28 @@ def identity_terms(summary: dict, teacher: dict, device: str, d: dict) -> dict:
                      "positions_rule": summary["positions_rule"]},
             "teacher": {k: teacher[k] for k in ("root_teacher_id", "root_teacher_sha256", "files_sha256")},
             "code": {p: sha256_file(REPO / p) for p in CODE},
-            "execution": {"torch": torch.__version__, "transformers": transformers.__version__,
-                          "dtype": "bfloat16", "attention": teacher["loaded"]["attention"],
-                          "device": torch.cuda.get_device_name(0) if str(device).startswith("cuda") else "cpu",
-                          "python": platform.python_version(),
+            "execution": {**compute_conditions(device), "dtype": "bfloat16",
+                          "attention": teacher["loaded"]["attention"],
                           "max_length": int(d["calibration"]["forward_context"]["sequence_length"]),
                           "keep": int(d["selection"]["keep"])}}
 
 
 def execution_conditions(model, device: str) -> dict:
-    import torch
-    import transformers
-    c = {"torch": torch.__version__, "transformers": transformers.__version__, "python": platform.python_version(),
-         "forward_dtype": str(next(model.parameters()).dtype).replace("torch.", ""),
-         "attention": getattr(model.config, "_attn_implementation", None), "device": str(device)}
-    if str(device).startswith("cuda"):
-        b = torch.backends.cuda
-        c.update(gpu=torch.cuda.get_device_name(0), cuda=torch.version.cuda, cudnn=torch.backends.cudnn.version(),
-                 sdpa={"flash": b.flash_sdp_enabled(), "mem_efficient": b.mem_efficient_sdp_enabled(),
-                       "math": b.math_sdp_enabled()},
-                 tf32_matmul=torch.backends.cuda.matmul.allow_tf32,
-                 deterministic_algorithms=torch.are_deterministic_algorithms_enabled())
-    return c
+    """`compute_conditions` with the model's actual forward dtype and attention (the evidence records)."""
+    return {**compute_conditions(device), "forward_dtype": str(next(model.parameters()).dtype).replace("torch.", ""),
+            "attention": getattr(model.config, "_attn_implementation", None)}
 
 
 def _difference(cached, full, again_cached, again_full) -> dict:
     """How two outputs that should be identical differ, and which reading the evidence supports: the same path not
-    repeating itself (execution-path nondeterminism), differences within two units in the last place of the model's
-    dtype at the local magnitude (floating-point rounding scale: the replay took another kernel path), or larger
-    (the bypass or the replay computes something else: an implementation error). Evidence for review; the gate
-    stays bitwise."""
+    repeating itself (execution-path nondeterminism), differences within twice eps(dtype) x the local magnitude -- an
+    APPROXIMATE rounding scale, not a strict ULP count -- (floating-point rounding scale: the replay took another
+    kernel path), or larger (the bypass or the replay computes something else: an implementation suspect). Evidence
+    for review; the gate stays bitwise."""
     import torch
     a, b = cached.double(), full.double()
     d = (a - b).abs()
+    #: an approximate rounding scale (eps x magnitude), not a strict ULP count
     ulp = torch.finfo(cached.dtype).eps * torch.maximum(a.abs(), b.abs()).clamp_min(torch.finfo(cached.dtype).tiny)
     n = int((d > 0).sum())
     within = bool((d <= 2 * ulp).all())
@@ -177,7 +189,9 @@ def _difference(cached, full, again_cached, again_full) -> dict:
     else:
         reading = "implementation_suspect"
     return {"elements_differing": n, "elements": int(d.numel()), "max_abs_diff": float(d.max()),
-            "max_diff_in_ulps": float((d / ulp).max()), "within_two_ulps": within, **repeats, "reading": reading}
+            "max_diff_in_rounding_scale": float((d / ulp).max()), "within_two_rounding_scales": within,
+            "rounding_scale": "eps(dtype) x the local magnitude: an APPROXIMATE rounding scale, not a strict ULP count",
+            **repeats, "reading": reading}
 
 
 def preflight(adapter, model, rows, device: str) -> dict:

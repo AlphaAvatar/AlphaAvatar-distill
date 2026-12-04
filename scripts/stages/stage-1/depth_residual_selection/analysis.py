@@ -46,9 +46,13 @@ def compare(y: dict[str, dict[str, dict]], groups: dict[str, list[str]], seed: i
     return out
 
 
-def run(outs: dict[str, Path]) -> dict:
+def run(outs: dict[str, Path], reuse: dict | None = None) -> dict:
     """``outs[cond]``: each condition's secured ``store/out`` (E this experiment's training session; D SOB1's; G and R
-    depth_margin_selection's). Refuses a D that is not the registered control."""
+    depth_margin_selection's). Refuses a D that is not the registered control.
+
+    ``reuse``: a verified reuse record (`reuse.record`): E's initialization is a condition's, tensor for tensor, so E
+    has no training unit of its own -- its sets ARE that condition's (read from that condition's evidence) and the
+    comparison with it is reported as identical by reuse, never computed as if it were an independent training."""
     from stages.depth_merge import analysis as DA
     from stages.depth_merge import common as DC
     from stages.teacher_parent_initialization import analysis as TA
@@ -58,17 +62,33 @@ def run(outs: dict[str, Path]) -> dict:
     bad = DA.control_problems("D", DA.unit_sets_complete(outs["D"], CONTROL, seed))
     if bad:
         raise DRSError(f"the D read from {outs['D']} is not the registered control: {bad}")
+    source = None
+    if reuse is not None:
+        from stages.depth_residual_selection import reuse as RU
+        probs = RU.record_problems(reuse)
+        if probs:
+            raise DRSError(f"the reuse record does not hold: {probs}")
+        source = {"D": "D", "depth_margin_grad": "G", "depth_margin_real": "R"}[reuse["reuses"]]
+    read = {c: (outs[c], arm) for c, arm in CONDITIONS.items() if c != "E"}
+    read["E"] = read[source] if source else (outs["E"], ARM)
     y, digests, terms = {}, {}, {}
     with tempfile.TemporaryDirectory() as tmp:
-        for c, arm in CONDITIONS.items():
-            yc, dc, tc = DA.read_arm(outs[c], arm, [seed], primary, Path(tmp) / c)
+        for c, (out, arm) in read.items():
+            yc, dc, tc = DA.read_arm(out, arm, [seed], primary, Path(tmp) / c)
             digests.update(dc)
             terms.update(tc)
             for m in MODES:
                 if seed in (yc.get(m) or {}):
                     y.setdefault(m, {})[c] = yc[m][seed]
+    modes = compare(y, groups, seed)
+    if source:
+        for m in MODES:
+            modes[m][f"E-{source}"] = {"status": "identical_by_reuse",
+                                       "why": f"E reuses {reuse['reuses']}: the same weights, not an independent run"}
     return {"schema": SCHEMA, "seed": seed, "conditions": CONDITIONS, "comparisons": list(PAIRS),
-            "n_items": len(primary), "n_groups": len(groups), "modes": compare(y, groups, seed),
+            "reuse": None if not source else {"E_reuses": reuse["reuses"], "statement": reuse["statement"],
+                                              "evidence": reuse["evidence"]},
+            "n_items": len(primary), "n_groups": len(groups), "modes": modes,
             "scored_digests": digests, "terminations": terms,
             "exposure": "eval-set-1 is development-exposed: nothing here is a never-seen blind result",
             "measures": "item and group sampling with each checkpoint fixed (one training seed), not training randomness"}

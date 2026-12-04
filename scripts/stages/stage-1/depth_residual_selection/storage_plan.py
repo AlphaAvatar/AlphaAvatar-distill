@@ -129,7 +129,7 @@ def plan(dev_free_now: int) -> dict:
                 "reading": "placing the final on the relay removes the dev-box need of the final (gap 2.91 GiB under "
                            "the dev-box placement) but not the relay gap at point 2, which the final does not touch"},
             "with_one_init_relocated_before_the_training": {
-                "relocated": CANDIDATES[0]["object"] + " -- or a margin arm's init (same bytes)",
+                "relocated": CANDIDATES[0]["object"] + " -- or a margin arm's init (same size)",
                 "timeline": moved, "fits": all(r.get("fits_with_registered_margin", True) for r in moved),
                 "dev_box": {"free_after_gib": g(dev_r - reloc), "fits": dev_r - reloc > 0,
                             "note": "tight on a dev box shared with another project: clearing the uv package cache "

@@ -10,7 +10,7 @@
  },
  "design": {
   "path": "configs/stages/stage-1/depth_residual_selection/design.json",
-  "sha256": "7a7b1d8f883327ae40b767f2f2ed02f0f15887a45d6bbc804979b2637425d1f6"
+  "sha256": "7252eaa40bc7b7dd4de8c8a6eacc0142cf66fa1330327d0e02f32792a297fdab"
  },
  "teacher": {
   "model": "Qwen/Qwen3-4B",
@@ -223,7 +223,7 @@
    "placement": {
     "depth_residual": "relay"
    },
-   "_placement": "PROPOSED for the maintainer's decision (2026-12-04): the fp32 final stays on the relay where the training verified it (single_operator_budget.launch.retain checks its LFS sha256; no dev-box copy), as V2's finals; the dev box cannot take it after depth_margin_selection's two finals (plans/storage_plan.json). The relay's training peak still needs one decision (the storage plan's candidates). Changing back to dev_box is this one field and a regeneration"
+   "_placement": "APPROVED (maintainer 2026-12-04, third brief): the init and the fp32 final stay on the relay where the training verified them (single_operator_budget.launch.retain checks the LFS sha256); the dev box receives the evidence"
   },
   "relay_rotation": "keep",
   "relay_margin_gib": 1.0,

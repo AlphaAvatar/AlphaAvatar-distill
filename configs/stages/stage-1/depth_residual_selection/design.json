@@ -6,7 +6,7 @@
  "training_execution_stage": "stage3_recovery",
  "recorded_utc": "2026-12-04",
  "branch": "research/reasoning-inheritance",
- "status": "PREPARED at $0 (READY_FOR_REVIEW, maintainer brief 2026-12-04): nothing granted, issued, selected, built, trained or evaluated",
+ "status": "APPROVED 2026-12-04 (maintainer, third brief, review of d1ce6c28): the metric and stop rules as registered; the budget; the final on the relay with D's old init relocated to the dev box after the uv cache is cleared; formal execution after depth_margin_selection's two arms close out and the live funding and storage checks pass. Nothing granted, issued, selected, built, trained or evaluated yet",
  "question": "With the calibration task, the final structure (16 of the teacher's 36 blocks, each run once) and the recovery training fixed, does choosing the blocks by the local window residual-update error of bypassing them improve the recovered student's abilities, compared with the KL selection (D), the signed margin gradient and the real margin damage?",
  "arms": {
   "D": {
@@ -303,13 +303,34 @@
   "pod_root": "/workspace/depth_residual_selection",
   "local_store": "~/aad-artifacts/stage1_depth_residual_selection",
   "finals_placement": "relay",
-  "_finals_placement": "PROPOSED for the maintainer's decision (2026-12-04): the fp32 final stays on the relay where the training verified it (single_operator_budget.launch.retain checks its LFS sha256; no dev-box copy), as V2's finals; the dev box cannot take it after depth_margin_selection's two finals (plans/storage_plan.json). The relay's training peak still needs one decision (the storage plan's candidates). Changing back to dev_box is this one field and a regeneration",
-  "plan": "logs/stages/stage-1/depth_residual_selection/plans/storage_plan.json"
+  "_finals_placement": "APPROVED (maintainer 2026-12-04, third brief): the init and the fp32 final stay on the relay where the training verified them (single_operator_budget.launch.retain checks the LFS sha256); the dev box receives the evidence",
+  "plan": "logs/stages/stage-1/depth_residual_selection/plans/storage_plan.json",
+  "relay_peak": "APPROVED: after depth_margin_selection closes out, D's old init (SOB1 depth_only, model.safetensors 76c8ca19...) is RELOCATED relay -> dev box (kept, not retired: the logical product and its identity are unchanged, the storage records name the new location): first the dev box's uv package cache is cleared by uv's own command and the space actually freed is measured; the move must leave the registered dev-box margin; every file of its manifest is downloaded and re-hashed against the record; the retention records, registry and location are updated; only then is the relay copy removed and both ends re-checked. depth_margin_selection's two inits stay where they are. The two-copy rotation and the 1 GiB relay margin are unchanged; a remaining shortfall is reported, nothing else protected is removed and no storage is bought"
  },
  "budget": {
   "proposal": "logs/stages/stage-1/depth_residual_selection/plans/proposal_formal.json",
-  "grants": "none: drs_select and drs_train are PROPOSED; nothing is issued",
-  "rule": "no closed grant's remainder funds anything; every attempt counts against its kind's ceiling; the live ledger is re-read at issue, launch and takeover"
+  "approved": {
+   "drs_select": {
+    "per_session_hard_cap_usd": 2.99,
+    "ceiling_usd": 4.49,
+    "teardown_reserve_usd": 1.0
+   },
+   "drs_train": {
+    "per_session_hard_cap_usd": 33.05,
+    "ceiling_usd": 44.62,
+    "teardown_reserve_usd": 1.0
+   },
+   "total": "ceilings $49.11 + reserves $2.00 = $51.11 authorized capacity; every attempt, takeover, training and evaluation inside its kind's ceiling; no implicit allowance"
+  },
+  "issue_conditions": [
+   "depth_margin_selection's two arms complete and closed out, its grants closed and their remainders void",
+   "the live ledger re-read (unposted costs and every open grant held)",
+   "the project cap and the balance cover the grants",
+   "D's init relocated and the launch gates' live storage checks pass",
+   "the formal execution binds the integrated commit, code, design and data identities"
+  ],
+  "grants": "logs/stages/stage-1/depth_residual_selection/budget/approvals/<kind>_grant.json, written when the conditions hold",
+  "rule": "no cap raise, no top-up, no storage purchase, no closed grant's remainder; a real shortfall at issue is reported and waits for a decision"
  },
  "authorizes": "nothing"
 }

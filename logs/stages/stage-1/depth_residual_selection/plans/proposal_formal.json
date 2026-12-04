@@ -2,12 +2,12 @@
  "schema": "aadistill.stage1.depth_residual_selection.proposal_formal/v2",
  "status": "PROPOSED at $0",
  "position": {
-  "fetched_utc": "2026-12-04T11:33:39+00:00",
-  "provider_billed_usd": 1212.1499,
-  "committed_usd": 1213.7007,
+  "fetched_utc": "2026-12-04T11:54:23+00:00",
+  "provider_billed_usd": 1212.5189,
+  "committed_usd": 1214.0697,
   "project_cap_usd": 1310.0,
-  "project_remaining_usd": 96.2993,
-  "balance_usd": 146.7428968728,
+  "project_remaining_usd": 95.9303,
+  "balance_usd": 146.37323257,
   "spend_per_hour": 1.107,
   "expected_pods": [
    "b7fux6gg12f6tj"
@@ -141,8 +141,8 @@
   }
  },
  "funding": {
-  "project_remaining_usd": 96.2993,
-  "held_by_depth_margin_selection_usd": 92.6873,
+  "project_remaining_usd": 95.9303,
+  "held_by_depth_margin_selection_usd": 92.3184,
   "held_by_other_open_grants_usd": 0.0,
   "now": {
    "free_usd": 3.61,
@@ -161,8 +161,8 @@
    "need_usd": 51.11,
    "gap_usd": 0.0,
    "fits": true,
-   "project_remaining_usd": 73.4293,
-   "assumes": "its remaining sessions bill $22.87 and both its grants close (their remainders void, nothing carried over)"
+   "project_remaining_usd": 73.4303,
+   "assumes": "its remaining sessions bill $22.50 and both its grants close (their remainders void, nothing carried over)"
   },
   "rule": "free = project remaining - every open grant's unspent ceiling and reserve; a closed grant's remainder is void: closing it frees headroom that was never spent, it is not income, and nothing of it is transferred"
  },

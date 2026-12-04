@@ -16,9 +16,9 @@
  "start": {
   "relay_headroom_gib": 41.302,
   "relay_basis": "logs/stages/stage-1/depth_margin_selection/plans/storage_plan.json :: remaining_from_live (live read 2026-12-04T00:56:08Z), after depth_margin_selection's two trainings and option A's relocations: a PROJECTION; every session gate re-reads the relay live",
-  "dev_free_now_gib": 19.921,
+  "dev_free_now_gib": 20.021,
   "dev_still_due_from_depth_margin_selection_gib": 15.223,
-  "dev_free_gib": 4.699
+  "dev_free_gib": 4.798
  },
  "final_on_the_relay": {
   "timeline": [
@@ -87,13 +87,13 @@
   "fits": false,
   "dev_box": {
    "needs": "the two sessions' evidence only (selection bound 0.5 GiB, training 0.15 GiB)",
-   "free_after_gib": 4.052,
+   "free_after_gib": 4.151,
    "fits": true
   },
   "reading": "placing the final on the relay removes the dev-box need of the final (gap 2.91 GiB under the dev-box placement) but not the relay gap at point 2, which the final does not touch"
  },
  "with_one_init_relocated_before_the_training": {
-  "relocated": "D's init (SOB1 depth_only, model.safetensors 76c8ca19..., relay durable/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6) -- or a margin arm's init (same bytes)",
+  "relocated": "D's init (SOB1 depth_only, model.safetensors 76c8ca19..., relay durable/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6) -- or a margin arm's init (same size)",
   "timeline": [
    {
     "point": "1. selection done, the init handed off (KEEP)",
@@ -159,15 +159,15 @@
   ],
   "fits": true,
   "dev_box": {
-   "free_after_gib": 0.319,
+   "free_after_gib": 0.418,
    "fits": true,
    "note": "tight on a dev box shared with another project: clearing the uv package cache (about 11.6 GiB, rebuildable by re-download, not a product) is the room-making step that needs no product decision"
   }
  },
  "final_on_the_dev_box": {
   "dev_need_gib": 7.611,
-  "dev_free_before_gib": 4.199,
-  "gap_gib": 3.413
+  "dev_free_before_gib": 4.298,
+  "gap_gib": 3.314
  },
  "candidates": [
   {

@@ -14,12 +14,10 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 - Grants: `dms_select` $12.67 / $19.00 / $1.00; `dms_train` $33.05 per session ($66.10 for both) / $89.23 / $1.00. Project cap $1,310.
 - Next: the selection session (both searches 36 -> 16, both inits), then one training session per arm (seed 20260726, 9,701 steps, eval-set-1 both modes), then the three comparisons. Storage option A runs beside the selection.
 
-**DEPTH RESIDUAL SELECTION (STAGE 1, `depth_residual_selection`): ROUND 2 PREPARED AT $0 -- READY_FOR_REVIEW (2026-12-04); NOTHING GRANTED, SELECTED, BUILT, TRAINED OR EVALUATED.**
-- Design accepted in principle (review of 8d598afe). Review branch `research/depth-residual-selection-prep` (not merged; integration into research/reasoning-inheritance by merge after depth_margin_selection's sessions).
-- Metric: E(B) = sum_i w_i N_i/(D_i + 1e-12) over the 558 original turns (per-turn ratio, then frozen weights); float64 statistics, bf16 forward recorded apart; stop rules D_i/|M_i| < 1e-6 and non-finite save `refusal.json` and wait for review; bitwise bf16 preflight records and reads any mismatch.
-- Money: expected $18.07, authorized capacity + reserves $51.11; ledger 11:33Z free $3.61 (DMS holds $92.69), after DMS $73.43 (`plans/funding_ledger.json`); B-E's closure written from its 2026-10-28 record; V2's grant already closed per arm.
-- Storage: final on the relay (proposed); the training peak still needs 2.55 GiB: relocate D's or a margin arm's init (unique copies, KEEP) after a decision (`plans/storage_plan.json`).
-- Report `docs/stages/stage-1/depth_residual_selection/REVIEW.md`. Next: the maintainer's review; nothing runs before it.
+**DEPTH RESIDUAL SELECTION (STAGE 1, `depth_residual_selection`): APPROVED 2026-12-04 -- FORMAL EXECUTION WAITS FOR DEPTH_MARGIN_SELECTION'S CLOSEOUT; NOTHING GRANTED OR RUN YET ($0).**
+- Approved: the metric and stop rules as registered; `drs_select` $2.99 / $4.49 / $1.00, `drs_train` $33.05 / $44.62 / $1.00 ($51.11); the final on the relay; D's old init (76c8ca19...) relocated to the dev box after `uv cache clean` and a measured free-space check.
+- Round 3 repairs done on `research/depth-residual-selection-prep`: compute conditions in the search identity; the reuse record (`reuse.record`) and `analysis.run(reuse=...)`.
+- Order after DMS: merge the review branch into research/reasoning-inheritance (no force push), regenerate indexes; uv cache clean, measure; relocate D's init; live ledger; write the two grants; drs_select; reuse check; drs_train if not reused; analysis; closeout.
 
 **P1 (DEPTH REASONING IMPORTANCE, STAGE 1, `depth_reasoning_importance`): MEASUREMENT COMPLETE 2026-12-02, WAITING FOR REVIEW -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/depth_reasoning_importance/REPORT.md`; design `configs/stages/stage-1/depth_reasoning_importance/design.json` (amendment 1: complete-turn readout, before any importance measurement); results `logs/stages/stage-1/depth_reasoning_importance/results/p1_measurement.json`.

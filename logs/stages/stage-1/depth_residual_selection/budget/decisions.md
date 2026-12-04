@@ -66,3 +66,24 @@ experiment).
   grants closed): remaining $73.43, free $73.43 ≥ $51.11. This is a projection; the funding decision waits for
   depth_margin_selection's settled ledger.
 - Decision: nothing issued; no cap raise or top-up; no closed grant's remainder is transferred.
+
+## 2026-12-04 — Approved: metric, budget, storage; formal execution after depth_margin_selection closes out
+
+- Context: the maintainer's third brief of 2026-12-04 (review of d1ce6c28) approves the registered metric and stop
+  rules, the budget, and the storage plan (the final on the relay; D's old init relocated). It authorizes two
+  execution-chain repairs, the storage handling and the formal execution once its conditions hold, with no further
+  request for the same items.
+- Budget approved as the residual arm's own grants:
+  - `drs_select`: $2.99 per session, $4.49 over every attempt, $1.00 closeout reserve;
+  - `drs_train`: $33.05 per session, $44.62 over every attempt, $1.00 closeout reserve;
+  - $49.11 of ceilings plus $2.00 of reserves = $51.11 authorized capacity.
+- Issue conditions:
+  - depth_margin_selection's two arms are closed out and its grants closed with their remainders void;
+  - the live ledger is re-read, unposted costs and open grants included;
+  - the cap and the balance cover the grants;
+  - D's init has been relocated and the live storage gates pass;
+  - the execution binds the integrated commit.
+- Not allowed: a cap raise, a top-up, a storage purchase, or reuse of a closed grant's remainder. A real shortfall at
+  issue is reported and waits.
+- Nothing is issued now: depth_margin_selection's gradient arm is still training. The grant files are written when
+  the conditions hold.

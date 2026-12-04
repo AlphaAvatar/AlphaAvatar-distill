@@ -9,6 +9,28 @@ billing under its own authorization. Its real-margin arm follows under that same
 paused or read from by this work.
 
 Round 1 was reviewed on 2026-12-04: the design was accepted in principle. This report answers that review.
+
+**Round 3 (2026-12-04, the maintainer's approval with two execution-chain repairs).** Both repairs are done on this
+branch:
+- **The search identity binds the compute conditions.** `driver.compute_conditions` covers torch, transformers and
+  Python versions, the GPU model, CUDA, cuDNN, the SDPA backends allowed, TF32 for matmul and cuDNN, the float32
+  matmul precision, deterministic algorithms, cuDNN deterministic and benchmark. These enter `identity_terms`. A
+  pod id, a time or a device ordinal does not. `test_a_change_of_one_compute_condition_refuses_the_old_journal`
+  asserts that a journal written under one value of cuDNN's TF32 flag, or of cuDNN's deterministic flag, is refused
+  under the other, with exactly that one field differing, and that the unchanged identity resumes.
+- **Reuse of an identical initialization reaches the analysis.**
+  - `reuse.record` writes the reuse record when the residual init is a condition's, tensor for tensor. It binds the
+    source condition, both init identities, the source's final checkpoint sha256, the seed, the training plan by
+    sha256, the evaluation protocol, and the final record and both modes' formal reports by sha256.
+  - `reuse.record_problems` re-hashes every bound file.
+  - `analysis.run(outs, reuse=...)` then reads E from the source's evidence. There is no `depth_residual` unit. It
+    reports E against its source as `identical_by_reuse` (never as an independent run) and refuses a record that does
+    not hold.
+  - Tests: `test_a_reuse_record_binds_the_source_s_training_and_evaluation` and
+    `test_the_analysis_reads_a_reused_condition_as_e_and_never_as_an_independent_run`.
+- **Wording.** The differences are on an approximate rounding scale, not a strict ULP count. The second relocation
+  candidate is "the same size". The storage numbers are the plan file's at generation.
+- **Tests:** 36 pass.
 Design: [`design.json`](../../../../configs/stages/stage-1/depth_residual_selection/design.json). Budget record:
 [`budget/decisions.md`](../../../../logs/stages/stage-1/depth_residual_selection/budget/decisions.md).
 
@@ -85,12 +107,13 @@ canary.
 - **Cases.** A first, a middle and a last candidate of the full teacher, and a middle candidate after one removal.
 - **Standard.** The cached window output must equal a full bypass forward bit for bit (`torch.equal`).
 - **On a mismatch,** `preflight.json` keeps, per differing case:
-  - the number of differing elements, the max absolute difference and the max difference in units of the last
-    place;
+  - the number of differing elements, the max absolute difference and the max difference on an approximate
+    rounding scale (eps(dtype) × the local magnitude; not a strict ULP count);
   - whether each path repeats itself bit for bit;
   - a reading: `execution_path_nondeterminism` (a path does not repeat itself), `floating_point_rounding_scale`
-    (within two ulps: another kernel path) or `implementation_suspect` (larger);
-  - the execution conditions: torch, transformers, CUDA, cuDNN, GPU, SDPA backends, TF32, deterministic flag.
+    (within twice that approximate rounding scale: another kernel path) or `implementation_suspect` (larger);
+  - the execution conditions: torch, transformers, CUDA, cuDNN, GPU model, SDPA backends, TF32, float32 matmul
+    precision, the determinism flags. The same compute conditions are part of the search identity (round 3).
 
   The session then refuses (`PREFLIGHT_MISMATCH`). The standard is never relaxed.
 
@@ -106,11 +129,11 @@ rehearsal in float32).
 | float64 statistics over the given positions only | `test_masked_sums_are_float64_sums_over_the_positions_only`, `test_masked_sums_use_only_the_given_positions` |
 | the cached window equals the real bypass, bitwise | `test_the_cached_window_equals_a_full_bypass_forward` (five removal sets, every candidate), `test_cached_equals_bypass_and_the_replay_stops` |
 | windows and inputs come from the CURRENT student | x and y equal, bitwise, a physically pruned copy's (same tests); `test_each_round_scores_the_student_it_holds` |
-| after a removal the successor is recomputed, with no stale hidden state or KV | `test_the_replay_recomputes_the_successor_s_attention_on_the_changed_input` (a change at position 0 moves the replayed output at position 5); `test_no_state_of_an_earlier_student_is_reused` (a round scored after another equals a fresh scorer's and differs from the teacher's stale activations; `use_cache` is False, so no KV is kept); `test_cached_equals_bypass_and_the_replay_stops` (only the window's later block runs) |
+| after a removal the successor is recomputed, with no stale hidden state or KV | `test_the_replay_recomputes_the_successor_s_attention_on_the_changed_input` asserts that perturbing the candidate's input at position 0 changes the replayed output at position 5. `test_no_state_of_an_earlier_student_is_reused` asserts that a round scored after another round on the same scorer gives the same scores as a fresh scorer, and different scores from the same windows scored on the full teacher; it also asserts `config.use_cache` is False (no key/value cache exists to be reused). `test_cached_equals_bypass_and_the_replay_stops` asserts that only the window's block after the candidate runs in a replay |
 | boundary windows | `test_boundary_windows_compare_two_blocks` |
 | window rule: neighbours, never a removed block | `test_the_window_holds_the_current_neighbours_never_a_removed_block`, `test_windows_are_runs_of_consecutive_surviving_blocks` |
 | stop rules and their record | `test_the_numerical_rules_refuse_instead_of_guessing`, `test_a_refusal_keeps_what_the_reviewer_needs`, `test_the_driver_saves_a_refusal_and_stops` (no round is committed and no init is built) |
-| preflight mismatch: recorded, read, refused | `test_a_preflight_mismatch_is_recorded_read_and_refused` (a gross shift reads `implementation_suspect`; a one-ulp shift reads `floating_point_rounding_scale`; both refuse) |
+| preflight mismatch: recorded, read, refused | `test_a_preflight_mismatch_is_recorded_read_and_refused`: an injected shift of 1.0 in one element reads `implementation_suspect`; an injected shift of eps × the element's magnitude reads `floating_point_rounding_scale`; both write `preflight.json` with `ok` false and the execution conditions, and refuse before any journal |
 | resume equals an uninterrupted run | `test_an_interrupted_search_resumes_to_the_uninterrupted_result` (orders, round records and per-turn sums identical; the re-score is exact); `test_a_journal_of_another_identity_or_with_altered_sums_is_refused` |
 | the session entry | `test_the_driver_selects_builds_and_resumes`, `test_a_takeover_after_the_build_reuses_the_descriptor`, `test_restore_copies_the_journal_its_sums_and_the_init_record` |
 | registering the arm changes no existing experiment | `test_registering_the_arm_changes_no_existing_arm` (against `8d727da9`), `test_the_margin_experiment_s_identity_and_plans_are_unchanged` (depth_margin_selection's designs and plans are byte-identical; re-deriving both plans reproduces their bytes) |
@@ -230,8 +253,8 @@ settled ledger.
 **Start of the walk:**
 - **relay:** 41.302 GiB headroom after depth_margin_selection's two trainings and option A relocations. This is
   a projection from its 00:56Z live read; every gate re-reads the relay live.
-- **dev box:** 19.92 GiB free now, less 15.22 GiB for depth_margin_selection's two finals and their evidence,
-  leaving 4.70 GiB.
+- **dev box:** 20.02 GiB free at the plan's generation, less 15.22 GiB for depth_margin_selection's two finals and their evidence,
+  leaving 4.80 GiB (`plans/storage_plan.json`; every gate re-reads it live).
 
 **Plan R: the final stays on the relay.** This is now the design's proposed placement, `finals_placement: relay`.
 The chain supports it: V2's finals were placed the same way, and `retain` checks the LFS sha256 there.
@@ -244,8 +267,8 @@ The chain supports it: V2's finals were placed the same way, and `retain` checks
 | 4. last save point retired; closeout archive | init + bundles + final + archive = 11.44 | 29.86 | — |
 | 5. kept long term | init + final + archive = 11.32 | 29.98 | — |
 
-- **Dev box under plan R:** it receives only the two sessions' evidence (0.65 GiB at most) and keeps 4.05 GiB. The
-  dev-box placement would instead need 7.61 GiB and is now **3.41 GiB short**.
+- **Dev box under plan R:** it receives only the two sessions' evidence (0.65 GiB at most) and keeps 4.15 GiB. The
+  dev-box placement would instead need 7.61 GiB and is **3.31 GiB short**.
 - **Plan R alone does not close the relay gap.** Point 2 holds no final, so the final's location cannot change it.
 
 **Closing point 2 needs one more decision.** No relay weight object has a verified copy anywhere else, so every
@@ -253,13 +276,13 @@ candidate below is the only copy.
 
 | object | copies | retention | consumers | rebuild inputs | frees | after it |
 | --- | --- | --- | --- | --- | ---: | --- |
-| D's init (`durable/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6`, model.safetensors `76c8ca19…`) | **unique** (its dev-box copy was retired 2026-12-01, tombstone `devbox_20261201_sob1_depth_only_init_copy`) | KEEP, maintainer 2026-11-29 | no planned session reads the bytes (V2-D, the last reader, is complete); D's identity is bound by sha256 and by `depth_init_tensor_digests.json` (the reuse rule reads that file, not the bytes) | the teacher, D's kept blocks, SOB1's build code and seed: a recipe, not a verified byte-identical rebuild | 3.733 GiB relay | point 2 margin **+1.19 GiB**; dev box after the move 0.32 GiB |
+| D's init (`durable/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6`, model.safetensors `76c8ca19…`) | **unique** (its dev-box copy was retired 2026-12-01, tombstone `devbox_20261201_sob1_depth_only_init_copy`) | KEEP, maintainer 2026-11-29 | no planned session reads the bytes (V2-D, the last reader, is complete); D's identity is bound by sha256 and by `depth_init_tensor_digests.json` (the reuse rule reads that file, not the bytes) | the teacher, D's kept blocks, SOB1's build code and seed: a recipe, not a verified byte-identical rebuild | 3.733 GiB relay | point 2 margin **+1.19 GiB**; dev box after the move 0.42 GiB |
 | a margin arm's init (`durable/stage1_depth_margin_selection/<arm>/init/…`) | **unique** | KEEP ("the training session stages it from here, its only copy") | that arm's training session (none once depth_margin_selection ends); identity by sha256 in its init record and in this experiment's reuse rule | the teacher, the arm's kept list, `keep_blocks` with seed 20260726, code at `8ec11a8d`: deterministic by construction, not verified | 3.733 GiB relay | same; available only after depth_margin_selection's sessions |
 
 - **What the move is.** Either candidate is a **relocation**, not a deletion: one verified copy stays on the dev
   box. It follows option A's procedure (download, manifest and hashes, registration, record and tombstone, relay
   removal, re-check), done before `drs_train` with no pod running.
-- **The dev box is then tight.** 0.32 GiB would be left on a dev box shared with another project. The room-making
+- **The dev box is then tight.** 0.42 GiB would be left on a dev box shared with another project. The room-making
   step that touches no product is clearing the **uv package cache** (about 11.6 GiB; rebuildable by re-download; not
   a checkpoint, record or protected product).
 - **Not proposed:**

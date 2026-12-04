@@ -1,15 +1,15 @@
 {
- "read_utc": "2026-12-04T11:33:39+00:00",
+ "read_utc": "2026-12-04T11:54:23+00:00",
  "position": {
-  "provider_billed_usd": 1212.1499,
-  "committed_usd": 1213.7007,
+  "provider_billed_usd": 1212.5189,
+  "committed_usd": 1214.0697,
   "project_cap_usd": 1310.0,
-  "project_remaining_usd": 96.2993,
-  "balance_usd": 146.7428968728,
+  "project_remaining_usd": 95.9303,
+  "balance_usd": 146.37323257,
   "spend_per_hour": 1.107
  },
  "running_pods_billed_usd": {
-  "dms_train": 10.5466
+  "dms_train": 10.9155
  },
  "grants": [
   {
@@ -60,13 +60,13 @@
    "envelope": "grant",
    "arms": [],
    "ceiling_usd": 89.23,
-   "spent_usd": 10.5466,
-   "unspent_ceiling_usd": 78.6834,
+   "spent_usd": 10.9155,
+   "unspent_ceiling_usd": 78.3145,
    "reserve_usd": 1.0,
    "reserve_held_usd": 1.0,
    "state": "OPEN",
    "closed_at": "",
-   "holds_usd": 79.6834
+   "holds_usd": 79.3145
   },
   {
    "grant": "logs/stages/stage-1/depth_merge/budget/approvals/dmr1_dmr1_merge_build_grant.json",
@@ -636,7 +636,7 @@
   }
  ],
  "legacy_unresolved": [],
- "held_by_open_grants_usd": 92.6873,
- "free_for_new_grants_usd": 3.612,
+ "held_by_open_grants_usd": 92.3184,
+ "free_for_new_grants_usd": 3.6119,
  "authorizes": "nothing"
 }

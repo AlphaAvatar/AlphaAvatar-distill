@@ -1953,7 +1953,7 @@
    "experiment_id": "depth_residual_selection",
    "stage_id": "1",
    "classification": "experiment",
-   "status": "READY_FOR_REVIEW 2026-12-04, round 2 ($0): design accepted in principle; metric order and stop rules made explicit, one-reading grant ledger, final-on-relay storage plan; review branch research/depth-residual-selection-prep; nothing granted, selected, built, trained or evaluated",
+   "status": "APPROVED 2026-12-04 (round 3, $0 so far): metric, budget ($51.11 capacity) and storage (final on the relay, D's old init relocated) approved; formal execution after depth_margin_selection closes out and the live funding and storage checks pass; review branch research/depth-residual-selection-prep",
    "title": "Depth residual selection: greedy 36 -> 16 by the local window residual-update error of bypassing a block",
    "question": "With the calibration task, the final structure and the recovery training fixed, does choosing the kept blocks by the local window residual-update error improve the recovered student's abilities over the KL, signed-gradient and real-margin selections?",
    "canonical_path": "logs/stages/stage-1/depth_residual_selection",
@@ -1995,7 +1995,8 @@
    ],
    "decisions": [
     "the maintainer's brief of 2026-12-04 (a fourth depth-selection metric: the local window residual-update error; preparation only, $0; stop at READY_FOR_REVIEW)",
-    "the maintainer's review of 8d598afe (2026-12-04: design accepted in principle; $0 repairs, grant ledger, final-on-relay storage plan, a separate review branch; stop at READY_FOR_REVIEW)"
+    "the maintainer's review of 8d598afe (2026-12-04: design accepted in principle; $0 repairs, grant ledger, final-on-relay storage plan, a separate review branch; stop at READY_FOR_REVIEW)",
+    "the maintainer's approval of d1ce6c28 (2026-12-04, third brief: two execution-chain repairs; the budget, the storage plan and the formal execution once depth_margin_selection closes out)"
    ],
    "classification_reason": "Stage 1 by subject: which teacher blocks a depth-only initialization keeps (AGENTS.md 4.3); its recovery would run under the stage3_recovery entry without changing the study's stage.",
    "canonical_scripts": "scripts/stages/stage-1/depth_residual_selection",
