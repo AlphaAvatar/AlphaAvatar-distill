@@ -1,0 +1,19 @@
+{
+ "relay": "AlphaAvatar/aadistill-artifacts",
+ "prefix": "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/final/85f763e6a46c3030",
+ "files_sha256": {
+  "model.safetensors": "85f763e6a46c3030dcd80ce7c1afefcaff44a877f3727e566de928ecada5f464",
+  "config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+  "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+  "run_completion.json": "8eea7236f83861f33b3d63e9f3e902b9bac43365b1de72e64b91f6f4fb37ecfe"
+ },
+ "bytes": {
+  "model.safetensors": 8015427400,
+  "config.json": 1153,
+  "generation_config.json": 143,
+  "run_completion.json": 3205
+ },
+ "quota": "4 object(s), 7.46 GiB: REFUSED (403) Private storage limit reached for user AlphaAvatar, please upgrade your plan to increase your private storage limit",
+ "verified": false,
+ "refused": "the relay's storage quota does not admit the bytes"
+}

@@ -325,10 +325,13 @@ class SavepointMirror(threading.Thread):
                 with (self.ev_unit / "savepoint_errors.log").open("a") as fh:
                     fh.write(f"{utc()} {type(exc).__name__}: {str(exc)[:500]}\n")
 
-    def close(self):
+    def close(self, wait_s: float = 60.0) -> bool:
+        """Stop watching. A copy in progress (the upload, its verifying download, the handoff, the previous save
+        point's removal) is waited for up to ``wait_s``; True when the watcher has stopped."""
         self.stop.set()
-        self.join(timeout=60)
+        self.join(timeout=wait_s)
         self.copy_small()
+        return not self.is_alive()
 
 
 def restore_savepoint(ev_unit: Path, out_dir: Path, prefix: str | None = None, d: dict | None = None) -> dict | None:

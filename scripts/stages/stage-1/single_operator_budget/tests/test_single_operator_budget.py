@@ -1282,6 +1282,42 @@ def _trained_set(out: Path, seed: int, mode: str, *, attempt: str = "sob1_train_
     return d
 
 
+def test_training_ends_by_waiting_for_the_save_point_copy_before_the_final_is_put(tmp_path, monkeypatch):
+    """dms_train_20261204_005858: the final was put while the mirror was still verifying the latest save point, beside
+    two save points, and the relay's quota refused it. The driver now closes the mirror with time for that copy at the
+    floor rates and its handoff (the reserve `training_deadline_s` keeps), records the wait, and puts the final only
+    after the close returned."""
+    _eval_set_or_skip()
+    from stages.teacher_parent_initialization import relay as R
+    from stages.teacher_parent_initialization import train_driver as TD
+    from stages.teacher_parent_initialization.tests.test_takeover import FakeRelay
+    relay, order = FakeRelay(), []
+
+    def run_online(op, payload, timeout_s=3600):
+        if op == "put" and "/final/" in (payload.get("prefix") or "") and R.POINTER not in payload["files"]:
+            order.append("final put")
+        return relay(op, payload, timeout_s)
+    monkeypatch.setattr(R, "run_online", run_online)
+    waits = []
+    real_close = TD.SavepointMirror.close
+
+    def close(self, wait_s=60.0):
+        waits.append(wait_s)
+        order.append("mirror closed")
+        return real_close(self, wait_s=0.01)
+    monkeypatch.setattr(TD.SavepointMirror, "close", close)
+    plan = _phase2_plan(tmp_path)
+    got = _run_phase2(tmp_path, monkeypatch, out=tmp_path / "out")
+    assert got["rc"] == 0, got["units"].get("error")
+    sp = float(plan["units"][0]["bytes"]["save_point"])
+    d = TD.durability(plan)
+    assert waits and all(w == TD.transfer_seconds(sp, d) + 1800 for w in waits)
+    assert waits[0] > TD.transfer_seconds(sp, d) + 600                  #: longer than the copy's own timeout
+    assert order[:2] == ["mirror closed", "final put"]
+    rows = got["units"]["units"]
+    assert all(r["savepoint_mirror_closed"]["stopped"] is True for r in rows.values() if r.get("state_at_start") == "train")
+
+
 def test_empty_reports_without_final_weights_are_never_done_and_the_unit_is_trained(tmp_path, monkeypatch):
     """The 84c48bea reproduction: a previous attempt left a ``{}`` formal_report.json in both modes of both seeds and
     no final weights anywhere. TPI1's state function called that unit ``done``; this driver trains each seed, makes

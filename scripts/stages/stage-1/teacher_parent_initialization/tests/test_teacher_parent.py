@@ -139,6 +139,45 @@ def test_the_mirror_keeps_one_save_point_and_never_the_final(tmp_path, monkeypat
     assert m.mirror_once() is None                                  #: the final step goes out as final.json
 
 
+def test_closing_the_mirror_waits_for_the_copy_in_progress_and_its_rotation(tmp_path, monkeypatch):
+    """dms_train_20261204_005858: training ended while step_007728's verifying download was still running; a 60 s
+    close left it running, so step_006624 was never removed and the final was refused beside two save points. A close
+    with time for the copy returns only after it verified, handed off and removed the previous save point; a close
+    shorter than the copy says the watcher is still running."""
+    import threading
+    from stages.teacher_parent_initialization import relay as R
+    from .test_takeover import FakeRelay
+    fake, entered, release = FakeRelay(), threading.Event(), threading.Event()
+
+    def slow(op, payload, timeout_s=3600):
+        if op == "put" and payload.get("prefix", "").endswith("step_002208"):
+            entered.set()
+            release.wait(5)                                         #: the verifying download, still running
+        return fake(op, payload, timeout_s)
+    monkeypatch.setattr(R, "run_online", slow)
+    out, ev = tmp_path / "train", tmp_path / "ev"
+
+    def save_point(step):
+        ck = out / "checkpoints" / f"step_{step:06d}"
+        (ck / "model").mkdir(parents=True)
+        (ck / "model" / "model.safetensors").write_bytes(b"w%d" % step)
+        (ck / "trainer_state.pt").write_bytes(b"s")
+        (out / "checkpoints" / "latest.txt").write_text(f"step_{step:06d}\n")
+    m = TD.SavepointMirror("u", out, ev, total_steps=3000, prefix="durable/u", every=0.01)
+    save_point(1104)
+    assert m.mirror_once()["verified"]
+    save_point(2208)
+    m.start()
+    assert entered.wait(5)
+    assert m.close(wait_s=0.05) is False                            #: shorter than the copy: still running
+    threading.Timer(0.3, release.set).start()
+    assert m.close(wait_s=10) is True
+    recs = {r["tag"]: r for r in m.records()}
+    assert recs["step_002208"]["verified"] and recs["step_002208"]["handoff"]["verified"]
+    assert recs["step_001104"]["removed"]["verified_absent"]        #: one save point left when the final is put
+    assert not any(k.startswith("durable/u/savepoints/step_001104/") for k in fake.files)
+
+
 def test_a_replacement_pod_resumes_the_latest_save_point_with_the_units_whole_log(tmp_path, monkeypatch):
     got = []
 

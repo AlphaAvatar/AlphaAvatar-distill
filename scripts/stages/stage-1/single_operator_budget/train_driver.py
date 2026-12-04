@@ -162,7 +162,14 @@ def train_unit(u: dict, row: dict, ev_unit: Path, out_dir: Path, unit_prefix: st
         rc = AU.train(cfg_path, resume=resume, deadline_s=row["training_deadline"]["seconds"],
                       log=out_dir / "train_stdout.log")
     finally:
-        mirror.close()
+        #: the save point being copied when training ends is finished first (verified, handed off, the previous one
+        #: removed), so the final is put beside ONE save point, as the rotation's room is counted
+        #: (`launch.rotation_need`), never beside two: dms_train_20261204_005858's final was refused by the relay's
+        #: quota while step_007728's verifying download was still running, and was lost with the pod. Bounded by that
+        #: copy's own timeout and the handoff, inside the reserve the training deadline keeps for one save point.
+        t_close = time.time()
+        stopped = mirror.close(wait_s=TD.transfer_seconds(float(sizes.get("save_point", 0)), dur) + 1800)
+        row["savepoint_mirror_closed"] = {"stopped": stopped, "waited_seconds": round(time.time() - t_close, 1)}
         for k, v in saved.items():
             if v is None:
                 os.environ.pop(k, None)
