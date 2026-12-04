@@ -734,3 +734,22 @@ def gate_selection(spec) -> set[str]:
 
 
 
+
+
+def test_the_setup_pins_every_package_it_installs_from_pypi():
+    """The shared setup's network installs name exact versions (2026-12-04).
+
+    An unpinned `pip install "huggingface_hub[hf_transfer]"` took 2.6.0 the hour
+    it was released; the next three pods stalled in the relay fetches it drives,
+    where the same setup under 2.5.0 had finished in 2.8 min. A paid path must
+    not change its transfer client between two sessions without a commit.
+    """
+    #: continuation lines joined first, so a command's arguments are on its own line
+    text = (REPO / "scripts/shared/pod/autoinit_preflight_setup.sh").read_text().replace("\\\n", " ")
+    installs = re.findall(r"pip install[^\n]*", text)
+    network = [i for i in installs if "--offline" not in i and "--no-index" not in i
+               and "pip install --upgrade pip" not in i]
+    assert network, "the setup's PyPI install moved; update this test"
+    for cmd in network:
+        for spec in re.findall(r'"([A-Za-z0-9_.\-]+(?:\[[^\]]*\])?[^"]*)"', cmd):
+            assert "==" in spec, f"unpinned PyPI install in the setup: {spec!r}"

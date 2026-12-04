@@ -876,7 +876,7 @@
  "counts": {
   "runs_legacy_v1": 41,
   "runs_current": 99,
-  "runs_unrecorded": 234,
+  "runs_unrecorded": 235,
   "legacy_components": 77,
   "by_experiment": {
    "c2_full_search_cuda": {
@@ -906,8 +906,8 @@
    },
    "depth_margin_selection": {
     "recorded": 0,
-    "unrecorded": 9,
-    "total": 9
+    "unrecorded": 10,
+    "total": 10
    },
    "depth_merge": {
     "recorded": 0,
@@ -3359,6 +3359,14 @@
    "root": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_165157",
    "n_files": 4,
    "digest": "5f57fda1a5d591827037c4131ab8f7dd38283b315590ccee34038befc3be0d38",
+   "why": "no run manifest; its closeout states: INCOMPLETE"
+  },
+  {
+   "experiment_id": "depth_margin_selection",
+   "run_id": "dms_train_20261204_170130",
+   "root": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_170130",
+   "n_files": 5,
+   "digest": "3719344f3327c65432da4986f5646404c715880c830255ff0e524547f236965a",
    "why": "no run manifest; its closeout states: INCOMPLETE"
   },
   {

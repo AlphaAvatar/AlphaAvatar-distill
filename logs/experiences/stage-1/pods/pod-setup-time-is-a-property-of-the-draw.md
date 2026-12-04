@@ -8,10 +8,14 @@
     [diagnosis](../../../stages/stage-1/depth_margin_selection/runs/dms_train_20261204_145702/closeout/diagnosis.md);
   - `dms_train_20261204_161100`, setup stalled and was stopped at 33 min:
     [diagnosis](../../../stages/stage-1/depth_margin_selection/runs/dms_train_20261204_161100/closeout/diagnosis.md).
+  - `dms_train_20261204_170130`, a third datacenter (EUR-IS-2) stalled the same way; stopped at 20 min:
+    [diagnosis](../../../stages/stage-1/depth_margin_selection/runs/dms_train_20261204_170130/closeout/diagnosis.md).
+    All three slow setups had installed huggingface_hub 2.6.0, released that afternoon; see
+    [Pin every network install on the paid path](pin-every-network-install-on-the-paid-path.md).
 - **Applies to:** every Stage-1 pod session that builds its environment from the relay. That is every kind of
   depth_margin_selection, depth_residual_selection and DMR1: the training and vLLM wheelhouses (7.4 GiB) and the
   session's relay inputs. The mechanism is not specific to Stage 1, and it applies to any pod session.
-- **Cost:** $1.17 and $0.69, each the whole session.
+- **Cost:** $1.17, $0.69 and $0.45, each the whole session.
 
 ## What happened
 

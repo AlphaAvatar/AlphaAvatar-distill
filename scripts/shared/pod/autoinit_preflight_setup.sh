@@ -42,8 +42,19 @@ apt-get update -qq && apt-get install -y -qq git ninja-build zstd >/dev/null
 command -v ninja >/dev/null || { echo "ninja missing after install"; exit 1; }
 mark ENV_READY
 
+# PINNED (2026-12-04). This was the one unpinned install on the paid path, and it
+# took whatever PyPI's latest was at the moment the pod started.
+# - huggingface_hub 2.6.0 was released at 13:42Z.
+# - The three setups that followed (dms_train_20261204_145702, _161100, _170130) all
+#   stalled in the relay wheelhouse fetches, on three datacenters, with
+#   0-byte .incomplete files.
+# - The same setup under 2.5.0 had finished in 2.8 min that morning.
+# - The dev box reads the relay normally under either version, so this pin is the
+#   minimal repair: it restores the client every earlier fast setup used, not a
+#   proven root cause.
+# The training venv's own client is pinned by uv-cu128.lock (1.23.0) and is not affected.
 python3 -m pip install -q --no-input --break-system-packages \
-    "huggingface_hub[hf_transfer]" 2>&1 | tail -3
+    "huggingface_hub[hf_transfer]==2.5.0" 2>&1 | tail -3
 
 say "fetching the repo bundle"
 python3 -c "
@@ -252,7 +263,8 @@ sed -i 's|torch = { index = "pytorch-cpu" }|torch = { index = "pytorch-cu128" }|
 # window, resolving and pulling ~3.8 GiB from PyPI over the drawn host's
 # network. The one healthy host did it in 45 s. The wheels now come from the
 # relay, which pods read fast, and the install runs `--offline --no-index`, so
-# the paid critical path contains no PyPI at all.
+# the environments take nothing from PyPI. The one PyPI install left is the relay
+# client near the top (huggingface_hub), version-pinned since 2026-12-04.
 #
 # `uv lock` is gone from the pod: `uv-cu128.lock` is that resolution, committed
 # and reviewed, and `--frozen` forbids re-resolving it. A resolve on the pod was
