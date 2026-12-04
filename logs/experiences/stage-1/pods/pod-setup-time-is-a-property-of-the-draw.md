@@ -41,7 +41,8 @@ Setup time varies per draw by more than an order of magnitude. It is not a const
 ## How to apply
 
 - When pricing an expected cost, add one abandoned draw; the hard cap already covers it.
-- Check every 10 minutes. A setup not done at the first check is not normal:
+- Check every 10 minutes through pod creation, setup, restore and the first resumed training steps; once training
+  steps flow normally, every 30 minutes (maintainer, 2026-12-04). A setup not done at the first check is not normal:
   - read the pod's progress;
   - if it is stalled, stop the setup script on the pod. The runner then takes its own `setup_failed` path and tears
     the pod down; never kill the launcher.
