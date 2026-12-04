@@ -4,11 +4,54 @@
  "note": "One spec for success and failure; every entry may match nothing (P8.2.1: preserved when they exist, never demanded). The journal, its per-round sums, the preflight and the init record leave the pod on every poll (reasoning_inheritance.launch.secure_incremental); initialization weights go to the relay from the driver. This archive is the teardown's last copy of the evidence directory.",
  "patterns_are_relative_to": "the collector's --root, <checkout>/artifacts",
  "entries": [
-  {"artifact_class": "driver_report", "pattern": "audit/stage1_depth_residual_selection/*/report.json", "required": false, "lifecycle": "final_required", "min_matches": 0},
-  {"artifact_class": "driver_error", "pattern": "audit/stage1_depth_residual_selection/*/error.json", "required": false, "lifecycle": "final_required", "min_matches": 0},
-  {"artifact_class": "preflight", "pattern": "audit/stage1_depth_residual_selection/*/preflight.json", "required": false, "lifecycle": "final_required", "min_matches": 0},
-  {"artifact_class": "search_journals", "pattern": "audit/stage1_depth_residual_selection/*/journals/*.json", "required": false, "lifecycle": "final_required", "min_matches": 0},
-  {"artifact_class": "search_sums", "pattern": "audit/stage1_depth_residual_selection/*/journals/sums/*.pt", "required": false, "lifecycle": "final_required", "min_matches": 0},
-  {"artifact_class": "init_records", "pattern": "audit/stage1_depth_residual_selection/*/inits/*.json", "required": false, "lifecycle": "final_required", "min_matches": 0}
+  {
+   "artifact_class": "driver_report",
+   "pattern": "audit/stage1_depth_residual_selection/*/report.json",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
+  },
+  {
+   "artifact_class": "driver_error",
+   "pattern": "audit/stage1_depth_residual_selection/*/error.json",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
+  },
+  {
+   "artifact_class": "preflight",
+   "pattern": "audit/stage1_depth_residual_selection/*/preflight.json",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
+  },
+  {
+   "artifact_class": "numerical_refusal",
+   "pattern": "audit/stage1_depth_residual_selection/*/refusal.json",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
+  },
+  {
+   "artifact_class": "search_journals",
+   "pattern": "audit/stage1_depth_residual_selection/*/journals/*.json",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
+  },
+  {
+   "artifact_class": "search_sums",
+   "pattern": "audit/stage1_depth_residual_selection/*/journals/sums/*.pt",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
+  },
+  {
+   "artifact_class": "init_records",
+   "pattern": "audit/stage1_depth_residual_selection/*/inits/*.json",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
+  }
  ]
 }

@@ -10,7 +10,7 @@
  },
  "design": {
   "path": "configs/stages/stage-1/depth_residual_selection/design.json",
-  "sha256": "866e946a93151c4e5b6425ddba9087d3d25274a1149ac2fb5077093d89f49e8e"
+  "sha256": "7a7b1d8f883327ae40b767f2f2ed02f0f15887a45d6bbc804979b2637425d1f6"
  },
  "teacher": {
   "model": "Qwen/Qwen3-4B",
@@ -221,9 +221,9 @@
   "local_store": "~/aad-artifacts/stage1_depth_residual_selection",
   "phase_2_finals": {
    "placement": {
-    "depth_residual": "dev_box"
+    "depth_residual": "relay"
    },
-   "_placement": "as depth_margin_selection's option A: the fp32 final fetched to the dev box at closeout and verified there, then its relay copy relocated (download, manifest and hashes, registration, record and tombstone, relay removal, re-check); the storage plan names the dev-box gap this placement leaves after depth_margin_selection's two finals"
+   "_placement": "PROPOSED for the maintainer's decision (2026-12-04): the fp32 final stays on the relay where the training verified it (single_operator_budget.launch.retain checks its LFS sha256; no dev-box copy), as V2's finals; the dev box cannot take it after depth_margin_selection's two finals (plans/storage_plan.json). The relay's training peak still needs one decision (the storage plan's candidates). Changing back to dev_box is this one field and a regeneration"
   },
   "relay_rotation": "keep",
   "relay_margin_gib": 1.0,

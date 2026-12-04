@@ -6,7 +6,7 @@ This experiment's money and permission records (`logs/stages/stage-1/projected_r
 
 ## approvals/
 
-* [`approvals/projected_residual_engineering_grant.json`](approvals/projected_residual_engineering_grant.json) — granted; project cap $740.0
+* [`approvals/projected_residual_engineering_grant.json`](approvals/projected_residual_engineering_grant.json) — granted; CLOSED; project cap $740.0
 
 * [`decisions.md`](decisions.md) — decision records: 1 entries, 2026-10-28 .. 2026-10-28
 

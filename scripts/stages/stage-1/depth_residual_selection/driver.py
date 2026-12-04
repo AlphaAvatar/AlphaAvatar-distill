@@ -140,8 +140,50 @@ def identity_terms(summary: dict, teacher: dict, device: str, d: dict) -> dict:
                           "keep": int(d["selection"]["keep"])}}
 
 
+def execution_conditions(model, device: str) -> dict:
+    import torch
+    import transformers
+    c = {"torch": torch.__version__, "transformers": transformers.__version__, "python": platform.python_version(),
+         "forward_dtype": str(next(model.parameters()).dtype).replace("torch.", ""),
+         "attention": getattr(model.config, "_attn_implementation", None), "device": str(device)}
+    if str(device).startswith("cuda"):
+        b = torch.backends.cuda
+        c.update(gpu=torch.cuda.get_device_name(0), cuda=torch.version.cuda, cudnn=torch.backends.cudnn.version(),
+                 sdpa={"flash": b.flash_sdp_enabled(), "mem_efficient": b.mem_efficient_sdp_enabled(),
+                       "math": b.math_sdp_enabled()},
+                 tf32_matmul=torch.backends.cuda.matmul.allow_tf32,
+                 deterministic_algorithms=torch.are_deterministic_algorithms_enabled())
+    return c
+
+
+def _difference(cached, full, again_cached, again_full) -> dict:
+    """How two outputs that should be identical differ, and which reading the evidence supports: the same path not
+    repeating itself (execution-path nondeterminism), differences within two units in the last place of the model's
+    dtype at the local magnitude (floating-point rounding scale: the replay took another kernel path), or larger
+    (the bypass or the replay computes something else: an implementation error). Evidence for review; the gate
+    stays bitwise."""
+    import torch
+    a, b = cached.double(), full.double()
+    d = (a - b).abs()
+    ulp = torch.finfo(cached.dtype).eps * torch.maximum(a.abs(), b.abs()).clamp_min(torch.finfo(cached.dtype).tiny)
+    n = int((d > 0).sum())
+    within = bool((d <= 2 * ulp).all())
+    repeats = {"cached_repeats_bitwise": bool(torch.equal(cached, again_cached)),
+               "full_repeats_bitwise": bool(torch.equal(full, again_full))}
+    if not all(repeats.values()):
+        reading = "execution_path_nondeterminism"
+    elif within:
+        reading = "floating_point_rounding_scale"
+    else:
+        reading = "implementation_suspect"
+    return {"elements_differing": n, "elements": int(d.numel()), "max_abs_diff": float(d.max()),
+            "max_diff_in_ulps": float((d / ulp).max()), "within_two_ulps": within, **repeats, "reading": reading}
+
+
 def preflight(adapter, model, rows, device: str) -> dict:
-    """The cached window computation against full bypass forwards on the first packed row (bitwise)."""
+    """The cached window computation against full bypass forwards on the first packed row, BITWISE. A mismatch
+    is recorded with its differences, a reading of them and the execution conditions, and refuses the session; the
+    standard is never relaxed here."""
     import torch
     from aadistill.initialization.statistics import window_residual as WR
     from stages.depth_residual_selection import windows as W
@@ -161,13 +203,17 @@ def preflight(adapter, model, rows, device: str) -> dict:
                 fwd()
             cached = WR.window_output_without(fwd, model, skip, w, store)
             full = WR.bypassed_window_output(fwd, model, skip, w)
-            equal = bool(torch.equal(cached, full))
-            out.append({"removed": sorted(skip), "candidate": b, "window": list(w.path), "bitwise_equal": equal,
-                        "max_abs_diff": float((cached.float() - full.float()).abs().max())})
+            row = {"removed": sorted(skip), "candidate": b, "window": list(w.path),
+                   "bitwise_equal": bool(torch.equal(cached, full))}
+            if not row["bitwise_equal"]:
+                again_c = WR.window_output_without(fwd, model, skip, w, store)
+                again_f = WR.bypassed_window_output(fwd, model, skip, w)
+                row["difference"] = _difference(cached, full, again_c, again_f)
+            out.append(row)
             del store, cached, full
-    doc = {"row": 0, "tokens": len(rows[0].ids), "cases": out, "ok": all(c["bitwise_equal"] for c in out)}
-    if not doc["ok"]:
-        raise DRSError(f"the cached window computation is not the bypass forward: {out}")
+    doc = {"row": 0, "tokens": len(rows[0].ids), "cases": out, "ok": all(c["bitwise_equal"] for c in out),
+           "standard": "bitwise (torch.equal) between the cached window output and a full bypass forward",
+           "execution": execution_conditions(model, device)}
     return doc
 
 
@@ -254,16 +300,29 @@ def run(out: Path, work: Path, device: str, status: Status, run_id: str) -> dict
     model, trec = T.load(device)                                 #: 3.
     status.mark("TEACHER_LOADED")
     pf = out / "preflight.json"
-    write_json(pf, preflight(adapter, model, rows, device))      #: 4.
+    pdoc = preflight(adapter, model, rows, device)                #: 4.
+    write_json(pf, pdoc)
+    if not pdoc["ok"]:
+        status.mark("PREFLIGHT_MISMATCH")
+        raise DRSError(f"the cached window computation is not bitwise the bypass forward: {pdoc['cases']}")
     status.mark("PREFLIGHT_OK")
     terms = identity_terms(summary, trec, device, d)
     ident = S.identity(terms)
     scorer = M.ResidualScorer(adapter, model, rows, w, m, device=device, domains=DA.domains(items),
-                              teacher_sha256=trec["root_teacher_sha256"])
+                              teacher_sha256=trec["root_teacher_sha256"],
+                              item_ids={i: it["item_id"] for i, it in enumerate(items)})
     j = out / "journals" / "journal_residual.json"
     j.parent.mkdir(parents=True, exist_ok=True)
-    res = S.run(scorer, j, ident, keep=int(d["selection"]["keep"]),           #: 5.
-                on_round=lambda r: status.mark(f"ROUND_residual_{r['round']}"))
+    try:
+        res = S.run(scorer, j, ident, keep=int(d["selection"]["keep"]),       #: 5.
+                    on_round=lambda r: status.mark(f"ROUND_residual_{r['round']}"))
+    except M.NumericalRefusal as exc:
+        done = json.loads(j.read_text())["rounds"] if j.is_file() else []
+        write_json(out / "refusal.json", {**exc.record, "round": len(done), "rounds_committed": len(done),
+                                          "journal": str(j), "identity_sha256": ident["identity_sha256"],
+                                          "execution": execution_conditions(model, device), "utc": utc()})
+        status.mark("NUMERICAL_REFUSAL")
+        raise
     search = {**res, "identity_sha256": ident["identity_sha256"], "journal": rel(j) if j.is_relative_to(REPO)
               else str(j), "journal_sha256": sha256_file(j)}
     report = {"run_id": run_id, "teacher": trec, "preflight": rel(pf) if pf.is_relative_to(REPO) else str(pf),

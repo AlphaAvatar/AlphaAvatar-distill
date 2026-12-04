@@ -125,110 +125,52 @@ def proposal_doc(kind: str, terms: dict, position: dict) -> dict:
             "granted_by": "nobody"}
 
 
-def _closed(o) -> bool:
-    """A closure anywhere in a grant document: its own or a kind's ``closed`` / ``closure``, or a closed status."""
-    if isinstance(o, dict):
-        for k, v in o.items():
-            if k in ("closed", "closure", "closed_utc") and v:
-                return True
-            if k == "status" and isinstance(v, str) and v.lower() in ("closed", "superseded", "void", "retired"):
-                return True
-            if _closed(v):
-                return True
-    elif isinstance(o, list):
-        return any(_closed(x) for x in o)
-    return False
-
-
-def open_grants(root: Path = REPO) -> list[dict]:
-    """Every granted kind of the project's experiments whose grant records no closure, with its ceiling."""
-    out = []
-    for p in sorted((root / "logs/stages").glob("stage-*/*/budget/approvals/*_grant.json")):
-        g = json.loads(p.read_text())
-        if g.get("status") != "granted" or _closed(g):
-            continue
-        out.append({"grant": str(p.relative_to(root)), "kind": g.get("kind") or p.stem.replace("_grant", ""),
-                    "ceiling_usd": float(g.get("ceiling_usd") or sum(
-                        float(v.get("ceiling_usd") or 0) for v in (g.get("kinds") or {}).values())),
-                    "teardown_reserve_usd": float(g.get("teardown_reserve_usd") or 0.0)})
-    return out
-
-
-def funding(position: dict, sel: dict, tr: dict, spent: dict, active: tuple[str, ...], dms_to_go: float) -> dict:
-    """What the residual arm needs against what the project cap leaves NOW (every open grant's unspent ceiling and
-    reserve held) and after depth_margin_selection's sessions end and its grants close (their remainders void)."""
-    need = {"drs_select": round(sel["per_session_hard_cap_usd"] * CEILING_FACTOR["drs_select"], 2),
-            "drs_train": round(tr["per_session_hard_cap_usd"] * CEILING_FACTOR["drs_train"], 2)}
-    total = round(sum(need.values()) + 2 * TEARDOWN_RESERVE, 2)
-    rows = []
-    for g in open_grants():
-        s = float(spent.get(g["kind"], 0.0))
-        rows.append({**g, "spent_usd": s, "unspent_ceiling_usd": round(g["ceiling_usd"] - s, 2),
-                     "state": "in use (depth_margin_selection)" if g["kind"] in active else
-                              "no closure recorded (its experiment's sessions are over): a bookkeeping closure owed"})
-    held = lambda rs: round(sum(r["unspent_ceiling_usd"] + r["teardown_reserve_usd"] for r in rs), 2)  # noqa: E731
-    rem = float(position["project_remaining_usd"])
-    act = [r for r in rows if r["kind"] in active]
-    stale = [r for r in rows if r["kind"] not in active]
-    after = round(rem - dms_to_go, 2)
-    view = lambda free: {"free_usd": free, "fits": total <= free, "gap_usd": round(max(0.0, total - free), 2)}  # noqa: E731
-    return {"need": {**need, "teardown_reserves": 2 * TEARDOWN_RESERVE, "total_ceilings_and_reserves": total,
-                     "hard_caps": {"drs_select": sel["per_session_hard_cap_usd"],
-                                   "drs_train": tr["per_session_hard_cap_usd"]},
-                     "expected": {"drs_select": sel["expected_usd"], "drs_train": tr["expected_usd"]}},
-            "open_grants": rows,
-            "now": {"project_remaining_usd": rem, "held_by_depth_margin_selection_usd": held(act),
-                    "held_by_grants_without_closure_usd": held(stale),
-                    "counting_every_open_grant": view(round(rem - held(rows), 2)),
-                    "counting_depth_margin_selection_only": view(round(rem - held(act), 2))},
-            "after_depth_margin_selection": {
-                "assumes": f"its remaining sessions bill their expected ${dms_to_go:.2f} and its grants close "
-                           "(remainders void); a projection, not a ledger reading",
-                "project_remaining_usd": after,
-                "counting_grants_without_closure": view(round(after - held(stale), 2)),
-                "not_counting_them": view(after)},
-            "balance": {"balance_usd": position["balance_usd"],
-                        "covers_largest_cap_plus_reserve": float(position["balance_usd"]) >=
-                        tr["per_session_hard_cap_usd"] + TEARDOWN_RESERVE},
-            "rule": "a new grant is funded only by what the project cap leaves after every open grant's unspent "
-                    "ceiling and reserve; a closed grant's remainder is void and funds nothing; no top-up is assumed"}
-
-
 def main(argv=None) -> int:
     import argparse
-    from pathlib import Path as P
-    from shared import project_position as PP
     from shared import study_engineering as SE
+    from stages.depth_residual_selection import funding as F
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--expect-pod", action="append", default=[])
-    ap.add_argument("--spent", action="append", default=[], help="kind=usd already billed against an open grant")
-    ap.add_argument("--active", action="append", default=["dms_select", "dms_train"])
-    ap.add_argument("--dms-to-go", type=float, default=0.0, help="what depth_margin_selection's sessions still bill")
+    ap.add_argument("--running", action="append", default=[], help="kind=pod of a live session of an open grant")
+    ap.add_argument("--recorded", action="append", default=[], help="kind=usd closed-out runs of an open grant")
+    ap.add_argument("--dms-to-go", type=float, required=True, help="what depth_margin_selection's sessions still bill")
     a = ap.parse_args(argv)
     snap = SE.provider_snapshot()
-    full = PP.position(P(REPO), snapshot=snap, expect_pods=tuple(a.expect_pod))
-    keep = ("fetched_utc", "provider_billed_usd", "committed_usd", "project_cap_usd", "project_remaining_usd",
-            "balance_usd", "spend_per_hour")
-    pos = {k: full.get(k) for k in keep} | {"expected_pods": a.expect_pod}
+    led = F.ledger(snap, running=dict(x.split("=") for x in a.running),
+                   recorded={x.split("=")[0]: float(x.split("=")[1]) for x in a.recorded},
+                   expect_pods=tuple(a.expect_pod))
+    pos = {"fetched_utc": led["read_utc"], **led["position"], "expected_pods": a.expect_pod}
     sel, tr = select_terms(), train_terms()
-    spent = {x.split("=")[0]: float(x.split("=")[1]) for x in a.spent}
-    doc = {"schema": "aadistill.stage1.depth_residual_selection.proposal_formal/v1", "status": "PROPOSED at $0",
-           "position": pos, "kinds": {"drs_select": sel, "drs_train": tr}, "memory": memory(),
-           "funding": funding(pos, sel, tr, spent, tuple(a.active), a.dms_to_go), "authorizes": "nothing"}
-    print(json.dumps({"select": {k: sel[k] for k in ("driver_minutes_expected", "driver_minutes", "expected_usd",
-                                                     "per_session_hard_cap_usd")},
-                      "train": {k: tr[k] for k in ("driver_hours_expected", "driver_hours_bound", "expected_usd",
-                                                   "per_session_hard_cap_usd")},
-                      "funding": {k: doc["funding"][k] for k in ("need", "now", "after_depth_margin_selection")}},
-                     indent=1, default=str))
+    need = {"drs_select": round(sel["per_session_hard_cap_usd"] * CEILING_FACTOR["drs_select"], 2),
+            "drs_train": round(tr["per_session_hard_cap_usd"] * CEILING_FACTOR["drs_train"], 2)}
+    total = round(sum(need.values()) + 2 * TEARDOWN_RESERVE, 2)
+    money = {"expected_actual_usd": round(sel["expected_usd"] + tr["expected_usd"], 2),
+             "expected_actual": "what the two sessions are expected to bill (one attempt each): the spending estimate",
+             "authorized_capacity_usd": round(sum(need.values()), 2), "reserves_usd": 2 * TEARDOWN_RESERVE,
+             "authorized_capacity_and_reserves_usd": total,
+             "authorized_capacity": "the ceilings over every attempt plus the closeout reserves: what the grants would "
+                                    "hold against the project cap, never an estimate of spending",
+             "per_kind": {"drs_select": {"expected_usd": sel["expected_usd"], "per_session_hard_cap_usd":
+                                         sel["per_session_hard_cap_usd"], "ceiling_usd": need["drs_select"],
+                                         "reserve_usd": TEARDOWN_RESERVE},
+                          "drs_train": {"expected_usd": tr["expected_usd"], "per_session_hard_cap_usd":
+                                        tr["per_session_hard_cap_usd"], "ceiling_usd": need["drs_train"],
+                                        "reserve_usd": TEARDOWN_RESERVE}}}
+    doc = {"schema": "aadistill.stage1.depth_residual_selection.proposal_formal/v2", "status": "PROPOSED at $0",
+           "position": pos, "kinds": {"drs_select": sel, "drs_train": tr}, "memory": memory(), "money": money,
+           "funding": F.residual_view(led, total, a.dms_to_go), "ledger": "plans/funding_ledger.json",
+           "authorizes": "nothing"}
+    print(json.dumps({"money": {k: money[k] for k in ("expected_actual_usd", "authorized_capacity_and_reserves_usd")},
+                      "funding": doc["funding"]}, indent=1, default=str))
     if a.write:
         plans = LOGS / "plans"
         plans.mkdir(parents=True, exist_ok=True)
+        (plans / "funding_ledger.json").write_text(json.dumps({**led, "authorizes": "nothing"}, indent=1, default=str) + "\n")
         (plans / "proposal_formal.json").write_text(json.dumps(doc, indent=1, default=str) + "\n")
         for k, t in (("drs_select", sel), ("drs_train", tr)):
             (plans / f"proposal_{k}.json").write_text(json.dumps(proposal_doc(k, t, pos), indent=1, default=str) + "\n")
-        print(f"wrote {rel(plans)}/proposal_formal.json and the two kinds' proposals")
+        print(f"wrote {rel(plans)}/funding_ledger.json, proposal_formal.json and the two kinds' proposals")
     return 0
 
 

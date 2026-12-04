@@ -14,11 +14,12 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 - Grants: `dms_select` $12.67 / $19.00 / $1.00; `dms_train` $33.05 per session ($66.10 for both) / $89.23 / $1.00. Project cap $1,310.
 - Next: the selection session (both searches 36 -> 16, both inits), then one training session per arm (seed 20260726, 9,701 steps, eval-set-1 both modes), then the three comparisons. Storage option A runs beside the selection.
 
-**DEPTH RESIDUAL SELECTION (STAGE 1, `depth_residual_selection`): PREPARED AT $0 -- READY_FOR_REVIEW (2026-12-04); NOTHING GRANTED, SELECTED, BUILT, TRAINED OR EVALUATED.**
-- A fourth depth-selection metric beside D, the gradient and the real-margin arms: greedy 36 -> 16 by the window-normalised residual-update error of bypassing a block in the CURRENT student (adjacent surviving A, B, C; two-block boundary windows; prediction positions of supervised_target_v1; ratio of float64 sums over every placement; eps 1e-12, refusal below 1e-6 reference energy per position).
-- Report `docs/stages/stage-1/depth_residual_selection/REVIEW.md`; design `configs/stages/stage-1/depth_residual_selection/design.json`; core `src/aadistill/initialization/statistics/window_residual.py`.
-- Proposed: `drs_select` $1.36 / cap $2.99 / $4.49 / $1.00; `drs_train` $16.71 / cap $33.05 / $44.62 / $1.00. Funding gap now $46.38 (depth_margin_selection's open grants held); storage gaps: relay 2.55 GiB during training, dev box 2.91 GiB for the final (`plans/storage_plan.json`).
-- Next: the maintainer's review (metric rules, funding, storage choice); nothing runs before it.
+**DEPTH RESIDUAL SELECTION (STAGE 1, `depth_residual_selection`): ROUND 2 PREPARED AT $0 -- READY_FOR_REVIEW (2026-12-04); NOTHING GRANTED, SELECTED, BUILT, TRAINED OR EVALUATED.**
+- Design accepted in principle (review of 8d598afe). Review branch `research/depth-residual-selection-prep` (not merged; integration into research/reasoning-inheritance by merge after depth_margin_selection's sessions).
+- Metric: E(B) = sum_i w_i N_i/(D_i + 1e-12) over the 558 original turns (per-turn ratio, then frozen weights); float64 statistics, bf16 forward recorded apart; stop rules D_i/|M_i| < 1e-6 and non-finite save `refusal.json` and wait for review; bitwise bf16 preflight records and reads any mismatch.
+- Money: expected $18.07, authorized capacity + reserves $51.11; ledger 11:33Z free $3.61 (DMS holds $92.69), after DMS $73.43 (`plans/funding_ledger.json`); B-E's closure written from its 2026-10-28 record; V2's grant already closed per arm.
+- Storage: final on the relay (proposed); the training peak still needs 2.55 GiB: relocate D's or a margin arm's init (unique copies, KEEP) after a decision (`plans/storage_plan.json`).
+- Report `docs/stages/stage-1/depth_residual_selection/REVIEW.md`. Next: the maintainer's review; nothing runs before it.
 
 **P1 (DEPTH REASONING IMPORTANCE, STAGE 1, `depth_reasoning_importance`): MEASUREMENT COMPLETE 2026-12-02, WAITING FOR REVIEW -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/depth_reasoning_importance/REPORT.md`; design `configs/stages/stage-1/depth_reasoning_importance/design.json` (amendment 1: complete-turn readout, before any importance measurement); results `logs/stages/stage-1/depth_reasoning_importance/results/p1_measurement.json`.

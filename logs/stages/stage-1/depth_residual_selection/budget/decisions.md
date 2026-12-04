@@ -32,3 +32,37 @@ experiment).
 - Decision: nothing is issued. No closed grant's remainder is reused; the project cap is not raised; the two
   closure-less grants are reported for a bookkeeping closure by the maintainer, not closed here.
 - Revisit when: the maintainer reviews `docs/stages/stage-1/depth_residual_selection/REVIEW.md`.
+
+## 2026-12-04 — Second preparation round: one-reading grant ledger; two accounting errors corrected; B-E's closure written
+
+- Context: the maintainer's second brief of 2026-12-04 accepted the design in principle and asked for a grant-by-grant
+  ledger at one reading, the closure of finished grants whose machine-readable state was missing (after checking
+  their scope), and no grant, top-up or cap raise.
+- Ledger (`plans/funding_ledger.json`, one provider read at 2026-12-04T11:33:39Z; the running gradient-arm pod's
+  billed rows of that same snapshot count as dms_train's spend, so nothing is counted twice):
+  - project cap $1,310.00; committed $1,213.7007; remaining $96.2993; balance $146.7429;
+  - open: `dms_select` ceiling $19.00, spent $6.9961, unspent $12.0039 + reserve $1.00 = $13.0039;
+    `dms_train` ceiling $89.23, spent $10.5466 (pod b7fux6gg12f6tj, billed so far), unspent $78.6834 + reserve $1.00
+    = $79.6834; together $92.6873;
+  - every other grant holds $0: closed by kind (`kinds.<kind>.closed`), by study (`closed`) or by arm
+    (`arms_closed`), or a finished legacy programme.
+- Corrections to the first round's figures (10:42Z):
+  - `dmr1_loop_train` ($56.56 + $1.00) was counted as open: wrong. Both of its granted envelopes are closed by
+    `arms_closed`: the parent grant's V2-D arm (2026-11-30, $27.8947 spent, $28.6653 void) and the child grant of V2-M
+    (`arm_grants.depth_loop_split`, $49.00 ceiling, 2026-12-02, $31.7008 spent, $17.2992 void). Each is counted
+    once, as its own envelope. The issuer already refuses both arms (`study_engineering`). No grant-level closure is
+    added: it would close study DMR1-R as a whole, including the never-granted V3 arm, which no decision covers.
+  - `projected_residual_engineering` (B-E, $3.00): its decision record of 2026-10-28 closes it ("both authorized
+    validations closed"; FAIL, not retried; $2.5634 unused, not transferable). Only the grant's machine-readable
+    closure was missing; it is written now from that record (`closed`, utc = the attempt's closeout,
+    2026-10-28T10:18:32Z). The remainder is void; this records no new spending and no income.
+  - dms_train's spend in the first round was an uptime estimate ($10.74); it is now the provider's billed rows of
+    the same reading.
+- Residual arm (unchanged amounts): expected actual spending $18.07 (one attempt each); authorized capacity
+  $49.11 of ceilings + $2.00 of reserves = $51.11.
+- Funding at this reading: free $96.2993 − $92.6873 = $3.61; gap $51.11 − $3.61 = $47.50 (as it read before the B-E
+  closure was written: free $0.61, gap $50.50). After depth_margin_selection (its remaining sessions billing
+  $22.87 = the gradient arm's $16.71 expected less its $10.5466 billed, plus the real-margin arm's $16.71; both its
+  grants closed): remaining $73.43, free $73.43 ≥ $51.11. This is a projection; the funding decision waits for
+  depth_margin_selection's settled ledger.
+- Decision: nothing issued; no cap raise or top-up; no closed grant's remainder is transferred.

@@ -1,9 +1,15 @@
 """The residual search's score: the window-normalised squared error of bypassing a block in the CURRENT student.
 
-For candidate ``B`` with window ``(A, B, C)`` (`windows`), calibration turn ``i`` and its scored positions ``M_i``:
+For candidate ``B`` with window ``(A, B, C)`` (`windows`), ORIGINAL calibration turn ``i`` (one of the 558
+conversation turns, never a search round) and its scored positions ``M_i``:
 
-    E_i(B) = sum_{p in M_i} ||y_-B,p - y_p||^2 / ( sum_{p in M_i} ||y_p - x_p||^2 + EPS )
-    E(B)   = sum_i w_i E_i(B)
+    N_i(B) = sum_{p in M_i} ||y_-B,p - y_p||^2,   D_i(B) = sum_{p in M_i} ||y_p - x_p||^2
+    E_i(B) = N_i(B) / (D_i(B) + EPS),             E(B) = sum_{i=1}^{558} w_i E_i(B)
+
+(``||.||^2`` summed over the hidden dimension, not divided by it.) The order is: (1) ``N_i`` and ``D_i`` summed over
+every packed placement of turn ``i`` (`sums`, the ``[candidate, turn, ...]`` tensor), (2) one ratio per turn
+(``e_i`` in `scores_from`), (3) the frozen weights (``E``); never ``sum N / sum D`` over the set, never a mean of
+per-token ratios.
 
 ``x`` is the hidden state the current student feeds the window, ``y`` the window's output, ``y_-B`` its output with
 ``B`` bypassed (`window_residual`). Numerator and denominator are summed separately over every placement of the turn
@@ -21,11 +27,12 @@ relative to what that window computes. It is not a measurement of the recovered 
 * ``EPS = 1e-12`` -- it only makes the formula total; with the zero-reference rule below an admitted turn has
   ``den_i >= 1e-6 * m_i >= 1e-6``, so ``EPS`` moves ``E_i`` by at most ``1e-6`` relative and in practice by far less
   (each round records the smallest ``den_i / m_i``);
-* zero reference energy -- a turn whose window reference energy per scored position is below ``1e-6``
-  (``den_i < 1e-6 * m_i``, ``m_i`` its scored placements) is not scored: the round REFUSES and the search stops with
-  the turn and window named, before any choice; no fallback, no exclusion;
-* non-finite values -- any non-finite sum refuses the round the same way (no candidate is skipped, nothing is set
-  to zero);
+* zero reference energy -- ``D_i(B) / |M_i| < 1e-6`` (``|M_i|`` the turn's scored placement positions, repeated
+  positions counted by the same rule): the round makes no choice and raises `NumericalRefusal` with the candidate,
+  its window, the turn, ``N_i``, ``D_i``, ``|M_i|``, the student and the forward's dtype; the driver saves it and stops
+  for review -- no skip, re-normalisation, exclusion or new threshold (a near-identity window or cancelling updates can
+  make a small reference energy; it is not by itself a data or model error);
+* non-finite values -- the same refusal;
 * ties -- the smallest ``E``, then the lower teacher index (the KL search's rule); every candidate tied at the minimum
   is recorded.
 
@@ -44,6 +51,16 @@ import torch
 from aadistill.initialization.statistics.window_residual import SUMS, row_window_sums
 from stages.depth_residual_selection import windows as W
 from stages.depth_residual_selection.common import DRSError, canonical, sha256_bytes
+
+
+class NumericalRefusal(DRSError):
+    """A registered stop rule fired (zero reference energy, a non-finite value): the round makes no choice and the
+    search stops for review. ``record`` holds what the reviewer needs; nothing is skipped, re-normalised, excluded
+    or re-thresholded."""
+
+    def __init__(self, message: str, record: dict):
+        super().__init__(message)
+        self.record = record
 
 EPS = 1e-12
 ZERO_REF_PER_POSITION = 1e-6
@@ -67,7 +84,8 @@ class ResidualScorer:
     """``E`` of every candidate of a round over every packed row, each row moved to the device while it is scored."""
 
     def __init__(self, adapter, model, rows, weights: dict[int, float], positions: dict[int, int], *, device=None,
-                 domains: dict[int, str] | None = None, teacher_sha256: str = ""):
+                 domains: dict[int, str] | None = None, teacher_sha256: str = "",
+                 item_ids: dict[int, str] | None = None):
         self.adapter, self.model = adapter, model
         self.n_layers = len(adapter.blocks(model))
         self.device = device or next(model.parameters()).device
@@ -78,6 +96,9 @@ class ResidualScorer:
         self.m = torch.tensor([positions[i] for i in self.items], dtype=torch.float64)
         self.domains = domains or {}
         self.teacher_sha256 = teacher_sha256
+        self.item_ids = item_ids or {}
+        #: the precision the model's forward runs in, recorded apart from the float64 of the statistics
+        self.forward_dtype = str(next(model.parameters()).dtype).replace("torch.", "")
         self.last: dict = {}
         self.last_sums: torch.Tensor | None = None
 
@@ -109,24 +130,41 @@ class ResidualScorer:
         """``E`` per candidate from the sums, every numerical rule applied; and the round's record."""
         skipped = sorted(int(s) for s in skipped)
         surv = [i for i in range(self.n_layers) if i not in set(skipped)]
-        if not torch.isfinite(sums).all():
-            k, i, _ = (~torch.isfinite(sums)).nonzero()[0].tolist()
-            raise DRSError(f"non-finite window sums: candidate {candidates[k]}, turn index {self.items[i]}")
         num, den, alt, dot = (sums[..., j] for j in range(len(SUMS)))
+
+        def refusal(rule: str, k: int, i: int, why: str):
+            c = int(candidates[k])
+            rec = {"rule": rule, "why": why, "candidate": c, "window": W.describe(surv, c),
+                   "turn_index": int(self.items[i]), "turn_id": self.item_ids.get(int(self.items[i])),
+                   "numerator": float(num[k, i]), "denominator": float(den[k, i]), "alt": float(alt[k, i]),
+                   "dot": float(dot[k, i]), "scored_positions": int(self.m[i]),
+                   "denominator_per_position": float(den[k, i] / self.m[i]),
+                   "threshold_per_position": ZERO_REF_PER_POSITION,
+                   "student": {"kept": surv, "removed": skipped, "student_id": student_id(self.teacher_sha256, surv)},
+                   "forward_dtype": self.forward_dtype, "statistics_dtype": "float64",
+                   "action": "the round makes no choice; the search stops and waits for review (no skip, no "
+                             "re-normalisation, no exclusion, no new threshold)",
+                   "note": "a small reference energy can come from a near-identity window or from cancelling "
+                           "residual updates; it is not by itself a data or model error"}
+            raise NumericalRefusal(f"{rule}: candidate {c}, turn {rec['turn_id'] or rec['turn_index']}", rec)
+        bad = ~torch.isfinite(sums)
+        if bad.any():
+            k, i, _ = bad.nonzero()[0].tolist()
+            refusal("non_finite", k, i, "a non-finite window sum")
         low = den < ZERO_REF_PER_POSITION * self.m
         if low.any():
             k, i = low.nonzero()[0].tolist()
-            raise DRSError(f"zero reference energy: candidate {candidates[k]} (window "
-                           f"{W.describe(surv, candidates[k])['path']}), turn index {self.items[i]}: den "
-                           f"{float(den[k, i])!r} over {int(self.m[i])} positions")
+            refusal("zero_reference_energy", k, i, "D_i(B) / |M_i| < 1e-6 (squared L2 over the hidden dimension, "
+                                                   "not divided by it; |M_i| the scored placements)")
         e_i = num / (den + EPS)
         E = (self.w * e_i).sum(-1)
         ratio = (self.w * torch.sqrt(alt / den)).sum(-1)
         cos = (self.w * dot / torch.sqrt(alt * den).clamp_min(torch.finfo(torch.float64).tiny)).sum(-1)
         incons = ((num - (alt + den - 2 * dot)).abs() / (alt + den)).max().item()
         scores = [float(x) for x in E.tolist()]
-        if not all(math.isfinite(s) for s in scores):
-            raise DRSError("a non-finite score")
+        if not all(math.isfinite(x) for x in scores):
+            k = next(j for j, x in enumerate(scores) if not math.isfinite(x))
+            refusal("non_finite", k, int(torch.argmax((~torch.isfinite(e_i[k])).to(torch.int64))), "a non-finite score")
         best = min(scores)
         cand = []
         for k, c in enumerate(candidates):
@@ -143,7 +181,8 @@ class ResidualScorer:
                     by[dmn] = float((wd * e_i[k, idx]).sum() / wd.sum())
                 row["E_by_domain"] = by
             cand.append(row)
-        record = {"student": {"kept": surv, "position_of": {str(b): j for j, b in enumerate(surv)},
+        record = {"forward_dtype": self.forward_dtype, "statistics_dtype": "float64",
+                  "student": {"kept": surv, "position_of": {str(b): j for j, b in enumerate(surv)},
                               "student_id": student_id(self.teacher_sha256, surv)},
                   "candidates": cand, "tied_at_minimum": [int(c) for c, s in zip(candidates, scores) if s == best],
                   "sum_consistency_max_rel": incons}

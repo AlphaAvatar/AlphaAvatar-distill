@@ -204,17 +204,17 @@
    "last": "B the last surviving block: y = B(A(x)), y_-B = A(x), x the current student's input to A; a two-block window",
    "boundary_note": "the boundary windows are shorter (two blocks); their denominator is that two-block window's own reference update energy; no block is protected (D's and depth_margin_selection's eligibility)"
   },
-  "per_turn": "E_i(B) = sum_{p in M_i} ||y_-B,p - y_p||^2 / (sum_{p in M_i} ||y_p - x_p||^2 + eps)",
-  "aggregate": "E(B) = sum_i w_i E_i(B), w the frozen full-set weights (sha256 6850895a...); each round removes the smallest E(B)",
+  "per_turn": "N_i(B) = sum_{p in M_i} ||y_-B,p - y_p||^2,  D_i(B) = sum_{p in M_i} ||y_p - x_p||^2,  E_i(B) = N_i(B) / (D_i(B) + 1e-12); ||.||^2 the squared L2 norm summed over the hidden dimension (not divided by it)",
+  "aggregate": "E(B) = sum_{i=1}^{558} w_i E_i(B), w the frozen full-set weights (sha256 6850895a...); each round removes the smallest E(B)",
   "mask": "M_i = turn i's PREDICTION positions under positions.supervised_target_v1 (the hidden state at p whose next token p+1 is a scored target -- the positions D's KL search reads its logits at); the forward of every row runs over the whole row with its full causal context, the mask only selects the positions summed",
-  "placements": "numerator and denominator are each summed over EVERY placement of the turn (a fragment and its prefix-restart in the next row, each with its own context; a repeated position counts once per placement, as D's KL token mean and depth_margin_selection's margin pool them), then divided once; never a mean of per-token relative errors",
+  "placements": "numerator and denominator of a turn are each summed over EVERY packed placement of that ORIGINAL turn (a fragment cut at a row's end and its prefix restart in the next row, each with its own context; a repeated position counts once per placement, as D's KL token mean and depth_margin_selection's margin pool them), then divided once for that turn",
   "denominator": "the window's reference residual-update energy ||y - x||^2 (never the energy of the hidden state)",
-  "precision": "the model computes in bf16 (as every search of the round); every statistic is formed from the float64 upcast of the model's tensors and summed per position, per turn, over rows and over turns in float64",
+  "precision": "the model's forward runs in bf16 (recorded as forward_dtype in every round and refusal); x, y and y_-B are converted to float64 BEFORE any subtraction, square or sum, and every sum (per position, per turn, over rows) is float64 -- the float64 is the statistics', never the forward's",
   "eps": {
    "value": 1e-12,
    "basis": "it only makes the formula total: with the zero-reference rule an admitted turn has den_i >= 1e-6 * m_i >= 1e-6, so eps moves E_i by at most 1e-6 relative (far less at real energies; each round records min den_i / m_i)"
   },
-  "zero_reference": "den_i < 1e-6 * m_i (m_i the turn's scored placement positions): the round REFUSES and the search stops naming the turn and the window, before any choice; no fallback, no exclusion",
+  "zero_reference": "D_i(B) / |M_i| < 1e-6, with ||.||^2 summed over the hidden dimension (not divided by it) and |M_i| the turn's scored placement positions under the same repeated-position rule: the round REFUSES before any choice; refusal.json keeps the candidate, its window, the turn, N_i, D_i, |M_i|, the student and the execution conditions, and the search stops for review -- no skip, re-normalisation, exclusion or new threshold. A small reference energy can come from a near-identity window or from cancelling residual updates and is not by itself a data or model error",
   "non_finite": "any non-finite sum or score refuses the round the same way; no candidate is skipped, nothing is set to zero",
   "tie_rule": "the smallest E, then the lower teacher index (contribution.greedy_removal, the KL search's rule); every candidate tied at the minimum is recorded",
   "keep_candidate": "none: every round removes one block (no V1-mix 'keep on a tie' rule)",
@@ -224,7 +224,14 @@
   "implementation": {
    "core": "src/aadistill/initialization/statistics/window_residual.py (generic: windows, capture, replay, masked float64 sums)",
    "experiment": "scripts/stages/stage-1/depth_residual_selection/{windows,metric,data,search}.py"
-  }
+  },
+  "turn": "i indexes the 558 ORIGINAL calibration conversation turns (calib.hybrid_d4_base@v2; 532 examples); never a round of the search",
+  "order": [
+   "1. per original turn i: N_i and D_i summed over every packed placement of that turn (its fragment and its prefix restart, each with its own context; a repeated position counts once per placement it is scored in -- the frozen rule)",
+   "2. one normalised error per turn: E_i = N_i / (D_i + eps)",
+   "3. the frozen weights over the 558 turns: E = sum_i w_i E_i",
+   "never: sum_i N_i / sum_i D_i over the whole set, nor a mean of per-token ratios"
+  ]
  },
  "comparison_notes": {
   "forward_tokens": "D's KL search and the residual search read the ORIGINAL packed calibration stream only. depth_margin_selection's two searches read that stream AND each turn's dms_pref@v1 preference pair -- derived responses (resampled positives, injected or resampled negatives) scored as causal branches from the original context. The four selections therefore do not all see identical forward tokens.",
@@ -242,7 +249,8 @@
   "journal": "one record per committed round: the current student (kept blocks, teacher-index map, student id), every candidate's window members, weighted squared error, reference energy, E and diagnostics, the chosen block, the ties at the minimum and the map after removal; per-turn float64 sums in sums/round_XX.pt bound by sha256; restart replays the journal after the greedy-rule and identity checks and must re-score its last replayed choice exactly",
   "init_seed": 20260726,
   "entry": "driver.py: the calibration identities before the teacher loads; the staged teacher checked by its bytes; the preflight; the journal bound to metric, data, teacher, code and execution",
-  "arm": "depth_residual"
+  "arm": "depth_residual",
+  "preflight": "on the pod, before round 1, bf16: the cached window output equals a full bypass forward BITWISE for a first, a middle, a last candidate of the full teacher and a middle one after a removal; a mismatch is saved with its differences, a reading (execution-path nondeterminism / floating-point rounding scale / implementation suspect) and the execution conditions, and refuses the session; the standard is not relaxed"
  },
  "training": {
   "seed": 20260726,
@@ -294,8 +302,8 @@
   "relay_prefix_root": "durable/stage1_depth_residual_selection",
   "pod_root": "/workspace/depth_residual_selection",
   "local_store": "~/aad-artifacts/stage1_depth_residual_selection",
-  "finals_placement": "dev_box",
-  "_finals_placement": "as depth_margin_selection's option A: the fp32 final fetched to the dev box at closeout and verified there, then its relay copy relocated (download, manifest and hashes, registration, record and tombstone, relay removal, re-check); the storage plan names the dev-box gap this placement leaves after depth_margin_selection's two finals",
+  "finals_placement": "relay",
+  "_finals_placement": "PROPOSED for the maintainer's decision (2026-12-04): the fp32 final stays on the relay where the training verified it (single_operator_budget.launch.retain checks its LFS sha256; no dev-box copy), as V2's finals; the dev box cannot take it after depth_margin_selection's two finals (plans/storage_plan.json). The relay's training peak still needs one decision (the storage plan's candidates). Changing back to dev_box is this one field and a regeneration",
   "plan": "logs/stages/stage-1/depth_residual_selection/plans/storage_plan.json"
  },
  "budget": {

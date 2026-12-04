@@ -5,7 +5,7 @@
  "proposed_utc": "2026-10-28",
  "maintainer_position": "2026-10-28: agreed in principle to proceed with A-E and B-E, paid authorization NOT issued; B-E's $3.00 hard cap kept as the proposed scope (Research A/B Engineering Readiness Review)",
  "granted_by": "maintainer",
- "decision": "2026-10-28 UTC, A-E / B-E Engineering Validation Formal Authorization (reviewed HEAD 0b5043de): \u73b0\u5728\u6b63\u5f0f\u6279\u51c6 A-E \u548c B-E \u4e24\u9879\u4ed8\u8d39\u5de5\u7a0b\u9a8c\u8bc1\u3002B-E\uff1a\u65b0\u589e\u7d2f\u8ba1\u786c\u4e0a\u9650 $3.00\uff1b\u672c\u8f6e\u65b0\u589e\u652f\u51fa\u5408\u8ba1\u4e0d\u5f97\u8d85\u8fc7 $6.50\uff1b\u9879\u76ee\u7d2f\u8ba1\u786c\u4e0a\u9650\u4ecd\u7136\u662f $740\uff0c\u4e0d\u5f97\u63d0\u9ad8\uff1b\u4e24\u9879\u9884\u7b97\u72ec\u7acb\u8ba1\u7b97\uff0c\u4e0d\u80fd\u81ea\u52a8\u4e92\u76f8\u8f6c\u79fb\uff1b\u6bcf\u9879\u7684\u5168\u90e8\u5c1d\u8bd5\u3001\u5931\u8d25\u91cd\u8bd5\u53ca\u76f8\u5173\u8d39\u7528\u5fc5\u987b\u8ba1\u5165\u672c\u9879\u7d2f\u8ba1 Envelope\u3002\u6388\u6743\u4ee5\u5df2\u5ba1\u67e5\u7684 engineering_grant_proposal.json\u3001\u51bb\u7ed3\u7684\u7814\u7a76\u8eab\u4efd\u3001\u9a8c\u8bc1\u914d\u7f6e\u4e0e\u5b9e\u73b0\u4e3a\u51c6\uff0c\u4e0d\u5f97\u64c5\u81ea\u6269\u5927\u9a8c\u8bc1\u8303\u56f4\u3002B-E \u53ea\u5141\u8bb8\u7ea6 900M Full-Width Residual + Trainable PCA \u7684\u5de5\u7a0b\u9a8c\u8bc1\uff1b\u5fc5\u987b\u4f7f\u7528\u6388\u6743\u7684 L40S\uff1b\u82e5\u53d1\u751f OOM\u3001\u6570\u503c\u4e0d\u4e00\u81f4\u6216\u8bbe\u5907\u4e0d\u652f\u6301\uff0c\u8bb0\u5f55\u771f\u5b9e FAIL\uff0c\u4e0d\u5141\u8bb8\u4e3a\u4e86\u83b7\u5f97 PASS \u64c5\u81ea\u66f4\u6362\u67b6\u6784\u3001GPU \u6216\u4fee\u6539\u9608\u503c\u3002600M \u4ecd\u4e0d\u5728\u672c\u6b21\u6388\u6743\u8303\u56f4\u3002PASS \u4e0d\u6784\u6210\u6b63\u5f0f\u79d1\u5b66 GO\u3002",
+ "decision": "2026-10-28 UTC, A-E / B-E Engineering Validation Formal Authorization (reviewed HEAD 0b5043de): 现在正式批准 A-E 和 B-E 两项付费工程验证。B-E：新增累计硬上限 $3.00；本轮新增支出合计不得超过 $6.50；项目累计硬上限仍然是 $740，不得提高；两项预算独立计算，不能自动互相转移；每项的全部尝试、失败重试及相关费用必须计入本项累计 Envelope。授权以已审查的 engineering_grant_proposal.json、冻结的研究身份、验证配置与实现为准，不得擅自扩大验证范围。B-E 只允许约 900M Full-Width Residual + Trainable PCA 的工程验证；必须使用授权的 L40S；若发生 OOM、数值不一致或设备不支持，记录真实 FAIL，不允许为了获得 PASS 擅自更换架构、GPU 或修改阈值。600M 仍不在本次授权范围。PASS 不构成正式科学 GO。",
  "ceiling_usd": 3.0,
  "per_session_hard_cap_usd": 3.0,
  "project_cumulative_cap_usd": 740.0,
@@ -33,5 +33,21 @@
   "sha256": "c2e68f916ecd3ffb38a13b456651c321f804a0a0d157e5631df097aeb19892d5"
  },
  "study_identity_sha256": "4d5920df867859b6d671bc5a963e8a0e97c80548352a084ca6674d005e20ebd0",
- "granted_at_commit": "8de3aefbdb5501df2a3744f1422289e054250e63"
+ "granted_at_commit": "8de3aefbdb5501df2a3744f1422289e054250e63",
+ "closed": {
+  "status": "CLOSED",
+  "utc": "2026-10-28T10:18:32Z",
+  "recorded_utc": "2026-12-04T11:26:53Z",
+  "by": "the existing decision record, written into this grant by the agent as bookkeeping (no new decision): logs/stages/stage-1/projected_residual/budget/decisions.md, 2026-10-28 -- 'B-E executed: FAIL (training OOM on the L40S; vLLM consistency); both authorized validations closed'",
+  "decision": "the maintainer's 2026-10-28 authorization of B-E: a FAIL (OOM, numerical mismatch, unsupported device) is recorded as a real result; architecture, GPU and thresholds never change to reach a PASS; budgets are not transferable",
+  "record": "attempt 1 be_20261028_095332 reached its terminal state (verdict FAIL, re-derived off-pod; pod deleted and confirmed gone); not retried: an unchanged rerun is deterministic and every change that might pass is excluded",
+  "spent_usd": 0.4366,
+  "by_run_usd": {
+   "be_20261028_095332": 0.4366
+  },
+  "remainder_usd": 0.0,
+  "remainder": "void: the $2.5634 the $3.00 ceiling left funds nothing, in this study or any other; a B-E retry, B1 or 600M work needs a new maintainer decision and a grant of its own",
+  "scope": "B-E (study key B-E), its engineering validation session only",
+  "_utc": "the attempt's closeout record (runs/be_20261028_095332/closeout/outcome.json :: recorded_utc), the terminal state the 2026-10-28 decision record closes on"
+ }
 }

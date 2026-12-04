@@ -1974,9 +1974,9 @@ STAGE_1 = [
         id="depth_residual_selection",
         kind="experiment",
         stage_id="1",
-        status=("READY_FOR_REVIEW 2026-12-04 ($0): the window residual-error greedy depth selection prepared -- "
-                "metric, search, session chain, training template, budget and storage plans; nothing granted, "
-                "selected, built, trained or evaluated"),
+        status=("READY_FOR_REVIEW 2026-12-04, round 2 ($0): design accepted in principle; metric order and stop "
+                "rules made explicit, one-reading grant ledger, final-on-relay storage plan; review branch "
+                "research/depth-residual-selection-prep; nothing granted, selected, built, trained or evaluated"),
         title="Depth residual selection: greedy 36 -> 16 by the local window residual-update error of bypassing a block",
         question=("With the calibration task, the final structure and the recovery training fixed, does choosing the "
                   "kept blocks by the local window residual-update error improve the recovered student's abilities "
@@ -1988,6 +1988,9 @@ STAGE_1 = [
               "selection, training, evaluation, analysis, storage", field="authorizes", equals="nothing"),
             E("logs/stages/stage-1/depth_residual_selection/plans/proposal_formal.json",
               "the budget, memory and funding position of the two proposed kinds", field="authorizes", equals="nothing"),
+            E("logs/stages/stage-1/depth_residual_selection/plans/funding_ledger.json",
+              "every grant at one ledger reading: ceiling, spent, unspent, reserve, closure", field="authorizes",
+              equals="nothing"),
             E("logs/stages/stage-1/depth_residual_selection/plans/storage_plan.json",
               "the storage walk and retention plan, with its gaps", field="authorizes", equals="nothing"),
             E("logs/stages/stage-1/depth_residual_selection/plans/training_plan_template_depth_residual.json",
@@ -1997,7 +2000,9 @@ STAGE_1 = [
             "docs/stages/stage-1/depth_residual_selection/REVIEW.md -- the preparation report for review",
         ],
         decisions=["the maintainer's brief of 2026-12-04 (a fourth depth-selection metric: the local window "
-                   "residual-update error; preparation only, $0; stop at READY_FOR_REVIEW)"],
+                   "residual-update error; preparation only, $0; stop at READY_FOR_REVIEW)",
+                   "the maintainer's review of 8d598afe (2026-12-04: design accepted in principle; $0 repairs, grant "
+                   "ledger, final-on-relay storage plan, a separate review branch; stop at READY_FOR_REVIEW)"],
         canonical_log_destination="logs/stages/stage-1/depth_residual_selection",
         classification_reason=(
             "Stage 1 by subject: which teacher blocks a depth-only initialization keeps (AGENTS.md 4.3); its "

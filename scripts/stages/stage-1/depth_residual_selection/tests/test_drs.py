@@ -29,6 +29,8 @@ from stages.depth_residual_selection.data import Row  # noqa: E402
 
 register_builtin_adapters()
 ADAPTER = get_adapter("qwen3")
+#: the commit the preparation branched from: the gradient arm's session commit (depth_margin_selection's code)
+BASE = "8d727da9"
 N = 6
 
 
@@ -231,11 +233,11 @@ def test_the_numerical_rules_refuse_instead_of_guessing():
     good[..., 3] = 0.5                                  #: num = alt + den - 2 dot
     bad = good.clone()
     bad[1, 2, 0] = float("nan")
-    with pytest.raises(DRSError, match="non-finite"):
+    with pytest.raises(DRSError, match="non_finite"):
         sc.scores_from(bad, set(), [0, 1])
     low = good.clone()
     low[0, 1, 1] = 1e-9                                 #: below 1e-6 per scored position
-    with pytest.raises(DRSError, match="zero reference energy"):
+    with pytest.raises(DRSError, match="zero_reference_energy"):
         sc.scores_from(low, set(), [0, 1])
     scores, rec = sc.scores_from(good, set(), [0, 1])
     assert scores[0] == scores[1] and rec["tied_at_minimum"] == [0, 1]
@@ -410,7 +412,7 @@ def test_registering_the_arm_changes_no_existing_arm():
     import subprocess
     from stages.depth_merge import common as DC
     from stages.depth_merge import train_driver as TD
-    base = subprocess.run(["git", "show", "HEAD:scripts/stages/stage-1/depth_merge/common.py"], cwd=REPO,
+    base = subprocess.run(["git", "show", f"{BASE}:scripts/stages/stage-1/depth_merge/common.py"], cwd=REPO,
                           capture_output=True, text=True)
     if base.returncode != 0:
         pytest.skip("no git history to compare against")
@@ -434,7 +436,7 @@ def test_the_margin_experiment_s_identity_and_plans_are_unchanged():
               "configs/stages/stage-1/depth_margin_selection/training_design.json",
               "logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_grad.json",
               "logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_real.json"):
-        r = subprocess.run(["git", "diff", "--quiet", "8d727da9", "--", p], cwd=REPO)
+        r = subprocess.run(["git", "diff", "--quiet", BASE, "--", p], cwd=REPO)
         assert r.returncode == 0, f"{p} changed"
     assert DL.STUDY.identity_files == ("configs/stages/stage-1/depth_margin_selection/design.json",
                                        "configs/stages/stage-1/depth_margin_selection/training_design.json")
@@ -471,3 +473,86 @@ def test_reuse_only_a_tensor_identical_init():
     assert RU.match(rec)["reuse"] == "depth_margin_grad"
     rec = {"checkpoint": {"kept": list(range(16)), "files_sha256": {"model.safetensors": "y"}}}
     assert RU.match(rec)["reuse"] is None and RU.match(rec)["kept_equal_identity_unproven"] == []
+
+
+# ---- this round's repairs: the aggregation order, the refusal record, the preflight record, no stale state --------
+
+def test_the_order_is_per_turn_ratio_then_weights_never_pooled():
+    model = _qwen()
+    sc = _scorer(model)
+    E = sc.round_scores(set(), [2])[0]
+    s = sc.last_sums[0]
+    num, den = s[:, 0], s[:, 1]
+    assert E == float((sc.w * (num / (den + M.EPS))).sum())          #: implemented order, exactly
+    assert not math.isclose(E, float((sc.w * num).sum() / (sc.w * den).sum()), rel_tol=1e-6)
+    assert not math.isclose(E, float(num.sum() / den.sum()), rel_tol=1e-6)
+    #: turn 0 appears in two rows: its N and D are the sums over both placements, one ratio for the turn
+    parts = []
+    for r in _rows():
+        ids = torch.tensor([r.ids])
+        got = WR.row_window_sums(_fwd(model, ids), model, set(), [W.window_for(list(range(N)), 2)],
+                                 {i: torch.tensor(p) for i, p in r.positions.items()})[2]
+        parts.append(torch.tensor(got[0], dtype=torch.float64))
+    assert torch.allclose(parts[0] + parts[1], sc.last_sums[0, sc.col[0]], rtol=1e-12, atol=0)
+
+
+def test_a_refusal_keeps_what_the_reviewer_needs():
+    sc = _scorer(_qwen())
+    sc.item_ids = {0: "t0", 1: "t1", 2: "t2"}
+    s = torch.ones(2, 3, 4, dtype=torch.float64)
+    s[..., 3] = 0.5
+    s[1, 2, 1] = 1e-9
+    with pytest.raises(M.NumericalRefusal) as e:
+        sc.scores_from(s, {4}, [0, 1])
+    r = e.value.record
+    assert (r["rule"], r["candidate"], r["turn_id"], r["scored_positions"]) == ("zero_reference_energy", 1, "t2", 1)
+    assert r["denominator"] == 1e-9 and r["numerator"] == 1.0 and r["forward_dtype"] == "float64"
+    assert r["student"]["removed"] == [4] and "no skip" in r["action"]
+
+
+def test_the_driver_saves_a_refusal_and_stops(rehearsal, monkeypatch):
+    DR, I, calls, tmp = rehearsal
+    from stages.depth_residual_selection import metric as MM
+    monkeypatch.setattr(MM, "ZERO_REF_PER_POSITION", 1e30)          #: every turn falls below: the first round refuses
+    with pytest.raises(MM.NumericalRefusal):
+        DR.run(tmp / "out", tmp / "work", "cpu", DR.Status(tmp / "s.txt"), "r1")
+    ref = json.loads((tmp / "out" / "refusal.json").read_text())
+    assert ref["rule"] == "zero_reference_energy" and ref["rounds_committed"] == 0
+    assert ref["execution"]["forward_dtype"] == "float32" and ref["window"]["path"]
+    assert "NUMERICAL_REFUSAL" in (tmp / "s.txt").read_text()
+    assert not (tmp / "out" / "inits").exists() and calls["put"] == 0
+
+
+@pytest.mark.parametrize("delta,reading", [(1.0, "implementation_suspect"), ("ulp", "floating_point_rounding_scale")])
+def test_a_preflight_mismatch_is_recorded_read_and_refused(rehearsal, monkeypatch, delta, reading):
+    DR, I, calls, tmp = rehearsal
+    from aadistill.initialization.statistics import window_residual as WRm
+    real = WRm.window_output_without
+
+    def shifted(*a, **k):
+        out = real(*a, **k).clone()
+        out[0, 3, 0] = out[0, 3, 0] + (out[0, 3, 0].abs() * torch.finfo(out.dtype).eps if delta == "ulp" else delta)
+        return out
+    monkeypatch.setattr(WRm, "window_output_without", shifted)
+    with pytest.raises(DRSError, match="not bitwise"):
+        DR.run(tmp / "out", tmp / "work", "cpu", DR.Status(tmp / "s.txt"), "p1")
+    pf = json.loads((tmp / "out" / "preflight.json").read_text())
+    assert pf["ok"] is False and pf["standard"].startswith("bitwise") and pf["execution"]["forward_dtype"] == "float32"
+    diff = pf["cases"][0]["difference"]
+    assert diff["reading"] == reading and diff["elements_differing"] == 1
+    assert "PREFLIGHT_MISMATCH" in (tmp / "s.txt").read_text() and not (tmp / "out" / "journals").exists()
+
+
+def test_no_state_of_an_earlier_student_is_reused():
+    """Scoring a round after another round on the same scorer equals scoring it on a fresh scorer: every round
+    captures its own student's activations; the replay keeps no keys or values (use_cache is False)."""
+    model = _qwen()
+    sc = _scorer(model)
+    assert model.config.use_cache is False
+    sc.round_scores(set(), [1, 2, 3])
+    after = sc.round_scores({2}, [1, 3, 4])
+    fresh = _scorer(_qwen()).round_scores({2}, [1, 3, 4])
+    assert after == fresh
+    #: and differs from what the teacher's (stale) activations would give for the same windows
+    stale = _scorer(model).round_scores(set(), [1, 3, 4])
+    assert after != stale
