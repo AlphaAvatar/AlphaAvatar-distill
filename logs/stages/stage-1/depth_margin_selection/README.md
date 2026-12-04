@@ -22,6 +22,7 @@ Everything this experiment produced, in one place.
 * [`dms_train_20261204_161100`](runs/dms_train_20261204_161100/)
 * [`dms_train_20261204_165157`](runs/dms_train_20261204_165157/)
 * [`dms_train_20261204_170130`](runs/dms_train_20261204_170130/)
+* [`dms_train_20261204_175158`](runs/dms_train_20261204_175158/)
 
 Canonical list, always the index rather than this file.
 Nothing here authorizes anything.

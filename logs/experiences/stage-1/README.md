@@ -15,7 +15,7 @@ template: [`../README.md`](../README.md).
 | lesson | date | status |
 | --- | --- | --- |
 | [Pod setup time is a property of the draw](pods/pod-setup-time-is-a-property-of-the-draw.md) | 2026-12-04 | not changed in code; 10-minute checks |
-| [Pin every network install on the paid path](pods/pin-every-network-install-on-the-paid-path.md) | 2026-12-04 | repaired (pinned); cause a hypothesis |
+| [Pin every network install on the paid path](pods/pin-every-network-install-on-the-paid-path.md) | 2026-12-04 | repaired (pinned; the next setup took 2.3 min); cause a hypothesis |
 
 ## Records: authorization, closeout, bookkeeping
 

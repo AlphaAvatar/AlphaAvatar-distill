@@ -1,0 +1,63 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "dms_train_20261204_175158",
+ "kind": "dms_train",
+ "arm": "depth_margin_grad",
+ "scr": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/dms_train_20261204_175158",
+ "session": {
+  "schema": "aadistill.stage1.single_operator_budget.phase2_session_completion/v1",
+  "arm": "depth_margin_grad",
+  "complete": true,
+  "finals": {
+   "depth_margin_grad-s20260726": {
+    "problems": [],
+    "model_safetensors_sha256": "fe4908752d3fd84656a3e53f29beb369dca3f61a67e9973091cf5e16af3acda4"
+   }
+  },
+  "sets": {
+   "depth_margin_grad_s20260726/H-T": {
+    "complete": true,
+    "problems": {},
+    "binding": {
+     "target": "depth_margin_grad_s20260726",
+     "arm": "depth_margin_grad",
+     "seed": 20260726,
+     "unit": "depth_margin_grad-s20260726",
+     "mode": "H-T",
+     "protocol_sha256": "2db89a2590b7f27434613656b0a39c1f3563098afbd9ac97454adbefab1744b0",
+     "weights_sha256": {
+      "model.safetensors": "fe4908752d3fd84656a3e53f29beb369dca3f61a67e9973091cf5e16af3acda4"
+     }
+    },
+    "protocol_digest": "030ba2acc585c3a02e09c843e148a13dce09452f47160edc8e921d0344721fa2"
+   },
+   "depth_margin_grad_s20260726/H-N": {
+    "complete": true,
+    "problems": {},
+    "binding": {
+     "target": "depth_margin_grad_s20260726",
+     "arm": "depth_margin_grad",
+     "seed": 20260726,
+     "unit": "depth_margin_grad-s20260726",
+     "mode": "H-N",
+     "protocol_sha256": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6",
+     "weights_sha256": {
+      "model.safetensors": "fe4908752d3fd84656a3e53f29beb369dca3f61a67e9973091cf5e16af3acda4"
+     }
+    },
+    "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f"
+   }
+  },
+  "modes": [],
+  "n_sets": 2,
+  "n_complete": 2
+ },
+ "final_placement": "dev_box",
+ "final_retention": {
+  "status": "COMPLETE",
+  "missing": {}
+ },
+ "status": "COMPLETE",
+ "unfinished": {},
+ "checked_utc": "2026-12-04T21:35:06Z"
+}

@@ -48,10 +48,10 @@
  "note": "A tombstone is the precondition for deletion. Every entry carries the hash, the reason, whether reconstruction is possible, the recipe and its cost, and where the frozen results live. A scientific conclusion must never depend on a file still happening to exist at some path.",
  "totals": {
   "_owner": "the active-tombstone accounting. Derive counts and bytes from here, not by summing the list and hoping the caller remembered to skip withdrawals.",
-  "tombstones_total": 174,
-  "active": 172,
-  "active_retired_bytes": 780021334768,
-  "active_retired_human": "726.451 GiB",
+  "tombstones_total": 175,
+  "active": 173,
+  "active_retired_bytes": 788036766669,
+  "active_retired_human": "733.916 GiB",
   "withdrawn": 2,
   "withdrawn_ids": [
    "podsim_quarantine_residue",
@@ -12517,6 +12517,84 @@
      "paths_left": [],
      "shared_oids_kept": [],
      "freed_bytes": 4411449808,
+     "error": null
+    }
+   }
+  },
+  {
+   "canonical_id": "relay_dms_option_a_dms_final_depth_margin_grad_fe4908752d3fd846",
+   "historical_paths": [
+    "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/final/fe4908752d3fd846/config.json",
+    "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/final/fe4908752d3fd846/generation_config.json",
+    "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/final/fe4908752d3fd846/model.safetensors",
+    "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/final/fe4908752d3fd846/run_completion_resume_step009701.json"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/final/fe4908752d3fd846",
+   "retention_tier": "REDUNDANT_REMOTE_COPY",
+   "experiment": "depth_margin_selection (DMS)",
+   "scientific_role": "DMS depth_margin_grad final (seed 20260726; fp32, 16 layers): the relay COPY; the dev box keeps the copy",
+   "weights_sha256": "fe4908752d3fd84656a3e53f29beb369dca3f61a67e9973091cf5e16af3acda4",
+   "config_sha256": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+   "architecture": null,
+   "size_bytes": 8015431901,
+   "size_human": "7.465 GiB",
+   "n_files": 4,
+   "members": [
+    {
+     "path": "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/final/fe4908752d3fd846/config.json",
+     "sha256": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890"
+    },
+    {
+     "path": "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/final/fe4908752d3fd846/generation_config.json",
+     "sha256": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0"
+    },
+    {
+     "path": "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/final/fe4908752d3fd846/model.safetensors",
+     "sha256": "fe4908752d3fd84656a3e53f29beb369dca3f61a67e9973091cf5e16af3acda4"
+    },
+    {
+     "path": "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/final/fe4908752d3fd846/run_completion_resume_step009701.json",
+     "sha256": "0ee4a7e472997131795fa4925b7a90910a0a6ce3f8b00bde8f836436d1e233d2"
+    }
+   ],
+   "deletion_criterion": "byte_identical_duplicate",
+   "deletion_criterion_meaning": "byte-identical to a copy that survives",
+   "same_hash_copies": [
+    {
+     "location": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/depth_margin_grad-s20260726/final/fe4908752d3fd846",
+     "kind": "local",
+     "verified": "every file re-hashed to the sealed record just before the removal"
+    }
+   ],
+   "canonical_surviving_evidence": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/depth_margin_grad-s20260726/final/fe4908752d3fd846",
+   "frozen_results_location": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_175158/evidence/depth_margin_grad-s20260726",
+   "reason_physical_weights_deleted": "relocation to the dev box (depth_margin_selection storage option A): the object is kept on the dev box, verified file by file and registered; the relay copy is redundant and its room is the DMS training sessions' save-point rotation",
+   "maintainer_decision": "maintainer brief 2026-12-04 (eighth round), storage option A: 「每个新的 DMS final 在会话完成后转到开发机并保留……下载 → 核对完整清单与哈希 → 更新位置和保留登记 → 写迁移记录及 tombstone → 删除 relay 副本 → 复查。全部权重字节继续保留。」",
+   "tombstone_written_utc": "2026-12-04T21:36:24Z",
+   "deleted_utc": "2026-12-04T21:36:47Z",
+   "deletion": {
+    "status": "DELETED",
+    "attempts": [
+     {
+      "utc": "2026-12-04T21:36:47Z",
+      "verified_absent": true,
+      "relay_paths_present_after": 0,
+      "error": null
+     }
+    ],
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/final/fe4908752d3fd846/config.json",
+      "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/final/fe4908752d3fd846/generation_config.json",
+      "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/final/fe4908752d3fd846/model.safetensors",
+      "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/final/fe4908752d3fd846/record.json",
+      "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/final/fe4908752d3fd846/run_completion_resume_step009701.json"
+     ],
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 8015427400,
      "error": null
     }
    }

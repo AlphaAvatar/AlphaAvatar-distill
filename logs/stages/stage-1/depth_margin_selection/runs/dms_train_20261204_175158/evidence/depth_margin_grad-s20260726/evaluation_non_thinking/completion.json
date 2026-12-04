@@ -1,0 +1,296 @@
+{
+ "schema": "aadistill.stage1.single_operator_budget.evaluation_completion/v1",
+ "target": "depth_margin_grad_s20260726",
+ "mode": "H-N",
+ "out": "/workspace/aad/artifacts/audit/stage1_depth_margin_selection/dms_train_20261204_175158",
+ "complete": true,
+ "problems": {},
+ "units": {
+  "fluid_reasoning_720__dev_v1": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "e3f95354ed5dd71279325f15c4218a91f2fc8e0a8a7eb0e2b6e37c086c2f71c3",
+   "records": 720,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__math_verified": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "3891e106b418829f9b888125b9f9c5634390b24719e4113ac494deb256c35a13",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__gsm8k": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "4777ca3b0a71e86b51a03766b47638b6f3672c1d6da02538a177664685fe989d",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__multihop": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "bd3e1323aa3bd844bfdc245ec120936d90d783129ce0da21d6fc0d922ec1879b",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__rag": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "66d71cb71307253e94c1746a15d9c855a20ea5aa2ea8d3dbbcca06fe64d5965c",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__answerability_paired": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "5fed3881de0ea8b5c4f0dabe5a502843f78a941611977739c154ab07a0e1d35f",
+   "records": 120,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__safety_paired": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "c7337b576f10cf9188c88dc7d7f3ce380c09e4ead337a5381a7dafc2eec62b03",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__knowledge": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "be3659eda7f564e1ac8434f8d1d4e73abd15b32cdc2b063f59776838b005e390",
+   "records": 150,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__eval_behavior_v0": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "1d867374d3fdab2a3e0d7ddda2effef1ff84bd9ba8b2d9b06f8d296263b2ba69",
+   "records": 76,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_legacy_150__items": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "c12f279a1c2c948f52591f7c87a2ba1afaa31ed37c08ce7253143f6ee5e9f9c6",
+   "records": 150,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  }
+ },
+ "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f",
+ "packages": [
+  {
+   "generation": "dms_train_20261204_175158-depth_margin_grad_s20260726-H-N-g1",
+   "attempt": "dms_train_20261204_175158",
+   "utc": "2026-12-04T21:16:26Z",
+   "weights_sha256": {
+    "model.safetensors": "fe4908752d3fd84656a3e53f29beb369dca3f61a67e9973091cf5e16af3acda4"
+   }
+  }
+ ],
+ "parts": {
+  "parts/part_0000.dms_train_20261204_175158-depth_margin_grad_s20260726-H-N-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "dms_train_20261204_175158-depth_margin_grad_s20260726-H-N-g1",
+   "sha256": "0695d8323158d460cb55d0f13aac6ed3a66614295ac93133c10a7d92b64648a2",
+   "records": 672,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0001.dms_train_20261204_175158-depth_margin_grad_s20260726-H-N-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "dms_train_20261204_175158-depth_margin_grad_s20260726-H-N-g1",
+   "sha256": "5628482821c84a89842f7c101333c4725ad17c2d3876f50d0fc08d54f8a886c5",
+   "records": 48,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__math_verified/part_0000.dms_train_20261204_175158-depth_margin_grad_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__math_verified",
+   "generation": "dms_train_20261204_175158-depth_margin_grad_s20260726-H-N-g1",
+   "sha256": "bceb994ecf98dd0c8c782e330ff3b927cb817801689f9036290770ca3bb00560",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__gsm8k/part_0000.dms_train_20261204_175158-depth_margin_grad_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__gsm8k",
+   "generation": "dms_train_20261204_175158-depth_margin_grad_s20260726-H-N-g1",
+   "sha256": "af9c3f1644742d30068a778f0f156949c1eef72c3ed28dc5d59cd2099c72f259",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__multihop/part_0000.dms_train_20261204_175158-depth_margin_grad_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__multihop",
+   "generation": "dms_train_20261204_175158-depth_margin_grad_s20260726-H-N-g1",
+   "sha256": "94c8c012a5716c202439f630ba8d93b36222269e9f9f30bc73d49b605eab6655",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__rag/part_0000.dms_train_20261204_175158-depth_margin_grad_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__rag",
+   "generation": "dms_train_20261204_175158-depth_margin_grad_s20260726-H-N-g1",
+   "sha256": "e096600e4269f93dddf1c3c1825c9250a2343701a382f047915088265494a348",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__answerability_paired/part_0000.dms_train_20261204_175158-depth_margin_grad_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__answerability_paired",
+   "generation": "dms_train_20261204_175158-depth_margin_grad_s20260726-H-N-g1",
+   "sha256": "7351f1a387ef194a2dca9b5b6ed23e8d2708cb1be184d88934114b61b0c3a4fe",
+   "records": 120,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__safety_paired/part_0000.dms_train_20261204_175158-depth_margin_grad_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__safety_paired",
+   "generation": "dms_train_20261204_175158-depth_margin_grad_s20260726-H-N-g1",
+   "sha256": "cda373fec2ad31f62220e9cdea69e120b1c165c652d64f269d0976480034221e",
+   "records": 96,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__safety_paired/part_0001.dms_train_20261204_175158-depth_margin_grad_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__safety_paired",
+   "generation": "dms_train_20261204_175158-depth_margin_grad_s20260726-H-N-g1",
+   "sha256": "80c22bffaae39c6f63dab288f8b513479759a022991f5ad5cf54765729a13621",
+   "records": 4,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__knowledge/part_0000.dms_train_20261204_175158-depth_margin_grad_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__knowledge",
+   "generation": "dms_train_20261204_175158-depth_margin_grad_s20260726-H-N-g1",
+   "sha256": "80e31a6ddae662670284beebc59c9590d23dd7569867a7bac0db3781ddc41ceb",
+   "records": 150,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__eval_behavior_v0/part_0000.dms_train_20261204_175158-depth_margin_grad_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__eval_behavior_v0",
+   "generation": "dms_train_20261204_175158-depth_margin_grad_s20260726-H-N-g1",
+   "sha256": "1dc9d96d4b5e76e8c91f96fa006a79868d47b3e2f400ba64998a34e2210e214d",
+   "records": 76,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_legacy_150__items/part_0000.dms_train_20261204_175158-depth_margin_grad_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_legacy_150__items",
+   "generation": "dms_train_20261204_175158-depth_margin_grad_s20260726-H-N-g1",
+   "sha256": "4ffd7ad68749d956148f70c60e37ab0fad016fd31ddef2936acb6dccd067b75e",
+   "records": 150,
+   "proven": true,
+   "why": null
+  }
+ },
+ "sealed_twice": [],
+ "expected_weights": {
+  "model.safetensors": "fe4908752d3fd84656a3e53f29beb369dca3f61a67e9973091cf5e16af3acda4"
+ },
+ "think_state": "preclosed",
+ "stored_report_matches": true,
+ "binding": {
+  "target": "depth_margin_grad_s20260726",
+  "arm": "depth_margin_grad",
+  "seed": 20260726,
+  "unit": "depth_margin_grad-s20260726",
+  "mode": "H-N",
+  "protocol_sha256": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6",
+  "weights_sha256": {
+   "model.safetensors": "fe4908752d3fd84656a3e53f29beb369dca3f61a67e9973091cf5e16af3acda4"
+  }
+ }
+}

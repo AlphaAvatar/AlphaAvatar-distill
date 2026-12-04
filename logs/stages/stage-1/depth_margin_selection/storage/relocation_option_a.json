@@ -160,7 +160,89 @@
      "utc": "2026-12-04T00:54:23Z"
     }
    }
+  },
+  "dms_final_depth_margin_grad": {
+   "name": "DMS depth_margin_grad final (seed 20260726; fp32, 16 layers)",
+   "sealed": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_175158/evidence/depth_margin_grad-s20260726/final.json",
+   "prefix": "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/final/fe4908752d3fd846",
+   "files_sha256": {
+    "model.safetensors": "fe4908752d3fd84656a3e53f29beb369dca3f61a67e9973091cf5e16af3acda4",
+    "config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+    "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "run_completion_resume_step009701.json": "0ee4a7e472997131795fa4925b7a90910a0a6ce3f8b00bde8f836436d1e233d2"
+   },
+   "bytes": {
+    "model.safetensors": 8015427400,
+    "config.json": 1153,
+    "generation_config.json": 143,
+    "run_completion_resume_step009701.json": 3205
+   },
+   "dest": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/depth_margin_grad-s20260726/final/fe4908752d3fd846",
+   "retention": "logs/stages/stage-1/depth_margin_selection/storage/finals_depth_margin_grad.json",
+   "fetched": {
+    "utc": "2026-12-04T21:36:07Z",
+    "seconds": 11.8,
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-04T21:35:55Z"
+    },
+    "readable": {
+     "sha256_match": true,
+     "n_tensors": 178,
+     "n_elements": 2003851776,
+     "dtypes": [
+      "F32"
+     ],
+     "probe_tensor": "model.layers.0.self_attn.k_norm.weight",
+     "probe_finite": true,
+     "config": {
+      "model_type": "qwen3",
+      "num_hidden_layers": 16,
+      "hidden_size": 2560,
+      "torch_dtype": null
+     },
+     "utc": "2026-12-04T21:36:07Z",
+     "ok": true
+    }
+   },
+   "tombstone": {
+    "id": "relay_dms_option_a_dms_final_depth_margin_grad_fe4908752d3fd846",
+    "written_utc": "2026-12-04T21:36:24Z"
+   },
+   "removal": {
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-04T21:36:25Z"
+    },
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/final/fe4908752d3fd846/config.json",
+      "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/final/fe4908752d3fd846/generation_config.json",
+      "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/final/fe4908752d3fd846/model.safetensors",
+      "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/final/fe4908752d3fd846/record.json",
+      "durable/stage1_depth_margin_selection/depth_margin_grad/depth_margin_grad-s20260726/final/fe4908752d3fd846/run_completion_resume_step009701.json"
+     ],
+     "lfs_objects_deleted": 1,
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 8015427400,
+     "verified_absent": true,
+     "error": null
+    },
+    "recheck": {
+     "relay_paths_present_after": 0,
+     "local_sha256_match": true,
+     "utc": "2026-12-04T21:36:47Z"
+    }
+   }
   }
  },
- "updated_utc": "2026-12-04T00:54:23Z"
+ "updated_utc": "2026-12-04T21:36:47Z"
 }

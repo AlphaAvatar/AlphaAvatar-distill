@@ -2,8 +2,9 @@
 
 - **Date:** 2026-12-04 (UTC)
 - **Status:** repaired in the commit that adds this entry: `huggingface_hub[hf_transfer]==2.5.0` in the shared setup,
-  and a test that requires a version on every PyPI install there. Whether 2.6.0 caused the stalls is a hypothesis;
-  the next draw tests it.
+  and a test that requires a version on every PyPI install there. Whether 2.6.0 caused the stalls is a hypothesis.
+  The next draw (`dms_train_20261204_175158`, US-MO-1, pinned 2.5.0) set up in 2.3 min. That is consistent with it,
+  but one draw does not prove it.
 - **Where:** depth_margin_selection, the takeover of the pure-gradient arm:
   - `dms_train_20261204_145702`;
   - `dms_train_20261204_161100`;
