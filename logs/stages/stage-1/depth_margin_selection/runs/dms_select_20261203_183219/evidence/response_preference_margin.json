@@ -1,0 +1,30 @@
+{
+ "metric": "response preference margin (dms_pref@v1 pairs)",
+ "turns_by_type": {
+  "wrong_vs_wrong": 18,
+  "correct_vs_wrong": 526,
+  "unverifiable_vs_wrong": 7,
+  "unverifiable_vs_unverifiable": 7
+ },
+ "full": {
+  "wrong_vs_wrong": 0.0029377075438650688,
+  "correct_vs_wrong": 0.11299324867984575,
+  "unverifiable_vs_wrong": 0.0006384777549718976,
+  "unverifiable_vs_unverifiable": 0.0007951103851615806,
+  "all": 0.11736454436384428
+ },
+ "real": {
+  "wrong_vs_wrong": 0.000440850534089229,
+  "correct_vs_wrong": 0.09342660066619218,
+  "unverifiable_vs_wrong": 0.0001336984276300371,
+  "unverifiable_vs_unverifiable": 0.00027296033330093204,
+  "all": 0.09427410996121238
+ },
+ "grad": {
+  "wrong_vs_wrong": 0.00020045320165970257,
+  "correct_vs_wrong": 0.019877274866115208,
+  "unverifiable_vs_wrong": -3.827118209283808e-05,
+  "unverifiable_vs_unverifiable": 0.00010634016183970821,
+  "all": 0.020145797047521813
+ }
+}

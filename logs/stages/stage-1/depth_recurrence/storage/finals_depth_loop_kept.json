@@ -3,24 +3,69 @@
  "store": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence",
  "products": {
   "depth_loop_kept-s20260726/final": {
-   "kept_on": "relay",
-   "relay": "AlphaAvatar/aadistill-artifacts",
-   "prefix": "durable/stage1_depth_recurrence/depth_loop_kept/depth_loop_kept-s20260726/final/b5d607104f4ae731",
+   "kept_on": "dev_box",
+   "path": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_kept-s20260726/final/b5d607104f4ae731",
    "files_sha256": {
     "model.safetensors": "b5d607104f4ae731e8e099ad6e0740ae68417137e811b1b05fe0874b715102d5",
     "config.json": "db07f8b6a0af37c563a31f2ad3f3c034c238cd02b5922d9396afab6142a64ba2",
     "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
     "run_completion.json": "5670a95c1c09f97c1ec80d8cebb8dc476eda1391f29cc06d553bef3eb1c825ac"
    },
-   "relay_lfs_sha256": {
-    "durable/stage1_depth_recurrence/depth_loop_kept/depth_loop_kept-s20260726/final/b5d607104f4ae731/model.safetensors": "b5d607104f4ae731e8e099ad6e0740ae68417137e811b1b05fe0874b715102d5",
-    "durable/stage1_depth_recurrence/depth_loop_kept/depth_loop_kept-s20260726/final/b5d607104f4ae731/config.json": null,
-    "durable/stage1_depth_recurrence/depth_loop_kept/depth_loop_kept-s20260726/final/b5d607104f4ae731/generation_config.json": null,
-    "durable/stage1_depth_recurrence/depth_loop_kept/depth_loop_kept-s20260726/final/b5d607104f4ae731/run_completion.json": null
+   "files_on_disk_sha256": {
+    "model.safetensors": "b5d607104f4ae731e8e099ad6e0740ae68417137e811b1b05fe0874b715102d5",
+    "config.json": "db07f8b6a0af37c563a31f2ad3f3c034c238cd02b5922d9396afab6142a64ba2",
+    "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "run_completion.json": "5670a95c1c09f97c1ec80d8cebb8dc476eda1391f29cc06d553bef3eb1c825ac"
    },
    "verified": true,
+   "relay": "AlphaAvatar/aadistill-artifacts",
+   "prefix": "durable/stage1_depth_recurrence/depth_loop_kept/depth_loop_kept-s20260726/final/b5d607104f4ae731",
    "producer_run": "dmr1_loop_train_20261129_142639",
-   "checked": "every file listed at its relay prefix and each weight object's LFS sha256 the record's (placement: relay)"
+   "fetched": {
+    "from": "AlphaAvatar/aadistill-artifacts:durable/stage1_depth_recurrence/depth_loop_kept/depth_loop_kept-s20260726/final/b5d607104f4ae731",
+    "files": {
+     "config.json": "downloaded",
+     "generation_config.json": "downloaded",
+     "model.safetensors": "downloaded",
+     "run_completion.json": "downloaded"
+    },
+    "utc": "2026-12-03T18:45:20Z",
+    "seconds": 591.0,
+    "free_bytes_before": 35658104832,
+    "fetched_bytes": 8015441690
+   },
+   "readable": {
+    "sha256_match": true,
+    "n_tensors": 178,
+    "n_elements": 2003851776,
+    "dtypes": [
+     "F32"
+    ],
+    "probe_tensor": "model.layers.0.self_attn.k_norm.weight",
+    "probe_finite": true,
+    "config": {
+     "model_type": "aad_recurrent_depth",
+     "num_hidden_layers": 36,
+     "hidden_size": 2560,
+     "torch_dtype": null
+    },
+    "utc": "2026-12-03T18:45:27Z",
+    "ok": true
+   },
+   "relocated": {
+    "from": "relay",
+    "decision": "maintainer brief 2026-12-04 (eighth round, review of 442147a3), storage option A: \u300c\u5c06 V2-D final b5d60710\u2026 \u4ece relay \u8fc1\u5230\u5f00\u53d1\u673a\uff1b\u5c06 v1-new \u521d\u59cb\u5316 1d556a8d\u2026 \u4ece relay \u8fc1\u5230\u5f00\u53d1\u673a\u2026\u2026\u8fc1\u79fb\u5fc5\u987b\u4f9d\u6b21\u5b8c\u6210\uff1a\u4e0b\u8f7d \u2192 \u6838\u5bf9\u5b8c\u6574\u6e05\u5355\u4e0e\u54c8\u5e0c \u2192 \u66f4\u65b0\u4f4d\u7f6e\u548c\u4fdd\u7559\u767b\u8bb0 \u2192 \u5199\u8fc1\u79fb\u8bb0\u5f55\u53ca tombstone \u2192 \u5220\u9664 relay \u526f\u672c \u2192 \u590d\u67e5\u3002\u5168\u90e8\u6743\u91cd\u5b57\u8282\u7ee7\u7eed\u4fdd\u7559\u3002\u300d",
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-03T18:35:36Z"
+    },
+    "utc": "2026-12-03T18:45:27Z",
+    "relay_copy": "kept until --retire"
+   },
+   "checked": "every file of the sealed manifest re-hashed on the dev box's disk; the safetensors header and one tensor read back; the config parsed"
   }
  },
  "status": "COMPLETE",
@@ -29,5 +74,5 @@
   "depth_loop_kept-s20260726/final"
  ],
  "last_run": "dmr1_loop_train_20261129_142639",
- "checked_utc": "2026-11-30T14:42:59Z"
+ "checked_utc": "2026-12-03T18:45:27Z"
 }

@@ -1,0 +1,100 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.relocation/v1",
+ "decision": "maintainer brief 2026-12-04 (eighth round, review of 442147a3), storage option A: 「将 V2-D final b5d60710… 从 relay 迁到开发机；将 v1-new 初始化 1d556a8d… 从 relay 迁到开发机……迁移必须依次完成：下载 → 核对完整清单与哈希 → 更新位置和保留登记 → 写迁移记录及 tombstone → 删除 relay 副本 → 复查。全部权重字节继续保留。」",
+ "procedure": "download -> full manifest and hashes -> location and retention registered -> migration record and tombstone -> relay copy deleted -> re-checked",
+ "objects": {
+  "v2d_final": {
+   "name": "V2-D final (DMR1 variant 2, arm depth_loop_kept, seed 20260726; fp32, 16 blocks)",
+   "sealed": "logs/stages/stage-1/depth_recurrence/runs/dmr1_loop_train_20261129_142639/evidence/depth_loop_kept-s20260726/final.json",
+   "prefix": "durable/stage1_depth_recurrence/depth_loop_kept/depth_loop_kept-s20260726/final/b5d607104f4ae731",
+   "files_sha256": {
+    "model.safetensors": "b5d607104f4ae731e8e099ad6e0740ae68417137e811b1b05fe0874b715102d5",
+    "config.json": "db07f8b6a0af37c563a31f2ad3f3c034c238cd02b5922d9396afab6142a64ba2",
+    "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "run_completion.json": "5670a95c1c09f97c1ec80d8cebb8dc476eda1391f29cc06d553bef3eb1c825ac"
+   },
+   "bytes": {
+    "model.safetensors": 8015427400,
+    "config.json": 1938,
+    "generation_config.json": 143,
+    "run_completion.json": 12209
+   },
+   "dest": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_kept-s20260726/final/b5d607104f4ae731",
+   "retention": "logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_kept.json",
+   "fetched": {
+    "utc": "2026-12-03T18:45:27Z",
+    "seconds": 591.0,
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-03T18:35:36Z"
+    },
+    "readable": {
+     "sha256_match": true,
+     "n_tensors": 178,
+     "n_elements": 2003851776,
+     "dtypes": [
+      "F32"
+     ],
+     "probe_tensor": "model.layers.0.self_attn.k_norm.weight",
+     "probe_finite": true,
+     "config": {
+      "model_type": "aad_recurrent_depth",
+      "num_hidden_layers": 36,
+      "hidden_size": 2560,
+      "torch_dtype": null
+     },
+     "utc": "2026-12-03T18:45:27Z",
+     "ok": true
+    }
+   }
+  },
+  "v1new_init": {
+   "name": "v1-new training-pre init (DMR1 arm depth_merge_split; V2-M's base; bf16, 18 blocks)",
+   "sealed": "logs/stages/stage-1/depth_merge/runs/dmr1_split_build_20261128_171251/evidence/depth_merge_split/records/relay.json",
+   "prefix": "durable/stage1_depth_merge/depth_merge_split/init/7542805090724169",
+   "files_sha256": {
+    "init/model.safetensors": "1d556a8dba61d644ae5c266949a9c1b8cc8ab8c5139b8d7a370a8680a27e7d53",
+    "init/config.json": "b79e231d2348b3ff00d7928dbbfefdedef5c9fbcc23c3099435e73025f1f52f6"
+   },
+   "bytes": {
+    "init/model.safetensors": 4411449808,
+    "init/config.json": 1198
+   },
+   "dest": "/home/ecs-user/aad-artifacts/stage1_depth_merge/depth_merge_split/init/7542805090724169",
+   "retention": "logs/stages/stage-1/depth_merge/storage/init_depth_merge_split.json",
+   "fetched": {
+    "utc": "2026-12-03T18:52:17Z",
+    "seconds": 409.3,
+    "relay_check_before": {
+     "paths": 2,
+     "present": 2,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-03T18:45:27Z"
+    },
+    "readable": {
+     "sha256_match": true,
+     "n_tensors": 200,
+     "n_elements": 2205713408,
+     "dtypes": [
+      "BF16"
+     ],
+     "probe_tensor": "model.layers.0.self_attn.k_norm.weight",
+     "probe_finite": true,
+     "config": {
+      "model_type": "qwen3",
+      "num_hidden_layers": 18,
+      "hidden_size": 2560,
+      "torch_dtype": null
+     },
+     "utc": "2026-12-03T18:52:17Z",
+     "ok": true
+    }
+   }
+  }
+ },
+ "updated_utc": "2026-12-03T18:52:17Z"
+}

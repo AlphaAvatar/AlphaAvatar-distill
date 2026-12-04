@@ -1,0 +1,90 @@
+{
+  "root": "/workspace/aad/artifacts",
+  "created_utc": "2026-12-04T00:49:59+00:00",
+  "ok": true,
+  "specs": [
+    {
+      "artifact_class": "driver_report",
+      "pattern": "audit/stage1_depth_margin_selection/*/report.json",
+      "required": false,
+      "min_matches": 0,
+      "min_bytes": 1,
+      "lifecycle": "final_required"
+    },
+    {
+      "artifact_class": "driver_error",
+      "pattern": "audit/stage1_depth_margin_selection/*/error.json",
+      "required": false,
+      "min_matches": 0,
+      "min_bytes": 1,
+      "lifecycle": "final_required"
+    },
+    {
+      "artifact_class": "generation_shards",
+      "pattern": "audit/stage1_depth_margin_selection/*/shards/*",
+      "required": false,
+      "min_matches": 0,
+      "min_bytes": 1,
+      "lifecycle": "final_required"
+    },
+    {
+      "artifact_class": "search_journals",
+      "pattern": "audit/stage1_depth_margin_selection/*/journals/*.json",
+      "required": false,
+      "min_matches": 0,
+      "min_bytes": 1,
+      "lifecycle": "final_required"
+    },
+    {
+      "artifact_class": "init_records",
+      "pattern": "audit/stage1_depth_margin_selection/*/inits/*.json",
+      "required": false,
+      "min_matches": 0,
+      "min_bytes": 1,
+      "lifecycle": "final_required"
+    }
+  ],
+  "entries": [
+    {
+      "path": "audit/stage1_depth_margin_selection/dms_select_20261203_183219/report.json",
+      "artifact_class": "driver_report",
+      "size_bytes": 3710,
+      "sha256": "a3470b0a3a911fff7ba59998d9be25bbd6f34189a1d1315fc9fb74c473a72937",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_margin_selection/dms_select_20261203_183219/journals/journal_grad.json",
+      "artifact_class": "search_journals",
+      "size_bytes": 69222,
+      "sha256": "15bcb7e6b7050b832be66d2ad8363cfd6a2b851208ec417ad73d8a232ac6ea28",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_margin_selection/dms_select_20261203_183219/journals/journal_real.json",
+      "artifact_class": "search_journals",
+      "size_bytes": 67432,
+      "sha256": "bc903af8cd0ea3260792a9473686a7965d25fe8600d1aeac81579947afd60d82",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_margin_selection/dms_select_20261203_183219/inits/init_record_depth_margin_grad.json",
+      "artifact_class": "init_records",
+      "size_bytes": 4874,
+      "sha256": "c4bd0db591d46a8e7b0f309b67691ee1678809ec17749f71315aed2e8e233421",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_margin_selection/dms_select_20261203_183219/inits/init_record_depth_margin_real.json",
+      "artifact_class": "init_records",
+      "size_bytes": 4860,
+      "sha256": "3086c0be26043a902707735efc164c82d059f78dc9559a0f5f3160df5f86ec2e",
+      "lifecycle": "final_required"
+    }
+  ],
+  "missing": [],
+  "appended_during_archive": [],
+  "completion_markers": [],
+  "completion_marker_failures": [],
+  "still_being_written": [],
+  "final_streams_quiescent": true
+}
