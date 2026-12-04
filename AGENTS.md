@@ -34,7 +34,8 @@ At project bootstrap, the repository should contain only this file and `README.m
 | write a report, a status update, the README or a reply to the maintainer | P7, P14, 2.10, 2.7 for the README |
 | write or move logs, budget records or decision records | 3.1, 3.2, 3.3, 3.5, 3.6 |
 | integrate a branch into `main` | P12 (P12.2) |
-| start or advance work in a stage | 4.1 and that stage's clause |
+| start or advance work in a stage | 4.1, that stage's clause, and its experience records in `logs/experiences/stage-<id>/` (3.10) |
+| close out a failed, repaired or abandoned run, or catch a near miss | P11, 3.10 |
 | add a dependency, dataset, checkpoint or other external artifact | P12, P15, P16, 2.5 |
 | adopt a technique from a paper or repository | P13, 3.9 |
 
@@ -90,6 +91,7 @@ At project bootstrap, the repository should contain only this file and `README.m
 | [3.7](docs/agents/3-log-requirements.md#37-training-logs) | Training logs are append-only and machine-readable; never overwritten. |
 | [3.8](docs/agents/3-log-requirements.md#38-optimization-record-logs) | Official optimization records are stricter; nothing enters the README's record history without one. |
 | [3.9](docs/agents/3-log-requirements.md#39-research-references-and-reading-queue) | Reference entries: fields, status and topic values; cite only what was read or used. |
+| [3.10](docs/agents/3-log-requirements.md#310-experience-records) | `logs/experiences/stage-<id>/`: one file per failure lesson that generalizes within the stage, with its cause, how to apply it and the reflection; living records, updated, replaced or deleted at any time; read before working in a stage. |
 
 ## 4. Training Experiment Workflow — [`docs/agents/4-training-workflow.md`](docs/agents/4-training-workflow.md)
 

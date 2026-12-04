@@ -82,6 +82,8 @@ KNOWN: dict[str, tuple[str, str]] = {
                "is stage-neutral"),
     "maintenance": ("CURRENT",
                     "storage, inventories, cleanup and source relocations"),
+    #: maintainer decision 2026-12-05 (AGENTS.md 3.10): failure lessons that generalize within a stage
+    "experiences": ("CURRENT", "what failures taught, by stage: lesson, cause, how to apply, reflection"),
 }
 
 

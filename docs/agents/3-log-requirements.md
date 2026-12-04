@@ -14,6 +14,7 @@ The log system should let a new agent quickly answer:
 - What experiments have been run?
 - What stage is each model in?
 - What failed recently?
+- What did earlier failures in this stage teach (3.10)?
 - What is the current best reproducible result?
 - What should be tried next?
 
@@ -31,7 +32,8 @@ The log area may eventually contain:
 - experiment logs;
 - training logs;
 - optimization record logs;
-- artifact manifests.
+- artifact manifests;
+- experience records: failure lessons by stage, `logs/experiences/stage-<id>/` (3.10).
 
 Create only the logs needed by the current milestone.
 
@@ -298,3 +300,47 @@ Suggested topic values:
 Agents may add references when they actually use them or when a human explicitly provides them as useful reading material. Do not add large fake bibliographies. Do not cite sources that were not read or used.
 
 When a reference directly affects code, training design, evaluation rules, or public claims, the agent should also update the relevant decision record or experiment log.
+
+## 3.10 Experience records
+
+Maintainer decision 2026-12-05. `logs/experiences/` holds what failures taught. Each entry is a lesson that carries
+beyond the run that failed to other experiments of the same stage, with the reflection on why the failure got
+through. It is split by stage:
+
+```text
+logs/experiences/
+├── README.md               the layout and the entry template
+└── stage-<id>/
+    ├── README.md           one line per entry: lesson, date, status
+    └── <lesson-slug>.md    one lesson per file
+```
+
+- **When to write.** At the closeout of a failed, repaired or abandoned run (P11), and after a near miss caught before
+  it cost anything, whenever the cause or the repair applies to other experiments of the stage. The lesson must be a
+  mechanism: a code path, a gate, an estimate, a transport or a protocol step. A failure with nothing to teach beyond
+  its own run stays in that run's `closeout/diagnosis.md` only.
+- **Where.** Under the stage the failure happened in. The `stage-<id>/` directory is created with its first entry
+  (2.2). A lesson whose mechanism is not specific to the stage (pods, the relay, the provider) is still filed there,
+  and its "applies to" line states the wider scope.
+- **What an entry holds** (the template is in `logs/experiences/README.md`):
+  - the lesson as its title;
+  - the date (UTC) and a status: repaired (with the commit), open, or not changed (and why);
+  - where it happened: the experiment and runs, linked to their diagnoses;
+  - what it applies to;
+  - its cost;
+  - what happened;
+  - the cause, verified or labelled as a hypothesis (P14);
+  - the lesson;
+  - how to apply it;
+  - the reflection: which assumption, estimate, gate or process step let the failure through, and what is done
+    differently now.
+- **One fact, one owner.** The run's diagnosis owns the facts. An entry summarizes them and links to it, and never
+  becomes a second ledger of figures.
+- **Living records.** Entries may be updated, replaced or deleted at any time, without asking (maintainer decision
+  2026-12-05; P12's "deleting logs" does not cover this directory). The evidence an entry draws on stays in the runs'
+  own records, which this does not touch.
+  - A recurrence or a better understanding updates the existing entry; it does not add a second one.
+  - An entry that is wrong, obsolete or absorbed by a better one is rewritten, replaced or deleted.
+  - The stage's `README.md` is updated in the same commit.
+- **Read before.** Before planning, pricing or launching work in a stage, read
+  `logs/experiences/stage-<id>/README.md` and the entries that bear on the work.

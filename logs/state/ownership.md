@@ -51,6 +51,7 @@ meant maintaining every one of them twice.
 
 * `README.md` — the single entry point for this directory
 * `budget.md` — budget rules, the source of every figure, and where each experiment's budget records are
+* `experiences/` — what failures taught, by stage: lesson, cause, how to apply, reflection
 * `index.json` — every run, across every stage
 * `maintenance/` — storage, inventories, cleanup and source relocations
 * `shared/` — records owned by no single experiment; each states whether it is stage-neutral
