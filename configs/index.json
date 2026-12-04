@@ -368,6 +368,18 @@
    "live_state": null
   },
   {
+   "logical_id": "depth_residual_selection",
+   "kind": "experiment",
+   "stage_id": "1",
+   "scripts": "scripts/stages/stage-1/depth_residual_selection",
+   "logs": "logs/stages/stage-1/depth_residual_selection",
+   "artifacts": null,
+   "configs": "configs/stages/stage-1/depth_residual_selection",
+   "data": null,
+   "docs": "docs/stages/stage-1/depth_residual_selection",
+   "live_state": null
+  },
+  {
    "logical_id": "reasoning_data",
    "kind": "experiment",
    "stage_id": "2",

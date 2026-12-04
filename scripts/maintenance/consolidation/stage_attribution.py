@@ -1970,6 +1970,39 @@ STAGE_1 = [
             "Stage 1 by subject: which teacher blocks a depth-only initialization keeps (AGENTS.md 4.3); its "
             "recovery runs under the stage3_recovery entry without changing the study's stage."),
     ),
+    dict(
+        id="depth_residual_selection",
+        kind="experiment",
+        stage_id="1",
+        status=("READY_FOR_REVIEW 2026-12-04 ($0): the window residual-error greedy depth selection prepared -- "
+                "metric, search, session chain, training template, budget and storage plans; nothing granted, "
+                "selected, built, trained or evaluated"),
+        title="Depth residual selection: greedy 36 -> 16 by the local window residual-update error of bypassing a block",
+        question=("With the calibration task, the final structure and the recovery training fixed, does choosing the "
+                  "kept blocks by the local window residual-update error improve the recovered student's abilities "
+                  "over the KL, signed-gradient and real-margin selections?"),
+        canonical_config="configs/stages/stage-1/depth_residual_selection/design.json",
+        evidence=[
+            E("configs/stages/stage-1/depth_residual_selection/design.json",
+              "the protocol: arms, fixed conditions, calibration identity, the metric and its numerical rules, "
+              "selection, training, evaluation, analysis, storage", field="authorizes", equals="nothing"),
+            E("logs/stages/stage-1/depth_residual_selection/plans/proposal_formal.json",
+              "the budget, memory and funding position of the two proposed kinds", field="authorizes", equals="nothing"),
+            E("logs/stages/stage-1/depth_residual_selection/plans/storage_plan.json",
+              "the storage walk and retention plan, with its gaps", field="authorizes", equals="nothing"),
+            E("logs/stages/stage-1/depth_residual_selection/plans/training_plan_template_depth_residual.json",
+              "the training plan template, initialization PENDING_BINDING", field="authorizes", equals="nothing"),
+        ],
+        external_material=[
+            "docs/stages/stage-1/depth_residual_selection/REVIEW.md -- the preparation report for review",
+        ],
+        decisions=["the maintainer's brief of 2026-12-04 (a fourth depth-selection metric: the local window "
+                   "residual-update error; preparation only, $0; stop at READY_FOR_REVIEW)"],
+        canonical_log_destination="logs/stages/stage-1/depth_residual_selection",
+        classification_reason=(
+            "Stage 1 by subject: which teacher blocks a depth-only initialization keeps (AGENTS.md 4.3); its "
+            "recovery would run under the stage3_recovery entry without changing the study's stage."),
+    ),
 ]
 
 #: ---------------------------------------------------------------------------

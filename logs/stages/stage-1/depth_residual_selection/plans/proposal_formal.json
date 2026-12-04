@@ -1,0 +1,210 @@
+{
+ "schema": "aadistill.stage1.depth_residual_selection.proposal_formal/v1",
+ "status": "PROPOSED at $0",
+ "position": {
+  "fetched_utc": "2026-12-04T10:44:34+00:00",
+  "provider_billed_usd": 1211.2273,
+  "committed_usd": 1212.7781,
+  "project_cap_usd": 1310.0,
+  "project_remaining_usd": 97.2219,
+  "balance_usd": 147.6639079839,
+  "spend_per_hour": 1.107,
+  "expected_pods": [
+   "b7fux6gg12f6tj"
+  ]
+ },
+ "kinds": {
+  "drs_select": {
+   "what": "the residual search 36 -> 16 and its init on the relay (with the preflight and the margin diagnostic)",
+   "search": {
+    "block_forwards_per_sequence": 1040,
+    "candidates_scored": 530,
+    "forward_minutes": 22.5,
+    "overhead_minutes_assumed": 3.5,
+    "expected_minutes": 26.0,
+    "bound_minutes": 39.0
+   },
+   "minutes_expected": {
+    "data_and_preflight": 2.0,
+    "search": 26.0,
+    "init_build": 1.0,
+    "init_put_and_handoff": 1.2,
+    "margin_diagnostic_two_passes": 2.6
+   },
+   "driver_minutes_expected": 32.8,
+   "driver_minutes": 100.1,
+   "expected_usd": 1.36,
+   "hard_cap": {
+    "driver_minutes": 100.1,
+    "billable_minutes": 158.36,
+    "usd": 2.99
+   },
+   "per_session_hard_cap_usd": 2.99,
+   "bound_rule": "8 min load + 1.15 x 1.5 x the search + one init put at the 2.6 MB/s floor x 1.25 + twice the margin passes + 10 min"
+  },
+  "drs_train": {
+   "what": "one arm: D's recipe, seed 20260726, 9,701 steps, eval-set-1 in both modes",
+   "units": 1,
+   "training_per_seed": {
+    "seconds_per_step_expected": 4.83,
+    "seconds_per_step_bound": 7.241,
+    "hours_expected": 13.02,
+    "hours_bound": 19.51
+   },
+   "post_recovery_evaluation_hours_per_unit": {
+    "expected": 1.22,
+    "bound": 3.0
+   },
+   "copies": {
+    "init_fetch": {
+     "bytes": 4007703552,
+     "hours_bound": 0.535,
+     "hours_expected": 0.009
+    },
+    "final_copy_per_seed": {
+     "bytes": 8015407104,
+     "hours_bound": 1.094,
+     "hours_expected": 0.037
+    },
+    "last_save_point_copy": {
+     "bytes": 20934572032,
+     "hours_bound": 2.856,
+     "hours_expected": 0.097
+    }
+   },
+   "driver_hours_expected": 14.38,
+   "driver_hours_bound": 27.0,
+   "driver_minutes": 1619.7,
+   "unit_deadline_hours": 19.5,
+   "expected_usd": 16.71,
+   "hard_cap": {
+    "driver_minutes": 1619.7,
+    "billable_minutes": 1753.94,
+    "usd": 33.05
+   },
+   "per_session_hard_cap_usd": 33.05
+  }
+ },
+ "memory": {
+  "selection": {
+   "basis": "ESTIMATED: the bf16 teacher, every surviving block's input on one packed sequence, one block's activations, eight float64 [8192, 2560] temporaries of the statistics",
+   "teacher_gib": 7.49,
+   "block_inputs_gib": 1.41,
+   "statistics_gib": 1.25,
+   "one_block_gib": 0.68,
+   "estimate_gib": 10.8,
+   "device_gib": 44.39,
+   "risk": "LOW: a third of the card; the margin diagnostic is depth_margin_selection's scorer, which ran on this card"
+  },
+  "training": {
+   "basis": "D's MEASURED L40S peaks (logs/stages/stage-1/single_operator_budget/runs/sob1_train_depth_only_20261122_223829/evidence/report.json :: units.*.memory.probes, 8 probes over both seeds): the same 16 layers, recipe, trainable parameters and chain as these arms",
+   "measured_gib": {
+    "peak_allocated": 39.39,
+    "peak_reserved": [
+     39.88,
+     40.98
+    ],
+    "least_device_free": 2.9,
+    "device_total": 44.39
+   },
+   "estimate_gib": {
+    "peak_allocated": 39.39,
+    "peak_reserved": [
+     39.88,
+     40.98
+    ]
+   },
+   "risk": "LOW-MODERATE: D ran this geometry with 2.90 GiB least free of 44.39; each arm's first four steps' memory_probe measures its own peak, reported after the run",
+   "replaces": "v1-new's estimate in the source design (two more trainable fp32 blocks than D, about 42.4 GiB allocated), which does not apply to 16-layer arms"
+  }
+ },
+ "funding": {
+  "need": {
+   "drs_select": 4.49,
+   "drs_train": 44.62,
+   "teardown_reserves": 2.0,
+   "total_ceilings_and_reserves": 51.11,
+   "hard_caps": {
+    "drs_select": 2.99,
+    "drs_train": 33.05
+   },
+   "expected": {
+    "drs_select": 1.36,
+    "drs_train": 16.71
+   }
+  },
+  "open_grants": [
+   {
+    "grant": "logs/stages/stage-1/depth_margin_selection/budget/approvals/dms_select_grant.json",
+    "kind": "dms_select",
+    "ceiling_usd": 19.0,
+    "teardown_reserve_usd": 1.0,
+    "spent_usd": 6.9961,
+    "unspent_ceiling_usd": 12.0,
+    "state": "in use (depth_margin_selection)"
+   },
+   {
+    "grant": "logs/stages/stage-1/depth_margin_selection/budget/approvals/dms_train_grant.json",
+    "kind": "dms_train",
+    "ceiling_usd": 89.23,
+    "teardown_reserve_usd": 1.0,
+    "spent_usd": 10.74,
+    "unspent_ceiling_usd": 78.49,
+    "state": "in use (depth_margin_selection)"
+   },
+   {
+    "grant": "logs/stages/stage-1/depth_recurrence/budget/approvals/dmr1_dmr1_loop_train_grant.json",
+    "kind": "dmr1_loop_train",
+    "ceiling_usd": 56.56,
+    "teardown_reserve_usd": 1.0,
+    "spent_usd": 0.0,
+    "unspent_ceiling_usd": 56.56,
+    "state": "no closure recorded (its experiment's sessions are over): a bookkeeping closure owed"
+   },
+   {
+    "grant": "logs/stages/stage-1/projected_residual/budget/approvals/projected_residual_engineering_grant.json",
+    "kind": "projected_residual_engineering",
+    "ceiling_usd": 3.0,
+    "teardown_reserve_usd": 0.0,
+    "spent_usd": 0.0,
+    "unspent_ceiling_usd": 3.0,
+    "state": "no closure recorded (its experiment's sessions are over): a bookkeeping closure owed"
+   }
+  ],
+  "now": {
+   "project_remaining_usd": 97.2219,
+   "held_by_depth_margin_selection_usd": 92.49,
+   "held_by_grants_without_closure_usd": 60.56,
+   "counting_every_open_grant": {
+    "free_usd": -55.83,
+    "fits": false,
+    "gap_usd": 106.94
+   },
+   "counting_depth_margin_selection_only": {
+    "free_usd": 4.73,
+    "fits": false,
+    "gap_usd": 46.38
+   }
+  },
+  "after_depth_margin_selection": {
+   "assumes": "its remaining sessions bill their expected $22.20 and its grants close (remainders void); a projection, not a ledger reading",
+   "project_remaining_usd": 75.02,
+   "counting_grants_without_closure": {
+    "free_usd": 14.46,
+    "fits": false,
+    "gap_usd": 36.65
+   },
+   "not_counting_them": {
+    "free_usd": 75.02,
+    "fits": true,
+    "gap_usd": 0.0
+   }
+  },
+  "balance": {
+   "balance_usd": 147.6639079839,
+   "covers_largest_cap_plus_reserve": true
+  },
+  "rule": "a new grant is funded only by what the project cap leaves after every open grant's unspent ceiling and reserve; a closed grant's remainder is void and funds nothing; no top-up is assumed"
+ },
+ "authorizes": "nothing"
+}

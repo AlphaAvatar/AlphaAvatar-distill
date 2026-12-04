@@ -14,6 +14,12 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 - Grants: `dms_select` $12.67 / $19.00 / $1.00; `dms_train` $33.05 per session ($66.10 for both) / $89.23 / $1.00. Project cap $1,310.
 - Next: the selection session (both searches 36 -> 16, both inits), then one training session per arm (seed 20260726, 9,701 steps, eval-set-1 both modes), then the three comparisons. Storage option A runs beside the selection.
 
+**DEPTH RESIDUAL SELECTION (STAGE 1, `depth_residual_selection`): PREPARED AT $0 -- READY_FOR_REVIEW (2026-12-04); NOTHING GRANTED, SELECTED, BUILT, TRAINED OR EVALUATED.**
+- A fourth depth-selection metric beside D, the gradient and the real-margin arms: greedy 36 -> 16 by the window-normalised residual-update error of bypassing a block in the CURRENT student (adjacent surviving A, B, C; two-block boundary windows; prediction positions of supervised_target_v1; ratio of float64 sums over every placement; eps 1e-12, refusal below 1e-6 reference energy per position).
+- Report `docs/stages/stage-1/depth_residual_selection/REVIEW.md`; design `configs/stages/stage-1/depth_residual_selection/design.json`; core `src/aadistill/initialization/statistics/window_residual.py`.
+- Proposed: `drs_select` $1.36 / cap $2.99 / $4.49 / $1.00; `drs_train` $16.71 / cap $33.05 / $44.62 / $1.00. Funding gap now $46.38 (depth_margin_selection's open grants held); storage gaps: relay 2.55 GiB during training, dev box 2.91 GiB for the final (`plans/storage_plan.json`).
+- Next: the maintainer's review (metric rules, funding, storage choice); nothing runs before it.
+
 **P1 (DEPTH REASONING IMPORTANCE, STAGE 1, `depth_reasoning_importance`): MEASUREMENT COMPLETE 2026-12-02, WAITING FOR REVIEW -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/depth_reasoning_importance/REPORT.md`; design `configs/stages/stage-1/depth_reasoning_importance/design.json` (amendment 1: complete-turn readout, before any importance measurement); results `logs/stages/stage-1/depth_reasoning_importance/results/p1_measurement.json`.
 - First-order gradient importance vs the REAL single-block deletion on the full teacher (non-thinking direct-decision proxy, 4 static types, measurement + independent validation sets): Spearman +0.158 [+0.083, +0.280] / +0.268 [+0.132, +0.331]; sign agreement at chance; Top-4/6/8 hold the least damaging block (25), regret 0, in this one round only; existing metrics rank damage better (rho 0.48-0.76) but miss block 25. Recommendation: no gradient-only Top-4/Top-6 prefilter on this evidence.
@@ -4841,7 +4847,7 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap | `$1142.8033` spent of `$1310.0000`, leaving `$167.1967` |
+| project cap | `$1149.7994` spent of `$1310.0000`, leaving `$160.2006` |
 
 **Full-ceiling sessions the FORMAL allowance funds: 3.** 4 ceilings cost `$120.0000` and the formal allowance has `$98.8304`. Dividing the PACKAGE balance instead gives 3, which is the error: the engineering allowance cannot pay for a formal probe.
 
