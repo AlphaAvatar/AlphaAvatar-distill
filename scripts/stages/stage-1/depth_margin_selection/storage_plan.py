@@ -40,10 +40,15 @@ def training_need() -> dict:
     return S.training_relay_need(ARMS[0], plan, {}, sizes())
 
 
-def latest_relay(inv: dict) -> tuple[int, str]:
-    """The relay headroom of the newest reading: a later ``storage/relay_read_<utc>.json`` (the live bisection alone)
-    over the full inventory's."""
-    reads = sorted((LOGS / "storage").glob("relay_read_*.json"))
+#: the reading the eighth round's option decision was taken on: the options' walk starts there (later readings
+#: already hold the selection's inits and option A's removals, which the walk itself applies)
+DECISION_READ = "relay_read_2026-12-03T1222Z.json"
+
+
+def latest_relay(inv: dict, upto: str | None = None) -> tuple[int, str]:
+    """The relay headroom of the newest reading (no later than ``upto``'s file name): a later
+    ``storage/relay_read_<utc>.json`` (the live bisection alone) over the full inventory's."""
+    reads = sorted(r for r in (LOGS / "storage").glob("relay_read_*.json") if upto is None or r.name <= upto)
     if reads:
         r = json.loads(reads[-1].read_text())
         return int(r["headroom_bytes"]), r["read_utc"]
@@ -57,7 +62,7 @@ def walk(inv: dict, option: dict) -> dict:
     need = training_need()
     archive = int(need["archive_bytes"])
     margin = int(need["margin_bytes"])
-    relay, _when = latest_relay(inv)
+    relay, _when = latest_relay(inv, DECISION_READ)
     dev = int(inv["dev_box"]["df"]["avail_bytes"])
     stages = []
 
@@ -119,6 +124,32 @@ OPTIONS = [
 ]
 
 
+def remaining(relay_headroom: int, dev_free: int, read_utc: str, evidence_bytes: int = 150 * 2 ** 20) -> dict:
+    """The steps still ahead, from a LIVE reading taken after the selection and option A's relay removals: each arm's
+    training (its whole relay need), then its final fetched to the dev box and its relay copy relocated, before the
+    next training starts. ``evidence_bytes``: a training session's secured evidence (V2's measured 141-150 MB)."""
+    sz = sizes()
+    final = int(sz["final_fp32"])
+    need = training_need()
+    relay, dev, rows = int(relay_headroom), int(dev_free), []
+    for arm in ARMS:
+        want = int(need["need_bytes"]) + int(SESSION_BUNDLE)
+        rows.append({"stage": f"dms_train {arm}", "relay_headroom_gib": round(relay / GIB, 3),
+                     "relay_need_gib": round(want / GIB, 3), "relay_margin_gib": round((relay - want) / GIB, 3),
+                     "fits": relay >= want})
+        relay -= final + int(need["archive_bytes"]) + int(SESSION_BUNDLE)
+        dev -= evidence_bytes + final
+        relay += final
+        rows.append({"stage": f"{arm} final to the dev box, relay copy relocated", "relay_headroom_gib_after":
+                     round(relay / GIB, 3), "dev_free_gib_after": round(dev / GIB, 3), "fits": dev > 0})
+    return {"read_utc": read_utc, "relay_headroom_gib": round(relay_headroom / GIB, 3),
+            "dev_free_gib": round(dev_free / GIB, 3), "fits": all(r["fits"] for r in rows),
+            "min_relay_margin_gib": min(r["relay_margin_gib"] for r in rows if "relay_margin_gib" in r),
+            "dev_free_gib_at_end": round(dev / GIB, 3), "stages": rows,
+            "rule": "each training's need is max(two-copy rotation peak, end + closeout archive) + the registered "
+                    "margin + its session bundle; the session's own gate re-reads the relay live"}
+
+
 def plan() -> dict:
     inv = json.loads(INVENTORY.read_text())
     sz = sizes()
@@ -127,7 +158,8 @@ def plan() -> dict:
             "inventory": {"path": str(INVENTORY.relative_to(REPO)), "read_utc": inv["read_utc"],
                           "relay_headroom_gib": inv["relay"]["headroom_gib"], "relay_used_gib": inv["relay"]["used_lfs_gib"],
                           "dev_box_free_gib": inv["dev_box"]["df"]["avail_gib"]},
-            "relay_headroom_used": {"gib": round(latest_relay(inv)[0] / GIB, 3), "read_utc": latest_relay(inv)[1]},
+            "relay_headroom_used": {"gib": round(latest_relay(inv, DECISION_READ)[0] / GIB, 3),
+                                    "read_utc": latest_relay(inv, DECISION_READ)[1]},
             "sizes_gib": {k: round(int(v) / GIB, 3) for k, v in sz.items() if k != "rule"},
             "training_session_need": {k: (round(v / GIB, 2) if isinstance(v, int) else v) for k, v in need.items()
                                       if k != "trace"},
@@ -145,6 +177,14 @@ def main(argv=None) -> int:
     for o in doc["options"]:
         print(f"{o['option'][:70]:72s} fits={o['fits']} relay margin {o['min_relay_margin_gib']} GiB, "
               f"dev box min free {o['min_dev_free_gib']} GiB")
+    i = a.index("--remaining") if "--remaining" in a else -1
+    if i >= 0:
+        import shutil
+        head, when = latest_relay({})
+        doc["remaining_from_live"] = remaining(head, shutil.disk_usage(Path.home() / "aad-artifacts").free, when)
+        r = doc["remaining_from_live"]
+        print(f"remaining from {when}: fits={r['fits']} relay margin {r['min_relay_margin_gib']} GiB, dev box free "
+              f"at the end {r['dev_free_gib_at_end']} GiB")
     if "--write" in a:
         (LOGS / "plans/storage_plan.json").write_text(json.dumps(doc, indent=1) + "\n")
     return 0

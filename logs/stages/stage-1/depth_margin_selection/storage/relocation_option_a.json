@@ -49,6 +49,40 @@
      "utc": "2026-12-03T18:45:27Z",
      "ok": true
     }
+   },
+   "tombstone": {
+    "id": "relay_dms_option_a_v2d_final_b5d607104f4ae731",
+    "written_utc": "2026-12-04T00:53:36Z"
+   },
+   "removal": {
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-04T00:53:37Z"
+    },
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_depth_recurrence/depth_loop_kept/depth_loop_kept-s20260726/final/b5d607104f4ae731/config.json",
+      "durable/stage1_depth_recurrence/depth_loop_kept/depth_loop_kept-s20260726/final/b5d607104f4ae731/generation_config.json",
+      "durable/stage1_depth_recurrence/depth_loop_kept/depth_loop_kept-s20260726/final/b5d607104f4ae731/model.safetensors",
+      "durable/stage1_depth_recurrence/depth_loop_kept/depth_loop_kept-s20260726/final/b5d607104f4ae731/record.json",
+      "durable/stage1_depth_recurrence/depth_loop_kept/depth_loop_kept-s20260726/final/b5d607104f4ae731/run_completion.json"
+     ],
+     "lfs_objects_deleted": 1,
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 8015427400,
+     "verified_absent": true,
+     "error": null
+    },
+    "recheck": {
+     "relay_paths_present_after": 0,
+     "local_sha256_match": true,
+     "utc": "2026-12-04T00:54:00Z"
+    }
    }
   },
   "v1new_init": {
@@ -93,8 +127,40 @@
      "utc": "2026-12-03T18:52:17Z",
      "ok": true
     }
+   },
+   "tombstone": {
+    "id": "relay_dms_option_a_v1new_init_1d556a8dba61d644",
+    "written_utc": "2026-12-04T00:54:03Z"
+   },
+   "removal": {
+    "relay_check_before": {
+     "paths": 2,
+     "present": 2,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-04T00:54:03Z"
+    },
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_depth_merge/depth_merge_split/init/7542805090724169/init/config.json",
+      "durable/stage1_depth_merge/depth_merge_split/init/7542805090724169/init/model.safetensors",
+      "durable/stage1_depth_merge/depth_merge_split/init/7542805090724169/record.json"
+     ],
+     "lfs_objects_deleted": 1,
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 4411449808,
+     "verified_absent": true,
+     "error": null
+    },
+    "recheck": {
+     "relay_paths_present_after": 0,
+     "local_sha256_match": true,
+     "utc": "2026-12-04T00:54:23Z"
+    }
    }
   }
  },
- "updated_utc": "2026-12-03T18:52:17Z"
+ "updated_utc": "2026-12-04T00:54:23Z"
 }

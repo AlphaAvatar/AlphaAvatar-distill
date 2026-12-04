@@ -5,6 +5,7 @@
         ... --fetch      # each object into the dev box's store, every file re-hashed on the disk, read back, registered
         ... --retire     # after --fetch, with no pod on the account: re-hashed again, tombstone FIRST, relay copy
                          # removed, confirmed absent, the local copy re-hashed once more
+        ... --dms-final ARM RUN_ID [--fetch | --retire]   # one DMS training final, the same procedure
 
 The maintainer's brief of 2026-12-04 (eighth round, storage option A) authorizes exactly this: the V2-D final
 (b5d60710..., DMR1 variant 2) and the v1-new training-pre init (1d556a8d..., DMR1 arm depth_merge_split) move from the
@@ -15,6 +16,10 @@ Nothing else is touched (`relocate_relay_finals.py`'s procedure, for these two o
 Each object's manifest is its sealed record (committed evidence): every file at its relay prefix by sha256, the pointer
 excepted. `--retire` refuses while a pod exists: the relay's permanent LFS deletion rewrites the repository's history,
 which a session committing to the same repository must not race.
+
+The same brief: 「每个新的 DMS final 在会话完成后转到开发机并保留」 -- ``--dms-final`` applies the identical
+procedure to one arm's final from its training session's sealed record (``runs/<run>/evidence/<unit>/final.json``),
+registered in ``logs/stages/stage-1/depth_margin_selection/storage/finals_<arm>.json``.
 
 Records: the object's retention record (the V2-D final's existing ``finals_depth_loop_kept.json`` entry; a new one of
 the same schema for the v1-new init) becomes a dev-box entry with ``relocated``; the project's tombstones get one entry
@@ -63,6 +68,30 @@ OBJECTS = {
         "producer_run": "dmr1_split_build_20261128_171251", "experiment": "DMR1 v1-new (depth_merge_split)",
         "results": "logs/stages/stage-1/depth_merge/results/split_seed20260726.json"},
 }
+
+
+DMS_DECISION = ("maintainer brief 2026-12-04 (eighth round), storage option A: 「每个新的 DMS final 在会话完成后转到开发机"
+                "并保留……下载 → 核对完整清单与哈希 → 更新位置和保留登记 → 写迁移记录及 tombstone → 删除 relay 副本 → 复查。"
+                "全部权重字节继续保留。」")
+DMS_SEED = 20260726
+
+
+def dms_final(arm: str, run_id: str) -> dict:
+    """One DMS arm's trained final as a relocation object: its sealed record names the bytes (the brief names no hash
+    in advance, so the prefix is the sealed record's own and the check is that the record is the verified one)."""
+    from stages.depth_margin_selection.common import ARMS
+    if arm not in ARMS:
+        raise SystemExit(f"{arm!r} is not a DMS arm ({ARMS})")
+    unit = f"{arm}-s{DMS_SEED}"
+    sealed = f"logs/stages/stage-1/depth_margin_selection/runs/{run_id}/evidence/{unit}/final.json"
+    rec = json.loads((REPO / sealed).read_text())
+    return {"name": f"DMS {arm} final (seed {DMS_SEED}; fp32, 16 layers)", "sealed": sealed, "key": None,
+            "retention": f"logs/stages/stage-1/depth_margin_selection/storage/finals_{arm}.json",
+            "product": f"{unit}/final", "store": "~/aad-artifacts/stage1_depth_margin_selection",
+            "weights": "model.safetensors", "config": "config.json",
+            "sha256_prefix": rec["files_sha256"]["model.safetensors"][:8], "producer_run": run_id,
+            "experiment": "depth_margin_selection (DMS)", "decision": DMS_DECISION,
+            "results": f"logs/stages/stage-1/depth_margin_selection/runs/{run_id}/evidence/{unit}"}
 
 
 def utc() -> str:
@@ -148,9 +177,9 @@ def _retention(o: dict) -> dict:
             "products": {}, "status": "COMPLETE", "expected_products": [o["product"]], "last_run": o["producer_run"]}
 
 
-def plan() -> dict:
+def plan(objects: dict = OBJECTS) -> dict:
     rows, total = [], 0
-    for name, o in OBJECTS.items():
+    for name, o in objects.items():
         rec, files = manifest(o)
         dest = dest_of(o, rec)
         need = sum(int(rec["bytes"][k]) for k in files if not (dest / k).is_file())
@@ -165,11 +194,11 @@ def plan() -> dict:
             "fits": free - total >= reserve_bytes(), "utc": utc()}
 
 
-def fetch() -> dict:
+def fetch(objects: dict = OBJECTS) -> dict:
     from stages.teacher_parent_initialization import relay as R
     log = _record()
     out = {}
-    for name, o in OBJECTS.items():
+    for name, o in objects.items():
         rec, files = manifest(o)
         dest = dest_of(o, rec)
         ret = _retention(o)
@@ -197,7 +226,8 @@ def fetch() -> dict:
             "prefix": rec["prefix"], "producer_run": o["producer_run"],
             "fetched": {**got, "seconds": round(time.time() - t0, 1), "free_bytes_before": free, "fetched_bytes": need},
             "readable": {k: v for k, v in rd.items() if k != "files_on_disk_sha256"},
-            "relocated": {"from": "relay", "decision": DECISION, "relay_check_before": before, "utc": utc(),
+            "relocated": {"from": "relay", "decision": o.get("decision", DECISION), "relay_check_before": before,
+                          "utc": utc(),
                           "relay_copy": "kept until --retire"},
             "checked": "every file of the sealed manifest re-hashed on the dev box's disk; the safetensors header and "
                        "one tensor read back; the config parsed"}
@@ -214,7 +244,7 @@ def fetch() -> dict:
     return out
 
 
-def retire() -> dict:
+def retire(objects: dict = OBJECTS) -> dict:
     from shared import study_engineering as SE
     from stages.single_operator_budget import launch as L
     from stages.teacher_parent_initialization import relay as R
@@ -224,7 +254,7 @@ def retire() -> dict:
         raise SystemExit(f"REFUSED: {len(pos['account_pods'])} pod(s) exist; a session may be committing to the relay")
     log = _record()
     out = {}
-    for name, o in OBJECTS.items():
+    for name, o in objects.items():
         rec, files = manifest(o)
         ret = _retention(o)
         entry = ret["products"].get(o["product"]) or {}
@@ -255,7 +285,7 @@ def retire() -> dict:
                                                 "the object is kept on the dev box, verified file by file and "
                                                 "registered; the relay copy is redundant and its room is the DMS "
                                                 "training sessions' save-point rotation"),
-            "maintainer_decision": DECISION, "tombstone_written_utc": utc(), "deleted_utc": None}
+            "maintainer_decision": o.get("decision", DECISION), "tombstone_written_utc": utc(), "deleted_utc": None}
         t_doc = json.loads(TOMBSTONES.read_text())
         prior = next((x for x in t_doc["tombstones"] if x["canonical_id"] == tid), None)
         if prior is not None and any(prior.get(k) != tomb[k] for k in ("relay_path", "weights_sha256", "members")):
@@ -303,13 +333,15 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--fetch", action="store_true")
     ap.add_argument("--retire", action="store_true")
+    ap.add_argument("--dms-final", nargs=2, metavar=("ARM", "RUN_ID"))
     a = ap.parse_args(argv)
+    objects = {f"dms_final_{a.dms_final[0]}": dms_final(*a.dms_final)} if a.dms_final else OBJECTS
     if a.fetch:
-        print(json.dumps({"fetch": fetch()}, indent=1))
+        print(json.dumps({"fetch": fetch(objects)}, indent=1))
     elif a.retire:
-        print(json.dumps({"retire": retire()}, indent=1))
+        print(json.dumps({"retire": retire(objects)}, indent=1))
     else:
-        print(json.dumps(plan(), indent=1))
+        print(json.dumps(plan(objects), indent=1))
     return 0
 
 

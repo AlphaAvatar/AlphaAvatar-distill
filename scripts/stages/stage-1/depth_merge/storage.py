@@ -125,8 +125,10 @@ INVENTORY_RULES = (
     ("durable/stage1_depth_merge/depth_merge/init", "RETIRED", "V1's training-pre init: retired 2026-11-29 on the "
      "maintainer's decision (tombstone DMR1-M_99f638218762ee3d); its records and statistics stay"),
     ("durable/stage1_depth_merge/depth_merge/statistics", "KEEP", "V1's build statistics (the init's provenance)"),
-    ("durable/stage1_depth_merge/depth_merge_split/init", "KEEP", "v1-new's training-pre init: V2-M's base since "
-     "2026-11-29, its only copy (kept, maintainer 2026-11-29)"),
+    ("durable/stage1_depth_merge/depth_merge_split/init", "RETIRED", "v1-new's training-pre init (V2-M's base, kept, "
+     "maintainer 2026-11-29): relocated to the dev box 2026-12-04 under option A (maintainer brief, eighth round), "
+     "verified there, relay copy removed (tombstone relay_dms_option_a_v1new_init_*; "
+     "logs/stages/stage-1/depth_merge/storage/init_depth_merge_split.json)"),
     ("durable/stage1_depth_merge/depth_merge_split/depth_merge_split-s20260726", "KEEP", "v1-new's trained final, "
      "kept for the maintainer's review with its evidence (maintainer 2026-11-29)"),
     ("durable/stage1_depth_merge/depth_merge_split/statistics", "KEEP", "v1-new's build statistics (the init's "
@@ -138,9 +140,14 @@ INVENTORY_RULES = (
      "copy); its init/ copy was retired 2026-11-28"),
     ("durable/stage1_single_operator_budget/ffn_attention/init", "KEEP", "the init's mapping file (no dev-box copy); "
      "its init/ copy was retired 2026-11-28"),
-    ("durable/stage1_depth_recurrence/depth_loop_kept/depth_loop_kept-s20260726/final", "KEEP", "V2-D's trained "
-     "final (dmr1_loop_train_20261129_142639, 2026-11-30), kept with its evidence: no new V2 final is deleted for "
-     "space (maintainer 2026-11-29)"),
+    ("durable/stage1_depth_recurrence/depth_loop_kept/depth_loop_kept-s20260726/final", "RETIRED", "V2-D's trained "
+     "final (dmr1_loop_train_20261129_142639, kept, maintainer 2026-11-29): relocated to the dev box 2026-12-04 under "
+     "option A (maintainer brief, eighth round), verified there, relay copy removed (tombstone "
+     "relay_dms_option_a_v2d_final_*; logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_kept.json)"),
+    ("durable/stage1_depth_margin_selection/depth_margin_real/init", "KEEP", "the real-margin arm's 16-layer init "
+     "(dms_select_20261203_183219): the training session stages it from here, its only copy"),
+    ("durable/stage1_depth_margin_selection/depth_margin_grad/init", "KEEP", "the pure-gradient arm's 16-layer init "
+     "(dms_select_20261203_183219): the training session stages it from here, its only copy"),
     ("durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/final", "KEEP", "V2-M's trained "
      "final (dmr1_loop_train_20261201_143710, 2026-12-01; resumed from attempt 2's save point 6,624), kept with its "
      "evidence: no new V2 final is deleted for space (maintainer 2026-11-30)"),

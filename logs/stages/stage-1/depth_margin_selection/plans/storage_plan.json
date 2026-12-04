@@ -311,5 +311,42 @@
   }
  ],
  "rule": "never delete the only durable copy before its replacement is verified; a relocation is fetch, re-hash, register, then the relay copy's tombstone; every session's gate re-reads the relay live",
- "authorizes": "nothing"
+ "authorizes": "nothing",
+ "remaining_from_live": {
+  "read_utc": "2026-12-04T00:56:08Z",
+  "relay_headroom_gib": 41.672,
+  "dev_free_gib": 21.436,
+  "fits": true,
+  "min_relay_margin_gib": 1.433,
+  "dev_free_gib_at_end": 6.213,
+  "stages": [
+   {
+    "stage": "dms_train depth_margin_grad",
+    "relay_headroom_gib": 41.672,
+    "relay_need_gib": 40.054,
+    "relay_margin_gib": 1.618,
+    "fits": true
+   },
+   {
+    "stage": "depth_margin_grad final to the dev box, relay copy relocated",
+    "relay_headroom_gib_after": 41.487,
+    "dev_free_gib_after": 13.824,
+    "fits": true
+   },
+   {
+    "stage": "dms_train depth_margin_real",
+    "relay_headroom_gib": 41.487,
+    "relay_need_gib": 40.054,
+    "relay_margin_gib": 1.433,
+    "fits": true
+   },
+   {
+    "stage": "depth_margin_real final to the dev box, relay copy relocated",
+    "relay_headroom_gib_after": 41.302,
+    "dev_free_gib_after": 6.213,
+    "fits": true
+   }
+  ],
+  "rule": "each training's need is max(two-copy rotation peak, end + closeout archive) + the registered margin + its session bundle; the session's own gate re-reads the relay live"
+ }
 }

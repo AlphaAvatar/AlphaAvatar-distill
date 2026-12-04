@@ -1,0 +1,12 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.relay_read/v1",
+ "read_utc": "2026-12-04T00:56:08Z",
+ "relay": "AlphaAvatar/aadistill-artifacts",
+ "headroom_bytes": 44744835072,
+ "headroom_gib": 41.672,
+ "used_bytes": 49227179007,
+ "used_gib": 45.846,
+ "how": "stages.depth_merge.storage.live(): LFS batch endpoint bisection with fresh oids (nothing stored); used = the sum of list_lfs_files",
+ "change_since_inventory": "+5.469 GiB headroom since 2026-12-03T12:22Z: the two 16-layer DMS inits added (2 x 3.73 GiB, dms_select_20261203_183219); option A removed the V2-D final b5d60710 and the v1-new init 1d556a8d from the relay (both on the dev box, verified) and retired 26 rebuildable session bundles (1.480 GiB)",
+ "authorizes": "nothing"
+}

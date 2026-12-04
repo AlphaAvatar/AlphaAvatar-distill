@@ -63,7 +63,12 @@
      "utc": "2026-12-03T18:35:36Z"
     },
     "utc": "2026-12-03T18:45:27Z",
-    "relay_copy": "kept until --retire"
+    "relay_copy": {
+     "retired": true,
+     "tombstone": "relay_dms_option_a_v2d_final_b5d607104f4ae731",
+     "freed_bytes": 8015427400,
+     "utc": "2026-12-04T00:54:00Z"
+    }
    },
    "checked": "every file of the sealed manifest re-hashed on the dev box's disk; the safetensors header and one tensor read back; the config parsed"
   }
@@ -74,5 +79,5 @@
   "depth_loop_kept-s20260726/final"
  ],
  "last_run": "dmr1_loop_train_20261129_142639",
- "checked_utc": "2026-12-03T18:45:27Z"
+ "checked_utc": "2026-12-04T00:54:00Z"
 }
