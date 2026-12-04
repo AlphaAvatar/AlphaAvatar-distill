@@ -1,14 +1,17 @@
 # Pod setup time is a property of the draw
 
 - **Date:** 2026-12-04 (UTC)
-- **Status:** not changed. The runner's one-hour setup bound already caps the loss per draw; the repair is a fresh
-  draw.
-- **Where:** depth_margin_selection, `dms_train_20261204_145702` (the takeover of the pure-gradient arm):
-  [diagnosis](../../stages/stage-1/depth_margin_selection/runs/dms_train_20261204_145702/closeout/diagnosis.md).
+- **Status:** not changed in code. The dev box now checks a session every 10 minutes and stops a stalled setup at
+  the first check, instead of waiting for the runner's one-hour bound (maintainer, 2026-12-04).
+- **Where:** depth_margin_selection, the takeover of the pure-gradient arm:
+  - `dms_train_20261204_145702`, setup ran out its hour:
+    [diagnosis](../../../stages/stage-1/depth_margin_selection/runs/dms_train_20261204_145702/closeout/diagnosis.md);
+  - `dms_train_20261204_161100`, setup stalled and was stopped at 33 min:
+    [diagnosis](../../../stages/stage-1/depth_margin_selection/runs/dms_train_20261204_161100/closeout/diagnosis.md).
 - **Applies to:** every Stage-1 pod session that builds its environment from the relay. That is every kind of
   depth_margin_selection, depth_residual_selection and DMR1: the training and vLLM wheelhouses (7.4 GiB) and the
   session's relay inputs. The mechanism is not specific to Stage 1, and it applies to any pod session.
-- **Cost:** $1.17, the whole session.
+- **Cost:** $1.17 and $0.69, each the whole session.
 
 ## What happened
 
@@ -34,12 +37,18 @@ Setup time varies per draw by more than an order of magnitude. It is not a const
 ## How to apply
 
 - When pricing an expected cost, add one abandoned draw; the hard cap already covers it.
+- Check every 10 minutes. A setup not done at the first check is not normal:
+  - read the pod's progress;
+  - if it is stalled, stop the setup script on the pod. The runner then takes its own `setup_failed` path and tears
+    the pod down; never kill the launcher.
 - On `setup_failed`:
-  1. Close out with the run's kind (see [A closeout takes the run's kind from the command line](closeout-takes-the-kind-from-the-command-line.md)).
+  1. Close out with the run's kind (see [A closeout takes the run's kind from the command line](../records/closeout-takes-the-kind-from-the-command-line.md)).
   2. Compare the setup with the last good one's duration.
   3. Probe the relay from the dev box with one wheel.
   4. Retry on a fresh draw, unchanged.
-- If two consecutive draws are slow, suspect the relay rather than the host, and measure before a third draw.
+- If two consecutive draws are slow, suspect the route between the relay and that datacenter. Both of 2026-12-04's
+  slow draws were in 202.181.159.x, while the dev box read the relay at 9.6 MiB/s. The next draw is limited with
+  `--data-center-ids` to datacenters whose setup was fast.
 
 ## Reflection
 

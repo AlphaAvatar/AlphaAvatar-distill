@@ -4,8 +4,20 @@ Lessons from Stage-1 failures (projection and structural initialization: selecti
 and their recovery training) that apply to the stage's other experiments. Rules: [AGENTS.md 3.10](../../../docs/agents/3-log-requirements.md#310-experience-records);
 template: [`../README.md`](../README.md).
 
+## Training: the training chain, save points, finals
+
 | lesson | date | status |
 | --- | --- | --- |
-| [Finish the last save point's copy before putting the final](finish-the-last-save-point-copy-before-the-final.md) | 2026-12-04 | repaired; teardown gate open |
-| [Pod setup time is a property of the draw](pod-setup-time-is-a-property-of-the-draw.md) | 2026-12-04 | not changed; bounded |
-| [A closeout takes the run's kind from the command line](closeout-takes-the-kind-from-the-command-line.md) | 2026-12-04 | open |
+| [Finish the last save point's copy before putting the final](training/finish-the-last-save-point-copy-before-the-final.md) | 2026-12-04 | repaired; teardown gate open |
+
+## Pods: acquisition, setup, monitoring, teardown
+
+| lesson | date | status |
+| --- | --- | --- |
+| [Pod setup time is a property of the draw](pods/pod-setup-time-is-a-property-of-the-draw.md) | 2026-12-04 | not changed in code; 10-minute checks |
+
+## Records: authorization, closeout, bookkeeping
+
+| lesson | date | status |
+| --- | --- | --- |
+| [A closeout takes the run's kind from the command line](records/closeout-takes-the-kind-from-the-command-line.md) | 2026-12-04 | open |

@@ -311,16 +311,18 @@ through. It is split by stage:
 logs/experiences/
 ├── README.md               the layout and the entry template
 └── stage-<id>/
-    ├── README.md           one line per entry: lesson, date, status
-    └── <lesson-slug>.md    one lesson per file
+    ├── README.md           the stage's entries by topic: lesson, date, status
+    └── <topic>/            e.g. training, pods, data, evaluation, storage, records
+        └── <lesson-slug>.md    one lesson per file
 ```
 
 - **When to write.** At the closeout of a failed, repaired or abandoned run (P11), and after a near miss caught before
   it cost anything, whenever the cause or the repair applies to other experiments of the stage. The lesson must be a
   mechanism: a code path, a gate, an estimate, a transport or a protocol step. A failure with nothing to teach beyond
   its own run stays in that run's `closeout/diagnosis.md` only.
-- **Where.** Under the stage the failure happened in. The `stage-<id>/` directory is created with its first entry
-  (2.2). A lesson whose mechanism is not specific to the stage (pods, the relay, the provider) is still filed there,
+- **Where.** Under the stage the failure happened in, in a topic subdirectory. Choose the topic by the mechanism the
+  lesson is about. Topics may be added, merged or renamed as the stage's lessons grow (maintainer, 2026-12-05).
+  The `stage-<id>/` and `<topic>/` directories are created with their first entry (2.2). A lesson whose mechanism is not specific to the stage (pods, the relay, the provider) is still filed there,
   and its "applies to" line states the wider scope.
 - **What an entry holds** (the template is in `logs/experiences/README.md`):
   - the lesson as its title;

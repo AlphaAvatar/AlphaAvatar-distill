@@ -29,7 +29,7 @@ logs/
 │       └── <experiment>/
 │           ├── plans/  analyses/  results/  history/  validations/  budget/
 │           └── runs/<run_id>/{governance,runtime,evidence,artifacts,closeout}/
-├── experiences/        failure lessons by stage: experiences/stage-<id>/<lesson>.md
+├── experiences/        failure lessons by stage: experiences/stage-<id>/<topic>/<lesson>.md
 ├── shared/             infrastructure owned by no stage
 └── maintenance/        storage/, inventories/, cleanup/, source-relocations/
 ```
@@ -45,7 +45,7 @@ something is "an experiment thing" or "a run thing" before you can find it.
 | stage | what it is | its own work | experiments | runs |
 | --- | --- | --- | --- | --- |
 | [`stage-0/`](stages/stage-0/) | Initialization warm-up data collection | 1 pipeline activity · 3 configs · 1 data manifest | 1, all with logs | 43 |
-| [`stage-1/`](stages/stage-1/) | Projection and structural initialization | 4 pipeline activities · 26 configs · 1 data manifest | 23, all with logs | 276 |
+| [`stage-1/`](stages/stage-1/) | Projection and structural initialization | 4 pipeline activities · 26 configs · 1 data manifest | 23, all with logs | 277 |
 | [`stage-2/`](stages/stage-2/) | Offline warm-up data collection | 1 pipeline activity · 3 configs · 3 data manifests | 2, all with logs | 51 |
 | [`stage-3/`](stages/stage-3/) | Student recovery | 3 pipeline activities · 13 configs · 1 data manifest | 15, of which 5 produced no logs of their own | 0 |
 

@@ -3,7 +3,7 @@
 - **Date:** 2026-12-04 (UTC)
 - **Status:** open (near miss, caught before commit; nothing recorded wrong)
 - **Where:** depth_margin_selection, the manual closeout of `dms_train_20261204_145702`
-  ([diagnosis](../../stages/stage-1/depth_margin_selection/runs/dms_train_20261204_145702/closeout/diagnosis.md)).
+  ([diagnosis](../../../stages/stage-1/depth_margin_selection/runs/dms_train_20261204_145702/closeout/diagnosis.md)).
 - **Applies to:** every study whose launcher runs on `shared.study_engineering`: depth_margin_selection,
   depth_residual_selection and the other `launch.py {issue,launch,closeout,...}` studies.
 - **Cost:** $0.

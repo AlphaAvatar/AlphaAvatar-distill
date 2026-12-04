@@ -18,9 +18,13 @@ time, and keep the stage index in step in the same commit. The facts stay in eac
 logs/experiences/
 ├── README.md               this file: layout and entry template
 └── stage-<id>/
-    ├── README.md           one line per entry: title, date, status
-    └── <lesson-slug>.md    one lesson per file
+    ├── README.md           the stage's entries by topic: lesson, date, status
+    └── <topic>/            e.g. training, pods, data, evaluation, storage, records
+        └── <lesson-slug>.md    one lesson per file
 ```
+
+Topics are chosen by whoever writes the entry and may be added, merged or renamed as the stage's lessons grow; a topic
+directory is created with its first entry.
 
 ## Entry template
 

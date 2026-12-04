@@ -3,8 +3,8 @@
 - **Date:** 2026-12-04 (UTC)
 - **Status:** repaired in edc71463 (the training driver waits for the copy). The teardown gate's part is open.
 - **Where:** depth_margin_selection, `dms_train_20261204_005858` (pure-gradient arm):
-  [diagnosis](../../stages/stage-1/depth_margin_selection/runs/dms_train_20261204_005858/closeout/diagnosis.md).
-  The save point was recovered in [savepoint_step_007728_recovery.json](../../stages/stage-1/depth_margin_selection/runs/dms_train_20261204_005858/closeout/savepoint_step_007728_recovery.json).
+  [diagnosis](../../../stages/stage-1/depth_margin_selection/runs/dms_train_20261204_005858/closeout/diagnosis.md).
+  The save point was recovered in [savepoint_step_007728_recovery.json](../../../stages/stage-1/depth_margin_selection/runs/dms_train_20261204_005858/closeout/savepoint_step_007728_recovery.json).
 - **Applies to:**
   - every Stage-1 training chain that copies save points to the relay through `SavepointMirror`: SOB1's
     `train_driver.train_unit`, which DMR1, depth_margin_selection and depth_residual_selection run, and TPI1's
