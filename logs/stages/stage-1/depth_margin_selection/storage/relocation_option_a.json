@@ -242,7 +242,89 @@
      "utc": "2026-12-04T21:36:47Z"
     }
    }
+  },
+  "dms_final_depth_margin_real": {
+   "name": "DMS depth_margin_real final (seed 20260726; fp32, 16 layers)",
+   "sealed": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_214016/evidence/depth_margin_real-s20260726/final.json",
+   "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260726/final/e8b05426a82b8dd5",
+   "files_sha256": {
+    "model.safetensors": "e8b05426a82b8dd555de95fc29d3459e22b84e85340c5165d02b1673d179933c",
+    "config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+    "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "run_completion.json": "37eafc6adcde0d9a5577addcfc16c8f43552e3d1a35c1ebfbb9aaa619078396e"
+   },
+   "bytes": {
+    "model.safetensors": 8015427400,
+    "config.json": 1153,
+    "generation_config.json": 143,
+    "run_completion.json": 3205
+   },
+   "dest": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/depth_margin_real-s20260726/final/e8b05426a82b8dd5",
+   "retention": "logs/stages/stage-1/depth_margin_selection/storage/finals_depth_margin_real.json",
+   "fetched": {
+    "utc": "2026-12-05T12:03:13Z",
+    "seconds": 11.9,
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-05T12:03:01Z"
+    },
+    "readable": {
+     "sha256_match": true,
+     "n_tensors": 178,
+     "n_elements": 2003851776,
+     "dtypes": [
+      "F32"
+     ],
+     "probe_tensor": "model.layers.0.self_attn.k_norm.weight",
+     "probe_finite": true,
+     "config": {
+      "model_type": "qwen3",
+      "num_hidden_layers": 16,
+      "hidden_size": 2560,
+      "torch_dtype": null
+     },
+     "utc": "2026-12-05T12:03:13Z",
+     "ok": true
+    }
+   },
+   "tombstone": {
+    "id": "relay_dms_option_a_dms_final_depth_margin_real_e8b05426a82b8dd5",
+    "written_utc": "2026-12-05T12:03:22Z"
+   },
+   "removal": {
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-05T12:03:23Z"
+    },
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260726/final/e8b05426a82b8dd5/config.json",
+      "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260726/final/e8b05426a82b8dd5/generation_config.json",
+      "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260726/final/e8b05426a82b8dd5/model.safetensors",
+      "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260726/final/e8b05426a82b8dd5/record.json",
+      "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260726/final/e8b05426a82b8dd5/run_completion.json"
+     ],
+     "lfs_objects_deleted": 1,
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 8015427400,
+     "verified_absent": true,
+     "error": null
+    },
+    "recheck": {
+     "relay_paths_present_after": 0,
+     "local_sha256_match": true,
+     "utc": "2026-12-05T12:03:46Z"
+    }
+   }
   }
  },
- "updated_utc": "2026-12-04T21:36:47Z"
+ "updated_utc": "2026-12-05T12:03:46Z"
 }

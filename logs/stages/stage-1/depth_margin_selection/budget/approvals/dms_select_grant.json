@@ -13,7 +13,21 @@
   "dms_select": {
    "driver_minutes": 589.3,
    "expected_usd": 6.56,
-   "per_session_hard_cap_usd": 12.67
+   "per_session_hard_cap_usd": 12.67,
+   "closed": {
+    "status": "CLOSED",
+    "utc": "2026-12-05T12:10:00Z",
+    "by": "the maintainer's 2026-12-04 eighth-round brief (dms_select $12.67 per session / $19.00 / $1.00): its scope, one selection producing both arms' inits, reached its terminal state; recorded by the agent",
+    "record": "dms_select_20261203_183219 COMPLETE in one attempt: both greedy 36 -> 16 searches, both inits sealed and on the relay (inits/<arm>/init_record.json)",
+    "spent_usd": 6.9961,
+    "by_run_usd": {
+     "dms_select_20261203_183219": 6.9961
+    },
+    "remainder_usd": 0.0,
+    "remainder": "void: the $12.0039 the $19.00 ceiling left and the $1.00 reserve fund nothing, in this kind or any other",
+    "provider_settlement": "at 12:05Z on 2026-12-05 the provider had billed $1,237.2747 and committed is $1,238.2734 with the unposted tails ($71.7266 under the $1,310 cap); every DMS session is billed except the last minutes of each (the real-margin session $14.8568 posted of $15.6994 recorded); recorded costs are the sessions' own",
+    "enforced_by": "shared.study_engineering.require_kind_open: issue and launch refuse the kind before any artifact, bundle or provider read"
+   }
   }
  },
  "gpus": {

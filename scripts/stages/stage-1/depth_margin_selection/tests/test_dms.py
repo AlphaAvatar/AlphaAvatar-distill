@@ -942,13 +942,13 @@ def test_the_init_state_machine_reuses_only_what_the_record_proves():
 
 # ---- the execution chain at $0 ------------------------------------------------------------------------------------
 
-def test_generation_is_closed_and_selection_and_training_are_granted():
+def test_generation_is_closed_and_selection_and_training_are_granted_then_closed():
     """Round 3 granted dms_generate ($2.06 per attempt, $3.09 cumulative, $1.00 reserve) and closed it after both
     rounds; round 8 granted dms_select ($12.67 / $19.00 / $1.00) and dms_train ($33.05 per session, $89.23 for every
-    attempt of both arms, $1.00) under a $1,310 project cap."""
+    attempt of both arms, $1.00) under a $1,310 project cap, and closed both on 2026-12-05 once both arms were trained
+    and evaluated: each refuses any further issue or launch at $0."""
     from shared import study_engineering as SE
     from stages.depth_margin_selection import launch as L
-    from stages.depth_merge import session as S
     g = json.loads((REPO / L.VARIANT.grant_path(L.GEN)).read_text())
     assert (g["status"], g["per_session_hard_cap_usd"], g["ceiling_usd"], g["teardown_reserve_usd"]) == \
         ("granted", 2.06, 3.09, 1.0)
@@ -963,7 +963,11 @@ def test_generation_is_closed_and_selection_and_training_are_granted():
                 g["project_cumulative_cap_usd"], g["project_cap_before_usd"]) == ("granted", *want[kind], 1.0, 1310.0,
                                                                                    1210.0)
         assert "arms_granted" not in g                       #: the train ceiling covers both arms' attempts
-        S.kind_grant(L.VARIANT, kind, dry_run=False, arm=ARMS[0] if kind == L.TRAIN else None)
+        closed = g["kinds"][kind]["closed"]
+        assert closed["status"] == "CLOSED" and closed["remainder_usd"] == 0.0
+        assert round(sum(closed["by_run_usd"].values()), 4) == closed["spent_usd"] <= want[kind][1]
+        with pytest.raises(SE.AuthorizationError, match="CLOSED"):
+            SE.require_kind_open(L.STUDY, kind)
 
 
 @needs_local

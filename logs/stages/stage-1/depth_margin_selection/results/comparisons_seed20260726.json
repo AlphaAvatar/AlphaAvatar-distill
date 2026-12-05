@@ -1,0 +1,205 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.comparisons/v1",
+ "seed": 20260726,
+ "conditions": {
+  "G": "depth_margin_grad",
+  "R": "depth_margin_real",
+  "D": "depth_only"
+ },
+ "comparisons": [
+  "G-D",
+  "R-D",
+  "G-R"
+ ],
+ "n_items": 570,
+ "n_groups": 558,
+ "modes": {
+  "H-T": {
+   "accuracy_pct": {
+    "G": 12.81,
+    "R": 21.05,
+    "D": 16.14
+   },
+   "covered": {
+    "G": true,
+    "R": true,
+    "D": true
+   },
+   "G-D": {
+    "estimate_pp": -3.33,
+    "ci95_pp": [
+     -6.56,
+     -0.34
+    ],
+    "n_items": 570
+   },
+   "R-D": {
+    "estimate_pp": 4.91,
+    "ci95_pp": [
+     1.78,
+     8.04
+    ],
+    "n_items": 570
+   },
+   "G-R": {
+    "estimate_pp": -8.25,
+    "ci95_pp": [
+     -11.65,
+     -4.9
+    ],
+    "n_items": 570
+   }
+  },
+  "H-N": {
+   "accuracy_pct": {
+    "G": 12.63,
+    "R": 17.02,
+    "D": 17.54
+   },
+   "covered": {
+    "G": true,
+    "R": true,
+    "D": true
+   },
+   "G-D": {
+    "estimate_pp": -4.91,
+    "ci95_pp": [
+     -7.84,
+     -2.1
+    ],
+    "n_items": 570
+   },
+   "R-D": {
+    "estimate_pp": -0.53,
+    "ci95_pp": [
+     -3.68,
+     2.77
+    ],
+    "n_items": 570
+   },
+   "G-R": {
+    "estimate_pp": -4.39,
+    "ci95_pp": [
+     -7.34,
+     -1.55
+    ],
+    "n_items": 570
+   }
+  }
+ },
+ "scored_digests": {
+  "depth_margin_grad_s20260726/H-T": "038dc51aec94abd7c3c216954f8966dbac98e6f39159cdb936f8c7c06b28d933",
+  "depth_margin_grad_s20260726/H-N": "199ed2e0df1a7181402ee97d7ec7cce23daab8fca02c77ae2ad3e8837ddd082b",
+  "depth_margin_real_s20260726/H-T": "d1bea63247cf0e14829a344f031e368c4d14dc9b5379e4ceac0d71d70195cf7d",
+  "depth_margin_real_s20260726/H-N": "e45348efc17f1c15f322a9f8fd1c6443fc9c69b11ebc7af975605e819f18a1ef",
+  "depth_only_s20260726/H-T": "88ca2e212b52e9d4174e43a283bbb27bf9c5124524890b26a366f1e8028fb220",
+  "depth_only_s20260726/H-N": "871676e464122948684084baaf051729925f61f49539ab56fa7b91ea68fac17e"
+ },
+ "terminations": {
+  "depth_margin_grad_s20260726/H-T": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 447,
+    "degeneration_stop": 117,
+    "context_limit_hit": 6,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 1961,
+    "natural_termination": 1566,
+    "degeneration_stop": 375,
+    "context_limit_hit": 20,
+    "other_stop": 0
+   }
+  },
+  "depth_margin_grad_s20260726/H-N": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 532,
+    "degeneration_stop": 38,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 2640,
+    "natural_termination": 2545,
+    "degeneration_stop": 95,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   }
+  },
+  "depth_margin_real_s20260726/H-T": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 387,
+    "degeneration_stop": 148,
+    "context_limit_hit": 35,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 1901,
+    "natural_termination": 1391,
+    "degeneration_stop": 426,
+    "context_limit_hit": 84,
+    "other_stop": 0
+   }
+  },
+  "depth_margin_real_s20260726/H-N": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 508,
+    "degeneration_stop": 62,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 2543,
+    "natural_termination": 2414,
+    "degeneration_stop": 128,
+    "context_limit_hit": 1,
+    "other_stop": 0
+   }
+  },
+  "depth_only_s20260726/H-T": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 433,
+    "degeneration_stop": 106,
+    "context_limit_hit": 31,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 1870,
+    "natural_termination": 1438,
+    "degeneration_stop": 361,
+    "context_limit_hit": 71,
+    "other_stop": 0
+   }
+  },
+  "depth_only_s20260726/H-N": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 529,
+    "degeneration_stop": 41,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 2472,
+    "natural_termination": 2362,
+    "degeneration_stop": 109,
+    "context_limit_hit": 1,
+    "other_stop": 0
+   }
+  }
+ },
+ "exposure": "eval-set-1 is development-exposed: nothing here is a never-seen blind result",
+ "measures": "item and group sampling with each checkpoint fixed (one training seed), not training randomness",
+ "computed_utc": "2026-12-05T12:04:35+00:00",
+ "evidence": {
+  "G": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_175158 (takeover of dms_train_20261204_005858 from step_007728)",
+  "R": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_214016",
+  "D": "logs/stages/stage-1/single_operator_budget/runs/sob1_train_depth_only_20261122_223829 (registered control, not re-evaluated)",
+  "read_from": "each session's secured store on the dev box (<scr>/store/out), generations rescored by the registered scorer"
+ }
+}

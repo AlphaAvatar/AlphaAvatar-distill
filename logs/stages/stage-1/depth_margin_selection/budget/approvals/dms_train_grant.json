@@ -30,6 +30,30 @@
      "per_session_hard_cap_usd": 33.05,
      "unit_deadline_hours": 19.5
     }
+   },
+   "closed": {
+    "status": "CLOSED",
+    "utc": "2026-12-05T12:10:00Z",
+    "by": "the maintainer's 2026-12-04 eighth-round brief (dms_train $33.05 per session / $89.23 for every attempt of every arm / $1.00; one seed): both arms trained 9,701 steps and ran both eval-set-1 modes; recorded by the agent",
+    "record": "depth_margin_grad: dms_train_20261204_005858 trained all steps but lost its final at the upload (RUN_FAILED, repaired); the takeover from step_007728 stalled at setup three times (_145702, _161100, _170130; client pinned), found no capacity once (_165157, $0) and completed on the fifth draw (_175158). depth_margin_real: dms_train_20261204_214016 COMPLETE in one attempt. Both finals relocated to the dev box (storage option A; storage/finals_<arm>.json); comparisons in results/comparisons_seed20260726.json",
+    "spent_usd": 36.6044,
+    "by_run_usd": {
+     "dms_train_20261204_005858": 14.6818,
+     "dms_train_20261204_145702": 1.1709,
+     "dms_train_20261204_161100": 0.6856,
+     "dms_train_20261204_165157": 0.0,
+     "dms_train_20261204_170130": 0.4485,
+     "dms_train_20261204_175158": 3.9182,
+     "dms_train_20261204_214016": 15.6994
+    },
+    "by_arm_usd": {
+     "depth_margin_grad": 20.905,
+     "depth_margin_real": 15.6994
+    },
+    "remainder_usd": 0.0,
+    "remainder": "void: the $52.6256 the $89.23 ceiling left and the $1.00 reserve fund nothing, in this kind or any other; a second seed is not authorized",
+    "provider_settlement": "at 12:05Z on 2026-12-05 the provider had billed $1,237.2747 and committed is $1,238.2734 with the unposted tails ($71.7266 under the $1,310 cap); every DMS session is billed except the last minutes of each (the real-margin session $14.8568 posted of $15.6994 recorded); recorded costs are the sessions' own",
+    "enforced_by": "shared.study_engineering.require_kind_open: issue and launch refuse the kind before any artifact, bundle or provider read"
    }
   }
  },

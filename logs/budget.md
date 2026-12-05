@@ -25,9 +25,9 @@ From `logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_
 | | USD |
 | --- | ---: |
 | provider billed | 1193.6043 |
-| committed | 1222.5828 |
+| committed | 1238.2822 |
 | project cap (logs/stages/stage-1/depth_margin_selection/budget/approvals/dms_select_grant.json) | 1310.0 |
-| remaining under the cap | 87.4172 |
+| remaining under the cap | 71.7178 |
 | account balance at the fetch | 166.3951972729 |
 
 Re-render after committing a new snapshot. A paid launch reads the provider live, never this table.
@@ -83,7 +83,7 @@ Pods no run record created stay listed as such (`provider_billing.py report` sep
 | [`shared/validations/micro-preflight`](shared/validations/micro-preflight/budget/README.md) | 1 | 13 | 0 | 0 |  |
 | [`stages/stage-0/calibration_volume`](stages/stage-0/calibration_volume/budget/README.md) | 2 | 25 | 1 | 4 | audits 4 |
 | [`stages/stage-1/continuation_b`](stages/stage-1/continuation_b/budget/README.md) | 1 | 0 | 5 | 0 |  |
-| [`stages/stage-1/depth_margin_selection`](stages/stage-1/depth_margin_selection/budget/README.md) | 4 | 11 | 0 | 1 |  |
+| [`stages/stage-1/depth_margin_selection`](stages/stage-1/depth_margin_selection/budget/README.md) | 4 | 12 | 0 | 1 |  |
 | [`stages/stage-1/depth_merge`](stages/stage-1/depth_merge/budget/README.md) | 5 | 11 | 0 | 2 |  |
 | [`stages/stage-1/depth_reasoning_importance`](stages/stage-1/depth_reasoning_importance/budget/README.md) | 1 | 5 | 0 | 1 |  |
 | [`stages/stage-1/depth_recurrence`](stages/stage-1/depth_recurrence/budget/README.md) | 1 | 11 | 0 | 3 |  |

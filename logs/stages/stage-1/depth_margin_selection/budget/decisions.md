@@ -176,3 +176,26 @@ gradient margin, real-bypass margin). Records here follow AGENTS.md 3.2 (budget 
   full manifest and hashes, registration, record and tombstone, relay removal, re-check), retire the 21 rebuildable
   session bundles under the bundle rule, relocate each new DMS final after its session.
 - Revisit when: the selection session closes (adopt the init records, derive the plans), and at each training closeout.
+
+## 2026-12-05 — Round 8: both arms COMPLETE; dms_select and dms_train closed ($6.9961 and $36.6044)
+
+- Selection: `dms_select_20261203_183219` COMPLETE in one attempt ($6.9961). The kind is CLOSED in its grant
+  (`kinds.dms_select.closed`): $12.0039 of the $19.00 ceiling and the $1.00 reserve void.
+- Training, real margin: `dms_train_20261204_214016` COMPLETE in one attempt ($15.6994, 848 min, 9,701 steps and both
+  eval-set-1 modes).
+- Training, pure gradient, $20.9050 over six runs:
+  - `dms_train_20261204_005858` ($14.6818) trained every step but lost its final at the upload; the driver was repaired.
+  - The takeover from step_007728 stalled at setup three times (`_145702` $1.1709, `_161100` $0.6856, `_170130` $0.4485).
+    The setup client was pinned after the third stall.
+  - One draw found no capacity (`_165157`, $0).
+  - The fifth draw completed (`_175158`, $3.9182).
+- The dms_train kind is CLOSED in its grant (`kinds.dms_train.closed`): $36.6044 spent, $52.6256 of the $89.23 ceiling
+  and the $1.00 reserve void; the issuer refuses the kind (checked at $0). No second seed is authorized.
+- Ledger at 12:05Z: the provider had billed $1,237.2747; committed $1,238.2734 with the unposted tails; $71.7266 under the
+  $1,310 cap; no pod or volume on the account. Experiment total over all five kinds: $44.6419.
+- Storage option A: both finals relocated to the dev box (fe490875..., e8b05426...), relay copies retired with
+  tombstones; both inits stay on the relay (7.46 GiB) until the maintainer decides. `uv cache clean` (residual-experiment
+  brief) freed 2.7 GiB of a nominal 11.2 GiB (hard links).
+- Results: `results/comparisons_seed20260726.json`; report `docs/stages/stage-1/depth_margin_selection/REPORT.md`.
+- Revisit when: the maintainer reviews the report (a second seed or a follow-up on the real-margin selection needs its
+  own design and grant; the inits' retention).

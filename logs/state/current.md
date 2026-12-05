@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-04 (UTC). depth_margin_selection (Stage 1) round 8: selection COMPLETE (dms_select_20261203_183219, $6.9961); the pure-gradient arm's training COMPLETE: its first session (dms_train_20261204_005858, $14.68) lost the final at the upload, the takeover from step 7,728 (dms_train_20261204_175158, $3.9182, fifth draw) trained steps 7,729-9,701 and ran both eval-set-1 modes, its final relocated to the dev box; the real-margin arm's session is next. Earlier: rounds 1-7 (dms_generate $0.7207 and dms_resample $0.3207, both closed); `AGENTS.md` became an index over [`docs/agents/`](../../docs/agents/). P1 COMPLETE and waiting for review.
+**Updated:** 2026-12-05 (UTC). depth_margin_selection (Stage 1) round 8 COMPLETE: both arms trained and evaluated, the three comparisons computed ([`REPORT.md`](../../docs/stages/stage-1/depth_margin_selection/REPORT.md)); dms_select and dms_train closed ($44.6419 over the experiment); both finals on the dev box. Next: the approved residual experiment `depth_residual_selection`. Earlier: `AGENTS.md` became an index over [`docs/agents/`](../../docs/agents/). P1 COMPLETE and waiting for review.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,19 +9,12 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**DEPTH MARGIN SELECTION (STAGE 1, `depth_margin_selection`): ROUND 8 -- SELECTION COMPLETE; PURE-GRADIENT ARM'S TRAINING AND EVAL-SET-1 COMPLETE (TAKEOVER FROM STEP 7,728 ON THE FIFTH DRAW); REAL-MARGIN ARM'S SESSION NEXT (2026-12-04) -- NOTHING BILLING: NO POD, NO VOLUME.**
-- Frozen pair set `data/stages/stage-1/depth_margin_selection/frozen_v1/pairs.jsonl` (9ce465c8...); `data_contract_v2.json` APPROVED.
-- Selection `runs/dms_select_20261203_183219` ($6.9961 of $12.67): real-margin kept 0,2,3,5,6,7,9,10,11,14,15,17,19,22,24,33 (response preference margin 0.0943; teacher 0.1174); pure-gradient kept 11,15,17-26,28,29,31,32 (margin 0.0201). Init records `logs/stages/stage-1/depth_margin_selection/inits/<arm>/`, plans `plans/training_plan_<arm>.json`.
-- Storage option A done (relocation_option_a.json; 26 bundles retired); live relay 41.67 GiB, both trainings fit (`plans/storage_plan.json :: remaining_from_live`).
-- Grants: `dms_select` $12.67 / $19.00 / $1.00; `dms_train` $33.05 per session ($66.10 for both) / $89.23 / $1.00. Project cap $1,310.
-- `runs/dms_train_20261204_005858` RUN_FAILED ($14.68 of $33.05): 9,701 steps trained (validation KL 0.5029 at step 9,701; D 0.4104); the final was put while two save points were on the relay (step_007728's verifying download still running) and the quota refused it; the pod was deleted with it. Diagnosis and repair: `runs/dms_train_20261204_005858/closeout/diagnosis.md` (the driver now waits for the save point's copy before the final).
-- step_007728 verified on the dev box and handed off; step_006624 reclaimed (`closeout/savepoint_step_007728_recovery.json`).
-- `runs/dms_train_20261204_145702` (the takeover from step_007728) INCOMPLETE ($1.1709 of $17.86): setup was still fetching the relay's vLLM wheelhouse when its hour ran out (the same setup took 2.8 min on the first session's pod); nothing ran, nothing was written to the relay. Diagnosis: `runs/dms_train_20261204_145702/closeout/diagnosis.md`. Lessons: `logs/experiences/stage-1/` (AGENTS.md 3.10).
-- `runs/dms_train_20261204_161100` (second draw) INCOMPLETE ($0.6856): setup stalled in the training wheelhouse and was stopped from the dev box at 33 min (maintainer: check every 10 minutes); diagnosis in its `closeout/diagnosis.md`.
-- `runs/dms_train_20261204_165157` (third draw) $0: no L40S in OC-AU-1/US-MO-1, stopped between create attempts. `runs/dms_train_20261204_170130` (fourth draw, EUR-IS-2) INCOMPLETE ($0.4485): the same stall; every slow setup had installed huggingface_hub 2.6.0 (released 13:42Z), so the setup now pins 2.5.0 (diagnosis in its `closeout/diagnosis.md`; `logs/experiences/stage-1/pods/`).
-- `runs/dms_train_20261204_175158` (fifth draw, US-MO-1) COMPLETE ($3.9182 of $17.86): setup 2.3 min under the pinned client; resumed from step_007728 and trained steps 7,729-9,701 on the first session's trajectory (validation at step 8,484 KL 0.511463 / CE 0.647703 vs 0.511418 / 0.647666; at step 9,701 KL 0.502892 / CE 0.638503 vs 0.502939 / 0.638537); final `fe490875...` verified on the relay, then both eval-set-1 modes (`evidence/depth_margin_grad-s20260726/evaluation_*`).
-- The final is on the dev box (`~/aad-artifacts/stage1_depth_margin_selection/depth_margin_grad-s20260726/final/fe4908752d3fd846`, `storage/finals_depth_margin_grad.json`), its relay copy retired (`storage/relocation_option_a.json`). The takeover's failed draws cost $2.3050 in all; the first session's discarded steps 7,729-9,701 about $3.00.
-- Next: the real-margin arm's session (one grant of the remaining `dms_train` envelope, pinned client, 10-minute checks through startup), its closeout and relocation, then the three comparisons (G-D, R-D, G-R) and the report.
+**DEPTH MARGIN SELECTION (STAGE 1, `depth_margin_selection`): ROUND 8 COMPLETE 2026-12-05 -- WAITING FOR REVIEW; NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+- Report `docs/stages/stage-1/depth_margin_selection/REPORT.md`; comparisons `logs/stages/stage-1/depth_margin_selection/results/comparisons_seed20260726.json` (one seed, descriptive).
+- Static fluid formal core (570 items, 558 groups), thinking / non-thinking: D 16.14% / 17.54%; real margin 21.05% / 17.02% (R-D +4.91 [+1.78, +8.04] / -0.53 [-3.68, +2.77]); pure gradient 12.81% / 12.63% (G-D -3.33 [-6.56, -0.34] / -4.91 [-7.84, -2.10]). Final validation KL D 0.4104, real 0.4445, gradient 0.5029.
+- Sessions: select `dms_select_20261203_183219` $6.9961; real `dms_train_20261204_214016` $15.6994; gradient `dms_train_20261204_005858` (final lost at the upload, repaired) + four failed takeover draws + `dms_train_20261204_175158` $3.9182 = $20.9050. Waste about $5.30 (lessons `logs/experiences/stage-1/`).
+- Grants: dms_generate, dms_resample, dms_select and dms_train all CLOSED (remainders void); experiment total $44.6419; committed $1,238.2734 of $1,310 at 12:05Z.
+- Weights: both finals on the dev box (`storage/finals_<arm>.json`, relay copies retired); both inits still on the relay (3.73 GiB each), kept until the maintainer decides (REPORT.md section 7).
 
 **P1 (DEPTH REASONING IMPORTANCE, STAGE 1, `depth_reasoning_importance`): MEASUREMENT COMPLETE 2026-12-02, WAITING FOR REVIEW -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/depth_reasoning_importance/REPORT.md`; design `configs/stages/stage-1/depth_reasoning_importance/design.json` (amendment 1: complete-turn readout, before any importance measurement); results `logs/stages/stage-1/depth_reasoning_importance/results/p1_measurement.json`.
@@ -4850,7 +4843,7 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap | `$1170.7044` spent of `$1310.0000`, leaving `$139.2956` |
+| project cap | `$1186.4038` spent of `$1310.0000`, leaving `$123.5962` |
 
 **Full-ceiling sessions the FORMAL allowance funds: 3.** 4 ceilings cost `$120.0000` and the formal allowance has `$98.8304`. Dividing the PACKAGE balance instead gives 3, which is the error: the engineering allowance cannot pay for a formal probe.
 

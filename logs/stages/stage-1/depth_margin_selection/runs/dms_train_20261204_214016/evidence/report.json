@@ -1,0 +1,649 @@
+{
+ "schema": "aadistill.dmr1.train_units/v1",
+ "started_utc": "2026-12-04T21:47:26Z",
+ "attempt": "dms_train_20261204_214016",
+ "units": {
+  "depth_margin_real-s20260726": {
+   "pending_removals_at_takeover": {
+    "freed": [],
+    "freed_bytes": 0,
+    "pending": [],
+    "utc": "2026-12-04T21:47:26Z"
+   },
+   "at_start": {
+    "final": null,
+    "final_problems": [
+     "depth_margin_real-s20260726: no final.json (no final weights secured)"
+    ],
+    "sets": {
+     "H-T": {
+      "complete": false,
+      "problems": {
+       "coverage": [
+        "fluid_reasoning_720__dev_v1: no generations",
+        "stage3_capability_846__math_verified: no generations",
+        "stage3_capability_846__gsm8k: no generations",
+        "stage3_capability_846__multihop: no generations",
+        "stage3_capability_846__rag: no generations",
+        "stage3_capability_846__answerability_paired: no generations",
+        "stage3_capability_846__safety_paired: no generations",
+        "stage3_capability_846__knowledge: no generations",
+        "stage3_capability_846__eval_behavior_v0: no generations",
+        "stage3_legacy_150__items: no generations"
+       ],
+       "formal_report": [
+        "not scorable: units without generations"
+       ],
+       "model_identity": [
+        "depth_margin_real_s20260726 has no verified final weights in /workspace/aad/artifacts/audit/stage1_depth_margin_selection/dms_train_20261204_214016"
+       ]
+      }
+     },
+     "H-N": {
+      "complete": false,
+      "problems": {
+       "coverage": [
+        "fluid_reasoning_720__dev_v1: no generations",
+        "stage3_capability_846__math_verified: no generations",
+        "stage3_capability_846__gsm8k: no generations",
+        "stage3_capability_846__multihop: no generations",
+        "stage3_capability_846__rag: no generations",
+        "stage3_capability_846__answerability_paired: no generations",
+        "stage3_capability_846__safety_paired: no generations",
+        "stage3_capability_846__knowledge: no generations",
+        "stage3_capability_846__eval_behavior_v0: no generations",
+        "stage3_legacy_150__items: no generations"
+       ],
+       "formal_report": [
+        "not scorable: units without generations"
+       ],
+       "model_identity": [
+        "depth_margin_real_s20260726 has no verified final weights in /workspace/aad/artifacts/audit/stage1_depth_margin_selection/dms_train_20261204_214016"
+       ]
+      }
+     }
+    }
+   },
+   "state_at_start": "train",
+   "init": {
+    "path": "/workspace/depth_margin_selection/init/depth_margin_real",
+    "from": "AlphaAvatar/aadistill-artifacts:durable/stage1_depth_margin_selection/depth_margin_real/init/f7bff85acd6ddbd7/init",
+    "utc": "2026-12-04T21:47:40Z"
+   },
+   "admitted_utc": "2026-12-04T21:47:52Z",
+   "training_deadline": {
+    "seconds": 70200.0,
+    "session_deadline_utc": "2026-12-06T02:54:10Z",
+    "reserve_seconds": 16019.8,
+    "session_left_after_reserve_s": 88758.1,
+    "rule": "min(the unit's deadline, the session's hard deadline - now - the floor-rate copy of one save point and the final - the closeout reserve)"
+   },
+   "savepoint_mirror_closed": {
+    "stopped": true,
+    "waited_seconds": 0.0
+   },
+   "train_rc": 0,
+   "train_seconds": 47737.8,
+   "telemetry": {
+    "logged_steps": 970,
+    "median_seconds_per_step": 4.76,
+    "p95_seconds_per_step": 5.25,
+    "kd_positions_per_step_median": 3532.5,
+    "peak_gpu_mem_gb": 39.23,
+    "peak_gpu_mem_reserved_gb": 40.48,
+    "save_points": [
+     1104,
+     2208,
+     3312,
+     4416,
+     5520,
+     6624,
+     7728,
+     8832,
+     9701
+    ],
+    "resumed_at": [],
+    "context_strategies": [
+     "cross_context"
+    ]
+   },
+   "memory": {
+    "probes": [
+     {
+      "step": 1,
+      "peak_allocated_gib": 39.234,
+      "peak_reserved_gib": 39.658,
+      "min_device_free_gib": 4.22,
+      "device_total_gib": 44.394,
+      "phases": [
+       {
+        "after": "forward_loss",
+        "micro": 0,
+        "allocated_gib": 16.491,
+        "peak_allocated_gib": 19.894,
+        "reserved_gib": 21.148,
+        "peak_reserved_gib": 21.148,
+        "device_free_gib": 22.74,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 0,
+        "allocated_gib": 21.25,
+        "peak_allocated_gib": 22.834,
+        "reserved_gib": 23.547,
+        "peak_reserved_gib": 23.547,
+        "device_free_gib": 20.331,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "forward_loss",
+        "micro": 1,
+        "allocated_gib": 22.552,
+        "peak_allocated_gib": 25.931,
+        "reserved_gib": 27.445,
+        "peak_reserved_gib": 27.445,
+        "device_free_gib": 16.433,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 1,
+        "allocated_gib": 21.25,
+        "peak_allocated_gib": 25.931,
+        "reserved_gib": 28.609,
+        "peak_reserved_gib": 28.609,
+        "device_free_gib": 15.269,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "clip",
+        "micro": null,
+        "allocated_gib": 21.094,
+        "peak_allocated_gib": 25.931,
+        "reserved_gib": 28.609,
+        "peak_reserved_gib": 28.609,
+        "device_free_gib": 15.269,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "optimizer_step",
+        "micro": null,
+        "allocated_gib": 33.171,
+        "peak_allocated_gib": 39.234,
+        "reserved_gib": 39.658,
+        "peak_reserved_gib": 39.658,
+        "device_free_gib": 4.22,
+        "device_total_gib": 44.394
+       }
+      ]
+     },
+     {
+      "step": 2,
+      "peak_allocated_gib": 39.234,
+      "peak_reserved_gib": 40.477,
+      "min_device_free_gib": 3.402,
+      "device_total_gib": 44.394,
+      "phases": [
+       {
+        "after": "forward_loss",
+        "micro": 0,
+        "allocated_gib": 28.576,
+        "peak_allocated_gib": 39.234,
+        "reserved_gib": 40.383,
+        "peak_reserved_gib": 40.383,
+        "device_free_gib": 3.495,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 0,
+        "allocated_gib": 33.363,
+        "peak_allocated_gib": 39.234,
+        "reserved_gib": 40.383,
+        "peak_reserved_gib": 40.383,
+        "device_free_gib": 3.495,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "forward_loss",
+        "micro": 1,
+        "allocated_gib": 34.656,
+        "peak_allocated_gib": 39.234,
+        "reserved_gib": 40.383,
+        "peak_reserved_gib": 40.383,
+        "device_free_gib": 3.495,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 1,
+        "allocated_gib": 33.363,
+        "peak_allocated_gib": 39.234,
+        "reserved_gib": 40.383,
+        "peak_reserved_gib": 40.383,
+        "device_free_gib": 3.495,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "clip",
+        "micro": null,
+        "allocated_gib": 33.207,
+        "peak_allocated_gib": 39.234,
+        "reserved_gib": 40.383,
+        "peak_reserved_gib": 40.383,
+        "device_free_gib": 3.495,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "optimizer_step",
+        "micro": null,
+        "allocated_gib": 33.207,
+        "peak_allocated_gib": 39.234,
+        "reserved_gib": 40.477,
+        "peak_reserved_gib": 40.477,
+        "device_free_gib": 3.402,
+        "device_total_gib": 44.394
+       }
+      ]
+     },
+     {
+      "step": 3,
+      "peak_allocated_gib": 39.234,
+      "peak_reserved_gib": 40.477,
+      "min_device_free_gib": 3.402,
+      "device_total_gib": 44.394,
+      "phases": [
+       {
+        "after": "forward_loss",
+        "micro": 0,
+        "allocated_gib": 28.573,
+        "peak_allocated_gib": 39.234,
+        "reserved_gib": 40.477,
+        "peak_reserved_gib": 40.477,
+        "device_free_gib": 3.402,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 0,
+        "allocated_gib": 33.363,
+        "peak_allocated_gib": 39.234,
+        "reserved_gib": 40.477,
+        "peak_reserved_gib": 40.477,
+        "device_free_gib": 3.402,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "forward_loss",
+        "micro": 1,
+        "allocated_gib": 34.627,
+        "peak_allocated_gib": 39.234,
+        "reserved_gib": 40.477,
+        "peak_reserved_gib": 40.477,
+        "device_free_gib": 3.402,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 1,
+        "allocated_gib": 33.363,
+        "peak_allocated_gib": 39.234,
+        "reserved_gib": 40.477,
+        "peak_reserved_gib": 40.477,
+        "device_free_gib": 3.402,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "clip",
+        "micro": null,
+        "allocated_gib": 33.207,
+        "peak_allocated_gib": 39.234,
+        "reserved_gib": 40.477,
+        "peak_reserved_gib": 40.477,
+        "device_free_gib": 3.402,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "optimizer_step",
+        "micro": null,
+        "allocated_gib": 33.207,
+        "peak_allocated_gib": 39.234,
+        "reserved_gib": 40.477,
+        "peak_reserved_gib": 40.477,
+        "device_free_gib": 3.402,
+        "device_total_gib": 44.394
+       }
+      ]
+     },
+     {
+      "step": 4,
+      "peak_allocated_gib": 39.234,
+      "peak_reserved_gib": 40.477,
+      "min_device_free_gib": 3.402,
+      "device_total_gib": 44.394,
+      "phases": [
+       {
+        "after": "forward_loss",
+        "micro": 0,
+        "allocated_gib": 28.578,
+        "peak_allocated_gib": 39.234,
+        "reserved_gib": 40.477,
+        "peak_reserved_gib": 40.477,
+        "device_free_gib": 3.402,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 0,
+        "allocated_gib": 33.363,
+        "peak_allocated_gib": 39.234,
+        "reserved_gib": 40.477,
+        "peak_reserved_gib": 40.477,
+        "device_free_gib": 3.402,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "forward_loss",
+        "micro": 1,
+        "allocated_gib": 34.642,
+        "peak_allocated_gib": 39.234,
+        "reserved_gib": 40.477,
+        "peak_reserved_gib": 40.477,
+        "device_free_gib": 3.402,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 1,
+        "allocated_gib": 33.363,
+        "peak_allocated_gib": 39.234,
+        "reserved_gib": 40.477,
+        "peak_reserved_gib": 40.477,
+        "device_free_gib": 3.402,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "clip",
+        "micro": null,
+        "allocated_gib": 33.207,
+        "peak_allocated_gib": 39.234,
+        "reserved_gib": 40.477,
+        "peak_reserved_gib": 40.477,
+        "device_free_gib": 3.402,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "optimizer_step",
+        "micro": null,
+        "allocated_gib": 33.207,
+        "peak_allocated_gib": 39.234,
+        "reserved_gib": 40.477,
+        "peak_reserved_gib": 40.477,
+        "device_free_gib": 3.402,
+        "device_total_gib": 44.394
+       }
+      ]
+     }
+    ],
+    "oom": [],
+    "oom_phase": null
+   },
+   "completion_record": "run_completion.json",
+   "final_model_safetensors_sha256": "e8b05426a82b8dd555de95fc29d3459e22b84e85340c5165d02b1673d179933c",
+   "removals_before_final": {
+    "freed": [],
+    "freed_bytes": 0,
+    "pending": [],
+    "utc": "2026-12-05T11:03:36Z"
+   },
+   "final_relay": {
+    "relay": "AlphaAvatar/aadistill-artifacts",
+    "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260726/final/e8b05426a82b8dd5",
+    "verified": true
+   },
+   "evaluations": {
+    "H-T": {
+     "at_start": {
+      "complete": false,
+      "problems": {
+       "coverage": [
+        "fluid_reasoning_720__dev_v1: no generations",
+        "stage3_capability_846__math_verified: no generations",
+        "stage3_capability_846__gsm8k: no generations",
+        "stage3_capability_846__multihop: no generations",
+        "stage3_capability_846__rag: no generations",
+        "stage3_capability_846__answerability_paired: no generations",
+        "stage3_capability_846__safety_paired: no generations",
+        "stage3_capability_846__knowledge: no generations",
+        "stage3_capability_846__eval_behavior_v0: no generations",
+        "stage3_legacy_150__items: no generations"
+       ],
+       "formal_report": [
+        "not scorable: units without generations"
+       ]
+      }
+     },
+     "binding": {
+      "target": "depth_margin_real_s20260726",
+      "arm": "depth_margin_real",
+      "seed": 20260726,
+      "unit": "depth_margin_real-s20260726",
+      "mode": "H-T",
+      "protocol_sha256": "2db89a2590b7f27434613656b0a39c1f3563098afbd9ac97454adbefab1744b0",
+      "weights_sha256": {
+       "model.safetensors": "e8b05426a82b8dd555de95fc29d3459e22b84e85340c5165d02b1673d179933c"
+      }
+     },
+     "repairs": [
+      []
+     ],
+     "runs": [
+      {
+       "generation": "dms_train_20261204_214016-depth_margin_real_s20260726-H-T-g1",
+       "fluid": {
+        "status": "complete",
+        "runs": 1
+       },
+       "capability": {
+        "withheld": [],
+        "units": [
+         "stage3_capability_846__answerability_paired",
+         "stage3_capability_846__eval_behavior_v0",
+         "stage3_capability_846__gsm8k",
+         "stage3_capability_846__knowledge",
+         "stage3_capability_846__math_verified",
+         "stage3_capability_846__multihop",
+         "stage3_capability_846__rag",
+         "stage3_capability_846__safety_paired",
+         "stage3_legacy_150__items"
+        ],
+        "missing_at_start": [
+         "stage3_capability_846__answerability_paired",
+         "stage3_capability_846__eval_behavior_v0",
+         "stage3_capability_846__gsm8k",
+         "stage3_capability_846__knowledge",
+         "stage3_capability_846__math_verified",
+         "stage3_capability_846__multihop",
+         "stage3_capability_846__rag",
+         "stage3_capability_846__safety_paired",
+         "stage3_legacy_150__items"
+        ],
+        "sealed_samples_taken": {},
+        "status": "complete",
+        "seconds": 660.3,
+        "attempt": "dms_train_20261204_214016-depth_margin_real_s20260726-H-T-g1"
+       }
+      }
+     ],
+     "status": "complete",
+     "generated": true,
+     "eval_seconds": 2126.8
+    },
+    "H-N": {
+     "at_start": {
+      "complete": false,
+      "problems": {
+       "coverage": [
+        "fluid_reasoning_720__dev_v1: no generations",
+        "stage3_capability_846__math_verified: no generations",
+        "stage3_capability_846__gsm8k: no generations",
+        "stage3_capability_846__multihop: no generations",
+        "stage3_capability_846__rag: no generations",
+        "stage3_capability_846__answerability_paired: no generations",
+        "stage3_capability_846__safety_paired: no generations",
+        "stage3_capability_846__knowledge: no generations",
+        "stage3_capability_846__eval_behavior_v0: no generations",
+        "stage3_legacy_150__items: no generations"
+       ],
+       "formal_report": [
+        "not scorable: units without generations"
+       ]
+      }
+     },
+     "binding": {
+      "target": "depth_margin_real_s20260726",
+      "arm": "depth_margin_real",
+      "seed": 20260726,
+      "unit": "depth_margin_real-s20260726",
+      "mode": "H-N",
+      "protocol_sha256": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6",
+      "weights_sha256": {
+       "model.safetensors": "e8b05426a82b8dd555de95fc29d3459e22b84e85340c5165d02b1673d179933c"
+      }
+     },
+     "repairs": [
+      []
+     ],
+     "runs": [
+      {
+       "generation": "dms_train_20261204_214016-depth_margin_real_s20260726-H-N-g1",
+       "fluid": {
+        "status": "complete",
+        "runs": 1
+       },
+       "capability": {
+        "withheld": [],
+        "units": [
+         "stage3_capability_846__answerability_paired",
+         "stage3_capability_846__eval_behavior_v0",
+         "stage3_capability_846__gsm8k",
+         "stage3_capability_846__knowledge",
+         "stage3_capability_846__math_verified",
+         "stage3_capability_846__multihop",
+         "stage3_capability_846__rag",
+         "stage3_capability_846__safety_paired",
+         "stage3_legacy_150__items"
+        ],
+        "missing_at_start": [
+         "stage3_capability_846__answerability_paired",
+         "stage3_capability_846__eval_behavior_v0",
+         "stage3_capability_846__gsm8k",
+         "stage3_capability_846__knowledge",
+         "stage3_capability_846__math_verified",
+         "stage3_capability_846__multihop",
+         "stage3_capability_846__rag",
+         "stage3_capability_846__safety_paired",
+         "stage3_legacy_150__items"
+        ],
+        "sealed_samples_taken": {},
+        "status": "complete",
+        "seconds": 180.1,
+        "attempt": "dms_train_20261204_214016-depth_margin_real_s20260726-H-N-g1"
+       }
+      }
+     ],
+     "status": "complete",
+     "generated": true,
+     "eval_seconds": 439.6
+    }
+   }
+  }
+ },
+ "vllm_plugin_on_pythonpath": false,
+ "authorization": "stage1.depth_margin_selection.dms_train_20261204_214016",
+ "authorized_plan": {
+  "problems": [],
+  "plan": "/workspace/aad/logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_real.json",
+  "arm": "depth_margin_real"
+ },
+ "plan": "/workspace/aad/logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_real.json",
+ "plan_sha256": "716f05ad8d58e0ded1cbee8bc2fbd94a0d010b35f0b07da1dbc44e3f7454fbec",
+ "arm": "depth_margin_real",
+ "prefix_root": "durable/stage1_depth_margin_selection",
+ "durability": {
+  "listing_attempts": 5,
+  "listing_wait_seconds": 60,
+  "listing_timeout_seconds": 600,
+  "handoff_attempts": 4,
+  "handoff_wait_seconds": 120,
+  "upload_floor_bytes_per_second": 120000000.0,
+  "download_floor_bytes_per_second": 2600000.0,
+  "transfer_margin": 1.25,
+  "closeout_reserve_seconds": 1800,
+  "memory_probe_steps": 4,
+  "basis": "TPI1's 20 save points and finals: uploads 121-161 MB/s; verifying downloads 128-386 MB/s, with an episode of 2.6-4.6 MB/s on the private-repo download path (2026-11-17/18). A 2B save point is 20.9-22.6 GB, so a floor-rate verify takes up to 2.4 h: copies get their time from their bytes, and a session stops training early enough to secure its last save point and the final before its hard deadline",
+  "rules": [
+   "an unreadable relay listing is retried and never read as empty: a unit goes back to step 0 only when a listing that WAS read holds no save point (train_driver.restore_savepoint)",
+   "weights uploaded and verified are never sent again: only their record's publication (the handoff) is retried (SavepointMirror.mirror_once, hand_off_with_retries)",
+   "a save point is retired only after the next one hands off; save points only after the final hands off"
+  ]
+ },
+ "recurrent": false,
+ "tokenizer": {
+  "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+  "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+  "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+  "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+ },
+ "completion": {
+  "schema": "aadistill.stage1.single_operator_budget.phase2_session_completion/v1",
+  "arm": "depth_margin_real",
+  "complete": true,
+  "finals": {
+   "depth_margin_real-s20260726": {
+    "problems": [],
+    "model_safetensors_sha256": "e8b05426a82b8dd555de95fc29d3459e22b84e85340c5165d02b1673d179933c"
+   }
+  },
+  "sets": {
+   "depth_margin_real_s20260726/H-T": {
+    "complete": true,
+    "problems": {},
+    "binding": {
+     "target": "depth_margin_real_s20260726",
+     "arm": "depth_margin_real",
+     "seed": 20260726,
+     "unit": "depth_margin_real-s20260726",
+     "mode": "H-T",
+     "protocol_sha256": "2db89a2590b7f27434613656b0a39c1f3563098afbd9ac97454adbefab1744b0",
+     "weights_sha256": {
+      "model.safetensors": "e8b05426a82b8dd555de95fc29d3459e22b84e85340c5165d02b1673d179933c"
+     }
+    },
+    "protocol_digest": "030ba2acc585c3a02e09c843e148a13dce09452f47160edc8e921d0344721fa2"
+   },
+   "depth_margin_real_s20260726/H-N": {
+    "complete": true,
+    "problems": {},
+    "binding": {
+     "target": "depth_margin_real_s20260726",
+     "arm": "depth_margin_real",
+     "seed": 20260726,
+     "unit": "depth_margin_real-s20260726",
+     "mode": "H-N",
+     "protocol_sha256": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6",
+     "weights_sha256": {
+      "model.safetensors": "e8b05426a82b8dd555de95fc29d3459e22b84e85340c5165d02b1673d179933c"
+     }
+    },
+    "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f"
+   }
+  },
+  "modes": [],
+  "n_sets": 2,
+  "n_complete": 2
+ },
+ "finished_utc": "2026-12-05T11:47:55Z",
+ "terminal": "ALL_DONE"
+}
