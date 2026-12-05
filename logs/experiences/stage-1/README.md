@@ -22,3 +22,4 @@ template: [`../README.md`](../README.md).
 | lesson | date | status |
 | --- | --- | --- |
 | [A closeout takes the run's kind from the command line](records/closeout-takes-the-kind-from-the-command-line.md) | 2026-12-04 | open |
+| [A relocation back to a tombstoned path withdraws the old tombstone](records/a-relocation-back-to-a-tombstoned-path.md) | 2026-12-05 | repaired in the record; tool open |

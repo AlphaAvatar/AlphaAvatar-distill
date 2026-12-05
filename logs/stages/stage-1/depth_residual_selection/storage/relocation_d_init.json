@@ -1,0 +1,83 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.relocation/v1",
+ "decision": "maintainer brief 2026-12-04 (third round of depth_residual_selection, review of d1ce6c28): 「为补足训练期间的 relay 峰值空间，批准在 DMS 全部完成并收尾后，迁移 D 的旧初始化，即 model.safetensors 哈希以 76c8ca19… 开头的 SOB1 depth-only 初始化……这是迁移并保留权重，不退役 D 初始化这个逻辑产物。」",
+ "procedure": "download -> full manifest and hashes -> location and retention registered -> migration record and tombstone -> relay copy deleted -> re-checked",
+ "objects": {
+  "d_init": {
+   "name": "D's init (SOB1 depth_only training-pre init; bf16, 16 teacher blocks)",
+   "sealed": "logs/stages/stage-1/single_operator_budget/runs/sob1_phase1_20261119_194259/evidence/depth_only/init_record.json",
+   "prefix": "durable/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6",
+   "files_sha256": {
+    "init/model.safetensors": "76c8ca19f0d9a7df3669b80b9c80788d206a73d4ef8ffbc3150099a726336222",
+    "init/config.json": "191c51bba334acefae547b6f563f8229f6ca6b55ece3ff6d89b5e22807d9f019"
+   },
+   "bytes": {
+    "init/model.safetensors": 4007724000,
+    "init/config.json": 1154
+   },
+   "dest": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6",
+   "retention": "logs/stages/stage-1/single_operator_budget/storage/init_depth_only.json",
+   "fetched": {
+    "utc": "2026-12-05T12:23:30Z",
+    "seconds": 299.6,
+    "relay_check_before": {
+     "paths": 2,
+     "present": 2,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-05T12:18:30Z"
+    },
+    "readable": {
+     "sha256_match": true,
+     "n_tensors": 178,
+     "n_elements": 2003851776,
+     "dtypes": [
+      "BF16"
+     ],
+     "probe_tensor": "model.layers.0.self_attn.k_norm.weight",
+     "probe_finite": true,
+     "config": {
+      "model_type": "qwen3",
+      "num_hidden_layers": 16,
+      "hidden_size": 2560,
+      "torch_dtype": null
+     },
+     "utc": "2026-12-05T12:23:30Z",
+     "ok": true
+    }
+   },
+   "tombstone": {
+    "id": "relay_drs_d_init_76c8ca19f0d9a7df",
+    "written_utc": "2026-12-05T12:23:43Z"
+   },
+   "removal": {
+    "relay_check_before": {
+     "paths": 2,
+     "present": 2,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-05T12:23:44Z"
+    },
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6/init/config.json",
+      "durable/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6/init/model.safetensors"
+     ],
+     "lfs_objects_deleted": 1,
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 4007724000,
+     "verified_absent": true,
+     "error": null
+    },
+    "recheck": {
+     "relay_paths_present_after": 0,
+     "local_sha256_match": true,
+     "utc": "2026-12-05T12:24:04Z"
+    }
+   }
+  }
+ },
+ "updated_utc": "2026-12-05T12:24:04Z"
+}

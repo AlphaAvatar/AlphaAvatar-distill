@@ -87,3 +87,28 @@ experiment).
   issue is reported and waits.
 - Nothing is issued now: depth_margin_selection's gradient arm is still training. The grant files are written when
   the conditions hold.
+
+## 2026-12-05 — Issue conditions met; drs_select and drs_train granted
+
+- depth_margin_selection is closed out: both arms COMPLETE, `dms_select` and `dms_train` CLOSED with their remainders
+  void (`depth_margin_selection/budget/decisions.md`, 2026-12-05).
+- The review branch was merged by merge commit c63ad1f4 (no rebase, no force push, main untouched). Each conflict was
+  in a generated index; this branch's side was kept and the indexes regenerated.
+- Storage, in the brief's order:
+  1. `uv cache clean` (uv 0.11.11) removed 144,365 files (nominal 11.2 GiB) but freed 2.7 GiB (3,537 -> 6,295 MB):
+     most cache files were hard links shared with the virtual environments, which still import.
+  2. The relocation then read 6.99 GiB free, short by 0.24 GiB of the 3.5 GiB margin after the 3.73 GiB init. The
+     agent's own scratch copies of already-uploaded session bundles (0.48 GiB, no record or protected object) were
+     removed, which left 7.45 GiB.
+  3. D's old init (`76c8ca19…`, prefix `durable/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6`)
+     was fetched and re-hashed per file against its record, then registered
+     (`single_operator_budget/storage/init_depth_only.json`).
+  4. Only then was the relay copy removed (12:24:04Z), with a tombstone; both ends were re-checked.
+  - This is a relocation: the logical product is kept and its identity is unchanged.
+  - 3.72 GiB were free afterwards.
+- Live ledger (12:20Z, `plans/funding_ledger.json`): project remaining $71.7266, no other open grant holding headroom,
+  free $71.73 >= $51.11 authorized capacity and reserves; provider balance $121.94; no pod or volume.
+- Grants written from the re-read proposals (`budget/approvals/drs_{select,train}_grant.json`, granted at c63ad1f4):
+  `drs_select` $2.99 / $4.49 / $1.00 and `drs_train` $33.05 / $44.62 / $1.00. No cap raise, top-up, storage
+  purchase or closed remainder.
+- Next: `drs_select` (dry run, issue, session commit, launch), then the reuse check, then `drs_train` unless reused.

@@ -2,16 +2,14 @@
  "schema": "aadistill.stage1.depth_residual_selection.proposal_formal/v2",
  "status": "PROPOSED at $0",
  "position": {
-  "fetched_utc": "2026-12-04T11:54:23+00:00",
-  "provider_billed_usd": 1212.5189,
-  "committed_usd": 1214.0697,
+  "fetched_utc": "2026-12-05T12:25:21+00:00",
+  "provider_billed_usd": 1237.6447,
+  "committed_usd": 1238.2734,
   "project_cap_usd": 1310.0,
-  "project_remaining_usd": 95.9303,
-  "balance_usd": 146.37323257,
-  "spend_per_hour": 1.107,
-  "expected_pods": [
-   "b7fux6gg12f6tj"
-  ]
+  "project_remaining_usd": 71.7266,
+  "balance_usd": 121.9396135757,
+  "spend_per_hour": 0.0,
+  "expected_pods": []
  },
  "kinds": {
   "drs_select": {
@@ -141,28 +139,28 @@
   }
  },
  "funding": {
-  "project_remaining_usd": 95.9303,
-  "held_by_depth_margin_selection_usd": 92.3184,
+  "project_remaining_usd": 71.7266,
+  "held_by_depth_margin_selection_usd": 0.0,
   "held_by_other_open_grants_usd": 0.0,
   "now": {
-   "free_usd": 3.61,
+   "free_usd": 71.73,
    "need_usd": 51.11,
-   "gap_usd": 47.5,
-   "fits": false
+   "gap_usd": 0.0,
+   "fits": true
   },
   "now_before_the_b_e_closure_was_recorded": {
-   "free_usd": 0.61,
+   "free_usd": 68.73,
    "need_usd": 51.11,
-   "gap_usd": 50.5,
-   "fits": false
+   "gap_usd": 0.0,
+   "fits": true
   },
   "after_depth_margin_selection": {
-   "free_usd": 73.43,
+   "free_usd": 71.73,
    "need_usd": 51.11,
    "gap_usd": 0.0,
    "fits": true,
-   "project_remaining_usd": 73.4303,
-   "assumes": "its remaining sessions bill $22.50 and both its grants close (their remainders void, nothing carried over)"
+   "project_remaining_usd": 71.7266,
+   "assumes": "its remaining sessions bill $0.00 and both its grants close (their remainders void, nothing carried over)"
   },
   "rule": "free = project remaining - every open grant's unspent ceiling and reserve; a closed grant's remainder is void: closing it frees headroom that was never spent, it is not income, and nothing of it is transferred"
  },

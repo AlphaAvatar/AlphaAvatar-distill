@@ -1,0 +1,76 @@
+{
+ "schema": "aadistill.stage1.single_operator_budget.local/v1",
+ "store": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget",
+ "products": {
+  "depth_only/init": {
+   "kept_on": "dev_box",
+   "path": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6",
+   "files_sha256": {
+    "init/model.safetensors": "76c8ca19f0d9a7df3669b80b9c80788d206a73d4ef8ffbc3150099a726336222",
+    "init/config.json": "191c51bba334acefae547b6f563f8229f6ca6b55ece3ff6d89b5e22807d9f019"
+   },
+   "files_on_disk_sha256": {
+    "init/model.safetensors": "76c8ca19f0d9a7df3669b80b9c80788d206a73d4ef8ffbc3150099a726336222",
+    "init/config.json": "191c51bba334acefae547b6f563f8229f6ca6b55ece3ff6d89b5e22807d9f019"
+   },
+   "verified": true,
+   "relay": "AlphaAvatar/aadistill-artifacts",
+   "prefix": "durable/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6",
+   "producer_run": "sob1_phase1_20261119_194259",
+   "fetched": {
+    "from": "AlphaAvatar/aadistill-artifacts:durable/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6",
+    "files": {
+     "init/config.json": "present",
+     "init/model.safetensors": "downloaded"
+    },
+    "utc": "2026-12-05T12:23:26Z",
+    "seconds": 299.6,
+    "free_bytes_before": 8002371584,
+    "fetched_bytes": 4007724000
+   },
+   "readable": {
+    "sha256_match": true,
+    "n_tensors": 178,
+    "n_elements": 2003851776,
+    "dtypes": [
+     "BF16"
+    ],
+    "probe_tensor": "model.layers.0.self_attn.k_norm.weight",
+    "probe_finite": true,
+    "config": {
+     "model_type": "qwen3",
+     "num_hidden_layers": 16,
+     "hidden_size": 2560,
+     "torch_dtype": null
+    },
+    "utc": "2026-12-05T12:23:30Z",
+    "ok": true
+   },
+   "relocated": {
+    "from": "relay",
+    "decision": "maintainer brief 2026-12-04 (third round of depth_residual_selection, review of d1ce6c28): \u300c\u4e3a\u8865\u8db3\u8bad\u7ec3\u671f\u95f4\u7684 relay \u5cf0\u503c\u7a7a\u95f4\uff0c\u6279\u51c6\u5728 DMS \u5168\u90e8\u5b8c\u6210\u5e76\u6536\u5c3e\u540e\uff0c\u8fc1\u79fb D \u7684\u65e7\u521d\u59cb\u5316\uff0c\u5373 model.safetensors \u54c8\u5e0c\u4ee5 76c8ca19\u2026 \u5f00\u5934\u7684 SOB1 depth-only \u521d\u59cb\u5316\u2026\u2026\u8fd9\u662f\u8fc1\u79fb\u5e76\u4fdd\u7559\u6743\u91cd\uff0c\u4e0d\u9000\u5f79 D \u521d\u59cb\u5316\u8fd9\u4e2a\u903b\u8f91\u4ea7\u7269\u3002\u300d",
+    "relay_check_before": {
+     "paths": 2,
+     "present": 2,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-05T12:18:30Z"
+    },
+    "utc": "2026-12-05T12:23:30Z",
+    "relay_copy": {
+     "retired": true,
+     "tombstone": "relay_drs_d_init_76c8ca19f0d9a7df",
+     "freed_bytes": 4007724000,
+     "utc": "2026-12-05T12:24:04Z"
+    }
+   },
+   "checked": "every file of the sealed manifest re-hashed on the dev box's disk; the safetensors header and one tensor read back; the config parsed"
+  }
+ },
+ "status": "COMPLETE",
+ "expected_products": [
+  "depth_only/init"
+ ],
+ "last_run": "sob1_phase1_20261119_194259",
+ "checked_utc": "2026-12-05T12:24:04Z"
+}

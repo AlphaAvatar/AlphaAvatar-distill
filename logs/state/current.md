@@ -16,10 +16,11 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 - Grants: dms_generate, dms_resample, dms_select and dms_train all CLOSED (remainders void); experiment total $44.6419; committed $1,238.2734 of $1,310 at 12:05Z.
 - Weights: both finals on the dev box (`storage/finals_<arm>.json`, relay copies retired); both inits still on the relay (3.73 GiB each), kept until the maintainer decides (REPORT.md section 7).
 
-**DEPTH RESIDUAL SELECTION (STAGE 1, `depth_residual_selection`): APPROVED 2026-12-04 -- FORMAL EXECUTION WAITS FOR DEPTH_MARGIN_SELECTION'S CLOSEOUT; NOTHING GRANTED OR RUN YET ($0).**
-- Approved: the metric and stop rules as registered; `drs_select` $2.99 / $4.49 / $1.00, `drs_train` $33.05 / $44.62 / $1.00 ($51.11); the final on the relay; D's old init (76c8ca19...) relocated to the dev box after `uv cache clean` and a measured free-space check.
-- Round 3 repairs done on `research/depth-residual-selection-prep`: compute conditions in the search identity; the reuse record (`reuse.record`) and `analysis.run(reuse=...)`.
-- Order after DMS: merge the review branch into research/reasoning-inheritance (no force push), regenerate indexes; uv cache clean, measure; relocate D's init; live ledger; write the two grants; drs_select; reuse check; drs_train if not reused; analysis; closeout.
+**DEPTH RESIDUAL SELECTION (STAGE 1, `depth_residual_selection`): GRANTED 2026-12-05 -- drs_select NEXT; NOTHING BILLING YET.**
+- Approved metric and stop rules as registered; review branch merged (c63ad1f4) after depth_margin_selection's closeout.
+- Storage done: uv cache clean freed 2.7 GiB (nominal 11.2); D's old init `76c8ca19…` relocated to the dev box and verified (`single_operator_budget/storage/init_depth_only.json`), relay copy removed; 3.72 GiB free afterwards.
+- Grants: `drs_select` $2.99 / $4.49 / $1.00, `drs_train` $33.05 / $44.62 / $1.00 (ledger 12:20Z: $71.73 free, balance $121.94). Decisions: `logs/stages/stage-1/depth_residual_selection/budget/decisions.md`.
+- Order: drs_select; reuse check; drs_train if not reused; the three comparisons with D, gradient and real margin; closeout.
 
 **P1 (DEPTH REASONING IMPORTANCE, STAGE 1, `depth_reasoning_importance`): MEASUREMENT COMPLETE 2026-12-02, WAITING FOR REVIEW -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/depth_reasoning_importance/REPORT.md`; design `configs/stages/stage-1/depth_reasoning_importance/design.json` (amendment 1: complete-turn readout, before any importance measurement); results `logs/stages/stage-1/depth_reasoning_importance/results/p1_measurement.json`.

@@ -1,0 +1,80 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "DRS",
+ "status": "granted",
+ "kind": "drs_select",
+ "recorded_utc": "2026-12-05",
+ "design_sha256": "7252eaa40bc7b7dd4de8c8a6eacc0142cf66fa1330327d0e02f32792a297fdab",
+ "scope": "depth_residual_selection, session kind drs_select only",
+ "ceiling_usd": 4.49,
+ "per_session_hard_cap_usd": 2.99,
+ "teardown_reserve_usd": 1.0,
+ "kinds": {
+  "drs_select": {
+   "driver_minutes": 100.1,
+   "expected_usd": 1.36,
+   "per_session_hard_cap_usd": 2.99
+  }
+ },
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 1,
+ "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, container disk, no network volume",
+ "usd_per_hour_all_in": 1.1105,
+ "project_cumulative_cap_usd": 1310.0,
+ "position_at_proposal": {
+  "fetched_utc": "2026-12-05T12:25:21+00:00",
+  "provider_billed_usd": 1237.6447,
+  "committed_usd": 1238.2734,
+  "project_cap_usd": 1310.0,
+  "project_remaining_usd": 71.7266,
+  "balance_usd": 121.9396135757,
+  "spend_per_hour": 0.0,
+  "expected_pods": []
+ },
+ "terms": {
+  "what": "the residual search 36 -> 16 and its init on the relay (with the preflight and the margin diagnostic)",
+  "search": {
+   "block_forwards_per_sequence": 1040,
+   "candidates_scored": 530,
+   "forward_minutes": 22.5,
+   "overhead_minutes_assumed": 3.5,
+   "expected_minutes": 26.0,
+   "bound_minutes": 39.0
+  },
+  "minutes_expected": {
+   "data_and_preflight": 2.0,
+   "search": 26.0,
+   "init_build": 1.0,
+   "init_put_and_handoff": 1.2,
+   "margin_diagnostic_two_passes": 2.6
+  },
+  "driver_minutes_expected": 32.8,
+  "driver_minutes": 100.1,
+  "expected_usd": 1.36,
+  "hard_cap": {
+   "driver_minutes": 100.1,
+   "billable_minutes": 158.36,
+   "usd": 2.99
+  },
+  "per_session_hard_cap_usd": 2.99,
+  "bound_rule": "8 min load + 1.15 x 1.5 x the search + one init put at the 2.6 MB/s floor x 1.25 + twice the margin passes + 10 min"
+ },
+ "money_rules": {
+  "own_envelope": "its own grant; no closed grant's remainder funds anything here",
+  "cumulative": "every attempt of the kind inside the one ceiling (x1.5 the per-session cap): a takeover resumes from secured work",
+  "balance": "the provider balance covers the hard cap plus the reserve at issue and launch",
+  "teardown_reserve": "$1.00 per kind, held outside the ceiling, never issued"
+ },
+ "decision": "Maintainer brief 2026-12-04 (round 3, review of d1ce6c28): \u6279\u51c6\u4ee5\u4e0b\u989d\u5ea6\uff0c\u4f7f\u7528\u6b8b\u5dee\u7ec4\u81ea\u5df1\u7684 grant\uff1b\u7d2f\u8ba1\u8fd0\u884c\u989d\u5ea6 $49.11\uff0c\u52a0\u4e24\u4efd\u6536\u5c3e\u9884\u7559\uff0c\u5b8c\u6574\u6388\u6743\u5bb9\u91cf\u4e3a $51.11\u3002\u5931\u8d25\u5c1d\u8bd5\u3001\u63a5\u7ba1\u3001\u8bad\u7ec3\u548c\u8bc4\u4f30\u7b49\u8d39\u7528\u5747\u6309\u6240\u5c5e\u7c7b\u578b\u8ba1\u5165\uff0c\u4e0d\u53e6\u5f00\u9690\u542b\u989d\u5ea6\u3002\u7b7e\u53d1\u53ca\u542f\u52a8\u6761\u4ef6\uff1aDMS \u4e24\u7ec4\u5df2\u6309\u539f\u6388\u6743\u5b8c\u6210\u76f8\u5e94\u6536\u5c3e\uff0c\u76f8\u5173\u5269\u4f59\u989d\u5ea6\u6309\u89c4\u5219\u5173\u95ed\u3001\u4f5c\u5e9f\uff1b\u91cd\u65b0\u8bfb\u53d6\u5b9e\u9645\u8d26\u672c\uff0c\u5305\u62ec\u5e94\u8ba1\u672a\u5165\u8d26\u8d39\u7528\u548c\u5176\u4ed6\u4ecd\u6709\u6548\u6388\u6743\u7684\u5360\u7528\uff1b\u5f53\u524d\u9879\u76ee\u4e0a\u9650\u548c\u8d26\u6237\u4f59\u989d\u8db3\u4ee5\u8986\u76d6\u62df\u7b7e\u53d1\u989d\u5ea6\uff1b\u5b58\u50a8\u8fc1\u79fb\u5b8c\u6210\uff0c\u542f\u52a8\u68c0\u67e5\u6309\u5b9e\u65f6\u5bb9\u91cf\u901a\u8fc7\uff1b\u6b63\u5f0f\u6267\u884c\u7ed1\u5b9a\u6700\u7ec8\u5b9e\u9645\u91c7\u7528\u7684\u4ee3\u7801\u3001\u8bbe\u8ba1\u53ca\u6570\u636e\u8eab\u4efd\u3002\u672c\u6b21\u4e0d\u63d0\u9ad8\u9879\u76ee\u4e0a\u9650\uff0c\u4e0d\u5145\u503c\uff0c\u4e0d\u8d2d\u4e70\u5b58\u50a8\uff0c\u4e5f\u4e0d\u590d\u7528\u5df2\u5173\u95ed\u6388\u6743\u7684\u4f59\u989d\u3002\u7ee7\u7eed\u6cbf\u7528\u5df2\u767b\u8bb0\u7684 L40S \u6267\u884c\u65b9\u6848\uff0c\u4e0d\u53e6\u5f00\u4ed8\u8d39 canary\u3002 drs_select\uff1a\u9009\u5c42\u53ca\u521d\u59cb\u5316\uff0c\u5355\u6b21\u786c\u4e0a\u9650 $2.99\uff0c\u5168\u90e8\u5c1d\u8bd5\u7d2f\u8ba1\u4e0a\u9650 $4.49\uff0c\u5355\u72ec\u6536\u5c3e\u9884\u7559 $1.00\u3002",
+ "granted_by": "maintainer",
+ "authorizes": "DRS's phase only (scope): its session kinds ['drs_select'], inside ceiling_usd cumulatively, per_session_hard_cap_usd per session and the project cap; one-use artifacts from `issue`; no other study and no follow-up",
+ "granted_utc": "2026-12-05",
+ "proposal": {
+  "path": "logs/stages/stage-1/depth_residual_selection/plans/proposal_drs_select.json",
+  "sha256": "9ecfa1fac64ba5ef3d7c1d8124956b244bcd3d3c36185aee625cf362091a8600"
+ },
+ "study_identity_sha256": "cd396a6e0b2a27f564d6fa414e7c81196d6f551119db3d846f84bb002769445c",
+ "granted_at_commit": "c63ad1f491dc291fd3f3a6dbaa29121725fbd0f0"
+}

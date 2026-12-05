@@ -48,16 +48,17 @@
  "note": "A tombstone is the precondition for deletion. Every entry carries the hash, the reason, whether reconstruction is possible, the recipe and its cost, and where the frozen results live. A scientific conclusion must never depend on a file still happening to exist at some path.",
  "totals": {
   "_owner": "the active-tombstone accounting. Derive counts and bytes from here, not by summing the list and hoping the caller remembered to skip withdrawals.",
-  "tombstones_total": 176,
+  "tombstones_total": 177,
   "active": 174,
-  "active_retired_bytes": 796052198570,
+  "active_retired_bytes": 796052199724,
   "active_retired_human": "741.381 GiB",
-  "withdrawn": 2,
+  "withdrawn": 3,
   "withdrawn_ids": [
+   "devbox_20261201_sob1_depth_only_init_copy",
    "podsim_quarantine_residue",
    "stage3_ladder_uniform_local_cache"
   ],
-  "withdrawn_bytes": 20361115,
+  "withdrawn_bytes": 4028085115,
   "physical_vs_active": "The 2026-08-18 cleanup physically removed SEVEN storage units totalling 3.660 GiB, and logs/storage_measurements.json measures that on disk. Two of those tombstones were later WITHDRAWN as a class error -- podsim_quarantine_residue and stage3_ladder_uniform_local_cache -- because each names a destination a routine command recreates by design. The deletions still happened and the bytes were still freed; what is no longer asserted is that those paths are retired. So the physical count (7 units, 3.660 GiB) and the ACTIVE-tombstone count (16 units, 3.6406 GiB) legitimately differ, and neither figure is a correction of the other.",
   "_size_coverage": "32 of 43 active entries carry a size; the older ones predate the field and are not back-filled, so the byte total is a LOWER BOUND on what has been retired."
  },
@@ -12056,7 +12057,12 @@
    "tombstone_written_utc": "2026-12-01T10:44:17+00:00",
    "deletion": {
     "status": "DELETED"
-   }
+   },
+   "withdrawn": true,
+   "withdrawn_utc": "2026-12-05T12:40:00+00:00",
+   "withdrawn_reason": "WITHDRAWN as an active tombstone; the 2026-12-01 deletion itself was valid and is kept above unchanged (the dev-box copy was removed while the relay copy survived). On 2026-12-05 the maintainer's depth_residual_selection storage decision relocated D's init from the relay BACK to this very path (relocate_dms_option_a.py --d-init: fetched, every file re-hashed to the sealed record, registered in logs/stages/stage-1/single_operator_budget/storage/init_depth_only.json), and the relay copy was then removed under its own tombstone relay_drs_d_init_76c8ca19f0d9a7df. The path therefore exists again by an approved relocation, holding the same bytes (sha256 76c8ca19...); the dev box is now the copy that survives.",
+   "no_longer_asserted": "that /home/ecs-user/aad-artifacts/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6/init/model.safetensors is gone",
+   "still_true": "the deletion of 2026-12-01 happened for the reason recorded; the per-file sha256 above identify exactly the bytes the relocated copy holds again"
   },
   {
    "canonical_id": "devbox_20261201_sob1_depth_only_s20260801_final",
@@ -12673,6 +12679,71 @@
      "paths_left": [],
      "shared_oids_kept": [],
      "freed_bytes": 8015427400,
+     "error": null
+    }
+   }
+  },
+  {
+   "canonical_id": "relay_drs_d_init_76c8ca19f0d9a7df",
+   "historical_paths": [
+    "durable/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6/init/config.json",
+    "durable/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6/init/model.safetensors"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6",
+   "retention_tier": "REDUNDANT_REMOTE_COPY",
+   "experiment": "SOB1 (single_operator_budget): D's init",
+   "scientific_role": "D's init (SOB1 depth_only training-pre init; bf16, 16 teacher blocks): the relay COPY; the dev box keeps the copy",
+   "weights_sha256": "76c8ca19f0d9a7df3669b80b9c80788d206a73d4ef8ffbc3150099a726336222",
+   "config_sha256": "191c51bba334acefae547b6f563f8229f6ca6b55ece3ff6d89b5e22807d9f019",
+   "architecture": null,
+   "size_bytes": 4007725154,
+   "size_human": "3.732 GiB",
+   "n_files": 2,
+   "members": [
+    {
+     "path": "durable/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6/init/config.json",
+     "sha256": "191c51bba334acefae547b6f563f8229f6ca6b55ece3ff6d89b5e22807d9f019"
+    },
+    {
+     "path": "durable/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6/init/model.safetensors",
+     "sha256": "76c8ca19f0d9a7df3669b80b9c80788d206a73d4ef8ffbc3150099a726336222"
+    }
+   ],
+   "deletion_criterion": "byte_identical_duplicate",
+   "deletion_criterion_meaning": "byte-identical to a copy that survives",
+   "same_hash_copies": [
+    {
+     "location": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6",
+     "kind": "local",
+     "verified": "every file re-hashed to the sealed record just before the removal"
+    }
+   ],
+   "canonical_surviving_evidence": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6",
+   "frozen_results_location": "logs/stages/stage-1/single_operator_budget/runs/sob1_phase1_20261119_194259/evidence/depth_only/init_record.json",
+   "reason_physical_weights_deleted": "relocation to the dev box (depth_residual_selection's storage decision): D's init is kept on the dev box, verified file by file and registered; the relay copy is redundant and its room is the residual arm's training save-point rotation",
+   "maintainer_decision": "maintainer brief 2026-12-04 (third round of depth_residual_selection, review of d1ce6c28): 「为补足训练期间的 relay 峰值空间，批准在 DMS 全部完成并收尾后，迁移 D 的旧初始化，即 model.safetensors 哈希以 76c8ca19… 开头的 SOB1 depth-only 初始化……这是迁移并保留权重，不退役 D 初始化这个逻辑产物。」",
+   "tombstone_written_utc": "2026-12-05T12:23:43Z",
+   "deleted_utc": "2026-12-05T12:24:04Z",
+   "deletion": {
+    "status": "DELETED",
+    "attempts": [
+     {
+      "utc": "2026-12-05T12:24:04Z",
+      "verified_absent": true,
+      "relay_paths_present_after": 0,
+      "error": null
+     }
+    ],
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6/init/config.json",
+      "durable/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6/init/model.safetensors"
+     ],
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 4007724000,
      "error": null
     }
    }
