@@ -148,6 +148,8 @@ INVENTORY_RULES = (
      "(dms_select_20261203_183219): the training session stages it from here, its only copy"),
     ("durable/stage1_depth_margin_selection/depth_margin_grad/init", "KEEP", "the pure-gradient arm's 16-layer init "
      "(dms_select_20261203_183219): the training session stages it from here, its only copy"),
+    ("durable/stage1_depth_residual_selection/depth_residual/init", "KEEP", "the residual arm's 16-layer init "
+     "(drs_select, not yet run): the training session will stage it from here, its only copy"),
     ("durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/final", "KEEP", "V2-M's trained "
      "final (dmr1_loop_train_20261201_143710, 2026-12-01; resumed from attempt 2's save point 6,624), kept with its "
      "evidence: no new V2 final is deleted for space (maintainer 2026-11-30)"),

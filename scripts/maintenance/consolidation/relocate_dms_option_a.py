@@ -94,6 +94,29 @@ def dms_final(arm: str, run_id: str) -> dict:
             "results": f"logs/stages/stage-1/depth_margin_selection/runs/{run_id}/evidence/{unit}"}
 
 
+#: depth_residual_selection (maintainer 2026-12-04, third brief): D's old init relocated relay -> dev box after
+#: depth_margin_selection closes out and the uv cache is cleared; kept (not retired), its identity unchanged
+DRS_DECISION = ("maintainer brief 2026-12-04 (third round of depth_residual_selection, review of d1ce6c28): 「为补足训练期间"
+                "的 relay 峰值空间，批准在 DMS 全部完成并收尾后，迁移 D 的旧初始化，即 model.safetensors 哈希以 76c8ca19… 开头的 "
+                "SOB1 depth-only 初始化……这是迁移并保留权重，不退役 D 初始化这个逻辑产物。」")
+D_INIT = {
+    "name": "D's init (SOB1 depth_only training-pre init; bf16, 16 teacher blocks)",
+    "sealed": "logs/stages/stage-1/single_operator_budget/runs/sob1_phase1_20261119_194259/evidence/depth_only/"
+              "init_record.json", "key": "relay.init",
+    "retention": "logs/stages/stage-1/single_operator_budget/storage/init_depth_only.json",
+    "product": "depth_only/init", "store": "~/aad-artifacts/stage1_single_operator_budget",
+    "weights": "init/model.safetensors", "config": "init/config.json", "sha256_prefix": "76c8ca19",
+    "producer_run": "sob1_phase1_20261119_194259", "experiment": "SOB1 (single_operator_budget): D's init",
+    "results": "logs/stages/stage-1/single_operator_budget/runs/sob1_phase1_20261119_194259/evidence/depth_only/"
+               "init_record.json",
+    "decision": DRS_DECISION,
+    "record": "logs/stages/stage-1/depth_residual_selection/storage/relocation_d_init.json",
+    "tombstone_prefix": "relay_drs_d_init",
+    "reason": ("relocation to the dev box (depth_residual_selection's storage decision): D's init is kept on the dev box, "
+               "verified file by file and registered; the relay copy is redundant and its room is the residual arm's "
+               "training save-point rotation")}
+
+
 def utc() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
@@ -108,7 +131,9 @@ def manifest(o: dict) -> tuple[dict, dict]:
     """(the sealed relay record, its files without the pointer): verified, the weights' sha256 the decision's."""
     from stages.teacher_parent_initialization import relay as R
     doc = json.loads((REPO / o["sealed"]).read_text())
-    rec = doc[o["key"]] if o["key"] else doc
+    rec = doc
+    for k in (o["key"] or "").split(".") if o["key"] else ():
+        rec = rec[k]
     files = {k: v for k, v in rec["files_sha256"].items() if k != R.POINTER}
     if not rec.get("verified") or not files.get(o["weights"], "").startswith(o["sha256_prefix"]):
         raise SystemExit(f"{o['name']}: the sealed record is not the verified {o['sha256_prefix']}... object")
@@ -155,18 +180,26 @@ def readable(dest: Path, files: dict, o: dict) -> dict:
     return out
 
 
-def _record() -> dict:
-    if RECORD.is_file():
-        return json.loads(RECORD.read_text())
+def _record(path: Path = RECORD) -> dict:
+    if Path(path).is_file():
+        return json.loads(Path(path).read_text())
     return {"schema": "aadistill.stage1.depth_margin_selection.relocation/v1", "decision": DECISION,
             "procedure": "download -> full manifest and hashes -> location and retention registered -> migration record "
                          "and tombstone -> relay copy deleted -> re-checked", "objects": {}}
 
 
-def _save(doc: dict) -> None:
-    RECORD.parent.mkdir(parents=True, exist_ok=True)
+def _save(doc: dict, path: Path = RECORD) -> None:
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
     doc["updated_utc"] = utc()
-    RECORD.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+    Path(path).write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+
+
+def _record_path(objects: dict) -> Path:
+    """The migration record the objects write: one per decision (option A's, or an object's own)."""
+    paths = {REPO / o["record"] if o.get("record") else RECORD for o in objects.values()}
+    if len(paths) != 1:
+        raise SystemExit("objects of different decisions are relocated in separate calls")
+    return paths.pop()
 
 
 def _retention(o: dict) -> dict:
@@ -196,7 +229,10 @@ def plan(objects: dict = OBJECTS) -> dict:
 
 def fetch(objects: dict = OBJECTS) -> dict:
     from stages.teacher_parent_initialization import relay as R
-    log = _record()
+    rp = _record_path(objects)
+    log = _record(rp)
+    if rp != RECORD:
+        log.update(decision=next(iter(objects.values()))["decision"])
     out = {}
     for name, o in objects.items():
         rec, files = manifest(o)
@@ -238,7 +274,7 @@ def fetch(objects: dict = OBJECTS) -> dict:
             bytes={k: int(rec["bytes"][k]) for k in files}, dest=str(dest), retention=o["retention"],
             fetched={"utc": utc(), "seconds": round(time.time() - t0, 1), "relay_check_before": before,
                      "readable": {k: v for k, v in rd.items() if k != "files_on_disk_sha256"}})
-        _save(log)
+        _save(log, rp)
         out[name] = {"dest": str(dest), "seconds": round(time.time() - t0, 1),
                      "free_gib_after": round(shutil.disk_usage(dest).free / GIB, 2)}
     return out
@@ -252,7 +288,8 @@ def retire(objects: dict = OBJECTS) -> dict:
     pos = SE.live_position(REPO)
     if pos.get("account_pods"):
         raise SystemExit(f"REFUSED: {len(pos['account_pods'])} pod(s) exist; a session may be committing to the relay")
-    log = _record()
+    rp = _record_path(objects)
+    log = _record(rp)
     out = {}
     for name, o in objects.items():
         rec, files = manifest(o)
@@ -268,7 +305,7 @@ def retire(objects: dict = OBJECTS) -> dict:
         if here != files:
             raise SystemExit(f"{name}: the dev box's copy does not re-hash to the record now; its relay copy stays")
         size = sum(int(rec["bytes"][k]) for k in files)
-        tid = f"relay_dms_option_a_{name}_{files[o['weights']][:16]}"
+        tid = f"{o.get('tombstone_prefix', 'relay_dms_option_a_' + name)}_{files[o['weights']][:16]}"
         tomb = {
             "canonical_id": tid, "historical_paths": [f"{rec['prefix']}/{k}" for k in sorted(files)],
             "store": "relay", "relay_path": rec["prefix"], "retention_tier": "REDUNDANT_REMOTE_COPY",
@@ -281,10 +318,10 @@ def retire(objects: dict = OBJECTS) -> dict:
             "same_hash_copies": [{"location": entry["path"], "kind": "local",
                                   "verified": "every file re-hashed to the sealed record just before the removal"}],
             "canonical_surviving_evidence": entry["path"], "frozen_results_location": o["results"],
-            "reason_physical_weights_deleted": ("relocation to the dev box (depth_margin_selection storage option A): "
-                                                "the object is kept on the dev box, verified file by file and "
-                                                "registered; the relay copy is redundant and its room is the DMS "
-                                                "training sessions' save-point rotation"),
+            "reason_physical_weights_deleted": o.get("reason") or (
+                "relocation to the dev box (depth_margin_selection storage option A): the object is kept on the dev "
+                "box, verified file by file and registered; the relay copy is redundant and its room is the DMS "
+                "training sessions' save-point rotation"),
             "maintainer_decision": o.get("decision", DECISION), "tombstone_written_utc": utc(), "deleted_utc": None}
         t_doc = json.loads(TOMBSTONES.read_text())
         prior = next((x for x in t_doc["tombstones"] if x["canonical_id"] == tid), None)
@@ -293,7 +330,7 @@ def retire(objects: dict = OBJECTS) -> dict:
         if prior is None:
             L.write_tombstone(tomb, TOMBSTONES)                  #: first: the tombstone, before any byte goes
         log["objects"].setdefault(name, {})["tombstone"] = {"id": tid, "written_utc": utc()}
-        _save(log)
+        _save(log, rp)
         there = relay_check(rec, files)
         got = R.run_online("remove", {"record": TD.with_pointer(rec),
                                       "message": f"{o['name']}: a redundant relay copy (tombstone {tid})"},
@@ -322,9 +359,9 @@ def retire(objects: dict = OBJECTS) -> dict:
                                                                                    "verified_absent", "error")},
             "recheck": {"relay_paths_present_after": after["present"], "local_sha256_match": local_after == files,
                         "utc": utc()}}
-        _save(log)
+        _save(log, rp)
         if not (ok and after["present"] == 0 and local_after == files):
-            raise SystemExit(f"{name}: the removal did not verify ({got.get('error')}); see {RECORD}")
+            raise SystemExit(f"{name}: the removal did not verify ({got.get('error')}); see {rp}")
         out[name] = log["objects"][name]["removal"]["recheck"]
     return out
 
@@ -334,8 +371,10 @@ def main(argv=None) -> int:
     ap.add_argument("--fetch", action="store_true")
     ap.add_argument("--retire", action="store_true")
     ap.add_argument("--dms-final", nargs=2, metavar=("ARM", "RUN_ID"))
+    ap.add_argument("--d-init", action="store_true", help="D's old init (depth_residual_selection's decision)")
     a = ap.parse_args(argv)
-    objects = {f"dms_final_{a.dms_final[0]}": dms_final(*a.dms_final)} if a.dms_final else OBJECTS
+    objects = ({f"dms_final_{a.dms_final[0]}": dms_final(*a.dms_final)} if a.dms_final
+               else {"d_init": D_INIT} if a.d_init else OBJECTS)
     if a.fetch:
         print(json.dumps({"fetch": fetch(objects)}, indent=1))
     elif a.retire:

@@ -1,0 +1,89 @@
+# depth_residual_selection — budget decisions
+
+Stage 1 experiment adding a fourth depth-selection metric (the local window residual-update error) to the same
+36 -> 16 comparison as depth_margin_selection. Records here follow AGENTS.md 3.2 (budget records live with the
+experiment).
+
+## 2026-12-04 — Preparation at $0; proposal for review; funding gap stated
+
+- Context: the maintainer's brief of 2026-12-04 asked for the preparation only (stop at READY_FOR_REVIEW; no grant,
+  no paid resource, no formal selection, init, training or evaluation). depth_margin_selection's gradient-arm training
+  (`dms_train_20261204_005858`) keeps running under its own authorization; this round adds $0 to it.
+- Ledger read once, live, at 2026-12-04T10:44:34+00:00 (`proposal.py`, the running pod `b7fux6gg12f6tj` expected):
+  - provider billed $1211.2273; committed $1212.7781;
+  - project cap $1310.00; remaining $97.2219;
+  - account balance $147.6639; spend $1.107/h (the gradient-arm pod).
+- Proposal (`plans/proposal_formal.json`, `plans/proposal_drs_select.json`, `plans/proposal_drs_train.json`):
+  - `drs_select`: expected $1.36 (32.8 driver min), hard cap
+    $2.99 (100.1 driver min bound), all attempts $4.49
+    (x1.5), reserve $1.00;
+  - `drs_train`: expected $16.71, hard cap $33.05, all attempts
+    $44.62 (x1.35), reserve $1.00;
+  - ceilings and reserves together $51.11.
+- Funding against what the cap leaves NOW:
+  - depth_margin_selection's open grants hold $92.49 (unspent ceilings
+    and reserves of dms_select and dms_train): free $4.73,
+    gap $46.38;
+  - two older grants record no closure (dmr1_loop_train, projected_residual_engineering: $60.56
+    with reserves); counting them too, the gap is $106.94.
+- Projection after depth_margin_selection's sessions (they bill their expected $22.20 and its grants close): remaining
+  $75.02; fits without the two closure-less grants
+  (gap $0.00), gap $36.65 with them.
+- Decision: nothing is issued. No closed grant's remainder is reused; the project cap is not raised; the two
+  closure-less grants are reported for a bookkeeping closure by the maintainer, not closed here.
+- Revisit when: the maintainer reviews `docs/stages/stage-1/depth_residual_selection/REVIEW.md`.
+
+## 2026-12-04 — Second preparation round: one-reading grant ledger; two accounting errors corrected; B-E's closure written
+
+- Context: the maintainer's second brief of 2026-12-04 accepted the design in principle and asked for a grant-by-grant
+  ledger at one reading, the closure of finished grants whose machine-readable state was missing (after checking
+  their scope), and no grant, top-up or cap raise.
+- Ledger (`plans/funding_ledger.json`, one provider read at 2026-12-04T11:33:39Z; the running gradient-arm pod's
+  billed rows of that same snapshot count as dms_train's spend, so nothing is counted twice):
+  - project cap $1,310.00; committed $1,213.7007; remaining $96.2993; balance $146.7429;
+  - open: `dms_select` ceiling $19.00, spent $6.9961, unspent $12.0039 + reserve $1.00 = $13.0039;
+    `dms_train` ceiling $89.23, spent $10.5466 (pod b7fux6gg12f6tj, billed so far), unspent $78.6834 + reserve $1.00
+    = $79.6834; together $92.6873;
+  - every other grant holds $0: closed by kind (`kinds.<kind>.closed`), by study (`closed`) or by arm
+    (`arms_closed`), or a finished legacy programme.
+- Corrections to the first round's figures (10:42Z):
+  - `dmr1_loop_train` ($56.56 + $1.00) was counted as open: wrong. Both of its granted envelopes are closed by
+    `arms_closed`: the parent grant's V2-D arm (2026-11-30, $27.8947 spent, $28.6653 void) and the child grant of V2-M
+    (`arm_grants.depth_loop_split`, $49.00 ceiling, 2026-12-02, $31.7008 spent, $17.2992 void). Each is counted
+    once, as its own envelope. The issuer already refuses both arms (`study_engineering`). No grant-level closure is
+    added: it would close study DMR1-R as a whole, including the never-granted V3 arm, which no decision covers.
+  - `projected_residual_engineering` (B-E, $3.00): its decision record of 2026-10-28 closes it ("both authorized
+    validations closed"; FAIL, not retried; $2.5634 unused, not transferable). Only the grant's machine-readable
+    closure was missing; it is written now from that record (`closed`, utc = the attempt's closeout,
+    2026-10-28T10:18:32Z). The remainder is void; this records no new spending and no income.
+  - dms_train's spend in the first round was an uptime estimate ($10.74); it is now the provider's billed rows of
+    the same reading.
+- Residual arm (unchanged amounts): expected actual spending $18.07 (one attempt each); authorized capacity
+  $49.11 of ceilings + $2.00 of reserves = $51.11.
+- Funding at this reading: free $96.2993 − $92.6873 = $3.61; gap $51.11 − $3.61 = $47.50 (as it read before the B-E
+  closure was written: free $0.61, gap $50.50). After depth_margin_selection (its remaining sessions billing
+  $22.87 = the gradient arm's $16.71 expected less its $10.5466 billed, plus the real-margin arm's $16.71; both its
+  grants closed): remaining $73.43, free $73.43 ≥ $51.11. This is a projection; the funding decision waits for
+  depth_margin_selection's settled ledger.
+- Decision: nothing issued; no cap raise or top-up; no closed grant's remainder is transferred.
+
+## 2026-12-04 — Approved: metric, budget, storage; formal execution after depth_margin_selection closes out
+
+- Context: the maintainer's third brief of 2026-12-04 (review of d1ce6c28) approves the registered metric and stop
+  rules, the budget, and the storage plan (the final on the relay; D's old init relocated). It authorizes two
+  execution-chain repairs, the storage handling and the formal execution once its conditions hold, with no further
+  request for the same items.
+- Budget approved as the residual arm's own grants:
+  - `drs_select`: $2.99 per session, $4.49 over every attempt, $1.00 closeout reserve;
+  - `drs_train`: $33.05 per session, $44.62 over every attempt, $1.00 closeout reserve;
+  - $49.11 of ceilings plus $2.00 of reserves = $51.11 authorized capacity.
+- Issue conditions:
+  - depth_margin_selection's two arms are closed out and its grants closed with their remainders void;
+  - the live ledger is re-read, unposted costs and open grants included;
+  - the cap and the balance cover the grants;
+  - D's init has been relocated and the live storage gates pass;
+  - the execution binds the integrated commit.
+- Not allowed: a cap raise, a top-up, a storage purchase, or reuse of a closed grant's remainder. A real shortfall at
+  issue is reported and waits.
+- Nothing is issued now: depth_margin_selection's gradient arm is still training. The grant files are written when
+  the conditions hold.

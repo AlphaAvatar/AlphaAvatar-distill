@@ -1,0 +1,207 @@
+{
+ "schema": "aadistill.stage1.depth_residual_selection.storage_plan/v2",
+ "sizes_gib": {
+  "init_bf16": 3.732,
+  "final_fp32": 7.465,
+  "save_point": 19.497
+ },
+ "training_session_need_gib": {
+  "rotation_peak_bytes": 38.994,
+  "end_bytes": 7.465,
+  "archive_bytes": 0.125,
+  "peak_bytes": 38.994,
+  "margin_bytes": 1.0,
+  "need_bytes": 39.994
+ },
+ "start": {
+  "relay_headroom_gib": 41.302,
+  "relay_basis": "logs/stages/stage-1/depth_margin_selection/plans/storage_plan.json :: remaining_from_live (live read 2026-12-04T00:56:08Z), after depth_margin_selection's two trainings and option A's relocations: a PROJECTION; every session gate re-reads the relay live",
+  "dev_free_now_gib": 20.021,
+  "dev_still_due_from_depth_margin_selection_gib": 15.223,
+  "dev_free_gib": 4.798
+ },
+ "final_on_the_relay": {
+  "timeline": [
+   {
+    "point": "1. selection done, the init handed off (KEEP)",
+    "held": {
+     "init": 3.733,
+     "selection bundle": 0.06
+    },
+    "held_gib": 3.793,
+    "headroom_gib": 37.509
+   },
+   {
+    "point": "2. two save points overlapping while the newer is uploaded and verified (the peak)",
+    "held": {
+     "init": 3.733,
+     "selection bundle": 0.06,
+     "training bundle": 0.06,
+     "save point k": 19.497,
+     "save point k+1": 19.497
+    },
+    "held_gib": 42.847,
+    "headroom_gib": -1.545,
+    "margin_gib": -2.545,
+    "fits_with_registered_margin": false,
+    "gap_gib": 2.545
+   },
+   {
+    "point": "3. the final uploaded, verified and handed off while the last save point still exists",
+    "held": {
+     "init": 3.733,
+     "selection bundle": 0.06,
+     "training bundle": 0.06,
+     "last save point": 19.497,
+     "final": 7.465
+    },
+    "held_gib": 30.815,
+    "headroom_gib": 10.487,
+    "margin_gib": 9.487,
+    "fits_with_registered_margin": true,
+    "gap_gib": 0.0
+   },
+   {
+    "point": "4. the last save point retired; the closeout archive",
+    "held": {
+     "init": 3.733,
+     "selection bundle": 0.06,
+     "training bundle": 0.06,
+     "final": 7.465,
+     "archive": 0.125
+    },
+    "held_gib": 11.443,
+    "headroom_gib": 29.859
+   },
+   {
+    "point": "5. kept long term: the init and the final (bundles retired under the bundle rule)",
+    "held": {
+     "init": 3.733,
+     "final": 7.465,
+     "archive": 0.125
+    },
+    "held_gib": 11.323,
+    "headroom_gib": 29.979
+   }
+  ],
+  "fits": false,
+  "dev_box": {
+   "needs": "the two sessions' evidence only (selection bound 0.5 GiB, training 0.15 GiB)",
+   "free_after_gib": 4.151,
+   "fits": true
+  },
+  "reading": "placing the final on the relay removes the dev-box need of the final (gap 2.91 GiB under the dev-box placement) but not the relay gap at point 2, which the final does not touch"
+ },
+ "with_one_init_relocated_before_the_training": {
+  "relocated": "D's init (SOB1 depth_only, model.safetensors 76c8ca19..., relay durable/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6) -- or a margin arm's init (same size)",
+  "timeline": [
+   {
+    "point": "1. selection done, the init handed off (KEEP)",
+    "held": {
+     "init": 3.733,
+     "selection bundle": 0.06
+    },
+    "held_gib": 3.793,
+    "headroom_gib": 37.509
+   },
+   {
+    "point": "2. two save points overlapping while the newer is uploaded and verified (the peak)",
+    "held": {
+     "init": 3.733,
+     "selection bundle": 0.06,
+     "training bundle": 0.06,
+     "save point k": 19.497,
+     "save point k+1": 19.497
+    },
+    "held_gib": 42.847,
+    "headroom_gib": 2.188,
+    "margin_gib": 1.188,
+    "fits_with_registered_margin": true,
+    "gap_gib": 0.0
+   },
+   {
+    "point": "3. the final uploaded, verified and handed off while the last save point still exists",
+    "held": {
+     "init": 3.733,
+     "selection bundle": 0.06,
+     "training bundle": 0.06,
+     "last save point": 19.497,
+     "final": 7.465
+    },
+    "held_gib": 30.815,
+    "headroom_gib": 14.22,
+    "margin_gib": 13.22,
+    "fits_with_registered_margin": true,
+    "gap_gib": 0.0
+   },
+   {
+    "point": "4. the last save point retired; the closeout archive",
+    "held": {
+     "init": 3.733,
+     "selection bundle": 0.06,
+     "training bundle": 0.06,
+     "final": 7.465,
+     "archive": 0.125
+    },
+    "held_gib": 11.443,
+    "headroom_gib": 33.592
+   },
+   {
+    "point": "5. kept long term: the init and the final (bundles retired under the bundle rule)",
+    "held": {
+     "init": 3.733,
+     "final": 7.465,
+     "archive": 0.125
+    },
+    "held_gib": 11.323,
+    "headroom_gib": 33.712
+   }
+  ],
+  "fits": true,
+  "dev_box": {
+   "free_after_gib": 0.418,
+   "fits": true,
+   "note": "tight on a dev box shared with another project: clearing the uv package cache (about 11.6 GiB, rebuildable by re-download, not a product) is the room-making step that needs no product decision"
+  }
+ },
+ "final_on_the_dev_box": {
+  "dev_need_gib": 7.611,
+  "dev_free_before_gib": 4.298,
+  "gap_gib": 3.314
+ },
+ "candidates": [
+  {
+   "object": "D's init (SOB1 depth_only, model.safetensors 76c8ca19..., relay durable/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6)",
+   "bytes": 4008772576,
+   "copies": "UNIQUE: the relay copy is the only one (its dev-box copy was retired 2026-12-01, tombstone devbox_20261201_sob1_depth_only_init_copy)",
+   "retention": "KEEP, maintainer 2026-11-29 (depth_merge.storage.INVENTORY_RULES)",
+   "consumers": "no planned session reads the bytes (V2-D, its last reader, is complete); D's identity is bound by sha256 in depth_margin_selection's and this design (and by tensor digests in depth_init_tensor_digests.json, which the reuse rule reads)",
+   "rebuild_inputs": "the teacher Qwen/Qwen3-4B@1cfa9a72, D's kept blocks, SOB1's build code and seed: a recipe, NOT a verified byte-identical rebuild",
+   "action": "RELOCATE to the dev box (one verified copy kept; option A's procedure: download, manifest and hashes, registration, record and tombstone, relay removal, re-check), before drs_train, with no pod running"
+  },
+  {
+   "object": "a margin arm's init (depth_margin_real or depth_margin_grad, relay durable/stage1_depth_margin_selection/<arm>/init/<digest16>)",
+   "bytes": 4008772576,
+   "copies": "UNIQUE",
+   "retention": "KEEP: 'the training session stages it from here, its only copy' (INVENTORY_RULES)",
+   "consumers": "depth_margin_selection's training session of that arm (none after it ends); identity by sha256 in its init record and this experiment's reuse rule (the record, not the bytes)",
+   "rebuild_inputs": "the teacher, the arm's kept blocks, keep_blocks seed 20260726, code at 8ec11a8d: deterministic by construction, NOT verified byte-identical",
+   "action": "RELOCATE to the dev box after depth_margin_selection's sessions, as above"
+  }
+ ],
+ "not_proposed": [
+  "retiring (deleting) an init: a verified byte-identical rebuild comes first (AGENTS.md 2.5) and needs the 8 GB teacher on the dev box or a paid session; rebuildable is not authorized for deletion",
+  "reducing the two-copy rotation",
+  "buying storage (not authorized)",
+  "the V2-M and v1-new finals (KEEP by the maintainer, 2026-11-29/30)",
+  "the pod wheelhouses (every session installs from them)"
+ ],
+ "retention": {
+  "init": "KEEP on the relay (durable/stage1_depth_residual_selection/depth_residual/init/<digest16>), the only copy; the training stages it from there",
+  "save_points": "rotated by the training chain; the last removed when the final is verified",
+  "final": "registered placement PROPOSED: relay (design storage.finals_placement; the training chain's retain checks its LFS sha256 there, as V2's finals); dev_box would need the dev-box gap closed first",
+  "evidence": "secured to the dev box (~/aad-artifacts/stage1_depth_residual_selection); the small records committed under logs/stages/stage-1/depth_residual_selection",
+  "takeover": "selection: the secured journal, sums and init record (MBs); training: the latest verified save point, inside the rotation above"
+ },
+ "authorizes": "nothing"
+}

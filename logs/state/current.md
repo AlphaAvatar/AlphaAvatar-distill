@@ -16,6 +16,11 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 - Grants: dms_generate, dms_resample, dms_select and dms_train all CLOSED (remainders void); experiment total $44.6419; committed $1,238.2734 of $1,310 at 12:05Z.
 - Weights: both finals on the dev box (`storage/finals_<arm>.json`, relay copies retired); both inits still on the relay (3.73 GiB each), kept until the maintainer decides (REPORT.md section 7).
 
+**DEPTH RESIDUAL SELECTION (STAGE 1, `depth_residual_selection`): APPROVED 2026-12-04 -- FORMAL EXECUTION WAITS FOR DEPTH_MARGIN_SELECTION'S CLOSEOUT; NOTHING GRANTED OR RUN YET ($0).**
+- Approved: the metric and stop rules as registered; `drs_select` $2.99 / $4.49 / $1.00, `drs_train` $33.05 / $44.62 / $1.00 ($51.11); the final on the relay; D's old init (76c8ca19...) relocated to the dev box after `uv cache clean` and a measured free-space check.
+- Round 3 repairs done on `research/depth-residual-selection-prep`: compute conditions in the search identity; the reuse record (`reuse.record`) and `analysis.run(reuse=...)`.
+- Order after DMS: merge the review branch into research/reasoning-inheritance (no force push), regenerate indexes; uv cache clean, measure; relocate D's init; live ledger; write the two grants; drs_select; reuse check; drs_train if not reused; analysis; closeout.
+
 **P1 (DEPTH REASONING IMPORTANCE, STAGE 1, `depth_reasoning_importance`): MEASUREMENT COMPLETE 2026-12-02, WAITING FOR REVIEW -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/depth_reasoning_importance/REPORT.md`; design `configs/stages/stage-1/depth_reasoning_importance/design.json` (amendment 1: complete-turn readout, before any importance measurement); results `logs/stages/stage-1/depth_reasoning_importance/results/p1_measurement.json`.
 - First-order gradient importance vs the REAL single-block deletion on the full teacher (non-thinking direct-decision proxy, 4 static types, measurement + independent validation sets): Spearman +0.158 [+0.083, +0.280] / +0.268 [+0.132, +0.331]; sign agreement at chance; Top-4/6/8 hold the least damaging block (25), regret 0, in this one round only; existing metrics rank damage better (rho 0.48-0.76) but miss block 25. Recommendation: no gradient-only Top-4/Top-6 prefilter on this evidence.
