@@ -3,8 +3,13 @@
 - **Date:** 2026-12-04 (UTC)
 - **Status:** repaired in the commit that adds this entry: `huggingface_hub[hf_transfer]==2.5.0` in the shared setup,
   and a test that requires a version on every PyPI install there. Whether 2.6.0 caused the stalls is a hypothesis.
-  The next draw (`dms_train_20261204_175158`, US-MO-1, pinned 2.5.0) set up in 2.3 min. That is consistent with it,
-  but one draw does not prove it.
+  Every setup since the pin was normal:
+  - `dms_train_20261204_175158`, US-MO-1, 2.3 min;
+  - `dms_train_20261204_214016`, US-TX-4, 2.0 min;
+  - `drs_select_20261205_122840`, 2.0 min;
+  - `drs_train_20261205_131358`, EUR-IS-2, 2.5 min.
+  EUR-IS-2 is the datacenter where the fourth unpinned draw stalled. That makes the client the likely cause,
+  though it is still not proven.
 - **Where:** depth_margin_selection, the takeover of the pure-gradient arm:
   - `dms_train_20261204_145702`;
   - `dms_train_20261204_161100`;
