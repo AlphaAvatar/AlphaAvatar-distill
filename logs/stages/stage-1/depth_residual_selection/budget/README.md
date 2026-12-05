@@ -10,3 +10,9 @@ This experiment's money and permission records (`logs/stages/stage-1/depth_resid
 * [`approvals/drs_train_grant.json`](approvals/drs_train_grant.json) — granted; project cap $1310.0
 
 * [`decisions.md`](decisions.md) — decision records: 4 entries, 2026-12-04 .. 2026-12-05
+
+## Runs: each cost is its own closeout
+
+| run | all-in (its `closeout/outcome.json`) | status |
+| --- | --- | --- |
+| [`drs_select_20261205_122840`](../runs/drs_select_20261205_122840/closeout/outcome.json) | $0.7846 | COMPLETE |

@@ -1,0 +1,239 @@
+{
+  "root": "/workspace/aad/artifacts",
+  "created_utc": "2026-12-05T13:09:41+00:00",
+  "ok": true,
+  "specs": [
+    {
+      "artifact_class": "driver_report",
+      "pattern": "audit/stage1_depth_residual_selection/*/report.json",
+      "required": false,
+      "min_matches": 0,
+      "min_bytes": 1,
+      "lifecycle": "final_required"
+    },
+    {
+      "artifact_class": "driver_error",
+      "pattern": "audit/stage1_depth_residual_selection/*/error.json",
+      "required": false,
+      "min_matches": 0,
+      "min_bytes": 1,
+      "lifecycle": "final_required"
+    },
+    {
+      "artifact_class": "preflight",
+      "pattern": "audit/stage1_depth_residual_selection/*/preflight.json",
+      "required": false,
+      "min_matches": 0,
+      "min_bytes": 1,
+      "lifecycle": "final_required"
+    },
+    {
+      "artifact_class": "numerical_refusal",
+      "pattern": "audit/stage1_depth_residual_selection/*/refusal.json",
+      "required": false,
+      "min_matches": 0,
+      "min_bytes": 1,
+      "lifecycle": "final_required"
+    },
+    {
+      "artifact_class": "search_journals",
+      "pattern": "audit/stage1_depth_residual_selection/*/journals/*.json",
+      "required": false,
+      "min_matches": 0,
+      "min_bytes": 1,
+      "lifecycle": "final_required"
+    },
+    {
+      "artifact_class": "search_sums",
+      "pattern": "audit/stage1_depth_residual_selection/*/journals/sums/*.pt",
+      "required": false,
+      "min_matches": 0,
+      "min_bytes": 1,
+      "lifecycle": "final_required"
+    },
+    {
+      "artifact_class": "init_records",
+      "pattern": "audit/stage1_depth_residual_selection/*/inits/*.json",
+      "required": false,
+      "min_matches": 0,
+      "min_bytes": 1,
+      "lifecycle": "final_required"
+    }
+  ],
+  "entries": [
+    {
+      "path": "audit/stage1_depth_residual_selection/drs_select_20261205_122840/report.json",
+      "artifact_class": "driver_report",
+      "size_bytes": 2189,
+      "sha256": "f17d5be9094c37db3b24fe6913be7ae253ee974e2c0b4fe9a4541f508f065f10",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_residual_selection/drs_select_20261205_122840/preflight.json",
+      "artifact_class": "preflight",
+      "size_bytes": 1126,
+      "sha256": "4161a6140cbfafa395331f4bcbe874f81f237693b6db032c09857ab0b9bc406b",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_residual_selection/drs_select_20261205_122840/journals/journal_residual.json",
+      "artifact_class": "search_journals",
+      "size_bytes": 526061,
+      "sha256": "c14129d760c05e0fe2a30d8dc5e359c253d1892285898caf0e7bfa2983fd111e",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_residual_selection/drs_select_20261205_122840/journals/sums/round_00.pt",
+      "artifact_class": "search_sums",
+      "size_bytes": 644620,
+      "sha256": "870f755c64a3ca3b4d3a27b70df4a73c77196ef62b88c4ad19b35fbc3d0482a2",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_residual_selection/drs_select_20261205_122840/journals/sums/round_01.pt",
+      "artifact_class": "search_sums",
+      "size_bytes": 626764,
+      "sha256": "b44f4461264aea3f1f0a810aa54c0801073994c8c124703dca556d594fd0cda3",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_residual_selection/drs_select_20261205_122840/journals/sums/round_02.pt",
+      "artifact_class": "search_sums",
+      "size_bytes": 608908,
+      "sha256": "db43a065c26fac39c2f4aff8be2fc47f6f2029d3f36c6e531573c6742fe9970c",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_residual_selection/drs_select_20261205_122840/journals/sums/round_03.pt",
+      "artifact_class": "search_sums",
+      "size_bytes": 591052,
+      "sha256": "5375c0b1a3a7977af79a32bc43dbcd34450f0dfc723f58949691bd7a03561413",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_residual_selection/drs_select_20261205_122840/journals/sums/round_04.pt",
+      "artifact_class": "search_sums",
+      "size_bytes": 573196,
+      "sha256": "6a2e19fdb0fda2678e2b1fb87a63cb5174a3eb98aa36254232c07d24a068e852",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_residual_selection/drs_select_20261205_122840/journals/sums/round_05.pt",
+      "artifact_class": "search_sums",
+      "size_bytes": 555340,
+      "sha256": "645e336c21ba2c614c38e0a002e2e362953e257ff060faf76792dd217e44eb42",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_residual_selection/drs_select_20261205_122840/journals/sums/round_06.pt",
+      "artifact_class": "search_sums",
+      "size_bytes": 537484,
+      "sha256": "c88cb2951683a5f51bb4c7c5d384eeae3ad4f8bbbef2e5d3eaf053ce4489e29b",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_residual_selection/drs_select_20261205_122840/journals/sums/round_07.pt",
+      "artifact_class": "search_sums",
+      "size_bytes": 519628,
+      "sha256": "afdc16b88c1e1a6b353ccb4e075662ac34390a2f79b0832ce6da1acd9cd51fa2",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_residual_selection/drs_select_20261205_122840/journals/sums/round_08.pt",
+      "artifact_class": "search_sums",
+      "size_bytes": 501772,
+      "sha256": "7244806eb183de39f6bf163a2b121c42d93114f7398190fcd4c163b32237b35c",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_residual_selection/drs_select_20261205_122840/journals/sums/round_09.pt",
+      "artifact_class": "search_sums",
+      "size_bytes": 483916,
+      "sha256": "38dec74db9df38ffc64cc09251df929037d2c51eef166d43b1c248bd9fdc6084",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_residual_selection/drs_select_20261205_122840/journals/sums/round_10.pt",
+      "artifact_class": "search_sums",
+      "size_bytes": 466060,
+      "sha256": "fb4f4a10374afdfaae7a873c3f4d32b04b3262c98426c870c4821ac2c976fc21",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_residual_selection/drs_select_20261205_122840/journals/sums/round_11.pt",
+      "artifact_class": "search_sums",
+      "size_bytes": 448204,
+      "sha256": "2e4ae81a0c97a05d41618ab6b8ad89611098d74a4991e273bc4337b34a9c3340",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_residual_selection/drs_select_20261205_122840/journals/sums/round_12.pt",
+      "artifact_class": "search_sums",
+      "size_bytes": 430284,
+      "sha256": "0c2f3f97e28af02c7f20a204b38ab7bbc6fec4cfaa13d17ccd30116479f59274",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_residual_selection/drs_select_20261205_122840/journals/sums/round_13.pt",
+      "artifact_class": "search_sums",
+      "size_bytes": 412428,
+      "sha256": "5fb93a1dde191cbf86efd7b3f55beb871bc36e0f6fc7d924ff63f872b5242779",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_residual_selection/drs_select_20261205_122840/journals/sums/round_14.pt",
+      "artifact_class": "search_sums",
+      "size_bytes": 394572,
+      "sha256": "d6277a55e326eb23e82c4074b4201f6d376679159db2c7a464824b9a526343e1",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_residual_selection/drs_select_20261205_122840/journals/sums/round_15.pt",
+      "artifact_class": "search_sums",
+      "size_bytes": 376716,
+      "sha256": "c365bfb781385d65069be710266f5a04d41af5cd9b916c7860df07ba6c02fa15",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_residual_selection/drs_select_20261205_122840/journals/sums/round_16.pt",
+      "artifact_class": "search_sums",
+      "size_bytes": 358860,
+      "sha256": "6a005b82f0dac47c62505c20e5e1ce2e853931c25598353d1ea1531115433a84",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_residual_selection/drs_select_20261205_122840/journals/sums/round_17.pt",
+      "artifact_class": "search_sums",
+      "size_bytes": 341004,
+      "sha256": "8554fcdad4004207efd53d7c4fc3fd5ccde254f3a0ff3c41b0bcf7bc345cc9f3",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_residual_selection/drs_select_20261205_122840/journals/sums/round_18.pt",
+      "artifact_class": "search_sums",
+      "size_bytes": 323148,
+      "sha256": "dcab88f5696a67a10d7d0c530400a7194cbc5321e1b88df8a2c604b324e39daf",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_residual_selection/drs_select_20261205_122840/journals/sums/round_19.pt",
+      "artifact_class": "search_sums",
+      "size_bytes": 305292,
+      "sha256": "fb29277844e07efe6374dc1dae01f089f67d8773f4500902f9c8ca48540b28ef",
+      "lifecycle": "final_required"
+    },
+    {
+      "path": "audit/stage1_depth_residual_selection/drs_select_20261205_122840/inits/init_record_depth_residual.json",
+      "artifact_class": "init_records",
+      "size_bytes": 23910,
+      "sha256": "7b333cb0c2b7f0180d3f7cbd3a003facdb912384a2483b5d550e4bb97c851c56",
+      "lifecycle": "final_required"
+    }
+  ],
+  "missing": [],
+  "appended_during_archive": [],
+  "completion_markers": [],
+  "completion_marker_failures": [],
+  "still_being_written": [],
+  "final_streams_quiescent": true
+}

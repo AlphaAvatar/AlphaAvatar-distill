@@ -1,0 +1,20 @@
+{
+ "init_record": "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
+ "reuse": null,
+ "checked": [
+  {
+   "condition": "D",
+   "kept_equal": false
+  },
+  {
+   "condition": "depth_margin_grad",
+   "kept_equal": false
+  },
+  {
+   "condition": "depth_margin_real",
+   "kept_equal": false
+  }
+ ],
+ "kept_equal_identity_unproven": [],
+ "rule": "reuse only a tensor-identical init under the same protocol and seed; otherwise train"
+}

@@ -1,0 +1,16 @@
+{
+ "packing": {
+  "packing_identity": "f134fa8ce401bfba529c1f5aaf2d1de48a17447229160ad457951a11fd837093",
+  "segments": 636,
+  "scored_positions": 231217,
+  "fragments": 78,
+  "repeated_scored_positions": 20014,
+  "sequences": 79,
+  "non_padding_tokens": 644493
+ },
+ "turns": 558,
+ "weights_sha256": "6850895aa136a485bf9c3581813be426996248e7feb813459f33806cd2f23028",
+ "weight_total": 1.0,
+ "scored_positions": 231217,
+ "positions_rule": "prediction positions of supervised_target_v1, each placement with its own context (a repeated position counts once per placement)"
+}

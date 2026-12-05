@@ -1,0 +1,12 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "drs_select_20261205_122840",
+ "kind": "drs_select",
+ "arm": null,
+ "scr": "/home/ecs-user/aad-artifacts/stage1_depth_residual_selection/drs_select_20261205_122840",
+ "build_arm": "depth_residual_selection",
+ "report": "/home/ecs-user/aad-artifacts/stage1_depth_residual_selection/drs_select_20261205_122840/store/out/report.json",
+ "status": "COMPLETE",
+ "unfinished": {},
+ "checked_utc": "2026-12-05T13:12:25Z"
+}

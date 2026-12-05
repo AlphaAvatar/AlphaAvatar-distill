@@ -1,0 +1,25 @@
+{
+ "metric": "response preference margin (dms_pref@v1 pairs; depth_margin_selection's scorer)",
+ "frozen_sha256": "9ce465c89c355fa180cfd2b33ebffce90003ba6d29ce0a5d9d92a76b0ca61794",
+ "turns_by_type": {
+  "wrong_vs_wrong": 18,
+  "correct_vs_wrong": 526,
+  "unverifiable_vs_wrong": 7,
+  "unverifiable_vs_unverifiable": 7
+ },
+ "full": {
+  "wrong_vs_wrong": 0.0029377075438650688,
+  "correct_vs_wrong": 0.11299324867984575,
+  "unverifiable_vs_wrong": 0.0006384777549718976,
+  "unverifiable_vs_unverifiable": 0.0007951103851615806,
+  "all": 0.11736454436384428
+ },
+ "residual": {
+  "wrong_vs_wrong": -0.0002954755092191147,
+  "correct_vs_wrong": -0.04890926387158618,
+  "unverifiable_vs_wrong": 0.00011892786353508676,
+  "unverifiable_vs_unverifiable": 0.00010888648111909171,
+  "all": -0.048976925036151135
+ },
+ "role": "diagnostic only: never searched, never a gate on training"
+}

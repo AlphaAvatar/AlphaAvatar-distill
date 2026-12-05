@@ -16,11 +16,11 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 - Grants: dms_generate, dms_resample, dms_select and dms_train all CLOSED (remainders void); experiment total $44.6419; committed $1,238.2734 of $1,310 at 12:05Z.
 - Weights: both finals on the dev box (`storage/finals_<arm>.json`, relay copies retired); both inits still on the relay (3.73 GiB each), kept until the maintainer decides (REPORT.md section 7).
 
-**DEPTH RESIDUAL SELECTION (STAGE 1, `depth_residual_selection`): GRANTED 2026-12-05 -- drs_select NEXT; NOTHING BILLING YET.**
-- Approved metric and stop rules as registered; review branch merged (c63ad1f4) after depth_margin_selection's closeout.
-- Storage done: uv cache clean freed 2.7 GiB (nominal 11.2); D's old init `76c8ca19…` relocated to the dev box and verified (`single_operator_budget/storage/init_depth_only.json`), relay copy removed; 3.72 GiB free afterwards.
-- Grants: `drs_select` $2.99 / $4.49 / $1.00, `drs_train` $33.05 / $44.62 / $1.00 (ledger 12:20Z: $71.73 free, balance $121.94). Decisions: `logs/stages/stage-1/depth_residual_selection/budget/decisions.md`.
-- Order: drs_select; reuse check; drs_train if not reused; the three comparisons with D, gradient and real margin; closeout.
+**DEPTH RESIDUAL SELECTION (STAGE 1, `depth_residual_selection`): SELECTION COMPLETE 2026-12-05; NOT A REUSE; drs_train NEXT.**
+- Selection `runs/drs_select_20261205_122840` COMPLETE in one attempt ($0.7846 of $2.99): 20 rounds, kept 0, 5-17, 34, 35 (removal order 4, 3, 2, 1, 32, 30, 25, 26, 33, 31, 29, 28, 27, 24, 23, 22, 21, 20, 19, 18); init on the relay, record `inits/depth_residual/init_record.json`.
+- Reuse check (`plans/reuse_check.json`): the kept blocks equal none of D, pure gradient and real margin, so the arm trains; plan `plans/training_plan_depth_residual.json`.
+- Storage: D's old init `76c8ca19…` relocated to the dev box (verified; relay copy removed). Grants: `drs_select` $2.99 / $4.49 / $1.00, `drs_train` $33.05 / $44.62 / $1.00.
+- Order: drs_train (9,701 steps, both eval-set-1 modes); the comparisons with D, pure gradient and real margin; closeout.
 
 **P1 (DEPTH REASONING IMPORTANCE, STAGE 1, `depth_reasoning_importance`): MEASUREMENT COMPLETE 2026-12-02, WAITING FOR REVIEW -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/depth_reasoning_importance/REPORT.md`; design `configs/stages/stage-1/depth_reasoning_importance/design.json` (amendment 1: complete-turn readout, before any importance measurement); results `logs/stages/stage-1/depth_reasoning_importance/results/p1_measurement.json`.
@@ -4849,7 +4849,7 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap | `$1186.4038` spent of `$1310.0000`, leaving `$123.5962` |
+| project cap | `$1187.1884` spent of `$1310.0000`, leaving `$122.8116` |
 
 **Full-ceiling sessions the FORMAL allowance funds: 3.** 4 ceilings cost `$120.0000` and the formal allowance has `$98.8304`. Dividing the PACKAGE balance instead gives 3, which is the error: the engineering allowance cannot pay for a formal probe.
 

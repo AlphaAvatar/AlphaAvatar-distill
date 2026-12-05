@@ -1,0 +1,71 @@
+{
+ "row": 0,
+ "tokens": 8192,
+ "cases": [
+  {
+   "removed": [],
+   "candidate": 0,
+   "window": [
+    0,
+    1
+   ],
+   "bitwise_equal": true
+  },
+  {
+   "removed": [],
+   "candidate": 18,
+   "window": [
+    17,
+    18,
+    19
+   ],
+   "bitwise_equal": true
+  },
+  {
+   "removed": [],
+   "candidate": 35,
+   "window": [
+    34,
+    35
+   ],
+   "bitwise_equal": true
+  },
+  {
+   "removed": [
+    18
+   ],
+   "candidate": 19,
+   "window": [
+    17,
+    19,
+    20
+   ],
+   "bitwise_equal": true
+  }
+ ],
+ "ok": true,
+ "standard": "bitwise (torch.equal) between the cached window output and a full bypass forward",
+ "execution": {
+  "torch": "2.11.0+cu128",
+  "transformers": "5.13.1",
+  "python": "3.12.3",
+  "device_type": "cuda",
+  "float32_matmul_precision": "highest",
+  "tf32_matmul": false,
+  "tf32_cudnn": true,
+  "deterministic_algorithms": false,
+  "cudnn_deterministic": false,
+  "cudnn_benchmark": false,
+  "sdpa": {
+   "flash": true,
+   "mem_efficient": true,
+   "math": true,
+   "cudnn": true
+  },
+  "gpu": "NVIDIA L40S",
+  "cuda": "12.8",
+  "cudnn": 91900,
+  "forward_dtype": "bfloat16",
+  "attention": "sdpa"
+ }
+}

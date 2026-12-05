@@ -25,9 +25,9 @@ From `logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_
 | | USD |
 | --- | ---: |
 | provider billed | 1193.6043 |
-| committed | 1238.2822 |
+| committed | 1239.0668 |
 | project cap (logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json) | 1310.0 |
-| remaining under the cap | 71.7178 |
+| remaining under the cap | 70.9332 |
 | account balance at the fetch | 166.3951972729 |
 
 Re-render after committing a new snapshot. A paid launch reads the provider live, never this table.
