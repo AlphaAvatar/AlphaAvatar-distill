@@ -13,7 +13,7 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 - Review report `docs/stages/stage-1/depth_end_residual_selection/REVIEW.md`; design `configs/stages/stage-1/depth_end_residual_selection/design.json`.
 - Metric: E_l^end(S) = sum_i w_i sum_{t in M_i} ||H_end^{S\l} - H_end^S||^2 at the final norm's input, the current student as the reference every round, a real bypass with every later block re-run, D's calibration stream and frozen weights, no normalisation; zero is legal, non-finite or incomplete input refuses. Core `src/aadistill/initialization/statistics/end_residual.py`.
 - Proposed: `ders_select` expected $5.18, cap $7.99, every attempt $11.99, reserve $1.00; `ders_train` expected $16.71, cap $33.05, every attempt $44.62, reserve $1.00. Live ledger 11:03Z: $55.3603 left, no open grant; both grants at once are $3.25 short; in sequence the training grant fits if the selection bills at most $9.74.
-- Storage (relay read live 10:48Z: 33.656 GiB headroom): the selection fits; the training peak is 10.19 GiB short. Options in `plans/storage_plan.json`; nothing deleted or moved.
+- Storage (relay read live 10:48Z: 33.656 GiB headroom): the selection fits; the training peak is 10.19 GiB short. Options in `plans/storage_plan.json`. After the 2026-12-06 dev-box cleanup (six weight files retired by the maintainer, 37.44 GiB, tombstones `devbox_20261206_*`; dev box 42 GiB free) relocating 11.2 GiB of relay objects to the dev box is executable; nothing on the relay moved.
 - Decisions owed: REVIEW.md section 7.
 
 **DEPTH MARGIN SELECTION (STAGE 1, `depth_margin_selection`): ROUND 8 COMPLETE 2026-12-05 -- WAITING FOR REVIEW; NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
@@ -21,7 +21,7 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 - Static fluid formal core (570 items, 558 groups), thinking / non-thinking: D 16.14% / 17.54%; real margin 21.05% / 17.02% (R-D +4.91 [+1.78, +8.04] / -0.53 [-3.68, +2.77]); pure gradient 12.81% / 12.63% (G-D -3.33 [-6.56, -0.34] / -4.91 [-7.84, -2.10]). Final validation KL D 0.4104, real 0.4445, gradient 0.5029.
 - Sessions: select `dms_select_20261203_183219` $6.9961; real `dms_train_20261204_214016` $15.6994; gradient `dms_train_20261204_005858` (final lost at the upload, repaired) + four failed takeover draws + `dms_train_20261204_175158` $3.9182 = $20.9050. Waste about $5.30 (lessons `logs/experiences/stage-1/`).
 - Grants: dms_generate, dms_resample, dms_select and dms_train all CLOSED (remainders void); experiment total $44.6419; committed $1,238.2734 of $1,310 at 12:05Z.
-- Weights: both finals on the dev box (`storage/finals_<arm>.json`, relay copies retired); both inits still on the relay (3.73 GiB each), kept until the maintainer decides (REPORT.md section 7).
+- Weights: the real-margin final on the dev box (`storage/finals_<arm>.json`, relay copies retired); the pure-gradient final's weights retired 2026-12-06 (maintainer, dev-box disk; tombstone `devbox_20261206_dms_depth_margin_grad_s20260726_final`; its record and sealed sets stay); both inits still on the relay (3.73 GiB each), kept until the maintainer decides (REPORT.md section 7).
 
 **DEPTH RESIDUAL SELECTION (STAGE 1, `depth_residual_selection`): COMPLETE 2026-12-06 -- WAITING FOR REVIEW; NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/depth_residual_selection/REPORT.md`; comparisons `logs/stages/stage-1/depth_residual_selection/results/comparisons_seed20260726.json` (one seed, descriptive).
@@ -61,7 +61,7 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
   `configs/stages/stage-1/depth_recurrence/design.json`; decisions.md 2026-11-30 to 2026-12-02; result
   `logs/stages/stage-1/depth_recurrence/results/recurrence_seed20260726.json`.
 - Arms, each block run once per teacher layer of its span on 36 logical layers:
-  - V2-D `depth_loop_kept`: SOB1's 16 kept blocks from D's init; final `b5d60710...` kept on the relay;
+  - V2-D `depth_loop_kept`: SOB1's 16 kept blocks from D's init; final `b5d60710...` (moved to the dev box 2026-12-04, its weights retired 2026-12-06 by the maintainer; record and sealed sets stay);
   - V2-M `depth_loop_split`: v1-new's untrained 18-block init `1d556a8d`; final `2cfa7bed...` kept on the relay.
 - V2-M's runs, one L40S at $1.09/h:
   - `dmr1_loop_train_20261130_185329`, $0.9806: out of memory at step 257; the registered step `loss.kd_chunk`
@@ -133,6 +133,9 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
     (tombstones `relay_sob1_train_*`);
   - FFN + attention `589acf28…` / `64292e50…` on the dev box since 2026-11-26 (moved from the relay, maintainer storage
     option a; relay copies retired, tombstones `relay_sob1_train_ffn_attention_*`).
+  - Since retired from the dev box (maintainer, disk): the three seed-20260801 finals 2026-12-01
+    (`devbox_20261201_sob1_*`); the width and FFN + attention seed-20260726 finals and both their inits 2026-12-06
+    (`devbox_20261206_sob1_*`). D's final `5635c33e…` and init stay. Records and sealed sets of every unit stay.
 
   Paths and sha256: REPORT.md section 8, `storage/local_retention_phase2.json`.
 - Owed to the maintainer: the review of the report, when to merge, and the next round's path. The six finals stay at

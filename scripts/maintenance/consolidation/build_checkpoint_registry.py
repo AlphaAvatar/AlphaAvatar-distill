@@ -141,21 +141,21 @@ CLASSIFY: dict[str, dict] = {
     #: storage/local_retention_phase2.json): FFN + attention's two moved here from the relay on 2026-11-26 (maintainer
     #: 2026-11-27, storage option a; relocate_relay_finals.py), their relay copies retired as redundant. 2026-12-01
     #: (maintainer, dev-box disk): the three seed-20260801 finals' weights and the depth init's dev-box copy retired
-    #: (tombstones devbox_20261201_sob1_*); their configs and completion records stay here.
+    #: (tombstones devbox_20261201_sob1_*); their configs and completion records stay here. 2026-12-06 (maintainer,
+    #: dev-box disk): the width and FFN + attention seed-20260726 finals' and initializations' weights retired
+    #: (tombstones devbox_20261206_sob1_*); what remains is D (the depth init and its seed-20260726 final).
     "aad-artifacts/stage1_single_operator_budget/": dict(
         experiment="SOB1", role="a ~2B single-operator initialization (bf16) or its mapping, or a phase-2 final",
         retention="reproducibility_required", status="active",
         why="the initializations were the inputs of phase 2's six recovery runs (plans/training_plan_<arm>.json; "
             "phase 2 COMPLETE, its kind closed, so no run consumes them now); a final is a measured endpoint of the "
             "completed study (results/study_completion.json, 2026-11-25 COMPLETE)",
-        never_delete="the three seed-20260726 finals here are their only copies (relay copies retired, tombstones "
-                     "relay_sob1_train_*; FFN + attention's moved from the relay 2026-11-26, maintainer storage "
-                     "option a) and the endpoints the report measured, kept at their approved placement (the three "
-                     "seed-20260801 finals' weights retired 2026-12-01, maintainer, tombstones "
-                     "devbox_20261201_sob1_*); the width and FFN + attention initializations (here only) and the "
-                     "depth one (on the relay only since 2026-12-01) are kept until the next round's plan is "
-                     "fixed (maintainer, 2026-11-26), and their retirement is then decided by that plan's explicit "
-                     "consumers (AGENTS.md 2.5). DECLARED CONSUMERS (DMR1, prepared 2026-11-26): the depth "
+        never_delete="D's seed-20260726 final here is its only copy (relay copy retired, tombstones "
+                     "relay_sob1_train_*) and the endpoint the report measured, kept at its approved placement; D's "
+                     "init is here since its relocation from the relay (2026-12-05). Retired (maintainer, dev-box "
+                     "disk): the three seed-20260801 finals' weights 2026-12-01 (tombstones devbox_20261201_sob1_*); "
+                     "the width and FFN + attention seed-20260726 finals' and initializations' weights 2026-12-06 "
+                     "(tombstones devbox_20261206_sob1_*), their configs, records and sealed sets stay. DECLARED CONSUMERS (DMR1, prepared 2026-11-26): the depth "
                      "initialization is variant 1's base (its tensor digests, configs/stages/stage-1/depth_merge/"
                      "depth_init_tensor_digests.json) and the KEPT path's training-pre initialization of variants 2 "
                      "and 3 (its relay copy; configs/stages/stage-1/depth_recurrence/design.json :: base.kept_init); "

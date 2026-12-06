@@ -42,3 +42,13 @@ here follow AGENTS.md 3.2 (budget records live with the experiment).
 - Decision: nothing is issued, bought, deleted or moved. No closed grant's remainder is reused; the project cap is not
   raised.
 - Revisit when: the maintainer reviews `docs/stages/stage-1/depth_end_residual_selection/REVIEW.md`.
+
+## 2026-12-06 — Storage update after the dev-box cleanup (same day, later)
+
+- The maintainer retired six dev-box weight files (37.44 GiB; `logs/maintenance/decisions.md`, 2026-12-06; tombstones
+  `devbox_20261206_*`), after the unprotected room was cleared (0.73 GiB). The dev box now has 41.62 GiB free.
+- `plans/storage_plan.json` regenerated: after this arm's evidence the dev box keeps 40.97 GiB, so relocating any of
+  R1-R3 (11.2 GiB) from the relay to the dev box is now executable and leaves 29.77 GiB, above the 3.5 GiB margin.
+  The relay figures are unchanged (live read 10:48:26Z): the training peak is still 10.19 GiB short until one of
+  R1-R5 is decided.
+- Decision: nothing moved on the relay; the choice among R1-R5 stays with the maintainer.

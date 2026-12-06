@@ -963,3 +963,37 @@ these. `$0`, no pod, no GPU.
 - Alternatives considered: one global `logs/shared/budget/` (refused by the brief); splitting the cumulative early ledger line by line (would change its totals); rewriting frozen payloads (refused).
 - Risks: an old script outside the checked set that hard-codes a `logs/budget/` path now fails loudly (FileNotFoundError or `BudgetRecordError`), never reads zero.
 - Revisit when: a new experiment starts (its grant goes in its own `budget/approvals/` from the first day).
+
+
+## 2026-12-06 (UTC) — Dev-box disk: six checkpoint weight files retired (maintainer decision)
+
+- Context: the dev box's `/` was at 98% (3.5 GiB free of 197 GiB) after depth_end_residual_selection's preparation.
+  That left the pod simulator's suite refused (it needs 20 GiB) and no room for the relay-to-dev-box relocation that
+  depth_end_residual_selection's storage plan lists. The unprotected room was cleared first: the pushed
+  depth_residual_selection prep worktree (0.36 GiB; its branch and commits stay) and six rebuildable session bundles
+  of depth_margin_selection (0.37 GiB; every commit is on the remote, the relay copies already retired 2026-12-04
+  under the same rule), giving 4.2 GiB. Everything left is protected weights, each the only copy.
+- Decision: the maintainer (2026-12-06, in session, selecting all four offered groups: "纯梯度组 final, V2-D final,
+  SOB1 宽度/FFN 两个初始化, SOB1 宽度/FFN 两个 final") retires the weight bytes (`model.safetensors` only) of:
+  - depth_margin_selection's pure-gradient final `fe490875…` (7.46 GiB): the weakest arm; both modes evaluated and
+    reported (REPORT.md, `results/comparisons_seed20260726.json`); its init stays on the relay;
+  - DMR1 V2-D's final `b5d60710…` (7.46 GiB; kept by the maintainer 2026-11-29, relocated to the dev box
+    2026-12-04): evaluated, R1-R4 computed (`depth_recurrence/results/recurrence_seed20260726.json`);
+  - SOB1's residual-width and FFN + attention initializations `c853640b…`, `4429c949…` (7.50 GiB; kept "until the next
+    round's plan is fixed", then the maintainer's decision, 2026-11-26): phase 2 complete, no run consumes them;
+  - SOB1's residual-width and FFN + attention seed-20260726 finals `00b430fd…`, `589acf28…` (15.00 GiB): the
+    endpoints SOB1's report measured; their sealed sets and every score stay.
+- Kept: D's init and seed-20260726 final (the registered control), the real-margin final, v1-new's init, TPI1's init
+  and statistics, D1's canonical reference initialization. Every config, completion record, `final.json`, sealed
+  evaluation set, hash and report stays; each retired file gets a tombstone in
+  `logs/maintenance/inventories/checkpoint_tombstones.json` before it goes (`retire_artifact.py`, which re-hashes it).
+- Consumers (audit 2026-12-06): no launcher, driver, setup or design reads these bytes. The comparisons and the
+  completion checks read `final.json` records and sealed sets (`single_operator_budget.completion.final_problems`),
+  never the weights; depth_end_residual_selection's design names `fe490875…` only as an identity and its reuse rule
+  reads the final record. The remaining mentions are records and finished maintenance tools (relocations, option A).
+- Alternatives considered: other storage (the relay is itself 10.19 GiB short at depth_end_residual_selection's
+  training peak); keeping every final (leaves the dev box at 4.2 GiB).
+- Risks: the six retired files can no longer be re-evaluated or trained further. A new measurement of those units
+  means retraining (one paid L40S session each) or, for the two inits, a paid rebuild that is not verified
+  byte-identical.
+- Revisit when: the dev box needs space again.

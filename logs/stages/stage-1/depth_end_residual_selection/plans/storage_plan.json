@@ -18,7 +18,7 @@
   "relay_used_gib": 53.866,
   "relay_basis": "logs/stages/stage-1/depth_end_residual_selection/storage/relay_read_2026-12-06T1048Z.json (live read 2026-12-06T10:48:26Z); every session gate re-reads the relay live",
   "inventory": "logs/stages/stage-1/depth_end_residual_selection/storage/inventory_2026-12-06T1048Z.json",
-  "dev_free_now_gib": 3.483
+  "dev_free_now_gib": 41.62
  },
  "final_on_the_relay": {
   "timeline": [
@@ -92,7 +92,7 @@
   "training_peak_gap_gib": 10.191,
   "dev_box": {
    "needs": "the two sessions' evidence only (selection bound 0.5 GiB, training 0.15 GiB)",
-   "free_after_gib": 2.836,
+   "free_after_gib": 40.973,
    "fits": true
   }
  },
@@ -108,9 +108,9 @@
    "fits": true,
    "as_relocation_to_the_dev_box": {
     "dev_box_needs_gib": 11.199,
-    "dev_box_free_after_evidence_gib": 2.836,
-    "executable": false,
-    "why_not": "the dev box would keep -8.363 GiB, below the 3.5 GiB margin (it is shared with another project; nothing on it is a non-protected product of this project to clear)"
+    "dev_box_free_after_evidence_gib": 40.973,
+    "executable": true,
+    "why_not": null
    },
    "as_retirement": "deletion under AGENTS.md 2.5's standing rule needs the maintainer's retention decision first (each object is the only copy and KEEP); not proposed here"
   },
@@ -126,9 +126,9 @@
    "fits": true,
    "as_relocation_to_the_dev_box": {
     "dev_box_needs_gib": 11.2,
-    "dev_box_free_after_evidence_gib": 2.836,
-    "executable": false,
-    "why_not": "the dev box would keep -8.364 GiB, below the 3.5 GiB margin (it is shared with another project; nothing on it is a non-protected product of this project to clear)"
+    "dev_box_free_after_evidence_gib": 40.973,
+    "executable": true,
+    "why_not": null
    },
    "as_retirement": "deletion under AGENTS.md 2.5's standing rule needs the maintainer's retention decision first (each object is the only copy and KEEP); not proposed here"
   },
@@ -143,9 +143,9 @@
    "fits": true,
    "as_relocation_to_the_dev_box": {
     "dev_box_needs_gib": 11.199,
-    "dev_box_free_after_evidence_gib": 2.836,
-    "executable": false,
-    "why_not": "the dev box would keep -8.363 GiB, below the 3.5 GiB margin (it is shared with another project; nothing on it is a non-protected product of this project to clear)"
+    "dev_box_free_after_evidence_gib": 40.973,
+    "executable": true,
+    "why_not": null
    },
    "as_retirement": "deletion under AGENTS.md 2.5's standing rule needs the maintainer's retention decision first (each object is the only copy and KEEP); not proposed here"
   },
@@ -162,35 +162,13 @@
  ],
  "dev_box_room": {
   "to_relocate_R1_instead_of_retiring_it": {
-   "dev_box_room_needed_gib": 11.863,
-   "rule": "after the evidence the dev box keeps 2.836 GiB; R1 (11.199 GiB) plus the 3.5 GiB margin needs 11.863 GiB more",
-   "candidates": [
-    {
-     "object": "SOB1 residual_width final (seed 20260726, 00b430fd...)",
-     "bytes": 8045000112,
-     "path": "~/aad-artifacts/stage1_single_operator_budget/residual_width-s20260726/final/00b430fdcef27257",
-     "gib": 7.492
-    },
-    {
-     "object": "SOB1 ffn_attention final (seed 20260726, 589acf28...)",
-     "bytes": 8068311496,
-     "path": "~/aad-artifacts/stage1_single_operator_budget/ffn_attention-s20260726/final/589acf286481f495",
-     "gib": 7.514
-    },
-    {
-     "object": "SOB1 residual_width init (c853640b...)",
-     "bytes": 4022523088,
-     "path": "~/aad-artifacts/stage1_single_operator_budget/residual_width/init/c853640b1ce2392c",
-     "gib": 3.746
-    },
-    {
-     "object": "SOB1 ffn_attention init (4429c949...)",
-     "bytes": 4034178856,
-     "path": "~/aad-artifacts/stage1_single_operator_budget/ffn_attention/init/4429c94994a5bd1f",
-     "gib": 3.757
-    }
-   ],
-   "status": "each is the only copy and registered reproducibility_required: retiring any is the maintainer's decision (AGENTS.md 2.5 consumer audit and tombstone); not proposed by this round"
+   "dev_box_room_needed_gib": 0.0,
+   "rule": "after the evidence the dev box keeps 40.973 GiB; R1 (11.199 GiB) plus the 3.5 GiB margin fits, leaving 29.774 GiB",
+   "made_by": {
+    "decision": "logs/maintenance/decisions.md, 2026-12-06 (UTC): six checkpoint weight files retired",
+    "tombstones": "logs/maintenance/inventories/checkpoint_tombstones.json :: devbox_20261206_*",
+    "freed_gib": 37.44
+   }
   }
  },
  "candidates": [

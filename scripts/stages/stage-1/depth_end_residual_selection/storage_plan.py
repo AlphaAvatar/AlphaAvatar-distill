@@ -62,18 +62,12 @@ CANDIDATES = [
      "consumers": "a possible second seed of the real-margin arm would stage it from the relay"}]
 
 
-#: dev-box objects whose retirement (AGENTS.md 2.5, after a consumer audit, with a tombstone) would make the room a
-#: relay -> dev-box relocation needs; each is the ONLY copy, registered ``reproducibility_required`` / active in
-#: logs/maintenance/inventories/checkpoint_registry.json; listed for the maintainer, never touched here
-DEV_ROOM_CANDIDATES = [
-    {"object": "SOB1 residual_width final (seed 20260726, 00b430fd...)", "bytes": 8045000112,
-     "path": "~/aad-artifacts/stage1_single_operator_budget/residual_width-s20260726/final/00b430fdcef27257"},
-    {"object": "SOB1 ffn_attention final (seed 20260726, 589acf28...)", "bytes": 8068311496,
-     "path": "~/aad-artifacts/stage1_single_operator_budget/ffn_attention-s20260726/final/589acf286481f495"},
-    {"object": "SOB1 residual_width init (c853640b...)", "bytes": 4022523088,
-     "path": "~/aad-artifacts/stage1_single_operator_budget/residual_width/init/c853640b1ce2392c"},
-    {"object": "SOB1 ffn_attention init (4429c949...)", "bytes": 4034178856,
-     "path": "~/aad-artifacts/stage1_single_operator_budget/ffn_attention/init/4429c94994a5bd1f"}]
+#: dev-box room: on 2026-12-06 the maintainer retired six dev-box weight files (37.44 GiB; logs/maintenance/decisions.md,
+#: tombstones devbox_20261206_*), which is what made the relay -> dev-box relocation of R1-R3 executable; nothing else on
+#: the dev box is proposed here
+DEV_ROOM_RETIRED = {"decision": "logs/maintenance/decisions.md, 2026-12-06 (UTC): six checkpoint weight files retired",
+                    "tombstones": "logs/maintenance/inventories/checkpoint_tombstones.json :: devbox_20261206_*",
+                    "freed_gib": 37.44}
 
 
 def sizes() -> dict:
@@ -144,19 +138,17 @@ def plan(dev_free_now: int) -> dict:
                             "executable": dev_r - freed >= DEV_MARGIN_GIB * GIB,
                             "why_not": None if dev_r - freed >= DEV_MARGIN_GIB * GIB else
                             f"the dev box would keep {g(dev_r - freed)} GiB, below the {DEV_MARGIN_GIB} GiB margin "
-                            "(it is shared with another project; nothing on it is a non-protected product of this "
-                            "project to clear)"},
+                            "(it is shared with another project)"},
                         "as_retirement": "deletion under AGENTS.md 2.5's standing rule needs the maintainer's retention "
                                          "decision first (each object is the only copy and KEEP); not proposed here"})
     r1 = int(options[0]["frees_gib"] * GIB)
     room = int(r1 + DEV_MARGIN_GIB * GIB - dev_r)
     dev_room = {"to_relocate_R1_instead_of_retiring_it": {
-        "dev_box_room_needed_gib": g(room),
+        "dev_box_room_needed_gib": g(max(0, room)),
         "rule": f"after the evidence the dev box keeps {g(dev_r)} GiB; R1 ({options[0]['frees_gib']} GiB) plus the "
-                f"{DEV_MARGIN_GIB} GiB margin needs {g(room)} GiB more",
-        "candidates": [{**c, "gib": g(c["bytes"])} for c in DEV_ROOM_CANDIDATES],
-        "status": "each is the only copy and registered reproducibility_required: retiring any is the maintainer's "
-                  "decision (AGENTS.md 2.5 consumer audit and tombstone); not proposed by this round"}}
+                f"{DEV_MARGIN_GIB} GiB margin " + (f"needs {g(room)} GiB more" if room > 0 else
+                                                   f"fits, leaving {g(dev_r - r1)} GiB"),
+        "made_by": DEV_ROOM_RETIRED}}
     options.append({"option": "R4: buy relay storage", "frees_gib": None,
                     "need_gib": g(gap), "note": "not authorized in this round (the brief: no storage purchase)"})
     options.append({"option": "R5: run the selection now, hold the training until a storage decision",

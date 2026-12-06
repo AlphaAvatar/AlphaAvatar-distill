@@ -143,7 +143,9 @@ INVENTORY_RULES = (
     ("durable/stage1_depth_recurrence/depth_loop_kept/depth_loop_kept-s20260726/final", "RETIRED", "V2-D's trained "
      "final (dmr1_loop_train_20261129_142639, kept, maintainer 2026-11-29): relocated to the dev box 2026-12-04 under "
      "option A (maintainer brief, eighth round), verified there, relay copy removed (tombstone "
-     "relay_dms_option_a_v2d_final_*; logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_kept.json)"),
+     "relay_dms_option_a_v2d_final_*; logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_kept.json); the "
+     "dev-box copy's weights retired 2026-12-06 (maintainer, dev-box disk; tombstone "
+     "devbox_20261206_dmr1_depth_loop_kept_s20260726_final)"),
     ("durable/stage1_depth_margin_selection/depth_margin_real/init", "KEEP", "the real-margin arm's 16-layer init "
      "(dms_select_20261203_183219): the training session stages it from here, its only copy"),
     ("durable/stage1_depth_margin_selection/depth_margin_grad/init", "KEEP", "the pure-gradient arm's 16-layer init "
