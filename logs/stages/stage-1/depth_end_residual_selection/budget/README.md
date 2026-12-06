@@ -4,4 +4,8 @@
 
 This experiment's money and permission records (`logs/stages/stage-1/depth_end_residual_selection/budget/`). The root index is [`logs/budget.md`](../../../../budget.md). Nothing here authorizes anything; a grant is read by the launcher that funds it, never from this page.
 
-* [`decisions.md`](decisions.md) — decision records: 2 entries, 2026-12-06 .. 2026-12-06
+## approvals/
+
+* [`approvals/ders_select_grant.json`](approvals/ders_select_grant.json) — granted; project cap $1310.0
+
+* [`decisions.md`](decisions.md) — decision records: 3 entries, 2026-12-06 .. 2026-12-06
