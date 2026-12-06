@@ -1,0 +1,25 @@
+{
+ "schema": "aadistill.stage1.depth_end_residual_selection.relay_read/v1",
+ "read_utc": "2026-12-06T15:18:34Z",
+ "relay": "AlphaAvatar/aadistill-artifacts",
+ "headroom_bytes": 49710891008,
+ "headroom_gib": 46.297,
+ "refused_at_gib": 46.312,
+ "used_bytes": 44266432425,
+ "used_gib": 41.226,
+ "how": "stages.depth_merge.storage.live(): LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)",
+ "change_since_previous": "after ders_select (its init 3.73 GiB and bundle on the relay) and the retirement of the two DMR1 finals (2 x 8.22 GiB; tombstones relay_20261206_dmr1_*)",
+ "training_need": {
+  "rotation_peak_bytes": 41869144064,
+  "end_bytes": 8015407104,
+  "archive_bytes": 134217728,
+  "peak_bytes": 41869144064,
+  "margin_bytes": 1073741824,
+  "need_bytes": 42942885888,
+  "need_gib": 39.99,
+  "rule": "max(rotation peak, rotation end + closeout archive) + the registered margin"
+ },
+ "fits": true,
+ "read_only": "nothing uploaded, stored or deleted by this read",
+ "authorizes": "nothing"
+}

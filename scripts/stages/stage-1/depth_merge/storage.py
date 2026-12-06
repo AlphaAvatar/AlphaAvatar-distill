@@ -129,8 +129,10 @@ INVENTORY_RULES = (
      "maintainer 2026-11-29): relocated to the dev box 2026-12-04 under option A (maintainer brief, eighth round), "
      "verified there, relay copy removed (tombstone relay_dms_option_a_v1new_init_*; "
      "logs/stages/stage-1/depth_merge/storage/init_depth_merge_split.json)"),
-    ("durable/stage1_depth_merge/depth_merge_split/depth_merge_split-s20260726", "KEEP", "v1-new's trained final, "
-     "kept for the maintainer's review with its evidence (maintainer 2026-11-29)"),
+    ("durable/stage1_depth_merge/depth_merge_split/depth_merge_split-s20260726", "RETIRED", "v1-new's trained final "
+     "(kept 2026-11-29); retired 2026-12-06 (maintainer: historical checkpoints with their results may be deleted) for "
+     "depth_end_residual_selection's training peak, tombstone relay_20261206_dmr1_depth_merge_split_s20260726_final; "
+     "its records and sealed sets stay"),
     ("durable/stage1_depth_merge/depth_merge_split/statistics", "KEEP", "v1-new's build statistics (the init's "
      "provenance)"),
     ("durable/stage1_single_operator_budget/depth_only/init", "KEEP", "V2-D's base: the pod stages it from here "
@@ -162,9 +164,10 @@ INVENTORY_RULES = (
     ("durable/stage1_depth_end_residual_selection/depth_end_residual/depth_end_residual-s20260726/final", "KEEP",
      "the end-residual arm's trained final (ders_train, not yet run): kept on the relay for review and a possible "
      "second seed (proposed placement, pending the maintainer's approval)"),
-    ("durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/final", "KEEP", "V2-M's trained "
-     "final (dmr1_loop_train_20261201_143710, 2026-12-01; resumed from attempt 2's save point 6,624), kept with its "
-     "evidence: no new V2 final is deleted for space (maintainer 2026-11-30)"),
+    ("durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/final", "RETIRED", "V2-M's trained "
+     "final (dmr1_loop_train_20261201_143710; kept 2026-11-30); retired 2026-12-06 (maintainer: historical checkpoints "
+     "with their results may be deleted) for depth_end_residual_selection's training peak, tombstone "
+     "relay_20261206_dmr1_depth_loop_split_s20260726_final; its records and sealed sets stay"),
     ("permanent_controls/", "KEEP", "permanent controls (protected)"),
     ("stage1/qwen3_0p6b_init_v0/", "KEEP", "the canonical 0.6B init and its random baseline (anchors)"),
     ("stage0_calvol/finalists/", "KEEP", "named by Stage-2 configs"),

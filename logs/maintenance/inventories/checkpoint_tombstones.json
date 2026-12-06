@@ -48,10 +48,10 @@
  "note": "A tombstone is the precondition for deletion. Every entry carries the hash, the reason, whether reconstruction is possible, the recipe and its cost, and where the frozen results live. A scientific conclusion must never depend on a file still happening to exist at some path.",
  "totals": {
   "_owner": "the active-tombstone accounting. Derive counts and bytes from here, not by summing the list and hoping the caller remembered to skip withdrawals.",
-  "tombstones_total": 183,
-  "active": 180,
-  "active_retired_bytes": 836253068076,
-  "active_retired_human": "778.821 GiB",
+  "tombstones_total": 185,
+  "active": 182,
+  "active_retired_bytes": 853898820972,
+  "active_retired_human": "795.255 GiB",
   "withdrawn": 3,
   "withdrawn_ids": [
    "devbox_20261201_sob1_depth_only_init_copy",
@@ -13139,6 +13139,145 @@
    "tombstone_written_utc": "2026-12-06T11:33:13+00:00",
    "deletion": {
     "status": "DELETED"
+   }
+  },
+  {
+   "canonical_id": "relay_20261206_dmr1_depth_merge_split_s20260726_final",
+   "historical_paths": [
+    "durable/stage1_depth_merge/depth_merge_split/depth_merge_split-s20260726/final/2ffba057748076a2/model.safetensors"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_depth_merge/depth_merge_split/depth_merge_split-s20260726/final/2ffba057748076a2/model.safetensors",
+   "retention_tier": "TIER_4_DISPOSABLE",
+   "experiment": "DMR1-M",
+   "seed": null,
+   "scientific_role": "DMR1 v1-new (depth_merge_split), seed 20260726: the trained final (2ffba057748076a2)",
+   "weights_sha256": "2ffba057748076a24ba78aa47e4ffdcca62b020983cf430688647a709488ce42",
+   "config_sha256": null,
+   "architecture": null,
+   "size_bytes": 8822876448,
+   "size_human": "8.22 GiB",
+   "n_files": 1,
+   "members": [
+    {
+     "path": "durable/stage1_depth_merge/depth_merge_split/depth_merge_split-s20260726/final/2ffba057748076a2/model.safetensors",
+     "size_bytes": 8822876448,
+     "sha256": "2ffba057748076a24ba78aa47e4ffdcca62b020983cf430688647a709488ce42"
+    }
+   ],
+   "references_at_deletion": [
+    "configs/stages/stage-1/depth_recurrence/design.json",
+    "docs/stages/stage-1/reasoning_inheritance/DMR1_REVIEW.md",
+    "logs/maintenance/inventories/checkpoint_registry.json",
+    "logs/stages/stage-1/depth_margin_selection/storage/inventory_2026-12-03T1020Z.json",
+    "logs/stages/stage-1/depth_merge/results/split_seed20260726.json",
+    "logs/stages/stage-1/depth_merge/runs/dmr1_split_train_20261128_184258/closeout/session_completion.json",
+    "logs/stages/stage-1/depth_merge/runs/dmr1_split_train_20261128_184258/evidence/depth_merge_split-s20260726/evaluation_non_thinking/completion.json",
+    "logs/stages/stage-1/depth_merge/runs/dmr1_split_train_20261128_184258/evidence/depth_merge_split-s20260726/evaluation_non_thinking/packages.json",
+    "logs/stages/stage-1/depth_merge/runs/dmr1_split_train_20261128_184258/evidence/depth_merge_split-s20260726/evaluation_thinking/completion.json",
+    "logs/stages/stage-1/depth_merge/runs/dmr1_split_train_20261128_184258/evidence/depth_merge_split-s20260726/evaluation_thinking/packages.json",
+    "logs/stages/stage-1/depth_merge/runs/dmr1_split_train_20261128_184258/evidence/depth_merge_split-s20260726/final.json",
+    "logs/stages/stage-1/depth_merge/runs/dmr1_split_train_20261128_184258/evidence/report.json",
+    "logs/stages/stage-1/depth_merge/runs/dmr1_split_train_20261128_184258/evidence/units.json",
+    "logs/stages/stage-1/depth_merge/storage/finals_depth_merge_split.json",
+    "logs/stages/stage-1/depth_recurrence/results/recurrence_seed20260726.json"
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "reason_physical_weights_deleted": "v1-new evaluated in both modes, its results recorded (DMR1_REVIEW.md); the V2-M comparison's control by identity; retired from the relay for depth_end_residual_selection's training peak on the maintainer's 2026-12-06 decision",
+   "canonical_surviving_evidence": "logs/stages/stage-1/depth_merge/runs/dmr1_split_train_20261128_184258/closeout/session_completion.json",
+   "relay_hash_verified": true,
+   "reconstruction_recipe": "retrain the unit (logs/stages/stage-1/depth_merge/plans/training_plan_depth_merge_split.json, seed 20260726)",
+   "reconstruction_kind": "retrain",
+   "byte_identical_reconstruction": "not_expected",
+   "byte_identical_evidence": null,
+   "same_hash_copies": [],
+   "deterministic_reconstruction_possible": false,
+   "expected_reconstruction_cost": "one paid L40S training session",
+   "frozen_results_location": "logs/stages/stage-1/depth_recurrence/results/recurrence_seed20260726.json",
+   "maintainer_decision": "logs/maintenance/decisions.md, 2026-12-06 (UTC) — Relay: two historical DMR1 finals retired for depth_end_residual_selection's training peak (maintainer decision): \"可以删除有结果的历史checkpoint\"",
+   "deleted_utc": "2026-12-06T15:17:30+00:00",
+   "tombstone_written_utc": "2026-12-06T15:17:14+00:00",
+   "deletion": {
+    "status": "DELETED",
+    "relay_commit": "01bc6045deec17e6f8a51a5a5db227214a20cb24",
+    "method": "CommitOperationDelete of the path, then permanently_delete_lfs_files(rewrite_history=True) on the one LFS object with this oid",
+    "lfs_bytes_before": 61912185321,
+    "lfs_bytes_after": 53089308873,
+    "freed_bytes": 8822876448,
+    "verified": {
+     "oid_left": [],
+     "path_in_head": false
+    }
+   }
+  },
+  {
+   "canonical_id": "relay_20261206_dmr1_depth_loop_split_s20260726_final",
+   "historical_paths": [
+    "durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/final/2cfa7bedb87afa3d/model.safetensors"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/final/2cfa7bedb87afa3d/model.safetensors",
+   "retention_tier": "TIER_4_DISPOSABLE",
+   "experiment": "DMR1-R",
+   "seed": null,
+   "scientific_role": "DMR1 V2-M (depth_loop_split), seed 20260726: the trained final (2cfa7bedb87afa3d)",
+   "weights_sha256": "2cfa7bedb87afa3ddc7a7a455b1e797821302e142de43e7105115c0d7b990a46",
+   "config_sha256": null,
+   "architecture": null,
+   "size_bytes": 8822876448,
+   "size_human": "8.22 GiB",
+   "n_files": 1,
+   "members": [
+    {
+     "path": "durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/final/2cfa7bedb87afa3d/model.safetensors",
+     "size_bytes": 8822876448,
+     "sha256": "2cfa7bedb87afa3ddc7a7a455b1e797821302e142de43e7105115c0d7b990a46"
+    }
+   ],
+   "references_at_deletion": [
+    "docs/stages/stage-1/reasoning_inheritance/DMR1_REVIEW.md",
+    "logs/maintenance/inventories/checkpoint_registry.json",
+    "logs/stages/stage-1/depth_margin_selection/storage/inventory_2026-12-03T1020Z.json",
+    "logs/stages/stage-1/depth_recurrence/budget/approvals/dmr1_dmr1_loop_train_grant.json",
+    "logs/stages/stage-1/depth_recurrence/results/recurrence_seed20260726.json",
+    "logs/stages/stage-1/depth_recurrence/runs/dmr1_loop_train_20261201_143710/closeout/session_completion.json",
+    "logs/stages/stage-1/depth_recurrence/runs/dmr1_loop_train_20261201_143710/evidence/depth_loop_split-s20260726/evaluation_non_thinking/completion.json",
+    "logs/stages/stage-1/depth_recurrence/runs/dmr1_loop_train_20261201_143710/evidence/depth_loop_split-s20260726/evaluation_non_thinking/packages.json",
+    "logs/stages/stage-1/depth_recurrence/runs/dmr1_loop_train_20261201_143710/evidence/depth_loop_split-s20260726/evaluation_thinking/completion.json",
+    "logs/stages/stage-1/depth_recurrence/runs/dmr1_loop_train_20261201_143710/evidence/depth_loop_split-s20260726/evaluation_thinking/packages.json",
+    "logs/stages/stage-1/depth_recurrence/runs/dmr1_loop_train_20261201_143710/evidence/depth_loop_split-s20260726/final.json",
+    "logs/stages/stage-1/depth_recurrence/runs/dmr1_loop_train_20261201_143710/evidence/report.json",
+    "logs/stages/stage-1/depth_recurrence/runs/dmr1_loop_train_20261201_143710/evidence/units.json",
+    "logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_split.json"
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "reason_physical_weights_deleted": "V2-M evaluated in both modes, R1-R4 computed and recorded; retired from the relay for depth_end_residual_selection's training peak on the maintainer's 2026-12-06 decision",
+   "canonical_surviving_evidence": "logs/stages/stage-1/depth_recurrence/runs/dmr1_loop_train_20261201_143710/closeout/session_completion.json",
+   "relay_hash_verified": true,
+   "reconstruction_recipe": "retrain the unit (logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_split.json, seed 20260726)",
+   "reconstruction_kind": "retrain",
+   "byte_identical_reconstruction": "not_expected",
+   "byte_identical_evidence": null,
+   "same_hash_copies": [],
+   "deterministic_reconstruction_possible": false,
+   "expected_reconstruction_cost": "one paid L40S training session",
+   "frozen_results_location": "logs/stages/stage-1/depth_recurrence/results/recurrence_seed20260726.json",
+   "maintainer_decision": "logs/maintenance/decisions.md, 2026-12-06 (UTC) — Relay: two historical DMR1 finals retired for depth_end_residual_selection's training peak (maintainer decision): \"可以删除有结果的历史checkpoint\"",
+   "deleted_utc": "2026-12-06T15:17:47+00:00",
+   "tombstone_written_utc": "2026-12-06T15:17:31+00:00",
+   "deletion": {
+    "status": "DELETED",
+    "relay_commit": "6fd887fa0a8080d9ee21ed526b573d6a45e16d79",
+    "method": "CommitOperationDelete of the path, then permanently_delete_lfs_files(rewrite_history=True) on the one LFS object with this oid",
+    "lfs_bytes_before": 53089308873,
+    "lfs_bytes_after": 44266432425,
+    "freed_bytes": 8822876448,
+    "verified": {
+     "oid_left": [],
+     "path_in_head": false
+    }
    }
   }
  ],
