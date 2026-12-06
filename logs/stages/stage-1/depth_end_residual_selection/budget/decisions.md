@@ -52,3 +52,20 @@ here follow AGENTS.md 3.2 (budget records live with the experiment).
   The relay figures are unchanged (live read 10:48:26Z): the training peak is still 10.19 GiB short until one of
   R1-R5 is decided.
 - Decision: nothing moved on the relay; the choice among R1-R5 stays with the maintainer.
+
+## 2026-12-06 — Approved; review repairs done at $0; grants in sequence
+
+- The maintainer approved the design (review of 4f920a75), the budget as proposed (`ders_select` $7.99 / $11.99 /
+  $1.00, `ders_train` $33.05 / $44.62 / $1.00), the init and final on the relay, and the formal execution after the
+  review repairs, granted IN SEQUENCE: `ders_select` first; after its selection, init handoff and closeout its grant is
+  closed and its remainder void; the live ledger is re-read and the cap and resource checks must hold before
+  `ders_train` is issued. No cap raise, top-up, storage purchase, closed remainder or protected-object handling.
+- Repairs (tests in `tests/test_ders.py`): every condition read by the analysis is its registered result (final,
+  both modes, binding, committed evidence byte-identical to the files read, generation files re-hashed); reuse needs
+  complete evidence and a record whose every file is the reused condition's own, the init match and protocol checked
+  again; one reuse decision (`reuse.decision`) for the plan derivation and every session entry; a diagnostic that
+  cannot be computed is null with its reason; the dev box's evidence peak (1.5 GiB for the training, the launch gate's
+  bound) is kept apart from what stays.
+- Ledger re-read 2026-12-06T11:59:25Z (proposals regenerated against the approved design): committed $1,254.6397,
+  remaining $55.3603, balance $105.6086, no pod, every grant closed. `ders_select` alone ($12.99 with its reserve)
+  fits; `ders_train` ($45.62) fits after it if the selection bills at most $9.74.

@@ -18,7 +18,7 @@
   "relay_used_gib": 53.866,
   "relay_basis": "logs/stages/stage-1/depth_end_residual_selection/storage/relay_read_2026-12-06T1048Z.json (live read 2026-12-06T10:48:26Z); every session gate re-reads the relay live",
   "inventory": "logs/stages/stage-1/depth_end_residual_selection/storage/inventory_2026-12-06T1048Z.json",
-  "dev_free_now_gib": 41.62
+  "dev_free_now_gib": 41.618
  },
  "final_on_the_relay": {
   "timeline": [
@@ -91,8 +91,19 @@
   "selection_fits": true,
   "training_peak_gap_gib": 10.191,
   "dev_box": {
-   "needs": "the two sessions' evidence only (selection bound 0.5 GiB, training 0.15 GiB)",
-   "free_after_gib": 40.973,
+   "needs": "the two sessions' evidence only: their peak while a session runs, their retained evidence after it",
+   "peak_gib": {
+    "ders_select": 0.5,
+    "ders_train": 1.5
+   },
+   "retained_gib": {
+    "ders_select": 0.1,
+    "ders_train": 0.25
+   },
+   "lowest_free_during_the_sessions_gib": 40.018,
+   "free_after_both_sessions_gib": 41.268,
+   "gates_pass": true,
+   "rule": "each session's launch gate asks for its peak bound (selection 0.5 GiB, training 1.5 GiB: evidence, pull archive and teardown archive); after its closeout the session leaves only its retained evidence; a relocation into the dev box is checked against the lowest point",
    "fits": true
   }
  },
@@ -108,7 +119,7 @@
    "fits": true,
    "as_relocation_to_the_dev_box": {
     "dev_box_needs_gib": 11.199,
-    "dev_box_free_after_evidence_gib": 40.973,
+    "dev_box_lowest_free_before_gib": 40.018,
     "executable": true,
     "why_not": null
    },
@@ -126,7 +137,7 @@
    "fits": true,
    "as_relocation_to_the_dev_box": {
     "dev_box_needs_gib": 11.2,
-    "dev_box_free_after_evidence_gib": 40.973,
+    "dev_box_lowest_free_before_gib": 40.018,
     "executable": true,
     "why_not": null
    },
@@ -143,7 +154,7 @@
    "fits": true,
    "as_relocation_to_the_dev_box": {
     "dev_box_needs_gib": 11.199,
-    "dev_box_free_after_evidence_gib": 40.973,
+    "dev_box_lowest_free_before_gib": 40.018,
     "executable": true,
     "why_not": null
    },
@@ -163,7 +174,7 @@
  "dev_box_room": {
   "to_relocate_R1_instead_of_retiring_it": {
    "dev_box_room_needed_gib": 0.0,
-   "rule": "after the evidence the dev box keeps 40.973 GiB; R1 (11.199 GiB) plus the 3.5 GiB margin fits, leaving 29.774 GiB",
+   "rule": "at its lowest during the sessions the dev box keeps 40.018 GiB; R1 (11.199 GiB) plus the 3.5 GiB margin fits, leaving 28.819 GiB",
    "made_by": {
     "decision": "logs/maintenance/decisions.md, 2026-12-06 (UTC): six checkpoint weight files retired",
     "tombstones": "logs/maintenance/inventories/checkpoint_tombstones.json :: devbox_20261206_*",

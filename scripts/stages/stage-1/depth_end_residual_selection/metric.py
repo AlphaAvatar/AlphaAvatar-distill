@@ -33,8 +33,12 @@ small change relative to the current student does not imply a small accumulated 
   is formed from the float64 upcast of the model's tensors, before any difference, square or sum, and summed per
   position, per turn, over rows and over turns in float64;
 * zero -- ``N_i = 0`` or ``E = 0`` is a legal value (no denominator exists, so no reference-energy refusal applies);
-* non-finite values -- the round makes no choice and raises `NumericalRefusal` with the candidate, the turn, its sums,
-  the student and the forward's dtype; the driver saves it and stops for review;
+* non-finite values of the score's own term (``num``, or the weighted ``E``) -- the round makes no choice and raises
+  `NumericalRefusal` with the candidate, the turn, its sums, the student and the forward's dtype; the driver saves it
+  and stops for review;
+* a diagnostic that cannot be computed (a non-finite diagnostic sum, a cosine left undefined by a zero-norm end) is
+  recorded as ``None`` with its reason; it never refuses, never touches a score, the ranking or the candidates, and is
+  never replaced by a value;
 * incomplete input -- a turn with no scored position, a weight or count that does not match the rows, or a candidate
   or turn missing from a row's sums: `InputRefusal`, saved and stopped the same way;
 * ties -- the smallest ``E``, then the lower teacher index; every candidate tied at the minimum is recorded.
@@ -88,7 +92,9 @@ RULES = {"metric": "end_residual_abs_v1",
          "statistics_dtype": "float64 (upcast of the model's tensors before any difference)",
          "positions": "prediction positions of supervised_target_v1 (the hidden state whose next token is a scored "
                       "target); the forward runs over the whole row",
-         "zero": "legal (no refusal)", "non_finite": "refuse the round", "incomplete_input": "refuse the round",
+         "zero": "legal (no refusal)", "non_finite": "refuse the round when the score's own term (num) or E is not finite",
+         "diagnostics_unavailable": "None with its reason; never a refusal, a substitute value or an input to the score",
+         "incomplete_input": "refuse the round",
          "tie_rule": "smallest E, then the lower teacher index"}
 
 
@@ -188,18 +194,24 @@ class EndResidualScorer:
         return out
 
     def scores_from(self, sums: torch.Tensor, skipped, candidates) -> tuple[list[float], dict]:
-        """``E`` per candidate from the sums, every numerical rule applied; and the round's record."""
+        """``E`` per candidate from the sums, every numerical rule applied; and the round's record.
+
+        Only the score's own term (``num``) and the weighted score can refuse the round. A diagnostic that cannot be
+        computed (a non-finite sum, an undefined cosine) is recorded as ``None`` with its reason in ``unavailable``:
+        it never refuses, never changes a score, the ranking or the candidates, and is never replaced by a value."""
         skipped = sorted(int(s) for s in skipped)
         surv = [i for i in range(self.n_layers) if i not in set(skipped)]
-        num, ref, alt, dot, post, cosd, nref, nalt = (sums[..., J[k]] for k in SUMS)
-        bad = ~torch.isfinite(sums)
+        num = sums[..., J["num"]]
+        bad = ~torch.isfinite(num)
         if bad.any():
-            k, i, j = bad.nonzero()[0].tolist()
+            k, i = bad.nonzero()[0].tolist()
             c = int(candidates[k])
-            rec = {"rule": "non_finite", "why": f"a non-finite {SUMS[j]} sum", "candidate": c,
+            rec = {"rule": "non_finite", "why": "a non-finite num sum (the score's own term)", "candidate": c,
                    "readout": readout(surv, c), "turn_index": int(self.items[i]),
                    "turn_id": self.item_ids.get(int(self.items[i])),
-                   "sums": {s: float(sums[k, i, J[s]]) for s in SUMS}, "scored_positions": int(self.m[i]),
+                   "sums": {s: (float(sums[k, i, J[s]]) if bool(torch.isfinite(sums[k, i, J[s]])) else
+                                str(float(sums[k, i, J[s]]))) for s in SUMS},
+                   "scored_positions": int(self.m[i]),
                    "student": {"kept": surv, "removed": skipped, "student_id": student_id(self.teacher_sha256, surv)},
                    "forward_dtype": self.forward_dtype, "statistics_dtype": "float64",
                    "action": "the round makes no choice; the search stops and waits for review (no skip, no "
@@ -213,19 +225,40 @@ class EndResidualScorer:
                 "rule": "non_finite", "why": "a non-finite weighted score", "candidate": int(candidates[k]),
                 "student": {"kept": surv, "removed": skipped}, "forward_dtype": self.forward_dtype,
                 "statistics_dtype": "float64", "action": "the round makes no choice; the search stops for review"})
-        incons = ((num - (alt + ref - 2 * dot)).abs() / (alt + ref).clamp_min(torch.finfo(torch.float64).tiny)).max()
         best = min(scores)
         m = self.m.clamp_min(1.0)
+
+        def diag(name: str, needs: tuple[str, ...], k: int, value, why_extra: str | None = None):
+            """A diagnostic's value, or None and its reason when its inputs are not all finite (never a substitute)."""
+            parts = [p for p in needs if not bool(torch.isfinite(sums[k, :, J[p]]).all())]
+            if parts or why_extra:
+                return None, (f"non-finite {', '.join(parts)} sums" if parts else why_extra)
+            v = float(value())
+            return (v, None) if math.isfinite(v) else (None, "non-finite weighted value")
         cand = []
         for k, c in enumerate(candidates):
+            und = int(sums[k, :, J["cos_undefined"]].sum()) if bool(torch.isfinite(sums[k, :, J["cos_undefined"]]).all()) \
+                else None
+            spec = {
+                "post_norm_error_weighted": (("post",), lambda k=k: (self.w * sums[k, :, J["post"]]).sum(), None),
+                "cosine_distance_weighted": (("cosd", "cos_undefined"),
+                                             lambda k=k: (self.w * sums[k, :, J["cosd"]] / m).sum(),
+                                             None if und == 0 else f"{und} scored positions with a zero-norm end "
+                                                                   "(cosine undefined)"),
+                "end_norm_current_weighted": (("ref_norm",), lambda k=k: (self.w * sums[k, :, J["ref_norm"]] / m).sum(),
+                                              None),
+                "end_norm_candidate_weighted": (("alt_norm",),
+                                                lambda k=k: (self.w * sums[k, :, J["alt_norm"]] / m).sum(), None),
+                "end_energy_current_weighted": (("ref",), lambda k=k: (self.w * sums[k, :, J["ref"]]).sum(), None),
+                "end_energy_candidate_weighted": (("alt",), lambda k=k: (self.w * sums[k, :, J["alt"]]).sum(), None)}
             row = {"candidate": int(c), "readout": readout(surv, int(c)), "E": scores[k],
-                   "post_norm_error_weighted": float((self.w * post[k]).sum()),
-                   "cosine_distance_weighted": float((self.w * cosd[k] / m).sum()),
-                   "end_norm_current_weighted": float((self.w * nref[k] / m).sum()),
-                   "end_norm_candidate_weighted": float((self.w * nalt[k] / m).sum()),
-                   "end_energy_current_weighted": float((self.w * ref[k]).sum()),
-                   "end_energy_candidate_weighted": float((self.w * alt[k]).sum()),
                    "turns_with_zero_error": int((num[k] == 0).sum())}
+            unavailable = {}
+            for name, (needs, fn, extra) in spec.items():
+                row[name], why = diag(name, needs, k, fn, extra)
+                if why:
+                    unavailable[name] = why
+            row["cosine_undefined_positions"] = und
             if self.domains:
                 by = {}
                 for dmn in sorted(set(self.domains.values())):
@@ -233,12 +266,18 @@ class EndResidualScorer:
                     wd = self.w[idx]
                     by[dmn] = float((wd * num[k, idx]).sum() / wd.sum())
                 row["E_by_domain"] = by
+            row["unavailable"] = unavailable
             cand.append(row)
+        ref, alt, dot = (sums[..., J[x]] for x in ("ref", "alt", "dot"))
+        incons = None
+        if bool(torch.isfinite(ref).all() and torch.isfinite(alt).all() and torch.isfinite(dot).all()):
+            incons = float(((num - (alt + ref - 2 * dot)).abs() / (alt + ref).clamp_min(torch.finfo(torch.float64).tiny)).max())
         record = {"forward_dtype": self.forward_dtype, "statistics_dtype": "float64",
                   "student": {"kept": surv, "position_of": {str(b): j for j, b in enumerate(surv)},
                               "student_id": student_id(self.teacher_sha256, surv)},
                   "candidates": cand, "tied_at_minimum": [int(c) for c, s in zip(candidates, scores) if s == best],
-                  "sum_consistency_max_rel": float(incons), "diagnostics_role": "recorded, never searched or gated"}
+                  "sum_consistency_max_rel": incons,
+                  "diagnostics_role": "recorded, never searched or gated; an unavailable one is None with its reason"}
         return scores, record
 
     def round_scores(self, skipped, candidates) -> list[float]:

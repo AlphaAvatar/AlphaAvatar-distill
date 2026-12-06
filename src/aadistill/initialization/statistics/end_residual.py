@@ -42,10 +42,12 @@ from aadistill.initialization.statistics.contribution import (_decoder_layers, _
 #:   alt      sum ||a||^2                 (diagnostic: the candidate-bypassed end energy)
 #:   dot      sum <a, y>                  (num = alt + ref - 2 dot up to rounding: a consistency check)
 #:   post     sum ||N(a) - N(y)||^2       (diagnostic: the error after the final norm)
-#:   cosd     sum (1 - cos(a, y))         (diagnostic: per-position cosine distance)
+#:   cosd     sum (1 - cos(a, y))         (diagnostic: per-position cosine distance, over positions where it is defined)
 #:   ref_norm sum ||y||                   (diagnostic: per-position norm of the current model's end)
 #:   alt_norm sum ||a||                   (diagnostic: per-position norm of the candidate-bypassed end)
-SUMS = ("num", "ref", "alt", "dot", "post", "cosd", "ref_norm", "alt_norm")
+#:   cos_undefined                        (the positions where a zero-norm end leaves the cosine undefined; such a
+#:                                         position adds nothing to ``cosd`` and is never given a value)
+SUMS = ("num", "ref", "alt", "dot", "post", "cosd", "ref_norm", "alt_norm", "cos_undefined")
 
 
 def _out(out):
@@ -136,11 +138,11 @@ def masked_end_sums(end: torch.Tensor, end_alt: torch.Tensor, normed: torch.Tens
     """Per group of positions (``groups[key]``: a 1-D index tensor into the sequence axis of ``[1, L, H]`` or
     ``[L, H]`` tensors), the float64 sums `SUMS` of the current end ``end`` (y) and the candidate-bypassed end
     ``end_alt`` (a), and of their final-normed values. Each selected position is converted to float64 before any
-    arithmetic. A zero-norm position has cosine 0 (cosine distance 1): diagnostics only."""
+    arithmetic. The cosine of a position where either end has zero norm is undefined: it is counted in
+    ``cos_undefined`` and contributes nothing to ``cosd`` (never a substituted value)."""
     def flat(t):
         return t[0] if t.dim() == 3 else t
     y, a, yn, an = (flat(t) for t in (end, end_alt, normed, normed_alt))
-    tiny = torch.finfo(torch.float64).tiny
     out = {}
     for key, idx in groups.items():
         idx = idx.to(y.device)
@@ -151,9 +153,11 @@ def masked_end_sums(end: torch.Tensor, end_alt: torch.Tensor, normed: torch.Tens
         YN, AN = yn.index_select(0, idx).to(torch.float64), an.index_select(0, idx).to(torch.float64)
         ref, alt, dot = Y.pow(2).sum(-1), A.pow(2).sum(-1), (A * Y).sum(-1)
         ny, na = ref.sqrt(), alt.sqrt()
-        cos = dot / (ny * na).clamp_min(tiny)
+        defined = (ny * na) > 0
+        cosd = (1.0 - dot[defined] / (ny[defined] * na[defined])).sum() if bool(defined.any()) \
+            else torch.zeros((), dtype=torch.float64, device=Y.device)
         s = torch.stack([(A - Y).pow(2).sum(-1).sum(), ref.sum(), alt.sum(), dot.sum(), (AN - YN).pow(2).sum(-1).sum(),
-                         (1.0 - cos).sum(), ny.sum(), na.sum()])
+                         cosd, ny.sum(), na.sum(), (~defined).sum().to(torch.float64)])
         out[key] = tuple(float(v) for v in s.tolist())
     return out
 

@@ -141,7 +141,7 @@ def test_masked_end_sums_are_float64_sums_over_the_positions_only():
     Y, A, YN, AN = (t[0, [1, 4, 7]].double() for t in (y, a, yn, an))
     cos = (A * Y).sum(-1) / (A.norm(dim=-1) * Y.norm(dim=-1))
     want = [(A - Y).pow(2).sum(), Y.pow(2).sum(), A.pow(2).sum(), (A * Y).sum(), (AN - YN).pow(2).sum(),
-            (1 - cos).sum(), Y.norm(dim=-1).sum(), A.norm(dim=-1).sum()]
+            (1 - cos).sum(), Y.norm(dim=-1).sum(), A.norm(dim=-1).sum(), 0.0]
     assert all(math.isclose(u, float(v), rel_tol=1e-12, abs_tol=1e-15) for u, v in zip(got["k"], want))
     s = dict(zip(ER.SUMS, got["k"]))
     assert math.isclose(s["num"], s["alt"] + s["ref"] - 2 * s["dot"], rel_tol=1e-9, abs_tol=1e-12)
@@ -151,6 +151,11 @@ def test_masked_end_sums_are_float64_sums_over_the_positions_only():
     num = ER.masked_end_sums(y2, a2, y2, a2, {0: torch.tensor([0])})[0][0]
     assert num == (1 - 2.0 ** -9) ** 2 + 2 * (255 / 256) ** 2
     assert num != float((a2 - y2).pow(2).sum())             #: what bf16 arithmetic would have given
+    #: a zero-norm end leaves that position's cosine undefined: counted, never given a value
+    y3 = torch.tensor([[0.0, 0.0], [1.0, 0.0]], dtype=torch.float64)
+    a3 = torch.tensor([[1.0, 0.0], [0.0, 1.0]], dtype=torch.float64)
+    s3 = dict(zip(ER.SUMS, ER.masked_end_sums(y3, a3, y3, a3, {0: torch.tensor([0, 1])})[0]))
+    assert s3["cos_undefined"] == 1.0 and s3["cosd"] == 1.0 and s3["num"] == 3.0
 
 
 def test_a_candidate_that_does_not_survive_is_refused(model):

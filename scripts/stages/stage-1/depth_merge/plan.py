@@ -129,6 +129,18 @@ def source_plan(root: Path = REPO) -> dict:
     return json.loads(p.read_text())
 
 
+def reuse_problems(arm: str, init_record: Path, root: Path = REPO) -> list[str]:
+    """Why ``arm`` must not train from ``init_record`` because an existing condition's completed training and
+    evaluation ARE its result (empty when it trains). The one decision every entry asks -- this derivation, and the
+    issue and the launch through `session.kind_conditions` -- for an arm whose experiment registers a reuse rule
+    (depth_end_residual_selection: `reuse.decision`). Any other arm: empty."""
+    if not DC.is_end_residual_selection(arm):
+        return []
+    from stages.depth_end_residual_selection import reuse as RU
+    d = RU.decision(Path(init_record), root)
+    return [] if d["train"] else [f"{arm}: {d['why']} (reuse.decision); no training plan, no training session"]
+
+
 def init_problems(arm: str, rec: dict, rec_path: str, root: Path = REPO) -> list[str]:
     """Why ``rec`` is not a legal training-pre initialization of ``arm`` (empty when it is)."""
     if rec.get("status") != "COMPLETE":
@@ -141,7 +153,8 @@ def init_problems(arm: str, rec: dict, rec_path: str, root: Path = REPO) -> list
         return [f"{rec_path}: {b}" for b in DRSI.record_problems(arm, rec)]
     if DC.is_end_residual_selection(arm):
         from stages.depth_end_residual_selection import inits as DERSI
-        return [f"{rec_path}: {b}" for b in DERSI.record_problems(arm, rec)]
+        bad = [f"{rec_path}: {b}" for b in DERSI.record_problems(arm, rec)]
+        return bad or reuse_problems(arm, Path(root) / rec_path, root)
     if not DC.is_recurrent(arm):
         import tempfile
         from stages.depth_merge import build_driver as BD

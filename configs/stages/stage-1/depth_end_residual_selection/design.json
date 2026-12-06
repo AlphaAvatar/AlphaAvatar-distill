@@ -6,7 +6,7 @@
  "training_execution_stage": "stage3_recovery",
  "recorded_utc": "2026-12-06",
  "branch": "research/reasoning-inheritance",
- "status": "READY_FOR_REVIEW (preparation at $0, 2026-12-06): nothing granted, issued, selected, built, trained or evaluated; the formal selection, initialization, training and evaluation wait for the maintainer's explicit approval",
+ "status": "APPROVED 2026-12-06 (maintainer, review of 4f920a75): the design, the metric and its rules; ders_select $7.99 / $11.99 / $1.00 and ders_train $33.05 / $44.62 / $1.00, granted IN SEQUENCE (ders_select first, closed with its remainder void, the live ledger re-read, then ders_train); the init and final kept on the relay for review and a possible second seed. Formal execution after the review repairs (2026-12-06). No cap raise, top-up, storage purchase, closed grant's remainder or protected-object handling without a new decision",
  "question": "With the same calibration data and the same recovery training, does choosing the 16 kept blocks by the ABSOLUTE change of the end-of-stack representation (before the final norm) when a block of the current student is actually removed give a better recovered student than the KL selection (D), the signed margin gradient, the real margin damage and the local window-normalised residual?",
  "scope": {
   "adds": "one selection method (this arm); no other residual metric, J-BI or new arm is prepared",
@@ -282,7 +282,7 @@
   "mask": "the forward of every row runs over the whole row with its full causal context; the mask only selects the positions summed",
   "precision": "the model's forward runs in bf16 (recorded); H_end of S and of S\\l are converted to float64 BEFORE any subtraction, square or sum; every sum (per position, per turn, over rows, over turns) is float64",
   "zero": "an absolute error of zero (N_i = 0 or E = 0) is a legal value and is never refused (this metric has no reference-energy denominator; depth_residual_selection's small-reference-energy refusal is not a stop rule here)",
-  "non_finite": "any non-finite sum or score refuses the round: refusal.json keeps the candidate, its readout, the turn, its sums, the student and the execution conditions; the search stops for review -- no skip, nothing set to zero",
+  "non_finite": "a non-finite value of the score's own term (a turn's N_i sum or the weighted E) refuses the round: refusal.json keeps the candidate, its readout, the turn, its sums, the student and the execution conditions; the search stops for review -- no skip, nothing set to zero",
   "incomplete_input": "a turn with no scored position, a count or weight not matching the rows, or a row result missing a candidate or turn refuses the same way (INPUT_REFUSAL)",
   "identity": "a journal of another search identity (metric rules, data, teacher, code bytes, execution conditions) is refused; the search never resumes across identities",
   "tie_rule": "the smallest E, then the lower teacher index (contribution.greedy_removal, the KL and residual searches' rule); every candidate tied at the minimum is recorded",
@@ -304,7 +304,8 @@
    "1. per original turn i: N_i accumulated over every scored position of every packed placement of that turn (float64)",
    "2. the frozen weights over the 558 turns: E = sum_i w_i N_i",
    "never: a ratio to any energy, a mean over tokens, or a per-token normalisation"
-  ]
+  ],
+  "diagnostics_unavailable": "a diagnostic that cannot be computed (a non-finite diagnostic sum, a cosine left undefined by a zero-norm end) is recorded as null with its reason in the candidate's 'unavailable'; it never refuses the round and never changes the score, the ranking or the candidates; no anomalous value is set to zero and the formula is not changed"
  },
  "comparison_notes": {
   "forward_tokens": "D's KL search, the local residual search and this search read the ORIGINAL packed calibration stream only. depth_margin_selection's two searches read that stream AND each turn's dms_pref@v1 preference pair (derived responses scored as causal branches). The five selections therefore do not all see identical forward tokens; this is disclosed with every comparison against the margin arms.",
@@ -346,7 +347,7 @@
   ],
   "pending": "the init reference is PENDING_BINDING until the selection's COMPLETE init record exists (plans/training_plan_template_depth_end_residual.json shows every other field); the plan is then derived from it (plan.py adopt, then the derivation)",
   "chain": "DMR1's train_driver (SOB1's unit state machine) via depth_merge.common.ARMS (variant DERS) and the generated training_design.json, as the margin and residual arms",
-  "reuse": "if the built init is TENSOR FOR TENSOR an existing condition's (D: configs/stages/stage-1/depth_merge/depth_init_tensor_digests.json; the margin arms and the local residual arm: the same kept blocks and model.safetensors sha256, and per-tensor digests where both records hold them) AND that condition's committed plan has this arm's seed, evaluation protocol, schedule, data and evaluations with a unit config differing only in the declared fields (reuse.protocol_problems), its final and evaluation are reused and no training session runs; the end-residual search journal and init record stay this method's own (reuse.py)",
+  "reuse": "ONE decision (reuse.decision), asked by the plan derivation (depth_merge.plan.reuse_problems via init_problems) and by every session entry (depth_merge.session.kind_conditions: issue, launch, the pod's setup): REUSE only when the built init is TENSOR FOR TENSOR an existing condition's (D: configs/stages/stage-1/depth_merge/depth_init_tensor_digests.json; the margin arms and the local residual arm: the same kept blocks, model.safetensors sha256, and per-tensor digests where both records hold them) AND that condition's committed plan has this arm's seed, evaluation protocol, schedule, data and evaluations with a unit config differing only in the declared fields AND its registered evidence is complete (final.json and both modes' formal report and completion, bound to its registered final) and the reuse record verifies (every bound file that condition's own and the recorded bytes; the init match and the protocol checked again). Then its final and evaluation are reused and no training runs; the end-residual search journal and init record stay this method's own. Otherwise a training plan is derived as for any new initialization: an identical init under another protocol trains",
   "diagnostics": "the init's KL and CE (the training's step-0 evaluation), its response preference margin by pair type and its end-residual diagnostics are reported; none of them cancels an approved training or adds a promotion threshold",
   "retry": "a training takeover resumes from the latest complete, verified save point of THIS arm (single_operator_budget.train_driver.run_unit); the rotation keeps two overlapping save-point copies"
  },
@@ -378,22 +379,37 @@
   "statistic": "paired per-item difference at seed 20260726, percentile 95% group-bootstrap interval over the 558 independence groups (10,000 draws, seed 20261120), no test, descriptive (one seed)",
   "no_decision_rule": "no automatic winner rule, composite score, promotion threshold or automatic second-seed condition; the results, differences, intervals, structures, costs and behaviour of every method go to the maintainer, who decides which depth-initialization method trains a second seed",
   "diagnostics": "the init's KL, CE, response preference margin (by pair type) and end-residual diagnostics are reported beside the comparisons; none of them decides anything",
-  "module": "scripts/stages/stage-1/depth_end_residual_selection/analysis.py"
+  "module": "scripts/stages/stage-1/depth_end_residual_selection/analysis.py",
+  "read_checks": "every condition read must be its registered result: D, G, R and E the finals this design names, F the final its own completed training produced (or, under a verified reuse, the reused condition's): the final complete and that one, both modes complete and bound to it, the committed evidence (final.json, both modes' formal report and completion) byte-identical to the files in the directory read, and every generation file the scoring reads the file the completeness check hashed; a directory with the right name, seed and item coverage from other weights is refused (analysis.condition_check, generations_problems)"
  },
  "storage": {
   "relay_prefix_root": "durable/stage1_depth_end_residual_selection",
   "pod_root": "/workspace/depth_end_residual_selection",
   "local_store": "~/aad-artifacts/stage1_depth_end_residual_selection",
   "finals_placement": "relay",
-  "_finals_placement": "PROPOSED: the init and the fp32 final are KEPT on the relay where the sessions verify them (single_operator_budget.launch.retain checks the LFS sha256), for review and a possible second seed; the dev box receives the evidence. Approval pending",
+  "_finals_placement": "APPROVED (maintainer 2026-12-06): the init and the fp32 final are KEPT on the relay where the sessions verify them, for review and a possible second seed; the dev box receives the evidence. Before training the two-save-point peak is re-checked live with the registered margin; if it needs a KEEP object handled or storage bought, the paid work stops after the selection and the gap is reported",
   "rotation": "unchanged: two overlapping save-point copies (the newer uploaded and verified while the older exists), the final put while the last save point exists, then the save points retired; the registered 1 GiB relay margin",
   "plan": "logs/stages/stage-1/depth_end_residual_selection/plans/storage_plan.json",
-  "protected": "this round deletes and relocates nothing; a shortfall is reported with its size and executable relocation options for the maintainer"
+  "protected": "this round deletes and relocates nothing; a shortfall is reported with its size and executable relocation options for the maintainer",
+  "dev_box": "the dev box receives evidence only: each session's launch gate asks for its PEAK bound (selection 0.5 GiB, training 1.5 GiB: evidence, pull archive and teardown archive); after closeout the session leaves its RETAINED evidence (bounded at 0.1 / 0.25 GiB); plans/storage_plan.json keeps the two apart"
  },
  "budget": {
   "proposal": "logs/stages/stage-1/depth_end_residual_selection/plans/proposal_formal.json",
-  "status": "PROPOSED at $0, pending the maintainer's decision; no grant exists",
-  "rule": "no cap raise, no top-up, no storage purchase, no closed grant's remainder; a real shortfall is reported and waits for a decision"
+  "status": "APPROVED 2026-12-06 (maintainer); grants written when their conditions hold, in sequence",
+  "rule": "no cap raise, no top-up, no storage purchase, no closed grant's remainder; a real shortfall is reported and waits for a decision",
+  "approved": {
+   "ders_select": {
+    "per_session_hard_cap_usd": 7.99,
+    "ceiling_usd": 11.99,
+    "teardown_reserve_usd": 1.0
+   },
+   "ders_train": {
+    "per_session_hard_cap_usd": 33.05,
+    "ceiling_usd": 44.62,
+    "teardown_reserve_usd": 1.0
+   },
+   "order": "ders_select issued and executed first; after its selection, init handoff and closeout its grant is closed and its remainder void; the live ledger is re-read and the project cap and resource checks must hold before ders_train is issued; the two grants never hold their full capacity at once"
+  }
  },
  "authorizes": "nothing"
 }

@@ -75,31 +75,71 @@ def match(rec: dict) -> dict:
                     "recipe, seed and evaluation protocol; otherwise train"}
 
 
-def source_evidence(cond: str, root: Path = REPO) -> dict:
-    """Where the reused condition's completed training and evaluation are recorded (committed evidence): its unit's
-    final record and both modes' formal reports, and the plan it trained under."""
+#: the evidence a reused condition must hold, complete, in its registered training run's evidence directory
+EVIDENCE_FILES = ("final.json", "evaluation_thinking/formal_report.json", "evaluation_thinking/completion.json",
+                  "evaluation_non_thinking/formal_report.json", "evaluation_non_thinking/completion.json")
+
+
+def registered(cond: str, root: Path = REPO) -> dict:
+    """One existing condition as THIS design registers it: its arm and unit, the training run whose evidence is its
+    evidence, its final's sha256, its training plan and its initialization's identity. Everything a reuse binds is
+    derived from here, so a record naming one condition and another's files cannot hold."""
     d = design()
+    if cond not in LABEL:
+        raise ValueError(f"{cond!r} is not a condition this experiment may reuse ({sorted(LABEL)})")
+    a = d["arms"][cond]
+    arm = "depth_only" if cond == "D" else cond
+    unit = f"{arm}-s{SEED}"
+    plan = (root / d["training"]["source_plan"]["path"] if cond == "D"
+            else root / SOURCES[cond][0] / "plans" / f"training_plan_{cond}.json")
     if cond == "D":
-        ev = root / d["arms"]["D"]["training_run"] / "evidence" / f"depth_only-s{SEED}"
-        plan = root / d["training"]["source_plan"]["path"]
-        final_sha = d["arms"]["D"]["final_sha256"]
+        init = {"model_safetensors_sha256": a["init_sha256"],
+                "tensor_digests": {"path": str(D_DIGESTS.relative_to(REPO)), "sha256": sha256_file(D_DIGESTS)}}
     else:
-        logs, prefix = SOURCES[cond]
-        runs = sorted((root / logs / "runs").glob(f"{prefix}*"))
-        hits = [r / "evidence" / f"{cond}-s{SEED}" for r in runs
-                if (r / "evidence" / f"{cond}-s{SEED}" / "final.json").is_file()]
-        if not hits:
-            raise FileNotFoundError(f"no committed training evidence of {cond}")
-        ev = hits[-1]
-        plan = root / logs / "plans" / f"training_plan_{cond}.json"
-        final_sha = (json.loads((ev / "final.json").read_text()).get("files_sha256") or {}).get("model.safetensors")
-        reg = (d["arms"][cond].get("final_sha256"))
-        if reg and reg != final_sha:
-            raise ValueError(f"{cond}'s final record names {str(final_sha)[:12]}, the design registers {reg[:12]}")
-    got = (json.loads((ev / "final.json").read_text()).get("files_sha256") or {}).get("model.safetensors")
-    if got != final_sha:
-        raise ValueError(f"{cond}'s final record names {str(got)[:12]}, the registered final is {str(final_sha)[:12]}")
-    return {"evidence_dir": ev, "plan": plan, "final_sha256": final_sha}
+        ip = root / a["init_record"]
+        init = {"init_record": {"path": a["init_record"], "sha256": sha256_file(ip)},
+                "model_safetensors_sha256": json.loads(ip.read_text())["checkpoint"]["files_sha256"]["model.safetensors"]}
+    return {"condition": cond, "arm": arm, "unit": unit, "training_run": a["training_run"],
+            "evidence_dir": root / a["training_run"] / "evidence" / unit, "plan": plan,
+            "final_sha256": a["final_sha256"], "source_init": init}
+
+
+def evidence_problems(cond: str, root: Path = REPO) -> list[str]:
+    """Why ``cond``'s registered evidence is not a complete final and two complete evaluation modes bound to its
+    registered final (empty when it is)."""
+    reg = registered(cond, root)
+    ev, want = reg["evidence_dir"], reg["final_sha256"]
+    bad = [f"{cond}: {f} missing from {_rel(ev)}" for f in EVIDENCE_FILES if not (ev / f).is_file()]
+    if bad:
+        return bad
+    fin = json.loads((ev / "final.json").read_text())
+    if (fin.get("files_sha256") or {}).get("model.safetensors") != want:
+        bad.append(f"{cond}: final.json names {str((fin.get('files_sha256') or {}).get('model.safetensors'))[:12]}, "
+                   f"the registered final is {want[:12]}")
+    if fin.get("verified") is not True:
+        bad.append(f"{cond}: its final is not recorded as verified")
+    for md in MODES_DIRS:
+        c = json.loads((ev / md / "completion.json").read_text())
+        if c.get("complete") is not True:
+            bad.append(f"{cond}: {md} is not complete")
+        if ((c.get("binding") or {}).get("weights_sha256") or {}).get("model.safetensors") != want:
+            bad.append(f"{cond}: {md} is not bound to the registered final")
+        rep = json.loads((ev / md / "formal_report.json").read_text())
+        if not rep or not rep.get("units"):
+            bad.append(f"{cond}: {md}'s formal report is empty")
+    if not reg["plan"].is_file():
+        bad.append(f"{cond}: its training plan {_rel(reg['plan'])} is missing")
+    return bad
+
+
+def source_evidence(cond: str, root: Path = REPO) -> dict:
+    """The reused condition's registered evidence directory, plan and final, refused unless complete
+    (`evidence_problems`)."""
+    bad = evidence_problems(cond, root)
+    if bad:
+        raise ValueError(f"{cond}'s evidence is not complete: {bad}")
+    reg = registered(cond, root)
+    return {"evidence_dir": reg["evidence_dir"], "plan": reg["plan"], "final_sha256": reg["final_sha256"]}
 
 
 def _unit(plan: dict, seed: int) -> dict:
@@ -138,24 +178,51 @@ def protocol_problems(cond: str, root: Path = REPO) -> list[str]:
     evaluation protocol, schedule, data and evaluations, and a unit config differing from this arm's template only in
     the declared fields (run name, paths, the initialization's lineage)."""
     from stages.depth_end_residual_selection import plan as P
-    src = source_evidence(cond, root)
+    plan = registered(cond, root)["plan"]
+    if not plan.is_file():
+        return [f"{cond}'s training plan {_rel(plan)} is missing"]
     want_ep = json.loads((root / design()["training"]["source_plan"]["path"]).read_text())["evaluation_protocol"]
-    return protocol_differences(cond, json.loads(Path(src["plan"]).read_text()), json.loads(P.TEMPLATE.read_text()),
-                                want_ep)
+    return protocol_differences(cond, json.loads(plan.read_text()), json.loads(P.TEMPLATE.read_text()), want_ep)
+
+
+def decision(rec_path: Path, root: Path = REPO) -> dict:
+    """THE reuse decision for the end-residual init record at ``rec_path`` (the plan derivation, the issue and the
+    launch all ask this): reuse only when the init is a condition's tensor for tensor AND that condition trained and
+    was evaluated under this arm's recipe, seed and evaluation protocol AND its evidence is complete and verified
+    (`record`, `record_problems`); otherwise train, with a plan derived as for any new initialization. An identical
+    init under another protocol trains; it is never refused for its identity alone."""
+    rec = json.loads(Path(rec_path).read_text())
+    m = match(rec)
+    out = {"init_record": _rel(rec_path), "match": m, "reuse": None, "train": True}
+    if not m["reuse"]:
+        return {**out, "why": "the init is no existing condition's, tensor for tensor: train"}
+    cond = m["reuse"]
+    probs = protocol_problems(cond, root)
+    if probs:
+        return {**out, "identical_to": cond, "protocol_problems": probs,
+                "why": f"tensor-identical to {cond}, whose protocol differs from this arm's: train"}
+    try:
+        doc = record(rec_path, root)
+    except (OSError, ValueError, KeyError) as exc:
+        return {**out, "identical_to": cond, "why": f"tensor-identical to {cond} under the same protocol, but its "
+                                                    f"evidence is not complete ({exc}): train"}
+    bad = record_problems(doc, root) if doc else ["no reuse record"]
+    if bad:
+        return {**out, "identical_to": cond, "record_problems": bad,
+                "why": f"tensor-identical to {cond} under the same protocol, but its reuse record does not hold: train"}
+    return {**out, "reuse": cond, "train": False, "record": doc,
+            "why": f"tensor-identical to {cond}, same recipe, seed and evaluation protocol, its evidence complete and "
+                   "verified: reuse its final and evaluation; no training"}
 
 
 def write(rec_path: Path, out: Path) -> dict:
-    """The reuse decision for the committed init record: the match, and when it reuses a condition, the full reuse
-    record (`record`) beside it (``reuse_record.json``) for the analysis."""
-    doc = {"init_record": _rel(rec_path), **match(json.loads(Path(rec_path).read_text()))}
-    if doc["reuse"]:
-        doc["protocol_problems"] = protocol_problems(doc["reuse"])
-        if doc["protocol_problems"]:
-            doc["reuse_refused"], doc["reuse"] = doc["reuse"], None
+    """The reuse decision for the committed init record (`decision`), and when it reuses a condition the full reuse
+    record beside it (``reuse_record.json``) for the analysis."""
+    doc = decision(rec_path)
+    full = doc.pop("record", None)
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     Path(out).write_text(json.dumps(doc, indent=1) + "\n")
-    if doc["reuse"]:
-        full = record(rec_path)
+    if full:
         (Path(out).parent / "reuse_record.json").write_text(json.dumps(full, indent=1) + "\n")
     return doc
 
@@ -167,31 +234,18 @@ RECORD_SCHEMA = "aadistill.stage1.depth_end_residual_selection.reuse/v1"
 
 def record(rec_path: Path, root: Path = REPO) -> dict | None:
     """The reuse record for the end-residual init at ``rec_path`` when it is an existing condition's, tensor for
-    tensor, under the same protocol and seed; None when it is not (the arm then trains). Every bound file is named
-    with its sha256. The search journal and the init record stay this method's own."""
+    tensor, under the same protocol and seed; None when it is not. Raises when that condition's evidence is not
+    complete. Every bound file is named with its sha256; the search journal and the init record stay this method's."""
     rec = json.loads(Path(rec_path).read_text())
     m = match(rec)
     if not m["reuse"]:
         return None
     cond = m["reuse"]
-    probs = protocol_problems(cond, root)
-    if probs:
+    if protocol_problems(cond, root):
         return None
-    d = design()
     src = source_evidence(cond, root)
+    reg = registered(cond, root)
     ev = src["evidence_dir"]
-    files = {"final.json": ev / "final.json", **{f"{md}/formal_report.json": ev / md / "formal_report.json"
-                                                for md in MODES_DIRS}}
-    missing = [k for k, p in files.items() if not p.is_file()]
-    if missing:
-        raise FileNotFoundError(f"{cond}'s evaluation evidence is incomplete: {missing}")
-    if cond == "D":
-        init_id = {"model_safetensors_sha256": d["arms"]["D"]["init_sha256"],
-                   "tensor_digests": {"path": str(D_DIGESTS.relative_to(REPO)), "sha256": sha256_file(D_DIGESTS)}}
-    else:
-        ip = REPO / d["arms"][cond]["init_record"]
-        init_id = {"init_record": {"path": d["arms"][cond]["init_record"], "sha256": sha256_file(ip)},
-                   "model_safetensors_sha256": json.loads(ip.read_text())["checkpoint"]["files_sha256"]["model.safetensors"]}
     from stages.depth_end_residual_selection import plan as P
     return {"schema": RECORD_SCHEMA, "reuses": cond,
             "statement": f"F reuses {cond}: the end-residual selection built an initialization tensor-identical to "
@@ -203,38 +257,68 @@ def record(rec_path: Path, root: Path = REPO) -> dict | None:
             "end_residual_init": {"record": _rel(rec_path), "record_sha256": sha256_file(Path(rec_path)),
                                   "model_safetensors_sha256": rec["checkpoint"]["files_sha256"]["model.safetensors"],
                                   "search_identity_sha256": (rec.get("search") or {}).get("identity_sha256")},
-            "source_init": init_id,
+            "source_init": reg["source_init"],
+            "source": {"training_run": reg["training_run"], "unit": reg["unit"], "evidence_dir": _rel(ev)},
             "checkpoint": {"final_sha256": src["final_sha256"]},
             "seed": SEED,
             "training_protocol": {"plan": _rel(src["plan"]), "plan_sha256": sha256_file(src["plan"]),
                                   "end_residual_template": {"path": _rel(P.TEMPLATE), "sha256": sha256_file(P.TEMPLATE)},
                                   "checked": "seed, evaluation protocol, schedule, data, evaluations equal; the unit "
                                              "config differs only in the declared fields"},
-            "evaluation_protocol": d["evaluation"],
-            "evidence": {k: {"path": _rel(p), "sha256": sha256_file(p)} for k, p in files.items()},
+            "evaluation_protocol": design()["evaluation"],
+            "evidence": {f: {"path": _rel(ev / f), "sha256": sha256_file(ev / f)} for f in EVIDENCE_FILES},
             "evidence_store": "the source condition's secured store/out (its sealed sets), read by analysis.run"}
 
 
 def record_problems(doc: dict, root: Path = REPO) -> list[str]:
-    """Why a reuse record does not hold (empty when it does): every bound file re-hashed, the condition known."""
+    """Why a reuse record does not hold (empty when it does). Nothing in it is trusted: the condition is re-derived
+    from this design (`registered`), the source's evidence must be complete (`evidence_problems`), every bound file
+    must be that condition's own (its registered evidence directory, plan, final and init) and the bytes recorded,
+    and the init match and the protocol are checked again."""
     bad = []
-    if doc.get("schema") != RECORD_SCHEMA:
-        bad.append("not a reuse record")
-    if doc.get("reuses") not in LABEL:
-        bad.append(f"reuses {doc.get('reuses')!r}")
-    for k, v in (doc.get("evidence") or {}).items():
+    if not isinstance(doc, dict) or doc.get("schema") != RECORD_SCHEMA:
+        return ["not a reuse record"]
+    cond = doc.get("reuses")
+    if cond not in LABEL:
+        return [f"reuses {cond!r}"]
+    reg = registered(cond, root)
+    bad += evidence_problems(cond, root)
+    ev = doc.get("evidence") or {}
+    if set(ev) != set(EVIDENCE_FILES):
+        bad.append(f"the evidence binds {sorted(ev)}, not the complete set {list(EVIDENCE_FILES)}")
+    for f in EVIDENCE_FILES:
+        v = ev.get(f) or {}
+        want_path = _rel(reg["evidence_dir"] / f)
+        if v.get("path") != want_path:
+            bad.append(f"evidence {f} is {v.get('path')!r}, not {cond}'s own {want_path}")
+            continue
         p = Path(root) / v["path"]
-        if not p.is_file() or sha256_file(p) != v["sha256"]:
-            bad.append(f"evidence {k} ({v['path']}) is not the recorded bytes")
+        if not v.get("sha256") or not p.is_file() or sha256_file(p) != v["sha256"]:
+            bad.append(f"evidence {f} ({v.get('path')}) is not the recorded bytes")
+    if (doc.get("checkpoint") or {}).get("final_sha256") != reg["final_sha256"]:
+        bad.append(f"the record's final is not {cond}'s registered final {reg['final_sha256'][:12]}")
+    if doc.get("source_init") != reg["source_init"]:
+        bad.append(f"the record's source init is not {cond}'s")
+    if (doc.get("source") or {}).get("training_run") != reg["training_run"]:
+        bad.append(f"the record's source run is not {cond}'s registered training run")
     tp = doc.get("training_protocol") or {}
-    if not tp.get("plan") or sha256_file(Path(root) / tp["plan"]) != tp.get("plan_sha256"):
+    if tp.get("plan") != _rel(reg["plan"]):
+        bad.append(f"the training plan {tp.get('plan')!r} is not {cond}'s {_rel(reg['plan'])}")
+    elif sha256_file(Path(root) / tp["plan"]) != tp.get("plan_sha256"):
         bad.append("the training plan is not the recorded bytes")
     t = tp.get("end_residual_template") or {}
     if not t.get("path") or sha256_file(Path(root) / t["path"]) != t.get("sha256"):
         bad.append("the end-residual template is not the recorded bytes")
     ri = doc.get("end_residual_init") or {}
-    if not ri.get("record") or sha256_file(Path(root) / ri["record"]) != ri.get("record_sha256"):
+    rp = Path(root) / ri["record"] if ri.get("record") else None
+    if rp is None or not rp.is_file() or sha256_file(rp) != ri.get("record_sha256"):
         bad.append("the end-residual init record is not the recorded bytes")
+    else:
+        again = match(json.loads(rp.read_text()))
+        if again["reuse"] != cond:
+            bad.append(f"the init record matches {again['reuse']!r} tensor for tensor, not {cond}")
+    probs = protocol_problems(cond, root) if not any("training plan" in b for b in bad) else []
+    bad += [f"protocol: {x}" for x in probs]
     if int(doc.get("seed", -1)) != SEED:
         bad.append("another seed")
     return bad

@@ -2,7 +2,7 @@
  "schema": "aadistill.stage1.depth_end_residual_selection.proposal_formal/v1",
  "status": "PROPOSED at $0",
  "position": {
-  "fetched_utc": "2026-12-06T11:03:40+00:00",
+  "fetched_utc": "2026-12-06T11:59:25+00:00",
   "provider_billed_usd": 1254.3909,
   "committed_usd": 1254.6397,
   "project_cap_usd": 1310.0,

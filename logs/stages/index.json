@@ -2013,7 +2013,7 @@
    "experiment_id": "depth_end_residual_selection",
    "stage_id": "1",
    "classification": "experiment",
-   "status": "READY_FOR_REVIEW 2026-12-06 (preparation at $0): design, implementation and execution chain prepared; nothing granted, issued, selected, built, trained or evaluated; the budget and the storage plan wait for the maintainer's decision",
+   "status": "APPROVED 2026-12-06 (maintainer, review of 4f920a75): design and budget approved, grants in sequence (ders_select, then ders_train after its closeout and a fresh ledger); review repairs done at $0; formal selection next",
    "title": "Depth end-residual selection: greedy 36 -> 16 by the absolute end-of-stack representation change of actually bypassing a block",
    "question": "With the same calibration data and recovery training, does choosing the kept blocks by the absolute change of the end-of-stack representation (before the final norm) when a block of the current student is actually removed give a better recovered student than the KL, signed-gradient, real-margin and local window residual selections?",
    "canonical_path": "logs/stages/stage-1/depth_end_residual_selection",
@@ -2054,7 +2054,8 @@
     "docs/stages/stage-1/depth_end_residual_selection/REVIEW.md -- the design and preparation report for review"
    ],
    "decisions": [
-    "the maintainer's brief of 2026-12-06 (one more depth-selection method: the absolute end-of-stack residual of an actual bypass; preparation only, $0; stop at READY_FOR_REVIEW)"
+    "the maintainer's brief of 2026-12-06 (one more depth-selection method: the absolute end-of-stack residual of an actual bypass; preparation only, $0; stop at READY_FOR_REVIEW)",
+    "the maintainer's approval of 4f920a75 (2026-12-06: review repairs at $0, then the formal selection, initialization, one-seed recovery, evaluation and closeout; grants in sequence)"
    ],
    "classification_reason": "Stage 1 by subject: which teacher blocks a depth-only initialization keeps (AGENTS.md 4.3); its recovery would run under the stage3_recovery entry without changing the study's stage.",
    "canonical_scripts": "scripts/stages/stage-1/depth_end_residual_selection",

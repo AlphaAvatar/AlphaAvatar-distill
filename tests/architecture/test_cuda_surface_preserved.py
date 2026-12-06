@@ -2977,7 +2977,8 @@ ROUNDS: tuple[tuple[str, str, dict[str, str]], ...] = (
             "recorded input through the final norm (`contribution.resumed_after_block`), or returns the candidate's "
             "input when it is the last surviving block; `bypassed_end` is the full-bypass reference; "
             "`masked_end_sums` forms float64 sums per group of positions (num, ref, alt, dot, post, cosd, ref_norm, "
-            "alt_norm), each position upcast before any arithmetic. tests/initialization/test_end_residual.py (CPU, "
+            "alt_norm, cos_undefined: a zero-norm end's cosine is counted as undefined, never given a value), each "
+            "position upcast before any arithmetic. tests/initialization/test_end_residual.py (CPU, "
             "float64); unvalidated on CUDA until the formal selection session's bf16 preflight.",
      }),
 )

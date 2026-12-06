@@ -195,6 +195,7 @@ def test_the_last_block_s_bypass_reads_the_new_end():
 def _sums(c=2, t=3, value=1.0):
     s = torch.full((c, t, len(ER.SUMS)), value, dtype=torch.float64)
     s[..., M.J["dot"]] = 0.5 * value                     #: num = alt + ref - 2 dot
+    s[..., M.J["cos_undefined"]] = 0.0                   #: every cosine defined
     return s
 
 
@@ -540,13 +541,197 @@ def test_a_reuse_record_binds_the_source_and_keeps_this_method_s_identity(tmp_pa
     assert doc["reuses"] == "D" and doc["statement"].startswith("F reuses D") and doc["seed"] == 20260726
     assert doc["checkpoint"]["final_sha256"].startswith("5635c33e") and doc["protocol_problems"] == []
     assert doc["end_residual_init"]["search_identity_sha256"] == "own"
+    assert set(doc["evidence"]) == set(RU.EVIDENCE_FILES)
     assert RU.record_problems(doc) == []
-    bad = json.loads(json.dumps(doc))
-    bad["evidence"]["final.json"]["sha256"] = "0" * 64
-    assert any("final.json" in b for b in RU.record_problems(bad))
 
 
-def test_the_analysis_reads_five_conditions_and_never_a_reused_one_as_independent(tmp_path, monkeypatch):
+def test_a_reuse_record_that_is_empty_incomplete_renamed_or_rebound_is_refused(tmp_path):
+    """Nothing in a reuse record is trusted: the evidence must be complete and the condition's own, the final, plan
+    and source init its registered ones, the init match and protocol re-checked."""
+    from stages.depth_end_residual_selection import reuse as RU
+    doc = RU.record(_d_identical_record(tmp_path))
+
+    def bad(edit):
+        x = json.loads(json.dumps(doc))
+        edit(x)
+        return RU.record_problems(x)
+    assert bad(lambda x: x.__setitem__("evidence", {}))                                       #: empty evidence
+    assert bad(lambda x: x["evidence"].pop("evaluation_non_thinking/completion.json"))      #: a required file missing
+    assert any("not D's" in p or "not depth_margin_real's" in p or "matches 'D'" in p
+               for p in bad(lambda x: x.__setitem__("reuses", "depth_margin_real")))         #: only the name changed
+    r = RU.registered("depth_margin_real")
+    other = {f: {"path": RU._rel(r["evidence_dir"] / f), "sha256": RU.sha256_file(r["evidence_dir"] / f)}
+             for f in RU.EVIDENCE_FILES}
+    assert any("not D's own" in p for p in bad(lambda x: x.__setitem__("evidence", other)))  #: another source's files
+    assert any("registered final" in p for p in bad(lambda x: x["checkpoint"].__setitem__("final_sha256", "0" * 64)))
+    assert any("training plan" in p for p in bad(lambda x: x["training_protocol"].__setitem__(
+        "plan", "logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_real.json")))
+    assert any("source init" in p for p in bad(lambda x: x["source_init"].__setitem__("model_safetensors_sha256", "1")))
+    assert any("seed" in p for p in bad(lambda x: x.__setitem__("seed", 1)))
+    #: the init record behind the record no longer matches D, tensor for tensor
+    rp = Path(doc["end_residual_init"]["record"])
+    rec = json.loads(rp.read_text())
+    rec["checkpoint"]["tensor_sha256"]["model.norm.weight"] = "2" * 64
+    rp.write_text(json.dumps(rec))
+    assert any("init record" in p for p in RU.record_problems(json.loads(json.dumps(doc))))
+
+
+def test_a_reused_condition_with_incomplete_evidence_is_refused(tmp_path, monkeypatch):
+    from stages.depth_end_residual_selection import reuse as RU
+    real = RU.registered
+
+    def without_final(cond, root=REPO):
+        r = real(cond, root)
+        return {**r, "evidence_dir": tmp_path / "nowhere"}
+    monkeypatch.setattr(RU, "registered", without_final)
+    assert any("missing" in p for p in RU.evidence_problems("D"))
+    d = RU.decision(_d_identical_record(tmp_path))
+    assert d["train"] and d["reuse"] is None and "not complete" in d["why"]
+
+
+def _complete_like_d_record(tmp_path):
+    """An end-residual init record that passes `inits.record_problems` and is D's init tensor for tensor."""
+    from stages.depth_end_residual_selection import inits as I
+    from stages.depth_end_residual_selection import reuse as RU
+    d = json.loads((REPO / "configs/stages/stage-1/depth_end_residual_selection/design.json").read_text())
+    files = {"model.safetensors": d["arms"]["D"]["init_sha256"], "config.json": "c" * 64}
+    rec = {"schema": I.SCHEMA, "status": "COMPLETE", "arm": "depth_end_residual",
+           "search": {"kept": d["arms"]["D"]["kept"], "identity_sha256": "own"},
+           "root_teacher": {"root_teacher_id": d["teacher"]["root_teacher_id"],
+                            "root_teacher_sha256": d["teacher"]["root_teacher_sha256"]},
+           "commit": {"selected_rows": [{"single_shard_sha256": files["model.safetensors"]}]},
+           "checkpoint": {"kept": d["arms"]["D"]["kept"], "num_parameters": d["selection"]["num_parameters"],
+                          "files_sha256": files, "tensor_sha256": json.loads(RU.D_DIGESTS.read_text())["tensors"]},
+           "relay": {"init": {"verified": True, "files_sha256": {f"init/{k}": v for k, v in files.items()},
+                              "handoff": {"verified": True}}}}
+    p = tmp_path / "init_record.json"
+    p.write_text(json.dumps(rec))
+    return p
+
+
+def test_one_reuse_decision_for_the_plan_derivation_and_every_session_entry(tmp_path, monkeypatch):
+    """The derivation (`depth_merge.plan.init_problems`) and the issue/launch/setup path (`session.kind_conditions`)
+    ask the same `reuse.decision`: a full reuse refuses both; an identical init under another protocol trains."""
+    from stages.depth_end_residual_selection import reuse as RU
+    from stages.depth_merge import plan as PL
+    p = _complete_like_d_record(tmp_path)
+    rec = json.loads(p.read_text())
+    d = RU.decision(p)
+    assert d["reuse"] == "D" and not d["train"]
+    assert any("reuse" in b for b in PL.init_problems("depth_end_residual", rec, str(p), REPO))
+    assert PL.reuse_problems("depth_end_residual", p) and PL.reuse_problems("depth_residual", p) == []
+    #: identical weights, another protocol: no refusal for the identity alone -- a plan is derived
+    monkeypatch.setattr(RU, "protocol_problems", lambda cond, root=REPO: ["optim.lr differs"])
+    d2 = RU.decision(p)
+    assert d2["train"] and d2["identical_to"] == "D" and "protocol differs" in d2["why"]
+    assert PL.init_problems("depth_end_residual", rec, str(p), REPO) == []
+    #: the session entry: kind_conditions raises for a full reuse, whatever wrapper calls it
+    monkeypatch.undo()
+    from shared import study_engineering as SE
+    from stages.depth_end_residual_selection import launch as L
+    from stages.depth_merge import session as S
+    import shutil
+    for f in L.VARIANT.identity_files:                    #: the identity files kind_conditions hashes first
+        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(REPO / f, tmp_path / f)
+    plans = tmp_path / S.plan_path("depth_end_residual")
+    plans.parent.mkdir(parents=True, exist_ok=True)
+    plans.write_text(json.dumps({"init_record": {"path": str(p)}}))
+    monkeypatch.setattr(PL, "reuse_problems", lambda arm, rec_path, root=REPO: RU.decision(Path(rec_path)) and
+                        ([] if RU.decision(Path(rec_path))["train"] else ["reuse D"]))
+    with pytest.raises(SE.AuthorizationError, match="reuse"):
+        S.kind_conditions(L.VARIANT, "ders_train", tmp_path, "depth_end_residual")
+
+
+def test_a_non_finite_diagnostic_is_null_and_never_touches_the_score():
+    sc = _scorer(_qwen())
+    s = _sums()
+    base, _ = sc.scores_from(s, set(), [0, 1])
+    s2 = s.clone()
+    s2[1, 0, M.J["post"]] = float("inf")
+    s2[0, 2, M.J["ref"]] = float("nan")
+    scores, rec = sc.scores_from(s2, set(), [0, 1])                 #: no refusal
+    assert scores == base and rec["tied_at_minimum"] == [0, 1]
+    c0, c1 = rec["candidates"]
+    assert c1["post_norm_error_weighted"] is None and "post" in c1["unavailable"]["post_norm_error_weighted"]
+    assert c0["end_energy_current_weighted"] is None and c0["post_norm_error_weighted"] is not None
+    assert rec["sum_consistency_max_rel"] is None
+    s3 = s.clone()
+    s3[0, 1, M.J["cos_undefined"]] = 2.0                             #: a zero-norm end: the cosine is undefined
+    _, rec3 = sc.scores_from(s3, set(), [0, 1])
+    assert rec3["candidates"][0]["cosine_distance_weighted"] is None
+    assert "zero-norm" in rec3["candidates"][0]["unavailable"]["cosine_distance_weighted"]
+    assert rec3["candidates"][1]["cosine_distance_weighted"] is not None
+    s4 = s.clone()
+    s4[0, 1, M.J["num"]] = float("nan")                              #: the score's own term still refuses
+    with pytest.raises(M.NumericalRefusal):
+        sc.scores_from(s4, set(), [0, 1])
+
+
+# ---- the analysis reads exactly the registered results ------------------------------------------------------------
+
+H = Path.home() / "aad-artifacts"
+OUTS = {"D": H / "stage1_single_operator_budget/sob1_train_depth_only_20261122_223829/store/out",
+        "G": H / "stage1_depth_margin_selection/dms_train_20261204_175158/store/out",
+        "R": H / "stage1_depth_margin_selection/dms_train_20261204_214016/store/out",
+        "E": H / "stage1_depth_residual_selection/drs_train_20261205_131358/store/out"}
+needs_store = pytest.mark.skipif(not all(p.is_dir() for p in OUTS.values()),
+                                 reason="the conditions' secured evidence lives on the dev box only")
+
+
+@needs_store
+@pytest.mark.parametrize("c", ["D", "G", "R", "E"])
+def test_each_existing_condition_is_its_registered_result(c):
+    from stages.depth_end_residual_selection import analysis as AN
+    r = AN.registered_condition(c)
+    rec = AN.condition_check(c, OUTS[c], r["arm"], 20260726, r["final_sha256"], r["evidence_dir"])
+    assert rec["problems"] == [] and AN.generations_problems(c, rec) == []
+    assert all(v["complete"] and v["weights_sha256"] == r["final_sha256"] and len(v["generations_sha256"]) == 10
+               for v in rec["modes"].values())
+
+
+def _impostor(tmp_path, src_cond="E", as_cond="D"):
+    """A directory named as ``as_cond``'s unit (right name, seed and item coverage) whose files are ``src_cond``'s:
+    another set of weights."""
+    from stages.depth_end_residual_selection import analysis as AN
+    src = AN.registered_condition(src_cond)
+    tgt = AN.registered_condition(as_cond)
+    out = tmp_path / "out"
+    unit_src = OUTS[src_cond] / f"{src['arm']}-s20260726"
+    dst = out / f"{tgt['arm']}-s20260726"
+    dst.parent.mkdir(parents=True)
+    import shutil
+    shutil.copytree(unit_src, dst, symlinks=True)
+    return out, tgt
+
+
+@needs_store
+def test_a_directory_with_the_right_name_seed_and_items_but_other_weights_is_refused(tmp_path):
+    from stages.depth_end_residual_selection import analysis as AN
+    out, tgt = _impostor(tmp_path)
+    rec = AN.condition_check("D", out, tgt["arm"], 20260726, tgt["final_sha256"], tgt["evidence_dir"])
+    p = " ".join(rec["problems"])
+    assert "is not the registered" in p and "bound to" in p and "committed evidence" in p
+
+
+@needs_store
+def test_a_scored_file_that_changed_after_the_check_is_refused(tmp_path):
+    from stages.depth_end_residual_selection import analysis as AN
+    import shutil
+    r = AN.registered_condition("E")
+    out = tmp_path / "out"
+    shutil.copytree(OUTS["E"] / "depth_residual-s20260726", out / "depth_residual-s20260726")
+    rec = AN.condition_check("E", out, r["arm"], 20260726, r["final_sha256"], r["evidence_dir"])
+    assert rec["problems"] == []
+    g = Path(rec["modes"]["H-T"]["dir"]) / "generations"
+    f = sorted(g.glob("*.jsonl"))[0]
+    f.write_text(f.read_text() + "\n")
+    assert AN.generations_problems("E", rec)
+
+
+def test_the_analysis_refuses_any_condition_that_is_not_its_registered_result(tmp_path, monkeypatch):
+    """With every read stubbed at its boundary: a condition whose check reports a problem refuses the whole analysis,
+    and a reuse reads F from the reused condition's own directory, never a fifth independent run."""
     from stages.depth_end_residual_selection import analysis as AN
     from stages.depth_end_residual_selection import reuse as RU
     from stages.depth_merge import analysis as DA
@@ -556,10 +741,21 @@ def test_the_analysis_reads_five_conditions_and_never_a_reused_one_as_independen
     monkeypatch.setattr(TA, "independence_groups", lambda p, d: {i: [i] for i in items})
     monkeypatch.setattr(DA, "unit_sets_complete", lambda out, arm, seed: {})
     monkeypatch.setattr(DA, "control_problems", lambda c, u: [])
-    reads = []
+    regs = {c: {"arm": a, "final_sha256": f"{c}" * 64, "evidence_dir": tmp_path / c, "training_run": c}
+            for c, a in AN.CONDITIONS.items()}
+    monkeypatch.setattr(AN, "registered_condition", lambda c: regs[c])
+    checked = []
+
+    def check(c, out, arm, seed, want, ev):
+        checked.append((c, str(out), arm, want))
+        return {"problems": [] if c != "G" or "bad" not in str(out) else ["G: the final read is not the registered"],
+                "modes": {}, "final_sha256": want}
+    monkeypatch.setattr(AN, "condition_check", check)
+    monkeypatch.setattr(AN, "generations_problems", lambda c, rec: [])
     sets = {"depth_only": [1, 1, 0, 0, 1, 0, 1, 0], "depth_margin_grad": [0, 1, 0, 0, 1, 0, 0, 0],
             "depth_margin_real": [1, 1, 1, 0, 1, 0, 1, 1], "depth_residual": [1, 0, 1, 0, 1, 0, 1, 0],
             "depth_end_residual": [1, 1, 1, 1, 1, 0, 1, 0]}
+    reads = []
 
     def read_arm(out, arm, seeds, primary, tmp):
         reads.append((str(out), arm))
@@ -572,11 +768,32 @@ def test_the_analysis_reads_five_conditions_and_never_a_reused_one_as_independen
     assert set(res["comparisons"]) == {"F-D", "F-G", "F-R", "F-E"} and m["accuracy_pct"]["F"] == 75.0
     assert m["F-E"]["estimate_pp"] == 25.0 and "not attributable" in m["F-E"]["note"]
     assert "derived preference responses" in m["F-G"]["note"] and "no_decision_rule" in res
+    assert {c for c, *_ in checked} == set(AN.CONDITIONS)
+    with pytest.raises(DERSError, match="not its registered result"):
+        AN.run({**outs, "G": tmp_path / "bad"})
+    #: a verified reuse: F is read from D's directory, checked against D's registered final
+    monkeypatch.setattr(RU, "record_problems", lambda doc, root=REPO: [])
+    doc = {"reuses": "D", "statement": "F reuses D", "evidence": {}, "checkpoint": {"final_sha256": regs["D"]["final_sha256"]}}
     reads.clear()
-    res = AN.run(outs, reuse=RU.record(_d_identical_record(tmp_path)))
+    checked.clear()
+    res = AN.run(outs, reuse=doc)
     assert not any(a == "depth_end_residual" for _, a in reads)
+    assert ("F", str(outs["D"]), "depth_only", regs["D"]["final_sha256"]) in checked
     m = res["modes"]["H-T"]
     assert m["F-D"]["status"] == "identical_by_reuse" and m["accuracy_pct"]["F"] == m["accuracy_pct"]["D"]
+    with pytest.raises(DERSError, match="registered final"):
+        AN.run(outs, reuse={**doc, "checkpoint": {"final_sha256": "x"}})
+
+
+def test_the_storage_plan_keeps_the_dev_box_peak_apart_from_what_stays():
+    from stages.depth_end_residual_selection import storage_plan as SP
+    assert SP.evidence_peak("ders_train") == int(1.5 * SP.GIB) and SP.evidence_peak("ders_select") == int(0.5 * SP.GIB)
+    doc = SP.plan(20 * SP.GIB)
+    dev = doc["final_on_the_relay"]["dev_box"]
+    assert dev["peak_gib"] == {"ders_select": 0.5, "ders_train": 1.5}
+    assert dev["lowest_free_during_the_sessions_gib"] == round((20 * SP.GIB - SP.EVIDENCE_RETAINED["ders_select"]
+                                                               - int(1.5 * SP.GIB)) / SP.GIB, 3)
+    assert dev["free_after_both_sessions_gib"] > dev["lowest_free_during_the_sessions_gib"]
 
 
 # ---- the registration leaves the existing experiments as they were -----------------------------------------------

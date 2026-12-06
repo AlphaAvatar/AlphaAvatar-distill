@@ -187,6 +187,10 @@ def kind_conditions(v: Variant, kind: str, root: Path = REPO, arm: str | None = 
         return out
     arm = v.arm_of(kind, arm)
     plan = json.loads((root / plan_path(arm)).read_text())
+    from stages.depth_merge import plan as PL
+    reuse = PL.reuse_problems(arm, root / plan["init_record"]["path"], root)
+    if reuse:                               #: the issue, the launch and the pod's setup all ask this
+        raise SE.AuthorizationError("; ".join(reuse))
     out |= {"arm": arm, "plan": plan_path(arm), "plan_sha256": SE.sha256_file(root / plan_path(arm)),
             "init_record_sha256": SE.sha256_file(root / plan["init_record"]["path"])}
     ev = plan.get("engine_validation") or {}

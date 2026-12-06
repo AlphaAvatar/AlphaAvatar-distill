@@ -12,7 +12,8 @@ The unit is SOB1's depth unit of seed 20260726 (the plan the training design pin
 ``training.changed_fields`` replaced -- the run name, the student path, the output directory and the initialization's
 lineage; every other field (pack, data order, packing, context, losses, optimizer, schedule, batch, trainable
 parameters, evaluation, save points) is compared and must be D's (`depth_merge.plan.derive`). The init record must be
-COMPLETE and durable (`inits.record_problems`); a tensor-identical init reuses its condition (`reuse`) and has no plan.
+COMPLETE and durable (`inits.record_problems`); when `reuse.decision` reuses a condition (tensor-identical init AND
+the same recipe, seed and evaluation protocol AND complete, verified evidence) there is no plan.
 """
 from __future__ import annotations
 
@@ -128,11 +129,8 @@ def main(argv=None) -> int:
         return 0
     if "--arm" in a and a[a.index("--arm") + 1] not in ARMS:
         raise DERSError(f"{a[a.index('--arm') + 1]!r} is not this experiment's arm")
-    if "--init-record" in a:
-        from stages.depth_end_residual_selection import reuse as RU
-        m = RU.match(json.loads(Path(a[a.index("--init-record") + 1]).read_text()))
-        if m["reuse"]:
-            raise DERSError(f"the init is {m['reuse']}'s, tensor for tensor: reuse that condition, derive no plan")
+    #: the reuse decision is depth_merge.plan's (`reuse_problems`, asked by the derivation itself and by every
+    #: session entry): a full reuse refuses the plan there; an identical init under another protocol derives one
     return PL.main(a)
 
 

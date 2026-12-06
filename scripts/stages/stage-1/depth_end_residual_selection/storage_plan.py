@@ -30,7 +30,17 @@ from stages.depth_end_residual_selection.common import LOGS, REPO, rel  # noqa: 
 GIB = 2 ** 30
 SESSION_BUNDLE = int(0.06 * GIB)        #: measured 2026-12-02 (depth_margin_selection.storage_plan)
 CONFIG = 1 << 20                        #: the init's config.json and the record (bounded)
-EVIDENCE = {"ders_select": int(0.5 * GIB), "ders_train": 150 * 2 ** 20}   #: bounds; a training's measured 141-180 MB
+#: the dev box during a session (its PEAK): the launch gate's own bound (`depth_merge.session.evidence_bound_gib`:
+#: the evidence, the pull archive and the teardown archive; selection 0.5 GiB, training 1.5 GiB); and what each session
+#: LEAVES there long term (retained, measured: depth_residual_selection's selection 29 MB, its training 152 MB;
+#: depth_margin_selection's trainings 121-145 MB), bounded conservatively
+def evidence_peak(kind: str) -> int:
+    from stages.depth_end_residual_selection import launch as L
+    from stages.depth_merge import session as S
+    return int(S.evidence_bound_gib(kind, L.VARIANT) * GIB)
+
+
+EVIDENCE_RETAINED = {"ders_select": int(0.1 * GIB), "ders_train": int(0.25 * GIB)}
 RELAY_READ = LOGS / "storage/relay_read_2026-12-06T1048Z.json"
 INVENTORY = LOGS / "storage/inventory_2026-12-06T1048Z.json"
 DEV_MARGIN_GIB = 3.5                    #: the dev-box margin a relocation must leave (depth_residual_selection, 2026-12-05)
@@ -123,7 +133,17 @@ def plan(dev_free_now: int) -> dict:
     base = relay_timeline(relay0)
     peak = next(r for r in base if r["point"].startswith("2."))
     gap = int(round(peak["gap_gib"] * GIB))
-    dev_r = int(dev_free_now) - EVIDENCE["ders_select"] - EVIDENCE["ders_train"]
+    peak = {k: evidence_peak(k) for k in EVIDENCE_RETAINED}
+    kept = sum(EVIDENCE_RETAINED.values())
+    #: the lowest the dev box goes: the selection's evidence retained while the training session's peak is held
+    dev_low = int(dev_free_now) - EVIDENCE_RETAINED["ders_select"] - peak["ders_train"]
+    dev_r = int(dev_free_now) - kept                         #: after both sessions, their evidence retained
+    dev_box = {"peak_gib": {k: g(v) for k, v in peak.items()}, "retained_gib": {k: g(v) for k, v in EVIDENCE_RETAINED.items()},
+               "lowest_free_during_the_sessions_gib": g(dev_low), "free_after_both_sessions_gib": g(dev_r),
+               "gates_pass": int(dev_free_now) >= peak["ders_select"] and dev_low >= 0,
+               "rule": "each session's launch gate asks for its peak bound (selection 0.5 GiB, training 1.5 GiB: "
+                       "evidence, pull archive and teardown archive); after its closeout the session leaves only its "
+                       "retained evidence; a relocation into the dev box is checked against the lowest point"}
     options = []
     for name, pick in (("R1: depth_residual_selection's final and init", (0, 1)),
                        ("R2: depth_margin_selection's two inits and depth_residual_selection's init", (1, 2, 3)),
@@ -134,20 +154,20 @@ def plan(dev_free_now: int) -> dict:
                         "peak_margin_after_gib": next(r for r in tl if r["point"].startswith("2."))["margin_gib"],
                         "fits": all(r.get("fits_with_registered_margin", True) for r in tl),
                         "as_relocation_to_the_dev_box": {
-                            "dev_box_needs_gib": g(freed), "dev_box_free_after_evidence_gib": g(dev_r),
-                            "executable": dev_r - freed >= DEV_MARGIN_GIB * GIB,
-                            "why_not": None if dev_r - freed >= DEV_MARGIN_GIB * GIB else
-                            f"the dev box would keep {g(dev_r - freed)} GiB, below the {DEV_MARGIN_GIB} GiB margin "
+                            "dev_box_needs_gib": g(freed), "dev_box_lowest_free_before_gib": g(dev_low),
+                            "executable": dev_low - freed >= DEV_MARGIN_GIB * GIB,
+                            "why_not": None if dev_low - freed >= DEV_MARGIN_GIB * GIB else
+                            f"the dev box would keep {g(dev_low - freed)} GiB, below the {DEV_MARGIN_GIB} GiB margin "
                             "(it is shared with another project)"},
                         "as_retirement": "deletion under AGENTS.md 2.5's standing rule needs the maintainer's retention "
                                          "decision first (each object is the only copy and KEEP); not proposed here"})
     r1 = int(options[0]["frees_gib"] * GIB)
-    room = int(r1 + DEV_MARGIN_GIB * GIB - dev_r)
+    room = int(r1 + DEV_MARGIN_GIB * GIB - dev_low)
     dev_room = {"to_relocate_R1_instead_of_retiring_it": {
         "dev_box_room_needed_gib": g(max(0, room)),
-        "rule": f"after the evidence the dev box keeps {g(dev_r)} GiB; R1 ({options[0]['frees_gib']} GiB) plus the "
-                f"{DEV_MARGIN_GIB} GiB margin " + (f"needs {g(room)} GiB more" if room > 0 else
-                                                   f"fits, leaving {g(dev_r - r1)} GiB"),
+        "rule": f"at its lowest during the sessions the dev box keeps {g(dev_low)} GiB; R1 ({options[0]['frees_gib']} "
+                f"GiB) plus the {DEV_MARGIN_GIB} GiB margin " + (f"needs {g(room)} GiB more" if room > 0 else
+                                                                 f"fits, leaving {g(dev_low - r1)} GiB"),
         "made_by": DEV_ROOM_RETIRED}}
     options.append({"option": "R4: buy relay storage", "frees_gib": None,
                     "need_gib": g(gap), "note": "not authorized in this round (the brief: no storage purchase)"})
@@ -166,8 +186,8 @@ def plan(dev_free_now: int) -> dict:
                 "timeline": base, "fits": all(r.get("fits_with_registered_margin", True) for r in base),
                 "selection_fits": base[0]["fits_with_registered_margin"],
                 "training_peak_gap_gib": g(gap),
-                "dev_box": {"needs": "the two sessions' evidence only (selection bound 0.5 GiB, training 0.15 GiB)",
-                            "free_after_gib": g(dev_r), "fits": dev_r > 0}},
+                "dev_box": {"needs": "the two sessions' evidence only: their peak while a session runs, their "
+                                     "retained evidence after it", **dev_box, "fits": dev_box["gates_pass"]}},
             "options_to_close_the_training_gap": options,
             "dev_box_room": dev_room,
             "candidates": CANDIDATES,
