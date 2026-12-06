@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-05 (UTC). depth_margin_selection (Stage 1) round 8 COMPLETE: both arms trained and evaluated, the three comparisons computed ([`REPORT.md`](../../docs/stages/stage-1/depth_margin_selection/REPORT.md)); dms_select and dms_train closed ($44.6419 over the experiment); both finals on the dev box. Next: the approved residual experiment `depth_residual_selection`. Earlier: `AGENTS.md` became an index over [`docs/agents/`](../../docs/agents/). P1 COMPLETE and waiting for review.
+**Updated:** 2026-12-06 (UTC). depth_residual_selection (Stage 1) COMPLETE: the residual arm selected, trained and evaluated, the comparisons with D, pure gradient and real margin computed ([`REPORT.md`](../../docs/stages/stage-1/depth_residual_selection/REPORT.md)); drs_select and drs_train closed ($16.3935); init and final on the relay. Earlier: depth_margin_selection round 8 COMPLETE ([`REPORT.md`](../../docs/stages/stage-1/depth_margin_selection/REPORT.md)); `AGENTS.md` became an index over [`docs/agents/`](../../docs/agents/). P1 COMPLETE and waiting for review.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -16,11 +16,12 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 - Grants: dms_generate, dms_resample, dms_select and dms_train all CLOSED (remainders void); experiment total $44.6419; committed $1,238.2734 of $1,310 at 12:05Z.
 - Weights: both finals on the dev box (`storage/finals_<arm>.json`, relay copies retired); both inits still on the relay (3.73 GiB each), kept until the maintainer decides (REPORT.md section 7).
 
-**DEPTH RESIDUAL SELECTION (STAGE 1, `depth_residual_selection`): SELECTION COMPLETE 2026-12-05; NOT A REUSE; drs_train NEXT.**
-- Selection `runs/drs_select_20261205_122840` COMPLETE in one attempt ($0.7846 of $2.99): 20 rounds, kept 0, 5-17, 34, 35 (removal order 4, 3, 2, 1, 32, 30, 25, 26, 33, 31, 29, 28, 27, 24, 23, 22, 21, 20, 19, 18); init on the relay, record `inits/depth_residual/init_record.json`.
-- Reuse check (`plans/reuse_check.json`): the kept blocks equal none of D, pure gradient and real margin, so the arm trains; plan `plans/training_plan_depth_residual.json`.
-- Storage: D's old init `76c8ca19…` relocated to the dev box (verified; relay copy removed). Grants: `drs_select` $2.99 / $4.49 / $1.00, `drs_train` $33.05 / $44.62 / $1.00.
-- Order: drs_train (9,701 steps, both eval-set-1 modes); the comparisons with D, pure gradient and real margin; closeout.
+**DEPTH RESIDUAL SELECTION (STAGE 1, `depth_residual_selection`): COMPLETE 2026-12-06 -- WAITING FOR REVIEW; NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+- Report `docs/stages/stage-1/depth_residual_selection/REPORT.md`; comparisons `logs/stages/stage-1/depth_residual_selection/results/comparisons_seed20260726.json` (one seed, descriptive).
+- Static fluid formal core (570 items, 558 groups), thinking / non-thinking: residual 16.84% / 17.02%; E-D +0.70 [-2.46, +3.85] / -0.53 [-3.74, +2.69]; E-G +4.04 [+0.87, +7.24] / +4.39 [+1.58, +7.29]; E-R -4.21 [-7.41, -1.03] / 0.00 [-3.16, +3.11]. Final validation KL 0.4603 (D 0.4104, real 0.4445). Init margin -0.0490 (diagnostic only).
+- Sessions, one attempt each: select `drs_select_20261205_122840` $0.7846 (kept 0, 5-17, 34, 35; not a reuse); train `drs_train_20261205_131358` $15.6089 (9,701 steps, both modes). No stop rule triggered; no protocol change.
+- Grants: drs_select and drs_train CLOSED 2026-12-06 (remainders void); committed $1,254.6397 of $1,310 at 03:22Z ($55.3603 left).
+- Weights: init `04f38895…` and final `e5797762…` on the relay (`inits/depth_residual/init_record.json`, `storage/finals_depth_residual.json`); save points all removed. Decisions owed: REPORT.md section 9.
 
 **P1 (DEPTH REASONING IMPORTANCE, STAGE 1, `depth_reasoning_importance`): MEASUREMENT COMPLETE 2026-12-02, WAITING FOR REVIEW -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/depth_reasoning_importance/REPORT.md`; design `configs/stages/stage-1/depth_reasoning_importance/design.json` (amendment 1: complete-turn readout, before any importance measurement); results `logs/stages/stage-1/depth_reasoning_importance/results/p1_measurement.json`.
@@ -4849,7 +4850,7 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap | `$1187.1884` spent of `$1310.0000`, leaving `$122.8116` |
+| project cap | `$1202.7973` spent of `$1310.0000`, leaving `$107.2027` |
 
 **Full-ceiling sessions the FORMAL allowance funds: 3.** 4 ceilings cost `$120.0000` and the formal allowance has `$98.8304`. Dividing the PACKAGE balance instead gives 3, which is the error: the engineering allowance cannot pay for a formal probe.
 

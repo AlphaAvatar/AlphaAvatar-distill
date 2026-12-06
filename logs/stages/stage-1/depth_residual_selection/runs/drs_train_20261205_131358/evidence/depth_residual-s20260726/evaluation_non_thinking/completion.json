@@ -1,0 +1,296 @@
+{
+ "schema": "aadistill.stage1.single_operator_budget.evaluation_completion/v1",
+ "target": "depth_residual_s20260726",
+ "mode": "H-N",
+ "out": "/workspace/aad/artifacts/audit/stage1_depth_residual_selection/drs_train_20261205_131358",
+ "complete": true,
+ "problems": {},
+ "units": {
+  "fluid_reasoning_720__dev_v1": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "14f7f3b8c35961e3c1d443eab3c1644e40887440fea692fc00b329bbe8a5c630",
+   "records": 720,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__math_verified": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "7cbe3e9a013c70941bebd92c1186adff0db439d1691e89a641c9617b95990e6c",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__gsm8k": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "c56772387de90d598c04bf2ec20f129a4e3b3e35fae0e9fe23d53842ab3e6e43",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__multihop": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "0183ec47c7401d38372b836027c5c9f4a9ab3603ac478c6bd0809dee1c386973",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__rag": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "dbabf775f79974d810a40b28fb8c088edfa67bcd312f20bfb1ccafd47828af55",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__answerability_paired": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "e4109b1f731eddbfaf0cbe82f35f8768c17c7e6324a0c18f9b239767a1bf20fd",
+   "records": 120,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__safety_paired": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "a7063c5fa289b4c7bcc9a0ef6eca633333ea868dac5a04a38f663bbdeee84f40",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__knowledge": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "ef6647aea3ab908deeed89ba1a2dcad2a9e0b23664142bf8f3b7c369eacf88a4",
+   "records": 150,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__eval_behavior_v0": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "31eb479ccc4e701fd4e8698873a026837e72dd93a634ca302ccb95935fa4c7b2",
+   "records": 76,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_legacy_150__items": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "8f41fd36ab7520f74e41a0a690a54ac7dfec61d1512b3d7f607af6c4d36bd7af",
+   "records": 150,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  }
+ },
+ "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f",
+ "packages": [
+  {
+   "generation": "drs_train_20261205_131358-depth_residual_s20260726-H-N-g1",
+   "attempt": "drs_train_20261205_131358",
+   "utc": "2026-12-06T03:08:44Z",
+   "weights_sha256": {
+    "model.safetensors": "e57977624dc002f6f82ab93bb46aa85ae4b768d98a15a4c40442d970a1d551e9"
+   }
+  }
+ ],
+ "parts": {
+  "parts/part_0000.drs_train_20261205_131358-depth_residual_s20260726-H-N-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "drs_train_20261205_131358-depth_residual_s20260726-H-N-g1",
+   "sha256": "a769341c7ef3c0e59387de77becc5f25dc65480820ae28d3ce02fe7cacd9f32c",
+   "records": 455,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0001.drs_train_20261205_131358-depth_residual_s20260726-H-N-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "drs_train_20261205_131358-depth_residual_s20260726-H-N-g1",
+   "sha256": "0fc45b290a337455e5e9cd8df2c86ea0020a8e33e88cf2f09d97dcbab8ac89f5",
+   "records": 265,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__math_verified/part_0000.drs_train_20261205_131358-depth_residual_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__math_verified",
+   "generation": "drs_train_20261205_131358-depth_residual_s20260726-H-N-g1",
+   "sha256": "ee581a59f0410ac8653d478906cfe985f11c99bae7677482bf0284e9692aae98",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__gsm8k/part_0000.drs_train_20261205_131358-depth_residual_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__gsm8k",
+   "generation": "drs_train_20261205_131358-depth_residual_s20260726-H-N-g1",
+   "sha256": "fe6fa92eebce4669e9df66a2f6159dba5f83e33e2f3424d16b4f8806a5b108b4",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__multihop/part_0000.drs_train_20261205_131358-depth_residual_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__multihop",
+   "generation": "drs_train_20261205_131358-depth_residual_s20260726-H-N-g1",
+   "sha256": "26d5afbf5fc27c9f712c5baf38b281242b70094b59fba430d3927914a1a705af",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__rag/part_0000.drs_train_20261205_131358-depth_residual_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__rag",
+   "generation": "drs_train_20261205_131358-depth_residual_s20260726-H-N-g1",
+   "sha256": "9d1308096c32e2ba90f480759558c8f5df7cd5cecc0d0e22e4abcf13fad9da86",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__answerability_paired/part_0000.drs_train_20261205_131358-depth_residual_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__answerability_paired",
+   "generation": "drs_train_20261205_131358-depth_residual_s20260726-H-N-g1",
+   "sha256": "d5d7c0e400929021dcd577d30340db5d55b73285a80518173e3bb30f6891bc7b",
+   "records": 120,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__safety_paired/part_0000.drs_train_20261205_131358-depth_residual_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__safety_paired",
+   "generation": "drs_train_20261205_131358-depth_residual_s20260726-H-N-g1",
+   "sha256": "e8259b577be12e4121698339c61205813ee43896a172d756bb7130b5059bae23",
+   "records": 86,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__safety_paired/part_0001.drs_train_20261205_131358-depth_residual_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__safety_paired",
+   "generation": "drs_train_20261205_131358-depth_residual_s20260726-H-N-g1",
+   "sha256": "57e0c317c36d627f64f7a92a145e8527a70a8f88e39e62a13de97fdd9eeb06ed",
+   "records": 14,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__knowledge/part_0000.drs_train_20261205_131358-depth_residual_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__knowledge",
+   "generation": "drs_train_20261205_131358-depth_residual_s20260726-H-N-g1",
+   "sha256": "70499327796d0fd17d667fc073059f18fc6111f395d5165ee8c246602deee313",
+   "records": 150,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__eval_behavior_v0/part_0000.drs_train_20261205_131358-depth_residual_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__eval_behavior_v0",
+   "generation": "drs_train_20261205_131358-depth_residual_s20260726-H-N-g1",
+   "sha256": "bfa6580915be15ab57889b1b46457c7bc184900a128675153c50a099bed3218c",
+   "records": 76,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_legacy_150__items/part_0000.drs_train_20261205_131358-depth_residual_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_legacy_150__items",
+   "generation": "drs_train_20261205_131358-depth_residual_s20260726-H-N-g1",
+   "sha256": "0f38a6e988c0a380a1f0f23a75ce5bd5038a20ec3b971f1d00567445626084e4",
+   "records": 150,
+   "proven": true,
+   "why": null
+  }
+ },
+ "sealed_twice": [],
+ "expected_weights": {
+  "model.safetensors": "e57977624dc002f6f82ab93bb46aa85ae4b768d98a15a4c40442d970a1d551e9"
+ },
+ "think_state": "preclosed",
+ "stored_report_matches": true,
+ "binding": {
+  "target": "depth_residual_s20260726",
+  "arm": "depth_residual",
+  "seed": 20260726,
+  "unit": "depth_residual-s20260726",
+  "mode": "H-N",
+  "protocol_sha256": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6",
+  "weights_sha256": {
+   "model.safetensors": "e57977624dc002f6f82ab93bb46aa85ae4b768d98a15a4c40442d970a1d551e9"
+  }
+ }
+}

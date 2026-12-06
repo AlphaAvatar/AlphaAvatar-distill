@@ -1,0 +1,33 @@
+{
+ "schema": "aadistill.stage1.single_operator_budget.local/v1",
+ "store": "/home/ecs-user/aad-artifacts/stage1_depth_residual_selection",
+ "products": {
+  "depth_residual-s20260726/final": {
+   "kept_on": "relay",
+   "relay": "AlphaAvatar/aadistill-artifacts",
+   "prefix": "durable/stage1_depth_residual_selection/depth_residual/depth_residual-s20260726/final/e57977624dc002f6",
+   "files_sha256": {
+    "model.safetensors": "e57977624dc002f6f82ab93bb46aa85ae4b768d98a15a4c40442d970a1d551e9",
+    "config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+    "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "run_completion.json": "68dcfda695a7c1b25da9942bd282675b55dcc7a7dcc76db17a1c1bea860ad02d"
+   },
+   "relay_lfs_sha256": {
+    "durable/stage1_depth_residual_selection/depth_residual/depth_residual-s20260726/final/e57977624dc002f6/model.safetensors": "e57977624dc002f6f82ab93bb46aa85ae4b768d98a15a4c40442d970a1d551e9",
+    "durable/stage1_depth_residual_selection/depth_residual/depth_residual-s20260726/final/e57977624dc002f6/config.json": null,
+    "durable/stage1_depth_residual_selection/depth_residual/depth_residual-s20260726/final/e57977624dc002f6/generation_config.json": null,
+    "durable/stage1_depth_residual_selection/depth_residual/depth_residual-s20260726/final/e57977624dc002f6/run_completion.json": null
+   },
+   "verified": true,
+   "producer_run": "drs_train_20261205_131358",
+   "checked": "every file listed at its relay prefix and each weight object's LFS sha256 the record's (placement: relay)"
+  }
+ },
+ "status": "COMPLETE",
+ "missing": {},
+ "expected_products": [
+  "depth_residual-s20260726/final"
+ ],
+ "last_run": "drs_train_20261205_131358",
+ "checked_utc": "2026-12-06T03:19:35Z"
+}

@@ -112,3 +112,26 @@ experiment).
   `drs_select` $2.99 / $4.49 / $1.00 and `drs_train` $33.05 / $44.62 / $1.00. No cap raise, top-up, storage
   purchase or closed remainder.
 - Next: `drs_select` (dry run, issue, session commit, launch), then the reuse check, then `drs_train` unless reused.
+
+## 2026-12-06 — COMPLETE; drs_select and drs_train closed
+
+- Selection `drs_select_20261205_122840` COMPLETE in one attempt ($0.7846 of $2.99; US-TX-4, 42.4 min): kept 0, 5-17,
+  34, 35; no numerical refusal; bf16 preflight bitwise in all 4 cases; not a reuse (`plans/reuse_check.json`).
+- Training `drs_train_20261205_131358` COMPLETE in one attempt ($15.6089 of $33.05; EUR-IS-2, 843.3 min): 9,701 steps,
+  final `e5797762…` durable on the relay, both eval-set-1 modes complete; pod deleted, the provider confirms it gone,
+  the account holds no pod and no volume.
+- Comparisons (`results/comparisons_seed20260726.json`; one seed, descriptive), static fluid core thinking /
+  non-thinking: residual 16.84% / 17.02%; E-D +0.70 [-2.46, +3.85] / -0.53 [-3.74, +2.69]; E-G +4.04 [+0.87, +7.24] /
+  +4.39 [+1.58, +7.29]; E-R -4.21 [-7.41, -1.03] / 0.00 [-3.16, +3.11]. Report:
+  `docs/stages/stage-1/depth_residual_selection/REPORT.md`.
+- Grants closed (`kinds.<kind>.closed`, 2026-12-06T03:25:00Z), remainders void, nothing carried over:
+  - `drs_select`: spent $0.7846; $3.7054 of the $4.49 ceiling and the $1.00 reserve void;
+  - `drs_train`: spent $15.6089; $29.0111 of the $44.62 ceiling and the $1.00 reserve void;
+  - experiment total $16.3935 against $51.11 authorized capacity ($18.07 expected).
+- Ledger read 2026-12-06T03:22:04Z: provider billed $1,253.3518; committed $1,254.6397 with the unposted tails
+  (drs_train $14.5126 posted of $15.6089); $55.3603 left under the $1,310 cap. No cap raise, top-up, storage
+  purchase or closed remainder.
+- Weights: the residual init (3.73 GiB) and final (7.46 GiB) stay on the relay as the brief directs; all eight save
+  points removed and verified absent. Evidence on the dev box (`~/aad-artifacts/stage1_depth_residual_selection/`).
+- Revisit when: the maintainer reviews REPORT.md section 9 (any continuation of the residual metric; how long the relay
+  keeps the residual init and final).

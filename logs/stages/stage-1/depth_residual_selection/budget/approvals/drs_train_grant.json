@@ -18,6 +18,20 @@
      "per_session_hard_cap_usd": 33.05,
      "unit_deadline_hours": 19.5
     }
+   },
+   "closed": {
+    "status": "CLOSED",
+    "utc": "2026-12-06T03:25:00Z",
+    "by": "the maintainer's 2026-12-04 third-round brief (drs_train $33.05 per session / $44.62 / $1.00): its scope, the residual arm's 9,701-step recovery and eval-set-1 in both modes, reached its terminal state; recorded by the agent",
+    "record": "drs_train_20261205_131358 COMPLETE in one attempt: 9,701 steps, final e5797762... durable on the relay, both modes' sets complete; comparisons in results/comparisons_seed20260726.json",
+    "spent_usd": 15.6089,
+    "by_run_usd": {
+     "drs_train_20261205_131358": 15.6089
+    },
+    "remainder_usd": 0.0,
+    "remainder": "void: the $29.0111 the $44.62 ceiling left and the $1.00 reserve fund nothing, in this kind or any other",
+    "provider_settlement": "at 03:22Z on 2026-12-06 the provider had billed $1,253.3518 and committed is $1,254.6397 with the unposted tails ($55.3603 under the $1,310 cap); both DRS sessions are billed except their last minutes (drs_select $0.7793 posted of $0.7846 recorded, drs_train $14.5126 posted of $15.6089); recorded costs are the sessions' own",
+    "enforced_by": "shared.study_engineering.require_kind_open: issue and launch refuse the kind before any artifact, bundle or provider read"
    }
   }
  },

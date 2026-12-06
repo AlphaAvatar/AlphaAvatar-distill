@@ -1,0 +1,247 @@
+{
+ "schema": "aadistill.stage1.depth_residual_selection.comparisons/v1",
+ "seed": 20260726,
+ "conditions": {
+  "E": "depth_residual",
+  "D": "depth_only",
+  "G": "depth_margin_grad",
+  "R": "depth_margin_real"
+ },
+ "comparisons": [
+  "E-D",
+  "E-G",
+  "E-R"
+ ],
+ "reuse": null,
+ "n_items": 570,
+ "n_groups": 558,
+ "modes": {
+  "H-T": {
+   "accuracy_pct": {
+    "E": 16.84,
+    "D": 16.14,
+    "G": 12.81,
+    "R": 21.05
+   },
+   "covered": {
+    "E": true,
+    "D": true,
+    "G": true,
+    "R": true
+   },
+   "E-D": {
+    "estimate_pp": 0.7,
+    "ci95_pp": [
+     -2.46,
+     3.85
+    ],
+    "n_items": 570
+   },
+   "E-G": {
+    "estimate_pp": 4.04,
+    "ci95_pp": [
+     0.87,
+     7.24
+    ],
+    "n_items": 570
+   },
+   "E-R": {
+    "estimate_pp": -4.21,
+    "ci95_pp": [
+     -7.41,
+     -1.03
+    ],
+    "n_items": 570
+   }
+  },
+  "H-N": {
+   "accuracy_pct": {
+    "E": 17.02,
+    "D": 17.54,
+    "G": 12.63,
+    "R": 17.02
+   },
+   "covered": {
+    "E": true,
+    "D": true,
+    "G": true,
+    "R": true
+   },
+   "E-D": {
+    "estimate_pp": -0.53,
+    "ci95_pp": [
+     -3.74,
+     2.69
+    ],
+    "n_items": 570
+   },
+   "E-G": {
+    "estimate_pp": 4.39,
+    "ci95_pp": [
+     1.58,
+     7.29
+    ],
+    "n_items": 570
+   },
+   "E-R": {
+    "estimate_pp": 0.0,
+    "ci95_pp": [
+     -3.16,
+     3.11
+    ],
+    "n_items": 570
+   }
+  }
+ },
+ "scored_digests": {
+  "depth_only_s20260726/H-T": "88ca2e212b52e9d4174e43a283bbb27bf9c5124524890b26a366f1e8028fb220",
+  "depth_only_s20260726/H-N": "871676e464122948684084baaf051729925f61f49539ab56fa7b91ea68fac17e",
+  "depth_margin_grad_s20260726/H-T": "038dc51aec94abd7c3c216954f8966dbac98e6f39159cdb936f8c7c06b28d933",
+  "depth_margin_grad_s20260726/H-N": "199ed2e0df1a7181402ee97d7ec7cce23daab8fca02c77ae2ad3e8837ddd082b",
+  "depth_margin_real_s20260726/H-T": "d1bea63247cf0e14829a344f031e368c4d14dc9b5379e4ceac0d71d70195cf7d",
+  "depth_margin_real_s20260726/H-N": "e45348efc17f1c15f322a9f8fd1c6443fc9c69b11ebc7af975605e819f18a1ef",
+  "depth_residual_s20260726/H-T": "adb5ecb3a588d7d8f8d0a5b49b15c502d689d38b74c7a7054d0c9ff2b2f97103",
+  "depth_residual_s20260726/H-N": "85abdad4f005cf705c3af9645f8b3a75b2694a6e4a5800f7818058bac2a750ca"
+ },
+ "terminations": {
+  "depth_only_s20260726/H-T": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 433,
+    "degeneration_stop": 106,
+    "context_limit_hit": 31,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 1870,
+    "natural_termination": 1438,
+    "degeneration_stop": 361,
+    "context_limit_hit": 71,
+    "other_stop": 0
+   }
+  },
+  "depth_only_s20260726/H-N": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 529,
+    "degeneration_stop": 41,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 2472,
+    "natural_termination": 2362,
+    "degeneration_stop": 109,
+    "context_limit_hit": 1,
+    "other_stop": 0
+   }
+  },
+  "depth_margin_grad_s20260726/H-T": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 447,
+    "degeneration_stop": 117,
+    "context_limit_hit": 6,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 1961,
+    "natural_termination": 1566,
+    "degeneration_stop": 375,
+    "context_limit_hit": 20,
+    "other_stop": 0
+   }
+  },
+  "depth_margin_grad_s20260726/H-N": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 532,
+    "degeneration_stop": 38,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 2640,
+    "natural_termination": 2545,
+    "degeneration_stop": 95,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   }
+  },
+  "depth_margin_real_s20260726/H-T": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 387,
+    "degeneration_stop": 148,
+    "context_limit_hit": 35,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 1901,
+    "natural_termination": 1391,
+    "degeneration_stop": 426,
+    "context_limit_hit": 84,
+    "other_stop": 0
+   }
+  },
+  "depth_margin_real_s20260726/H-N": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 508,
+    "degeneration_stop": 62,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 2543,
+    "natural_termination": 2414,
+    "degeneration_stop": 128,
+    "context_limit_hit": 1,
+    "other_stop": 0
+   }
+  },
+  "depth_residual_s20260726/H-T": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 373,
+    "degeneration_stop": 133,
+    "context_limit_hit": 64,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 1939,
+    "natural_termination": 1392,
+    "degeneration_stop": 430,
+    "context_limit_hit": 117,
+    "other_stop": 0
+   }
+  },
+  "depth_residual_s20260726/H-N": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 505,
+    "degeneration_stop": 65,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 2448,
+    "natural_termination": 2297,
+    "degeneration_stop": 151,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   }
+  }
+ },
+ "exposure": "eval-set-1 is development-exposed: nothing here is a never-seen blind result",
+ "measures": "item and group sampling with each checkpoint fixed (one training seed), not training randomness",
+ "computed_utc": "2026-12-06T03:21:50Z",
+ "evidence": {
+  "E": "logs/stages/stage-1/depth_residual_selection/runs/drs_train_20261205_131358",
+  "D": "logs/stages/stage-1/single_operator_budget/runs/sob1_train_depth_only_20261122_223829 (registered control, not re-evaluated)",
+  "G": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_175158 (takeover of dms_train_20261204_005858 from step_007728; not re-evaluated)",
+  "R": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_214016 (not re-evaluated)",
+  "read_from": "each session's secured store on the dev box (<scr>/store/out), generations rescored by the registered scorer",
+  "computed_by": "stages.depth_residual_selection.analysis.run(outs) with outs E/D/G/R = those sessions' <scr>/store/out; no reuse record (E is not a reuse)"
+ }
+}

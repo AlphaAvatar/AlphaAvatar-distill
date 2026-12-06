@@ -6,13 +6,14 @@ This experiment's money and permission records (`logs/stages/stage-1/depth_resid
 
 ## approvals/
 
-* [`approvals/drs_select_grant.json`](approvals/drs_select_grant.json) — granted; project cap $1310.0
-* [`approvals/drs_train_grant.json`](approvals/drs_train_grant.json) — granted; project cap $1310.0
+* [`approvals/drs_select_grant.json`](approvals/drs_select_grant.json) — granted; kinds closed: drs_select; project cap $1310.0
+* [`approvals/drs_train_grant.json`](approvals/drs_train_grant.json) — granted; kinds closed: drs_train; project cap $1310.0
 
-* [`decisions.md`](decisions.md) — decision records: 4 entries, 2026-12-04 .. 2026-12-05
+* [`decisions.md`](decisions.md) — decision records: 5 entries, 2026-12-04 .. 2026-12-06
 
 ## Runs: each cost is its own closeout
 
 | run | all-in (its `closeout/outcome.json`) | status |
 | --- | --- | --- |
 | [`drs_select_20261205_122840`](../runs/drs_select_20261205_122840/closeout/outcome.json) | $0.7846 | COMPLETE |
+| [`drs_train_20261205_131358`](../runs/drs_train_20261205_131358/closeout/outcome.json) | $15.6089 | COMPLETE |
