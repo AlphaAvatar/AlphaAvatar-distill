@@ -1,0 +1,668 @@
+{
+ "read_utc": "2026-12-06T11:03:40+00:00",
+ "position": {
+  "provider_billed_usd": 1254.3909,
+  "committed_usd": 1254.6397,
+  "project_cap_usd": 1310.0,
+  "project_remaining_usd": 55.3603,
+  "balance_usd": 105.6086014482,
+  "spend_per_hour": 0.0
+ },
+ "running_pods_billed_usd": {},
+ "grants": [
+  {
+   "grant": "logs/stages/stage-1/depth_margin_selection/budget/approvals/dms_generate_grant.json",
+   "kind": "dms_generate",
+   "envelope": "grant",
+   "arms": [],
+   "ceiling_usd": 3.09,
+   "spent_usd": 0.7207,
+   "unspent_ceiling_usd": 0.0,
+   "reserve_usd": 1.0,
+   "reserve_held_usd": 0.0,
+   "state": "closed (kind)",
+   "closed_at": "2026-12-03T12:23:52Z",
+   "holds_usd": 0.0
+  },
+  {
+   "grant": "logs/stages/stage-1/depth_margin_selection/budget/approvals/dms_resample_grant.json",
+   "kind": "dms_resample",
+   "envelope": "grant",
+   "arms": [],
+   "ceiling_usd": 2.34,
+   "spent_usd": 0.3207,
+   "unspent_ceiling_usd": 0.0,
+   "reserve_usd": 1.0,
+   "reserve_held_usd": 0.0,
+   "state": "closed (kind)",
+   "closed_at": "2026-12-03T16:07:38Z",
+   "holds_usd": 0.0
+  },
+  {
+   "grant": "logs/stages/stage-1/depth_margin_selection/budget/approvals/dms_select_grant.json",
+   "kind": "dms_select",
+   "envelope": "grant",
+   "arms": [],
+   "ceiling_usd": 19.0,
+   "spent_usd": 6.9961,
+   "unspent_ceiling_usd": 0.0,
+   "reserve_usd": 1.0,
+   "reserve_held_usd": 0.0,
+   "state": "closed (kind)",
+   "closed_at": "2026-12-05T12:10:00Z",
+   "holds_usd": 0.0
+  },
+  {
+   "grant": "logs/stages/stage-1/depth_margin_selection/budget/approvals/dms_train_grant.json",
+   "kind": "dms_train",
+   "envelope": "grant",
+   "arms": [],
+   "ceiling_usd": 89.23,
+   "spent_usd": 36.6044,
+   "unspent_ceiling_usd": 0.0,
+   "reserve_usd": 1.0,
+   "reserve_held_usd": 0.0,
+   "state": "closed (kind)",
+   "closed_at": "2026-12-05T12:10:00Z",
+   "holds_usd": 0.0
+  },
+  {
+   "grant": "logs/stages/stage-1/depth_merge/budget/approvals/dmr1_dmr1_merge_build_grant.json",
+   "kind": "dmr1_merge_build",
+   "envelope": "grant",
+   "arms": [],
+   "ceiling_usd": 5.43,
+   "spent_usd": 1.6091,
+   "unspent_ceiling_usd": 0.0,
+   "reserve_usd": 1.0,
+   "reserve_held_usd": 0.0,
+   "state": "closed (kind)",
+   "closed_at": "2026-11-29T10:55:31Z",
+   "holds_usd": 0.0
+  },
+  {
+   "grant": "logs/stages/stage-1/depth_merge/budget/approvals/dmr1_dmr1_merge_train_grant.json",
+   "kind": "dmr1_merge_train",
+   "envelope": "grant",
+   "arms": [],
+   "ceiling_usd": 64.46,
+   "spent_usd": 26.7722,
+   "unspent_ceiling_usd": 0.0,
+   "reserve_usd": 1.0,
+   "reserve_held_usd": 0.0,
+   "state": "closed (kind)",
+   "closed_at": "2026-11-29T10:55:31Z",
+   "holds_usd": 0.0
+  },
+  {
+   "grant": "logs/stages/stage-1/depth_merge/budget/approvals/dmr1_dmr1_mix_select_grant.json",
+   "kind": "dmr1_mix_select",
+   "envelope": "grant",
+   "arms": [],
+   "ceiling_usd": 4.5,
+   "spent_usd": 0.6924,
+   "unspent_ceiling_usd": 0.0,
+   "reserve_usd": 1.0,
+   "reserve_held_usd": 0.0,
+   "state": "closed (kind)",
+   "closed_at": "2026-12-02T12:45:00Z",
+   "holds_usd": 0.0
+  },
+  {
+   "grant": "logs/stages/stage-1/depth_merge/budget/approvals/dmr1_dmr1_split_build_grant.json",
+   "kind": "dmr1_split_build",
+   "envelope": "grant",
+   "arms": [],
+   "ceiling_usd": 4.3,
+   "spent_usd": 0.6693,
+   "unspent_ceiling_usd": 0.0,
+   "reserve_usd": 1.0,
+   "reserve_held_usd": 0.0,
+   "state": "closed (kind)",
+   "closed_at": "2026-11-29T10:55:31Z",
+   "holds_usd": 0.0
+  },
+  {
+   "grant": "logs/stages/stage-1/depth_merge/budget/approvals/dmr1_dmr1_split_train_grant.json",
+   "kind": "dmr1_split_train",
+   "envelope": "grant",
+   "arms": [],
+   "ceiling_usd": 35.94,
+   "spent_usd": 16.4247,
+   "unspent_ceiling_usd": 0.0,
+   "reserve_usd": 1.0,
+   "reserve_held_usd": 0.0,
+   "state": "closed (kind)",
+   "closed_at": "2026-11-29T10:55:31Z",
+   "holds_usd": 0.0
+  },
+  {
+   "grant": "logs/stages/stage-1/depth_reasoning_importance/budget/approvals/p1_dri_measure_grant.json",
+   "kind": "p1_dri_measure",
+   "envelope": "grant",
+   "arms": [],
+   "ceiling_usd": 8.0,
+   "spent_usd": 1.6185,
+   "unspent_ceiling_usd": 0.0,
+   "reserve_usd": 1.0,
+   "reserve_held_usd": 0.0,
+   "state": "closed (kind)",
+   "closed_at": "2026-12-02T21:57:32Z",
+   "holds_usd": 0.0
+  },
+  {
+   "grant": "logs/stages/stage-1/depth_recurrence/budget/approvals/dmr1_dmr1_loop_train_grant.json",
+   "kind": "dmr1_loop_train",
+   "envelope": "parent",
+   "arms": [
+    "depth_loop_kept"
+   ],
+   "ceiling_usd": 56.56,
+   "spent_usd": 27.8947,
+   "unspent_ceiling_usd": 0.0,
+   "reserve_usd": 1.0,
+   "reserve_held_usd": 0.0,
+   "state": "closed (every arm: arms_closed)",
+   "closed_at": "depth_loop_kept 2026-11-30T14:50Z",
+   "holds_usd": 0.0
+  },
+  {
+   "grant": "logs/stages/stage-1/depth_recurrence/budget/approvals/dmr1_dmr1_loop_train_grant.json",
+   "kind": "dmr1_loop_train",
+   "envelope": "child grant (depth_loop_split)",
+   "arms": [
+    "depth_loop_split"
+   ],
+   "ceiling_usd": 49.0,
+   "spent_usd": 31.7008,
+   "unspent_ceiling_usd": 0.0,
+   "reserve_usd": 1.0,
+   "reserve_held_usd": 0.0,
+   "state": "closed (every arm: arms_closed)",
+   "closed_at": "depth_loop_split 2026-12-02T00:20Z",
+   "holds_usd": 0.0
+  },
+  {
+   "grant": "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
+   "kind": "drs_select",
+   "envelope": "grant",
+   "arms": [],
+   "ceiling_usd": 4.49,
+   "spent_usd": 0.7846,
+   "unspent_ceiling_usd": 0.0,
+   "reserve_usd": 1.0,
+   "reserve_held_usd": 0.0,
+   "state": "closed (kind)",
+   "closed_at": "2026-12-06T03:25:00Z",
+   "holds_usd": 0.0
+  },
+  {
+   "grant": "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_train_grant.json",
+   "kind": "drs_train",
+   "envelope": "grant",
+   "arms": [],
+   "ceiling_usd": 44.62,
+   "spent_usd": 15.6089,
+   "unspent_ceiling_usd": 0.0,
+   "reserve_usd": 1.0,
+   "reserve_held_usd": 0.0,
+   "state": "closed (kind)",
+   "closed_at": "2026-12-06T03:25:00Z",
+   "holds_usd": 0.0
+  },
+  {
+   "grant": "logs/stages/stage-1/projected_residual/budget/approvals/projected_residual_engineering_grant.json",
+   "kind": "B-E (study grant)",
+   "envelope": "grant",
+   "arms": [],
+   "ceiling_usd": 3.0,
+   "spent_usd": 0.4366,
+   "unspent_ceiling_usd": 0.0,
+   "reserve_usd": 0.0,
+   "reserve_held_usd": 0.0,
+   "state": "closed (kind)",
+   "closed_at": "2026-10-28T10:18:32Z",
+   "holds_usd": 0.0
+  },
+  {
+   "grant": "logs/stages/stage-1/reasoning_inheritance/budget/approvals/stage1_layer_merge_grant.json",
+   "kind": "merge_evaluation",
+   "envelope": "grant",
+   "arms": [],
+   "ceiling_usd": 13.0,
+   "spent_usd": 4.0989,
+   "unspent_ceiling_usd": 0.0,
+   "reserve_usd": 1.0,
+   "reserve_held_usd": 0.0,
+   "state": "closed (kind)",
+   "closed_at": "2026-11-15T14:22:19Z",
+   "holds_usd": 0.0
+  },
+  {
+   "grant": "logs/stages/stage-1/reasoning_inheritance/budget/approvals/stage1_reasoning_inheritance_grant.json",
+   "kind": "diagnosis",
+   "envelope": "grant",
+   "arms": [],
+   "ceiling_usd": 35.0,
+   "spent_usd": 19.9554,
+   "unspent_ceiling_usd": 0.0,
+   "reserve_usd": 0.0,
+   "reserve_held_usd": 0.0,
+   "state": "closed (kind)",
+   "closed_at": "2026-11-14T10:52:02Z",
+   "holds_usd": 0.0
+  },
+  {
+   "grant": "logs/stages/stage-1/single_operator_budget/budget/approvals/stage1_single_operator_budget_grant.json",
+   "kind": "sob1_phase1",
+   "envelope": "grant",
+   "arms": [],
+   "ceiling_usd": 22.92,
+   "spent_usd": null,
+   "unspent_ceiling_usd": 0.0,
+   "reserve_usd": 1.0,
+   "reserve_held_usd": 0.0,
+   "state": "closed (kind)",
+   "closed_at": "2026-11-20T08:42:34Z",
+   "holds_usd": 0.0
+  },
+  {
+   "grant": "logs/stages/stage-1/single_operator_budget/budget/approvals/stage1_single_operator_budget_grant.json",
+   "kind": "sob1_train",
+   "envelope": "grant",
+   "arms": [],
+   "ceiling_usd": 22.92,
+   "spent_usd": null,
+   "unspent_ceiling_usd": 0.0,
+   "reserve_usd": 1.0,
+   "reserve_held_usd": 0.0,
+   "state": "closed (kind)",
+   "closed_at": "2026-11-25T14:20:00Z",
+   "holds_usd": 0.0
+  },
+  {
+   "grant": "logs/stages/stage-1/single_operator_budget/budget/approvals/stage1_single_operator_budget_phase2_grant.json",
+   "kind": "sob1_train",
+   "envelope": "grant",
+   "arms": [],
+   "ceiling_usd": 185.87,
+   "spent_usd": null,
+   "unspent_ceiling_usd": 0.0,
+   "reserve_usd": 1.0,
+   "reserve_held_usd": 0.0,
+   "state": "closed (kind)",
+   "closed_at": "2026-11-25T14:20:00Z",
+   "holds_usd": 0.0
+  },
+  {
+   "grant": "logs/stages/stage-1/teacher_parent_initialization/budget/approvals/stage1_teacher_parent_init_grant.json",
+   "kind": "teacher_parent_init",
+   "envelope": "grant",
+   "arms": [],
+   "ceiling_usd": 31.5,
+   "spent_usd": 23.1321,
+   "unspent_ceiling_usd": 0.0,
+   "reserve_usd": 1.0,
+   "reserve_held_usd": 0.0,
+   "state": "closed (kind)",
+   "closed_at": "2026-11-18T11:55:00Z",
+   "holds_usd": 0.0
+  },
+  {
+   "grant": "logs/stages/stage-1/teacher_parent_initialization/budget/approvals/stage1_teacher_parent_init_grant.json",
+   "kind": "teacher_parent_train",
+   "envelope": "grant",
+   "arms": [],
+   "ceiling_usd": 31.5,
+   "spent_usd": 23.1321,
+   "unspent_ceiling_usd": 0.0,
+   "reserve_usd": 1.0,
+   "reserve_held_usd": 0.0,
+   "state": "closed (kind)",
+   "closed_at": "2026-11-18T11:55:00Z",
+   "holds_usd": 0.0
+  },
+  {
+   "grant": "logs/stages/stage-2/teacher_modes/budget/approvals/teacher_modes_d4_scale_phase_grant.json",
+   "kind": "A-D4 (study grant)",
+   "envelope": "grant",
+   "arms": [],
+   "ceiling_usd": 142.19,
+   "spent_usd": null,
+   "unspent_ceiling_usd": 0.0,
+   "reserve_usd": 0.0,
+   "reserve_held_usd": 0.0,
+   "state": "closed (kind)",
+   "closed_at": "",
+   "holds_usd": 0.0
+  },
+  {
+   "grant": "logs/stages/stage-2/teacher_modes/budget/approvals/teacher_modes_engineering_grant.json",
+   "kind": "A-E (study grant)",
+   "envelope": "grant",
+   "arms": [],
+   "ceiling_usd": 3.5,
+   "spent_usd": 0.7089,
+   "unspent_ceiling_usd": 0.0,
+   "reserve_usd": 0.0,
+   "reserve_held_usd": 0.0,
+   "state": "closed (kind)",
+   "closed_at": "2026-11-11T09:34:55Z",
+   "holds_usd": 0.0
+  },
+  {
+   "grant": "logs/stages/stage-2/teacher_modes/budget/approvals/teacher_modes_token_matched_grant.json",
+   "kind": "A-TM (study grant)",
+   "envelope": "grant",
+   "arms": [],
+   "ceiling_usd": 161.1023,
+   "spent_usd": 139.3466,
+   "unspent_ceiling_usd": 0.0,
+   "reserve_usd": 0.0,
+   "reserve_held_usd": 0.0,
+   "state": "closed (kind)",
+   "closed_at": "2026-11-11T09:34:55Z",
+   "holds_usd": 0.0
+  }
+ ],
+ "legacy": [
+  {
+   "grant": "logs/stages/stage-0/calibration_volume/budget/approvals/mixed_calibration_grant.json",
+   "ceiling_usd": 33.05,
+   "closed": true,
+   "holds_usd": 0.0,
+   "basis": "top-level closed"
+  },
+  {
+   "grant": "logs/stages/stage-0/calibration_volume/budget/approvals/stage0_calibration_volume_programme_grant.json",
+   "ceiling_usd": 143.5099,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "the Stage-0 calibration-volume programme closed (logs/stages/stage-0/calibration_volume/closeout/programme_closeout.json)"
+  },
+  {
+   "grant": "logs/stages/stage-1/continuation_b/budget/approvals/autoinit_continuation_b_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/measurement/budget/approvals/autoinit_measurement_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_attempt10_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_attempt11_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_attempt12_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_attempt8_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/phase_a/budget/approvals/autoinit_phase_a_attempt9_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/phase_a3/budget/approvals/autoinit_a3_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt2_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt3_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt3r_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt4_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt5_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt6_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt7_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt8_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_attempt9_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/phase_c1/budget/approvals/autoinit_c1_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/phase_c3/budget/approvals/autoinit_c3_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/phase_d1/budget/approvals/autoinit_d1_behavioural_confirmation_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/phase_d1/budget/approvals/autoinit_d1_behavioural_phase_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/phase_d1/budget/approvals/autoinit_d1_behavioural_screening_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/phase_d1/budget/approvals/autoinit_d1_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/phase_d2/budget/approvals/autoinit_d2_confirmation_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/phase_d2/budget/approvals/autoinit_d2_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/phase_d2/budget/approvals/autoinit_d2_screening_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/phase_d3/budget/approvals/autoinit_d3_probes_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/phase_d3/budget/approvals/autoinit_d3_structural_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_attempt2_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_attempt3_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_attempt4_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_attempt5_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_attempt6_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_attempt7_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-1/recovery_continuation/budget/approvals/autoinit_recovery_continuation_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-2/reasoning_data/budget/approvals/h1_p1_generation_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-2/reasoning_data/budget/approvals/h1_p1t_generation_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-2/reasoning_data/budget/approvals/h1_units_phase_grant.json",
+   "ceiling_usd": 50.0,
+   "closed": true,
+   "holds_usd": 0.0,
+   "basis": "top-level closed"
+  },
+  {
+   "grant": "logs/stages/stage-2/reasoning_data/budget/approvals/h1pa_topup_generation_grant.json",
+   "ceiling_usd": null,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "a per-attempt grant (no cumulative ceiling), consumed by its one session"
+  },
+  {
+   "grant": "logs/stages/stage-2/reasoning_data/budget/approvals/h1pa_training_grant.json",
+   "ceiling_usd": 50.0,
+   "closed": false,
+   "holds_usd": 0.0,
+   "basis": "H1-PA PA2v + PA2 COMPLETE 2026-10-25 (logs/state/current.md); Research A's paid authority closed by the maintainer 2026-11-11"
+  }
+ ],
+ "legacy_unresolved": [],
+ "held_by_open_grants_usd": 0.0,
+ "free_for_new_grants_usd": 55.3603,
+ "authorizes": "nothing"
+}

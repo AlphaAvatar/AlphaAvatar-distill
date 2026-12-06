@@ -1924,8 +1924,10 @@ STAGE_1 = [
         id="depth_margin_selection",
         kind="experiment",
         stage_id="1",
-        status=("RUNNING 2026-12-04, round 8: data approved and frozen (frozen_v1, 9ce465c8); dms_select and dms_train "
-                "granted under a $1,310 project cap; selection, then one single-seed recovery per arm and eval-set-1"),
+        status=("COMPLETE 2026-12-05 (round 8, $44.6419; dms_generate, dms_resample, dms_select and dms_train closed): "
+                "real margin +4.91 pp over D in thinking mode, pure gradient below D in both modes (one seed, "
+                "descriptive); both finals on the dev box, both inits on the relay; waiting for the maintainer's review "
+                "(REPORT.md section 7)"),
         title="Depth margin selection: KL vs signed-gradient vs real-margin greedy depth selection at 36 -> 16",
         question=("With the calibration task, the final structure and the recovery training fixed, does changing "
                   "the depth-selection metric improve the recovered student's real capability?"),
@@ -1950,6 +1952,7 @@ STAGE_1 = [
         external_material=[
             "docs/stages/stage-1/depth_margin_selection/REVIEW.md -- the preparation report for review",
             "docs/stages/stage-1/depth_margin_selection/DATA_REVIEW.md -- the data generation report for review",
+            "docs/stages/stage-1/depth_margin_selection/REPORT.md -- the completion report (2026-12-05)",
         ],
         decisions=["the maintainer's brief of 2026-12-03 (preparation of the depth-selection-metric comparison; "
                    "stop at READY_FOR_REVIEW)",
@@ -1974,9 +1977,10 @@ STAGE_1 = [
         id="depth_residual_selection",
         kind="experiment",
         stage_id="1",
-        status=("APPROVED 2026-12-04 (round 3, $0 so far): metric, budget ($51.11 capacity) and storage (final on the "
-                "relay, D's old init relocated) approved; formal execution after depth_margin_selection closes out and "
-                "the live funding and storage checks pass; review branch research/depth-residual-selection-prep"),
+        status=("COMPLETE 2026-12-06 ($16.3935; drs_select and drs_train closed): the residual arm is not "
+                "distinguished from D in either mode (+0.70 / -0.53 pp) and is below the real-margin arm in thinking "
+                "mode (-4.21 pp); its init and final kept on the relay; waiting for the maintainer's review "
+                "(REPORT.md section 9)"),
         title="Depth residual selection: greedy 36 -> 16 by the local window residual-update error of bypassing a block",
         question=("With the calibration task, the final structure and the recovery training fixed, does choosing the "
                   "kept blocks by the local window residual-update error improve the recovered student's abilities "
@@ -1998,6 +2002,7 @@ STAGE_1 = [
         ],
         external_material=[
             "docs/stages/stage-1/depth_residual_selection/REVIEW.md -- the preparation report for review",
+            "docs/stages/stage-1/depth_residual_selection/REPORT.md -- the completion report (2026-12-06)",
         ],
         decisions=["the maintainer's brief of 2026-12-04 (a fourth depth-selection metric: the local window "
                    "residual-update error; preparation only, $0; stop at READY_FOR_REVIEW)",
@@ -2006,6 +2011,44 @@ STAGE_1 = [
                    "the maintainer's approval of d1ce6c28 (2026-12-04, third brief: two execution-chain repairs; the "
                    "budget, the storage plan and the formal execution once depth_margin_selection closes out)"],
         canonical_log_destination="logs/stages/stage-1/depth_residual_selection",
+        classification_reason=(
+            "Stage 1 by subject: which teacher blocks a depth-only initialization keeps (AGENTS.md 4.3); its "
+            "recovery would run under the stage3_recovery entry without changing the study's stage."),
+    ),
+    dict(
+        id="depth_end_residual_selection",
+        kind="experiment",
+        stage_id="1",
+        status=("READY_FOR_REVIEW 2026-12-06 (preparation at $0): design, implementation and execution chain "
+                "prepared; nothing granted, issued, selected, built, trained or evaluated; the budget and the storage "
+                "plan wait for the maintainer's decision"),
+        title=("Depth end-residual selection: greedy 36 -> 16 by the absolute end-of-stack representation change of "
+               "actually bypassing a block"),
+        question=("With the same calibration data and recovery training, does choosing the kept blocks by the absolute "
+                  "change of the end-of-stack representation (before the final norm) when a block of the current "
+                  "student is actually removed give a better recovered student than the KL, signed-gradient, "
+                  "real-margin and local window residual selections?"),
+        canonical_config="configs/stages/stage-1/depth_end_residual_selection/design.json",
+        evidence=[
+            E("configs/stages/stage-1/depth_end_residual_selection/design.json",
+              "the protocol: arms, fixed conditions, calibration identity, the metric and its numerical rules, "
+              "selection, training, evaluation, analysis, storage", field="authorizes", equals="nothing"),
+            E("logs/stages/stage-1/depth_end_residual_selection/plans/proposal_formal.json",
+              "the budget, memory and funding position of the two proposed kinds", field="authorizes", equals="nothing"),
+            E("logs/stages/stage-1/depth_end_residual_selection/plans/funding_ledger.json",
+              "every grant at one ledger reading: ceiling, spent, unspent, reserve, closure", field="authorizes",
+              equals="nothing"),
+            E("logs/stages/stage-1/depth_end_residual_selection/plans/storage_plan.json",
+              "the storage walk and retention plan, with its gaps", field="authorizes", equals="nothing"),
+            E("logs/stages/stage-1/depth_end_residual_selection/plans/training_plan_template_depth_end_residual.json",
+              "the training plan template, initialization PENDING_BINDING", field="authorizes", equals="nothing"),
+        ],
+        external_material=[
+            "docs/stages/stage-1/depth_end_residual_selection/REVIEW.md -- the design and preparation report for review",
+        ],
+        decisions=["the maintainer's brief of 2026-12-06 (one more depth-selection method: the absolute end-of-stack "
+                   "residual of an actual bypass; preparation only, $0; stop at READY_FOR_REVIEW)"],
+        canonical_log_destination="logs/stages/stage-1/depth_end_residual_selection",
         classification_reason=(
             "Stage 1 by subject: which teacher blocks a depth-only initialization keeps (AGENTS.md 4.3); its "
             "recovery would run under the stage3_recovery entry without changing the study's stage."),

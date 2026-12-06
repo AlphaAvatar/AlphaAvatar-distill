@@ -29,6 +29,10 @@ DMS_LOGS = REPO / "logs/stages/stage-1/depth_margin_selection"
 #: from its own selected initialization; its training design is generated (`depth_residual_selection.training_design`)
 DRS_DESIGN = REPO / "configs/stages/stage-1/depth_residual_selection/training_design.json"
 DRS_LOGS = REPO / "logs/stages/stage-1/depth_residual_selection"
+#: depth_end_residual_selection (Stage 1, 2026-12-06): one arm trained by this chain exactly as the residual arm, from
+#: its own selected initialization; its training design is generated (`depth_end_residual_selection.training_design`)
+DERS_DESIGN = REPO / "configs/stages/stage-1/depth_end_residual_selection/training_design.json"
+DERS_LOGS = REPO / "logs/stages/stage-1/depth_end_residual_selection"
 
 #: arm -> (variant, its design, its logs)
 ARMS = {"depth_merge": ("DMR1-M", DESIGN, LOGS),
@@ -40,7 +44,8 @@ ARMS = {"depth_merge": ("DMR1-M", DESIGN, LOGS),
         "depth_loop_hidden": ("DMR1-RH", RECURRENCE_DESIGN, RECURRENCE_LOGS),
         "depth_margin_grad": ("DMS", DMS_DESIGN, DMS_LOGS),
         "depth_margin_real": ("DMS", DMS_DESIGN, DMS_LOGS),
-        "depth_residual": ("DRS", DRS_DESIGN, DRS_LOGS)}
+        "depth_residual": ("DRS", DRS_DESIGN, DRS_LOGS),
+        "depth_end_residual": ("DERS", DERS_DESIGN, DERS_LOGS)}
 #: the control arm of SOB1 (its sealed sets are reused, never regenerated)
 SOB1_DEPTH = "depth_only"
 
@@ -84,6 +89,11 @@ def is_margin_selection(arm: str) -> bool:
 def is_residual_selection(arm: str) -> bool:
     """An arm of depth_residual_selection: its init record and launcher are that experiment's."""
     return ARMS[arm][0] == "DRS"
+
+
+def is_end_residual_selection(arm: str) -> bool:
+    """An arm of depth_end_residual_selection: its init record and launcher are that experiment's."""
+    return ARMS[arm][0] == "DERS"
 
 
 def bind_for(arm: str) -> dict:

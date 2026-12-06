@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-06 (UTC). depth_residual_selection (Stage 1) COMPLETE: the residual arm selected, trained and evaluated, the comparisons with D, pure gradient and real margin computed ([`REPORT.md`](../../docs/stages/stage-1/depth_residual_selection/REPORT.md)); drs_select and drs_train closed ($16.3935); init and final on the relay. Earlier: depth_margin_selection round 8 COMPLETE ([`REPORT.md`](../../docs/stages/stage-1/depth_margin_selection/REPORT.md)); `AGENTS.md` became an index over [`docs/agents/`](../../docs/agents/). P1 COMPLETE and waiting for review.
+**Updated:** 2026-12-06 (UTC). depth_end_residual_selection (Stage 1) READY_FOR_REVIEW: a new depth-selection method (the absolute end-of-stack residual of an actual bypass) designed, implemented and prepared at $0 ([`REVIEW.md`](../../docs/stages/stage-1/depth_end_residual_selection/REVIEW.md)); nothing granted or run; funding ($3.25 if both grants at once) and relay storage (10.19 GiB at the training peak) gaps stated for decision. Earlier: depth_residual_selection (Stage 1) COMPLETE ([`REPORT.md`](../../docs/stages/stage-1/depth_residual_selection/REPORT.md)); drs_select and drs_train closed ($16.3935); init and final on the relay. depth_margin_selection round 8 COMPLETE ([`REPORT.md`](../../docs/stages/stage-1/depth_margin_selection/REPORT.md)); `AGENTS.md` became an index over [`docs/agents/`](../../docs/agents/). P1 COMPLETE and waiting for review.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -8,6 +8,13 @@ disagree.
 Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
+
+**DEPTH END-RESIDUAL SELECTION (STAGE 1, `depth_end_residual_selection`): READY_FOR_REVIEW 2026-12-06 -- PREPARATION AT $0; NOTHING GRANTED, ISSUED OR RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+- Review report `docs/stages/stage-1/depth_end_residual_selection/REVIEW.md`; design `configs/stages/stage-1/depth_end_residual_selection/design.json`.
+- Metric: E_l^end(S) = sum_i w_i sum_{t in M_i} ||H_end^{S\l} - H_end^S||^2 at the final norm's input, the current student as the reference every round, a real bypass with every later block re-run, D's calibration stream and frozen weights, no normalisation; zero is legal, non-finite or incomplete input refuses. Core `src/aadistill/initialization/statistics/end_residual.py`.
+- Proposed: `ders_select` expected $5.18, cap $7.99, every attempt $11.99, reserve $1.00; `ders_train` expected $16.71, cap $33.05, every attempt $44.62, reserve $1.00. Live ledger 11:03Z: $55.3603 left, no open grant; both grants at once are $3.25 short; in sequence the training grant fits if the selection bills at most $9.74.
+- Storage (relay read live 10:48Z: 33.656 GiB headroom): the selection fits; the training peak is 10.19 GiB short. Options in `plans/storage_plan.json`; nothing deleted or moved.
+- Decisions owed: REVIEW.md section 7.
 
 **DEPTH MARGIN SELECTION (STAGE 1, `depth_margin_selection`): ROUND 8 COMPLETE 2026-12-05 -- WAITING FOR REVIEW; NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/depth_margin_selection/REPORT.md`; comparisons `logs/stages/stage-1/depth_margin_selection/results/comparisons_seed20260726.json` (one seed, descriptive).

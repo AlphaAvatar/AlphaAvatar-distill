@@ -149,7 +149,17 @@ INVENTORY_RULES = (
     ("durable/stage1_depth_margin_selection/depth_margin_grad/init", "KEEP", "the pure-gradient arm's 16-layer init "
      "(dms_select_20261203_183219): the training session stages it from here, its only copy"),
     ("durable/stage1_depth_residual_selection/depth_residual/init", "KEEP", "the residual arm's 16-layer init "
-     "(drs_select, not yet run): the training session will stage it from here, its only copy"),
+     "(drs_select_20261205_122840, 04f38895...): kept on the relay, its only copy (maintainer's third brief of "
+     "2026-12-04; retention pending the review of its REPORT.md section 9)"),
+    ("durable/stage1_depth_residual_selection/depth_residual/depth_residual-s20260726/final", "KEEP", "the residual "
+     "arm's trained final (drs_train_20261205_131358, e5797762...): kept on the relay, its only copy (maintainer's "
+     "third brief of 2026-12-04; retention pending the review of its REPORT.md section 9)"),
+    ("durable/stage1_depth_end_residual_selection/depth_end_residual/init", "KEEP", "the end-residual arm's 16-layer "
+     "init (ders_select, not yet run): the training session will stage it from here, its only copy; kept for review and "
+     "a possible second seed"),
+    ("durable/stage1_depth_end_residual_selection/depth_end_residual/depth_end_residual-s20260726/final", "KEEP",
+     "the end-residual arm's trained final (ders_train, not yet run): kept on the relay for review and a possible "
+     "second seed (proposed placement, pending the maintainer's approval)"),
     ("durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/final", "KEEP", "V2-M's trained "
      "final (dmr1_loop_train_20261201_143710, 2026-12-01; resumed from attempt 2's save point 6,624), kept with its "
      "evidence: no new V2 final is deleted for space (maintainer 2026-11-30)"),

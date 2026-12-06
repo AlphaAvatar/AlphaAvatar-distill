@@ -1,0 +1,13 @@
+{
+ "schema": "aadistill.stage1.depth_end_residual_selection.relay_read/v1",
+ "read_utc": "2026-12-06T10:48:26Z",
+ "relay": "AlphaAvatar/aadistill-artifacts",
+ "headroom_bytes": 36138123264,
+ "headroom_gib": 33.656,
+ "refused_at_gib": 33.672,
+ "used_bytes": 57837983812,
+ "used_gib": 53.866,
+ "how": "stages.depth_merge.storage.live(): LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)",
+ "read_only": "nothing uploaded, stored or deleted",
+ "authorizes": "nothing"
+}

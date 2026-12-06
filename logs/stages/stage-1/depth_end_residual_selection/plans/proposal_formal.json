@@ -1,0 +1,189 @@
+{
+ "schema": "aadistill.stage1.depth_end_residual_selection.proposal_formal/v1",
+ "status": "PROPOSED at $0",
+ "position": {
+  "fetched_utc": "2026-12-06T11:03:40+00:00",
+  "provider_billed_usd": 1254.3909,
+  "committed_usd": 1254.6397,
+  "project_cap_usd": 1310.0,
+  "project_remaining_usd": 55.3603,
+  "balance_usd": 105.6086014482,
+  "spend_per_hour": 0.0,
+  "expected_pods": []
+ },
+ "kinds": {
+  "ders_select": {
+   "what": "the end-residual search 36 -> 16 and its init on the relay (with the preflight and the margin diagnostic)",
+   "search": {
+    "block_forwards_per_sequence": 7620,
+    "candidates_scored": 530,
+    "window_search_block_forwards_per_sequence": 1040,
+    "ratio_to_window_search": 7.33,
+    "first_round_minutes": 14.9,
+    "last_round_minutes": 3.5,
+    "forward_minutes": 165.0,
+    "setup_and_statistics_minutes": 7.4,
+    "setup_and_statistics_ms_per_candidate_sequence": 10.55,
+    "expected_minutes": 172.4,
+    "bound_minutes": 258.6,
+    "window_search_measured_minutes": 28.4,
+    "rule": "per sequence and round: k + k(k-1)/2 block forwards at 16.45 ms (measured) and k candidate set-ups at 8.44 ms x 1.25 (measured x assumed); bound 1.5x"
+   },
+   "minutes_expected": {
+    "data_and_preflight": 2.0,
+    "search": 172.4,
+    "init_build": 1.0,
+    "init_put_and_handoff": 1.2,
+    "margin_diagnostic_two_passes": 2.6
+   },
+   "driver_minutes_expected": 179.2,
+   "driver_minutes": 352.6,
+   "expected_usd": 5.18,
+   "expected_usd_parts": {
+    "one_session": 4.07,
+    "one_abandoned_draw": 1.11
+   },
+   "hard_cap": {
+    "driver_minutes": 352.6,
+    "billable_minutes": 423.52,
+    "usd": 7.99
+   },
+   "per_session_hard_cap_usd": 7.99,
+   "bound_rule": "8 min load + 1.15 x 1.5 x the search + one init put at the 2.6 MB/s floor x 1.25 + twice the margin passes + 10 min (depth_residual_selection's rule)",
+   "takeover": "a takeover resumes from the last committed round (at most one round lost: about 14.9 min at round 1, 3.5 min at the last)"
+  },
+  "ders_train": {
+   "what": "one arm: D's recipe, seed 20260726, 9,701 steps, eval-set-1 in both modes",
+   "units": 1,
+   "training_per_seed": {
+    "seconds_per_step_expected": 4.83,
+    "seconds_per_step_bound": 7.241,
+    "hours_expected": 13.02,
+    "hours_bound": 19.51
+   },
+   "post_recovery_evaluation_hours_per_unit": {
+    "expected": 1.22,
+    "bound": 3.0
+   },
+   "copies": {
+    "init_fetch": {
+     "bytes": 4007703552,
+     "hours_bound": 0.535,
+     "hours_expected": 0.009
+    },
+    "final_copy_per_seed": {
+     "bytes": 8015407104,
+     "hours_bound": 1.094,
+     "hours_expected": 0.037
+    },
+    "last_save_point_copy": {
+     "bytes": 20934572032,
+     "hours_bound": 2.856,
+     "hours_expected": 0.097
+    }
+   },
+   "driver_hours_expected": 14.38,
+   "driver_hours_bound": 27.0,
+   "driver_minutes": 1619.7,
+   "unit_deadline_hours": 19.5,
+   "expected_usd": 16.71,
+   "hard_cap": {
+    "driver_minutes": 1619.7,
+    "billable_minutes": 1753.94,
+    "usd": 33.05
+   },
+   "per_session_hard_cap_usd": 33.05,
+   "check": "depth_residual_selection's completed training of the same geometry and recipe: 9,701 steps at 4.86 s/step, 843.3 min session, $15.6089 (drs_train_20261205_131358, one attempt)"
+  }
+ },
+ "memory": {
+  "selection": {
+   "basis": "ESTIMATED: the bf16 teacher, every surviving block's input on one packed sequence, the two ends and their final-normed values, one block's activations, six float64 [8192, 2560] temporaries of the statistics (a whole row's positions in one turn, the worst case)",
+   "teacher_gib": 7.49,
+   "block_inputs_gib": 1.41,
+   "ends_gib": 0.16,
+   "statistics_gib": 0.94,
+   "one_block_gib": 0.68,
+   "estimate_gib": 10.7,
+   "device_gib": 44.39,
+   "risk": "LOW: about a third of the card; no key/value cache, no gradient"
+  },
+  "training": {
+   "basis": "D's MEASURED L40S peaks (logs/stages/stage-1/single_operator_budget/runs/sob1_train_depth_only_20261122_223829/evidence/report.json :: units.*.memory.probes, 8 probes over both seeds): the same 16 layers, recipe, trainable parameters and chain as these arms",
+   "measured_gib": {
+    "peak_allocated": 39.39,
+    "peak_reserved": [
+     39.88,
+     40.98
+    ],
+    "least_device_free": 2.9,
+    "device_total": 44.39
+   },
+   "estimate_gib": {
+    "peak_allocated": 39.39,
+    "peak_reserved": [
+     39.88,
+     40.98
+    ]
+   },
+   "risk": "LOW-MODERATE: D ran this geometry with 2.90 GiB least free of 44.39; each arm's first four steps' memory_probe measures its own peak, reported after the run",
+   "replaces": "v1-new's estimate in the source design (two more trainable fp32 blocks than D, about 42.4 GiB allocated), which does not apply to 16-layer arms"
+  }
+ },
+ "money": {
+  "expected_actual_usd": 21.89,
+  "expected_actual": "what the two sessions are expected to bill (one attempt each, the selection with one abandoned draw): the spending estimate",
+  "authorized_capacity_usd": 56.61,
+  "reserves_usd": 2.0,
+  "authorized_capacity_and_reserves_usd": 58.61,
+  "authorized_capacity": "the ceilings over every attempt plus the closeout reserves: what the grants would hold against the project cap, never an estimate of spending",
+  "per_kind": {
+   "ders_select": {
+    "expected_usd": 5.18,
+    "per_session_hard_cap_usd": 7.99,
+    "ceiling_usd": 11.99,
+    "reserve_usd": 1.0
+   },
+   "ders_train": {
+    "expected_usd": 16.71,
+    "per_session_hard_cap_usd": 33.05,
+    "ceiling_usd": 44.62,
+    "reserve_usd": 1.0
+   }
+  }
+ },
+ "funding": {
+  "project_remaining_usd": 55.3603,
+  "held_by_open_grants_usd": 0.0,
+  "free_usd": 55.3603,
+  "authorized_capacity_and_reserves_usd": 58.61,
+  "gap_usd": 3.25,
+  "fits": false,
+  "expected_actual_usd": 21.89,
+  "expected_fits": true,
+  "by_kind": {
+   "ders_select": {
+    "ceiling_and_reserve_usd": 12.99
+   },
+   "ders_train": {
+    "ceiling_and_reserve_usd": 45.62
+   }
+  },
+  "both_at_once": {
+   "fits": false,
+   "gap_usd": 3.25
+  },
+  "sequential": {
+   "order": "issue ders_select alone; close it (remainder void); re-read the ledger; then issue ders_train",
+   "select_fits_now": true,
+   "train_fits_if_the_selection_spends_at_most_usd": 9.74,
+   "selection_expected_usd": 5.18,
+   "selection_per_session_hard_cap_usd": 7.99,
+   "selection_ceiling_usd": 11.99,
+   "reading": "the training grant fits after the selection if the selection bills at most $9.74: its expected $5.18 and one session at its hard cap $7.99 do; a second selection attempt past $9.74 would not"
+  },
+  "rule": "free = project remaining - every open grant's unspent ceiling and reserve; no cap raise, top-up or closed grant's remainder; a gap is reported and waits for the maintainer's decision"
+ },
+ "ledger": "plans/funding_ledger.json",
+ "authorizes": "nothing"
+}

@@ -139,6 +139,9 @@ def init_problems(arm: str, rec: dict, rec_path: str, root: Path = REPO) -> list
     if DC.is_residual_selection(arm):
         from stages.depth_residual_selection import inits as DRSI
         return [f"{rec_path}: {b}" for b in DRSI.record_problems(arm, rec)]
+    if DC.is_end_residual_selection(arm):
+        from stages.depth_end_residual_selection import inits as DERSI
+        return [f"{rec_path}: {b}" for b in DERSI.record_problems(arm, rec)]
     if not DC.is_recurrent(arm):
         import tempfile
         from stages.depth_merge import build_driver as BD

@@ -419,7 +419,8 @@ def test_registering_the_arm_changes_no_existing_arm():
     ns: dict = {}
     exec(compile(base.stdout.replace("REPO = Path(__file__).resolve().parents[4]", f"REPO = Path({str(REPO)!r})"),
                  "base_common", "exec"), ns)
-    assert {a: v for a, v in DC.ARMS.items() if a != "depth_residual"} == ns["ARMS"]
+    #: the base's arms are unchanged (a later experiment may register further arms beside them)
+    assert {a: DC.ARMS.get(a) for a in ns["ARMS"]} == ns["ARMS"] and "depth_residual" not in ns["ARMS"]
     assert DC.ARMS["depth_residual"][0] == "DRS"
     for arm in ns["ARMS"]:
         assert not DC.is_residual_selection(arm)

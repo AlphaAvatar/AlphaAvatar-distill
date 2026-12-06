@@ -1,0 +1,242 @@
+{
+ "schema": "aadistill.stage1.depth_end_residual_selection.storage_plan/v1",
+ "sizes_gib": {
+  "init_bf16": 3.732,
+  "final_fp32": 7.465,
+  "save_point": 19.497
+ },
+ "training_session_need_gib": {
+  "rotation_peak_bytes": 38.994,
+  "end_bytes": 7.465,
+  "archive_bytes": 0.125,
+  "peak_bytes": 38.994,
+  "margin_bytes": 1.0,
+  "need_bytes": 39.994
+ },
+ "start": {
+  "relay_headroom_gib": 33.656,
+  "relay_used_gib": 53.866,
+  "relay_basis": "logs/stages/stage-1/depth_end_residual_selection/storage/relay_read_2026-12-06T1048Z.json (live read 2026-12-06T10:48:26Z); every session gate re-reads the relay live",
+  "inventory": "logs/stages/stage-1/depth_end_residual_selection/storage/inventory_2026-12-06T1048Z.json",
+  "dev_free_now_gib": 3.483
+ },
+ "final_on_the_relay": {
+  "timeline": [
+   {
+    "point": "1. selection done, the init handed off (KEEP)",
+    "held": {
+     "init": 3.733,
+     "selection bundle": 0.06
+    },
+    "held_gib": 3.793,
+    "headroom_gib": 29.863,
+    "margin_gib": 28.863,
+    "fits_with_registered_margin": true,
+    "gap_gib": 0.0
+   },
+   {
+    "point": "2. two save points overlapping while the newer is uploaded and verified (the peak)",
+    "held": {
+     "init": 3.733,
+     "selection bundle": 0.06,
+     "training bundle": 0.06,
+     "save point k": 19.497,
+     "save point k+1": 19.497
+    },
+    "held_gib": 42.847,
+    "headroom_gib": -9.191,
+    "margin_gib": -10.191,
+    "fits_with_registered_margin": false,
+    "gap_gib": 10.191
+   },
+   {
+    "point": "3. the final uploaded, verified and handed off while the last save point still exists",
+    "held": {
+     "init": 3.733,
+     "selection bundle": 0.06,
+     "training bundle": 0.06,
+     "last save point": 19.497,
+     "final": 7.465
+    },
+    "held_gib": 30.815,
+    "headroom_gib": 2.841,
+    "margin_gib": 1.841,
+    "fits_with_registered_margin": true,
+    "gap_gib": 0.0
+   },
+   {
+    "point": "4. the last save point retired; the closeout archive",
+    "held": {
+     "init": 3.733,
+     "selection bundle": 0.06,
+     "training bundle": 0.06,
+     "final": 7.465,
+     "archive": 0.125
+    },
+    "held_gib": 11.443,
+    "headroom_gib": 22.213
+   },
+   {
+    "point": "5. kept long term: the init and the final (bundles retired under the bundle rule)",
+    "held": {
+     "init": 3.733,
+     "final": 7.465,
+     "archive": 0.125
+    },
+    "held_gib": 11.323,
+    "headroom_gib": 22.333
+   }
+  ],
+  "fits": false,
+  "selection_fits": true,
+  "training_peak_gap_gib": 10.191,
+  "dev_box": {
+   "needs": "the two sessions' evidence only (selection bound 0.5 GiB, training 0.15 GiB)",
+   "free_after_gib": 2.836,
+   "fits": true
+  }
+ },
+ "options_to_close_the_training_gap": [
+  {
+   "option": "R1: depth_residual_selection's final and init",
+   "objects": [
+    "depth_residual_selection's trained final (e5797762..., relay durable/stage1_depth_residual_selection/depth_residual/depth_residual-s20260726/final/e57977624dc002f6)",
+    "depth_residual_selection's init (04f38895..., relay durable/stage1_depth_residual_selection/depth_residual/init)"
+   ],
+   "frees_gib": 11.199,
+   "peak_margin_after_gib": 1.008,
+   "fits": true,
+   "as_relocation_to_the_dev_box": {
+    "dev_box_needs_gib": 11.199,
+    "dev_box_free_after_evidence_gib": 2.836,
+    "executable": false,
+    "why_not": "the dev box would keep -8.363 GiB, below the 3.5 GiB margin (it is shared with another project; nothing on it is a non-protected product of this project to clear)"
+   },
+   "as_retirement": "deletion under AGENTS.md 2.5's standing rule needs the maintainer's retention decision first (each object is the only copy and KEEP); not proposed here"
+  },
+  {
+   "option": "R2: depth_margin_selection's two inits and depth_residual_selection's init",
+   "objects": [
+    "depth_residual_selection's init (04f38895..., relay durable/stage1_depth_residual_selection/depth_residual/init)",
+    "depth_margin_selection's pure-gradient init (relay durable/stage1_depth_margin_selection/depth_margin_grad/init)",
+    "depth_margin_selection's real-margin init (relay durable/stage1_depth_margin_selection/depth_margin_real/init)"
+   ],
+   "frees_gib": 11.2,
+   "peak_margin_after_gib": 1.009,
+   "fits": true,
+   "as_relocation_to_the_dev_box": {
+    "dev_box_needs_gib": 11.2,
+    "dev_box_free_after_evidence_gib": 2.836,
+    "executable": false,
+    "why_not": "the dev box would keep -8.364 GiB, below the 3.5 GiB margin (it is shared with another project; nothing on it is a non-protected product of this project to clear)"
+   },
+   "as_retirement": "deletion under AGENTS.md 2.5's standing rule needs the maintainer's retention decision first (each object is the only copy and KEEP); not proposed here"
+  },
+  {
+   "option": "R3: depth_residual_selection's final and the pure-gradient init",
+   "objects": [
+    "depth_residual_selection's trained final (e5797762..., relay durable/stage1_depth_residual_selection/depth_residual/depth_residual-s20260726/final/e57977624dc002f6)",
+    "depth_margin_selection's pure-gradient init (relay durable/stage1_depth_margin_selection/depth_margin_grad/init)"
+   ],
+   "frees_gib": 11.199,
+   "peak_margin_after_gib": 1.008,
+   "fits": true,
+   "as_relocation_to_the_dev_box": {
+    "dev_box_needs_gib": 11.199,
+    "dev_box_free_after_evidence_gib": 2.836,
+    "executable": false,
+    "why_not": "the dev box would keep -8.363 GiB, below the 3.5 GiB margin (it is shared with another project; nothing on it is a non-protected product of this project to clear)"
+   },
+   "as_retirement": "deletion under AGENTS.md 2.5's standing rule needs the maintainer's retention decision first (each object is the only copy and KEEP); not proposed here"
+  },
+  {
+   "option": "R4: buy relay storage",
+   "frees_gib": null,
+   "need_gib": 10.191,
+   "note": "not authorized in this round (the brief: no storage purchase)"
+  },
+  {
+   "option": "R5: run the selection now, hold the training until a storage decision",
+   "note": "the selection needs only the init and the margin (point 1 fits); the training session's relay gate refuses until the peak fits; if the built init is an existing condition's, tensor for tensor, no training (and no peak) exists"
+  }
+ ],
+ "dev_box_room": {
+  "to_relocate_R1_instead_of_retiring_it": {
+   "dev_box_room_needed_gib": 11.863,
+   "rule": "after the evidence the dev box keeps 2.836 GiB; R1 (11.199 GiB) plus the 3.5 GiB margin needs 11.863 GiB more",
+   "candidates": [
+    {
+     "object": "SOB1 residual_width final (seed 20260726, 00b430fd...)",
+     "bytes": 8045000112,
+     "path": "~/aad-artifacts/stage1_single_operator_budget/residual_width-s20260726/final/00b430fdcef27257",
+     "gib": 7.492
+    },
+    {
+     "object": "SOB1 ffn_attention final (seed 20260726, 589acf28...)",
+     "bytes": 8068311496,
+     "path": "~/aad-artifacts/stage1_single_operator_budget/ffn_attention-s20260726/final/589acf286481f495",
+     "gib": 7.514
+    },
+    {
+     "object": "SOB1 residual_width init (c853640b...)",
+     "bytes": 4022523088,
+     "path": "~/aad-artifacts/stage1_single_operator_budget/residual_width/init/c853640b1ce2392c",
+     "gib": 3.746
+    },
+    {
+     "object": "SOB1 ffn_attention init (4429c949...)",
+     "bytes": 4034178856,
+     "path": "~/aad-artifacts/stage1_single_operator_budget/ffn_attention/init/4429c94994a5bd1f",
+     "gib": 3.757
+    }
+   ],
+   "status": "each is the only copy and registered reproducibility_required: retiring any is the maintainer's decision (AGENTS.md 2.5 consumer audit and tombstone); not proposed by this round"
+  }
+ },
+ "candidates": [
+  {
+   "object": "depth_residual_selection's trained final (e5797762..., relay durable/stage1_depth_residual_selection/depth_residual/depth_residual-s20260726/final/e57977624dc002f6)",
+   "bytes": 8016455680,
+   "copies": "UNIQUE (the relay copy only)",
+   "retention": "kept on the relay by the maintainer's third brief of 2026-12-04; how long is the open decision of depth_residual_selection REPORT.md section 9",
+   "consumers": "none planned: its evaluation is complete and its sealed sets are on the dev box; a second seed of the residual arm would start from the init, not the final"
+  },
+  {
+   "object": "depth_residual_selection's init (04f38895..., relay durable/stage1_depth_residual_selection/depth_residual/init)",
+   "bytes": 4008752128,
+   "copies": "UNIQUE",
+   "retention": "as above (REPORT.md section 9 of depth_residual_selection)",
+   "consumers": "a second seed of the residual arm (not recommended in its report; the maintainer's decision); its identity is bound by its init record and this arm's reuse rule (the record, not the bytes)"
+  },
+  {
+   "object": "depth_margin_selection's pure-gradient init (relay durable/stage1_depth_margin_selection/depth_margin_grad/init)",
+   "bytes": 4008752128,
+   "copies": "UNIQUE",
+   "retention": "KEEP ('the training session stages it from here, its only copy'); its training is complete",
+   "consumers": "a second seed of the pure-gradient arm (none proposed); identity by its init record"
+  },
+  {
+   "object": "depth_margin_selection's real-margin init (relay durable/stage1_depth_margin_selection/depth_margin_real/init)",
+   "bytes": 4008752128,
+   "copies": "UNIQUE",
+   "retention": "KEEP; the real-margin arm's second seed is an open maintainer decision",
+   "consumers": "a possible second seed of the real-margin arm would stage it from the relay"
+  }
+ ],
+ "not_proposed": [
+  "deleting or relocating any protected product in this round (the brief)",
+  "reducing the two-copy rotation",
+  "buying storage (not authorized)",
+  "the V2-M and v1-new finals (KEEP by the maintainer, 2026-11-29/30)",
+  "the pod wheelhouses (every session installs from them)",
+  "the permanent controls"
+ ],
+ "retention": {
+  "init": "KEEP on the relay (durable/stage1_depth_end_residual_selection/depth_end_residual/init/<digest16>), the only copy; the training stages it from there; kept for review and a possible second seed",
+  "save_points": "rotated by the training chain (two overlapping copies); the last removed when the final is verified; a training retry resumes from this arm's latest verified save point",
+  "final": "KEEP on the relay (design storage.finals_placement, proposed; the training chain's retain checks its LFS sha256 there) for review and a possible second seed",
+  "evidence": "secured to the dev box (~/aad-artifacts/stage1_depth_end_residual_selection): the selection's journal, sums, preflight and init record; the training's logs and both modes' complete evaluation sets; the small records committed under logs/stages/stage-1/depth_end_residual_selection",
+  "takeover": "selection: the secured journal, sums and init record (MBs); training: the latest verified save point, inside the rotation above"
+ },
+ "authorizes": "nothing"
+}

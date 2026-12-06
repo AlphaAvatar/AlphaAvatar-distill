@@ -1,0 +1,44 @@
+# depth_end_residual_selection — budget decisions
+
+Stage 1 experiment adding one more depth-selection metric to the same 36 -> 16 comparison: the absolute change of the
+end-of-stack representation (before the final norm) when a block of the current student is actually bypassed. Records
+here follow AGENTS.md 3.2 (budget records live with the experiment).
+
+## 2026-12-06 — Preparation at $0; proposal for review; funding and storage gaps stated
+
+- Context: the maintainer's brief of 2026-12-06 asked for the design, the implementation and the execution chain only,
+  stopping at READY_FOR_REVIEW: no grant, no paid resource, no formal selection, initialization, training or
+  evaluation, no cap raise, top-up, storage purchase or closed grant's remainder; read-only checks of the live ledger,
+  balance, open grants and storage.
+- Ledger read live at 2026-12-06T11:03:40Z, the same figures as a first read at 10:49:23Z (`plans/funding_ledger.json`,
+  written by `proposal.py --write`; no pod expected):
+  - provider billed $1,254.3909; committed $1,254.6397;
+  - project cap $1,310.00; remaining $55.3603;
+  - provider balance $105.6086; spend $0/h; no pod, no volume;
+  - every grant closed (25 grant rows, 42 legacy grants finished, none unresolved): open grants hold $0.
+- Proposal (`plans/proposal_formal.json`, `plans/proposal_ders_select.json`, `plans/proposal_ders_train.json`):
+  - `ders_select` (the end-residual search 36 -> 16 and its init): expected $5.18 (one session $4.07 plus one abandoned
+    draw $1.11), per-session hard cap $7.99 (352.6 driver min bound), every attempt $11.99 (x1.5), closeout reserve
+    $1.00. The search is priced from what it computes: 7,620 block forwards per packed sequence over its 20 rounds
+    (7.3x the local window search), 172.4 min expected;
+  - `ders_train` (one seed, D's recipe, 9,701 steps, both modes evaluated): expected $16.71, per-session hard cap
+    $33.05, every attempt $44.62 (x1.35), closeout reserve $1.00;
+  - expected spending $21.89; authorized capacity $56.61 plus $2.00 reserves = $58.61.
+  - The launch specs price, as the runner does at $1.11/h all-in, at $7.9794 (`ders_select`) and $33.0481
+    (`ders_train`), inside the caps.
+- Funding against what the cap leaves now: free $55.3603.
+  - Both grants at once: gap **$3.25** ($58.61 against $55.36).
+  - In sequence (issue `ders_select`, close it with its remainder void, re-read the ledger, then issue `ders_train`):
+    the training grant ($45.62 with its reserve) fits if the selection bills at most $9.74. Its expected $5.18 and one
+    session at its $7.99 hard cap both do; a second selection attempt past $9.74 would not.
+- Storage (`plans/storage_plan.json`; relay read live 2026-12-06T10:48:26Z, nothing stored: headroom 33.656 GiB, used
+  53.866 GiB; dev box 3.48 GiB free):
+  - the selection fits (the init 3.79 GiB and the 1 GiB margin);
+  - the training's peak (the init, two overlapping save points and the bundles, 42.85 GiB, plus the 1 GiB margin) is
+    **10.19 GiB short**; after the training the arm keeps 11.32 GiB on the relay (init, final, archive);
+  - closing the gap needs a decision about objects that are each the only copy (depth_residual_selection's final and
+    init, depth_margin_selection's inits; 11.2 GiB in any of the listed combinations) or a purchase; relocating them
+    to the dev box is not executable now (2.84 GiB left after the evidence, 11.86 GiB short of the 3.5 GiB margin).
+- Decision: nothing is issued, bought, deleted or moved. No closed grant's remainder is reused; the project cap is not
+  raised.
+- Revisit when: the maintainer reviews `docs/stages/stage-1/depth_end_residual_selection/REVIEW.md`.

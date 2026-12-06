@@ -1,0 +1,723 @@
+{
+ "schema": "aadistill.stage1.depth_end_residual_selection.relay_inventory/v1",
+ "read_utc": "2026-12-06T10:48:26Z",
+ "relay": "AlphaAvatar/aadistill-artifacts",
+ "how": "stages.depth_merge.storage.inventory(): every LFS object grouped by INVENTORY_RULES at the time of the read (list_lfs_files; read-only)",
+ "note": "durable/stage1_depth_residual_selection/depth_residual (7.465 GiB) is the residual arm's trained final (e5797762...), kept on the relay by the maintainer's third brief of 2026-12-04; it read UNCLASSIFIED only because INVENTORY_RULES had no rule for it (added in this round)",
+ "groups": {
+  "durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/final": {
+   "bytes": 8822876448,
+   "objects": 1,
+   "class": "KEEP",
+   "why": "V2-M's trained final (dmr1_loop_train_20261201_143710, 2026-12-01; resumed from attempt 2's save point 6,624), kept with its evidence: no new V2 final is deleted for space (maintainer 2026-11-30)",
+   "gib": 8.217
+  },
+  "durable/stage1_depth_merge/depth_merge_split/depth_merge_split-s20260726": {
+   "bytes": 8822876448,
+   "objects": 1,
+   "class": "KEEP",
+   "why": "v1-new's trained final, kept for the maintainer's review with its evidence (maintainer 2026-11-29)",
+   "gib": 8.217
+  },
+  "durable/stage1_depth_residual_selection/depth_residual": {
+   "bytes": 8015427400,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 7.465
+  },
+  "transfer/wheelhouse_": {
+   "bytes": 7962512189,
+   "objects": 169,
+   "class": "KEEP",
+   "why": "the pods' environments (every session installs from them)",
+   "gib": 7.416
+  },
+  "permanent_controls/": {
+   "bytes": 4768469936,
+   "objects": 2,
+   "class": "KEEP",
+   "why": "permanent controls (protected)",
+   "gib": 4.441
+  },
+  "durable/stage1_depth_residual_selection/depth_residual/init": {
+   "bytes": 4007722928,
+   "objects": 1,
+   "class": "KEEP",
+   "why": "the residual arm's 16-layer init (drs_select, not yet run): the training session will stage it from here, its only copy",
+   "gib": 3.732
+  },
+  "durable/stage1_depth_margin_selection/depth_margin_grad/init": {
+   "bytes": 4007722928,
+   "objects": 1,
+   "class": "KEEP",
+   "why": "the pure-gradient arm's 16-layer init (dms_select_20261203_183219): the training session stages it from here, its only copy",
+   "gib": 3.732
+  },
+  "durable/stage1_depth_margin_selection/depth_margin_real/init": {
+   "bytes": 4007722928,
+   "objects": 1,
+   "class": "KEEP",
+   "why": "the real-margin arm's 16-layer init (dms_select_20261203_183219): the training session stages it from here, its only copy",
+   "gib": 3.732
+  },
+  "stage1/qwen3_0p6b_init_v0/": {
+   "bytes": 2384270192,
+   "objects": 2,
+   "class": "KEEP",
+   "why": "the canonical 0.6B init and its random baseline (anchors)",
+   "gib": 2.221
+  },
+  "stage0_calvol/finalists/": {
+   "bytes": 1192135096,
+   "objects": 1,
+   "class": "KEEP",
+   "why": "named by Stage-2 configs",
+   "gib": 1.11
+  },
+  "stage3_recovery_corpus_v2/candidates.jsonl": {
+   "bytes": 897625556,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.836
+  },
+  "transfer/stage3_sr/A-MIX-6cat-sr": {
+   "bytes": 334788931,
+   "objects": 2,
+   "class": "KEEP",
+   "why": "V2's training pack (relay input of every training session)",
+   "gib": 0.312
+  },
+  "transfer/tool_generation/hybrid": {
+   "bytes": 261698622,
+   "objects": 3,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.244
+  },
+  "transfer/stage3_sr/A2-6cat-sr": {
+   "bytes": 261582546,
+   "objects": 2,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.244
+  },
+  "durable/stage3_sr/evidence": {
+   "bytes": 241239331,
+   "objects": 4,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.225
+  },
+  "durable/stage1_single_operator_budget/phase2_evidence": {
+   "bytes": 121647970,
+   "objects": 3,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.113
+  },
+  "stage3_recovery_corpus_v2/sessions.jsonl": {
+   "bytes": 76664450,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.071
+  },
+  "transfer/stage3_sr/A1-6cat-sr": {
+   "bytes": 72008454,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.067
+  },
+  "transfer/aad_autoinit_8d727da9.bundle": {
+   "bytes": 66453191,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.062
+  },
+  "transfer/aad_autoinit_fc6f374d.bundle": {
+   "bytes": 66352910,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.062
+  },
+  "transfer/aad_autoinit_1470fd19.bundle": {
+   "bytes": 66286854,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.062
+  },
+  "transfer/aad_autoinit_8bf71858.bundle": {
+   "bytes": 66264870,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.062
+  },
+  "stage0_calibration_volume/battery_20261018_092345/teacher_dev": {
+   "bytes": 66095435,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.062
+  },
+  "transfer/aad_autoinit_71ac20b8.bundle": {
+   "bytes": 66020010,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.061
+  },
+  "transfer/aad_autoinit_5ba671ac.bundle": {
+   "bytes": 66018028,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.061
+  },
+  "transfer/aad_autoinit_b134b46c.bundle": {
+   "bytes": 65971737,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.061
+  },
+  "transfer/aad_autoinit_6e2de365.bundle": {
+   "bytes": 65970693,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.061
+  },
+  "transfer/aad_autoinit_7ae5b599.bundle": {
+   "bytes": 65951798,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.061
+  },
+  "phase_c2_full_search/attempt3/states.jsonl": {
+   "bytes": 64386774,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.06
+  },
+  "stage3_teacher_corpus_20260730/rollout_snapshot/rollouts.jsonl": {
+   "bytes": 63094824,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.059
+  },
+  "transfer/stage3_sr/C1-6cat-sr": {
+   "bytes": 62817030,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.059
+  },
+  "stage0_calibration_volume/teachercal_20261018_112755/teacher_cal": {
+   "bytes": 59193209,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.055
+  },
+  "durable/stage1_reasoning_inheritance/evidence": {
+   "bytes": 52450012,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.049
+  },
+  "durable/stage1_single_operator_budget/phase1_evidence": {
+   "bytes": 29614165,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.028
+  },
+  "durable/stage1_teacher_parent_init/evidence": {
+   "bytes": 28981348,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.027
+  },
+  "transfer/stage2_data_20260726.tar.zst": {
+   "bytes": 26553594,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.025
+  },
+  "durable/stage1_single_operator_budget/residual_width/init": {
+   "bytes": 26224816,
+   "objects": 1,
+   "class": "KEEP",
+   "why": "the init's mapping files (no dev-box copy); its init/ copy was retired 2026-11-28",
+   "gib": 0.024
+  },
+  "stage1/phase_d2/d2_search_20261015_051722": {
+   "bytes": 26043743,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.024
+  },
+  "transfer/aad_autoinit_51762aff.bundle": {
+   "bytes": 25586178,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.024
+  },
+  "transfer/aad_autoinit_778e2bcb.bundle": {
+   "bytes": 25459999,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.024
+  },
+  "stage2_h1pa/units/evidence": {
+   "bytes": 25173944,
+   "objects": 6,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.023
+  },
+  "durable/packed_full_search/research_a_packed_hybrid_full_search": {
+   "bytes": 21396795,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.02
+  },
+  "durable/stage1_teacher_parent_init/A_teacher_parent": {
+   "bytes": 20979888,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.02
+  },
+  "durable/stage1_reasoning_inheritance/913433664fce0fed": {
+   "bytes": 20979888,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.02
+  },
+  "transfer/stage1_reasoning_inheritance/ri_diagnosis_20261113_193508": {
+   "bytes": 20968891,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.02
+  },
+  "transfer/stage1_reasoning_inheritance/ri_diagnosis_20261113_180718": {
+   "bytes": 20906051,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.019
+  },
+  "transfer/stage1_reasoning_inheritance/ri_diagnosis_20261113_161911": {
+   "bytes": 20812251,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.019
+  },
+  "transfer/stage1_reasoning_inheritance/ri_diagnosis_20261113_130551": {
+   "bytes": 20563107,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.019
+  },
+  "durable/tool_generation_sessions/a_tool_generation_sr_20261105_153741": {
+   "bytes": 18221797,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.017
+  },
+  "stage2_h1pa/packs/D4A_fluid_final_sessions.jsonl": {
+   "bytes": 17983482,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.017
+  },
+  "stage2_h1pa/packs/D4A_fluid_whole_sessions.jsonl": {
+   "bytes": 16990088,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.016
+  },
+  "stage3_recovery_corpus_v2/ladder_weighted/blocks.npz": {
+   "bytes": 14429712,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.013
+  },
+  "stage3_recovery_corpus_v2/ladder_uniform/blocks.npz": {
+   "bytes": 14388647,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.013
+  },
+  "stage1/phase_d2/d2_screening_20261015_203346": {
+   "bytes": 11474699,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.011
+  },
+  "stage3/s1_ffn_norm_v0/step_000660": {
+   "bytes": 11422650,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.011
+  },
+  "durable/stage1_reasoning_inheritance/layer_merge": {
+   "bytes": 11243678,
+   "objects": 2,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.01
+  },
+  "stage0_calibration_volume/battery_20261018_092345/e1_r2960k_sa_pca_dev": {
+   "bytes": 10907266,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.01
+  },
+  "e7_streams_20260809/e7_control_kd/blocks.npz": {
+   "bytes": 9016848,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.008
+  },
+  "e7_streams_20260809/e7_fineweb_kd/blocks.npz": {
+   "bytes": 9016848,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.008
+  },
+  "e5_start/e5_arm_r_corpora.tar.gz": {
+   "bytes": 8687380,
+   "objects": 2,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.008
+  },
+  "stage2_h1/generation/h1pat_20261024_115517": {
+   "bytes": 8592782,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.008
+  },
+  "stage2_h1pa/packs/D4A_merged_final": {
+   "bytes": 8344933,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.008
+  },
+  "stage2_h1pa/packs/D4A_merged_whole": {
+   "bytes": 8331713,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.008
+  },
+  "transfer/stage3_corpus_transfer_20260730.tar.gz": {
+   "bytes": 7522410,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.007
+  },
+  "stage2_h1/units/evidence": {
+   "bytes": 5471318,
+   "objects": 4,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.005
+  },
+  "stage1/phase_d3/d3_probes_20261017_110022": {
+   "bytes": 4547800,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.004
+  },
+  "e5_start/e5_arm_r.tar.gz": {
+   "bytes": 4461186,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.004
+  },
+  "e5_start/e5_arm_c.tar.gz": {
+   "bytes": 4441823,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.004
+  },
+  "stage1/phase_d2/d2_confirmation_20261016_105802": {
+   "bytes": 4338735,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.004
+  },
+  "durable/tool_generation_sessions/a_tool_generation_sr_t2507_20261105_164515": {
+   "bytes": 4108091,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.004
+  },
+  "durable/stage1_depth_merge/depth_merge/statistics": {
+   "bytes": 3837152,
+   "objects": 1,
+   "class": "KEEP",
+   "why": "V1's build statistics (the init's provenance)",
+   "gib": 0.004
+  },
+  "transfer/aad_e8a_75a30746.bundle": {
+   "bytes": 2890756,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.003
+  },
+  "stage2_h1pa/packs/D4A_fluid_final": {
+   "bytes": 2866563,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.003
+  },
+  "stage2_h1pa/packs/D4A_fluid_whole": {
+   "bytes": 2715164,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.003
+  },
+  "e7_streams_20260809/e7_fineweb_val/blocks.npz": {
+   "bytes": 2621968,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.002
+  },
+  "e2p1_20260803/rung_0860k_clean_median/blocks.npz": {
+   "bytes": 1842403,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.002
+  },
+  "transfer/pilot_transfer_20260730.tar.gz": {
+   "bytes": 1652092,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.002
+  },
+  "transfer/repo_e2p1e_20260803.bundle": {
+   "bytes": 1639778,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.002
+  },
+  "transfer/repo_e2p1f_20260803.bundle": {
+   "bytes": 1630295,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.002
+  },
+  "transfer/repo_e2p1d_20260803.bundle": {
+   "bytes": 1630238,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.002
+  },
+  "transfer/repo_e2p1b_20260803.bundle": {
+   "bytes": 1627764,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.002
+  },
+  "transfer/repo_e2p1_20260803.bundle": {
+   "bytes": 1622851,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.002
+  },
+  "transfer/repo_e2p1g_20260803.bundle": {
+   "bytes": 1612229,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.002
+  },
+  "transfer/repo_e2p1c_20260803.bundle": {
+   "bytes": 1603970,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.001
+  },
+  "transfer/repo_20260801.bundle": {
+   "bytes": 1302691,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.001
+  },
+  "transfer/stage3_pilot_20260730.tar.gz": {
+   "bytes": 1259924,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.001
+  },
+  "durable/stage1_depth_merge/depth_merge_split/statistics": {
+   "bytes": 1252992,
+   "objects": 1,
+   "class": "KEEP",
+   "why": "v1-new's build statistics (the init's provenance)",
+   "gib": 0.001
+  },
+  "transfer/repo_20260730d.bundle": {
+   "bytes": 1158569,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.001
+  },
+  "transfer/repo_20260730c.bundle": {
+   "bytes": 1117929,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.001
+  },
+  "transfer/repo_20260730b.bundle": {
+   "bytes": 1075036,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.001
+  },
+  "transfer/repo_20260730.bundle": {
+   "bytes": 890902,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.001
+  },
+  "transfer/repo_20260729.bundle": {
+   "bytes": 845984,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.001
+  },
+  "transfer/repo_20260728b.bundle": {
+   "bytes": 775224,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.001
+  },
+  "transfer/repo_20260728.bundle": {
+   "bytes": 715680,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.001
+  },
+  "transfer/repo_20260727.bundle": {
+   "bytes": 536334,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.0
+  },
+  "transfer/repo_20260726.bundle": {
+   "bytes": 396587,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.0
+  },
+  "transfer/stage1_depth_recurrence/dmr1_loop_train_20261130_195548": {
+   "bytes": 104585,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.0
+  },
+  "transfer/stage1_depth_margin_selection/dms_train_20261204_005858": {
+   "bytes": 88386,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.0
+  },
+  "durable/tool_generation_sessions/a_tool_generation_sr_20261105_162909": {
+   "bytes": 68400,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.0
+  },
+  "transfer/stage1_depth_merge/dmr1_merge_train_20261127_201532": {
+   "bytes": 66510,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.0
+  },
+  "transfer/stage1_teacher_parent/tpi_train_20261117_180111": {
+   "bytes": 26584,
+   "objects": 1,
+   "class": "UNCLASSIFIED",
+   "why": "small or unrelated; consumers not audited here",
+   "gib": 0.0
+  }
+ },
+ "total_gib": 53.87,
+ "by_class_gib": {
+  "KEEP": 43.16,
+  "RETIRED": 0.0,
+  "UNCLASSIFIED": 10.71
+ },
+ "authorizes": "nothing"
+}

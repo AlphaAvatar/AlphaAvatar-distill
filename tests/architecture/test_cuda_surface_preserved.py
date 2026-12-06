@@ -2954,6 +2954,32 @@ ROUNDS: tuple[tuple[str, str, dict[str, str]], ...] = (
             "row's state at start-1. Values and gate gradients equal separate plain forwards (with and without "
             "activation checkpointing, inside a bypass): tests/initialization/test_response_margin.py (CPU, float64).",
      }),
+    ("8d727da9dcfba3869e61033b4f557c885d858706",
+     "depth_residual_selection preparation (2026-12-04, $0, branched from 8d727da9). DECLARED LATE, on 2026-12-06: the "
+     "round added this core module without declaring it, which left every earlier round of this check red",
+     {
+        "src/aadistill/initialization/statistics/window_residual.py":
+            "NEW generic mechanism: a window of consecutive surviving blocks around a candidate; `captured_block_io` "
+            "records every surviving block's input and the last one's output in one forward; `replayed_blocks` re-runs "
+            "the window's blocks after the candidate on its recorded input (full sequence, the model's own mask and "
+            "positions, stopped after the window); `masked_sums` forms the float64 sums (num, den, alt, dot) per group "
+            "of positions; `bypassed_window_output` is the full-bypass reference. tests/initialization/"
+            "test_window_residual.py (CPU, float64); its bf16 preflight passed bitwise on an L40S in "
+            "drs_select_20261205_122840.",
+     }),
+    ("f8fee05e0c1050fabf15ebaf096bcef2d5b07ece",
+     "depth_end_residual_selection preparation (2026-12-06, $0): the end-of-stack absolute residual of an actual bypass",
+     {
+        "src/aadistill/initialization/statistics/end_residual.py":
+            "NEW generic mechanism: the end of the stack is the final norm's input (the caller passes the final-norm "
+            "module); `captured_end` records every surviving block's input and the final norm's input and output in "
+            "one forward of the current model; `end_without` re-runs EVERY surviving block after a candidate on its "
+            "recorded input through the final norm (`contribution.resumed_after_block`), or returns the candidate's "
+            "input when it is the last surviving block; `bypassed_end` is the full-bypass reference; "
+            "`masked_end_sums` forms float64 sums per group of positions (num, ref, alt, dot, post, cosd, ref_norm, "
+            "alt_norm), each position upcast before any arithmetic. tests/initialization/test_end_residual.py (CPU, "
+            "float64); unvalidated on CUDA until the formal selection session's bf16 preflight.",
+     }),
 )
 
 
