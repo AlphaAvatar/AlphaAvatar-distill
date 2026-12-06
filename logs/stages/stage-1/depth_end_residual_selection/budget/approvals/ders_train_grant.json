@@ -1,0 +1,100 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "DERS",
+ "status": "granted",
+ "kind": "ders_train",
+ "recorded_utc": "2026-12-06",
+ "design_sha256": "ec88b18203e17a868066050e638f08e8ee03c1ae3f15da47e1c41dbb3e54382a",
+ "scope": "depth_end_residual_selection, session kind ders_train only (depth_end_residual)",
+ "ceiling_usd": 44.62,
+ "per_session_hard_cap_usd": 33.05,
+ "teardown_reserve_usd": 1.0,
+ "kinds": {
+  "ders_train": {
+   "per_arm": {
+    "depth_end_residual": {
+     "driver_minutes": 1619.7,
+     "expected_usd": 16.71,
+     "per_session_hard_cap_usd": 33.05,
+     "unit_deadline_hours": 19.5
+    }
+   }
+  }
+ },
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 1,
+ "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, container disk, no network volume",
+ "usd_per_hour_all_in": 1.1105,
+ "project_cumulative_cap_usd": 1310.0,
+ "position_at_proposal": {
+  "fetched_utc": "2026-12-06T11:59:25+00:00",
+  "provider_billed_usd": 1254.3909,
+  "committed_usd": 1254.6397,
+  "project_cap_usd": 1310.0,
+  "project_remaining_usd": 55.3603,
+  "balance_usd": 105.6086014482,
+  "spend_per_hour": 0.0,
+  "expected_pods": []
+ },
+ "terms": {
+  "what": "one arm: D's recipe, seed 20260726, 9,701 steps, eval-set-1 in both modes",
+  "units": 1,
+  "training_per_seed": {
+   "seconds_per_step_expected": 4.83,
+   "seconds_per_step_bound": 7.241,
+   "hours_expected": 13.02,
+   "hours_bound": 19.51
+  },
+  "post_recovery_evaluation_hours_per_unit": {
+   "expected": 1.22,
+   "bound": 3.0
+  },
+  "copies": {
+   "init_fetch": {
+    "bytes": 4007703552,
+    "hours_bound": 0.535,
+    "hours_expected": 0.009
+   },
+   "final_copy_per_seed": {
+    "bytes": 8015407104,
+    "hours_bound": 1.094,
+    "hours_expected": 0.037
+   },
+   "last_save_point_copy": {
+    "bytes": 20934572032,
+    "hours_bound": 2.856,
+    "hours_expected": 0.097
+   }
+  },
+  "driver_hours_expected": 14.38,
+  "driver_hours_bound": 27.0,
+  "driver_minutes": 1619.7,
+  "unit_deadline_hours": 19.5,
+  "expected_usd": 16.71,
+  "hard_cap": {
+   "driver_minutes": 1619.7,
+   "billable_minutes": 1753.94,
+   "usd": 33.05
+  },
+  "per_session_hard_cap_usd": 33.05,
+  "check": "depth_residual_selection's completed training of the same geometry and recipe: 9,701 steps at 4.86 s/step, 843.3 min session, $15.6089 (drs_train_20261205_131358, one attempt)"
+ },
+ "money_rules": {
+  "own_envelope": "its own grant; no closed grant's remainder funds anything here",
+  "cumulative": "every attempt of the kind inside the one ceiling (x1.35 the per-session cap): a takeover resumes from secured work",
+  "balance": "the provider balance covers the hard cap plus the reserve at issue and launch",
+  "teardown_reserve": "$1.00 per kind, held outside the ceiling, never issued"
+ },
+ "decision": "Maintainer brief 2026-12-06 (approval of depth_end_residual_selection, review of 4f920a75): ders_train\uff1a\u6062\u590d\u8bad\u7ec3\u53ca\u8bc4\u4f30\uff0c\u5355\u6b21\u786c\u4e0a\u9650 $33.05\uff0c\u5168\u90e8\u5c1d\u8bd5\u7d2f\u8ba1\u4e0a\u9650 $44.62\uff0c\u6536\u5c3e\u9884\u7559 $1.00\u3002\u7b7e\u53d1\u6761\u4ef6\uff1aders_select \u5b8c\u6210\u9009\u5c42\u3001\u521d\u59cb\u5316\u4ea4\u63a5\u548c\u6536\u5c3e\u540e\u5df2\u5173\u95ed\uff0c\u672a\u4f7f\u7528\u989d\u5ea6\u4f5c\u5e9f\uff082026-12-06T15:30Z\uff0c\u82b1\u8d39 $3.5639\uff09\uff1b\u91cd\u65b0\u8bfb\u53d6\u5b9e\u9645\u8d26\u672c\uff08committed $1,258.1974\uff0c\u5269\u4f59 $51.8026\uff09\uff0c\u6ee1\u8db3\u9879\u76ee\u4e0a\u9650\u4e0e\u8d44\u6e90\u68c0\u67e5\u540e\u7b7e\u53d1\u3002\u8bad\u7ec3\u524d\u91cd\u65b0\u6838\u9a8c\u4e24\u4efd checkpoint \u4ea4\u53e0\u65f6\u7684\u5b9e\u9645\u5cf0\u503c\uff1a\u7ef4\u62a4\u8005\u968f\u540e\u6279\u51c6\u5220\u9664\u6709\u7ed3\u679c\u7684\u5386\u53f2 checkpoint\uff08\u201c\u53ef\u4ee5\u5220\u9664\u6709\u7ed3\u679c\u7684\u5386\u53f2checkpoint\u201d\uff09\uff0c\u4e24\u4e2a DMR1 final \u9000\u5f79\u540e relay \u5b9e\u65f6\u5269\u4f59 46.30 GiB\uff0c\u8bad\u7ec3\u9700\u8981 39.99 GiB\u3002\u53ea\u8dd1\u79cd\u5b50 20260726\uff0c\u5b8c\u6574 9,701 \u6b65\uff0c\u4fdd\u6301 D \u7684\u8bad\u7ec3\u914d\u65b9\uff1b\u5b8c\u6574\u5b8c\u6210\u601d\u8003\u4e0e\u975e\u601d\u8003\u4e24\u79cd\u6a21\u5f0f\u8bc4\u6d4b\uff1b\u6cbf\u7528 L40S \u6267\u884c\u94fe\uff1b\u65b0\u7684 attempt \u4f18\u5148\u6062\u590d\u5df2\u6709\u6709\u6548 checkpoint\u3002\u4e0d\u4e3b\u52a8\u5145\u503c\u6216\u63d0\u9ad8\u9879\u76ee\u4e0a\u9650\uff0c\u4e0d\u590d\u7528\u5df2\u5173\u95ed\u6388\u6743\u4f59\u989d\u3002",
+ "granted_by": "maintainer",
+ "authorizes": "DERS's phase only (scope): its session kinds ['ders_train'], inside ceiling_usd cumulatively, per_session_hard_cap_usd per session and the project cap; one-use artifacts from `issue`; no other study and no follow-up",
+ "granted_utc": "2026-12-06",
+ "proposal": {
+  "path": "logs/stages/stage-1/depth_end_residual_selection/plans/proposal_ders_train.json",
+  "sha256": "c6a3847d4d8c602600fadaa8b86c3eeea3d43f21747124206ae58fe7afdd3982"
+ },
+ "study_identity_sha256": "6fc7a40479a74d692644934763c50cd97ec69615d369e2ef519ba5305fa52135",
+ "granted_at_commit": "a7b15792fd5ca5c65ef80b060fb90a5200d18aef"
+}
