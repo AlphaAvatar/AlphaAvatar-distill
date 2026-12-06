@@ -13,7 +13,21 @@
   "ders_select": {
    "driver_minutes": 352.6,
    "expected_usd": 5.18,
-   "per_session_hard_cap_usd": 7.99
+   "per_session_hard_cap_usd": 7.99,
+   "closed": {
+    "status": "CLOSED",
+    "utc": "2026-12-06T15:30:00Z",
+    "by": "the maintainer's 2026-12-06 approval (ders_select $7.99 per session / $11.99 / $1.00, grants in sequence): its scope, the end-residual selection producing the arm's init, reached its terminal state; recorded by the agent",
+    "record": "ders_select_20261206_120129 COMPLETE in one attempt: the end-residual 36 -> 16 search journaled (20 rounds), the init sealed and on the relay (inits/depth_end_residual/init_record.json), not a reuse (plans/reuse_check.json)",
+    "spent_usd": 3.5639,
+    "by_run_usd": {
+     "ders_select_20261206_120129": 3.5639
+    },
+    "remainder_usd": 0.0,
+    "remainder": "void: the $8.4261 the $11.99 ceiling left and the $1.00 reserve fund nothing, in this kind or any other",
+    "provider_settlement": "live read 2026-12-06 (project_position --live): billed $1,256.8651, committed $1,258.1974 with the unposted tails, $51.8026 under the $1,310 cap; the recorded cost is the session's own",
+    "enforced_by": "shared.study_engineering.require_kind_open: issue and launch refuse the kind before any artifact, bundle or provider read"
+   }
   }
  },
  "gpus": {

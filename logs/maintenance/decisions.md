@@ -997,3 +997,32 @@ these. `$0`, no pod, no GPU.
   means retraining (one paid L40S session each) or, for the two inits, a paid rebuild that is not verified
   byte-identical.
 - Revisit when: the dev box needs space again.
+
+
+## 2026-12-06 (UTC) — Relay: two historical DMR1 finals retired for depth_end_residual_selection's training peak (maintainer decision)
+
+- Context: depth_end_residual_selection's training needs its init, two overlapping save points and the registered
+  1 GiB margin on the relay; the live read (2026-12-06T10:48:26Z, 33.656 GiB headroom) left the peak 10.19 GiB short.
+  The maintainer's approval of the formal run (2026-12-06) said not to delete or move a protected only copy without a
+  decision; then, in session: "可以删除有结果的历史checkpoint" (historical checkpoints that have their results may be
+  deleted).
+- Decision (the agent's choice inside that permission, the smallest set that clears the gap without touching an
+  initialization a second seed could need or a decision still open): retire, as relay LFS objects, the two DMR1
+  trained finals whose results are recorded:
+  - v1-new's final `2ffba057…` (`durable/stage1_depth_merge/depth_merge_split/depth_merge_split-s20260726/final/`,
+    8.22 GiB): v1-new evaluated in both modes; its sealed sets and records on the dev box
+    (`~/aad-artifacts/stage1_depth_merge/dmr1_split_train_20261128_184258`); the V2-M comparison's control by identity;
+  - V2-M's final `2cfa7bed…` (`durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/final/`,
+    8.22 GiB): evaluated, R1-R4 computed (`depth_recurrence/results/recurrence_seed20260726.json`); sealed sets on the
+    dev box (`~/aad-artifacts/stage1_depth_recurrence/dmr1_loop_train_20261201_143710`).
+  Together 16.43 GiB: the training's peak then fits with about 6.2 GiB above the registered margin.
+- Kept: every initialization on the relay (the real-margin, pure-gradient and local residual inits), the local residual
+  final (its retention is still open), the permanent controls, anchors, finalists and wheelhouses. Both finals'
+  `final.json`, completion records, sealed sets, hashes and reports stay.
+- Consumers (audit 2026-12-06): no launcher, driver, setup or analysis reads these bytes. The recurrence design names
+  `2ffba057…` and its relay prefix in `base.split_control` as the control's identity; `depth_merge.analysis` reads the
+  completion record and the sealed sets, never the weights. Every other mention is a record or report.
+- Order: after the selection session's pod is gone (no permanent relay deletion while a pod exists), each object
+  tombstoned before its permanent deletion (`retire_artifact.py --relay-object`), the relay re-read live afterwards.
+- Risks: the two finals can no longer be re-evaluated or trained further; a new measurement means retraining (one paid
+  L40S session each).

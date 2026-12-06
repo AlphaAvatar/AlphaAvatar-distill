@@ -6,6 +6,12 @@ This experiment's money and permission records (`logs/stages/stage-1/depth_end_r
 
 ## approvals/
 
-* [`approvals/ders_select_grant.json`](approvals/ders_select_grant.json) — granted; project cap $1310.0
+* [`approvals/ders_select_grant.json`](approvals/ders_select_grant.json) — granted; kinds closed: ders_select; project cap $1310.0
 
 * [`decisions.md`](decisions.md) — decision records: 3 entries, 2026-12-06 .. 2026-12-06
+
+## Runs: each cost is its own closeout
+
+| run | all-in (its `closeout/outcome.json`) | status |
+| --- | --- | --- |
+| [`ders_select_20261206_120129`](../runs/ders_select_20261206_120129/closeout/outcome.json) | $3.5639 | COMPLETE |

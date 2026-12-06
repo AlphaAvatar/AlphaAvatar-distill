@@ -69,3 +69,17 @@ here follow AGENTS.md 3.2 (budget records live with the experiment).
 - Ledger re-read 2026-12-06T11:59:25Z (proposals regenerated against the approved design): committed $1,254.6397,
   remaining $55.3603, balance $105.6086, no pod, every grant closed. `ders_select` alone ($12.99 with its reserve)
   fits; `ders_train` ($45.62) fits after it if the selection bills at most $9.74.
+
+## 2026-12-06 — ders_select COMPLETE and closed; the relay room for the training
+
+- Selection `ders_select_20261206_120129` COMPLETE in one attempt (US-TX-4, $1.09/h, 192.5 min, all-in $3.5639 of the
+  $7.99 cap): bf16 preflight bitwise in all its checks; 20 rounds, 173.8 min of search; kept 0, 1, 4-7, 17-19, 22, 24,
+  27, 31, 33-35; init `51fe0f17…` on the relay, handed off; not a reuse (the decision: tensor-identical to no
+  condition); the training plan derived. Pod deleted, the provider confirms it gone, the account holds nothing.
+- `ders_select` CLOSED (2026-12-06T15:30:00Z): spent $3.5639; $8.4261 of the ceiling and the $1.00 reserve void.
+- Ledger re-read live: billed $1,256.8651, committed $1,258.1974, $51.8026 under the cap: `ders_train`'s $44.62 ceiling
+  and $1.00 reserve fit.
+- Relay: the training's peak was 10.19 GiB short. The maintainer then allowed deleting historical checkpoints that have
+  their results ("可以删除有结果的历史checkpoint"); the two DMR1 finals (v1-new `2ffba057…`, V2-M `2cfa7bed…`, 16.43
+  GiB) are retired after the pod is gone (`logs/maintenance/decisions.md`, 2026-12-06), then the relay is re-read live
+  before `ders_train` is issued.
