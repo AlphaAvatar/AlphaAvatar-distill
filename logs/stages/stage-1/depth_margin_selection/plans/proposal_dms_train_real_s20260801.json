@@ -1,0 +1,154 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "DMS",
+ "status": "proposed",
+ "kind": "dms_train_real_s20260801",
+ "recorded_utc": "2026-12-07",
+ "design_sha256": "6878e12c9afa1795b645190fa994d44f7a3c45eb6dfc8ecdddc84bdc89947ab0",
+ "scope": "depth_margin_selection, session kind dms_train_real_s20260801 only (depth_margin_real)",
+ "ceiling_usd": 33.05,
+ "per_session_hard_cap_usd": 33.05,
+ "teardown_reserve_usd": 1.0,
+ "sessions": {
+  "count": 1,
+  "per_session_hard_cap_usd": 33.05,
+  "hard_caps_all_sessions_usd": 33.05,
+  "rule": "one session per arm: $33.05 hard cap per session, $33.05 for the 1 sessions together; $33.05 for every attempt of every arm (retries included)"
+ },
+ "kinds": {
+  "dms_train_real_s20260801": {
+   "per_arm": {
+    "depth_margin_real": {
+     "driver_minutes": 1619.7,
+     "expected_usd": 17.82,
+     "per_session_hard_cap_usd": 33.05,
+     "unit_deadline_hours": 19.5
+    }
+   }
+  }
+ },
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 1,
+ "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, container disk, no network volume",
+ "usd_per_hour_all_in": 1.1105,
+ "project_cumulative_cap_usd": 1310.0,
+ "position_at_proposal": {
+  "read_utc": "2026-12-07T09:32:53+00:00",
+  "committed_usd": 1275.6557,
+  "project_cap_usd": 1310.0,
+  "project_remaining_usd": 34.3443,
+  "balance_usd": 84.6347865069,
+  "pods": [],
+  "volumes": [],
+  "spend_per_hour": 0.0,
+  "note": "one live reading of the ledger (SE.live_position) for the cap and the balance"
+ },
+ "terms": {
+  "what": "the real-margin arm, seed 20260801: D's recipe from the same untrained init, 9,701 steps, eval-set-1 in both modes",
+  "units": 1,
+  "training_per_seed": {
+   "seconds_per_step_expected": 4.83,
+   "seconds_per_step_bound": 7.241,
+   "hours_expected": 13.02,
+   "hours_bound": 19.51
+  },
+  "post_recovery_evaluation_hours_per_unit": {
+   "expected": 1.22,
+   "bound": 3.0
+  },
+  "copies": {
+   "init_fetch": {
+    "bytes": 4007703552,
+    "hours_bound": 0.535,
+    "hours_expected": 0.009
+   },
+   "final_copy_per_seed": {
+    "bytes": 8015407104,
+    "hours_bound": 1.094,
+    "hours_expected": 0.037
+   },
+   "last_save_point_copy": {
+    "bytes": 20934572032,
+    "hours_bound": 2.856,
+    "hours_expected": 0.097
+   }
+  },
+  "driver_hours_expected": 14.38,
+  "driver_hours_bound": 27.0,
+  "driver_minutes": 1619.7,
+  "unit_deadline_hours": 19.5,
+  "expected_usd": 17.82,
+  "hard_cap": {
+   "driver_minutes": 1619.7,
+   "billable_minutes": 1753.94,
+   "usd": 33.05
+  },
+  "per_session_hard_cap_usd": 33.05,
+  "expected_usd_one_session": 16.71,
+  "one_abandoned_draw_usd": 1.11,
+  "measured_sessions": {
+   "dms_train_20261204_214016": {
+    "what": "the real-margin arm, seed 20260726 (this arm's first seed)",
+    "datacenter": "US-TX-4",
+    "elapsed_minutes": 848.21,
+    "all_in_usd": 15.6994,
+    "train_seconds": 47737.8,
+    "seconds_per_step": 4.92
+   },
+   "ders_train_20261206_151957": {
+    "what": "the end-residual arm, seed 20260726",
+    "datacenter": "US-MO-1",
+    "elapsed_minutes": 944.98,
+    "all_in_usd": 17.4906,
+    "train_seconds": 53754.1,
+    "seconds_per_step": 5.54
+   }
+  },
+  "measured_reading": "the first seed of this arm took 848.2 min ($15.70) and the end-residual arm 945.0 min ($17.49) on other hosts: both inside the expected one session plus one abandoned draw, far inside the hard cap",
+  "launcher": {
+   "driver_minutes": 1619.7,
+   "setup_minutes": 25.0,
+   "transfer_minutes": 5.0,
+   "contingency_fraction": 0.05,
+   "expected_minutes": 1649.7,
+   "soft_stop_minutes": 1742.69,
+   "hard_terminate_minutes": 1752.69,
+   "all_in": {
+    "billable_minutes": 1753.935,
+    "price_per_hour": 1.11,
+    "container_disk_gb": 150,
+    "gpu_usd": 32.4478,
+    "disk_usd": 0.6003,
+    "all_in_usd": 33.0481,
+    "highest_price_inside_cap": 1.11
+   },
+   "within_cap": true,
+   "note": "the watchdog kills the pod at the hard deadline: create + hard_terminate_minutes (+ its own termination minutes); the precheck refuses a launch whose all-in bound exceeds the granted cap"
+  }
+ },
+ "money_rules": {
+  "own_envelope": "its own grant; the envelope counts only this kind's runs; no closed grant's remainder funds anything here",
+  "cumulative": "every attempt of the kind inside the one ceiling (x1.0 the per-session cap per arm): a takeover resumes from secured work, so a later attempt's cap is what earlier ones leave",
+  "balance": "the provider balance covers the hard cap plus the reserve at issue and at launch",
+  "teardown_reserve": "$1.00 per kind, held outside the ceiling, never issued"
+ },
+ "authorized_terms": {
+  "per_session_hard_cap_usd": 33.05,
+  "ceiling_usd": 33.05,
+  "teardown_reserve_usd": 1.0,
+  "decision": "maintainer 2026-12-07: the real-margin arm's second training seed 20260801 (training and both evaluation modes): single attempt hard cap $33.05; every attempt together $33.05; $1.00 closeout reserve; $34.05 in all; no top-up, no cap raise, no closed grant's remainder; nothing shortened to fit"
+ },
+ "authorizes": "nothing: a proposal; the grant is the maintainer's",
+ "decision": "PENDING",
+ "granted_by": "nobody",
+ "funding_at_proposal": {
+  "capacity_and_reserve_usd": 34.05,
+  "project_remaining_usd": 34.3443,
+  "fits": true,
+  "gap_usd": 0.0,
+  "balance_usd": 84.6347865069,
+  "balance_fits": true
+ }
+}

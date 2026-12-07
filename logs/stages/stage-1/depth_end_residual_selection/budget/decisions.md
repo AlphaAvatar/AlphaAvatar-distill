@@ -76,7 +76,7 @@ here follow AGENTS.md 3.2 (budget records live with the experiment).
   $7.99 cap): bf16 preflight bitwise in all its checks; 20 rounds, 173.8 min of search; kept 0, 1, 4-7, 17-19, 22, 24,
   27, 31, 33-35; init `51fe0f17…` on the relay, handed off; not a reuse (the decision: tensor-identical to no
   condition); the training plan derived. Pod deleted, the provider confirms it gone, the account holds nothing.
-- `ders_select` CLOSED (2026-12-06T15:30:00Z): spent $3.5639; $8.4261 of the ceiling and the $1.00 reserve void.
+- `ders_select` CLOSED (2026-12-06T15:30:00Z as first recorded; corrected 2026-12-07 to 15:16:39Z, see the entry of that date): spent $3.5639; $8.4261 of the ceiling and the $1.00 reserve void.
 - Ledger re-read live: billed $1,256.8651, committed $1,258.1974, $51.8026 under the cap: `ders_train`'s $44.62 ceiling
   and $1.00 reserve fit.
 - Relay: the training's peak was 10.19 GiB short. The maintainer then allowed deleting historical checkpoints that have
@@ -100,3 +100,25 @@ here follow AGENTS.md 3.2 (budget records live with the experiment).
 - Weights: the init (3.73 GiB) and the final (7.46 GiB) stay on the relay (approved); relay 38.77 GiB headroom at
   07:14Z. Evidence on the dev box (`~/aad-artifacts/stage1_depth_end_residual_selection/`, 192 MB).
 - Revisit when: the maintainer chooses the second-seed method (REPORT.md section 7).
+
+## 2026-12-07 — Review corrections ($0)
+
+- Closure time: `ders_select` was recorded CLOSED at 15:30:00Z, a typed value. The closure was committed in `f32a693d`
+  at 2026-12-06T15:16:39Z, before `ders_train`'s grant (`9d399a99`, 15:19:07Z), its issue (granted_utc 15:20:02Z) and
+  its session (`ders_train_20261206_151957`, created 15:19:57Z), so the approved sequence held. The grant now records
+  15:16:39Z with the first value and the reason under `closed.utc_correction`; spend, remainder and void unchanged.
+- Ledger differences: committed rose $3.5577 after `ders_select` (session $3.5639) and $17.4584 after `ders_train`
+  (session $17.4906). The $0.0062 and $0.0322 are not this experiment's: between the reads, four earlier pods passed
+  the 72-hour posting window and their never-posted tails stopped counting (`shared.project_position`): `dms_generate`
+  `zg6shhssg18t78` $0.0032 and `v46hdtki3cyvcq` $0.0030; `dms_resample` `4cqw5uqee1bytu` $0.0038 and `dms_select`
+  `mogrbv30kka61r` $0.0285. Reproduced by evaluating the rule at the three read times on the provider snapshot of
+  2026-12-07T09:21:31Z. This experiment's own tails ($0.0164 and $0.0643 unposted then) leave committed the same way
+  when their windows close (2026-12-09T15:15Z, 2026-12-10T07:10Z) unless the provider posts them.
+- Report wording (`docs/stages/stage-1/depth_end_residual_selection/REPORT.md`): termination subsets and denominators
+  (the static fluid core's 570 turns per mode; `eval_behavior_v0`'s 65-prompt formal core), the intervals'
+  multiplicity (8 descriptive intervals, uncorrected), and the speed difference stated as coinciding with different
+  hosts, not attributed to the datacenter.
+- Reuse entry (`reuse.search_source`, `reuse.decision`): a candidate init must be this experiment's own record and
+  bind its search source (selection run, committed journal by sha256, search identity, removal order, the run's copy of
+  the record, the run COMPLETE) before any tensor comparison; otherwise refused, neither reused nor trained.
+

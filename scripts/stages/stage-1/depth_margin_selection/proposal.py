@@ -30,7 +30,7 @@ from pathlib import Path
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from stages.depth_margin_selection.common import LOGS, REPO, design, rel, sha256_file  # noqa: E402
+from stages.depth_margin_selection.common import ARM_REAL, LOGS, REPO, design, rel, sha256_file  # noqa: E402
 
 BLOCK_MS = 16.45
 HEAD_MS = 44.6
@@ -45,7 +45,10 @@ N_LAYERS, KEEP = 36, 16
 SETUP_MIN, TRANSFER_MIN, CLOSE_MIN, RECOVER_MIN = 25.0, 5.0, 10.5, 10.0
 TEARDOWN_RESERVE = 1.00
 #: cumulative ceiling per kind over its attempts (a takeover resumes; it never repeats sealed work)
-CEILING_FACTOR = {"dms_generate": 1.5, "dms_select": 1.5, "dms_train": 1.35, "dms_resample": 1.5}
+CEILING_FACTOR = {"dms_generate": 1.5, "dms_select": 1.5, "dms_train": 1.35, "dms_resample": 1.5,
+                  "dms_train_real_s20260801": 1.0}
+#: the real-margin arm's second training seed (maintainer 2026-12-07): its own kind and grant
+SEED2_KIND = "dms_train_real_s20260801"
 #: measured by rounds 1-2 of dms_generate (their reports): the worker's steady rate after vLLM's load, and that load
 MEASURED_TOK_S = 1110.0            #: round 1: 1,305,416 tokens in 1,301.1 s, less the 125 s load
 MEASURED_LOAD_S = 125.0            #: round 2: 12 requests (1,042 tokens) in 125.0 s -- the load itself
@@ -58,6 +61,11 @@ AUTHORIZED = {"dms_resample": {"per_session_hard_cap_usd": 1.56, "ceiling_usd": 
                                            "together $2.34; $1.00 closeout reserve, never for generation; $3.34 in all; "
                                            "one L40S, 120 GB container disk, no network volume; project cap unchanged, "
                                            "no top-up; dms_generate stays closed, its remainder void"},
+              SEED2_KIND: {"per_session_hard_cap_usd": 33.05, "ceiling_usd": 33.05, "teardown_reserve_usd": 1.00,
+                           "decision": "maintainer 2026-12-07: the real-margin arm's second training seed 20260801 "
+                                       "(training and both evaluation modes): single attempt hard cap $33.05; every "
+                                       "attempt together $33.05; $1.00 closeout reserve; $34.05 in all; no top-up, no "
+                                       "cap raise, no closed grant's remainder; nothing shortened to fit"},
               "dms_generate": {"per_session_hard_cap_usd": 2.06, "ceiling_usd": 3.09, "teardown_reserve_usd": 1.00,
                                "decision": "maintainer brief 2026-12-03 (third round): authorize dms_generate only; "
                                            "single attempt hard cap $2.06; cumulative cap over every attempt, round 1 "
@@ -258,6 +266,38 @@ def launcher_check(kind: str, driver_minutes: float, cap_usd: float, price: floa
                     "termination minutes); the precheck refuses a launch whose all-in bound exceeds the granted cap"}
 
 
+#: the measured training sessions of the same 16-layer geometry, recipe and chain (closeout/outcome.json :: money,
+#: evidence/report.json :: units.*.train_seconds): the check on the session model's price
+MEASURED_TRAIN_SESSIONS = {
+    "dms_train_20261204_214016": {"what": "the real-margin arm, seed 20260726 (this arm's first seed)",
+                                  "datacenter": "US-TX-4", "elapsed_minutes": 848.21, "all_in_usd": 15.6994,
+                                  "train_seconds": 47737.8},
+    "ders_train_20261206_151957": {"what": "the end-residual arm, seed 20260726", "datacenter": "US-MO-1",
+                                   "elapsed_minutes": 944.98, "all_in_usd": 17.4906, "train_seconds": 53754.1}}
+
+
+def seed2_terms() -> dict:
+    """The second seed's one session priced as every 16-layer training session of this chain
+    (`depth_merge.proposal.train_session`: D's measured session, one seed), plus one abandoned draw (the Stage-1
+    experience record "Pod setup time is a property of the draw"), checked against the measured sessions and against
+    the launcher's own all-in bound at the cap (`launcher_check`)."""
+    from stages.depth_merge import proposal as DP
+    from stages.depth_merge import session as SES
+    t = DP.train_session(1.0, 1.0, seeds=1, sizes=SES.checkpoint_bytes(arm=ARM_REAL))
+    abandoned = round(60.0 / 60 * DP_rate(), 2)
+    measured = {k: {**v, "seconds_per_step": round(v["train_seconds"] / 9701, 2)}
+                for k, v in MEASURED_TRAIN_SESSIONS.items()}
+    return {"what": "the real-margin arm, seed 20260801: D's recipe from the same untrained init, 9,701 steps, "
+                    "eval-set-1 in both modes", **t,
+            "expected_usd_one_session": t["expected_usd"], "one_abandoned_draw_usd": abandoned,
+            "expected_usd": round(t["expected_usd"] + abandoned, 2),
+            "measured_sessions": measured,
+            "measured_reading": "the first seed of this arm took 848.2 min ($15.70) and the end-residual arm 945.0 min "
+                                "($17.49) on other hosts: both inside the expected one session plus one abandoned "
+                                "draw, far inside the hard cap",
+            "launcher": launcher_check(SEED2_KIND, t["driver_minutes"], float(t["per_session_hard_cap_usd"]))}
+
+
 def proposal_doc(kind: str, terms: dict, position: dict, *, arms: tuple[str, ...] = ()) -> dict:
     from stages.depth_merge import proposal as DP
     cap = float(terms["per_session_hard_cap_usd"])
@@ -395,6 +435,22 @@ def main(argv=None) -> int:
                 "balance_usd": pos.get("balance_usd"), "pods": pos.get("account_pods"), "volumes": pos.get("account_volumes"),
                 "spend_per_hour": pos.get("spend_per_hour"),
                 "note": "one live reading of the ledger (SE.live_position) for the cap and the balance"}
+    if "--write-seed2" in a or "--seed2" in a:
+        #: the second seed's kind alone: every other kind's proposal stays as written
+        doc = proposal_doc(SEED2_KIND, seed2_terms(), position, arms=(ARM_REAL,))
+        need = round(doc["ceiling_usd"] + doc["teardown_reserve_usd"], 2)
+        rem = float(position["project_remaining_usd"])
+        doc["funding_at_proposal"] = {"capacity_and_reserve_usd": need, "project_remaining_usd": rem,
+                                      "fits": need <= rem + 1e-9, "gap_usd": round(max(0.0, need - rem), 4),
+                                      "balance_usd": position["balance_usd"],
+                                      "balance_fits": need <= float(position["balance_usd"] or 0) + 1e-9}
+        print(json.dumps({k: doc[k] for k in ("kind", "ceiling_usd", "per_session_hard_cap_usd",
+                                               "teardown_reserve_usd", "funding_at_proposal")}
+                         | {"expected_usd": doc["terms"]["expected_usd"],
+                            "launcher": doc["terms"]["launcher"]}, indent=1, default=str))
+        if "--write-seed2" in a:
+            (LOGS / "plans" / f"proposal_{SEED2_KIND}.json").write_text(json.dumps(doc, indent=1, default=str) + "\n")
+        return 0
     pp = next((Path(x.split("=", 1)[1]) for x in a if x.startswith("--pairs=")), None)
     out = build(position, pp)
     out["summary"]["layout_source"] = str(pp) if pp else "pairs_v3 (every pending response estimated)"

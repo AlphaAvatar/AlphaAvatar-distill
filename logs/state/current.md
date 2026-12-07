@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-07 (UTC). depth_end_residual_selection (Stage 1) COMPLETE: the end-of-stack absolute residual arm selected, trained and evaluated, compared with D, pure gradient, real margin and the local residual arm ([`REPORT.md`](../../docs/stages/stage-1/depth_end_residual_selection/REPORT.md)); ders_select and ders_train closed ($21.0545); init and final on the relay; the maintainer chooses the second-seed method. Earlier: depth_residual_selection and depth_margin_selection COMPLETE; dev-box and relay retirements of 2026-12-06 (`logs/maintenance/decisions.md`).
+**Updated:** 2026-12-07 (UTC). depth_margin_selection's real-margin arm: a SECOND training seed (20260801) approved and granted (`dms_train_real_s20260801`, $33.05 / $33.05 / $1.00); every $0 step done; STOPPED before any pod because the relay is 0.556 GiB short of the training's registered peak and no existing decision covers more (`logs/stages/stage-1/depth_margin_selection/storage/seed2_storage_plan.json`). Earlier: depth_end_residual_selection COMPLETE (review corrections recorded 2026-12-07).
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -8,6 +8,11 @@ disagree.
 Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
+
+**REAL-MARGIN SECOND SEED (STAGE 1, `depth_margin_selection`, kind `dms_train_real_s20260801`): APPROVED AND GRANTED 2026-12-07 -- WAITING ON A STORAGE DECISION; NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+- Design `configs/stages/stage-1/depth_margin_selection/training_design_s20260801.json`; plan `logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_real_s20260801.json` (D's seed-20260801 unit, same untrained init `a16c81ad…`); grant `logs/stages/stage-1/depth_margin_selection/budget/approvals/dms_train_real_s20260801_grant.json`; expected $17.82, launcher all-in bound $33.0481; ledger 09:42Z $34.3443 left (fits the $34.05).
+- D's seed-20260801 control VERIFIED (`results/control_depth_only_s20260801.json`). Analysis module `scripts/stages/stage-1/depth_margin_selection/seed2_analysis.py` (per seed and both seeds, each item's seeds kept paired).
+- Relay: need 39.99 GiB, live 39.438 GiB after retiring 11 session bundles (standing rule): 0.556 GiB short. Options and the recommendation (relocate the pure-gradient init to the dev box) in `storage/seed2_storage_plan.json`. Launch as soon as the maintainer decides.
 
 **DEPTH END-RESIDUAL SELECTION (STAGE 1, `depth_end_residual_selection`): COMPLETE 2026-12-07 -- WAITING FOR REVIEW; NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/depth_end_residual_selection/REPORT.md`; comparisons `logs/stages/stage-1/depth_end_residual_selection/results/comparisons_seed20260726.json` (one seed, descriptive; every condition read checked as its registered result).

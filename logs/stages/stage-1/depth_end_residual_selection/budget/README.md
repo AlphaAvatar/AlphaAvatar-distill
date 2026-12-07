@@ -9,7 +9,7 @@ This experiment's money and permission records (`logs/stages/stage-1/depth_end_r
 * [`approvals/ders_select_grant.json`](approvals/ders_select_grant.json) — granted; kinds closed: ders_select; project cap $1310.0
 * [`approvals/ders_train_grant.json`](approvals/ders_train_grant.json) — granted; kinds closed: ders_train; project cap $1310.0
 
-* [`decisions.md`](decisions.md) — decision records: 5 entries, 2026-12-06 .. 2026-12-07
+* [`decisions.md`](decisions.md) — decision records: 6 entries, 2026-12-06 .. 2026-12-07
 
 ## Runs: each cost is its own closeout
 

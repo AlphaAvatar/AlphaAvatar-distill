@@ -69,8 +69,12 @@ def sha256_file(p: Path) -> str:
     return _s(p)
 
 
-def out_path(arm: str) -> Path:
-    return DC.files_of(arm)[1] / "plans" / f"training_plan_{arm}.json"
+def out_path(arm: str, design: str | Path | None = None) -> Path:
+    """The arm's committed training plan; under a registered extra design (`common.EXTRA_DESIGNS`), the plan that
+    design names (``training.plan``)."""
+    if design is None:
+        return DC.files_of(arm)[1] / "plans" / f"training_plan_{arm}.json"
+    return REPO / DC.design_of(arm, design)["training"]["plan"]
 
 
 def unit_name(arm: str, seed: int) -> str:
@@ -138,7 +142,8 @@ def reuse_problems(arm: str, init_record: Path, root: Path = REPO) -> list[str]:
         return []
     from stages.depth_end_residual_selection import reuse as RU
     d = RU.decision(Path(init_record), root)
-    return [] if d["train"] else [f"{arm}: {d['why']} (reuse.decision); no training plan, no training session"]
+    return [] if d["train"] else [f"{arm}: {d['why']} (reuse.decision); no training plan, no training session"
+                                  + (f": {d['refused'][:3]}" if d.get("refused") else "")]
 
 
 def init_problems(arm: str, rec: dict, rec_path: str, root: Path = REPO) -> list[str]:
@@ -199,15 +204,19 @@ def execution_of(arm: str) -> dict | None:
             "deviation": ent["deviation"], "evidence": ent["evidence"]}
 
 
-def derive(arm: str, init_record: Path, root: Path = REPO) -> dict:
+def derive(arm: str, init_record: Path, root: Path = REPO, design: str | Path | None = None) -> dict:
+    """The arm's training plan from its committed init record; with ``design`` (a registered extra design of the arm,
+    e.g. a later decision's second seed) under THAT design's seeds and storage, the plan naming it
+    (``training_design``: path and sha256) -- every other rule unchanged."""
     from shared.training.initialization_provenance import read as read_provenance
     from stages.single_operator_budget import common as SC
     from stages.teacher_parent_initialization.plan import differences
-    before = DC.bind_for(arm)
+    before = DC.bind_for(arm, design)
     try:
-        d = DC.design_of(arm)
+        dpath = DC.design_path(arm, design)
+        d = DC.design_of(arm, design)
         if arm not in d["arms"]:
-            raise PlanError(f"{arm!r} is not an arm of {DC.files_of(arm)[0].name}")
+            raise PlanError(f"{arm!r} is not an arm of {dpath.name}")
         src = source_plan(root)
         rel = str(Path(init_record).resolve().relative_to(Path(root).resolve()))
         rec_sha = sha256_file(root / rel)
@@ -279,7 +288,9 @@ def derive(arm: str, init_record: Path, root: Path = REPO) -> dict:
         doc = {"schema": SCHEMA, "study_id": d["study_id"], "arm": arm,
                 "derived_from": {"path": d["training"]["derived_from"]["path"],
                                  "sha256": d["training"]["derived_from"]["sha256"]},
-                "design_sha256": sha256_file(DC.files_of(arm)[0]),
+                "design_sha256": sha256_file(dpath),
+                **({"training_design": {"path": str(dpath.resolve().relative_to(REPO.resolve())),
+                                        "sha256": sha256_file(dpath)}} if design is not None else {}),
                 "init_record": {"path": rel, "sha256": rec_sha, "artifact_digest": rec["checkpoint"]["artifact_digest"],
                                 "model_safetensors_sha256": sha},
                 "seed_order": src["seed_order"], "unit_order": [unit_name(arm, s) for s in seeds],
@@ -287,6 +298,7 @@ def derive(arm: str, init_record: Path, root: Path = REPO) -> dict:
                 "durability": d["training"]["durability"], "evaluation_protocol": SC.protocol(),
                 "checkpoint_policy": src["checkpoint_policy"], "units": units, "derivation_checks": checks,
                 **({"seed_policy": policy} if policy else {}),
+                **({"seed_decision": d["training"]["seed_decision"]} if d["training"].get("seed_decision") else {}),
                 **({"engine_validation": engine_validation(d, arm)} if engine_validation(d, arm) else {}),
                 **({"execution": execution_of(arm)} if execution_of(arm) else {}),
                 "authorizes": "nothing"}
@@ -307,19 +319,21 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--arm", required=True, choices=sorted(DC.ARMS))
     ap.add_argument("--init-record", default=None)
+    ap.add_argument("--design", default=None, help="a registered extra training design of the arm "
+                                                   "(common.EXTRA_DESIGNS); its plan is the one it names")
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--write", action="store_true")
     g.add_argument("--check", action="store_true")
     a = ap.parse_args(argv)
-    out = out_path(a.arm)
+    out = out_path(a.arm, a.design)
     if a.check:
         cur = json.loads(out.read_text())
-        same = out.read_text() == render(derive(a.arm, REPO / cur["init_record"]["path"]))
+        same = out.read_text() == render(derive(a.arm, REPO / cur["init_record"]["path"], design=a.design))
         print("the training plan is the derivation's" if same else "REFUSED: the committed plan is not the derivation's")
         return 0 if same else 1
     if not a.init_record:
         ap.error("--write needs --init-record")
-    doc = derive(a.arm, Path(a.init_record))
+    doc = derive(a.arm, Path(a.init_record), design=a.design)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render(doc))
     print(f"wrote {out.relative_to(REPO)}: {[u['unit'] for u in doc['units']]}")

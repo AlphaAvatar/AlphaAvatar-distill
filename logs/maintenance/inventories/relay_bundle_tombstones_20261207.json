@@ -1,0 +1,206 @@
+{
+ "schema": "aadistill.maintenance.relay_bundle_tombstones/v1",
+ "relay": "AlphaAvatar/aadistill-artifacts",
+ "decided_by": "the maintainer's brief of 2026-11-26 (code packages kept by consumer and recoverability)",
+ "rule": ", re-derived here:\n\n* its name ends in ``_<hex>.bundle`` and that hex prefixes EXACTLY ONE commit reachable from a pushed ref\n  (``git rev-list --remotes``): the code state is on the remote and the bundle can be rebuilt\n  (``bundle_transport.build_bundle``); a bundle whose commit is not there is KEPT -- it may be that state's only copy;\n* no pod exists on the account (the live position): no setup is reading one;\n* it is not under a protected prefix (the wheelhouses are the pods' environment, never touched here).",
+ "rebuild": "bundle_transport.build_bundle at the recorded commit (or: git bundle create <out>.bundle <commit>); the commit is on the remote",
+ "written_utc": "2026-12-07T09:42:33Z",
+ "position_pods": 0,
+ "retired": [
+  {
+   "path": "transfer/aad_autoinit_1470fd19.bundle",
+   "size_bytes": 66286854,
+   "lfs_sha256": "2fa825380c76feee8cf71a564c84ba1a83601c7fe981f8a69573c0a51b4c5a84",
+   "commit": "1470fd19021ab596b6b3e7ab9d7b0e97a03ba624"
+  },
+  {
+   "path": "transfer/aad_autoinit_5ba671ac.bundle",
+   "size_bytes": 66018028,
+   "lfs_sha256": "3c549e2a0acc0de99c79853a76d316d51d40c549dca8ed195a5e3adf8f361794",
+   "commit": "5ba671ac41f012db4ed09f1bf8ff7663895e8636"
+  },
+  {
+   "path": "transfer/aad_autoinit_6e2de365.bundle",
+   "size_bytes": 65970693,
+   "lfs_sha256": "1e22734675a77aac905f0064b51b1f99d382358118f206d8d6483b680f35f7cc",
+   "commit": "6e2de36591400c487c1f8b904c022bf087ec661d"
+  },
+  {
+   "path": "transfer/aad_autoinit_71ac20b8.bundle",
+   "size_bytes": 66020010,
+   "lfs_sha256": "b96dc25d2ff6db04c47348027cd667efb195df9ce85a4ee8a877cb0bca637dcc",
+   "commit": "71ac20b882b6836cea164bf1428901f305223346"
+  },
+  {
+   "path": "transfer/aad_autoinit_7ae5b599.bundle",
+   "size_bytes": 65951798,
+   "lfs_sha256": "eba2130b4568a17c36d6fc0020c0ef654aed96dcafef29fc6223a5bc6886363e",
+   "commit": "7ae5b5992314031f6148b12ad75fd8b6956e2be6"
+  },
+  {
+   "path": "transfer/aad_autoinit_8bf71858.bundle",
+   "size_bytes": 66264870,
+   "lfs_sha256": "51d2bc648ba6fa86e3a2d26424cda2b94abd3491b09831110a54604d9b663a3f",
+   "commit": "8bf71858913cc236d3305e3fc51c4b1cb4dc93b6"
+  },
+  {
+   "path": "transfer/aad_autoinit_8d727da9.bundle",
+   "size_bytes": 66453191,
+   "lfs_sha256": "193b19ad98fcaf3980cd259423527cde046774a1807de66ec3783aac50d2fb1b",
+   "commit": "8d727da9dcfba3869e61033b4f557c885d858706"
+  },
+  {
+   "path": "transfer/aad_autoinit_af87cea9.bundle",
+   "size_bytes": 66478581,
+   "lfs_sha256": "62d04fa16dff9e5dc5672be557c2b83caebc1bbe79ec224b469d754f8c8f76d2",
+   "commit": "af87cea998745ab426c8b55918cfee47d7ec285d"
+  },
+  {
+   "path": "transfer/aad_autoinit_b134b46c.bundle",
+   "size_bytes": 65971737,
+   "lfs_sha256": "76a4faa89e481a818cb7932c96b87e0231a879885b53e990e7ec5a66fd038b11",
+   "commit": "b134b46ce5a791d9a4c9fd95e6c555d1354168ba"
+  },
+  {
+   "path": "transfer/aad_autoinit_df14330b.bundle",
+   "size_bytes": 66600664,
+   "lfs_sha256": "53e0cc6f562df0f8f6f62a3d3762790f7d1157e3e22a5337e5efc26ed7e972ee",
+   "commit": "df14330b12b4a732d6278ba976077785c4a733b5"
+  },
+  {
+   "path": "transfer/aad_autoinit_fc6f374d.bundle",
+   "size_bytes": 66352910,
+   "lfs_sha256": "a5db1319236e0f13f6c15c8a5c13e50fd9ff3ded1754d2b7391c1f4255166386",
+   "commit": "fc6f374d2bbffcef0d51fd05197e8f64bc25ac9a"
+  }
+ ],
+ "kept": [
+  {
+   "path": "transfer/aad_autoinit_51762aff.bundle",
+   "size_bytes": 25586178,
+   "lfs_sha256": "f145e6f0e81e0c9e5066275a301c06663fdf8c96baddf20c37fe86fa7d1578bb",
+   "why": "its commit is not exactly one pushed commit (0 matches): it may be the only copy of that code state"
+  },
+  {
+   "path": "transfer/aad_autoinit_778e2bcb.bundle",
+   "size_bytes": 25459999,
+   "lfs_sha256": "18323415345788904b9a84a84cc29ea6a780a08823ada8b2934f940398111ae3",
+   "why": "its commit is not exactly one pushed commit (0 matches): it may be the only copy of that code state"
+  },
+  {
+   "path": "transfer/aad_e8a_75a30746.bundle",
+   "size_bytes": 2890756,
+   "lfs_sha256": "cb3868119f6372d0ea78d3c7a9f7fbe107758e5ff51f704533c2f6ebaeec1a1a",
+   "why": "its commit is not exactly one pushed commit (0 matches): it may be the only copy of that code state"
+  },
+  {
+   "path": "transfer/repo_20260726.bundle",
+   "size_bytes": 396587,
+   "lfs_sha256": "3262519b05fc0b2c0fecfeefcee09339832b6f59c22700c64c517f6ec2e13eb3",
+   "why": "its commit is not exactly one pushed commit (0 matches): it may be the only copy of that code state"
+  },
+  {
+   "path": "transfer/repo_20260727.bundle",
+   "size_bytes": 536334,
+   "lfs_sha256": "879a9c6255fef755bff631eee970cef0b7240e5a4fea43e836c176724301a634",
+   "why": "its commit is not exactly one pushed commit (0 matches): it may be the only copy of that code state"
+  },
+  {
+   "path": "transfer/repo_20260728.bundle",
+   "size_bytes": 715680,
+   "lfs_sha256": "ea4b663a956769d993efd887b69f02b57d5bd40cb7d5c65333c123a034945a05",
+   "why": "its commit is not exactly one pushed commit (0 matches): it may be the only copy of that code state"
+  },
+  {
+   "path": "transfer/repo_20260728b.bundle",
+   "size_bytes": 775224,
+   "lfs_sha256": "6d3018c3d36982502eb3eb2cb88d65fb527cb0143981887c36b911ee1b53d57c",
+   "why": "its commit is not exactly one pushed commit (0 matches): it may be the only copy of that code state"
+  },
+  {
+   "path": "transfer/repo_20260729.bundle",
+   "size_bytes": 845984,
+   "lfs_sha256": "49b0e46a5ac6db41ef8e2b53c878564e99ce31cc1d8127c09323d563b0649e67",
+   "why": "its commit is not exactly one pushed commit (0 matches): it may be the only copy of that code state"
+  },
+  {
+   "path": "transfer/repo_20260730.bundle",
+   "size_bytes": 890902,
+   "lfs_sha256": "47e328ff5df1dfe591e5fe4720576452febc867c4dfebc26c9f597f3ec73af1a",
+   "why": "its commit is not exactly one pushed commit (0 matches): it may be the only copy of that code state"
+  },
+  {
+   "path": "transfer/repo_20260730b.bundle",
+   "size_bytes": 1075036,
+   "lfs_sha256": "700b75395633f3cc0dd8a368231ac697d7bc6483dc826435d44945a4ad752d84",
+   "why": "its commit is not exactly one pushed commit (0 matches): it may be the only copy of that code state"
+  },
+  {
+   "path": "transfer/repo_20260730c.bundle",
+   "size_bytes": 1117929,
+   "lfs_sha256": "3d4a98a80683dfbdc07e2cf9a6c9add4a400ea6c8b10fb8e008cd0e29947e0ef",
+   "why": "its commit is not exactly one pushed commit (0 matches): it may be the only copy of that code state"
+  },
+  {
+   "path": "transfer/repo_20260730d.bundle",
+   "size_bytes": 1158569,
+   "lfs_sha256": "8204747e743c0be82eef876a21bd5796d34fbba56df0e78c7d89ce64f39991a8",
+   "why": "its commit is not exactly one pushed commit (0 matches): it may be the only copy of that code state"
+  },
+  {
+   "path": "transfer/repo_20260801.bundle",
+   "size_bytes": 1302691,
+   "lfs_sha256": "95a306342a548ee85f0e018f437820a5379305e205997176ef9fcbc5062bb1ee",
+   "why": "its commit is not exactly one pushed commit (0 matches): it may be the only copy of that code state"
+  },
+  {
+   "path": "transfer/repo_e2p1_20260803.bundle",
+   "size_bytes": 1622851,
+   "lfs_sha256": "f4dfe1694a91197b41d6bb0de375bea90fb240b574a67ec59ac56433828adeb8",
+   "why": "its commit is not exactly one pushed commit (0 matches): it may be the only copy of that code state"
+  },
+  {
+   "path": "transfer/repo_e2p1b_20260803.bundle",
+   "size_bytes": 1627764,
+   "lfs_sha256": "fce528889b8492399dacf4ec23dd86e35f99bf65413c5ec10a74fac52f730a07",
+   "why": "its commit is not exactly one pushed commit (0 matches): it may be the only copy of that code state"
+  },
+  {
+   "path": "transfer/repo_e2p1c_20260803.bundle",
+   "size_bytes": 1603970,
+   "lfs_sha256": "6e5219076e30de151f3b84f1dbe291472eaffab8a62c407623ac74fa5c1b90ad",
+   "why": "its commit is not exactly one pushed commit (0 matches): it may be the only copy of that code state"
+  },
+  {
+   "path": "transfer/repo_e2p1d_20260803.bundle",
+   "size_bytes": 1630238,
+   "lfs_sha256": "36077c417ef6e26e3c6e21a843256548c19ecba8e39f6bafe967c4fe97315d2c",
+   "why": "its commit is not exactly one pushed commit (0 matches): it may be the only copy of that code state"
+  },
+  {
+   "path": "transfer/repo_e2p1e_20260803.bundle",
+   "size_bytes": 1639778,
+   "lfs_sha256": "cc603ac3cbcfd2cdb30a59423622bcda6f16cfb549b3dfd11525610a57f757a9",
+   "why": "its commit is not exactly one pushed commit (0 matches): it may be the only copy of that code state"
+  },
+  {
+   "path": "transfer/repo_e2p1f_20260803.bundle",
+   "size_bytes": 1630295,
+   "lfs_sha256": "c860e27a8fcec9ac86ac6ef9c5e368eb3bbf95823856ec788d43ac171a22454d",
+   "why": "its commit is not exactly one pushed commit (0 matches): it may be the only copy of that code state"
+  },
+  {
+   "path": "transfer/repo_e2p1g_20260803.bundle",
+   "size_bytes": 1612229,
+   "lfs_sha256": "eeb76d110b44df391f7c266141ccbee239faddc4455e2e3c516a0a812fd704a7",
+   "why": "its commit is not exactly one pushed commit (0 matches): it may be the only copy of that code state"
+  }
+ ],
+ "status": "RETIRED",
+ "lfs_objects_deleted": 11,
+ "lfs_left": [],
+ "paths_left": [],
+ "shared_oids_kept": [],
+ "freed_bytes": 728369336,
+ "finished_utc": "2026-12-07T09:42:52Z"
+}

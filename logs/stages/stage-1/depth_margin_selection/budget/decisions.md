@@ -199,3 +199,33 @@ gradient margin, real-bypass margin). Records here follow AGENTS.md 3.2 (budget 
 - Results: `results/comparisons_seed20260726.json`; report `docs/stages/stage-1/depth_margin_selection/REPORT.md`.
 - Revisit when: the maintainer reviews the report (a second seed or a follow-up on the real-margin selection needs its
   own design and grant; the inits' retention).
+
+## 2026-12-07 — The real-margin arm's second training seed: approved, granted; launch waits on relay storage
+
+- Decision (maintainer, 2026-12-07): train `depth_margin_real` once more at seed 20260801 from the SAME untrained init
+  (`init_record.json` sha256 `3086c0be…`, model `a16c81ad…`, artifact `f7bff85a…`; never the first seed's final), the
+  full 9,701 steps under D's seed-20260801 recipe and data order, both eval-set-1 modes, compared with D's same seeds
+  (D's seed-20260801 unit reused, verified, not retrained); descriptive, no third seed. Own kind
+  `dms_train_real_s20260801`: per session $33.05, every attempt $33.05, reserve $1.00 ($34.05). No top-up, cap raise
+  or closed remainder; nothing shortened to pass a check.
+- Records: design `configs/stages/stage-1/depth_margin_selection/training_design_s20260801.json` (the first seed's
+  design with only the seed, arm, plan, finals' placement and record, and the first-seed / control registrations
+  replaced; generated, checked); plan `plans/training_plan_depth_margin_real_s20260801.json` (D's seed-20260801 unit
+  with only the declared fields replaced; the first seed's plan re-derives unchanged); proposal
+  `plans/proposal_dms_train_real_s20260801.json`; grant `approvals/dms_train_real_s20260801_grant.json` (binds the plan
+  `e5d6ad47…` and the init record).
+- Price (one session, `depth_merge.proposal.train_session` + one abandoned draw): expected $17.82; the launcher's own
+  all-in bound at $1.11/h $33.0481 <= $33.05. Measured: this arm's first seed 848.2 min $15.6994; the end-residual arm
+  945.0 min $17.4906.
+- Ledger read live 2026-12-07T09:42:12Z: committed $1,275.6557, $34.3443 under the $1,310 cap, balance $84.63, no pod,
+  no volume, every other grant closed: the $34.05 fits ($0.2943 to spare). The launcher's `budget`: fundable.
+- Control: D's seed-20260801 unit VERIFIED (`results/control_depth_only_s20260801.json`): final `e4159f1f…` (DMR1's
+  registration), its completion record by sha256, recipe and protocol equal, both modes complete and bound, generation
+  files hashed. Its weights were retired 2026-12-01 (tombstone); the comparison reads evidence only.
+- Storage (`storage/seed2_storage_plan.json`): the training needs 39.99 GiB on the relay (two overlapping save points
+  + the 1 GiB margin). Live 09:19Z 38.766 GiB; 11 session bundles retired under the standing rule (0.678 GiB,
+  `logs/maintenance/inventories/relay_bundle_tombstones_20261207.json`); live 09:43Z 39.438 GiB: 0.556 GiB short (about
+  0.62 GiB with the session's own bundle). No existing decision covers more: STOPPED before any paid resource; the
+  maintainer chooses (recommended: relocate the pure-gradient init, 3.73 GiB, to the dev box).
+- Revisit when: the maintainer decides the storage handling; then launch at once.
+

@@ -1926,8 +1926,9 @@ STAGE_1 = [
         stage_id="1",
         status=("COMPLETE 2026-12-05 (round 8, $44.6419; dms_generate, dms_resample, dms_select and dms_train closed): "
                 "real margin +4.91 pp over D in thinking mode, pure gradient below D in both modes (one seed, "
-                "descriptive); both finals on the dev box, both inits on the relay; waiting for the maintainer's review "
-                "(REPORT.md section 7)"),
+                "descriptive). 2026-12-07: the real-margin arm's SECOND training seed 20260801 approved and granted "
+                "(dms_train_real_s20260801, $33.05 / $33.05 / $1.00); its launch waits on a relay-storage decision "
+                "(storage/seed2_storage_plan.json)"),
         title="Depth margin selection: KL vs signed-gradient vs real-margin greedy depth selection at 36 -> 16",
         question=("With the calibration task, the final structure and the recovery training fixed, does changing "
                   "the depth-selection metric improve the recovered student's real capability?"),
@@ -1948,6 +1949,10 @@ STAGE_1 = [
               field="authorizes", equals="nothing"),
             E("logs/stages/stage-1/depth_margin_selection/plans/proposal_formal.json",
               "the formal phase's budget, memory and storage estimate", field="authorizes", equals="nothing"),
+            E("configs/stages/stage-1/depth_margin_selection/training_design_s20260801.json",
+              "the real-margin arm's second training seed (maintainer 2026-12-07): the first seed's training design "
+              "with only the seed, plan, finals' placement and the first-seed / control registrations replaced",
+              field="schema", equals="aadistill.stage1.depth_margin_selection.training_design_seed2/v1"),
         ],
         external_material=[
             "docs/stages/stage-1/depth_margin_selection/REVIEW.md -- the preparation report for review",

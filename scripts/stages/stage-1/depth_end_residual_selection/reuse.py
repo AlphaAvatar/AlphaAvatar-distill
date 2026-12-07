@@ -13,13 +13,19 @@ Conditions (the design's ``arms``):
 Same kept blocks with an identity not proven equal is reported as such and decides nothing: the arm trains unless the
 maintainer rules otherwise. A tensor-identical init whose condition's recipe, seed or evaluation protocol differs from
 this arm's template (`protocol_problems`) is not reused either.
+
+Before any of that, the candidate itself is checked (`search_source`, review of 2026-12-07): the record must be THIS
+experiment's init record for its arm, and its search source bound -- the selection run its journal names, that run's
+committed journal by sha256 under the same search identity and objective, whose rounds removed exactly the record's
+blocks, and that run's evidence holding this init record byte for byte. A candidate that fails is refused outright:
+neither reused nor trained.
 """
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
-from stages.depth_end_residual_selection.common import ARM, REPO, design, sha256_file
+from stages.depth_end_residual_selection.common import ARM, LOGS, REPO, design, sha256_file
 
 D_DIGESTS = REPO / "configs/stages/stage-1/depth_merge/depth_init_tensor_digests.json"
 SEED = 20260726
@@ -37,6 +43,68 @@ def _rel(p: Path) -> str:
         return str(p.relative_to(REPO))
     except ValueError:
         return str(p)
+
+
+#: the run kind whose committed evidence is an end-residual init's search source
+SELECTION_RUN_PREFIX = "ders_select_"
+
+
+def _rel_to(p: Path, root: Path) -> str:
+    try:
+        return str(Path(p).resolve().relative_to(Path(root).resolve()))
+    except ValueError:
+        return str(p)
+
+
+def search_source(rec_path: Path, root: Path = REPO) -> tuple[dict | None, list[str]]:
+    """``(binding, problems)`` for the candidate init record at ``rec_path``: whether it is this experiment's own init
+    record for its arm (`inits.record_problems`) and which search produced it. The search source is the selection run
+    its ``search.journal`` names; that run's COMMITTED journal must be the recorded bytes (``journal_sha256``), of this
+    experiment's journal schema and objective, under the record's search identity, its rounds' choices exactly the
+    record's removal order and the blocks they leave exactly the checkpoint's; the run's evidence must hold this init
+    record byte for byte and its closeout be COMPLETE. ``binding`` is None whenever a problem exists."""
+    from stages.depth_end_residual_selection import inits as I
+    from stages.depth_end_residual_selection import search as SR
+    root = Path(root)
+    try:
+        rec = json.loads(Path(rec_path).read_text())
+    except (OSError, ValueError) as exc:
+        return None, [f"{_rel_to(rec_path, root)} is not a readable init record: {exc}"]
+    bad = [f"not this experiment's init record: {b}" for b in I.record_problems(ARM, rec)]
+    s = rec.get("search") or {}
+    run = next((p for p in Path(str(s.get("journal") or "")).parts if p.startswith(SELECTION_RUN_PREFIX)), None)
+    if run is None:
+        return None, bad + [f"its search names no {SELECTION_RUN_PREFIX}* run ({s.get('journal')!r})"]
+    run_dir = root / LOGS.relative_to(REPO) / "runs" / run
+    j = run_dir / "evidence" / "journals" / Path(s["journal"]).name
+    if not j.is_file():
+        return None, bad + [f"the selection run {run} has no committed journal {_rel_to(j, root)}"]
+    if sha256_file(j) != s.get("journal_sha256"):
+        bad.append(f"{_rel_to(j, root)} is not the journal the record names (sha256)")
+    doc = json.loads(j.read_text())
+    ident = doc.get("identity") or {}
+    if doc.get("schema") != SR.JOURNAL_SCHEMA or ident.get("objective") != SR.OBJECTIVE:
+        bad.append(f"{_rel_to(j, root)} is not an end-residual search journal")
+    if not s.get("identity_sha256") or ident.get("identity_sha256") != s.get("identity_sha256"):
+        bad.append("the journal's search identity is not the record's")
+    chosen = [int(r["record"]["chosen"]) for r in doc.get("rounds") or []]
+    if chosen != [int(x) for x in s.get("removal_order") or []]:
+        bad.append("the journal's rounds did not remove the record's blocks in its order")
+    n = int(design()["selection"]["n_layers"])
+    if [i for i in range(n) if i not in chosen] != [int(k) for k in (rec.get("checkpoint") or {}).get("kept") or []]:
+        bad.append("the blocks the journal's rounds leave are not the checkpoint's")
+    mine = run_dir / "evidence" / "inits" / f"init_record_{ARM}.json"
+    if not mine.is_file() or sha256_file(mine) != sha256_file(Path(rec_path)):
+        bad.append(f"the selection run {run}'s evidence does not hold this init record byte for byte")
+    comp = run_dir / "closeout" / "session_completion.json"
+    c = json.loads(comp.read_text()) if comp.is_file() else {}
+    if (c.get("status"), c.get("kind")) != ("COMPLETE", "ders_select"):
+        bad.append(f"the selection run {run} is not a COMPLETE ders_select session")
+    if bad:
+        return None, bad
+    return {"selection_run": run, "journal": _rel_to(j, root), "journal_sha256": s["journal_sha256"],
+            "search_identity_sha256": s["identity_sha256"], "objective": SR.OBJECTIVE, "removal_order": chosen,
+            "init_record_in_run": {"path": _rel_to(mine, root), "sha256": sha256_file(mine)}}, []
 
 
 def match(rec: dict) -> dict:
@@ -190,10 +258,19 @@ def decision(rec_path: Path, root: Path = REPO) -> dict:
     launch all ask this): reuse only when the init is a condition's tensor for tensor AND that condition trained and
     was evaluated under this arm's recipe, seed and evaluation protocol AND its evidence is complete and verified
     (`record`, `record_problems`); otherwise train, with a plan derived as for any new initialization. An identical
-    init under another protocol trains; it is never refused for its identity alone."""
+    init under another protocol trains; it is never refused for its identity alone.
+
+    First the candidate (`search_source`): a record that is not this experiment's own init, or whose search source
+    does not bind, is REFUSED -- ``train`` and ``reuse`` both empty, the problems under ``refused`` -- before any
+    tensor is compared."""
+    src, refused = search_source(Path(rec_path), root)
+    if refused:
+        return {"init_record": _rel(rec_path), "match": None, "reuse": None, "train": False, "refused": refused,
+                "why": "the candidate is not this experiment's init record, or its search source does not bind: "
+                       "neither reused nor trained"}
     rec = json.loads(Path(rec_path).read_text())
     m = match(rec)
-    out = {"init_record": _rel(rec_path), "match": m, "reuse": None, "train": True}
+    out = {"init_record": _rel(rec_path), "search_source": src, "match": m, "reuse": None, "train": True}
     if not m["reuse"]:
         return {**out, "why": "the init is no existing condition's, tensor for tensor: train"}
     cond = m["reuse"]
@@ -235,7 +312,11 @@ RECORD_SCHEMA = "aadistill.stage1.depth_end_residual_selection.reuse/v1"
 def record(rec_path: Path, root: Path = REPO) -> dict | None:
     """The reuse record for the end-residual init at ``rec_path`` when it is an existing condition's, tensor for
     tensor, under the same protocol and seed; None when it is not. Raises when that condition's evidence is not
-    complete. Every bound file is named with its sha256; the search journal and the init record stay this method's."""
+    complete, and when the candidate's search source does not bind (`search_source`). Every bound file is named with
+    its sha256; the search journal and the init record stay this method's."""
+    bound, refused = search_source(Path(rec_path), root)
+    if refused:
+        raise ValueError(f"the candidate init record does not bind its search source: {refused}")
     rec = json.loads(Path(rec_path).read_text())
     m = match(rec)
     if not m["reuse"]:
@@ -257,6 +338,7 @@ def record(rec_path: Path, root: Path = REPO) -> dict | None:
             "end_residual_init": {"record": _rel(rec_path), "record_sha256": sha256_file(Path(rec_path)),
                                   "model_safetensors_sha256": rec["checkpoint"]["files_sha256"]["model.safetensors"],
                                   "search_identity_sha256": (rec.get("search") or {}).get("identity_sha256")},
+            "search_source": bound,
             "source_init": reg["source_init"],
             "source": {"training_run": reg["training_run"], "unit": reg["unit"], "evidence_dir": _rel(ev)},
             "checkpoint": {"final_sha256": src["final_sha256"]},
@@ -314,6 +396,11 @@ def record_problems(doc: dict, root: Path = REPO) -> list[str]:
     if rp is None or not rp.is_file() or sha256_file(rp) != ri.get("record_sha256"):
         bad.append("the end-residual init record is not the recorded bytes")
     else:
+        src, refused = search_source(rp, root)
+        if refused:
+            bad.append(f"the end-residual init record does not bind its search source: {refused[:2]}")
+        elif doc.get("search_source") != src:
+            bad.append("the record's search source is not the one its init record binds")
         again = match(json.loads(rp.read_text()))
         if again["reuse"] != cond:
             bad.append(f"the init record matches {again['reuse']!r} tensor for tensor, not {cond}")

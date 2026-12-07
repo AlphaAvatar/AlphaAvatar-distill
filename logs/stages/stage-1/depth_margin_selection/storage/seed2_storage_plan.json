@@ -1,0 +1,91 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.seed2_storage_plan/v1",
+ "session": "dms_train_real_s20260801 (the real-margin arm, seed 20260801)",
+ "recorded_utc": "2026-12-07T09:45Z",
+ "need": {
+  "bytes": 42942885888,
+  "gib": 39.994,
+  "parts": {
+   "rotation_peak_bytes": 41869144064,
+   "two_save_points": "2 x 20,934,572,032 B (4P + 8T, fp32 weights and AdamW state)",
+   "margin_bytes": 1073741824,
+   "end_bytes": 8015407104,
+   "closeout_archive_bytes": 134217728
+  },
+  "rule": "session.training_relay_need, the launch gate's own computation: max(rotation peak, rotation end + closeout archive) + the registered 1 GiB margin; nothing shortened (the maintainer's brief forbids passing by cutting training, evaluation, rotation or time)"
+ },
+ "relay_reads": [
+  {
+   "utc": "2026-12-07T09:19:34Z",
+   "headroom_bytes": 41624272896,
+   "headroom_gib": 38.766,
+   "used_gib": 48.753,
+   "note": "unchanged since 07:14Z"
+  },
+  {
+   "utc": "2026-12-07T09:43:27Z",
+   "headroom_bytes": 42345693184,
+   "headroom_gib": 39.438,
+   "used_gib": 48.075,
+   "note": "after retiring 11 rebuildable session code bundles (728,369,336 B) under the standing bundle rule (maintainer 2026-11-26; logs/maintenance/inventories/relay_bundle_tombstones_20261207.json); no pod existed"
+  }
+ ],
+ "shortfall": {
+  "bytes": 597192704,
+  "gib": 0.556,
+  "with_the_session_bundle_gib": 0.62,
+  "note": "the launch also stages its own code bundle on the relay (about 0.06 GiB, as each recent session's); the launch gate refuses until the need fits"
+ },
+ "existing_rules_exhausted": {
+  "session_bundles": "retired: the 11 whose commit is on a pushed ref; 20 kept (0.069 GiB) whose commit is on no pushed ref",
+  "AGENTS.md 2.5 dead checkpoints": "no relay weight qualifies: every weight object left is KEEP by a maintainer decision or an open one (the DMS inits' and the residual arms' retention is owed, docs/stages/stage-1/depth_end_residual_selection/REPORT.md section 7)",
+  "可以删除有结果的历史checkpoint (2026-12-06)": "executed for the two DMR1 finals; the maintainer's 2026-12-07 brief forbids widening a protected-weight retirement on our own"
+ },
+ "candidates": {
+  "A_relocate_dms_grad_init": {
+   "object": "durable/stage1_depth_margin_selection/depth_margin_grad/init/be4e3bde706b0cff/ (model.safetensors 4,007,722,928 B + config)",
+   "what": "the pure-gradient arm's untrained init, its only copy",
+   "frees_gib": 3.73,
+   "headroom_after_gib": 43.17,
+   "spare_over_need_gib": 3.11,
+   "how": "relocate to the dev box (41.2 GiB free) by the option-A procedure: download, re-hash every file against the manifest, register, tombstone, relay removal, re-read",
+   "why_first": "the weakest arm (12.81% / 12.63%), its final already retired 2026-12-06; the init only serves a possible rerun and stays on the dev box"
+  },
+  "B_relocate_drs_init": {
+   "object": "durable/stage1_depth_residual_selection/depth_residual/init/04f3889592f677b8/",
+   "frees_gib": 3.73,
+   "headroom_after_gib": 43.17,
+   "how": "as A"
+  },
+  "C_relocate_a_final": {
+   "objects": [
+    "durable/stage1_depth_residual_selection/depth_residual/depth_residual-s20260726/final/e57977624dc002f6/ (8,015,427,400 B)",
+    "durable/stage1_depth_end_residual_selection/depth_end_residual/depth_end_residual-s20260726/final/2c207a3a7390b779/ (8,015,427,400 B)"
+   ],
+   "frees_gib": 7.46,
+   "how": "as A; the end-residual objects were kept on the relay by the 2026-12-06 approval"
+  },
+  "D_delete_unclassified_data": {
+   "object": "stage3_recovery_corpus_v2/candidates.jsonl (897,625,556 B)",
+   "frees_gib": 0.84,
+   "spare_over_need_gib": 0.22,
+   "how": "a consumer audit, tombstone, permanent deletion: data, not a checkpoint; leaves about 0.2 GiB of slack, below one save-point timing hiccup"
+  },
+  "E_buy_storage": {
+   "how": "a larger relay quota (a purchase)"
+  }
+ },
+ "recommendation": "A: relocate the pure-gradient init to the dev box -- frees 3.73 GiB, keeps its bytes, leaves about 3.1 GiB above the registered need",
+ "kept_whatever_is_chosen": [
+  "the real-margin untrained init on the relay (the session stages it from there)",
+  "the real-margin first seed's final on the dev box (storage/finals_depth_margin_real.json)",
+  "the second seed's final, on the relay once trained"
+ ],
+ "dev_box": {
+  "free_gib": 41.21,
+  "session_evidence_bound_gib": 1.5,
+  "after_relocating_A_gib": 37.48
+ },
+ "status": "BLOCKED before any paid resource: the maintainer decides the protected-object handling or a purchase (brief 2026-12-07)",
+ "authorizes": "nothing"
+}

@@ -20,7 +20,7 @@ from pathlib import Path
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from stages.depth_margin_selection.common import ARMS, DMSError, REPO, design, rel, sha256_file  # noqa: E402
+from stages.depth_margin_selection.common import ARM_REAL, ARMS, LOGS, DMSError, REPO, design, rel, sha256_file  # noqa: E402
 
 SOURCE = REPO / "configs/stages/stage-1/depth_merge/split_design.json"
 OUT = REPO / "configs/stages/stage-1/depth_margin_selection/training_design.json"
@@ -101,12 +101,130 @@ def render() -> str:
     return json.dumps(doc(), indent=1) + "\n"
 
 
+# ---- the real-margin arm's second training seed (maintainer 2026-12-07) ------------------------------------------
+
+SEED2 = 20260801
+SEED2_ARM = ARM_REAL
+SEED2_KIND = "dms_train_real_s20260801"
+SEED2_OUT = REPO / "configs/stages/stage-1/depth_margin_selection/training_design_s20260801.json"
+SEED2_PLAN = "logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_real_s20260801.json"
+SEED2_FINALS = "logs/stages/stage-1/depth_margin_selection/storage/finals_depth_margin_real_s20260801.json"
+#: the first seed's completed session of the arm, and D's two-seed session (its seed-20260801 unit is the control)
+FIRST_SEED_RUN = "dms_train_20261204_214016"
+D_SESSION = "sob1_train_depth_only_20261122_223829"
+DMR1_DESIGN = REPO / "configs/stages/stage-1/depth_merge/design.json"
+SEED2_DECISION = (
+    "Maintainer 2026-12-07: 完成真实 margin 组 depth_margin_real 的第二个训练种子 20260801，包括完整恢复训练、两种模式评估、"
+    "同种子对照比较和收尾。复用已冻结的选层结果和未训练初始化（init_record.json，model.safetensors a16c81ad…，artifact "
+    "f7bff85a…），核验身份后直接使用，不重新构造偏好数据、不重新选层、不重新构建初始化；第二种子必须从这份未训练初始化开始，不能"
+    "从种子 20260726 的 final 接着训练。完整 9,701 步，沿用原 Teacher、训练数据、packing、上下文、batch、损失、优化器、调度和"
+    "可训练参数范围，使用与 D 的 20260801 对应的恢复配方和随机顺序规则；DMS 偏好对只用于 Stage 1 选层，不加入训练数据，也不新增 "
+    "margin loss。L40S；完整完成 eval-set-1 思考和非思考两种模式。D 的 20260801 已完成，直接复用其同种子对照，不重训、不重复评测。"
+    "描述性分析，不设自动胜出或晋级门槛，不自动增加第三个种子。预算：单次硬上限 $33.05，全部尝试累计 $33.05，收尾预留 $1.00。"
+    "新 final 放在 relay；保留未训练初始化、第一种子 final 和第二种子 final。")
+
+
+def seed2_doc() -> dict:
+    """The second seed's training design: the first seed's (OUT, unchanged -- its committed plans bind it) with ONLY
+    the seed, the one arm, the plan it names, the finals' placement and record, and the registrations of the first
+    seed and of D's same-seed control replaced. Every recipe field stays the first design's; the plan derivation
+    compares each unit with SOB1's depth unit of the same seed (D's own seed-20260801 unit)."""
+    from stages.teacher_parent_initialization.relay import sha256_file as _sha
+    base = json.loads(OUT.read_text())
+    out = copy.deepcopy(base)
+    out["schema"] = "aadistill.stage1.depth_margin_selection.training_design_seed2/v1"
+    out["status"] = ("APPROVED 2026-12-07 (maintainer): the real-margin arm's second training seed 20260801 from the same "
+                     "untrained initialization, one session (kind " + SEED2_KIND + ")")
+    out["derived_from"] = {
+        "path": rel(OUT), "sha256": _sha(OUT),
+        "rule": "the first seed's training design, unchanged as its plans bind it, with ONLY schema, status, "
+                "derived_from, arms, training.seeds / unit_order / plan / plans / seed_decision, "
+                "storage.phase_2_finals / finals_record, first_seed, control, analysis and authorizes replaced"}
+    arm = copy.deepcopy(base["arms"][SEED2_ARM])
+    arm["seeds"] = [SEED2]
+    out["arms"] = {SEED2_ARM: arm}
+    tr = out["training"]
+    tr["seeds"] = [SEED2]
+    tr["unit_order"] = {"arms": [SEED2_ARM], "seeds": [SEED2]}
+    tr["plan"] = SEED2_PLAN
+    tr["plans"] = (f"{SEED2_PLAN} (depth_merge/plan.py --arm {SEED2_ARM} --design {rel(SEED2_OUT)} --init-record "
+                   "logs/stages/stage-1/depth_margin_selection/inits/depth_margin_real/init_record.json)")
+    tr["seed_decision"] = {
+        "decision": SEED2_DECISION, "seed": SEED2, "arm": SEED2_ARM, "kind": SEED2_KIND,
+        "init": "the arm's committed untrained init record (the same bytes as the first seed's); never the first "
+                "seed's trained final",
+        "recipe": "SOB1's depth unit of seed 20260801 -- D's own unit of that seed -- with only training.changed_fields "
+                  "replaced (depth_merge/plan.py compares every other field): the data order follows the seed as D's",
+        "preference_pairs": "the DMS preference pairs were read by the Stage-1 selection only; nothing of them enters "
+                            "the training data or the loss",
+        "no_rule": "descriptive: no winner, promotion threshold or third seed"}
+    st = out["storage"]
+    st["phase_2_finals"] = {"placement": {SEED2_ARM: "relay"},
+                            "_placement": "maintainer 2026-12-07: the second seed's final stays on the relay; the "
+                                          "untrained init (relay) and the first seed's final (dev box, "
+                                          "storage/finals_depth_margin_real.json) are kept"}
+    st["finals_record"] = SEED2_FINALS
+    first_ev = LOGS / "runs" / FIRST_SEED_RUN / "evidence" / f"{SEED2_ARM}-s20260726"
+    first_plan = LOGS / "plans" / f"training_plan_{SEED2_ARM}.json"
+    out["first_seed"] = {
+        "unit": f"{SEED2_ARM}-s20260726", "run": FIRST_SEED_RUN, "evidence_dir": rel(first_ev),
+        "plan": {"path": rel(first_plan), "sha256": _sha(first_plan)},
+        "final_sha256": json.loads((first_ev / "final.json").read_text())["files_sha256"]["model.safetensors"],
+        "finals_record": "logs/stages/stage-1/depth_margin_selection/storage/finals_depth_margin_real.json",
+        "secured_evidence": f"~/aad-artifacts/stage1_depth_margin_selection/{FIRST_SEED_RUN}/store/out",
+        "unchanged": "its design, plan, session, evidence and results stay exactly as recorded"}
+    base_d = json.loads(DMR1_DESIGN.read_text())["baseline"]
+    cs = base_d["control_sessions"]
+    d_unit = f"depth_only-s{SEED2}"
+    out["control"] = {
+        "arm": "depth_only", "unit": d_unit, "seed": SEED2, "session": cs["run_id"],
+        "completion": cs["completion"], "final_sha256": cs["finals_sha256"][d_unit],
+        "training_plan": base_d["training_plan"],
+        "evidence_dir": f"logs/stages/stage-1/single_operator_budget/runs/{cs['run_id']}/evidence/{d_unit}",
+        "secured_evidence": f"~/aad-artifacts/stage1_single_operator_budget/{cs['run_id']}/store/out",
+        "registered_by": f"{rel(DMR1_DESIGN)} :: baseline.control_sessions (finals_sha256, completion)",
+        "weights": "its model.safetensors was retired from the dev box 2026-12-01 (tombstone "
+                   "devbox_20261201_sob1_depth_only_s20260801_final); its final's identity records and both modes' "
+                   "sealed sets stay, and the comparison reads evidence only (AGENTS.md P8.4)",
+        "reuse": "never retrained or re-evaluated: its final, recipe, protocol, completion and generations are verified "
+                 "(seed2_analysis.control_check) and read as they are"}
+    out["analysis"] = {
+        "module": "depth_margin_selection/seed2_analysis.py",
+        "comparisons": {"seed_20260726": ["depth_margin_real-s20260726", "depth_only-s20260726"],
+                        "seed_20260801": ["depth_margin_real-s20260801", "depth_only-s20260801"],
+                        "two_seeds": "R - D over both seeds, each item's two seeds kept together",
+                        "seed_to_seed": "R s20260801 - R s20260726 and D s20260801 - D s20260726 (training "
+                                        "randomness seen through one more seed; descriptive)"},
+        "statistic": "the static fluid formal core (570 items, 558 independence groups), both modes: per seed the "
+                     "paired per-item difference with its percentile 95% group-bootstrap interval "
+                     "(single_operator_budget.analysis._paired); over both seeds the pooled group differences and their "
+                     "group bootstrap (single_operator_budget.analysis.pair_comparison, test=False): an item's two "
+                     "seeds stay paired and resample together, never counted as independent items",
+        "multiplicity": "no correction; every interval is descriptive",
+        "no_rule": "no test, winner, promotion threshold or third seed"}
+    out["authorizes"] = f"nothing: the {SEED2_KIND} grant funds the one session"
+    return out
+
+
+def render_seed2() -> str:
+    return json.dumps(seed2_doc(), indent=1) + "\n"
+
+
 def main(argv=None) -> int:
     cmd = (argv or sys.argv[1:] or ["check"])[0]
     if cmd == "write":
         OUT.write_text(render())
         print(f"wrote {rel(OUT)}")
         return 0
+    if cmd == "write-seed2":
+        SEED2_OUT.write_text(render_seed2())
+        print(f"wrote {rel(SEED2_OUT)}")
+        return 0
+    if cmd == "check-seed2":
+        same = SEED2_OUT.is_file() and SEED2_OUT.read_text() == render_seed2()
+        print("the seed-2 training design is the generated one" if same else
+              "REFUSED: the seed-2 training design is not generated")
+        return 0 if same else 1
     same = OUT.is_file() and OUT.read_text() == render()
     print("the training design is the generated one" if same else "REFUSED: the training design is not generated")
     return 0 if same else 1

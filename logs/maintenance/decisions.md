@@ -1026,3 +1026,18 @@ these. `$0`, no pod, no GPU.
   tombstoned before its permanent deletion (`retire_artifact.py --relay-object`), the relay re-read live afterwards.
 - Risks: the two finals can no longer be re-evaluated or trained further; a new measurement means retraining (one paid
   L40S session each).
+
+
+## 2026-12-07 (UTC) — Relay: eleven session code bundles retired (standing bundle rule)
+
+- Context: depth_margin_selection's second-seed training (`dms_train_real_s20260801`) needs 39.99 GiB on the relay;
+  the live read 09:19Z found 38.766 GiB.
+- Rule: the maintainer's 2026-11-26 brief (code packages kept by their real consumers and recoverability), executed by
+  `scripts/maintenance/consolidation/retire_relay_bundles.py --execute`: a session bundle whose commit is on a pushed
+  ref is rebuildable transport with no consumer once its session ended; none is read while no pod exists (none did).
+- Done: 11 bundles (728,369,336 B) tombstoned in `logs/maintenance/inventories/relay_bundle_tombstones_20261207.json`,
+  then permanently deleted by `file_oid`; 20 kept (0.069 GiB) whose commit is on no pushed ref. Live 09:43Z: 39.438
+  GiB headroom.
+- Not done: no weight, data or evidence object; the remaining 0.556 GiB gap waits for the maintainer
+  (`logs/stages/stage-1/depth_margin_selection/storage/seed2_storage_plan.json`).
+

@@ -52,8 +52,10 @@ class DriverError(RuntimeError):
     pass
 
 
-def launcher_of(arm: str):
-    """The variant's launch module (its STUDY, Authorization and training kind of ``arm``)."""
+def launcher_of(arm: str, kind: str | None = None):
+    """The variant's launch module (its STUDY, Authorization) and the training kind of ``arm``: ``kind`` -- the one
+    the session's authorization names -- refused unless it is a training kind of that variant training ``arm``;
+    without it, the first such kind (an arm one kind trains)."""
     if DC.is_recurrent(arm):
         from stages.depth_recurrence import launch as L
     elif DC.is_margin_selection(arm):
@@ -64,7 +66,11 @@ def launcher_of(arm: str):
         from stages.depth_end_residual_selection import launch as L
     else:
         from stages.depth_merge import launch as L
-    kind = next(k for k, arms in L.VARIANT.train_kinds.items() if arm in arms)
+    kinds = [k for k, arms in L.VARIANT.train_kinds.items() if arm in arms]
+    if kind is None:
+        return L, kinds[0]
+    if kind not in kinds:
+        raise DriverError(f"the authorization names kind {kind!r}, not one of the kinds training {arm} ({kinds})")
     return L, kind
 
 
@@ -175,14 +181,20 @@ def main(argv=None) -> int:
         plan_path = Path(a.plan) if Path(a.plan).is_absolute() else REPO / a.plan
         plan = TD.read_json(plan_path)
         arm = plan["arm"]
-        DC.bind_for(arm)                         #: SOB1's chain reads THIS arm's design and plans from here on
+        DC.bind_plan(plan)                       #: SOB1's chain reads the design THIS plan was derived under
         if DC.is_recurrent(arm):
             #: every runner process the evaluation starts reads the recurrent model through the plugin; a stock Qwen3
             #: arm's runners keep SOB1's environment exactly (no plugin imported into vLLM's processes)
             os.environ["PYTHONPATH"] = vllm_plugin_pythonpath(REPO, os.environ.get("PYTHONPATH"))
         record["vllm_plugin_on_pythonpath"] = DC.is_recurrent(arm)
-        L, kind = launcher_of(arm)
+        L, _ = launcher_of(arm)
         auth = L.Authorization.load(a.authorization)
+        #: the kind is the authorization's own (a later seed's kind trains the same arm), never a default
+        L, kind = launcher_of(arm, (getattr(auth, "stage_conditions", None) or {}).get("kind"))
+        want, got = L.VARIANT.kind_designs.get(kind), (plan.get("training_design") or {}).get("path")
+        if want != got:
+            own = "the arm's own design"
+            raise DriverError(f"{kind} trains under {want or own}, the plan loaded names {got or own}")
         record["authorization"] = SE.require_on_pod(auth, L.STUDY, SE.identity_hash(L.STUDY, REPO), str(REPO),
                                                     kind=kind).get("authorization_id")
         if a.resume:

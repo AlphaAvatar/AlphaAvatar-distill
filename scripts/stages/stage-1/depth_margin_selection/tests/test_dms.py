@@ -1045,9 +1045,11 @@ def test_adopting_an_init_record_refuses_an_incomplete_one(tmp_path):
     (tmp_path / "inits").mkdir()
     (tmp_path / "inits" / f"init_record_{ARMS[0]}.json").write_text(json.dumps(
         {"schema": I.SCHEMA, "status": "ON_RELAY", "arm": ARMS[0], "checkpoint": {"kept": list(range(16))}}))
+    dest = DPL.init_record_path(ARMS[0])
+    before = dest.read_bytes() if dest.is_file() else None      #: committed since the selection (2026-12-04)
     with pytest.raises(DMSError, match="not adoptable"):
         DPL.adopt(ARMS[0], tmp_path)
-    assert not DPL.init_record_path(ARMS[0]).exists()
+    assert (dest.read_bytes() if dest.is_file() else None) == before   #: a refused adoption writes nothing
 
 
 def test_d_is_the_registered_control():

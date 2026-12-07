@@ -16,7 +16,14 @@
    "per_session_hard_cap_usd": 7.99,
    "closed": {
     "status": "CLOSED",
-    "utc": "2026-12-06T15:30:00Z",
+    "utc": "2026-12-06T15:16:39Z",
+    "utc_correction": {
+     "recorded_until_2026_12_07": "2026-12-06T15:30:00Z",
+     "corrected_utc": "2026-12-07",
+     "why": "the closure time first recorded was typed, not read. The closure was committed in f32a693d at 2026-12-06T15:16:39Z (its commit time; the closed block was written in the same step), before ders_train's grant (9d399a99, 15:19:07Z), its authorization (granted_utc 15:20:02Z) and its session ders_train_20261206_151957 (created 15:19:57Z): the order the approval required held. Nothing reads this time; spend, remainder and the void are unchanged",
+     "basis": "git show -s --format=%cI f32a693d; runs/ders_train_20261206_151957/governance/authorization.json :: granted_utc",
+     "found_by": "the maintainer's review of the end-residual report (2026-12-07)"
+    },
     "by": "the maintainer's 2026-12-06 approval (ders_select $7.99 per session / $11.99 / $1.00, grants in sequence): its scope, the end-residual selection producing the arm's init, reached its terminal state; recorded by the agent",
     "record": "ders_select_20261206_120129 COMPLETE in one attempt: the end-residual 36 -> 16 search journaled (20 rounds), the init sealed and on the relay (inits/depth_end_residual/init_record.json), not a reuse (plans/reuse_check.json)",
     "spent_usd": 3.5639,

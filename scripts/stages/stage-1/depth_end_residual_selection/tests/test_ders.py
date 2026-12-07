@@ -524,6 +524,18 @@ def test_reuse_needs_a_tensor_identical_init_and_the_same_protocol():
         assert any(word in p for p in RU.protocol_differences("depth_residual", t, mine, ep)), word
 
 
+BOUND_SOURCE = {"selection_run": "ders_select_test", "journal": "j.json", "journal_sha256": "0" * 64,
+                "search_identity_sha256": "own", "objective": "end_residual_abs", "removal_order": [],
+                "init_record_in_run": {"path": "r.json", "sha256": "1" * 64}}
+
+
+def _bind_any_candidate(monkeypatch):
+    """The tests of the tensor match and the reuse record use synthetic candidates: their search source is taken as
+    bound (`search_source` itself is tested on the committed records below)."""
+    from stages.depth_end_residual_selection import reuse as RU
+    monkeypatch.setattr(RU, "search_source", lambda rec_path, root=REPO: (dict(BOUND_SOURCE), []))
+
+
 def _d_identical_record(tmp_path):
     from stages.depth_end_residual_selection import reuse as RU
     d = json.loads((REPO / "configs/stages/stage-1/depth_end_residual_selection/design.json").read_text())
@@ -535,9 +547,11 @@ def _d_identical_record(tmp_path):
     return p
 
 
-def test_a_reuse_record_binds_the_source_and_keeps_this_method_s_identity(tmp_path):
+def test_a_reuse_record_binds_the_source_and_keeps_this_method_s_identity(tmp_path, monkeypatch):
     from stages.depth_end_residual_selection import reuse as RU
+    _bind_any_candidate(monkeypatch)
     doc = RU.record(_d_identical_record(tmp_path))
+    assert doc["search_source"] == BOUND_SOURCE
     assert doc["reuses"] == "D" and doc["statement"].startswith("F reuses D") and doc["seed"] == 20260726
     assert doc["checkpoint"]["final_sha256"].startswith("5635c33e") and doc["protocol_problems"] == []
     assert doc["end_residual_init"]["search_identity_sha256"] == "own"
@@ -545,10 +559,11 @@ def test_a_reuse_record_binds_the_source_and_keeps_this_method_s_identity(tmp_pa
     assert RU.record_problems(doc) == []
 
 
-def test_a_reuse_record_that_is_empty_incomplete_renamed_or_rebound_is_refused(tmp_path):
+def test_a_reuse_record_that_is_empty_incomplete_renamed_or_rebound_is_refused(tmp_path, monkeypatch):
     """Nothing in a reuse record is trusted: the evidence must be complete and the condition's own, the final, plan
     and source init its registered ones, the init match and protocol re-checked."""
     from stages.depth_end_residual_selection import reuse as RU
+    _bind_any_candidate(monkeypatch)
     doc = RU.record(_d_identical_record(tmp_path))
 
     def bad(edit):
@@ -568,6 +583,7 @@ def test_a_reuse_record_that_is_empty_incomplete_renamed_or_rebound_is_refused(t
         "plan", "logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_real.json")))
     assert any("source init" in p for p in bad(lambda x: x["source_init"].__setitem__("model_safetensors_sha256", "1")))
     assert any("seed" in p for p in bad(lambda x: x.__setitem__("seed", 1)))
+    assert any("search source" in p for p in bad(lambda x: x.__setitem__("search_source", {})))
     #: the init record behind the record no longer matches D, tensor for tensor
     rp = Path(doc["end_residual_init"]["record"])
     rec = json.loads(rp.read_text())
@@ -584,6 +600,7 @@ def test_a_reused_condition_with_incomplete_evidence_is_refused(tmp_path, monkey
         r = real(cond, root)
         return {**r, "evidence_dir": tmp_path / "nowhere"}
     monkeypatch.setattr(RU, "registered", without_final)
+    _bind_any_candidate(monkeypatch)
     assert any("missing" in p for p in RU.evidence_problems("D"))
     d = RU.decision(_d_identical_record(tmp_path))
     assert d["train"] and d["reuse"] is None and "not complete" in d["why"]
@@ -616,6 +633,7 @@ def test_one_reuse_decision_for_the_plan_derivation_and_every_session_entry(tmp_
     from stages.depth_merge import plan as PL
     p = _complete_like_d_record(tmp_path)
     rec = json.loads(p.read_text())
+    _bind_any_candidate(monkeypatch)
     d = RU.decision(p)
     assert d["reuse"] == "D" and not d["train"]
     assert any("reuse" in b for b in PL.init_problems("depth_end_residual", rec, str(p), REPO))
@@ -627,6 +645,7 @@ def test_one_reuse_decision_for_the_plan_derivation_and_every_session_entry(tmp_
     assert PL.init_problems("depth_end_residual", rec, str(p), REPO) == []
     #: the session entry: kind_conditions raises for a full reuse, whatever wrapper calls it
     monkeypatch.undo()
+    _bind_any_candidate(monkeypatch)
     from shared import study_engineering as SE
     from stages.depth_end_residual_selection import launch as L
     from stages.depth_merge import session as S
@@ -641,6 +660,67 @@ def test_one_reuse_decision_for_the_plan_derivation_and_every_session_entry(tmp_
                         ([] if RU.decision(Path(rec_path))["train"] else ["reuse D"]))
     with pytest.raises(SE.AuthorizationError, match="reuse"):
         S.kind_conditions(L.VARIANT, "ders_train", tmp_path, "depth_end_residual")
+
+
+def test_the_reuse_entry_binds_the_candidate_to_this_experiment_s_search_first(tmp_path):
+    """Review 2026-12-07: the candidate must be this experiment's own init record, bound to the selection run, journal
+    and search identity that produced it, before any tensor is compared; another experiment's record, or this one's
+    with any link of the binding broken, is refused -- neither reused nor trained."""
+    import shutil
+    from stages.depth_end_residual_selection import reuse as RU
+    from stages.depth_merge import plan as PL
+    own = REPO / "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json"
+    src, bad = RU.search_source(own)
+    assert bad == [] and src["selection_run"] == "ders_select_20261206_120129"
+    assert src["removal_order"] == json.loads(own.read_text())["search"]["removal_order"]
+    d = RU.decision(own)
+    assert d["train"] and d["search_source"] == src and "refused" not in d
+    for other in ("logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
+                  "logs/stages/stage-1/depth_margin_selection/inits/depth_margin_real/init_record.json"):
+        d = RU.decision(REPO / other)
+        assert not d["train"] and d["reuse"] is None and any("not this experiment's" in b for b in d["refused"])
+        assert PL.reuse_problems("depth_end_residual", REPO / other)
+    #: this experiment's record, each link of its search source broken in a copy of the tree
+    run = "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129"
+    for f in ("evidence/journals/journal_end_residual.json", "evidence/inits/init_record_depth_end_residual.json",
+              "closeout/session_completion.json"):
+        (tmp_path / run / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(REPO / run / f, tmp_path / run / f)
+    rec = json.loads(own.read_text())
+    cand = tmp_path / "candidate.json"
+    cand.write_bytes(own.read_bytes())
+    assert RU.search_source(cand, tmp_path)[1] == []
+
+    def broken(edit_rec=None, edit_tree=None):
+        cand.write_bytes(own.read_bytes())
+        for f in ("evidence/journals/journal_end_residual.json", "evidence/inits/init_record_depth_end_residual.json"):
+            shutil.copy(REPO / run / f, tmp_path / run / f)
+        if edit_rec:
+            r = json.loads(own.read_text())
+            edit_rec(r)
+            cand.write_text(json.dumps(r))
+        if edit_tree:
+            edit_tree(tmp_path / run)
+        return RU.search_source(cand, tmp_path)
+    b, bad = broken(edit_rec=lambda r: r["search"].__setitem__("journal_sha256", "0" * 64))
+    assert b is None and any("journal the record names" in x for x in bad)
+    _, bad = broken(edit_rec=lambda r: r["search"].__setitem__("identity_sha256", "1" * 64))
+    assert any("search identity" in x for x in bad)
+    _, bad = broken(edit_rec=lambda r: r["search"]["removal_order"].reverse())
+    assert any("removal order" in x or "its order" in x for x in bad)
+    _, bad = broken(edit_rec=lambda r: r["search"].__setitem__("journal", "artifacts/audit/x/journal_end_residual.json"))
+    assert any("no ders_select_" in x for x in bad)
+
+    def other_journal(d):
+        j = d / "evidence/journals/journal_end_residual.json"
+        doc = json.loads(j.read_text())
+        doc["rounds"] = doc["rounds"][:-1]
+        j.write_text(json.dumps(doc))
+    _, bad = broken(edit_tree=other_journal)
+    assert any("journal the record names" in x for x in bad)
+    _, bad = broken(edit_tree=lambda d: (d / "evidence/inits/init_record_depth_end_residual.json").write_text("{}"))
+    assert any("byte for byte" in x for x in bad)
+    assert rec["search"]["kept"] == rec["checkpoint"]["kept"]
 
 
 def test_a_non_finite_diagnostic_is_null_and_never_touches_the_score():
@@ -832,6 +912,16 @@ def test_the_earlier_experiments_designs_identities_and_records_are_unchanged():
         pytest.skip("no git history to compare against")
     drs = [f"scripts/stages/stage-1/depth_residual_selection/{f.name}"
            for f in (REPO / "scripts/stages/stage-1/depth_residual_selection").glob("*.py")]
+    #: depth_margin_selection's real-margin arm got a maintainer-approved second training seed on 2026-12-07: its new
+    #: design, plan, proposal, grant, runs and results, the seed-2 kind in its launcher and pricing, the seed-2 design's
+    #: generator and its analysis and test are that decision's (tests/test_seed2.py); everything of the first seed
+    #: stays byte-identical
+    seed2 = [":(exclude)configs/stages/stage-1/depth_margin_selection/training_design_s20260801.json",
+             ":(exclude)logs/stages/stage-1/depth_margin_selection/plans/*_s20260801.json",
+             ":(exclude)logs/stages/stage-1/depth_margin_selection/runs/dms_train_real_s20260801_*",
+             *(f":(exclude)scripts/stages/stage-1/depth_margin_selection/{f}" for f in
+               ("launch.py", "proposal.py", "training_design.py", "seed2_analysis.py", "tests/test_seed2.py",
+                "tests/test_dms.py"))]
     for p in ("configs/stages/stage-1/depth_residual_selection", *drs,
               "logs/stages/stage-1/depth_residual_selection/inits", "logs/stages/stage-1/depth_residual_selection/plans",
               "logs/stages/stage-1/depth_residual_selection/runs", "logs/stages/stage-1/depth_residual_selection/results",
@@ -839,7 +929,7 @@ def test_the_earlier_experiments_designs_identities_and_records_are_unchanged():
               "logs/stages/stage-1/depth_margin_selection/inits", "logs/stages/stage-1/depth_margin_selection/plans",
               "logs/stages/stage-1/depth_margin_selection/runs", "src/aadistill/initialization/statistics/window_residual.py",
               "docs/stages/stage-1/depth_residual_selection"):
-        assert _git("diff", "--quiet", BASE, "--", p).returncode == 0, f"{p} changed"
+        assert _git("diff", "--quiet", BASE, "--", p, *seed2).returncode == 0, f"{p} changed"
     from stages.depth_merge import plan as PL
     for arm, logs in (("depth_residual", "depth_residual_selection"), ("depth_margin_grad", "depth_margin_selection"),
                       ("depth_margin_real", "depth_margin_selection")):

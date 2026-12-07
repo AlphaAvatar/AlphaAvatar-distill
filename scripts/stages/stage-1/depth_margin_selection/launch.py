@@ -19,7 +19,11 @@ volume), each funded by its own grant (``logs/stages/stage-1/depth_margin_select
   with their handoff (``relay_need_bytes``: the two inits and the margin).
 * ``dms_train``: DMR1's training chain for one arm (``--arm depth_margin_grad|depth_margin_real``) exactly as SOB1's
   depth unit, its plan derived from the arm's committed init record (`depth_merge.plan`); the session's relay gate
-  asks for the remaining rotation (`depth_merge.session.training_relay_need`).
+  asks for the remaining rotation (`depth_merge.session.training_relay_need`). CLOSED 2026-12-05.
+* ``dms_train_real_s20260801`` (maintainer 2026-12-07): the real-margin arm's SECOND training seed, 20260801, from the
+  same untrained init, on the same chain under its own registered design (``training_design_s20260801.json``,
+  `depth_merge.common.EXTRA_DESIGNS`): its plan, seeds, finals' placement (relay) and finals record are that design's;
+  the first seed's design, plan and records are untouched. Its own grant.
 
 Dollar amounts live in the proposals and grants, never here. ``issue`` and ``launch`` are authorization actions: a
 preparation round runs ``budget`` only.
@@ -41,13 +45,16 @@ from stages.depth_merge import session as S  # noqa: E402
 DESIGN = "configs/stages/stage-1/depth_margin_selection/design.json"
 TRAINING_DESIGN = "configs/stages/stage-1/depth_margin_selection/training_design.json"
 GEN, SEL, TRAIN = "dms_generate", "dms_select", "dms_train"
+#: the real-margin arm's second training seed (maintainer 2026-12-07): a kind of its own, under its own design
+TRAIN_S2 = "dms_train_real_s20260801"
+SEED2_DESIGN = "configs/stages/stage-1/depth_margin_selection/training_design_s20260801.json"
 #: round 3 of generation (positive resamples only), a kind of its own: dms_generate is CLOSED and its remainder void
 RES = "dms_resample"
 RES_MANIFEST = "data/stages/stage-1/depth_margin_selection/pairs_v5/requests_manifest.json"
 SCRIPTS = tuple(f"scripts/stages/stage-1/depth_margin_selection/{n}" for n in (
     "__init__.py", "common.py", "pairs.py", "verdicts.py", "generation.py", "gen_driver.py", "freeze.py",
     "contract.py", "rows.py", "search.py", "teacher.py", "inits.py", "driver.py", "training_design.py", "plan.py",
-    "analysis.py", "launch.py")) + ("scripts/stages/stage-2/teacher_modes/full_search.py",
+    "analysis.py", "seed2_analysis.py", "launch.py")) + ("scripts/stages/stage-2/teacher_modes/full_search.py",
                                     "scripts/stages/stage-2/teacher_modes/tool_episodes.py",
                                     "scripts/stages/stage-2/reasoning_data/generation_adapter.py",
                                     "scripts/shared/pod/teacher_cache.py")
@@ -131,7 +138,8 @@ VARIANT = S.Variant(
     key="DMS", plan_id="stage1.depth_margin_selection", logs=Path("logs/stages/stage-1/depth_margin_selection"),
     session_kind="stage1_depth_margin_selection",
     build_kinds={GEN: "depth_margin_generation", SEL: "depth_margin_selection", RES: "depth_margin_resample"},
-    train_kinds={TRAIN: ("depth_margin_grad", "depth_margin_real")},
+    train_kinds={TRAIN: ("depth_margin_grad", "depth_margin_real"), TRAIN_S2: ("depth_margin_real",)},
+    kind_designs={TRAIN_S2: SEED2_DESIGN}, kind_files={TRAIN_S2: (SEED2_DESIGN,)},
     identity_files=(DESIGN, TRAINING_DESIGN), artifact_spec="configs/stages/stage-1/depth_margin_selection/artifacts.json",
     label="DMS", grant_prefix="", scripts=SCRIPTS,
     custom={

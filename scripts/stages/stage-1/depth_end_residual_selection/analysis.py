@@ -100,8 +100,10 @@ def _sha(p: Path) -> str:
     return sha256_file(p)
 
 
-def condition_check(c: str, out: Path, arm: str, seed: int, want_final: str, evidence_dir: Path) -> dict:
-    """Whether the directory ``out`` the analysis reads for condition ``c`` IS that condition's registered result:
+def condition_check(c: str, out: Path, arm: str, seed: int, want_final: str, evidence_dir: Path,
+                    design: str | Path | None = None) -> dict:
+    """Whether the directory ``out`` the analysis reads for condition ``c`` IS that condition's registered result
+    (``design``: a registered extra training design the unit was trained under, `depth_merge.common.EXTRA_DESIGNS`):
     the unit's final complete and the registered one (``want_final``), both modes' sets complete and generated from it
     (their binding), and the committed evidence files byte-identical to the ones in ``out``. Returns the check with
     each set's per-unit generation sha256 (what `generations_problems` re-reads after the scoring) and its problems."""
@@ -112,12 +114,12 @@ def condition_check(c: str, out: Path, arm: str, seed: int, want_final: str, evi
     from stages.single_operator_budget import completion as CP
     unit = f"{arm}-s{int(seed)}"
     before = SC.bind(**{k.lower(): v for k, v in SC.SOB1_FILES.items() if k in ("DESIGN", "LOGS")}) \
-        if arm == DC.SOB1_DEPTH else DC.bind_for(arm)
+        if arm == DC.SOB1_DEPTH else DC.bind_for(arm, design)
     try:
         plan = None
         if arm != DC.SOB1_DEPTH:
             from stages.depth_merge import plan as PL
-            plan = json.loads(PL.out_path(arm).read_text())
+            plan = json.loads(PL.out_path(arm, design).read_text())
         ses = CP.session(Path(out), arm, plan=plan)
         fin = ses["finals"].get(unit) or {"problems": ["absent"]}
         rec = {"condition": c, "out": str(out), "unit": unit, "final_problems": fin.get("problems") or [],

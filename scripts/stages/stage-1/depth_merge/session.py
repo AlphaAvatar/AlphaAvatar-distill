@@ -112,6 +112,9 @@ class Variant:
     train_kinds: dict = field(default_factory=dict)   #: kind -> the arms it trains
     identity_files: tuple = ()
     kind_files: dict = field(default_factory=dict)    #: kind -> identity files only that kind's artifacts bind
+    #: training kind -> the registered extra training design it trains under (`common.EXTRA_DESIGNS`, repo-relative):
+    #: its plan is the one that design names; a kind without an entry trains under its arm's own design and plan
+    kind_designs: dict = field(default_factory=dict)
     artifact_spec: str = ""
     label: str = ""
     #: kinds that run their own driver (`CustomKind`); each is also listed in ``build_kinds`` (no training arm)
@@ -157,9 +160,23 @@ class Variant:
         return arm
 
 
-def plan_path(arm: str) -> str:
+def plan_path(arm: str, design: str | None = None) -> str:
     from stages.depth_merge import plan as PL
-    return str(PL.out_path(arm).relative_to(REPO))
+    return str(PL.out_path(arm, design).relative_to(REPO))
+
+
+def kind_plan(v: Variant, kind: str, arm: str) -> str:
+    """The plan a training session of ``kind`` runs for ``arm``: the one its kind's design names (``kind_designs``),
+    else the arm's own."""
+    return plan_path(arm, v.kind_designs.get(kind))
+
+
+def finals_record(v: Variant, kind: str, arm: str) -> Path:
+    """Where a training session of ``kind`` records its finals' retention: the kind's design's
+    ``storage.finals_record`` when it names one (a later seed's record of its own), else ``storage/finals_<arm>.json``."""
+    d = DC.design_of(arm, v.kind_designs.get(kind))
+    rel = (d.get("storage") or {}).get("finals_record")
+    return REPO / rel if rel else REPO / v.logs / f"storage/finals_{arm}.json"
 
 
 def kind_conditions(v: Variant, kind: str, root: Path = REPO, arm: str | None = None) -> dict:
@@ -186,12 +203,13 @@ def kind_conditions(v: Variant, kind: str, root: Path = REPO, arm: str | None = 
             out["split_config_sha256"] = SE.sha256_file(root / SPLIT.CONFIG.relative_to(REPO))
         return out
     arm = v.arm_of(kind, arm)
-    plan = json.loads((root / plan_path(arm)).read_text())
+    pp = kind_plan(v, kind, arm)
+    plan = json.loads((root / pp).read_text())
     from stages.depth_merge import plan as PL
     reuse = PL.reuse_problems(arm, root / plan["init_record"]["path"], root)
     if reuse:                               #: the issue, the launch and the pod's setup all ask this
         raise SE.AuthorizationError("; ".join(reuse))
-    out |= {"arm": arm, "plan": plan_path(arm), "plan_sha256": SE.sha256_file(root / plan_path(arm)),
+    out |= {"arm": arm, "plan": pp, "plan_sha256": SE.sha256_file(root / pp),
             "init_record_sha256": SE.sha256_file(root / plan["init_record"]["path"])}
     ev = plan.get("engine_validation") or {}
     if ev.get("mode") == "reuse":
@@ -307,7 +325,7 @@ def gates(v: Variant, arm: str | None) -> tuple:
     def the_initialization_is_durable(ctx) -> tuple[bool, str]:
         if v.is_build(_kind(ctx)):
             return True, "a build session"
-        return initialization_on_relay(v.arm_of(_kind(ctx), _arm(ctx)))
+        return initialization_on_relay(v.arm_of(_kind(ctx), _arm(ctx)), v.kind_designs.get(_kind(ctx)))
 
     def the_engine_validation_applies(ctx) -> tuple[bool, str]:
         a = None if v.is_build(_kind(ctx)) else v.arm_of(_kind(ctx), _arm(ctx))
@@ -404,12 +422,12 @@ def grant_bindings(v: Variant, kind: str, arms: tuple[str, ...], root: Path = RE
     return out
 
 
-def initialization_on_relay(arm: str) -> tuple[bool, str]:
+def initialization_on_relay(arm: str, design: str | None = None) -> tuple[bool, str]:
     from huggingface_hub import HfApi
     from stages.depth_merge import plan as PL
-    p = REPO / plan_path(arm)
+    p = REPO / plan_path(arm, design)
     try:
-        fresh = PL.render(PL.derive(arm, REPO / json.loads(p.read_text())["init_record"]["path"]))
+        fresh = PL.render(PL.derive(arm, REPO / json.loads(p.read_text())["init_record"]["path"], design=design))
     except Exception as exc:  # noqa: BLE001
         return False, f"the {arm} training plan does not derive: {exc}"
     if fresh != p.read_text():
@@ -493,7 +511,7 @@ def training_relay_need(arm: str, plan: dict, state: dict, sizes: dict | None = 
     margin the arm's design registers (``storage.relay_margin_gib``), for a first run and a takeover alike."""
     from stages.single_operator_budget import launch as SL
     sizes = sizes or checkpoint_bytes(arm=arm)
-    st = DC.design_of(arm)["storage"]
+    st = DC.design_of(arm, DC.plan_design(plan))["storage"]
     archive, margin = int(st["closeout_archive_bytes_bound"]), int(float(st["relay_margin_gib"]) * GIB)
     rot = SL.rotation_need(plan, state, sizes)
     peak = max(int(rot["peak_bytes"]), int(rot["end_bytes"]) + archive)
@@ -554,9 +572,9 @@ def relay_room(v: Variant, kind: str, arm: str | None, evidence: dict, *,
                               f"{need['remaining_peak_gib']} GiB at {need['peak_at']} with the margin; held on the "
                               f"relay: {need['held'] or 'nothing'}): {res}")
     arm = v.arm_of(kind, arm)
-    before = DC.bind_for(arm)
+    before = DC.bind_for(arm, v.kind_designs.get(kind))
     try:
-        plan = json.loads((REPO / plan_path(arm)).read_text())
+        plan = json.loads((REPO / kind_plan(v, kind, arm)).read_text())
         evidence["relay_reclaim"] = SL.reclaim_superseded(arm, plan=plan,
                                                           record=REPO / v.logs / "storage/relay_reclaim.json")
         state = SL.relay_state(arm, plan=plan)
@@ -609,7 +627,7 @@ def command(v: Variant, launch, kind: str, arm: str | None, ctx, plan) -> str:
         hours = session_terms(v, kind, arm, kind_grant(v, kind, dry_run=getattr(ctx.args, "dry_run", False),
                                                        arm=arm))[
             "unit_deadline_hours"]
-        cmd = (f"{DRIVERS['train']} --authorization {auth} --out {ev} --status {status} --plan {plan_path(arm)} "
+        cmd = (f"{DRIVERS['train']} --authorization {auth} --out {ev} --status {status} --plan {kind_plan(v, kind, arm)} "
                f"--prefix-root {DC.relay_root(arm)} --unit-deadline-hours {hours} "
                + (f"--session-deadline-utc {deadline} " if deadline else "")
                + f"--vllm-python /opt/vllm/bin/python --attempt {shlex.quote(ctx.args.run_id)} {resume}")
@@ -678,7 +696,7 @@ def launch_spec(v: Variant, authorization: type, kind: str, minutes: float = 0.0
         assets = (asset("artifacts/stages/stage-3/eval/battery_v2"),)
         relay = TM.stage3_relay_inputs("train_sr_mix")                   #: the A-MIX pack, at hub speed
         from stages.depth_merge import plan as PL
-        n = len(PL.seeds_of(DC.design_of(arm), arm))
+        n = len(PL.seeds_of(DC.design_of(arm, v.kind_designs.get(kind)), arm))
         seeds = {1: "one seed", 2: "two seeds"}.get(n, f"{n} seeds")
         desc, driver = (f"{v.key}: {arm}'s {seeds} trained (SOB1's depth recipe) and evaluated at 8,192 tokens",
                         DRIVERS["train"])
@@ -735,9 +753,9 @@ def completion(v: Variant, kind: str, arm: str | None, run_id: str, scr: Path, *
         from stages.single_operator_budget import completion as CP
         from stages.single_operator_budget import launch as SL
         arm = v.arm_of(kind, arm)
-        before = DC.bind_for(arm)
+        before = DC.bind_for(arm, v.kind_designs.get(kind))
         try:
-            plan = json.loads((root / plan_path(arm)).read_text())
+            plan = json.loads((root / kind_plan(v, kind, arm)).read_text())
             ses = CP.session(out, arm, plan=plan) if out.is_dir() else None
             if ses is None:
                 unfinished["evidence"] = f"no secured evidence at {out}"
@@ -745,8 +763,8 @@ def completion(v: Variant, kind: str, arm: str | None, run_id: str, scr: Path, *
                 bad_f = {u: f["problems"] for u, f in ses["finals"].items() if f["problems"]}
                 bad_s = {k: x["problems"] for k, x in ses["sets"].items() if not x["complete"]}
                 unfinished.update({k: x for k, x in (("finals", bad_f), ("sets", bad_s), ("modes", ses["modes"])) if x})
-            ret = SL.retain(kind, run_id, Path(scr), arm=arm, record=root / v.logs / f"storage/finals_{arm}.json",
-                            lfs_sha=lfs_sha)
+            ret = SL.retain(kind, run_id, Path(scr), arm=arm,
+                            record=root / finals_record(v, kind, arm).relative_to(REPO), lfs_sha=lfs_sha)
             if ret["status"] != "COMPLETE":
                 unfinished["final_retention"] = ret["missing"]
             doc.update(session=ses, final_placement=SC.final_placement(arm),

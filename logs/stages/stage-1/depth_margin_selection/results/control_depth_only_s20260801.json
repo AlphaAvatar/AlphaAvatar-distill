@@ -1,0 +1,50 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.control_check/v1",
+ "unit": "depth_only-s20260801",
+ "session": "sob1_train_depth_only_20261122_223829",
+ "store": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/sob1_train_depth_only_20261122_223829/store/out",
+ "evidence_dir": "logs/stages/stage-1/single_operator_budget/runs/sob1_train_depth_only_20261122_223829/evidence/depth_only-s20260801",
+ "final": {
+  "sha256": "e4159f1fc5b1f884b5bd43017651a7f70f4ef54d5fa58ff14165962b4e341f98",
+  "verified": true,
+  "handoff_verified": true,
+  "relay_prefix": "durable/stage1_single_operator_budget/depth_only/depth_only-s20260801/final/e4159f1fc5b1f884",
+  "weights": "its model.safetensors was retired from the dev box 2026-12-01 (tombstone devbox_20261201_sob1_depth_only_s20260801_final); its final's identity records and both modes' sealed sets stay, and the comparison reads evidence only (AGENTS.md P8.4)"
+ },
+ "checks": {
+  "final_and_sets": [],
+  "recipe": [],
+  "protocol": [],
+  "completion": []
+ },
+ "generations_sha256": {
+  "H-T": {
+   "fluid_reasoning_720__dev_v1": "7297daa65be1e560c0eb9ef3fd7d82c4c7131362d6b668457d99a7624d59038e",
+   "stage3_capability_846__math_verified": "f35c4cb8937052bd8a8fc0a55082f7e1bd60e2600574b6e0137268dff79702c0",
+   "stage3_capability_846__gsm8k": "e27b38163bf569b8816a2616e6ed82a943851f3896f7575141e0cc7295537ab2",
+   "stage3_capability_846__multihop": "e2f91ceeee96ba8a1c968e130452d733c2132827252054555919691abe2f367c",
+   "stage3_capability_846__rag": "f69555b50d38c295790a81b450f81c40f4678649a3a0be73711c50f96f439e6a",
+   "stage3_capability_846__answerability_paired": "ba89f014396bdb77bb8bf672b2dbfc4734090b0a6372506ba339363ba93563d8",
+   "stage3_capability_846__safety_paired": "f996cd663c2f10a9bf6078b1c6e7645b60e17c94f03041d03dcc76803261f8a8",
+   "stage3_capability_846__knowledge": "5a759a6031360a6cddd4fcfa66aabdd276fe3fd7760da5bcb0bcc2c39a41a798",
+   "stage3_capability_846__eval_behavior_v0": "61f019eebc6fc4c997516990c414f9e812c1c4094494bcb090eb60f6fe6bbd58",
+   "stage3_legacy_150__items": "f43f0537245ab3b6545a6639ed44522a3e6af629599d7aa0abf628b13ce496f6"
+  },
+  "H-N": {
+   "fluid_reasoning_720__dev_v1": "57742835433491343f15600c5c1a3b5e193ce09735f62987f4ac079853334b38",
+   "stage3_capability_846__math_verified": "50d56e7aaaf00e12458e4714968e0531e8848eb004ecaaae0c90172b1a59ef4a",
+   "stage3_capability_846__gsm8k": "9347a10e5feb3762b2e7181c0f6c4c44d8c59c2c108e8393feee2b4ba8d23a61",
+   "stage3_capability_846__multihop": "93679b9d0cebe71649533ff716e1e9cf98056e2bf42502056bc4790e32e48cae",
+   "stage3_capability_846__rag": "188ea94a46f64766ce633953576a42239d213e99cd9048b832031a857f7adb8b",
+   "stage3_capability_846__answerability_paired": "67f37b2cbd4fb6b8f9c9855e4c769ac463d673bc4a30574d98db47d9d81ac7f9",
+   "stage3_capability_846__safety_paired": "e49870d2a19627b1f704049283638e8d9d3ad63e584e4c022a060ec06f618c47",
+   "stage3_capability_846__knowledge": "201eb8d79c964d8eb1a2964c5829da1ffa41dccc46e7aa8966b8286d0dcc74f9",
+   "stage3_capability_846__eval_behavior_v0": "0695200a4ef1d0cc4a59adad436a329dcbc4186da3eaa1a88898299399a1063e",
+   "stage3_legacy_150__items": "20087ef314a11572af0111bda3c2e04b8ef0ff9336b08bdd678e384de645464f"
+  }
+ },
+ "problems": [],
+ "status": "VERIFIED",
+ "checked_utc": "2026-12-07T09:35:45Z",
+ "rule": "reused as it is: never retrained, re-evaluated or regenerated"
+}

@@ -46,6 +46,12 @@ ARMS = {"depth_merge": ("DMR1-M", DESIGN, LOGS),
         "depth_margin_real": ("DMS", DMS_DESIGN, DMS_LOGS),
         "depth_residual": ("DRS", DRS_DESIGN, DRS_LOGS),
         "depth_end_residual": ("DERS", DERS_DESIGN, DERS_LOGS)}
+#: training designs registered for an arm BESIDE its own (``ARMS``): a later decision's session of that arm on the same
+#: chain under a design of its own (its seeds, its plan path, its storage); the arm's own design and committed plans
+#: stay exactly as they were. design path -> the arms it may bind. depth_margin_selection's second training seed of the
+#: real-margin arm (maintainer 2026-12-07): seed 20260801 only, the same untrained init.
+DMS_SEED2_DESIGN = REPO / "configs/stages/stage-1/depth_margin_selection/training_design_s20260801.json"
+EXTRA_DESIGNS = {DMS_SEED2_DESIGN: ("depth_margin_real",)}
 #: the control arm of SOB1 (its sealed sets are reused, never regenerated)
 SOB1_DEPTH = "depth_only"
 
@@ -66,8 +72,32 @@ def recurrence_design() -> dict:
     return read_json(RECURRENCE_DESIGN)
 
 
-def design_of(arm: str) -> dict:
-    return read_json(files_of(arm)[0])
+def design_path(arm: str, design: str | Path | None = None) -> Path:
+    """``arm``'s training design: its own (``ARMS``) without ``design``; else ``design``, refused unless it is one
+    `EXTRA_DESIGNS` registers for ``arm``."""
+    if design is None:
+        return files_of(arm)[0]
+    p = Path(design) if Path(design).is_absolute() else REPO / design
+    if arm not in next((arms for q, arms in EXTRA_DESIGNS.items() if q.resolve() == p.resolve()), ()):
+        raise DMR1Error(f"{design} is not a training design registered for {arm} (common.EXTRA_DESIGNS)")
+    return p
+
+
+def design_of(arm: str, design: str | Path | None = None) -> dict:
+    return read_json(design_path(arm, design))
+
+
+def plan_design(plan: dict) -> Path | None:
+    """The registered extra design a plan was derived under (its ``training_design``: path and sha256), checked;
+    None for a plan of its arm's own design (every plan before 2026-12-07)."""
+    import hashlib
+    td = plan.get("training_design")
+    if not td:
+        return None
+    p = design_path(plan["arm"], td["path"])
+    if hashlib.sha256(p.read_bytes()).hexdigest() != td.get("sha256"):
+        raise DMR1Error(f"the plan's training design {td['path']} is not the bytes it was derived under")
+    return p
 
 
 def files_of(arm: str) -> tuple[Path, Path]:
@@ -96,11 +126,17 @@ def is_end_residual_selection(arm: str) -> bool:
     return ARMS[arm][0] == "DERS"
 
 
-def bind_for(arm: str) -> dict:
-    """Bind SOB1's chain to ``arm``'s variant (its design and logs); returns what was bound before (tests restore)."""
+def bind_for(arm: str, design: str | Path | None = None) -> dict:
+    """Bind SOB1's chain to ``arm``'s variant (its design -- or a registered extra one, `design_path` -- and logs);
+    returns what was bound before (tests restore)."""
     from stages.single_operator_budget import common as SC
-    d, logs = files_of(arm)
-    return SC.bind(design=d, logs=logs)
+    return SC.bind(design=design_path(arm, design), logs=files_of(arm)[1])
+
+
+def bind_plan(plan: dict) -> dict:
+    """Bind SOB1's chain to the design ``plan`` was derived under (`plan_design`): what a driver or closeout that holds
+    a plan binds, so the seeds, units and storage it checks are that plan's."""
+    return bind_for(plan["arm"], plan_design(plan))
 
 
 def local_store(arm: str) -> Path:
