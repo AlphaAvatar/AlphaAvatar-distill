@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-07 (UTC). depth_margin_selection's real-margin arm: a SECOND training seed (20260801) approved and granted (`dms_train_real_s20260801`, $33.05 / $33.05 / $1.00); every $0 step done; STOPPED before any pod because the relay is 0.556 GiB short of the training's registered peak and no existing decision covers more (`logs/stages/stage-1/depth_margin_selection/storage/seed2_storage_plan.json`). Earlier: depth_end_residual_selection COMPLETE (review corrections recorded 2026-12-07).
+**Updated:** 2026-12-07 (UTC). depth_margin_selection's real-margin arm: SECOND training seed (20260801) approved and granted (`dms_train_real_s20260801`, $33.05 / $33.05 / $1.00); relay room cleared (bundles retired; the pure-gradient init deleted on the maintainer's decision); the session is being launched. Earlier: depth_end_residual_selection COMPLETE (review corrections recorded 2026-12-07).
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,10 +9,10 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**REAL-MARGIN SECOND SEED (STAGE 1, `depth_margin_selection`, kind `dms_train_real_s20260801`): APPROVED AND GRANTED 2026-12-07 -- WAITING ON A STORAGE DECISION; NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+**REAL-MARGIN SECOND SEED (STAGE 1, `depth_margin_selection`, kind `dms_train_real_s20260801`): APPROVED AND GRANTED 2026-12-07; RELAY ROOM CLEARED (the pure-gradient init deleted on the maintainer's decision, 43.17 GiB free); LAUNCHING.**
 - Design `configs/stages/stage-1/depth_margin_selection/training_design_s20260801.json`; plan `logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_real_s20260801.json` (D's seed-20260801 unit, same untrained init `a16c81ad…`); grant `logs/stages/stage-1/depth_margin_selection/budget/approvals/dms_train_real_s20260801_grant.json`; expected $17.82, launcher all-in bound $33.0481; ledger 09:42Z $34.3443 left (fits the $34.05).
 - D's seed-20260801 control VERIFIED (`results/control_depth_only_s20260801.json`). Analysis module `scripts/stages/stage-1/depth_margin_selection/seed2_analysis.py` (per seed and both seeds, each item's seeds kept paired).
-- Relay: need 39.99 GiB, live 39.438 GiB after retiring 11 session bundles (standing rule): 0.556 GiB short. Options and the recommendation (relocate the pure-gradient init to the dev box) in `storage/seed2_storage_plan.json`. Launch as soon as the maintainer decides.
+- Relay: need 39.99 GiB; 11 session bundles retired (standing rule), then the pure-gradient init's weights deleted (maintainer 2026-12-07, tombstone `relay_20261207_dms_depth_margin_grad_init`): 43.172 GiB live, 3.18 GiB to spare (`storage/seed2_storage_plan.json`).
 
 **DEPTH END-RESIDUAL SELECTION (STAGE 1, `depth_end_residual_selection`): COMPLETE 2026-12-07 -- WAITING FOR REVIEW; NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/depth_end_residual_selection/REPORT.md`; comparisons `logs/stages/stage-1/depth_end_residual_selection/results/comparisons_seed20260726.json` (one seed, descriptive; every condition read checked as its registered result).
@@ -26,7 +26,7 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 - Static fluid formal core (570 items, 558 groups), thinking / non-thinking: D 16.14% / 17.54%; real margin 21.05% / 17.02% (R-D +4.91 [+1.78, +8.04] / -0.53 [-3.68, +2.77]); pure gradient 12.81% / 12.63% (G-D -3.33 [-6.56, -0.34] / -4.91 [-7.84, -2.10]). Final validation KL D 0.4104, real 0.4445, gradient 0.5029.
 - Sessions: select `dms_select_20261203_183219` $6.9961; real `dms_train_20261204_214016` $15.6994; gradient `dms_train_20261204_005858` (final lost at the upload, repaired) + four failed takeover draws + `dms_train_20261204_175158` $3.9182 = $20.9050. Waste about $5.30 (lessons `logs/experiences/stage-1/`).
 - Grants: dms_generate, dms_resample, dms_select and dms_train all CLOSED (remainders void); experiment total $44.6419; committed $1,238.2734 of $1,310 at 12:05Z.
-- Weights: the real-margin final on the dev box (`storage/finals_<arm>.json`, relay copies retired); the pure-gradient final's weights retired 2026-12-06 (maintainer, dev-box disk; tombstone `devbox_20261206_dms_depth_margin_grad_s20260726_final`; its record and sealed sets stay); both inits still on the relay (3.73 GiB each), kept until the maintainer decides (REPORT.md section 7).
+- Weights: the real-margin final on the dev box (`storage/finals_<arm>.json`, relay copies retired); the pure-gradient final's weights retired 2026-12-06 (maintainer, dev-box disk; tombstone `devbox_20261206_dms_depth_margin_grad_s20260726_final`; its record and sealed sets stay); the real-margin init on the relay (both seeds stage it); the pure-gradient init's weights deleted 2026-12-07 (maintainer; tombstone `relay_20261207_dms_depth_margin_grad_init`; its record stays).
 
 **DEPTH RESIDUAL SELECTION (STAGE 1, `depth_residual_selection`): COMPLETE 2026-12-06 -- WAITING FOR REVIEW; NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/depth_residual_selection/REPORT.md`; comparisons `logs/stages/stage-1/depth_residual_selection/results/comparisons_seed20260726.json` (one seed, descriptive).

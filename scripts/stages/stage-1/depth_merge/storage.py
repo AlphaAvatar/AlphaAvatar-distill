@@ -149,9 +149,11 @@ INVENTORY_RULES = (
      "dev-box copy's weights retired 2026-12-06 (maintainer, dev-box disk; tombstone "
      "devbox_20261206_dmr1_depth_loop_kept_s20260726_final)"),
     ("durable/stage1_depth_margin_selection/depth_margin_real/init", "KEEP", "the real-margin arm's 16-layer init "
-     "(dms_select_20261203_183219): the training session stages it from here, its only copy"),
-    ("durable/stage1_depth_margin_selection/depth_margin_grad/init", "KEEP", "the pure-gradient arm's 16-layer init "
-     "(dms_select_20261203_183219): the training session stages it from here, its only copy"),
+     "(dms_select_20261203_183219): both seeds' training sessions stage it from here, its only copy (kept, maintainer "
+     "2026-12-07)"),
+    ("durable/stage1_depth_margin_selection/depth_margin_grad/init", "RETIRED", "the pure-gradient arm's 16-layer init "
+     "0e9f2b51... (dms_select_20261203_183219): deleted 2026-12-07 for the real-margin second seed's training peak "
+     "(maintainer; tombstone relay_20261207_dms_depth_margin_grad_init); its init record stays"),
     ("durable/stage1_depth_residual_selection/depth_residual/init", "KEEP", "the residual arm's 16-layer init "
      "(drs_select_20261205_122840, 04f38895...): kept on the relay, its only copy (maintainer's third brief of "
      "2026-12-04; retention pending the review of its REPORT.md section 9)"),

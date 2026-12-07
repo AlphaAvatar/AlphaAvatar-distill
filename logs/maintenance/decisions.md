@@ -1041,3 +1041,23 @@ these. `$0`, no pod, no GPU.
 - Not done: no weight, data or evidence object; the remaining 0.556 GiB gap waits for the maintainer
   (`logs/stages/stage-1/depth_margin_selection/storage/seed2_storage_plan.json`).
 
+## 2026-12-07 (UTC) — Relay: the pure-gradient arm's untrained init retired for the real-margin second seed (maintainer decision)
+
+- Context: after the bundle retirement the real-margin second seed's training still lacked 0.556 GiB of its
+  registered peak (39.99 GiB; live 39.438 GiB). Options: `logs/stages/stage-1/depth_margin_selection/storage/
+  seed2_storage_plan.json`.
+- Decision (maintainer, 2026-12-07, in session): option A (the pure-gradient init off the relay), then
+  「或者纯梯度的直接删除」 -- delete it directly. Deleted rather than relocated: no consumer reads the bytes and the shared
+  dev box is spared 4 GB.
+- Object: `durable/stage1_depth_margin_selection/depth_margin_grad/init/be4e3bde706b0cff/init/model.safetensors`
+  (`0e9f2b51…`, 4,007,722,928 B, its only copy). Tombstone `relay_20261207_dms_depth_margin_grad_init` written first
+  (`retire_artifact.py --relay-object`, criterion AGENTS.md 2.5 with this decision), then the permanent LFS deletion and
+  a re-listing. Its 1,148-byte `config.json`, the init record (`inits/depth_margin_grad/init_record.json`), the search
+  journal, the arm's training and evaluation evidence and results stay.
+- Consumers (audit 2026-12-07): no launcher, setup, driver or analysis reads the bytes; the designs of
+  depth_residual_selection and depth_end_residual_selection name the init RECORD (its hashes, for the reuse check);
+  `depth_merge/storage.py` classifies it (now RETIRED); the dms_train kind that staged it is closed.
+- Result: live 09:55Z 43.172 GiB headroom: the training's need fits with 3.18 GiB to spare.
+- Risks: the pure-gradient init can no longer be staged; a rerun rebuilds it from the committed kept blocks (one L40S
+  session; byte identity not verified).
+

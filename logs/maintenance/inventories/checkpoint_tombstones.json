@@ -48,10 +48,10 @@
  "note": "A tombstone is the precondition for deletion. Every entry carries the hash, the reason, whether reconstruction is possible, the recipe and its cost, and where the frozen results live. A scientific conclusion must never depend on a file still happening to exist at some path.",
  "totals": {
   "_owner": "the active-tombstone accounting. Derive counts and bytes from here, not by summing the list and hoping the caller remembered to skip withdrawals.",
-  "tombstones_total": 185,
-  "active": 182,
-  "active_retired_bytes": 853898820972,
-  "active_retired_human": "795.255 GiB",
+  "tombstones_total": 186,
+  "active": 183,
+  "active_retired_bytes": 857906543900,
+  "active_retired_human": "798.988 GiB",
   "withdrawn": 3,
   "withdrawn_ids": [
    "devbox_20261201_sob1_depth_only_init_copy",
@@ -13274,6 +13274,77 @@
     "lfs_bytes_before": 53089308873,
     "lfs_bytes_after": 44266432425,
     "freed_bytes": 8822876448,
+    "verified": {
+     "oid_left": [],
+     "path_in_head": false
+    }
+   }
+  },
+  {
+   "canonical_id": "relay_20261207_dms_depth_margin_grad_init",
+   "historical_paths": [
+    "durable/stage1_depth_margin_selection/depth_margin_grad/init/be4e3bde706b0cff/init/model.safetensors"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_depth_margin_selection/depth_margin_grad/init/be4e3bde706b0cff/init/model.safetensors",
+   "retention_tier": "TIER_4_DISPOSABLE",
+   "experiment": "DMS",
+   "seed": null,
+   "scientific_role": "depth_margin_selection pure-gradient arm (depth_margin_grad): the untrained 16-layer init 0e9f2b51f330db8c (bf16, artifact be4e3bde706b0cff)",
+   "weights_sha256": "0e9f2b51f330db8c41ae6e8174ddd6215f177fe9e43fed8f0e2c7a9c3ba13704",
+   "config_sha256": null,
+   "architecture": null,
+   "size_bytes": 4007722928,
+   "size_human": "3.73 GiB",
+   "n_files": 1,
+   "members": [
+    {
+     "path": "durable/stage1_depth_margin_selection/depth_margin_grad/init/be4e3bde706b0cff/init/model.safetensors",
+     "size_bytes": 4007722928,
+     "sha256": "0e9f2b51f330db8c41ae6e8174ddd6215f177fe9e43fed8f0e2c7a9c3ba13704"
+    }
+   ],
+   "references_at_deletion": [
+    "README.md",
+    "configs/index.json",
+    "configs/shared/baselines/initialization_forward_baseline_v1.json",
+    "configs/shared/baselines/initialization_forward_baseline_v2.json",
+    "configs/shared/baselines/initialization_forward_baseline_v3.json",
+    "configs/shared/baselines/selection.json",
+    "configs/shared/initialization/stream_weighting.json",
+    "configs/shared/pod/device_canary_artifacts.json",
+    "configs/shared/pod/micro_preflight/authorization.json",
+    "configs/shared/pod/preflight/harness.json",
+    "configs/shared/pod/preflight/preflight_artifacts.json",
+    "configs/shared/pod/preflight/preflight_artifacts_failed.json",
+    "configs/shared/validation/cuda_engineering.json",
+    "configs/shared/validation/cuda_engineering_deployment.json",
+    "configs/stages/stage-0/calibration_volume/battery_session.json",
+    "configs/stages/stage-0/calibration_volume/mixed_design.json"
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "reason_physical_weights_deleted": "the pure-gradient arm is terminal: selected (dms_select_20261203_183219), trained (dms_train_20261204_175158) and evaluated in both modes, results in results/comparisons_seed20260726.json; its trained final's weights were retired 2026-12-06; no session, setup, driver or analysis reads these bytes (the designs that name it read its init record's hashes only); deleted from the relay for the real-margin second seed's training peak on the maintainer's 2026-12-07 decision",
+   "canonical_surviving_evidence": "logs/stages/stage-1/depth_margin_selection/inits/depth_margin_grad/init_record.json",
+   "relay_hash_verified": true,
+   "reconstruction_recipe": "rebuild from the root teacher's blocks the committed search kept (inits/depth_margin_grad/init_record.json :: checkpoint.kept; depth_margin_selection/driver.py init build, the same code as dms_select_20261203_183219)",
+   "reconstruction_kind": "rebuild",
+   "byte_identical_reconstruction": "not_verified",
+   "byte_identical_evidence": null,
+   "same_hash_copies": [],
+   "deterministic_reconstruction_possible": false,
+   "expected_reconstruction_cost": "one L40S session for the teacher load and the init build (about 15 minutes, under $1)",
+   "frozen_results_location": "logs/stages/stage-1/depth_margin_selection/results/comparisons_seed20260726.json",
+   "maintainer_decision": "maintainer 2026-12-07 (in session; the real-margin second seed's relay gap of 0.556 GiB, logs/stages/stage-1/depth_margin_selection/storage/seed2_storage_plan.json): chose option A (move the pure-gradient init off the relay), then: 「或者纯梯度的直接删除」 (or delete the pure-gradient one directly)",
+   "deleted_utc": "2026-12-07T09:52:13+00:00",
+   "tombstone_written_utc": "2026-12-07T09:51:57+00:00",
+   "deletion": {
+    "status": "DELETED",
+    "relay_commit": "31a14591360a898953c59de539d35d07cb81c8c6",
+    "method": "CommitOperationDelete of the path, then permanently_delete_lfs_files(rewrite_history=True) on the one LFS object with this oid",
+    "lfs_bytes_before": 51620091153,
+    "lfs_bytes_after": 47612368225,
+    "freed_bytes": 4007722928,
     "verified": {
      "oid_left": [],
      "path_in_head": false

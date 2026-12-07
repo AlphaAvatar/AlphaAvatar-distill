@@ -28,6 +28,13 @@
    "headroom_gib": 39.438,
    "used_gib": 48.075,
    "note": "after retiring 11 rebuildable session code bundles (728,369,336 B) under the standing bundle rule (maintainer 2026-11-26; logs/maintenance/inventories/relay_bundle_tombstones_20261207.json); no pod existed"
+  },
+  {
+   "utc": "2026-12-07T09:55:30Z",
+   "headroom_bytes": 46355447808,
+   "headroom_gib": 43.172,
+   "used_gib": 44.342,
+   "note": "after the pure-gradient init's model.safetensors (4,007,722,928 B) was deleted"
   }
  ],
  "shortfall": {
@@ -86,6 +93,20 @@
   "session_evidence_bound_gib": 1.5,
   "after_relocating_A_gib": 37.48
  },
- "status": "BLOCKED before any paid resource: the maintainer decides the protected-object handling or a purchase (brief 2026-12-07)",
- "authorizes": "nothing"
+ "status": "CLEARED 2026-12-07T09:55Z: the training's registered peak fits with 3.18 GiB to spare (about 3.1 GiB after the session's own code bundle)",
+ "authorizes": "nothing",
+ "decision": {
+  "utc": "2026-12-07",
+  "by": "maintainer (in session)",
+  "quote": "chose A (move the pure-gradient init off the relay), then 「或者纯梯度的直接删除」 (or delete the pure-gradient one directly)",
+  "done": "deleted, not relocated: the bytes have no consumer (the arm is terminal, its final retired 2026-12-06), and the deletion avoids moving 4 GB to the shared dev box. Tombstone relay_20261207_dms_depth_margin_grad_init (logs/maintenance/inventories/checkpoint_tombstones.json) written before the permanent deletion; the init record, its hashes and the arm's results stay; the config.json (1,148 B, not an LFS object) stays at its prefix",
+  "recipe": "rebuildable from the committed search's kept blocks (one L40S session; byte identity not verified)"
+ },
+ "result": {
+  "headroom_bytes": 46355447808,
+  "need_bytes": 42942885888,
+  "spare_bytes": 3412561920,
+  "spare_gib": 3.18,
+  "fits": true
+ }
 }

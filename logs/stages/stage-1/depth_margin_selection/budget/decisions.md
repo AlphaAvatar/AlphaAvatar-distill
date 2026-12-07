@@ -227,5 +227,8 @@ gradient margin, real-bypass margin). Records here follow AGENTS.md 3.2 (budget 
   `logs/maintenance/inventories/relay_bundle_tombstones_20261207.json`); live 09:43Z 39.438 GiB: 0.556 GiB short (about
   0.62 GiB with the session's own bundle). No existing decision covers more: STOPPED before any paid resource; the
   maintainer chooses (recommended: relocate the pure-gradient init, 3.73 GiB, to the dev box).
-- Revisit when: the maintainer decides the storage handling; then launch at once.
+- Storage decided (maintainer, in session): option A, then 「或者纯梯度的直接删除」. The pure-gradient init's weights
+  (`0e9f2b51…`, 3.73 GiB) were deleted from the relay behind tombstone `relay_20261207_dms_depth_margin_grad_init`
+  (`logs/maintenance/decisions.md`); live 09:55Z 43.172 GiB: the need fits with 3.18 GiB to spare. Next: issue and
+  launch the one session.
 
