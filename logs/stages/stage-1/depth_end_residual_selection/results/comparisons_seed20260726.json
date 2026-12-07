@@ -1,0 +1,340 @@
+{
+ "schema": "aadistill.stage1.depth_end_residual_selection.comparisons/v1",
+ "seed": 20260726,
+ "conditions": {
+  "F": "depth_end_residual",
+  "D": "depth_only",
+  "G": "depth_margin_grad",
+  "R": "depth_margin_real",
+  "E": "depth_residual"
+ },
+ "comparisons": [
+  "F-D",
+  "F-G",
+  "F-R",
+  "F-E"
+ ],
+ "reuse": null,
+ "n_items": 570,
+ "n_groups": 558,
+ "modes": {
+  "H-T": {
+   "accuracy_pct": {
+    "F": 15.44,
+    "D": 16.14,
+    "G": 12.81,
+    "R": 21.05,
+    "E": 16.84
+   },
+   "covered": {
+    "F": true,
+    "D": true,
+    "G": true,
+    "R": true,
+    "E": true
+   },
+   "F-D": {
+    "estimate_pp": -0.7,
+    "ci95_pp": [
+     -3.55,
+     2.11
+    ],
+    "n_items": 570
+   },
+   "F-G": {
+    "estimate_pp": 2.63,
+    "ci95_pp": [
+     -0.53,
+     5.82
+    ],
+    "n_items": 570,
+    "note": "G's selection read depth_margin_selection's derived preference responses; F's read none"
+   },
+   "F-R": {
+    "estimate_pp": -5.61,
+    "ci95_pp": [
+     -8.54,
+     -2.67
+    ],
+    "n_items": 570,
+    "note": "R's selection read depth_margin_selection's derived preference responses; F's read none"
+   },
+   "F-E": {
+    "estimate_pp": -1.4,
+    "ci95_pp": [
+     -4.29,
+     1.53
+    ],
+    "n_items": 570,
+    "note": "measurement position (end of stack vs local window) and normalisation (none vs the window's reference energy) both change: not attributable to either alone"
+   }
+  },
+  "H-N": {
+   "accuracy_pct": {
+    "F": 14.56,
+    "D": 17.54,
+    "G": 12.63,
+    "R": 17.02,
+    "E": 17.02
+   },
+   "covered": {
+    "F": true,
+    "D": true,
+    "G": true,
+    "R": true,
+    "E": true
+   },
+   "F-D": {
+    "estimate_pp": -2.98,
+    "ci95_pp": [
+     -5.84,
+     -0.18
+    ],
+    "n_items": 570
+   },
+   "F-G": {
+    "estimate_pp": 1.93,
+    "ci95_pp": [
+     -0.7,
+     4.48
+    ],
+    "n_items": 570,
+    "note": "G's selection read depth_margin_selection's derived preference responses; F's read none"
+   },
+   "F-R": {
+    "estimate_pp": -2.46,
+    "ci95_pp": [
+     -5.47,
+     0.52
+    ],
+    "n_items": 570,
+    "note": "R's selection read depth_margin_selection's derived preference responses; F's read none"
+   },
+   "F-E": {
+    "estimate_pp": -2.46,
+    "ci95_pp": [
+     -5.45,
+     0.52
+    ],
+    "n_items": 570,
+    "note": "measurement position (end of stack vs local window) and normalisation (none vs the window's reference energy) both change: not attributable to either alone"
+   }
+  }
+ },
+ "read": {
+  "F": {
+   "out": "/home/ecs-user/aad-artifacts/stage1_depth_end_residual_selection/ders_train_20261206_151957/store/out",
+   "arm": "depth_end_residual",
+   "final_sha256": "2c207a3a7390b779bfd5ffe2b548025700990c3815fcab46791f6b98672a5d2c",
+   "evidence_dir": "/home/ecs-user/AlphaAvatar-distill/logs/stages/stage-1/depth_end_residual_selection/runs/ders_train_20261206_151957/evidence/depth_end_residual-s20260726"
+  },
+  "D": {
+   "out": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/sob1_train_depth_only_20261122_223829/store/out",
+   "arm": "depth_only",
+   "final_sha256": "5635c33e6b414bd0bd361c450f132c41050e69c68cd948a734c2bfd27a86f80b",
+   "evidence_dir": "/home/ecs-user/AlphaAvatar-distill/logs/stages/stage-1/single_operator_budget/runs/sob1_train_depth_only_20261122_223829/evidence/depth_only-s20260726"
+  },
+  "G": {
+   "out": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/dms_train_20261204_175158/store/out",
+   "arm": "depth_margin_grad",
+   "final_sha256": "fe4908752d3fd84656a3e53f29beb369dca3f61a67e9973091cf5e16af3acda4",
+   "evidence_dir": "/home/ecs-user/AlphaAvatar-distill/logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_175158/evidence/depth_margin_grad-s20260726"
+  },
+  "R": {
+   "out": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/dms_train_20261204_214016/store/out",
+   "arm": "depth_margin_real",
+   "final_sha256": "e8b05426a82b8dd555de95fc29d3459e22b84e85340c5165d02b1673d179933c",
+   "evidence_dir": "/home/ecs-user/AlphaAvatar-distill/logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_214016/evidence/depth_margin_real-s20260726"
+  },
+  "E": {
+   "out": "/home/ecs-user/aad-artifacts/stage1_depth_residual_selection/drs_train_20261205_131358/store/out",
+   "arm": "depth_residual",
+   "final_sha256": "e57977624dc002f6f82ab93bb46aa85ae4b768d98a15a4c40442d970a1d551e9",
+   "evidence_dir": "/home/ecs-user/AlphaAvatar-distill/logs/stages/stage-1/depth_residual_selection/runs/drs_train_20261205_131358/evidence/depth_residual-s20260726"
+  }
+ },
+ "scored_digests": {
+  "depth_end_residual_s20260726/H-T": "147889961355342135a792e8b969e9ac90a0c50c350cd4e0f4e510d62767523c",
+  "depth_end_residual_s20260726/H-N": "fc4b227a0cb896ed77a039ad7644a3797a1aa1eae00ad7164a5b09706fc08dbc",
+  "depth_only_s20260726/H-T": "88ca2e212b52e9d4174e43a283bbb27bf9c5124524890b26a366f1e8028fb220",
+  "depth_only_s20260726/H-N": "871676e464122948684084baaf051729925f61f49539ab56fa7b91ea68fac17e",
+  "depth_margin_grad_s20260726/H-T": "038dc51aec94abd7c3c216954f8966dbac98e6f39159cdb936f8c7c06b28d933",
+  "depth_margin_grad_s20260726/H-N": "199ed2e0df1a7181402ee97d7ec7cce23daab8fca02c77ae2ad3e8837ddd082b",
+  "depth_margin_real_s20260726/H-T": "d1bea63247cf0e14829a344f031e368c4d14dc9b5379e4ceac0d71d70195cf7d",
+  "depth_margin_real_s20260726/H-N": "e45348efc17f1c15f322a9f8fd1c6443fc9c69b11ebc7af975605e819f18a1ef",
+  "depth_residual_s20260726/H-T": "adb5ecb3a588d7d8f8d0a5b49b15c502d689d38b74c7a7054d0c9ff2b2f97103",
+  "depth_residual_s20260726/H-N": "85abdad4f005cf705c3af9645f8b3a75b2694a6e4a5800f7818058bac2a750ca"
+ },
+ "terminations": {
+  "depth_end_residual_s20260726/H-T": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 445,
+    "degeneration_stop": 105,
+    "context_limit_hit": 20,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 1869,
+    "natural_termination": 1442,
+    "degeneration_stop": 374,
+    "context_limit_hit": 53,
+    "other_stop": 0
+   }
+  },
+  "depth_end_residual_s20260726/H-N": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 536,
+    "degeneration_stop": 34,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 2406,
+    "natural_termination": 2299,
+    "degeneration_stop": 106,
+    "context_limit_hit": 1,
+    "other_stop": 0
+   }
+  },
+  "depth_only_s20260726/H-T": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 433,
+    "degeneration_stop": 106,
+    "context_limit_hit": 31,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 1870,
+    "natural_termination": 1438,
+    "degeneration_stop": 361,
+    "context_limit_hit": 71,
+    "other_stop": 0
+   }
+  },
+  "depth_only_s20260726/H-N": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 529,
+    "degeneration_stop": 41,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 2472,
+    "natural_termination": 2362,
+    "degeneration_stop": 109,
+    "context_limit_hit": 1,
+    "other_stop": 0
+   }
+  },
+  "depth_margin_grad_s20260726/H-T": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 447,
+    "degeneration_stop": 117,
+    "context_limit_hit": 6,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 1961,
+    "natural_termination": 1566,
+    "degeneration_stop": 375,
+    "context_limit_hit": 20,
+    "other_stop": 0
+   }
+  },
+  "depth_margin_grad_s20260726/H-N": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 532,
+    "degeneration_stop": 38,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 2640,
+    "natural_termination": 2545,
+    "degeneration_stop": 95,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   }
+  },
+  "depth_margin_real_s20260726/H-T": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 387,
+    "degeneration_stop": 148,
+    "context_limit_hit": 35,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 1901,
+    "natural_termination": 1391,
+    "degeneration_stop": 426,
+    "context_limit_hit": 84,
+    "other_stop": 0
+   }
+  },
+  "depth_margin_real_s20260726/H-N": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 508,
+    "degeneration_stop": 62,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 2543,
+    "natural_termination": 2414,
+    "degeneration_stop": 128,
+    "context_limit_hit": 1,
+    "other_stop": 0
+   }
+  },
+  "depth_residual_s20260726/H-T": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 373,
+    "degeneration_stop": 133,
+    "context_limit_hit": 64,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 1939,
+    "natural_termination": 1392,
+    "degeneration_stop": 430,
+    "context_limit_hit": 117,
+    "other_stop": 0
+   }
+  },
+  "depth_residual_s20260726/H-N": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 505,
+    "degeneration_stop": 65,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 2448,
+    "natural_termination": 2297,
+    "degeneration_stop": 151,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   }
+  }
+ },
+ "no_decision_rule": "no winner rule, composite score, promotion threshold or automatic second seed: the maintainer chooses which method trains a second seed",
+ "exposure": "eval-set-1 is development-exposed: nothing here is a never-seen blind result",
+ "measures": "item and group sampling with each checkpoint fixed (one training seed), not training randomness",
+ "computed_utc": "2026-12-07T07:12:48Z",
+ "evidence": {
+  "F_training_run": "logs/stages/stage-1/depth_end_residual_selection/runs/ders_train_20261206_151957",
+  "F_final_sha256": "2c207a3a7390b779bfd5ffe2b548025700990c3815fcab46791f6b98672a5d2c",
+  "read_checks": "every condition its registered result (analysis.condition_check, generations_problems): final, both modes, binding, committed evidence byte-identical, generation files re-hashed",
+  "units_and_terminations": "each condition's committed formal_report.json (both modes) and the terminations above"
+ }
+}

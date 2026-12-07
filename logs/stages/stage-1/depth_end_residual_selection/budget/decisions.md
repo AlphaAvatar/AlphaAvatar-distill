@@ -83,3 +83,20 @@ here follow AGENTS.md 3.2 (budget records live with the experiment).
   their results ("可以删除有结果的历史checkpoint"); the two DMR1 finals (v1-new `2ffba057…`, V2-M `2cfa7bed…`, 16.43
   GiB) are retired after the pod is gone (`logs/maintenance/decisions.md`, 2026-12-06), then the relay is re-read live
   before `ders_train` is issued.
+
+## 2026-12-07 — COMPLETE; ders_train closed
+
+- Training `ders_train_20261206_151957` COMPLETE in one attempt (US-MO-1, $1.09/h, 945.0 min, all-in $17.4906 of the
+  $33.05 cap): 9,701 steps, final `2c207a3a…` on the relay and handed off, both eval-set-1 modes complete and bound to
+  it, all eight save points removed and verified absent; pod deleted, the provider confirms it gone.
+- Comparisons (`results/comparisons_seed20260726.json`; one seed, descriptive; every condition read checked as its
+  registered result), static fluid core thinking / non-thinking: end residual 15.44% / 14.56%; F-D -0.70 [-3.55, +2.11]
+  / -2.98 [-5.84, -0.18]; F-G +2.63 / +1.93; F-R -5.61 [-8.54, -2.67] / -2.46; F-E -1.40 / -2.46. Report:
+  `docs/stages/stage-1/depth_end_residual_selection/REPORT.md`.
+- `ders_train` CLOSED (2026-12-07T07:20:00Z): spent $17.4906; $27.1294 of the ceiling and the $1.00 reserve void.
+  Experiment total $21.0545 (expected $21.89; authorized capacity with reserves $58.61).
+- Ledger read 2026-12-07T07:13:37Z: billed $1,274.2943; committed $1,275.6558; $34.3442 under the $1,310 cap; balance
+  $84.6348; no pod, no volume. No cap raise, top-up, storage purchase or closed remainder.
+- Weights: the init (3.73 GiB) and the final (7.46 GiB) stay on the relay (approved); relay 38.77 GiB headroom at
+  07:14Z. Evidence on the dev box (`~/aad-artifacts/stage1_depth_end_residual_selection/`, 192 MB).
+- Revisit when: the maintainer chooses the second-seed method (REPORT.md section 7).

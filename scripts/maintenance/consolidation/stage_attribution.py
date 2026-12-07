@@ -2019,9 +2019,10 @@ STAGE_1 = [
         id="depth_end_residual_selection",
         kind="experiment",
         stage_id="1",
-        status=("APPROVED 2026-12-06 (maintainer, review of 4f920a75): design and budget approved, grants in "
-                "sequence (ders_select, then ders_train after its closeout and a fresh ledger); review repairs done at "
-                "$0; formal selection next"),
+        status=("COMPLETE 2026-12-07 ($21.0545; ders_select and ders_train closed): the end-residual arm is not "
+                "distinguished from D in thinking mode (-0.70 pp) and below it in non-thinking mode (-2.98 pp), below "
+                "the real-margin arm in thinking mode (-5.61 pp); its init and final kept on the relay; the maintainer "
+                "chooses the second-seed method (REPORT.md section 7)"),
         title=("Depth end-residual selection: greedy 36 -> 16 by the absolute end-of-stack representation change of "
                "actually bypassing a block"),
         question=("With the same calibration data and recovery training, does choosing the kept blocks by the absolute "
@@ -2045,6 +2046,7 @@ STAGE_1 = [
         ],
         external_material=[
             "docs/stages/stage-1/depth_end_residual_selection/REVIEW.md -- the design and preparation report for review",
+            "docs/stages/stage-1/depth_end_residual_selection/REPORT.md -- the completion report (2026-12-07)",
         ],
         decisions=["the maintainer's brief of 2026-12-06 (one more depth-selection method: the absolute end-of-stack "
                    "residual of an actual bypass; preparation only, $0; stop at READY_FOR_REVIEW)",

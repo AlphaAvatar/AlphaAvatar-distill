@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-06 (UTC). depth_end_residual_selection (Stage 1) READY_FOR_REVIEW: a new depth-selection method (the absolute end-of-stack residual of an actual bypass) designed, implemented and prepared at $0 ([`REVIEW.md`](../../docs/stages/stage-1/depth_end_residual_selection/REVIEW.md)); nothing granted or run; funding ($3.25 if both grants at once) and relay storage (10.19 GiB at the training peak) gaps stated for decision. Earlier: depth_residual_selection (Stage 1) COMPLETE ([`REPORT.md`](../../docs/stages/stage-1/depth_residual_selection/REPORT.md)); drs_select and drs_train closed ($16.3935); init and final on the relay. depth_margin_selection round 8 COMPLETE ([`REPORT.md`](../../docs/stages/stage-1/depth_margin_selection/REPORT.md)); `AGENTS.md` became an index over [`docs/agents/`](../../docs/agents/). P1 COMPLETE and waiting for review.
+**Updated:** 2026-12-07 (UTC). depth_end_residual_selection (Stage 1) COMPLETE: the end-of-stack absolute residual arm selected, trained and evaluated, compared with D, pure gradient, real margin and the local residual arm ([`REPORT.md`](../../docs/stages/stage-1/depth_end_residual_selection/REPORT.md)); ders_select and ders_train closed ($21.0545); init and final on the relay; the maintainer chooses the second-seed method. Earlier: depth_residual_selection and depth_margin_selection COMPLETE; dev-box and relay retirements of 2026-12-06 (`logs/maintenance/decisions.md`).
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,12 +9,12 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**DEPTH END-RESIDUAL SELECTION (STAGE 1, `depth_end_residual_selection`): READY_FOR_REVIEW 2026-12-06 -- PREPARATION AT $0; NOTHING GRANTED, ISSUED OR RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
-- Review report `docs/stages/stage-1/depth_end_residual_selection/REVIEW.md`; design `configs/stages/stage-1/depth_end_residual_selection/design.json`.
-- Metric: E_l^end(S) = sum_i w_i sum_{t in M_i} ||H_end^{S\l} - H_end^S||^2 at the final norm's input, the current student as the reference every round, a real bypass with every later block re-run, D's calibration stream and frozen weights, no normalisation; zero is legal, non-finite or incomplete input refuses. Core `src/aadistill/initialization/statistics/end_residual.py`.
-- Proposed: `ders_select` expected $5.18, cap $7.99, every attempt $11.99, reserve $1.00; `ders_train` expected $16.71, cap $33.05, every attempt $44.62, reserve $1.00. Live ledger 11:03Z: $55.3603 left, no open grant; both grants at once are $3.25 short; in sequence the training grant fits if the selection bills at most $9.74.
-- Storage (relay read live 10:48Z: 33.656 GiB headroom): the selection fits; the training peak is 10.19 GiB short. Options in `plans/storage_plan.json`. After the 2026-12-06 dev-box cleanup (six weight files retired by the maintainer, 37.44 GiB, tombstones `devbox_20261206_*`; dev box 42 GiB free) relocating 11.2 GiB of relay objects to the dev box is executable; nothing on the relay moved.
-- Decisions owed: REVIEW.md section 7.
+**DEPTH END-RESIDUAL SELECTION (STAGE 1, `depth_end_residual_selection`): COMPLETE 2026-12-07 -- WAITING FOR REVIEW; NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+- Report `docs/stages/stage-1/depth_end_residual_selection/REPORT.md`; comparisons `logs/stages/stage-1/depth_end_residual_selection/results/comparisons_seed20260726.json` (one seed, descriptive; every condition read checked as its registered result).
+- Static fluid formal core (570 items), thinking / non-thinking: end residual 15.44% / 14.56%; F-D -0.70 [-3.55, +2.11] / -2.98 [-5.84, -0.18]; F-G +2.63 / +1.93; F-R -5.61 [-8.54, -2.67] / -2.46; F-E -1.40 / -2.46. Final validation KD 0.4190 (D 0.4104). Thinking context-limit hits 20 (D 31).
+- Sessions, one attempt each: select `ders_select_20261206_120129` $3.5639 (kept 0, 1, 4-7, 17-19, 22, 24, 27, 31, 33-35; init `51fe0f17…`; not a reuse); train `ders_train_20261206_151957` $17.4906 (9,701 steps, final `2c207a3a…`, both modes). No stop rule, no protocol change, no takeover.
+- Grants ders_select and ders_train CLOSED (remainders void); committed $1,275.6558 of $1,310 at 07:13Z ($34.3442 left).
+- Weights: init and final on the relay (approved, KEEP); save points all removed. Relay room was made by retiring two DMR1 finals (maintainer, 2026-12-06). Decisions owed: REPORT.md section 7.
 
 **DEPTH MARGIN SELECTION (STAGE 1, `depth_margin_selection`): ROUND 8 COMPLETE 2026-12-05 -- WAITING FOR REVIEW; NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/depth_margin_selection/REPORT.md`; comparisons `logs/stages/stage-1/depth_margin_selection/results/comparisons_seed20260726.json` (one seed, descriptive).
@@ -4860,7 +4860,7 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap | `$1206.3612` spent of `$1310.0000`, leaving `$103.6388` |
+| project cap | `$1223.8518` spent of `$1310.0000`, leaving `$86.1482` |
 
 **Full-ceiling sessions the FORMAL allowance funds: 3.** 4 ceilings cost `$120.0000` and the formal allowance has `$98.8304`. Dividing the PACKAGE balance instead gives 3, which is the error: the engineering allowance cannot pay for a formal probe.
 

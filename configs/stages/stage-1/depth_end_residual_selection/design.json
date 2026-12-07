@@ -6,7 +6,7 @@
  "training_execution_stage": "stage3_recovery",
  "recorded_utc": "2026-12-06",
  "branch": "research/reasoning-inheritance",
- "status": "APPROVED 2026-12-06 (maintainer, review of 4f920a75): the design, the metric and its rules; ders_select $7.99 / $11.99 / $1.00 and ders_train $33.05 / $44.62 / $1.00, granted IN SEQUENCE (ders_select first, closed with its remainder void, the live ledger re-read, then ders_train); the init and final kept on the relay for review and a possible second seed. Formal execution after the review repairs (2026-12-06). No cap raise, top-up, storage purchase, closed grant's remainder or protected-object handling without a new decision",
+ "status": "COMPLETE 2026-12-07: selection ders_select_20261206_120129 ($3.5639) and training ders_train_20261206_151957 ($17.4906), one attempt each, both grants closed; not a reuse; results in docs/stages/stage-1/depth_end_residual_selection/REPORT.md. APPROVED 2026-12-06 (maintainer, review of 4f920a75): the design, the metric and its rules; ders_select $7.99 / $11.99 / $1.00 and ders_train $33.05 / $44.62 / $1.00, granted in sequence; the init and final kept on the relay for review and a possible second seed",
  "question": "With the same calibration data and the same recovery training, does choosing the 16 kept blocks by the ABSOLUTE change of the end-of-stack representation (before the final norm) when a block of the current student is actually removed give a better recovered student than the KL selection (D), the signed margin gradient, the real margin damage and the local window-normalised residual?",
  "scope": {
   "adds": "one selection method (this arm); no other residual metric, J-BI or new arm is prepared",

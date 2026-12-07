@@ -10,7 +10,7 @@
  },
  "design": {
   "path": "configs/stages/stage-1/depth_end_residual_selection/design.json",
-  "sha256": "ec88b18203e17a868066050e638f08e8ee03c1ae3f15da47e1c41dbb3e54382a"
+  "sha256": "aca74724939075cc2c146e42c0490bdfacbce686cad69518cf5af2a18b38898b"
  },
  "teacher": {
   "model": "Qwen/Qwen3-4B",

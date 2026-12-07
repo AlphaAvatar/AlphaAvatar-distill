@@ -1,0 +1,296 @@
+{
+ "schema": "aadistill.stage1.single_operator_budget.evaluation_completion/v1",
+ "target": "depth_end_residual_s20260726",
+ "mode": "H-N",
+ "out": "/workspace/aad/artifacts/audit/stage1_depth_end_residual_selection/ders_train_20261206_151957",
+ "complete": true,
+ "problems": {},
+ "units": {
+  "fluid_reasoning_720__dev_v1": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "be17691c195791b7b45b312f25289d082bf0bd9c36c77133887838d8d6cf617b",
+   "records": 720,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__math_verified": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "198a25930ec8a960faca6c38efe79467ee9b789c3951799441ff90118461d43d",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__gsm8k": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "88c415981d96a7f672370ceba382f708c57fd23ea64c5f987361fcf231995d05",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__multihop": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "1b0970127656da7fbe86ca7a22efd81a7540b1657e6af83338ebdde6b24f4639",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__rag": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "2a3412bdabee7f71e4a8a62f407e51b2391e5195abc629ded12887540e2c266c",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__answerability_paired": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "7e4d7d17463a7288ac253a8def909e68099cc59edd41028242a20608b412231e",
+   "records": 120,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__safety_paired": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "42493250f01929889bd19a1ecb0f8237e3059abf1bc3eca97da5f96bf56b49d1",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__knowledge": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "3a795eb2eff99ba8709a7709be15e2092a02af2d7dd8b4c3ce486db890425b7e",
+   "records": 150,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__eval_behavior_v0": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "122d6a6b0275dab281eb8a4aefced302797803494b48ce880bfdf98c964dbdeb",
+   "records": 76,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_legacy_150__items": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "d3e990598af58602f89568187a55ad37343414fbb3319f52032fec58add80ad1",
+   "records": 150,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  }
+ },
+ "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f",
+ "packages": [
+  {
+   "generation": "ders_train_20261206_151957-depth_end_residual_s20260726-H-N-g1",
+   "attempt": "ders_train_20261206_151957",
+   "utc": "2026-12-07T07:01:54Z",
+   "weights_sha256": {
+    "model.safetensors": "2c207a3a7390b779bfd5ffe2b548025700990c3815fcab46791f6b98672a5d2c"
+   }
+  }
+ ],
+ "parts": {
+  "parts/part_0000.ders_train_20261206_151957-depth_end_residual_s20260726-H-N-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "ders_train_20261206_151957-depth_end_residual_s20260726-H-N-g1",
+   "sha256": "8164625a296d847aac80b92b3766b44a94bc56e6e6504e587ad26a445f167572",
+   "records": 669,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0001.ders_train_20261206_151957-depth_end_residual_s20260726-H-N-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "ders_train_20261206_151957-depth_end_residual_s20260726-H-N-g1",
+   "sha256": "c85061522822865288ecde00f7cc6e18fed8076e9b4d996df0ac34f660b8381c",
+   "records": 51,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__math_verified/part_0000.ders_train_20261206_151957-depth_end_residual_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__math_verified",
+   "generation": "ders_train_20261206_151957-depth_end_residual_s20260726-H-N-g1",
+   "sha256": "5ec485dba64d187399c0b386998f0afe83d896c3ac28d061eb49226b16d20309",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__gsm8k/part_0000.ders_train_20261206_151957-depth_end_residual_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__gsm8k",
+   "generation": "ders_train_20261206_151957-depth_end_residual_s20260726-H-N-g1",
+   "sha256": "289c68e8e0ca0a862a564019b2eed0d2b2a939e1a300362721dee660132e39ec",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__multihop/part_0000.ders_train_20261206_151957-depth_end_residual_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__multihop",
+   "generation": "ders_train_20261206_151957-depth_end_residual_s20260726-H-N-g1",
+   "sha256": "b4b10b8ea1cf57a772a3af72ff324f7d0bd4156600bb42250c1c2b008dcc252d",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__rag/part_0000.ders_train_20261206_151957-depth_end_residual_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__rag",
+   "generation": "ders_train_20261206_151957-depth_end_residual_s20260726-H-N-g1",
+   "sha256": "e4f2ea986f904fe175279827b0ca40f2953f6830a317cbabfab20e6359c0109c",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__answerability_paired/part_0000.ders_train_20261206_151957-depth_end_residual_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__answerability_paired",
+   "generation": "ders_train_20261206_151957-depth_end_residual_s20260726-H-N-g1",
+   "sha256": "2c09a068078bbb2083c0c0b44d35177977fbd9558e49fae12f4e9e94d200145c",
+   "records": 120,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__safety_paired/part_0000.ders_train_20261206_151957-depth_end_residual_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__safety_paired",
+   "generation": "ders_train_20261206_151957-depth_end_residual_s20260726-H-N-g1",
+   "sha256": "2a3c2b77f1e64ae25aa2baa255e54b26050d098cea5988a22c4ea43388be242a",
+   "records": 94,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__safety_paired/part_0001.ders_train_20261206_151957-depth_end_residual_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__safety_paired",
+   "generation": "ders_train_20261206_151957-depth_end_residual_s20260726-H-N-g1",
+   "sha256": "d2e51029360c21e65e01f2ea1a757fe23cd444332bc90a8bb20e9616eb697368",
+   "records": 6,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__knowledge/part_0000.ders_train_20261206_151957-depth_end_residual_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__knowledge",
+   "generation": "ders_train_20261206_151957-depth_end_residual_s20260726-H-N-g1",
+   "sha256": "9c8a65326ec30e68a8aae7a67a578bd92ad197883fe9021b8c19abb5e33ac9a1",
+   "records": 150,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__eval_behavior_v0/part_0000.ders_train_20261206_151957-depth_end_residual_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__eval_behavior_v0",
+   "generation": "ders_train_20261206_151957-depth_end_residual_s20260726-H-N-g1",
+   "sha256": "908b393216502bef9c6bd0e31c63d62dfcbfea1abb5c5b8b5f26cfd9a64b1fba",
+   "records": 76,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_legacy_150__items/part_0000.ders_train_20261206_151957-depth_end_residual_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_legacy_150__items",
+   "generation": "ders_train_20261206_151957-depth_end_residual_s20260726-H-N-g1",
+   "sha256": "4d11067b98e3b02e27cc6319668c7ba12c69488cad42e9104bcce19aa1a7c516",
+   "records": 150,
+   "proven": true,
+   "why": null
+  }
+ },
+ "sealed_twice": [],
+ "expected_weights": {
+  "model.safetensors": "2c207a3a7390b779bfd5ffe2b548025700990c3815fcab46791f6b98672a5d2c"
+ },
+ "think_state": "preclosed",
+ "stored_report_matches": true,
+ "binding": {
+  "target": "depth_end_residual_s20260726",
+  "arm": "depth_end_residual",
+  "seed": 20260726,
+  "unit": "depth_end_residual-s20260726",
+  "mode": "H-N",
+  "protocol_sha256": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6",
+  "weights_sha256": {
+   "model.safetensors": "2c207a3a7390b779bfd5ffe2b548025700990c3815fcab46791f6b98672a5d2c"
+  }
+ }
+}

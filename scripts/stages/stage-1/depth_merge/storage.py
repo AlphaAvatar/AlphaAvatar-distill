@@ -159,11 +159,11 @@ INVENTORY_RULES = (
      "arm's trained final (drs_train_20261205_131358, e5797762...): kept on the relay, its only copy (maintainer's "
      "third brief of 2026-12-04; retention pending the review of its REPORT.md section 9)"),
     ("durable/stage1_depth_end_residual_selection/depth_end_residual/init", "KEEP", "the end-residual arm's 16-layer "
-     "init (ders_select, not yet run): the training session will stage it from here, its only copy; kept for review and "
-     "a possible second seed"),
+     "init (ders_select_20261206_120129, 51fe0f17...): its only copy, kept for review and a possible second seed "
+     "(maintainer 2026-12-06)"),
     ("durable/stage1_depth_end_residual_selection/depth_end_residual/depth_end_residual-s20260726/final", "KEEP",
-     "the end-residual arm's trained final (ders_train, not yet run): kept on the relay for review and a possible "
-     "second seed (proposed placement, pending the maintainer's approval)"),
+     "the end-residual arm's trained final (ders_train_20261206_151957, 2c207a3a...): its only copy, kept on the "
+     "relay for review and a possible second seed (maintainer 2026-12-06)"),
     ("durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/final", "RETIRED", "V2-M's trained "
      "final (dmr1_loop_train_20261201_143710; kept 2026-11-30); retired 2026-12-06 (maintainer: historical checkpoints "
      "with their results may be deleted) for depth_end_residual_selection's training peak, tombstone "

@@ -1,0 +1,4426 @@
+{
+  "schema": "aadistill.stage1.depth_end_residual_selection.authorization_session/v1",
+  "provider_cli": {
+    "path": "/home/ecs-user/.local/bin/runpodctl",
+    "version": "runpodctl 3.0.1-551d6a4",
+    "pod_create_terminate_after": false
+  },
+  "session_id": "stage1_depth_end_residual_selection-ders_train",
+  "session_spec": {
+    "session_id": "stage1_depth_end_residual_selection-ders_train",
+    "schema": "aadistill.stage1.depth_end_residual_selection.authorization_session/v1",
+    "description": "DERS: depth_end_residual's one seed trained (SOB1's depth recipe) and evaluated at 8,192 tokens",
+    "deployment": {
+      "artifact_collector": "scripts/shared/pod/collect_artifacts.py",
+      "checkout_root": "/workspace/aad",
+      "min_cuda_version": "13.0",
+      "provider_cli_candidates": [
+        "/home/ecs-user/.local/bin/runpodctl",
+        "/home/ecs-user/.local/bin/runpodctl"
+      ],
+      "remote_python": "/opt/train/bin/python",
+      "setup_script": "scripts/shared/pod/autoinit_preflight_setup.sh",
+      "watchdog": "scripts/shared/pod/watchdog.py",
+      "workspace_root": "/workspace",
+      "selected_provider_cli": "/home/ecs-user/.local/bin/runpodctl"
+    },
+    "deployment_digest": "37616bcfa390f46d38bcbb320cec690f8b3333b062c3ea26c5d3e7248008edae",
+    "authorization_path": "logs/stages/stage-1/depth_end_residual_selection/runs/ders_train_20261206_151957/governance/authorization.json",
+    "authorization_type": "EngineeringAuthorization.load",
+    "plan_id": "stage1.depth_end_residual_selection",
+    "plan_hash": "6fc7a40479a74d692644934763c50cd97ec69615d369e2ef519ba5305fa52135",
+    "status_path": "/workspace/stage1_depth_end_residual_selection.status",
+    "run_log_path": "/workspace/stage1_depth_end_residual_selection_run.log",
+    "driver_job_id": "stage1_depth_end_residual_selection_driver",
+    "markers": {
+      "success": "ALL_DONE",
+      "failure": [
+        "RUN_FAILED"
+      ],
+      "incomplete": []
+    },
+    "artifacts": {
+      "audit_dirname": "stage1_depth_end_residual_selection",
+      "evidence_filename": "report.json",
+      "archive_basename": "stage1_depth_end_residual_selection",
+      "spec_success": "configs/stages/stage-1/depth_end_residual_selection/artifacts.json",
+      "spec_failed": "configs/stages/stage-1/depth_end_residual_selection/artifacts.json",
+      "report_names": []
+    },
+    "setup": {
+      "env": {
+        "SESSION_KIND": "stage1_depth_end_residual_selection",
+        "TEACHER_MODEL": "Qwen/Qwen3-4B"
+      },
+      "required_env": [
+        "SESSION_COMMIT",
+        "BUNDLE_NAME",
+        "SESSION_STATUS",
+        "SESSION_KIND",
+        "TEACHER_REVISION",
+        "TEACHER_MODEL"
+      ],
+      "relay_inputs": [
+        {
+          "repo": "AlphaAvatar/aadistill-artifacts",
+          "path": "transfer/stage3_sr/A-MIX-6cat-sr/4c794692a1d6072c/blocks.npz",
+          "dest": "artifacts/stages/stage-2/teacher_modes/packs_6cat/A-MIX-6cat-sr",
+          "sha256": "4c794692a1d6072ced81c2192aa3493b14dab9a6904132a44645c93107cdbfee",
+          "also_stage_to": null
+        },
+        {
+          "repo": "AlphaAvatar/aadistill-artifacts",
+          "path": "transfer/stage3_sr/A-MIX-6cat-sr/aaa6fcb0b708f766/ladder.json",
+          "dest": "artifacts/stages/stage-2/teacher_modes/packs_6cat/A-MIX-6cat-sr",
+          "sha256": "aaa6fcb0b708f7665c4e7b4f9c8fe94666f024425075984ecf90250b735d0519",
+          "also_stage_to": null
+        },
+        {
+          "repo": "AlphaAvatar/aadistill-artifacts",
+          "path": "transfer/stage3_sr/A-MIX-6cat-sr/63ad3c7fbc8dd2ca/audit.jsonl",
+          "dest": "artifacts/stages/stage-2/teacher_modes/packs_6cat/A-MIX-6cat-sr",
+          "sha256": "63ad3c7fbc8dd2ca2ee4992565f4f85f79184487dea15c512f41a9d40fb0b598",
+          "also_stage_to": null
+        }
+      ],
+      "local_assets": [
+        "battery_v2:artifacts/stages/stage-3/eval"
+      ],
+      "uv_max_seconds": 1500,
+      "tests_max_seconds": 600,
+      "teacher_revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+      "test_ignores": [],
+      "test_paths": [],
+      "setup_markers": [
+        "ENV_READY",
+        "REPO_READY",
+        "ASSETS_STAGED",
+        "TRAIN_ENV",
+        "VLLM_READY",
+        "TEACHER_READY",
+        "AUTHORIZATION_OK",
+        "SETUP_DONE"
+      ]
+    },
+    "n_prechecks": 15,
+    "teardown": {
+      "always": true,
+      "require_provider_confirmation": true
+    }
+  },
+  "timeline": [
+    {
+      "utc": "2026-12-06T15:20:59+00:00",
+      "elapsed_min": 0.0,
+      "msg": "polling 1754.7 min: the plan's 1752.7 min hard bound plus two 60 s polls (derived)"
+    },
+    {
+      "utc": "2026-12-06T15:20:59+00:00",
+      "elapsed_min": 0.0,
+      "msg": "budget: expected 1650 min $30.52 \u00b7 soft $32.24 \u00b7 hard $32.42 (authorized $33.05)"
+    },
+    {
+      "utc": "2026-12-06T15:20:59+00:00",
+      "elapsed_min": 0.0,
+      "msg": "NVIDIA L40S $1.09/h, stock Low"
+    },
+    {
+      "utc": "2026-12-06T15:21:00+00:00",
+      "elapsed_min": 0.0,
+      "msg": "account funds OK: the provider account holds $102.0611 against the $32.4247 this session must be able to fund"
+    },
+    {
+      "utc": "2026-12-06T15:21:00+00:00",
+      "elapsed_min": 0.0,
+      "msg": "account resources OK: the provider account holds only the 0 resource(s) the records account for"
+    },
+    {
+      "utc": "2026-12-06T15:21:00+00:00",
+      "elapsed_min": 0.0,
+      "msg": "DERS and its ders_train kind are open"
+    },
+    {
+      "utc": "2026-12-06T15:21:00+00:00",
+      "elapsed_min": 0.0,
+      "msg": "a DERS ders_train artifact, unused"
+    },
+    {
+      "utc": "2026-12-06T15:21:00+00:00",
+      "elapsed_min": 0.0,
+      "msg": "1 x NVIDIA L40S at no more than $1.11/h for the pod, as granted"
+    },
+    {
+      "utc": "2026-12-06T15:21:00+00:00",
+      "elapsed_min": 0.0,
+      "msg": "all-in $32.9280 over 1753.935 min, inside $33.05"
+    },
+    {
+      "utc": "2026-12-06T15:21:00+00:00",
+      "elapsed_min": 0.0,
+      "msg": "study identity 6fc7a40479a7 is the authorized one"
+    },
+    {
+      "utc": "2026-12-06T15:21:00+00:00",
+      "elapsed_min": 0.0,
+      "msg": "every bound file is in the session commit"
+    },
+    {
+      "utc": "2026-12-06T15:21:04+00:00",
+      "elapsed_min": 0.0,
+      "msg": "$33.05 inside the envelope ($44.62) and the $51.8025 the project cap leaves now"
+    },
+    {
+      "utc": "2026-12-06T15:21:04+00:00",
+      "elapsed_min": 0.0,
+      "msg": "the authorization is in session commit df14330b12b4"
+    },
+    {
+      "utc": "2026-12-06T15:21:04+00:00",
+      "elapsed_min": 0.0,
+      "msg": "the cap and the teardown reserve fit"
+    },
+    {
+      "utc": "2026-12-06T15:21:04+00:00",
+      "elapsed_min": 0.0,
+      "msg": "the artifact binds this tree's records"
+    },
+    {
+      "utc": "2026-12-06T15:21:04+00:00",
+      "elapsed_min": 0.0,
+      "msg": "depth_end_residual's initialization is on the relay with its recorded hashes"
+    },
+    {
+      "utc": "2026-12-06T15:21:04+00:00",
+      "elapsed_min": 0.0,
+      "msg": "no engine validation to reuse, or the reused record stands for this plan"
+    },
+    {
+      "utc": "2026-12-06T15:21:10+00:00",
+      "elapsed_min": 0.0,
+      "msg": "the remaining rotation needs 39.99 GiB (its peak 38.99 GiB + the 1.00 GiB margin): 4 object(s), 39.99 GiB: ACCEPTED (200) 4/4 granted an upload action"
+    },
+    {
+      "utc": "2026-12-06T15:21:10+00:00",
+      "elapsed_min": 0.0,
+      "msg": "/home/ecs-user/aad-artifacts/stage1_depth_end_residual_selection/ders_train_20261206_151957: 41.41 GiB free for the session's 1.50 GiB evidence bound"
+    },
+    {
+      "utc": "2026-12-06T15:21:10+00:00",
+      "elapsed_min": 0.0,
+      "msg": "the artifact funds the plan this launch runs (depth_end_residual)"
+    },
+    {
+      "utc": "2026-12-06T15:21:10+00:00",
+      "elapsed_min": 0.0,
+      "msg": "precheck OK: 3 relay inputs (3 from AlphaAvatar/aadistill-artifacts), 1 local assets"
+    },
+    {
+      "utc": "2026-12-06T15:21:11+00:00",
+      "elapsed_min": 0.0,
+      "msg": "attempt 1 (--data-center-ids US-TX-4,US-TX-3,US-MO-1,OC-AU-1,US-NC-1,EUR-IS-2,EU-NL-1): capacity \u2014 {\"error\":\"failed to create pod: There are no longer any instances available with the requested specifications. Please refresh and try again.\",\"code\":\"bad_request\",\"status\":400}"
+    },
+    {
+      "utc": "2026-12-06T15:23:12+00:00",
+      "elapsed_min": 0.0,
+      "msg": "attempt 2 (--data-center-ids AP-IN-1,AP-IN-2,AP-JP-1,CA-MTL-1,CA-MTL-3,CA-MTL-4,EU-CZ-1,EU-FR-1,EU-RO-1,EU-SE-1,EUR-IS-3,EUR-IS-4,EUR-IS-5,EUR-NO-1,EUR-NO-2,US-CA-2,US-CO-1,US-GA-2,US-IL-1,US-KS-2,US-MD-1,US-MO-2,US-NC-2,US-NC-3,US-NE-1,US-PA-1,US-WA-1,US-WA-2): capacity \u2014 {\"error\":\"failed to create pod: There are no longer any instances available with the requested specifications. Please refresh and try again.\",\"code\":\"bad_request\",\"status\":400}"
+    },
+    {
+      "utc": "2026-12-06T15:25:14+00:00",
+      "elapsed_min": 0.02,
+      "msg": "watchdog detached \u2014 hard 1753 min = $32.42"
+    },
+    {
+      "utc": "2026-12-06T15:25:14+00:00",
+      "elapsed_min": 0.03,
+      "msg": "created 6d1gjcg0dydly3 at $1.09/h in US-MO-1"
+    },
+    {
+      "utc": "2026-12-06T15:26:08+00:00",
+      "elapsed_min": 0.92,
+      "msg": "  starting (60s) \u2014 $0.02"
+    },
+    {
+      "utc": "2026-12-06T15:27:11+00:00",
+      "elapsed_min": 1.97,
+      "msg": "  starting (120s) \u2014 $0.04"
+    },
+    {
+      "utc": "2026-12-06T15:28:14+00:00",
+      "elapsed_min": 3.02,
+      "msg": "  starting (180s) \u2014 $0.05"
+    },
+    {
+      "utc": "2026-12-06T15:28:24+00:00",
+      "elapsed_min": 3.2,
+      "msg": "TCP 22 at 64.247.206.214:18083 after 3.2 min"
+    },
+    {
+      "utc": "2026-12-06T15:28:27+00:00",
+      "elapsed_min": 3.24,
+      "msg": "draw 1: ssh reachable \u2014 $0.06"
+    },
+    {
+      "utc": "2026-12-06T15:28:51+00:00",
+      "elapsed_min": 3.63,
+      "msg": "draw 1: image identity runpod/pytorch:1.1.0-cu1300-torch291-ubuntu2404@595.112.07"
+    },
+    {
+      "utc": "2026-12-06T15:28:51+00:00",
+      "elapsed_min": 3.63,
+      "msg": "draw 1: running setup"
+    },
+    {
+      "utc": "2026-12-06T15:30:58+00:00",
+      "elapsed_min": 5.76,
+      "msg": "draw 1: setup complete \u2014 $0.10"
+    },
+    {
+      "utc": "2026-12-06T15:31:04+00:00",
+      "elapsed_min": 5.85,
+      "msg": "driver detached, pid 2650, confirmed by descriptor_probe \u2014 $0.11"
+    },
+    {
+      "utc": "2026-12-06T15:32:15+00:00",
+      "elapsed_min": 7.03,
+      "msg": "  2026-12-06T15:31:33Z MARKER:TRAIN_START:depth_end_residual-s20260726 \u2014 $0.13"
+    },
+    {
+      "utc": "2026-12-06T15:32:29+00:00",
+      "elapsed_min": 7.27,
+      "msg": "secured 2 file(s) (2 held)"
+    },
+    {
+      "utc": "2026-12-06T15:33:58+00:00",
+      "elapsed_min": 8.76,
+      "msg": "secured 3 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T15:35:27+00:00",
+      "elapsed_min": 10.24,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T15:36:55+00:00",
+      "elapsed_min": 11.71,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T15:38:24+00:00",
+      "elapsed_min": 13.18,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T15:39:53+00:00",
+      "elapsed_min": 14.67,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T15:41:21+00:00",
+      "elapsed_min": 16.14,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T15:42:49+00:00",
+      "elapsed_min": 17.61,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T15:44:17+00:00",
+      "elapsed_min": 19.08,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T15:45:46+00:00",
+      "elapsed_min": 20.55,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T15:47:14+00:00",
+      "elapsed_min": 22.03,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T15:48:44+00:00",
+      "elapsed_min": 23.52,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T15:50:13+00:00",
+      "elapsed_min": 25.01,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T15:51:42+00:00",
+      "elapsed_min": 26.49,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T15:53:10+00:00",
+      "elapsed_min": 27.96,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T15:54:39+00:00",
+      "elapsed_min": 29.44,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T15:56:08+00:00",
+      "elapsed_min": 30.93,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T15:57:37+00:00",
+      "elapsed_min": 32.41,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T15:59:06+00:00",
+      "elapsed_min": 33.89,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:00:35+00:00",
+      "elapsed_min": 35.37,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:02:04+00:00",
+      "elapsed_min": 36.86,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:03:33+00:00",
+      "elapsed_min": 38.35,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:05:02+00:00",
+      "elapsed_min": 39.82,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:06:30+00:00",
+      "elapsed_min": 41.3,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:07:59+00:00",
+      "elapsed_min": 42.77,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:09:27+00:00",
+      "elapsed_min": 44.24,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:10:56+00:00",
+      "elapsed_min": 45.72,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:12:25+00:00",
+      "elapsed_min": 47.2,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:13:53+00:00",
+      "elapsed_min": 48.67,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:15:21+00:00",
+      "elapsed_min": 50.15,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:16:50+00:00",
+      "elapsed_min": 51.62,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:18:19+00:00",
+      "elapsed_min": 53.1,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:19:47+00:00",
+      "elapsed_min": 54.57,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:21:16+00:00",
+      "elapsed_min": 56.05,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:22:45+00:00",
+      "elapsed_min": 57.53,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:24:14+00:00",
+      "elapsed_min": 59.02,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:25:42+00:00",
+      "elapsed_min": 60.49,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:27:11+00:00",
+      "elapsed_min": 61.97,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:28:39+00:00",
+      "elapsed_min": 63.45,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:30:09+00:00",
+      "elapsed_min": 64.95,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:31:38+00:00",
+      "elapsed_min": 66.42,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:33:07+00:00",
+      "elapsed_min": 67.9,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:34:35+00:00",
+      "elapsed_min": 69.38,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:36:05+00:00",
+      "elapsed_min": 70.88,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:37:34+00:00",
+      "elapsed_min": 72.35,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:39:03+00:00",
+      "elapsed_min": 73.84,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:40:31+00:00",
+      "elapsed_min": 75.31,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:42:00+00:00",
+      "elapsed_min": 76.79,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:43:29+00:00",
+      "elapsed_min": 78.27,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:44:57+00:00",
+      "elapsed_min": 79.75,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:46:26+00:00",
+      "elapsed_min": 81.23,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:47:55+00:00",
+      "elapsed_min": 82.71,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:49:24+00:00",
+      "elapsed_min": 84.19,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:50:55+00:00",
+      "elapsed_min": 85.7,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:52:24+00:00",
+      "elapsed_min": 87.19,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:53:53+00:00",
+      "elapsed_min": 88.67,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:55:21+00:00",
+      "elapsed_min": 90.14,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:56:49+00:00",
+      "elapsed_min": 91.61,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:58:18+00:00",
+      "elapsed_min": 93.09,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T16:59:46+00:00",
+      "elapsed_min": 94.56,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T17:01:16+00:00",
+      "elapsed_min": 96.06,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T17:02:46+00:00",
+      "elapsed_min": 97.56,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T17:04:15+00:00",
+      "elapsed_min": 99.04,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T17:05:43+00:00",
+      "elapsed_min": 100.51,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T17:07:11+00:00",
+      "elapsed_min": 101.98,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T17:08:40+00:00",
+      "elapsed_min": 103.46,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T17:10:09+00:00",
+      "elapsed_min": 104.94,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T17:11:39+00:00",
+      "elapsed_min": 106.44,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T17:13:07+00:00",
+      "elapsed_min": 107.91,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T17:14:36+00:00",
+      "elapsed_min": 109.39,
+      "msg": "secured 2 file(s) (5 held)"
+    },
+    {
+      "utc": "2026-12-06T17:17:25+00:00",
+      "elapsed_min": 112.21,
+      "msg": "secured 1 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:18:54+00:00",
+      "elapsed_min": 113.69,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:20:23+00:00",
+      "elapsed_min": 115.18,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:21:51+00:00",
+      "elapsed_min": 116.65,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:23:20+00:00",
+      "elapsed_min": 118.12,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:24:48+00:00",
+      "elapsed_min": 119.6,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:26:16+00:00",
+      "elapsed_min": 121.06,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:27:45+00:00",
+      "elapsed_min": 122.53,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:29:13+00:00",
+      "elapsed_min": 124.0,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:30:42+00:00",
+      "elapsed_min": 125.48,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:32:10+00:00",
+      "elapsed_min": 126.96,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:33:39+00:00",
+      "elapsed_min": 128.45,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:35:09+00:00",
+      "elapsed_min": 129.93,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:36:37+00:00",
+      "elapsed_min": 131.41,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:38:06+00:00",
+      "elapsed_min": 132.89,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:39:35+00:00",
+      "elapsed_min": 134.37,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:41:03+00:00",
+      "elapsed_min": 135.84,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:42:32+00:00",
+      "elapsed_min": 137.32,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:44:01+00:00",
+      "elapsed_min": 138.8,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:45:29+00:00",
+      "elapsed_min": 140.28,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:46:58+00:00",
+      "elapsed_min": 141.75,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:48:28+00:00",
+      "elapsed_min": 143.26,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:49:58+00:00",
+      "elapsed_min": 144.76,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:51:27+00:00",
+      "elapsed_min": 146.23,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:52:56+00:00",
+      "elapsed_min": 147.72,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:54:25+00:00",
+      "elapsed_min": 149.2,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:55:54+00:00",
+      "elapsed_min": 150.7,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:57:24+00:00",
+      "elapsed_min": 152.19,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T17:58:53+00:00",
+      "elapsed_min": 153.67,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:00:22+00:00",
+      "elapsed_min": 155.16,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:01:51+00:00",
+      "elapsed_min": 156.64,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:03:20+00:00",
+      "elapsed_min": 158.12,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:04:49+00:00",
+      "elapsed_min": 159.61,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:06:18+00:00",
+      "elapsed_min": 161.09,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:07:47+00:00",
+      "elapsed_min": 162.58,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:09:16+00:00",
+      "elapsed_min": 164.06,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:10:45+00:00",
+      "elapsed_min": 165.53,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:12:13+00:00",
+      "elapsed_min": 167.01,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:13:42+00:00",
+      "elapsed_min": 168.49,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:15:10+00:00",
+      "elapsed_min": 169.96,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:16:39+00:00",
+      "elapsed_min": 171.44,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:18:08+00:00",
+      "elapsed_min": 172.93,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:19:37+00:00",
+      "elapsed_min": 174.4,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:21:06+00:00",
+      "elapsed_min": 175.89,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:22:35+00:00",
+      "elapsed_min": 177.37,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:24:04+00:00",
+      "elapsed_min": 178.86,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:25:33+00:00",
+      "elapsed_min": 180.34,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:27:03+00:00",
+      "elapsed_min": 181.84,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:28:32+00:00",
+      "elapsed_min": 183.33,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:30:02+00:00",
+      "elapsed_min": 184.82,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:31:32+00:00",
+      "elapsed_min": 186.32,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:33:00+00:00",
+      "elapsed_min": 187.79,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:34:29+00:00",
+      "elapsed_min": 189.27,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:35:58+00:00",
+      "elapsed_min": 190.77,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:37:27+00:00",
+      "elapsed_min": 192.25,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:38:56+00:00",
+      "elapsed_min": 193.73,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:40:27+00:00",
+      "elapsed_min": 195.24,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:41:57+00:00",
+      "elapsed_min": 196.74,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:43:26+00:00",
+      "elapsed_min": 198.23,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:44:56+00:00",
+      "elapsed_min": 199.72,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:46:26+00:00",
+      "elapsed_min": 201.23,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:47:57+00:00",
+      "elapsed_min": 202.73,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:49:26+00:00",
+      "elapsed_min": 204.23,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:50:58+00:00",
+      "elapsed_min": 205.76,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:52:28+00:00",
+      "elapsed_min": 207.26,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:53:57+00:00",
+      "elapsed_min": 208.75,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:55:30+00:00",
+      "elapsed_min": 210.29,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:57:00+00:00",
+      "elapsed_min": 211.79,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T18:59:50+00:00",
+      "elapsed_min": 214.62,
+      "msg": "secured 1 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:01:22+00:00",
+      "elapsed_min": 216.16,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:02:55+00:00",
+      "elapsed_min": 217.7,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:04:24+00:00",
+      "elapsed_min": 219.19,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:05:54+00:00",
+      "elapsed_min": 220.69,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:07:23+00:00",
+      "elapsed_min": 222.18,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:08:53+00:00",
+      "elapsed_min": 223.68,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:10:23+00:00",
+      "elapsed_min": 225.17,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:11:52+00:00",
+      "elapsed_min": 226.65,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:13:20+00:00",
+      "elapsed_min": 228.13,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:14:50+00:00",
+      "elapsed_min": 229.62,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:16:18+00:00",
+      "elapsed_min": 231.09,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:17:47+00:00",
+      "elapsed_min": 232.58,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:19:16+00:00",
+      "elapsed_min": 234.06,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:20:45+00:00",
+      "elapsed_min": 235.54,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:22:13+00:00",
+      "elapsed_min": 237.01,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:23:42+00:00",
+      "elapsed_min": 238.49,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:25:10+00:00",
+      "elapsed_min": 239.96,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:26:40+00:00",
+      "elapsed_min": 241.45,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:28:08+00:00",
+      "elapsed_min": 242.93,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:29:38+00:00",
+      "elapsed_min": 244.42,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:31:07+00:00",
+      "elapsed_min": 245.91,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:32:37+00:00",
+      "elapsed_min": 247.4,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:34:06+00:00",
+      "elapsed_min": 248.9,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:35:36+00:00",
+      "elapsed_min": 250.39,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:37:04+00:00",
+      "elapsed_min": 251.86,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:38:33+00:00",
+      "elapsed_min": 253.34,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:40:02+00:00",
+      "elapsed_min": 254.82,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:41:30+00:00",
+      "elapsed_min": 256.29,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:43:01+00:00",
+      "elapsed_min": 257.81,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:44:30+00:00",
+      "elapsed_min": 259.29,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:46:00+00:00",
+      "elapsed_min": 260.79,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:47:31+00:00",
+      "elapsed_min": 262.31,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:49:01+00:00",
+      "elapsed_min": 263.81,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:50:31+00:00",
+      "elapsed_min": 265.3,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:52:00+00:00",
+      "elapsed_min": 266.79,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:53:29+00:00",
+      "elapsed_min": 268.27,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:55:00+00:00",
+      "elapsed_min": 269.79,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:57:11+00:00",
+      "elapsed_min": 271.97,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T19:58:40+00:00",
+      "elapsed_min": 273.46,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:00:09+00:00",
+      "elapsed_min": 274.95,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:01:38+00:00",
+      "elapsed_min": 276.43,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:03:09+00:00",
+      "elapsed_min": 277.93,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:04:37+00:00",
+      "elapsed_min": 279.41,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:06:08+00:00",
+      "elapsed_min": 280.92,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:07:37+00:00",
+      "elapsed_min": 282.4,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:09:07+00:00",
+      "elapsed_min": 283.9,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:10:37+00:00",
+      "elapsed_min": 285.41,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:12:06+00:00",
+      "elapsed_min": 286.9,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:13:35+00:00",
+      "elapsed_min": 288.38,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:15:05+00:00",
+      "elapsed_min": 289.87,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:16:35+00:00",
+      "elapsed_min": 291.37,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:18:04+00:00",
+      "elapsed_min": 292.86,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:19:34+00:00",
+      "elapsed_min": 294.36,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:21:04+00:00",
+      "elapsed_min": 295.86,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:22:33+00:00",
+      "elapsed_min": 297.34,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:24:01+00:00",
+      "elapsed_min": 298.82,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:25:32+00:00",
+      "elapsed_min": 300.32,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:27:01+00:00",
+      "elapsed_min": 301.8,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:28:30+00:00",
+      "elapsed_min": 303.29,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:29:59+00:00",
+      "elapsed_min": 304.77,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:31:29+00:00",
+      "elapsed_min": 306.27,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:32:58+00:00",
+      "elapsed_min": 307.76,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:34:27+00:00",
+      "elapsed_min": 309.24,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:35:55+00:00",
+      "elapsed_min": 310.71,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:37:24+00:00",
+      "elapsed_min": 312.19,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:38:53+00:00",
+      "elapsed_min": 313.67,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:41:56+00:00",
+      "elapsed_min": 316.72,
+      "msg": "secured 1 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:43:26+00:00",
+      "elapsed_min": 318.22,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:44:55+00:00",
+      "elapsed_min": 319.71,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:46:24+00:00",
+      "elapsed_min": 321.19,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:47:54+00:00",
+      "elapsed_min": 322.68,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:49:23+00:00",
+      "elapsed_min": 324.17,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:50:51+00:00",
+      "elapsed_min": 325.64,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:52:20+00:00",
+      "elapsed_min": 327.12,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:53:49+00:00",
+      "elapsed_min": 328.6,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:55:17+00:00",
+      "elapsed_min": 330.07,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:56:46+00:00",
+      "elapsed_min": 331.55,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:58:14+00:00",
+      "elapsed_min": 333.03,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T20:59:44+00:00",
+      "elapsed_min": 334.52,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:01:13+00:00",
+      "elapsed_min": 336.0,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:02:41+00:00",
+      "elapsed_min": 337.48,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:04:10+00:00",
+      "elapsed_min": 338.96,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:05:39+00:00",
+      "elapsed_min": 340.44,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:07:09+00:00",
+      "elapsed_min": 341.93,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:10:00+00:00",
+      "elapsed_min": 344.78,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:11:30+00:00",
+      "elapsed_min": 346.29,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:12:59+00:00",
+      "elapsed_min": 347.77,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:14:28+00:00",
+      "elapsed_min": 349.26,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:15:57+00:00",
+      "elapsed_min": 350.74,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:17:27+00:00",
+      "elapsed_min": 352.25,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:18:57+00:00",
+      "elapsed_min": 353.74,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:20:28+00:00",
+      "elapsed_min": 355.25,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:21:56+00:00",
+      "elapsed_min": 356.73,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:23:26+00:00",
+      "elapsed_min": 358.22,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:24:55+00:00",
+      "elapsed_min": 359.71,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:26:25+00:00",
+      "elapsed_min": 361.2,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:27:54+00:00",
+      "elapsed_min": 362.68,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:29:23+00:00",
+      "elapsed_min": 364.18,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:30:53+00:00",
+      "elapsed_min": 365.67,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:32:23+00:00",
+      "elapsed_min": 367.17,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:33:52+00:00",
+      "elapsed_min": 368.66,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:35:21+00:00",
+      "elapsed_min": 370.14,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:36:51+00:00",
+      "elapsed_min": 371.65,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:38:22+00:00",
+      "elapsed_min": 373.16,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:39:51+00:00",
+      "elapsed_min": 374.64,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:41:20+00:00",
+      "elapsed_min": 376.13,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:42:50+00:00",
+      "elapsed_min": 377.62,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:44:20+00:00",
+      "elapsed_min": 379.13,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:45:49+00:00",
+      "elapsed_min": 380.61,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:47:18+00:00",
+      "elapsed_min": 382.09,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:48:48+00:00",
+      "elapsed_min": 383.59,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:50:19+00:00",
+      "elapsed_min": 385.1,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:51:47+00:00",
+      "elapsed_min": 386.58,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:53:17+00:00",
+      "elapsed_min": 388.08,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:54:48+00:00",
+      "elapsed_min": 389.58,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:56:17+00:00",
+      "elapsed_min": 391.07,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:57:45+00:00",
+      "elapsed_min": 392.55,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T21:59:15+00:00",
+      "elapsed_min": 394.04,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:00:44+00:00",
+      "elapsed_min": 395.52,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:02:14+00:00",
+      "elapsed_min": 397.02,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:03:43+00:00",
+      "elapsed_min": 398.51,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:05:12+00:00",
+      "elapsed_min": 399.99,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:06:42+00:00",
+      "elapsed_min": 401.5,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:08:12+00:00",
+      "elapsed_min": 402.99,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:09:41+00:00",
+      "elapsed_min": 404.48,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:11:11+00:00",
+      "elapsed_min": 405.97,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:12:40+00:00",
+      "elapsed_min": 407.46,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:14:09+00:00",
+      "elapsed_min": 408.94,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:15:39+00:00",
+      "elapsed_min": 410.44,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:17:08+00:00",
+      "elapsed_min": 411.93,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:18:38+00:00",
+      "elapsed_min": 413.43,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:20:08+00:00",
+      "elapsed_min": 414.92,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:24:20+00:00",
+      "elapsed_min": 419.13,
+      "msg": "secured 1 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:25:50+00:00",
+      "elapsed_min": 420.62,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:27:19+00:00",
+      "elapsed_min": 422.1,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:28:49+00:00",
+      "elapsed_min": 423.61,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:30:19+00:00",
+      "elapsed_min": 425.1,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:31:48+00:00",
+      "elapsed_min": 426.59,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:33:17+00:00",
+      "elapsed_min": 428.07,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:34:47+00:00",
+      "elapsed_min": 429.57,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:36:17+00:00",
+      "elapsed_min": 431.07,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:37:46+00:00",
+      "elapsed_min": 432.56,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:39:15+00:00",
+      "elapsed_min": 434.04,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:40:45+00:00",
+      "elapsed_min": 435.53,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:42:14+00:00",
+      "elapsed_min": 437.02,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:43:42+00:00",
+      "elapsed_min": 438.5,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:45:12+00:00",
+      "elapsed_min": 439.99,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:46:41+00:00",
+      "elapsed_min": 441.47,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:48:09+00:00",
+      "elapsed_min": 442.95,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:49:39+00:00",
+      "elapsed_min": 444.44,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:51:08+00:00",
+      "elapsed_min": 445.93,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:52:38+00:00",
+      "elapsed_min": 447.42,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:54:07+00:00",
+      "elapsed_min": 448.9,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:55:35+00:00",
+      "elapsed_min": 450.38,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:57:05+00:00",
+      "elapsed_min": 451.87,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T22:58:34+00:00",
+      "elapsed_min": 453.35,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:00:03+00:00",
+      "elapsed_min": 454.83,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:01:32+00:00",
+      "elapsed_min": 456.32,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:03:00+00:00",
+      "elapsed_min": 457.8,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:04:29+00:00",
+      "elapsed_min": 459.28,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:05:59+00:00",
+      "elapsed_min": 460.77,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:07:28+00:00",
+      "elapsed_min": 462.25,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:08:56+00:00",
+      "elapsed_min": 463.73,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:10:26+00:00",
+      "elapsed_min": 465.23,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:11:55+00:00",
+      "elapsed_min": 466.71,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:13:24+00:00",
+      "elapsed_min": 468.19,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:14:53+00:00",
+      "elapsed_min": 469.68,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:16:23+00:00",
+      "elapsed_min": 471.17,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:17:52+00:00",
+      "elapsed_min": 472.66,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:19:21+00:00",
+      "elapsed_min": 474.14,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:20:50+00:00",
+      "elapsed_min": 475.62,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:22:18+00:00",
+      "elapsed_min": 477.09,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:23:48+00:00",
+      "elapsed_min": 478.58,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:25:17+00:00",
+      "elapsed_min": 480.08,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:26:47+00:00",
+      "elapsed_min": 481.57,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:28:15+00:00",
+      "elapsed_min": 483.05,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:29:44+00:00",
+      "elapsed_min": 484.53,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:31:13+00:00",
+      "elapsed_min": 486.01,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:32:42+00:00",
+      "elapsed_min": 487.49,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:34:12+00:00",
+      "elapsed_min": 488.98,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:35:40+00:00",
+      "elapsed_min": 490.46,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:37:09+00:00",
+      "elapsed_min": 491.95,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:38:39+00:00",
+      "elapsed_min": 493.44,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:40:08+00:00",
+      "elapsed_min": 494.93,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:41:37+00:00",
+      "elapsed_min": 496.41,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:43:07+00:00",
+      "elapsed_min": 497.91,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:44:36+00:00",
+      "elapsed_min": 499.38,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:46:04+00:00",
+      "elapsed_min": 500.87,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:47:34+00:00",
+      "elapsed_min": 502.35,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:49:04+00:00",
+      "elapsed_min": 503.85,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:50:33+00:00",
+      "elapsed_min": 505.35,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:52:03+00:00",
+      "elapsed_min": 506.84,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:53:32+00:00",
+      "elapsed_min": 508.32,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:55:01+00:00",
+      "elapsed_min": 509.81,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:56:30+00:00",
+      "elapsed_min": 511.29,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:57:59+00:00",
+      "elapsed_min": 512.77,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-06T23:59:28+00:00",
+      "elapsed_min": 514.26,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:00:58+00:00",
+      "elapsed_min": 515.75,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:02:27+00:00",
+      "elapsed_min": 517.24,
+      "msg": "secured 1 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:05:15+00:00",
+      "elapsed_min": 520.04,
+      "msg": "secured 1 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:06:44+00:00",
+      "elapsed_min": 521.53,
+      "msg": "secured 3 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:08:13+00:00",
+      "elapsed_min": 523.01,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:09:42+00:00",
+      "elapsed_min": 524.49,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:11:11+00:00",
+      "elapsed_min": 525.98,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:12:40+00:00",
+      "elapsed_min": 527.46,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:14:09+00:00",
+      "elapsed_min": 528.94,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:15:39+00:00",
+      "elapsed_min": 530.44,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:17:08+00:00",
+      "elapsed_min": 531.93,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:18:37+00:00",
+      "elapsed_min": 533.41,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:20:06+00:00",
+      "elapsed_min": 534.89,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:21:36+00:00",
+      "elapsed_min": 536.39,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:23:06+00:00",
+      "elapsed_min": 537.89,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:24:35+00:00",
+      "elapsed_min": 539.37,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:26:06+00:00",
+      "elapsed_min": 540.88,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:27:36+00:00",
+      "elapsed_min": 542.38,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:29:04+00:00",
+      "elapsed_min": 543.86,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:30:34+00:00",
+      "elapsed_min": 545.36,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:32:03+00:00",
+      "elapsed_min": 546.84,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:33:32+00:00",
+      "elapsed_min": 548.32,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:35:01+00:00",
+      "elapsed_min": 549.81,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:36:30+00:00",
+      "elapsed_min": 551.29,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:37:59+00:00",
+      "elapsed_min": 552.77,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:39:28+00:00",
+      "elapsed_min": 554.26,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:40:57+00:00",
+      "elapsed_min": 555.75,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:42:26+00:00",
+      "elapsed_min": 557.22,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:43:55+00:00",
+      "elapsed_min": 558.71,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:45:24+00:00",
+      "elapsed_min": 560.19,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:46:53+00:00",
+      "elapsed_min": 561.68,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:48:22+00:00",
+      "elapsed_min": 563.15,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:49:51+00:00",
+      "elapsed_min": 564.63,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:51:20+00:00",
+      "elapsed_min": 566.12,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:52:49+00:00",
+      "elapsed_min": 567.6,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:54:17+00:00",
+      "elapsed_min": 569.08,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:55:46+00:00",
+      "elapsed_min": 570.56,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:57:15+00:00",
+      "elapsed_min": 572.05,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T00:58:44+00:00",
+      "elapsed_min": 573.53,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:00:14+00:00",
+      "elapsed_min": 575.02,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:01:43+00:00",
+      "elapsed_min": 576.51,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:03:12+00:00",
+      "elapsed_min": 577.99,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:04:41+00:00",
+      "elapsed_min": 579.47,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:06:10+00:00",
+      "elapsed_min": 580.95,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:07:39+00:00",
+      "elapsed_min": 582.44,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:09:07+00:00",
+      "elapsed_min": 583.91,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:10:36+00:00",
+      "elapsed_min": 585.4,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:12:06+00:00",
+      "elapsed_min": 586.89,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:13:35+00:00",
+      "elapsed_min": 588.37,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:15:04+00:00",
+      "elapsed_min": 589.85,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:16:33+00:00",
+      "elapsed_min": 591.34,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:18:01+00:00",
+      "elapsed_min": 592.82,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:19:31+00:00",
+      "elapsed_min": 594.31,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:21:01+00:00",
+      "elapsed_min": 595.81,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:22:30+00:00",
+      "elapsed_min": 597.29,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:23:59+00:00",
+      "elapsed_min": 598.77,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:25:28+00:00",
+      "elapsed_min": 600.26,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:26:57+00:00",
+      "elapsed_min": 601.73,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:28:26+00:00",
+      "elapsed_min": 603.22,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:29:54+00:00",
+      "elapsed_min": 604.7,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:31:23+00:00",
+      "elapsed_min": 606.18,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:32:53+00:00",
+      "elapsed_min": 607.67,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:34:22+00:00",
+      "elapsed_min": 609.15,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:35:51+00:00",
+      "elapsed_min": 610.64,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:37:20+00:00",
+      "elapsed_min": 612.13,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:38:49+00:00",
+      "elapsed_min": 613.61,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:40:19+00:00",
+      "elapsed_min": 615.11,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:41:48+00:00",
+      "elapsed_min": 616.58,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:43:16+00:00",
+      "elapsed_min": 618.06,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:44:45+00:00",
+      "elapsed_min": 619.55,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:47:33+00:00",
+      "elapsed_min": 622.35,
+      "msg": "secured 1 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:49:03+00:00",
+      "elapsed_min": 623.84,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:50:31+00:00",
+      "elapsed_min": 625.31,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:52:00+00:00",
+      "elapsed_min": 626.79,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:53:29+00:00",
+      "elapsed_min": 628.28,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:54:59+00:00",
+      "elapsed_min": 629.77,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:56:28+00:00",
+      "elapsed_min": 631.26,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:57:57+00:00",
+      "elapsed_min": 632.74,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T01:59:25+00:00",
+      "elapsed_min": 634.21,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:00:55+00:00",
+      "elapsed_min": 635.7,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:02:23+00:00",
+      "elapsed_min": 637.17,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:03:52+00:00",
+      "elapsed_min": 638.65,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:05:20+00:00",
+      "elapsed_min": 640.13,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:06:49+00:00",
+      "elapsed_min": 641.6,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:08:18+00:00",
+      "elapsed_min": 643.09,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:09:47+00:00",
+      "elapsed_min": 644.58,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:11:16+00:00",
+      "elapsed_min": 646.06,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:12:45+00:00",
+      "elapsed_min": 647.54,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:14:14+00:00",
+      "elapsed_min": 649.02,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:15:42+00:00",
+      "elapsed_min": 650.5,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:17:11+00:00",
+      "elapsed_min": 651.97,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:18:39+00:00",
+      "elapsed_min": 653.44,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:20:08+00:00",
+      "elapsed_min": 654.93,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:21:37+00:00",
+      "elapsed_min": 656.41,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:23:07+00:00",
+      "elapsed_min": 657.9,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:24:35+00:00",
+      "elapsed_min": 659.38,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:26:04+00:00",
+      "elapsed_min": 660.86,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:27:34+00:00",
+      "elapsed_min": 662.36,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:29:03+00:00",
+      "elapsed_min": 663.84,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:30:32+00:00",
+      "elapsed_min": 665.32,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:32:01+00:00",
+      "elapsed_min": 666.8,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:33:29+00:00",
+      "elapsed_min": 668.28,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:34:58+00:00",
+      "elapsed_min": 669.76,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:36:28+00:00",
+      "elapsed_min": 671.25,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:37:57+00:00",
+      "elapsed_min": 672.74,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:39:26+00:00",
+      "elapsed_min": 674.22,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:40:55+00:00",
+      "elapsed_min": 675.71,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:42:23+00:00",
+      "elapsed_min": 677.18,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:43:53+00:00",
+      "elapsed_min": 678.67,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:45:21+00:00",
+      "elapsed_min": 680.14,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:46:50+00:00",
+      "elapsed_min": 681.63,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:48:19+00:00",
+      "elapsed_min": 683.11,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:49:49+00:00",
+      "elapsed_min": 684.61,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:51:19+00:00",
+      "elapsed_min": 686.1,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:52:55+00:00",
+      "elapsed_min": 687.72,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:54:25+00:00",
+      "elapsed_min": 689.2,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:55:59+00:00",
+      "elapsed_min": 690.77,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:57:30+00:00",
+      "elapsed_min": 692.29,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T02:59:01+00:00",
+      "elapsed_min": 693.8,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:00:30+00:00",
+      "elapsed_min": 695.3,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:02:01+00:00",
+      "elapsed_min": 696.81,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:03:32+00:00",
+      "elapsed_min": 698.33,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:05:01+00:00",
+      "elapsed_min": 699.8,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:06:30+00:00",
+      "elapsed_min": 701.28,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:07:59+00:00",
+      "elapsed_min": 702.77,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:09:29+00:00",
+      "elapsed_min": 704.28,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:10:58+00:00",
+      "elapsed_min": 705.75,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:12:27+00:00",
+      "elapsed_min": 707.24,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:13:56+00:00",
+      "elapsed_min": 708.72,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:15:27+00:00",
+      "elapsed_min": 710.25,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:16:56+00:00",
+      "elapsed_min": 711.73,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:18:25+00:00",
+      "elapsed_min": 713.21,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:19:54+00:00",
+      "elapsed_min": 714.69,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:21:23+00:00",
+      "elapsed_min": 716.17,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:22:51+00:00",
+      "elapsed_min": 717.64,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:24:20+00:00",
+      "elapsed_min": 719.13,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:25:49+00:00",
+      "elapsed_min": 720.61,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:28:38+00:00",
+      "elapsed_min": 723.42,
+      "msg": "secured 1 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:30:07+00:00",
+      "elapsed_min": 724.91,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:31:36+00:00",
+      "elapsed_min": 726.39,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:33:05+00:00",
+      "elapsed_min": 727.87,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:34:34+00:00",
+      "elapsed_min": 729.35,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:36:03+00:00",
+      "elapsed_min": 730.84,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:37:32+00:00",
+      "elapsed_min": 732.32,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:39:01+00:00",
+      "elapsed_min": 733.81,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:40:30+00:00",
+      "elapsed_min": 735.29,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:41:59+00:00",
+      "elapsed_min": 736.77,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:43:28+00:00",
+      "elapsed_min": 738.26,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:44:57+00:00",
+      "elapsed_min": 739.74,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:46:26+00:00",
+      "elapsed_min": 741.22,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:47:55+00:00",
+      "elapsed_min": 742.7,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:49:24+00:00",
+      "elapsed_min": 744.19,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:50:54+00:00",
+      "elapsed_min": 745.69,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:52:24+00:00",
+      "elapsed_min": 747.18,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:53:53+00:00",
+      "elapsed_min": 748.67,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:55:22+00:00",
+      "elapsed_min": 750.16,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:56:51+00:00",
+      "elapsed_min": 751.64,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:58:20+00:00",
+      "elapsed_min": 753.12,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T03:59:48+00:00",
+      "elapsed_min": 754.6,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:01:18+00:00",
+      "elapsed_min": 756.09,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:02:47+00:00",
+      "elapsed_min": 757.57,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:04:15+00:00",
+      "elapsed_min": 759.04,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:05:44+00:00",
+      "elapsed_min": 760.52,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:07:13+00:00",
+      "elapsed_min": 762.0,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:08:41+00:00",
+      "elapsed_min": 763.48,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:10:10+00:00",
+      "elapsed_min": 764.96,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:11:39+00:00",
+      "elapsed_min": 766.44,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:13:08+00:00",
+      "elapsed_min": 767.92,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:14:37+00:00",
+      "elapsed_min": 769.4,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:16:06+00:00",
+      "elapsed_min": 770.89,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:17:35+00:00",
+      "elapsed_min": 772.37,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:19:03+00:00",
+      "elapsed_min": 773.85,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:20:32+00:00",
+      "elapsed_min": 775.33,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:22:02+00:00",
+      "elapsed_min": 776.83,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:23:30+00:00",
+      "elapsed_min": 778.29,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:24:59+00:00",
+      "elapsed_min": 779.77,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:26:27+00:00",
+      "elapsed_min": 781.24,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:27:55+00:00",
+      "elapsed_min": 782.71,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:29:24+00:00",
+      "elapsed_min": 784.19,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:30:53+00:00",
+      "elapsed_min": 785.68,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:32:23+00:00",
+      "elapsed_min": 787.17,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:33:51+00:00",
+      "elapsed_min": 788.64,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:35:20+00:00",
+      "elapsed_min": 790.13,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:36:50+00:00",
+      "elapsed_min": 791.62,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:38:21+00:00",
+      "elapsed_min": 793.14,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:39:50+00:00",
+      "elapsed_min": 794.62,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:41:19+00:00",
+      "elapsed_min": 796.11,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:42:49+00:00",
+      "elapsed_min": 797.61,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:44:23+00:00",
+      "elapsed_min": 799.17,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:45:58+00:00",
+      "elapsed_min": 800.76,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:47:26+00:00",
+      "elapsed_min": 802.23,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:48:58+00:00",
+      "elapsed_min": 803.75,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:50:29+00:00",
+      "elapsed_min": 805.27,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:51:58+00:00",
+      "elapsed_min": 806.76,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:53:30+00:00",
+      "elapsed_min": 808.3,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:55:02+00:00",
+      "elapsed_min": 809.82,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:56:31+00:00",
+      "elapsed_min": 811.3,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:58:00+00:00",
+      "elapsed_min": 812.79,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T04:59:31+00:00",
+      "elapsed_min": 814.32,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:01:04+00:00",
+      "elapsed_min": 815.85,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:02:33+00:00",
+      "elapsed_min": 817.33,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:04:03+00:00",
+      "elapsed_min": 818.83,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:05:32+00:00",
+      "elapsed_min": 820.32,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:07:01+00:00",
+      "elapsed_min": 821.81,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:09:52+00:00",
+      "elapsed_min": 824.65,
+      "msg": "secured 1 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:11:21+00:00",
+      "elapsed_min": 826.14,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:12:50+00:00",
+      "elapsed_min": 827.63,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:14:21+00:00",
+      "elapsed_min": 829.14,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:15:51+00:00",
+      "elapsed_min": 830.64,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:17:20+00:00",
+      "elapsed_min": 832.13,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:18:50+00:00",
+      "elapsed_min": 833.62,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:20:19+00:00",
+      "elapsed_min": 835.11,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:21:48+00:00",
+      "elapsed_min": 836.59,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:23:18+00:00",
+      "elapsed_min": 838.09,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:24:47+00:00",
+      "elapsed_min": 839.58,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:26:17+00:00",
+      "elapsed_min": 841.07,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:27:46+00:00",
+      "elapsed_min": 842.55,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:29:15+00:00",
+      "elapsed_min": 844.05,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:30:44+00:00",
+      "elapsed_min": 845.52,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:32:13+00:00",
+      "elapsed_min": 847.01,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:33:42+00:00",
+      "elapsed_min": 848.48,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:35:10+00:00",
+      "elapsed_min": 849.96,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:36:39+00:00",
+      "elapsed_min": 851.43,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:38:07+00:00",
+      "elapsed_min": 852.91,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:39:36+00:00",
+      "elapsed_min": 854.39,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:41:05+00:00",
+      "elapsed_min": 855.88,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:42:34+00:00",
+      "elapsed_min": 857.36,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:44:03+00:00",
+      "elapsed_min": 858.84,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:45:32+00:00",
+      "elapsed_min": 860.32,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:47:01+00:00",
+      "elapsed_min": 861.8,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:48:30+00:00",
+      "elapsed_min": 863.29,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:49:58+00:00",
+      "elapsed_min": 864.76,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:51:28+00:00",
+      "elapsed_min": 866.26,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:52:57+00:00",
+      "elapsed_min": 867.73,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:54:25+00:00",
+      "elapsed_min": 869.21,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:55:54+00:00",
+      "elapsed_min": 870.68,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:57:22+00:00",
+      "elapsed_min": 872.16,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T05:58:51+00:00",
+      "elapsed_min": 873.63,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T06:00:19+00:00",
+      "elapsed_min": 875.11,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T06:01:48+00:00",
+      "elapsed_min": 876.59,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T06:03:17+00:00",
+      "elapsed_min": 878.07,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T06:04:46+00:00",
+      "elapsed_min": 879.55,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T06:06:14+00:00",
+      "elapsed_min": 881.03,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T06:07:44+00:00",
+      "elapsed_min": 882.52,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T06:09:13+00:00",
+      "elapsed_min": 884.0,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T06:10:41+00:00",
+      "elapsed_min": 885.47,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T06:12:10+00:00",
+      "elapsed_min": 886.95,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T06:13:38+00:00",
+      "elapsed_min": 888.43,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T06:15:07+00:00",
+      "elapsed_min": 889.9,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T06:16:36+00:00",
+      "elapsed_min": 891.39,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T06:18:06+00:00",
+      "elapsed_min": 892.89,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T06:19:36+00:00",
+      "elapsed_min": 894.38,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T06:21:04+00:00",
+      "elapsed_min": 895.86,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T06:22:33+00:00",
+      "elapsed_min": 897.34,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T06:24:02+00:00",
+      "elapsed_min": 898.82,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T06:26:51+00:00",
+      "elapsed_min": 901.63,
+      "msg": "secured 2 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-07T06:28:05+00:00",
+      "elapsed_min": 902.87,
+      "msg": "  2026-12-07T06:27:27Z MARKER:TRAINED:depth_end_residual-s20260726 \u2014 $16.40"
+    },
+    {
+      "utc": "2026-12-07T06:28:19+00:00",
+      "elapsed_min": 903.11,
+      "msg": "secured 5 file(s) (7 held)"
+    },
+    {
+      "utc": "2026-12-07T06:29:33+00:00",
+      "elapsed_min": 904.34,
+      "msg": "  2026-12-07T06:29:10Z MARKER:EVAL_GENERATE:depth_end_residual_s20260726:H-T:ders_train_20261206_151957-depth_end_residual_s20260726-H-T-g1 \u2014 $16.43"
+    },
+    {
+      "utc": "2026-12-07T06:29:48+00:00",
+      "elapsed_min": 904.59,
+      "msg": "secured 6 file(s) (10 held)"
+    },
+    {
+      "utc": "2026-12-07T06:31:20+00:00",
+      "elapsed_min": 906.12,
+      "msg": "secured 1 file(s) (10 held)"
+    },
+    {
+      "utc": "2026-12-07T06:32:49+00:00",
+      "elapsed_min": 907.61,
+      "msg": "secured 1 file(s) (10 held)"
+    },
+    {
+      "utc": "2026-12-07T06:34:20+00:00",
+      "elapsed_min": 909.12,
+      "msg": "secured 2 file(s) (11 held)"
+    },
+    {
+      "utc": "2026-12-07T06:35:51+00:00",
+      "elapsed_min": 910.64,
+      "msg": "secured 2 file(s) (12 held)"
+    },
+    {
+      "utc": "2026-12-07T06:37:22+00:00",
+      "elapsed_min": 912.15,
+      "msg": "secured 2 file(s) (13 held)"
+    },
+    {
+      "utc": "2026-12-07T06:38:55+00:00",
+      "elapsed_min": 913.71,
+      "msg": "secured 1 file(s) (13 held)"
+    },
+    {
+      "utc": "2026-12-07T06:40:29+00:00",
+      "elapsed_min": 915.27,
+      "msg": "secured 2 file(s) (14 held)"
+    },
+    {
+      "utc": "2026-12-07T06:42:01+00:00",
+      "elapsed_min": 916.8,
+      "msg": "secured 2 file(s) (15 held)"
+    },
+    {
+      "utc": "2026-12-07T06:43:31+00:00",
+      "elapsed_min": 918.31,
+      "msg": "secured 2 file(s) (16 held)"
+    },
+    {
+      "utc": "2026-12-07T06:45:02+00:00",
+      "elapsed_min": 919.82,
+      "msg": "secured 1 file(s) (16 held)"
+    },
+    {
+      "utc": "2026-12-07T06:46:33+00:00",
+      "elapsed_min": 921.34,
+      "msg": "secured 2 file(s) (17 held)"
+    },
+    {
+      "utc": "2026-12-07T06:48:03+00:00",
+      "elapsed_min": 922.84,
+      "msg": "secured 2 file(s) (18 held)"
+    },
+    {
+      "utc": "2026-12-07T06:49:33+00:00",
+      "elapsed_min": 924.34,
+      "msg": "secured 2 file(s) (19 held)"
+    },
+    {
+      "utc": "2026-12-07T06:51:02+00:00",
+      "elapsed_min": 925.82,
+      "msg": "secured 1 file(s) (19 held)"
+    },
+    {
+      "utc": "2026-12-07T06:52:34+00:00",
+      "elapsed_min": 927.35,
+      "msg": "secured 8 file(s) (26 held)"
+    },
+    {
+      "utc": "2026-12-07T06:54:04+00:00",
+      "elapsed_min": 928.85,
+      "msg": "secured 8 file(s) (33 held)"
+    },
+    {
+      "utc": "2026-12-07T06:55:34+00:00",
+      "elapsed_min": 930.36,
+      "msg": "secured 3 file(s) (35 held)"
+    },
+    {
+      "utc": "2026-12-07T06:57:05+00:00",
+      "elapsed_min": 931.87,
+      "msg": "secured 5 file(s) (40 held)"
+    },
+    {
+      "utc": "2026-12-07T06:58:36+00:00",
+      "elapsed_min": 933.38,
+      "msg": "secured 4 file(s) (43 held)"
+    },
+    {
+      "utc": "2026-12-07T07:00:06+00:00",
+      "elapsed_min": 934.89,
+      "msg": "secured 11 file(s) (53 held)"
+    },
+    {
+      "utc": "2026-12-07T07:01:37+00:00",
+      "elapsed_min": 936.4,
+      "msg": "secured 1 file(s) (53 held)"
+    },
+    {
+      "utc": "2026-12-07T07:02:52+00:00",
+      "elapsed_min": 937.65,
+      "msg": "  2026-12-07T07:01:59Z MARKER:EVAL_GENERATE:depth_end_residual_s20260726:H-N:ders_train_20261206_151957-depth_end_residual_s20260726-H-N-g1 \u2014 $17.03"
+    },
+    {
+      "utc": "2026-12-07T07:03:09+00:00",
+      "elapsed_min": 937.94,
+      "msg": "secured 10 file(s) (61 held)"
+    },
+    {
+      "utc": "2026-12-07T07:04:39+00:00",
+      "elapsed_min": 939.44,
+      "msg": "secured 2 file(s) (62 held)"
+    },
+    {
+      "utc": "2026-12-07T07:06:11+00:00",
+      "elapsed_min": 940.98,
+      "msg": "secured 9 file(s) (70 held)"
+    },
+    {
+      "utc": "2026-12-07T07:07:42+00:00",
+      "elapsed_min": 942.49,
+      "msg": "secured 21 file(s) (90 held)"
+    },
+    {
+      "utc": "2026-12-07T07:08:56+00:00",
+      "elapsed_min": 943.72,
+      "msg": "  2026-12-07T07:08:09Z MARKER:ALL_DONE \u2014 $17.14"
+    },
+    {
+      "utc": "2026-12-07T07:08:56+00:00",
+      "elapsed_min": 943.72,
+      "msg": "polling ended: ALL_DONE \u2014 $17.14"
+    },
+    {
+      "utc": "2026-12-07T07:09:30+00:00",
+      "elapsed_min": 944.28,
+      "msg": "  manifest rc=0\n1 file(s) across 1 class(es) -> /workspace/manifest.json\n  final_required: 1 \u00b7 mutable_snapshot: 0 \u00b7 final_streams_quiescent: True"
+    },
+    {
+      "utc": "2026-12-07T07:09:57+00:00",
+      "elapsed_min": 944.73,
+      "msg": "secured 12 file(s) (99 held)"
+    },
+    {
+      "utc": "2026-12-07T07:10:00+00:00",
+      "elapsed_min": 944.78,
+      "msg": "teardown gate: allowed=True failed=None"
+    },
+    {
+      "utc": "2026-12-07T07:10:00+00:00",
+      "elapsed_min": 944.78,
+      "msg": "deleting pod (gate passed)"
+    },
+    {
+      "utc": "2026-12-07T07:10:11+00:00",
+      "elapsed_min": 944.98,
+      "msg": "pod deleted \u2014 945.0 min, $17.17; provider confirms gone: True"
+    }
+  ],
+  "stages": {
+    "setup": [
+      {
+        "draw": 1,
+        "setup_done": "1",
+        "host_cold": "0",
+        "setup_rc": "0",
+        "tail": "SETUP_RC=0"
+      }
+    ]
+  },
+  "authorization": {
+    "schema": "aadistill.stage1.depth_end_residual_selection.authorization/v1",
+    "authorization_id": "stage1.depth_end_residual_selection.ders_train_20261206_151957",
+    "version": 1,
+    "granted_utc": "2026-12-06T15:20:02+00:00",
+    "granted_by": "maintainer",
+    "plan_id": "stage1.depth_end_residual_selection",
+    "study_identity_sha256": "6fc7a40479a74d692644934763c50cd97ec69615d369e2ef519ba5305fa52135",
+    "expected_usd": 16.71,
+    "hard_cap_usd": 33.05,
+    "authorized_stages": [],
+    "stage_conditions": {
+      "identity:configs/stages/stage-1/depth_end_residual_selection/design.json": "ec88b18203e17a868066050e638f08e8ee03c1ae3f15da47e1c41dbb3e54382a",
+      "identity:configs/stages/stage-1/depth_end_residual_selection/training_design.json": "5e9053c64e5f16b63989e0a3cecc5028409c31a71a26136dff0d55310f827f24",
+      "arm": "depth_end_residual",
+      "plan": "logs/stages/stage-1/depth_end_residual_selection/plans/training_plan_depth_end_residual.json",
+      "plan_sha256": "ef5b840015de6ef2a5c050393308bcc099c9b558876652cca603bcb6ad0dafc3",
+      "init_record_sha256": "c2fc5f5e25b6280798750ef6cdf117b2f2d7c28add412cef178ed5363959a672",
+      "resume_from": "",
+      "kind": "ders_train",
+      "study": "DERS",
+      "dry_run": "false",
+      "grant": "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_train_grant.json",
+      "grant_sha256": "fabce85bcdff4b23c9077b261ad57feadd7415a6bcc90dcac6d1c91ff062da31",
+      "gpus": "{\"NVIDIA L40S\": 1.11}",
+      "gpu_count_max": "1",
+      "envelope": "{\"ceiling_usd\": 44.62, \"spent_usd\": 0.0, \"remaining_usd\": 44.62, \"runs\": []}",
+      "live_position": "{\"fetched_utc\": \"2026-12-06T15:20:01+00:00\", \"provider_billed_usd\": 1256.8651, \"committed_usd\": 1258.1974, \"project_cap_usd\": 1310.0, \"project_remaining_usd\": 51.8026, \"account_pods\": [], \"account_volumes\": [], \"balance_usd\": 102.0610995817, \"spend_per_hour\": 0.0, \"rule\": \"shared.project_position: mixed_governance.position + engineering-campaign subruns\", \"unposted_sessions\": 11, \"campaign_unposted\": 0, \"campaign_teardown_confirmed_by\": {\"subrun record\": 25, \"reconciliation\": 30}}"
+    },
+    "scope_note": "end-residual arm, seed 20260726, D's recipe (9,701 steps), both modes evaluated (maintainer approval 2026-12-06); first attempt; a takeover resumes from the latest verified save point; datacenter groups rotate, EUR-IS-1 excluded; checked every 10 minutes through setup and the first steps",
+    "authorizes_engineering_validation": false,
+    "authorizes_formal": true,
+    "authorizes_training": true,
+    "authorizes_evaluation": true,
+    "authorizes_teacher_generation": false,
+    "authorizes_paid_storage": false,
+    "authorized_session_commit": null,
+    "harness_source_digest": "70f0cce2f8d055569c8319f5bfebb130fdedb75395ff81f481ca2f0d43b068dc",
+    "harness_source_files": [
+      "src/aadistill/__init__.py",
+      "src/aadistill/data/__init__.py",
+      "src/aadistill/data/cleaning.py",
+      "src/aadistill/data/code_exec.py",
+      "src/aadistill/data/dataset.py",
+      "src/aadistill/data/diversity.py",
+      "src/aadistill/data/e5_pack.py",
+      "src/aadistill/data/extra_stream.py",
+      "src/aadistill/data/ladder.py",
+      "src/aadistill/data/mixture.py",
+      "src/aadistill/data/nested_ladder.py",
+      "src/aadistill/data/paired_corpus.py",
+      "src/aadistill/data/prefix_split.py",
+      "src/aadistill/data/recovery.py",
+      "src/aadistill/data/sequence_packing.py",
+      "src/aadistill/data/sessions.py",
+      "src/aadistill/data/target_policy.py",
+      "src/aadistill/data/target_quality.py",
+      "src/aadistill/data/token_documents.py",
+      "src/aadistill/data/tool_calls.py",
+      "src/aadistill/data/tools.py",
+      "src/aadistill/data/verify.py",
+      "src/aadistill/evaluation/__init__.py",
+      "src/aadistill/evaluation/behavior.py",
+      "src/aadistill/evaluation/capability.py",
+      "src/aadistill/evaluation/degeneration.py",
+      "src/aadistill/evaluation/eval_registry.py",
+      "src/aadistill/evaluation/function_error.py",
+      "src/aadistill/evaluation/general_text.py",
+      "src/aadistill/evaluation/init_nll.py",
+      "src/aadistill/evaluation/isolation.py",
+      "src/aadistill/evaluation/oracle_reasoning.py",
+      "src/aadistill/evaluation/paired_stats.py",
+      "src/aadistill/evaluation/protocol_field.py",
+      "src/aadistill/evaluation/strict_answer.py",
+      "src/aadistill/evaluation/usable_rollout.py",
+      "src/aadistill/governance/__init__.py",
+      "src/aadistill/governance/artifact_manifest.py",
+      "src/aadistill/governance/authorization.py",
+      "src/aadistill/governance/closure.py",
+      "src/aadistill/governance/grant.py",
+      "src/aadistill/governance/post_freeze.py",
+      "src/aadistill/infrastructure/__init__.py",
+      "src/aadistill/infrastructure/artifact_gate.py",
+      "src/aadistill/infrastructure/budget.py",
+      "src/aadistill/infrastructure/bundle_transport.py",
+      "src/aadistill/infrastructure/env.py",
+      "src/aadistill/infrastructure/failure_signature.py",
+      "src/aadistill/infrastructure/log_relay.py",
+      "src/aadistill/infrastructure/manifest.py",
+      "src/aadistill/infrastructure/provider.py",
+      "src/aadistill/infrastructure/remote.py",
+      "src/aadistill/infrastructure/session.py",
+      "src/aadistill/infrastructure/session_prechecks.py",
+      "src/aadistill/infrastructure/session_runner.py",
+      "src/aadistill/infrastructure/source_identity.py",
+      "src/aadistill/infrastructure/transfer.py",
+      "src/aadistill/infrastructure/watchdog.py",
+      "src/aadistill/initialization/__init__.py",
+      "src/aadistill/initialization/adapters/__init__.py",
+      "src/aadistill/initialization/adapters/families.py",
+      "src/aadistill/initialization/adapters/projected_residual.py",
+      "src/aadistill/initialization/adapters/projected_residual_vllm.py",
+      "src/aadistill/initialization/adapters/qwen3.py",
+      "src/aadistill/initialization/adapters/recurrent_depth.py",
+      "src/aadistill/initialization/adapters/recurrent_depth_vllm.py",
+      "src/aadistill/initialization/baseline.py",
+      "src/aadistill/initialization/calibration/__init__.py",
+      "src/aadistill/initialization/calibration/batching.py",
+      "src/aadistill/initialization/calibration/datasets.py",
+      "src/aadistill/initialization/calibration/items.py",
+      "src/aadistill/initialization/calibration/packing.py",
+      "src/aadistill/initialization/calibration/profiles.py",
+      "src/aadistill/initialization/device.py",
+      "src/aadistill/initialization/execution.py",
+      "src/aadistill/initialization/operators/__init__.py",
+      "src/aadistill/initialization/operators/_common.py",
+      "src/aadistill/initialization/operators/attention/__init__.py",
+      "src/aadistill/initialization/operators/attention/gqa/__init__.py",
+      "src/aadistill/initialization/operators/attention/gqa/_common.py",
+      "src/aadistill/initialization/operators/attention/gqa/_statistics.py",
+      "src/aadistill/initialization/operators/attention/gqa/activation_importance.py",
+      "src/aadistill/initialization/operators/attention/gqa/causal_kl.py",
+      "src/aadistill/initialization/operators/attention/gqa/weight_proxy.py",
+      "src/aadistill/initialization/operators/base.py",
+      "src/aadistill/initialization/operators/composite/__init__.py",
+      "src/aadistill/initialization/operators/composite/stage1_sandwich.py",
+      "src/aadistill/initialization/operators/depth/__init__.py",
+      "src/aadistill/initialization/operators/depth/_common.py",
+      "src/aadistill/initialization/operators/depth/causal_kl_greedy.py",
+      "src/aadistill/initialization/operators/depth/positional.py",
+      "src/aadistill/initialization/operators/ffn/__init__.py",
+      "src/aadistill/initialization/operators/ffn/dense/__init__.py",
+      "src/aadistill/initialization/operators/ffn/dense/activation_importance.py",
+      "src/aadistill/initialization/operators/register.py",
+      "src/aadistill/initialization/operators/width/__init__.py",
+      "src/aadistill/initialization/operators/width/residual/__init__.py",
+      "src/aadistill/initialization/operators/width/residual/global_pca.py",
+      "src/aadistill/initialization/planning/__init__.py",
+      "src/aadistill/initialization/planning/fixed_path.py",
+      "src/aadistill/initialization/planning/frozen_mapping.py",
+      "src/aadistill/initialization/planning/generation.py",
+      "src/aadistill/initialization/planning/generation_compat.py",
+      "src/aadistill/initialization/planning/isolation.py",
+      "src/aadistill/initialization/planning/layer_merge.py",
+      "src/aadistill/initialization/planning/metrics.py",
+      "src/aadistill/initialization/planning/operator_config.py",
+      "src/aadistill/initialization/planning/ranking.py",
+      "src/aadistill/initialization/planning/recovery.py",
+      "src/aadistill/initialization/planning/search.py",
+      "src/aadistill/initialization/planning/stage1_import.py",
+      "src/aadistill/initialization/planning/stage1_selection.py",
+      "src/aadistill/initialization/scoring/__init__.py",
+      "src/aadistill/initialization/scoring/batches.py",
+      "src/aadistill/initialization/scoring/content.py",
+      "src/aadistill/initialization/scoring/kl_reference.py",
+      "src/aadistill/initialization/scoring/objective.py",
+      "src/aadistill/initialization/scoring/output_head.py",
+      "src/aadistill/initialization/scoring/positions.py",
+      "src/aadistill/initialization/scoring/protocol_identity.py",
+      "src/aadistill/initialization/scoring/reference_store.py",
+      "src/aadistill/initialization/scoring/rows.py",
+      "src/aadistill/initialization/scoring/support.py",
+      "src/aadistill/initialization/specs/__init__.py",
+      "src/aadistill/initialization/specs/arch.py",
+      "src/aadistill/initialization/specs/artifact.py",
+      "src/aadistill/initialization/specs/identity_collapse.py",
+      "src/aadistill/initialization/specs/materialization.py",
+      "src/aadistill/initialization/specs/metrics.py",
+      "src/aadistill/initialization/specs/state.py",
+      "src/aadistill/initialization/statistics/__init__.py",
+      "src/aadistill/initialization/statistics/collect.py",
+      "src/aadistill/initialization/statistics/contribution.py",
+      "src/aadistill/initialization/statistics/end_residual.py",
+      "src/aadistill/initialization/statistics/layer_importance.py",
+      "src/aadistill/initialization/statistics/response_margin.py",
+      "src/aadistill/initialization/statistics/reweight.py",
+      "src/aadistill/initialization/statistics/spec.py",
+      "src/aadistill/initialization/statistics/window_residual.py",
+      "src/aadistill/initialization/transforms/__init__.py",
+      "src/aadistill/initialization/transforms/nll_gate.py",
+      "src/aadistill/initialization/transforms/project.py",
+      "src/aadistill/initialization/transforms/projected_residual.py",
+      "src/aadistill/initialization/transforms/sandwich.py",
+      "src/aadistill/models/__init__.py",
+      "src/aadistill/models/cost_model.py",
+      "src/aadistill/models/quant.py",
+      "src/aadistill/models/student.py",
+      "src/aadistill/models/teacher.py",
+      "src/aadistill/models/tokenizer_contract.py",
+      "src/aadistill/rollout/__init__.py",
+      "src/aadistill/rollout/engines.py",
+      "src/aadistill/rollout/generate.py",
+      "src/aadistill/rollout/snapshots.py",
+      "src/aadistill/runtime/__init__.py",
+      "src/aadistill/runtime/cost.py",
+      "src/aadistill/runtime/cpu_test_env.py",
+      "src/aadistill/runtime/device_handoff.py",
+      "src/aadistill/runtime/durable_store.py",
+      "src/aadistill/runtime/hub_capacity.py",
+      "src/aadistill/runtime/leaf_durability.py",
+      "src/aadistill/runtime/pod_environment.py",
+      "src/aadistill/runtime/run_layout.py",
+      "src/aadistill/runtime/setup_steps.py",
+      "src/aadistill/runtime/staging_contract.py",
+      "src/aadistill/runtime/telemetry.py",
+      "src/aadistill/training/__init__.py",
+      "src/aadistill/training/accounting.py",
+      "src/aadistill/training/hidden_state.py",
+      "src/aadistill/training/lineage.py",
+      "src/aadistill/training/lora.py",
+      "src/aadistill/training/topk_kd.py",
+      "src/aadistill/training/train.py",
+      "scripts/stages/stage-1/depth_merge/__init__.py",
+      "scripts/stages/stage-1/depth_merge/common.py",
+      "scripts/stages/stage-1/depth_merge/merge.py",
+      "scripts/stages/stage-1/depth_merge/split.py",
+      "scripts/stages/stage-1/depth_merge/build_driver.py",
+      "scripts/stages/stage-1/depth_merge/train_driver.py",
+      "scripts/stages/stage-1/depth_merge/plan.py",
+      "scripts/stages/stage-1/depth_merge/session.py",
+      "scripts/stages/stage-1/depth_merge/launch.py",
+      "scripts/stages/stage-1/depth_merge/analysis.py",
+      "scripts/stages/stage-1/depth_recurrence/__init__.py",
+      "scripts/stages/stage-1/depth_recurrence/schedule.py",
+      "scripts/stages/stage-1/depth_recurrence/launch.py",
+      "scripts/stages/stage-1/depth_recurrence/engine_check.py",
+      "scripts/stages/stage-1/single_operator_budget/__init__.py",
+      "scripts/stages/stage-1/single_operator_budget/common.py",
+      "scripts/stages/stage-1/single_operator_budget/train_driver.py",
+      "scripts/stages/stage-1/single_operator_budget/completion.py",
+      "scripts/stages/stage-1/single_operator_budget/launch.py",
+      "scripts/stages/stage-1/single_operator_budget/analysis.py",
+      "scripts/stages/stage-1/teacher_parent_initialization/__init__.py",
+      "scripts/stages/stage-1/teacher_parent_initialization/init_driver.py",
+      "scripts/stages/stage-1/teacher_parent_initialization/train_driver.py",
+      "scripts/stages/stage-1/teacher_parent_initialization/relay.py",
+      "scripts/stages/stage-1/teacher_parent_initialization/plan.py",
+      "scripts/stages/stage-1/teacher_parent_initialization/analysis.py",
+      "scripts/stages/stage-1/teacher_parent_initialization/b_evidence.py",
+      "scripts/stages/stage-1/reasoning_inheritance/analysis.py",
+      "scripts/stages/stage-1/reasoning_inheritance/layer_merge.py",
+      "scripts/stages/stage-1/reasoning_inheritance/layer_merge_analysis.py",
+      "scripts/stages/stage-1/reasoning_inheritance/driver.py",
+      "scripts/stages/stage-1/reasoning_inheritance/launch.py",
+      "scripts/stages/stage-1/reasoning_inheritance/layer_merge_launch.py",
+      "scripts/stages/stage-2/teacher_modes/a1_units.py",
+      "scripts/stages/stage-2/teacher_modes/training_plan.py",
+      "scripts/stages/stage-2/teacher_modes/packed_training_plan.py",
+      "scripts/stages/stage-2/teacher_modes/packed_full_search.py",
+      "scripts/stages/stage-2/teacher_modes/full_search.py",
+      "scripts/stages/stage-0/calibration_volume/score_battery.py",
+      "scripts/stages/stage-0/calibration_volume/run_battery.py",
+      "scripts/shared/evaluation/uncapped_eval.py",
+      "scripts/shared/evaluation/eval_set_scoring.py",
+      "scripts/shared/training/train_stage3.py",
+      "scripts/shared/training/initialization_provenance.py",
+      "scripts/shared/rollout/vllm_plugin_path.py",
+      "scripts/shared/rollout/vllm_plugin/aadistill_vllm_plugin-1.0.dist-info/entry_points.txt",
+      "scripts/shared/study_engineering.py",
+      "scripts/stages/stage-1/depth_end_residual_selection/__init__.py",
+      "scripts/stages/stage-1/depth_end_residual_selection/common.py",
+      "scripts/stages/stage-1/depth_end_residual_selection/data.py",
+      "scripts/stages/stage-1/depth_end_residual_selection/metric.py",
+      "scripts/stages/stage-1/depth_end_residual_selection/search.py",
+      "scripts/stages/stage-1/depth_end_residual_selection/teacher.py",
+      "scripts/stages/stage-1/depth_end_residual_selection/inits.py",
+      "scripts/stages/stage-1/depth_end_residual_selection/driver.py",
+      "scripts/stages/stage-1/depth_end_residual_selection/training_design.py",
+      "scripts/stages/stage-1/depth_end_residual_selection/plan.py",
+      "scripts/stages/stage-1/depth_end_residual_selection/reuse.py",
+      "scripts/stages/stage-1/depth_end_residual_selection/analysis.py",
+      "scripts/stages/stage-1/depth_end_residual_selection/launch.py",
+      "scripts/stages/stage-1/depth_residual_selection/__init__.py",
+      "scripts/stages/stage-1/depth_residual_selection/common.py",
+      "scripts/stages/stage-1/depth_residual_selection/data.py",
+      "scripts/stages/stage-1/depth_residual_selection/windows.py",
+      "scripts/stages/stage-1/depth_residual_selection/metric.py",
+      "scripts/stages/stage-1/depth_residual_selection/search.py",
+      "scripts/stages/stage-1/depth_residual_selection/teacher.py",
+      "scripts/stages/stage-1/depth_residual_selection/inits.py",
+      "scripts/stages/stage-1/depth_residual_selection/driver.py",
+      "scripts/stages/stage-1/depth_residual_selection/plan.py",
+      "scripts/stages/stage-1/depth_residual_selection/reuse.py",
+      "scripts/stages/stage-1/depth_margin_selection/__init__.py",
+      "scripts/stages/stage-1/depth_margin_selection/common.py",
+      "scripts/stages/stage-1/depth_margin_selection/pairs.py",
+      "scripts/stages/stage-1/depth_margin_selection/verdicts.py",
+      "scripts/stages/stage-1/depth_margin_selection/contract.py",
+      "scripts/stages/stage-1/depth_margin_selection/rows.py",
+      "scripts/stages/stage-1/depth_margin_selection/search.py",
+      "scripts/stages/stage-1/depth_margin_selection/teacher.py",
+      "scripts/stages/stage-1/depth_margin_selection/inits.py",
+      "scripts/stages/stage-1/depth_margin_selection/driver.py",
+      "scripts/stages/stage-1/depth_margin_selection/preference.py",
+      "scripts/stages/stage-2/teacher_modes/full_search.py",
+      "scripts/shared/pod/teacher_cache.py"
+    ],
+    "per_launch_hard_usd": 33.05,
+    "provenance_commit": "9d399a99ffe63af27a05a8e76d1511afc8499161",
+    "enforcement": "the launcher refuses a pod unless this artifact is bound to the study identity and the harness on disk, is not a dry run, has not been used, and its hard cap covers the planned all-in bound and fits the project cap as the provider bills it at launch; setup re-checks the binding on the pod; one artifact funds one run inside the grant's envelope",
+    "authorization_sha256": "9e2950c3d19da84822b48eaf70b62fe7a83d034fbade57b7bbf7bfb4d43c3852"
+  },
+  "session_plan_hash": "6fc7a40479a74d692644934763c50cd97ec69615d369e2ef519ba5305fa52135",
+  "harness_source_digest": "70f0cce2f8d055569c8319f5bfebb130fdedb75395ff81f481ca2f0d43b068dc",
+  "harness_source_files": [
+    "scripts/shared/evaluation/eval_set_scoring.py",
+    "scripts/shared/evaluation/uncapped_eval.py",
+    "scripts/shared/pod/teacher_cache.py",
+    "scripts/shared/rollout/vllm_plugin/aadistill_vllm_plugin-1.0.dist-info/entry_points.txt",
+    "scripts/shared/rollout/vllm_plugin_path.py",
+    "scripts/shared/study_engineering.py",
+    "scripts/shared/training/initialization_provenance.py",
+    "scripts/shared/training/train_stage3.py",
+    "scripts/stages/stage-0/calibration_volume/run_battery.py",
+    "scripts/stages/stage-0/calibration_volume/score_battery.py",
+    "scripts/stages/stage-1/depth_end_residual_selection/__init__.py",
+    "scripts/stages/stage-1/depth_end_residual_selection/analysis.py",
+    "scripts/stages/stage-1/depth_end_residual_selection/common.py",
+    "scripts/stages/stage-1/depth_end_residual_selection/data.py",
+    "scripts/stages/stage-1/depth_end_residual_selection/driver.py",
+    "scripts/stages/stage-1/depth_end_residual_selection/inits.py",
+    "scripts/stages/stage-1/depth_end_residual_selection/launch.py",
+    "scripts/stages/stage-1/depth_end_residual_selection/metric.py",
+    "scripts/stages/stage-1/depth_end_residual_selection/plan.py",
+    "scripts/stages/stage-1/depth_end_residual_selection/reuse.py",
+    "scripts/stages/stage-1/depth_end_residual_selection/search.py",
+    "scripts/stages/stage-1/depth_end_residual_selection/teacher.py",
+    "scripts/stages/stage-1/depth_end_residual_selection/training_design.py",
+    "scripts/stages/stage-1/depth_margin_selection/__init__.py",
+    "scripts/stages/stage-1/depth_margin_selection/common.py",
+    "scripts/stages/stage-1/depth_margin_selection/contract.py",
+    "scripts/stages/stage-1/depth_margin_selection/driver.py",
+    "scripts/stages/stage-1/depth_margin_selection/inits.py",
+    "scripts/stages/stage-1/depth_margin_selection/pairs.py",
+    "scripts/stages/stage-1/depth_margin_selection/preference.py",
+    "scripts/stages/stage-1/depth_margin_selection/rows.py",
+    "scripts/stages/stage-1/depth_margin_selection/search.py",
+    "scripts/stages/stage-1/depth_margin_selection/teacher.py",
+    "scripts/stages/stage-1/depth_margin_selection/verdicts.py",
+    "scripts/stages/stage-1/depth_merge/__init__.py",
+    "scripts/stages/stage-1/depth_merge/analysis.py",
+    "scripts/stages/stage-1/depth_merge/build_driver.py",
+    "scripts/stages/stage-1/depth_merge/common.py",
+    "scripts/stages/stage-1/depth_merge/launch.py",
+    "scripts/stages/stage-1/depth_merge/merge.py",
+    "scripts/stages/stage-1/depth_merge/plan.py",
+    "scripts/stages/stage-1/depth_merge/session.py",
+    "scripts/stages/stage-1/depth_merge/split.py",
+    "scripts/stages/stage-1/depth_merge/train_driver.py",
+    "scripts/stages/stage-1/depth_recurrence/__init__.py",
+    "scripts/stages/stage-1/depth_recurrence/engine_check.py",
+    "scripts/stages/stage-1/depth_recurrence/launch.py",
+    "scripts/stages/stage-1/depth_recurrence/schedule.py",
+    "scripts/stages/stage-1/depth_residual_selection/__init__.py",
+    "scripts/stages/stage-1/depth_residual_selection/common.py",
+    "scripts/stages/stage-1/depth_residual_selection/data.py",
+    "scripts/stages/stage-1/depth_residual_selection/driver.py",
+    "scripts/stages/stage-1/depth_residual_selection/inits.py",
+    "scripts/stages/stage-1/depth_residual_selection/metric.py",
+    "scripts/stages/stage-1/depth_residual_selection/plan.py",
+    "scripts/stages/stage-1/depth_residual_selection/reuse.py",
+    "scripts/stages/stage-1/depth_residual_selection/search.py",
+    "scripts/stages/stage-1/depth_residual_selection/teacher.py",
+    "scripts/stages/stage-1/depth_residual_selection/windows.py",
+    "scripts/stages/stage-1/reasoning_inheritance/analysis.py",
+    "scripts/stages/stage-1/reasoning_inheritance/driver.py",
+    "scripts/stages/stage-1/reasoning_inheritance/launch.py",
+    "scripts/stages/stage-1/reasoning_inheritance/layer_merge.py",
+    "scripts/stages/stage-1/reasoning_inheritance/layer_merge_analysis.py",
+    "scripts/stages/stage-1/reasoning_inheritance/layer_merge_launch.py",
+    "scripts/stages/stage-1/single_operator_budget/__init__.py",
+    "scripts/stages/stage-1/single_operator_budget/analysis.py",
+    "scripts/stages/stage-1/single_operator_budget/common.py",
+    "scripts/stages/stage-1/single_operator_budget/completion.py",
+    "scripts/stages/stage-1/single_operator_budget/launch.py",
+    "scripts/stages/stage-1/single_operator_budget/train_driver.py",
+    "scripts/stages/stage-1/teacher_parent_initialization/__init__.py",
+    "scripts/stages/stage-1/teacher_parent_initialization/analysis.py",
+    "scripts/stages/stage-1/teacher_parent_initialization/b_evidence.py",
+    "scripts/stages/stage-1/teacher_parent_initialization/init_driver.py",
+    "scripts/stages/stage-1/teacher_parent_initialization/plan.py",
+    "scripts/stages/stage-1/teacher_parent_initialization/relay.py",
+    "scripts/stages/stage-1/teacher_parent_initialization/train_driver.py",
+    "scripts/stages/stage-2/teacher_modes/a1_units.py",
+    "scripts/stages/stage-2/teacher_modes/full_search.py",
+    "scripts/stages/stage-2/teacher_modes/full_search.py",
+    "scripts/stages/stage-2/teacher_modes/packed_full_search.py",
+    "scripts/stages/stage-2/teacher_modes/packed_training_plan.py",
+    "scripts/stages/stage-2/teacher_modes/training_plan.py",
+    "src/aadistill/__init__.py",
+    "src/aadistill/data/__init__.py",
+    "src/aadistill/data/cleaning.py",
+    "src/aadistill/data/code_exec.py",
+    "src/aadistill/data/dataset.py",
+    "src/aadistill/data/diversity.py",
+    "src/aadistill/data/e5_pack.py",
+    "src/aadistill/data/extra_stream.py",
+    "src/aadistill/data/ladder.py",
+    "src/aadistill/data/mixture.py",
+    "src/aadistill/data/nested_ladder.py",
+    "src/aadistill/data/paired_corpus.py",
+    "src/aadistill/data/prefix_split.py",
+    "src/aadistill/data/recovery.py",
+    "src/aadistill/data/sequence_packing.py",
+    "src/aadistill/data/sessions.py",
+    "src/aadistill/data/target_policy.py",
+    "src/aadistill/data/target_quality.py",
+    "src/aadistill/data/token_documents.py",
+    "src/aadistill/data/tool_calls.py",
+    "src/aadistill/data/tools.py",
+    "src/aadistill/data/verify.py",
+    "src/aadistill/evaluation/__init__.py",
+    "src/aadistill/evaluation/behavior.py",
+    "src/aadistill/evaluation/capability.py",
+    "src/aadistill/evaluation/degeneration.py",
+    "src/aadistill/evaluation/eval_registry.py",
+    "src/aadistill/evaluation/function_error.py",
+    "src/aadistill/evaluation/general_text.py",
+    "src/aadistill/evaluation/init_nll.py",
+    "src/aadistill/evaluation/isolation.py",
+    "src/aadistill/evaluation/oracle_reasoning.py",
+    "src/aadistill/evaluation/paired_stats.py",
+    "src/aadistill/evaluation/protocol_field.py",
+    "src/aadistill/evaluation/strict_answer.py",
+    "src/aadistill/evaluation/usable_rollout.py",
+    "src/aadistill/governance/__init__.py",
+    "src/aadistill/governance/artifact_manifest.py",
+    "src/aadistill/governance/authorization.py",
+    "src/aadistill/governance/closure.py",
+    "src/aadistill/governance/grant.py",
+    "src/aadistill/governance/post_freeze.py",
+    "src/aadistill/infrastructure/__init__.py",
+    "src/aadistill/infrastructure/artifact_gate.py",
+    "src/aadistill/infrastructure/budget.py",
+    "src/aadistill/infrastructure/bundle_transport.py",
+    "src/aadistill/infrastructure/env.py",
+    "src/aadistill/infrastructure/failure_signature.py",
+    "src/aadistill/infrastructure/log_relay.py",
+    "src/aadistill/infrastructure/manifest.py",
+    "src/aadistill/infrastructure/provider.py",
+    "src/aadistill/infrastructure/remote.py",
+    "src/aadistill/infrastructure/session.py",
+    "src/aadistill/infrastructure/session_prechecks.py",
+    "src/aadistill/infrastructure/session_runner.py",
+    "src/aadistill/infrastructure/source_identity.py",
+    "src/aadistill/infrastructure/transfer.py",
+    "src/aadistill/infrastructure/watchdog.py",
+    "src/aadistill/initialization/__init__.py",
+    "src/aadistill/initialization/adapters/__init__.py",
+    "src/aadistill/initialization/adapters/families.py",
+    "src/aadistill/initialization/adapters/projected_residual.py",
+    "src/aadistill/initialization/adapters/projected_residual_vllm.py",
+    "src/aadistill/initialization/adapters/qwen3.py",
+    "src/aadistill/initialization/adapters/recurrent_depth.py",
+    "src/aadistill/initialization/adapters/recurrent_depth_vllm.py",
+    "src/aadistill/initialization/baseline.py",
+    "src/aadistill/initialization/calibration/__init__.py",
+    "src/aadistill/initialization/calibration/batching.py",
+    "src/aadistill/initialization/calibration/datasets.py",
+    "src/aadistill/initialization/calibration/items.py",
+    "src/aadistill/initialization/calibration/packing.py",
+    "src/aadistill/initialization/calibration/profiles.py",
+    "src/aadistill/initialization/device.py",
+    "src/aadistill/initialization/execution.py",
+    "src/aadistill/initialization/operators/__init__.py",
+    "src/aadistill/initialization/operators/_common.py",
+    "src/aadistill/initialization/operators/attention/__init__.py",
+    "src/aadistill/initialization/operators/attention/gqa/__init__.py",
+    "src/aadistill/initialization/operators/attention/gqa/_common.py",
+    "src/aadistill/initialization/operators/attention/gqa/_statistics.py",
+    "src/aadistill/initialization/operators/attention/gqa/activation_importance.py",
+    "src/aadistill/initialization/operators/attention/gqa/causal_kl.py",
+    "src/aadistill/initialization/operators/attention/gqa/weight_proxy.py",
+    "src/aadistill/initialization/operators/base.py",
+    "src/aadistill/initialization/operators/composite/__init__.py",
+    "src/aadistill/initialization/operators/composite/stage1_sandwich.py",
+    "src/aadistill/initialization/operators/depth/__init__.py",
+    "src/aadistill/initialization/operators/depth/_common.py",
+    "src/aadistill/initialization/operators/depth/causal_kl_greedy.py",
+    "src/aadistill/initialization/operators/depth/positional.py",
+    "src/aadistill/initialization/operators/ffn/__init__.py",
+    "src/aadistill/initialization/operators/ffn/dense/__init__.py",
+    "src/aadistill/initialization/operators/ffn/dense/activation_importance.py",
+    "src/aadistill/initialization/operators/register.py",
+    "src/aadistill/initialization/operators/width/__init__.py",
+    "src/aadistill/initialization/operators/width/residual/__init__.py",
+    "src/aadistill/initialization/operators/width/residual/global_pca.py",
+    "src/aadistill/initialization/planning/__init__.py",
+    "src/aadistill/initialization/planning/fixed_path.py",
+    "src/aadistill/initialization/planning/frozen_mapping.py",
+    "src/aadistill/initialization/planning/generation.py",
+    "src/aadistill/initialization/planning/generation_compat.py",
+    "src/aadistill/initialization/planning/isolation.py",
+    "src/aadistill/initialization/planning/layer_merge.py",
+    "src/aadistill/initialization/planning/metrics.py",
+    "src/aadistill/initialization/planning/operator_config.py",
+    "src/aadistill/initialization/planning/ranking.py",
+    "src/aadistill/initialization/planning/recovery.py",
+    "src/aadistill/initialization/planning/search.py",
+    "src/aadistill/initialization/planning/stage1_import.py",
+    "src/aadistill/initialization/planning/stage1_selection.py",
+    "src/aadistill/initialization/scoring/__init__.py",
+    "src/aadistill/initialization/scoring/batches.py",
+    "src/aadistill/initialization/scoring/content.py",
+    "src/aadistill/initialization/scoring/kl_reference.py",
+    "src/aadistill/initialization/scoring/objective.py",
+    "src/aadistill/initialization/scoring/output_head.py",
+    "src/aadistill/initialization/scoring/positions.py",
+    "src/aadistill/initialization/scoring/protocol_identity.py",
+    "src/aadistill/initialization/scoring/reference_store.py",
+    "src/aadistill/initialization/scoring/rows.py",
+    "src/aadistill/initialization/scoring/support.py",
+    "src/aadistill/initialization/specs/__init__.py",
+    "src/aadistill/initialization/specs/arch.py",
+    "src/aadistill/initialization/specs/artifact.py",
+    "src/aadistill/initialization/specs/identity_collapse.py",
+    "src/aadistill/initialization/specs/materialization.py",
+    "src/aadistill/initialization/specs/metrics.py",
+    "src/aadistill/initialization/specs/state.py",
+    "src/aadistill/initialization/statistics/__init__.py",
+    "src/aadistill/initialization/statistics/collect.py",
+    "src/aadistill/initialization/statistics/contribution.py",
+    "src/aadistill/initialization/statistics/end_residual.py",
+    "src/aadistill/initialization/statistics/layer_importance.py",
+    "src/aadistill/initialization/statistics/response_margin.py",
+    "src/aadistill/initialization/statistics/reweight.py",
+    "src/aadistill/initialization/statistics/spec.py",
+    "src/aadistill/initialization/statistics/window_residual.py",
+    "src/aadistill/initialization/transforms/__init__.py",
+    "src/aadistill/initialization/transforms/nll_gate.py",
+    "src/aadistill/initialization/transforms/project.py",
+    "src/aadistill/initialization/transforms/projected_residual.py",
+    "src/aadistill/initialization/transforms/sandwich.py",
+    "src/aadistill/models/__init__.py",
+    "src/aadistill/models/cost_model.py",
+    "src/aadistill/models/quant.py",
+    "src/aadistill/models/student.py",
+    "src/aadistill/models/teacher.py",
+    "src/aadistill/models/tokenizer_contract.py",
+    "src/aadistill/rollout/__init__.py",
+    "src/aadistill/rollout/engines.py",
+    "src/aadistill/rollout/generate.py",
+    "src/aadistill/rollout/snapshots.py",
+    "src/aadistill/runtime/__init__.py",
+    "src/aadistill/runtime/cost.py",
+    "src/aadistill/runtime/cpu_test_env.py",
+    "src/aadistill/runtime/device_handoff.py",
+    "src/aadistill/runtime/durable_store.py",
+    "src/aadistill/runtime/hub_capacity.py",
+    "src/aadistill/runtime/leaf_durability.py",
+    "src/aadistill/runtime/pod_environment.py",
+    "src/aadistill/runtime/run_layout.py",
+    "src/aadistill/runtime/setup_steps.py",
+    "src/aadistill/runtime/staging_contract.py",
+    "src/aadistill/runtime/telemetry.py",
+    "src/aadistill/training/__init__.py",
+    "src/aadistill/training/accounting.py",
+    "src/aadistill/training/hidden_state.py",
+    "src/aadistill/training/lineage.py",
+    "src/aadistill/training/lora.py",
+    "src/aadistill/training/topk_kd.py",
+    "src/aadistill/training/train.py"
+  ],
+  "budget_plan": {
+    "price_per_hour": 1.11,
+    "authorized_usd": 33.05,
+    "expected_minutes": 1649.7,
+    "soft_stop_minutes": 1742.6850000000002,
+    "artifact_recovery_reserve_minutes": 10.0,
+    "hard_terminate_minutes": 1752.6850000000002,
+    "step_time": {
+      "seconds": 1.0,
+      "source": "unused: the validation is one phase (arms=0)",
+      "measured": true
+    },
+    "breakdown": [
+      {
+        "name": "setup",
+        "minutes": 25.0
+      },
+      {
+        "name": "train",
+        "minutes": 0.0
+      },
+      {
+        "name": "evaluate",
+        "minutes": 0.0
+      },
+      {
+        "name": "transfer",
+        "minutes": 5.0
+      },
+      {
+        "name": "DERS_ders_train",
+        "minutes": 1619.7
+      }
+    ],
+    "soft_stop_reserves": [
+      {
+        "name": "closeout_and_teardown",
+        "minutes": 10.5
+      }
+    ],
+    "notes": [],
+    "soft_stop_reserve_minutes": 10.5,
+    "expected_usd": 30.5195,
+    "soft_stop_usd": 32.2397,
+    "artifact_recovery_reserve_usd": 0.185,
+    "hard_terminate_usd": 32.4247
+  },
+  "poll_lifetime": {
+    "ok": true,
+    "message": "polling 1754.7 min: the plan's 1752.7 min hard bound plus two 60 s polls (derived)",
+    "poll_limit_min": 1754.7
+  },
+  "quoted_price_per_hour": 1.09,
+  "gpu_count": 1,
+  "stock_status": "Low",
+  "account_balance": {
+    "known": true,
+    "client_balance_usd": 102.0610995817,
+    "current_spend_per_hr": 0.0,
+    "min_balance_usd": 0.0,
+    "under_balance": false,
+    "error": null,
+    "required_usd": 32.4247,
+    "ok": true,
+    "why": "the provider account holds $102.0611 against the $32.4247 this session must be able to fund",
+    "_rule": "the provider account and this repository's allowances are different things and both must be sufficient; this is the provider half"
+  },
+  "account_resources": {
+    "checked": true,
+    "known": true,
+    "pods": [],
+    "network_volumes": [],
+    "error": null,
+    "accounted": [],
+    "unaccounted": [],
+    "ok": true,
+    "why": "the provider account holds only the 0 resource(s) the records account for"
+  },
+  "prechecks": [
+    {
+      "check": "the_study_is_open",
+      "ok": true,
+      "message": "DERS and its ders_train kind are open"
+    },
+    {
+      "check": "the_artifact_is_this_studys_and_unused",
+      "ok": true,
+      "message": "a DERS ders_train artifact, unused"
+    },
+    {
+      "check": "the_gpu_and_price_are_the_grants",
+      "ok": true,
+      "message": "1 x NVIDIA L40S at no more than $1.11/h for the pod, as granted"
+    },
+    {
+      "check": "all_in_within_cap",
+      "ok": true,
+      "message": "all-in $32.9280 over 1753.935 min, inside $33.05"
+    },
+    {
+      "check": "the_study_identity_is_the_authorized_one",
+      "ok": true,
+      "message": "study identity 6fc7a40479a7 is the authorized one"
+    },
+    {
+      "check": "bound_files_are_in_the_session_commit",
+      "ok": true,
+      "message": "every bound file is in the session commit"
+    },
+    {
+      "check": "the_project_cap_holds_now",
+      "ok": true,
+      "message": "$33.05 inside the envelope ($44.62) and the $51.8025 the project cap leaves now"
+    },
+    {
+      "check": "the_authorization_is_in_the_session_commit",
+      "ok": true,
+      "message": "the authorization is in session commit df14330b12b4"
+    },
+    {
+      "check": "the_teardown_reserve_stays",
+      "ok": true,
+      "message": "the cap and the teardown reserve fit"
+    },
+    {
+      "check": "the_kind_records_are_the_bound_ones",
+      "ok": true,
+      "message": "the artifact binds this tree's records"
+    },
+    {
+      "check": "the_initialization_is_durable",
+      "ok": true,
+      "message": "depth_end_residual's initialization is on the relay with its recorded hashes"
+    },
+    {
+      "check": "the_engine_validation_applies",
+      "ok": true,
+      "message": "no engine validation to reuse, or the reused record stands for this plan"
+    },
+    {
+      "check": "the_relay_has_room",
+      "ok": true,
+      "message": "the remaining rotation needs 39.99 GiB (its peak 38.99 GiB + the 1.00 GiB margin): 4 object(s), 39.99 GiB: ACCEPTED (200) 4/4 granted an upload action"
+    },
+    {
+      "check": "the_dev_box_has_room",
+      "ok": true,
+      "message": "/home/ecs-user/aad-artifacts/stage1_depth_end_residual_selection/ders_train_20261206_151957: 41.41 GiB free for the session's 1.50 GiB evidence bound"
+    },
+    {
+      "check": "the_launch_runs_the_authorized_arm_and_plan",
+      "ok": true,
+      "message": "the artifact funds the plan this launch runs (depth_end_residual)"
+    }
+  ],
+  "all_in_bound": {
+    "billable_minutes": 1753.935,
+    "price_per_hour": 1.11,
+    "container_disk_gb": 120,
+    "gpu_usd": 32.4478,
+    "disk_usd": 0.4802,
+    "all_in_usd": 32.928,
+    "highest_price_inside_cap": 1.11
+  },
+  "live_position": {
+    "fetched_utc": "2026-12-06T15:21:01+00:00",
+    "provider_billed_usd": 1256.9573,
+    "committed_usd": 1258.1975,
+    "project_cap_usd": 1310.0,
+    "project_remaining_usd": 51.8025,
+    "account_pods": [],
+    "account_volumes": [],
+    "balance_usd": 102.0610995817,
+    "spend_per_hour": 0.0,
+    "rule": "shared.project_position: mixed_governance.position + engineering-campaign subruns",
+    "unposted_sessions": 11,
+    "campaign_unposted": 0,
+    "campaign_teardown_confirmed_by": {
+      "subrun record": 25,
+      "reconciliation": 30
+    }
+  },
+  "envelope": {
+    "ceiling_usd": 44.62,
+    "spent_usd": 0.0,
+    "remaining_usd": 44.62,
+    "runs": [
+      {
+        "run_id": "ders_train_20261206_151957",
+        "usd": 0.0
+      }
+    ]
+  },
+  "relay_reclaim": {
+    "schema": "aadistill.stage1.single_operator_budget.relay_reclaim/v1",
+    "arm": "depth_end_residual",
+    "units": {
+      "depth_end_residual-s20260726": {
+        "kept": null,
+        "removed": [],
+        "not_removed": [],
+        "invalid": []
+      }
+    },
+    "checked_utc": "2026-12-06T15:21:05Z"
+  },
+  "relay_state": {
+    "depth_end_residual-s20260726": {
+      "save_points": [],
+      "final": false,
+      "not_reusable": []
+    }
+  },
+  "relay_need": {
+    "rotation_peak_bytes": 41869144064,
+    "end_bytes": 8015407104,
+    "archive_bytes": 134217728,
+    "peak_bytes": 41869144064,
+    "margin_bytes": 1073741824,
+    "need_bytes": 42942885888,
+    "need_gib": 39.99,
+    "rule": "max(rotation peak, rotation end + closeout archive) + the registered margin"
+  },
+  "relay_room": "4 object(s), 39.99 GiB: ACCEPTED (200) 4/4 granted an upload action",
+  "dev_box_room": {
+    "free_bytes": 44463857664,
+    "bound_bytes": 1610612736,
+    "path": "/home/ecs-user/aad-artifacts/stage1_depth_end_residual_selection/ders_train_20261206_151957"
+  },
+  "precheck": {
+    "relay_needed": [
+      "transfer/stage3_sr/A-MIX-6cat-sr/4c794692a1d6072c/blocks.npz",
+      "transfer/stage3_sr/A-MIX-6cat-sr/aaa6fcb0b708f766/ladder.json",
+      "transfer/stage3_sr/A-MIX-6cat-sr/63ad3c7fbc8dd2ca/audit.jsonl"
+    ],
+    "relay_missing": [],
+    "relay_repos": {
+      "AlphaAvatar/aadistill-artifacts": 3
+    },
+    "relay_repo_files_listed": {
+      "AlphaAvatar/aadistill-artifacts": 1373
+    },
+    "local_assets": [
+      "artifacts/stages/stage-3/eval/battery_v2"
+    ],
+    "local_missing": []
+  },
+  "acquisition": {
+    "create_attempts": 20,
+    "create_retry_seconds": 120.0,
+    "attempts": [
+      {
+        "draw": 1,
+        "attempt": 1,
+        "request": "d1a1795d4f",
+        "placement": [
+          "--data-center-ids",
+          "US-TX-4,US-TX-3,US-MO-1,OC-AU-1,US-NC-1,EUR-IS-2,EU-NL-1"
+        ],
+        "request_utc": "2026-12-06T15:21:10+00:00",
+        "terminate_after_utc": "2026-12-07T20:33:52Z",
+        "outcome": "capacity"
+      },
+      {
+        "draw": 1,
+        "attempt": 2,
+        "request": "d1a2b1f978",
+        "placement": [
+          "--data-center-ids",
+          "AP-IN-1,AP-IN-2,AP-JP-1,CA-MTL-1,CA-MTL-3,CA-MTL-4,EU-CZ-1,EU-FR-1,EU-RO-1,EU-SE-1,EUR-IS-3,EUR-IS-4,EUR-IS-5,EUR-NO-1,EUR-NO-2,US-CA-2,US-CO-1,US-GA-2,US-IL-1,US-KS-2,US-MD-1,US-MO-2,US-NC-2,US-NC-3,US-NE-1,US-PA-1,US-WA-1,US-WA-2"
+        ],
+        "request_utc": "2026-12-06T15:23:11+00:00",
+        "terminate_after_utc": "2026-12-07T20:35:52Z",
+        "outcome": "capacity"
+      },
+      {
+        "draw": 1,
+        "attempt": 3,
+        "request": "d1a3cbf7bf",
+        "placement": [
+          "--data-center-ids",
+          "US-TX-4,US-TX-3,US-MO-1,OC-AU-1,US-NC-1,EUR-IS-2,EU-NL-1"
+        ],
+        "request_utc": "2026-12-06T15:25:12+00:00",
+        "terminate_after_utc": "2026-12-07T20:37:53Z",
+        "outcome": "created",
+        "pod_id": "6d1gjcg0dydly3"
+      }
+    ]
+  },
+  "pod_id": "6d1gjcg0dydly3",
+  "actual_price_per_hour": 1.09,
+  "pod_record": {
+    "dataCenterId": "US-MO-1",
+    "createdAt": "2026-12-06T15:25:13.081Z",
+    "costPerHr": null,
+    "cost": 1.09,
+    "machineId": null,
+    "name": "aadistill-stage1_depth_end_residual_selection-ders_train-d1a3cbf7bf"
+  },
+  "start": {
+    "basis": "provider createdAt",
+    "request_utc": "2026-12-06T15:25:12+00:00",
+    "provider_created_utc": "2026-12-06T15:25:13.081Z",
+    "start_epoch": 1796570713.081
+  },
+  "provider_resource_created": true,
+  "one_use_grant_consumed": true,
+  "watchdog_journals": [
+    "/home/ecs-user/aad-artifacts/stage1_depth_end_residual_selection/ders_train_20261206_151957/watchdog_6d1gjcg0dydly3.jsonl"
+  ],
+  "watchdog_owns_pod": "6d1gjcg0dydly3",
+  "billed_window_deadline_utc": "2026-12-07T20:37:54Z",
+  "terminate_after_utc": null,
+  "image_identity": {
+    "image_name": "runpod/pytorch:1.1.0-cu1300-torch291-ubuntu2404",
+    "observed": [
+      "595.112.07"
+    ],
+    "digest": "runpod/pytorch:1.1.0-cu1300-torch291-ubuntu2404@595.112.07"
+  },
+  "setup_environment": {
+    "BUNDLE_NAME": "aad_autoinit_df14330b.bundle",
+    "SESSION_ASSETS": "battery_v2:artifacts/stages/stage-3/eval",
+    "SESSION_AUTH_PATH": "logs/stages/stage-1/depth_end_residual_selection/runs/ders_train_20261206_151957/governance/authorization.json",
+    "SESSION_COMMIT": "df14330b12b4a732d6278ba976077785c4a733b5",
+    "SESSION_KIND": "stage1_depth_end_residual_selection",
+    "SESSION_PLAN_HASH": "6fc7a40479a74d692644934763c50cd97ec69615d369e2ef519ba5305fa52135",
+    "SESSION_RELAY_INPUTS": "[{\"also_stage_to\":null,\"dest\":\"artifacts/stages/stage-2/teacher_modes/packs_6cat/A-MIX-6cat-sr\",\"path\":\"transfer/stage3_sr/A-MIX-6cat-sr/4c794692a1d6072c/blocks.npz\",\"repo\":\"AlphaAvatar/aadistill-artifacts\",\"sha256\":\"4c794692a1d6072ced81c2192aa3493b14dab9a6904132a44645c93107cdbfee\"},{\"also_stage_to\":null,\"dest\":\"artifacts/stages/stage-2/teacher_modes/packs_6cat/A-MIX-6cat-sr\",\"path\":\"transfer/stage3_sr/A-MIX-6cat-sr/aaa6fcb0b708f766/ladder.json\",\"repo\":\"AlphaAvatar/aadistill-artifacts\",\"sha256\":\"aaa6fcb0b708f7665c4e7b4f9c8fe94666f024425075984ecf90250b735d0519\"},{\"also_stage_to\":null,\"dest\":\"artifacts/stages/stage-2/teacher_modes/packs_6cat/A-MIX-6cat-sr\",\"path\":\"transfer/stage3_sr/A-MIX-6cat-sr/63ad3c7fbc8dd2ca/audit.jsonl\",\"repo\":\"AlphaAvatar/aadistill-artifacts\",\"sha256\":\"63ad3c7fbc8dd2ca2ee4992565f4f85f79184487dea15c512f41a9d40fb0b598\"}]",
+    "SESSION_SETUP_MARKERS": "ENV_READY REPO_READY ASSETS_STAGED TRAIN_ENV VLLM_READY TEACHER_READY AUTHORIZATION_OK SETUP_DONE",
+    "SESSION_STATUS": "/workspace/stage1_depth_end_residual_selection.status",
+    "SESSION_TEST_IGNORES": "",
+    "SESSION_TEST_PATHS": "",
+    "TEACHER_MODEL": "Qwen/Qwen3-4B",
+    "TEACHER_REVISION": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "TESTS_MAX_S": "600",
+    "UV_MAX_S": "1500"
+  },
+  "driver_job": {
+    "job_id": "stage1_depth_end_residual_selection_driver",
+    "pid": 2650,
+    "workdir": "/workspace/aad",
+    "command": "mkdir -p /workspace/aad/artifacts/audit/stage1_depth_end_residual_selection/ders_train_20261206_151957 && cd /workspace/aad && HF_HUB_OFFLINE=1 PYTHONPATH=/workspace/aad/src:/workspace/aad/scripts:/workspace/aad/scripts/stages/stage-1:/workspace/aad/scripts/stages/stage-0/calibration_volume /opt/train/bin/python scripts/stages/stage-1/depth_merge/train_driver.py --authorization /workspace/aad/logs/stages/stage-1/depth_end_residual_selection/runs/ders_train_20261206_151957/governance/authorization.json --out /workspace/aad/artifacts/audit/stage1_depth_end_residual_selection/ders_train_20261206_151957 --status /workspace/stage1_depth_end_residual_selection.status --plan logs/stages/stage-1/depth_end_residual_selection/plans/training_plan_depth_end_residual.json --prefix-root durable/stage1_depth_end_residual_selection --unit-deadline-hours 19.5 --session-deadline-utc 2026-12-07T20:37:54Z --vllm-python /opt/vllm/bin/python --attempt ders_train_20261206_151957; grep -qE 'MARKER:(ALL_DONE|RUN_FAILED)' /workspace/stage1_depth_end_residual_selection.status || echo \"$(date -u +%Y-%m-%dT%H:%M:%SZ) MARKER:RUN_FAILED\" >> /workspace/stage1_depth_end_residual_selection.status",
+    "log_path": "/workspace/stage1_depth_end_residual_selection_run.log",
+    "status_path": "/workspace/stage1_depth_end_residual_selection.status",
+    "pid_path": "/workspace/jobs/stage1_depth_end_residual_selection_driver.pid",
+    "descriptor_path": "/workspace/jobs/stage1_depth_end_residual_selection_driver.job.json",
+    "exit_path": "/workspace/jobs/stage1_depth_end_residual_selection_driver.exit",
+    "started_utc": "2026-12-06T15:31:01Z",
+    "start_channel_closed": true,
+    "confirmed_by": "descriptor_probe"
+  },
+  "secure_rounds": 620,
+  "secured_files": {
+    "files": 99,
+    "pending": 0,
+    "last_round_ok": true,
+    "last_round_files": 12
+  },
+  "terminal": "ALL_DONE",
+  "local_hash_problems": [],
+  "checkpoints_fetched": [],
+  "final_listing": {
+    "utc": "2026-12-07T07:10:00Z",
+    "withdrawn": [],
+    "files": 99,
+    "mismatched": [],
+    "missing_here": [],
+    "n_bad": 0,
+    "verified": true
+  },
+  "required_products_secured": {
+    "ok": true,
+    "why": "every finished file is on the dev box (99 files, each sha256 equal to the pod's final listing)"
+  },
+  "teardown_gate": {
+    "allowed": true,
+    "emergency": false,
+    "failed_check": null,
+    "reason": "every teardown check passed",
+    "checks": {
+      "training_complete": true,
+      "evaluation_complete": true,
+      "artifact_manifest_created": true,
+      "required_files_present": true,
+      "final_streams_quiescent": true,
+      "archive_created": true,
+      "archive_contents_verified": true,
+      "transfer_complete": true,
+      "local_hashes_verified": true,
+      "checkpoint_hashes_matched": true,
+      "required_products_secured": true,
+      "report_inputs_verified": true
+    },
+    "incomplete_event_streams": []
+  },
+  "manifest_summary": {
+    "ok": true,
+    "entries": 1,
+    "missing": [],
+    "still_being_written": []
+  },
+  "final_pod_state": {
+    "exists": false,
+    "desired_status": "TERMINATED",
+    "billing": false
+  },
+  "provider_confirms_gone": true,
+  "cost": {
+    "price_per_hour": 1.09,
+    "elapsed_minutes": 944.98,
+    "actual_usd": 17.1671,
+    "extra_resources_usd": 0,
+    "authorized_usd": 33.05,
+    "within_authorization": true
+  },
+  "passed": true,
+  "cleanup_is_not_success": "artifacts are collected and the pod is torn down on every path; the session outcome is decided by the driver's terminal marker alone",
+  "finished_utc": "2026-12-07T07:10:11+00:00"
+}

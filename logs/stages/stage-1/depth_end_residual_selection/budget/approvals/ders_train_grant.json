@@ -18,6 +18,20 @@
      "per_session_hard_cap_usd": 33.05,
      "unit_deadline_hours": 19.5
     }
+   },
+   "closed": {
+    "status": "CLOSED",
+    "utc": "2026-12-07T07:20:00Z",
+    "by": "the maintainer's 2026-12-06 approval (ders_train $33.05 per session / $44.62 / $1.00): its scope, the end-residual arm's one-seed recovery and both evaluation modes, reached its terminal state; recorded by the agent",
+    "record": "ders_train_20261206_151957 COMPLETE in one attempt: 9,701 steps, final 2c207a3a... on the relay and handed off, both eval-set-1 modes complete and bound to it, all eight save points removed and verified absent; pod deleted, the provider confirms it gone",
+    "spent_usd": 17.4906,
+    "by_run_usd": {
+     "ders_train_20261206_151957": 17.4906
+    },
+    "remainder_usd": 0.0,
+    "remainder": "void: the $27.1294 the $44.62 ceiling left and the $1.00 reserve fund nothing, in this kind or any other",
+    "provider_settlement": "live read 2026-12-07T07:13:37Z: billed $1,274.2943, committed $1,275.6558 with the unposted tails, $34.3442 under the $1,310 cap, balance $84.6348, no pod and no volume; the recorded cost is the session's own",
+    "enforced_by": "shared.study_engineering.require_kind_open: issue and launch refuse the kind before any artifact, bundle or provider read"
    }
   }
  },
