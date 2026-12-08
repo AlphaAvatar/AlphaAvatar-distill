@@ -1,0 +1,132 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "DMS",
+ "status": "granted",
+ "kind": "dms_mix_select",
+ "recorded_utc": "2026-12-08",
+ "design_sha256": "c77c078858049a413385650acfe2d0642f167ba87134aa8429d0ebac29a03eb6",
+ "scope": "v1.1-mix's selection only (dms_mix_select): no recovery training, no eval-set-1",
+ "ceiling_usd": 8.04,
+ "per_session_hard_cap_usd": 5.36,
+ "teardown_reserve_usd": 1.0,
+ "kinds": {
+  "dms_mix_select": {
+   "driver_minutes": 220.1,
+   "expected_usd": 2.64,
+   "per_session_hard_cap_usd": 5.36
+  }
+ },
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 1,
+ "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, container disk, no network volume",
+ "usd_per_hour_all_in": 1.1105,
+ "project_cumulative_cap_usd": 1310.0,
+ "position_at_proposal": {
+  "read_utc": "2026-12-08T20:23:57+00:00",
+  "committed_usd": 1292.1283,
+  "project_cap_usd": 1310.0,
+  "project_remaining_usd": 17.8717,
+  "balance_usd": 68.0712319148,
+  "pods": [],
+  "volumes": [],
+  "spend_per_hour": 0.0,
+  "note": "one live reading of the ledger (SE.live_position) for the cap and the balance"
+ },
+ "terms": {
+  "what": "v1.1-mix: the J gates, the statistics and 19 alignments for R's 10 groups, Keep / Alpha / Delta scored per segment, the final standalone check, the new init on the relay when a merge is chosen",
+  "j_seconds_17_blocks": 38.4,
+  "j_evaluations": 34,
+  "pairs": 19,
+  "calibration": {
+   "model_round_19_seconds": 314.6,
+   "measured": {
+    "round": 19,
+    "blocks": 17,
+    "candidates": 17,
+    "seconds": 396.7,
+    "source": "logs/stages/stage-1/depth_margin_selection/runs/dms_select_20261203_183219/evidence/journals/journal_real.json :: rounds[19].seconds"
+   },
+   "scale": 1.261
+  },
+  "measured_v1_build": {
+   "statistics_seconds": 211.2,
+   "alignment_seconds": 3306.9,
+   "pairs": 20,
+   "blocks": 29,
+   "init_upload_seconds": 22.5,
+   "init_verify_seconds": 12.5,
+   "source": "logs/stages/stage-1/depth_merge/runs/dmr1_merge_build_20261127_083526/evidence/depth_merge/records/build.json :: statistics; the real-margin init's relay record (inits/depth_margin_real/init_record.json :: relay.init) for the upload"
+  },
+  "parts_minutes_expected": {
+   "teacher_load_and_checks": 6.0,
+   "r_init_fetch_and_base_gate": 3.0,
+   "materialization": 1.0,
+   "j_evaluations": 21.8,
+   "statistics_pass": 3.5,
+   "alignments": 52.4,
+   "candidates": 8.0,
+   "final_save_reload": 3.0,
+   "init_put_and_handoff": 3.6
+  },
+  "driver_minutes_expected": 102.3,
+  "bound_rule": "1.5 x every compute part + R's init fetch and the new init's put at the durability floor rates + 10 min",
+  "transfer_bound_minutes": {
+   "fetch": 32.1,
+   "put_and_verify": 34.4
+  },
+  "driver_minutes": 220.1,
+  "expected_usd": 2.64,
+  "hard_cap": {
+   "driver_minutes": 220.1,
+   "billable_minutes": 284.32,
+   "usd": 5.36
+  },
+  "per_session_hard_cap_usd": 5.36,
+  "launcher": {
+   "driver_minutes": 220.1,
+   "setup_minutes": 25.0,
+   "transfer_minutes": 5.0,
+   "contingency_fraction": 0.05,
+   "expected_minutes": 250.1,
+   "soft_stop_minutes": 273.11,
+   "hard_terminate_minutes": 283.11,
+   "all_in": {
+    "billable_minutes": 284.355,
+    "price_per_hour": 1.11,
+    "container_disk_gb": 150,
+    "gpu_usd": 5.2606,
+    "disk_usd": 0.0973,
+    "all_in_usd": 5.3579,
+    "highest_price_inside_cap": 1.11
+   },
+   "within_cap": true,
+   "note": "the watchdog kills the pod at the hard deadline: create + hard_terminate_minutes (+ its own termination minutes); the precheck refuses a launch whose all-in bound exceeds the granted cap"
+  }
+ },
+ "money_rules": {
+  "own_envelope": "its own grant; the envelope counts only this kind's runs; no closed grant's remainder funds anything here",
+  "cumulative": "every attempt of the kind inside the one ceiling (x1.5 the per-session cap): a takeover resumes from secured work, so a later attempt's cap is what earlier ones leave",
+  "balance": "the provider balance covers the hard cap plus the reserve at issue and at launch",
+  "teardown_reserve": "$1.00 per kind, held outside the ceiling, never issued"
+ },
+ "decision": "Maintainer 2026-12-08\uff08\u5ba1\u6838 33c4571c \u540e\u539f\u5219\u4e0a\u6279\u51c6 v1.1-mix \u7684\u8bbe\u8ba1\u53ca\u672c\u8f6e L40S \u9009\u5c42\u5b9e\u9a8c\uff1b\u5148\u5b8c\u6210 $0 \u4fee\u590d\u2014\u2014\u8bc4\u5206\u4e0e\u6700\u7ec8\u521d\u59cb\u5316\u7684\u4e00\u81f4\u6027\u95e8\u63a7\u3001J/P/Q \u6709\u9650\u503c\u4e0e J=P-Q \u68c0\u67e5\u53ca\u6709\u9488\u5bf9\u6027\u7684\u62d2\u7edd\u6d4b\u8bd5\u2014\u2014\u7136\u540e\u76f4\u63a5\u7b7e\u53d1\u6388\u6743\u3001\u6267\u884c\u6b63\u5f0f\u9009\u62e9\u548c\u6536\u5c3e\uff0c\u4e0d\u518d\u505c\u5728\u51c6\u5907\u9636\u6bb5\uff09\uff1a\u6279\u51c6 dms_mix_select\u3002\u8bbe\u5907\uff1a\u5355\u5f20 NVIDIA L40S\uff0c\u4f18\u5148\u4f7f\u7528\u5df2\u6709\u5408\u683c\u914d\u7f6e\u3002\u5355\u6b21\u4f1a\u8bdd\u786c\u4e0a\u9650 $5.36\uff1b\u6240\u6709 attempts \u7d2f\u8ba1\u4e0a\u9650 $8.04\uff1b\u6536\u5c3e\u9884\u7559 $1.00\uff1b\u9879\u76ee\u7d2f\u8ba1\u4e0a\u9650\u4ecd\u4e3a $1,310\u3002\u6b63\u5f0f\u7b7e\u53d1\u524d\u91cd\u65b0\u67e5\u8be2\u5b9e\u65f6\u8d26\u672c\u3001\u4f59\u989d\u3001\u5e93\u5b58\u548c\u8d44\u6e90\u72b6\u6001\uff1b\u4e0d\u63d0\u9ad8\u9884\u7b97\u4e0a\u9650\u3001\u4e0d\u5145\u503c\u3001\u4e0d\u4f7f\u7528\u5df2\u7ecf\u5173\u95ed\u7684\u6388\u6743\u3002L40S \u6682\u65e0\u5e93\u5b58\u65f6\u53ef\u6309\u73b0\u6709\u5b89\u5168\u673a\u5236\u5c1d\u8bd5\u5176\u4ed6\u53ef\u7528\u533a\u57df\uff0c\u4e0d\u56fa\u5b9a\u5730\u533a\uff1b\u6ca1\u6709\u5b9e\u4f8b\u521b\u5efa\u5c31\u4e0d\u5f97\u8ba1\u8d39\u3002\u6388\u6743\u8303\u56f4\u5185\u9047\u5230\u5de5\u7a0b\u95ee\u9898\u4f18\u5148\u4fee\u590d\u5e76\u4ece\u6709\u6548\u4fdd\u5b58\u8bb0\u5f55\u63a5\u7eed\uff0c\u4e0d\u91cd\u590d\u5df2\u7ecf\u5b8c\u6210\u7684\u7edf\u8ba1\u3001\u5bf9\u9f50\u6216\u9009\u6bb5\u5de5\u4f5c\u3002\u5b9e\u9a8c\u534f\u8bae\u51bb\u7ed3\uff1a\u4ece R \u7684\u539f\u59cb\u672a\u8bad\u7ec3\u521d\u59cb\u5316 a16c81ad\u2026 \u51fa\u53d1\uff1b10 \u4e2a\u5220\u9664\u6bb5\u6309\u5df2\u767b\u8bb0\u89c4\u5219\uff1bKeep / Alpha / Delta \u91c7\u7528\u73b0\u6709\u5019\u9009\u516c\u5f0f\uff1bR \u539f\u6709\u7684 558 \u5bf9\u504f\u597d\u54cd\u5e94\u3001\u6743\u91cd\u53ca\u8bc4\u5206\u534f\u8bae\uff1b\u9010\u6bb5\u4ee5\u6574\u6a21\u578b J \u6700\u5927\u5316\u9009\u62e9\uff0c\u5148\u524d\u51b3\u5b9a\u56fa\u5b9a\uff0c\u540e\u7eed\u4ecd\u4e3a Keep\uff1btolerance=0\u3001Keep > Alpha > Delta\uff1b\u4e0d\u5f15\u5165 Stage 3 \u8bad\u7ec3\u540e\u7ed3\u679c\u3001KL \u6216\u5176\u4ed6\u8bca\u65ad\u91cf\u3002\u5b8c\u6210\u9009\u62e9\u540e\u505c\u5728\u7ed3\u679c\u5ba1\u6838\u3002\u672c\u6b21\u4ec5\u6388\u6743\u5408\u5e76\u65b9\u5f0f\u9009\u62e9\uff0c\u4e0d\u6388\u6743 Stage 3 \u6062\u590d\u8bad\u7ec3\u3002",
+ "granted_by": "maintainer",
+ "funding_at_proposal": {
+  "capacity_and_reserve_usd": 9.04,
+  "project_remaining_usd": 17.8717,
+  "fits": true,
+  "gap_usd": 0.0,
+  "balance_usd": 68.0712319148,
+  "balance_fits": true
+ },
+ "authorizes": "DMS's phase only (scope): its session kinds ['dms_mix_select'], inside ceiling_usd cumulatively, per_session_hard_cap_usd per session and the project cap; one-use artifacts from `issue`; no other study and no follow-up",
+ "granted_utc": "2026-12-08",
+ "proposal": {
+  "path": "logs/stages/stage-1/depth_margin_selection/plans/proposal_dms_mix_select.json",
+  "sha256": "f6c584fb9d4f95f0f409778d48e9cce5ec2d40922fc21345d1e4a7098d09f5e1"
+ },
+ "study_identity_sha256": "90f72f96dfe9f08c7a1eb4cbfd65b2d7b9e494eb4e745b9117cf00c1a8d488ef",
+ "granted_at_commit": "c41c9088d28e022168e7bb19ff55f6ec535614a1"
+}
