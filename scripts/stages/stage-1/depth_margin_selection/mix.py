@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -144,7 +145,11 @@ def delta_tensors(block_tensors: list[dict]) -> dict:
 
 
 def decide(j: dict[str, float], tolerance: float = 0.0) -> str:
-    """The highest J; within ``tolerance`` of it (exact equality at 0) the earlier of Keep, Alpha, Delta."""
+    """The highest J; within ``tolerance`` of it (exact equality at 0) the earlier of Keep, Alpha, Delta. A non-finite
+    J is refused: it is never compared, so never chosen (a +inf J would otherwise win)."""
+    bad = [c for c in CANDIDATES if not math.isfinite(float(j[c]))]
+    if bad:
+        raise MixError(f"J of {bad} is not finite ({ {c: j[c] for c in bad} }): a non-finite reading is never chosen")
     best = max(float(j[c]) for c in CANDIDATES)
     return next(c for c in CANDIDATES if float(j[c]) >= best - float(tolerance))
 
@@ -154,6 +159,48 @@ def tolerance(d: dict | None = None) -> float:
     if not t.get("registered_before_any_candidate_is_read"):
         raise MixError("the tolerance was not registered before the candidates are read")
     return float(t["value"])
+
+
+# ---- the consistency bounds (registered 2026-12-08, before any formal measurement; never part of a choice) -----------
+
+READING_KEYS = ("J", "P", "Q", "A")
+
+
+def consistency(d: dict | None = None) -> dict:
+    """The registered bounds (`mix_design.json :: consistency`): ``cross_execution_abs`` for the same student scored
+    by two executions, ``decomposition_rel`` for |J - (P - Q)| within one forward. Refused unless registered before
+    the formal measurement."""
+    c = (d or design()).get("consistency") or {}
+    if not c.get("registered_before_any_formal_measurement"):
+        raise MixError("the consistency bounds were not registered before the formal measurement")
+    return {"cross_execution_abs": float(c["cross_execution"]["tolerance_abs"]),
+            "decomposition_rel": float(c["readings"]["decomposition"]["bound_rel"])}
+
+
+def reading_problems(r: dict, rel: float) -> list[str]:
+    """One formal reading -> why it is invalid (empty: valid). J, P, Q and A (the sum of |terms|, which bounds the
+    float64 rounding of the three sums) must be finite, and |J - (P - Q)| <= rel * A."""
+    bad = []
+    for k in READING_KEYS:
+        v = r.get(k)
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(float(v)):
+            bad.append(f"{k} = {v!r} is not finite")
+    if bad:
+        return bad
+    gap = abs(float(r["J"]) - (float(r["P"]) - float(r["Q"])))
+    if gap > float(rel) * float(r["A"]):
+        bad.append(f"|J - (P - Q)| = {gap!r} exceeds {float(rel)!r} x A = {float(rel) * float(r['A'])!r}")
+    return bad
+
+
+def agreement(name: str, a: float, b: float, tol: float) -> dict:
+    """One cross-execution comparison of the same student's J: both readings, |a - b|, the bound and the verdict
+    (derived here from the numbers; a non-finite side is never within)."""
+    a, b = float(a), float(b)
+    finite = math.isfinite(a) and math.isfinite(b)
+    diff = abs(a - b) if finite else float("inf")
+    return {"name": name, "a": a, "b": b, "abs_diff": diff, "tolerance_abs": float(tol),
+            "within": bool(finite and diff <= float(tol))}
 
 
 def tensor_digests(tensors: dict) -> dict[str, str]:

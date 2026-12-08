@@ -15,18 +15,24 @@ What runs (``configs/stages/stage-1/depth_margin_selection/mix_design.json``):
    teacher's at R's mapping;
 3. the scorer: the frozen pairs materialized (`rows.materialize(formal=True)`), `MixScorer` on the teacher (R's
    `MarginScorer` plus each forward's preferred / dispreferred split);
-4. the J gates, BEFORE any candidate exists: J(R) by bypass twice (bit for bit equal, else STOP), and J of the
-   standalone R init and depth_margin_selection's recorded J of R beside it (reported);
+4. the J gates, BEFORE any candidate exists: J(R) by bypass twice (bit for bit equal, else STOP); then the
+   cross-execution gate: the standalone R init's J and depth_margin_selection's recorded J of R each within the
+   registered bound of the bypass J (`mix_design.json :: consistency`), else STOP before the statistics;
 5. the statistics for R's 10 groups (19 pairs) and the alignments, persisted as they are made (a takeover reuses
    them under their recorded hashes);
 6. every candidate block (Alpha: M-act; Delta: unit coefficients) from the teacher's ORIGINAL blocks, before any
    block is overwritten;
 7. the selection, segment by segment: J_Keep re-measured (equal to the previous choice, else STOP), J_Alpha and
    J_Delta with the candidate written into its slot, the rule (`mix.decide`), ``records/steps/<k>.json`` written
-   the moment it is decided;
+   the moment it is decided. EVERY formal reading (the gates', each candidate's, the final's) must be valid
+   (`mix.reading_problems`: J, P, Q finite, |J - (P - Q)| within its float64 bound), else STOP before it is used;
 8. the final: the student rebuilt from its slots (`frozen_mapping.keep_blocks`), saved, loaded again from those
-   bytes and J measured on the standalone model; R itself when every segment keeps Keep, else the new init put on the
-   relay with its record; ``depth_margin_mix/selection_record.json``.
+   bytes and J measured on the standalone model; its J within the registered bound of the last accepted candidate's
+   and of J(R) + the chosen increments, else REFUSED (nothing uploaded, not COMPLETE); R itself when every segment
+   keeps Keep, else the new init put on the relay with its record; ``depth_margin_mix/selection_record.json``.
+
+A science stop (STOPPED_* / REFUSED_*) writes its evidence (``records/stop.json``) and the selection record and exits
+1: a deterministic reading, never retried unchanged.
 """
 from __future__ import annotations
 
@@ -65,7 +71,7 @@ class MixScorer(S.MarginScorer):
         from aadistill.initialization.statistics.contribution import bypassed_blocks
         from aadistill.initialization.statistics.response_margin import response_logprob_sums
         t0 = time.time()
-        j = p = q = 0.0
+        j = p = q = a = 0.0
         with torch.no_grad(), bypassed_blocks(self.model, set(skip)):
             for sp, c in self.rows:
                 ids = torch.tensor([sp.ids], dtype=torch.long, device=self.device)
@@ -76,11 +82,43 @@ class MixScorer(S.MarginScorer):
                 j += float(terms.sum())
                 p += float(terms[cc > 0].sum())
                 q -= float(terms[cc < 0].sum())
-        return {"J": j, "P": p, "Q": q, "seconds": round(time.time() - t0, 1)}
+                a += float(terms.abs().sum())
+        return {"J": j, "P": p, "Q": q, "A": a, "seconds": round(time.time() - t0, 1)}
 
 
 def records(out: Path) -> Path:
     return Path(out) / M.ARM / "records"
+
+
+class Stop(M.MixError):
+    """A science stop: the session records it and ends; nothing is decided or uploaded on what stopped it."""
+
+    def __init__(self, status: str, why: str, evidence: dict | None = None):
+        super().__init__(why)
+        self.status, self.why, self.evidence = status, why, evidence or {}
+
+
+def checked(r: dict, where: str, rel: float) -> dict:
+    """A formal reading, refused (STOPPED_INVALID_READING) unless finite and J = P - Q within its bound."""
+    bad = M.reading_problems(r, rel)
+    if bad:
+        raise Stop("STOPPED_INVALID_READING", f"{where}: {bad}", {"where": where, "reading": r, "problems": bad})
+    return r
+
+
+def r_gate(bypass: float, standalone: float, recorded: float, tol: float) -> list[dict]:
+    """The cross-execution comparisons of J(R), before any candidate exists."""
+    return [M.agreement("J(R): standalone R init (relay) vs bypass on the teacher", standalone, bypass, tol),
+            M.agreement("J(R): bypass vs depth_margin_selection's recorded J of R", bypass, recorded, tol)]
+
+
+def final_gate(j_r: float, inc: dict, final_j: float, tol: float) -> list[dict]:
+    """The cross-execution comparisons of the selected student: its standalone J (saved, reloaded) against the last
+    accepted candidate's bypass J and against J(R) + the chosen increments."""
+    return [M.agreement("J(v1.1-mix): standalone (saved, reloaded) vs the last accepted candidate's bypass J",
+                        final_j, inc["last_chosen_J"], tol),
+            M.agreement("J(v1.1-mix): standalone vs J(R) + the sum of the chosen increments", final_j,
+                        float(j_r) + float(inc["sum"]), tol)]
 
 
 # ---- the base --------------------------------------------------------------------------------------------------------
@@ -249,8 +287,10 @@ def student_identity(adapter, teacher, segs, choices, kept) -> str:
 # ---- the run ---------------------------------------------------------------------------------------------------------
 
 def select(scorer: MixScorer, adapter, teacher, segs, kept, cand, orig, out: Path, status: Status, tol: float,
-           restored: dict[int, dict], j_r: float) -> tuple[dict, list[dict]]:
-    """Step 7 of the module docstring. ``restored``: segment -> its recorded step (applied, never re-scored)."""
+           restored: dict[int, dict], j_r: float, rel: float | None = None) -> tuple[dict, list[dict]]:
+    """Step 7 of the module docstring. ``restored``: segment -> its recorded step (applied, never re-scored).
+    ``rel``: the registered decomposition bound (None: the design's)."""
+    rel = M.consistency()["decomposition_rel"] if rel is None else float(rel)
     choices: dict[int, str] = {}
     steps: list[dict] = []
     prev = None
@@ -266,15 +306,16 @@ def select(scorer: MixScorer, adapter, teacher, segs, kept, cand, orig, out: Pat
             steps.append(st)
             status.mark(f"SEGMENT_RESTORED_{k}")
             continue
-        meas = {"Keep": scorer.measure(M.skip_set(segs, choices, kept))}
+        meas = {"Keep": checked(scorer.measure(M.skip_set(segs, choices, kept)), f"segment {k} Keep", rel)}
         ref = prev if prev is not None else (j_r if not steps else None)
         if ref is not None and meas["Keep"]["J"] != ref:
-            raise M.MixError(f"segment {k}: J_Keep {meas['Keep']['J']!r} is not the previous choice's {ref!r}; "
-                             "STOP (not reproducible)")
+            raise Stop("STOPPED_NOT_REPRODUCIBLE", f"segment {k}: J_Keep {meas['Keep']['J']!r} is not the previous "
+                       f"choice's {ref!r}; STOP (not reproducible)", {"segment": k, "J_Keep": meas["Keep"], "ref": ref})
         for c in ("Alpha", "Delta"):
             write_slot(adapter, teacher, s["slot"], cand[k][c])
             meas[c] = scorer.measure(M.skip_set(segs, {**choices, k: c}, kept))
             write_slot(adapter, teacher, s["slot"], orig[s["slot"]])
+            checked(meas[c], f"segment {k} {c}", rel)
         j = {c: meas[c]["J"] for c in M.CANDIDATES}
         choice = M.decide(j, tol)
         choices[k] = choice
@@ -282,7 +323,8 @@ def select(scorer: MixScorer, adapter, teacher, segs, kept, cand, orig, out: Pat
             write_slot(adapter, teacher, s["slot"], cand[k][choice])
         st = {"segment": k, "kind": s["kind"], "group": list(s["group"]), "kept_before_1_based": s["kept_before"] + 1,
               "removed_1_based": s["removed_1_based"], "J": j, "P": {c: meas[c]["P"] for c in M.CANDIDATES},
-              "Q": {c: meas[c]["Q"] for c in M.CANDIDATES}, "seconds": {c: meas[c]["seconds"] for c in M.CANDIDATES},
+              "Q": {c: meas[c]["Q"] for c in M.CANDIDATES}, "A": {c: meas[c]["A"] for c in M.CANDIDATES},
+              "seconds": {c: meas[c]["seconds"] for c in M.CANDIDATES},
               "alpha_minus_keep": j["Alpha"] - j["Keep"], "delta_minus_keep": j["Delta"] - j["Keep"],
               "choice": choice, "tolerance": tol,
               "chosen_change": ({"dJ": j[choice] - j["Keep"], "dP": meas[choice]["P"] - meas["Keep"]["P"],
@@ -320,6 +362,33 @@ def restore(src: Path, out: Path) -> list[str]:
 
 
 def run(out: Path, work: Path, device: str, status: Status, run_id: str) -> dict:
+    d = M.design()
+    tol = M.tolerance(d)                                         #: registered before any candidate is read
+    cons = M.consistency(d)                                      #: registered before any formal measurement
+    ini = M.base()
+    kept = list(ini["kept_layers"])
+    segs = M.segments(kept)
+    bad = M.segment_problems(segs, d)
+    if bad:
+        raise M.MixError(f"the segments are not the registered ones: {bad}")
+    rec = {"schema": SCHEMA, "run_id": run_id, "arm": M.ARM, "started_utc": utc(),
+           "design_sha256": sha256_file(M.DESIGN), "segments": segs, "tolerance": tol, "consistency": cons}
+    try:
+        return _run(rec, d, ini, kept, segs, tol, cons, out, work, device, status, run_id)
+    except Stop as e:
+        return stopped(rec, e, out, status)
+
+
+def stopped(rec: dict, e: Stop, out: Path, status: Status) -> dict:
+    """A science stop's evidence and the selection record (never COMPLETE)."""
+    rec.update(status=e.status, stop={"why": e.why, "evidence": e.evidence, "utc": utc()}, finished_utc=utc())
+    write_json(records(out) / "stop.json", rec["stop"])
+    write_json(Path(out) / M.ARM / "selection_record.json", rec)
+    status.mark(f"STOP_{e.status}")
+    return rec
+
+
+def _run(rec, d, ini, kept, segs, tol, cons, out, work, device, status, run_id) -> dict:
     import torch
     from aadistill.initialization.adapters import register_builtin_adapters
     from aadistill.initialization.planning.frozen_mapping import keep_blocks
@@ -329,17 +398,9 @@ def run(out: Path, work: Path, device: str, status: Status, run_id: str) -> dict
     from stages.depth_margin_selection import teacher as T
     from stages.depth_margin_selection.common import design as dms_design
     from stages.depth_margin_selection.pairs import load_items
-    d, dms = M.design(), dms_design()
-    tol = M.tolerance(d)                                         #: registered before any candidate is read
-    ini = M.base()
-    kept = list(ini["kept_layers"])
-    segs = M.segments(kept)
-    bad = M.segment_problems(segs, d)
-    if bad:
-        raise M.MixError(f"the segments are not the registered ones: {bad}")
+    dms = dms_design()
+    rel, xtol = cons["decomposition_rel"], cons["cross_execution_abs"]
     seed = int(dms["selection"]["init_seed"])
-    rec = {"schema": SCHEMA, "run_id": run_id, "arm": M.ARM, "started_utc": utc(),
-           "design_sha256": sha256_file(M.DESIGN), "segments": segs, "tolerance": tol}
     fz = frozen_path(dms)
     C.require(load_items(), fz)                                  #: 1. before the teacher loads
     register_builtin_adapters()
@@ -356,23 +417,27 @@ def run(out: Path, work: Path, device: str, status: Status, run_id: str) -> dict
     ctx = int(dms["calibration"]["forward_context"]["sequence_length"])
     scorer = MixScorer(adapter, teacher, specs, coef, chunk=int(sel["head_chunk"]), max_length=ctx)
     skip_r = M.skip_set(segs, {}, kept)
-    g1, g2 = scorer.measure(skip_r), scorer.measure(skip_r)      #: 4.
+    g1 = checked(scorer.measure(skip_r), "J(R) by bypass, first", rel)          #: 4.
+    g2 = checked(scorer.measure(skip_r), "J(R) by bypass, second", rel)
     rep = {"first": g1, "second": g2, "equal_bit_for_bit": g1["J"] == g2["J"]}
     rec["gates"]["repeatability"] = rep
     write_json(records(out) / "gates.json", rec["gates"])
     if not rep["equal_bit_for_bit"]:
-        rec["status"] = "STOPPED_NOT_REPRODUCIBLE"
-        write_json(Path(out) / M.ARM / "selection_record.json", rec)
-        status.mark("STOP_J_NOT_REPRODUCIBLE")
-        return rec
+        raise Stop("STOPPED_NOT_REPRODUCIBLE", f"J(R) by bypass {g1['J']!r} then {g2['J']!r}", {"repeatability": rep})
     rm = load_standalone(adapter, r_dir, device)
     sa = MixScorer(adapter, rm, specs, coef, chunk=int(sel["head_chunk"]), max_length=ctx).measure()
     del rm
     torch.cuda.empty_cache() if torch.cuda.is_available() else None
-    rec["gates"]["reproduction"] = {"bypass_J": g1["J"], "standalone_R_J": sa["J"],
-                                    "standalone_minus_bypass": sa["J"] - g1["J"], "dms_recorded_J_of_R": DMS_J_OF_R,
+    rec["gates"]["reproduction"] = {"bypass": g1, "standalone_R": sa, "dms_recorded_J_of_R": DMS_J_OF_R,
+                                    "standalone_minus_bypass": {k: sa[k] - g1[k] for k in M.READING_KEYS},
                                     "bypass_minus_dms_recorded": g1["J"] - DMS_J_OF_R}
     write_json(records(out) / "gates.json", rec["gates"])
+    checked(sa, "J(R) of the standalone R init", rel)
+    rec["gates"]["cross_execution"] = r_gate(g1["J"], sa["J"], DMS_J_OF_R, xtol)
+    write_json(records(out) / "gates.json", rec["gates"])
+    if not all(x["within"] for x in rec["gates"]["cross_execution"]):
+        raise Stop("STOPPED_CROSS_EXECUTION", "J(R) does not agree across executions within the registered "
+                   f"{xtol!r}", {"cross_execution": rec["gates"]["cross_execution"]})
     status.mark("J_GATES_PASSED")
     st = statistics(adapter, teacher, segs, work, out, device, status, run_id)          #: 5.
     rec["statistics"] = st["record"]
@@ -384,7 +449,8 @@ def run(out: Path, work: Path, device: str, status: Status, run_id: str) -> dict
     for p in sorted(sd.glob("*.json")) if sd.is_dir() else ():
         x = json.loads(p.read_text())
         restored[int(x["segment"])] = x
-    choices, steps = select(scorer, adapter, teacher, segs, kept, cand, orig, out, status, tol, restored, g1["J"])
+    choices, steps = select(scorer, adapter, teacher, segs, kept, cand, orig, out, status, tol, restored, g1["J"],
+                            rel=rel)
     rec["steps"] = steps
     final_slots = M.slots(segs, choices, kept)                                          #: 8.
     ckpt = Path(work) / "final"
@@ -399,7 +465,6 @@ def run(out: Path, work: Path, device: str, status: Status, run_id: str) -> dict
     del fm
     inc = M.increments(g1["J"], steps)
     sep = next((s for s in steps if s["kind"] == "separate"), None)
-    all_keep = all(c == "Keep" for c in choices.values())
     rec["final"] = {"slots": final_slots, "n_layers": len(final_slots), "num_parameters": n_params,
                     "mapping": M.mapping(segs, choices, kept), "choices": {str(k): v for k, v in choices.items()},
                     "files_sha256": {n: sha256_file(ckpt / n) for n in ("model.safetensors", "config.json")},
@@ -408,16 +473,33 @@ def run(out: Path, work: Path, device: str, status: Status, run_id: str) -> dict
                     "separate_segment": ({"segment": sep["segment"], "choice": sep["choice"],
                                           "increment": sep["J"][sep["choice"]] - sep["J"]["Keep"],
                                           "layers": 17 if sep["choice"] != "Keep" else 16} if sep else None),
-                    "all_keep": all_keep}
-    if all_keep:
+                    "all_keep": all(c == "Keep" for c in choices.values())}
+
+    def is_r() -> dict:
         from safetensors.torch import load_file
         a, b = load_file(str(ckpt / "model.safetensors")), load_file(str(r_dir / "model.safetensors"))
-        same = set(a) == set(b) and all(torch.equal(a[n], b[n]) for n in a)
-        rec["final"]["is_R"] = {"tensor_for_tensor": same, "file_sha256_equal":
-                                rec["final"]["files_sha256"]["model.safetensors"] == ini["model_safetensors_sha256"]}
-        rec["status"] = "COMPLETE" if same else "INCOMPLETE"
+        return {"tensor_for_tensor": set(a) == set(b) and all(torch.equal(a[n], b[n]) for n in a),
+                "file_sha256_equal": rec["final"]["files_sha256"]["model.safetensors"] == ini["model_safetensors_sha256"]}
+
+    return finish(rec, fin, g1["J"], inc, cons, out, status, is_r,
+                  lambda: put_init(adapter, ckpt, trec, rec, out, work, run_id, status))
+
+
+def finish(rec: dict, fin: dict, j_r: float, inc: dict, cons: dict, out: Path, status: Status, is_r, upload) -> dict:
+    """Step 8's verdict: the final reading valid and both cross-execution comparisons within the registered bound,
+    else REFUSED_CROSS_EXECUTION (or STOPPED_INVALID_READING) -- before anything is uploaded. Then R itself
+    (``is_r``: tensor for tensor) when every segment keeps Keep, else ``upload`` (the relay put and hand-off)."""
+    checked(fin, "J(v1.1-mix) of the standalone final", cons["decomposition_rel"])
+    rec["final"]["cross_execution"] = final_gate(j_r, inc, fin["J"], cons["cross_execution_abs"])
+    if not all(x["within"] for x in rec["final"]["cross_execution"]):
+        raise Stop("REFUSED_CROSS_EXECUTION", "the saved and reloaded student's J does not agree with the selection's "
+                   f"within the registered {cons['cross_execution_abs']!r}; nothing uploaded",
+                   {"cross_execution": rec["final"]["cross_execution"]})
+    if rec["final"]["all_keep"]:
+        rec["final"]["is_R"] = is_r()
+        rec["status"] = "COMPLETE" if rec["final"]["is_R"]["tensor_for_tensor"] else "INCOMPLETE"
     else:
-        rec["final"]["init_record"] = put_init(adapter, ckpt, trec, rec, out, work, run_id, status)
+        rec["final"]["init_record"] = upload()
         rec["status"] = "COMPLETE" if rec["final"]["init_record"]["status"] == "COMPLETE" else "INCOMPLETE"
     rec["finished_utc"] = utc()
     write_json(Path(out) / M.ARM / "selection_record.json", rec)
@@ -459,21 +541,55 @@ def put_init(adapter, ckpt: Path, trec: dict, rec: dict, out: Path, work: Path, 
             "model_safetensors_sha256": files["model.safetensors"]}
 
 
-def completion_problems(out: Path) -> dict:
-    """The secured ``out`` -> {what: why unfinished}; empty = complete."""
+def completion_problems(out: Path, d: dict | None = None) -> dict:
+    """The secured ``out`` -> {what: why unfinished}; empty = complete. Every verdict is derived again from the
+    recorded numbers and the design's registered bounds, never read from a recorded flag."""
     p = Path(out) / M.ARM / "selection_record.json"
     if not p.is_file():
         return {"selection_record": "absent"}
     r = json.loads(p.read_text())
     if r.get("status") != "COMPLETE":
         return {"selection_record": f"status {r.get('status')}"}
+    cons = M.consistency(d)
+    rel, xtol = cons["decomposition_rel"], cons["cross_execution_abs"]
     bad = {}
     if len(r.get("steps") or []) != len(r.get("segments") or []) or not r.get("segments"):
         bad["steps"] = "not every segment decided"
-    if not r["final"]["all_keep"]:
+    g, f = r.get("gates") or {}, r.get("final") or {}
+    readings = {"J(R) first": (g.get("repeatability") or {}).get("first"),
+                "J(R) second": (g.get("repeatability") or {}).get("second"),
+                "J(R) standalone": (g.get("reproduction") or {}).get("standalone_R"),
+                "final standalone": f.get("J_standalone")}
+    for st in r.get("steps") or []:
+        for c in M.CANDIDATES:
+            try:
+                readings[f"segment {st['segment']} {c}"] = {k: st[k][c] for k in M.READING_KEYS}
+            except (KeyError, TypeError):
+                readings[f"segment {st.get('segment') if isinstance(st, dict) else st} {c}"] = None
+    for name, x in readings.items():
+        probs = M.reading_problems(x, rel) if isinstance(x, dict) else ["absent"]
+        if probs:
+            bad[f"reading:{name}"] = probs
+    rx, fx = g.get("cross_execution") or [], f.get("cross_execution") or []
+    if len(rx) != 2 or len(fx) != 2:
+        bad["cross_execution"] = f"{len(rx)} R and {len(fx)} final comparisons recorded; 2 and 2 are registered"
+    if isinstance(readings["J(R) first"], dict) and isinstance(readings["J(R) standalone"], dict) and \
+            isinstance(readings["final standalone"], dict) and isinstance(f.get("increments"), dict):
+        j_r = float(readings["J(R) first"]["J"])
+        want = r_gate(j_r, float(readings["J(R) standalone"]["J"]), DMS_J_OF_R, xtol) + \
+            final_gate(j_r, f["increments"], float(readings["final standalone"]["J"]), xtol)
+        for x in want:
+            if not x["within"]:
+                bad[f"cross_execution:{x['name']}"] = f"|{x['a']!r} - {x['b']!r}| = {x['abs_diff']!r} > {xtol!r}"
+        last = r["steps"][-1] if r.get("steps") else None
+        if last and float(f["increments"].get("last_chosen_J", float("nan"))) != float(last["J"][last["choice"]]):
+            bad["increments"] = "the recorded last chosen J is not the last step's"
+    if not f.get("all_keep"):
         ip = Path(out) / M.ARM / "init_record.json"
         if not ip.is_file() or json.loads(ip.read_text()).get("status") != "COMPLETE":
             bad["init"] = "the selected init is not COMPLETE on the relay"
+    elif not (f.get("is_R") or {}).get("tensor_for_tensor"):
+        bad["is_R"] = "every segment kept Keep but the final is not R tensor for tensor"
     return bad
 
 
@@ -490,8 +606,8 @@ def check_only(work: Path) -> dict:
     fz = frozen_path(dms)
     C.require(load_items(), fz)
     _items, specs, _coef, _w, summary = R.materialize(fz, formal=True)
-    return {"tolerance": M.tolerance(d), "base": {k: ini[k] for k in ("model_safetensors_sha256", "artifact_digest",
-                                                                       "kept_layers")},
+    return {"tolerance": M.tolerance(d), "consistency": M.consistency(d),
+            "base": {k: ini[k] for k in ("model_safetensors_sha256", "artifact_digest", "kept_layers")},
             "segments": [{k: s[k] for k in ("k", "kind", "group", "removed_1_based")} for s in segs],
             "segment_problems": M.segment_problems(segs, d), "rows": len(specs),
             "materialization": {k: summary[k] for k in summary if k in ("weights_sha256", "turns", "rows")},

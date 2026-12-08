@@ -2,7 +2,9 @@
 and the pod's selection end to end on a tiny random 36-block Qwen3 at R's mapping (CPU, float64): the real statistics
 pass and alignments, Alpha (M-act) and Delta, J and its preferred / dispreferred split from one forward, the J_Keep
 re-reading, the per-segment records and a resume from them, and the student rebuilt as a standalone model whose J is
-the bypass J. CUDA numerics, the real model's memory and the relay are the pod's to show."""
+the bypass J; and the consistency bounds registered 2026-12-08 refusing what they must (an invalid reading, a
+disagreeing execution, a record whose verdicts do not re-derive). CUDA numerics, the real model's memory and the relay
+are the pod's to show."""
 from __future__ import annotations
 
 import json
@@ -227,17 +229,163 @@ def test_a_keep_reread_that_differs_stops_the_selection(run, tmp_path):
                   {}, run.j_r["J"] + 1e-9)
 
 
-def test_the_completion_check_reads_the_selection_record(tmp_path):
+def _complete_record(run, out: Path) -> dict:
+    """A COMPLETE selection record built from the toy run's real readings (every verdict re-derivable)."""
+    j_r = run.j_r
+    last = run.steps[-1]
+    fin = {k: last[k][last["choice"]] for k in M.READING_KEYS}
+    inc = M.increments(j_r["J"], run.steps)
+    tol = M.consistency()["cross_execution_abs"]
+    all_keep = all(c == "Keep" for c in run.choices.values())
+    rec = {"status": "COMPLETE", "segments": run.segs, "steps": run.steps,
+           "gates": {"repeatability": {"first": j_r, "second": j_r}, "reproduction": {"standalone_R": j_r},
+                     "cross_execution": MD.r_gate(j_r["J"], j_r["J"], j_r["J"], tol)},
+           "final": {"all_keep": all_keep, "is_R": {"tensor_for_tensor": True}, "J_standalone": fin,
+                     "increments": inc, "cross_execution": MD.final_gate(j_r["J"], inc, fin["J"], tol)}}
+    p = out / M.ARM / "selection_record.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(rec))
+    if not all_keep:
+        (out / M.ARM / "init_record.json").write_text(json.dumps({"status": "COMPLETE"}))
+    return rec
+
+
+def _write(out: Path, rec: dict) -> None:
+    (out / M.ARM / "selection_record.json").write_text(json.dumps(rec))
+
+
+def test_the_completion_check_derives_every_verdict_again(run, tmp_path, monkeypatch):
     out = tmp_path / "out"
     assert MD.completion_problems(out) == {"selection_record": "absent"}
-    p = out / M.ARM / "selection_record.json"
-    p.parent.mkdir(parents=True)
-    p.write_text(json.dumps({"status": "COMPLETE", "segments": [1] * 10, "steps": [1] * 10,
-                             "final": {"all_keep": True}}))
+    monkeypatch.setattr(MD, "DMS_J_OF_R", run.j_r["J"])          #: the toy's J(R) stands for the recorded one
+    rec = _complete_record(run, out)
     assert MD.completion_problems(out) == {}
-    p.write_text(json.dumps({"status": "COMPLETE", "segments": [1] * 10, "steps": [1] * 10,
-                             "final": {"all_keep": False}}))
+    #: a final whose standalone J is off by more than the registered bound, though the record says COMPLETE
+    bad = json.loads(json.dumps(rec))
+    bad["final"]["J_standalone"]["J"] += 2 * M.consistency()["cross_execution_abs"]
+    bad["final"]["J_standalone"]["P"] += 2 * M.consistency()["cross_execution_abs"]
+    _write(out, bad)
+    probs = MD.completion_problems(out)
+    assert any(k.startswith("cross_execution:J(v1.1-mix)") for k in probs) and len(probs) == 2
+    #: a standalone R init that disagrees with the bypass
+    bad = json.loads(json.dumps(rec))
+    bad["gates"]["reproduction"]["standalone_R"] = {**rec["gates"]["reproduction"]["standalone_R"],
+                                                    "J": run.j_r["J"] + 1e-4, "P": run.j_r["P"] + 1e-4}
+    _write(out, bad)
+    assert list(MD.completion_problems(out)) == ["cross_execution:J(R): standalone R init (relay) vs bypass on the teacher"]
+    #: a non-finite candidate reading in a decided step, and an absent one
+    bad = json.loads(json.dumps(rec))
+    bad["steps"][3]["J"]["Delta"] = float("nan")
+    del bad["steps"][5]["A"]
+    _write(out, bad)
+    probs = MD.completion_problems(out)
+    assert "reading:segment 3 Delta" in probs and "reading:segment 5 Keep" in probs
+    #: the comparisons missing altogether
+    bad = json.loads(json.dumps(rec))
+    bad["final"]["cross_execution"] = []
+    _write(out, bad)
+    assert "cross_execution" in MD.completion_problems(out)
+    #: not COMPLETE, or the init missing when a merge was chosen, or not R when all kept Keep
+    _write(out, {**rec, "status": "REFUSED_CROSS_EXECUTION"})
+    assert MD.completion_problems(out) == {"selection_record": "status REFUSED_CROSS_EXECUTION"}
+    _write(out, {**rec, "final": {**rec["final"], "all_keep": True, "is_R": {"tensor_for_tensor": False}}})
+    assert "is_R" in MD.completion_problems(out)
+    (out / M.ARM / "init_record.json").unlink(missing_ok=True)
+    _write(out, {**rec, "final": {**rec["final"], "all_keep": False}})
     assert "init" in MD.completion_problems(out)
+
+
+# ---- the consistency bounds (registered 2026-12-08): refusals -----------------------------------------------------
+
+def test_the_bounds_are_registered_and_stay_out_of_the_rule():
+    assert M.consistency() == {"cross_execution_abs": 5e-05, "decomposition_rel": 1e-12}
+    assert M.tolerance() == 0.0                                   #: the choice is still strict
+    d = M.design()
+    d["consistency"]["registered_before_any_formal_measurement"] = False
+    with pytest.raises(M.MixError, match="not registered"):
+        M.consistency(d)
+
+
+def test_a_reading_must_be_finite_and_split_into_p_minus_q():
+    ok = {"J": 0.1, "P": -0.4, "Q": -0.5, "A": 0.9}
+    assert M.reading_problems(ok, 1e-12) == []
+    for k, v in (("J", float("nan")), ("Q", float("-inf")), ("P", float("inf")), ("A", None), ("J", True)):
+        assert M.reading_problems({**ok, k: v}, 1e-12), (k, v)
+    assert M.reading_problems({**ok, "J": 0.1 + 1e-9}, 1e-12)       #: a split off by far more than rounding
+    assert M.reading_problems({**ok, "J": 0.1 + 1e-17}, 1e-12) == []
+    #: +inf J from Q = -inf would win a plain max: the rule refuses it, and a NaN
+    for j in ({"Keep": 0.1, "Alpha": float("inf"), "Delta": 0.2}, {"Keep": 0.1, "Alpha": 0.2, "Delta": float("nan")}):
+        with pytest.raises(M.MixError, match="not finite"):
+            M.decide(j)
+
+
+class _Faulty(MD.MixScorer):
+    """The real scorer, except that its ``at``-th reading is replaced by ``bad`` (applied to the real one)."""
+
+    def __init__(self, *a, at: int, bad, **k):
+        super().__init__(*a, **k)
+        self.n, self.at, self.bad = 0, at, bad
+
+    def measure(self, skip=frozenset()):
+        r = super().measure(skip)
+        self.n += 1
+        return self.bad(r) if self.n == self.at else r
+
+
+@pytest.mark.parametrize("what,bad", [
+    ("non-finite", lambda r: {**r, "Q": float("-inf"), "J": float("inf")}),       #: would otherwise be the winner
+    ("nan", lambda r: {**r, "J": float("nan")}),
+    ("split", lambda r: {**r, "J": r["J"] + 1e-9})])
+def test_an_invalid_candidate_reading_stops_before_the_segment_is_decided(run, tmp_path, what, bad):
+    teacher = _teacher()
+    orig, cand, _ = MD.candidates(ADAPTER, teacher, run.segs, run.stats)
+    sc = _Faulty(ADAPTER, teacher, run.specs, run.coef, at=2, bad=bad)            #: segment 0's Alpha
+    with pytest.raises(MD.Stop) as e:
+        MD.select(sc, ADAPTER, teacher, run.segs, KEPT, cand, orig, tmp_path / "o", Status(tmp_path / "s"), 0.0, {},
+                  run.j_r["J"])
+    assert e.value.status == "STOPPED_INVALID_READING" and e.value.evidence["where"] == "segment 0 Alpha"
+    assert not (MD.records(tmp_path / "o") / "steps" / "0.json").exists()           #: nothing decided on it
+    assert MD.MixScorer(ADAPTER, teacher, run.specs, run.coef).measure(
+        M.skip_set(run.segs, {}, KEPT))["J"] == run.j_r["J"]                         #: the slot was restored first
+
+
+def test_the_gates_compare_one_student_across_executions():
+    tol = M.consistency()["cross_execution_abs"]
+    assert all(x["within"] for x in MD.r_gate(0.0943, 0.0943, 0.0943, tol))
+    over = MD.r_gate(0.0943, 0.0943 + 2 * tol, 0.0943, tol)
+    assert [x["within"] for x in over] == [False, True] and over[0]["abs_diff"] > tol
+    assert not MD.r_gate(0.0943, float("nan"), 0.0943, tol)[0]["within"]
+    inc = {"last_chosen_J": 0.12, "sum": 0.12 - 0.0943}
+    assert all(x["within"] for x in MD.final_gate(0.0943, inc, 0.12 + tol / 2, tol))
+    assert [x["within"] for x in MD.final_gate(0.0943, inc, 0.12 + 2 * tol, tol)] == [False, False]
+
+
+def test_a_final_that_disagrees_is_refused_and_nothing_is_uploaded(run, tmp_path):
+    cons = M.consistency()
+    inc = M.increments(run.j_r["J"], run.steps)
+    last = run.steps[-1]
+    fin = {k: last[k][last["choice"]] for k in M.READING_KEYS}
+    calls = []
+
+    def upload():
+        calls.append(1)
+        return {"status": "COMPLETE"}
+    rec = {"final": {"all_keep": False}}
+    off = {**fin, "J": fin["J"] + 2 * cons["cross_execution_abs"], "P": fin["P"] + 2 * cons["cross_execution_abs"]}
+    with pytest.raises(MD.Stop) as e:
+        MD.finish(rec, off, run.j_r["J"], inc, cons, tmp_path, Status(tmp_path / "s"), lambda: None, upload)
+    assert e.value.status == "REFUSED_CROSS_EXECUTION" and calls == []
+    #: run() turns the stop into its record: the evidence kept, never COMPLETE
+    got = MD.stopped(rec, e.value, tmp_path, Status(tmp_path / "s"))
+    assert got["status"] == "REFUSED_CROSS_EXECUTION" and (MD.records(tmp_path) / "stop.json").is_file()
+    assert MD.completion_problems(tmp_path) == {"selection_record": "status REFUSED_CROSS_EXECUTION"}
+    with pytest.raises(MD.Stop, match="not finite"):
+        MD.finish({"final": {"all_keep": False}}, {**fin, "Q": float("nan")}, run.j_r["J"], inc, cons, tmp_path,
+                  Status(tmp_path / "s"), lambda: None, upload)
+    assert calls == []
+    done = MD.finish({"final": {"all_keep": False}}, fin, run.j_r["J"], inc, cons, tmp_path / "ok",
+                     Status(tmp_path / "s"), lambda: None, upload)
+    assert done["status"] == "COMPLETE" and calls == [1]
 
 
 @pytest.mark.parametrize("c", ["Alpha", "Delta"])

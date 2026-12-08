@@ -311,3 +311,27 @@ gradient margin, real-bypass margin). Records here follow AGENTS.md 3.2 (budget 
   session before a decision on a non-reproducible J. The later training (~$16-17) does not fit the remaining cap
   after this selection.
 - Revisit when: the maintainer grants (or not) `dms_mix_select`. Report `docs/stages/stage-1/depth_margin_selection/V1_1_MIX.md`.
+
+## 2026-12-08 — v1.1-mix: selection approved; consistency gates registered before formal scoring; dms_mix_select granted
+
+- Context: the maintainer reviewed `33c4571c` and approved v1.1-mix's design and this round's L40S selection, after
+  $0 repairs: the driver only RECORDED the differences between independent executions of the same student (J(R) by
+  bypass against the standalone R init; the final standalone J against the last accepted candidate and J(R) + the
+  increments) and would have uploaded whatever they were.
+- Decision (maintainer): repair, then grant, issue, run and close out without stopping at preparation again.
+  - `mix_design.json :: consistency`, registered before any formal measurement and kept out of the choice
+    (selection tolerance 0 and Keep > Alpha > Delta unchanged):
+    - every formal reading finite (J, P, Q, A) with |J - (P - Q)| <= 1e-12 x A, else STOPPED_INVALID_READING
+      before it is used (a non-finite candidate is never a winner; `mix.decide` refuses one too);
+    - one student across executions within 5e-5 in J; over it before the statistics, STOPPED_CROSS_EXECUTION;
+      over it at the final, REFUSED_CROSS_EXECUTION with nothing uploaded. Basis: expected 0 (same modules, shapes
+      and kernels, batch 1 unpadded; 19 of 19 same-execution re-measurements in R's search bit-identical); a single
+      block moves J by >= 5.10e-4 over R's 530 measured deletions; bypass vs standalone never measured on a GPU.
+  - `completion_problems` derives every verdict again from the recorded numbers and the registered bounds.
+  - Grant `dms_mix_select`: one NVIDIA L40S; per session $5.36; all attempts $8.04; teardown reserve $1.00; the
+    project cap stays $1,310; no top-up, no cap raise, no closed grant's remainder.
+- Alternatives considered: a candidate-level exclusion of an invalid reading (refused: a rule the registration did
+  not have; a stop keeps the choice rule as registered and the decided segments resume).
+- Risks: the cross-execution bound is not GPU-measured for bypass vs standalone; a stop there costs at most the
+  session and keeps every reading. Recovery training is NOT authorized and does not fit the cap left.
+- Revisit when: the selection completes or stops. Report `docs/stages/stage-1/depth_margin_selection/V1_1_MIX.md`.

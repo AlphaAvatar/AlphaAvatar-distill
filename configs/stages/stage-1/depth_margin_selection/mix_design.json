@@ -9,7 +9,7 @@
  "training_execution_stage": "stage3_recovery",
  "recorded_utc": "2026-12-08",
  "branch": "research/reasoning-inheritance",
- "status": "REGISTERED before any selection measurement: base, segments, candidates, metric, order, tie rule and tolerance are fixed here; nothing granted, issued or run",
+ "status": "REGISTERED before any selection measurement: base, segments, candidates, metric, order, tie rule and tolerance are fixed here; the consistency bounds added 2026-12-08 (maintainer review of 33c4571c), still before any formal measurement; nothing run",
  "decided_by": "the maintainer's brief of 2026-12-08 (v1.1-mix): from R's untrained initialization, per deletion run Keep / Alpha / Delta chosen by the whole student's response preference margin J, one greedy pass in teacher-layer order; report the selection and stop before any recovery training",
  "question": "At R's 36 -> 16 selection (the Stage 1 depth baseline), does choosing, run by run, between skipping the run (Keep), V1's alpha merge (Alpha) and the unit-coefficient difference merge (Delta) by the whole student's response preference margin give an initialization with a higher J than R's?",
  "base": {
@@ -168,12 +168,51 @@
  "gates": {
   "base": "R's init fetched and re-hashed; its tensors equal the teacher's at R's mapping",
   "repeatability": "J(R) by bypass measured twice, bit for bit equal",
-  "reproduction": "J(R) by bypass against the standalone R init's J and against depth_margin_selection's recorded J of R (0.09427410996121227): reported; a difference is reported, not hidden, and does not by itself stop the session",
+  "reproduction": "J(R) by bypass against the standalone R init's J and against depth_margin_selection's recorded J of R (0.09427410996121227): each within consistency.cross_execution, else the session STOPS before the statistics (STOPPED_CROSS_EXECUTION) with its evidence",
   "statistics_counts": "79 packed sequences / 231,242 positions"
+ },
+ "consistency": {
+  "registered_utc": "2026-12-08",
+  "registered_before_any_formal_measurement": true,
+  "decided_by": "the maintainer's review of 33c4571c (2026-12-08): register a reasonable numerical tolerance between independent executions and its basis before formal scoring; over it, keep the evidence and refuse to continue or refuse COMPLETE; every J, P and Q finite and J = P - Q checked; a non-finite formal score is never a valid winner",
+  "separate_from_the_choice": "these bounds judge only whether a reading is valid and whether two executions of the SAME student agree. The candidate rule is unchanged: selection.tolerance 0, Keep > Alpha > Delta. No bound here is read by mix.decide, and none is changed after any reading",
+  "readings": {
+   "applies_to": "every formal reading: J(R) by bypass (both), the standalone R init's, each segment's Keep, Alpha and Delta, the standalone final's",
+   "finite": "J, P, Q and A (the sum of |terms|) all finite",
+   "decomposition": {
+    "quantity": "|J - (P - Q)| within ONE forward: J, P and Q sum the same per-response float64 terms t_i = c_i * s_i (P over c_i > 0, Q = -(sum over c_i < 0)) in different groupings",
+    "bound_rel": 1e-12,
+    "bound": "|J - (P - Q)| <= 1e-12 * A, A = sum |t_i| from the same forward",
+    "basis": "float64 summation of n terms in any order is within gamma_n * sum|t_i|, gamma_n ~ n * 2^-53. The 558 turns give 1,116 response terms plus 79 row sums: gamma ~ 1.33e-13; three sums (J, P, Q): <= 4.0e-13 * A. 1e-12 is 2.5x that worst case; an inconsistent split (a term in neither or both of P and Q, a sign error) is of the size of a term, many orders above"
+   },
+   "on_failure": "STOPPED_INVALID_READING before the reading is used: records/stop.json holds the reading, where it was taken and why; nothing is decided on it, so a non-finite candidate (a +inf J included) is never a winner. mix.decide also refuses a non-finite J"
+  },
+  "cross_execution": {
+   "quantity": "|J_a - J_b| for the SAME student's weights scored by two independent executions: bypass on the loaded teacher (the selection's) against a standalone model loaded from saved bytes, or against another session's recorded value of the same execution",
+   "tolerance_abs": 5e-05,
+   "comparisons": [
+    "J(R): the standalone R init fetched from the relay vs J(R) by bypass -- before the statistics and any candidate",
+    "J(R): by bypass vs depth_margin_selection's recorded J of R 0.09427410996121227 (the same execution in another session) -- before the statistics and any candidate",
+    "J(v1.1-mix): the standalone final (saved, reloaded) vs the last accepted candidate's bypass J",
+    "J(v1.1-mix): the standalone final vs J(R) + the sum of the segments' chosen increments"
+   ],
+   "basis": {
+    "expected": "0. Bypass filters the teacher's module list (contribution.bypassed_blocks), so both executions run the same blocks in the same order with the same bf16 weights, one packed sequence at a time with no padding, at the same shapes, on the same sdpa path and scorer",
+    "measured_same_execution": "the same student measured twice is bit-identical on an L40S: R's search, 19 of 19 rounds, J_current equal to the previous round's chosen J_after (logs/stages/stage-1/depth_margin_selection/runs/dms_select_20261203_183219/evidence/journals/journal_real.json); GEMM shapes repeat bit-identically and batch 1 unpadded is exact (logs/stages/stage-1/phase_c3/investigations/batch-invariance-root-cause/v1/); DEPTH's KL was bit-identical across sessions and drivers at a fixed execution (logs/stages/stage-1/phase_d3/plans/d3_parent_reference_admission_v1.json)",
+    "not_measured": "bypass against a standalone model has never been compared on a GPU (only on the CPU toy in tests/test_mix.py, float64, within 1e-12): the bound leaves room for a bf16 difference the expected-zero argument does not foresee -- an ESTIMATE of order 1e-5 (per-token log-probability changes of ~1e-2 averaged over ~1,116 length-normalised responses), not a measurement",
+    "what_it_must_catch": "a student that is not the one scored (a slot misplaced, a merge not written or not restored, a tensor lost, a wrong config): one teacher block changes J by at least 5.10e-4 among the 530 deletions R's search measured (journal_real.json, every round's table)",
+    "value": "5e-5: 10x below the smallest one-block effect, 5.3e-4 of J(R) (0.0943), 5x above the estimated bf16 difference"
+   },
+   "on_failure": {
+    "R": "STOPPED_CROSS_EXECUTION before the statistics: gates.json and records/stop.json hold both readings (J, P, Q, A); nothing is selected",
+    "final": "REFUSED_CROSS_EXECUTION: the selection's steps stay recorded, the final's readings in records/stop.json; nothing is put on the relay and the session is not COMPLETE"
+   },
+   "verdicts": "derived again from the recorded numbers and these bounds by completion_problems (the session's completion check), never from a recorded flag"
+  }
  },
  "final": {
   "assembly": "the selected student rebuilt as a standalone model: the teacher's embedding, final norm and tied head, the 16 kept blocks in order with each chosen merge in its place, and the separate segment's M inserted after its kept block when a merge is chosen there; num_hidden_layers 16, or 17 with M",
-  "independent_measurement": "saved (one bf16 safetensors and its config.json), loaded again from those bytes into a fresh model and J measured on it by the same scorer: J(v1.1-mix), its increment over J(R), and the sum of the segments' chosen increments (which add up to the last chosen J by construction) compared with it",
+  "independent_measurement": "saved (one bf16 safetensors and its config.json), loaded again from those bytes into a fresh model and J measured on it by the same scorer: J(v1.1-mix), its increment over J(R), and the sum of the segments' chosen increments; J(v1.1-mix) must be within consistency.cross_execution of the last accepted candidate's J and of J(R) + that sum, else REFUSED_CROSS_EXECUTION: nothing uploaded, not COMPLETE",
   "separate_layer": "the 26-33 segment's own increment (its chosen J minus its J_Keep) reported apart, with 16 or 17 layers stated",
   "structure": "layer mapping (student layer -> teacher block or merged group and candidate), actual parameter count",
   "all_keep": "if every segment keeps Keep, the student is R: its tensors are compared with R's init one by one and R is cited; nothing new is saved or uploaded",
