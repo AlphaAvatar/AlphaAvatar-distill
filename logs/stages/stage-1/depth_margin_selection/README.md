@@ -16,6 +16,8 @@ Everything this experiment produced, in one place.
 * [`dms_generate_20261203_113338`](runs/dms_generate_20261203_113338/)
 * [`dms_generate_20261203_113721`](runs/dms_generate_20261203_113721/)
 * [`dms_generate_20261203_121005`](runs/dms_generate_20261203_121005/)
+* [`dms_mix_select_20261208_202744`](runs/dms_mix_select_20261208_202744/)
+* [`dms_mix_select_20261208_204404`](runs/dms_mix_select_20261208_204404/)
 * [`dms_resample_20261203_154315`](runs/dms_resample_20261203_154315/)
 * [`dms_select_20261203_183219`](runs/dms_select_20261203_183219/)
 * [`dms_train_20261204_005858`](runs/dms_train_20261204_005858/)

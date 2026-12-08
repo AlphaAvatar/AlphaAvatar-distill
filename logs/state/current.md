@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-08 (UTC). v1.1-mix's selection approved (consistency gates registered; launching). Earlier today the maintainer made R (`depth_margin_real`, the real-margin layer selection) the STAGE 1 DEPTH INITIALIZATION BASELINE (`configs/stages/stage-1/depth_initialization_baseline.json`; AGENTS.md 4.3); D is a historical control. $0 round: per-item diagnostic, three report corrections, checkpoint cleanup (7 weight files retired). Nothing running. Earlier: the real-margin second seed COMPLETE ([`REPORT_SEED2.md`](../../docs/stages/stage-1/depth_margin_selection/REPORT_SEED2.md)).
+**Updated:** 2026-12-08 (UTC). v1.1-mix's selection COMPLETE (segment 2 Alpha, 16 layers, J +0.013971 on the calibration pairs); waiting for review. Earlier today the maintainer made R (`depth_margin_real`, the real-margin layer selection) the STAGE 1 DEPTH INITIALIZATION BASELINE (`configs/stages/stage-1/depth_initialization_baseline.json`; AGENTS.md 4.3); D is a historical control. $0 round: per-item diagnostic, three report corrections, checkpoint cleanup (7 weight files retired). Nothing running. Earlier: the real-margin second seed COMPLETE ([`REPORT_SEED2.md`](../../docs/stages/stage-1/depth_margin_selection/REPORT_SEED2.md)).
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,10 +9,12 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**V1.1-MIX (STAGE 1, `depth_margin_selection`, kind `dms_mix_select`): SELECTION APPROVED 2026-12-08 (maintainer review of 33c4571c); consistency gates registered at $0 before formal scoring (`mix_design.json :: consistency`); granting and launching the one L40S selection session. Recovery training NOT authorized.**
-- Report `docs/stages/stage-1/depth_margin_selection/V1_1_MIX.md`; design `configs/stages/stage-1/depth_margin_selection/mix_design.json` (registered before any measurement); driver `mix_driver.py`; tests `tests/test_mix.py`.
-- From R's init: 10 deletion runs (6 single, 3 double, the 1-based 26-33 run SEPARATE), Keep / Alpha / Delta by R's J only, ties Keep > Alpha > Delta, tolerance 0 behind reproducibility gates.
-- Quote `plans/proposal_dms_mix_select.json` (re-read live 2026-12-08T20:23Z): expected $2.64, hard cap $5.36, all attempts $8.04, reserve $1.00; $17.8717 left under the $1,310 cap, balance $68.07, no pod, no volume. Recovery training waits for the maintainer.
+**V1.1-MIX (STAGE 1, `depth_margin_selection`, kind `dms_mix_select`): SELECTION COMPLETE 2026-12-08 -- WAITING FOR REVIEW; NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+- Report `docs/stages/stage-1/depth_margin_selection/V1_1_MIX.md` (section 0); result `logs/stages/stage-1/depth_margin_selection/results/mix_selection.json`; design `configs/stages/stage-1/depth_margin_selection/mix_design.json` (consistency gates registered before formal scoring).
+- Only segment 2 merged (Alpha of teacher blocks 8-9 at 8's place); the other nine Keep, the 26-33 run included: 16 layers, parameters as R. J(R) 0.094274 -> 0.108245 (+0.013971) on the selection's calibration pairs only (not eval-set-1, not after recovery).
+- Gates: J(R) bit for bit twice; bypass vs standalone and vs DMS's recorded J(R) |dJ| = 0.0; final standalone vs selection |dJ| = 0.0.
+- New init `c9912f82…` (model.safetensors `71a5930d…`) on the relay, verified and handed off; record `logs/stages/stage-1/depth_margin_selection/inits/depth_margin_mix/init_record.json`; relay 33.33 GiB used, 54.19 GiB headroom.
+- `dms_mix_select` CLOSED: $1.9797 over two attempts (attempt 1 stopped at its base gate, $0.1635, repaired); committed $1,294.1080, $15.8920 under the $1,310 cap (22:34Z), balance $66.11. Recovery training NOT authorized; ~$16-17 does not fit the cap left.
 
 **STAGE 1 DEPTH INITIALIZATION BASELINE: R (maintainer decision 2026-12-08). NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Cite `configs/stages/stage-1/depth_initialization_baseline.json` (`stage1.depth.real_margin_v1`) through `stages.depth_margin_selection.baseline` (`resolve`, `initialization`, `comparator(seed)`); AGENTS.md 4.3; decision `logs/stages/stage-1/depth_margin_selection/budget/decisions.md` 2026-12-08. The forward baseline (`configs/shared/baselines/selection.json`, v3) is unchanged.
@@ -4877,7 +4879,7 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap | `$1240.4775` spent of `$1310.0000`, leaving `$69.5225` |
+| project cap | `$1242.4572` spent of `$1310.0000`, leaving `$67.5428` |
 
 **Full-ceiling sessions the FORMAL allowance funds: 3.** 4 ceilings cost `$120.0000` and the formal allowance has `$98.8304`. Dividing the PACKAGE balance instead gives 3, which is the error: the engineering allowance cannot pay for a formal probe.
 

@@ -13,7 +13,23 @@
   "dms_mix_select": {
    "driver_minutes": 220.1,
    "expected_usd": 2.64,
-   "per_session_hard_cap_usd": 5.36
+   "per_session_hard_cap_usd": 5.36,
+   "closed": {
+    "status": "CLOSED",
+    "utc": "2026-12-08T22:34:59Z",
+    "utc_basis": "date -u at the moment this block was written (logs/experiences/stage-1/records/a-record-s-time-is-read-not-typed.md)",
+    "by": "the maintainer's 2026-12-08 decision (dms_mix_select $5.36 per session / $8.04 every attempt / $1.00; only the merge selection, no recovery training): its scope reached its terminal state; recorded by the agent",
+    "record": "dms_mix_select_20261208_202744 RUN_FAILED at its base gate (the gate compared the inner model's file with the causal LM's names; nothing measured; repaired at 7a1db417); dms_mix_select_20261208_204404 completed the selection: every gate passed, 10 segments decided (segment 2 Alpha, the other nine Keep), the 16-layer init c9912f82... (model.safetensors 71a5930d...) on the relay, verified and handed off; its runner marked RUN_FAILED for the driver's missing ALL_DONE marker (repaired), the study completion re-derived from the secured evidence is COMPLETE; both pods deleted, the provider confirms them gone",
+    "spent_usd": 1.9797,
+    "by_run_usd": {
+     "dms_mix_select_20261208_202744": 0.1635,
+     "dms_mix_select_20261208_204404": 1.8162
+    },
+    "remainder_usd": 0.0,
+    "remainder": "void: the $6.0603 the $8.04 ceiling left and the $1.00 reserve fund nothing, in this kind or any other",
+    "provider_settlement": "live read 2026-12-08T22:34:48Z: billed $1,292.8009, committed $1,294.1080 with the unposted tails, $15.8920 under the $1,310 cap, balance $66.1069, no pod and no volume; the recorded costs are the sessions' own",
+    "enforced_by": "shared.study_engineering.require_kind_open: issue and launch refuse the kind before any artifact, bundle or provider read"
+   }
   }
  },
  "gpus": {

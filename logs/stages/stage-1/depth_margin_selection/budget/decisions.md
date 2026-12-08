@@ -335,3 +335,23 @@ gradient margin, real-bypass margin). Records here follow AGENTS.md 3.2 (budget 
 - Risks: the cross-execution bound is not GPU-measured for bypass vs standalone; a stop there costs at most the
   session and keeps every reading. Recovery training is NOT authorized and does not fit the cap left.
 - Revisit when: the selection completes or stops. Report `docs/stages/stage-1/depth_margin_selection/V1_1_MIX.md`.
+
+## 2026-12-08 — v1.1-mix selection COMPLETE: segment 2 Alpha, the other nine Keep; 16 layers; dms_mix_select closed ($1.9797)
+
+- Context: the selection granted above (`dms_mix_select`, $5.36 / $8.04 / $1.00).
+- Outcome (`logs/stages/stage-1/depth_margin_selection/results/mix_selection.json`, report `V1_1_MIX.md` section 0):
+  - only segment 2 (teacher layer 9 removed, 1-based) merged: Alpha of teacher blocks 8-9 at block 8's place;
+    every other segment Keep, the 26-33 run included (no 17th layer; 16 layers, 2,003,851,776 parameters, as R);
+  - J(R) 0.094274 -> J(v1.1-mix) 0.108245 (+0.013971; P -0.5810, Q -0.5949): a selection-set result on the 558
+    frozen pairs, not eval-set-1 and not after recovery;
+  - every gate passed: J(R) twice bit for bit; the standalone R init, DMS's recorded J(R) and both final comparisons
+    at |dJ| = 0.0 (bound 5e-5); every J_Keep re-read equal to the previous choice; every reading valid;
+  - the new init `c9912f82...` (model.safetensors `71a5930d...`) on the relay, verified on the pod and handed off,
+    re-checked from the dev box; its record `logs/stages/stage-1/depth_margin_selection/inits/depth_margin_mix/init_record.json`;
+    inventory KEEP pending the training decision.
+- Attempts: `dms_mix_select_20261208_202744` RUN_FAILED at the base gate ($0.1635; wrong tensor names; repaired at
+  7a1db417); `dms_mix_select_20261208_204404` COMPLETE by the study completion, its runner terminal RUN_FAILED for
+  the driver's missing ALL_DONE marker ($1.8162; repaired; diagnosis in its closeout). Grant CLOSED 22:34:59Z,
+  remainder void. Live 22:34Z: committed $1,294.1080, $15.8920 under the $1,310 cap, balance $66.11, no pod or volume.
+- Revisit when: the maintainer reviews the selection and decides on the single-seed recovery (needs its own grant and
+  more than the $15.89 the cap leaves).

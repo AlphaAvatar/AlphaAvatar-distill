@@ -1,0 +1,68 @@
+{
+ "base": {
+  "tensors": 178,
+  "equal_to_teacher_at_mapping": 178,
+  "tied_head": true,
+  "names": "the inner model's (inits.build saves getattr(child, 'model', child))",
+  "sha256": "a16c81adb7f88059009cd8511940455024d87e47ccc3daae463e4061df8413c5"
+ },
+ "repeatability": {
+  "first": {
+   "J": 0.09427410996121227,
+   "P": -10.262582056459701,
+   "Q": -10.356856166420924,
+   "A": 20.61943822288062,
+   "seconds": 35.8
+  },
+  "second": {
+   "J": 0.09427410996121227,
+   "P": -10.262582056459701,
+   "Q": -10.356856166420924,
+   "A": 20.61943822288062,
+   "seconds": 35.5
+  },
+  "equal_bit_for_bit": true
+ },
+ "reproduction": {
+  "bypass": {
+   "J": 0.09427410996121227,
+   "P": -10.262582056459701,
+   "Q": -10.356856166420924,
+   "A": 20.61943822288062,
+   "seconds": 35.8
+  },
+  "standalone_R": {
+   "J": 0.09427410996121227,
+   "P": -10.262582056459701,
+   "Q": -10.356856166420924,
+   "A": 20.61943822288062,
+   "seconds": 35.8
+  },
+  "dms_recorded_J_of_R": 0.09427410996121227,
+  "standalone_minus_bypass": {
+   "J": 0.0,
+   "P": 0.0,
+   "Q": 0.0,
+   "A": 0.0
+  },
+  "bypass_minus_dms_recorded": 0.0
+ },
+ "cross_execution": [
+  {
+   "name": "J(R): standalone R init (relay) vs bypass on the teacher",
+   "a": 0.09427410996121227,
+   "b": 0.09427410996121227,
+   "abs_diff": 0.0,
+   "tolerance_abs": 5e-05,
+   "within": true
+  },
+  {
+   "name": "J(R): bypass vs depth_margin_selection's recorded J of R",
+   "a": 0.09427410996121227,
+   "b": 0.09427410996121227,
+   "abs_diff": 0.0,
+   "tolerance_abs": 5e-05,
+   "within": true
+  }
+ ]
+}

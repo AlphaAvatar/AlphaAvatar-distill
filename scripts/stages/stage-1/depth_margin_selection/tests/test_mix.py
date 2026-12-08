@@ -325,6 +325,18 @@ def test_the_base_gate_and_the_standalone_load_read_the_file_inits_build_writes(
     assert torch.equal(m.lm_head.weight, m.model.embed_tokens.weight)
 
 
+@pytest.mark.parametrize("status,marker,rc", [("COMPLETE", "ALL_DONE", 0), ("STOPPED_CROSS_EXECUTION", "RUN_FAILED", 1)])
+def test_the_driver_writes_the_wrappers_terminal_marker(tmp_path, monkeypatch, status, marker, rc):
+    """The session wrapper (`depth_merge.session`) reads MARKER:ALL_DONE or MARKER:RUN_FAILED and appends RUN_FAILED
+    when neither is there: attempt 2 completed and was marked RUN_FAILED for want of ALL_DONE."""
+    monkeypatch.setattr(MD, "run", lambda out, work, device, st, run_id: {"status": status})
+    st = tmp_path / "status"
+    assert MD.main(["--run-id", "t", "--out", str(tmp_path / "o"), "--work", str(tmp_path / "w"), "--status",
+                    str(st), "--device", "cpu"]) == rc
+    marks = [x.split("MARKER:")[-1] for x in st.read_text().splitlines() if "MARKER:" in x]
+    assert marks[-1] == marker and ("ALL_DONE" in marks) == (status == "COMPLETE")
+
+
 # ---- the consistency bounds (registered 2026-12-08): refusals -----------------------------------------------------
 
 def test_the_bounds_are_registered_and_stay_out_of_the_rule():

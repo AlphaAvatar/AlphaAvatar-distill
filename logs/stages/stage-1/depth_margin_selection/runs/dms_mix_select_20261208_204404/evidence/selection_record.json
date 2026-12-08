@@ -1,0 +1,1115 @@
+{
+ "schema": "aadistill.stage1.depth_margin_mix.selection_record/v1",
+ "run_id": "dms_mix_select_20261208_204404",
+ "arm": "depth_margin_mix",
+ "started_utc": "2026-12-08T21:00:03Z",
+ "design_sha256": "c77c078858049a413385650acfe2d0642f167ba87134aa8429d0ebac29a03eb6",
+ "segments": [
+  {
+   "k": 0,
+   "kind": "absorbed",
+   "group": [
+    0,
+    1
+   ],
+   "anchor": 0,
+   "slot": 0,
+   "kept_before": 0,
+   "removed": [
+    1
+   ],
+   "removed_1_based": [
+    2
+   ],
+   "length": 1
+  },
+  {
+   "k": 1,
+   "kind": "absorbed",
+   "group": [
+    3,
+    4
+   ],
+   "anchor": 3,
+   "slot": 3,
+   "kept_before": 3,
+   "removed": [
+    4
+   ],
+   "removed_1_based": [
+    5
+   ],
+   "length": 1
+  },
+  {
+   "k": 2,
+   "kind": "absorbed",
+   "group": [
+    7,
+    8
+   ],
+   "anchor": 7,
+   "slot": 7,
+   "kept_before": 7,
+   "removed": [
+    8
+   ],
+   "removed_1_based": [
+    9
+   ],
+   "length": 1
+  },
+  {
+   "k": 3,
+   "kind": "absorbed",
+   "group": [
+    11,
+    12,
+    13
+   ],
+   "anchor": 11,
+   "slot": 11,
+   "kept_before": 11,
+   "removed": [
+    12,
+    13
+   ],
+   "removed_1_based": [
+    13,
+    14
+   ],
+   "length": 2
+  },
+  {
+   "k": 4,
+   "kind": "absorbed",
+   "group": [
+    15,
+    16
+   ],
+   "anchor": 15,
+   "slot": 15,
+   "kept_before": 15,
+   "removed": [
+    16
+   ],
+   "removed_1_based": [
+    17
+   ],
+   "length": 1
+  },
+  {
+   "k": 5,
+   "kind": "absorbed",
+   "group": [
+    17,
+    18
+   ],
+   "anchor": 17,
+   "slot": 17,
+   "kept_before": 17,
+   "removed": [
+    18
+   ],
+   "removed_1_based": [
+    19
+   ],
+   "length": 1
+  },
+  {
+   "k": 6,
+   "kind": "absorbed",
+   "group": [
+    19,
+    20,
+    21
+   ],
+   "anchor": 19,
+   "slot": 19,
+   "kept_before": 19,
+   "removed": [
+    20,
+    21
+   ],
+   "removed_1_based": [
+    21,
+    22
+   ],
+   "length": 2
+  },
+  {
+   "k": 7,
+   "kind": "absorbed",
+   "group": [
+    22,
+    23
+   ],
+   "anchor": 22,
+   "slot": 22,
+   "kept_before": 22,
+   "removed": [
+    23
+   ],
+   "removed_1_based": [
+    24
+   ],
+   "length": 1
+  },
+  {
+   "k": 8,
+   "kind": "separate",
+   "group": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "anchor": 25,
+   "slot": 25,
+   "kept_before": 24,
+   "removed": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "removed_1_based": [
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33
+   ],
+   "length": 8
+  },
+  {
+   "k": 9,
+   "kind": "absorbed",
+   "group": [
+    33,
+    34,
+    35
+   ],
+   "anchor": 33,
+   "slot": 33,
+   "kept_before": 33,
+   "removed": [
+    34,
+    35
+   ],
+   "removed_1_based": [
+    35,
+    36
+   ],
+   "length": 2
+  }
+ ],
+ "tolerance": 0.0,
+ "consistency": {
+  "cross_execution_abs": 5e-05,
+  "decomposition_rel": 1e-12
+ },
+ "teacher": {
+  "root_teacher_id": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c",
+  "root_teacher_sha256": "a8b9dec375a8f2c5238cac67e7542b3cbaed02d02385e08b05806a75be911192"
+ },
+ "gates": {
+  "base": {
+   "tensors": 178,
+   "equal_to_teacher_at_mapping": 178,
+   "tied_head": true,
+   "names": "the inner model's (inits.build saves getattr(child, 'model', child))",
+   "sha256": "a16c81adb7f88059009cd8511940455024d87e47ccc3daae463e4061df8413c5"
+  },
+  "repeatability": {
+   "first": {
+    "J": 0.09427410996121227,
+    "P": -10.262582056459701,
+    "Q": -10.356856166420924,
+    "A": 20.61943822288062,
+    "seconds": 35.8
+   },
+   "second": {
+    "J": 0.09427410996121227,
+    "P": -10.262582056459701,
+    "Q": -10.356856166420924,
+    "A": 20.61943822288062,
+    "seconds": 35.5
+   },
+   "equal_bit_for_bit": true
+  },
+  "reproduction": {
+   "bypass": {
+    "J": 0.09427410996121227,
+    "P": -10.262582056459701,
+    "Q": -10.356856166420924,
+    "A": 20.61943822288062,
+    "seconds": 35.8
+   },
+   "standalone_R": {
+    "J": 0.09427410996121227,
+    "P": -10.262582056459701,
+    "Q": -10.356856166420924,
+    "A": 20.61943822288062,
+    "seconds": 35.8
+   },
+   "dms_recorded_J_of_R": 0.09427410996121227,
+   "standalone_minus_bypass": {
+    "J": 0.0,
+    "P": 0.0,
+    "Q": 0.0,
+    "A": 0.0
+   },
+   "bypass_minus_dms_recorded": 0.0
+  },
+  "cross_execution": [
+   {
+    "name": "J(R): standalone R init (relay) vs bypass on the teacher",
+    "a": 0.09427410996121227,
+    "b": 0.09427410996121227,
+    "abs_diff": 0.0,
+    "tolerance_abs": 5e-05,
+    "within": true
+   },
+   {
+    "name": "J(R): bypass vs depth_margin_selection's recorded J of R",
+    "a": 0.09427410996121227,
+    "b": 0.09427410996121227,
+    "abs_diff": 0.0,
+    "tolerance_abs": 5e-05,
+    "within": true
+   }
+  ]
+ },
+ "statistics": {
+  "sequences": 79,
+  "positions": 231242,
+  "seconds": 208.6,
+  "groups": [
+   [
+    0,
+    1
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    7,
+    8
+   ],
+   [
+    11,
+    12,
+    13
+   ],
+   [
+    15,
+    16
+   ],
+   [
+    17,
+    18
+   ],
+   [
+    19,
+    20,
+    21
+   ],
+   [
+    22,
+    23
+   ],
+   [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   [
+    33,
+    34,
+    35
+   ]
+  ],
+  "protocol": "configs/stages/stage-1/depth_merge/design.json :: statistics",
+  "alignment_reuse": {
+   "0->1": "computed",
+   "3->4": "computed",
+   "7->8": "computed",
+   "11->12": "computed",
+   "11->13": "computed",
+   "15->16": "computed",
+   "17->18": "computed",
+   "19->20": "computed",
+   "19->21": "computed",
+   "22->23": "computed",
+   "25->26": "computed",
+   "25->27": "computed",
+   "25->28": "computed",
+   "25->29": "computed",
+   "25->30": "computed",
+   "25->31": "computed",
+   "25->32": "computed",
+   "33->34": "computed",
+   "33->35": "computed"
+  },
+  "alignment_seconds": 3536.2,
+  "pairs": [
+   "0->1",
+   "11->12",
+   "11->13",
+   "15->16",
+   "17->18",
+   "19->20",
+   "19->21",
+   "22->23",
+   "25->26",
+   "25->27",
+   "25->28",
+   "25->29",
+   "25->30",
+   "25->31",
+   "25->32",
+   "3->4",
+   "33->34",
+   "33->35",
+   "7->8"
+  ],
+  "tensors_sha256": "eaf6ee5ef530dd5927921f9287f3f74445c63d82784a0ad770eb2068f8c1e8cb",
+  "saved_utc": "2026-12-08T22:05:27Z"
+ },
+ "steps": [
+  {
+   "segment": 0,
+   "kind": "absorbed",
+   "group": [
+    0,
+    1
+   ],
+   "kept_before_1_based": 1,
+   "removed_1_based": [
+    2
+   ],
+   "J": {
+    "Keep": 0.09427410996121227,
+    "Alpha": 0.0006473090703927459,
+    "Delta": -0.0055672953322284564
+   },
+   "P": {
+    "Keep": -10.262582056459701,
+    "Alpha": -12.336377985733222,
+    "Delta": -14.582000970995947
+   },
+   "Q": {
+    "Keep": -10.356856166420924,
+    "Alpha": -12.33702529480361,
+    "Delta": -14.576433675663719
+   },
+   "A": {
+    "Keep": 20.61943822288062,
+    "Alpha": 24.673403280536835,
+    "Delta": 29.158434646659664
+   },
+   "seconds": {
+    "Keep": 35.2,
+    "Alpha": 35.8,
+    "Delta": 35.7
+   },
+   "alpha_minus_keep": -0.09362680089081953,
+   "delta_minus_keep": -0.09984140529344072,
+   "choice": "Keep",
+   "tolerance": 0.0,
+   "chosen_change": null,
+   "layers_after": 16,
+   "accepted_identity": "0b3cc8fddd4184258c3f0714c91e5b334e8fae5d89df3c0638274e5a39c3e8e7",
+   "utc": "2026-12-08T22:09:42Z"
+  },
+  {
+   "segment": 1,
+   "kind": "absorbed",
+   "group": [
+    3,
+    4
+   ],
+   "kept_before_1_based": 4,
+   "removed_1_based": [
+    5
+   ],
+   "J": {
+    "Keep": 0.09427410996121227,
+    "Alpha": 0.0518742035303973,
+    "Delta": 0.07452989138158464
+   },
+   "P": {
+    "Keep": -10.262582056459701,
+    "Alpha": -10.569291304915364,
+    "Delta": -10.740549765404495
+   },
+   "Q": {
+    "Keep": -10.356856166420924,
+    "Alpha": -10.62116550844576,
+    "Delta": -10.815079656786082
+   },
+   "A": {
+    "Keep": 20.61943822288062,
+    "Alpha": 21.190456813361116,
+    "Delta": 21.555629422190574
+   },
+   "seconds": {
+    "Keep": 35.8,
+    "Alpha": 35.8,
+    "Delta": 35.9
+   },
+   "alpha_minus_keep": -0.04239990643081497,
+   "delta_minus_keep": -0.01974421857962763,
+   "choice": "Keep",
+   "tolerance": 0.0,
+   "chosen_change": null,
+   "layers_after": 16,
+   "accepted_identity": "0b3cc8fddd4184258c3f0714c91e5b334e8fae5d89df3c0638274e5a39c3e8e7",
+   "utc": "2026-12-08T22:11:44Z"
+  },
+  {
+   "segment": 2,
+   "kind": "absorbed",
+   "group": [
+    7,
+    8
+   ],
+   "kept_before_1_based": 8,
+   "removed_1_based": [
+    9
+   ],
+   "J": {
+    "Keep": 0.09427410996121227,
+    "Alpha": 0.10824472996808909,
+    "Delta": 0.08082451849767446
+   },
+   "P": {
+    "Keep": -10.262582056459701,
+    "Alpha": -10.843552773626126,
+    "Delta": -10.806120998558908
+   },
+   "Q": {
+    "Keep": -10.356856166420924,
+    "Alpha": -10.95179750359421,
+    "Delta": -10.886945517056587
+   },
+   "A": {
+    "Keep": 20.61943822288062,
+    "Alpha": 21.79535027722034,
+    "Delta": 21.69306651561549
+   },
+   "seconds": {
+    "Keep": 35.9,
+    "Alpha": 35.9,
+    "Delta": 36.0
+   },
+   "alpha_minus_keep": 0.013970620006876822,
+   "delta_minus_keep": -0.013449591463537816,
+   "choice": "Alpha",
+   "tolerance": 0.0,
+   "chosen_change": {
+    "dJ": 0.013970620006876822,
+    "dP": -0.5809707171664247,
+    "dQ": -0.594941337173287
+   },
+   "layers_after": 16,
+   "accepted_identity": "b31cc6bc40b294b5d221d079f7b0c45953b7bad9732bea5bb5b6814406b2a61c",
+   "utc": "2026-12-08T22:13:45Z"
+  },
+  {
+   "segment": 3,
+   "kind": "absorbed",
+   "group": [
+    11,
+    12,
+    13
+   ],
+   "kept_before_1_based": 12,
+   "removed_1_based": [
+    13,
+    14
+   ],
+   "J": {
+    "Keep": 0.10824472996808909,
+    "Alpha": 0.02402140660904107,
+    "Delta": -0.0032962065913837747
+   },
+   "P": {
+    "Keep": -10.843552773626126,
+    "Alpha": -10.777128073664878,
+    "Delta": -16.649137799211378
+   },
+   "Q": {
+    "Keep": -10.95179750359421,
+    "Alpha": -10.801149480273915,
+    "Delta": -16.645841592619995
+   },
+   "A": {
+    "Keep": 21.79535027722034,
+    "Alpha": 21.578277553938793,
+    "Delta": 33.29497939183136
+   },
+   "seconds": {
+    "Keep": 36.0,
+    "Alpha": 36.0,
+    "Delta": 36.1
+   },
+   "alpha_minus_keep": -0.08422332335904803,
+   "delta_minus_keep": -0.11154093655947286,
+   "choice": "Keep",
+   "tolerance": 0.0,
+   "chosen_change": null,
+   "layers_after": 16,
+   "accepted_identity": "b31cc6bc40b294b5d221d079f7b0c45953b7bad9732bea5bb5b6814406b2a61c",
+   "utc": "2026-12-08T22:15:47Z"
+  },
+  {
+   "segment": 4,
+   "kind": "absorbed",
+   "group": [
+    15,
+    16
+   ],
+   "kept_before_1_based": 16,
+   "removed_1_based": [
+    17
+   ],
+   "J": {
+    "Keep": 0.10824472996808909,
+    "Alpha": 0.04698990266068074,
+    "Delta": 0.03884926441745264
+   },
+   "P": {
+    "Keep": -10.843552773626126,
+    "Alpha": -9.395220100705375,
+    "Delta": -9.52614499818883
+   },
+   "Q": {
+    "Keep": -10.95179750359421,
+    "Alpha": -9.44221000336605,
+    "Delta": -9.564994262606282
+   },
+   "A": {
+    "Keep": 21.79535027722034,
+    "Alpha": 18.837430104071416,
+    "Delta": 19.09113926079512
+   },
+   "seconds": {
+    "Keep": 35.9,
+    "Alpha": 35.9,
+    "Delta": 36.0
+   },
+   "alpha_minus_keep": -0.061254827307408354,
+   "delta_minus_keep": -0.06939546555063644,
+   "choice": "Keep",
+   "tolerance": 0.0,
+   "chosen_change": null,
+   "layers_after": 16,
+   "accepted_identity": "b31cc6bc40b294b5d221d079f7b0c45953b7bad9732bea5bb5b6814406b2a61c",
+   "utc": "2026-12-08T22:17:49Z"
+  },
+  {
+   "segment": 5,
+   "kind": "absorbed",
+   "group": [
+    17,
+    18
+   ],
+   "kept_before_1_based": 18,
+   "removed_1_based": [
+    19
+   ],
+   "J": {
+    "Keep": 0.10824472996808909,
+    "Alpha": 0.06674616872943379,
+    "Delta": 0.05407956290748782
+   },
+   "P": {
+    "Keep": -10.843552773626126,
+    "Alpha": -9.472069578195367,
+    "Delta": -9.779871383323023
+   },
+   "Q": {
+    "Keep": -10.95179750359421,
+    "Alpha": -9.538815746924802,
+    "Delta": -9.83395094623051
+   },
+   "A": {
+    "Keep": 21.79535027722034,
+    "Alpha": 19.01088532512017,
+    "Delta": 19.61382232955353
+   },
+   "seconds": {
+    "Keep": 35.9,
+    "Alpha": 36.1,
+    "Delta": 36.0
+   },
+   "alpha_minus_keep": -0.04149856123865531,
+   "delta_minus_keep": -0.054165167060601274,
+   "choice": "Keep",
+   "tolerance": 0.0,
+   "chosen_change": null,
+   "layers_after": 16,
+   "accepted_identity": "b31cc6bc40b294b5d221d079f7b0c45953b7bad9732bea5bb5b6814406b2a61c",
+   "utc": "2026-12-08T22:19:50Z"
+  },
+  {
+   "segment": 6,
+   "kind": "absorbed",
+   "group": [
+    19,
+    20,
+    21
+   ],
+   "kept_before_1_based": 20,
+   "removed_1_based": [
+    21,
+    22
+   ],
+   "J": {
+    "Keep": 0.10824472996808909,
+    "Alpha": -0.016633086256364678,
+    "Delta": 0.007509107270705778
+   },
+   "P": {
+    "Keep": -10.843552773626126,
+    "Alpha": -11.149394906359808,
+    "Delta": -18.264236025820807
+   },
+   "Q": {
+    "Keep": -10.95179750359421,
+    "Alpha": -11.132761820103442,
+    "Delta": -18.271745133091514
+   },
+   "A": {
+    "Keep": 21.79535027722034,
+    "Alpha": 22.282156726463246,
+    "Delta": 36.53598115891234
+   },
+   "seconds": {
+    "Keep": 36.0,
+    "Alpha": 36.1,
+    "Delta": 36.1
+   },
+   "alpha_minus_keep": -0.12487781622445376,
+   "delta_minus_keep": -0.10073562269738331,
+   "choice": "Keep",
+   "tolerance": 0.0,
+   "chosen_change": null,
+   "layers_after": 16,
+   "accepted_identity": "b31cc6bc40b294b5d221d079f7b0c45953b7bad9732bea5bb5b6814406b2a61c",
+   "utc": "2026-12-08T22:21:52Z"
+  },
+  {
+   "segment": 7,
+   "kind": "absorbed",
+   "group": [
+    22,
+    23
+   ],
+   "kept_before_1_based": 23,
+   "removed_1_based": [
+    24
+   ],
+   "J": {
+    "Keep": 0.10824472996808909,
+    "Alpha": 0.03425410897391468,
+    "Delta": 0.03154532804324259
+   },
+   "P": {
+    "Keep": -10.843552773626126,
+    "Alpha": -11.267256556199952,
+    "Delta": -10.63308614473232
+   },
+   "Q": {
+    "Keep": -10.95179750359421,
+    "Alpha": -11.30151066517386,
+    "Delta": -10.664631472775563
+   },
+   "A": {
+    "Keep": 21.79535027722034,
+    "Alpha": 22.56876722137381,
+    "Delta": 21.29771761750789
+   },
+   "seconds": {
+    "Keep": 35.9,
+    "Alpha": 36.2,
+    "Delta": 36.0
+   },
+   "alpha_minus_keep": -0.07399062099417442,
+   "delta_minus_keep": -0.0766994019248465,
+   "choice": "Keep",
+   "tolerance": 0.0,
+   "chosen_change": null,
+   "layers_after": 16,
+   "accepted_identity": "b31cc6bc40b294b5d221d079f7b0c45953b7bad9732bea5bb5b6814406b2a61c",
+   "utc": "2026-12-08T22:23:54Z"
+  },
+  {
+   "segment": 8,
+   "kind": "separate",
+   "group": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "kept_before_1_based": 25,
+   "removed_1_based": [
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33
+   ],
+   "J": {
+    "Keep": 0.10824472996808909,
+    "Alpha": 0.06880660729757329,
+    "Delta": -0.0017848908401857343
+   },
+   "P": {
+    "Keep": -10.843552773626126,
+    "Alpha": -10.624917237963762,
+    "Delta": -16.956678352200353
+   },
+   "Q": {
+    "Keep": -10.95179750359421,
+    "Alpha": -10.693723845261323,
+    "Delta": -16.954893461360175
+   },
+   "A": {
+    "Keep": 21.79535027722034,
+    "Alpha": 21.31864108322509,
+    "Delta": 33.91157181356053
+   },
+   "seconds": {
+    "Keep": 36.0,
+    "Alpha": 38.1,
+    "Delta": 38.0
+   },
+   "alpha_minus_keep": -0.0394381226705158,
+   "delta_minus_keep": -0.11002962080827483,
+   "choice": "Keep",
+   "tolerance": 0.0,
+   "chosen_change": null,
+   "layers_after": 16,
+   "accepted_identity": "b31cc6bc40b294b5d221d079f7b0c45953b7bad9732bea5bb5b6814406b2a61c",
+   "utc": "2026-12-08T22:25:59Z"
+  },
+  {
+   "segment": 9,
+   "kind": "absorbed",
+   "group": [
+    33,
+    34,
+    35
+   ],
+   "kept_before_1_based": 34,
+   "removed_1_based": [
+    35,
+    36
+   ],
+   "J": {
+    "Keep": 0.10824472996808909,
+    "Alpha": -0.0003005023745449049,
+    "Delta": -0.018873734659779193
+   },
+   "P": {
+    "Keep": -10.843552773626126,
+    "Alpha": -8.12449209400662,
+    "Delta": -17.613314909653084
+   },
+   "Q": {
+    "Keep": -10.95179750359421,
+    "Alpha": -8.124191591632071,
+    "Delta": -17.5944411749933
+   },
+   "A": {
+    "Keep": 21.79535027722034,
+    "Alpha": 16.24868368563869,
+    "Delta": 35.20775608464639
+   },
+   "seconds": {
+    "Keep": 35.9,
+    "Alpha": 36.1,
+    "Delta": 36.0
+   },
+   "alpha_minus_keep": -0.108545232342634,
+   "delta_minus_keep": -0.1271184646278683,
+   "choice": "Keep",
+   "tolerance": 0.0,
+   "chosen_change": null,
+   "layers_after": 16,
+   "accepted_identity": "b31cc6bc40b294b5d221d079f7b0c45953b7bad9732bea5bb5b6814406b2a61c",
+   "utc": "2026-12-08T22:28:01Z"
+  }
+ ],
+ "final": {
+  "slots": [
+   0,
+   2,
+   3,
+   5,
+   6,
+   7,
+   9,
+   10,
+   11,
+   14,
+   15,
+   17,
+   19,
+   22,
+   24,
+   33
+  ],
+  "n_layers": 16,
+  "num_parameters": 2003851776,
+  "mapping": [
+   {
+    "student_layer": 0,
+    "slot": 0,
+    "teacher_layers_1_based": [
+     1
+    ],
+    "holds": "teacher block 1 (1-based), unchanged"
+   },
+   {
+    "student_layer": 1,
+    "slot": 2,
+    "teacher_layers_1_based": [
+     3
+    ],
+    "holds": "teacher block 3 (1-based), unchanged"
+   },
+   {
+    "student_layer": 2,
+    "slot": 3,
+    "teacher_layers_1_based": [
+     4
+    ],
+    "holds": "teacher block 4 (1-based), unchanged"
+   },
+   {
+    "student_layer": 3,
+    "slot": 5,
+    "teacher_layers_1_based": [
+     6
+    ],
+    "holds": "teacher block 6 (1-based), unchanged"
+   },
+   {
+    "student_layer": 4,
+    "slot": 6,
+    "teacher_layers_1_based": [
+     7
+    ],
+    "holds": "teacher block 7 (1-based), unchanged"
+   },
+   {
+    "student_layer": 5,
+    "slot": 7,
+    "teacher_layers_1_based": [
+     8,
+     9
+    ],
+    "holds": "Alpha of teacher blocks 8-9 (1-based), anchor 8",
+    "candidate": "Alpha",
+    "segment": 2
+   },
+   {
+    "student_layer": 6,
+    "slot": 9,
+    "teacher_layers_1_based": [
+     10
+    ],
+    "holds": "teacher block 10 (1-based), unchanged"
+   },
+   {
+    "student_layer": 7,
+    "slot": 10,
+    "teacher_layers_1_based": [
+     11
+    ],
+    "holds": "teacher block 11 (1-based), unchanged"
+   },
+   {
+    "student_layer": 8,
+    "slot": 11,
+    "teacher_layers_1_based": [
+     12
+    ],
+    "holds": "teacher block 12 (1-based), unchanged"
+   },
+   {
+    "student_layer": 9,
+    "slot": 14,
+    "teacher_layers_1_based": [
+     15
+    ],
+    "holds": "teacher block 15 (1-based), unchanged"
+   },
+   {
+    "student_layer": 10,
+    "slot": 15,
+    "teacher_layers_1_based": [
+     16
+    ],
+    "holds": "teacher block 16 (1-based), unchanged"
+   },
+   {
+    "student_layer": 11,
+    "slot": 17,
+    "teacher_layers_1_based": [
+     18
+    ],
+    "holds": "teacher block 18 (1-based), unchanged"
+   },
+   {
+    "student_layer": 12,
+    "slot": 19,
+    "teacher_layers_1_based": [
+     20
+    ],
+    "holds": "teacher block 20 (1-based), unchanged"
+   },
+   {
+    "student_layer": 13,
+    "slot": 22,
+    "teacher_layers_1_based": [
+     23
+    ],
+    "holds": "teacher block 23 (1-based), unchanged"
+   },
+   {
+    "student_layer": 14,
+    "slot": 24,
+    "teacher_layers_1_based": [
+     25
+    ],
+    "holds": "teacher block 25 (1-based), unchanged"
+   },
+   {
+    "student_layer": 15,
+    "slot": 33,
+    "teacher_layers_1_based": [
+     34
+    ],
+    "holds": "teacher block 34 (1-based), unchanged"
+   }
+  ],
+  "choices": {
+   "0": "Keep",
+   "1": "Keep",
+   "2": "Alpha",
+   "3": "Keep",
+   "4": "Keep",
+   "5": "Keep",
+   "6": "Keep",
+   "7": "Keep",
+   "8": "Keep",
+   "9": "Keep"
+  },
+  "files_sha256": {
+   "model.safetensors": "71a5930d2c5187f311c1bc83768406c8a5eed26f40132983ff2db3b03664db35",
+   "config.json": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db"
+  },
+  "J_standalone": {
+   "J": 0.10824472996808909,
+   "P": -10.843552773626126,
+   "Q": -10.95179750359421,
+   "A": 21.79535027722034,
+   "seconds": 35.6
+  },
+  "J_increment_over_R": 0.013970620006876822,
+  "increments": {
+   "per_segment": [
+    0.0,
+    0.0,
+    0.013970620006876822,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sum": 0.013970620006876822,
+   "last_chosen_J": 0.10824472996808909,
+   "J_R": 0.09427410996121227,
+   "last_minus_J_R": 0.013970620006876822,
+   "sum_minus_(last_minus_J_R)": 0.0,
+   "keep_rereads_minus_previous_choice": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "standalone_minus_last_chosen": 0.0,
+  "separate_segment": {
+   "segment": 8,
+   "choice": "Keep",
+   "increment": 0.0,
+   "layers": 16
+  },
+  "all_keep": false,
+  "cross_execution": [
+   {
+    "name": "J(v1.1-mix): standalone (saved, reloaded) vs the last accepted candidate's bypass J",
+    "a": 0.10824472996808909,
+    "b": 0.10824472996808909,
+    "abs_diff": 0.0,
+    "tolerance_abs": 5e-05,
+    "within": true
+   },
+   {
+    "name": "J(v1.1-mix): standalone vs J(R) + the sum of the chosen increments",
+    "a": 0.10824472996808909,
+    "b": 0.10824472996808909,
+    "abs_diff": 0.0,
+    "tolerance_abs": 5e-05,
+    "within": true
+   }
+  ],
+  "init_record": {
+   "status": "COMPLETE",
+   "path": "/workspace/aad/artifacts/audit/stage1_depth_margin_selection/dms_mix_select_20261208_204404/depth_margin_mix/init_record.json",
+   "artifact_digest": "c9912f82c16b27b5e27a2562fa3413a2beed057643be4c6edb8606708fc0c7dd",
+   "model_safetensors_sha256": "71a5930d2c5187f311c1bc83768406c8a5eed26f40132983ff2db3b03664db35"
+  }
+ },
+ "status": "COMPLETE",
+ "finished_utc": "2026-12-08T22:29:51Z"
+}

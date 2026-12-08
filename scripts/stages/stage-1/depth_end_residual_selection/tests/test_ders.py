@@ -933,7 +933,10 @@ def test_the_earlier_experiments_designs_identities_and_records_are_unchanged():
              ":(exclude)configs/stages/stage-1/depth_margin_selection/mix_design.json",
              ":(exclude)logs/stages/stage-1/depth_margin_selection/plans/proposal_dms_mix_select.json",
              *(f":(exclude)scripts/stages/stage-1/depth_margin_selection/{f}" for f in
-               ("mix.py", "mix_driver.py", "tests/test_mix.py"))]
+               ("mix.py", "mix_driver.py", "tests/test_mix.py")),
+             #: its granted selection (maintainer 2026-12-08): the two dms_mix_select runs and the new init's record
+             ":(exclude)logs/stages/stage-1/depth_margin_selection/runs/dms_mix_select_*",
+             ":(exclude)logs/stages/stage-1/depth_margin_selection/inits/depth_margin_mix"]
     for p in ("configs/stages/stage-1/depth_residual_selection", *drs,
               "logs/stages/stage-1/depth_residual_selection/inits", "logs/stages/stage-1/depth_residual_selection/plans",
               "logs/stages/stage-1/depth_residual_selection/runs", "logs/stages/stage-1/depth_residual_selection/results",

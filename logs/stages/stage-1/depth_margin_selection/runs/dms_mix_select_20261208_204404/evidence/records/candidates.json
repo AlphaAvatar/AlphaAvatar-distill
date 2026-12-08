@@ -1,0 +1,702 @@
+{
+ "0": {
+  "Alpha": {
+   "method": "M-act",
+   "anchor": 0,
+   "group": [
+    0,
+    1
+   ],
+   "weights": "per FFN neuron E|a|*||down col||, per query head and KV group the write energy, per block its share of head energy; uniform where every score of a slot is zero",
+   "uniform_fallback_slots": {
+    "ffn": 0,
+    "query_head": 0,
+    "kv_group": 0
+   },
+   "ffn_weight_of_anchor_mean": 0.8041957765956316,
+   "head_weight_of_anchor_mean": 0.409480396106236,
+   "block_weights": [
+    0.45633,
+    0.54367
+   ],
+   "digests": {
+    "attn_norm": "8afba934d65bd87521f50849352102f53dc1bc2aa853fb832c02b5830e05fdde",
+    "attn_out": "5ca353d1d7a131831ffe8e440b52b2db77aa4dd1451c97569590f180cfae3452",
+    "ffn_norm": "8afba934d65bd87521f50849352102f53dc1bc2aa853fb832c02b5830e05fdde",
+    "ffn_out": "9be51111f3b76d40cf9cbb45ad479e6d3a484e5ef403bed67dd356602037ffc4",
+    "gate": "e1db09f088c5646a112ff31c8eb7f619f016b6bfc094912c669d809b2372035d",
+    "k": "8463c132bd9dde2e577207e7cc36ff9e2459dc960b1b7196d7f10c6a6d7c0f23",
+    "q": "9f7377b74a5228499f4996a2886d91ea167e2c12b410fb8089f5f53e9df56135",
+    "subnorm_k": "9d4c0b04746e7d3168ab5eebffca6508e8592d99480e6bf714b4d9dcaad86572",
+    "subnorm_q": "a02c1dbe3bfcc2864461c4386275877cb8df38517d14a691d8ef893dad25d8bf",
+    "up": "39275bfdf5c3f016bab20cb8f3801cba541fe12769b062e1492c9e39d439d7e8",
+    "v": "e060b6f139742b0e6a9e10fb14471acae542ff9cc03e5634e60cc70d378dcbe2"
+   }
+  },
+  "Delta": {
+   "formula": "theta_0 + sum over [1] of (theta_i - theta_0)",
+   "digests": {
+    "attn_norm": "88af6118e389a4236ff0bbd0b3baa2c70db9e0342c81c5ffdc718bd9aeebf831",
+    "attn_out": "7bfe9c4dddbe7c8ba86b8829b18a5bfb8003edfd66f20c6b45b826e8f11bbdee",
+    "ffn_norm": "10a05028ebab2f80bd5e722180f8b5b627ee00295e6a1152768ccc24360ae5e8",
+    "ffn_out": "4b6cd5bafa94771c4a7ded540c5d1942ec5ad662b156ca8d92af298a6c1d2048",
+    "gate": "2b7add59eac8889ab8589e8980d07c8495d9b71cc545e49a9b277d7539075ead",
+    "k": "6b5888ecefa2e503f760258fa72cd97df5f167663a6dd1270d10fae085751794",
+    "q": "99752c50d647eeaba853b2f84b0ad8e700358d2fb94581cc34ba3b71da939664",
+    "subnorm_k": "92dd763c7571130fa8f768dc83bb2c43f593ff0189efe56fc22ba320a041ab8f",
+    "subnorm_q": "ba44f89ed9baa96b952d2aa24ba52bd1909403d7bae36dd3aae42e8e90e2a632",
+    "up": "664fa2cea680708887af1895b277e3124cc855721a359510926548c8ef5c2a75",
+    "v": "170d25b628f9f18c02dbaf8030c5c819ee07e1a2fc02aa82d3fd95d696e3da10"
+   },
+   "single_removed_block": {
+    "equals_teacher_block_bit_for_bit": true,
+    "weight_source": "teacher block 1 (0-based; 2 1-based), original weights"
+   }
+  },
+  "Keep": {
+   "what": "the kept block as the teacher has it",
+   "digests": {
+    "attn_norm": "e12ccdd7d83098b056e8177b688c300fb06b506727b51773c155a9f672576690",
+    "attn_out": "3e88a012ac79233adc0ba89103a7e94031e3b6efbeb92a898fb573736ce9a15d",
+    "ffn_norm": "d50f235788cc2daaa0615257131e80992604d9f62a524fd635f37dd8af9bbb86",
+    "ffn_out": "372d27854998935f28224bc0cb895b1480b3d4159c29a75b295d9ea61b73aa10",
+    "gate": "7d8b0a5c815d7b11c0d304bc8984020fcbe1b59a04b80c2390cbb6d2c71d6b29",
+    "k": "04b0e3abc7b115ace1bc7d24cca86e77fd5060dc5ac77c6847e89bfe9a6d06d5",
+    "q": "a48ae71ad6bb3611f08ee176736ad6985579f51f82542f187e2e1677ad40dfaf",
+    "subnorm_k": "788d52afa18757b65b3a30ad8aa973b24161a69f68d696887731c1157e45754f",
+    "subnorm_q": "1e83f97b9667cd89677b85aa5e4d6f91e3c90c6197b9354bc3d2693c81efc598",
+    "up": "d4fbedb415d444cfb8f63eebcef190aa699a9ee9fbc1919d38d4ca86de9bc570",
+    "v": "035b722555d53d4fafae4b0f082c28d5bb36907da34609f91b589a7af5164040"
+   }
+  }
+ },
+ "1": {
+  "Alpha": {
+   "method": "M-act",
+   "anchor": 3,
+   "group": [
+    3,
+    4
+   ],
+   "weights": "per FFN neuron E|a|*||down col||, per query head and KV group the write energy, per block its share of head energy; uniform where every score of a slot is zero",
+   "uniform_fallback_slots": {
+    "ffn": 0,
+    "query_head": 0,
+    "kv_group": 0
+   },
+   "ffn_weight_of_anchor_mean": 0.26265984489028327,
+   "head_weight_of_anchor_mean": 0.4933919435525137,
+   "block_weights": [
+    0.5002,
+    0.4998
+   ],
+   "digests": {
+    "attn_norm": "8afba934d65bd87521f50849352102f53dc1bc2aa853fb832c02b5830e05fdde",
+    "attn_out": "bf784c4058a87029e7458e61ada585e9199b041e8ec3a1326b2f3858d2ea8b7a",
+    "ffn_norm": "8afba934d65bd87521f50849352102f53dc1bc2aa853fb832c02b5830e05fdde",
+    "ffn_out": "6d2651d8de5fff6797326371d8ebbb264fdf180d65acbbe9df63deaf8fe2abe7",
+    "gate": "daee89613857bd43e612d44d8a28f3007af96a4ea8fac9a66127905331d4f1a6",
+    "k": "05e5a82aec9793f1e9500ebe4b8f6493720ee908a9dbb42859e3c53354a19d7b",
+    "q": "c3d7d39928008f3857caa4ac015e9c6d159cbc73bce7a4dab3683eff54b77b26",
+    "subnorm_k": "77652cbb33826606db65a2a4363d6ec58eb77b94779d5efba267d1d8b5e752e5",
+    "subnorm_q": "95fa634e919fa3144032372fa8594f8db5424018f699ff22b5e2b26a623aece0",
+    "up": "616cd9cffe23cb9e82e960bb4ec183d6c33e82123af528e3a3ac65e56efe60cf",
+    "v": "7d825e524c6ec4af0a7ab87c1df12a672a17b311782a30181d63866390ff3581"
+   }
+  },
+  "Delta": {
+   "formula": "theta_3 + sum over [4] of (theta_i - theta_3)",
+   "digests": {
+    "attn_norm": "f59e851172d0e2c95ed34b1fb42d0e307b1ebcb459a964f01e61b171df505af4",
+    "attn_out": "848a9771a7558f9e09cc8ffe113578e2af849f5a1d471eaa34a4577a1c11c2f0",
+    "ffn_norm": "8f80c45f1cf8f6608e044f1f66126ef518ccaf04f111f81cbe0291bfa575aa13",
+    "ffn_out": "89755b5278d56588dca441a3a1ee40843add897fa2ab036b554ec6b2116c4769",
+    "gate": "3b5830e932e2b82eef3cfe0b3fad0453cfd4b3f8c111ff8ce112489aa7cd6a9c",
+    "k": "e5c5d1530e2a435cb4c096c1c87c4e9fbc0b583c75a1dde09db17b0fc47c4d5c",
+    "q": "d887e0658947690654990b4784258a1d11fa68f472596579463798e1fe6a22a5",
+    "subnorm_k": "552a58ee492b14f31c8640bf2f05a05da5a1e8a5730395ea679a8fa9a62cd14c",
+    "subnorm_q": "753bc3b87fca69cb625ee8babb9f3dea6e1bdc30fd90de58d6f08e549bff4e3c",
+    "up": "af72fee75b4b7479f1508768d68c75247d03927eb3c0d0095c383d1563fb1cb7",
+    "v": "15e891b3ccc2f3d7abfd8eadf5c0770cca095e0ed15bf00fa12842a8aa35b2a0"
+   },
+   "single_removed_block": {
+    "equals_teacher_block_bit_for_bit": true,
+    "weight_source": "teacher block 4 (0-based; 5 1-based), original weights"
+   }
+  },
+  "Keep": {
+   "what": "the kept block as the teacher has it",
+   "digests": {
+    "attn_norm": "4557f6c5f34107a2165c55733e8bfd2dd0061b355df8f804ec039b9c312538d4",
+    "attn_out": "5a5f67a794008c6cc88c7dce846f79216a3feb4af00fa02024d2db9bebeaf238",
+    "ffn_norm": "532b7660151601d9373c3bcebb0552b5361fdd2696b5dc7ae495e43bb538ca0f",
+    "ffn_out": "39f19feb2feaebe838f283a32b946e9b8626c68f2a0be5b112a0e2ddb473071a",
+    "gate": "a248e7161305b5af5ca1433614db3637fdcf3d246d8af4de7eb262fc14079a61",
+    "k": "b62d547184a0f9ce633b1110cb2b59427b156284184a6e6c8cf904216996d404",
+    "q": "15d7ac3135c77588f75df9d1026fdbd15782fef9c792ca387a2d7b120766905d",
+    "subnorm_k": "138ffc7deb1a194f611cc6cf592d2da159f316774c225aee4572b74d2020fef5",
+    "subnorm_q": "868af313b36482dcf78c2d393e234bad12506bf5c2b0e9466d0a0133bac30f60",
+    "up": "d23407c7e73dd5f76eb833a64e34b2fea07aece158228645b89f46197b513bd1",
+    "v": "80766141a897fc2b80d117f1a45f5a07a213395002b88c9cf00e7ea0e29f0bed"
+   }
+  }
+ },
+ "2": {
+  "Alpha": {
+   "method": "M-act",
+   "anchor": 7,
+   "group": [
+    7,
+    8
+   ],
+   "weights": "per FFN neuron E|a|*||down col||, per query head and KV group the write energy, per block its share of head energy; uniform where every score of a slot is zero",
+   "uniform_fallback_slots": {
+    "ffn": 0,
+    "query_head": 0,
+    "kv_group": 0
+   },
+   "ffn_weight_of_anchor_mean": 0.4456896631434934,
+   "head_weight_of_anchor_mean": 0.41618884642641973,
+   "block_weights": [
+    0.428128,
+    0.571872
+   ],
+   "digests": {
+    "attn_norm": "8afba934d65bd87521f50849352102f53dc1bc2aa853fb832c02b5830e05fdde",
+    "attn_out": "0af860a5245841fa1ad13a4358ce12908ad425cdc33bdadebb402fc3d6b03739",
+    "ffn_norm": "8afba934d65bd87521f50849352102f53dc1bc2aa853fb832c02b5830e05fdde",
+    "ffn_out": "17c2d521a86637eeca6d33ab4670bbfc8ca32cc3cb25b1aa0186cb277783a542",
+    "gate": "966bd131dd23c3573162ed59b3390203bf69306bcf8d0be8a15cd4a934aab7c5",
+    "k": "cb5284bfa4bcb2c87f2fc072870ef98d744998f61aca72736f3255e34b93cd93",
+    "q": "e672e7605106ffb1190bb229a2271960268128433b11e5cbc0e384be40b4137b",
+    "subnorm_k": "2f581bf02a39ce89d6da40b190bad52428e51d0019b3d75f00e1f70c640561ca",
+    "subnorm_q": "619cb9ff5a4b939c12eb810e4435821f480fd811041af4b226667732dad589a4",
+    "up": "9ea33d572e128363277b23a7a7039092b0bdcd252e2b9e56bae93a018e47a572",
+    "v": "8ba06e713a4258b0598255f37ceddb6e61c26bb2ca940e93dbf5c0586c360e78"
+   }
+  },
+  "Delta": {
+   "formula": "theta_7 + sum over [8] of (theta_i - theta_7)",
+   "digests": {
+    "attn_norm": "307a13c7a45ed4a6923f59e7370750327e4d14fd090520eb13febb1fddc05d38",
+    "attn_out": "58f7d5f4ff4176bbb804450265e6377ff639cde6f4288e7909af7dfa0dcd2300",
+    "ffn_norm": "ca95ff05225bde55cb6076f5f2b65bef040ee91f2d6b406c8b692389afc48772",
+    "ffn_out": "661de4fd96ffdf5e812f788d2111371472d0e063dadde8d909c4424ce75d5a76",
+    "gate": "0c5b7c8442b50c2b22a294a31c64e42dbc3c720a205b4b1b74c06bb54b059ff1",
+    "k": "ed2a309698704b30ee5446ab5662106d3e6a53dbf073ed01bf8ef186a34fc000",
+    "q": "daf59b2fe2baf4f2244a2fe3df7db0a5236a4ecd1c198e6b9e305a65fe192a70",
+    "subnorm_k": "e2f6a03fa502477da881257666d94211d7f2775668702db336396fca4edcd651",
+    "subnorm_q": "3a8c20ea4423afc0bb72d17df8b95c4e65b50e92150fc6d138fc441aa429220c",
+    "up": "d1ff6b760728ab85f713f9634c8aa3d4c17492c5e9b77834bc3bcf54e64211fe",
+    "v": "97264d62d8663eaf1339b8d36654728f3862454df35bd25a1d8a607dcc8386ad"
+   },
+   "single_removed_block": {
+    "equals_teacher_block_bit_for_bit": true,
+    "weight_source": "teacher block 8 (0-based; 9 1-based), original weights"
+   }
+  },
+  "Keep": {
+   "what": "the kept block as the teacher has it",
+   "digests": {
+    "attn_norm": "f31b9edd32f780d1fd5578e98fa4e265548ed91b02fd7b6feb89234786ac6e0a",
+    "attn_out": "b340140064fb6b2a50d8b5ff4e641dc96e61083b2809e0a0349d019454fe3a1c",
+    "ffn_norm": "1fe5b1d2c2dade3fecaa842da9574bb94d9dd37b0114063fcc0f30f0c85eb3a3",
+    "ffn_out": "1002fdc5d31f6568863c2d4fff65d041c29aa8840dff913095ee2561cbee923e",
+    "gate": "33549d6e8f8db6dc4c6fe5f81959d888b7c392fe3b167b45603c491d6a9ef055",
+    "k": "3faf7c6fcb21241ae510ca565a396ec877aafd3c04f8bab78d621c99e5553fc7",
+    "q": "97148860d30d992730286599cc9932364c731fea913c8c3d14c3fa11e6349efd",
+    "subnorm_k": "52ce325fa09bea9b44dfe82463c2d53205c55dffaf006b0f71b96df75c746b16",
+    "subnorm_q": "2e35275f6a944f54f649b882f87d6801a514a0f5dd7075b12c8af194fb5dcd1e",
+    "up": "5ac091ada970494569a155a64ac010325d15b4ab81d925eb1088ae0b27238b85",
+    "v": "41d2348528a5355d6a5083dfd8b0d43027babc035c49d941c3c310e24c32cc28"
+   }
+  }
+ },
+ "3": {
+  "Alpha": {
+   "method": "M-act",
+   "anchor": 11,
+   "group": [
+    11,
+    12,
+    13
+   ],
+   "weights": "per FFN neuron E|a|*||down col||, per query head and KV group the write energy, per block its share of head energy; uniform where every score of a slot is zero",
+   "uniform_fallback_slots": {
+    "ffn": 0,
+    "query_head": 0,
+    "kv_group": 0
+   },
+   "ffn_weight_of_anchor_mean": 0.32263374909026427,
+   "head_weight_of_anchor_mean": 0.28078858260880213,
+   "block_weights": [
+    0.263046,
+    0.382004,
+    0.35495
+   ],
+   "digests": {
+    "attn_norm": "8afba934d65bd87521f50849352102f53dc1bc2aa853fb832c02b5830e05fdde",
+    "attn_out": "458587b527e7ec7979e04a718f28e66c013b197f6bcdc7603710f0b9cb69caf3",
+    "ffn_norm": "8afba934d65bd87521f50849352102f53dc1bc2aa853fb832c02b5830e05fdde",
+    "ffn_out": "157293b242b3f0eda26f7383a7248c6dacb6b5353b61a7ed44337dafde15988e",
+    "gate": "26dfc7f2ee069bd084c6f5ffb5afcd4ce7edb466a8299886c15e960d22e9da4d",
+    "k": "ee18ff2a3f42f2ea1da4d16c2cd75f88eae0bdcab27b69b0ba1570fa493b832a",
+    "q": "52b1e0c467255625359923ccfe57569b305c401a8e5eb140c58582c9da1218fc",
+    "subnorm_k": "28b759e83f64cade4b9cb05144955ce7dd1c8d1bd40ed439efbdbc702086806f",
+    "subnorm_q": "4ccb316798cffaf13e9a7e108ee5770929d619786867dcf9d8298002883256d6",
+    "up": "129c669d780fd919f6e9e8e001a32cbdadb551bd463a5fbb59376eaeb5aa5368",
+    "v": "0cb6c1f443b276ce7235bd326dcb2b803e937781d11932a54a18a063dc6e467f"
+   }
+  },
+  "Delta": {
+   "formula": "theta_11 + sum over [12, 13] of (theta_i - theta_11)",
+   "digests": {
+    "attn_norm": "8b12af36303e686f3aabb1593b8250760bb0fc9e211914e559995aecd9a1a0f3",
+    "attn_out": "86a1e679e88d32f73ce5898f2e3a2082e4effe6ad3691cde44ab306da764da49",
+    "ffn_norm": "100d92816e44e1cc66ae7faa623cb37b896488b20e5d80a0c7133317602adc2b",
+    "ffn_out": "6a1aa87404f8368855caba0921834a18a0596db340791747974af12e91848a19",
+    "gate": "e96ad72cadf7ae7031afd442bc340331a8004a816c04a9d848d169297a092845",
+    "k": "82079216b0362c9b23eba9adb6c62dc26079a4fc4bb7cece1756c5fc047a8b8d",
+    "q": "d8f40eee61cd9caf465ccfecfc5a90ec2de82119023d6870bbf9e92a85b7e9f4",
+    "subnorm_k": "d86ae0cccb7dd9eac118b14a425da2f878a56393309eaa7390b79fee398419b3",
+    "subnorm_q": "b1df7632f46ce238eee4285cd2c6fb3f714535468465c5d0fc7d1dc571c08935",
+    "up": "f1b4e512f93bf6d450e2bc9756fbe05057677a80fdbf8f14729e42ab330d2384",
+    "v": "ad94db9b2231759897e6a6d162027f34ed89e3ba76a0cb26681784e56d42d081"
+   }
+  },
+  "Keep": {
+   "what": "the kept block as the teacher has it",
+   "digests": {
+    "attn_norm": "a69a8e350f6e06bfefe1e132f75e0b56d0297dc1d01f5b16158013123bc442db",
+    "attn_out": "82d8872289cf181fdde6d3f667103ef0d9a7f30f541922a8c5ac4b2f64bb200f",
+    "ffn_norm": "8cd8de1d9bb2ab3866ff9b5750549915dcebfad55ed53bd69093c559fb8e7ad8",
+    "ffn_out": "15fa31781430bc1dd110686502cf1c28aa58ff8624c8b38b0dd85a8c43380141",
+    "gate": "62435d107e6638221d7684bc128f661df432c35af282d5a96833ac06bdb9bc75",
+    "k": "b24a2c509d72caa96498dc2fea7f0b6d410c255a0e12c9c3d0585e7d7fb8f18a",
+    "q": "bb700de4ff22f2ecda7381420b71037a6b42c544bb15f0e55aa1d5a45975f4bd",
+    "subnorm_k": "83ba5b59a2ecf150f8e4fc7c3147e4f1e9d0c81f06aed8b7a5997919a4c179ab",
+    "subnorm_q": "c2686f8d127ccb0105d0b7609bf840de7abfafadd07a24284bd4ec117070d3d2",
+    "up": "3550929e4aa8cae18c7c856d34366e40182d2f34a14bdd6d3ff1d609723f3c16",
+    "v": "e34f39dac83ed1dfbc0d52c201eda1b8b3b31cc82d9b0ba9c0376dde555aa44f"
+   }
+  }
+ },
+ "4": {
+  "Alpha": {
+   "method": "M-act",
+   "anchor": 15,
+   "group": [
+    15,
+    16
+   ],
+   "weights": "per FFN neuron E|a|*||down col||, per query head and KV group the write energy, per block its share of head energy; uniform where every score of a slot is zero",
+   "uniform_fallback_slots": {
+    "ffn": 0,
+    "query_head": 0,
+    "kv_group": 0
+   },
+   "ffn_weight_of_anchor_mean": 0.4969356769040979,
+   "head_weight_of_anchor_mean": 0.5233402947474656,
+   "block_weights": [
+    0.572718,
+    0.427282
+   ],
+   "digests": {
+    "attn_norm": "8afba934d65bd87521f50849352102f53dc1bc2aa853fb832c02b5830e05fdde",
+    "attn_out": "1cf61426c2a3938690845a2f1a16a9b07242002ca957d2ea0a337b67889e9dbd",
+    "ffn_norm": "8afba934d65bd87521f50849352102f53dc1bc2aa853fb832c02b5830e05fdde",
+    "ffn_out": "299a1d0e777e2a6a6bafc554b5020e018a4ad1e734cee47d17fb5de27f35918b",
+    "gate": "55e4a26d98cbc5f1ff1c8d6d89f247c9c873261d6c6b3d5ed7e7c4ac80bb5a65",
+    "k": "20f00f32d31fdf4ca933aa92614c93b848d884660aee7a2b235b4c7546133559",
+    "q": "e29b4011dc389879dd5c0cda2ac1c4d6c9f942eea6d5eb80dad28d82e5cf7664",
+    "subnorm_k": "0a84290d950b0023beaac80c92846549618b74c3a56ab55be3fbf516e7612ec8",
+    "subnorm_q": "87be7e2aa2ca59c681d947687f36212168b0f706a770f753d0a78e82793f7093",
+    "up": "a10ac0e15a45198d10b959bf1c026d810c95732ca214ca2c06ea8a0fd16864e7",
+    "v": "1670a1e305ce3ac2c9fbe473eec6f23ab05e028be7f15294d8bb6626d1a1bda4"
+   }
+  },
+  "Delta": {
+   "formula": "theta_15 + sum over [16] of (theta_i - theta_15)",
+   "digests": {
+    "attn_norm": "8a9032c66704f2c9bc0815481906aa605969427f24a7435ab5f55bafe1e9c290",
+    "attn_out": "a3f5a804fb2b5e5b73691da4020d5a577037b6010d3fcce3e8760479d709029f",
+    "ffn_norm": "112c9fefd44979c891627460c00b140a03da9ba72445a17c589b7b6070dad780",
+    "ffn_out": "4e63a11dec5909ee69c333379cb959bbb35071b588f7a3cc0d9c8beb8a8a3865",
+    "gate": "43c308e00f09454863e18833e6b3487cc3de9587754c5d20199cccde4507ac1b",
+    "k": "b3a7587ea88f755af8837d11f23d7989269928f62820543171e8bba3859836af",
+    "q": "8b6a2a16d8e92094c56c650974c143e44953ef05ca93c677250e217a3cb3e361",
+    "subnorm_k": "c27602c2b9a446dc19e627ddc6857470104e3e77ed11564bb3a6a4f4e5a1335d",
+    "subnorm_q": "a1f4b1d57d7150cd8fd99c24d0faa3a67c028970bde06f0a33a71d691a673fd3",
+    "up": "fddda2ae83e683de5a4d8146d0d09066ac400fe51124c0d5e55863b80634691c",
+    "v": "c7c8af399be1536211c4817a3437c4d288038abb71fcb064a2314f63b3d58a6b"
+   },
+   "single_removed_block": {
+    "equals_teacher_block_bit_for_bit": true,
+    "weight_source": "teacher block 16 (0-based; 17 1-based), original weights"
+   }
+  },
+  "Keep": {
+   "what": "the kept block as the teacher has it",
+   "digests": {
+    "attn_norm": "13b53b365d69959663ec58dbd51f5fa77fcb431459683ff92e0ff461b096eadd",
+    "attn_out": "399cba9abb23f6c0ab549984fd6b8500fd96ac509e5d8574e9b51ea170d9ed5d",
+    "ffn_norm": "4a3480648af96f831a01870222534b012716426267f186b22029c473c495c78c",
+    "ffn_out": "414bafaefa828e11fae840173cc9bc7c36c091162b5c6fb14a5462df958f5df4",
+    "gate": "cf5599a368946fec4ff974d9297cebf38b3e5d1f62455e5cd8bb2d9794835547",
+    "k": "4ca2516088e081dc634459f384f229c6b6ec37a5bc57880744a19ac6c2525fd3",
+    "q": "9c8433f1fe19396a9af764ff42b69e37146820c59e79eed81a92d3b0bee25466",
+    "subnorm_k": "7fcb7753edd80522969977fb34e6a6e05e76b3d1e0220bb3a8cb357d661567cd",
+    "subnorm_q": "df26f9df5051342d8b53156af91c09c335f879c05e59a612c84737cfb45e6daf",
+    "up": "16530373b0233700960591720a4ec29723882d06aa048b0ac2ced56041f03698",
+    "v": "5674c8ba3edc69a56b82011a55ab269aa836783c3bdf759172fb7d605160aa32"
+   }
+  }
+ },
+ "5": {
+  "Alpha": {
+   "method": "M-act",
+   "anchor": 17,
+   "group": [
+    17,
+    18
+   ],
+   "weights": "per FFN neuron E|a|*||down col||, per query head and KV group the write energy, per block its share of head energy; uniform where every score of a slot is zero",
+   "uniform_fallback_slots": {
+    "ffn": 0,
+    "query_head": 0,
+    "kv_group": 0
+   },
+   "ffn_weight_of_anchor_mean": 0.4813005031145487,
+   "head_weight_of_anchor_mean": 0.4475348688922777,
+   "block_weights": [
+    0.45023,
+    0.54977
+   ],
+   "digests": {
+    "attn_norm": "8afba934d65bd87521f50849352102f53dc1bc2aa853fb832c02b5830e05fdde",
+    "attn_out": "8fe54b5d1f6c34a9b164937d6d7021c14426cefa553ce1c735c854fd1c954ab2",
+    "ffn_norm": "8afba934d65bd87521f50849352102f53dc1bc2aa853fb832c02b5830e05fdde",
+    "ffn_out": "696feb81d9b7f47d0efecd5ffd1f5c32bbb52e70d5e0ffff391960773c82f14e",
+    "gate": "26658d261e581397a9a13db6b09a3d9d439ecee66214d3e0effabd875cca1b86",
+    "k": "66813e1a9fdecca7c832dcb506a16bb418e4d0ca51d76d93fa77374ebab6861f",
+    "q": "cf0651ccd291a18383ca43c4c5b7625a7408a9f1f69b8d38aeac8f69602f0591",
+    "subnorm_k": "04a490afc959d7d5ef71c159355e2330dd6736efd8ae4560c6011727ee993082",
+    "subnorm_q": "22ed0de81f855c4f1b5e3568ade9e42fb5fcc310526debd95abe1478870acdc4",
+    "up": "62a2cef4004a98ac52ead72e58d95255eef7e11ed84f09ace280dc3864718445",
+    "v": "1d128eb3510948ba5a86c1e3381e43bbf3e6610d2ac9c181af009878212a0f4a"
+   }
+  },
+  "Delta": {
+   "formula": "theta_17 + sum over [18] of (theta_i - theta_17)",
+   "digests": {
+    "attn_norm": "33d578dfb320106f60154d40237b6fb0dde843abc501c424f09c61df7192e882",
+    "attn_out": "fe05e82134ddfdd5697f4ddd29b22f0e89b64227dff3e4f5abec9d9ca3ee8894",
+    "ffn_norm": "b7e5f3874dde0f212d55657eae0c5c4537098d2a59bb678bf8f2ec7f8ec03346",
+    "ffn_out": "77e8ac96219fe99d2f6ef1cd49a8e8a451c65a1bef4b17661aa713bae6674483",
+    "gate": "ccd243ddba4676771ad96268f57390852521475131f22a33ce93754823e7d5cf",
+    "k": "313ca7f2a97985b357842010e671c127bdfe1374dd80cdbf48b19c9c32706391",
+    "q": "52ff6afab0940009c7765824b05faeea10d3184d2326116db63a45ecc68f5e5d",
+    "subnorm_k": "4285108f39560de32f1e0442e259884b14136155747e9075a07c4d36370cb65c",
+    "subnorm_q": "d23084ce2c339de69c4bab5ad9841d927013523749042e99db373d1d0d9d1f55",
+    "up": "394afd4574cc823776817fd8eeef8f4363a7d80c49ec9466d819c74431671168",
+    "v": "cda963fd0c7a844330b2dc0d649ac877a6064d7c8cd0a9a83ee83acb61d46b45"
+   },
+   "single_removed_block": {
+    "equals_teacher_block_bit_for_bit": true,
+    "weight_source": "teacher block 18 (0-based; 19 1-based), original weights"
+   }
+  },
+  "Keep": {
+   "what": "the kept block as the teacher has it",
+   "digests": {
+    "attn_norm": "f198276eea7f27a10e2cb8fb212fd5690439fda120fe921a554963cc8f476dab",
+    "attn_out": "aadfaa58899bda1b11a3384ec749e967dd2b7cdfc4472bbe40e4fba5629144aa",
+    "ffn_norm": "69c049502eb875232d7d4c08e3eb1928d71e5bdbcb07f273c4abe4ff57a62c06",
+    "ffn_out": "9e5212464df50164078d76d891f85445a7e213b685939b0b78ede06f7ea4e96c",
+    "gate": "b62ef9ad8e2ac0bca8850cbf05dcbe826cb5d7e594103311f08c9aaba017b3b9",
+    "k": "cb84f9eb5eb43f9aa051128583a9753e4de8294b1aacdf2c982e0c06c1e89e3d",
+    "q": "1891385649c3b436d77a46d4ef3e1f04e44a6cbcfddcf13a7e6d82cfeceb5ddf",
+    "subnorm_k": "98a0351dd5926c35894b99d78382270ef960a5eb4670362c49b5e69a190b62c7",
+    "subnorm_q": "2aea8e37ebe24c932fa62028149ddf777a77bc73f987a0693893cd10f1e6be32",
+    "up": "16593a750b49ffa1c4230180c0251e643a6830b8575233bebadaddc9b8a236ad",
+    "v": "ea2638d21cb721d4fd7bfec308ce0739569ba69dd006a29fe2caa7bcc786e7f6"
+   }
+  }
+ },
+ "6": {
+  "Alpha": {
+   "method": "M-act",
+   "anchor": 19,
+   "group": [
+    19,
+    20,
+    21
+   ],
+   "weights": "per FFN neuron E|a|*||down col||, per query head and KV group the write energy, per block its share of head energy; uniform where every score of a slot is zero",
+   "uniform_fallback_slots": {
+    "ffn": 0,
+    "query_head": 0,
+    "kv_group": 0
+   },
+   "ffn_weight_of_anchor_mean": 0.2938257826345074,
+   "head_weight_of_anchor_mean": 0.30651325224335974,
+   "block_weights": [
+    0.297259,
+    0.316043,
+    0.386698
+   ],
+   "digests": {
+    "attn_norm": "8afba934d65bd87521f50849352102f53dc1bc2aa853fb832c02b5830e05fdde",
+    "attn_out": "a6af374326a2a7bd48060e03c72ddd8ca58ceb2639f44b0cf29e03fc6e73c821",
+    "ffn_norm": "8afba934d65bd87521f50849352102f53dc1bc2aa853fb832c02b5830e05fdde",
+    "ffn_out": "ae8a704270655af4e9ce8cadcd792c4c4b3945d8ca8388267f3da529866e82c5",
+    "gate": "939d9de09e0c95d6a8c712f706fb46054dc6d686e5fa33dfcd5baa5ccdfd48b2",
+    "k": "512707bede47354f30c7ae5c652f3c58a76c625c1328056a4ed396f6423f5a44",
+    "q": "ced03693403e06e280a118793043a3cd314f0c2015694bcc804228e8aee7c3df",
+    "subnorm_k": "d6e86192af356da80da3b05b6ee6657b74da7316698d1d66632108133195f913",
+    "subnorm_q": "1fb0590a014fe1791ff7cafd7f3d365519bf6db967cce22441274285ae1d9777",
+    "up": "19dc895725e5ed5d9211aef2b671b0e28d8a29cdbedf2d43c4e2da2db823e71f",
+    "v": "4201e37263a7eedbe37a688b9862c104d7bcee1041e623f81aa7df605268e2fc"
+   }
+  },
+  "Delta": {
+   "formula": "theta_19 + sum over [20, 21] of (theta_i - theta_19)",
+   "digests": {
+    "attn_norm": "d6f62365d4e818b28374b4d9c62e194e4922b05e550792c70f9b37dc9217ae18",
+    "attn_out": "018169cf3eeeb769521c8e0cae51e7fa9c3b49b1f0de14af6dd544c4453fc09d",
+    "ffn_norm": "b5f4dccdec49d841692a456f6f1d6840a7500f5c6e96068536ee74bf827dd17c",
+    "ffn_out": "242fd0fc750aec189ba4bc2eb7e038dac5aab3b0ab8964989a2faf7f2619a469",
+    "gate": "dc7e64fd06bab902e04037664154bb7ebe5ab5f672b5a2c06c23295e04574e2f",
+    "k": "12498cebd3550e1fd49176f4d7966a3ce0c4146b13d2e82e97659331df7ec0e4",
+    "q": "6fb07aace85801c1185df94e339c164231ca4abb9b0c5a01858f61e91d82286e",
+    "subnorm_k": "dd559ad834a1c987b8c68573efd17da18a4dc9b15d9403bceb66107cf7ad7b10",
+    "subnorm_q": "61449f000e9a7a7d45ba6f35508a8108e1fa40f3c17ae91190413d4afc9cf324",
+    "up": "cbfee91391f5cc6a73d3d1acd2f633e3c536fe029725badb78429ea0a413a27b",
+    "v": "144ae4b12c17f2f34b470e60aea0cc720c98e32e0dbd4fb10cf8237a4a96f7bf"
+   }
+  },
+  "Keep": {
+   "what": "the kept block as the teacher has it",
+   "digests": {
+    "attn_norm": "ef2a4d3161a492922059b1cc69b8d260011d97c6db9b6ea90d398f824ed81b50",
+    "attn_out": "0fd7af5711bed662386b5d1588a70eb6fb3e5d5be000b9541e846a5c0e933369",
+    "ffn_norm": "6fdfd63b1677bc43c8f0f7332b87a7c3b73e2549086a11825ebb9d49834c6be2",
+    "ffn_out": "4903824052f36f0ed6e6c9e120e01844441808e4f23927cc68cf00b3ab09d6ed",
+    "gate": "03532aca28ccbf0e9a34c3786c92da13e7018c1cfb7f037d6930fd008325e0a3",
+    "k": "db74608a7d51bbd3e910607ff5e9d823778e72b6db1f3564cf979e07199f0fb3",
+    "q": "d764a6d195cd9f87a0a070acb159764b3f5994cfebe681223bb2179cd062b643",
+    "subnorm_k": "5c21bade2753661e963592b81de49de3f17adbffdb14215694690db0e5db54d9",
+    "subnorm_q": "e2e10689393a3ca0a44c9df1b07b2b127d8e87035b526479c57e527e25075167",
+    "up": "131ccaae86fdbbdf73d3662b949d01f41242503282519c642ff949c4416da7f7",
+    "v": "81b4a48f8b3743106fa05eb9affc71fc2a838a96a9fbf41fef7ffd8bb07c7681"
+   }
+  }
+ },
+ "7": {
+  "Alpha": {
+   "method": "M-act",
+   "anchor": 22,
+   "group": [
+    22,
+    23
+   ],
+   "weights": "per FFN neuron E|a|*||down col||, per query head and KV group the write energy, per block its share of head energy; uniform where every score of a slot is zero",
+   "uniform_fallback_slots": {
+    "ffn": 0,
+    "query_head": 0,
+    "kv_group": 0
+   },
+   "ffn_weight_of_anchor_mean": 0.4723360854052404,
+   "head_weight_of_anchor_mean": 0.47158214227525586,
+   "block_weights": [
+    0.491017,
+    0.508983
+   ],
+   "digests": {
+    "attn_norm": "8afba934d65bd87521f50849352102f53dc1bc2aa853fb832c02b5830e05fdde",
+    "attn_out": "ff278af4081a22e24e75ca0e277b905ae657b6c7965982b7d8b6c0ca492a0fa8",
+    "ffn_norm": "8afba934d65bd87521f50849352102f53dc1bc2aa853fb832c02b5830e05fdde",
+    "ffn_out": "7a4384f46248a53699da28b14cfe647bb43d32af2e1542c64685214326e765ff",
+    "gate": "9c0e1199e96dd247a5f8e0d8dcebc342f4795f7acc4216722cad69249496a8f7",
+    "k": "fd1ade0ff754d763cc2c36e08f987b50190e9ed8598c07eca4d2d5c375e80550",
+    "q": "9bb4036aaee50042f1b18f8830ba508436043560b4e85efe73089fe9bf859e25",
+    "subnorm_k": "9713cc6b247f0565cbee6558b772373faf3708aae940c740636daf30743e4d4c",
+    "subnorm_q": "5138b8253756c1461ac17570c5f744174e9e98fd2cf4095e0f7b1bc355642903",
+    "up": "9b6d5cbccbcbc295d0b93a64f58b34f387a68a9195191ebc08e4db569730bc04",
+    "v": "7050542e0a97b870fbc91c3f8761936795bca849f280c8c6cf75cdc322d73b29"
+   }
+  },
+  "Delta": {
+   "formula": "theta_22 + sum over [23] of (theta_i - theta_22)",
+   "digests": {
+    "attn_norm": "c4cc2739882b67f29f76abaeb7e4b43688321c5ab2585d3ccfb18379675457eb",
+    "attn_out": "73bfad00cbf18e9c55343f87c6369e03e57f4a20189d6bd17ff2431f7f857d70",
+    "ffn_norm": "bf5bdd1f60c8022d1f60ff19c7eff904dc7fb9dc9efbba56238d4e49cf7b33a5",
+    "ffn_out": "52d82ab9f342ba0e9d7dbaa590ccb8f820845520538e7a99f9998aa05583e73b",
+    "gate": "b9ddad33d9ab01a4be26174368e63c93d25d3b915d35a6e348f45bbbb501ddac",
+    "k": "0f368d132d28cd91005b6cb2cf69f3e85b9b723fcf49a735a9e9e753d59709f8",
+    "q": "95d9ce039c96fe0d7a65051b67369b504e2d1f923bce27a86ef0b441d45923b2",
+    "subnorm_k": "95e88da53c358f639ec61adb708287c6927c69bc918390c567d6c331c8bf2d05",
+    "subnorm_q": "5d19a174fc984b973b06b7f8af0862464edc6046d805cc9c12fca8d43ef416c3",
+    "up": "239d9688e342f2843c7f7d21105edf57d4d2e4904ef6f24374d40282168b1736",
+    "v": "17506e0baf004ff95b04e570d0888a2105ae3110d5aa28108c3ecde99f387dd6"
+   },
+   "single_removed_block": {
+    "equals_teacher_block_bit_for_bit": true,
+    "weight_source": "teacher block 23 (0-based; 24 1-based), original weights"
+   }
+  },
+  "Keep": {
+   "what": "the kept block as the teacher has it",
+   "digests": {
+    "attn_norm": "3363547b368f23b723c83e3bfa573622fe2ca44617d8881356c95a71846d2c0f",
+    "attn_out": "e31e85a1393a695f2cd46843741e7c63e956e59c3b79ab1ac9cde865deb2d468",
+    "ffn_norm": "b0727c5170374d72294bf53b5e7a0df88bc7cff5fd0358bc304b460a2ead0855",
+    "ffn_out": "d31c7aada5b4fd97d11b5a75ce895bbcdae9bb766d250c5b72dfdf84d19d32b3",
+    "gate": "ce8d2b5bf4497eeab566dfe75dfb5b2dd56dfbe207f50de5d230539f6e3bc361",
+    "k": "157d478d4d3df3c7a01bca87f04d923dedfb731cac07ae88496b24a9b22499c0",
+    "q": "b9ce4c847f565bfbc0da41c8b8aba738333fc1f31fdc01ae904b90935530b460",
+    "subnorm_k": "6edf66c6766c6fed85f868fbc5f288a31c57a322addaea3bdb60e1987e9ae885",
+    "subnorm_q": "9c1af7b52df2d6fbbf20b5b994651645ffa00555a359d46ee3010cc353d40a92",
+    "up": "464dc8ac35331989165a61308195f717e63dc872047b649ae969cf29937d4539",
+    "v": "51e1764df35846f50a8cef094d31cb958b3fd68cd3ea54e6c4cc99ac7ecd8558"
+   }
+  }
+ },
+ "8": {
+  "Alpha": {
+   "method": "M-act",
+   "anchor": 25,
+   "group": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "weights": "per FFN neuron E|a|*||down col||, per query head and KV group the write energy, per block its share of head energy; uniform where every score of a slot is zero",
+   "uniform_fallback_slots": {
+    "ffn": 0,
+    "query_head": 0,
+    "kv_group": 0
+   },
+   "ffn_weight_of_anchor_mean": 0.0930187564978135,
+   "head_weight_of_anchor_mean": 0.061040692002126404,
+   "block_weights": [
+    0.068766,
+    0.042514,
+    0.065029,
+    0.125544,
+    0.105548,
+    0.140217,
+    0.141627,
+    0.310755
+   ],
+   "digests": {
+    "attn_norm": "8afba934d65bd87521f50849352102f53dc1bc2aa853fb832c02b5830e05fdde",
+    "attn_out": "ec8cb2aa5fb5aab8681dec825147019adb958d04c8594d44d96bc21a554f5384",
+    "ffn_norm": "8afba934d65bd87521f50849352102f53dc1bc2aa853fb832c02b5830e05fdde",
+    "ffn_out": "488f97cc2d1d9381c6ed8071e6457e62c8aee070207b2e8919d19fc2d6b1da94",
+    "gate": "d88c5a229bb4e3d09a1d37877ff1a1ba0aab23367c7b5a0a56feeeafd32c7857",
+    "k": "5279abe260395625e4ccaf9e86cd22288f3dc37986a041816545a9125266ba63",
+    "q": "25be26cf04bb3dbdc100056d66dd6bc091025a4525867b3232e6fe1618595b2a",
+    "subnorm_k": "a409da8eabb5fa7c1aad431a6d010eaa8afe822d56badda4b415cabd8063cd78",
+    "subnorm_q": "6b75629e9b7bc847baee5ac5336d4ff4029d3675173f1f9405938f8c72b1bd92",
+    "up": "aeeccd3d22fe4df6d5a4383fccc52854eac1c3181946855c278f236e8470a98c",
+    "v": "3fa34b6e23be37af6f59f66415cab9081552f86426dda3783ef3bb0137533459"
+   }
+  },
+  "Delta": {
+   "formula": "theta_25 + sum over [26, 27, 28, 29, 30, 31, 32] of (theta_i - theta_25)",
+   "digests": {
+    "attn_norm": "67b05fa8618da04e2beadeb0d492d81d0a2eef7092d04de4b84972a0feb4705e",
+    "attn_out": "b27ac7910f7d4c52a59c95e013b7ca93b3d01db00d96cbf495ba5ef60e3ab033",
+    "ffn_norm": "d5dd3da6aef06741252311058c9e9f1679394ff4a86a8ac64e9bcdc3a3f58b08",
+    "ffn_out": "5eed41aaa2d393e2b9839d7dadf28a75832b9f7b67c110472162d19e51042ba4",
+    "gate": "3f40179c7236d8af12781ab438289215917eea52f7becf6416052170c0d0b563",
+    "k": "91388c38405650f51d8d2b93010c9030b4187e794baa30aa6ee77250cc4cf531",
+    "q": "f59821c782eccde43ae56fee175a74cf643102310e0e54c51c25d367c0c03656",
+    "subnorm_k": "520befb5320aa8c873240da990948e99c8c2a7f0db44625f7043f1322b5e4848",
+    "subnorm_q": "aab508a11d90c2b1508359c5572f2d37039ec1f3ea505d71ed70200fe4182d39",
+    "up": "0ceee8a3173aa5ae092c5297927d3ba183d267689afc4d88b119cfb39b366fe0",
+    "v": "f87c82fb29429d3598acfe78079bb1fa1c6e738849c888cad3434c7141064c0a"
+   }
+  },
+  "Keep": {
+   "what": "the run skipped; no layer added",
+   "digests": null
+  }
+ },
+ "9": {
+  "Alpha": {
+   "method": "M-act",
+   "anchor": 33,
+   "group": [
+    33,
+    34,
+    35
+   ],
+   "weights": "per FFN neuron E|a|*||down col||, per query head and KV group the write energy, per block its share of head energy; uniform where every score of a slot is zero",
+   "uniform_fallback_slots": {
+    "ffn": 0,
+    "query_head": 0,
+    "kv_group": 0
+   },
+   "ffn_weight_of_anchor_mean": 0.322787564916864,
+   "head_weight_of_anchor_mean": 0.21309000532711675,
+   "block_weights": [
+    0.137696,
+    0.310802,
+    0.551502
+   ],
+   "digests": {
+    "attn_norm": "8afba934d65bd87521f50849352102f53dc1bc2aa853fb832c02b5830e05fdde",
+    "attn_out": "86755ba21991ef3b3df8bfc817c739f7de96bbf2d40e96ccea580125d26a94d2",
+    "ffn_norm": "8afba934d65bd87521f50849352102f53dc1bc2aa853fb832c02b5830e05fdde",
+    "ffn_out": "d265f1318d1ee0427f577cfb5002580bbd2ffc56d0601612ae694ca626dc7af2",
+    "gate": "2b725f2e134d44e158e8a08f23e62a668a51cf4d7339c6a3ae72c0277c0f66f8",
+    "k": "53eeddc25f7cee87693211f7b33d2166ea3b48a56858a7d566ef9aa124225f88",
+    "q": "b817e2ee167256053d36d8042a8379bccf30a27711bab581d61b790a82724122",
+    "subnorm_k": "df8b95996717de83b10859a5c68bbd82f7d94c3e28e43144e805ac6874eaf538",
+    "subnorm_q": "3555193a1e12470b9707a723a78c762876e27aec687a9edd65ed39d44565ff2f",
+    "up": "a55c518a3767a3b5d245c6780a57b8c6183c0a8cb3230a2a7e42a3fab31fa9d4",
+    "v": "a1fafca1ef076712eb298cb8d7ebd8a7420bcdef1fd92cda1f0727081918ece2"
+   }
+  },
+  "Delta": {
+   "formula": "theta_33 + sum over [34, 35] of (theta_i - theta_33)",
+   "digests": {
+    "attn_norm": "b2ae93c40b19be294a7662855be5160066e94e6bee589a1f6daadc143dba8cd3",
+    "attn_out": "c99af5d5888c493d4d6a83a0391111e73a9bcc014f9f71462ae300d317b31a0c",
+    "ffn_norm": "6e7dcf14ebaa68bfa76f1943c314c767f186ed970c51c16eafd69400bf931ad1",
+    "ffn_out": "4e0840c76d7f0f7dbe96fbaeb31f292e2412a5adf739f74adfceba097645dba3",
+    "gate": "336ee971a2925271322ff475bcf431b75d4a4b7fbe3ba1798a3818ba7f1ba7e7",
+    "k": "d987150fd3457b2cb25f890724e4dc530ca944c5c25a402082de3be34d521a64",
+    "q": "5d95982f828c41cbce2171d583d2119cc7823ddc7e4e80be61b31a49e08c751f",
+    "subnorm_k": "3b35748679358f87a893a71488cf7fc568f773f869a629a553f0497bd978008a",
+    "subnorm_q": "1715e2f6086b59a84ee904ff77a4b46cfcc06434bcd00b9f532835baa4eec45c",
+    "up": "a7072426a3aff018c65abff7fa2dcd243ce1e51e8f6dce29f185288aadd989db",
+    "v": "bf9c85e0c6281da0b2fe5e12458780ad0a426f27d444b458efe5aa3f60b24f38"
+   }
+  },
+  "Keep": {
+   "what": "the kept block as the teacher has it",
+   "digests": {
+    "attn_norm": "7aa4e4cf88f7bb6ccdb19174d023216bc3a9cabb724f8f53e13329a0c7b5f330",
+    "attn_out": "6b7320813346e1091dcd2bd4258a124e53b54c7775dcefecd123ad10cce0bc80",
+    "ffn_norm": "3e99db2276fddc774e8b9bb2029007ca76140a11e56beaf2e0d4382e844f3b5b",
+    "ffn_out": "596b4c24a4909e4fd751605739cd6c04897b505036b960e282ffeead40574e9b",
+    "gate": "153acbb489e5b5faaee5588fefb4e08fe2653d393075d8d469ecfbfc88ef0dbe",
+    "k": "b7559a29ec5cd80aa1790b272d057a3c0317ad6a2a088a239f6cf3cc0add967a",
+    "q": "8c666985725ca45b1a97226f6306d56e97338071228bbc04058aabc7c4b01870",
+    "subnorm_k": "14e976601255b542daa2e666e24106cbcf0c48156b917e77b1f9c27e1849f28d",
+    "subnorm_q": "97087aa0cabca561b3883a1763f80be9a9673263114438bc9863a3f424bd2c88",
+    "up": "8c4a65facbb90d6b4ab62c515d970405ba76b642e9b8a31d8c13b5992b8a489f",
+    "v": "a6cfc833de99ebaeb9649c42f6d675e6a7b8eeb853428fc8fae4fe9033a375b7"
+   }
+  }
+ }
+}

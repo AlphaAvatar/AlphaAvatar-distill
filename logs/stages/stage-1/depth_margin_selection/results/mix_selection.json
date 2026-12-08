@@ -1,0 +1,643 @@
+{
+ "schema": "aadistill.stage1.depth_margin_mix.result/v1",
+ "what": "v1.1-mix's selection (Keep / Alpha / Delta per deletion run of R's 36 -> 16 mapping, chosen by R's response preference margin J on its frozen calibration pairs)",
+ "run": "dms_mix_select_20261208_204404 (attempt 2; attempt 1 dms_mix_select_20261208_202744 stopped at its base gate, nothing measured)",
+ "design": {
+  "path": "configs/stages/stage-1/depth_margin_selection/mix_design.json",
+  "sha256": "c77c078858049a413385650acfe2d0642f167ba87134aa8429d0ebac29a03eb6"
+ },
+ "evidence": "logs/stages/stage-1/depth_margin_selection/runs/dms_mix_select_20261208_204404/evidence/",
+ "scope": "J is measured on the 558 frozen preference pairs R's selection used (calibration data for the layer choice), not on eval-set-1 and not after recovery training: an increase is a selection-set result, not a reasoning-capability result",
+ "gates": {
+  "base": {
+   "tensors": 178,
+   "equal_to_teacher_at_mapping": 178,
+   "tied_head": true,
+   "sha256": "a16c81adb7f88059009cd8511940455024d87e47ccc3daae463e4061df8413c5"
+  },
+  "repeatability": {
+   "J_first": 0.09427410996121227,
+   "J_second": 0.09427410996121227,
+   "equal_bit_for_bit": true
+  },
+  "cross_execution_R": [
+   {
+    "name": "J(R): standalone R init (relay) vs bypass on the teacher",
+    "a": 0.09427410996121227,
+    "b": 0.09427410996121227,
+    "abs_diff": 0.0,
+    "tolerance_abs": 5e-05,
+    "within": true
+   },
+   {
+    "name": "J(R): bypass vs depth_margin_selection's recorded J of R",
+    "a": 0.09427410996121227,
+    "b": 0.09427410996121227,
+    "abs_diff": 0.0,
+    "tolerance_abs": 5e-05,
+    "within": true
+   }
+  ],
+  "standalone_R_minus_bypass": {
+   "J": 0.0,
+   "P": 0.0,
+   "Q": 0.0,
+   "A": 0.0
+  },
+  "statistics": {
+   "sequences": 79,
+   "positions": 231242,
+   "seconds": 208.6,
+   "alignment_seconds": 3536.2,
+   "tensors_sha256": "eaf6ee5ef530dd5927921f9287f3f74445c63d82784a0ad770eb2068f8c1e8cb"
+  },
+  "keep_rereads_minus_previous_choice": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "readings_valid": "every formal reading finite, |J - (P - Q)| within 1e-12 x A (completion_problems: {})"
+ },
+ "J_R": {
+  "J": 0.09427410996121227,
+  "P": -10.262582056459701,
+  "Q": -10.356856166420924,
+  "A": 20.61943822288062,
+  "seconds": 35.8
+ },
+ "segments": [
+  {
+   "segment": 0,
+   "kind": "absorbed",
+   "kept_before_1_based": 1,
+   "removed_1_based": [
+    2
+   ],
+   "group_0_based": [
+    0,
+    1
+   ],
+   "J": {
+    "Keep": 0.09427410996121227,
+    "Alpha": 0.0006473090703927459,
+    "Delta": -0.0055672953322284564
+   },
+   "alpha_minus_keep": -0.09362680089081953,
+   "delta_minus_keep": -0.09984140529344072,
+   "P_change_vs_keep": {
+    "Alpha": -2.073795929273521,
+    "Delta": -4.3194189145362465
+   },
+   "Q_change_vs_keep": {
+    "Alpha": -1.9801691283826859,
+    "Delta": -4.219577509242795
+   },
+   "choice": "Keep",
+   "chosen_change": null,
+   "layers_after": 16,
+   "accepted_identity": "0b3cc8fddd4184258c3f0714c91e5b334e8fae5d89df3c0638274e5a39c3e8e7"
+  },
+  {
+   "segment": 1,
+   "kind": "absorbed",
+   "kept_before_1_based": 4,
+   "removed_1_based": [
+    5
+   ],
+   "group_0_based": [
+    3,
+    4
+   ],
+   "J": {
+    "Keep": 0.09427410996121227,
+    "Alpha": 0.0518742035303973,
+    "Delta": 0.07452989138158464
+   },
+   "alpha_minus_keep": -0.04239990643081497,
+   "delta_minus_keep": -0.01974421857962763,
+   "P_change_vs_keep": {
+    "Alpha": -0.30670924845566283,
+    "Delta": -0.477967708944794
+   },
+   "Q_change_vs_keep": {
+    "Alpha": -0.2643093420248359,
+    "Delta": -0.4582234903651585
+   },
+   "choice": "Keep",
+   "chosen_change": null,
+   "layers_after": 16,
+   "accepted_identity": "0b3cc8fddd4184258c3f0714c91e5b334e8fae5d89df3c0638274e5a39c3e8e7"
+  },
+  {
+   "segment": 2,
+   "kind": "absorbed",
+   "kept_before_1_based": 8,
+   "removed_1_based": [
+    9
+   ],
+   "group_0_based": [
+    7,
+    8
+   ],
+   "J": {
+    "Keep": 0.09427410996121227,
+    "Alpha": 0.10824472996808909,
+    "Delta": 0.08082451849767446
+   },
+   "alpha_minus_keep": 0.013970620006876822,
+   "delta_minus_keep": -0.013449591463537816,
+   "P_change_vs_keep": {
+    "Alpha": -0.5809707171664247,
+    "Delta": -0.5435389420992074
+   },
+   "Q_change_vs_keep": {
+    "Alpha": -0.594941337173287,
+    "Delta": -0.530089350635663
+   },
+   "choice": "Alpha",
+   "chosen_change": {
+    "dJ": 0.013970620006876822,
+    "dP": -0.5809707171664247,
+    "dQ": -0.594941337173287
+   },
+   "layers_after": 16,
+   "accepted_identity": "b31cc6bc40b294b5d221d079f7b0c45953b7bad9732bea5bb5b6814406b2a61c"
+  },
+  {
+   "segment": 3,
+   "kind": "absorbed",
+   "kept_before_1_based": 12,
+   "removed_1_based": [
+    13,
+    14
+   ],
+   "group_0_based": [
+    11,
+    12,
+    13
+   ],
+   "J": {
+    "Keep": 0.10824472996808909,
+    "Alpha": 0.02402140660904107,
+    "Delta": -0.0032962065913837747
+   },
+   "alpha_minus_keep": -0.08422332335904803,
+   "delta_minus_keep": -0.11154093655947286,
+   "P_change_vs_keep": {
+    "Alpha": 0.06642469996124767,
+    "Delta": -5.805585025585252
+   },
+   "Q_change_vs_keep": {
+    "Alpha": 0.15064802332029537,
+    "Delta": -5.694044089025784
+   },
+   "choice": "Keep",
+   "chosen_change": null,
+   "layers_after": 16,
+   "accepted_identity": "b31cc6bc40b294b5d221d079f7b0c45953b7bad9732bea5bb5b6814406b2a61c"
+  },
+  {
+   "segment": 4,
+   "kind": "absorbed",
+   "kept_before_1_based": 16,
+   "removed_1_based": [
+    17
+   ],
+   "group_0_based": [
+    15,
+    16
+   ],
+   "J": {
+    "Keep": 0.10824472996808909,
+    "Alpha": 0.04698990266068074,
+    "Delta": 0.03884926441745264
+   },
+   "alpha_minus_keep": -0.061254827307408354,
+   "delta_minus_keep": -0.06939546555063644,
+   "P_change_vs_keep": {
+    "Alpha": 1.4483326729207509,
+    "Delta": 1.317407775437296
+   },
+   "Q_change_vs_keep": {
+    "Alpha": 1.509587500228161,
+    "Delta": 1.3868032409879287
+   },
+   "choice": "Keep",
+   "chosen_change": null,
+   "layers_after": 16,
+   "accepted_identity": "b31cc6bc40b294b5d221d079f7b0c45953b7bad9732bea5bb5b6814406b2a61c"
+  },
+  {
+   "segment": 5,
+   "kind": "absorbed",
+   "kept_before_1_based": 18,
+   "removed_1_based": [
+    19
+   ],
+   "group_0_based": [
+    17,
+    18
+   ],
+   "J": {
+    "Keep": 0.10824472996808909,
+    "Alpha": 0.06674616872943379,
+    "Delta": 0.05407956290748782
+   },
+   "alpha_minus_keep": -0.04149856123865531,
+   "delta_minus_keep": -0.054165167060601274,
+   "P_change_vs_keep": {
+    "Alpha": 1.3714831954307591,
+    "Delta": 1.0636813903031026
+   },
+   "Q_change_vs_keep": {
+    "Alpha": 1.4129817566694083,
+    "Delta": 1.1178465573637002
+   },
+   "choice": "Keep",
+   "chosen_change": null,
+   "layers_after": 16,
+   "accepted_identity": "b31cc6bc40b294b5d221d079f7b0c45953b7bad9732bea5bb5b6814406b2a61c"
+  },
+  {
+   "segment": 6,
+   "kind": "absorbed",
+   "kept_before_1_based": 20,
+   "removed_1_based": [
+    21,
+    22
+   ],
+   "group_0_based": [
+    19,
+    20,
+    21
+   ],
+   "J": {
+    "Keep": 0.10824472996808909,
+    "Alpha": -0.016633086256364678,
+    "Delta": 0.007509107270705778
+   },
+   "alpha_minus_keep": -0.12487781622445376,
+   "delta_minus_keep": -0.10073562269738331,
+   "P_change_vs_keep": {
+    "Alpha": -0.305842132733682,
+    "Delta": -7.4206832521946815
+   },
+   "Q_change_vs_keep": {
+    "Alpha": -0.18096431650923073,
+    "Delta": -7.319947629497303
+   },
+   "choice": "Keep",
+   "chosen_change": null,
+   "layers_after": 16,
+   "accepted_identity": "b31cc6bc40b294b5d221d079f7b0c45953b7bad9732bea5bb5b6814406b2a61c"
+  },
+  {
+   "segment": 7,
+   "kind": "absorbed",
+   "kept_before_1_based": 23,
+   "removed_1_based": [
+    24
+   ],
+   "group_0_based": [
+    22,
+    23
+   ],
+   "J": {
+    "Keep": 0.10824472996808909,
+    "Alpha": 0.03425410897391468,
+    "Delta": 0.03154532804324259
+   },
+   "alpha_minus_keep": -0.07399062099417442,
+   "delta_minus_keep": -0.0766994019248465,
+   "P_change_vs_keep": {
+    "Alpha": -0.4237037825738259,
+    "Delta": 0.21046662889380485
+   },
+   "Q_change_vs_keep": {
+    "Alpha": -0.3497131615796487,
+    "Delta": 0.2871660308186481
+   },
+   "choice": "Keep",
+   "chosen_change": null,
+   "layers_after": 16,
+   "accepted_identity": "b31cc6bc40b294b5d221d079f7b0c45953b7bad9732bea5bb5b6814406b2a61c"
+  },
+  {
+   "segment": 8,
+   "kind": "separate",
+   "kept_before_1_based": 25,
+   "removed_1_based": [
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33
+   ],
+   "group_0_based": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "J": {
+    "Keep": 0.10824472996808909,
+    "Alpha": 0.06880660729757329,
+    "Delta": -0.0017848908401857343
+   },
+   "alpha_minus_keep": -0.0394381226705158,
+   "delta_minus_keep": -0.11002962080827483,
+   "P_change_vs_keep": {
+    "Alpha": 0.21863553566236327,
+    "Delta": -6.113125578574227
+   },
+   "Q_change_vs_keep": {
+    "Alpha": 0.2580736583328882,
+    "Delta": -6.003095957765964
+   },
+   "choice": "Keep",
+   "chosen_change": null,
+   "layers_after": 16,
+   "accepted_identity": "b31cc6bc40b294b5d221d079f7b0c45953b7bad9732bea5bb5b6814406b2a61c"
+  },
+  {
+   "segment": 9,
+   "kind": "absorbed",
+   "kept_before_1_based": 34,
+   "removed_1_based": [
+    35,
+    36
+   ],
+   "group_0_based": [
+    33,
+    34,
+    35
+   ],
+   "J": {
+    "Keep": 0.10824472996808909,
+    "Alpha": -0.0003005023745449049,
+    "Delta": -0.018873734659779193
+   },
+   "alpha_minus_keep": -0.108545232342634,
+   "delta_minus_keep": -0.1271184646278683,
+   "P_change_vs_keep": {
+    "Alpha": 2.7190606796195063,
+    "Delta": -6.769762136026959
+   },
+   "Q_change_vs_keep": {
+    "Alpha": 2.8276059119621397,
+    "Delta": -6.642643671399089
+   },
+   "choice": "Keep",
+   "chosen_change": null,
+   "layers_after": 16,
+   "accepted_identity": "b31cc6bc40b294b5d221d079f7b0c45953b7bad9732bea5bb5b6814406b2a61c"
+  }
+ ],
+ "final": {
+  "choices": {
+   "0": "Keep",
+   "1": "Keep",
+   "2": "Alpha",
+   "3": "Keep",
+   "4": "Keep",
+   "5": "Keep",
+   "6": "Keep",
+   "7": "Keep",
+   "8": "Keep",
+   "9": "Keep"
+  },
+  "n_layers": 16,
+  "num_parameters": 2003851776,
+  "num_parameters_R": 2003851776,
+  "parameters_added": 0,
+  "mapping": [
+   {
+    "student_layer": 0,
+    "slot": 0,
+    "teacher_layers_1_based": [
+     1
+    ],
+    "holds": "teacher block 1 (1-based), unchanged"
+   },
+   {
+    "student_layer": 1,
+    "slot": 2,
+    "teacher_layers_1_based": [
+     3
+    ],
+    "holds": "teacher block 3 (1-based), unchanged"
+   },
+   {
+    "student_layer": 2,
+    "slot": 3,
+    "teacher_layers_1_based": [
+     4
+    ],
+    "holds": "teacher block 4 (1-based), unchanged"
+   },
+   {
+    "student_layer": 3,
+    "slot": 5,
+    "teacher_layers_1_based": [
+     6
+    ],
+    "holds": "teacher block 6 (1-based), unchanged"
+   },
+   {
+    "student_layer": 4,
+    "slot": 6,
+    "teacher_layers_1_based": [
+     7
+    ],
+    "holds": "teacher block 7 (1-based), unchanged"
+   },
+   {
+    "student_layer": 5,
+    "slot": 7,
+    "teacher_layers_1_based": [
+     8,
+     9
+    ],
+    "holds": "Alpha of teacher blocks 8-9 (1-based), anchor 8",
+    "candidate": "Alpha",
+    "segment": 2
+   },
+   {
+    "student_layer": 6,
+    "slot": 9,
+    "teacher_layers_1_based": [
+     10
+    ],
+    "holds": "teacher block 10 (1-based), unchanged"
+   },
+   {
+    "student_layer": 7,
+    "slot": 10,
+    "teacher_layers_1_based": [
+     11
+    ],
+    "holds": "teacher block 11 (1-based), unchanged"
+   },
+   {
+    "student_layer": 8,
+    "slot": 11,
+    "teacher_layers_1_based": [
+     12
+    ],
+    "holds": "teacher block 12 (1-based), unchanged"
+   },
+   {
+    "student_layer": 9,
+    "slot": 14,
+    "teacher_layers_1_based": [
+     15
+    ],
+    "holds": "teacher block 15 (1-based), unchanged"
+   },
+   {
+    "student_layer": 10,
+    "slot": 15,
+    "teacher_layers_1_based": [
+     16
+    ],
+    "holds": "teacher block 16 (1-based), unchanged"
+   },
+   {
+    "student_layer": 11,
+    "slot": 17,
+    "teacher_layers_1_based": [
+     18
+    ],
+    "holds": "teacher block 18 (1-based), unchanged"
+   },
+   {
+    "student_layer": 12,
+    "slot": 19,
+    "teacher_layers_1_based": [
+     20
+    ],
+    "holds": "teacher block 20 (1-based), unchanged"
+   },
+   {
+    "student_layer": 13,
+    "slot": 22,
+    "teacher_layers_1_based": [
+     23
+    ],
+    "holds": "teacher block 23 (1-based), unchanged"
+   },
+   {
+    "student_layer": 14,
+    "slot": 24,
+    "teacher_layers_1_based": [
+     25
+    ],
+    "holds": "teacher block 25 (1-based), unchanged"
+   },
+   {
+    "student_layer": 15,
+    "slot": 33,
+    "teacher_layers_1_based": [
+     34
+    ],
+    "holds": "teacher block 34 (1-based), unchanged"
+   }
+  ],
+  "J_standalone": {
+   "J": 0.10824472996808909,
+   "P": -10.843552773626126,
+   "Q": -10.95179750359421,
+   "A": 21.79535027722034,
+   "seconds": 35.6
+  },
+  "J_increment_over_R": 0.013970620006876822,
+  "increments": {
+   "per_segment": [
+    0.0,
+    0.0,
+    0.013970620006876822,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sum": 0.013970620006876822,
+   "last_chosen_J": 0.10824472996808909,
+   "J_R": 0.09427410996121227,
+   "last_minus_J_R": 0.013970620006876822,
+   "sum_minus_(last_minus_J_R)": 0.0,
+   "keep_rereads_minus_previous_choice": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "cross_execution": [
+   {
+    "name": "J(v1.1-mix): standalone (saved, reloaded) vs the last accepted candidate's bypass J",
+    "a": 0.10824472996808909,
+    "b": 0.10824472996808909,
+    "abs_diff": 0.0,
+    "tolerance_abs": 5e-05,
+    "within": true
+   },
+   {
+    "name": "J(v1.1-mix): standalone vs J(R) + the sum of the chosen increments",
+    "a": 0.10824472996808909,
+    "b": 0.10824472996808909,
+    "abs_diff": 0.0,
+    "tolerance_abs": 5e-05,
+    "within": true
+   }
+  ],
+  "separate_segment_26_33": {
+   "segment": 8,
+   "choice": "Keep",
+   "increment": 0.0,
+   "layers": 16,
+   "J": {
+    "Keep": 0.10824472996808909,
+    "Alpha": 0.06880660729757329,
+    "Delta": -0.0017848908401857343
+   },
+   "note": "Keep chosen: no 17th layer; Alpha -0.039438 and Delta -0.110030 against Keep"
+  },
+  "files_sha256": {
+   "model.safetensors": "71a5930d2c5187f311c1bc83768406c8a5eed26f40132983ff2db3b03664db35",
+   "config.json": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db"
+  },
+  "artifact_digest": "c9912f82c16b27b5e27a2562fa3413a2beed057643be4c6edb8606708fc0c7dd",
+  "config_sha256": "b3e937c9b2dce9d25e61024288a68db98999be88daca3a6b602d7fc9e3157603",
+  "relay": {
+   "prefix": "durable/stage1_depth_margin_selection/depth_margin_mix/init/c9912f82c16b27b5",
+   "verified_on_pod": true,
+   "handoff_verified": true,
+   "verified_from_dev_box": "2026-12-08: model.safetensors LFS sha256 71a5930d... and config.json downloaded and re-hashed 58e415c0... (both equal to the record)"
+  }
+ },
+ "teacher_full_J": 0.11736454436384433,
+ "teacher_full_J_source": "R's search, round 0 J_current (journal_real.json): the teacher with nothing bypassed, same pairs and scorer",
+ "authorizes": "nothing"
+}

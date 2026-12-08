@@ -641,10 +641,14 @@ def main(argv=None) -> int:
             got = restore(Path(a.resume), out)
             status.mark(f"RESUMED_{len(got)}")
         rec = run(out, work, a.device, status, a.run_id)
+        #: the session wrapper's terminal contract (`depth_merge.session`): ALL_DONE on success, else RUN_FAILED --
+        #: without one it appends RUN_FAILED itself (attempt 2, dms_mix_select_20261208_204404, COMPLETE but marked so)
+        status.mark("ALL_DONE" if rec.get("status") == "COMPLETE" else "RUN_FAILED")
         return 0 if rec.get("status") == "COMPLETE" else 1
     except Exception as e:                                           # noqa: BLE001
         write_json(out / M.ARM / "error.json", {"error": repr(e), "traceback": traceback.format_exc(), "utc": utc()})
         status.mark("DRIVER_FAILED")
+        status.mark("RUN_FAILED")
         raise
 
 

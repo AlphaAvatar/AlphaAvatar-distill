@@ -1,0 +1,86 @@
+{
+ "what": "bytes kept out of git (P16): the statistics file and the 19 pair alignments, as secured from the pod",
+ "where": "artifacts/stages/stage-1/depth_margin_selection/mix/dms_mix_select_20261208_204404",
+ "files": {
+  "alignments/0-1.json": {
+   "sha256": "41aefc1397e287555233e9258704d639eb40be973ba87101b40560c1837dc819",
+   "bytes": 77919
+  },
+  "alignments/11-12.json": {
+   "sha256": "c7aa37760318ed3b420fd5720c14f453f5c74c25393570cfe1707fd84994eb8b",
+   "bytes": 77920
+  },
+  "alignments/11-13.json": {
+   "sha256": "67e015ef64219d25b7ed420f99804097acd245986c2ac8c6850361245c59c503",
+   "bytes": 77918
+  },
+  "alignments/15-16.json": {
+   "sha256": "a2a5f245638790b0e77fa52e207279ba27034e1d0382f9ff2d658f4acac2ea76",
+   "bytes": 77919
+  },
+  "alignments/17-18.json": {
+   "sha256": "3236e4362ccedeb1c4229e86986c4509de06cb4b67f55118290e59888b11550a",
+   "bytes": 77920
+  },
+  "alignments/19-20.json": {
+   "sha256": "c20c34fd02abbe7c91fa7123a2de972401ae878d2dd9e4edc250cc4f31322858",
+   "bytes": 77917
+  },
+  "alignments/19-21.json": {
+   "sha256": "d815f852482e99da819742595d8c37548e777edf31253cc97a1c1342df922337",
+   "bytes": 77918
+  },
+  "alignments/22-23.json": {
+   "sha256": "21257772bf2e124d370e0dafe9fea0ccdbb52ba739d934f7e2b2fa22e13afef6",
+   "bytes": 77920
+  },
+  "alignments/25-26.json": {
+   "sha256": "ad4eb1a56d110fcfafc39d264aa9bc4ac3ffa2699d3632c2d6a846a4e89f63e2",
+   "bytes": 77920
+  },
+  "alignments/25-27.json": {
+   "sha256": "bebb2e51c02d83074449f92139e2b85c1789e087869cddd3374122c34cf8524d",
+   "bytes": 77922
+  },
+  "alignments/25-28.json": {
+   "sha256": "81525aabf12000f927d8e12ca8f848b1939fe55ff9431451f0cdd2e4ecc482b3",
+   "bytes": 77926
+  },
+  "alignments/25-29.json": {
+   "sha256": "e9fc6783dd7d66409e04dc55665299371c7a33f14fd5b26b299b1204f3e0d250",
+   "bytes": 77922
+  },
+  "alignments/25-30.json": {
+   "sha256": "8d7d20d624647e48ecacee932563609f5d679a6ac088513990dc8e130b76318f",
+   "bytes": 77923
+  },
+  "alignments/25-31.json": {
+   "sha256": "b33de2c60fe3430922606d0972aa29d34efc4955e6e83a9ee4fabf041436479f",
+   "bytes": 77920
+  },
+  "alignments/25-32.json": {
+   "sha256": "5db3e67e6d5dce4b6f3f97b87f0443b57a0a81f1c00025bb1a0aa4be709524c8",
+   "bytes": 77920
+  },
+  "alignments/3-4.json": {
+   "sha256": "27f19a54f255b4de2c29cbbbae9925abb2a763112e0ce90e0c000164ee525330",
+   "bytes": 77919
+  },
+  "alignments/33-34.json": {
+   "sha256": "785703c00ca2bdb27aae7d2f8ea14ef68fd72c202ce39f7addd4d3f443ab6620",
+   "bytes": 77919
+  },
+  "alignments/33-35.json": {
+   "sha256": "c2fee364e513c9777b15b7f02d88a16f9f99a0a09423851509647012c2002140",
+   "bytes": 77920
+  },
+  "alignments/7-8.json": {
+   "sha256": "7817acd196b6a8e1e0ab41a38e1bbf0aa1f9546fa3f4581f1868b4dd3e0b4efc",
+   "bytes": 77923
+  },
+  "merge_statistics.safetensors": {
+   "sha256": "eaf6ee5ef530dd5927921f9287f3f74445c63d82784a0ad770eb2068f8c1e8cb",
+   "bytes": 3758760
+  }
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "segment": 9,
+ "kind": "absorbed",
+ "group": [
+  33,
+  34,
+  35
+ ],
+ "kept_before_1_based": 34,
+ "removed_1_based": [
+  35,
+  36
+ ],
+ "J": {
+  "Keep": 0.10824472996808909,
+  "Alpha": -0.0003005023745449049,
+  "Delta": -0.018873734659779193
+ },
+ "P": {
+  "Keep": -10.843552773626126,
+  "Alpha": -8.12449209400662,
+  "Delta": -17.613314909653084
+ },
+ "Q": {
+  "Keep": -10.95179750359421,
+  "Alpha": -8.124191591632071,
+  "Delta": -17.5944411749933
+ },
+ "A": {
+  "Keep": 21.79535027722034,
+  "Alpha": 16.24868368563869,
+  "Delta": 35.20775608464639
+ },
+ "seconds": {
+  "Keep": 35.9,
+  "Alpha": 36.1,
+  "Delta": 36.0
+ },
+ "alpha_minus_keep": -0.108545232342634,
+ "delta_minus_keep": -0.1271184646278683,
+ "choice": "Keep",
+ "tolerance": 0.0,
+ "chosen_change": null,
+ "layers_after": 16,
+ "accepted_identity": "b31cc6bc40b294b5d221d079f7b0c45953b7bad9732bea5bb5b6814406b2a61c",
+ "utc": "2026-12-08T22:28:01Z"
+}
