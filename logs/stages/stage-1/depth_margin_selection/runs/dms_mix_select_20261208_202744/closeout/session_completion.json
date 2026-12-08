@@ -1,0 +1,14 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "dms_mix_select_20261208_202744",
+ "kind": "dms_mix_select",
+ "arm": null,
+ "scr": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/dms_mix_select_20261208_202744",
+ "build_arm": "depth_margin_mix",
+ "report": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/dms_mix_select_20261208_202744/store/out/report.json",
+ "status": "INCOMPLETE",
+ "unfinished": {
+  "selection_record": "absent"
+ },
+ "checked_utc": "2026-12-08T20:42:43Z"
+}

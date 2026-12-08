@@ -145,22 +145,27 @@ def fetch_r_init(ini: dict, work: Path) -> Path:
 
 
 def base_gate(adapter, teacher, r_dir: Path, kept: list[int], seed: int) -> dict:
-    """Every tensor of R's init equal to the teacher's at R's mapping (`keep_blocks` over R's kept blocks)."""
+    """Every tensor of R's init equal to the teacher's at R's mapping (`keep_blocks` over R's kept blocks), under the
+    names R's file holds: `inits.build` saves the INNER model (``getattr(child, "model", child)``), so its keys carry
+    no ``model.`` prefix and no ``lm_head`` (the head is tied to the embedding, checked here)."""
     import torch
     from safetensors.torch import load_file
     from aadistill.initialization.planning.frozen_mapping import keep_blocks
     got = load_file(str(r_dir / "model.safetensors"))
     child = keep_blocks(adapter, teacher, kept, seed=seed)
-    want = {k: v.detach().cpu() for k, v in child.state_dict().items()}
     tied = bool(getattr(child.config, "tie_word_embeddings", False))
-    names = [n for n in want if not (tied and n == "lm_head.weight")]
+    want = {k: v.detach().cpu() for k, v in getattr(child, "model", child).state_dict().items()}
+    names = sorted(want)
     diff = [n for n in names if n not in got or not torch.equal(got[n], want[n])]
     extra = sorted(set(got) - set(names))
     del child
+    if not tied:
+        raise M.MixError("the teacher's head is not tied: R's file (the inner model) would not hold it")
     if diff or extra:
         raise M.MixError(f"R's init is not the teacher at R's mapping: {diff[:6]} / extra {extra[:6]}")
-    return {"tensors": len(names), "equal_to_teacher_at_mapping": len(names), "sha256": sha256_file(r_dir /
-                                                                                                    "model.safetensors")}
+    return {"tensors": len(names), "equal_to_teacher_at_mapping": len(names), "tied_head": tied,
+            "names": "the inner model's (inits.build saves getattr(child, 'model', child))",
+            "sha256": sha256_file(r_dir / "model.safetensors")}
 
 
 def load_standalone(adapter, path: Path, device: str):

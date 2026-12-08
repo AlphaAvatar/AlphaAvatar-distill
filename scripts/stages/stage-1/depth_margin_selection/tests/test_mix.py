@@ -295,6 +295,36 @@ def test_the_completion_check_derives_every_verdict_again(run, tmp_path, monkeyp
     assert "init" in MD.completion_problems(out)
 
 
+def test_the_base_gate_and_the_standalone_load_read_the_file_inits_build_writes(tmp_path):
+    """Attempt 1 (dms_mix_select_20261208_202744) stopped at the base gate: R's file holds the INNER model's names
+    (`inits.build`), the gate compared the causal LM's. The real writer here, then the gate and the standalone load."""
+    from safetensors.torch import load_file, save_file
+    from stages.depth_margin_selection import inits as I
+    teacher = _teacher().to(torch.bfloat16)
+    r = tmp_path / "r"
+    I.build(ADAPTER, teacher, KEPT, r, seed=0)
+    assert not any(k.startswith("model.") or k.startswith("lm_head") for k in load_file(str(r / "model.safetensors")))
+    got = MD.base_gate(ADAPTER, teacher, r, KEPT, 0)
+    assert got["tensors"] == got["equal_to_teacher_at_mapping"] > 0 and got["tied_head"] is True
+    #: one changed tensor, or the other mapping, is refused
+    w = load_file(str(r / "model.safetensors"))
+    w["layers.3.mlp.down_proj.weight"] = w["layers.3.mlp.down_proj.weight"] + 1
+    bad = tmp_path / "bad"
+    bad.mkdir()
+    (bad / "config.json").write_text((r / "config.json").read_text())
+    save_file(w, str(bad / "model.safetensors"))
+    with pytest.raises(M.MixError, match="not the teacher"):
+        MD.base_gate(ADAPTER, teacher, bad, KEPT, 0)
+    with pytest.raises(M.MixError, match="not the teacher"):
+        MD.base_gate(ADAPTER, teacher, r, [k + 1 if k == 33 else k for k in KEPT], 0)
+    #: the standalone load of that file is the teacher at R's mapping, with the tied head
+    m = MD.load_standalone(ADAPTER, r, "cpu")
+    child = keep_blocks(ADAPTER, teacher, KEPT, seed=0)
+    sd, want = m.state_dict(), child.state_dict()
+    assert set(sd) == set(want) and all(torch.equal(sd[k], want[k]) for k in want)
+    assert torch.equal(m.lm_head.weight, m.model.embed_tokens.weight)
+
+
 # ---- the consistency bounds (registered 2026-12-08): refusals -----------------------------------------------------
 
 def test_the_bounds_are_registered_and_stay_out_of_the_rule():
