@@ -48,10 +48,10 @@
  "note": "A tombstone is the precondition for deletion. Every entry carries the hash, the reason, whether reconstruction is possible, the recipe and its cost, and where the frozen results live. A scientific conclusion must never depend on a file still happening to exist at some path.",
  "totals": {
   "_owner": "the active-tombstone accounting. Derive counts and bytes from here, not by summing the list and hoping the caller remembered to skip withdrawals.",
-  "tombstones_total": 186,
-  "active": 183,
-  "active_retired_bytes": 857906543900,
-  "active_retired_human": "798.988 GiB",
+  "tombstones_total": 193,
+  "active": 190,
+  "active_retired_bytes": 898387445764,
+  "active_retired_human": "836.689 GiB",
   "withdrawn": 3,
   "withdrawn_ids": [
    "devbox_20261201_sob1_depth_only_init_copy",
@@ -13349,6 +13349,491 @@
      "oid_left": [],
      "path_in_head": false
     }
+   }
+  },
+  {
+   "canonical_id": "relay_20261208_drs_depth_residual_init",
+   "historical_paths": [
+    "durable/stage1_depth_residual_selection/depth_residual/init/04f3889592f677b8/init/model.safetensors"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_depth_residual_selection/depth_residual/init/04f3889592f677b8/init/model.safetensors",
+   "retention_tier": "TIER_4_DISPOSABLE",
+   "experiment": "depth_residual_selection",
+   "seed": null,
+   "scientific_role": "depth_residual_selection's local-residual arm (depth_residual): the untrained 16-layer init 52e2a262... (bf16, artifact 04f3889592f677b8)",
+   "weights_sha256": "52e2a26226df4638ec872de36f87ec69b4068fd67adac8e6cce724f85ae39f77",
+   "config_sha256": null,
+   "architecture": null,
+   "size_bytes": 4007722928,
+   "size_human": "3.73 GiB",
+   "n_files": 1,
+   "members": [
+    {
+     "path": "durable/stage1_depth_residual_selection/depth_residual/init/04f3889592f677b8/init/model.safetensors",
+     "size_bytes": 4007722928,
+     "sha256": "52e2a26226df4638ec872de36f87ec69b4068fd67adac8e6cce724f85ae39f77"
+    }
+   ],
+   "references_at_deletion": [
+    "README.md",
+    "configs/index.json",
+    "configs/shared/baselines/initialization_forward_baseline_v1.json",
+    "configs/shared/baselines/initialization_forward_baseline_v2.json",
+    "configs/shared/baselines/initialization_forward_baseline_v3.json",
+    "configs/shared/baselines/selection.json",
+    "configs/shared/initialization/stream_weighting.json",
+    "configs/shared/pod/device_canary_artifacts.json",
+    "configs/shared/pod/micro_preflight/authorization.json",
+    "configs/shared/pod/preflight/harness.json",
+    "configs/shared/pod/preflight/preflight_artifacts.json",
+    "configs/shared/pod/preflight/preflight_artifacts_failed.json",
+    "configs/shared/validation/cuda_engineering.json",
+    "configs/shared/validation/cuda_engineering_deployment.json",
+    "configs/stages/stage-0/calibration_volume/battery_session.json",
+    "configs/stages/stage-0/calibration_volume/mixed_design.json"
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "reason_physical_weights_deleted": "depth_residual_selection COMPLETE 2026-12-06 and closed: selected (drs_select_20261205_122840), trained (drs_train_20261205_131358), both eval-set-1 modes evaluated and reported (REPORT.md); its evidence re-read 2026-12-08 reproduces the committed comparisons; no plan, grant or design stages these bytes; retired on the maintainer's 2026-12-08 cleanup decision (R is the depth baseline)",
+   "canonical_surviving_evidence": "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
+   "relay_hash_verified": true,
+   "reconstruction_recipe": "rebuild from the root teacher's blocks the committed search kept (logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json :: checkpoint.kept; depth_residual_selection/driver.py init build)",
+   "reconstruction_kind": "rebuild",
+   "byte_identical_reconstruction": "not_verified",
+   "byte_identical_evidence": null,
+   "same_hash_copies": [],
+   "deterministic_reconstruction_possible": false,
+   "expected_reconstruction_cost": "one L40S session for the teacher load and the init build (under $1)",
+   "frozen_results_location": "logs/stages/stage-1/depth_residual_selection/results/comparisons_seed20260726.json",
+   "maintainer_decision": "logs/maintenance/decisions.md, 2026-12-08 (UTC) — Checkpoint cleanup after the Stage 1 depth baseline decision (maintainer decision): 「本轮明确授权清理已经结项、有完整结果且没有后续使用方的 checkpoint，包括符合这些条件的初始化权重和 final。请执行清理，不要只返回候选清单。」; 局部残差组、末端残差组：「若完整结果和评测证据已封存，且没有登记的后续任务实际需要权重，可直接退役，包括唯一权重副本。此前‘留待我决定’的保留要求，按本条决定处理。」",
+   "deleted_utc": "2026-12-08T08:53:47+00:00",
+   "tombstone_written_utc": "2026-12-08T08:53:31+00:00",
+   "deletion": {
+    "status": "DELETED",
+    "relay_commit": "c15e433eb5c2c7c89a1e9796a560cc15f6cfc835",
+    "method": "CommitOperationDelete of the path, then permanently_delete_lfs_files(rewrite_history=True) on the one LFS object with this oid",
+    "lfs_bytes_before": 55694569345,
+    "lfs_bytes_after": 51686846417,
+    "freed_bytes": 4007722928,
+    "verified": {
+     "oid_left": [],
+     "path_in_head": false
+    }
+   }
+  },
+  {
+   "canonical_id": "relay_20261208_drs_depth_residual_s20260726_final",
+   "historical_paths": [
+    "durable/stage1_depth_residual_selection/depth_residual/depth_residual-s20260726/final/e57977624dc002f6/model.safetensors"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_depth_residual_selection/depth_residual/depth_residual-s20260726/final/e57977624dc002f6/model.safetensors",
+   "retention_tier": "TIER_4_DISPOSABLE",
+   "experiment": "depth_residual_selection",
+   "seed": null,
+   "scientific_role": "depth_residual_selection's local-residual arm, seed 20260726: the trained final e57977624dc002f6 (fp32)",
+   "weights_sha256": "e57977624dc002f6f82ab93bb46aa85ae4b768d98a15a4c40442d970a1d551e9",
+   "config_sha256": null,
+   "architecture": null,
+   "size_bytes": 8015427400,
+   "size_human": "7.46 GiB",
+   "n_files": 1,
+   "members": [
+    {
+     "path": "durable/stage1_depth_residual_selection/depth_residual/depth_residual-s20260726/final/e57977624dc002f6/model.safetensors",
+     "size_bytes": 8015427400,
+     "sha256": "e57977624dc002f6f82ab93bb46aa85ae4b768d98a15a4c40442d970a1d551e9"
+    }
+   ],
+   "references_at_deletion": [
+    "configs/stages/stage-1/depth_end_residual_selection/design.json",
+    "docs/stages/stage-1/depth_residual_selection/REPORT.md",
+    "logs/maintenance/inventories/checkpoint_registry.json",
+    "logs/stages/stage-1/depth_end_residual_selection/plans/storage_plan.json",
+    "logs/stages/stage-1/depth_end_residual_selection/results/comparisons_seed20260726.json",
+    "logs/stages/stage-1/depth_margin_selection/storage/seed2_storage_plan.json",
+    "logs/stages/stage-1/depth_residual_selection/runs/drs_train_20261205_131358/closeout/session_completion.json",
+    "logs/stages/stage-1/depth_residual_selection/runs/drs_train_20261205_131358/evidence/depth_residual-s20260726/evaluation_non_thinking/completion.json",
+    "logs/stages/stage-1/depth_residual_selection/runs/drs_train_20261205_131358/evidence/depth_residual-s20260726/evaluation_non_thinking/packages.json",
+    "logs/stages/stage-1/depth_residual_selection/runs/drs_train_20261205_131358/evidence/depth_residual-s20260726/evaluation_thinking/completion.json",
+    "logs/stages/stage-1/depth_residual_selection/runs/drs_train_20261205_131358/evidence/depth_residual-s20260726/evaluation_thinking/packages.json",
+    "logs/stages/stage-1/depth_residual_selection/runs/drs_train_20261205_131358/evidence/depth_residual-s20260726/final.json",
+    "logs/stages/stage-1/depth_residual_selection/runs/drs_train_20261205_131358/evidence/report.json",
+    "logs/stages/stage-1/depth_residual_selection/runs/drs_train_20261205_131358/evidence/units.json",
+    "logs/stages/stage-1/depth_residual_selection/storage/finals_depth_residual.json",
+    "scripts/stages/stage-1/depth_end_residual_selection/storage_plan.py"
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "reason_physical_weights_deleted": "depth_residual_selection COMPLETE 2026-12-06 and closed; both eval-set-1 modes evaluated and reported (REPORT.md); its sealed sets re-read 2026-12-08 reproduce the committed comparisons (DERS condition E); no plan, grant or design stages these bytes; retired on the maintainer's 2026-12-08 cleanup decision (R is the depth baseline)",
+   "canonical_surviving_evidence": "logs/stages/stage-1/depth_residual_selection/runs/drs_train_20261205_131358/evidence/depth_residual-s20260726/final.json",
+   "relay_hash_verified": true,
+   "reconstruction_recipe": "retrain the unit (logs/stages/stage-1/depth_residual_selection/plans/training_plan_depth_residual.json, seed 20260726, from its init)",
+   "reconstruction_kind": "retrain",
+   "byte_identical_reconstruction": "not_expected",
+   "byte_identical_evidence": null,
+   "same_hash_copies": [],
+   "deterministic_reconstruction_possible": false,
+   "expected_reconstruction_cost": "one paid L40S training session (about $16), after the init's rebuild",
+   "frozen_results_location": "logs/stages/stage-1/depth_residual_selection/results/comparisons_seed20260726.json",
+   "maintainer_decision": "logs/maintenance/decisions.md, 2026-12-08 (UTC) — Checkpoint cleanup after the Stage 1 depth baseline decision (maintainer decision): 「本轮明确授权清理已经结项、有完整结果且没有后续使用方的 checkpoint，包括符合这些条件的初始化权重和 final。请执行清理，不要只返回候选清单。」; 局部残差组、末端残差组：「若完整结果和评测证据已封存，且没有登记的后续任务实际需要权重，可直接退役，包括唯一权重副本。此前‘留待我决定’的保留要求，按本条决定处理。」",
+   "deleted_utc": "2026-12-08T08:54:03+00:00",
+   "tombstone_written_utc": "2026-12-08T08:53:48+00:00",
+   "deletion": {
+    "status": "DELETED",
+    "relay_commit": "82651935c7fdb457ba2911a53ccafd8dc5183bfb",
+    "method": "CommitOperationDelete of the path, then permanently_delete_lfs_files(rewrite_history=True) on the one LFS object with this oid",
+    "lfs_bytes_before": 51686846417,
+    "lfs_bytes_after": 43671419017,
+    "freed_bytes": 8015427400,
+    "verified": {
+     "oid_left": [],
+     "path_in_head": false
+    }
+   }
+  },
+  {
+   "canonical_id": "relay_20261208_ders_depth_end_residual_init",
+   "historical_paths": [
+    "durable/stage1_depth_end_residual_selection/depth_end_residual/init/453fae3ae535ec32/init/model.safetensors"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_depth_end_residual_selection/depth_end_residual/init/453fae3ae535ec32/init/model.safetensors",
+   "retention_tier": "TIER_4_DISPOSABLE",
+   "experiment": "depth_end_residual_selection",
+   "seed": null,
+   "scientific_role": "depth_end_residual_selection's end-residual arm (depth_end_residual): the untrained 16-layer init 51fe0f17... (bf16, artifact 453fae3ae535ec32)",
+   "weights_sha256": "51fe0f1758b2cb4f1f3081c6aa952e4a798a8dfb923de87a32a4cb31e2cdfb20",
+   "config_sha256": null,
+   "architecture": null,
+   "size_bytes": 4007722928,
+   "size_human": "3.73 GiB",
+   "n_files": 1,
+   "members": [
+    {
+     "path": "durable/stage1_depth_end_residual_selection/depth_end_residual/init/453fae3ae535ec32/init/model.safetensors",
+     "size_bytes": 4007722928,
+     "sha256": "51fe0f1758b2cb4f1f3081c6aa952e4a798a8dfb923de87a32a4cb31e2cdfb20"
+    }
+   ],
+   "references_at_deletion": [
+    "README.md",
+    "configs/index.json",
+    "configs/shared/baselines/initialization_forward_baseline_v1.json",
+    "configs/shared/baselines/initialization_forward_baseline_v2.json",
+    "configs/shared/baselines/initialization_forward_baseline_v3.json",
+    "configs/shared/baselines/selection.json",
+    "configs/shared/initialization/stream_weighting.json",
+    "configs/shared/pod/device_canary_artifacts.json",
+    "configs/shared/pod/micro_preflight/authorization.json",
+    "configs/shared/pod/preflight/harness.json",
+    "configs/shared/pod/preflight/preflight_artifacts.json",
+    "configs/shared/pod/preflight/preflight_artifacts_failed.json",
+    "configs/shared/validation/cuda_engineering.json",
+    "configs/shared/validation/cuda_engineering_deployment.json",
+    "configs/stages/stage-0/calibration_volume/battery_session.json",
+    "configs/stages/stage-0/calibration_volume/mixed_design.json"
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "reason_physical_weights_deleted": "depth_end_residual_selection COMPLETE 2026-12-07 and closed: selected (ders_select_20261206_120129), trained (ders_train_20261206_151957), both eval-set-1 modes evaluated and reported (REPORT.md); its evidence re-read 2026-12-08 reproduces the committed comparisons; no plan, grant or design stages these bytes; retired on the maintainer's 2026-12-08 cleanup decision (R is the depth baseline)",
+   "canonical_surviving_evidence": "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
+   "relay_hash_verified": true,
+   "reconstruction_recipe": "rebuild from the root teacher's blocks the committed search kept (logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json :: checkpoint.kept; depth_end_residual_selection/driver.py init build)",
+   "reconstruction_kind": "rebuild",
+   "byte_identical_reconstruction": "not_verified",
+   "byte_identical_evidence": null,
+   "same_hash_copies": [],
+   "deterministic_reconstruction_possible": false,
+   "expected_reconstruction_cost": "one L40S session for the teacher load and the init build (under $1)",
+   "frozen_results_location": "logs/stages/stage-1/depth_end_residual_selection/results/comparisons_seed20260726.json",
+   "maintainer_decision": "logs/maintenance/decisions.md, 2026-12-08 (UTC) — Checkpoint cleanup after the Stage 1 depth baseline decision (maintainer decision): 「本轮明确授权清理已经结项、有完整结果且没有后续使用方的 checkpoint，包括符合这些条件的初始化权重和 final。请执行清理，不要只返回候选清单。」; 局部残差组、末端残差组：「若完整结果和评测证据已封存，且没有登记的后续任务实际需要权重，可直接退役，包括唯一权重副本。此前‘留待我决定’的保留要求，按本条决定处理。」",
+   "deleted_utc": "2026-12-08T08:54:21+00:00",
+   "tombstone_written_utc": "2026-12-08T08:54:05+00:00",
+   "deletion": {
+    "status": "DELETED",
+    "relay_commit": "704702e86383db1148a752949c04eeeefb1c511f",
+    "method": "CommitOperationDelete of the path, then permanently_delete_lfs_files(rewrite_history=True) on the one LFS object with this oid",
+    "lfs_bytes_before": 43671419017,
+    "lfs_bytes_after": 39663696089,
+    "freed_bytes": 4007722928,
+    "verified": {
+     "oid_left": [],
+     "path_in_head": false
+    }
+   }
+  },
+  {
+   "canonical_id": "relay_20261208_ders_depth_end_residual_s20260726_final",
+   "historical_paths": [
+    "durable/stage1_depth_end_residual_selection/depth_end_residual/depth_end_residual-s20260726/final/2c207a3a7390b779/model.safetensors"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_depth_end_residual_selection/depth_end_residual/depth_end_residual-s20260726/final/2c207a3a7390b779/model.safetensors",
+   "retention_tier": "TIER_4_DISPOSABLE",
+   "experiment": "depth_end_residual_selection",
+   "seed": null,
+   "scientific_role": "depth_end_residual_selection's end-residual arm, seed 20260726: the trained final 2c207a3a7390b779 (fp32)",
+   "weights_sha256": "2c207a3a7390b779bfd5ffe2b548025700990c3815fcab46791f6b98672a5d2c",
+   "config_sha256": null,
+   "architecture": null,
+   "size_bytes": 8015427400,
+   "size_human": "7.46 GiB",
+   "n_files": 1,
+   "members": [
+    {
+     "path": "durable/stage1_depth_end_residual_selection/depth_end_residual/depth_end_residual-s20260726/final/2c207a3a7390b779/model.safetensors",
+     "size_bytes": 8015427400,
+     "sha256": "2c207a3a7390b779bfd5ffe2b548025700990c3815fcab46791f6b98672a5d2c"
+    }
+   ],
+   "references_at_deletion": [
+    "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
+    "logs/maintenance/inventories/checkpoint_registry.json",
+    "logs/stages/stage-1/depth_end_residual_selection/results/comparisons_seed20260726.json",
+    "logs/stages/stage-1/depth_end_residual_selection/runs/ders_train_20261206_151957/closeout/session_completion.json",
+    "logs/stages/stage-1/depth_end_residual_selection/runs/ders_train_20261206_151957/evidence/depth_end_residual-s20260726/evaluation_non_thinking/completion.json",
+    "logs/stages/stage-1/depth_end_residual_selection/runs/ders_train_20261206_151957/evidence/depth_end_residual-s20260726/evaluation_non_thinking/packages.json",
+    "logs/stages/stage-1/depth_end_residual_selection/runs/ders_train_20261206_151957/evidence/depth_end_residual-s20260726/evaluation_thinking/completion.json",
+    "logs/stages/stage-1/depth_end_residual_selection/runs/ders_train_20261206_151957/evidence/depth_end_residual-s20260726/evaluation_thinking/packages.json",
+    "logs/stages/stage-1/depth_end_residual_selection/runs/ders_train_20261206_151957/evidence/depth_end_residual-s20260726/final.json",
+    "logs/stages/stage-1/depth_end_residual_selection/runs/ders_train_20261206_151957/evidence/report.json",
+    "logs/stages/stage-1/depth_end_residual_selection/runs/ders_train_20261206_151957/evidence/units.json",
+    "logs/stages/stage-1/depth_end_residual_selection/storage/finals_depth_end_residual.json",
+    "logs/stages/stage-1/depth_margin_selection/storage/seed2_storage_plan.json"
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "reason_physical_weights_deleted": "depth_end_residual_selection COMPLETE 2026-12-07 and closed; both eval-set-1 modes evaluated and reported (REPORT.md); its sealed sets re-read 2026-12-08 reproduce the committed comparisons (condition F); no plan, grant or design stages these bytes; retired on the maintainer's 2026-12-08 cleanup decision (R is the depth baseline)",
+   "canonical_surviving_evidence": "logs/stages/stage-1/depth_end_residual_selection/runs/ders_train_20261206_151957/evidence/depth_end_residual-s20260726/final.json",
+   "relay_hash_verified": true,
+   "reconstruction_recipe": "retrain the unit (logs/stages/stage-1/depth_end_residual_selection/plans/training_plan_depth_end_residual.json, seed 20260726, from its init)",
+   "reconstruction_kind": "retrain",
+   "byte_identical_reconstruction": "not_expected",
+   "byte_identical_evidence": null,
+   "same_hash_copies": [],
+   "deterministic_reconstruction_possible": false,
+   "expected_reconstruction_cost": "one paid L40S training session (about $17), after the init's rebuild",
+   "frozen_results_location": "logs/stages/stage-1/depth_end_residual_selection/results/comparisons_seed20260726.json",
+   "maintainer_decision": "logs/maintenance/decisions.md, 2026-12-08 (UTC) — Checkpoint cleanup after the Stage 1 depth baseline decision (maintainer decision): 「本轮明确授权清理已经结项、有完整结果且没有后续使用方的 checkpoint，包括符合这些条件的初始化权重和 final。请执行清理，不要只返回候选清单。」; 局部残差组、末端残差组：「若完整结果和评测证据已封存，且没有登记的后续任务实际需要权重，可直接退役，包括唯一权重副本。此前‘留待我决定’的保留要求，按本条决定处理。」",
+   "deleted_utc": "2026-12-08T08:54:38+00:00",
+   "tombstone_written_utc": "2026-12-08T08:54:22+00:00",
+   "deletion": {
+    "status": "DELETED",
+    "relay_commit": "0c960de90c84149809bb7a402747d77ab193cea2",
+    "method": "CommitOperationDelete of the path, then permanently_delete_lfs_files(rewrite_history=True) on the one LFS object with this oid",
+    "lfs_bytes_before": 39663696089,
+    "lfs_bytes_after": 31648268689,
+    "freed_bytes": 8015427400,
+    "verified": {
+     "oid_left": [],
+     "path_in_head": false
+    }
+   }
+  },
+  {
+   "canonical_id": "devbox_20261208_sob1_depth_only_s20260726_final",
+   "historical_paths": [
+    "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/depth_only-s20260726/final/5635c33e6b414bd0/model.safetensors"
+   ],
+   "store": "repo_artifacts",
+   "relay_path": null,
+   "retention_tier": "TIER_4_DISPOSABLE",
+   "experiment": "SOB1",
+   "seed": null,
+   "scientific_role": "SOB1's depth-only unit (D, the KL greedy selection), seed 20260726: the trained final 5635c33e6b414bd0 (fp32), D's last trained weights",
+   "weights_sha256": "5635c33e6b414bd0bd361c450f132c41050e69c68cd948a734c2bfd27a86f80b",
+   "config_sha256": null,
+   "architecture": null,
+   "size_bytes": 8015427400,
+   "size_human": "7.46 GiB",
+   "n_files": 1,
+   "members": [
+    {
+     "path": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/depth_only-s20260726/final/5635c33e6b414bd0/model.safetensors",
+     "size_bytes": 8015427400,
+     "sha256": "5635c33e6b414bd0bd361c450f132c41050e69c68cd948a734c2bfd27a86f80b"
+    }
+   ],
+   "references_at_deletion": [
+    "configs/stages/stage-1/depth_end_residual_selection/design.json",
+    "configs/stages/stage-1/depth_margin_selection/design.json",
+    "configs/stages/stage-1/depth_merge/design.json",
+    "configs/stages/stage-1/depth_merge/split_design.json",
+    "configs/stages/stage-1/depth_recurrence/design.json",
+    "configs/stages/stage-1/depth_residual_selection/design.json",
+    "docs/stages/stage-1/single_operator_budget/REPORT.md",
+    "logs/maintenance/inventories/checkpoint_registry.json",
+    "logs/maintenance/inventories/checkpoint_tombstones.json",
+    "logs/stages/stage-1/depth_end_residual_selection/results/comparisons_seed20260726.json",
+    "logs/stages/stage-1/depth_margin_selection/results/comparisons_two_seeds.json",
+    "logs/stages/stage-1/depth_margin_selection/results/item_diagnostic_thinking.json",
+    "logs/stages/stage-1/depth_margin_selection/storage/inventory_2026-12-03T1020Z.json",
+    "logs/stages/stage-1/depth_merge/results/split_seed20260726.json",
+    "logs/stages/stage-1/depth_recurrence/results/recurrence_seed20260726.json",
+    "logs/stages/stage-1/single_operator_budget/runs/sob1_train_depth_only_20261122_223829/closeout/outcome.json"
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "reason_physical_weights_deleted": "SOB1 COMPLETE 2026-11-25; D is a historical control after the 2026-12-08 baseline decision (R); every comparison that reads D reads its sealed sets, re-read 2026-12-08 and reproducing the committed comparisons; no plan, grant or pending design stages these bytes; retired on the maintainer's 2026-12-08 cleanup decision",
+   "canonical_surviving_evidence": "logs/stages/stage-1/single_operator_budget/runs/sob1_train_depth_only_20261122_223829/evidence/depth_only-s20260726/final.json",
+   "relay_hash_verified": false,
+   "reconstruction_recipe": "retrain the unit (logs/stages/stage-1/single_operator_budget/plans/training_plan_depth_only.json, seed 20260726, from D's init)",
+   "reconstruction_kind": "retrain",
+   "byte_identical_reconstruction": "not_expected",
+   "byte_identical_evidence": null,
+   "same_hash_copies": [],
+   "deterministic_reconstruction_possible": false,
+   "expected_reconstruction_cost": "one paid L40S training session (about $16), after the init's rebuild",
+   "frozen_results_location": "logs/stages/stage-1/single_operator_budget/results/study_completion.json",
+   "protection_lifted": {
+    "path_local": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/depth_only-s20260726/final/5635c33e6b414bd0",
+    "retention": "reproducibility_required",
+    "never_delete_clause": "D's seed-20260726 final here is its only copy (relay copy retired, tombstones relay_sob1_train_*) and the endpoint the report measured, kept at its approved placement; D's init is here since its relocation from the relay (2026-12-05). Retired (maintainer, dev-box disk): the three seed-20260801 finals' weights 2026-12-01 (tombstones devbox_20261201_sob1_*); the width and FFN + attention seed-20260726 finals' and initializations' weights 2026-12-06 (tombstones devbox_20261206_sob1_*), their configs, records and sealed sets stay. DECLARED CONSUMERS (DMR1, prepared 2026-11-26): the depth initialization is variant 1's base (its tensor digests, configs/stages/stage-1/depth_merge/depth_init_tensor_digests.json) and the KEPT path's training-pre initialization of variants 2 and 3 (its relay copy; configs/stages/stage-1/depth_recurrence/design.json :: base.kept_init); the depth finals were the retained weights of comparison 1's and the KEPT path's comparison 2's control (their sealed sets are what the comparisons read; maintainer 2026-11-26: keep); seed 20260726's is kept, seed 20260801's weights retired 2026-12-01 (maintainer), its sealed sets stay",
+    "retention_reason": "the initializations were the inputs of phase 2's six recovery runs (plans/training_plan_<arm>.json; phase 2 COMPLETE, its kind closed, so no run consumes them now); a final is a measured endpoint of the completed study (results/study_completion.json, 2026-11-25 COMPLETE)",
+    "maintainer_decision": "logs/maintenance/decisions.md, 2026-12-08 (UTC) — Checkpoint cleanup after the Stage 1 depth baseline decision (maintainer decision): 「本轮明确授权清理已经结项、有完整结果且没有后续使用方的 checkpoint，包括符合这些条件的初始化权重和 final。请执行清理，不要只返回候选清单。」; 本系列其他历史权重：「没有恢复、续训、复用或已登记评测用途的，按现有规则清理」；历史对照：「历史比较只读取这些证据时，不需要为此保留大权重。」 (supersedes the keep of 2026-11-26 and the relocate-and-keep of 2026-12-05 for D)"
+   },
+   "deleted_utc": "2026-12-08T08:55:13+00:00",
+   "tombstone_written_utc": "2026-12-08T08:55:13+00:00",
+   "deletion": {
+    "status": "DELETED"
+   }
+  },
+  {
+   "canonical_id": "devbox_20261208_sob1_depth_only_init",
+   "historical_paths": [
+    "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6/init/model.safetensors"
+   ],
+   "store": "repo_artifacts",
+   "relay_path": null,
+   "retention_tier": "TIER_4_DISPOSABLE",
+   "experiment": "SOB1",
+   "seed": null,
+   "scientific_role": "SOB1's depth-only initialization (D): the untrained 16-layer init 76c8ca19... (bf16, artifact 36888440ef83bfd6)",
+   "weights_sha256": "76c8ca19f0d9a7df3669b80b9c80788d206a73d4ef8ffbc3150099a726336222",
+   "config_sha256": null,
+   "architecture": null,
+   "size_bytes": 4007724000,
+   "size_human": "3.73 GiB",
+   "n_files": 1,
+   "members": [
+    {
+     "path": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6/init/model.safetensors",
+     "size_bytes": 4007724000,
+     "sha256": "76c8ca19f0d9a7df3669b80b9c80788d206a73d4ef8ffbc3150099a726336222"
+    }
+   ],
+   "references_at_deletion": [
+    "README.md",
+    "configs/index.json",
+    "configs/shared/baselines/initialization_forward_baseline_v1.json",
+    "configs/shared/baselines/initialization_forward_baseline_v2.json",
+    "configs/shared/baselines/initialization_forward_baseline_v3.json",
+    "configs/shared/baselines/selection.json",
+    "configs/shared/initialization/stream_weighting.json",
+    "configs/shared/pod/device_canary_artifacts.json",
+    "configs/shared/pod/micro_preflight/authorization.json",
+    "configs/shared/pod/preflight/harness.json",
+    "configs/shared/pod/preflight/preflight_artifacts.json",
+    "configs/shared/pod/preflight/preflight_artifacts_failed.json",
+    "configs/shared/validation/cuda_engineering.json",
+    "configs/shared/validation/cuda_engineering_deployment.json",
+    "configs/stages/stage-0/calibration_volume/battery_session.json",
+    "configs/stages/stage-0/calibration_volume/mixed_design.json"
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "reason_physical_weights_deleted": "SOB1, DMR1 variants 1 and 2, depth_residual_selection and depth_end_residual_selection, which built on or reused it, are COMPLETE and closed; DMR1 variant 3 is not started and has no plan, grant or base; D is a historical control after the 2026-12-08 baseline decision (R); retired on the maintainer's 2026-12-08 cleanup decision",
+   "canonical_surviving_evidence": "logs/stages/stage-1/single_operator_budget/storage/init_depth_only.json; configs/stages/stage-1/depth_merge/depth_init_tensor_digests.json",
+   "relay_hash_verified": false,
+   "reconstruction_recipe": "rebuild: SOB1 phase1_driver.py's depth_only build from the teacher and configs/stages/stage-1/single_operator_budget/selection.json (journal-gated); configs/stages/stage-1/depth_merge/depth_init_tensor_digests.json checks it tensor by tensor",
+   "reconstruction_kind": "rebuild",
+   "byte_identical_reconstruction": "not_verified",
+   "byte_identical_evidence": null,
+   "same_hash_copies": [],
+   "deterministic_reconstruction_possible": false,
+   "expected_reconstruction_cost": "one L40S session, 0.2-1.5 h",
+   "frozen_results_location": "logs/stages/stage-1/single_operator_budget/results/study_completion.json",
+   "protection_lifted": {
+    "path_local": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6/init",
+    "retention": "reproducibility_required",
+    "never_delete_clause": "D's seed-20260726 final here is its only copy (relay copy retired, tombstones relay_sob1_train_*) and the endpoint the report measured, kept at its approved placement; D's init is here since its relocation from the relay (2026-12-05). Retired (maintainer, dev-box disk): the three seed-20260801 finals' weights 2026-12-01 (tombstones devbox_20261201_sob1_*); the width and FFN + attention seed-20260726 finals' and initializations' weights 2026-12-06 (tombstones devbox_20261206_sob1_*), their configs, records and sealed sets stay. DECLARED CONSUMERS (DMR1, prepared 2026-11-26): the depth initialization is variant 1's base (its tensor digests, configs/stages/stage-1/depth_merge/depth_init_tensor_digests.json) and the KEPT path's training-pre initialization of variants 2 and 3 (its relay copy; configs/stages/stage-1/depth_recurrence/design.json :: base.kept_init); the depth finals were the retained weights of comparison 1's and the KEPT path's comparison 2's control (their sealed sets are what the comparisons read; maintainer 2026-11-26: keep); seed 20260726's is kept, seed 20260801's weights retired 2026-12-01 (maintainer), its sealed sets stay",
+    "retention_reason": "the initializations were the inputs of phase 2's six recovery runs (plans/training_plan_<arm>.json; phase 2 COMPLETE, its kind closed, so no run consumes them now); a final is a measured endpoint of the completed study (results/study_completion.json, 2026-11-25 COMPLETE)",
+    "maintainer_decision": "logs/maintenance/decisions.md, 2026-12-08 (UTC) — Checkpoint cleanup after the Stage 1 depth baseline decision (maintainer decision): 「本轮明确授权清理已经结项、有完整结果且没有后续使用方的 checkpoint，包括符合这些条件的初始化权重和 final。请执行清理，不要只返回候选清单。」; 本系列其他历史权重：「没有恢复、续训、复用或已登记评测用途的，按现有规则清理」；历史对照：「历史比较只读取这些证据时，不需要为此保留大权重。」 (supersedes the keep of 2026-11-26 and the relocate-and-keep of 2026-12-05 for D)"
+   },
+   "deleted_utc": "2026-12-08T08:55:17+00:00",
+   "tombstone_written_utc": "2026-12-08T08:55:17+00:00",
+   "deletion": {
+    "status": "DELETED"
+   }
+  },
+  {
+   "canonical_id": "devbox_20261208_dmr1_depth_merge_split_init",
+   "historical_paths": [
+    "/home/ecs-user/aad-artifacts/stage1_depth_merge/depth_merge_split/init/7542805090724169/init/model.safetensors"
+   ],
+   "store": "repo_artifacts",
+   "relay_path": null,
+   "retention_tier": "TIER_4_DISPOSABLE",
+   "experiment": "DMR1",
+   "seed": null,
+   "scientific_role": "DMR1's v1-new (depth_merge_split): the untrained 18-block init 1d556a8d... (bf16, artifact 7542805090724169), V2-M's base",
+   "weights_sha256": "1d556a8dba61d644ae5c266949a9c1b8cc8ab8c5139b8d7a370a8680a27e7d53",
+   "config_sha256": null,
+   "architecture": null,
+   "size_bytes": 4411449808,
+   "size_human": "4.11 GiB",
+   "n_files": 1,
+   "members": [
+    {
+     "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge/depth_merge_split/init/7542805090724169/init/model.safetensors",
+     "size_bytes": 4411449808,
+     "sha256": "1d556a8dba61d644ae5c266949a9c1b8cc8ab8c5139b8d7a370a8680a27e7d53"
+    }
+   ],
+   "references_at_deletion": [
+    "README.md",
+    "configs/index.json",
+    "configs/shared/baselines/initialization_forward_baseline_v1.json",
+    "configs/shared/baselines/initialization_forward_baseline_v2.json",
+    "configs/shared/baselines/initialization_forward_baseline_v3.json",
+    "configs/shared/baselines/selection.json",
+    "configs/shared/initialization/stream_weighting.json",
+    "configs/shared/pod/device_canary_artifacts.json",
+    "configs/shared/pod/micro_preflight/authorization.json",
+    "configs/shared/pod/preflight/harness.json",
+    "configs/shared/pod/preflight/preflight_artifacts.json",
+    "configs/shared/pod/preflight/preflight_artifacts_failed.json",
+    "configs/shared/validation/cuda_engineering.json",
+    "configs/shared/validation/cuda_engineering_deployment.json",
+    "configs/stages/stage-0/calibration_volume/battery_session.json",
+    "configs/stages/stage-0/calibration_volume/mixed_design.json"
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "reason_physical_weights_deleted": "v1-new (dmr1_split_build_20261128_171251, trained and evaluated) and V2-M (dmr1_loop_train_20261201_143710) are COMPLETE; both trained finals' weights were retired 2026-12-06; no plan, grant or pending design stages these bytes; retired on the maintainer's 2026-12-08 cleanup decision",
+   "canonical_surviving_evidence": "logs/stages/stage-1/depth_merge/storage/init_depth_merge_split.json",
+   "relay_hash_verified": false,
+   "reconstruction_recipe": "rebuild: depth_merge build from the teacher and the build run's statistics (dmr1_split_build_20261128_171251; statistics on the relay)",
+   "reconstruction_kind": "rebuild",
+   "byte_identical_reconstruction": "not_verified",
+   "byte_identical_evidence": null,
+   "same_hash_copies": [],
+   "deterministic_reconstruction_possible": false,
+   "expected_reconstruction_cost": "one L40S session",
+   "frozen_results_location": "logs/stages/stage-1/depth_merge/results/split_seed20260726.json",
+   "protection_lifted": {
+    "path_local": "/home/ecs-user/aad-artifacts/stage1_depth_merge/depth_merge_split/init/7542805090724169/init",
+    "retention": "diagnostic",
+    "never_delete_clause": "unclassified",
+    "retention_reason": "not matched by the classification table — review before any deletion",
+    "maintainer_decision": "logs/maintenance/decisions.md, 2026-12-08 (UTC) — Checkpoint cleanup after the Stage 1 depth baseline decision (maintainer decision): 「本轮明确授权清理已经结项、有完整结果且没有后续使用方的 checkpoint，包括符合这些条件的初始化权重和 final。请执行清理，不要只返回候选清单。」; 本系列其他历史权重：「没有恢复、续训、复用或已登记评测用途的，按现有规则清理」；历史对照：「历史比较只读取这些证据时，不需要为此保留大权重。」 (supersedes the keep of 2026-11-26 and the relocate-and-keep of 2026-12-05 for D)"
+   },
+   "deleted_utc": "2026-12-08T08:55:36+00:00",
+   "tombstone_written_utc": "2026-12-08T08:55:35+00:00",
+   "deletion": {
+    "status": "DELETED"
    }
   }
  ],

@@ -255,3 +255,38 @@ gradient margin, real-bypass margin). Records here follow AGENTS.md 3.2 (budget 
   01:33Z. Evidence on the dev box (150 MB).
 - Revisit when: the maintainer reads REPORT_SEED2.md (no third seed, no winner rule).
 
+
+## 2026-12-08 — Stage 1 depth initialization baseline: R, the real-margin layer selection (maintainer decision)
+
+- Context: the real-margin arm (R, `depth_margin_real`) was trained at two seeds against D (SOB1's KL greedy
+  selection). Thinking mode, 570-item static fluid core: seed 20260726 R − D +28/570 items (+4.91 pp [+1.78, +8.04]);
+  seed 20260801 −2/570 (−0.35 [−3.84, +3.12]); both seeds pooled by independence group +2.28 [−0.09, +4.69]. The
+  interval fixes the four trained checkpoints and reflects item-group resampling only. The first seed's advantage did
+  not replicate in the second seed (`docs/stages/stage-1/depth_margin_selection/REPORT_SEED2.md`).
+- Decision (maintainer brief 2026-12-08: 「我确认，采用真实响应偏好边际选层组 R（depth_margin_real）作为
+  AlphaAvatar-distill 的 Stage 1 深度初始化基线。」): R is the Stage 1 depth initialization baseline. D stays a
+  historical control; completed experiments keep the baselines they registered.
+  - Method: per round, with the current student S as reference, bypass each candidate block l and score
+    Δ_l = J(S) − J(S∖l) on R's frozen calibration data, preference pairs and weights; delete the block with the
+    smallest signed Δ_l; re-score on the smaller student; 36 → 16. The core operators stay generic; the kept layers
+    live in the experiment's init record.
+  - Initialization: R's registered untrained init `a16c81ad…` (artifact `f7bff85a…`), reused directly for the same
+    teacher and the same 36 → 16 setting.
+  - Comparators: seed-matched (a new experiment at 20260726 against R's 20260726 unit, at 20260801 against R's
+    20260801 unit), on the existing full eval-set-1 evidence.
+- Registered at: `configs/stages/stage-1/depth_initialization_baseline.json` (`stage1.depth.real_margin_v1`),
+  resolved and checked by `scripts/stages/stage-1/depth_margin_selection/baseline.py` (tests `tests/test_baseline.py`);
+  AGENTS.md 4.3, "Depth initialization baseline" (`docs/agents/4-training-workflow.md`); REPORT_SEED2.md section 8;
+  this entry. `configs/shared/baselines/selection.json` is not edited (other experiments bind it by sha256).
+- Alternatives considered: keep D (the forward baseline's KL greedy DEPTH operator) as the default depth comparator;
+  a third seed before deciding (not started).
+- Expected upside: one fixed depth starting point and seed-matched comparators for the next depth experiments, with
+  nothing re-selected, rebuilt, retrained or re-evaluated.
+- Risks: in thinking mode the two seeds disagree in sign and the pooled interval includes 0, so the baseline is a
+  maintainer decision, not a demonstrated superiority. The full-structure forward baseline (version 3) still names the
+  KL greedy DEPTH operator; moving it would need the margin selection as a registered core operator (a separate
+  decision).
+- Revisit when: a later depth experiment's seed-matched comparison, or a change of teacher or depth target.
+- Same brief: the per-item diagnostic (REPORT_SEED2.md section 3a, `results/item_diagnostic_thinking.json`), three
+  report corrections (initialization identity by weight hash, two memory observation scopes, paired units' pair
+  denominators) and the checkpoint cleanup (`logs/maintenance/decisions.md`, 2026-12-08).

@@ -1,6 +1,6 @@
 {
   "schema": "aadistill.checkpoint_registry/v2",
-  "created_utc": "2026-12-07T09:54:55+00:00",
+  "created_utc": "2026-12-08T08:59:54+00:00",
   "command": "scripts/maintenance/consolidation/build_checkpoint_registry.py --hash --relay --out logs/maintenance/inventories/checkpoint_registry.json",
   "hashed": true,
   "scope": "every checkpoint and weight artifact in the three storage areas: local artifacts/, the relay, and anything git tracks",
@@ -1398,19 +1398,101 @@
       "consumers": [
         "design/formal_analysis.json or design/extension_analysis.json (complete; measured on all of eval-set-1)"
       ]
+    },
+    "stage1_depth_baseline_init": {
+      "artifact_id": "stage1_depth_baseline_init",
+      "role": "R's untrained 36 -> 16 init (bf16): reused directly by same-teacher 36 -> 16 depth experiments",
+      "identity": {
+        "model_safetensors_sha256": "a16c81adb7f88059009cd8511940455024d87e47ccc3daae463e4061df8413c5"
+      },
+      "identity_owner": "configs/stages/stage-1/depth_initialization_baseline.json",
+      "relay_copy": "durable/stage1_depth_margin_selection/depth_margin_real/init/f7bff85acd6ddbd7/init/model.safetensors",
+      "retention": "canonical",
+      "protected": true,
+      "consumers": [
+        "the Stage 1 depth initialization baseline (configs/stages/stage-1/depth_initialization_baseline.json, stage1.depth.real_margin_v1)"
+      ],
+      "open_consumers": [
+        "the Stage 1 depth initialization baseline (configs/stages/stage-1/depth_initialization_baseline.json, stage1.depth.real_margin_v1)"
+      ],
+      "_kept_for": "the baseline's anchor (maintainer decision 2026-12-08)",
+      "local_copies": [],
+      "copies": 0,
+      "all_copies_identity_verified": false,
+      "tombstone": null,
+      "lifecycle": "no_local_copy",
+      "reconstruction": "rebuild from the root teacher's kept blocks (the init record's checkpoint.kept); byte identity not verified",
+      "_identity_survives_zero_copies": "this entry is derived from its scientific owner, not from the physical inventory, so it remains here when the bytes do not"
+    },
+    "stage1_depth_baseline_s20260726_final": {
+      "artifact_id": "stage1_depth_baseline_s20260726_final",
+      "role": "R's seed-20260726 trained final (fp32): the seed-matched comparator at 20260726",
+      "identity": {
+        "model_safetensors_sha256": "e8b05426a82b8dd555de95fc29d3459e22b84e85340c5165d02b1673d179933c"
+      },
+      "identity_owner": "configs/stages/stage-1/depth_initialization_baseline.json",
+      "relay_copy": null,
+      "retention": "canonical",
+      "protected": true,
+      "consumers": [
+        "the Stage 1 depth initialization baseline (configs/stages/stage-1/depth_initialization_baseline.json, stage1.depth.real_margin_v1)"
+      ],
+      "open_consumers": [
+        "the Stage 1 depth initialization baseline (configs/stages/stage-1/depth_initialization_baseline.json, stage1.depth.real_margin_v1)"
+      ],
+      "_kept_for": "the baseline's anchor (maintainer decision 2026-12-08)",
+      "local_copies": [
+        "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/depth_margin_real-s20260726/final/e8b05426a82b8dd5"
+      ],
+      "copies": 1,
+      "all_copies_identity_verified": true,
+      "tombstone": {
+        "record": "logs/maintenance/inventories/checkpoint_tombstones.json",
+        "canonical_id": "relay_dms_option_a_dms_final_depth_margin_real_e8b05426a82b8dd5",
+        "deleted_utc": "2026-12-05T12:03:46Z",
+        "reason": "relocation to the dev box (depth_margin_selection storage option A): the object is kept on the dev box, verified file by file and registered; the relay copy is redundant and its room is the DMS training sessions' save-point rotation"
+      },
+      "lifecycle": "retained_local",
+      "reconstruction": "retrain logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_real.json (new weights, not these bytes)",
+      "_identity_survives_zero_copies": "this entry is derived from its scientific owner, not from the physical inventory, so it remains here when the bytes do not"
+    },
+    "stage1_depth_baseline_s20260801_final": {
+      "artifact_id": "stage1_depth_baseline_s20260801_final",
+      "role": "R's seed-20260801 trained final (fp32): the seed-matched comparator at 20260801",
+      "identity": {
+        "model_safetensors_sha256": "c3e8584820a3d42c9fd590b02e680915ec6c740a05530dd54c92bdb9f674ccb5"
+      },
+      "identity_owner": "configs/stages/stage-1/depth_initialization_baseline.json",
+      "relay_copy": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/model.safetensors",
+      "retention": "canonical",
+      "protected": true,
+      "consumers": [
+        "the Stage 1 depth initialization baseline (configs/stages/stage-1/depth_initialization_baseline.json, stage1.depth.real_margin_v1)"
+      ],
+      "open_consumers": [
+        "the Stage 1 depth initialization baseline (configs/stages/stage-1/depth_initialization_baseline.json, stage1.depth.real_margin_v1)"
+      ],
+      "_kept_for": "the baseline's anchor (maintainer decision 2026-12-08)",
+      "local_copies": [],
+      "copies": 0,
+      "all_copies_identity_verified": false,
+      "tombstone": null,
+      "lifecycle": "no_local_copy",
+      "reconstruction": "retrain logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_real_s20260801.json (new weights, not these bytes)",
+      "_identity_survives_zero_copies": "this entry is derived from its scientific owner, not from the physical inventory, so it remains here when the bytes do not"
     }
   },
   "local": {
-    "n_units": 164,
-    "n_weight_files": 145,
-    "total_bytes": 34125367702,
-    "total_human": "31.782 GiB",
+    "n_units": 161,
+    "n_weight_files": 142,
+    "total_bytes": 17690759657,
+    "total_human": "16.476 GiB",
     "artifacts_tree_bytes": 19010913491,
-    "external_store_tree_bytes": 39667073429,
+    "external_store_tree_bytes": 23388321298,
     "by_store": {
       "external_store": {
-        "units": 122,
-        "bytes": 30412221666
+        "units": 119,
+        "bytes": 13977613621
       },
       "repo_artifacts": {
         "units": 42,
@@ -1418,30 +1500,30 @@
       }
     },
     "proposed_disposition": {
-      "keep": 19,
+      "keep": 18,
       "retire": 2,
-      "review": 143
+      "review": 141
     },
     "proposed_disposition_bytes": {
-      "keep": 19794568428,
+      "keep": 15786843290,
       "retire": 67747076,
-      "review": 14263052198
+      "review": 1836169291
     }
   },
   "relay": {
     "repo": "AlphaAvatar/aadistill-artifacts",
     "queried": true,
-    "queried_utc": "2026-12-07T09:52:25+00:00",
-    "n_files": 1366,
-    "total_bytes": 48465853116,
+    "queried_utc": "2026-12-08T08:58:36+00:00",
+    "n_files": 1368,
+    "total_bytes": 32501759212,
     "by_prefix": {
       "durable": {
-        "files": 82,
-        "bytes": 28659767012
+        "files": 83,
+        "bytes": 12628899314
       },
       "transfer": {
-        "files": 341,
-        "bytes": 9192362318
+        "files": 342,
+        "bytes": 9259136038
       },
       "permanent_controls": {
         "files": 18,
@@ -1533,7 +1615,7 @@
       },
       ".gitattributes": {
         "files": 1,
-        "bytes": 63577
+        "bytes": 63651
       },
       "c1_preserved_probes": {
         "files": 18,
@@ -1548,7 +1630,7 @@
     "files": [
       {
         "path": ".gitattributes",
-        "size_bytes": 63577,
+        "size_bytes": 63651,
         "sha256": null
       },
       {
@@ -1737,11 +1819,6 @@
         "sha256": null
       },
       {
-        "path": "durable/stage1_depth_end_residual_selection/depth_end_residual/depth_end_residual-s20260726/final/2c207a3a7390b779/model.safetensors",
-        "size_bytes": 8015427400,
-        "sha256": "2c207a3a7390b779bfd5ffe2b548025700990c3815fcab46791f6b98672a5d2c"
-      },
-      {
         "path": "durable/stage1_depth_end_residual_selection/depth_end_residual/depth_end_residual-s20260726/final/2c207a3a7390b779/record.json",
         "size_bytes": 1065,
         "sha256": null
@@ -1757,11 +1834,6 @@
         "sha256": null
       },
       {
-        "path": "durable/stage1_depth_end_residual_selection/depth_end_residual/init/453fae3ae535ec32/init/model.safetensors",
-        "size_bytes": 4007722928,
-        "sha256": "51fe0f1758b2cb4f1f3081c6aa952e4a798a8dfb923de87a32a4cb31e2cdfb20"
-      },
-      {
         "path": "durable/stage1_depth_end_residual_selection/depth_end_residual/init/453fae3ae535ec32/record.json",
         "size_bytes": 758,
         "sha256": null
@@ -1774,6 +1846,31 @@
       {
         "path": "durable/stage1_depth_margin_selection/depth_margin_grad/init/be4e3bde706b0cff/record.json",
         "size_bytes": 752,
+        "sha256": null
+      },
+      {
+        "path": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/config.json",
+        "size_bytes": 1153,
+        "sha256": null
+      },
+      {
+        "path": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/generation_config.json",
+        "size_bytes": 143,
+        "sha256": null
+      },
+      {
+        "path": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/model.safetensors",
+        "size_bytes": 8015427400,
+        "sha256": "c3e8584820a3d42c9fd590b02e680915ec6c740a05530dd54c92bdb9f674ccb5"
+      },
+      {
+        "path": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/record.json",
+        "size_bytes": 1057,
+        "sha256": null
+      },
+      {
+        "path": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/run_completion.json",
+        "size_bytes": 3205,
         "sha256": null
       },
       {
@@ -1892,11 +1989,6 @@
         "sha256": null
       },
       {
-        "path": "durable/stage1_depth_residual_selection/depth_residual/depth_residual-s20260726/final/e57977624dc002f6/model.safetensors",
-        "size_bytes": 8015427400,
-        "sha256": "e57977624dc002f6f82ab93bb46aa85ae4b768d98a15a4c40442d970a1d551e9"
-      },
-      {
         "path": "durable/stage1_depth_residual_selection/depth_residual/depth_residual-s20260726/final/e57977624dc002f6/record.json",
         "size_bytes": 1053,
         "sha256": null
@@ -1910,11 +2002,6 @@
         "path": "durable/stage1_depth_residual_selection/depth_residual/init/04f3889592f677b8/init/config.json",
         "size_bytes": 1148,
         "sha256": null
-      },
-      {
-        "path": "durable/stage1_depth_residual_selection/depth_residual/init/04f3889592f677b8/init/model.safetensors",
-        "size_bytes": 4007722928,
-        "sha256": "52e2a26226df4638ec872de36f87ec69b4068fd67adac8e6cce724f85ae39f77"
       },
       {
         "path": "durable/stage1_depth_residual_selection/depth_residual/init/04f3889592f677b8/record.json",
@@ -5970,6 +6057,11 @@
         "path": "stage3_teacher_corpus_20260730/targets.jsonl",
         "size_bytes": 3697691,
         "sha256": null
+      },
+      {
+        "path": "transfer/aad_autoinit_3f1fc296.bundle",
+        "size_bytes": 66773720,
+        "sha256": "ee789d2966dd6032e8a6a13ba107d06f0f7ee67c1800f39a402815951ec77938"
       },
       {
         "path": "transfer/aad_autoinit_51762aff.bundle",
@@ -12681,11 +12773,11 @@
       "weight_files": [
         "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/depth_margin_real-s20260726/final/e8b05426a82b8dd5/model.safetensors"
       ],
-      "experiment": "unknown",
-      "role": "unclassified",
-      "retention": "diagnostic",
-      "status": "unreviewed",
-      "retention_reason": "not matched by the classification table \u2014 review before any deletion",
+      "experiment": "depth_margin_selection",
+      "role": "R's seed-20260726 trained final (fp32): the Stage 1 depth baseline's seed-matched comparator at 20260726",
+      "retention": "canonical",
+      "status": "active",
+      "retention_reason": "the Stage 1 depth initialization baseline's anchor (maintainer 2026-12-08; configs/stages/stage-1/depth_initialization_baseline.json :: post_training_comparators)",
       "architecture": {
         "num_hidden_layers": 16,
         "hidden_size": 2560,
@@ -12700,180 +12792,27 @@
       "config_sha256": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
       "referenced_by": [
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
+        "configs/stages/stage-1/depth_initialization_baseline.json",
         "configs/stages/stage-1/depth_margin_selection/training_design_s20260801.json",
         "docs/stages/stage-1/depth_margin_selection/REPORT.md",
         "logs/maintenance/inventories/checkpoint_registry.json",
         "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/results/comparisons_seed20260726.json",
+        "logs/stages/stage-1/depth_margin_selection/results/comparisons_two_seeds.json",
+        "logs/stages/stage-1/depth_margin_selection/results/item_diagnostic_thinking.json",
         "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_214016/closeout/session_completion.json",
         "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_214016/evidence/depth_margin_real-s20260726/evaluation_non_thinking/completion.json",
-        "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_214016/evidence/depth_margin_real-s20260726/evaluation_non_thinking/packages.json",
-        "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_214016/evidence/depth_margin_real-s20260726/evaluation_thinking/completion.json",
-        "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_214016/evidence/depth_margin_real-s20260726/evaluation_thinking/packages.json",
-        "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_214016/evidence/depth_margin_real-s20260726/final.json"
+        "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_214016/evidence/depth_margin_real-s20260726/evaluation_non_thinking/packages.json"
       ],
       "relay_path": null,
       "relay_verified": false,
-      "relay_same_size_unverified": "durable/stage1_depth_end_residual_selection/depth_end_residual/depth_end_residual-s20260726/final/2c207a3a7390b779/model.safetensors",
-      "relay_mirror_verification": null,
-      "canonical_location": "local only (no second copy)",
-      "reconstructable": false,
-      "reconstruction_recipe": null,
-      "reconstruction_cost": null,
-      "never_delete_clause": "unclassified",
-      "protected": true,
-      "disposition": "review"
-    },
-    {
-      "canonical_name": "5635c33e6b414bd0",
-      "kind": "checkpoint",
-      "store": "external_store",
-      "path_local": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/depth_only-s20260726/final/5635c33e6b414bd0",
-      "weight_files": [
-        "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/depth_only-s20260726/final/5635c33e6b414bd0/model.safetensors"
-      ],
-      "experiment": "SOB1",
-      "role": "a ~2B single-operator initialization (bf16) or its mapping, or a phase-2 final",
-      "retention": "reproducibility_required",
-      "status": "active",
-      "retention_reason": "the initializations were the inputs of phase 2's six recovery runs (plans/training_plan_<arm>.json; phase 2 COMPLETE, its kind closed, so no run consumes them now); a final is a measured endpoint of the completed study (results/study_completion.json, 2026-11-25 COMPLETE)",
-      "architecture": {
-        "num_hidden_layers": 16,
-        "hidden_size": 2560,
-        "intermediate_size": 9728,
-        "num_attention_heads": 32,
-        "num_key_value_heads": 8,
-        "vocab_size": 151936
-      },
-      "size_bytes": 8015431885,
-      "size_human": "7.465 GiB",
-      "weights_sha256": "5635c33e6b414bd0bd361c450f132c41050e69c68cd948a734c2bfd27a86f80b",
-      "config_sha256": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
-      "referenced_by": [
-        "configs/stages/stage-1/depth_end_residual_selection/design.json",
-        "configs/stages/stage-1/depth_margin_selection/design.json",
-        "configs/stages/stage-1/depth_merge/design.json",
-        "configs/stages/stage-1/depth_merge/split_design.json",
-        "configs/stages/stage-1/depth_recurrence/design.json",
-        "configs/stages/stage-1/depth_residual_selection/design.json",
-        "docs/stages/stage-1/single_operator_budget/REPORT.md",
-        "logs/maintenance/inventories/checkpoint_registry.json",
-        "logs/maintenance/inventories/checkpoint_tombstones.json",
-        "logs/stages/stage-1/depth_end_residual_selection/results/comparisons_seed20260726.json",
-        "logs/stages/stage-1/depth_margin_selection/storage/inventory_2026-12-03T1020Z.json",
-        "logs/stages/stage-1/depth_merge/results/split_seed20260726.json"
-      ],
-      "relay_path": null,
-      "relay_verified": false,
-      "relay_same_size_unverified": "durable/stage1_depth_end_residual_selection/depth_end_residual/depth_end_residual-s20260726/final/2c207a3a7390b779/model.safetensors",
+      "relay_same_size_unverified": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/model.safetensors",
       "relay_mirror_verification": null,
       "canonical_location": "local only (no second copy)",
       "reconstructable": true,
-      "reconstruction_recipe": "phase1_driver.py's build of the arm from the teacher and selection.json (journal-gated)",
-      "reconstruction_cost": "one L40S, 0.2-1.5 h per arm",
-      "never_delete_clause": "D's seed-20260726 final here is its only copy (relay copy retired, tombstones relay_sob1_train_*) and the endpoint the report measured, kept at its approved placement; D's init is here since its relocation from the relay (2026-12-05). Retired (maintainer, dev-box disk): the three seed-20260801 finals' weights 2026-12-01 (tombstones devbox_20261201_sob1_*); the width and FFN + attention seed-20260726 finals' and initializations' weights 2026-12-06 (tombstones devbox_20261206_sob1_*), their configs, records and sealed sets stay. DECLARED CONSUMERS (DMR1, prepared 2026-11-26): the depth initialization is variant 1's base (its tensor digests, configs/stages/stage-1/depth_merge/depth_init_tensor_digests.json) and the KEPT path's training-pre initialization of variants 2 and 3 (its relay copy; configs/stages/stage-1/depth_recurrence/design.json :: base.kept_init); the depth finals were the retained weights of comparison 1's and the KEPT path's comparison 2's control (their sealed sets are what the comparisons read; maintainer 2026-11-26: keep); seed 20260726's is kept, seed 20260801's weights retired 2026-12-01 (maintainer), its sealed sets stay",
-      "protected": true,
-      "disposition": "keep"
-    },
-    {
-      "canonical_name": "init",
-      "kind": "checkpoint",
-      "store": "external_store",
-      "path_local": "/home/ecs-user/aad-artifacts/stage1_depth_merge/depth_merge_split/init/7542805090724169/init",
-      "weight_files": [
-        "/home/ecs-user/aad-artifacts/stage1_depth_merge/depth_merge_split/init/7542805090724169/init/model.safetensors"
-      ],
-      "experiment": "unknown",
-      "role": "unclassified",
-      "retention": "diagnostic",
-      "status": "unreviewed",
-      "retention_reason": "not matched by the classification table \u2014 review before any deletion",
-      "architecture": {
-        "num_hidden_layers": 18,
-        "hidden_size": 2560,
-        "intermediate_size": 9728,
-        "num_attention_heads": 32,
-        "num_key_value_heads": 8,
-        "vocab_size": 151936
-      },
-      "size_bytes": 4411451006,
-      "size_human": "4.108 GiB",
-      "weights_sha256": "1d556a8dba61d644ae5c266949a9c1b8cc8ab8c5139b8d7a370a8680a27e7d53",
-      "config_sha256": "b79e231d2348b3ff00d7928dbbfefdedef5c9fbcc23c3099435e73025f1f52f6",
-      "referenced_by": [
-        "configs/stages/stage-1/depth_recurrence/design.json",
-        "docs/stages/stage-1/reasoning_inheritance/DMR1_REVIEW.md",
-        "logs/maintenance/inventories/checkpoint_registry.json",
-        "logs/maintenance/inventories/checkpoint_tombstones.json",
-        "logs/stages/stage-1/depth_margin_selection/storage/inventory_2026-12-03T1020Z.json",
-        "logs/stages/stage-1/depth_margin_selection/storage/relocation_option_a.json",
-        "logs/stages/stage-1/depth_merge/plans/training_plan_depth_merge_split.json",
-        "logs/stages/stage-1/depth_merge/runs/dmr1_split_build_20261128_171251/evidence/depth_merge_split/init_record.json",
-        "logs/stages/stage-1/depth_merge/runs/dmr1_split_build_20261128_171251/evidence/depth_merge_split/records/build.json",
-        "logs/stages/stage-1/depth_merge/runs/dmr1_split_build_20261128_171251/evidence/depth_merge_split/records/relay.json",
-        "logs/stages/stage-1/depth_merge/runs/dmr1_split_build_20261128_171251/evidence/report.json",
-        "logs/stages/stage-1/depth_merge/runs/dmr1_split_train_20261128_180923/evidence/report.json"
-      ],
-      "relay_path": null,
-      "relay_verified": false,
-      "relay_same_size_unverified": null,
-      "relay_mirror_verification": null,
-      "canonical_location": "local only (no second copy)",
-      "reconstructable": false,
-      "reconstruction_recipe": null,
-      "reconstruction_cost": null,
-      "never_delete_clause": "unclassified",
-      "protected": true,
-      "disposition": "review"
-    },
-    {
-      "canonical_name": "init",
-      "kind": "checkpoint",
-      "store": "external_store",
-      "path_local": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6/init",
-      "weight_files": [
-        "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6/init/model.safetensors"
-      ],
-      "experiment": "SOB1",
-      "role": "a ~2B single-operator initialization (bf16) or its mapping, or a phase-2 final",
-      "retention": "reproducibility_required",
-      "status": "active",
-      "retention_reason": "the initializations were the inputs of phase 2's six recovery runs (plans/training_plan_<arm>.json; phase 2 COMPLETE, its kind closed, so no run consumes them now); a final is a measured endpoint of the completed study (results/study_completion.json, 2026-11-25 COMPLETE)",
-      "architecture": {
-        "num_hidden_layers": 16,
-        "hidden_size": 2560,
-        "intermediate_size": 9728,
-        "num_attention_heads": 32,
-        "num_key_value_heads": 8,
-        "vocab_size": 151936
-      },
-      "size_bytes": 4007725154,
-      "size_human": "3.732 GiB",
-      "weights_sha256": "76c8ca19f0d9a7df3669b80b9c80788d206a73d4ef8ffbc3150099a726336222",
-      "config_sha256": "191c51bba334acefae547b6f563f8229f6ca6b55ece3ff6d89b5e22807d9f019",
-      "referenced_by": [
-        "configs/stages/stage-1/depth_merge/design.json",
-        "configs/stages/stage-1/depth_merge/split_design.json",
-        "configs/stages/stage-1/depth_recurrence/design.json",
-        "docs/stages/stage-1/depth_residual_selection/REVIEW.md",
-        "docs/stages/stage-1/reasoning_inheritance/DMR1_REVIEW.md",
-        "docs/stages/stage-1/single_operator_budget/REPORT.md",
-        "logs/maintenance/decisions.md",
-        "logs/maintenance/inventories/checkpoint_registry.json",
-        "logs/maintenance/inventories/checkpoint_tombstones.json",
-        "logs/maintenance/inventories/relay_weight_audit_20261120.json",
-        "logs/maintenance/inventories/relay_weight_dispositions_20261120.json",
-        "logs/maintenance/storage/inventory_20261120.json"
-      ],
-      "relay_path": null,
-      "relay_verified": false,
-      "relay_same_size_unverified": null,
-      "relay_mirror_verification": null,
-      "canonical_location": "local only (no second copy)",
-      "reconstructable": true,
-      "reconstruction_recipe": "phase1_driver.py's build of the arm from the teacher and selection.json (journal-gated)",
-      "reconstruction_cost": "one L40S, 0.2-1.5 h per arm",
-      "never_delete_clause": "D's seed-20260726 final here is its only copy (relay copy retired, tombstones relay_sob1_train_*) and the endpoint the report measured, kept at its approved placement; D's init is here since its relocation from the relay (2026-12-05). Retired (maintainer, dev-box disk): the three seed-20260801 finals' weights 2026-12-01 (tombstones devbox_20261201_sob1_*); the width and FFN + attention seed-20260726 finals' and initializations' weights 2026-12-06 (tombstones devbox_20261206_sob1_*), their configs, records and sealed sets stay. DECLARED CONSUMERS (DMR1, prepared 2026-11-26): the depth initialization is variant 1's base (its tensor digests, configs/stages/stage-1/depth_merge/depth_init_tensor_digests.json) and the KEPT path's training-pre initialization of variants 2 and 3 (its relay copy; configs/stages/stage-1/depth_recurrence/design.json :: base.kept_init); the depth finals were the retained weights of comparison 1's and the KEPT path's comparison 2's control (their sealed sets are what the comparisons read; maintainer 2026-11-26: keep); seed 20260726's is kept, seed 20260801's weights retired 2026-12-01 (maintainer), its sealed sets stay",
+      "reconstruction_recipe": "retrain: logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_real.json from R's init (new weights, not these bytes)",
+      "reconstruction_cost": "one L40S training session, about $16",
+      "never_delete_clause": "the depth baseline's seed-20260726 comparator and its only copy (relay copy relocated to the dev box 2026-12-05, tombstone relay_dms_option_a_dms_final_depth_margin_real_e8b05426a82b8dd5)",
       "protected": true,
       "disposition": "keep"
     },
@@ -13441,7 +13380,7 @@
       "reconstructable": true,
       "reconstruction_recipe": "phase1_driver.py's build of the arm from the teacher and selection.json (journal-gated)",
       "reconstruction_cost": "one L40S, 0.2-1.5 h per arm",
-      "never_delete_clause": "D's seed-20260726 final here is its only copy (relay copy retired, tombstones relay_sob1_train_*) and the endpoint the report measured, kept at its approved placement; D's init is here since its relocation from the relay (2026-12-05). Retired (maintainer, dev-box disk): the three seed-20260801 finals' weights 2026-12-01 (tombstones devbox_20261201_sob1_*); the width and FFN + attention seed-20260726 finals' and initializations' weights 2026-12-06 (tombstones devbox_20261206_sob1_*), their configs, records and sealed sets stay. DECLARED CONSUMERS (DMR1, prepared 2026-11-26): the depth initialization is variant 1's base (its tensor digests, configs/stages/stage-1/depth_merge/depth_init_tensor_digests.json) and the KEPT path's training-pre initialization of variants 2 and 3 (its relay copy; configs/stages/stage-1/depth_recurrence/design.json :: base.kept_init); the depth finals were the retained weights of comparison 1's and the KEPT path's comparison 2's control (their sealed sets are what the comparisons read; maintainer 2026-11-26: keep); seed 20260726's is kept, seed 20260801's weights retired 2026-12-01 (maintainer), its sealed sets stay",
+      "never_delete_clause": "D's init and seed-20260726 final weights were retired 2026-12-08 (maintainer: R became the depth baseline, D a historical control read from its evidence; tombstones devbox_20261208_sob1_*): no SOB1 weight file is left here, only configs, records and sealed sets. Before that: D's seed-20260726 final was its only copy (relay copy retired, tombstones relay_sob1_train_*) and D's init was here since its relocation from the relay (2026-12-05). Retired (maintainer, dev-box disk): the three seed-20260801 finals' weights 2026-12-01 (tombstones devbox_20261201_sob1_*); the width and FFN + attention seed-20260726 finals' and initializations' weights 2026-12-06 (tombstones devbox_20261206_sob1_*), their configs, records and sealed sets stay. DECLARED CONSUMERS (DMR1, prepared 2026-11-26): the depth initialization is variant 1's base (its tensor digests, configs/stages/stage-1/depth_merge/depth_init_tensor_digests.json) and the KEPT path's training-pre initialization of variants 2 and 3 (its relay copy; configs/stages/stage-1/depth_recurrence/design.json :: base.kept_init); the depth finals were the retained weights of comparison 1's and the KEPT path's comparison 2's control (their sealed sets are what the comparisons read; maintainer 2026-11-26: keep); seed 20260726's is kept, seed 20260801's weights retired 2026-12-01 (maintainer), its sealed sets stay",
       "protected": true,
       "disposition": "keep"
     },
@@ -15841,15 +15780,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -15885,15 +15824,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -15929,15 +15868,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -15973,15 +15912,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -16017,15 +15956,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -16061,15 +16000,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -16105,15 +16044,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -16149,15 +16088,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -16193,15 +16132,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -16237,15 +16176,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -16282,14 +16221,14 @@
         "docs/stages/stage-1/reasoning_inheritance/DMR1_REVIEW.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_margin_selection/storage/inventory_2026-12-03T1020Z.json",
         "logs/stages/stage-1/depth_margin_selection/storage/relocation_option_a.json",
         "logs/stages/stage-1/depth_merge/README.md",
         "logs/stages/stage-1/depth_merge/budget/README.md",
         "logs/stages/stage-1/depth_merge/budget/approvals/dmr1_dmr1_split_build_grant.json",
         "logs/stages/stage-1/depth_merge/budget/decisions.md",
-        "logs/stages/stage-1/depth_merge/plans/training_plan_depth_merge_split.json",
-        "logs/stages/stage-1/depth_merge/runs/dmr1_split_build_20261128_171251/closeout/outcome.json"
+        "logs/stages/stage-1/depth_merge/plans/training_plan_depth_merge_split.json"
       ],
       "relay_path": "durable/stage1_depth_merge/depth_merge_split/statistics/700a89c974ef1b3e/statistics/merge_statistics.safetensors",
       "relay_verified": true,
@@ -16325,15 +16264,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -16369,15 +16308,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -16413,15 +16352,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -16457,15 +16396,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -16501,15 +16440,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -16545,15 +16484,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -16589,15 +16528,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -16633,15 +16572,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -16677,15 +16616,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -16721,15 +16660,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -16765,15 +16704,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -16809,15 +16748,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -16853,15 +16792,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -16897,15 +16836,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -16941,15 +16880,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -16985,15 +16924,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -17029,15 +16968,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -17073,15 +17012,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -17117,15 +17056,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -17161,15 +17100,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -17205,15 +17144,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -17249,15 +17188,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -17293,15 +17232,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -17337,15 +17276,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -17381,15 +17320,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -17425,15 +17364,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -17469,15 +17408,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -17513,15 +17452,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -17557,15 +17496,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -17601,15 +17540,15 @@
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "docs/stages/stage-1/depth_end_residual_selection/REPORT.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_end_residual_selection/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_end_residual_selection/budget/approvals/ders_select_grant.json",
         "logs/stages/stage-1/depth_end_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_end_residual_selection/inits/depth_end_residual/init_record.json",
         "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/outcome.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/inits/init_record_depth_end_residual.json",
-        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/evidence/pod_manifest.json"
+        "logs/stages/stage-1/depth_end_residual_selection/runs/ders_select_20261206_120129/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -17646,14 +17585,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -17690,14 +17629,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -17734,14 +17673,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -17778,14 +17717,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -17822,14 +17761,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -17866,14 +17805,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -17910,14 +17849,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -17954,14 +17893,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -17998,14 +17937,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -18042,14 +17981,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -18086,14 +18025,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -18130,14 +18069,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -18174,14 +18113,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -18218,14 +18157,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -18262,14 +18201,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -18306,14 +18245,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -18350,14 +18289,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -18394,14 +18333,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -18438,14 +18377,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -18482,14 +18421,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -18526,14 +18465,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -18570,14 +18509,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -18614,14 +18553,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -18658,14 +18597,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -18702,14 +18641,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -18746,14 +18685,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -18790,14 +18729,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -18834,14 +18773,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -18878,14 +18817,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -18922,14 +18861,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -18966,14 +18905,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -19010,14 +18949,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -19054,14 +18993,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -19098,14 +19037,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -19142,14 +19081,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -19186,14 +19125,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -19230,14 +19169,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -19274,14 +19213,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -19318,14 +19257,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -19362,14 +19301,14 @@
         "logs/experiences/stage-1/pods/pin-every-network-install-on-the-paid-path.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_residual_selection/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/README.md",
         "logs/stages/stage-1/depth_residual_selection/budget/approvals/drs_select_grant.json",
         "logs/stages/stage-1/depth_residual_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_residual_selection/inits/depth_residual/init_record.json",
         "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/outcome.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/evidence/inits/init_record_depth_residual.json"
+        "logs/stages/stage-1/depth_residual_selection/runs/drs_select_20261205_122840/closeout/session_completion.json"
       ],
       "relay_path": null,
       "relay_verified": false,

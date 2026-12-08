@@ -290,6 +290,20 @@ def registry_guard(rel: str, relay_path: str | None = None) -> tuple[bool, str, 
                            f"({e['retention']}): {e.get('never_delete_clause') or e['retention_reason']}"), \
                 {"path_local": e["path_local"], "retention": e["retention"],
                  "never_delete_clause": e.get("never_delete_clause"), "retention_reason": e.get("retention_reason")}
+    #: a protected LOGICAL artifact (owner first) guards its relay copy and its local copies too: a relay-only anchor
+    #: has no `checkpoints` row, so without this its only copy would be deletable without a decision
+    for key, a in (reg.get("scientific_artifacts") or {}).items():
+        if not a.get("protected"):
+            continue
+        rp = a.get("relay_copy") or ""
+        relay_hit = relay_path and rp and rp == relay_path
+        local_hit = rel and any(c == rel or rel.startswith(c + "/") or c.startswith(rel.rstrip("/") + "/")
+                                for c in a.get("local_copies") or [])
+        if relay_hit or local_hit:
+            return False, (f"{key} is a protected scientific artifact in the registry ({a.get('retention')}): "
+                           f"{a.get('_kept_for') or a.get('role')}"), \
+                {"path_local": None, "scientific_artifact": key, "retention": a.get("retention"),
+                 "never_delete_clause": a.get("_kept_for"), "retention_reason": a.get("role")}
     return True, "not protected in the registry", None
 
 

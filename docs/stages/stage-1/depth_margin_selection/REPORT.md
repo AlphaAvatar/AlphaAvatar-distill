@@ -9,6 +9,8 @@ Stage 1，分支 `research/reasoning-inheritance`，未合并到 main。设计�
 
 **2026-12-08 补充：**真实 margin 组的第二个训练种子（20260801）已完成，见 [`REPORT_SEED2.md`](REPORT_SEED2.md)。思考模式下，第一种子对 D 的 +4.91 个百分点没有在第二种子复现（−0.35）；两个种子汇总为 +2.28 [−0.09, +4.69]。本报告其余内容不变。
 
+**2026-12-08 维护者决定：**以真实 margin 组（R）作为 Stage 1 深度初始化基线，D 保留为历史对照。登记在 `configs/stages/stage-1/depth_initialization_baseline.json`，见 [`REPORT_SEED2.md`](REPORT_SEED2.md) 第 8 节。
+
 ## 0. 结论
 
 研究问题：固定校准任务、最终结构（16 层）和恢复训练，只改变选层指标，恢复后的学生的真实能力是否变好？

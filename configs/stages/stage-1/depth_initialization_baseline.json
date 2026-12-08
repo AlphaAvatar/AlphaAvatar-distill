@@ -1,0 +1,132 @@
+{
+ "schema": "aadistill.stage1.depth_initialization_baseline/v1",
+ "baseline_id": "stage1.depth.real_margin_v1",
+ "_contract": "THE STAGE 1 DEPTH INITIALIZATION BASELINE (maintainer decision 2026-12-08): the real-response preference-margin layer selection (experiment depth_margin_selection, arm depth_margin_real, called R). New depth-initialization work cites THIS file (its path and sha256, or baseline_id) and resolves it through stages.depth_margin_selection.baseline (resolve / comparator), which re-checks every binding below. D (SOB1's KL greedy selection, depth_only) stays as a HISTORICAL control: completed experiments keep the baselines and controls they registered. AUTHORIZES NOTHING: no run, no spend, no rematerialization.",
+ "decided": {
+  "utc": "2026-12-08",
+  "by": "maintainer",
+  "brief": "「我确认，采用真实响应偏好边际选层组 R（depth_margin_real）作为 AlphaAvatar-distill 的 Stage 1 深度初始化基线。」",
+  "decision_records": [
+   "logs/stages/stage-1/depth_margin_selection/budget/decisions.md 2026-12-08",
+   "docs/agents/4-training-workflow.md 4.3 (Depth initialization baseline)"
+  ],
+  "basis": "a maintainer decision; the results below are recorded as they are and do not by themselves select it"
+ },
+ "scope": "depth (layer) selection of the Stage 1 structural initialization: which teacher blocks a depth-compressed student keeps. The full-structure forward baseline (configs/shared/baselines/selection.json :: initialization, v3, whose DEPTH operator is depth.causal_kl_greedy_v1) is NOT edited: other experiments bind that file by sha256, and moving its DEPTH operator would need the margin selection as a registered core operator -- a separate decision.",
+ "method": {
+  "name": "signed real-margin greedy deletion by bypass",
+  "round": "with the current student S as reference, every surviving block l is actually bypassed and scored Delta_l = J(S) - J(S without l); the block with the smallest SIGNED Delta_l (no absolute value) is deleted; the next round re-scores on the student after that deletion; from the full teacher until 36 -> 16",
+  "objective": "J(S) = sum_i w_i m_i, m_i = s(y_pref|x_i) - s(y_disp|x_i) (design.json :: objective)",
+  "tie_rule": "lowest score, then the lower block index (contribution.greedy_removal)",
+  "design": {
+   "path": "configs/stages/stage-1/depth_margin_selection/design.json",
+   "sha256": "6878e12c9afa1795b645190fa994d44f7a3c45eb6dfc8ecdddc84bdc89947ab0"
+  },
+  "frozen_inputs": {
+   "calibration_items": {
+    "path": "artifacts/stages/stage-2/teacher_modes/calibration_v3/calib.hybrid_d4_base.v2.items.jsonl",
+    "sha256": "c335032d9bf497724489d646713810492512c50da545e57817734f9e59893a7e"
+   },
+   "preference_pairs": {
+    "path": "data/stages/stage-1/depth_margin_selection/frozen_v1/pairs.jsonl",
+    "sha256": "9ce465c89c355fa180cfd2b33ebffce90003ba6d29ce0a5d9d92a76b0ca61794"
+   },
+   "data_contract": {
+    "path": "data/stages/stage-1/depth_margin_selection/data_contract_v2.json",
+    "sha256": "bc3f3631acf5de93033dd3e9d593bbed31725ed7296d24616e0a009528a8a677"
+   },
+   "weights": "the KL's own aggregation on the full 558-turn set, frozen in the data contract (contract.full_set_weights)"
+  },
+  "core": {
+   "_rule": "the core operators stay generic: no layer index, teacher or pair file is written into src/aadistill",
+   "margin": "src/aadistill/initialization/statistics/response_margin.py",
+   "greedy": "src/aadistill/initialization/statistics/contribution.py :: greedy_removal"
+  },
+  "experiment_code": [
+   "scripts/stages/stage-1/depth_margin_selection/search.py",
+   "scripts/stages/stage-1/depth_margin_selection/driver.py"
+  ]
+ },
+ "initialization": {
+  "_reuse": "same teacher (the revision below) and the same 36 -> 16 setting: reuse this untrained init directly (verify model.safetensors' sha256 at load); any other teacher or depth: run the method above on its frozen inputs",
+  "teacher": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c",
+  "n_layers": 36,
+  "keep": 16,
+  "init_record": {
+   "path": "logs/stages/stage-1/depth_margin_selection/inits/depth_margin_real/init_record.json",
+   "sha256": "3086c0be26043a902707735efc164c82d059f78dc9559a0f5f3160df5f86ec2e"
+  },
+  "kept_layers": "in the init record (checkpoint.kept), the selection run's own record; not copied here",
+  "model_safetensors_sha256": "a16c81adb7f88059009cd8511940455024d87e47ccc3daae463e4061df8413c5",
+  "artifact_digest": "f7bff85acd6ddbd73309abfcd9dec52273d5bc726d587093eb96819c8ec59355",
+  "selection_run": "logs/stages/stage-1/depth_margin_selection/runs/dms_select_20261203_183219",
+  "placement": {
+   "relay": "AlphaAvatar/aadistill-artifacts",
+   "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/init/f7bff85acd6ddbd7"
+  }
+ },
+ "post_training_comparators": {
+  "_rule": "seed-matched: a new experiment trained at seed 20260726 is compared with R's seed-20260726 unit, one at 20260801 with R's seed-20260801 unit; the existing full eval-set-1 evidence is reused, never regenerated",
+  "seeds": {
+   "20260726": {
+    "final_sha256": "e8b05426a82b8dd555de95fc29d3459e22b84e85340c5165d02b1673d179933c",
+    "kept_on": "dev_box",
+    "finals_record": {
+     "path": "logs/stages/stage-1/depth_margin_selection/storage/finals_depth_margin_real.json",
+     "sha256": "1a683a6ec190f77b2509294b194c1111df244db8fd26326cf17688eee1d40cb3"
+    },
+    "training_plan": {
+     "path": "logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_real.json",
+     "sha256": "716f05ad8d58e0ded1cbee8bc2fbd94a0d010b35f0b07da1dbc44e3f7454fbec"
+    },
+    "training_run": "dms_train_20261204_214016",
+    "evidence_dir": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_214016/evidence/depth_margin_real-s20260726",
+    "secured_evaluation": "~/aad-artifacts/stage1_depth_margin_selection/dms_train_20261204_214016/store/out"
+   },
+   "20260801": {
+    "final_sha256": "c3e8584820a3d42c9fd590b02e680915ec6c740a05530dd54c92bdb9f674ccb5",
+    "kept_on": "relay",
+    "finals_record": {
+     "path": "logs/stages/stage-1/depth_margin_selection/storage/finals_depth_margin_real_s20260801.json",
+     "sha256": "85dabd75d9b211d1cf86b9aaa7b39ac98c01d5fd8dcb529c04a26bb26fe0b880"
+    },
+    "training_plan": {
+     "path": "logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_real_s20260801.json",
+     "sha256": "e5d6ad475e7ff92369d5e4abec8e04171e81ca16b47bc46107e0b99a4288f55c"
+    },
+    "training_run": "dms_train_real_s20260801_20261207_095731",
+    "evidence_dir": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_real_s20260801_20261207_095731/evidence/depth_margin_real-s20260801",
+    "secured_evaluation": "~/aad-artifacts/stage1_depth_margin_selection/dms_train_real_s20260801_20261207_095731/store/out"
+   }
+  }
+ },
+ "results_as_recorded": {
+  "source": {
+   "path": "logs/stages/stage-1/depth_margin_selection/results/comparisons_two_seeds.json",
+   "sha256": "df98936195a19e2bc205f8a6d6f9c4892ad46b0fad105396b73d67a45dade31b"
+  },
+  "thinking_static_core_570": {
+   "R_minus_D_items": {
+    "20260726": 28,
+    "20260801": -2,
+    "of": 570
+   },
+   "R_minus_D_two_seeds_pp": 2.28,
+   "ci95_pp": [
+    -0.09,
+    4.69
+   ],
+   "interval": "descriptive percentile 95% group-bootstrap interval with the four trained checkpoints fixed: item and group sampling only, not training randomness; no multiplicity correction"
+  },
+  "conclusion_kept": "the first seed's advantage over D did not replicate in the second seed",
+  "reports": [
+   "docs/stages/stage-1/depth_margin_selection/REPORT.md",
+   "docs/stages/stage-1/depth_margin_selection/REPORT_SEED2.md"
+  ]
+ },
+ "historical_control": {
+  "D": "SOB1's depth_only unit (KL greedy, causal KL against the intact teacher); its evidence, mapping, hashes and records stay; it is no longer the default depth comparator"
+ },
+ "retention": "R's untrained init and both seeds' finals are retained as this baseline's anchors (logs/maintenance/inventories/checkpoint_registry.json)",
+ "authorizes": "nothing"
+}

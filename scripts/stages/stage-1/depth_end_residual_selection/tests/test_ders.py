@@ -921,7 +921,13 @@ def test_the_earlier_experiments_designs_identities_and_records_are_unchanged():
              ":(exclude)logs/stages/stage-1/depth_margin_selection/runs/dms_train_real_s20260801_*",
              *(f":(exclude)scripts/stages/stage-1/depth_margin_selection/{f}" for f in
                ("launch.py", "proposal.py", "training_design.py", "seed2_analysis.py", "tests/test_seed2.py",
-                "tests/test_dms.py"))]
+                "tests/test_dms.py")),
+             #: 2026-12-08 (maintainer): R became the Stage 1 depth baseline (its resolver and test), the post-hoc
+             #: per-item diagnostic, and the cleanup that retired depth_residual_selection's weights (its report's
+             #: retention section says so); designs, plans, init records, runs and results stay byte-identical
+             *(f":(exclude)scripts/stages/stage-1/depth_margin_selection/{f}" for f in
+               ("baseline.py", "item_diagnostic.py", "tests/test_baseline.py")),
+             ":(exclude)docs/stages/stage-1/depth_residual_selection/REPORT.md"]
     for p in ("configs/stages/stage-1/depth_residual_selection", *drs,
               "logs/stages/stage-1/depth_residual_selection/inits", "logs/stages/stage-1/depth_residual_selection/plans",
               "logs/stages/stage-1/depth_residual_selection/runs", "logs/stages/stage-1/depth_residual_selection/results",

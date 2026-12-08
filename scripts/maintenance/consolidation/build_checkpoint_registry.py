@@ -136,6 +136,20 @@ CLASSIFY: dict[str, dict] = {
         reconstruction="init_driver.py from the teacher, selection.json and the replayed statistics (gated bit for "
                        "bit against the journal)",
         reconstruction_cost="one L40S, about 25 min", disposition="keep"),
+    #: The Stage 1 depth initialization baseline (maintainer decision 2026-12-08: R, depth_margin_selection's real-margin
+    #: arm; configs/stages/stage-1/depth_initialization_baseline.json): R's seed-20260726 final, on the dev box since
+    #: storage option A (2026-12-05). Its init and its seed-20260801 final are on the relay (`depth_baseline_anchors`).
+    "aad-artifacts/stage1_depth_margin_selection/depth_margin_real-s20260726/final": dict(
+        experiment="depth_margin_selection", role="R's seed-20260726 trained final (fp32): the Stage 1 depth "
+                                                  "baseline's seed-matched comparator at 20260726",
+        retention="canonical", status="active",
+        why="the Stage 1 depth initialization baseline's anchor (maintainer 2026-12-08; "
+            "configs/stages/stage-1/depth_initialization_baseline.json :: post_training_comparators)",
+        never_delete="the depth baseline's seed-20260726 comparator and its only copy (relay copy relocated to the dev "
+                     "box 2026-12-05, tombstone relay_dms_option_a_dms_final_depth_margin_real_e8b05426a82b8dd5)",
+        reconstruction="retrain: logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_real.json "
+                       "from R's init (new weights, not these bytes)",
+        reconstruction_cost="one L40S training session, about $16", disposition="keep"),
     #: SOB1's three phase-1 initializations and mappings, retained from the relay (launch.py retain; logs/stages/stage-1/
     #: single_operator_budget/storage/local_retention.json), and phase 2's six finals (<arm>-s<seed>/final/;
     #: storage/local_retention_phase2.json): FFN + attention's two moved here from the relay on 2026-11-26 (maintainer
@@ -150,9 +164,11 @@ CLASSIFY: dict[str, dict] = {
         why="the initializations were the inputs of phase 2's six recovery runs (plans/training_plan_<arm>.json; "
             "phase 2 COMPLETE, its kind closed, so no run consumes them now); a final is a measured endpoint of the "
             "completed study (results/study_completion.json, 2026-11-25 COMPLETE)",
-        never_delete="D's seed-20260726 final here is its only copy (relay copy retired, tombstones "
-                     "relay_sob1_train_*) and the endpoint the report measured, kept at its approved placement; D's "
-                     "init is here since its relocation from the relay (2026-12-05). Retired (maintainer, dev-box "
+        never_delete="D's init and seed-20260726 final weights were retired 2026-12-08 (maintainer: R became the depth "
+                     "baseline, D a historical control read from its evidence; tombstones devbox_20261208_sob1_*): no "
+                     "SOB1 weight file is left here, only configs, records and sealed sets. Before that: D's "
+                     "seed-20260726 final was its only copy (relay copy retired, tombstones relay_sob1_train_*) and "
+                     "D's init was here since its relocation from the relay (2026-12-05). Retired (maintainer, dev-box "
                      "disk): the three seed-20260801 finals' weights 2026-12-01 (tombstones devbox_20261201_sob1_*); "
                      "the width and FFN + attention seed-20260726 finals' and initializations' weights 2026-12-06 "
                      "(tombstones devbox_20261206_sob1_*), their configs, records and sealed sets stay. DECLARED CONSUMERS (DMR1, prepared 2026-11-26): the depth "
@@ -920,6 +936,43 @@ def scientific_artifacts(entries: list[dict]) -> dict:
                 "derived from the family manifest, not from the bytes"),
         }
     out.update(stage0_calibration_volume(attach))
+    out.update(depth_baseline_anchors(attach))
+    return out
+
+
+DEPTH_BASELINE_REL = "configs/stages/stage-1/depth_initialization_baseline.json"
+
+
+def depth_baseline_anchors(attach) -> dict[str, dict]:
+    """The Stage 1 depth initialization baseline's three weight anchors -- R's untrained init and its two seeds'
+    finals -- DERIVED from the baseline record through its own resolver, so the registry protects exactly what the
+    baseline names, wherever the bytes are (two of the three are on the relay only). Raises if the record does not
+    resolve: a registry that silently dropped the baseline's protection would be the worse failure."""
+    from stages.depth_margin_selection import baseline as DB
+    doc = DB.resolve(REPO_ROOT)
+    ini = doc["initialization"]
+    consumers = [f"the Stage 1 depth initialization baseline ({DEPTH_BASELINE_REL}, {doc['baseline_id']})"]
+    out: dict[str, dict] = {}
+    rows = [("stage1_depth_baseline_init", ini["model_safetensors_sha256"],
+             f"{ini['placement']['prefix']}/init/model.safetensors",
+             "R's untrained 36 -> 16 init (bf16): reused directly by same-teacher 36 -> 16 depth experiments",
+             "rebuild from the root teacher's kept blocks (the init record's checkpoint.kept); byte identity not "
+             "verified")]
+    for seed, c in doc["post_training_comparators"]["seeds"].items():
+        prefix = json.loads((REPO_ROOT / c["finals_record"]["path"]).read_text())["products"][
+            f"depth_margin_real-s{seed}/final"].get("prefix")
+        rows.append((f"stage1_depth_baseline_s{seed}_final", c["final_sha256"],
+                     f"{prefix}/model.safetensors" if c["kept_on"] == "relay" else None,
+                     f"R's seed-{seed} trained final (fp32): the seed-matched comparator at {seed}",
+                     f"retrain {c['training_plan']['path']} (new weights, not these bytes)"))
+    for key, sha, relay_copy, role, recon in rows:
+        row = {"artifact_id": key, "role": role,
+               "identity": {"model_safetensors_sha256": sha},
+               "identity_owner": DEPTH_BASELINE_REL, "relay_copy": relay_copy,
+               "retention": "canonical", "protected": True,
+               "consumers": consumers, "open_consumers": consumers,
+               "_kept_for": "the baseline's anchor (maintainer decision 2026-12-08)"}
+        out[key] = attach(row, sha, recon)
     return out
 
 

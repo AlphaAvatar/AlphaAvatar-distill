@@ -135,9 +135,10 @@ INVENTORY_RULES = (
      "its records and sealed sets stay"),
     ("durable/stage1_depth_merge/depth_merge_split/statistics", "KEEP", "v1-new's build statistics (the init's "
      "provenance)"),
-    ("durable/stage1_single_operator_budget/depth_only/init", "KEEP", "V2-D's base: the pod stages it from here "
-     "(D's init, kept, maintainer 2026-11-29; its only copy since its dev-box copy was retired 2026-12-01, tombstone "
-     "devbox_20261201_sob1_depth_only_init_copy)"),
+    ("durable/stage1_single_operator_budget/depth_only/init", "RETIRED", "D's init 76c8ca19... (V2-D's base): "
+     "relocated to the dev box 2026-12-05 (storage/init_depth_only.json), its relay copy removed; the dev-box weights "
+     "retired 2026-12-08 (maintainer: R is the depth baseline, D a historical control; tombstone "
+     "devbox_20261208_sob1_depth_only_init); its records and tensor digests stay"),
     ("durable/stage1_single_operator_budget/residual_width/init", "KEEP", "the init's mapping files (no dev-box "
      "copy); its init/ copy was retired 2026-11-28"),
     ("durable/stage1_single_operator_budget/ffn_attention/init", "KEEP", "the init's mapping file (no dev-box copy); "
@@ -148,24 +149,28 @@ INVENTORY_RULES = (
      "relay_dms_option_a_v2d_final_*; logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_kept.json); the "
      "dev-box copy's weights retired 2026-12-06 (maintainer, dev-box disk; tombstone "
      "devbox_20261206_dmr1_depth_loop_kept_s20260726_final)"),
-    ("durable/stage1_depth_margin_selection/depth_margin_real/init", "KEEP", "the real-margin arm's 16-layer init "
-     "(dms_select_20261203_183219): both seeds' training sessions stage it from here, its only copy (kept, maintainer "
-     "2026-12-07)"),
+    ("durable/stage1_depth_margin_selection/depth_margin_real/init", "KEEP", "R's untrained 16-layer init a16c81ad... "
+     "(dms_select_20261203_183219), its only copy: the Stage 1 depth initialization baseline's init (maintainer "
+     "2026-12-08; configs/stages/stage-1/depth_initialization_baseline.json), reused by same-teacher 36 -> 16 work"),
+    ("durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final", "KEEP", "R's "
+     "seed-20260801 final c3e85848..., its only copy: the depth baseline's seed-matched comparator at 20260801 "
+     "(maintainer 2026-12-08)"),
     ("durable/stage1_depth_margin_selection/depth_margin_grad/init", "RETIRED", "the pure-gradient arm's 16-layer init "
      "0e9f2b51... (dms_select_20261203_183219): deleted 2026-12-07 for the real-margin second seed's training peak "
      "(maintainer; tombstone relay_20261207_dms_depth_margin_grad_init); its init record stays"),
-    ("durable/stage1_depth_residual_selection/depth_residual/init", "KEEP", "the residual arm's 16-layer init "
-     "(drs_select_20261205_122840, 04f38895...): kept on the relay, its only copy (maintainer's third brief of "
-     "2026-12-04; retention pending the review of its REPORT.md section 9)"),
-    ("durable/stage1_depth_residual_selection/depth_residual/depth_residual-s20260726/final", "KEEP", "the residual "
-     "arm's trained final (drs_train_20261205_131358, e5797762...): kept on the relay, its only copy (maintainer's "
-     "third brief of 2026-12-04; retention pending the review of its REPORT.md section 9)"),
-    ("durable/stage1_depth_end_residual_selection/depth_end_residual/init", "KEEP", "the end-residual arm's 16-layer "
-     "init (ders_select_20261206_120129, 51fe0f17...): its only copy, kept for review and a possible second seed "
-     "(maintainer 2026-12-06)"),
-    ("durable/stage1_depth_end_residual_selection/depth_end_residual/depth_end_residual-s20260726/final", "KEEP",
-     "the end-residual arm's trained final (ders_train_20261206_151957, 2c207a3a...): its only copy, kept on the "
-     "relay for review and a possible second seed (maintainer 2026-12-06)"),
+    ("durable/stage1_depth_residual_selection/depth_residual/init", "RETIRED", "the residual arm's 16-layer init "
+     "52e2a262... (drs_select_20261205_122840, artifact 04f38895...): deleted 2026-12-08 on the maintainer's cleanup "
+     "decision (tombstone relay_20261208_drs_depth_residual_init); its init record and results stay"),
+    ("durable/stage1_depth_residual_selection/depth_residual/depth_residual-s20260726/final", "RETIRED", "the residual "
+     "arm's trained final e5797762... (drs_train_20261205_131358): deleted 2026-12-08 on the maintainer's cleanup "
+     "decision (tombstone relay_20261208_drs_depth_residual_s20260726_final); its sealed sets and records stay"),
+    ("durable/stage1_depth_end_residual_selection/depth_end_residual/init", "RETIRED", "the end-residual arm's "
+     "16-layer init 51fe0f17... (ders_select_20261206_120129): deleted 2026-12-08 on the maintainer's cleanup decision "
+     "(tombstone relay_20261208_ders_depth_end_residual_init); its init record and results stay"),
+    ("durable/stage1_depth_end_residual_selection/depth_end_residual/depth_end_residual-s20260726/final", "RETIRED",
+     "the end-residual arm's trained final 2c207a3a... (ders_train_20261206_151957): deleted 2026-12-08 on the "
+     "maintainer's cleanup decision (tombstone relay_20261208_ders_depth_end_residual_s20260726_final); its sealed "
+     "sets and records stay"),
     ("durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/final", "RETIRED", "V2-M's trained "
      "final (dmr1_loop_train_20261201_143710; kept 2026-11-30); retired 2026-12-06 (maintainer: historical checkpoints "
      "with their results may be deleted) for depth_end_residual_selection's training peak, tombstone "

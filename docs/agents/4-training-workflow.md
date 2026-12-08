@@ -161,6 +161,27 @@ seed 20260726, unless their own registered design says otherwise.
 - **History is unchanged.** Earlier experiments keep their registered seeds and
   protocols.
 
+**Depth initialization baseline (maintainer decision 2026-12-08).** Stage 1
+depth-initialization work starts from R: the real-response preference-margin
+layer selection (`depth_margin_selection`, arm `depth_margin_real`).
+- **Where it lives.** `configs/stages/stage-1/depth_initialization_baseline.json`
+  (`stage1.depth.real_margin_v1`), resolved by
+  `stages.depth_margin_selection.baseline`. Cite its path and sha256; never
+  retype a term from it.
+- **The method.** With the current student S as reference, bypass each
+  candidate layer l and score Δ_l = J(S) − J(S∖l) on R's frozen calibration
+  data, preference pairs and weights. Delete the layer with the smallest
+  signed Δ_l, then re-score on the smaller student, until 36 → 16. The core
+  operators stay generic; the kept layers live in the experiment's init record.
+- **Reuse.** With the same teacher and the same 36 → 16 setting, reuse R's
+  registered untrained init (`a16c81ad…`, artifact `f7bff85a…`).
+- **Comparators are seed-matched.** A new experiment trained at seed 20260726
+  compares with R's 20260726 unit, and one at 20260801 with R's 20260801 unit,
+  on the existing full eval-set-1 evidence.
+- **History is unchanged.** D (SOB1's KL greedy selection) stays a historical
+  control, and completed experiments keep the baselines they registered. The
+  full-structure forward baseline above is not changed by this decision.
+
 Default action policy:
 
 * **Act directly** for implementing initialization code, toy-model shape checks, small CPU/GPU dry runs, local baseline scaffolding, and metadata logging.

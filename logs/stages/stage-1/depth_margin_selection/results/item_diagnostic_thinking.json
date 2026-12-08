@@ -1,0 +1,1565 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.item_diagnostic/v1",
+ "post_hoc": true,
+ "mode": "H-T",
+ "n_items": 570,
+ "units": {
+  "R1": {
+   "arm": "depth_margin_real",
+   "seed": 20260726,
+   "final_sha256": "e8b05426a82b8dd555de95fc29d3459e22b84e85340c5165d02b1673d179933c",
+   "training_run": "dms_train_20261204_214016",
+   "store": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/dms_train_20261204_214016/store/out"
+  },
+  "D1": {
+   "arm": "depth_only",
+   "seed": 20260726,
+   "final_sha256": "5635c33e6b414bd0bd361c450f132c41050e69c68cd948a734c2bfd27a86f80b",
+   "training_run": "sob1_train_depth_only_20261122_223829",
+   "store": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/sob1_train_depth_only_20261122_223829/store/out"
+  },
+  "R2": {
+   "arm": "depth_margin_real",
+   "seed": 20260801,
+   "final_sha256": "c3e8584820a3d42c9fd590b02e680915ec6c740a05530dd54c92bdb9f674ccb5",
+   "training_run": "dms_train_real_s20260801_20261207_095731",
+   "store": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/dms_train_real_s20260801_20261207_095731/store/out"
+  },
+  "D2": {
+   "arm": "depth_only",
+   "seed": 20260801,
+   "final_sha256": "e4159f1fc5b1f884b5bd43017651a7f70f4ef54d5fa58ff14165962b4e341f98",
+   "training_run": "sob1_train_depth_only_20261122_223829",
+   "store": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/sob1_train_depth_only_20261122_223829/store/out"
+  }
+ },
+ "focus": [
+  "task_contained_deduction",
+  "compositional_generalization"
+ ],
+ "axes": {
+  "abstract_analogical": {
+   "n": 95,
+   "correct": {
+    "R1": 2,
+    "D1": 1,
+    "R2": 1,
+    "D2": 1
+   },
+   "gap": {
+    "s20260726": 1,
+    "s20260801": 0,
+    "change": -1,
+    "from_R": -1,
+    "from_D": 0,
+    "identity": "(R2 - D2) - (R1 - D1) = (R2 - R1) - (D2 - D1)"
+   },
+   "transitions": {
+    "R": {
+     "right_to_wrong": 2,
+     "wrong_to_right": 1,
+     "both_right": 0,
+     "both_wrong": 92,
+     "n": 95,
+     "net": -1
+    },
+    "D": {
+     "right_to_wrong": 1,
+     "wrong_to_right": 1,
+     "both_right": 0,
+     "both_wrong": 93,
+     "n": 95,
+     "net": 0
+    }
+   },
+   "within_seed": {
+    "s20260726": {
+     "R_only_right": 2,
+     "D_only_right": 1,
+     "both_right": 0,
+     "both_wrong": 92,
+     "n": 95
+    },
+    "s20260801": {
+     "R_only_right": 1,
+     "D_only_right": 1,
+     "both_right": 0,
+     "both_wrong": 93,
+     "n": 95
+    }
+   },
+   "by_family": {
+    "grid_transform@v1": {
+     "n": 48,
+     "R_right_to_wrong": 1,
+     "R_wrong_to_right": 0,
+     "D_right_to_wrong": 1,
+     "D_wrong_to_right": 0,
+     "R1": 1,
+     "D1": 1,
+     "R2": 0,
+     "D2": 0,
+     "R_net": -1,
+     "D_net": -1,
+     "gap_change": 0
+    },
+    "letter_analogy@v1": {
+     "n": 47,
+     "R_right_to_wrong": 1,
+     "R_wrong_to_right": 1,
+     "D_right_to_wrong": 0,
+     "D_wrong_to_right": 1,
+     "R1": 1,
+     "D1": 0,
+     "R2": 1,
+     "D2": 1,
+     "R_net": 0,
+     "D_net": 1,
+     "gap_change": -1
+    }
+   },
+   "wrong_answer_termination": {
+    "R_right_to_wrong": {
+     "natural_termination": 1,
+     "context_limit_hit": 1
+    },
+    "R_wrong_to_right": {
+     "natural_termination": 1
+    },
+    "D_right_to_wrong": {
+     "natural_termination": 1
+    },
+    "D_wrong_to_right": {
+     "natural_termination": 1
+    }
+   },
+   "right_answer_termination": {
+    "R_right_to_wrong": {
+     "natural_termination": 2
+    },
+    "R_wrong_to_right": {
+     "natural_termination": 1
+    },
+    "D_right_to_wrong": {
+     "natural_termination": 1
+    },
+    "D_wrong_to_right": {
+     "natural_termination": 1
+    }
+   },
+   "terminations_by_transition": {
+    "R": {
+     "both_wrong": {
+      "s20260726": {
+       "natural_termination": 36,
+       "degeneration_stop": 44,
+       "context_limit_hit": 12
+      },
+      "s20260801": {
+       "natural_termination": 34,
+       "degeneration_stop": 32,
+       "context_limit_hit": 26
+      }
+     },
+     "right_to_wrong": {
+      "s20260726": {
+       "natural_termination": 2
+      },
+      "s20260801": {
+       "natural_termination": 1,
+       "context_limit_hit": 1
+      }
+     },
+     "wrong_to_right": {
+      "s20260726": {
+       "natural_termination": 1
+      },
+      "s20260801": {
+       "natural_termination": 1
+      }
+     }
+    },
+    "D": {
+     "both_wrong": {
+      "s20260726": {
+       "natural_termination": 40,
+       "degeneration_stop": 34,
+       "context_limit_hit": 19
+      },
+      "s20260801": {
+       "natural_termination": 49,
+       "degeneration_stop": 29,
+       "context_limit_hit": 15
+      }
+     },
+     "right_to_wrong": {
+      "s20260726": {
+       "natural_termination": 1
+      },
+      "s20260801": {
+       "natural_termination": 1
+      }
+     },
+     "wrong_to_right": {
+      "s20260726": {
+       "natural_termination": 1
+      },
+      "s20260801": {
+       "natural_termination": 1
+      }
+     }
+    }
+   },
+   "family_by_wrong_termination": {
+    "R_right_to_wrong": {
+     "grid_transform@v1": {
+      "context_limit_hit": 1
+     },
+     "letter_analogy@v1": {
+      "natural_termination": 1
+     }
+    },
+    "R_wrong_to_right": {
+     "letter_analogy@v1": {
+      "natural_termination": 1
+     }
+    },
+    "D_right_to_wrong": {
+     "grid_transform@v1": {
+      "natural_termination": 1
+     }
+    },
+    "D_wrong_to_right": {
+     "letter_analogy@v1": {
+      "natural_termination": 1
+     }
+    }
+   }
+  },
+  "compositional_generalization": {
+   "n": 144,
+   "correct": {
+    "R1": 38,
+    "D1": 24,
+    "R2": 30,
+    "D2": 29
+   },
+   "gap": {
+    "s20260726": 14,
+    "s20260801": 1,
+    "change": -13,
+    "from_R": -8,
+    "from_D": -5,
+    "identity": "(R2 - D2) - (R1 - D1) = (R2 - R1) - (D2 - D1)"
+   },
+   "transitions": {
+    "R": {
+     "right_to_wrong": 19,
+     "wrong_to_right": 11,
+     "both_right": 19,
+     "both_wrong": 95,
+     "n": 144,
+     "net": -8
+    },
+    "D": {
+     "right_to_wrong": 12,
+     "wrong_to_right": 17,
+     "both_right": 12,
+     "both_wrong": 103,
+     "n": 144,
+     "net": 5
+    }
+   },
+   "within_seed": {
+    "s20260726": {
+     "R_only_right": 20,
+     "D_only_right": 6,
+     "both_right": 18,
+     "both_wrong": 100,
+     "n": 144
+    },
+    "s20260801": {
+     "R_only_right": 20,
+     "D_only_right": 19,
+     "both_right": 10,
+     "both_wrong": 95,
+     "n": 144
+    }
+   },
+   "by_family": {
+    "counterfactual_arith@v1": {
+     "n": 48,
+     "R_right_to_wrong": 3,
+     "R_wrong_to_right": 2,
+     "D_right_to_wrong": 4,
+     "D_wrong_to_right": 2,
+     "R1": 5,
+     "D1": 4,
+     "R2": 4,
+     "D2": 2,
+     "R_net": -1,
+     "D_net": -2,
+     "gap_change": 1
+    },
+    "defined_ops@v1": {
+     "n": 48,
+     "R_right_to_wrong": 9,
+     "R_wrong_to_right": 4,
+     "D_right_to_wrong": 7,
+     "D_wrong_to_right": 5,
+     "R1": 21,
+     "D1": 15,
+     "R2": 16,
+     "D2": 13,
+     "R_net": -5,
+     "D_net": -2,
+     "gap_change": -3
+    },
+    "scan_language@v1": {
+     "n": 48,
+     "R_right_to_wrong": 7,
+     "R_wrong_to_right": 5,
+     "D_right_to_wrong": 1,
+     "D_wrong_to_right": 10,
+     "R1": 12,
+     "D1": 5,
+     "R2": 10,
+     "D2": 14,
+     "R_net": -2,
+     "D_net": 9,
+     "gap_change": -11
+    }
+   },
+   "wrong_answer_termination": {
+    "R_right_to_wrong": {
+     "natural_termination": 16,
+     "degeneration_stop": 3
+    },
+    "R_wrong_to_right": {
+     "natural_termination": 9,
+     "degeneration_stop": 2
+    },
+    "D_right_to_wrong": {
+     "degeneration_stop": 2,
+     "natural_termination": 10
+    },
+    "D_wrong_to_right": {
+     "natural_termination": 12,
+     "degeneration_stop": 3,
+     "context_limit_hit": 2
+    }
+   },
+   "right_answer_termination": {
+    "R_right_to_wrong": {
+     "natural_termination": 19
+    },
+    "R_wrong_to_right": {
+     "natural_termination": 11
+    },
+    "D_right_to_wrong": {
+     "natural_termination": 12
+    },
+    "D_wrong_to_right": {
+     "natural_termination": 17
+    }
+   },
+   "terminations_by_transition": {
+    "R": {
+     "both_right": {
+      "s20260726": {
+       "natural_termination": 19
+      },
+      "s20260801": {
+       "natural_termination": 19
+      }
+     },
+     "both_wrong": {
+      "s20260726": {
+       "natural_termination": 74,
+       "degeneration_stop": 17,
+       "context_limit_hit": 4
+      },
+      "s20260801": {
+       "natural_termination": 71,
+       "context_limit_hit": 6,
+       "degeneration_stop": 18
+      }
+     },
+     "right_to_wrong": {
+      "s20260726": {
+       "natural_termination": 19
+      },
+      "s20260801": {
+       "natural_termination": 16,
+       "degeneration_stop": 3
+      }
+     },
+     "wrong_to_right": {
+      "s20260726": {
+       "natural_termination": 9,
+       "degeneration_stop": 2
+      },
+      "s20260801": {
+       "natural_termination": 11
+      }
+     }
+    },
+    "D": {
+     "both_right": {
+      "s20260726": {
+       "natural_termination": 12
+      },
+      "s20260801": {
+       "natural_termination": 12
+      }
+     },
+     "both_wrong": {
+      "s20260726": {
+       "degeneration_stop": 15,
+       "natural_termination": 87,
+       "context_limit_hit": 1
+      },
+      "s20260801": {
+       "natural_termination": 83,
+       "degeneration_stop": 16,
+       "context_limit_hit": 4
+      }
+     },
+     "right_to_wrong": {
+      "s20260726": {
+       "natural_termination": 12
+      },
+      "s20260801": {
+       "degeneration_stop": 2,
+       "natural_termination": 10
+      }
+     },
+     "wrong_to_right": {
+      "s20260726": {
+       "natural_termination": 12,
+       "degeneration_stop": 3,
+       "context_limit_hit": 2
+      },
+      "s20260801": {
+       "natural_termination": 17
+      }
+     }
+    }
+   },
+   "family_by_wrong_termination": {
+    "R_right_to_wrong": {
+     "counterfactual_arith@v1": {
+      "degeneration_stop": 2,
+      "natural_termination": 1
+     },
+     "defined_ops@v1": {
+      "natural_termination": 9
+     },
+     "scan_language@v1": {
+      "natural_termination": 6,
+      "degeneration_stop": 1
+     }
+    },
+    "R_wrong_to_right": {
+     "counterfactual_arith@v1": {
+      "natural_termination": 1,
+      "degeneration_stop": 1
+     },
+     "defined_ops@v1": {
+      "natural_termination": 4
+     },
+     "scan_language@v1": {
+      "degeneration_stop": 1,
+      "natural_termination": 4
+     }
+    },
+    "D_right_to_wrong": {
+     "counterfactual_arith@v1": {
+      "degeneration_stop": 2,
+      "natural_termination": 2
+     },
+     "defined_ops@v1": {
+      "natural_termination": 7
+     },
+     "scan_language@v1": {
+      "natural_termination": 1
+     }
+    },
+    "D_wrong_to_right": {
+     "counterfactual_arith@v1": {
+      "degeneration_stop": 2
+     },
+     "defined_ops@v1": {
+      "natural_termination": 5
+     },
+     "scan_language@v1": {
+      "natural_termination": 7,
+      "degeneration_stop": 1,
+      "context_limit_hit": 2
+     }
+    }
+   }
+  },
+  "inductive_rule_discovery": {
+   "n": 142,
+   "correct": {
+    "R1": 10,
+    "D1": 15,
+    "R2": 13,
+    "D2": 16
+   },
+   "gap": {
+    "s20260726": -5,
+    "s20260801": -3,
+    "change": 2,
+    "from_R": 3,
+    "from_D": -1,
+    "identity": "(R2 - D2) - (R1 - D1) = (R2 - R1) - (D2 - D1)"
+   },
+   "transitions": {
+    "R": {
+     "right_to_wrong": 4,
+     "wrong_to_right": 7,
+     "both_right": 6,
+     "both_wrong": 125,
+     "n": 142,
+     "net": 3
+    },
+    "D": {
+     "right_to_wrong": 7,
+     "wrong_to_right": 8,
+     "both_right": 8,
+     "both_wrong": 119,
+     "n": 142,
+     "net": 1
+    }
+   },
+   "within_seed": {
+    "s20260726": {
+     "R_only_right": 5,
+     "D_only_right": 10,
+     "both_right": 5,
+     "both_wrong": 122,
+     "n": 142
+    },
+    "s20260801": {
+     "R_only_right": 9,
+     "D_only_right": 12,
+     "both_right": 4,
+     "both_wrong": 117,
+     "n": 142
+    }
+   },
+   "by_family": {
+    "list_induction@v1": {
+     "n": 48,
+     "R_right_to_wrong": 2,
+     "R_wrong_to_right": 3,
+     "D_right_to_wrong": 3,
+     "D_wrong_to_right": 4,
+     "R1": 7,
+     "D1": 10,
+     "R2": 8,
+     "D2": 11,
+     "R_net": 1,
+     "D_net": 1,
+     "gap_change": 0
+    },
+    "sequence_induction@v1": {
+     "n": 48,
+     "R_right_to_wrong": 2,
+     "R_wrong_to_right": 2,
+     "D_right_to_wrong": 4,
+     "D_wrong_to_right": 2,
+     "R1": 2,
+     "D1": 5,
+     "R2": 2,
+     "D2": 3,
+     "R_net": 0,
+     "D_net": -2,
+     "gap_change": 2
+    },
+    "string_induction@v1": {
+     "n": 46,
+     "R_right_to_wrong": 0,
+     "R_wrong_to_right": 2,
+     "D_right_to_wrong": 0,
+     "D_wrong_to_right": 2,
+     "R1": 1,
+     "D1": 0,
+     "R2": 3,
+     "D2": 2,
+     "R_net": 2,
+     "D_net": 2,
+     "gap_change": 0
+    }
+   },
+   "wrong_answer_termination": {
+    "R_right_to_wrong": {
+     "degeneration_stop": 3,
+     "natural_termination": 1
+    },
+    "R_wrong_to_right": {
+     "degeneration_stop": 2,
+     "context_limit_hit": 1,
+     "natural_termination": 4
+    },
+    "D_right_to_wrong": {
+     "natural_termination": 4,
+     "context_limit_hit": 1,
+     "degeneration_stop": 2
+    },
+    "D_wrong_to_right": {
+     "natural_termination": 5,
+     "degeneration_stop": 3
+    }
+   },
+   "right_answer_termination": {
+    "R_right_to_wrong": {
+     "natural_termination": 4
+    },
+    "R_wrong_to_right": {
+     "natural_termination": 7
+    },
+    "D_right_to_wrong": {
+     "natural_termination": 7
+    },
+    "D_wrong_to_right": {
+     "natural_termination": 8
+    }
+   },
+   "terminations_by_transition": {
+    "R": {
+     "both_right": {
+      "s20260726": {
+       "natural_termination": 6
+      },
+      "s20260801": {
+       "natural_termination": 6
+      }
+     },
+     "both_wrong": {
+      "s20260726": {
+       "natural_termination": 51,
+       "context_limit_hit": 13,
+       "degeneration_stop": 61
+      },
+      "s20260801": {
+       "degeneration_stop": 52,
+       "context_limit_hit": 14,
+       "natural_termination": 59
+      }
+     },
+     "right_to_wrong": {
+      "s20260726": {
+       "natural_termination": 4
+      },
+      "s20260801": {
+       "degeneration_stop": 3,
+       "natural_termination": 1
+      }
+     },
+     "wrong_to_right": {
+      "s20260726": {
+       "degeneration_stop": 2,
+       "context_limit_hit": 1,
+       "natural_termination": 4
+      },
+      "s20260801": {
+       "natural_termination": 7
+      }
+     }
+    },
+    "D": {
+     "both_right": {
+      "s20260726": {
+       "natural_termination": 8
+      },
+      "s20260801": {
+       "natural_termination": 8
+      }
+     },
+     "both_wrong": {
+      "s20260726": {
+       "natural_termination": 80,
+       "context_limit_hit": 6,
+       "degeneration_stop": 33
+      },
+      "s20260801": {
+       "degeneration_stop": 39,
+       "context_limit_hit": 15,
+       "natural_termination": 65
+      }
+     },
+     "right_to_wrong": {
+      "s20260726": {
+       "natural_termination": 7
+      },
+      "s20260801": {
+       "natural_termination": 4,
+       "context_limit_hit": 1,
+       "degeneration_stop": 2
+      }
+     },
+     "wrong_to_right": {
+      "s20260726": {
+       "natural_termination": 5,
+       "degeneration_stop": 3
+      },
+      "s20260801": {
+       "natural_termination": 8
+      }
+     }
+    }
+   },
+   "family_by_wrong_termination": {
+    "R_right_to_wrong": {
+     "list_induction@v1": {
+      "degeneration_stop": 2
+     },
+     "sequence_induction@v1": {
+      "degeneration_stop": 1,
+      "natural_termination": 1
+     }
+    },
+    "R_wrong_to_right": {
+     "list_induction@v1": {
+      "context_limit_hit": 1,
+      "natural_termination": 2
+     },
+     "sequence_induction@v1": {
+      "degeneration_stop": 1,
+      "natural_termination": 1
+     },
+     "string_induction@v1": {
+      "natural_termination": 1,
+      "degeneration_stop": 1
+     }
+    },
+    "D_right_to_wrong": {
+     "list_induction@v1": {
+      "natural_termination": 2,
+      "degeneration_stop": 1
+     },
+     "sequence_induction@v1": {
+      "natural_termination": 2,
+      "context_limit_hit": 1,
+      "degeneration_stop": 1
+     }
+    },
+    "D_wrong_to_right": {
+     "list_induction@v1": {
+      "natural_termination": 3,
+      "degeneration_stop": 1
+     },
+     "sequence_induction@v1": {
+      "degeneration_stop": 1,
+      "natural_termination": 1
+     },
+     "string_induction@v1": {
+      "natural_termination": 1,
+      "degeneration_stop": 1
+     }
+    }
+   }
+  },
+  "task_contained_deduction": {
+   "n": 189,
+   "correct": {
+    "R1": 70,
+    "D1": 52,
+    "R2": 53,
+    "D2": 53
+   },
+   "gap": {
+    "s20260726": 18,
+    "s20260801": 0,
+    "change": -18,
+    "from_R": -17,
+    "from_D": -1,
+    "identity": "(R2 - D2) - (R1 - D1) = (R2 - R1) - (D2 - D1)"
+   },
+   "transitions": {
+    "R": {
+     "right_to_wrong": 27,
+     "wrong_to_right": 10,
+     "both_right": 43,
+     "both_wrong": 109,
+     "n": 189,
+     "net": -17
+    },
+    "D": {
+     "right_to_wrong": 15,
+     "wrong_to_right": 16,
+     "both_right": 37,
+     "both_wrong": 121,
+     "n": 189,
+     "net": 1
+    }
+   },
+   "within_seed": {
+    "s20260726": {
+     "R_only_right": 28,
+     "D_only_right": 10,
+     "both_right": 42,
+     "both_wrong": 109,
+     "n": 189
+    },
+    "s20260801": {
+     "R_only_right": 19,
+     "D_only_right": 19,
+     "both_right": 34,
+     "both_wrong": 117,
+     "n": 189
+    }
+   },
+   "by_family": {
+    "entity_tracking@v1": {
+     "n": 48,
+     "R_right_to_wrong": 8,
+     "R_wrong_to_right": 1,
+     "D_right_to_wrong": 0,
+     "D_wrong_to_right": 7,
+     "R1": 32,
+     "D1": 26,
+     "R2": 25,
+     "D2": 33,
+     "R_net": -7,
+     "D_net": 7,
+     "gap_change": -14
+    },
+    "graph_paths@v1": {
+     "n": 47,
+     "R_right_to_wrong": 1,
+     "R_wrong_to_right": 2,
+     "D_right_to_wrong": 2,
+     "D_wrong_to_right": 2,
+     "R1": 1,
+     "D1": 2,
+     "R2": 2,
+     "D2": 2,
+     "R_net": 1,
+     "D_net": 0,
+     "gap_change": 1
+    },
+    "knights_knaves@v1": {
+     "n": 48,
+     "R_right_to_wrong": 8,
+     "R_wrong_to_right": 2,
+     "D_right_to_wrong": 3,
+     "D_wrong_to_right": 4,
+     "R1": 16,
+     "D1": 8,
+     "R2": 10,
+     "D2": 9,
+     "R_net": -6,
+     "D_net": 1,
+     "gap_change": -7
+    },
+    "ordering@v1": {
+     "n": 46,
+     "R_right_to_wrong": 10,
+     "R_wrong_to_right": 5,
+     "D_right_to_wrong": 10,
+     "D_wrong_to_right": 3,
+     "R1": 21,
+     "D1": 16,
+     "R2": 16,
+     "D2": 9,
+     "R_net": -5,
+     "D_net": -7,
+     "gap_change": 2
+    }
+   },
+   "wrong_answer_termination": {
+    "R_right_to_wrong": {
+     "natural_termination": 22,
+     "degeneration_stop": 4,
+     "context_limit_hit": 1
+    },
+    "R_wrong_to_right": {
+     "natural_termination": 7,
+     "degeneration_stop": 3
+    },
+    "D_right_to_wrong": {
+     "natural_termination": 12,
+     "context_limit_hit": 1,
+     "degeneration_stop": 2
+    },
+    "D_wrong_to_right": {
+     "natural_termination": 14,
+     "degeneration_stop": 2
+    }
+   },
+   "right_answer_termination": {
+    "R_right_to_wrong": {
+     "natural_termination": 27
+    },
+    "R_wrong_to_right": {
+     "natural_termination": 10
+    },
+    "D_right_to_wrong": {
+     "natural_termination": 15
+    },
+    "D_wrong_to_right": {
+     "natural_termination": 16
+    }
+   },
+   "terminations_by_transition": {
+    "R": {
+     "both_right": {
+      "s20260726": {
+       "natural_termination": 43
+      },
+      "s20260801": {
+       "natural_termination": 43
+      }
+     },
+     "both_wrong": {
+      "s20260726": {
+       "context_limit_hit": 5,
+       "natural_termination": 85,
+       "degeneration_stop": 19
+      },
+      "s20260801": {
+       "degeneration_stop": 15,
+       "natural_termination": 87,
+       "context_limit_hit": 7
+      }
+     },
+     "right_to_wrong": {
+      "s20260726": {
+       "natural_termination": 27
+      },
+      "s20260801": {
+       "natural_termination": 22,
+       "degeneration_stop": 4,
+       "context_limit_hit": 1
+      }
+     },
+     "wrong_to_right": {
+      "s20260726": {
+       "natural_termination": 7,
+       "degeneration_stop": 3
+      },
+      "s20260801": {
+       "natural_termination": 10
+      }
+     }
+    },
+    "D": {
+     "both_right": {
+      "s20260726": {
+       "natural_termination": 37
+      },
+      "s20260801": {
+       "natural_termination": 37
+      }
+     },
+     "both_wrong": {
+      "s20260726": {
+       "natural_termination": 102,
+       "degeneration_stop": 16,
+       "context_limit_hit": 3
+      },
+      "s20260801": {
+       "natural_termination": 81,
+       "context_limit_hit": 12,
+       "degeneration_stop": 28
+      }
+     },
+     "right_to_wrong": {
+      "s20260726": {
+       "natural_termination": 15
+      },
+      "s20260801": {
+       "natural_termination": 12,
+       "context_limit_hit": 1,
+       "degeneration_stop": 2
+      }
+     },
+     "wrong_to_right": {
+      "s20260726": {
+       "natural_termination": 14,
+       "degeneration_stop": 2
+      },
+      "s20260801": {
+       "natural_termination": 16
+      }
+     }
+    }
+   },
+   "family_by_wrong_termination": {
+    "R_right_to_wrong": {
+     "entity_tracking@v1": {
+      "natural_termination": 8
+     },
+     "graph_paths@v1": {
+      "degeneration_stop": 1
+     },
+     "knights_knaves@v1": {
+      "natural_termination": 6,
+      "degeneration_stop": 1,
+      "context_limit_hit": 1
+     },
+     "ordering@v1": {
+      "natural_termination": 8,
+      "degeneration_stop": 2
+     }
+    },
+    "R_wrong_to_right": {
+     "entity_tracking@v1": {
+      "natural_termination": 1
+     },
+     "graph_paths@v1": {
+      "degeneration_stop": 2
+     },
+     "knights_knaves@v1": {
+      "natural_termination": 2
+     },
+     "ordering@v1": {
+      "natural_termination": 4,
+      "degeneration_stop": 1
+     }
+    },
+    "D_right_to_wrong": {
+     "graph_paths@v1": {
+      "context_limit_hit": 1,
+      "degeneration_stop": 1
+     },
+     "knights_knaves@v1": {
+      "natural_termination": 3
+     },
+     "ordering@v1": {
+      "natural_termination": 9,
+      "degeneration_stop": 1
+     }
+    },
+    "D_wrong_to_right": {
+     "entity_tracking@v1": {
+      "natural_termination": 7
+     },
+     "graph_paths@v1": {
+      "degeneration_stop": 2
+     },
+     "knights_knaves@v1": {
+      "natural_termination": 4
+     },
+     "ordering@v1": {
+      "natural_termination": 3
+     }
+    }
+   }
+  }
+ },
+ "static_core": {
+  "n": 570,
+  "correct": {
+   "R1": 120,
+   "D1": 92,
+   "R2": 97,
+   "D2": 99
+  },
+  "gap": {
+   "s20260726": 28,
+   "s20260801": -2,
+   "change": -30,
+   "from_R": -23,
+   "from_D": -7,
+   "identity": "(R2 - D2) - (R1 - D1) = (R2 - R1) - (D2 - D1)"
+  },
+  "transitions": {
+   "R": {
+    "right_to_wrong": 52,
+    "wrong_to_right": 29,
+    "both_right": 68,
+    "both_wrong": 421,
+    "n": 570,
+    "net": -23
+   },
+   "D": {
+    "right_to_wrong": 35,
+    "wrong_to_right": 42,
+    "both_right": 57,
+    "both_wrong": 436,
+    "n": 570,
+    "net": 7
+   }
+  },
+  "within_seed": {
+   "s20260726": {
+    "R_only_right": 55,
+    "D_only_right": 27,
+    "both_right": 65,
+    "both_wrong": 423,
+    "n": 570
+   },
+   "s20260801": {
+    "R_only_right": 49,
+    "D_only_right": 51,
+    "both_right": 48,
+    "both_wrong": 422,
+    "n": 570
+   }
+  },
+  "by_family": {
+   "counterfactual_arith@v1": {
+    "n": 48,
+    "R_right_to_wrong": 3,
+    "R_wrong_to_right": 2,
+    "D_right_to_wrong": 4,
+    "D_wrong_to_right": 2,
+    "R1": 5,
+    "D1": 4,
+    "R2": 4,
+    "D2": 2,
+    "R_net": -1,
+    "D_net": -2,
+    "gap_change": 1
+   },
+   "defined_ops@v1": {
+    "n": 48,
+    "R_right_to_wrong": 9,
+    "R_wrong_to_right": 4,
+    "D_right_to_wrong": 7,
+    "D_wrong_to_right": 5,
+    "R1": 21,
+    "D1": 15,
+    "R2": 16,
+    "D2": 13,
+    "R_net": -5,
+    "D_net": -2,
+    "gap_change": -3
+   },
+   "entity_tracking@v1": {
+    "n": 48,
+    "R_right_to_wrong": 8,
+    "R_wrong_to_right": 1,
+    "D_right_to_wrong": 0,
+    "D_wrong_to_right": 7,
+    "R1": 32,
+    "D1": 26,
+    "R2": 25,
+    "D2": 33,
+    "R_net": -7,
+    "D_net": 7,
+    "gap_change": -14
+   },
+   "graph_paths@v1": {
+    "n": 47,
+    "R_right_to_wrong": 1,
+    "R_wrong_to_right": 2,
+    "D_right_to_wrong": 2,
+    "D_wrong_to_right": 2,
+    "R1": 1,
+    "D1": 2,
+    "R2": 2,
+    "D2": 2,
+    "R_net": 1,
+    "D_net": 0,
+    "gap_change": 1
+   },
+   "grid_transform@v1": {
+    "n": 48,
+    "R_right_to_wrong": 1,
+    "R_wrong_to_right": 0,
+    "D_right_to_wrong": 1,
+    "D_wrong_to_right": 0,
+    "R1": 1,
+    "D1": 1,
+    "R2": 0,
+    "D2": 0,
+    "R_net": -1,
+    "D_net": -1,
+    "gap_change": 0
+   },
+   "knights_knaves@v1": {
+    "n": 48,
+    "R_right_to_wrong": 8,
+    "R_wrong_to_right": 2,
+    "D_right_to_wrong": 3,
+    "D_wrong_to_right": 4,
+    "R1": 16,
+    "D1": 8,
+    "R2": 10,
+    "D2": 9,
+    "R_net": -6,
+    "D_net": 1,
+    "gap_change": -7
+   },
+   "letter_analogy@v1": {
+    "n": 47,
+    "R_right_to_wrong": 1,
+    "R_wrong_to_right": 1,
+    "D_right_to_wrong": 0,
+    "D_wrong_to_right": 1,
+    "R1": 1,
+    "D1": 0,
+    "R2": 1,
+    "D2": 1,
+    "R_net": 0,
+    "D_net": 1,
+    "gap_change": -1
+   },
+   "list_induction@v1": {
+    "n": 48,
+    "R_right_to_wrong": 2,
+    "R_wrong_to_right": 3,
+    "D_right_to_wrong": 3,
+    "D_wrong_to_right": 4,
+    "R1": 7,
+    "D1": 10,
+    "R2": 8,
+    "D2": 11,
+    "R_net": 1,
+    "D_net": 1,
+    "gap_change": 0
+   },
+   "ordering@v1": {
+    "n": 46,
+    "R_right_to_wrong": 10,
+    "R_wrong_to_right": 5,
+    "D_right_to_wrong": 10,
+    "D_wrong_to_right": 3,
+    "R1": 21,
+    "D1": 16,
+    "R2": 16,
+    "D2": 9,
+    "R_net": -5,
+    "D_net": -7,
+    "gap_change": 2
+   },
+   "scan_language@v1": {
+    "n": 48,
+    "R_right_to_wrong": 7,
+    "R_wrong_to_right": 5,
+    "D_right_to_wrong": 1,
+    "D_wrong_to_right": 10,
+    "R1": 12,
+    "D1": 5,
+    "R2": 10,
+    "D2": 14,
+    "R_net": -2,
+    "D_net": 9,
+    "gap_change": -11
+   },
+   "sequence_induction@v1": {
+    "n": 48,
+    "R_right_to_wrong": 2,
+    "R_wrong_to_right": 2,
+    "D_right_to_wrong": 4,
+    "D_wrong_to_right": 2,
+    "R1": 2,
+    "D1": 5,
+    "R2": 2,
+    "D2": 3,
+    "R_net": 0,
+    "D_net": -2,
+    "gap_change": 2
+   },
+   "string_induction@v1": {
+    "n": 46,
+    "R_right_to_wrong": 0,
+    "R_wrong_to_right": 2,
+    "D_right_to_wrong": 0,
+    "D_wrong_to_right": 2,
+    "R1": 1,
+    "D1": 0,
+    "R2": 3,
+    "D2": 2,
+    "R_net": 2,
+    "D_net": 2,
+    "gap_change": 0
+   }
+  },
+  "wrong_answer_termination": {
+   "R_right_to_wrong": {
+    "natural_termination": 40,
+    "degeneration_stop": 10,
+    "context_limit_hit": 2
+   },
+   "R_wrong_to_right": {
+    "degeneration_stop": 7,
+    "context_limit_hit": 1,
+    "natural_termination": 21
+   },
+   "D_right_to_wrong": {
+    "natural_termination": 27,
+    "degeneration_stop": 6,
+    "context_limit_hit": 2
+   },
+   "D_wrong_to_right": {
+    "natural_termination": 32,
+    "degeneration_stop": 8,
+    "context_limit_hit": 2
+   }
+  },
+  "right_answer_termination": {
+   "R_right_to_wrong": {
+    "natural_termination": 52
+   },
+   "R_wrong_to_right": {
+    "natural_termination": 29
+   },
+   "D_right_to_wrong": {
+    "natural_termination": 35
+   },
+   "D_wrong_to_right": {
+    "natural_termination": 42
+   }
+  },
+  "terminations_by_transition": {
+   "R": {
+    "both_right": {
+     "s20260726": {
+      "natural_termination": 68
+     },
+     "s20260801": {
+      "natural_termination": 68
+     }
+    },
+    "both_wrong": {
+     "s20260726": {
+      "natural_termination": 246,
+      "degeneration_stop": 141,
+      "context_limit_hit": 34
+     },
+     "s20260801": {
+      "natural_termination": 251,
+      "context_limit_hit": 53,
+      "degeneration_stop": 117
+     }
+    },
+    "right_to_wrong": {
+     "s20260726": {
+      "natural_termination": 52
+     },
+     "s20260801": {
+      "natural_termination": 40,
+      "degeneration_stop": 10,
+      "context_limit_hit": 2
+     }
+    },
+    "wrong_to_right": {
+     "s20260726": {
+      "degeneration_stop": 7,
+      "context_limit_hit": 1,
+      "natural_termination": 21
+     },
+     "s20260801": {
+      "natural_termination": 29
+     }
+    }
+   },
+   "D": {
+    "both_right": {
+     "s20260726": {
+      "natural_termination": 57
+     },
+     "s20260801": {
+      "natural_termination": 57
+     }
+    },
+    "both_wrong": {
+     "s20260726": {
+      "natural_termination": 309,
+      "degeneration_stop": 98,
+      "context_limit_hit": 29
+     },
+     "s20260801": {
+      "natural_termination": 278,
+      "degeneration_stop": 112,
+      "context_limit_hit": 46
+     }
+    },
+    "right_to_wrong": {
+     "s20260726": {
+      "natural_termination": 35
+     },
+     "s20260801": {
+      "natural_termination": 27,
+      "degeneration_stop": 6,
+      "context_limit_hit": 2
+     }
+    },
+    "wrong_to_right": {
+     "s20260726": {
+      "natural_termination": 32,
+      "degeneration_stop": 8,
+      "context_limit_hit": 2
+     },
+     "s20260801": {
+      "natural_termination": 42
+     }
+    }
+   }
+  },
+  "family_by_wrong_termination": {
+   "R_right_to_wrong": {
+    "counterfactual_arith@v1": {
+     "degeneration_stop": 2,
+     "natural_termination": 1
+    },
+    "defined_ops@v1": {
+     "natural_termination": 9
+    },
+    "entity_tracking@v1": {
+     "natural_termination": 8
+    },
+    "graph_paths@v1": {
+     "degeneration_stop": 1
+    },
+    "grid_transform@v1": {
+     "context_limit_hit": 1
+    },
+    "knights_knaves@v1": {
+     "natural_termination": 6,
+     "degeneration_stop": 1,
+     "context_limit_hit": 1
+    },
+    "letter_analogy@v1": {
+     "natural_termination": 1
+    },
+    "list_induction@v1": {
+     "degeneration_stop": 2
+    },
+    "ordering@v1": {
+     "natural_termination": 8,
+     "degeneration_stop": 2
+    },
+    "scan_language@v1": {
+     "natural_termination": 6,
+     "degeneration_stop": 1
+    },
+    "sequence_induction@v1": {
+     "degeneration_stop": 1,
+     "natural_termination": 1
+    }
+   },
+   "R_wrong_to_right": {
+    "counterfactual_arith@v1": {
+     "natural_termination": 1,
+     "degeneration_stop": 1
+    },
+    "defined_ops@v1": {
+     "natural_termination": 4
+    },
+    "entity_tracking@v1": {
+     "natural_termination": 1
+    },
+    "graph_paths@v1": {
+     "degeneration_stop": 2
+    },
+    "knights_knaves@v1": {
+     "natural_termination": 2
+    },
+    "letter_analogy@v1": {
+     "natural_termination": 1
+    },
+    "list_induction@v1": {
+     "context_limit_hit": 1,
+     "natural_termination": 2
+    },
+    "ordering@v1": {
+     "natural_termination": 4,
+     "degeneration_stop": 1
+    },
+    "scan_language@v1": {
+     "degeneration_stop": 1,
+     "natural_termination": 4
+    },
+    "sequence_induction@v1": {
+     "degeneration_stop": 1,
+     "natural_termination": 1
+    },
+    "string_induction@v1": {
+     "natural_termination": 1,
+     "degeneration_stop": 1
+    }
+   },
+   "D_right_to_wrong": {
+    "counterfactual_arith@v1": {
+     "degeneration_stop": 2,
+     "natural_termination": 2
+    },
+    "defined_ops@v1": {
+     "natural_termination": 7
+    },
+    "graph_paths@v1": {
+     "context_limit_hit": 1,
+     "degeneration_stop": 1
+    },
+    "grid_transform@v1": {
+     "natural_termination": 1
+    },
+    "knights_knaves@v1": {
+     "natural_termination": 3
+    },
+    "list_induction@v1": {
+     "natural_termination": 2,
+     "degeneration_stop": 1
+    },
+    "ordering@v1": {
+     "natural_termination": 9,
+     "degeneration_stop": 1
+    },
+    "scan_language@v1": {
+     "natural_termination": 1
+    },
+    "sequence_induction@v1": {
+     "natural_termination": 2,
+     "context_limit_hit": 1,
+     "degeneration_stop": 1
+    }
+   },
+   "D_wrong_to_right": {
+    "counterfactual_arith@v1": {
+     "degeneration_stop": 2
+    },
+    "defined_ops@v1": {
+     "natural_termination": 5
+    },
+    "entity_tracking@v1": {
+     "natural_termination": 7
+    },
+    "graph_paths@v1": {
+     "degeneration_stop": 2
+    },
+    "knights_knaves@v1": {
+     "natural_termination": 4
+    },
+    "letter_analogy@v1": {
+     "natural_termination": 1
+    },
+    "list_induction@v1": {
+     "natural_termination": 3,
+     "degeneration_stop": 1
+    },
+    "ordering@v1": {
+     "natural_termination": 3
+    },
+    "scan_language@v1": {
+     "natural_termination": 7,
+     "degeneration_stop": 1,
+     "context_limit_hit": 2
+    },
+    "sequence_induction@v1": {
+     "degeneration_stop": 1,
+     "natural_termination": 1
+    },
+    "string_induction@v1": {
+     "natural_termination": 1,
+     "degeneration_stop": 1
+    }
+   }
+  }
+ },
+ "terms": {
+  "transition": "an arm's result on one item at seed 20260726, then at seed 20260801",
+  "denominator": "the axis's items; each item counted once (its two seeds are one row)",
+  "termination": "the WRONG answer's stop_reason in a changed item: natural_termination (EOS: answered, wrong), degeneration_stop (the engine's repetition check), context_limit_hit (right-censored; no valid final answer)",
+  "task_family": "the item's generator_id"
+ },
+ "descriptive": "post hoc, no test, no interval, no decision rule (maintainer 2026-12-08)",
+ "computed_utc": "2026-12-08T08:41:25Z"
+}

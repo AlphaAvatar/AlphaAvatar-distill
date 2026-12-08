@@ -1,0 +1,170 @@
+{
+ "schema": "aadistill.maintenance.checkpoint_cleanup/v1",
+ "recorded_utc": "2026-12-08T09:00:50Z",
+ "decision": "logs/maintenance/decisions.md, 2026-12-08 (UTC) — Checkpoint cleanup after the Stage 1 depth baseline decision (maintainer decision)",
+ "retired": [
+  {
+   "tombstone": "relay_20261208_drs_depth_residual_init",
+   "store": "relay",
+   "path": "durable/stage1_depth_residual_selection/depth_residual/init/04f3889592f677b8/init/model.safetensors",
+   "weights_sha256": "52e2a26226df4638ec872de36f87ec69b4068fd67adac8e6cce724f85ae39f77",
+   "bytes": 4007722928,
+   "role": "depth_residual_selection's local-residual arm (depth_residual): the untrained 16-layer init 52e2a262... (bf16, artifact 04f3889592f677b8)",
+   "deleted_utc": "2026-12-08T08:53:47+00:00",
+   "reconstruction": "rebuild",
+   "byte_identical": "not_verified"
+  },
+  {
+   "tombstone": "relay_20261208_drs_depth_residual_s20260726_final",
+   "store": "relay",
+   "path": "durable/stage1_depth_residual_selection/depth_residual/depth_residual-s20260726/final/e57977624dc002f6/model.safetensors",
+   "weights_sha256": "e57977624dc002f6f82ab93bb46aa85ae4b768d98a15a4c40442d970a1d551e9",
+   "bytes": 8015427400,
+   "role": "depth_residual_selection's local-residual arm, seed 20260726: the trained final e57977624dc002f6 (fp32)",
+   "deleted_utc": "2026-12-08T08:54:03+00:00",
+   "reconstruction": "retrain",
+   "byte_identical": "not_expected"
+  },
+  {
+   "tombstone": "relay_20261208_ders_depth_end_residual_init",
+   "store": "relay",
+   "path": "durable/stage1_depth_end_residual_selection/depth_end_residual/init/453fae3ae535ec32/init/model.safetensors",
+   "weights_sha256": "51fe0f1758b2cb4f1f3081c6aa952e4a798a8dfb923de87a32a4cb31e2cdfb20",
+   "bytes": 4007722928,
+   "role": "depth_end_residual_selection's end-residual arm (depth_end_residual): the untrained 16-layer init 51fe0f17... (bf16, artifact 453fae3ae535ec32)",
+   "deleted_utc": "2026-12-08T08:54:21+00:00",
+   "reconstruction": "rebuild",
+   "byte_identical": "not_verified"
+  },
+  {
+   "tombstone": "relay_20261208_ders_depth_end_residual_s20260726_final",
+   "store": "relay",
+   "path": "durable/stage1_depth_end_residual_selection/depth_end_residual/depth_end_residual-s20260726/final/2c207a3a7390b779/model.safetensors",
+   "weights_sha256": "2c207a3a7390b779bfd5ffe2b548025700990c3815fcab46791f6b98672a5d2c",
+   "bytes": 8015427400,
+   "role": "depth_end_residual_selection's end-residual arm, seed 20260726: the trained final 2c207a3a7390b779 (fp32)",
+   "deleted_utc": "2026-12-08T08:54:38+00:00",
+   "reconstruction": "retrain",
+   "byte_identical": "not_expected"
+  },
+  {
+   "tombstone": "devbox_20261208_sob1_depth_only_s20260726_final",
+   "store": "dev_box",
+   "path": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/depth_only-s20260726/final/5635c33e6b414bd0/model.safetensors",
+   "weights_sha256": "5635c33e6b414bd0bd361c450f132c41050e69c68cd948a734c2bfd27a86f80b",
+   "bytes": 8015427400,
+   "role": "SOB1's depth-only unit (D, the KL greedy selection), seed 20260726: the trained final 5635c33e6b414bd0 (fp32), D's last trained weights",
+   "deleted_utc": "2026-12-08T08:55:13+00:00",
+   "reconstruction": "retrain",
+   "byte_identical": "not_expected"
+  },
+  {
+   "tombstone": "devbox_20261208_sob1_depth_only_init",
+   "store": "dev_box",
+   "path": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/depth_only/init/36888440ef83bfd6/init/model.safetensors",
+   "weights_sha256": "76c8ca19f0d9a7df3669b80b9c80788d206a73d4ef8ffbc3150099a726336222",
+   "bytes": 4007724000,
+   "role": "SOB1's depth-only initialization (D): the untrained 16-layer init 76c8ca19... (bf16, artifact 36888440ef83bfd6)",
+   "deleted_utc": "2026-12-08T08:55:17+00:00",
+   "reconstruction": "rebuild",
+   "byte_identical": "not_verified"
+  },
+  {
+   "tombstone": "devbox_20261208_dmr1_depth_merge_split_init",
+   "store": "dev_box",
+   "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge/depth_merge_split/init/7542805090724169/init/model.safetensors",
+   "weights_sha256": "1d556a8dba61d644ae5c266949a9c1b8cc8ab8c5139b8d7a370a8680a27e7d53",
+   "bytes": 4411449808,
+   "role": "DMR1's v1-new (depth_merge_split): the untrained 18-block init 1d556a8d... (bf16, artifact 7542805090724169), V2-M's base",
+   "deleted_utc": "2026-12-08T08:55:36+00:00",
+   "reconstruction": "rebuild",
+   "byte_identical": "not_verified"
+  }
+ ],
+ "freed": {
+  "relay_bytes": 24046300656,
+  "relay_gib": 22.395,
+  "dev_box_bytes": 16434601208,
+  "dev_box_gib": 15.306
+ },
+ "relay": {
+  "before": {
+   "read_utc": "2026-12-08T01:33:27Z",
+   "headroom_gib": 35.656,
+   "used_gib": 51.87,
+   "source": "the second seed's closeout reading (REPORT_SEED2.md section 5); the LFS listing re-read on 2026-12-08 before the deletions also summed 51.87 GiB"
+  },
+  "after": {
+   "read_utc": "2026-12-08T08:56:39Z",
+   "headroom_bytes": 62327357440,
+   "headroom_gib": 58.047,
+   "used_bytes": 31648268689,
+   "used_gib": 29.475,
+   "how": "stages.depth_merge.storage.live(): LFS batch endpoint bisection (nothing stored); used = the sum of list_lfs_files"
+  }
+ },
+ "dev_box": {
+  "after": {
+   "read_utc": "2026-12-08T09:00:50Z",
+   "free_bytes": 57883516928,
+   "free_gib": 53.91,
+   "size_gib": 196.49,
+   "how": "df -B1 /"
+  },
+  "before_derived": {
+   "free_gib": 38.6,
+   "how": "after minus the freed bytes; the dev box is shared with another session, so this is not a reading (df -h read 39G available before the deletions)"
+  }
+ },
+ "kept": {
+  "baseline_anchors": [
+   {
+    "what": "R's untrained 36 -> 16 init a16c81ad... (artifact f7bff85a...)",
+    "where": "relay durable/stage1_depth_margin_selection/depth_margin_real/init/f7bff85acd6ddbd7",
+    "needed_by": "the Stage 1 depth initialization baseline: same-teacher 36 -> 16 experiments reuse it (configs/stages/stage-1/depth_initialization_baseline.json :: initialization)",
+    "verified": "listed on the relay with LFS sha256 a16c81ad... (2026-12-08)"
+   },
+   {
+    "what": "R's seed-20260726 final e8b05426...",
+    "where": "dev box ~/aad-artifacts/stage1_depth_margin_selection/depth_margin_real-s20260726/final/e8b05426a82b8dd5",
+    "needed_by": "the baseline's seed-matched comparator at 20260726",
+    "verified": "re-hashed on the dev box by the registry build (2026-12-08)"
+   },
+   {
+    "what": "R's seed-20260801 final c3e85848...",
+    "where": "relay durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c",
+    "needed_by": "the baseline's seed-matched comparator at 20260801",
+    "verified": "listed on the relay with LFS sha256 c3e85848... (2026-12-08)"
+   }
+  ],
+  "outside_this_series": [
+   {
+    "what": "q2, the forward baseline's historical reference initialization (afd50c9f...)",
+    "where": "dev box phase_d1/d1_replay_002",
+    "needed_by": "configs/shared/baselines/initialization_forward_baseline_v3.json :: reference_artifacts (protected, canonical)"
+   },
+   {
+    "what": "the canonical 0.6B init and its random baseline",
+    "where": "repo artifacts/stages/stage-1/qwen3_0p6b_init_v0 and relay stage1/qwen3_0p6b_init_v0",
+    "needed_by": "the experiment index and a living recovery (canonical anchors)"
+   },
+   {
+    "what": "TPI1's teacher-parent init and the teacher residual statistics",
+    "where": "dev box stage1_teacher_parent_init",
+    "needed_by": "reproducibility_required by their own record (the width PCA's statistics; the teacher-parent method's input)"
+   },
+   {
+    "what": "permanent controls, Stage-0 finalists, pod wheelhouses, the A-MIX pack",
+    "where": "relay",
+    "needed_by": "their own INVENTORY_RULES (scripts/stages/stage-1/depth_merge/storage.py)"
+   }
+  ],
+  "evidence": "every config, mapping, init and finals record, hash, training log, budget record, generation, score and completion record of the seven retired weights stays; the search journals' per-round sums (.pt) of drs_select and ders_select are search evidence, not weights, and stay"
+ },
+ "evidence_check": {
+  "utc": "2026-12-08",
+  "result": "before the deletions, depth_end_residual_selection's five-condition comparison and depth_margin_selection's two-seed comparison re-ran from the secured evidence alone with identical scored digests and numbers"
+ },
+ "series_save_points": "none left: every DMS, DRS and DERS training session removed its save points at closeout (verified absent then); the 2026-12-08 relay listing holds no step_* object under durable/stage1_*",
+ "authorizes": "nothing"
+}

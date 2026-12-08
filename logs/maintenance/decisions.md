@@ -1061,3 +1061,35 @@ these. `$0`, no pod, no GPU.
 - Risks: the pure-gradient init can no longer be staged; a rerun rebuilds it from the committed kept blocks (one L40S
   session; byte identity not verified).
 
+
+## 2026-12-08 (UTC) — Checkpoint cleanup after the Stage 1 depth baseline decision (maintainer decision)
+
+- Context: the maintainer made R (`depth_margin_real`) the Stage 1 depth initialization baseline
+  (`logs/stages/stage-1/depth_margin_selection/budget/decisions.md`, 2026-12-08) and, in the same brief, authorized
+  the cleanup of finished checkpoints that have complete results and no downstream user.
+- Decision (maintainer brief 2026-12-08, section 4): 「本轮明确授权清理已经结项、有完整结果且没有后续使用方的
+  checkpoint，包括符合这些条件的初始化权重和 final。请执行清理，不要只返回候选清单。」
+  - R's untrained init and both seeds' finals: 「保留，作为正式基线」.
+  - The local-residual and end-residual inits and finals: 「优先清理……若完整结果和评测证据已封存，且没有登记的后续任务
+    实际需要权重，可直接退役，包括唯一权重副本。此前‘留待我决定’的保留要求，按本条决定处理。」
+  - This series' other historical weights: 「没有恢复、续训、复用或已登记评测用途的，按现有规则清理」; historical
+    controls: 「历史比较只读取这些证据时，不需要为此保留大权重」.
+- Objects retired (each its only copy; tombstone first, then deletion and a re-check), 7 weight files:
+  - relay: `depth_residual` init `52e2a262…` (3.73 GiB) and seed-20260726 final `e5797762…` (7.46 GiB);
+    `depth_end_residual` init `51fe0f17…` (3.73 GiB) and seed-20260726 final `2c207a3a…` (7.46 GiB);
+  - dev box: D's (SOB1 `depth_only`) seed-20260726 final `5635c33e…` (7.46 GiB) and untrained init `76c8ca19…`
+    (3.73 GiB), superseding the keep of 2026-11-26 and the relocate-and-keep of 2026-12-05; v1-new's
+    (`depth_merge_split`) untrained 18-block init `1d556a8d…` (4.11 GiB).
+- Consumer audit (2026-12-08): every experiment that trained or evaluated from these weights is COMPLETE and its kinds
+  are closed; no launcher, setup, plan, grant or pending design stages the bytes. DMR1 variant 3 is NOT STARTED with
+  no plan, grant or base. The designs and reuse checks of depth_residual_selection and depth_end_residual_selection,
+  `depth_merge/merge.py` and the DMS option-A relocation tool read records and tensor digests, not these files. No
+  relay LFS object shares its sha256 with another path.
+- Evidence check before deletion: both committed comparisons that read these units reproduce exactly from the secured
+  evidence alone (`depth_end_residual_selection/results/comparisons_seed20260726.json`, all five conditions;
+  `depth_margin_selection/results/comparisons_two_seeds.json`): same scored digests, same numbers.
+- Kept, as R's baseline anchors: R's init `a16c81ad…` (relay), R's seed-20260726 final `e8b05426…` (dev box), R's
+  seed-20260801 final `c3e85848…` (relay). Outside this series and unchanged: the forward baseline's reference
+  initialization q2, the canonical 0.6B init, TPI1's init and statistics, the permanent controls, Stage-0's finalists.
+- Every config, mapping, init and finals record, hash, training log, budget record, generation, score and completion
+  record stays. None of the seven is marked exactly rebuildable: no byte-identical rebuild was ever verified.

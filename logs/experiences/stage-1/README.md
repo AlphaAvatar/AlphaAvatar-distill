@@ -24,3 +24,4 @@ template: [`../README.md`](../README.md).
 | [A closeout takes the run's kind from the command line](records/closeout-takes-the-kind-from-the-command-line.md) | 2026-12-04 | open |
 | [A relocation back to a tombstoned path withdraws the old tombstone](records/a-relocation-back-to-a-tombstoned-path.md) | 2026-12-05 | repaired in the record; tool open |
 | [A record's time is read, never typed](records/a-record-s-time-is-read-not-typed.md) | 2026-12-07 | corrected in the record; tool open |
+| [A reported number carries its scope](records/a-reported-number-carries-its-scope.md) | 2026-12-08 | corrected in the reports |

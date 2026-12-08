@@ -440,6 +440,25 @@ configs, `final.json`, `savepoints.json`, formal reports, completion and package
   kinds are closed, so `require_kind_open` refuses any further session. Their remaining consumers are this study's
   records.
 
+**Weights retired since (all on maintainer decisions; tombstones in
+`logs/maintenance/inventories/checkpoint_tombstones.json`).** The tables above are the 2026-11-26 placement.
+
+* 2026-12-01 (dev-box disk): the three seed-20260801 finals and the depth init's dev-box copy
+  (`devbox_20261201_sob1_*`; the depth init's relay copy stayed until its relocation to the dev box on 2026-12-05).
+* 2026-12-06 (dev-box disk): the width and FFN + attention seed-20260726 finals and both initializations
+  (`devbox_20261206_sob1_*`).
+* 2026-12-08: the depth seed-20260726 final `5635c33e…` and the depth init `76c8ca19…`
+  (`devbox_20261208_sob1_depth_only_s20260726_final`, `devbox_20261208_sob1_depth_only_init`). The maintainer made
+  the real-margin selection the Stage 1 depth initialization baseline
+  (`configs/stages/stage-1/depth_initialization_baseline.json`); depth-only (D) stays a historical control, read from
+  its evidence.
+
+No SOB1 weight file is left. The residual-width mapping, every config, record, training log, sealed evaluation set
+and result stay. Before the 2026-12-08 deletion, the two comparisons that read D re-ran from that evidence alone with
+identical results. D's init can be rebuilt from the teacher and `selection.json`, and
+`configs/stages/stage-1/depth_merge/depth_init_tensor_digests.json` checks a rebuild tensor by tensor. No
+byte-identical rebuild was ever verified.
+
 ## 9. Reproducing
 
 ```

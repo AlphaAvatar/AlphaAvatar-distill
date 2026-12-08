@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-08 (UTC). depth_margin_selection's real-margin arm: SECOND training seed (20260801) COMPLETE ([`REPORT_SEED2.md`](../../docs/stages/stage-1/depth_margin_selection/REPORT_SEED2.md)); $16.6257, one attempt; `dms_train_real_s20260801` closed; nothing running. Earlier: depth_end_residual_selection COMPLETE (review corrections recorded 2026-12-07).
+**Updated:** 2026-12-08 (UTC). The maintainer made R (`depth_margin_real`, the real-margin layer selection) the STAGE 1 DEPTH INITIALIZATION BASELINE (`configs/stages/stage-1/depth_initialization_baseline.json`; AGENTS.md 4.3); D is a historical control. $0 round: per-item diagnostic, three report corrections, checkpoint cleanup (7 weight files retired). Nothing running. Earlier: the real-margin second seed COMPLETE ([`REPORT_SEED2.md`](../../docs/stages/stage-1/depth_margin_selection/REPORT_SEED2.md)).
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,18 +9,24 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
+**STAGE 1 DEPTH INITIALIZATION BASELINE: R (maintainer decision 2026-12-08). NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+- Cite `configs/stages/stage-1/depth_initialization_baseline.json` (`stage1.depth.real_margin_v1`) through `stages.depth_margin_selection.baseline` (`resolve`, `initialization`, `comparator(seed)`); AGENTS.md 4.3; decision `logs/stages/stage-1/depth_margin_selection/budget/decisions.md` 2026-12-08. The forward baseline (`configs/shared/baselines/selection.json`, v3) is unchanged.
+- Same teacher and 36 -> 16: reuse R's init `a16c81ad…` (artifact `f7bff85a…`, relay). Seed-matched comparators: 20260726 -> R final `e8b05426…` (dev box), 20260801 -> R final `c3e85848…` (relay), with the existing evidence.
+- Per-item diagnostic (thinking; `results/item_diagnostic_thinking.json`, REPORT_SEED2.md 3a): deduction 18 -> 0 = R net -17, D net +1; compositional 14 -> 1 = R -8, D +5; R's lost items mostly answered-and-wrong (38 of 46 natural terminations).
+- Cleanup (`logs/maintenance/storage/checkpoint_cleanup_20261208.json`): retired the residual and end-residual inits and finals (relay, 22.39 GiB) and D's init and seed-20260726 final plus v1-new's init (dev box, 15.31 GiB); tombstones `*_20261208_*`. Relay 58.05 GiB free (29.48 GiB used); dev box 53.91 GiB free.
+
 **REAL-MARGIN SECOND SEED (STAGE 1, `depth_margin_selection`, kind `dms_train_real_s20260801`): COMPLETE 2026-12-08 -- WAITING FOR REVIEW; NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/depth_margin_selection/REPORT_SEED2.md`; results `logs/stages/stage-1/depth_margin_selection/results/comparisons_two_seeds.json` (descriptive; each item's two seeds kept paired); D's seed-20260801 control VERIFIED (`results/control_depth_only_s20260801.json`).
 - Static fluid core, thinking / non-thinking: R-D seed 20260726 +4.91 [+1.78, +8.04] / -0.53; seed 20260801 -0.35 [-3.84, +3.12] / +1.75 [-1.89, +5.30]; two seeds +2.28 [-0.09, +4.69] / +0.61 [-2.02, +3.25]; R seed-to-seed -4.04 [-7.17, -0.88] in thinking. Final validation KD 0.4404 (first seed 0.4445).
 - Session `dms_train_real_s20260801_20261207_095731` $16.6257 (US-MO-1, 898 min, one attempt); grant CLOSED (remainder void); committed $1,292.1910 of $1,310 at 01:32Z ($17.8090 left), balance $68.07.
-- Weights: the untrained init and the second seed's final `c3e85848…` on the relay; the first seed's final on the dev box; the pure-gradient init's weights deleted 2026-12-07 (maintainer; tombstone `relay_20261207_dms_depth_margin_grad_init`). Relay 35.66 GiB free.
+- Weights: the untrained init and the second seed's final `c3e85848…` on the relay; the first seed's final on the dev box (all three now the depth baseline's anchors); the pure-gradient init's weights deleted 2026-12-07 (maintainer; tombstone `relay_20261207_dms_depth_margin_grad_init`).
 
 **DEPTH END-RESIDUAL SELECTION (STAGE 1, `depth_end_residual_selection`): COMPLETE 2026-12-07 -- WAITING FOR REVIEW; NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/depth_end_residual_selection/REPORT.md`; comparisons `logs/stages/stage-1/depth_end_residual_selection/results/comparisons_seed20260726.json` (one seed, descriptive; every condition read checked as its registered result).
 - Static fluid formal core (570 items), thinking / non-thinking: end residual 15.44% / 14.56%; F-D -0.70 [-3.55, +2.11] / -2.98 [-5.84, -0.18]; F-G +2.63 / +1.93; F-R -5.61 [-8.54, -2.67] / -2.46; F-E -1.40 / -2.46. Final validation KD 0.4190 (D 0.4104). Thinking context-limit hits 20 (D 31).
 - Sessions, one attempt each: select `ders_select_20261206_120129` $3.5639 (kept 0, 1, 4-7, 17-19, 22, 24, 27, 31, 33-35; init `51fe0f17…`; not a reuse); train `ders_train_20261206_151957` $17.4906 (9,701 steps, final `2c207a3a…`, both modes). No stop rule, no protocol change, no takeover.
 - Grants ders_select and ders_train CLOSED (remainders void); committed $1,275.6558 of $1,310 at 07:13Z ($34.3442 left).
-- Weights: init and final on the relay (approved, KEEP); save points all removed. Relay room was made by retiring two DMR1 finals (maintainer, 2026-12-06). Decisions owed: REPORT.md section 7.
+- Weights: init and final RETIRED 2026-12-08 (maintainer cleanup; tombstones `relay_20261208_ders_*`); records and sealed sets stay.
 
 **DEPTH MARGIN SELECTION (STAGE 1, `depth_margin_selection`): ROUND 8 COMPLETE 2026-12-05 -- WAITING FOR REVIEW; NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/depth_margin_selection/REPORT.md`; comparisons `logs/stages/stage-1/depth_margin_selection/results/comparisons_seed20260726.json` (one seed, descriptive).
@@ -34,7 +40,7 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 - Static fluid formal core (570 items, 558 groups), thinking / non-thinking: residual 16.84% / 17.02%; E-D +0.70 [-2.46, +3.85] / -0.53 [-3.74, +2.69]; E-G +4.04 [+0.87, +7.24] / +4.39 [+1.58, +7.29]; E-R -4.21 [-7.41, -1.03] / 0.00 [-3.16, +3.11]. Final validation KL 0.4603 (D 0.4104, real 0.4445). Init margin -0.0490 (diagnostic only).
 - Sessions, one attempt each: select `drs_select_20261205_122840` $0.7846 (kept 0, 5-17, 34, 35; not a reuse); train `drs_train_20261205_131358` $15.6089 (9,701 steps, both modes). No stop rule triggered; no protocol change.
 - Grants: drs_select and drs_train CLOSED 2026-12-06 (remainders void); committed $1,254.6397 of $1,310 at 03:22Z ($55.3603 left).
-- Weights: init `04f38895…` and final `e5797762…` on the relay (`inits/depth_residual/init_record.json`, `storage/finals_depth_residual.json`); save points all removed. Decisions owed: REPORT.md section 9.
+- Weights: init `52e2a262…` (artifact `04f38895…`) and final `e5797762…` RETIRED 2026-12-08 (maintainer cleanup; tombstones `relay_20261208_drs_*`); records and sealed sets stay.
 
 **P1 (DEPTH REASONING IMPORTANCE, STAGE 1, `depth_reasoning_importance`): MEASUREMENT COMPLETE 2026-12-02, WAITING FOR REVIEW -- NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/depth_reasoning_importance/REPORT.md`; design `configs/stages/stage-1/depth_reasoning_importance/design.json` (amendment 1: complete-turn readout, before any importance measurement); results `logs/stages/stage-1/depth_reasoning_importance/results/p1_measurement.json`.
