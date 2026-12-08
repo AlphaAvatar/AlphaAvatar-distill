@@ -9,6 +9,11 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
+**V1.1-MIX (STAGE 1, `depth_margin_selection`, kind `dms_mix_select`): PREPARED 2026-12-08 at $0 -- READY_FOR_REVIEW, WAITING FOR THE SELECTION GRANT; NOTHING RUNNING; NOTHING BILLING.**
+- Report `docs/stages/stage-1/depth_margin_selection/V1_1_MIX.md`; design `configs/stages/stage-1/depth_margin_selection/mix_design.json` (registered before any measurement); driver `mix_driver.py`; tests `tests/test_mix.py`.
+- From R's init: 10 deletion runs (6 single, 3 double, the 1-based 26-33 run SEPARATE), Keep / Alpha / Delta by R's J only, ties Keep > Alpha > Delta, tolerance 0 behind reproducibility gates.
+- Quote `plans/proposal_dms_mix_select.json`: expected $2.64, hard cap $5.36, all attempts $8.04, reserve $1.00; $17.809 left under the $1,310 cap (09:59Z). No grant exists. Recovery training waits for the maintainer.
+
 **STAGE 1 DEPTH INITIALIZATION BASELINE: R (maintainer decision 2026-12-08). NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Cite `configs/stages/stage-1/depth_initialization_baseline.json` (`stage1.depth.real_margin_v1`) through `stages.depth_margin_selection.baseline` (`resolve`, `initialization`, `comparator(seed)`); AGENTS.md 4.3; decision `logs/stages/stage-1/depth_margin_selection/budget/decisions.md` 2026-12-08. The forward baseline (`configs/shared/baselines/selection.json`, v3) is unchanged.
 - Same teacher and 36 -> 16: reuse R's init `a16c81ad…` (artifact `f7bff85a…`, relay). Seed-matched comparators: 20260726 -> R final `e8b05426…` (dev box), 20260801 -> R final `c3e85848…` (relay), with the existing evidence.

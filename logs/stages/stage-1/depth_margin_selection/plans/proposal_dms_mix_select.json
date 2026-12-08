@@ -1,0 +1,125 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "DMS",
+ "status": "proposed",
+ "kind": "dms_mix_select",
+ "recorded_utc": "2026-12-08",
+ "design_sha256": "56f769d95375d7f67c27f063268b2a34cea769e15856faf7484a2ba54e166878",
+ "scope": "v1.1-mix's selection only (dms_mix_select): no recovery training, no eval-set-1",
+ "ceiling_usd": 8.04,
+ "per_session_hard_cap_usd": 5.36,
+ "teardown_reserve_usd": 1.0,
+ "kinds": {
+  "dms_mix_select": {
+   "driver_minutes": 220.1,
+   "expected_usd": 2.64,
+   "per_session_hard_cap_usd": 5.36
+  }
+ },
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 1,
+ "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, container disk, no network volume",
+ "usd_per_hour_all_in": 1.1105,
+ "project_cumulative_cap_usd": 1310.0,
+ "position_at_proposal": {
+  "read_utc": "2026-12-08T09:59:45+00:00",
+  "committed_usd": 1292.191,
+  "project_cap_usd": 1310.0,
+  "project_remaining_usd": 17.809,
+  "balance_usd": 68.0712319148,
+  "pods": [],
+  "volumes": [],
+  "spend_per_hour": 0.0,
+  "note": "one live reading of the ledger (SE.live_position) for the cap and the balance"
+ },
+ "terms": {
+  "what": "v1.1-mix: the J gates, the statistics and 19 alignments for R's 10 groups, Keep / Alpha / Delta scored per segment, the final standalone check, the new init on the relay when a merge is chosen",
+  "j_seconds_17_blocks": 38.4,
+  "j_evaluations": 34,
+  "pairs": 19,
+  "calibration": {
+   "model_round_19_seconds": 314.6,
+   "measured": {
+    "round": 19,
+    "blocks": 17,
+    "candidates": 17,
+    "seconds": 396.7,
+    "source": "logs/stages/stage-1/depth_margin_selection/runs/dms_select_20261203_183219/evidence/journals/journal_real.json :: rounds[19].seconds"
+   },
+   "scale": 1.261
+  },
+  "measured_v1_build": {
+   "statistics_seconds": 211.2,
+   "alignment_seconds": 3306.9,
+   "pairs": 20,
+   "blocks": 29,
+   "init_upload_seconds": 22.5,
+   "init_verify_seconds": 12.5,
+   "source": "logs/stages/stage-1/depth_merge/runs/dmr1_merge_build_20261127_083526/evidence/depth_merge/records/build.json :: statistics; the real-margin init's relay record (inits/depth_margin_real/init_record.json :: relay.init) for the upload"
+  },
+  "parts_minutes_expected": {
+   "teacher_load_and_checks": 6.0,
+   "r_init_fetch_and_base_gate": 3.0,
+   "materialization": 1.0,
+   "j_evaluations": 21.8,
+   "statistics_pass": 3.5,
+   "alignments": 52.4,
+   "candidates": 8.0,
+   "final_save_reload": 3.0,
+   "init_put_and_handoff": 3.6
+  },
+  "driver_minutes_expected": 102.3,
+  "bound_rule": "1.5 x every compute part + R's init fetch and the new init's put at the durability floor rates + 10 min",
+  "transfer_bound_minutes": {
+   "fetch": 32.1,
+   "put_and_verify": 34.4
+  },
+  "driver_minutes": 220.1,
+  "expected_usd": 2.64,
+  "hard_cap": {
+   "driver_minutes": 220.1,
+   "billable_minutes": 284.32,
+   "usd": 5.36
+  },
+  "per_session_hard_cap_usd": 5.36,
+  "launcher": {
+   "driver_minutes": 220.1,
+   "setup_minutes": 25.0,
+   "transfer_minutes": 5.0,
+   "contingency_fraction": 0.05,
+   "expected_minutes": 250.1,
+   "soft_stop_minutes": 273.11,
+   "hard_terminate_minutes": 283.11,
+   "all_in": {
+    "billable_minutes": 284.355,
+    "price_per_hour": 1.11,
+    "container_disk_gb": 150,
+    "gpu_usd": 5.2606,
+    "disk_usd": 0.0973,
+    "all_in_usd": 5.3579,
+    "highest_price_inside_cap": 1.11
+   },
+   "within_cap": true,
+   "note": "the watchdog kills the pod at the hard deadline: create + hard_terminate_minutes (+ its own termination minutes); the precheck refuses a launch whose all-in bound exceeds the granted cap"
+  }
+ },
+ "money_rules": {
+  "own_envelope": "its own grant; the envelope counts only this kind's runs; no closed grant's remainder funds anything here",
+  "cumulative": "every attempt of the kind inside the one ceiling (x1.5 the per-session cap): a takeover resumes from secured work, so a later attempt's cap is what earlier ones leave",
+  "balance": "the provider balance covers the hard cap plus the reserve at issue and at launch",
+  "teardown_reserve": "$1.00 per kind, held outside the ceiling, never issued"
+ },
+ "authorizes": "nothing: a proposal; the grant is the maintainer's",
+ "decision": "PENDING",
+ "granted_by": "nobody",
+ "funding_at_proposal": {
+  "capacity_and_reserve_usd": 9.04,
+  "project_remaining_usd": 17.809,
+  "fits": true,
+  "gap_usd": 0.0,
+  "balance_usd": 68.0712319148,
+  "balance_fits": true
+ }
+}

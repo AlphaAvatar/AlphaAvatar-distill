@@ -927,7 +927,13 @@ def test_the_earlier_experiments_designs_identities_and_records_are_unchanged():
              #: retention section says so); designs, plans, init records, runs and results stay byte-identical
              *(f":(exclude)scripts/stages/stage-1/depth_margin_selection/{f}" for f in
                ("baseline.py", "item_diagnostic.py", "tests/test_baseline.py")),
-             ":(exclude)docs/stages/stage-1/depth_residual_selection/REPORT.md"]
+             ":(exclude)docs/stages/stage-1/depth_residual_selection/REPORT.md",
+             #: 2026-12-08 (maintainer): v1.1-mix, a selection kind of its own from R's init (its design, logic, driver,
+             #: test and proposal); the selection's designs, plans and records above stay byte-identical
+             ":(exclude)configs/stages/stage-1/depth_margin_selection/mix_design.json",
+             ":(exclude)logs/stages/stage-1/depth_margin_selection/plans/proposal_dms_mix_select.json",
+             *(f":(exclude)scripts/stages/stage-1/depth_margin_selection/{f}" for f in
+               ("mix.py", "mix_driver.py", "tests/test_mix.py"))]
     for p in ("configs/stages/stage-1/depth_residual_selection", *drs,
               "logs/stages/stage-1/depth_residual_selection/inits", "logs/stages/stage-1/depth_residual_selection/plans",
               "logs/stages/stage-1/depth_residual_selection/runs", "logs/stages/stage-1/depth_residual_selection/results",

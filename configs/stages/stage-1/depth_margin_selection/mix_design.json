@@ -1,0 +1,202 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.mix_design/v1",
+ "name": "v1.1-mix",
+ "arm": "depth_margin_mix",
+ "kind": "dms_mix_select",
+ "study_id": "stage1.depth_margin_selection",
+ "experiment": "depth_margin_selection",
+ "stage": "1",
+ "training_execution_stage": "stage3_recovery",
+ "recorded_utc": "2026-12-08",
+ "branch": "research/reasoning-inheritance",
+ "status": "REGISTERED before any selection measurement: base, segments, candidates, metric, order, tie rule and tolerance are fixed here; nothing granted, issued or run",
+ "decided_by": "the maintainer's brief of 2026-12-08 (v1.1-mix): from R's untrained initialization, per deletion run Keep / Alpha / Delta chosen by the whole student's response preference margin J, one greedy pass in teacher-layer order; report the selection and stop before any recovery training",
+ "question": "At R's 36 -> 16 selection (the Stage 1 depth baseline), does choosing, run by run, between skipping the run (Keep), V1's alpha merge (Alpha) and the unit-coefficient difference merge (Delta) by the whole student's response preference margin give an initialization with a higher J than R's?",
+ "base": {
+  "what": "R's untrained initialization: the 16 teacher blocks R's real-margin search kept, everything else the teacher's",
+  "baseline_record": {
+   "path": "configs/stages/stage-1/depth_initialization_baseline.json",
+   "sha256": "0fd1d6974b396b9296b5f650c0f2d177f62d013836bb42ff918f19d1a1b4eba8"
+  },
+  "resolved_by": "stages.depth_margin_selection.baseline.initialization() (kept layers read from R's init record)",
+  "init_record": {
+   "path": "logs/stages/stage-1/depth_margin_selection/inits/depth_margin_real/init_record.json",
+   "sha256": "3086c0be26043a902707735efc164c82d059f78dc9559a0f5f3160df5f86ec2e"
+  },
+  "model_safetensors_sha256": "a16c81adb7f88059009cd8511940455024d87e47ccc3daae463e4061df8413c5",
+  "artifact_digest": "f7bff85acd6ddbd73309abfcd9dec52273d5bc726d587093eb96819c8ec59355",
+  "on_the_pod": "fetched from the relay (the init record's prefix) and re-hashed to a16c81ad...; every tensor compared with the teacher's same tensor at R's mapping (kept block i -> student layer i; embedding, final norm, head) before anything is built on it",
+  "not_used": "no trained final; no depth search run again; no KL"
+ },
+ "segments": {
+  "rule": "aadistill.initialization.planning.layer_merge.groups_from_kept_blocks(36, R's kept, separate_run_min=3): each run of removed teacher blocks after a kept block; the length counts removed blocks only. A run of 1-2 is ABSORBED (the kept block a and the run form one group, anchor a); a run of 3 or more is SEPARATE (the run alone, anchor its first block)",
+  "expected": {
+   "segments": 10,
+   "by_removed_length": {
+    "1": 6,
+    "2": 3,
+    "8": 1
+   },
+   "processed_in_order_0_based": [
+    [
+     0,
+     1
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     11,
+     12,
+     13
+    ],
+    [
+     15,
+     16
+    ],
+    [
+     17,
+     18
+    ],
+    [
+     19,
+     20,
+     21
+    ],
+    [
+     22,
+     23
+    ],
+    [
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32
+    ],
+    [
+     33,
+     34,
+     35
+    ]
+   ],
+   "kinds": [
+    "absorbed",
+    "absorbed",
+    "absorbed",
+    "absorbed",
+    "absorbed",
+    "absorbed",
+    "absorbed",
+    "absorbed",
+    "separate",
+    "absorbed"
+   ]
+  },
+  "checks_1_based": {
+   "35-36 removed": "a merge puts teacher layers 34, 35 and 36 into ONE block at layer 34's place",
+   "26-33 removed": "Keep: [25, 34]; a merge: [25, M(26-33), 34]; teacher layer 25 takes no part in M"
+  },
+  "order": "ascending teacher layer index, each segment once"
+ },
+ "candidates": {
+  "Keep": {
+   "absorbed": "the kept block a as the teacher has it; the run skipped",
+   "separate": "the kept block before the run unchanged; the run skipped; no layer added"
+  },
+  "Alpha": {
+   "absorbed": "V1's alpha merge, RI-LM1's merged_tensors(method='M-act') over the group (a and its run), anchor a, written at a's place",
+   "separate": "the same M-act over the run's blocks only (anchor the run's first block), ONE new block M inserted right after the kept block before it (v1-new's separate group)",
+   "statistics": "computed in the session for THESE groups (V1's statistics file is for D's spans and is not an input): reasoning_inheritance.layer_merge.collect_statistics over the 10 groups (each block on its OWN input in the teacher's forward), depth_merge.merge.pair_alignments for the 19 (anchor, member) pairs, statistics_tensors; calibration calib.hybrid_d4_base@v2 at ffn.activation_importance_v0's positions under the packed search's session (depth_merge design :: statistics): 79 packed sequences and 231,242 statistics positions expected, any other count stops the session",
+   "formula": "per slot alpha_i = I_i / sum_k I_k over the group (FFN neuron E|a| x ||down column||, query-head write energy, KV group sums, block shares), after the FFN / KV-group / query-head alignment onto the anchor and both RMSNorm gains folded into their readers (set to 1); uniform where a slot's importance is zero in every block"
+  },
+  "Delta": {
+   "formula": "theta_anchor + sum_{i in group, i != anchor} (theta_i - theta_anchor) on every parameter tensor of the block by adapter role, elementwise on the ORIGINAL teacher's tensors: float64 from the bf16 teacher tensors, cast once to bf16 (V1-mix's delta_tensors, unit coefficients, no alignment, no permutation, no norm folding)",
+   "absorbed": "anchor a, written at a's place",
+   "separate": "anchor the run's first block, ONE new block inserted right after the kept block before the run",
+   "single_removed_block": "for a group (a, b) the formula is theta_a + (theta_b - theta_a) = theta_b: the place then holds teacher block b's ORIGINAL weights; the record states per segment whether the written block equals block b bit for bit and names b as the weight source"
+  },
+  "built": "every candidate block is computed before any block of the scoring model is overwritten, from the teacher's original blocks (host copies kept for restoring)"
+ },
+ "selection": {
+  "metric": {
+   "name": "R's response preference margin J (depth_margin_selection design :: objective)",
+   "dms_design": {
+    "path": "configs/stages/stage-1/depth_margin_selection/design.json",
+    "sha256": "6878e12c9afa1795b645190fa994d44f7a3c45eb6dfc8ecdddc84bdc89947ab0"
+   },
+   "pairs": {
+    "path": "data/stages/stage-1/depth_margin_selection/frozen_v1/pairs.jsonl",
+    "sha256": "9ce465c89c355fa180cfd2b33ebffce90003ba6d29ce0a5d9d92a76b0ca61794"
+   },
+   "contract": {
+    "path": "data/stages/stage-1/depth_margin_selection/data_contract_v2.json",
+    "sha256": "bc3f3631acf5de93033dd3e9d593bbed31725ed7296d24616e0a009528a8a677"
+   },
+   "terms": "the same 558 turns and frozen pairs, the turns' frozen weights, packing (sequence 8,192, sha256_keyed_v1 shuffle seed 20261105, sequential_truncate_v1, prefix_restart_v1), truncation, EOS and per-response length normalisation: depth_margin_selection.rows.materialize(frozen, formal=True) and search.MarginScorer, unchanged",
+   "direction": "higher is better",
+   "kl": "not computed, not read"
+  },
+  "execution": "the whole student, scored by MarginScorer on the loaded teacher with the student's skipped blocks bypassed and each candidate written into its place (an absorbed group's at its kept block a; a separate group's M at the run's first block, which is then not bypassed): the student's blocks run in teacher order, so a separate M runs right after the kept block before the run",
+  "protocol": [
+   "J(R): every segment Keep",
+   "then segment by segment in order: the earlier segments as decided, the later ones Keep, only this segment changed: J_Keep, J_Alpha and J_Delta of the whole student each measured",
+   "the highest J is chosen; the student keeps it and the next segment starts from it"
+  ],
+  "tie_rule": "equal J: Keep before Alpha before Delta",
+  "tolerance": {
+   "value": 0.0,
+   "registered_before_any_candidate_is_read": true,
+   "basis": "J is a deterministic function of the weights on one pod: depth_margin_selection's real search re-scored its replayed choice exactly, and its journal's last J and the report's J of R agree to 1e-16 (0.09427410996121227 / 0.09427410996121238, only the summation order differs). The session repeats it before any candidate is read (`gates.repeatability`) and re-measures J_Keep at every segment, which must equal the previous segment's chosen J exactly; a difference stops the session before a decision is made on it. A strict comparison of float64 sums is then the rule; the old KL tolerance is not applied",
+   "stop": "J(R) measured twice and not equal bit for bit, or a segment's J_Keep not equal to the previous chosen J: the session records it and stops; no decision is made on a non-reproducible reading"
+  },
+  "reported_per_segment": [
+   "the kept block before the segment and the removed range (0- and 1-based)",
+   "J_Keep, J_Alpha, J_Delta, Alpha - Keep, Delta - Keep, the choice",
+   "from the SAME forward of each candidate: the weighted preferred-response score P and dispreferred-response score Q (J = P - Q), and their change against Keep for a chosen merge",
+   "each candidate block's tensor digests and the accepted student's identity"
+  ]
+ },
+ "gates": {
+  "base": "R's init fetched and re-hashed; its tensors equal the teacher's at R's mapping",
+  "repeatability": "J(R) by bypass measured twice, bit for bit equal",
+  "reproduction": "J(R) by bypass against the standalone R init's J and against depth_margin_selection's recorded J of R (0.09427410996121227): reported; a difference is reported, not hidden, and does not by itself stop the session",
+  "statistics_counts": "79 packed sequences / 231,242 positions"
+ },
+ "final": {
+  "assembly": "the selected student rebuilt as a standalone model: the teacher's embedding, final norm and tied head, the 16 kept blocks in order with each chosen merge in its place, and the separate segment's M inserted after its kept block when a merge is chosen there; num_hidden_layers 16, or 17 with M",
+  "independent_measurement": "saved (one bf16 safetensors and its config.json), loaded again from those bytes into a fresh model and J measured on it by the same scorer: J(v1.1-mix), its increment over J(R), and the sum of the segments' chosen increments (which add up to the last chosen J by construction) compared with it",
+  "separate_layer": "the 26-33 segment's own increment (its chosen J minus its J_Keep) reported apart, with 16 or 17 layers stated",
+  "structure": "layer mapping (student layer -> teacher block or merged group and candidate), actual parameter count",
+  "all_keep": "if every segment keeps Keep, the student is R: its tensors are compared with R's init one by one and R is cited; nothing new is saved or uploaded",
+  "new_initialization": "otherwise the selected weights, config, mapping and hashes are saved and put on the relay at durable/stage1_depth_margin_selection/depth_margin_mix/init/<artifact digest[:16]> (uploaded, downloaded again into a fresh cache and re-hashed), its init record committed: the input of the later single-seed recovery"
+ },
+ "persistence": {
+  "per_segment": "records/steps/<k>.json the moment segment k is decided (the three J, P and Q, the choice, the candidates' digests, the accepted identity), pulled to the dev box on every poll; the statistics file and every pair's alignment the moment they exist",
+  "resume": "a replacement pod restores the secured records, rebuilds every decided segment's chosen block from the teacher and the persisted statistics, checks its recorded digests and the accepted identity, and continues with the next segment; nothing decided is re-scored; the statistics are reused only under their recorded hashes"
+ },
+ "storage": {
+  "relay_prefix": "durable/stage1_depth_margin_selection/depth_margin_mix",
+  "relay_need": "one 17-layer bf16 init (about 4.0 GiB) and its config, plus the registered 1 GiB margin; nothing else on the relay",
+  "dev_box": "the evidence: records, the statistics file (MBs), the selection record"
+ },
+ "budget": {
+  "kind": "dms_mix_select",
+  "grant": "logs/stages/stage-1/depth_margin_selection/budget/approvals/dms_mix_select_grant.json (none exists)",
+  "proposal": "logs/stages/stage-1/depth_margin_selection/plans/proposal_dms_mix_select.json",
+  "hardware": "one L40S, container disk, no network volume"
+ },
+ "recovery_training": {
+  "status": "NOT started: the selection is reported first and the maintainer decides",
+  "plan": "R's recovery recipe unchanged at seed 20260726 only (single seed), 9,701 steps, from the selected untrained v1.1-mix initialization (or R itself when every segment keeps Keep); both eval-set-1 modes; R's seed-20260726 unit as the seed-matched control (the depth baseline's comparator)"
+ },
+ "authorizes": "nothing"
+}

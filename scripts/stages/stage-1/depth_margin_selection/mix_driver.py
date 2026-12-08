@@ -1,0 +1,531 @@
+#!/usr/bin/env python3
+"""On-pod driver of v1.1-mix's selection (session kind ``dms_mix_select``, arm ``depth_margin_mix``).
+
+    cd /workspace/aad && HF_HUB_OFFLINE=1 PYTHONPATH=src:scripts:scripts/stages/stage-1 \\
+        /opt/train/bin/python scripts/stages/stage-1/depth_margin_selection/mix_driver.py --run-id <run> \\
+        --out <evidence> --work <scratch> --status <file> --device cuda [--resume <secured evidence or archive>]
+
+    # $0 on the dev box: the design's pins, the segments, the data contract, the materialization (nothing loaded)
+    ... mix_driver.py --check-only --out <s>/out --work <s>/w --status <s>/st
+
+What runs (``configs/stages/stage-1/depth_margin_selection/mix_design.json``):
+
+1. the data contract (`contract.require`) before the teacher loads; the teacher checked by its bytes (`teacher.load`);
+2. the base gate: R's init fetched from the relay and re-hashed (a16c81ad...), each of its tensors equal to the
+   teacher's at R's mapping;
+3. the scorer: the frozen pairs materialized (`rows.materialize(formal=True)`), `MixScorer` on the teacher (R's
+   `MarginScorer` plus each forward's preferred / dispreferred split);
+4. the J gates, BEFORE any candidate exists: J(R) by bypass twice (bit for bit equal, else STOP), and J of the
+   standalone R init and depth_margin_selection's recorded J of R beside it (reported);
+5. the statistics for R's 10 groups (19 pairs) and the alignments, persisted as they are made (a takeover reuses
+   them under their recorded hashes);
+6. every candidate block (Alpha: M-act; Delta: unit coefficients) from the teacher's ORIGINAL blocks, before any
+   block is overwritten;
+7. the selection, segment by segment: J_Keep re-measured (equal to the previous choice, else STOP), J_Alpha and
+   J_Delta with the candidate written into its slot, the rule (`mix.decide`), ``records/steps/<k>.json`` written
+   the moment it is decided;
+8. the final: the student rebuilt from its slots (`frozen_mapping.keep_blocks`), saved, loaded again from those
+   bytes and J measured on the standalone model; R itself when every segment keeps Keep, else the new init put on the
+   relay with its record; ``depth_margin_mix/selection_record.json``.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import sys
+import tarfile
+import time
+import traceback
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[4]
+for _p in ("src", "scripts", "scripts/stages/stage-1"):
+    if str(REPO / _p) not in sys.path:
+        sys.path.insert(0, str(REPO / _p))
+
+from stages.depth_margin_selection import mix as M  # noqa: E402
+from stages.depth_margin_selection import search as S  # noqa: E402
+from stages.depth_margin_selection.common import sha256_file  # noqa: E402
+from stages.depth_margin_selection.driver import Status, frozen_path, utc, write_json  # noqa: E402
+
+SCHEMA = "aadistill.stage1.depth_margin_mix.selection_record/v1"
+#: depth_margin_selection's recorded J of R (journal_real.json, round 19's chosen J_after)
+DMS_J_OF_R = 0.09427410996121227
+STATS = "merge_statistics"
+
+
+class MixScorer(S.MarginScorer):
+    """R's scorer; `measure` adds, from the SAME per-row forwards, the weighted preferred-response score P and the
+    weighted dispreferred-response score Q (J = P - Q). Its J sums each row's terms exactly as `objective` does."""
+
+    def measure(self, skip=frozenset()) -> dict:
+        import torch
+        from aadistill.initialization.statistics.contribution import bypassed_blocks
+        from aadistill.initialization.statistics.response_margin import response_logprob_sums
+        t0 = time.time()
+        j = p = q = 0.0
+        with torch.no_grad(), bypassed_blocks(self.model, set(skip)):
+            for sp, c in self.rows:
+                ids = torch.tensor([sp.ids], dtype=torch.long, device=self.device)
+                s = response_logprob_sums(self.adapter, self.model, ids, sp.branches, sp.responses, chunk=self.chunk,
+                                          max_length=self.max_length, device=self.device)
+                cc = torch.tensor(c, dtype=torch.float64, device=s.sums.device)
+                terms = cc * s.sums.to(torch.float64)
+                j += float(terms.sum())
+                p += float(terms[cc > 0].sum())
+                q -= float(terms[cc < 0].sum())
+        return {"J": j, "P": p, "Q": q, "seconds": round(time.time() - t0, 1)}
+
+
+def records(out: Path) -> Path:
+    return Path(out) / M.ARM / "records"
+
+
+# ---- the base --------------------------------------------------------------------------------------------------------
+
+def fetch_r_init(ini: dict, work: Path) -> Path:
+    """R's init from its relay copy (the init record's), every file re-hashed, under ``work/r_init``."""
+    from stages.teacher_parent_initialization import relay as R
+    from stages.teacher_parent_initialization import train_driver as TD
+    rec = json.loads((REPO / ini["init_record"]["path"]).read_text())["relay"]["init"]
+    dest = Path(work) / "r_init"
+    w = dest / "model.safetensors"
+    if not (w.is_file() and sha256_file(w) == ini["model_safetensors_sha256"]):
+        sub = {k: v for k, v in rec["files_sha256"].items() if k.startswith("init/")}
+        flat = {**rec, "files_sha256": {k.removeprefix("init/"): v for k, v in sub.items()},
+                "prefix": f"{rec['prefix']}/init"}
+        nbytes = sum(v for k, v in (rec.get("bytes") or {}).items() if k.startswith("init/"))
+        got = R.run_online("get", {"record": flat, "dest": str(dest)},
+                           timeout_s=max(3600.0, TD.transfer_seconds(nbytes, TD.durability(), up=False) + 600))
+        if not got.get("verified"):
+            raise M.MixError(f"R's init did not restore from the relay: {str(got)[:400]}")
+    if sha256_file(w) != ini["model_safetensors_sha256"]:
+        raise M.MixError("R's init on the pod is not a16c81ad...")
+    return dest
+
+
+def base_gate(adapter, teacher, r_dir: Path, kept: list[int], seed: int) -> dict:
+    """Every tensor of R's init equal to the teacher's at R's mapping (`keep_blocks` over R's kept blocks)."""
+    import torch
+    from safetensors.torch import load_file
+    from aadistill.initialization.planning.frozen_mapping import keep_blocks
+    got = load_file(str(r_dir / "model.safetensors"))
+    child = keep_blocks(adapter, teacher, kept, seed=seed)
+    want = {k: v.detach().cpu() for k, v in child.state_dict().items()}
+    tied = bool(getattr(child.config, "tie_word_embeddings", False))
+    names = [n for n in want if not (tied and n == "lm_head.weight")]
+    diff = [n for n in names if n not in got or not torch.equal(got[n], want[n])]
+    extra = sorted(set(got) - set(names))
+    del child
+    if diff or extra:
+        raise M.MixError(f"R's init is not the teacher at R's mapping: {diff[:6]} / extra {extra[:6]}")
+    return {"tensors": len(names), "equal_to_teacher_at_mapping": len(names), "sha256": sha256_file(r_dir /
+                                                                                                    "model.safetensors")}
+
+
+def load_standalone(adapter, path: Path, device: str):
+    import torch
+    from transformers import Qwen3ForCausalLM
+    m = Qwen3ForCausalLM.from_pretrained(str(path), dtype=torch.bfloat16, attn_implementation="sdpa")
+    m.config.use_cache = False
+    m = m.to(device).eval()
+    for q in m.parameters():
+        q.requires_grad_(False)
+    return m
+
+
+# ---- the statistics and the candidates -------------------------------------------------------------------------------
+
+def statistics(adapter, teacher, segs, work: Path, out: Path, device: str, status: Status, run_id: str) -> dict:
+    """M-act's inputs for R's groups: the statistics pass and the 19 alignments (V1's calls, THESE groups), saved;
+    reused from an earlier attempt only when its file hashes as recorded."""
+    import torch
+    from safetensors.torch import load_file, save_file
+    from stages.depth_merge import merge as DM
+    from stages.reasoning_inheritance import layer_merge as LMX
+    from stages.teacher_parent_initialization import init_driver as TI
+    rec_p = records(out) / "statistics.json"
+    ten_p = records(out) / f"{STATS}.safetensors"
+    if rec_p.is_file() and ten_p.is_file():
+        rec = json.loads(rec_p.read_text())
+        if rec.get("tensors_sha256") == sha256_file(ten_p):
+            status.mark("STATISTICS_REUSED")
+            return {"stats": load_file(str(ten_p)), "record": {**rec, "reused": True}}
+    dmr1 = json.loads((REPO / "configs/stages/stage-1/depth_merge/design.json").read_text())
+    torch.backends.cuda.matmul.allow_tf32 = False                 #: PearsonMoments refuses TF32
+    torch.set_float32_matmul_precision("highest")
+    s = TI.session(Path(work) / "session", device)
+    _items, active, batches = DM.calibration(s, teacher, device, dmr1)
+    t0 = time.time()
+    spans = [s_["group"] for s_ in segs]
+    st = LMX.collect_statistics(adapter, teacher, spans, batches, active)
+    exp = dmr1["statistics"]["expected"]
+    rec = {"sequences": st.sequences, "positions": st.positions, "seconds": round(time.time() - t0, 1),
+           "groups": [list(x) for x in spans], "protocol": "configs/stages/stage-1/depth_merge/design.json :: statistics"}
+    if (st.sequences, st.positions) != (exp["packed_sequences"], exp["statistics_positions"]):
+        raise M.MixError(f"{st.sequences} sequences / {st.positions} positions; the design expects "
+                         f"{exp['packed_sequences']} / {exp['statistics_positions']}")
+    write_json(rec_p.with_name("statistics_pass.json"), rec)
+    status.mark("STATISTICS_COLLECTED")
+    al_dir = records(out) / "alignments"
+    persisted = {p.stem.replace("-", "->"): json.loads(p.read_text()) for p in sorted(al_dir.glob("*.json"))} \
+        if al_dir.is_dir() else {}
+
+    def on_pair(tag: str, x: dict) -> None:
+        write_json(al_dir / f"{tag.replace('->', '-')}.json", {**x, "run_id": run_id, "utc": utc()})
+        status.mark(f"PAIR_ALIGNED:{tag}")
+    n_q, n_kv, _hd = adapter.head_groups(adapter.spec_of(teacher))
+    t1 = time.time()
+    al, rec["alignment_reuse"] = DM.pair_alignments(st, n_q, n_kv, persisted=persisted, on_pair=on_pair)
+    rec["alignment_seconds"] = round(time.time() - t1, 1)
+    rec["pairs"] = sorted(f"{a}->{b}" for a, b in al)
+    stats = LMX.statistics_tensors(st, al)
+    del st
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+    tmp = ten_p.with_name(f".{ten_p.name}.partial")
+    ten_p.parent.mkdir(parents=True, exist_ok=True)
+    save_file(stats, str(tmp))
+    os.replace(tmp, ten_p)
+    rec.update(tensors_sha256=sha256_file(ten_p), saved_utc=utc())
+    write_json(rec_p, rec)
+    status.mark("STATISTICS_SAVED")
+    return {"stats": stats, "record": rec}
+
+
+def candidates(adapter, teacher, segs, stats) -> tuple[dict, dict, dict]:
+    """(originals, candidate tensors, records): each segment's slot's ORIGINAL teacher tensors, its Alpha and Delta
+    blocks cast once to the slot's dtype, all on the host, computed before any block is overwritten."""
+    import torch
+    from aadistill.initialization.planning import layer_merge as LM
+    from stages.reasoning_inheritance import layer_merge as LMX
+    blocks = adapter.blocks(teacher)
+    orig, cand, rec = {}, {}, {}
+    for s in segs:
+        dtype = next(blocks[s["slot"]].parameters()).dtype
+        #: bf16 holds the teacher's values exactly (they are bf16); restoring writes them back bit for bit
+        orig[s["slot"]] = {k: v.detach().cpu().to(dtype) for k, v in LM.block_tensors(adapter, blocks[s["slot"]]).items()}
+        alpha, how = LMX.merged_tensors(adapter, teacher, s["group"], "M-act", stats)
+        group = [{k: v.detach().cpu() for k, v in LM.block_tensors(adapter, blocks[b]).items()} for b in s["group"]]
+        delta = M.delta_tensors(group)
+        cand[s["k"]] = {"Alpha": {k: v.to(dtype) for k, v in alpha.items()},
+                        "Delta": {k: v.to(dtype) for k, v in delta.items()}}
+        r = {"Alpha": {"method": "M-act", "anchor": s["anchor"], "group": list(s["group"]), **how,
+                       "digests": M.tensor_digests(cand[s["k"]]["Alpha"])},
+             "Delta": {"formula": f"theta_{s['anchor']} + sum over {list(s['group'][1:])} of (theta_i - "
+                                  f"theta_{s['anchor']})", "digests": M.tensor_digests(cand[s["k"]]["Delta"])},
+             "Keep": {"what": ("the kept block as the teacher has it" if s["kind"] == "absorbed"
+                               else "the run skipped; no layer added"), "digests": M.tensor_digests(orig[s["slot"]])
+                      if s["kind"] == "absorbed" else None}}
+        if s["kind"] == "absorbed" and len(s["group"]) == 2:
+            b = group[1]
+            same = all(torch.equal(cand[s["k"]]["Delta"][k], b[k].to(dtype)) for k in b)
+            r["Delta"]["single_removed_block"] = {
+                "equals_teacher_block_bit_for_bit": same,
+                "weight_source": f"teacher block {s['group'][1]} (0-based; {s['group'][1] + 1} 1-based), original "
+                                 "weights" if same else "theta_b up to rounding"}
+        rec[s["k"]] = r
+    return orig, cand, rec
+
+
+def write_slot(adapter, teacher, slot: int, tensors: dict) -> None:
+    import torch
+    from aadistill.initialization.planning import layer_merge as LM
+    with torch.no_grad():
+        LM.write_block(adapter, adapter.blocks(teacher)[slot], tensors)
+
+
+def student_identity(adapter, teacher, segs, choices, kept) -> str:
+    """The student's identity: the sha256 of its slots' per-tensor digests, in student order."""
+    from aadistill.initialization.planning import layer_merge as LM
+    blocks = adapter.blocks(teacher)
+    return M.canonical_sha256([[slot, M.tensor_digests({k: v.detach().cpu() for k, v in
+                                                        LM.block_tensors(adapter, blocks[slot]).items()})]
+                               for slot in M.slots(segs, choices, kept)])
+
+
+# ---- the run ---------------------------------------------------------------------------------------------------------
+
+def select(scorer: MixScorer, adapter, teacher, segs, kept, cand, orig, out: Path, status: Status, tol: float,
+           restored: dict[int, dict], j_r: float) -> tuple[dict, list[dict]]:
+    """Step 7 of the module docstring. ``restored``: segment -> its recorded step (applied, never re-scored)."""
+    choices: dict[int, str] = {}
+    steps: list[dict] = []
+    prev = None
+    for s in segs:
+        k = s["k"]
+        if k in restored:
+            st = restored[k]
+            choices[k] = st["choice"]
+            if st["choice"] != "Keep":
+                write_slot(adapter, teacher, s["slot"], cand[k][st["choice"]])
+            if student_identity(adapter, teacher, segs, choices, kept) != st["accepted_identity"]:
+                raise M.MixError(f"segment {k}: the restored student is not the recorded one")
+            steps.append(st)
+            status.mark(f"SEGMENT_RESTORED_{k}")
+            continue
+        meas = {"Keep": scorer.measure(M.skip_set(segs, choices, kept))}
+        ref = prev if prev is not None else (j_r if not steps else None)
+        if ref is not None and meas["Keep"]["J"] != ref:
+            raise M.MixError(f"segment {k}: J_Keep {meas['Keep']['J']!r} is not the previous choice's {ref!r}; "
+                             "STOP (not reproducible)")
+        for c in ("Alpha", "Delta"):
+            write_slot(adapter, teacher, s["slot"], cand[k][c])
+            meas[c] = scorer.measure(M.skip_set(segs, {**choices, k: c}, kept))
+            write_slot(adapter, teacher, s["slot"], orig[s["slot"]])
+        j = {c: meas[c]["J"] for c in M.CANDIDATES}
+        choice = M.decide(j, tol)
+        choices[k] = choice
+        if choice != "Keep":
+            write_slot(adapter, teacher, s["slot"], cand[k][choice])
+        st = {"segment": k, "kind": s["kind"], "group": list(s["group"]), "kept_before_1_based": s["kept_before"] + 1,
+              "removed_1_based": s["removed_1_based"], "J": j, "P": {c: meas[c]["P"] for c in M.CANDIDATES},
+              "Q": {c: meas[c]["Q"] for c in M.CANDIDATES}, "seconds": {c: meas[c]["seconds"] for c in M.CANDIDATES},
+              "alpha_minus_keep": j["Alpha"] - j["Keep"], "delta_minus_keep": j["Delta"] - j["Keep"],
+              "choice": choice, "tolerance": tol,
+              "chosen_change": ({"dJ": j[choice] - j["Keep"], "dP": meas[choice]["P"] - meas["Keep"]["P"],
+                                 "dQ": meas[choice]["Q"] - meas["Keep"]["Q"]} if choice != "Keep" else None),
+              "layers_after": len(M.slots(segs, choices, kept)),
+              "accepted_identity": student_identity(adapter, teacher, segs, choices, kept), "utc": utc()}
+        write_json(records(out) / "steps" / f"{k}.json", st)
+        status.mark(f"SEGMENT_DECIDED_{k}_{choice}")
+        steps.append(st)
+        prev = j[choice]
+    return choices, steps
+
+
+def restore(src: Path, out: Path) -> list[str]:
+    """An earlier attempt's secured records (statistics, alignments, steps) into ``out`` (never over a file)."""
+    src = Path(src)
+    if src.is_file():
+        tmp = Path(out).parent / "resume_extract"
+        shutil.rmtree(tmp, ignore_errors=True)
+        tmp.mkdir(parents=True)
+        with tarfile.open(src) as t:
+            t.extractall(tmp, filter="data")
+        src = tmp
+    got = []
+    for p in sorted(src.rglob(f"{M.ARM}/records/**/*")):
+        if not p.is_file():
+            continue
+        rel = p.relative_to(next(x for x in p.parents if x.name == M.ARM))
+        dest = Path(out) / M.ARM / rel
+        if not dest.exists():
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(p, dest)
+            got.append(str(rel))
+    return got
+
+
+def run(out: Path, work: Path, device: str, status: Status, run_id: str) -> dict:
+    import torch
+    from aadistill.initialization.adapters import register_builtin_adapters
+    from aadistill.initialization.planning.frozen_mapping import keep_blocks
+    from aadistill.initialization.specs.arch import get_adapter
+    from stages.depth_margin_selection import contract as C
+    from stages.depth_margin_selection import rows as R
+    from stages.depth_margin_selection import teacher as T
+    from stages.depth_margin_selection.common import design as dms_design
+    from stages.depth_margin_selection.pairs import load_items
+    d, dms = M.design(), dms_design()
+    tol = M.tolerance(d)                                         #: registered before any candidate is read
+    ini = M.base()
+    kept = list(ini["kept_layers"])
+    segs = M.segments(kept)
+    bad = M.segment_problems(segs, d)
+    if bad:
+        raise M.MixError(f"the segments are not the registered ones: {bad}")
+    seed = int(dms["selection"]["init_seed"])
+    rec = {"schema": SCHEMA, "run_id": run_id, "arm": M.ARM, "started_utc": utc(),
+           "design_sha256": sha256_file(M.DESIGN), "segments": segs, "tolerance": tol}
+    fz = frozen_path(dms)
+    C.require(load_items(), fz)                                  #: 1. before the teacher loads
+    register_builtin_adapters()
+    adapter = get_adapter("qwen3")
+    teacher, trec = T.load(device)
+    rec["teacher"] = {k: trec[k] for k in ("root_teacher_id", "root_teacher_sha256")}
+    status.mark("TEACHER_LOADED")
+    r_dir = fetch_r_init(ini, work)                              #: 2.
+    rec["gates"] = {"base": base_gate(adapter, teacher, r_dir, kept, seed)}
+    status.mark("BASE_CHECKED")
+    _items, specs, coef, _w, summary = R.materialize(fz, formal=True)   #: 3.
+    write_json(records(out) / "materialization.json", summary)
+    sel = dms["selection"]
+    ctx = int(dms["calibration"]["forward_context"]["sequence_length"])
+    scorer = MixScorer(adapter, teacher, specs, coef, chunk=int(sel["head_chunk"]), max_length=ctx)
+    skip_r = M.skip_set(segs, {}, kept)
+    g1, g2 = scorer.measure(skip_r), scorer.measure(skip_r)      #: 4.
+    rep = {"first": g1, "second": g2, "equal_bit_for_bit": g1["J"] == g2["J"]}
+    rec["gates"]["repeatability"] = rep
+    write_json(records(out) / "gates.json", rec["gates"])
+    if not rep["equal_bit_for_bit"]:
+        rec["status"] = "STOPPED_NOT_REPRODUCIBLE"
+        write_json(Path(out) / M.ARM / "selection_record.json", rec)
+        status.mark("STOP_J_NOT_REPRODUCIBLE")
+        return rec
+    rm = load_standalone(adapter, r_dir, device)
+    sa = MixScorer(adapter, rm, specs, coef, chunk=int(sel["head_chunk"]), max_length=ctx).measure()
+    del rm
+    torch.cuda.empty_cache() if torch.cuda.is_available() else None
+    rec["gates"]["reproduction"] = {"bypass_J": g1["J"], "standalone_R_J": sa["J"],
+                                    "standalone_minus_bypass": sa["J"] - g1["J"], "dms_recorded_J_of_R": DMS_J_OF_R,
+                                    "bypass_minus_dms_recorded": g1["J"] - DMS_J_OF_R}
+    write_json(records(out) / "gates.json", rec["gates"])
+    status.mark("J_GATES_PASSED")
+    st = statistics(adapter, teacher, segs, work, out, device, status, run_id)          #: 5.
+    rec["statistics"] = st["record"]
+    orig, cand, crec = candidates(adapter, teacher, segs, st["stats"])                   #: 6.
+    write_json(records(out) / "candidates.json", {str(k): v for k, v in crec.items()})
+    status.mark("CANDIDATES_BUILT")
+    restored = {}
+    sd = records(out) / "steps"
+    for p in sorted(sd.glob("*.json")) if sd.is_dir() else ():
+        x = json.loads(p.read_text())
+        restored[int(x["segment"])] = x
+    choices, steps = select(scorer, adapter, teacher, segs, kept, cand, orig, out, status, tol, restored, g1["J"])
+    rec["steps"] = steps
+    final_slots = M.slots(segs, choices, kept)                                          #: 8.
+    ckpt = Path(work) / "final"
+    shutil.rmtree(ckpt, ignore_errors=True)
+    ckpt.mkdir(parents=True)
+    child = keep_blocks(adapter, teacher, final_slots, seed=seed)
+    adapter.save(getattr(child, "model", child), str(ckpt))
+    n_params = int(sum(p.numel() for p in child.parameters()))
+    del child
+    fm = load_standalone(adapter, ckpt, device)
+    fin = MixScorer(adapter, fm, specs, coef, chunk=int(sel["head_chunk"]), max_length=ctx).measure()
+    del fm
+    inc = M.increments(g1["J"], steps)
+    sep = next((s for s in steps if s["kind"] == "separate"), None)
+    all_keep = all(c == "Keep" for c in choices.values())
+    rec["final"] = {"slots": final_slots, "n_layers": len(final_slots), "num_parameters": n_params,
+                    "mapping": M.mapping(segs, choices, kept), "choices": {str(k): v for k, v in choices.items()},
+                    "files_sha256": {n: sha256_file(ckpt / n) for n in ("model.safetensors", "config.json")},
+                    "J_standalone": fin, "J_increment_over_R": fin["J"] - g1["J"], "increments": inc,
+                    "standalone_minus_last_chosen": fin["J"] - inc["last_chosen_J"],
+                    "separate_segment": ({"segment": sep["segment"], "choice": sep["choice"],
+                                          "increment": sep["J"][sep["choice"]] - sep["J"]["Keep"],
+                                          "layers": 17 if sep["choice"] != "Keep" else 16} if sep else None),
+                    "all_keep": all_keep}
+    if all_keep:
+        from safetensors.torch import load_file
+        a, b = load_file(str(ckpt / "model.safetensors")), load_file(str(r_dir / "model.safetensors"))
+        same = set(a) == set(b) and all(torch.equal(a[n], b[n]) for n in a)
+        rec["final"]["is_R"] = {"tensor_for_tensor": same, "file_sha256_equal":
+                                rec["final"]["files_sha256"]["model.safetensors"] == ini["model_safetensors_sha256"]}
+        rec["status"] = "COMPLETE" if same else "INCOMPLETE"
+    else:
+        rec["final"]["init_record"] = put_init(adapter, ckpt, trec, rec, out, work, run_id, status)
+        rec["status"] = "COMPLETE" if rec["final"]["init_record"]["status"] == "COMPLETE" else "INCOMPLETE"
+    rec["finished_utc"] = utc()
+    write_json(Path(out) / M.ARM / "selection_record.json", rec)
+    status.mark(f"SELECTION_{rec['status']}")
+    return rec
+
+
+def put_init(adapter, ckpt: Path, trec: dict, rec: dict, out: Path, work: Path, run_id: str, status: Status) -> dict:
+    """The selected init's record (written before the upload), the relay put and the hand-off: DMS's own calls
+    (`inits.put`, `inits.hand_off`) under ``depth_margin_mix/init/<artifact digest[:16]>``."""
+    from aadistill.initialization.specs.artifact import identify_checkpoint
+    from transformers import AutoConfig
+    from stages.depth_margin_selection import inits as I
+    p = Path(out) / M.ARM / "init_record.json"
+    spec = adapter.spec_from_config(AutoConfig.from_pretrained(str(ckpt)))
+    ident = identify_checkpoint(ckpt, adapter=adapter, spec=spec, num_parameters=adapter.param_count(spec))
+    files = {n: sha256_file(ckpt / n) for n in I.FILES}
+    r = {"schema": "aadistill.stage1.depth_margin_mix.init/v1", "status": "BUILT", "arm": M.ARM,
+         "mix": {"choices": rec["final"]["choices"], "slots": rec["final"]["slots"], "mapping": rec["final"]["mapping"],
+                 "base_init_sha256": rec["gates"]["base"]["sha256"], "design_sha256": rec["design_sha256"],
+                 "statistics_sha256": rec["statistics"]["tensors_sha256"]},
+         "root_teacher": rec["teacher"], "teacher": trec,
+         "checkpoint": {"slots": rec["final"]["slots"], "files_sha256": files,
+                        "bytes": {n: (ckpt / n).stat().st_size for n in I.FILES},
+                        "artifact_digest": ident.artifact_digest, "config_sha256": ident.config_sha256,
+                        "num_parameters": ident.num_parameters, "arch_signature": ident.arch_signature},
+         "relay": {}, "authorizes": "nothing"}
+    write_json(p, r)
+    status.mark("INIT_BUILT")
+    r["relay"]["init"] = I.put(r, ckpt, Path(work), run_id)
+    r["status"] = "ON_RELAY"
+    write_json(p, r)
+    status.mark("INIT_ON_RELAY")
+    r["relay"]["init"]["handoff"] = I.hand_off(r, Path(work), run_id)
+    if r["relay"]["init"]["handoff"].get("verified") is True:
+        r["status"] = "COMPLETE"
+    write_json(p, r)
+    return {"status": r["status"], "path": str(p), "artifact_digest": ident.artifact_digest,
+            "model_safetensors_sha256": files["model.safetensors"]}
+
+
+def completion_problems(out: Path) -> dict:
+    """The secured ``out`` -> {what: why unfinished}; empty = complete."""
+    p = Path(out) / M.ARM / "selection_record.json"
+    if not p.is_file():
+        return {"selection_record": "absent"}
+    r = json.loads(p.read_text())
+    if r.get("status") != "COMPLETE":
+        return {"selection_record": f"status {r.get('status')}"}
+    bad = {}
+    if len(r.get("steps") or []) != len(r.get("segments") or []) or not r.get("segments"):
+        bad["steps"] = "not every segment decided"
+    if not r["final"]["all_keep"]:
+        ip = Path(out) / M.ARM / "init_record.json"
+        if not ip.is_file() or json.loads(ip.read_text()).get("status") != "COMPLETE":
+            bad["init"] = "the selected init is not COMPLETE on the relay"
+    return bad
+
+
+def check_only(work: Path) -> dict:
+    """$0: the design's pins, the base as the baseline resolves it, the segments, the data contract and the
+    materialization of the frozen pairs -- nothing is loaded."""
+    from stages.depth_margin_selection import contract as C
+    from stages.depth_margin_selection import rows as R
+    from stages.depth_margin_selection.common import design as dms_design
+    from stages.depth_margin_selection.pairs import load_items
+    d, dms = M.design(), dms_design()
+    ini = M.base()
+    segs = M.segments(ini["kept_layers"])
+    fz = frozen_path(dms)
+    C.require(load_items(), fz)
+    _items, specs, _coef, _w, summary = R.materialize(fz, formal=True)
+    return {"tolerance": M.tolerance(d), "base": {k: ini[k] for k in ("model_safetensors_sha256", "artifact_digest",
+                                                                       "kept_layers")},
+            "segments": [{k: s[k] for k in ("k", "kind", "group", "removed_1_based")} for s in segs],
+            "segment_problems": M.segment_problems(segs, d), "rows": len(specs),
+            "materialization": {k: summary[k] for k in summary if k in ("weights_sha256", "turns", "rows")},
+            "layers": {"all_keep": len(M.slots(segs, {}, ini["kept_layers"])),
+                       "separate_merged": len(M.slots(segs, {s["k"]: "Alpha" for s in segs}, ini["kept_layers"]))}}
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--run-id", default="check")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--work", required=True)
+    ap.add_argument("--status", required=True)
+    ap.add_argument("--device", default="cuda")
+    ap.add_argument("--resume", default=None)
+    ap.add_argument("--check-only", action="store_true")
+    a = ap.parse_args(argv)
+    out, work, status = Path(a.out), Path(a.work), Status(Path(a.status))
+    out.mkdir(parents=True, exist_ok=True)
+    work.mkdir(parents=True, exist_ok=True)
+    if a.check_only:
+        print(json.dumps(check_only(work), indent=1, default=str))
+        return 0
+    try:
+        if a.resume:
+            got = restore(Path(a.resume), out)
+            status.mark(f"RESUMED_{len(got)}")
+        rec = run(out, work, a.device, status, a.run_id)
+        return 0 if rec.get("status") == "COMPLETE" else 1
+    except Exception as e:                                           # noqa: BLE001
+        write_json(out / M.ARM / "error.json", {"error": repr(e), "traceback": traceback.format_exc(), "utc": utc()})
+        status.mark("DRIVER_FAILED")
+        raise
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

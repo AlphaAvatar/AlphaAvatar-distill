@@ -290,3 +290,24 @@ gradient margin, real-bypass margin). Records here follow AGENTS.md 3.2 (budget 
 - Same brief: the per-item diagnostic (REPORT_SEED2.md section 3a, `results/item_diagnostic_thinking.json`), three
   report corrections (initialization identity by weight hash, two memory observation scopes, paired units' pair
   denominators) and the checkpoint cleanup (`logs/maintenance/decisions.md`, 2026-12-08).
+
+## 2026-12-08 — v1.1-mix prepared ($0): Keep / Alpha / Delta per deletion run of R, chosen by J; selection quoted, nothing granted
+
+- Context: maintainer brief 2026-12-08 (after the R baseline round): start Stage 1's v1.1-mix from R's untrained
+  init; this round only the merge selection, stopping at review; recovery training (single seed 20260726) after it.
+- Decision: registered `configs/stages/stage-1/depth_margin_selection/mix_design.json` before any measurement:
+  - 10 segments from R's mapping (6 single, 3 double, 1 eight-layer run, the last SEPARATE);
+  - Keep / Alpha (V1's M-act, statistics recomputed for R's 10 groups and 19 pairs) / Delta (unit coefficients);
+  - the metric is R's J alone (no KL), one greedy pass in teacher order, ties Keep > Alpha > Delta;
+  - tolerance 0, behind two reproducibility gates.
+  New kind `dms_mix_select` (its own grant), `mix.py`, `mix_driver.py`, `tests/test_mix.py` (13 CPU tests on a tiny
+  36-block Qwen3 at R's mapping); `--check-only` passes at $0.
+- Quote (`plans/proposal_dms_mix_select.json`): expected $2.64; per session hard cap $5.36; all attempts $8.04;
+  reserve $1.00. Ledger 2026-12-08T09:59Z: committed $1,292.191, $17.809 under the $1,310 cap, balance $68.07; the
+  launcher's `budget` says fundable against the proposal. No grant, no issue, no pod.
+- Alternatives considered: reusing V1's statistics file (refused: it is D's spans); KL as a co-metric (excluded by
+  the brief).
+- Risks: CUDA numerics, the 4B teacher's memory and relay transfer are only shown on the pod; the gates stop the
+  session before a decision on a non-reproducible J. The later training (~$16-17) does not fit the remaining cap
+  after this selection.
+- Revisit when: the maintainer grants (or not) `dms_mix_select`. Report `docs/stages/stage-1/depth_margin_selection/V1_1_MIX.md`.

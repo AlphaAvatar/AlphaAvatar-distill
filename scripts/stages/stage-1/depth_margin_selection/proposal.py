@@ -46,7 +46,19 @@ SETUP_MIN, TRANSFER_MIN, CLOSE_MIN, RECOVER_MIN = 25.0, 5.0, 10.5, 10.0
 TEARDOWN_RESERVE = 1.00
 #: cumulative ceiling per kind over its attempts (a takeover resumes; it never repeats sealed work)
 CEILING_FACTOR = {"dms_generate": 1.5, "dms_select": 1.5, "dms_train": 1.35, "dms_resample": 1.5,
-                  "dms_train_real_s20260801": 1.0}
+                  "dms_train_real_s20260801": 1.0, "dms_mix_select": 1.5}
+#: v1.1-mix's selection (maintainer 2026-12-08): its own kind and grant
+MIX_KIND = "dms_mix_select"
+#: measured, for v1.1-mix's price: the real search's last round (17 blocks, 17 candidates, prefix reuse) and V1's
+#: statistics pass and alignments over the same 29 blocks (20 pairs)
+MEASURED_REAL_ROUND = {"round": 19, "blocks": 17, "candidates": 17, "seconds": 396.7,
+                       "source": "logs/stages/stage-1/depth_margin_selection/runs/dms_select_20261203_183219/evidence/"
+                                 "journals/journal_real.json :: rounds[19].seconds"}
+MEASURED_V1_BUILD = {"statistics_seconds": 211.2, "alignment_seconds": 3306.9, "pairs": 20, "blocks": 29,
+                     "init_upload_seconds": 22.5, "init_verify_seconds": 12.5,
+                     "source": "logs/stages/stage-1/depth_merge/runs/dmr1_merge_build_20261127_083526/evidence/"
+                               "depth_merge/records/build.json :: statistics; the real-margin init's relay record "
+                               "(inits/depth_margin_real/init_record.json :: relay.init) for the upload"}
 #: the real-margin arm's second training seed (maintainer 2026-12-07): its own kind and grant
 SEED2_KIND = "dms_train_real_s20260801"
 #: measured by rounds 1-2 of dms_generate (their reports): the worker's steady rate after vLLM's load, and that load
@@ -298,6 +310,61 @@ def seed2_terms() -> dict:
             "launcher": launcher_check(SEED2_KIND, t["driver_minutes"], float(t["per_session_hard_cap_usd"]))}
 
 
+def mix_terms() -> dict:
+    """v1.1-mix's one session: J of a 16- or 17-block student from the frozen layout (`block_ms` and the head per
+    row, as `search_hours`), scaled so that the same model reproduces the real search's measured round 19; every J of
+    the protocol priced at 17 blocks; the statistics pass and the 19 alignments at V1's measured rates over the same 29
+    blocks; R's init fetched and the new init put at the durability floor rates (the bound) or as measured (expected)."""
+    from stages.depth_margin_selection import mix as MX
+    from stages.depth_margin_selection import rows as R
+    from stages.depth_margin_selection.driver import frozen_path
+    from stages.teacher_parent_initialization import train_driver as TD
+    _i, specs, _c, _w, _s = R.materialize(frozen_path(), formal=True)
+    per_row = []
+    for sp in specs:
+        L = len(sp.ids)
+        br = [(b.start, len(b.tokens)) for b in sp.branches]
+        head_pos = len({p for r in sp.responses for p in r.row_targets}) + sum(n for _s2, n in br)
+        per_row.append((block_ms(L, L * (L + 1) // 2, br), HEAD_MS * head_pos / KL_HEAD_ROWS_PER_SEQ))
+    k = MEASURED_REAL_ROUND["blocks"]
+    model_round = sum((k + k * (k - 1) / 2) * b + (k + 1) * h for b, h in per_row) / 1000
+    scale = MEASURED_REAL_ROUND["seconds"] / model_round
+    j17 = sum(17 * b + h for b, h in per_row) / 1000 * scale
+    segs = MX.segments(MX.base()["kept_layers"])
+    pairs = sum(len(s["group"]) - 1 for s in segs)
+    n_j = 2 + 1 + len(segs) * 3 + 1          #: J(R) twice, the standalone R, Keep / Alpha / Delta per segment, final
+    stats_s = MEASURED_V1_BUILD["statistics_seconds"] * sum(len(s["group"]) for s in segs) / MEASURED_V1_BUILD["blocks"]
+    align_s = MEASURED_V1_BUILD["alignment_seconds"] / MEASURED_V1_BUILD["pairs"] * pairs
+    d = TD.durability()
+    init_b = 4.2e9
+    fetch_bound = TD.transfer_seconds(4.01e9, d, up=False) / 60
+    put_bound = TD.transfer_seconds(init_b, d) / 60
+    parts_e = {"teacher_load_and_checks": 6.0, "r_init_fetch_and_base_gate": 3.0, "materialization": 1.0,
+               "j_evaluations": round(n_j * j17 / 60, 1), "statistics_pass": round(stats_s / 60, 1),
+               "alignments": round(align_s / 60, 1), "candidates": 8.0, "final_save_reload": 3.0,
+               "init_put_and_handoff": round((MEASURED_V1_BUILD["init_upload_seconds"] + MEASURED_V1_BUILD[
+                   "init_verify_seconds"]) * init_b / 4.0e9 / 60 + 3, 1)}
+    e = sum(parts_e.values())
+    compute = sum(v for k2, v in parts_e.items() if k2 not in ("r_init_fetch_and_base_gate", "init_put_and_handoff"))
+    b = 1.5 * compute + fetch_bound + put_bound + 10
+    cap = SP_hard_cap(b)
+    rate = DP_rate()
+    return {"what": "v1.1-mix: the J gates, the statistics and 19 alignments for R's 10 groups, Keep / Alpha / Delta "
+                    "scored per segment, the final standalone check, the new init on the relay when a merge is chosen",
+            "j_seconds_17_blocks": round(j17, 1), "j_evaluations": n_j, "pairs": pairs,
+            "calibration": {"model_round_19_seconds": round(model_round, 1), "measured": MEASURED_REAL_ROUND,
+                            "scale": round(scale, 3)},
+            "measured_v1_build": MEASURED_V1_BUILD, "parts_minutes_expected": parts_e,
+            "driver_minutes_expected": round(e, 1),
+            "bound_rule": "1.5 x every compute part + R's init fetch and the new init's put at the durability floor "
+                          "rates + 10 min",
+            "transfer_bound_minutes": {"fetch": round(fetch_bound, 1), "put_and_verify": round(put_bound, 1)},
+            "driver_minutes": round(b, 1),
+            "expected_usd": round((e + SETUP_MIN + TRANSFER_MIN + CLOSE_MIN) / 60 * rate, 2),
+            "hard_cap": cap, "per_session_hard_cap_usd": cap["usd"],
+            "launcher": launcher_check(MIX_KIND, round(b, 1), float(cap["usd"]))}
+
+
 def proposal_doc(kind: str, terms: dict, position: dict, *, arms: tuple[str, ...] = ()) -> dict:
     from stages.depth_merge import proposal as DP
     cap = float(terms["per_session_hard_cap_usd"])
@@ -435,6 +502,25 @@ def main(argv=None) -> int:
                 "balance_usd": pos.get("balance_usd"), "pods": pos.get("account_pods"), "volumes": pos.get("account_volumes"),
                 "spend_per_hour": pos.get("spend_per_hour"),
                 "note": "one live reading of the ledger (SE.live_position) for the cap and the balance"}
+    if "--write-mix" in a or "--mix" in a:
+        #: v1.1-mix's selection kind alone: every other kind's proposal stays as written
+        doc = proposal_doc(MIX_KIND, mix_terms(), position)
+        doc["design_sha256"] = sha256_file(REPO / "configs/stages/stage-1/depth_margin_selection/mix_design.json")
+        doc["scope"] = "v1.1-mix's selection only (dms_mix_select): no recovery training, no eval-set-1"
+        need = round(doc["ceiling_usd"] + doc["teardown_reserve_usd"], 2)
+        rem = float(position["project_remaining_usd"])
+        doc["funding_at_proposal"] = {"capacity_and_reserve_usd": need, "project_remaining_usd": rem,
+                                      "fits": need <= rem + 1e-9, "gap_usd": round(max(0.0, need - rem), 4),
+                                      "balance_usd": position["balance_usd"],
+                                      "balance_fits": need <= float(position["balance_usd"] or 0) + 1e-9}
+        print(json.dumps({k: doc[k] for k in ("kind", "ceiling_usd", "per_session_hard_cap_usd",
+                                               "teardown_reserve_usd", "funding_at_proposal")}
+                         | {k: doc["terms"][k] for k in ("expected_usd", "driver_minutes_expected", "driver_minutes",
+                                                          "parts_minutes_expected", "j_seconds_17_blocks",
+                                                          "calibration", "launcher")}, indent=1, default=str))
+        if "--write-mix" in a:
+            (LOGS / "plans" / f"proposal_{MIX_KIND}.json").write_text(json.dumps(doc, indent=1, default=str) + "\n")
+        return 0
     if "--write-seed2" in a or "--seed2" in a:
         #: the second seed's kind alone: every other kind's proposal stays as written
         doc = proposal_doc(SEED2_KIND, seed2_terms(), position, arms=(ARM_REAL,))

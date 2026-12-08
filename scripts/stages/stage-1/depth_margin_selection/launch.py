@@ -5,7 +5,7 @@ a granted launch).
     PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python scripts/stages/stage-1/depth_margin_selection/launch.py \\
         {budget|grant|issue|launch|closeout|position|stage-resume} --kind <kind> [--arm <arm>] ...
 
-Four kinds on DMR1's session mechanism (`stages.depth_merge.session`; one L40S, the container disk, no network
+Six kinds on DMR1's session mechanism (`stages.depth_merge.session`; one L40S, the container disk, no network
 volume), each funded by its own grant (``logs/stages/stage-1/depth_margin_selection/budget/approvals/<kind>_grant.json``)
 -- none exists:
 
@@ -24,6 +24,11 @@ volume), each funded by its own grant (``logs/stages/stage-1/depth_margin_select
   same untrained init, on the same chain under its own registered design (``training_design_s20260801.json``,
   `depth_merge.common.EXTRA_DESIGNS`): its plan, seeds, finals' placement (relay) and finals record are that design's;
   the first seed's design, plan and records are untouched. Its own grant.
+* ``dms_mix_select`` (maintainer 2026-12-08, v1.1-mix, `mix_driver`): from R's untrained init (the Stage 1 depth
+  baseline), per deletion run Keep / Alpha / Delta chosen by R's response preference margin J
+  (``mix_design.json``); refused unless the data contract is APPROVED over its frozen set and R's init record and the
+  baseline record are the bound bytes; a new init, if any, put on the relay with its handoff (``mix_relay_bytes``).
+  Its own grant.
 
 Dollar amounts live in the proposals and grants, never here. ``issue`` and ``launch`` are authorization actions: a
 preparation round runs ``budget`` only.
@@ -51,10 +56,16 @@ SEED2_DESIGN = "configs/stages/stage-1/depth_margin_selection/training_design_s2
 #: round 3 of generation (positive resamples only), a kind of its own: dms_generate is CLOSED and its remainder void
 RES = "dms_resample"
 RES_MANIFEST = "data/stages/stage-1/depth_margin_selection/pairs_v5/requests_manifest.json"
+#: v1.1-mix (maintainer 2026-12-08): its selection, a build-like kind of its own funded by a grant of its own
+MIX = "dms_mix_select"
+MIX_DESIGN = "configs/stages/stage-1/depth_margin_selection/mix_design.json"
+BASELINE_RECORD = "configs/stages/stage-1/depth_initialization_baseline.json"
 SCRIPTS = tuple(f"scripts/stages/stage-1/depth_margin_selection/{n}" for n in (
     "__init__.py", "common.py", "pairs.py", "verdicts.py", "generation.py", "gen_driver.py", "freeze.py",
     "contract.py", "rows.py", "search.py", "teacher.py", "inits.py", "driver.py", "training_design.py", "plan.py",
-    "analysis.py", "seed2_analysis.py", "launch.py")) + ("scripts/stages/stage-2/teacher_modes/full_search.py",
+    "analysis.py", "seed2_analysis.py", "baseline.py", "mix.py", "mix_driver.py", "launch.py")) + (
+    "scripts/stages/stage-1/depth_merge/merge.py", "scripts/stages/stage-1/reasoning_inheritance/layer_merge.py",
+    "scripts/stages/stage-1/teacher_parent_initialization/init_driver.py") + ("scripts/stages/stage-2/teacher_modes/full_search.py",
                                     "scripts/stages/stage-2/teacher_modes/tool_episodes.py",
                                     "scripts/stages/stage-2/reasoning_data/generation_adapter.py",
                                     "scripts/shared/pod/teacher_cache.py")
@@ -100,6 +111,31 @@ def select_conditions(root: Path) -> dict:
             "items_sha256": SE.sha256_file(Path(root) / ITEMS.relative_to(REPO))}
 
 
+def mix_conditions(root: Path) -> dict:
+    """v1.1-mix's inputs by sha256: the approved contract and its frozen set (`select_conditions`), the mix design, the
+    depth baseline's record and R's init record (what the design binds); the pod re-derives them from its staged files."""
+    d = json.loads((Path(root) / MIX_DESIGN).read_text())
+    rec = d["base"]["init_record"]["path"]
+    for p, want in ((BASELINE_RECORD, d["base"]["baseline_record"]["sha256"]), (rec, d["base"]["init_record"]["sha256"])):
+        if SE.sha256_file(Path(root) / p) != want:
+            raise SE.AuthorizationError(f"{p} is not the bytes the mix design binds")
+    return {**select_conditions(root), "mix_design_sha256": SE.sha256_file(Path(root) / MIX_DESIGN),
+            "baseline_record_sha256": SE.sha256_file(Path(root) / BASELINE_RECORD),
+            "r_init_record_sha256": SE.sha256_file(Path(root) / rec)}
+
+
+def mix_completion(out: Path) -> dict:
+    from stages.depth_margin_selection import mix_driver as MD
+    return MD.completion_problems(out)
+
+
+def mix_relay_bytes() -> int:
+    """What the selection may add to the relay: a 17-layer init (R's init scaled by 17/16, an over-estimate: the
+    embedding does not grow) and its config, plus the registered 1 GiB margin."""
+    sizes = json.loads((REPO / TRAINING_DESIGN).read_text())["arms"]["depth_margin_real"]["checkpoint_bytes"]
+    return int(int(sizes["init_bf16"]) * 17 / 16) + (1 << 20) + GIB
+
+
 def generate_completion(out: Path) -> dict:
     rep = Path(out) / "report.json"
     if not rep.is_file():
@@ -137,9 +173,10 @@ def init_relay_bytes() -> int:
 VARIANT = S.Variant(
     key="DMS", plan_id="stage1.depth_margin_selection", logs=Path("logs/stages/stage-1/depth_margin_selection"),
     session_kind="stage1_depth_margin_selection",
-    build_kinds={GEN: "depth_margin_generation", SEL: "depth_margin_selection", RES: "depth_margin_resample"},
+    build_kinds={GEN: "depth_margin_generation", SEL: "depth_margin_selection", RES: "depth_margin_resample",
+                 MIX: "depth_margin_mix"},
     train_kinds={TRAIN: ("depth_margin_grad", "depth_margin_real"), TRAIN_S2: ("depth_margin_real",)},
-    kind_designs={TRAIN_S2: SEED2_DESIGN}, kind_files={TRAIN_S2: (SEED2_DESIGN,)},
+    kind_designs={TRAIN_S2: SEED2_DESIGN}, kind_files={TRAIN_S2: (SEED2_DESIGN,), MIX: (MIX_DESIGN, BASELINE_RECORD)},
     identity_files=(DESIGN, TRAINING_DESIGN), artifact_spec="configs/stages/stage-1/depth_margin_selection/artifacts.json",
     label="DMS", grant_prefix="", scripts=SCRIPTS,
     custom={
@@ -160,7 +197,14 @@ VARIANT = S.Variant(
             description="DMS selection: the gradient and real-margin greedy searches 36 -> 16 and both initializations",
             teacher=_teacher(), conditions=select_conditions, completion=select_completion,
             relay_need_bytes=init_relay_bytes(), evidence_bound_gib=0.5,
-            local_assets=("artifacts/stages/stage-2/teacher_modes/calibration_v3",), disk_gb=150)})
+            local_assets=("artifacts/stages/stage-2/teacher_modes/calibration_v3",), disk_gb=150),
+        MIX: S.CustomKind(
+            arm="depth_margin_mix", driver="scripts/stages/stage-1/depth_margin_selection/mix_driver.py",
+            description="v1.1-mix: Keep / Alpha / Delta per deletion run of R, chosen by R's response preference margin",
+            teacher=_teacher(), conditions=mix_conditions, completion=mix_completion,
+            relay_need_bytes=mix_relay_bytes(), evidence_bound_gib=0.5,
+            local_assets=("artifacts/stages/stage-2/teacher_modes/calibration_v3",
+                          "artifacts/stages/stage-2/teacher_modes/state_eval_hybrid_v3"), disk_gb=150)})
 STUDY = VARIANT.study()
 
 
