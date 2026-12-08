@@ -1,0 +1,674 @@
+[
+ {
+  "tag": "step_001104",
+  "step": 1104,
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_001104",
+  "files_sha256": {
+   "model/config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "e8d6ea235973f3dc80c6d28e2e6aed4a48920c57693e3d7cd95f3209426cdea8",
+   "trainer_state.pt": "c41f58f3bcf4b4dee4a64080cfc4f3a427d41e86adecd70dfc45bdb52d1ab211",
+   "resume_identity.json": "d6c5671a6bf372ee57be9e7e3e347bf75d0b557c3a69966daf4496a82e905354"
+  },
+  "bytes": {
+   "model/config.json": 1153,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 8015427400,
+   "trainer_state.pt": 12919335335,
+   "resume_identity.json": 544
+  },
+  "quota": "5 object(s), 19.50 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 107.2,
+  "downloaded_sha256": {
+   "model/config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "e8d6ea235973f3dc80c6d28e2e6aed4a48920c57693e3d7cd95f3209426cdea8",
+   "resume_identity.json": "d6c5671a6bf372ee57be9e7e3e347bf75d0b557c3a69966daf4496a82e905354",
+   "trainer_state.pt": "c41f58f3bcf4b4dee4a64080cfc4f3a427d41e86adecd70dfc45bdb52d1ab211"
+  },
+  "verified": true,
+  "verify_seconds": 88.0,
+  "utc": "2026-12-07T12:18:13Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "latest_txt": "step_001104",
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_001104",
+    "files_sha256": {
+     "record.json": "537b36d4409e9d9c30c5dd08d976812a33769bf61ea889d6cc141c29c6c6d31c"
+    },
+    "verified": true,
+    "utc": "2026-12-07T12:18:14Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints",
+   "listed_present": 1,
+   "verified": true,
+   "utc": "2026-12-07T12:18:15Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-07T13:54:06Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_001104/model/config.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_001104/model/generation_config.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_001104/model/model.safetensors",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_001104/record.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_001104/resume_identity.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_001104/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 20934762735,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-07T13:54:06Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_002208",
+  "step": 2208,
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_002208",
+  "files_sha256": {
+   "model/config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "f1c2789077146ce0c51de93c0718c2c5722a24d09e249a6caebc0af56fe2cdab",
+   "trainer_state.pt": "9a48c91c79f5cb6473cd2acc69b1669769f63041982893dfc3d316ab7b551c9a",
+   "resume_identity.json": "d6c5671a6bf372ee57be9e7e3e347bf75d0b557c3a69966daf4496a82e905354"
+  },
+  "bytes": {
+   "model/config.json": 1153,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 8015427400,
+   "trainer_state.pt": 12919335335,
+   "resume_identity.json": 544
+  },
+  "quota": "5 object(s), 19.50 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 109.0,
+  "downloaded_sha256": {
+   "model/config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "f1c2789077146ce0c51de93c0718c2c5722a24d09e249a6caebc0af56fe2cdab",
+   "resume_identity.json": "d6c5671a6bf372ee57be9e7e3e347bf75d0b557c3a69966daf4496a82e905354",
+   "trainer_state.pt": "9a48c91c79f5cb6473cd2acc69b1669769f63041982893dfc3d316ab7b551c9a"
+  },
+  "verified": true,
+  "verify_seconds": 89.7,
+  "utc": "2026-12-07T13:53:49Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "latest_txt": "step_002208",
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_002208",
+    "files_sha256": {
+     "record.json": "2cb6ca2f56c822a3afe716baa1eb24faff8c0c21a332cbdf2bfe021ffa479482"
+    },
+    "verified": true,
+    "utc": "2026-12-07T13:53:50Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-07T13:53:51Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-07T15:29:45Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_002208/model/config.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_002208/model/generation_config.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_002208/model/model.safetensors",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_002208/record.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_002208/resume_identity.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_002208/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 20934762735,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-07T15:29:45Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_003312",
+  "step": 3312,
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_003312",
+  "files_sha256": {
+   "model/config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "1284f9bc1e0cef86b307159d9a11b398a2697555eaab8c26907cd95be54c8e04",
+   "trainer_state.pt": "b56d10dbf610e6aebd86d350c4eeea0f05e9cdc8cda02475db8278826473f0ba",
+   "resume_identity.json": "d6c5671a6bf372ee57be9e7e3e347bf75d0b557c3a69966daf4496a82e905354"
+  },
+  "bytes": {
+   "model/config.json": 1153,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 8015427400,
+   "trainer_state.pt": 12919335335,
+   "resume_identity.json": 544
+  },
+  "quota": "5 object(s), 19.50 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 99.7,
+  "downloaded_sha256": {
+   "model/config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "1284f9bc1e0cef86b307159d9a11b398a2697555eaab8c26907cd95be54c8e04",
+   "resume_identity.json": "d6c5671a6bf372ee57be9e7e3e347bf75d0b557c3a69966daf4496a82e905354",
+   "trainer_state.pt": "b56d10dbf610e6aebd86d350c4eeea0f05e9cdc8cda02475db8278826473f0ba"
+  },
+  "verified": true,
+  "verify_seconds": 84.6,
+  "utc": "2026-12-07T15:29:27Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "latest_txt": "step_003312",
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_003312",
+    "files_sha256": {
+     "record.json": "ec94b544038888807ec6b0fd5dea84c250f24a74a7b8ce62c7385eb04e9136ff"
+    },
+    "verified": true,
+    "utc": "2026-12-07T15:29:28Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-07T15:29:28Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-07T17:05:24Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_003312/model/config.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_003312/model/generation_config.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_003312/model/model.safetensors",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_003312/record.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_003312/resume_identity.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_003312/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 20934762735,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-07T17:05:24Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_004416",
+  "step": 4416,
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_004416",
+  "files_sha256": {
+   "model/config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "9666b91601ffb78cf1c21a083331c3713fd3dfff1c906122ca1e45644d52d52b",
+   "trainer_state.pt": "ab9848d4aab712d2f75c2f08e86d0a046883dcb8fc2adfca0c7c69b66bd72842",
+   "resume_identity.json": "d6c5671a6bf372ee57be9e7e3e347bf75d0b557c3a69966daf4496a82e905354"
+  },
+  "bytes": {
+   "model/config.json": 1153,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 8015427400,
+   "trainer_state.pt": 12919335335,
+   "resume_identity.json": 544
+  },
+  "quota": "5 object(s), 19.50 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 102.3,
+  "downloaded_sha256": {
+   "model/config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "9666b91601ffb78cf1c21a083331c3713fd3dfff1c906122ca1e45644d52d52b",
+   "resume_identity.json": "d6c5671a6bf372ee57be9e7e3e347bf75d0b557c3a69966daf4496a82e905354",
+   "trainer_state.pt": "ab9848d4aab712d2f75c2f08e86d0a046883dcb8fc2adfca0c7c69b66bd72842"
+  },
+  "verified": true,
+  "verify_seconds": 84.3,
+  "utc": "2026-12-07T17:05:06Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "latest_txt": "step_004416",
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_004416",
+    "files_sha256": {
+     "record.json": "bab0afaca4206f8a5378b009321b77baa684aa0888bb2d447e612a3d47c0a66c"
+    },
+    "verified": true,
+    "utc": "2026-12-07T17:05:07Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-07T17:05:08Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-07T18:41:56Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_004416/model/config.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_004416/model/generation_config.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_004416/model/model.safetensors",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_004416/record.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_004416/resume_identity.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_004416/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 20934762735,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-07T18:41:56Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_005520",
+  "step": 5520,
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_005520",
+  "files_sha256": {
+   "model/config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "db2aaf34b50394ce0a973c8d8cc401fbe1771036210ef7cbecc7604ff78686fa",
+   "trainer_state.pt": "0b150e93c1eb167aded436727a213515586b41f0f9f13ba46fe705be13763bb1",
+   "resume_identity.json": "d6c5671a6bf372ee57be9e7e3e347bf75d0b557c3a69966daf4496a82e905354"
+  },
+  "bytes": {
+   "model/config.json": 1153,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 8015427400,
+   "trainer_state.pt": 12919335335,
+   "resume_identity.json": 544
+  },
+  "quota": "5 object(s), 19.50 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 95.9,
+  "downloaded_sha256": {
+   "model/config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "db2aaf34b50394ce0a973c8d8cc401fbe1771036210ef7cbecc7604ff78686fa",
+   "resume_identity.json": "d6c5671a6bf372ee57be9e7e3e347bf75d0b557c3a69966daf4496a82e905354",
+   "trainer_state.pt": "0b150e93c1eb167aded436727a213515586b41f0f9f13ba46fe705be13763bb1"
+  },
+  "verified": true,
+  "verify_seconds": 83.6,
+  "utc": "2026-12-07T18:41:39Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "latest_txt": "step_005520",
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_005520",
+    "files_sha256": {
+     "record.json": "8593e7210700ff90bf7d6ec73e612351227a393db5856e3de39b466b24857e77"
+    },
+    "verified": true,
+    "utc": "2026-12-07T18:41:40Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-07T18:41:41Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-07T20:17:38Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_005520/model/config.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_005520/model/generation_config.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_005520/model/model.safetensors",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_005520/record.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_005520/resume_identity.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_005520/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 20934762735,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-07T20:17:38Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_006624",
+  "step": 6624,
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_006624",
+  "files_sha256": {
+   "model/config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "08cd0b5dfc8549d98c0696e48dad53143d687e46da4d8fd82bbb61db4db6aa9c",
+   "trainer_state.pt": "81dd846b961e001261e8e4e708acce27a969ce4f50b69b2ab5d9b3a94fcfe564",
+   "resume_identity.json": "d6c5671a6bf372ee57be9e7e3e347bf75d0b557c3a69966daf4496a82e905354"
+  },
+  "bytes": {
+   "model/config.json": 1153,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 8015427400,
+   "trainer_state.pt": 12919335335,
+   "resume_identity.json": 544
+  },
+  "quota": "5 object(s), 19.50 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 104.6,
+  "downloaded_sha256": {
+   "model/config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "08cd0b5dfc8549d98c0696e48dad53143d687e46da4d8fd82bbb61db4db6aa9c",
+   "resume_identity.json": "d6c5671a6bf372ee57be9e7e3e347bf75d0b557c3a69966daf4496a82e905354",
+   "trainer_state.pt": "81dd846b961e001261e8e4e708acce27a969ce4f50b69b2ab5d9b3a94fcfe564"
+  },
+  "verified": true,
+  "verify_seconds": 85.0,
+  "utc": "2026-12-07T20:17:21Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "latest_txt": "step_006624",
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_006624",
+    "files_sha256": {
+     "record.json": "deb8eead594e62b7a00281cd5cbeedd4c5b4abbc3b5019b9a55eab6b278542e6"
+    },
+    "verified": true,
+    "utc": "2026-12-07T20:17:22Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-07T20:17:23Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-07T21:54:11Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_006624/model/config.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_006624/model/generation_config.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_006624/model/model.safetensors",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_006624/record.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_006624/resume_identity.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_006624/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 20934762735,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-07T21:54:11Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_007728",
+  "step": 7728,
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_007728",
+  "files_sha256": {
+   "model/config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "bcc2a82c3f205a382b77ba721165e4ab118229faf8fd139a7d7c199f80b36ef9",
+   "trainer_state.pt": "49de850f0f584b80b782db65be9f80dbdf65e36324b1447426b0060b1b1b4bec",
+   "resume_identity.json": "d6c5671a6bf372ee57be9e7e3e347bf75d0b557c3a69966daf4496a82e905354"
+  },
+  "bytes": {
+   "model/config.json": 1153,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 8015427400,
+   "trainer_state.pt": 12919335335,
+   "resume_identity.json": 544
+  },
+  "quota": "5 object(s), 19.50 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 117.2,
+  "downloaded_sha256": {
+   "model/config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "bcc2a82c3f205a382b77ba721165e4ab118229faf8fd139a7d7c199f80b36ef9",
+   "resume_identity.json": "d6c5671a6bf372ee57be9e7e3e347bf75d0b557c3a69966daf4496a82e905354",
+   "trainer_state.pt": "49de850f0f584b80b782db65be9f80dbdf65e36324b1447426b0060b1b1b4bec"
+  },
+  "verified": true,
+  "verify_seconds": 122.4,
+  "utc": "2026-12-07T21:53:53Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "latest_txt": "step_007728",
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_007728",
+    "files_sha256": {
+     "record.json": "d2edbf3ae74ce0b3a224c1da2c834a665f671090beb524a53d135a7f0d0101c7"
+    },
+    "verified": true,
+    "utc": "2026-12-07T21:53:55Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-07T21:53:55Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-07T23:29:55Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_007728/model/config.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_007728/model/generation_config.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_007728/model/model.safetensors",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_007728/record.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_007728/resume_identity.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_007728/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 20934762735,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-07T23:29:55Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_008832",
+  "step": 8832,
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_008832",
+  "files_sha256": {
+   "model/config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "24271c51ee0bbd7f57ecb8aeda14d38e375a61592693f20acab0dc03e49c19b4",
+   "trainer_state.pt": "753389b8fe4215e2ca703c5faae7f46ab73dfc057217cf47baa42e8041be9d86",
+   "resume_identity.json": "d6c5671a6bf372ee57be9e7e3e347bf75d0b557c3a69966daf4496a82e905354"
+  },
+  "bytes": {
+   "model/config.json": 1153,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 8015427400,
+   "trainer_state.pt": 12919335335,
+   "resume_identity.json": 544
+  },
+  "quota": "5 object(s), 19.50 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 102.8,
+  "downloaded_sha256": {
+   "model/config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "24271c51ee0bbd7f57ecb8aeda14d38e375a61592693f20acab0dc03e49c19b4",
+   "resume_identity.json": "d6c5671a6bf372ee57be9e7e3e347bf75d0b557c3a69966daf4496a82e905354",
+   "trainer_state.pt": "753389b8fe4215e2ca703c5faae7f46ab73dfc057217cf47baa42e8041be9d86"
+  },
+  "verified": true,
+  "verify_seconds": 88.5,
+  "utc": "2026-12-07T23:29:38Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "latest_txt": "step_008832",
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_008832",
+    "files_sha256": {
+     "record.json": "b0a8740c6e75c80c6f0aedd498cbda0d25ea2287fac1edf6a0596328c1718032"
+    },
+    "verified": true,
+    "utc": "2026-12-07T23:29:39Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-07T23:29:40Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-08T00:44:09Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_008832/model/config.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_008832/model/generation_config.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_008832/model/model.safetensors",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_008832/record.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_008832/resume_identity.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/savepoints/step_008832/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 20934762735,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-08T00:44:09Z",
+   "verified": true
+  }
+ }
+]

@@ -108,5 +108,12 @@
   "spare_bytes": 3412561920,
   "spare_gib": 3.18,
   "fits": true
+ },
+ "after_the_session": {
+  "utc": "2026-12-08T01:33:27Z",
+  "headroom_gib": 35.656,
+  "used_gib": 51.87,
+  "held_by_the_session": "the final c3e8584820a3d42c (8,015,427,400 B) and its small files; all eight save points removed and verified absent (evidence/depth_margin_real-s20260801/savepoints.json)",
+  "peak_seen": "two save points at a time during the rotation, within the 39.99 GiB the gate asked for"
  }
 }

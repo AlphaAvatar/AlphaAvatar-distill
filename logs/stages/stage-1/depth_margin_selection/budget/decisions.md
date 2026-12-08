@@ -232,3 +232,26 @@ gradient margin, real-bypass margin). Records here follow AGENTS.md 3.2 (budget 
   (`logs/maintenance/decisions.md`); live 09:55Z 43.172 GiB: the need fits with 3.18 GiB to spare. Next: issue and
   launch the one session.
 
+## 2026-12-08 — The real-margin second seed COMPLETE; dms_train_real_s20260801 closed
+
+- Session `dms_train_real_s20260801_20261207_095731` COMPLETE in one attempt (US-MO-1, $1.09/h, 898.2 min, all-in
+  $16.6257: GPU $16.3182 + disk $0.3074): 9,701 steps (5.23 s/step), final `c3e85848…` on the relay and handed off,
+  both eval-set-1 modes complete and bound to it, all eight save points removed and verified absent; pod
+  `liizkvb41qp3vu` deleted, the provider confirms it gone. Before it: 16 capacity refusals ($0) and one $0 refusal
+  (the session commit's code bundle not yet on the relay; nothing created, the artifact unused, relaunched after
+  staging it).
+- Results (`results/comparisons_two_seeds.json`; descriptive; every unit read checked as its registered result),
+  static fluid core thinking / non-thinking: R-D seed 20260726 +4.91 [+1.78, +8.04] / -0.53; seed 20260801 -0.35
+  [-3.84, +3.12] / +1.75 [-1.89, +5.30]; two seeds pooled by group +2.28 [-0.09, +4.69] / +0.61 [-2.02, +3.25]; R
+  seed-to-seed -4.04 [-7.17, -0.88] / +2.28. Final validation KD 0.4404 (first seed 0.4445). Report
+  `docs/stages/stage-1/depth_margin_selection/REPORT_SEED2.md`.
+- `dms_train_real_s20260801` CLOSED (2026-12-08T01:32:52Z, from `date -u`): spent $16.6257; $16.4243 of the ceiling
+  and the $1.00 reserve void; the issuer refuses the kind (checked).
+- Ledger read 2026-12-08T01:32:39Z: billed $1,290.8661; committed $1,292.1910 ($16.5353 above 09:42Z: the session
+  less $0.0904 of five 2026-12-04 DMS training pods' tails that left the 72-hour posting window); $17.8090 under the
+  $1,310 cap; balance $68.0712; no pod, no volume. No cap raise, top-up, purchase or closed remainder.
+- Weights: the second seed's final (7.46 GiB) stays on the relay (`storage/finals_depth_margin_real_s20260801.json`);
+  the untrained init stays on the relay; the first seed's final stays on the dev box. Relay 35.656 GiB headroom at
+  01:33Z. Evidence on the dev box (150 MB).
+- Revisit when: the maintainer reads REPORT_SEED2.md (no third seed, no winner rule).
+

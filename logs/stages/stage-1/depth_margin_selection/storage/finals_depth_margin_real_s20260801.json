@@ -1,0 +1,33 @@
+{
+ "schema": "aadistill.stage1.single_operator_budget.local/v1",
+ "store": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection",
+ "products": {
+  "depth_margin_real-s20260801/final": {
+   "kept_on": "relay",
+   "relay": "AlphaAvatar/aadistill-artifacts",
+   "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c",
+   "files_sha256": {
+    "model.safetensors": "c3e8584820a3d42c9fd590b02e680915ec6c740a05530dd54c92bdb9f674ccb5",
+    "config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+    "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "run_completion.json": "c64eff254eaa01edbb63ce7bf17d6f22b46e86b5907ee72a0d9a9a986d10ddbf"
+   },
+   "relay_lfs_sha256": {
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/model.safetensors": "c3e8584820a3d42c9fd590b02e680915ec6c740a05530dd54c92bdb9f674ccb5",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/config.json": null,
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/generation_config.json": null,
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/run_completion.json": null
+   },
+   "verified": true,
+   "producer_run": "dms_train_real_s20260801_20261207_095731",
+   "checked": "every file listed at its relay prefix and each weight object's LFS sha256 the record's (placement: relay)"
+  }
+ },
+ "status": "COMPLETE",
+ "missing": {},
+ "expected_products": [
+  "depth_margin_real-s20260801/final"
+ ],
+ "last_run": "dms_train_real_s20260801_20261207_095731",
+ "checked_utc": "2026-12-08T01:30:14Z"
+}

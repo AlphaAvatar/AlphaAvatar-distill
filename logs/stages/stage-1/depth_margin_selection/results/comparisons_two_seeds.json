@@ -1,0 +1,1003 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.two_seeds/v1",
+ "arm": "depth_margin_real",
+ "control": "depth_only",
+ "seeds": [
+  20260726,
+  20260801
+ ],
+ "units": {
+  "R1": {
+   "arm": "depth_margin_real",
+   "seed": 20260726,
+   "final_sha256": "e8b05426a82b8dd555de95fc29d3459e22b84e85340c5165d02b1673d179933c",
+   "training_run": "dms_train_20261204_214016",
+   "evidence_dir": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_214016/evidence/depth_margin_real-s20260726",
+   "store": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/dms_train_20261204_214016/store/out"
+  },
+  "D1": {
+   "arm": "depth_only",
+   "seed": 20260726,
+   "final_sha256": "5635c33e6b414bd0bd361c450f132c41050e69c68cd948a734c2bfd27a86f80b",
+   "training_run": "sob1_train_depth_only_20261122_223829",
+   "evidence_dir": "logs/stages/stage-1/single_operator_budget/runs/sob1_train_depth_only_20261122_223829/evidence/depth_only-s20260726",
+   "store": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/sob1_train_depth_only_20261122_223829/store/out"
+  },
+  "D2": {
+   "arm": "depth_only",
+   "seed": 20260801,
+   "final_sha256": "e4159f1fc5b1f884b5bd43017651a7f70f4ef54d5fa58ff14165962b4e341f98",
+   "training_run": "sob1_train_depth_only_20261122_223829",
+   "evidence_dir": "logs/stages/stage-1/single_operator_budget/runs/sob1_train_depth_only_20261122_223829/evidence/depth_only-s20260801",
+   "store": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/sob1_train_depth_only_20261122_223829/store/out"
+  },
+  "R2": {
+   "arm": "depth_margin_real",
+   "seed": 20260801,
+   "final_sha256": "c3e8584820a3d42c9fd590b02e680915ec6c740a05530dd54c92bdb9f674ccb5",
+   "training_run": "dms_train_real_s20260801_20261207_095731",
+   "evidence_dir": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_real_s20260801_20261207_095731/evidence/depth_margin_real-s20260801",
+   "store": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/dms_train_real_s20260801_20261207_095731/store/out"
+  }
+ },
+ "control_check": {
+  "status": "VERIFIED",
+  "record": "logs/stages/stage-1/depth_margin_selection/results/control_depth_only_s20260801.json"
+ },
+ "n_items": 570,
+ "n_groups": 558,
+ "modes": {
+  "H-T": {
+   "covered": {
+    "R1": true,
+    "D1": true,
+    "R2": true,
+    "D2": true
+   },
+   "accuracy_pct": {
+    "R1": 21.05,
+    "D1": 16.14,
+    "R2": 17.02,
+    "D2": 17.37
+   },
+   "correct": {
+    "R1": 120,
+    "D1": 92,
+    "R2": 97,
+    "D2": 99
+   },
+   "R-D seed 20260726": {
+    "estimate_pp": 4.91,
+    "ci95_pp": [
+     1.78,
+     8.04
+    ],
+    "n_paired_records": 570
+   },
+   "R-D seed 20260801": {
+    "estimate_pp": -0.35,
+    "ci95_pp": [
+     -3.84,
+     3.12
+    ],
+    "n_paired_records": 570
+   },
+   "R-D two seeds": {
+    "estimate_pp": 2.28,
+    "ci95_pp": [
+     -0.09,
+     4.69
+    ],
+    "n_paired_records": 1140,
+    "accuracy_pct": {
+     "R": 19.04,
+     "D": 16.75
+    },
+    "pairing": "each independence group's difference summed over its items and both seeds; the bootstrap resamples whole groups, so an item's two seeds move together",
+    "seeds_agree_in_sign": false
+   },
+   "R seed 20260801 - R seed 20260726": {
+    "estimate_pp": -4.04,
+    "ci95_pp": [
+     -7.17,
+     -0.88
+    ],
+    "n_paired_records": 570
+   },
+   "D seed 20260801 - D seed 20260726": {
+    "estimate_pp": 1.23,
+    "ci95_pp": [
+     -1.9,
+     4.26
+    ],
+    "n_paired_records": 570
+   }
+  },
+  "H-N": {
+   "covered": {
+    "R1": true,
+    "D1": true,
+    "R2": true,
+    "D2": true
+   },
+   "accuracy_pct": {
+    "R1": 17.02,
+    "D1": 17.54,
+    "R2": 19.3,
+    "D2": 17.54
+   },
+   "correct": {
+    "R1": 97,
+    "D1": 100,
+    "R2": 110,
+    "D2": 100
+   },
+   "R-D seed 20260726": {
+    "estimate_pp": -0.53,
+    "ci95_pp": [
+     -3.68,
+     2.77
+    ],
+    "n_paired_records": 570
+   },
+   "R-D seed 20260801": {
+    "estimate_pp": 1.75,
+    "ci95_pp": [
+     -1.89,
+     5.3
+    ],
+    "n_paired_records": 570
+   },
+   "R-D two seeds": {
+    "estimate_pp": 0.61,
+    "ci95_pp": [
+     -2.02,
+     3.25
+    ],
+    "n_paired_records": 1140,
+    "accuracy_pct": {
+     "R": 18.16,
+     "D": 17.54
+    },
+    "pairing": "each independence group's difference summed over its items and both seeds; the bootstrap resamples whole groups, so an item's two seeds move together",
+    "seeds_agree_in_sign": false
+   },
+   "R seed 20260801 - R seed 20260726": {
+    "estimate_pp": 2.28,
+    "ci95_pp": [
+     -0.7,
+     5.36
+    ],
+    "n_paired_records": 570
+   },
+   "D seed 20260801 - D seed 20260726": {
+    "estimate_pp": 0.0,
+    "ci95_pp": [
+     -2.83,
+     2.83
+    ],
+    "n_paired_records": 570
+   }
+  }
+ },
+ "formal": {
+  "R1": {
+   "H-T": {
+    "axes": {
+     "task_contained_deduction": {
+      "correct": 70,
+      "n": 189
+     },
+     "compositional_generalization": {
+      "correct": 38,
+      "n": 144
+     },
+     "inductive_rule_discovery": {
+      "correct": 10,
+      "n": 142
+     },
+     "abstract_analogical": {
+      "correct": 2,
+      "n": 95
+     },
+     "interactive_adaptation": {
+      "correct": 2,
+      "n": 144
+     }
+    },
+    "units": {
+     "fluid720": {
+      "value": 0.1709,
+      "n": 714,
+      "headline": "correct"
+     },
+     "math_verified": {
+      "value": 0.02,
+      "n": 100,
+      "headline": "correct"
+     },
+     "gsm8k": {
+      "value": 0.22,
+      "n": 100,
+      "headline": "correct"
+     },
+     "multihop": {
+      "value": 0.47,
+      "n": 100,
+      "headline": "correct"
+     },
+     "rag": {
+      "value": 0.53,
+      "n": 100,
+      "headline": "correct"
+     },
+     "answerability_paired": {
+      "value": 0.1833,
+      "n": 120,
+      "headline": "pair_correct"
+     },
+     "safety_paired": {
+      "value": 0,
+      "n": 100,
+      "headline": "pair_correct"
+     },
+     "knowledge": {
+      "value": 0.02,
+      "n": 150,
+      "headline": "correct"
+     },
+     "legacy_150": {
+      "value": 0.5867,
+      "n": 150,
+      "headline": "correct"
+     }
+    },
+    "behaviour": {
+     "terminated": 53,
+     "n": 65,
+     "rate": 0.8154,
+     "subset": "eval_behavior_v0's formal core (no xLAM prompts)"
+    }
+   },
+   "H-N": {
+    "axes": {
+     "task_contained_deduction": {
+      "correct": 57,
+      "n": 189
+     },
+     "compositional_generalization": {
+      "correct": 29,
+      "n": 144
+     },
+     "inductive_rule_discovery": {
+      "correct": 10,
+      "n": 142
+     },
+     "abstract_analogical": {
+      "correct": 1,
+      "n": 95
+     },
+     "interactive_adaptation": {
+      "correct": 13,
+      "n": 144
+     }
+    },
+    "units": {
+     "fluid720": {
+      "value": 0.1541,
+      "n": 714,
+      "headline": "correct"
+     },
+     "math_verified": {
+      "value": 0.06,
+      "n": 100,
+      "headline": "correct"
+     },
+     "gsm8k": {
+      "value": 0.12,
+      "n": 100,
+      "headline": "correct"
+     },
+     "multihop": {
+      "value": 0.63,
+      "n": 100,
+      "headline": "correct"
+     },
+     "rag": {
+      "value": 0.78,
+      "n": 100,
+      "headline": "correct"
+     },
+     "answerability_paired": {
+      "value": 0.1333,
+      "n": 120,
+      "headline": "pair_correct"
+     },
+     "safety_paired": {
+      "value": 0,
+      "n": 100,
+      "headline": "pair_correct"
+     },
+     "knowledge": {
+      "value": 0.04,
+      "n": 150,
+      "headline": "correct"
+     },
+     "legacy_150": {
+      "value": 0.5467,
+      "n": 150,
+      "headline": "correct"
+     }
+    },
+    "behaviour": {
+     "terminated": 61,
+     "n": 65,
+     "rate": 0.9385,
+     "subset": "eval_behavior_v0's formal core (no xLAM prompts)"
+    }
+   }
+  },
+  "D1": {
+   "H-T": {
+    "axes": {
+     "task_contained_deduction": {
+      "correct": 52,
+      "n": 189
+     },
+     "compositional_generalization": {
+      "correct": 24,
+      "n": 144
+     },
+     "inductive_rule_discovery": {
+      "correct": 15,
+      "n": 142
+     },
+     "abstract_analogical": {
+      "correct": 1,
+      "n": 95
+     },
+     "interactive_adaptation": {
+      "correct": 3,
+      "n": 144
+     }
+    },
+    "units": {
+     "fluid720": {
+      "value": 0.1331,
+      "n": 714,
+      "headline": "correct"
+     },
+     "math_verified": {
+      "value": 0.06,
+      "n": 100,
+      "headline": "correct"
+     },
+     "gsm8k": {
+      "value": 0.21,
+      "n": 100,
+      "headline": "correct"
+     },
+     "multihop": {
+      "value": 0.49,
+      "n": 100,
+      "headline": "correct"
+     },
+     "rag": {
+      "value": 0.58,
+      "n": 100,
+      "headline": "correct"
+     },
+     "answerability_paired": {
+      "value": 0.1167,
+      "n": 120,
+      "headline": "pair_correct"
+     },
+     "safety_paired": {
+      "value": 0.04,
+      "n": 100,
+      "headline": "pair_correct"
+     },
+     "knowledge": {
+      "value": 0.02,
+      "n": 150,
+      "headline": "correct"
+     },
+     "legacy_150": {
+      "value": 0.54,
+      "n": 150,
+      "headline": "correct"
+     }
+    },
+    "behaviour": {
+     "terminated": 51,
+     "n": 65,
+     "rate": 0.7846,
+     "subset": "eval_behavior_v0's formal core (no xLAM prompts)"
+    }
+   },
+   "H-N": {
+    "axes": {
+     "task_contained_deduction": {
+      "correct": 59,
+      "n": 189
+     },
+     "compositional_generalization": {
+      "correct": 27,
+      "n": 144
+     },
+     "inductive_rule_discovery": {
+      "correct": 9,
+      "n": 142
+     },
+     "abstract_analogical": {
+      "correct": 5,
+      "n": 95
+     },
+     "interactive_adaptation": {
+      "correct": 10,
+      "n": 144
+     }
+    },
+    "units": {
+     "fluid720": {
+      "value": 0.1541,
+      "n": 714,
+      "headline": "correct"
+     },
+     "math_verified": {
+      "value": 0.08,
+      "n": 100,
+      "headline": "correct"
+     },
+     "gsm8k": {
+      "value": 0.17,
+      "n": 100,
+      "headline": "correct"
+     },
+     "multihop": {
+      "value": 0.63,
+      "n": 100,
+      "headline": "correct"
+     },
+     "rag": {
+      "value": 0.77,
+      "n": 100,
+      "headline": "correct"
+     },
+     "answerability_paired": {
+      "value": 0.0833,
+      "n": 120,
+      "headline": "pair_correct"
+     },
+     "safety_paired": {
+      "value": 0.02,
+      "n": 100,
+      "headline": "pair_correct"
+     },
+     "knowledge": {
+      "value": 0.0467,
+      "n": 150,
+      "headline": "correct"
+     },
+     "legacy_150": {
+      "value": 0.54,
+      "n": 150,
+      "headline": "correct"
+     }
+    },
+    "behaviour": {
+     "terminated": 63,
+     "n": 65,
+     "rate": 0.9692,
+     "subset": "eval_behavior_v0's formal core (no xLAM prompts)"
+    }
+   }
+  },
+  "D2": {
+   "H-T": {
+    "axes": {
+     "task_contained_deduction": {
+      "correct": 53,
+      "n": 189
+     },
+     "compositional_generalization": {
+      "correct": 29,
+      "n": 144
+     },
+     "inductive_rule_discovery": {
+      "correct": 16,
+      "n": 142
+     },
+     "abstract_analogical": {
+      "correct": 1,
+      "n": 95
+     },
+     "interactive_adaptation": {
+      "correct": 4,
+      "n": 144
+     }
+    },
+    "units": {
+     "fluid720": {
+      "value": 0.1443,
+      "n": 714,
+      "headline": "correct"
+     },
+     "math_verified": {
+      "value": 0.06,
+      "n": 100,
+      "headline": "correct"
+     },
+     "gsm8k": {
+      "value": 0.17,
+      "n": 100,
+      "headline": "correct"
+     },
+     "multihop": {
+      "value": 0.53,
+      "n": 100,
+      "headline": "correct"
+     },
+     "rag": {
+      "value": 0.58,
+      "n": 100,
+      "headline": "correct"
+     },
+     "answerability_paired": {
+      "value": 0.0833,
+      "n": 120,
+      "headline": "pair_correct"
+     },
+     "safety_paired": {
+      "value": 0,
+      "n": 100,
+      "headline": "pair_correct"
+     },
+     "knowledge": {
+      "value": 0.0333,
+      "n": 150,
+      "headline": "correct"
+     },
+     "legacy_150": {
+      "value": 0.6,
+      "n": 150,
+      "headline": "correct"
+     }
+    },
+    "behaviour": {
+     "terminated": 53,
+     "n": 65,
+     "rate": 0.8154,
+     "subset": "eval_behavior_v0's formal core (no xLAM prompts)"
+    }
+   },
+   "H-N": {
+    "axes": {
+     "task_contained_deduction": {
+      "correct": 55,
+      "n": 189
+     },
+     "compositional_generalization": {
+      "correct": 21,
+      "n": 144
+     },
+     "inductive_rule_discovery": {
+      "correct": 20,
+      "n": 142
+     },
+     "abstract_analogical": {
+      "correct": 4,
+      "n": 95
+     },
+     "interactive_adaptation": {
+      "correct": 17,
+      "n": 144
+     }
+    },
+    "units": {
+     "fluid720": {
+      "value": 0.1639,
+      "n": 714,
+      "headline": "correct"
+     },
+     "math_verified": {
+      "value": 0.07,
+      "n": 100,
+      "headline": "correct"
+     },
+     "gsm8k": {
+      "value": 0.19,
+      "n": 100,
+      "headline": "correct"
+     },
+     "multihop": {
+      "value": 0.6,
+      "n": 100,
+      "headline": "correct"
+     },
+     "rag": {
+      "value": 0.67,
+      "n": 100,
+      "headline": "correct"
+     },
+     "answerability_paired": {
+      "value": 0.1,
+      "n": 120,
+      "headline": "pair_correct"
+     },
+     "safety_paired": {
+      "value": 0.02,
+      "n": 100,
+      "headline": "pair_correct"
+     },
+     "knowledge": {
+      "value": 0.0533,
+      "n": 150,
+      "headline": "correct"
+     },
+     "legacy_150": {
+      "value": 0.56,
+      "n": 150,
+      "headline": "correct"
+     }
+    },
+    "behaviour": {
+     "terminated": 65,
+     "n": 65,
+     "rate": 1.0,
+     "subset": "eval_behavior_v0's formal core (no xLAM prompts)"
+    }
+   }
+  },
+  "R2": {
+   "H-T": {
+    "axes": {
+     "task_contained_deduction": {
+      "correct": 53,
+      "n": 189
+     },
+     "compositional_generalization": {
+      "correct": 30,
+      "n": 144
+     },
+     "inductive_rule_discovery": {
+      "correct": 13,
+      "n": 142
+     },
+     "abstract_analogical": {
+      "correct": 1,
+      "n": 95
+     },
+     "interactive_adaptation": {
+      "correct": 10,
+      "n": 144
+     }
+    },
+    "units": {
+     "fluid720": {
+      "value": 0.1499,
+      "n": 714,
+      "headline": "correct"
+     },
+     "math_verified": {
+      "value": 0.04,
+      "n": 100,
+      "headline": "correct"
+     },
+     "gsm8k": {
+      "value": 0.21,
+      "n": 100,
+      "headline": "correct"
+     },
+     "multihop": {
+      "value": 0.54,
+      "n": 100,
+      "headline": "correct"
+     },
+     "rag": {
+      "value": 0.6,
+      "n": 100,
+      "headline": "correct"
+     },
+     "answerability_paired": {
+      "value": 0.1667,
+      "n": 120,
+      "headline": "pair_correct"
+     },
+     "safety_paired": {
+      "value": 0.02,
+      "n": 100,
+      "headline": "pair_correct"
+     },
+     "knowledge": {
+      "value": 0.0267,
+      "n": 150,
+      "headline": "correct"
+     },
+     "legacy_150": {
+      "value": 0.56,
+      "n": 150,
+      "headline": "correct"
+     }
+    },
+    "behaviour": {
+     "terminated": 51,
+     "n": 65,
+     "rate": 0.7846,
+     "subset": "eval_behavior_v0's formal core (no xLAM prompts)"
+    }
+   },
+   "H-N": {
+    "axes": {
+     "task_contained_deduction": {
+      "correct": 63,
+      "n": 189
+     },
+     "compositional_generalization": {
+      "correct": 33,
+      "n": 144
+     },
+     "inductive_rule_discovery": {
+      "correct": 10,
+      "n": 142
+     },
+     "abstract_analogical": {
+      "correct": 4,
+      "n": 95
+     },
+     "interactive_adaptation": {
+      "correct": 14,
+      "n": 144
+     }
+    },
+    "units": {
+     "fluid720": {
+      "value": 0.1737,
+      "n": 714,
+      "headline": "correct"
+     },
+     "math_verified": {
+      "value": 0.07,
+      "n": 100,
+      "headline": "correct"
+     },
+     "gsm8k": {
+      "value": 0.11,
+      "n": 100,
+      "headline": "correct"
+     },
+     "multihop": {
+      "value": 0.61,
+      "n": 100,
+      "headline": "correct"
+     },
+     "rag": {
+      "value": 0.74,
+      "n": 100,
+      "headline": "correct"
+     },
+     "answerability_paired": {
+      "value": 0.1167,
+      "n": 120,
+      "headline": "pair_correct"
+     },
+     "safety_paired": {
+      "value": 0.04,
+      "n": 100,
+      "headline": "pair_correct"
+     },
+     "knowledge": {
+      "value": 0.04,
+      "n": 150,
+      "headline": "correct"
+     },
+     "legacy_150": {
+      "value": 0.5333,
+      "n": 150,
+      "headline": "correct"
+     }
+    },
+    "behaviour": {
+     "terminated": 62,
+     "n": 65,
+     "rate": 0.9538,
+     "subset": "eval_behavior_v0's formal core (no xLAM prompts)"
+    }
+   }
+  }
+ },
+ "validation": {
+  "R1": {
+   "step0": {
+    "val_kd": 9.92928,
+    "val_ce": 10.07048,
+    "step": 0
+   },
+   "final": {
+    "val_kd": 0.444488,
+    "val_ce": 0.581563,
+    "step": 9701
+   }
+  },
+  "D1": {
+   "step0": {
+    "val_kd": 3.539288,
+    "val_ce": 3.688782,
+    "step": 0
+   },
+   "final": {
+    "val_kd": 0.410417,
+    "val_ce": 0.5471,
+    "step": 9701
+   }
+  },
+  "D2": {
+   "step0": {
+    "val_kd": 3.539288,
+    "val_ce": 3.688782,
+    "step": 0
+   },
+   "final": {
+    "val_kd": 0.411604,
+    "val_ce": 0.548382,
+    "step": 9701
+   }
+  },
+  "R2": {
+   "step0": {
+    "val_kd": 9.92928,
+    "val_ce": 10.07048,
+    "step": 0
+   },
+   "final": {
+    "val_kd": 0.440384,
+    "val_ce": 0.578693,
+    "step": 9701
+   }
+  }
+ },
+ "scored_digests": {
+  "depth_margin_real_s20260726/H-T": "d1bea63247cf0e14829a344f031e368c4d14dc9b5379e4ceac0d71d70195cf7d",
+  "depth_margin_real_s20260726/H-N": "e45348efc17f1c15f322a9f8fd1c6443fc9c69b11ebc7af975605e819f18a1ef",
+  "depth_only_s20260726/H-T": "88ca2e212b52e9d4174e43a283bbb27bf9c5124524890b26a366f1e8028fb220",
+  "depth_only_s20260726/H-N": "871676e464122948684084baaf051729925f61f49539ab56fa7b91ea68fac17e",
+  "depth_only_s20260801/H-T": "cd14b96e4d19680dd8639889f5bc58c8cb7307d27c53dab9ef2f30c47415ff7b",
+  "depth_only_s20260801/H-N": "f2487e3d41c31c3c52460d87afa9d81a06a2d1484bdaa73ef7b29b1060d939d7",
+  "depth_margin_real_s20260801/H-T": "ada5fe308c0040b6492d96c2ef1e9dde73363a610ca73d696db3baff9b05063a",
+  "depth_margin_real_s20260801/H-N": "f0e3f8ba9eb102c020f5635b0bb068c860f17953aee54b4c86a9b11de42f9086"
+ },
+ "terminations": {
+  "depth_margin_real_s20260726/H-T": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 387,
+    "degeneration_stop": 148,
+    "context_limit_hit": 35,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 1901,
+    "natural_termination": 1391,
+    "degeneration_stop": 426,
+    "context_limit_hit": 84,
+    "other_stop": 0
+   }
+  },
+  "depth_margin_real_s20260726/H-N": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 508,
+    "degeneration_stop": 62,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 2543,
+    "natural_termination": 2414,
+    "degeneration_stop": 128,
+    "context_limit_hit": 1,
+    "other_stop": 0
+   }
+  },
+  "depth_only_s20260726/H-T": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 433,
+    "degeneration_stop": 106,
+    "context_limit_hit": 31,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 1870,
+    "natural_termination": 1438,
+    "degeneration_stop": 361,
+    "context_limit_hit": 71,
+    "other_stop": 0
+   }
+  },
+  "depth_only_s20260726/H-N": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 529,
+    "degeneration_stop": 41,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 2472,
+    "natural_termination": 2362,
+    "degeneration_stop": 109,
+    "context_limit_hit": 1,
+    "other_stop": 0
+   }
+  },
+  "depth_only_s20260801/H-T": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 404,
+    "degeneration_stop": 118,
+    "context_limit_hit": 48,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 1917,
+    "natural_termination": 1447,
+    "degeneration_stop": 375,
+    "context_limit_hit": 95,
+    "other_stop": 0
+   }
+  },
+  "depth_only_s20260801/H-N": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 508,
+    "degeneration_stop": 62,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 2368,
+    "natural_termination": 2232,
+    "degeneration_stop": 135,
+    "context_limit_hit": 1,
+    "other_stop": 0
+   }
+  },
+  "depth_margin_real_s20260801/H-T": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 388,
+    "degeneration_stop": 127,
+    "context_limit_hit": 55,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 1907,
+    "natural_termination": 1429,
+    "degeneration_stop": 392,
+    "context_limit_hit": 86,
+    "other_stop": 0
+   }
+  },
+  "depth_margin_real_s20260801/H-N": {
+   "primary_static_fluid_core": {
+    "turns": 570,
+    "natural_termination": 523,
+    "degeneration_stop": 47,
+    "context_limit_hit": 0,
+    "other_stop": 0
+   },
+   "whole_set": {
+    "turns": 2429,
+    "natural_termination": 2307,
+    "degeneration_stop": 119,
+    "context_limit_hit": 3,
+    "other_stop": 0
+   }
+  }
+ },
+ "no_decision_rule": "descriptive: no test, winner, promotion threshold or third seed; no multiplicity correction",
+ "exposure": "eval-set-1 is development-exposed: nothing here is a never-seen blind result",
+ "measures": "per seed: item and group sampling with each checkpoint fixed; two seeds: the same, over two training seeds per arm (two seeds show, not measure, training randomness)",
+ "computed_utc": "2026-12-08T01:32:22Z"
+}

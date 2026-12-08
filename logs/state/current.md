@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-07 (UTC). depth_margin_selection's real-margin arm: SECOND training seed (20260801) approved and granted (`dms_train_real_s20260801`, $33.05 / $33.05 / $1.00); relay room cleared (bundles retired; the pure-gradient init deleted on the maintainer's decision); the session is being launched. Earlier: depth_end_residual_selection COMPLETE (review corrections recorded 2026-12-07).
+**Updated:** 2026-12-08 (UTC). depth_margin_selection's real-margin arm: SECOND training seed (20260801) COMPLETE ([`REPORT_SEED2.md`](../../docs/stages/stage-1/depth_margin_selection/REPORT_SEED2.md)); $16.6257, one attempt; `dms_train_real_s20260801` closed; nothing running. Earlier: depth_end_residual_selection COMPLETE (review corrections recorded 2026-12-07).
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,10 +9,11 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**REAL-MARGIN SECOND SEED (STAGE 1, `depth_margin_selection`, kind `dms_train_real_s20260801`): APPROVED AND GRANTED 2026-12-07; RELAY ROOM CLEARED (the pure-gradient init deleted on the maintainer's decision, 43.17 GiB free); LAUNCHING.**
-- Design `configs/stages/stage-1/depth_margin_selection/training_design_s20260801.json`; plan `logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_real_s20260801.json` (D's seed-20260801 unit, same untrained init `a16c81ad…`); grant `logs/stages/stage-1/depth_margin_selection/budget/approvals/dms_train_real_s20260801_grant.json`; expected $17.82, launcher all-in bound $33.0481; ledger 09:42Z $34.3443 left (fits the $34.05).
-- D's seed-20260801 control VERIFIED (`results/control_depth_only_s20260801.json`). Analysis module `scripts/stages/stage-1/depth_margin_selection/seed2_analysis.py` (per seed and both seeds, each item's seeds kept paired).
-- Relay: need 39.99 GiB; 11 session bundles retired (standing rule), then the pure-gradient init's weights deleted (maintainer 2026-12-07, tombstone `relay_20261207_dms_depth_margin_grad_init`): 43.172 GiB live, 3.18 GiB to spare (`storage/seed2_storage_plan.json`).
+**REAL-MARGIN SECOND SEED (STAGE 1, `depth_margin_selection`, kind `dms_train_real_s20260801`): COMPLETE 2026-12-08 -- WAITING FOR REVIEW; NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+- Report `docs/stages/stage-1/depth_margin_selection/REPORT_SEED2.md`; results `logs/stages/stage-1/depth_margin_selection/results/comparisons_two_seeds.json` (descriptive; each item's two seeds kept paired); D's seed-20260801 control VERIFIED (`results/control_depth_only_s20260801.json`).
+- Static fluid core, thinking / non-thinking: R-D seed 20260726 +4.91 [+1.78, +8.04] / -0.53; seed 20260801 -0.35 [-3.84, +3.12] / +1.75 [-1.89, +5.30]; two seeds +2.28 [-0.09, +4.69] / +0.61 [-2.02, +3.25]; R seed-to-seed -4.04 [-7.17, -0.88] in thinking. Final validation KD 0.4404 (first seed 0.4445).
+- Session `dms_train_real_s20260801_20261207_095731` $16.6257 (US-MO-1, 898 min, one attempt); grant CLOSED (remainder void); committed $1,292.1910 of $1,310 at 01:32Z ($17.8090 left), balance $68.07.
+- Weights: the untrained init and the second seed's final `c3e85848…` on the relay; the first seed's final on the dev box; the pure-gradient init's weights deleted 2026-12-07 (maintainer; tombstone `relay_20261207_dms_depth_margin_grad_init`). Relay 35.66 GiB free.
 
 **DEPTH END-RESIDUAL SELECTION (STAGE 1, `depth_end_residual_selection`): COMPLETE 2026-12-07 -- WAITING FOR REVIEW; NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Report `docs/stages/stage-1/depth_end_residual_selection/REPORT.md`; comparisons `logs/stages/stage-1/depth_end_residual_selection/results/comparisons_seed20260726.json` (one seed, descriptive; every condition read checked as its registered result).
@@ -4865,7 +4866,7 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap | `$1223.8518` spent of `$1310.0000`, leaving `$86.1482` |
+| project cap | `$1240.4775` spent of `$1310.0000`, leaving `$69.5225` |
 
 **Full-ceiling sessions the FORMAL allowance funds: 3.** 4 ceilings cost `$120.0000` and the formal allowance has `$98.8304`. Dividing the PACKAGE balance instead gives 3, which is the error: the engineering allowance cannot pay for a formal probe.
 

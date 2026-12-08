@@ -152,7 +152,7 @@
     "pipeline_activity": 4,
     "experiments": 25,
     "experiments_with_logs": 25,
-    "runs": 285,
+    "runs": 286,
     "canonical_configs": 28,
     "canonical_data_manifests": 1,
     "_note": "a stage with 0 experiments is not an empty stage: its material may be configs, datasets and artifacts, whose canonical owners are outside logs/"
@@ -1892,7 +1892,7 @@
    "experiment_id": "depth_margin_selection",
    "stage_id": "1",
    "classification": "experiment",
-   "status": "COMPLETE 2026-12-05 (round 8, $44.6419; dms_generate, dms_resample, dms_select and dms_train closed): real margin +4.91 pp over D in thinking mode, pure gradient below D in both modes (one seed, descriptive). 2026-12-07: the real-margin arm's SECOND training seed 20260801 approved and granted (dms_train_real_s20260801, $33.05 / $33.05 / $1.00); its launch waits on a relay-storage decision (storage/seed2_storage_plan.json)",
+   "status": "COMPLETE 2026-12-05 (round 8, $44.6419; dms_generate, dms_resample, dms_select and dms_train closed): real margin +4.91 pp over D in thinking mode, pure gradient below D in both modes (one seed, descriptive). 2026-12-08: the real-margin arm's SECOND training seed 20260801 COMPLETE (dms_train_real_s20260801, $16.6257, closed): R-D thinking -0.35 at seed 20260801, +2.28 [-0.09, +4.69] over both seeds (REPORT_SEED2.md); waiting for the maintainer's review",
    "title": "Depth margin selection: KL vs signed-gradient vs real-margin greedy depth selection at 36 -> 16",
    "question": "With the calibration task, the final structure and the recovery training fixed, does changing the depth-selection metric improve the recovered student's real capability?",
    "canonical_path": "logs/stages/stage-1/depth_margin_selection",
@@ -1938,7 +1938,8 @@
    "external_material": [
     "docs/stages/stage-1/depth_margin_selection/REVIEW.md -- the preparation report for review",
     "docs/stages/stage-1/depth_margin_selection/DATA_REVIEW.md -- the data generation report for review",
-    "docs/stages/stage-1/depth_margin_selection/REPORT.md -- the completion report (2026-12-05)"
+    "docs/stages/stage-1/depth_margin_selection/REPORT.md -- the completion report (2026-12-05)",
+    "docs/stages/stage-1/depth_margin_selection/REPORT_SEED2.md -- the real-margin arm's second training seed (2026-12-08)"
    ],
    "decisions": [
     "the maintainer's brief of 2026-12-03 (preparation of the depth-selection-metric comparison; stop at READY_FOR_REVIEW)",

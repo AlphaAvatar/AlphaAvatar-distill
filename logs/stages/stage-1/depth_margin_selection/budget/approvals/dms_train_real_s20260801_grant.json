@@ -22,6 +22,21 @@
      "per_session_hard_cap_usd": 33.05,
      "unit_deadline_hours": 19.5
     }
+   },
+   "closed": {
+    "status": "CLOSED",
+    "utc": "2026-12-08T01:32:52Z",
+    "utc_basis": "date -u at the moment this block was written (logs/experiences/stage-1/records/a-record-s-time-is-read-not-typed.md)",
+    "by": "the maintainer's 2026-12-07 decision (dms_train_real_s20260801 $33.05 per session / $33.05 every attempt / $1.00): its scope, the real-margin arm's seed-20260801 recovery and both evaluation modes, reached its terminal state; recorded by the agent",
+    "record": "dms_train_real_s20260801_20261207_095731 COMPLETE in one attempt (one $0 launch refused before any resource for a missing code bundle; 16 capacity refusals, $0): 9,701 steps, final c3e8584820a3d42c... on the relay and handed off, both eval-set-1 modes complete and bound to it, all eight save points removed and verified absent; pod liizkvb41qp3vu deleted, the provider confirms it gone",
+    "spent_usd": 16.6257,
+    "by_run_usd": {
+     "dms_train_real_s20260801_20261207_095731": 16.6257
+    },
+    "remainder_usd": 0.0,
+    "remainder": "void: the $16.4243 the $33.05 ceiling left and the $1.00 reserve fund nothing, in this kind or any other",
+    "provider_settlement": "live read 2026-12-08T01:32:39Z: billed $1,290.8661, committed $1,292.1910 with the unposted tails (this pod $15.5014 posted of $16.6257 recorded), $17.8090 under the $1,310 cap, balance $68.0712, no pod and no volume; the recorded cost is the session's own",
+    "enforced_by": "shared.study_engineering.require_kind_open: issue and launch refuse the kind before any artifact, bundle or provider read"
    }
   }
  },
