@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-08 (UTC). v1.1-mix's selection COMPLETE (segment 2 Alpha, 16 layers, J +0.013971 on the calibration pairs); waiting for review. Earlier today the maintainer made R (`depth_margin_real`, the real-margin layer selection) the STAGE 1 DEPTH INITIALIZATION BASELINE (`configs/stages/stage-1/depth_initialization_baseline.json`; AGENTS.md 4.3); D is a historical control. $0 round: per-item diagnostic, three report corrections, checkpoint cleanup (7 weight files retired). Nothing running. Earlier: the real-margin second seed COMPLETE ([`REPORT_SEED2.md`](../../docs/stages/stage-1/depth_margin_selection/REPORT_SEED2.md)).
+**Updated:** 2026-12-09 (UTC). v1.1-mix's single-seed recovery RUNNING (`dms_train_mix_20261209_093937`, pod `xn3owpbt1uocyj`, US-MO-1, $1.09/h; maintainer approved 2026-12-09 with the project cap raised $1,310 -> $1,350). Yesterday: v1.1-mix's selection COMPLETE (segment 2 Alpha, 16 layers, J +0.013971 on the calibration pairs); R (`depth_margin_real`) is the STAGE 1 DEPTH INITIALIZATION BASELINE (`configs/stages/stage-1/depth_initialization_baseline.json`; AGENTS.md 4.3).
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,7 +9,12 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**V1.1-MIX (STAGE 1, `depth_margin_selection`, kind `dms_mix_select`): SELECTION COMPLETE 2026-12-08 -- WAITING FOR REVIEW; NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+**V1.1-MIX RECOVERY (STAGE 1, `depth_margin_selection`, kind `dms_train_mix`): RUNNING 2026-12-09 -- ONE POD BILLING (`xn3owpbt1uocyj`, L40S, US-MO-1, $1.09/h; watchdog hard 1,753 min).**
+- Maintainer 2026-12-09: one seed (20260726) from v1.1-mix's untrained init `c9912f82…`, R's recipe, 9,701 steps, eval-set-1 both modes; compare with R's seed-20260726 unit (reused, verified). Grant $33.05 / $44.62 / $1.00; project cap $1,350. Decision `logs/stages/stage-1/depth_margin_selection/budget/decisions.md` 2026-12-09.
+- Plan `logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_mix.json` = R's unit with only the init, names and paths changed (`results/mix_training_preflight.json` PASSED; R's control VERIFIED). Comparison after the run: `mix_training.py compare --write`.
+- Run `dms_train_mix_20261209_093937` (session commit 178ca567, launched 09:41Z, tmux `mixt_launch_093937`; scr `~/aad-artifacts/stage1_depth_margin_selection/dms_train_mix_20261209_093937`). If this session dies: reconcile the pod first (`runpodctl`), then `launch.py closeout --kind dms_train_mix --run-id <run> --scr <scr>`; a takeover resumes from the relay save point.
+
+**V1.1-MIX SELECTION (kind `dms_mix_select`): COMPLETE 2026-12-08, reviewed and accepted by the maintainer 2026-12-09.**
 - Report `docs/stages/stage-1/depth_margin_selection/V1_1_MIX.md` (section 0); result `logs/stages/stage-1/depth_margin_selection/results/mix_selection.json`; design `configs/stages/stage-1/depth_margin_selection/mix_design.json` (consistency gates registered before formal scoring).
 - Only segment 2 merged (Alpha of teacher blocks 8-9 at 8's place); the other nine Keep, the 26-33 run included: 16 layers, parameters as R. J(R) 0.094274 -> 0.108245 (+0.013971) on the selection's calibration pairs only (not eval-set-1, not after recovery).
 - Gates: J(R) bit for bit twice; bypass vs standalone and vs DMS's recorded J(R) |dJ| = 0.0; final standalone vs selection |dJ| = 0.0.
@@ -4879,7 +4884,7 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap | `$1242.4572` spent of `$1350.0000`, leaving `$107.5428` |
+| project cap | `$1275.5072` spent of `$1350.0000`, leaving `$74.4928` |
 
 **Full-ceiling sessions the FORMAL allowance funds: 3.** 4 ceilings cost `$120.0000` and the formal allowance has `$98.8304`. Dividing the PACKAGE balance instead gives 3, which is the error: the engineering allowance cannot pay for a formal probe.
 
