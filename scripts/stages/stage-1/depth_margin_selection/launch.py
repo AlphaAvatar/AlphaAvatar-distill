@@ -29,6 +29,11 @@ volume), each funded by its own grant (``logs/stages/stage-1/depth_margin_select
   (``mix_design.json``); refused unless the data contract is APPROVED over its frozen set and R's init record and the
   baseline record are the bound bytes; a new init, if any, put on the relay with its handoff (``mix_relay_bytes``).
   Its own grant.
+* ``dms_train_mix`` (maintainer 2026-12-09): v1.1-mix's single-seed recovery (seed 20260726) of the arm
+  ``depth_margin_mix`` from its selected untrained init, on the same chain as R's seed-20260726 unit, under its own
+  generated training design (``training_design_mix.json``, the arm's own in `depth_merge.common.ARMS`): its plan is
+  R's unit with only the initialization, the arm and unit names and the paths replaced; its final stays on the relay.
+  Its own grant.
 
 Dollar amounts live in the proposals and grants, never here. ``issue`` and ``launch`` are authorization actions: a
 preparation round runs ``budget`` only.
@@ -59,11 +64,14 @@ RES_MANIFEST = "data/stages/stage-1/depth_margin_selection/pairs_v5/requests_man
 #: v1.1-mix (maintainer 2026-12-08): its selection, a build-like kind of its own funded by a grant of its own
 MIX = "dms_mix_select"
 MIX_DESIGN = "configs/stages/stage-1/depth_margin_selection/mix_design.json"
+#: v1.1-mix's single-seed recovery (maintainer 2026-12-09): a training kind of its own, under the arm's own design
+TRAIN_MIX = "dms_train_mix"
+MIX_TRAINING_DESIGN = "configs/stages/stage-1/depth_margin_selection/training_design_mix.json"
 BASELINE_RECORD = "configs/stages/stage-1/depth_initialization_baseline.json"
 SCRIPTS = tuple(f"scripts/stages/stage-1/depth_margin_selection/{n}" for n in (
     "__init__.py", "common.py", "pairs.py", "verdicts.py", "generation.py", "gen_driver.py", "freeze.py",
     "contract.py", "rows.py", "search.py", "teacher.py", "inits.py", "driver.py", "training_design.py", "plan.py",
-    "analysis.py", "seed2_analysis.py", "baseline.py", "mix.py", "mix_driver.py", "launch.py")) + (
+    "analysis.py", "seed2_analysis.py", "baseline.py", "mix.py", "mix_driver.py", "mix_training.py", "launch.py")) + (
     "scripts/stages/stage-1/depth_merge/merge.py", "scripts/stages/stage-1/reasoning_inheritance/layer_merge.py",
     "scripts/stages/stage-1/teacher_parent_initialization/init_driver.py") + ("scripts/stages/stage-2/teacher_modes/full_search.py",
                                     "scripts/stages/stage-2/teacher_modes/tool_episodes.py",
@@ -175,8 +183,11 @@ VARIANT = S.Variant(
     session_kind="stage1_depth_margin_selection",
     build_kinds={GEN: "depth_margin_generation", SEL: "depth_margin_selection", RES: "depth_margin_resample",
                  MIX: "depth_margin_mix"},
-    train_kinds={TRAIN: ("depth_margin_grad", "depth_margin_real"), TRAIN_S2: ("depth_margin_real",)},
-    kind_designs={TRAIN_S2: SEED2_DESIGN}, kind_files={TRAIN_S2: (SEED2_DESIGN,), MIX: (MIX_DESIGN, BASELINE_RECORD)},
+    train_kinds={TRAIN: ("depth_margin_grad", "depth_margin_real"), TRAIN_S2: ("depth_margin_real",),
+                 TRAIN_MIX: ("depth_margin_mix",)},
+    kind_designs={TRAIN_S2: SEED2_DESIGN},
+    kind_files={TRAIN_S2: (SEED2_DESIGN,), MIX: (MIX_DESIGN, BASELINE_RECORD),
+                TRAIN_MIX: (MIX_TRAINING_DESIGN, MIX_DESIGN)},
     identity_files=(DESIGN, TRAINING_DESIGN), artifact_spec="configs/stages/stage-1/depth_margin_selection/artifacts.json",
     label="DMS", grant_prefix="", scripts=SCRIPTS,
     custom={

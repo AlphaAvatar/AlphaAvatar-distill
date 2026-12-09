@@ -355,3 +355,34 @@ gradient margin, real-bypass margin). Records here follow AGENTS.md 3.2 (budget 
   remainder void. Live 22:34Z: committed $1,294.1080, $15.8920 under the $1,310 cap, balance $66.11, no pod or volume.
 - Revisit when: the maintainer reviews the selection and decides on the single-seed recovery (needs its own grant and
   more than the $15.89 the cap leaves).
+
+## 2026-12-09 — v1.1-mix single-seed recovery approved and granted (`dms_train_mix`); project cap $1,310 -> $1,350
+
+- Context: the maintainer reviewed the selection (e5c58547) and approved, in one brief, v1.1-mix's single-seed
+  recovery, its formal evaluation, the comparison with R and the closeout, without stopping at READY_FOR_REVIEW.
+- Decision (maintainer):
+  - from v1.1-mix's saved, verified untrained init (`depth_margin_mix`, model.safetensors `71a5930d...`, artifact
+    `c9912f82...`, 16 layers, 2,003,851,776 parameters); no re-selection, no recomputed Alpha statistics, no rebuild,
+    never R's trained final;
+  - seed 20260726, the full 9,701 steps, every recipe field R's seed-20260726 unit's (teacher, data and its order,
+    sequential packing with truncation, standard causal attention, batch, loss, KD, optimizer, schedule, frozen
+    scope, validation cadence); the preference pairs stay in Stage 1, no margin loss;
+  - one NVIDIA L40S, any datacenter with stock, no A100 without a measured out-of-memory error and a new approval;
+  - eval-set-1 in both modes after training; R's seed-20260726 training and evaluation reused as the same-seed control
+    (verified, never retrained or re-evaluated);
+  - grant `dms_train_mix`: per session $33.05; every attempt together $44.62 (a ceiling, not a target: about
+    $16-18 expected); closeout reserve $1.00; project cap $1,310 -> $1,350; no top-up, no further raise, no closed
+    grant's remainder; nothing shortened, no evaluation dropped, the checkpoint recovery kept;
+  - keep v1.1-mix's init and this final; R's init and both finals are baseline anchors; one seed only, no automatic
+    second seed, no automatic baseline replacement.
+- $0 preparation (this commit): arm `depth_margin_mix` on DMR1's chain (`depth_merge.common.ARMS`), its generated
+  training design `training_design_mix.json` (R's design with only the arm, the seed's decision, the finals' placement,
+  the comparator and the analysis replaced), its plan `plans/training_plan_depth_margin_mix.json`; the plan against
+  R's unit differs ONLY in `lineage.initialization` (weights and provenance record), `run_name`, `student_path`,
+  `out_dir`, the unit/arm names and the initialization block (`results/mix_training_preflight.json`, PASSED, R's
+  control VERIFIED); the lineage gate reads v1.1-mix's init record (`initialization_provenance.INIT_RECORD_SCHEMAS`).
+- Pricing (live read): expected $17.82 (one session plus one abandoned draw); the launcher's all-in bound $33.0481 at
+  $1.11/h within the $33.05 cap; at the new cap $55.95 left for $44.62 + $1.00; balance $66.11.
+- Risks: one training seed per arm, so training randomness is not measured (R's own two seeds differed by -4.04 pp in
+  thinking mode); a draw on a slow host costs more but stays inside the cap.
+- Revisit when: the session completes or stops. Report `docs/stages/stage-1/depth_margin_selection/V1_1_MIX.md`.

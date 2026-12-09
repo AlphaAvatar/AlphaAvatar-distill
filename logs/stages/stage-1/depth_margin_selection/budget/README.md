@@ -11,13 +11,14 @@ This experiment's money and permission records (`logs/stages/stage-1/depth_margi
 * [`approvals/dms_resample_grant.json`](approvals/dms_resample_grant.json) — granted; kinds closed: dms_resample; project cap $1210.0
 * [`approvals/dms_select_grant.json`](approvals/dms_select_grant.json) — granted; kinds closed: dms_select; project cap $1310.0
 * [`approvals/dms_train_grant.json`](approvals/dms_train_grant.json) — granted; kinds closed: dms_train; project cap $1310.0
+* [`approvals/dms_train_mix_grant.json`](approvals/dms_train_mix_grant.json) — granted; project cap $1350.0
 * [`approvals/dms_train_real_s20260801_grant.json`](approvals/dms_train_real_s20260801_grant.json) — granted; kinds closed: dms_train_real_s20260801; project cap $1310.0
 
 ## provider/
 
 * [`provider/runpod_billing_v2_2026-12-03T0801Z.json`](provider/runpod_billing_v2_2026-12-03T0801Z.json) — account-wide snapshot fetched 2026-12-03T08:01:37+00:00: every pod and volume of the account in its window; held here because this experiment fetched or settled it; rows of other experiments' pods are theirs (`logs/budget.md`)
 
-* [`decisions.md`](decisions.md) — decision records: 18 entries, 2026-12-03 .. 2026-12-08
+* [`decisions.md`](decisions.md) — decision records: 19 entries, 2026-12-03 .. 2026-12-09
 
 ## Runs: each cost is its own closeout
 

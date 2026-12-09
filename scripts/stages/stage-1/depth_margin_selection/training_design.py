@@ -210,8 +210,122 @@ def render_seed2() -> str:
     return json.dumps(seed2_doc(), indent=1) + "\n"
 
 
+# ---- v1.1-mix's single-seed recovery (maintainer 2026-12-09) ------------------------------------------------------
+
+MIX_ARM = "depth_margin_mix"
+MIX_SEED = 20260726
+MIX_KIND = "dms_train_mix"
+MIX_OUT = REPO / "configs/stages/stage-1/depth_margin_selection/training_design_mix.json"
+MIX_INIT_RECORD = "logs/stages/stage-1/depth_margin_selection/inits/depth_margin_mix/init_record.json"
+MIX_SELECTION_RUN = "dms_mix_select_20261208_204404"
+MIX_DECISION = (
+    "Maintainer 2026-12-09: 批准启动 v1.1-mix 单种子恢复训练、正式评测、与 R 基线比较及完整收尾；选择阶段结果已通过审核，不重新"
+    "选层。使用已保存并验证的未训练初始化（depth_margin_mix，model.safetensors 71a5930d…，artifact c9912f82…，16 层，"
+    "2,003,851,776 参数；相对 R 唯一变化是学生第 5 层（0-based）由 Teacher 第 8 层变为 Teacher 第 8、9 层的 Alpha 合并块），"
+    "不得重新选层、重新计算 Alpha 统计量或重建初始化，不能从 R 的训练后 final 开始训练。训练种子 20260726，完整 9,701 步；"
+    "Teacher、训练数据、数据顺序、packing、截断、普通因果 attention、batch、loss、KD 配方、优化器、学习率调度、冻结参数范围、验证"
+    "频率全部与 R 20260726 的正式训练单元一致；偏好对只用于 Stage 1 选择，不进入恢复训练，不引入 margin loss。从 R 的正式训练计划"
+    "派生，除初始化来源、arm、运行名、输出路径及必要的记录绑定外不得有协议变化。一张 L40S，可换区域，不改 A100。训练后完整执行 "
+    "eval-set-1 两种模式；直接复用 R 20260726 的训练与评测结果作同种子对照，核验其 final 身份、评测协议和生成文件绑定，不重训"
+    "不重测。预算：项目累计上限 $1,310 -> $1,350；单次会话硬上限 $33.05，全部 attempts 累计 $44.62，收尾预留 $1.00；不充值。"
+    "保留 v1.1-mix 未训练初始化与本次 final；R 的初始化和两个 final 不得删除。只授权一个训练种子，不自动增加第二个种子，不自动"
+    "替换正式深度初始化基线。")
+
+
+def mix_doc() -> dict:
+    """v1.1-mix's training design: R's (OUT, unchanged -- R's committed plans bind it) with ONLY the schema, status,
+    derived_from, the one arm (v1.1-mix's selected init; R's geometry, parameter count and checkpoint sizes),
+    training.seeds / unit_order / plans / seed_decision, storage.phase_2_finals, the comparator, analysis and
+    authorizes replaced. Every recipe field stays R's: the plan derivation compares the unit with SOB1's depth unit of
+    seed 20260726, as R's own unit was, and `mix_training.plan_problems` compares it with R's unit field by field."""
+    from stages.depth_margin_selection import baseline as B
+    from stages.teacher_parent_initialization.relay import sha256_file as _sha
+    base = json.loads(OUT.read_text())
+    out = copy.deepcopy(base)
+    out["schema"] = "aadistill.stage1.depth_margin_selection.training_design_mix/v1"
+    out["status"] = ("APPROVED 2026-12-09 (maintainer): v1.1-mix's single-seed recovery, seed 20260726, from its "
+                     "selected untrained init, and eval-set-1 in both modes; one session kind (" + MIX_KIND + ")")
+    out["derived_from"] = {
+        "path": rel(OUT), "sha256": _sha(OUT),
+        "rule": "R's training design (its seed-20260726 plan binds it), unchanged but for ONLY schema, status, "
+                "derived_from, arms, training.seeds / unit_order / plans / seed_decision, storage.phase_2_finals, "
+                "comparator, analysis and authorizes"}
+    rec_p = REPO / MIX_INIT_RECORD
+    rec = json.loads(rec_p.read_text())
+    mixd = REPO / "configs/stages/stage-1/depth_margin_selection/mix_design.json"
+    arm = copy.deepcopy(base["arms"][ARM_REAL])
+    arm["label"] = ("v1.1-mix: R's 16 kept teacher blocks with student layer 5 (0-based) the Alpha merge of teacher "
+                    "blocks 8 and 9 (1-based) in place of block 8 alone; chosen per deletion run of R by R's response "
+                    "preference margin J (mix_design.json)")
+    arm["seeds"] = [MIX_SEED]
+    arm["init"] = {"init_record": MIX_INIT_RECORD,
+                   "model_safetensors_sha256": rec["checkpoint"]["files_sha256"]["model.safetensors"],
+                   "artifact_digest": rec["checkpoint"]["artifact_digest"],
+                   "num_parameters": int(rec["checkpoint"]["num_parameters"]),
+                   "slots": list(rec["checkpoint"]["slots"]),
+                   "mix_design": {"path": rel(mixd), "sha256": _sha(mixd)}, "selection_run": MIX_SELECTION_RUN,
+                   "rule": "reused as selected and verified (mix.record_problems): never re-selected, its Alpha "
+                           "statistics never recomputed, never rebuilt; never R's trained final"}
+    if int(rec["checkpoint"]["num_parameters"]) != int(arm["num_parameters"]) or len(rec["checkpoint"]["slots"]) != int(
+            arm["geometry"]["num_hidden_layers"]):
+        raise DMSError("v1.1-mix's init is not R's geometry: its checkpoint sizes would not be R's")
+    out["arms"] = {MIX_ARM: arm}
+    tr = out["training"]
+    tr["seeds"] = [MIX_SEED]
+    tr["unit_order"] = {"arms": [MIX_ARM], "seeds": [MIX_SEED]}
+    tr["plans"] = (f"logs/stages/stage-1/depth_margin_selection/plans/training_plan_{MIX_ARM}.json (depth_merge/"
+                   f"plan.py --arm {MIX_ARM} --init-record {MIX_INIT_RECORD})")
+    tr["seed_decision"] = {
+        "decision": MIX_DECISION, "seed": MIX_SEED, "arm": MIX_ARM, "kind": MIX_KIND,
+        "init": "v1.1-mix's committed untrained init record (mix.record_problems); never R's trained final",
+        "recipe": "SOB1's depth unit of seed 20260726 -- the unit R's seed-20260726 plan derives from -- with only "
+                  "training.changed_fields replaced (depth_merge/plan.py compares every other field); "
+                  "mix_training.plan_problems compares the unit with R's own, field by field",
+        "preference_pairs": "the DMS preference pairs were read by the Stage-1 selection only; nothing of them enters "
+                            "the training data or the loss",
+        "no_rule": "descriptive: no winner, promotion threshold, second seed or baseline replacement"}
+    st = out["storage"]
+    st["phase_2_finals"] = {"placement": {MIX_ARM: "relay"},
+                            "_placement": "maintainer 2026-12-09: v1.1-mix's untrained init and this final are kept on "
+                                          "the relay for later analysis; R's init and both finals are baseline "
+                                          "anchors, never deleted"}
+    cmp = B.comparator(MIX_SEED)
+    out["comparator"] = {**cmp,
+                         "unit": f"{ARM_REAL}-s{MIX_SEED}",
+                         "reuse": "R's seed-20260726 training and evaluation, never retrained or re-evaluated: its "
+                                  "final, recipe, protocol and generation files are verified "
+                                  "(mix_training.control_check) and read as they are"}
+    out["analysis"] = {
+        "module": "depth_margin_selection/mix_training.py",
+        "comparison": [f"{MIX_ARM}-s{MIX_SEED}", f"{ARM_REAL}-s{MIX_SEED}"],
+        "statistic": "the static fluid formal core (570 items, 558 independence groups), both modes: the paired "
+                     "per-item difference with its percentile 95% group-bootstrap interval "
+                     "(single_operator_budget.analysis._paired), as every one-seed comparison of this experiment",
+        "beside": "J(R) and J(v1.1-mix) on the selection's calibration pairs; the final validation CE / KD and the "
+                  "training curves; each mode's capability units, terminations and context-limit hits; every item's "
+                  "change (R correct / v1.1-mix wrong and the reverse)",
+        "multiplicity": "no correction; every interval is descriptive",
+        "no_rule": "no test, winner, promotion threshold, second seed or baseline replacement; the selection's metric "
+                   "stays frozen whatever training shows"}
+    out["authorizes"] = f"nothing: the {MIX_KIND} grant funds the one session"
+    return out
+
+
+def render_mix() -> str:
+    return json.dumps(mix_doc(), indent=1) + "\n"
+
+
 def main(argv=None) -> int:
     cmd = (argv or sys.argv[1:] or ["check"])[0]
+    if cmd == "write-mix":
+        MIX_OUT.write_text(render_mix())
+        print(f"wrote {rel(MIX_OUT)}")
+        return 0
+    if cmd == "check-mix":
+        same = MIX_OUT.is_file() and MIX_OUT.read_text() == render_mix()
+        print("the v1.1-mix training design is the generated one" if same else
+              "REFUSED: the v1.1-mix training design is not generated")
+        return 0 if same else 1
     if cmd == "write":
         OUT.write_text(render())
         print(f"wrote {rel(OUT)}")

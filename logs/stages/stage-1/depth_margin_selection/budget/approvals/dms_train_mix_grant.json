@@ -1,0 +1,184 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "DMS",
+ "status": "granted",
+ "kind": "dms_train_mix",
+ "recorded_utc": "2026-12-09",
+ "design_sha256": "d86014eb91bfa6e286539f6e7e3df2bccc96dca1e122e9413b9abffbcf7926ef",
+ "scope": "v1.1-mix's single-seed recovery only (dms_train_mix, depth_margin_mix, seed 20260726): training and eval-set-1 in both modes",
+ "ceiling_usd": 44.62,
+ "per_session_hard_cap_usd": 33.05,
+ "teardown_reserve_usd": 1.0,
+ "sessions": {
+  "count": 1,
+  "per_session_hard_cap_usd": 33.05,
+  "hard_caps_all_sessions_usd": 33.05,
+  "rule": "one session per arm: $33.05 hard cap per session, $33.05 for the 1 sessions together; $44.62 for every attempt of every arm (retries included)"
+ },
+ "kinds": {
+  "dms_train_mix": {
+   "per_arm": {
+    "depth_margin_mix": {
+     "driver_minutes": 1619.7,
+     "expected_usd": 17.82,
+     "per_session_hard_cap_usd": 33.05,
+     "unit_deadline_hours": 19.5
+    }
+   }
+  }
+ },
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 1,
+ "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, container disk, no network volume",
+ "usd_per_hour_all_in": 1.1105,
+ "project_cumulative_cap_usd": 1350.0,
+ "position_at_proposal": {
+  "read_utc": "2026-12-09T09:32:11+00:00",
+  "committed_usd": 1294.0507,
+  "project_cap_usd": 1310.0,
+  "project_remaining_usd": 15.9493,
+  "balance_usd": 66.1068950399,
+  "pods": [],
+  "volumes": [],
+  "spend_per_hour": 0.0,
+  "note": "one live reading of the ledger (SE.live_position) for the cap and the balance"
+ },
+ "terms": {
+  "what": "v1.1-mix, seed 20260726: R's recipe from v1.1-mix's selected untrained init, 9,701 steps, eval-set-1 in both modes",
+  "units": 1,
+  "training_per_seed": {
+   "seconds_per_step_expected": 4.83,
+   "seconds_per_step_bound": 7.241,
+   "hours_expected": 13.02,
+   "hours_bound": 19.51
+  },
+  "post_recovery_evaluation_hours_per_unit": {
+   "expected": 1.22,
+   "bound": 3.0
+  },
+  "copies": {
+   "init_fetch": {
+    "bytes": 4007703552,
+    "hours_bound": 0.535,
+    "hours_expected": 0.009
+   },
+   "final_copy_per_seed": {
+    "bytes": 8015407104,
+    "hours_bound": 1.094,
+    "hours_expected": 0.037
+   },
+   "last_save_point_copy": {
+    "bytes": 20934572032,
+    "hours_bound": 2.856,
+    "hours_expected": 0.097
+   }
+  },
+  "driver_hours_expected": 14.38,
+  "driver_hours_bound": 27.0,
+  "driver_minutes": 1619.7,
+  "unit_deadline_hours": 19.5,
+  "expected_usd": 17.82,
+  "hard_cap": {
+   "driver_minutes": 1619.7,
+   "billable_minutes": 1753.94,
+   "usd": 33.05
+  },
+  "per_session_hard_cap_usd": 33.05,
+  "expected_usd_one_session": 16.71,
+  "one_abandoned_draw_usd": 1.11,
+  "measured_sessions": {
+   "dms_train_20261204_214016": {
+    "what": "the real-margin arm, seed 20260726 (this arm's first seed)",
+    "datacenter": "US-TX-4",
+    "elapsed_minutes": 848.21,
+    "all_in_usd": 15.6994,
+    "train_seconds": 47737.8,
+    "seconds_per_step": 4.92
+   },
+   "ders_train_20261206_151957": {
+    "what": "the end-residual arm, seed 20260726",
+    "datacenter": "US-MO-1",
+    "elapsed_minutes": 944.98,
+    "all_in_usd": 17.4906,
+    "train_seconds": 53754.1,
+    "seconds_per_step": 5.54
+   },
+   "dms_train_real_s20260801_20261207_095731": {
+    "what": "the real-margin arm, seed 20260801",
+    "datacenter": "US-MO-1",
+    "elapsed_minutes": null,
+    "all_in_usd": 16.6257,
+    "train_seconds": 50736.23,
+    "seconds_per_step": 5.23
+   }
+  },
+  "measured_reading": "R's two seeds took $15.70 and $16.63, the end-residual arm $17.49, each in one session on another host: inside the expected one session plus one abandoned draw, far inside the hard cap",
+  "launcher": {
+   "driver_minutes": 1619.7,
+   "setup_minutes": 25.0,
+   "transfer_minutes": 5.0,
+   "contingency_fraction": 0.05,
+   "expected_minutes": 1649.7,
+   "soft_stop_minutes": 1742.69,
+   "hard_terminate_minutes": 1752.69,
+   "all_in": {
+    "billable_minutes": 1753.935,
+    "price_per_hour": 1.11,
+    "container_disk_gb": 150,
+    "gpu_usd": 32.4478,
+    "disk_usd": 0.6003,
+    "all_in_usd": 33.0481,
+    "highest_price_inside_cap": 1.11
+   },
+   "within_cap": true,
+   "note": "the watchdog kills the pod at the hard deadline: create + hard_terminate_minutes (+ its own termination minutes); the precheck refuses a launch whose all-in bound exceeds the granted cap"
+  }
+ },
+ "money_rules": {
+  "own_envelope": "its own grant; the envelope counts only this kind's runs; no closed grant's remainder funds anything here",
+  "cumulative": "every attempt of the kind inside the one ceiling (x1.35 the per-session cap per arm): a takeover resumes from secured work, so a later attempt's cap is what earlier ones leave",
+  "balance": "the provider balance covers the hard cap plus the reserve at issue and at launch",
+  "teardown_reserve": "$1.00 per kind, held outside the ceiling, never issued"
+ },
+ "authorized_terms": {
+  "per_session_hard_cap_usd": 33.05,
+  "ceiling_usd": 44.62,
+  "teardown_reserve_usd": 1.0,
+  "project_cap_usd": 1350.0,
+  "decision": "maintainer 2026-12-09: v1.1-mix's single-seed recovery (seed 20260726, the full 9,701 steps, eval-set-1 in both modes, compared with R's seed-20260726 unit): single session hard cap $33.05; every attempt together $44.62 (not a target: about $16-18 expected); $1.00 closeout reserve; project cap $1,310 -> $1,350; no top-up, no further raise, no closed grant's remainder; nothing shortened, no evaluation dropped, the checkpoint recovery kept"
+ },
+ "decision": "Maintainer 2026-12-09: \u6279\u51c6\u542f\u52a8 v1.1-mix \u5355\u79cd\u5b50\u6062\u590d\u8bad\u7ec3\u3001\u6b63\u5f0f\u8bc4\u6d4b\u3001\u4e0e R \u57fa\u7ebf\u6bd4\u8f83\u53ca\u5b8c\u6574\u6536\u5c3e\uff1b\u9009\u62e9\u9636\u6bb5\u7ed3\u679c\u5df2\u901a\u8fc7\u5ba1\u6838\uff0c\u4e0d\u91cd\u65b0\u9009\u5c42\u3002\u4f7f\u7528\u5df2\u4fdd\u5b58\u5e76\u9a8c\u8bc1\u7684\u672a\u8bad\u7ec3\u521d\u59cb\u5316\uff08depth_margin_mix\uff0cmodel.safetensors 71a5930d\u2026\uff0cartifact c9912f82\u2026\uff0c16 \u5c42\uff0c2,003,851,776 \u53c2\u6570\uff1b\u76f8\u5bf9 R \u552f\u4e00\u53d8\u5316\u662f\u5b66\u751f\u7b2c 5 \u5c42\uff080-based\uff09\u7531 Teacher \u7b2c 8 \u5c42\u53d8\u4e3a Teacher \u7b2c 8\u30019 \u5c42\u7684 Alpha \u5408\u5e76\u5757\uff09\uff0c\u4e0d\u5f97\u91cd\u65b0\u9009\u5c42\u3001\u91cd\u65b0\u8ba1\u7b97 Alpha \u7edf\u8ba1\u91cf\u6216\u91cd\u5efa\u521d\u59cb\u5316\uff0c\u4e0d\u80fd\u4ece R \u7684\u8bad\u7ec3\u540e final \u5f00\u59cb\u8bad\u7ec3\u3002\u8bad\u7ec3\u79cd\u5b50 20260726\uff0c\u5b8c\u6574 9,701 \u6b65\uff1bTeacher\u3001\u8bad\u7ec3\u6570\u636e\u3001\u6570\u636e\u987a\u5e8f\u3001packing\u3001\u622a\u65ad\u3001\u666e\u901a\u56e0\u679c attention\u3001batch\u3001loss\u3001KD \u914d\u65b9\u3001\u4f18\u5316\u5668\u3001\u5b66\u4e60\u7387\u8c03\u5ea6\u3001\u51bb\u7ed3\u53c2\u6570\u8303\u56f4\u3001\u9a8c\u8bc1\u9891\u7387\u5168\u90e8\u4e0e R 20260726 \u7684\u6b63\u5f0f\u8bad\u7ec3\u5355\u5143\u4e00\u81f4\uff1b\u504f\u597d\u5bf9\u53ea\u7528\u4e8e Stage 1 \u9009\u62e9\uff0c\u4e0d\u8fdb\u5165\u6062\u590d\u8bad\u7ec3\uff0c\u4e0d\u5f15\u5165 margin loss\u3002\u4ece R \u7684\u6b63\u5f0f\u8bad\u7ec3\u8ba1\u5212\u6d3e\u751f\uff0c\u9664\u521d\u59cb\u5316\u6765\u6e90\u3001arm\u3001\u8fd0\u884c\u540d\u3001\u8f93\u51fa\u8def\u5f84\u53ca\u5fc5\u8981\u7684\u8bb0\u5f55\u7ed1\u5b9a\u5916\u4e0d\u5f97\u6709\u534f\u8bae\u53d8\u5316\u3002\u4e00\u5f20 L40S\uff0c\u53ef\u6362\u533a\u57df\uff0c\u4e0d\u6539 A100\u3002\u8bad\u7ec3\u540e\u5b8c\u6574\u6267\u884c eval-set-1 \u4e24\u79cd\u6a21\u5f0f\uff1b\u76f4\u63a5\u590d\u7528 R 20260726 \u7684\u8bad\u7ec3\u4e0e\u8bc4\u6d4b\u7ed3\u679c\u4f5c\u540c\u79cd\u5b50\u5bf9\u7167\uff0c\u6838\u9a8c\u5176 final \u8eab\u4efd\u3001\u8bc4\u6d4b\u534f\u8bae\u548c\u751f\u6210\u6587\u4ef6\u7ed1\u5b9a\uff0c\u4e0d\u91cd\u8bad\u4e0d\u91cd\u6d4b\u3002\u9884\u7b97\uff1a\u9879\u76ee\u7d2f\u8ba1\u4e0a\u9650 $1,310 -> $1,350\uff1b\u5355\u6b21\u4f1a\u8bdd\u786c\u4e0a\u9650 $33.05\uff0c\u5168\u90e8 attempts \u7d2f\u8ba1 $44.62\uff0c\u6536\u5c3e\u9884\u7559 $1.00\uff1b\u4e0d\u5145\u503c\u3002\u4fdd\u7559 v1.1-mix \u672a\u8bad\u7ec3\u521d\u59cb\u5316\u4e0e\u672c\u6b21 final\uff1bR \u7684\u521d\u59cb\u5316\u548c\u4e24\u4e2a final \u4e0d\u5f97\u5220\u9664\u3002\u53ea\u6388\u6743\u4e00\u4e2a\u8bad\u7ec3\u79cd\u5b50\uff0c\u4e0d\u81ea\u52a8\u589e\u52a0\u7b2c\u4e8c\u4e2a\u79cd\u5b50\uff0c\u4e0d\u81ea\u52a8\u66ff\u6362\u6b63\u5f0f\u6df1\u5ea6\u521d\u59cb\u5316\u57fa\u7ebf\u3002",
+ "granted_by": "maintainer",
+ "funding_at_proposal": {
+  "capacity_and_reserve_usd": 45.62,
+  "project_cap_usd": 1350.0,
+  "project_cap_before_usd": 1310.0,
+  "project_remaining_usd_at_new_cap": 55.9493,
+  "fits": true,
+  "gap_usd": 0.0,
+  "balance_usd": 66.1068950399,
+  "balance_fits": true
+ },
+ "project_cap_before_usd": 1310.0,
+ "bound": {
+  "depth_margin_mix": {
+   "arm": "depth_margin_mix",
+   "plan": "logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_mix.json",
+   "plan_sha256": "a1d79b5b7a8c6ecfefccebc1ba1a3d29429050be762ad03bae39fe89ba2ccfaf",
+   "init_record_sha256": "bee94acb0af5797493b28df9389ae4bc06048f605b3bd523fe966c4134ecc485",
+   "unit_order": [
+    "depth_margin_mix-s20260726"
+   ]
+  }
+ },
+ "authorizes": "DMS's phase only (scope): its session kinds ['dms_train_mix'], inside ceiling_usd cumulatively, per_session_hard_cap_usd per session and the project cap; one-use artifacts from `issue`; no other study and no follow-up",
+ "granted_utc": "2026-12-09",
+ "proposal": {
+  "path": "logs/stages/stage-1/depth_margin_selection/plans/proposal_dms_train_mix.json",
+  "sha256": "f4bf750d798e854ae20002b998a281acf0eefdd039e72439f003612b1e0162d8"
+ },
+ "study_identity_sha256": "90f72f96dfe9f08c7a1eb4cbfd65b2d7b9e494eb4e745b9117cf00c1a8d488ef",
+ "granted_at_commit": "e5c58547bd3d107b78819ecd5e98171df18448f5"
+}

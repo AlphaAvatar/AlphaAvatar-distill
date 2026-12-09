@@ -224,6 +224,59 @@ def increments(j_r: float, steps: list[dict]) -> dict:
             "keep_rereads_minus_previous_choice": chained}
 
 
+# ---- the selected init as a training input (maintainer 2026-12-09: v1.1-mix's single-seed recovery) ---------------
+
+INIT_SCHEMA = "aadistill.stage1.depth_margin_mix.init/v1"     #: what `mix_driver.put_init` writes
+
+
+def record_problems(rec: dict, root: Path = REPO) -> list[str]:
+    """Why the v1.1-mix init record may not be trained from (empty when it may): v1.1-mix's COMPLETE record, built
+    from R's untrained init under the mix design's bytes; its slots and mapping the ones its choices give over R's
+    kept layers (`slots`, `mapping`, re-derived); the root teacher the experiment's; the weights durable on the relay
+    with the recorded hashes and a verified hand-off. What `depth_merge.plan.init_problems` asks of this arm's record
+    (through `inits.record_problems`)."""
+    from stages.depth_margin_selection.common import design as dms_design
+    d, bad = design(), []
+    if rec.get("schema") != INIT_SCHEMA:
+        bad.append(f"not a v1.1-mix init record ({rec.get('schema')!r})")
+    if rec.get("status") != "COMPLETE":
+        bad.append(f"the init record is {rec.get('status')!r}, not COMPLETE")
+    if rec.get("arm") != ARM:
+        bad.append(f"the init record is {rec.get('arm')!r}'s, not {ARM}'s")
+    mx, ck = rec.get("mix") or {}, rec.get("checkpoint") or {}
+    if mx.get("base_init_sha256") != d["base"]["model_safetensors_sha256"]:
+        bad.append("the init was not built from R's untrained init")
+    if mx.get("design_sha256") != sha256_file(Path(root) / DESIGN.relative_to(REPO)):
+        bad.append("the init was not selected under the mix design's bytes")
+    kept = base(root)["kept_layers"]
+    segs = segments(kept)
+    try:
+        choices = {int(k): str(v) for k, v in (mx.get("choices") or {}).items()}
+    except (TypeError, ValueError):
+        choices = {}
+    if sorted(choices) != [s["k"] for s in segs] or any(v not in CANDIDATES for v in choices.values()):
+        bad.append(f"the choices {mx.get('choices')} are not one of {list(CANDIDATES)} per segment")
+    else:
+        if list(mx.get("slots") or []) != slots(segs, choices, kept) or list(ck.get("slots") or []) != list(
+                mx.get("slots") or []):
+            bad.append("the init's slots are not the ones its choices give over R's kept layers")
+        if (mx.get("mapping") or []) != mapping(segs, choices, kept):
+            bad.append("the init's mapping is not the one its choices give over R's kept layers")
+    rt = rec.get("root_teacher") or {}
+    t = dms_design()["teacher"]
+    if (rt.get("root_teacher_id"), rt.get("root_teacher_sha256")) != (t["root_teacher_id"], t["root_teacher_sha256"]):
+        bad.append("the init names another root teacher")
+    files = ck.get("files_sha256") or {}
+    if not files.get("model.safetensors") or not ck.get("artifact_digest"):
+        bad.append("the init's weights carry no sha256 or artifact digest")
+    r = (rec.get("relay") or {}).get("init") or {}
+    if r.get("verified") is not True or r.get("files_sha256") != {f"init/{n}": x for n, x in files.items()}:
+        bad.append("the init's relay copy is not verified with the recorded hashes")
+    if (r.get("handoff") or {}).get("verified") is not True:
+        bad.append("the init's relay handoff is not verified")
+    return bad
+
+
 def main() -> int:
     ini = base()
     segs = segments(ini["kept_layers"])

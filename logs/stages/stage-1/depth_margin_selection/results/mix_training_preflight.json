@@ -1,0 +1,152 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.mix_training_preflight/v1",
+ "kind": "dms_train_mix",
+ "unit": "depth_margin_mix-s20260726",
+ "design": {
+  "path": "configs/stages/stage-1/depth_margin_selection/training_design_mix.json",
+  "sha256": "d86014eb91bfa6e286539f6e7e3df2bccc96dca1e122e9413b9abffbcf7926ef"
+ },
+ "init": {
+  "record": {
+   "init_record": "logs/stages/stage-1/depth_margin_selection/inits/depth_margin_mix/init_record.json",
+   "model_safetensors_sha256": "71a5930d2c5187f311c1bc83768406c8a5eed26f40132983ff2db3b03664db35",
+   "artifact_digest": "c9912f82c16b27b5e27a2562fa3413a2beed057643be4c6edb8606708fc0c7dd",
+   "num_parameters": 2003851776,
+   "slots": [
+    0,
+    2,
+    3,
+    5,
+    6,
+    7,
+    9,
+    10,
+    11,
+    14,
+    15,
+    17,
+    19,
+    22,
+    24,
+    33
+   ],
+   "mix_design": {
+    "path": "configs/stages/stage-1/depth_margin_selection/mix_design.json",
+    "sha256": "c77c078858049a413385650acfe2d0642f167ba87134aa8429d0ebac29a03eb6"
+   },
+   "selection_run": "dms_mix_select_20261208_204404",
+   "rule": "reused as selected and verified (mix.record_problems): never re-selected, its Alpha statistics never recomputed, never rebuilt; never R's trained final"
+  },
+  "problems": []
+ },
+ "plan_against_r": {
+  "mix_plan": {
+   "path": "logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_mix.json",
+   "sha256": "a1d79b5b7a8c6ecfefccebc1ba1a3d29429050be762ad03bae39fe89ba2ccfaf"
+  },
+  "r_plan": {
+   "path": "logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_real.json",
+   "sha256": "716f05ad8d58e0ded1cbee8bc2fbd94a0d010b35f0b07da1dbc44e3f7454fbec",
+   "unit": "depth_margin_real-s20260726"
+  },
+  "config_differences": [
+   "lineage.initialization.model_safetensors_sha256",
+   "lineage.initialization.provenance.record",
+   "lineage.initialization.provenance.record_sha256",
+   "out_dir",
+   "run_name",
+   "student_path"
+  ],
+  "declared_config_fields": [
+   "lineage.initialization",
+   "out_dir",
+   "run_name",
+   "student_path"
+  ],
+  "config_outside_declared": [],
+  "unit_keys_differing": [
+   "arm",
+   "config",
+   "initialization",
+   "unit"
+  ],
+  "plan_keys_differing": [
+   "arm",
+   "derivation_checks",
+   "design_sha256",
+   "init_record",
+   "seed_decision",
+   "unit_order",
+   "units"
+  ],
+  "plan_keys_identical": [
+   "authorizes",
+   "checkpoint_policy",
+   "derived_from",
+   "durability",
+   "evaluation_protocol",
+   "pod_root",
+   "relay_prefix_root",
+   "schema",
+   "seed_order",
+   "seed_policy",
+   "study_id",
+   "units_dir"
+  ],
+  "initialization": {
+   "mix": "71a5930d2c5187f311c1bc83768406c8a5eed26f40132983ff2db3b03664db35",
+   "r": "a16c81adb7f88059009cd8511940455024d87e47ccc3daae463e4061df8413c5"
+  },
+  "problems": []
+ },
+ "control": {
+  "unit": "depth_margin_real-s20260726",
+  "session": "dms_train_20261204_214016",
+  "store": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/dms_train_20261204_214016/store/out",
+  "evidence_dir": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_214016/evidence/depth_margin_real-s20260726",
+  "final": {
+   "sha256": "e8b05426a82b8dd555de95fc29d3459e22b84e85340c5165d02b1673d179933c",
+   "kept_on": "dev_box",
+   "verified": true,
+   "handoff_verified": true
+  },
+  "training": {
+   "config_sha256": "5a2e41def19f17ffea68c0977db4d5eb7fcead6128f6ee031914bdb3364c827d",
+   "final_step": 9701,
+   "completed_all_steps": true,
+   "total_steps": 9701
+  },
+  "generations_sha256": {
+   "H-T": {
+    "fluid_reasoning_720__dev_v1": "735084c8c7ab0fd397828d9174765517757381e666a4e968673e4bb8d901330b",
+    "stage3_capability_846__math_verified": "bb8af1cf7ad2b9708b21def75645a253acd51b2bdef118966988d2f326f215b3",
+    "stage3_capability_846__gsm8k": "8447089ee523a6c31ed44209ac72a0aa8940bbc6c1be1673b3be7c8b846b269a",
+    "stage3_capability_846__multihop": "679ab32c3fd5cb728e5e184e46467efe76df5ca4c6860e7700b88464c2f8fee9",
+    "stage3_capability_846__rag": "1556c2a62730918deff4f69e5080738e6ce473ce41058d1812d6988439bd84d5",
+    "stage3_capability_846__answerability_paired": "a550da3db00c44900b913c40679b4e7f56ab9c6d1a3fcdedd37f6bab74190998",
+    "stage3_capability_846__safety_paired": "2dce2215c10776e98dbd50244b784f36230e71da54bb2195d2ca47b6146b6f65",
+    "stage3_capability_846__knowledge": "fbc724c190ef307c321f680c2e45b5f6fb7f89bdca87d7208bf80bc8e31e11bf",
+    "stage3_capability_846__eval_behavior_v0": "6e2eff0bcc58e8cb5e5577e225f1d5bfcbf553ede597b936d6aba2f71b0a8fa0",
+    "stage3_legacy_150__items": "7cfccf52a8d76651d04770673955190edd7592a84ad97af70f57c535225dc0a7"
+   },
+   "H-N": {
+    "fluid_reasoning_720__dev_v1": "a213be47a2fe8569138cd490da6e6f5759e99b747d9f3806f1db814285e00b8a",
+    "stage3_capability_846__math_verified": "f26ef85fb973514184e3c75c207b36b65d53e94edef6af8680bb616c46393725",
+    "stage3_capability_846__gsm8k": "a540974dde06e17612e06f5a984a02491d831894f57f0c1441006f7b05f171b8",
+    "stage3_capability_846__multihop": "429681344aa393afb3bdd7c9d6fbc8bd179e11efdf464f276cc3250c2936311a",
+    "stage3_capability_846__rag": "5f5cce21a89c703cdd2add69d480ce4489778d4043f19fdb508ee1502220401b",
+    "stage3_capability_846__answerability_paired": "325e16fb6566c507107f49ec33e43c1fcd2f0b744a8374b3276afd19cd09003e",
+    "stage3_capability_846__safety_paired": "3655a6647d1268ae3010247bdf72f9a2cda412901a159fcb10b4d59543d1ab57",
+    "stage3_capability_846__knowledge": "7a29a1d54501fdce278adbdf2e25d37c6f41219842ba50b5cdfeebec33603b44",
+    "stage3_capability_846__eval_behavior_v0": "2c69ef6cb7077679ee309e10bb21e037b4c7514b7f8168528a2fd2904ff67c38",
+    "stage3_legacy_150__items": "e93302f8999f2719cbb0e7f14d7cfdca4fbd9061980cdfc864cdf8b6dc9e3d20"
+   }
+  },
+  "problems": [],
+  "status": "VERIFIED",
+  "rule": "reused as it is: never retrained, re-evaluated or regenerated"
+ },
+ "problems": [],
+ "status": "PASSED",
+ "checked_utc": "2026-12-09T09:32:24Z"
+}

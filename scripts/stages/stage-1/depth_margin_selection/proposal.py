@@ -46,7 +46,7 @@ SETUP_MIN, TRANSFER_MIN, CLOSE_MIN, RECOVER_MIN = 25.0, 5.0, 10.5, 10.0
 TEARDOWN_RESERVE = 1.00
 #: cumulative ceiling per kind over its attempts (a takeover resumes; it never repeats sealed work)
 CEILING_FACTOR = {"dms_generate": 1.5, "dms_select": 1.5, "dms_train": 1.35, "dms_resample": 1.5,
-                  "dms_train_real_s20260801": 1.0, "dms_mix_select": 1.5}
+                  "dms_train_real_s20260801": 1.0, "dms_mix_select": 1.5, "dms_train_mix": 1.35}
 #: v1.1-mix's selection (maintainer 2026-12-08): its own kind and grant
 MIX_KIND = "dms_mix_select"
 #: measured, for v1.1-mix's price: the real search's last round (17 blocks, 17 candidates, prefix reuse) and V1's
@@ -61,6 +61,9 @@ MEASURED_V1_BUILD = {"statistics_seconds": 211.2, "alignment_seconds": 3306.9, "
                                "(inits/depth_margin_real/init_record.json :: relay.init) for the upload"}
 #: the real-margin arm's second training seed (maintainer 2026-12-07): its own kind and grant
 SEED2_KIND = "dms_train_real_s20260801"
+#: v1.1-mix's single-seed recovery (maintainer 2026-12-09): its own kind and grant
+MIX_TRAIN_KIND = "dms_train_mix"
+MIX_TRAIN_ARM = "depth_margin_mix"
 #: measured by rounds 1-2 of dms_generate (their reports): the worker's steady rate after vLLM's load, and that load
 MEASURED_TOK_S = 1110.0            #: round 1: 1,305,416 tokens in 1,301.1 s, less the 125 s load
 MEASURED_LOAD_S = 125.0            #: round 2: 12 requests (1,042 tokens) in 125.0 s -- the load itself
@@ -78,6 +81,14 @@ AUTHORIZED = {"dms_resample": {"per_session_hard_cap_usd": 1.56, "ceiling_usd": 
                                        "(training and both evaluation modes): single attempt hard cap $33.05; every "
                                        "attempt together $33.05; $1.00 closeout reserve; $34.05 in all; no top-up, no "
                                        "cap raise, no closed grant's remainder; nothing shortened to fit"},
+              MIX_TRAIN_KIND: {"per_session_hard_cap_usd": 33.05, "ceiling_usd": 44.62, "teardown_reserve_usd": 1.00,
+                               "project_cap_usd": 1350.0,
+                               "decision": "maintainer 2026-12-09: v1.1-mix's single-seed recovery (seed 20260726, the "
+                                           "full 9,701 steps, eval-set-1 in both modes, compared with R's seed-20260726 "
+                                           "unit): single session hard cap $33.05; every attempt together $44.62 (not a "
+                                           "target: about $16-18 expected); $1.00 closeout reserve; project cap $1,310 "
+                                           "-> $1,350; no top-up, no further raise, no closed grant's remainder; nothing "
+                                           "shortened, no evaluation dropped, the checkpoint recovery kept"},
               "dms_generate": {"per_session_hard_cap_usd": 2.06, "ceiling_usd": 3.09, "teardown_reserve_usd": 1.00,
                                "decision": "maintainer brief 2026-12-03 (third round): authorize dms_generate only; "
                                            "single attempt hard cap $2.06; cumulative cap over every attempt, round 1 "
@@ -310,6 +321,31 @@ def seed2_terms() -> dict:
             "launcher": launcher_check(SEED2_KIND, t["driver_minutes"], float(t["per_session_hard_cap_usd"]))}
 
 
+def mix_train_terms() -> dict:
+    """v1.1-mix's one recovery session priced as R's second seed (`seed2_terms`): every 16-layer training session of
+    this chain (`depth_merge.proposal.train_session`, one seed) plus one abandoned draw, against the measured
+    sessions and the launcher's own all-in bound at the granted cap (`launcher_check`)."""
+    from stages.depth_merge import proposal as DP
+    from stages.depth_merge import session as SES
+    t = DP.train_session(1.0, 1.0, seeds=1, sizes=SES.checkpoint_bytes(arm=MIX_TRAIN_ARM))
+    abandoned = round(60.0 / 60 * DP_rate(), 2)
+    measured = {k: {**v, "seconds_per_step": round(v["train_seconds"] / 9701, 2)}
+                for k, v in {**MEASURED_TRAIN_SESSIONS,
+                             "dms_train_real_s20260801_20261207_095731": {
+                                 "what": "the real-margin arm, seed 20260801", "datacenter": "US-MO-1",
+                                 "elapsed_minutes": None, "all_in_usd": 16.6257,
+                                 "train_seconds": 5.23 * 9701}}.items()}
+    return {"what": "v1.1-mix, seed 20260726: R's recipe from v1.1-mix's selected untrained init, 9,701 steps, "
+                    "eval-set-1 in both modes", **t,
+            "expected_usd_one_session": t["expected_usd"], "one_abandoned_draw_usd": abandoned,
+            "expected_usd": round(t["expected_usd"] + abandoned, 2),
+            "measured_sessions": measured,
+            "measured_reading": "R's two seeds took $15.70 and $16.63, the end-residual arm $17.49, each in one session "
+                                "on another host: inside the expected one session plus one abandoned draw, far inside "
+                                "the hard cap",
+            "launcher": launcher_check(MIX_TRAIN_KIND, t["driver_minutes"], float(t["per_session_hard_cap_usd"]))}
+
+
 def mix_terms() -> dict:
     """v1.1-mix's one session: J of a 16- or 17-block student from the frozen layout (`block_ms` and the head per
     row, as `search_hours`), scaled so that the same model reproduces the real search's measured round 19; every J of
@@ -520,6 +556,30 @@ def main(argv=None) -> int:
                                                           "calibration", "launcher")}, indent=1, default=str))
         if "--write-mix" in a:
             (LOGS / "plans" / f"proposal_{MIX_KIND}.json").write_text(json.dumps(doc, indent=1, default=str) + "\n")
+        return 0
+    if "--write-mix-train" in a or "--mix-train" in a:
+        #: v1.1-mix's recovery kind alone: every other kind's proposal stays as written
+        doc = proposal_doc(MIX_TRAIN_KIND, mix_train_terms(), position, arms=(MIX_TRAIN_ARM,))
+        doc["design_sha256"] = sha256_file(REPO / "configs/stages/stage-1/depth_margin_selection/"
+                                                  "training_design_mix.json")
+        doc["scope"] = ("v1.1-mix's single-seed recovery only (dms_train_mix, depth_margin_mix, seed 20260726): "
+                        "training and eval-set-1 in both modes")
+        new_cap = float(AUTHORIZED[MIX_TRAIN_KIND]["project_cap_usd"])
+        need = round(doc["ceiling_usd"] + doc["teardown_reserve_usd"], 2)
+        rem = round(new_cap - float(position["committed_usd"]), 4)
+        doc["funding_at_proposal"] = {"capacity_and_reserve_usd": need, "project_cap_usd": new_cap,
+                                      "project_cap_before_usd": position["project_cap_usd"],
+                                      "project_remaining_usd_at_new_cap": rem,
+                                      "fits": need <= rem + 1e-9, "gap_usd": round(max(0.0, need - rem), 4),
+                                      "balance_usd": position["balance_usd"],
+                                      "balance_fits": need <= float(position["balance_usd"] or 0) + 1e-9}
+        print(json.dumps({k: doc[k] for k in ("kind", "ceiling_usd", "per_session_hard_cap_usd",
+                                               "teardown_reserve_usd", "funding_at_proposal")}
+                         | {"expected_usd": doc["terms"]["expected_usd"],
+                            "launcher": doc["terms"]["launcher"]}, indent=1, default=str))
+        if "--write-mix-train" in a:
+            (LOGS / "plans" / f"proposal_{MIX_TRAIN_KIND}.json").write_text(json.dumps(doc, indent=1, default=str)
+                                                                            + "\n")
         return 0
     if "--write-seed2" in a or "--seed2" in a:
         #: the second seed's kind alone: every other kind's proposal stays as written

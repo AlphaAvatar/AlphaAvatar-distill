@@ -1,0 +1,304 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.training_design_mix/v1",
+ "study_id": "DMS",
+ "experiment": "depth_margin_selection",
+ "status": "APPROVED 2026-12-09 (maintainer): v1.1-mix's single-seed recovery, seed 20260726, from its selected untrained init, and eval-set-1 in both modes; one session kind (dms_train_mix)",
+ "derived_from": {
+  "path": "configs/stages/stage-1/depth_margin_selection/training_design.json",
+  "sha256": "08e5ae605a8391abfb910dc66b69b4d1b79d7f5f15746f91d3cd129cce18d561",
+  "rule": "R's training design (its seed-20260726 plan binds it), unchanged but for ONLY schema, status, derived_from, arms, training.seeds / unit_order / plans / seed_decision, storage.phase_2_finals, comparator, analysis and authorizes"
+ },
+ "design": {
+  "path": "configs/stages/stage-1/depth_margin_selection/design.json",
+  "sha256": "6878e12c9afa1795b645190fa994d44f7a3c45eb6dfc8ecdddc84bdc89947ab0"
+ },
+ "teacher": {
+  "model": "Qwen/Qwen3-4B",
+  "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "root_teacher_id": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c",
+  "root_teacher_sha256": "a8b9dec375a8f2c5238cac67e7542b3cbaed02d02385e08b05806a75be911192",
+  "identity": {
+   "path": "configs/stages/stage-2/teacher_modes/teacher_identity.json",
+   "sha256": "624027db1f8608f9637a72ef77e82e30c2a8b1b4c1ebd513422f89bbdeba7b7f"
+  },
+  "lineage": "the hybrid Qwen3-4B, NOT Qwen3-4B-Thinking-2507 (AGENTS.md P17.1): selection, calibration, statistics, training data, the online KD teacher, tokenizer, chat template and configuration all derive from this one checkpoint",
+  "config_sha256": "8ba006f74fecfaaeb392872a60f4a480e7ec9860153d2e1b769ec81f9a147f8a",
+  "num_parameters": 4022468096
+ },
+ "lineage": {
+  "rule": "one teacher lineage (AGENTS.md P17.1): the original hybrid Qwen3-4B for calibration, statistics, initialization, the online KD teacher, the tokenizer, chat template and configuration; the training pack is that teacher's"
+ },
+ "evaluation": {
+  "set": "eval-set-1 (development-exposed: no result here is a never-seen blind one)",
+  "every_item": "every item of every unit, in both modes, for every model evaluated",
+  "protocol": {
+   "eval_set": "eval-set-1",
+   "manifest_sha256": "62a1a5d3357d73c94f7eadf56809e3853b24ff3a6a948e19c0177168cce77571",
+   "decoding": {
+    "path": "configs/shared/evaluation/decoding/nucleus_v1.json",
+    "sha256": "912214c68db6acd8a42643b24e4aa7a420603884ca6b20ba845a099cfe5b00c4"
+   },
+   "context": {
+    "tokens": 8192,
+    "rule": "every model here -- each untrained arm, the teacher, each recovered arm -- generates until EOS or 8,192 tokens minus its rendered prompt, passed explicitly to both runners (--trained-context 8192): the recovered students' trained context, and the same value for the other two so the three are read under one context (maintainer 2026-11-19)"
+   },
+   "action_protocol": "v2",
+   "system_message": "You are a helpful Assistant.",
+   "degeneration_check_every": 256,
+   "modes": {
+    "H-T": {
+     "template_kwargs": {
+      "enable_thinking": true
+     },
+     "dir": "evaluation_thinking",
+     "role": "primary",
+     "think_state": "self_opening"
+    },
+    "H-N": {
+     "template_kwargs": {
+      "enable_thinking": false
+     },
+     "dir": "evaluation_non_thinking",
+     "role": "key secondary",
+     "think_state": "preclosed"
+    }
+   },
+   "package": {
+    "rule": "teacher_sidecars_v1",
+    "sidecars": [
+     "tokenizer.json",
+     "tokenizer_config.json",
+     "vocab.json",
+     "merges.txt",
+     "generation_config.json"
+    ],
+    "what": "the model's weights and config linked, the teacher's tokenizer files and generation config copied and hashed against teacher_identity.json -- one rule for every model evaluated (common.package), as RI-S1 packaged its groups"
+   },
+   "resume": "each finished sample is streamed and sealed (reasoning_inheritance.driver.fluid / capability with this protocol passed in): a later attempt generates only the samples without a sealed record, each under the seed its item derives; nothing is generated twice and nothing is chosen by outcome",
+   "think_state_rule": "the think state every rendered prompt of the mode carries, as the A-MIX plan's evaluations declare it (training_plan.json :: evaluations[].think_state): thinking self_opening, non-thinking preclosed; checked record by record (completion.py)"
+  },
+  "models": {
+   "post_recovery": "depth_merge_split's one seed (20260726) after recovery: one final, both modes (H-T, H-N), every item",
+   "control": "D = SOB1 depth_only s20260726 and M = V1 depth_merge s20260726: their registered finals and sealed sets, reused"
+  },
+  "untrained": "not evaluated on eval-set-1: SOB1 found every untrained arm at 0/570 in both modes; the build's state evaluation is the diagnostic"
+ },
+ "training_execution_stage": "stage3_recovery",
+ "stage": 1,
+ "cost_model": {
+  "basis": "SOB1's measured depth session (sob1_train_depth_only_20261122_223829: 1,708.3 min, $31.6179; 4.83 s / step; evaluation 34.5-35.5 / 6.9-7.2 min per seed and mode) for training; RI-LM1's measured statistics (117 s for 14 blocks) and assignment (178 s each) for the build",
+  "rate_usd_per_h": 1.1105,
+  "price_cap_usd_per_h": 1.11,
+  "container_disk_gb": 150
+ },
+ "training": {
+  "derived_from": {
+   "path": "logs/stages/stage-1/single_operator_budget/plans/training_plan_depth_only.json",
+   "sha256": "4eeab53fee1d8c0ca22d7cf15ff79416eef57af52cc37b659d25818f257aa359",
+   "rule": "each unit is SOB1's depth unit of the same seed with only changed_fields replaced (depth_merge/plan.py compares every other field): SOB1's depth recovery recipe, unchanged"
+  },
+  "changed_fields": [
+   "unit",
+   "arm",
+   "config.run_name",
+   "config.student_path",
+   "config.out_dir",
+   "config.lineage.initialization"
+  ],
+  "recipe": "every other field of SOB1's depth unit, compared field by field (`plan.py`): stage stage3_recovery; seed 20260726 only (one seed: training.single_seed); 9,701 optimizer steps, 3 epochs of 6,467 packed sequences of 8,192 tokens; batch size 2, micro-batch size 1, 2 gradient accumulation steps; fp32 parameters with bf16 autocast and gradient checkpointing; the teacher in bf16 as the online KD teacher; CE 0.25 + KD 1.0, temperature 1.0, assistant scope, Top-200 + tail; AdamW lr 5e-5, weight decay 0.01, betas (0.9, 0.95), eps 1e-8, clip 1.0; 485 warmup steps, cosine to 0.1; SOB1's trainable patterns, unchanged: every block's attention (q/k/v/o projections, q/k norms), MLP (gate/up/down projections) and both layer norms, and the final norm, train; the embedding, tied with the head, stays frozen; no further freezing; cross_context packing (sequential, truncation allowed, standard causal attention); the same pack, tokenizer and save points (every 1,104 steps, keep 1)",
+  "data": {
+   "before_packing": {
+    "examples": 45363,
+    "turns": 56408,
+    "unique_supervised_tokens": 11862564,
+    "reasoning_tokens": 4945744,
+    "answer_tokens": 6916820,
+    "tool_calling_tokens": 995341,
+    "thinking_unique_supervised_tokens": 5935809,
+    "non_thinking_unique_supervised_tokens": 5926755
+   },
+   "after_packing": {
+    "packed_sequences": 6467,
+    "sequence_length": 8192,
+    "epochs": 3,
+    "optimizer_steps": 9701,
+    "kd_positions_per_step_median_measured": [
+     3541.5,
+     3585.5
+    ],
+    "note": "supervised-token exposure is counted from the trainer's log (sum of kd_positions), never derived"
+   },
+   "source": "logs/stages/stage-2/teacher_modes/plans/mixed_training_plan.json :: units[*].data"
+  },
+  "seeds": [
+   20260726
+  ],
+  "unit_order": {
+   "arms": [
+    "depth_margin_mix"
+   ],
+   "seeds": [
+    20260726
+   ]
+  },
+  "plans": "logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_mix.json (depth_merge/plan.py --arm depth_margin_mix --init-record logs/stages/stage-1/depth_margin_selection/inits/depth_margin_mix/init_record.json)",
+  "durability": {
+   "listing_attempts": 5,
+   "listing_wait_seconds": 60,
+   "listing_timeout_seconds": 600,
+   "handoff_attempts": 4,
+   "handoff_wait_seconds": 120,
+   "upload_floor_bytes_per_second": 120000000.0,
+   "download_floor_bytes_per_second": 2600000.0,
+   "transfer_margin": 1.25,
+   "closeout_reserve_seconds": 1800,
+   "memory_probe_steps": 4,
+   "basis": "TPI1's 20 save points and finals: uploads 121-161 MB/s; verifying downloads 128-386 MB/s, with an episode of 2.6-4.6 MB/s on the private-repo download path (2026-11-17/18). A 2B save point is 20.9-22.6 GB, so a floor-rate verify takes up to 2.4 h: copies get their time from their bytes, and a session stops training early enough to secure its last save point and the final before its hard deadline",
+   "rules": [
+    "an unreadable relay listing is retried and never read as empty: a unit goes back to step 0 only when a listing that WAS read holds no save point (train_driver.restore_savepoint)",
+    "weights uploaded and verified are never sent again: only their record's publication (the handoff) is retried (SavepointMirror.mirror_once, hand_off_with_retries)",
+    "a save point is retired only after the next one hands off; save points only after the final hands off"
+   ]
+  },
+  "memory": {
+   "card": "one NVIDIA L40S",
+   "expected": {
+    "basis": "D's MEASURED L40S peaks (logs/stages/stage-1/single_operator_budget/runs/sob1_train_depth_only_20261122_223829/evidence/report.json :: units.*.memory.probes, 8 probes over both seeds): the same 16 layers, recipe, trainable parameters and chain as these arms",
+    "measured_gib": {
+     "peak_allocated": 39.39,
+     "peak_reserved": [
+      39.88,
+      40.98
+     ],
+     "least_device_free": 2.9,
+     "device_total": 44.39
+    },
+    "estimate_gib": {
+     "peak_allocated": 39.39,
+     "peak_reserved": [
+      39.88,
+      40.98
+     ]
+    },
+    "risk": "LOW-MODERATE: D ran this geometry with 2.90 GiB least free of 44.39; each arm's first four steps' memory_probe measures its own peak, reported after the run",
+    "replaces": "v1-new's estimate in the source design (two more trainable fp32 blocks than D, about 42.4 GiB allocated), which does not apply to 16-layer arms"
+   },
+   "first_steps": "every unit's trainer logs, for its first `durability.memory_probe_steps` optimizer steps, the peak allocated, peak reserved and the device's free memory after each phase (forward + KD/CE loss, backward, gradient clip, optimizer step: AdamW allocates its state at the first one), and an out-of-memory error with the phase it was raised in (aadistill.training.train.MEMORY_PROBE_ENV; execution only, never in the config hash); the driver keeps them in units.json :: memory",
+   "on_oom": [
+    "locate the phase (units.json :: memory.oom_phase)",
+    "in the forward / KD phase: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True, then a smaller loss.kd_chunk (512 -> 256; the same reduction in smaller row chunks), recorded as a deviation",
+    "in the optimizer step: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True, then AdamW without the multi-tensor (foreach) temporaries, recorded as a deviation",
+    "never: a shorter sequence, another attention, another effective batch size",
+    "an 80 GB card only for the affected arm, after these fail on a measured OOM, as a proposal to the maintainer (AGENTS.md P8.2)"
+   ]
+  },
+  "single_seed": {
+   "rule": "AGENTS.md 4.3: one seed per condition; no automatic second seed; no promotion threshold"
+  },
+  "seed_decision": {
+   "decision": "Maintainer 2026-12-09: \u6279\u51c6\u542f\u52a8 v1.1-mix \u5355\u79cd\u5b50\u6062\u590d\u8bad\u7ec3\u3001\u6b63\u5f0f\u8bc4\u6d4b\u3001\u4e0e R \u57fa\u7ebf\u6bd4\u8f83\u53ca\u5b8c\u6574\u6536\u5c3e\uff1b\u9009\u62e9\u9636\u6bb5\u7ed3\u679c\u5df2\u901a\u8fc7\u5ba1\u6838\uff0c\u4e0d\u91cd\u65b0\u9009\u5c42\u3002\u4f7f\u7528\u5df2\u4fdd\u5b58\u5e76\u9a8c\u8bc1\u7684\u672a\u8bad\u7ec3\u521d\u59cb\u5316\uff08depth_margin_mix\uff0cmodel.safetensors 71a5930d\u2026\uff0cartifact c9912f82\u2026\uff0c16 \u5c42\uff0c2,003,851,776 \u53c2\u6570\uff1b\u76f8\u5bf9 R \u552f\u4e00\u53d8\u5316\u662f\u5b66\u751f\u7b2c 5 \u5c42\uff080-based\uff09\u7531 Teacher \u7b2c 8 \u5c42\u53d8\u4e3a Teacher \u7b2c 8\u30019 \u5c42\u7684 Alpha \u5408\u5e76\u5757\uff09\uff0c\u4e0d\u5f97\u91cd\u65b0\u9009\u5c42\u3001\u91cd\u65b0\u8ba1\u7b97 Alpha \u7edf\u8ba1\u91cf\u6216\u91cd\u5efa\u521d\u59cb\u5316\uff0c\u4e0d\u80fd\u4ece R \u7684\u8bad\u7ec3\u540e final \u5f00\u59cb\u8bad\u7ec3\u3002\u8bad\u7ec3\u79cd\u5b50 20260726\uff0c\u5b8c\u6574 9,701 \u6b65\uff1bTeacher\u3001\u8bad\u7ec3\u6570\u636e\u3001\u6570\u636e\u987a\u5e8f\u3001packing\u3001\u622a\u65ad\u3001\u666e\u901a\u56e0\u679c attention\u3001batch\u3001loss\u3001KD \u914d\u65b9\u3001\u4f18\u5316\u5668\u3001\u5b66\u4e60\u7387\u8c03\u5ea6\u3001\u51bb\u7ed3\u53c2\u6570\u8303\u56f4\u3001\u9a8c\u8bc1\u9891\u7387\u5168\u90e8\u4e0e R 20260726 \u7684\u6b63\u5f0f\u8bad\u7ec3\u5355\u5143\u4e00\u81f4\uff1b\u504f\u597d\u5bf9\u53ea\u7528\u4e8e Stage 1 \u9009\u62e9\uff0c\u4e0d\u8fdb\u5165\u6062\u590d\u8bad\u7ec3\uff0c\u4e0d\u5f15\u5165 margin loss\u3002\u4ece R \u7684\u6b63\u5f0f\u8bad\u7ec3\u8ba1\u5212\u6d3e\u751f\uff0c\u9664\u521d\u59cb\u5316\u6765\u6e90\u3001arm\u3001\u8fd0\u884c\u540d\u3001\u8f93\u51fa\u8def\u5f84\u53ca\u5fc5\u8981\u7684\u8bb0\u5f55\u7ed1\u5b9a\u5916\u4e0d\u5f97\u6709\u534f\u8bae\u53d8\u5316\u3002\u4e00\u5f20 L40S\uff0c\u53ef\u6362\u533a\u57df\uff0c\u4e0d\u6539 A100\u3002\u8bad\u7ec3\u540e\u5b8c\u6574\u6267\u884c eval-set-1 \u4e24\u79cd\u6a21\u5f0f\uff1b\u76f4\u63a5\u590d\u7528 R 20260726 \u7684\u8bad\u7ec3\u4e0e\u8bc4\u6d4b\u7ed3\u679c\u4f5c\u540c\u79cd\u5b50\u5bf9\u7167\uff0c\u6838\u9a8c\u5176 final \u8eab\u4efd\u3001\u8bc4\u6d4b\u534f\u8bae\u548c\u751f\u6210\u6587\u4ef6\u7ed1\u5b9a\uff0c\u4e0d\u91cd\u8bad\u4e0d\u91cd\u6d4b\u3002\u9884\u7b97\uff1a\u9879\u76ee\u7d2f\u8ba1\u4e0a\u9650 $1,310 -> $1,350\uff1b\u5355\u6b21\u4f1a\u8bdd\u786c\u4e0a\u9650 $33.05\uff0c\u5168\u90e8 attempts \u7d2f\u8ba1 $44.62\uff0c\u6536\u5c3e\u9884\u7559 $1.00\uff1b\u4e0d\u5145\u503c\u3002\u4fdd\u7559 v1.1-mix \u672a\u8bad\u7ec3\u521d\u59cb\u5316\u4e0e\u672c\u6b21 final\uff1bR \u7684\u521d\u59cb\u5316\u548c\u4e24\u4e2a final \u4e0d\u5f97\u5220\u9664\u3002\u53ea\u6388\u6743\u4e00\u4e2a\u8bad\u7ec3\u79cd\u5b50\uff0c\u4e0d\u81ea\u52a8\u589e\u52a0\u7b2c\u4e8c\u4e2a\u79cd\u5b50\uff0c\u4e0d\u81ea\u52a8\u66ff\u6362\u6b63\u5f0f\u6df1\u5ea6\u521d\u59cb\u5316\u57fa\u7ebf\u3002",
+   "seed": 20260726,
+   "arm": "depth_margin_mix",
+   "kind": "dms_train_mix",
+   "init": "v1.1-mix's committed untrained init record (mix.record_problems); never R's trained final",
+   "recipe": "SOB1's depth unit of seed 20260726 -- the unit R's seed-20260726 plan derives from -- with only training.changed_fields replaced (depth_merge/plan.py compares every other field); mix_training.plan_problems compares the unit with R's own, field by field",
+   "preference_pairs": "the DMS preference pairs were read by the Stage-1 selection only; nothing of them enters the training data or the loss",
+   "no_rule": "descriptive: no winner, promotion threshold, second seed or baseline replacement"
+  }
+ },
+ "arms": {
+  "depth_margin_mix": {
+   "label": "v1.1-mix: R's 16 kept teacher blocks with student layer 5 (0-based) the Alpha merge of teacher blocks 8 and 9 (1-based) in place of block 8 alone; chosen per deletion run of R by R's response preference margin J (mix_design.json)",
+   "geometry": {
+    "num_hidden_layers": 16
+   },
+   "num_parameters": 2003851776,
+   "execution": "each layer once",
+   "seeds": [
+    20260726
+   ],
+   "checkpoint_bytes": {
+    "init_bf16": 4007703552,
+    "final_fp32": 8015407104,
+    "save_point": 20934572032,
+    "rule": "derived: 2P / 4P / 4P + 8T (module docstring)"
+   },
+   "init": {
+    "init_record": "logs/stages/stage-1/depth_margin_selection/inits/depth_margin_mix/init_record.json",
+    "model_safetensors_sha256": "71a5930d2c5187f311c1bc83768406c8a5eed26f40132983ff2db3b03664db35",
+    "artifact_digest": "c9912f82c16b27b5e27a2562fa3413a2beed057643be4c6edb8606708fc0c7dd",
+    "num_parameters": 2003851776,
+    "slots": [
+     0,
+     2,
+     3,
+     5,
+     6,
+     7,
+     9,
+     10,
+     11,
+     14,
+     15,
+     17,
+     19,
+     22,
+     24,
+     33
+    ],
+    "mix_design": {
+     "path": "configs/stages/stage-1/depth_margin_selection/mix_design.json",
+     "sha256": "c77c078858049a413385650acfe2d0642f167ba87134aa8429d0ebac29a03eb6"
+    },
+    "selection_run": "dms_mix_select_20261208_204404",
+    "rule": "reused as selected and verified (mix.record_problems): never re-selected, its Alpha statistics never recomputed, never rebuilt; never R's trained final"
+   }
+  }
+ },
+ "storage": {
+  "relay_prefix_root": "durable/stage1_depth_margin_selection",
+  "pod_root": "/workspace/depth_margin_selection",
+  "local_store": "~/aad-artifacts/stage1_depth_margin_selection",
+  "phase_2_finals": {
+   "placement": {
+    "depth_margin_mix": "relay"
+   },
+   "_placement": "maintainer 2026-12-09: v1.1-mix's untrained init and this final are kept on the relay for later analysis; R's init and both finals are baseline anchors, never deleted"
+  },
+  "relay_rotation": "keep",
+  "relay_margin_gib": 1.0,
+  "closeout_archive_bytes_bound": 134217728
+ },
+ "analysis": {
+  "module": "depth_margin_selection/mix_training.py",
+  "comparison": [
+   "depth_margin_mix-s20260726",
+   "depth_margin_real-s20260726"
+  ],
+  "statistic": "the static fluid formal core (570 items, 558 independence groups), both modes: the paired per-item difference with its percentile 95% group-bootstrap interval (single_operator_budget.analysis._paired), as every one-seed comparison of this experiment",
+  "beside": "J(R) and J(v1.1-mix) on the selection's calibration pairs; the final validation CE / KD and the training curves; each mode's capability units, terminations and context-limit hits; every item's change (R correct / v1.1-mix wrong and the reverse)",
+  "multiplicity": "no correction; every interval is descriptive",
+  "no_rule": "no test, winner, promotion threshold, second seed or baseline replacement; the selection's metric stays frozen whatever training shows"
+ },
+ "authorizes": "nothing: the dms_train_mix grant funds the one session",
+ "comparator": {
+  "baseline_id": "stage1.depth.real_margin_v1",
+  "arm": "depth_margin_real",
+  "seed": 20260726,
+  "final_sha256": "e8b05426a82b8dd555de95fc29d3459e22b84e85340c5165d02b1673d179933c",
+  "kept_on": "dev_box",
+  "finals_record": {
+   "path": "logs/stages/stage-1/depth_margin_selection/storage/finals_depth_margin_real.json",
+   "sha256": "1a683a6ec190f77b2509294b194c1111df244db8fd26326cf17688eee1d40cb3"
+  },
+  "training_plan": {
+   "path": "logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_real.json",
+   "sha256": "716f05ad8d58e0ded1cbee8bc2fbd94a0d010b35f0b07da1dbc44e3f7454fbec"
+  },
+  "training_run": "dms_train_20261204_214016",
+  "evidence_dir": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_214016/evidence/depth_margin_real-s20260726",
+  "secured_evaluation": "~/aad-artifacts/stage1_depth_margin_selection/dms_train_20261204_214016/store/out",
+  "unit": "depth_margin_real-s20260726",
+  "reuse": "R's seed-20260726 training and evaluation, never retrained or re-evaluated: its final, recipe, protocol and generation files are verified (mix_training.control_check) and read as they are"
+ }
+}

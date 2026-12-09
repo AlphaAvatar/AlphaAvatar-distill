@@ -156,8 +156,11 @@ INVENTORY_RULES = (
      "seed-20260801 final c3e85848..., its only copy: the depth baseline's seed-matched comparator at 20260801 "
      "(maintainer 2026-12-08)"),
     ("durable/stage1_depth_margin_selection/depth_margin_mix/init", "KEEP", "v1.1-mix's selected untrained 16-layer "
-     "init (c9912f82... / 71a5930d...; R with teacher blocks 8-9 merged by Alpha at block 8): the input of the "
-     "single-seed recovery the maintainer decides after reviewing the selection (dms_mix_select_20261208_204404)"),
+     "init (c9912f82... / 71a5930d...; R with teacher blocks 8-9 merged by Alpha at block 8; "
+     "dms_mix_select_20261208_204404): the input of its single-seed recovery (dms_train_mix), kept for later analysis "
+     "(maintainer 2026-12-09)"),
+    ("durable/stage1_depth_margin_selection/depth_margin_mix/depth_margin_mix-s20260726/final", "KEEP", "v1.1-mix's "
+     "seed-20260726 final (dms_train_mix), its only copy: kept for later analysis (maintainer 2026-12-09)"),
     ("durable/stage1_depth_margin_selection/depth_margin_grad/init", "RETIRED", "the pure-gradient arm's 16-layer init "
      "0e9f2b51... (dms_select_20261203_183219): deleted 2026-12-07 for the real-margin second seed's training peak "
      "(maintainer; tombstone relay_20261207_dms_depth_margin_grad_init); its init record stays"),

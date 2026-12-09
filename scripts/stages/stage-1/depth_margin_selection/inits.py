@@ -157,6 +157,9 @@ def record_problems(arm: str, rec: dict) -> list[str]:
     """Why ``rec`` may not be trained from (empty when it may): complete, this arm's, the design's number of kept
     teacher blocks, its weights the selected row, the design's root teacher, durable on the relay with a verified
     handoff."""
+    from stages.depth_margin_selection import mix as MX
+    if arm == MX.ARM:                       #: v1.1-mix's selected init (its own record: `mix.record_problems`)
+        return MX.record_problems(rec)
     d = design()
     bad = []
     if rec.get("schema") != SCHEMA:

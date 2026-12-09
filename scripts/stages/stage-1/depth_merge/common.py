@@ -33,6 +33,10 @@ DRS_LOGS = REPO / "logs/stages/stage-1/depth_residual_selection"
 #: its own selected initialization; its training design is generated (`depth_end_residual_selection.training_design`)
 DERS_DESIGN = REPO / "configs/stages/stage-1/depth_end_residual_selection/training_design.json"
 DERS_LOGS = REPO / "logs/stages/stage-1/depth_end_residual_selection"
+#: v1.1-mix (depth_margin_selection, maintainer 2026-12-09): one arm trained by this chain exactly as R's seed-20260726
+#: unit, from v1.1-mix's selected untrained init; its training design is generated
+#: (`depth_margin_selection.training_design` write-mix) from R's, with only the arm, the seed's decision and storage
+DMS_MIX_DESIGN = REPO / "configs/stages/stage-1/depth_margin_selection/training_design_mix.json"
 
 #: arm -> (variant, its design, its logs)
 ARMS = {"depth_merge": ("DMR1-M", DESIGN, LOGS),
@@ -44,6 +48,7 @@ ARMS = {"depth_merge": ("DMR1-M", DESIGN, LOGS),
         "depth_loop_hidden": ("DMR1-RH", RECURRENCE_DESIGN, RECURRENCE_LOGS),
         "depth_margin_grad": ("DMS", DMS_DESIGN, DMS_LOGS),
         "depth_margin_real": ("DMS", DMS_DESIGN, DMS_LOGS),
+        "depth_margin_mix": ("DMS", DMS_MIX_DESIGN, DMS_LOGS),
         "depth_residual": ("DRS", DRS_DESIGN, DRS_LOGS),
         "depth_end_residual": ("DERS", DERS_DESIGN, DERS_LOGS)}
 #: training designs registered for an arm BESIDE its own (``ARMS``): a later decision's session of that arm on the same
