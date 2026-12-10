@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-10 (UTC). v1.1-mix's single-seed recovery COMPLETE and closed (`dms_train_mix_20261209_093937`, $16.0372): no improvement over R at seed 20260726 (thinking -1.40 pp [-4.56, +1.78], non-thinking 0.00); WAITING FOR REVIEW; NOTHING RUNNING, NOTHING BILLING. R (`depth_margin_real`) remains the STAGE 1 DEPTH INITIALIZATION BASELINE (`configs/stages/stage-1/depth_initialization_baseline.json`; AGENTS.md 4.3).
+**Updated:** 2026-12-10 (UTC). v1.1-mix CLOSED OUT: selection, single-seed recovery and the margin-retention diagnostic COMPLETE (`dms_margin_diag_20261210_182726`, $0.3351); R (`depth_margin_real`) stays the STAGE 1 DEPTH INITIALIZATION BASELINE (`configs/stages/stage-1/depth_initialization_baseline.json`; AGENTS.md 4.3); Stage 1 depth research stays OPEN, V3 awaits the maintainer's design discussion. NOTHING RUNNING, NOTHING BILLING.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,19 +9,20 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**V1.1-MIX RECOVERY (STAGE 1, `depth_margin_selection`, kind `dms_train_mix`): COMPLETE 2026-12-10 -- WAITING FOR REVIEW; NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
-- Report `docs/stages/stage-1/depth_margin_selection/V1_1_MIX.md` sections 4-6 (answer at the top); results `logs/stages/stage-1/depth_margin_selection/results/mix_training_comparison.json` (descriptive; R's seed-20260726 unit reused as the verified control); decision `logs/stages/stage-1/depth_margin_selection/budget/decisions.md` 2026-12-10.
-- Static fluid core (570), thinking / non-thinking: R 120 / 97, v1.1-mix 112 / 97; v1.1-mix - R -1.40 [-4.56, +1.78] / 0.00 [-2.82, +2.83]; changed items 46 vs 38 / 33 vs 33. Final validation CE / KD 0.5866 / 0.4482 (R 0.5816 / 0.4445; step 0 +0.54). Selection-set J 0.094274 -> 0.108245 did not carry over.
-- Session `dms_train_mix_20261209_093937` one attempt (US-MO-1, 866 min, $16.0372); grant CLOSED 2026-12-10T00:12:19Z (remainder void); committed $1,310.0715 of $1,350 at 00:12Z ($39.9285 left), balance $50.07.
-- Weights: v1.1-mix init `c9912f82…` and final `e43e1229…` on the relay (KEEP per the brief); R's init and both finals untouched; all save points removed. Relay 40.86 GiB used, 46.66 GiB headroom.
-- Owed to the maintainer: baseline update (not automatic; this result does not support replacing R), a second seed (not authorized), v1.1-mix weights' retention.
+**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE; V1.1-MIX CLOSED OUT 2026-12-10; V3 PENDING DISCUSSION. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+- Maintainer 2026-12-11 (`logs/stages/stage-1/depth_margin_selection/budget/decisions.md`): v1.1-mix's formal results accepted; R stays `stage1.depth.real_margin_v1`; no second v1.1-mix seed; v1.1-mix has no evidence to replace R.
+- V3 -- auxiliary losses on top of the earlier recurrent-computation mechanism -- is TO BE DISCUSSED: its structure, auxiliary-loss targets, training, controls, budget and evaluation protocol are NOT approved; nothing of it is designed, frozen, implemented or run. Fact for that discussion: the recurrence designs (`configs/stages/stage-1/depth_recurrence/`) name D's init `76c8ca19…`, whose weights were retired 2026-12-08; R's init is the baseline.
+- Margin-retention diagnostic COMPLETE (`dms_margin_diag_20261210_182726`, EU-NL-1, 18.22 min, $0.3351; report `docs/stages/stage-1/depth_margin_selection/V1_1_MIX.md` section 6; result `logs/stages/stage-1/depth_margin_selection/results/margin_diagnostic.json`): both inits reproduce their selection J/P/Q bit for bit; recovered J R s20260726 0.068676, R s20260801 0.071817, v1.1-mix 0.071341 (teacher 0.117365); the init increment +0.013971 shrank to +0.002665, below R's seed-to-seed +0.003141; A_pref 91.45 / 91.47 / 89.90%. The teardown gate held the pod on a report-path gap (deleted by hand, repaired; `logs/experiences/stage-1/records/a-gate-on-a-file-is-tested-on-its-writer-s-output.md`).
+- v1.1-mix recovery COMPLETE (`dms_train_mix_20261209_093937`, $16.0372; V1_1_MIX.md section 4): static fluid core thinking R 120 / v1.1-mix 112 (-1.40 [-4.56, +1.78]), non-thinking 97 / 97.
+- Grants `dms_mix_select`, `dms_train_mix`, `dms_margin_diag` CLOSED (remainders void). Ledger 2026-12-10T18:50:37Z: committed $1,310.3428, $39.6572 under the $1,350 cap, balance $49.7525.
+- Weights: v1.1-mix's init `71a5930d…` and final `e43e1229…` RETIRED 2026-12-10 (AGENTS.md 2.5, maintainer closeout decision; tombstones `relay_20261210_dms_depth_margin_mix_*`; `logs/maintenance/decisions.md` 2026-12-10); the diagnostic's transfer copy of R's seed-20260726 final removed. R's init `a16c81ad…` (relay) and finals `e8b05426…` (dev box) / `c3e85848…` (relay) untouched. Relay 29.73 GiB used, 57.80 GiB headroom (18:55Z).
 
 **V1.1-MIX SELECTION (kind `dms_mix_select`): COMPLETE 2026-12-08, reviewed and accepted by the maintainer 2026-12-09.**
 - Report `docs/stages/stage-1/depth_margin_selection/V1_1_MIX.md` (section 0); result `logs/stages/stage-1/depth_margin_selection/results/mix_selection.json`; design `configs/stages/stage-1/depth_margin_selection/mix_design.json` (consistency gates registered before formal scoring).
 - Only segment 2 merged (Alpha of teacher blocks 8-9 at 8's place); the other nine Keep, the 26-33 run included: 16 layers, parameters as R. J(R) 0.094274 -> 0.108245 (+0.013971) on the selection's calibration pairs only (not eval-set-1, not after recovery).
 - Gates: J(R) bit for bit twice; bypass vs standalone and vs DMS's recorded J(R) |dJ| = 0.0; final standalone vs selection |dJ| = 0.0.
 - New init `c9912f82…` (model.safetensors `71a5930d…`) on the relay, verified and handed off; record `logs/stages/stage-1/depth_margin_selection/inits/depth_margin_mix/init_record.json`; relay 33.33 GiB used, 54.19 GiB headroom.
-- `dms_mix_select` CLOSED: $1.9797 over two attempts (attempt 1 stopped at its base gate, $0.1635, repaired); committed $1,294.1080, $15.8920 under the $1,310 cap (22:34Z), balance $66.11. Recovery training was authorized 2026-12-09 (cap raised to $1,350) and is COMPLETE (above).
+- `dms_mix_select` CLOSED: $1.9797 over two attempts (attempt 1 stopped at its base gate, $0.1635, repaired); committed $1,294.1080, $15.8920 under the $1,310 cap (22:34Z), balance $66.11. Recovery training was authorized 2026-12-09 (cap raised to $1,350) and is COMPLETE; the init's weights were retired 2026-12-10 (above).
 
 **STAGE 1 DEPTH INITIALIZATION BASELINE: R (maintainer decision 2026-12-08). NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
 - Cite `configs/stages/stage-1/depth_initialization_baseline.json` (`stage1.depth.real_margin_v1`) through `stages.depth_margin_selection.baseline` (`resolve`, `initialization`, `comparator(seed)`); AGENTS.md 4.3; decision `logs/stages/stage-1/depth_margin_selection/budget/decisions.md` 2026-12-08. The forward baseline (`configs/shared/baselines/selection.json`, v3) is unchanged.
@@ -4886,7 +4887,7 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap | `$1258.4944` spent of `$1350.0000`, leaving `$91.5056` |
+| project cap | `$1258.8295` spent of `$1350.0000`, leaving `$91.1705` |
 
 **Full-ceiling sessions the FORMAL allowance funds: 3.** 4 ceilings cost `$120.0000` and the formal allowance has `$98.8304`. Dividing the PACKAGE balance instead gives 3, which is the error: the engineering allowance cannot pay for a formal probe.
 

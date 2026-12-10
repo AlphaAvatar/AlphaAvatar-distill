@@ -1,0 +1,42 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.margin_diagnostic/v1:report",
+ "run_id": "dms_margin_diag_20261210_182726",
+ "started_utc": "2026-12-10T18:35:16Z",
+ "design_sha256": "3bba434ae5790afbcbb38dc330a0d48e8b4374fac653fa5d175dc75b753d6b15",
+ "deadline_utc": 1796936009.0,
+ "models": {
+  "R_init": {
+   "status": "MEASURED",
+   "J": 0.09427410996121227,
+   "seconds": 36.5,
+   "fetch_seconds": 10.6
+  },
+  "mix_init": {
+   "status": "MEASURED",
+   "J": 0.10824472996808909,
+   "seconds": 35.9,
+   "fetch_seconds": 11.0
+  },
+  "R_s20260726": {
+   "status": "MEASURED",
+   "J": 0.06867627879151261,
+   "seconds": 35.9,
+   "fetch_seconds": 26.5
+  },
+  "R_s20260801": {
+   "status": "MEASURED",
+   "J": 0.07181682727536881,
+   "seconds": 35.9,
+   "fetch_seconds": 29.8
+  },
+  "mix_s20260726": {
+   "status": "MEASURED",
+   "J": 0.07134092242815177,
+   "seconds": 36.0,
+   "fetch_seconds": 22.3
+  }
+ },
+ "status": "COMPLETE",
+ "problems": {},
+ "finished_utc": "2026-12-10T18:44:22Z"
+}

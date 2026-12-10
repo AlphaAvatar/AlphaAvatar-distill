@@ -207,6 +207,15 @@ def measure(m: dict, adapter, specs, coef, items, w, d: Path, device: str, sel: 
 
 # ---- the run --------------------------------------------------------------------------------------------------------
 
+def write_report(out: Path, rec: dict) -> None:
+    """The driver's report, at ``margin_diag/report.json`` (what `margin_diag.completion_problems` reads) and at the
+    session level ``report.json``: the runner's teardown gate (`reasoning_inheritance.launch.products_secured`) holds
+    the pod unless ``store/out/report.json`` exists. Attempt 1 (dms_margin_diag_20261210_182726) wrote only the
+    first; the gate held a pod whose evidence was all secured."""
+    write_json(MD.records_dir(out).parent / "report.json", rec)
+    write_json(Path(out) / "report.json", rec)
+
+
 def restore(src: Path, out: Path) -> list[str]:
     """An earlier attempt's secured model records into ``out`` (never over a file)."""
     src = Path(src)
@@ -288,7 +297,7 @@ def run(out: Path, work: Path, device: str, status: Status, run_id: str, deadlin
     except Stop as e:
         rec.update(status=e.status, stop={"why": e.why, "evidence": e.evidence, "utc": utc()}, finished_utc=utc())
         write_json(MD.records_dir(out) / "stop.json", rec["stop"])
-        write_json(MD.records_dir(out).parent / "report.json", rec)
+        write_report(out, rec)
         status.mark(f"STOP_{e.status}")
         return rec
     bad = {m["key"]: MD.model_problems(json.loads((MD.records_dir(out) / f"{m['key']}.json").read_text()), m, cons,
@@ -296,7 +305,7 @@ def run(out: Path, work: Path, device: str, status: Status, run_id: str, deadlin
     rec["status"] = "COMPLETE" if not any(bad.values()) else "INCOMPLETE"
     rec["problems"] = {k: v for k, v in bad.items() if v}
     rec["finished_utc"] = utc()
-    write_json(MD.records_dir(out).parent / "report.json", rec)
+    write_report(out, rec)
     status.mark(f"DIAGNOSTIC_{rec['status']}")
     return rec
 

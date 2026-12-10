@@ -1,6 +1,6 @@
 {
   "schema": "aadistill.checkpoint_registry/v2",
-  "created_utc": "2026-12-10T00:14:12+00:00",
+  "created_utc": "2026-12-10T18:56:38+00:00",
   "command": "scripts/maintenance/consolidation/build_checkpoint_registry.py --hash --relay --out logs/maintenance/inventories/checkpoint_registry.json",
   "hashed": true,
   "scope": "every checkpoint and weight artifact in the three storage areas: local artifacts/, the relay, and anything git tracks",
@@ -1488,7 +1488,7 @@
     "total_bytes": 17698277177,
     "total_human": "16.483 GiB",
     "artifacts_tree_bytes": 19016151415,
-    "external_store_tree_bytes": 23546957476,
+    "external_store_tree_bytes": 23547969869,
     "by_store": {
       "external_store": {
         "units": 120,
@@ -1513,17 +1513,17 @@
   "relay": {
     "repo": "AlphaAvatar/aadistill-artifacts",
     "queried": true,
-    "queried_utc": "2026-12-10T00:12:52+00:00",
-    "n_files": 1379,
-    "total_bytes": 44727107532,
+    "queried_utc": "2026-12-10T18:55:29+00:00",
+    "n_files": 1378,
+    "total_bytes": 32771206117,
     "by_prefix": {
       "durable": {
-        "files": 91,
-        "bytes": 24652057093
+        "files": 89,
+        "bytes": 12628906765
       },
       "transfer": {
-        "files": 345,
-        "bytes": 9461326357
+        "files": 346,
+        "bytes": 9528575196
       },
       "permanent_controls": {
         "files": 18,
@@ -1615,7 +1615,7 @@
       },
       ".gitattributes": {
         "files": 1,
-        "bytes": 63873
+        "bytes": 63947
       },
       "c1_preserved_probes": {
         "files": 18,
@@ -1630,7 +1630,7 @@
     "files": [
       {
         "path": ".gitattributes",
-        "size_bytes": 63873,
+        "size_bytes": 63947,
         "sha256": null
       },
       {
@@ -1859,11 +1859,6 @@
         "sha256": null
       },
       {
-        "path": "durable/stage1_depth_margin_selection/depth_margin_mix/depth_margin_mix-s20260726/final/e43e12296957c58c/model.safetensors",
-        "size_bytes": 8015427400,
-        "sha256": "e43e12296957c58c6431d1ef05e53b7e65a971bd4d3718912ad6b18e34dc077a"
-      },
-      {
         "path": "durable/stage1_depth_margin_selection/depth_margin_mix/depth_margin_mix-s20260726/final/e43e12296957c58c/record.json",
         "size_bytes": 1055,
         "sha256": null
@@ -1877,11 +1872,6 @@
         "path": "durable/stage1_depth_margin_selection/depth_margin_mix/init/c9912f82c16b27b5/init/config.json",
         "size_bytes": 1148,
         "sha256": null
-      },
-      {
-        "path": "durable/stage1_depth_margin_selection/depth_margin_mix/init/c9912f82c16b27b5/init/model.safetensors",
-        "size_bytes": 4007722928,
-        "sha256": "71a5930d2c5187f311c1bc83768406c8a5eed26f40132983ff2db3b03664db35"
       },
       {
         "path": "durable/stage1_depth_margin_selection/depth_margin_mix/init/c9912f82c16b27b5/record.json",
@@ -6122,6 +6112,11 @@
         "path": "transfer/aad_autoinit_8194e736.bundle",
         "size_bytes": 67455972,
         "sha256": "7d34f85bd47aeebb296ff32c337e830a137d5bc6ed9d2f82cd717d494f3eede3"
+      },
+      {
+        "path": "transfer/aad_autoinit_99a0177f.bundle",
+        "size_bytes": 67248839,
+        "sha256": "e4c50e137678be7d9d636e35d5769acfe82e835832bf63770ddf95464fb407a4"
       },
       {
         "path": "transfer/aad_autoinit_e17111d9.bundle",
@@ -12848,6 +12843,7 @@
       "referenced_by": [
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "configs/stages/stage-1/depth_initialization_baseline.json",
+        "configs/stages/stage-1/depth_margin_selection/margin_diag_design.json",
         "configs/stages/stage-1/depth_margin_selection/training_design_mix.json",
         "configs/stages/stage-1/depth_margin_selection/training_design_s20260801.json",
         "docs/stages/stage-1/depth_margin_selection/REPORT.md",
@@ -12856,12 +12852,11 @@
         "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/maintenance/storage/checkpoint_cleanup_20261208.json",
         "logs/stages/stage-1/depth_end_residual_selection/results/comparisons_seed20260726.json",
-        "logs/stages/stage-1/depth_margin_selection/results/comparisons_two_seeds.json",
-        "logs/stages/stage-1/depth_margin_selection/results/item_diagnostic_thinking.json"
+        "logs/stages/stage-1/depth_margin_selection/results/comparisons_two_seeds.json"
       ],
       "relay_path": null,
       "relay_verified": false,
-      "relay_same_size_unverified": "durable/stage1_depth_margin_selection/depth_margin_mix/depth_margin_mix-s20260726/final/e43e12296957c58c/model.safetensors",
+      "relay_same_size_unverified": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/model.safetensors",
       "relay_mirror_verification": null,
       "canonical_location": "local only (no second copy)",
       "reconstructable": true,
@@ -15744,18 +15739,18 @@
       "weights_sha256": "eaf6ee5ef530dd5927921f9287f3f74445c63d82784a0ad770eb2068f8c1e8cb",
       "config_sha256": null,
       "referenced_by": [
+        "configs/stages/stage-1/depth_margin_selection/margin_diag_design.json",
         "configs/stages/stage-1/depth_margin_selection/training_design_mix.json",
         "docs/stages/stage-1/depth_margin_selection/V1_1_MIX.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_margin_selection/README.md",
         "logs/stages/stage-1/depth_margin_selection/budget/README.md",
         "logs/stages/stage-1/depth_margin_selection/budget/approvals/dms_mix_select_grant.json",
         "logs/stages/stage-1/depth_margin_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_margin_selection/results/mix_selection.json",
-        "logs/stages/stage-1/depth_margin_selection/results/mix_training_preflight.json",
-        "logs/stages/stage-1/depth_margin_selection/runs/dms_mix_select_20261208_204404/closeout/diagnosis.md",
-        "logs/stages/stage-1/depth_margin_selection/runs/dms_mix_select_20261208_204404/closeout/outcome.json",
-        "logs/stages/stage-1/depth_margin_selection/runs/dms_mix_select_20261208_204404/closeout/session_completion.json"
+        "logs/stages/stage-1/depth_margin_selection/results/mix_training_preflight.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -15788,18 +15783,18 @@
       "weights_sha256": "eaf6ee5ef530dd5927921f9287f3f74445c63d82784a0ad770eb2068f8c1e8cb",
       "config_sha256": null,
       "referenced_by": [
+        "configs/stages/stage-1/depth_margin_selection/margin_diag_design.json",
         "configs/stages/stage-1/depth_margin_selection/training_design_mix.json",
         "docs/stages/stage-1/depth_margin_selection/V1_1_MIX.md",
         "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-1/depth_margin_selection/README.md",
         "logs/stages/stage-1/depth_margin_selection/budget/README.md",
         "logs/stages/stage-1/depth_margin_selection/budget/approvals/dms_mix_select_grant.json",
         "logs/stages/stage-1/depth_margin_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_margin_selection/results/mix_selection.json",
-        "logs/stages/stage-1/depth_margin_selection/results/mix_training_preflight.json",
-        "logs/stages/stage-1/depth_margin_selection/runs/dms_mix_select_20261208_204404/closeout/diagnosis.md",
-        "logs/stages/stage-1/depth_margin_selection/runs/dms_mix_select_20261208_204404/closeout/outcome.json",
-        "logs/stages/stage-1/depth_margin_selection/runs/dms_mix_select_20261208_204404/closeout/session_completion.json"
+        "logs/stages/stage-1/depth_margin_selection/results/mix_training_preflight.json"
       ],
       "relay_path": null,
       "relay_verified": false,

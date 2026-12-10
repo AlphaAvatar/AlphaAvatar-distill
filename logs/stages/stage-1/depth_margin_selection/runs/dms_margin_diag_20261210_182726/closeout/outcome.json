@@ -1,0 +1,77 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.authorization_outcome/v1",
+ "run_id": "dms_margin_diag_20261210_182726",
+ "study": "DMS",
+ "recorded_utc": "2026-12-10T18:47:35+00:00",
+ "status": "COMPLETE",
+ "validation_passed": null,
+ "validation": "not applicable: this kind defines no verdict (Launch.verdict is None); completion is status, from the secured products or the verified evidence",
+ "products_secured": {
+  "ok": false,
+  "why": "not all finished work is secured (driver done: True, pending: 0, final listing: verified)"
+ },
+ "terminal": "ALL_DONE",
+ "runner_terminal": "ALL_DONE",
+ "provider_resource_created": true,
+ "evidence": null,
+ "verdict_rederived": null,
+ "money": {
+  "all_in_usd": 0.3351,
+  "gpu_usd": 0.3309,
+  "disk_usd": 0.0042,
+  "elapsed_minutes": 18.22,
+  "price_per_hour": 1.09,
+  "authorized_usd": 3.0,
+  "_basis": "the runner held the pod at its teardown gate and recorded no teardown cost; billed from the provider's createdAt (runtime/session.json :: start, 2026-12-10T18:28:53.066Z) to the first watchdog poll that found the pod gone (watchdog_p77wu6kko8n0rt.jsonl, 2026-12-10T18:47:06Z, the upper end of the deletion window) at the pod's actual $1.09/h, plus 100 GB container disk at $0.1/GB-month; the provider's billing rows settle it"
+ },
+ "provider_confirms_gone": true,
+ "provider_reconciliation_after": {
+  "checked": true,
+  "known": true,
+  "pods": [],
+  "network_volumes": [],
+  "error": null,
+  "accounted": [],
+  "unaccounted": [],
+  "ok": true,
+  "why": "the provider account holds only the 0 resource(s) the records account for"
+ },
+ "kind": "dms_margin_diag",
+ "scientific_use": true,
+ "authorizes": "nothing",
+ "study_completion": {
+  "status": "COMPLETE",
+  "unfinished": [],
+  "record": "logs/stages/stage-1/depth_margin_selection/runs/dms_margin_diag_20261210_182726/closeout/session_completion.json"
+ },
+ "manual_teardown": {
+  "pod_id": "p77wu6kko8n0rt",
+  "why": "the runner's teardown gate held the pod (required_products_secured false): reasoning_inheritance.launch.products_secured requires store/out/report.json, and the new driver wrote its report only at out/margin_diag/report.json. Every other check passed (driver done ALL_DONE, 0 files pending, the final listing verified); the watchdog owned the pod to its 145-minute hard bound",
+  "evidence_checked_before_delete": [
+   "margin_diag.completion_problems(store/out) == {} on the dev box: five model records valid (two bit-equal readings each, the inits within the reproduction bound, every loaded tensor its file's), report COMPLETE",
+   "store/pulled.json: all seven files pulled, sizes equal to the pod's listing",
+   "the gate's own final-listing hash check: verified"
+  ],
+  "deleted_by": "runpodctl 3.0.1 `pod delete p77wu6kko8n0rt` (operator), answer {\"deleted\": true, \"id\": \"p77wu6kko8n0rt\"}",
+  "deletion_window_utc": [
+   "2026-12-10T18:46:05Z",
+   "2026-12-10T18:47:06Z"
+  ],
+  "delete_command_utc": "2026-12-10T18:46:07Z",
+  "confirmations": [
+   "`runpodctl pod list` returned [] right after the delete",
+   "the watchdog's poll at 2026-12-10T18:47:06Z read pod_exists false / TERMINATED and ended (reason pod_gone)",
+   "the closeout's provider reconciliation (provider_reconciliation_after: ok, no pods, no volumes)"
+  ],
+  "repair": "margin_diag_driver.write_report writes the session-level report too (test_margin_diag: test_the_teardown_gate_reads_the_report_this_driver_writes; the deadline test reads out/report.json)",
+  "recorded_utc": "2026-12-10T18:49:18Z"
+ },
+ "status_at_closeout": {
+  "status": "INCOMPLETE",
+  "why": "derived from the teardown gate's products_secured false, whose only failing input was the report path (above); corrected in place"
+ },
+ "products_secured_rederived": {
+  "ok": true,
+  "how": "the dev box's secured copy re-checked (manual_teardown :: evidence_checked_before_delete); the gate's refusal was the report path alone"
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "dms_margin_diag_20261210_182726",
+ "kind": "dms_margin_diag",
+ "arm": null,
+ "scr": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/dms_margin_diag_20261210_182726",
+ "build_arm": "depth_margin_diagnostic",
+ "report": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/dms_margin_diag_20261210_182726/store/out/report.json",
+ "status": "COMPLETE",
+ "unfinished": {},
+ "checked_utc": "2026-12-10T18:47:35Z"
+}

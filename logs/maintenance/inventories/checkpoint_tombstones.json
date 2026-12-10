@@ -48,10 +48,10 @@
  "note": "A tombstone is the precondition for deletion. Every entry carries the hash, the reason, whether reconstruction is possible, the recipe and its cost, and where the frozen results live. A scientific conclusion must never depend on a file still happening to exist at some path.",
  "totals": {
   "_owner": "the active-tombstone accounting. Derive counts and bytes from here, not by summing the list and hoping the caller remembered to skip withdrawals.",
-  "tombstones_total": 193,
-  "active": 190,
-  "active_retired_bytes": 898387445764,
-  "active_retired_human": "836.689 GiB",
+  "tombstones_total": 195,
+  "active": 192,
+  "active_retired_bytes": 910410596092,
+  "active_retired_human": "847.886 GiB",
   "withdrawn": 3,
   "withdrawn_ids": [
    "devbox_20261201_sob1_depth_only_init_copy",
@@ -13834,6 +13834,146 @@
    "tombstone_written_utc": "2026-12-08T08:55:35+00:00",
    "deletion": {
     "status": "DELETED"
+   }
+  },
+  {
+   "canonical_id": "relay_20261210_dms_depth_margin_mix_init",
+   "historical_paths": [
+    "durable/stage1_depth_margin_selection/depth_margin_mix/init/c9912f82c16b27b5/init/model.safetensors"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_depth_margin_selection/depth_margin_mix/init/c9912f82c16b27b5/init/model.safetensors",
+   "retention_tier": "TIER_4_DISPOSABLE",
+   "experiment": "depth_margin_selection",
+   "seed": null,
+   "scientific_role": "v1.1-mix (depth_margin_mix): the untrained 16-layer init 71a5930d... (bf16, artifact c9912f82...): R's init with student layer 5 (0-based) = Alpha(teacher blocks 8, 9)",
+   "weights_sha256": "71a5930d2c5187f311c1bc83768406c8a5eed26f40132983ff2db3b03664db35",
+   "config_sha256": null,
+   "architecture": null,
+   "size_bytes": 4007722928,
+   "size_human": "3.73 GiB",
+   "n_files": 1,
+   "members": [
+    {
+     "path": "durable/stage1_depth_margin_selection/depth_margin_mix/init/c9912f82c16b27b5/init/model.safetensors",
+     "size_bytes": 4007722928,
+     "sha256": "71a5930d2c5187f311c1bc83768406c8a5eed26f40132983ff2db3b03664db35"
+    }
+   ],
+   "references_at_deletion": [
+    "README.md",
+    "configs/index.json",
+    "configs/shared/baselines/initialization_forward_baseline_v1.json",
+    "configs/shared/baselines/initialization_forward_baseline_v2.json",
+    "configs/shared/baselines/initialization_forward_baseline_v3.json",
+    "configs/shared/baselines/selection.json",
+    "configs/shared/initialization/stream_weighting.json",
+    "configs/shared/pod/device_canary_artifacts.json",
+    "configs/shared/pod/micro_preflight/authorization.json",
+    "configs/shared/pod/preflight/harness.json",
+    "configs/shared/pod/preflight/preflight_artifacts.json",
+    "configs/shared/pod/preflight/preflight_artifacts_failed.json",
+    "configs/shared/validation/cuda_engineering.json",
+    "configs/shared/validation/cuda_engineering_deployment.json",
+    "configs/stages/stage-0/calibration_volume/battery_session.json",
+    "configs/stages/stage-0/calibration_volume/mixed_design.json"
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "reason_physical_weights_deleted": "v1.1-mix COMPLETE: selected (dms_mix_select_20261208_204404), one recovery seed trained (dms_train_mix_20261209_093937), both eval-set-1 modes evaluated and compared with R (results/mix_training_comparison.json, re-derived exactly from the secured evidence on 2026-12-10), its margins measured (dms_margin_diag_20261210_182726, results/margin_diagnostic.json); the maintainer keeps R as the Stage 1 depth baseline and authorizes no second v1.1-mix seed; no plan, grant or design stages these bytes (V3 is not designed; the recurrence designs name D's init); retired on the maintainer's 2026-12-11 closeout decision",
+   "canonical_surviving_evidence": "logs/stages/stage-1/depth_margin_selection/inits/depth_margin_mix/init_record.json",
+   "relay_hash_verified": true,
+   "reconstruction_recipe": "rebuild: the v1.1-mix selection (mix_driver.py, mix_design.json) from R's init a16c81ad... and the root teacher; the merge statistics recomputed",
+   "reconstruction_kind": "rebuild",
+   "byte_identical_reconstruction": "not_verified",
+   "byte_identical_evidence": null,
+   "same_hash_copies": [],
+   "deterministic_reconstruction_possible": false,
+   "expected_reconstruction_cost": "one L40S session like dms_mix_select (about $2)",
+   "frozen_results_location": "logs/stages/stage-1/depth_margin_selection/results/mix_selection.json",
+   "maintainer_decision": "logs/stages/stage-1/depth_margin_selection/budget/decisions.md, 2026-12-11 — Maintainer: v1.1-mix accepted as measured, R stays the baseline; the margin-retention diagnostic granted (dms_margin_diag): 「诊断和收尾完成后，检查 v1.1-mix 的初始化和 final 是否还有明确后续用途。如果确实不再需要其权重，且所有实验结果、逐题生成、诊断和完整 provenance 已经保存并复核，可以按现有 checkpoint 退役流程写墓碑、清理并复核，不保留没有用途的大型重复产物。」「不得删除 R 基线的未训练初始化和两个种子的 final，也不要清理可能被 V3 循环计算研究需要的已保护产物。」",
+   "deleted_utc": "2026-12-10T18:54:14+00:00",
+   "tombstone_written_utc": "2026-12-10T18:53:58+00:00",
+   "deletion": {
+    "status": "DELETED",
+    "relay_commit": "02062176507e0e881352ee2f75d1c56ad77ef429",
+    "method": "CommitOperationDelete of the path, then permanently_delete_lfs_files(rewrite_history=True) on the one LFS object with this oid",
+    "lfs_bytes_before": 43940858175,
+    "lfs_bytes_after": 39933135247,
+    "freed_bytes": 4007722928,
+    "verified": {
+     "oid_left": [],
+     "path_in_head": false
+    }
+   }
+  },
+  {
+   "canonical_id": "relay_20261210_dms_depth_margin_mix_final_s20260726",
+   "historical_paths": [
+    "durable/stage1_depth_margin_selection/depth_margin_mix/depth_margin_mix-s20260726/final/e43e12296957c58c/model.safetensors"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_depth_margin_selection/depth_margin_mix/depth_margin_mix-s20260726/final/e43e12296957c58c/model.safetensors",
+   "retention_tier": "TIER_4_DISPOSABLE",
+   "experiment": "depth_margin_selection",
+   "seed": null,
+   "scientific_role": "v1.1-mix's seed-20260726 recovered final e43e1229... (float32, 9,701 steps; eval-set-1 both modes; margins diagnosed)",
+   "weights_sha256": "e43e12296957c58c6431d1ef05e53b7e65a971bd4d3718912ad6b18e34dc077a",
+   "config_sha256": null,
+   "architecture": null,
+   "size_bytes": 8015427400,
+   "size_human": "7.46 GiB",
+   "n_files": 1,
+   "members": [
+    {
+     "path": "durable/stage1_depth_margin_selection/depth_margin_mix/depth_margin_mix-s20260726/final/e43e12296957c58c/model.safetensors",
+     "size_bytes": 8015427400,
+     "sha256": "e43e12296957c58c6431d1ef05e53b7e65a971bd4d3718912ad6b18e34dc077a"
+    }
+   ],
+   "references_at_deletion": [
+    "configs/stages/stage-1/depth_margin_selection/margin_diag_design.json",
+    "docs/stages/stage-1/depth_margin_selection/V1_1_MIX.md",
+    "logs/maintenance/inventories/checkpoint_registry.json",
+    "logs/stages/stage-1/depth_margin_selection/results/mix_training_comparison.json",
+    "logs/stages/stage-1/depth_margin_selection/runs/dms_margin_diag_20261210_182726/evidence/margin_diag/records/mix_s20260726.json",
+    "logs/stages/stage-1/depth_margin_selection/runs/dms_train_mix_20261209_093937/closeout/session_completion.json",
+    "logs/stages/stage-1/depth_margin_selection/runs/dms_train_mix_20261209_093937/evidence/depth_margin_mix-s20260726/evaluation_non_thinking/completion.json",
+    "logs/stages/stage-1/depth_margin_selection/runs/dms_train_mix_20261209_093937/evidence/depth_margin_mix-s20260726/evaluation_non_thinking/packages.json",
+    "logs/stages/stage-1/depth_margin_selection/runs/dms_train_mix_20261209_093937/evidence/depth_margin_mix-s20260726/evaluation_thinking/completion.json",
+    "logs/stages/stage-1/depth_margin_selection/runs/dms_train_mix_20261209_093937/evidence/depth_margin_mix-s20260726/evaluation_thinking/packages.json",
+    "logs/stages/stage-1/depth_margin_selection/runs/dms_train_mix_20261209_093937/evidence/depth_margin_mix-s20260726/final.json",
+    "logs/stages/stage-1/depth_margin_selection/runs/dms_train_mix_20261209_093937/evidence/report.json",
+    "logs/stages/stage-1/depth_margin_selection/runs/dms_train_mix_20261209_093937/evidence/units.json",
+    "logs/stages/stage-1/depth_margin_selection/storage/finals_depth_margin_mix.json"
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "reason_physical_weights_deleted": "v1.1-mix COMPLETE: selected (dms_mix_select_20261208_204404), one recovery seed trained (dms_train_mix_20261209_093937), both eval-set-1 modes evaluated and compared with R (results/mix_training_comparison.json, re-derived exactly from the secured evidence on 2026-12-10), its margins measured (dms_margin_diag_20261210_182726, results/margin_diagnostic.json); the maintainer keeps R as the Stage 1 depth baseline and authorizes no second v1.1-mix seed; no plan, grant or design stages these bytes (V3 is not designed; the recurrence designs name D's init); retired on the maintainer's 2026-12-11 closeout decision",
+   "canonical_surviving_evidence": "logs/stages/stage-1/depth_margin_selection/storage/finals_depth_margin_mix.json",
+   "relay_hash_verified": true,
+   "reconstruction_recipe": "retrain: dms_train_mix's plan (plans/training_plan_depth_margin_mix.json) from the v1.1-mix init (itself rebuilt first)",
+   "reconstruction_kind": "retrain",
+   "byte_identical_reconstruction": "not_expected",
+   "byte_identical_evidence": null,
+   "same_hash_copies": [],
+   "deterministic_reconstruction_possible": false,
+   "expected_reconstruction_cost": "one L40S training session (about $16-17) after the init rebuild",
+   "frozen_results_location": "logs/stages/stage-1/depth_margin_selection/results/mix_training_comparison.json",
+   "maintainer_decision": "logs/stages/stage-1/depth_margin_selection/budget/decisions.md, 2026-12-11 — Maintainer: v1.1-mix accepted as measured, R stays the baseline; the margin-retention diagnostic granted (dms_margin_diag): 「诊断和收尾完成后，检查 v1.1-mix 的初始化和 final 是否还有明确后续用途。如果确实不再需要其权重，且所有实验结果、逐题生成、诊断和完整 provenance 已经保存并复核，可以按现有 checkpoint 退役流程写墓碑、清理并复核，不保留没有用途的大型重复产物。」「不得删除 R 基线的未训练初始化和两个种子的 final，也不要清理可能被 V3 循环计算研究需要的已保护产物。」",
+   "deleted_utc": "2026-12-10T18:54:32+00:00",
+   "tombstone_written_utc": "2026-12-10T18:54:16+00:00",
+   "deletion": {
+    "status": "DELETED",
+    "relay_commit": "3feed48e05b058156559ea96a123d53985fe36ca",
+    "method": "CommitOperationDelete of the path, then permanently_delete_lfs_files(rewrite_history=True) on the one LFS object with this oid",
+    "lfs_bytes_before": 39933135247,
+    "lfs_bytes_after": 31917707847,
+    "freed_bytes": 8015427400,
+    "verified": {
+     "oid_left": [],
+     "path_in_head": false
+    }
    }
   }
  ],

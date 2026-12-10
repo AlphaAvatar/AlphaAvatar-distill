@@ -7,6 +7,7 @@ This experiment's money and permission records (`logs/stages/stage-1/depth_margi
 ## approvals/
 
 * [`approvals/dms_generate_grant.json`](approvals/dms_generate_grant.json) — granted; kinds closed: dms_generate; project cap $1210.0
+* [`approvals/dms_margin_diag_grant.json`](approvals/dms_margin_diag_grant.json) — granted; kinds closed: dms_margin_diag; project cap $1350.0
 * [`approvals/dms_mix_select_grant.json`](approvals/dms_mix_select_grant.json) — granted; kinds closed: dms_mix_select; project cap $1310.0
 * [`approvals/dms_resample_grant.json`](approvals/dms_resample_grant.json) — granted; kinds closed: dms_resample; project cap $1210.0
 * [`approvals/dms_select_grant.json`](approvals/dms_select_grant.json) — granted; kinds closed: dms_select; project cap $1310.0
@@ -18,7 +19,7 @@ This experiment's money and permission records (`logs/stages/stage-1/depth_margi
 
 * [`provider/runpod_billing_v2_2026-12-03T0801Z.json`](provider/runpod_billing_v2_2026-12-03T0801Z.json) — account-wide snapshot fetched 2026-12-03T08:01:37+00:00: every pod and volume of the account in its window; held here because this experiment fetched or settled it; rows of other experiments' pods are theirs (`logs/budget.md`)
 
-* [`decisions.md`](decisions.md) — decision records: 20 entries, 2026-12-03 .. 2026-12-10
+* [`decisions.md`](decisions.md) — decision records: 21 entries, 2026-12-03 .. 2026-12-11
 
 ## Runs: each cost is its own closeout
 
@@ -27,6 +28,7 @@ This experiment's money and permission records (`logs/stages/stage-1/depth_margi
 | [`dms_generate_20261203_113338`](../runs/dms_generate_20261203_113338/closeout/outcome.json) | $0.0 | INCOMPLETE |
 | [`dms_generate_20261203_113721`](../runs/dms_generate_20261203_113721/closeout/outcome.json) | $0.5482 | COMPLETE |
 | [`dms_generate_20261203_121005`](../runs/dms_generate_20261203_121005/closeout/outcome.json) | $0.1725 | COMPLETE |
+| [`dms_margin_diag_20261210_182726`](../runs/dms_margin_diag_20261210_182726/closeout/outcome.json) | $0.3351 | COMPLETE |
 | [`dms_mix_select_20261208_202744`](../runs/dms_mix_select_20261208_202744/closeout/outcome.json) | $0.1635 | INCOMPLETE |
 | [`dms_mix_select_20261208_204404`](../runs/dms_mix_select_20261208_204404/closeout/outcome.json) | $1.8162 | INCOMPLETE |
 | [`dms_resample_20261203_154315`](../runs/dms_resample_20261203_154315/closeout/outcome.json) | $0.3207 | COMPLETE |

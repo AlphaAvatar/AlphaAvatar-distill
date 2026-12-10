@@ -1093,3 +1093,35 @@ these. `$0`, no pod, no GPU.
   initialization q2, the canonical 0.6B init, TPI1's init and statistics, the permanent controls, Stage-0's finalists.
 - Every config, mapping, init and finals record, hash, training log, budget record, generation, score and completion
   record stays. None of the seven is marked exactly rebuildable: no byte-identical rebuild was ever verified.
+
+## 2026-12-10 (UTC) — Relay: v1.1-mix's untrained init and seed-20260726 final retired after its closeout (maintainer decision)
+
+- Context: the maintainer accepted v1.1-mix's formal results, kept R as the Stage 1 depth baseline and authorized no
+  second v1.1-mix seed; after the margin-retention diagnostic (`dms_margin_diag_20261210_182726`) v1.1-mix is closed
+  out (`logs/stages/stage-1/depth_margin_selection/budget/decisions.md`, 2026-12-11 entry).
+- Decision (maintainer brief 2026-12-11, section 7): 「诊断和收尾完成后，检查 v1.1-mix 的初始化和 final 是否还有明确后续用途。
+  如果确实不再需要其权重，且所有实验结果、逐题生成、诊断和完整 provenance 已经保存并复核，可以按现有 checkpoint 退役流程写墓碑、
+  清理并复核，不保留没有用途的大型重复产物。」「不得删除 R 基线的未训练初始化和两个种子的 final，也不要清理可能被 V3 循环计算研究需要的
+  已保护产物。」
+- Objects retired (each its only copy; tombstone first, then deletion and a re-read), 2 weight files, 11.19 GiB:
+  - `depth_margin_mix` init `71a5930d…` (artifact `c9912f82…`, 3.73 GiB), tombstone
+    `relay_20261210_dms_depth_margin_mix_init`, deleted 2026-12-10T18:54:14Z;
+  - `depth_margin_mix-s20260726` final `e43e1229…` (7.46 GiB), tombstone
+    `relay_20261210_dms_depth_margin_mix_final_s20260726`, deleted 2026-12-10T18:54:32Z.
+  - Their small files (configs, `run_completion.json`, pointers) stay at their prefixes, as on 2026-12-08.
+- Consumer audit (2026-12-10): no launcher, setup, plan, grant or open design stages the bytes. `dms_mix_select`,
+  `dms_train_mix` and `dms_margin_diag` are CLOSED; V3 has no design; the recurrence designs
+  (`configs/stages/stage-1/depth_recurrence/`) name D's init, not v1.1-mix's; no relay LFS object shared either sha256.
+- Evidence check before deletion: `mix_training.run` re-derived `results/mix_training_comparison.json` exactly from
+  the secured evidence (every key but `computed_utc`; the four scored digests equal); the per-item generations stay on
+  the dev box (`~/aad-artifacts/stage1_depth_margin_selection/dms_train_mix_20261209_093937/store`, 147 MB); the
+  diagnostic's per-item records are in the repository (`runs/dms_margin_diag_20261210_182726/evidence`, byte-identical
+  to the dev box's copy); the selection's records and every hash stay.
+- Kept, as R's baseline anchors: R's init `a16c81ad…` (relay), R's seed-20260726 final `e8b05426…` (dev box,
+  re-hashed 2026-12-10T18:51Z), R's seed-20260801 final `c3e85848…` (relay). The transfer copy of R's seed-20260726
+  final that the diagnostic read was removed (`storage/margin_diag_transfer_removal.json`); its durable copy is the dev
+  box's.
+- Relay after (2026-12-10T18:55:24Z, `depth_merge.storage.live`): 29.73 GiB used, 57.80 GiB headroom. Checkpoint
+  registry regenerated (relay 1,378 files, 30.52 GiB).
+- Neither object is marked exactly rebuildable: the init's rebuild is the selection session (not verified
+  byte-identical), the final's a retraining (new weights).

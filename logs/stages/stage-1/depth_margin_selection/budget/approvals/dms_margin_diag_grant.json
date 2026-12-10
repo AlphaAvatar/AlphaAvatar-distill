@@ -13,7 +13,22 @@
   "dms_margin_diag": {
    "driver_minutes": 88.2,
    "expected_usd": 1.08,
-   "per_session_hard_cap_usd": 3.0
+   "per_session_hard_cap_usd": 3.0,
+   "closed": {
+    "status": "CLOSED",
+    "utc": "2026-12-10T18:50:50Z",
+    "utc_basis": "date -u at the moment this block was written (logs/experiences/stage-1/records/a-record-s-time-is-read-not-typed.md)",
+    "by": "the maintainer's 2026-12-11 decision (dms_margin_diag $3.00 per session / $5.00 every attempt / $1.00; the margin-retention diagnostic of the three recovered finals): its scope reached its terminal state; recorded by the agent",
+    "record": "dms_margin_diag_20261210_182726 COMPLETE in one attempt (EU-NL-1, $1.09/h, 18.22 min): all five models measured twice, bit-equal; both inits reproduce their selection readings bit for bit; closeout COMPLETE (session_completion.json); the teardown gate held the pod on a report-path gap (outcome.json :: manual_teardown), deleted by hand at 18:46:07Z, the provider and the watchdog confirm it gone",
+    "spent_usd": 0.3351,
+    "by_run_usd": {
+     "dms_margin_diag_20261210_182726": 0.3351
+    },
+    "remainder_usd": 0.0,
+    "remainder": "void: the $4.6649 the $5.00 ceiling left and the $1.00 reserve fund nothing, in this kind or any other",
+    "provider_settlement": "live read 2026-12-10T18:50:37Z: committed $1,310.3428, $39.6572 under the $1,350 cap, balance $49.7525, no pod and no volume; the recorded cost is the session's own (billed to the watchdog's first pod-gone poll)",
+    "enforced_by": "shared.study_engineering.require_kind_open: issue and launch refuse the kind before any artifact, bundle or provider read"
+   }
   }
  },
  "gpus": {

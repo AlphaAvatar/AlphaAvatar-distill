@@ -1,0 +1,30 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.transfer_copy_removal/v1",
+ "transfer_record": "logs/stages/stage-1/depth_margin_selection/storage/margin_diag_transfer.json",
+ "transfer_record_kept_unchanged": "the margin diagnostic's design binds its bytes (margin_diag_design.json :: models[R_s20260726].source.transfer_record_sha256); this record says what became of the copy",
+ "consumer": "dms_margin_diag_20261210_182726 (COMPLETE; closed 2026-12-10T18:50:50Z)",
+ "removed": {
+  "removed_paths": [
+   "transfer/stage1_depth_margin_selection/margin_diag/depth_margin_real-s20260726/final/e8b05426a82b8dd5/config.json",
+   "transfer/stage1_depth_margin_selection/margin_diag/depth_margin_real-s20260726/final/e8b05426a82b8dd5/generation_config.json",
+   "transfer/stage1_depth_margin_selection/margin_diag/depth_margin_real-s20260726/final/e8b05426a82b8dd5/model.safetensors",
+   "transfer/stage1_depth_margin_selection/margin_diag/depth_margin_real-s20260726/final/e8b05426a82b8dd5/run_completion.json"
+  ],
+  "lfs_objects_deleted": 1,
+  "lfs_left": [],
+  "shared_oids_kept": [],
+  "freed_bytes": 8015427400,
+  "paths_left": [],
+  "verified_absent": true,
+  "utc": "2026-12-10T18:51:15Z",
+  "verified": true
+ },
+ "method": "teacher_parent_initialization.relay.remove: the four paths deleted from HEAD, the one LFS object permanently deleted (rewrite_history), the listing read again",
+ "durable_copy": {
+  "where": "dev box ~/aad-artifacts/stage1_depth_margin_selection/depth_margin_real-s20260726/final/e8b05426a82b8dd5",
+  "model_safetensors_sha256_reread": "e8b05426a82b8dd555de95fc29d3459e22b84e85340c5165d02b1673d179933c",
+  "reread_utc": "2026-12-10T18:51Z",
+  "untouched": true
+ },
+ "status": "REMOVED"
+}

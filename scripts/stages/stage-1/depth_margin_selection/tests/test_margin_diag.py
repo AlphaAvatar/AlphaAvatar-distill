@@ -220,6 +220,8 @@ def test_a_deadline_stop_keeps_the_measured_models_and_a_resume_measures_only_th
     deadline = clock["t"] + DD.RESERVE_S + 2 * (60 + 240) + 10 + 4.0e9 / DD.FIRST_RATE_BYTES_PER_S - 60
     rec = DD.run(out, work, "cpu", Status(tmp_path / "st"), "t1", deadline, clock=lambda: clock["t"])
     assert rec["status"] == "STOPPED_DEADLINE" and fetched == measured == ["R_init", "mix_init"]
+    #: the runner's teardown gate reads the session-level report (`reasoning_inheritance.launch.products_secured`)
+    assert json.loads((out / "report.json").read_text())["status"] == "STOPPED_DEADLINE"
     assert sorted(p.name for p in MD.records_dir(out).glob("*.json")) == ["R_init.json", "mix_init.json", "stop.json"]
     #: the restored records are reused (never re-measured); only the rest is fetched
     out2 = tmp_path / "out2"
@@ -227,6 +229,7 @@ def test_a_deadline_stop_keeps_the_measured_models_and_a_resume_measures_only_th
     fetched.clear(), measured.clear()
     rec = DD.run(out2, work, "cpu", Status(tmp_path / "st2"), "t2", None, clock=lambda: clock["t"])
     assert rec["status"] == "COMPLETE" and fetched == [m["key"] for m in d["models"][2:]]
+    assert (out2 / "report.json").read_bytes() == (MD.records_dir(out2).parent / "report.json").read_bytes()
     assert [rec["models"][m["key"]]["status"] for m in d["models"]] == ["RESTORED"] * 2 + ["MEASURED"] * 3
     assert MD.completion_problems(out2) == {}
     assert set(MD.completion_problems(out)) == {"report", "model:R_s20260726", "model:R_s20260801",
@@ -290,6 +293,15 @@ def test_the_design_re_derives_from_its_records():
     want = {"R_s20260726": "e8b05426", "R_s20260801": "c3e85848", "mix_s20260726": "e43e1229",
             "R_init": "a16c81ad", "mix_init": "71a5930d"}
     assert {m["key"]: m["source"]["files_sha256"]["model.safetensors"][:8] for m in d["models"]} == want
+
+
+def test_the_teardown_gate_reads_the_report_this_driver_writes():
+    """Attempt 1 (dms_margin_diag_20261210_182726): the gate held the pod because ``store/out/report.json`` -- the
+    file `products_secured` requires -- was not written (the report was only at ``margin_diag/report.json``)."""
+    import inspect
+    from stages.reasoning_inheritance import launch as RIL
+    assert '(st / "out" / "report.json").is_file()' in inspect.getsource(RIL.products_secured)
+    assert 'Path(out) / "report.json"' in inspect.getsource(DD.write_report)
 
 
 def test_the_session_passes_the_deadline_only_to_a_kind_that_takes_it():
