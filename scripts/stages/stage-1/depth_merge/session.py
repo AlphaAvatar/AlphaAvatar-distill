@@ -806,6 +806,18 @@ def _pop(argv: list[str], flag: str) -> tuple[list[str], str | None]:
     return argv, None
 
 
+def run_identity(v: Variant, run_id: str | None) -> dict:
+    """The kind and arm a run's own authorization names (``runs/<run_id>/governance/authorization.json ::
+    stage_conditions``); {} when the run has no authorization."""
+    if not run_id:
+        return {}
+    p = v.study().run_dir(run_id) / "governance/authorization.json"
+    if not p.is_file():
+        return {}
+    sc = json.loads(p.read_text()).get("stage_conditions") or {}
+    return {k: sc[k] for k in ("kind", "arm") if sc.get(k)}
+
+
 def main(v: Variant, authorization: type, argv=None, *, description: str = "") -> int:
     import argparse
     st = v.study()
@@ -814,6 +826,15 @@ def main(v: Variant, authorization: type, argv=None, *, description: str = "") -
     argv, minutes = _pop(argv, "--minutes")
     argv, resume = _pop(argv, "--resume-from")
     argv, arm = _pop(argv, "--arm")
+    if argv and argv[0] == "closeout":
+        #: a record about a run takes the run's kind and arm from the run's own authorization, never from the study's
+        #: first kind (logs/experiences/stage-1/records/closeout-takes-the-kind-from-the-command-line.md)
+        own = run_identity(v, _pop(argv[1:], "--run-id")[1])
+        clash = {k: (x, own[k]) for k, x in (("kind", kind), ("arm", arm)) if x and own.get(k) and x != own[k]}
+        if clash:
+            print(f"REFUSED at $0: the command line disagrees with the run's authorization (given, authorized): {clash}")
+            return 11
+        kind, arm = kind or own.get("kind"), arm or own.get("arm")
     kind = kind or v.kinds[0]
     if argv and argv[0] == "budget":
         try:

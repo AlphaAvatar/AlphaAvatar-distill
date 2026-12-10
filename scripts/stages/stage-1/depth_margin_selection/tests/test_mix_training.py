@@ -71,3 +71,25 @@ def test_the_mix_plan_differs_from_r_s_unit_only_in_the_declared_fields():
         "lineage.initialization.provenance.record_sha256", "out_dir", "run_name", "student_path"}
     assert set(d["unit_keys_differing"]) <= set(MT.UNIT_KEYS)
     assert {"evaluation_protocol", "checkpoint_policy", "durability", "seed_order"} <= set(d["plan_keys_identical"])
+
+
+def test_a_closeout_takes_the_kind_and_arm_from_the_runs_own_authorization(monkeypatch):
+    """A manual closeout without ``--kind`` once recorded a training run as the study's first kind (dms_generate), on
+    2026-12-04 and again on 2026-12-10 (logs/experiences/stage-1/records/closeout-takes-the-kind-from-the-command-
+    line.md): the run's authorization now names the kind and arm, and a command line that disagrees is refused at $0."""
+    from shared import study_engineering as SE
+    from stages.depth_margin_selection import launch as L
+    from stages.depth_merge import session as S
+    rid = "dms_train_mix_20261209_093937"
+    assert S.run_identity(L.VARIANT, rid) == {"kind": "dms_train_mix", "arm": "depth_margin_mix"}
+    assert S.run_identity(L.VARIANT, "no_such_run") == {}
+    seen = []
+    monkeypatch.setattr(S, "launch_spec", lambda v, a, kind, minutes, resume, arm: (kind, arm))
+    monkeypatch.setattr(SE, "cli", lambda st, spec, argv, **kw: seen.append(spec()) or 0)
+    tail = ["--run-id", rid, "--scr", "/nonexistent"]
+    assert L.main(["closeout", *tail]) == 0 and seen == [("dms_train_mix", "depth_margin_mix")]
+    assert L.main(["closeout", "--kind", "dms_train_mix", *tail]) == 0 and seen[-1] == ("dms_train_mix",
+                                                                                         "depth_margin_mix")
+    for bad in (["--kind", "dms_generate"], ["--arm", "depth_margin_real"]):
+        assert L.main(["closeout", *bad, *tail]) == 11
+    assert len(seen) == 2

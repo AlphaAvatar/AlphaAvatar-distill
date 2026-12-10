@@ -1,6 +1,6 @@
 {
   "schema": "aadistill.checkpoint_registry/v2",
-  "created_utc": "2026-12-08T08:59:54+00:00",
+  "created_utc": "2026-12-10T00:14:12+00:00",
   "command": "scripts/maintenance/consolidation/build_checkpoint_registry.py --hash --relay --out logs/maintenance/inventories/checkpoint_registry.json",
   "hashed": true,
   "scope": "every checkpoint and weight artifact in the three storage areas: local artifacts/, the relay, and anything git tracks",
@@ -1483,47 +1483,47 @@
     }
   },
   "local": {
-    "n_units": 161,
-    "n_weight_files": 142,
-    "total_bytes": 17690759657,
-    "total_human": "16.476 GiB",
-    "artifacts_tree_bytes": 19010913491,
-    "external_store_tree_bytes": 23388321298,
+    "n_units": 163,
+    "n_weight_files": 144,
+    "total_bytes": 17698277177,
+    "total_human": "16.483 GiB",
+    "artifacts_tree_bytes": 19016151415,
+    "external_store_tree_bytes": 23546957476,
     "by_store": {
       "external_store": {
-        "units": 119,
-        "bytes": 13977613621
+        "units": 120,
+        "bytes": 13981372381
       },
       "repo_artifacts": {
-        "units": 42,
-        "bytes": 3713146036
+        "units": 43,
+        "bytes": 3716904796
       }
     },
     "proposed_disposition": {
       "keep": 18,
       "retire": 2,
-      "review": 141
+      "review": 143
     },
     "proposed_disposition_bytes": {
       "keep": 15786843290,
       "retire": 67747076,
-      "review": 1836169291
+      "review": 1843686811
     }
   },
   "relay": {
     "repo": "AlphaAvatar/aadistill-artifacts",
     "queried": true,
-    "queried_utc": "2026-12-08T08:58:36+00:00",
-    "n_files": 1368,
-    "total_bytes": 32501759212,
+    "queried_utc": "2026-12-10T00:12:52+00:00",
+    "n_files": 1379,
+    "total_bytes": 44727107532,
     "by_prefix": {
       "durable": {
-        "files": 83,
-        "bytes": 12628899314
+        "files": 91,
+        "bytes": 24652057093
       },
       "transfer": {
-        "files": 342,
-        "bytes": 9259136038
+        "files": 345,
+        "bytes": 9461326357
       },
       "permanent_controls": {
         "files": 18,
@@ -1615,7 +1615,7 @@
       },
       ".gitattributes": {
         "files": 1,
-        "bytes": 63651
+        "bytes": 63873
       },
       "c1_preserved_probes": {
         "files": 18,
@@ -1630,7 +1630,7 @@
     "files": [
       {
         "path": ".gitattributes",
-        "size_bytes": 63651,
+        "size_bytes": 63873,
         "sha256": null
       },
       {
@@ -1846,6 +1846,46 @@
       {
         "path": "durable/stage1_depth_margin_selection/depth_margin_grad/init/be4e3bde706b0cff/record.json",
         "size_bytes": 752,
+        "sha256": null
+      },
+      {
+        "path": "durable/stage1_depth_margin_selection/depth_margin_mix/depth_margin_mix-s20260726/final/e43e12296957c58c/config.json",
+        "size_bytes": 1153,
+        "sha256": null
+      },
+      {
+        "path": "durable/stage1_depth_margin_selection/depth_margin_mix/depth_margin_mix-s20260726/final/e43e12296957c58c/generation_config.json",
+        "size_bytes": 143,
+        "sha256": null
+      },
+      {
+        "path": "durable/stage1_depth_margin_selection/depth_margin_mix/depth_margin_mix-s20260726/final/e43e12296957c58c/model.safetensors",
+        "size_bytes": 8015427400,
+        "sha256": "e43e12296957c58c6431d1ef05e53b7e65a971bd4d3718912ad6b18e34dc077a"
+      },
+      {
+        "path": "durable/stage1_depth_margin_selection/depth_margin_mix/depth_margin_mix-s20260726/final/e43e12296957c58c/record.json",
+        "size_bytes": 1055,
+        "sha256": null
+      },
+      {
+        "path": "durable/stage1_depth_margin_selection/depth_margin_mix/depth_margin_mix-s20260726/final/e43e12296957c58c/run_completion.json",
+        "size_bytes": 3202,
+        "sha256": null
+      },
+      {
+        "path": "durable/stage1_depth_margin_selection/depth_margin_mix/init/c9912f82c16b27b5/init/config.json",
+        "size_bytes": 1148,
+        "sha256": null
+      },
+      {
+        "path": "durable/stage1_depth_margin_selection/depth_margin_mix/init/c9912f82c16b27b5/init/model.safetensors",
+        "size_bytes": 4007722928,
+        "sha256": "71a5930d2c5187f311c1bc83768406c8a5eed26f40132983ff2db3b03664db35"
+      },
+      {
+        "path": "durable/stage1_depth_margin_selection/depth_margin_mix/init/c9912f82c16b27b5/record.json",
+        "size_bytes": 750,
         "sha256": null
       },
       {
@@ -6059,6 +6099,11 @@
         "sha256": null
       },
       {
+        "path": "transfer/aad_autoinit_178ca567.bundle",
+        "size_bytes": 67291210,
+        "sha256": "376407009143250c77452456f5ca8b0d247a2da32a266c7d162d1db5660acdff"
+      },
+      {
         "path": "transfer/aad_autoinit_3f1fc296.bundle",
         "size_bytes": 66773720,
         "sha256": "ee789d2966dd6032e8a6a13ba107d06f0f7ee67c1800f39a402815951ec77938"
@@ -6072,6 +6117,16 @@
         "path": "transfer/aad_autoinit_778e2bcb.bundle",
         "size_bytes": 25459999,
         "sha256": "18323415345788904b9a84a84cc29ea6a780a08823ada8b2934f940398111ae3"
+      },
+      {
+        "path": "transfer/aad_autoinit_8194e736.bundle",
+        "size_bytes": 67455972,
+        "sha256": "7d34f85bd47aeebb296ff32c337e830a137d5bc6ed9d2f82cd717d494f3eede3"
+      },
+      {
+        "path": "transfer/aad_autoinit_e17111d9.bundle",
+        "size_bytes": 67443137,
+        "sha256": "fa0247f6d1126ca91118b978386a9ac86bb01c6555431475552008704e2a69ee"
       },
       {
         "path": "transfer/aad_e8a_75a30746.bundle",
@@ -12793,20 +12848,20 @@
       "referenced_by": [
         "configs/stages/stage-1/depth_end_residual_selection/design.json",
         "configs/stages/stage-1/depth_initialization_baseline.json",
+        "configs/stages/stage-1/depth_margin_selection/training_design_mix.json",
         "configs/stages/stage-1/depth_margin_selection/training_design_s20260801.json",
         "docs/stages/stage-1/depth_margin_selection/REPORT.md",
+        "docs/stages/stage-1/depth_margin_selection/REPORT_SEED2.md",
         "logs/maintenance/inventories/checkpoint_registry.json",
         "logs/maintenance/inventories/checkpoint_tombstones.json",
+        "logs/maintenance/storage/checkpoint_cleanup_20261208.json",
         "logs/stages/stage-1/depth_end_residual_selection/results/comparisons_seed20260726.json",
         "logs/stages/stage-1/depth_margin_selection/results/comparisons_two_seeds.json",
-        "logs/stages/stage-1/depth_margin_selection/results/item_diagnostic_thinking.json",
-        "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_214016/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_214016/evidence/depth_margin_real-s20260726/evaluation_non_thinking/completion.json",
-        "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_214016/evidence/depth_margin_real-s20260726/evaluation_non_thinking/packages.json"
+        "logs/stages/stage-1/depth_margin_selection/results/item_diagnostic_thinking.json"
       ],
       "relay_path": null,
       "relay_verified": false,
-      "relay_same_size_unverified": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/model.safetensors",
+      "relay_same_size_unverified": "durable/stage1_depth_margin_selection/depth_margin_mix/depth_margin_mix-s20260726/final/e43e12296957c58c/model.safetensors",
       "relay_mirror_verification": null,
       "canonical_location": "local only (no second copy)",
       "reconstructable": true,
@@ -15651,18 +15706,106 @@
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
         "logs/maintenance/inventories/checkpoint_tombstones.json",
+        "logs/stages/stage-1/depth_margin_selection/budget/approvals/dms_mix_select_grant.json",
+        "logs/stages/stage-1/depth_margin_selection/plans/proposal_dms_mix_select.json",
         "logs/stages/stage-1/depth_merge/README.md",
         "logs/stages/stage-1/depth_merge/budget/README.md",
         "logs/stages/stage-1/depth_merge/budget/approvals/dmr1_dmr1_merge_build_grant.json",
-        "logs/stages/stage-1/depth_merge/budget/approvals/dmr1_dmr1_mix_select_grant.json",
-        "logs/stages/stage-1/depth_merge/budget/approvals/dmr1_dmr1_split_build_grant.json",
-        "logs/stages/stage-1/depth_merge/budget/decisions.md"
+        "logs/stages/stage-1/depth_merge/budget/approvals/dmr1_dmr1_mix_select_grant.json"
       ],
       "relay_path": "durable/stage1_depth_merge/depth_merge/statistics/d3e9cd16073ebbe8/statistics/merge_statistics.safetensors",
       "relay_verified": true,
       "relay_same_size_unverified": null,
       "relay_mirror_verification": null,
       "canonical_location": "relay + local",
+      "reconstructable": false,
+      "reconstruction_recipe": null,
+      "reconstruction_cost": null,
+      "never_delete_clause": "unclassified",
+      "protected": true,
+      "disposition": "review"
+    },
+    {
+      "canonical_name": "merge_statistics.safetensors",
+      "kind": "tensor_file",
+      "store": "repo_artifacts",
+      "path_local": "artifacts/stages/stage-1/depth_margin_selection/mix/dms_mix_select_20261208_204404/merge_statistics.safetensors",
+      "weight_files": [
+        "artifacts/stages/stage-1/depth_margin_selection/mix/dms_mix_select_20261208_204404/merge_statistics.safetensors"
+      ],
+      "experiment": "unknown",
+      "role": "unclassified",
+      "retention": "diagnostic",
+      "status": "unreviewed",
+      "retention_reason": "not matched by the classification table \u2014 review before any deletion",
+      "architecture": {},
+      "size_bytes": 3758760,
+      "size_human": "0.004 GiB",
+      "weights_sha256": "eaf6ee5ef530dd5927921f9287f3f74445c63d82784a0ad770eb2068f8c1e8cb",
+      "config_sha256": null,
+      "referenced_by": [
+        "configs/stages/stage-1/depth_margin_selection/training_design_mix.json",
+        "docs/stages/stage-1/depth_margin_selection/V1_1_MIX.md",
+        "logs/index.json",
+        "logs/stages/stage-1/depth_margin_selection/README.md",
+        "logs/stages/stage-1/depth_margin_selection/budget/README.md",
+        "logs/stages/stage-1/depth_margin_selection/budget/approvals/dms_mix_select_grant.json",
+        "logs/stages/stage-1/depth_margin_selection/budget/decisions.md",
+        "logs/stages/stage-1/depth_margin_selection/results/mix_selection.json",
+        "logs/stages/stage-1/depth_margin_selection/results/mix_training_preflight.json",
+        "logs/stages/stage-1/depth_margin_selection/runs/dms_mix_select_20261208_204404/closeout/diagnosis.md",
+        "logs/stages/stage-1/depth_margin_selection/runs/dms_mix_select_20261208_204404/closeout/outcome.json",
+        "logs/stages/stage-1/depth_margin_selection/runs/dms_mix_select_20261208_204404/closeout/session_completion.json"
+      ],
+      "relay_path": null,
+      "relay_verified": false,
+      "relay_same_size_unverified": null,
+      "relay_mirror_verification": null,
+      "canonical_location": "local only (no second copy)",
+      "reconstructable": false,
+      "reconstruction_recipe": null,
+      "reconstruction_cost": null,
+      "never_delete_clause": "unclassified",
+      "protected": true,
+      "disposition": "review"
+    },
+    {
+      "canonical_name": "merge_statistics.safetensors",
+      "kind": "tensor_file",
+      "store": "external_store",
+      "path_local": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/dms_mix_select_20261208_204404/store/out/depth_margin_mix/records/merge_statistics.safetensors",
+      "weight_files": [
+        "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/dms_mix_select_20261208_204404/store/out/depth_margin_mix/records/merge_statistics.safetensors"
+      ],
+      "experiment": "unknown",
+      "role": "unclassified",
+      "retention": "diagnostic",
+      "status": "unreviewed",
+      "retention_reason": "not matched by the classification table \u2014 review before any deletion",
+      "architecture": {},
+      "size_bytes": 3758760,
+      "size_human": "0.004 GiB",
+      "weights_sha256": "eaf6ee5ef530dd5927921f9287f3f74445c63d82784a0ad770eb2068f8c1e8cb",
+      "config_sha256": null,
+      "referenced_by": [
+        "configs/stages/stage-1/depth_margin_selection/training_design_mix.json",
+        "docs/stages/stage-1/depth_margin_selection/V1_1_MIX.md",
+        "logs/index.json",
+        "logs/stages/stage-1/depth_margin_selection/README.md",
+        "logs/stages/stage-1/depth_margin_selection/budget/README.md",
+        "logs/stages/stage-1/depth_margin_selection/budget/approvals/dms_mix_select_grant.json",
+        "logs/stages/stage-1/depth_margin_selection/budget/decisions.md",
+        "logs/stages/stage-1/depth_margin_selection/results/mix_selection.json",
+        "logs/stages/stage-1/depth_margin_selection/results/mix_training_preflight.json",
+        "logs/stages/stage-1/depth_margin_selection/runs/dms_mix_select_20261208_204404/closeout/diagnosis.md",
+        "logs/stages/stage-1/depth_margin_selection/runs/dms_mix_select_20261208_204404/closeout/outcome.json",
+        "logs/stages/stage-1/depth_margin_selection/runs/dms_mix_select_20261208_204404/closeout/session_completion.json"
+      ],
+      "relay_path": null,
+      "relay_verified": false,
+      "relay_same_size_unverified": null,
+      "relay_mirror_verification": null,
+      "canonical_location": "local only (no second copy)",
       "reconstructable": false,
       "reconstruction_recipe": null,
       "reconstruction_cost": null,

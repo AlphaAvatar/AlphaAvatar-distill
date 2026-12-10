@@ -386,3 +386,32 @@ gradient margin, real-bypass margin). Records here follow AGENTS.md 3.2 (budget 
 - Risks: one training seed per arm, so training randomness is not measured (R's own two seeds differed by -4.04 pp in
   thinking mode); a draw on a slow host costs more but stays inside the cap.
 - Revisit when: the session completes or stops. Report `docs/stages/stage-1/depth_margin_selection/V1_1_MIX.md`.
+
+
+## 2026-12-10 — v1.1-mix's single-seed recovery COMPLETE; dms_train_mix closed
+
+- Session `dms_train_mix_20261209_093937` COMPLETE in one attempt (US-MO-1, $1.09/h, 866.45 min, all-in $16.0372:
+  GPU $15.7406 + disk $0.2965): 9,701 steps (5.04 s/step; peak allocated 39.234 GiB, at least 3.40 GiB free), final
+  `e43e1229...` on the relay, verified and handed off, all eight save points removed and verified absent; both
+  eval-set-1 modes complete and bound to the final; pod `xn3owpbt1uocyj` deleted, the provider confirms it gone.
+- Results (`results/mix_training_comparison.json`; descriptive; both units read as their registered results; R's
+  seed-20260726 unit reused, never retrained or re-evaluated), 570-item static fluid core:
+  - thinking: R 120 (21.05%), v1.1-mix 112 (19.65%), v1.1-mix - R -1.40 pp [-4.56, +1.78]; 46 items R right /
+    v1.1-mix wrong, 38 the reverse;
+  - non-thinking: both 97 (17.02%), 0.00 [-2.82, +2.83]; 33 / 33;
+  - final validation CE / KD: R 0.5816 / 0.4445, v1.1-mix 0.5866 / 0.4482 (step 0: +0.54 / +0.54);
+  - selection-set J (frozen, unchanged): 0.094274 -> 0.108245.
+  - Answer to the maintainer's question: no improvement at this seed; the difference is inside R's own seed-to-seed
+    spread (-4.04 [-7.17, -0.88] / +2.28 [-0.70, +5.36]).
+- `dms_train_mix` CLOSED (2026-12-10T00:12:19Z, from `date -u`): spent $16.0372; $28.5828 of the ceiling and the $1.00
+  reserve void; the issuer refuses the kind (checked with a dry-run issue).
+- Ledger read 2026-12-10T00:12:05Z: billed $1,308.9028; committed $1,310.0715; $39.9285 under the $1,350 cap; balance
+  $50.0692; no pod, no volume. No top-up, no further cap raise, no closed remainder used.
+- Weights: v1.1-mix's init (3.73 GiB) and final (7.46 GiB) stay on the relay (`storage/finals_depth_margin_mix.json`);
+  R's init and both finals untouched. Relay 40.86 GiB used, 46.66 GiB headroom at 00:14Z. Checkpoint registry
+  regenerated. Evidence: 888 KB in the run, 147 MB on the dev box.
+- Repair: the manual closeout without `--kind` again recorded the run as `dms_generate` (second time after
+  2026-12-04); rerun with the kind, COMPLETE, nothing wrong committed. Fixed in `depth_merge.session`: `closeout`
+  takes the kind and arm from the run's authorization and refuses a command line that disagrees.
+- Not done (per the brief): no second seed, no baseline replacement. Revisit when: the maintainer reads
+  `docs/stages/stage-1/depth_margin_selection/V1_1_MIX.md` sections 4-6.

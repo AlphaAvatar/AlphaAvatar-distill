@@ -1,7 +1,9 @@
 # A closeout takes the run's kind from the command line
 
-- **Date:** 2026-12-04 (UTC)
-- **Status:** open (near miss, caught before commit; nothing recorded wrong)
+- **Date:** 2026-12-04, again 2026-12-10 (UTC)
+- **Status:** fixed 2026-12-10 (`depth_merge.session.run_identity`; test
+  `depth_margin_selection/tests/test_mix_training.py::test_a_closeout_takes_the_kind_and_arm_from_the_runs_own_authorization`).
+  Two near misses, both caught before commit; nothing recorded wrong.
 - **Where:** depth_margin_selection, the manual closeout of `dms_train_20261204_145702`
   ([diagnosis](../../../stages/stage-1/depth_margin_selection/runs/dms_train_20261204_145702/closeout/diagnosis.md)).
 - **Applies to:** every study whose launcher runs on `shared.study_engineering`: depth_margin_selection,
@@ -15,6 +17,12 @@ A manual `launch.py closeout --run-id … --scr …` without `--kind` and `--arm
 products. Reading the record back caught the error, and the closeout was rerun with
 `--kind dms_train --arm depth_margin_grad`.
 
+**It happened again on 2026-12-10**, in the closeout of `dms_train_mix_20261209_093937` (v1.1-mix's recovery):
+`outcome.json` said `kind: dms_generate` and the study completion `INCOMPLETE` (`unfinished: requests`). Rerun with
+`--kind dms_train_mix`, the closeout was `COMPLETE`; both runs write the same files, so the wrong record was
+overwritten before any commit. The workaround below lived only in this record, and the command was again typed from
+memory.
+
 ## Cause
 
 `closeout` builds its launch spec from the command line. With no `--kind`, the spec falls back to the study's first
@@ -27,9 +35,11 @@ A record about a run takes the run's identity from the run's own authorization, 
 
 ## How to apply
 
-- Until this is fixed, always pass `--kind` and `--arm` to `closeout`, then read `outcome.json :: kind` back.
-- Fix candidate: `closeout` reads the kind and arm from `runs/<run_id>/governance/authorization.json`, and refuses a
-  command line that disagrees with them.
+- Fixed in the shared launcher (`depth_merge.session.main`, used by every `launch.py` built on it): `closeout` reads
+  the kind and arm from `runs/<run_id>/governance/authorization.json :: stage_conditions`, and refuses at $0 a command
+  line that disagrees with them. A run with no authorization record still falls back to the command line.
+- Still read `outcome.json :: kind` back after a closeout.
+- A workaround that lives only in a record does not prevent a repeat: when a near miss recurs, fix it in the code.
 
 ## Reflection
 

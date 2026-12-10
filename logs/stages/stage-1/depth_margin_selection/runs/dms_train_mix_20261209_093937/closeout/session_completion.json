@@ -1,0 +1,63 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "dms_train_mix_20261209_093937",
+ "kind": "dms_train_mix",
+ "arm": "depth_margin_mix",
+ "scr": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/dms_train_mix_20261209_093937",
+ "session": {
+  "schema": "aadistill.stage1.single_operator_budget.phase2_session_completion/v1",
+  "arm": "depth_margin_mix",
+  "complete": true,
+  "finals": {
+   "depth_margin_mix-s20260726": {
+    "problems": [],
+    "model_safetensors_sha256": "e43e12296957c58c6431d1ef05e53b7e65a971bd4d3718912ad6b18e34dc077a"
+   }
+  },
+  "sets": {
+   "depth_margin_mix_s20260726/H-T": {
+    "complete": true,
+    "problems": {},
+    "binding": {
+     "target": "depth_margin_mix_s20260726",
+     "arm": "depth_margin_mix",
+     "seed": 20260726,
+     "unit": "depth_margin_mix-s20260726",
+     "mode": "H-T",
+     "protocol_sha256": "2db89a2590b7f27434613656b0a39c1f3563098afbd9ac97454adbefab1744b0",
+     "weights_sha256": {
+      "model.safetensors": "e43e12296957c58c6431d1ef05e53b7e65a971bd4d3718912ad6b18e34dc077a"
+     }
+    },
+    "protocol_digest": "030ba2acc585c3a02e09c843e148a13dce09452f47160edc8e921d0344721fa2"
+   },
+   "depth_margin_mix_s20260726/H-N": {
+    "complete": true,
+    "problems": {},
+    "binding": {
+     "target": "depth_margin_mix_s20260726",
+     "arm": "depth_margin_mix",
+     "seed": 20260726,
+     "unit": "depth_margin_mix-s20260726",
+     "mode": "H-N",
+     "protocol_sha256": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6",
+     "weights_sha256": {
+      "model.safetensors": "e43e12296957c58c6431d1ef05e53b7e65a971bd4d3718912ad6b18e34dc077a"
+     }
+    },
+    "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f"
+   }
+  },
+  "modes": [],
+  "n_sets": 2,
+  "n_complete": 2
+ },
+ "final_placement": "relay",
+ "final_retention": {
+  "status": "COMPLETE",
+  "missing": {}
+ },
+ "status": "COMPLETE",
+ "unfinished": {},
+ "checked_utc": "2026-12-10T00:09:37Z"
+}

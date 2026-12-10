@@ -24,6 +24,21 @@
      "per_session_hard_cap_usd": 33.05,
      "unit_deadline_hours": 19.5
     }
+   },
+   "closed": {
+    "status": "CLOSED",
+    "utc": "2026-12-10T00:12:19Z",
+    "utc_basis": "date -u at the moment this block was written (logs/experiences/stage-1/records/a-record-s-time-is-read-not-typed.md)",
+    "by": "the maintainer's 2026-12-09 decision (dms_train_mix $33.05 per session / $44.62 every attempt / $1.00; v1.1-mix's one training seed 20260726 only, no second seed, no baseline replacement): its scope reached its terminal state; recorded by the agent",
+    "record": "dms_train_mix_20261209_093937 COMPLETE in one attempt (US-MO-1, $1.09/h, 866.45 min): 9,701 steps, final e43e1229... on the relay, verified and handed off, all eight save points removed and confirmed absent; both eval-set-1 modes complete and bound to the final; closeout COMPLETE (session_completion.json); pod xn3owpbt1uocyj deleted, the provider confirms it gone",
+    "spent_usd": 16.0372,
+    "by_run_usd": {
+     "dms_train_mix_20261209_093937": 16.0372
+    },
+    "remainder_usd": 0.0,
+    "remainder": "void: the $28.5828 the $44.62 ceiling left and the $1.00 reserve fund nothing, in this kind or any other",
+    "provider_settlement": "live read 2026-12-10T00:12:05Z: billed $1,308.9028, committed $1,310.0715 with the unposted tails, $39.9285 under the $1,350 cap, balance $50.0692, no pod and no volume; the recorded cost is the session's own",
+    "enforced_by": "shared.study_engineering.require_kind_open: issue and launch refuse the kind before any artifact, bundle or provider read"
    }
   }
  },
@@ -149,7 +164,7 @@
   "project_cap_usd": 1350.0,
   "decision": "maintainer 2026-12-09: v1.1-mix's single-seed recovery (seed 20260726, the full 9,701 steps, eval-set-1 in both modes, compared with R's seed-20260726 unit): single session hard cap $33.05; every attempt together $44.62 (not a target: about $16-18 expected); $1.00 closeout reserve; project cap $1,310 -> $1,350; no top-up, no further raise, no closed grant's remainder; nothing shortened, no evaluation dropped, the checkpoint recovery kept"
  },
- "decision": "Maintainer 2026-12-09: \u6279\u51c6\u542f\u52a8 v1.1-mix \u5355\u79cd\u5b50\u6062\u590d\u8bad\u7ec3\u3001\u6b63\u5f0f\u8bc4\u6d4b\u3001\u4e0e R \u57fa\u7ebf\u6bd4\u8f83\u53ca\u5b8c\u6574\u6536\u5c3e\uff1b\u9009\u62e9\u9636\u6bb5\u7ed3\u679c\u5df2\u901a\u8fc7\u5ba1\u6838\uff0c\u4e0d\u91cd\u65b0\u9009\u5c42\u3002\u4f7f\u7528\u5df2\u4fdd\u5b58\u5e76\u9a8c\u8bc1\u7684\u672a\u8bad\u7ec3\u521d\u59cb\u5316\uff08depth_margin_mix\uff0cmodel.safetensors 71a5930d\u2026\uff0cartifact c9912f82\u2026\uff0c16 \u5c42\uff0c2,003,851,776 \u53c2\u6570\uff1b\u76f8\u5bf9 R \u552f\u4e00\u53d8\u5316\u662f\u5b66\u751f\u7b2c 5 \u5c42\uff080-based\uff09\u7531 Teacher \u7b2c 8 \u5c42\u53d8\u4e3a Teacher \u7b2c 8\u30019 \u5c42\u7684 Alpha \u5408\u5e76\u5757\uff09\uff0c\u4e0d\u5f97\u91cd\u65b0\u9009\u5c42\u3001\u91cd\u65b0\u8ba1\u7b97 Alpha \u7edf\u8ba1\u91cf\u6216\u91cd\u5efa\u521d\u59cb\u5316\uff0c\u4e0d\u80fd\u4ece R \u7684\u8bad\u7ec3\u540e final \u5f00\u59cb\u8bad\u7ec3\u3002\u8bad\u7ec3\u79cd\u5b50 20260726\uff0c\u5b8c\u6574 9,701 \u6b65\uff1bTeacher\u3001\u8bad\u7ec3\u6570\u636e\u3001\u6570\u636e\u987a\u5e8f\u3001packing\u3001\u622a\u65ad\u3001\u666e\u901a\u56e0\u679c attention\u3001batch\u3001loss\u3001KD \u914d\u65b9\u3001\u4f18\u5316\u5668\u3001\u5b66\u4e60\u7387\u8c03\u5ea6\u3001\u51bb\u7ed3\u53c2\u6570\u8303\u56f4\u3001\u9a8c\u8bc1\u9891\u7387\u5168\u90e8\u4e0e R 20260726 \u7684\u6b63\u5f0f\u8bad\u7ec3\u5355\u5143\u4e00\u81f4\uff1b\u504f\u597d\u5bf9\u53ea\u7528\u4e8e Stage 1 \u9009\u62e9\uff0c\u4e0d\u8fdb\u5165\u6062\u590d\u8bad\u7ec3\uff0c\u4e0d\u5f15\u5165 margin loss\u3002\u4ece R \u7684\u6b63\u5f0f\u8bad\u7ec3\u8ba1\u5212\u6d3e\u751f\uff0c\u9664\u521d\u59cb\u5316\u6765\u6e90\u3001arm\u3001\u8fd0\u884c\u540d\u3001\u8f93\u51fa\u8def\u5f84\u53ca\u5fc5\u8981\u7684\u8bb0\u5f55\u7ed1\u5b9a\u5916\u4e0d\u5f97\u6709\u534f\u8bae\u53d8\u5316\u3002\u4e00\u5f20 L40S\uff0c\u53ef\u6362\u533a\u57df\uff0c\u4e0d\u6539 A100\u3002\u8bad\u7ec3\u540e\u5b8c\u6574\u6267\u884c eval-set-1 \u4e24\u79cd\u6a21\u5f0f\uff1b\u76f4\u63a5\u590d\u7528 R 20260726 \u7684\u8bad\u7ec3\u4e0e\u8bc4\u6d4b\u7ed3\u679c\u4f5c\u540c\u79cd\u5b50\u5bf9\u7167\uff0c\u6838\u9a8c\u5176 final \u8eab\u4efd\u3001\u8bc4\u6d4b\u534f\u8bae\u548c\u751f\u6210\u6587\u4ef6\u7ed1\u5b9a\uff0c\u4e0d\u91cd\u8bad\u4e0d\u91cd\u6d4b\u3002\u9884\u7b97\uff1a\u9879\u76ee\u7d2f\u8ba1\u4e0a\u9650 $1,310 -> $1,350\uff1b\u5355\u6b21\u4f1a\u8bdd\u786c\u4e0a\u9650 $33.05\uff0c\u5168\u90e8 attempts \u7d2f\u8ba1 $44.62\uff0c\u6536\u5c3e\u9884\u7559 $1.00\uff1b\u4e0d\u5145\u503c\u3002\u4fdd\u7559 v1.1-mix \u672a\u8bad\u7ec3\u521d\u59cb\u5316\u4e0e\u672c\u6b21 final\uff1bR \u7684\u521d\u59cb\u5316\u548c\u4e24\u4e2a final \u4e0d\u5f97\u5220\u9664\u3002\u53ea\u6388\u6743\u4e00\u4e2a\u8bad\u7ec3\u79cd\u5b50\uff0c\u4e0d\u81ea\u52a8\u589e\u52a0\u7b2c\u4e8c\u4e2a\u79cd\u5b50\uff0c\u4e0d\u81ea\u52a8\u66ff\u6362\u6b63\u5f0f\u6df1\u5ea6\u521d\u59cb\u5316\u57fa\u7ebf\u3002",
+ "decision": "Maintainer 2026-12-09: 批准启动 v1.1-mix 单种子恢复训练、正式评测、与 R 基线比较及完整收尾；选择阶段结果已通过审核，不重新选层。使用已保存并验证的未训练初始化（depth_margin_mix，model.safetensors 71a5930d…，artifact c9912f82…，16 层，2,003,851,776 参数；相对 R 唯一变化是学生第 5 层（0-based）由 Teacher 第 8 层变为 Teacher 第 8、9 层的 Alpha 合并块），不得重新选层、重新计算 Alpha 统计量或重建初始化，不能从 R 的训练后 final 开始训练。训练种子 20260726，完整 9,701 步；Teacher、训练数据、数据顺序、packing、截断、普通因果 attention、batch、loss、KD 配方、优化器、学习率调度、冻结参数范围、验证频率全部与 R 20260726 的正式训练单元一致；偏好对只用于 Stage 1 选择，不进入恢复训练，不引入 margin loss。从 R 的正式训练计划派生，除初始化来源、arm、运行名、输出路径及必要的记录绑定外不得有协议变化。一张 L40S，可换区域，不改 A100。训练后完整执行 eval-set-1 两种模式；直接复用 R 20260726 的训练与评测结果作同种子对照，核验其 final 身份、评测协议和生成文件绑定，不重训不重测。预算：项目累计上限 $1,310 -> $1,350；单次会话硬上限 $33.05，全部 attempts 累计 $44.62，收尾预留 $1.00；不充值。保留 v1.1-mix 未训练初始化与本次 final；R 的初始化和两个 final 不得删除。只授权一个训练种子，不自动增加第二个种子，不自动替换正式深度初始化基线。",
  "granted_by": "maintainer",
  "funding_at_proposal": {
   "capacity_and_reserve_usd": 45.62,
