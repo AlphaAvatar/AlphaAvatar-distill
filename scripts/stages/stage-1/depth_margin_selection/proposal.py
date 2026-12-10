@@ -46,7 +46,8 @@ SETUP_MIN, TRANSFER_MIN, CLOSE_MIN, RECOVER_MIN = 25.0, 5.0, 10.5, 10.0
 TEARDOWN_RESERVE = 1.00
 #: cumulative ceiling per kind over its attempts (a takeover resumes; it never repeats sealed work)
 CEILING_FACTOR = {"dms_generate": 1.5, "dms_select": 1.5, "dms_train": 1.35, "dms_resample": 1.5,
-                  "dms_train_real_s20260801": 1.0, "dms_mix_select": 1.5, "dms_train_mix": 1.35}
+                  "dms_train_real_s20260801": 1.0, "dms_mix_select": 1.5, "dms_train_mix": 1.35,
+                  "dms_margin_diag": 5.00 / 3.00}
 #: v1.1-mix's selection (maintainer 2026-12-08): its own kind and grant
 MIX_KIND = "dms_mix_select"
 #: measured, for v1.1-mix's price: the real search's last round (17 blocks, 17 candidates, prefix reuse) and V1's
@@ -64,6 +65,15 @@ SEED2_KIND = "dms_train_real_s20260801"
 #: v1.1-mix's single-seed recovery (maintainer 2026-12-09): its own kind and grant
 MIX_TRAIN_KIND = "dms_train_mix"
 MIX_TRAIN_ARM = "depth_margin_mix"
+#: the margin-retention diagnostic (maintainer 2026-12-11): its own kind and grant
+DIAG_KIND = "dms_margin_diag"
+#: measured, for the diagnostic's price: the standalone J of a 16-layer student on an L40S (the v1.1-mix selection's
+#: R-init reading, 35.8 s; its final's, 35.6 s) and the pod-side relay downloads of >1 GB of every Stage-1 session's
+#: put verifications (174 distinct: median 386 MB/s; 5 below 11 MB/s, all on three pods)
+MEASURED_STANDALONE_J_S = 35.8
+MEASURED_RELAY_DOWNLOAD = {"median_bytes_per_s": 386e6, "n": 174, "below_11MB_s": 5, "slowest_bytes_per_s": 2.2e6,
+                           "source": "logs/stages/stage-1/**/*.json :: every relay put's verify_seconds over its "
+                                     "bytes (>1 GB), deduplicated by (bytes, seconds, utc); 2026-12-10"}
 #: measured by rounds 1-2 of dms_generate (their reports): the worker's steady rate after vLLM's load, and that load
 MEASURED_TOK_S = 1110.0            #: round 1: 1,305,416 tokens in 1,301.1 s, less the 125 s load
 MEASURED_LOAD_S = 125.0            #: round 2: 12 requests (1,042 tokens) in 125.0 s -- the load itself
@@ -89,6 +99,14 @@ AUTHORIZED = {"dms_resample": {"per_session_hard_cap_usd": 1.56, "ceiling_usd": 
                                            "target: about $16-18 expected); $1.00 closeout reserve; project cap $1,310 "
                                            "-> $1,350; no top-up, no further raise, no closed grant's remainder; nothing "
                                            "shortened, no evaluation dropped, the checkpoint recovery kept"},
+              DIAG_KIND: {"per_session_hard_cap_usd": 3.00, "ceiling_usd": 5.00, "teardown_reserve_usd": 1.00,
+                          "project_cap_usd": 1350.0,
+                          "decision": "maintainer 2026-12-11: the margin-retention diagnostic (R seeds 20260726 and "
+                                      "20260801 and v1.1-mix seed 20260726, recovered; the selection's frozen pairs, "
+                                      "scorer and protocol): one L40S; single session hard cap $3.00; every attempt "
+                                      "together $5.00; $1.00 closeout reserve; project cap stays $1,350; no top-up, no "
+                                      "raise, no closed grant's remainder; no data cut, model skipped or check "
+                                      "shortened to fit"},
               "dms_generate": {"per_session_hard_cap_usd": 2.06, "ceiling_usd": 3.09, "teardown_reserve_usd": 1.00,
                                "decision": "maintainer brief 2026-12-03 (third round): authorize dms_generate only; "
                                            "single attempt hard cap $2.06; cumulative cap over every attempt, round 1 "
@@ -401,6 +419,48 @@ def mix_terms() -> dict:
             "launcher": launcher_check(MIX_KIND, round(b, 1), float(cap["usd"]))}
 
 
+def diag_terms(cap_usd: float = 3.00) -> dict:
+    """The diagnostic's one session: five models fetched from the relay one after another (the design's bytes), each
+    loaded, checked tensor for tensor and read twice. Expected: the median measured relay download and the measured
+    standalone J. Bound: 1.5 x every compute part + every byte at 10 MB/s (below all but 5 of 174 measured downloads)
+    + 10 min, and never above what the granted cap's all-in bound admits -- the driver itself stops before a model it
+    cannot finish inside the billed window (``margin_diag_driver``: STOPPED_DEADLINE, the measured models secured)."""
+    from stages.depth_margin_selection import margin_diag as MDG
+    d = MDG.design()
+    sizes = {m["key"]: sum(int(v) for v in (m["source"].get("bytes") or {}).values()) or 8_015_430_000
+             for m in d["models"]}
+    j_min = 2 * MEASURED_STANDALONE_J_S / 60
+    parts = {"materialization": 1.0}
+    for m in d["models"]:
+        gib = sizes[m["key"]] / 2 ** 30
+        parts[m["key"]] = {"fetch": round(sizes[m["key"]] / MEASURED_RELAY_DOWNLOAD["median_bytes_per_s"] / 60, 2),
+                           "load": round(0.2 * gib, 2), "identity_check": round(0.12 * gib, 2),
+                           "two_readings": round(j_min, 2)}
+    e = parts["materialization"] + sum(sum(v.values()) for k, v in parts.items() if k != "materialization")
+    compute = parts["materialization"] + sum(v["load"] + v["identity_check"] + v["two_readings"]
+                                             for k, v in parts.items() if k != "materialization")
+    floor = 10e6
+    transfer = sum(sizes.values()) / floor / 60
+    rule = 1.5 * compute + transfer + 10
+    b = round(rule, 1)
+    lc = launcher_check(DIAG_KIND, b, cap_usd)
+    while not lc["within_cap"]:
+        b = round(b - 1.0, 1)
+        lc = launcher_check(DIAG_KIND, b, cap_usd)
+    rate = DP_rate()
+    return {"what": "the margin-retention diagnostic: R's init and v1.1-mix's init (reproduction gates), then R's two "
+                    "recovered seeds and v1.1-mix's recovered seed, each fetched, loaded, checked and read twice",
+            "bytes": sizes, "bytes_total": sum(sizes.values()),
+            "measured": {"standalone_j_seconds": MEASURED_STANDALONE_J_S, "relay_download": MEASURED_RELAY_DOWNLOAD},
+            "parts_minutes_expected": parts, "driver_minutes_expected": round(e, 1),
+            "bound_rule": "1.5 x every compute part + every byte at 10 MB/s + 10 min, capped by the granted "
+                          "session cap's all-in bound",
+            "rule_minutes": round(rule, 1), "driver_minutes": b,
+            "floor_covered_bytes_per_s": round(sum(sizes.values()) / max(1.0, (b - 1.5 * compute - 10) * 60)),
+            "expected_usd": round((e + SETUP_MIN + TRANSFER_MIN + CLOSE_MIN) / 60 * rate, 2),
+            "per_session_hard_cap_usd": cap_usd, "launcher": lc}
+
+
 def proposal_doc(kind: str, terms: dict, position: dict, *, arms: tuple[str, ...] = ()) -> dict:
     from stages.depth_merge import proposal as DP
     cap = float(terms["per_session_hard_cap_usd"])
@@ -556,6 +616,27 @@ def main(argv=None) -> int:
                                                           "calibration", "launcher")}, indent=1, default=str))
         if "--write-mix" in a:
             (LOGS / "plans" / f"proposal_{MIX_KIND}.json").write_text(json.dumps(doc, indent=1, default=str) + "\n")
+        return 0
+    if "--write-diag" in a or "--diag" in a:
+        #: the margin-retention diagnostic alone: every other kind's proposal stays as written
+        doc = proposal_doc(DIAG_KIND, diag_terms(), position)
+        doc["design_sha256"] = sha256_file(REPO / "configs/stages/stage-1/depth_margin_selection/"
+                                                  "margin_diag_design.json")
+        doc["scope"] = ("the margin-retention diagnostic only (dms_margin_diag): five models scored on the frozen "
+                        "pairs; nothing trained, selected or uploaded, no eval-set-1 generation")
+        need = round(doc["ceiling_usd"] + doc["teardown_reserve_usd"], 2)
+        rem = float(position["project_remaining_usd"])
+        doc["funding_at_proposal"] = {"capacity_and_reserve_usd": need, "project_remaining_usd": rem,
+                                      "fits": need <= rem + 1e-9, "gap_usd": round(max(0.0, need - rem), 4),
+                                      "balance_usd": position["balance_usd"],
+                                      "balance_fits": need <= float(position["balance_usd"] or 0) + 1e-9}
+        print(json.dumps({k: doc[k] for k in ("kind", "ceiling_usd", "per_session_hard_cap_usd",
+                                               "teardown_reserve_usd", "funding_at_proposal")}
+                         | {k: doc["terms"][k] for k in ("expected_usd", "driver_minutes_expected", "rule_minutes",
+                                                          "driver_minutes", "floor_covered_bytes_per_s",
+                                                          "launcher")}, indent=1, default=str))
+        if "--write-diag" in a:
+            (LOGS / "plans" / f"proposal_{DIAG_KIND}.json").write_text(json.dumps(doc, indent=1, default=str) + "\n")
         return 0
     if "--write-mix-train" in a or "--mix-train" in a:
         #: v1.1-mix's recovery kind alone: every other kind's proposal stays as written

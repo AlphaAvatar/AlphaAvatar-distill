@@ -946,7 +946,14 @@ def test_the_earlier_experiments_designs_identities_and_records_are_unchanged():
              ":(exclude)logs/stages/stage-1/depth_margin_selection/plans/proposal_dms_train_mix.json",
              ":(exclude)logs/stages/stage-1/depth_margin_selection/runs/dms_train_mix_*",
              *(f":(exclude)scripts/stages/stage-1/depth_margin_selection/{f}" for f in
-               ("inits.py", "mix_training.py", "tests/test_mix_training.py"))]
+               ("inits.py", "mix_training.py", "tests/test_mix_training.py")),
+             #: 2026-12-11 (maintainer): the margin-retention diagnostic, a measurement kind of its own (its design,
+             #: logic, driver, test and proposal, its runs); nothing selected or trained, every record above unchanged
+             ":(exclude)configs/stages/stage-1/depth_margin_selection/margin_diag_design.json",
+             ":(exclude)logs/stages/stage-1/depth_margin_selection/plans/proposal_dms_margin_diag.json",
+             ":(exclude)logs/stages/stage-1/depth_margin_selection/runs/dms_margin_diag_*",
+             *(f":(exclude)scripts/stages/stage-1/depth_margin_selection/{f}" for f in
+               ("margin_diag.py", "margin_diag_driver.py", "tests/test_margin_diag.py"))]
     for p in ("configs/stages/stage-1/depth_residual_selection", *drs,
               "logs/stages/stage-1/depth_residual_selection/inits", "logs/stages/stage-1/depth_residual_selection/plans",
               "logs/stages/stage-1/depth_residual_selection/runs", "logs/stages/stage-1/depth_residual_selection/results",

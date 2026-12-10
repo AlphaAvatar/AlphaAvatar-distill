@@ -415,3 +415,26 @@ gradient margin, real-bypass margin). Records here follow AGENTS.md 3.2 (budget 
   takes the kind and arm from the run's authorization and refuses a command line that disagrees.
 - Not done (per the brief): no second seed, no baseline replacement. Revisit when: the maintainer reads
   `docs/stages/stage-1/depth_margin_selection/V1_1_MIX.md` sections 4-6.
+
+## 2026-12-11 — Maintainer: v1.1-mix accepted as measured, R stays the baseline; the margin-retention diagnostic granted (dms_margin_diag)
+
+- Decision (maintainer brief 2026-12-11, UTC 2026-12-10T18Z): v1.1-mix's formal seed-20260726 training and
+  evaluation results are accepted; R (`depth_margin_real`, `stage1.depth.real_margin_v1`) stays the Stage 1 depth
+  initialization baseline; no second v1.1-mix seed. Stage 1 depth initialization research stays OPEN: V3 (auxiliary
+  losses on top of the earlier recurrent-computation mechanism) is to be discussed after this round; nothing of V3 is
+  designed, frozen, implemented or run now.
+- Granted: `dms_margin_diag`, a post-hoc diagnostic of margin retention through recovery: J, P, Q and the preference
+  coverage A_pref of R seeds 20260726 / 20260801 and v1.1-mix seed 20260726 on the frozen 558 pairs, with the
+  selection's own scorer, materialization, weights and protocol (`configs/.../margin_diag_design.json`). One L40S;
+  per session $3.00; every attempt together $5.00; $1.00 closeout reserve; project cap stays $1,350; no top-up, no
+  raise, no closed remainder; nothing cut, skipped or shortened to fit. The inits' P/Q/J are reported from their
+  verified selection records; the session also re-reads both inits as the reproduction gate (each within the
+  registered 5e-5 of its record before any final is read) and for the per-pair values the flips need.
+- Priced at $0 against the live ledger (2026-12-10T18:24Z: $39.9923 under the cap, balance $50.07): expected $1.08
+  (driver 17.9 min); bound 88.2 driver minutes, all-in $2.73 at $1.11/h; capacity and reserve $6.00 fit.
+- Session input: R seed 20260726's final lives only on the dev box (storage option A), so a TRANSFER copy was put at
+  `transfer/stage1_depth_margin_selection/margin_diag/...` (2026-12-10T18:19:46Z, verified by re-download;
+  `storage/margin_diag_transfer.json`); the tombstoned durable path is untouched; the copy is removed after closeout.
+- After the diagnostic: v1.1-mix's closeout; its weights may be retired under AGENTS.md 2.5 if no use remains and every
+  result, generation, diagnostic and provenance is saved and re-checked. Never touched: R's init and both finals, and
+  any protected artifact the V3 recurrence work may need.

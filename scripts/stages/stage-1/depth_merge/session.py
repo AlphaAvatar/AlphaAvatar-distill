@@ -99,6 +99,9 @@ class CustomKind:
     local_assets: tuple = ()
     disk_gb: int = 150
     driver_args: str = ""                          #: appended to the driver's command (e.g. which manifest it reads)
+    #: the driver takes ``--session-deadline-utc`` (the billed window's end, as the training driver does) and keeps
+    #: its own work inside it; off for every kind written before 2026-12-11, whose drivers take no such argument
+    takes_deadline: bool = False
 
 
 @dataclass(frozen=True)
@@ -608,8 +611,10 @@ def command(v: Variant, launch, kind: str, arm: str | None, ctx, plan) -> str:
     if kind in v.custom:
         ck = v.custom[kind]
         work = f"/workspace/{v.session_kind}_work"
+        deadline = (ctx.evidence or {}).get("billed_window_deadline_utc") if ck.takes_deadline else None
         cmd = (f"{ck.driver} --run-id {shlex.quote(ctx.args.run_id)} --out {ev} --work {work} --status {status} "
-               f"--device cuda {ck.driver_args} {resume}")
+               f"--device cuda {ck.driver_args} "
+               + (f"--session-deadline-utc {deadline} " if deadline else "") + resume)
     elif v.is_build(kind):
         from stages.depth_merge import build_driver as BD
         b_arm = v.build_kinds[kind]

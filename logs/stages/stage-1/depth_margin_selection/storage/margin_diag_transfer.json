@@ -1,0 +1,47 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.transfer_copy/v1",
+ "what": "a TRANSFER copy of R's seed-20260726 final (depth_margin_real-s20260726/final e8b05426...), the margin-retention diagnostic's session input; its registered durable copy stays the dev box (finals_depth_margin_real.json, maintainer storage option A, 2026-12-04)",
+ "purpose": "dms_margin_diag reads it on the pod (the dev box's uplink, ~0.7 MB/s, cannot feed a paid pod)",
+ "source": {
+  "path": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/depth_margin_real-s20260726/final/e8b05426a82b8dd5",
+  "record": "logs/stages/stage-1/depth_margin_selection/storage/finals_depth_margin_real.json",
+  "files_sha256_on_disk_rehashed": "2026-12-10T18:07Z, before the upload: all four equal the record's"
+ },
+ "tombstoned_durable_path": {
+  "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260726/final/e8b05426a82b8dd5",
+  "tombstone": "relay_dms_option_a_dms_final_depth_margin_real_e8b05426a82b8dd5",
+  "untouched": "this copy is written to the transfer namespace, never to the tombstoned durable path: the tombstone stands"
+ },
+ "relay": "AlphaAvatar/aadistill-artifacts",
+ "prefix": "transfer/stage1_depth_margin_selection/margin_diag/depth_margin_real-s20260726/final/e8b05426a82b8dd5",
+ "files_sha256": {
+  "config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+  "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+  "model.safetensors": "e8b05426a82b8dd555de95fc29d3459e22b84e85340c5165d02b1673d179933c",
+  "run_completion.json": "37eafc6adcde0d9a5577addcfc16c8f43552e3d1a35c1ebfbb9aaa619078396e"
+ },
+ "bytes": {
+  "config.json": 1153,
+  "generation_config.json": 143,
+  "model.safetensors": 8015427400,
+  "run_completion.json": 3205
+ },
+ "verified": true,
+ "put": {
+  "quota": "4 object(s), 7.46 GiB: ACCEPTED (200) 4/4 granted an upload action",
+  "uploaded": [
+   "config.json",
+   "generation_config.json",
+   "model.safetensors",
+   "run_completion.json"
+  ],
+  "upload_seconds": 108.8,
+  "verify_seconds": 585.4,
+  "utc": "2026-12-10T18:19:46Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed"
+ },
+ "put_note": "xet deduplication: 60.2 MB of new data went up for the 8.02 GB file (its chunks were still in the store from the training session's put, 2026-12-05)",
+ "retention": "removed (paths and LFS objects, verified absent) after the diagnostic's closeout; the dev box copy is never touched",
+ "status": "ON_RELAY",
+ "authorized_by": "maintainer brief 2026-12-11 (the diagnostic reads R's seed-20260726 final, dev box)"
+}

@@ -1,0 +1,222 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.margin_diagnostic_design/v1",
+ "kind": "dms_margin_diag",
+ "status": "REGISTERED before any measurement of a recovered student",
+ "decided_by": "maintainer brief 2026-12-11: a post-hoc diagnostic of margin retention through recovery training, then v1.1-mix's closeout; R stays the Stage 1 depth baseline",
+ "role": "post-hoc diagnostic only: it measures three recovered students and their two inits with the selection's own scorer on the selection's frozen pairs; it redefines no selection metric, selects nothing, never reads eval-set-1 to adjust a score or a rule, and authorizes nothing",
+ "questions": [
+  "Does the margin increment v1.1-mix gained at initialization (+0.013971 over R) survive full KD recovery?",
+  "How do P, Q and J of R and v1.1-mix change from init to recovered student?",
+  "Does a margin change come from the preferred responses' scores or from the dispreferred ones'?",
+  "Do R's two training seeds differ in J the way they differ in eval-set-1 reasoning accuracy?",
+  "Can J improve while the preference coverage A_pref and the final reasoning accuracy do not?"
+ ],
+ "protocol": {
+  "pairs_and_weights": "depth_margin_selection's frozen 558 pairs (dms_pref@v1, data contract APPROVED, its frozen set) at the frozen full-set weights (\u03a3 w = 1), never renormalised, no pair dropped or edited",
+  "materialization": "rows.materialize(frozen, formal=True): D's packed calibration rows (seeded shuffle, sequential packing with truncation, prefix restart, ordinary causal attention), each non-original response an ordinary causal branch, scored on supervised_target_v1 (thinking text included), each response normalised by its own scored count; refused unless equal, key for key, to the selection's recorded materialization",
+  "materialization_reference": {
+   "path": "logs/stages/stage-1/depth_margin_selection/runs/dms_mix_select_20261208_204404/evidence/records/materialization.json",
+   "sha256": "28161702ba8eec7788c85e89a3e00d8946b8095d00f8a0bee14df0c6ceeddcd9",
+   "summary": {
+    "packing": {
+     "packing_identity": "f134fa8ce401bfba529c1f5aaf2d1de48a17447229160ad457951a11fd837093",
+     "segments": 636,
+     "scored_positions": 231217,
+     "fragments": 78,
+     "repeated_scored_positions": 20014,
+     "sequences": 79,
+     "non_padding_tokens": 644493
+    },
+    "ready_turns": 558,
+    "turns": 558,
+    "weight_materialized": 1.0,
+    "weight_unfilled": 0.0,
+    "weights_sha256": "6850895aa136a485bf9c3581813be426996248e7feb813459f33806cd2f23028",
+    "formal": true,
+    "rows": 79,
+    "row_tokens": 644493,
+    "branches": 569,
+    "branch_tokens": 62248,
+    "max_branch_sequence": 8192,
+    "max_branches_in_a_row": 15,
+    "max_branch_tokens_in_a_row": 3294,
+    "branch_attention_pairs": 257453668,
+    "row_attention_pairs": 2632786587
+   }
+  },
+  "scorer": "mix_driver.MixScorer.measure's loop exactly (R's MarginScorer forwards: response_margin.response_logprob_sums per packed row and its branches, head_chunk 1024, max_length 8192; float64 weighted terms), with each response's sum also kept per item (margin_diag_driver.DiagScorer); J, P, Q and A from the same sums in the same order",
+  "load": "mix_driver.load_standalone: Qwen3ForCausalLM.from_pretrained(dtype=bfloat16, sdpa), use_cache False, eval, frozen -- the selection's standalone readings. The finals are stored in float32 (training's master weights) and cast to bfloat16 on load exactly as the inits were read; every loaded tensor is checked equal to its file tensor cast to bfloat16 (the tied head included)",
+  "teacher": "not loaded: no part of this measurement needs the teacher's forward (the shared setup still downloads its snapshot; nothing reads it)",
+  "device": "one NVIDIA L40S, models measured one after another, each freed before the next is fetched"
+ },
+ "models": [
+  {
+   "key": "R_init",
+   "arm": "depth_margin_real",
+   "stage": "init",
+   "seed": null,
+   "source": {
+    "record": "logs/stages/stage-1/depth_margin_selection/inits/depth_margin_real/init_record.json",
+    "record_sha256": "3086c0be26043a902707735efc164c82d059f78dc9559a0f5f3160df5f86ec2e",
+    "relay": "AlphaAvatar/aadistill-artifacts",
+    "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/init/f7bff85acd6ddbd7/init",
+    "files_sha256": {
+     "model.safetensors": "a16c81adb7f88059009cd8511940455024d87e47ccc3daae463e4061df8413c5",
+     "config.json": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db"
+    },
+    "bytes": {
+     "model.safetensors": 4007722928,
+     "config.json": 1148
+    },
+    "artifact_digest": "f7bff85acd6ddbd73309abfcd9dec52273d5bc726d587093eb96819c8ec59355",
+    "num_parameters": 2003851776
+   },
+   "reference_reading": {
+    "path": "logs/stages/stage-1/depth_margin_selection/runs/dms_mix_select_20261208_204404/evidence/records/gates.json",
+    "sha256": "6fb8abbf6051b49d66fab8b90f2b1ad869f40f9ba79c3c0379901e0bbc6d18fe",
+    "at": "reproduction :: standalone_R",
+    "J": 0.09427410996121227,
+    "P": -10.262582056459701,
+    "Q": -10.356856166420924,
+    "A": 20.61943822288062
+   }
+  },
+  {
+   "key": "mix_init",
+   "arm": "depth_margin_mix",
+   "stage": "init",
+   "seed": null,
+   "source": {
+    "record": "logs/stages/stage-1/depth_margin_selection/inits/depth_margin_mix/init_record.json",
+    "record_sha256": "bee94acb0af5797493b28df9389ae4bc06048f605b3bd523fe966c4134ecc485",
+    "relay": "AlphaAvatar/aadistill-artifacts",
+    "prefix": "durable/stage1_depth_margin_selection/depth_margin_mix/init/c9912f82c16b27b5/init",
+    "files_sha256": {
+     "model.safetensors": "71a5930d2c5187f311c1bc83768406c8a5eed26f40132983ff2db3b03664db35",
+     "config.json": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db"
+    },
+    "bytes": {
+     "model.safetensors": 4007722928,
+     "config.json": 1148
+    },
+    "artifact_digest": "c9912f82c16b27b5e27a2562fa3413a2beed057643be4c6edb8606708fc0c7dd",
+    "num_parameters": 2003851776
+   },
+   "reference_reading": {
+    "path": "logs/stages/stage-1/depth_margin_selection/runs/dms_mix_select_20261208_204404/evidence/selection_record.json",
+    "sha256": "25370af4fe55b7e8e2966f56d6b74a3e0a6b592996aede0c0555805136b8b7a5",
+    "at": "final :: J_standalone",
+    "J": 0.10824472996808909,
+    "P": -10.843552773626126,
+    "Q": -10.95179750359421,
+    "A": 21.79535027722034
+   }
+  },
+  {
+   "key": "R_s20260726",
+   "arm": "depth_margin_real",
+   "stage": "final",
+   "seed": 20260726,
+   "source": {
+    "record": "logs/stages/stage-1/depth_margin_selection/storage/finals_depth_margin_real.json",
+    "record_sha256": "1a683a6ec190f77b2509294b194c1111df244db8fd26326cf17688eee1d40cb3",
+    "files_sha256": {
+     "model.safetensors": "e8b05426a82b8dd555de95fc29d3459e22b84e85340c5165d02b1673d179933c",
+     "config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+     "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+     "run_completion.json": "37eafc6adcde0d9a5577addcfc16c8f43552e3d1a35c1ebfbb9aaa619078396e"
+    },
+    "producer_run": "dms_train_20261204_214016",
+    "kept_on": "dev_box",
+    "relay": "AlphaAvatar/aadistill-artifacts",
+    "prefix": "transfer/stage1_depth_margin_selection/margin_diag/depth_margin_real-s20260726/final/e8b05426a82b8dd5",
+    "transfer_record": "logs/stages/stage-1/depth_margin_selection/storage/margin_diag_transfer.json",
+    "transfer_record_sha256": "7568e287a9c367c740fa49103e9395d82483ed419d359ae96b53d159246c7d32",
+    "bytes": {
+     "config.json": 1153,
+     "generation_config.json": 143,
+     "model.safetensors": 8015427400,
+     "run_completion.json": 3205
+    },
+    "training_closeout": {
+     "path": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_214016/closeout/session_completion.json",
+     "sha256": "c3f57f352ae879a3c481c27980104aadb95c829ebc68d30c91b948d648885be4",
+     "status": "COMPLETE"
+    }
+   },
+   "reference_reading": null
+  },
+  {
+   "key": "R_s20260801",
+   "arm": "depth_margin_real",
+   "stage": "final",
+   "seed": 20260801,
+   "source": {
+    "record": "logs/stages/stage-1/depth_margin_selection/storage/finals_depth_margin_real_s20260801.json",
+    "record_sha256": "85dabd75d9b211d1cf86b9aaa7b39ac98c01d5fd8dcb529c04a26bb26fe0b880",
+    "files_sha256": {
+     "model.safetensors": "c3e8584820a3d42c9fd590b02e680915ec6c740a05530dd54c92bdb9f674ccb5",
+     "config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+     "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+     "run_completion.json": "c64eff254eaa01edbb63ce7bf17d6f22b46e86b5907ee72a0d9a9a986d10ddbf"
+    },
+    "producer_run": "dms_train_real_s20260801_20261207_095731",
+    "kept_on": "relay",
+    "relay": "AlphaAvatar/aadistill-artifacts",
+    "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c",
+    "training_closeout": {
+     "path": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_real_s20260801_20261207_095731/closeout/session_completion.json",
+     "sha256": "ddc1d2e183c48cc8a993f69d4699b59eff2dad16102a2a9a48b02fca2f08dde2",
+     "status": "COMPLETE"
+    }
+   },
+   "reference_reading": null
+  },
+  {
+   "key": "mix_s20260726",
+   "arm": "depth_margin_mix",
+   "stage": "final",
+   "seed": 20260726,
+   "source": {
+    "record": "logs/stages/stage-1/depth_margin_selection/storage/finals_depth_margin_mix.json",
+    "record_sha256": "091c683b32067116c5b6900a93602603b66a77a25f162ce0568afe75ef382b8e",
+    "files_sha256": {
+     "model.safetensors": "e43e12296957c58c6431d1ef05e53b7e65a971bd4d3718912ad6b18e34dc077a",
+     "config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+     "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+     "run_completion.json": "ba208a8fe3546bdcbb7727f92ce32c8078e961628351bfec3a8796e5cf6eafc5"
+    },
+    "producer_run": "dms_train_mix_20261209_093937",
+    "kept_on": "relay",
+    "relay": "AlphaAvatar/aadistill-artifacts",
+    "prefix": "durable/stage1_depth_margin_selection/depth_margin_mix/depth_margin_mix-s20260726/final/e43e12296957c58c",
+    "training_closeout": {
+     "path": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_mix_20261209_093937/closeout/session_completion.json",
+     "sha256": "078ed02e09d7ed75d2b3646f216a2ff9a1fd965981e3ab7cec4c266a7060be97",
+     "status": "COMPLETE"
+    }
+   },
+   "reference_reading": null
+  }
+ ],
+ "gates": {
+  "identity": "every fetched file's sha256 the design's; a final's run_completion.json completed_all_steps and final_step 9,701; its producing session's closeout COMPLETE; 16 layers and 2,003,851,776 parameters; the loaded bf16 tensors equal the file's",
+  "repeatability": "every model measured twice in the session: J, P, Q, A and every item's two response sums equal bit for bit, else STOPPED_NOT_REPRODUCIBLE",
+  "reading": "mix.reading_problems: J, P, Q, A finite and |J - (P - Q)| <= decomposition_rel x A (1e-12, mix_design.json :: consistency)",
+  "per_item": "\u03a3_i (t_i^+ + t_i^-) of the per-item weighted terms equals the reading's J within the same bound; every one of the 558 turns has both responses scored",
+  "reproduction": "each init's J, P and Q within the registered cross-execution bound (5e-05, mix_design.json :: consistency) of its recorded selection reading, else STOPPED_CROSS_EXECUTION before any final is fetched",
+  "deadline": "before each model, its fetch at the slowest rate this session has seen (20 MB/s before the first) plus its load and two readings must end 10 minutes before the billed window's deadline, else STOPPED_DEADLINE: the models measured stay secured and a later attempt measures only the rest"
+ },
+ "consistency": {
+  "cross_execution_abs": 5e-05,
+  "decomposition_rel": 1e-12
+ },
+ "analysis": {
+  "per_model": "P, Q, J (the reading and \u03a3 w_i m_i), A_pref weighted, the preferred response's wins unweighted (count / 558), m_i > 0 / = 0 / < 0, the per-item margin's quantiles [0.0, 0.01, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99, 1.0] and its weighted mean",
+  "breakdowns": "pair type (correct_vs_wrong 526; wrong_vs_wrong, unverifiable_vs_wrong, unverifiable_vs_unverifiable apart), task domain, subtype, mode (thinking / non-thinking), the pair's contrast and the positive's source; each group's share of J",
+  "comparisons": "v1.1-mix - R at seed 20260726 (finals) and at init; R seed 20260801 - R seed 20260726; each final - its own init: dP, dQ, dJ, dA_pref; preference flips item by item (+ to -, - to +); each group's share of dJ; the items whose |w_i dm_i| is largest and dJ without them",
+  "intervals": "descriptive: paired percentile 95% cluster bootstrap (10,000 draws, seed 20261120: the registered analysis' draws and seed) over the 461 source tasks (a task's turns and its two modes resampled together); weighted means as ratio estimators; one training seed per model, so no interval covers training-seed variation",
+  "accuracy": "eval-set-1's recorded static fluid core accuracies, both modes, shown beside J; no correlation is computed or claimed from three models"
+ },
+ "authorizes": "nothing: a diagnostic; R stays the Stage 1 depth baseline"
+}

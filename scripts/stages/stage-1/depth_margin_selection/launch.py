@@ -5,9 +5,8 @@ a granted launch).
     PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python scripts/stages/stage-1/depth_margin_selection/launch.py \\
         {budget|grant|issue|launch|closeout|position|stage-resume} --kind <kind> [--arm <arm>] ...
 
-Six kinds on DMR1's session mechanism (`stages.depth_merge.session`; one L40S, the container disk, no network
-volume), each funded by its own grant (``logs/stages/stage-1/depth_margin_selection/budget/approvals/<kind>_grant.json``)
--- none exists:
+The kinds, on DMR1's session mechanism (`stages.depth_merge.session`; one L40S, the container disk, no network
+volume), each funded by its own grant (``logs/stages/stage-1/depth_margin_selection/budget/approvals/<kind>_grant.json``):
 
 * ``dms_generate`` (`gen_driver`): the frozen generation requests (staged with the session, bound by sha256), the
   teacher checked by its bytes; every finished chunk sealed and secured to the dev box as it appears; a later
@@ -34,6 +33,10 @@ volume), each funded by its own grant (``logs/stages/stage-1/depth_margin_select
   generated training design (``training_design_mix.json``, the arm's own in `depth_merge.common.ARMS`): its plan is
   R's unit with only the initialization, the arm and unit names and the paths replaced; its final stays on the relay.
   Its own grant.
+* ``dms_margin_diag`` (maintainer 2026-12-11, `margin_diag_driver`): the margin-retention diagnostic -- J, P, Q and
+  the preference coverage of R's two recovered seeds, v1.1-mix's recovered seed and both untrained inits on the frozen
+  558 pairs with the selection's own scorer (``margin_diag_design.json``); nothing trained, selected or uploaded, the
+  teacher never loaded; the driver keeps inside the billed window's deadline (``takes_deadline``). Its own grant.
 
 Dollar amounts live in the proposals and grants, never here. ``issue`` and ``launch`` are authorization actions: a
 preparation round runs ``budget`` only.
@@ -67,11 +70,15 @@ MIX_DESIGN = "configs/stages/stage-1/depth_margin_selection/mix_design.json"
 #: v1.1-mix's single-seed recovery (maintainer 2026-12-09): a training kind of its own, under the arm's own design
 TRAIN_MIX = "dms_train_mix"
 MIX_TRAINING_DESIGN = "configs/stages/stage-1/depth_margin_selection/training_design_mix.json"
+#: the margin-retention diagnostic (maintainer 2026-12-11): a measurement kind of its own, funded by its own grant
+DIAG = "dms_margin_diag"
+DIAG_DESIGN = "configs/stages/stage-1/depth_margin_selection/margin_diag_design.json"
 BASELINE_RECORD = "configs/stages/stage-1/depth_initialization_baseline.json"
 SCRIPTS = tuple(f"scripts/stages/stage-1/depth_margin_selection/{n}" for n in (
     "__init__.py", "common.py", "pairs.py", "verdicts.py", "generation.py", "gen_driver.py", "freeze.py",
     "contract.py", "rows.py", "search.py", "teacher.py", "inits.py", "driver.py", "training_design.py", "plan.py",
-    "analysis.py", "seed2_analysis.py", "baseline.py", "mix.py", "mix_driver.py", "mix_training.py", "launch.py")) + (
+    "analysis.py", "seed2_analysis.py", "baseline.py", "mix.py", "mix_driver.py", "mix_training.py", "margin_diag.py",
+    "margin_diag_driver.py", "launch.py")) + (
     "scripts/stages/stage-1/depth_merge/merge.py", "scripts/stages/stage-1/reasoning_inheritance/layer_merge.py",
     "scripts/stages/stage-1/teacher_parent_initialization/init_driver.py") + ("scripts/stages/stage-2/teacher_modes/full_search.py",
                                     "scripts/stages/stage-2/teacher_modes/tool_episodes.py",
@@ -144,6 +151,18 @@ def mix_relay_bytes() -> int:
     return int(int(sizes["init_bf16"]) * 17 / 16) + (1 << 20) + GIB
 
 
+def diag_conditions(root: Path) -> dict:
+    """The diagnostic's inputs by sha256 (`margin_diag.conditions`): the approved contract and its frozen set, the
+    calibration file and the design, every model record re-deriving the design's sources; the pod re-derives them."""
+    from stages.depth_margin_selection import margin_diag as MDG
+    return MDG.conditions(root)
+
+
+def diag_completion(out: Path) -> dict:
+    from stages.depth_margin_selection import margin_diag as MDG
+    return MDG.completion_problems(out)
+
+
 def generate_completion(out: Path) -> dict:
     rep = Path(out) / "report.json"
     if not rep.is_file():
@@ -182,12 +201,12 @@ VARIANT = S.Variant(
     key="DMS", plan_id="stage1.depth_margin_selection", logs=Path("logs/stages/stage-1/depth_margin_selection"),
     session_kind="stage1_depth_margin_selection",
     build_kinds={GEN: "depth_margin_generation", SEL: "depth_margin_selection", RES: "depth_margin_resample",
-                 MIX: "depth_margin_mix"},
+                 MIX: "depth_margin_mix", DIAG: "depth_margin_diagnostic"},
     train_kinds={TRAIN: ("depth_margin_grad", "depth_margin_real"), TRAIN_S2: ("depth_margin_real",),
                  TRAIN_MIX: ("depth_margin_mix",)},
     kind_designs={TRAIN_S2: SEED2_DESIGN},
     kind_files={TRAIN_S2: (SEED2_DESIGN,), MIX: (MIX_DESIGN, BASELINE_RECORD),
-                TRAIN_MIX: (MIX_TRAINING_DESIGN, MIX_DESIGN)},
+                TRAIN_MIX: (MIX_TRAINING_DESIGN, MIX_DESIGN), DIAG: (DIAG_DESIGN, MIX_DESIGN)},
     identity_files=(DESIGN, TRAINING_DESIGN), artifact_spec="configs/stages/stage-1/depth_margin_selection/artifacts.json",
     label="DMS", grant_prefix="", scripts=SCRIPTS,
     custom={
@@ -215,7 +234,14 @@ VARIANT = S.Variant(
             teacher=_teacher(), conditions=mix_conditions, completion=mix_completion,
             relay_need_bytes=mix_relay_bytes(), evidence_bound_gib=0.5,
             local_assets=("artifacts/stages/stage-2/teacher_modes/calibration_v3",
-                          "artifacts/stages/stage-2/teacher_modes/state_eval_hybrid_v3"), disk_gb=150)})
+                          "artifacts/stages/stage-2/teacher_modes/state_eval_hybrid_v3"), disk_gb=150),
+        DIAG: S.CustomKind(
+            arm="depth_margin_diagnostic", driver="scripts/stages/stage-1/depth_margin_selection/margin_diag_driver.py",
+            description="DMS margin diagnostic: J, P, Q and preference coverage of R's two recovered seeds, v1.1-mix's "
+                        "recovered seed and both inits on the frozen pairs (nothing trained or uploaded)",
+            teacher=_teacher(), conditions=diag_conditions, completion=diag_completion, relay_need_bytes=0,
+            evidence_bound_gib=0.5, local_assets=("artifacts/stages/stage-2/teacher_modes/calibration_v3",),
+            disk_gb=100, takes_deadline=True)})
 STUDY = VARIANT.study()
 
 
