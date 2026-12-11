@@ -37,7 +37,6 @@ from __future__ import annotations
 import argparse
 import copy
 import json
-import math
 import statistics
 import sys
 import time
@@ -147,6 +146,21 @@ def monitor_config(root: Path = REPO) -> dict:
             "categories": dict(MONITOR_CATEGORIES)}
 
 
+def comparator(root: Path = REPO) -> dict:
+    """R's seed-20260726 unit as the depth baseline record names it (`depth_margin_selection.baseline.comparator`),
+    with every binding checked EXCEPT an untracked ``artifacts/`` file absent from this tree (`v3_mse._shipped_only`:
+    the selection method's calibration items, which nothing here reads). On the dev box every binding is present and
+    the result is the full resolver's; in a clean checkout of the commit it is the same comparator (the bundle check
+    found the full resolver refusing there, 2026-12-11)."""
+    from stages.depth_margin_selection import baseline as B
+    doc = B.load(Path(root))
+    bad = B.problems(V3._shipped_only(doc, Path(root)), Path(root))
+    if bad:
+        raise V3TrainError(f"{B.RECORD} does not hold: {bad[:4]}")
+    seeds = doc["post_training_comparators"]["seeds"]
+    return {"baseline_id": doc["baseline_id"], "arm": B.ARM, "seed": SEED, **seeds[str(SEED)]}
+
+
 # ---- the design -----------------------------------------------------------------------------------------------------
 
 def schedule_entry(root: Path = REPO) -> dict:
@@ -167,7 +181,6 @@ def schedule_entry(root: Path = REPO) -> dict:
 def design_doc(root: Path = REPO) -> dict:
     """R's training design, unchanged but for the keys this function replaces or adds (module docstring); a test
     compares every key it keeps."""
-    from stages.depth_margin_selection import baseline as B
     src = read_json(Path(root) / rel(R_DESIGN))
     rec_d = read_json(Path(root) / rel(DMR1R_DESIGN))
     v3d = V3.design(root)
@@ -266,8 +279,7 @@ def design_doc(root: Path = REPO) -> dict:
                          "(tests/training/test_gradient_monitor.py)",
             "no_rule": "never changes lambda, a layer weight, the learning rate or the plan; no science-based stop"}}
     out["storage"] = storage_doc(src, rec_d)
-    from stages.depth_margin_selection import baseline as B2
-    cmp = B2.comparator(SEED, root)
+    cmp = comparator(root)
     out["comparator"] = {**cmp, "unit": f"depth_margin_real-s{SEED}",
                          "reuse": "R's seed-20260726 training and evaluation, never retrained or re-evaluated (its final, "
                                   "recipe, protocol and generation files verified, v3_mse_training.control_check)",
@@ -409,8 +421,6 @@ def step0_doc(store_out: Path | None = None, root: Path = REPO) -> dict:
     sha256 recorded). Exactly the monitor's definitions; lambda 2.5."""
     import numpy as np
     from aadistill.training.train import gradient_geometry
-    rd = read_json(Path(root) / rel(V3.DESIGN))
-    res = read_json(Path(root) / rel(DIAG_RESULT))
     store_out = Path(store_out) if store_out else Path(read_json(
         Path(root) / f"logs/stages/stage-1/depth_recurrence/runs/{DIAG_RUN}/closeout/session_completion.json")["scr"]) / "store/out"
     rows_p = store_out / "v3_mse_diag" / "rows.npz"
@@ -565,11 +575,10 @@ def control_check(root: Path = REPO) -> dict:
     and its registered correct counts on the static fluid core in both modes."""
     from aadistill.infrastructure.manifest import sha256_json
     from stages.depth_end_residual_selection import analysis as EA
-    from stages.depth_margin_selection import baseline as B
     d = read_json(Path(root) / rel(DESIGN))
     c = d["comparator"]
     bad = []
-    now = B.comparator(SEED, root)
+    now = comparator(root)
     if any(now.get(k) != c.get(k) for k in now):
         bad.append("the design's comparator is not what the depth baseline record resolves now")
     store = Path(c["secured_evaluation"]).expanduser()
@@ -714,7 +723,6 @@ def terms(root: Path = REPO, cap_usd: float = TARGET["per_session_hard_cap_usd"]
     unit_deadline_h = round((d_max - pre_bound - post_bound) / 60, 2)
     train_with_monitor_h = (train_min + monitor_min) / 60
     reserve_h = v["training_deadline_reserve_seconds"] / 3600
-    from stages.single_operator_budget.proposal import MAX_PRICE
     from stages.depth_merge import proposal as DP
     rate = DP.sob1_proposal().rate(DP.cost_model())
     expected_usd = round((expected_driver + v["create_to_setup_done_min"]) / 60 * rate, 2)
@@ -871,7 +879,7 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     if a.cmd == "design":
         if a.write:
-            d = write_design()
+            write_design()
             print(json.dumps({"design": rel(DESIGN), "sha256": sha256_file(DESIGN)}))
             return 0
         bad = design_problems()

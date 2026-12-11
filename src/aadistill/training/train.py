@@ -1458,7 +1458,7 @@ class Trainer:
         term's g_m (weight 1, its per-layer states recorded). Each trainable tensor -- a shared block's parameter
         once, as `named_parameters` lists it -- gives its float64 Gram entries against the staged copy (one tensor on
         the device at a time). No optimizer step; the caller restores the RNG and the counters."""
-        cfg, loss_cfg, gm = self.cfg, self.cfg["loss"], self.cfg["gradient_monitor"]
+        loss_cfg, gm = self.cfg["loss"], self.cfg["gradient_monitor"]
         n = int(self.train_ids.shape[0])
         if any(not 0 <= int(i) < n for i in block_indices):
             raise ValueError(f"gradient_monitor block indices {block_indices} outside the {n} training sequences")
