@@ -1,0 +1,74 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.v3_mse_training_bundle_check/v1",
+ "commit": "0a358bc54e7c3276f608e5f9c5064c1f8c24ad7e",
+ "clone_head": "0a358bc54e7c3276f608e5f9c5064c1f8c24ad7e",
+ "checked_utc": "2026-12-11T20:31:23Z",
+ "how": "git bundle of the commit (as the launcher stages it; local, not uploaded) cloned into a clean directory: tracked files only, no artifacts/, no untracked file; every probe ran with the clone's src and scripts first on the path",
+ "bundle_sha256": "667446169142078c8bc532fd40350676fee419610c48f03649c661930446e36e",
+ "conditions_equal_dev_box": true,
+ "identity_hash_equal_dev_box": true,
+ "identity_hash": "e823f6bfab7b9f6e31c6a23f4b48aaa1d9ed118500c97b1b5b17916ba6f278a2",
+ "conditions": {
+  "identity:configs/stages/stage-1/depth_recurrence/design.json": "6456835a16e6be62d8a23e0cc2dd90b41ea98380ca19b81d36cbee4618d108f4",
+  "identity:configs/stages/stage-1/depth_recurrence/recurrent_config.json": "3b8c0a8a6f5552c20246256a52f10ea14bfd53d736393d02ab5fb4dff630636c",
+  "identity:configs/stages/stage-1/depth_recurrence/base_config.json": "191c51bba334acefae547b6f563f8229f6ca6b55ece3ff6d89b5e22807d9f019",
+  "identity:configs/stages/stage-1/depth_recurrence/recurrent_config_split.json": "c83c6be5b6bf7b598cf56e97073c970741fbf6216db8bf363fedd703e18ceeb8",
+  "identity:configs/stages/stage-1/depth_recurrence/execution.json": "f5cb7a433266ff4cc234939b0b43017e2bdedd5588041a477785871b7618e24f",
+  "identity:configs/stages/stage-1/depth_merge/split_config.json": "b79e231d2348b3ff00d7928dbbfefdedef5c9fbcc23c3099435e73025f1f52f6",
+  "identity:configs/stages/stage-1/depth_merge/design.json": "e9ec8fc6118f1cfcbfa533357b81012d302c9d6c1d2d9a5edf763c402acd36cd",
+  "identity:configs/stages/stage-1/depth_recurrence/v3_mse_training_design.json": "1b2c069dff5bc63661d65be40b1c229f837341a0f33f2e43f03035d123fce327",
+  "identity:configs/stages/stage-1/depth_recurrence/execution_v3_mse.json": "67c22308d04cb4124050ddc298642704756675c181b5b6f49a96e855fd676eea",
+  "identity:configs/stages/stage-1/depth_recurrence/v3_mse_design.json": "9fcbb364853895729669c363bf13d38e107cf271bf1ebb2fcca58d7f63390afb",
+  "identity:configs/stages/stage-1/depth_recurrence/recurrent_config_real.json": "6ca03c648ee9c6b31f1783bfe8a627f2b92cdca00adc54068190a83b759e2f13",
+  "identity:configs/stages/stage-1/depth_recurrence/base_config_real.json": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db",
+  "identity:configs/stages/stage-1/depth_initialization_baseline.json": "0fd1d6974b396b9296b5f650c0f2d177f62d013836bb42ff918f19d1a1b4eba8",
+  "arm": "depth_loop_real_mse",
+  "plan": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_real_mse.json",
+  "plan_sha256": "cb17e8bed55ca5869869f536cf9d4237d4906ff5cfd2ae4d26e8d60fcbad9f4a",
+  "init_record_sha256": "0df4df20db830b7c008cf3be7c06522d46977a3cd96cef1c4278a2b3c49747f5"
+ },
+ "plan_derives_in_clone": true,
+ "engine_validation_mode": "run",
+ "artifacts_in_clone": [
+  "artifacts/README.md",
+  "artifacts/index.json"
+ ],
+ "artifacts_tracked": [
+  "artifacts/README.md",
+  "artifacts/index.json"
+ ],
+ "untracked_calibration_items_present": false,
+ "modules_loaded_from": [
+  "<clone>/src/aadistill/__init__.py",
+  "<clone>/scripts/stages/stage-1/depth_merge/train_driver.py",
+  "<clone>/scripts/stages/stage-1/depth_recurrence/engine_check.py"
+ ],
+ "train_driver_help_rc": 0,
+ "experiment_tests_in_clone": {
+  "rc": 0,
+  "tail": "..............                                                           [100%]\n14 passed in 6.52s"
+ },
+ "note": "the pod also receives its relay inputs (the A-MIX pack) and local assets (battery_v2) at setup; the kind's conditions read neither",
+ "status": "PASSED",
+ "earlier_checks": [
+  {
+   "commit": "6333e836659babfc8cd6aecf96cf7cf909128154",
+   "checked_utc": "2026-12-11T20:27:36Z",
+   "status": "REFUSED",
+   "conditions_equal_dev_box": true,
+   "identity_hash_equal_dev_box": true,
+   "plan_derives_in_clone": true,
+   "experiment_tests_in_clone": {
+    "rc": 1,
+    "tail": "eline.py:113: BaselineError\n=========================== short test summary info ============================\nFAILED scripts/stages/stage-1/depth_recurrence/tests/test_v3_mse_training.py::test_the_design_init_record_and_plan_re_derive_and_differ_from_r_only_where_declared\n1 failed, 13 passed in 7.20s"
+   },
+   "why_refused": "one experiment test in the clone: the training design's derivation resolved R's comparator through the full baseline resolver, which also checks the untracked calibration items; fixed in 0a358bc5 (v3_mse_training.comparator). Every pod-side item passed"
+  },
+  {
+   "commit": "0a358bc54e7c3276f608e5f9c5064c1f8c24ad7e",
+   "checked_utc": "2026-12-11T20:29:59Z",
+   "status": "REFUSED",
+   "why_refused": "the check's own criterion, not the package: it required no artifacts/ directory, but artifacts/README.md and artifacts/index.json are tracked; the criterion is now 'the clone's artifacts/ files are exactly the tracked ones and the untracked calibration items are absent'. Every other item passed (conditions, identity, plan, driver, 14 tests)"
+  }
+ ]
+}
