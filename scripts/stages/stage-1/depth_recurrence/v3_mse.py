@@ -81,9 +81,40 @@ def read_json(p: Path):
 
 # ---- the schedule and the config ----------------------------------------------------------------------------------
 
+def _shipped_only(o, root: Path):
+    """The baseline record without its bindings to untracked ``artifacts/`` files absent here: a session ships the
+    commit's tracked files only, and this study reads none of those inputs (the calibration items are the selection
+    method's, not V3-MSE's). On the dev box every binding is present and checked (attempt 1,
+    v3_mse_diag_20261211_100514, refused at setup on exactly this: the pod recomputes the conditions)."""
+    if isinstance(o, dict):
+        if {"path", "sha256"} <= set(o) and str(o["path"]).startswith("artifacts/") and not (root / o["path"]).is_file():
+            return None
+        out = {}
+        for k, v in o.items():
+            w = _shipped_only(v, root)
+            if w is not None or v is None:
+                out[k] = w
+        return out
+    if isinstance(o, list):
+        return [w for w in (_shipped_only(v, root) for v in o) if w is not None]
+    return o
+
+
 def baseline(root: Path = REPO) -> dict:
+    """R's untrained init (`depth_margin_selection.baseline`), every binding the session holds re-checked."""
     from stages.depth_margin_selection import baseline as B
-    return {**B.initialization(root), "record": {"path": rel(BASELINE_RECORD), "sha256": sha256_file(BASELINE_RECORD)}}
+    root = Path(root)
+    doc = B.load(root)
+    bad = B.problems(_shipped_only(doc, root), root)
+    if bad:
+        raise V3Error(f"{B.RECORD} does not hold: {bad[:4]}")
+    ini = doc["initialization"]
+    rec = read_json(root / ini["init_record"]["path"])
+    return {"baseline_id": doc["baseline_id"], "teacher": ini["teacher"], "n_layers": ini["n_layers"],
+            "keep": ini["keep"], "kept_layers": list(rec["checkpoint"]["kept"]),
+            "model_safetensors_sha256": ini["model_safetensors_sha256"], "artifact_digest": ini["artifact_digest"],
+            "init_record": ini["init_record"], "placement": ini["placement"],
+            "record": {"path": rel(BASELINE_RECORD), "sha256": sha256_file(root / rel(BASELINE_RECORD))}}
 
 
 def schedule(root: Path = REPO) -> dict:

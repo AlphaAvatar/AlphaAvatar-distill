@@ -289,3 +289,23 @@ def test_the_kind_is_a_measurement_of_its_own_with_its_own_grant_and_no_training
     assert "v3_mse_driver.py" in cmd and "--session-deadline-utc 2026-12-12T05:00:00Z" in cmd
     assert "train_driver" not in cmd
     assert "V3-MSE-R recovery training" in V.design()["not_authorized"]
+
+
+def test_the_conditions_hold_without_the_untracked_artifacts(tmp_path):
+    """Attempt 1 (v3_mse_diag_20261211_100514) was refused at setup: the pod recomputes the conditions, and the
+    baseline record also binds an untracked ``artifacts/`` calibration file the session does not ship. Only such
+    bindings are left out where they are absent; every other binding is still checked, and the result is the full
+    resolver's."""
+    from stages.depth_margin_selection import baseline as B
+    doc = B.load()
+    paths = [b["path"] for _w, b in B._bindings(doc)]
+    assert any(p.startswith("artifacts/") for p in paths)
+    kept = V._shipped_only(doc, tmp_path)                    #: nothing is present under tmp_path
+    left = [b["path"] for _w, b in B._bindings(kept)]
+    assert left == [p for p in paths if not p.startswith("artifacts/")] and left
+    assert V._shipped_only(doc, REPO) == doc                 #: on the dev box every binding stays
+    assert V.baseline() == {**B.initialization(), "record": V.baseline()["record"]}
+    #: a missing TRACKED binding is still a refusal
+    bad = copy.deepcopy(doc)
+    bad["initialization"]["init_record"]["path"] = "logs/nowhere.json"
+    assert B.problems(V._shipped_only(bad, REPO), REPO)
