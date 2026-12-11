@@ -1,0 +1,113 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "DMR1-R",
+ "status": "granted",
+ "kind": "v3_mse_diag",
+ "recorded_utc": "2026-12-11",
+ "design_sha256": "9fcbb364853895729669c363bf13d38e107cf271bf1ebb2fcca58d7f63390afb",
+ "scope": "V3-MSE-R's pre-training gradient diagnostic only (v3_mse_diag): no optimizer step, no formal training, no eval-set-1, no V3-MSE-Mix, V2-R or second seed",
+ "ceiling_usd": 5.0,
+ "per_session_hard_cap_usd": 3.0,
+ "teardown_reserve_usd": 1.0,
+ "kinds": {
+  "v3_mse_diag": {
+   "driver_minutes": 36.5,
+   "expected_usd": 0.89,
+   "per_session_hard_cap_usd": 3.0
+  }
+ },
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 1,
+ "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, any datacenter, container disk, no network volume",
+ "usd_per_hour_all_in": 1.1105,
+ "project_cumulative_cap_usd": 1350.0,
+ "position_at_proposal": {
+  "read_utc": "2026-12-11T09:59:16+00:00",
+  "committed_usd": 1310.2807,
+  "project_cap_usd": 1350.0,
+  "project_remaining_usd": 39.7193,
+  "balance_usd": 49.7525379563,
+  "pods": null,
+  "volumes": null,
+  "spend_per_hour": 0.0,
+  "note": "one live reading of the ledger (SE.live_position) for the cap and the balance"
+ },
+ "terms": {
+  "what": "V3-MSE-R's pre-training gradient diagnostic: R's untrained init on 36 logical layers and the teacher, eight batches of R's seed-20260726 stream; per batch the hidden-state statistics, CE + KD's gradient and each candidate's (raw, layer, token), the longest block's per-term decomposition; then the formal-training time and memory estimate; no optimizer step",
+  "bytes": {
+   "r_init": 4007724076,
+   "pack": 334791468
+  },
+  "measured": {
+   "v2d_step_seconds": 8.17,
+   "relay_bytes_per_s": 386000000.0
+  },
+  "parts_minutes_expected": {
+   "fetch": 0.19,
+   "teacher_bytes_and_loads": 2.5,
+   "parameter_digests": 1.0,
+   "batches": 7.63,
+   "formal_estimate": 1.2,
+   "rows_and_report": 0.5
+  },
+  "driver_minutes_expected": 13.0,
+  "bound_rule": "1.5 x the compute + every byte at 10 MB/s + 10 min, capped by the granted cap's all-in bound",
+  "rule_minutes": 36.5,
+  "driver_minutes": 36.5,
+  "expected_usd": 0.89,
+  "per_session_hard_cap_usd": 3.0,
+  "launcher": {
+   "driver_minutes": 36.5,
+   "setup_minutes": 25.0,
+   "transfer_minutes": 5.0,
+   "contingency_fraction": 0.05,
+   "expected_minutes": 66.5,
+   "soft_stop_minutes": 80.33,
+   "hard_terminate_minutes": 90.33,
+   "all_in": {
+    "billable_minutes": 91.575,
+    "price_per_hour": 1.11,
+    "container_disk_gb": 100,
+    "gpu_usd": 1.6941,
+    "disk_usd": 0.0209,
+    "all_in_usd": 1.7151,
+    "highest_price_inside_cap": 1.95
+   },
+   "within_cap": true,
+   "note": "the watchdog kills the pod at the hard deadline; the precheck refuses a launch whose all-in bound exceeds the granted cap; the driver stops itself before a batch it cannot finish (STOPPED_DEADLINE)"
+  }
+ },
+ "money_rules": {
+  "own_envelope": "its own grant; the envelope counts only this kind's runs; no closed grant's remainder funds anything here",
+  "cumulative": "every attempt of the kind inside the one $5.00 ceiling: a resume restores the secured batches, so a later attempt's cap is what earlier ones leave",
+  "balance": "the provider balance covers the hard cap plus the reserve at issue and at launch",
+  "teardown_reserve": "$1.00, held outside the ceiling, never issued"
+ },
+ "authorized_terms": {
+  "per_session_hard_cap_usd": 3.0,
+  "ceiling_usd": 5.0,
+  "teardown_reserve_usd": 1.0,
+  "project_cap_usd": 1350.0,
+  "decision": "maintainer 2026-12-11: V3-MSE-R's pre-training gradient diagnostic only (R's untrained init on 36 logical layers, the real teacher and training batches; CE + KD against raw / layer-normalized / token-normalized hidden-state MSE; no optimizer step, no formal training, no eval-set-1): one L40S preferred, any datacenter, no network volume; single session hard cap $3.00; every attempt together $5.00; $1.00 closeout reserve; $6.00 in all; project cap stays $1,350; no top-up, no raise, no closed grant's remainder; an A100 only after a reported, measured L40S out-of-memory"
+ },
+ "decision": "maintainer brief 2026-12-11: V3-MSE-R's pre-training gradient diagnostic only (R's untrained init on 36 logical layers; real teacher and training batches; CE+KD vs raw / layer-normalized / token-normalized hidden-state MSE; no optimizer step, no formal training, no eval-set-1, no V3-MSE-Mix/V2-R/second seed); one L40S preferred, any datacenter, no network volume; single session hard cap $3.00; every attempt together $5.00; $1.00 closeout reserve ($6.00 in all); project cap stays $1,350; no top-up, no raise, no closed grant's remainder; an A100 only after a reported measured L40S OOM; a plan that does not fit is reported, never shrunk",
+ "granted_by": "maintainer",
+ "fits": {
+  "need_usd": 6.0,
+  "project_remaining_usd": 39.7193,
+  "project_fits": true,
+  "balance_usd": 49.7525379563,
+  "balance_fits": true
+ },
+ "project_cap_before_usd": 1350.0,
+ "authorizes": "DMR1-R's phase only (scope): its session kinds ['v3_mse_diag'], inside ceiling_usd cumulatively, per_session_hard_cap_usd per session and the project cap; one-use artifacts from `issue`; no other study and no follow-up",
+ "granted_utc": "2026-12-11",
+ "proposal": {
+  "path": "logs/stages/stage-1/depth_recurrence/plans/proposal_v3_mse_diag.json",
+  "sha256": "5bbd85fd70b9e21fb8d4c3fb758caac23d027a421c20df2b343812c00f63c88c"
+ },
+ "study_identity_sha256": "e823f6bfab7b9f6e31c6a23f4b48aaa1d9ed118500c97b1b5b17916ba6f278a2",
+ "granted_at_commit": "3760770684c6b786b032575af96a41bcdd89befa"
+}
