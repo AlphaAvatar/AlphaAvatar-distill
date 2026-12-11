@@ -876,7 +876,7 @@
  "counts": {
   "runs_legacy_v1": 41,
   "runs_current": 99,
-  "runs_unrecorded": 246,
+  "runs_unrecorded": 247,
   "legacy_components": 77,
   "by_experiment": {
    "c2_full_search_cuda": {
@@ -926,8 +926,8 @@
    },
    "depth_recurrence": {
     "recorded": 0,
-    "unrecorded": 6,
-    "total": 6
+    "unrecorded": 7,
+    "total": 7
    },
    "depth_residual_selection": {
     "recorded": 0,
@@ -3343,8 +3343,8 @@
    "experiment_id": "depth_margin_selection",
    "run_id": "dms_margin_diag_20261210_182726",
    "root": "logs/stages/stage-1/depth_margin_selection/runs/dms_margin_diag_20261210_182726",
-   "n_files": 14,
-   "digest": "0d9c00b203142b5f792f4d783dc23d3b568822257f99e17147e951244f8370a6",
+   "n_files": 15,
+   "digest": "34f35448e2da103186c87e80bd523b0a78c74124168e974ffc7ffcc5ad74efc9",
    "why": "no run manifest; its closeout states: COMPLETE"
   },
   {
@@ -3610,6 +3610,14 @@
    "n_files": 31,
    "digest": "abc09f3e716e86f0677f0ae01414aab4394421c947b5791c2dd08a4269a7b108",
    "why": "no run manifest; its closeout states: COMPLETE"
+  },
+  {
+   "experiment_id": "depth_recurrence",
+   "run_id": "v3_mse_diag_20261211_100514",
+   "root": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_diag_20261211_100514",
+   "n_files": 5,
+   "digest": "e8e5f7623d6d82eb5d819f4afdd05cd4abea9960a23784c7e277893862142a10",
+   "why": "no run manifest; its closeout states: INCOMPLETE"
   },
   {
    "experiment_id": "depth_residual_selection",
