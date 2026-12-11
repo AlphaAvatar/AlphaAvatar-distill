@@ -20,6 +20,7 @@ Everything this experiment produced, in one place.
 * [`dmr1_loop_train_20261130_195548`](runs/dmr1_loop_train_20261130_195548/)
 * [`dmr1_loop_train_20261201_143710`](runs/dmr1_loop_train_20261201_143710/)
 * [`v3_mse_diag_20261211_100514`](runs/v3_mse_diag_20261211_100514/)
+* [`v3_mse_diag_20261211_101527`](runs/v3_mse_diag_20261211_101527/)
 
 Canonical list, always the index rather than this file.
 Nothing here authorizes anything.

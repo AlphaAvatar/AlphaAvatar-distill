@@ -13,7 +13,23 @@
   "v3_mse_diag": {
    "driver_minutes": 36.5,
    "expected_usd": 0.89,
-   "per_session_hard_cap_usd": 3.0
+   "per_session_hard_cap_usd": 3.0,
+   "closed": {
+    "status": "CLOSED",
+    "utc": "2026-12-11T10:37:31Z",
+    "utc_basis": "date -u at the moment this block was written (logs/experiences/stage-1/records/a-record-s-time-is-read-not-typed.md)",
+    "by": "the maintainer's 2026-12-11 decision (v3_mse_diag $3.00 per session / $5.00 every attempt / $1.00; V3-MSE-R's pre-training gradient diagnostic only): its scope reached its terminal state; recorded by the agent",
+    "record": "attempt 1 v3_mse_diag_20261211_100514 refused at setup (pod-side conditions read an unshipped artifacts/ file; closeout/diagnosis.md), $0.0924, pod deleted, provider confirms; attempt 2 v3_mse_diag_20261211_101527 COMPLETE (US-NC-1, $1.09/h, 17.06 min): 8 batches x 4 gradient passes, statistics and the longest block's decomposition, the formal-training estimate; parameters and init bytes unchanged, no optimizer step; teardown gate passed, pod deleted, provider confirms",
+    "spent_usd": 0.4061,
+    "by_run_usd": {
+     "v3_mse_diag_20261211_100514": 0.0924,
+     "v3_mse_diag_20261211_101527": 0.3137
+    },
+    "remainder_usd": 0.0,
+    "remainder": "void: the $4.5939 the $5.00 ceiling left and the $1.00 reserve fund nothing, in this kind or any other",
+    "provider_settlement": "live read 2026-12-11T10:37:29+00:00: committed $1310.6868, $39.3132 under the $1350 cap, balance $49.3523, pods [], volumes []; recorded costs are the sessions' own",
+    "enforced_by": "shared.study_engineering.require_kind_open: issue and launch refuse the kind before any artifact, bundle or provider read"
+   }
   }
  },
  "gpus": {

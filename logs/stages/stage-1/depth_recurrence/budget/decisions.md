@@ -448,3 +448,27 @@ New decision records of this owner are appended below.
   - a single init and eight batches: the gradient ratios describe the untrained init, not training;
   - without V2-R the eventual V3-MSE-R vs R comparison cannot isolate the auxiliary loss.
 - Revisit when: the maintainer has reviewed the diagnostic and fixed the error and lambda, or chosen not to.
+
+## 2026-12-11 (UTC) — V3-MSE-R's gradient diagnostic COMPLETE; v3_mse_diag closed; READY_FOR_REVIEW
+
+- Context: the grant of the entry above (v3_mse_diag: $3.00 per session, $5.00 cumulative, $1.00 reserve).
+- What ran:
+  - Attempt 1, `v3_mse_diag_20261211_100514`: refused at setup ($0.0924). The pod-side conditions resolved the
+    baseline record in full, including an unshipped `artifacts/` calibration file (`closeout/diagnosis.md`). Repaired
+    in `v3_mse.baseline`, with a regression test. Before attempt 2 the conditions were recomputed in a clean worktree
+    of the session commit.
+  - Attempt 2, `v3_mse_diag_20261211_101527`: COMPLETE (US-NC-1, $1.09/h, 17.06 min, $0.3137). All eight batches
+    were measured and the teardown gate passed automatically. The pod is deleted and the provider confirms it.
+  - Parameters and init bytes are unchanged and no optimizer step ran.
+- Money: $0.4061 in all. The grant is CLOSED and its remainder void ($4.5939 plus the $1.00 reserve). Live read
+  2026-12-11T10:37:31Z: committed $1,310.6868, $39.3132 under the $1,350 cap, balance $49.35, no pod, no volume.
+- Results (`results/v3_mse_diagnostic.json`; `docs/stages/stage-1/depth_recurrence/V3_MSE.md`):
+  - At the init, rho (lambda = 1) is 3.21 for raw, 0.076 for layer and 0.090 for token.
+  - The cosine with CE + KD is 0.35-0.38 for all three, and layer x token is 0.987.
+  - The 9-call block is the least aligned (0.18).
+  - Massive-activation positions dominate the layer error's denominators at teacher layers 17-25 in some batches.
+  - The step costs about +2%; the formal peak is about 40.1 GiB, and one recovery about $27.3-27.5.
+- Recommendation, for review only: token-normalized MSE with lambda = 2.5 (about 22% of CE + KD's gradient at the
+  init); the alternative is layer-normalized with lambda = 3.0. Nothing is frozen or promoted automatically.
+- Not authorized and not started: formal V3-MSE-R training and evaluation, V3-MSE-Mix, V2-R, a second seed.
+- Revisit when: the maintainer has reviewed and fixed the error and lambda, then grants the formal run.

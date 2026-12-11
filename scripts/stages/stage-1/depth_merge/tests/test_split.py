@@ -339,7 +339,9 @@ def test_dmr1ms_finished_kinds_are_closed_in_code_and_their_records_stay_readabl
     L.SE.require_open(st)                                             #: DMR1-M itself is not closed
     st2 = R.VARIANT.study()                                           #: nor V2's study and kind
     L.SE.require_open(st2)
-    assert all(L.SE.kind_closure(st2, k) is None for k in R.VARIANT.kinds)
+    assert L.SE.kind_closure(st2, R.LOOP_KIND) is None               #: V2's own kind stays open (closed per arm)
+    #: V3-MSE's diagnostic kind is closed since 2026-12-11 (its scope reached its terminal state)
+    assert L.SE.kind_closure(st2, R.V3_KIND)["status"] == "CLOSED"
     spent = {k: L.SE.kind_closure(st, k)["spent_usd"] for k in L.VARIANT.kinds}
     assert spent == {"dmr1_merge_build": 1.6091, "dmr1_split_build": 0.6693, "dmr1_merge_train": 26.7722,
                      "dmr1_split_train": 16.4247, "dmr1_mix_select": 0.6924}

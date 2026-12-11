@@ -1,0 +1,117 @@
+{
+ "state_buffers_bytes": 12919164928,
+ "passes": {
+  "base": [
+   {
+    "step": 0,
+    "seconds": 8.059821605682373,
+    "grad_norm_pre_clip": 528.43994140625,
+    "memory": {
+     "allocated_gib": 34.525,
+     "peak_allocated_gib": 40.987,
+     "reserved_gib": 43.799,
+     "peak_reserved_gib": 43.799,
+     "device_free_gib": 0.079,
+     "device_total_gib": 44.394
+    }
+   },
+   {
+    "step": 1212,
+    "seconds": 7.921270132064819,
+    "grad_norm_pre_clip": 983.575439453125,
+    "memory": {
+     "allocated_gib": 34.525,
+     "peak_allocated_gib": 40.98,
+     "reserved_gib": 43.211,
+     "peak_reserved_gib": 43.211,
+     "device_free_gib": 0.667,
+     "device_total_gib": 44.394
+    }
+   }
+  ],
+  "raw": [
+   {
+    "step": 0,
+    "seconds": 8.203828811645508,
+    "grad_norm_pre_clip": 2019.9451904296875,
+    "memory": {
+     "allocated_gib": 34.525,
+     "peak_allocated_gib": 41.622,
+     "reserved_gib": 43.799,
+     "peak_reserved_gib": 43.799,
+     "device_free_gib": 0.079,
+     "device_total_gib": 44.394
+    }
+   },
+   {
+    "step": 1212,
+    "seconds": 8.035762786865234,
+    "grad_norm_pre_clip": 3154.714111328125,
+    "memory": {
+     "allocated_gib": 34.525,
+     "peak_allocated_gib": 41.1,
+     "reserved_gib": 43.523,
+     "peak_reserved_gib": 43.523,
+     "device_free_gib": 0.355,
+     "device_total_gib": 44.394
+    }
+   }
+  ],
+  "layer": [
+   {
+    "step": 0,
+    "seconds": 8.291237592697144,
+    "grad_norm_pre_clip": 549.476318359375,
+    "memory": {
+     "allocated_gib": 34.525,
+     "peak_allocated_gib": 41.622,
+     "reserved_gib": 41.609,
+     "peak_reserved_gib": 43.799,
+     "device_free_gib": 2.269,
+     "device_total_gib": 44.394
+    }
+   },
+   {
+    "step": 1212,
+    "seconds": 8.051189422607422,
+    "grad_norm_pre_clip": 1039.07470703125,
+    "memory": {
+     "allocated_gib": 34.525,
+     "peak_allocated_gib": 41.1,
+     "reserved_gib": 43.564,
+     "peak_reserved_gib": 43.564,
+     "device_free_gib": 0.314,
+     "device_total_gib": 44.394
+    }
+   }
+  ],
+  "token": [
+   {
+    "step": 0,
+    "seconds": 8.255309343338013,
+    "grad_norm_pre_clip": 554.1830444335938,
+    "memory": {
+     "allocated_gib": 34.525,
+     "peak_allocated_gib": 41.622,
+     "reserved_gib": 41.297,
+     "peak_reserved_gib": 43.602,
+     "device_free_gib": 2.581,
+     "device_total_gib": 44.394
+    }
+   },
+   {
+    "step": 1212,
+    "seconds": 7.9910290241241455,
+    "grad_norm_pre_clip": 1061.296630859375,
+    "memory": {
+     "allocated_gib": 34.525,
+     "peak_allocated_gib": 41.1,
+     "reserved_gib": 43.564,
+     "peak_reserved_gib": 43.564,
+     "device_free_gib": 0.314,
+     "device_total_gib": 44.394
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "v3_mse_diag_20261211_101527",
+ "kind": "v3_mse_diag",
+ "arm": null,
+ "scr": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/v3_mse_diag_20261211_101527",
+ "build_arm": "depth_loop_real_mse_diagnostic",
+ "report": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/v3_mse_diag_20261211_101527/store/out/report.json",
+ "status": "COMPLETE",
+ "unfinished": {},
+ "checked_utc": "2026-12-11T10:34:10Z"
+}

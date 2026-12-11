@@ -32,7 +32,7 @@
   "_package_spent_usd": 179.7156,
   "_project_spend_before_this_package_usd": 267.8998,
   "authorized_cap_usd": 1350.0,
-  "cumulative_spend_usd": 1258.9219,
+  "cumulative_spend_usd": 1259.2356,
   "engineering_remaining_usd": 3.1804,
   "formal_remaining_usd": 98.8304,
   "full_ceiling_sessions_fundable": 3,
@@ -42,7 +42,7 @@
   "per_session_envelope_compatibility": "RESOLVED_FITS",
   "planning_floor_usd": 13.4401,
   "remaining_is_not_permission": true,
-  "remaining_usd": 91.0781,
+  "remaining_usd": 90.7644,
   "terms": "configs/experiments/phase_c1/authorization.json:execution_package"
  },
  "c2_closure": {
@@ -123,7 +123,7 @@
   "launch_bound_ready": false,
   "owned_by": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json"
  },
- "next": "Stage 1 depth stays OPEN: R is the baseline; v1.1-mix closed out 2026-12-10 (V1_1_MIX.md 6-7). V3 (auxiliary losses on recurrence) awaits the maintainer's design discussion; nothing authorized",
+ "next": "Stage 1 depth OPEN, R the baseline. V3-MSE READY_FOR_REVIEW: V3-MSE-R gradient diagnostic COMPLETE (V3_MSE.md); error and lambda not frozen; no training authorized",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
   "next_work": "Research A v2 A1 phase (TOKEN_MATCHED.md D)",
@@ -200,7 +200,7 @@
   "paid_compute": false,
   "pods": 0,
   "network_volumes": 0,
-  "run": "none: nothing is running, nothing is billing (last: dms_margin_diag_20261210_182726, pod deleted 2026-12-10T18:46:07Z, provider confirms gone)",
+  "run": "none: nothing is running, nothing is billing (last: v3_mse_diag_20261211_101527, pod deleted 2026-12-11T10:33:54Z, provider confirms gone)",
   "volume": "none since 2026-11-14T10:46Z (maintainer)"
  },
  "schema": "aadistill.current_state/v2",

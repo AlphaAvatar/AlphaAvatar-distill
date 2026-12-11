@@ -9,6 +9,10 @@ registered recipe and packing). It is DMR1's second variant (review report:
 pre-training gradient diagnostic on R's init is the only authorized work; section 4 keeps the 2026-11-26 design as it
 was. Stage 6 is not started.
 
+**Status (2026-12-11 UTC): V3-MSE-R's pre-training gradient diagnostic COMPLETE (`v3_mse_diag_20261211_101527`,
+$0.4061 over two attempts, grant closed); READY_FOR_REVIEW: the error and lambda are not frozen and no training is
+authorized ([`V3_MSE.md`](V3_MSE.md)).** Below, V2's status as of 2026-11-30:
+
 **Status (2026-11-30 UTC): V2-D COMPLETE; the new V2-M NOT EXECUTED.** V2-D (`depth_loop_kept`) was granted alone
 (2026-11-29), trained in full at seed 20260726 and evaluated in both modes (`dmr1_loop_train_20261129_142639`,
 final `b5d60710…` on the relay); R1 = V2-D − D is in
@@ -154,7 +158,7 @@ V2-M:
 - a shared-cache fault that must fail;
 - a FAIL trains nothing.
 
-## 6. V3-MSE (variant 3 revised, maintainer 2026-12-11): READY_FOR_REVIEW after its diagnostic
+## 6. V3-MSE (variant 3 revised, maintainer 2026-12-11): diagnostic COMPLETE, READY_FOR_REVIEW
 
 V3-MSE adds a hidden-state term on every logical layer to the recurrent execution of an init. It stays Stage 1 depth
 initialization research; a recovery would use Stage 3's chain unchanged. Design:
@@ -205,7 +209,7 @@ block; the last layer is read before the final norm.
   and layer targets, no graph) first and sums the step's layer energies E_l. Each micro-batch's student half then adds
   sum_l (1/E_l) sum_{t in M_i} ||h^S - h^T||^2 and runs its own backward. So the sum over micro-batches is the formula
   exactly, no micro-batch's graph waits for another's, and the extra memory is the step's teacher targets: L x |M| x
-  d x 2 bytes, about 0.75 GB at 2 x 8,192 tokens. A mean of per-micro-batch ratios would be another estimator and is
+  d x 2 bytes, measured 0.17-1.18 GB per optimizer step on the diagnostic's eight batches. A mean of per-micro-batch ratios would be another estimator and is
   not computed.
 - **The rows.** The supervised rows are KD's: the same prediction positions, causal context, packing and truncation.
   The teacher is frozen and its states are targets only.

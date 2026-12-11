@@ -7,7 +7,7 @@ This experiment's money and permission records (`logs/stages/stage-1/depth_recur
 ## approvals/
 
 * [`approvals/dmr1_dmr1_loop_train_grant.json`](approvals/dmr1_dmr1_loop_train_grant.json) — granted; arms closed: depth_loop_kept, depth_loop_split; project cap $1189.3
-* [`approvals/dmr1_v3_mse_diag_grant.json`](approvals/dmr1_v3_mse_diag_grant.json) — granted; project cap $1350.0
+* [`approvals/dmr1_v3_mse_diag_grant.json`](approvals/dmr1_v3_mse_diag_grant.json) — granted; kinds closed: v3_mse_diag; project cap $1350.0
 
 ## provider/
 
@@ -15,7 +15,7 @@ This experiment's money and permission records (`logs/stages/stage-1/depth_recur
 * [`provider/runpod_billing_v2_2026-12-02T0016Z.json`](provider/runpod_billing_v2_2026-12-02T0016Z.json) — account-wide snapshot fetched 2026-12-02T00:16:28+00:00: every pod and volume of the account in its window; held here because this experiment fetched or settled it; rows of other experiments' pods are theirs (`logs/budget.md`)
 * [`provider/runpod_billing_v2_2026-12-02T1006Z.json`](provider/runpod_billing_v2_2026-12-02T1006Z.json) — account-wide snapshot fetched 2026-12-02T10:06:26+00:00: every pod and volume of the account in its window; held here because this experiment fetched or settled it; rows of other experiments' pods are theirs (`logs/budget.md`)
 
-* [`decisions.md`](decisions.md) — decision records: 12 entries, 2026-11-28 .. 2026-12-11
+* [`decisions.md`](decisions.md) — decision records: 13 entries, 2026-11-28 .. 2026-12-11
 
 ## Runs: each cost is its own closeout
 
@@ -28,3 +28,4 @@ This experiment's money and permission records (`logs/stages/stage-1/depth_recur
 | [`dmr1_loop_train_20261130_195548`](../runs/dmr1_loop_train_20261130_195548/closeout/outcome.json) | $20.2887 | INCOMPLETE |
 | [`dmr1_loop_train_20261201_143710`](../runs/dmr1_loop_train_20261201_143710/closeout/outcome.json) | $10.4315 | COMPLETE |
 | [`v3_mse_diag_20261211_100514`](../runs/v3_mse_diag_20261211_100514/closeout/outcome.json) | $0.0924 | INCOMPLETE |
+| [`v3_mse_diag_20261211_101527`](../runs/v3_mse_diag_20261211_101527/closeout/outcome.json) | $0.3137 | COMPLETE |

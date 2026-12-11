@@ -523,6 +523,10 @@ def analyze(store_out: Path) -> dict:
     # -- hidden states, losses, concentration (rows.npz)
     states = rows_analysis(np.load(Path(store_out) / "v3_mse_diag" / "rows.npz"), sch, recs)
     fe = read_json(Path(store_out) / "v3_mse_diag" / "formal_estimate.json")
+    #: the longest block's trainable parameters x 4 bytes x 4 copies (base, raw, layer, token) the driver kept
+    h, f, nq, nkv, hd = 2560, 9728, 32, 8, 128
+    block_params = h * nq * hd + 2 * h * nkv * hd + nq * hd * h + 2 * hd + 3 * h * f + 2 * h
+    fe = {**fe, "projection": formal_projection(fe, 4 * 4 * block_params)}
     return {"schema": "aadistill.stage1.depth_recurrence.v3_mse_diagnostic/v1", "design_sha256": sha256_file(DESIGN),
             "batches": [{"step": r["step"], "block_indices": r["batch"]["block_indices"],
                          "kd_rows": r["batch"]["kd_total"], "ce_rows": r["batch"]["ce_total"],
@@ -530,6 +534,46 @@ def analyze(store_out: Path) -> dict:
                          "ce_kd_equal_across_passes": r["batch"].get("ce_kd_equal_across_passes")} for r in recs],
             "gradients": grad, "per_batch": per_batch, "lambda": lam, "longest_block": dec, "states": states,
             "formal_estimate": fe, "authorizes": "nothing"}
+
+
+#: V2-D's measured training session (36 logical layers on 16 blocks, R's recipe, one L40S, 9,701 steps, both evaluation
+#: modes): dmr1_loop_train_20261129_142639 evidence/report.json :: units.*.train_seconds / telemetry and
+#: closeout/outcome.json :: money
+V2D = {"train_seconds": 80931.0, "steps": 9701, "median_step_seconds": 8.17, "peak_allocated_gib": 39.49,
+       "peak_reserved_gib": 41.94, "elapsed_minutes": 1454.68, "all_in_usd": 26.9245, "price_per_hour": 1.09,
+       "disk_gb": 150}
+
+
+def formal_projection(fe: dict, block_slice_bytes: int) -> dict:
+    """The formal single-seed recovery per candidate, from the measured combined passes (with AdamW-sized state
+    buffers): each candidate's step time relative to the base pass on the same pod, applied to V2-D's measured
+    seconds per step; V2-D's non-training minutes (setup, evaluation in both modes, closeout) unchanged; its price
+    and container disk. The measured peak includes ``block_slice_bytes`` the diagnostic alone held (the longest
+    block's four gradient copies), subtracted for the formal peak."""
+    base = statistics.fmean(x["seconds"] for x in fe["passes"]["base"])
+    other_min = V2D["elapsed_minutes"] - V2D["train_seconds"] / 60
+    out = {"basis": "V2D x (candidate pass / base pass on this pod); peak minus the diagnostic-only gradient copies",
+           "v2d": V2D, "base_pass_seconds": base, "diagnostic_only_bytes": block_slice_bytes}
+    for k in ("base",) + tuple(SHORT[e] for e in ERRORS):
+        ps = fe["passes"][k]
+        sec = statistics.fmean(x["seconds"] for x in ps)
+        ratio = sec / base
+        step_s = V2D["train_seconds"] / V2D["steps"] * ratio
+        minutes = step_s * V2D["steps"] / 60 + other_min
+        gpu = minutes / 60 * V2D["price_per_hour"]
+        disk = V2D["disk_gb"] * 0.1 * minutes / (60 * 24 * 30.4167)
+        #: a CPU run (the tests) has no device memory to read
+        peaks = [x["memory"].get("peak_allocated_gib") for x in ps if x["memory"].get("peak_allocated_gib") is not None]
+        peaks_r = [x["memory"].get("peak_reserved_gib") for x in ps if x["memory"].get("peak_reserved_gib") is not None]
+        peak = max(peaks) if peaks else None
+        peak_r = max(peaks_r) if peaks_r else None
+        out[k] = {"pass_seconds": sec, "ratio_to_base": ratio, "projected_step_seconds": step_s,
+                  "projected_minutes": minutes, "projected_usd": gpu + disk,
+                  "measured_peak_allocated_gib": peak, "measured_peak_reserved_gib": peak_r,
+                  "formal_peak_allocated_gib_est": None if peak is None else peak - block_slice_bytes / 2 ** 30,
+                  "formal_peak_reserved_gib_est": None if peak_r is None else peak_r - block_slice_bytes / 2 ** 30,
+                  "device_total_gib": ps[0]["memory"].get("device_total_gib")}
+    return out
 
 
 def _spearman(x, y):
@@ -636,10 +680,30 @@ def rows_analysis(z, sch: dict, recs: list[dict]) -> dict:
         "share_of_loss_massive_rows": {k: _share_mask(terms[k], massive[:, None] & np.ones_like(hi)) for k in terms},
         "min_teacher_energy": float(h2.min()), "max_teacher_energy": float(h2.max()),
         "energy_span_by_layer_max_over_min": float((h2.max(0) / h2.min(0)).max())}
+    # the massive rows' share of each layer's batch energy and squared error, and each candidate's per-layer term's
+    # variation across the batches (the per-layer denominators of ``layer`` are batch sums)
+    S = np.unique(step)
+    per_layer_massive = []
+    for l in range(L):
+        es = [float(h2[(step == s) & massive, l].sum() / h2[step == s, l].sum()) for s in S]
+        ds = [float(d2[(step == s) & massive, l].sum() / d2[step == s, l].sum()) for s in S]
+        per_layer_massive.append({"logical_layer": l, "energy_share": _summ(es), "sq_error_share": _summ(ds)})
+    t_layer = np.array([[d2[step == s, l].sum() / h2[step == s, l].sum() for l in range(L)] for s in S])
+    t_token = np.array([[(d2[step == s, l] / h2[step == s, l]).mean() for l in range(L)] for s in S])
+    t_raw = np.array([[d2[step == s, l].mean() / H for l in range(L)] for s in S])
+    t_layer_wo = np.array([[d2[(step == s) & ~massive, l].sum() / h2[(step == s) & ~massive, l].sum()
+                            for l in range(L)] for s in S])
+    cv = {k: (v.std(0) / v.mean(0)).tolist() for k, v in (("raw", t_raw), ("layer", t_layer), ("token", t_token))}
+    batch_variation = {"per_layer_term_cv_across_batches": cv,
+                       "median_cv_layers_1_35": {k: float(np.median(v[1:])) for k, v in cv.items()},
+                       "median_cv_layers_16_24": {k: float(np.median(v[16:25])) for k, v in cv.items()},
+                       "layer_term_mean_with_massive_rows": t_layer.mean(0).tolist(),
+                       "layer_term_mean_without_massive_rows": t_layer_wo.mean(0).tolist()}
     first_vs_last = {"teacher_norm_mean_layer1": float(np.sqrt(h2[:, 0]).mean()),
                      "teacher_norm_mean_last": float(np.sqrt(h2[:, -1]).mean()),
                      "ratio_last_over_first": float(np.sqrt(h2[:, -1]).mean() / np.sqrt(h2[:, 0]).mean())}
     return {"rows": int(n), "layers": layers, "loss": loss, "loss_by_step": by_step,
+            "massive_rows_by_layer": per_layer_massive, "batch_variation": batch_variation,
             "rows_vs_trainer_rel_error": {k: _summ(v) for k, v in check.items()},
             "concentration": conc, "extreme": extreme, "teacher_norm_first_vs_last": first_vs_last}
 

@@ -1,0 +1,22 @@
+{
+"report.json": 2341,
+"v3_mse_diag/formal_estimate.json": 2667,
+"v3_mse_diag/report.json": 2341,
+"v3_mse_diag/rows.npz": 34949138,
+"v3_mse_diag/rows/step_00000.npz": 4819664,
+"v3_mse_diag/rows/step_01212.npz": 3659539,
+"v3_mse_diag/rows/step_02425.npz": 5288363,
+"v3_mse_diag/rows/step_03637.npz": 2903880,
+"v3_mse_diag/rows/step_04850.npz": 6422321,
+"v3_mse_diag/rows/step_06063.npz": 948171,
+"v3_mse_diag/rows/step_07275.npz": 4222738,
+"v3_mse_diag/rows/step_08488.npz": 6710540,
+"v3_mse_diag/steps/step_00000.json": 80842,
+"v3_mse_diag/steps/step_01212.json": 80822,
+"v3_mse_diag/steps/step_02425.json": 80798,
+"v3_mse_diag/steps/step_03637.json": 80826,
+"v3_mse_diag/steps/step_04850.json": 80721,
+"v3_mse_diag/steps/step_06063.json": 80779,
+"v3_mse_diag/steps/step_07275.json": 80902,
+"v3_mse_diag/steps/step_08488.json": 80797
+}

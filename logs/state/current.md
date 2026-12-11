@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-10 (UTC). v1.1-mix CLOSED OUT: selection, single-seed recovery and the margin-retention diagnostic COMPLETE (`dms_margin_diag_20261210_182726`, $0.3351); R (`depth_margin_real`) stays the STAGE 1 DEPTH INITIALIZATION BASELINE (`configs/stages/stage-1/depth_initialization_baseline.json`; AGENTS.md 4.3); Stage 1 depth research stays OPEN, V3 awaits the maintainer's design discussion. NOTHING RUNNING, NOTHING BILLING.
+**Updated:** 2026-12-11 (UTC). V3-MSE-R's pre-training gradient diagnostic COMPLETE (`v3_mse_diag_20261211_101527`; $0.4061 over two attempts; grant closed); V3-MSE is READY_FOR_REVIEW, its error and lambda NOT frozen, no training authorized. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,9 +9,25 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE; V1.1-MIX CLOSED OUT 2026-12-10; V3 PENDING DISCUSSION. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE; V3-MSE READY_FOR_REVIEW (DIAGNOSTIC COMPLETE, NOTHING FROZEN, NO TRAINING AUTHORIZED). NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+- **V3-MSE (maintainer 2026-12-11; DMR1 variant 3 revised).**
+  - Design: R's untrained init on 36 logical layers, block 14 (teacher layer 25) run 9 times, plus a hidden-state MSE on
+    every logical layer. Design and references: `docs/stages/stage-1/depth_recurrence/README.md` sections 6-7; report:
+    `docs/stages/stage-1/depth_recurrence/V3_MSE.md`; result: `logs/stages/stage-1/depth_recurrence/results/v3_mse_diagnostic.json`.
+  - Diagnostic COMPLETE: `v3_mse_diag_20261211_101527`, US-NC-1, $0.3137; attempt 1 was refused at setup ($0.0924,
+    repaired). Grant `dmr1_v3_mse_diag_grant.json` CLOSED, $0.4061 spent.
+  - At the init, ||g_k|| / ||g_base|| at lambda = 1: raw 3.21, layer 0.076, token 0.090. The cosine with CE + KD is
+    0.35-0.38, and layer x token is 0.987. The 9-call block is the least aligned (0.18). The step costs about +2%; the
+    formal peak is about 40.1 GiB, and a single-seed recovery about $27.3-27.5.
+  - Recommendation for review: token-normalized MSE, lambda 2.5 (alternative: layer-normalized, 3.0). Nothing is
+    frozen.
+  - NOT authorized: formal V3-MSE-R training and eval-set-1, V3-MSE-Mix (intent only), V2-R, a second seed.
+- v1.1-mix $0 corrections, 2026-12-11:
+  - the isolation wording narrowed to what the audit covers (`results/isolation_scope_check.json`);
+  - the margin diagnostic's closeout addendum;
+  - a real teardown-gate test (`depth_merge/tests/gate_harness.py`).
+- Ledger 2026-12-11T10:37:31Z: committed $1,310.6868, $39.3132 under the $1,350 cap, balance $49.35.
 - Maintainer 2026-12-11 (`logs/stages/stage-1/depth_margin_selection/budget/decisions.md`): v1.1-mix's formal results accepted; R stays `stage1.depth.real_margin_v1`; no second v1.1-mix seed; v1.1-mix has no evidence to replace R.
-- V3 -- auxiliary losses on top of the earlier recurrent-computation mechanism -- is TO BE DISCUSSED: its structure, auxiliary-loss targets, training, controls, budget and evaluation protocol are NOT approved; nothing of it is designed, frozen, implemented or run. Fact for that discussion: the recurrence designs (`configs/stages/stage-1/depth_recurrence/`) name D's init `76c8ca19…`, whose weights were retired 2026-12-08; R's init is the baseline.
 - Margin-retention diagnostic COMPLETE (`dms_margin_diag_20261210_182726`, EU-NL-1, 18.22 min, $0.3351; report `docs/stages/stage-1/depth_margin_selection/V1_1_MIX.md` section 6; result `logs/stages/stage-1/depth_margin_selection/results/margin_diagnostic.json`): both inits reproduce their selection J/P/Q bit for bit; recovered J R s20260726 0.068676, R s20260801 0.071817, v1.1-mix 0.071341 (teacher 0.117365); the init increment +0.013971 shrank to +0.002665, below R's seed-to-seed +0.003141; A_pref 91.45 / 91.47 / 89.90%. The teardown gate held the pod on a report-path gap (deleted by hand, repaired; `logs/experiences/stage-1/records/a-gate-on-a-file-is-tested-on-its-writer-s-output.md`).
 - v1.1-mix recovery COMPLETE (`dms_train_mix_20261209_093937`, $16.0372; V1_1_MIX.md section 4): static fluid core thinking R 120 / v1.1-mix 112 (-1.40 [-4.56, +1.78]), non-thinking 97 / 97.
 - Grants `dms_mix_select`, `dms_train_mix`, `dms_margin_diag` CLOSED (remainders void). Ledger 2026-12-10T18:50:37Z: committed $1,310.3428, $39.6572 under the $1,350 cap, balance $49.7525.
@@ -4887,7 +4903,7 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap | `$1258.9219` spent of `$1350.0000`, leaving `$91.0781` |
+| project cap | `$1259.2356` spent of `$1350.0000`, leaving `$90.7644` |
 
 **Full-ceiling sessions the FORMAL allowance funds: 3.** 4 ceilings cost `$120.0000` and the formal allowance has `$98.8304`. Dividing the PACKAGE balance instead gives 3, which is the error: the engineering allowance cannot pay for a formal probe.
 
