@@ -2981,6 +2981,28 @@ ROUNDS: tuple[tuple[str, str, dict[str, str]], ...] = (
             "position upcast before any arithmetic. tests/initialization/test_end_residual.py (CPU, "
             "float64); unvalidated on CUDA until the formal selection session's bf16 preflight.",
      }),
+    ("7b0108faa52ea0cbb23e782c5827d708fd73c0c8",
+     "V3-MSE preparation (2026-12-11, $0): three hidden-state errors and a gradient measurement that takes no step",
+     {
+        "src/aadistill/training/hidden_state.py":
+            "TWO NEW errors beside `relative_squared_error_v1` (unchanged, its identity unchanged): `squared_error_v1` "
+            "(plain MSE, sum / (pairs x KD rows x width)) and `layer_relative_squared_error_v1` (per pair the step's "
+            "summed squared error over the step's summed target energy, then the mean over pairs); "
+            "`HiddenSupervision(error=, layer_energy=)` (per-row weight 1 or 1/E_layer; non-finite targets, a zero "
+            "layer energy and a non-finite loss refused; detached `sq_by_layer` / `energy_by_layer`); NEW "
+            "`layer_energy`, `step_normalizer`, `layer_summary`; `objective_identity` per error; `weight` may be 0 "
+            "(computed, not added). The token path's arithmetic is unchanged: tests/training/test_hidden_state.py; "
+            "the new errors: tests/training/test_hidden_state_normalizations.py (CPU).",
+        "src/aadistill/training/train.py":
+            "`_row_micro_losses` split into `_teacher_rows` and `_student_rows` (same operations, same order of "
+            "dependent operations); `micro_teacher`; `_truncated` factored out of `_micro_losses`; the step's "
+            "micro-batch loop moved into `_accumulate(weights)` (a zero-weight term is not added), which "
+            "`_step_body` calls with the config's weights; for `layer_relative_squared_error_v1` every micro-batch's "
+            "teacher half runs first and the step's layer energies are summed before any backward; per-error "
+            "normalizers and logs; NEW FUNCTION `objective_gradient(trainer, step, weights)` (the step's gradient "
+            "left in .grad pre-clip, no optimizer step). Without `loss.hidden_state` and for the token error the "
+            "step is the one before: tests/training (162 + 22), weight 0 bitwise equal to no key.",
+     }),
 )
 
 

@@ -419,3 +419,32 @@ New decision records of this owner are appended below.
 - Alternatives considered: a GPU A/B of the offload to rescue the strong wording — not done (the brief: 不要为了保留这句强表述另开 GPU 或重训).
 - Risks: none to the results; the V2-M trajectory after step 6,624 is attempt 3's own, as recorded.
 - Revisit when: a later run needs bitwise GPU reproducibility (then deterministic algorithms and a controlled comparison are the work).
+
+## 2026-12-11 (UTC) — Maintainer: V3-MSE research opened; only V3-MSE-R's pre-training gradient diagnostic granted (v3_mse_diag)
+
+- Context: the maintainer's brief of 2026-12-11, written after reviewing v1.1-mix's diagnostic and closeout. It
+  accepts that round's science, then opens V3-MSE. V3-MSE is variant 3 revised: recurrent execution on R's init plus
+  a hidden-state MSE on every logical layer. This round covers its design, implementation, gradient diagnostic and
+  analysis, and stops at READY_FOR_REVIEW. v1.1-mix stays COMPLETE, R stays `stage1.depth.real_margin_v1`, Stage 1
+  depth research stays OPEN, and v1.1-mix's weights stay retired.
+- Decision (the maintainer's): one grant of its own, for `v3_mse_diag` only:
+  - $3.00 single-session hard cap;
+  - $5.00 over every attempt;
+  - $1.00 separate closeout reserve, $6.00 in all;
+  - project cap stays $1,350, no top-up, no raise, no closed grant's remainder;
+  - one L40S preferred, any datacenter, no network volume;
+  - an A100 only after a reported, measured L40S out-of-memory that protocol-neutral measures cannot remove;
+  - a plan that does not fit is reported, never shrunk.
+  - Proposal: `plans/proposal_v3_mse_diag.json`, expected $0.89, all-in bound $1.72. Position read at
+    2026-12-11T09:59Z: committed $1,310.2807, $39.7193 left under the cap, balance $49.75.
+- Not authorized: V3-MSE-R recovery training, eval-set-1, V3-MSE-Mix (intent registered only; any future rebuild must
+  match `71a5930d…`), V2-R, a second seed, other auxiliary losses, a cap raise or storage, closing Stage 1 depth.
+- Science fixed before any reading (`configs/stages/stage-1/depth_recurrence/v3_mse_design.json`):
+  - eight batches of R's seed-20260726 stream at steps floor(k x 9701 / 8);
+  - the three candidates (plain, per-layer energy, per-token energy) on all 36 logical layers at the KD rows;
+  - the lambda grid {0.001, 0.01, 0.05, 0.1, 0.25, 0.5, 1.0} and the ratio targets {10, 25, 50, 100}%;
+  - no automatic choice of error, lambda or promotion.
+- Risks:
+  - a single init and eight batches: the gradient ratios describe the untrained init, not training;
+  - without V2-R the eventual V3-MSE-R vs R comparison cannot isolate the auxiliary loss.
+- Revisit when: the maintainer has reviewed the diagnostic and fixed the error and lambda, or chosen not to.

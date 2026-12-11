@@ -11,10 +11,29 @@ inputs to the student.
 ``t`` the position whose state predicts token ``t + 1``) -- the same positions, with no extra offset, whose final
 state reaches the output head for KD.
 
-**The error** is the per-row relative squared error, ``||s(t) - h(t)||^2 / ||h(t)||^2``: the squared error of the
-whole ``H``-dimensional state divided by the target's own energy at that row, so the term is dimensionless, the
-hidden width cancels, and every (row, layer) counts once whatever the norm of the residual stream at that depth.
-The trainer divides the sum by (number of pairs x the step's KD rows): a mean over layers and rows.
+**The error** is one of three (``loss.hidden_state.error``), each over the L configured pairs and the step's KD rows
+M (the effective batch, every micro-batch of the optimizer step), d the hidden width:
+
+``relative_squared_error_v1`` (per-token teacher-energy normalization)
+    ``1 / (L |M|) sum_l sum_t ||s - h||^2 / ||h||^2``: each (row, layer) divided by the target's own energy at that
+    row, so the term is dimensionless and every (row, layer) counts once whatever the residual norm there. The
+    trainer divides the sum by (pairs x the step's KD rows).
+``squared_error_v1`` (plain MSE)
+    ``1 / (L |M| d) sum_l sum_t ||s - h||^2``: no denominator, so a layer or row with a large residual norm weighs
+    in proportion to its squared scale. The trainer divides the sum by (pairs x KD rows x width).
+``layer_relative_squared_error_v1`` (per-layer teacher-energy normalization; SquareHead's ratio)
+    ``1 / L sum_l [sum_t ||s - h||^2] / [sum_t ||h||^2]``: per logical layer the summed squared error over the
+    WHOLE step's rows divided by the summed target energy over the same rows, then a mean over layers. The
+    denominator is a sum over every micro-batch of the step, so the trainer computes it before any micro-batch's
+    backward (`layer_energy` over the step's teacher targets) and hands it to each micro-batch: the micro-batch
+    sums ``sum_l (1/E_l) sum_{t in M_i} ||s - h||^2`` then add up to the formula exactly, and no micro-batch's graph
+    waits for another's. A ratio per micro-batch, averaged, would be another estimator and is not computed.
+
+**Numerics.** Teacher states are the teacher's own dtype (bfloat16 in training), student states the student's
+residual stream; every error is accumulated in float32 (float64 for a float64 state) and a layer's energy sum in
+float64. A non-finite teacher target, a zero row energy (``relative_squared_error_v1``) or a zero layer energy
+(``layer_relative_squared_error_v1``) is refused; nothing is clamped, no epsilon is added, no row is skipped or
+re-weighted beyond the formula. A non-finite loss of a micro-batch is refused at `finish`.
 
 **Memory.** `relative_squared_error_sum` is its own autograd function: it keeps a reference to the student state (the
 tensor the next block's checkpoint keeps anyway), the target rows and their inverse energies -- never a gathered
@@ -34,14 +53,27 @@ from collections.abc import Iterable, Mapping, Sequence
 import torch
 
 OBJECTIVE_ID = "hidden_state_relative_squared_error/v1"
-ERRORS = ("relative_squared_error_v1",)
+TOKEN, RAW, LAYER = "relative_squared_error_v1", "squared_error_v1", "layer_relative_squared_error_v1"
+ERRORS = (TOKEN, RAW, LAYER)
 ROW_SETS = ("kd",)
 REDUCTION_ID = ("sum over pairs and KD rows of ||s - h||^2 / ||h||^2, divided by (pairs x the step's KD rows); "
                 "s the student's logical-layer output, h the teacher's layer output, both before the final norm")
+#: the two errors added 2026-12-11 (V3-MSE); ``relative_squared_error_v1`` keeps the identity above unchanged
+OBJECTIVE_IDS = {TOKEN: OBJECTIVE_ID, RAW: "hidden_state_squared_error/v1",
+                 LAYER: "hidden_state_layer_relative_squared_error/v1"}
+REDUCTION_IDS = {
+    TOKEN: REDUCTION_ID,
+    RAW: ("sum over pairs and KD rows of ||s - h||^2, divided by (pairs x the step's KD rows x the hidden width); "
+          "s the student's logical-layer output, h the teacher's layer output, both before the final norm"),
+    LAYER: ("per pair, the sum over the step's KD rows (every micro-batch of the optimizer step) of ||s - h||^2 "
+            "divided by the sum over the same rows of ||h||^2; the mean over pairs; the denominators are computed "
+            "from the step's teacher targets before any backward"),
+}
 
-__all__ = ["OBJECTIVE_ID", "ERRORS", "ROW_SETS", "REDUCTION_ID", "STATE_PROBE_MEASURES", "HiddenStateError",
-           "validate_config", "validate_probe_config", "objective_identity", "flat_rows", "relative_squared_error_sum",
-           "HiddenSupervision", "StateProbe", "capture_layer_outputs"]
+__all__ = ["OBJECTIVE_ID", "ERRORS", "TOKEN", "RAW", "LAYER", "ROW_SETS", "REDUCTION_ID", "STATE_PROBE_MEASURES",
+           "HiddenStateError", "validate_config", "validate_probe_config", "objective_identity", "flat_rows",
+           "relative_squared_error_sum", "HiddenSupervision", "StateProbe", "capture_layer_outputs", "layer_energy",
+           "step_normalizer", "layer_summary"]
 
 #: the eval-only state diagnostic (`StateProbe`): what it measures, never a loss
 STATE_PROBE_MEASURES = ("state_probe/v1: per (student layer, teacher layer) pair at fixed KD rows of the first "
@@ -55,16 +87,17 @@ class HiddenStateError(ValueError):
 
 
 def validate_config(spec) -> dict:
-    """``loss.hidden_state``: ``{weight > 0, pairs: [[student_layer, teacher_layer], ...], rows: "kd",
-    error: "relative_squared_error_v1"}``; student layers unique, every index a non-negative int."""
+    """``loss.hidden_state``: ``{weight >= 0, pairs: [[student_layer, teacher_layer], ...], rows: "kd", error: one of
+    ERRORS}``; student layers unique, every index a non-negative int. A weight of 0 computes and reports the term and
+    adds nothing to the objective (the step's gradient is the one without the key)."""
     if not isinstance(spec, dict):
         raise HiddenStateError("loss.hidden_state must be an object")
     extra = sorted(set(spec) - {"weight", "pairs", "rows", "error"})
     if extra:
         raise HiddenStateError(f"loss.hidden_state has unknown keys {extra}")
     w = spec.get("weight")
-    if not isinstance(w, (int, float)) or isinstance(w, bool) or not w > 0:
-        raise HiddenStateError("loss.hidden_state.weight must be a number > 0")
+    if not isinstance(w, (int, float)) or isinstance(w, bool) or not (w >= 0 and w < float("inf")):
+        raise HiddenStateError("loss.hidden_state.weight must be a finite number >= 0")
     pairs = spec.get("pairs")
     if (not isinstance(pairs, list) or not pairs or not all(
             isinstance(p, list) and len(p) == 2 and all(isinstance(x, int) and not isinstance(x, bool) and x >= 0
@@ -97,8 +130,9 @@ def validate_probe_config(spec) -> dict:
 
 
 def objective_identity(spec: Mapping) -> dict:
-    return {"objective": OBJECTIVE_ID, "error": spec["error"], "rows": spec["rows"], "weight": float(spec["weight"]),
-            "pairs": [list(p) for p in spec["pairs"]], "reduction": REDUCTION_ID,
+    e = spec["error"]
+    return {"objective": OBJECTIVE_IDS[e], "error": e, "rows": spec["rows"], "weight": float(spec["weight"]),
+            "pairs": [list(p) for p in spec["pairs"]], "reduction": REDUCTION_IDS[e],
             "student_states": "logical-layer outputs from the model's own loop (no hook, no recomputed registration)",
             "teacher_states": "layer outputs by forward hook, no graph, each layer run exactly once"}
 
@@ -155,28 +189,52 @@ class HiddenSupervision:
     """The targets of one forward, handed to the student's logical-layer loop (``targets``, ``add``).
 
     ``rows``: flat row indices; ``targets``: student layer -> ``[N, H]`` teacher states at those rows (no graph).
-    After the forward, ``loss_sum`` is the summed relative squared error over every pair and row (a graph-carrying
-    float32 scalar), ``count`` the number of (pair, row) terms, ``by_layer`` each layer's detached sum.
+    After the forward, ``loss_sum`` is the summed error over every pair and row (a graph-carrying float32 scalar),
+    ``count`` the number of (pair, row) terms, ``by_layer`` each layer's detached sum. What a row contributes is
+    ``||s - h||^2 x weight``: the row's inverse energy (``relative_squared_error_v1``), 1 (``squared_error_v1``), or
+    the inverse of the layer's energy over the WHOLE step, ``layer_energy[layer]`` (``layer_relative_squared_error_v1``;
+    the caller computes it with `layer_energy` before the step's first backward). The trainer divides ``loss_sum``
+    by `step_normalizer`. ``sq_by_layer`` and ``energy_by_layer`` (detached float64) hold each layer's plain
+    ``sum ||s - h||^2`` and ``sum ||h||^2`` over this forward's rows, whatever the error (logs and validation).
 
     **Lifetime.** `finish` drops this object's own references to the targets, their inverse energies and the rows:
     from then on the only holder of what the backward needs is the autograd graph of ``loss_sum`` (each term's
     saved tensors), which the backward frees. A caller that keeps this object after its micro-batch's backward
     (to read ``loss_sum`` or ``by_layer``) therefore keeps two scalars, never a micro-batch's teacher states."""
 
-    def __init__(self, rows: torch.Tensor, targets: Mapping[int, torch.Tensor]):
+    def __init__(self, rows: torch.Tensor, targets: Mapping[int, torch.Tensor], error: str = TOKEN,
+                 layer_energy: Mapping[int, float] | None = None):
+        if error not in ERRORS:
+            raise HiddenStateError(f"error {error!r} is not one of {ERRORS}")
         self.rows = rows
         self.targets = dict(targets)
+        self.error = error
         self._count = int(rows.shape[0]) * len(self.targets)
         self.inv_energy = {}
         for p, t in self.targets.items():
             if t.shape[0] != rows.shape[0]:
                 raise HiddenStateError(f"layer {p}: {t.shape[0]} target rows for {rows.shape[0]} rows")
-            e = (t.to(_acc(t.dtype)) ** 2).sum(-1)
-            if bool((e <= 0).any()):
-                raise HiddenStateError(f"layer {p}: a target row with zero energy has no relative error")
-            self.inv_energy[p] = 1.0 / e
+            if error == TOKEN:
+                e = (t.to(_acc(t.dtype)) ** 2).sum(-1)
+                if bool((e <= 0).any()):
+                    raise HiddenStateError(f"layer {p}: a target row with zero energy has no relative error")
+                self.inv_energy[p] = 1.0 / e
+                continue
+            if not bool(torch.isfinite(t).all()):
+                raise HiddenStateError(f"layer {p}: a non-finite teacher target")
+            if error == RAW:
+                self.inv_energy[p] = torch.ones(t.shape[0], dtype=_acc(t.dtype), device=t.device)
+            else:
+                if layer_energy is None or p not in layer_energy:
+                    raise HiddenStateError(f"layer {p}: {LAYER} needs the step's layer energy")
+                E = float(layer_energy[p])
+                if not (E > 0 and E < float("inf")):
+                    raise HiddenStateError(f"layer {p}: the step's layer energy {E} has no relative error")
+                self.inv_energy[p] = torch.full((t.shape[0],), 1.0 / E, dtype=_acc(t.dtype), device=t.device)
         self.loss_sum: torch.Tensor | None = None
         self.by_layer: dict[int, torch.Tensor] = {}
+        self.sq_by_layer: dict[int, float] = {}
+        self.energy_by_layer: dict[int, float] = {}
         self.seen: list[int] = []
 
     @property
@@ -191,6 +249,12 @@ class HiddenSupervision:
         s = relative_squared_error_sum(hidden, self.rows, self.targets[layer], self.inv_energy[layer])
         self.loss_sum = s if self.loss_sum is None else self.loss_sum + s
         self.by_layer[layer] = s.detach()
+        if self.error != TOKEN:
+            with torch.no_grad():
+                t = self.targets[layer].double()
+                d = hidden.detach().reshape(-1, hidden.shape[-1]).index_select(0, self.rows).double() - t
+                self.sq_by_layer[layer] = float((d * d).sum())
+                self.energy_by_layer[layer] = float((t * t).sum())
         self.seen.append(layer)
 
     def finish(self) -> None:
@@ -201,6 +265,8 @@ class HiddenSupervision:
         missing = sorted(set(self.targets) - set(self.by_layer))
         if missing:
             raise HiddenStateError(f"the student's forward handed over no state for layers {missing}")
+        if self.error != TOKEN and self.loss_sum is not None and not bool(torch.isfinite(self.loss_sum.detach())):
+            raise HiddenStateError(f"a non-finite {self.error} hidden-state loss")
         self.targets, self.inv_energy, self.rows = None, None, None
 
 
@@ -292,3 +358,46 @@ def summarize_by_layer(sums: Mapping[int, float], rows: int) -> dict[str, float]
 
 def teacher_layers(pairs: Sequence[tuple[int, int]]) -> list[int]:
     return sorted({t for _, t in pairs})
+
+
+def layer_energy(targets: Iterable[Mapping[int, torch.Tensor]]) -> dict[int, float]:
+    """Per student layer, ``sum ||h||^2`` (float64) over the rows of every forward of a step: the denominators of
+    ``layer_relative_squared_error_v1``. A non-finite target or a zero sum is refused."""
+    out: dict[int, float] = {}
+    for tg in targets:
+        for p, t in tg.items():
+            if not bool(torch.isfinite(t).all()):
+                raise HiddenStateError(f"layer {p}: a non-finite teacher target")
+            out[p] = out.get(p, 0.0) + float((t.double() ** 2).sum())
+    bad = sorted(p for p, e in out.items() if not e > 0)
+    if bad:
+        raise HiddenStateError(f"layers {bad}: zero target energy over the step has no relative error")
+    return out
+
+
+def step_normalizer(error: str, n_pairs: int, kd_rows: int, width: int) -> int:
+    """What the trainer divides the step's summed ``loss_sum`` by (module docstring): pairs x rows (``TOKEN``),
+    pairs x rows x width (``RAW``), pairs (``LAYER``: the row sums are already divided by the layer energies)."""
+    if error == TOKEN:
+        return int(n_pairs) * int(kd_rows)
+    if error == RAW:
+        return int(n_pairs) * int(kd_rows) * int(width)
+    if error == LAYER:
+        return int(n_pairs)
+    raise HiddenStateError(f"error {error!r} is not one of {ERRORS}")
+
+
+def layer_summary(error: str, by_layer: Mapping[int, float], kd_rows: int, width: int,
+                  sq: Mapping[int, float] | None = None, energy: Mapping[int, float] | None = None) -> dict[str, float]:
+    """Per student layer, the layer's own term for logs: the mean relative error over the rows (``TOKEN``), the mean
+    squared error per element (``RAW``), the summed squared error over the summed target energy (``LAYER``; from the
+    detached sums ``sq`` / ``energy`` when given, else ``by_layer`` already holds the ratio)."""
+    if error == TOKEN:
+        return summarize_by_layer(by_layer, kd_rows)
+    if error == RAW:
+        return summarize_by_layer(by_layer, kd_rows * width)
+    if error == LAYER:
+        if sq is not None and energy is not None:
+            return {str(k): round(float(sq[k]) / float(energy[k]), 6) for k in sorted(sq) if energy.get(k)}
+        return {str(k): round(float(v), 6) for k, v in sorted(by_layer.items())}
+    raise HiddenStateError(f"error {error!r} is not one of {ERRORS}")

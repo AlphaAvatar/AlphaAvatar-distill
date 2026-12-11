@@ -5,8 +5,9 @@ teacher-derived student before any recovery; the training that tests it is Stage
 registered recipe and packing). It is DMR1's second variant (review report:
 [`../reasoning_inheritance/DMR1_REVIEW.md`](../reasoning_inheritance/DMR1_REVIEW.md), section 0Y for this revision,
 0R and 0S before it; variant 1 and v1-new: [`../depth_merge/README.md`](../depth_merge/README.md)). Variant 3
-(per-iteration hidden-state distillation) is NOT STARTED; its term is kept in section 4 as designed. Stage 6 is not
-started.
+(per-iteration hidden-state distillation) was revised by the maintainer on 2026-12-11 as **V3-MSE** (section 6): its
+pre-training gradient diagnostic on R's init is the only authorized work; section 4 keeps the 2026-11-26 design as it
+was. Stage 6 is not started.
 
 **Status (2026-11-30 UTC): V2-D COMPLETE; the new V2-M NOT EXECUTED.** V2-D (`depth_loop_kept`) was granted alone
 (2026-11-29), trained in full at seed 20260726 and evaluated in both modes (`dmr1_loop_train_20261129_142639`,
@@ -152,3 +153,110 @@ V2-M:
   engine_validation.control_revised_2026_11_29`), built outside the evidence and removed after the check;
 - a shared-cache fault that must fail;
 - a FAIL trains nothing.
+
+## 6. V3-MSE (variant 3 revised, maintainer 2026-12-11): READY_FOR_REVIEW after its diagnostic
+
+V3-MSE adds a hidden-state term on every logical layer to the recurrent execution of an init. It stays Stage 1 depth
+initialization research; a recovery would use Stage 3's chain unchanged. Design:
+[`configs/stages/stage-1/depth_recurrence/v3_mse_design.json`](../../../../configs/stages/stage-1/depth_recurrence/v3_mse_design.json)
+(derived by `scripts/stages/stage-1/depth_recurrence/v3_mse.py design`); results and science:
+[`V3_MSE.md`](V3_MSE.md).
+
+| arm | init | parameter blocks | logical layers | auxiliary loss | this round |
+| --- | --- | ---: | ---: | --- | --- |
+| R | real margin (`stage1.depth.real_margin_v1`) | 16 | 16 | none | reused |
+| v1.1-mix | real margin + Alpha | 16 | 16 | none | reused (closed out, weights retired) |
+| V3-MSE-R | R's untrained init `a16c81ad…` | 16 | 36 | hidden-state MSE | **the pre-training diagnostic only** |
+| V3-MSE-Mix | v1.1-mix's untrained init | 16 | 36 | hidden-state MSE | intent registered only: no init, grant or run |
+
+- **No V2-R.** Without R's blocks run recurrently with no auxiliary loss, a later V3-MSE-R vs R comparison measures the
+  combined scheme (recurrence and hidden-state supervision together). It cannot identify the auxiliary loss's causal
+  share.
+- **V3-MSE-Mix, if ever run:** its init is rebuilt byte for byte from v1.1-mix's selection and build records and
+  checked against sha256 `71a5930d…`. The merge is never re-selected.
+
+**The schedule** comes from R's kept layers in its init record, never from typed numbers, using V2-D's rule. Block j
+runs once per teacher layer of its span (its kept layer and the removed layers after it). Logical layer p stands where
+teacher layer p stood, and each logical layer has its own KV cache entry. The result equals the maintainer's expected
+table (teacher layers 1-based):
+
+| teacher layer kept | 1 | 3 | 4 | 6 | 7 | 8 | 10 | 11 | 12 | 15 | 16 | 18 | 20 | 23 | **25** | 34 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| calls | 2 | 1 | 2 | 1 | 1 | 2 | 1 | 1 | 3 | 1 | 2 | 2 | 3 | 2 | **9** | 3 |
+
+The recurrent config, `recurrent_config_real.json`, is R's own `config.json` (`base_config_real.json`, the relay
+copy re-hashed to `58e415c0…`) passed through `recurrent_depth.recurrent_config_from`. Its execution identity covers the
+weights and the config together. Same parameters as R, and no new trainable parameter. The shared blocks are one
+parameter object each, with full backpropagation through every call (no detach).
+
+**The objective.** L_total = 0.25 L_CE + L_KD + lambda L_MSE, where R's 0.25 CE + KD (Top-200 + tail) is unchanged.
+Neither the MSE's normalization nor lambda is frozen. The three candidates are `aadistill.training.hidden_state`'s
+errors, each over L = 36 pairs (logical layer p against teacher layer p). M is the KD rows of the whole effective
+batch (every micro-batch of the optimizer step) and d = 2,560. h^S and h^T are the residual stream after the whole
+block; the last layer is read before the final norm.
+
+| candidate | error id | formula |
+| --- | --- | --- |
+| A, plain | `squared_error_v1` | 1/(L\|M\|d) sum_l sum_t \|\|h^S - h^T\|\|^2 |
+| B, per-layer energy (SquareHead) | `layer_relative_squared_error_v1` | 1/L sum_l [sum_t \|\|h^S - h^T\|\|^2] / [sum_t \|\|h^T\|\|^2] |
+| C, per-token energy | `relative_squared_error_v1` (section 4's, unchanged) | 1/(L\|M\|) sum_l sum_t \|\|h^S - h^T\|\|^2 / \|\|h^T\|\|^2 |
+
+- **B over the effective batch, not per micro-batch.** The trainer runs every micro-batch's teacher half (Top-K sketch
+  and layer targets, no graph) first and sums the step's layer energies E_l. Each micro-batch's student half then adds
+  sum_l (1/E_l) sum_{t in M_i} ||h^S - h^T||^2 and runs its own backward. So the sum over micro-batches is the formula
+  exactly, no micro-batch's graph waits for another's, and the extra memory is the step's teacher targets: L x |M| x
+  d x 2 bytes, about 0.75 GB at 2 x 8,192 tokens. A mean of per-micro-batch ratios would be another estimator and is
+  not computed.
+- **The rows.** The supervised rows are KD's: the same prediction positions, causal context, packing and truncation.
+  The teacher is frozen and its states are targets only.
+- **Numerics.** float32 accumulation, with float64 sums for energies. A non-finite target, a zero row energy (C), a
+  zero layer energy (B) or a non-finite loss is refused. Nothing is clamped, skipped or re-weighted, and no epsilon is
+  added.
+- **Weight 0.** The term is computed and reported but not added; the step is bit-identical to the step without the key.
+- **No other loss.** No unit-vector normalization, cosine, residual-update or other auxiliary loss is a branch here.
+
+**The diagnostic (this round; kind `v3_mse_diag`, its own grant: $3.00 per session, $5.00 cumulative, $1.00
+reserve).** It runs at V3-MSE-R's untrained init with the real teacher, on R's seed-20260726 data and packing (A-MIX,
+2 sequences of 8,192 tokens per step, 1 per micro-batch).
+
+- **The batches.** Eight batches at steps floor(k x 9701 / 8), fixed before any reading; the same batches serve
+  every pass.
+- **Statistics, no graph:** per layer and row ||h^S||^2, ||h^T||^2, ||h^S - h^T||^2 and <h^S, h^T>.
+- **Gradient passes** through `train.objective_gradient`, the trainer's own accumulation over the step's
+  micro-batches, with the gradient left pre-clip and no optimizer step:
+  - g_base for (0.25, 1, 0), on a trainer without `loss.hidden_state`;
+  - g_raw, g_layer and g_token for (0, 0, 1);
+  - per tensor, float64 squared norms and inner products, from which come rho_k = ||g_k|| / ||g_base|| and
+    C_k = cos(g_base, g_k), for the whole model, per block, per category and per call count;
+  - lambda's effect computed from those: ||lambda g_k|| / ||g_base|| and cos(g_base, g_base + lambda g_k).
+- **The 9-call block's per-term decomposition:** for each logical layer from its first call on, the gradient of that
+  layer's own term on the block.
+- **The formal-training estimate:** AdamW-sized state buffers beside the model and one combined pass per candidate,
+  giving time and peak memory.
+- **Guards:** every trainer's `optimizer.step` is a refusal, and the parameters' digest and the init file's sha256
+  are compared before and after.
+
+eval-set-1 is not read and selects nothing. No error, lambda or promotion threshold is chosen automatically: the
+maintainer chooses after review.
+
+## 7. References (read 2026-12-11 from the papers; what was adopted, what we changed, what is our hypothesis)
+
+| paper | what the paper does (verified in its text) | what V3-MSE takes | what differs here |
+| --- | --- | --- | --- |
+| Kurtic, Kuznedelev, Frantar, Goin, Alistarh. *Sparse Fine-tuning for Inference Acceleration of Large Language Models.* arXiv:2310.06927 (v2, 2023-10-13). | Sec. 2.1, Eq. (2), **SquareHead**: L_feat^l = MSE(f_t^l, f_s^l) / MSE(f_t^l, 0), where f is the layer-l output of shape B x seq x d_model and MSE is the mean over the N elements with padding discarded. The denominator is the teacher's mean energy over the same batch tensor, so the normalization is per layer over the batch (the text implies this by the shape; it does not state it outright). Total loss L_task + L_feat summed over layers, equal weights. Motivation: activation scales differ across layers and unnormalized MSE "leads to instabilities in training" for some models. | Candidate B's ratio: per layer, the summed squared error over the batch divided by the summed teacher energy over the same rows. | The rows are KD's, and we take a mean over layers where the paper sums (a factor L). The student is depth-compressed and recurrent, not sparsified; the term is added to 0.25 CE + KD with a lambda to be chosen. The introduction's phrase "per-token l2" is not candidate C. |
+| Bercovich, Ronen et al. (NVIDIA). *Puzzle: Distillation-Based NAS for Inference-Optimized LLMs.* arXiv:2411.19146 (v5, 2025-06-03). | Sec. 3, Blockwise Local Distillation (BLD), with no equation number: L = MSE(o_p, o_c) / MSE(o_p, 0), the parent block output against the child block output. Each child block is trained independently and in parallel on the parent's activations, which are the only thing passed between layers. BLD uses this loss alone; global KD is a later, separate stage. How MSE is aggregated over tokens and dims is not specified. | Normalizing a block-output error by the teacher's own block-output energy. | Here every logical layer runs on the STUDENT's previous output, end to end, jointly with CE + KD; nothing is local or independent. The student's blocks are shared across calls. |
+| Huang, Shi, Chen, Wen, Liu, Xing, Ma. *Towards Looped Models Done Right, Part II: Rethinking at Fixed Points.* arXiv:2610.06833 (v1, 2026-10-05). | Sec. 3.2, Eq. (4): L = E_x[ ||z_hat - z^R(x)||_F^2 / (N d sigma_T^2) + (1/N) sum_t KL(p_t \|\| p_hat_t) ]. sigma_T^2 is "a fixed teacher-state energy calibrated on training data", a constant. Only the loop's END point at depth R is supervised, from a frozen teacher. | The teacher state's energy as the scale of a looped model's hidden-state error, added to a KL term. | Our denominators are per layer (B) or per row (C) and are computed from the step's targets, not a calibrated constant. We supervise EVERY logical layer, not only the end point, and the teacher is the uncompressed model, not a looped one. |
+| Conchello Vendrell, Padrés Masdemont, Grillo, Ros-Giralt, Behboodi, Massoli (Qualcomm AI Research). *Memory-Efficient Looped Transformer: Decoupling Compute from Memory in Looped Language Models* (MELT). arXiv:2605.07721 (v1 2026-05-08, v2 2026-05-19, v3 2026-09-28). | v1/v2 Sec. 3.3, "Attention-aligned distillation" (unnumbered display): L = L_KD + beta (1/(NT)) sum_{l=1}^N sum_{t=1}^T \|\|o_MELT^(l,t) - sg(o_LoopLM^(l,t))\|\|_2^2. Here o is the post-attention representation at layer l and loop t, the teacher is the frozen initial LoopLM, and the term covers "all layers and loops". There is **no teacher-energy denominator** (only the count NT). The v3 body (PDF read) keeps only "knowledge distillation on all loops" and drops this display. | Supervising every layer of every loop iteration, the first included, beside KD. Candidate A is the unnormalized form. | We read the block output, not the post-attention state; the teacher is a different, uncompressed model, not the looped starting model; A divides by the width d, and B and C use energy denominators. |
+
+**Claims kept apart.**
+
+- **What the papers do:** the table above.
+- **What we adapted:** candidate B's per-layer ratio over the effective batch's KD rows; the mean over 36 logical
+  layers, every call included; the combination with R's 0.25 CE + KD.
+- **Our own hypotheses, untested:**
+  - that per-layer supervision of a depth-compressed recurrent student improves its recovered reasoning;
+  - that normalizing per layer (B) balances the layers better than A or C.
+
+None of these papers shows that this structure improves reasoning accuracy. The diagnostic measures gradients at
+the init, not accuracy.
+

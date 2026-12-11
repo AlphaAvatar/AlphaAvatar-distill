@@ -5,14 +5,19 @@
         scripts/stages/stage-1/depth_recurrence/launch.py {budget|grant|issue|launch|closeout|position|stage-resume} \\
         --kind dmr1_loop_train --arm {depth_loop_kept|depth_loop_split} ...
 
+Two kinds. ``v3_mse_diag`` (maintainer 2026-12-11; `v3_mse_driver`, design ``v3_mse_design.json``): V3-MSE-R's
+pre-training gradient diagnostic -- R's untrained init on 36 logical layers, the teacher, eight real training batches
+of R's seed-20260726 stream, CE + KD's gradient against each candidate hidden-state term's (no optimizer step, nothing
+saved or uploaded); funded by its own grant (``dmr1_v3_mse_diag_grant.json``), it authorizes no training.
+
 One training kind, ``dmr1_loop_train``, on one L40S, funded by a grant of its own and NOT authorized yet: one session
 per arm, each training that arm's single unit (seed 20260726) from the training-pre initialization the design FIXES
 for it (V2-D: SOB1's depth init, 16 blocks; V2-M: v1-new's untrained init, 18 blocks), never from another arm's or a
 recovered final. EACH session runs its own engine validation before any training (`depth_recurrence.engine_check`:
 the two schedules differ, so neither PASS covers the other). The earlier V2-M (depth_loop_merged, V1's alpha-merged
 init) is superseded (design ``superseded_2026_11_29``) and is no arm of the kind. Issued
-only once `stages.depth_merge.plan` has derived the arm's plan from its recurrent init record. Variant 3 has no kind
-until it is revised. The mechanism and the gates are the round's (`stages.depth_merge.session`).
+only once `stages.depth_merge.plan` has derived the arm's plan from its recurrent init record. Variant 3 (revised as
+V3-MSE) has only the diagnostic kind above. The mechanism and the gates are the round's (`stages.depth_merge.session`).
 """
 from __future__ import annotations
 
@@ -28,10 +33,42 @@ from shared import study_engineering as SE  # noqa: E402
 from stages.depth_merge import session as S  # noqa: E402
 
 LOOP_KIND = "dmr1_loop_train"
+#: V3-MSE-R's pre-training gradient diagnostic (maintainer 2026-12-11): a measurement kind of its own, its own grant
+V3_KIND = "v3_mse_diag"
+V3_FILES = ("configs/stages/stage-1/depth_recurrence/v3_mse_design.json",
+            "configs/stages/stage-1/depth_recurrence/recurrent_config_real.json",
+            "configs/stages/stage-1/depth_recurrence/base_config_real.json",
+            "configs/stages/stage-1/depth_initialization_baseline.json")
+
+
+def v3_conditions(root: Path) -> dict:
+    from stages.depth_recurrence import v3_mse as V3
+    return V3.conditions(root)
+
+
+def v3_completion(out: Path) -> dict:
+    from stages.depth_recurrence import v3_mse as V3
+    return V3.completion_problems(out)
+
+
+def _teacher() -> tuple[str, str]:
+    d = S.DC.design()
+    return d["teacher"]["model"], d["teacher"]["revision"]
+
+
 VARIANT = S.Variant(
     key="DMR1-R", plan_id="stage1.depth_recurrence", logs=Path("logs/stages/stage-1/depth_recurrence"),
     session_kind="dmr1_depth_recurrence",
-    train_kinds={LOOP_KIND: ("depth_loop_kept", "depth_loop_split")},
+    build_kinds={V3_KIND: "depth_loop_real_mse_diagnostic"},
+    kind_files={V3_KIND: V3_FILES},
+    scripts=tuple(f"scripts/stages/stage-1/depth_recurrence/{n}" for n in ("v3_mse.py", "v3_mse_driver.py")),
+    custom={V3_KIND: S.CustomKind(
+        arm="depth_loop_real_mse_diagnostic", driver="scripts/stages/stage-1/depth_recurrence/v3_mse_driver.py",
+        description="V3-MSE-R diagnostic: CE + KD's gradient against each candidate hidden-state term's at R's "
+                    "untrained init on 36 logical layers (no optimizer step; nothing saved or uploaded)",
+        teacher=_teacher(), conditions=v3_conditions, completion=v3_completion, relay_need_bytes=0,
+        evidence_bound_gib=0.5, local_assets=(), disk_gb=100, takes_deadline=True)},
+    train_kinds={LOOP_KIND: ("depth_loop_kept", "depth_loop_split")}, primary_kind=LOOP_KIND,
     identity_files=("configs/stages/stage-1/depth_recurrence/design.json",
                     "configs/stages/stage-1/depth_recurrence/recurrent_config.json",
                     "configs/stages/stage-1/depth_recurrence/base_config.json",

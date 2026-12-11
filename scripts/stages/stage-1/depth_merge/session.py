@@ -126,6 +126,9 @@ class Variant:
     grant_prefix: str = "dmr1_"
     #: the study's own scripts beyond DMR1's (harness identity)
     scripts: tuple = ()
+    #: the kind whose grant and proposal are the study's top level (default: the first kind); DMR1-R keeps its
+    #: training kind there when a measurement kind is added before it (2026-12-11)
+    primary_kind: str | None = None
 
     @property
     def kinds(self) -> tuple[str, ...]:
@@ -141,7 +144,7 @@ class Variant:
         return self.logs / "plans" / f"proposal_{kind}.json"
 
     def study(self) -> SE.Study:
-        k0 = self.kinds[0]
+        k0 = self.primary_kind or self.kinds[0]
         return SE.Study(
             key=self.key, plan_id=self.plan_id, logs=self.logs, grant=self.grant_path(k0),
             proposal=self.proposal_path(k0),

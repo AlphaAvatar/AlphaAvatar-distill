@@ -173,8 +173,11 @@ def test_configs_that_cannot_be_computed_are_refused(tmp_path):
     with pytest.raises(ValueError, match="kd_support"):
         validate_train_config(toy_cfg(tmp_path, loss={"ce_weight": 0.25, "kd_weight": 1.0, "kd_scope": "assistant",
                                                      "hidden_state": hidden_cfg()}))
-    with pytest.raises(ValueError, match="weight"):
-        validate_train_config(cfg(tmp_path, hidden=hidden_cfg(weight=0.0)))
+    for w in (-1.0, float("inf"), float("nan")):              #: 0 is valid since 2026-12-11 (computed, not added)
+        with pytest.raises(ValueError, match="weight"):
+            validate_train_config(cfg(tmp_path, hidden=hidden_cfg(weight=w)))
+    with pytest.raises(ValueError, match="error"):
+        validate_train_config(cfg(tmp_path, hidden={**hidden_cfg(), "error": "cosine_v1"}))
     with pytest.raises(ValueError, match="twice"):
         validate_train_config(cfg(tmp_path, hidden=hidden_cfg(pairs=[[0, 0], [0, 1]])))
     with pytest.raises(ValueError, match="supports_hidden_supervision"):
@@ -192,8 +195,8 @@ def _watch_targets(monkeypatch):
     made: list[list[weakref.ref]] = []
 
     class Watched(HS.HiddenSupervision):
-        def __init__(self, rows, targets):
-            super().__init__(rows, targets)
+        def __init__(self, rows, targets, **kw):
+            super().__init__(rows, targets, **kw)
             made.append([weakref.ref(t) for t in targets.values()])
     monkeypatch.setattr(HS, "HiddenSupervision", Watched)
     return made

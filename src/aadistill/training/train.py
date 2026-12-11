@@ -47,6 +47,7 @@ import time
 from contextlib import nullcontext
 from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
 import torch
 import torch.nn.functional as F
@@ -821,6 +822,34 @@ def gradient_share(trainer, n_steps: int = 4) -> dict:
     }
 
 
+def objective_gradient(trainer, step: int, weights: tuple[float, float, float]) -> dict:
+    """The gradient of one optimizer step's objective, measured without training.
+
+    The batch optimizer step ``step`` (0-based) draws (`stream_block_indices`, as `Trainer.step_once`), every
+    micro-batch through `Trainer._accumulate` -- the code a training step runs -- with ``weights = (ce_w, kd_w,
+    hidden_w)`` instead of the config's: the summed gradient is left in each parameter's ``.grad`` BEFORE any
+    clipping. No optimizer step is taken and the step counter, the learning rate and the RNG are not touched; only
+    the execution counters advance. ``(0.25, 1, 0)`` is CE + KD alone, ``(0, 0, 1)`` the hidden-state term alone
+    (``loss.hidden_state``'s error, weight 1). Returns the summed values, the normalizers and the batch's indices."""
+    cfg = trainer.cfg
+    bps, micro = cfg["batch"]["blocks_per_step"], cfg["batch"]["micro_blocks"]
+    loss_cfg = cfg["loss"]
+    idxs = stream_block_indices(trainer.train_ids.shape[0], cfg["seed"], step * bps, bps)
+    ids, mask = trainer.train_ids[idxs], trainer.train_mask[idxs]
+    content = None if trainer.train_content is None else trainer.train_content[idxs]
+    pos = None if trainer.train_pos is None else trainer.train_pos[idxs]
+    ce_total = int(mask[:, 1:].sum()) if loss_cfg["ce_weight"] > 0 else 0
+    kd_total = (
+        int(prediction_mask(mask, loss_cfg["kd_scope"], content,
+                            input_ids=ids, think_ids=trainer.think_ids).sum())
+        if trainer.teacher is not None and loss_cfg["kd_weight"] > 0 else 0)
+    trainer.student.train()
+    trainer.opt.zero_grad(set_to_none=True)
+    acc = trainer._accumulate(bps, micro, ids, mask, content, pos, ce_total, kd_total, tuple(weights),
+                              lambda *_a, **_k: None)
+    return {**acc, "ce_total": ce_total, "kd_total": kd_total, "block_indices": [int(i) for i in idxs]}
+
+
 class JsonlLogger:
     """Append-only jsonl event log (AGENTS.md 3.7). Never overwrites."""
 
@@ -941,6 +970,8 @@ class Trainer:
         # over from its own loop (`supports_hidden_supervision`), and every pair must name layers both models have.
         self.hidden_cfg = loss_cfg.get("hidden_state")
         self.hidden_pairs = HS.pairs_of(self.hidden_cfg) if self.hidden_cfg else []
+        self.hidden_error = self.hidden_cfg["error"] if self.hidden_cfg else None
+        self.hidden_width = int(getattr(self.student.config, "hidden_size", 0) or 0)
         self._micro_hidden = None
         if self.hidden_cfg:
             if self.teacher is None:
@@ -1092,9 +1123,29 @@ class Trainer:
             return torch.autocast(device_type=dev_type, dtype=torch.bfloat16)
         return nullcontext()
 
+    def _truncated(self, ids, mask, content, positions):
+        """`batch.truncate_padding`: the micro-batch sliced to its non-pad extent (every sequence-aligned tensor
+        together); unchanged otherwise."""
+        if self.truncate_padding and content is not None:
+            extent = nonpad_extent(content)
+            if extent < ids.shape[1]:
+                ids = ids[:, :extent]
+                mask = mask[:, :extent]
+                content = content[:, :extent]
+                if positions is not None:
+                    positions = positions[:, :extent]
+        return ids, mask, content, positions
+
+    def micro_teacher(self, ids, mask, content=None, positions=None):
+        """The teacher half of one micro-batch of `_micro_losses` under ``loss.kd_support`` (`_teacher_rows`), on the
+        same truncated inputs and without the execution accounting: a step whose hidden-state error needs the whole
+        step's layer energies (``layer_relative_squared_error_v1``) runs every micro-batch's teacher half first."""
+        ids, mask, content, positions = self._truncated(ids, mask, content, positions)
+        return self._teacher_rows(ids, mask, content, {} if positions is None else {"position_ids": positions})
+
     def _micro_losses(
         self, ids: torch.Tensor, mask: torch.Tensor, content: torch.Tensor | None = None,
-        positions: torch.Tensor | None = None,
+        positions: torch.Tensor | None = None, teacher_rows=None, layer_energy=None,
     ):
         """Forward one microbatch; returns (ce_sum, ce_n, kd_sum, kd_n).
 
@@ -1113,14 +1164,7 @@ class Trainer:
         loss_cfg = self.cfg["loss"]
         n_blocks, logical_len = ids.shape[0], ids.shape[1]
         nonpad = int(content.sum()) if content is not None else n_blocks * logical_len
-        if self.truncate_padding and content is not None:
-            extent = nonpad_extent(content)
-            if extent < logical_len:
-                ids = ids[:, :extent]
-                mask = mask[:, :extent]
-                content = content[:, :extent]
-                if positions is not None:
-                    positions = positions[:, :extent]
+        ids, mask, content, positions = self._truncated(ids, mask, content, positions)
         fwd = {} if positions is None else {"position_ids": positions}
         # Accounted in both paths so the two are directly comparable.
         executed = int(ids.shape[0] * ids.shape[1])
@@ -1130,7 +1174,9 @@ class Trainer:
         self._step_positions += executed
         self._step_nonpad += nonpad
         if self.kd_support is not None:
-            return self._row_micro_losses(ids, mask, content, fwd)
+            return self._row_micro_losses(ids, mask, content, fwd, teacher_rows, layer_energy)
+        if teacher_rows is not None or layer_energy is not None:
+            raise ValueError("a precomputed teacher half exists only on the head-row path (loss.kd_support)")
         with self._autocast():
             logits = self.student(ids, **fwd).logits
         ce_sum, ce_n = masked_ce(logits, ids, mask)
@@ -1148,7 +1194,7 @@ class Trainer:
             )
         return ce_sum, ce_n, kd_sum, kd_n
 
-    def _row_micro_losses(self, ids, mask, content, fwd):
+    def _row_micro_losses(self, ids, mask, content, fwd, teacher_rows=None, layer_energy=None):
         """`_micro_losses` under `loss.kd_support`: only the loss's rows reach either head.
 
         Both backbones run the whole sequence; the CE rows (the loss mask) and the
@@ -1158,35 +1204,65 @@ class Trainer:
         sums, and the counts the caller normalizes by, are those of the full-logit
         path for the same rows; KD is the reference-Top-K + tail KL, not the
         full-vocabulary one (`topk_kd`).
+
+        The teacher half (`_teacher_rows`) runs here unless the caller ran it already (``teacher_rows``, the same
+        micro-batch's, from `micro_teacher`); ``layer_energy`` is the step's per-layer target energy a
+        ``layer_relative_squared_error_v1`` term is divided by (`hidden_state.layer_energy`).
         """
+        self._micro_hidden = None
+        t = self._teacher_rows(ids, mask, content, fwd) if teacher_rows is None else teacher_rows
+        if t is None:
+            zero = torch.zeros((), device=ids.device)
+            return zero, 0, zero, 0
+        return self._student_rows(ids, fwd, t, layer_energy)
+
+    def _teacher_rows(self, ids, mask, content, fwd):
+        """The teacher half of `_row_micro_losses`: the rows, the teacher's Top-K sketch and, under
+        ``loss.hidden_state``, its layer outputs at the KD rows (no graph). None when the micro-batch has no row."""
         loss_cfg = self.cfg["loss"]
         ce_pos = (mask[:, 1:].bool() if loss_cfg["ce_weight"] > 0
                   else torch.zeros_like(mask[:, 1:], dtype=torch.bool))
         kd_pos = prediction_mask(mask, loss_cfg["kd_scope"], content,
                                  input_ids=ids, think_ids=self.think_ids).bool()
         rows = ce_pos | kd_pos
-        self._micro_hidden = None
         if not bool(rows.any()):
-            zero = torch.zeros((), device=ids.device)
-            return zero, 0, zero, 0
-        targets = ids[:, 1:][rows]
+            return None
         chunk = loss_cfg.get("kd_chunk", KD_CHUNK_DEFAULT)
         temperature = float(loss_cfg["kd_temperature"])
-        supervision, student_kw = None, {}
+        h_rows = hidden_targets = None
         with torch.no_grad(), self._autocast():
             if self.hidden_cfg:
                 #: the teacher's layer outputs at the KD rows, taken in the same forward its head rows come from
                 h_rows = HS.flat_rows(kd_pos)
                 with HS.capture_layer_outputs(self.teacher, HS.teacher_layers(self.hidden_pairs), h_rows) as got:
                     t_hidden = topk_kd.head_rows(self.teacher, ids, rows, **fwd)
-                supervision = HS.HiddenSupervision(h_rows, {s: got[t] for s, t in self.hidden_pairs})
-                student_kw = {"hidden_supervision": supervision}
+                hidden_targets = {s: got[t] for s, t in self.hidden_pairs}
             else:
                 t_hidden = topk_kd.head_rows(self.teacher, ids, rows, **fwd)
             sketch = topk_kd.teacher_sketch(self.teacher_head, t_hidden,
                                             top_k=int(self.kd_support.top_k),
                                             temperature=temperature, chunk=chunk)
         del t_hidden
+        return SimpleNamespace(ce_pos=ce_pos, kd_pos=kd_pos, rows=rows, targets=ids[:, 1:][rows], sketch=sketch,
+                               h_rows=h_rows, hidden_targets=hidden_targets)
+
+    def _student_rows(self, ids, fwd, t, layer_energy=None):
+        """The student half of `_row_micro_losses` on the teacher half ``t``: (ce_sum, ce_n, kd_sum, kd_n)."""
+        loss_cfg = self.cfg["loss"]
+        chunk = loss_cfg.get("kd_chunk", KD_CHUNK_DEFAULT)
+        temperature = float(loss_cfg["kd_temperature"])
+        ce_pos, kd_pos, rows, targets, sketch = t.ce_pos, t.kd_pos, t.rows, t.targets, t.sketch
+        supervision, student_kw = None, {}
+        if self.hidden_cfg:
+            if self.hidden_error == HS.LAYER and layer_energy is None:
+                if torch.is_grad_enabled():
+                    raise ValueError(f"{HS.LAYER} needs the step's layer energies before any backward "
+                                     "(hidden_state.layer_energy over every micro-batch's teacher half)")
+                layer_energy = HS.layer_energy([t.hidden_targets])     #: validation: this forward's own rows
+            supervision = HS.HiddenSupervision(t.h_rows, t.hidden_targets, error=self.hidden_error,
+                                               layer_energy=layer_energy)
+            t.hidden_targets = None                  #: from here the supervision (then the graph) holds them
+            student_kw = {"hidden_supervision": supervision}
         kd_rows = kd_pos[rows]
         with self._autocast():
             s_hidden = topk_kd.head_rows(self.student, ids, rows, **fwd, **student_kw)
@@ -1395,17 +1471,36 @@ class Trainer:
         return {"forward_loss": "backward", "extra_stream": "clip", "clip": "optimizer_step",
                 "optimizer_step": "after the optimizer step"}[done]
 
-    def _step_body(self, cfg, bps, micro, loss_cfg, ids, mask, content, pos, ce_total, kd_total, lr, mark) -> dict:
-        self._memory_phase = (None, None)
-        self.student.train()
-        self.opt.zero_grad(set_to_none=True)
+    def _accumulate(self, bps, micro, ids, mask, content, pos, ce_total, kd_total, weights, mark) -> dict:
+        """Every micro-batch's forward and backward of one optimizer step's batch, the gradients summed in ``.grad``:
+        ``ce_w x CE / ce_total + kd_w x KD / kd_total + hidden_w x L_hidden`` for ``weights = (ce_w, kd_w,
+        hidden_w)``; a term whose weight is 0 is not added (its graph never reaches the backward). `step_once` calls
+        it with the config's weights; `objective_gradient` with others, and then takes no step. Returns the summed
+        CE / KD / hidden values and the hidden term's normalizer (`hidden_state.step_normalizer`).
+
+        ``layer_relative_squared_error_v1`` divides by the WHOLE step's layer energies: every micro-batch's teacher
+        half (`micro_teacher`: its Top-K sketch and layer targets, no graph) runs first, the energies are summed, and
+        each micro-batch's student half then runs on its own teacher half; nothing of a micro-batch's graph waits for
+        another's, and its teacher half is released after its backward."""
+        ce_w, kd_w, hidden_w = weights
         self._step_positions = self._step_nonpad = 0
         self._step_kd_diag = {"rows": 0, "teacher_tail_mass": 0.0, "target_in_support": 0}
         ce_acc = kd_acc = 0.0
-        #: the hidden-state term's step normalizer: every (pair, KD row) of the step, known before any forward
-        hidden_total = len(self.hidden_pairs) * kd_total if self.hidden_cfg else 0
-        hidden_acc, hidden_by_layer = 0.0, {}
-        for i in range(0, bps, micro):
+        #: the hidden-state term's step normalizer, known before any forward (`hidden_state.step_normalizer`)
+        hidden_total = (HS.step_normalizer(self.hidden_error, len(self.hidden_pairs), kd_total, self.hidden_width)
+                        if self.hidden_cfg and kd_total else 0)
+        hidden_acc, hidden_by_layer, hidden_sq, hidden_energy = 0.0, {}, {}, {}
+        starts = list(range(0, bps, micro))
+
+        def part(x, i):
+            return None if x is None else x[i : i + micro].to(self.device)
+
+        teachers, layer_energy = [None] * len(starts), None
+        if self.hidden_cfg and self.hidden_error == HS.LAYER:
+            teachers = [self.micro_teacher(part(ids, i), part(mask, i), part(content, i), part(pos, i))
+                        for i in starts]
+            layer_energy = HS.layer_energy([t.hidden_targets for t in teachers if t is not None])
+        for k, i in enumerate(starts):
             #: GRAD_HOST_OFFLOAD_ENV: the earlier micro-batches' gradients wait in host memory until this backward ends
             stashed = self.grad_offload is not None and i > 0
             if stashed:
@@ -1416,15 +1511,20 @@ class Trainer:
                 None if content is None else content[i : i + micro].to(self.device)
             )
             mpos = None if pos is None else pos[i : i + micro].to(self.device)
-            ce_sum, _, kd_sum, _ = self._micro_losses(mids, mmask, mcontent, mpos)
+            if layer_energy is not None:
+                ce_sum, _, kd_sum, _ = self._micro_losses(mids, mmask, mcontent, mpos, teacher_rows=teachers[k],
+                                                          layer_energy=layer_energy)
+                teachers[k] = None                   #: this micro-batch's teacher half now lives in its graph only
+            else:
+                ce_sum, _, kd_sum, _ = self._micro_losses(mids, mmask, mcontent, mpos)
             loss = torch.zeros((), device=self.device)
-            if ce_total > 0:
-                loss = loss + loss_cfg["ce_weight"] * ce_sum / ce_total
-            if kd_total > 0:
-                loss = loss + loss_cfg["kd_weight"] * kd_sum / kd_total
+            if ce_total > 0 and ce_w:
+                loss = loss + ce_w * ce_sum / ce_total
+            if kd_total > 0 and kd_w:
+                loss = loss + kd_w * kd_sum / kd_total
             sup = self._micro_hidden if self.hidden_cfg else None
-            if sup is not None and hidden_total > 0 and sup.loss_sum is not None:
-                loss = loss + float(self.hidden_cfg["weight"]) * sup.loss_sum / hidden_total
+            if sup is not None and hidden_total > 0 and sup.loss_sum is not None and hidden_w:
+                loss = loss + float(hidden_w) * sup.loss_sum / hidden_total
             mark("forward_loss", i // micro)
             if loss.requires_grad:
                 loss.backward()
@@ -1435,12 +1535,29 @@ class Trainer:
             kd_acc += float(kd_sum.detach())
             if sup is not None and sup.loss_sum is not None:
                 hidden_acc += float(sup.loss_sum.detach())
-                for k, v in sup.by_layer.items():
-                    hidden_by_layer[k] = hidden_by_layer.get(k, 0.0) + float(v)
+                for k2, v in sup.by_layer.items():
+                    hidden_by_layer[k2] = hidden_by_layer.get(k2, 0.0) + float(v)
+                for k2, v in sup.sq_by_layer.items():
+                    hidden_sq[k2] = hidden_sq.get(k2, 0.0) + v
+                for k2, v in sup.energy_by_layer.items():
+                    hidden_energy[k2] = hidden_energy.get(k2, 0.0) + v
             #: nothing of this micro-batch outlives its backward: not its hidden supervision (the local ``sup`` as
             #: well as the attribute -- the next micro-batch's forward and the optimizer step run after this line)
             self._micro_hidden = sup = None
             del loss, ce_sum, kd_sum
+        return {"ce": ce_acc, "kd": kd_acc, "hidden": hidden_acc, "hidden_total": hidden_total,
+                "hidden_by_layer": hidden_by_layer, "hidden_sq_by_layer": hidden_sq,
+                "hidden_energy_by_layer": hidden_energy, "layer_energy": layer_energy}
+
+    def _step_body(self, cfg, bps, micro, loss_cfg, ids, mask, content, pos, ce_total, kd_total, lr, mark) -> dict:
+        self._memory_phase = (None, None)
+        self.student.train()
+        self.opt.zero_grad(set_to_none=True)
+        hidden_w = float(self.hidden_cfg["weight"]) if self.hidden_cfg else 0.0
+        acc = self._accumulate(bps, micro, ids, mask, content, pos, ce_total, kd_total,
+                               (loss_cfg["ce_weight"], loss_cfg["kd_weight"], hidden_w), mark)
+        ce_acc, kd_acc = acc["ce"], acc["kd"]
+        hidden_total, hidden_acc, hidden_by_layer = acc["hidden_total"], acc["hidden"], acc["hidden_by_layer"]
         # The extra stream joins the *same* update. It is deliberately after the
         # rollout microbatches and before the clip: the rollout stream's block
         # selection, its normalizers and its position against the LR schedule
@@ -1478,7 +1595,10 @@ class Trainer:
             #: mean relative squared error over the step's KD rows
             extra_metrics["hidden"] = round(hidden_mean, 6) if hidden_mean is not None else None
             extra_metrics["hidden_weight"] = float(self.hidden_cfg["weight"])
-            extra_metrics["hidden_by_layer"] = HS.summarize_by_layer(hidden_by_layer, kd_total)
+            extra_metrics["hidden_by_layer"] = HS.layer_summary(self.hidden_error, hidden_by_layer, kd_total,
+                                                                self.hidden_width)
+            if self.hidden_error != HS.TOKEN:
+                extra_metrics["hidden_error"] = self.hidden_error
         # The reported `loss` is the rollout objective, unchanged in definition
         # from every single-stream run, so the curve stays comparable across
         # experiments. The extra term is reported beside it, never folded in.
@@ -1531,7 +1651,7 @@ class Trainer:
         self.student.eval()
         ce_s = kd_s = 0.0
         ce_n = kd_n = 0
-        h_s, h_n, h_layers = 0.0, 0, {}
+        h_s, h_n, h_layers, h_sq, h_en = 0.0, 0, {}, {}, {}
         for i in range(0, n, micro):
             ids = val_ids[i : i + micro].to(self.device)
             mask = val_mask[i : i + micro].to(self.device)
@@ -1551,6 +1671,10 @@ class Trainer:
                 h_n += sup.count
                 for k, v in sup.by_layer.items():
                     h_layers[k] = h_layers.get(k, 0.0) + float(v)
+                for k, v in sup.sq_by_layer.items():
+                    h_sq[k] = h_sq.get(k, 0.0) + v
+                for k, v in sup.energy_by_layer.items():
+                    h_en[k] = h_en.get(k, 0.0) + v
             self._micro_hidden = sup = None        #: released before the next micro-batch's forward
         if was_training:
             self.student.train()
@@ -1560,9 +1684,18 @@ class Trainer:
             out["val_ppl"] = round(math.exp(min(ce_s / ce_n, 30.0)), 4)
         if kd_n:
             out["val_kd"] = round(kd_s / kd_n, 6)
-        if self.hidden_cfg and h_n:
+        if self.hidden_cfg and h_n and self.hidden_error == HS.TOKEN:
             out["val_hidden"] = round(h_s / h_n, 6)
             out["val_hidden_by_layer"] = HS.summarize_by_layer(h_layers, h_n // len(self.hidden_pairs))
+        elif self.hidden_cfg and h_n:
+            #: over the whole validation set: RAW the mean squared error per element, LAYER the mean over layers of the
+            #: set's summed squared error over its summed target energy (the training term's definition on this set)
+            rows = h_n // len(self.hidden_pairs)
+            per = HS.layer_summary(self.hidden_error, h_sq, rows, self.hidden_width, sq=h_sq, energy=h_en)
+            out["val_hidden"] = round(
+                sum(h_sq.values()) / (h_n * self.hidden_width) if self.hidden_error == HS.RAW
+                else sum(h_sq[k] / h_en[k] for k in h_sq) / len(h_sq), 6)
+            out["val_hidden_by_layer"] = per
         return out
 
     def evaluate(self, max_blocks: int | None = None) -> dict:

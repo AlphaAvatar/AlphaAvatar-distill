@@ -1,0 +1,508 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.v3_mse_design/v1",
+ "study": "DMR1 variant 3, revised: V3-MSE",
+ "stage": "stage-1",
+ "training_execution_stage": "stage3_recovery",
+ "status": "DIAGNOSTIC ONLY (maintainer 2026-12-11): the gradient diagnostic of V3-MSE-R at its untrained init on real training batches; the error and its weight are NOT frozen; no training, evaluation, V3-MSE-Mix, V2-R or second seed",
+ "question": "at V3-MSE-R's untrained init, how large is each candidate hidden-state term's gradient against 0.25 CE + KD's, how aligned, where in the model, and how concentrated in layers and positions",
+ "arms": {
+  "R": {
+   "init": "R (stage1.depth.real_margin_v1)",
+   "parameter_blocks": 16,
+   "logical_layers": 16,
+   "auxiliary_loss": null,
+   "use": "reused: R's seed-20260726 unit and evidence"
+  },
+  "v1.1-mix": {
+   "init": "R + Alpha (v1.1-mix)",
+   "parameter_blocks": 16,
+   "logical_layers": 16,
+   "auxiliary_loss": null,
+   "use": "reused: CLOSED OUT 2026-12-10, weights retired"
+  },
+  "V3-MSE-R": {
+   "init": "R's untrained init, byte for byte, on the recurrent config below",
+   "parameter_blocks": 16,
+   "logical_layers": 36,
+   "auxiliary_loss": "hidden-state MSE (error and weight not frozen)",
+   "priority": 1,
+   "this_round": "the pre-training gradient diagnostic only"
+  },
+  "V3-MSE-Mix": {
+   "init": "v1.1-mix's untrained init (retired 2026-12-10)",
+   "parameter_blocks": 16,
+   "logical_layers": 36,
+   "auxiliary_loss": "hidden-state MSE",
+   "status": "INTENT REGISTERED ONLY: no init built, no grant, no run",
+   "if_ever_run": "rebuild the init byte for byte from its selection and build records (dms_mix_select_20261208_204404) and check it against model.safetensors sha256 71a5930d...; never re-select the merge"
+  }
+ },
+ "comparison_scope": "without V2-R (R's blocks recurrent, no auxiliary loss) a future V3-MSE-R vs R comparison measures the combined scheme -- recurrence and hidden-state supervision together -- and cannot identify the auxiliary loss's causal share",
+ "baseline": {
+  "baseline_id": "stage1.depth.real_margin_v1",
+  "record": {
+   "path": "configs/stages/stage-1/depth_initialization_baseline.json",
+   "sha256": "0fd1d6974b396b9296b5f650c0f2d177f62d013836bb42ff918f19d1a1b4eba8"
+  },
+  "init_record": {
+   "path": "logs/stages/stage-1/depth_margin_selection/inits/depth_margin_real/init_record.json",
+   "sha256": "3086c0be26043a902707735efc164c82d059f78dc9559a0f5f3160df5f86ec2e"
+  },
+  "model_safetensors_sha256": "a16c81adb7f88059009cd8511940455024d87e47ccc3daae463e4061df8413c5",
+  "artifact_digest": "f7bff85acd6ddbd73309abfcd9dec52273d5bc726d587093eb96819c8ec59355",
+  "placement": {
+   "relay": "AlphaAvatar/aadistill-artifacts",
+   "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/init/f7bff85acd6ddbd7"
+  }
+ },
+ "schedule": {
+  "rule": "V2-D's: block j (R's kept layer j) executes once per teacher layer of its span S_j -- the kept layer and the removed layers after it -- consecutively; logical layer p stands where teacher layer p stood; one KV cache entry per logical layer",
+  "kept_layers": [
+   0,
+   2,
+   3,
+   5,
+   6,
+   7,
+   9,
+   10,
+   11,
+   14,
+   15,
+   17,
+   19,
+   22,
+   24,
+   33
+  ],
+  "spans": [
+   [
+    0,
+    1
+   ],
+   [
+    2
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    5
+   ],
+   [
+    6
+   ],
+   [
+    7,
+    8
+   ],
+   [
+    9
+   ],
+   [
+    10
+   ],
+   [
+    11,
+    12,
+    13
+   ],
+   [
+    14
+   ],
+   [
+    15,
+    16
+   ],
+   [
+    17,
+    18
+   ],
+   [
+    19,
+    20,
+    21
+   ],
+   [
+    22,
+    23
+   ],
+   [
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   [
+    33,
+    34,
+    35
+   ]
+  ],
+  "layer_to_block": [
+   0,
+   0,
+   1,
+   2,
+   2,
+   3,
+   4,
+   5,
+   5,
+   6,
+   7,
+   8,
+   8,
+   8,
+   9,
+   10,
+   10,
+   11,
+   11,
+   12,
+   12,
+   12,
+   13,
+   13,
+   14,
+   14,
+   14,
+   14,
+   14,
+   14,
+   14,
+   14,
+   14,
+   15,
+   15,
+   15
+  ],
+  "root_layer_of_layer": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35
+  ],
+  "n_logical_layers": 36,
+  "n_parameter_blocks": 16,
+  "calls": {
+   "0": 2,
+   "1": 1,
+   "2": 2,
+   "3": 1,
+   "4": 1,
+   "5": 2,
+   "6": 1,
+   "7": 1,
+   "8": 3,
+   "9": 1,
+   "10": 2,
+   "11": 2,
+   "12": 3,
+   "13": 2,
+   "14": 9,
+   "15": 3
+  },
+  "table_1based": [
+   {
+    "teacher_layer": 1,
+    "calls": 2,
+    "supervised_teacher_layers": [
+     1,
+     2
+    ]
+   },
+   {
+    "teacher_layer": 3,
+    "calls": 1,
+    "supervised_teacher_layers": [
+     3,
+     3
+    ]
+   },
+   {
+    "teacher_layer": 4,
+    "calls": 2,
+    "supervised_teacher_layers": [
+     4,
+     5
+    ]
+   },
+   {
+    "teacher_layer": 6,
+    "calls": 1,
+    "supervised_teacher_layers": [
+     6,
+     6
+    ]
+   },
+   {
+    "teacher_layer": 7,
+    "calls": 1,
+    "supervised_teacher_layers": [
+     7,
+     7
+    ]
+   },
+   {
+    "teacher_layer": 8,
+    "calls": 2,
+    "supervised_teacher_layers": [
+     8,
+     9
+    ]
+   },
+   {
+    "teacher_layer": 10,
+    "calls": 1,
+    "supervised_teacher_layers": [
+     10,
+     10
+    ]
+   },
+   {
+    "teacher_layer": 11,
+    "calls": 1,
+    "supervised_teacher_layers": [
+     11,
+     11
+    ]
+   },
+   {
+    "teacher_layer": 12,
+    "calls": 3,
+    "supervised_teacher_layers": [
+     12,
+     14
+    ]
+   },
+   {
+    "teacher_layer": 15,
+    "calls": 1,
+    "supervised_teacher_layers": [
+     15,
+     15
+    ]
+   },
+   {
+    "teacher_layer": 16,
+    "calls": 2,
+    "supervised_teacher_layers": [
+     16,
+     17
+    ]
+   },
+   {
+    "teacher_layer": 18,
+    "calls": 2,
+    "supervised_teacher_layers": [
+     18,
+     19
+    ]
+   },
+   {
+    "teacher_layer": 20,
+    "calls": 3,
+    "supervised_teacher_layers": [
+     20,
+     22
+    ]
+   },
+   {
+    "teacher_layer": 23,
+    "calls": 2,
+    "supervised_teacher_layers": [
+     23,
+     24
+    ]
+   },
+   {
+    "teacher_layer": 25,
+    "calls": 9,
+    "supervised_teacher_layers": [
+     25,
+     33
+    ]
+   },
+   {
+    "teacher_layer": 34,
+    "calls": 3,
+    "supervised_teacher_layers": [
+     34,
+     36
+    ]
+   }
+  ],
+  "longest_block": {
+   "block": 14,
+   "teacher_layer_1based": 25,
+   "calls": 9,
+   "logical_layers": [
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ]
+  }
+ },
+ "configs": {
+  "base": {
+   "path": "configs/stages/stage-1/depth_recurrence/base_config_real.json",
+   "sha256": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db",
+   "is": "R's init config.json, byte for byte (relay copy re-hashed)"
+  },
+  "recurrent": {
+   "path": "configs/stages/stage-1/depth_recurrence/recurrent_config_real.json",
+   "sha256": "6ca03c648ee9c6b31f1783bfe8a627f2b92cdca00adc54068190a83b759e2f13"
+  }
+ },
+ "initialization": {
+  "model_safetensors_sha256": "a16c81adb7f88059009cd8511940455024d87e47ccc3daae463e4061df8413c5",
+  "config_json_sha256": "6ca03c648ee9c6b31f1783bfe8a627f2b92cdca00adc54068190a83b759e2f13",
+  "execution_digest": "bcc9c2bf0f00f6c4090c978558da21f8468b59bd389d6fb2d3490e7a1c10d6bf",
+  "rule": "R's untrained weights, unchanged; no selection, merge, final or new parameter"
+ },
+ "objective": {
+  "base": "0.25 CE + 1.0 KD (Top-200 + tail, the assistant rows): R's recipe, unchanged",
+  "total": "L_base + lambda x L_MSE (lambda and the error NOT frozen)",
+  "pairs": "every logical layer p with teacher layer p (36 pairs): every call of a looped block, the first included, and every single-call block",
+  "read_point": "the residual stream after the whole block, student and teacher alike; the last logical layer against teacher layer 36's output before the final norm",
+  "rows": "the KD rows (assistant prediction positions), the same rows, packing and truncation as KD",
+  "teacher": "frozen, no gradient; its states are targets only, never the student's input",
+  "student": "full backpropagation through every call (no detach); one parameter object per block",
+  "candidates": {
+   "raw": {
+    "error": "squared_error_v1",
+    "objective_id": "hidden_state_squared_error/v1",
+    "reduction": "sum over pairs and KD rows of ||s - h||^2, divided by (pairs x the step's KD rows x the hidden width); s the student's logical-layer output, h the teacher's layer output, both before the final norm"
+   },
+   "layer": {
+    "error": "layer_relative_squared_error_v1",
+    "objective_id": "hidden_state_layer_relative_squared_error/v1",
+    "reduction": "per pair, the sum over the step's KD rows (every micro-batch of the optimizer step) of ||s - h||^2 divided by the sum over the same rows of ||h||^2; the mean over pairs; the denominators are computed from the step's teacher targets before any backward"
+   },
+   "token": {
+    "error": "relative_squared_error_v1",
+    "objective_id": "hidden_state_relative_squared_error/v1",
+    "reduction": "sum over pairs and KD rows of ||s - h||^2 / ||h||^2, divided by (pairs x the step's KD rows); s the student's logical-layer output, h the teacher's layer output, both before the final norm"
+   }
+  },
+  "numerics": "float32 accumulation (float64 energy sums); a non-finite target, a zero row energy (token) or a zero layer energy (layer) refused; no epsilon, no clamping, no skipped row",
+  "not_in_this_study": "unit-vector normalization, cosine, residual-update or any other auxiliary loss"
+ },
+ "diagnostic": {
+  "data": {
+   "pack": "artifacts/stages/stage-2/teacher_modes/packs_6cat/A-MIX-6cat-sr",
+   "files_sha256": {
+    "blocks.npz": "4c794692a1d6072ced81c2192aa3493b14dab9a6904132a44645c93107cdbfee",
+    "ladder.json": "aaa6fcb0b708f7665c4e7b4f9c8fe94666f024425075984ecf90250b735d0519",
+    "audit.jsonl": "63ad3c7fbc8dd2ca2ee4992565f4f85f79184487dea15c512f41a9d40fb0b598"
+   },
+   "packed_content_sha256": "9cbb502b270bb1d4da67f2a58538826fdee650e0c8547045809ea03da80b5206",
+   "seed": 20260726,
+   "batch_size": 2,
+   "micro_batch_size": 1,
+   "sequence_length": 8192
+  },
+  "batches": {
+   "rule": "optimizer steps floor(k x 9701 / 8), k = 0..7, of seed 20260726's training stream (stream_block_indices): fixed before any reading; the same batches for every pass",
+   "steps": [
+    0,
+    1212,
+    2425,
+    3637,
+    4850,
+    6063,
+    7275,
+    8488
+   ]
+  },
+  "passes_per_batch": [
+   "statistics: no graph; per logical layer and KD row ||s||^2, ||h||^2, ||s-h||^2, <s,h> (float64)",
+   "gradient base: (0.25, 1, 0) through train.objective_gradient on a trainer without loss.hidden_state",
+   "gradient raw / layer / token: (0, 0, 1) through train.objective_gradient, the error's own trainer",
+   "longest block: the gradient on its parameters of each logical layer's own term from its first call on (plain sums for raw and layer, relative for token), summed over the batch"
+  ],
+  "gradient": "pre-clip, pre-optimizer .grad of every trainable parameter (each shared parameter once, all its calls included); per tensor the float64 squared norms and inner products of base, raw, layer and token (raw x token not formed: two GPU slots)",
+  "lambda_grid": [
+   0.001,
+   0.01,
+   0.05,
+   0.1,
+   0.25,
+   0.5,
+   1.0
+  ],
+  "target_ratios": [
+   0.1,
+   0.25,
+   0.5,
+   1.0
+  ],
+  "formal_estimate": "one combined pass per candidate (0.25, 1, 1) and one base pass with AdamW-sized state buffers allocated beside them (no optimizer step): time and peak memory",
+  "no_training": "no optimizer.step (each trainer's step is replaced by a refusal), no save, no checkpoint; the parameters' digest and the init file's sha256 are equal before and after"
+ },
+ "references": "docs/stages/stage-1/depth_recurrence/README.md section 6 (verified against the papers)",
+ "budget": {
+  "kind": "v3_mse_diag",
+  "per_session_usd": 3.0,
+  "cumulative_usd": 5.0,
+  "closeout_reserve_usd": 1.0,
+  "project_cap_usd": 1350,
+  "grant": "logs/stages/stage-1/depth_recurrence/budget/approvals/dmr1_v3_mse_diag_grant.json"
+ },
+ "not_authorized": [
+  "V3-MSE-R recovery training",
+  "eval-set-1 evaluation",
+  "V3-MSE-Mix init rebuild or training",
+  "V2-R",
+  "a second seed",
+  "any other auxiliary loss",
+  "raising the project cap or buying storage",
+  "closing Stage 1 depth initialization research"
+ ],
+ "authorizes": "nothing"
+}
