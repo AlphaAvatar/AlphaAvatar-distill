@@ -345,7 +345,8 @@ def registered_source(plan: dict) -> dict:
     from stages.depth_merge import common as DC
     from stages.depth_merge import plan as PL
     ev = plan.get("engine_validation") or {}
-    order = DC.recurrence_design()["training"]["unit_order"]["arms"]
+    #: the unit order of the design the plan's arm trains under (DMR1-R's for V2, V3-MSE-R's own since 2026-12-11)
+    order = DC.design_of(plan["arm"], DC.plan_design(plan))["training"]["unit_order"]["arms"]
     arm = ev.get("from_arm") if ev.get("mode") == "reuse" else plan["arm"]
     if arm not in order or plan["arm"] not in order or order.index(arm) > order.index(plan["arm"]):
         raise EngineCheckError(f"an engine validation for {plan['arm']} comes from its own session or an earlier loop "

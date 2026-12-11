@@ -31,9 +31,14 @@ M (the effective batch, every micro-batch of the optimizer step), d the hidden w
 
 **Numerics.** Teacher states are the teacher's own dtype (bfloat16 in training), student states the student's
 residual stream; every error is accumulated in float32 (float64 for a float64 state) and a layer's energy sum in
-float64. A non-finite teacher target, a zero row energy (``relative_squared_error_v1``) or a zero layer energy
-(``layer_relative_squared_error_v1``) is refused; nothing is clamped, no epsilon is added, no row is skipped or
-re-weighted beyond the formula. A non-finite loss of a micro-batch is refused at `finish`.
+float64. For EVERY error, a non-finite teacher target is refused; ``relative_squared_error_v1`` also refuses a row
+energy that is zero or non-finite and an inverse energy that is not finite (a denominator so small that its inverse
+overflows), ``layer_relative_squared_error_v1`` a layer energy that is zero or non-finite. A micro-batch's loss that
+is not finite is refused at `finish`, for every error. Nothing is clamped, no epsilon is added, no row is skipped or
+re-weighted beyond the formula. Each numeric refusal is a `NonFiniteHiddenState` (a `HiddenStateError`), so a trainer
+can tell it from a configuration error and refuse the optimizer update with its evidence (2026-12-11: before, the
+per-token branch skipped the target check and `finish` did not check its loss, so a NaN target passed silently and an
+infinite one got the inverse energy 0).
 
 **Memory.** `relative_squared_error_sum` is its own autograd function: it keeps a reference to the student state (the
 tensor the next block's checkpoint keeps anyway), the target rows and their inverse energies -- never a gathered
@@ -73,7 +78,7 @@ REDUCTION_IDS = {
 __all__ = ["OBJECTIVE_ID", "ERRORS", "TOKEN", "RAW", "LAYER", "ROW_SETS", "REDUCTION_ID", "STATE_PROBE_MEASURES",
            "HiddenStateError", "validate_config", "validate_probe_config", "objective_identity", "flat_rows",
            "relative_squared_error_sum", "HiddenSupervision", "StateProbe", "capture_layer_outputs", "layer_energy",
-           "step_normalizer", "layer_summary"]
+           "step_normalizer", "layer_summary", "NonFiniteHiddenState", "STATE_FIELDS"]
 
 #: the eval-only state diagnostic (`StateProbe`): what it measures, never a loss
 STATE_PROBE_MEASURES = ("state_probe/v1: per (student layer, teacher layer) pair at fixed KD rows of the first "
@@ -84,6 +89,20 @@ STATE_PROBE_MEASURES = ("state_probe/v1: per (student layer, teacher layer) pair
 
 class HiddenStateError(ValueError):
     pass
+
+
+class NonFiniteHiddenState(HiddenStateError):
+    """A numeric refusal (module docstring, Numerics): a non-finite target, a zero or non-finite energy, an inverse
+    energy that overflows, or a non-finite loss. ``layers`` names the student layers it was found at."""
+
+    def __init__(self, message: str, layers=()):
+        super().__init__(message)
+        self.layers = [int(x) for x in layers]
+
+
+#: what `HiddenSupervision(record_states=True)` sums per layer over its rows (no graph): the relative squared error,
+#: the student's and the teacher's L2 norms, their cosine similarity and the norm ratio ||s|| / ||h||
+STATE_FIELDS = ("rel_sq_err", "student_norm", "teacher_norm", "cosine", "norm_ratio")
 
 
 def validate_config(spec) -> dict:
@@ -203,7 +222,7 @@ class HiddenSupervision:
     (to read ``loss_sum`` or ``by_layer``) therefore keeps two scalars, never a micro-batch's teacher states."""
 
     def __init__(self, rows: torch.Tensor, targets: Mapping[int, torch.Tensor], error: str = TOKEN,
-                 layer_energy: Mapping[int, float] | None = None):
+                 layer_energy: Mapping[int, float] | None = None, record_states: bool = False):
         if error not in ERRORS:
             raise HiddenStateError(f"error {error!r} is not one of {ERRORS}")
         self.rows = rows
@@ -215,13 +234,23 @@ class HiddenSupervision:
             if t.shape[0] != rows.shape[0]:
                 raise HiddenStateError(f"layer {p}: {t.shape[0]} target rows for {rows.shape[0]} rows")
             if error == TOKEN:
+                #: one device sync per layer: the target finite, every row energy finite and > 0, every inverse finite
                 e = (t.to(_acc(t.dtype)) ** 2).sum(-1)
-                if bool((e <= 0).any()):
-                    raise HiddenStateError(f"layer {p}: a target row with zero energy has no relative error")
-                self.inv_energy[p] = 1.0 / e
+                inv = 1.0 / e
+                ok = torch.stack([torch.isfinite(t).all(), torch.isfinite(e).all(), (e > 0).all(),
+                                  torch.isfinite(inv).all()]).tolist()
+                if not ok[0]:
+                    raise NonFiniteHiddenState(f"layer {p}: a non-finite teacher target", [p])
+                if not ok[1]:
+                    raise NonFiniteHiddenState(f"layer {p}: a target row energy overflows (non-finite)", [p])
+                if not ok[2]:
+                    raise NonFiniteHiddenState(f"layer {p}: a target row with zero energy has no relative error", [p])
+                if not ok[3]:
+                    raise NonFiniteHiddenState(f"layer {p}: a target row energy so small its inverse overflows", [p])
+                self.inv_energy[p] = inv
                 continue
             if not bool(torch.isfinite(t).all()):
-                raise HiddenStateError(f"layer {p}: a non-finite teacher target")
+                raise NonFiniteHiddenState(f"layer {p}: a non-finite teacher target", [p])
             if error == RAW:
                 self.inv_energy[p] = torch.ones(t.shape[0], dtype=_acc(t.dtype), device=t.device)
             else:
@@ -229,13 +258,17 @@ class HiddenSupervision:
                     raise HiddenStateError(f"layer {p}: {LAYER} needs the step's layer energy")
                 E = float(layer_energy[p])
                 if not (E > 0 and E < float("inf")):
-                    raise HiddenStateError(f"layer {p}: the step's layer energy {E} has no relative error")
+                    raise NonFiniteHiddenState(f"layer {p}: the step's layer energy {E} has no relative error", [p])
                 self.inv_energy[p] = torch.full((t.shape[0],), 1.0 / E, dtype=_acc(t.dtype), device=t.device)
         self.loss_sum: torch.Tensor | None = None
         self.by_layer: dict[int, torch.Tensor] = {}
         self.sq_by_layer: dict[int, float] = {}
         self.energy_by_layer: dict[int, float] = {}
         self.seen: list[int] = []
+        #: ``record_states``: per layer, float64 sums over the rows of `STATE_FIELDS` (no graph; a read-only
+        #: diagnostic's, never a training step's -- it costs one [rows, width] float64 copy per layer)
+        self.record_states = bool(record_states)
+        self.states_by_layer: dict[int, list[float]] = {}
 
     @property
     def count(self) -> int:
@@ -255,6 +288,18 @@ class HiddenSupervision:
                 d = hidden.detach().reshape(-1, hidden.shape[-1]).index_select(0, self.rows).double() - t
                 self.sq_by_layer[layer] = float((d * d).sum())
                 self.energy_by_layer[layer] = float((t * t).sum())
+        if self.record_states:
+            with torch.no_grad():
+                sv = hidden.detach().reshape(-1, hidden.shape[-1]).index_select(0, self.rows).double()
+                h = self.targets[layer].double()
+                ns, nh = sv.norm(dim=-1), h.norm(dim=-1)
+                #: a zero norm leaves the cosine / ratio undefined: refused, never clamped (the targets were checked
+                #: non-zero for the relative errors; a zero student state is refused here)
+                if bool((ns <= 0).any()) or bool((nh <= 0).any()):
+                    raise NonFiniteHiddenState(f"layer {layer}: a zero state norm has no cosine", [layer])
+                self.states_by_layer[layer] = [float((((sv - h) ** 2).sum(-1) / (nh * nh)).sum()),
+                                               float(ns.sum()), float(nh.sum()),
+                                               float(((sv * h).sum(-1) / (ns * nh)).sum()), float((ns / nh).sum())]
         self.seen.append(layer)
 
     def finish(self) -> None:
@@ -265,8 +310,9 @@ class HiddenSupervision:
         missing = sorted(set(self.targets) - set(self.by_layer))
         if missing:
             raise HiddenStateError(f"the student's forward handed over no state for layers {missing}")
-        if self.error != TOKEN and self.loss_sum is not None and not bool(torch.isfinite(self.loss_sum.detach())):
-            raise HiddenStateError(f"a non-finite {self.error} hidden-state loss")
+        if self.loss_sum is not None and not bool(torch.isfinite(self.loss_sum.detach())):
+            bad = [k for k, v in sorted(self.by_layer.items()) if not bool(torch.isfinite(v))]
+            raise NonFiniteHiddenState(f"a non-finite {self.error} hidden-state loss (layers {bad})", bad)
         self.targets, self.inv_energy, self.rows = None, None, None
 
 
@@ -367,11 +413,12 @@ def layer_energy(targets: Iterable[Mapping[int, torch.Tensor]]) -> dict[int, flo
     for tg in targets:
         for p, t in tg.items():
             if not bool(torch.isfinite(t).all()):
-                raise HiddenStateError(f"layer {p}: a non-finite teacher target")
+                raise NonFiniteHiddenState(f"layer {p}: a non-finite teacher target", [p])
             out[p] = out.get(p, 0.0) + float((t.double() ** 2).sum())
-    bad = sorted(p for p, e in out.items() if not e > 0)
+    bad = sorted(p for p, e in out.items() if not (e > 0 and e < float("inf")))
     if bad:
-        raise HiddenStateError(f"layers {bad}: zero target energy over the step has no relative error")
+        raise NonFiniteHiddenState(f"layers {bad}: zero or non-finite target energy over the step has no relative "
+                                   "error", bad)
     return out
 
 

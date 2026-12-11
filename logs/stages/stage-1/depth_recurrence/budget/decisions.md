@@ -472,3 +472,33 @@ New decision records of this owner are appended below.
   init); the alternative is layer-normalized with lambda = 3.0. Nothing is frozen or promoted automatically.
 - Not authorized and not started: formal V3-MSE-R training and evaluation, V3-MSE-Mix, V2-R, a second seed.
 - Revisit when: the maintainer has reviewed and fixed the error and lambda, then grants the formal run.
+
+## 2026-12-11 (UTC) — V3-MSE-R frozen (per-token MSE, lambda 2.5); its formal recovery prepared at $0; READY_FOR_REVIEW
+
+- Decision (maintainer, after an independent review of 6aef60c2; the diagnostic is accepted and not rerun):
+  - the first V3-MSE-R uses the per-token normalized MSE (`relative_squared_error_v1`) at a FIXED lambda = 2.5:
+    L_total = 0.25 CE + KD + 2.5 L_MSE, on every one of the 36 logical layers, at the same rows as CE and KD;
+  - from R's untrained init (`a16c81ad…`, artifact `f7bff85a…`), seed 20260726, the full 9,701 steps;
+  - fixed-step read-only gradient monitoring during training;
+  - this round's budget is $0: no grant, no paid resource, no training.
+- What was done (no money spent):
+  - core fixes: the per-token error's missing non-finite checks; refusal of non-finite losses, gradient norms and
+    checkpoint state; a memory-friendly read-only gradient monitor (`gradient_monitor`);
+  - the diagnostic result re-exported as strict JSON (24 undefined final-norm cosines now null with their reason);
+  - the training design, the REAL init record, the plan, the preflight (PASSED against R's unit), the monitor's
+    step 0 from the diagnostic's records, and the proposal (`plans/proposal_v3_mse_train.json`).
+- Proposal (a quote, NOT a grant): $36.00 per session, $38.00 over all attempts, a $1.00 closeout reserve, $39.00 in
+  all.
+  - Expected spend $27.35 (24.6 h).
+  - The launcher's all-in bound is $35.9999.
+  - Training may run 15% slower than V2-D's measured pace before the training deadline.
+- Live read 2026-12-11T20:14Z: committed $1,310.6868, $39.3132 under the $1,350 cap; balance $49.35; no pod or volume.
+  The relay would accept the session's 39.99 GiB need.
+- Risks:
+  - a host more than 15% slower than V2-D ends the session INCOMPLETE, and after a full-length attempt the $38
+    ceiling cannot fund the resume;
+  - memory is estimated (about 40.1 GiB allocated, 42.1 GiB reserved of 44.39), not measured with AdamW's state;
+  - without V2-R the comparison with R measures the combined scheme only.
+- Not authorized: the formal training and evaluation, a GPU canary, V2-R, V3-MSE-Mix, another normalization, a
+  second seed, a dynamic lambda, a cap raise or top-up, deleting protected weights, closing Stage 1 depth research.
+- Revisit when: the maintainer has reviewed the preparation and grants (or declines) the `v3_mse_train` session.

@@ -8,7 +8,11 @@
 | `recurrent_config_split.json` | the SPLIT base's (`schedule.py config --base SPLIT`), 18 blocks | study identity |
 | `execution.json` | both loop arms' execution settings (the trainer's environment: expandable segments, single-tensor AdamW), carried into each plan; never in a config's hash | study identity |
 | `artifacts.json` | the collector's spec for `dmr1_depth_recurrence` sessions (incl. the engine check's files) | |
+| `base_config_real.json`, `recurrent_config_real.json` | V3-MSE-R's base: R's untrained init's `config.json` byte for byte (`58e415c0…`) and its recurrent config over R's 16 blocks on 36 logical layers (`6ca03c64…`, `v3_mse.py config`) | V3-MSE identity |
+| `v3_mse_design.json` | V3-MSE's diagnostic design (2026-12-11; COMPLETE, reviewed): the schedule from R's kept layers, the candidates, the eight batches (`v3_mse.py design`) | `v3_mse_diag` kind |
+| `v3_mse_training_design.json` | V3-MSE-R's FROZEN training design (2026-12-11): R's training design with only the arm (per-token normalized MSE, lambda 2.5), the REAL schedule, the engine validation, the state probe, the read-only gradient monitor, storage and the comparator replaced (`v3_mse_training.py design`) | `v3_mse_train` kind, NOT granted |
+| `execution_v3_mse.json` | V3-MSE-R's execution settings (expandable segments, single-tensor AdamW: V2-D's, adopted before the first step); never in a config's hash | `v3_mse_train` kind |
 
 The schedules and every count are derived from SOB1's committed mapping and v1-new's groups (`schedule.py
 schedule --base <KEPT|SPLIT>`); nothing in `src/aadistill` names them. Nothing here authorizes anything; no paid run
-of variant 2 or 3 is authorized (variant 2's proposal awaits review).
+of variant 2 or 3 is authorized now (V3-MSE-R's recovery is prepared at $0 and awaits review).

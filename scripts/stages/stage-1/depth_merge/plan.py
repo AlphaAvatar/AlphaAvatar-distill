@@ -53,7 +53,8 @@ EXECUTION = REPO / "configs/stages/stage-1/depth_merge/execution.json"
 EXECUTION_RECURRENT = REPO / "configs/stages/stage-1/depth_recurrence/execution.json"
 #: an arm's own execution file, when a later measured out-of-memory error moved it past its variant's entry (the
 #: variant's file stays as the completed plans that bind it by sha256 derived it): V2-M from its attempt 2 on
-EXECUTION_BY_ARM = {"depth_loop_split": REPO / "configs/stages/stage-1/depth_recurrence/execution_depth_loop_split.json"}
+EXECUTION_BY_ARM = {"depth_loop_split": REPO / "configs/stages/stage-1/depth_recurrence/execution_depth_loop_split.json",
+                    "depth_loop_real_mse": REPO / "configs/stages/stage-1/depth_recurrence/execution_v3_mse.json"}
 #: the unit-config fields an execution entry may set (`loss`), each a protocol-neutral step of the design's
 #: training.memory.on_oom, recorded as a deviation in the unit's config and its hash
 EXECUTION_LOSS_KEYS = ("kd_chunk",)
@@ -81,12 +82,21 @@ def unit_name(arm: str, seed: int) -> str:
     return f"{arm}-s{int(seed)}"
 
 
+def arm_hidden_state(d: dict, arm: str) -> dict | None:
+    """The hidden-state term an arm's OWN design registers for it (``arms.<arm>.hidden_state.config``; V3-MSE-R,
+    2026-12-11), else None. depth_loop_hidden's (variant 3 as first written) stays the design's ``hidden_state``."""
+    hs = (d["arms"].get(arm) or {}).get("hidden_state")
+    return hs.get("config") if isinstance(hs, dict) else None
+
+
 def allowed_fields(d: dict, arm: str) -> set[str]:
     f = {x.removeprefix("config.") for x in d["training"]["changed_fields"] if x.startswith("config.")}
-    if arm != "depth_loop_hidden":
+    if arm != "depth_loop_hidden" and arm_hidden_state(d, arm) is None:
         f.discard("loss.hidden_state")
     if not DC.is_recurrent(arm):
         f.discard("state_probe")
+    if arm_hidden_state(d, arm) is None:
+        f.discard("gradient_monitor")
     return f
 
 
@@ -265,10 +275,16 @@ def derive(arm: str, init_record: Path, root: Path = REPO, design: str | Path | 
                                                      "n_parameter_blocks")}
             if arm == "depth_loop_hidden":
                 c["loss"]["hidden_state"] = copy.deepcopy(d["hidden_state"]["config"])
+            elif arm_hidden_state(d, arm) is not None:
+                c["loss"]["hidden_state"] = copy.deepcopy(arm_hidden_state(d, arm))
             elif "hidden_state" in c["loss"]:
                 raise PlanError(f"{name}: a hidden-state term in a unit that registers none")
             if "state_probe" in allowed:
                 c["state_probe"] = copy.deepcopy(d["diagnostics"]["state_probe"]["config"])
+            if "gradient_monitor" in allowed:
+                #: read-only (`aadistill.training.train.Trainer.gradient_monitor`); in the config, so its checkpoint
+                #: binds it
+                c["gradient_monitor"] = copy.deepcopy(d["diagnostics"]["gradient_monitor"]["config"])
             ex_loss = (execution_of(arm) or {}).get("loss") or {}
             c["loss"].update(ex_loss)               #: an on_oom step's unit-config field (execution file, deviation)
             diff = differences(u["config"], c)

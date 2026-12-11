@@ -34,6 +34,24 @@ Numerics: master weights in the configured dtype (float32 for real runs per
 the Stage 3 decision record), optional bf16 autocast for compute; CE and KD
 are always reduced in float32. KD softmaxes are chunked over positions to
 bound the float32 peak at large vocab.
+
+Non-finite values refuse the update (2026-12-11). Each micro-batch's CE, KD,
+hidden-state term and weighted total are checked before its backward; the
+step's gradient norm (the clip's own pre-clip norm, `get_total_norm`, the
+same computation `clip_grad_norm_` makes) is checked before the clip, and
+nothing runs between the clip and `opt.step()`. A finite norm means every
+gradient element is finite, so this check costs no extra pass and no device
+copy. A checkpoint is written only when every parameter and optimizer-state
+tensor is finite. A refusal never clamps, skips or rescales: it writes its
+evidence (`nonfinite/step_<n>.json` and a `nonfinite_refused` log event),
+drops the gradients, leaves the step counter, the parameters and the
+optimizer state as they were, and raises `NonFiniteTrainingError`. The last
+valid checkpoint stays the last one written.
+
+`gradient_monitor` (optional, read-only; 2026-12-11): at fixed optimizer
+steps, after the step's update, the gradients of the base objective and of
+the hidden-state term on fixed batches, compared tensor by tensor with the
+base gradient staged in host memory -- see `Trainer.gradient_monitor`.
 """
 
 from __future__ import annotations
@@ -231,6 +249,51 @@ def validate_train_config(cfg: dict) -> None:
                 or not isinstance(mon.get("groups"), dict) or not mon["groups"]
                 or not all(isinstance(k, str) and isinstance(v, str) for k, v in mon["groups"].items())):
             raise ValueError("monitor must be {every: positive int, groups: {name: regex}}")
+    if cfg.get("gradient_monitor") is not None:
+        validate_gradient_monitor(cfg["gradient_monitor"], cfg)
+
+
+def validate_gradient_monitor(gm, cfg: dict) -> dict:
+    """``gradient_monitor``: ``{steps: [ascending ints in 1..total_steps], batches: [{name, block_indices: [one
+    optimizer step's packed-sequence indices]}], block_pattern: regex whose group 1 is a parameter's block,
+    categories: {name: regex}}``. It needs ``loss.hidden_state`` (its second gradient is that term's) and reads the
+    head-row path. Observation only: it never changes the objective, the update or the data order."""
+    if not isinstance(gm, dict):
+        raise ValueError("gradient_monitor must be an object")
+    extra = sorted(set(gm) - {"steps", "batches", "block_pattern", "categories"})
+    if extra:
+        raise ValueError(f"gradient_monitor has unknown keys {extra}")
+    if "hidden_state" not in (cfg.get("loss") or {}):
+        raise ValueError("gradient_monitor compares the base gradient with loss.hidden_state's: it needs that term")
+    total = int(cfg["schedule"]["total_steps"])
+    steps = gm.get("steps")
+    if (not isinstance(steps, list) or not steps or not all(isinstance(x, int) and not isinstance(x, bool)
+                                                                for x in steps)
+            or steps != sorted(set(steps)) or steps[0] < 1 or steps[-1] > total):
+        raise ValueError(f"gradient_monitor.steps must be ascending distinct ints in 1..{total}")
+    bps = int(cfg["batch"]["blocks_per_step"])
+    b = gm.get("batches")
+    if not isinstance(b, list) or not b:
+        raise ValueError("gradient_monitor.batches must be a non-empty list")
+    names = []
+    for x in b:
+        if (not isinstance(x, dict) or set(x) != {"name", "block_indices"} or not isinstance(x["name"], str)
+                or not isinstance(x["block_indices"], list) or len(x["block_indices"]) != bps
+                or not all(isinstance(i, int) and not isinstance(i, bool) and i >= 0 for i in x["block_indices"])):
+            raise ValueError(f"gradient_monitor.batches: each is {{name, block_indices: {bps} sequence indices}}")
+        names.append(x["name"])
+    if len(set(names)) != len(names):
+        raise ValueError("gradient_monitor.batches names a batch twice")
+    pat = gm.get("block_pattern")
+    if not isinstance(pat, str) or re.compile(pat).groups != 1:
+        raise ValueError("gradient_monitor.block_pattern must be a regex with exactly one group (the block)")
+    cats = gm.get("categories")
+    if (not isinstance(cats, dict) or not cats
+            or not all(isinstance(k, str) and isinstance(v, str) for k, v in cats.items())):
+        raise ValueError("gradient_monitor.categories must be {name: regex}")
+    for v in cats.values():
+        re.compile(v)
+    return gm
 
 
 EXTRA_STREAM_KINDS = ("general_text_kd", "in_domain_kd_control")
@@ -850,6 +913,68 @@ def objective_gradient(trainer, step: int, weights: tuple[float, float, float]) 
     return {**acc, "ce_total": ce_total, "kd_total": kd_total, "block_indices": [int(i) for i in idxs]}
 
 
+class NonFiniteTrainingError(RuntimeError):
+    """A training step or a checkpoint refused for a non-finite value (module docstring); ``evidence`` is what was
+    written to ``nonfinite/step_<n>.json``."""
+
+    def __init__(self, message: str, evidence: dict | None = None):
+        super().__init__(message)
+        self.evidence = evidence or {}
+
+
+def json_number(x):
+    """A float for strict JSON: itself when finite, else its name (``"nan"``, ``"inf"``, ``"-inf"``) -- never a bare
+    NaN / Infinity token."""
+    x = float(x)
+    if math.isfinite(x):
+        return x
+    return "nan" if math.isnan(x) else ("inf" if x > 0 else "-inf")
+
+
+def _strict(o):
+    """``o`` with every non-finite float replaced by its name (`json_number`): serializable with
+    ``allow_nan=False``."""
+    if isinstance(o, dict):
+        return {str(k): _strict(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_strict(v) for v in o]
+    if isinstance(o, float):
+        return json_number(o)
+    return o
+
+
+def gradient_geometry(bb: float, mm: float, bm: float, weight: float) -> dict:
+    """The comparison of a base gradient g_b and a term's gradient g_m from their float64 Gram entries
+    (``bb = ||g_b||^2``, ``mm = ||g_m||^2``, ``bm = <g_b, g_m>``) and the term's weight w: the norms; ``rho =
+    ||w g_m|| / ||g_b||``; ``cos = cos(g_b, g_m)``; ``cos_total = cos(g_b, g_b + w g_m)``. A statistic with a zero
+    norm in its denominator is ``None`` with its reason (``zero_base_gradient``, ``zero_auxiliary_gradient``,
+    ``zero_total_gradient``), a non-finite entry makes every statistic ``None`` with ``nonfinite_gradient``: undefined
+    is never written as NaN."""
+    w = float(weight)
+    out: dict = {"base_norm": None, "aux_norm": None, "rho": None, "cos": None, "cos_total": None, "reasons": {}}
+    if not all(math.isfinite(float(v)) for v in (bb, mm, bm)):
+        out["reasons"] = {k: "nonfinite_gradient" for k in ("base_norm", "aux_norm", "rho", "cos", "cos_total")}
+        return out
+    nb, nm = math.sqrt(max(bb, 0.0)), math.sqrt(max(mm, 0.0))
+    out["base_norm"], out["aux_norm"] = nb, nm
+    if nb > 0:
+        out["rho"] = w * nm / nb
+    else:
+        out["reasons"]["rho"] = "zero_base_gradient"
+    if nb > 0 and nm > 0:
+        out["cos"] = bm / (nb * nm)
+    else:
+        out["reasons"]["cos"] = "zero_base_gradient" if nb == 0 else "zero_auxiliary_gradient"
+    tot2 = bb + 2.0 * w * bm + w * w * mm
+    if nb > 0 and tot2 > 0:
+        out["cos_total"] = (bb + w * bm) / (nb * math.sqrt(tot2))
+    else:
+        out["reasons"]["cos_total"] = "zero_base_gradient" if nb == 0 else "zero_total_gradient"
+    if not out["reasons"]:
+        out.pop("reasons")
+    return out
+
+
 class JsonlLogger:
     """Append-only jsonl event log (AGENTS.md 3.7). Never overwrites."""
 
@@ -1260,7 +1385,8 @@ class Trainer:
                                      "(hidden_state.layer_energy over every micro-batch's teacher half)")
                 layer_energy = HS.layer_energy([t.hidden_targets])     #: validation: this forward's own rows
             supervision = HS.HiddenSupervision(t.h_rows, t.hidden_targets, error=self.hidden_error,
-                                               layer_energy=layer_energy)
+                                               layer_energy=layer_energy,
+                                               record_states=getattr(self, "_record_states", False))
             t.hidden_targets = None                  #: from here the supervision (then the graph) holds them
             student_kw = {"hidden_supervision": supervision}
         kd_rows = kd_pos[rows]
@@ -1286,6 +1412,165 @@ class Trainer:
     def _monitor_due(self, step: int) -> bool:
         mon = self.cfg.get("monitor")
         return mon is not None and step % int(mon["every"]) == 0
+
+    # ---- the read-only gradient monitor (`gradient_monitor`) ------------------------------------------------------
+
+    def _gradient_monitor_due(self, step: int) -> bool:
+        gm = self.cfg.get("gradient_monitor")
+        return gm is not None and int(step) in set(int(x) for x in gm["steps"])
+
+    def _monitor_snapshot(self) -> dict:
+        """What a read-only measurement must hand back exactly: the RNG streams and every counter `_micro_losses`
+        and `_accumulate` advance (the step counter, the data position, the learning rate and the optimizer state
+        are not touched by the measurement at all)."""
+        snap = {"rng": torch.get_rng_state(),
+                "counters": {k: getattr(self, k) for k in ("_exec_logical", "_exec_positions", "_exec_nonpad",
+                                                           "_step_positions", "_step_nonpad") if hasattr(self, k)},
+                "kd_diag": dict(self._step_kd_diag), "training": self.student.training,
+                "memory_phase": getattr(self, "_memory_phase", None)}
+        if str(self.device).startswith("cuda") and torch.cuda.is_available():
+            snap["cuda_rng"] = torch.cuda.get_rng_state_all()
+        return snap
+
+    def _monitor_restore(self, snap: dict) -> None:
+        self.opt.zero_grad(set_to_none=True)
+        self._micro_hidden = None
+        self._record_states = False
+        torch.set_rng_state(snap["rng"])
+        if "cuda_rng" in snap:
+            torch.cuda.set_rng_state_all(snap["cuda_rng"])
+        for k, v in snap["counters"].items():
+            setattr(self, k, v)
+        self._step_kd_diag = snap["kd_diag"]
+        self._memory_phase = snap["memory_phase"]
+        self.student.train(snap["training"])
+
+    def _monitor_pass(self, ids, mask, content, pos, ce_total, kd_total, weights) -> dict:
+        bps, micro = self.cfg["batch"]["blocks_per_step"], self.cfg["batch"]["micro_blocks"]
+        self.opt.zero_grad(set_to_none=True)
+        return self._accumulate(bps, micro, ids, mask, content, pos, ce_total, kd_total, weights,
+                                lambda *_a, **_k: None)
+
+    def gradient_monitor_batch(self, block_indices: list[int]) -> dict:
+        """One fixed batch's measurement (read-only; `gradient_monitor`). Two passes of the training step's own
+        accumulation (`_accumulate`) at the current weights: the base objective's gradient g_b (``ce_weight x CE +
+        kd_weight x KD``), staged tensor by tensor in host memory and dropped from the device; then the hidden-state
+        term's g_m (weight 1, its per-layer states recorded). Each trainable tensor -- a shared block's parameter
+        once, as `named_parameters` lists it -- gives its float64 Gram entries against the staged copy (one tensor on
+        the device at a time). No optimizer step; the caller restores the RNG and the counters."""
+        cfg, loss_cfg, gm = self.cfg, self.cfg["loss"], self.cfg["gradient_monitor"]
+        n = int(self.train_ids.shape[0])
+        if any(not 0 <= int(i) < n for i in block_indices):
+            raise ValueError(f"gradient_monitor block indices {block_indices} outside the {n} training sequences")
+        idxs = [int(i) for i in block_indices]
+        ids, mask = self.train_ids[idxs], self.train_mask[idxs]
+        content = None if self.train_content is None else self.train_content[idxs]
+        pos = None if self.train_pos is None else self.train_pos[idxs]
+        ce_total = int(mask[:, 1:].sum()) if loss_cfg["ce_weight"] > 0 else 0
+        kd_total = int(prediction_mask(mask, loss_cfg["kd_scope"], content, input_ids=ids,
+                                       think_ids=self.think_ids).sum())
+        lam = float(self.hidden_cfg["weight"])
+        named = [(nm, q) for nm, q in self.student.named_parameters() if q.requires_grad]
+        self.student.train()
+        base = self._monitor_pass(ids, mask, content, pos, ce_total, kd_total,
+                                  (loss_cfg["ce_weight"], loss_cfg["kd_weight"], 0.0))
+        staged = {nm: (None if q.grad is None else q.grad.detach().to("cpu", copy=True)) for nm, q in named}
+        self.opt.zero_grad(set_to_none=True)
+        self._record_states = True
+        aux = self._monitor_pass(ids, mask, content, pos, ce_total, kd_total, (0.0, 0.0, 1.0))
+        self._record_states = False
+        block_re = re.compile(gm["block_pattern"])
+        cats = {k: re.compile(v) for k, v in gm["categories"].items()}
+        whole = [0.0, 0.0, 0.0]
+        by_block: dict[str, list[float]] = {}
+        by_cat: dict[str, list[float]] = {}
+        nonfinite = []
+        for nm, q in named:
+            gb, gmv = staged.pop(nm), q.grad
+            if gb is None and gmv is None:
+                continue
+            with torch.no_grad():
+                #: one tensor's float64 copies at a time (at most 2 x 8 bytes per element of the largest tensor)
+                a = (gb.to(q.device) if gb is not None else torch.zeros_like(q)).reshape(-1).double()
+                b = (gmv.detach() if gmv is not None else torch.zeros_like(q)).reshape(-1).double()
+                e = torch.stack([torch.dot(a, a), torch.dot(b, b), torch.dot(a, b)]).tolist()
+                del a, b
+            q.grad = None
+            if not all(math.isfinite(x) for x in e):
+                nonfinite.append(nm)
+            mb = block_re.search(nm)
+            blk = mb.group(1) if mb else "none"
+            cat = next((k for k, r in cats.items() if r.search(nm)), "other")
+            for acc_, key in ((whole, None), (by_block, blk), (by_cat, cat)):
+                tgt = acc_ if key is None else acc_.setdefault(key, [0.0, 0.0, 0.0])
+                for j in range(3):
+                    tgt[j] += e[j]
+        del staged
+        self.opt.zero_grad(set_to_none=True)
+
+        def geo(v):
+            return gradient_geometry(v[0], v[1], v[2], lam)
+
+        def shares(parts):
+            return {k: {"base_sq_share": (v[0] / whole[0]) if whole[0] > 0 else None,
+                        "aux_sq_share": (v[1] / whole[1]) if whole[1] > 0 else None, **geo(v)}
+                    for k, v in sorted(parts.items(), key=lambda kv: (len(kv[0]), kv[0]))}
+
+        h_total = aux["hidden_total"] or 0
+        layers = {}
+        rows = int(aux["hidden_rows"] or 0)
+        sums = {int(k): float(v) for k, v in aux["hidden_by_layer"].items()}
+        tot = sum(sums.values())
+        for k, v in sorted(aux["hidden_states_by_layer"].items()):
+            layers[str(k)] = {**{f: (v[j] / rows if rows else None) for j, f in enumerate(HS.STATE_FIELDS)},
+                              "direct_aux_share": (sums.get(int(k), 0.0) / tot) if tot > 0 else None}
+        mse = base["hidden"] / base["hidden_total"] if base["hidden_total"] else None
+        ce = base["ce"] / ce_total if ce_total else None
+        kd = base["kd"] / kd_total if kd_total else None
+        return {"block_indices": idxs, "ce_targets": ce_total, "kd_positions": kd_total,
+                "losses": {"ce": ce, "kd": kd, "mse": mse,
+                           "weighted": {"ce": None if ce is None else float(loss_cfg["ce_weight"]) * ce,
+                                        "kd": None if kd is None else float(loss_cfg["kd_weight"]) * kd,
+                                        "mse": None if mse is None else lam * mse},
+                           "mse_from_aux_pass": aux["hidden"] / h_total if h_total else None},
+                "whole": geo(whole), "blocks": shares(by_block), "categories": shares(by_cat),
+                "logical_layers": layers, "rows": rows, "nonfinite_tensors": nonfinite}
+
+    def gradient_monitor(self) -> dict:
+        """The read-only measurement at this optimizer step (`gradient_monitor`, after the step's update and before
+        anything else reads the gradients): every configured batch through `gradient_monitor_batch`, then the RNG
+        streams and the counters handed back exactly, the gradients dropped. The step counter, the data position, the
+        learning rate, the parameters and the optimizer state are never written. Logged as one ``gradient_monitor``
+        event in strict JSON (an undefined statistic is null with its reason, never NaN)."""
+        gm = self.cfg["gradient_monitor"]
+        snap = self._monitor_snapshot()
+        t0 = time.time()
+        cuda = str(self.device).startswith("cuda") and torch.cuda.is_available()
+        peak_before = torch.cuda.max_memory_allocated() if cuda else None
+        out = {"step": int(self.step), "weight": float(self.hidden_cfg["weight"]), "batches": {}}
+        try:
+            for b in gm["batches"]:
+                try:
+                    out["batches"][b["name"]] = self.gradient_monitor_batch(b["block_indices"])
+                except (NonFiniteTrainingError, HS.NonFiniteHiddenState) as exc:
+                    #: a read-only measurement's numeric failure is recorded, never a training decision
+                    out["batches"][b["name"]] = {"block_indices": b["block_indices"], "failed": str(exc)[:2000],
+                                                 "evidence": getattr(exc, "evidence", None)}
+                finally:
+                    self.opt.zero_grad(set_to_none=True)
+        finally:
+            self._monitor_restore(snap)
+        out["seconds"] = round(time.time() - t0, 2)
+        if cuda:
+            peak_after = torch.cuda.max_memory_allocated()
+            out["memory"] = {"peak_allocated_gib_before": round(peak_before / 2**30, 3),
+                             "peak_allocated_gib_after": round(peak_after / 2**30, 3),
+                             "raised_the_peak": bool(peak_after > peak_before),
+                             "allocated_gib_after": round(torch.cuda.memory_allocated() / 2**30, 3)}
+        clean = _strict(out)
+        json.dumps(clean, allow_nan=False)
+        self.logger.log("gradient_monitor", **clean)
+        return clean
 
     @torch.no_grad()
     def _param_stats(self) -> dict:
@@ -1490,6 +1775,7 @@ class Trainer:
         hidden_total = (HS.step_normalizer(self.hidden_error, len(self.hidden_pairs), kd_total, self.hidden_width)
                         if self.hidden_cfg and kd_total else 0)
         hidden_acc, hidden_by_layer, hidden_sq, hidden_energy = 0.0, {}, {}, {}
+        hidden_states, hidden_rows = {}, 0
         starts = list(range(0, bps, micro))
 
         def part(x, i):
@@ -1525,6 +1811,20 @@ class Trainer:
             sup = self._micro_hidden if self.hidden_cfg else None
             if sup is not None and hidden_total > 0 and sup.loss_sum is not None and hidden_w:
                 loss = loss + float(hidden_w) * sup.loss_sum / hidden_total
+            #: before the backward, one device sync: CE, KD, the hidden-state sum and the weighted total all finite
+            terms = {"ce_sum": ce_sum, "kd_sum": kd_sum, "loss": loss}
+            if sup is not None and sup.loss_sum is not None:
+                terms["hidden_sum"] = sup.loss_sum
+            ok = torch.stack([torch.isfinite(v.detach()).all() for v in terms.values()]).tolist()
+            if not all(ok):
+                raise NonFiniteTrainingError(
+                    f"micro-batch {i // micro}: non-finite {[k for k, f in zip(terms, ok) if not f]}",
+                    {"source": "micro_batch_loss", "micro": i // micro,
+                     "values": {k: json_number(v.detach()) for k, v in terms.items()},
+                     "weights": {"ce": float(ce_w), "kd": float(kd_w), "hidden": float(hidden_w)},
+                     "normalizers": {"ce_total": ce_total, "kd_total": kd_total, "hidden_total": hidden_total},
+                     **({"hidden_by_layer": {str(k): json_number(v) for k, v in sorted(sup.by_layer.items())}}
+                        if sup is not None else {})})
             mark("forward_loss", i // micro)
             if loss.requires_grad:
                 loss.backward()
@@ -1541,21 +1841,31 @@ class Trainer:
                     hidden_sq[k2] = hidden_sq.get(k2, 0.0) + v
                 for k2, v in sup.energy_by_layer.items():
                     hidden_energy[k2] = hidden_energy.get(k2, 0.0) + v
+                if sup.record_states:
+                    for k2, v in sup.states_by_layer.items():
+                        hidden_states[k2] = [a + b for a, b in zip(hidden_states.get(k2, [0.0] * len(v)), v)]
+                    hidden_rows += sup.count // max(len(sup.by_layer), 1)
             #: nothing of this micro-batch outlives its backward: not its hidden supervision (the local ``sup`` as
             #: well as the attribute -- the next micro-batch's forward and the optimizer step run after this line)
             self._micro_hidden = sup = None
             del loss, ce_sum, kd_sum
         return {"ce": ce_acc, "kd": kd_acc, "hidden": hidden_acc, "hidden_total": hidden_total,
                 "hidden_by_layer": hidden_by_layer, "hidden_sq_by_layer": hidden_sq,
-                "hidden_energy_by_layer": hidden_energy, "layer_energy": layer_energy}
+                "hidden_energy_by_layer": hidden_energy, "layer_energy": layer_energy,
+                "hidden_states_by_layer": hidden_states, "hidden_rows": hidden_rows}
 
     def _step_body(self, cfg, bps, micro, loss_cfg, ids, mask, content, pos, ce_total, kd_total, lr, mark) -> dict:
         self._memory_phase = (None, None)
         self.student.train()
         self.opt.zero_grad(set_to_none=True)
         hidden_w = float(self.hidden_cfg["weight"]) if self.hidden_cfg else 0.0
-        acc = self._accumulate(bps, micro, ids, mask, content, pos, ce_total, kd_total,
-                               (loss_cfg["ce_weight"], loss_cfg["kd_weight"], hidden_w), mark)
+        try:
+            acc = self._accumulate(bps, micro, ids, mask, content, pos, ce_total, kd_total,
+                                   (loss_cfg["ce_weight"], loss_cfg["kd_weight"], hidden_w), mark)
+        except NonFiniteTrainingError as exc:
+            raise self._refuse(exc.evidence, str(exc), lr) from exc
+        except HS.NonFiniteHiddenState as exc:
+            raise self._refuse({"source": "hidden_state", "layers": exc.layers}, str(exc), lr) from exc
         ce_acc, kd_acc = acc["ce"], acc["kd"]
         hidden_total, hidden_acc, hidden_by_layer = acc["hidden_total"], acc["hidden"], acc["hidden_by_layer"]
         # The extra stream joins the *same* update. It is deliberately after the
@@ -1568,10 +1878,19 @@ class Trainer:
         if extra_on:
             mark("extra_stream")
         monitored = self._param_stats() if self._monitor_due(self.step + 1) else None
-        grad_norm = torch.nn.utils.clip_grad_norm_(
-            self.params, cfg["optim"]["grad_clip"]
-        )
+        # `clip_grad_norm_` is exactly these two calls (its pre-clip total norm, then the clip with it); split, the norm
+        # is checked between them at no extra cost: finite iff every gradient element is finite (module docstring).
+        grad_norm = torch.nn.utils.get_total_norm([p.grad for p in self.params if p.grad is not None], 2.0, False, None)
+        if not bool(torch.isfinite(grad_norm)):
+            bad = [n for n, q in self.student.named_parameters()
+                   if q.requires_grad and q.grad is not None and not bool(torch.isfinite(q.grad).all())]
+            raise self._refuse({"source": "gradient", "grad_norm": json_number(grad_norm),
+                                "nonfinite_parameters": bad, "losses": {"ce_sum": json_number(ce_acc),
+                                                                        "kd_sum": json_number(kd_acc)}},
+                               f"non-finite gradient norm before the clip ({len(bad)} tensors)", lr)
+        torch.nn.utils.clip_grads_with_norm_(self.params, cfg["optim"]["grad_clip"], grad_norm, None)
         mark("clip")
+        #: nothing between the clip and the update: a finite norm gives a finite clip coefficient <= 1
         self.opt.step()
         mark("optimizer_step")
         self.step += 1
@@ -1852,9 +2171,52 @@ class Trainer:
             **execution_options(self.opt),
         }
 
+    def state_problems(self) -> list[str]:
+        """The trainable parameters and optimizer-state tensors that are not finite (one device sync; a bool per
+        tensor, no copy of the model)."""
+        names = {id(q): n for n, q in self.student.named_parameters()}
+        tensors = [(names.get(id(q), "?"), q.detach()) for q in self.params]
+        for q in self.params:
+            for k, v in self.opt.state.get(q, {}).items():
+                if torch.is_tensor(v) and v.is_floating_point():
+                    tensors.append((f"{names.get(id(q), '?')}::{k}", v))
+        if not tensors:
+            return []
+        ok = torch.stack([torch.isfinite(t).all().to(self.device) for _, t in tensors]).tolist()
+        return [n for (n, _), f in zip(tensors, ok) if not f]
+
+    def _refuse(self, evidence: dict, message: str, lr: float | None = None) -> NonFiniteTrainingError:
+        """Refuse the update of optimizer step ``self.step + 1`` (module docstring): its evidence written, its
+        gradients dropped; the parameters, the optimizer state and the step counter are untouched. Returns the error
+        to raise."""
+        self.opt.zero_grad(set_to_none=True)
+        self._micro_hidden = None
+        step = self.step + 1
+        doc = {"schema": "aadistill.training.nonfinite_refusal/v1", "step": step, "message": message,
+               "lr": None if lr is None else json_number(lr), "config_sha256": self.config_sha,
+               "consumed_blocks": self.consumed_blocks(), "refused": "the optimizer update of this step; no "
+               "parameter, optimizer state, step counter or checkpoint changed", **evidence}
+        path = self.out_dir / "nonfinite" / f"step_{step:06d}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(doc, indent=1, allow_nan=False) + "\n")
+        self.logger.log("nonfinite_refused", **{k: v for k, v in doc.items() if k != "schema"}, evidence=str(path))
+        return NonFiniteTrainingError(f"step {step}: {message} (evidence {path})", doc)
+
     def save_checkpoint(self) -> Path:
         tag = f"step_{self.step:06d}"
         ckpt_dir = self.out_dir / "checkpoints" / tag
+        bad = self.state_problems()
+        if bad:
+            #: the last valid checkpoint stays the last one written: nothing is saved over or rotated out
+            doc = {"schema": "aadistill.training.nonfinite_refusal/v1", "step": self.step,
+                   "message": "a checkpoint of non-finite state refused", "nonfinite_state": bad,
+                   "config_sha256": self.config_sha}
+            path = self.out_dir / "nonfinite" / f"checkpoint_{self.step:06d}.json"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(doc, indent=1, allow_nan=False) + "\n")
+            self.logger.log("nonfinite_refused", step=self.step, message=doc["message"], nonfinite_state=bad[:50],
+                            evidence=str(path))
+            raise NonFiniteTrainingError(f"checkpoint at step {self.step}: non-finite state {bad[:5]}", doc)
         if self.lora_modules:
             # `model/` is ALWAYS the deployable artifact: a plain Hugging Face
             # checkpoint with the delta folded into q/k/v/o and no LoRA keys.
@@ -2008,6 +2370,8 @@ class Trainer:
                 m["gpu_mem_gb"] = round(torch.cuda.max_memory_allocated() / 2**30, 2)
                 # the allocator's pool: what an out-of-memory error actually exhausts
                 m["gpu_mem_reserved_gb"] = round(torch.cuda.max_memory_reserved() / 2**30, 2)
+            if self._gradient_monitor_due(self.step):
+                self.gradient_monitor()
             if iv["log_every"] and self.step % iv["log_every"] == 0:
                 self.logger.log("train_step", **m)
                 parts = [f"step {self.step}/{total}", f"loss {m['loss']:.4f}"]

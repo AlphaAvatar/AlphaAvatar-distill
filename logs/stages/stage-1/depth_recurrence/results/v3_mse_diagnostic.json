@@ -1802,7 +1802,12 @@
       "max": 0.0,
       "n": 8
      },
-     "cos": {},
+     "cos": {
+      "median": null,
+      "n": 0,
+      "undefined": 8,
+      "reason": "zero_auxiliary_gradient"
+     },
      "share": {
       "median": 0.0,
       "mean": 0.0,
@@ -1819,7 +1824,12 @@
       "max": 0.0,
       "n": 8
      },
-     "cos": {},
+     "cos": {
+      "median": null,
+      "n": 0,
+      "undefined": 8,
+      "reason": "zero_auxiliary_gradient"
+     },
      "share": {
       "median": 0.0,
       "mean": 0.0,
@@ -1836,7 +1846,12 @@
       "max": 0.0,
       "n": 8
      },
-     "cos": {},
+     "cos": {
+      "median": null,
+      "n": 0,
+      "undefined": 8,
+      "reason": "zero_auxiliary_gradient"
+     },
      "share": {
       "median": 0.0,
       "mean": 0.0,
@@ -2648,21 +2663,24 @@
     "final_norm": {
      "raw": {
       "rho": 0.0,
-      "cos": NaN,
+      "cos": null,
       "norm_base": 0.3987998705428624,
-      "norm_aux": 0.0
+      "norm_aux": 0.0,
+      "reason": "zero_auxiliary_gradient"
      },
      "layer": {
       "rho": 0.0,
-      "cos": NaN,
+      "cos": null,
       "norm_base": 0.3987998705428624,
-      "norm_aux": 0.0
+      "norm_aux": 0.0,
+      "reason": "zero_auxiliary_gradient"
      },
      "token": {
       "rho": 0.0,
-      "cos": NaN,
+      "cos": null,
       "norm_base": 0.3987998705428624,
-      "norm_aux": 0.0
+      "norm_aux": 0.0,
+      "reason": "zero_auxiliary_gradient"
      },
      "share": {
       "base": 5.692271978353151e-07,
@@ -3308,21 +3326,24 @@
     "final_norm": {
      "raw": {
       "rho": 0.0,
-      "cos": NaN,
+      "cos": null,
       "norm_base": 0.404316069674924,
-      "norm_aux": 0.0
+      "norm_aux": 0.0,
+      "reason": "zero_auxiliary_gradient"
      },
      "layer": {
       "rho": 0.0,
-      "cos": NaN,
+      "cos": null,
       "norm_base": 0.404316069674924,
-      "norm_aux": 0.0
+      "norm_aux": 0.0,
+      "reason": "zero_auxiliary_gradient"
      },
      "token": {
       "rho": 0.0,
-      "cos": NaN,
+      "cos": null,
       "norm_base": 0.404316069674924,
-      "norm_aux": 0.0
+      "norm_aux": 0.0,
+      "reason": "zero_auxiliary_gradient"
      },
      "share": {
       "base": 1.6791330593759601e-07,
@@ -3968,21 +3989,24 @@
     "final_norm": {
      "raw": {
       "rho": 0.0,
-      "cos": NaN,
+      "cos": null,
       "norm_base": 0.3519764545156772,
-      "norm_aux": 0.0
+      "norm_aux": 0.0,
+      "reason": "zero_auxiliary_gradient"
      },
      "layer": {
       "rho": 0.0,
-      "cos": NaN,
+      "cos": null,
       "norm_base": 0.3519764545156772,
-      "norm_aux": 0.0
+      "norm_aux": 0.0,
+      "reason": "zero_auxiliary_gradient"
      },
      "token": {
       "rho": 0.0,
-      "cos": NaN,
+      "cos": null,
       "norm_base": 0.3519764545156772,
-      "norm_aux": 0.0
+      "norm_aux": 0.0,
+      "reason": "zero_auxiliary_gradient"
      },
      "share": {
       "base": 3.044088665833452e-07,
@@ -4628,21 +4652,24 @@
     "final_norm": {
      "raw": {
       "rho": 0.0,
-      "cos": NaN,
+      "cos": null,
       "norm_base": 0.40778306952431986,
-      "norm_aux": 0.0
+      "norm_aux": 0.0,
+      "reason": "zero_auxiliary_gradient"
      },
      "layer": {
       "rho": 0.0,
-      "cos": NaN,
+      "cos": null,
       "norm_base": 0.40778306952431986,
-      "norm_aux": 0.0
+      "norm_aux": 0.0,
+      "reason": "zero_auxiliary_gradient"
      },
      "token": {
       "rho": 0.0,
-      "cos": NaN,
+      "cos": null,
       "norm_base": 0.40778306952431986,
-      "norm_aux": 0.0
+      "norm_aux": 0.0,
+      "reason": "zero_auxiliary_gradient"
      },
      "share": {
       "base": 3.577843265266884e-07,
@@ -5288,21 +5315,24 @@
     "final_norm": {
      "raw": {
       "rho": 0.0,
-      "cos": NaN,
+      "cos": null,
       "norm_base": 0.3277548997068832,
-      "norm_aux": 0.0
+      "norm_aux": 0.0,
+      "reason": "zero_auxiliary_gradient"
      },
      "layer": {
       "rho": 0.0,
-      "cos": NaN,
+      "cos": null,
       "norm_base": 0.3277548997068832,
-      "norm_aux": 0.0
+      "norm_aux": 0.0,
+      "reason": "zero_auxiliary_gradient"
      },
      "token": {
       "rho": 0.0,
-      "cos": NaN,
+      "cos": null,
       "norm_base": 0.3277548997068832,
-      "norm_aux": 0.0
+      "norm_aux": 0.0,
+      "reason": "zero_auxiliary_gradient"
      },
      "share": {
       "base": 2.985869660831557e-07,
@@ -5948,21 +5978,24 @@
     "final_norm": {
      "raw": {
       "rho": 0.0,
-      "cos": NaN,
+      "cos": null,
       "norm_base": 0.3505624165972698,
-      "norm_aux": 0.0
+      "norm_aux": 0.0,
+      "reason": "zero_auxiliary_gradient"
      },
      "layer": {
       "rho": 0.0,
-      "cos": NaN,
+      "cos": null,
       "norm_base": 0.3505624165972698,
-      "norm_aux": 0.0
+      "norm_aux": 0.0,
+      "reason": "zero_auxiliary_gradient"
      },
      "token": {
       "rho": 0.0,
-      "cos": NaN,
+      "cos": null,
       "norm_base": 0.3505624165972698,
-      "norm_aux": 0.0
+      "norm_aux": 0.0,
+      "reason": "zero_auxiliary_gradient"
      },
      "share": {
       "base": 1.7367181321118607e-07,
@@ -6608,21 +6641,24 @@
     "final_norm": {
      "raw": {
       "rho": 0.0,
-      "cos": NaN,
+      "cos": null,
       "norm_base": 0.36989659457577395,
-      "norm_aux": 0.0
+      "norm_aux": 0.0,
+      "reason": "zero_auxiliary_gradient"
      },
      "layer": {
       "rho": 0.0,
-      "cos": NaN,
+      "cos": null,
       "norm_base": 0.36989659457577395,
-      "norm_aux": 0.0
+      "norm_aux": 0.0,
+      "reason": "zero_auxiliary_gradient"
      },
      "token": {
       "rho": 0.0,
-      "cos": NaN,
+      "cos": null,
       "norm_base": 0.36989659457577395,
-      "norm_aux": 0.0
+      "norm_aux": 0.0,
+      "reason": "zero_auxiliary_gradient"
      },
      "share": {
       "base": 3.724050691044325e-07,
@@ -7268,21 +7304,24 @@
     "final_norm": {
      "raw": {
       "rho": 0.0,
-      "cos": NaN,
+      "cos": null,
       "norm_base": 0.32872998453732155,
-      "norm_aux": 0.0
+      "norm_aux": 0.0,
+      "reason": "zero_auxiliary_gradient"
      },
      "layer": {
       "rho": 0.0,
-      "cos": NaN,
+      "cos": null,
       "norm_base": 0.32872998453732155,
-      "norm_aux": 0.0
+      "norm_aux": 0.0,
+      "reason": "zero_auxiliary_gradient"
      },
      "token": {
       "rho": 0.0,
-      "cos": NaN,
+      "cos": null,
       "norm_base": 0.32872998453732155,
-      "norm_aux": 0.0
+      "norm_aux": 0.0,
+      "reason": "zero_auxiliary_gradient"
      },
      "share": {
       "base": 3.2233289220165447e-07,
@@ -12813,5 +12852,16 @@
    }
   }
  },
- "authorizes": "nothing"
+ "authorizes": "nothing",
+ "correction": {
+  "corrected_utc": "2026-12-11",
+  "original": {
+   "commit": "6aef60c2",
+   "path": "logs/stages/stage-1/depth_recurrence/results/v3_mse_diagnostic.json",
+   "sha256": "f67c9788772729eedacd6336de245fd63766d636fd5149d9fbe246ab022aacae"
+  },
+  "what": "24 bare NaN (gradients.per_batch[*].categories.final_norm.{raw,layer,token}.cos, 3 terms x 8 batches) were not JSON. The final norm gets no hidden-state gradient (every term reads the residual stream before the final norm), so its cosine is UNDEFINED: written now as null with reason zero_auxiliary_gradient, and the summaries count undefined values (undefined: n) instead of dropping them; a non-finite gradient entry would be refused as a numeric fault (NonFiniteStatistic), never written",
+  "unchanged": "every defined number: the corrected analysis reads the same sealed records; the re-derivation is compared value by value with the original (tests/test_v3_mse.py)",
+  "serialization": "json.dumps(allow_nan=False): a bare NaN or Infinity can no longer be written"
+ }
 }

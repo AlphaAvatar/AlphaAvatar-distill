@@ -48,9 +48,15 @@ SCHEMA = "aadistill.stage1.depth_recurrence.init_record/v2"
 BASE_CONFIG = REPO / "configs/stages/stage-1/depth_recurrence/base_config.json"
 RECURRENT_CONFIG = DC.RECURRENT_CONFIG
 INITS = DC.RECURRENCE_LOGS / "inits"
-PATHS = ("KEPT", "MERGED", "SPLIT")
-#: the base whose schedule and config a path executes (MERGED, superseded, ran V1's blocks on the KEPT schedule)
-SCHEDULE_OF = {"KEPT": "KEPT", "MERGED": "KEPT", "SPLIT": "SPLIT"}
+PATHS = ("KEPT", "MERGED", "SPLIT", "REAL")
+#: the base whose schedule and config a path executes (MERGED, superseded, ran V1's blocks on the KEPT schedule);
+#: REAL (V3-MSE-R, 2026-12-11) is R's 16 kept blocks, its schedule in V3-MSE-R's own training design
+SCHEDULE_OF = {"KEPT": "KEPT", "MERGED": "KEPT", "SPLIT": "SPLIT", "REAL": "REAL"}
+
+
+def design_for(base: str) -> dict:
+    """The design that holds a base's schedule: V3-MSE-R's training design for REAL, DMR1-R's for the others."""
+    return DC.read_json(DC.V3_MSE_DESIGN) if SCHEDULE_OF.get(base) == "REAL" else DC.recurrence_design()
 
 
 class ScheduleError(RuntimeError):
@@ -79,13 +85,16 @@ def spans_of(base: str) -> list[tuple[int, ...]]:
     if base == "SPLIT":
         from stages.depth_merge import split as SPLIT
         return [tuple(g["layers"]) for g in SPLIT.groups()]
+    if base == "REAL":
+        from stages.depth_recurrence import v3_mse as V3
+        return [tuple(s) for s in V3.schedule()["spans"]]
     raise ScheduleError(f"{base!r} is not one of {PATHS}")
 
 
 def schedule(d: dict | None = None, base: str = "KEPT") -> dict:
     """A base's schedule from its mapping, checked against the design's copy (``schedules.<base>``)."""
     from aadistill.initialization.adapters.recurrent_depth import schedule_from_spans
-    d = d or DC.recurrence_design()
+    d = d or design_for(base)
     key = SCHEDULE_OF[base]
     spans = spans_of(key)
     got = schedule_from_spans(spans)
@@ -99,20 +108,20 @@ def schedule(d: dict | None = None, base: str = "KEPT") -> dict:
 
 def base_config_of(base: str, d: dict | None = None) -> tuple[Path, str]:
     """(the base config file a path's recurrent config is derived from, the sha256 the design pins for it)."""
-    d = d or DC.recurrence_design()
+    d = d or design_for(base)
     sch = d["schedules"][SCHEDULE_OF[base]]
     return REPO / sch["base_config"]["path"], sch["base_config"]["sha256"]
 
 
 def recurrent_config_of(base: str, d: dict | None = None) -> Path:
-    return REPO / (d or DC.recurrence_design())["schedules"][SCHEDULE_OF[base]]["config"]["path"]
+    return REPO / (d or design_for(base))["schedules"][SCHEDULE_OF[base]]["config"]["path"]
 
 
 def config_text(base_text: str | None = None, base: str = "KEPT") -> str:
     """A base's recurrent config's exact text: its base config through `recurrent_config_from`, two-space JSON +
     newline."""
     from aadistill.initialization.adapters.recurrent_depth import recurrent_config_from
-    d = DC.recurrence_design()
+    d = design_for(base)
     path, want = base_config_of(base, d)
     base_text = path.read_text() if base_text is None else base_text
     if hashlib.sha256(base_text.encode()).hexdigest() != want:
@@ -143,8 +152,9 @@ def loop_arms(d: dict | None = None) -> tuple[str, ...]:
 
 
 def base_of(arm: str, d: dict | None = None) -> str:
-    """The base the design fixes for ``arm`` (KEPT or MERGED); refused for an arm without one (variant 3)."""
-    d = d or DC.recurrence_design()
+    """The base the design fixes for ``arm`` (KEPT, SPLIT, REAL); refused for an arm without one. Without ``d``, the
+    arm's own design (`depth_merge.common.ARMS`): DMR1-R's for V2, V3-MSE-R's for depth_loop_real_mse."""
+    d = d or (DC.design_of(arm) if arm in DC.ARMS else DC.recurrence_design())
     b = (d["arms"].get(arm) or {}).get("base")
     if b not in PATHS:
         raise ScheduleError(f"{arm!r} has no fixed base in the design ({(d['arms'].get(arm) or {}).get('status')})")
@@ -171,14 +181,21 @@ def legal_path(choice: str, root: Path = REPO) -> dict:
             if (ir["path"], ir["sha256"]) != (pin["path"], pin["sha256"]):
                 raise ScheduleError("v1-new's training plan binds another init record than the design's split_init")
         return {"base_init_record": {"path": ir["path"], "sha256": ir["sha256"]}, "control_arm": arm}
+    if choice == "REAL":
+        from stages.depth_recurrence import v3_mse as V3
+        return {"base_init_record": dict(V3.baseline(root)["init_record"]), "control_arm": "depth_margin_real"}
     raise ScheduleError(f"{choice!r} is not one of {PATHS}")
 
 
 # ---- the recurrent init record ----------------------------------------------------------------------------------
 
 def init_record(arm: str, root: Path = REPO) -> dict:
-    """The recurrent init record of ``arm`` over its fixed base (module docstring)."""
+    """The recurrent init record of ``arm`` over its fixed base (module docstring); REAL's is V3-MSE-R's own
+    (`v3_mse_training.init_record`: R's init record holds no shard list)."""
     path = base_of(arm)
+    if path == "REAL":
+        from stages.depth_recurrence import v3_mse_training as VT
+        return VT.init_record(root)
     base_ref = legal_path(path, root)["base_init_record"]
     bp = root / base_ref["path"]
     if sha256_file(bp) != base_ref["sha256"]:
@@ -229,6 +246,12 @@ def init_record_problems(rec: dict, *, arm: str, root: Path = REPO) -> list[str]
     bad = []
     if rec.get("schema") != SCHEMA or rec.get("status") != "COMPLETE" or rec.get("arms") != [arm]:
         return [f"not a COMPLETE recurrent init record of {arm}"]
+    try:
+        if base_of(arm) == "REAL":
+            from stages.depth_recurrence import v3_mse_training as VT
+            return VT.init_record_problems(rec, root)
+    except ScheduleError as exc:
+        return [str(exc)]
     try:
         path = base_of(arm)
         want = legal_path(path, root)["base_init_record"]

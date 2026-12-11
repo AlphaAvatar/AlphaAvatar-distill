@@ -123,7 +123,7 @@
   "launch_bound_ready": false,
   "owned_by": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json"
  },
- "next": "Stage 1 depth OPEN, R the baseline. V3-MSE READY_FOR_REVIEW: V3-MSE-R gradient diagnostic COMPLETE (V3_MSE.md); error and lambda not frozen; no training authorized",
+ "next": "Stage 1 depth OPEN, R the baseline. V3-MSE-R FROZEN (token MSE, lambda 2.5); its recovery PREPARED at $0, READY_FOR_REVIEW (V3_MSE_R_TRAINING.md); no training authorized",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
   "next_work": "Research A v2 A1 phase (TOKEN_MATCHED.md D)",

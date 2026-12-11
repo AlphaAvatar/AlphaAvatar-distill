@@ -1,0 +1,355 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.v3_mse_training_preflight/v1",
+ "kind": "v3_mse_train",
+ "arm": "depth_loop_real_mse",
+ "design": {
+  "path": "configs/stages/stage-1/depth_recurrence/v3_mse_training_design.json",
+  "sha256": "1b2c069dff5bc63661d65be40b1c229f837341a0f33f2e43f03035d123fce327"
+ },
+ "init_record": {
+  "path": "logs/stages/stage-1/depth_recurrence/inits/REAL/init_record.json",
+  "sha256": "0df4df20db830b7c008cf3be7c06522d46977a3cd96cef1c4278a2b3c49747f5",
+  "execution_digest": "bcc9c2bf0f00f6c4090c978558da21f8468b59bd389d6fb2d3490e7a1c10d6bf"
+ },
+ "mapping": {
+  "table_1based": [
+   {
+    "teacher_layer": 1,
+    "calls": 2,
+    "supervised_teacher_layers": [
+     1,
+     2
+    ]
+   },
+   {
+    "teacher_layer": 3,
+    "calls": 1,
+    "supervised_teacher_layers": [
+     3,
+     3
+    ]
+   },
+   {
+    "teacher_layer": 4,
+    "calls": 2,
+    "supervised_teacher_layers": [
+     4,
+     5
+    ]
+   },
+   {
+    "teacher_layer": 6,
+    "calls": 1,
+    "supervised_teacher_layers": [
+     6,
+     6
+    ]
+   },
+   {
+    "teacher_layer": 7,
+    "calls": 1,
+    "supervised_teacher_layers": [
+     7,
+     7
+    ]
+   },
+   {
+    "teacher_layer": 8,
+    "calls": 2,
+    "supervised_teacher_layers": [
+     8,
+     9
+    ]
+   },
+   {
+    "teacher_layer": 10,
+    "calls": 1,
+    "supervised_teacher_layers": [
+     10,
+     10
+    ]
+   },
+   {
+    "teacher_layer": 11,
+    "calls": 1,
+    "supervised_teacher_layers": [
+     11,
+     11
+    ]
+   },
+   {
+    "teacher_layer": 12,
+    "calls": 3,
+    "supervised_teacher_layers": [
+     12,
+     14
+    ]
+   },
+   {
+    "teacher_layer": 15,
+    "calls": 1,
+    "supervised_teacher_layers": [
+     15,
+     15
+    ]
+   },
+   {
+    "teacher_layer": 16,
+    "calls": 2,
+    "supervised_teacher_layers": [
+     16,
+     17
+    ]
+   },
+   {
+    "teacher_layer": 18,
+    "calls": 2,
+    "supervised_teacher_layers": [
+     18,
+     19
+    ]
+   },
+   {
+    "teacher_layer": 20,
+    "calls": 3,
+    "supervised_teacher_layers": [
+     20,
+     22
+    ]
+   },
+   {
+    "teacher_layer": 23,
+    "calls": 2,
+    "supervised_teacher_layers": [
+     23,
+     24
+    ]
+   },
+   {
+    "teacher_layer": 25,
+    "calls": 9,
+    "supervised_teacher_layers": [
+     25,
+     33
+    ]
+   },
+   {
+    "teacher_layer": 34,
+    "calls": 3,
+    "supervised_teacher_layers": [
+     34,
+     36
+    ]
+   }
+  ],
+  "layer_to_block": [
+   0,
+   0,
+   1,
+   2,
+   2,
+   3,
+   4,
+   5,
+   5,
+   6,
+   7,
+   8,
+   8,
+   8,
+   9,
+   10,
+   10,
+   11,
+   11,
+   12,
+   12,
+   12,
+   13,
+   13,
+   14,
+   14,
+   14,
+   14,
+   14,
+   14,
+   14,
+   14,
+   14,
+   15,
+   15,
+   15
+  ],
+  "calls_total": 36,
+  "longest_block": {
+   "block": 14,
+   "teacher_layer_1based": 25,
+   "calls": 9,
+   "logical_layers": [
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ]
+  }
+ },
+ "engine_validation": {
+  "required": true,
+  "script": "scripts/stages/stage-1/depth_recurrence/engine_check.py",
+  "gate": "PASS iff for hf_cache and vllm_generation alike: recurrent mean |dlogp| <= 3 x control's + 0.02 nats AND recurrent top-1 agreement >= control's - 0.02; AND the shared-cache variant FAILS the hf_cache gate. Fixed before any GPU reading; the thresholds bound bf16 noise relative to the measured control, not an absolute accuracy",
+  "inputs": "the first 4 validation sequences of the training pack, their first 384 tokens as prompts; 64 greedy continuation tokens each",
+  "control": "unrolled: the same weights as a stock Qwen3 of the plan's logical layers, block layer_to_block[p]'s copy at layer p (engine_check.unrolled_dir / unrolled_config_text)",
+  "record": "logs/stages/stage-1/depth_recurrence/engine_check_depth_loop_real_mse.json",
+  "mode": "run",
+  "engine_context": {
+   "max_model_len": 8192,
+   "context_source": "trained_block_len",
+   "trained_context": 8192,
+   "from": "plan.evaluation_protocol.context.tokens (uncapped_eval.resolve_context)",
+   "inputs_positions": 448
+  }
+ },
+ "execution": {
+  "source": {
+   "path": "configs/stages/stage-1/depth_recurrence/execution_v3_mse.json",
+   "sha256": "67c22308d04cb4124050ddc298642704756675c181b5b6f49a96e855fd676eea"
+  },
+  "trainer_env": {
+   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+   "AADISTILL_OPTIMIZER_FOREACH": "0"
+  },
+  "deviation": "the execution settings V2-D trained the same structure under (16 blocks on 36 logical layers, the same recipe, one L40S), adopted before the first step: the CUDA caching allocator's expandable segments and AdamW's single-tensor implementation (foreach=False: the same update rule, hyperparameters and one parameter group). R trained with the defaults (16 layers, each once); these are execution settings, not a recipe change: the data, steps, sequence length, effective batch size, attention and loss are R's, and only the hidden-state term is added. No bitwise equality with the multi-tensor path is claimed on CUDA",
+  "evidence": {
+   "run": "dmr1_loop_train_20261129_142639",
+   "record": "logs/stages/stage-1/depth_recurrence/runs/dmr1_loop_train_20261129_142639/evidence/report.json (units.*.telemetry, units.*.memory)",
+   "measured": "one L40S (44.39 GiB): V2-D's 9,701 steps under these settings without an out-of-memory error, peak 39.49 GiB allocated, 41.94 GiB reserved, 8.17 s median per step",
+   "why_here": "V3-MSE-R carries V2-D's activations plus the hidden-state term's (the diagnostic measured about +0.6 GiB at the peak): the multi-tensor AdamW temporaries (about 6.0 GiB at 16 blocks) would not fit"
+  }
+ },
+ "checks": {
+  "design": [],
+  "init_record": [],
+  "plan_init": [],
+  "rows": [],
+  "grants": []
+ },
+ "plan_against_r": {
+  "plan": {
+   "path": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_real_mse.json",
+   "sha256": "cb17e8bed55ca5869869f536cf9d4237d4906ff5cfd2ae4d26e8d60fcbad9f4a"
+  },
+  "r_plan": {
+   "path": "logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_real.json",
+   "sha256": "716f05ad8d58e0ded1cbee8bc2fbd94a0d010b35f0b07da1dbc44e3f7454fbec",
+   "unit": "depth_margin_real-s20260726"
+  },
+  "config_differences": [
+   "gradient_monitor",
+   "lineage.initialization.provenance.record",
+   "lineage.initialization.provenance.record_sha256",
+   "loss.hidden_state",
+   "out_dir",
+   "run_name",
+   "state_probe",
+   "student_path"
+  ],
+  "declared_config_fields": [
+   "gradient_monitor",
+   "lineage.initialization",
+   "loss.hidden_state",
+   "out_dir",
+   "run_name",
+   "state_probe",
+   "student_path"
+  ],
+  "config_outside_declared": [],
+  "unit_keys_differing": [
+   "arm",
+   "config",
+   "initialization",
+   "unit"
+  ],
+  "plan_keys_differing": [
+   "arm",
+   "derivation_checks",
+   "design_sha256",
+   "engine_validation",
+   "execution",
+   "init_record",
+   "pod_root",
+   "relay_prefix_root",
+   "seed_decision",
+   "study_id",
+   "unit_order",
+   "units"
+  ],
+  "initialization": {
+   "v3": "a16c81adb7f88059009cd8511940455024d87e47ccc3daae463e4061df8413c5",
+   "r": "a16c81adb7f88059009cd8511940455024d87e47ccc3daae463e4061df8413c5",
+   "execution_digest": "bcc9c2bf0f00f6c4090c978558da21f8468b59bd389d6fb2d3490e7a1c10d6bf"
+  },
+  "problems": []
+ },
+ "control": {
+  "unit": "depth_margin_real-s20260726",
+  "session": "dms_train_20261204_214016",
+  "evidence_dir": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_214016/evidence/depth_margin_real-s20260726",
+  "final_sha256": "e8b05426a82b8dd555de95fc29d3459e22b84e85340c5165d02b1673d179933c",
+  "kept_on": "dev_box",
+  "static_fluid_core": {
+   "H-T": {
+    "correct": 120,
+    "n": 570,
+    "accuracy_pct": 21.05,
+    "registered": 120
+   },
+   "H-N": {
+    "correct": 97,
+    "n": 570,
+    "accuracy_pct": 17.02,
+    "registered": 97
+   }
+  },
+  "modes": {
+   "H-T": {
+    "generations_sha256": {
+     "fluid_reasoning_720__dev_v1": "735084c8c7ab0fd397828d9174765517757381e666a4e968673e4bb8d901330b",
+     "stage3_capability_846__math_verified": "bb8af1cf7ad2b9708b21def75645a253acd51b2bdef118966988d2f326f215b3",
+     "stage3_capability_846__gsm8k": "8447089ee523a6c31ed44209ac72a0aa8940bbc6c1be1673b3be7c8b846b269a",
+     "stage3_capability_846__multihop": "679ab32c3fd5cb728e5e184e46467efe76df5ca4c6860e7700b88464c2f8fee9",
+     "stage3_capability_846__rag": "1556c2a62730918deff4f69e5080738e6ce473ce41058d1812d6988439bd84d5",
+     "stage3_capability_846__answerability_paired": "a550da3db00c44900b913c40679b4e7f56ab9c6d1a3fcdedd37f6bab74190998",
+     "stage3_capability_846__safety_paired": "2dce2215c10776e98dbd50244b784f36230e71da54bb2195d2ca47b6146b6f65",
+     "stage3_capability_846__knowledge": "fbc724c190ef307c321f680c2e45b5f6fb7f89bdca87d7208bf80bc8e31e11bf",
+     "stage3_capability_846__eval_behavior_v0": "6e2eff0bcc58e8cb5e5577e225f1d5bfcbf553ede597b936d6aba2f71b0a8fa0",
+     "stage3_legacy_150__items": "7cfccf52a8d76651d04770673955190edd7592a84ad97af70f57c535225dc0a7"
+    }
+   },
+   "H-N": {
+    "generations_sha256": {
+     "fluid_reasoning_720__dev_v1": "a213be47a2fe8569138cd490da6e6f5759e99b747d9f3806f1db814285e00b8a",
+     "stage3_capability_846__math_verified": "f26ef85fb973514184e3c75c207b36b65d53e94edef6af8680bb616c46393725",
+     "stage3_capability_846__gsm8k": "a540974dde06e17612e06f5a984a02491d831894f57f0c1441006f7b05f171b8",
+     "stage3_capability_846__multihop": "429681344aa393afb3bdd7c9d6fbc8bd179e11efdf464f276cc3250c2936311a",
+     "stage3_capability_846__rag": "5f5cce21a89c703cdd2add69d480ce4489778d4043f19fdb508ee1502220401b",
+     "stage3_capability_846__answerability_paired": "325e16fb6566c507107f49ec33e43c1fcd2f0b744a8374b3276afd19cd09003e",
+     "stage3_capability_846__safety_paired": "3655a6647d1268ae3010247bdf72f9a2cda412901a159fcb10b4d59543d1ab57",
+     "stage3_capability_846__knowledge": "7a29a1d54501fdce278adbdf2e25d37c6f41219842ba50b5cdfeebec33603b44",
+     "stage3_capability_846__eval_behavior_v0": "2c69ef6cb7077679ee309e10bb21e037b4c7514b7f8168528a2fd2904ff67c38",
+     "stage3_legacy_150__items": "e93302f8999f2719cbb0e7f14d7cfdca4fbd9061980cdfc864cdf8b6dc9e3d20"
+    }
+   }
+  },
+  "problems": [],
+  "status": "VERIFIED",
+  "rule": "reused as it is: never retrained, re-evaluated or regenerated; re-scored from its files only"
+ },
+ "problems": [],
+ "status": "PASSED",
+ "checked_utc": "2026-12-11T20:14:16Z"
+}

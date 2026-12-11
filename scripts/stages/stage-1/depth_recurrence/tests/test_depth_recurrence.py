@@ -290,6 +290,10 @@ def _plan_for(tmp: Path, arm: str, monkeypatch) -> tuple[Path, dict]:
         ip = merge_init_record(root)
     elif arm == "depth_loop_split":
         ip, _ = _split_root(root)
+    elif arm == "depth_loop_real_mse":
+        #: V3-MSE-R (2026-12-11): its committed REAL init record over R's weights, derived from this tree
+        from stages.depth_recurrence import v3_mse_training as VT
+        ip, root = VT.INIT_RECORD, REPO
     else:
         ip, _ = _kept_root(root)
     plan = PL.derive(arm, ip, root=root)
@@ -379,7 +383,7 @@ def _run(tmp: Path, monkeypatch, arm: str, out: Path, resume: Path | None = None
             "plan": plan}
 
 
-@pytest.mark.parametrize("arm", ["depth_merge", "depth_loop_kept", "depth_loop_split"])
+@pytest.mark.parametrize("arm", ["depth_merge", "depth_loop_kept", "depth_loop_split", "depth_loop_real_mse"])
 def test_each_arm_runs_through_the_real_driver_to_a_complete_session_and_a_takeover_does_nothing(tmp_path, monkeypatch,
                                                                                                arm):
     _eval_set_or_skip()
@@ -408,7 +412,11 @@ def test_each_arm_runs_through_the_real_driver_to_a_complete_session_and_a_takeo
             assert s["stage"] == "stage3_recovery"
         else:
             assert s["config_json"]["architectures"] == ["Qwen3ForCausalLM"] and s["stage"] == "stage3_recovery"
-        assert s["hidden"] is None
+        if arm == "depth_loop_real_mse":          #: the frozen term reaches the trainer's config, nothing else's
+            from stages.depth_recurrence import v3_mse_training as VT
+            assert s["hidden"] == VT.hidden_config()
+        else:
+            assert s["hidden"] is None
     before = DC.bind_for(arm)
     try:
         ses = CP.session(out, arm, plan=got["plan"])

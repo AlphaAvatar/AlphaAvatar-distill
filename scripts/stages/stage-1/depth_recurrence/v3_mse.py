@@ -397,12 +397,25 @@ def gram_group(gram: dict, names) -> dict:
     return {k: _sum(gram, names, k) for k in keys}
 
 
+class NonFiniteStatistic(ValueError):
+    """A gradient entry that is not finite: a real numeric fault, never an undefined statistic (2026-12-11)."""
+
+
 def rho_cos(g: dict, k: str) -> dict:
-    """``rho = ||g_k|| / ||g_base||`` and ``C = <g_base, g_k> / (||g_base|| ||g_k||)`` from a group's Gram."""
+    """``rho = ||g_k|| / ||g_base||`` and ``C = <g_base, g_k> / (||g_base|| ||g_k||)`` from a group's Gram.
+
+    A statistic whose denominator is a zero norm is UNDEFINED: ``None`` with ``reason`` (``zero_auxiliary_gradient``
+    -- e.g. the final norm, which the hidden-state term, read before the final norm, never reaches --, or
+    ``zero_base_gradient``). A non-finite Gram entry is a numeric fault, refused (`NonFiniteStatistic`). Before
+    2026-12-11 both were written as a bare NaN, which is not JSON."""
     bb, kk, bk = g["base.base"], g[f"{k}.{k}"], g[f"base.{k}"]
-    rho = math.sqrt(kk / bb) if bb > 0 else float("nan")
-    c = bk / math.sqrt(bb * kk) if bb > 0 and kk > 0 else float("nan")
-    return {"rho": rho, "cos": c, "norm_base": math.sqrt(bb), "norm_aux": math.sqrt(kk)}
+    if not all(math.isfinite(float(x)) for x in (bb, kk, bk)):
+        raise NonFiniteStatistic(f"a non-finite Gram entry for {k}: {bb}, {kk}, {bk}")
+    out = {"rho": math.sqrt(kk / bb) if bb > 0 else None, "cos": bk / math.sqrt(bb * kk) if bb > 0 and kk > 0 else None,
+           "norm_base": math.sqrt(bb), "norm_aux": math.sqrt(kk)}
+    if out["rho"] is None or out["cos"] is None:
+        out["reason"] = "zero_base_gradient" if bb <= 0 else "zero_auxiliary_gradient"
+    return out
 
 
 def lam_effect(rho: float, c: float, lam: float) -> dict:
@@ -421,10 +434,30 @@ def _q(xs, q):
 
 
 def _summ(xs) -> dict:
-    xs = [float(x) for x in xs if x is not None and math.isfinite(float(x))]
-    if not xs:
-        return {}
-    return {"median": statistics.median(xs), "mean": statistics.fmean(xs), "min": min(xs), "max": max(xs), "n": len(xs)}
+    """median / mean / min / max / n over the defined values; an undefined one (``None``) is COUNTED
+    (``undefined``), never dropped silently; a non-finite number is refused (`NonFiniteStatistic`)."""
+    vals, undefined = [], 0
+    for x in xs:
+        if x is None:
+            undefined += 1
+            continue
+        if not math.isfinite(float(x)):
+            raise NonFiniteStatistic(f"a non-finite statistic {x}")
+        vals.append(float(x))
+    out = ({"median": statistics.median(vals), "mean": statistics.fmean(vals), "min": min(vals), "max": max(vals),
+            "n": len(vals)} if vals else {"median": None, "n": 0})
+    if undefined:
+        out["undefined"] = undefined
+    return out
+
+
+def _summ_stat(rows: list[dict], key: str) -> dict:
+    """`_summ` of one statistic of `rho_cos` rows, with the reasons its undefined values carry."""
+    out = _summ([r.get(key) for r in rows])
+    reasons = sorted({r["reason"] for r in rows if r.get(key) is None and r.get("reason")})
+    if reasons:
+        out["reason"] = reasons[0] if len(reasons) == 1 else reasons
+    return out
 
 
 def analyze(store_out: Path) -> dict:
@@ -465,8 +498,11 @@ def analyze(store_out: Path) -> dict:
     def over(fn):
         return _summ([fn(x) for x in per_batch])
 
-    grad = {"whole": {k: {"rho": over(lambda x, k=k: x["whole"][k]["rho"]),
-                          "cos": over(lambda x, k=k: x["whole"][k]["cos"]),
+    def stat(fn, key):
+        return _summ_stat([fn(x) for x in per_batch], key)
+
+    grad = {"whole": {k: {"rho": stat(lambda x, k=k: x["whole"][k], "rho"),
+                          "cos": stat(lambda x, k=k: x["whole"][k], "cos"),
                           "norm_aux": over(lambda x, k=k: x["whole"][k]["norm_aux"])} for k in ks},
             "norm_base": over(lambda x: x["whole"]["raw"]["norm_base"]),
             "cross_cos": {c: over(lambda x, c=c: x["cross"].get(c)) for c in ("raw.layer", "layer.token")},
@@ -474,18 +510,18 @@ def analyze(store_out: Path) -> dict:
     blocks = sorted(per_batch[0]["blocks"])
     for b in blocks:
         grad["blocks"][b] = {"calls": calls[b], "teacher_layer_1based": sch["spans"][b][0] + 1,
-                             **{k: {"rho": over(lambda x, b=b, k=k: x["blocks"][b][k]["rho"]),
-                                    "cos": over(lambda x, b=b, k=k: x["blocks"][b][k]["cos"]),
+                             **{k: {"rho": stat(lambda x, b=b, k=k: x["blocks"][b][k], "rho"),
+                                    "cos": stat(lambda x, b=b, k=k: x["blocks"][b][k], "cos"),
                                     "share": over(lambda x, b=b, k=k: x["blocks"][b]["share"][k])} for k in ks},
                              "base_share": over(lambda x, b=b: x["blocks"][b]["share"]["base"])}
     for c in per_batch[0]["categories"]:
-        grad["categories"][c] = {k: {"rho": over(lambda x, c=c, k=k: x["categories"][c][k]["rho"]),
-                                     "cos": over(lambda x, c=c, k=k: x["categories"][c][k]["cos"]),
+        grad["categories"][c] = {k: {"rho": stat(lambda x, c=c, k=k: x["categories"][c][k], "rho"),
+                                     "cos": stat(lambda x, c=c, k=k: x["categories"][c][k], "cos"),
                                      "share": over(lambda x, c=c, k=k: x["categories"][c]["share"][k])} for k in ks}
     for n in per_batch[0]["by_calls"]:
         grad["by_calls"][n] = {"blocks": [b for b in blocks if calls[b] == n],
-                               **{k: {"rho": over(lambda x, n=n, k=k: x["by_calls"][n][k]["rho"]),
-                                      "cos": over(lambda x, n=n, k=k: x["by_calls"][n][k]["cos"])} for k in ks}}
+                               **{k: {"rho": stat(lambda x, n=n, k=k: x["by_calls"][n][k], "rho"),
+                                      "cos": stat(lambda x, n=n, k=k: x["by_calls"][n][k], "cos")} for k in ks}}
     #: descriptive only: does a block's alignment fall with its number of calls (Spearman over the 16 blocks)
     grad["cos_vs_calls_spearman"] = {k: _spearman([calls[b] for b in blocks],
                                                   [grad["blocks"][b][k]["cos"]["median"] for b in blocks]) for k in ks}
@@ -685,18 +721,20 @@ def rows_analysis(z, sch: dict, recs: list[dict]) -> dict:
     S = np.unique(step)
     per_layer_massive = []
     for l in range(L):
-        es = [float(h2[(step == s) & massive, l].sum() / h2[step == s, l].sum()) for s in S]
-        ds = [float(d2[(step == s) & massive, l].sum() / d2[step == s, l].sum()) for s in S]
+        es = [_ratio(h2[(step == s) & massive, l].sum(), h2[step == s, l].sum()) for s in S]
+        ds = [_ratio(d2[(step == s) & massive, l].sum(), d2[step == s, l].sum()) for s in S]
         per_layer_massive.append({"logical_layer": l, "energy_share": _summ(es), "sq_error_share": _summ(ds)})
     t_layer = np.array([[d2[step == s, l].sum() / h2[step == s, l].sum() for l in range(L)] for s in S])
     t_token = np.array([[(d2[step == s, l] / h2[step == s, l]).mean() for l in range(L)] for s in S])
     t_raw = np.array([[d2[step == s, l].mean() / H for l in range(L)] for s in S])
     t_layer_wo = np.array([[d2[(step == s) & ~massive, l].sum() / h2[(step == s) & ~massive, l].sum()
                             for l in range(L)] for s in S])
-    cv = {k: (v.std(0) / v.mean(0)).tolist() for k, v in (("raw", t_raw), ("layer", t_layer), ("token", t_token))}
+    #: a layer whose term is 0 in every batch has no coefficient of variation: null, counted, never NaN
+    cv = {k: [_ratio(sd, mu) for sd, mu in zip(v.std(0), v.mean(0))]
+          for k, v in (("raw", t_raw), ("layer", t_layer), ("token", t_token))}
     batch_variation = {"per_layer_term_cv_across_batches": cv,
-                       "median_cv_layers_1_35": {k: float(np.median(v[1:])) for k, v in cv.items()},
-                       "median_cv_layers_16_24": {k: float(np.median(v[16:25])) for k, v in cv.items()},
+                       "median_cv_layers_1_35": {k: _median_defined(v[1:]) for k, v in cv.items()},
+                       "median_cv_layers_16_24": {k: _median_defined(v[16:25]) for k, v in cv.items()},
                        "layer_term_mean_with_massive_rows": t_layer.mean(0).tolist(),
                        "layer_term_mean_without_massive_rows": t_layer_wo.mean(0).tolist()}
     first_vs_last = {"teacher_norm_mean_layer1": float(np.sqrt(h2[:, 0]).mean()),
@@ -706,6 +744,20 @@ def rows_analysis(z, sch: dict, recs: list[dict]) -> dict:
             "massive_rows_by_layer": per_layer_massive, "batch_variation": batch_variation,
             "rows_vs_trainer_rel_error": {k: _summ(v) for k, v in check.items()},
             "concentration": conc, "extreme": extreme, "teacher_norm_first_vs_last": first_vs_last}
+
+
+def _ratio(a, b):
+    """``a / b`` as a float; ``None`` when ``b`` is 0 (undefined, e.g. a layer with no error at all); a non-finite
+    operand is a numeric fault (`NonFiniteStatistic`)."""
+    a, b = float(a), float(b)
+    if not (math.isfinite(a) and math.isfinite(b)):
+        raise NonFiniteStatistic(f"a non-finite operand {a} / {b}")
+    return a / b if b != 0 else None
+
+
+def _median_defined(xs):
+    vals = [float(x) for x in xs if x is not None]
+    return statistics.median(vals) if vals else None
 
 
 def _share_mask(x, mask) -> float:
@@ -841,6 +893,29 @@ def write_proposal() -> dict:
 
 # ---- CLI ------------------------------------------------------------------------------------------------------------
 
+#: the 2026-12-11 correction of the result file (maintainer review of 6aef60c2): the file that commit wrote held 24 bare
+#: NaN -- the final norm's cosine with each candidate term, 3 terms x 8 batches -- which is not JSON. The sealed run
+#: evidence (runs/v3_mse_diag_20261211_101527/evidence, the dev box's store) is unchanged; the original file stays in git
+#: at that commit (its sha256 below); this file is re-derived from the same sealed evidence by the corrected analysis.
+RESULT_CORRECTION = {
+    "corrected_utc": "2026-12-11",
+    "original": {"commit": "6aef60c2", "path": "logs/stages/stage-1/depth_recurrence/results/v3_mse_diagnostic.json",
+                 "sha256": "f67c9788772729eedacd6336de245fd63766d636fd5149d9fbe246ab022aacae"},
+    "what": "24 bare NaN (gradients.per_batch[*].categories.final_norm.{raw,layer,token}.cos, 3 terms x 8 batches) "
+            "were not JSON. The final norm gets no hidden-state gradient (every term reads the residual stream before "
+            "the final norm), so its cosine is UNDEFINED: written now as null with reason zero_auxiliary_gradient, and "
+            "the summaries count undefined values (undefined: n) instead of dropping them; a non-finite gradient entry "
+            "would be refused as a numeric fault (NonFiniteStatistic), never written",
+    "unchanged": "every defined number: the corrected analysis reads the same sealed records; the re-derivation is "
+                 "compared value by value with the original (tests/test_v3_mse.py)",
+    "serialization": "json.dumps(allow_nan=False): a bare NaN or Infinity can no longer be written"}
+
+
+def result_text(res: dict) -> str:
+    """The result file's exact text: strict JSON (``allow_nan=False``) with the correction record."""
+    return json.dumps({**res, "correction": RESULT_CORRECTION}, indent=1, allow_nan=False) + "\n"
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -853,7 +928,9 @@ def main(argv=None) -> int:
     s.add_argument("--write", action="store_true")
     s = sub.add_parser("analyze")
     s.add_argument("--store", required=True)
-    s.add_argument("--write", action="store_true")
+    g = s.add_mutually_exclusive_group()
+    g.add_argument("--write", action="store_true")
+    g.add_argument("--check", action="store_true")
     a = ap.parse_args(argv)
     if a.cmd in ("design", "config"):
         if a.write:
@@ -877,9 +954,15 @@ def main(argv=None) -> int:
         print(json.dumps({k: doc.get(k) for k in ("kinds", "fits", "terms")}, indent=1, default=str)[:4000])
         return 0
     res = analyze(Path(a.store))
+    text = result_text(res)
     if a.write:
         RESULT.parent.mkdir(parents=True, exist_ok=True)
-        RESULT.write_text(json.dumps(res, indent=1, default=str) + "\n")
+        RESULT.write_text(text)
+    elif a.check:
+        same = RESULT.is_file() and RESULT.read_text() == text
+        print("the committed result is the re-derivation" if same else "REFUSED: the committed result is not the "
+              "re-derivation")
+        return 0 if same else 1
     print(json.dumps({"loss": res["states"]["loss"], "whole": res["gradients"]["whole"]}, indent=1, default=str))
     return 0
 

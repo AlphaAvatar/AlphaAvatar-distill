@@ -38,6 +38,11 @@ DERS_LOGS = REPO / "logs/stages/stage-1/depth_end_residual_selection"
 #: (`depth_margin_selection.training_design` write-mix) from R's, with only the arm, the seed's decision and storage
 DMS_MIX_DESIGN = REPO / "configs/stages/stage-1/depth_margin_selection/training_design_mix.json"
 
+#: V3-MSE-R (maintainer 2026-12-11): R's untrained init executed on 36 logical layers (V2-D's rule over R's kept
+#: layers) with the per-token hidden-state term at weight 2.5, one seed; its training design is generated
+#: (`depth_recurrence.v3_mse_training` write-design) from R's training design and DMR1-R's recurrent keys
+V3_MSE_DESIGN = REPO / "configs/stages/stage-1/depth_recurrence/v3_mse_training_design.json"
+
 #: arm -> (variant, its design, its logs)
 ARMS = {"depth_merge": ("DMR1-M", DESIGN, LOGS),
         "depth_merge_split": ("DMR1-M", SPLIT_DESIGN, LOGS),
@@ -50,7 +55,8 @@ ARMS = {"depth_merge": ("DMR1-M", DESIGN, LOGS),
         "depth_margin_real": ("DMS", DMS_DESIGN, DMS_LOGS),
         "depth_margin_mix": ("DMS", DMS_MIX_DESIGN, DMS_LOGS),
         "depth_residual": ("DRS", DRS_DESIGN, DRS_LOGS),
-        "depth_end_residual": ("DERS", DERS_DESIGN, DERS_LOGS)}
+        "depth_end_residual": ("DERS", DERS_DESIGN, DERS_LOGS),
+        "depth_loop_real_mse": ("DMR1-R", V3_MSE_DESIGN, RECURRENCE_LOGS)}
 #: training designs registered for an arm BESIDE its own (``ARMS``): a later decision's session of that arm on the same
 #: chain under a design of its own (its seeds, its plan path, its storage); the arm's own design and committed plans
 #: stay exactly as they were. design path -> the arms it may bind. depth_margin_selection's second training seed of the

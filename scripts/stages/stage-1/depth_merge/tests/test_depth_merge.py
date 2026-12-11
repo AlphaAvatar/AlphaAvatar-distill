@@ -851,10 +851,13 @@ def test_the_launchers_kinds_grants_and_an_artifact_for_another_arm_is_refused(t
     assert L.STUDY.kinds == ("dmr1_merge_build", "dmr1_split_build", "dmr1_mix_select", "dmr1_merge_train",
                              "dmr1_split_train")
     assert L.STUDY.formal
-    #: V3-MSE's diagnostic kind (2026-12-11) is a measurement kind of its own; the study's top-level grant stays V2's
-    assert L6.STUDY.kinds == ("v3_mse_diag", "dmr1_loop_train")
+    #: V3-MSE's diagnostic kind (2026-12-11) is a measurement kind of its own, and V3-MSE-R's training kind (2026-12-11,
+    #: prepared, not granted) a training kind of its own grant; the study's top-level grant stays V2's
+    assert L6.STUDY.kinds == ("v3_mse_diag", "dmr1_loop_train", "v3_mse_train")
     assert str(L6.STUDY.grant).endswith("dmr1_dmr1_loop_train_grant.json")
-    assert L6.VARIANT.train_kinds == {"dmr1_loop_train": ("depth_loop_kept", "depth_loop_split")}
+    assert L6.VARIANT.train_kinds == {"dmr1_loop_train": ("depth_loop_kept", "depth_loop_split"),
+                                      "v3_mse_train": ("depth_loop_real_mse",)}
+    assert str(L6.VARIANT.grant_path("v3_mse_train")).endswith("dmr1_v3_mse_train_grant.json")
     assert {k: str(g) for k, g, _ in L.STUDY.kind_grants} == {
         k: f"logs/stages/stage-1/depth_merge/budget/approvals/dmr1_{k}_grant.json" for k in L.STUDY.kinds}
     cond = L.kind_conditions(L.BUILD_KIND)

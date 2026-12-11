@@ -10,6 +10,11 @@ pre-training gradient diagnostic -- R's untrained init on 36 logical layers, the
 of R's seed-20260726 stream, CE + KD's gradient against each candidate hidden-state term's (no optimizer step, nothing
 saved or uploaded); funded by its own grant (``dmr1_v3_mse_diag_grant.json``), it authorizes no training.
 
+``v3_mse_train`` (maintainer 2026-12-11; FROZEN and prepared at $0, NOT granted): V3-MSE-R's single-seed recovery,
+arm ``depth_loop_real_mse`` -- R's untrained init on 36 logical layers with the per-token hidden-state term at weight
+2.5 and the read-only gradient monitor -- on DMR1's training chain with its own engine validation and eval-set-1 in
+both modes (`v3_mse_training`); the closed v3_mse_diag grant funds nothing of it.
+
 One training kind, ``dmr1_loop_train``, on one L40S, funded by a grant of its own and NOT authorized yet: one session
 per arm, each training that arm's single unit (seed 20260726) from the training-pre initialization the design FIXES
 for it (V2-D: SOB1's depth init, 16 blocks; V2-M: v1-new's untrained init, 18 blocks), never from another arm's or a
@@ -33,6 +38,16 @@ from shared import study_engineering as SE  # noqa: E402
 from stages.depth_merge import session as S  # noqa: E402
 
 LOOP_KIND = "dmr1_loop_train"
+#: V3-MSE-R's formal single-seed recovery (maintainer 2026-12-11: frozen, prepared at $0, NOT granted): one arm on
+#: DMR1's training chain, its own grant when one is given (`v3_mse_training`)
+V3_TRAIN_KIND = "v3_mse_train"
+V3_ARM = "depth_loop_real_mse"
+V3_TRAIN_FILES = ("configs/stages/stage-1/depth_recurrence/v3_mse_training_design.json",
+                  "configs/stages/stage-1/depth_recurrence/execution_v3_mse.json",
+                  "configs/stages/stage-1/depth_recurrence/v3_mse_design.json",
+                  "configs/stages/stage-1/depth_recurrence/recurrent_config_real.json",
+                  "configs/stages/stage-1/depth_recurrence/base_config_real.json",
+                  "configs/stages/stage-1/depth_initialization_baseline.json")
 #: V3-MSE-R's pre-training gradient diagnostic (maintainer 2026-12-11): a measurement kind of its own, its own grant
 V3_KIND = "v3_mse_diag"
 V3_FILES = ("configs/stages/stage-1/depth_recurrence/v3_mse_design.json",
@@ -60,15 +75,17 @@ VARIANT = S.Variant(
     key="DMR1-R", plan_id="stage1.depth_recurrence", logs=Path("logs/stages/stage-1/depth_recurrence"),
     session_kind="dmr1_depth_recurrence",
     build_kinds={V3_KIND: "depth_loop_real_mse_diagnostic"},
-    kind_files={V3_KIND: V3_FILES},
-    scripts=tuple(f"scripts/stages/stage-1/depth_recurrence/{n}" for n in ("v3_mse.py", "v3_mse_driver.py")),
+    kind_files={V3_KIND: V3_FILES, V3_TRAIN_KIND: V3_TRAIN_FILES},
+    scripts=tuple(f"scripts/stages/stage-1/depth_recurrence/{n}" for n in ("v3_mse.py", "v3_mse_driver.py",
+                                                                           "v3_mse_training.py")),
     custom={V3_KIND: S.CustomKind(
         arm="depth_loop_real_mse_diagnostic", driver="scripts/stages/stage-1/depth_recurrence/v3_mse_driver.py",
         description="V3-MSE-R diagnostic: CE + KD's gradient against each candidate hidden-state term's at R's "
                     "untrained init on 36 logical layers (no optimizer step; nothing saved or uploaded)",
         teacher=_teacher(), conditions=v3_conditions, completion=v3_completion, relay_need_bytes=0,
         evidence_bound_gib=0.5, local_assets=(), disk_gb=100, takes_deadline=True)},
-    train_kinds={LOOP_KIND: ("depth_loop_kept", "depth_loop_split")}, primary_kind=LOOP_KIND,
+    train_kinds={LOOP_KIND: ("depth_loop_kept", "depth_loop_split"), V3_TRAIN_KIND: (V3_ARM,)},
+    primary_kind=LOOP_KIND,
     identity_files=("configs/stages/stage-1/depth_recurrence/design.json",
                     "configs/stages/stage-1/depth_recurrence/recurrent_config.json",
                     "configs/stages/stage-1/depth_recurrence/base_config.json",

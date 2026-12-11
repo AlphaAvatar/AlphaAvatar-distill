@@ -3003,6 +3003,32 @@ ROUNDS: tuple[tuple[str, str, dict[str, str]], ...] = (
             "left in .grad pre-clip, no optimizer step). Without `loss.hidden_state` and for the token error the "
             "step is the one before: tests/training (162 + 22), weight 0 bitwise equal to no key.",
      }),
+    ("6aef60c2e1c5336bbfa352fcbb48372f25432b5b",
+     "V3-MSE-R formal-training preparation (2026-12-11, $0): non-finite refusal and the read-only gradient monitor",
+     {
+        "src/aadistill/training/hidden_state.py":
+            "NEW `NonFiniteHiddenState(HiddenStateError)` for every numeric refusal; the per-token error now refuses a "
+            "non-finite target, a non-finite or zero row energy and an inverse energy that overflows (one stacked "
+            "device sync per layer, as the zero-energy check before), and `finish` refuses a non-finite loss for "
+            "EVERY error (before: the per-token branch skipped the target check and `finish` did not check it); "
+            "`layer_energy` refuses an infinite sum; NEW `HiddenSupervision(record_states=)` (default off: float64 "
+            "per-layer sums of `STATE_FIELDS` for the read-only monitor). The loss arithmetic is unchanged: "
+            "tests/training/test_hidden_state*.py; the refusals: tests/training/test_nonfinite_refusal.py (CPU; 9 of "
+            "its 11 counterexamples fail on 6aef60c2).",
+        "src/aadistill/training/train.py":
+            "NEW `NonFiniteTrainingError`, `json_number`, `gradient_geometry`, `validate_gradient_monitor`; "
+            "`_accumulate` checks each micro-batch's CE / KD / hidden sum / weighted total finite before its backward "
+            "(one device sync) and returns the monitor's per-layer state sums; `_step_body` splits `clip_grad_norm_` "
+            "into its own two calls (`get_total_norm`, then `clip_grads_with_norm_` with that norm: the same "
+            "functions, bit for bit) and refuses a non-finite norm before the clip (`_refuse`: evidence "
+            "`nonfinite/step_<n>.json`, gradients dropped, step, weights and optimizer state untouched); "
+            "`save_checkpoint` refuses a non-finite parameter or optimizer-state tensor (`state_problems`); NEW "
+            "read-only `gradient_monitor` (config key, in the hash): at listed steps after the update, the base and "
+            "the hidden-state gradients on fixed batches, the base staged in host memory, float64 Gram per tensor, the "
+            "RNG and counters handed back. Without the key the update is the one before: tests/training "
+            "(test_nonfinite_refusal.py: clip bit for bit; test_gradient_monitor.py: a run with the monitor trains "
+            "bit for bit as without it, CPU). Unvalidated on CUDA until the formal session's first steps.",
+     }),
 )
 
 

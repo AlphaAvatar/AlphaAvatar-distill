@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-11 (UTC). V3-MSE-R's pre-training gradient diagnostic COMPLETE (`v3_mse_diag_20261211_101527`; $0.4061 over two attempts; grant closed); V3-MSE is READY_FOR_REVIEW, its error and lambda NOT frozen, no training authorized. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
+**Updated:** 2026-12-11 (UTC). V3-MSE-R FROZEN by the maintainer (per-token normalized MSE, lambda 2.5, seed 20260726, 9,701 steps, read-only gradient monitor); its formal recovery PREPARED at $0 and READY_FOR_REVIEW (`docs/stages/stage-1/depth_recurrence/V3_MSE_R_TRAINING.md`): nothing granted, issued or run. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,8 +9,20 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE; V3-MSE READY_FOR_REVIEW (DIAGNOSTIC COMPLETE, NOTHING FROZEN, NO TRAINING AUTHORIZED). NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
-- **V3-MSE (maintainer 2026-12-11; DMR1 variant 3 revised).**
+**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE; V3-MSE-R FROZEN, ITS RECOVERY PREPARED AT $0, READY_FOR_REVIEW (NO TRAINING AUTHORIZED). NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+- **V3-MSE-R formal recovery (maintainer 2026-12-11, after reviewing 6aef60c2; budget $0).**
+  - Frozen: L_total = 0.25 CE + KD + 2.5 L_MSE (`relative_squared_error_v1`, all 36 logical layers, the KD rows); R's
+    untrained init; seed 20260726; 9,701 steps; monitor steps 100 / 1,212 / 3,636 / 6,060 / 8,484 / 9,701 (step 0
+    reused from the diagnostic).
+  - Prepared: arm `depth_loop_real_mse`, kind `v3_mse_train` (DMR1 chain); design `v3_mse_training_design.json`;
+    plan, REAL init record, preflight PASSED against R's unit (R control re-scored 120/570 and 97/570), proposal
+    `plans/proposal_v3_mse_train.json` (quote $36 / $38 / $1; expected $27.35; 15% training-time margin).
+  - Core fixes: per-token non-finite checks, non-finite refusal of the update and of checkpoints, read-only
+    `gradient_monitor`; the diagnostic result re-exported as strict JSON.
+  - Report: `docs/stages/stage-1/depth_recurrence/V3_MSE_R_TRAINING.md`. NOT authorized: the training, a canary,
+    eval-set-1, V2-R, V3-MSE-Mix, another normalization, a second seed, a dynamic lambda, a cap raise.
+  - Ledger 2026-12-11T20:14Z: committed $1,310.6868, $39.3132 under the $1,350 cap, balance $49.35; no pod or volume.
+- **V3-MSE diagnostic (maintainer 2026-12-11; DMR1 variant 3 revised).**
   - Design: R's untrained init on 36 logical layers, block 14 (teacher layer 25) run 9 times, plus a hidden-state MSE on
     every logical layer. Design and references: `docs/stages/stage-1/depth_recurrence/README.md` sections 6-7; report:
     `docs/stages/stage-1/depth_recurrence/V3_MSE.md`; result: `logs/stages/stage-1/depth_recurrence/results/v3_mse_diagnostic.json`.
@@ -19,9 +31,7 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
   - At the init, ||g_k|| / ||g_base|| at lambda = 1: raw 3.21, layer 0.076, token 0.090. The cosine with CE + KD is
     0.35-0.38, and layer x token is 0.987. The 9-call block is the least aligned (0.18). The step costs about +2%; the
     formal peak is about 40.1 GiB, and a single-seed recovery about $27.3-27.5.
-  - Recommendation for review: token-normalized MSE, lambda 2.5 (alternative: layer-normalized, 3.0). Nothing is
-    frozen.
-  - NOT authorized: formal V3-MSE-R training and eval-set-1, V3-MSE-Mix (intent only), V2-R, a second seed.
+  - Recommendation (token-normalized MSE, lambda 2.5) accepted and frozen by the maintainer (entry above).
 - v1.1-mix $0 corrections, 2026-12-11:
   - the isolation wording narrowed to what the audit covers (`results/isolation_scope_check.json`);
   - the margin diagnostic's closeout addendum;

@@ -1,0 +1,19 @@
+{
+ "schema": "aadistill.dmr1.execution/v1",
+ "rule": "execution-only options of V3-MSE-R (configs/stages/stage-1/depth_recurrence/v3_mse_training_design.json :: training.memory): the trainer process's environment, from its first step. plan.py carries the arm's entry into its training plan (execution, with this file's sha256), so a session's one-use authorization binds it; single_operator_budget.train_driver.train_unit sets it for the trainer process only and restores it after (the evaluation's engines keep their environment); trainer_env accepts only single_operator_budget.train_driver.TRAINER_ENV_KEYS. Never in the unit's config or its hash.",
+ "arms": {
+  "depth_loop_real_mse": {
+   "trainer_env": {
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+    "AADISTILL_OPTIMIZER_FOREACH": "0"
+   },
+   "deviation": "the execution settings V2-D trained the same structure under (16 blocks on 36 logical layers, the same recipe, one L40S), adopted before the first step: the CUDA caching allocator's expandable segments and AdamW's single-tensor implementation (foreach=False: the same update rule, hyperparameters and one parameter group). R trained with the defaults (16 layers, each once); these are execution settings, not a recipe change: the data, steps, sequence length, effective batch size, attention and loss are R's, and only the hidden-state term is added. No bitwise equality with the multi-tensor path is claimed on CUDA",
+   "evidence": {
+    "run": "dmr1_loop_train_20261129_142639",
+    "record": "logs/stages/stage-1/depth_recurrence/runs/dmr1_loop_train_20261129_142639/evidence/report.json (units.*.telemetry, units.*.memory)",
+    "measured": "one L40S (44.39 GiB): V2-D's 9,701 steps under these settings without an out-of-memory error, peak 39.49 GiB allocated, 41.94 GiB reserved, 8.17 s median per step",
+    "why_here": "V3-MSE-R carries V2-D's activations plus the hidden-state term's (the diagnostic measured about +0.6 GiB at the peak): the multi-tensor AdamW temporaries (about 6.0 GiB at 16 blocks) would not fit"
+   }
+  }
+ }
+}

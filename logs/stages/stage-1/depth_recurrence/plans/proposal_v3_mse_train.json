@@ -1,0 +1,146 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "DMR1-R",
+ "status": "proposed",
+ "kind": "v3_mse_train",
+ "recorded_utc": "2026-12-11",
+ "design_sha256": "1b2c069dff5bc63661d65be40b1c229f837341a0f33f2e43f03035d123fce327",
+ "scope": "V3-MSE-R's single-seed recovery (depth_loop_real_mse, seed 20260726, 9,701 steps, the frozen term at weight 2.5, the read-only gradient monitor) and eval-set-1 in both modes, in ONE session of its own engine validation; R's seed-20260726 unit reused as the control",
+ "ceiling_usd": 38.0,
+ "per_session_hard_cap_usd": 36.0,
+ "teardown_reserve_usd": 1.0,
+ "kinds": {
+  "v3_mse_train": {
+   "per_arm": {
+    "depth_loop_real_mse": {
+     "driver_minutes": 1768.9,
+     "expected_usd": 27.35,
+     "per_session_hard_cap_usd": 36.0,
+     "unit_deadline_hours": 26.39
+    }
+   }
+  }
+ },
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 1,
+ "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, any datacenter, 150 GB container disk, no network volume; an A100 only after a reported, measured L40S out-of-memory",
+ "usd_per_hour_all_in": 1.1105,
+ "project_cumulative_cap_usd": 1350.0,
+ "position_at_proposal": {
+  "fetched_utc": "2026-12-11T20:14:17+00:00",
+  "provider_billed_usd": 1310.6472,
+  "committed_usd": 1310.6868,
+  "project_cap_usd": 1350.0,
+  "project_remaining_usd": 39.3132,
+  "account_pods": [],
+  "account_volumes": [],
+  "balance_usd": 49.3522781025,
+  "spend_per_hour": 0.0,
+  "rule": "shared.project_position: mixed_governance.position + engineering-campaign subruns",
+  "unposted_sessions": 5,
+  "campaign_unposted": 0,
+  "campaign_teardown_confirmed_by": {
+   "subrun record": 25,
+   "reconciliation": 30
+  }
+ },
+ "terms": {
+  "step_seconds_expected": 8.481,
+  "step_rule": "V2-D's MEASURED training seconds per step (validations, state probe and save points included: 80931 s / 9,701) x the diagnostic's MEASURED token pass / base pass time (1.0166, the same pod and batches). A derivation from two measurements, NOT a measurement of V3's training: the formula gives V2-D's own time for the base pass by construction, so that equality validates nothing",
+  "monitor_node_seconds": {
+   "expected": 37.5,
+   "bound": 68.5,
+   "rule": "2 batches x (base pass + term pass), the diagnostic's measured pass times, + staging and the Gram"
+  },
+  "parts_minutes_expected": {
+   "setup_to_train_start": 5.82,
+   "training": 1371.2,
+   "gradient_monitor": 3.75,
+   "final_durable": 1.57,
+   "evaluation_thinking": 76.95,
+   "evaluation_non_thinking": 12.32,
+   "session_end": 0.13
+  },
+  "driver_minutes_expected": 1471.7,
+  "expected_usd": 27.35,
+  "rate_usd_per_hour_all_in": 1.1105,
+  "driver_minutes": 1768.9,
+  "launcher": {
+   "driver_minutes": 1768.9,
+   "setup_minutes": 25.0,
+   "contingency_fraction": 0.05,
+   "disk_gb": 150,
+   "price_per_hour": 1.11,
+   "expected_minutes": 1798.9,
+   "soft_stop_minutes": 1899.35,
+   "hard_terminate_minutes": 1909.35,
+   "all_in": {
+    "billable_minutes": 1910.595,
+    "price_per_hour": 1.11,
+    "container_disk_gb": 150,
+    "gpu_usd": 35.346,
+    "disk_usd": 0.6539,
+    "all_in_usd": 35.9999,
+    "highest_price_inside_cap": 1.11
+   },
+   "within_cap": true
+  },
+  "unit_deadline_hours": 26.39,
+  "deadline_rule": "the driver's minutes the cap admits, less the pre-training bound (1.5 x V2-D's setup-to-train start + 30 min) and the post-training bound (1.5 x V2-D's evaluation in both modes + 2 x its final copy + 10 min): training may not run into the time the evaluation needs",
+  "timeline_hours": {
+   "training_expected_with_monitor": 22.92,
+   "unit_deadline": 26.39,
+   "training_margin_fraction": 0.152,
+   "session_reserve_for_last_save_point_and_final": 4.45,
+   "rule": "the trainer stops at min(unit deadline, the billed window's end - now - the floor-rate copy of one save point and the final - the closeout reserve) (training_deadline_s); the last completed save point is made durable first; the watchdog deletes the pod at the hard terminate"
+  },
+  "risks": [
+   "a host whose training is more than 15% slower than V2-D's stops at the training deadline with a durable save point and no final: the session is INCOMPLETE and its resume needs money the $38 ceiling no longer holds after a full-length attempt",
+   "the evaluation's time is V2-D's measured 89 min; a model whose generations run longer takes longer (the bound allows 1.5x)",
+   "memory is estimated (40.1 GiB allocated, about 42.1-42.3 GiB reserved of 44.39), not measured with AdamW's state"
+  ]
+ },
+ "fits": {
+  "session_cap_within_ceiling": true,
+  "ceiling_plus_reserve_within_project_remaining": true,
+  "ceiling_plus_reserve_within_balance": true,
+  "expected_within_session_cap": true,
+  "launcher_bound_within_session_cap": true
+ },
+ "storage": {
+  "relay": {
+   "need": {
+    "rotation_peak_bytes": 41869144064,
+    "end_bytes": 8015407104,
+    "archive_bytes": 134217728,
+    "peak_bytes": 41869144064,
+    "margin_bytes": 1073741824,
+    "need_bytes": 42942885888,
+    "need_gib": 39.99,
+    "rule": "max(rotation peak, rotation end + closeout archive) + the registered margin"
+   },
+   "would_accept_live": {
+    "accepted": true,
+    "verdict": "4 object(s), 39.99 GiB: ACCEPTED (200) 4/4 granted an upload action",
+    "read_utc": "2026-12-11T20:14:22Z"
+   },
+   "rule": "every launch re-asks it (the gate the_relay_has_room); R's init stays on the relay"
+  },
+  "dev_box": {
+   "free_gib": 53.44,
+   "evidence_bound_gib": 1.5,
+   "keeps": "R's seed-20260726 final (8.0 GB, dev box) and the diagnostic's rows.npz stay"
+  },
+  "container_disk_gb": 150,
+  "container_disk_rule": "V2-D's 150 GB, measured sufficient for the same chain: the teacher (8.0 GB bf16), R's init (4.0 GB), the pack (0.33 GB), one local save point (20.9 GB, keep_last 1) and the next while it is written, the final (8.0 GB fp32) and its evaluation package, the environments and caches",
+  "protected": "R's untrained init and both R finals are never deleted or moved by this session"
+ },
+ "money_rules": {
+  "own_envelope": "its own grant; the envelope counts only this kind's runs; the CLOSED v3_mse_diag grant funds nothing here",
+  "cumulative": "every attempt of the kind inside the one ceiling: a resume restores the relay's last verified save point, so a later attempt's cap is what earlier ones leave",
+  "no_raise": "the project cap stays $1,350; no top-up"
+ },
+ "authorizes": "nothing: a proposal; the maintainer's grant decides"
+}
