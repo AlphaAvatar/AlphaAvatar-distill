@@ -1,0 +1,73 @@
+{
+ "schema": "aadistill.dms.isolation_scope_check/v1",
+ "computed_utc": "2026-12-11T09:31:49Z",
+ "question": "what the cited isolation evidence actually covers for the 558 calibration turns of the margin objective, against v1.1-mix's and R's recovery training input (A-MIX-6cat-sr = A1-6cat-sr + A2-6cat-sr)",
+ "inputs": {
+  "calibration_items": {
+   "path": "artifacts/stages/stage-2/teacher_modes/calibration_v3/calib.hybrid_d4_base.v2.items.jsonl",
+   "sha256": "c335032d9bf497724489d646713810492512c50da545e57817734f9e59893a7e",
+   "turns": 558,
+   "source_tasks": 461
+  },
+  "cited_audit": {
+   "path": "logs/stages/stage-2/teacher_modes/audit/full_search_isolation.json",
+   "sha256": "a137d4c26a1ffbab92d42978e4236119eba7dc6cc15bc5dc30df5f85fb74df84",
+   "written_utc": "2026-11-01T12:37:10Z"
+  },
+  "audited_calibration_task_files": {
+   "data/stages/stage-2/teacher_modes/tasks/calibration_v2.jsonl": "da246f6732016451fb22b62db373c67b9103c12572b991512dcec9e869277387",
+   "data/stages/stage-2/teacher_modes/tasks/calibration_code_v1.jsonl": "0e8a5fffbee5ad5d6dc3e0b64c07be408c0b22dd49785a0b19807f4eb35b0b73"
+  }
+ },
+ "audit_scope": {
+  "calibration_sets_named": [
+   "hybrid_calibration_v1",
+   "calibration_v2 (data/stages/stage-2/teacher_modes/tasks/calibration_v2.jsonl, 801 tasks)",
+   "calibration_code (14 tasks)"
+  ],
+  "training_pools_named": [
+   "a1a2_pools_t0",
+   "a1a2_order_v1",
+   "a1a2_order_v2",
+   "diagnostic_v1",
+   "c1_d4_augmented"
+  ],
+  "calibration_vs_training": "exact matches only (prompt keys, task ids, content); no 13-gram near-copy check",
+  "ngram_13_checks": "state evaluation vs calibration and state evaluation vs training only",
+  "not_named": [
+   "calibration_v3 (calib.hybrid_d4_base@v2, the 558 turns) by path or sha256",
+   "A1-6cat-sr / A2-6cat-sr (the recovery input) by path or sha256",
+   "any derived response (pairs_v6 / generated_v6)"
+  ]
+ },
+ "coverage_of_the_558_turns": {
+  "hybrid_teacher_native|calibration_code": 10,
+  "hybrid_teacher_native|not_in_an_audited_set": 489,
+  "tool_calling|not_in_an_audited_set": 59
+ },
+ "check_done_2026_12_11": {
+  "what": "exact task-id overlap between the 461 source tasks of the 558 turns and the units of A1-6cat-sr's and A2-6cat-sr's training and validation documents (manifest column 'unit')",
+  "result": {
+   "A1-6cat-sr": {
+    "manifest": "artifacts/stages/stage-2/teacher_modes/packs_6cat/A1-6cat-sr/data_manifest.json",
+    "manifest_sha256": "8595c24841612c088ff400725f68d3ae1f8cc4c9b25f7d12976d4f67f6686209",
+    "documents": 6363,
+    "units": 5721,
+    "exact_task_id_overlap": 0
+   },
+   "A2-6cat-sr": {
+    "manifest": "artifacts/stages/stage-2/teacher_modes/packs_6cat/A2-6cat-sr/data_manifest.json",
+    "manifest_sha256": "d6f1fd7ec320945a134609e5cb35d312f404b4f38ee5d61ebcfe303d7bad3787",
+    "documents": 50416,
+    "units": 44949,
+    "exact_task_id_overlap": 0
+   }
+  },
+  "limits": [
+   "task ids follow each source's own naming (e.g. calibration 'hotpot-000613' vs hashed training ids): id disjointness does not exclude the same question under another id",
+   "no content-, response- or near-duplicate comparison between the 558 turns (or the derived responses) and the training documents was run"
+  ]
+ },
+ "conclusion": "no evidence of leakage was found; the records do not prove the absence of duplicates or near-duplicates between the 558 turns, their derived responses and the recovery training input",
+ "authorizes": "nothing"
+}

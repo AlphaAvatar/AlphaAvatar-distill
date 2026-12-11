@@ -295,13 +295,42 @@ def test_the_design_re_derives_from_its_records():
     assert {m["key"]: m["source"]["files_sha256"]["model.safetensors"][:8] for m in d["models"]} == want
 
 
-def test_the_teardown_gate_reads_the_report_this_driver_writes():
-    """Attempt 1 (dms_margin_diag_20261210_182726): the gate held the pod because ``store/out/report.json`` -- the
-    file `products_secured` requires -- was not written (the report was only at ``margin_diag/report.json``)."""
-    import inspect
-    from stages.reasoning_inheritance import launch as RIL
-    assert '(st / "out" / "report.json").is_file()' in inspect.getsource(RIL.products_secured)
-    assert 'Path(out) / "report.json"' in inspect.getsource(DD.write_report)
+def test_the_real_driver_output_passes_the_teardown_gate(tmp_path, monkeypatch, materialized):
+    """Attempt 1 (dms_margin_diag_20261210_182726): the gate held the pod because ``store/out/report.json`` -- a file
+    `products_secured` requires -- was not written. Here the driver runs (its GPU reads stubbed) into the paths the
+    session gives it on the pod, and the runner's real gate is called on that output: it must pass on a COMPLETE run
+    and refuse once the session-level report is gone (the mutation of attempt 1)."""
+    from stages.depth_margin_selection import launch as L
+    from stages.depth_merge.tests.gate_harness import LocalPod, pod_path, teardown_gate
+    from shared import study_engineering as SE
+    items, _specs2, _coef, w, _summary = materialized
+
+    def fake_fetch(m, work, timeout_s):
+        return {"dir": Path(work) / m["key"], "seconds": 1.0, "bytes": 1.0, "files": {}}
+
+    def fake_measure(m, adapter, specs, coef, its, ww, dd, device, sel, ctx, cons):
+        ref = m.get("reference_reading") or {"P": -0.8, "Q": -0.9}
+        rec = _record(m, ww, ref["P"], ref["Q"], len(its))
+        for x, it in zip(rec["items"], its):
+            x["item_id"] = it["item_id"]
+        return rec
+    monkeypatch.setattr(DD, "fetch", fake_fetch)
+    monkeypatch.setattr(DD, "measure", fake_measure)
+    launch, run_id = L.launch_spec(L.DIAG, minutes=30), "dms_margin_diag_test"
+    pod = LocalPod(tmp_path / "pod")
+    out = pod_path(pod, SE.evidence_dir(launch, run_id))
+    status = pod_path(pod, launch.status())
+    #: the driver's entry point, with the arguments the session gives it (`depth_merge.session.command`)
+    rc = DD.main(["--run-id", run_id, "--out", str(out), "--work", str(tmp_path / "w"), "--status", str(status),
+                  "--device", "cpu"])
+    assert rc == 0 and "MARKER:ALL_DONE" in status.read_text()
+    ok, why, ctx = teardown_gate(monkeypatch, launch, run_id, pod, tmp_path / "scr")
+    assert ok, why
+    assert MD.completion_problems(tmp_path / "scr" / "store" / "out") == {}
+    #: the mutation: without the session-level report the gate refuses, whatever else is secured
+    (out / "report.json").unlink()
+    ok2, why2, _ = teardown_gate(monkeypatch, launch, run_id, pod, tmp_path / "scr2")
+    assert not ok2 and "not all finished work is secured" in why2
 
 
 def test_the_session_passes_the_deadline_only_to_a_kind_that_takes_it():

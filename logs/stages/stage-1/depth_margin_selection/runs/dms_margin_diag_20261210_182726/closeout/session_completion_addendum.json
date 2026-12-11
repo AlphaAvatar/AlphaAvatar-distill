@@ -1,0 +1,75 @@
+{
+ "schema": "aadistill.dmr1.session_completion_addendum/v1",
+ "run_id": "dms_margin_diag_20261210_182726",
+ "written_utc": "2026-12-11T09:32:26Z",
+ "why": "closeout/session_completion.json (kept unchanged) records report = <scr>/store/out/report.json, the path the runner's teardown gate reads; this run's driver (margin_diag_driver before write_report, 2026-12-10) never wrote that file, so the recorded path does not exist. This addendum records where the report actually is, its hash, and what the COMPLETE status rests on.",
+ "recorded_report_path": {
+  "path": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/dms_margin_diag_20261210_182726/store/out/report.json",
+  "exists_on_dev_box": false
+ },
+ "actual_report": {
+  "path": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/dms_margin_diag_20261210_182726/store/out/margin_diag/report.json",
+  "sha256": "a4018b404aac3c4f36c1f9803b9a89df45c405d1e07f1a07b3aa4042663ae60c",
+  "evidence_copy": "logs/stages/stage-1/depth_margin_selection/runs/dms_margin_diag_20261210_182726/evidence/margin_diag/report.json",
+  "evidence_copy_sha256": "a4018b404aac3c4f36c1f9803b9a89df45c405d1e07f1a07b3aa4042663ae60c",
+  "status": "COMPLETE"
+ },
+ "driver_status": {
+  "path": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/dms_margin_diag_20261210_182726/store/driver.status",
+  "sha256": "6a83e0ccc1ce2080dcb0bb76d5b5eb36be413ef670bcb1b37ee457c664b29ea6",
+  "all_done_marker": true,
+  "evidence_copy_sha256": "6a83e0ccc1ce2080dcb0bb76d5b5eb36be413ef670bcb1b37ee457c664b29ea6"
+ },
+ "secured_files": {
+  "out/margin_diag/materialization.json": {
+   "sha256": "28161702ba8eec7788c85e89a3e00d8946b8095d00f8a0bee14df0c6ceeddcd9",
+   "bytes": 711,
+   "evidence_copy": "logs/stages/stage-1/depth_margin_selection/runs/dms_margin_diag_20261210_182726/evidence/margin_diag/materialization.json",
+   "evidence_copy_equal": true
+  },
+  "out/margin_diag/records/R_init.json": {
+   "sha256": "fd875b1b29ae6b42c9ab5863a9b4f9b53930899b36506191b4012e1e779f0233",
+   "bytes": 195623,
+   "evidence_copy": "logs/stages/stage-1/depth_margin_selection/runs/dms_margin_diag_20261210_182726/evidence/margin_diag/records/R_init.json",
+   "evidence_copy_equal": true
+  },
+  "out/margin_diag/records/R_s20260726.json": {
+   "sha256": "6f1b568f32241ec56d9f7d7dc8cc4d205757155257d145e081147fe8c785eff1",
+   "bytes": 199625,
+   "evidence_copy": "logs/stages/stage-1/depth_margin_selection/runs/dms_margin_diag_20261210_182726/evidence/margin_diag/records/R_s20260726.json",
+   "evidence_copy_equal": true
+  },
+  "out/margin_diag/records/R_s20260801.json": {
+   "sha256": "e591d97916e0aeab843b18d8fcd17d831c1ee6b94fd4633f7f715105d2f0d671",
+   "bytes": 199751,
+   "evidence_copy": "logs/stages/stage-1/depth_margin_selection/runs/dms_margin_diag_20261210_182726/evidence/margin_diag/records/R_s20260801.json",
+   "evidence_copy_equal": true
+  },
+  "out/margin_diag/records/mix_init.json": {
+   "sha256": "e78d9065c581dd867a59d96f223389c71f9c7d6b70b31b31c27f4b05ee5e16c0",
+   "bytes": 195635,
+   "evidence_copy": "logs/stages/stage-1/depth_margin_selection/runs/dms_margin_diag_20261210_182726/evidence/margin_diag/records/mix_init.json",
+   "evidence_copy_equal": true
+  },
+  "out/margin_diag/records/mix_s20260726.json": {
+   "sha256": "a9cf6c07da37ecba5231e157e7b9ce056f7a2eb8f81383e97235431558ad81da",
+   "bytes": 199654,
+   "evidence_copy": "logs/stages/stage-1/depth_margin_selection/runs/dms_margin_diag_20261210_182726/evidence/margin_diag/records/mix_s20260726.json",
+   "evidence_copy_equal": true
+  },
+  "out/margin_diag/report.json": {
+   "sha256": "a4018b404aac3c4f36c1f9803b9a89df45c405d1e07f1a07b3aa4042663ae60c",
+   "bytes": 994,
+   "evidence_copy": "logs/stages/stage-1/depth_margin_selection/runs/dms_margin_diag_20261210_182726/evidence/margin_diag/report.json",
+   "evidence_copy_equal": true
+  }
+ },
+ "completion_basis": {
+  "rule": "the kind's own completion check, launch.diag_completion -> margin_diag.completion_problems(store/out): every model record valid (two bit-equal readings, the inits within the reproduction bound, each loaded tensor its file's) and the report COMPLETE; plus MARKER:ALL_DONE in driver.status and every pulled file's sha256 equal to the pod's final listing (closeout/outcome.json :: manual_teardown.evidence_checked_before_delete)",
+  "completion_problems_recomputed": {},
+  "recomputed_utc": "2026-12-11T09:32:26Z"
+ },
+ "teardown_gate_at_the_time": "held the pod (products_secured false: no store/out/report.json); the pod was deleted by hand after the checks above (closeout/outcome.json :: manual_teardown)",
+ "repair": "margin_diag_driver.write_report also writes store/out/report.json; test_margin_diag.test_the_real_driver_output_passes_the_teardown_gate runs the real driver and calls reasoning_inheritance.launch.products_secured on its output",
+ "authorizes": "nothing"
+}

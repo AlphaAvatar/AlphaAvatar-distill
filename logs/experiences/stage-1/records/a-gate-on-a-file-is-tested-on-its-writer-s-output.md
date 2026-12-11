@@ -47,3 +47,4 @@ fails it.
   runner's -- the teardown gate (`products_secured`: `MARKER:ALL_DONE` and `store/out/report.json`) and the artifact
   manifest's patterns.
 - For each, a test produces the file through the real writer and checks it where that reader looks.
+- Call the reader itself, not a string of its source: `depth_merge/tests/gate_harness.py` runs the runner's real `products_secured` on a local directory standing for the pod (only the pod shell and the copy are replaced), after the driver's own `main` wrote into the paths the session gives it (`test_margin_diag.test_the_real_driver_output_passes_the_teardown_gate`, 2026-12-11, replacing a test that only searched the gate's source). A new custom driver's tests use the same harness.
