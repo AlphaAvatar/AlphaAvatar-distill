@@ -34,6 +34,14 @@ from aadistill.initialization.adapters.recurrent_depth import ARCHITECTURE
 __all__ = ["ARCHITECTURE", "register", "attention_prefix", "vllm_parameter_name"]
 
 
+def checkpoint_parameter_name(hf_name: str) -> str:
+    """An HF weight name as the causal-LM class names it. A checkpoint saved from the inner model (``RecurrentDepthModel``
+    or a stock decoder: ``embed_tokens.*``, ``layers.*``, ``norm.*``) carries no ``model.`` prefix; Hugging Face loads
+    it into the causal-LM class through ``base_model_prefix``, and this does the same for vLLM. Names that already carry
+    the prefix, and the output head's, are unchanged."""
+    return hf_name if hf_name.startswith(("model.", "lm_head.")) else f"model.{hf_name}"
+
+
 def attention_prefix(model_prefix: str, layer: int) -> str:
     """The prefix of logical layer ``layer``'s ``Attention``: one integer in the name, the logical layer's."""
     return f"{model_prefix}.attn_layers.{int(layer)}"
@@ -198,7 +206,8 @@ if _HAVE_VLLM:
             return self.logits_processor(self.lm_head, hidden_states)
 
         def load_weights(self, weights: Iterable[tuple[str, torch.Tensor]]) -> set[str]:
-            """HF names through `vllm_parameter_name`; every parameter must be loaded."""
+            """HF names (an inner-model checkpoint's too, `checkpoint_parameter_name`) through `vllm_parameter_name`;
+            every parameter must be loaded."""
             params = dict(self.named_parameters())
             loaded: set[str] = set()
             for hf_name, tensor in weights:
@@ -206,7 +215,7 @@ if _HAVE_VLLM:
                     continue
                 if hf_name.startswith("lm_head.") and self.config.tie_word_embeddings:
                     continue
-                name, shard = vllm_parameter_name(hf_name)
+                name, shard = vllm_parameter_name(checkpoint_parameter_name(hf_name))
                 if name not in params:
                     raise KeyError(f"checkpoint weight {hf_name} has no vLLM parameter ({name})")
                 param = params[name]

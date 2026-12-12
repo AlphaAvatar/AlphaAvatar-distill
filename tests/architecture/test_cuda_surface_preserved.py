@@ -3027,7 +3027,24 @@ ROUNDS: tuple[tuple[str, str, dict[str, str]], ...] = (
             "the hidden-state gradients on fixed batches, the base staged in host memory, float64 Gram per tensor, the "
             "RNG and counters handed back. Without the key the update is the one before: tests/training "
             "(test_nonfinite_refusal.py: clip bit for bit; test_gradient_monitor.py: a run with the monitor trains "
-            "bit for bit as without it, CPU). Unvalidated on CUDA until the formal session's first steps.",
+            "bit for bit as without it, CPU). Unvalidated on CUDA until the formal session's first steps. "
+            "2026-12-12 (the maintainer's review of 6792129f): the finiteness checks read detached scalars only (a "
+            "dict of the terms kept a weight-0 branch's graph into the next micro-batch's forward), the monitor's "
+            "passes build only the terms they weigh (`_accumulate(build_unweighted=False)`), the step's learning rate "
+            "reaches `param_groups` after every check, refusal evidence is written by an atomic rename "
+            "(tests/training/test_micro_batch_graph_lifetime.py; a monitored CPU run bit for bit as before).",
+     }),
+    ("cd5a0f55fc78997a87b97bb2cf79a31ff263b8e4",
+     "V3-MSE-R formal attempt 1's engine check (2026-12-12): the vLLM plugin loads an inner-model checkpoint",
+     {
+        "src/aadistill/initialization/adapters/recurrent_depth_vllm.py":
+            "NEW `checkpoint_parameter_name`: a weight name of a checkpoint saved from the inner model (`embed_tokens.*`, "
+            "`layers.*`, `norm.*`, no `model.` prefix -- R's untrained init) is read as the causal-LM class names it, "
+            "as Hugging Face does through `base_model_prefix`; `load_weights` maps every name through it before "
+            "`vllm_parameter_name`. Prefixed names and the head's are unchanged, so every checkpoint that loaded before "
+            "loads the same tensors into the same parameters (tests/models/test_recurrent_depth.py: the inner model's "
+            "names map one to one onto the class's). Formal attempt v3_mse_train_20261212_115644 stopped at its "
+            "engine check on these names ('checkpoint weight embed_tokens.weight has no vLLM parameter', $0.153).",
      }),
 )
 

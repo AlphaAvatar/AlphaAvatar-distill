@@ -840,6 +840,41 @@ def test_the_control_is_the_recurrent_model_unrolled_and_computes_the_same_logit
         len(SCHED) / (max(SCHED) + 1) * len([n for n, _ in m.named_parameters() if n.startswith("model.layers.")])
 
 
+def test_the_control_is_built_from_an_inner_model_file_as_from_a_causal_lm_file(tmp_path):
+    """R's untrained init (the V3-MSE-R arm's) is an inner-model file: ``embed_tokens.*``, ``layers.*``, ``norm.*``,
+    no ``model.`` prefix. The control unrolls it exactly as it unrolls a causal-LM file -- every logical layer its
+    block's copy, written in the causal-LM names a stock Qwen3 loads -- and gives the recurrent model's logits (formal
+    attempt 1 of 2026-12-12 stopped at the engine check on these names)."""
+    import sys
+    sys.path.insert(0, str(REPO / "tests/models"))
+    from test_recurrent_depth import SCHED, ids, recurrent
+    from safetensors.torch import save_file
+    from transformers import Qwen3ForCausalLM
+    from stages.depth_recurrence import engine_check as EC
+    m = recurrent(sched=SCHED, dtype=torch.float32)
+    full, inner = tmp_path / "full", tmp_path / "inner"
+    m.save_pretrained(full)
+    inner.mkdir()
+    save_file({k: v.detach().clone().contiguous() for k, v in m.model.state_dict().items()},
+              str(inner / "model.safetensors"), metadata={"format": "pt"})
+    (inner / "config.json").write_text((full / "config.json").read_text())
+    plan = {"units": [{"initialization": {"recurrent_config": {"text": (full / "config.json").read_text()},
+                                          "execution": {"layer_to_block": SCHED}}}]}
+    from safetensors import safe_open
+    got = {}
+    for name, src in (("full", full), ("inner", inner)):
+        d = EC.unrolled_dir(src, tmp_path / f"work_{name}", plan)
+        with safe_open(str(d / "model.safetensors"), framework="pt") as f:
+            got[name] = {k: f.get_tensor(k) for k in f.keys()}
+        u = Qwen3ForCausalLM.from_pretrained(d, dtype=torch.float32).eval()
+        x = ids(t=9)
+        with torch.no_grad():
+            assert torch.allclose(m(x, use_cache=False).logits, u(x, use_cache=False).logits, atol=1e-5, rtol=1e-5)
+    assert set(got["inner"]) == set(got["full"]) and all(k.startswith("model.") for k in got["inner"])
+    assert all(torch.equal(got["inner"][k], got["full"][k]) for k in got["full"])
+    assert len({k.split(".")[2] for k in got["inner"] if k.startswith("model.layers.")}) == len(SCHED)
+
+
 def test_the_engine_check_loads_at_the_formal_evaluations_context_and_refuses_another():
     """The maintainer's 2026-11-29 fix: the vLLM probes load at the plan's formal evaluation context (8,192 through the
     runners' resolve_context), not a fixed 1,024; the plan states it, the record binds it, and an engine that ran at

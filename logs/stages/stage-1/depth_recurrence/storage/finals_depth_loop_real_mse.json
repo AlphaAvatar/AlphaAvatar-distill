@@ -1,0 +1,14 @@
+{
+ "schema": "aadistill.stage1.single_operator_budget.local/v1",
+ "store": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence",
+ "products": {},
+ "status": "INCOMPLETE",
+ "missing": {
+  "depth_loop_real_mse-s20260726/final": "no verified final record with its files in the secured evidence"
+ },
+ "expected_products": [
+  "depth_loop_real_mse-s20260726/final"
+ ],
+ "last_run": "v3_mse_train_closeout_test",
+ "checked_utc": "2026-12-12T12:22:01Z"
+}

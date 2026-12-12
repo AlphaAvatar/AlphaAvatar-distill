@@ -554,7 +554,9 @@ def rows_problems(root: Path = REPO) -> list[str]:
 
 
 def closed_grant_problems(root: Path = REPO) -> list[str]:
-    """The diagnostic's grant is CLOSED and funds no other kind: the training kind has no grant of its own yet."""
+    """The diagnostic's grant is CLOSED and funds no other kind. The training kind is funded only by its OWN grant: none
+    before the maintainer's decision; since 2026-12-12 the maintainer's, for this arm alone, with the quoted envelope
+    ($38 per session, $38 over all attempts, the $1 reserve, the project cap unchanged) and its attempt rule."""
     from shared import study_engineering as SE
     from stages.depth_recurrence import launch as L
     bad = []
@@ -562,10 +564,17 @@ def closed_grant_problems(root: Path = REPO) -> list[str]:
     if not diag or diag.get("status") != "CLOSED":
         bad.append("the v3_mse_diag grant is not closed")
     try:
-        L.S.kind_grant(L.VARIANT, KIND, arm=ARM)
-        bad.append(f"a {KIND} grant exists: this round grants nothing")
+        g = L.S.kind_grant(L.VARIANT, KIND, arm=ARM)
     except SE.AuthorizationError:
-        pass
+        return bad
+    if str(g.get("_source")) != str(L.VARIANT.grant_path(KIND)):
+        bad.append(f"{KIND} is funded by {g.get('_source')}, not its own grant")
+    want = {"status": "granted", "arms_granted": [ARM], "ceiling_usd": TARGET["ceiling_usd"],
+            "per_session_hard_cap_usd": TARGET["per_session_hard_cap_usd"],
+            "teardown_reserve_usd": TARGET["teardown_reserve_usd"], "project_cumulative_cap_usd": 1350.0}
+    bad += [f"the {KIND} grant's {k} is {g.get(k)!r}, not {v!r}" for k, v in want.items() if g.get(k) != v]
+    if not (((g.get("kinds") or {}).get(KIND) or {}).get("per_arm") or {}).get(ARM, {}).get("attempt_rule"):
+        bad.append(f"the {KIND} grant carries no attempt rule for {ARM}")
     return bad
 
 

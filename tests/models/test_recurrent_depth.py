@@ -255,3 +255,20 @@ def test_the_vllm_weight_names_map_the_hf_blocks_and_attention_prefixes_have_one
     for p in range(36):
         name = RV.attention_prefix("model", p)
         assert [int(x) for x in name.split(".") if x.isdigit()] == [p]
+
+
+def test_an_inner_model_checkpoint_maps_to_the_causal_lm_names():
+    """A checkpoint saved from the inner model (R's untrained init: ``embed_tokens.*``, ``layers.*``, ``norm.*``, no
+    ``model.`` prefix, tied embeddings) maps, name for name, onto the causal-LM class's parameters -- as Hugging Face
+    loads it through ``base_model_prefix`` -- so the vLLM plugin loads it (the formal V3-MSE-R attempt 1's engine check
+    refused it: 'checkpoint weight embed_tokens.weight has no vLLM parameter', 2026-12-12)."""
+    from aadistill.initialization.adapters import recurrent_depth_vllm as RV
+    m = recurrent()
+    full = {k for k in m.state_dict() if not k.startswith("lm_head.")}
+    inner = set(m.model.state_dict())
+    assert inner and not any(k.startswith("model.") for k in inner)
+    assert {RV.checkpoint_parameter_name(k) for k in inner} == full
+    assert {RV.vllm_parameter_name(RV.checkpoint_parameter_name(k)) for k in inner} == \
+        {RV.vllm_parameter_name(k) for k in full}
+    for k in ("model.layers.3.mlp.up_proj.weight", "lm_head.weight"):
+        assert RV.checkpoint_parameter_name(k) == k                      #: already the class's names: unchanged

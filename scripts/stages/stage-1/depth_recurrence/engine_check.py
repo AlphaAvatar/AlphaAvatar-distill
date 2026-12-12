@@ -322,17 +322,21 @@ def unrolled_dir(student: Path, work: Path, plan: dict) -> Path:
     sched = [int(b) for b in plan["units"][0]["initialization"]["execution"]["layer_to_block"]]
     d = Path(work) / "control"
     d.mkdir(parents=True, exist_ok=True)
+    from aadistill.initialization.adapters.recurrent_depth_vllm import checkpoint_parameter_name
     src = Path(student) / "model.safetensors"
     out, pre = {}, "model.layers."
     with safe_open(str(src), framework="pt") as f:
-        for name in f.keys():
+        for raw in f.keys():
+            #: an inner-model file (R's init: ``embed_tokens.*``, ``layers.*``, ``norm.*``) is read as the causal-LM
+            #: class names it, and the control is written in those names
+            name = checkpoint_parameter_name(raw)
             if not name.startswith(pre):
-                out[name] = f.get_tensor(name)
+                out[name] = f.get_tensor(raw)
                 continue
             b, rest = name[len(pre):].split(".", 1)
             for p_, bb in enumerate(sched):
                 if bb == int(b):
-                    out[f"{pre}{p_}.{rest}"] = f.get_tensor(name).clone()
+                    out[f"{pre}{p_}.{rest}"] = f.get_tensor(raw).clone()
     save_file(out, str(d / "model.safetensors"), metadata={"format": "pt"})
     (d / "config.json").write_text(unrolled_config_text(plan))
     return d
