@@ -1,10 +1,10 @@
 {
  "schema": "aadistill.stage1.depth_recurrence.v3_mse_training_bundle_check/v1",
- "commit": "4717fa033c1b3a9ddae945a00a942583b2374d34",
- "clone_head": "4717fa033c1b3a9ddae945a00a942583b2374d34",
- "checked_utc": "2026-12-12T11:54:48Z",
+ "commit": "09e06b0d9c05589629eb70be9b24f0a07e6b76dd",
+ "clone_head": "09e06b0d9c05589629eb70be9b24f0a07e6b76dd",
+ "checked_utc": "2026-12-12T12:22:54Z",
  "how": "git bundle of the commit (as the launcher stages it; local, not uploaded) cloned into a clean directory: tracked files only, no artifacts/, no untracked file; every probe ran with the clone's src and scripts first on the path",
- "bundle_sha256": "c5c46392f7c15ef56410ee3b6d6fa57df081a0bc0f77688818742b4e1e7667ef",
+ "bundle_sha256": "ae3230070188cfd777eb2ac10ebcb618772c15ada704ae7ce4e120de11860327",
  "conditions_equal_dev_box": true,
  "identity_hash_equal_dev_box": true,
  "identity_hash": "e823f6bfab7b9f6e31c6a23f4b48aaa1d9ed118500c97b1b5b17916ba6f278a2",
@@ -28,7 +28,7 @@
   "init_record_sha256": "0df4df20db830b7c008cf3be7c06522d46977a3cd96cef1c4278a2b3c49747f5"
  },
  "harness_digest_equal_dev_box": true,
- "harness_digest": "f41954159bc9d02fd08420701c209171cf2e707e81a4ff82cd707e13721a209d",
+ "harness_digest": "471b3ed0fb3ddab36ab9c83bafe0bc9f2c3a05c17eed728e005dd1114c786e84",
  "harness_files": 224,
  "attempt_budget_in_harness": true,
  "plan_derives_in_clone": true,
@@ -50,7 +50,7 @@
  "train_driver_help_rc": 0,
  "experiment_tests_in_clone": {
   "rc": 0,
-  "tail": "14: eval-set-1's withheld unit has no verified local copy here\nSKIPPED [1] scripts/stages/stage-1/depth_recurrence/tests/test_v3_mse_attempt_budget.py:347: eval-set-1's withheld unit has no verified local copy here\nSKIPPED [1] scripts/stages/stage-1/depth_recurrence/tests/test_v3_mse_attempt_budget.py:378: eval-set-1's withheld unit has no verified local copy here\nSKIPPED [1] scripts/stages/stage-1/depth_recurrence/tests/test_v3_mse_attempt_budget.py:393: eval-set-1's withheld unit has no verified local copy here\nSKIPPED [1] scripts/stages/stage-1/depth_recurrence/tests/test_v3_mse_attempt_budget.py:405: eval-set-1's withheld unit has no verified local copy here\n29 passed, 7 skipped in 8.81s"
+  "tail": "14: eval-set-1's withheld unit has no verified local copy here\nSKIPPED [1] scripts/stages/stage-1/depth_recurrence/tests/test_v3_mse_attempt_budget.py:347: eval-set-1's withheld unit has no verified local copy here\nSKIPPED [1] scripts/stages/stage-1/depth_recurrence/tests/test_v3_mse_attempt_budget.py:378: eval-set-1's withheld unit has no verified local copy here\nSKIPPED [1] scripts/stages/stage-1/depth_recurrence/tests/test_v3_mse_attempt_budget.py:393: eval-set-1's withheld unit has no verified local copy here\nSKIPPED [1] scripts/stages/stage-1/depth_recurrence/tests/test_v3_mse_attempt_budget.py:405: eval-set-1's withheld unit has no verified local copy here\n29 passed, 7 skipped in 3.35s"
  },
  "note": "the pod also receives its relay inputs (the A-MIX pack) and local assets (battery_v2) at setup; the kind's conditions read neither",
  "status": "PASSED",
@@ -96,6 +96,18 @@
    "experiment_tests_in_clone": {
     "rc": 0,
     "tail": "35: eval-set-1's withheld unit has no verified local copy here\nSKIPPED [1] scripts/stages/stage-1/depth_recurrence/tests/test_v3_mse_attempt_budget.py:267: eval-set-1's withheld unit has no verified local copy here\nSKIPPED [1] scripts/stages/stage-1/depth_recurrence/tests/test_v3_mse_attempt_budget.py:298: eval-set-1's withheld unit has no verified local copy here\nSKIPPED [1] scripts/stages/stage-1/depth_recurrence/tests/test_v3_mse_attempt_budget.py:313: eval-set-1's withheld unit has no verified local copy here\nSKIPPED [1] scripts/stages/stage-1/depth_recurrence/tests/test_v3_mse_attempt_budget.py:325: eval-set-1's withheld unit has no verified local copy here\n27 passed, 6 skipped in 8.28s"
+   }
+  },
+  {
+   "commit": "4717fa033c1b3a9ddae945a00a942583b2374d34",
+   "checked_utc": "2026-12-12T11:54:48Z",
+   "status": "PASSED",
+   "conditions_equal_dev_box": true,
+   "identity_hash_equal_dev_box": true,
+   "plan_derives_in_clone": true,
+   "experiment_tests_in_clone": {
+    "rc": 0,
+    "tail": "14: eval-set-1's withheld unit has no verified local copy here\nSKIPPED [1] scripts/stages/stage-1/depth_recurrence/tests/test_v3_mse_attempt_budget.py:347: eval-set-1's withheld unit has no verified local copy here\nSKIPPED [1] scripts/stages/stage-1/depth_recurrence/tests/test_v3_mse_attempt_budget.py:378: eval-set-1's withheld unit has no verified local copy here\nSKIPPED [1] scripts/stages/stage-1/depth_recurrence/tests/test_v3_mse_attempt_budget.py:393: eval-set-1's withheld unit has no verified local copy here\nSKIPPED [1] scripts/stages/stage-1/depth_recurrence/tests/test_v3_mse_attempt_budget.py:405: eval-set-1's withheld unit has no verified local copy here\n29 passed, 7 skipped in 8.81s"
    }
   }
  ]
