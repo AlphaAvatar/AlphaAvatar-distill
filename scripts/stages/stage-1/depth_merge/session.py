@@ -54,6 +54,7 @@ COMMON_SCRIPTS = (
     "scripts/stages/stage-1/depth_merge/build_driver.py",
     "scripts/stages/stage-1/depth_merge/train_driver.py", "scripts/stages/stage-1/depth_merge/plan.py",
     "scripts/stages/stage-1/depth_merge/session.py", "scripts/stages/stage-1/depth_merge/launch.py",
+    "scripts/stages/stage-1/depth_merge/attempt_budget.py",
     "scripts/stages/stage-1/depth_merge/analysis.py",
     "scripts/stages/stage-1/depth_recurrence/__init__.py", "scripts/stages/stage-1/depth_recurrence/schedule.py",
     "scripts/stages/stage-1/depth_recurrence/launch.py", "scripts/stages/stage-1/depth_recurrence/engine_check.py",
@@ -327,7 +328,9 @@ def launcher_pricing(v: Variant, authorization: type, kind: str, arm: str | None
         lspec = launch_spec(v, authorization, kind, minutes=float(minutes), arm=arm)
         spec = SE.session_spec(st, lspec, SimpleNamespace(run_id="price_check", dry_run=True), REPO)
         plan = spec.budget.plan(price_per_hour=price, authorized_usd=10 ** 6)
-        return {"plan": plan, "all_in": SE.all_in(plan, price, lspec.disk_gb), "launch": lspec}
+        return {"plan": plan, "all_in": SE.all_in(plan, price, lspec.disk_gb), "launch": lspec,
+                #: the runner's allowance before the driver starts (`SE.session_spec`'s budget: setup + transfer)
+                "before_driver_minutes": float(spec.budget.setup_minutes) + float(spec.budget.transfer_minutes)}
     return at
 
 
@@ -381,11 +384,14 @@ def attempt(v: Variant, authorization: type, kind: str, arm: str | None, *, hard
     price = float(rule["price_usd_per_hour"])
     at = launcher_pricing(v, authorization, kind, a, price)
     search = AB.max_driver_minutes(float(hard_cap_usd), price, lambda m: at(m)["all_in"]["all_in_usd"])
-    state, rec = resume_state_for(v, kind, a, resume, logs=logs, plan=plan)
-    t = AB.attempt_terms(rule, driver_minutes=search["driver_minutes"], state=state)
+    plan_doc = plan or json.loads((REPO / kind_plan(v, kind, a)).read_text())
+    state, rec = resume_state_for(v, kind, a, resume, logs=logs, plan=plan_doc)
+    p = at(search["driver_minutes"])
+    window = AB.session_window(hard_terminate_minutes=p["plan"].hard_terminate_minutes,
+                               before_driver_minutes=p["before_driver_minutes"], plan=plan_doc)
+    t = AB.attempt_terms(rule, driver_minutes=search["driver_minutes"], state=state, session=window)
     if not t["feasible"]:
         raise AB.NoFeasibleAttempt(t["why"])
-    p = at(search["driver_minutes"])
     plan = p["plan"]
     return {**t, "cap_usd": float(hard_cap_usd), "available": avail, "price_per_hour": price, "search": search,
             "launcher": {"setup_minutes": p["launch"].setup_minutes,

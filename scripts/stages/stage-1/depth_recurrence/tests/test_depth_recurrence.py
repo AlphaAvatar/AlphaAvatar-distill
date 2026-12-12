@@ -305,9 +305,12 @@ def _plan_for(tmp: Path, arm: str, monkeypatch) -> tuple[Path, dict]:
     return p, plan
 
 
-def _run(tmp: Path, monkeypatch, arm: str, out: Path, resume: Path | None = None, engine_status=("PASS",)) -> dict:
+def _run(tmp: Path, monkeypatch, arm: str, out: Path, resume: Path | None = None, engine_status=("PASS",),
+         conditions: dict | None = None, extra_argv: tuple = ()) -> dict:
     """One `depth_merge.train_driver.main` attempt; the trainer, the engine, the package, the pod's environment
-    and the relay's transport stood in for (SOB1's harness), everything else the real chain."""
+    and the relay's transport stood in for (SOB1's harness), everything else the real chain. ``conditions``: more of
+    the artifact's stage conditions (e.g. an attempt's terms); ``extra_argv``: more driver arguments (a later flag
+    overrides an earlier one)."""
     from shared import study_engineering as SE
     import shared.pod.teacher_cache as TC
     from stages.depth_merge import train_driver as DTD
@@ -328,7 +331,7 @@ def _run(tmp: Path, monkeypatch, arm: str, out: Path, resume: Path | None = None
     plan = json.loads(plan_p.read_text())
     trained, asked, seen = [], {}, []
     monkeypatch.setattr(L.Authorization, "load", classmethod(lambda cls, p: type("A", (), {
-        "stage_conditions": {"kind": kind, "arm": arm}})()))
+        "stage_conditions": {"kind": kind, "arm": arm, **(conditions or {})}})()))
     monkeypatch.setattr(SE, "require_on_pod", lambda *a, **k: {"authorization_id": "test"})
     monkeypatch.setattr(SE, "identity_hash", lambda *a, **k: "h")
     monkeypatch.setattr(SD, "authorized_plan_problems", lambda *a, **k: [])     #: the binding is the launcher's test
@@ -378,7 +381,7 @@ def _run(tmp: Path, monkeypatch, arm: str, out: Path, resume: Path | None = None
     try:
         argv = ["--authorization", "a.json", "--out", str(out), "--status", str(tmp / f"status_{arm}.log"), "--plan",
                 str(plan_p), "--unit-deadline-hours", "1", "--attempt", f"dmr1_{arm}_t1"]
-        rc = DTD.main(argv + (["--resume", str(resume)] if resume else []))
+        rc = DTD.main(argv + (["--resume", str(resume)] if resume else []) + list(extra_argv))
     finally:
         C.restore(before)
     return {"rc": rc, "units": json.loads((out / "units.json").read_text()), "trained": trained, "seen": seen,

@@ -752,8 +752,10 @@ def terms(root: Path = REPO, cap_usd: float = TARGET["per_session_hard_cap_usd"]
     search = _driver_search(cap_usd)
     d_max = search["driver_minutes"]
     lc = _launcher_check(d_max, cap_usd)
-    first = AB.attempt_terms(rule, driver_minutes=d_max,
-                             state=AB.resume_state(None, read_json(PL.out_path(ARM))))
+    plan = read_json(PL.out_path(ARM))
+    window = AB.session_window(hard_terminate_minutes=lc["hard_terminate_minutes_exact"],
+                               before_driver_minutes=lc["before_driver_minutes"], plan=plan)
+    first = AB.attempt_terms(rule, driver_minutes=d_max, state=AB.resume_state(None, plan), session=window)
     unit_deadline_h = first["unit_deadline_hours"]
     train_with_monitor_h = first["training_need_minutes_expected"] / 60
     reserve_h = v["training_deadline_reserve_seconds"] / 3600
@@ -810,7 +812,9 @@ def _launcher_check(driver_minutes: float, cap_usd: float, price: float | None =
             "contingency_fraction": lspec.contingency_fraction, "disk_gb": lspec.disk_gb, "price_per_hour": price,
             "expected_minutes": round(plan.expected_minutes, 2), "soft_stop_minutes": round(plan.soft_stop_minutes, 2),
             "hard_terminate_minutes": round(plan.hard_terminate_minutes, 2), "all_in": b,
-            "within_cap": b["all_in_usd"] <= cap_usd}
+            "within_cap": b["all_in_usd"] <= cap_usd,
+            "hard_terminate_minutes_exact": plan.hard_terminate_minutes,
+            "before_driver_minutes": float(spec.budget.setup_minutes) + float(spec.budget.transfer_minutes)}
 
 
 def _driver_search(cap_usd: float, price: float | None = None) -> dict:

@@ -16,6 +16,13 @@ stood in for) runs each resume.
   from a durable save point (the training after it, a refusal when it does not fit); a resume after part of the
   evaluation (no training, the open mode only) -- each priced from the cap available NOW, never the first attempt's
   minutes or deadline;
+* (2026-12-12, the maintainer's second review) a training attempt fits BOTH of the driver's deadlines: the unit
+  deadline and the hard deadline less the elapsed time at the training's start (setup allowance, pre-training bound,
+  the save point's floor-rate restore) and the driver's own reserve (one save point and the final at the floor rates
+  and the closeout, from the PLAN's bytes and durability: 16,019.8 s). The reviewer's counter-example -- the save
+  point at 8,832 with $7.30 left -- is refused; the driver itself refuses to start a trainer whose remaining
+  training does not fit the window it really has left; an evaluation-only resume carries no training reserve;
+* `attempt_budget.py` is part of the authorization's harness: changing it changes the digest the pod re-verifies;
 * the chain: the artifact's attempt terms give the launch's minutes (another ``--minutes`` or another archive is
   refused at $0), the gate holds the priced plan to them, the driver's command carries the artifact's deadline;
 * the driver: a setup failure's resume trains from step 0, a save point's resume trains from it, a partial
@@ -105,10 +112,14 @@ def test_the_38_dollar_quote_through_the_launcher():
     assert VT._driver_search(36.0)["driver_minutes"] == 1768.9
     lc = VT._launcher_check(1869.9, 38.0)
     assert lc["within_cap"] and lc["disk_gb"] == 150 and lc["price_per_hour"] == 1.11
-    t = AB.attempt_terms(VT.attempt_rule(), driver_minutes=1869.9,
-                         state=AB.resume_state(None, json.loads((VT.REPO / S.kind_plan(L.VARIANT, KIND, ARM))
-                                                                .read_text())))
-    assert t["unit_deadline_hours"] == 28.07 and t["feasible"] and t["training_margin_fraction"] == 0.225
+    t = AB.attempt_terms(VT.attempt_rule(), driver_minutes=1869.9, state=AB.resume_state(None, PLAN),
+                         session=window(38.0))
+    assert t["unit_deadline_hours"] == 28.07 and t["feasible"]
+    #: with the conservative start estimate (30 min of setup allowance + the 38.7 min pre-training bound) the session
+    #: bound (1,679.7 min) is a little shorter than the unit deadline (1,684.2 min): 22.2% over the expected 22.92 h
+    w = t["training_window"]
+    assert (w["unit_deadline_minutes"], w["session_bound_minutes"], w["effective_minutes"]) == (1684.2, 1679.7, 1679.7)
+    assert t["training_margin_fraction"] == 0.222 and w["training_reserve_minutes"] == 267.0
 
 
 def test_boundary_caps_and_caps_too_small_to_start():
@@ -124,6 +135,17 @@ def test_boundary_caps_and_caps_too_small_to_start():
 
 # ---- the attempt's terms from what is left (pure: the rule, a state, the minutes) -----------------------------------
 
+PLAN = json.loads((VT.REPO / S.kind_plan(L.VARIANT, KIND, ARM)).read_text())
+
+
+def window(cap: float, minutes: float | None = None) -> dict:
+    """The billed window the launcher gives ``minutes`` (the largest the cap admits by default)."""
+    minutes = VT._driver_search(cap)["driver_minutes"] if minutes is None else minutes
+    lc = VT._launcher_check(minutes, cap)
+    return AB.session_window(hard_terminate_minutes=lc["hard_terminate_minutes_exact"],
+                             before_driver_minutes=lc["before_driver_minutes"], plan=PLAN)
+
+
 def state(from_step=0, final=False, done=(), evidence=True) -> dict:
     return {"schema": AB.RESUME_SCHEMA, "fresh": not evidence,
             "units": {UNIT: {"from_step": from_step, "total_steps": 9701, "final_durable": final,
@@ -131,7 +153,8 @@ def state(from_step=0, final=False, done=(), evidence=True) -> dict:
 
 
 def priced(cap: float, st: dict) -> dict:
-    return AB.attempt_terms(VT.attempt_rule(), driver_minutes=VT._driver_search(cap)["driver_minutes"], state=st)
+    return AB.attempt_terms(VT.attempt_rule(), driver_minutes=VT._driver_search(cap)["driver_minutes"], state=st,
+                            session=window(cap))
 
 
 def test_the_remaining_work_decides_the_deadline_and_the_refusal():
@@ -140,18 +163,44 @@ def test_the_remaining_work_decides_the_deadline_and_the_refusal():
     setup_failed = priced(37.65, state(evidence=False))                         #: $0.35 spent, no evidence
     assert setup_failed["driver_minutes"] == 1852.3 and setup_failed["unit_deadline_hours"] == 27.78
     assert setup_failed["training_need_minutes_expected"] == first["training_need_minutes_expected"]
-    late = priced(7.90, state(from_step=9000))                                  #: a save point at 9,000
+    late = priced(15.00, state(from_step=9000))                                 #: a save point at 9,000
     assert late["feasible"] and late["remaining"]["from_step"] == 9000
     assert late["training_need_minutes_expected"] == pytest.approx(701 * 8.481 / 60 + 37.5 / 60, abs=0.01)
-    early = priced(7.90, state(from_step=7000))                                 #: the same money, 2,701 steps left
+    assert late["training_window"]["of_which"]["restore"] == pytest.approx(167.75, abs=0.01)  #: the save point's
+    assert not priced(10.00, state(from_step=9000))["feasible"]                 #: less money: its window is too short
+    early = priced(15.00, state(from_step=7000))                                #: the same money, 2,701 steps left
     assert not early["feasible"] and "from step 7000" in early["why"]
-    partial = priced(3.00, state(from_step=9701, final=True, done=["H-T"]))     #: only H-N left, nothing to train
+    partial = priced(4.00, state(from_step=9701, final=True, done=["H-T"]))     #: only H-N left, nothing to train
     assert partial["feasible"] and partial["remaining"] == {"train": False, "from_step": 9701, "total_steps": 9701,
                                                             "modes_open": ["H-N"], "modes_complete": ["H-T"]}
     assert partial["post_training_minutes"] == 31.6 and partial["unit_deadline_hours"] == 0.0
-    assert not priced(2.20, state(from_step=9701, final=True, done=["H-T"]))["feasible"]
+    #: no training reserve: the final's floor-rate restore (64.2 min), the pre-training bound and the open evaluation
+    assert "session_bound_minutes" not in partial["training_window"]
+    assert partial["training_window"]["of_which"]["restore"] == pytest.approx(64.24, abs=0.01)
+    assert not priced(3.00, state(from_step=9701, final=True, done=["H-T"]))["feasible"]
     with pytest.raises(AB.NoFeasibleAttempt, match="nothing to fund"):
-        priced(3.00, state(from_step=9701, final=True, done=["H-T", "H-N"]))
+        priced(4.00, state(from_step=9701, final=True, done=["H-T", "H-N"]))
+
+
+def test_the_reviewers_resume_is_refused_by_the_drivers_session_deadline():
+    """The independent review's counter-example: the save point at step 8,832, $7.30 left, 869 steps (123.46 min
+    expected). The unit deadline alone (132.6 min) admits it; the driver's real window does not -- even at an elapsed
+    time of 0, the hard terminate (386.11 min) less the reserve (16,019.8 s: one save point and the final at the floor
+    rates and the closeout, from the plan) leaves 119.10 min."""
+    w = window(7.30)
+    assert w["training_reserve_seconds"] == 16019.8
+    t = priced(7.30, state(from_step=8832))
+    assert t["driver_minutes"] == 318.2 and round(w["hard_terminate_minutes"], 2) == 386.11
+    assert t["training_need_minutes_expected"] == 123.46 and t["training_window"]["unit_deadline_minutes"] == 132.6
+    assert w["hard_terminate_minutes"] - w["training_reserve_seconds"] / 60 == pytest.approx(119.1, abs=0.02)
+    assert not t["feasible"] and t["training_window"]["binding"] == "session_deadline"
+    assert t["training_window"]["effective_minutes"] < 119.1                       #: and the start is not at 0
+    assert priced(12.00, state(from_step=8832))["feasible"]                       #: with $12.00 it fits
+    #: the driver's own check, at the moment the trainer would start
+    ok = AB.start_check(VT.attempt_rule()["training"], from_step=8832, total_steps=9701, deadline_seconds=119.1 * 60)
+    assert not ok["fits"] and ok["need_seconds"] == pytest.approx(123.46 * 60, abs=1)
+    assert AB.start_check(VT.attempt_rule()["training"], from_step=8832, total_steps=9701,
+                          deadline_seconds=124 * 60)["fits"]
 
 
 def test_the_cap_available_now_is_the_smallest_of_four():
@@ -232,6 +281,36 @@ def test_first_run_and_resume_after_a_setup_failure(harness, monkeypatch):
     assert got["rc"] == 0 and [s["resume"] for s in got["seen"] if "resume" in s] == [False]
 
 
+def test_the_driver_refuses_to_start_a_trainer_whose_remaining_training_does_not_fit(harness, monkeypatch):
+    """The real driver with an artifact that binds an attempt's terms: after a save point at 9,000 (701 steps, 99.7
+    min expected), a session whose hard deadline leaves 0.55 h after the driver's 4.45 h reserve refuses to start the
+    trainer (the save point stays verified and unretired); with a 3 h unit deadline and no session deadline it starts
+    from that save point."""
+    import datetime as dt
+    from stages.single_operator_budget.tests import test_single_operator_budget as SOB
+    h = harness
+    real = SOB._trainer
+    monkeypatch.setattr(SOB, "_trainer", _stop_at(9000))
+    out1 = h.tmp / "attempt1/store/out"
+    assert h.tdr._run(h.tmp, monkeypatch, ARM, out1)["rc"] != 0
+    monkeypatch.setattr(SOB, "_trainer", real)
+    cond = {"attempt_terms": json.dumps({"training_rule": VT.attempt_rule()["training"]})}
+    _new_pod(h)
+    end = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=5)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    got = h.tdr._run(h.tmp, monkeypatch, ARM, h.tmp / "attempt2/store/out", resume=out1, conditions=cond,
+                     extra_argv=("--session-deadline-utc", end))
+    row = got["units"]["units"][UNIT]
+    assert got["rc"] != 0 and not row["start_gate"]["fits"] and row["start_gate"]["from_step"] == 9000
+    assert "not starting the trainer" in got["units"]["error"]["error"] and got["trained"] == []
+    sp = json.loads((h.tmp / "attempt2/store/out" / UNIT / "savepoints.json").read_text())
+    assert [r["step"] for r in sp if r.get("verified") and not r.get("removed")] == [9000]
+    _new_pod(h)
+    got = h.tdr._run(h.tmp, monkeypatch, ARM, h.tmp / "attempt3/store/out", resume=h.tmp / "attempt2/store/out",
+                     conditions=cond, extra_argv=("--unit-deadline-hours", "3"))
+    row = got["units"]["units"][UNIT]
+    assert got["rc"] == 0 and row["start_gate"]["fits"] and row["resume_from"] == "step_009000"
+
+
 def test_resume_from_a_durable_save_point(harness, monkeypatch):
     from stages.single_operator_budget.tests import test_single_operator_budget as SOB
     h = harness
@@ -244,17 +323,18 @@ def test_resume_from_a_durable_save_point(harness, monkeypatch):
     assert st["units"][UNIT]["from_step"] == 9000 and not st["units"][UNIT]["final_durable"]
     arc = _archive(h, "attempt2")
     S.write_resume_record(L.VARIANT, KIND, ARM, arc, "attempt2", h.tmp / "attempt1", logs=h.logs, plan=h.plan)
-    #: attempt 1 billed $30.10 before it stopped: $7.90 is left, and the 701 steps after 9,000 fit it
-    second = _price(h, arc, 30.10)
-    assert second["cap_usd"] == 7.90 and second["remaining"]["from_step"] == 9000
-    assert second["driver_minutes"] == VT._driver_search(7.90)["driver_minutes"] and second["unit_deadline_hours"] < 3
+    #: attempt 1 billed $23.00 before it stopped: $15.00 is left, and the 701 steps after 9,000 fit both deadlines
+    second = _price(h, arc, 23.00)
+    assert second["cap_usd"] == 15.0 and second["remaining"]["from_step"] == 9000
+    assert second["driver_minutes"] == VT._driver_search(15.0)["driver_minutes"] and second["unit_deadline_hours"] < 9
+    assert second["training_window"]["effective_minutes"] >= second["training_need_minutes_expected"]
     #: the same money with the save point at 7,000 is refused (the 2,701 steps left do not fit the deadline)
     rec_p = AB.resume_record_path(h.logs, arc)
     rec = json.loads(rec_p.read_text())
     rec["state"]["units"][UNIT]["from_step"] = 7000
     rec_p.write_text(json.dumps(rec))
     with pytest.raises(AB.NoFeasibleAttempt, match="from step 7000"):
-        _price(h, arc, 30.10)
+        _price(h, arc, 23.00)
     #: the driver, on a new pod: the save point comes back from the relay and training resumes from it
     _new_pod(h)
     monkeypatch.setattr(SOB, "_trainer", real)
@@ -274,11 +354,11 @@ def test_resume_after_part_of_the_evaluation(harness, monkeypatch):
     assert st["units"][UNIT]["final_durable"] and st["units"][UNIT]["modes_complete"] == ["H-T"]
     arc = _archive(h, "attempt2")
     S.write_resume_record(L.VARIANT, KIND, ARM, arc, "attempt2", h.tmp / "attempt1", logs=h.logs, plan=h.plan)
-    second = _price(h, arc, 35.0)                                             #: $3.00 left
-    assert second["cap_usd"] == 3.0 and second["remaining"]["train"] is False
+    second = _price(h, arc, 34.0)                                             #: $4.00 left
+    assert second["cap_usd"] == 4.0 and second["remaining"]["train"] is False
     assert second["remaining"]["modes_open"] == ["H-N"] and second["unit_deadline_hours"] == 0.0
     with pytest.raises(AB.NoFeasibleAttempt, match="open evaluation"):
-        _price(h, arc, 35.80)                                                 #: $2.20: 60.4 min < the 70.3 it needs
+        _price(h, arc, 35.0)                                                  #: $3.00: 100.9 min < the 134.5 it needs
     #: the driver trains nothing, generates nothing more for the thinking set (its sealed generations are the ones
     #: attempt 1 made; only its completion record is rewritten for the new evidence directory) and completes the
     #: non-thinking set
@@ -401,3 +481,30 @@ def test_the_real_issue_and_launch_commands_carry_a_recomputed_attempt(tmp_path,
                    "--run-id", "v3_mse_train_fixture"]) == 0
     assert seen["minutes"] == 1852.3
     assert not (VT.REPO / L.VARIANT.logs / "runs/v3_mse_train_fixture").exists()
+
+
+
+# ---- the authorization's source identity ------------------------------------------------------------------------------
+
+def test_the_attempt_budget_is_part_of_the_authorizations_harness(tmp_path):
+    """`attempt_budget.py` decides what an artifact binds and what the driver checks: it is in the study's harness
+    files, so the digest the pod re-verifies (`SpendAuthorization.require_harness`) changes with it, and an artifact
+    issued against one version refuses another."""
+    from shared import study_engineering as SE
+    from aadistill.governance.authorization import AuthorizationError, SpendAuthorization, harness_source_digest
+    files = SE.harness_files(L.STUDY)
+    assert "scripts/stages/stage-1/depth_merge/attempt_budget.py" in files
+    assert "scripts/stages/stage-1/depth_merge/train_driver.py" in files
+    for f in files:
+        dst = tmp_path / f
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(VT.REPO / f, dst)
+    d0 = harness_source_digest(tmp_path, files=files)["digest"]
+    assert d0 == harness_source_digest(VT.REPO, files=files)["digest"]
+    issued = SimpleNamespace(harness_source_files=files, harness_source_digest=d0)
+    SpendAuthorization.require_harness(issued, tmp_path)
+    mod = tmp_path / "scripts/stages/stage-1/depth_merge/attempt_budget.py"
+    mod.write_text(mod.read_text() + "\n# changed\n")
+    assert harness_source_digest(tmp_path, files=files)["digest"] != d0
+    with pytest.raises(AuthorizationError, match="harness on disk digests"):
+        SpendAuthorization.require_harness(issued, tmp_path)

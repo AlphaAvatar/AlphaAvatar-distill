@@ -32,6 +32,7 @@ are durable and its four sets complete (`completion.session`).
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 import time
@@ -140,6 +141,20 @@ def engine_validation(u: dict, plan: dict, out: Path, dur: dict, vllm_python: st
     return {"status": "PASS", "record": str(p), "checks": doc["checks"]}
 
 
+def start_gate(stage_conditions: dict):
+    """``(from_step, total_steps, deadline_seconds) -> check`` from the artifact's attempt terms
+    (`attempt_budget.start_check` on their ``training_rule``), or None for an artifact that binds none."""
+    raw = (stage_conditions or {}).get("attempt_terms")
+    if not raw:
+        return None
+    from stages.depth_merge import attempt_budget as AB
+    rule = json.loads(raw)["training_rule"]
+
+    def gate(from_step: int, total_steps: int, deadline_seconds: float) -> dict:
+        return AB.start_check(rule, from_step=from_step, total_steps=total_steps, deadline_seconds=deadline_seconds)
+    return gate
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--authorization", required=True)
@@ -221,9 +236,13 @@ def main(argv=None) -> int:
         if (plan.get("engine_validation") or {}).get("required"):
             record["engine_validation"] = engine_validation(us[0], plan, out, dur, a.vllm_python, mark)
             save()
+        #: an artifact that binds an attempt's terms (`depth_merge.attempt_budget`): the trainer starts only if the
+        #: remaining training fits the window this session really has left
+        gate = start_gate(getattr(auth, "stage_conditions", None) or {})
+        record["attempt_terms_bound"] = gate is not None
         for u in us:
             SD.run_unit(u, out=out, record=record, dur=dur, prefix_root=prefix_root, snap=snap, a=a, attempt=attempt,
-                        mark=mark, save=save, plan=plan, stage_init=stage_init)
+                        mark=mark, save=save, plan=plan, stage_init=stage_init, start_gate=gate)
         record["completion"] = CP.session(out, arm, write_records=True, plan=plan)
         save()
         if not a.units and not record["completion"]["complete"]:

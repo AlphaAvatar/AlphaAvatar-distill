@@ -489,6 +489,14 @@ def fetch_init(u: dict, d: dict | None = None) -> dict:
     return {"path": str(dest), "from": got.get("from"), "utc": utc()}
 
 
+def training_reserve_seconds(savepoint_bytes: float, final_bytes: float, d: dict) -> float:
+    """What `training_deadline_s` keeps before the session's hard deadline once training stops: the floor-rate copy
+    (upload and verifying download) of one save point and of the final, and the closeout reserve. One function, so a
+    forecast of the training window (`depth_merge.attempt_budget`) is the driver's own arithmetic."""
+    return (transfer_seconds(savepoint_bytes, d) + transfer_seconds(final_bytes, d)
+            + float(d["closeout_reserve_seconds"]))
+
+
 def training_deadline_s(unit_deadline_hours: float, session_deadline_utc: str | None, savepoint_bytes: float,
                         final_bytes: float, d: dict, now: float | None = None) -> dict:
     """How long the trainer may run: the unit's own bound, shortened so that the last save point and the final weights
@@ -499,8 +507,7 @@ def training_deadline_s(unit_deadline_hours: float, session_deadline_utc: str | 
     if not session_deadline_utc:
         return {"seconds": unit_s, "rule": "the unit's deadline (no session deadline given)"}
     end = calendar.timegm(time.strptime(session_deadline_utc, "%Y-%m-%dT%H:%M:%SZ"))
-    reserve = (transfer_seconds(savepoint_bytes, d) + transfer_seconds(final_bytes, d)
-               + float(d["closeout_reserve_seconds"]))
+    reserve = training_reserve_seconds(savepoint_bytes, final_bytes, d)
     left = end - (time.time() if now is None else now) - reserve
     return {"seconds": min(unit_s, left), "session_deadline_utc": session_deadline_utc,
             "reserve_seconds": round(reserve, 1), "session_left_after_reserve_s": round(left, 1),

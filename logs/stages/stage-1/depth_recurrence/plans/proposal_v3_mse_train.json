@@ -61,7 +61,7 @@
  "usd_per_hour_all_in": 1.1105,
  "project_cumulative_cap_usd": 1350.0,
  "position_at_proposal": {
-  "fetched_utc": "2026-12-12T11:05:00+00:00",
+  "fetched_utc": "2026-12-12T11:43:28+00:00",
   "provider_billed_usd": 1310.6472,
   "committed_usd": 1310.6715,
   "project_cap_usd": 1350.0,
@@ -131,7 +131,9 @@
     "all_in_usd": 37.9981,
     "highest_price_inside_cap": 1.11
    },
-   "within_cap": true
+   "within_cap": true,
+   "hard_terminate_minutes_exact": 2015.3950000000002,
+   "before_driver_minutes": 30.0
   },
   "unit_deadline_hours": 28.07,
   "first_attempt": {
@@ -154,8 +156,49 @@
    },
    "training_need_minutes_expected": 1374.99,
    "unit_deadline_hours": 28.07,
-   "rule": "unit deadline = (driver minutes - the pre-training bound - the bound of the evaluation still open, two final copies and the closeout) / 60, rounded to 0.01 h as the first quote; feasible when the remaining training's expected minutes fit it (or, with the final durable, the evaluation's bounds fit the driver's minutes)",
-   "training_margin_fraction": 0.225,
+   "training_rule": {
+    "total_steps": 9701,
+    "step_seconds_expected": 8.481,
+    "monitor_steps": [
+     100,
+     1212,
+     3636,
+     6060,
+     8484,
+     9701
+    ],
+    "monitor_node_seconds": 37.5
+   },
+   "session": {
+    "hard_terminate_minutes": 2015.3950000000002,
+    "before_driver_minutes": 30.0,
+    "training_reserve_seconds": 16019.8,
+    "restore_seconds": {
+     "save_point": 10064.7,
+     "final": 3853.6
+    },
+    "bytes": {
+     "save_point": 20934572032,
+     "final": 8015407104
+    },
+    "rule": "train_driver.training_deadline_s: the trainer runs until min(unit deadline, hard deadline - now - training_reserve); restores at the floor download rate x the transfer margin"
+   },
+   "rule": "unit deadline = (driver minutes - the pre-training bound - the bound of the evaluation still open, two final copies and the closeout) / 60, rounded to 0.01 h as the first quote; the training window = min(unit deadline, hard terminate - the estimated elapsed time at the training's start - the driver's training reserve); feasible when the remaining training's expected minutes fit the window (with the final durable: when the restore and the evaluation's bounds fit the driver's minutes)",
+   "training_window": {
+    "unit_deadline_minutes": 1684.2,
+    "elapsed_at_training_start_minutes_estimate": 68.7,
+    "of_which": {
+     "runner_setup_allowance": 30.0,
+     "pre_training_bound": 38.7,
+     "restore": 0.0
+    },
+    "training_reserve_minutes": 267.0,
+    "hard_terminate_minutes": 2015.3950000000002,
+    "session_bound_minutes": 1679.7,
+    "effective_minutes": 1679.7,
+    "binding": "session_deadline"
+   },
+   "training_margin_fraction": 0.222,
    "feasible": true,
    "why": null
   },
@@ -195,12 +238,12 @@
    "would_accept_live": {
     "accepted": true,
     "verdict": "4 object(s), 39.99 GiB: ACCEPTED (200) 4/4 granted an upload action",
-    "read_utc": "2026-12-12T11:05:07Z"
+    "read_utc": "2026-12-12T11:43:32Z"
    },
    "rule": "every launch re-asks it (the gate the_relay_has_room); R's init stays on the relay"
   },
   "dev_box": {
-   "free_gib": 51.93,
+   "free_gib": 52.28,
    "evidence_bound_gib": 1.5,
    "keeps": "R's seed-20260726 final (8.0 GB, dev box) and the diagnostic's rows.npz stay"
   },

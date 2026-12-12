@@ -16,8 +16,15 @@ attempt's driver minutes or training deadline. Every ``issue`` recomputes them f
   remaining training (steps and monitor nodes after the save point) and the remaining evaluation;
 * the rule's measured bounds: the pre-training bound (1.5 x the measured setup-to-training time + the init fetch), the
   remaining evaluation (1.5 x the measured time of each mode still open), two final copies and the closeout. The unit's
-  training deadline is the driver's minutes less both bounds (`attempt_terms`); the attempt is refused when the
-  remaining training does not fit that deadline, or the remaining evaluation does not fit the minutes.
+  training deadline is the driver's minutes less both bounds (`attempt_terms`);
+* the billed window as the driver sees it (`session_window`, 2026-12-12 after the maintainer's second review): the
+  trainer runs until min(unit deadline, hard deadline - now - the driver's reserve) (`training_deadline_s`), the
+  reserve being one save point and the final copied at the floor rates plus the closeout, from the PLAN's bytes and
+  durability (`training_reserve_seconds`, the driver's own function). At issue, "now" at the training's start is
+  estimated as the runner's setup allowance, the pre-training bound and, for a resume, the save point's floor-rate
+  restore. The attempt is refused when the remaining training does not fit BOTH deadlines, or (nothing left to
+  train: no training reserve) the final's restore and the remaining evaluation do not fit the minutes. Before the
+  trainer starts, the driver checks again with the window it really has left (`start_check`).
 
 The chain that carries the result (each step reads the artifact, never the grant's first-attempt numbers):
 ``issue`` binds ``attempt_terms`` into the one-use artifact; ``launch`` takes its driver minutes as the session's
@@ -197,10 +204,40 @@ def training_need_minutes(rule: dict, from_step: int, total_steps: int) -> float
     return round(steps * float(tr["step_seconds_expected"]) / 60 + nodes * float(tr["monitor_node_seconds"]) / 60, 2)
 
 
-def attempt_terms(rule: dict, *, driver_minutes: float, state: dict) -> dict:
+def session_window(*, hard_terminate_minutes: float, before_driver_minutes: float, plan: dict) -> dict:
+    """The billed window as the training driver sees it (`training_deadline_s`): the hard terminate (from the
+    resource's start, the launcher's plan), the runner's allowance before the driver starts (setup and transfer),
+    and -- from the PLAN's own checkpoint bytes and durability -- the reserve the driver keeps before the hard
+    deadline once training stops (`train_driver.training_reserve_seconds`: one save point and the final copied at the
+    floor rates, and the closeout) and the floor-rate restore of a save point or of the final (verifying download)."""
+    from stages.teacher_parent_initialization import train_driver as TD
+    if len(plan["units"]) != 1:
+        raise NoFeasibleAttempt(f"the attempt rule prices one training unit, the plan has {len(plan['units'])}")
+    d, b = TD.durability(plan), plan["units"][0]["bytes"]
+    return {"hard_terminate_minutes": float(hard_terminate_minutes),
+            "before_driver_minutes": float(before_driver_minutes),
+            "training_reserve_seconds": round(TD.training_reserve_seconds(float(b["save_point"]), float(b["final"]), d), 1),
+            "restore_seconds": {"save_point": round(TD.transfer_seconds(float(b["save_point"]), d, up=False), 1),
+                                "final": round(TD.transfer_seconds(float(b["final"]), d, up=False), 1)},
+            "bytes": {"save_point": int(b["save_point"]), "final": int(b["final"])},
+            "rule": "train_driver.training_deadline_s: the trainer runs until min(unit deadline, hard deadline - now - "
+                    "training_reserve); restores at the floor download rate x the transfer margin"}
+
+
+def attempt_terms(rule: dict, *, driver_minutes: float, state: dict, session: dict) -> dict:
     """One attempt's training deadline and what it must still do, for ``driver_minutes`` (`max_driver_minutes` at the
-    attempt's cap) and the resume ``state``. One training unit per plan: the driver gives every unit the same
-    ``--unit-deadline-hours``, so a plan of several would need its own split (refused here)."""
+    attempt's cap), the resume ``state`` and the billed window ``session`` (`session_window`). One training unit per
+    plan: the driver gives every unit the same ``--unit-deadline-hours``, so a plan of several would need its own split
+    (refused here).
+
+    A training attempt is feasible only when its remaining training fits BOTH of the driver's deadlines
+    (`training_deadline_s`): the unit deadline, and the hard deadline less the elapsed time at the training's start
+    and the training reserve. The elapsed time at the start is estimated as the runner's setup allowance, the
+    pre-training bound and, for a resume, the floor-rate restore of the save point. Each reserve is counted once, in
+    the deadline it belongs to: the post-training bound (evaluation, final copies, closeout) in the unit deadline, the
+    driver's copy-and-closeout reserve in the session bound. An attempt with nothing left to train (the final durable)
+    is held to the driver's minutes alone, without the training reserve; it restores the final first. The driver
+    re-checks the training window it really has before the trainer starts (`start_check`)."""
     if len(state["units"]) != 1:
         raise NoFeasibleAttempt(f"the attempt rule prices one training unit, the plan has {len(state['units'])}")
     (name, u), = state["units"].items()
@@ -213,30 +250,64 @@ def attempt_terms(rule: dict, *, driver_minutes: float, state: dict) -> dict:
     need = training_need_minutes(rule, u["from_step"], u["total_steps"]) if train else 0.0
     left = float(driver_minutes) - b["pre_training_minutes"] - b["post_training_minutes"]
     deadline_h = round(left / 60, 2) if train else 0.0
+    if train:
+        restore_min = session["restore_seconds"]["save_point"] / 60 if int(u["from_step"]) > 0 else 0.0
+    else:
+        restore_min = session["restore_seconds"]["final"] / 60
+    start_min = session["before_driver_minutes"] + b["pre_training_minutes"] + restore_min
+    window = {"unit_deadline_minutes": round(deadline_h * 60, 2),
+              "elapsed_at_training_start_minutes_estimate": round(start_min, 2),
+              "of_which": {"runner_setup_allowance": session["before_driver_minutes"],
+                           "pre_training_bound": b["pre_training_minutes"], "restore": round(restore_min, 2)},
+              "training_reserve_minutes": round(session["training_reserve_seconds"] / 60, 2),
+              "hard_terminate_minutes": session["hard_terminate_minutes"]}
     out = {"schema": SCHEMA, "unit": name, "driver_minutes": float(driver_minutes), **b,
            "remaining": {"train": train, "from_step": u["from_step"], "total_steps": u["total_steps"],
                          "modes_open": modes_open, "modes_complete": u["modes_complete"]},
            "training_need_minutes_expected": need, "unit_deadline_hours": deadline_h,
+           "training_rule": dict(rule["training"]), "session": session,
            "rule": ("unit deadline = (driver minutes - the pre-training bound - the bound of the evaluation still "
-                    "open, "
-                    "two final copies and the closeout) / 60, rounded to 0.01 h as the first quote; feasible when the "
-                    "remaining training's expected minutes fit it (or, with the final durable, the evaluation's "
+                    "open, two final copies and the closeout) / 60, rounded to 0.01 h as the first quote; the "
+                    "training window = min(unit deadline, hard terminate - the estimated elapsed time at the "
+                    "training's start - the driver's training reserve); feasible when the remaining training's "
+                    "expected minutes fit the window (with the final durable: when the restore and the evaluation's "
                     "bounds fit the driver's minutes)")}
     if train:
-        out["training_margin_fraction"] = round(deadline_h * 60 / need - 1, 3) if need > 0 else None
-        out["feasible"] = deadline_h > 0 and deadline_h * 60 >= need
+        session_min = session["hard_terminate_minutes"] - start_min - session["training_reserve_seconds"] / 60
+        effective = min(deadline_h * 60, session_min)
+        window.update(session_bound_minutes=round(session_min, 2), effective_minutes=round(effective, 2),
+                      binding="unit_deadline" if deadline_h * 60 <= session_min else "session_deadline")
+        out["training_window"] = window
+        out["training_margin_fraction"] = round(effective / need - 1, 3) if need > 0 else None
+        out["feasible"] = effective > 0 and effective >= need
         out["why"] = (None if out["feasible"] else
-                      f"the remaining training needs {need:.1f} min (from step {u['from_step']}), the attempt's "
-                      f"{float(driver_minutes):.1f} driver minutes leave a training deadline of {deadline_h:.2f} h "
-                      f"({max(deadline_h * 60, 0):.1f} min) after the pre- and post-training bounds")
+                      f"the remaining training needs {need:.2f} min (from step {u['from_step']}), the attempt's "
+                      f"{float(driver_minutes):.1f} driver minutes give a training window of {max(effective, 0):.2f} "
+                      f"min: min(unit deadline {deadline_h * 60:.2f}, hard terminate "
+                      f"{session['hard_terminate_minutes']:.2f} - start {start_min:.2f} - reserve "
+                      f"{session['training_reserve_seconds'] / 60:.2f} = {session_min:.2f}) ({window['binding']})")
     else:
+        out["training_window"] = window
         out["training_margin_fraction"] = None
-        out["feasible"] = left >= 0
+        need_eval = restore_min + b["pre_training_minutes"] + b["post_training_minutes"]
+        out["feasible"] = float(driver_minutes) >= need_eval
         out["why"] = (None if out["feasible"] else
-                      f"the open evaluation ({modes_open}) needs "
-                      f"{b['pre_training_minutes'] + b['post_training_minutes']:.1f} "
-                      f"min with its bounds, the attempt admits {float(driver_minutes):.1f}")
+                      f"the open evaluation ({modes_open}) needs {need_eval:.1f} min with the final's restore and "
+                      f"its bounds, the attempt admits {float(driver_minutes):.1f}")
     return out
+
+
+def start_check(training_rule: dict, *, from_step: int, total_steps: int, deadline_seconds: float) -> dict:
+    """The driver's own check before the trainer starts (`single_operator_budget.train_driver.train_unit`): the
+    remaining training from the save point it actually restored, at the rule's expected step time, against the
+    training window it actually has (`training_deadline_s`, read with the billed window already spent). It never starts
+    a trainer that cannot finish the unit; the last save point stays as it is."""
+    need_s = training_need_minutes({"training": training_rule}, from_step, total_steps) * 60
+    fits = float(deadline_seconds) > 0 and float(deadline_seconds) >= need_s
+    return {"from_step": int(from_step), "need_seconds": round(need_s, 1),
+            "window_seconds": round(float(deadline_seconds), 1), "fits": fits,
+            "why": None if fits else (f"the remaining training from step {from_step} needs {need_s:.0f} s, the training "
+                                      f"window left is {float(deadline_seconds):.0f} s")}
 
 
 def digest(doc: dict) -> str:

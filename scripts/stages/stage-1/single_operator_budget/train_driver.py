@@ -110,12 +110,15 @@ def final_here(out_dir: Path, cfg: dict, steps: int) -> Path | None:
 
 
 def train_unit(u: dict, row: dict, ev_unit: Path, out_dir: Path, unit_prefix: str, dur: dict, a, snap: Path,
-               mark, save, stage_init=None, env: dict[str, str] | None = None) -> Path:
+               mark, save, stage_init=None, env: dict[str, str] | None = None, start_gate=None) -> Path:
     """Step 3 of the module docstring; returns the final model directory. ``stage_init(u, dur)`` places the unit's
     initialization at its student path when it is not there (`teacher_parent_initialization.train_driver.fetch_init`
     by default; another study binding this chain passes its own, e.g. one that also writes an execution config).
     ``env`` (`trainer_env`) is set for the trainer process only and restored after it, so the evaluation's engines
-    run in the environment they always had."""
+    run in the environment they always had. ``start_gate(from_step, total_steps, deadline_seconds)`` (optional; a
+    session whose authorization binds an attempt's terms, `depth_merge.attempt_budget.start_check`) is asked, with the
+    training window this session really has left, before the trainer starts: a remaining training that cannot finish
+    in it is refused, and the last save point stays as it is."""
     from stages.teacher_modes import a1_units as AU
     from stages.teacher_modes import packed_training_plan as PTP
     from stages.teacher_modes import training_plan as TP
@@ -146,6 +149,13 @@ def train_unit(u: dict, row: dict, ev_unit: Path, out_dir: Path, unit_prefix: st
     if row["training_deadline"]["seconds"] <= 0:
         raise DriverError(f"{name}: the session cannot secure a save point before its hard deadline "
                           f"({row['training_deadline']}); not starting the trainer")
+    if start_gate is not None:
+        from_step = int(row["resume_from"].removeprefix("step_")) if resume else 0
+        row["start_gate"] = start_gate(from_step, steps, row["training_deadline"]["seconds"])
+        save()
+        if not row["start_gate"]["fits"]:
+            raise DriverError(f"{name}: {row['start_gate']['why']}; not starting the trainer (the last save point "
+                              "stays as it is)")
     mirror = TD.SavepointMirror(name, out_dir, ev_unit, steps, unit_prefix, d=dur, attempt=getattr(a, "attempt", None))
     mirror.start()
     mark(f"TRAIN_START:{name}")
@@ -259,7 +269,7 @@ def final_identity(name: str, out: Path, ev_unit: Path, plan: dict, row: dict) -
 
 
 def run_unit(u: dict, *, out: Path, record: dict, dur: dict, prefix_root: str, snap: Path, a, attempt: str,
-             mark, save, plan: dict | None = None, stage_init=None) -> None:
+             mark, save, plan: dict | None = None, stage_init=None, start_gate=None) -> None:
     from stages.single_operator_budget import completion as CP
     name, cfg, arm, seed = u["unit"], u["config"], u["arm"], int(u["seed"])
     if CP.unit_name(arm, seed) != name:
@@ -302,7 +312,7 @@ def run_unit(u: dict, *, out: Path, record: dict, dur: dict, prefix_root: str, s
         save()
         if model is None:
             model = train_unit(u, row, ev_unit, out_dir, unit_prefix, dur, a, snap, mark, save, stage_init,
-                               env=trainer_env(plan))
+                               env=trainer_env(plan), start_gate=start_gate)
         secure_final(name, model, out_dir, cfg, ev_unit, unit_prefix, dur, row)
     else:
         row["state_at_start"] = "final_durable"
