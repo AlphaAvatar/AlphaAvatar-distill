@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-12 (UTC). V3-MSE-R REVIEWED by the maintainer (6792129f): the science passes and stays FROZEN; budget option $38 per session / $38 cumulative / $1 reserve selected; the review's $0 fixes done and the quote updated, READY_FOR_REVIEW (`docs/stages/stage-1/depth_recurrence/V3_MSE_R_TRAINING.md` section 0): nothing granted, issued or run. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
+**Updated:** 2026-12-12 (UTC). V3-MSE-R's full experiment phase APPROVED by the maintainer (after re-reviewing 5b3d8c51; $38 per session / $38 over all attempts / $1 reserve). RUNNING: formal attempt 2 `v3_mse_train_20261212_122313` (pod `nbfe8au4fuw1uw`, one L40S, OC-AU-1, $1.09/h; tmux `v3t_launch2`; scratch `~/aad-artifacts/stage1_depth_recurrence/v3_mse_train_20261212_122313`), training since 12:36:37Z, unit deadline 27.94 h. Attempt 1 (`v3_mse_train_20261212_115644`, $0.153) stopped at the engine check (an inner-model init's names; repaired 09e06b0d). ONE POD BILLING.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,7 +9,7 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE; V3-MSE-R FROZEN AND REVIEWED, THE REVIEW'S $0 FIXES DONE, $38 / $38 / $1 QUOTED, READY_FOR_REVIEW (NO TRAINING AUTHORIZED). NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. V3-MSE-R FORMAL RECOVERY RUNNING (attempt 2, `v3_mse_train_20261212_122313`, pod `nbfe8au4fuw1uw`): ONE POD BILLING, NO VOLUME.**
 - **V3-MSE-R review fixes (maintainer 2026-12-12, after reviewing 6792129f; budget $0).**
   - Science passed and frozen; budget option selected: $38 per session, $38 over all attempts, $1 reserve ($39).
   - Fixed: the finiteness checks hold only detached scalars and the monitor's passes build only the terms they weigh
