@@ -3,20 +3,52 @@
  "study": "DMR1-R",
  "status": "proposed",
  "kind": "v3_mse_train",
- "recorded_utc": "2026-12-11",
+ "recorded_utc": "2026-12-12",
  "design_sha256": "1b2c069dff5bc63661d65be40b1c229f837341a0f33f2e43f03035d123fce327",
  "scope": "V3-MSE-R's single-seed recovery (depth_loop_real_mse, seed 20260726, 9,701 steps, the frozen term at weight 2.5, the read-only gradient monitor) and eval-set-1 in both modes, in ONE session of its own engine validation; R's seed-20260726 unit reused as the control",
  "ceiling_usd": 38.0,
- "per_session_hard_cap_usd": 36.0,
+ "per_session_hard_cap_usd": 38.0,
  "teardown_reserve_usd": 1.0,
+ "budget_decision": "Maintainer 2026-12-12\uff08\u72ec\u7acb\u5ba1\u67e5 6792129f \u540e\uff09\uff1a\u79d1\u5b66\u8bbe\u8ba1\u901a\u8fc7\u5e76\u4fdd\u6301\u51bb\u7ed3\uff1b\u9884\u7b97\u65b9\u6848\u9009\u62e9\u5355\u6b21 $38\u3001\u7d2f\u8ba1 $38\u3001\u72ec\u7acb\u6536\u5c3e\u9884\u7559 $1\uff0c\u603b\u989d $39\uff0c\u9879\u76ee\u603b\u9884\u7b97\u4e0d\u53d8\uff1b\u5355\u5f20 L40S\uff0cGPU \u4ef7\u683c\u4e0a\u9650 $1.11/h\uff0c\u5bb9\u5668\u76d8 150 GB\u3002\u672c\u8f6e $0\uff0c\u4e0d\u7b7e\u53d1\u6b63\u5f0f\u6388\u6743\u3002",
  "kinds": {
   "v3_mse_train": {
    "per_arm": {
     "depth_loop_real_mse": {
-     "driver_minutes": 1768.9,
+     "driver_minutes": 1869.9,
      "expected_usd": 27.35,
-     "per_session_hard_cap_usd": 36.0,
-     "unit_deadline_hours": 26.39
+     "per_session_hard_cap_usd": 38.0,
+     "unit_deadline_hours": 28.07,
+     "attempt_rule": {
+      "schema": "aadistill.dmr1.attempt_rule/v1",
+      "price_usd_per_hour": 1.11,
+      "bound_factor": 1.5,
+      "setup_to_train_start_minutes_measured": 5.82,
+      "init_fetch_minutes": 30.0,
+      "evaluation_minutes_measured": {
+       "H-T": 76.95,
+       "H-N": 12.32
+      },
+      "final_copy_minutes_measured": 1.57,
+      "closeout_minutes": 10.0,
+      "training": {
+       "total_steps": 9701,
+       "step_seconds_expected": 8.481,
+       "monitor_steps": [
+        100,
+        1212,
+        3636,
+        6060,
+        8484,
+        9701
+       ],
+       "monitor_node_seconds": 37.5
+      },
+      "measured_in": {
+       "v2d": "dmr1_loop_train_20261129_142639",
+       "diagnostic": "v3_mse_diag_20261211_101527"
+      },
+      "rule": "pre-training bound = 1.5 x V2-D's measured setup-to-training time + 30 min (the init fetch); post-training bound = 1.5 x V2-D's measured evaluation of each mode still open + 2 x its measured final copy + 10 min (the closeout); remaining training = the steps after the latest durable save point at the expected step time (V2-D's measured step x the diagnostic's measured token-pass ratio, a DERIVED time) + the monitor nodes still ahead"
+     }
     }
    }
   }
@@ -29,17 +61,17 @@
  "usd_per_hour_all_in": 1.1105,
  "project_cumulative_cap_usd": 1350.0,
  "position_at_proposal": {
-  "fetched_utc": "2026-12-11T20:14:17+00:00",
+  "fetched_utc": "2026-12-12T11:05:00+00:00",
   "provider_billed_usd": 1310.6472,
-  "committed_usd": 1310.6868,
+  "committed_usd": 1310.6715,
   "project_cap_usd": 1350.0,
-  "project_remaining_usd": 39.3132,
+  "project_remaining_usd": 39.3285,
   "account_pods": [],
   "account_volumes": [],
   "balance_usd": 49.3522781025,
   "spend_per_hour": 0.0,
   "rule": "shared.project_position: mixed_governance.position + engineering-campaign subruns",
-  "unposted_sessions": 5,
+  "unposted_sessions": 3,
   "campaign_unposted": 0,
   "campaign_teardown_confirmed_by": {
    "subrun record": 25,
@@ -66,38 +98,77 @@
   "driver_minutes_expected": 1471.7,
   "expected_usd": 27.35,
   "rate_usd_per_hour_all_in": 1.1105,
-  "driver_minutes": 1768.9,
+  "driver_minutes": 1869.9,
+  "driver_search": {
+   "cap_usd": 38.0,
+   "price_per_hour": 1.11,
+   "ticks": 18699,
+   "driver_minutes": 1869.9,
+   "all_in_usd": 37.9981,
+   "next_tick_minutes": 1870.0,
+   "next_tick_all_in_usd": 38.0001,
+   "search": {
+    "rule": "integer bisection over ticks of 0.1 minute",
+    "upper_bound_ticks": 20541,
+    "evaluations": 17
+   }
+  },
   "launcher": {
-   "driver_minutes": 1768.9,
+   "driver_minutes": 1869.9,
    "setup_minutes": 25.0,
    "contingency_fraction": 0.05,
    "disk_gb": 150,
    "price_per_hour": 1.11,
-   "expected_minutes": 1798.9,
-   "soft_stop_minutes": 1899.35,
-   "hard_terminate_minutes": 1909.35,
+   "expected_minutes": 1899.9,
+   "soft_stop_minutes": 2005.4,
+   "hard_terminate_minutes": 2015.4,
    "all_in": {
-    "billable_minutes": 1910.595,
+    "billable_minutes": 2016.645,
     "price_per_hour": 1.11,
     "container_disk_gb": 150,
-    "gpu_usd": 35.346,
-    "disk_usd": 0.6539,
-    "all_in_usd": 35.9999,
+    "gpu_usd": 37.3079,
+    "disk_usd": 0.6902,
+    "all_in_usd": 37.9981,
     "highest_price_inside_cap": 1.11
    },
    "within_cap": true
   },
-  "unit_deadline_hours": 26.39,
-  "deadline_rule": "the driver's minutes the cap admits, less the pre-training bound (1.5 x V2-D's setup-to-train start + 30 min) and the post-training bound (1.5 x V2-D's evaluation in both modes + 2 x its final copy + 10 min): training may not run into the time the evaluation needs",
+  "unit_deadline_hours": 28.07,
+  "first_attempt": {
+   "schema": "aadistill.dmr1.attempt_terms/v1",
+   "unit": "depth_loop_real_mse-s20260726",
+   "driver_minutes": 1869.9,
+   "pre_training_minutes": 38.7,
+   "evaluation_minutes": 133.9,
+   "final_copies_minutes": 3.14,
+   "post_training_minutes": 147.0,
+   "remaining": {
+    "train": true,
+    "from_step": 0,
+    "total_steps": 9701,
+    "modes_open": [
+     "H-T",
+     "H-N"
+    ],
+    "modes_complete": []
+   },
+   "training_need_minutes_expected": 1374.99,
+   "unit_deadline_hours": 28.07,
+   "rule": "unit deadline = (driver minutes - the pre-training bound - the bound of the evaluation still open, two final copies and the closeout) / 60, rounded to 0.01 h as the first quote; feasible when the remaining training's expected minutes fit it (or, with the final durable, the evaluation's bounds fit the driver's minutes)",
+   "training_margin_fraction": 0.225,
+   "feasible": true,
+   "why": null
+  },
+  "deadline_rule": "the driver's minutes the cap admits, less the pre-training bound (1.5 x V2-D's setup-to-train start + 30 min) and the post-training bound (1.5 x V2-D's evaluation in both modes + 2 x its final copy + 10 min): training may not run into the time the evaluation needs. Every later attempt is recomputed by the same rule from what is left (attempt_rule)",
   "timeline_hours": {
    "training_expected_with_monitor": 22.92,
-   "unit_deadline": 26.39,
-   "training_margin_fraction": 0.152,
+   "unit_deadline": 28.07,
+   "training_margin_fraction": 0.225,
    "session_reserve_for_last_save_point_and_final": 4.45,
    "rule": "the trainer stops at min(unit deadline, the billed window's end - now - the floor-rate copy of one save point and the final - the closeout reserve) (training_deadline_s); the last completed save point is made durable first; the watchdog deletes the pod at the hard terminate"
   },
   "risks": [
-   "a host whose training is more than 15% slower than V2-D's stops at the training deadline with a durable save point and no final: the session is INCOMPLETE and its resume needs money the $38 ceiling no longer holds after a full-length attempt",
+   "a host whose training is more than 22% slower than V2-D's stops at the training deadline with a durable save point and no final: the session is INCOMPLETE; a resume is priced from what the one $38 ceiling leaves (attempt_rule), which after a full-length attempt admits no feasible attempt -- a new maintainer decision, never a cap raise here",
    "the evaluation's time is V2-D's measured 89 min; a model whose generations run longer takes longer (the bound allows 1.5x)",
    "memory is estimated (40.1 GiB allocated, about 42.1-42.3 GiB reserved of 44.39), not measured with AdamW's state"
   ]
@@ -124,12 +195,12 @@
    "would_accept_live": {
     "accepted": true,
     "verdict": "4 object(s), 39.99 GiB: ACCEPTED (200) 4/4 granted an upload action",
-    "read_utc": "2026-12-11T20:14:22Z"
+    "read_utc": "2026-12-12T11:05:07Z"
    },
    "rule": "every launch re-asks it (the gate the_relay_has_room); R's init stays on the relay"
   },
   "dev_box": {
-   "free_gib": 53.44,
+   "free_gib": 51.93,
    "evidence_bound_gib": 1.5,
    "keeps": "R's seed-20260726 final (8.0 GB, dev box) and the diagnostic's rows.npz stay"
   },
@@ -140,6 +211,7 @@
  "money_rules": {
   "own_envelope": "its own grant; the envelope counts only this kind's runs; the CLOSED v3_mse_diag grant funds nothing here",
   "cumulative": "every attempt of the kind inside the one ceiling: a resume restores the relay's last verified save point, so a later attempt's cap is what earlier ones leave",
+  "per_attempt": "the first attempt's driver minutes and training deadline are these; every later attempt's are recomputed at issue from the cap available then (the per-session cap, the ceiling's remainder, the project's and the balance's less the reserve), the launcher's arithmetic and what the earlier attempt's secured evidence holds (attempt_rule; depth_merge.attempt_budget), bound into that attempt's artifact; an attempt whose remaining work does not fit is refused",
   "no_raise": "the project cap stays $1,350; no top-up"
  },
  "authorizes": "nothing: a proposal; the maintainer's grant decides"

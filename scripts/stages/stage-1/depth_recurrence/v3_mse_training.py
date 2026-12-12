@@ -646,8 +646,13 @@ def preflight(root: Path = REPO) -> dict:
 
 # ---- the proposal ---------------------------------------------------------------------------------------------------
 
-#: the target envelope the maintainer asked to be checked (2026-12-11): a QUOTE target, never an authorization
-TARGET = {"per_session_hard_cap_usd": 36.00, "ceiling_usd": 38.00, "teardown_reserve_usd": 1.00, "total_usd": 39.00}
+#: the envelope the maintainer selected for the quote (2026-12-12, after reviewing 6792129f: one session up to $38,
+#: every attempt together up to $38, the closeout reserve $1 outside it, $39 in all; the project cap unchanged). It replaces
+#: the 2026-12-11 target ($36 per session), which the frozen design's decision quote still records as that day's.
+#: A QUOTE, never an authorization
+TARGET = {"per_session_hard_cap_usd": 38.00, "ceiling_usd": 38.00, "teardown_reserve_usd": 1.00, "total_usd": 39.00}
+BUDGET_DECISION = ("Maintainer 2026-12-12（独立审查 6792129f 后）：科学设计通过并保持冻结；预算方案选择单次 $38、累计 $38、独立收尾"
+                   "预留 $1，总额 $39，项目总预算不变；单张 L40S，GPU 价格上限 $1.11/h，容器盘 150 GB。本轮 $0，不签发正式授权。")
 V2D_RUN = "dmr1_loop_train_20261129_142639"
 
 
@@ -697,14 +702,42 @@ def measured(root: Path = REPO) -> dict:
                        "token_pass_seconds_max": max(r["passes"]["token"]["seconds"] for r in recs)}}
 
 
-def terms(root: Path = REPO, cap_usd: float = TARGET["per_session_hard_cap_usd"]) -> dict:
-    """The session's minutes, expected and bounded, part by part, and the cap's consequences (the training deadline
-    the driver derives, the runner's soft stop and hard terminate), through the launcher's own arithmetic."""
+def attempt_rule(root: Path = REPO) -> dict:
+    """The arm's ``attempt_rule`` (proposal per-arm terms, carried into the grant; `depth_merge.attempt_budget`):
+    every MEASURED time the quote stands on and the bounds built from them, so that every attempt -- the first and each
+    resume -- recomputes its driver minutes, its training deadline and its caps from what is left, by one formula."""
+    from stages.single_operator_budget.proposal import MAX_PRICE
     m = measured(root)
     v, dg = m["v2d"], m["diagnostic"]
     step = v["seconds_per_step_with_validation_and_save_points"] * dg["token_over_base_pass_ratio"]
     #: one monitor node: both batches' two passes (base and term) + staging 6 GiB to host and the float64 Gram, twice
     node_s = 2 * (dg["base_pass_seconds_mean"] + dg["token_pass_seconds_mean"]) + 2 * 3.0
+    return {"schema": "aadistill.dmr1.attempt_rule/v1", "price_usd_per_hour": float(MAX_PRICE), "bound_factor": 1.5,
+            "setup_to_train_start_minutes_measured": v["setup_done_to_train_start_min"], "init_fetch_minutes": 30.0,
+            "evaluation_minutes_measured": {"H-T": v["eval_thinking_min"], "H-N": v["eval_non_thinking_min"]},
+            "final_copy_minutes_measured": v["trained_to_final_durable_min"], "closeout_minutes": 10.0,
+            "training": {"total_steps": 9701, "step_seconds_expected": round(step, 4),
+                         "monitor_steps": list(MONITOR_STEPS), "monitor_node_seconds": round(node_s, 1)},
+            "measured_in": {"v2d": V2D_RUN, "diagnostic": DIAG_RUN},
+            "rule": "pre-training bound = 1.5 x V2-D's measured setup-to-training time + 30 min (the init fetch); "
+                    "post-training bound = 1.5 x V2-D's measured evaluation of each mode still open + 2 x its measured "
+                    "final copy + 10 min (the closeout); remaining training = the steps after the latest durable "
+                    "save point at the expected step time (V2-D's measured step x the diagnostic's measured "
+                    "token-pass ratio, a DERIVED time) + the monitor nodes still ahead"}
+
+
+def terms(root: Path = REPO, cap_usd: float = TARGET["per_session_hard_cap_usd"]) -> dict:
+    """The session's minutes, expected and bounded, part by part, and the cap's consequences (the training deadline
+    the driver derives, the runner's soft stop and hard terminate), through the launcher's own arithmetic. The driver
+    minutes and the training deadline are the first attempt's terms under `attempt_rule` (`depth_merge
+    .attempt_budget`: the same functions every later attempt is priced with)."""
+    from stages.depth_merge import attempt_budget as AB
+    from stages.depth_merge import plan as PL
+    m = measured(root)
+    v, dg = m["v2d"], m["diagnostic"]
+    rule = attempt_rule(root)
+    step = rule["training"]["step_seconds_expected"]
+    node_s = rule["training"]["monitor_node_seconds"]
     node_s_bound = 2 * (dg["base_pass_seconds_max"] + dg["token_pass_seconds_max"]) * 1.5 + 2 * 10.0
     train_min = 9701 * step / 60
     monitor_min = len(MONITOR_STEPS) * node_s / 60
@@ -714,14 +747,15 @@ def terms(root: Path = REPO, cap_usd: float = TARGET["per_session_hard_cap_usd"]
              "evaluation_thinking": v["eval_thinking_min"], "evaluation_non_thinking": v["eval_non_thinking_min"],
              "session_end": v["unit_done_to_all_done_min"]}
     expected_driver = round(sum(parts.values()), 1)
-    #: the driver's own clock: the largest the launcher's arithmetic (setup, contingency, disk, price) admits
-    d_max = _max_driver_minutes(cap_usd)
+    #: the driver's own clock: the largest the launcher's arithmetic (setup, contingency, disk, price) admits,
+    #: searched over integer ticks of 0.1 minute
+    search = _driver_search(cap_usd)
+    d_max = search["driver_minutes"]
     lc = _launcher_check(d_max, cap_usd)
-    eval_bound = round(1.5 * (v["eval_thinking_min"] + v["eval_non_thinking_min"]), 1)
-    pre_bound = round(1.5 * v["setup_done_to_train_start_min"] + 30.0, 1)       #: + init fetch at the floor rate's share
-    post_bound = round(eval_bound + 2 * v["trained_to_final_durable_min"] + 10.0, 1)
-    unit_deadline_h = round((d_max - pre_bound - post_bound) / 60, 2)
-    train_with_monitor_h = (train_min + monitor_min) / 60
+    first = AB.attempt_terms(rule, driver_minutes=d_max,
+                             state=AB.resume_state(None, read_json(PL.out_path(ARM))))
+    unit_deadline_h = first["unit_deadline_hours"]
+    train_with_monitor_h = first["training_need_minutes_expected"] / 60
     reserve_h = v["training_deadline_reserve_seconds"] / 3600
     from stages.depth_merge import proposal as DP
     rate = DP.sob1_proposal().rate(DP.cost_model())
@@ -738,11 +772,12 @@ def terms(root: Path = REPO, cap_usd: float = TARGET["per_session_hard_cap_usd"]
                                          "staging and the Gram"},
         "parts_minutes_expected": parts, "driver_minutes_expected": expected_driver,
         "expected_usd": expected_usd, "rate_usd_per_hour_all_in": round(rate, 4),
-        "driver_minutes": d_max, "launcher": lc,
-        "unit_deadline_hours": unit_deadline_h,
+        "driver_minutes": d_max, "driver_search": search, "launcher": lc,
+        "unit_deadline_hours": unit_deadline_h, "first_attempt": first,
         "deadline_rule": "the driver's minutes the cap admits, less the pre-training bound (1.5 x V2-D's setup-to-train "
                          "start + 30 min) and the post-training bound (1.5 x V2-D's evaluation in both modes + 2 x its "
-                         "final copy + 10 min): training may not run into the time the evaluation needs",
+                         "final copy + 10 min): training may not run into the time the evaluation needs. Every later "
+                         "attempt is recomputed by the same rule from what is left (attempt_rule)",
         "timeline_hours": {
             "training_expected_with_monitor": round(train_with_monitor_h, 2),
             "unit_deadline": unit_deadline_h,
@@ -753,7 +788,8 @@ def terms(root: Path = REPO, cap_usd: float = TARGET["per_session_hard_cap_usd"]
                     "save point is made durable first; the watchdog deletes the pod at the hard terminate"},
         "risks": [f"a host whose training is more than {100 * (unit_deadline_h / train_with_monitor_h - 1):.0f}% slower "
                   "than V2-D's stops at the training deadline with a durable save point and no final: the session is "
-                  "INCOMPLETE and its resume needs money the $38 ceiling no longer holds after a full-length attempt",
+                  "INCOMPLETE; a resume is priced from what the one $38 ceiling leaves (attempt_rule), which after a "
+                  "full-length attempt admits no feasible attempt -- a new maintainer decision, never a cap raise here",
                   "the evaluation's time is V2-D's measured 89 min; a model whose generations run longer takes longer "
                   "(the bound allows 1.5x)",
                   "memory is estimated (40.1 GiB allocated, about 42.1-42.3 GiB reserved of 44.39), not measured with "
@@ -777,16 +813,20 @@ def _launcher_check(driver_minutes: float, cap_usd: float, price: float | None =
             "within_cap": b["all_in_usd"] <= cap_usd}
 
 
+def _driver_search(cap_usd: float, price: float | None = None) -> dict:
+    """`attempt_budget.max_driver_minutes` on the launcher's own all-in (`_launcher_check`): the largest tick of 0.1
+    minute inside ``cap_usd``, its all-in and the next tick's; a cap that admits none is refused."""
+    from stages.depth_merge import attempt_budget as AB
+    from stages.single_operator_budget.proposal import MAX_PRICE
+    price = float(price or MAX_PRICE)
+    return AB.max_driver_minutes(cap_usd, price, lambda mm: _launcher_check(mm, cap_usd, price)["all_in"]["all_in_usd"])
+
+
 def _max_driver_minutes(cap_usd: float) -> float:
-    """The largest driver minutes (0.1-minute grain) whose launcher all-in bound stays inside ``cap_usd``."""
-    lo, hi = 60.0, 4000.0
-    while hi - lo > 0.1:
-        mid = round((lo + hi) / 2, 1)
-        if _launcher_check(mid, cap_usd)["within_cap"]:
-            lo = mid
-        else:
-            hi = mid
-    return round(lo, 1)
+    """The largest driver minutes (0.1-minute grain) whose launcher all-in bound stays inside ``cap_usd``. Integer
+    ticks (`_driver_search`): the float bisection this replaced looped forever at some caps ($37.9076: lo 1865.3, hi
+    1865.4, hi - lo = 0.10000000000013642 > 0.1, and the midpoint rounded back to 1865.3)."""
+    return _driver_search(cap_usd)["driver_minutes"]
 
 
 def storage_terms(root: Path = REPO, position: dict | None = None) -> dict:
@@ -845,9 +885,11 @@ def proposal_doc(position: dict, root: Path = REPO) -> dict:
                       "2.5, the read-only gradient monitor) and eval-set-1 in both modes, in ONE session of its own "
                       "engine validation; R's seed-20260726 unit reused as the control"),
             "ceiling_usd": ceiling, "per_session_hard_cap_usd": cap, "teardown_reserve_usd": reserve,
+            "budget_decision": BUDGET_DECISION,
             "kinds": {KIND: {"per_arm": {ARM: {"driver_minutes": t["driver_minutes"], "expected_usd": t["expected_usd"],
                                                "per_session_hard_cap_usd": cap,
-                                               "unit_deadline_hours": t["unit_deadline_hours"]}}}},
+                                               "unit_deadline_hours": t["unit_deadline_hours"],
+                                               "attempt_rule": attempt_rule(root)}}}},
             "gpus": {"NVIDIA L40S": 1.11}, "gpu_count_max": 1,
             "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, any datacenter, 150 GB container disk, no "
                         "network volume; an A100 only after a reported, measured L40S out-of-memory",
@@ -859,6 +901,14 @@ def proposal_doc(position: dict, root: Path = REPO) -> dict:
                             "cumulative": "every attempt of the kind inside the one ceiling: a resume restores the "
                                           "relay's last verified save point, so a later attempt's cap is what earlier "
                                           "ones leave",
+                            "per_attempt": "the first attempt's driver minutes and training deadline are these; every "
+                                           "later attempt's are recomputed at issue from the cap available then (the "
+                                           "per-session cap, the ceiling's remainder, the project's and the balance's "
+                                           "less the reserve), the launcher's arithmetic and what the earlier "
+                                           "attempt's secured evidence holds (attempt_rule; "
+                                           "depth_merge.attempt_budget), bound into that attempt's artifact; an "
+                                           "attempt whose remaining work does "
+                                           "not fit is refused",
                             "no_raise": "the project cap stays $1,350; no top-up"},
             "authorizes": "nothing: a proposal; the maintainer's grant decides"}
 

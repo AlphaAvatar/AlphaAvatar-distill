@@ -429,3 +429,38 @@ def test_the_training_deadline_leaves_room_to_secure_a_2b_save_point():
     end = __import__("time").strftime("%Y-%m-%dT%H:%M:%SZ", __import__("time").gmtime(now + 3600))
     assert TD.training_deadline_s(20.0, end, sp, fin, d, now=now)["seconds"] <= 0
     assert TD.training_deadline_s(20.0, None, sp, fin, d, now=now)["seconds"] == 20 * 3600
+
+
+# ---- the trainer's refusal evidence outlives the pod, one directory per attempt (2026-12-12) -------------------------
+
+def test_refusal_evidence_is_secured_per_attempt_and_no_attempt_overwrites_another(tmp_path):
+    """The trainer writes ``nonfinite/step_<n>.json`` (whole, by an atomic rename: `aadistill.training.train
+    .write_evidence`); every mirror round copies it into ``<unit evidence>/train/nonfinite/<attempt>/``, which the poll
+    secures to the dev box. A later attempt takes that evidence over and refuses at the same step: its file lands in
+    its own directory, beside the first, and neither is overwritten. A half-written temporary file is never copied."""
+    from aadistill.training.train import write_evidence
+    out1, ev1 = tmp_path / "pod1/train", tmp_path / "pod1/ev" / UNIT
+    m1 = TD.SavepointMirror(UNIT, out1, ev1, total_steps=9701, prefix=PREFIX, attempt="v3_mse_train_a")
+    write_evidence(out1 / "nonfinite/step_000123.json", {"step": 123, "source": "gradient", "attempt": 1})
+    (out1 / "nonfinite/.step_000124.json.tmp").write_text("{half")
+    m1.copy_small()
+    first = ev1 / "train/nonfinite/v3_mse_train_a/step_000123.json"
+    assert json.loads(first.read_text())["attempt"] == 1
+    assert sorted(p.name for p in (ev1 / "train/nonfinite/v3_mse_train_a").iterdir()) == ["step_000123.json"]
+    devbox = tmp_path / "devbox/out"                                      #: the poll's copy; then the pod is gone
+    shutil.copytree(tmp_path / "pod1/ev", devbox)
+    shutil.rmtree(tmp_path / "pod1")
+    out2, ev = tmp_path / "pod2/train", tmp_path / "pod2/ev"
+    TD.take_over(devbox, ev)                                              #: the next attempt's evidence starts there
+    m2 = TD.SavepointMirror(UNIT, out2, ev / UNIT, total_steps=9701, prefix=PREFIX, attempt="v3_mse_train_b")
+    write_evidence(out2 / "nonfinite/step_000123.json", {"step": 123, "source": "micro_batch_loss", "attempt": 2})
+    write_evidence(out2 / "nonfinite/checkpoint_000120.json", {"step": 120, "attempt": 2})
+    m2.copy_small()
+    m2.copy_small()                                                       #: every round: idempotent
+    nf = ev / UNIT / "train/nonfinite"
+    assert sorted(p.name for p in nf.iterdir()) == ["v3_mse_train_a", "v3_mse_train_b"]
+    assert json.loads((nf / "v3_mse_train_a/step_000123.json").read_text())["attempt"] == 1
+    assert json.loads((nf / "v3_mse_train_b/step_000123.json").read_text())["attempt"] == 2
+    assert (nf / "v3_mse_train_b/checkpoint_000120.json").is_file()
+    with pytest.raises(ValueError):
+        TD.SavepointMirror(UNIT, out2, ev / UNIT, total_steps=9701, prefix=PREFIX, attempt="../escape")

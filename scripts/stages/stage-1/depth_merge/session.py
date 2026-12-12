@@ -41,6 +41,7 @@ for _p in ("src", "scripts", "scripts/stages/stage-1"):
         sys.path.insert(0, str(REPO / _p))
 
 from shared import study_engineering as SE  # noqa: E402
+from stages.depth_merge import attempt_budget as AB  # noqa: E402
 from stages.depth_merge import common as DC  # noqa: E402
 
 GPU = "NVIDIA L40S"
@@ -257,9 +258,12 @@ def session_terms(v: Variant, kind: str, arm: str | None, g: dict) -> dict:
     return k
 
 
-def budget(v: Variant, kind: str, arm: str | None = None, *, snapshot: dict | None = None) -> dict:
+def budget(v: Variant, kind: str, arm: str | None = None, *, snapshot: dict | None = None,
+           authorization: type | None = None, resume: str | None = None) -> dict:
     """The kind's cap against what funds it NOW (SOB1's `budget` rule): the grant's cap (its proposal before a grant
-    exists), the teardown reserve, the kind's own envelope, the project cap's remainder and the balance, live."""
+    exists), the teardown reserve, the kind's own envelope, the project cap's remainder and the balance, live. For an
+    arm with an ``attempt_rule``, also the NEXT attempt's terms at the most it may be issued at now (`attempt`,
+    ``resume``: the ``--resume-from`` archive it would take over)."""
     from stages.reasoning_inheritance.layer_merge_launch import reserve_problems
     st = v.study()
     pos = SE.live_position(REPO, snapshot=snapshot)
@@ -277,8 +281,128 @@ def budget(v: Variant, kind: str, arm: str | None = None, *, snapshot: dict | No
            "envelope": env, "position": pos}
     out["problems"] = scope + ([f"{g['_source']} names no cap for {kind}{f' {arm}' if arm else ''}"] if cap is None
                                else SE.funding_problems(float(cap), g, env, pos) + reserve_problems(float(cap), g, env, pos))
+    if cap is not None and attempt_rule(v, kind, arm, g) is not None:
+        avail = available(v, kind, arm, g, env, pos)
+        out["available_cap"] = avail
+        try:
+            out["attempt"] = attempt(v, authorization or SE.EngineeringAuthorization, kind, arm,
+                                     hard_cap_usd=avail["cap_usd"], resume=resume, g=g, env=env, pos=pos)
+            #: the next attempt is issued at what is left, never at the first attempt's cap
+            out["problems"] = scope + SE.funding_problems(avail["cap_usd"], g, env, pos) + reserve_problems(
+                avail["cap_usd"], g, env, pos)
+        except (AB.NoFeasibleAttempt, SE.AuthorizationError) as exc:
+            out["attempt"] = {"feasible": False, "why": str(exc)}
+            out["problems"] = out["problems"] + [f"no feasible attempt: {exc}"]
     out["fundable"] = not out["problems"]
     return out
+
+
+# ---- one attempt's terms, recomputed from what is left (`attempt_budget`) -----------------------------------------
+
+def attempt_rule(v: Variant, kind: str, arm: str | None, g: dict) -> dict | None:
+    """The arm's ``attempt_rule`` (its proposal's per-arm terms, carried into the grant), or None: a kind without one
+    keeps the grant's fixed driver minutes and training deadline."""
+    if kind not in v.train_kinds:
+        return None
+    return session_terms(v, kind, arm, g).get("attempt_rule")
+
+
+def available(v: Variant, kind: str, arm: str | None, g: dict, env: dict, pos: dict) -> dict:
+    """The most one attempt of ``kind`` may be issued at now (`attempt_budget.available_cap`)."""
+    k = session_terms(v, kind, arm, g)
+    return AB.available_cap(per_session_cap_usd=float(k["per_session_hard_cap_usd"]),
+                            teardown_reserve_usd=float(g.get("teardown_reserve_usd") or 0.0),
+                            envelope_remaining_usd=float(env["remaining_usd"]),
+                            project_remaining_usd=float(pos["project_remaining_usd"]),
+                            balance_usd=float(pos.get("balance_usd") or 0.0))
+
+
+def launcher_pricing(v: Variant, authorization: type, kind: str, arm: str | None, price: float):
+    """``minutes -> (plan, all-in, launch)``: a session of ``kind`` for ``arm`` priced exactly as a launch prices it
+    (`launch_spec`, `SE.session_spec`'s budget plan, `SE.all_in` with the launch's container disk)."""
+    from types import SimpleNamespace
+    st = v.study()
+
+    def at(minutes: float) -> dict:
+        lspec = launch_spec(v, authorization, kind, minutes=float(minutes), arm=arm)
+        spec = SE.session_spec(st, lspec, SimpleNamespace(run_id="price_check", dry_run=True), REPO)
+        plan = spec.budget.plan(price_per_hour=price, authorized_usd=10 ** 6)
+        return {"plan": plan, "all_in": SE.all_in(plan, price, lspec.disk_gb), "launch": lspec}
+    return at
+
+
+def _rel(p: Path) -> str:
+    return str(p.relative_to(REPO)) if p.is_relative_to(REPO) else str(p)
+
+
+def resume_state_for(v: Variant, kind: str, arm: str, resume: str | None, *, logs: Path | None = None,
+                     plan: dict | None = None) -> tuple[dict, dict | None]:
+    """What the attempt resumes from: a fresh start without ``resume``; else the record ``stage-resume`` wrote beside
+    that archive (`attempt_budget.resume_record`, under ``logs``: the variant's logs by default), refused when absent
+    or bound to another archive. ``plan``: the kind's committed plan by default."""
+    plan = plan or json.loads((REPO / kind_plan(v, kind, arm)).read_text())
+    if not resume:
+        return AB.resume_state(None, plan), None
+    p = AB.resume_record_path(Path(logs) if logs is not None else REPO / v.logs, resume)
+    if not p.is_file():
+        raise SE.AuthorizationError(f"--resume-from {resume}: no resume record at {_rel(p)}; stage the archive with "
+                                    "stage-resume, which records what its evidence holds")
+    rec = json.loads(p.read_text())
+    if rec.get("archive") != resume:
+        raise SE.AuthorizationError(f"{_rel(p)} records {rec.get('archive')}, not {resume}")
+    return rec["state"], {"path": _rel(p), "sha256": SE.sha256_file(p)}
+
+
+def write_resume_record(v: Variant, kind: str, arm: str, archive: str, run_id: str, src_scr: Path, *,
+                        logs: Path | None = None, plan: dict | None = None) -> Path:
+    """Beside a staged resume archive: what its evidence (``<src_scr>/store/out``, the archive's content) holds
+    (`attempt_budget.resume_state`), for ``issue`` to price the attempt that takes it over."""
+    plan = plan or json.loads((REPO / kind_plan(v, kind, arm)).read_text())
+    state = AB.resume_state(Path(src_scr) / "store" / "out", plan)
+    p = AB.resume_record_path(Path(logs) if logs is not None else REPO / v.logs, archive)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(AB.resume_record(state, archive=archive, run_id=run_id, source=str(src_scr)), indent=1,
+                            allow_nan=False) + "\n")
+    return p
+
+
+def attempt(v: Variant, authorization: type, kind: str, arm: str | None, *, hard_cap_usd: float, resume: str | None,
+            g: dict, env: dict, pos: dict, logs: Path | None = None, plan: dict | None = None) -> dict | None:
+    """The attempt's terms (`attempt_budget`) at ``hard_cap_usd``: refused above the cap available now, for a cap that
+    admits no driver minute, and when what is left to do does not fit; None for a kind without an attempt rule."""
+    rule = attempt_rule(v, kind, arm, g)
+    if rule is None:
+        return None
+    a = v.arm_of(kind, arm)
+    avail = available(v, kind, a, g, env, pos)
+    if float(hard_cap_usd) > avail["cap_usd"] + 1e-9:
+        raise AB.NoFeasibleAttempt(f"${hard_cap_usd} exceeds the ${avail['cap_usd']} one attempt may be issued at now "
+                                   f"({avail['binding']}: {avail['parts']})")
+    price = float(rule["price_usd_per_hour"])
+    at = launcher_pricing(v, authorization, kind, a, price)
+    search = AB.max_driver_minutes(float(hard_cap_usd), price, lambda m: at(m)["all_in"]["all_in_usd"])
+    state, rec = resume_state_for(v, kind, a, resume, logs=logs, plan=plan)
+    t = AB.attempt_terms(rule, driver_minutes=search["driver_minutes"], state=state)
+    if not t["feasible"]:
+        raise AB.NoFeasibleAttempt(t["why"])
+    p = at(search["driver_minutes"])
+    plan = p["plan"]
+    return {**t, "cap_usd": float(hard_cap_usd), "available": avail, "price_per_hour": price, "search": search,
+            "launcher": {"setup_minutes": p["launch"].setup_minutes,
+                         "contingency_fraction": p["launch"].contingency_fraction, "disk_gb": p["launch"].disk_gb,
+                         "expected_minutes": plan.expected_minutes, "soft_stop_minutes": plan.soft_stop_minutes,
+                         "hard_terminate_minutes": plan.hard_terminate_minutes, "all_in": p["all_in"]},
+            "resume": {"archive": resume or None, "record": rec, "fresh": state["fresh"], "state": state},
+            "envelope": {k: env[k] for k in ("ceiling_usd", "spent_usd", "remaining_usd")},
+            "position": {k: pos.get(k) for k in ("fetched_utc", "project_cap_usd", "project_remaining_usd",
+                                                 "balance_usd")},
+            "rule_sha256": AB.digest(rule)}
+
+
+def attempt_of(auth) -> dict | None:
+    """The attempt terms an artifact binds (``stage_conditions.attempt_terms``), or None."""
+    sc = getattr(auth, "stage_conditions", None) or {}
+    return json.loads(sc["attempt_terms"]) if sc.get("attempt_terms") else None
 
 
 # ---- the gates ----------------------------------------------------------------------------------------------------
@@ -351,8 +475,27 @@ def gates(v: Variant, arm: str | None) -> tuple:
         ctx.evidence["dev_box_room"] = {"free_bytes": free, "bound_bytes": need, "path": str(scr)}
         return free >= need, f"{scr}: {free / GIB:.2f} GiB free for the session's {need / GIB:.2f} GiB evidence bound"
 
+    def the_launch_is_the_artifacts_attempt(ctx) -> tuple[bool, str]:
+        at = attempt_of(ctx.auth)
+        if at is None:
+            return True, "the artifact binds no attempt terms (a kind without an attempt rule)"
+        if ctx.plan is None:
+            return False, "no priced plan to hold against the artifact's attempt terms"
+        want, got = float(at["launcher"]["hard_terminate_minutes"]), float(ctx.plan.hard_terminate_minutes)
+        if abs(got - want) > 1e-6:
+            return False, (f"the launch's plan terminates at {got:.2f} min, the artifact's attempt at {want:.2f} min "
+                           f"({at['driver_minutes']} driver minutes): the attempt runs the minutes it was issued with")
+        if float(ctx.args.max_price) > float(at["price_per_hour"]) + 1e-9:
+            return False, (f"--max-price ${ctx.args.max_price}/h exceeds the ${at['price_per_hour']}/h the attempt was "
+                           "priced at")
+        if abs(float(ctx.auth.hard_cap_usd) - float(at["cap_usd"])) > 1e-9:
+            return False, f"the artifact's cap ${ctx.auth.hard_cap_usd} is not its attempt's ${at['cap_usd']}"
+        return True, (f"the artifact's attempt: {at['driver_minutes']} driver minutes, training deadline "
+                      f"{at['unit_deadline_hours']} h, hard terminate {want:.1f} min, cap ${at['cap_usd']}")
+
     out = (the_authorization_is_in_the_session_commit, the_teardown_reserve_stays, the_kind_records_are_the_bound_ones,
-           the_initialization_is_durable, the_engine_validation_applies, the_relay_has_room, the_dev_box_has_room)
+           the_initialization_is_durable, the_engine_validation_applies, the_relay_has_room, the_dev_box_has_room,
+           the_launch_is_the_artifacts_attempt)
     return out + ((the_launch_runs_the_authorized_arm_and_plan,) if arm is not None else ())
 
 
@@ -548,11 +691,9 @@ def relay_room(v: Variant, kind: str, arm: str | None, evidence: dict, *,
         evidence["relay_room"] = str(res)
         return res.accepted, f"the relay would accept the session's {need / GIB:.2f} GiB: {res}"
     sizes = checkpoint_bytes(arm=None if v.is_build(kind) else v.arm_of(kind, arm))
-    if kind in v.custom:
-        doc["build_arm"] = v.custom[kind].arm
-        unfinished.update(v.custom[kind].completion(out) if out.is_dir() else {"evidence": f"no secured evidence at {out}"})
-        doc["report"] = str(out / "report.json")
-    elif v.is_build(kind) and v.build_kinds[kind] == MIX_ARM:
+    #: (a custom kind returned above; an unreachable copy of `completion`'s custom branch stood here, removed
+    #: 2026-12-12: its names were undefined in this function)
+    if v.is_build(kind) and v.build_kinds[kind] == MIX_ARM:
         from stages.depth_merge import mix_driver as MX
         need = MX.relay_need()
         evidence["relay_need"] = need
@@ -632,9 +773,11 @@ def command(v: Variant, launch, kind: str, arm: str | None, ctx, plan) -> str:
         arm = v.arm_of(kind, arm)
         auth = f"{SE.POD_REPO}/{v.study().authorization_path(ctx.args.run_id)}"
         deadline = (ctx.evidence or {}).get("billed_window_deadline_utc")
-        hours = session_terms(v, kind, arm, kind_grant(v, kind, dry_run=getattr(ctx.args, "dry_run", False),
-                                                       arm=arm))[
-            "unit_deadline_hours"]
+        at = attempt_of(ctx.auth)
+        #: the artifact's own attempt deadline when it binds one (`attempt_budget`), else the grant's
+        hours = (at["unit_deadline_hours"] if at is not None else
+                 session_terms(v, kind, arm, kind_grant(v, kind, dry_run=getattr(ctx.args, "dry_run", False),
+                                                        arm=arm))["unit_deadline_hours"])
         cmd = (f"{DRIVERS['train']} --authorization {auth} --out {ev} --status {status} --plan {kind_plan(v, kind, arm)} "
                f"--prefix-root {DC.relay_root(arm)} --unit-deadline-hours {hours} "
                + (f"--session-deadline-utc {deadline} " if deadline else "")
@@ -846,7 +989,7 @@ def main(v: Variant, authorization: type, argv=None, *, description: str = "") -
     kind = kind or v.kinds[0]
     if argv and argv[0] == "budget":
         try:
-            out = budget(v, kind, arm)
+            out = budget(v, kind, arm, authorization=authorization, resume=resume)
         except SE.AuthorizationError as exc:
             print(f"REFUSED at $0: {exc}")
             return 11
@@ -857,7 +1000,12 @@ def main(v: Variant, authorization: type, argv=None, *, description: str = "") -
         ap.add_argument("--run-id", required=True)
         ap.add_argument("--from", dest="src", required=True)
         a = ap.parse_args(argv[1:])
-        print(stage_resume(v, a.run_id, Path(a.src)))
+        archive = stage_resume(v, a.run_id, Path(a.src))
+        if kind in v.train_kinds:
+            #: what the archive's evidence holds, for `issue` to price the attempt that takes it over
+            print(f"resume record: {write_resume_record(v, kind, v.arm_of(kind, arm), archive, a.run_id, Path(a.src))}",
+                  file=sys.stderr)
+        print(archive)
         return 0
     if argv and argv[0] in ("issue", "launch"):
         try:
@@ -885,6 +1033,18 @@ def main(v: Variant, authorization: type, argv=None, *, description: str = "") -
             print(f"REFUSED at $0: the artifact does not fund the plan this launch would run: {bad}\n"
                   "No provider resource was created.")
             return 11
+        at = json.loads(sc["attempt_terms"]) if sc and sc.get("attempt_terms") else None
+        if at is not None:
+            #: the attempt runs the minutes and takes over the archive it was issued with (`attempt_budget`)
+            if minutes is not None and abs(float(minutes) - float(at["driver_minutes"])) > 1e-9:
+                print(f"REFUSED at $0: --minutes {minutes} is not the artifact's attempt "
+                      f"({at['driver_minutes']} driver minutes)\nNo provider resource was created.")
+                return 11
+            if (resume or "") != (sc.get("resume_from") or ""):
+                print(f"REFUSED at $0: --resume-from {resume or '(none)'} is not the archive the artifact's attempt "
+                      f"was priced on ({sc.get('resume_from') or '(none)'})\nNo provider resource was created.")
+                return 11
+            minutes = str(at["driver_minutes"])
     if argv and argv[0] == "grant":
         ap = argparse.ArgumentParser(prog=f"{v.key} grant --kind {kind}")
         ap.add_argument("--decision", required=True)
@@ -931,13 +1091,19 @@ def main(v: Variant, authorization: type, argv=None, *, description: str = "") -
                 raise SE.AuthorizationError(f"{g['_source']} names no cap for the {kind} kind")
             if x.hard_cap_usd > float(cap) + 1e-9:
                 raise SE.AuthorizationError(f"${x.hard_cap_usd} exceeds the {kind} cap ${cap}")
-            bad = reserve_problems(x.hard_cap_usd, g, SE.envelope(st, g, REPO, kind), SE.live_position(REPO))
+            env_, pos_ = SE.envelope(st, g, REPO, kind), SE.live_position(REPO)
+            bad = reserve_problems(x.hard_cap_usd, g, env_, pos_)
             if bad:
                 raise SE.AuthorizationError("; ".join(bad))
+            #: an arm with an attempt rule: this attempt's minutes, training deadline and caps from what is left now
+            at = attempt(v, authorization, kind, a_, hard_cap_usd=x.hard_cap_usd, resume=resume, g=g, env=env_,
+                         pos=pos_)
             path = SE.issue(st, x.run_id, expected_usd=x.expected_usd, hard_cap_usd=x.hard_cap_usd, dry_run=x.dry_run,
                             out=Path(x.out) if x.out else None, note=x.note, kind=kind,
-                            conditions={**kind_conditions(v, kind, arm=a_), "resume_from": resume or ""})
-        except (SE.AuthorizationError, OSError, KeyError) as exc:
+                            conditions={**kind_conditions(v, kind, arm=a_), "resume_from": resume or "",
+                                        **({"attempt_terms": json.dumps(at, sort_keys=True, allow_nan=False)}
+                                           if at is not None else {})})
+        except (SE.AuthorizationError, AB.NoFeasibleAttempt, OSError, KeyError) as exc:
             print(f"REFUSED at $0: {exc}")
             return 11
         print(path)

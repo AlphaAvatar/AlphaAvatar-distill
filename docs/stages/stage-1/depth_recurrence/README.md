@@ -9,11 +9,13 @@ registered recipe and packing). It is DMR1's second variant (review report:
 pre-training gradient diagnostic on R's init is the only authorized work; section 4 keeps the 2026-11-26 design as it
 was. Stage 6 is not started.
 
-**Status (2026-12-11 UTC): V3-MSE-R FROZEN by the maintainer after reviewing the diagnostic (`6aef60c2`): the
+**Status (2026-12-12 UTC): V3-MSE-R FROZEN by the maintainer after reviewing the diagnostic (`6aef60c2`): the
 per-token normalized hidden-state MSE at a fixed lambda = 2.5, seed 20260726, 9,701 steps, with a read-only gradient
-monitor. Its formal recovery is PREPARED at $0 and READY_FOR_REVIEW: nothing is granted, issued or run
-([`V3_MSE_R_TRAINING.md`](V3_MSE_R_TRAINING.md); the diagnostic: [`V3_MSE.md`](V3_MSE.md),
-`v3_mse_diag_20261211_101527`, $0.4061 over two attempts, grant closed).** Below, V2's status as of 2026-11-30:
+monitor. Its preparation was reviewed (`6792129f`): the science passed; the maintainer selected $38 per session, $38
+over all attempts and a $1 closeout reserve; the review's $0 fixes are done and the quote updated, READY_FOR_REVIEW:
+nothing is granted, issued or run ([`V3_MSE_R_TRAINING.md`](V3_MSE_R_TRAINING.md) section 0; the diagnostic:
+[`V3_MSE.md`](V3_MSE.md), `v3_mse_diag_20261211_101527`, $0.4061 over two attempts, grant closed).** Below, V2's
+status as of 2026-11-30:
 
 **Status (2026-11-30 UTC): V2-D COMPLETE; the new V2-M NOT EXECUTED.** V2-D (`depth_loop_kept`) was granted alone
 (2026-11-29), trained in full at seed 20260726 and evaluated in both modes (`dmr1_loop_train_20261129_142639`,

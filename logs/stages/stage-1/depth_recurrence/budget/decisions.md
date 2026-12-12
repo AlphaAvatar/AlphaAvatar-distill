@@ -502,3 +502,35 @@ New decision records of this owner are appended below.
 - Not authorized: the formal training and evaluation, a GPU canary, V2-R, V3-MSE-Mix, another normalization, a
   second seed, a dynamic lambda, a cap raise or top-up, deleting protected weights, closing Stage 1 depth research.
 - Revisit when: the maintainer has reviewed the preparation and grants (or declines) the `v3_mse_train` session.
+
+## 2026-12-12 (UTC) — V3-MSE-R reviewed: science passed; $38 / $38 / $1 selected; the review's $0 fixes; READY_FOR_REVIEW
+
+- Decision (maintainer, after an independent review of 6792129f): the science design passes and stays frozen (init,
+  36-layer mapping and supervision, per-token MSE at lambda 2.5, data, packing, optimizer, 9,701 steps, seed 20260726,
+  R's same-seed control). The budget option selected: one session up to $38.00, every attempt together up to $38.00, a
+  $1.00 closeout reserve outside it, $39.00 in all; the project cap unchanged; one L40S at most $1.11/h, a 150 GB
+  container disk. This round is $0: no grant, no paid resource, no training, canary or eval-set-1.
+- What was done (no money spent; `docs/stages/stage-1/depth_recurrence/V3_MSE_R_TRAINING.md` section 0):
+  - core: the finiteness checks keep only detached scalars (a dict of the terms had kept the graph of every
+    unweighted branch alive into the next micro-batch's forward: 16 / 14 saved tensors in the monitor's base /
+    auxiliary pass on a CPU model); the monitor's passes build only the terms they weigh; the step's learning rate is
+    written into `param_groups` only after every check; refusal evidence is written whole (atomic rename);
+  - the driver minutes are searched over integer ticks of 0.1 minute (the float bisection looped at $37.9076 and
+    $35.95); every attempt's cap, minutes and training deadline are recomputed at issue from what is left and what
+    the earlier attempt's secured evidence holds, bound into its artifact (`depth_merge/attempt_budget.py`);
+  - the save-point mirror secures `nonfinite/*.json` per attempt (`train/nonfinite/<attempt>/`);
+  - the kd_chunk 512 -> 256 fallback recorded as a NEW identity under the current protocol (config and plan sha256
+    change; the trainer refuses a 512 save point): never a resume, a maintainer decision.
+- Proposal (a quote, NOT a grant): $38.00 per session, $38.00 over all attempts, $1.00 reserve, $39.00 in all.
+  - Through the launcher: 1,869.9 driver minutes, all-in $37.9981 (1,870.0 min: $38.0001); training deadline
+    28.07 h (22.5% over the expected 22.92 h); expected $27.35.
+  - Later attempts: recomputed (e.g. after a $0.35 setup failure: $37.65, 1,852.3 min, 27.78 h; a resume whose
+    remaining work does not fit is refused).
+- Live read 2026-12-12T11:05Z: committed $1,310.6715, $39.3285 under the $1,350 cap; balance $49.35; no pod or
+  volume. The relay would accept the session's 39.99 GiB need; the dev box has 51.93 GiB free.
+- Risks: a host more than 22.5% slower than V2-D ends the session INCOMPLETE and, after a full-length attempt, the
+  ceiling leaves no feasible resume; memory is estimated (about 40.1 GiB allocated), not measured with AdamW's state;
+  an OOM after the first save point cannot be met with kd_chunk 256 under the same identity.
+- Not authorized: the formal training and evaluation, a GPU canary, a diagnostic rerun, V2-R, V3-MSE-Mix, another
+  normalization, a second seed, a dynamic lambda, a cap raise or top-up.
+- Revisit when: the maintainer has reviewed this round and grants (or declines) the `v3_mse_train` session.

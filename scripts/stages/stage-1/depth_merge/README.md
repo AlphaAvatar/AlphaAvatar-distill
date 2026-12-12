@@ -14,6 +14,7 @@ nothing granted, issued or run.
 | `plan.py` | any DMR1 arm's two units from SOB1's committed depth plan, every other field compared |
 | `train_driver.py` | pod driver of every DMR1 training kind: SOB1's `run_unit` bound to the arm's design; a recurrent arm's init staged with its config; the vLLM plugin on the runners' path |
 | `session.py` | the round's launcher machinery (one `Variant` per study): gates, issue, launch spec, closeout completion |
+| `attempt_budget.py` | one attempt's cap, driver minutes (integer ticks of 0.1 min) and training deadline, recomputed at every issue from what is left and from the earlier attempt's secured evidence (an arm whose grant carries an `attempt_rule`) |
 | `launch.py` | variant 1's launcher (kinds `dmr1_merge_build`, `dmr1_merge_train`) |
 | `analysis.py` | the registered comparisons C1-C3 from the sealed sets, and the Holm sensitivity line |
 | `proposal.py` | variant 1's two proposals and variants 2 and 3's estimates |

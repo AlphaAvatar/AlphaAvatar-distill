@@ -9,6 +9,7 @@ template: [`../README.md`](../README.md).
 | lesson | date | status |
 | --- | --- | --- |
 | [Finish the last save point's copy before putting the final](training/finish-the-last-save-point-copy-before-the-final.md) | 2026-12-04 | repaired; teardown gate open |
+| [A check that keeps a loss keeps its graph](training/a-check-that-keeps-a-loss-keeps-its-graph.md) | 2026-12-12 | repaired at $0 (caught in review) |
 
 ## Pods: acquisition, setup, monitoring, teardown
 
@@ -27,3 +28,4 @@ template: [`../README.md`](../README.md).
 | [A reported number carries its scope](records/a-reported-number-carries-its-scope.md) | 2026-12-08 | corrected in the reports |
 | [A gate that reads a file is tested on the file its writer produces](records/a-gate-on-a-file-is-tested-on-its-writer-s-output.md) | 2026-12-08, 2026-12-10 | repaired twice |
 | [The pod recomputes a kind's conditions from the files it holds](records/the-pod-recomputes-the-conditions-from-tracked-files.md) | 2026-12-11 (twice) | repaired (`v3_mse.baseline`, `v3_mse_training.comparator`); clean bundle clone and the experiment's tests before a new kind's grant |
+| [Price every attempt from what is left, in integer ticks](records/price-every-attempt-from-what-is-left.md) | 2026-12-12 | repaired at $0 (caught in review) |

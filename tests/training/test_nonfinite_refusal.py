@@ -11,10 +11,15 @@ a refusal must leave untouched: the parameters, the optimizer state, the step co
   weight), a non-finite hidden-state loss, a non-finite gradient behind finite losses; each writes strict-JSON
   evidence and leaves the weights, the optimizer state and the step as they were;
 * a checkpoint of non-finite state is refused and the last valid checkpoint stays the last one written;
-* the gradient check is the clip's own norm: with finite values the update is bit for bit `clip_grad_norm_`'s.
+* the gradient check is the clip's own norm: with finite values the update is bit for bit `clip_grad_norm_`'s;
+* (2026-12-12, the maintainer's review of 6792129f) a refusal on a warmup step that is not the first leaves the
+  optimizer's WHOLE `state_dict()` as it was, its `param_groups` (the learning rate) included: before the fix the
+  step's learning rate was written into `param_groups` before any check, so a refused step still moved it; the
+  refusal's evidence file is written whole (an atomic rename).
 """
 from __future__ import annotations
 
+import copy
 import json
 import sys
 from pathlib import Path
@@ -200,3 +205,57 @@ def test_with_finite_values_the_update_is_clip_grad_norm_s_bit_for_bit(tmp_path,
     monkeypatch.undo()
     for (n, x), (_, y) in zip(a.student.named_parameters(), b.student.named_parameters()):
         assert torch.equal(x, y), n
+
+
+def _state_dict_equal(a: dict, b: dict) -> None:
+    assert a["param_groups"] == b["param_groups"]                   #: the learning rate, betas, eps, every key
+    assert a["state"].keys() == b["state"].keys()
+    for k in a["state"]:
+        assert a["state"][k].keys() == b["state"][k].keys()
+        for x, v in a["state"][k].items():
+            w = b["state"][k][x]
+            if torch.is_tensor(v):
+                torch.testing.assert_close(v, w, rtol=0, atol=0, equal_nan=True)
+            else:
+                assert v == w
+
+
+@pytest.mark.parametrize("inject", ["gradient", "hidden_state_loss"])
+def test_a_refused_warmup_step_leaves_the_whole_optimizer_state_dict(tmp_path, monkeypatch, inject):
+    """Warmup over 4 steps: steps 1 and 2 train, step 3 is refused. The optimizer's `state_dict()` after the refusal
+    is the one before it, `param_groups` included (step 3's learning rate differs from step 2's, so the old early
+    write moved it); once the cause is gone, step 3 trains exactly as on a twin that never saw the refusal."""
+    sched = {"total_steps": 6, "warmup_steps": 4, "min_lr_frac": 0.1}
+    tr, twin = trainer(tmp_path / "a", schedule=sched), trainer(tmp_path / "b", schedule=sched)
+    for _ in range(2):
+        tr.step_once()
+        twin.step_once()
+    lr3 = tr.cfg["optim"]["lr"] * T.lr_factor(2, 6, 4, 0.1)
+    assert tr.opt.param_groups[0]["lr"] != lr3                     #: the refused step's rate is a different one
+    before = copy.deepcopy(tr.opt.state_dict())
+    rng = torch.get_rng_state().clone()
+    undo = []
+    if inject == "gradient":
+        _, p = _first(tr, "layers.0.self_attn.v_proj")
+        undo.append(p.register_hook(lambda g: g * float("inf")).remove)
+    else:
+        real = HS.relative_squared_error_sum
+        monkeypatch.setattr(HS, "relative_squared_error_sum", lambda h, r, t, i: real(h, r, t, i) * float("inf"))
+        undo.append(monkeypatch.undo)
+    try:
+        with pytest.raises(REFUSAL):
+            tr.step_once()
+    finally:
+        for u in undo:
+            u()
+    _state_dict_equal(tr.opt.state_dict(), before)
+    assert tr.step == 2 and all(p.grad is None for p in tr.student.parameters())
+    assert torch.equal(torch.get_rng_state(), rng)
+    ev = sorted((Path(tr.out_dir) / "nonfinite").glob("*"))
+    assert [q.name for q in ev] == ["step_000003.json"]              #: whole: no temporary file left beside it
+    assert strict(ev[0])["lr"] == pytest.approx(lr3)
+    tr.step_once()
+    twin.step_once()
+    for (n, x), (_, y) in zip(tr.student.named_parameters(), twin.student.named_parameters()):
+        assert torch.equal(x, y), n
+    _state_dict_equal(tr.opt.state_dict(), twin.opt.state_dict())

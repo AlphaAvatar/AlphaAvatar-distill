@@ -156,6 +156,12 @@ def _tiny_env(tmp_path):
 
 @pytest.fixture()
 def tiny(tmp_path, monkeypatch):
+    #: the driver sets PYTORCH_CUDA_ALLOC_CONF for its whole process (`v3_mse_driver.main`); run in-process here it
+    #: would outlive the test and reach every later trainer in the same pytest process (which then logs
+    #: `execution_options`: tests/training/test_train.py::test_the_gradient_host_offload_changes_no_number failed
+    #: after this file). Set through monkeypatch to the value the driver sets, it is undone after each test.
+    import os
+    monkeypatch.setenv("PYTORCH_CUDA_ALLOC_CONF", os.environ.get("PYTORCH_CUDA_ALLOC_CONF") or "expandable_segments:True")
     d = _tiny_design()
     env = _tiny_env(tmp_path)
     d["initialization"]["model_safetensors_sha256"] = V.sha256_file(env.init_dir / "model.safetensors")

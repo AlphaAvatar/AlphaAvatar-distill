@@ -89,7 +89,18 @@ def test_the_gram_entries_equal_an_independent_computation_and_shared_blocks_cou
     assert sum(b["aux_sq_share"] for b in got["blocks"].values()) == pytest.approx(1.0, rel=1e-9)
     assert set(got["logical_layers"]) == {str(p) for p in range(len(SCHED))}
     assert sum(v["direct_aux_share"] for v in got["logical_layers"].values()) == pytest.approx(1.0, rel=1e-9)
-    assert got["losses"]["mse"] == pytest.approx(got["losses"]["mse_from_aux_pass"], rel=1e-9)
+    #: the losses against the trainer's own accumulation building EVERY term (the monitor's passes build only the
+    #: terms they weigh: CE / KD in the base pass, the hidden-state term in the auxiliary one)
+    lc = tr.cfg["loss"]
+    ids, mask = tr.train_ids[[0, 3]], tr.train_mask[[0, 3]]
+    content = None if tr.train_content is None else tr.train_content[[0, 3]]
+    ce_t = int(mask[:, 1:].sum())
+    kd_t = int(T.prediction_mask(mask, lc["kd_scope"], content, input_ids=ids, think_ids=tr.think_ids).sum())
+    acc = tr._accumulate(2, 1, ids, mask, content, None, ce_t, kd_t, (0.0, 0.0, 1.0), lambda *a, **k: None)
+    tr.opt.zero_grad(set_to_none=True)
+    assert got["losses"]["mse"] == pytest.approx(acc["hidden"] / acc["hidden_total"], rel=1e-12)
+    assert got["losses"]["ce"] == pytest.approx(acc["ce"] / ce_t, rel=1e-12)
+    assert got["losses"]["kd"] == pytest.approx(acc["kd"] / kd_t, rel=1e-12)
     assert got["losses"]["weighted"]["mse"] == pytest.approx(LAM * got["losses"]["mse"], rel=1e-12)
 
 

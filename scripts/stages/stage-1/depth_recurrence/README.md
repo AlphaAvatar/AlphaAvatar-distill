@@ -15,7 +15,7 @@ authorized. The training, takeover, completion and analysis code is the round's 
 | `engine_check.py` | the GPU engine validation EACH session runs on its own arm before training: HF cached vs no-cache, vLLM's greedy generation re-scored by HF, a shared-cache fault that must fail; each against the same weights as a stock Qwen3 of the base's depth (the plan's `control_config`) |
 | `launch.py` | the launcher: kinds `dmr1_loop_train` (V2, one session per arm), `v3_mse_diag` (V3-MSE-R's diagnostic, closed) and `v3_mse_train` (V3-MSE-R's recovery, arm `depth_loop_real_mse`, prepared, not granted); refuses until a plan, a proposal and a grant exist |
 | `v3_mse.py`, `v3_mse_driver.py` | V3-MSE's diagnostic: design, conditions, completion, strict-JSON analysis (`analyze --store ... [--write/--check]`); the on-pod driver |
-| `v3_mse_training.py` | V3-MSE-R's recovery at $0: the training design, the REAL init record, the monitor's step 0 from the diagnostic's records, the preflight against R's unit and R's control, the proposal priced through the launcher's arithmetic |
+| `v3_mse_training.py` | V3-MSE-R's recovery at $0: the training design, the REAL init record, the monitor's step 0 from the diagnostic's records, the preflight against R's unit and R's control, the proposal priced through the launcher's arithmetic (integer-tick search) with its `attempt_rule` for every later attempt |
 | `tests/` | `pytest scripts/stages/stage-1/depth_recurrence/tests`, including the real training driver end to end for depth_merge and both loop arms, and both real schedules on a tiny model |
 
 The model itself is core: `aadistill.initialization.adapters.recurrent_depth` (HF) and `recurrent_depth_vllm` (vLLM),

@@ -248,13 +248,19 @@ def with_pointer(rec: dict) -> dict:
 
 
 class SavepointMirror(threading.Thread):
-    """Copies each save point the trainer completes to the relay, then removes the unit's previous one there."""
+    """Copies each save point the trainer completes to the relay, then removes the unit's previous one there; on every
+    round, the trainer's small files into the unit's evidence (`copy_small`). ``attempt`` (the session's run id) names
+    the directory this attempt's refusal evidence lands in, so no attempt's evidence overwrites another's; the mirror's
+    start time (UTC) when not given."""
 
     def __init__(self, unit: str, out_dir: Path, ev_unit: Path, total_steps: int, prefix: str, every: float = WATCH_EVERY_S,
-                 d: dict | None = None):
+                 d: dict | None = None, attempt: str | None = None):
         super().__init__(daemon=True)
         self.unit, self.out_dir, self.ev_unit, self.total = unit, Path(out_dir), Path(ev_unit), int(total_steps)
         self.prefix, self.every, self.d = prefix, every, d or DURABILITY
+        self.attempt = attempt or time.strftime("mirror_%Y%m%dT%H%M%SZ", time.gmtime())
+        if not self.attempt or "/" in self.attempt or self.attempt.startswith("."):
+            raise ValueError(f"attempt {self.attempt!r} is not a directory name")
         self.stop = threading.Event()
         self.path = self.ev_unit / "savepoints.json"
 
@@ -312,6 +318,17 @@ class SavepointMirror(threading.Thread):
                 shutil.copyfile(self.out_dir / n, dest / n)
         for p in self.out_dir.glob("run_completion_resume_step*.json"):
             shutil.copyfile(p, dest / p.name)
+        #: the trainer's refusal evidence (`aadistill.training.train`: ``nonfinite/step_<n>.json``,
+        #: ``nonfinite/checkpoint_<n>.json``, each written whole by an atomic rename), into this attempt's own
+        #: directory: the poll secures it to the dev box, so it outlives the pod, and a later attempt -- which takes
+        #: this evidence over -- writes beside it, never over it
+        refused = sorted((self.out_dir / "nonfinite").glob("*.json")) if (self.out_dir / "nonfinite").is_dir() else []
+        if refused:
+            nf = dest / "nonfinite" / self.attempt
+            nf.mkdir(parents=True, exist_ok=True)
+            for p in refused:
+                if not (nf / p.name).is_file() or (nf / p.name).read_bytes() != p.read_bytes():
+                    shutil.copyfile(p, nf / p.name)
         log = self.out_dir / "train_stdout.log"
         if log.is_file():
             (dest / "train_stdout.tail.log").write_bytes(log.read_bytes()[-200_000:])
@@ -713,7 +730,7 @@ def main(argv=None, *, study_launch=None) -> int:
                 if row["training_deadline"]["seconds"] <= 0:
                     raise DriverError(f"{name}: the session cannot secure a save point before its hard deadline "
                                       f"({row['training_deadline']}); not starting the trainer")
-                mirror = SavepointMirror(name, out_dir, ev_unit, steps, unit_prefix, d=dur)
+                mirror = SavepointMirror(name, out_dir, ev_unit, steps, unit_prefix, d=dur, attempt=attempt)
                 mirror.start()
                 mark(f"TRAIN_START:{name}")
                 t0 = time.time()

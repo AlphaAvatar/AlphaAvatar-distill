@@ -146,7 +146,7 @@ def train_unit(u: dict, row: dict, ev_unit: Path, out_dir: Path, unit_prefix: st
     if row["training_deadline"]["seconds"] <= 0:
         raise DriverError(f"{name}: the session cannot secure a save point before its hard deadline "
                           f"({row['training_deadline']}); not starting the trainer")
-    mirror = TD.SavepointMirror(name, out_dir, ev_unit, steps, unit_prefix, d=dur)
+    mirror = TD.SavepointMirror(name, out_dir, ev_unit, steps, unit_prefix, d=dur, attempt=getattr(a, "attempt", None))
     mirror.start()
     mark(f"TRAIN_START:{name}")
     t0 = time.time()

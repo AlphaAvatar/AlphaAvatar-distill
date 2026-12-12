@@ -218,8 +218,14 @@ def test_the_closed_diagnostic_grant_funds_nothing_here():
     assert prop["status"] == "proposed" and prop["authorizes"].startswith("nothing")
     assert all(prop["fits"].values()), prop["fits"]
     t = prop["kinds"][L.V3_TRAIN_KIND]["per_arm"][VT.ARM]
-    assert t["per_session_hard_cap_usd"] == 36.0 and prop["ceiling_usd"] == 38.0 and prop["teardown_reserve_usd"] == 1.0
-    assert prop["terms"]["launcher"]["all_in"]["all_in_usd"] <= 36.0
+    #: the maintainer's 2026-12-12 selection: $38 per session, $38 over every attempt, $1 reserve outside it
+    assert t["per_session_hard_cap_usd"] == 38.0 and prop["ceiling_usd"] == 38.0 and prop["teardown_reserve_usd"] == 1.0
+    assert (t["driver_minutes"], t["unit_deadline_hours"]) == (1869.9, 28.07)
+    assert prop["terms"]["launcher"]["all_in"]["all_in_usd"] == 37.9981 <= 38.0
+    assert prop["terms"]["driver_search"]["next_tick_all_in_usd"] > 38.0
+    #: every later attempt is priced by the rule the proposal carries (`depth_merge.attempt_budget`)
+    assert t["attempt_rule"] == VT.attempt_rule() and prop["terms"]["first_attempt"]["feasible"]
+    assert prop["gpus"] == {"NVIDIA L40S": 1.11} and prop["storage"]["container_disk_gb"] == 150
 
 
 def test_the_conditions_the_pod_recomputes_need_no_untracked_file(tmp_path):
@@ -330,3 +336,49 @@ def test_an_undefined_statistic_is_null_with_its_reason_and_a_non_finite_one_is_
         V._summ([1.0, float("inf")])
     assert V._ratio(0.0, 0.0) is None
     json.dumps(s, allow_nan=False)
+
+
+def test_a_kd_chunk_fallback_is_a_new_identity_and_never_resumes_a_512_checkpoint(tmp_path):
+    """The report's out-of-memory step for the forward / KD phase (loss.kd_chunk 512 -> 256) changes the unit's
+    config, so under the current protocol it is a NEW identity: the trainer refuses to restore a save point written
+    under 512 (its config sha256), and the artifact's plan binding refuses the re-derived plan (its sha256). Nothing
+    rewrites the identity or drops the save point; the protocol has no kd_chunk change WITHIN an identity. An
+    execution-only setting (the plan's ``execution``: the trainer's environment) stays outside the config and its
+    hash, so the unit's save points stay resumable under it."""
+    from aadistill.infrastructure.manifest import sha256_json
+    from stages.depth_merge import plan as PL
+    from stages.depth_recurrence import launch as L
+    from stages.single_operator_budget import train_driver as SD
+    p = plan()
+    cfg = p["units"][0]["config"]
+    assert "kd_chunk" not in cfg["loss"] and T.KD_CHUNK_DEFAULT == 512              #: the plan runs 512
+    small = json.loads(json.dumps(cfg))
+    small["loss"]["kd_chunk"] = 256
+    assert sha256_json(small) != sha256_json(cfg)
+    assert "PYTORCH_CUDA_ALLOC_CONF" not in json.dumps(cfg) and p["execution"]["trainer_env"]
+    #: the artifact binds the committed plan; a plan re-derived with kd_chunk 256 is another file and refused
+    sc = {**L.kind_conditions(L.V3_TRAIN_KIND, arm=VT.ARM), "kind": L.V3_TRAIN_KIND}
+    q = json.loads(json.dumps(p))
+    q["units"][0]["config"] = small
+    other = tmp_path / "plan_kd256.json"
+    other.write_text(PL.render(q))
+    assert SD.authorized_plan_problems(sc, p, PL.out_path(VT.ARM), L.V3_TRAIN_KIND) == []
+    bad = SD.authorized_plan_problems(sc, q, other, L.V3_TRAIN_KIND)
+    assert bad and bad[0].startswith("plan_sha256")
+    #: the trainer itself: a save point of the 512 config does not restore under 256 (a toy student, the same check)
+    sys.path.insert(0, str(REPO / "tests/training"))
+    from test_hidden_state import cfg as toy_cfg, student, teacher               # noqa: E402
+    from test_train import toy_blocks                                               # noqa: E402
+    def toy(kd_chunk: int):
+        c = toy_cfg(tmp_path / "a")
+        c["loss"]["kd_chunk"] = kd_chunk
+        T.validate_train_config(c)
+        return T.Trainer(c, student(), toy_blocks(), teacher=teacher(), device="cpu")
+    a = toy(512)
+    a.step_once()
+    ck = a.save_checkpoint()
+    with pytest.raises(ValueError, match="different config"):
+        toy(256).restore(ck)
+    same = toy(512)
+    same.restore(ck)
+    assert same.step == 1

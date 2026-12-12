@@ -321,6 +321,8 @@ def _run(tmp: Path, monkeypatch, arm: str, out: Path, resume: Path | None = None
     from stages.teacher_parent_initialization import train_driver as TD
     import os
     monkeypatch.setenv("PYTHONPATH", os.environ.get("PYTHONPATH", ""))     #: the driver sets it for a loop arm
+    #: `train_unit` sets the memory-probe steps for its trainer process in os.environ: undone after the test
+    monkeypatch.setenv("AADISTILL_MEMORY_PROBE_STEPS", os.environ.get("AADISTILL_MEMORY_PROBE_STEPS", "0"))
     L, kind = DTD.launcher_of(arm)
     plan_p = tmp / f"plan_{arm}.json"
     plan = json.loads(plan_p.read_text())

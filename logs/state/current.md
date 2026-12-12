@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-11 (UTC). V3-MSE-R FROZEN by the maintainer (per-token normalized MSE, lambda 2.5, seed 20260726, 9,701 steps, read-only gradient monitor); its formal recovery PREPARED at $0 and READY_FOR_REVIEW (`docs/stages/stage-1/depth_recurrence/V3_MSE_R_TRAINING.md`): nothing granted, issued or run. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
+**Updated:** 2026-12-12 (UTC). V3-MSE-R REVIEWED by the maintainer (6792129f): the science passes and stays FROZEN; budget option $38 per session / $38 cumulative / $1 reserve selected; the review's $0 fixes done and the quote updated, READY_FOR_REVIEW (`docs/stages/stage-1/depth_recurrence/V3_MSE_R_TRAINING.md` section 0): nothing granted, issued or run. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,14 +9,23 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE; V3-MSE-R FROZEN, ITS RECOVERY PREPARED AT $0, READY_FOR_REVIEW (NO TRAINING AUTHORIZED). NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE; V3-MSE-R FROZEN AND REVIEWED, THE REVIEW'S $0 FIXES DONE, $38 / $38 / $1 QUOTED, READY_FOR_REVIEW (NO TRAINING AUTHORIZED). NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+- **V3-MSE-R review fixes (maintainer 2026-12-12, after reviewing 6792129f; budget $0).**
+  - Science passed and frozen; budget option selected: $38 per session, $38 over all attempts, $1 reserve ($39).
+  - Fixed: the finiteness checks hold only detached scalars and the monitor's passes build only the terms they weigh
+    (an unweighted branch's graph had outlived its micro-batch); integer-tick search of the driver minutes (the float
+    bisection looped at $37.9076); every attempt's cap, minutes and training deadline recomputed at issue from what is
+    left and from the earlier attempt's secured evidence (`depth_merge/attempt_budget.py`); the learning rate written
+    only after every check; refusal evidence secured per attempt; kd_chunk 256 recorded as a new identity.
+  - Quote through the launcher: 1,869.9 driver minutes, all-in $37.9981, training deadline 28.07 h (22.5% margin),
+    expected $27.35. Ledger 2026-12-12T11:05Z: committed $1,310.6715, $39.3285 left, balance $49.35; no pod or volume.
 - **V3-MSE-R formal recovery (maintainer 2026-12-11, after reviewing 6aef60c2; budget $0).**
   - Frozen: L_total = 0.25 CE + KD + 2.5 L_MSE (`relative_squared_error_v1`, all 36 logical layers, the KD rows); R's
     untrained init; seed 20260726; 9,701 steps; monitor steps 100 / 1,212 / 3,636 / 6,060 / 8,484 / 9,701 (step 0
     reused from the diagnostic).
   - Prepared: arm `depth_loop_real_mse`, kind `v3_mse_train` (DMR1 chain); design `v3_mse_training_design.json`;
     plan, REAL init record, preflight PASSED against R's unit (R control re-scored 120/570 and 97/570), proposal
-    `plans/proposal_v3_mse_train.json` (quote $36 / $38 / $1; expected $27.35; 15% training-time margin).
+    `plans/proposal_v3_mse_train.json` (then quoted $36 / $38 / $1; replaced 2026-12-12 by $38 / $38 / $1).
   - Core fixes: per-token non-finite checks, non-finite refusal of the update and of checkpoints, read-only
     `gradient_monitor`; the diagnostic result re-exported as strict JSON.
   - Report: `docs/stages/stage-1/depth_recurrence/V3_MSE_R_TRAINING.md`. NOT authorized: the training, a canary,
