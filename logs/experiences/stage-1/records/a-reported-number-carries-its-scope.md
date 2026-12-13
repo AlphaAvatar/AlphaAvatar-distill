@@ -1,8 +1,10 @@
 # A reported number carries its scope: what it identifies, where it was observed, what it is divided by
 
-- **Date:** 2026-12-08 (UTC)
+- **Date:** 2026-12-08 (UTC); again 2026-12-13 (V3-MSE-R's result, found by the maintainer's review)
 - **Status:** corrected in the reports (`docs/stages/stage-1/depth_margin_selection/REPORT_SEED2.md` sections 1, 2 and 4;
-  the paired units also in `docs/stages/stage-1/depth_end_residual_selection/REPORT.md` section 4).
+  the paired units also in `docs/stages/stage-1/depth_end_residual_selection/REPORT.md` section 4); 2026-12-13: repaired
+  in code (`v3_mse_result.decoding` reads one scope per statistic, `layers` counts improved layers, `structure`
+  compares the executed schedules), regressions in `depth_recurrence/tests/test_v3_mse_result.py`, report section 0.
 - **Where:** the real-margin second seed's report, found by the maintainer's review.
 - **Applies to:** every report that states an identity check, a memory or timing reading, or a rate of a unit whose
   scored rows are not its prompts.
@@ -21,6 +23,16 @@ Three statements in one report each named the right number but the wrong scope:
    run, recorded a reserved peak of 41.30 GiB and no free memory at all.
 3. The paired answerability and safety units were labelled with their prompt counts (120 and 100), but their
    headline `pair_correct` is a rate over pairs (60 and 50).
+
+The second occurrence (2026-12-13, `docs/stages/stage-1/depth_recurrence/V3_MSE_R_RESULT.md`), four more:
+
+4. A "static fluid" decode rate divided the whole 720-task fluid run's tokens (interactive episodes and the six
+   excluded items included) by that run's wall time. The 570 static items ran inside the one batched run and have no
+   wall time of their own.
+5. A "capability units" rate put eight units' tokens over a run time that covered nine.
+6. "Every layer is closer to the teacher" was written when 35 of 36 were; layer 0 had moved away.
+7. V2-D was called "the same structure, the same recurrence" because the schedule RULE was the same; the executed
+   `layer_to_block` differed at 25 of 36 positions and the init differed too.
 
 ## Cause
 
@@ -42,8 +54,17 @@ peak, a prompt count) reads as the same fact and is not.
 - For a unit whose headline is not per prompt, read the metric's own denominator (`metrics.pairs` for
   `pair_correct`) and write both counts: "120 prompts, 60 pairs".
 - Write "bit for bit" only when bytes or tensors were compared.
+- Compute a rate in code from ONE scope's records: numerator and denominator from the same set. When a subset ran
+  inside a larger batched run, report its tokens and per-turn rates and write "not available" for its throughput.
+- Count, never generalize: "35/36 layers improved" is a computed count with the exception named; "every" needs the
+  count to say so.
+- Call two arms "the same structure" only after comparing what they executed (the schedules position by position, the
+  init), not the rule that produced them.
 
 ## Reflection
+
+The 2026-12-13 slips are the same failure in the same place: sentences written by hand from a summary field. Each was
+caught by recomputing from the records, which is what the code now does.
 
 All three slips were in the descriptive part of the report, not in the comparisons. The comparisons were computed by
 code from the records, and these sentences were written by hand from summaries.

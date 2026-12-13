@@ -255,20 +255,25 @@ def test_the_conditions_the_pod_recomputes_need_no_untracked_file(tmp_path):
 
 
 def test_the_closeout_reads_the_arm_s_own_design_and_reports_an_empty_store_incomplete(tmp_path):
+    """The closeout writes its run's completion and the arm's finals record: under a root of its own (a copy of the
+    plan), so the real ones are never written. 2026-12-13: this test ran on the repository's root, overwrote the real
+    finals record's COMPLETE retention with its own INCOMPLETE one, and the polluted record was committed."""
     from stages.depth_merge import session as S
     from stages.depth_recurrence import launch as L
     run_id = "v3_mse_train_closeout_test"
     finals = S.finals_record(L.VARIANT, L.V3_TRAIN_KIND, VT.ARM)
-    existed = finals.is_file()
-    try:
-        got = S.completion(L.VARIANT, L.V3_TRAIN_KIND, VT.ARM, run_id, tmp_path, lfs_sha=lambda *_a, **_k: None)
-    finally:
-        #: the closeout writes its run's completion and the arm's finals record: neither may outlive the test
-        shutil.rmtree(REPO / L.STUDY.run_dir(run_id), ignore_errors=True)
-        if not existed:
-            finals.unlink(missing_ok=True)
+    real = finals.read_bytes() if finals.is_file() else None
+    root = tmp_path / "root"
+    plan = S.kind_plan(L.VARIANT, L.V3_TRAIN_KIND, VT.ARM)
+    (root / plan).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(REPO / plan, root / plan)
+    got = S.completion(L.VARIANT, L.V3_TRAIN_KIND, VT.ARM, run_id, tmp_path / "scr", root=root,
+                       lfs_sha=lambda *_a, **_k: None)
     assert got["status"] == "INCOMPLETE" and "evidence" in got["unfinished"]
     assert finals.name == f"finals_{VT.ARM}.json" and finals.parent.name == "storage"
+    assert (root / finals.relative_to(REPO)).is_file()
+    assert (finals.read_bytes() if finals.is_file() else None) == real, "the closeout test wrote the real finals record"
+    assert not (REPO / L.STUDY.run_dir(run_id)).exists()
 
 
 def test_the_training_driver_s_real_output_passes_the_teardown_gate_under_this_kind(tmp_path, monkeypatch):

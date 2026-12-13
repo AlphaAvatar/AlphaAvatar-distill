@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-13 (UTC). V3-MSE-R COMPLETE (`v3_mse_train_20261212_122313`; $27.0435 over two attempts; the kind's grant CLOSED), waiting for review (`docs/stages/stage-1/depth_recurrence/V3_MSE_R_RESULT.md`): static fluid core 143/570 thinking and 146/570 non-thinking vs R's same-seed 120 / 97, single seed, a combined scheme (no V2-R). R stays the STAGE 1 DEPTH INITIALIZATION BASELINE (no replacement without the maintainer); Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
+**Updated:** 2026-12-13 (UTC). V3-MSE-R COMPLETE; the maintainer's review ACCEPTED its main measurements (single seed, exploratory, combined effect of recurrence and the term); the V2 route CANCELLED; closeout revision and post-hoc diagnostics done at $0, READY_FOR_REVIEW (`docs/stages/stage-1/depth_recurrence/V3_MSE_R_RESULT.md`, `V3_MSE_R_POSTHOC.md`). R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN; the next direction is the maintainer's. NOTHING RUNNING, NOTHING BILLING.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,14 +9,29 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. V3-MSE-R COMPLETE, WAITING FOR REVIEW. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. V3-MSE-R ACCEPTED (main measurements); V2 ROUTE CANCELLED; CLOSEOUT REVISION READY_FOR_REVIEW. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+- **V3-MSE-R closeout revision (maintainer review 2026-12-13; budget $0).**
+  - Decisions: main measurements accepted; single-seed exploratory, no threshold, no baseline change; all V3-MSE-R and
+    R assets kept; the V2 route (V2-R included) cancelled, V2-D / V2-M records kept; Stage 1 depth OPEN.
+  - Corrected (`v3_mse_result.py`, re-run): decoding by scope (720-task run vs 714 formal core vs 570 static core, the
+    last two without a time of their own); 35/36 layers improved (layer 0 not) on the probe and the 64 sequences;
+    `val_hidden_by_layer` exported; V2-D differs from V3 in init, schedule (25/36 positions) and the term; V3's val KD
+    falls overall (9696 -> 9701 +0.00006); R's final val KD 0.4445. The formal evaluation section is byte-identical.
+  - Post-hoc (`v3_mse_posthoc.py`, `results/v3_mse_r_posthoc.json`, `V3_MSE_R_POSTHOC.md`): non-thinking
+    counterfactual_arith + defined_ops = 26 of +49; both naturally terminated +24 / +48; extra degeneration sits inside
+    the thinking span, in inductive and grid families, and nets about zero in the paired transitions.
+  - Repaired: the committed finals record `storage/finals_depth_loop_real_mse.json` was a closeout test's (INCOMPLETE);
+    restored by the real retention check (COMPLETE, verified, 13:48:58Z); the test now uses its own root.
+  - Not authorized: any grant, GPU, training or regeneration; any V2 work; V3-MSE-Mix, a second seed, another
+    normalization, a dynamic lambda; designing or pricing a next round.
 - **V3-MSE-R COMPLETE (maintainer approval 2026-12-12 after re-reviewing 5b3d8c51).**
   - Attempt 1 `v3_mse_train_20261212_115644` stopped at the engine check ($0.153; inner-model init names, repaired
     09e06b0d); attempt 2 `v3_mse_train_20261212_122313` ALL_DONE ($26.8905): 9,701 steps, final `8eef0301…` on the
     relay, eval-set-1 both modes; pod deleted, provider confirms, watchdog ended.
   - Static fluid core vs R s20260726: thinking 143 vs 120 (+4.04 pp [+0.52, +7.54]), non-thinking 146 vs 97 (+8.60 pp
-    [+4.90, +12.22]); final validation KD 0.396 (V2-D 0.405, R 0.445); 36-layer hidden-state error 0.139 (V2-D 2.044);
-    decode work and KV cache 2.25x R's. Single seed, combined scheme; no baseline change.
+    [+4.90, +12.22]); final validation KD 0.3958 (V2-D 0.4051, R 0.4445); 36-layer probe relative squared error 0.139
+    (35/36 layers improved; V2-D 2.044, another init and schedule); 36 vs 16 logical block executions per token (KV per
+    token likewise 2.25x), measured decoding 0.26-0.70x R's. Single seed, combined scheme; no baseline change.
   - Report `docs/stages/stage-1/depth_recurrence/V3_MSE_R_RESULT.md`; result `results/v3_mse_r_result.json`; grant
     CLOSED ($10.9565 + $1 void). Ledger 2026-12-13T12:39Z: committed $1,337.715, $12.285 left, balance $22.31.
 - **V3-MSE-R review fixes (maintainer 2026-12-12, after reviewing 6792129f; budget $0).**

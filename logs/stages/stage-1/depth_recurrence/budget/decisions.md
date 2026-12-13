@@ -564,3 +564,40 @@ New decision records of this owner are appended below.
 - Not started: V2-R, V3-MSE-Mix, another normalization, a second seed, a dynamic lambda, a baseline change, closing
   Stage 1 research. R's init and both finals untouched.
 - Revisit when: the maintainer has reviewed the result.
+
+## 2026-12-13 (UTC) — Maintainer review of V3-MSE-R: main measurements accepted; the V2 route cancelled; closeout revision and post-hoc diagnostics at $0
+
+- Decision (maintainer, after an independent review of the V3-MSE-R result):
+  - accept V3-MSE-R's main measurements; keep the single-seed exploratory reading; no promotion threshold, no baseline
+    replacement; R stays the Stage 1 depth initialization baseline;
+  - keep V3-MSE-R's final, training evidence, evaluation generations and records, and R's init and both finals;
+    Stage 1 depth compression research stays OPEN;
+  - CANCEL the V2 route: the V2-R idea is withdrawn; no further V2 experiment is designed, prepared, priced or run;
+    V2-D and V2-M keep their historical records and conclusions; no historical code, evidence, record or decision is
+    deleted or rewritten;
+  - V3-MSE-R's interpretation stays the combined effect of recurrence and the hidden-state term; that the two cannot
+    be separated is accepted, and no V2 control will be added.
+- Executed this round ($0, offline, nothing generated; frozen design, protocols and evidence untouched):
+  - `v3_mse_result.py` corrected and re-run: decoding by scope (the whole 720-task fluid run with its wall and
+    generation-phase throughput; the 714 formal core and the 570 static core with per-turn rates only, their throughput
+    "not available"; each capability unit's own wave and the nine pooled); validation rows export `val_hidden` and
+    `val_hidden_by_layer`; new `layers` (35/36 improved on the 613-row probe and on the 64 sequences, layer 0 not),
+    `structure` (V2-D vs V3: 25/36 positions differ, longest run 6 vs 9, another init), V2-D background readings
+    (secured log sha256 246d82b5…, checked against its committed final evaluation), `validation_rises`, save points.
+  - The formal evaluation section is byte-identical before and after (accuracies, per-item transitions, bootstrap
+    intervals, terminations, scored digests); the monitor, block 14, KV cache and money sections too.
+  - New `v3_mse_posthoc.py` -> `results/v3_mse_r_posthoc.json`: task families, the outcome-class transition matrix,
+    thinking vs non-thinking, degeneration, hidden states and gradients; refuses rows that do not score like the
+    result. Confirmed: non-thinking counterfactual_arith 4 -> 21 and defined_ops 15 -> 24 give 26 of the net +49; both
+    naturally terminated net +24 / +48; accuracy among own natural terminations 31.01 -> 41.33 / 19.09 -> 29.67.
+  - Reports: `V3_MSE_R_RESULT.md` revised (section 0 lists every correction), `V3_MSE_R_POSTHOC.md` new.
+  - Found and repaired: `storage/finals_depth_loop_real_mse.json` as committed in c3d30f96 was a test's (INCOMPLETE,
+    `verified: false`, `last_run: v3_mse_train_closeout_test`): `test_v3_mse_training.py`'s closeout test ran the
+    closeout on the repository root and overwrote the real closeout's COMPLETE record (12:37:29Z). Restored by the
+    closeout's own retention check (`single_operator_budget.launch.retain`, the real run and scratch directory, a
+    read-only relay listing): COMPLETE, verified, 13:48:58Z. The test now runs under its own root and asserts the real
+    record byte-unchanged. The final on the relay was never affected.
+- Not done (forbidden this round): any grant, paid resource, GPU, canary, training or regeneration; any V2 work;
+  V3-MSE-Mix, a second seed, another normalization, a dynamic lambda; designing or pricing a next round; deleting or
+  moving model assets; a cap raise or top-up; a baseline change; closing Stage 1.
+- Revisit when: the maintainer has reviewed the closeout revision and chosen the next research direction.

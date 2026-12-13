@@ -9,14 +9,22 @@ registered recipe and packing). It is DMR1's second variant (review report:
 pre-training gradient diagnostic on R's init is the only authorized work; section 4 keeps the 2026-11-26 design as it
 was. Stage 6 is not started.
 
-**Status (2026-12-13 UTC): V3-MSE-R COMPLETE (single seed, exploratory), waiting for review**
-([`V3_MSE_R_RESULT.md`](V3_MSE_R_RESULT.md)). R's untrained init executed on 36 logical layers with the per-token
+**Status (2026-12-13 UTC): V3-MSE-R COMPLETE (single seed, exploratory); the maintainer's review accepted its main
+measurements; closeout revision READY_FOR_REVIEW** ([`V3_MSE_R_RESULT.md`](V3_MSE_R_RESULT.md); post-hoc diagnostics
+[`V3_MSE_R_POSTHOC.md`](V3_MSE_R_POSTHOC.md)). R's untrained init executed on 36 logical layers with the per-token
 hidden-state MSE at lambda 2.5 (`v3_mse_train_20261212_122313`, 9,701 steps, eval-set-1 in both modes): static fluid
 core 143/570 thinking and 146/570 non-thinking against R's same-seed 120 and 97 (+4.04 pp [+0.52, +7.54], +8.60 pp
-[+4.90, +12.22]); the 36 layers' hidden states far closer to the teacher's than V2-D's; decode work and KV cache 2.25x
-R's. A combined scheme (recurrence + the term; no V2-R); $27.0435 over two attempts, the kind's grant closed. Design
-and preparation: [`V3_MSE_R_TRAINING.md`](V3_MSE_R_TRAINING.md); the diagnostic: [`V3_MSE.md`](V3_MSE.md). Below, V2's
-status as of 2026-11-30:
+[+4.90, +12.22]); 35 of the 36 logical layers' hidden states closer to the teacher's (layer 0 slightly worse); 36
+logical block executions per token against R's 16 (2.25x, the KV cache per token likewise), measured decoding 0.26-0.70x
+R's. A combined effect of recurrence and the term; R stays the baseline; $27.0435 over two attempts, the grant closed.
+
+**The V2 route is CANCELLED (maintainer 2026-12-13).** No further V2 experiment (V2-R included) is designed, prepared,
+priced or run. V2-D and V2-M keep their records and conclusions below; nothing historical is deleted or rewritten.
+V2-D is background to V3-MSE-R only: another initialization (SOB1 depth_only's kept layers), another executed schedule
+(25 of 36 positions map to a different block; longest run 6 against V3's 9) and no hidden-state term.
+
+Design and preparation: [`V3_MSE_R_TRAINING.md`](V3_MSE_R_TRAINING.md); the diagnostic: [`V3_MSE.md`](V3_MSE.md). Below,
+V2's status as of 2026-11-30 (historical):
 
 **Status (2026-11-30 UTC): V2-D COMPLETE; the new V2-M NOT EXECUTED.** V2-D (`depth_loop_kept`) was granted alone
 (2026-11-29), trained in full at seed 20260726 and evaluated in both modes (`dmr1_loop_train_20261129_142639`,
@@ -175,12 +183,12 @@ initialization research; a recovery would use Stage 3's chain unchanged. Design:
 | --- | --- | ---: | ---: | --- | --- |
 | R | real margin (`stage1.depth.real_margin_v1`) | 16 | 16 | none | reused |
 | v1.1-mix | real margin + Alpha | 16 | 16 | none | reused (closed out, weights retired) |
-| V3-MSE-R | R's untrained init `a16c81ad…` | 16 | 36 | per-token normalized MSE, lambda 2.5 (frozen) | diagnostic COMPLETE; recovery prepared at $0, not granted |
+| V3-MSE-R | R's untrained init `a16c81ad…` | 16 | 36 | per-token normalized MSE, lambda 2.5 (frozen) | COMPLETE 2026-12-13 (`v3_mse_train_20261212_122313`), review accepted its main measurements |
 | V3-MSE-Mix | v1.1-mix's untrained init | 16 | 36 | hidden-state MSE | intent registered only: no init, grant or run |
 
-- **No V2-R.** Without R's blocks run recurrently with no auxiliary loss, a later V3-MSE-R vs R comparison measures the
-  combined scheme (recurrence and hidden-state supervision together). It cannot identify the auxiliary loss's causal
-  share.
+- **No V2-R; the V2 route is cancelled (maintainer 2026-12-13).** V3-MSE-R vs R measures the combined scheme
+  (recurrence and hidden-state supervision together). It cannot identify the auxiliary loss's causal share, and no V2
+  control will be run to separate them: the limitation is accepted.
 - **V3-MSE-Mix, if ever run:** its init is rebuilt byte for byte from v1.1-mix's selection and build records and
   checked against sha256 `71a5930d…`. The merge is never re-selected.
 

@@ -18,13 +18,25 @@ Everything is read from the committed evidence and the secured stores, and re-de
   answer's termination (`depth_margin_selection.mix_training.item_changes`); every other capability unit and the
   behaviour unit's terminations from the committed formal reports; the terminations and context-limit hits of the
   core and of the whole set;
-* **decoding**: per mode and unit, the generated tokens, the runs' wall time, the aggregate decode rate and the
-  per-turn decode rate (generated tokens / (seconds - time to first token)) and time to first token, from the sealed
-  generation records -- the same engine, protocol and card for both units; the KV cache and decode work per token
-  (36 logical layers against R's 16) are structural;
+* **decoding**, per mode, each statistic over ONE scope (`fluid_scopes`; numerator and denominator never mixed):
+  the fluid unit's whole engine run (all 720 tasks: the run's wall time and its generation-phase time,
+  `generation_seconds`, each with its throughput), the formal core (714 = the 570 static items + the 144 interactive
+  episodes) and the static core (570), whose turns ran inside that one batched run and so have no wall or generation
+  time of their own (throughput "not available"); for every scope the turns, the generated tokens and the per-turn
+  decode rate (generated tokens / (seconds - time to first token)); each capability unit's own engine wave
+  (generation-phase time and throughput) and the capability run's wall time over all nine units -- the same engine,
+  protocol and card for both units;
+* **structure**: the logical Transformer-block executions per token (36 against R's 16: 2.25x, the KV cache per token
+  at the same engine configuration likewise); V2-D's schedule beside V3-MSE-R's (background only: another
+  initialization, another schedule, no hidden-state term);
 * **training**: V3-MSE-R's training log -- the loss curve (CE, KD, hidden-state MSE, weighted total, gradient norm, LR),
-  the validation readings with the hidden-state probe of all 36 logical layers at each validation, the first steps'
-  memory phases, step times, save points; R's validation curve and step times beside it;
+  every validation reading (CE, KD, the hidden-state MSE over the 64 validation sequences, mean and per logical layer,
+  and the fixed state probe: 613 rows of the first two validation sequences, every 8th KD row, per logical layer), the
+  first steps' memory phases, step times (the 970 logged rows, every 10th step), the nine local checkpoint saves and
+  the eight intermediate save points' upload and verification; R's beside it; V2-D's validation readings from its
+  secured log (background);
+* **layers**: the 36 logical layers from the first validation to the last, on the probe and on the 64 sequences apart:
+  which improved and which did not;
 * **the gradient monitor**: step 0 (the diagnostic's records, reused) and the six training nodes, both fixed batches:
   rho, cos and C_total for the whole model, the 16 blocks and the parameter categories (squared-norm shares), and per
   logical layer the relative error, cosine, norm ratio and direct auxiliary share; each node's time and memory;
@@ -61,6 +73,7 @@ MODES = ("H-T", "H-N")
 DIRS = {"H-T": "evaluation_thinking", "H-N": "evaluation_non_thinking"}
 RESULT = VT.LOGS / "results" / "v3_mse_r_result.json"
 STEP0 = VT.STEP0
+V2D_ARM = "depth_loop_kept"
 
 
 class ResultError(RuntimeError):
@@ -116,10 +129,35 @@ def _q(xs: list[float], q: float) -> float | None:
     return xs[min(len(xs) - 1, max(0, round(q * (len(xs) - 1))))]
 
 
-def training(evidence_dir: Path) -> dict:
+def rises(validation: list[dict]) -> dict:
+    """Per validation metric, the readings that rose against the reading before: a curve is 'falling throughout' only
+    when this list is empty."""
+    out = {}
+    for k in ("val_ce", "val_kd", "val_hidden"):
+        v = [(x["step"], x.get(k)) for x in validation if x.get(k) is not None]
+        out[k] = [{"from_step": a[0], "to_step": b[0], "from": a[1], "to": b[1]} for a, b in zip(v, v[1:]) if b[1] > a[1]]
+    return out
+
+
+def durable_copies(evidence_dir: Path) -> dict | None:
+    """The intermediate save points uploaded to the relay and verified (savepoints.json) and the final (final.json):
+    the local checkpoint saves include the final's, which is not a save point."""
+    sp, fp = Path(evidence_dir) / "savepoints.json", Path(evidence_dir) / "final.json"
+    if not sp.is_file():
+        return None
+    pts = json.loads(sp.read_text())
+    fin = json.loads(fp.read_text()) if fp.is_file() else {}
+    return {"savepoints": [{"step": x["step"], "upload_seconds": x.get("upload_seconds"),
+                            "verify_seconds": x.get("verify_seconds"), "verified": x.get("verified")} for x in pts],
+            "final": {"upload_seconds": fin.get("upload_seconds"), "verify_seconds": fin.get("verify_seconds"),
+                      "verified": fin.get("verified")}}
+
+
+def training(evidence_dir: Path, log: Path | None = None) -> dict:
     """The training log, read whole: the logged steps (every 10th), 1,000-step windows, validations with the
-    hidden-state probe, memory probes, step times, save points, the run's end."""
-    rows = _rows(evidence_dir)
+    hidden-state probe, memory probes, step times, save points, the run's end. ``log`` reads a training log kept
+    elsewhere (V2-D's secured copy)."""
+    rows = [json.loads(x) for x in Path(log).read_text().splitlines() if x.strip()] if log else _rows(evidence_dir)
     ts = [r for r in rows if r.get("event") == "train_step"]
     keys = ("loss", "ce", "kd", "hidden", "grad_norm", "lr")
     curve = [{"step": r["step"], **{k: r.get(k) for k in keys}} for r in ts]
@@ -133,7 +171,10 @@ def training(evidence_dir: Path) -> dict:
     windows = [{"steps": f"{1000 * k + 1}-{min(1000 * (k + 1), 9701)}", "n_logged": len(v),
                 **{k2: mean(v, k2) for k2 in ("loss", "ce", "kd", "hidden", "grad_norm")}} for k, v in sorted(win.items())]
     ev = [r for r in rows if r.get("event") == "eval_result" and r.get("val_set") == "val"]
-    validation = [{"step": r["step"], "val_ce": r.get("val_ce"), "val_kd": r.get("val_kd"), "val_ppl": r.get("val_ppl"),
+    validation = [{"step": r["step"], "val_sequences": r.get("val_blocks"), "val_ce": r.get("val_ce"),
+                   "val_kd": r.get("val_kd"), "val_ppl": r.get("val_ppl"), "val_hidden": r.get("val_hidden"),
+                   "val_hidden_by_layer": r.get("val_hidden_by_layer"),
+                   "state_probe_rows": {k: (r.get("state_probe") or {}).get(k) for k in ("blocks", "row_stride", "rows")},
                    "state_probe": (r.get("state_probe") or {}).get("by_layer")} for r in ev]
     secs = [float(r["seconds"]) for r in ts if r.get("seconds") is not None]
     end = next((r for r in rows if r.get("event") == "run_end"), None)
@@ -142,16 +183,113 @@ def training(evidence_dir: Path) -> dict:
                      and int(r["step"]) % 500 == 0}
     return {"logged_steps": len(ts), "curve": curve, "windows": windows, "validation": validation,
             "hidden_by_layer_every_500": hidden_layers,
+            "validation_rises": rises(validation),
             "step_seconds": {"median": _q(secs, 0.5), "p95": _q(secs, 0.95), "max": max(secs) if secs else None,
-                             "n": len(secs), "basis": "each logged step's own seconds (every 10th step)"},
+                             "n": len(secs), "basis": f"the {len(secs)} logged train_step rows (every 10th step), each "
+                                                      "its own step's seconds; not every step"},
             "run_seconds": end.get("seconds") if end else None, "steps": end.get("steps") if end else None,
             "memory_probes": probes,
             "peak_allocated_gib": max((r.get("gpu_mem_gb") or 0) for r in ts) if ts else None,
             "peak_reserved_gib": max((r.get("gpu_mem_reserved_gb") or 0) for r in ts) if ts else None,
             "checkpoints": [r["step"] for r in rows if r.get("event") == "checkpoint_saved"],
+            "local_checkpoint_saves": len([r for r in rows if r.get("event") == "checkpoint_saved"]),
+            "durable_copies": durable_copies(evidence_dir),
             "execution_options": next((r for r in rows if r.get("event") == "execution_options"), None),
             "nonfinite_refused": [r for r in rows if r.get("event") == "nonfinite_refused"],
             "memory_oom": [r for r in rows if r.get("event") == "memory_oom"]}
+
+
+def layers(train: dict) -> dict:
+    """The 36 logical layers from the first validation to the last, on two different readings kept apart: the fixed
+    state probe (613 rows of the first two validation sequences, every 8th KD row: relative squared error, cosine,
+    norm ratio) and the hidden-state MSE over the 64 validation sequences (the training term's own relative squared
+    error at every supervised position). A layer improved when its relative squared error fell."""
+    v0, v1 = train["validation"][0], train["validation"][-1]
+    p0, p1 = v0.get("state_probe") or {}, v1.get("state_probe") or {}
+    h0, h1 = v0.get("val_hidden_by_layer") or {}, v1.get("val_hidden_by_layer") or {}
+    keys = sorted(set(p0) & set(p1), key=int)
+    rows = []
+    for k in keys:
+        a, b = p0[k], p1[k]
+        rows.append({"layer": int(k),
+                     "probe_rel_sq_err": [a["rel_sq_err"], b["rel_sq_err"]], "probe_cosine": [a["cosine"], b["cosine"]],
+                     "probe_norm_ratio": [a["student_norm"] / a["teacher_norm"], b["student_norm"] / b["teacher_norm"]],
+                     "validation_rel_sq_err": [h0.get(k), h1.get(k)]})
+
+    def reading(key: str) -> dict:
+        have = [r for r in rows if None not in r[key]]
+        worse = [r["layer"] for r in have if r[key][1] >= r[key][0]]
+        return {"layers": len(have), "improved": len(have) - len(worse), "not_improved": worse,
+                "mean": [round(statistics.fmean(r[key][i] for r in have), 6) for i in (0, 1)] if have else None}
+    return {"from_step": v0["step"], "to_step": v1["step"], "by_layer": rows,
+            "probe": {**reading("probe_rel_sq_err"), "rows": v1.get("state_probe_rows"),
+                      "mean_cosine": [round(statistics.fmean(r["probe_cosine"][i] for r in rows), 6) for i in (0, 1)]
+                      if rows else None},
+            "validation": {**reading("validation_rel_sq_err"), "sequences": v1.get("val_sequences"),
+                           "val_hidden": [v0.get("val_hidden"), v1.get("val_hidden")]},
+            "metric": "relative squared error ||s - h||^2 / ||h||^2 (相对平方误差) on both readings"}
+
+
+def _longest_run(s: list[int]) -> tuple[int, int]:
+    best, cur, blk = 1, 1, s[0]
+    for a, b in zip(s, s[1:]):
+        cur = cur + 1 if a == b else 1
+        if cur > best:
+            best, blk = cur, b
+    return best, blk
+
+
+def structure(root: Path = REPO) -> dict:
+    """V3-MSE-R's executed schedule against R's (one execution per block) and V2-D's (background): the logical
+    Transformer-block executions per token and where V2-D's schedule differs from V3-MSE-R's."""
+    def sched(rec: dict) -> dict:
+        s = rec["execution"]["layer_to_block"]
+        run, blk = _longest_run(s)
+        return {"init": rec["base"]["arm"], "layer_to_block": s, "logical_layers": len(s),
+                "parameter_blocks": rec["execution"]["n_parameter_blocks"],
+                "executions_per_block": rec["execution"]["executions_per_block"],
+                "longest_consecutive_execution": {"executions": run, "block": blk}}
+    inits = {}
+    for f in sorted((Path(root) / rel(VT.INIT_RECORD)).parent.parent.glob("*/init_record.json")):
+        for a in json.loads(f.read_text()).get("arms") or []:
+            inits[a] = json.loads(f.read_text())
+    v3, v2d = sched(inits[ARM]), sched(inits[V2D_ARM])
+    diff = [i for i, (a, b) in enumerate(zip(v3["layer_to_block"], v2d["layer_to_block"])) if a != b]
+    return {"V3": v3, "R": {"logical_layers": 16, "parameter_blocks": 16, "executions_per_block": [1] * 16},
+            "V2-D (background)": v2d,
+            "V3_vs_V2D": {"positions_with_a_different_block": len(diff), "of": len(v3["layer_to_block"]),
+                          "positions": diff,
+                          "differs_in": ["initialization (R's real-margin kept layers vs SOB1 depth_only's kept layers)",
+                                         "the executed layer_to_block schedule", "the hidden-state MSE term (V3 only)"]},
+            "parameters": 2003851776,
+            "logical_block_executions_per_token": {"V3": len(v3["layer_to_block"]), "R": 16,
+                                                   "ratio": round(len(v3["layer_to_block"]) / 16, 4)},
+            "kv_cache_per_token": "at the same engine configuration, one KV entry per logical layer: 36 / 16 = 2.25x "
+                                  "R's; end-to-end decoding is measured (decoding, kv_cache), not derived from it"}
+
+
+def background_v2d(root: Path = REPO) -> dict | None:
+    """V2-D's validation readings (background only: another initialization, another schedule, no hidden-state term)
+    from its secured training log, checked against its committed final evaluation; None without the log."""
+    hits = [d for d in sorted((Path(root) / rel(VT.LOGS) / "runs").glob(f"*/evidence/{V2D_ARM}-s{SEED}"))
+            if (d / "final.json").is_file()]
+    if len(hits) != 1:
+        raise ResultError(f"V2-D needs exactly one committed completed unit, found {len(hits)}")
+    log = _expand(f"~/aad-artifacts/stage1_depth_recurrence/{hits[0].parents[1].name}/store/out/{V2D_ARM}-s{SEED}"
+                  "/train/train_log.jsonl")
+    if not log.is_file():
+        return None
+    t = training(hits[0], log)
+    fin = json.loads((hits[0] / "train/run_completion.json").read_text())["summary"]["final_eval"]
+    last = t["validation"][-1]
+    if (last["val_ce"], last["val_kd"], last["state_probe"]) != (fin["val_ce"], fin["val_kd"],
+                                                                   fin["state_probe"]["by_layer"]):
+        raise ResultError("V2-D's secured log does not end at its committed final evaluation")
+    import hashlib
+    return {"arm": V2D_ARM, "training_run": hits[0].parents[1].name, "log": str(log),
+            "log_sha256": hashlib.sha256(log.read_bytes()).hexdigest(),
+            "checked_against": rel(hits[0] / "train/run_completion.json"),
+            "validation": t["validation"], "validation_rises": t["validation_rises"], "windows": t["windows"]}
 
 
 # ---- the gradient monitor ----------------------------------------------------------------------------------------
@@ -233,49 +371,118 @@ def block14(train: dict, mon: dict, sched: list[int]) -> dict:
 
 # ---- decoding -------------------------------------------------------------------------------------------------------
 
-def decoding(store: Path, arm: str) -> dict:
-    """Per mode: the static fluid unit's sealed turns and runs (its summary's run seconds), and the capability units
-    pooled (their run record's seconds): generated tokens, the aggregate decode rate over the runs' wall time, the
-    per-turn decode rate (generated tokens / (seconds - time to first token)) and the time to first token."""
+FLUID = "fluid_reasoning_720__dev_v1"
+NOT_TIMED = ("not available: the 720 fluid tasks ran as one batched engine run, so no wall time and no generation-phase "
+             "time exists for a subset of them; only per-turn rates and token counts are")
+
+
+def fluid_scopes() -> dict[str, frozenset]:
+    """The fluid unit's three scopes: every registered task (720), the formal core (the scorer's validity exclusions
+    removed: 714 = 570 static + 144 interactive) and the static formal core the paired comparison reads (570)."""
+    from shared import eval_sets as ES
+    from shared.evaluation import eval_set_scoring as S
+    from stages.depth_merge import common as DC
+    from stages.teacher_parent_initialization import analysis as TA
+    comp = ES.manifest("eval-set-1")["components"]["fluid_reasoning_720"]
+    spec = comp["units"]["dev_v1"]
+    items = {r[spec["id_field"]] for r in ES.items("eval-set-1", "fluid_reasoning_720", "dev_v1")}
+    formal = items - set(S.unit_masks("eval-set-1", "fluid_reasoning_720", comp)["dev_v1"]["exclude"])
+    static = frozenset(TA.registered_items(DC.design()))
+    if not static <= formal <= items:
+        raise ResultError("the static core is not inside the formal core, or the formal core not inside the unit")
+    return {"full_720": frozenset(items), "formal_core_714": frozenset(formal), "static_core_570": static}
+
+
+def _jsonl(p: Path) -> list[dict]:
+    return [json.loads(x) for x in Path(p).read_text().splitlines() if x.strip()]
+
+
+def _turns(records: list[dict], ids: frozenset | None = None) -> list[dict]:
+    """Every turn of the records (an episode's turns; a static record is its own one turn), optionally of ``ids``."""
+    out = []
+    for rec in records:
+        if ids is not None and rec.get("task_id", rec.get("id")) not in ids:
+            continue
+        out.extend(rec.get("turns") or [rec])
+    return out
+
+
+def _decode(turns: list[dict]) -> dict:
+    """Turns, generated tokens, and the per-turn decode rate (generated tokens / (seconds - time to first token)) and
+    time to first token over these turns."""
+    toks, rates, ttft = 0, [], []
+    for t in turns:
+        g, sec, f0 = t.get("generated_tokens"), t.get("seconds"), t.get("ttft_seconds")
+        if g is None:
+            raise ResultError("a turn without generated_tokens")
+        toks += int(g)
+        if f0 is not None:
+            ttft.append(float(f0))
+            if sec is not None and float(sec) - float(f0) > 0 and g:
+                rates.append(int(g) / (float(sec) - float(f0)))
+    r2 = lambda x: round(x, 2) if x is not None else None                                       # noqa: E731
+    return {"turns": len(turns), "generated_tokens": toks,
+            "per_turn_decode_tokens_per_second": {"median": r2(_q(rates, 0.5)), "p10": r2(_q(rates, 0.1)),
+                                                  "p90": r2(_q(rates, 0.9)), "n": len(rates)},
+            "ttft_seconds_median": round(_q(ttft, 0.5), 3) if ttft else None}
+
+
+def _rate(tokens: int, seconds: float | None) -> float | None:
+    return round(tokens / seconds, 1) if seconds else None
+
+
+def decoding(store: Path, arm: str, scopes: dict[str, frozenset]) -> dict:
+    """Per mode, each over one scope: the fluid unit's whole engine run (720 tasks: wall time and generation-phase
+    time, `generation_seconds`, each with its throughput; the records must add up to the run's own summary), its
+    formal core (714) and static core (570) (turns and per-turn rates only: no time of their own); each capability
+    unit's own engine wave (its generation-phase time and throughput) and the nine units pooled (their generation
+    time and the capability run's wall time)."""
     out = {}
     for m, sub in DIRS.items():
         ed = Path(store) / f"{arm}-s{SEED}" / sub
         gd = ed / "generations"
-
-        def turns_of(files):
-            toks, rates, ttft, n = 0.0, [], [], 0
-            for f in files:
-                for line in f.read_text().splitlines():
-                    if not line.strip():
-                        continue
-                    rec = json.loads(line)
-                    for t in rec.get("turns") or [rec]:
-                        g, s_, f0 = t.get("generated_tokens"), t.get("seconds"), t.get("ttft_seconds")
-                        if g is None or s_ is None:
-                            continue
-                        n += 1
-                        toks += float(g)
-                        if f0 is not None:
-                            ttft.append(float(f0))
-                            if float(s_) - float(f0) > 0 and g:
-                                rates.append(float(g) / (float(s_) - float(f0)))
-            return toks, rates, ttft, n
-
-        def block(files, wall):
-            toks, rates, ttft, n = turns_of(files)
-            return {"turns": n, "generated_tokens": int(toks), "run_wall_seconds": wall,
-                    "aggregate_tokens_per_second": round(toks / wall, 1) if wall else None,
-                    "per_turn_decode_tokens_per_second_median": round(_q(rates, 0.5), 2) if rates else None,
-                    "ttft_seconds_median": round(_q(ttft, 0.5), 3) if ttft else None}
-        fluid = sorted(gd.glob("fluid_reasoning_*.jsonl"))
-        fwall = None
-        for f in fluid:
-            sj = gd / f.name.replace(".jsonl", ".summary.json")
-            if sj.is_file():
-                fwall = (fwall or 0.0) + sum(float(r.get("seconds") or 0) for r in json.loads(sj.read_text()).get("runs") or [])
-        cap = sorted(gd.glob("stage3_capability_*.jsonl"))
-        cwall = sum(float(json.loads(c.read_text()).get("seconds") or 0) for c in ed.glob("capability_run.*.json")) or None
-        out[m] = {"static_fluid": block(fluid, fwall), "capability_units": block(cap, cwall)}
+        recs = _jsonl(gd / f"{FLUID}.jsonl")
+        runs = json.loads((gd / f"{FLUID}.summary.json").read_text())["runs"]
+        if {r["task_id"] for r in recs} != scopes["full_720"]:
+            raise ResultError(f"{arm} {m}: the fluid records are not the unit's 720 tasks")
+        full = _decode(_turns(recs))
+        said = (sum(int(r["summary"]["turns"]) for r in runs), sum(int(r["summary"]["output_tokens"]) for r in runs))
+        if (full["turns"], full["generated_tokens"]) != said:
+            raise ResultError(f"{arm} {m}: the records' turns and tokens {full['turns'], full['generated_tokens']} "
+                              f"are not the run summaries' {said}")
+        wall = round(sum(float(r["seconds"]) for r in runs), 1)
+        gen = round(sum(float(r["summary"]["generation_seconds"]) for r in runs), 1)
+        fluid = {"full_720": {"tasks": len(scopes["full_720"]), "engine_runs": len(runs), **full,
+                              "run_wall_seconds": wall, "wall_tokens_per_second": _rate(full["generated_tokens"], wall),
+                              "generation_seconds": gen,
+                              "generation_tokens_per_second": _rate(full["generated_tokens"], gen)}}
+        for name in ("formal_core_714", "static_core_570"):
+            fluid[name] = {"tasks": len(scopes[name]), **_decode(_turns(recs, scopes[name])),
+                           "run_wall_seconds": None, "wall_tokens_per_second": None, "generation_seconds": None,
+                           "generation_tokens_per_second": None, "timing": NOT_TIMED}
+        units = {}
+        for f in sorted(gd.glob("*.summary.json")):
+            unit = f.name.removesuffix(".summary.json")
+            if unit == FLUID:
+                continue
+            th = json.loads(f.read_text()).get("throughput") or {}
+            d = _decode(_turns(_jsonl(gd / f"{unit}.jsonl")))
+            if th.get("output_tokens") is not None and int(th["output_tokens"]) != d["generated_tokens"]:
+                raise ResultError(f"{arm} {m} {unit}: the records' tokens are not its summary's")
+            gs = th.get("generation_wall_seconds")
+            units[unit] = {**d, "generation_seconds": gs, "generation_tokens_per_second": _rate(d["generated_tokens"], gs)}
+        cr = [json.loads(c.read_text()) for c in sorted(ed.glob("capability_run.*.json"))]
+        ran = sorted({u for c in cr for u in c.get("units") or []})
+        if ran != sorted(units):
+            raise ResultError(f"{arm} {m}: the capability run's units {ran} are not the sealed units {sorted(units)}")
+        tok = sum(u["generated_tokens"] for u in units.values())
+        gsum = round(sum(float(u["generation_seconds"] or 0) for u in units.values()), 1) or None
+        cwall = round(sum(float(c.get("seconds") or 0) for c in cr), 1) or None
+        pooled = {"units": len(units), **_decode([t for u in sorted(units) for t in _turns(_jsonl(gd / f"{u}.jsonl"))]),
+                  "generation_seconds": gsum, "generation_tokens_per_second": _rate(tok, gsum),
+                  "run_wall_seconds": cwall, "wall_tokens_per_second": _rate(tok, cwall),
+                  "run_wall_includes": "engine start, the nine units' waves and their scoring"}
+        out[m] = {"fluid_reasoning_720": fluid, "capability_units": {"per_unit": units, "pooled": pooled}}
     return out
 
 
@@ -373,6 +580,7 @@ def run(store: Path | None = None, root: Path = REPO) -> dict:
     sched = VT.read_json(Path(root) / rel(VT.INIT_RECORD))["execution"]["layer_to_block"]
     tr = {k: training(u["evidence_dir"]) for k, u in us.items()}
     mon = monitor(us["V3"]["evidence_dir"], root)
+    scopes = fluid_scopes()
     return {"schema": SCHEMA, "arm": ARM, "control": us["R"]["arm"], "seed": SEED,
             "question": "R's untrained init executed on 36 logical layers (block 14 nine times) and trained with "
                         "0.25 CE + KD + 2.5 per-token hidden-state MSE, every other recovery condition R's: does the "
@@ -381,16 +589,17 @@ def run(store: Path | None = None, root: Path = REPO) -> dict:
                           "training_run": u["training_run"], "evidence_dir": rel(u["evidence_dir"]),
                           "store": str(u["store"])} for k, u in us.items()},
             "evaluation": evaluation(us),
-            "decoding": {k: decoding(u["store"], u["arm"]) for k, u in us.items()},
+            "decoding": {k: decoding(u["store"], u["arm"], scopes) for k, u in us.items()},
+            "fluid_scopes": {k: len(v) for k, v in scopes.items()},
             "kv_cache": {k: kv_cache(u["store"], u["arm"]) for k, u in us.items()},
-            "training": tr, "monitor": mon, "block14": block14(tr["V3"], mon, sched),
+            "training": tr, "layers": layers(tr["V3"]), "monitor": mon, "block14": block14(tr["V3"], mon, sched),
+            "background": {"V2-D": background_v2d(root)},
             "money": money(root),
-            "structure": {"V3": {"parameter_blocks": 16, "logical_layers": 36, "parameters": 2003851776},
-                          "R": {"parameter_blocks": 16, "logical_layers": 16, "parameters": 2003851776},
-                          "decode_work_and_kv_per_token": "36 / 16 = 2.25 x R's (one KV entry per logical layer)"},
+            "structure": structure(root),
             "no_decision_rule": "descriptive single-seed exploration: no test, winner, promotion threshold, second "
                                 "seed or baseline replacement; no multiplicity correction",
-            "scope": "V3-MSE-R against R measures recurrent execution and the hidden-state term together (no V2-R)",
+            "scope": "V3-MSE-R against R measures recurrent execution and the hidden-state term together; the V2 route "
+                     "is cancelled (maintainer 2026-12-13): no V2 control will separate them",
             "exposure": "eval-set-1 is development-exposed: nothing here is a never-seen blind result",
             "computed_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
 
