@@ -9,12 +9,13 @@ registered recipe and packing). It is DMR1's second variant (review report:
 pre-training gradient diagnostic on R's init is the only authorized work; section 4 keeps the 2026-11-26 design as it
 was. Stage 6 is not started.
 
-**Status (2026-12-12 UTC): V3-MSE-R FROZEN by the maintainer after reviewing the diagnostic (`6aef60c2`): the
-per-token normalized hidden-state MSE at a fixed lambda = 2.5, seed 20260726, 9,701 steps, with a read-only gradient
-monitor. Its preparation was reviewed (`6792129f`): the science passed; the maintainer selected $38 per session, $38
-over all attempts and a $1 closeout reserve; the review's $0 fixes are done and the quote updated, READY_FOR_REVIEW:
-nothing is granted, issued or run ([`V3_MSE_R_TRAINING.md`](V3_MSE_R_TRAINING.md) section 0; the diagnostic:
-[`V3_MSE.md`](V3_MSE.md), `v3_mse_diag_20261211_101527`, $0.4061 over two attempts, grant closed).** Below, V2's
+**Status (2026-12-13 UTC): V3-MSE-R COMPLETE (single seed, exploratory), waiting for review**
+([`V3_MSE_R_RESULT.md`](V3_MSE_R_RESULT.md)). R's untrained init executed on 36 logical layers with the per-token
+hidden-state MSE at lambda 2.5 (`v3_mse_train_20261212_122313`, 9,701 steps, eval-set-1 in both modes): static fluid
+core 143/570 thinking and 146/570 non-thinking against R's same-seed 120 and 97 (+4.04 pp [+0.52, +7.54], +8.60 pp
+[+4.90, +12.22]); the 36 layers' hidden states far closer to the teacher's than V2-D's; decode work and KV cache 2.25x
+R's. A combined scheme (recurrence + the term; no V2-R); $27.0435 over two attempts, the kind's grant closed. Design
+and preparation: [`V3_MSE_R_TRAINING.md`](V3_MSE_R_TRAINING.md); the diagnostic: [`V3_MSE.md`](V3_MSE.md). Below, V2's
 status as of 2026-11-30:
 
 **Status (2026-11-30 UTC): V2-D COMPLETE; the new V2-M NOT EXECUTED.** V2-D (`depth_loop_kept`) was granted alone

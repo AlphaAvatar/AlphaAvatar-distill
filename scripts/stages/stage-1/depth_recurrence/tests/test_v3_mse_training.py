@@ -211,12 +211,16 @@ def test_the_closed_diagnostic_grant_funds_nothing_here():
     assert L.VARIANT.grant_path(L.V3_TRAIN_KIND) != L.VARIANT.grant_path(L.V3_KIND)
     with pytest.raises(SE.AuthorizationError):
         S.kind_grant(L.VARIANT, L.V3_KIND)                             #: the diagnostic kind is CLOSED
-    #: the training kind: its own grant only (the maintainer's of 2026-12-12, this arm alone, $38 / $38 / $1)
-    g = S.kind_grant(L.VARIANT, L.V3_TRAIN_KIND, arm=VT.ARM)
-    assert g["_source"] == str(L.VARIANT.grant_path(L.V3_TRAIN_KIND)) and g["arms_granted"] == [VT.ARM]
+    #: the training kind: its own grant only (the maintainer's of 2026-12-12, this arm alone, $38 / $38 / $1), CLOSED
+    #: since its single unit completed (2026-12-13): nothing is issued or launched under it any more
+    g = json.loads((REPO / L.VARIANT.grant_path(L.V3_TRAIN_KIND)).read_text())
+    assert g["status"] == "granted" and g["arms_granted"] == [VT.ARM]
     assert (g["ceiling_usd"], g["per_session_hard_cap_usd"], g["teardown_reserve_usd"]) == (38.0, 38.0, 1.0)
-    assert S.grant_scope_problems(L.VARIANT, L.V3_TRAIN_KIND, VT.ARM, g) == []
-    assert S.grant_scope_problems(L.VARIANT, L.V3_TRAIN_KIND, "depth_loop_kept", g)     #: no other arm
+    closed = g["kinds"][L.V3_TRAIN_KIND]["closed"]
+    assert closed["status"] == "CLOSED" and closed["remainder_usd"] == 0.0 and closed["spent_usd"] == 27.0435
+    with pytest.raises(SE.AuthorizationError, match="CLOSED|closed"):
+        S.kind_grant(L.VARIANT, L.V3_TRAIN_KIND, arm=VT.ARM)
+    assert S.grant_scope_problems(L.VARIANT, L.V3_TRAIN_KIND, "depth_loop_kept", {**g, "_source": "x"})  #: no other arm
     prop = strict(VT.PROPOSAL.read_text())
     assert prop["status"] == "proposed" and prop["authorizes"].startswith("nothing")
     assert all(prop["fits"].values()), prop["fits"]

@@ -1,0 +1,58 @@
+{
+ "relay": "AlphaAvatar/aadistill-artifacts",
+ "prefix": "durable/stage1_depth_recurrence/depth_loop_real_mse/depth_loop_real_mse-s20260726/final/8eef0301ee26eac8",
+ "files_sha256": {
+  "model.safetensors": "8eef0301ee26eac81906cfce6d8e3416038ee20cc61edd131f02a55730de6911",
+  "config.json": "7b11f51682b1933a5967ccbecc4e29f2a7fabac674ace6f5121681a2da13c1a8",
+  "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+  "run_completion.json": "6663db93faa683a3021fe0d806cfe28a19f1e3445aab7dbaea9c19f83290cbe1"
+ },
+ "bytes": {
+  "model.safetensors": 8015427400,
+  "config.json": 1945,
+  "generation_config.json": 143,
+  "run_completion.json": 15455
+ },
+ "quota": "4 object(s), 7.46 GiB: ACCEPTED (200) 4/4 granted an upload action",
+ "uploaded": [
+  "config.json",
+  "generation_config.json",
+  "model.safetensors",
+  "run_completion.json"
+ ],
+ "upload_seconds": 71.8,
+ "downloaded_sha256": {
+  "config.json": "7b11f51682b1933a5967ccbecc4e29f2a7fabac674ace6f5121681a2da13c1a8",
+  "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+  "model.safetensors": "8eef0301ee26eac81906cfce6d8e3416038ee20cc61edd131f02a55730de6911",
+  "run_completion.json": "6663db93faa683a3021fe0d806cfe28a19f1e3445aab7dbaea9c19f83290cbe1"
+ },
+ "verified": true,
+ "verify_seconds": 33.5,
+ "utc": "2026-12-13T11:11:42Z",
+ "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+ "handoff": {
+  "pointer": {
+   "prefix": "durable/stage1_depth_recurrence/depth_loop_real_mse/depth_loop_real_mse-s20260726/final/8eef0301ee26eac8",
+   "files_sha256": {
+    "record.json": "db7e107de99b040de5fdf839254b353a54025feedfb54f3e5b178d1816330654"
+   },
+   "verified": true,
+   "utc": "2026-12-13T11:11:45Z",
+   "error": null,
+   "refused": null
+  },
+  "listing": "durable/stage1_depth_recurrence/depth_loop_real_mse/depth_loop_real_mse-s20260726/final",
+  "listed_present": 1,
+  "verified": true,
+  "utc": "2026-12-13T11:11:46Z",
+  "why": null,
+  "attempts": [
+   {
+    "verified": true,
+    "why": null,
+    "utc": "2026-12-13T11:11:46Z"
+   }
+  ]
+ }
+}

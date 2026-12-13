@@ -534,3 +534,33 @@ New decision records of this owner are appended below.
 - Not authorized: the formal training and evaluation, a GPU canary, a diagnostic rerun, V2-R, V3-MSE-Mix, another
   normalization, a second seed, a dynamic lambda, a cap raise or top-up.
 - Revisit when: the maintainer has reviewed this round and grants (or declines) the `v3_mse_train` session.
+
+## 2026-12-13 (UTC) — V3-MSE-R COMPLETE (v3_mse_train_20261212_122313, $26.8905; $27.0435 over two attempts); grant closed; waiting for review
+
+- Decision executed: the maintainer's 2026-12-12 approval of V3-MSE-R's full experiment phase (after re-reviewing
+  5b3d8c51): the two pre-launch $0 fixes (an attempt fits both of the driver's deadlines and the driver re-checks
+  before training; `attempt_budget.py` in the authorization's harness), then the grant ($38 per session, $38 over all
+  attempts, $1 reserve; one Secure Cloud L40S at most $1.11/h, 150 GB, no volume), the session, the analysis, the
+  closeout.
+- Attempts:
+  - `v3_mse_train_20261212_115644`: RUN_FAILED at the engine check before any training, $0.153 (the vLLM plugin and
+    the control read R's inner-model init names; repaired in 09e06b0d; closeout/diagnosis.md);
+  - `v3_mse_train_20261212_122313`: ALL_DONE, OC-AU-1, $1.09/h, 1,452.8 min, $26.8905 (cap recomputed to $37.84):
+    9,701 steps (exit 0, 22.55 h, peak 40.86 / 43.50 GiB, no OOM, no non-finite refusal), six monitor nodes (39 s each,
+    the peak not raised), nine save points rotated, final `8eef0301…` durable on the relay before the evaluation,
+    eval-set-1 both modes complete and bound to it; teardown gate passed, pod deleted, provider confirms, watchdog
+    ended (pod_gone).
+- Result (`docs/stages/stage-1/depth_recurrence/V3_MSE_R_RESULT.md`; `results/v3_mse_r_result.json`), single seed,
+  exploratory, no decision rule:
+  - static fluid core vs R s20260726: thinking 143 vs 120 (+4.04 pp [+0.52, +7.54]), non-thinking 146 vs 97
+    (+8.60 pp [+4.90, +12.22]); R's own seed-to-seed difference -4.04 / +2.28 pp;
+  - final validation CE / KD: V3 0.535 / 0.396, V2-D 0.542 / 0.405, R 0.582 / 0.445; 36-layer hidden-state error
+    0.139 (V2-D 2.044); block 14's error still grows over its nine executions (x1.41), at a tenth of the init's level;
+  - costs: decode work and KV cache 2.25x R's (KV tokens 255,728 vs 575,408), training step 1.71x, more
+    degeneration stops (thinking core 186 vs 148).
+  - Scope: recurrence and the term together (no V2-R); no attribution to the term alone; no baseline replacement.
+- Grant `dmr1_v3_mse_train_grant.json` CLOSED: $27.0435 spent, the $10.9565 remainder and the $1.00 reserve void.
+- Live read 2026-12-13T12:39Z: committed $1,337.715, $12.285 under the $1,350 cap, balance $22.31; no pod or volume.
+- Not started: V2-R, V3-MSE-Mix, another normalization, a second seed, a dynamic lambda, a baseline change, closing
+  Stage 1 research. R's init and both finals untouched.
+- Revisit when: the maintainer has reviewed the result.

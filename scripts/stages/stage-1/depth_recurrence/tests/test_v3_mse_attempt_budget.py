@@ -457,6 +457,9 @@ def test_the_real_issue_and_launch_commands_carry_a_recomputed_attempt(tmp_path,
         return copy.deepcopy(g)
     monkeypatch.setattr(SE, "grant", fixture_grant)
     monkeypatch.setattr(S, "kind_grant", fixture_grant)
+    #: the real kind is CLOSED since its unit completed (2026-12-13); this test exercises the chain on its fixture grant
+    monkeypatch.setattr(SE, "require_kind_open", lambda *a, **k: None)
+    monkeypatch.setattr(SE, "kind_closure", lambda *a, **k: None)
     monkeypatch.setattr(SE, "envelope", lambda *a, **k: dict(env))
     monkeypatch.setattr(SE, "live_position", lambda *a, **k: dict(pos))
     monkeypatch.setattr(LML, "reserve_problems", LML.reserve_problems)

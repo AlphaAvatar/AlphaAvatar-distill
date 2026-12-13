@@ -1,0 +1,63 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "v3_mse_train_20261212_122313",
+ "kind": "v3_mse_train",
+ "arm": "depth_loop_real_mse",
+ "scr": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/v3_mse_train_20261212_122313",
+ "session": {
+  "schema": "aadistill.stage1.single_operator_budget.phase2_session_completion/v1",
+  "arm": "depth_loop_real_mse",
+  "complete": true,
+  "finals": {
+   "depth_loop_real_mse-s20260726": {
+    "problems": [],
+    "model_safetensors_sha256": "8eef0301ee26eac81906cfce6d8e3416038ee20cc61edd131f02a55730de6911"
+   }
+  },
+  "sets": {
+   "depth_loop_real_mse_s20260726/H-T": {
+    "complete": true,
+    "problems": {},
+    "binding": {
+     "target": "depth_loop_real_mse_s20260726",
+     "arm": "depth_loop_real_mse",
+     "seed": 20260726,
+     "unit": "depth_loop_real_mse-s20260726",
+     "mode": "H-T",
+     "protocol_sha256": "2db89a2590b7f27434613656b0a39c1f3563098afbd9ac97454adbefab1744b0",
+     "weights_sha256": {
+      "model.safetensors": "8eef0301ee26eac81906cfce6d8e3416038ee20cc61edd131f02a55730de6911"
+     }
+    },
+    "protocol_digest": "030ba2acc585c3a02e09c843e148a13dce09452f47160edc8e921d0344721fa2"
+   },
+   "depth_loop_real_mse_s20260726/H-N": {
+    "complete": true,
+    "problems": {},
+    "binding": {
+     "target": "depth_loop_real_mse_s20260726",
+     "arm": "depth_loop_real_mse",
+     "seed": 20260726,
+     "unit": "depth_loop_real_mse-s20260726",
+     "mode": "H-N",
+     "protocol_sha256": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6",
+     "weights_sha256": {
+      "model.safetensors": "8eef0301ee26eac81906cfce6d8e3416038ee20cc61edd131f02a55730de6911"
+     }
+    },
+    "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f"
+   }
+  },
+  "modes": [],
+  "n_sets": 2,
+  "n_complete": 2
+ },
+ "final_placement": "relay",
+ "final_retention": {
+  "status": "COMPLETE",
+  "missing": {}
+ },
+ "status": "COMPLETE",
+ "unfinished": {},
+ "checked_utc": "2026-12-13T12:37:29Z"
+}

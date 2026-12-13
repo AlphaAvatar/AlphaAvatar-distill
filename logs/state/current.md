@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-12 (UTC). V3-MSE-R's full experiment phase APPROVED by the maintainer (after re-reviewing 5b3d8c51; $38 per session / $38 over all attempts / $1 reserve). RUNNING: formal attempt 2 `v3_mse_train_20261212_122313` (pod `nbfe8au4fuw1uw`, one L40S, OC-AU-1, $1.09/h; tmux `v3t_launch2`; scratch `~/aad-artifacts/stage1_depth_recurrence/v3_mse_train_20261212_122313`), training since 12:36:37Z, unit deadline 27.94 h. Attempt 1 (`v3_mse_train_20261212_115644`, $0.153) stopped at the engine check (an inner-model init's names; repaired 09e06b0d). ONE POD BILLING.
+**Updated:** 2026-12-13 (UTC). V3-MSE-R COMPLETE (`v3_mse_train_20261212_122313`; $27.0435 over two attempts; the kind's grant CLOSED), waiting for review (`docs/stages/stage-1/depth_recurrence/V3_MSE_R_RESULT.md`): static fluid core 143/570 thinking and 146/570 non-thinking vs R's same-seed 120 / 97, single seed, a combined scheme (no V2-R). R stays the STAGE 1 DEPTH INITIALIZATION BASELINE (no replacement without the maintainer); Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,7 +9,16 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. V3-MSE-R FORMAL RECOVERY RUNNING (attempt 2, `v3_mse_train_20261212_122313`, pod `nbfe8au4fuw1uw`): ONE POD BILLING, NO VOLUME.**
+**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. V3-MSE-R COMPLETE, WAITING FOR REVIEW. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+- **V3-MSE-R COMPLETE (maintainer approval 2026-12-12 after re-reviewing 5b3d8c51).**
+  - Attempt 1 `v3_mse_train_20261212_115644` stopped at the engine check ($0.153; inner-model init names, repaired
+    09e06b0d); attempt 2 `v3_mse_train_20261212_122313` ALL_DONE ($26.8905): 9,701 steps, final `8eef0301…` on the
+    relay, eval-set-1 both modes; pod deleted, provider confirms, watchdog ended.
+  - Static fluid core vs R s20260726: thinking 143 vs 120 (+4.04 pp [+0.52, +7.54]), non-thinking 146 vs 97 (+8.60 pp
+    [+4.90, +12.22]); final validation KD 0.396 (V2-D 0.405, R 0.445); 36-layer hidden-state error 0.139 (V2-D 2.044);
+    decode work and KV cache 2.25x R's. Single seed, combined scheme; no baseline change.
+  - Report `docs/stages/stage-1/depth_recurrence/V3_MSE_R_RESULT.md`; result `results/v3_mse_r_result.json`; grant
+    CLOSED ($10.9565 + $1 void). Ledger 2026-12-13T12:39Z: committed $1,337.715, $12.285 left, balance $22.31.
 - **V3-MSE-R review fixes (maintainer 2026-12-12, after reviewing 6792129f; budget $0).**
   - Science passed and frozen; budget option selected: $38 per session, $38 over all attempts, $1 reserve ($39).
   - Fixed: the finiteness checks hold only detached scalars and the monitor's passes build only the terms they weigh
@@ -4922,7 +4931,7 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap | `$1259.2356` spent of `$1350.0000`, leaving `$90.7644` |
+| project cap | `$1286.2791` spent of `$1350.0000`, leaving `$63.7209` |
 
 **Full-ceiling sessions the FORMAL allowance funds: 3.** 4 ceilings cost `$120.0000` and the formal allowance has `$98.8304`. Dividing the PACKAGE balance instead gives 3, which is the error: the engineering allowance cannot pay for a formal probe.
 
