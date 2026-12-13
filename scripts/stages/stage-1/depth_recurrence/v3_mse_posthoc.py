@@ -76,12 +76,18 @@ def outcome(row: dict) -> str:
 
 
 def _tail_distinct(ids: list[int] | None, n: int = 4) -> float | None:
-    """Distinct n-grams over all n-grams of the reply's last TAIL tokens: low = repetitive."""
+    """Distinct n-grams over all n-grams of the reply's last TAIL tokens: low = repetitive. Unrounded: a median is
+    taken over these and rounded once (`_r6`), never rounded twice."""
     if not ids or len(ids) < TAIL:
         return None
     t = ids[-TAIL:]
     grams = [tuple(t[i:i + n]) for i in range(len(t) - n + 1)]
-    return round(len(set(grams)) / len(grams), 4)
+    return len(set(grams)) / len(grams)
+
+
+def _r6(x: float | None) -> float | None:
+    """The one rounding a reported median gets (six decimals); a report rounds from here, once."""
+    return round(x, 6) if x is not None else None
 
 
 def region(think_state: str | None, closed: bool) -> str:
@@ -99,7 +105,7 @@ def _turn_facts(turn: dict) -> dict:
             "think_state": turn.get("think_state"), "think_closed": k >= 0,
             "region": region(turn.get("think_state"), k >= 0),
             "think_open_in_reply": "<think>" in raw,
-            "think_char_fraction": round(k / len(raw), 4) if k >= 0 and raw else None,
+            "think_char_fraction": k / len(raw) if k >= 0 and raw else None,
             "tail_distinct_4gram": _tail_distinct(turn.get("output_token_ids"))}
 
 
@@ -228,17 +234,24 @@ def modes(rows: dict) -> dict:
             fam[g]["only_non_thinking"] += i in n - t
         out[k] = {"both_modes": len(t & n), "only_thinking": len(t - n), "only_non_thinking": len(n - t),
                   "neither": len(set(its) - t - n), "thinking_correct": len(t), "non_thinking_correct": len(n),
+                  "either_mode_correct": len(t | n),
                   "jaccard": round(len(t & n) / len(t | n), 4) if t | n else None,
                   "only_non_thinking_by_thinking_outcome": dict(collections.Counter(T[i]["outcome"] for i in n - t)),
                   "only_thinking_by_non_thinking_outcome": dict(collections.Counter(N[i]["outcome"] for i in t - n)),
                   "by_family": {g: dict(c) for g, c in sorted(fam.items())}}
     R, X = rows["R"], rows["V3"]
     its = sorted(R["H-N"])
+    out["either_mode_coverage"] = {
+        "items": len(its), "R": out["R"]["either_mode_correct"], "V3": out["V3"]["either_mode_correct"],
+        "V3_minus_R": out["V3"]["either_mode_correct"] - out["R"]["either_mode_correct"],
+        "reading": "post hoc: the union of the items each unit answers correctly in at least one of its two modes; "
+                   "not a deployment accuracy (no deployment picks the right mode per item) and not a formal metric"}
     gains = [i for i in its if not R["H-N"][i]["correct"] and X["H-N"][i]["correct"]]
     out["V3_non_thinking_gains"] = {
         "n": len(gains),
         "V3_thinking_also_correct": sum(bool(X["H-T"][i]["correct"]) for i in gains),
         "R_thinking_correct": sum(bool(R["H-T"][i]["correct"]) for i in gains),
+        "R_both_modes_wrong": sum(not R["H-T"][i]["correct"] for i in gains),
         "V3_thinking_outcome": dict(collections.Counter(X["H-T"][i]["outcome"] for i in gains)),
         "R_non_thinking_outcome": dict(collections.Counter(R["H-N"][i]["outcome"] for i in gains))}
     return out
@@ -304,13 +317,13 @@ def degeneration(rows: dict) -> dict:
                                                  sum(a <= r["generated_tokens"] < b for r in deg) for a, b in BUCKETS},
                     "region": dict(collections.Counter(r["region"] for r in deg)),
                     "tail_distinct_4gram_median_by_kind": {
-                        kd: V._q([r["tail_distinct_4gram"] for r in deg if r["degeneration_kind"] == kd
-                                  and r["tail_distinct_4gram"] is not None], 0.5) for kd in sorted(kinds)}},
+                        kd: _r6(V._q([r["tail_distinct_4gram"] for r in deg if r["degeneration_kind"] == kd
+                                      and r["tail_distinct_4gram"] is not None], 0.5)) for kd in sorted(kinds)}},
                 "context_limit_hit": {"n": len(ctx), "region": dict(collections.Counter(r["region"] for r in ctx))},
                 "natural_termination": {"n": len(nat), "region": dict(collections.Counter(r["region"] for r in nat)),
                                         "think_char_fraction_median":
-                                            V._q([r["think_char_fraction"] for r in nat
-                                                  if r["think_char_fraction"] is not None], 0.5)},
+                                            _r6(V._q([r["think_char_fraction"] for r in nat
+                                                      if r["think_char_fraction"] is not None], 0.5))},
                 "think_state": dict(collections.Counter(r["think_state"] for r in rs.values())),
                 "think_open_in_reply": sum(r["think_open_in_reply"] for r in rs.values()),
                 "by_family": {g: {"degeneration_stop": c.get("degeneration", 0),
@@ -339,7 +352,7 @@ def hidden_and_gradients(result: dict) -> dict:
                      "executions": e, "increments": [round(b - a, 6) for a, b in zip(e, e[1:])],
                      "leaving_layer": [leave, sp[str(leave)]["rel_sq_err"]],
                      "growth_over_executions": round(e[-1] - e[0], 6),
-                     "last_over_first": round(e[-1] / e[0], 4) if e[0] else None})
+                     "last_over_first": round(e[-1] / e[0], 6) if e[0] else None})
     mon = [s for s in result["monitor"]["summary"] if "rho" in s]
     after = [s for s in mon if s["step"] > 0]
 
@@ -349,9 +362,16 @@ def hidden_and_gradients(result: dict) -> dict:
     gap = []
     vals = {k: {v["step"]: v for v in tr[k]["validation"]} for k in ARMS}
     steps = sorted(set(vals["R"]) & set(vals["V3"]))
+    logged = {k: {c["step"]: c for c in tr[k]["curve"]} for k in ARMS}
+    paired = sorted(set(logged["R"]) & set(logged["V3"]))
+
+    def below(key: str, ss: list[int]) -> int:
+        return sum(logged["V3"][s][key] < logged["R"][s][key] for s in ss)
     for lo, hi in zip(steps, steps[1:]):
+        ss = [s for s in paired if lo < s <= hi]
         row = {"step": hi, "train_interval": [lo + 1, hi],
-               "logged_rows": sum(1 for c in tr["V3"]["curve"] if lo < c["step"] <= hi)}
+               "logged_rows": sum(1 for c in tr["V3"]["curve"] if lo < c["step"] <= hi),
+               "rows_V3_below_R": {key: below(key, ss) for key in ("ce", "kd")}}
         for key in ("ce", "kd"):
             t = {k: interval_mean(tr[k]["curve"], lo, hi, key) for k in ARMS}
             vv = {k: vals[k][hi][f"val_{key}"] for k in ARMS}
@@ -374,6 +394,15 @@ def hidden_and_gradients(result: dict) -> dict:
                                     "rho_range": [min(s["rho"] for s in after), max(s["rho"] for s in after)],
                                     "cos_total_min": min(s["cos_total"] for s in after)}},
         "train_vs_validation": gap,
+        "train_rows_paired": {
+            "rows": len(paired), "R_only": len(set(logged["R"]) - set(paired)),
+            "V3_only": len(set(logged["V3"]) - set(paired)),
+            **{key: {"V3_below_R": below(key, paired),
+                     "V3_above_R": sum(logged["V3"][s][key] > logged["R"][s][key] for s in paired),
+                     "equal": sum(logged["V3"][s][key] == logged["R"][s][key] for s in paired)} for key in ("ce", "kd")},
+            "reading": "row by row (the same step: the same seed, data order and batch): V3's training CE/KD is above "
+                       "R's in most logged rows, not in all; 'higher' holds for the interval means between two "
+                       "validations, not for every row"},
         "hypotheses": [
             "H1 (untested): the hidden-state term regularizes; V3-MSE-R fits the repeated training data less "
             "(higher training CE/KD than R) and generalizes better on the validation sequences",

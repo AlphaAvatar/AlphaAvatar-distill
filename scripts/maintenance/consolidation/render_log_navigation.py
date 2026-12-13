@@ -730,6 +730,94 @@ def render_readiness(root: Path) -> str:
     return "\n".join(lines)
 
 
+#: Every time a run's own records state, latest wins: the closeout, the session's end, the grant's issue.
+RUN_TIME_FIELDS = ("closeout/outcome.json :: recorded_utc", "runtime/session.json :: finished_utc",
+                   "governance/authorization.json :: granted_utc")
+
+PAID_LAUNCH_RULE = (
+    "A paid launch reads the provider LIVE at issue (study_engineering.live_position); "
+    "none of these figures authorizes or bounds one.")
+
+PACKAGE_FIELDS = "formal_*, engineering_*, package_*, per_session_*, planning_floor, fundable: C1 package 2026-09, historical"
+#: The C1 package's rows are history: the current experiments are funded by their own grants (each `budget/approvals/`).
+PACKAGE_HEADER = "| limit (the C1 execution package 2026-09-11: historical) | remaining |"
+
+
+def _iso(text):
+    from datetime import datetime, timezone
+    if not isinstance(text, str):
+        return None
+    try:
+        t = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+
+
+def run_time(root: Path, run_root: str | None) -> str | None:
+    """The latest time a run's OWN records state (`RUN_TIME_FIELDS`), as written there; None when none does."""
+    if not run_root:
+        return None
+    found = []
+    for spec in RUN_TIME_FIELDS:
+        rel, key = spec.split(" :: ")
+        p = Path(root) / run_root / rel
+        try:
+            v = json.loads(p.read_text()).get(key) if p.is_file() else None
+        except (OSError, ValueError, AttributeError):
+            v = None
+        if _iso(v) is not None:
+            found.append(v)
+    return max(found, key=_iso) if found else None
+
+
+def newest_run(idx: dict, root: Path) -> tuple[dict | None, str | None, int]:
+    """The index entry (recorded or not) whose own records state the latest time, that time, and how many entries
+    state none (never ordered by a run id's digits: `a3_attempt38` outranked every dated run id that way)."""
+    best, when, untimed = None, None, 0
+    for e in [*idx["runs"], *idx["unrecorded"]]:
+        t = run_time(root, e.get("root") or (e.get("components") or {}).get("root"))
+        if t is None:
+            untimed += 1
+        elif when is None or _iso(t) > _iso(when):
+            best, when = e, t
+    return best, when, untimed
+
+
+def running_line(root: Path, run_root: str | None, run_id: str) -> str:
+    """What the newest run's own closeout records about its resources. A record, never a live read."""
+    p = Path(root) / (run_root or "") / "closeout/outcome.json"
+    try:
+        doc = json.loads(p.read_text()) if run_root and p.is_file() else {}
+    except (OSError, ValueError):
+        doc = {}
+    if not doc:
+        return (f"newest run {run_id}: no closeout recorded -- read the provider live before "
+                "taking anything as stopped")
+    gone = doc.get("provider_confirms_gone")
+    rec = doc.get("provider_reconciliation_after") or {}
+    left = (f"; after it the account held pods {rec.get('pods')}, volumes "
+            f"{rec.get('network_volumes')}") if rec.get("checked") else ""
+    return (f"as recorded, not read live: newest run {run_id} closed out "
+            f"{doc.get('recorded_utc')}, provider confirms gone: {gone}{left}")
+
+
+def provider_positions(root: Path) -> dict:
+    """The provider's two recorded positions beside the records' remainder, each with its time and source
+    (`derive_budget.snapshot_position`, `derive_budget.latest_live_read`), and the rule that only a live read at
+    issue decides a launch."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from maintenance.consolidation import derive_budget as DB
+    ps, lv = DB.snapshot_position(root), DB.latest_live_read(root)
+    return {
+        "provider_snapshot": ({k: ps[k] for k in ("file", "fetched_utc", "committed_usd",
+                                                  "remaining_under_cap_usd")} if ps else None),
+        "latest_live_read": ({k: lv[k] for k in ("utc", "record", "committed_usd",
+                                                 "remaining_under_cap_usd", "balance_usd")} if lv else None),
+        "_three_positions": ("records_* = anchor + closeouts, below the bill, NOT headroom; provider_snapshot as of "
+                             "its fetch; latest_live_read newest recorded. " + PAID_LAUNCH_RULE)}
+
+
 def render_budget(root: Path, snapshot_budget: dict | None = None) -> str:
     """The four limits, from the deriver.
 
@@ -754,7 +842,7 @@ def render_budget(root: Path, snapshot_budget: dict | None = None) -> str:
     rows = [("formal sessions", d["formal"]),
             ("GPU engineering", d["engineering"]),
             ("package", d["package"])]
-    lines = [B_BEGIN, "", "| limit | remaining |", "| --- | --- |"]
+    lines = [B_BEGIN, "", PACKAGE_HEADER, "| --- | --- |"]
     for label, b in rows:
         lines.append(f"| {label} | `${b['remaining_usd']:.4f}` of "
                      f"`${b['allowance_usd']:.4f}` |")
@@ -762,14 +850,30 @@ def render_budget(root: Path, snapshot_budget: dict | None = None) -> str:
     #: requires the prose to show the spend, the cap and the remainder -- the
     #: three the two views drifted on. A row that showed only the remainder read
     #: as agreement while the spend was stated nowhere.
-    if snap.get("remaining_usd") is not None:
-        lines.append(f"| project cap | `${snap['cumulative_spend_usd']:.4f}` "
-                     f"spent of `${snap['authorized_cap_usd']:.4f}`, leaving "
-                     f"`${snap['remaining_usd']:.4f}` |")
+    if snap.get("records_remaining_under_cap_usd") is not None:
+        lines.append(f"| project cap, records basis (run and campaign closeouts) | "
+                     f"`${snap['records_cumulative_spend_usd']:.4f}` spent of "
+                     f"`${snap['authorized_cap_usd']:.4f}`, leaving "
+                     f"`${snap['records_remaining_under_cap_usd']:.4f}`: misses "
+                     "provider charges no run record owns, so it is NOT the headroom |")
+    ps, lv = snap.get("provider_snapshot") or {}, snap.get("latest_live_read") or {}
+    if ps:
+        lines.append(f"| project cap, newest committed provider snapshot (fetched "
+                     f"{ps['fetched_utc']}, `{ps['file']}`) | committed "
+                     f"`${ps['committed_usd']:.4f}`, leaving "
+                     f"`${ps['remaining_under_cap_usd']:.4f}` |")
+    if lv:
+        bal = (f", balance `${lv['balance_usd']:.4f}`"
+               if isinstance(lv.get("balance_usd"), (int, float)) else "")
+        lines.append(f"| project cap, newest recorded live provider read ({lv['utc']}, "
+                     f"`{lv['record']}`) | committed `${lv['committed_usd']:.4f}`, "
+                     f"leaving `${lv['remaining_under_cap_usd']:.4f}`{bal} |")
+    lines += ["", f"**{PAID_LAUNCH_RULE}**"]
     n = d["full_ceiling_sessions_fundable"]
     ceiling = d["per_session_ceiling_usd"]
     lines += ["",
-              f"**Full-ceiling sessions the FORMAL allowance funds: {n}.** "
+              f"**Full-ceiling sessions the C1 package's FORMAL allowance funds: {n}** "
+              "(historical: the current experiments are funded by their own grants). "
               f"{n + 1} ceilings cost `${ceiling * (n + 1):.4f}` and the formal "
               f"allowance has `${d['formal']['remaining_usd']:.4f}`. Dividing the "
               f"PACKAGE balance instead gives "
@@ -863,58 +967,63 @@ def main() -> int:
     #: already names -- ordering by run id rather than by mtime, because a file
     #: touched by a regeneration is not a newer run. `state` comes from the
     #: index entry, so a prepared run cannot read as an executed one.
+    #:
+    #: ACROSS EXPERIMENTS, BY THE RUN'S OWN TIME (2026-12-13 review). It took
+    #: the experiment the snapshot already named and its highest attempt
+    #: number, so once `phase_a3` was named the block kept saying
+    #: `a3_attempt38` through every later experiment: three months of runs,
+    #: V3-MSE-R's included, never reached it. `newest_run` orders every index
+    #: entry by the latest event its own records state.
     idx = load(INDEX, root)
     prior = dict(snap.get("latest_run") or {})
-    exp = prior.get("experiment_id")
-    if exp:
-        entries = [e for e in [*idx["runs"], *idx["unrecorded"]]
-                   if e["experiment_id"] == exp]
-
-        def _n(e):
-            digits = "".join(c for c in e["run_id"] if c.isdigit())
-            return (int(digits) if digits else -1, e["run_id"])
-
-        if entries:
-            newest = max(entries, key=_n)
-            root_rel = (newest.get("root")
-                        or (newest.get("components") or {}).get("root"))
-            prior["run_id"] = newest["run_id"]
-            prior["root"] = root_rel
-            prior["state"] = (
-                newest["why"] if newest in idx["unrecorded"]
-                else "recorded: the run wrote its own manifest")
-            #: `outcome` used to be the ONE field in this derived block that was
-            #: still hand-maintained -- and it is the field that says what
-            #: happened. So the block advanced its run id to attempt 4 while
-            #: carrying attempt 2's outcome, and the snapshot told two
-            #: incompatible histories about one run: "search complete, $6.0785"
-            #: in the phase block and "PRE-SCIENCE ABORT at setup, $0.0552"
-            #: here.
-            #:
-            #: Derived now from the run's OWN closeout, which is the document
-            #: that owns its outcome. A run with no closeout says so rather than
-            #: inheriting its predecessor's.
-            prior["outcome"] = _run_outcome(root, root_rel,
-                                            recorded=newest in idx["runs"])
-            #: `last_executed` was hand-maintained beside two derived fields and
-            #: went stale the same way: it still named attempt 12 after attempt
-            #: 14 had created a pod, billed and been torn down. A run that wrote
-            #: a manifest is one that executed.
-            ran = [e for e in idx["runs"] if e["experiment_id"] == exp]
-            if ran:
-                last = max(ran, key=_n)
-                prior["last_executed"] = (
-                    last.get("root")
-                    or (last.get("components") or {}).get("root"))
-            #: SAYS SO. The sibling blocks both carry `_derived_by` and this
-            #: one did not, which is the difference between a figure a reader
-            #: knows not to edit and one that looks hand-maintained. Every
-            #: field above is computed from the run index and the run's own
-            #: closeout; an edit here is overwritten on the next render.
-            prior["_derived_by"] = (
-                "scripts/maintenance/consolidation/render_log_navigation.py, from "
-                "logs/index.json and the run's own closeout")
-            new_snapshot["latest_run"] = prior
+    newest, when, untimed = newest_run(idx, root)
+    if newest is not None:
+        exp = newest["experiment_id"]
+        root_rel = (newest.get("root")
+                    or (newest.get("components") or {}).get("root"))
+        prior["experiment_id"] = exp
+        prior["run_id"] = newest["run_id"]
+        prior["root"] = root_rel
+        prior["state"] = (
+            newest["why"] if newest in idx["unrecorded"]
+            else "recorded: the run wrote its own manifest")
+        #: `outcome` used to be the ONE field in this derived block that was
+        #: still hand-maintained -- and it is the field that says what
+        #: happened. So the block advanced its run id to attempt 4 while
+        #: carrying attempt 2's outcome, and the snapshot told two
+        #: incompatible histories about one run: "search complete, $6.0785"
+        #: in the phase block and "PRE-SCIENCE ABORT at setup, $0.0552"
+        #: here.
+        #:
+        #: Derived now from the run's OWN closeout, which is the document
+        #: that owns its outcome. A run with no closeout says so rather than
+        #: inheriting its predecessor's.
+        prior["outcome"] = _run_outcome(root, root_rel,
+                                        recorded=newest in idx["runs"])
+        #: `last_executed` (the experiment's newest run with a manifest) meant
+        #: something only per experiment; across experiments `state` says
+        #: whether the newest run wrote one.
+        prior.pop("last_executed", None)
+        prior["recorded_utc"] = when
+        prior["_rule"] = (f"newest index entry by its own records' latest time "
+                          f"(render_log_navigation.RUN_TIME_FIELDS); {untimed} older state none")
+        #: SAYS SO. The sibling blocks both carry `_derived_by` and this
+        #: one did not, which is the difference between a figure a reader
+        #: knows not to edit and one that looks hand-maintained. Every
+        #: field above is computed from the run index and the run's own
+        #: closeout; an edit here is overwritten on the next render.
+        prior["_derived_by"] = (
+            "scripts/maintenance/consolidation/render_log_navigation.py, from "
+            "logs/index.json and the run's own closeout")
+        new_snapshot["latest_run"] = prior
+        #: `running.run` named the last run by hand and went stale the same
+        #: way (it still named the 12-11 diagnostic after V3-MSE-R). It is
+        #: the newest run's own record now, and it says what it is: a
+        #: record, not a live provider read.
+        rn = dict(new_snapshot.get("running") or {})
+        if rn:
+            rn["run"] = running_line(root, root_rel, newest["run_id"])
+            new_snapshot["running"] = rn
 
     #: And the budget block, for the third time in the same file: it declares
     #: `_derived_by: derive_budget.py` and nothing derived it. Attempt 14 booked
@@ -949,8 +1058,16 @@ def main() -> int:
         #: document it renders is self-consistent whatever it says.
         project = d.get("project") or {}
         if "cumulative_spend_usd" in project:
-            b["cumulative_spend_usd"] = project["cumulative_spend_usd"]
-            b["remaining_usd"] = project["remaining_usd"]
+            #: NAMED BY BASIS (2026-12-13 review). These were `cumulative_spend_usd`
+            #: and `remaining_usd`, and `remaining_usd` $63.7209 read as the
+            #: headroom while the provider's own positions left $11.8425 (the
+            #: 12-03 snapshot) and $12.2850 (the 12-13 live read): the records
+            #: miss what the provider billed that no run record owns.
+            b.pop("cumulative_spend_usd", None)
+            b.pop("remaining_usd", None)
+            b["records_cumulative_spend_usd"] = project["cumulative_spend_usd"]
+            b["records_remaining_under_cap_usd"] = project["remaining_usd"]
+            b.update(provider_positions(root))
             #: The CAP too, and it was the one figure of the three left
             #: hand-maintained. When the maintainer raised it from $320 to $370
             #: the snapshot kept the old cap beside a newly derived remainder,
@@ -968,6 +1085,7 @@ def main() -> int:
             #: is the minimal view and has a size guard; it carries the number,
             #: and `derive_budget.py --json` carries how it was reached.
         b["_package_spent_usd"] = spent
+        b["_package_fields"] = PACKAGE_FIELDS
         new_snapshot["budget"] = b
 
     #: The FORWARD BASELINE, through the one resolver every forward consumer

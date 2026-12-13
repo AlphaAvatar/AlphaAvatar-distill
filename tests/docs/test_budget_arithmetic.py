@@ -109,7 +109,9 @@ def _windows_around_the_ceiling(path: Path, ceiling: float) -> list[str]:
 def _inputs() -> tuple[float, float, float]:
     snap = json.loads(SNAPSHOT.read_text())["budget"]
     ceiling = json.loads(PRICING.read_text())["totals"]["hard_ceiling_usd"]
-    return (float(snap["cumulative_spend_usd"]), float(snap["authorized_cap_usd"]),
+    #: The RECORDS' cumulative (renamed 2026-12-13 so that its remainder is never read as the headroom; the
+    #: provider's positions sit beside it in `provider_snapshot` and `latest_live_read`).
+    return (float(snap["records_cumulative_spend_usd"]), float(snap["authorized_cap_usd"]),
             float(ceiling))
 
 
@@ -130,8 +132,8 @@ def _derive() -> dict:
 def test_the_snapshot_remaining_is_the_cap_minus_the_spend():
     d = _derive()
     snap = json.loads(SNAPSHOT.read_text())["budget"]
-    assert round(float(snap["remaining_usd"]), 4) == d["remaining"], (
-        f"remaining_usd {snap['remaining_usd']} != cap {d['cap']} - cumulative "
+    assert round(float(snap["records_remaining_under_cap_usd"]), 4) == d["remaining"], (
+        f"records_remaining_under_cap_usd {snap['records_remaining_under_cap_usd']} != cap {d['cap']} - cumulative "
         f"{d['cumulative']} = {d['remaining']}")
 
 

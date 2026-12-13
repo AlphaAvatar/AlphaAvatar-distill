@@ -1,10 +1,13 @@
 # A reported number carries its scope: what it identifies, where it was observed, what it is divided by
 
-- **Date:** 2026-12-08 (UTC); again 2026-12-13 (V3-MSE-R's result, found by the maintainer's review)
+- **Date:** 2026-12-08 (UTC); again 2026-12-13 (V3-MSE-R's result, found by the maintainer's review), and a third
+  time the same day (its closeout review)
 - **Status:** corrected in the reports (`docs/stages/stage-1/depth_margin_selection/REPORT_SEED2.md` sections 1, 2 and 4;
   the paired units also in `docs/stages/stage-1/depth_end_residual_selection/REPORT.md` section 4); 2026-12-13: repaired
   in code (`v3_mse_result.decoding` reads one scope per statistic, `layers` counts improved layers, `structure`
-  compares the executed schedules), regressions in `depth_recurrence/tests/test_v3_mse_result.py`, report section 0.
+  compares the executed schedules), regressions in `depth_recurrence/tests/test_v3_mse_result.py`, report section 0;
+  the third time: `v3_mse_result._total`, `derive_budget.latest_live_read` / `snapshot_position`, regressions in
+  `test_v3_mse_result.py`, `test_v3_mse_posthoc.py` and `tests/docs/test_log_organisation.py`.
 - **Where:** the real-margin second seed's report, found by the maintainer's review.
 - **Applies to:** every report that states an identity check, a memory or timing reading, or a rate of a unit whose
   scored rows are not its prompts.
@@ -34,6 +37,17 @@ The second occurrence (2026-12-13, `docs/stages/stage-1/depth_recurrence/V3_MSE_
 7. V2-D was called "the same structure, the same recurrence" because the schedule RULE was the same; the executed
    `layer_to_block` differed at 25 of 36 positions and the init differed too.
 
+The third occurrence (2026-12-13, the closeout review), four more:
+
+8. A pooled throughput summed the parts' times with a missing time read as 0 s while the part's tokens stayed in the
+   numerator (50 tokens / 5 s and 150 tokens / 5 s pool to 20 tokens/s; with the second time deleted, 40).
+9. "V3's training CE/KD is always above R's" was true of the eight interval means and false row by row (127 CE and
+   140 KD of the 970 paired rows had V3 below R).
+10. Figures rounded twice: a value stored at 2 or 4 decimals and rounded again for the report (21/46 = 45.65% stored,
+    45.6% written; 61/65 stored as 0.9385, 93.9% written; both are 45.7% and 93.8% from the count).
+11. The state snapshot printed the RECORDS' remainder under the cap as `remaining_usd` ($63.7209) while the provider's
+    own positions left $11.8425 (the newest committed snapshot) and $12.285 (the newest live read).
+
 ## Cause
 
 Each number was copied from a summary field without reading which record and which window produced it. The
@@ -60,6 +74,13 @@ peak, a prompt count) reads as the same fact and is not.
   count to say so.
 - Call two arms "the same structure" only after comparing what they executed (the schedules position by position, the
   init), not the rule that produced them.
+- A pooled rate needs EVERY part's time: one part without a valid time (missing, zero, negative, non-finite, not a
+  number) makes the pool "not available", never a sum that drops the time and keeps the tokens.
+- Say which aggregate a comparison holds for ("the interval means", "row by row: 127 of 970"); "always" needs the rows.
+- Round once, from the count or the record's own precision; store medians and ratios unrounded until their one
+  rounding.
+- Name a money figure by its basis and time (records, a provider snapshot fetched at T, a live read at T); none of them
+  is the permission, which is a live read at issue.
 
 ## Reflection
 

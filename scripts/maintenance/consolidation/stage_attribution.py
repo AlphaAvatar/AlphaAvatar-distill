@@ -1846,10 +1846,12 @@ STAGE_1 = [
         id="depth_recurrence",
         kind="experiment",
         stage_id="1",
-        status=("REVISED at $0, READY_FOR_REVIEW (DMR1 variant 2, 2026-11-28; nothing granted, issued or run): "
-                "SOB1's 16 kept blocks executed on the 36-logical-layer schedule from BOTH training-pre "
-                "initializations (kept / alpha-merged) x seed 20260726, recovered by Stage 3; proposed, not granted. "
-                "Variant 3 not started"),
+        status=("V3-MSE-R COMPLETE 2026-12-13 (variant 3 as revised 2026-12-11: R's init on 36 logical layers with "
+                "the per-token hidden-state MSE; v3_mse_train, $27.0435 over two attempts, grant closed): static "
+                "fluid 143/570 thinking and 146/570 non-thinking against R's same-seed 120 and 97, single seed, "
+                "exploratory, the combined effect of recurrence and the term; main results ACCEPTED and closeout "
+                "COMPLETE (maintainer 2026-12-13); R stays the baseline. V2-D COMPLETE 2026-11-30; the V2 route "
+                "CANCELLED 2026-12-13"),
         title="Depth recovery, variants 2 and 3: recurrent execution of the kept blocks from both initializations, "
               "and per-iteration hidden-state distillation (DMR1-R, DMR1-RH)",
         question=("Does the alpha merge's single-execution deficit persist when the same blocks are executed "
@@ -1873,7 +1875,9 @@ STAGE_1 = [
                    "the maintainer's brief of 2026-11-28 (variant 2: both initializations x seed 20260726, at $0 "
                    "to READY_FOR_REVIEW)",
                    "the maintainer's stage correction of 2026-11-28 (Stage 1 research, Stage 3 recovery; moved from "
-                   "stage-6, AGENTS.md 4.8 clarified)"],
+                   "stage-6, AGENTS.md 4.8 clarified)",
+                   "the maintainer's reviews of 2026-12-13 (V3-MSE-R main results accepted, the V2 route cancelled; "
+                   "closeout complete after the second review)"],
         canonical_log_destination="logs/stages/stage-1/depth_recurrence",
         classification_reason=(
             "Stage 1 by subject: how the initialization of a depth-compressed student is written and executed "

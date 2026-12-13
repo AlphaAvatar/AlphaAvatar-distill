@@ -835,6 +835,119 @@ def _attribute(camp: dict, package_id: str, approved_utc: str) -> dict:
     return camp
 
 
+# ---- the provider's position: the newest committed snapshot and the newest recorded live read ------------------
+#
+# `project.remaining_usd` above is the RECORDS' remainder: the maintainer's anchor plus every recorded run and
+# campaign cost. It misses what the provider billed that no run record owns, so it is higher than any provider
+# position (2026-12-13: records $63.7209, the 12-03 snapshot $11.8425, the 12-13 live read $12.2850 -- and the
+# state snapshot printed the first as `remaining_usd`, the number a new session reads first). The two below are
+# the provider's, each with its time; none of the three authorizes or bounds a launch, which reads the provider
+# live at issue (`shared.study_engineering.live_position`).
+
+_NUM = r"\$([0-9][0-9,]*(?:\.[0-9]+)?)"
+_LIVE_TEXT = (r"^live read (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d))(?:\s|:|$)",
+              rf"committed {_NUM}", rf"{_NUM} under the {_NUM} cap", rf"balance {_NUM}")
+
+
+def _utc(text: Any):
+    from datetime import datetime, timezone
+    if not isinstance(text, str):
+        return None
+    try:
+        t = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+
+
+def _money(text: str) -> float:
+    return float(text.replace(",", ""))
+
+
+def parse_live_text(text: Any) -> dict | None:
+    """A grant closure's `provider_settlement` when it states a live read in the form the closures since 2026-12-07
+    use ("live read <ISO time>: ... committed $X, $Y under the $Z cap, balance $B ..."): its time and figures. A text
+    without a full timestamp, the committed figure or the remainder under the cap is not read (None)."""
+    import re
+    if not isinstance(text, str):
+        return None
+    t, c, u, b = (re.search(rx, text) for rx in _LIVE_TEXT)
+    if not (t and c and u and _utc(t.group(1))):
+        return None
+    return {"utc": t.group(1), "committed_usd": _money(c.group(1)), "remaining_under_cap_usd": _money(u.group(1)),
+            "cap_usd": _money(u.group(2)), "balance_usd": _money(b.group(1)) if b else None}
+
+
+def _structured(d: Any) -> dict | None:
+    """A live position written by code (`runtime/session.json :: live_position`, a grant's `position_at_proposal`)."""
+    if not isinstance(d, dict) or _utc(d.get("fetched_utc")) is None:
+        return None
+    if not isinstance(d.get("committed_usd"), (int, float)) or \
+            not isinstance(d.get("project_remaining_usd"), (int, float)):
+        return None
+    return {"utc": d["fetched_utc"], "committed_usd": d["committed_usd"],
+            "remaining_under_cap_usd": d["project_remaining_usd"], "cap_usd": d.get("project_cap_usd"),
+            "balance_usd": d.get("balance_usd")}
+
+
+def live_reads(root: Path = REPO_ROOT) -> list[dict]:
+    """Every recorded live provider read: each run's `runtime/session.json :: live_position` (at issue), each
+    grant's `position_at_proposal`, and each grant closure's `provider_settlement` that states one
+    (`parse_live_text`); each with the record and key it came from."""
+    from shared import budget_records as BR
+    root = Path(root)
+    out = []
+    for f in sorted((root / "logs").rglob("runtime/session.json")):
+        try:
+            doc = json.loads(f.read_text())
+        except (OSError, ValueError):
+            continue
+        got = _structured(doc.get("live_position")) if isinstance(doc, dict) else None
+        if got:
+            out.append({**got, "record": f"{f.relative_to(root).as_posix()} :: live_position", "form": "structured"})
+
+    def walk(o: Any, path: str):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                yield path + "/" + k, k, v
+                yield from walk(v, path + "/" + k)
+        elif isinstance(o, list):
+            for i, v in enumerate(o):
+                yield from walk(v, f"{path}[{i}]")
+    for f in BR.approvals(root):
+        doc = json.loads(f.read_text())
+        for path, key, v in walk(doc, ""):
+            got = (_structured(v) if key == "position_at_proposal" else
+                   parse_live_text(v) if key == "provider_settlement" else None)
+            if got:
+                out.append({**got, "record": f"{f.relative_to(root).as_posix()} :: {path.lstrip('/')}",
+                            "form": "structured" if key == "position_at_proposal" else "text"})
+    return out
+
+
+def latest_live_read(root: Path = REPO_ROOT) -> dict | None:
+    """The newest recorded live provider read (`live_reads`), by its own time; None when none is recorded."""
+    reads = live_reads(root)
+    return max(reads, key=lambda r: _utc(r["utc"])) if reads else None
+
+
+def snapshot_position(root: Path = REPO_ROOT) -> dict | None:
+    """`shared.project_position` on the newest committed provider snapshot, as of that snapshot's fetch time (the
+    figure `logs/budget.md` renders); None when no snapshot states a fetch time."""
+    from shared import budget_records as BR
+    from shared import project_position as PP
+    root = Path(root)
+    snaps = [(json.loads(p.read_text()), p) for p in BR.provider_snapshots(root)]
+    snaps = [(d, p) for d, p in snaps if isinstance(d, dict) and _utc(d.get("fetched_utc"))]
+    if not snaps:
+        return None
+    snap, path = max(snaps, key=lambda x: _utc(x[0]["fetched_utc"]))
+    pos = PP.position(root, snapshot=snap, now=_utc(snap["fetched_utc"]))
+    return {"file": path.relative_to(root).as_posix(), "fetched_utc": snap["fetched_utc"],
+            "provider_billed_usd": pos["provider_billed_usd"], "committed_usd": pos["committed_usd"],
+            "remaining_under_cap_usd": pos["project_remaining_usd"], "cap_usd": pos["project_cap_usd"]}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--json", action="store_true")

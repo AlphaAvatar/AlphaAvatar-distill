@@ -105,6 +105,81 @@ def test_decoding_keeps_each_scope_s_numerator_and_denominator_apart(tmp_path):
             cap["pooled"]["wall_tokens_per_second"]) == (200, 10.0, 10.0)
 
 
+def _edit(path: Path, change) -> None:
+    doc = json.loads(path.read_text())
+    change(doc)
+    path.write_text(json.dumps(doc))
+
+
+def _modes(st: Path):
+    return [st / f"x-s{V.SEED}" / sub for sub in V.DIRS.values()]
+
+
+def test_pooled_generation_throughput_is_20_and_unavailable_when_a_unit_s_time_is_missing(tmp_path):
+    """The second 2026-12-13 review's counterexample: 50 tokens / 5 s and 150 tokens / 5 s pool to 20 tokens/s; with the
+    second unit's time deleted, the old sum took it as 0 s and kept its 150 tokens: 40 tokens/s. It is now refused."""
+    st = _store(tmp_path)
+    pooled = V.decoding(st, "x", SCOPES)["H-T"]["capability_units"]["pooled"]
+    assert (pooled["generated_tokens"], pooled["generation_seconds"], pooled["generation_tokens_per_second"]) == \
+        (200, 10.0, 20.0)
+    assert "timing" not in pooled
+    for ed in _modes(st):
+        _edit(ed / "generations" / "stage3_legacy_150__items.summary.json",
+              lambda d: d["throughput"].pop("generation_wall_seconds"))
+    d = V.decoding(st, "x", SCOPES)["H-T"]["capability_units"]
+    pooled, legacy = d["pooled"], d["per_unit"]["stage3_legacy_150__items"]
+    assert pooled["generation_seconds"] is None and pooled["generation_tokens_per_second"] is None
+    assert pooled["generated_tokens"] == 200 and "stage3_legacy_150__items" in pooled["timing"]
+    assert legacy["generation_tokens_per_second"] is None and legacy["timing"].startswith("not available")
+    assert d["per_unit"]["stage3_capability_846__gsm8k"]["generation_tokens_per_second"] == 10.0
+    assert pooled["wall_tokens_per_second"] == 10.0                 # the run's own wall time is complete
+
+
+@pytest.mark.parametrize("bad", [0, 0.0, -5.0, float("nan"), float("inf"), "5.0", True, None],
+                         ids=["zero", "zero-float", "negative", "nan", "inf", "string", "bool", "null"])
+def test_a_zero_or_invalid_time_is_no_time_in_every_aggregate(tmp_path, bad):
+    """Zero, negative, non-finite and non-numeric times are no time: the unit's own rate, the pooled generation
+    throughput, the capability run's wall throughput and the fluid run's two throughputs are each unavailable."""
+    st = _store(tmp_path)
+    for ed in _modes(st):
+        _edit(ed / "generations" / "stage3_legacy_150__items.summary.json",
+              lambda d: d["throughput"].__setitem__("generation_wall_seconds", bad))
+        (ed / "capability_run.a.json").write_text(json.dumps({"seconds": 20.0,
+                                                              "units": ["stage3_capability_846__gsm8k"]}))
+        (ed / "capability_run.b.json").write_text(json.dumps({"seconds": bad, "units": ["stage3_legacy_150__items"]}))
+        _edit(ed / "generations" / f"{V.FLUID}.summary.json", lambda d: d["runs"].append(
+            {"seconds": bad, "summary": {"turns": 0, "output_tokens": 0, "generation_seconds": bad}}))
+    d = V.decoding(st, "x", SCOPES)["H-N"]
+    cap, full = d["capability_units"], d["fluid_reasoning_720"]["full_720"]
+    assert cap["per_unit"]["stage3_legacy_150__items"]["generation_seconds"] is None
+    assert cap["per_unit"]["stage3_legacy_150__items"]["generation_tokens_per_second"] is None
+    for agg, keys in ((cap["pooled"], ("generation", "wall")), (full, ("generation", "wall"))):
+        assert all(agg[f"{k}_tokens_per_second"] is None for k in keys), agg
+        assert agg["run_wall_seconds"] is None and agg["generation_seconds"] is None
+        assert agg["timing"].startswith("not available")
+    assert "capability_run.b.json" in cap["pooled"]["timing"] and "engine run 1" in full["timing"]
+    json.dumps(d, allow_nan=False)                                    # nothing non-finite reaches the result
+
+
+def test_the_fluid_run_s_throughput_needs_every_engine_run_s_time(tmp_path):
+    """Two engine runs: both timed, the throughput is over both; one without its generation time, the generation
+    throughput is unavailable while the wall throughput (both runs timed) stays."""
+    st = _store(tmp_path)
+    for ed in _modes(st):
+        _edit(ed / "generations" / f"{V.FLUID}.summary.json", lambda d: d["runs"].append(
+            {"seconds": 5.0, "summary": {"turns": 0, "output_tokens": 0, "generation_seconds": 10.0}}))
+    full = V.decoding(st, "x", SCOPES)["H-T"]["fluid_reasoning_720"]["full_720"]
+    assert (full["run_wall_seconds"], full["wall_tokens_per_second"], full["generation_seconds"],
+            full["generation_tokens_per_second"]) == (25.0, 40.0, 20.0, 50.0)
+    for ed in _modes(st):
+        _edit(ed / "generations" / f"{V.FLUID}.summary.json",
+              lambda d: d["runs"][1]["summary"].pop("generation_seconds"))
+    full = V.decoding(st, "x", SCOPES)["H-T"]["fluid_reasoning_720"]["full_720"]
+    assert full["generation_seconds"] is None and full["generation_tokens_per_second"] is None
+    assert full["wall_tokens_per_second"] == 40.0
+    assert full["timing"] == "not available: no valid time for generation_seconds of engine run 1"
+
+
 def test_decoding_refuses_records_that_do_not_add_up_to_the_run_summary(tmp_path):
     with pytest.raises(V.ResultError, match="run summaries"):
         V.decoding(_store(tmp_path, summary_tokens=999), "x", SCOPES)

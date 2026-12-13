@@ -1302,6 +1302,7 @@
    "neither": 421,
    "thinking_correct": 120,
    "non_thinking_correct": 97,
+   "either_mode_correct": 149,
    "jaccard": 0.4564,
    "only_non_thinking_by_thinking_outcome": {
     "natural_wrong_answer": 22,
@@ -1371,10 +1372,11 @@
    "neither": 365,
    "thinking_correct": 143,
    "non_thinking_correct": 146,
+   "either_mode_correct": 205,
    "jaccard": 0.4098,
    "only_non_thinking_by_thinking_outcome": {
-    "degeneration_stop": 24,
     "natural_wrong_answer": 35,
+    "degeneration_stop": 24,
     "context_limit_hit": 3
    },
    "only_thinking_by_non_thinking_outcome": {
@@ -1432,10 +1434,18 @@
     }
    }
   },
+  "either_mode_coverage": {
+   "items": 570,
+   "R": 149,
+   "V3": 205,
+   "V3_minus_R": 56,
+   "reading": "post hoc: the union of the items each unit answers correctly in at least one of its two modes; not a deployment accuracy (no deployment picks the right mode per item) and not a formal metric"
+  },
   "V3_non_thinking_gains": {
    "n": 81,
    "V3_thinking_also_correct": 32,
    "R_thinking_correct": 27,
+   "R_both_modes_wrong": 54,
    "V3_thinking_outcome": {
     "correct": 32,
     "natural_wrong_answer": 27,
@@ -1624,9 +1634,9 @@
      "after_think_close": 3
     },
     "tail_distinct_4gram_median_by_kind": {
-     "cycle": 0.5383,
-     "low_novelty": 0.1906,
-     "rambling": 0.3988
+     "cycle": 0.53831,
+     "low_novelty": 0.19057,
+     "rambling": 0.398821
     }
    },
    "context_limit_hit": {
@@ -1641,7 +1651,7 @@
     "region": {
      "after_think_close": 387
     },
-    "think_char_fraction_median": 0.8554
+    "think_char_fraction_median": 0.855372
    },
    "think_state": {
     "self_opening": 570
@@ -1781,9 +1791,9 @@
      "answer_think_preclosed": 62
     },
     "tail_distinct_4gram_median_by_kind": {
-     "cycle": 0.1945,
-     "low_novelty": 0.2279,
-     "rambling": 0.275
+     "cycle": 0.194499,
+     "low_novelty": 0.227898,
+     "rambling": 0.275049
     }
    },
    "context_limit_hit": {
@@ -1936,9 +1946,9 @@
      "after_think_close": 1
     },
     "tail_distinct_4gram_median_by_kind": {
-     "cycle": 0.3674,
-     "low_novelty": 0.165,
-     "rambling": 0.3713
+     "cycle": 0.367387,
+     "low_novelty": 0.165029,
+     "rambling": 0.371316
     }
    },
    "context_limit_hit": {
@@ -1953,7 +1963,7 @@
     "region": {
      "after_think_close": 346
     },
-    "think_char_fraction_median": 0.8665
+    "think_char_fraction_median": 0.866456
    },
    "think_state": {
     "self_opening": 570
@@ -2085,9 +2095,9 @@
      "answer_think_preclosed": 78
     },
     "tail_distinct_4gram_median_by_kind": {
-     "cycle": 0.1827,
-     "low_novelty": 0.2102,
-     "rambling": 0.3104
+     "cycle": 0.182711,
+     "low_novelty": 0.210216,
+     "rambling": 0.310413
     }
    },
    "context_limit_hit": {
@@ -2298,7 +2308,7 @@
       2.909268
      ],
      "growth_over_executions": 1.827731,
-     "last_over_first": 2.053
+     "last_over_first": 2.052984
     },
     {
      "step": 1212,
@@ -2332,7 +2342,7 @@
       0.293367
      ],
      "growth_over_executions": 0.048741,
-     "last_over_first": 1.175
+     "last_over_first": 1.175009
     },
     {
      "step": 2424,
@@ -2366,7 +2376,7 @@
       0.26087
      ],
      "growth_over_executions": 0.052553,
-     "last_over_first": 1.2182
+     "last_over_first": 1.218199
     },
     {
      "step": 3636,
@@ -2400,7 +2410,7 @@
       0.23466
      ],
      "growth_over_executions": 0.056897,
-     "last_over_first": 1.2626
+     "last_over_first": 1.262641
     },
     {
      "step": 4848,
@@ -2434,7 +2444,7 @@
       0.215523
      ],
      "growth_over_executions": 0.060597,
-     "last_over_first": 1.3094
+     "last_over_first": 1.309432
     },
     {
      "step": 6060,
@@ -2468,7 +2478,7 @@
       0.204796
      ],
      "growth_over_executions": 0.061692,
-     "last_over_first": 1.3339
+     "last_over_first": 1.333938
     },
     {
      "step": 7272,
@@ -2502,7 +2512,7 @@
       0.194686
      ],
      "growth_over_executions": 0.064493,
-     "last_over_first": 1.3733
+     "last_over_first": 1.373308
     },
     {
      "step": 8484,
@@ -2536,7 +2546,7 @@
       0.189585
      ],
      "growth_over_executions": 0.065386,
-     "last_over_first": 1.3912
+     "last_over_first": 1.391151
     },
     {
      "step": 9696,
@@ -2570,7 +2580,7 @@
       0.185992
      ],
      "growth_over_executions": 0.066513,
-     "last_over_first": 1.4084
+     "last_over_first": 1.408381
     },
     {
      "step": 9701,
@@ -2604,7 +2614,7 @@
       0.185972
      ],
      "growth_over_executions": 0.066548,
-     "last_over_first": 1.4086
+     "last_over_first": 1.408623
     }
    ]
   },
@@ -2731,6 +2741,10 @@
      1212
     ],
     "logged_rows": 121,
+    "rows_V3_below_R": {
+     "ce": 15,
+     "kd": 14
+    },
     "ce": {
      "train": {
       "R": 1.077523,
@@ -2767,6 +2781,10 @@
      2424
     ],
     "logged_rows": 121,
+    "rows_V3_below_R": {
+     "ce": 25,
+     "kd": 24
+    },
     "ce": {
      "train": {
       "R": 0.615079,
@@ -2803,6 +2821,10 @@
      3636
     ],
     "logged_rows": 121,
+    "rows_V3_below_R": {
+     "ce": 29,
+     "kd": 29
+    },
     "ce": {
      "train": {
       "R": 0.516837,
@@ -2839,6 +2861,10 @@
      4848
     ],
     "logged_rows": 121,
+    "rows_V3_below_R": {
+     "ce": 13,
+     "kd": 15
+    },
     "ce": {
      "train": {
       "R": 0.394507,
@@ -2875,6 +2901,10 @@
      6060
     ],
     "logged_rows": 122,
+    "rows_V3_below_R": {
+     "ce": 24,
+     "kd": 26
+    },
     "ce": {
      "train": {
       "R": 0.35631,
@@ -2911,6 +2941,10 @@
      7272
     ],
     "logged_rows": 121,
+    "rows_V3_below_R": {
+     "ce": 7,
+     "kd": 10
+    },
     "ce": {
      "train": {
       "R": 0.252082,
@@ -2947,6 +2981,10 @@
      8484
     ],
     "logged_rows": 121,
+    "rows_V3_below_R": {
+     "ce": 3,
+     "kd": 7
+    },
     "ce": {
      "train": {
       "R": 0.225654,
@@ -2983,6 +3021,10 @@
      9696
     ],
     "logged_rows": 121,
+    "rows_V3_below_R": {
+     "ce": 11,
+     "kd": 15
+    },
     "ce": {
      "train": {
       "R": 0.210005,
@@ -3019,6 +3061,10 @@
      9701
     ],
     "logged_rows": 1,
+    "rows_V3_below_R": {
+     "ce": 0,
+     "kd": 0
+    },
     "ce": {
      "train": {
       "R": 0.107677,
@@ -3049,6 +3095,22 @@
     }
    }
   ],
+  "train_rows_paired": {
+   "rows": 970,
+   "R_only": 0,
+   "V3_only": 0,
+   "ce": {
+    "V3_below_R": 127,
+    "V3_above_R": 843,
+    "equal": 0
+   },
+   "kd": {
+    "V3_below_R": 140,
+    "V3_above_R": 830,
+    "equal": 0
+   },
+   "reading": "row by row (the same step: the same seed, data order and batch): V3's training CE/KD is above R's in most logged rows, not in all; 'higher' holds for the interval means between two validations, not for every row"
+  },
   "hypotheses": [
    "H1 (untested): the hidden-state term regularizes; V3-MSE-R fits the repeated training data less (higher training CE/KD than R) and generalizes better on the validation sequences",
    "H2 (untested): one shared block cannot match the nine distinct teacher transformations it replaces, so the error still grows over block 14's executions after training",
@@ -3056,5 +3118,5 @@
   ]
  },
  "scope": "post hoc and descriptive, on the sealed evidence: no generation, no test, no threshold; a mechanism is a hypothesis unless an independent control measured it",
- "computed_utc": "2026-12-13T13:39:20Z"
+ "computed_utc": "2026-12-13T17:11:37Z"
 }

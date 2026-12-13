@@ -601,3 +601,41 @@ New decision records of this owner are appended below.
   V3-MSE-Mix, a second seed, another normalization, a dynamic lambda; designing or pricing a next round; deleting or
   moving model assets; a cap raise or top-up; a baseline change; closing Stage 1.
 - Revisit when: the maintainer has reviewed the closeout revision and chosen the next research direction.
+
+## 2026-12-13 (UTC) — Maintainer closeout review of V3-MSE-R: closeout COMPLETE after the last $0 repairs
+
+- Decision (maintainer, after an independent review of the closeout revision): the formal results, the 14
+  corrections, the finals record's restoration, the test isolation and the post-hoc diagnostics' main measurements
+  pass review. The remaining small repairs below are done at $0, and with them V3-MSE-R's closeout ends: formal
+  experiment COMPLETE, main results ACCEPTED, closeout COMPLETE, the single-seed exploratory reading kept. R stays the
+  baseline; the V2 route stays cancelled; Stage 1 stays OPEN; the model assets and all evidence are kept.
+- Executed ($0, offline, nothing generated; frozen design, protocols and evidence untouched):
+  - `v3_mse_result.decoding`: a pooled time (the capability units' generation time, the capability run's wall time,
+    the fluid run's wall and generation time) is the sum over EVERY part whose tokens are counted; a part whose time
+    is missing, zero, negative, non-finite or not a number makes that total and its throughput "not available", with
+    the part named (`_seconds`, `_total`). The old sum counted a missing time as 0 s and kept the unit's tokens (the
+    review's counterexample: 50 tokens / 5 s and 150 tokens / 5 s pool to 20 tokens/s; with the second time deleted,
+    40). The formal data's times are complete: the recomputed result equals the committed file apart from
+    `computed_utc`, so the committed file is unchanged.
+  - Post-hoc report and `results/v3_mse_r_posthoc.json`: section 2's "degeneration neither cost correct answers nor
+    added any" removed (9 R-right -> V3-degeneration and 9 R-degeneration -> V3-right items in thinking, 3 and 4 in
+    non-thinking: nearly cancelling overall, both directions per item); section 3's 81 non-thinking gains are 77
+    natural wrong answers and 4 degeneration stops in R's non-thinking mode; training CE/KD "above R" holds for the
+    interval means only (row by row, 127 CE and 140 KD rows of 970 have V3 below R); added the items right in at
+    least one mode (R 149/570, V3 205/570, +56: a post-hoc union, not a deployment accuracy or a formal metric) and
+    the 81 gains by R's thinking answer (27 right, 54 R both modes wrong). Rounding: every figure rounded once from
+    its original precision (three family percentages, one median and one result-report rate, 93.9 -> 93.8, had been
+    rounded twice); three section references in the result report corrected.
+  - State: `logs/state/current.json :: budget` names the records' remainder `records_remaining_under_cap_usd`
+    ($63.7209: the anchor plus recorded closeouts, which miss provider charges no run owns, so NOT the headroom)
+    beside the newest committed provider snapshot (`provider_snapshot`, 2026-12-03T08:01Z, $11.8425) and the newest
+    recorded live read (`latest_live_read`, this grant's closure at 2026-12-13T12:39:07Z, $12.285), each derived
+    (`derive_budget.snapshot_position`, `derive_budget.latest_live_read`) with its source and time; a paid launch is
+    decided only by a live provider read at issue. `latest_run` and `running.run` are derived from the newest run
+    across experiments by its own records' time (they had named `a3_attempt38` and the 12-11 diagnostic); stale
+    pointers (`next_starting_point`, `read_order`, `blocker`, `stage_ladder._next_is_null_because`, storage notes)
+    replaced; the stage index row for this experiment updated. No amount typed, no live state claimed, no historical
+    budget decision changed.
+- Not done (forbidden this round): any grant, GPU, paid resource, training or regeneration; deleting or moving model
+  assets; a budget change; designing, preparing or pricing a next round; any V2 work.
+- Revisit when: the maintainer chooses the next research direction.

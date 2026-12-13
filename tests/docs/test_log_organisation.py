@@ -1241,6 +1241,105 @@ class TestTheCurrentViewReadsItsOwner:
 
 
 
+class TestTheStateNamesEachPositionAndTheNewestRun:
+    """The 2026-12-13 closeout review: the state snapshot printed the RECORDS' remainder ($63.7209) as
+    `budget.remaining_usd` while the newest committed provider snapshot left $11.8425 and the newest live read
+    $12.2850; `latest_run` still named `a3_attempt38` (the experiment it already named, by attempt digits) and
+    `running.run` the 12-11 diagnostic. Each position is now named by its basis with its time and source, and the
+    newest run is chosen across experiments by its own records."""
+
+    CLOSURE = ("live read 2026-12-13T12:39:07+00:00: committed $1337.715, $12.285 under the $1350 cap, balance "
+               "$22.3149, pods [], volumes []; recorded costs are the sessions' own")
+
+    def test_a_closure_text_is_a_live_read_only_when_it_states_one_in_full(self):
+        from maintenance.consolidation import derive_budget as m
+        assert m.parse_live_text(self.CLOSURE) == {
+            "utc": "2026-12-13T12:39:07+00:00", "committed_usd": 1337.715, "remaining_under_cap_usd": 12.285,
+            "cap_usd": 1350.0, "balance_usd": 22.3149}
+        assert m.parse_live_text("live read 2026-12-06 (project_position --live): billed $1,256.8651, committed "
+                                 "$1,258.1974, $51.8026 under the $1,310 cap") is None      # no time of day
+        assert m.parse_live_text("live read 2026-12-07T07:13:37Z: $34.3442 under the $1,310 cap") is None
+        assert m.parse_live_text({"utc": "x"}) is None
+        got = m.parse_live_text("live read 2026-12-07T07:13:37Z: billed $1,274.2943, committed $1,275.6558 with "
+                                "the unposted tails, $34.3442 under the $1,310 cap, balance $84.6348")
+        assert (got["committed_usd"], got["remaining_under_cap_usd"], got["cap_usd"]) == (1275.6558, 34.3442, 1310.0)
+
+    def _grant(self, root: Path, name: str, doc: dict) -> None:
+        d = root / "logs/stages/stage-1/x/budget/approvals"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / name).write_text(json.dumps(doc))
+
+    def _session(self, root: Path, run: str, live: dict) -> None:
+        d = root / f"logs/stages/stage-1/x/runs/{run}/runtime"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "session.json").write_text(json.dumps({"live_position": live}))
+
+    def test_the_newest_live_read_is_chosen_by_its_own_time_whatever_its_form(self, tmp_path):
+        from maintenance.consolidation import derive_budget as m
+        pos = lambda t, left: {"fetched_utc": t, "committed_usd": 1350 - left, "project_remaining_usd": left,  # noqa
+                               "project_cap_usd": 1350.0, "balance_usd": 49.0}
+        self._session(tmp_path, "a", pos("2026-12-12T12:24:22+00:00", 39.1755))
+        self._grant(tmp_path, "g.json", {"position_at_proposal": pos("2026-12-12T11:43:28+00:00", 39.3285),
+                                         "kinds": {"k": {"closed": {"provider_settlement": self.CLOSURE}}}})
+        got = m.latest_live_read(tmp_path)
+        assert (got["utc"], got["remaining_under_cap_usd"], got["form"]) == ("2026-12-13T12:39:07+00:00", 12.285, "text")
+        assert got["record"] == "logs/stages/stage-1/x/budget/approvals/g.json :: kinds/k/closed/provider_settlement"
+        self._session(tmp_path, "b", pos("2026-12-14T09:00:00Z", 10.0))
+        got = m.latest_live_read(tmp_path)
+        assert (got["remaining_under_cap_usd"], got["form"]) == (10.0, "structured")
+        assert got["record"].endswith("runs/b/runtime/session.json :: live_position")
+        assert m.latest_live_read(tmp_path / "empty") is None
+
+    def test_the_snapshot_names_each_budget_position_by_its_basis(self):
+        from maintenance.consolidation import derive_budget as m
+        b = load("logs/state/current.json")["budget"]
+        assert "remaining_usd" not in b and "cumulative_spend_usd" not in b, (
+            "an unqualified remainder reads as the headroom")
+        assert b["records_remaining_under_cap_usd"] == round(
+            b["authorized_cap_usd"] - b["records_cumulative_spend_usd"], 4)
+        ps, lv = m.snapshot_position(REPO), m.latest_live_read(REPO)
+        assert b["provider_snapshot"] == {k: ps[k] for k in b["provider_snapshot"]}
+        assert set(b["provider_snapshot"]) >= {"file", "fetched_utc", "remaining_under_cap_usd"}
+        assert b["latest_live_read"] == {k: lv[k] for k in b["latest_live_read"]}
+        assert set(b["latest_live_read"]) >= {"utc", "record", "remaining_under_cap_usd"}
+        assert "NOT headroom" in b["_three_positions"] and "LIVE at issue" in b["_three_positions"]
+        assert b["remaining_is_not_permission"] is True
+
+    def _run(self, root: Path, exp: str, run: str, **times: str) -> dict:
+        r = root / f"logs/stages/stage-1/{exp}/runs/{run}"
+        for rel, key in (("closeout/outcome.json", "recorded_utc"), ("runtime/session.json", "finished_utc"),
+                         ("governance/authorization.json", "granted_utc")):
+            if key in times:
+                (r / rel).parent.mkdir(parents=True, exist_ok=True)
+                (r / rel).write_text(json.dumps({key: times[key]}))
+        r.mkdir(parents=True, exist_ok=True)
+        return {"experiment_id": exp, "run_id": run, "root": r.relative_to(root).as_posix(), "why": "no manifest"}
+
+    def test_the_newest_run_is_chosen_across_experiments_by_its_own_records(self, tmp_path):
+        from maintenance.consolidation import render_log_navigation as m
+        old = self._run(tmp_path, "phase_a3", "a3_attempt38", recorded_utc="2026-10-03T10:00:00Z")
+        new = self._run(tmp_path, "depth_recurrence", "v3_mse_train_20261212_122313",
+                        recorded_utc="2026-12-13T12:37:23+00:00", granted_utc="2026-12-12T12:23:18+00:00")
+        bare = self._run(tmp_path, "phase_c1", "attempt99")                     # states no time
+        idx = {"runs": [], "unrecorded": [old, bare, new]}
+        got, when, untimed = m.newest_run(idx, tmp_path)
+        assert (got["run_id"], when, untimed) == ("v3_mse_train_20261212_122313", "2026-12-13T12:37:23+00:00", 1)
+        prepared = self._run(tmp_path, "depth_recurrence", "next_20261214", granted_utc="2026-12-14T08:00:00Z")
+        idx["unrecorded"].append(prepared)
+        assert m.newest_run(idx, tmp_path)[0]["run_id"] == "next_20261214"   # a granted, unlaunched run is newest
+        assert "no closeout recorded" in m.running_line(tmp_path, prepared["root"], "next_20261214")
+
+    def test_the_snapshot_s_latest_run_and_running_line_are_the_newest_run(self):
+        from maintenance.consolidation import render_log_navigation as m
+        snap = load("logs/state/current.json")
+        newest, when, _ = m.newest_run(load("logs/index.json"), REPO)
+        lr = snap["latest_run"]
+        assert (lr["experiment_id"], lr["run_id"], lr["recorded_utc"]) == (
+            newest["experiment_id"], newest["run_id"], when)
+        assert newest["run_id"] in snap["running"]["run"]
+        assert snap["running"]["run"].startswith("as recorded, not read live")
+
+
 # --- a run owns its own governance evidence ---------------------------------
 
 class TestRunOwnedGovernanceEvidence:

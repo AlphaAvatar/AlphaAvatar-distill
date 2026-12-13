@@ -613,9 +613,9 @@ class TestTheSnapshotStatesTheRequiredFacts:
                 "the amendment and name what binds instead")
             #: What binds instead, checked rather than described.
             b = s["budget"]
-            spend, capped = b["cumulative_spend_usd"], b["authorized_cap_usd"]
+            spend, capped = b["records_cumulative_spend_usd"], b["authorized_cap_usd"]
             assert 0 < spend <= capped, f"{spend} of {capped}"
-            assert b["remaining_usd"] == round(capped - spend, 4), (
+            assert b["records_remaining_under_cap_usd"] == round(capped - spend, 4), (
                 "the stated remainder is not the stated cap minus the stated "
                 "spend")
             assert b.get("remaining_is_not_permission") is True

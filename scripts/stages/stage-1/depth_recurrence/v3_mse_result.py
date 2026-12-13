@@ -53,6 +53,7 @@ from __future__ import annotations
 import argparse
 import collections
 import json
+import math
 import statistics
 import sys
 import tempfile
@@ -427,8 +428,35 @@ def _decode(turns: list[dict]) -> dict:
             "ttft_seconds_median": round(_q(ttft, 0.5), 3) if ttft else None}
 
 
-def _rate(tokens: int, seconds: float | None) -> float | None:
-    return round(tokens / seconds, 1) if seconds else None
+def _seconds(x) -> float | None:
+    """A recorded duration, if it is one: a finite number above zero. A missing, zero, negative, NaN or infinite
+    value, a string or a bool is no time (None), never zero time."""
+    if isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x) or x <= 0:
+        return None
+    return float(x)
+
+
+def _total(parts: dict[str, object]) -> tuple[float | None, list[str]]:
+    """The summed time of parts whose tokens are ALL in the numerator, and the parts without a valid time. One part
+    without one makes the total unavailable: a part's tokens are never kept while its time is dropped (the second
+    2026-12-13 review: 50 tokens / 5 s and 150 tokens / 5 s pool to 20 tokens/s; with the second time missing, the old
+    sum read 40)."""
+    bad = sorted(k for k, x in parts.items() if _seconds(x) is None)
+    if bad or not parts:
+        return None, bad
+    return round(sum(_seconds(x) for x in parts.values()), 1), []
+
+
+def _rate(tokens: int, seconds) -> float | None:
+    s = _seconds(seconds)
+    return round(tokens / s, 1) if s is not None else None
+
+
+def _untimed(**missing: list[str]) -> dict:
+    """The note an aggregate carries when a part has no valid time (nothing when every part has one)."""
+    bad = {k: v for k, v in missing.items() if v}
+    return {"timing": "not available: no valid time for " + "; ".join(f"{k} of {', '.join(v)}" for k, v in bad.items())
+            } if bad else {}
 
 
 def decoding(store: Path, arm: str, scopes: dict[str, frozenset]) -> dict:
@@ -436,7 +464,9 @@ def decoding(store: Path, arm: str, scopes: dict[str, frozenset]) -> dict:
     time, `generation_seconds`, each with its throughput; the records must add up to the run's own summary), its
     formal core (714) and static core (570) (turns and per-turn rates only: no time of their own); each capability
     unit's own engine wave (its generation-phase time and throughput) and the nine units pooled (their generation
-    time and the capability run's wall time)."""
+    time and the capability run's wall time). A pooled time is a sum over EVERY part whose tokens are counted: one
+    part without a valid time (missing, zero, negative, non-finite, not a number) makes that total and its throughput
+    "not available" (`_total`), never a sum that drops the part's time and keeps its tokens."""
     out = {}
     for m, sub in DIRS.items():
         ed = Path(store) / f"{arm}-s{SEED}" / sub
@@ -450,12 +480,14 @@ def decoding(store: Path, arm: str, scopes: dict[str, frozenset]) -> dict:
         if (full["turns"], full["generated_tokens"]) != said:
             raise ResultError(f"{arm} {m}: the records' turns and tokens {full['turns'], full['generated_tokens']} "
                               f"are not the run summaries' {said}")
-        wall = round(sum(float(r["seconds"]) for r in runs), 1)
-        gen = round(sum(float(r["summary"]["generation_seconds"]) for r in runs), 1)
+        wall, wbad = _total({f"engine run {i}": r.get("seconds") for i, r in enumerate(runs)})
+        gen, gbad = _total({f"engine run {i}": (r.get("summary") or {}).get("generation_seconds")
+                            for i, r in enumerate(runs)})
         fluid = {"full_720": {"tasks": len(scopes["full_720"]), "engine_runs": len(runs), **full,
                               "run_wall_seconds": wall, "wall_tokens_per_second": _rate(full["generated_tokens"], wall),
                               "generation_seconds": gen,
-                              "generation_tokens_per_second": _rate(full["generated_tokens"], gen)}}
+                              "generation_tokens_per_second": _rate(full["generated_tokens"], gen),
+                              **_untimed(run_wall_seconds=wbad, generation_seconds=gbad)}}
         for name in ("formal_core_714", "static_core_570"):
             fluid[name] = {"tasks": len(scopes[name]), **_decode(_turns(recs, scopes[name])),
                            "run_wall_seconds": None, "wall_tokens_per_second": None, "generation_seconds": None,
@@ -470,18 +502,22 @@ def decoding(store: Path, arm: str, scopes: dict[str, frozenset]) -> dict:
             if th.get("output_tokens") is not None and int(th["output_tokens"]) != d["generated_tokens"]:
                 raise ResultError(f"{arm} {m} {unit}: the records' tokens are not its summary's")
             gs = th.get("generation_wall_seconds")
-            units[unit] = {**d, "generation_seconds": gs, "generation_tokens_per_second": _rate(d["generated_tokens"], gs)}
-        cr = [json.loads(c.read_text()) for c in sorted(ed.glob("capability_run.*.json"))]
-        ran = sorted({u for c in cr for u in c.get("units") or []})
+            gs = gs if _seconds(gs) is not None else None
+            units[unit] = {**d, "generation_seconds": gs,
+                           "generation_tokens_per_second": _rate(d["generated_tokens"], gs),
+                           **_untimed(generation_seconds=[] if gs is not None else [unit])}
+        cr = {c.name: json.loads(c.read_text()) for c in sorted(ed.glob("capability_run.*.json"))}
+        ran = sorted({u for c in cr.values() for u in c.get("units") or []})
         if ran != sorted(units):
             raise ResultError(f"{arm} {m}: the capability run's units {ran} are not the sealed units {sorted(units)}")
         tok = sum(u["generated_tokens"] for u in units.values())
-        gsum = round(sum(float(u["generation_seconds"] or 0) for u in units.values()), 1) or None
-        cwall = round(sum(float(c.get("seconds") or 0) for c in cr), 1) or None
+        gsum, gbad = _total({u: v["generation_seconds"] for u, v in units.items()})
+        cwall, cbad = _total({c: v.get("seconds") for c, v in cr.items()})
         pooled = {"units": len(units), **_decode([t for u in sorted(units) for t in _turns(_jsonl(gd / f"{u}.jsonl"))]),
                   "generation_seconds": gsum, "generation_tokens_per_second": _rate(tok, gsum),
                   "run_wall_seconds": cwall, "wall_tokens_per_second": _rate(tok, cwall),
-                  "run_wall_includes": "engine start, the nine units' waves and their scoring"}
+                  "run_wall_includes": "engine start, the nine units' waves and their scoring",
+                  **_untimed(generation_seconds=gbad, run_wall_seconds=cbad)}
         out[m] = {"fluid_reasoning_720": fluid, "capability_units": {"per_unit": units, "pooled": pooled}}
     return out
 

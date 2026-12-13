@@ -176,13 +176,18 @@ def test_the_two_state_views_agree_on_money():
     #: Every figure at the 4-decimal quantum the renderer writes. The cap was
     #: checked at 2 decimals, which only matched while caps were round ($595.00
     #: is a prefix of $595.0000); $643.6571 renders as 643.6571, never 643.66.
-    for key, fmt in (("cumulative_spend_usd", "{:.4f}"),
+    for key, fmt in (("records_cumulative_spend_usd", "{:.4f}"),
                      ("authorized_cap_usd", "{:.4f}"),
-                     ("remaining_usd", "{:.4f}")):
+                     ("records_remaining_under_cap_usd", "{:.4f}")):
         value = fmt.format(snap["budget"][key])
         assert value in text, (
             f"STATE.md does not show budget.{key} = {value}; the two views have "
             "drifted apart")
+    #: And the provider's two positions, each with the time it was read (2026-12-13 review).
+    for block, when in (("provider_snapshot", "fetched_utc"), ("latest_live_read", "utc")):
+        b = snap["budget"][block]
+        for value in ("{:.4f}".format(b["remaining_under_cap_usd"]), b[when]):
+            assert value in text, f"STATE.md does not show budget.{block} {value}"
 
 
 def test_the_two_state_views_agree_on_what_is_running_and_authorized():

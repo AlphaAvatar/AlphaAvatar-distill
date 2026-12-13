@@ -9,9 +9,9 @@ registered recipe and packing). It is DMR1's second variant (review report:
 pre-training gradient diagnostic on R's init is the only authorized work; section 4 keeps the 2026-11-26 design as it
 was. Stage 6 is not started.
 
-**Status (2026-12-13 UTC): V3-MSE-R COMPLETE (single seed, exploratory); the maintainer's review accepted its main
-measurements; closeout revision READY_FOR_REVIEW** ([`V3_MSE_R_RESULT.md`](V3_MSE_R_RESULT.md); post-hoc diagnostics
-[`V3_MSE_R_POSTHOC.md`](V3_MSE_R_POSTHOC.md)). R's untrained init executed on 36 logical layers with the per-token
+**Status (2026-12-13 UTC): V3-MSE-R COMPLETE (single seed, exploratory); main results ACCEPTED by the maintainer's
+review; closeout COMPLETE after the second (closeout) review** ([`V3_MSE_R_RESULT.md`](V3_MSE_R_RESULT.md); post-hoc
+diagnostics [`V3_MSE_R_POSTHOC.md`](V3_MSE_R_POSTHOC.md)). R's untrained init executed on 36 logical layers with the per-token
 hidden-state MSE at lambda 2.5 (`v3_mse_train_20261212_122313`, 9,701 steps, eval-set-1 in both modes): static fluid
 core 143/570 thinking and 146/570 non-thinking against R's same-seed 120 and 97 (+4.04 pp [+0.52, +7.54], +8.60 pp
 [+4.90, +12.22]); 35 of the 36 logical layers' hidden states closer to the teacher's (layer 0 slightly worse); 36

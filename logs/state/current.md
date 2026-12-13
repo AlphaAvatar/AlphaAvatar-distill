@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-13 (UTC). V3-MSE-R COMPLETE; the maintainer's review ACCEPTED its main measurements (single seed, exploratory, combined effect of recurrence and the term); the V2 route CANCELLED; closeout revision and post-hoc diagnostics done at $0, READY_FOR_REVIEW (`docs/stages/stage-1/depth_recurrence/V3_MSE_R_RESULT.md`, `V3_MSE_R_POSTHOC.md`). R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN; the next direction is the maintainer's. NOTHING RUNNING, NOTHING BILLING.
+**Updated:** 2026-12-13 (UTC). V3-MSE-R COMPLETE; main results ACCEPTED by the maintainer's review (single seed, exploratory, combined effect of recurrence and the term); closeout COMPLETE after the second (closeout) review, at $0 (`docs/stages/stage-1/depth_recurrence/V3_MSE_R_RESULT.md`, `V3_MSE_R_POSTHOC.md`); the V2 route CANCELLED. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN; the next direction is the maintainer's. NOTHING RUNNING, NOTHING BILLING.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,7 +9,25 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. V3-MSE-R ACCEPTED (main measurements); V2 ROUTE CANCELLED; CLOSEOUT REVISION READY_FOR_REVIEW. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME.**
+**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. V3-MSE-R COMPLETE, MAIN RESULTS ACCEPTED, CLOSEOUT COMPLETE; V2 ROUTE CANCELLED. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME (as recorded at the 2026-12-13T12:39Z live read; a session reads the provider live before acting).**
+- **V3-MSE-R closeout finished (maintainer's second review 2026-12-13; budget $0).**
+  - Accepted: the formal results, the 14 corrections, the finals record's restoration, the test isolation and the
+    post-hoc diagnostics' main measurements. Registered: formal experiment COMPLETE, main results ACCEPTED, closeout
+    COMPLETE (single seed, exploratory).
+  - Fixed: `v3_mse_result.decoding` refuses a pooled time when any part's time is missing, zero, negative,
+    non-finite or not a number (it had counted a missing time as 0 s and kept the unit's tokens); the formal result
+    recomputes identically apart from `computed_utc`. Post-hoc report: the degeneration sentence (9 / 9 thinking and
+    3 / 4 non-thinking transitions both ways), the 81 gains' R outcomes (77 natural wrong, 4 degeneration), training
+    CE/KD "above R" scoped to interval means (127 CE and 140 KD of 970 rows below R), percentages and medians rounded
+    once from the original precision; added either-mode coverage (R 149, V3 205 of 570; post hoc, not a metric) and
+    the 81 gains by R's thinking answer (27 right, 54 both modes wrong). Result report: 93.9 -> 93.8, three section
+    references.
+  - State: `budget` names three positions by basis and time (records $63.7209, NOT headroom; the 12-03 provider
+    snapshot $11.8425; the 12-13T12:39Z live read $12.285); a paid launch reads the provider live. `latest_run` and
+    `running.run` derived from the newest run across experiments (they had named `a3_attempt38` and the 12-11
+    diagnostic).
+  - Not authorized: any grant, GPU, paid resource, training or regeneration; any V2 work; designing, preparing or
+    pricing a next round; deleting or moving model assets; a budget change.
 - **V3-MSE-R closeout revision (maintainer review 2026-12-13; budget $0).**
   - Decisions: main measurements accepted; single-seed exploratory, no threshold, no baseline change; all V3-MSE-R and
     R assets kept; the V2 route (V2-R included) cancelled, V2-D / V2-M records kept; Stage 1 depth OPEN.
@@ -4941,14 +4959,18 @@ these by hand; run the deriver.**
 
 <!-- budget:begin -->
 
-| limit | remaining |
+| limit (the C1 execution package 2026-09-11: historical) | remaining |
 | --- | --- |
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap | `$1286.2791` spent of `$1350.0000`, leaving `$63.7209` |
+| project cap, records basis (run and campaign closeouts) | `$1286.2791` spent of `$1350.0000`, leaving `$63.7209`: misses provider charges no run record owns, so it is NOT the headroom |
+| project cap, newest committed provider snapshot (fetched 2026-12-03T08:01:37+00:00, `logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json`) | committed `$1338.1575`, leaving `$11.8425` |
+| project cap, newest recorded live provider read (2026-12-13T12:39:07+00:00, `logs/stages/stage-1/depth_recurrence/budget/approvals/dmr1_v3_mse_train_grant.json :: kinds/v3_mse_train/closed/provider_settlement`) | committed `$1337.7150`, leaving `$12.2850`, balance `$22.3149` |
 
-**Full-ceiling sessions the FORMAL allowance funds: 3.** 4 ceilings cost `$120.0000` and the formal allowance has `$98.8304`. Dividing the PACKAGE balance instead gives 3, which is the error: the engineering allowance cannot pay for a formal probe.
+**A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.**
+
+**Full-ceiling sessions the C1 package's FORMAL allowance funds: 3** (historical: the current experiments are funded by their own grants). 4 ceilings cost `$120.0000` and the formal allowance has `$98.8304`. Dividing the PACKAGE balance instead gives 3, which is the error: the engineering allowance cannot pay for a formal probe.
 
 *Generated by `scripts/maintenance/consolidation/render_log_navigation.py` from `derive_budget.py`; do not edit by hand.*
 

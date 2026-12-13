@@ -1,6 +1,6 @@
 # V3-MSE-R 正式恢复训练：冻结设计与训练前准备（Stage 1 深度初始化研究）
 
-**状态（2026-12-13 UTC）：正式实验 COMPLETE，结果见 [`V3_MSE_R_RESULT.md`](V3_MSE_R_RESULT.md)；维护者审核已接受主要测量结果，收尾修订与事后诊断（[`V3_MSE_R_POSTHOC.md`](V3_MSE_R_POSTHOC.md)）READY_FOR_REVIEW。V2 后续路线已取消。**
+**状态（2026-12-13 UTC）：正式实验 COMPLETE，结果见 [`V3_MSE_R_RESULT.md`](V3_MSE_R_RESULT.md)；主要结果经维护者审核接受，收尾 COMPLETE（2026-12-13 第二次审核后；事后诊断见 [`V3_MSE_R_POSTHOC.md`](V3_MSE_R_POSTHOC.md)）。V2 后续路线已取消。**
 - 维护者 2026-12-12 复审 `5b3d8c51` 后批准完整实验阶段，并要求先完成两项启动前修复（0.8 节）。
 - 正式会话 `v3_mse_train_20261212_122313` 完成训练、final 持久化和 eval-set-1 双模式评测。
 - 两次尝试累计 $27.0435，`v3_mse_train` 授权已关闭。
