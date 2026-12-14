@@ -294,9 +294,16 @@ def positions(live: bool) -> dict:
             (prev.get("positions") or {}).items()}
 
 
+def phase_a_done() -> bool:
+    """Both selection inits adopted (`v3_mse_fl.selection_record`): Phase A's bytes are already on the relay."""
+    return all((DMS / "inits" / a / "init_record.json").is_file() for a in ("depth_uniform_fl", "depth_margin_real_fl"))
+
+
 def storage(relay: dict) -> dict:
+    """The relay's room for Phase B and the options (maintainer review 2026-12-15, section 5.2). The pair's need is
+    the session's own arithmetic (`session.pair_relay_need`), and with the byte ledger (`parallel_units.RelayLedger`)
+    it is also the most the pair can ever hold: an upload that does not fit is deferred, never forced."""
     from stages.depth_merge import session as S
-    from stages.single_operator_budget import launch as SL
     sizes = read(REPO / "configs/stages/stage-1/depth_recurrence/v3_mse_training_design.json")["arms"][
         "depth_loop_real_mse"]["checkpoint_bytes"]
     sz = {"save_point": int(sizes["save_point"]), "final_fp32": int(sizes["final_fp32"])}
@@ -306,18 +313,58 @@ def storage(relay: dict) -> dict:
     init = int(sizes["init_bf16"]) + (1 << 20)
     phase_a = 2 * init + GIB
     head = int(relay.get("headroom_bytes") or 0)
-    after_a = head - 2 * init
+    done = phase_a_done()
+    after_a = head if done else head - 2 * init
+    short = max(0, pair["need_bytes"] - after_a)
+    sp = sz["save_point"]
+    options = {
+        "pair_with_20_gib_more": {
+            "feasible": after_a + 20 * GIB >= pair["need_bytes"],
+            "room_after_gib": round((after_a + 20 * GIB) / GIB, 2), "need_gib": pair["need_gib"],
+            "margin_gib": round((after_a + 20 * GIB - pair["need_bytes"]) / GIB, 2),
+            "cost": "the relay is the account's private Hugging Face storage (its ~93 GiB limit, measured 2026-08-13 "
+                    "and 2026-12-14, is the free 100 GB tier); more is sold with a paid plan that includes 1 TB, or in "
+                    "1 TB pay-as-you-go blocks ($18/TB/month in Hugging Face's billing docs, $25 in another copy of "
+                    "them): ASSUMED from public docs, not read from the account; the maintainer's purchase",
+            "extra_time": "none", "recovery": "as designed: each arm's last recoverable save point stays on the relay; "
+                                              "a failed rotation defers the next upload, never exceeds the room"},
+        "two_single_arm_sessions_one_after_the_other": {
+            "feasible": after_a >= one["need_bytes"], "need_gib": one["need_gib"],
+            "slack_gib": round((after_a - one["need_bytes"]) / GIB, 2),
+            "cost": "no storage bought; GPU hours about the pair's (one L40S each, V3-MSE-R's measured $26.89 per "
+                    "session as the analog), plus one more setup",
+            "extra_time": "about one more training's wall time (V3-MSE-R: 22.6 h of training)",
+            "recovery": "V3-MSE-R's proven single-arm chain",
+            "governance": "not the parallel start the maintainer chose (section 4 of the review): needs their decision; "
+                          "the science is unchanged (each arm trains as designed)"},
+        "pair_within_the_current_room": {
+            "feasible": False,
+            "why": f"two settled save points ({2 * sp / GIB:.2f} GiB) and one in rotation ({sp / GIB:.2f} GiB) need "
+                   f"{3 * sp / GIB:.2f} GiB > {after_a / GIB:.2f} GiB: every rotation would wait for room it never "
+                   "gets (each arm uploads its next save point before it removes its last), and the launch's relay "
+                   "gate refuses it"},
+        "retire_dead_weights_first": {
+            "feasible": False,
+            "why": "the 2026-12-14 audit found under 14 GiB that AGENTS.md 2.5's standing rule could retire, short of "
+                   f"the {short / GIB:.2f} GiB gap; and this round authorizes no deletion"},
+        "save_points_to_the_dev_box": {
+            "feasible": False,
+            "why": "the dev box's uplink (about 0.72 MB/s) makes one save point's restore to a new pod take about "
+                   f"{sp / 0.72e6 / 3600:.1f} h: recovery in practice lost"}}
     return {"sizes_bytes": {**sz, "init": init, "source": "V3-MSE-R's measured checkpoint sizes (the same "
                                                           "architecture and 16 blocks)"},
-            "phase_a_need_gib": round(phase_a / GIB, 2), "relay_headroom_gib": round(head / GIB, 2),
-            "headroom_after_phase_a_gib": round(after_a / GIB, 2),
+            "phase_a_done": done, "phase_a_need_gib": round(phase_a / GIB, 2),
+            "relay_headroom_gib": round(head / GIB, 2), "headroom_after_phase_a_gib": round(after_a / GIB, 2),
             "phase_b_one_arm_need_gib": one["need_gib"], "phase_b_pair_need_gib": pair["need_gib"],
             "phase_b_pair_need_unlocked_gib": pair["unlocked_need_gib"],
-            "phase_b_shortfall_gib": round(max(0, pair["need_bytes"] - after_a) / GIB, 2),
+            "phase_b_shortfall_gib": round(short / GIB, 2),
             "phase_b_shortfall_unlocked_gib": round(max(0, pair["unlocked_need_bytes"] - after_a) / GIB, 2),
-            "pair_rule": pair["rule"], "container_disk_gb_per_pod": 300,
-            "protected_on_relay": "R's init, R's seed-20260801 final and V3-MSE-R's final (anchors; never deleted or "
-                                  "moved), the permanent controls, the canonical 0.6B init, the pinned wheelhouses"}
+            "pair_rule": pair["rule"], "bound_by": "the relay ledger (parallel_units.RelayLedger): the pair never holds "
+                                                   "more than the need less its margin, in bytes, failures included",
+            "container_disk_gb_per_pod": 300, "options": options,
+            "protected_on_relay": "R's init, R's seed-20260801 final, V3-MSE-R's final and the two FL inits (anchors; "
+                                  "never deleted or moved), the permanent controls, the canonical 0.6B init, the "
+                                  "pinned wheelhouses"}
 
 
 def quote(live: bool = False) -> dict:
@@ -341,13 +388,16 @@ def quote(live: bool = False) -> dict:
     need_a = a["cap"]["all_in_usd"] + TEARDOWN_RESERVE_USD
     need_b = b["cap"]["all_in_usd"] + TEARDOWN_RESERVE_USD
     rem, bal = float(prov.get("project_remaining_usd") or 0), float(prov.get("balance_usd") or 0)
+    a_left = 0.0 if phase_a_done() else a["expected_usd"]          #: a finished Phase A is in the ledger's committed
     funding = {
         "project_remaining_usd": rem, "balance_usd": bal, "read": prov.get("fetched_utc"),
         "phase_a_fits_now": need_a <= rem and need_a <= bal,
-        "after_phase_a_expected": {"project_remaining_usd": round(rem - a["expected_usd"], 2),
-                                   "balance_usd": round(bal - a["expected_usd"], 2)},
-        "phase_b_cap_raise_usd": round(max(0.0, need_b - (rem - a["expected_usd"])), 2),
-        "phase_b_top_up_usd": round(max(0.0, need_b - (bal - a["expected_usd"])), 2),
+        "phase_a_done": phase_a_done(),
+        "after_phase_a_expected": {"project_remaining_usd": round(rem - a_left, 2),
+                                   "balance_usd": round(bal - a_left, 2)},
+        "phase_b_fits_now": need_b <= rem - a_left and need_b <= bal - a_left,
+        "phase_b_cap_raise_usd": round(max(0.0, need_b - (rem - a_left)), 2),
+        "phase_b_top_up_usd": round(max(0.0, need_b - (bal - a_left)), 2),
         "rule": "each session's hard cap plus its teardown reserve must fit what the project cap leaves AND the "
                 "account balance, live at issue; Phase B's two arms are ONE session, so one cap reserves both "
                 "(atomic by construction: no two issues read the same remainder)"}
@@ -418,8 +468,11 @@ def main(argv=None) -> int:
     if a.write:
         OUT.write_text(json.dumps(q, indent=1, default=str) + "\n")
         pa, pb = proposals(q)
-        PROPOSAL_A.write_text(json.dumps(pa, indent=1) + "\n")
-        PROPOSAL_B.write_text(json.dumps(pb, indent=1) + "\n")
+        #: a proposal the maintainer granted is the grant's bound input (its sha256): never rewritten
+        if not (DMS / "budget/approvals" / f"{KIND_A}_grant.json").is_file():
+            PROPOSAL_A.write_text(json.dumps(pa, indent=1) + "\n")
+        if not (REC / "budget/approvals" / f"dmr1_{KIND_B}_grant.json").is_file():
+            PROPOSAL_B.write_text(json.dumps(pb, indent=1) + "\n")
     print(json.dumps({"phase_a": {k: q["phase_a"][k] for k in ("driver_minutes_expected", "driver_minutes",
                                                                "expected_usd")} | {"cap": q["phase_a"]["cap"]["all_in_usd"]},
                       "phase_b": {k: q["phase_b"][k] for k in ("driver_minutes_expected", "driver_minutes", "expected_usd",

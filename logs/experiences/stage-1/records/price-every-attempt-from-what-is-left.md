@@ -37,3 +37,13 @@ nothing fits. Every attempt's cap, minutes and deadline are recomputed from the 
 
 The quote was tested at $36 and $38, where the float loop happened to end. Boundary and neighbour-cap tests would
 have found it.
+
+## Second occurrence (2026-12-15, the pair kind `v3_mse_fl_train`, caught in review)
+
+The pair proposal and both per-arm entries carried no `attempt_rule`, so `attempt()` returned None, the artifact bound
+no attempt terms and the pod's `start_gate` was None: the dynamic budget was silently off for a new kind, and a later
+one-arm attempt would have been priced from the first attempt's full window. Repaired: the proposal derives a pair rule
+(barrier allowance, the other arm's serialized relay steps, the assumed slowdown) and a one-arm rule from V3-MSE-R's
+measurements (`fl_quote.attempt_rules`), `attempt_budget.pair_attempt_terms` prices every arm over the same minutes,
+the launch refuses an artifact of a ruled kind without terms, and the pod refuses a pair kind's training without
+them. A rule that is optional in the code is checked present for every new kind before its grant.

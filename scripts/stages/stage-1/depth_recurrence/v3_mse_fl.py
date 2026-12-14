@@ -487,6 +487,7 @@ def design_diff(root: Path = REPO) -> dict:
 # ---- the plans (derived after Phase A; projected now) -----------------------------------------------------------
 
 #: the plan leaves that may differ from V3-MSE-R's committed plan, per unit config and per plan
+PLAN_DIFF = REPO / "logs/stages/stage-1/depth_recurrence/results/v3_mse_fl_plan_diff.json"
 PLAN_ALLOWED = ("arm", "unit_order", "design_sha256", "init_record", "derivation_checks", "engine_validation.record",
                 "engine_validation.engine_context", "execution.source", "units.0.unit", "units.0.arm",
                 "units.0.initialization", "units.0.config.run_name", "units.0.config.student_path",
@@ -494,14 +495,40 @@ PLAN_ALLOWED = ("arm", "unit_order", "design_sha256", "init_record", "derivation
                 "units.0.config.gradient_monitor.steps")
 
 
+#: why each allowed key may differ from V3-MSE-R's plan (maintainer review 2026-12-15, section 7.4)
+PLAN_REASONS = {
+    "arm": "the arm's own name",
+    "unit_order": "the arm's unit name",
+    "design_sha256": "the FL training design (V3-MSE-R's with the arms and their mappings replaced)",
+    "init_record": "the arm's own recurrent init record (its selection init, its mapping)",
+    "derivation_checks": "the derivation's checks name the arm's own records",
+    "engine_validation.record": "the engine check is run for this arm's own init and mapping",
+    "engine_validation.engine_context": "the engine check's context names this arm's init",
+    "execution.source": "the arm's own execution config (the same trainer environment as V3-MSE-R's)",
+    "units.0.unit": "the arm's unit name",
+    "units.0.arm": "the arm's own name",
+    "units.0.initialization": "the arm's selection init (weights) and its execution mapping",
+    "units.0.config.run_name": "the arm's run name",
+    "units.0.config.student_path": "where the arm's init is staged on the pod",
+    "units.0.config.out_dir": "where the arm's training writes on the pod",
+    "units.0.config.lineage.initialization": "the arm's init lineage",
+    "units.0.config.gradient_monitor.steps": "step 0 measured on each arm's own init (the brief), then V3-MSE-R's nodes"}
+
+
 def plan_diff(arm: str, plan: dict, root: Path = REPO) -> dict:
     """The arm's derived plan against V3-MSE-R's committed plan, leaf by leaf; every changed leaf must be under
-    PLAN_ALLOWED."""
+    PLAN_ALLOWED, and each is listed with both values and its allowed key's reason."""
     src = read_json(Path(root) / rel(V3_PLAN))
     a, b = _flat(src), _flat(plan)
     changed = sorted(k for k in set(a) | set(b) if a.get(k, "<absent>") != b.get(k, "<absent>"))
     outside = [f for f in changed if not any(f == k or f.startswith(k + ".") for k in PLAN_ALLOWED)]
-    return {"arm": arm, "changed": changed, "outside_allowed": outside}
+
+    def key(f):
+        return next((k for k in PLAN_ALLOWED if f == k or f.startswith(k + ".")), None)
+    rows = [{"leaf": f, "v3_mse_r": a.get(f, "<absent>"), "this_arm": b.get(f, "<absent>"), "allowed_by": key(f),
+             "reason": PLAN_REASONS.get(key(f)) if key(f) else "NOT ALLOWED"} for f in changed]
+    return {"arm": arm, "leaves_compared": len(set(a) | set(b)), "changed": changed, "outside_allowed": outside,
+            "rows": rows}
 
 
 def plan(arm: str, root: Path = REPO) -> dict:
@@ -547,6 +574,11 @@ def main(argv=None) -> int:
                 raise FLError(f"{arm}: the plan differs from V3-MSE-R's outside the declared fields: {d['outside_allowed']}")
             if a.write:
                 PL.out_path(arm).write_text(PL.render(doc))
+                out = PLAN_DIFF.parent / f"v3_mse_fl_plan_diff_{arm}.json"
+                out.write_text(dumps({"schema": "aadistill.stage1.depth_recurrence.plan_diff/v1",
+                                      "against": {"path": rel(V3_PLAN), "sha256": sha256_file(Path(REPO) / rel(V3_PLAN))},
+                                      "plan": {"path": rel(PL.out_path(arm)), "sha256": sha256_file(PL.out_path(arm))},
+                                      **d}))
             print(arm, "plan differs in", d["changed"])
     return 0
 
