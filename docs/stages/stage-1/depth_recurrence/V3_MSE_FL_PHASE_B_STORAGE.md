@@ -109,7 +109,8 @@ HF 缓存也保留，因为离线读取路径可能用到它。本轮只删除�
   - 新增 `scripts/shared/artifact_location.py`。冻结记录绑定的保留记录如果后来被改写，只有当每次改写都是一条
     **已核验**的迁移步骤时，绑定才仍然成立。“已核验”指：下载核验通过，删除 relay 副本后本地哈希复核也通过。
   - 未记录的改写会被拒绝，未核验的步骤也会被拒绝。测试覆盖了这两种情况，也覆盖了缺少迁移证据时真实基线被拒绝的情况。
-  - `baseline.init_location` 和 `comparator` 返回模型当前所在的位置，同时保留记录写入时的位置。
+  - 模型当前所在的位置由单独的接口返回：`baseline.init_location()` 和 `comparator()["location"]`。
+    `initialization()["placement"]` 仍是记录写入时的位置，因为 V3-MSE 等已关闭实验的条件绑定了它。
   - 记录如果声称一个不是当前的位置，只有在“绑定之后确实发生过已核验的迁移”时才被接受。这一点由变异测试发现并修复。
 - **登记表与保护：**
   - 六个模型在 checkpoint 登记表中都是 `protected`。V3-MSE-R final 和两个 FL 初始化是本轮新登记的；
@@ -246,7 +247,48 @@ HF 缓存也保留，因为离线读取路径可能用到它。本轮只删除�
 
 ## 验证
 
-本节在验证完成后填写。
+三个测试集分开报告（AGENTS.md 2.8a）。
+
+| 测试集 | 结果 |
+| --- | --- |
+| 核心完整测试（`pytest`，`tests/`，含 architecture 和 docs） | **4,376 通过，0 失败，50 跳过，15.5 分钟**（`8508070a` 加本节报告） |
+| 受影响的实验测试（depth_recurrence、depth_margin_selection、depth_merge、single_operator_budget、teacher_parent_initialization、`scripts/shared/tests`、`scripts/maintenance/migration/tests`） | 899 通过，3 跳过，4 失败，10 分钟（`8508070a`） |
+| 干净 bundle 克隆（`8508070a`，只补入 pod 上同样作为本地资产准备的 `calibration_v3`） | 本轮相关测试 112 项通过；两份训练计划重新推导后与提交版本逐字节相同；`v3_mse_fl_train` 的 kind conditions 与 dev box 上计算的完全相同 |
+| GPU 验证 | 未运行（未授权） |
+| 历史测试集 | 只运行了上表列出的 |
+
+**4 个失败在审核基线 `d39cd8c9` 就已存在，与本轮无关：**
+
+- `test_artifact_registry_identities.py::test_every_logical_artifact_survives_deletion_of_its_bytes`：
+  在 `d39cd8c9` 的登记表中，有 39 行没有 `materialization` 字段：36 行 Stage-0 calvol，3 行深度基线锚点。
+  本轮给深度相关的六行都补上了这个字段，现在只剩那 36 行 Stage-0 calvol。
+- `test_info_architecture_v2.py` 两项：本地数据目录 `data/eval_behavior_v0` 和 `data/stages/stage-3/eval_behavior_v0`
+  不存在，这些路径没有被 git 跟踪。
+- `test_owner_index_readiness.py` 一项：`logs/stages/stage-1/phase_d1/current.json` 中暂停门禁的文字，
+  这个文件自 `d39cd8c9` 以来没有改动。
+
+**本轮自己引入、在验证中发现并修复的问题：**
+
+1. 新的容量测试直接设置了 `AADISTILL_RELAY_LEDGER`，这个环境变量在测试结束后仍然存在，
+   导致后面的保存点镜像测试读到过期的账本，出现 15 个失败；这些测试单独运行时都通过。
+   修复：由 fixture 通过 `monkeypatch` 接管这个变量。
+2. 双路演练手工构造的参数缺少新参数 `--relay-object-allowance-bytes`，导致 7 个错误。
+3. 我曾把 `initialization()["placement"]` 改成返回当前位置，并扩展了所有设计的 `training_relay_need` 输出。
+   这破坏了三个已关闭实验的重新推导：V3-MSE 的条件、DMR1 已提交的存储计划、margin 诊断的设计。
+   修复：
+   - `initialization()["placement"]` 恢复为记录中的位置；
+   - 没有声明余量的设计，其需求输出保持原样；
+   - margin 诊断用记录中仍然保留的 relay 副本描述在其设计之后才迁移的 final，它的设计测试只接受经核验迁移的记录改写。
+4. 核心边界测试发现我在核心测试中导入了实验模块。修复：位置一致性检查移到 depth_margin_selection 自己的测试中。
+
+**其他核对：**
+
+- 封存结果在删除权重后仍可读：V3-MSE-R 的正式结果（`v3_mse_result.run`）和 R 两个种子的比较（`seed2_analysis.run`）
+  都只用密封证据重新计算，与提交的记录相同，只有 `computed_utc` 不同。
+- 迁移后的位置可以解析：`baseline.problems()` 为空；没有迁移证据时会被拒绝，这一点有测试。
+- 保护仍然有效：删除工具的保护判断对六个模型的所有副本都拒绝删除。
+- 测试没有改写真实记录：运行前后工作树完全相同。
+- `src/aadistill` 没有任何改动。
 
 ## 下一步
 
