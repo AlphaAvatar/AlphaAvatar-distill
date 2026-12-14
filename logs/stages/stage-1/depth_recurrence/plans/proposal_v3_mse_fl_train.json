@@ -6,7 +6,7 @@
  "decision": "PENDING: the maintainer's Phase B decision (the cap raise, the top-up and the relay storage it needs come first)",
  "kind": "v3_mse_fl_train",
  "project_cumulative_cap_usd": 1415.0,
- "recorded_utc": "2026-12-14T17:41:47Z",
+ "recorded_utc": "2026-12-14T20:02:55Z",
  "scope": "ONE pair session: V3-MSE-R-FL and V3-MSE-U-FL on one pod with two L40S (one per arm), released together; a later attempt of an arm that is not done runs it alone (--arm)",
  "ceiling_usd": 71.9681,
  "per_session_hard_cap_usd": 71.9681,
@@ -320,34 +320,49 @@
    "save_point": 20934572032,
    "final_fp32": 8015407104,
    "init": 4008752128,
-   "source": "V3-MSE-R's measured checkpoint sizes (the same architecture and 16 blocks)"
+   "source": "the formula sizes of the 16-block architecture (checkpoint_bytes; V3-MSE-R's)",
+   "object_allowance_bytes": 1048576,
+   "admission_sizes": {
+    "save_point": 20935620608,
+    "final_fp32": 8016455680
+   },
+   "measured": {
+    "save_point": 20934765367,
+    "final_fp32": 8015444943
+   }
+  },
+  "pair_need_bytes": 63880603648,
+  "pair_peak_bytes": 62806861824,
+  "pair_measured_replay": {
+   "peak_bytes": 62804296101,
+   "fits": true
   },
   "phase_a_done": true,
   "phase_a_need_gib": 8.47,
-  "relay_headroom_gib": 42.55,
-  "headroom_after_phase_a_gib": 42.55,
-  "phase_b_one_arm_need_gib": 39.99,
+  "relay_headroom_gib": 62.3,
+  "headroom_after_phase_a_gib": 62.3,
+  "phase_b_one_arm_need_gib": 40.0,
   "phase_b_pair_need_gib": 59.49,
   "phase_b_pair_need_unlocked_gib": 79.99,
-  "phase_b_shortfall_gib": 16.94,
-  "phase_b_shortfall_unlocked_gib": 37.44,
+  "phase_b_shortfall_gib": 0.0,
+  "phase_b_shortfall_unlocked_gib": 17.69,
   "pair_rule": "sum of each arm's highest settled holding + the largest single step, never under the arms' ends + archives; one margin (the relay lock serializes every rotation step)",
   "bound_by": "the relay ledger (parallel_units.RelayLedger): the pair never holds more than the need less its margin, in bytes, failures included",
   "container_disk_gb_per_pod": 300,
   "options": {
    "pair_with_20_gib_more": {
     "feasible": true,
-    "room_after_gib": 62.55,
+    "room_after_gib": 82.3,
     "need_gib": 59.49,
-    "margin_gib": 3.06,
+    "margin_gib": 22.8,
     "cost": "the relay is the account's private Hugging Face storage (its ~93 GiB limit, measured 2026-08-13 and 2026-12-14, is the free 100 GB tier); more is sold with a paid plan that includes 1 TB, or in 1 TB pay-as-you-go blocks ($18/TB/month in Hugging Face's billing docs, $25 in another copy of them): ASSUMED from public docs, not read from the account; the maintainer's purchase",
     "extra_time": "none",
     "recovery": "as designed: each arm's last recoverable save point stays on the relay; a failed rotation defers the next upload, never exceeds the room"
    },
    "two_single_arm_sessions_one_after_the_other": {
     "feasible": true,
-    "need_gib": 39.99,
-    "slack_gib": 2.55,
+    "need_gib": 40.0,
+    "slack_gib": 22.3,
     "cost": "no storage bought; GPU hours about the pair's (one L40S each, V3-MSE-R's measured $26.89 per session as the analog), plus one more setup",
     "extra_time": "about one more training's wall time (V3-MSE-R: 22.6 h of training)",
     "recovery": "V3-MSE-R's proven single-arm chain",
@@ -355,18 +370,18 @@
    },
    "pair_within_the_current_room": {
     "feasible": false,
-    "why": "two settled save points (38.99 GiB) and one in rotation (19.50 GiB) need 58.49 GiB > 42.55 GiB: every rotation would wait for room it never gets (each arm uploads its next save point before it removes its last), and the launch's relay gate refuses it"
+    "why": "two settled save points (38.99 GiB) and one in rotation (19.50 GiB) need 58.49 GiB > 62.30 GiB: every rotation would wait for room it never gets (each arm uploads its next save point before it removes its last), and the launch's relay gate refuses it"
    },
    "retire_dead_weights_first": {
     "feasible": false,
-    "why": "the 2026-12-14 audit found under 14 GiB that AGENTS.md 2.5's standing rule could retire, short of the 16.94 GiB gap; and this round authorizes no deletion"
+    "why": "the 2026-12-14 audit found under 14 GiB that AGENTS.md 2.5's standing rule could retire, short of the 0.00 GiB gap; and this round authorizes no deletion"
    },
    "save_points_to_the_dev_box": {
     "feasible": false,
     "why": "the dev box's uplink (about 0.72 MB/s) makes one save point's restore to a new pod take about 8.1 h: recovery in practice lost"
    }
   },
-  "protected_on_relay": "R's init, R's seed-20260801 final, V3-MSE-R's final and the two FL inits (anchors; never deleted or moved), the permanent controls, the canonical 0.6B init, the pinned wheelhouses"
+  "protected": "kept, never deleted, wherever their retention records place them (maintainer brief 2026-12-15: a place may change by a verified relocation, the bytes and identity never): R's init and both R finals, V3-MSE-R's final, the two FL inits (on the relay for Phase B), the permanent controls, the canonical 0.6B init, the pinned wheelhouses, the A-MIX training pack"
  },
  "authorizes": "nothing: a proposal"
 }

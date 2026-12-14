@@ -458,9 +458,13 @@ def test_tombstones_that_carry_a_byte_identity_derive_the_flag_from_it():
 
 
 def test_the_depth_baseline_s_anchors_are_protected_wherever_they_are():
-    """The Stage 1 depth baseline (maintainer 2026-12-08) keeps three weight anchors, two of them only on the relay.
-    A relay-only anchor has no `checkpoints` row, so the retirement guard reads the protected logical artifacts too:
-    retiring any of the three needs a recorded maintainer decision."""
+    """The Stage 1 depth baseline (maintainer 2026-12-08) keeps three weight anchors. Where each is kept is read from
+    its retention record (a verified relocation may move it: maintainer brief 2026-12-15), and the registry names a
+    relay copy only while one exists. A relay-only anchor has no `checkpoints` row, so the retirement guard reads the
+    protected logical artifacts too: retiring any copy of the three needs a recorded maintainer decision."""
+    import sys
+    sys.path.insert(0, str(REPO / "scripts/stages/stage-1"))
+    from stages.depth_margin_selection import baseline as DB
     RA = _retire_artifact()
     reg = load(REGISTRY)
     base = load(REPO / "configs/stages/stage-1/depth_initialization_baseline.json")
@@ -469,11 +473,14 @@ def test_the_depth_baseline_s_anchors_are_protected_wherever_they_are():
         c["final_sha256"] for c in base["post_training_comparators"]["seeds"].values()}
     assert {a["identity"]["model_safetensors_sha256"] for a in rows.values()} == want
     assert all(a["protected"] for a in rows.values())
+    places = [DB.init_location(REPO)["kept_on"]] + [DB.comparator(s, REPO)["kept_on"]
+                                                     for s in base["post_training_comparators"]["seeds"]]
     relay = [a["relay_copy"] for a in rows.values() if a["relay_copy"]]
     local = [c for a in rows.values() for c in a["local_copies"]]
-    assert len(relay) == 2 and len(local) == 1
+    assert len(relay) == places.count("relay") and len(local) == places.count("dev_box") and len(places) == 3
     for rp in relay:
         ok, why, guard = RA.registry_guard("", rp)
         assert not ok and guard["scientific_artifact"].startswith("stage1_depth_baseline_"), why
-    ok, _, _ = RA.registry_guard(local[0] + "/model.safetensors")
-    assert not ok
+    for c in local:
+        ok, _, _ = RA.registry_guard(c + "/model.safetensors")
+        assert not ok, c

@@ -5362,6 +5362,146 @@
    "why": "the FL design's own status"
   },
   {
+   "field": "storage.object_allowance.bytes",
+   "v3_mse_r": "<absent>",
+   "fl": 1048576,
+   "allowed_by": "storage.object_allowance",
+   "why": "each relay object priced and admitted at its formula size + the allowance measured from V3-MSE-R's sealed objects (maintainer review 2026-12-15, P1)"
+  },
+  {
+   "field": "storage.object_allowance.factor",
+   "v3_mse_r": "<absent>",
+   "fl": 4,
+   "allowed_by": "storage.object_allowance",
+   "why": "each relay object priced and admitted at its formula size + the allowance measured from V3-MSE-R's sealed objects (maintainer review 2026-12-15, P1)"
+  },
+  {
+   "field": "storage.object_allowance.formula_bytes.final",
+   "v3_mse_r": "<absent>",
+   "fl": 8015407104,
+   "allowed_by": "storage.object_allowance",
+   "why": "each relay object priced and admitted at its formula size + the allowance measured from V3-MSE-R's sealed objects (maintainer review 2026-12-15, P1)"
+  },
+  {
+   "field": "storage.object_allowance.formula_bytes.save_point",
+   "v3_mse_r": "<absent>",
+   "fl": 20934572032,
+   "allowed_by": "storage.object_allowance",
+   "why": "each relay object priced and admitted at its formula size + the allowance measured from V3-MSE-R's sealed objects (maintainer review 2026-12-15, P1)"
+  },
+  {
+   "field": "storage.object_allowance.measured.final_bytes",
+   "v3_mse_r": "<absent>",
+   "fl": 8015444943,
+   "allowed_by": "storage.object_allowance",
+   "why": "each relay object priced and admitted at its formula size + the allowance measured from V3-MSE-R's sealed objects (maintainer review 2026-12-15, P1)"
+  },
+  {
+   "field": "storage.object_allowance.measured.final_files.config.json",
+   "v3_mse_r": "<absent>",
+   "fl": 1945,
+   "allowed_by": "storage.object_allowance",
+   "why": "each relay object priced and admitted at its formula size + the allowance measured from V3-MSE-R's sealed objects (maintainer review 2026-12-15, P1)"
+  },
+  {
+   "field": "storage.object_allowance.measured.final_files.generation_config.json",
+   "v3_mse_r": "<absent>",
+   "fl": 143,
+   "allowed_by": "storage.object_allowance",
+   "why": "each relay object priced and admitted at its formula size + the allowance measured from V3-MSE-R's sealed objects (maintainer review 2026-12-15, P1)"
+  },
+  {
+   "field": "storage.object_allowance.measured.final_files.model.safetensors",
+   "v3_mse_r": "<absent>",
+   "fl": 8015427400,
+   "allowed_by": "storage.object_allowance",
+   "why": "each relay object priced and admitted at its formula size + the allowance measured from V3-MSE-R's sealed objects (maintainer review 2026-12-15, P1)"
+  },
+  {
+   "field": "storage.object_allowance.measured.final_files.run_completion.json",
+   "v3_mse_r": "<absent>",
+   "fl": 15455,
+   "allowed_by": "storage.object_allowance",
+   "why": "each relay object priced and admitted at its formula size + the allowance measured from V3-MSE-R's sealed objects (maintainer review 2026-12-15, P1)"
+  },
+  {
+   "field": "storage.object_allowance.measured.save_point_bytes.0",
+   "v3_mse_r": "<absent>",
+   "fl": 20934765367,
+   "allowed_by": "storage.object_allowance",
+   "why": "each relay object priced and admitted at its formula size + the allowance measured from V3-MSE-R's sealed objects (maintainer review 2026-12-15, P1)"
+  },
+  {
+   "field": "storage.object_allowance.measured.save_point_files.model/config.json",
+   "v3_mse_r": "<absent>",
+   "fl": 1945,
+   "allowed_by": "storage.object_allowance",
+   "why": "each relay object priced and admitted at its formula size + the allowance measured from V3-MSE-R's sealed objects (maintainer review 2026-12-15, P1)"
+  },
+  {
+   "field": "storage.object_allowance.measured.save_point_files.model/generation_config.json",
+   "v3_mse_r": "<absent>",
+   "fl": 143,
+   "allowed_by": "storage.object_allowance",
+   "why": "each relay object priced and admitted at its formula size + the allowance measured from V3-MSE-R's sealed objects (maintainer review 2026-12-15, P1)"
+  },
+  {
+   "field": "storage.object_allowance.measured.save_point_files.model/model.safetensors",
+   "v3_mse_r": "<absent>",
+   "fl": 8015427400,
+   "allowed_by": "storage.object_allowance",
+   "why": "each relay object priced and admitted at its formula size + the allowance measured from V3-MSE-R's sealed objects (maintainer review 2026-12-15, P1)"
+  },
+  {
+   "field": "storage.object_allowance.measured.save_point_files.resume_identity.json",
+   "v3_mse_r": "<absent>",
+   "fl": 544,
+   "allowed_by": "storage.object_allowance",
+   "why": "each relay object priced and admitted at its formula size + the allowance measured from V3-MSE-R's sealed objects (maintainer review 2026-12-15, P1)"
+  },
+  {
+   "field": "storage.object_allowance.measured.save_point_files.trainer_state.pt",
+   "v3_mse_r": "<absent>",
+   "fl": 12919335335,
+   "allowed_by": "storage.object_allowance",
+   "why": "each relay object priced and admitted at its formula size + the allowance measured from V3-MSE-R's sealed objects (maintainer review 2026-12-15, P1)"
+  },
+  {
+   "field": "storage.object_allowance.measured.save_points",
+   "v3_mse_r": "<absent>",
+   "fl": 8,
+   "allowed_by": "storage.object_allowance",
+   "why": "each relay object priced and admitted at its formula size + the allowance measured from V3-MSE-R's sealed objects (maintainer review 2026-12-15, P1)"
+  },
+  {
+   "field": "storage.object_allowance.measured.source",
+   "v3_mse_r": "<absent>",
+   "fl": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_train_20261212_122313/evidence/depth_loop_real_mse-s20260726/{savepoints,final}.json",
+   "allowed_by": "storage.object_allowance",
+   "why": "each relay object priced and admitted at its formula size + the allowance measured from V3-MSE-R's sealed objects (maintainer review 2026-12-15, P1)"
+  },
+  {
+   "field": "storage.object_allowance.overhead_bytes.final",
+   "v3_mse_r": "<absent>",
+   "fl": 37839,
+   "allowed_by": "storage.object_allowance",
+   "why": "each relay object priced and admitted at its formula size + the allowance measured from V3-MSE-R's sealed objects (maintainer review 2026-12-15, P1)"
+  },
+  {
+   "field": "storage.object_allowance.overhead_bytes.save_point",
+   "v3_mse_r": "<absent>",
+   "fl": 193335,
+   "allowed_by": "storage.object_allowance",
+   "why": "each relay object priced and admitted at its formula size + the allowance measured from V3-MSE-R's sealed objects (maintainer review 2026-12-15, P1)"
+  },
+  {
+   "field": "storage.object_allowance.rule",
+   "v3_mse_r": "<absent>",
+   "fl": "4 x the largest measured overhead over the formula size, rounded up to a whole MiB; every relay object (save point, final) is priced and admitted at its formula size + this",
+   "allowed_by": "storage.object_allowance",
+   "why": "each relay object priced and admitted at its formula size + the allowance measured from V3-MSE-R's sealed objects (maintainer review 2026-12-15, P1)"
+  },
+  {
    "field": "storage.parallel",
    "v3_mse_r": "<absent>",
    "fl": "both arms' save-point rotations share the relay: every relay mutation of a rotation (upload, verify, handoff, removal) and each final's put holds one pod-wide lock, so at most one transient save point exists at a time (session.pair_relay_need)",
@@ -5371,7 +5511,7 @@
   {
    "field": "storage.phase_2_finals._placement",
    "v3_mse_r": "maintainer 2026-12-11: the V3-MSE-R final is kept on the relay; R's untrained init and both R finals are baseline anchors, never deleted or moved",
-   "fl": "each final kept on the relay like V3-MSE-R's; R's init, both R finals and V3-MSE-R's final stay where they are, never deleted or moved",
+   "fl": "each final kept on the relay like V3-MSE-R's; R's init, both R finals and V3-MSE-R's final are KEPT (protected, never deleted): their bytes and identity never change, their place may, by a verified relocation record (maintainer brief 2026-12-15)",
    "allowed_by": "storage.phase_2_finals",
    "why": "both finals on the relay"
   },
@@ -5711,6 +5851,7 @@
   "diagnostics.longest_block": "the longest recurrent block derived per mapping, the endpoints and the ranking",
   "storage.phase_2_finals": "both finals on the relay",
   "storage.parallel": "the shared relay lock of the parallel session",
+  "storage.object_allowance": "each relay object priced and admitted at its formula size + the allowance measured from V3-MSE-R's sealed objects (maintainer review 2026-12-15, P1)",
   "comparator": "V3-MSE-R (the direct control) and R (the baseline), both reused",
   "analysis": "the three comparisons of the brief",
   "execution": "the parallel session",

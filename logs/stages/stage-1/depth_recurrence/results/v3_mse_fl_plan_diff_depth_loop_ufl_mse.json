@@ -6,7 +6,7 @@
  },
  "plan": {
   "path": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_ufl_mse.json",
-  "sha256": "b14e3091bf446cdb603c937d05fd4ad95202726296dcd09a4604e17dd59211c5"
+  "sha256": "123b8cf31efd0b6263cb28946ac6be9132e869ddc0a0e6dde4a23957a634237c"
  },
  "arm": "depth_loop_ufl_mse",
  "leaves_compared": 585,
@@ -280,7 +280,7 @@
   {
    "leaf": "design_sha256",
    "v3_mse_r": "1b2c069dff5bc63661d65be40b1c229f837341a0f33f2e43f03035d123fce327",
-   "this_arm": "e7417251ab558def5c83976a39b63c16676c7b8755d1797aa152fc4e7078b691",
+   "this_arm": "cd823c49c158aa55e01577794048b42096fdb61cf7fd6e34ec07a2ea55a94767",
    "allowed_by": "design_sha256",
    "reason": "the FL training design (V3-MSE-R's with the arms and their mappings replaced)"
   },

@@ -983,7 +983,14 @@ def depth_baseline_anchors(attach) -> dict[str, dict]:
                "consumers": cons, "open_consumers": cons, "_kept_for": why}
         owners = {k: r for k, r, *_ in PROTECTED_MODELS} | {k: r for k, r, _ in FL_INITS}
         row["identity_owner"] = owners.get(key, DEPTH_BASELINE_REL)
-        out[key] = attach(row, sha, recon)
+        row = attach(row, sha, recon)
+        #: how a consumer gets these bytes NOW: staged from the relay copy, or the dev-box copy re-uploaded first
+        row["materialization"] = (
+            f"the relay copy {relay_copy}: staged to a pod as a relay input, verified by sha256" if relay_copy else
+            "the dev-box copy (local_copies; placed by a verified relocation, its retention record): re-uploaded to "
+            "the relay and verified by a fresh download before a pod needs it" if row["local_copies"] else
+            "no copy found: see lifecycle and tombstone")
+        out[key] = row
     return out
 
 

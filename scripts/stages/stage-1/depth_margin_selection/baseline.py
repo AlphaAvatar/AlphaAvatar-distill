@@ -102,8 +102,10 @@ def problems(doc: dict, root: Path = REPO) -> list[str]:
             prod = (json.loads(fr.read_text()).get("products") or {}).get(f"{unit}/final") or {}
             if (prod.get("files_sha256") or {}).get("model.safetensors") != s["final_sha256"]:
                 bad.append(f"seed {seed}: the finals record does not name final {s['final_sha256'][:12]}")
-            moved = (prod.get("relocated") or {}).get("from") == s["kept_on"] and AL.follows(
-                root, s["finals_record"]["path"], s["finals_record"]["sha256"])["holds"]
+            #: a place other than the record's only through a verified relocation SINCE the bound bytes (a chain of
+            #: at least one step), from the place the record names
+            fol = AL.follows(root, s["finals_record"]["path"], s["finals_record"]["sha256"])
+            moved = bool(fol["holds"] and fol["chain"]) and (prod.get("relocated") or {}).get("from") == s["kept_on"]
             if prod.get("kept_on") != s["kept_on"] and not moved:
                 bad.append(f"seed {seed}: the finals record keeps the final on {prod.get('kept_on')}, not {s['kept_on']}")
         ev = root / s["evidence_dir"] / "final.json"

@@ -698,3 +698,31 @@ New decision records of this owner are appended below.
   envelope leaves. Fits the $76.14 the $1,415 cap leaves and the $76.19 balance: no cap raise, no top-up. The relay
   is $0-short by 16.94 GiB (pair need 59.49 GiB, headroom 42.55 GiB). Not granted: formal training waits for the
   maintainer's next review; no storage bought, no paid resource, no GPU canary.
+
+## 2026-12-14 (UTC) — Maintainer accepted Phase A; storage for Phase B made; P1 relay capacity fixed; plans re-derived; re-quoted (not granted)
+
+- Decision (maintainer brief dated 2026-12-15, third FL review, base `d39cd8c9`; received 2026-12-14 UTC): Phase A's
+  results accepted; R-FL's and U-FL-16's selections and mappings kept (R-FL's T0 executing twice accepted); no
+  re-search, no rebuild. Phase B stays one pod, two L40S, one GPU and one process per model, a synchronized start,
+  then independent progress; waiting for two-L40S stock at $0 in any datacenter is accepted. No HF storage bought, no
+  switch to sequential single-arm runs, project cap stays $1,415. This round authorized the checkpoint cleanup, the
+  relocation and the $0 fixes only: Phase B training, a GPU canary, extra paid storage and a budget increase are not
+  authorized.
+- Storage: transport copies retired and three protected models relocated to the dev box, verified
+  (`logs/maintenance/decisions.md`, same date). Relay headroom 42.55 → 62.30 GiB; the launch's relay gate
+  (`session.relay_room`, kind `v3_mse_fl_train`) ACCEPTS the pair's 59.49 GiB (`logs/maintenance/storage/phase_b_storage_20261214.json :: launcher_relay_gate`).
+- P1 (the relay ledger's capacity was an exact sum of formula sizes; real objects are larger): each relay object is
+  now priced and admitted at formula + a measured allowance (1 MiB = 4 x the largest overhead of V3-MSE-R's sealed
+  objects, `storage.object_allowance` in the FL design); the launch replays the measured sizes; the pod reports an
+  object above its bound, a deferral and a stalled rotation. Same-input replay (`results/fl_capacity_replay.json`):
+  `d39cd8c9` 2 of 16 save points durable, finals of a resume from 8,832 refused; fixed 16 of 16 (15 of 16 with one
+  failed handoff, recovered), last durable step 8,832, finals put. Lesson:
+  `logs/experiences/stage-1/training/price-a-relay-object-at-the-size-it-is-written.md`.
+- FL design regenerated (two storage leaves: `storage.object_allowance`, the protected models' placement text);
+  both training plans re-derived: against the pre-round plans only `design_sha256` changed
+  (`results/v3_mse_fl_plan_vs_prior.json`); against V3-MSE-R's plan 99 and 102 of 585 leaves changed, none outside
+  the declared keys (`results/v3_mse_fl_plan_diff_<arm>.json`).
+- Re-quoted live (`results/fl_quote.json`): expected $56.48, one cap $71.9681, reserve $1.00 (unchanged); fits what
+  the $1,415 cap leaves ($76.14) and the balance ($76.14): no cap raise, no top-up; storage shortfall 0. L40S stock
+  (2026-12-14T20:03Z, read-only): Low in EUR-IS-2 only; the provider publishes no two-GPU stock. Not granted: formal
+  training waits for the maintainer's review.

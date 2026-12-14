@@ -1125,3 +1125,48 @@ these. `$0`, no pod, no GPU.
   registry regenerated (relay 1,378 files, 30.52 GiB).
 - Neither object is marked exactly rebuildable: the init's rebuild is the selection session (not verified
   byte-identical), the final's a retraining (new weights).
+
+## 2026-12-14 (UTC) — Phase B storage: relay transport copies retired; R's init, R's seed-20260801 final and V3-MSE-R's final relocated to the dev box (maintainer decision)
+
+- Decision (maintainer brief dated 2026-12-15, third FL review, base `d39cd8c9`, section 3; received 2026-12-14 UTC):
+  「这次将存储处理顺序调整为先清理已确定退役的 checkpoint，再按实际容量缺口迁移需要长期保留的历史模型」;
+  「必须保留模型本身，允许改变模型的物理存储位置。」; migrate in the order R seed 20260801 final → V3-MSE-R final →
+  R's untrained init, re-measuring after each; 「任何一份受保护模型没有完成上述必要核验之前，不得删除其 relay 副本。」;
+  no extra storage bought, no precision reduction, quantization or lossy compression. The lifecycle-by-state table
+  is now the contract's ([AGENTS.md 2.5](../../docs/agents/2-writing-requirements.md#25-model-checkpoint-policy)).
+- Retired weights first: none left to free. Every retired or eliminated checkpoint on the relay and the dev box was
+  already deleted with its tombstone (2026-12-08, 2026-12-10); each remaining large object is protected, current, or
+  kept by an explicit decision (`logs/maintenance/storage/relay_transfer_cleanup_20261214.json :: kept_with_reason`).
+- Caches and redundant copies (1.088 GiB freed on the relay, readings in `storage/phase_b_storage_20261214.json`):
+  - 10 session bundles (678,373,321 B), each commit on a pushed ref, so each is rebuildable
+    (`retire_relay_bundles.py --execute`; tombstones `inventories/relay_bundle_tombstones_20261214.json`);
+  - 15 transport objects (490,378,821 B; `retire_relay_transfer.py` from a reviewed table, tombstone written first,
+    by exact `file_oid`): the closed teacher-modes study's A1 / A2 / C1 packs (byte-identical local primaries,
+    re-hashed at deletion), the resume archives of 8 closed kinds, and the three July 2026 pilot tarballs. Consumer
+    audit per object in the record.
+  - Kept, with the reason recorded: the A-MIX training pack (Phase B stages it), `stage2_data_20260726.tar.zst`
+    (named by `run_env.sh`), the tool-generation task files (no verified local copy), the wheelhouses, the recovery
+    corpus, permanent controls, the canonical 0.6B init, Stage-0's finalists, `durable/`.
+  - Dev box: nothing in the project's stores was deleted. Every large object there is protected or kept by a decision
+    (the forward baseline's reference init, TPI1's init and statistics, the canonical 0.6B init, R's seed-20260726
+    final, the superseded packs TOKEN_MATCHED.md keeps); the HF cache is kept (offline readers). Only this session's
+    own scratch clones were removed.
+- Relocated, each by `relocate_dms_option_a.py --phase-b <object>` (record `storage/relocation_fl_phase_b_20261214.json`):
+  download to its own directory, every file re-hashed against the sealed manifest, safetensors read, the model class
+  built from its own config on the meta device and its state-dict names, shapes, parameter count, dtype and depth
+  checked; retention record rewritten (`kept_on: dev_box`, `path`, `relocated`) with each rewrite's before/after
+  sha256; tombstone; relay copy deleted (LFS object permanently freed); relay re-read and the local copy re-hashed.
+  | object | sha256 | structure | relay copy | freed |
+  | --- | --- | --- | --- | --- |
+  | R's seed-20260801 final | `c3e85848…` | Qwen3ForCausalLM, 178 tensors, 2,003,851,776 params, F32, 16 layers | deleted 19:41:47Z, tombstone `relay_phase_b_r_s20260801_final_c3e8584820a3d42c` | 8,015,427,400 B |
+  | V3-MSE-R's final | `8eef0301…` | RecurrentDepthForCausalLM, 178 tensors, 2,003,851,776 params, F32, 36 logical layers | deleted 19:53:30Z, tombstone `relay_phase_b_v3_mse_r_final_8eef0301ee26eac8` | 8,015,427,400 B |
+  | R's untrained init | `a16c81ad…` | Qwen3ForCausalLM, 178 tensors, 2,003,851,776 params, BF16, 16 layers | deleted 19:59:57Z, tombstone `relay_phase_b_r_init_a16c81adb7f88059` | 4,007,722,928 B |
+- Not moved: R-FL's and U-FL-16's inits (`e5f9947a…`, `22dffb40…`; Phase B stages them), R's seed-20260726 final
+  (already on the dev box since 2026-12-05).
+- Identity unchanged; place resolved: the frozen baseline record (`configs/stages/stage-1/depth_initialization_baseline.json`)
+  and every design are unedited. `scripts/shared/artifact_location.py` lets a binding to a retention record follow
+  only recorded, verified relocation steps; `baseline.init_location` / `comparator` report where each model is now;
+  the checkpoint registry protects all six models (V3-MSE-R's final and the FL inits newly registered) and names a
+  relay copy only while one exists. A pod that needs a relocated model gets it re-uploaded and verified first.
+- Relay headroom 42.547 → 43.625 (cleanup) → 50.922 → 58.391 → 62.297 GiB; dev box free 51.15 → 53.17 → 34.50 GiB.
+  Phase B's pair needs 59.49 GiB: the launch's own relay gate accepts it (2.80 GiB to spare).

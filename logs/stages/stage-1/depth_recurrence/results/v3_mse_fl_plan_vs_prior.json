@@ -1,0 +1,23 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.plan_vs_prior/v1",
+ "what": "each FL training plan re-derived after the storage round (maintainer brief 2026-12-15) against the same plan at the review base d39cd8c9, leaf by leaf",
+ "reason": {
+  "design_sha256": "the FL training design changed in two storage leaves only: storage.object_allowance (each relay object priced at formula + the measured allowance, P1) and the wording of storage.phase_2_finals._placement (protected models kept; their place may change by a verified relocation). Nothing of the science, recipe, data, seed, steps, mapping or inits changed"
+ },
+ "arms": {
+  "depth_loop_rfl_mse": [
+   {
+    "leaf": "design_sha256",
+    "before": "e7417251ab558def5c83976a39b63c16676c7b8755d1797aa152fc4e7078b691",
+    "after": "cd823c49c158aa55e01577794048b42096fdb61cf7fd6e34ec07a2ea55a94767"
+   }
+  ],
+  "depth_loop_ufl_mse": [
+   {
+    "leaf": "design_sha256",
+    "before": "e7417251ab558def5c83976a39b63c16676c7b8755d1797aa152fc4e7078b691",
+    "after": "cd823c49c158aa55e01577794048b42096fdb61cf7fd6e34ec07a2ea55a94767"
+   }
+  ]
+ }
+}

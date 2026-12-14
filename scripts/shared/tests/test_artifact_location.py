@@ -61,3 +61,13 @@ def test_the_real_baseline_holds_through_its_relocations():
     for seed in ("20260726", "20260801"):
         c = B.comparator(seed)
         assert c["location"]["files_sha256"]["model.safetensors"] == c["final_sha256"]
+
+
+def test_without_its_relocation_evidence_the_real_baseline_is_refused(monkeypatch):
+    """The relocated finals' records moved on from the bound bytes: with no verified step to follow they are refused,
+    and the stale place is not excused."""
+    from stages.depth_margin_selection import baseline as B
+    monkeypatch.setattr(AL, "verified_steps", lambda root, path: [])
+    bad = B.problems(B.load())
+    assert any("finals_depth_margin_real_s20260801.json is not the bound bytes" in b for b in bad), bad
+    assert any("seed 20260801: the finals record keeps the final on dev_box, not relay" in b for b in bad), bad

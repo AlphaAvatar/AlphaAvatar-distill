@@ -6,7 +6,7 @@
   "path": "logs/stages/stage-1/single_operator_budget/plans/training_plan_depth_only.json",
   "sha256": "4eeab53fee1d8c0ca22d7cf15ff79416eef57af52cc37b659d25818f257aa359"
  },
- "design_sha256": "e7417251ab558def5c83976a39b63c16676c7b8755d1797aa152fc4e7078b691",
+ "design_sha256": "cd823c49c158aa55e01577794048b42096fdb61cf7fd6e34ec07a2ea55a94767",
  "init_record": {
   "path": "logs/stages/stage-1/depth_recurrence/inits/RFL/init_record.json",
   "sha256": "67e7dfd6315447c17c4cd057c9f73e757f997a7e4bd52a45390e6c2120cfb5af",

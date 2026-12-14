@@ -149,12 +149,18 @@ INVENTORY_RULES = (
      "relay_dms_option_a_v2d_final_*; logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_kept.json); the "
      "dev-box copy's weights retired 2026-12-06 (maintainer, dev-box disk; tombstone "
      "devbox_20261206_dmr1_depth_loop_kept_s20260726_final)"),
-    ("durable/stage1_depth_margin_selection/depth_margin_real/init", "KEEP", "R's untrained 16-layer init a16c81ad... "
-     "(dms_select_20261203_183219), its only copy: the Stage 1 depth initialization baseline's init (maintainer "
-     "2026-12-08; configs/stages/stage-1/depth_initialization_baseline.json), reused by same-teacher 36 -> 16 work"),
-    ("durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final", "KEEP", "R's "
-     "seed-20260801 final c3e85848..., its only copy: the depth baseline's seed-matched comparator at 20260801 "
-     "(maintainer 2026-12-08)"),
+    ("durable/stage1_depth_margin_selection/depth_margin_real/init", "RETIRED", "R's untrained 16-layer init "
+     "a16c81ad... (dms_select_20261203_183219; the depth baseline's init, protected): relocated to the dev box "
+     "2026-12-14 for Phase B's relay room (maintainer brief 2026-12-15), verified there, relay copy removed (tombstone "
+     "relay_phase_b_r_init_*; logs/stages/stage-1/depth_margin_selection/storage/init_depth_margin_real.json)"),
+    ("durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final", "RETIRED", "R's "
+     "seed-20260801 final c3e85848... (the depth baseline's comparator at 20260801, protected): relocated to the dev "
+     "box 2026-12-14 (maintainer brief 2026-12-15), verified there, relay copy removed (tombstone "
+     "relay_phase_b_r_s20260801_final_*; storage/finals_depth_margin_real_s20260801.json)"),
+    ("durable/stage1_depth_recurrence/depth_loop_real_mse/depth_loop_real_mse-s20260726/final", "RETIRED", "V3-MSE-R's "
+     "final 8eef0301... (the FL recoveries' control, protected): relocated to the dev box 2026-12-14 (maintainer brief "
+     "2026-12-15), verified there, relay copy removed (tombstone relay_phase_b_v3_mse_r_final_*; "
+     "logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_real_mse.json)"),
     ("durable/stage1_depth_margin_selection/depth_margin_mix/init", "KEEP", "v1.1-mix's selected untrained 16-layer "
      "init (c9912f82... / 71a5930d...; R with teacher blocks 8-9 merged by Alpha at block 8; "
      "dms_mix_select_20261208_204404): the input of its single-seed recovery (dms_train_mix), kept for later analysis "
