@@ -91,6 +91,24 @@
     "free_gib": 34.5,
     "used_gib": 153.78
    }
+  },
+  {
+   "step": "final read before the report",
+   "utc": "2026-12-14T21:12:13Z",
+   "relay": {
+    "lfs_objects": 262,
+    "lfs_bytes": 27083411676,
+    "lfs_gib": 25.223,
+    "headroom_bytes": 66890760192,
+    "headroom_gib": 62.297,
+    "rule": "LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)"
+   },
+   "dev_box": {
+    "filesystem": "/home/ecs-user (/dev/nvme0n1p3, local persistent disk)",
+    "free_bytes": 36319223808,
+    "free_gib": 33.82,
+    "used_gib": 154.46
+   }
   }
  ],
  "launcher_relay_gate": {
