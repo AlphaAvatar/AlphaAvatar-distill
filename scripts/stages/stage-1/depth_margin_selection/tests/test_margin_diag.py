@@ -280,8 +280,19 @@ def test_the_analysis_arithmetic():
 # ---- registration ---------------------------------------------------------------------------------------------------
 
 def test_the_design_re_derives_from_its_records():
+    """Re-derived from the records it names. A finals record a verified relocation rewrote after the design (maintainer
+    brief 2026-12-15: R's seed-20260801 final moved to the dev box) differs only in its own sha256 and where the final
+    is kept now, and holds only through those recorded relocation steps (`shared.artifact_location`)."""
+    from shared import artifact_location as AL
     d = MD.design()
-    assert MD.design_doc() == d
+    again = MD.design_doc()
+    for m, n in zip(d["models"], again["models"]):
+        src, now = m["source"], n["source"]
+        if src.get("record_sha256") != now.get("record_sha256"):
+            assert AL.follows(MD.REPO, src["record"], src["record_sha256"])["holds"], m["key"]
+            assert (now["kept_on"], src["kept_on"]) == ("dev_box", "relay"), m["key"]
+            n["source"] = {**now, "record_sha256": src["record_sha256"], "kept_on": src["kept_on"]}
+    assert again == d
     assert [m["key"] for m in d["models"]] == [k for k, *_ in MD.MODELS]
     assert [m["stage"] for m in d["models"]] == ["init", "init", "final", "final", "final"]
     assert all(m["reference_reading"] for m in d["models"][:2]) and not any(m["reference_reading"]

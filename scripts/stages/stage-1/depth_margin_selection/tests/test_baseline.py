@@ -63,3 +63,23 @@ def test_a_broken_binding_is_refused(mutate, expect):
     mutate(doc)
     bad = B.problems(doc)
     assert any(expect in b for b in bad), bad
+
+
+def test_the_registry_places_each_anchor_where_the_resolver_does():
+    """A verified relocation moves an anchor (maintainer brief 2026-12-15): the checkpoint registry names a relay copy
+    exactly for the anchors the resolver keeps on the relay, and a local copy at the path it resolves on the dev box."""
+    reg = json.loads((B.REPO / "logs/maintenance/inventories/checkpoint_registry.json").read_text())["scientific_artifacts"]
+    doc = B.load()
+    places = {"stage1_depth_baseline_init": B.init_location()}
+    for seed in doc["post_training_comparators"]["seeds"]:
+        c = B.comparator(seed)
+        places[f"stage1_depth_baseline_s{seed}_final"] = c["location"] or {"kept_on": c["kept_on"]}
+    for key, loc in places.items():
+        row = reg[key]
+        assert row["protected"], key
+        if loc["kept_on"] == "relay":
+            assert row["relay_copy"] and row["relay_copy"].startswith(loc["prefix"] + "/"), (key, row["relay_copy"])
+        else:
+            assert row["relay_copy"] is None and any(c == loc["path"] or c.startswith(loc["path"] + "/")
+                                                     for c in row["local_copies"]), (key, row["local_copies"])
+

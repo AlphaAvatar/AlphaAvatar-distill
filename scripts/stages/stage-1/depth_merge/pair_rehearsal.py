@@ -345,7 +345,8 @@ def run_pair(name: str, modes: dict, work: Path, *, barrier_s: float | None = No
                            session_deadline_utc=None, prefix_root=None, vllm_python="v", python=sys.executable,
                            work=str(work / f"parallel_{out}"), barrier_timeout_minutes=barrier_s / 60.0,
                            first_ready_timeout_minutes=3.0, poll_seconds=0.05, resume=resume or {},
-                           relay_capacity_bytes=int(need["peak_bytes"]))
+                           relay_capacity_bytes=int(need["peak_bytes"]),
+                           relay_object_allowance_bytes=int(need.get("object_allowance_bytes") or 0))
     #: what the relay already holds (a resume: the earlier run's save points and the archives) is outside the
     #: allowance, as the launch's headroom reading excludes it; the ledger bounds what is ADDED after the start
     start_bytes = relay.total()

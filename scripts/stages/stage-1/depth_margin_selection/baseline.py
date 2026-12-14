@@ -11,9 +11,9 @@ init and R's trained unit at each seed. A new experiment cites the record's path
   record COMPLETE for R with the weights and artifact digest the record names and the registered number of kept
   layers; each seed's finals record and committed evidence naming the same final;
 * `initialization` -- what a same-teacher 36 -> 16 experiment reuses: the init's identity, its kept layers (read from
-  the init record, the selection run's own record) and where its weights are NOW (`init_location`: a verified
-  relocation's retention record, else the relay prefix the record names; maintainer brief 2026-12-15: a protected
-  model's place may change, its bytes and identity never);
+  the init record, the selection run's own record) and the placement the record names; `init_location` -- where its
+  weights are NOW (a verified relocation's retention record, else that placement; maintainer brief 2026-12-15: a
+  protected model's place may change, its bytes and identity never);
 * `comparator(seed)` -- R's unit at that training seed (seed-matched comparison); any other seed is refused.
 
 Nothing here selects, trains, evaluates or moves anything.
@@ -143,15 +143,16 @@ def init_location(root: Path = REPO) -> dict:
 
 
 def initialization(root: Path = REPO) -> dict:
-    """The untrained 36 -> 16 init a same-teacher experiment reuses, its kept layers read from the init record, and
-    where its weights are NOW (`init_location`)."""
+    """The untrained 36 -> 16 init a same-teacher experiment reuses, its kept layers read from the init record.
+    ``placement`` is the record's (part of the identity experiments bound, e.g. V3-MSE's conditions); where the
+    weights are NOW is `init_location`, never folded in here."""
     doc = resolve(root)
     ini = doc["initialization"]
     rec = json.loads((Path(root) / ini["init_record"]["path"]).read_text())
     return {"baseline_id": doc["baseline_id"], "teacher": ini["teacher"], "n_layers": ini["n_layers"],
             "keep": ini["keep"], "kept_layers": list(rec["checkpoint"]["kept"]),
             "model_safetensors_sha256": ini["model_safetensors_sha256"], "artifact_digest": ini["artifact_digest"],
-            "init_record": ini["init_record"], "placement": init_location(root)}
+            "init_record": ini["init_record"], "placement": ini["placement"]}
 
 
 def comparator(seed: int | str, root: Path = REPO) -> dict:

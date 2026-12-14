@@ -88,6 +88,9 @@ def relay(monkeypatch, tmp_path):
     monkeypatch.setattr(TD, "_sleep", lambda s: None)
     monkeypatch.setattr(AU, "completion", lambda o, config=None, steps=None: (Path(o) / "run_completion.json", None))
     monkeypatch.setenv(PU.LOCK_ENV, str(tmp_path / "relay.lock"))
+    #: owned here so the ledger `ledger()` points the process at is unset again after the test (a later test's mirror
+    #: must not find this test's ledger: process-global state)
+    monkeypatch.setenv(PU.LEDGER_ENV, "")
     return rl
 
 

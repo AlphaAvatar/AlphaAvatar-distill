@@ -461,10 +461,9 @@ def test_the_depth_baseline_s_anchors_are_protected_wherever_they_are():
     """The Stage 1 depth baseline (maintainer 2026-12-08) keeps three weight anchors. Where each is kept is read from
     its retention record (a verified relocation may move it: maintainer brief 2026-12-15), and the registry names a
     relay copy only while one exists. A relay-only anchor has no `checkpoints` row, so the retirement guard reads the
-    protected logical artifacts too: retiring any copy of the three needs a recorded maintainer decision."""
-    import sys
-    sys.path.insert(0, str(REPO / "scripts/stages/stage-1"))
-    from stages.depth_margin_selection import baseline as DB
+    protected logical artifacts too: retiring any copy of the three needs a recorded maintainer decision. (That each
+    row's copies are where the experiment's resolver places the anchor is the experiment's own test:
+    `depth_margin_selection/tests/test_baseline.py`.)"""
     RA = _retire_artifact()
     reg = load(REGISTRY)
     base = load(REPO / "configs/stages/stage-1/depth_initialization_baseline.json")
@@ -473,11 +472,9 @@ def test_the_depth_baseline_s_anchors_are_protected_wherever_they_are():
         c["final_sha256"] for c in base["post_training_comparators"]["seeds"].values()}
     assert {a["identity"]["model_safetensors_sha256"] for a in rows.values()} == want
     assert all(a["protected"] for a in rows.values())
-    places = [DB.init_location(REPO)["kept_on"]] + [DB.comparator(s, REPO)["kept_on"]
-                                                     for s in base["post_training_comparators"]["seeds"]]
+    assert len(rows) == 3 and all(a["relay_copy"] or a["local_copies"] for a in rows.values()), rows.keys()
     relay = [a["relay_copy"] for a in rows.values() if a["relay_copy"]]
     local = [c for a in rows.values() for c in a["local_copies"]]
-    assert len(relay) == places.count("relay") and len(local) == places.count("dev_box") and len(places) == 3
     for rp in relay:
         ok, why, guard = RA.registry_guard("", rp)
         assert not ok and guard["scientific_artifact"].startswith("stage1_depth_baseline_"), why

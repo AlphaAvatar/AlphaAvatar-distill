@@ -99,11 +99,16 @@ def source_of(key: str, arm: str, stage: str, root: Path = REPO) -> dict:
         raise DMSError(f"{p} is not a COMPLETE, verified finals record")
     out = {"record": str(p.relative_to(root)), "record_sha256": sha256_file(p), "files_sha256": prod["files_sha256"],
            "producer_run": prod["producer_run"], "kept_on": prod["kept_on"]}
-    if prod["kept_on"] == "relay":
+    t = json.loads((Path(root) / TRANSFER.relative_to(REPO)).read_text())
+    transfer = t.get("files_sha256") == prod["files_sha256"] and bool(t.get("verified"))
+    #: relocated off the relay AFTER this design (a verified relocation, maintainer brief 2026-12-15): described by the
+    #: relay copy its record still names, the source this closed design measured; never staged from it again
+    later = (prod["kept_on"] != "relay" and not transfer and (prod.get("relocated") or {}).get("from") == "relay"
+             and bool(prod.get("prefix")))
+    if prod["kept_on"] == "relay" or later:
         out.update(relay=prod["relay"], prefix=prod["prefix"])
     else:                                       #: kept on the dev box: the session reads the registered transfer copy
-        t = json.loads((Path(root) / TRANSFER.relative_to(REPO)).read_text())
-        if t.get("files_sha256") != prod["files_sha256"] or not t.get("verified"):
+        if not transfer:
             raise DMSError(f"{TRANSFER.name}: the transfer copy is not {key}'s registered final")
         out.update(relay=t["relay"], prefix=t["prefix"], transfer_record=str(TRANSFER.relative_to(REPO)),
                    transfer_record_sha256=sha256_file(Path(root) / TRANSFER.relative_to(REPO)), bytes=t["bytes"])

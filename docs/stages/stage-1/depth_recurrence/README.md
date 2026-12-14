@@ -9,6 +9,12 @@ registered recipe and packing). It is DMR1's second variant (review report:
 pre-training gradient diagnostic on R's init is the only authorized work; section 4 keeps the 2026-11-26 design as it
 was. Stage 6 is not started.
 
+**Status (2026-12-14 UTC, after the maintainer's third review): Phase A ACCEPTED; Phase B's storage made and its relay
+capacity bug fixed, READY_FOR_REVIEW** ([`V3_MSE_FL_PHASE_B_STORAGE.md`](V3_MSE_FL_PHASE_B_STORAGE.md)). Relay transport copies
+retired; R's init, R's seed-20260801 final and V3-MSE-R's final relocated to the dev box, verified; the relay holds
+62.30 GiB of headroom for the pair's 59.49 GiB and the launch's relay gate accepts it. Relay objects are now priced at
+formula + a measured allowance. Plans and quote unchanged in substance; the grant is the maintainer's.
+
 **Status (2026-12-14 UTC, after the maintainer's review): Phase A COMPLETE, Phase B READY_FOR_REVIEW**
 ([`V3_MSE_FL_PHASE_A.md`](V3_MSE_FL_PHASE_A.md); fixes [`V3_MSE_FL_REVIEW_FIXES.md`](V3_MSE_FL_REVIEW_FIXES.md);
 preparation [`V3_MSE_FL.md`](V3_MSE_FL.md)). Both endpoint-preserving 16-block inits exist, checked tensor by tensor,

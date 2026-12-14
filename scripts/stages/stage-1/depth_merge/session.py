@@ -836,10 +836,16 @@ def training_relay_need(arm: str, plan: dict, state: dict, sizes: dict | None = 
     out = {"rotation_peak_bytes": int(rot["peak_bytes"]), "end_bytes": int(rot["end_bytes"]), "archive_bytes": archive,
            "peak_bytes": peak, "margin_bytes": margin, "need_bytes": peak + margin,
            "need_gib": round((peak + margin) / GIB, 2), "trace": rot["trace"],
-           "object_allowance_bytes": allow, "formula_sizes": {k: int(sizes[k]) for k in ("save_point", "final_fp32")},
-           "admission_sizes": {k: adm[k] for k in ("save_point", "final_fp32")},
-           "rule": "max(rotation peak, rotation end + closeout archive) + the registered margin; each object at "
-                   "formula + the design's object allowance"}
+           "rule": "max(rotation peak, rotation end + closeout archive) + the registered margin"}
+    if not oa:
+        #: a design without an allowance (every design before 2026-12-14): the need exactly as it was derived, so the
+        #: records that froze it re-derive byte for byte
+        return out
+    out.update(object_allowance_bytes=allow,
+               formula_sizes={k: int(sizes[k]) for k in ("save_point", "final_fp32")},
+               admission_sizes={k: adm[k] for k in ("save_point", "final_fp32")},
+               rule="max(rotation peak, rotation end + closeout archive) + the registered margin; each object at "
+                    "formula + the design's object allowance")
     m = oa.get("measured") or {}
     if m.get("save_point_bytes") and m.get("final_bytes"):
         meas = {"save_point": max(int(x) for x in m["save_point_bytes"]), "final_fp32": int(m["final_bytes"])}

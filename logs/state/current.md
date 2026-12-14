@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-14 (UTC). After the maintainer's review of the FL round: Phase A COMPLETE (`dms_select_fl_20261214_163419`, $1.1693: U-FL-16 and R-FL inits checked and durable); Phase B's $0 engineering done, plans derived, re-quoted, READY_FOR_REVIEW (`docs/stages/stage-1/depth_recurrence/V3_MSE_FL_PHASE_A.md`). Project cap $1,415. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
+**Updated:** 2026-12-14 (UTC). After the maintainer's third FL review (Phase A accepted): relay transport copies retired, three protected models relocated to the dev box and verified, the relay capacity bug (P1) fixed, plans re-derived, re-quoted; Phase B READY_FOR_REVIEW (`docs/stages/stage-1/depth_recurrence/V3_MSE_FL_PHASE_B_STORAGE.md`). Project cap $1,415. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,7 +9,19 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. FL ROUND: PHASE A COMPLETE ($1.1693), PHASE B (TWO PARALLEL V3 RECOVERIES) READY_FOR_REVIEW, NOT GRANTED. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME (as read live 2026-12-14T17:41Z; a session reads the provider live before acting).**
+**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. FL ROUND: PHASE A COMPLETE AND ACCEPTED, PHASE B (TWO PARALLEL V3 RECOVERIES) READY_FOR_REVIEW, NOT GRANTED. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME (as read live 2026-12-14T20:03Z; a session reads the provider live before acting).**
+- **Phase B storage and capacity (maintainer's third FL review, brief dated 2026-12-15; budget $0).**
+  - Accepted: Phase A's results, R-FL's and U-FL-16's selections and mappings. Phase B stays one pod, two L40S, a
+    synchronized start; no HF storage bought, no sequential single-arm runs, cap $1,415. Not authorized: Phase B
+    training, a GPU canary, paid storage, a budget increase, deleting a protected model's last copy.
+  - Cleanup: 25 relay transport objects and bundles (1.088 GiB; tombstones). Relocated to the dev box, verified file by
+    file and structurally, relay copies deleted: R's seed-20260801 final `c3e85848…`, V3-MSE-R's final `8eef0301…`,
+    R's init `a16c81ad…` (`logs/maintenance/decisions.md`, 2026-12-14). Relay headroom 42.55 -> 62.30 GiB; the
+    launch's relay gate ACCEPTS the pair's 59.49 GiB. Place is resolved by `shared/artifact_location.py`; the frozen
+    baseline record is unedited. AGENTS.md 2.5 now holds the lifecycle table.
+  - P1: relay objects priced and admitted at formula + a measured 1 MiB allowance; replay `d39cd8c9` 2/16 save points
+    durable vs fixed 16/16 (`results/fl_capacity_replay.json`). Plans: only `design_sha256` differs from the prior
+    ones. Quote unchanged ($56.48 / $71.9681 / $1.00); fits $76.14 left. L40S: Low in EUR-IS-2 only (20:03Z).
 - **FL round after the maintainer's review (2026-12-15 brief; project cap $1,350 -> $1,415; top-up $55 arrived).**
   - Phase A (`dms_select_fl_20261214_163419`, one L40S, 63.2 min, $1.1693 of $2.9601; kind CLOSED): R's rounds 1-13
     imported, the fork round's T11 re-scored bit for bit, rounds 14-20 searched; R-FL keeps
@@ -21,8 +33,8 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
     rerun before/after; end-to-end rehearsal of seven scenarios.
   - Plans `training_plan_depth_loop_{rfl,ufl}_mse.json` derived from the real inits, 585 leaves compared with
     V3-MSE-R's, every change declared. Phase B quote: expected $56.48, cap $71.9681 (every attempt), $1.00 reserve;
-    fits the $76.14 left and the $76.19 balance. Needs: the maintainer's grant, ~17 GiB more relay storage (or two
-    single-arm sessions in sequence), and 2x L40S stock (none at 17:08Z).
+    fits the $76.14 left and the $76.19 balance. Needed then: the maintainer's grant, ~17 GiB more relay storage
+    (since made, above), and 2x L40S stock (none at 17:08Z).
 - **V3-MSE-R closeout finished (maintainer's second review 2026-12-13; budget $0).**
   - Accepted: the formal results, the 14 corrections, the finals record's restoration, the test isolation and the
     post-hoc diagnostics' main measurements. Registered: formal experiment COMPLETE, main results ACCEPTED, closeout

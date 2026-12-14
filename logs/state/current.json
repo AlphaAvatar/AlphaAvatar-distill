@@ -75,7 +75,7 @@
   "protocol": "12 probes: 6 screening, 6 confirmation. All executed and scored.",
   "why_b_stands": "no valid C2 challenger displaced it"
  },
- "commit": "1a179caf81cd5aa967d9b39519ae19e5903c8ee5",
+ "commit": "16c4d5fa12bb7f2668f370c49c362e4224640fd4",
  "cuda_engineering_validation": {
   "_what": "engineering evidence only; none authorizes anything.",
   "authorizes": "nothing",
@@ -113,7 +113,7 @@
   "session_plan_hash": "9377a2dc61f21790dd111d72a5de0e039ea1d31afef2d09e18c98a0b0cc2a0aa",
   "stage3_evaluation_protocol_hash": "250f72efbd43b86a475e8dda293b45f07ee61a4d858e147f4a5bd7681c32c2e4"
  },
- "generated_utc": "2026-12-14T10:29:23Z",
+ "generated_utc": "2026-12-14T20:15:28Z",
  "handoff": "logs/state/current.md -- the human view; logs/README.md is the index",
  "history": "per-attempt records, failure patterns and costs: each experiment's budget/ (logs/budget.md) and its run dirs.",
  "latest_run": {
@@ -139,7 +139,7 @@
   "launch_bound_ready": false,
   "owned_by": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json"
  },
- "next": "Stage 1 depth OPEN, R the baseline. FL round: Phase A COMPLETE ($1.1693, inits checked and durable); Phase B (parallel V3-MSE-R-FL/U-FL) READY_FOR_REVIEW: V3_MSE_FL_PHASE_A.md",
+ "next": "Stage 1 depth OPEN, R the baseline. FL round: Phase A COMPLETE; Phase B storage ready (relay 62.30 GiB, need 59.49), P1 fixed, READY_FOR_REVIEW: V3_MSE_FL_PHASE_B_STORAGE.md",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
   "next_work": "none until the maintainer decides the next direction; V3-MSE-R closed out 2026-12-13",
@@ -210,7 +210,7 @@
  },
  "read_order": [
   "logs/README.md -- START HERE, the index",
-  "docs/stages/stage-1/depth_recurrence/README.md and V3_MSE_R_RESULT.md (the latest experiment, closed out)"
+  "docs/stages/stage-1/depth_recurrence/README.md and V3_MSE_FL_PHASE_B_STORAGE.md (the current round, READY_FOR_REVIEW)"
  ],
  "running": {
   "paid_compute": false,
@@ -238,7 +238,7 @@
  },
  "storage": {
   "_reclaimed": "attempt75's nine probe weights retired, 19.984 GiB. Owner: logs/maintenance/inventories/archival_retirement_20261001.json",
-  "hf_private_headroom_gib": "read the relay's quota live before any upload (last audit: logs/maintenance/inventories/relay_weight_audit_20261120.json)",
+  "hf_private_headroom_gib": "read live before any upload (last: logs/maintenance/storage/phase_b_storage_20261214.json)",
   "roots": {
    "artifacts": "/home/ecs-user/aad-artifacts",
    "git": "/home/ecs-user/AlphaAvatar-distill"
