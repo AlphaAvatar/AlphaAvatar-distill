@@ -145,3 +145,16 @@ def test_the_pair_launch_asks_one_gpu_per_arm_and_one_disk_per_arm():
     assert gate(ctx(2, pair))[0] and not gate(ctx(1, pair))[0]
     one = {"kind": "v3_mse_fl_train", "arm": "depth_loop_ufl_mse"}
     assert gate(ctx(1, one))[0] and not gate(ctx(2, one))[0]
+
+
+def test_both_arms_failing_at_different_points_resume_together_each_from_its_own_state(rehearsal):
+    r = rehearsal["both_fail_then_resume_as_a_pair"]
+    assert r["terminal"] == "RUN_FAILED" and all(x["released"] for x in r["arms"].values())
+    res = r["resume"]
+    assert res["spec_arms"] == [A, B] and res["from_step"] == {A: 10, B: 20}
+    assert res["unpack_dirs"] == [f".resume.{A}", f".resume.{B}"]          #: each arm's own scratch
+    again = res["resumed"]
+    assert again["terminal"] == "ALL_DONE" and again["barrier"]["released"]
+    assert {a: x["restored_savepoint"] for a, x in again["arms"].items()} == {A: "step_000010", B: "step_000020"}
+    assert all(x["ledger_baseline_bytes"] == PR.SP for x in again["arms"].values())
+    assert again["relay"]["never_above_capacity"]

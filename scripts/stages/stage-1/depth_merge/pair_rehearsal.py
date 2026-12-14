@@ -57,6 +57,7 @@ SCENARIOS = {
     "one_fails_after_release_then_resumes_alone": {ARMS[0]: "ok", ARMS[1]: "fail_after_release"},
     "handoff_fails_while_the_other_rotates": {ARMS[0]: "handoff_fails", ARMS[1]: "ok"},
     "one_finishes_early": {ARMS[0]: "ok", ARMS[1]: "early"},
+    "both_fail_then_resume_as_a_pair": {ARMS[0]: "fail_after_1", ARMS[1]: "fail_after_release"},
 }
 
 
@@ -249,7 +250,7 @@ def child(argv) -> int:
                 latest.write_text(f"step_{step:06d}")
                 row.setdefault("rotations", []).append(mirror.mirror_once())
                 saves += 1
-                if mode == "fail_after_release" and saves == 2:
+                if (mode == "fail_after_release" and saves == 2) or (mode == "fail_after_1" and saves == 1):
                     mark("TRAINING_FAILED")
                     save()
                     return done(False)
@@ -315,42 +316,47 @@ def relay_need(plans: dict) -> dict:
     return S.pair_relay_need(needs, 0)
 
 
-def run_pair(name: str, modes: dict, work: Path, *, barrier_s: float = 1.5) -> dict:
+def run_pair(name: str, modes: dict, work: Path, *, barrier_s: float = 1.5, resume: dict | None = None,
+             out: str = "out", pod: str = "pod", attempt: str | None = None) -> dict:
     from stages.depth_merge import pair_driver as PD
     relay = DirRelay(work / "relay")
     if modes.get(ARMS[0]) == "handoff_fails":
         (work / "relay_control.json").write_text(json.dumps({"handoff_fail": [f"{ARMS[0]}-s{SEED}"]}))
-    plans = {arm: plan_doc(arm, work / "pod" / arm / "init") for arm in ARMS}
+    plans = {arm: plan_doc(arm, work / pod / arm / "init") for arm in ARMS}
     paths = []
     for arm, p in plans.items():
         f = work / f"plan_{arm}.json"
-        f.write_text(json.dumps(p))
+        if not f.is_file():                                          #: a resume runs the same plans
+            f.write_text(json.dumps(p))
         paths.append(str(f))
+    attempt = attempt or name
     need = relay_need(plans)
-    a = argparse.Namespace(authorization="a.json", out=str(work / "out"), status=str(work / "pair.status"),
-                           plans=",".join(paths), unit_deadline_hours="1,1", gpus="0,1", attempt=name,
+    a = argparse.Namespace(authorization="a.json", out=str(work / out), status=str(work / f"{out}.status"),
+                           plans=",".join(paths), unit_deadline_hours="1,1", gpus="0,1", attempt=attempt,
                            session_deadline_utc=None, prefix_root=None, vllm_python="v", python=sys.executable,
-                           work=str(work / "parallel"), barrier_timeout_minutes=barrier_s / 60.0,
-                           first_ready_timeout_minutes=0.5, poll_seconds=0.05, resume={},
+                           work=str(work / f"parallel_{out}"), barrier_timeout_minutes=barrier_s / 60.0,
+                           first_ready_timeout_minutes=0.5, poll_seconds=0.05, resume=resume or {},
                            relay_capacity_bytes=int(need["peak_bytes"]))
     sampler = Sampler(relay)
     sampler.start()
-    doc = PD.run(a, popen=popen_for(modes, work / "relay", work / "pod", late_s=barrier_s + 1.0))
+    doc = PD.run(a, popen=popen_for(modes, work / "relay", work / pod, late_s=barrier_s + 1.0))
     sampler.stop.set()
     sampler.join(2)
-    led = json.loads((work / "parallel" / f"relay_ledger_{name}.json").read_text())
-    log = work / "parallel" / f"relay_ledger_{name}.log.jsonl"
+    led = json.loads((work / f"parallel_{out}" / f"relay_ledger_{attempt}.json").read_text())
+    log = work / f"parallel_{out}" / f"relay_ledger_{attempt}.log.jsonl"
     adm = [json.loads(x) for x in log.read_text().splitlines()] if log.is_file() else []
     arms = {}
     for arm in ARMS:
-        units = json.loads((work / "out" / arm / "units.json").read_text())
+        units = json.loads((work / out / arm / "units.json").read_text())
         r = units["units"].get(f"{arm}-s{SEED}", {})
         arms[arm] = {"terminal": doc["arms"][arm]["terminal"], "gpu": doc["arms"][arm]["gpu"],
                      "released": (r.get("release") or {}).get("released"),
                      "ready_checks": sorted(k for k, v in (r.get("ready_checks") or {}).items() if v.get("ok")),
                      "trained": "rotations" in r, "error": units.get("error"),
                      "start_timing": r.get("start_timing"), "deferred_uploads": sum(
-                         1 for x in r.get("rotations") or [] if x and x.get("deferred"))}
+                         1 for x in r.get("rotations") or [] if x and x.get("deferred")),
+                     "restored_savepoint": (r.get("restored_savepoint") or {}).get("tag"),
+                     "ledger_baseline_bytes": (units.get("relay_baseline") or {}).get("bytes")}
     return {"terminal": doc["terminal"], "barrier": {k: doc["barrier"]["result"].get(k) for k in (
                 "released", "why", "spread_seconds", "trainers")},
             "arms": arms, "relay": {"capacity_bytes": led["capacity_bytes"], "measured_peak_bytes": sampler.peak,
@@ -444,6 +450,37 @@ def resume_alone(res: dict, work: Path, arm: str) -> dict:
             "budget_after_a_spent_first_attempt": available_after(50.0)}
 
 
+def resume_pair(res: dict, work: Path) -> dict:
+    """Both arms failed after the release, at different save points: both archives staged from the one session
+    (`session.stage_resume` with no arm: ``<arm>=<archive>,...``), a record each, and the PAIR resumed on a new pod --
+    each child takes over only its own archive, into its own unpack directory, restores its own save point and
+    finishes; released together again."""
+    from stages.depth_merge import session as S
+    from stages.depth_recurrence import launch as L
+    from stages.teacher_parent_initialization import relay as R
+    relay = DirRelay(work / "relay")
+    scr = work / "scr"
+    shutil.copytree(work / "out", scr / "store" / "out")
+    plans = {a: Path(p) for a, p in res["_paths"]["plans"].items()}
+    saved, R.run_online = R.run_online, relay.run_online
+    try:
+        spec = S.stage_resume(L.VARIANT, "pair1", scr, kind=KIND, plan_files=plans)
+    finally:
+        R.run_online = saved
+    states = {}
+    for arm, one in S.parse_resume(spec).items():
+        rec = S.write_resume_record(L.VARIANT, KIND, arm, one, "pair1", scr, logs=work / "logs",
+                                    plan=json.loads(plans[arm].read_text()), root=scr / "store/out" / arm)
+        states[arm] = json.loads(rec.read_text())["state"]["units"][f"{arm}-s{SEED}"]["from_step"]
+    archives = {arm: str(relay.root / one.partition("@")[0]) for arm, one in S.parse_resume(spec).items()}
+    again = run_pair("pair_resumed", {a: "ok" for a in ARMS}, work, resume=archives, out="out2", pod="pod2",
+                     attempt="pair2")
+    unpacked = sorted(p.name for p in (work / "out2").iterdir() if p.name.startswith(".resume"))
+    again.pop("_paths")
+    return {"spec_arms": sorted(S.parse_resume(spec)), "from_step": states, "unpack_dirs": unpacked,
+            "resumed": again}
+
+
 def available_after(spent: float) -> dict:
     """The next attempt's cap once the pair's first attempt spent ``spent``: the kind's one envelope (the proposal's
     ceiling), the one-arm cap, the reserve, against an ample project and balance (`attempt_budget.available_cap`)."""
@@ -466,6 +503,8 @@ def rehearse() -> dict:
             res = run_pair(name, modes, Path(tmp))
             if name == "one_fails_after_release_then_resumes_alone":
                 res["resume"] = resume_alone(res, Path(tmp), ARMS[1])
+            if name == "both_fail_then_resume_as_a_pair":
+                res["resume"] = resume_pair(res, Path(tmp))
             res.pop("_paths")
             out["scenarios"][name] = {"modes": modes, **res}
     return out
