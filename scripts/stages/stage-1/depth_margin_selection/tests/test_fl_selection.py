@@ -1,6 +1,6 @@
 """The endpoint-preserving selection (maintainer brief 2026-12-14): R-FL's import of R's rounds (`inherit`), the
-protected search resumed from it (`search.run(protect=...)`), U-FL-16 and the tensor check of an init
-(`fl_driver`)."""
+protected search resumed from it (`search.run(protect=...)`) and U-FL-16 (`fl_driver`); the init check is
+`test_fl_init_check`."""
 from __future__ import annotations
 
 import copy
@@ -129,42 +129,6 @@ def test_the_fl_design_binds_this_tree_and_u_fl_16_is_its_registered_table():
     assert FD.fl_design_problems(REPO) == []
     sel = FD.uniform_selection(36, 16)
     assert sel["kept"] == [0, 1, 3, 6, 8, 11, 13, 16, 18, 20, 23, 25, 28, 30, 33, 35] and len(sel["identity_sha256"]) == 64
-
-
-def _tiny(tmp: Path, n=6):
-    """A tiny Qwen3 loaded as `teacher.load` loads the real one (from_pretrained, bf16, SDPA): a model cast with
-    ``.to(bfloat16)`` also casts its rotary buffer, which from_pretrained keeps in fp32."""
-    from transformers import Qwen3Config, Qwen3ForCausalLM
-    torch.manual_seed(5)
-    cfg = Qwen3Config(vocab_size=128, hidden_size=32, num_hidden_layers=n, intermediate_size=48, num_attention_heads=4,
-                      num_key_value_heads=2, head_dim=8, tie_word_embeddings=True, max_position_embeddings=128)
-    Qwen3ForCausalLM(cfg).save_pretrained(str(tmp / "teacher"))
-    m = Qwen3ForCausalLM.from_pretrained(str(tmp / "teacher"), dtype=torch.bfloat16, attn_implementation="sdpa").eval()
-    m.config.use_cache = False
-    return m
-
-
-def test_the_tensor_check_passes_a_verbatim_init_and_names_the_endpoints(tmp_path):
-    from aadistill.initialization.adapters import register_builtin_adapters
-    from aadistill.initialization.specs.arch import get_adapter
-    from stages.depth_margin_selection import inits as I
-    register_builtin_adapters()
-    adapter, teacher = get_adapter("qwen3"), _tiny(tmp_path)
-    kept = [0, 2, 5]
-    I.build(adapter, teacher, kept, tmp_path / "ck", seed=1)
-    got = FD.tensor_check(adapter, teacher, tmp_path / "ck", kept)
-    assert got["ok"] and got["mismatched"] == [] and got["blocks_verbatim"] == [0, 1, 2]
-    assert got["endpoints"]["first"]["teacher_block"] == 0 and got["endpoints"]["last"]["is_teacher_last"]
-    fwd = FD.forward_check(adapter, teacher, tmp_path / "ck", kept, list(range(1, 20)), "cpu")
-    assert fwd["max_abs_diff"] == 0.0                     #: the init IS the teacher with the other blocks bypassed
-    from safetensors.torch import load_file, save_file
-    sd = load_file(str(tmp_path / "ck" / "model.safetensors"))
-    k = next(x for x in sd if x.startswith("layers.1."))
-    sd[k] = sd[k] + 1
-    save_file(sd, str(tmp_path / "ck" / "model.safetensors"), metadata={"format": "pt"})
-    bad = FD.tensor_check(adapter, teacher, tmp_path / "ck", kept)
-    assert not bad["ok"] and bad["mismatched"] == [k]
-    assert not FD.tensor_check(adapter, teacher, tmp_path / "ck", kept, reference_config_sha256="0" * 64)["ok"]
 
 
 @pytest.mark.skipif(not __import__("stages.depth_margin_selection.pairs", fromlist=["ITEMS"]).ITEMS.is_file(),

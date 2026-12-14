@@ -82,7 +82,7 @@ SCRIPTS = tuple(f"scripts/stages/stage-1/depth_margin_selection/{n}" for n in (
     "__init__.py", "common.py", "pairs.py", "verdicts.py", "generation.py", "gen_driver.py", "freeze.py",
     "contract.py", "rows.py", "search.py", "teacher.py", "inits.py", "driver.py", "training_design.py", "plan.py",
     "analysis.py", "seed2_analysis.py", "baseline.py", "mix.py", "mix_driver.py", "mix_training.py", "margin_diag.py",
-    "margin_diag_driver.py", "inherit.py", "fl_driver.py", "launch.py")) + (
+    "margin_diag_driver.py", "inherit.py", "init_check.py", "fl_driver.py", "launch.py")) + (
     "scripts/stages/stage-1/depth_merge/merge.py", "scripts/stages/stage-1/reasoning_inheritance/layer_merge.py",
     "scripts/stages/stage-1/teacher_parent_initialization/init_driver.py") + ("scripts/stages/stage-2/teacher_modes/full_search.py",
                                     "scripts/stages/stage-2/teacher_modes/tool_episodes.py",

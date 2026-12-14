@@ -103,13 +103,16 @@ def teacher_depth(root: Path = REPO) -> tuple[int, int]:
 
 
 def selection_record(arm: str, root: Path = REPO) -> dict | None:
-    """The arm's selection init record when it is COMPLETE and trainable (`inits.record_problems`), else None."""
+    """The arm's selection init record when it is COMPLETE and trainable (`inits.record_problems`) and carries a
+    passed check bound to its artifact (`init_check.record_check_problems`, maintainer review 2026-12-15), else None
+    (no record yet); a record that is neither is refused."""
+    from stages.depth_margin_selection import init_check as IC
     from stages.depth_margin_selection import inits as I
     p = Path(root) / rel(selection_record_path(arm))
     if not p.is_file():
         return None
     rec = read_json(p)
-    bad = I.record_problems(ARMS[arm]["selection_arm"], rec)
+    bad = I.record_problems(ARMS[arm]["selection_arm"], rec) + IC.record_check_problems(rec)
     if bad:
         raise FLError(f"{rel(selection_record_path(arm))} is not trainable: {bad}")
     return rec

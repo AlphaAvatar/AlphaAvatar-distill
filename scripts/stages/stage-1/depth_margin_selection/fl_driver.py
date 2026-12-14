@@ -11,15 +11,18 @@ Order (`fl_design.json :: order`), each step refusing before the expensive one a
 1. ``--resume``: an earlier attempt's journals and init records into ``out`` (`driver.restore`, never over a file).
 2. The data contract (`contract.require`), before any teacher is loaded; the teacher by its bytes (`teacher.load`).
 3. U-FL-16: `depth_selection.uniform_endpoint_kept` (checked against the design's registered table), built from the
-   teacher, checked (`tensor_check`), described, put on the relay and handed off (`driver.init_for`) -- before the
-   search, so it never waits on it.
+   teacher and CHECKED before anything leaves the pod (`secure_init`, `init_check.verify`: the expected tensors derived
+   from the teacher both ways, bytes, block sources by content, endpoints, counted parameters, the reload by the
+   teacher's class, the forward on the frozen probe under `init_check.FORWARD_RULE`); only a passed, bound check is
+   put on the relay, handed off and marked COMPLETE. A U-FL-16 that is not COMPLETE stops the session before the paid
+   search.
 4. R-FL: the materialization and R's identity terms (`driver.identity_terms`); the import record's terms
    (`inherit.seed_problems`: the pod's execution, data and teacher are R's); R-FL's own journal seeded with the
    inherited rounds under R-FL's identity (`inherit.seed_journal`); `search.run(protect=...)`: the replay check under
    the protection, the fork round's choice re-scored bit for bit, rounds 14-20 scored; the init built, checked and
    made durable as U-FL-16's.
-5. ``fl_selection.json`` and ``report.json`` (COMPLETE when both inits are COMPLETE and both checks pass),
-   ``MARKER:ALL_DONE``.
+5. ``fl_selection.json`` and ``report.json`` (COMPLETE when both inits are COMPLETE with passed checks bound to them,
+   `completion_problems`), ``MARKER:ALL_DONE``.
 
 Nothing here trains, evaluates or reads eval-set-1.
 """
@@ -41,6 +44,7 @@ UFL, RFL = "depth_uniform_fl", "depth_margin_real_fl"
 #: the files this session adds to the base search's bound code (the identity binds their bytes too)
 FL_CODE = ("scripts/stages/stage-1/depth_margin_selection/inherit.py",
            "scripts/stages/stage-1/depth_margin_selection/fl_driver.py",
+           "scripts/stages/stage-1/depth_margin_selection/init_check.py",
            "src/aadistill/initialization/planning/depth_selection.py")
 
 
@@ -81,90 +85,98 @@ def uniform_selection(n_layers: int, keep: int) -> dict:
     return {**body, "identity_sha256": sha256_bytes(canonical(body).encode())}
 
 
-def tensor_check(adapter, teacher_model, ckpt: Path, kept: list[int], reference_config_sha256: str | None = None) -> dict:
-    """Every tensor of the saved init against its teacher tensor (block b <- teacher block kept[b], the embedding and
-    the final norm; the head tied), compared byte for byte on the host; the endpoints named apart."""
-    import torch
-    from safetensors.torch import load_file
-    student = load_file(str(Path(ckpt) / "model.safetensors"))
-    teacher = {k: v for k, v in teacher_model.state_dict().items()}
-    prefix = "model." if any(k.startswith("model.") for k in teacher) else ""
-    n_teacher = len(adapter.blocks(teacher_model))
-
-    def source(name: str) -> str:
-        bare = name.removeprefix("model.")
-        if bare.startswith("layers."):
-            b, rest = bare.split(".", 2)[1:]
-            return f"{prefix}layers.{kept[int(b)]}.{rest}"
-        return f"{prefix}{bare}"
-    mism, missing, by_block = [], [], {}
-    for name, t in sorted(student.items()):
-        src = source(name)
-        if src not in teacher:
-            missing.append(name)
-            continue
-        same = t.dtype == teacher[src].dtype and t.shape == teacher[src].shape and torch.equal(t, teacher[src].cpu())
-        if not same:
-            mism.append(name)
-        if name.removeprefix("model.").startswith("layers."):
-            b = int(name.removeprefix("model.").split(".")[1])
-            by_block.setdefault(b, []).append(same)
-    blocks = sorted(by_block)
-    out = {"tensors": len(student), "equal": len(student) - len(mism) - len(missing), "mismatched": mism,
-           "missing_in_teacher": missing, "mapping": [[b, int(kept[b])] for b in blocks],
-           "blocks_verbatim": [b for b in blocks if all(by_block[b])],
-           "endpoints": {"first": {"block": blocks[0], "teacher_block": int(kept[blocks[0]]),
-                                   "verbatim": all(by_block[blocks[0]])} if blocks else None,
-                         "last": {"block": blocks[-1], "teacher_block": int(kept[blocks[-1]]),
-                                  "verbatim": all(by_block[blocks[-1]]),
-                                  "is_teacher_last": int(kept[blocks[-1]]) == n_teacher - 1} if blocks else None},
-           "head": "tied to the embedding (no lm_head tensor)" if not any("lm_head" in k for k in student) else "saved"}
-    cfg = sha256_file(Path(ckpt) / "config.json")
-    out["config_sha256"] = cfg
-    if reference_config_sha256 is not None:
-        out["config_is_reference"] = cfg == reference_config_sha256
-    out["ok"] = (not mism and not missing and len(blocks) == len(kept) and blocks == list(range(len(kept)))
-                 and out.get("config_is_reference", True))
-    return out
+def fetch_init(rec: dict, src: dict, ckpt: Path, work: Path) -> dict:
+    """The recorded init's verified relay copy into ``ckpt`` (a takeover that must check it again: P1-A3), each file
+    re-hashed against the record."""
+    import shutil
+    from stages.teacher_parent_initialization import relay as RL
+    tmp = Path(work) / "fetch" / rec["arm"]
+    shutil.rmtree(tmp, ignore_errors=True)
+    res = RL.run_online("get", {"record": src, "dest": str(tmp)}, timeout_s=3600)
+    if res.get("verified") is not True:
+        raise DMSError(f"{rec['arm']}: the relay copy could not be fetched: {str(res)[:300]}")
+    ckpt.mkdir(parents=True, exist_ok=True)
+    for n in ("model.safetensors", "config.json"):
+        (tmp / "init" / n).replace(ckpt / n)
+    from stages.depth_margin_selection import inits as I
+    if not I.local_matches(rec, ckpt):
+        raise DMSError(f"{rec['arm']}: the fetched files are not the recorded init")
+    return {"from": res.get("from"), "files": res.get("files")}
 
 
-def forward_check(adapter, teacher_model, ckpt: Path, kept: list[int], ids, device) -> dict:
-    """The saved init's logits on ``ids`` against the teacher with the removed blocks bypassed (recorded)."""
-    import torch
-    from aadistill.initialization.statistics.contribution import bypassed_blocks
-    from transformers import Qwen3ForCausalLM
-    n = len(adapter.blocks(teacher_model))
-    skip = frozenset(i for i in range(n) if i not in set(kept))
-    #: the teacher's own class and loading terms (`teacher.load`: bf16, its attention implementation)
-    attn = getattr(teacher_model.config, "_attn_implementation", None) or "sdpa"
-    child = Qwen3ForCausalLM.from_pretrained(str(ckpt), dtype=torch.bfloat16, attn_implementation=attn).to(device).eval()
-    x = torch.tensor([ids], dtype=torch.long, device=device)
-    with torch.no_grad():
-        a = child(input_ids=x, use_cache=False).logits.float()
-        with bypassed_blocks(teacher_model, skip):
-            b = teacher_model(input_ids=x, use_cache=False).logits.float()
-    d = (a - b).abs()
-    del child
-    return {"tokens": len(ids), "bitwise_equal": bool(torch.equal(a, b)), "max_abs_diff": float(d.max()),
-            "reloaded": f"Qwen3ForCausalLM.from_pretrained(the saved init), bf16, attention {attn} (the teacher's)"}
+def secure_init(arm, search, out, work, model, adapter, trec, run_id, status, *, ref_cfg, ids, device) -> dict:
+    """Build (or take over), CHECK, and only then put, hand off and mark COMPLETE (maintainer review 2026-12-15,
+    P1-A2): build -> the BUILT descriptor -> the full check (`init_check.verify`: tensors both ways, reload, forward on
+    the frozen probe) bound to the record -> refused here, before any upload, when it does not pass -> the record
+    carries the passed check -> put (verified by a fresh download) -> handoff -> COMPLETE.
 
-
-def _check_for(arm, rec_status, out, work, adapter, model, kept, ref_cfg, ids, device) -> dict:
-    """The checks of an init built in THIS attempt (its files are here); a takeover keeps the earlier record's."""
-    p = out / "inits" / f"checks_{arm}.json"
+    A takeover reuses a check document only when its binding is this record's (artifact, teacher, kept blocks,
+    selection identity, the check's code, the probe); otherwise it checks again -- from this pod's files when they are
+    the record's, else from the verified relay copy (fetched and re-hashed), and rebuilds only a BUILT init that is
+    nowhere else (P1-A3)."""
+    from stages.depth_margin_selection import init_check as IC
+    from stages.depth_margin_selection import inits as I
+    p = out / "inits" / f"init_record_{arm}.json"
+    cp = out / "inits" / f"checks_{arm}.json"
     ckpt = Path(work) / "init" / arm
-    if (ckpt / "model.safetensors").is_file():
-        from stages.depth_margin_selection.driver import write_json
-        doc = {"arm": arm, "tensors": tensor_check(adapter, model, ckpt, kept, ref_cfg)}
-        try:
-            doc["forward"] = forward_check(adapter, model, ckpt, kept, ids, device)
-        except Exception as exc:                                         # noqa: BLE001  (recorded, not a gate)
-            doc["forward"] = {"error": f"{type(exc).__name__}: {exc}"}
-        write_json(p, doc)
-        return doc
-    if p.is_file():
-        return json.loads(p.read_text())
-    raise DMSError(f"{arm}: the init is {rec_status} from an earlier attempt and its checks were not secured")
+    rec = json.loads(p.read_text()) if p.is_file() else None
+    st = I.state(rec, search)
+    seed = int(design()["selection"]["init_seed"])
+    if st in ("none", "other"):
+        I.build(adapter, model, search["kept"], ckpt, seed=seed)
+        rec = I.describe(arm, search, ckpt, trec, adapter)
+        I.write(p, rec)                                                  #: the descriptor before the risky step
+        status.mark(f"INIT_BUILT_{arm}")
+    ids_sha = sha256_bytes(canonical(list(map(int, ids))).encode())
+    bind = IC.binding(rec, ids_sha, IC.code_identity())
+    doc = json.loads(cp.read_text()) if cp.is_file() else None
+    reuse = bool(doc) and doc.get("binding") == bind and doc.get("binding_sha256") == IC.binding_sha256(bind)
+    fetched = None
+    if not reuse:
+        if not I.local_matches(rec, ckpt):
+            src = (rec.get("relay") or {}).get("init")
+            src = src if (src or {}).get("verified") is True else I.relay_holds(rec)
+            if src is not None:
+                fetched = fetch_init(rec, src, ckpt, Path(work))
+                status.mark(f"INIT_FETCHED_{arm}")
+            elif rec["status"] == "BUILT":
+                I.build(adapter, model, search["kept"], ckpt, seed=seed)
+                if not I.local_matches(rec, ckpt):
+                    raise DMSError(f"{arm}: the rebuilt init is not the recorded one")
+            else:
+                raise DMSError(f"{arm}: the init is {rec['status']} but neither here nor on the relay")
+        doc = IC.verify(adapter, model, ckpt, search["kept"], rec=rec, reference_config_sha256=ref_cfg, ids=ids,
+                        device=device)
+        if fetched:
+            doc["checked_from"] = {"relay_copy": fetched}
+        IC.write_doc(cp, doc)
+    if not doc.get("ok"):
+        status.mark(f"INIT_CHECK_FAILED_{arm}")
+        raise DMSError(f"{arm}: the init check did not pass ({cp.name}); nothing handed off: "
+                       f"{IC.document_problems(doc, rec)}")
+    status.mark(f"INIT_CHECKED_{arm}")
+    rec["checks"] = {"path": f"inits/{cp.name}", "sha256": sha256_file(cp), "binding": doc["binding"],
+                     "binding_sha256": doc["binding_sha256"], "ok": True}
+    I.write(p, rec)
+    if rec["status"] == "BUILT":
+        if not I.local_matches(rec, ckpt):
+            held = I.relay_holds(rec)                  #: an upload that finished before the attempt was lost
+            if held is None:
+                raise DMSError(f"{arm}: a BUILT init with a passed check is neither here nor on the relay")
+            rec["relay"]["init"], rec["status"] = held, "ON_RELAY"
+            I.write(p, rec)
+            status.mark(f"INIT_RECOVERED_ON_RELAY_{arm}")
+        else:
+            rec["relay"]["init"] = I.put(rec, ckpt, Path(work), run_id)
+            rec["status"] = "ON_RELAY"
+            I.write(p, rec)
+            status.mark(f"INIT_ON_RELAY_{arm}")
+    if rec["status"] != "COMPLETE":
+        rec["relay"]["init"]["handoff"] = I.hand_off(rec, Path(work), run_id)
+        if rec["relay"]["init"]["handoff"].get("verified") is True:
+            rec["status"] = "COMPLETE"
+        I.write(p, rec)
+    return {"status": rec["status"], "reused": st != "none", "check_reused": reuse, "record": str(p)}
 
 
 def run(out: Path, work: Path, device: str, status, run_id: str) -> dict:
@@ -199,10 +211,10 @@ def run(out: Path, work: Path, device: str, status, run_id: str) -> dict:
     if sel["kept"] != fd["arms"][UFL]["expected_kept"]:
         raise DMSError(f"U-FL-16 derives {sel['kept']}, not the registered table")
     report["selections"][UFL] = sel
-    report["inits"][UFL] = DRV.init_for(UFL, sel, out, work, model, adapter, trec, run_id, status)
-    report["checks"][UFL] = _check_for(UFL, report["inits"][UFL]["status"], out, work, adapter, model, sel["kept"],
-                                       ref_cfg, probe_ids, device)
-    status.mark(f"INIT_CHECKED_{UFL}")
+    report["inits"][UFL] = secure_init(UFL, sel, out, work, model, adapter, trec, run_id, status, ref_cfg=ref_cfg,
+                                       ids=probe_ids, device=device)
+    if report["inits"][UFL]["status"] != "COMPLETE":                     #: no paid search after a failed U-FL-16
+        raise DMSError(f"U-FL-16's init is {report['inits'][UFL]['status']}, not COMPLETE: the search does not start")
     #: 4. R-FL
     imp_p = REPO / fd["arms"][RFL]["inherits"]["path"]
     imp = json.loads(imp_p.read_text())
@@ -227,31 +239,49 @@ def run(out: Path, work: Path, device: str, status, run_id: str) -> dict:
     report["selections"][RFL] = {k: search[k] for k in ("kept", "removal_order", "protect", "rounds_resumed",
                                                          "resume_anchor", "identity_sha256", "journal_sha256",
                                                          "inherited")}
-    report["inits"][RFL] = DRV.init_for(RFL, search, out, work, model, adapter, trec, run_id, status)
-    report["checks"][RFL] = _check_for(RFL, report["inits"][RFL]["status"], out, work, adapter, model, search["kept"],
-                                       ref_cfg, probe_ids, device)
-    status.mark(f"INIT_CHECKED_{RFL}")
-    done = (all(report["inits"].get(a, {}).get("status") == "COMPLETE" for a in (UFL, RFL))
-            and all(report["checks"][a]["tensors"]["ok"] for a in (UFL, RFL)))
+    report["inits"][RFL] = secure_init(RFL, search, out, work, model, adapter, trec, run_id, status, ref_cfg=ref_cfg,
+                                       ids=probe_ids, device=device)
+    report["checks"] = {a: check_summary(out, a) for a in (UFL, RFL)}
+    done = not completion_problems(out, require_report=False)
     DRV.write_json(out / "fl_selection.json", report["selections"])
     report["status"] = "COMPLETE" if done else "INCOMPLETE"
     return report
 
 
-def completion_problems(out: Path) -> dict:
+def check_summary(out: Path, arm: str) -> dict:
+    c = json.loads((Path(out) / "inits" / f"checks_{arm}.json").read_text())
+    t, r, f = c["tensors"], c["reload"], c["forward"]
+    return {"ok": c["ok"], "binding_sha256": c["binding_sha256"], "tensors": {k: t[k] for k in (
+                "ok", "tensors_expected", "tensors_in_file", "equal", "mapping_ok", "endpoints_ok", "parameters")},
+            "reload": {k: r.get(k) for k in ("ok", "parameters_loaded", "loading_info")},
+            "forward": {k: f.get(k) for k in ("ok", "rule", "tokens", "bitwise_equal", "max_abs_diff")}}
+
+
+def completion_problems(out: Path, require_report: bool = True) -> dict:
     """What the session's closeout asks of the evidence (empty when complete): the report COMPLETE, both init records
-    trainable (`inits.record_problems`), both tensor checks passed."""
+    trainable (`inits.record_problems`), each carrying a passed check bound to it (`init_check.record_check_problems`)
+    and its check document the same passed, bound check (`init_check.document_problems`, the file's sha256 the
+    record's) -- the binding re-derived here from the record, never taken from the document."""
+    from stages.depth_margin_selection import init_check as IC
     from stages.depth_margin_selection import inits as I
     bad = {}
     rep = Path(out) / "report.json"
-    if not rep.is_file() or json.loads(rep.read_text()).get("status") != "COMPLETE":
+    if require_report and (not rep.is_file() or json.loads(rep.read_text()).get("status") != "COMPLETE"):
         bad["report"] = "the driver's report is not COMPLETE"
     for arm in (UFL, RFL):
         p = Path(out) / "inits" / f"init_record_{arm}.json"
-        probs = I.record_problems(arm, json.loads(p.read_text())) if p.is_file() else [f"no {p.name}"]
+        if not p.is_file():
+            bad[f"init:{arm}"] = [f"no {p.name}"]
+            continue
+        rec = json.loads(p.read_text())
+        probs = list(I.record_problems(arm, rec)) + IC.record_check_problems(rec)
         c = Path(out) / "inits" / f"checks_{arm}.json"
-        if not c.is_file() or not json.loads(c.read_text()).get("tensors", {}).get("ok"):
-            probs = list(probs) + [f"{c.name}: the tensor check did not pass"]
+        doc = json.loads(c.read_text()) if c.is_file() else None
+        probs += [f"{c.name}: {x}" for x in IC.document_problems(doc, rec)]
+        if doc is not None and sha256_file(c) != (rec.get("checks") or {}).get("sha256"):
+            probs.append(f"{c.name} is not the check the record names")
+        if doc is not None and doc.get("binding") != (rec.get("checks") or {}).get("binding"):
+            probs.append(f"{c.name}'s binding is not the record's")
         if probs:
             bad[f"init:{arm}"] = probs
     return bad

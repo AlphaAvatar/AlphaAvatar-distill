@@ -1,0 +1,37 @@
+{
+ "schema": "aadistill.provider.ledger_reading/v1",
+ "utc": "2026-12-14T16:19:48Z",
+ "what": "live provider position (shared.project_position: provider_snapshot + position) and the relay headroom (depth_merge.storage.live), read-only, $0, before the 2026-12-15 brief's cap decision was recorded",
+ "provider": {
+  "provider_billed_usd": 1337.6911,
+  "committed_usd": 1337.6955,
+  "project_cap_usd_at_read": 1350.0,
+  "project_remaining_usd_at_read": 12.3045,
+  "balance_usd": 77.3084649485,
+  "account_pods": [],
+  "account_volumes": [],
+  "spend_per_hour": 0.0
+ },
+ "top_up": {
+  "reported_by_maintainer_usd": 55.0,
+  "balance_before_usd": 22.3085,
+  "balance_before_basis": "the 2026-12-14T10:01Z live read (V3_MSE_FL.md section 9; the same committed $1,337.6955 then)",
+  "balance_after_usd": 77.3085,
+  "difference_usd": 55.0,
+  "arrived": true
+ },
+ "under_the_new_cap": {
+  "project_cap_usd": 1415.0,
+  "project_remaining_usd": 77.3045,
+  "basis": "maintainer brief 2026-12-15: cap $1,350 -> $1,415 (+$65); committed as read"
+ },
+ "relay": {
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "used_gib": 37.444,
+  "headroom_gib": 50.078,
+  "refused_at_gib": 50.094,
+  "utc": "2026-12-14T16:20:31Z",
+  "rule": "LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files"
+ },
+ "authorizes": "nothing"
+}

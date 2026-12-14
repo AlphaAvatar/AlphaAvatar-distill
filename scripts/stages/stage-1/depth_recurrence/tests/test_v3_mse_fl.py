@@ -99,3 +99,15 @@ def test_the_plan_differences_from_v3_mse_r_s_plan_are_the_declared_ones():
     assert FL.plan_diff(UFL, plan)["outside_allowed"] == []
     u["config"]["schedule"]["total_steps"] = 9000
     assert FL.plan_diff(UFL, plan)["outside_allowed"] == ["units.0.config.schedule.total_steps"]
+
+
+def test_a_selection_record_without_a_passed_bound_check_is_not_trainable(tmp_path):
+    """A COMPLETE selection record that carries no passed check bound to its artifact is refused (maintainer review
+    2026-12-15, P1-A3): R's own record, renamed to U-FL-16's, in an isolated root."""
+    r_rec = json.loads((FL.REPO / VT.V3.baseline()["init_record"]["path"]).read_text())
+    rec = {**copy.deepcopy(r_rec), "arm": "depth_uniform_fl"}
+    p = tmp_path / FL.rel(FL.selection_record_path(UFL))
+    p.parent.mkdir(parents=True)
+    p.write_text(json.dumps(rec))
+    with pytest.raises(FL.FLError, match="no passed check"):
+        FL.selection_record(UFL, tmp_path)
