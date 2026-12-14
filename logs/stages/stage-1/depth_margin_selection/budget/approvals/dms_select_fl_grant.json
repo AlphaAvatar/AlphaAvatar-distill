@@ -1,0 +1,145 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "DMS",
+ "status": "granted",
+ "granted_by": "maintainer",
+ "decision": "maintainer brief 2026-12-15 (\u300cV3-MSE-FL \u72ec\u7acb\u5ba1\u6838\u7ed3\u8bba\u3001\u5de5\u7a0b\u4fee\u590d\u4e0e\u9636\u6bb5 A \u6267\u884c\u6388\u6743\u300d, review base 7ce0b420): project cumulative cap $1,350 -> $1,415 (+$65; \u300c\u6b64\u6b21\u9884\u7b97\u8c03\u6574\u4e0d\u81ea\u52a8\u6388\u4e88\u5176\u4ed6\u5b9e\u9a8c\u7684\u6267\u884c\u6743\u9650\u300d); Phase A granted after the P1-A1/A2/A3 fixes, their regression tests and the pre-launch checks: kind dms_select_fl, one NVIDIA L40S at most $1.11/h, any datacenter, 150 GB container disk, no network volume, expected $1.37, single session hard cap $2.9601, every attempt together $2.9601, closeout reserve $1.00; scope: build U-FL-16, verify R's search evidence for reuse, search R-FL rounds 14-20, build R-FL, check both inits (integrity, numerics, durability), secure evidence, close out and tear down, derive the two training plans from the real inits; \u300c\u5982\u679c\u5386\u53f2\u641c\u7d22\u8bc1\u636e\u7684\u590d\u7528\u6761\u4ef6\u4e0d\u6210\u7acb\uff0c\u6216\u8005\u7b2c 13 \u8f6e\u951a\u70b9\u65e0\u6cd5\u9010\u4f4d\u590d\u73b0\uff0c\u4fdd\u5168\u5df2\u5b8c\u6210\u7684\u6709\u6548\u4ea7\u7269\uff0c\u5355\u72ec\u62a5\u544a\u300d; \u300c\u6682\u4e0d\u6279\u51c6 $9.0655 \u7684\u5b8c\u6574\u91cd\u641c\u65b9\u6848\u300d; Phase B formal training NOT granted",
+ "kind": "dms_select_fl",
+ "project_cumulative_cap_usd": 1415.0,
+ "recorded_utc": "2026-12-14T10:02:07Z",
+ "scope": "ONE session: U-FL-16 and R-FL (R's rounds 1-13 imported, rounds 14-20 searched) and both initializations, durable on the relay",
+ "ceiling_usd": 2.9601,
+ "per_session_hard_cap_usd": 2.9601,
+ "teardown_reserve_usd": 1.0,
+ "kinds": {
+  "dms_select_fl": {
+   "driver_minutes": 98.9,
+   "expected_usd": 1.37,
+   "per_session_hard_cap_usd": 2.9601
+  }
+ },
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 1,
+ "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, any datacenter, 150 GB container disk, no network volume",
+ "terms": {
+  "kind": "dms_select_fl",
+  "gpus": 1,
+  "full_research_alternative": {
+   "evaluations": 490,
+   "search_minutes": 257.9,
+   "driver_minutes_expected": 271.7,
+   "driver_minutes": 407.5,
+   "when": "only if the pod refuses the import (execution terms, data or teacher not R's, or the fork round's re-score not bit for bit)",
+   "cap": {
+    "price_per_hour_pod": 1.11,
+    "disk_gb": 150,
+    "hard_terminate_minutes": 479.9,
+    "billable_minutes": 481.125,
+    "price_per_hour": 1.11,
+    "container_disk_gb": 150,
+    "gpu_usd": 8.9008,
+    "disk_usd": 0.1647,
+    "all_in_usd": 9.0655
+   },
+   "expected_usd": 5.18
+  },
+  "setup_minutes_measured": 5.97,
+  "parts_minutes": {
+   "teacher_load": {
+    "minutes": 0.23,
+    "basis": "measured: R's selection, SETUP_DONE -> TEACHER_LOADED"
+   },
+   "materialization": {
+    "minutes": 1.24,
+    "basis": "measured: R's selection, TEACHER_LOADED -> its first round's start"
+   },
+   "ufl_init": {
+    "minutes": 5.65,
+    "basis": "measured 1.65 min (R's last round -> its init on the relay: build, describe, put) + assumed 4.0 min (handoff, tensor and forward checks)"
+   },
+   "fork_anchor": {
+    "minutes": 1.07,
+    "basis": "derived: the fork round's choice re-scored (one candidate) and J of the current model, 2 x R's median 32.2 s per candidate"
+   },
+   "rounds_14_to_20": {
+    "minutes": 51.03,
+    "rounds": {
+     "21": {
+      "seconds": 567.8,
+      "basis": "measured: R's round of 21 candidates"
+     },
+     "20": {
+      "seconds": 522.3,
+      "basis": "measured: R's round of 20 candidates"
+     },
+     "19": {
+      "seconds": 478.9,
+      "basis": "measured: R's round of 19 candidates"
+     },
+     "18": {
+      "seconds": 436.5,
+      "basis": "measured: R's round of 18 candidates"
+     },
+     "17": {
+      "seconds": 396.7,
+      "basis": "measured: R's round of 17 candidates"
+     },
+     "16": {
+      "seconds": 352.0,
+      "basis": "derived: R's round of 17 candidates less 44.7 s per candidate (the slope of R's rounds of 17..23)"
+     },
+     "15": {
+      "seconds": 307.4,
+      "basis": "derived: R's round of 17 candidates less 44.7 s per candidate (the slope of R's rounds of 17..23)"
+     }
+    }
+   },
+   "rfl_init": {
+    "minutes": 5.65,
+    "basis": "as ufl_init"
+   },
+   "report": {
+    "minutes": 1.0,
+    "basis": "assumed"
+   }
+  },
+  "driver_minutes_expected": 65.9,
+  "driver_minutes": 98.9,
+  "bound_rule": "1.5 x the expected driver minutes (the per-round times vary with the state; R-FL keeps T35, whose bypass recomputes the last block, unlike R's rounds of the same size)",
+  "candidates": {
+   "rounds_14_to_20": 126,
+   "per_round": [
+    21,
+    20,
+    19,
+    18,
+    17,
+    16,
+    15
+   ]
+  },
+  "cap": {
+   "price_per_hour_pod": 1.11,
+   "disk_gb": 150,
+   "hard_terminate_minutes": 155.8,
+   "billable_minutes": 157.095,
+   "price_per_hour": 1.11,
+   "container_disk_gb": 150,
+   "gpu_usd": 2.9063,
+   "disk_usd": 0.0538,
+   "all_in_usd": 2.9601
+  },
+  "expected_usd": 1.37
+ },
+ "project_cap_before_usd": 1350.0,
+ "authorizes": "DMS's phase only (scope): its session kinds ['dms_select_fl'], inside ceiling_usd cumulatively, per_session_hard_cap_usd per session and the project cap; one-use artifacts from `issue`; no other study and no follow-up",
+ "granted_utc": "2026-12-14",
+ "proposal": {
+  "path": "logs/stages/stage-1/depth_margin_selection/plans/proposal_dms_select_fl.json",
+  "sha256": "f7e691bdda913dcbfd19fa5a15daf8e1a4caf3303b4959c6bd75aa69dc3b0926"
+ },
+ "study_identity_sha256": "90f72f96dfe9f08c7a1eb4cbfd65b2d7b9e494eb4e745b9117cf00c1a8d488ef",
+ "granted_at_commit": "d37e1771b4573878ce96780fd02a0baca92944e8"
+}

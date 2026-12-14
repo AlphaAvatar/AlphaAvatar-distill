@@ -452,3 +452,26 @@ gradient margin, real-bypass margin). Records here follow AGENTS.md 3.2 (budget 
   import is refused: $9.07 / $5.18).
 - Not done: any grant or paid resource; R's records, init and finals untouched.
 - Revisit when: the maintainer decides Phase A.
+
+## 2026-12-14 (UTC) — Maintainer: project cap $1,350 -> $1,415; Phase A (dms_select_fl) granted after the P1-A fixes
+
+- Decision (maintainer brief received 2026-12-14T16Z, 「V3-MSE-FL 独立审核结论、工程修复与阶段 A 执行授权」, review base
+  `7ce0b420`): the science design passed review; the project cumulative cap rises from $1,350 to $1,415 (+$65: both
+  phases' hard caps with a $1.00 reserve each, $76.3268, less what the cap left); 「此次预算调整不自动授予其他实验的执行
+  权限」. The maintainer topped the provider balance up by $55.
+- Phase A granted on condition of the P1-A1/A2/A3 fixes, their regression tests and the pre-launch checks: kind
+  `dms_select_fl`, one NVIDIA L40S at most $1.11/h, any datacenter, 150 GB container disk, no network volume; expected
+  $1.37; single session hard cap $2.9601; every attempt together $2.9601; closeout reserve $1.00
+  (`budget/approvals/dms_select_fl_grant.json`, `project_cumulative_cap_usd` 1415, `project_cap_before_usd` 1350: the
+  owner of the cap, `derive_budget.latest_project_cap`). The full protected re-search ($9.0655) is NOT granted: if the
+  import is refused or the fork round does not re-score bit for bit, the valid products are secured and reported.
+- Ledger before the grant (2026-12-14T16:19:48Z, read-only, `depth_recurrence/results/ledger_2026-12-14T1619Z.json`):
+  billed $1,337.6911, committed $1,337.6955, balance $77.3085 (the top-up arrived: $22.3085 -> $77.3085), no pod, no
+  volume; relay 37.44 GiB used, 50.08 GiB headroom. After the grant: $77.3045 under the $1,415 cap.
+- Fixed before the launch (`d37e1771`): `init_check.py` (the expected tensors derived from the teacher, compared both
+  ways; bytes; block sources by content; endpoints; counted parameters; reload; forward under the frozen rule
+  `bitwise_v1`); `fl_driver.secure_init` checks before any upload, handoff or COMPLETE and stops the session before the
+  search if U-FL-16 is not COMPLETE; a takeover reuses only a check bound to its artifact. R's scoring path is
+  unchanged (`inherit.problems` empty: the import record and its code equivalence stand).
+- Not granted: Phase B formal training, the full re-search, any GPU canary, extra storage, deletion or migration of
+  model assets.

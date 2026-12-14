@@ -669,3 +669,15 @@ New decision records of this owner are appended below.
   2.5 lets retire would close the storage gap); any cap raise or top-up; no change to R, V3-MSE-R or their assets.
 - Revisit when: the maintainer has reviewed the preparation and decided Phase A, the resource option and Phase B's
   budget and storage.
+
+## 2026-12-14 (UTC) — Maintainer review of the FL round: project cap $1,415; Phase A granted; Phase B $0 only
+
+- Decision (maintainer brief received 2026-12-14T16Z, review base `7ce0b420`): the four-item science design passed
+  (R-FL, U-FL-16 `[0, 1, 3, 6, 8, 11, 13, 16, 18, 20, 23, 25, 28, 30, 33, 35]`, V3-MSE-R-FL, V3-MSE-U-FL; V3-MSE-R's
+  recipe unchanged; single-seed, exploratory, no promotion threshold). Project cap $1,350 -> $1,415 (recorded in the
+  Phase A grant, `depth_margin_selection/budget/approvals/dms_select_fl_grant.json`); top-up $55 arrived.
+- Phase B (`v3_mse_fl_train`): the resource plan is accepted (one pod, two L40S, one GPU and one training process per
+  model, 300 GB container disk, released together, independent after the release); this round funds only its $0
+  engineering fixes (P1-B1 barrier, P1-B2 relay accounting, P1-B3 final closeout path, P1-B4 pair -> one-arm resume,
+  P1-B5 dynamic attempt budget), tests, rehearsals, the two training plans and a new quote. Formal training waits for
+  the next review. No extra storage is bought, no paid resource added, no GPU canary.
