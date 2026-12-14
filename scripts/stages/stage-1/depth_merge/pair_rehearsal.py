@@ -316,7 +316,7 @@ def relay_need(plans: dict) -> dict:
     return S.pair_relay_need(needs, 0)
 
 
-def run_pair(name: str, modes: dict, work: Path, *, barrier_s: float = 1.5, resume: dict | None = None,
+def run_pair(name: str, modes: dict, work: Path, *, barrier_s: float = 6.0, resume: dict | None = None,
              out: str = "out", pod: str = "pod", attempt: str | None = None) -> dict:
     from stages.depth_merge import pair_driver as PD
     relay = DirRelay(work / "relay")
@@ -339,7 +339,7 @@ def run_pair(name: str, modes: dict, work: Path, *, barrier_s: float = 1.5, resu
                            relay_capacity_bytes=int(need["peak_bytes"]))
     sampler = Sampler(relay)
     sampler.start()
-    doc = PD.run(a, popen=popen_for(modes, work / "relay", work / pod, late_s=barrier_s + 1.0))
+    doc = PD.run(a, popen=popen_for(modes, work / "relay", work / pod, late_s=barrier_s + 4.0))
     sampler.stop.set()
     sampler.join(2)
     led = json.loads((work / f"parallel_{out}" / f"relay_ledger_{attempt}.json").read_text())
