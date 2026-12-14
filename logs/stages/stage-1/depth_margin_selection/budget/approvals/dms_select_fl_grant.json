@@ -15,7 +15,21 @@
   "dms_select_fl": {
    "driver_minutes": 98.9,
    "expected_usd": 1.37,
-   "per_session_hard_cap_usd": 2.9601
+   "per_session_hard_cap_usd": 2.9601,
+   "closed": {
+    "status": "CLOSED",
+    "utc": "2026-12-14T17:43:14Z",
+    "utc_basis": "date -u at the moment this block was written (logs/experiences/stage-1/records/a-record-s-time-is-read-not-typed.md)",
+    "by": "the maintainer's 2026-12-15 decision (dms_select_fl $2.9601 per session / $2.9601 every attempt / $1.00; Phase A: U-FL-16 and R-FL): its scope reached its terminal state; recorded by the agent",
+    "record": "dms_select_fl_20261214_163419 COMPLETE in one attempt ($1.09/h, 63.17 min): U-FL-16 and R-FL built, checked (tensors both ways, reload, bitwise forward), put on the relay, verified by a fresh download and handed off; R's rounds 1-13 imported and the fork round re-scored bit for bit; closeout COMPLETE (session_completion.json), the teardown gate passed and the provider confirms the pod gone",
+    "spent_usd": 1.1693,
+    "by_run_usd": {
+     "dms_select_fl_20261214_163419": 1.1693
+    },
+    "remainder_usd": 0.0,
+    "remainder": "void: the $1.7908 the $2.9601 ceiling left and the $1.00 reserve fund nothing, in this kind or any other",
+    "enforced_by": "shared.study_engineering.require_kind_open: issue and launch refuse the kind before any artifact, bundle or provider read"
+   }
   }
  },
  "gpus": {

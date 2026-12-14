@@ -1,6 +1,6 @@
 """V3-MSE-R-FL and V3-MSE-U-FL's preparation (`v3_mse_fl`; maintainer brief 2026-12-14): the mappings from the kept
 layers (never block 14 or nine calls assumed), the design derived from V3-MSE-R's with only the declared keys changed,
-the recurrent init record over a selection init (nothing written), R-FL PENDING until its search."""
+the recurrent init record over a selection init (nothing written), R-FL derived from its checked selection record."""
 from __future__ import annotations
 
 import copy
@@ -32,14 +32,18 @@ def test_the_longest_block_is_derived_never_assumed():
     assert FL.longest(r["spans"])["blocks"] == [14] and FL.longest(r["spans"])["calls"] == 9
 
 
-def test_r_fl_is_pending_until_its_search_and_nothing_downstream_is_guessed():
-    assert FL.selection_record(RFL) is None and FL.schedule(RFL) is None and FL.config_text(RFL) is None
-    with pytest.raises(FL.FLError, match="PENDING"):
-        FL.init_record(RFL)
-    from stages.depth_recurrence import schedule as SCH
-    with pytest.raises(SCH.ScheduleError, match="no mapping yet"):
-        SCH.spans_of("RFL")
-    assert FL.design_doc()["schedules"]["RFL"]["status"].startswith("PENDING")
+def test_r_fl_s_mapping_is_derived_from_its_complete_checked_selection_record():
+    """After Phase A (dms_select_fl_20261214_163419): R-FL's kept layers are its adopted selection record's (COMPLETE,
+    with a passed check bound to it), never typed; its mapping, endpoints and longest run derive from them."""
+    rec = FL.selection_record(RFL)
+    assert rec is not None and rec["status"] == "COMPLETE" and rec["checks"]["ok"] is True
+    s = FL.schedule(RFL)
+    assert s["kept_layers"] == [int(k) for k in rec["checkpoint"]["kept"]]
+    assert s["kept_layers"][0] == 0 and s["kept_layers"][-1] == 35 and len(s["kept_layers"]) == 16
+    assert s["endpoints"]["last_block_teacher_layer"] == 35 and s["endpoints"]["last_block_calls"] == 1
+    assert sum(s["executions_per_block"]) == 36 and s["longest"] == FL.longest(s["spans"])
+    assert FL.config_problems(RFL) == [] and FL.init_record_problems(FL.init_record(RFL), RFL) == []
+    assert not FL.design_doc()["schedules"]["RFL"].get("status", "").startswith("PENDING")
 
 
 def test_the_committed_design_config_and_diff_are_the_derivations():

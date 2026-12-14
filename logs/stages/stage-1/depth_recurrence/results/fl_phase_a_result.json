@@ -1,0 +1,1789 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.fl_phase_a_result/v1",
+ "run": "dms_select_fl_20261214_163419",
+ "computed_utc": "2026-12-14T17:42:06Z",
+ "search": {
+  "rounds": [
+   {
+    "round": 1,
+    "candidates": 34,
+    "deleted_teacher_layer": 1,
+    "deleted_teacher_layer_1based": 2,
+    "score": -0.0038809444628490897,
+    "J_before": 0.11736454436384433,
+    "J_after": 0.12124548882669342,
+    "second": {
+     "teacher_layer": 7,
+     "score": -0.0028278969133348347
+    },
+    "gap_to_second": 0.001053047549514255,
+    "source": "R's journal, imported (identical choice)",
+    "seconds": 1472.7
+   },
+   {
+    "round": 2,
+    "candidates": 33,
+    "deleted_teacher_layer": 4,
+    "deleted_teacher_layer_1based": 5,
+    "score": -0.004369207128275765,
+    "J_before": 0.12124548882669342,
+    "J_after": 0.12561469595496919,
+    "second": {
+     "teacher_layer": 8,
+     "score": 0.0020090640466155635
+    },
+    "gap_to_second": 0.0063782711748913284,
+    "source": "R's journal, imported (identical choice)",
+    "seconds": 1404.1
+   },
+   {
+    "round": 3,
+    "candidates": 32,
+    "deleted_teacher_layer": 31,
+    "deleted_teacher_layer_1based": 32,
+    "score": 0.005239393558321259,
+    "J_before": 0.12561469595496919,
+    "J_after": 0.12037530239664793,
+    "second": {
+     "teacher_layer": 25,
+     "score": 0.005535945978651924
+    },
+    "gap_to_second": 0.00029655242033066465,
+    "source": "R's journal, imported (identical choice)",
+    "seconds": 1333.2
+   },
+   {
+    "round": 4,
+    "candidates": 31,
+    "deleted_teacher_layer": 26,
+    "deleted_teacher_layer_1based": 27,
+    "score": 0.003575000293952274,
+    "J_before": 0.12037530239664793,
+    "J_after": 0.11680030210269565,
+    "second": {
+     "teacher_layer": 25,
+     "score": 0.007492674243454567
+    },
+    "gap_to_second": 0.003917673949502293,
+    "source": "R's journal, imported (identical choice)",
+    "seconds": 1262.5
+   },
+   {
+    "round": 5,
+    "candidates": 30,
+    "deleted_teacher_layer": 8,
+    "deleted_teacher_layer_1based": 9,
+    "score": 0.010046114734570968,
+    "J_before": 0.11680030210269565,
+    "J_after": 0.10675418736812468,
+    "second": {
+     "teacher_layer": 28,
+     "score": 0.010083018256413667
+    },
+    "gap_to_second": 3.690352184269885e-05,
+    "source": "R's journal, imported (identical choice)",
+    "seconds": 1195.2
+   },
+   {
+    "round": 6,
+    "candidates": 29,
+    "deleted_teacher_layer": 30,
+    "deleted_teacher_layer_1based": 31,
+    "score": 0.005618170352365143,
+    "J_before": 0.10675418736812468,
+    "J_after": 0.10113601701575954,
+    "second": {
+     "teacher_layer": 28,
+     "score": 0.006418784979910455
+    },
+    "gap_to_second": 0.0008006146275453124,
+    "source": "R's journal, imported (identical choice)",
+    "seconds": 1129.2
+   },
+   {
+    "round": 7,
+    "candidates": 28,
+    "deleted_teacher_layer": 28,
+    "deleted_teacher_layer_1based": 29,
+    "score": 0.007213242034529721,
+    "J_before": 0.10113601701575954,
+    "J_after": 0.09392277498122982,
+    "second": {
+     "teacher_layer": 21,
+     "score": 0.0074530762779716625
+    },
+    "gap_to_second": 0.00023983424344194149,
+    "source": "R's journal, imported (identical choice)",
+    "seconds": 1066.3
+   },
+   {
+    "round": 8,
+    "candidates": 27,
+    "deleted_teacher_layer": 21,
+    "deleted_teacher_layer_1based": 22,
+    "score": 0.007648600045848011,
+    "J_before": 0.09392277498122982,
+    "J_after": 0.08627417493538181,
+    "second": {
+     "teacher_layer": 27,
+     "score": 0.009533104152249519
+    },
+    "gap_to_second": 0.0018845041064015078,
+    "source": "R's journal, imported (identical choice)",
+    "seconds": 1005.2
+   },
+   {
+    "round": 9,
+    "candidates": 26,
+    "deleted_teacher_layer": 18,
+    "deleted_teacher_layer_1based": 19,
+    "score": 0.00817423594194297,
+    "J_before": 0.08627417493538181,
+    "J_after": 0.07809993899343884,
+    "second": {
+     "teacher_layer": 27,
+     "score": 0.008272330195231936
+    },
+    "gap_to_second": 9.809425328896615e-05,
+    "source": "R's journal, imported (identical choice)",
+    "seconds": 943.5
+   },
+   {
+    "round": 10,
+    "candidates": 25,
+    "deleted_teacher_layer": 27,
+    "deleted_teacher_layer_1based": 28,
+    "score": 0.00954995667596982,
+    "J_before": 0.07809993899343884,
+    "J_after": 0.06854998231746902,
+    "second": {
+     "teacher_layer": 33,
+     "score": 0.01259520010165123
+    },
+    "gap_to_second": 0.00304524342568141,
+    "source": "R's journal, imported (identical choice)",
+    "seconds": 882.6
+   },
+   {
+    "round": 11,
+    "candidates": 24,
+    "deleted_teacher_layer": 32,
+    "deleted_teacher_layer_1based": 33,
+    "score": 0.008811035249496169,
+    "J_before": 0.06854998231746902,
+    "J_after": 0.05973894706797285,
+    "second": {
+     "teacher_layer": 20,
+     "score": 0.011692521472639099
+    },
+    "gap_to_second": 0.0028814862231429303,
+    "source": "R's journal, imported (identical choice)",
+    "seconds": 825.6
+   },
+   {
+    "round": 12,
+    "candidates": 23,
+    "deleted_teacher_layer": 12,
+    "deleted_teacher_layer_1based": 13,
+    "score": 0.004660547735008402,
+    "J_before": 0.05973894706797285,
+    "J_after": 0.05507839933296445,
+    "second": {
+     "teacher_layer": 17,
+     "score": 0.005129596405838419
+    },
+    "gap_to_second": 0.0004690486708300162,
+    "source": "R's journal, imported (identical choice)",
+    "seconds": 770.0
+   },
+   {
+    "round": 13,
+    "candidates": 22,
+    "deleted_teacher_layer": 11,
+    "deleted_teacher_layer_1based": 12,
+    "score": 0.007958317386919107,
+    "J_before": 0.05507839933296445,
+    "J_after": 0.04712008194604534,
+    "second": {
+     "teacher_layer": 23,
+     "score": 0.010227907046422936
+    },
+    "gap_to_second": 0.002269589659503829,
+    "source": "R's journal, imported (the fork: R deleted T36, protected here)",
+    "seconds": 717.0
+   },
+   {
+    "round": 14,
+    "candidates": 21,
+    "deleted_teacher_layer": 23,
+    "deleted_teacher_layer_1based": 24,
+    "score": -0.0001505784787583231,
+    "J_before": 0.04712008194604534,
+    "J_after": 0.047270660424803664,
+    "second": {
+     "teacher_layer": 25,
+     "score": 5.0559433091700023e-05
+    },
+    "gap_to_second": 0.0002011379118500231,
+    "source": "searched on the pod",
+    "seconds": 567.1
+   },
+   {
+    "round": 15,
+    "candidates": 20,
+    "deleted_teacher_layer": 20,
+    "deleted_teacher_layer_1based": 21,
+    "score": 0.012272898342339737,
+    "J_before": 0.047270660424803664,
+    "J_after": 0.034997762082463926,
+    "second": {
+     "teacher_layer": 14,
+     "score": 0.015713764029065207
+    },
+    "gap_to_second": 0.0034408656867254694,
+    "source": "searched on the pod",
+    "seconds": 522.4
+   },
+   {
+    "round": 16,
+    "candidates": 19,
+    "deleted_teacher_layer": 9,
+    "deleted_teacher_layer_1based": 10,
+    "score": 0.0009904908616587202,
+    "J_before": 0.034997762082463926,
+    "J_after": 0.034007271220805206,
+    "second": {
+     "teacher_layer": 19,
+     "score": 0.005685547474132472
+    },
+    "gap_to_second": 0.004695056612473752,
+    "source": "searched on the pod",
+    "seconds": 479.3
+   },
+   {
+    "round": 17,
+    "candidates": 18,
+    "deleted_teacher_layer": 29,
+    "deleted_teacher_layer_1based": 30,
+    "score": 0.009856062828210482,
+    "J_before": 0.034007271220805206,
+    "J_after": 0.024151208392594724,
+    "second": {
+     "teacher_layer": 22,
+     "score": 0.0104190386965732
+    },
+    "gap_to_second": 0.0005629758683627188,
+    "source": "searched on the pod",
+    "seconds": 436.9
+   },
+   {
+    "round": 18,
+    "candidates": 17,
+    "deleted_teacher_layer": 24,
+    "deleted_teacher_layer_1based": 25,
+    "score": 0.004263959556706477,
+    "J_before": 0.024151208392594724,
+    "J_after": 0.019887248835888247,
+    "second": {
+     "teacher_layer": 3,
+     "score": 0.006343741552317171
+    },
+    "gap_to_second": 0.002079781995610694,
+    "source": "searched on the pod",
+    "seconds": 397.4
+   },
+   {
+    "round": 19,
+    "candidates": 16,
+    "deleted_teacher_layer": 7,
+    "deleted_teacher_layer_1based": 8,
+    "score": 0.005412054762111875,
+    "J_before": 0.019887248835888247,
+    "J_after": 0.014475194073776372,
+    "second": {
+     "teacher_layer": 6,
+     "score": 0.007147793284347351
+    },
+    "gap_to_second": 0.001735738522235476,
+    "source": "searched on the pod",
+    "seconds": 359.7
+   },
+   {
+    "round": 20,
+    "candidates": 15,
+    "deleted_teacher_layer": 22,
+    "deleted_teacher_layer_1based": 23,
+    "score": -0.02497588059792301,
+    "J_before": 0.014475194073776372,
+    "J_after": 0.03945107467169938,
+    "second": {
+     "teacher_layer": 14,
+     "score": -0.014946729467484788
+    },
+    "gap_to_second": 0.010029151130438221,
+    "source": "searched on the pod",
+    "seconds": 323.9
+   }
+  ],
+  "removal_order": [
+   1,
+   4,
+   31,
+   26,
+   8,
+   30,
+   28,
+   21,
+   18,
+   27,
+   32,
+   12,
+   11,
+   23,
+   20,
+   9,
+   29,
+   24,
+   7,
+   22
+  ],
+  "rounds_imported": 13,
+  "rounds_searched": 7,
+  "evaluations": {
+   "imported": 364,
+   "searched": 126
+  },
+  "fork_anchor": {
+   "round": 12,
+   "recorded": 0.007958317386919107,
+   "rescored": 0.007958317386919107,
+   "abs_diff": 0.0,
+   "gate": true
+  },
+  "protect": [
+   0,
+   35
+  ],
+  "kept": [
+   0,
+   2,
+   3,
+   5,
+   6,
+   10,
+   13,
+   14,
+   15,
+   16,
+   17,
+   19,
+   25,
+   33,
+   34,
+   35
+  ],
+  "kept_1based": [
+   1,
+   3,
+   4,
+   6,
+   7,
+   11,
+   14,
+   15,
+   16,
+   17,
+   18,
+   20,
+   26,
+   34,
+   35,
+   36
+  ],
+  "J_final": 0.03945107467169938,
+  "versus_R": {
+   "R_kept": [
+    0,
+    2,
+    3,
+    5,
+    6,
+    7,
+    9,
+    10,
+    11,
+    14,
+    15,
+    17,
+    19,
+    22,
+    24,
+    33
+   ],
+   "both": [
+    0,
+    2,
+    3,
+    5,
+    6,
+    10,
+    14,
+    15,
+    17,
+    19,
+    33
+   ],
+   "only_R_FL": [
+    13,
+    16,
+    25,
+    34,
+    35
+   ],
+   "only_R": [
+    7,
+    9,
+    11,
+    22,
+    24
+   ],
+   "R_J_final": 0.09427410996121227
+  },
+  "identity_sha256": "c519a289decdd2706cb82b41ea599a2138d40c13f204eddbe88f26080283931c",
+  "journal_sha256": "eba3051ec50d4dc5f7bd4a1952e81eed1eb97150dd481f200d08d5253a104dc3",
+  "search_seconds": {
+   "journal_seeded_to_last_round": 3167,
+   "per_searched_round": [
+    567.1,
+    522.4,
+    479.3,
+    436.9,
+    397.4,
+    359.7,
+    323.9
+   ]
+  }
+ },
+ "structure": {
+  "models": {
+   "V3-MSE-R": {
+    "kept_teacher_layers": [
+     0,
+     2,
+     3,
+     5,
+     6,
+     7,
+     9,
+     10,
+     11,
+     14,
+     15,
+     17,
+     19,
+     22,
+     24,
+     33
+    ],
+    "kept_teacher_layers_1based": [
+     1,
+     3,
+     4,
+     6,
+     7,
+     8,
+     10,
+     11,
+     12,
+     15,
+     16,
+     18,
+     20,
+     23,
+     25,
+     34
+    ],
+    "blocks": [
+     {
+      "block": 0,
+      "teacher_layer": 0,
+      "executions": 2,
+      "supervised_teacher_layers": [
+       0,
+       1
+      ]
+     },
+     {
+      "block": 1,
+      "teacher_layer": 2,
+      "executions": 1,
+      "supervised_teacher_layers": [
+       2,
+       2
+      ]
+     },
+     {
+      "block": 2,
+      "teacher_layer": 3,
+      "executions": 2,
+      "supervised_teacher_layers": [
+       3,
+       4
+      ]
+     },
+     {
+      "block": 3,
+      "teacher_layer": 5,
+      "executions": 1,
+      "supervised_teacher_layers": [
+       5,
+       5
+      ]
+     },
+     {
+      "block": 4,
+      "teacher_layer": 6,
+      "executions": 1,
+      "supervised_teacher_layers": [
+       6,
+       6
+      ]
+     },
+     {
+      "block": 5,
+      "teacher_layer": 7,
+      "executions": 2,
+      "supervised_teacher_layers": [
+       7,
+       8
+      ]
+     },
+     {
+      "block": 6,
+      "teacher_layer": 9,
+      "executions": 1,
+      "supervised_teacher_layers": [
+       9,
+       9
+      ]
+     },
+     {
+      "block": 7,
+      "teacher_layer": 10,
+      "executions": 1,
+      "supervised_teacher_layers": [
+       10,
+       10
+      ]
+     },
+     {
+      "block": 8,
+      "teacher_layer": 11,
+      "executions": 3,
+      "supervised_teacher_layers": [
+       11,
+       13
+      ]
+     },
+     {
+      "block": 9,
+      "teacher_layer": 14,
+      "executions": 1,
+      "supervised_teacher_layers": [
+       14,
+       14
+      ]
+     },
+     {
+      "block": 10,
+      "teacher_layer": 15,
+      "executions": 2,
+      "supervised_teacher_layers": [
+       15,
+       16
+      ]
+     },
+     {
+      "block": 11,
+      "teacher_layer": 17,
+      "executions": 2,
+      "supervised_teacher_layers": [
+       17,
+       18
+      ]
+     },
+     {
+      "block": 12,
+      "teacher_layer": 19,
+      "executions": 3,
+      "supervised_teacher_layers": [
+       19,
+       21
+      ]
+     },
+     {
+      "block": 13,
+      "teacher_layer": 22,
+      "executions": 2,
+      "supervised_teacher_layers": [
+       22,
+       23
+      ]
+     },
+     {
+      "block": 14,
+      "teacher_layer": 24,
+      "executions": 9,
+      "supervised_teacher_layers": [
+       24,
+       32
+      ]
+     },
+     {
+      "block": 15,
+      "teacher_layer": 33,
+      "executions": 3,
+      "supervised_teacher_layers": [
+       33,
+       35
+      ]
+     }
+    ],
+    "layer_to_block": [
+     0,
+     0,
+     1,
+     2,
+     2,
+     3,
+     4,
+     5,
+     5,
+     6,
+     7,
+     8,
+     8,
+     8,
+     9,
+     10,
+     10,
+     11,
+     11,
+     12,
+     12,
+     12,
+     13,
+     13,
+     14,
+     14,
+     14,
+     14,
+     14,
+     14,
+     14,
+     14,
+     14,
+     15,
+     15,
+     15
+    ],
+    "teacher_layer_executed_at": [
+     0,
+     0,
+     2,
+     3,
+     3,
+     5,
+     6,
+     7,
+     7,
+     9,
+     10,
+     11,
+     11,
+     11,
+     14,
+     15,
+     15,
+     17,
+     17,
+     19,
+     19,
+     19,
+     22,
+     22,
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     24,
+     33,
+     33,
+     33
+    ],
+    "executions_per_block": [
+     2,
+     1,
+     2,
+     1,
+     1,
+     2,
+     1,
+     1,
+     3,
+     1,
+     2,
+     2,
+     3,
+     2,
+     9,
+     3
+    ],
+    "longest": {
+     "calls": 9,
+     "blocks": [
+      14
+     ],
+     "teacher_layers": [
+      24
+     ],
+     "logical_layers": {
+      "14": [
+       24,
+       25,
+       26,
+       27,
+       28,
+       29,
+       30,
+       31,
+       32
+      ]
+     }
+    },
+    "endpoints": {
+     "first": {
+      "block": 0,
+      "teacher_layer": 0,
+      "executions": 2
+     },
+     "last": {
+      "block": 15,
+      "teacher_layer": 33,
+      "executions": 3,
+      "teacher_last_kept": false
+     }
+    },
+    "physical_blocks": 16,
+    "logical_layers": 36,
+    "kv_cache_bytes_per_token_bf16": 147456
+   },
+   "V3-MSE-R-FL": {
+    "kept_teacher_layers": [
+     0,
+     2,
+     3,
+     5,
+     6,
+     10,
+     13,
+     14,
+     15,
+     16,
+     17,
+     19,
+     25,
+     33,
+     34,
+     35
+    ],
+    "kept_teacher_layers_1based": [
+     1,
+     3,
+     4,
+     6,
+     7,
+     11,
+     14,
+     15,
+     16,
+     17,
+     18,
+     20,
+     26,
+     34,
+     35,
+     36
+    ],
+    "blocks": [
+     {
+      "block": 0,
+      "teacher_layer": 0,
+      "executions": 2,
+      "supervised_teacher_layers": [
+       0,
+       1
+      ]
+     },
+     {
+      "block": 1,
+      "teacher_layer": 2,
+      "executions": 1,
+      "supervised_teacher_layers": [
+       2,
+       2
+      ]
+     },
+     {
+      "block": 2,
+      "teacher_layer": 3,
+      "executions": 2,
+      "supervised_teacher_layers": [
+       3,
+       4
+      ]
+     },
+     {
+      "block": 3,
+      "teacher_layer": 5,
+      "executions": 1,
+      "supervised_teacher_layers": [
+       5,
+       5
+      ]
+     },
+     {
+      "block": 4,
+      "teacher_layer": 6,
+      "executions": 4,
+      "supervised_teacher_layers": [
+       6,
+       9
+      ]
+     },
+     {
+      "block": 5,
+      "teacher_layer": 10,
+      "executions": 3,
+      "supervised_teacher_layers": [
+       10,
+       12
+      ]
+     },
+     {
+      "block": 6,
+      "teacher_layer": 13,
+      "executions": 1,
+      "supervised_teacher_layers": [
+       13,
+       13
+      ]
+     },
+     {
+      "block": 7,
+      "teacher_layer": 14,
+      "executions": 1,
+      "supervised_teacher_layers": [
+       14,
+       14
+      ]
+     },
+     {
+      "block": 8,
+      "teacher_layer": 15,
+      "executions": 1,
+      "supervised_teacher_layers": [
+       15,
+       15
+      ]
+     },
+     {
+      "block": 9,
+      "teacher_layer": 16,
+      "executions": 1,
+      "supervised_teacher_layers": [
+       16,
+       16
+      ]
+     },
+     {
+      "block": 10,
+      "teacher_layer": 17,
+      "executions": 2,
+      "supervised_teacher_layers": [
+       17,
+       18
+      ]
+     },
+     {
+      "block": 11,
+      "teacher_layer": 19,
+      "executions": 6,
+      "supervised_teacher_layers": [
+       19,
+       24
+      ]
+     },
+     {
+      "block": 12,
+      "teacher_layer": 25,
+      "executions": 8,
+      "supervised_teacher_layers": [
+       25,
+       32
+      ]
+     },
+     {
+      "block": 13,
+      "teacher_layer": 33,
+      "executions": 1,
+      "supervised_teacher_layers": [
+       33,
+       33
+      ]
+     },
+     {
+      "block": 14,
+      "teacher_layer": 34,
+      "executions": 1,
+      "supervised_teacher_layers": [
+       34,
+       34
+      ]
+     },
+     {
+      "block": 15,
+      "teacher_layer": 35,
+      "executions": 1,
+      "supervised_teacher_layers": [
+       35,
+       35
+      ]
+     }
+    ],
+    "layer_to_block": [
+     0,
+     0,
+     1,
+     2,
+     2,
+     3,
+     4,
+     4,
+     4,
+     4,
+     5,
+     5,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     10,
+     11,
+     11,
+     11,
+     11,
+     11,
+     11,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     13,
+     14,
+     15
+    ],
+    "teacher_layer_executed_at": [
+     0,
+     0,
+     2,
+     3,
+     3,
+     5,
+     6,
+     6,
+     6,
+     6,
+     10,
+     10,
+     10,
+     13,
+     14,
+     15,
+     16,
+     17,
+     17,
+     19,
+     19,
+     19,
+     19,
+     19,
+     19,
+     25,
+     25,
+     25,
+     25,
+     25,
+     25,
+     25,
+     25,
+     33,
+     34,
+     35
+    ],
+    "executions_per_block": [
+     2,
+     1,
+     2,
+     1,
+     4,
+     3,
+     1,
+     1,
+     1,
+     1,
+     2,
+     6,
+     8,
+     1,
+     1,
+     1
+    ],
+    "longest": {
+     "calls": 8,
+     "blocks": [
+      12
+     ],
+     "teacher_layers": [
+      25
+     ],
+     "logical_layers": {
+      "12": [
+       25,
+       26,
+       27,
+       28,
+       29,
+       30,
+       31,
+       32
+      ]
+     }
+    },
+    "endpoints": {
+     "first": {
+      "block": 0,
+      "teacher_layer": 0,
+      "executions": 2
+     },
+     "last": {
+      "block": 15,
+      "teacher_layer": 35,
+      "executions": 1,
+      "teacher_last_kept": true
+     }
+    },
+    "physical_blocks": 16,
+    "logical_layers": 36,
+    "kv_cache_bytes_per_token_bf16": 147456
+   },
+   "V3-MSE-U-FL": {
+    "kept_teacher_layers": [
+     0,
+     1,
+     3,
+     6,
+     8,
+     11,
+     13,
+     16,
+     18,
+     20,
+     23,
+     25,
+     28,
+     30,
+     33,
+     35
+    ],
+    "kept_teacher_layers_1based": [
+     1,
+     2,
+     4,
+     7,
+     9,
+     12,
+     14,
+     17,
+     19,
+     21,
+     24,
+     26,
+     29,
+     31,
+     34,
+     36
+    ],
+    "blocks": [
+     {
+      "block": 0,
+      "teacher_layer": 0,
+      "executions": 1,
+      "supervised_teacher_layers": [
+       0,
+       0
+      ]
+     },
+     {
+      "block": 1,
+      "teacher_layer": 1,
+      "executions": 2,
+      "supervised_teacher_layers": [
+       1,
+       2
+      ]
+     },
+     {
+      "block": 2,
+      "teacher_layer": 3,
+      "executions": 3,
+      "supervised_teacher_layers": [
+       3,
+       5
+      ]
+     },
+     {
+      "block": 3,
+      "teacher_layer": 6,
+      "executions": 2,
+      "supervised_teacher_layers": [
+       6,
+       7
+      ]
+     },
+     {
+      "block": 4,
+      "teacher_layer": 8,
+      "executions": 3,
+      "supervised_teacher_layers": [
+       8,
+       10
+      ]
+     },
+     {
+      "block": 5,
+      "teacher_layer": 11,
+      "executions": 2,
+      "supervised_teacher_layers": [
+       11,
+       12
+      ]
+     },
+     {
+      "block": 6,
+      "teacher_layer": 13,
+      "executions": 3,
+      "supervised_teacher_layers": [
+       13,
+       15
+      ]
+     },
+     {
+      "block": 7,
+      "teacher_layer": 16,
+      "executions": 2,
+      "supervised_teacher_layers": [
+       16,
+       17
+      ]
+     },
+     {
+      "block": 8,
+      "teacher_layer": 18,
+      "executions": 2,
+      "supervised_teacher_layers": [
+       18,
+       19
+      ]
+     },
+     {
+      "block": 9,
+      "teacher_layer": 20,
+      "executions": 3,
+      "supervised_teacher_layers": [
+       20,
+       22
+      ]
+     },
+     {
+      "block": 10,
+      "teacher_layer": 23,
+      "executions": 2,
+      "supervised_teacher_layers": [
+       23,
+       24
+      ]
+     },
+     {
+      "block": 11,
+      "teacher_layer": 25,
+      "executions": 3,
+      "supervised_teacher_layers": [
+       25,
+       27
+      ]
+     },
+     {
+      "block": 12,
+      "teacher_layer": 28,
+      "executions": 2,
+      "supervised_teacher_layers": [
+       28,
+       29
+      ]
+     },
+     {
+      "block": 13,
+      "teacher_layer": 30,
+      "executions": 3,
+      "supervised_teacher_layers": [
+       30,
+       32
+      ]
+     },
+     {
+      "block": 14,
+      "teacher_layer": 33,
+      "executions": 2,
+      "supervised_teacher_layers": [
+       33,
+       34
+      ]
+     },
+     {
+      "block": 15,
+      "teacher_layer": 35,
+      "executions": 1,
+      "supervised_teacher_layers": [
+       35,
+       35
+      ]
+     }
+    ],
+    "layer_to_block": [
+     0,
+     1,
+     1,
+     2,
+     2,
+     2,
+     3,
+     3,
+     4,
+     4,
+     4,
+     5,
+     5,
+     6,
+     6,
+     6,
+     7,
+     7,
+     8,
+     8,
+     9,
+     9,
+     9,
+     10,
+     10,
+     11,
+     11,
+     11,
+     12,
+     12,
+     13,
+     13,
+     13,
+     14,
+     14,
+     15
+    ],
+    "teacher_layer_executed_at": [
+     0,
+     1,
+     1,
+     3,
+     3,
+     3,
+     6,
+     6,
+     8,
+     8,
+     8,
+     11,
+     11,
+     13,
+     13,
+     13,
+     16,
+     16,
+     18,
+     18,
+     20,
+     20,
+     20,
+     23,
+     23,
+     25,
+     25,
+     25,
+     28,
+     28,
+     30,
+     30,
+     30,
+     33,
+     33,
+     35
+    ],
+    "executions_per_block": [
+     1,
+     2,
+     3,
+     2,
+     3,
+     2,
+     3,
+     2,
+     2,
+     3,
+     2,
+     3,
+     2,
+     3,
+     2,
+     1
+    ],
+    "longest": {
+     "calls": 3,
+     "blocks": [
+      2,
+      4,
+      6,
+      9,
+      11,
+      13
+     ],
+     "teacher_layers": [
+      3,
+      8,
+      13,
+      20,
+      25,
+      30
+     ],
+     "logical_layers": {
+      "2": [
+       3,
+       4,
+       5
+      ],
+      "4": [
+       8,
+       9,
+       10
+      ],
+      "6": [
+       13,
+       14,
+       15
+      ],
+      "9": [
+       20,
+       21,
+       22
+      ],
+      "11": [
+       25,
+       26,
+       27
+      ],
+      "13": [
+       30,
+       31,
+       32
+      ]
+     }
+    },
+    "endpoints": {
+     "first": {
+      "block": 0,
+      "teacher_layer": 0,
+      "executions": 1
+     },
+     "last": {
+      "block": 15,
+      "teacher_layer": 35,
+      "executions": 1,
+      "teacher_last_kept": true
+     }
+    },
+    "physical_blocks": 16,
+    "logical_layers": 36,
+    "kv_cache_bytes_per_token_bf16": 147456
+   }
+  },
+  "differences": {
+   "V3-MSE-R vs V3-MSE-R-FL": {
+    "logical_layers_differing": 20,
+    "kept_shared": 11,
+    "executions_differing_blocks": 8
+   },
+   "V3-MSE-R vs V3-MSE-U-FL": {
+    "logical_layers_differing": 28,
+    "kept_shared": 5,
+    "executions_differing_blocks": 14
+   },
+   "V3-MSE-R-FL vs V3-MSE-U-FL": {
+    "logical_layers_differing": 24,
+    "kept_shared": 8,
+    "executions_differing_blocks": 14
+   }
+  },
+  "kv_rule": "one K and one V per logical layer (each its own cache): 36 x 2 x 8 KV heads x 128 x 2 bytes; R's 16-layer student: 16 x the same",
+  "compute_rule": "36 block executions per token for every model (the teacher's depth); the physical parameters are the 16 blocks', the same count for all three"
+ },
+ "inits": {
+  "depth_uniform_fl": {
+   "weights_sha256": "22dffb40546cfe5f1ac834685dcfbb7ce623922006df634e704d965528011667",
+   "config_sha256": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db",
+   "artifact_digest": "0e56ba04a21d7a502f9aef3dbfd79ab7680ad1868fac52f2c9d86adc424bcdd9",
+   "selection_identity_sha256": "db5c6ba04643657a00362fe0d31fa266309d98c9632785e7b1b1876aed061a70",
+   "kept": [
+    0,
+    1,
+    3,
+    6,
+    8,
+    11,
+    13,
+    16,
+    18,
+    20,
+    23,
+    25,
+    28,
+    30,
+    33,
+    35
+   ],
+   "status": "COMPLETE",
+   "parameters": {
+    "counted_in_file": 2003851776,
+    "expected_from_teacher": 2003851776,
+    "config_formula": 2003851776,
+    "agree": true
+   },
+   "tensors": {
+    "tensors_expected": 178,
+    "tensors_in_file": 178,
+    "equal": 178,
+    "missing": [],
+    "unexpected": [],
+    "dtype_mismatch": [],
+    "shape_mismatch": [],
+    "content_mismatch": [],
+    "mapping_ok": true,
+    "mapping_found_by_content": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      3
+     ],
+     [
+      6
+     ],
+     [
+      8
+     ],
+     [
+      11
+     ],
+     [
+      13
+     ],
+     [
+      16
+     ],
+     [
+      18
+     ],
+     [
+      20
+     ],
+     [
+      23
+     ],
+     [
+      25
+     ],
+     [
+      28
+     ],
+     [
+      30
+     ],
+     [
+      33
+     ],
+     [
+      35
+     ]
+    ],
+    "head_ok": true,
+    "depth_ok": true,
+    "config_is_reference": true
+   },
+   "endpoints": {
+    "required": true,
+    "teacher_first": 0,
+    "teacher_last": 35,
+    "first": {
+     "block": 0,
+     "teacher_block": 0,
+     "found": [
+      0
+     ],
+     "verbatim": true,
+     "is_teacher_first": true
+    },
+    "last": {
+     "block": 15,
+     "teacher_block": 35,
+     "found": [
+      35
+     ],
+     "verbatim": true,
+     "is_teacher_last": true
+    }
+   },
+   "reload": {
+    "ok": true,
+    "loading_info": {
+     "missing_keys": [],
+     "unexpected_keys": [],
+     "mismatched_keys": [],
+     "error_msgs": []
+    },
+    "parameters_loaded": 2003851776,
+    "not_teacher_bytes": [],
+    "head_not_tied": []
+   },
+   "forward": {
+    "rule": "bitwise_v1",
+    "tokens": 8192,
+    "ids_sha256": "12fb64fb811aa3b6b069873ca1dc4b0abdfdfa9cd046dcffb6862315ed938909",
+    "logits_dtype": "bfloat16",
+    "finite_init": true,
+    "finite_teacher": true,
+    "bitwise_equal": true,
+    "max_abs_diff": 0.0,
+    "positions_differing": 0,
+    "top1_agreement": 1.0,
+    "ok": true
+   },
+   "check_binding_sha256": "0adc9857467a4575cbb55cbae17366309df4060ae268c5dee0aeb6b79eeb1535",
+   "relay": {
+    "prefix": "durable/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50",
+    "files_sha256": {
+     "init/model.safetensors": "22dffb40546cfe5f1ac834685dcfbb7ce623922006df634e704d965528011667",
+     "init/config.json": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db"
+    },
+    "bytes": {
+     "init/model.safetensors": 4007722928,
+     "init/config.json": 1148
+    },
+    "verified_by_fresh_download": true,
+    "verify_seconds": 16.5,
+    "handoff_verified": true
+   },
+   "bytes_gib": 3.732,
+   "execution_digest": "3353d2f4d1edff2522b71f65b5f61161ce47b0d40c799bbb5c4bcf6d19fb30f0"
+  },
+  "depth_margin_real_fl": {
+   "weights_sha256": "e5f9947a851653e4d526493318ec15fd6f59f8d3b5b84b4f5f2416dce5a594d0",
+   "config_sha256": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db",
+   "artifact_digest": "f3775e4a4c4d8e183446de97892e3da36951472227079befd17dfcfc2df2968a",
+   "selection_identity_sha256": "c519a289decdd2706cb82b41ea599a2138d40c13f204eddbe88f26080283931c",
+   "kept": [
+    0,
+    2,
+    3,
+    5,
+    6,
+    10,
+    13,
+    14,
+    15,
+    16,
+    17,
+    19,
+    25,
+    33,
+    34,
+    35
+   ],
+   "status": "COMPLETE",
+   "parameters": {
+    "counted_in_file": 2003851776,
+    "expected_from_teacher": 2003851776,
+    "config_formula": 2003851776,
+    "agree": true
+   },
+   "tensors": {
+    "tensors_expected": 178,
+    "tensors_in_file": 178,
+    "equal": 178,
+    "missing": [],
+    "unexpected": [],
+    "dtype_mismatch": [],
+    "shape_mismatch": [],
+    "content_mismatch": [],
+    "mapping_ok": true,
+    "mapping_found_by_content": [
+     [
+      0
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      5
+     ],
+     [
+      6
+     ],
+     [
+      10
+     ],
+     [
+      13
+     ],
+     [
+      14
+     ],
+     [
+      15
+     ],
+     [
+      16
+     ],
+     [
+      17
+     ],
+     [
+      19
+     ],
+     [
+      25
+     ],
+     [
+      33
+     ],
+     [
+      34
+     ],
+     [
+      35
+     ]
+    ],
+    "head_ok": true,
+    "depth_ok": true,
+    "config_is_reference": true
+   },
+   "endpoints": {
+    "required": true,
+    "teacher_first": 0,
+    "teacher_last": 35,
+    "first": {
+     "block": 0,
+     "teacher_block": 0,
+     "found": [
+      0
+     ],
+     "verbatim": true,
+     "is_teacher_first": true
+    },
+    "last": {
+     "block": 15,
+     "teacher_block": 35,
+     "found": [
+      35
+     ],
+     "verbatim": true,
+     "is_teacher_last": true
+    }
+   },
+   "reload": {
+    "ok": true,
+    "loading_info": {
+     "missing_keys": [],
+     "unexpected_keys": [],
+     "mismatched_keys": [],
+     "error_msgs": []
+    },
+    "parameters_loaded": 2003851776,
+    "not_teacher_bytes": [],
+    "head_not_tied": []
+   },
+   "forward": {
+    "rule": "bitwise_v1",
+    "tokens": 8192,
+    "ids_sha256": "12fb64fb811aa3b6b069873ca1dc4b0abdfdfa9cd046dcffb6862315ed938909",
+    "logits_dtype": "bfloat16",
+    "finite_init": true,
+    "finite_teacher": true,
+    "bitwise_equal": true,
+    "max_abs_diff": 0.0,
+    "positions_differing": 0,
+    "top1_agreement": 1.0,
+    "ok": true
+   },
+   "check_binding_sha256": "73c06c30b3d055e7ff7f9712c9ac64620853e8673cf56fc7fb3774e3e81fe7a6",
+   "relay": {
+    "prefix": "durable/stage1_depth_margin_selection/depth_margin_real_fl/init/f3775e4a4c4d8e18",
+    "files_sha256": {
+     "init/model.safetensors": "e5f9947a851653e4d526493318ec15fd6f59f8d3b5b84b4f5f2416dce5a594d0",
+     "init/config.json": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db"
+    },
+    "bytes": {
+     "init/model.safetensors": 4007722928,
+     "init/config.json": 1148
+    },
+    "verified_by_fresh_download": true,
+    "verify_seconds": 8.0,
+    "handoff_verified": true
+   },
+   "bytes_gib": 3.732,
+   "execution_digest": "a1c0a1487d28efbea057d95df2640f6df3256821a0dc22ffb82448619e69be40"
+  }
+ },
+ "authorizes": "nothing"
+}

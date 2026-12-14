@@ -681,3 +681,20 @@ New decision records of this owner are appended below.
   engineering fixes (P1-B1 barrier, P1-B2 relay accounting, P1-B3 final closeout path, P1-B4 pair -> one-arm resume,
   P1-B5 dynamic attempt budget), tests, rehearsals, the two training plans and a new quote. Formal training waits for
   the next review. No extra storage is bought, no paid resource added, no GPU canary.
+
+## 2026-12-14 (UTC) — After Phase A: both inits COMPLETE; Phase B's $0 fixes done; plans derived; re-quoted (not granted)
+
+- Phase A COMPLETE (`depth_margin_selection` decisions, same date): U-FL-16 and R-FL inits checked, durable, handed off.
+- Derived from the real inits (`v3_mse_fl.py`): `recurrent_config_rfl.json`; the FL training design (R-FL no longer
+  PENDING); `inits/RFL`, `inits/UFL`; `plans/training_plan_depth_loop_{rfl,ufl}_mse.json`, each compared leaf by
+  leaf with V3-MSE-R's plan (585 leaves; 99 and 102 changed, none outside the declared keys;
+  `results/v3_mse_fl_plan_diff_<arm>.json` lists each with both values and its reason). The first real derivation
+  found five descriptive leaves the projected diff had not (execution prose and evidence, the seed decision's text):
+  declared leaf by leaf; the seed value, trainer environment and recipe stay compared.
+- Phase B fixes P1-B1..B5 implemented at $0 (`docs/stages/stage-1/depth_recurrence/V3_MSE_FL_REVIEW_FIXES.md`).
+- Re-quoted live (2026-12-14T17:41Z, `results/fl_quote.json`, `plans/proposal_v3_mse_fl_train.json`): expected
+  $56.48; one cap $71.9681 for the pair session and every attempt together (the barrier's 25-minute allowance now
+  priced as executed), $1.00 reserve; a later attempt of one arm alone at most $35.3253 and never more than the kind's
+  envelope leaves. Fits the $76.14 the $1,415 cap leaves and the $76.19 balance: no cap raise, no top-up. The relay
+  is $0-short by 16.94 GiB (pair need 59.49 GiB, headroom 42.55 GiB). Not granted: formal training waits for the
+  maintainer's next review; no storage bought, no paid resource, no GPU canary.

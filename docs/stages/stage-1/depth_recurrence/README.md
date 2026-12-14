@@ -9,11 +9,15 @@ registered recipe and packing). It is DMR1's second variant (review report:
 pre-training gradient diagnostic on R's init is the only authorized work; section 4 keeps the 2026-11-26 design as it
 was. Stage 6 is not started.
 
-**Status (2026-12-14 UTC): the next round's training preparation is READY_FOR_REVIEW at $0**
-([`V3_MSE_FL.md`](V3_MSE_FL.md)): two endpoint-preserving 16-block inits (R-FL: R's real-margin search with the first
-and last teacher block protected, R's rounds 1-13 imported; U-FL-16: uniform groups between the kept endpoints) and
-V3-MSE-R's recovery from each (V3-MSE-R-FL, V3-MSE-U-FL), trained in parallel on one pod with two L40S. Nothing is
-granted: Phase A (both inits) is fundable now, Phase B needs a cap raise, a top-up and more relay storage.
+**Status (2026-12-14 UTC, after the maintainer's review): Phase A COMPLETE, Phase B READY_FOR_REVIEW**
+([`V3_MSE_FL_PHASE_A.md`](V3_MSE_FL_PHASE_A.md); fixes [`V3_MSE_FL_REVIEW_FIXES.md`](V3_MSE_FL_REVIEW_FIXES.md);
+preparation [`V3_MSE_FL.md`](V3_MSE_FL.md)). Both endpoint-preserving 16-block inits exist, checked tensor by tensor,
+reloaded and forward-checked bit for bit, durable on the relay (`dms_select_fl_20261214_163419`, $1.1693): U-FL-16
+keeps 0,1,3,6,8,11,13,16,18,20,23,25,28,30,33,35; R-FL (R's rounds 1-13 imported, the fork round re-scored bit for
+bit, rounds 14-20 searched) keeps 0,2,3,5,6,10,13,14,15,16,17,19,25,33,34,35. The two training plans are derived and
+compared leaf by leaf with V3-MSE-R's; the pair's barrier, relay accounting, closeout, resume chain and dynamic budget
+are repaired and rehearsed at $0. Phase B (cap $71.9681, expected $56.48) fits the $1,415 cap and the balance; it needs
+about 17 GiB more relay storage (or two single-arm sessions one after the other) and the maintainer's grant.
 
 **Status (2026-12-13 UTC): V3-MSE-R COMPLETE (single seed, exploratory); main results ACCEPTED by the maintainer's
 review; closeout COMPLETE after the second (closeout) review** ([`V3_MSE_R_RESULT.md`](V3_MSE_R_RESULT.md); post-hoc

@@ -31,7 +31,7 @@
   "_owner": "derive_budget.py: the limits bind separately; anchor, floor and rules there.",
   "_package_spent_usd": 179.7156,
   "_project_spend_before_this_package_usd": 267.8998,
-  "authorized_cap_usd": 1350.0,
+  "authorized_cap_usd": 1415.0,
   "engineering_remaining_usd": 3.1804,
   "formal_remaining_usd": 98.8304,
   "full_ceiling_sessions_fundable": 3,
@@ -42,20 +42,20 @@
   "planning_floor_usd": 13.4401,
   "remaining_is_not_permission": true,
   "terms": "configs/experiments/phase_c1/authorization.json:execution_package",
-  "records_cumulative_spend_usd": 1286.2791,
-  "records_remaining_under_cap_usd": 63.7209,
+  "records_cumulative_spend_usd": 1287.4484,
+  "records_remaining_under_cap_usd": 127.5516,
   "provider_snapshot": {
    "file": "logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json",
    "fetched_utc": "2026-12-03T08:01:37+00:00",
-   "committed_usd": 1338.1575,
-   "remaining_under_cap_usd": 11.8425
+   "committed_usd": 1339.3268,
+   "remaining_under_cap_usd": 75.6732
   },
   "latest_live_read": {
-   "utc": "2026-12-13T12:39:07+00:00",
-   "record": "logs/stages/stage-1/depth_recurrence/budget/approvals/dmr1_v3_mse_train_grant.json :: kinds/v3_mse_train/closed/provider_settlement",
-   "committed_usd": 1337.715,
-   "remaining_under_cap_usd": 12.285,
-   "balance_usd": 22.3149
+   "utc": "2026-12-14T16:36:20+00:00",
+   "record": "logs/stages/stage-1/depth_margin_selection/runs/dms_select_fl_20261214_163419/runtime/session.json :: live_position",
+   "committed_usd": 1337.6955,
+   "remaining_under_cap_usd": 77.3045,
+   "balance_usd": 77.3084649485
   },
   "_three_positions": "records_* = anchor + closeouts, below the bill, NOT headroom; provider_snapshot as of its fetch; latest_live_read newest recorded. A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.",
   "_package_fields": "formal_*, engineering_*, package_*, per_session_*, planning_floor, fundable: C1 package 2026-09, historical"
@@ -75,7 +75,7 @@
   "protocol": "12 probes: 6 screening, 6 confirmation. All executed and scored.",
   "why_b_stands": "no valid C2 challenger displaced it"
  },
- "commit": "da8589c30ff77a50dbbf7b333211eab975d6cdff",
+ "commit": "1a179caf81cd5aa967d9b39519ae19e5903c8ee5",
  "cuda_engineering_validation": {
   "_what": "engineering evidence only; none authorizes anything.",
   "authorizes": "nothing",
@@ -118,13 +118,13 @@
  "history": "per-attempt records, failure patterns and costs: each experiment's budget/ (logs/budget.md) and its run dirs.",
  "latest_run": {
   "_derived_by": "scripts/maintenance/consolidation/render_log_navigation.py, from logs/index.json and the run's own closeout",
-  "experiment_id": "depth_recurrence",
+  "experiment_id": "depth_margin_selection",
   "index": "logs/index.json",
-  "outcome": "not recorded; COMPLETE, $26.8905",
-  "root": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_train_20261212_122313",
-  "run_id": "v3_mse_train_20261212_122313",
+  "outcome": "not recorded; COMPLETE, $1.1693",
+  "root": "logs/stages/stage-1/depth_margin_selection/runs/dms_select_fl_20261214_163419",
+  "run_id": "dms_select_fl_20261214_163419",
   "state": "no run manifest; its closeout states: COMPLETE",
-  "recorded_utc": "2026-12-13T12:37:23+00:00",
+  "recorded_utc": "2026-12-14T17:39:35+00:00",
   "_rule": "newest index entry by its own records' latest time (render_log_navigation.RUN_TIME_FIELDS); 69 older state none"
  },
  "latest_verification": {
@@ -139,7 +139,7 @@
   "launch_bound_ready": false,
   "owned_by": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json"
  },
- "next": "Stage 1 depth OPEN, R the baseline. 2026-12-14 round (R-FL/U-FL-16 inits, parallel V3-MSE-R-FL/U-FL) prepared, READY_FOR_REVIEW: V3_MSE_FL.md",
+ "next": "Stage 1 depth OPEN, R the baseline. FL round: Phase A COMPLETE ($1.1693, inits checked and durable); Phase B (parallel V3-MSE-R-FL/U-FL) READY_FOR_REVIEW: V3_MSE_FL_PHASE_A.md",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
   "next_work": "none until the maintainer decides the next direction; V3-MSE-R closed out 2026-12-13",
@@ -216,7 +216,7 @@
   "paid_compute": false,
   "pods": 0,
   "network_volumes": 0,
-  "run": "as recorded, not read live: newest run v3_mse_train_20261212_122313 closed out 2026-12-13T12:37:23+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
+  "run": "as recorded, not read live: newest run dms_select_fl_20261214_163419 closed out 2026-12-14T17:39:35+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
   "volume": "none since 2026-11-14T10:46Z (maintainer)"
  },
  "schema": "aadistill.current_state/v2",

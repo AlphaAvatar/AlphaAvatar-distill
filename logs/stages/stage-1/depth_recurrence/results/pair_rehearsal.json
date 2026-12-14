@@ -1,260 +1,816 @@
 {
- "schema": "aadistill.dmr1.pair_rehearsal/v1",
- "utc": "2026-12-14T09:46:27Z",
- "what": "the real pair_driver, barrier, relay lock and train_driver.start_barrier; stand-in training work (no model, GPU or relay); barrier timeout 2 s, rotation 0.15 s",
+ "schema": "aadistill.dmr1.pair_rehearsal/v2",
+ "utc": "2026-12-14T17:42:11Z",
+ "what": "A $0 rehearsal of the pair session's real execution chain on the dev box (maintainer review 2026-12-15, section 6.2):",
+ "real": "see the module docstring",
  "scenarios": {
-  "both_ready": {
+  "both_released_both_finish": {
    "modes": {
-    "arm_a": "ok",
-    "arm_b": "ok"
+    "depth_loop_rfl_mse": "ok",
+    "depth_loop_ufl_mse": "ok"
    },
    "terminal": "ALL_DONE",
    "barrier": {
-    "schema": "aadistill.parallel_units.barrier/v1",
-    "utc": "2026-12-14T09:46:27Z",
-    "epoch": 1797241587.6279612,
     "released": true,
-    "ready": {
-     "arm_a": "2026-12-14T09:46:27Z",
-     "arm_b": "2026-12-14T09:46:27Z"
-    },
-    "spread_seconds": 0.0
+    "why": null,
+    "spread_seconds": 0.0,
+    "trainers": [
+     "depth_loop_rfl_mse",
+     "depth_loop_ufl_mse"
+    ]
    },
    "arms": {
-    "arm_a": {
+    "depth_loop_rfl_mse": {
      "terminal": "ALL_DONE",
-     "returncode": 0,
      "gpu": "0",
-     "ended_utc": "2026-12-14T09:46:30Z"
+     "released": true,
+     "ready_checks": [
+      "attempt",
+      "attempt_budget_after_wait",
+      "attention_and_admission",
+      "authorization",
+      "authorized_plan",
+      "engine_validation",
+      "gpu",
+      "init_staged",
+      "relay_ledger",
+      "training_window_after_wait"
+     ],
+     "trained": true,
+     "error": null,
+     "start_timing": {
+      "ready_utc": "2026-12-14T17:42:11Z",
+      "release_utc": "2026-12-14T17:42:11Z",
+      "released_seen_utc": "2026-12-14T17:42:13Z",
+      "waited_seconds": 2.0,
+      "trainer_start_utc": "2026-12-14T17:42:13Z"
+     },
+     "deferred_uploads": 0,
+     "restored_savepoint": null,
+     "ledger_baseline_bytes": 0
     },
-    "arm_b": {
+    "depth_loop_ufl_mse": {
      "terminal": "ALL_DONE",
-     "returncode": 0,
      "gpu": "1",
-     "ended_utc": "2026-12-14T09:46:30Z"
+     "released": true,
+     "ready_checks": [
+      "attempt",
+      "attempt_budget_after_wait",
+      "attention_and_admission",
+      "authorization",
+      "authorized_plan",
+      "engine_validation",
+      "gpu",
+      "init_staged",
+      "relay_ledger",
+      "training_window_after_wait"
+     ],
+     "trained": true,
+     "error": null,
+     "start_timing": {
+      "ready_utc": "2026-12-14T17:42:11Z",
+      "release_utc": "2026-12-14T17:42:11Z",
+      "released_seen_utc": "2026-12-14T17:42:13Z",
+      "waited_seconds": 2.0,
+      "trainer_start_utc": "2026-12-14T17:42:13Z"
+     },
+     "deferred_uploads": 0,
+     "restored_savepoint": null,
+     "ledger_baseline_bytes": 0
     }
    },
-   "children": {
-    "arm_a": {
-     "cuda_visible_devices": "0",
-     "released": true,
-     "trained": true,
-     "rotations": 3
+   "relay": {
+    "capacity_bytes": 600000,
+    "measured_peak_bytes": 600000,
+    "save_point_bytes": 200000,
+    "final_bytes": 80000,
+    "admissions": 8,
+    "refused": 0,
+    "never_above_capacity": true
+   },
+   "need": {
+    "peak_bytes": 600000,
+    "unlocked_need_bytes": 800000,
+    "settled_bytes": {
+     "depth_loop_rfl_mse": 200000,
+     "depth_loop_ufl_mse": 200000
     },
-    "arm_b": {
-     "cuda_visible_devices": "1",
-     "released": true,
-     "trained": true,
-     "rotations": 3
+    "largest_step_bytes": {
+     "depth_loop_rfl_mse": 200000,
+     "depth_loop_ufl_mse": 200000
     }
-   },
-   "first_step_spread_seconds": 0.0,
-   "rotations_overlap": false,
-   "session_terminal_lines": 1,
-   "terminal_is_last_line": true,
-   "seconds": 3.01
+   }
   },
   "one_fails_before_ready": {
    "modes": {
-    "arm_a": "ok",
-    "arm_b": "fail_before_ready"
+    "depth_loop_rfl_mse": "ok",
+    "depth_loop_ufl_mse": "fail_before_ready"
    },
    "terminal": "RUN_FAILED",
    "barrier": {
-    "schema": "aadistill.parallel_units.barrier/v1",
-    "utc": "2026-12-14T09:46:30Z",
-    "epoch": 1797241590.9392934,
     "released": false,
-    "why": "arm_b ended before READY",
-    "ready": {
-     "arm_a": "2026-12-14T09:46:30Z"
-    }
+    "why": "depth_loop_ufl_mse ended before the release",
+    "spread_seconds": 0.0,
+    "trainers": null
    },
    "arms": {
-    "arm_a": {
+    "depth_loop_rfl_mse": {
      "terminal": "RUN_FAILED",
-     "returncode": 3,
      "gpu": "0",
-     "ended_utc": "2026-12-14T09:46:32Z"
-    },
-    "arm_b": {
-     "terminal": "RUN_FAILED",
-     "returncode": 3,
-     "gpu": "1",
-     "ended_utc": "2026-12-14T09:46:30Z"
-    }
-   },
-   "children": {
-    "arm_a": {
-     "cuda_visible_devices": "0",
-     "released": false,
-     "trained": false,
-     "rotations": 0
-    },
-    "arm_b": {
-     "cuda_visible_devices": "1",
      "released": null,
+     "ready_checks": [
+      "attempt",
+      "attempt_budget_after_wait",
+      "attention_and_admission",
+      "authorization",
+      "authorized_plan",
+      "engine_validation",
+      "gpu",
+      "init_staged",
+      "relay_ledger",
+      "training_window_after_wait"
+     ],
      "trained": false,
-     "rotations": 0
+     "error": "DriverError: depth_loop_rfl_mse-s20260726: not released (depth_loop_ufl_mse ended before the release); not starting the trainer",
+     "start_timing": {
+      "ready_utc": "2026-12-14T17:42:13Z",
+      "release_utc": null,
+      "released_seen_utc": null,
+      "waited_seconds": 2.0
+     },
+     "deferred_uploads": 0,
+     "restored_savepoint": null,
+     "ledger_baseline_bytes": 0
+    },
+    "depth_loop_ufl_mse": {
+     "terminal": "RUN_FAILED",
+     "gpu": "1",
+     "released": null,
+     "ready_checks": [],
+     "trained": false,
+     "error": null,
+     "start_timing": null,
+     "deferred_uploads": 0,
+     "restored_savepoint": null,
+     "ledger_baseline_bytes": null
     }
    },
-   "first_step_spread_seconds": null,
-   "rotations_overlap": false,
-   "session_terminal_lines": 1,
-   "terminal_is_last_line": true,
-   "seconds": 2.06
+   "relay": {
+    "capacity_bytes": 600000,
+    "measured_peak_bytes": 0,
+    "save_point_bytes": 200000,
+    "final_bytes": 80000,
+    "admissions": 0,
+    "refused": 0,
+    "never_above_capacity": true
+   },
+   "need": {
+    "peak_bytes": 600000,
+    "unlocked_need_bytes": 800000,
+    "settled_bytes": {
+     "depth_loop_rfl_mse": 200000,
+     "depth_loop_ufl_mse": 200000
+    },
+    "largest_step_bytes": {
+     "depth_loop_rfl_mse": 200000,
+     "depth_loop_ufl_mse": 200000
+    }
+   }
   },
-  "one_fails_after_release": {
+  "one_ready_late": {
    "modes": {
-    "arm_a": "ok",
-    "arm_b": "fail_after_release"
+    "depth_loop_rfl_mse": "ok",
+    "depth_loop_ufl_mse": "late"
    },
    "terminal": "RUN_FAILED",
    "barrier": {
-    "schema": "aadistill.parallel_units.barrier/v1",
-    "utc": "2026-12-14T09:46:32Z",
-    "epoch": 1797241592.6962502,
-    "released": true,
-    "ready": {
-     "arm_a": "2026-12-14T09:46:32Z",
-     "arm_b": "2026-12-14T09:46:32Z"
-    },
-    "spread_seconds": 0.0
+    "released": false,
+    "why": "depth_loop_ufl_mse not READY within 3 s of the first arrival",
+    "spread_seconds": 0.0,
+    "trainers": null
    },
    "arms": {
-    "arm_a": {
-     "terminal": "ALL_DONE",
-     "returncode": 0,
-     "gpu": "0",
-     "ended_utc": "2026-12-14T09:46:35Z"
-    },
-    "arm_b": {
+    "depth_loop_rfl_mse": {
      "terminal": "RUN_FAILED",
-     "returncode": 3,
-     "gpu": "1",
-     "ended_utc": "2026-12-14T09:46:35Z"
-    }
-   },
-   "children": {
-    "arm_a": {
-     "cuda_visible_devices": "0",
-     "released": true,
-     "trained": true,
-     "rotations": 3
+     "gpu": "0",
+     "released": null,
+     "ready_checks": [
+      "attempt",
+      "attempt_budget_after_wait",
+      "attention_and_admission",
+      "authorization",
+      "authorized_plan",
+      "engine_validation",
+      "gpu",
+      "init_staged",
+      "relay_ledger",
+      "training_window_after_wait"
+     ],
+     "trained": false,
+     "error": "DriverError: depth_loop_rfl_mse-s20260726: not released (depth_loop_ufl_mse not READY within 3 s of the first arrival); not starting the trainer",
+     "start_timing": {
+      "ready_utc": "2026-12-14T17:42:16Z",
+      "release_utc": null,
+      "released_seen_utc": null,
+      "waited_seconds": 4.0
+     },
+     "deferred_uploads": 0,
+     "restored_savepoint": null,
+     "ledger_baseline_bytes": 0
     },
-    "arm_b": {
-     "cuda_visible_devices": "1",
-     "released": true,
-     "trained": true,
-     "rotations": 2
+    "depth_loop_ufl_mse": {
+     "terminal": "RUN_FAILED",
+     "gpu": "1",
+     "released": null,
+     "ready_checks": [
+      "attempt",
+      "attempt_budget_after_wait",
+      "attention_and_admission",
+      "authorization",
+      "authorized_plan",
+      "engine_validation",
+      "gpu",
+      "init_staged",
+      "relay_ledger",
+      "training_window_after_wait"
+     ],
+     "trained": false,
+     "error": "DriverError: depth_loop_ufl_mse-s20260726: not released (depth_loop_ufl_mse not READY within 3 s of the first arrival); not starting the trainer",
+     "start_timing": {
+      "ready_utc": "2026-12-14T17:42:31Z",
+      "release_utc": null,
+      "released_seen_utc": null,
+      "waited_seconds": 0.0
+     },
+     "deferred_uploads": 0,
+     "restored_savepoint": null,
+     "ledger_baseline_bytes": 0
     }
    },
-   "first_step_spread_seconds": 0.0,
-   "rotations_overlap": false,
-   "session_terminal_lines": 1,
-   "terminal_is_last_line": true,
-   "seconds": 2.86
+   "relay": {
+    "capacity_bytes": 600000,
+    "measured_peak_bytes": 0,
+    "save_point_bytes": 200000,
+    "final_bytes": 80000,
+    "admissions": 0,
+    "refused": 0,
+    "never_above_capacity": true
+   },
+   "need": {
+    "peak_bytes": 600000,
+    "unlocked_need_bytes": 800000,
+    "settled_bytes": {
+     "depth_loop_rfl_mse": 200000,
+     "depth_loop_ufl_mse": 200000
+    },
+    "largest_step_bytes": {
+     "depth_loop_rfl_mse": 200000,
+     "depth_loop_ufl_mse": 200000
+    }
+   }
   },
-  "one_finishes_early": {
+  "one_fails_after_release_then_resumes_alone": {
    "modes": {
-    "arm_a": "ok",
-    "arm_b": "early"
+    "depth_loop_rfl_mse": "ok",
+    "depth_loop_ufl_mse": "fail_after_release"
+   },
+   "terminal": "RUN_FAILED",
+   "barrier": {
+    "released": true,
+    "why": null,
+    "spread_seconds": 0.0,
+    "trainers": [
+     "depth_loop_rfl_mse",
+     "depth_loop_ufl_mse"
+    ]
+   },
+   "arms": {
+    "depth_loop_rfl_mse": {
+     "terminal": "ALL_DONE",
+     "gpu": "0",
+     "released": true,
+     "ready_checks": [
+      "attempt",
+      "attempt_budget_after_wait",
+      "attention_and_admission",
+      "authorization",
+      "authorized_plan",
+      "engine_validation",
+      "gpu",
+      "init_staged",
+      "relay_ledger",
+      "training_window_after_wait"
+     ],
+     "trained": true,
+     "error": null,
+     "start_timing": {
+      "ready_utc": "2026-12-14T17:42:31Z",
+      "release_utc": "2026-12-14T17:42:31Z",
+      "released_seen_utc": "2026-12-14T17:42:33Z",
+      "waited_seconds": 2.0,
+      "trainer_start_utc": "2026-12-14T17:42:33Z"
+     },
+     "deferred_uploads": 0,
+     "restored_savepoint": null,
+     "ledger_baseline_bytes": 0
+    },
+    "depth_loop_ufl_mse": {
+     "terminal": "RUN_FAILED",
+     "gpu": "1",
+     "released": true,
+     "ready_checks": [
+      "attempt",
+      "attempt_budget_after_wait",
+      "attention_and_admission",
+      "authorization",
+      "authorized_plan",
+      "engine_validation",
+      "gpu",
+      "init_staged",
+      "relay_ledger",
+      "training_window_after_wait"
+     ],
+     "trained": true,
+     "error": null,
+     "start_timing": {
+      "ready_utc": "2026-12-14T17:42:31Z",
+      "release_utc": "2026-12-14T17:42:31Z",
+      "released_seen_utc": "2026-12-14T17:42:33Z",
+      "waited_seconds": 2.0,
+      "trainer_start_utc": "2026-12-14T17:42:33Z"
+     },
+     "deferred_uploads": 0,
+     "restored_savepoint": null,
+     "ledger_baseline_bytes": 0
+    }
+   },
+   "relay": {
+    "capacity_bytes": 600000,
+    "measured_peak_bytes": 400000,
+    "save_point_bytes": 200000,
+    "final_bytes": 80000,
+    "admissions": 6,
+    "refused": 0,
+    "never_above_capacity": true
+   },
+   "need": {
+    "peak_bytes": 600000,
+    "unlocked_need_bytes": 800000,
+    "settled_bytes": {
+     "depth_loop_rfl_mse": 200000,
+     "depth_loop_ufl_mse": 200000
+    },
+    "largest_step_bytes": {
+     "depth_loop_rfl_mse": 200000,
+     "depth_loop_ufl_mse": 200000
+    }
+   },
+   "resume": {
+    "archive": "transfer/stage1_depth_recurrence/pair1/resume_pair1_depth_loop_ufl_mse.tgz@2a5936f178aee79ed2a5f4aa8de0e25ad24d7720dce83e9375c97b77f37eb7be",
+    "archive_rooted_at_the_arm": [
+     "depth_loop_ufl_mse-s20260726/savepoints.json",
+     "resume_manifest.json"
+    ],
+    "resume_state": {
+     "from_step": 20,
+     "pair_release": {
+      "released": true,
+      "unit": "depth_loop_ufl_mse-s20260726",
+      "attempt": "one_fails_after_release_then_resumes_alone",
+      "release_utc": "2026-12-14T17:42:31Z",
+      "via": "units.json (this arm's release at the pair's barrier)"
+     }
+    },
+    "admission": {
+     "alone_after_release": [],
+     "alone_first_attempt": [
+      "v3_mse_fl_train trains its arms together: --arm depth_loop_ufl_mse only resumes an arm the pair released (one archive of that arm's evidence, --resume-from)"
+     ]
+    },
+    "alone_rc": 0,
+    "alone_terminal": "ALL_DONE",
+    "restored_savepoint": "step_000020",
+    "alone_error": null,
+    "closeout": {
+     "finished_arm_on_its_pair_root": "COMPLETE",
+     "finished_arm_again": "COMPLETE",
+     "finished_arm_record_unchanged_by_a_repeat": true,
+     "resumed_arm_on_its_own_run": "COMPLETE",
+     "pair_evidence_under_the_rebuilt_session_root (the review's counterexample)": "INCOMPLETE"
+    },
+    "budget_after_a_spent_first_attempt": {
+     "ceiling_usd": 71.9681,
+     "first_attempt_spent_usd": 50.0,
+     "one_arm_cap_usd": 35.3253,
+     "cap_usd": 21.96,
+     "binding": "envelope_remaining",
+     "parts": {
+      "per_session_cap": 35.3253,
+      "envelope_remaining": 21.9681,
+      "project_remaining_less_reserve": 999999.0,
+      "balance_less_reserve": 999999.0
+     },
+     "teardown_reserve_usd": 1.0
+    }
+   }
+  },
+  "handoff_fails_while_the_other_rotates": {
+   "modes": {
+    "depth_loop_rfl_mse": "handoff_fails",
+    "depth_loop_ufl_mse": "ok"
    },
    "terminal": "ALL_DONE",
    "barrier": {
-    "schema": "aadistill.parallel_units.barrier/v1",
-    "utc": "2026-12-14T09:46:35Z",
-    "epoch": 1797241595.5563347,
     "released": true,
-    "ready": {
-     "arm_a": "2026-12-14T09:46:35Z",
-     "arm_b": "2026-12-14T09:46:35Z"
-    },
-    "spread_seconds": 0.0
+    "why": null,
+    "spread_seconds": 0.0,
+    "trainers": [
+     "depth_loop_rfl_mse",
+     "depth_loop_ufl_mse"
+    ]
    },
    "arms": {
-    "arm_a": {
+    "depth_loop_rfl_mse": {
      "terminal": "ALL_DONE",
-     "returncode": 0,
      "gpu": "0",
-     "ended_utc": "2026-12-14T09:46:38Z"
+     "released": true,
+     "ready_checks": [
+      "attempt",
+      "attempt_budget_after_wait",
+      "attention_and_admission",
+      "authorization",
+      "authorized_plan",
+      "engine_validation",
+      "gpu",
+      "init_staged",
+      "relay_ledger",
+      "training_window_after_wait"
+     ],
+     "trained": true,
+     "error": null,
+     "start_timing": {
+      "ready_utc": "2026-12-14T17:42:33Z",
+      "release_utc": "2026-12-14T17:42:33Z",
+      "released_seen_utc": "2026-12-14T17:42:35Z",
+      "waited_seconds": 2.0,
+      "trainer_start_utc": "2026-12-14T17:42:35Z"
+     },
+     "deferred_uploads": 1,
+     "restored_savepoint": null,
+     "ledger_baseline_bytes": 0
     },
-    "arm_b": {
+    "depth_loop_ufl_mse": {
      "terminal": "ALL_DONE",
-     "returncode": 0,
      "gpu": "1",
-     "ended_utc": "2026-12-14T09:46:37Z"
+     "released": true,
+     "ready_checks": [
+      "attempt",
+      "attempt_budget_after_wait",
+      "attention_and_admission",
+      "authorization",
+      "authorized_plan",
+      "engine_validation",
+      "gpu",
+      "init_staged",
+      "relay_ledger",
+      "training_window_after_wait"
+     ],
+     "trained": true,
+     "error": null,
+     "start_timing": {
+      "ready_utc": "2026-12-14T17:42:33Z",
+      "release_utc": "2026-12-14T17:42:33Z",
+      "released_seen_utc": "2026-12-14T17:42:35Z",
+      "waited_seconds": 2.0,
+      "trainer_start_utc": "2026-12-14T17:42:35Z"
+     },
+     "deferred_uploads": 2,
+     "restored_savepoint": null,
+     "ledger_baseline_bytes": 0
     }
    },
-   "children": {
-    "arm_a": {
-     "cuda_visible_devices": "0",
-     "released": true,
-     "trained": true,
-     "rotations": 3
+   "relay": {
+    "capacity_bytes": 600000,
+    "measured_peak_bytes": 600000,
+    "save_point_bytes": 200000,
+    "final_bytes": 80000,
+    "admissions": 9,
+    "refused": 4,
+    "never_above_capacity": true
+   },
+   "need": {
+    "peak_bytes": 600000,
+    "unlocked_need_bytes": 800000,
+    "settled_bytes": {
+     "depth_loop_rfl_mse": 200000,
+     "depth_loop_ufl_mse": 200000
     },
-    "arm_b": {
-     "cuda_visible_devices": "1",
+    "largest_step_bytes": {
+     "depth_loop_rfl_mse": 200000,
+     "depth_loop_ufl_mse": 200000
+    }
+   }
+  },
+  "one_finishes_early": {
+   "modes": {
+    "depth_loop_rfl_mse": "ok",
+    "depth_loop_ufl_mse": "early"
+   },
+   "terminal": "ALL_DONE",
+   "barrier": {
+    "released": true,
+    "why": null,
+    "spread_seconds": 0.0,
+    "trainers": [
+     "depth_loop_rfl_mse",
+     "depth_loop_ufl_mse"
+    ]
+   },
+   "arms": {
+    "depth_loop_rfl_mse": {
+     "terminal": "ALL_DONE",
+     "gpu": "0",
      "released": true,
+     "ready_checks": [
+      "attempt",
+      "attempt_budget_after_wait",
+      "attention_and_admission",
+      "authorization",
+      "authorized_plan",
+      "engine_validation",
+      "gpu",
+      "init_staged",
+      "relay_ledger",
+      "training_window_after_wait"
+     ],
      "trained": true,
-     "rotations": 1
+     "error": null,
+     "start_timing": {
+      "ready_utc": "2026-12-14T17:42:35Z",
+      "release_utc": "2026-12-14T17:42:35Z",
+      "released_seen_utc": "2026-12-14T17:42:37Z",
+      "waited_seconds": 2.0,
+      "trainer_start_utc": "2026-12-14T17:42:37Z"
+     },
+     "deferred_uploads": 0,
+     "restored_savepoint": null,
+     "ledger_baseline_bytes": 0
+    },
+    "depth_loop_ufl_mse": {
+     "terminal": "ALL_DONE",
+     "gpu": "1",
+     "released": true,
+     "ready_checks": [
+      "attempt",
+      "attempt_budget_after_wait",
+      "attention_and_admission",
+      "authorization",
+      "authorized_plan",
+      "engine_validation",
+      "gpu",
+      "init_staged",
+      "relay_ledger",
+      "training_window_after_wait"
+     ],
+     "trained": true,
+     "error": null,
+     "start_timing": {
+      "ready_utc": "2026-12-14T17:42:35Z",
+      "release_utc": "2026-12-14T17:42:35Z",
+      "released_seen_utc": "2026-12-14T17:42:37Z",
+      "waited_seconds": 2.0,
+      "trainer_start_utc": "2026-12-14T17:42:37Z"
+     },
+     "deferred_uploads": 0,
+     "restored_savepoint": null,
+     "ledger_baseline_bytes": 0
     }
    },
-   "first_step_spread_seconds": 0.0,
-   "rotations_overlap": false,
-   "session_terminal_lines": 1,
-   "terminal_is_last_line": true,
-   "seconds": 2.81
+   "relay": {
+    "capacity_bytes": 600000,
+    "measured_peak_bytes": 280015,
+    "save_point_bytes": 200000,
+    "final_bytes": 80000,
+    "admissions": 6,
+    "refused": 0,
+    "never_above_capacity": true
+   },
+   "need": {
+    "peak_bytes": 600000,
+    "unlocked_need_bytes": 800000,
+    "settled_bytes": {
+     "depth_loop_rfl_mse": 200000,
+     "depth_loop_ufl_mse": 200000
+    },
+    "largest_step_bytes": {
+     "depth_loop_rfl_mse": 200000,
+     "depth_loop_ufl_mse": 200000
+    }
+   }
   },
-  "late_arrival_times_out": {
+  "both_fail_then_resume_as_a_pair": {
    "modes": {
-    "arm_a": "ok",
-    "arm_b": "late"
+    "depth_loop_rfl_mse": "fail_after_1",
+    "depth_loop_ufl_mse": "fail_after_release"
    },
    "terminal": "RUN_FAILED",
    "barrier": {
-    "schema": "aadistill.parallel_units.barrier/v1",
-    "utc": "2026-12-14T09:46:40Z",
-    "epoch": 1797241600.3713982,
-    "released": false,
-    "why": "arm_b not READY within 2 s of the first arrival",
-    "ready": {
-     "arm_a": "2026-12-14T09:46:38Z"
-    }
+    "released": true,
+    "why": null,
+    "spread_seconds": 0.0,
+    "trainers": [
+     "depth_loop_rfl_mse",
+     "depth_loop_ufl_mse"
+    ]
    },
    "arms": {
-    "arm_a": {
+    "depth_loop_rfl_mse": {
      "terminal": "RUN_FAILED",
-     "returncode": 3,
      "gpu": "0",
-     "ended_utc": "2026-12-14T09:46:42Z"
+     "released": true,
+     "ready_checks": [
+      "attempt",
+      "attempt_budget_after_wait",
+      "attention_and_admission",
+      "authorization",
+      "authorized_plan",
+      "engine_validation",
+      "gpu",
+      "init_staged",
+      "relay_ledger",
+      "training_window_after_wait"
+     ],
+     "trained": true,
+     "error": null,
+     "start_timing": {
+      "ready_utc": "2026-12-14T17:42:38Z",
+      "release_utc": "2026-12-14T17:42:38Z",
+      "released_seen_utc": "2026-12-14T17:42:40Z",
+      "waited_seconds": 2.0,
+      "trainer_start_utc": "2026-12-14T17:42:40Z"
+     },
+     "deferred_uploads": 0,
+     "restored_savepoint": null,
+     "ledger_baseline_bytes": 0
     },
-    "arm_b": {
+    "depth_loop_ufl_mse": {
      "terminal": "RUN_FAILED",
-     "returncode": 3,
      "gpu": "1",
-     "ended_utc": "2026-12-14T09:46:40Z"
+     "released": true,
+     "ready_checks": [
+      "attempt",
+      "attempt_budget_after_wait",
+      "attention_and_admission",
+      "authorization",
+      "authorized_plan",
+      "engine_validation",
+      "gpu",
+      "init_staged",
+      "relay_ledger",
+      "training_window_after_wait"
+     ],
+     "trained": true,
+     "error": null,
+     "start_timing": {
+      "ready_utc": "2026-12-14T17:42:38Z",
+      "release_utc": "2026-12-14T17:42:38Z",
+      "released_seen_utc": "2026-12-14T17:42:40Z",
+      "waited_seconds": 2.0,
+      "trainer_start_utc": "2026-12-14T17:42:40Z"
+     },
+     "deferred_uploads": 0,
+     "restored_savepoint": null,
+     "ledger_baseline_bytes": 0
     }
    },
-   "children": {
-    "arm_a": {
-     "cuda_visible_devices": "0",
-     "released": false,
-     "trained": false,
-     "rotations": 0
+   "relay": {
+    "capacity_bytes": 600000,
+    "measured_peak_bytes": 400000,
+    "save_point_bytes": 200000,
+    "final_bytes": 80000,
+    "admissions": 3,
+    "refused": 0,
+    "never_above_capacity": true
+   },
+   "need": {
+    "peak_bytes": 600000,
+    "unlocked_need_bytes": 800000,
+    "settled_bytes": {
+     "depth_loop_rfl_mse": 200000,
+     "depth_loop_ufl_mse": 200000
     },
-    "arm_b": {
-     "cuda_visible_devices": "1",
-     "released": false,
-     "trained": false,
-     "rotations": 0
+    "largest_step_bytes": {
+     "depth_loop_rfl_mse": 200000,
+     "depth_loop_ufl_mse": 200000
     }
    },
-   "first_step_spread_seconds": null,
-   "rotations_overlap": false,
-   "session_terminal_lines": 1,
-   "terminal_is_last_line": true,
-   "seconds": 4.06
+   "resume": {
+    "spec_arms": [
+     "depth_loop_rfl_mse",
+     "depth_loop_ufl_mse"
+    ],
+    "from_step": {
+     "depth_loop_rfl_mse": 10,
+     "depth_loop_ufl_mse": 20
+    },
+    "unpack_dirs": [
+     ".resume.depth_loop_rfl_mse",
+     ".resume.depth_loop_ufl_mse"
+    ],
+    "resumed": {
+     "terminal": "ALL_DONE",
+     "barrier": {
+      "released": true,
+      "why": null,
+      "spread_seconds": 0.0,
+      "trainers": [
+       "depth_loop_rfl_mse",
+       "depth_loop_ufl_mse"
+      ]
+     },
+     "arms": {
+      "depth_loop_rfl_mse": {
+       "terminal": "ALL_DONE",
+       "gpu": "0",
+       "released": true,
+       "ready_checks": [
+        "attempt",
+        "attempt_budget_after_wait",
+        "attention_and_admission",
+        "authorization",
+        "authorized_plan",
+        "engine_validation",
+        "gpu",
+        "init_staged",
+        "relay_ledger",
+        "training_window_after_wait"
+       ],
+       "trained": true,
+       "error": null,
+       "start_timing": {
+        "ready_utc": "2026-12-14T17:42:40Z",
+        "release_utc": "2026-12-14T17:42:40Z",
+        "released_seen_utc": "2026-12-14T17:42:42Z",
+        "waited_seconds": 2.0,
+        "trainer_start_utc": "2026-12-14T17:42:42Z"
+       },
+       "deferred_uploads": 0,
+       "restored_savepoint": "step_000010",
+       "ledger_baseline_bytes": 200000
+      },
+      "depth_loop_ufl_mse": {
+       "terminal": "ALL_DONE",
+       "gpu": "1",
+       "released": true,
+       "ready_checks": [
+        "attempt",
+        "attempt_budget_after_wait",
+        "attention_and_admission",
+        "authorization",
+        "authorized_plan",
+        "engine_validation",
+        "gpu",
+        "init_staged",
+        "relay_ledger",
+        "training_window_after_wait"
+       ],
+       "trained": true,
+       "error": null,
+       "start_timing": {
+        "ready_utc": "2026-12-14T17:42:40Z",
+        "release_utc": "2026-12-14T17:42:40Z",
+        "released_seen_utc": "2026-12-14T17:42:42Z",
+        "waited_seconds": 2.0,
+        "trainer_start_utc": "2026-12-14T17:42:42Z"
+       },
+       "deferred_uploads": 0,
+       "restored_savepoint": "step_000020",
+       "ledger_baseline_bytes": 200000
+      }
+     },
+     "relay": {
+      "capacity_bytes": 600000,
+      "measured_peak_bytes": 603707,
+      "save_point_bytes": 200000,
+      "final_bytes": 80000,
+      "admissions": 5,
+      "refused": 0,
+      "never_above_capacity": false
+     },
+     "need": {
+      "peak_bytes": 600000,
+      "unlocked_need_bytes": 800000,
+      "settled_bytes": {
+       "depth_loop_rfl_mse": 200000,
+       "depth_loop_ufl_mse": 200000
+      },
+      "largest_step_bytes": {
+       "depth_loop_rfl_mse": 200000,
+       "depth_loop_ufl_mse": 200000
+      }
+     }
+    }
+   }
   }
  }
 }

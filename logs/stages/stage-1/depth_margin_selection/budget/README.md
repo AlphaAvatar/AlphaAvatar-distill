@@ -10,6 +10,7 @@ This experiment's money and permission records (`logs/stages/stage-1/depth_margi
 * [`approvals/dms_margin_diag_grant.json`](approvals/dms_margin_diag_grant.json) — granted; kinds closed: dms_margin_diag; project cap $1350.0
 * [`approvals/dms_mix_select_grant.json`](approvals/dms_mix_select_grant.json) — granted; kinds closed: dms_mix_select; project cap $1310.0
 * [`approvals/dms_resample_grant.json`](approvals/dms_resample_grant.json) — granted; kinds closed: dms_resample; project cap $1210.0
+* [`approvals/dms_select_fl_grant.json`](approvals/dms_select_fl_grant.json) — granted; kinds closed: dms_select_fl; project cap $1415.0
 * [`approvals/dms_select_grant.json`](approvals/dms_select_grant.json) — granted; kinds closed: dms_select; project cap $1310.0
 * [`approvals/dms_train_grant.json`](approvals/dms_train_grant.json) — granted; kinds closed: dms_train; project cap $1310.0
 * [`approvals/dms_train_mix_grant.json`](approvals/dms_train_mix_grant.json) — granted; kinds closed: dms_train_mix; project cap $1350.0
@@ -19,7 +20,7 @@ This experiment's money and permission records (`logs/stages/stage-1/depth_margi
 
 * [`provider/runpod_billing_v2_2026-12-03T0801Z.json`](provider/runpod_billing_v2_2026-12-03T0801Z.json) — account-wide snapshot fetched 2026-12-03T08:01:37+00:00: every pod and volume of the account in its window; held here because this experiment fetched or settled it; rows of other experiments' pods are theirs (`logs/budget.md`)
 
-* [`decisions.md`](decisions.md) — decision records: 22 entries, 2026-12-03 .. 2026-12-14
+* [`decisions.md`](decisions.md) — decision records: 24 entries, 2026-12-03 .. 2026-12-14
 
 ## Runs: each cost is its own closeout
 
@@ -33,6 +34,7 @@ This experiment's money and permission records (`logs/stages/stage-1/depth_margi
 | [`dms_mix_select_20261208_204404`](../runs/dms_mix_select_20261208_204404/closeout/outcome.json) | $1.8162 | INCOMPLETE |
 | [`dms_resample_20261203_154315`](../runs/dms_resample_20261203_154315/closeout/outcome.json) | $0.3207 | COMPLETE |
 | [`dms_select_20261203_183219`](../runs/dms_select_20261203_183219/closeout/outcome.json) | $6.9961 | COMPLETE |
+| [`dms_select_fl_20261214_163419`](../runs/dms_select_fl_20261214_163419/closeout/outcome.json) | $1.1693 | COMPLETE |
 | [`dms_train_20261204_005858`](../runs/dms_train_20261204_005858/closeout/outcome.json) | $14.6818 | INCOMPLETE |
 | [`dms_train_20261204_145702`](../runs/dms_train_20261204_145702/closeout/outcome.json) | $1.1709 | INCOMPLETE |
 | [`dms_train_20261204_161100`](../runs/dms_train_20261204_161100/closeout/outcome.json) | $0.6856 | INCOMPLETE |

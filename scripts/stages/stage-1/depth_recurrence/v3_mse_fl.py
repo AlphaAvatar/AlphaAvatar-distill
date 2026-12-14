@@ -492,7 +492,11 @@ PLAN_ALLOWED = ("arm", "unit_order", "design_sha256", "init_record", "derivation
                 "engine_validation.engine_context", "execution.source", "units.0.unit", "units.0.arm",
                 "units.0.initialization", "units.0.config.run_name", "units.0.config.student_path",
                 "units.0.config.out_dir", "units.0.config.lineage.initialization",
-                "units.0.config.gradient_monitor.steps")
+                "units.0.config.gradient_monitor.steps",
+                #: found by the first real derivation (2026-12-14, after Phase A): descriptive records only -- the seed
+                #: value, the trainer environment and every recipe leaf stay V3-MSE-R's (not allowed, so compared)
+                "execution.deviation", "execution.evidence.v3_mse_r_run", "seed_decision.decision",
+                "seed_decision.arm", "seed_decision.kind")
 
 
 #: why each allowed key may differ from V3-MSE-R's plan (maintainer review 2026-12-15, section 7.4)
@@ -512,7 +516,14 @@ PLAN_REASONS = {
     "units.0.config.student_path": "where the arm's init is staged on the pod",
     "units.0.config.out_dir": "where the arm's training writes on the pod",
     "units.0.config.lineage.initialization": "the arm's init lineage",
-    "units.0.config.gradient_monitor.steps": "step 0 measured on each arm's own init (the brief), then V3-MSE-R's nodes"}
+    "units.0.config.gradient_monitor.steps": "step 0 measured on each arm's own init (the brief), then V3-MSE-R's nodes",
+    "execution.deviation": "prose: V3-MSE-R's execution settings reused unchanged (the trainer environment's leaves are "
+                           "compared and equal)",
+    "execution.evidence.v3_mse_r_run": "names the V3-MSE-R run those settings were measured in",
+    "seed_decision.decision": "this round's seed decision (maintainer brief 2026-12-14: one seed per arm, in parallel); "
+                              "the seed value itself is compared and equal",
+    "seed_decision.arm": "the two arms this decision covers",
+    "seed_decision.kind": "the pair kind that trains them"}
 
 
 def plan_diff(arm: str, plan: dict, root: Path = REPO) -> dict:

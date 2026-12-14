@@ -1,0 +1,95 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.review_counterexamples/v1",
+ "utc": "2026-12-14T17:42:08Z",
+ "base": "7ce0b420",
+ "rule": "each counterexample on the same inputs, the base's code executed from git show, this tree's imported; stand-ins for the GPU (a tiny Qwen3 on CPU) and the relay (a double keeping bytes)",
+ "P1-A1 tensor check": {
+  "complete init": {
+   "base 7ce0b420": "PASS",
+   "fixed": "PASS"
+  },
+  "a block's mlp.down_proj.weight removed": {
+   "base 7ce0b420": "PASS",
+   "fixed": "FAIL"
+  },
+  "then norm.weight removed": {
+   "base 7ce0b420": "PASS",
+   "fixed": "FAIL"
+  },
+  "then embed_tokens.weight removed": {
+   "base 7ce0b420": "PASS",
+   "fixed": "FAIL"
+  }
+ },
+ "P1-A2 a failing init": {
+  "base 7ce0b420": {
+   "record": "COMPLETE",
+   "uploaded_and_handed_off": true,
+   "check": "PASS"
+  },
+  "fixed": {
+   "record": "BUILT",
+   "uploaded_and_handed_off": false,
+   "result": "refused: DMSError"
+  }
+ },
+ "P1-A3 a check of another artifact on a takeover": {
+  "base 7ce0b420": "reused as is",
+  "fixed": "refused for its binding: the check is bound to another artifact: ['weights_sha256']; the binding's sha256 is not its contents'"
+ },
+ "P1-B1 barrier": {
+  "both READY, both alive": {
+   "base 7ce0b420": "RELEASE",
+   "fixed": "RELEASE"
+  },
+  "the first READY, then its process ended": {
+   "base 7ce0b420": "RELEASE",
+   "fixed": "ABORT"
+  },
+  "the second READY, then its process ended": {
+   "base 7ce0b420": "RELEASE",
+   "fixed": "ABORT"
+  },
+  "READY 2,701 s apart (bound 2,700 s)": {
+   "base 7ce0b420": "RELEASE",
+   "fixed": "ABORT"
+  },
+  "READY exactly 2,700 s apart": {
+   "base 7ce0b420": "RELEASE",
+   "fixed": "RELEASE"
+  }
+ },
+ "P1-B2 relay occupancy (save points of one size)": {
+  "base 7ce0b420": {
+   "save_points_after_each_step": [
+    1,
+    2,
+    3,
+    3
+   ],
+   "peak_save_points": 4,
+   "b_second_upload": "uploaded"
+  },
+  "fixed": {
+   "save_points_after_each_step": [
+    1,
+    2,
+    3,
+    3
+   ],
+   "peak_save_points": 3,
+   "b_second_upload": "deferred"
+  }
+ },
+ "P1-B3 the pair's final at closeout": {
+  "the pair's own evidence (store/out/<arm>/<unit>)": {
+   "base 7ce0b420": "INCOMPLETE",
+   "fixed": "COMPLETE"
+  },
+  "a single-arm session's (store/out/<unit>)": {
+   "base 7ce0b420": "COMPLETE",
+   "fixed": "COMPLETE"
+  }
+ },
+ "P1-B4, P1-B5": "the end-to-end rehearsal (results/pair_rehearsal.json) and the attempt terms of the regenerated proposal (results/fl_quote.json) record them"
+}

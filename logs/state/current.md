@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-14 (UTC). The next round's training preparation (R-FL and U-FL-16 inits; V3-MSE-R-FL and V3-MSE-U-FL trained in parallel) is READY_FOR_REVIEW at $0 (`docs/stages/stage-1/depth_recurrence/V3_MSE_FL.md`); nothing granted. V3-MSE-R COMPLETE, main results ACCEPTED, closeout COMPLETE (2026-12-13); the V2 route CANCELLED. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
+**Updated:** 2026-12-14 (UTC). After the maintainer's review of the FL round: Phase A COMPLETE (`dms_select_fl_20261214_163419`, $1.1693: U-FL-16 and R-FL inits checked and durable); Phase B's $0 engineering done, plans derived, re-quoted, READY_FOR_REVIEW (`docs/stages/stage-1/depth_recurrence/V3_MSE_FL_PHASE_A.md`). Project cap $1,415. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,12 +9,20 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. NEXT ROUND (R-FL / U-FL-16 INITS, TWO PARALLEL V3 RECOVERIES) PREPARED AT $0, READY_FOR_REVIEW; NOTHING GRANTED. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME (as read live 2026-12-14T10:01Z; a session reads the provider live before acting).**
-- **Endpoint-preserving round prepared (maintainer brief 2026-12-14; budget $0; `docs/stages/stage-1/depth_recurrence/V3_MSE_FL.md`).**
-  - R-FL (R's real-margin search, T0 and T35 protected; R's rounds 1-13 imported, 126 of 490 evaluations left), U-FL-16
-    (uniform, endpoints kept); V3-MSE-R-FL and V3-MSE-U-FL on one pod with two L40S, released together (`pair_driver`).
-  - Phase A (`dms_select_fl`): cap $2.96, fundable now. Phase B (`v3_mse_fl_train`): cap $71.37, needs the cap raised
-    by >= $61.44, a top-up of >= $51.43 and >= 17 GiB more relay storage. Both await the maintainer.
+**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. FL ROUND: PHASE A COMPLETE ($1.1693), PHASE B (TWO PARALLEL V3 RECOVERIES) READY_FOR_REVIEW, NOT GRANTED. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME (as read live 2026-12-14T17:41Z; a session reads the provider live before acting).**
+- **FL round after the maintainer's review (2026-12-15 brief; project cap $1,350 -> $1,415; top-up $55 arrived).**
+  - Phase A (`dms_select_fl_20261214_163419`, one L40S, 63.2 min, $1.1693 of $2.9601; kind CLOSED): R's rounds 1-13
+    imported, the fork round's T11 re-scored bit for bit, rounds 14-20 searched; R-FL keeps
+    0,2,3,5,6,10,13,14,15,16,17,19,25,33,34,35; U-FL-16 keeps 0,1,3,6,8,11,13,16,18,20,23,25,28,30,33,35. Each init
+    checked before upload (178 tensors both ways, sources by content, T0/T35 verbatim, 2,003,851,776 parameters
+    counted, clean reload, logits bitwise equal), verified on the relay, handed off, COMPLETE.
+  - Review fixes at $0 (`V3_MSE_FL_REVIEW_FIXES.md`): init check (P1-A1..A3, before Phase A); pair barrier, byte relay
+    ledger, pair final closeout root, per-arm resume chain, dynamic attempt budget (P1-B1..B5), each counterexample
+    rerun before/after; end-to-end rehearsal of seven scenarios.
+  - Plans `training_plan_depth_loop_{rfl,ufl}_mse.json` derived from the real inits, 585 leaves compared with
+    V3-MSE-R's, every change declared. Phase B quote: expected $56.48, cap $71.9681 (every attempt), $1.00 reserve;
+    fits the $76.14 left and the $76.19 balance. Needs: the maintainer's grant, ~17 GiB more relay storage (or two
+    single-arm sessions in sequence), and 2x L40S stock (none at 17:08Z).
 - **V3-MSE-R closeout finished (maintainer's second review 2026-12-13; budget $0).**
   - Accepted: the formal results, the 14 corrections, the finals record's restoration, the test isolation and the
     post-hoc diagnostics' main measurements. Registered: formal experiment COMPLETE, main results ACCEPTED, closeout
@@ -4969,9 +4977,9 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap, records basis (run and campaign closeouts) | `$1286.2791` spent of `$1350.0000`, leaving `$63.7209`: misses provider charges no run record owns, so it is NOT the headroom |
-| project cap, newest committed provider snapshot (fetched 2026-12-03T08:01:37+00:00, `logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json`) | committed `$1338.1575`, leaving `$11.8425` |
-| project cap, newest recorded live provider read (2026-12-13T12:39:07+00:00, `logs/stages/stage-1/depth_recurrence/budget/approvals/dmr1_v3_mse_train_grant.json :: kinds/v3_mse_train/closed/provider_settlement`) | committed `$1337.7150`, leaving `$12.2850`, balance `$22.3149` |
+| project cap, records basis (run and campaign closeouts) | `$1287.4484` spent of `$1415.0000`, leaving `$127.5516`: misses provider charges no run record owns, so it is NOT the headroom |
+| project cap, newest committed provider snapshot (fetched 2026-12-03T08:01:37+00:00, `logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json`) | committed `$1339.3268`, leaving `$75.6732` |
+| project cap, newest recorded live provider read (2026-12-14T16:36:20+00:00, `logs/stages/stage-1/depth_margin_selection/runs/dms_select_fl_20261214_163419/runtime/session.json :: live_position`) | committed `$1337.6955`, leaving `$77.3045`, balance `$77.3085` |
 
 **A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.**
 

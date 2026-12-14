@@ -1,6 +1,6 @@
 {
  "schema": "aadistill.stage1.depth_recurrence.fl_quote/v1",
- "computed_utc": "2026-12-14T10:02:07Z",
+ "computed_utc": "2026-12-14T17:41:47Z",
  "price_bound_per_gpu_usd_per_hour": 1.11,
  "measured_price_per_gpu_usd_per_hour": 1.09,
  "phase_a": {
@@ -124,7 +124,9 @@
    "final_durable": 2.3,
    "evaluation_thinking": 71.83,
    "evaluation_non_thinking": 10.73,
-   "session_end": 0.1
+   "session_end": 0.1,
+   "save_point_copy_max": 4.46,
+   "final_copy": 1.75
   },
   "v3_mse_r_all_in_usd": 26.8905,
   "v3_mse_r_price_per_hour": 1.09,
@@ -134,9 +136,9 @@
     "minutes": 5.4,
     "basis": "measured V3-MSE-R x 1.2 (assumed: two engine checks at once on one pod)"
    },
-   "barrier_spread": {
-    "minutes": 5.0,
-    "basis": "assumed: the two arms' READY times apart (both start together)"
+   "barrier_wait": {
+    "minutes": 2.0,
+    "basis": "assumed: the two arms' READY times apart (both start together); bounded by the barrier's 20 min"
    },
    "training": {
     "minutes": 1421.46,
@@ -155,75 +157,175 @@
     "basis": "measured"
    }
   },
-  "driver_minutes_expected": 1519.1,
-  "driver_minutes": 1752.9,
-  "training_bound_minutes": 1556.8,
-  "driver_rule": "1.5 x 1.2 x V3-MSE-R's setup-to-train-start + 30 min (both inits' fetch) + 1.15 x V3-MSE-R's measured training + the step-0 node + 1.5 x both evaluations + 2 x 2 finals + 10 min (closeout) + 15 min (the barrier's spread)",
-  "unit_deadline_hours": 29.05,
-  "slowest_step_seconds_inside_the_deadline": 9.66,
+  "driver_minutes_expected": 1516.1,
+  "driver_minutes": 1768.1,
+  "training_bound_minutes": 1560.5,
+  "attempt_rule": {
+   "schema": "aadistill.dmr1.attempt_rule/v1",
+   "bound_factor": 1.5,
+   "init_fetch_minutes": 30.0,
+   "evaluation_minutes_measured": {
+    "H-T": 71.83,
+    "H-N": 10.73
+   },
+   "final_copy_minutes_measured": 1.75,
+   "closeout_minutes": 10.0,
+   "training": {
+    "total_steps": 9701,
+    "step_seconds_expected": 8.369,
+    "monitor_steps": [
+     0,
+     100,
+     1212,
+     3636,
+     6060,
+     8484,
+     9701
+    ],
+    "monitor_node_seconds": 40.0
+   },
+   "measured_in": {
+    "v3_mse_r": "v3_mse_train_20261212_122313"
+   },
+   "basis": "measured: V3-MSE-R's setup-to-train-start, step time (training minutes / 9,701 steps, its validations, monitor nodes and save points included), both evaluations and the final's copy (upload + verifying download); assumed: 40 s per monitor node (V3-MSE-R's 38.5-39.9 s), 30 min for the init's fetch, 10 min closeout",
+   "price_usd_per_hour": 2.22,
+   "setup_to_train_start_minutes_measured": 5.4,
+   "pair": {
+    "arms": 2,
+    "barrier_timeout_minutes": 20.0,
+    "child_margin_minutes": 5.0,
+    "barrier_allowance_minutes": 25.0,
+    "first_ready_timeout_minutes": 90.0,
+    "relay_serialization_minutes": 7.22,
+    "step_slowdown_assumed": 0.05,
+    "basis": "barrier: the coordinator's timeout + the children's margin (pair_driver); relay: the other arm's final copy and one save-point rotation (V3-MSE-R's slowest: upload + verify, + 1.0 min assumed handoff and removal), serialized by the relay lock; setup x 1.2 and the step slowdown ASSUMED (two engine checks and two trainers on one pod), measured by the first pair session"
+   }
+  },
+  "arm_attempt_rule": {
+   "schema": "aadistill.dmr1.attempt_rule/v1",
+   "bound_factor": 1.5,
+   "init_fetch_minutes": 30.0,
+   "evaluation_minutes_measured": {
+    "H-T": 71.83,
+    "H-N": 10.73
+   },
+   "final_copy_minutes_measured": 1.75,
+   "closeout_minutes": 10.0,
+   "training": {
+    "total_steps": 9701,
+    "step_seconds_expected": 8.369,
+    "monitor_steps": [
+     0,
+     100,
+     1212,
+     3636,
+     6060,
+     8484,
+     9701
+    ],
+    "monitor_node_seconds": 40.0
+   },
+   "measured_in": {
+    "v3_mse_r": "v3_mse_train_20261212_122313"
+   },
+   "basis": "measured: V3-MSE-R's setup-to-train-start, step time (training minutes / 9,701 steps, its validations, monitor nodes and save points included), both evaluations and the final's copy (upload + verifying download); assumed: 40 s per monitor node (V3-MSE-R's 38.5-39.9 s), 30 min for the init's fetch, 10 min closeout",
+   "price_usd_per_hour": 1.11,
+   "setup_to_train_start_minutes_measured": 4.5
+  },
+  "pair_terms": {
+   "bounds": {
+    "pre_training_minutes": 63.1,
+    "evaluation_minutes": 123.8,
+    "final_copies_minutes": 3.5,
+    "post_training_minutes": 144.5,
+    "barrier_allowance_minutes": 25.0,
+    "relay_serialization_minutes": 7.22
+   },
+   "training_need_minutes": 1424.78,
+   "training_window_minutes": 1560.5,
+   "driver_minutes": 1768.1,
+   "unit_deadline_hours": 26.01
+  },
+  "one_arm_terms": {
+   "bounds": {
+    "pre_training_minutes": 36.8,
+    "evaluation_minutes": 123.8,
+    "final_copies_minutes": 3.5,
+    "post_training_minutes": 137.3
+   },
+   "training_need_minutes": 1357.13,
+   "training_window_minutes": 1560.7,
+   "driver_minutes": 1734.8,
+   "unit_deadline_hours": 26.01
+  },
+  "driver_rule": "`attempt_budget.bounds` of the pair's arm rule (1.5 x 1.2 x V3-MSE-R's setup-to-train-start + 30 min init fetch + 25 min barrier allowance; 1.5 x both evaluations + 2 final copies + 10 min closeout + the other arm's serialized relay steps) + 1.15 x V3-MSE-R's measured training (the window, of which the assumed 5% pair slowdown is part)",
+  "unit_deadline_hours": 26.01,
+  "slowest_step_seconds_inside_the_deadline": 9.623,
   "cap": {
    "price_per_hour_pod": 2.22,
    "disk_gb": 300,
-   "hard_terminate_minutes": 1892.5,
-   "billable_minutes": 1893.795,
+   "hard_terminate_minutes": 1908.5,
+   "billable_minutes": 1909.755,
    "price_per_hour": 2.22,
    "container_disk_gb": 300,
-   "gpu_usd": 70.0704,
-   "disk_usd": 1.2962,
-   "all_in_usd": 71.3667
+   "gpu_usd": 70.6609,
+   "disk_usd": 1.3072,
+   "all_in_usd": 71.9681
   },
-  "expected_usd": 56.59,
-  "expected_usd_per_arm": 28.3,
+  "expected_usd": 56.48,
+  "expected_usd_per_arm": 28.24,
   "one_arm_attempt_cap": {
    "price_per_hour_pod": 1.11,
    "disk_gb": 150,
-   "hard_terminate_minutes": 1892.5,
-   "billable_minutes": 1893.795,
+   "hard_terminate_minutes": 1873.5,
+   "billable_minutes": 1874.79,
    "price_per_hour": 1.11,
    "container_disk_gb": 150,
-   "gpu_usd": 35.0352,
-   "disk_usd": 0.6481,
-   "all_in_usd": 35.6834
+   "gpu_usd": 34.6836,
+   "disk_usd": 0.6416,
+   "all_in_usd": 35.3253
   }
  },
  "caps": {
   "phase_a_cap_usd": 2.9601,
-  "phase_b_cap_usd": 71.3667,
+  "phase_b_cap_usd": 71.9681,
   "teardown_reserve_usd_each": 1.0
  },
  "funding": {
-  "project_remaining_usd": 12.2986,
-  "balance_usd": 22.3084649485,
-  "read": "2026-12-14T10:01:24+00:00",
+  "project_remaining_usd": 76.1352,
+  "balance_usd": 76.1885628151,
+  "read": "2026-12-14T17:41:13+00:00",
   "phase_a_fits_now": true,
+  "phase_a_done": true,
   "after_phase_a_expected": {
-   "project_remaining_usd": 10.93,
-   "balance_usd": 20.94
+   "project_remaining_usd": 76.14,
+   "balance_usd": 76.19
   },
-  "phase_b_cap_raise_usd": 61.44,
-  "phase_b_top_up_usd": 51.43,
+  "phase_b_fits_now": true,
+  "phase_b_cap_raise_usd": 0.0,
+  "phase_b_top_up_usd": 0.0,
   "rule": "each session's hard cap plus its teardown reserve must fit what the project cap leaves AND the account balance, live at issue; Phase B's two arms are ONE session, so one cap reserves both (atomic by construction: no two issues read the same remainder)"
  },
  "positions": {
   "provider": {
-   "fetched_utc": "2026-12-14T10:01:24+00:00",
-   "provider_billed_usd": 1337.6911,
-   "committed_usd": 1337.7014,
-   "project_cap_usd": 1350.0,
-   "project_remaining_usd": 12.2986,
-   "balance_usd": 22.3084649485,
+   "fetched_utc": "2026-12-14T17:41:13+00:00",
+   "provider_billed_usd": 1337.7913,
+   "committed_usd": 1338.8648,
+   "project_cap_usd": 1415.0,
+   "project_remaining_usd": 76.1352,
+   "balance_usd": 76.1885628151,
    "account_pods": [],
    "account_volumes": [],
    "basis": "live read (read-only)"
   },
   "relay": {
    "relay": "AlphaAvatar/aadistill-artifacts",
-   "headroom_bytes": 53770977280,
-   "headroom_gib": 50.078,
-   "refused_at_gib": 50.094,
-   "used_bytes": 40205076471,
-   "used_gib": 37.444,
-   "utc": "2026-12-14T10:02:07Z",
+   "headroom_bytes": 45684359168,
+   "headroom_gib": 42.547,
+   "refused_at_gib": 42.562,
+   "used_bytes": 48290741546,
+   "used_gib": 44.974,
+   "utc": "2026-12-14T17:41:47Z",
    "rule": "LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)",
    "basis": "live bisection"
   }
@@ -235,17 +337,51 @@
    "init": 4008752128,
    "source": "V3-MSE-R's measured checkpoint sizes (the same architecture and 16 blocks)"
   },
+  "phase_a_done": true,
   "phase_a_need_gib": 8.47,
-  "relay_headroom_gib": 50.08,
-  "headroom_after_phase_a_gib": 42.61,
+  "relay_headroom_gib": 42.55,
+  "headroom_after_phase_a_gib": 42.55,
   "phase_b_one_arm_need_gib": 39.99,
   "phase_b_pair_need_gib": 59.49,
   "phase_b_pair_need_unlocked_gib": 79.99,
-  "phase_b_shortfall_gib": 16.88,
-  "phase_b_shortfall_unlocked_gib": 37.38,
+  "phase_b_shortfall_gib": 16.94,
+  "phase_b_shortfall_unlocked_gib": 37.44,
   "pair_rule": "sum of each arm's highest settled holding + the largest single step, never under the arms' ends + archives; one margin (the relay lock serializes every rotation step)",
+  "bound_by": "the relay ledger (parallel_units.RelayLedger): the pair never holds more than the need less its margin, in bytes, failures included",
   "container_disk_gb_per_pod": 300,
-  "protected_on_relay": "R's init, R's seed-20260801 final and V3-MSE-R's final (anchors; never deleted or moved), the permanent controls, the canonical 0.6B init, the pinned wheelhouses"
+  "options": {
+   "pair_with_20_gib_more": {
+    "feasible": true,
+    "room_after_gib": 62.55,
+    "need_gib": 59.49,
+    "margin_gib": 3.06,
+    "cost": "the relay is the account's private Hugging Face storage (its ~93 GiB limit, measured 2026-08-13 and 2026-12-14, is the free 100 GB tier); more is sold with a paid plan that includes 1 TB, or in 1 TB pay-as-you-go blocks ($18/TB/month in Hugging Face's billing docs, $25 in another copy of them): ASSUMED from public docs, not read from the account; the maintainer's purchase",
+    "extra_time": "none",
+    "recovery": "as designed: each arm's last recoverable save point stays on the relay; a failed rotation defers the next upload, never exceeds the room"
+   },
+   "two_single_arm_sessions_one_after_the_other": {
+    "feasible": true,
+    "need_gib": 39.99,
+    "slack_gib": 2.55,
+    "cost": "no storage bought; GPU hours about the pair's (one L40S each, V3-MSE-R's measured $26.89 per session as the analog), plus one more setup",
+    "extra_time": "about one more training's wall time (V3-MSE-R: 22.6 h of training)",
+    "recovery": "V3-MSE-R's proven single-arm chain",
+    "governance": "not the parallel start the maintainer chose (section 4 of the review): needs their decision; the science is unchanged (each arm trains as designed)"
+   },
+   "pair_within_the_current_room": {
+    "feasible": false,
+    "why": "two settled save points (38.99 GiB) and one in rotation (19.50 GiB) need 58.49 GiB > 42.55 GiB: every rotation would wait for room it never gets (each arm uploads its next save point before it removes its last), and the launch's relay gate refuses it"
+   },
+   "retire_dead_weights_first": {
+    "feasible": false,
+    "why": "the 2026-12-14 audit found under 14 GiB that AGENTS.md 2.5's standing rule could retire, short of the 16.94 GiB gap; and this round authorizes no deletion"
+   },
+   "save_points_to_the_dev_box": {
+    "feasible": false,
+    "why": "the dev box's uplink (about 0.72 MB/s) makes one save point's restore to a new pod take about 8.1 h: recovery in practice lost"
+   }
+  },
+  "protected_on_relay": "R's init, R's seed-20260801 final, V3-MSE-R's final and the two FL inits (anchors; never deleted or moved), the permanent controls, the canonical 0.6B init, the pinned wheelhouses"
  },
  "peak_rate_usd_per_hour": 2.2611,
  "labels": "measured = read from a committed record; derived = arithmetic on measured values (rule named); assumed = no measurement exists (named)"

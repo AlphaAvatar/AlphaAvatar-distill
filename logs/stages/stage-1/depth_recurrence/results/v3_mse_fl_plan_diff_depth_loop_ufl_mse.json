@@ -1,0 +1,834 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.plan_diff/v1",
+ "against": {
+  "path": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_real_mse.json",
+  "sha256": "cb17e8bed55ca5869869f536cf9d4237d4906ff5cfd2ae4d26e8d60fcbad9f4a"
+ },
+ "plan": {
+  "path": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_ufl_mse.json",
+  "sha256": "b14e3091bf446cdb603c937d05fd4ad95202726296dcd09a4604e17dd59211c5"
+ },
+ "arm": "depth_loop_ufl_mse",
+ "leaves_compared": 585,
+ "changed": [
+  "arm",
+  "derivation_checks.depth_loop_real_mse-s20260726.differs_from_sob1_depth_unit.0",
+  "derivation_checks.depth_loop_real_mse-s20260726.differs_from_sob1_depth_unit.1",
+  "derivation_checks.depth_loop_real_mse-s20260726.differs_from_sob1_depth_unit.2",
+  "derivation_checks.depth_loop_real_mse-s20260726.differs_from_sob1_depth_unit.3",
+  "derivation_checks.depth_loop_real_mse-s20260726.differs_from_sob1_depth_unit.4",
+  "derivation_checks.depth_loop_real_mse-s20260726.differs_from_sob1_depth_unit.5",
+  "derivation_checks.depth_loop_real_mse-s20260726.differs_from_sob1_depth_unit.6",
+  "derivation_checks.depth_loop_real_mse-s20260726.differs_from_sob1_depth_unit.7",
+  "derivation_checks.depth_loop_real_mse-s20260726.differs_from_sob1_depth_unit.8",
+  "derivation_checks.depth_loop_real_mse-s20260726.outside_declared",
+  "derivation_checks.depth_loop_real_mse-s20260726.sob1_unit",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.0",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.1",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.2",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.3",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.4",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.5",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.6",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.7",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.8",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.outside_declared",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.sob1_unit",
+  "design_sha256",
+  "engine_validation.record",
+  "execution.deviation",
+  "execution.evidence.v3_mse_r_run",
+  "execution.source.path",
+  "execution.source.sha256",
+  "init_record.artifact_digest",
+  "init_record.model_safetensors_sha256",
+  "init_record.path",
+  "init_record.sha256",
+  "seed_decision.arm",
+  "seed_decision.arm.0",
+  "seed_decision.arm.1",
+  "seed_decision.decision",
+  "seed_decision.kind",
+  "unit_order.0",
+  "units.0.arm",
+  "units.0.config.gradient_monitor.steps.0",
+  "units.0.config.gradient_monitor.steps.1",
+  "units.0.config.gradient_monitor.steps.2",
+  "units.0.config.gradient_monitor.steps.3",
+  "units.0.config.gradient_monitor.steps.4",
+  "units.0.config.gradient_monitor.steps.5",
+  "units.0.config.gradient_monitor.steps.6",
+  "units.0.config.lineage.initialization.model_safetensors_sha256",
+  "units.0.config.lineage.initialization.provenance.record",
+  "units.0.config.lineage.initialization.provenance.record_sha256",
+  "units.0.config.out_dir",
+  "units.0.config.run_name",
+  "units.0.config.student_path",
+  "units.0.initialization.artifact_digest",
+  "units.0.initialization.execution.layer_to_block.1",
+  "units.0.initialization.execution.layer_to_block.10",
+  "units.0.initialization.execution.layer_to_block.11",
+  "units.0.initialization.execution.layer_to_block.12",
+  "units.0.initialization.execution.layer_to_block.13",
+  "units.0.initialization.execution.layer_to_block.14",
+  "units.0.initialization.execution.layer_to_block.15",
+  "units.0.initialization.execution.layer_to_block.16",
+  "units.0.initialization.execution.layer_to_block.17",
+  "units.0.initialization.execution.layer_to_block.18",
+  "units.0.initialization.execution.layer_to_block.19",
+  "units.0.initialization.execution.layer_to_block.20",
+  "units.0.initialization.execution.layer_to_block.21",
+  "units.0.initialization.execution.layer_to_block.22",
+  "units.0.initialization.execution.layer_to_block.23",
+  "units.0.initialization.execution.layer_to_block.24",
+  "units.0.initialization.execution.layer_to_block.25",
+  "units.0.initialization.execution.layer_to_block.26",
+  "units.0.initialization.execution.layer_to_block.27",
+  "units.0.initialization.execution.layer_to_block.28",
+  "units.0.initialization.execution.layer_to_block.29",
+  "units.0.initialization.execution.layer_to_block.30",
+  "units.0.initialization.execution.layer_to_block.31",
+  "units.0.initialization.execution.layer_to_block.32",
+  "units.0.initialization.execution.layer_to_block.33",
+  "units.0.initialization.execution.layer_to_block.34",
+  "units.0.initialization.execution.layer_to_block.5",
+  "units.0.initialization.execution.layer_to_block.6",
+  "units.0.initialization.execution.layer_to_block.7",
+  "units.0.initialization.execution.layer_to_block.8",
+  "units.0.initialization.execution.layer_to_block.9",
+  "units.0.initialization.init_record",
+  "units.0.initialization.recurrent_config.path",
+  "units.0.initialization.recurrent_config.sha256",
+  "units.0.initialization.recurrent_config.text",
+  "units.0.initialization.relay.downloaded_sha256.init/model.safetensors",
+  "units.0.initialization.relay.files_sha256.init/model.safetensors",
+  "units.0.initialization.relay.handoff.attempts.0.utc",
+  "units.0.initialization.relay.handoff.listing",
+  "units.0.initialization.relay.handoff.pointer.files_sha256.record.json",
+  "units.0.initialization.relay.handoff.pointer.prefix",
+  "units.0.initialization.relay.handoff.pointer.utc",
+  "units.0.initialization.relay.handoff.utc",
+  "units.0.initialization.relay.prefix",
+  "units.0.initialization.relay.upload_seconds",
+  "units.0.initialization.relay.utc",
+  "units.0.initialization.relay.verify_seconds",
+  "units.0.unit"
+ ],
+ "outside_allowed": [],
+ "rows": [
+  {
+   "leaf": "arm",
+   "v3_mse_r": "depth_loop_real_mse",
+   "this_arm": "depth_loop_ufl_mse",
+   "allowed_by": "arm",
+   "reason": "the arm's own name"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_real_mse-s20260726.differs_from_sob1_depth_unit.0",
+   "v3_mse_r": "gradient_monitor",
+   "this_arm": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own records"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_real_mse-s20260726.differs_from_sob1_depth_unit.1",
+   "v3_mse_r": "lineage.initialization.model_safetensors_sha256",
+   "this_arm": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own records"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_real_mse-s20260726.differs_from_sob1_depth_unit.2",
+   "v3_mse_r": "lineage.initialization.provenance.record",
+   "this_arm": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own records"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_real_mse-s20260726.differs_from_sob1_depth_unit.3",
+   "v3_mse_r": "lineage.initialization.provenance.record_sha256",
+   "this_arm": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own records"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_real_mse-s20260726.differs_from_sob1_depth_unit.4",
+   "v3_mse_r": "loss.hidden_state",
+   "this_arm": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own records"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_real_mse-s20260726.differs_from_sob1_depth_unit.5",
+   "v3_mse_r": "out_dir",
+   "this_arm": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own records"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_real_mse-s20260726.differs_from_sob1_depth_unit.6",
+   "v3_mse_r": "run_name",
+   "this_arm": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own records"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_real_mse-s20260726.differs_from_sob1_depth_unit.7",
+   "v3_mse_r": "state_probe",
+   "this_arm": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own records"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_real_mse-s20260726.differs_from_sob1_depth_unit.8",
+   "v3_mse_r": "student_path",
+   "this_arm": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own records"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_real_mse-s20260726.outside_declared",
+   "v3_mse_r": [],
+   "this_arm": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own records"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_real_mse-s20260726.sob1_unit",
+   "v3_mse_r": "depth_only-s20260726",
+   "this_arm": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own records"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.0",
+   "v3_mse_r": "<absent>",
+   "this_arm": "gradient_monitor",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own records"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.1",
+   "v3_mse_r": "<absent>",
+   "this_arm": "lineage.initialization.model_safetensors_sha256",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own records"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.2",
+   "v3_mse_r": "<absent>",
+   "this_arm": "lineage.initialization.provenance.record",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own records"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.3",
+   "v3_mse_r": "<absent>",
+   "this_arm": "lineage.initialization.provenance.record_sha256",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own records"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.4",
+   "v3_mse_r": "<absent>",
+   "this_arm": "loss.hidden_state",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own records"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.5",
+   "v3_mse_r": "<absent>",
+   "this_arm": "out_dir",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own records"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.6",
+   "v3_mse_r": "<absent>",
+   "this_arm": "run_name",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own records"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.7",
+   "v3_mse_r": "<absent>",
+   "this_arm": "state_probe",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own records"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.8",
+   "v3_mse_r": "<absent>",
+   "this_arm": "student_path",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own records"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.outside_declared",
+   "v3_mse_r": "<absent>",
+   "this_arm": [],
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own records"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.sob1_unit",
+   "v3_mse_r": "<absent>",
+   "this_arm": "depth_only-s20260726",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own records"
+  },
+  {
+   "leaf": "design_sha256",
+   "v3_mse_r": "1b2c069dff5bc63661d65be40b1c229f837341a0f33f2e43f03035d123fce327",
+   "this_arm": "e7417251ab558def5c83976a39b63c16676c7b8755d1797aa152fc4e7078b691",
+   "allowed_by": "design_sha256",
+   "reason": "the FL training design (V3-MSE-R's with the arms and their mappings replaced)"
+  },
+  {
+   "leaf": "engine_validation.record",
+   "v3_mse_r": "logs/stages/stage-1/depth_recurrence/engine_check_depth_loop_real_mse.json",
+   "this_arm": "logs/stages/stage-1/depth_recurrence/engine_check_depth_loop_ufl_mse.json",
+   "allowed_by": "engine_validation.record",
+   "reason": "the engine check is run for this arm's own init and mapping"
+  },
+  {
+   "leaf": "execution.deviation",
+   "v3_mse_r": "the execution settings V2-D trained the same structure under (16 blocks on 36 logical layers, the same recipe, one L40S), adopted before the first step: the CUDA caching allocator's expandable segments and AdamW's single-tensor implementation (foreach=False: the same update rule, hyperparameters and one parameter group). R trained with the defaults (16 layers, each once); these are execution settings, not a recipe change: the data, steps, sequence length, effective batch size, attention and loss are R's, and only the hidden-state term is added. No bitwise equality with the multi-tensor path is claimed on CUDA",
+   "this_arm": "V3-MSE-R's execution settings unchanged (configs/stages/stage-1/depth_recurrence/execution_v3_mse.json :: arms.depth_loop_real_mse): the same 16 blocks on 36 logical layers, recipe and term, so the same activations and the same AdamW state; the execution settings V2-D trained the same structure under (16 blocks on 36 logical layers, the same recipe, one L40S), adopted before the first step: the CUDA caching allocator's expandable segments and AdamW's single-tensor implementation (foreach=False: the same update rule, hyperparameters and one parameter group). R trained with the defaults (16 layers, each once); these are execution settings, not a recipe change: the data, steps, sequence length, effective batch size, attention and loss are R's, and only the hidden-state term is added. No bitwise equality with the multi-tensor path is claimed on CUDA",
+   "allowed_by": "execution.deviation",
+   "reason": "prose: V3-MSE-R's execution settings reused unchanged (the trainer environment's leaves are compared and equal)"
+  },
+  {
+   "leaf": "execution.evidence.v3_mse_r_run",
+   "v3_mse_r": "<absent>",
+   "this_arm": "v3_mse_train_20261212_122313: 9,701 steps under these settings without an out-of-memory error, peak 40.86 GiB allocated, 43.50 GiB reserved, 8.16 s median per step (runs/v3_mse_train_20261212_122313/evidence/report.json)",
+   "allowed_by": "execution.evidence.v3_mse_r_run",
+   "reason": "names the V3-MSE-R run those settings were measured in"
+  },
+  {
+   "leaf": "execution.source.path",
+   "v3_mse_r": "configs/stages/stage-1/depth_recurrence/execution_v3_mse.json",
+   "this_arm": "configs/stages/stage-1/depth_recurrence/execution_v3_mse_fl.json",
+   "allowed_by": "execution.source",
+   "reason": "the arm's own execution config (the same trainer environment as V3-MSE-R's)"
+  },
+  {
+   "leaf": "execution.source.sha256",
+   "v3_mse_r": "67c22308d04cb4124050ddc298642704756675c181b5b6f49a96e855fd676eea",
+   "this_arm": "0e7e6e134a6633239d47c90e88d795750a83b22edb42d72429c2b654df503e51",
+   "allowed_by": "execution.source",
+   "reason": "the arm's own execution config (the same trainer environment as V3-MSE-R's)"
+  },
+  {
+   "leaf": "init_record.artifact_digest",
+   "v3_mse_r": "bcc9c2bf0f00f6c4090c978558da21f8468b59bd389d6fb2d3490e7a1c10d6bf",
+   "this_arm": "3353d2f4d1edff2522b71f65b5f61161ce47b0d40c799bbb5c4bcf6d19fb30f0",
+   "allowed_by": "init_record",
+   "reason": "the arm's own recurrent init record (its selection init, its mapping)"
+  },
+  {
+   "leaf": "init_record.model_safetensors_sha256",
+   "v3_mse_r": "a16c81adb7f88059009cd8511940455024d87e47ccc3daae463e4061df8413c5",
+   "this_arm": "22dffb40546cfe5f1ac834685dcfbb7ce623922006df634e704d965528011667",
+   "allowed_by": "init_record",
+   "reason": "the arm's own recurrent init record (its selection init, its mapping)"
+  },
+  {
+   "leaf": "init_record.path",
+   "v3_mse_r": "logs/stages/stage-1/depth_recurrence/inits/REAL/init_record.json",
+   "this_arm": "logs/stages/stage-1/depth_recurrence/inits/UFL/init_record.json",
+   "allowed_by": "init_record",
+   "reason": "the arm's own recurrent init record (its selection init, its mapping)"
+  },
+  {
+   "leaf": "init_record.sha256",
+   "v3_mse_r": "0df4df20db830b7c008cf3be7c06522d46977a3cd96cef1c4278a2b3c49747f5",
+   "this_arm": "31129e69e4d4a7fa12472c629fb4f04469714a24f5ad9afe041ce372072c621e",
+   "allowed_by": "init_record",
+   "reason": "the arm's own recurrent init record (its selection init, its mapping)"
+  },
+  {
+   "leaf": "seed_decision.arm",
+   "v3_mse_r": "depth_loop_real_mse",
+   "this_arm": "<absent>",
+   "allowed_by": "seed_decision.arm",
+   "reason": "the two arms this decision covers"
+  },
+  {
+   "leaf": "seed_decision.arm.0",
+   "v3_mse_r": "<absent>",
+   "this_arm": "depth_loop_rfl_mse",
+   "allowed_by": "seed_decision.arm",
+   "reason": "the two arms this decision covers"
+  },
+  {
+   "leaf": "seed_decision.arm.1",
+   "v3_mse_r": "<absent>",
+   "this_arm": "depth_loop_ufl_mse",
+   "allowed_by": "seed_decision.arm",
+   "reason": "the two arms this decision covers"
+  },
+  {
+   "leaf": "seed_decision.decision",
+   "v3_mse_r": "Maintainer 2026-12-11\uff08\u72ec\u7acb\u5ba1\u6838 6aef60c2 \u540e\uff09\uff1a\u63a5\u53d7 V3-MSE-R \u524d\u7f6e\u8bca\u65ad\uff0c\u4e0d\u91cd\u65b0\u8fd0\u884c\u3002\u51bb\u7ed3\u7b2c\u4e00\u7248 V3-MSE-R\uff1aToken-normalized MSE\uff08relative_squared_error_v1\uff09\uff0c\u56fa\u5b9a \u03bb = 2.5\uff0cL_total = 0.25 CE + KD + 2.5 L_MSE\uff0cL_MSE = 1/(L|M|) \u03a3_l \u03a3_t ||h_S - h_T||\u00b2 / ||h_T||\u00b2\uff0cL = 36\uff0cM \u4e3a\u5b8c\u6574\u6709\u6548 batch \u7684 KD \u9884\u6d4b\u4f4d\u7f6e\uff1b\u4e0e CE\u3001KD \u76f8\u540c\u7684\u9884\u6d4b\u4f4d\u7f6e\uff1b\u5168\u90e8 36 \u4e2a\u903b\u8f91\u5c42\u7b49\u6743\u76d1\u7763\uff1bR \u7684\u672a\u8bad\u7ec3\u521d\u59cb\u5316\uff08a16c81ad\u2026\uff0cartifact f7bff85a\u2026\uff09\uff0c16 \u4e2a\u53c2\u6570\u5757\uff0c2,003,851,776 \u53c2\u6570\uff0c36 \u6b21\u903b\u8f91\u5c42\u8ba1\u7b97\uff0c\u6620\u5c04\u6309 V2-D \u89c4\u5219\u4ece R \u7684\u4fdd\u7559\u5c42\u52a8\u6001\u63a8\u5bfc\uff1b\u5355\u79cd\u5b50 20260726\uff1b\u5b8c\u6574 9,701 \u6b65\uff1b\u8bad\u7ec3\u671f\u95f4\u56fa\u5b9a\u8282\u70b9\u53ea\u8bfb\u68af\u5ea6\u8bca\u65ad\uff08\u4e0d\u7528\u4e8e\u52a8\u6001\u8c03\u6574 \u03bb\u3001\u5c42\u6743\u91cd\u3001\u5b66\u4e60\u7387\u6216\u8bad\u7ec3\u8ba1\u5212\uff0c\u4e0d\u8bbe\u57fa\u4e8e\u79d1\u5b66\u8868\u73b0\u7684\u81ea\u52a8\u505c\u8bad\uff09\u3002\u9664\u5faa\u73af\u7ed3\u6784\u3001\u9690\u85cf\u72b6\u6001\u8f85\u52a9\u635f\u5931\u3001\u53ea\u8bfb\u8bca\u65ad\u53ca\u5fc5\u8981\u7684\u8fd0\u884c\u8eab\u4efd\u548c\u8d44\u6e90\u914d\u7f6e\u5916\uff0c\u4e0d\u6539\u53d8 R 20260726 \u7684\u8bad\u7ec3\u914d\u65b9\u3002\u672c\u8f6e\u9884\u7b97 $0\uff1a\u4e0d\u7b7e\u53d1\u6b63\u5f0f\u8bad\u7ec3\u6388\u6743\uff0c\u4e0d\u521b\u5efa\u4ed8\u8d39\u8d44\u6e90\uff0c\u4e0d\u542f\u52a8\u8bad\u7ec3\uff1b\u76ee\u6807\u62a5\u4ef7\uff08\u975e\u6388\u6743\uff09\u5355\u6b21 $36.00\u3001\u7d2f\u8ba1 $38.00\u3001\u6536\u5c3e\u9884\u7559 $1.00\u3002\u4e0d\u6267\u884c V2-R\uff1bV3-MSE-R \u4e0e R \u7684\u6bd4\u8f83\u53ea\u8861\u91cf\u5faa\u73af\u8ba1\u7b97\u4e0e\u8f85\u52a9\u76d1\u7763\u7ec4\u5408\u65b9\u6848\u7684\u6574\u4f53\u6536\u76ca\u3002",
+   "this_arm": "maintainer brief 2026-12-14: one seed (20260726) per arm, both arms trained in parallel; no second seed",
+   "allowed_by": "seed_decision.decision",
+   "reason": "this round's seed decision (maintainer brief 2026-12-14: one seed per arm, in parallel); the seed value itself is compared and equal"
+  },
+  {
+   "leaf": "seed_decision.kind",
+   "v3_mse_r": "v3_mse_train",
+   "this_arm": "v3_mse_fl_train",
+   "allowed_by": "seed_decision.kind",
+   "reason": "the pair kind that trains them"
+  },
+  {
+   "leaf": "unit_order.0",
+   "v3_mse_r": "depth_loop_real_mse-s20260726",
+   "this_arm": "depth_loop_ufl_mse-s20260726",
+   "allowed_by": "unit_order",
+   "reason": "the arm's unit name"
+  },
+  {
+   "leaf": "units.0.arm",
+   "v3_mse_r": "depth_loop_real_mse",
+   "this_arm": "depth_loop_ufl_mse",
+   "allowed_by": "units.0.arm",
+   "reason": "the arm's own name"
+  },
+  {
+   "leaf": "units.0.config.gradient_monitor.steps.0",
+   "v3_mse_r": 100,
+   "this_arm": 0,
+   "allowed_by": "units.0.config.gradient_monitor.steps",
+   "reason": "step 0 measured on each arm's own init (the brief), then V3-MSE-R's nodes"
+  },
+  {
+   "leaf": "units.0.config.gradient_monitor.steps.1",
+   "v3_mse_r": 1212,
+   "this_arm": 100,
+   "allowed_by": "units.0.config.gradient_monitor.steps",
+   "reason": "step 0 measured on each arm's own init (the brief), then V3-MSE-R's nodes"
+  },
+  {
+   "leaf": "units.0.config.gradient_monitor.steps.2",
+   "v3_mse_r": 3636,
+   "this_arm": 1212,
+   "allowed_by": "units.0.config.gradient_monitor.steps",
+   "reason": "step 0 measured on each arm's own init (the brief), then V3-MSE-R's nodes"
+  },
+  {
+   "leaf": "units.0.config.gradient_monitor.steps.3",
+   "v3_mse_r": 6060,
+   "this_arm": 3636,
+   "allowed_by": "units.0.config.gradient_monitor.steps",
+   "reason": "step 0 measured on each arm's own init (the brief), then V3-MSE-R's nodes"
+  },
+  {
+   "leaf": "units.0.config.gradient_monitor.steps.4",
+   "v3_mse_r": 8484,
+   "this_arm": 6060,
+   "allowed_by": "units.0.config.gradient_monitor.steps",
+   "reason": "step 0 measured on each arm's own init (the brief), then V3-MSE-R's nodes"
+  },
+  {
+   "leaf": "units.0.config.gradient_monitor.steps.5",
+   "v3_mse_r": 9701,
+   "this_arm": 8484,
+   "allowed_by": "units.0.config.gradient_monitor.steps",
+   "reason": "step 0 measured on each arm's own init (the brief), then V3-MSE-R's nodes"
+  },
+  {
+   "leaf": "units.0.config.gradient_monitor.steps.6",
+   "v3_mse_r": "<absent>",
+   "this_arm": 9701,
+   "allowed_by": "units.0.config.gradient_monitor.steps",
+   "reason": "step 0 measured on each arm's own init (the brief), then V3-MSE-R's nodes"
+  },
+  {
+   "leaf": "units.0.config.lineage.initialization.model_safetensors_sha256",
+   "v3_mse_r": "a16c81adb7f88059009cd8511940455024d87e47ccc3daae463e4061df8413c5",
+   "this_arm": "22dffb40546cfe5f1ac834685dcfbb7ce623922006df634e704d965528011667",
+   "allowed_by": "units.0.config.lineage.initialization",
+   "reason": "the arm's init lineage"
+  },
+  {
+   "leaf": "units.0.config.lineage.initialization.provenance.record",
+   "v3_mse_r": "logs/stages/stage-1/depth_recurrence/inits/REAL/init_record.json",
+   "this_arm": "logs/stages/stage-1/depth_recurrence/inits/UFL/init_record.json",
+   "allowed_by": "units.0.config.lineage.initialization",
+   "reason": "the arm's init lineage"
+  },
+  {
+   "leaf": "units.0.config.lineage.initialization.provenance.record_sha256",
+   "v3_mse_r": "0df4df20db830b7c008cf3be7c06522d46977a3cd96cef1c4278a2b3c49747f5",
+   "this_arm": "31129e69e4d4a7fa12472c629fb4f04469714a24f5ad9afe041ce372072c621e",
+   "allowed_by": "units.0.config.lineage.initialization",
+   "reason": "the arm's init lineage"
+  },
+  {
+   "leaf": "units.0.config.out_dir",
+   "v3_mse_r": "/workspace/depth_recurrence/units/depth_loop_real_mse-s20260726/train",
+   "this_arm": "/workspace/depth_recurrence/units/depth_loop_ufl_mse-s20260726/train",
+   "allowed_by": "units.0.config.out_dir",
+   "reason": "where the arm's training writes on the pod"
+  },
+  {
+   "leaf": "units.0.config.run_name",
+   "v3_mse_r": "dmr1_depth_loop_real_mse-s20260726",
+   "this_arm": "dmr1_depth_loop_ufl_mse-s20260726",
+   "allowed_by": "units.0.config.run_name",
+   "reason": "the arm's run name"
+  },
+  {
+   "leaf": "units.0.config.student_path",
+   "v3_mse_r": "/workspace/depth_recurrence/init/depth_loop_real_mse",
+   "this_arm": "/workspace/depth_recurrence/init/depth_loop_ufl_mse",
+   "allowed_by": "units.0.config.student_path",
+   "reason": "where the arm's init is staged on the pod"
+  },
+  {
+   "leaf": "units.0.initialization.artifact_digest",
+   "v3_mse_r": "bcc9c2bf0f00f6c4090c978558da21f8468b59bd389d6fb2d3490e7a1c10d6bf",
+   "this_arm": "3353d2f4d1edff2522b71f65b5f61161ce47b0d40c799bbb5c4bcf6d19fb30f0",
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.1",
+   "v3_mse_r": 0,
+   "this_arm": 1,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.10",
+   "v3_mse_r": 7,
+   "this_arm": 4,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.11",
+   "v3_mse_r": 8,
+   "this_arm": 5,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.12",
+   "v3_mse_r": 8,
+   "this_arm": 5,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.13",
+   "v3_mse_r": 8,
+   "this_arm": 6,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.14",
+   "v3_mse_r": 9,
+   "this_arm": 6,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.15",
+   "v3_mse_r": 10,
+   "this_arm": 6,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.16",
+   "v3_mse_r": 10,
+   "this_arm": 7,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.17",
+   "v3_mse_r": 11,
+   "this_arm": 7,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.18",
+   "v3_mse_r": 11,
+   "this_arm": 8,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.19",
+   "v3_mse_r": 12,
+   "this_arm": 8,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.20",
+   "v3_mse_r": 12,
+   "this_arm": 9,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.21",
+   "v3_mse_r": 12,
+   "this_arm": 9,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.22",
+   "v3_mse_r": 13,
+   "this_arm": 9,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.23",
+   "v3_mse_r": 13,
+   "this_arm": 10,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.24",
+   "v3_mse_r": 14,
+   "this_arm": 10,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.25",
+   "v3_mse_r": 14,
+   "this_arm": 11,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.26",
+   "v3_mse_r": 14,
+   "this_arm": 11,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.27",
+   "v3_mse_r": 14,
+   "this_arm": 11,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.28",
+   "v3_mse_r": 14,
+   "this_arm": 12,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.29",
+   "v3_mse_r": 14,
+   "this_arm": 12,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.30",
+   "v3_mse_r": 14,
+   "this_arm": 13,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.31",
+   "v3_mse_r": 14,
+   "this_arm": 13,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.32",
+   "v3_mse_r": 14,
+   "this_arm": 13,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.33",
+   "v3_mse_r": 15,
+   "this_arm": 14,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.34",
+   "v3_mse_r": 15,
+   "this_arm": 14,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.5",
+   "v3_mse_r": 3,
+   "this_arm": 2,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.6",
+   "v3_mse_r": 4,
+   "this_arm": 3,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.7",
+   "v3_mse_r": 5,
+   "this_arm": 3,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.8",
+   "v3_mse_r": 5,
+   "this_arm": 4,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block.9",
+   "v3_mse_r": 6,
+   "this_arm": 4,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.init_record",
+   "v3_mse_r": "logs/stages/stage-1/depth_recurrence/inits/REAL/init_record.json",
+   "this_arm": "logs/stages/stage-1/depth_recurrence/inits/UFL/init_record.json",
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.recurrent_config.path",
+   "v3_mse_r": "configs/stages/stage-1/depth_recurrence/recurrent_config_real.json",
+   "this_arm": "configs/stages/stage-1/depth_recurrence/recurrent_config_ufl.json",
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.recurrent_config.sha256",
+   "v3_mse_r": "6ca03c648ee9c6b31f1783bfe8a627f2b92cdca00adc54068190a83b759e2f13",
+   "this_arm": "42e58c16997936d26d3a069450086030c10c5ccf565d3c615c75d1f7001d167f",
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.recurrent_config.text",
+   "v3_mse_r": "{\n  \"architectures\": [\n    \"RecurrentDepthForCausalLM\"\n  ],\n  \"attention_bias\": false,\n  \"attention_dropout\": 0.0,\n  \"bos_token_id\": 151643,\n  \"dtype\": \"bfloat16\",\n  \"eos_token_id\": 151645,\n  \"head_dim\": 128,\n  \"hidden_act\": \"silu\",\n  \"hidden_size\": 2560,\n  \"initializer_range\": 0.02,\n  \"intermediate_size\": 9728,\n  \"layer_to_block\": [\n    0,\n    0,\n    1,\n    2,\n    2,\n    3,\n    4,\n    5,\n    5,\n    6,\n    7,\n    8,\n    8,\n    8,\n    9,\n    10,\n    10,\n    11,\n    11,\n    12,\n    12,\n    12,\n    13,\n    13,\n    14,\n    14,\n    14,\n    14,\n    14,\n    14,\n    14,\n    14,\n    14,\n    15,\n    15,\n    15\n  ],\n  \"layer_types\": [\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\"\n  ],\n  \"max_position_embeddings\": 40960,\n  \"max_window_layers\": 36,\n  \"model_type\": \"aad_recurrent_depth\",\n  \"num_attention_heads\": 32,\n  \"num_hidden_layers\": 36,\n  \"num_key_value_heads\": 8,\n  \"num_parameter_blocks\": 16,\n  \"pad_token_id\": null,\n  \"rms_norm_eps\": 1e-06,\n  \"rope_parameters\": {\n    \"rope_theta\": 1000000,\n    \"rope_type\": \"default\"\n  },\n  \"sliding_window\": null,\n  \"tie_word_embeddings\": true,\n  \"use_cache\": false,\n  \"use_sliding_window\": false,\n  \"vocab_size\": 151936\n}\n",
+   "this_arm": "{\n  \"architectures\": [\n    \"RecurrentDepthForCausalLM\"\n  ],\n  \"attention_bias\": false,\n  \"attention_dropout\": 0.0,\n  \"bos_token_id\": 151643,\n  \"dtype\": \"bfloat16\",\n  \"eos_token_id\": 151645,\n  \"head_dim\": 128,\n  \"hidden_act\": \"silu\",\n  \"hidden_size\": 2560,\n  \"initializer_range\": 0.02,\n  \"intermediate_size\": 9728,\n  \"layer_to_block\": [\n    0,\n    1,\n    1,\n    2,\n    2,\n    2,\n    3,\n    3,\n    4,\n    4,\n    4,\n    5,\n    5,\n    6,\n    6,\n    6,\n    7,\n    7,\n    8,\n    8,\n    9,\n    9,\n    9,\n    10,\n    10,\n    11,\n    11,\n    11,\n    12,\n    12,\n    13,\n    13,\n    13,\n    14,\n    14,\n    15\n  ],\n  \"layer_types\": [\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\",\n    \"full_attention\"\n  ],\n  \"max_position_embeddings\": 40960,\n  \"max_window_layers\": 36,\n  \"model_type\": \"aad_recurrent_depth\",\n  \"num_attention_heads\": 32,\n  \"num_hidden_layers\": 36,\n  \"num_key_value_heads\": 8,\n  \"num_parameter_blocks\": 16,\n  \"pad_token_id\": null,\n  \"rms_norm_eps\": 1e-06,\n  \"rope_parameters\": {\n    \"rope_theta\": 1000000,\n    \"rope_type\": \"default\"\n  },\n  \"sliding_window\": null,\n  \"tie_word_embeddings\": true,\n  \"use_cache\": false,\n  \"use_sliding_window\": false,\n  \"vocab_size\": 151936\n}\n",
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.relay.downloaded_sha256.init/model.safetensors",
+   "v3_mse_r": "a16c81adb7f88059009cd8511940455024d87e47ccc3daae463e4061df8413c5",
+   "this_arm": "22dffb40546cfe5f1ac834685dcfbb7ce623922006df634e704d965528011667",
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.relay.files_sha256.init/model.safetensors",
+   "v3_mse_r": "a16c81adb7f88059009cd8511940455024d87e47ccc3daae463e4061df8413c5",
+   "this_arm": "22dffb40546cfe5f1ac834685dcfbb7ce623922006df634e704d965528011667",
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.attempts.0.utc",
+   "v3_mse_r": "2026-12-03T23:37:23Z",
+   "this_arm": "2026-12-14T16:43:16Z",
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.listing",
+   "v3_mse_r": "durable/stage1_depth_margin_selection/depth_margin_real/init",
+   "this_arm": "durable/stage1_depth_margin_selection/depth_uniform_fl/init",
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.pointer.files_sha256.record.json",
+   "v3_mse_r": "a1ba61eec63c508c119bc300a84b72c43d780430c60dc4ef4b5095642d44c470",
+   "this_arm": "fdb3aeab776b6ed7fa287760b08c8f654d646bc02033a8037d68569dc22e897d",
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.pointer.prefix",
+   "v3_mse_r": "durable/stage1_depth_margin_selection/depth_margin_real/init/f7bff85acd6ddbd7",
+   "this_arm": "durable/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50",
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.pointer.utc",
+   "v3_mse_r": "2026-12-03T23:37:22Z",
+   "this_arm": "2026-12-14T16:43:15Z",
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.utc",
+   "v3_mse_r": "2026-12-03T23:37:23Z",
+   "this_arm": "2026-12-14T16:43:16Z",
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.relay.prefix",
+   "v3_mse_r": "durable/stage1_depth_margin_selection/depth_margin_real/init/f7bff85acd6ddbd7",
+   "this_arm": "durable/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50",
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.relay.upload_seconds",
+   "v3_mse_r": 22.5,
+   "this_arm": 16.3,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.relay.utc",
+   "v3_mse_r": "2026-12-03T23:37:20Z",
+   "this_arm": "2026-12-14T16:43:13Z",
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.initialization.relay.verify_seconds",
+   "v3_mse_r": 12.5,
+   "this_arm": 16.5,
+   "allowed_by": "units.0.initialization",
+   "reason": "the arm's selection init (weights) and its execution mapping"
+  },
+  {
+   "leaf": "units.0.unit",
+   "v3_mse_r": "depth_loop_real_mse-s20260726",
+   "this_arm": "depth_loop_ufl_mse-s20260726",
+   "allowed_by": "units.0.unit",
+   "reason": "the arm's unit name"
+  }
+ ]
+}

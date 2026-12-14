@@ -475,3 +475,28 @@ gradient margin, real-bypass margin). Records here follow AGENTS.md 3.2 (budget 
   unchanged (`inherit.problems` empty: the import record and its code equivalence stand).
 - Not granted: Phase B formal training, the full re-search, any GPU canary, extra storage, deletion or migration of
   model assets.
+
+## 2026-12-14 (UTC) — dms_select_fl COMPLETE ($1.1693); the kind CLOSED
+
+- Session `dms_select_fl_20261214_163419` (one L40S at $1.09/h, created 16:36:26Z, deleted 17:39:35Z, 63.17 min
+  billed; all-in $1.1693 of the $2.9601 cap; expected $1.37). Closeout COMPLETE (`completion_problems` empty: both
+  inits COMPLETE, each carrying a passed check whose binding was re-derived from its record); teardown gate passed;
+  the provider confirms the pod gone.
+- U-FL-16 (`depth_uniform_fl`): kept 0,1,3,6,8,11,13,16,18,20,23,25,28,30,33,35 (the registered table); weights
+  `22dffb40...`; checked 16:42:35Z (18 s) before any upload; relay `durable/stage1_depth_margin_selection/
+  depth_uniform_fl/init/0e56ba04a21d7a50`, verified by a fresh download, handed off.
+- R-FL (`depth_margin_real_fl`): R's rounds 1-13 imported (364 evaluations), the fork round's choice T11 re-scored on
+  the pod bit for bit (0.007958317386919107, |d| 0), rounds 14-20 searched (126 evaluations, 51.4 min); deleted in
+  rounds 14-20: T23, T20, T9, T29, T24, T7, T22; kept 0,2,3,5,6,10,13,14,15,16,17,19,25,33,34,35 (J 0.0395; R's
+  final J 0.0943); weights `e5f9947a...`; relay `.../depth_margin_real_fl/init/f3775e4a4c4d8e18`, verified and
+  handed off.
+- Both inits: 178 tensors expected = in file = byte-equal; every block's source found by content equals the kept
+  list; T0 and T35 verbatim; 2,003,851,776 parameters counted = expected = formula; config = R's 16-block config;
+  clean reload by `Qwen3ForCausalLM` with every loaded parameter the teacher's bytes; logits bitwise equal to the
+  teacher's with the other blocks bypassed on the frozen 8,192-token probe (rule `bitwise_v1`, max |d| 0.0).
+- Records adopted: `inits/depth_uniform_fl/{init_record,checks}.json`, `inits/depth_margin_real_fl/{...}` (byte
+  copies of the run's evidence). The full Phase A report: `docs/stages/stage-1/depth_recurrence/V3_MSE_FL_PHASE_A.md`.
+- `dms_select_fl` CLOSED (`budget/approvals/dms_select_fl_grant.json :: kinds.dms_select_fl.closed`): the $1.7908
+  the ceiling left and the $1.00 reserve fund nothing.
+- Ledger after (2026-12-14T17:41:13Z, live): $76.1352 under the $1,415 cap, balance $76.1886, no pod, no volume;
+  relay headroom 42.55 GiB.

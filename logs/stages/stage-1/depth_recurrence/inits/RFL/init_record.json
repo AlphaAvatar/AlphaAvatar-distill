@@ -1,0 +1,273 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.init_record/v2",
+ "status": "COMPLETE",
+ "arms": [
+  "depth_loop_rfl_mse"
+ ],
+ "path": "RFL",
+ "root_teacher": {
+  "root_teacher_id": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c",
+  "root_teacher_sha256": "a8b9dec375a8f2c5238cac67e7542b3cbaed02d02385e08b05806a75be911192"
+ },
+ "commit": {
+  "selected_rows": [
+   {
+    "state_id": "recurrent_rfl/a1c0a1487d28efbea057d95df2640f6d",
+    "path": "the RFL base executed on its 36-logical-layer schedule",
+    "artifact_digest": "a1c0a1487d28efbea057d95df2640f6df3256821a0dc22ffb82448619e69be40",
+    "single_shard_sha256": "e5f9947a851653e4d526493318ec15fd6f59f8d3b5b84b4f5f2416dce5a594d0"
+   }
+  ]
+ },
+ "checkpoint": {
+  "artifact_digest": "a1c0a1487d28efbea057d95df2640f6df3256821a0dc22ffb82448619e69be40",
+  "artifact_digest_rule": "execution_digest: sha256 over the weights' and the config file's sha256 (identify_checkpoint's digest is the base's)",
+  "shards": [
+   {
+    "filename": "model.safetensors",
+    "sha256": "e5f9947a851653e4d526493318ec15fd6f59f8d3b5b84b4f5f2416dce5a594d0",
+    "size_bytes": 4007722928
+   }
+  ],
+  "files_sha256": {
+   "model.safetensors": "e5f9947a851653e4d526493318ec15fd6f59f8d3b5b84b4f5f2416dce5a594d0",
+   "config.json": "1f1b6f302d8032cdd6495abd1c26b811f5bde6501bea45c228a3a8cd89fa4490"
+  },
+  "num_parameters": 2003851776,
+  "base_artifact_digest": "f3775e4a4c4d8e183446de97892e3da36951472227079befd17dfcfc2df2968a"
+ },
+ "execution": {
+  "layer_to_block": [
+   0,
+   0,
+   1,
+   2,
+   2,
+   3,
+   4,
+   4,
+   4,
+   4,
+   5,
+   5,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   10,
+   11,
+   11,
+   11,
+   11,
+   11,
+   11,
+   12,
+   12,
+   12,
+   12,
+   12,
+   12,
+   12,
+   12,
+   13,
+   14,
+   15
+  ],
+  "root_layer_of_layer": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35
+  ],
+  "n_logical_layers": 36,
+  "n_parameter_blocks": 16,
+  "spans": [
+   [
+    0,
+    1
+   ],
+   [
+    2
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    5
+   ],
+   [
+    6,
+    7,
+    8,
+    9
+   ],
+   [
+    10,
+    11,
+    12
+   ],
+   [
+    13
+   ],
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ],
+   [
+    17,
+    18
+   ],
+   [
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
+   ],
+   [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   [
+    33
+   ],
+   [
+    34
+   ],
+   [
+    35
+   ]
+  ],
+  "executions_per_block": [
+   2,
+   1,
+   2,
+   1,
+   4,
+   3,
+   1,
+   1,
+   1,
+   1,
+   2,
+   6,
+   8,
+   1,
+   1,
+   1
+  ],
+  "config": {
+   "path": "configs/stages/stage-1/depth_recurrence/recurrent_config_rfl.json",
+   "sha256": "1f1b6f302d8032cdd6495abd1c26b811f5bde6501bea45c228a3a8cd89fa4490"
+  }
+ },
+ "base": {
+  "init_record": {
+   "path": "logs/stages/stage-1/depth_margin_selection/inits/depth_margin_real_fl/init_record.json",
+   "sha256": "5e0da76ceacc2699b3a61c2abcd669abbb142d0002e382e98a9c43c9e44a4888"
+  },
+  "arm": "depth_margin_real_fl",
+  "artifact_digest": "f3775e4a4c4d8e183446de97892e3da36951472227079befd17dfcfc2df2968a"
+ },
+ "fixed_by": "configs/stages/stage-1/depth_recurrence/v3_mse_fl_training_design.json :: arms.depth_loop_rfl_mse.base = RFL",
+ "relay": {
+  "init": {
+   "relay": "AlphaAvatar/aadistill-artifacts",
+   "prefix": "durable/stage1_depth_margin_selection/depth_margin_real_fl/init/f3775e4a4c4d8e18",
+   "files_sha256": {
+    "init/model.safetensors": "e5f9947a851653e4d526493318ec15fd6f59f8d3b5b84b4f5f2416dce5a594d0",
+    "init/config.json": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db"
+   },
+   "bytes": {
+    "init/model.safetensors": 4007722928,
+    "init/config.json": 1148
+   },
+   "quota": "2 object(s), 3.73 GiB: ACCEPTED (200) 2/2 granted an upload action",
+   "uploaded": [
+    "init/config.json",
+    "init/model.safetensors"
+   ],
+   "upload_seconds": 12.7,
+   "downloaded_sha256": {
+    "init/config.json": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db",
+    "init/model.safetensors": "e5f9947a851653e4d526493318ec15fd6f59f8d3b5b84b4f5f2416dce5a594d0"
+   },
+   "verified": true,
+   "verify_seconds": 8.0,
+   "utc": "2026-12-14T17:37:12Z",
+   "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+   "handoff": {
+    "pointer": {
+     "prefix": "durable/stage1_depth_margin_selection/depth_margin_real_fl/init/f3775e4a4c4d8e18",
+     "files_sha256": {
+      "record.json": "731ce6e29c9d57c64369ef857c5ab4a874ed93c378da5f843b77f682f7135ecc"
+     },
+     "verified": true,
+     "utc": "2026-12-14T17:37:14Z",
+     "error": null,
+     "refused": null
+    },
+    "listing": "durable/stage1_depth_margin_selection/depth_margin_real_fl/init",
+    "listed_present": 1,
+    "verified": true,
+    "utc": "2026-12-14T17:37:15Z",
+    "why": null,
+    "attempts": [
+     {
+      "verified": true,
+      "why": null,
+      "utc": "2026-12-14T17:37:15Z"
+     }
+    ]
+   }
+  }
+ },
+ "staging": "the pod fetches the selection init's relay copy (its weights and config, re-hashed) and writes the recurrent config over the config (depth_merge.train_driver.stage_init)"
+}
