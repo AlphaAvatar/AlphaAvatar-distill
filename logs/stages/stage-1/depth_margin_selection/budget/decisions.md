@@ -438,3 +438,17 @@ gradient margin, real-bypass margin). Records here follow AGENTS.md 3.2 (budget 
 - After the diagnostic: v1.1-mix's closeout; its weights may be retired under AGENTS.md 2.5 if no use remains and every
   result, generation, diagnostic and provenance is saved and re-checked. Never touched: R's init and both finals, and
   any protected artifact the V3 recurrence work may need.
+
+## 2026-12-14 (UTC) — Endpoint-preserving selection prepared at $0 (kind dms_select_fl, not granted)
+
+- Brief (maintainer 2026-12-14): R-FL (R's real-margin search, the first and the last teacher block never candidates)
+  and U-FL-16 (no search: the endpoints and the first block of each of 14 near-equal interior groups) as the inits of
+  two V3 recoveries (depth_recurrence).
+- Prepared: arms `depth_margin_real_fl` and `depth_uniform_fl`, kind `dms_select_fl` (`fl_driver.py`, one L40S);
+  `fl_design.json`; R's rounds 1-13 (364 of 490 evaluations) imported into R-FL's own journal identity
+  (`inherit.py`, `fl/inherited_rounds_real_fl.json`: journal `bc903af8...`, code at f012e176, fork at round 13 -> T11);
+  the pod refuses the import unless its execution, data and teacher are R's and the fork round's choice re-scores bit
+  for bit; proposal `plans/proposal_dms_select_fl.json`: cap $2.96, expected $1.37 (a full protected re-search, if the
+  import is refused: $9.07 / $5.18).
+- Not done: any grant or paid resource; R's records, init and finals untouched.
+- Revisit when: the maintainer decides Phase A.

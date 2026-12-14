@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-13 (UTC). V3-MSE-R COMPLETE; main results ACCEPTED by the maintainer's review (single seed, exploratory, combined effect of recurrence and the term); closeout COMPLETE after the second (closeout) review, at $0 (`docs/stages/stage-1/depth_recurrence/V3_MSE_R_RESULT.md`, `V3_MSE_R_POSTHOC.md`); the V2 route CANCELLED. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN; the next direction is the maintainer's. NOTHING RUNNING, NOTHING BILLING.
+**Updated:** 2026-12-14 (UTC). The next round's training preparation (R-FL and U-FL-16 inits; V3-MSE-R-FL and V3-MSE-U-FL trained in parallel) is READY_FOR_REVIEW at $0 (`docs/stages/stage-1/depth_recurrence/V3_MSE_FL.md`); nothing granted. V3-MSE-R COMPLETE, main results ACCEPTED, closeout COMPLETE (2026-12-13); the V2 route CANCELLED. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,7 +9,12 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. V3-MSE-R COMPLETE, MAIN RESULTS ACCEPTED, CLOSEOUT COMPLETE; V2 ROUTE CANCELLED. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME (as recorded at the 2026-12-13T12:39Z live read; a session reads the provider live before acting).**
+**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. NEXT ROUND (R-FL / U-FL-16 INITS, TWO PARALLEL V3 RECOVERIES) PREPARED AT $0, READY_FOR_REVIEW; NOTHING GRANTED. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME (as read live 2026-12-14T10:01Z; a session reads the provider live before acting).**
+- **Endpoint-preserving round prepared (maintainer brief 2026-12-14; budget $0; `docs/stages/stage-1/depth_recurrence/V3_MSE_FL.md`).**
+  - R-FL (R's real-margin search, T0 and T35 protected; R's rounds 1-13 imported, 126 of 490 evaluations left), U-FL-16
+    (uniform, endpoints kept); V3-MSE-R-FL and V3-MSE-U-FL on one pod with two L40S, released together (`pair_driver`).
+  - Phase A (`dms_select_fl`): cap $2.96, fundable now. Phase B (`v3_mse_fl_train`): cap $71.37, needs the cap raised
+    by >= $61.44, a top-up of >= $51.43 and >= 17 GiB more relay storage. Both await the maintainer.
 - **V3-MSE-R closeout finished (maintainer's second review 2026-12-13; budget $0).**
   - Accepted: the formal results, the 14 corrections, the finals record's restoration, the test isolation and the
     post-hoc diagnostics' main measurements. Registered: formal experiment COMPLETE, main results ACCEPTED, closeout

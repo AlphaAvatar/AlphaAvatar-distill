@@ -5,6 +5,7 @@ Everything this experiment produced, in one place.
 | area | what it holds |
 | --- | --- |
 | [`budget/`](budget/) | material |
+| [`fl/`](fl/) | material |
 | [`inits/`](inits/) | material |
 | [`plans/`](plans/) | protocol, preregistration, pricing — what was registered before running |
 | [`results/`](results/) | aggregate results across runs |

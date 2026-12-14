@@ -183,12 +183,19 @@ def write_journal(path: Path, ident: dict, rounds: list[dict], extra: dict | Non
 
 
 def run(scorer: MarginScorer, objective: str, journal: Path, ident: dict, *, keep: int,
-        on_round=None) -> dict:
-    """The greedy search to ``keep`` blocks, resumed from ``journal`` when it holds rounds of this identity."""
+        on_round=None, protect=()) -> dict:
+    """The greedy search to ``keep`` blocks, resumed from ``journal`` when it holds rounds of this identity.
+
+    ``protect``: teacher blocks no round may remove (`greedy_removal`'s own eligibility rule; empty for every
+    search before 2026-12-14). With it, every recorded round is checked against the protected rule too, and the
+    identity must name it (the caller's ``ident``)."""
     from aadistill.initialization.statistics.contribution import greedy_removal, resumed_round_problems
     n = scorer.n_layers
+    protect = sorted({int(i) for i in protect})
+    if protect and ident.get("protect") != protect:
+        raise DMSError(f"the search protects {protect} but its identity names {ident.get('protect')!r}")
     done = read_journal(journal, ident)
-    bad = resumed_round_problems([x["record"] for x in done], n)
+    bad = resumed_round_problems([x["record"] for x in done], n, protect=protect)
     if bad:
         raise DMSError(f"{journal}: the journal's rounds are not greedy rounds: {bad[:3]}")
     score_round = scorer.grad_round if objective == "grad" else scorer.real_round
@@ -216,7 +223,7 @@ def run(scorer: MarginScorer, objective: str, journal: Path, ident: dict, *, kee
         raise DMSError("score_round scores every round; a single-subset score is never asked for")
 
     greedy_removal(_one_at_a_time, n, n - int(keep), completed_rounds=[x["record"] for x in done],
-                   on_round=persist, score_round=score_round)
+                   on_round=persist, score_round=score_round, protect=protect)
     order = [int(x["record"]["chosen"]) for x in rounds]
     return {"objective": objective, "removal_order": order, "kept": [i for i in range(n) if i not in set(order)],
-            "rounds_resumed": len(done), "resume_anchor": anchor}
+            "rounds_resumed": len(done), "resume_anchor": anchor, **({"protect": protect} if protect else {})}

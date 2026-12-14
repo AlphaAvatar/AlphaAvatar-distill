@@ -48,14 +48,20 @@ SCHEMA = "aadistill.stage1.depth_recurrence.init_record/v2"
 BASE_CONFIG = REPO / "configs/stages/stage-1/depth_recurrence/base_config.json"
 RECURRENT_CONFIG = DC.RECURRENT_CONFIG
 INITS = DC.RECURRENCE_LOGS / "inits"
-PATHS = ("KEPT", "MERGED", "SPLIT", "REAL")
+PATHS = ("KEPT", "MERGED", "SPLIT", "REAL", "RFL", "UFL")
 #: the base whose schedule and config a path executes (MERGED, superseded, ran V1's blocks on the KEPT schedule);
 #: REAL (V3-MSE-R, 2026-12-11) is R's 16 kept blocks, its schedule in V3-MSE-R's own training design
-SCHEDULE_OF = {"KEPT": "KEPT", "MERGED": "KEPT", "SPLIT": "SPLIT", "REAL": "REAL"}
+SCHEDULE_OF = {"KEPT": "KEPT", "MERGED": "KEPT", "SPLIT": "SPLIT", "REAL": "REAL", "RFL": "RFL", "UFL": "UFL"}
+#: RFL and UFL (2026-12-14): the R-FL and U-FL-16 inits (depth_margin_selection's endpoint-preserving selection),
+#: each executed by its V3 arm; every derivation of theirs is `v3_mse_fl`'s, as REAL's is `v3_mse_training`'s
+FL_BASES = ("RFL", "UFL")
 
 
 def design_for(base: str) -> dict:
-    """The design that holds a base's schedule: V3-MSE-R's training design for REAL, DMR1-R's for the others."""
+    """The design that holds a base's schedule: V3-MSE-R's training design for REAL, the FL design for RFL and UFL,
+    DMR1-R's for the others."""
+    if SCHEDULE_OF.get(base) in FL_BASES:
+        return DC.read_json(DC.V3_MSE_FL_DESIGN)
     return DC.read_json(DC.V3_MSE_DESIGN) if SCHEDULE_OF.get(base) == "REAL" else DC.recurrence_design()
 
 
@@ -88,6 +94,12 @@ def spans_of(base: str) -> list[tuple[int, ...]]:
     if base == "REAL":
         from stages.depth_recurrence import v3_mse as V3
         return [tuple(s) for s in V3.schedule()["spans"]]
+    if base in FL_BASES:
+        from stages.depth_recurrence import v3_mse_fl as FL
+        sch = FL.schedule(FL.BASES[base])
+        if sch is None:
+            raise ScheduleError(f"the {base} base has no mapping yet ({FL.PENDING})")
+        return [tuple(s) for s in sch["spans"]]
     raise ScheduleError(f"{base!r} is not one of {PATHS}")
 
 
@@ -184,6 +196,13 @@ def legal_path(choice: str, root: Path = REPO) -> dict:
     if choice == "REAL":
         from stages.depth_recurrence import v3_mse as V3
         return {"base_init_record": dict(V3.baseline(root)["init_record"]), "control_arm": "depth_margin_real"}
+    if choice in FL_BASES:
+        from stages.depth_recurrence import v3_mse_fl as FL
+        arm = FL.BASES[choice]
+        p = FL.selection_record_path(arm)
+        if not p.is_file():
+            raise ScheduleError(f"the {choice} base's selection init record is not written ({FL.PENDING})")
+        return {"base_init_record": {"path": rel(p, root), "sha256": sha256_file(p)}, "control_arm": "depth_loop_real_mse"}
     raise ScheduleError(f"{choice!r} is not one of {PATHS}")
 
 
@@ -196,6 +215,9 @@ def init_record(arm: str, root: Path = REPO) -> dict:
     if path == "REAL":
         from stages.depth_recurrence import v3_mse_training as VT
         return VT.init_record(root)
+    if path in FL_BASES:
+        from stages.depth_recurrence import v3_mse_fl as FL
+        return FL.init_record(arm, root)
     base_ref = legal_path(path, root)["base_init_record"]
     bp = root / base_ref["path"]
     if sha256_file(bp) != base_ref["sha256"]:
@@ -250,6 +272,9 @@ def init_record_problems(rec: dict, *, arm: str, root: Path = REPO) -> list[str]
         if base_of(arm) == "REAL":
             from stages.depth_recurrence import v3_mse_training as VT
             return VT.init_record_problems(rec, root)
+        if base_of(arm) in FL_BASES:
+            from stages.depth_recurrence import v3_mse_fl as FL
+            return FL.init_record_problems(rec, arm, root)
     except ScheduleError as exc:
         return [str(exc)]
     try:

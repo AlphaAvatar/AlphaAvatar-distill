@@ -3046,6 +3046,22 @@ ROUNDS: tuple[tuple[str, str, dict[str, str]], ...] = (
             "names map one to one onto the class's). Formal attempt v3_mse_train_20261212_115644 stopped at its "
             "engine check on these names ('checkpoint weight embed_tokens.weight has no vLLM parameter', $0.153).",
      }),
+    ("da8589c30ff77a50dbbf7b333211eab975d6cdff",
+     "Endpoint-preserving inits and the parallel V3 recoveries, prepared at $0 (maintainer brief 2026-12-14)",
+     {
+        "src/aadistill/initialization/planning/depth_selection.py":
+            "NEW MODULE: search-free depth selections, generic over the teacher's depth and the student's: "
+            "`uniform_endpoint_kept(n_layers, keep)` keeps the first and the last block and the first block of each "
+            "of keep - 2 near-equal contiguous interior groups (s_i = 1 + round_half_up(i (N - 2) / (K - 2)) on exact "
+            "integers), `endpoint_layers`, `round_half_up`, `groups_of`. No model, experiment or depth is named; "
+            "tests/initialization/test_depth_selection.py (every depth 2..80, the exact-half case).",
+        "src/aadistill/training/train.py":
+            "SEMANTIC CHANGE (observation only): `gradient_monitor.steps` may hold 0 -- the untrained weights, read "
+            "once by the read-only monitor after the step-0 validation and before the first update of a fresh run, "
+            "never on a resume. A config without 0 runs exactly as before; with it the run trains bit for bit as "
+            "without the monitor (tests/training/test_gradient_monitor.py: step 0 before the first train_step, "
+            "parameters equal, a resume never repeats it).",
+     }),
 )
 
 

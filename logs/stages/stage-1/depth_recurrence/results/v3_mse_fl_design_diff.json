@@ -1,0 +1,4167 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.v3_mse_fl_design_diff/v1",
+ "v3_mse_r_design": {
+  "path": "configs/stages/stage-1/depth_recurrence/v3_mse_training_design.json",
+  "sha256": "1b2c069dff5bc63661d65be40b1c229f837341a0f33f2e43f03035d123fce327"
+ },
+ "design": "configs/stages/stage-1/depth_recurrence/v3_mse_fl_training_design.json",
+ "changed": [
+  {
+   "field": "analysis.beside",
+   "v3_mse_r": "whether the term improved the intermediate representation (per-layer relative error and cosine at each validation's state probe and each monitor step) and whether that became reasoning: the other capability units, terminations, context-limit hits, decode speed, KV cache and logical-layer compute; V2-D, V2-M and v1.1-mix as background only, never in place of R's same-seed control",
+   "fl": "per task family, terminations (natural, degeneration, context limit), per-item transitions, decode speed, throughput and KV cache, every capability and behaviour unit; the hidden-state diagnostics (per-layer validation MSE with its ranking, state probe, per-execution error, the endpoints, the longest block); R as the Stage 1 depth baseline",
+   "allowed_by": "analysis",
+   "why": "the three comparisons of the brief"
+  },
+  {
+   "field": "analysis.comparison.0",
+   "v3_mse_r": "depth_loop_real_mse-s20260726",
+   "fl": "<absent>",
+   "allowed_by": "analysis",
+   "why": "the three comparisons of the brief"
+  },
+  {
+   "field": "analysis.comparison.1",
+   "v3_mse_r": "depth_margin_real-s20260726",
+   "fl": "<absent>",
+   "allowed_by": "analysis",
+   "why": "the three comparisons of the brief"
+  },
+  {
+   "field": "analysis.comparisons.0.pair.0",
+   "v3_mse_r": "<absent>",
+   "fl": "depth_loop_rfl_mse-s20260726",
+   "allowed_by": "analysis",
+   "why": "the three comparisons of the brief"
+  },
+  {
+   "field": "analysis.comparisons.0.pair.1",
+   "v3_mse_r": "<absent>",
+   "fl": "depth_loop_real_mse-s20260726",
+   "allowed_by": "analysis",
+   "why": "the three comparisons of the brief"
+  },
+  {
+   "field": "analysis.comparisons.0.reads",
+   "v3_mse_r": "<absent>",
+   "fl": "the endpoint protection with the re-selection, together (R-FL vs R's mapping)",
+   "allowed_by": "analysis",
+   "why": "the three comparisons of the brief"
+  },
+  {
+   "field": "analysis.comparisons.1.pair.0",
+   "v3_mse_r": "<absent>",
+   "fl": "depth_loop_ufl_mse-s20260726",
+   "allowed_by": "analysis",
+   "why": "the three comparisons of the brief"
+  },
+  {
+   "field": "analysis.comparisons.1.pair.1",
+   "v3_mse_r": "<absent>",
+   "fl": "depth_loop_rfl_mse-s20260726",
+   "allowed_by": "analysis",
+   "why": "the three comparisons of the brief"
+  },
+  {
+   "field": "analysis.comparisons.1.reads",
+   "v3_mse_r": "<absent>",
+   "fl": "uniform selection vs real-margin selection, both endpoint-preserving",
+   "allowed_by": "analysis",
+   "why": "the three comparisons of the brief"
+  },
+  {
+   "field": "analysis.comparisons.2.pair.0",
+   "v3_mse_r": "<absent>",
+   "fl": "depth_loop_ufl_mse-s20260726",
+   "allowed_by": "analysis",
+   "why": "the three comparisons of the brief"
+  },
+  {
+   "field": "analysis.comparisons.2.pair.1",
+   "v3_mse_r": "<absent>",
+   "fl": "depth_loop_real_mse-s20260726",
+   "allowed_by": "analysis",
+   "why": "the three comparisons of the brief"
+  },
+  {
+   "field": "analysis.comparisons.2.reads",
+   "v3_mse_r": "<absent>",
+   "fl": "the uniform structure against the existing V3",
+   "allowed_by": "analysis",
+   "why": "the three comparisons of the brief"
+  },
+  {
+   "field": "analysis.no_rule",
+   "v3_mse_r": "no test, winner, promotion threshold, second seed or baseline replacement",
+   "fl": "single seed, exploratory: no test, winner, promotion threshold, second seed or baseline replacement",
+   "allowed_by": "analysis",
+   "why": "the three comparisons of the brief"
+  },
+  {
+   "field": "authorizes",
+   "v3_mse_r": "nothing: a v3_mse_train grant would fund the one session",
+   "fl": "nothing: a v3_mse_fl_train grant would fund the one parallel session",
+   "allowed_by": "authorizes",
+   "why": "the kind of this round"
+  },
+  {
+   "field": "comparator.arm",
+   "v3_mse_r": "depth_margin_real",
+   "fl": "<absent>",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.baseline_id",
+   "v3_mse_r": "stage1.depth.real_margin_v1",
+   "fl": "<absent>",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.evidence_dir",
+   "v3_mse_r": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_214016/evidence/depth_margin_real-s20260726",
+   "fl": "<absent>",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.final_sha256",
+   "v3_mse_r": "e8b05426a82b8dd555de95fc29d3459e22b84e85340c5165d02b1673d179933c",
+   "fl": "<absent>",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.finals_record.path",
+   "v3_mse_r": "logs/stages/stage-1/depth_margin_selection/storage/finals_depth_margin_real.json",
+   "fl": "<absent>",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.finals_record.sha256",
+   "v3_mse_r": "1a683a6ec190f77b2509294b194c1111df244db8fd26326cf17688eee1d40cb3",
+   "fl": "<absent>",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.kept_on",
+   "v3_mse_r": "dev_box",
+   "fl": "<absent>",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.r.arm",
+   "v3_mse_r": "<absent>",
+   "fl": "depth_margin_real",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.r.baseline_id",
+   "v3_mse_r": "<absent>",
+   "fl": "stage1.depth.real_margin_v1",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.r.evidence_dir",
+   "v3_mse_r": "<absent>",
+   "fl": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_214016/evidence/depth_margin_real-s20260726",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.r.final_sha256",
+   "v3_mse_r": "<absent>",
+   "fl": "e8b05426a82b8dd555de95fc29d3459e22b84e85340c5165d02b1673d179933c",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.r.finals_record.path",
+   "v3_mse_r": "<absent>",
+   "fl": "logs/stages/stage-1/depth_margin_selection/storage/finals_depth_margin_real.json",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.r.finals_record.sha256",
+   "v3_mse_r": "<absent>",
+   "fl": "1a683a6ec190f77b2509294b194c1111df244db8fd26326cf17688eee1d40cb3",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.r.kept_on",
+   "v3_mse_r": "<absent>",
+   "fl": "dev_box",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.r.reuse",
+   "v3_mse_r": "<absent>",
+   "fl": "R's seed-20260726 training and evaluation, never retrained or re-evaluated",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.r.secured_evaluation",
+   "v3_mse_r": "<absent>",
+   "fl": "~/aad-artifacts/stage1_depth_margin_selection/dms_train_20261204_214016/store/out",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.r.seed",
+   "v3_mse_r": "<absent>",
+   "fl": 20260726,
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.r.training_plan.path",
+   "v3_mse_r": "<absent>",
+   "fl": "logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_real.json",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.r.training_plan.sha256",
+   "v3_mse_r": "<absent>",
+   "fl": "716f05ad8d58e0ded1cbee8bc2fbd94a0d010b35f0b07da1dbc44e3f7454fbec",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.r.training_run",
+   "v3_mse_r": "<absent>",
+   "fl": "dms_train_20261204_214016",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.r.unit",
+   "v3_mse_r": "<absent>",
+   "fl": "depth_margin_real-s20260726",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.reuse",
+   "v3_mse_r": "R's seed-20260726 training and evaluation, never retrained or re-evaluated (its final, recipe, protocol and generation files verified, v3_mse_training.control_check)",
+   "fl": "<absent>",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.scope",
+   "v3_mse_r": "no V2-R: V3-MSE-R against R measures recurrent execution and the hidden-state term TOGETHER; it cannot identify the term's own causal contribution",
+   "fl": "<absent>",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.secured_evaluation",
+   "v3_mse_r": "~/aad-artifacts/stage1_depth_margin_selection/dms_train_20261204_214016/store/out",
+   "fl": "<absent>",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.seed",
+   "v3_mse_r": 20260726,
+   "fl": "<absent>",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.training_plan.path",
+   "v3_mse_r": "logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_real.json",
+   "fl": "<absent>",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.training_plan.sha256",
+   "v3_mse_r": "716f05ad8d58e0ded1cbee8bc2fbd94a0d010b35f0b07da1dbc44e3f7454fbec",
+   "fl": "<absent>",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.training_run",
+   "v3_mse_r": "dms_train_20261204_214016",
+   "fl": "<absent>",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.unit",
+   "v3_mse_r": "depth_margin_real-s20260726",
+   "fl": "<absent>",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.v3_mse_r.result",
+   "v3_mse_r": "<absent>",
+   "fl": "logs/stages/stage-1/depth_recurrence/results/v3_mse_r_result.json",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.v3_mse_r.reuse",
+   "v3_mse_r": "<absent>",
+   "fl": "sealed, never retrained or regenerated",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "comparator.v3_mse_r.unit",
+   "v3_mse_r": "<absent>",
+   "fl": "depth_loop_real_mse-s20260726",
+   "allowed_by": "comparator",
+   "why": "V3-MSE-R (the direct control) and R (the baseline), both reused"
+  },
+  {
+   "field": "derived_from_v3_mse_r.path",
+   "v3_mse_r": "<absent>",
+   "fl": "configs/stages/stage-1/depth_recurrence/v3_mse_training_design.json",
+   "allowed_by": "derived_from_v3_mse_r",
+   "why": "names the design it is derived from"
+  },
+  {
+   "field": "derived_from_v3_mse_r.rule",
+   "v3_mse_r": "<absent>",
+   "fl": "every key not replaced here is V3-MSE-R's (design_diff lists each replaced key and why)",
+   "allowed_by": "derived_from_v3_mse_r",
+   "why": "names the design it is derived from"
+  },
+  {
+   "field": "derived_from_v3_mse_r.sha256",
+   "v3_mse_r": "<absent>",
+   "fl": "1b2c069dff5bc63661d65be40b1c229f837341a0f33f2e43f03035d123fce327",
+   "allowed_by": "derived_from_v3_mse_r",
+   "why": "names the design it is derived from"
+  },
+  {
+   "field": "diagnostics.gradient_monitor.config.steps.0",
+   "v3_mse_r": 100,
+   "fl": 0,
+   "allowed_by": "diagnostics.gradient_monitor.config.steps",
+   "why": "step 0 measured in the run (new inits)"
+  },
+  {
+   "field": "diagnostics.gradient_monitor.config.steps.1",
+   "v3_mse_r": 1212,
+   "fl": 100,
+   "allowed_by": "diagnostics.gradient_monitor.config.steps",
+   "why": "step 0 measured in the run (new inits)"
+  },
+  {
+   "field": "diagnostics.gradient_monitor.config.steps.2",
+   "v3_mse_r": 3636,
+   "fl": 1212,
+   "allowed_by": "diagnostics.gradient_monitor.config.steps",
+   "why": "step 0 measured in the run (new inits)"
+  },
+  {
+   "field": "diagnostics.gradient_monitor.config.steps.3",
+   "v3_mse_r": 6060,
+   "fl": 3636,
+   "allowed_by": "diagnostics.gradient_monitor.config.steps",
+   "why": "step 0 measured in the run (new inits)"
+  },
+  {
+   "field": "diagnostics.gradient_monitor.config.steps.4",
+   "v3_mse_r": 8484,
+   "fl": 6060,
+   "allowed_by": "diagnostics.gradient_monitor.config.steps",
+   "why": "step 0 measured in the run (new inits)"
+  },
+  {
+   "field": "diagnostics.gradient_monitor.config.steps.5",
+   "v3_mse_r": 9701,
+   "fl": 8484,
+   "allowed_by": "diagnostics.gradient_monitor.config.steps",
+   "why": "step 0 measured in the run (new inits)"
+  },
+  {
+   "field": "diagnostics.gradient_monitor.config.steps.6",
+   "v3_mse_r": "<absent>",
+   "fl": 9701,
+   "allowed_by": "diagnostics.gradient_monitor.config.steps",
+   "why": "step 0 measured in the run (new inits)"
+  },
+  {
+   "field": "diagnostics.gradient_monitor.step0",
+   "v3_mse_r": "logs/stages/stage-1/depth_recurrence/results/v3_mse_monitor_step0.json: the diagnostic's own reading of the same two batches at the untrained init, reused (no paid re-measurement)",
+   "fl": "measured IN each run at step 0 (the untrained init, before the first update), on the same two fixed batches: both inits are new, so V3-MSE-R's step 0 (its diagnostic's, on R's init) is never reused",
+   "allowed_by": "diagnostics.gradient_monitor.step0",
+   "why": "step 0 is measured, never V3-MSE-R's reused"
+  },
+  {
+   "field": "diagnostics.gradient_monitor.what",
+   "v3_mse_r": "after the optimizer step of each listed step, on two FIXED training batches: the gradient of 0.25 CE + KD (g_b) and of L_MSE (g_m, weight 1) at the current weights, compared tensor by tensor in float64 (g_b staged in host memory); rho = ||2.5 g_m|| / ||g_b||, C = cos(g_b, g_m), C_total = cos(g_b, g_b + 2.5 g_m), the losses (raw and weighted), whole model, each of the 16 parameter blocks and each parameter category (gradient squared-norm shares), and per logical layer the relative error, cosine, norm ratio and direct share of L_MSE (aadistill.training.train.Trainer.gradient_monitor, logged as gradient_monitor events)",
+   "fl": "after the optimizer step of each listed step, on two FIXED training batches: the gradient of 0.25 CE + KD (g_b) and of L_MSE (g_m, weight 1) at the current weights, compared tensor by tensor in float64 (g_b staged in host memory); rho = ||2.5 g_m|| / ||g_b||, C = cos(g_b, g_m), C_total = cos(g_b, g_b + 2.5 g_m), the losses (raw and weighted), whole model, each parameter block and each parameter category (gradient squared-norm shares), and per logical layer the relative error, cosine, norm ratio and direct share of L_MSE (aadistill.training.train.Trainer.gradient_monitor, logged as gradient_monitor events)",
+   "allowed_by": "diagnostics.gradient_monitor.what",
+   "why": "'each of the 16 parameter blocks' -> 'each parameter block' (wording)"
+  },
+  {
+   "field": "diagnostics.longest_block.endpoints",
+   "v3_mse_r": "<absent>",
+   "fl": "the first and the last logical layer and their blocks reported apart at every validation and monitor node (state probe, per-layer validation MSE, per-block gradient)",
+   "allowed_by": "diagnostics.longest_block",
+   "why": "the longest recurrent block derived per mapping, the endpoints and the ranking"
+  },
+  {
+   "field": "diagnostics.longest_block.ranking",
+   "v3_mse_r": "<absent>",
+   "fl": "every validation node: the 36 logical layers' validation MSE ranked, the top 10 named",
+   "allowed_by": "diagnostics.longest_block",
+   "why": "the longest recurrent block derived per mapping, the endpoints and the ranking"
+  },
+  {
+   "field": "diagnostics.longest_block.rule",
+   "v3_mse_r": "<absent>",
+   "fl": "derived from each arm's mapping (schedules.<base>.longest: every block with the most calls, ties all named), never assumed to be block 14 or nine calls",
+   "allowed_by": "diagnostics.longest_block",
+   "why": "the longest recurrent block derived per mapping, the endpoints and the ranking"
+  },
+  {
+   "field": "execution.after_release",
+   "v3_mse_r": "<absent>",
+   "fl": "each arm proceeds on its own; a failing arm keeps its last verified save point and its closeout record, and never stops the other; a later attempt resumes only the arms not done",
+   "allowed_by": "execution",
+   "why": "the parallel session"
+  },
+  {
+   "field": "execution.mode",
+   "v3_mse_r": "<absent>",
+   "fl": "parallel: both arms in ONE session on ONE pod with two NVIDIA L40S, one training process per arm pinned to its own GPU (CUDA_VISIBLE_DEVICES), separate state, optimizer, save points, logs, finals and evaluations; no cross-model DDP, no shared GPU",
+   "allowed_by": "execution",
+   "why": "the parallel session"
+  },
+  {
+   "field": "execution.release",
+   "v3_mse_r": "<absent>",
+   "fl": "neither arm takes its first optimizer step before both are READY (init, plan, data, teacher, GPU, engine check, budget and storage checked); one pod-wide barrier releases both, recording each side's ready, release and first-step times; a side that fails before READY, or a barrier timeout, stops both before any training (pair_driver)",
+   "allowed_by": "execution",
+   "why": "the parallel session"
+  },
+  {
+   "field": "not_authorized.0",
+   "v3_mse_r": "formal V3-MSE-R training until its own grant",
+   "fl": "the dms_select_fl session and the formal training until their own grants",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.1",
+   "v3_mse_r": "eval-set-1 before it",
+   "fl": "eval-set-1 before the training",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.10",
+   "v3_mse_r": "<absent>",
+   "fl": "a cap raise or top-up",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.11",
+   "v3_mse_r": "<absent>",
+   "fl": "deleting or moving a protected weight",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.2",
+   "v3_mse_r": "V2-R",
+   "fl": "a second seed",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.3",
+   "v3_mse_r": "V3-MSE-Mix rebuild or training",
+   "fl": "V3-MSE-Mix",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.4",
+   "v3_mse_r": "another MSE normalization's training",
+   "fl": "a cosine, delta or other auxiliary loss",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.5",
+   "v3_mse_r": "a second seed",
+   "fl": "a recurrence-aware margin search",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.6",
+   "v3_mse_r": "a dynamic lambda",
+   "fl": "19-layer inits",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.7",
+   "v3_mse_r": "a cap raise or top-up",
+   "fl": "R-FL or U-FL non-recurrent recovery",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.8",
+   "v3_mse_r": "deleting a protected weight",
+   "fl": "retraining or re-evaluating R or V3-MSE-R",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.9",
+   "v3_mse_r": "closing Stage 1 depth-initialization research",
+   "fl": "any V2 work",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "schedules.REAL.base_config.is",
+   "v3_mse_r": "R's init config.json, byte for byte (relay copy re-hashed)",
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.base_config.path",
+   "v3_mse_r": "configs/stages/stage-1/depth_recurrence/base_config_real.json",
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.base_config.sha256",
+   "v3_mse_r": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db",
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.config.path",
+   "v3_mse_r": "configs/stages/stage-1/depth_recurrence/recurrent_config_real.json",
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.config.sha256",
+   "v3_mse_r": "6ca03c648ee9c6b31f1783bfe8a627f2b92cdca00adc54068190a83b759e2f13",
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.executions_per_block.0",
+   "v3_mse_r": 2,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.executions_per_block.1",
+   "v3_mse_r": 1,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.executions_per_block.10",
+   "v3_mse_r": 2,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.executions_per_block.11",
+   "v3_mse_r": 2,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.executions_per_block.12",
+   "v3_mse_r": 3,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.executions_per_block.13",
+   "v3_mse_r": 2,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.executions_per_block.14",
+   "v3_mse_r": 9,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.executions_per_block.15",
+   "v3_mse_r": 3,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.executions_per_block.2",
+   "v3_mse_r": 2,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.executions_per_block.3",
+   "v3_mse_r": 1,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.executions_per_block.4",
+   "v3_mse_r": 1,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.executions_per_block.5",
+   "v3_mse_r": 2,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.executions_per_block.6",
+   "v3_mse_r": 1,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.executions_per_block.7",
+   "v3_mse_r": 1,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.executions_per_block.8",
+   "v3_mse_r": 3,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.executions_per_block.9",
+   "v3_mse_r": 1,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.0",
+   "v3_mse_r": 0,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.1",
+   "v3_mse_r": 0,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.10",
+   "v3_mse_r": 7,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.11",
+   "v3_mse_r": 8,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.12",
+   "v3_mse_r": 8,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.13",
+   "v3_mse_r": 8,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.14",
+   "v3_mse_r": 9,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.15",
+   "v3_mse_r": 10,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.16",
+   "v3_mse_r": 10,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.17",
+   "v3_mse_r": 11,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.18",
+   "v3_mse_r": 11,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.19",
+   "v3_mse_r": 12,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.2",
+   "v3_mse_r": 1,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.20",
+   "v3_mse_r": 12,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.21",
+   "v3_mse_r": 12,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.22",
+   "v3_mse_r": 13,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.23",
+   "v3_mse_r": 13,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.24",
+   "v3_mse_r": 14,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.25",
+   "v3_mse_r": 14,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.26",
+   "v3_mse_r": 14,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.27",
+   "v3_mse_r": 14,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.28",
+   "v3_mse_r": 14,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.29",
+   "v3_mse_r": 14,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.3",
+   "v3_mse_r": 2,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.30",
+   "v3_mse_r": 14,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.31",
+   "v3_mse_r": 14,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.32",
+   "v3_mse_r": 14,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.33",
+   "v3_mse_r": 15,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.34",
+   "v3_mse_r": 15,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.35",
+   "v3_mse_r": 15,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.4",
+   "v3_mse_r": 2,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.5",
+   "v3_mse_r": 3,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.6",
+   "v3_mse_r": 4,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.7",
+   "v3_mse_r": 5,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.8",
+   "v3_mse_r": 5,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.layer_to_block.9",
+   "v3_mse_r": 6,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.longest_block.block",
+   "v3_mse_r": 14,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.longest_block.calls",
+   "v3_mse_r": 9,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.longest_block.logical_layers.0",
+   "v3_mse_r": 24,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.longest_block.logical_layers.1",
+   "v3_mse_r": 25,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.longest_block.logical_layers.2",
+   "v3_mse_r": 26,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.longest_block.logical_layers.3",
+   "v3_mse_r": 27,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.longest_block.logical_layers.4",
+   "v3_mse_r": 28,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.longest_block.logical_layers.5",
+   "v3_mse_r": 29,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.longest_block.logical_layers.6",
+   "v3_mse_r": 30,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.longest_block.logical_layers.7",
+   "v3_mse_r": 31,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.longest_block.logical_layers.8",
+   "v3_mse_r": 32,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.longest_block.teacher_layer_1based",
+   "v3_mse_r": 25,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.n_logical_layers",
+   "v3_mse_r": 36,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.n_parameter_blocks",
+   "v3_mse_r": 16,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.of",
+   "v3_mse_r": "the REAL base (V3-MSE-R): R's 16 kept blocks (depth_initialization_baseline, stage1.depth.real_margin_v1)",
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.0",
+   "v3_mse_r": 0,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.1",
+   "v3_mse_r": 1,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.10",
+   "v3_mse_r": 10,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.11",
+   "v3_mse_r": 11,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.12",
+   "v3_mse_r": 12,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.13",
+   "v3_mse_r": 13,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.14",
+   "v3_mse_r": 14,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.15",
+   "v3_mse_r": 15,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.16",
+   "v3_mse_r": 16,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.17",
+   "v3_mse_r": 17,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.18",
+   "v3_mse_r": 18,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.19",
+   "v3_mse_r": 19,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.2",
+   "v3_mse_r": 2,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.20",
+   "v3_mse_r": 20,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.21",
+   "v3_mse_r": 21,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.22",
+   "v3_mse_r": 22,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.23",
+   "v3_mse_r": 23,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.24",
+   "v3_mse_r": 24,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.25",
+   "v3_mse_r": 25,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.26",
+   "v3_mse_r": 26,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.27",
+   "v3_mse_r": 27,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.28",
+   "v3_mse_r": 28,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.29",
+   "v3_mse_r": 29,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.3",
+   "v3_mse_r": 3,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.30",
+   "v3_mse_r": 30,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.31",
+   "v3_mse_r": 31,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.32",
+   "v3_mse_r": 32,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.33",
+   "v3_mse_r": 33,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.34",
+   "v3_mse_r": 34,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.35",
+   "v3_mse_r": 35,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.4",
+   "v3_mse_r": 4,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.5",
+   "v3_mse_r": 5,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.6",
+   "v3_mse_r": 6,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.7",
+   "v3_mse_r": 7,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.8",
+   "v3_mse_r": 8,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.root_layer_of_layer.9",
+   "v3_mse_r": 9,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.rule",
+   "v3_mse_r": "recurrent_depth.schedule_from_spans(layer_merge.spans_from_kept_blocks(36, R's kept layers)): V2-D's rule; block j runs |S_j| times in a row; logical layer p stands where teacher layer p stood",
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.0.0",
+   "v3_mse_r": 0,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.0.1",
+   "v3_mse_r": 1,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.1.0",
+   "v3_mse_r": 2,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.10.0",
+   "v3_mse_r": 15,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.10.1",
+   "v3_mse_r": 16,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.11.0",
+   "v3_mse_r": 17,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.11.1",
+   "v3_mse_r": 18,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.12.0",
+   "v3_mse_r": 19,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.12.1",
+   "v3_mse_r": 20,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.12.2",
+   "v3_mse_r": 21,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.13.0",
+   "v3_mse_r": 22,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.13.1",
+   "v3_mse_r": 23,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.14.0",
+   "v3_mse_r": 24,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.14.1",
+   "v3_mse_r": 25,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.14.2",
+   "v3_mse_r": 26,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.14.3",
+   "v3_mse_r": 27,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.14.4",
+   "v3_mse_r": 28,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.14.5",
+   "v3_mse_r": 29,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.14.6",
+   "v3_mse_r": 30,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.14.7",
+   "v3_mse_r": 31,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.14.8",
+   "v3_mse_r": 32,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.15.0",
+   "v3_mse_r": 33,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.15.1",
+   "v3_mse_r": 34,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.15.2",
+   "v3_mse_r": 35,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.2.0",
+   "v3_mse_r": 3,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.2.1",
+   "v3_mse_r": 4,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.3.0",
+   "v3_mse_r": 5,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.4.0",
+   "v3_mse_r": 6,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.5.0",
+   "v3_mse_r": 7,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.5.1",
+   "v3_mse_r": 8,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.6.0",
+   "v3_mse_r": 9,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.7.0",
+   "v3_mse_r": 10,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.8.0",
+   "v3_mse_r": 11,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.8.1",
+   "v3_mse_r": 12,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.8.2",
+   "v3_mse_r": 13,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.spans.9.0",
+   "v3_mse_r": 14,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.0.calls",
+   "v3_mse_r": 2,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.0.supervised_teacher_layers.0",
+   "v3_mse_r": 1,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.0.supervised_teacher_layers.1",
+   "v3_mse_r": 2,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.0.teacher_layer",
+   "v3_mse_r": 1,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.1.calls",
+   "v3_mse_r": 1,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.1.supervised_teacher_layers.0",
+   "v3_mse_r": 3,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.1.supervised_teacher_layers.1",
+   "v3_mse_r": 3,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.1.teacher_layer",
+   "v3_mse_r": 3,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.10.calls",
+   "v3_mse_r": 2,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.10.supervised_teacher_layers.0",
+   "v3_mse_r": 16,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.10.supervised_teacher_layers.1",
+   "v3_mse_r": 17,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.10.teacher_layer",
+   "v3_mse_r": 16,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.11.calls",
+   "v3_mse_r": 2,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.11.supervised_teacher_layers.0",
+   "v3_mse_r": 18,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.11.supervised_teacher_layers.1",
+   "v3_mse_r": 19,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.11.teacher_layer",
+   "v3_mse_r": 18,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.12.calls",
+   "v3_mse_r": 3,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.12.supervised_teacher_layers.0",
+   "v3_mse_r": 20,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.12.supervised_teacher_layers.1",
+   "v3_mse_r": 22,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.12.teacher_layer",
+   "v3_mse_r": 20,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.13.calls",
+   "v3_mse_r": 2,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.13.supervised_teacher_layers.0",
+   "v3_mse_r": 23,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.13.supervised_teacher_layers.1",
+   "v3_mse_r": 24,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.13.teacher_layer",
+   "v3_mse_r": 23,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.14.calls",
+   "v3_mse_r": 9,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.14.supervised_teacher_layers.0",
+   "v3_mse_r": 25,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.14.supervised_teacher_layers.1",
+   "v3_mse_r": 33,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.14.teacher_layer",
+   "v3_mse_r": 25,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.15.calls",
+   "v3_mse_r": 3,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.15.supervised_teacher_layers.0",
+   "v3_mse_r": 34,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.15.supervised_teacher_layers.1",
+   "v3_mse_r": 36,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.15.teacher_layer",
+   "v3_mse_r": 34,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.2.calls",
+   "v3_mse_r": 2,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.2.supervised_teacher_layers.0",
+   "v3_mse_r": 4,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.2.supervised_teacher_layers.1",
+   "v3_mse_r": 5,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.2.teacher_layer",
+   "v3_mse_r": 4,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.3.calls",
+   "v3_mse_r": 1,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.3.supervised_teacher_layers.0",
+   "v3_mse_r": 6,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.3.supervised_teacher_layers.1",
+   "v3_mse_r": 6,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.3.teacher_layer",
+   "v3_mse_r": 6,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.4.calls",
+   "v3_mse_r": 1,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.4.supervised_teacher_layers.0",
+   "v3_mse_r": 7,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.4.supervised_teacher_layers.1",
+   "v3_mse_r": 7,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.4.teacher_layer",
+   "v3_mse_r": 7,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.5.calls",
+   "v3_mse_r": 2,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.5.supervised_teacher_layers.0",
+   "v3_mse_r": 8,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.5.supervised_teacher_layers.1",
+   "v3_mse_r": 9,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.5.teacher_layer",
+   "v3_mse_r": 8,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.6.calls",
+   "v3_mse_r": 1,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.6.supervised_teacher_layers.0",
+   "v3_mse_r": 10,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.6.supervised_teacher_layers.1",
+   "v3_mse_r": 10,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.6.teacher_layer",
+   "v3_mse_r": 10,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.7.calls",
+   "v3_mse_r": 1,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.7.supervised_teacher_layers.0",
+   "v3_mse_r": 11,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.7.supervised_teacher_layers.1",
+   "v3_mse_r": 11,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.7.teacher_layer",
+   "v3_mse_r": 11,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.8.calls",
+   "v3_mse_r": 3,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.8.supervised_teacher_layers.0",
+   "v3_mse_r": 12,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.8.supervised_teacher_layers.1",
+   "v3_mse_r": 14,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.8.teacher_layer",
+   "v3_mse_r": 12,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.9.calls",
+   "v3_mse_r": 1,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.9.supervised_teacher_layers.0",
+   "v3_mse_r": 15,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.9.supervised_teacher_layers.1",
+   "v3_mse_r": 15,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.REAL.table_1based.9.teacher_layer",
+   "v3_mse_r": 15,
+   "fl": "<absent>",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.RFL.base_config.path",
+   "v3_mse_r": "<absent>",
+   "fl": "configs/stages/stage-1/depth_recurrence/base_config_real.json",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.RFL.base_config.sha256",
+   "v3_mse_r": "<absent>",
+   "fl": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.RFL.config.path",
+   "v3_mse_r": "<absent>",
+   "fl": "configs/stages/stage-1/depth_recurrence/recurrent_config_rfl.json",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.RFL.config.sha256",
+   "v3_mse_r": "<absent>",
+   "fl": null,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.RFL.of",
+   "v3_mse_r": "<absent>",
+   "fl": "the RFL base (V3-MSE-R-FL): the depth_margin_real_fl init's 16 kept blocks",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.RFL.rule",
+   "v3_mse_r": "<absent>",
+   "fl": "recurrent_depth.schedule_from_spans(layer_merge.spans_from_kept_blocks(36, the kept layers)): V2-D's and V3-MSE-R's rule; block j runs |S_j| times in a row; logical layer p stands where teacher layer p stood",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.RFL.status",
+   "v3_mse_r": "<absent>",
+   "fl": "PENDING: the dms_select_fl session (Phase A) has not searched R-FL yet",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.base_config.path",
+   "v3_mse_r": "<absent>",
+   "fl": "configs/stages/stage-1/depth_recurrence/base_config_real.json",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.base_config.sha256",
+   "v3_mse_r": "<absent>",
+   "fl": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.config.path",
+   "v3_mse_r": "<absent>",
+   "fl": "configs/stages/stage-1/depth_recurrence/recurrent_config_ufl.json",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.config.sha256",
+   "v3_mse_r": "<absent>",
+   "fl": "42e58c16997936d26d3a069450086030c10c5ccf565d3c615c75d1f7001d167f",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.endpoints.first_block_calls",
+   "v3_mse_r": "<absent>",
+   "fl": 1,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.endpoints.first_block_teacher_layer",
+   "v3_mse_r": "<absent>",
+   "fl": 0,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.endpoints.last_block_calls",
+   "v3_mse_r": "<absent>",
+   "fl": 1,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.endpoints.last_block_teacher_layer",
+   "v3_mse_r": "<absent>",
+   "fl": 35,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.endpoints.last_is_teacher_last",
+   "v3_mse_r": "<absent>",
+   "fl": true,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.executions_per_block.0",
+   "v3_mse_r": "<absent>",
+   "fl": 1,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.executions_per_block.1",
+   "v3_mse_r": "<absent>",
+   "fl": 2,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.executions_per_block.10",
+   "v3_mse_r": "<absent>",
+   "fl": 2,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.executions_per_block.11",
+   "v3_mse_r": "<absent>",
+   "fl": 3,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.executions_per_block.12",
+   "v3_mse_r": "<absent>",
+   "fl": 2,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.executions_per_block.13",
+   "v3_mse_r": "<absent>",
+   "fl": 3,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.executions_per_block.14",
+   "v3_mse_r": "<absent>",
+   "fl": 2,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.executions_per_block.15",
+   "v3_mse_r": "<absent>",
+   "fl": 1,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.executions_per_block.2",
+   "v3_mse_r": "<absent>",
+   "fl": 3,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.executions_per_block.3",
+   "v3_mse_r": "<absent>",
+   "fl": 2,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.executions_per_block.4",
+   "v3_mse_r": "<absent>",
+   "fl": 3,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.executions_per_block.5",
+   "v3_mse_r": "<absent>",
+   "fl": 2,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.executions_per_block.6",
+   "v3_mse_r": "<absent>",
+   "fl": 3,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.executions_per_block.7",
+   "v3_mse_r": "<absent>",
+   "fl": 2,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.executions_per_block.8",
+   "v3_mse_r": "<absent>",
+   "fl": 2,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.executions_per_block.9",
+   "v3_mse_r": "<absent>",
+   "fl": 3,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.kept_layers.0",
+   "v3_mse_r": "<absent>",
+   "fl": 0,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.kept_layers.1",
+   "v3_mse_r": "<absent>",
+   "fl": 1,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.kept_layers.10",
+   "v3_mse_r": "<absent>",
+   "fl": 23,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.kept_layers.11",
+   "v3_mse_r": "<absent>",
+   "fl": 25,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.kept_layers.12",
+   "v3_mse_r": "<absent>",
+   "fl": 28,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.kept_layers.13",
+   "v3_mse_r": "<absent>",
+   "fl": 30,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.kept_layers.14",
+   "v3_mse_r": "<absent>",
+   "fl": 33,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.kept_layers.15",
+   "v3_mse_r": "<absent>",
+   "fl": 35,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.kept_layers.2",
+   "v3_mse_r": "<absent>",
+   "fl": 3,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.kept_layers.3",
+   "v3_mse_r": "<absent>",
+   "fl": 6,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.kept_layers.4",
+   "v3_mse_r": "<absent>",
+   "fl": 8,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.kept_layers.5",
+   "v3_mse_r": "<absent>",
+   "fl": 11,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.kept_layers.6",
+   "v3_mse_r": "<absent>",
+   "fl": 13,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.kept_layers.7",
+   "v3_mse_r": "<absent>",
+   "fl": 16,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.kept_layers.8",
+   "v3_mse_r": "<absent>",
+   "fl": 18,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.kept_layers.9",
+   "v3_mse_r": "<absent>",
+   "fl": 20,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.0",
+   "v3_mse_r": "<absent>",
+   "fl": 0,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.1",
+   "v3_mse_r": "<absent>",
+   "fl": 1,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.10",
+   "v3_mse_r": "<absent>",
+   "fl": 4,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.11",
+   "v3_mse_r": "<absent>",
+   "fl": 5,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.12",
+   "v3_mse_r": "<absent>",
+   "fl": 5,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.13",
+   "v3_mse_r": "<absent>",
+   "fl": 6,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.14",
+   "v3_mse_r": "<absent>",
+   "fl": 6,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.15",
+   "v3_mse_r": "<absent>",
+   "fl": 6,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.16",
+   "v3_mse_r": "<absent>",
+   "fl": 7,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.17",
+   "v3_mse_r": "<absent>",
+   "fl": 7,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.18",
+   "v3_mse_r": "<absent>",
+   "fl": 8,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.19",
+   "v3_mse_r": "<absent>",
+   "fl": 8,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.2",
+   "v3_mse_r": "<absent>",
+   "fl": 1,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.20",
+   "v3_mse_r": "<absent>",
+   "fl": 9,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.21",
+   "v3_mse_r": "<absent>",
+   "fl": 9,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.22",
+   "v3_mse_r": "<absent>",
+   "fl": 9,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.23",
+   "v3_mse_r": "<absent>",
+   "fl": 10,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.24",
+   "v3_mse_r": "<absent>",
+   "fl": 10,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.25",
+   "v3_mse_r": "<absent>",
+   "fl": 11,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.26",
+   "v3_mse_r": "<absent>",
+   "fl": 11,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.27",
+   "v3_mse_r": "<absent>",
+   "fl": 11,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.28",
+   "v3_mse_r": "<absent>",
+   "fl": 12,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.29",
+   "v3_mse_r": "<absent>",
+   "fl": 12,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.3",
+   "v3_mse_r": "<absent>",
+   "fl": 2,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.30",
+   "v3_mse_r": "<absent>",
+   "fl": 13,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.31",
+   "v3_mse_r": "<absent>",
+   "fl": 13,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.32",
+   "v3_mse_r": "<absent>",
+   "fl": 13,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.33",
+   "v3_mse_r": "<absent>",
+   "fl": 14,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.34",
+   "v3_mse_r": "<absent>",
+   "fl": 14,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.35",
+   "v3_mse_r": "<absent>",
+   "fl": 15,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.4",
+   "v3_mse_r": "<absent>",
+   "fl": 2,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.5",
+   "v3_mse_r": "<absent>",
+   "fl": 2,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.6",
+   "v3_mse_r": "<absent>",
+   "fl": 3,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.7",
+   "v3_mse_r": "<absent>",
+   "fl": 3,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.8",
+   "v3_mse_r": "<absent>",
+   "fl": 4,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.layer_to_block.9",
+   "v3_mse_r": "<absent>",
+   "fl": 4,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.blocks.0",
+   "v3_mse_r": "<absent>",
+   "fl": 2,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.blocks.1",
+   "v3_mse_r": "<absent>",
+   "fl": 4,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.blocks.2",
+   "v3_mse_r": "<absent>",
+   "fl": 6,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.blocks.3",
+   "v3_mse_r": "<absent>",
+   "fl": 9,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.blocks.4",
+   "v3_mse_r": "<absent>",
+   "fl": 11,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.blocks.5",
+   "v3_mse_r": "<absent>",
+   "fl": 13,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.calls",
+   "v3_mse_r": "<absent>",
+   "fl": 3,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.logical_layers.11.0",
+   "v3_mse_r": "<absent>",
+   "fl": 25,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.logical_layers.11.1",
+   "v3_mse_r": "<absent>",
+   "fl": 26,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.logical_layers.11.2",
+   "v3_mse_r": "<absent>",
+   "fl": 27,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.logical_layers.13.0",
+   "v3_mse_r": "<absent>",
+   "fl": 30,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.logical_layers.13.1",
+   "v3_mse_r": "<absent>",
+   "fl": 31,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.logical_layers.13.2",
+   "v3_mse_r": "<absent>",
+   "fl": 32,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.logical_layers.2.0",
+   "v3_mse_r": "<absent>",
+   "fl": 3,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.logical_layers.2.1",
+   "v3_mse_r": "<absent>",
+   "fl": 4,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.logical_layers.2.2",
+   "v3_mse_r": "<absent>",
+   "fl": 5,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.logical_layers.4.0",
+   "v3_mse_r": "<absent>",
+   "fl": 8,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.logical_layers.4.1",
+   "v3_mse_r": "<absent>",
+   "fl": 9,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.logical_layers.4.2",
+   "v3_mse_r": "<absent>",
+   "fl": 10,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.logical_layers.6.0",
+   "v3_mse_r": "<absent>",
+   "fl": 13,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.logical_layers.6.1",
+   "v3_mse_r": "<absent>",
+   "fl": 14,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.logical_layers.6.2",
+   "v3_mse_r": "<absent>",
+   "fl": 15,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.logical_layers.9.0",
+   "v3_mse_r": "<absent>",
+   "fl": 20,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.logical_layers.9.1",
+   "v3_mse_r": "<absent>",
+   "fl": 21,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.logical_layers.9.2",
+   "v3_mse_r": "<absent>",
+   "fl": 22,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.teacher_layers.0",
+   "v3_mse_r": "<absent>",
+   "fl": 3,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.teacher_layers.1",
+   "v3_mse_r": "<absent>",
+   "fl": 8,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.teacher_layers.2",
+   "v3_mse_r": "<absent>",
+   "fl": 13,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.teacher_layers.3",
+   "v3_mse_r": "<absent>",
+   "fl": 20,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.teacher_layers.4",
+   "v3_mse_r": "<absent>",
+   "fl": 25,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.longest.teacher_layers.5",
+   "v3_mse_r": "<absent>",
+   "fl": 30,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.n_logical_layers",
+   "v3_mse_r": "<absent>",
+   "fl": 36,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.n_parameter_blocks",
+   "v3_mse_r": "<absent>",
+   "fl": 16,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.of",
+   "v3_mse_r": "<absent>",
+   "fl": "the UFL base (V3-MSE-U-FL): the depth_uniform_fl init's 16 kept blocks",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.0",
+   "v3_mse_r": "<absent>",
+   "fl": 0,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.1",
+   "v3_mse_r": "<absent>",
+   "fl": 1,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.10",
+   "v3_mse_r": "<absent>",
+   "fl": 10,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.11",
+   "v3_mse_r": "<absent>",
+   "fl": 11,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.12",
+   "v3_mse_r": "<absent>",
+   "fl": 12,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.13",
+   "v3_mse_r": "<absent>",
+   "fl": 13,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.14",
+   "v3_mse_r": "<absent>",
+   "fl": 14,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.15",
+   "v3_mse_r": "<absent>",
+   "fl": 15,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.16",
+   "v3_mse_r": "<absent>",
+   "fl": 16,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.17",
+   "v3_mse_r": "<absent>",
+   "fl": 17,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.18",
+   "v3_mse_r": "<absent>",
+   "fl": 18,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.19",
+   "v3_mse_r": "<absent>",
+   "fl": 19,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.2",
+   "v3_mse_r": "<absent>",
+   "fl": 2,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.20",
+   "v3_mse_r": "<absent>",
+   "fl": 20,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.21",
+   "v3_mse_r": "<absent>",
+   "fl": 21,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.22",
+   "v3_mse_r": "<absent>",
+   "fl": 22,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.23",
+   "v3_mse_r": "<absent>",
+   "fl": 23,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.24",
+   "v3_mse_r": "<absent>",
+   "fl": 24,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.25",
+   "v3_mse_r": "<absent>",
+   "fl": 25,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.26",
+   "v3_mse_r": "<absent>",
+   "fl": 26,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.27",
+   "v3_mse_r": "<absent>",
+   "fl": 27,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.28",
+   "v3_mse_r": "<absent>",
+   "fl": 28,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.29",
+   "v3_mse_r": "<absent>",
+   "fl": 29,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.3",
+   "v3_mse_r": "<absent>",
+   "fl": 3,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.30",
+   "v3_mse_r": "<absent>",
+   "fl": 30,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.31",
+   "v3_mse_r": "<absent>",
+   "fl": 31,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.32",
+   "v3_mse_r": "<absent>",
+   "fl": 32,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.33",
+   "v3_mse_r": "<absent>",
+   "fl": 33,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.34",
+   "v3_mse_r": "<absent>",
+   "fl": 34,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.35",
+   "v3_mse_r": "<absent>",
+   "fl": 35,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.4",
+   "v3_mse_r": "<absent>",
+   "fl": 4,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.5",
+   "v3_mse_r": "<absent>",
+   "fl": 5,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.6",
+   "v3_mse_r": "<absent>",
+   "fl": 6,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.7",
+   "v3_mse_r": "<absent>",
+   "fl": 7,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.8",
+   "v3_mse_r": "<absent>",
+   "fl": 8,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.root_layer_of_layer.9",
+   "v3_mse_r": "<absent>",
+   "fl": 9,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.rule",
+   "v3_mse_r": "<absent>",
+   "fl": "recurrent_depth.schedule_from_spans(layer_merge.spans_from_kept_blocks(36, the kept layers)): V2-D's and V3-MSE-R's rule; block j runs |S_j| times in a row; logical layer p stands where teacher layer p stood",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.0.0",
+   "v3_mse_r": "<absent>",
+   "fl": 0,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.1.0",
+   "v3_mse_r": "<absent>",
+   "fl": 1,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.1.1",
+   "v3_mse_r": "<absent>",
+   "fl": 2,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.10.0",
+   "v3_mse_r": "<absent>",
+   "fl": 23,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.10.1",
+   "v3_mse_r": "<absent>",
+   "fl": 24,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.11.0",
+   "v3_mse_r": "<absent>",
+   "fl": 25,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.11.1",
+   "v3_mse_r": "<absent>",
+   "fl": 26,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.11.2",
+   "v3_mse_r": "<absent>",
+   "fl": 27,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.12.0",
+   "v3_mse_r": "<absent>",
+   "fl": 28,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.12.1",
+   "v3_mse_r": "<absent>",
+   "fl": 29,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.13.0",
+   "v3_mse_r": "<absent>",
+   "fl": 30,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.13.1",
+   "v3_mse_r": "<absent>",
+   "fl": 31,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.13.2",
+   "v3_mse_r": "<absent>",
+   "fl": 32,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.14.0",
+   "v3_mse_r": "<absent>",
+   "fl": 33,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.14.1",
+   "v3_mse_r": "<absent>",
+   "fl": 34,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.15.0",
+   "v3_mse_r": "<absent>",
+   "fl": 35,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.2.0",
+   "v3_mse_r": "<absent>",
+   "fl": 3,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.2.1",
+   "v3_mse_r": "<absent>",
+   "fl": 4,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.2.2",
+   "v3_mse_r": "<absent>",
+   "fl": 5,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.3.0",
+   "v3_mse_r": "<absent>",
+   "fl": 6,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.3.1",
+   "v3_mse_r": "<absent>",
+   "fl": 7,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.4.0",
+   "v3_mse_r": "<absent>",
+   "fl": 8,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.4.1",
+   "v3_mse_r": "<absent>",
+   "fl": 9,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.4.2",
+   "v3_mse_r": "<absent>",
+   "fl": 10,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.5.0",
+   "v3_mse_r": "<absent>",
+   "fl": 11,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.5.1",
+   "v3_mse_r": "<absent>",
+   "fl": 12,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.6.0",
+   "v3_mse_r": "<absent>",
+   "fl": 13,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.6.1",
+   "v3_mse_r": "<absent>",
+   "fl": 14,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.6.2",
+   "v3_mse_r": "<absent>",
+   "fl": 15,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.7.0",
+   "v3_mse_r": "<absent>",
+   "fl": 16,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.7.1",
+   "v3_mse_r": "<absent>",
+   "fl": 17,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.8.0",
+   "v3_mse_r": "<absent>",
+   "fl": 18,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.8.1",
+   "v3_mse_r": "<absent>",
+   "fl": 19,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.9.0",
+   "v3_mse_r": "<absent>",
+   "fl": 20,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.9.1",
+   "v3_mse_r": "<absent>",
+   "fl": 21,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.spans.9.2",
+   "v3_mse_r": "<absent>",
+   "fl": 22,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.status",
+   "v3_mse_r": "<absent>",
+   "fl": "DERIVED",
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.0.calls",
+   "v3_mse_r": "<absent>",
+   "fl": 1,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.0.supervised_teacher_layers.0",
+   "v3_mse_r": "<absent>",
+   "fl": 1,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.0.supervised_teacher_layers.1",
+   "v3_mse_r": "<absent>",
+   "fl": 1,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.0.teacher_layer",
+   "v3_mse_r": "<absent>",
+   "fl": 1,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.1.calls",
+   "v3_mse_r": "<absent>",
+   "fl": 2,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.1.supervised_teacher_layers.0",
+   "v3_mse_r": "<absent>",
+   "fl": 2,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.1.supervised_teacher_layers.1",
+   "v3_mse_r": "<absent>",
+   "fl": 3,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.1.teacher_layer",
+   "v3_mse_r": "<absent>",
+   "fl": 2,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.10.calls",
+   "v3_mse_r": "<absent>",
+   "fl": 2,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.10.supervised_teacher_layers.0",
+   "v3_mse_r": "<absent>",
+   "fl": 24,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.10.supervised_teacher_layers.1",
+   "v3_mse_r": "<absent>",
+   "fl": 25,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.10.teacher_layer",
+   "v3_mse_r": "<absent>",
+   "fl": 24,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.11.calls",
+   "v3_mse_r": "<absent>",
+   "fl": 3,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.11.supervised_teacher_layers.0",
+   "v3_mse_r": "<absent>",
+   "fl": 26,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.11.supervised_teacher_layers.1",
+   "v3_mse_r": "<absent>",
+   "fl": 28,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.11.teacher_layer",
+   "v3_mse_r": "<absent>",
+   "fl": 26,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.12.calls",
+   "v3_mse_r": "<absent>",
+   "fl": 2,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.12.supervised_teacher_layers.0",
+   "v3_mse_r": "<absent>",
+   "fl": 29,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.12.supervised_teacher_layers.1",
+   "v3_mse_r": "<absent>",
+   "fl": 30,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.12.teacher_layer",
+   "v3_mse_r": "<absent>",
+   "fl": 29,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.13.calls",
+   "v3_mse_r": "<absent>",
+   "fl": 3,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.13.supervised_teacher_layers.0",
+   "v3_mse_r": "<absent>",
+   "fl": 31,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.13.supervised_teacher_layers.1",
+   "v3_mse_r": "<absent>",
+   "fl": 33,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.13.teacher_layer",
+   "v3_mse_r": "<absent>",
+   "fl": 31,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.14.calls",
+   "v3_mse_r": "<absent>",
+   "fl": 2,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.14.supervised_teacher_layers.0",
+   "v3_mse_r": "<absent>",
+   "fl": 34,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.14.supervised_teacher_layers.1",
+   "v3_mse_r": "<absent>",
+   "fl": 35,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.14.teacher_layer",
+   "v3_mse_r": "<absent>",
+   "fl": 34,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.15.calls",
+   "v3_mse_r": "<absent>",
+   "fl": 1,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.15.supervised_teacher_layers.0",
+   "v3_mse_r": "<absent>",
+   "fl": 36,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.15.supervised_teacher_layers.1",
+   "v3_mse_r": "<absent>",
+   "fl": 36,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.15.teacher_layer",
+   "v3_mse_r": "<absent>",
+   "fl": 36,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.2.calls",
+   "v3_mse_r": "<absent>",
+   "fl": 3,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.2.supervised_teacher_layers.0",
+   "v3_mse_r": "<absent>",
+   "fl": 4,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.2.supervised_teacher_layers.1",
+   "v3_mse_r": "<absent>",
+   "fl": 6,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.2.teacher_layer",
+   "v3_mse_r": "<absent>",
+   "fl": 4,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.3.calls",
+   "v3_mse_r": "<absent>",
+   "fl": 2,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.3.supervised_teacher_layers.0",
+   "v3_mse_r": "<absent>",
+   "fl": 7,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.3.supervised_teacher_layers.1",
+   "v3_mse_r": "<absent>",
+   "fl": 8,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.3.teacher_layer",
+   "v3_mse_r": "<absent>",
+   "fl": 7,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.4.calls",
+   "v3_mse_r": "<absent>",
+   "fl": 3,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.4.supervised_teacher_layers.0",
+   "v3_mse_r": "<absent>",
+   "fl": 9,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.4.supervised_teacher_layers.1",
+   "v3_mse_r": "<absent>",
+   "fl": 11,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.4.teacher_layer",
+   "v3_mse_r": "<absent>",
+   "fl": 9,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.5.calls",
+   "v3_mse_r": "<absent>",
+   "fl": 2,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.5.supervised_teacher_layers.0",
+   "v3_mse_r": "<absent>",
+   "fl": 12,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.5.supervised_teacher_layers.1",
+   "v3_mse_r": "<absent>",
+   "fl": 13,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.5.teacher_layer",
+   "v3_mse_r": "<absent>",
+   "fl": 12,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.6.calls",
+   "v3_mse_r": "<absent>",
+   "fl": 3,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.6.supervised_teacher_layers.0",
+   "v3_mse_r": "<absent>",
+   "fl": 14,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.6.supervised_teacher_layers.1",
+   "v3_mse_r": "<absent>",
+   "fl": 16,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.6.teacher_layer",
+   "v3_mse_r": "<absent>",
+   "fl": 14,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.7.calls",
+   "v3_mse_r": "<absent>",
+   "fl": 2,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.7.supervised_teacher_layers.0",
+   "v3_mse_r": "<absent>",
+   "fl": 17,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.7.supervised_teacher_layers.1",
+   "v3_mse_r": "<absent>",
+   "fl": 18,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.7.teacher_layer",
+   "v3_mse_r": "<absent>",
+   "fl": 17,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.8.calls",
+   "v3_mse_r": "<absent>",
+   "fl": 2,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.8.supervised_teacher_layers.0",
+   "v3_mse_r": "<absent>",
+   "fl": 19,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.8.supervised_teacher_layers.1",
+   "v3_mse_r": "<absent>",
+   "fl": 20,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.8.teacher_layer",
+   "v3_mse_r": "<absent>",
+   "fl": 19,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.9.calls",
+   "v3_mse_r": "<absent>",
+   "fl": 3,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.9.supervised_teacher_layers.0",
+   "v3_mse_r": "<absent>",
+   "fl": 21,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.9.supervised_teacher_layers.1",
+   "v3_mse_r": "<absent>",
+   "fl": 23,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schedules.UFL.table_1based.9.teacher_layer",
+   "v3_mse_r": "<absent>",
+   "fl": 21,
+   "allowed_by": "schedules",
+   "why": "each arm's mapping from its own kept layers"
+  },
+  {
+   "field": "schema",
+   "v3_mse_r": "aadistill.stage1.depth_recurrence.v3_mse_training_design/v1",
+   "fl": "aadistill.stage1.depth_recurrence.v3_mse_fl_training_design/v1",
+   "allowed_by": "schema",
+   "why": "the FL design's own schema"
+  },
+  {
+   "field": "status",
+   "v3_mse_r": "FROZEN 2026-12-11 (maintainer), PREPARED at $0: nothing granted, issued or run; one session kind (v3_mse_train) awaits its own grant",
+   "fl": "PREPARED 2026-12-14 at $0 (maintainer brief 2026-12-14): nothing granted, issued or run; the kind v3_mse_fl_train awaits its own grant after the dms_select_fl session has built both inits",
+   "allowed_by": "status",
+   "why": "the FL design's own status"
+  },
+  {
+   "field": "storage.parallel",
+   "v3_mse_r": "<absent>",
+   "fl": "both arms' save-point rotations share the relay: every relay mutation of a rotation (upload, verify, handoff, removal) and each final's put holds one pod-wide lock, so at most one transient save point exists at a time (session.pair_relay_need)",
+   "allowed_by": "storage.parallel",
+   "why": "the shared relay lock of the parallel session"
+  },
+  {
+   "field": "storage.phase_2_finals._placement",
+   "v3_mse_r": "maintainer 2026-12-11: the V3-MSE-R final is kept on the relay; R's untrained init and both R finals are baseline anchors, never deleted or moved",
+   "fl": "each final kept on the relay like V3-MSE-R's; R's init, both R finals and V3-MSE-R's final stay where they are, never deleted or moved",
+   "allowed_by": "storage.phase_2_finals",
+   "why": "both finals on the relay"
+  },
+  {
+   "field": "storage.phase_2_finals.placement.depth_loop_real_mse",
+   "v3_mse_r": "relay",
+   "fl": "<absent>",
+   "allowed_by": "storage.phase_2_finals",
+   "why": "both finals on the relay"
+  },
+  {
+   "field": "storage.phase_2_finals.placement.depth_loop_rfl_mse",
+   "v3_mse_r": "<absent>",
+   "fl": "relay",
+   "allowed_by": "storage.phase_2_finals",
+   "why": "both finals on the relay"
+  },
+  {
+   "field": "storage.phase_2_finals.placement.depth_loop_ufl_mse",
+   "v3_mse_r": "<absent>",
+   "fl": "relay",
+   "allowed_by": "storage.phase_2_finals",
+   "why": "both finals on the relay"
+  },
+  {
+   "field": "training.plans",
+   "v3_mse_r": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_real_mse.json (depth_merge/plan.py --arm depth_loop_real_mse --init-record logs/stages/stage-1/depth_recurrence/inits/REAL/init_record.json)",
+   "fl": "<absent>",
+   "allowed_by": "training.plans",
+   "why": "the two arms' plan paths"
+  },
+  {
+   "field": "training.plans.depth_loop_rfl_mse",
+   "v3_mse_r": "<absent>",
+   "fl": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_rfl_mse.json (depth_merge/plan.py --arm depth_loop_rfl_mse --init-record logs/stages/stage-1/depth_recurrence/inits/RFL/init_record.json)",
+   "allowed_by": "training.plans",
+   "why": "the two arms' plan paths"
+  },
+  {
+   "field": "training.plans.depth_loop_ufl_mse",
+   "v3_mse_r": "<absent>",
+   "fl": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_ufl_mse.json (depth_merge/plan.py --arm depth_loop_ufl_mse --init-record logs/stages/stage-1/depth_recurrence/inits/UFL/init_record.json)",
+   "allowed_by": "training.plans",
+   "why": "the two arms' plan paths"
+  },
+  {
+   "field": "training.seed_decision.arm",
+   "v3_mse_r": "depth_loop_real_mse",
+   "fl": "<absent>",
+   "allowed_by": "training.seed_decision",
+   "why": "the arms and the kind of this round (seed 20260726 unchanged)"
+  },
+  {
+   "field": "training.seed_decision.arm.0",
+   "v3_mse_r": "<absent>",
+   "fl": "depth_loop_rfl_mse",
+   "allowed_by": "training.seed_decision",
+   "why": "the arms and the kind of this round (seed 20260726 unchanged)"
+  },
+  {
+   "field": "training.seed_decision.arm.1",
+   "v3_mse_r": "<absent>",
+   "fl": "depth_loop_ufl_mse",
+   "allowed_by": "training.seed_decision",
+   "why": "the arms and the kind of this round (seed 20260726 unchanged)"
+  },
+  {
+   "field": "training.seed_decision.decision",
+   "v3_mse_r": "Maintainer 2026-12-11\uff08\u72ec\u7acb\u5ba1\u6838 6aef60c2 \u540e\uff09\uff1a\u63a5\u53d7 V3-MSE-R \u524d\u7f6e\u8bca\u65ad\uff0c\u4e0d\u91cd\u65b0\u8fd0\u884c\u3002\u51bb\u7ed3\u7b2c\u4e00\u7248 V3-MSE-R\uff1aToken-normalized MSE\uff08relative_squared_error_v1\uff09\uff0c\u56fa\u5b9a \u03bb = 2.5\uff0cL_total = 0.25 CE + KD + 2.5 L_MSE\uff0cL_MSE = 1/(L|M|) \u03a3_l \u03a3_t ||h_S - h_T||\u00b2 / ||h_T||\u00b2\uff0cL = 36\uff0cM \u4e3a\u5b8c\u6574\u6709\u6548 batch \u7684 KD \u9884\u6d4b\u4f4d\u7f6e\uff1b\u4e0e CE\u3001KD \u76f8\u540c\u7684\u9884\u6d4b\u4f4d\u7f6e\uff1b\u5168\u90e8 36 \u4e2a\u903b\u8f91\u5c42\u7b49\u6743\u76d1\u7763\uff1bR \u7684\u672a\u8bad\u7ec3\u521d\u59cb\u5316\uff08a16c81ad\u2026\uff0cartifact f7bff85a\u2026\uff09\uff0c16 \u4e2a\u53c2\u6570\u5757\uff0c2,003,851,776 \u53c2\u6570\uff0c36 \u6b21\u903b\u8f91\u5c42\u8ba1\u7b97\uff0c\u6620\u5c04\u6309 V2-D \u89c4\u5219\u4ece R \u7684\u4fdd\u7559\u5c42\u52a8\u6001\u63a8\u5bfc\uff1b\u5355\u79cd\u5b50 20260726\uff1b\u5b8c\u6574 9,701 \u6b65\uff1b\u8bad\u7ec3\u671f\u95f4\u56fa\u5b9a\u8282\u70b9\u53ea\u8bfb\u68af\u5ea6\u8bca\u65ad\uff08\u4e0d\u7528\u4e8e\u52a8\u6001\u8c03\u6574 \u03bb\u3001\u5c42\u6743\u91cd\u3001\u5b66\u4e60\u7387\u6216\u8bad\u7ec3\u8ba1\u5212\uff0c\u4e0d\u8bbe\u57fa\u4e8e\u79d1\u5b66\u8868\u73b0\u7684\u81ea\u52a8\u505c\u8bad\uff09\u3002\u9664\u5faa\u73af\u7ed3\u6784\u3001\u9690\u85cf\u72b6\u6001\u8f85\u52a9\u635f\u5931\u3001\u53ea\u8bfb\u8bca\u65ad\u53ca\u5fc5\u8981\u7684\u8fd0\u884c\u8eab\u4efd\u548c\u8d44\u6e90\u914d\u7f6e\u5916\uff0c\u4e0d\u6539\u53d8 R 20260726 \u7684\u8bad\u7ec3\u914d\u65b9\u3002\u672c\u8f6e\u9884\u7b97 $0\uff1a\u4e0d\u7b7e\u53d1\u6b63\u5f0f\u8bad\u7ec3\u6388\u6743\uff0c\u4e0d\u521b\u5efa\u4ed8\u8d39\u8d44\u6e90\uff0c\u4e0d\u542f\u52a8\u8bad\u7ec3\uff1b\u76ee\u6807\u62a5\u4ef7\uff08\u975e\u6388\u6743\uff09\u5355\u6b21 $36.00\u3001\u7d2f\u8ba1 $38.00\u3001\u6536\u5c3e\u9884\u7559 $1.00\u3002\u4e0d\u6267\u884c V2-R\uff1bV3-MSE-R \u4e0e R \u7684\u6bd4\u8f83\u53ea\u8861\u91cf\u5faa\u73af\u8ba1\u7b97\u4e0e\u8f85\u52a9\u76d1\u7763\u7ec4\u5408\u65b9\u6848\u7684\u6574\u4f53\u6536\u76ca\u3002",
+   "fl": "maintainer brief 2026-12-14: one seed (20260726) per arm, both arms trained in parallel; no second seed",
+   "allowed_by": "training.seed_decision",
+   "why": "the arms and the kind of this round (seed 20260726 unchanged)"
+  },
+  {
+   "field": "training.seed_decision.kind",
+   "v3_mse_r": "v3_mse_train",
+   "fl": "v3_mse_fl_train",
+   "allowed_by": "training.seed_decision",
+   "why": "the arms and the kind of this round (seed 20260726 unchanged)"
+  },
+  {
+   "field": "training.unit_order.arms.0",
+   "v3_mse_r": "depth_loop_real_mse",
+   "fl": "depth_loop_rfl_mse",
+   "allowed_by": "training.unit_order",
+   "why": "the two arms"
+  },
+  {
+   "field": "training.unit_order.arms.1",
+   "v3_mse_r": "<absent>",
+   "fl": "depth_loop_ufl_mse",
+   "allowed_by": "training.unit_order",
+   "why": "the two arms"
+  }
+ ],
+ "outside_allowed": [],
+ "arms": {
+  "depth_loop_rfl_mse": [
+   {
+    "field": "base",
+    "v3_mse_r": "REAL",
+    "fl": "RFL"
+   },
+   {
+    "field": "hidden_state.chosen_from.basis",
+    "v3_mse_r": "at the untrained init, 8 batches: rho(lambda=1) 0.090 [0.071, 0.102], cos 0.375; lambda 2.5 gives ||2.5 g_m|| / ||g_b|| about 0.224 and cos(g_b, g_b + 2.5 g_m) about 0.982 -- an initialization reading, never a ratio the run keeps",
+    "fl": "<absent>"
+   },
+   {
+    "field": "hidden_state.chosen_from.layer_x_token_cos",
+    "v3_mse_r": 0.987,
+    "fl": "<absent>"
+   },
+   {
+    "field": "hidden_state.chosen_from.result",
+    "v3_mse_r": "logs/stages/stage-1/depth_recurrence/results/v3_mse_diagnostic.json",
+    "fl": "<absent>"
+   },
+   {
+    "field": "hidden_state.chosen_from.sha256",
+    "v3_mse_r": "05b0be7f8af99e497382ad4027ed00680bdd8063a0d3f4cd256401d7277b9b0c",
+    "fl": "<absent>"
+   },
+   {
+    "field": "hidden_state.chosen_from.why_token",
+    "v3_mse_r": "the per-layer energies of the layer-normalized error depend on a few massive-activation rows per batch (CV 0.094 vs 0.051 at teacher layers 17-25); raw MSE puts 87% of its loss in the last six logical layers",
+    "fl": "<absent>"
+   },
+   {
+    "field": "hidden_state.frozen_from.path",
+    "v3_mse_r": "<absent>",
+    "fl": "configs/stages/stage-1/depth_recurrence/v3_mse_training_design.json"
+   },
+   {
+    "field": "hidden_state.frozen_from.rule",
+    "v3_mse_r": "<absent>",
+    "fl": "V3-MSE-R's term unchanged: the same error, weight, rows and pairs (logical layer p against teacher layer p: root_layer_of_layer is the identity for every kept-layer mapping)"
+   },
+   {
+    "field": "hidden_state.frozen_from.sha256",
+    "v3_mse_r": "<absent>",
+    "fl": "1b2c069dff5bc63661d65be40b1c229f837341a0f33f2e43f03035d123fce327"
+   },
+   {
+    "field": "init.artifact_digest",
+    "v3_mse_r": "f7bff85acd6ddbd73309abfcd9dec52273d5bc726d587093eb96819c8ec59355",
+    "fl": null
+   },
+   {
+    "field": "init.base_init_record.path",
+    "v3_mse_r": "logs/stages/stage-1/depth_margin_selection/inits/depth_margin_real/init_record.json",
+    "fl": "<absent>"
+   },
+   {
+    "field": "init.base_init_record.sha256",
+    "v3_mse_r": "3086c0be26043a902707735efc164c82d059f78dc9559a0f5f3160df5f86ec2e",
+    "fl": "<absent>"
+   },
+   {
+    "field": "init.execution_digest",
+    "v3_mse_r": "bcc9c2bf0f00f6c4090c978558da21f8468b59bd389d6fb2d3490e7a1c10d6bf",
+    "fl": "<absent>"
+   },
+   {
+    "field": "init.init_record",
+    "v3_mse_r": "logs/stages/stage-1/depth_recurrence/inits/REAL/init_record.json",
+    "fl": "logs/stages/stage-1/depth_recurrence/inits/RFL/init_record.json"
+   },
+   {
+    "field": "init.model_safetensors_sha256",
+    "v3_mse_r": "a16c81adb7f88059009cd8511940455024d87e47ccc3daae463e4061df8413c5",
+    "fl": null
+   },
+   {
+    "field": "init.rule",
+    "v3_mse_r": "R's untrained init reused: never re-selected, merged, rebuilt or replaced by R's trained final",
+    "fl": "the selection's untrained init, teacher blocks verbatim: never merged, averaged or rebuilt"
+   },
+   {
+    "field": "init.selection_design.path",
+    "v3_mse_r": "<absent>",
+    "fl": "configs/stages/stage-1/depth_margin_selection/fl_design.json"
+   },
+   {
+    "field": "init.selection_design.sha256",
+    "v3_mse_r": "<absent>",
+    "fl": "c0bd9a5504243effa34235df4871b541f1d42d6a67a10e24a447f1d67429f463"
+   },
+   {
+    "field": "init.selection_init_record",
+    "v3_mse_r": "<absent>",
+    "fl": "logs/stages/stage-1/depth_margin_selection/inits/depth_margin_real_fl/init_record.json"
+   },
+   {
+    "field": "init.status",
+    "v3_mse_r": "<absent>",
+    "fl": "PENDING: built by the dms_select_fl session (Phase A)"
+   },
+   {
+    "field": "label",
+    "v3_mse_r": "V3-MSE-R: R's 16 kept blocks executed on 36 logical layers (V2-D's rule) with the per-token normalized hidden-state term at weight 2.5 on every logical layer",
+    "fl": "V3-MSE-R-FL: the depth_margin_real_fl init's 16 blocks executed on 36 logical layers (V3-MSE-R's rule) with V3-MSE-R's per-token normalized hidden-state term at weight 2.5 on every logical layer"
+   }
+  ],
+  "depth_loop_ufl_mse": [
+   {
+    "field": "base",
+    "v3_mse_r": "REAL",
+    "fl": "UFL"
+   },
+   {
+    "field": "hidden_state.chosen_from.basis",
+    "v3_mse_r": "at the untrained init, 8 batches: rho(lambda=1) 0.090 [0.071, 0.102], cos 0.375; lambda 2.5 gives ||2.5 g_m|| / ||g_b|| about 0.224 and cos(g_b, g_b + 2.5 g_m) about 0.982 -- an initialization reading, never a ratio the run keeps",
+    "fl": "<absent>"
+   },
+   {
+    "field": "hidden_state.chosen_from.layer_x_token_cos",
+    "v3_mse_r": 0.987,
+    "fl": "<absent>"
+   },
+   {
+    "field": "hidden_state.chosen_from.result",
+    "v3_mse_r": "logs/stages/stage-1/depth_recurrence/results/v3_mse_diagnostic.json",
+    "fl": "<absent>"
+   },
+   {
+    "field": "hidden_state.chosen_from.sha256",
+    "v3_mse_r": "05b0be7f8af99e497382ad4027ed00680bdd8063a0d3f4cd256401d7277b9b0c",
+    "fl": "<absent>"
+   },
+   {
+    "field": "hidden_state.chosen_from.why_token",
+    "v3_mse_r": "the per-layer energies of the layer-normalized error depend on a few massive-activation rows per batch (CV 0.094 vs 0.051 at teacher layers 17-25); raw MSE puts 87% of its loss in the last six logical layers",
+    "fl": "<absent>"
+   },
+   {
+    "field": "hidden_state.frozen_from.path",
+    "v3_mse_r": "<absent>",
+    "fl": "configs/stages/stage-1/depth_recurrence/v3_mse_training_design.json"
+   },
+   {
+    "field": "hidden_state.frozen_from.rule",
+    "v3_mse_r": "<absent>",
+    "fl": "V3-MSE-R's term unchanged: the same error, weight, rows and pairs (logical layer p against teacher layer p: root_layer_of_layer is the identity for every kept-layer mapping)"
+   },
+   {
+    "field": "hidden_state.frozen_from.sha256",
+    "v3_mse_r": "<absent>",
+    "fl": "1b2c069dff5bc63661d65be40b1c229f837341a0f33f2e43f03035d123fce327"
+   },
+   {
+    "field": "init.artifact_digest",
+    "v3_mse_r": "f7bff85acd6ddbd73309abfcd9dec52273d5bc726d587093eb96819c8ec59355",
+    "fl": null
+   },
+   {
+    "field": "init.base_init_record.path",
+    "v3_mse_r": "logs/stages/stage-1/depth_margin_selection/inits/depth_margin_real/init_record.json",
+    "fl": "<absent>"
+   },
+   {
+    "field": "init.base_init_record.sha256",
+    "v3_mse_r": "3086c0be26043a902707735efc164c82d059f78dc9559a0f5f3160df5f86ec2e",
+    "fl": "<absent>"
+   },
+   {
+    "field": "init.execution_digest",
+    "v3_mse_r": "bcc9c2bf0f00f6c4090c978558da21f8468b59bd389d6fb2d3490e7a1c10d6bf",
+    "fl": "<absent>"
+   },
+   {
+    "field": "init.init_record",
+    "v3_mse_r": "logs/stages/stage-1/depth_recurrence/inits/REAL/init_record.json",
+    "fl": "logs/stages/stage-1/depth_recurrence/inits/UFL/init_record.json"
+   },
+   {
+    "field": "init.model_safetensors_sha256",
+    "v3_mse_r": "a16c81adb7f88059009cd8511940455024d87e47ccc3daae463e4061df8413c5",
+    "fl": null
+   },
+   {
+    "field": "init.rule",
+    "v3_mse_r": "R's untrained init reused: never re-selected, merged, rebuilt or replaced by R's trained final",
+    "fl": "the selection's untrained init, teacher blocks verbatim: never merged, averaged or rebuilt"
+   },
+   {
+    "field": "init.selection_design.path",
+    "v3_mse_r": "<absent>",
+    "fl": "configs/stages/stage-1/depth_margin_selection/fl_design.json"
+   },
+   {
+    "field": "init.selection_design.sha256",
+    "v3_mse_r": "<absent>",
+    "fl": "c0bd9a5504243effa34235df4871b541f1d42d6a67a10e24a447f1d67429f463"
+   },
+   {
+    "field": "init.selection_init_record",
+    "v3_mse_r": "<absent>",
+    "fl": "logs/stages/stage-1/depth_margin_selection/inits/depth_uniform_fl/init_record.json"
+   },
+   {
+    "field": "init.status",
+    "v3_mse_r": "<absent>",
+    "fl": "PENDING: built by the dms_select_fl session (Phase A)"
+   },
+   {
+    "field": "label",
+    "v3_mse_r": "V3-MSE-R: R's 16 kept blocks executed on 36 logical layers (V2-D's rule) with the per-token normalized hidden-state term at weight 2.5 on every logical layer",
+    "fl": "V3-MSE-U-FL: the depth_uniform_fl init's 16 blocks executed on 36 logical layers (V3-MSE-R's rule) with V3-MSE-R's per-token normalized hidden-state term at weight 2.5 on every logical layer"
+   }
+  ]
+ },
+ "arm_fields_allowed": [
+  "label",
+  "base",
+  "init",
+  "geometry",
+  "hidden_state.chosen_from",
+  "hidden_state.frozen_from"
+ ],
+ "arm_outside_allowed": {
+  "depth_loop_rfl_mse": [],
+  "depth_loop_ufl_mse": []
+ },
+ "allowed": {
+  "schema": "the FL design's own schema",
+  "status": "the FL design's own status",
+  "derived_from_v3_mse_r": "names the design it is derived from",
+  "arms": "the two new arms replace V3-MSE-R's (their inits and geometry; everything else of the arm is V3-MSE-R's)",
+  "training.unit_order": "the two arms",
+  "training.plans": "the two arms' plan paths",
+  "training.seed_decision": "the arms and the kind of this round (seed 20260726 unchanged)",
+  "schedules": "each arm's mapping from its own kept layers",
+  "diagnostics.gradient_monitor.config.steps": "step 0 measured in the run (new inits)",
+  "diagnostics.gradient_monitor.step0": "step 0 is measured, never V3-MSE-R's reused",
+  "diagnostics.gradient_monitor.what": "'each of the 16 parameter blocks' -> 'each parameter block' (wording)",
+  "diagnostics.longest_block": "the longest recurrent block derived per mapping, the endpoints and the ranking",
+  "storage.phase_2_finals": "both finals on the relay",
+  "storage.parallel": "the shared relay lock of the parallel session",
+  "comparator": "V3-MSE-R (the direct control) and R (the baseline), both reused",
+  "analysis": "the three comparisons of the brief",
+  "execution": "the parallel session",
+  "not_authorized": "this round's exclusions",
+  "authorizes": "the kind of this round"
+ },
+ "rule": "the science may change only by the selection method, the init weights, the mapping derived from the kept layers and the run identities and storage; every other changed leaf is refused"
+}

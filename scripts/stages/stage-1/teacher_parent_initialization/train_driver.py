@@ -268,6 +268,13 @@ class SavepointMirror(threading.Thread):
         return read_json(self.path) if self.path.is_file() else []
 
     def mirror_once(self) -> dict | None:
+        """One rotation step under the pod-wide relay lock (`shared.pod.parallel_units.relay_lock`: a no-op unless
+        units share the pod): units sharing one relay never hold two transient save points at once."""
+        from shared.pod.parallel_units import relay_lock
+        with relay_lock():
+            return self._mirror_once()
+
+    def _mirror_once(self) -> dict | None:
         from stages.teacher_parent_initialization import relay as R
         latest = self.out_dir / "checkpoints" / "latest.txt"
         if not latest.is_file():

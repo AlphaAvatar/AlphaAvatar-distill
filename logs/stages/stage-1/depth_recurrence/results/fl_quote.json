@@ -1,0 +1,252 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.fl_quote/v1",
+ "computed_utc": "2026-12-14T10:02:07Z",
+ "price_bound_per_gpu_usd_per_hour": 1.11,
+ "measured_price_per_gpu_usd_per_hour": 1.09,
+ "phase_a": {
+  "kind": "dms_select_fl",
+  "gpus": 1,
+  "full_research_alternative": {
+   "evaluations": 490,
+   "search_minutes": 257.9,
+   "driver_minutes_expected": 271.7,
+   "driver_minutes": 407.5,
+   "when": "only if the pod refuses the import (execution terms, data or teacher not R's, or the fork round's re-score not bit for bit)",
+   "cap": {
+    "price_per_hour_pod": 1.11,
+    "disk_gb": 150,
+    "hard_terminate_minutes": 479.9,
+    "billable_minutes": 481.125,
+    "price_per_hour": 1.11,
+    "container_disk_gb": 150,
+    "gpu_usd": 8.9008,
+    "disk_usd": 0.1647,
+    "all_in_usd": 9.0655
+   },
+   "expected_usd": 5.18
+  },
+  "setup_minutes_measured": 5.97,
+  "parts_minutes": {
+   "teacher_load": {
+    "minutes": 0.23,
+    "basis": "measured: R's selection, SETUP_DONE -> TEACHER_LOADED"
+   },
+   "materialization": {
+    "minutes": 1.24,
+    "basis": "measured: R's selection, TEACHER_LOADED -> its first round's start"
+   },
+   "ufl_init": {
+    "minutes": 5.65,
+    "basis": "measured 1.65 min (R's last round -> its init on the relay: build, describe, put) + assumed 4.0 min (handoff, tensor and forward checks)"
+   },
+   "fork_anchor": {
+    "minutes": 1.07,
+    "basis": "derived: the fork round's choice re-scored (one candidate) and J of the current model, 2 x R's median 32.2 s per candidate"
+   },
+   "rounds_14_to_20": {
+    "minutes": 51.03,
+    "rounds": {
+     "21": {
+      "seconds": 567.8,
+      "basis": "measured: R's round of 21 candidates"
+     },
+     "20": {
+      "seconds": 522.3,
+      "basis": "measured: R's round of 20 candidates"
+     },
+     "19": {
+      "seconds": 478.9,
+      "basis": "measured: R's round of 19 candidates"
+     },
+     "18": {
+      "seconds": 436.5,
+      "basis": "measured: R's round of 18 candidates"
+     },
+     "17": {
+      "seconds": 396.7,
+      "basis": "measured: R's round of 17 candidates"
+     },
+     "16": {
+      "seconds": 352.0,
+      "basis": "derived: R's round of 17 candidates less 44.7 s per candidate (the slope of R's rounds of 17..23)"
+     },
+     "15": {
+      "seconds": 307.4,
+      "basis": "derived: R's round of 17 candidates less 44.7 s per candidate (the slope of R's rounds of 17..23)"
+     }
+    }
+   },
+   "rfl_init": {
+    "minutes": 5.65,
+    "basis": "as ufl_init"
+   },
+   "report": {
+    "minutes": 1.0,
+    "basis": "assumed"
+   }
+  },
+  "driver_minutes_expected": 65.9,
+  "driver_minutes": 98.9,
+  "bound_rule": "1.5 x the expected driver minutes (the per-round times vary with the state; R-FL keeps T35, whose bypass recomputes the last block, unlike R's rounds of the same size)",
+  "candidates": {
+   "rounds_14_to_20": 126,
+   "per_round": [
+    21,
+    20,
+    19,
+    18,
+    17,
+    16,
+    15
+   ]
+  },
+  "cap": {
+   "price_per_hour_pod": 1.11,
+   "disk_gb": 150,
+   "hard_terminate_minutes": 155.8,
+   "billable_minutes": 157.095,
+   "price_per_hour": 1.11,
+   "container_disk_gb": 150,
+   "gpu_usd": 2.9063,
+   "disk_usd": 0.0538,
+   "all_in_usd": 2.9601
+  },
+  "expected_usd": 1.37
+ },
+ "phase_b": {
+  "kind": "v3_mse_fl_train",
+  "gpus": 2,
+  "measured_v3_mse_r": {
+   "setup": 7.57,
+   "engine_check": 4.25,
+   "setup_to_train_start": 4.5,
+   "training": 1353.13,
+   "final_durable": 2.3,
+   "evaluation_thinking": 71.83,
+   "evaluation_non_thinking": 10.73,
+   "session_end": 0.1
+  },
+  "v3_mse_r_all_in_usd": 26.8905,
+  "v3_mse_r_price_per_hour": 1.09,
+  "step_seconds_measured": 8.369,
+  "parts_minutes": {
+   "setup_to_train_start": {
+    "minutes": 5.4,
+    "basis": "measured V3-MSE-R x 1.2 (assumed: two engine checks at once on one pod)"
+   },
+   "barrier_spread": {
+    "minutes": 5.0,
+    "basis": "assumed: the two arms' READY times apart (both start together)"
+   },
+   "training": {
+    "minutes": 1421.46,
+    "basis": "measured V3-MSE-R 1353.1 min (8.369 s per step, validations, monitor nodes and save points included) x (1 + 0.05, assumed pair contention) + 0.67 min (the step-0 monitor node, derived from V3's 38.5-39.9 s nodes)"
+   },
+   "finals": {
+    "minutes": 4.6,
+    "basis": "measured V3-MSE-R x 2: the relay lock serializes the two finals' puts"
+   },
+   "evaluation": {
+    "minutes": 82.57,
+    "basis": "measured V3-MSE-R, both modes; each arm on its own GPU at once"
+   },
+   "session_end": {
+    "minutes": 0.1,
+    "basis": "measured"
+   }
+  },
+  "driver_minutes_expected": 1519.1,
+  "driver_minutes": 1752.9,
+  "training_bound_minutes": 1556.8,
+  "driver_rule": "1.5 x 1.2 x V3-MSE-R's setup-to-train-start + 30 min (both inits' fetch) + 1.15 x V3-MSE-R's measured training + the step-0 node + 1.5 x both evaluations + 2 x 2 finals + 10 min (closeout) + 15 min (the barrier's spread)",
+  "unit_deadline_hours": 29.05,
+  "slowest_step_seconds_inside_the_deadline": 9.66,
+  "cap": {
+   "price_per_hour_pod": 2.22,
+   "disk_gb": 300,
+   "hard_terminate_minutes": 1892.5,
+   "billable_minutes": 1893.795,
+   "price_per_hour": 2.22,
+   "container_disk_gb": 300,
+   "gpu_usd": 70.0704,
+   "disk_usd": 1.2962,
+   "all_in_usd": 71.3667
+  },
+  "expected_usd": 56.59,
+  "expected_usd_per_arm": 28.3,
+  "one_arm_attempt_cap": {
+   "price_per_hour_pod": 1.11,
+   "disk_gb": 150,
+   "hard_terminate_minutes": 1892.5,
+   "billable_minutes": 1893.795,
+   "price_per_hour": 1.11,
+   "container_disk_gb": 150,
+   "gpu_usd": 35.0352,
+   "disk_usd": 0.6481,
+   "all_in_usd": 35.6834
+  }
+ },
+ "caps": {
+  "phase_a_cap_usd": 2.9601,
+  "phase_b_cap_usd": 71.3667,
+  "teardown_reserve_usd_each": 1.0
+ },
+ "funding": {
+  "project_remaining_usd": 12.2986,
+  "balance_usd": 22.3084649485,
+  "read": "2026-12-14T10:01:24+00:00",
+  "phase_a_fits_now": true,
+  "after_phase_a_expected": {
+   "project_remaining_usd": 10.93,
+   "balance_usd": 20.94
+  },
+  "phase_b_cap_raise_usd": 61.44,
+  "phase_b_top_up_usd": 51.43,
+  "rule": "each session's hard cap plus its teardown reserve must fit what the project cap leaves AND the account balance, live at issue; Phase B's two arms are ONE session, so one cap reserves both (atomic by construction: no two issues read the same remainder)"
+ },
+ "positions": {
+  "provider": {
+   "fetched_utc": "2026-12-14T10:01:24+00:00",
+   "provider_billed_usd": 1337.6911,
+   "committed_usd": 1337.7014,
+   "project_cap_usd": 1350.0,
+   "project_remaining_usd": 12.2986,
+   "balance_usd": 22.3084649485,
+   "account_pods": [],
+   "account_volumes": [],
+   "basis": "live read (read-only)"
+  },
+  "relay": {
+   "relay": "AlphaAvatar/aadistill-artifacts",
+   "headroom_bytes": 53770977280,
+   "headroom_gib": 50.078,
+   "refused_at_gib": 50.094,
+   "used_bytes": 40205076471,
+   "used_gib": 37.444,
+   "utc": "2026-12-14T10:02:07Z",
+   "rule": "LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)",
+   "basis": "live bisection"
+  }
+ },
+ "storage": {
+  "sizes_bytes": {
+   "save_point": 20934572032,
+   "final_fp32": 8015407104,
+   "init": 4008752128,
+   "source": "V3-MSE-R's measured checkpoint sizes (the same architecture and 16 blocks)"
+  },
+  "phase_a_need_gib": 8.47,
+  "relay_headroom_gib": 50.08,
+  "headroom_after_phase_a_gib": 42.61,
+  "phase_b_one_arm_need_gib": 39.99,
+  "phase_b_pair_need_gib": 59.49,
+  "phase_b_pair_need_unlocked_gib": 79.99,
+  "phase_b_shortfall_gib": 16.88,
+  "phase_b_shortfall_unlocked_gib": 37.38,
+  "pair_rule": "sum of each arm's highest settled holding + the largest single step, never under the arms' ends + archives; one margin (the relay lock serializes every rotation step)",
+  "container_disk_gb_per_pod": 300,
+  "protected_on_relay": "R's init, R's seed-20260801 final and V3-MSE-R's final (anchors; never deleted or moved), the permanent controls, the canonical 0.6B init, the pinned wheelhouses"
+ },
+ "peak_rate_usd_per_hour": 2.2611,
+ "labels": "measured = read from a committed record; derived = arithmetic on measured values (rule named); assumed = no measurement exists (named)"
+}

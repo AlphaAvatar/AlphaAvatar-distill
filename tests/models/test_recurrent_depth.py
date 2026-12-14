@@ -272,3 +272,26 @@ def test_an_inner_model_checkpoint_maps_to_the_causal_lm_names():
         {RV.vllm_parameter_name(k) for k in full}
     for k in ("model.layers.3.mlp.up_proj.weight", "lm_head.weight"):
         assert RV.checkpoint_parameter_name(k) == k                      #: already the class's names: unchanged
+
+
+def test_an_endpoint_preserving_uniform_mapping_runs_as_its_unrolled_model_and_a_wrong_mapping_is_seen():
+    """2026-12-14 (V3-MSE-U-FL): a mapping derived from `depth_selection.uniform_endpoint_kept` (here 10 teacher layers,
+    5 blocks: the endpoints alone, three interior groups) is executed as its unrolled model bit for bit, with one cache
+    entry per logical layer; exchanging two logical layers' blocks changes the logits (the mapping is never inert)."""
+    from aadistill.initialization.adapters.recurrent_depth import schedule_from_spans
+    from aadistill.initialization.planning.depth_selection import uniform_endpoint_kept
+    from aadistill.initialization.planning.layer_merge import spans_from_kept_blocks
+    kept = uniform_endpoint_kept(10, 5)
+    sched = schedule_from_spans(spans_from_kept_blocks(10, kept))["layer_to_block"]
+    assert kept == [0, 1, 4, 6, 9] and sched == [0, 1, 1, 1, 2, 2, 3, 3, 3, 4]
+    m, x = recurrent(seed=3, sched=sched), ids(n=2, t=9)
+    with torch.no_grad():
+        got = m(x, use_cache=False).logits
+        assert torch.equal(got, unrolled_tied(m)(x, use_cache=False).logits)
+        out = m(x[:1], use_cache=True)
+        assert len(out.past_key_values.layers) == len(sched)
+        wrong = list(sched)
+        wrong[3], wrong[4] = wrong[4], wrong[3]                      #: logical layers 3 and 4 swap blocks 1 and 2
+        bad = recurrent(seed=3, sched=wrong)
+        bad.load_state_dict(m.state_dict())
+        assert not torch.allclose(bad(x, use_cache=False).logits, got)

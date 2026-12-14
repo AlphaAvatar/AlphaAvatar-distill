@@ -1,0 +1,134 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "DMR1-R",
+ "status": "proposed",
+ "granted_by": "nobody",
+ "decision": "PENDING: the maintainer's Phase B decision (the cap raise, the top-up and the relay storage it needs come first)",
+ "kind": "v3_mse_fl_train",
+ "project_cumulative_cap_usd": 1350.0,
+ "recorded_utc": "2026-12-14T10:02:07Z",
+ "scope": "ONE pair session: V3-MSE-R-FL and V3-MSE-U-FL on one pod with two L40S (one per arm), released together; a later attempt of an arm that is not done runs it alone (--arm)",
+ "ceiling_usd": 71.3667,
+ "per_session_hard_cap_usd": 71.3667,
+ "teardown_reserve_usd": 1.0,
+ "kinds": {
+  "v3_mse_fl_train": {
+   "driver_minutes": 1752.9,
+   "expected_usd": 56.59,
+   "per_session_hard_cap_usd": 71.3667,
+   "per_arm": {
+    "depth_loop_rfl_mse": {
+     "unit_deadline_hours": 29.05,
+     "driver_minutes": 1752.9,
+     "per_session_hard_cap_usd": 35.6834,
+     "expected_usd": 28.3
+    },
+    "depth_loop_ufl_mse": {
+     "unit_deadline_hours": 29.05,
+     "driver_minutes": 1752.9,
+     "per_session_hard_cap_usd": 35.6834,
+     "expected_usd": 28.3
+    }
+   }
+  }
+ },
+ "ceiling_rule": "the pair session's cap is the kind's CUMULATIVE ceiling over every attempt: a later attempt of an arm that is not done runs it alone, resumed from its last verified save point, at what the ceiling leaves",
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 2,
+ "hardware": "ONE pod with two NVIDIA L40S (one per arm), secure cloud, at most $1.11/h per GPU, any datacenter, 300 GB container disk, no network volume; an A100 only after a measured L40S out-of-memory",
+ "terms": {
+  "kind": "v3_mse_fl_train",
+  "gpus": 2,
+  "measured_v3_mse_r": {
+   "setup": 7.57,
+   "engine_check": 4.25,
+   "setup_to_train_start": 4.5,
+   "training": 1353.13,
+   "final_durable": 2.3,
+   "evaluation_thinking": 71.83,
+   "evaluation_non_thinking": 10.73,
+   "session_end": 0.1
+  },
+  "v3_mse_r_all_in_usd": 26.8905,
+  "v3_mse_r_price_per_hour": 1.09,
+  "step_seconds_measured": 8.369,
+  "parts_minutes": {
+   "setup_to_train_start": {
+    "minutes": 5.4,
+    "basis": "measured V3-MSE-R x 1.2 (assumed: two engine checks at once on one pod)"
+   },
+   "barrier_spread": {
+    "minutes": 5.0,
+    "basis": "assumed: the two arms' READY times apart (both start together)"
+   },
+   "training": {
+    "minutes": 1421.46,
+    "basis": "measured V3-MSE-R 1353.1 min (8.369 s per step, validations, monitor nodes and save points included) x (1 + 0.05, assumed pair contention) + 0.67 min (the step-0 monitor node, derived from V3's 38.5-39.9 s nodes)"
+   },
+   "finals": {
+    "minutes": 4.6,
+    "basis": "measured V3-MSE-R x 2: the relay lock serializes the two finals' puts"
+   },
+   "evaluation": {
+    "minutes": 82.57,
+    "basis": "measured V3-MSE-R, both modes; each arm on its own GPU at once"
+   },
+   "session_end": {
+    "minutes": 0.1,
+    "basis": "measured"
+   }
+  },
+  "driver_minutes_expected": 1519.1,
+  "driver_minutes": 1752.9,
+  "training_bound_minutes": 1556.8,
+  "driver_rule": "1.5 x 1.2 x V3-MSE-R's setup-to-train-start + 30 min (both inits' fetch) + 1.15 x V3-MSE-R's measured training + the step-0 node + 1.5 x both evaluations + 2 x 2 finals + 10 min (closeout) + 15 min (the barrier's spread)",
+  "unit_deadline_hours": 29.05,
+  "slowest_step_seconds_inside_the_deadline": 9.66,
+  "cap": {
+   "price_per_hour_pod": 2.22,
+   "disk_gb": 300,
+   "hard_terminate_minutes": 1892.5,
+   "billable_minutes": 1893.795,
+   "price_per_hour": 2.22,
+   "container_disk_gb": 300,
+   "gpu_usd": 70.0704,
+   "disk_usd": 1.2962,
+   "all_in_usd": 71.3667
+  },
+  "expected_usd": 56.59,
+  "expected_usd_per_arm": 28.3,
+  "one_arm_attempt_cap": {
+   "price_per_hour_pod": 1.11,
+   "disk_gb": 150,
+   "hard_terminate_minutes": 1892.5,
+   "billable_minutes": 1893.795,
+   "price_per_hour": 1.11,
+   "container_disk_gb": 150,
+   "gpu_usd": 35.0352,
+   "disk_usd": 0.6481,
+   "all_in_usd": 35.6834
+  }
+ },
+ "storage": {
+  "sizes_bytes": {
+   "save_point": 20934572032,
+   "final_fp32": 8015407104,
+   "init": 4008752128,
+   "source": "V3-MSE-R's measured checkpoint sizes (the same architecture and 16 blocks)"
+  },
+  "phase_a_need_gib": 8.47,
+  "relay_headroom_gib": 50.08,
+  "headroom_after_phase_a_gib": 42.61,
+  "phase_b_one_arm_need_gib": 39.99,
+  "phase_b_pair_need_gib": 59.49,
+  "phase_b_pair_need_unlocked_gib": 79.99,
+  "phase_b_shortfall_gib": 16.88,
+  "phase_b_shortfall_unlocked_gib": 37.38,
+  "pair_rule": "sum of each arm's highest settled holding + the largest single step, never under the arms' ends + archives; one margin (the relay lock serializes every rotation step)",
+  "container_disk_gb_per_pod": 300,
+  "protected_on_relay": "R's init, R's seed-20260801 final and V3-MSE-R's final (anchors; never deleted or moved), the permanent controls, the canonical 0.6B init, the pinned wheelhouses"
+ },
+ "authorizes": "nothing: a proposal"
+}

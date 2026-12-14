@@ -73,12 +73,16 @@ MIX_TRAINING_DESIGN = "configs/stages/stage-1/depth_margin_selection/training_de
 #: the margin-retention diagnostic (maintainer 2026-12-11): a measurement kind of its own, funded by its own grant
 DIAG = "dms_margin_diag"
 DIAG_DESIGN = "configs/stages/stage-1/depth_margin_selection/margin_diag_design.json"
+#: the endpoint-preserving selection (maintainer brief 2026-12-14): U-FL-16 and R-FL, both inits (`fl_driver`)
+FLSEL = "dms_select_fl"
+FL_DESIGN = "configs/stages/stage-1/depth_margin_selection/fl_design.json"
+FL_IMPORT = "logs/stages/stage-1/depth_margin_selection/fl/inherited_rounds_real_fl.json"
 BASELINE_RECORD = "configs/stages/stage-1/depth_initialization_baseline.json"
 SCRIPTS = tuple(f"scripts/stages/stage-1/depth_margin_selection/{n}" for n in (
     "__init__.py", "common.py", "pairs.py", "verdicts.py", "generation.py", "gen_driver.py", "freeze.py",
     "contract.py", "rows.py", "search.py", "teacher.py", "inits.py", "driver.py", "training_design.py", "plan.py",
     "analysis.py", "seed2_analysis.py", "baseline.py", "mix.py", "mix_driver.py", "mix_training.py", "margin_diag.py",
-    "margin_diag_driver.py", "launch.py")) + (
+    "margin_diag_driver.py", "inherit.py", "fl_driver.py", "launch.py")) + (
     "scripts/stages/stage-1/depth_merge/merge.py", "scripts/stages/stage-1/reasoning_inheritance/layer_merge.py",
     "scripts/stages/stage-1/teacher_parent_initialization/init_driver.py") + ("scripts/stages/stage-2/teacher_modes/full_search.py",
                                     "scripts/stages/stage-2/teacher_modes/tool_episodes.py",
@@ -137,6 +141,25 @@ def mix_conditions(root: Path) -> dict:
     return {**select_conditions(root), "mix_design_sha256": SE.sha256_file(Path(root) / MIX_DESIGN),
             "baseline_record_sha256": SE.sha256_file(Path(root) / BASELINE_RECORD),
             "r_init_record_sha256": SE.sha256_file(Path(root) / rec)}
+
+
+def fl_conditions(root: Path) -> dict:
+    """dms_select_fl's inputs by sha256: the approved contract and its frozen set (`select_conditions`), the FL design,
+    R's import record and R's init record (what the import binds); the FL design must bind this tree
+    (`fl_driver.fl_design_problems`). The pod re-derives them from its tracked files."""
+    from stages.depth_margin_selection import fl_driver as FD
+    bad = FD.fl_design_problems(Path(root))
+    if bad:
+        raise SE.AuthorizationError("the FL design does not bind this tree: " + "; ".join(bad))
+    imp = json.loads((Path(root) / FL_IMPORT).read_text())
+    return {**select_conditions(root), "fl_design_sha256": SE.sha256_file(Path(root) / FL_DESIGN),
+            "import_record_sha256": SE.sha256_file(Path(root) / FL_IMPORT),
+            "r_init_record_sha256": SE.sha256_file(Path(root) / imp["source"]["init_record"]["path"])}
+
+
+def fl_completion(out: Path) -> dict:
+    from stages.depth_margin_selection import fl_driver as FD
+    return FD.completion_problems(out)
 
 
 def mix_completion(out: Path) -> dict:
@@ -201,12 +224,13 @@ VARIANT = S.Variant(
     key="DMS", plan_id="stage1.depth_margin_selection", logs=Path("logs/stages/stage-1/depth_margin_selection"),
     session_kind="stage1_depth_margin_selection",
     build_kinds={GEN: "depth_margin_generation", SEL: "depth_margin_selection", RES: "depth_margin_resample",
-                 MIX: "depth_margin_mix", DIAG: "depth_margin_diagnostic"},
+                 MIX: "depth_margin_mix", DIAG: "depth_margin_diagnostic", FLSEL: "depth_margin_fl_selection"},
     train_kinds={TRAIN: ("depth_margin_grad", "depth_margin_real"), TRAIN_S2: ("depth_margin_real",),
                  TRAIN_MIX: ("depth_margin_mix",)},
     kind_designs={TRAIN_S2: SEED2_DESIGN},
     kind_files={TRAIN_S2: (SEED2_DESIGN,), MIX: (MIX_DESIGN, BASELINE_RECORD),
-                TRAIN_MIX: (MIX_TRAINING_DESIGN, MIX_DESIGN), DIAG: (DIAG_DESIGN, MIX_DESIGN)},
+                TRAIN_MIX: (MIX_TRAINING_DESIGN, MIX_DESIGN), DIAG: (DIAG_DESIGN, MIX_DESIGN),
+                FLSEL: (FL_DESIGN, FL_IMPORT)},
     identity_files=(DESIGN, TRAINING_DESIGN), artifact_spec="configs/stages/stage-1/depth_margin_selection/artifacts.json",
     label="DMS", grant_prefix="", scripts=SCRIPTS,
     custom={
@@ -241,7 +265,14 @@ VARIANT = S.Variant(
                         "recovered seed and both inits on the frozen pairs (nothing trained or uploaded)",
             teacher=_teacher(), conditions=diag_conditions, completion=diag_completion, relay_need_bytes=0,
             evidence_bound_gib=0.5, local_assets=("artifacts/stages/stage-2/teacher_modes/calibration_v3",),
-            disk_gb=100, takes_deadline=True)})
+            disk_gb=100, takes_deadline=True),
+        FLSEL: S.CustomKind(
+            arm="depth_margin_fl_selection", driver="scripts/stages/stage-1/depth_margin_selection/fl_driver.py",
+            description="DMS-FL selection: U-FL-16 (uniform, endpoints kept) and R-FL (R's real-margin search with the "
+                        "first and last teacher block protected; R's rounds 1-13 imported) and both initializations",
+            teacher=_teacher(), conditions=fl_conditions, completion=fl_completion,
+            relay_need_bytes=init_relay_bytes(), evidence_bound_gib=0.5,
+            local_assets=("artifacts/stages/stage-2/teacher_modes/calibration_v3",), disk_gb=150)})
 STUDY = VARIANT.study()
 
 

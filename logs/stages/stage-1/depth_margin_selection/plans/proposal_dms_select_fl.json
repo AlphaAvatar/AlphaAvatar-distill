@@ -1,0 +1,137 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "DMS",
+ "status": "proposed",
+ "granted_by": "nobody",
+ "decision": "PENDING: the maintainer's Phase A decision",
+ "kind": "dms_select_fl",
+ "project_cumulative_cap_usd": 1350.0,
+ "recorded_utc": "2026-12-14T10:02:07Z",
+ "scope": "ONE session: U-FL-16 and R-FL (R's rounds 1-13 imported, rounds 14-20 searched) and both initializations, durable on the relay",
+ "ceiling_usd": 2.9601,
+ "per_session_hard_cap_usd": 2.9601,
+ "teardown_reserve_usd": 1.0,
+ "kinds": {
+  "dms_select_fl": {
+   "driver_minutes": 98.9,
+   "expected_usd": 1.37,
+   "per_session_hard_cap_usd": 2.9601
+  }
+ },
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 1,
+ "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, any datacenter, 150 GB container disk, no network volume",
+ "terms": {
+  "kind": "dms_select_fl",
+  "gpus": 1,
+  "full_research_alternative": {
+   "evaluations": 490,
+   "search_minutes": 257.9,
+   "driver_minutes_expected": 271.7,
+   "driver_minutes": 407.5,
+   "when": "only if the pod refuses the import (execution terms, data or teacher not R's, or the fork round's re-score not bit for bit)",
+   "cap": {
+    "price_per_hour_pod": 1.11,
+    "disk_gb": 150,
+    "hard_terminate_minutes": 479.9,
+    "billable_minutes": 481.125,
+    "price_per_hour": 1.11,
+    "container_disk_gb": 150,
+    "gpu_usd": 8.9008,
+    "disk_usd": 0.1647,
+    "all_in_usd": 9.0655
+   },
+   "expected_usd": 5.18
+  },
+  "setup_minutes_measured": 5.97,
+  "parts_minutes": {
+   "teacher_load": {
+    "minutes": 0.23,
+    "basis": "measured: R's selection, SETUP_DONE -> TEACHER_LOADED"
+   },
+   "materialization": {
+    "minutes": 1.24,
+    "basis": "measured: R's selection, TEACHER_LOADED -> its first round's start"
+   },
+   "ufl_init": {
+    "minutes": 5.65,
+    "basis": "measured 1.65 min (R's last round -> its init on the relay: build, describe, put) + assumed 4.0 min (handoff, tensor and forward checks)"
+   },
+   "fork_anchor": {
+    "minutes": 1.07,
+    "basis": "derived: the fork round's choice re-scored (one candidate) and J of the current model, 2 x R's median 32.2 s per candidate"
+   },
+   "rounds_14_to_20": {
+    "minutes": 51.03,
+    "rounds": {
+     "21": {
+      "seconds": 567.8,
+      "basis": "measured: R's round of 21 candidates"
+     },
+     "20": {
+      "seconds": 522.3,
+      "basis": "measured: R's round of 20 candidates"
+     },
+     "19": {
+      "seconds": 478.9,
+      "basis": "measured: R's round of 19 candidates"
+     },
+     "18": {
+      "seconds": 436.5,
+      "basis": "measured: R's round of 18 candidates"
+     },
+     "17": {
+      "seconds": 396.7,
+      "basis": "measured: R's round of 17 candidates"
+     },
+     "16": {
+      "seconds": 352.0,
+      "basis": "derived: R's round of 17 candidates less 44.7 s per candidate (the slope of R's rounds of 17..23)"
+     },
+     "15": {
+      "seconds": 307.4,
+      "basis": "derived: R's round of 17 candidates less 44.7 s per candidate (the slope of R's rounds of 17..23)"
+     }
+    }
+   },
+   "rfl_init": {
+    "minutes": 5.65,
+    "basis": "as ufl_init"
+   },
+   "report": {
+    "minutes": 1.0,
+    "basis": "assumed"
+   }
+  },
+  "driver_minutes_expected": 65.9,
+  "driver_minutes": 98.9,
+  "bound_rule": "1.5 x the expected driver minutes (the per-round times vary with the state; R-FL keeps T35, whose bypass recomputes the last block, unlike R's rounds of the same size)",
+  "candidates": {
+   "rounds_14_to_20": 126,
+   "per_round": [
+    21,
+    20,
+    19,
+    18,
+    17,
+    16,
+    15
+   ]
+  },
+  "cap": {
+   "price_per_hour_pod": 1.11,
+   "disk_gb": 150,
+   "hard_terminate_minutes": 155.8,
+   "billable_minutes": 157.095,
+   "price_per_hour": 1.11,
+   "container_disk_gb": 150,
+   "gpu_usd": 2.9063,
+   "disk_usd": 0.0538,
+   "all_in_usd": 2.9601
+  },
+  "expected_usd": 1.37
+ },
+ "authorizes": "nothing: a proposal"
+}

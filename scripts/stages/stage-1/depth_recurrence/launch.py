@@ -48,6 +48,19 @@ V3_TRAIN_FILES = ("configs/stages/stage-1/depth_recurrence/v3_mse_training_desig
                   "configs/stages/stage-1/depth_recurrence/recurrent_config_real.json",
                   "configs/stages/stage-1/depth_recurrence/base_config_real.json",
                   "configs/stages/stage-1/depth_initialization_baseline.json")
+#: V3-MSE-R-FL and V3-MSE-U-FL (maintainer brief 2026-12-14; prepared at $0, NOT granted): V3-MSE-R's recovery from the
+#: R-FL and U-FL-16 inits, the two arms trained TOGETHER in one pair session (one pod, one GPU each, released at once:
+#: `depth_merge.pair_driver`); with ``--arm`` one arm alone (a later attempt of an arm that is not done)
+V3_FL_TRAIN_KIND = "v3_mse_fl_train"
+V3_FL_ARMS = ("depth_loop_rfl_mse", "depth_loop_ufl_mse")
+V3_FL_TRAIN_FILES = ("configs/stages/stage-1/depth_recurrence/v3_mse_fl_training_design.json",
+                     "configs/stages/stage-1/depth_recurrence/execution_v3_mse_fl.json",
+                     "configs/stages/stage-1/depth_recurrence/v3_mse_training_design.json",
+                     "configs/stages/stage-1/depth_recurrence/recurrent_config_ufl.json",
+                     "configs/stages/stage-1/depth_recurrence/base_config_real.json",
+                     "configs/stages/stage-1/depth_margin_selection/fl_design.json") + tuple(
+    #: R-FL's recurrent config exists only once the dms_select_fl session has searched (`v3_mse_fl.write_configs`)
+    p for p in ("configs/stages/stage-1/depth_recurrence/recurrent_config_rfl.json",) if (REPO / p).is_file())
 #: V3-MSE-R's pre-training gradient diagnostic (maintainer 2026-12-11): a measurement kind of its own, its own grant
 V3_KIND = "v3_mse_diag"
 V3_FILES = ("configs/stages/stage-1/depth_recurrence/v3_mse_design.json",
@@ -75,16 +88,18 @@ VARIANT = S.Variant(
     key="DMR1-R", plan_id="stage1.depth_recurrence", logs=Path("logs/stages/stage-1/depth_recurrence"),
     session_kind="dmr1_depth_recurrence",
     build_kinds={V3_KIND: "depth_loop_real_mse_diagnostic"},
-    kind_files={V3_KIND: V3_FILES, V3_TRAIN_KIND: V3_TRAIN_FILES},
+    kind_files={V3_KIND: V3_FILES, V3_TRAIN_KIND: V3_TRAIN_FILES, V3_FL_TRAIN_KIND: V3_FL_TRAIN_FILES},
     scripts=tuple(f"scripts/stages/stage-1/depth_recurrence/{n}" for n in ("v3_mse.py", "v3_mse_driver.py",
-                                                                           "v3_mse_training.py")),
+                                                                           "v3_mse_training.py", "v3_mse_fl.py")),
     custom={V3_KIND: S.CustomKind(
         arm="depth_loop_real_mse_diagnostic", driver="scripts/stages/stage-1/depth_recurrence/v3_mse_driver.py",
         description="V3-MSE-R diagnostic: CE + KD's gradient against each candidate hidden-state term's at R's "
                     "untrained init on 36 logical layers (no optimizer step; nothing saved or uploaded)",
         teacher=_teacher(), conditions=v3_conditions, completion=v3_completion, relay_need_bytes=0,
         evidence_bound_gib=0.5, local_assets=(), disk_gb=100, takes_deadline=True)},
-    train_kinds={LOOP_KIND: ("depth_loop_kept", "depth_loop_split"), V3_TRAIN_KIND: (V3_ARM,)},
+    train_kinds={LOOP_KIND: ("depth_loop_kept", "depth_loop_split"), V3_TRAIN_KIND: (V3_ARM,),
+                 V3_FL_TRAIN_KIND: V3_FL_ARMS},
+    pair_kinds={V3_FL_TRAIN_KIND: V3_FL_ARMS},
     primary_kind=LOOP_KIND,
     identity_files=("configs/stages/stage-1/depth_recurrence/design.json",
                     "configs/stages/stage-1/depth_recurrence/recurrent_config.json",

@@ -155,6 +155,22 @@ def start_gate(stage_conditions: dict):
     return gate
 
 
+def start_barrier(a, arm: str):
+    """``unit -> record`` for a unit trained beside others on this pod (`pair_driver` passes ``--barrier-*``; the party
+    is the arm), else None (every single-arm session as before)."""
+    if not a.barrier_dir:
+        return None
+    from shared.pod.parallel_units import Barrier
+    parties = [x for x in str(a.barrier_parties or "").split(",") if x]
+    if arm not in parties or a.barrier_timeout_s is None:
+        raise DriverError(f"the start barrier names parties {parties} and timeout {a.barrier_timeout_s}; this arm is {arm}")
+    b = Barrier(Path(a.barrier_dir), parties)
+
+    def wait(unit: str) -> dict:
+        return {"unit": unit, **b.arrive(arm, timeout_s=float(a.barrier_timeout_s), detail={"unit": unit})}
+    return wait
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--authorization", required=True)
@@ -168,6 +184,10 @@ def main(argv=None) -> int:
     ap.add_argument("--prefix-root", default=None)
     ap.add_argument("--units", default=None)
     ap.add_argument("--session-deadline-utc", default=None)
+    #: a unit trained beside others on one pod (`pair_driver`): its start barrier (`shared.pod.parallel_units`)
+    ap.add_argument("--barrier-dir", default=None)
+    ap.add_argument("--barrier-parties", default=None)
+    ap.add_argument("--barrier-timeout-s", type=float, default=None)
     a = ap.parse_args(argv)
     from stages.teacher_parent_initialization import train_driver as TD
     out, status = Path(a.out), Path(a.status)
@@ -240,9 +260,11 @@ def main(argv=None) -> int:
         #: remaining training fits the window this session really has left
         gate = start_gate(getattr(auth, "stage_conditions", None) or {})
         record["attempt_terms_bound"] = gate is not None
+        barrier = start_barrier(a, arm)
+        record["start_barrier"] = None if barrier is None else {"dir": a.barrier_dir, "parties": a.barrier_parties}
         for u in us:
             SD.run_unit(u, out=out, record=record, dur=dur, prefix_root=prefix_root, snap=snap, a=a, attempt=attempt,
-                        mark=mark, save=save, plan=plan, stage_init=stage_init, start_gate=gate)
+                        mark=mark, save=save, plan=plan, stage_init=stage_init, start_gate=gate, barrier=barrier)
         record["completion"] = CP.session(out, arm, write_records=True, plan=plan)
         save()
         if not a.units and not record["completion"]["complete"]:

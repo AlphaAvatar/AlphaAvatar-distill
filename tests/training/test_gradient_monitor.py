@@ -168,6 +168,42 @@ def test_a_run_with_the_monitor_trains_bit_for_bit_as_without_it(tmp_path):
     assert all(r["weight"] == LAM and "rho" in r["batches"]["a"]["whole"] for r in ev)
 
 
+def test_step_0_reads_the_untrained_weights_before_the_first_update_and_changes_nothing(tmp_path):
+    """2026-12-14 (V3-MSE-R-FL / V3-MSE-U-FL: new inits, so step 0 is measured in the run): a 0 in ``steps`` reads
+    the initial weights once, before the first optimizer step; the run trains bit for bit as without the monitor."""
+    gm0 = {**copy.deepcopy(GM), "steps": [0, 2]}
+    on = T.Trainer(cfg(tmp_path / "on", hidden=hcfg(), gradient_monitor=gm0), student(), toy_blocks(),
+                   teacher=teacher(), device="cpu")
+    off = trainer(tmp_path / "off", monitor=False)
+    torch.manual_seed(7)
+    on.run()
+    torch.manual_seed(7)
+    off.run()
+    for (n, a), (_, b) in zip(on.student.named_parameters(), off.student.named_parameters()):
+        assert torch.equal(a, b), n
+    rows = strict_lines(Path(on.out_dir) / "train_log.jsonl")
+    ev = [i for i, r in enumerate(rows) if r["event"] == "gradient_monitor"]
+    first_step = next(i for i, r in enumerate(rows) if r["event"] == "train_step")
+    assert [rows[i]["step"] for i in ev] == [0, 2] and ev[0] < first_step     #: before the first update
+    assert set(rows[ev[0]]["batches"]) == {"a", "b"}
+
+
+def test_a_resumed_run_never_repeats_step_0(tmp_path):
+    gm0 = {**copy.deepcopy(GM), "steps": [0, 4]}
+    kw = dict(schedule={"total_steps": 4}, checkpoint={"save_every": 2, "keep_last": 3})
+    tr = T.Trainer(cfg(tmp_path / "a", hidden=hcfg(), gradient_monitor=gm0, **kw), student(), toy_blocks(),
+                   teacher=teacher(), device="cpu")
+    for _ in range(2):
+        tr.step_once()
+    ck = tr.save_checkpoint()
+    again = T.Trainer(cfg(tmp_path / "a", hidden=hcfg(), gradient_monitor=gm0, **kw), student(), toy_blocks(),
+                      teacher=teacher(), device="cpu")
+    again.restore(ck)
+    again.run()
+    ev = [r for r in strict_lines(Path(again.out_dir) / "train_log.jsonl") if r["event"] == "gradient_monitor"]
+    assert [r["step"] for r in ev] == [4]
+
+
 def test_a_checkpoint_binds_the_monitor_and_a_resume_under_it_continues_it(tmp_path):
     tr = trainer(tmp_path / "a", schedule={"total_steps": 4}, checkpoint={"save_every": 2, "keep_last": 3})
     for _ in range(2):
@@ -213,7 +249,7 @@ def test_gradient_geometry_closed_forms():
 
 
 @pytest.mark.parametrize("bad", [
-    {"steps": [0]}, {"steps": [4, 2]}, {"steps": [99]}, {"batches": [{"name": "a", "block_indices": [0]}]},
+    {"steps": [-1]}, {"steps": [4, 2]}, {"steps": [99]}, {"batches": [{"name": "a", "block_indices": [0]}]},
     {"batches": [{"name": "a", "block_indices": [0, 1]}, {"name": "a", "block_indices": [2, 3]}]},
     {"block_pattern": r"layers\.\d+"}, {"categories": {}}, {"extra": 1}])
 def test_the_config_refuses(tmp_path, bad):

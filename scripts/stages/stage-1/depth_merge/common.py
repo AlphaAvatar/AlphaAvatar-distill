@@ -42,6 +42,9 @@ DMS_MIX_DESIGN = REPO / "configs/stages/stage-1/depth_margin_selection/training_
 #: layers) with the per-token hidden-state term at weight 2.5, one seed; its training design is generated
 #: (`depth_recurrence.v3_mse_training` write-design) from R's training design and DMR1-R's recurrent keys
 V3_MSE_DESIGN = REPO / "configs/stages/stage-1/depth_recurrence/v3_mse_training_design.json"
+#: V3-MSE-R-FL and V3-MSE-U-FL (maintainer brief 2026-12-14): V3-MSE-R's recovery from the R-FL and U-FL-16 inits, two
+#: arms trained in parallel; their design is generated (`depth_recurrence.v3_mse_fl` design) from V3-MSE-R's
+V3_MSE_FL_DESIGN = REPO / "configs/stages/stage-1/depth_recurrence/v3_mse_fl_training_design.json"
 
 #: arm -> (variant, its design, its logs)
 ARMS = {"depth_merge": ("DMR1-M", DESIGN, LOGS),
@@ -56,7 +59,9 @@ ARMS = {"depth_merge": ("DMR1-M", DESIGN, LOGS),
         "depth_margin_mix": ("DMS", DMS_MIX_DESIGN, DMS_LOGS),
         "depth_residual": ("DRS", DRS_DESIGN, DRS_LOGS),
         "depth_end_residual": ("DERS", DERS_DESIGN, DERS_LOGS),
-        "depth_loop_real_mse": ("DMR1-R", V3_MSE_DESIGN, RECURRENCE_LOGS)}
+        "depth_loop_real_mse": ("DMR1-R", V3_MSE_DESIGN, RECURRENCE_LOGS),
+        "depth_loop_rfl_mse": ("DMR1-R", V3_MSE_FL_DESIGN, RECURRENCE_LOGS),
+        "depth_loop_ufl_mse": ("DMR1-R", V3_MSE_FL_DESIGN, RECURRENCE_LOGS)}
 #: training designs registered for an arm BESIDE its own (``ARMS``): a later decision's session of that arm on the same
 #: chain under a design of its own (its seeds, its plan path, its storage); the arm's own design and committed plans
 #: stay exactly as they were. design path -> the arms it may bind. depth_margin_selection's second training seed of the

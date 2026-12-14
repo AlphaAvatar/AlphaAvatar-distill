@@ -74,6 +74,7 @@ labelled instead of removed.
 | `simulate_pod_env.sh` | runs the pod's exact test command locally with pod-absent artifacts hidden |
 | `retain_checkpoints.py` | per-run checkpoint retention: derives the keep set from a run's own log |
 | `start_job.py`, `run_env.sh` | detached start with a durable descriptor |
+| `parallel_units.py` | several training units on ONE pod (2026-12-14, the pair session of `depth_merge/pair_driver.py`): a pod-local start **barrier** (every unit arrives once READY, before its training deadline is computed; the parent releases all at once, or aborts all when one ended before READY or the last is late) and a pod-wide **relay lock** (`AADISTILL_RELAY_LOCK`, one `flock` around each save-point rotation and final put, so at most one transient save point exists). A no-op for every single-unit session |
 
 ## DIAGNOSTIC
 

@@ -83,7 +83,9 @@ COMMON_SCRIPTS = (
     "scripts/shared/training/train_stage3.py", "scripts/shared/training/initialization_provenance.py",
     "scripts/shared/rollout/vllm_plugin_path.py",
     "scripts/shared/rollout/vllm_plugin/aadistill_vllm_plugin-1.0.dist-info/entry_points.txt",
-    "scripts/shared/study_engineering.py")
+    "scripts/shared/study_engineering.py",
+    #: several arms on one pod (2026-12-14): the pair session's driver, its barrier and the relay lock
+    "scripts/stages/stage-1/depth_merge/pair_driver.py", "scripts/shared/pod/parallel_units.py")
 
 
 @dataclass(frozen=True)
@@ -131,6 +133,10 @@ class Variant:
     #: the kind whose grant and proposal are the study's top level (default: the first kind); DMR1-R keeps its
     #: training kind there when a measurement kind is added before it (2026-12-11)
     primary_kind: str | None = None
+    #: training kinds whose arms train TOGETHER, one GPU each, on one pod, released at once (`pair_driver`), when a
+    #: session names no ``--arm`` (maintainer brief 2026-12-14); with ``--arm`` such a kind runs that arm alone, as
+    #: any training kind does (a later attempt of an arm that is not done)
+    pair_kinds: dict = field(default_factory=dict)
 
     @property
     def kinds(self) -> tuple[str, ...]:
@@ -161,11 +167,25 @@ class Variant:
         arms = self.train_kinds.get(kind)
         if arms is None:
             raise SE.AuthorizationError(f"kind {kind!r} is not one of {list(self.kinds)}")
+        if arm is None and kind in self.pair_kinds:
+            return None                     #: the pair session: every arm of the kind (`pair_arms`)
         if arm is None and len(arms) == 1:
             return arms[0]
         if arm not in arms:
             raise SE.AuthorizationError(f"--arm {arm!r} is not one of the {kind} arms {list(arms)}")
         return arm
+
+
+def pair_arms(v: Variant, kind: str, arm: str | None) -> tuple[str, ...]:
+    """The arms a session of ``kind`` trains together (one GPU each, `pair_driver`): the pair kind's arms when no arm
+    is named, else none (a single-arm session)."""
+    if kind in v.pair_kinds and arm is None:
+        arms = tuple(v.pair_kinds[kind])
+        if tuple(v.train_kinds.get(kind) or ()) != arms:
+            raise SE.AuthorizationError(f"the pair kind {kind} trains {arms}, its training kind lists "
+                                        f"{v.train_kinds.get(kind)}")
+        return arms
+    return ()
 
 
 def plan_path(arm: str, design: str | None = None) -> str:
@@ -209,6 +229,16 @@ def kind_conditions(v: Variant, kind: str, root: Path = REPO, arm: str | None = 
                 ref = BD.v1_init_ref()
             out["v1_init_record_sha256"] = ref["init_record"]["sha256"]
             out["split_config_sha256"] = SE.sha256_file(root / SPLIT.CONFIG.relative_to(REPO))
+        return out
+    pa = pair_arms(v, kind, arm)
+    if pa:
+        #: one artifact funds every arm's plan (`single_operator_budget.train_driver.authorized_plan_problems`)
+        out["pair_arms"] = ",".join(pa)
+        for x in pa:
+            one = kind_conditions(v, kind, root, arm=x)
+            for k in ("plan", "plan_sha256", "init_record_sha256", "engine_record_sha256"):
+                if k in one:
+                    out[f"pair:{x}:{k}"] = one[k]
         return out
     arm = v.arm_of(kind, arm)
     pp = kind_plan(v, kind, arm)
@@ -255,6 +285,8 @@ def kind_grant(v: Variant, kind: str, *, dry_run: bool = False, arm: str | None 
 def session_terms(v: Variant, kind: str, arm: str | None, g: dict) -> dict:
     k = (g.get("kinds") or {}).get(kind) or {}
     if kind in v.train_kinds:
+        if pair_arms(v, kind, arm):
+            return k                        #: the pair session's own terms (``per_arm``: each arm's deadline)
         return (k.get("per_arm") or {}).get(v.arm_of(kind, arm)) or {}
     return k
 
@@ -461,13 +493,23 @@ def gates(v: Variant, arm: str | None) -> tuple:
     def the_initialization_is_durable(ctx) -> tuple[bool, str]:
         if v.is_build(_kind(ctx)):
             return True, "a build session"
-        return initialization_on_relay(v.arm_of(_kind(ctx), _arm(ctx)), v.kind_designs.get(_kind(ctx)))
+        arms = pair_arms(v, _kind(ctx), _arm(ctx)) or (v.arm_of(_kind(ctx), _arm(ctx)),)
+        got = [(x, *initialization_on_relay(x, v.kind_designs.get(_kind(ctx)))) for x in arms]
+        return all(ok for _x, ok, _w in got), "; ".join(f"{x}: {w}" for x, _ok, w in got)
 
     def the_engine_validation_applies(ctx) -> tuple[bool, str]:
-        a = None if v.is_build(_kind(ctx)) else v.arm_of(_kind(ctx), _arm(ctx))
-        bad = engine_validation_problems(a)
+        arms = ((None,) if v.is_build(_kind(ctx)) else
+                pair_arms(v, _kind(ctx), _arm(ctx)) or (v.arm_of(_kind(ctx), _arm(ctx)),))
+        bad = [b for a in arms for b in engine_validation_problems(a)]
         return (not bad, "no engine validation to reuse, or the reused record stands for this plan" if not bad
                 else "; ".join(bad))
+
+    def the_pair_has_one_gpu_per_arm(ctx) -> tuple[bool, str]:
+        pa = pair_arms(v, _kind(ctx), _arm(ctx))
+        n = int(getattr(ctx.args, "gpu_count", 1) or 1)
+        if not pa:
+            return n == 1, f"a single-arm session on {n} GPU(s)" + ("" if n == 1 else ": one GPU per session")
+        return n == len(pa), f"{len(pa)} arms on one pod with {n} GPU(s): one GPU per arm"
 
     def the_relay_has_room(ctx) -> tuple[bool, str]:
         return relay_room(v, _kind(ctx), _arm(ctx), ctx.evidence, resume_from=getattr(ctx.args, "resume_from", None))
@@ -502,6 +544,8 @@ def gates(v: Variant, arm: str | None) -> tuple:
     out = (the_authorization_is_in_the_session_commit, the_teardown_reserve_stays, the_kind_records_are_the_bound_ones,
            the_initialization_is_durable, the_engine_validation_applies, the_relay_has_room, the_dev_box_has_room,
            the_launch_is_the_artifacts_attempt)
+    if v.pair_kinds:
+        out += (the_pair_has_one_gpu_per_arm,)
     return out + ((the_launch_runs_the_authorized_arm_and_plan,) if arm is not None else ())
 
 
@@ -676,6 +720,35 @@ def training_relay_need(arm: str, plan: dict, state: dict, sizes: dict | None = 
             "rule": "max(rotation peak, rotation end + closeout archive) + the registered margin"}
 
 
+def pair_relay_need(needs: dict[str, dict], margin_bytes: int) -> dict:
+    """What a pair session must be able to add to the relay, from each arm's own remaining rotation
+    (`training_relay_need`'s trace): every relay mutation holds the pod-wide lock (`shared.pod.parallel_units.
+    relay_lock`), so at most ONE arm is mid-step at a time. The peak is the sum of each arm's highest SETTLED holding
+    (between its steps) plus the largest single step's increment (a save point's upload, or a final's), and never less
+    than every arm's end plus its closeout archive; plus one margin (the largest arm's). ``unlocked_need_bytes`` is what
+    the same arms would need rotating independently (the sum of their own needs)."""
+    settled, increments, ends = {}, {}, {}
+    for arm, n in needs.items():
+        tr, prev, s_max, inc = n["trace"], 0, 0, 0
+        for t in tr:
+            d = int(t["net_bytes"]) - prev
+            if d > 0:
+                inc = max(inc, d)
+            else:
+                s_max = max(s_max, int(t["net_bytes"]))
+            prev = int(t["net_bytes"])
+        settled[arm], increments[arm] = s_max, inc
+        ends[arm] = int(n["end_bytes"]) + int(n["archive_bytes"])
+    peak = max(sum(settled.values()) + max(increments.values(), default=0), sum(ends.values()))
+    return {"arms": sorted(needs), "settled_bytes": settled, "largest_step_bytes": increments, "end_bytes": ends,
+            "peak_bytes": peak, "margin_bytes": int(margin_bytes), "need_bytes": peak + int(margin_bytes),
+            "need_gib": round((peak + int(margin_bytes)) / GIB, 2),
+            "unlocked_need_bytes": sum(int(n["need_bytes"]) for n in needs.values()),
+            "unlocked_need_gib": round(sum(int(n["need_bytes"]) for n in needs.values()) / GIB, 2),
+            "rule": "sum of each arm's highest settled holding + the largest single step, never under the arms' ends "
+                    "+ archives; one margin (the relay lock serializes every rotation step)"}
+
+
 def relay_room(v: Variant, kind: str, arm: str | None, evidence: dict, *,
                resume_from: str | None = None) -> tuple[bool, str]:
     """A build session: what the chain still adds -- its products (less those a takeover holds on the relay) and the
@@ -696,7 +769,8 @@ def relay_room(v: Variant, kind: str, arm: str | None, evidence: dict, *,
         res = would_accept(MAIN_RELAY, SL.chunks(need), tok.read_text().strip())
         evidence["relay_room"] = str(res)
         return res.accepted, f"the relay would accept the session's {need / GIB:.2f} GiB: {res}"
-    sizes = checkpoint_bytes(arm=None if v.is_build(kind) else v.arm_of(kind, arm))
+    sizes = (None if pair_arms(v, kind, arm) else
+             checkpoint_bytes(arm=None if v.is_build(kind) else v.arm_of(kind, arm)))
     #: (a custom kind returned above; an unreachable copy of `completion`'s custom branch stood here, removed
     #: 2026-12-12: its names were undefined in this function)
     if v.is_build(kind) and v.build_kinds[kind] == MIX_ARM:
@@ -724,6 +798,27 @@ def relay_room(v: Variant, kind: str, arm: str | None, evidence: dict, *,
         return res.accepted, (f"the relay would accept what the chain still adds ({need['need_gib']} GiB: its peak "
                               f"{need['remaining_peak_gib']} GiB at {need['peak_at']} with the margin; held on the "
                               f"relay: {need['held'] or 'nothing'}): {res}")
+    pa = pair_arms(v, kind, arm)
+    if pa:
+        needs = {}
+        for x in pa:
+            before = DC.bind_for(x, v.kind_designs.get(kind))
+            try:
+                plan = json.loads((REPO / kind_plan(v, kind, x)).read_text())
+                evidence.setdefault("relay_reclaim", {})[x] = SL.reclaim_superseded(
+                    x, plan=plan, record=REPO / v.logs / "storage/relay_reclaim.json")
+                state = SL.relay_state(x, plan=plan)
+            finally:
+                from stages.single_operator_budget import common as SC
+                SC.restore(before)
+            needs[x] = training_relay_need(x, plan, state, checkpoint_bytes(arm=x))
+        margin = max(int(n["margin_bytes"]) for n in needs.values())
+        need = pair_relay_need(needs, margin)
+        evidence["relay_need"] = need
+        res = would_accept(MAIN_RELAY, SL.chunks(need["need_bytes"]), tok.read_text().strip())
+        evidence["relay_room"] = str(res)
+        return res.accepted, (f"the pair's rotations need {need['need_gib']} GiB with the relay lock "
+                              f"({need['unlocked_need_gib']} GiB without it): {res}")
     arm = v.arm_of(kind, arm)
     before = DC.bind_for(arm, v.kind_designs.get(kind))
     try:
@@ -746,6 +841,7 @@ def relay_room(v: Variant, kind: str, arm: str | None, evidence: dict, *,
 
 DRIVERS = {"build": "scripts/stages/stage-1/depth_merge/build_driver.py",
            "train": "scripts/stages/stage-1/depth_merge/train_driver.py",
+           "pair": "scripts/stages/stage-1/depth_merge/pair_driver.py",
            "mix": "scripts/stages/stage-1/depth_merge/mix_driver.py"}
 #: V1-mix's arm: its kind runs the selection driver (`mix_driver`), not the build driver
 MIX_ARM = "depth_merge_mix"
@@ -775,6 +871,18 @@ def command(v: Variant, launch, kind: str, arm: str | None, ctx, plan) -> str:
         else:
             cmd = (f"{DRIVERS['build']} --arm {b_arm} --run-id {shlex.quote(ctx.args.run_id)} --out {ev} "
                    f"--work {work} --status {status} --device {BD.BUILD_DEVICE} {resume}")
+    elif pair_arms(v, kind, arm):
+        pa = pair_arms(v, kind, arm)
+        auth = f"{SE.POD_REPO}/{v.study().authorization_path(ctx.args.run_id)}"
+        deadline = (ctx.evidence or {}).get("billed_window_deadline_utc")
+        g = kind_grant(v, kind, dry_run=getattr(ctx.args, "dry_run", False), arm=None)
+        hours = ",".join(str(session_terms(v, kind, x, g)["unit_deadline_hours"]) for x in pa)
+        cmd = (f"{DRIVERS['pair']} --authorization {auth} --out {ev} --status {status} "
+               f"--plans {','.join(kind_plan(v, kind, x) for x in pa)} --unit-deadline-hours {hours} "
+               f"--gpus {','.join(str(i) for i in range(len(pa)))} --prefix-root {DC.relay_root(pa[0])} "
+               + (f"--session-deadline-utc {deadline} " if deadline else "")
+               + f"--vllm-python /opt/vllm/bin/python --attempt {shlex.quote(ctx.args.run_id)} "
+               f"--work /workspace/{v.session_kind}_parallel")
     else:
         arm = v.arm_of(kind, arm)
         auth = f"{SE.POD_REPO}/{v.study().authorization_path(ctx.args.run_id)}"
@@ -849,14 +957,21 @@ def launch_spec(v: Variant, authorization: type, kind: str, minutes: float = 0.0
                 else f"DMR1-M build of {v.build_kinds[kind]} (v1-new): the separate runs merged, V1's spans reused")
     else:
         from stages.teacher_modes import token_matched_phase as TM
-        arm = v.arm_of(kind, arm)
         assets = (asset("artifacts/stages/stage-3/eval/battery_v2"),)
         relay = TM.stage3_relay_inputs("train_sr_mix")                   #: the A-MIX pack, at hub speed
         from stages.depth_merge import plan as PL
-        n = len(PL.seeds_of(DC.design_of(arm, v.kind_designs.get(kind)), arm))
-        seeds = {1: "one seed", 2: "two seeds"}.get(n, f"{n} seeds")
-        desc, driver = (f"{v.key}: {arm}'s {seeds} trained (SOB1's depth recipe) and evaluated at 8,192 tokens",
-                        DRIVERS["train"])
+        pa = pair_arms(v, kind, arm)
+        if pa:
+            #: one container disk per arm (each its init, its save-point rotation, its final and its evaluations)
+            disk_gb = 150 * len(pa)
+            desc, driver = (f"{v.key}: {', '.join(pa)} trained together on one pod, one GPU each, released at once "
+                            "(SOB1's depth recipe) and evaluated at 8,192 tokens", DRIVERS["pair"])
+        else:
+            arm = v.arm_of(kind, arm)
+            n = len(PL.seeds_of(DC.design_of(arm, v.kind_designs.get(kind)), arm))
+            seeds = {1: "one seed", 2: "two seeds"}.get(n, f"{n} seeds")
+            desc, driver = (f"{v.key}: {arm}'s {seeds} trained (SOB1's depth recipe) and evaluated at 8,192 tokens",
+                            DRIVERS["train"])
     relay += resume_input(v, resume_from)
     launch = SE.Launch(
         session_kind=v.session_kind, authorization=authorization, teacher_model=teacher[0],
@@ -905,30 +1020,20 @@ def completion(v: Variant, kind: str, arm: str | None, run_id: str, scr: Path, *
                 unfinished["init"] = BD.product_problems(json.loads(p.read_text()) if p.is_file() else None, ident)
             doc["init_record"] = None if rec is None else str((out / BD.ARM / "init_record.json"))
             doc["build_arm"] = BD.ARM
+    elif pair_arms(v, kind, arm):
+        #: each arm closed out on its own evidence (``out/<arm>``, its child's), exactly as a single-arm session: an
+        #: arm that finished keeps its finals record COMPLETE whatever the other arm's state
+        doc["arms"] = {}
+        for x in pair_arms(v, kind, arm):
+            part, bad = _train_completion(v, kind, x, run_id, scr, out / x, root, lfs_sha)
+            doc["arms"][x] = {**part, "status": "COMPLETE" if not bad else "INCOMPLETE", "unfinished": bad}
+            if bad:
+                unfinished[x] = bad
     else:
-        from stages.single_operator_budget import common as SC
-        from stages.single_operator_budget import completion as CP
-        from stages.single_operator_budget import launch as SL
         arm = v.arm_of(kind, arm)
-        before = DC.bind_for(arm, v.kind_designs.get(kind))
-        try:
-            plan = json.loads((root / kind_plan(v, kind, arm)).read_text())
-            ses = CP.session(out, arm, plan=plan) if out.is_dir() else None
-            if ses is None:
-                unfinished["evidence"] = f"no secured evidence at {out}"
-            else:
-                bad_f = {u: f["problems"] for u, f in ses["finals"].items() if f["problems"]}
-                bad_s = {k: x["problems"] for k, x in ses["sets"].items() if not x["complete"]}
-                unfinished.update({k: x for k, x in (("finals", bad_f), ("sets", bad_s), ("modes", ses["modes"])) if x})
-            ret = SL.retain(kind, run_id, Path(scr), arm=arm,
-                            record=root / finals_record(v, kind, arm).relative_to(REPO), lfs_sha=lfs_sha)
-            if ret["status"] != "COMPLETE":
-                unfinished["final_retention"] = ret["missing"]
-            doc.update(session=ses, final_placement=SC.final_placement(arm),
-                       final_retention={"status": ret["status"], "missing": ret["missing"]})
-        finally:
-            from stages.single_operator_budget import common as SC2
-            SC2.restore(before)
+        part, bad = _train_completion(v, kind, arm, run_id, scr, out, root, lfs_sha)
+        doc.update(part)
+        unfinished.update(bad)
     doc.update(status="COMPLETE" if not unfinished else "INCOMPLETE", unfinished=unfinished,
                checked_utc=__import__("time").strftime("%Y-%m-%dT%H:%M:%SZ", __import__("time").gmtime()))
     dest = Path(root) / v.study().run_dir(run_id) / "closeout/session_completion.json"
@@ -936,6 +1041,36 @@ def completion(v: Variant, kind: str, arm: str | None, run_id: str, scr: Path, *
     dest.write_text(json.dumps(doc, indent=1, default=str) + "\n")
     return {"status": doc["status"], "unfinished": sorted(unfinished),
             "record": str(dest.relative_to(root)) if dest.is_relative_to(root) else str(dest)}
+
+
+def _train_completion(v: Variant, kind: str, arm: str, run_id: str, scr: Path, out: Path, root: Path,
+                      lfs_sha) -> tuple[dict, dict]:
+    """One arm's closeout of a training session: each seed's final and its sets in both modes complete against it
+    (`completion.session`, SOB1's chain bound to the arm's design) and every final at its placement
+    (`single_operator_budget.launch.retain`). Returns (the record's part, what is unfinished)."""
+    from stages.single_operator_budget import common as SC
+    from stages.single_operator_budget import completion as CP
+    from stages.single_operator_budget import launch as SL
+    unfinished: dict = {}
+    before = DC.bind_for(arm, v.kind_designs.get(kind))
+    try:
+        plan = json.loads((root / kind_plan(v, kind, arm)).read_text())
+        ses = CP.session(out, arm, plan=plan) if out.is_dir() else None
+        if ses is None:
+            unfinished["evidence"] = f"no secured evidence at {out}"
+        else:
+            bad_f = {u: f["problems"] for u, f in ses["finals"].items() if f["problems"]}
+            bad_s = {k: x["problems"] for k, x in ses["sets"].items() if not x["complete"]}
+            unfinished.update({k: x for k, x in (("finals", bad_f), ("sets", bad_s), ("modes", ses["modes"])) if x})
+        ret = SL.retain(kind, run_id, Path(scr), arm=arm,
+                        record=root / finals_record(v, kind, arm).relative_to(REPO), lfs_sha=lfs_sha)
+        if ret["status"] != "COMPLETE":
+            unfinished["final_retention"] = ret["missing"]
+        part = {"session": ses, "final_placement": SC.final_placement(arm),
+                "final_retention": {"status": ret["status"], "missing": ret["missing"]}}
+    finally:
+        SC.restore(before)
+    return part, unfinished
 
 
 def stage_resume(v: Variant, run_id: str, src_scr: Path) -> str:

@@ -91,10 +91,21 @@ def modes_of(u: dict) -> list[str]:
 
 def authorized_plan_problems(sc: dict, plan: dict, plan_path: Path, kind: str) -> list[str]:
     """The artifact funds ONE arm's plan: its kind, arm, plan sha256 and init record sha256 must be the plan this driver
-    loaded (`launch.kind_conditions` wrote them at issue). Checked before anything is fetched or trained."""
+    loaded (`launch.kind_conditions` wrote them at issue). Checked before anything is fetched or trained. An artifact of
+    a PAIR session (several arms in one session, ``pair_arms``) binds each arm's plan under ``pair:<arm>:<key>``: the
+    loaded plan's arm must be one of them and its plan and init record that arm's."""
     from stages.teacher_parent_initialization import relay as R
-    got = {"kind": kind, "arm": plan.get("arm"), "plan_sha256": R.sha256_file(plan_path),
+    arm = plan.get("arm")
+    got = {"kind": kind, "arm": arm, "plan_sha256": R.sha256_file(plan_path),
            "init_record_sha256": R.sha256_file(REPO / plan["init_record"]["path"])}
+    if sc.get("pair_arms"):
+        arms = [x for x in str(sc["pair_arms"]).split(",") if x]
+        if arm not in arms:
+            return [f"arm: the pair authorization binds {arms}, the driver loaded {arm!r}"]
+        want = {"kind": sc.get("kind"), "arm": arm, **{k: sc.get(f"pair:{arm}:{k}")
+                                                       for k in ("plan_sha256", "init_record_sha256")}}
+        return [f"{k}: the authorization binds {want[k]!r}, the driver loaded {v!r}" for k, v in got.items()
+                if want[k] != v]
     return [f"{k}: the authorization binds {sc.get(k)!r}, the driver loaded {v!r}" for k, v in got.items()
             if sc.get(k) != v]
 
@@ -110,7 +121,7 @@ def final_here(out_dir: Path, cfg: dict, steps: int) -> Path | None:
 
 
 def train_unit(u: dict, row: dict, ev_unit: Path, out_dir: Path, unit_prefix: str, dur: dict, a, snap: Path,
-               mark, save, stage_init=None, env: dict[str, str] | None = None, start_gate=None) -> Path:
+               mark, save, stage_init=None, env: dict[str, str] | None = None, start_gate=None, barrier=None) -> Path:
     """Step 3 of the module docstring; returns the final model directory. ``stage_init(u, dur)`` places the unit's
     initialization at its student path when it is not there (`teacher_parent_initialization.train_driver.fetch_init`
     by default; another study binding this chain passes its own, e.g. one that also writes an execution config).
@@ -118,7 +129,10 @@ def train_unit(u: dict, row: dict, ev_unit: Path, out_dir: Path, unit_prefix: st
     run in the environment they always had. ``start_gate(from_step, total_steps, deadline_seconds)`` (optional; a
     session whose authorization binds an attempt's terms, `depth_merge.attempt_budget.start_check`) is asked, with the
     training window this session really has left, before the trainer starts: a remaining training that cannot finish
-    in it is refused, and the last save point stays as it is."""
+    in it is refused, and the last save point stays as it is. ``barrier(name) -> record`` (optional; units trained
+    in parallel on one pod, `shared.pod.parallel_units.Barrier`) is asked once the unit is READY -- its init staged, its
+    attention checked, its data and teacher admitted -- and BEFORE the training deadline is computed, so a wait for the
+    other units never shortens or stales it: a unit that is not released never starts its trainer."""
     from stages.teacher_modes import a1_units as AU
     from stages.teacher_modes import packed_training_plan as PTP
     from stages.teacher_modes import training_plan as TP
@@ -139,6 +153,13 @@ def train_unit(u: dict, row: dict, ev_unit: Path, out_dir: Path, unit_prefix: st
     row["admitted_utc"] = utc()
     cfg_path = out_dir / "config.json"
     cfg_path.write_text(json.dumps(cfg, indent=1) + "\n")
+    if barrier is not None:
+        mark(f"READY:{name}")
+        row["release"] = barrier(name)
+        save()
+        if not row["release"].get("released"):
+            raise DriverError(f"{name}: not released ({row['release'].get('why')}); not starting the trainer")
+        mark(f"RELEASED:{name}")
     if resume:
         row["resume_from"] = (out_dir / "checkpoints" / "latest.txt").read_text().strip()
     sizes = u.get("bytes") or {}
@@ -204,6 +225,19 @@ def train_unit(u: dict, row: dict, ev_unit: Path, out_dir: Path, unit_prefix: st
 
 def secure_final(name: str, model_dir: Path, out_dir: Path, cfg: dict, ev_unit: Path, unit_prefix: str,
                  dur: dict, row: dict) -> dict:
+    """Step 4 under the pod-wide relay lock (`shared.pod.parallel_units.relay_lock`: a no-op unless units share the
+    pod), so a final's put and its save points' retirement never interleave with another unit's rotation."""
+    from shared.pod.parallel_units import relay_lock
+    timing: dict = {}
+    with relay_lock(timing=timing):
+        got = _secure_final(name, model_dir, out_dir, cfg, ev_unit, unit_prefix, dur, row)
+    if timing:
+        row["final_relay_lock"] = timing
+    return got
+
+
+def _secure_final(name: str, model_dir: Path, out_dir: Path, cfg: dict, ev_unit: Path, unit_prefix: str,
+                  dur: dict, row: dict) -> dict:
     """Step 4: the final weights on the relay with the trainer's completion record, re-hashed and published."""
     from stages.teacher_modes import a1_units as AU
     from stages.teacher_parent_initialization import relay as R
@@ -269,7 +303,7 @@ def final_identity(name: str, out: Path, ev_unit: Path, plan: dict, row: dict) -
 
 
 def run_unit(u: dict, *, out: Path, record: dict, dur: dict, prefix_root: str, snap: Path, a, attempt: str,
-             mark, save, plan: dict | None = None, stage_init=None, start_gate=None) -> None:
+             mark, save, plan: dict | None = None, stage_init=None, start_gate=None, barrier=None) -> None:
     from stages.single_operator_budget import completion as CP
     name, cfg, arm, seed = u["unit"], u["config"], u["arm"], int(u["seed"])
     if CP.unit_name(arm, seed) != name:
@@ -312,7 +346,7 @@ def run_unit(u: dict, *, out: Path, record: dict, dur: dict, prefix_root: str, s
         save()
         if model is None:
             model = train_unit(u, row, ev_unit, out_dir, unit_prefix, dur, a, snap, mark, save, stage_init,
-                               env=trainer_env(plan), start_gate=start_gate)
+                               env=trainer_env(plan), start_gate=start_gate, barrier=barrier)
         secure_final(name, model, out_dir, cfg, ev_unit, unit_prefix, dur, row)
     else:
         row["state_at_start"] = "final_durable"

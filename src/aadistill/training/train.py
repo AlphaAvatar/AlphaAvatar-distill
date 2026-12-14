@@ -258,7 +258,7 @@ def validate_train_config(cfg: dict) -> None:
 
 
 def validate_gradient_monitor(gm, cfg: dict) -> dict:
-    """``gradient_monitor``: ``{steps: [ascending ints in 1..total_steps], batches: [{name, block_indices: [one
+    """``gradient_monitor``: ``{steps: [ascending ints in 0..total_steps], batches: [{name, block_indices: [one
     optimizer step's packed-sequence indices]}], block_pattern: regex whose group 1 is a parameter's block,
     categories: {name: regex}}``. It needs ``loss.hidden_state`` (its second gradient is that term's) and reads the
     head-row path. Observation only: it never changes the objective, the update or the data order."""
@@ -273,8 +273,9 @@ def validate_gradient_monitor(gm, cfg: dict) -> dict:
     steps = gm.get("steps")
     if (not isinstance(steps, list) or not steps or not all(isinstance(x, int) and not isinstance(x, bool)
                                                                 for x in steps)
-            or steps != sorted(set(steps)) or steps[0] < 1 or steps[-1] > total):
-        raise ValueError(f"gradient_monitor.steps must be ascending distinct ints in 1..{total}")
+            or steps != sorted(set(steps)) or steps[0] < 0 or steps[-1] > total):
+        #: step 0 is the initial weights, read once before the first update of a fresh run (never on a resume)
+        raise ValueError(f"gradient_monitor.steps must be ascending distinct ints in 0..{total}")
     bps = int(cfg["batch"]["blocks_per_step"])
     b = gm.get("batches")
     if not isinstance(b, list) or not b:
@@ -2414,6 +2415,10 @@ class Trainer:
             )
             if self.val_ids is not None:
                 self._eval_and_log(eval_blocks)
+            if self._gradient_monitor_due(0):
+                #: step 0: the untrained weights before any update (read-only like every node; a resumed run never
+                #: repeats it: its step is past 0)
+                self.gradient_monitor()
 
         while self.step < total:
             t0 = time.time()

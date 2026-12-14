@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""On-pod driver of a PAIR training session: several arms of one kind trained at once on one pod, one GPU each, released
+together (maintainer brief 2026-12-14: V3-MSE-R-FL and V3-MSE-U-FL in parallel).
+
+    cd /workspace/aad && HF_HUB_OFFLINE=1 PYTHONPATH=... /opt/train/bin/python \\
+        scripts/stages/stage-1/depth_merge/pair_driver.py --authorization <a> --out <evidence> --status <status> \\
+        --plans <plan_a>,<plan_b> --unit-deadline-hours <h_a>,<h_b> --gpus 0,1 --attempt <run_id> \\
+        [--session-deadline-utc <t>] [--barrier-timeout-minutes 45]
+
+Each arm runs `depth_merge.train_driver` UNCHANGED as a child process of its own -- its own GPU
+(``CUDA_VISIBLE_DEVICES``), status file, evidence directory, init, units, save points, final and evaluations -- under
+the one authorization, which binds every arm's plan (``pair:<arm>:*``, `single_operator_budget.train_driver.
+authorized_plan_problems`). What the children share is coordinated here, on the pod's own filesystem
+(`shared.pod.parallel_units`):
+
+* **the start**: each child arrives at the barrier once READY (contract, engine check, init staged, data and teacher
+  admitted) and waits; this parent RELEASES all of them at once, or ABORTS all of them when one ended before READY or
+  the last has not arrived ``--barrier-timeout-minutes`` after the first: no arm trains while another is being set up,
+  and no arm trains alone. The release, each arrival and each child's release are recorded;
+* **the relay**: one lock file (``AADISTILL_RELAY_LOCK``) around every save-point rotation and final put, so at most
+  one transient save point exists across the arms.
+
+After the release the arms are independent: a child that fails is recorded, never stops the other, and keeps its last
+verified save point; the session ends when every child has ended. Each child's markers are relayed as
+``MARKER:ARM_<arm>=<marker>`` (never a session terminal); the session's own terminal is written once, at the end:
+ALL_DONE when every arm's driver ended ALL_DONE, else RUN_FAILED (``pair.json`` names each arm's outcome).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[4]
+for _p in ("src", "scripts", "scripts/stages/stage-1"):
+    if str(REPO / _p) not in sys.path:
+        sys.path.insert(0, str(REPO / _p))
+
+SCHEMA = "aadistill.dmr1.pair_session/v1"
+TRAIN_DRIVER = "scripts/stages/stage-1/depth_merge/train_driver.py"
+TERMINALS = ("ALL_DONE", "RUN_FAILED")
+#: a child's own barrier timeout beyond the coordinator's, so it never outwaits a coordinator that is gone
+CHILD_BARRIER_MARGIN_S = 600.0
+
+
+def utc() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def write_json(p: Path, doc: dict) -> None:
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_name("." + p.name + ".partial")
+    tmp.write_text(json.dumps(doc, indent=1, default=str) + "\n")
+    tmp.replace(p)
+
+
+def child_terminal(status: Path) -> str | None:
+    if not status.is_file():
+        return None
+    for line in reversed(status.read_text().splitlines()):
+        for t in TERMINALS:
+            if f"MARKER:{t}" in line:
+                return t
+    return None
+
+
+def child_command(a, arm: str, plan: str, hours: str, status: Path, out: Path, barrier_dir: Path,
+                  parties: list[str]) -> list[str]:
+    cmd = [a.python, str(REPO / TRAIN_DRIVER), "--authorization", a.authorization, "--out", str(out),
+           "--status", str(status), "--plan", plan, "--unit-deadline-hours", str(hours),
+           "--vllm-python", a.vllm_python, "--attempt", a.attempt,
+           "--barrier-dir", str(barrier_dir), "--barrier-parties", ",".join(parties),
+           "--barrier-timeout-s", str(a.barrier_timeout_minutes * 60.0 + CHILD_BARRIER_MARGIN_S)]
+    if a.session_deadline_utc:
+        cmd += ["--session-deadline-utc", a.session_deadline_utc]
+    if a.prefix_root:
+        cmd += ["--prefix-root", a.prefix_root]
+    resume = (a.resume or {}).get(arm)
+    if resume:
+        cmd += ["--resume", resume]
+    return cmd
+
+
+def arm_of(plan: str) -> str:
+    p = Path(plan) if Path(plan).is_absolute() else REPO / plan
+    return json.loads(p.read_text())["arm"]
+
+
+def run(a, *, popen=subprocess.Popen, clock=time.time, sleep=time.sleep) -> dict:
+    from shared.pod.parallel_units import LOCK_ENV, Barrier
+    plans = [x for x in a.plans.split(",") if x]
+    hours = [x for x in a.unit_deadline_hours.split(",") if x]
+    gpus = [x for x in a.gpus.split(",") if x]
+    if not (len(plans) == len(hours) == len(gpus)) or len(plans) < 2:
+        raise SystemExit(f"--plans {plans}, --unit-deadline-hours {hours} and --gpus {gpus} must name 2+ arms alike")
+    arms = [arm_of(p) for p in plans]
+    if len(set(arms)) != len(arms) or len(set(gpus)) != len(gpus):
+        raise SystemExit(f"the arms {arms} and the GPUs {gpus} must each be distinct")
+    out, status = Path(a.out), Path(a.status)
+    work = Path(a.work)
+    barrier_dir = work / f"barrier_{a.attempt}"
+    lock = work / "relay.lock"
+    doc = {"schema": SCHEMA, "attempt": a.attempt, "started_utc": utc(), "arms": {}, "gpus": dict(zip(arms, gpus)),
+           "relay_lock": str(lock), "barrier": {"dir": str(barrier_dir), "timeout_minutes": a.barrier_timeout_minutes}}
+
+    def mark(m: str) -> None:
+        status.parent.mkdir(parents=True, exist_ok=True)
+        with status.open("a") as fh:
+            fh.write(f"{utc()} MARKER:{m}\n")
+        print(f"MARKER:{m}", flush=True)
+
+    procs, seen, logs = {}, {}, {}
+    for arm, plan, h, g in zip(arms, plans, hours, gpus):
+        st = status.with_name(f"{status.name}.{arm}")
+        env = {**os.environ, "CUDA_VISIBLE_DEVICES": g, LOCK_ENV: str(lock)}
+        log = work / f"{arm}.log"
+        log.parent.mkdir(parents=True, exist_ok=True)
+        logs[arm] = open(log, "a")
+        cmd = child_command(a, arm, plan, h, st, out / arm, barrier_dir, arms)
+        procs[arm] = popen(cmd, env=env, stdout=logs[arm], stderr=subprocess.STDOUT, cwd=str(REPO))
+        doc["arms"][arm] = {"plan": plan, "gpu": g, "status": str(st), "log": str(log), "started_utc": utc(),
+                            "pid": getattr(procs[arm], "pid", None)}
+        seen[arm] = 0
+        mark(f"ARM_{arm}=STARTED_GPU_{g}")
+    write_json(out / "pair.json", doc)
+
+    def relay_markers() -> None:
+        for arm in arms:
+            st = Path(doc["arms"][arm]["status"])
+            if not st.is_file():
+                continue
+            lines = st.read_text().splitlines()
+            for line in lines[seen[arm]:]:
+                if "MARKER:" in line:
+                    mark(f"ARM_{arm}={line.split('MARKER:', 1)[1].strip()}")
+            seen[arm] = len(lines)
+
+    b = Barrier(barrier_dir, arms, clock=clock, sleep=lambda s: (relay_markers(), sleep(s)))
+    doc["barrier"]["result"] = b.coordinate(lambda arm: procs[arm].poll() is None,
+                                            timeout_s=a.barrier_timeout_minutes * 60.0, poll_s=a.poll_seconds)
+    mark("PAIR_RELEASED" if doc["barrier"]["result"]["released"] else "PAIR_ABORTED")
+    write_json(out / "pair.json", doc)
+    while any(p.poll() is None for p in procs.values()):
+        relay_markers()
+        for arm, p in procs.items():
+            if p.poll() is not None and "ended_utc" not in doc["arms"][arm]:
+                doc["arms"][arm].update(ended_utc=utc(), returncode=p.returncode)
+                write_json(out / "pair.json", doc)
+        sleep(a.poll_seconds)
+    relay_markers()
+    for arm, p in procs.items():
+        doc["arms"][arm].setdefault("ended_utc", utc())
+        doc["arms"][arm]["returncode"] = p.returncode
+        doc["arms"][arm]["terminal"] = child_terminal(Path(doc["arms"][arm]["status"])) or "RUN_FAILED"
+        logs[arm].close()
+    doc["terminal"] = "ALL_DONE" if all(doc["arms"][x]["terminal"] == "ALL_DONE" for x in arms) else "RUN_FAILED"
+    doc["finished_utc"] = utc()
+    write_json(out / "pair.json", doc)
+    mark(doc["terminal"])
+    return doc
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--authorization", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--status", required=True)
+    ap.add_argument("--plans", required=True)
+    ap.add_argument("--unit-deadline-hours", required=True)
+    ap.add_argument("--gpus", default="0,1")
+    ap.add_argument("--attempt", required=True)
+    ap.add_argument("--session-deadline-utc", default=None)
+    ap.add_argument("--prefix-root", default=None)
+    ap.add_argument("--vllm-python", default="/opt/vllm/bin/python")
+    ap.add_argument("--python", default=sys.executable)
+    ap.add_argument("--work", default="/workspace/parallel")
+    ap.add_argument("--barrier-timeout-minutes", type=float, default=45.0)
+    ap.add_argument("--poll-seconds", type=float, default=5.0)
+    ap.add_argument("--resume", default=None, help="arm=archive[,arm=archive]")
+    a = ap.parse_args(argv)
+    a.resume = dict(x.split("=", 1) for x in (a.resume or "").split(",") if x)
+    doc = run(a)
+    return 0 if doc["terminal"] == "ALL_DONE" else 3
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

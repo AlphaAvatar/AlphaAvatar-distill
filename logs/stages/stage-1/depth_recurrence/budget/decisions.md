@@ -639,3 +639,33 @@ New decision records of this owner are appended below.
 - Not done (forbidden this round): any grant, GPU, paid resource, training or regeneration; deleting or moving model
   assets; a budget change; designing, preparing or pricing a next round; any V2 work.
 - Revisit when: the maintainer chooses the next research direction.
+
+## 2026-12-14 (UTC) — Maintainer brief: endpoint-preserving inits and two parallel V3 recoveries; preparation at $0, READY_FOR_REVIEW
+
+- Brief (maintainer): prepare, without any paid resource, R-FL (R's real-margin search with the first and the last
+  teacher block protected), U-FL-16 (uniform 14 interior groups between the kept endpoints), and V3-MSE-R's recovery
+  from each (V3-MSE-R-FL, V3-MSE-U-FL), the two trained in PARALLEL (one L40S each, a synchronized start); quote a
+  Phase A (search and inits) and a Phase B (both trainings and evaluations); stop at READY_FOR_REVIEW. R stays the
+  baseline, V3-MSE-R the direct control; Stage 1 OPEN; nothing else in scope (no V2, no second seed, no Mix, no other
+  loss, no 19-layer init).
+- Prepared (report `docs/stages/stage-1/depth_recurrence/V3_MSE_FL.md`):
+  - arms `depth_loop_rfl_mse` (base RFL) and `depth_loop_ufl_mse` (base UFL), kind `v3_mse_fl_train`, a PAIR kind
+    (`depth_merge.session.pair_kinds`: one session, one pod, one GPU per arm; `--arm` runs one arm alone);
+  - design `v3_mse_fl_training_design.json` derived from V3-MSE-R's committed design; every changed leaf under a
+    declared key (`results/v3_mse_fl_design_diff.json`); the monitor reads step 0 in the run (core `train.py`,
+    observation only);
+  - U-FL-16's mapping derived (`depth_selection.uniform_endpoint_kept`, the registered table), its recurrent config
+    written; R-FL's mapping, configs, init records and both plans PENDING Phase A;
+  - `pair_driver` (children pinned to their GPUs, one start barrier, one relay lock), rehearsed at $0 in five scenarios
+    (`results/pair_rehearsal.json`);
+  - quotes (`results/fl_quote.json`, proposals `plans/proposal_v3_mse_fl_train.json` and
+    depth_margin_selection's `plans/proposal_dms_select_fl.json`).
+- Positions read live (read-only): provider 2026-12-14T10:01Z, $12.2986 under the $1,350 cap, balance $22.31, no pod or
+  volume; relay 50.08 GiB headroom (37.44 GiB used); two-L40S pods showed no stock at 09:54Z.
+- Phase A: cap $2.96 (expected $1.37), fundable now. Phase B: cap $71.37 (expected $56.59), NOT fundable: it needs the
+  project cap raised by >= $61.44, the balance topped up by >= $51.43 and >= 17 GiB more relay storage (the pair needs
+  59.49 GiB with the relay lock; 42.61 GiB would be left after Phase A).
+- Not done: any grant, paid resource, search, build, training or evaluation; any deletion (no relay object that AGENTS.md
+  2.5 lets retire would close the storage gap); any cap raise or top-up; no change to R, V3-MSE-R or their assets.
+- Revisit when: the maintainer has reviewed the preparation and decided Phase A, the resource option and Phase B's
+  budget and storage.

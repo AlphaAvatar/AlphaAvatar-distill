@@ -1,0 +1,260 @@
+{
+ "schema": "aadistill.dmr1.pair_rehearsal/v1",
+ "utc": "2026-12-14T09:46:27Z",
+ "what": "the real pair_driver, barrier, relay lock and train_driver.start_barrier; stand-in training work (no model, GPU or relay); barrier timeout 2 s, rotation 0.15 s",
+ "scenarios": {
+  "both_ready": {
+   "modes": {
+    "arm_a": "ok",
+    "arm_b": "ok"
+   },
+   "terminal": "ALL_DONE",
+   "barrier": {
+    "schema": "aadistill.parallel_units.barrier/v1",
+    "utc": "2026-12-14T09:46:27Z",
+    "epoch": 1797241587.6279612,
+    "released": true,
+    "ready": {
+     "arm_a": "2026-12-14T09:46:27Z",
+     "arm_b": "2026-12-14T09:46:27Z"
+    },
+    "spread_seconds": 0.0
+   },
+   "arms": {
+    "arm_a": {
+     "terminal": "ALL_DONE",
+     "returncode": 0,
+     "gpu": "0",
+     "ended_utc": "2026-12-14T09:46:30Z"
+    },
+    "arm_b": {
+     "terminal": "ALL_DONE",
+     "returncode": 0,
+     "gpu": "1",
+     "ended_utc": "2026-12-14T09:46:30Z"
+    }
+   },
+   "children": {
+    "arm_a": {
+     "cuda_visible_devices": "0",
+     "released": true,
+     "trained": true,
+     "rotations": 3
+    },
+    "arm_b": {
+     "cuda_visible_devices": "1",
+     "released": true,
+     "trained": true,
+     "rotations": 3
+    }
+   },
+   "first_step_spread_seconds": 0.0,
+   "rotations_overlap": false,
+   "session_terminal_lines": 1,
+   "terminal_is_last_line": true,
+   "seconds": 3.01
+  },
+  "one_fails_before_ready": {
+   "modes": {
+    "arm_a": "ok",
+    "arm_b": "fail_before_ready"
+   },
+   "terminal": "RUN_FAILED",
+   "barrier": {
+    "schema": "aadistill.parallel_units.barrier/v1",
+    "utc": "2026-12-14T09:46:30Z",
+    "epoch": 1797241590.9392934,
+    "released": false,
+    "why": "arm_b ended before READY",
+    "ready": {
+     "arm_a": "2026-12-14T09:46:30Z"
+    }
+   },
+   "arms": {
+    "arm_a": {
+     "terminal": "RUN_FAILED",
+     "returncode": 3,
+     "gpu": "0",
+     "ended_utc": "2026-12-14T09:46:32Z"
+    },
+    "arm_b": {
+     "terminal": "RUN_FAILED",
+     "returncode": 3,
+     "gpu": "1",
+     "ended_utc": "2026-12-14T09:46:30Z"
+    }
+   },
+   "children": {
+    "arm_a": {
+     "cuda_visible_devices": "0",
+     "released": false,
+     "trained": false,
+     "rotations": 0
+    },
+    "arm_b": {
+     "cuda_visible_devices": "1",
+     "released": null,
+     "trained": false,
+     "rotations": 0
+    }
+   },
+   "first_step_spread_seconds": null,
+   "rotations_overlap": false,
+   "session_terminal_lines": 1,
+   "terminal_is_last_line": true,
+   "seconds": 2.06
+  },
+  "one_fails_after_release": {
+   "modes": {
+    "arm_a": "ok",
+    "arm_b": "fail_after_release"
+   },
+   "terminal": "RUN_FAILED",
+   "barrier": {
+    "schema": "aadistill.parallel_units.barrier/v1",
+    "utc": "2026-12-14T09:46:32Z",
+    "epoch": 1797241592.6962502,
+    "released": true,
+    "ready": {
+     "arm_a": "2026-12-14T09:46:32Z",
+     "arm_b": "2026-12-14T09:46:32Z"
+    },
+    "spread_seconds": 0.0
+   },
+   "arms": {
+    "arm_a": {
+     "terminal": "ALL_DONE",
+     "returncode": 0,
+     "gpu": "0",
+     "ended_utc": "2026-12-14T09:46:35Z"
+    },
+    "arm_b": {
+     "terminal": "RUN_FAILED",
+     "returncode": 3,
+     "gpu": "1",
+     "ended_utc": "2026-12-14T09:46:35Z"
+    }
+   },
+   "children": {
+    "arm_a": {
+     "cuda_visible_devices": "0",
+     "released": true,
+     "trained": true,
+     "rotations": 3
+    },
+    "arm_b": {
+     "cuda_visible_devices": "1",
+     "released": true,
+     "trained": true,
+     "rotations": 2
+    }
+   },
+   "first_step_spread_seconds": 0.0,
+   "rotations_overlap": false,
+   "session_terminal_lines": 1,
+   "terminal_is_last_line": true,
+   "seconds": 2.86
+  },
+  "one_finishes_early": {
+   "modes": {
+    "arm_a": "ok",
+    "arm_b": "early"
+   },
+   "terminal": "ALL_DONE",
+   "barrier": {
+    "schema": "aadistill.parallel_units.barrier/v1",
+    "utc": "2026-12-14T09:46:35Z",
+    "epoch": 1797241595.5563347,
+    "released": true,
+    "ready": {
+     "arm_a": "2026-12-14T09:46:35Z",
+     "arm_b": "2026-12-14T09:46:35Z"
+    },
+    "spread_seconds": 0.0
+   },
+   "arms": {
+    "arm_a": {
+     "terminal": "ALL_DONE",
+     "returncode": 0,
+     "gpu": "0",
+     "ended_utc": "2026-12-14T09:46:38Z"
+    },
+    "arm_b": {
+     "terminal": "ALL_DONE",
+     "returncode": 0,
+     "gpu": "1",
+     "ended_utc": "2026-12-14T09:46:37Z"
+    }
+   },
+   "children": {
+    "arm_a": {
+     "cuda_visible_devices": "0",
+     "released": true,
+     "trained": true,
+     "rotations": 3
+    },
+    "arm_b": {
+     "cuda_visible_devices": "1",
+     "released": true,
+     "trained": true,
+     "rotations": 1
+    }
+   },
+   "first_step_spread_seconds": 0.0,
+   "rotations_overlap": false,
+   "session_terminal_lines": 1,
+   "terminal_is_last_line": true,
+   "seconds": 2.81
+  },
+  "late_arrival_times_out": {
+   "modes": {
+    "arm_a": "ok",
+    "arm_b": "late"
+   },
+   "terminal": "RUN_FAILED",
+   "barrier": {
+    "schema": "aadistill.parallel_units.barrier/v1",
+    "utc": "2026-12-14T09:46:40Z",
+    "epoch": 1797241600.3713982,
+    "released": false,
+    "why": "arm_b not READY within 2 s of the first arrival",
+    "ready": {
+     "arm_a": "2026-12-14T09:46:38Z"
+    }
+   },
+   "arms": {
+    "arm_a": {
+     "terminal": "RUN_FAILED",
+     "returncode": 3,
+     "gpu": "0",
+     "ended_utc": "2026-12-14T09:46:42Z"
+    },
+    "arm_b": {
+     "terminal": "RUN_FAILED",
+     "returncode": 3,
+     "gpu": "1",
+     "ended_utc": "2026-12-14T09:46:40Z"
+    }
+   },
+   "children": {
+    "arm_a": {
+     "cuda_visible_devices": "0",
+     "released": false,
+     "trained": false,
+     "rotations": 0
+    },
+    "arm_b": {
+     "cuda_visible_devices": "1",
+     "released": false,
+     "trained": false,
+     "rotations": 0
+    }
+   },
+   "first_step_spread_seconds": null,
+   "rotations_overlap": false,
+   "session_terminal_lines": 1,
+   "terminal_is_last_line": true,
+   "seconds": 4.06
+  }
+ }
+}

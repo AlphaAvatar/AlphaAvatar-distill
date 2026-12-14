@@ -1851,7 +1851,8 @@ STAGE_1 = [
                 "fluid 143/570 thinking and 146/570 non-thinking against R's same-seed 120 and 97, single seed, "
                 "exploratory, the combined effect of recurrence and the term; main results ACCEPTED and closeout "
                 "COMPLETE (maintainer 2026-12-13); R stays the baseline. V2-D COMPLETE 2026-11-30; the V2 route "
-                "CANCELLED 2026-12-13"),
+                "CANCELLED 2026-12-13. 2026-12-14: V3-MSE-R-FL and V3-MSE-U-FL (parallel, one pod, two L40S) "
+                "PREPARED at $0, READY_FOR_REVIEW, nothing granted"),
         title="Depth recovery, variants 2 and 3: recurrent execution of the kept blocks from both initializations, "
               "and per-iteration hidden-state distillation (DMR1-R, DMR1-RH)",
         question=("Does the alpha merge's single-execution deficit persist when the same blocks are executed "
@@ -1932,7 +1933,8 @@ STAGE_1 = [
                 "real margin +4.91 pp over D in thinking mode, pure gradient below D in both modes (one seed, "
                 "descriptive). 2026-12-08: the real-margin arm's SECOND training seed 20260801 COMPLETE "
                 "(dms_train_real_s20260801, $16.6257, closed): R-D thinking -0.35 at seed 20260801, +2.28 "
-                "[-0.09, +4.69] over both seeds (REPORT_SEED2.md); waiting for the maintainer's review"),
+                "[-0.09, +4.69] over both seeds (REPORT_SEED2.md). 2026-12-14: the endpoint-preserving selection "
+                "(R-FL with R's rounds 1-13 imported, U-FL-16) PREPARED at $0, kind dms_select_fl not granted"),
         title="Depth margin selection: KL vs signed-gradient vs real-margin greedy depth selection at 36 -> 16",
         question=("With the calibration task, the final structure and the recovery training fixed, does changing "
                   "the depth-selection metric improve the recovered student's real capability?"),

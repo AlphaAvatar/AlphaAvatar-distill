@@ -1,0 +1,352 @@
+#!/usr/bin/env python3
+"""The two phases' quotes for the endpoint-preserving round (maintainer brief 2026-12-14; $0, nothing granted):
+
+    PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python \\
+        scripts/stages/stage-1/depth_recurrence/fl_quote.py [--live] [--write]
+
+* **Phase A** (``dms_select_fl``, one L40S): U-FL-16 built, checked and made durable; R-FL's search from R's
+  imported rounds (the fork round's re-score, rounds 14-20) and its init.
+* **Phase B** (``v3_mse_fl_train``, ONE pod with two L40S, one per arm, released together): both trainings, their
+  engine checks, monitors, finals and both modes of eval-set-1.
+
+Every input is labelled: ``measured`` (read from a committed record here), ``derived`` (arithmetic on measured
+values, the rule named) or ``assumed`` (no measurement exists; the number and why). Each session's cap is the
+launcher's own arithmetic (`depth_merge.session.launcher_pricing`: the launch's plan and `study_engineering.all_in`
+with its container disk) at the bound's driver minutes. ``--live`` reads the provider and the relay now (read-only,
+$0); without it the newest recorded readings are used and named. Writes, with ``--write``, the two proposals
+(``plans/proposal_<kind>.json`` of each experiment) and ``results/fl_quote.json``. A proposal authorizes nothing.
+"""
+from __future__ import annotations
+
+import argparse
+import calendar
+import json
+import statistics
+import sys
+import time
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[4]
+for _p in ("src", "scripts", "scripts/stages/stage-1"):
+    if str(REPO / _p) not in sys.path:
+        sys.path.insert(0, str(REPO / _p))
+
+GIB = 2 ** 30
+DMS = REPO / "logs/stages/stage-1/depth_margin_selection"
+REC = REPO / "logs/stages/stage-1/depth_recurrence"
+R_JOURNAL = DMS / "runs/dms_select_20261203_183219/evidence/journals/journal_real.json"
+R_SELECTION_RUN = DMS / "runs/dms_select_20261203_183219"
+R_SELECTION_STATUS = Path.home() / "aad-artifacts/stage1_depth_margin_selection/dms_select_20261203_183219/store/driver.status"
+V3_RUN = REC / "runs/v3_mse_train_20261212_122313"
+OUT = REC / "results/fl_quote.json"
+PROPOSAL_A = DMS / "plans/proposal_dms_select_fl.json"
+PROPOSAL_B = REC / "plans/proposal_v3_mse_fl_train.json"
+KIND_A, KIND_B = "dms_select_fl", "v3_mse_fl_train"
+#: the price bound per L40S the last grants used (`dmr1_v3_mse_train_grant.json :: gpus`); measured price $1.09
+GPU = "NVIDIA L40S"
+BOUND_FACTOR = 1.5
+TEARDOWN_RESERVE_USD = 1.0
+#: assumed (no measurement): two trainings on one pod slow each by at most this fraction (shared CPU, container disk
+#: and PCIe; the GPUs are separate); the first session measures it, the start check refuses a window it cannot meet
+PAIR_TRAINING_SLOWDOWN = 0.05
+#: the training's bound over V3-MSE-R's measured training time: the assumed contention and the run-to-run variance
+#: (V3-MSE-R's own proposal kept 22.5% over its expected training; this keeps 15% over a MEASURED one)
+TRAINING_BOUND = 1.15
+
+
+def read(p: Path) -> dict:
+    return json.loads(Path(p).read_text())
+
+
+def markers(p: Path) -> list[tuple[float, str]]:
+    out = []
+    for line in Path(p).read_text().splitlines():
+        if "MARKER:" in line:
+            t = calendar.timegm(time.strptime(line.split()[0], "%Y-%m-%dT%H:%M:%SZ"))     #: UTC, never local time
+            out.append((t, line.split("MARKER:", 1)[1].strip()))
+    return out
+
+
+def at(ms, prefix: str) -> float:
+    return next(t for t, m in ms if m.startswith(prefix))
+
+
+def grant_price() -> float:
+    g = read(REC / "budget/approvals/dmr1_v3_mse_train_grant.json")
+    return float(g["gpus"][GPU])
+
+
+# ---- Phase A ------------------------------------------------------------------------------------------------------
+
+def phase_a() -> dict:
+    j = read(R_JOURNAL)
+    by_n = {int(r["record"]["n_candidates"]): float(r["seconds"]) for r in j["rounds"]}
+    imp = read(DMS / "fl/inherited_rounds_real_fl.json")
+    n = imp["n_layers"]
+    todo = [n - len(imp["protect"]) - r for r in range(len(imp["rounds"]), n - imp["keep"])]   #: 21 .. 15
+    fit_pts = sorted((k, v) for k, v in by_n.items() if min(todo) <= k <= max(todo) + 2)
+    slope = (fit_pts[-1][1] - fit_pts[0][1]) / (fit_pts[-1][0] - fit_pts[0][0])
+    rounds = {}
+    for k in todo:
+        if k in by_n:
+            rounds[k] = {"seconds": by_n[k], "basis": f"measured: R's round of {k} candidates"}
+        else:
+            lo = min(x for x in by_n if x > k)
+            rounds[k] = {"seconds": round(by_n[lo] - slope * (lo - k), 1),
+                         "basis": f"derived: R's round of {lo} candidates less {slope:.1f} s per candidate (the "
+                                  f"slope of R's rounds of {fit_pts[0][0]}..{fit_pts[-1][0]})"}
+    per_candidate = statistics.median(v / k for k, v in by_n.items())
+    ms = markers(R_SELECTION_STATUS)
+    created = read(R_SELECTION_RUN / "runtime/session.json")["start"]["start_epoch"]
+    setup = (at(ms, "SETUP_DONE") - created) / 60
+    load = (at(ms, "TEACHER_LOADED") - at(ms, "SETUP_DONE")) / 60
+    first_round_end = at(ms, "ROUND_real_0")
+    materialize = (first_round_end - by_n[n] - at(ms, "TEACHER_LOADED")) / 60
+    last_real = max(t for t, m in ms if m.startswith("ROUND_real_"))
+    init_minutes = (at(ms, "INIT_ON_RELAY_depth_margin_real") - last_real) / 60
+    parts = {
+        "teacher_load": {"minutes": round(load, 2), "basis": "measured: R's selection, SETUP_DONE -> TEACHER_LOADED"},
+        "materialization": {"minutes": round(materialize, 2), "basis": "measured: R's selection, TEACHER_LOADED -> its "
+                                                                       "first round's start"},
+        "ufl_init": {"minutes": round(init_minutes + 4.0, 2), "basis": f"measured {init_minutes:.2f} min (R's last "
+                     "round -> its init on the relay: build, describe, put) + assumed 4.0 min (handoff, tensor and "
+                     "forward checks)"},
+        "fork_anchor": {"minutes": round(2 * per_candidate / 60, 2), "basis": f"derived: the fork round's choice "
+                        f"re-scored (one candidate) and J of the current model, 2 x R's median {per_candidate:.1f} s "
+                        "per candidate"},
+        "rounds_14_to_20": {"minutes": round(sum(r["seconds"] for r in rounds.values()) / 60, 2),
+                            "rounds": {str(k): v for k, v in rounds.items()}},
+        "rfl_init": {"minutes": round(init_minutes + 4.0, 2), "basis": "as ufl_init"},
+        "report": {"minutes": 1.0, "basis": "assumed"}}
+    expected = round(sum(p["minutes"] for p in parts.values()), 1)
+    #: the alternative when the import is refused on the pod (its execution terms are not R's, or the fork round's
+    #: choice does not re-score bit for bit): the whole protected search from the full teacher, rounds of 34 .. 15
+    #: candidates at R's measured time for the same count (15 and 16 by the slope above)
+    full_counts = [n - len(imp["protect"]) - r for r in range(n - imp["keep"])]
+    full = sum(by_n[k] if k in by_n else by_n[min(x for x in by_n if x > k)] - slope * (min(x for x in by_n if x > k) - k)
+               for k in full_counts) / 60
+    full_expected = round(expected - parts["fork_anchor"]["minutes"] - parts["rounds_14_to_20"]["minutes"] + full, 1)
+    return {"kind": KIND_A, "gpus": 1,
+            "full_research_alternative": {"evaluations": sum(full_counts), "search_minutes": round(full, 1),
+                                          "driver_minutes_expected": full_expected,
+                                          "driver_minutes": round(full_expected * BOUND_FACTOR, 1),
+                                          "when": "only if the pod refuses the import (execution terms, data or teacher "
+                                                  "not R's, or the fork round's re-score not bit for bit)"}, "setup_minutes_measured": round(setup, 2), "parts_minutes": parts,
+            "driver_minutes_expected": expected, "driver_minutes": round(expected * BOUND_FACTOR, 1),
+            "bound_rule": f"{BOUND_FACTOR} x the expected driver minutes (the per-round times vary with the state; "
+                          "R-FL keeps T35, whose bypass recomputes the last block, unlike R's rounds of the same size)",
+            "candidates": {"rounds_14_to_20": sum(todo), "per_round": todo}}
+
+
+# ---- Phase B ------------------------------------------------------------------------------------------------------
+
+def phase_b() -> dict:
+    ms = markers(V3_RUN / "evidence/driver.status")
+    created = read(V3_RUN / "runtime/session.json")["start"]["start_epoch"]
+    out = read(V3_RUN / "closeout/outcome.json")
+    u = "depth_loop_real_mse-s20260726"
+    m = {"setup": (at(ms, "SETUP_DONE") - created) / 60,
+         "engine_check": (at(ms, "ENGINE_CHECK_PASSED") - at(ms, "ENGINE_CHECK_START")) / 60,
+         "setup_to_train_start": (at(ms, f"TRAIN_START:{u}") - at(ms, "SETUP_DONE")) / 60,
+         "training": (at(ms, f"TRAINED:{u}") - at(ms, f"TRAIN_START:{u}")) / 60,
+         "final_durable": (at(ms, f"FINAL_DURABLE:{u}") - at(ms, f"TRAINED:{u}")) / 60,
+         "evaluation_thinking": (at(ms, f"EVAL_DONE:{u}:H-T") - at(ms, f"EVAL_START:{u}:H-T")) / 60,
+         "evaluation_non_thinking": (at(ms, f"EVAL_DONE:{u}:H-N") - at(ms, f"EVAL_START:{u}:H-N")) / 60,
+         "session_end": (at(ms, "ALL_DONE") - at(ms, f"UNIT_DONE:{u}")) / 60}
+    measured = {k: round(v, 2) for k, v in m.items()}
+    step = m["training"] * 60 / 9701
+    tr = m["training"] * (1 + PAIR_TRAINING_SLOWDOWN) + 40 / 60          #: + the step-0 monitor node
+    parts = {
+        "setup_to_train_start": {"minutes": round(m["setup_to_train_start"] * 1.2, 2),
+                                 "basis": "measured V3-MSE-R x 1.2 (assumed: two engine checks at once on one pod)"},
+        "barrier_spread": {"minutes": 5.0, "basis": "assumed: the two arms' READY times apart (both start together)"},
+        "training": {"minutes": round(tr, 2), "basis": f"measured V3-MSE-R {m['training']:.1f} min ({step:.3f} s per "
+                     f"step, validations, monitor nodes and save points included) x (1 + {PAIR_TRAINING_SLOWDOWN}, "
+                     "assumed pair contention) + 0.67 min (the step-0 monitor node, derived from V3's 38.5-39.9 s nodes)"},
+        "finals": {"minutes": round(2 * m["final_durable"], 2), "basis": "measured V3-MSE-R x 2: the relay lock "
+                   "serializes the two finals' puts"},
+        "evaluation": {"minutes": round(m["evaluation_thinking"] + m["evaluation_non_thinking"], 2),
+                       "basis": "measured V3-MSE-R, both modes; each arm on its own GPU at once"},
+        "session_end": {"minutes": round(m["session_end"], 2), "basis": "measured"}}
+    expected = round(sum(p["minutes"] for p in parts.values()), 1)
+    post = BOUND_FACTOR * (m["evaluation_thinking"] + m["evaluation_non_thinking"]) + 2 * 2 * m["final_durable"] + 10.0
+    pre = BOUND_FACTOR * m["setup_to_train_start"] * 1.2 + 30.0
+    tr_bound = m["training"] * TRAINING_BOUND + 40 / 60
+    driver = round(pre + tr_bound + post + 15.0, 1)
+    per_arm_hours = round((driver - 10.0) / 60, 2)
+    return {"kind": KIND_B, "gpus": 2, "measured_v3_mse_r": measured, "v3_mse_r_all_in_usd": out["money"]["all_in_usd"],
+            "v3_mse_r_price_per_hour": out["money"]["price_per_hour"], "step_seconds_measured": round(step, 3),
+            "parts_minutes": parts, "driver_minutes_expected": expected, "driver_minutes": driver,
+            "training_bound_minutes": round(tr_bound, 1),
+            "driver_rule": f"{BOUND_FACTOR} x 1.2 x V3-MSE-R's setup-to-train-start + 30 min (both inits' fetch) + "
+                           f"{TRAINING_BOUND} x V3-MSE-R's measured training + the step-0 node + {BOUND_FACTOR} x both "
+                           "evaluations + 2 x 2 finals + 10 min (closeout) + 15 min (the barrier's spread)",
+            "unit_deadline_hours": per_arm_hours,
+            "slowest_step_seconds_inside_the_deadline": round((per_arm_hours * 3600 - (pre + post) * 60) / 9701, 3)}
+
+
+# ---- prices, positions, storage -----------------------------------------------------------------------------------
+
+def priced(kind: str, minutes: float, price: float, gpus: int, arm: str | None = None) -> dict:
+    if kind == KIND_A:
+        from stages.depth_margin_selection import launch as L
+    else:
+        from stages.depth_recurrence import launch as L
+    from stages.depth_merge import session as S
+    got = S.launcher_pricing(L.VARIANT, L.Authorization, kind, arm, price * gpus)(minutes)
+    return {"price_per_hour_pod": round(price * gpus, 4), "disk_gb": got["launch"].disk_gb,
+            "hard_terminate_minutes": round(got["plan"].hard_terminate_minutes, 1), **got["all_in"]}
+
+
+def expected_usd(minutes: float, setup: float, price: float, gpus: int, disk_gb: int) -> float:
+    from shared.study_engineering import DISK_USD_PER_GB_MONTH
+    h = (minutes + setup) / 60
+    return round(h * (price * gpus + disk_gb * DISK_USD_PER_GB_MONTH / (24 * 30.4375)), 2)
+
+
+def positions(live: bool) -> dict:
+    if live:
+        from shared import project_position as PP
+        snap = PP._mg().provider_snapshot()
+        pos = PP.position(snapshot=snap)
+        from stages.depth_merge import storage as ST
+        relay = ST.live()
+        prov = {k: pos.get(k) for k in ("fetched_utc", "provider_billed_usd", "committed_usd", "project_cap_usd",
+                                         "project_remaining_usd", "balance_usd", "account_pods", "account_volumes")}
+        return {"provider": {**prov, "basis": "live read (read-only)"}, "relay": {**relay, "basis": "live bisection"}}
+    prev = read(OUT) if OUT.is_file() else {}
+    return {k: {**v, "basis": f"recorded in {OUT.relative_to(REPO)} (not re-read)"} for k, v in
+            (prev.get("positions") or {}).items()}
+
+
+def storage(relay: dict) -> dict:
+    from stages.depth_merge import session as S
+    from stages.single_operator_budget import launch as SL
+    sizes = read(REPO / "configs/stages/stage-1/depth_recurrence/v3_mse_training_design.json")["arms"][
+        "depth_loop_real_mse"]["checkpoint_bytes"]
+    sz = {"save_point": int(sizes["save_point"]), "final_fp32": int(sizes["final_fp32"])}
+    plan = read(REC / "plans/training_plan_depth_loop_real_mse.json")
+    one = S.training_relay_need("depth_loop_real_mse", plan, {}, sz)
+    pair = S.pair_relay_need({"a": one, "b": one}, int(one["margin_bytes"]))
+    init = int(sizes["init_bf16"]) + (1 << 20)
+    phase_a = 2 * init + GIB
+    head = int(relay.get("headroom_bytes") or 0)
+    after_a = head - 2 * init
+    return {"sizes_bytes": {**sz, "init": init, "source": "V3-MSE-R's measured checkpoint sizes (the same "
+                                                          "architecture and 16 blocks)"},
+            "phase_a_need_gib": round(phase_a / GIB, 2), "relay_headroom_gib": round(head / GIB, 2),
+            "headroom_after_phase_a_gib": round(after_a / GIB, 2),
+            "phase_b_one_arm_need_gib": one["need_gib"], "phase_b_pair_need_gib": pair["need_gib"],
+            "phase_b_pair_need_unlocked_gib": pair["unlocked_need_gib"],
+            "phase_b_shortfall_gib": round(max(0, pair["need_bytes"] - after_a) / GIB, 2),
+            "phase_b_shortfall_unlocked_gib": round(max(0, pair["unlocked_need_bytes"] - after_a) / GIB, 2),
+            "pair_rule": pair["rule"], "container_disk_gb_per_pod": 300,
+            "protected_on_relay": "R's init, R's seed-20260801 final and V3-MSE-R's final (anchors; never deleted or "
+                                  "moved), the permanent controls, the canonical 0.6B init, the pinned wheelhouses"}
+
+
+def quote(live: bool = False) -> dict:
+    price = grant_price()
+    a, b = phase_a(), phase_b()
+    a["cap"] = priced(KIND_A, a["driver_minutes"], price, 1)
+    alt = a["full_research_alternative"]
+    alt["cap"] = priced(KIND_A, alt["driver_minutes"], price, 1)
+    b["cap"] = priced(KIND_B, b["driver_minutes"], price, 2)
+    meas_price = b["v3_mse_r_price_per_hour"]
+    a["expected_usd"] = expected_usd(a["driver_minutes_expected"], a["setup_minutes_measured"] + 2, meas_price, 1, 150)
+    alt["expected_usd"] = expected_usd(alt["driver_minutes_expected"], a["setup_minutes_measured"] + 2, meas_price, 1, 150)
+    b["expected_usd"] = expected_usd(b["driver_minutes_expected"], b["measured_v3_mse_r"]["setup"] + 2, meas_price, 2, 300)
+    b["expected_usd_per_arm"] = round(b["expected_usd"] / 2, 2)
+    #: a later attempt of ONE arm (``--arm``: one L40S, 150 GB): its cap at the full driver minutes, the most it can be
+    b["one_arm_attempt_cap"] = priced(KIND_B, b["driver_minutes"], price, 1, arm="depth_loop_ufl_mse")
+    pos = positions(live)
+    prov = (pos.get("provider") or {})
+    caps = {"phase_a_cap_usd": a["cap"]["all_in_usd"], "phase_b_cap_usd": b["cap"]["all_in_usd"],
+            "teardown_reserve_usd_each": TEARDOWN_RESERVE_USD}
+    need_a = a["cap"]["all_in_usd"] + TEARDOWN_RESERVE_USD
+    need_b = b["cap"]["all_in_usd"] + TEARDOWN_RESERVE_USD
+    rem, bal = float(prov.get("project_remaining_usd") or 0), float(prov.get("balance_usd") or 0)
+    funding = {
+        "project_remaining_usd": rem, "balance_usd": bal, "read": prov.get("fetched_utc"),
+        "phase_a_fits_now": need_a <= rem and need_a <= bal,
+        "after_phase_a_expected": {"project_remaining_usd": round(rem - a["expected_usd"], 2),
+                                   "balance_usd": round(bal - a["expected_usd"], 2)},
+        "phase_b_cap_raise_usd": round(max(0.0, need_b - (rem - a["expected_usd"])), 2),
+        "phase_b_top_up_usd": round(max(0.0, need_b - (bal - a["expected_usd"])), 2),
+        "rule": "each session's hard cap plus its teardown reserve must fit what the project cap leaves AND the "
+                "account balance, live at issue; Phase B's two arms are ONE session, so one cap reserves both "
+                "(atomic by construction: no two issues read the same remainder)"}
+    peak_rate = round(price * 2 + 300 * 0.1 / (24 * 30.4375), 4)
+    return {"schema": "aadistill.stage1.depth_recurrence.fl_quote/v1",
+            "computed_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "price_bound_per_gpu_usd_per_hour": price, "measured_price_per_gpu_usd_per_hour": meas_price,
+            "phase_a": a, "phase_b": b, "caps": caps, "funding": funding, "positions": pos,
+            "storage": storage(pos.get("relay") or {}),
+            "peak_rate_usd_per_hour": peak_rate,
+            "labels": "measured = read from a committed record; derived = arithmetic on measured values (rule named); "
+                      "assumed = no measurement exists (named)"}
+
+
+def proposals(q: dict) -> tuple[dict, dict]:
+    a, b, price = q["phase_a"], q["phase_b"], q["price_bound_per_gpu_usd_per_hour"]
+    pa = {"schema": "aadistill.dmr1.proposal/v1", "study": "DMS", "status": "proposed", "granted_by": "nobody",
+          "decision": "PENDING: the maintainer's Phase A decision", "kind": KIND_A,
+          "project_cumulative_cap_usd": q["positions"].get("provider", {}).get("project_cap_usd"),
+          "recorded_utc": q["computed_utc"], "scope": "ONE session: U-FL-16 and R-FL (R's rounds 1-13 imported, rounds "
+          "14-20 searched) and both initializations, durable on the relay",
+          "ceiling_usd": a["cap"]["all_in_usd"], "per_session_hard_cap_usd": a["cap"]["all_in_usd"],
+          "teardown_reserve_usd": TEARDOWN_RESERVE_USD,
+          "kinds": {KIND_A: {"driver_minutes": a["driver_minutes"], "expected_usd": a["expected_usd"],
+                             "per_session_hard_cap_usd": a["cap"]["all_in_usd"]}},
+          "gpus": {GPU: price}, "gpu_count_max": 1,
+          "hardware": f"one NVIDIA L40S, secure cloud, at most ${price}/h, any datacenter, 150 GB container disk, no "
+                      "network volume", "terms": a, "authorizes": "nothing: a proposal"}
+    pb = {"schema": "aadistill.dmr1.proposal/v1", "study": "DMR1-R", "status": "proposed", "granted_by": "nobody",
+          "decision": "PENDING: the maintainer's Phase B decision (the cap raise, the top-up and the relay storage it "
+                      "needs come first)", "kind": KIND_B,
+          "project_cumulative_cap_usd": q["positions"].get("provider", {}).get("project_cap_usd"),
+          "recorded_utc": q["computed_utc"], "scope": "ONE pair session: V3-MSE-R-FL and V3-MSE-U-FL on one pod with two "
+          "L40S (one per arm), released together; a later attempt of an arm that is not done runs it alone (--arm)",
+          "ceiling_usd": b["cap"]["all_in_usd"], "per_session_hard_cap_usd": b["cap"]["all_in_usd"],
+          "teardown_reserve_usd": TEARDOWN_RESERVE_USD,
+          "kinds": {KIND_B: {"driver_minutes": b["driver_minutes"], "expected_usd": b["expected_usd"],
+                             "per_session_hard_cap_usd": b["cap"]["all_in_usd"],
+                             #: each arm's own terms: its deadline in the pair, and a later attempt of it alone
+                             #: (``--arm``: one L40S, 150 GB), whose cap is also bounded by what the kind's ceiling
+                             #: leaves after the earlier attempts (`attempt_budget.available_cap`)
+                             "per_arm": {arm: {"unit_deadline_hours": b["unit_deadline_hours"],
+                                               "driver_minutes": b["driver_minutes"],
+                                               "per_session_hard_cap_usd": b["one_arm_attempt_cap"]["all_in_usd"],
+                                               "expected_usd": b["expected_usd_per_arm"]}
+                                         for arm in ("depth_loop_rfl_mse", "depth_loop_ufl_mse")}}},
+          "ceiling_rule": "the pair session's cap is the kind's CUMULATIVE ceiling over every attempt: a later attempt "
+                          "of an arm that is not done runs it alone, resumed from its last verified save point, at what "
+                          "the ceiling leaves",
+          "gpus": {GPU: price}, "gpu_count_max": 2,
+          "hardware": f"ONE pod with two NVIDIA L40S (one per arm), secure cloud, at most ${price}/h per GPU, any "
+                      "datacenter, 300 GB container disk, no network volume; an A100 only after a measured L40S "
+                      "out-of-memory", "terms": b, "storage": q["storage"], "authorizes": "nothing: a proposal"}
+    return pa, pb
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--live", action="store_true")
+    ap.add_argument("--write", action="store_true")
+    a = ap.parse_args(argv)
+    q = quote(live=a.live)
+    if a.write:
+        OUT.write_text(json.dumps(q, indent=1, default=str) + "\n")
+        pa, pb = proposals(q)
+        PROPOSAL_A.write_text(json.dumps(pa, indent=1) + "\n")
+        PROPOSAL_B.write_text(json.dumps(pb, indent=1) + "\n")
+    print(json.dumps({"phase_a": {k: q["phase_a"][k] for k in ("driver_minutes_expected", "driver_minutes",
+                                                               "expected_usd")} | {"cap": q["phase_a"]["cap"]["all_in_usd"]},
+                      "phase_b": {k: q["phase_b"][k] for k in ("driver_minutes_expected", "driver_minutes", "expected_usd",
+                                                               "unit_deadline_hours")} | {"cap": q["phase_b"]["cap"]["all_in_usd"]},
+                      "funding": q["funding"], "storage": q["storage"]}, indent=1, default=str))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

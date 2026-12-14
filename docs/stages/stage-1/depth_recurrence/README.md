@@ -9,6 +9,12 @@ registered recipe and packing). It is DMR1's second variant (review report:
 pre-training gradient diagnostic on R's init is the only authorized work; section 4 keeps the 2026-11-26 design as it
 was. Stage 6 is not started.
 
+**Status (2026-12-14 UTC): the next round's training preparation is READY_FOR_REVIEW at $0**
+([`V3_MSE_FL.md`](V3_MSE_FL.md)): two endpoint-preserving 16-block inits (R-FL: R's real-margin search with the first
+and last teacher block protected, R's rounds 1-13 imported; U-FL-16: uniform groups between the kept endpoints) and
+V3-MSE-R's recovery from each (V3-MSE-R-FL, V3-MSE-U-FL), trained in parallel on one pod with two L40S. Nothing is
+granted: Phase A (both inits) is fundable now, Phase B needs a cap raise, a top-up and more relay storage.
+
 **Status (2026-12-13 UTC): V3-MSE-R COMPLETE (single seed, exploratory); main results ACCEPTED by the maintainer's
 review; closeout COMPLETE after the second (closeout) review** ([`V3_MSE_R_RESULT.md`](V3_MSE_R_RESULT.md); post-hoc
 diagnostics [`V3_MSE_R_POSTHOC.md`](V3_MSE_R_POSTHOC.md)). R's untrained init executed on 36 logical layers with the per-token

@@ -1,0 +1,15 @@
+{
+ "schema": "aadistill.provider.gpu_offer_reading/v1",
+ "utc": "2026-12-14T09:54:56Z",
+ "what": "RunPod GraphQL gpuTypes(NVIDIA L40S).lowestPrice(gpuCount) read-only, $0 (the query SessionRunner.check_gpu_offered runs)",
+ "one_gpu": {
+  "secure_price_usd_per_gpu_hour": 1.09,
+  "stock_status": "Low"
+ },
+ "two_gpus_one_pod": {
+  "secure_price_usd_per_gpu_hour": 1.09,
+  "stock_status": null
+ },
+ "reading": "stock is a hint, never the create's answer: at this moment one L40S is offered (stock Low) and a two-L40S pod reports no stock status (none offered); a pair launch waits in its $0 acquisition window or is retried later",
+ "authorizes": "nothing"
+}
