@@ -1,0 +1,26 @@
+{
+ "packing": {
+  "packing_identity": "f134fa8ce401bfba529c1f5aaf2d1de48a17447229160ad457951a11fd837093",
+  "segments": 636,
+  "scored_positions": 231217,
+  "fragments": 78,
+  "repeated_scored_positions": 20014,
+  "sequences": 79,
+  "non_padding_tokens": 644493
+ },
+ "ready_turns": 558,
+ "turns": 558,
+ "weight_materialized": 1.0,
+ "weight_unfilled": 0.0,
+ "weights_sha256": "6850895aa136a485bf9c3581813be426996248e7feb813459f33806cd2f23028",
+ "formal": true,
+ "rows": 79,
+ "row_tokens": 644493,
+ "branches": 569,
+ "branch_tokens": 62248,
+ "max_branch_sequence": 8192,
+ "max_branches_in_a_row": 15,
+ "max_branch_tokens_in_a_row": 3294,
+ "branch_attention_pairs": 257453668,
+ "row_attention_pairs": 2632786587
+}

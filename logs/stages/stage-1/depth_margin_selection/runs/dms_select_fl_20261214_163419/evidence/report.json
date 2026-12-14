@@ -1,0 +1,207 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.fl_selection_report/v1",
+ "run_id": "dms_select_fl_20261214_163419",
+ "teacher": {
+  "verified": [
+   "model-00001-of-00003.safetensors",
+   "model-00002-of-00003.safetensors",
+   "model-00003-of-00003.safetensors"
+  ],
+  "root_teacher_id": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c",
+  "root_teacher_sha256": "a8b9dec375a8f2c5238cac67e7542b3cbaed02d02385e08b05806a75be911192",
+  "path": "/root/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+  "files_sha256": {
+   "config.json": "8ba006f74fecfaaeb392872a60f4a480e7ec9860153d2e1b769ec81f9a147f8a",
+   "generation_config.json": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+   "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+   "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+   "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+   "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+  },
+  "identity_file_sha256": "624027db1f8608f9637a72ef77e82e30c2a8b1b4c1ebd513422f89bbdeba7b7f",
+  "loaded": {
+   "dtype": "bfloat16",
+   "attention": "sdpa",
+   "device": "cuda",
+   "num_parameters": 4022468096
+  }
+ },
+ "selections": {
+  "depth_uniform_fl": {
+   "method": "uniform_endpoint_v1",
+   "n_layers": 36,
+   "keep": 16,
+   "kept": [
+    0,
+    1,
+    3,
+    6,
+    8,
+    11,
+    13,
+    16,
+    18,
+    20,
+    23,
+    25,
+    28,
+    30,
+    33,
+    35
+   ],
+   "code_sha256": "475e49dd5e090d93f36732d6aeb23851978ab1fc9ea513462863856896572b0b",
+   "identity_sha256": "db5c6ba04643657a00362fe0d31fa266309d98c9632785e7b1b1876aed061a70"
+  },
+  "depth_margin_real_fl": {
+   "kept": [
+    0,
+    2,
+    3,
+    5,
+    6,
+    10,
+    13,
+    14,
+    15,
+    16,
+    17,
+    19,
+    25,
+    33,
+    34,
+    35
+   ],
+   "removal_order": [
+    1,
+    4,
+    31,
+    26,
+    8,
+    30,
+    28,
+    21,
+    18,
+    27,
+    32,
+    12,
+    11,
+    23,
+    20,
+    9,
+    29,
+    24,
+    7,
+    22
+   ],
+   "protect": [
+    0,
+    35
+   ],
+   "rounds_resumed": 13,
+   "resume_anchor": {
+    "round": 12,
+    "recorded": 0.007958317386919107,
+    "rescored": 0.007958317386919107,
+    "abs_diff": 0.0,
+    "gate": true
+   },
+   "identity_sha256": "c519a289decdd2706cb82b41ea599a2138d40c13f204eddbe88f26080283931c",
+   "journal_sha256": "eba3051ec50d4dc5f7bd4a1952e81eed1eb97150dd481f200d08d5253a104dc3",
+   "inherited": {
+    "import_record": {
+     "path": "logs/stages/stage-1/depth_margin_selection/fl/inherited_rounds_real_fl.json",
+     "sha256": "1d5b43273c7dea33e6a380a25dd3ff61f5789396333d7744cc11e31c813c61e9"
+    },
+    "rounds": 13,
+    "fork_round": 12
+   }
+  }
+ },
+ "inits": {
+  "depth_uniform_fl": {
+   "status": "COMPLETE",
+   "reused": false,
+   "check_reused": false,
+   "record": "/workspace/aad/artifacts/audit/stage1_depth_margin_selection/dms_select_fl_20261214_163419/inits/init_record_depth_uniform_fl.json"
+  },
+  "depth_margin_real_fl": {
+   "status": "COMPLETE",
+   "reused": false,
+   "check_reused": false,
+   "record": "/workspace/aad/artifacts/audit/stage1_depth_margin_selection/dms_select_fl_20261214_163419/inits/init_record_depth_margin_real_fl.json"
+  }
+ },
+ "checks": {
+  "depth_uniform_fl": {
+   "ok": true,
+   "binding_sha256": "0adc9857467a4575cbb55cbae17366309df4060ae268c5dee0aeb6b79eeb1535",
+   "tensors": {
+    "ok": true,
+    "tensors_expected": 178,
+    "tensors_in_file": 178,
+    "equal": 178,
+    "mapping_ok": true,
+    "endpoints_ok": true,
+    "parameters": {
+     "counted_in_file": 2003851776,
+     "expected_from_teacher": 2003851776,
+     "config_formula": 2003851776,
+     "agree": true
+    }
+   },
+   "reload": {
+    "ok": true,
+    "parameters_loaded": 2003851776,
+    "loading_info": {
+     "missing_keys": [],
+     "unexpected_keys": [],
+     "mismatched_keys": [],
+     "error_msgs": []
+    }
+   },
+   "forward": {
+    "ok": true,
+    "rule": "bitwise_v1",
+    "tokens": 8192,
+    "bitwise_equal": true,
+    "max_abs_diff": 0.0
+   }
+  },
+  "depth_margin_real_fl": {
+   "ok": true,
+   "binding_sha256": "73c06c30b3d055e7ff7f9712c9ac64620853e8673cf56fc7fb3774e3e81fe7a6",
+   "tensors": {
+    "ok": true,
+    "tensors_expected": 178,
+    "tensors_in_file": 178,
+    "equal": 178,
+    "mapping_ok": true,
+    "endpoints_ok": true,
+    "parameters": {
+     "counted_in_file": 2003851776,
+     "expected_from_teacher": 2003851776,
+     "config_formula": 2003851776,
+     "agree": true
+    }
+   },
+   "reload": {
+    "ok": true,
+    "parameters_loaded": 2003851776,
+    "loading_info": {
+     "missing_keys": [],
+     "unexpected_keys": [],
+     "mismatched_keys": [],
+     "error_msgs": []
+    }
+   },
+   "forward": {
+    "ok": true,
+    "rule": "bitwise_v1",
+    "tokens": 8192,
+    "bitwise_equal": true,
+    "max_abs_diff": 0.0
+   }
+  }
+ },
+ "status": "COMPLETE"
+}

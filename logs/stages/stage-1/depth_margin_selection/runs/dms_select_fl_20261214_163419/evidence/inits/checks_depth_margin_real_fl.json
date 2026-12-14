@@ -1,0 +1,477 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.init_checks/v2",
+ "arm": "depth_margin_real_fl",
+ "binding": {
+  "arm": "depth_margin_real_fl",
+  "weights_sha256": "e5f9947a851653e4d526493318ec15fd6f59f8d3b5b84b4f5f2416dce5a594d0",
+  "config_sha256": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db",
+  "artifact_digest": "f3775e4a4c4d8e183446de97892e3da36951472227079befd17dfcfc2df2968a",
+  "kept": [
+   0,
+   2,
+   3,
+   5,
+   6,
+   10,
+   13,
+   14,
+   15,
+   16,
+   17,
+   19,
+   25,
+   33,
+   34,
+   35
+  ],
+  "kept_sha256": "d6e16f4e4a4977d1fc2986afd80ffff5c8b127398efe7b209019cdc8d396d5ba",
+  "selection_identity_sha256": "c519a289decdd2706cb82b41ea599a2138d40c13f204eddbe88f26080283931c",
+  "journal_sha256": "eba3051ec50d4dc5f7bd4a1952e81eed1eb97150dd481f200d08d5253a104dc3",
+  "teacher": {
+   "root_teacher_id": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c",
+   "root_teacher_sha256": "a8b9dec375a8f2c5238cac67e7542b3cbaed02d02385e08b05806a75be911192"
+  },
+  "check_code_sha256": {
+   "scripts/stages/stage-1/depth_margin_selection/fl_driver.py": "f6471721b302db4345c9f95a7fe83d3420c16eaebe7d18987773e52072ed08c6",
+   "scripts/stages/stage-1/depth_margin_selection/init_check.py": "eb8376a00054b570c46682a96c75f12534c64f9960ecb414d16ed15228fe0dfa"
+  },
+  "probe_ids_sha256": "12fb64fb811aa3b6b069873ca1dc4b0abdfdfa9cd046dcffb6862315ed938909",
+  "forward_rule": "bitwise_v1"
+ },
+ "binding_sha256": "73c06c30b3d055e7ff7f9712c9ac64620853e8673cf56fc7fb3774e3e81fe7a6",
+ "forward_rule": {
+  "id": "bitwise_v1",
+  "pass": "every logit finite in both, and the two logits tensors bitwise equal (torch.equal in their own dtype)",
+  "basis": "the init's tensors are the teacher's kept blocks byte for byte (tensor_check, reload_check); both forwards run the same class, dtype, attention implementation, device and input, so each surviving block executes the same kernels on the same values in the same order as the teacher's with the others bypassed (the bypass removes a block from the layer list: the residual stream reaches the next block unchanged). A difference is therefore a structural defect (a weight, a mapping, a config or a buffer), never accepted as numerics; no tolerance is applied and none may be chosen after a measurement",
+  "on_failure": "the init is not handed off and not COMPLETE; the evidence (max difference, positions, top-1 agreement) is kept for the diagnosis"
+ },
+ "tensors": {
+  "schema": "aadistill.stage1.depth_margin_selection.init_checks/v2",
+  "layout": {
+   "root": "model",
+   "container": "model.layers",
+   "n_blocks": 36,
+   "container_in_file": "layers"
+  },
+  "kept": [
+   0,
+   2,
+   3,
+   5,
+   6,
+   10,
+   13,
+   14,
+   15,
+   16,
+   17,
+   19,
+   25,
+   33,
+   34,
+   35
+  ],
+  "n_teacher_blocks": 36,
+  "tensors_expected": 178,
+  "tensors_in_file": 178,
+  "missing": [],
+  "unexpected": [],
+  "dtype_mismatch": [],
+  "shape_mismatch": [],
+  "numel_mismatch": [],
+  "content_mismatch": [],
+  "equal": 178,
+  "blocks_in_file": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15
+  ],
+  "mapping": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    4,
+    6
+   ],
+   [
+    5,
+    10
+   ],
+   [
+    6,
+    13
+   ],
+   [
+    7,
+    14
+   ],
+   [
+    8,
+    15
+   ],
+   [
+    9,
+    16
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    12,
+    25
+   ],
+   [
+    13,
+    33
+   ],
+   [
+    14,
+    34
+   ],
+   [
+    15,
+    35
+   ]
+  ],
+  "mapping_found_by_content": [
+   [
+    0
+   ],
+   [
+    2
+   ],
+   [
+    3
+   ],
+   [
+    5
+   ],
+   [
+    6
+   ],
+   [
+    10
+   ],
+   [
+    13
+   ],
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ],
+   [
+    17
+   ],
+   [
+    19
+   ],
+   [
+    25
+   ],
+   [
+    33
+   ],
+   [
+    34
+   ],
+   [
+    35
+   ]
+  ],
+  "mapping_ok": true,
+  "endpoints": {
+   "required": true,
+   "teacher_first": 0,
+   "teacher_last": 35,
+   "first": {
+    "block": 0,
+    "teacher_block": 0,
+    "found": [
+     0
+    ],
+    "verbatim": true,
+    "is_teacher_first": true
+   },
+   "last": {
+    "block": 15,
+    "teacher_block": 35,
+    "found": [
+     35
+    ],
+    "verbatim": true,
+    "is_teacher_last": true
+   }
+  },
+  "endpoints_ok": true,
+  "head": {
+   "teacher_tied": true,
+   "init_tied": true,
+   "tied_outside_file": {
+    "lm_head.weight": "embed_tokens.weight"
+   },
+   "unrepresentable": []
+  },
+  "head_ok": true,
+  "parameters": {
+   "counted_in_file": 2003851776,
+   "expected_from_teacher": 2003851776,
+   "config_formula": 2003851776,
+   "agree": true
+  },
+  "config_sha256": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db",
+  "config_layers": 16,
+  "depth_ok": true,
+  "tensor_sha256": {
+   "embed_tokens.weight": "eabe5625fc0575bf517c424041e9701c0fd521889e0f547c8522d2aa20e8c0f8",
+   "layers.0.input_layernorm.weight": "5812f00704f74996f9460b6f78a3fdaafb759d8c1b9d406f3b3515e6376a33ac",
+   "layers.0.mlp.down_proj.weight": "edf534353405dab5179894b9641d12c6e53c4c6a8100b8c079257a9f3584945f",
+   "layers.0.mlp.gate_proj.weight": "fe440e8f6cc7c56de2d5a97fef5ee04f65388dd8460821ef2ed1645c39c6a47a",
+   "layers.0.mlp.up_proj.weight": "9a957c5a0f2bd6a240eaf6e5de83dd91a58ed1acd1829fcb72ab95aa7624181d",
+   "layers.0.post_attention_layernorm.weight": "1b62e6af917bfad75a9271a8d89a8d565517abbedef85a68cbd5f4ba3a0a0584",
+   "layers.0.self_attn.k_norm.weight": "fd5fce9d76cc8de88ccc006467e7b923fdecf1263b5b1b999f46950fefcc8df2",
+   "layers.0.self_attn.k_proj.weight": "feca72b5422cfc9656587e7259fb2b968876375d995630fad33873f9ccedc647",
+   "layers.0.self_attn.o_proj.weight": "619b512cd8923f4f7fe0aba1aa51182f15295ea3f4b5e994d2f96cc28bd87d1b",
+   "layers.0.self_attn.q_norm.weight": "e164ef8d7d043266a0e09e002caa236d0f79ea6d847d32ff15a9966b4f8573aa",
+   "layers.0.self_attn.q_proj.weight": "d1a42b38b6bd851c98152836ca7cc1b88a9b730ae43391671989dfd027490c08",
+   "layers.0.self_attn.v_proj.weight": "6fb28c797635ad16b0e57618e2efc2567977368b4963a8bf7cbe6e6f07c2dee6",
+   "layers.1.input_layernorm.weight": "e439db5ad4fb655d4d2dd9d2f7281bcb72d9c286881d6d9de6ee8640acbaeeb7",
+   "layers.1.mlp.down_proj.weight": "50349390f1b88e7e0a3f6f233253dd286e3858c137d1f87b2e4ec28dc23e4554",
+   "layers.1.mlp.gate_proj.weight": "3450372a399cd9b51c7781e770a236566941a58e97d2baf2c1000387b79f0948",
+   "layers.1.mlp.up_proj.weight": "fce1f04cd92be5f35fc3930993bd36c67494f50ee866cd41310e65a30b49e008",
+   "layers.1.post_attention_layernorm.weight": "9da0bd1bb17a53e5807ef285e5b0b64b167aeb7ffa24b6109e9af767ef91eb6e",
+   "layers.1.self_attn.k_norm.weight": "4ad0c342861e7814b2200283fc70801123bd040122990725466452f0d5c50b05",
+   "layers.1.self_attn.k_proj.weight": "7e6a9a7af7c91250fc5fe4ebf6e0bac3fd553375c80aaa56233b837dde891972",
+   "layers.1.self_attn.o_proj.weight": "d722194a085cbfa0faed81fde5b7680161f6047b6375b01c9f0f89b86967d0fa",
+   "layers.1.self_attn.q_norm.weight": "2307ff064308f2c450b84120b07e81466a0de40b003efc72374d6f17ab203241",
+   "layers.1.self_attn.q_proj.weight": "0a6462c5bdc89aee3ae56a8c25db678aebf6426c8c53d3a1cb25b0f79e2deab0",
+   "layers.1.self_attn.v_proj.weight": "24bd4611e5f704527f5aee695a604f98ca77c6a8b858008b93bff4e828afa20e",
+   "layers.10.input_layernorm.weight": "7f98844720e9d8f3d5727d6bbcf7c161d77bb041281ea91639d32f3a1c07aacd",
+   "layers.10.mlp.down_proj.weight": "f111579d714632692e16eaf807f6d5faf156ae30cc07a374d873a54493591402",
+   "layers.10.mlp.gate_proj.weight": "0781e55bed848c6184338fb7289d5cb528e6c78df3889dfec4b18aaad1700355",
+   "layers.10.mlp.up_proj.weight": "8ddf234c77201601375172010b04d6ae0276782c36becef4f4fb2df618ba79a0",
+   "layers.10.post_attention_layernorm.weight": "af391acf15715034200066055fee46b986e8b4fc3ea8fca754e2e8e48f61f8b4",
+   "layers.10.self_attn.k_norm.weight": "ff7904da2c6c798d2b98b5c1b77feaabdc1ff21590768887bfd2345253f51f9b",
+   "layers.10.self_attn.k_proj.weight": "f35a8b753c1ad629c3162b33bb9e332c101a19a24192135b041c868d1bdd4645",
+   "layers.10.self_attn.o_proj.weight": "88303363be222da92f3ec625e5018e7b0810578d4c15443aee3dc8c03020db2d",
+   "layers.10.self_attn.q_norm.weight": "3023b9e9561827278d5780dba6fbe01b490ed55ecada9ed466b20456cf652a4d",
+   "layers.10.self_attn.q_proj.weight": "6c291b959eee37f455f9e8689b6a0e64544a33a6e704b85500703f93276a2c7d",
+   "layers.10.self_attn.v_proj.weight": "7ab656fdc328d41c4a82dbe2bce6293954bb73b3fc90c5e69054ff66518fe4d5",
+   "layers.11.input_layernorm.weight": "d13c36205f70164bbb33e934b2dbe3d43ec89e9d86a133636bd4838a0aea7ecf",
+   "layers.11.mlp.down_proj.weight": "80123dd50619eb740b6bef8b19e11ee15be33c998d7b39c7e61673819ec5f6e5",
+   "layers.11.mlp.gate_proj.weight": "5235c4eb22225ea66f4bb5b297189dc6bf693d01f9d61a3345337c2d2f658e1f",
+   "layers.11.mlp.up_proj.weight": "16a1013b874bed4b53bd2f2b7b7a5fc2699cff02c9dd98ab68e62a12b1a5bbe7",
+   "layers.11.post_attention_layernorm.weight": "432402643c5ce5fd077a82ca34f378f35c4881815d61a82d5ab2eac6f5685fb4",
+   "layers.11.self_attn.k_norm.weight": "4acdba35531974b668eab9eec147d639ac1db5c6f92b6bd09258a11fb8399537",
+   "layers.11.self_attn.k_proj.weight": "d458ae56479affc7e340ff0eede671fb89cf41572f32b959a1ea88bed56919ee",
+   "layers.11.self_attn.o_proj.weight": "b163866340a0f10635b7b6d6d1136e2e40358a6955ce81b39e539bf6958a55ca",
+   "layers.11.self_attn.q_norm.weight": "0ac0bd21aaecf753d4a55a097159588a8ac52d053a9441fe0147188ecf0bad09",
+   "layers.11.self_attn.q_proj.weight": "e83ea646a3bdbc2807c5deb26e732f739d3dee6ac55754484d0ec2c95e243174",
+   "layers.11.self_attn.v_proj.weight": "68780558adf63cbf65f069c69b45a29692ddf04ee04bbe1cb6ec8179309315c6",
+   "layers.12.input_layernorm.weight": "0178634abea0bd4a4f87087717a44a1e338c89ae6497b05a41d9987664b6247a",
+   "layers.12.mlp.down_proj.weight": "807665a7c90285a62e795d381dee46be33f637b53e98e8f18baeebce4d7e6cb7",
+   "layers.12.mlp.gate_proj.weight": "186c5ebbb36bac3c1a1228b1bd9b2dcd29135e94d4e0db9cb60c208f2db70c7b",
+   "layers.12.mlp.up_proj.weight": "6eaf63c3620168bf3341a19290512b8ab26975b8dc8eee97e816e5ae27df3e3b",
+   "layers.12.post_attention_layernorm.weight": "d6f2adf6683f82fedbb5b606685b9a082cbc3657e50f3d3d24c1fd5e4fc3f98c",
+   "layers.12.self_attn.k_norm.weight": "a6e7c3ce118c9cbbb33543dfaaa9692ed6020f128c225c295519c7e6a2c2052c",
+   "layers.12.self_attn.k_proj.weight": "dbd3367061bc3ad80d610c6bf1a646d5e762a3feb3801a905ada12b07820a32e",
+   "layers.12.self_attn.o_proj.weight": "57eaac9447fd3134365578f32cfd8a988c0ac662bc323282d5622a9a45214848",
+   "layers.12.self_attn.q_norm.weight": "c4664aa80f2d9012968e83288ca198bb231d2c483ca8bfd0e33b78102de6cd5e",
+   "layers.12.self_attn.q_proj.weight": "409f9f559cf49f0dc8babcc5a30552c7727d6860a1bc736dd559db85dd49473d",
+   "layers.12.self_attn.v_proj.weight": "2f7b40a79e83a88cec4ac1a2a54eb2b9031af9eeabf20be2493191dcb1e93690",
+   "layers.13.input_layernorm.weight": "578de70dfe1ab366ea1b2b78582b4867535a119cdd7a983477eaf6c99e4dab83",
+   "layers.13.mlp.down_proj.weight": "db9155661e313251d8c949eaed4fecd10b59f6786f10230b535159ef38859b40",
+   "layers.13.mlp.gate_proj.weight": "b4e2b434a85a888c7a442c1c61eacdba99442e7c52442a07c7c80be6ec1201b7",
+   "layers.13.mlp.up_proj.weight": "f7d18c83d33648d0642dd3bbdea71882a9c5d90a8d939b81f8f9708528f98af2",
+   "layers.13.post_attention_layernorm.weight": "b0f74f19bd9a9a6fbb2b8caf9fe41ac5be2f32e9f5e743117c45dafc3897f369",
+   "layers.13.self_attn.k_norm.weight": "5e697bdbb6f82e64bf98f773cefa33f0c98e4ca78842010239e12c477f42ac55",
+   "layers.13.self_attn.k_proj.weight": "fb4fd180572d7d199aa6ab17afed59b349fcdaf13aee90f13c53b4db8d08758d",
+   "layers.13.self_attn.o_proj.weight": "0e3deab4dcda273402389b8a7d5022c904f7cc8dd8fb005d5209deec12991390",
+   "layers.13.self_attn.q_norm.weight": "719f2f46c1fd74901f7a6173cdcdc89746e3da119bf6551c8562513cdac6a31d",
+   "layers.13.self_attn.q_proj.weight": "ea68a51f623cbb7e262a17deefcbe81afd31495a8b98661714e48471205ab1e0",
+   "layers.13.self_attn.v_proj.weight": "9e59e27c508bce11b3903674a74161daae1c853d6039ccf0e0a367f36597809b",
+   "layers.14.input_layernorm.weight": "13f4a0b92ea4ee9b07ec2ae5ba646d0e3a315875d839a2f6cdb86f1e256cedbe",
+   "layers.14.mlp.down_proj.weight": "7d354cb027a18bc041950b0d8df3aa39209d4d670fe978e1dc2fffe2a9b0309b",
+   "layers.14.mlp.gate_proj.weight": "5a7035f192915b58765c5e8d3dc016f7526a83326d452c43c633dec01c2f6b32",
+   "layers.14.mlp.up_proj.weight": "9ebe692715b54e2b4d5ccd9c9a27e7ee6e69f296242668c5d35e2ac25f2d7df9",
+   "layers.14.post_attention_layernorm.weight": "220a0441afee84dacfd41fcaabe7a6d1bc137de38ca9fb3a71a7b9909a9bd20f",
+   "layers.14.self_attn.k_norm.weight": "5ab9261054c18a1143335766fe5b65a8faa5d4d877fca97f8770850297cea906",
+   "layers.14.self_attn.k_proj.weight": "db29cb051138614f85ca08547396df83c664a54985a3be4e1f63fa62de1acd30",
+   "layers.14.self_attn.o_proj.weight": "6d85ca8a07af11817192c0e9c3e41eaa04705b482f0c6cf5982946ac0f2c64d2",
+   "layers.14.self_attn.q_norm.weight": "1364086deae5bc5510503356574b2838d215652194f35a16b49f8b6f7d4d7a25",
+   "layers.14.self_attn.q_proj.weight": "b7fb58cbf8f4a54c9c6fa500695c5fb3b795efb5faea81db40d558d630fc24c3",
+   "layers.14.self_attn.v_proj.weight": "fa67ba40a0efffc9d5d50945550346605ac44359a7e86a91922defcc4e0d1f45",
+   "layers.15.input_layernorm.weight": "d7ecb3bc5ade3dcb1ba2ede3109daa99973f8a29852d7fb1b2337222626b67ea",
+   "layers.15.mlp.down_proj.weight": "d1076cc049bcfac953dbe2a9b61597d1981a63e78e2d22c065ad60c78229141f",
+   "layers.15.mlp.gate_proj.weight": "23d831607ad001c7d208602dd306ff9c3022909ced62c49c43267d03a18a72e5",
+   "layers.15.mlp.up_proj.weight": "2fa275f5d8b3256422e38c8f6a8af143b2cb07c374805ddcb5c86f0968b08e30",
+   "layers.15.post_attention_layernorm.weight": "f6fad8178f693e5a5ac42fa928551dfff7b40bb4919c915db0cc76e30e6f350d",
+   "layers.15.self_attn.k_norm.weight": "6b830277322a4c8b30ef627604de59ca78ad2062872cf048b86851172b47a936",
+   "layers.15.self_attn.k_proj.weight": "852e8c9b39055add7e169e3f1a4f9b77ef0a5586a9157ca675afcc6d35b2c556",
+   "layers.15.self_attn.o_proj.weight": "823a07a2166fb8669db92428326681c14fdf64d3a905db53c0e061df0b4432e9",
+   "layers.15.self_attn.q_norm.weight": "c17fe41dcd0cb46303ac3a9c3d50b972c6c99f4a3b3fc67b4e2f66afdba07795",
+   "layers.15.self_attn.q_proj.weight": "86ddedf486966902f7e9ff789bd8e0ff8d3355cf31c67c240950d36215a80751",
+   "layers.15.self_attn.v_proj.weight": "53f030f0dffa51297a510c5ccf3141b9ebf59a53fef6b0ec89e78e7095f0e64c",
+   "layers.2.input_layernorm.weight": "fc7152869c2b7d969eb5840aef4731feac298b815ba1729160ed0493d568ca7b",
+   "layers.2.mlp.down_proj.weight": "444ac9b1c944156c0297a6ee911fed321db2125628a0c98af047b9e6ddb5b4cf",
+   "layers.2.mlp.gate_proj.weight": "7cc16f412cff087860b578c4858c5ba1bf630129b347399f357039decde877e9",
+   "layers.2.mlp.up_proj.weight": "4821148b7e96c33b6039adf3a32b561218f40ef3582ae26abeff7b5dc38a0f0f",
+   "layers.2.post_attention_layernorm.weight": "5215657169cb5dfca4b3d98a9b25560f6eb038a3d6e36d6246dea1d7cc8ce4a8",
+   "layers.2.self_attn.k_norm.weight": "9fee209ee28a1d965a19ff1dab54b6f24f4dbdd149783c969b28aae3f8c780ba",
+   "layers.2.self_attn.k_proj.weight": "2108517a67770143ecc3fa27004bf34b739ff58cb01eb6333dcb9b9a4bba2d70",
+   "layers.2.self_attn.o_proj.weight": "616f5759f031ac8f7e5b53692f981b75908fa9055b9681a6f0ddd22f5eb0a0b3",
+   "layers.2.self_attn.q_norm.weight": "548b89d9033715bade77054bdbc8ee6498976c50275e7d23bd8cc7fc19f78c7e",
+   "layers.2.self_attn.q_proj.weight": "38c82a71ec5b217280f7da1a7f13e899256b4f92479e260f07c1f1e67e2a20fa",
+   "layers.2.self_attn.v_proj.weight": "4e297c5d292df932362c7c1e359ebaa6f9bdf47b768fb8387ce698e2b028cf15",
+   "layers.3.input_layernorm.weight": "fed6c4dd7059137191010b11e96a918131b05315394435539316e79e6344d7ed",
+   "layers.3.mlp.down_proj.weight": "98549357001ea7c6906318dd32f6f0339e293089a11c18eb3ac7163bb0c3a5b3",
+   "layers.3.mlp.gate_proj.weight": "099560638e412cb751a6d0afbe97a5c80d4bd72427890a7930a4282fc92bd1e4",
+   "layers.3.mlp.up_proj.weight": "f2afde41652e79dd72f6722962cacda92ece8c04c5757b66beaf7c31591bf2f2",
+   "layers.3.post_attention_layernorm.weight": "8c6c3fdb5feb7f9068c446486606709badec62031c20427921af8c98ca9d9553",
+   "layers.3.self_attn.k_norm.weight": "a843ec9c20beb8153124256e7f7346abe770c8b7d9d4932bc6ea322933f7d928",
+   "layers.3.self_attn.k_proj.weight": "42ef2a87f4e5acf522b7593f7c5031174852deb1bb8a2abea6c95cb631c1f137",
+   "layers.3.self_attn.o_proj.weight": "593774b3ba07680f1e9da8f17c7697fcef3aaf68b8da302e4e525ad556629824",
+   "layers.3.self_attn.q_norm.weight": "40fda5d5309c222e3c745795c1be15c3256f5bf240a063e73f9396e83f188242",
+   "layers.3.self_attn.q_proj.weight": "2c4a72e4bd36f461037c1227d6e3b526192d40d2276fa1c637cb2ca2389b4243",
+   "layers.3.self_attn.v_proj.weight": "9ed001efcdd80959cd58b3c6d90dc08d94cac4b339364b205ee391096ac32b8f",
+   "layers.4.input_layernorm.weight": "c45b07000287615a86d669103e915b657ab3e531c6b055d12f8e62ab32ac5b2a",
+   "layers.4.mlp.down_proj.weight": "16c07c58b136442e5ad4930f48d5d099273c2d03333d373002dd45297f062da1",
+   "layers.4.mlp.gate_proj.weight": "b295a9e98d848f9fd324dcd58dc5b6f7a0eae8a655aa03782fb5b73a6a340f08",
+   "layers.4.mlp.up_proj.weight": "97957bd6296471c0c0716769430e2754fc3a7ddbffc382347c7b6f1505ab37d5",
+   "layers.4.post_attention_layernorm.weight": "7d9cd505772897167c53502c298a7d9885eb155bf5dc7365dda8d41a70d5f6ad",
+   "layers.4.self_attn.k_norm.weight": "58aa23e11d84512ff957b6ba978253d4abb236ca654e4eec0ee0f029ba38ed4a",
+   "layers.4.self_attn.k_proj.weight": "cf575b23b589e85709d0d796a58c4220578d99f6f60e399c43e6c0816003f362",
+   "layers.4.self_attn.o_proj.weight": "49024237cd68868a2cd9516e565ecc753c6607ffb1e50acc5628e42f781f37eb",
+   "layers.4.self_attn.q_norm.weight": "a0eae1c86071391b19398bb5fe31ab2d191af7249cfddc622d4ef7f88ed028f2",
+   "layers.4.self_attn.q_proj.weight": "c7ef7729c545cb2fcf4c747503330294177d3d9bcdeb649238607fa728b050f1",
+   "layers.4.self_attn.v_proj.weight": "48f44c96a035a81654a824771ca744e75255530c5e05c5db69752a903db8f9db",
+   "layers.5.input_layernorm.weight": "9883ff929709d8ceca8cf540699b1a067b0d848ec3629441f437f7424337ad3f",
+   "layers.5.mlp.down_proj.weight": "149326015f88048611c484b49f3e8ffe8f12299a122b1290200b62be5d61f42a",
+   "layers.5.mlp.gate_proj.weight": "a2ecadc0e2411aea0691073b5cc99fe26cfa959f633531149a24facba517911a",
+   "layers.5.mlp.up_proj.weight": "fde517e395b77506e565a4d54c5e15e81ab744b01c4a6ced5241a6bdee566da5",
+   "layers.5.post_attention_layernorm.weight": "2367b2cb2cb042f05e752844caa4cb77e213532fef839dde5aa41a06445929ff",
+   "layers.5.self_attn.k_norm.weight": "ed749151124aaf546ceff5cbdf13dd590a30a8e93dba07e45329c5c78f2f4b35",
+   "layers.5.self_attn.k_proj.weight": "0b425c6d4250a4c36c5874d49cd22d9300511e46601713470b5300087cbb747c",
+   "layers.5.self_attn.o_proj.weight": "ef00629e5ef7ca96527696568999716ced653054139cec2aa99777249a18718c",
+   "layers.5.self_attn.q_norm.weight": "bd61384beeb70235b50a19aa88e53cff1ef4e6235ffd9b8baa0125f751277ab6",
+   "layers.5.self_attn.q_proj.weight": "4fe3170bb0a8eadb1b946f1637c12b995cf00c8dbe707ec2e628754d894f6978",
+   "layers.5.self_attn.v_proj.weight": "ea22efc1de133b2e4e8a43ad73fb486e2d2de3ad790e04d6e36769b906859c31",
+   "layers.6.input_layernorm.weight": "0d9f1ee606f99e2fed8c121ed337117bf381ec1fc85fd50ae4ab24e7bed334b2",
+   "layers.6.mlp.down_proj.weight": "85393e03d19201eff53c4f8398aab8e896fd28f9714821a5c1e0c1981da41537",
+   "layers.6.mlp.gate_proj.weight": "95e0aaacba44a4de20770737c096a9d5aecfb96cc6e4405ebd09fcb0c871eed5",
+   "layers.6.mlp.up_proj.weight": "c151630a6a10e3b3975e584323a4e4060d49cb9db3f830440023a6d069c4b448",
+   "layers.6.post_attention_layernorm.weight": "9ac38045f78ec56e0031f19fa69b22505771bcba25a2648afcb7b331b59c5d01",
+   "layers.6.self_attn.k_norm.weight": "bf8bff27e99fc2803a5d83d5376f3036921383873eba292a0e62390279abccf0",
+   "layers.6.self_attn.k_proj.weight": "f1d17e7c98c19499accba55f7b041ecd767a04a86338cc9c7effb241f59d50d2",
+   "layers.6.self_attn.o_proj.weight": "b0d897ca0a25ee6c1e194c0f6473ca459ced3e9854d4827139f6de859ca661dd",
+   "layers.6.self_attn.q_norm.weight": "320daaaa867e5b0098f5a21edc8a6168fb1165f0d851a6f20b468a3aeeb97f8a",
+   "layers.6.self_attn.q_proj.weight": "ea03c6c57d976ab388a805707bf237d759af4d07d9ac2d3be73c80840b3130d2",
+   "layers.6.self_attn.v_proj.weight": "3717ec1840cd616ed5b26cae486f7af95c69270209b9d9e8cea35ae0d4d7fd6b",
+   "layers.7.input_layernorm.weight": "c0247f82ba6815f4f5fbd82dcd52d07ec74b046ef950ab5de9a62f41e96897b4",
+   "layers.7.mlp.down_proj.weight": "2eda1eaaf61b44acac3639deca4f788e43ed92dc22f749e929c7e84aaf79b2bf",
+   "layers.7.mlp.gate_proj.weight": "72853596cb110ebc6d359ca984a623559b8807212ed6785afa64c1db79007dfa",
+   "layers.7.mlp.up_proj.weight": "c88f332b7e9d47d57325dd2cafe4c7e0cd28115eac0ed28116c64a4ebd869b3d",
+   "layers.7.post_attention_layernorm.weight": "c7990495d6248559333aa8eb9ae2e8d470c329dc62ab944a2bbfe48797a8186b",
+   "layers.7.self_attn.k_norm.weight": "16dab5aa8a1e014ef5d8005f2e1efec888833df0bd14dbb8327de2db43cb94d7",
+   "layers.7.self_attn.k_proj.weight": "66fdfc1d4398bb2e8e9b92c5570fb068519ac0c021c29b700772db9fb2d3ee72",
+   "layers.7.self_attn.o_proj.weight": "4ccb0031e6305e6b0912f8778d47a3f0c0ec3160d66f636425fb823affb14ea8",
+   "layers.7.self_attn.q_norm.weight": "3a9ee5597ec4c4a07ebe3aa4419b61ac67b0e18578b3d5a6a2fee43423944996",
+   "layers.7.self_attn.q_proj.weight": "11001272b065c160d75ac009e4a40e0c305d06f96ef11befa5a0e9edd4084e81",
+   "layers.7.self_attn.v_proj.weight": "87da5d86b2f8d7a4f5d8ddf1cd7b15069bd6066a490d930687cf9b3dd3b51cbc",
+   "layers.8.input_layernorm.weight": "f9ee4438eaa7f006f85ce0151017c7d8a894c06d69d3828ca36fc662757eb016",
+   "layers.8.mlp.down_proj.weight": "96001ebb97a66992808f70a47a98363f255ae3deaad2da360c8be53e9eb99e93",
+   "layers.8.mlp.gate_proj.weight": "dbe845aeb6941bef7555a9ead83d7968beadf31cbc13cd1eb9304352477779db",
+   "layers.8.mlp.up_proj.weight": "37aed7567db5c72dcb87cfa542fe56b34b567261b3dd55f7b1be4a8d9f919f8c",
+   "layers.8.post_attention_layernorm.weight": "e79e4822417ac21e9850fa5d08ef2b3b00ef4093568866864e083039b4ca2282",
+   "layers.8.self_attn.k_norm.weight": "3341d8e69a65c19154fbacf1de201a0cb6933b2c654fd0d562c428dbed278eaa",
+   "layers.8.self_attn.k_proj.weight": "b306d203f01f86a2a33dc3daddf97e7adb18877845f0456efcd64b1d4c3f3a95",
+   "layers.8.self_attn.o_proj.weight": "27ac449a3366ebbe33e0d5c84f52dbf3172ba67deb50b813259b8d53459fbbc1",
+   "layers.8.self_attn.q_norm.weight": "731e6d241f1489e357895c62138a6def445bf52b9beb9de1517851fc4e17d82b",
+   "layers.8.self_attn.q_proj.weight": "f017b537aa5f5b13a62971f6104ee76526c2ed659608ee2b81600557d4888b75",
+   "layers.8.self_attn.v_proj.weight": "e959a2d4f67fd1886cae036afd13ec9c4ea358427dc34c7655b90b2fc679c6a3",
+   "layers.9.input_layernorm.weight": "7b9068b7bdfa50adc9893385d2ec41ab14331559c60895e459d81fff26812f42",
+   "layers.9.mlp.down_proj.weight": "2c1a09b8a8af6a33942a7de141f05549d9e887a7fe38ae6185108927ba56606d",
+   "layers.9.mlp.gate_proj.weight": "8ee52dc3f466054597b366a51c8bc57ddf17d08a14a27fbf79df9a334ef60383",
+   "layers.9.mlp.up_proj.weight": "b91600ae40777c39e15b01b6d87c285df6324913010bbeb9146a90d4989ca658",
+   "layers.9.post_attention_layernorm.weight": "0e487fdb00751a6e90fab98459ae4d8644e1afb67c4b33c020cd4fa180711dd9",
+   "layers.9.self_attn.k_norm.weight": "87f24f214b3f64f3f9f50ede04a45aef8eaed7bba7dfe53ddff28e9d045bf348",
+   "layers.9.self_attn.k_proj.weight": "cc384804bf2e71502190d46a6ef71b28f6e2df584e6020f220d8ca6a894eb7c5",
+   "layers.9.self_attn.o_proj.weight": "312b6e53ccd3914efa31b6106b17aa701b098de294d1f4a77d8427bae0e4d01f",
+   "layers.9.self_attn.q_norm.weight": "1124b43191b733af14ba6cda56c6e5a8801b418f71caf197285da37611b235ba",
+   "layers.9.self_attn.q_proj.weight": "2654cbe721f9c0e14a786a5230fc46375169e4a2443f01d3864cd3811452510d",
+   "layers.9.self_attn.v_proj.weight": "bcd993e569d5af8d6a64ca15de88eb63de20c43f32e5959a2fb8178fedb02792",
+   "norm.weight": "2e185da56e34e5461e40b8cad00745efc88e6edb956d3879adcba96caaabbbef"
+  },
+  "comparison": "per tensor: dtype, shape, element count and the raw bytes (torch.equal over a uint8 view); each block's source found by a sha256 over its tensors against every teacher block",
+  "config_reference_sha256": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db",
+  "config_is_reference": true,
+  "ok": true
+ },
+ "reload": {
+  "class": "Qwen3ForCausalLM",
+  "dtype": "bfloat16",
+  "attention": "sdpa",
+  "loading_info": {
+   "missing_keys": [],
+   "unexpected_keys": [],
+   "mismatched_keys": [],
+   "error_msgs": []
+  },
+  "parameters_loaded": 2003851776,
+  "not_teacher_bytes": [],
+  "absent": [],
+  "head_not_tied": [],
+  "layers": 16,
+  "ok": true
+ },
+ "forward": {
+  "rule": "bitwise_v1",
+  "tokens": 8192,
+  "ids_sha256": "12fb64fb811aa3b6b069873ca1dc4b0abdfdfa9cd046dcffb6862315ed938909",
+  "logits_dtype": "bfloat16",
+  "finite_init": true,
+  "finite_teacher": true,
+  "bitwise_equal": true,
+  "max_abs_diff": 0.0,
+  "positions_differing": 0,
+  "top1_agreement": 1.0,
+  "ok": true
+ },
+ "ok": true
+}
