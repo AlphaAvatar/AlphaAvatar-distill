@@ -140,10 +140,21 @@ def phase_a() -> dict:
 
 # ---- Phase B ------------------------------------------------------------------------------------------------------
 
-def phase_b() -> dict:
+#: the pair's start barrier (`shared.pod.parallel_units.Barrier`, `pair_driver`): the coordinator aborts both arms when
+#: the second READY comes more than BARRIER_TIMEOUT_MIN after the first; each child waits at most that plus
+#: CHILD_MARGIN_MIN for the decision, so the longest wait a release can follow READY by -- priced in each arm's
+#: pre-training bound and checked by each arm before READY -- is their sum; no READY at all within
+#: FIRST_READY_TIMEOUT_MIN of the start aborts the session (a hang before READY)
+BARRIER_TIMEOUT_MIN = 20.0
+CHILD_MARGIN_MIN = 5.0
+FIRST_READY_TIMEOUT_MIN = 90.0
+#: assumed: a save point's handoff and the previous one's removal (not timed in V3-MSE-R's records)
+HANDOFF_AND_REMOVAL_MIN = 1.0
+
+
+def v3_measured() -> dict:
     ms = markers(V3_RUN / "evidence/driver.status")
     created = read(V3_RUN / "runtime/session.json")["start"]["start_epoch"]
-    out = read(V3_RUN / "closeout/outcome.json")
     u = "depth_loop_real_mse-s20260726"
     m = {"setup": (at(ms, "SETUP_DONE") - created) / 60,
          "engine_check": (at(ms, "ENGINE_CHECK_PASSED") - at(ms, "ENGINE_CHECK_START")) / 60,
@@ -153,13 +164,76 @@ def phase_b() -> dict:
          "evaluation_thinking": (at(ms, f"EVAL_DONE:{u}:H-T") - at(ms, f"EVAL_START:{u}:H-T")) / 60,
          "evaluation_non_thinking": (at(ms, f"EVAL_DONE:{u}:H-N") - at(ms, f"EVAL_START:{u}:H-N")) / 60,
          "session_end": (at(ms, "ALL_DONE") - at(ms, f"UNIT_DONE:{u}")) / 60}
+    sp = read(V3_RUN / f"evidence/{u}/savepoints.json")
+    m["save_point_copy_max"] = max(float(r["upload_seconds"]) + float(r["verify_seconds"]) for r in sp) / 60
+    fin = read(V3_RUN / f"evidence/{u}/final.json")
+    m["final_copy"] = (float(fin["upload_seconds"]) + float(fin["verify_seconds"])) / 60
+    return m
+
+
+def attempt_rules(m: dict, price: float) -> tuple[dict, dict]:
+    """(the pair session's attempt rule, one arm's alone): V3-MSE-R's measured terms (`attempt_budget.bounds`'
+    fields); the pair's adds its barrier allowance, the other arm's serialized relay steps and the assumed slowdown
+    (`attempt_budget.arm_rule`). The same numbers price the quote, bind the grant and drive the pod (`session.command`
+    passes the barrier timeouts)."""
+    step = m["training"] * 60 / 9701
+    base = {"schema": "aadistill.dmr1.attempt_rule/v1", "bound_factor": BOUND_FACTOR,
+            "init_fetch_minutes": 30.0,
+            "evaluation_minutes_measured": {"H-T": round(m["evaluation_thinking"], 2),
+                                            "H-N": round(m["evaluation_non_thinking"], 2)},
+            "final_copy_minutes_measured": round(m["final_copy"], 2), "closeout_minutes": 10.0,
+            "training": {"total_steps": 9701, "step_seconds_expected": round(step, 4),
+                         "monitor_steps": [0, 100, 1212, 3636, 6060, 8484, 9701], "monitor_node_seconds": 40.0},
+            "measured_in": {"v3_mse_r": V3_RUN.name},
+            "basis": "measured: V3-MSE-R's setup-to-train-start, step time (training minutes / 9,701 steps, its "
+                     "validations, monitor nodes and save points included), both evaluations and the final's copy "
+                     "(upload + verifying download); assumed: 40 s per monitor node (V3-MSE-R's 38.5-39.9 s), 30 min "
+                     "for the init's fetch, 10 min closeout"}
+    one = {**base, "price_usd_per_hour": price, "setup_to_train_start_minutes_measured": round(m["setup_to_train_start"], 2)}
+    pair = {**base, "price_usd_per_hour": round(2 * price, 4),
+            "setup_to_train_start_minutes_measured": round(m["setup_to_train_start"] * 1.2, 2),
+            "pair": {"arms": 2, "barrier_timeout_minutes": BARRIER_TIMEOUT_MIN,
+                     "child_margin_minutes": CHILD_MARGIN_MIN,
+                     "barrier_allowance_minutes": BARRIER_TIMEOUT_MIN + CHILD_MARGIN_MIN,
+                     "first_ready_timeout_minutes": FIRST_READY_TIMEOUT_MIN,
+                     "relay_serialization_minutes": round(m["final_copy"] + m["save_point_copy_max"]
+                                                          + HANDOFF_AND_REMOVAL_MIN, 2),
+                     "step_slowdown_assumed": PAIR_TRAINING_SLOWDOWN,
+                     "basis": "barrier: the coordinator's timeout + the children's margin (pair_driver); relay: the "
+                              "other arm's final copy and one save-point rotation (V3-MSE-R's slowest: upload + verify, "
+                              f"+ {HANDOFF_AND_REMOVAL_MIN} min assumed handoff and removal), serialized by the relay "
+                              "lock; setup x 1.2 and the step slowdown ASSUMED (two engine checks and two trainers on "
+                              "one pod), measured by the first pair session"}}
+    return pair, one
+
+
+def driver_minutes_for(rule: dict, *, training_bound: float) -> dict:
+    """Driver minutes = the pre-training bound + the training window + the post-training bound
+    (`attempt_budget.bounds` of the arm's rule, both modes open), the window being ``training_bound`` x the rule's
+    remaining training at its (arm) step time; the unit deadline is the window."""
+    from stages.depth_merge import attempt_budget as AB
+    ar = AB.arm_rule(rule)
+    b = AB.bounds(ar, ["H-T", "H-N"])
+    need = AB.training_need_minutes(ar, 0, 9701)
+    window = round(need * training_bound, 1)
+    return {"bounds": b, "training_need_minutes": need, "training_window_minutes": window,
+            "driver_minutes": round(b["pre_training_minutes"] + window + b["post_training_minutes"], 1),
+            "unit_deadline_hours": round(window / 60, 2)}
+
+
+def phase_b() -> dict:
+    out = read(V3_RUN / "closeout/outcome.json")
+    m = v3_measured()
     measured = {k: round(v, 2) for k, v in m.items()}
     step = m["training"] * 60 / 9701
+    pair_rule, one_rule = attempt_rules(m, grant_price())
+    #: the pair's expected time (no bound factors): V3-MSE-R's measured parts, two finals serialized
     tr = m["training"] * (1 + PAIR_TRAINING_SLOWDOWN) + 40 / 60          #: + the step-0 monitor node
     parts = {
         "setup_to_train_start": {"minutes": round(m["setup_to_train_start"] * 1.2, 2),
                                  "basis": "measured V3-MSE-R x 1.2 (assumed: two engine checks at once on one pod)"},
-        "barrier_spread": {"minutes": 5.0, "basis": "assumed: the two arms' READY times apart (both start together)"},
+        "barrier_wait": {"minutes": 2.0, "basis": "assumed: the two arms' READY times apart (both start together); "
+                                                  f"bounded by the barrier's {BARRIER_TIMEOUT_MIN:.0f} min"},
         "training": {"minutes": round(tr, 2), "basis": f"measured V3-MSE-R {m['training']:.1f} min ({step:.3f} s per "
                      f"step, validations, monitor nodes and save points included) x (1 + {PAIR_TRAINING_SLOWDOWN}, "
                      "assumed pair contention) + 0.67 min (the step-0 monitor node, derived from V3's 38.5-39.9 s nodes)"},
@@ -169,20 +243,21 @@ def phase_b() -> dict:
                        "basis": "measured V3-MSE-R, both modes; each arm on its own GPU at once"},
         "session_end": {"minutes": round(m["session_end"], 2), "basis": "measured"}}
     expected = round(sum(p["minutes"] for p in parts.values()), 1)
-    post = BOUND_FACTOR * (m["evaluation_thinking"] + m["evaluation_non_thinking"]) + 2 * 2 * m["final_durable"] + 10.0
-    pre = BOUND_FACTOR * m["setup_to_train_start"] * 1.2 + 30.0
-    tr_bound = m["training"] * TRAINING_BOUND + 40 / 60
-    driver = round(pre + tr_bound + post + 15.0, 1)
-    per_arm_hours = round((driver - 10.0) / 60, 2)
+    pair = driver_minutes_for(pair_rule, training_bound=TRAINING_BOUND / (1 + PAIR_TRAINING_SLOWDOWN))
+    one = driver_minutes_for(one_rule, training_bound=TRAINING_BOUND)
     return {"kind": KIND_B, "gpus": 2, "measured_v3_mse_r": measured, "v3_mse_r_all_in_usd": out["money"]["all_in_usd"],
             "v3_mse_r_price_per_hour": out["money"]["price_per_hour"], "step_seconds_measured": round(step, 3),
-            "parts_minutes": parts, "driver_minutes_expected": expected, "driver_minutes": driver,
-            "training_bound_minutes": round(tr_bound, 1),
-            "driver_rule": f"{BOUND_FACTOR} x 1.2 x V3-MSE-R's setup-to-train-start + 30 min (both inits' fetch) + "
-                           f"{TRAINING_BOUND} x V3-MSE-R's measured training + the step-0 node + {BOUND_FACTOR} x both "
-                           "evaluations + 2 x 2 finals + 10 min (closeout) + 15 min (the barrier's spread)",
-            "unit_deadline_hours": per_arm_hours,
-            "slowest_step_seconds_inside_the_deadline": round((per_arm_hours * 3600 - (pre + post) * 60) / 9701, 3)}
+            "parts_minutes": parts, "driver_minutes_expected": expected, "driver_minutes": pair["driver_minutes"],
+            "training_bound_minutes": pair["training_window_minutes"],
+            "attempt_rule": pair_rule, "arm_attempt_rule": one_rule, "pair_terms": pair, "one_arm_terms": one,
+            "driver_rule": "`attempt_budget.bounds` of the pair's arm rule (1.5 x 1.2 x V3-MSE-R's setup-to-train-"
+                           f"start + 30 min init fetch + {BARRIER_TIMEOUT_MIN + CHILD_MARGIN_MIN:.0f} min barrier "
+                           "allowance; 1.5 x both evaluations + 2 final copies + 10 min closeout + the other arm's "
+                           f"serialized relay steps) + {TRAINING_BOUND} x V3-MSE-R's measured training (the window, "
+                           "of which the assumed 5% pair slowdown is part)",
+            "unit_deadline_hours": pair["unit_deadline_hours"],
+            "slowest_step_seconds_inside_the_deadline": round(
+                (pair["unit_deadline_hours"] * 3600 - 7 * 40.0) / 9701, 3)}
 
 
 # ---- prices, positions, storage -----------------------------------------------------------------------------------
@@ -258,7 +333,7 @@ def quote(live: bool = False) -> dict:
     b["expected_usd"] = expected_usd(b["driver_minutes_expected"], b["measured_v3_mse_r"]["setup"] + 2, meas_price, 2, 300)
     b["expected_usd_per_arm"] = round(b["expected_usd"] / 2, 2)
     #: a later attempt of ONE arm (``--arm``: one L40S, 150 GB): its cap at the full driver minutes, the most it can be
-    b["one_arm_attempt_cap"] = priced(KIND_B, b["driver_minutes"], price, 1, arm="depth_loop_ufl_mse")
+    b["one_arm_attempt_cap"] = priced(KIND_B, b["one_arm_terms"]["driver_minutes"], price, 1, arm="depth_loop_ufl_mse")
     pos = positions(live)
     prov = (pos.get("provider") or {})
     caps = {"phase_a_cap_usd": a["cap"]["all_in_usd"], "phase_b_cap_usd": b["cap"]["all_in_usd"],
@@ -314,10 +389,15 @@ def proposals(q: dict) -> tuple[dict, dict]:
                              #: each arm's own terms: its deadline in the pair, and a later attempt of it alone
                              #: (``--arm``: one L40S, 150 GB), whose cap is also bounded by what the kind's ceiling
                              #: leaves after the earlier attempts (`attempt_budget.available_cap`)
-                             "per_arm": {arm: {"unit_deadline_hours": b["unit_deadline_hours"],
-                                               "driver_minutes": b["driver_minutes"],
+                             "unit_deadline_hours": b["unit_deadline_hours"],
+                             #: every attempt's terms are recomputed at issue from what is left (`attempt_budget`):
+                             #: the pair's rule here, one arm's alone in ``per_arm``
+                             "attempt_rule": b["attempt_rule"],
+                             "per_arm": {arm: {"unit_deadline_hours": b["one_arm_terms"]["unit_deadline_hours"],
+                                               "driver_minutes": b["one_arm_terms"]["driver_minutes"],
                                                "per_session_hard_cap_usd": b["one_arm_attempt_cap"]["all_in_usd"],
-                                               "expected_usd": b["expected_usd_per_arm"]}
+                                               "expected_usd": b["expected_usd_per_arm"],
+                                               "attempt_rule": b["arm_attempt_rule"]}
                                          for arm in ("depth_loop_rfl_mse", "depth_loop_ufl_mse")}}},
           "ceiling_rule": "the pair session's cap is the kind's CUMULATIVE ceiling over every attempt: a later attempt "
                           "of an arm that is not done runs it alone, resumed from its last verified save point, at what "

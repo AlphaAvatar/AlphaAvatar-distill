@@ -252,17 +252,27 @@ def launch_spec(kind: str, minutes: float = 0.0, resume_from: str | None = None)
 
 # ---- resume and retention ($0, dev box) -------------------------------------------------------------------------------
 
-def resume_archive(src_scr: Path, tgz: Path) -> Path:
-    """The earlier run's secured evidence (``<scr>/store/out``, never a live stream, at any depth) as one gzip tar."""
+def resume_archive(src_scr: Path, tgz: Path, *, out: Path | None = None, manifest: dict | None = None) -> Path:
+    """The earlier run's secured evidence (``out``: ``<scr>/store/out`` by default, any root beneath it, e.g. one arm's
+    of a pair session; never a live stream, at any depth) as one gzip tar rooted at ``out``; ``manifest`` (optional)
+    written into it as ``resume_manifest.json`` (replacing one an earlier takeover left there)."""
+    import io
+    import json as _json
     from stages.teacher_parent_initialization import train_driver as TD
-    out = Path(src_scr) / "store" / "out"
+    out = Path(out) if out is not None else Path(src_scr) / "store" / "out"
     if not out.is_dir():
         raise SE.AuthorizationError(f"{out} holds no secured evidence to resume from")
     with tarfile.open(tgz, "w:gz") as t:
         for p in sorted(out.rglob("*")):
             rel = p.relative_to(out)
-            if p.is_file() and not TD.is_live(rel) and not p.name.startswith("."):
+            if (p.is_file() and not TD.is_live(rel) and not p.name.startswith(".")
+                    and not (manifest is not None and str(rel) == "resume_manifest.json")):
                 t.add(p, arcname=str(rel))
+        if manifest is not None:
+            data = (_json.dumps(manifest, indent=1, sort_keys=True) + "\n").encode()
+            info = tarfile.TarInfo("resume_manifest.json")
+            info.size = len(data)
+            t.addfile(info, io.BytesIO(data))
     return tgz
 
 

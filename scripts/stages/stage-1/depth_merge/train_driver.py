@@ -44,6 +44,7 @@ for _p in ("src", "scripts", "scripts/stages/stage-1", "scripts/stages/stage-0/c
     if str(REPO / _p) not in sys.path:
         sys.path.insert(0, str(REPO / _p))
 
+from shared.pod.parallel_units import LEDGER_ENV as PU_LEDGER_ENV  # noqa: E402
 from stages.depth_merge import common as DC  # noqa: E402
 
 SCHEMA = "aadistill.dmr1.train_units/v1"
@@ -141,34 +142,70 @@ def engine_validation(u: dict, plan: dict, out: Path, dur: dict, vllm_python: st
     return {"status": "PASS", "record": str(p), "checks": doc["checks"]}
 
 
-def start_gate(stage_conditions: dict):
+def start_gate(stage_conditions: dict, arm: str | None = None):
     """``(from_step, total_steps, deadline_seconds) -> check`` from the artifact's attempt terms
-    (`attempt_budget.start_check` on their ``training_rule``), or None for an artifact that binds none."""
+    (`attempt_budget.start_check` on their ``training_rule``: a pair's, this ``arm``'s), or None for an artifact that
+    binds none."""
     raw = (stage_conditions or {}).get("attempt_terms")
     if not raw:
         return None
     from stages.depth_merge import attempt_budget as AB
-    rule = json.loads(raw)["training_rule"]
+    rule = AB.training_rule_of(json.loads(raw), arm)
 
     def gate(from_step: int, total_steps: int, deadline_seconds: float) -> dict:
         return AB.start_check(rule, from_step=from_step, total_steps=total_steps, deadline_seconds=deadline_seconds)
     return gate
 
 
-def start_barrier(a, arm: str):
-    """``unit -> record`` for a unit trained beside others on this pod (`pair_driver` passes ``--barrier-*``; the party
-    is the arm), else None (every single-arm session as before)."""
+def resume_manifest_problems(out: Path, arm: str, plan_path: Path) -> list[str]:
+    """A taken-over archive with a manifest (`session.resume_manifest`) must be this arm's evidence, under this plan
+    (its sha256: the plan binds the init), every file the manifest names re-hashed here; an archive without one (an
+    earlier format) is accepted as before."""
+    from stages.teacher_parent_initialization import relay as R
+    m = Path(out) / "resume_manifest.json"
+    if not m.is_file():
+        return []
+    doc = json.loads(m.read_text())
+    bad = []
+    if doc.get("arm") not in (None, arm):
+        bad.append(f"the archive is {doc.get('arm')}'s, not {arm}'s")
+    plan = doc.get("plan") or {}
+    if plan and plan.get("sha256") != R.sha256_file(plan_path):
+        bad.append(f"the archive was made under another plan ({str(plan.get('sha256'))[:12]})")
+    for rel, sha in (doc.get("files_sha256") or {}).items():
+        f = Path(out) / rel
+        if f.is_file() and R.sha256_file(f) != sha and rel not in ("units.json", "report.json"):
+            bad.append(f"{rel} differs from the archive's manifest")
+    return bad
+
+
+def start_barrier(a, arm: str, record: dict, units: list[dict], *, gpu_check=None):
+    """The unit's side of the pod's start barrier (`shared.pod.parallel_units.StartBarrier`) for a unit trained beside
+    others (`pair_driver` passes ``--barrier-*``; the party is the arm, the attempt the session's run id), else None
+    (every single-arm session as before). Its READY carries this driver's own facts -- the authorization verified on
+    the pod, the plan the authorization funds, the engine validation's PASS when the plan requires one -- with the
+    unit's (`single_operator_budget.train_driver.ready_and_wait`). One unit per arm in a pair session."""
     if not a.barrier_dir:
         return None
-    from shared.pod.parallel_units import Barrier
+    from shared.pod.parallel_units import Barrier, StartBarrier
     parties = [x for x in str(a.barrier_parties or "").split(",") if x]
-    if arm not in parties or a.barrier_timeout_s is None:
-        raise DriverError(f"the start barrier names parties {parties} and timeout {a.barrier_timeout_s}; this arm is {arm}")
-    b = Barrier(Path(a.barrier_dir), parties)
+    if arm not in parties or a.barrier_timeout_s is None or not a.attempt:
+        raise DriverError(f"the start barrier names parties {parties}, timeout {a.barrier_timeout_s} and attempt "
+                          f"{a.attempt}; this arm is {arm}")
+    if len(units) != 1:
+        raise DriverError(f"a unit trained beside others is one unit per arm; this plan runs {len(units)}")
 
-    def wait(unit: str) -> dict:
-        return {"unit": unit, **b.arrive(arm, timeout_s=float(a.barrier_timeout_s), detail={"unit": unit})}
-    return wait
+    def facts() -> dict:
+        ev = record.get("engine_validation")
+        need = bool((record.get("plan_engine_validation") or {}).get("required"))
+        return {"authorization": {"ok": bool(record.get("authorization")), "id": record.get("authorization")},
+                "authorized_plan": {"ok": (record.get("authorized_plan") or {}).get("problems") == [],
+                                    "plan_sha256": record.get("plan_sha256")},
+                "engine_validation": {"ok": (not need) or (isinstance(ev, dict) and ev.get("status") == "PASS"),
+                                      "required": need, "status": ev.get("status") if isinstance(ev, dict) else None}}
+    b = Barrier(Path(a.barrier_dir), parties, attempt=a.attempt)
+    kw = {"gpu_check": gpu_check} if gpu_check is not None else {}
+    return StartBarrier(b, arm, timeout_s=float(a.barrier_timeout_s), facts=facts, gpu=a.barrier_gpu, root=a.out, **kw)
 
 
 def main(argv=None) -> int:
@@ -188,6 +225,9 @@ def main(argv=None) -> int:
     ap.add_argument("--barrier-dir", default=None)
     ap.add_argument("--barrier-parties", default=None)
     ap.add_argument("--barrier-timeout-s", type=float, default=None)
+    ap.add_argument("--barrier-gpu", default=None, help="the GPU the pair driver bound this arm to")
+    #: the relay allowance of a single-arm session that is given one (the pair driver writes the pair's own ledger)
+    ap.add_argument("--relay-capacity-bytes", type=int, default=None)
     a = ap.parse_args(argv)
     from stages.teacher_parent_initialization import train_driver as TD
     out, status = Path(a.out), Path(a.status)
@@ -234,6 +274,10 @@ def main(argv=None) -> int:
                                                     kind=kind).get("authorization_id")
         if a.resume:
             record["resumed_from"] = TD.take_over(Path(a.resume), out)
+            bad = resume_manifest_problems(out, arm, plan_path)
+            record["resume_manifest"] = {"problems": bad}
+            if bad:
+                raise DriverError(f"the resume archive is not this arm's evidence: {bad}")
         bad = SD.authorized_plan_problems(getattr(auth, "stage_conditions", None) or {}, plan, plan_path, kind)
         record["authorized_plan"] = {"problems": bad, "plan": str(plan_path), "arm": arm}
         if bad:
@@ -253,15 +297,40 @@ def main(argv=None) -> int:
         record["tokenizer"] = TP.stage_tokenizers(snap)
         save()
         mark("CONTRACT_OK")
+        record["plan_engine_validation"] = {"required": bool((plan.get("engine_validation") or {}).get("required"))}
         if (plan.get("engine_validation") or {}).get("required"):
             record["engine_validation"] = engine_validation(us[0], plan, out, dur, a.vllm_python, mark)
             save()
+        from shared.pod.parallel_units import RelayLedger, ledger_from_env, relay_lock
+        if a.relay_capacity_bytes is not None and not os.environ.get(PU_LEDGER_ENV):
+            led = Path(a.barrier_dir or out.parent) / f"relay_ledger_{attempt}.json"
+            RelayLedger.create(led, capacity_bytes=int(a.relay_capacity_bytes), roots=[out], register=True,
+                               basis="the relay room the launch verified for this session (its need less the margin)")
+            os.environ[PU_LEDGER_ENV] = str(led)
+        elif ledger_from_env() is not None:
+            with relay_lock():                   #: this arm's baseline, after its takeover (`RelayLedger.register`)
+                record["relay_baseline"] = ledger_from_env().register(out)
+        record["relay_ledger"] = os.environ.get(PU_LEDGER_ENV)
         #: an artifact that binds an attempt's terms (`depth_merge.attempt_budget`): the trainer starts only if the
         #: remaining training fits the window this session really has left
-        gate = start_gate(getattr(auth, "stage_conditions", None) or {})
+        sc = getattr(auth, "stage_conditions", None) or {}
+        gate = start_gate(sc, arm)
         record["attempt_terms_bound"] = gate is not None
-        barrier = start_barrier(a, arm)
-        record["start_barrier"] = None if barrier is None else {"dir": a.barrier_dir, "parties": a.barrier_parties}
+        if kind in L.VARIANT.pair_kinds:
+            #: a pair kind's grant gives an attempt rule: its trainer never starts without the attempt's terms, and an
+            #: arm alone only resumes an arm the pair released (`session.single_arm_problems`, here on the evidence)
+            if gate is None:
+                raise DriverError(f"{kind}: the artifact binds no attempt terms; nothing is trained")
+            if not a.barrier_dir:
+                from stages.depth_merge import session as SS
+                rel = SS.pair_release_of(out)
+                record["pair_release"] = rel
+                if not (rel or {}).get("released"):
+                    raise DriverError(f"{arm} alone: the evidence shows no earlier release by the pair; a first "
+                                      "attempt trains the pair's arms together")
+        barrier = start_barrier(a, arm, record, us)
+        record["start_barrier"] = None if barrier is None else {"dir": a.barrier_dir, "parties": a.barrier_parties,
+                                                                 "gpu": a.barrier_gpu, "attempt": a.attempt}
         for u in us:
             SD.run_unit(u, out=out, record=record, dur=dur, prefix_root=prefix_root, snap=snap, a=a, attempt=attempt,
                         mark=mark, save=save, plan=plan, stage_init=stage_init, start_gate=gate, barrier=barrier)

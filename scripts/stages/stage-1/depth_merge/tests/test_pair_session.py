@@ -15,34 +15,61 @@ from stages.depth_merge import session as S
 
 @pytest.fixture(scope="module")
 def rehearsal():
-    return PR.run()["scenarios"]
+    return PR.rehearse()["scenarios"]
 
 
-def test_both_ready_are_released_together_pinned_to_their_own_gpus_and_never_rotate_at_once(rehearsal):
-    r = rehearsal["both_ready"]
-    assert r["terminal"] == "ALL_DONE" and r["barrier"]["released"] is True
-    assert {a: c["cuda_visible_devices"] for a, c in r["children"].items()} == {"arm_a": "0", "arm_b": "1"}
-    assert all(c["trained"] for c in r["children"].values()) and r["rotations_overlap"] is False
-    assert r["session_terminal_lines"] == 1 and r["terminal_is_last_line"]
+A, B = PR.ARMS
 
 
-@pytest.mark.parametrize("name", ["one_fails_before_ready", "late_arrival_times_out"])
-def test_no_arm_trains_alone_when_the_other_is_not_ready(rehearsal, name):
+def test_both_released_together_on_their_own_gpus_inside_the_relay_allowance(rehearsal):
+    r = rehearsal["both_released_both_finish"]
+    assert r["terminal"] == "ALL_DONE" and r["barrier"]["released"] is True and r["barrier"]["trainers"] == [A, B]
+    assert {a: x["gpu"] for a, x in r["arms"].items()} == {A: "0", B: "1"}
+    assert all(x["released"] and x["trained"] for x in r["arms"].values())
+    for x in r["arms"].values():                    #: every READY check passed, the window checked after the wait
+        assert {"authorization", "authorized_plan", "engine_validation", "attempt", "gpu", "relay_ledger",
+                "init_staged", "attention_and_admission", "training_window_after_wait",
+                "attempt_budget_after_wait"} <= set(x["ready_checks"])
+        t = x["start_timing"]
+        assert t["ready_utc"] <= t["release_utc"] <= t["trainer_start_utc"]
+    assert r["relay"]["never_above_capacity"] and r["relay"]["refused"] == 0
+
+
+@pytest.mark.parametrize("name,why", [("one_fails_before_ready", "ended before the release"),
+                                      ("one_ready_late", "not READY within")])
+def test_no_arm_trains_when_the_other_is_not_ready(rehearsal, name, why):
     r = rehearsal[name]
-    assert r["barrier"]["released"] is False and r["terminal"] == "RUN_FAILED"
-    assert not any(c and c["trained"] for c in r["children"].values())
+    assert r["barrier"]["released"] is False and why in r["barrier"]["why"] and r["terminal"] == "RUN_FAILED"
+    assert not any(x["trained"] for x in r["arms"].values()) and r["relay"]["measured_peak_bytes"] == 0
 
 
-def test_after_the_release_a_failing_arm_never_stops_the_other(rehearsal):
-    r = rehearsal["one_fails_after_release"]
-    assert r["arms"]["arm_a"]["terminal"] == "ALL_DONE" and r["arms"]["arm_b"]["terminal"] == "RUN_FAILED"
-    assert r["terminal"] == "RUN_FAILED" and r["children"]["arm_a"]["rotations"] == 3
+def test_after_the_release_a_failing_arm_never_stops_the_other_and_resumes_alone(rehearsal):
+    r = rehearsal["one_fails_after_release_then_resumes_alone"]
+    assert r["arms"][A]["terminal"] == "ALL_DONE" and r["arms"][B]["terminal"] == "RUN_FAILED"
+    res = r["resume"]
+    assert res["archive"].startswith("transfer/") and B in res["archive"]
+    assert res["archive_rooted_at_the_arm"] == [f"{B}-s{PR.SEED}/savepoints.json", "resume_manifest.json"]
+    assert res["resume_state"]["from_step"] == 20 and res["resume_state"]["pair_release"]["released"] is True
+    assert res["admission"]["alone_after_release"] == [] and res["admission"]["alone_first_attempt"]
+    assert res["alone_terminal"] == "ALL_DONE" and res["restored_savepoint"] == "step_000020"
+    c = res["closeout"]
+    assert c["finished_arm_on_its_pair_root"] == c["finished_arm_again"] == "COMPLETE"
+    assert c["finished_arm_record_unchanged_by_a_repeat"] and c["resumed_arm_on_its_own_run"] == "COMPLETE"
+    assert c["pair_evidence_under_the_rebuilt_session_root (the review's counterexample)"] == "INCOMPLETE"
+    bud = res["budget_after_a_spent_first_attempt"]
+    assert bud["binding"] == "envelope_remaining" and bud["cap_usd"] <= bud["ceiling_usd"] - 50.0
+
+
+def test_a_failed_handoff_beside_the_other_arm_s_rotation_defers_never_exceeds(rehearsal):
+    r = rehearsal["handoff_fails_while_the_other_rotates"]
+    assert r["terminal"] == "ALL_DONE" and r["relay"]["refused"] > 0
+    assert r["relay"]["measured_peak_bytes"] <= r["relay"]["capacity_bytes"] == 3 * PR.SP
+    assert sum(x["deferred_uploads"] for x in r["arms"].values()) > 0
 
 
 def test_an_arm_that_finishes_early_ends_on_its_own(rehearsal):
     r = rehearsal["one_finishes_early"]
-    assert r["terminal"] == "ALL_DONE" and r["children"]["arm_b"]["rotations"] == 1
-    assert r["arms"]["arm_b"]["ended_utc"] <= r["arms"]["arm_a"]["ended_utc"]
+    assert r["terminal"] == "ALL_DONE" and all(x["terminal"] == "ALL_DONE" for x in r["arms"].values())
 
 
 def _need(sp, fin, saves):

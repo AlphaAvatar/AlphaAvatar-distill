@@ -129,10 +129,11 @@ def train_unit(u: dict, row: dict, ev_unit: Path, out_dir: Path, unit_prefix: st
     run in the environment they always had. ``start_gate(from_step, total_steps, deadline_seconds)`` (optional; a
     session whose authorization binds an attempt's terms, `depth_merge.attempt_budget.start_check`) is asked, with the
     training window this session really has left, before the trainer starts: a remaining training that cannot finish
-    in it is refused, and the last save point stays as it is. ``barrier(name) -> record`` (optional; units trained
-    in parallel on one pod, `shared.pod.parallel_units.Barrier`) is asked once the unit is READY -- its init staged, its
-    attention checked, its data and teacher admitted -- and BEFORE the training deadline is computed, so a wait for the
-    other units never shortens or stales it: a unit that is not released never starts its trainer."""
+    in it is refused, and the last save point stays as it is. ``barrier`` (optional; units trained
+    in parallel on one pod, `shared.pod.parallel_units.StartBarrier`) is asked once the unit is READY (`ready_and_wait`:
+    every check, the training window and attempt budget checked as they will be after the longest wait) and the
+    deadline and the gate are computed again after the release: a unit that is not released never starts its
+    trainer."""
     from stages.teacher_modes import a1_units as AU
     from stages.teacher_modes import packed_training_plan as PTP
     from stages.teacher_modes import training_plan as TP
@@ -153,16 +154,12 @@ def train_unit(u: dict, row: dict, ev_unit: Path, out_dir: Path, unit_prefix: st
     row["admitted_utc"] = utc()
     cfg_path = out_dir / "config.json"
     cfg_path.write_text(json.dumps(cfg, indent=1) + "\n")
-    if barrier is not None:
-        mark(f"READY:{name}")
-        row["release"] = barrier(name)
-        save()
-        if not row["release"].get("released"):
-            raise DriverError(f"{name}: not released ({row['release'].get('why')}); not starting the trainer")
-        mark(f"RELEASED:{name}")
     if resume:
         row["resume_from"] = (out_dir / "checkpoints" / "latest.txt").read_text().strip()
     sizes = u.get("bytes") or {}
+    if barrier is not None:
+        from_step = int(row["resume_from"].removeprefix("step_")) if resume else 0
+        row["release"] = ready_and_wait(barrier, u, row, a, dur, sizes, from_step, steps, start_gate, mark, save)
     row["training_deadline"] = TD.training_deadline_s(a.unit_deadline_hours, a.session_deadline_utc,
                                                       float(sizes.get("save_point", 0)), float(sizes.get("final", 0)),
                                                       dur)
@@ -181,6 +178,7 @@ def train_unit(u: dict, row: dict, ev_unit: Path, out_dir: Path, unit_prefix: st
     mirror.start()
     mark(f"TRAIN_START:{name}")
     t0 = time.time()
+    row.setdefault("start_timing", {})["trainer_start_utc"] = utc()
     #: execution only: the trainer logs each phase's memory for its first steps (`memory_probe`) and the phase of an
     #: out-of-memory error (`memory_oom`); the probed steps are formal training steps and stay in the run
     os.environ["AADISTILL_MEMORY_PROBE_STEPS"] = str(int(dur.get("memory_probe_steps") or 0))
@@ -208,6 +206,7 @@ def train_unit(u: dict, row: dict, ev_unit: Path, out_dir: Path, unit_prefix: st
                 os.environ[k] = v
     row.update(train_rc=rc, train_seconds=round(time.time() - t0, 1), telemetry=AU.train_telemetry(out_dir),
                memory=TD.memory_telemetry(out_dir))
+    row["start_timing"]["first_logged_step"] = first_logged_step(out_dir)
     save()
     if rc != 0:
         mirror.mirror_once()                    #: the last completed save point is durable before the session stops
@@ -223,17 +222,107 @@ def train_unit(u: dict, row: dict, ev_unit: Path, out_dir: Path, unit_prefix: st
     return model
 
 
+def first_logged_step(out_dir: Path) -> dict | None:
+    """The trainer's first logged optimizer step of this run (``train_log.jsonl``: its step and time, after the last
+    resume) -- when the unit really started to learn."""
+    log = Path(out_dir) / "train_log.jsonl"
+    if not log.is_file():
+        return None
+    first = None
+    for line in log.read_text().splitlines():
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        if r.get("event") == "resume_loaded":
+            first = None
+        elif r.get("event") == "train_step" and first is None:
+            first = {"step": r.get("step"), "time": r.get("time")}
+    return first
+
+
+def ready_and_wait(barrier, u: dict, row: dict, a, dur: dict, sizes: dict, from_step: int, steps: int, start_gate,
+                   mark, save) -> dict:
+    """A unit trained beside others (`shared.pod.parallel_units.StartBarrier`): READY with every check it can make
+    before its trainer -- the driver's (identity, authorization, plan, engine check, attempt, GPU, relay ledger), its
+    init staged, its attention and data admitted, and its training window and attempt budget checked as they will be
+    AFTER the longest wait a release can follow READY by (``barrier.allowance_s``) -- then the release. So no unit is
+    released that would then refuse for time or money; a unit that is not released never starts its trainer."""
+    name, cfg = u["unit"], u["config"]
+    allowance = float(barrier.allowance_s)
+    d0 = TD.training_deadline_s(a.unit_deadline_hours, a.session_deadline_utc, float(sizes.get("save_point", 0)),
+                                float(sizes.get("final", 0)), dur)
+    after = float(d0["seconds"]) - allowance
+    checks = {"init_staged": {"ok": Path(cfg["student_path"], "model.safetensors").is_file(),
+                              "path": str(cfg["student_path"])},
+              "attention_and_admission": {"ok": bool(row.get("admitted_utc")), "admitted_utc": row.get("admitted_utc")},
+              "training_window_after_wait": {"ok": after > 0, "seconds_now": d0["seconds"],
+                                             "allowance_seconds": allowance, "seconds_after_wait": after}}
+    if start_gate is not None:
+        g = start_gate(from_step, steps, max(0.0, after))
+        checks["attempt_budget_after_wait"] = {**g, "ok": bool(g.get("fits"))}
+    row["ready_checks"] = checks
+    mark(f"READY:{name}")
+    save()
+    rel = barrier.ready(name, checks)
+    row["ready_checks"] = rel.get("checks", checks)
+    row.setdefault("start_timing", {}).update({k: rel.get(k) for k in ("ready_utc", "release_utc", "released_seen_utc",
+                                                                       "waited_seconds")})
+    save()
+    if not rel.get("released"):
+        raise DriverError(f"{name}: not released ({rel.get('why')}); not starting the trainer")
+    mark(f"RELEASED:{name}")
+    return rel
+
+
+class NoRelayRoom(DriverError):
+    """The relay ledger does not admit the final now (`shared.pod.parallel_units.RelayLedger`)."""
+
+
 def secure_final(name: str, model_dir: Path, out_dir: Path, cfg: dict, ev_unit: Path, unit_prefix: str,
-                 dur: dict, row: dict) -> dict:
+                 dur: dict, row: dict, *, room_wait_s: float | None = None, sleep=time.sleep, clock=time.time) -> dict:
     """Step 4 under the pod-wide relay lock (`shared.pod.parallel_units.relay_lock`: a no-op unless units share the
-    pod), so a final's put and its save points' retirement never interleave with another unit's rotation."""
+    pod), so a final's put and its save points' retirement never interleave with another unit's rotation. With a relay
+    ledger the final is admitted against the bytes every unit holds; when it does not fit, the unit first frees its own
+    copies that are not its last recoverable save point (`keep_for_final_room`), then waits OUTSIDE the lock (other
+    units' rotations free bytes) up to ``room_wait_s`` (``durability.final_room_wait_s``, default one hour) and stops:
+    the final stays on this pod and the last recoverable save point on the relay; nothing is allocated past the
+    allowance."""
     from shared.pod.parallel_units import relay_lock
-    timing: dict = {}
-    with relay_lock(timing=timing):
-        got = _secure_final(name, model_dir, out_dir, cfg, ev_unit, unit_prefix, dur, row)
-    if timing:
-        row["final_relay_lock"] = timing
-    return got
+    wait = float(dur.get("final_room_wait_s", 3600.0)) if room_wait_s is None else float(room_wait_s)
+    t0, waits = clock(), []
+    while True:
+        timing: dict = {}
+        try:
+            with relay_lock(timing=timing):
+                got = _secure_final(name, model_dir, out_dir, cfg, ev_unit, unit_prefix, dur, row)
+        except NoRelayRoom as exc:
+            waits.append({"utc": utc(), "why": str(exc)[:400]})
+            row["final_room_waits"] = waits
+            if clock() - t0 >= wait:
+                raise DriverError(f"{name}: no relay room for the final within {wait:.0f} s ({exc}); the final stays "
+                                  "on this pod and the last recoverable save point on the relay") from exc
+            sleep(min(120.0, max(1.0, wait / 30)))
+            continue
+        if timing:
+            row["final_relay_lock"] = timing
+        return got
+
+
+def final_room(name: str, ev_unit: Path, nbytes: int, row: dict) -> None:
+    """Under the relay lock, before the final's put: admitted by the relay ledger (when the session has one), after
+    this unit's own superseded or unpublished save points are removed if needed; else `NoRelayRoom`."""
+    from shared.pod.parallel_units import ledger_from_env
+    ledger = ledger_from_env()
+    if ledger is None:
+        return
+    v = ledger.admit(nbytes, who=name, what="final")
+    if not v["fits"]:
+        row["final_room_made"] = TD.keep_for_final_room(ev_unit, name)
+        v = ledger.admit(nbytes, who=name, what="final (after its own superseded save points were removed)")
+    row["final_ledger"] = {k: v[k] for k in ("utc", "bytes", "added_bytes", "after_bytes", "capacity_bytes", "fits")}
+    if not v["fits"]:
+        raise NoRelayRoom(f"{v['added_bytes']} + {v['bytes']} bytes > the allowance {v['capacity_bytes']}")
 
 
 def _secure_final(name: str, model_dir: Path, out_dir: Path, cfg: dict, ev_unit: Path, unit_prefix: str,
@@ -258,9 +347,14 @@ def _secure_final(name: str, model_dir: Path, out_dir: Path, cfg: dict, ev_unit:
         files = {n: str(model_dir / n) for n in AU.FINAL_FILES if (model_dir / n).is_file()}
         files[done.name] = str(done)        #: the training's completion travels with its weights
         nbytes = sum(Path(f).stat().st_size for f in files.values())
+        final_room(name, ev_unit, nbytes, row)
+        write_json(fin, {"state": "uploading", "planned_bytes": nbytes, "prefix": f"{unit_prefix}/final/{sha[:16]}",
+                         "intent_utc": utc()})          #: an upload that ends with its process stays counted
         prev = R.run_online("put", {"files": files, "scratch": str(out_dir), "prefix": f"{unit_prefix}/final/{sha[:16]}",
                                     "message": f"{name}: final weights"},
                             timeout_s=TD.transfer_seconds(nbytes, dur) + 600)
+        #: a failed put keeps its planned bytes and prefix: what it may have left stays counted (`object_state`)
+        prev = {"planned_bytes": nbytes, "prefix": f"{unit_prefix}/final/{sha[:16]}", **prev}
         write_json(fin, prev)
         if not prev.get("verified"):
             raise DriverError(f"{name}: the final weights' relay copy did not verify: {str(prev)[:500]}")
@@ -336,6 +430,8 @@ def run_unit(u: dict, *, out: Path, record: dict, dur: dict, prefix_root: str, s
         for m, v in sets.items():
             CP.write(CP.ev_dir(out, target, m), v)
         row["state_at_start"] = "done"
+        if barrier is not None:
+            row["start_barrier"] = barrier.skip(name, "the unit is done (its final and every set)")
         save()
         mark(f"UNIT_DONE:{name}")
         return
@@ -343,6 +439,8 @@ def run_unit(u: dict, *, out: Path, record: dict, dur: dict, prefix_root: str, s
     if hit is None:
         model = final_here(out_dir, cfg, steps)
         row["state_at_start"] = "final_on_pod" if model is not None else "train"
+        if model is not None and barrier is not None:
+            row["start_barrier"] = barrier.skip(name, "its final weights are on this pod (nothing to train)")
         save()
         if model is None:
             model = train_unit(u, row, ev_unit, out_dir, unit_prefix, dur, a, snap, mark, save, stage_init,
@@ -350,6 +448,8 @@ def run_unit(u: dict, *, out: Path, record: dict, dur: dict, prefix_root: str, s
         secure_final(name, model, out_dir, cfg, ev_unit, unit_prefix, dur, row)
     else:
         row["state_at_start"] = "final_durable"
+        if barrier is not None:
+            row["start_barrier"] = barrier.skip(name, "its final is durable (nothing to train)")
         publish(name, read_json(ev_unit / "final.json"), out_dir, ev_unit, unit_prefix, dur, row)
     save()
     mark(f"FINAL_DURABLE:{name}")

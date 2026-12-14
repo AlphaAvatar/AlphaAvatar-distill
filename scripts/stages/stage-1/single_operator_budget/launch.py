@@ -669,7 +669,7 @@ def stage_resume(run_id: str, src_scr: Path) -> str:
 
 
 def retain(kind: str, run_id: str, src_scr: Path, *, store: Path | None = None, record: Path | None = None,
-           getter=None, arm: str | None = None, lfs_sha=None) -> dict:
+           getter=None, arm: str | None = None, lfs_sha=None, out: Path | None = None) -> dict:
     """Each durable product of a finished session onto the dev box ($0 GPU), from its verified relay record, into the
     out-of-tree store (`relay.get`; ``getter`` for a test). Phase 1: EVERY arm's initialization and mapping, each
     exactly its init record's manifest (`common.products`: the checkpoint's two files, ``mapping.json``, and the
@@ -680,13 +680,16 @@ def retain(kind: str, run_id: str, src_scr: Path, *, store: Path | None = None, 
     a fetch that fails, a filesystem without room or a file whose bytes differ leaves it ``INCOMPLETE``, naming what
     is missing. Verified products are recorded either way, so a later retain fetches only the rest. An arm whose finals
     are placed on the relay (`common.final_placement`) lands nothing: each final is checked where it stays -- every
-    file of its record listed at its relay prefix and each weight object's LFS sha256 the record's (``lfs_sha``)."""
+    file of its record listed at its relay prefix and each weight object's LFS sha256 the record's (``lfs_sha``).
+    ``out`` is the evidence root the units' records sit under: the session's ``store/out`` by default, an arm's own
+    ``store/out/<arm>`` in a pair session (the caller passes the root it read the session's evidence from, so the
+    finals are looked up where the units' records are, never under a root rebuilt here)."""
     import shutil
     from stages.teacher_parent_initialization import relay as R
     getter = getter or R.get
     store = Path(store or C.local_store())
     record = Path(record or (REPO / (LOCAL_RECORD if kind == PHASE1_KIND else LOCAL_RECORD_PHASE2)))
-    out = Path(src_scr) / "store" / "out"
+    out = Path(out) if out is not None else Path(src_scr) / "store" / "out"
     doc = json.loads(record.read_text()) if record.is_file() else {
         "schema": "aadistill.stage1.single_operator_budget.local/v1", "store": str(store), "products": {}}
     want, missing = {}, {}                      #: key -> (the relay record, the manifest the disk must hold)

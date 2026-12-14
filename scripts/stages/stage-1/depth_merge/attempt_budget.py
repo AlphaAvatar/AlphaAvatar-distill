@@ -185,12 +185,18 @@ def bounds(rule: dict, modes_open: list[str]) -> dict:
     if unknown:
         raise ValueError(f"the rule measures no evaluation time for modes {unknown}")
     f = float(rule["bound_factor"])
-    pre = round(f * float(rule["setup_to_train_start_minutes_measured"]) + float(rule["init_fetch_minutes"]), 1)
+    #: an arm of a pair session (`arm_rule`) also waits at the start barrier and behind the other arms' relay steps
+    wait = float(rule.get("barrier_allowance_minutes") or 0.0)
+    serial = float(rule.get("relay_serialization_minutes") or 0.0)
+    pre = round(f * float(rule["setup_to_train_start_minutes_measured"]) + float(rule["init_fetch_minutes"]) + wait, 1)
     eval_bound = round(f * sum(float(ev[m]) for m in modes_open), 1)
     copies = 2 * float(rule["final_copy_minutes_measured"])
-    post = round(eval_bound + copies + float(rule["closeout_minutes"]), 1)
-    return {"pre_training_minutes": pre, "evaluation_minutes": eval_bound, "final_copies_minutes": round(copies, 2),
-            "post_training_minutes": post}
+    post = round(eval_bound + copies + float(rule["closeout_minutes"]) + serial, 1)
+    out = {"pre_training_minutes": pre, "evaluation_minutes": eval_bound, "final_copies_minutes": round(copies, 2),
+           "post_training_minutes": post}
+    if "barrier_allowance_minutes" in rule or "relay_serialization_minutes" in rule:
+        out.update(barrier_allowance_minutes=wait, relay_serialization_minutes=serial)
+    return out
 
 
 def training_need_minutes(rule: dict, from_step: int, total_steps: int) -> float:
@@ -295,6 +301,58 @@ def attempt_terms(rule: dict, *, driver_minutes: float, state: dict, session: di
                       f"the open evaluation ({modes_open}) needs {need_eval:.1f} min with the final's restore and "
                       f"its bounds, the attempt admits {float(driver_minutes):.1f}")
     return out
+
+
+def arm_rule(rule: dict) -> dict:
+    """The rule ONE arm of a pair session is priced with (the rule's ``pair`` terms): its pre-training bound adds the
+    start barrier's allowance (the longest wait a release can follow READY by, the pair driver's own timeout plus its
+    children's margin), its post-training bound the other arms' relay steps it may queue behind (their final copies and
+    one save-point rotation, serialized by the relay lock), and its step time the pair's slowdown (ASSUMED until the
+    first pair session measures it). A rule without ``pair`` terms is returned unchanged (a single-arm session)."""
+    p = rule.get("pair")
+    if not p:
+        return rule
+    out = json.loads(json.dumps({k: v for k, v in rule.items() if k != "pair"}))
+    out["barrier_allowance_minutes"] = float(p["barrier_allowance_minutes"])
+    out["relay_serialization_minutes"] = float(p["relay_serialization_minutes"])
+    tr = out["training"]
+    tr["step_seconds_expected"] = round(float(tr["step_seconds_expected"]) * (1 + float(p["step_slowdown_assumed"])), 4)
+    out["priced_as"] = f"one arm of a pair session ({p['arms']} arms, one GPU each)"
+    return out
+
+
+def pair_attempt_terms(rule: dict, *, driver_minutes: float, states: dict, session: dict) -> dict:
+    """A pair attempt's terms: every arm priced with `arm_rule` over the SAME driver minutes (the arms run in
+    parallel), each from its own resume state; feasible only when every arm's remaining work fits. An arm with nothing
+    left to do is refused here -- a pair session bills every GPU, so the arm that is left resumes alone (``--arm``)."""
+    ar = arm_rule(rule)
+    arms, done = {}, []
+    for arm, st in sorted(states.items()):
+        try:
+            arms[arm] = attempt_terms(ar, driver_minutes=driver_minutes, state=st, session=session)
+        except NoFeasibleAttempt as exc:
+            if "nothing to fund" in str(exc):
+                done.append(arm)
+                continue
+            raise
+    if done:
+        raise NoFeasibleAttempt(f"{done} complete on their files: the arm still open resumes alone (--arm), not as a "
+                                "pair")
+    bad = {a: t["why"] for a, t in arms.items() if not t["feasible"]}
+    return {"schema": SCHEMA, "pair": True, "driver_minutes": float(driver_minutes), "arms": arms,
+            "feasible": not bad, "why": None if not bad else "; ".join(f"{a}: {w}" for a, w in bad.items()),
+            "unit_deadline_hours": {a: t["unit_deadline_hours"] for a, t in arms.items()},
+            "training_rule": {a: t["training_rule"] for a, t in arms.items()},
+            "arm_rule": ar, "session": session,
+            "rule": "every arm over the same driver minutes with the pair's barrier allowance, relay serialization and "
+                    "step slowdown (`arm_rule`); feasible when all arms are"}
+
+
+def training_rule_of(terms: dict, arm: str) -> dict:
+    """The training rule an artifact's attempt terms give ``arm`` (a pair's are per arm)."""
+    if terms.get("pair"):
+        return terms["training_rule"][arm]
+    return terms["training_rule"]
 
 
 def start_check(training_rule: dict, *, from_step: int, total_steps: int, deadline_seconds: float) -> dict:

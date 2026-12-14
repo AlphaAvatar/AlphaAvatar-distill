@@ -1,17 +1,28 @@
-"""Several training units on one pod at once (maintainer brief 2026-12-14): a synchronized start and one relay lock.
+"""Several training units on one pod at once (maintainer brief 2026-12-14; review 2026-12-15, P1-B1 / P1-B2): a
+synchronized start, one relay lock and one byte ledger of what the units add to the relay.
 
-Generic: nothing here names an experiment, an arm or a GPU. Both pieces live on the pod's own filesystem, so they
-need no network and hold only while the pod does.
+Generic: nothing here names an experiment, an arm, a model or a GPU. Everything lives on the pod's own filesystem, so
+it needs no network and holds only while the pod does.
 
-* **Barrier** (`Barrier`): a unit ``arrive``\\s when it is READY to take its first optimizer step (its init, plan, data,
-  teacher, GPU and engine check done) and waits; the coordinating parent (`coordinate`) RELEASES every unit at once when
-  all have arrived, or ABORTS every one when a unit ended before arriving or when the last one has not arrived within
-  ``timeout_s`` of the first -- so no unit trains while another one is still being set up, and none waits without
-  bound. Every arrival, the release or the abort and its reason are written as files and returned as records.
+* **Barrier** (`Barrier`): a unit ``arrive``\\s when it is READY to start its trainer, with the checks it passed
+  (identity, engine check, init staged, data and teacher admitted, GPU binding, attempt, the training and budget
+  window that is still feasible AFTER the longest wait the barrier allows, storage); the coordinating parent
+  (`coordinate`) RELEASES every training unit at once only when, in one evaluation: every party has arrived (or
+  declared it has nothing to train, `skip`) in THIS attempt, every READY passed its checks, every READY process is
+  still alive, and the READY times lie within ``timeout_s`` of each other (equal to the bound is inside). It ABORTS all
+  of them when a unit ends or fails its checks before the release, when the last has not arrived ``timeout_s`` after
+  the first (or none arrives within ``first_ready_timeout_s``). A READY of another attempt is ignored and recorded;
+  a unit takes only a release that names its own READY; a unit whose coordinator stops beating is never released.
+  The coordinator's heartbeat, every arrival, the release or the abort and its reason are files and records.
 * **Relay lock** (`relay_lock`): one exclusive ``flock`` on a pod-wide file (``AADISTILL_RELAY_LOCK``) around each
   relay mutation sequence (a save point's upload, verifying download, handoff and the previous one's removal; a
-  final's put): units sharing one relay never rotate at the same time, so at most one transient save point exists, and
-  never two history rewrites interleave. Without the variable it does nothing (every single-unit session as before).
+  final's put): never two units' sequences interleave. Without the variable it does nothing.
+* **Relay ledger** (`RelayLedger`, ``AADISTILL_RELAY_LEDGER``): what the units of this session may ADD to the relay
+  (``capacity_bytes``, the room the launch verified), counted in BYTES from every unit's own durable records -- held
+  save points, save points whose removal is not confirmed, uploads in flight or failed (their planned bytes, until a
+  removal confirms them absent), finals -- against the holding when the session started. A new upload is admitted
+  only under the relay lock and only when it fits (`admit`); space is never allocated twice before a removal is
+  confirmed. Because it is derived from the records the poll secures, a takeover recomputes it exactly.
 """
 from __future__ import annotations
 
@@ -23,7 +34,9 @@ import time
 from pathlib import Path
 
 LOCK_ENV = "AADISTILL_RELAY_LOCK"
-SCHEMA = "aadistill.parallel_units.barrier/v1"
+LEDGER_ENV = "AADISTILL_RELAY_LEDGER"
+SCHEMA = "aadistill.parallel_units.barrier/v2"
+LEDGER_SCHEMA = "aadistill.parallel_units.relay_ledger/v1"
 
 
 def _utc(t: float | None = None) -> str:
@@ -31,18 +44,35 @@ def _utc(t: float | None = None) -> str:
 
 
 def _write(p: Path, doc: dict) -> None:
-    tmp = p.with_name("." + p.name + ".partial")
-    tmp.write_text(json.dumps(doc, indent=1) + "\n")
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_name("." + p.name + f".{os.getpid()}.partial")
+    tmp.write_text(json.dumps(doc, indent=1, default=str) + "\n")
     tmp.replace(p)
 
 
-class Barrier:
-    """One pod-local start barrier in directory ``root`` for ``parties`` (names); ``clock`` / ``sleep`` injectable."""
+def _read(p: Path) -> dict | None:
+    try:
+        return json.loads(Path(p).read_text())
+    except (OSError, ValueError):
+        return None
 
-    def __init__(self, root: Path, parties, *, clock=time.time, sleep=time.sleep):
-        self.root, self.parties = Path(root), tuple(parties)
+
+def checks_ok(checks: dict) -> tuple[bool, list[str]]:
+    """``{name: {"ok": bool, ...}}`` -> (all passed, the names that did not)."""
+    bad = sorted(k for k, v in (checks or {}).items() if not (isinstance(v, dict) and v.get("ok") is True))
+    return (bool(checks) and not bad), bad
+
+
+class Barrier:
+    """One pod-local start barrier in directory ``root`` for ``parties`` (names) of ``attempt``; ``clock`` / ``sleep``
+    injectable."""
+
+    def __init__(self, root: Path, parties, *, attempt: str, clock=time.time, sleep=time.sleep):
+        self.root, self.parties, self.attempt = Path(root), tuple(parties), str(attempt)
         if len(set(self.parties)) != len(self.parties) or not self.parties:
             raise ValueError(f"the parties {self.parties} are not distinct names")
+        if not self.attempt:
+            raise ValueError("a barrier belongs to one attempt")
         self.clock, self.sleep = clock, sleep
         self.root.mkdir(parents=True, exist_ok=True)
 
@@ -57,70 +87,119 @@ class Barrier:
     def abort_path(self) -> Path:
         return self.root / "abort.json"
 
-    def ready(self) -> dict:
-        out = {}
-        for p in self.parties:
-            f = self.ready_path(p)
-            if f.is_file():
-                out[p] = json.loads(f.read_text())
-        return out
+    @property
+    def heartbeat_path(self) -> Path:
+        return self.root / "coordinator.json"
 
-    def arrive(self, party: str, *, timeout_s: float, poll_s: float = 2.0, detail: dict | None = None) -> dict:
-        """The unit ``party`` is READY: record it, then wait for the release or the abort (or ``timeout_s``, in case
-        the coordinator is gone). Returns the unit's record: ``released`` True only on a release."""
+    def _decision(self) -> tuple[str, dict] | None:
+        for kind, p in (("abort", self.abort_path), ("release", self.release_path)):
+            d = _read(p)
+            if d is not None and d.get("attempt") == self.attempt:
+                return kind, d
+        return None
+
+    def arrive(self, party: str, *, timeout_s: float, checks: dict, poll_s: float = 2.0, pid: int | None = None,
+               heartbeat_stale_s: float = 180.0, detail: dict | None = None) -> dict:
+        """The unit ``party`` is READY with ``checks``: record it, then wait for the release or the abort. Never
+        released when its own checks failed, when the coordinator's heartbeat is older than ``heartbeat_stale_s``, or
+        after ``timeout_s``. Returns the unit's record: ``released`` True only on a release naming THIS READY."""
         if party not in self.parties:
             raise ValueError(f"{party!r} is not one of the parties {self.parties}")
+        ok, bad = checks_ok(checks)
         t0 = self.clock()
-        _write(self.ready_path(party), {"schema": SCHEMA, "party": party, "ready_utc": _utc(t0), "ready_epoch": t0,
+        _write(self.ready_path(party), {"schema": SCHEMA, "attempt": self.attempt, "party": party, "trains": True,
+                                         "pid": pid if pid is not None else os.getpid(), "ready_utc": _utc(t0),
+                                         "ready_epoch": t0, "checks": checks, "ok": ok, "failed": bad,
                                          **({"detail": detail} if detail else {})})
+        base = {"party": party, "attempt": self.attempt, "ready_utc": _utc(t0), "ready_epoch": t0, "checks_ok": ok}
         while True:
-            if self.abort_path.is_file():
-                a = json.loads(self.abort_path.read_text())
-                return {"party": party, "ready_utc": _utc(t0), "released": False, "why": a.get("why"),
-                        "abort_utc": a.get("utc"), "waited_seconds": round(self.clock() - t0, 1)}
-            if self.release_path.is_file():
-                r = json.loads(self.release_path.read_text())
-                now = self.clock()
-                return {"party": party, "ready_utc": _utc(t0), "released": True, "release_utc": r.get("utc"),
+            dec = self._decision()
+            now = self.clock()
+            if dec and dec[0] == "abort":
+                return {**base, "released": False, "why": dec[1].get("why"), "abort_utc": dec[1].get("utc"),
+                        "waited_seconds": round(now - t0, 1)}
+            if dec and dec[0] == "release":
+                r = dec[1]
+                mine = (r.get("ready_epoch") or {}).get(party)
+                if not ok or mine != t0:
+                    return {**base, "released": False, "waited_seconds": round(now - t0, 1),
+                            "why": "a release that does not name this READY" if ok else f"own checks failed: {bad}"}
+                return {**base, "released": True, "release_utc": r.get("utc"), "release_epoch": r.get("epoch"),
                         "released_seen_utc": _utc(now), "waited_seconds": round(now - t0, 1),
-                        "ready": r.get("ready")}
-            if self.clock() - t0 > timeout_s:
-                return {"party": party, "ready_utc": _utc(t0), "released": False,
-                        "why": f"no release or abort within {timeout_s:.0f} s of READY (the coordinator is gone)",
-                        "waited_seconds": round(self.clock() - t0, 1)}
+                        "ready": r.get("ready"), "spread_seconds": r.get("spread_seconds")}
+            hb = _read(self.heartbeat_path)
+            if hb is not None and hb.get("attempt") == self.attempt and now - float(hb.get("epoch", 0)) > heartbeat_stale_s:
+                return {**base, "released": False, "waited_seconds": round(now - t0, 1),
+                        "why": f"the coordinator's heartbeat is {now - float(hb['epoch']):.0f} s old (it is gone)"}
+            if now - t0 > timeout_s:
+                return {**base, "released": False, "waited_seconds": round(now - t0, 1),
+                        "why": f"no release or abort within {timeout_s:.0f} s of READY (the coordinator is gone)"}
             self.sleep(poll_s)
 
-    def coordinate(self, alive, *, timeout_s: float, poll_s: float = 2.0, give_up_s: float | None = None) -> dict:
-        """The parent: release every party once all are READY; abort them all when one ends before READY
-        (``alive(party) -> bool``), when the last has not arrived ``timeout_s`` after the first, or when none has
-        arrived within ``give_up_s`` (default: no bound before the first arrival beyond the caller's own)."""
+    def skip(self, party: str, *, why: str, pid: int | None = None) -> dict:
+        """The unit ``party`` has nothing to train in this attempt (its final exists): the release does not wait for
+        it, and it never starts a trainer."""
+        doc = {"schema": SCHEMA, "attempt": self.attempt, "party": party, "trains": False, "why": why,
+               "pid": pid if pid is not None else os.getpid(), "ready_utc": _utc(self.clock()),
+               "ready_epoch": self.clock(), "ok": True}
+        _write(self.ready_path(party), doc)
+        return doc
+
+    def arrivals(self) -> tuple[dict, list[dict]]:
+        """(this attempt's READY records by party, the files of another attempt -- ignored)."""
+        out, stale = {}, []
+        for p in self.parties:
+            d = _read(self.ready_path(p))
+            if d is None:
+                continue
+            if d.get("attempt") != self.attempt or d.get("party") != p:
+                stale.append({"party": p, "attempt": d.get("attempt"), "ready_utc": d.get("ready_utc")})
+                continue
+            out[p] = d
+        return out, stale
+
+    def coordinate(self, alive, *, timeout_s: float, first_ready_timeout_s: float, poll_s: float = 2.0) -> dict:
+        """The parent: the release or the abort of every party (module docstring), decided on ONE reading of every
+        party's READY and liveness (``alive(party) -> bool``); returns the decision record (also its file)."""
         t0 = self.clock()
-        first = None
+        stale_seen: list[dict] = []
         while True:
-            rd = self.ready()
-            if rd and first is None:
-                first = min(float(x["ready_epoch"]) for x in rd.values())
-            if len(rd) == len(self.parties):
-                now = self.clock()
-                doc = {"schema": SCHEMA, "utc": _utc(now), "epoch": now, "released": True,
-                       "ready": {p: rd[p]["ready_utc"] for p in self.parties},
-                       "spread_seconds": round(max(float(x["ready_epoch"]) for x in rd.values()) - first, 1)}
-                _write(self.release_path, doc)
-                return doc
-            dead = [p for p in self.parties if p not in rd and not alive(p)]
+            now = self.clock()
+            _write(self.heartbeat_path, {"attempt": self.attempt, "epoch": now, "utc": _utc(now), "pid": os.getpid()})
+            rd, stale = self.arrivals()
+            for s in stale:
+                if s not in stale_seen:
+                    stale_seen.append(s)
+            trainers = {p: x for p, x in rd.items() if x.get("trains", True)}
             why = None
-            if dead:
-                why = f"{', '.join(dead)} ended before READY"
-            elif first is not None and self.clock() - first > timeout_s:
+            failed = {p: x.get("failed") for p, x in trainers.items() if not x.get("ok")}
+            dead = [p for p in self.parties if not alive(p) and not (p in rd and not rd[p].get("trains", True))]
+            epochs = {p: float(x["ready_epoch"]) for p, x in trainers.items()}
+            spread = (max(epochs.values()) - min(epochs.values())) if epochs else 0.0
+            first = min((float(x["ready_epoch"]) for x in rd.values()), default=None)
+            if failed:
+                why = f"READY with failed checks: {failed}"
+            elif dead:
+                why = f"{', '.join(dead)} ended before the release"
+            elif spread > timeout_s:
+                why = f"the READY times lie {spread:.1f} s apart, beyond {timeout_s:.0f} s"
+            elif len(rd) < len(self.parties) and first is not None and now - first > timeout_s:
                 why = (f"{', '.join(p for p in self.parties if p not in rd)} not READY within {timeout_s:.0f} s of "
                        f"the first arrival")
-            elif give_up_s is not None and first is None and self.clock() - t0 > give_up_s:
-                why = f"no party READY within {give_up_s:.0f} s"
+            elif first is None and now - t0 > first_ready_timeout_s:
+                why = f"no party READY within {first_ready_timeout_s:.0f} s"
+            base = {"schema": SCHEMA, "attempt": self.attempt, "utc": _utc(now), "epoch": now,
+                    "ready": {p: x.get("ready_utc") for p, x in rd.items()},
+                    "ready_epoch": {p: x.get("ready_epoch") for p, x in rd.items()},
+                    "skipped": {p: x.get("why") for p, x in rd.items() if not x.get("trains", True)},
+                    "spread_seconds": round(spread, 3), "timeout_s": timeout_s, "stale_ignored": stale_seen}
             if why:
-                now = self.clock()
-                doc = {"schema": SCHEMA, "utc": _utc(now), "epoch": now, "released": False, "why": why,
-                       "ready": {p: x["ready_utc"] for p, x in rd.items()}}
+                doc = {**base, "released": False, "why": why}
                 _write(self.abort_path, doc)
+                return doc
+            if len(rd) == len(self.parties):
+                doc = {**base, "released": True, "trainers": sorted(trainers)}
+                _write(self.release_path, doc)
                 return doc
             self.sleep(poll_s)
 
@@ -144,3 +223,199 @@ def relay_lock(path: str | os.PathLike | None = None, *, timing: dict | None = N
             fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
             if timing is not None:
                 timing.update(waited_seconds=round(t1 - t0, 1), held_seconds=round(time.time() - t1, 1))
+
+
+# ---- the relay ledger ------------------------------------------------------------------------------------------------
+
+def record_bytes(r: dict) -> int:
+    """A relay record's bytes: its files' sizes as put, else the bytes planned before the upload began."""
+    b = r.get("bytes")
+    if isinstance(b, dict) and b:
+        return int(sum(int(v) for v in b.values()))
+    return int(r.get("planned_bytes") or 0)
+
+
+def object_state(r: dict) -> str:
+    """``removed`` (the relay confirmed it absent) | ``held`` (verified; a removal not confirmed keeps it held) |
+    ``refused`` (refused before any byte moved) | ``uncertain`` (an upload in flight when its process ended, or one that
+    failed after bytes may have moved: counted at its planned bytes until a removal confirms it absent)."""
+    if (r.get("removed") or {}).get("verified_absent") is True:
+        return "removed"
+    if r.get("verified") is True:
+        return "held"
+    if r.get("refused") and not r.get("uploaded"):
+        return "refused"
+    return "uncertain"
+
+
+def occupancy(roots) -> dict:
+    """Every relay object the units under ``roots`` hold, from their own records (``*/savepoints.json``,
+    ``*/final.json``): one entry per object prefix (a re-upload of a tag goes to the same objects), counted by
+    `object_state`."""
+    seen: dict[tuple, dict] = {}
+    for root in roots:
+        root = Path(root)
+        if not root.is_dir():
+            continue
+        for sp in sorted(root.rglob("savepoints.json")):
+            recs = _read(sp) or []
+            for r in recs if isinstance(recs, list) else []:
+                key = (str(sp.parent), "savepoint", str(r.get("tag")))
+                st = object_state(r)
+                prev = seen.get(key)
+                if prev is not None and prev["state"] == "removed":
+                    continue
+                if st == "removed":
+                    seen[key] = {"unit": sp.parent.name, "what": f"save point {r.get('tag')}", "state": st, "bytes": 0}
+                    continue
+                n = 0 if st == "refused" else record_bytes(r)
+                if prev is None or n > prev["bytes"]:
+                    seen[key] = {"unit": sp.parent.name, "what": f"save point {r.get('tag')}", "state": st, "bytes": n}
+        for f in sorted(root.rglob("final.json")):
+            r = _read(f) or {}
+            st = object_state(r)
+            n = 0 if st in ("refused", "removed") else record_bytes(r)
+            seen[(str(f.parent), "final", str(r.get("prefix")))] = {"unit": f.parent.name, "what": "final",
+                                                                     "state": st, "bytes": n}
+    items = sorted(seen.values(), key=lambda x: (x["unit"], x["what"]))
+    return {"bytes": sum(x["bytes"] for x in items), "items": [x for x in items if x["bytes"] > 0]}
+
+
+class RelayLedger:
+    """The session's relay allowance (module docstring): ``path`` holds ``capacity_bytes``, the evidence ``roots`` of
+    every unit and the holding at the start (``baseline_bytes``); ``log`` beside it every admission decision."""
+
+    def __init__(self, path: str | os.PathLike):
+        self.path = Path(path)
+        doc = _read(self.path)
+        if not doc or doc.get("schema") != LEDGER_SCHEMA:
+            raise ValueError(f"{self.path} is not a relay ledger")
+        self.doc = doc
+
+    @classmethod
+    def create(cls, path, *, capacity_bytes: int, roots, basis: str = "", register: bool = False) -> "RelayLedger":
+        """The ledger of a session starting now. Each root's baseline -- what its records already hold, objects the
+        relay's measured headroom already excludes -- is registered by its unit after its takeover (`register`), or
+        here with ``register``; nothing is admitted before every root has one."""
+        roots = [str(Path(r)) for r in roots]
+        _write(Path(path), {"schema": LEDGER_SCHEMA, "created_utc": _utc(), "capacity_bytes": int(capacity_bytes),
+                            "roots": roots, "baselines": {}, "basis": basis})
+        led = cls(path)
+        if register:
+            for r in roots:
+                led.register(r)
+        return led
+
+    def _reload(self) -> None:
+        self.doc = _read(self.path) or self.doc
+
+    def register(self, root) -> dict:
+        """``root``'s baseline, from its records now (its unit's takeover done); call under the relay lock."""
+        root = str(Path(root))
+        if root not in self.doc["roots"]:
+            raise ValueError(f"{root} is not one of the ledger's roots")
+        self._reload()
+        occ = occupancy([root])
+        self.doc["baselines"][root] = {"bytes": occ["bytes"], "items": occ["items"], "utc": _utc()}
+        _write(self.path, self.doc)
+        return self.doc["baselines"][root]
+
+    @property
+    def log_path(self) -> Path:
+        return self.path.with_name(self.path.stem + ".log.jsonl")
+
+    def usage(self) -> dict:
+        self._reload()
+        held, added, items, missing = 0, 0, [], []
+        for r in self.doc["roots"]:
+            occ = occupancy([r])
+            held += occ["bytes"]
+            items += occ["items"]
+            b = self.doc["baselines"].get(r)
+            if b is None:
+                missing.append(r)
+                added += occ["bytes"]
+            else:
+                added += occ["bytes"] - int(b["bytes"])
+        return {"held_bytes": held, "added_bytes": added, "capacity_bytes": int(self.doc["capacity_bytes"]),
+                "items": items, "unregistered": missing}
+
+    def admit(self, nbytes: int, *, who: str, what: str) -> dict:
+        """Whether ``nbytes`` more fit the allowance now (call under the relay lock); logged either way. Refused while
+        a root has no baseline (its unit has not taken over yet)."""
+        u = self.usage()
+        fits = not u["unregistered"] and u["added_bytes"] + int(nbytes) <= u["capacity_bytes"]
+        doc = {"utc": _utc(), "who": who, "what": what, "bytes": int(nbytes), "added_bytes": u["added_bytes"],
+               "after_bytes": u["added_bytes"] + int(nbytes), "capacity_bytes": u["capacity_bytes"], "fits": fits,
+               "unregistered": u["unregistered"],
+               "held": [f"{x['unit']}: {x['what']} ({x['state']}, {x['bytes']})" for x in u["items"]]}
+        with self.log_path.open("a") as fh:
+            fh.write(json.dumps(doc, default=str) + "\n")
+        return doc
+
+
+def ledger_from_env() -> RelayLedger | None:
+    p = os.environ.get(LEDGER_ENV)
+    return RelayLedger(p) if p else None
+
+
+# ---- a unit's side of the start ---------------------------------------------------------------------------------------
+
+def gpu_binding(expected: str | None, *, python: str | None = None, run=None) -> dict:
+    """The GPU this process is bound to: ``CUDA_VISIBLE_DEVICES`` is exactly ``expected`` and a child process (so this
+    one never holds a CUDA context the trainer would lose memory to) sees exactly one device."""
+    import subprocess
+    import sys
+    vis = os.environ.get("CUDA_VISIBLE_DEVICES")
+    out = {"expected": expected, "cuda_visible_devices": vis}
+    if expected is None:
+        return {**out, "ok": False, "why": "no GPU assigned"}
+    code = "import json,torch;n=torch.cuda.device_count();print(json.dumps({'count':n,'name':torch.cuda.get_device_name(0) if n else None}))"
+    try:
+        r = (run or subprocess.run)([python or sys.executable, "-c", code], capture_output=True, text=True, timeout=300)
+        seen = json.loads(r.stdout.strip().splitlines()[-1])
+    except Exception as exc:  # noqa: BLE001
+        return {**out, "ok": False, "why": f"{type(exc).__name__}: {str(exc)[:200]}"}
+    return {**out, **seen, "ok": vis == str(expected) and seen.get("count") == 1}
+
+
+class StartBarrier:
+    """A unit's side of `Barrier` (one party, one attempt): `ready` arrives with the unit's checks merged with the
+    driver's (``facts() -> {name: {"ok": ...}}``), the GPU binding and the relay ledger; `skip` declares the unit has
+    nothing to train. ``allowance_s`` is the longest wait a release can follow READY by (the unit checks its training
+    window after it)."""
+
+    def __init__(self, barrier: Barrier, party: str, *, timeout_s: float, facts=None, gpu: str | None = None,
+                 gpu_check=gpu_binding, poll_s: float = 2.0, root: str | os.PathLike | None = None):
+        self.b, self.party, self.allowance_s = barrier, party, float(timeout_s)
+        self.facts, self.gpu, self.gpu_check, self.poll_s = facts, gpu, gpu_check, poll_s
+        self.root = None if root is None else str(Path(root))
+
+    def driver_checks(self) -> dict:
+        out = dict(self.facts() if self.facts else {})
+        out["attempt"] = {"ok": bool(self.b.attempt), "attempt": self.b.attempt}
+        out["gpu"] = self.gpu_check(self.gpu)
+        try:
+            led = ledger_from_env()
+        except ValueError as exc:
+            out["relay_ledger"] = {"ok": False, "why": str(exc)}
+        else:
+            if led is None:
+                out["relay_ledger"] = {"ok": False, "why": f"no relay ledger (${LEDGER_ENV})"}
+            else:
+                #: this unit's own baseline registered and the allowance not exceeded; another unit registers its own
+                #: after its takeover (nothing is admitted before every unit has)
+                u = led.usage()
+                mine = self.root is None or self.root not in u["unregistered"]
+                out["relay_ledger"] = {"ok": mine and u["added_bytes"] <= u["capacity_bytes"],
+                                       **{k: u[k] for k in ("held_bytes", "added_bytes", "capacity_bytes",
+                                                            "unregistered")}}
+        return out
+
+    def ready(self, unit: str, checks: dict) -> dict:
+        allc = {**self.driver_checks(), **checks}
+        return {"unit": unit, "checks": allc, **self.b.arrive(self.party, timeout_s=self.allowance_s, checks=allc,
+                                                              poll_s=self.poll_s, detail={"unit": unit})}
+
+    def skip(self, unit: str, why: str) -> dict:
+        return {"unit": unit, **self.b.skip(self.party, why=f"{unit}: {why}")}

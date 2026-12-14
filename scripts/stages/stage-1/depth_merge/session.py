@@ -389,15 +389,20 @@ def resume_state_for(v: Variant, kind: str, arm: str, resume: str | None, *, log
 
 
 def write_resume_record(v: Variant, kind: str, arm: str, archive: str, run_id: str, src_scr: Path, *,
-                        logs: Path | None = None, plan: dict | None = None) -> Path:
-    """Beside a staged resume archive: what its evidence (``<src_scr>/store/out``, the archive's content) holds
-    (`attempt_budget.resume_state`), for ``issue`` to price the attempt that takes it over."""
+                        logs: Path | None = None, plan: dict | None = None, root: Path | None = None) -> Path:
+    """Beside a staged resume archive: what its evidence (``root``: the archive's content, ``<src_scr>/store/out`` by
+    default, an arm's ``store/out/<arm>`` for a pair session's) holds (`attempt_budget.resume_state`) and, for a pair
+    kind, whether the pair released this arm (`pair_release_of`), for ``issue`` to price the attempt that takes it
+    over."""
     plan = plan or json.loads((REPO / kind_plan(v, kind, arm)).read_text())
-    state = AB.resume_state(Path(src_scr) / "store" / "out", plan)
+    root = Path(root) if root is not None else Path(src_scr) / "store" / "out"
+    state = AB.resume_state(root, plan)
+    if kind in v.pair_kinds:
+        state["pair_release"] = pair_release_of(root)
     p = AB.resume_record_path(Path(logs) if logs is not None else REPO / v.logs, archive)
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(AB.resume_record(state, archive=archive, run_id=run_id, source=str(src_scr)), indent=1,
-                            allow_nan=False) + "\n")
+    p.write_text(json.dumps({**AB.resume_record(state, archive=archive, run_id=run_id, source=str(src_scr)),
+                             "arm": arm, "evidence_root": str(root)}, indent=1, allow_nan=False) + "\n")
     return p
 
 
@@ -408,6 +413,14 @@ def attempt(v: Variant, authorization: type, kind: str, arm: str | None, *, hard
     rule = attempt_rule(v, kind, arm, g)
     if rule is None:
         return None
+    if kind in v.pair_kinds and arm is not None:
+        #: an arm of a pair kind alone only resumes an arm the pair released and that is not done
+        bad = single_arm_problems(v, kind, arm, resume, logs=logs)
+        if bad:
+            raise AB.NoFeasibleAttempt("; ".join(bad))
+    if pair_arms(v, kind, arm):
+        return pair_attempt(v, authorization, kind, rule, hard_cap_usd=hard_cap_usd, resume=resume, g=g, env=env,
+                            pos=pos, logs=logs)
     a = v.arm_of(kind, arm)
     avail = available(v, kind, a, g, env, pos)
     if float(hard_cap_usd) > avail["cap_usd"] + 1e-9:
@@ -435,6 +448,97 @@ def attempt(v: Variant, authorization: type, kind: str, arm: str | None, *, hard
             "position": {k: pos.get(k) for k in ("fetched_utc", "project_cap_usd", "project_remaining_usd",
                                                  "balance_usd")},
             "rule_sha256": AB.digest(rule)}
+
+
+def pair_attempt(v: Variant, authorization: type, kind: str, rule: dict, *, hard_cap_usd: float, resume: str | None,
+                 g: dict, env: dict, pos: dict, logs: Path | None = None) -> dict:
+    """A pair session's attempt terms (`attempt_budget.pair_attempt_terms`): its cap from what is left NOW (the
+    kind's one envelope counts every attempt, pair or single-arm), the driver minutes it admits on a launch of every
+    arm, and each arm's remaining work from its own resume record (a pair resume names one archive per arm, both from
+    the same earlier session)."""
+    pa = pair_arms(v, kind, None)
+    avail = available(v, kind, None, g, env, pos)
+    if float(hard_cap_usd) > avail["cap_usd"] + 1e-9:
+        raise AB.NoFeasibleAttempt(f"${hard_cap_usd} exceeds the ${avail['cap_usd']} one attempt may be issued at now "
+                                   f"({avail['binding']}: {avail['parts']})")
+    price = float(rule["price_usd_per_hour"])
+    at = launcher_pricing(v, authorization, kind, None, price)
+    search = AB.max_driver_minutes(float(hard_cap_usd), price, lambda m: at(m)["all_in"]["all_in_usd"])
+    specs = parse_resume(resume)
+    if specs and set(specs) != set(pa):
+        raise SE.AuthorizationError(f"a pair resume names one archive per arm {list(pa)}, not {sorted(map(str, specs))}")
+    states, recs, sources = {}, {}, set()
+    for x in pa:
+        plan_x = json.loads((REPO / kind_plan(v, kind, x)).read_text())
+        states[x], recs[x] = resume_state_for(v, kind, x, specs.get(x), logs=logs, plan=plan_x)
+        if recs[x]:
+            sources.add(json.loads((REPO / recs[x]["path"]).read_text()).get("source_evidence"))
+    if len(sources) > 1:
+        raise SE.AuthorizationError(f"a pair resume takes both arms from ONE earlier session, not {sorted(sources)}")
+    p = at(search["driver_minutes"])
+    plan0 = json.loads((REPO / kind_plan(v, kind, pa[0])).read_text())
+    window = AB.session_window(hard_terminate_minutes=p["plan"].hard_terminate_minutes,
+                               before_driver_minutes=p["before_driver_minutes"], plan=plan0)
+    t = AB.pair_attempt_terms(rule, driver_minutes=search["driver_minutes"], states=states, session=window)
+    if not t["feasible"]:
+        raise AB.NoFeasibleAttempt(t["why"])
+    plan = p["plan"]
+    return {**t, "cap_usd": float(hard_cap_usd), "available": avail, "price_per_hour": price, "search": search,
+            "launcher": {"setup_minutes": p["launch"].setup_minutes,
+                         "contingency_fraction": p["launch"].contingency_fraction, "disk_gb": p["launch"].disk_gb,
+                         "expected_minutes": plan.expected_minutes, "soft_stop_minutes": plan.soft_stop_minutes,
+                         "hard_terminate_minutes": plan.hard_terminate_minutes, "all_in": p["all_in"]},
+            "resume": {"archives": {x: specs.get(x) for x in pa}, "records": recs,
+                       "fresh": all(states[x]["fresh"] for x in pa)},
+            "envelope": {k: env[k] for k in ("ceiling_usd", "spent_usd", "remaining_usd")},
+            "position": {k: pos.get(k) for k in ("fetched_utc", "project_cap_usd", "project_remaining_usd",
+                                                 "balance_usd")},
+            "rule_sha256": AB.digest(rule)}
+
+
+def single_arm_problems(v: Variant, kind: str, arm: str, resume: str | None, *, logs: Path | None = None) -> list[str]:
+    """Why an arm of a pair kind may not run alone (empty when it may): never a first attempt (the pair starts its
+    arms together), only a resume whose record shows the pair released this arm earlier and is this arm's."""
+    if not resume or None not in parse_resume(resume):
+        return [f"{kind} trains its arms together: --arm {arm} only resumes an arm the pair released (one archive of "
+                "that arm's evidence, --resume-from)"]
+    try:
+        p = AB.resume_record_path(Path(logs) if logs is not None else REPO / v.logs, resume)
+    except ValueError as exc:
+        return [str(exc)]
+    if not p.is_file():
+        return [f"no resume record at {_rel(p)}"]
+    rec = json.loads(p.read_text())
+    bad = []
+    if rec.get("arm") not in (None, arm):
+        bad.append(f"the archive is {rec.get('arm')}'s evidence, not {arm}'s")
+    rel = (rec.get("state") or {}).get("pair_release") or {}
+    if rel.get("released") is not True:
+        bad.append(f"the archive's evidence shows no release of {arm} by the pair ({rel or 'none recorded'})")
+    return bad
+
+
+def pair_release_of(root: Path) -> dict | None:
+    """Whether the evidence under ``root`` (one arm's) shows the pair released this arm: its own start record
+    (``units.json``: a unit released at the barrier), else the release an earlier archive carried
+    (``resume_manifest.json``, taken over)."""
+    u = Path(root) / "units.json"
+    if u.is_file():
+        doc = json.loads(u.read_text())
+        for name, row in (doc.get("units") or {}).items():
+            r = row.get("release") or {}
+            if r.get("released") is True:
+                return {"released": True, "unit": name, "attempt": doc.get("attempt"), "release_utc": r.get("release_utc"),
+                        "via": "units.json (this arm's release at the pair's barrier)"}
+    m = Path(root) / RESUME_MANIFEST
+    if m.is_file():
+        rel = (json.loads(m.read_text()).get("pair_release") or {})
+        if rel.get("released") is True:
+            return {**rel, "via": f"{RESUME_MANIFEST} (carried from {rel.get('attempt')})"}
+    return None
+
+
+RESUME_MANIFEST = "resume_manifest.json"
 
 
 def attempt_of(auth) -> dict | None:
@@ -851,6 +955,7 @@ def command(v: Variant, launch, kind: str, arm: str | None, ctx, plan) -> str:
     ev, status = SE.evidence_dir(launch, ctx.args.run_id), launch.status()
     resume = (f"--resume {SE.POD_REPO}/{resume_dest(v)}/{Path(launch.relay_inputs[-1].path).name}"
               if launch.relay_inputs and launch.relay_inputs[-1].dest == resume_dest(v) else "")
+    sc = getattr(getattr(ctx, "auth", None), "stage_conditions", None) or {}
     py = (f"cd {SE.POD_REPO} && HF_HUB_OFFLINE=1 PYTHONPATH={SE.POD_REPO}/src:{SE.POD_REPO}/scripts:"
           f"{SE.POD_REPO}/scripts/stages/stage-1:{SE.POD_REPO}/scripts/stages/stage-0/calibration_volume "
           "/opt/train/bin/python")
@@ -876,13 +981,26 @@ def command(v: Variant, launch, kind: str, arm: str | None, ctx, plan) -> str:
         auth = f"{SE.POD_REPO}/{v.study().authorization_path(ctx.args.run_id)}"
         deadline = (ctx.evidence or {}).get("billed_window_deadline_utc")
         g = kind_grant(v, kind, dry_run=getattr(ctx.args, "dry_run", False), arm=None)
-        hours = ",".join(str(session_terms(v, kind, x, g)["unit_deadline_hours"]) for x in pa)
+        at = attempt_of(ctx.auth)
+        #: the artifact's attempt deadlines per arm (`attempt_budget.pair_attempt_terms`), never the grant's first ones
+        hours = ",".join(str(at["unit_deadline_hours"][x] if at is not None else
+                             session_terms(v, kind, x, g)["unit_deadline_hours"]) for x in pa)
+        rule = (session_terms(v, kind, None, g).get("attempt_rule") or {}).get("pair") or {}
+        need = (ctx.evidence or {}).get("relay_need") or {}
+        if "peak_bytes" not in need:
+            raise SE.AuthorizationError("the pair's relay allowance is unknown (no relay_need in the launch's evidence)")
+        rs = resume_on_pod(v, sc.get("resume_from"))
+        if rs and set(rs) != set(pa):
+            raise SE.AuthorizationError(f"a pair resume names every arm {list(pa)}, the artifact's names {sorted(rs)}")
         cmd = (f"{DRIVERS['pair']} --authorization {auth} --out {ev} --status {status} "
                f"--plans {','.join(kind_plan(v, kind, x) for x in pa)} --unit-deadline-hours {hours} "
                f"--gpus {','.join(str(i) for i in range(len(pa)))} --prefix-root {DC.relay_root(pa[0])} "
                + (f"--session-deadline-utc {deadline} " if deadline else "")
                + f"--vllm-python /opt/vllm/bin/python --attempt {shlex.quote(ctx.args.run_id)} "
-               f"--work /workspace/{v.session_kind}_parallel")
+               f"--work /workspace/{v.session_kind}_parallel --relay-capacity-bytes {int(need['peak_bytes'])} "
+               + (f"--barrier-timeout-minutes {rule['barrier_timeout_minutes']} "
+                  f"--first-ready-timeout-minutes {rule['first_ready_timeout_minutes']} " if rule else "")
+               + (f"--resume {','.join(f'{x}={rs[x]}' for x in pa)}" if rs else ""))
     else:
         arm = v.arm_of(kind, arm)
         auth = f"{SE.POD_REPO}/{v.study().authorization_path(ctx.args.run_id)}"
@@ -892,9 +1010,13 @@ def command(v: Variant, launch, kind: str, arm: str | None, ctx, plan) -> str:
         hours = (at["unit_deadline_hours"] if at is not None else
                  session_terms(v, kind, arm, kind_grant(v, kind, dry_run=getattr(ctx.args, "dry_run", False),
                                                         arm=arm))["unit_deadline_hours"])
+        #: an arm of a pair kind resumed alone keeps the pair's byte ledger rule (`parallel_units.RelayLedger`)
+        need = (ctx.evidence or {}).get("relay_need") or {}
+        cap = (f"--relay-capacity-bytes {int(need['peak_bytes'])} "
+               if kind in v.pair_kinds and "peak_bytes" in need else "")
         cmd = (f"{DRIVERS['train']} --authorization {auth} --out {ev} --status {status} --plan {kind_plan(v, kind, arm)} "
                f"--prefix-root {DC.relay_root(arm)} --unit-deadline-hours {hours} "
-               + (f"--session-deadline-utc {deadline} " if deadline else "")
+               + (f"--session-deadline-utc {deadline} " if deadline else "") + cap
                + f"--vllm-python /opt/vllm/bin/python --attempt {shlex.quote(ctx.args.run_id)} {resume}")
     return (f"mkdir -p {ev} && {py} {cmd.strip()}; "
             f"grep -qE 'MARKER:(ALL_DONE|RUN_FAILED)' {status} || "
@@ -909,15 +1031,40 @@ def relay_transfer(v: Variant) -> str:
     return f"transfer/{v.plan_id.replace('.', '_')}"
 
 
-def resume_input(v: Variant, spec: str | None):
+def parse_resume(spec: str | None) -> dict:
+    """``--resume-from``: one archive ``<path>@<sha256>`` (key None), or a pair's archives, one per arm,
+    ``<arm>=<path>@<sha256>,<arm>=<path>@<sha256>``."""
     if not spec:
-        return ()
+        return {}
+    if "=" not in spec.split("@", 1)[0]:
+        return {None: spec}
+    out = {}
+    for part in spec.split(","):
+        arm, _, one = part.partition("=")
+        if not arm or not one or arm in out:
+            raise SE.AuthorizationError(f"--resume-from {spec!r} is not <arm>=<path>@<sha256>,...")
+        out[arm] = one
+    return out
+
+
+def resume_input(v: Variant, spec: str | None):
     from aadistill.infrastructure.session import RelayInput
     from shared.deployment import MAIN_RELAY
-    path, _, sha = spec.partition("@")
-    if not path.startswith(relay_transfer(v) + "/") or len(sha) != 64:
-        raise SE.AuthorizationError(f"--resume-from {spec!r} is not <{relay_transfer(v)}/...>@<sha256>")
-    return (RelayInput(path=path, repo=MAIN_RELAY, dest=resume_dest(v), sha256=sha),)
+    out = []
+    for one in parse_resume(spec).values():
+        path, _, sha = one.partition("@")
+        if not path.startswith(relay_transfer(v) + "/") or len(sha) != 64:
+            raise SE.AuthorizationError(f"--resume-from {one!r} is not <{relay_transfer(v)}/...>@<sha256>")
+        out.append(RelayInput(path=path, repo=MAIN_RELAY, dest=resume_dest(v), sha256=sha))
+    if len({Path(x.path).name for x in out}) != len(out):
+        raise SE.AuthorizationError(f"--resume-from {spec!r}: two archives with one file name")
+    return tuple(out)
+
+
+def resume_on_pod(v: Variant, spec: str | None) -> dict:
+    """Each archive's path on the pod (where its relay input lands), keyed like `parse_resume`."""
+    return {k: f"{SE.POD_REPO}/{resume_dest(v)}/{Path(one.partition('@')[0]).name}"
+            for k, one in parse_resume(spec).items()}
 
 
 def driver_minutes(v: Variant, kind: str, arm: str | None) -> float:
@@ -1062,7 +1209,7 @@ def _train_completion(v: Variant, kind: str, arm: str, run_id: str, scr: Path, o
             bad_f = {u: f["problems"] for u, f in ses["finals"].items() if f["problems"]}
             bad_s = {k: x["problems"] for k, x in ses["sets"].items() if not x["complete"]}
             unfinished.update({k: x for k, x in (("finals", bad_f), ("sets", bad_s), ("modes", ses["modes"])) if x})
-        ret = SL.retain(kind, run_id, Path(scr), arm=arm,
+        ret = SL.retain(kind, run_id, Path(scr), arm=arm, out=out,
                         record=root / finals_record(v, kind, arm).relative_to(REPO), lfs_sha=lfs_sha)
         if ret["status"] != "COMPLETE":
             unfinished["final_retention"] = ret["missing"]
@@ -1073,19 +1220,52 @@ def _train_completion(v: Variant, kind: str, arm: str, run_id: str, scr: Path, o
     return part, unfinished
 
 
-def stage_resume(v: Variant, run_id: str, src_scr: Path) -> str:
-    """The resume archive to the relay's transfer area; prints ``<path>@<sha256>`` for ``--resume-from``."""
+def resume_manifest(v: Variant, kind: str | None, arm: str | None, root: Path, run_id: str, *,
+                    plan_file: Path | None = None) -> dict:
+    """What an archive of ``root`` is (written into it as `RESUME_MANIFEST`): the source session, the arm, the plan
+    (path and sha256: it binds the init), the pair's release of the arm, and every file's sha256."""
+    from stages.teacher_parent_initialization import relay as R
+    from stages.teacher_parent_initialization import train_driver as TD
+    files = {str(p.relative_to(root)): R.sha256_file(p) for p in sorted(Path(root).rglob("*"))
+             if p.is_file() and not TD.is_live(p.relative_to(root)) and not p.name.startswith(".")
+             and p.name != RESUME_MANIFEST}
+    plan = Path(plan_file) if plan_file is not None else (
+        (REPO / kind_plan(v, kind, arm)) if kind in v.train_kinds and arm else None)
+    return {"schema": "aadistill.dmr1.resume_manifest/v1", "source_run": run_id, "kind": kind, "arm": arm,
+            "plan": None if plan is None else {"path": _rel(plan), "sha256": R.sha256_file(plan)},
+            "pair_release": pair_release_of(root) if kind in v.pair_kinds else None, "files_sha256": files}
+
+
+def stage_resume(v: Variant, run_id: str, src_scr: Path, *, kind: str | None = None, arm: str | None = None,
+                 plan_files: dict | None = None) -> str:
+    """The resume archive(s) to the relay's transfer area; prints the ``--resume-from`` spec. A pair session's
+    evidence (``store/out/pair.json``) gives ONE archive per arm (or the named ``arm``'s), each re-rooted at that arm's
+    own evidence so a single-arm or pair takeover finds ``<unit>/savepoints.json`` where it reads it, each with its
+    manifest (`resume_manifest`); the spec is ``<arm>=<path>@<sha256>,...`` for a pair, ``<path>@<sha256>`` for one."""
     from stages.teacher_parent_initialization import launch as TL
     from stages.teacher_parent_initialization import relay as R
-    tgz = Path(src_scr) / f"resume_{run_id}.tgz"
-    TL.resume_archive(Path(src_scr), tgz)
-    sha = R.sha256_file(tgz)
-    rec = R.run_online("put", {"files": {tgz.name: str(tgz)}, "prefix": f"{relay_transfer(v)}/{run_id}",
-                               "message": f"{v.key} {run_id}: resume archive", "scratch": str(src_scr)},
-                       timeout_s=3600)
-    if not rec.get("verified"):
-        raise SE.AuthorizationError(f"the resume archive did not verify on the relay: {str(rec)[:400]}")
-    return f"{relay_transfer(v)}/{run_id}/{tgz.name}@{sha}"
+    out = Path(src_scr) / "store" / "out"
+    pair = out / "pair.json"
+    if pair.is_file():
+        arms = [arm] if arm else sorted(json.loads(pair.read_text())["arms"])
+        roots = {x: out / x for x in arms}
+    else:
+        roots = {arm: out}
+    specs = {}
+    for x, root in roots.items():
+        tgz = Path(src_scr) / (f"resume_{run_id}_{x}.tgz" if pair.is_file() else f"resume_{run_id}.tgz")
+        TL.resume_archive(Path(src_scr), tgz, out=root, manifest=resume_manifest(
+            v, kind, x, root, run_id, plan_file=(plan_files or {}).get(x)))
+        sha = R.sha256_file(tgz)
+        rec = R.run_online("put", {"files": {tgz.name: str(tgz)}, "prefix": f"{relay_transfer(v)}/{run_id}",
+                                   "message": f"{v.key} {run_id}: resume archive", "scratch": str(src_scr)},
+                           timeout_s=3600)
+        if not rec.get("verified"):
+            raise SE.AuthorizationError(f"the resume archive did not verify on the relay: {str(rec)[:400]}")
+        specs[x] = f"{relay_transfer(v)}/{run_id}/{tgz.name}@{sha}"
+    if pair.is_file() and arm is None:
+        return ",".join(f"{x}={sp}" for x, sp in specs.items())
+    return next(iter(specs.values()))
 
 
 # ---- the CLI ------------------------------------------------------------------------------------------------------
@@ -1141,11 +1321,15 @@ def main(v: Variant, authorization: type, argv=None, *, description: str = "") -
         ap.add_argument("--run-id", required=True)
         ap.add_argument("--from", dest="src", required=True)
         a = ap.parse_args(argv[1:])
-        archive = stage_resume(v, a.run_id, Path(a.src))
+        archive = stage_resume(v, a.run_id, Path(a.src), kind=kind, arm=arm)
         if kind in v.train_kinds:
-            #: what the archive's evidence holds, for `issue` to price the attempt that takes it over
-            print(f"resume record: {write_resume_record(v, kind, v.arm_of(kind, arm), archive, a.run_id, Path(a.src))}",
-                  file=sys.stderr)
+            #: what each archive's evidence holds, for `issue` to price the attempt that takes it over
+            pair = (Path(a.src) / "store/out/pair.json").is_file()
+            for x, one in parse_resume(archive).items():
+                x = x or arm or v.arm_of(kind, arm)
+                root = Path(a.src) / "store/out" / x if pair else None
+                print(f"resume record: {write_resume_record(v, kind, x, one, a.run_id, Path(a.src), root=root)}",
+                      file=sys.stderr)
         print(archive)
         return 0
     if argv and argv[0] in ("issue", "launch"):
@@ -1175,6 +1359,15 @@ def main(v: Variant, authorization: type, argv=None, *, description: str = "") -
                   "No provider resource was created.")
             return 11
         at = json.loads(sc["attempt_terms"]) if sc and sc.get("attempt_terms") else None
+        if at is None and sc is not None:
+            try:
+                need_rule = attempt_rule(v, kind, arm, kind_grant(v, kind, dry_run="--dry-run" in argv, arm=arm))
+            except SE.AuthorizationError:
+                need_rule = None
+            if need_rule is not None:
+                print("REFUSED at $0: the kind's grant gives an attempt rule and the artifact binds no attempt terms "
+                      "(issue computes them)\nNo provider resource was created.")
+                return 11
         if at is not None:
             #: the attempt runs the minutes and takes over the archive it was issued with (`attempt_budget`)
             if minutes is not None and abs(float(minutes) - float(at["driver_minutes"])) > 1e-9:

@@ -44,7 +44,7 @@ SCHEMA = "aadistill.dmr1.pair_session/v1"
 TRAIN_DRIVER = "scripts/stages/stage-1/depth_merge/train_driver.py"
 TERMINALS = ("ALL_DONE", "RUN_FAILED")
 #: a child's own barrier timeout beyond the coordinator's, so it never outwaits a coordinator that is gone
-CHILD_BARRIER_MARGIN_S = 600.0
+CHILD_BARRIER_MARGIN_S = 300.0
 
 
 def utc() -> str:
@@ -69,11 +69,11 @@ def child_terminal(status: Path) -> str | None:
 
 
 def child_command(a, arm: str, plan: str, hours: str, status: Path, out: Path, barrier_dir: Path,
-                  parties: list[str]) -> list[str]:
+                  parties: list[str], gpu: str) -> list[str]:
     cmd = [a.python, str(REPO / TRAIN_DRIVER), "--authorization", a.authorization, "--out", str(out),
            "--status", str(status), "--plan", plan, "--unit-deadline-hours", str(hours),
            "--vllm-python", a.vllm_python, "--attempt", a.attempt,
-           "--barrier-dir", str(barrier_dir), "--barrier-parties", ",".join(parties),
+           "--barrier-dir", str(barrier_dir), "--barrier-parties", ",".join(parties), "--barrier-gpu", str(gpu),
            "--barrier-timeout-s", str(a.barrier_timeout_minutes * 60.0 + CHILD_BARRIER_MARGIN_S)]
     if a.session_deadline_utc:
         cmd += ["--session-deadline-utc", a.session_deadline_utc]
@@ -90,8 +90,20 @@ def arm_of(plan: str) -> str:
     return json.loads(p.read_text())["arm"]
 
 
+def start_timing(out: Path) -> dict:
+    """Each unit's READY, release, trainer start and first logged optimizer step, from the child's own record."""
+    p = Path(out) / "units.json"
+    try:
+        units = (json.loads(p.read_text()).get("units") or {}) if p.is_file() else {}
+    except ValueError:
+        return {}
+    return {n: {**(r.get("start_timing") or {}), "state_at_start": r.get("state_at_start"),
+                **({"skipped": r["start_barrier"].get("why")} if isinstance(r.get("start_barrier"), dict) else {})}
+            for n, r in units.items()}
+
+
 def run(a, *, popen=subprocess.Popen, clock=time.time, sleep=time.sleep) -> dict:
-    from shared.pod.parallel_units import LOCK_ENV, Barrier
+    from shared.pod.parallel_units import LEDGER_ENV, LOCK_ENV, Barrier, RelayLedger
     plans = [x for x in a.plans.split(",") if x]
     hours = [x for x in a.unit_deadline_hours.split(",") if x]
     gpus = [x for x in a.gpus.split(",") if x]
@@ -104,8 +116,18 @@ def run(a, *, popen=subprocess.Popen, clock=time.time, sleep=time.sleep) -> dict
     work = Path(a.work)
     barrier_dir = work / f"barrier_{a.attempt}"
     lock = work / "relay.lock"
+    if a.relay_capacity_bytes is None:
+        raise SystemExit("a pair session needs its relay allowance (--relay-capacity-bytes): the arms' save points and "
+                         "finals are admitted against it in bytes")
+    ledger = RelayLedger.create(work / f"relay_ledger_{a.attempt}.json", capacity_bytes=int(a.relay_capacity_bytes),
+                                roots=[out / arm for arm in arms],
+                                basis="the relay room the launch verified for this pair session (its need less the "
+                                      "margin), counted from every arm's own records")
     doc = {"schema": SCHEMA, "attempt": a.attempt, "started_utc": utc(), "arms": {}, "gpus": dict(zip(arms, gpus)),
-           "relay_lock": str(lock), "barrier": {"dir": str(barrier_dir), "timeout_minutes": a.barrier_timeout_minutes}}
+           "relay_lock": str(lock), "relay_ledger": {"path": str(ledger.path), "capacity_bytes": ledger.doc["capacity_bytes"],
+                            "baselines": "each arm registers its own after its takeover (RelayLedger.register)"},
+           "barrier": {"dir": str(barrier_dir), "timeout_minutes": a.barrier_timeout_minutes,
+                       "first_ready_timeout_minutes": a.first_ready_timeout_minutes}}
 
     def mark(m: str) -> None:
         status.parent.mkdir(parents=True, exist_ok=True)
@@ -116,11 +138,11 @@ def run(a, *, popen=subprocess.Popen, clock=time.time, sleep=time.sleep) -> dict
     procs, seen, logs = {}, {}, {}
     for arm, plan, h, g in zip(arms, plans, hours, gpus):
         st = status.with_name(f"{status.name}.{arm}")
-        env = {**os.environ, "CUDA_VISIBLE_DEVICES": g, LOCK_ENV: str(lock)}
+        env = {**os.environ, "CUDA_VISIBLE_DEVICES": g, LOCK_ENV: str(lock), LEDGER_ENV: str(ledger.path)}
         log = work / f"{arm}.log"
         log.parent.mkdir(parents=True, exist_ok=True)
         logs[arm] = open(log, "a")
-        cmd = child_command(a, arm, plan, h, st, out / arm, barrier_dir, arms)
+        cmd = child_command(a, arm, plan, h, st, out / arm, barrier_dir, arms, g)
         procs[arm] = popen(cmd, env=env, stdout=logs[arm], stderr=subprocess.STDOUT, cwd=str(REPO))
         doc["arms"][arm] = {"plan": plan, "gpu": g, "status": str(st), "log": str(log), "started_utc": utc(),
                             "pid": getattr(procs[arm], "pid", None)}
@@ -139,9 +161,11 @@ def run(a, *, popen=subprocess.Popen, clock=time.time, sleep=time.sleep) -> dict
                     mark(f"ARM_{arm}={line.split('MARKER:', 1)[1].strip()}")
             seen[arm] = len(lines)
 
-    b = Barrier(barrier_dir, arms, clock=clock, sleep=lambda s: (relay_markers(), sleep(s)))
+    b = Barrier(barrier_dir, arms, attempt=a.attempt, clock=clock, sleep=lambda s: (relay_markers(), sleep(s)))
     doc["barrier"]["result"] = b.coordinate(lambda arm: procs[arm].poll() is None,
-                                            timeout_s=a.barrier_timeout_minutes * 60.0, poll_s=a.poll_seconds)
+                                            timeout_s=a.barrier_timeout_minutes * 60.0,
+                                            first_ready_timeout_s=a.first_ready_timeout_minutes * 60.0,
+                                            poll_s=a.poll_seconds)
     mark("PAIR_RELEASED" if doc["barrier"]["result"]["released"] else "PAIR_ABORTED")
     write_json(out / "pair.json", doc)
     while any(p.poll() is None for p in procs.values()):
@@ -156,6 +180,7 @@ def run(a, *, popen=subprocess.Popen, clock=time.time, sleep=time.sleep) -> dict
         doc["arms"][arm].setdefault("ended_utc", utc())
         doc["arms"][arm]["returncode"] = p.returncode
         doc["arms"][arm]["terminal"] = child_terminal(Path(doc["arms"][arm]["status"])) or "RUN_FAILED"
+        doc["arms"][arm]["start_timing"] = start_timing(out / arm)
         logs[arm].close()
     doc["terminal"] = "ALL_DONE" if all(doc["arms"][x]["terminal"] == "ALL_DONE" for x in arms) else "RUN_FAILED"
     doc["finished_utc"] = utc()
@@ -178,7 +203,11 @@ def main(argv=None) -> int:
     ap.add_argument("--vllm-python", default="/opt/vllm/bin/python")
     ap.add_argument("--python", default=sys.executable)
     ap.add_argument("--work", default="/workspace/parallel")
-    ap.add_argument("--barrier-timeout-minutes", type=float, default=45.0)
+    ap.add_argument("--barrier-timeout-minutes", type=float, default=20.0)
+    #: no arm READY this long after the children started: abort (a hang before READY; the setup each arm does
+    #: before READY is its own driver's, priced as V3-MSE-R's)
+    ap.add_argument("--first-ready-timeout-minutes", type=float, default=90.0)
+    ap.add_argument("--relay-capacity-bytes", type=int, default=None)
     ap.add_argument("--poll-seconds", type=float, default=5.0)
     ap.add_argument("--resume", default=None, help="arm=archive[,arm=archive]")
     a = ap.parse_args(argv)
