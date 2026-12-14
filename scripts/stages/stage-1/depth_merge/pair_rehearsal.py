@@ -316,9 +316,13 @@ def relay_need(plans: dict) -> dict:
     return S.pair_relay_need(needs, 0)
 
 
-def run_pair(name: str, modes: dict, work: Path, *, barrier_s: float = 6.0, resume: dict | None = None,
+def run_pair(name: str, modes: dict, work: Path, *, barrier_s: float | None = None, resume: dict | None = None,
              out: str = "out", pod: str = "pod", attempt: str | None = None) -> dict:
     from stages.depth_merge import pair_driver as PD
+    #: the bound matters only where it is the scenario (a late arm: 3 s against a 15 s delay); elsewhere it is wide,
+    #: so two children importing at once under a loaded dev box never trip it
+    late = "late" in modes.values()
+    barrier_s = barrier_s if barrier_s is not None else (3.0 if late else 120.0)
     relay = DirRelay(work / "relay")
     if modes.get(ARMS[0]) == "handoff_fails":
         (work / "relay_control.json").write_text(json.dumps({"handoff_fail": [f"{ARMS[0]}-s{SEED}"]}))
@@ -335,11 +339,11 @@ def run_pair(name: str, modes: dict, work: Path, *, barrier_s: float = 6.0, resu
                            plans=",".join(paths), unit_deadline_hours="1,1", gpus="0,1", attempt=attempt,
                            session_deadline_utc=None, prefix_root=None, vllm_python="v", python=sys.executable,
                            work=str(work / f"parallel_{out}"), barrier_timeout_minutes=barrier_s / 60.0,
-                           first_ready_timeout_minutes=0.5, poll_seconds=0.05, resume=resume or {},
+                           first_ready_timeout_minutes=3.0, poll_seconds=0.05, resume=resume or {},
                            relay_capacity_bytes=int(need["peak_bytes"]))
     sampler = Sampler(relay)
     sampler.start()
-    doc = PD.run(a, popen=popen_for(modes, work / "relay", work / pod, late_s=barrier_s + 4.0))
+    doc = PD.run(a, popen=popen_for(modes, work / "relay", work / pod, late_s=15.0))
     sampler.stop.set()
     sampler.join(2)
     led = json.loads((work / f"parallel_{out}" / f"relay_ledger_{attempt}.json").read_text())
