@@ -25,3 +25,12 @@ in flight or failed at their planned size), against the room the launch verified
 only if it fits, else defer it (the writer keeps its last recoverable copy); write the intent before any byte moves so
 a crash leaves it counted; and prove the bound by measured bytes under injected failures, not by counting objects in
 the normal sequence.
+
+## Measuring the bound (2026-12-14, the rehearsal)
+
+The first rehearsal sampled the relay's total every 5 ms and compared the absolute peak with the allowance. Both were
+wrong in a way that showed up only intermittently: a sampler misses a peak that lasts milliseconds (it reported
+400,000 bytes where the exact peak was the full 600,000), and a resumed session starts with the earlier run's save
+points already held, which the allowance -- like the launch's headroom reading -- excludes. Log the total at the
+event that adds bytes (each put, serialized by the lock) and compare what was ADDED since the start; a sampled peak is
+only a lower bound.

@@ -17,7 +17,8 @@ own evidence root; `attempt_budget.available_cap`.
 
 Stand-ins: the trainer (writes a save point of ``SP`` bytes every ``save_every`` steps and a final of ``FIN`` bytes,
 with its completion record), the GPU (``CUDA_VISIBLE_DEVICES`` is checked, no device), and the relay (`DirRelay`: a
-directory, every object its real bytes; its total is sampled by the parent every 5 ms, so the byte peak is MEASURED).
+directory, every object its real bytes; its total is logged right after every put -- the only operation that adds
+bytes -- so the byte peak is MEASURED exactly; a 5 ms sampler runs beside it).
 
 Scenarios: both arms released and finished; one fails before READY; one READY late beyond the barrier's bound; one
 fails after the release (the other finishes), its evidence pulled, staged as its own archive and resumed ALONE on a
@@ -90,6 +91,10 @@ class DirRelay:
                 (dest / k).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(v, dest / k)
                 got[k], sizes[k] = sha(dest / k), (dest / k).stat().st_size
+            #: the total right after every put: puts are the only operation that adds bytes (serialized by the relay
+            #: lock), so the largest of these is the EXACT peak, which a sampler can miss
+            with (self.root.parent / "relay_usage.log").open("a") as fh:
+                fh.write(f"{self.total()}\n")
             return {"relay": "rehearsal", "prefix": prefix, "files_sha256": got, "bytes": sizes, "uploaded": sorted(got),
                     "verified": True}
         if op == "get":
@@ -341,11 +346,17 @@ def run_pair(name: str, modes: dict, work: Path, *, barrier_s: float | None = No
                            work=str(work / f"parallel_{out}"), barrier_timeout_minutes=barrier_s / 60.0,
                            first_ready_timeout_minutes=3.0, poll_seconds=0.05, resume=resume or {},
                            relay_capacity_bytes=int(need["peak_bytes"]))
+    #: what the relay already holds (a resume: the earlier run's save points and the archives) is outside the
+    #: allowance, as the launch's headroom reading excludes it; the ledger bounds what is ADDED after the start
+    start_bytes = relay.total()
+    usage = work / "relay_usage.log"
+    usage.write_text("")
     sampler = Sampler(relay)
     sampler.start()
     doc = PD.run(a, popen=popen_for(modes, work / "relay", work / pod, late_s=15.0))
     sampler.stop.set()
     sampler.join(2)
+    peak = max([sampler.peak, start_bytes] + [int(x) for x in usage.read_text().split()])
     led = json.loads((work / f"parallel_{out}" / f"relay_ledger_{attempt}.json").read_text())
     log = work / f"parallel_{out}" / f"relay_ledger_{attempt}.log.jsonl"
     adm = [json.loads(x) for x in log.read_text().splitlines()] if log.is_file() else []
@@ -363,10 +374,12 @@ def run_pair(name: str, modes: dict, work: Path, *, barrier_s: float | None = No
                      "ledger_baseline_bytes": (units.get("relay_baseline") or {}).get("bytes")}
     return {"terminal": doc["terminal"], "barrier": {k: doc["barrier"]["result"].get(k) for k in (
                 "released", "why", "spread_seconds", "trainers")},
-            "arms": arms, "relay": {"capacity_bytes": led["capacity_bytes"], "measured_peak_bytes": sampler.peak,
+            "arms": arms, "relay": {"capacity_bytes": led["capacity_bytes"], "held_at_start_bytes": start_bytes,
+                                    "measured_peak_bytes": peak, "sampled_peak_bytes": sampler.peak,
+                                    "measured_added_peak_bytes": peak - start_bytes,
                                     "save_point_bytes": SP, "final_bytes": FIN,
                                     "admissions": len(adm), "refused": sum(1 for x in adm if not x["fits"]),
-                                    "never_above_capacity": sampler.peak <= led["capacity_bytes"]},
+                                    "never_above_capacity": peak - start_bytes <= led["capacity_bytes"]},
             "need": {k: need[k] for k in ("peak_bytes", "unlocked_need_bytes", "settled_bytes", "largest_step_bytes")},
             "_paths": {"work": str(work), "plans": dict(zip(ARMS, paths))}}
 

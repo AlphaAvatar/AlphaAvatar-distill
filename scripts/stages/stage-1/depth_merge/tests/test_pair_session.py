@@ -63,7 +63,8 @@ def test_after_the_release_a_failing_arm_never_stops_the_other_and_resumes_alone
 def test_a_failed_handoff_beside_the_other_arm_s_rotation_defers_never_exceeds(rehearsal):
     r = rehearsal["handoff_fails_while_the_other_rotates"]
     assert r["terminal"] == "ALL_DONE" and r["relay"]["refused"] > 0
-    assert r["relay"]["measured_peak_bytes"] <= r["relay"]["capacity_bytes"] == 3 * PR.SP
+    assert r["relay"]["held_at_start_bytes"] == 0
+    assert r["relay"]["measured_added_peak_bytes"] <= r["relay"]["capacity_bytes"] == 3 * PR.SP
     assert sum(x["deferred_uploads"] for x in r["arms"].values()) > 0
 
 
@@ -157,4 +158,5 @@ def test_both_arms_failing_at_different_points_resume_together_each_from_its_own
     assert again["terminal"] == "ALL_DONE" and again["barrier"]["released"]
     assert {a: x["restored_savepoint"] for a, x in again["arms"].items()} == {A: "step_000010", B: "step_000020"}
     assert all(x["ledger_baseline_bytes"] == PR.SP for x in again["arms"].values())
-    assert again["relay"]["never_above_capacity"]
+    #: the earlier run's two save points (and the archives) were already held: the allowance bounds what is added
+    assert again["relay"]["held_at_start_bytes"] >= 2 * PR.SP and again["relay"]["never_above_capacity"]

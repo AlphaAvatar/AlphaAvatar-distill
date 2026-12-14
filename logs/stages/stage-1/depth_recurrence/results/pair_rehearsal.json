@@ -1,6 +1,6 @@
 {
  "schema": "aadistill.dmr1.pair_rehearsal/v2",
- "utc": "2026-12-14T17:42:11Z",
+ "utc": "2026-12-14T17:51:49Z",
  "what": "A $0 rehearsal of the pair session's real execution chain on the dev box (maintainer review 2026-12-15, section 6.2):",
  "real": "see the module docstring",
  "scenarios": {
@@ -39,11 +39,11 @@
      "trained": true,
      "error": null,
      "start_timing": {
-      "ready_utc": "2026-12-14T17:42:11Z",
-      "release_utc": "2026-12-14T17:42:11Z",
-      "released_seen_utc": "2026-12-14T17:42:13Z",
+      "ready_utc": "2026-12-14T17:51:49Z",
+      "release_utc": "2026-12-14T17:51:49Z",
+      "released_seen_utc": "2026-12-14T17:51:51Z",
       "waited_seconds": 2.0,
-      "trainer_start_utc": "2026-12-14T17:42:13Z"
+      "trainer_start_utc": "2026-12-14T17:51:51Z"
      },
      "deferred_uploads": 0,
      "restored_savepoint": null,
@@ -68,11 +68,11 @@
      "trained": true,
      "error": null,
      "start_timing": {
-      "ready_utc": "2026-12-14T17:42:11Z",
-      "release_utc": "2026-12-14T17:42:11Z",
-      "released_seen_utc": "2026-12-14T17:42:13Z",
+      "ready_utc": "2026-12-14T17:51:49Z",
+      "release_utc": "2026-12-14T17:51:49Z",
+      "released_seen_utc": "2026-12-14T17:51:51Z",
       "waited_seconds": 2.0,
-      "trainer_start_utc": "2026-12-14T17:42:13Z"
+      "trainer_start_utc": "2026-12-14T17:51:51Z"
      },
      "deferred_uploads": 0,
      "restored_savepoint": null,
@@ -81,7 +81,10 @@
    },
    "relay": {
     "capacity_bytes": 600000,
+    "held_at_start_bytes": 0,
     "measured_peak_bytes": 600000,
+    "sampled_peak_bytes": 400000,
+    "measured_added_peak_bytes": 600000,
     "save_point_bytes": 200000,
     "final_bytes": 80000,
     "admissions": 8,
@@ -133,7 +136,7 @@
      "trained": false,
      "error": "DriverError: depth_loop_rfl_mse-s20260726: not released (depth_loop_ufl_mse ended before the release); not starting the trainer",
      "start_timing": {
-      "ready_utc": "2026-12-14T17:42:13Z",
+      "ready_utc": "2026-12-14T17:51:51Z",
       "release_utc": null,
       "released_seen_utc": null,
       "waited_seconds": 2.0
@@ -157,7 +160,10 @@
    },
    "relay": {
     "capacity_bytes": 600000,
+    "held_at_start_bytes": 0,
     "measured_peak_bytes": 0,
+    "sampled_peak_bytes": 0,
+    "measured_added_peak_bytes": 0,
     "save_point_bytes": 200000,
     "final_bytes": 80000,
     "admissions": 0,
@@ -209,7 +215,7 @@
      "trained": false,
      "error": "DriverError: depth_loop_rfl_mse-s20260726: not released (depth_loop_ufl_mse not READY within 3 s of the first arrival); not starting the trainer",
      "start_timing": {
-      "ready_utc": "2026-12-14T17:42:16Z",
+      "ready_utc": "2026-12-14T17:51:53Z",
       "release_utc": null,
       "released_seen_utc": null,
       "waited_seconds": 4.0
@@ -237,7 +243,7 @@
      "trained": false,
      "error": "DriverError: depth_loop_ufl_mse-s20260726: not released (depth_loop_ufl_mse not READY within 3 s of the first arrival); not starting the trainer",
      "start_timing": {
-      "ready_utc": "2026-12-14T17:42:31Z",
+      "ready_utc": "2026-12-14T17:52:08Z",
       "release_utc": null,
       "released_seen_utc": null,
       "waited_seconds": 0.0
@@ -249,7 +255,10 @@
    },
    "relay": {
     "capacity_bytes": 600000,
+    "held_at_start_bytes": 0,
     "measured_peak_bytes": 0,
+    "sampled_peak_bytes": 0,
+    "measured_added_peak_bytes": 0,
     "save_point_bytes": 200000,
     "final_bytes": 80000,
     "admissions": 0,
@@ -278,7 +287,7 @@
    "barrier": {
     "released": true,
     "why": null,
-    "spread_seconds": 0.0,
+    "spread_seconds": 0.006,
     "trainers": [
      "depth_loop_rfl_mse",
      "depth_loop_ufl_mse"
@@ -304,11 +313,11 @@
      "trained": true,
      "error": null,
      "start_timing": {
-      "ready_utc": "2026-12-14T17:42:31Z",
-      "release_utc": "2026-12-14T17:42:31Z",
-      "released_seen_utc": "2026-12-14T17:42:33Z",
+      "ready_utc": "2026-12-14T17:52:09Z",
+      "release_utc": "2026-12-14T17:52:09Z",
+      "released_seen_utc": "2026-12-14T17:52:11Z",
       "waited_seconds": 2.0,
-      "trainer_start_utc": "2026-12-14T17:42:33Z"
+      "trainer_start_utc": "2026-12-14T17:52:11Z"
      },
      "deferred_uploads": 0,
      "restored_savepoint": null,
@@ -333,11 +342,11 @@
      "trained": true,
      "error": null,
      "start_timing": {
-      "ready_utc": "2026-12-14T17:42:31Z",
-      "release_utc": "2026-12-14T17:42:31Z",
-      "released_seen_utc": "2026-12-14T17:42:33Z",
+      "ready_utc": "2026-12-14T17:52:09Z",
+      "release_utc": "2026-12-14T17:52:09Z",
+      "released_seen_utc": "2026-12-14T17:52:11Z",
       "waited_seconds": 2.0,
-      "trainer_start_utc": "2026-12-14T17:42:33Z"
+      "trainer_start_utc": "2026-12-14T17:52:11Z"
      },
      "deferred_uploads": 0,
      "restored_savepoint": null,
@@ -346,7 +355,10 @@
    },
    "relay": {
     "capacity_bytes": 600000,
-    "measured_peak_bytes": 400000,
+    "held_at_start_bytes": 0,
+    "measured_peak_bytes": 600000,
+    "sampled_peak_bytes": 600000,
+    "measured_added_peak_bytes": 600000,
     "save_point_bytes": 200000,
     "final_bytes": 80000,
     "admissions": 6,
@@ -366,7 +378,7 @@
     }
    },
    "resume": {
-    "archive": "transfer/stage1_depth_recurrence/pair1/resume_pair1_depth_loop_ufl_mse.tgz@2a5936f178aee79ed2a5f4aa8de0e25ad24d7720dce83e9375c97b77f37eb7be",
+    "archive": "transfer/stage1_depth_recurrence/pair1/resume_pair1_depth_loop_ufl_mse.tgz@d4d45cc7dd3bbfa1064ae1621ea60ea760b1e5c4721d82447aba7123c30ee612",
     "archive_rooted_at_the_arm": [
      "depth_loop_ufl_mse-s20260726/savepoints.json",
      "resume_manifest.json"
@@ -377,7 +389,7 @@
       "released": true,
       "unit": "depth_loop_ufl_mse-s20260726",
       "attempt": "one_fails_after_release_then_resumes_alone",
-      "release_utc": "2026-12-14T17:42:31Z",
+      "release_utc": "2026-12-14T17:52:09Z",
       "via": "units.json (this arm's release at the pair's barrier)"
      }
     },
@@ -449,11 +461,11 @@
      "trained": true,
      "error": null,
      "start_timing": {
-      "ready_utc": "2026-12-14T17:42:33Z",
-      "release_utc": "2026-12-14T17:42:33Z",
-      "released_seen_utc": "2026-12-14T17:42:35Z",
+      "ready_utc": "2026-12-14T17:52:11Z",
+      "release_utc": "2026-12-14T17:52:11Z",
+      "released_seen_utc": "2026-12-14T17:52:13Z",
       "waited_seconds": 2.0,
-      "trainer_start_utc": "2026-12-14T17:42:35Z"
+      "trainer_start_utc": "2026-12-14T17:52:13Z"
      },
      "deferred_uploads": 1,
      "restored_savepoint": null,
@@ -478,11 +490,11 @@
      "trained": true,
      "error": null,
      "start_timing": {
-      "ready_utc": "2026-12-14T17:42:33Z",
-      "release_utc": "2026-12-14T17:42:33Z",
-      "released_seen_utc": "2026-12-14T17:42:35Z",
+      "ready_utc": "2026-12-14T17:52:11Z",
+      "release_utc": "2026-12-14T17:52:11Z",
+      "released_seen_utc": "2026-12-14T17:52:13Z",
       "waited_seconds": 2.0,
-      "trainer_start_utc": "2026-12-14T17:42:35Z"
+      "trainer_start_utc": "2026-12-14T17:52:13Z"
      },
      "deferred_uploads": 2,
      "restored_savepoint": null,
@@ -491,11 +503,14 @@
    },
    "relay": {
     "capacity_bytes": 600000,
+    "held_at_start_bytes": 0,
     "measured_peak_bytes": 600000,
+    "sampled_peak_bytes": 600000,
+    "measured_added_peak_bytes": 600000,
     "save_point_bytes": 200000,
     "final_bytes": 80000,
-    "admissions": 9,
-    "refused": 4,
+    "admissions": 11,
+    "refused": 6,
     "never_above_capacity": true
    },
    "need": {
@@ -520,7 +535,7 @@
    "barrier": {
     "released": true,
     "why": null,
-    "spread_seconds": 0.0,
+    "spread_seconds": 0.002,
     "trainers": [
      "depth_loop_rfl_mse",
      "depth_loop_ufl_mse"
@@ -546,11 +561,11 @@
      "trained": true,
      "error": null,
      "start_timing": {
-      "ready_utc": "2026-12-14T17:42:35Z",
-      "release_utc": "2026-12-14T17:42:35Z",
-      "released_seen_utc": "2026-12-14T17:42:37Z",
+      "ready_utc": "2026-12-14T17:52:14Z",
+      "release_utc": "2026-12-14T17:52:14Z",
+      "released_seen_utc": "2026-12-14T17:52:16Z",
       "waited_seconds": 2.0,
-      "trainer_start_utc": "2026-12-14T17:42:37Z"
+      "trainer_start_utc": "2026-12-14T17:52:16Z"
      },
      "deferred_uploads": 0,
      "restored_savepoint": null,
@@ -575,11 +590,11 @@
      "trained": true,
      "error": null,
      "start_timing": {
-      "ready_utc": "2026-12-14T17:42:35Z",
-      "release_utc": "2026-12-14T17:42:35Z",
-      "released_seen_utc": "2026-12-14T17:42:37Z",
+      "ready_utc": "2026-12-14T17:52:14Z",
+      "release_utc": "2026-12-14T17:52:14Z",
+      "released_seen_utc": "2026-12-14T17:52:16Z",
       "waited_seconds": 2.0,
-      "trainer_start_utc": "2026-12-14T17:42:37Z"
+      "trainer_start_utc": "2026-12-14T17:52:16Z"
      },
      "deferred_uploads": 0,
      "restored_savepoint": null,
@@ -588,7 +603,10 @@
    },
    "relay": {
     "capacity_bytes": 600000,
-    "measured_peak_bytes": 280015,
+    "held_at_start_bytes": 0,
+    "measured_peak_bytes": 480015,
+    "sampled_peak_bytes": 360030,
+    "measured_added_peak_bytes": 480015,
     "save_point_bytes": 200000,
     "final_bytes": 80000,
     "admissions": 6,
@@ -617,7 +635,7 @@
    "barrier": {
     "released": true,
     "why": null,
-    "spread_seconds": 0.0,
+    "spread_seconds": 0.013,
     "trainers": [
      "depth_loop_rfl_mse",
      "depth_loop_ufl_mse"
@@ -643,11 +661,11 @@
      "trained": true,
      "error": null,
      "start_timing": {
-      "ready_utc": "2026-12-14T17:42:38Z",
-      "release_utc": "2026-12-14T17:42:38Z",
-      "released_seen_utc": "2026-12-14T17:42:40Z",
+      "ready_utc": "2026-12-14T17:52:16Z",
+      "release_utc": "2026-12-14T17:52:16Z",
+      "released_seen_utc": "2026-12-14T17:52:18Z",
       "waited_seconds": 2.0,
-      "trainer_start_utc": "2026-12-14T17:42:40Z"
+      "trainer_start_utc": "2026-12-14T17:52:18Z"
      },
      "deferred_uploads": 0,
      "restored_savepoint": null,
@@ -672,11 +690,11 @@
      "trained": true,
      "error": null,
      "start_timing": {
-      "ready_utc": "2026-12-14T17:42:38Z",
-      "release_utc": "2026-12-14T17:42:38Z",
-      "released_seen_utc": "2026-12-14T17:42:40Z",
+      "ready_utc": "2026-12-14T17:52:16Z",
+      "release_utc": "2026-12-14T17:52:16Z",
+      "released_seen_utc": "2026-12-14T17:52:18Z",
       "waited_seconds": 2.0,
-      "trainer_start_utc": "2026-12-14T17:42:40Z"
+      "trainer_start_utc": "2026-12-14T17:52:18Z"
      },
      "deferred_uploads": 0,
      "restored_savepoint": null,
@@ -685,7 +703,10 @@
    },
    "relay": {
     "capacity_bytes": 600000,
-    "measured_peak_bytes": 400000,
+    "held_at_start_bytes": 0,
+    "measured_peak_bytes": 600000,
+    "sampled_peak_bytes": 600000,
+    "measured_added_peak_bytes": 600000,
     "save_point_bytes": 200000,
     "final_bytes": 80000,
     "admissions": 3,
@@ -722,7 +743,7 @@
      "barrier": {
       "released": true,
       "why": null,
-      "spread_seconds": 0.0,
+      "spread_seconds": 0.007,
       "trainers": [
        "depth_loop_rfl_mse",
        "depth_loop_ufl_mse"
@@ -748,11 +769,11 @@
        "trained": true,
        "error": null,
        "start_timing": {
-        "ready_utc": "2026-12-14T17:42:40Z",
-        "release_utc": "2026-12-14T17:42:40Z",
-        "released_seen_utc": "2026-12-14T17:42:42Z",
+        "ready_utc": "2026-12-14T17:52:18Z",
+        "release_utc": "2026-12-14T17:52:18Z",
+        "released_seen_utc": "2026-12-14T17:52:20Z",
         "waited_seconds": 2.0,
-        "trainer_start_utc": "2026-12-14T17:42:42Z"
+        "trainer_start_utc": "2026-12-14T17:52:20Z"
        },
        "deferred_uploads": 0,
        "restored_savepoint": "step_000010",
@@ -777,11 +798,11 @@
        "trained": true,
        "error": null,
        "start_timing": {
-        "ready_utc": "2026-12-14T17:42:40Z",
-        "release_utc": "2026-12-14T17:42:40Z",
-        "released_seen_utc": "2026-12-14T17:42:42Z",
+        "ready_utc": "2026-12-14T17:52:18Z",
+        "release_utc": "2026-12-14T17:52:18Z",
+        "released_seen_utc": "2026-12-14T17:52:20Z",
         "waited_seconds": 2.0,
-        "trainer_start_utc": "2026-12-14T17:42:42Z"
+        "trainer_start_utc": "2026-12-14T17:52:20Z"
        },
        "deferred_uploads": 0,
        "restored_savepoint": "step_000020",
@@ -790,12 +811,15 @@
      },
      "relay": {
       "capacity_bytes": 600000,
-      "measured_peak_bytes": 603707,
+      "held_at_start_bytes": 403732,
+      "measured_peak_bytes": 603732,
+      "sampled_peak_bytes": 403732,
+      "measured_added_peak_bytes": 200000,
       "save_point_bytes": 200000,
       "final_bytes": 80000,
       "admissions": 5,
       "refused": 0,
-      "never_above_capacity": false
+      "never_above_capacity": true
      },
      "need": {
       "peak_bytes": 600000,
