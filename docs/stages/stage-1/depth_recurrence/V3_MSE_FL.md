@@ -277,6 +277,7 @@
 | 当前实验：depth_merge | 含 `test_pair_session.py`（10）；1 项锁定 study kinds 的测试按新增 pair kind 更新后通过 | 53 / 0 / 0 |
 | 共享脚本 | 含 `test_parallel_units.py`（8） | 399 / 0 / 0 |
 | 修复后重跑 | `tests/docs/test_repository_structure.py`、`tests/models/test_recurrent_depth.py`（含新增的均匀映射与错误映射测试）、depth_merge | 81 / 0 / 0 |
+| 干净 bundle 副本（只含 Git 已跟踪文件，等同 pod 上拿到的内容） | 本轮全部新增测试与相关核心测试；`dms_select_fl` 的绑定记录 | 86 / 0 / 1：跳过的一项需要开发机本地的校准条目，与 R 的选择测试做法相同。按 pod 的方式把校准资产放到位后，副本中计算出的 11 个绑定记录与开发机完全一致 |
 | 历史实验套件 | 本轮未改动其代码，未重跑 | — |
 
 以上测试都在临时目录或内存中运行，不写任何真实授权、运行记录或模型保留记录。U-FL 递归初始化记录的测试会断言 `inits/` 目录前后不变。

@@ -167,6 +167,8 @@ def test_the_tensor_check_passes_a_verbatim_init_and_names_the_endpoints(tmp_pat
     assert not FD.tensor_check(adapter, teacher, tmp_path / "ck", kept, reference_config_sha256="0" * 64)["ok"]
 
 
+@pytest.mark.skipif(not __import__("stages.depth_margin_selection.pairs", fromlist=["ITEMS"]).ITEMS.is_file(),
+                    reason="the calibration items are local to the dev box; on a pod they are a staged local asset")
 def test_the_selection_kind_binds_the_fl_records():
     from stages.depth_margin_selection import launch as L
     c = L.kind_conditions("dms_select_fl")
