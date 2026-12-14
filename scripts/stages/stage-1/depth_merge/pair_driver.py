@@ -120,11 +120,13 @@ def run(a, *, popen=subprocess.Popen, clock=time.time, sleep=time.sleep) -> dict
         raise SystemExit("a pair session needs its relay allowance (--relay-capacity-bytes): the arms' save points and "
                          "finals are admitted against it in bytes")
     ledger = RelayLedger.create(work / f"relay_ledger_{a.attempt}.json", capacity_bytes=int(a.relay_capacity_bytes),
+                                object_allowance_bytes=int(a.relay_object_allowance_bytes or 0),
                                 roots=[out / arm for arm in arms],
                                 basis="the relay room the launch verified for this pair session (its need less the "
                                       "margin), counted from every arm's own records")
     doc = {"schema": SCHEMA, "attempt": a.attempt, "started_utc": utc(), "arms": {}, "gpus": dict(zip(arms, gpus)),
            "relay_lock": str(lock), "relay_ledger": {"path": str(ledger.path), "capacity_bytes": ledger.doc["capacity_bytes"],
+                            "object_allowance_bytes": ledger.doc["object_allowance_bytes"],
                             "baselines": "each arm registers its own after its takeover (RelayLedger.register)"},
            "barrier": {"dir": str(barrier_dir), "timeout_minutes": a.barrier_timeout_minutes,
                        "first_ready_timeout_minutes": a.first_ready_timeout_minutes}}
@@ -208,6 +210,8 @@ def main(argv=None) -> int:
     #: before READY is its own driver's, priced as V3-MSE-R's)
     ap.add_argument("--first-ready-timeout-minutes", type=float, default=90.0)
     ap.add_argument("--relay-capacity-bytes", type=int, default=None)
+    #: what the capacity priced each object at beyond its formula size (`session.admission_sizes`)
+    ap.add_argument("--relay-object-allowance-bytes", type=int, default=0)
     ap.add_argument("--poll-seconds", type=float, default=5.0)
     ap.add_argument("--resume", default=None, help="arm=archive[,arm=archive]")
     a = ap.parse_args(argv)

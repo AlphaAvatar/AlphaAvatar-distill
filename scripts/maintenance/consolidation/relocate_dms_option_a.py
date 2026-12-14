@@ -117,8 +117,99 @@ D_INIT = {
                "training save-point rotation")}
 
 
+#: maintainer brief 2026-12-15 (third FL review, base d39cd8c9): the protected models are KEPT, their place may change;
+#: moved in this order only while the relay lacks the room Phase B needs (the cleanup first), each verified before its
+#: relay copy goes
+PHASE_B_DECISION = ("maintainer brief 2026-12-15 (third FL review, base d39cd8c9), section 3: 「必须保留模型本身，允许改变模型的"
+                    "物理存储位置。」「第三优先级：根据剩余容量缺口，迁移长期保留的历史模型」（R seed 20260801 final → V3-MSE-R final → "
+                    "R 未训练初始化）「任何一份受保护模型没有完成上述必要核验之前，不得删除其 relay 副本。」")
+PHASE_B_RECORD = "logs/maintenance/storage/relocation_fl_phase_b_20261214.json"
+PHASE_B_REASON = ("relocation to the dev box (the 2026-12-15 brief, Phase B's relay room): the protected model is kept on "
+                  "the dev box, verified file by file, structurally and registered; the relay copy is redundant and its "
+                  "room is Phase B's two save-point rotations")
+PHASE_B = {
+    "r_s20260801_final": {
+        "name": "R's seed-20260801 final (depth_margin_real; fp32, 16 layers; the depth baseline's comparator at 20260801)",
+        "sealed": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_real_s20260801_20261207_095731/evidence/"
+                  "depth_margin_real-s20260801/final.json", "key": None,
+        "retention": "logs/stages/stage-1/depth_margin_selection/storage/finals_depth_margin_real_s20260801.json",
+        "product": "depth_margin_real-s20260801/final", "store": "~/aad-artifacts/stage1_depth_margin_selection",
+        "weights": "model.safetensors", "config": "config.json", "sha256_prefix": "c3e85848",
+        "producer_run": "dms_train_real_s20260801_20261207_095731", "experiment": "depth_margin_selection (R, seed 2)",
+        "results": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_real_s20260801_20261207_095731/evidence/"
+                   "depth_margin_real-s20260801",
+        "expected": {"n_parameters": 2003851776, "dtype": "F32", "num_hidden_layers": 16},
+        "decision": PHASE_B_DECISION, "record": PHASE_B_RECORD, "tombstone_prefix": "relay_phase_b_r_s20260801_final",
+        "reason": PHASE_B_REASON},
+    "v3_mse_r_final": {
+        "name": "V3-MSE-R's seed-20260726 final (depth_loop_real_mse; fp32, 16 blocks on 36 logical layers)",
+        "sealed": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_train_20261212_122313/evidence/"
+                  "depth_loop_real_mse-s20260726/final.json", "key": None,
+        "retention": "logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_real_mse.json",
+        "product": "depth_loop_real_mse-s20260726/final", "store": "~/aad-artifacts/stage1_depth_recurrence",
+        "weights": "model.safetensors", "config": "config.json", "sha256_prefix": "8eef0301",
+        "producer_run": "v3_mse_train_20261212_122313", "experiment": "depth_recurrence (V3-MSE-R)",
+        "results": "logs/stages/stage-1/depth_recurrence/results/v3_mse_r_result.json",
+        "expected": {"n_parameters": 2003851776, "dtype": "F32", "num_hidden_layers": 36},
+        "decision": PHASE_B_DECISION, "record": PHASE_B_RECORD, "tombstone_prefix": "relay_phase_b_v3_mse_r_final",
+        "reason": PHASE_B_REASON},
+    "r_init": {
+        "name": "R's untrained 36 -> 16 init (depth_margin_real; bf16, 16 teacher blocks; the depth baseline's init)",
+        "sealed": "logs/stages/stage-1/depth_margin_selection/inits/depth_margin_real/init_record.json",
+        "key": "relay.init",
+        "retention": "logs/stages/stage-1/depth_margin_selection/storage/init_depth_margin_real.json",
+        "product": "depth_margin_real/init", "store": "~/aad-artifacts/stage1_depth_margin_selection",
+        "weights": "init/model.safetensors", "config": "init/config.json", "sha256_prefix": "a16c81ad",
+        "producer_run": "dms_select_20261203_183219", "experiment": "depth_margin_selection (R's init)",
+        "results": "logs/stages/stage-1/depth_margin_selection/inits/depth_margin_real/init_record.json",
+        "expected": {"n_parameters": 2003851776, "dtype": "BF16", "num_hidden_layers": 16},
+        "decision": PHASE_B_DECISION, "record": PHASE_B_RECORD, "tombstone_prefix": "relay_phase_b_r_init",
+        "reason": PHASE_B_REASON}}
+
+
+def structure(dest: Path, files: dict, o: dict) -> dict:
+    """The local copy as the loading flow resolves it: the model class built from its own config on the meta device
+    (no weights loaded; the recurrent class registered), its state-dict names and shapes against the file's (a head
+    tied to the embedding legally absent), the parameter count, the dtype and the depth against the object's
+    expected ones."""
+    import torch
+    from safetensors import safe_open
+    from transformers import AutoConfig, AutoModelForCausalLM
+    from aadistill.initialization.adapters.recurrent_depth import register_auto_classes
+    register_auto_classes()
+    cfg = AutoConfig.from_pretrained(str((dest / o["config"]).parent))
+    with torch.device("meta"):
+        model = AutoModelForCausalLM.from_config(cfg)
+    want = {k: tuple(v.shape) for k, v in model.state_dict().items()}
+    with safe_open(str(dest / o["weights"]), framework="pt", device="cpu") as f:
+        have = {k: tuple(f.get_slice(k).get_shape()) for k in f.keys()}
+        dtypes = sorted({str(f.get_slice(k).get_dtype()) for k in f.keys()})
+    #: an inner-model file (no ``model.`` prefix) is read against the causal LM's inner names
+    if have and not any(k.startswith("model.") for k in have):
+        want = {k[len("model."):]: v for k, v in want.items() if k.startswith("model.")}
+    tied = bool(getattr(cfg, "tie_word_embeddings", False))
+    missing = sorted(k for k in want if k not in have and not (tied and k.endswith("lm_head.weight")))
+    extra = sorted(k for k in have if k not in want)
+    shape_bad = sorted(k for k in have if k in want and have[k] != want[k])
+    n = int(sum(int(torch.tensor(s).prod()) if s else 1 for s in have.values()))
+    exp = o.get("expected") or {}
+    out = {"model_class": type(model).__name__, "model_type": cfg.model_type, "tensors": len(have),
+           "missing": missing, "unexpected": extra, "shape_mismatch": shape_bad, "n_parameters": n,
+           "dtypes": dtypes, "num_hidden_layers": int(getattr(cfg, "num_hidden_layers", -1)),
+           "head_tied": tied, "expected": exp}
+    out["ok"] = bool(not missing and not extra and not shape_bad
+                     and n == int(exp.get("n_parameters", n)) and dtypes == [exp.get("dtype", dtypes[0])]
+                     and out["num_hidden_layers"] == int(exp.get("num_hidden_layers", out["num_hidden_layers"])))
+    return out
+
+
 def utc() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def SE_sha(p: Path) -> str | None:
+    import hashlib
+    return hashlib.sha256(Path(p).read_bytes()).hexdigest() if Path(p).is_file() else None
 
 
 def reserve_bytes() -> int:
@@ -177,6 +268,9 @@ def readable(dest: Path, files: dict, o: dict) -> dict:
                config={k: cfg.get(k) for k in ("model_type", "num_hidden_layers", "hidden_size", "torch_dtype")},
                utc=utc())
     out["ok"] = bool(out["sha256_match"] and out["probe_finite"] and keys)
+    if o.get("expected"):
+        out["structure"] = structure(dest, files, o)
+        out["ok"] = bool(out["ok"] and out["structure"]["ok"])
     return out
 
 
@@ -268,7 +362,11 @@ def fetch(objects: dict = OBJECTS) -> dict:
             "checked": "every file of the sealed manifest re-hashed on the dev box's disk; the safetensors header and "
                        "one tensor read back; the config parsed"}
         ret["checked_utc"] = utc()
+        before_sha = SE_sha(REPO / o["retention"])
         (REPO / o["retention"]).write_text(json.dumps(ret, indent=1) + "\n")
+        log["objects"].setdefault(name, {}).setdefault("retention_transitions", []).append(
+            {"step": "fetch", "path": o["retention"], "before_sha256": before_sha,
+             "after_sha256": SE_sha(REPO / o["retention"]), "utc": utc()})
         log["objects"].setdefault(name, {}).update(
             name=o["name"], sealed=o["sealed"], prefix=rec["prefix"], files_sha256=files,
             bytes={k: int(rec["bytes"][k]) for k in files}, dest=str(dest), retention=o["retention"],
@@ -351,7 +449,11 @@ def retire(objects: dict = OBJECTS) -> dict:
         entry["relocated"]["relay_copy"] = ({"retired": True, "tombstone": tid, "freed_bytes": got.get("freed_bytes"),
                                              "utc": utc()} if ok else {"retired": False, "error": got.get("error")})
         ret["checked_utc"] = utc()
+        before_sha = SE_sha(REPO / o["retention"])
         (REPO / o["retention"]).write_text(json.dumps(ret, indent=1) + "\n")
+        log["objects"][name].setdefault("retention_transitions", []).append(
+            {"step": "retire", "path": o["retention"], "before_sha256": before_sha,
+             "after_sha256": SE_sha(REPO / o["retention"]), "utc": utc()})
         log["objects"][name]["removal"] = {
             "relay_check_before": there, "relay_remove": {k: got.get(k) for k in ("removed_paths", "lfs_objects_deleted",
                                                                                    "lfs_left", "paths_left",
@@ -372,9 +474,12 @@ def main(argv=None) -> int:
     ap.add_argument("--retire", action="store_true")
     ap.add_argument("--dms-final", nargs=2, metavar=("ARM", "RUN_ID"))
     ap.add_argument("--d-init", action="store_true", help="D's old init (depth_residual_selection's decision)")
+    ap.add_argument("--phase-b", choices=sorted(PHASE_B), action="append",
+                    help="one of the 2026-12-15 brief's protected models (repeatable, in the brief's order)")
     a = ap.parse_args(argv)
     objects = ({f"dms_final_{a.dms_final[0]}": dms_final(*a.dms_final)} if a.dms_final
-               else {"d_init": D_INIT} if a.d_init else OBJECTS)
+               else {"d_init": D_INIT} if a.d_init
+               else {k: PHASE_B[k] for k in a.phase_b} if a.phase_b else OBJECTS)
     if a.fetch:
         print(json.dumps({"fetch": fetch(objects)}, indent=1))
     elif a.retire:

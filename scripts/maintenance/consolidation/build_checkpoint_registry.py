@@ -953,26 +953,75 @@ def depth_baseline_anchors(attach) -> dict[str, dict]:
     ini = doc["initialization"]
     consumers = [f"the Stage 1 depth initialization baseline ({DEPTH_BASELINE_REL}, {doc['baseline_id']})"]
     out: dict[str, dict] = {}
+    #: each anchor's relay copy only while it is kept there NOW (a verified relocation moves the place, never the
+    #: protection: the local copies are found by sha256 and protected through this row)
+    il = DB.init_location(REPO_ROOT)
     rows = [("stage1_depth_baseline_init", ini["model_safetensors_sha256"],
-             f"{ini['placement']['prefix']}/init/model.safetensors",
+             f"{il['prefix']}/init/model.safetensors" if il["kept_on"] == "relay" else None,
              "R's untrained 36 -> 16 init (bf16): reused directly by same-teacher 36 -> 16 depth experiments",
              "rebuild from the root teacher's kept blocks (the init record's checkpoint.kept); byte identity not "
              "verified")]
-    for seed, c in doc["post_training_comparators"]["seeds"].items():
-        prefix = json.loads((REPO_ROOT / c["finals_record"]["path"]).read_text())["products"][
-            f"depth_margin_real-s{seed}/final"].get("prefix")
+    for seed in doc["post_training_comparators"]["seeds"]:
+        c = DB.comparator(seed, REPO_ROOT)
+        loc = c.get("location") or {}
         rows.append((f"stage1_depth_baseline_s{seed}_final", c["final_sha256"],
-                     f"{prefix}/model.safetensors" if c["kept_on"] == "relay" else None,
+                     f"{loc['prefix']}/model.safetensors" if c["kept_on"] == "relay" and loc.get("prefix") else None,
                      f"R's seed-{seed} trained final (fp32): the seed-matched comparator at {seed}",
                      f"retrain {c['training_plan']['path']} (new weights, not these bytes)"))
+    rows += protected_model_rows()
+    other = {"stage1_v3_mse_r": (["V3-MSE-R-FL and V3-MSE-U-FL's direct control (maintainer brief 2026-12-15)"],
+                                 "a protected model (maintainer brief 2026-12-15, section 3)"),
+             "stage1_fl_init": (["v3_mse_fl_train (V3-MSE-R-FL / V3-MSE-U-FL), awaiting its grant"],
+                                "the current experiment's initialization (kept on the relay for Phase B)")}
     for key, sha, relay_copy, role, recon in rows:
+        cons, why = next(((c, w) for k, (c, w) in other.items() if key.startswith(k)),
+                         (consumers, "the baseline's anchor (maintainer decision 2026-12-08)"))
         row = {"artifact_id": key, "role": role,
                "identity": {"model_safetensors_sha256": sha},
                "identity_owner": DEPTH_BASELINE_REL, "relay_copy": relay_copy,
                "retention": "canonical", "protected": True,
-               "consumers": consumers, "open_consumers": consumers,
-               "_kept_for": "the baseline's anchor (maintainer decision 2026-12-08)"}
+               "consumers": cons, "open_consumers": cons, "_kept_for": why}
+        owners = {k: r for k, r, *_ in PROTECTED_MODELS} | {k: r for k, r, _ in FL_INITS}
+        row["identity_owner"] = owners.get(key, DEPTH_BASELINE_REL)
         out[key] = attach(row, sha, recon)
+    return out
+
+
+#: models the maintainer named protected by decision (2026-12-15 brief, section 3), with the retention record that
+#: says where each is kept now: (artifact id, retention record, product, weights file, role, reconstruction)
+PROTECTED_MODELS = (
+    ("stage1_v3_mse_r_s20260726_final", "logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_real_mse.json",
+     "depth_loop_real_mse-s20260726/final", "model.safetensors",
+     "V3-MSE-R's seed-20260726 final (fp32, 16 blocks on 36 logical layers): the V3 FL recoveries' direct control",
+     "retrain logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_real_mse.json (new weights)"),
+)
+#: the current experiment's inits (kept on the relay for Phase B): their init records, COMPLETE
+FL_INITS = (("stage1_fl_init_depth_margin_real_fl", "logs/stages/stage-1/depth_margin_selection/inits/"
+             "depth_margin_real_fl/init_record.json", "R-FL's untrained init (bf16): V3-MSE-R-FL's initialization"),
+            ("stage1_fl_init_depth_uniform_fl", "logs/stages/stage-1/depth_margin_selection/inits/"
+             "depth_uniform_fl/init_record.json", "U-FL-16's untrained init (bf16): V3-MSE-U-FL's initialization"))
+
+
+def protected_model_rows() -> list[tuple]:
+    """(id, sha256, relay copy NOW or None, role, reconstruction) for the decision-protected models and the current
+    inits, each from the record that owns its place."""
+    out = []
+    for key, rec, product, weights, role, recon in PROTECTED_MODELS:
+        p = REPO_ROOT / rec
+        if not p.is_file():
+            continue
+        prod = json.loads(p.read_text())["products"][product]
+        sha = prod["files_sha256"][weights]
+        relay = f"{prod['prefix']}/{weights}" if prod.get("kept_on") == "relay" else None
+        out.append((key, sha, relay, role, recon))
+    for key, rec, role in FL_INITS:
+        p = REPO_ROOT / rec
+        if not p.is_file():
+            continue
+        r = json.loads(p.read_text())
+        ri = r["relay"]["init"]
+        out.append((key, r["checkpoint"]["files_sha256"]["model.safetensors"], f"{ri['prefix']}/init/model.safetensors",
+                    role, "rebuild from the root teacher's kept blocks (inits.build; byte identity not verified)"))
     return out
 
 

@@ -254,8 +254,16 @@ class SavepointMirror(threading.Thread):
     start time (UTC) when not given."""
 
     def __init__(self, unit: str, out_dir: Path, ev_unit: Path, total_steps: int, prefix: str, every: float = WATCH_EVERY_S,
-                 d: dict | None = None, attempt: str | None = None):
+                 d: dict | None = None, attempt: str | None = None, formula_bytes: int | None = None, alert=None,
+                 stall_after: int = 2):
+        """``formula_bytes`` (a save point's formula size), ``alert(marker)`` and ``stall_after``: with a relay ledger,
+        a save point larger than the ledger's bound for it (formula + the per-object allowance) and a rotation whose
+        uploads were deferred ``stall_after`` save points in a row are reported at once (`alert`, the driver's marker)
+        and recorded (``relay_alerts.jsonl``), so a session never trains for hours with no new durable save point
+        unseen."""
         super().__init__(daemon=True)
+        self.formula_bytes, self.alert_fn, self.stall_after = formula_bytes, alert, int(stall_after)
+        self.deferred_since_durable: list[str] = []
         self.unit, self.out_dir, self.ev_unit, self.total = unit, Path(out_dir), Path(ev_unit), int(total_steps)
         self.prefix, self.every, self.d = prefix, every, d or DURABILITY
         self.attempt = attempt or time.strftime("mirror_%Y%m%dT%H%M%SZ", time.gmtime())
@@ -266,6 +274,15 @@ class SavepointMirror(threading.Thread):
 
     def records(self) -> list[dict]:
         return read_json(self.path) if self.path.is_file() else []
+
+    def alert(self, marker: str, detail: dict) -> None:
+        with (self.ev_unit / "relay_alerts.jsonl").open("a") as fh:
+            fh.write(json.dumps({"utc": utc(), "marker": marker, **detail}, default=str) + "\n")
+        if self.alert_fn is not None:
+            try:
+                self.alert_fn(marker)
+            except Exception:  # noqa: BLE001 -- a report never stops the watcher
+                pass
 
     def mirror_once(self) -> dict | None:
         """One rotation step under the pod-wide relay lock (`shared.pod.parallel_units.relay_lock`: a no-op unless
@@ -320,6 +337,10 @@ class SavepointMirror(threading.Thread):
             nbytes = sum(f.stat().st_size for f in files.values())
             ledger = ledger_from_env()
             if ledger is not None:
+                if self.formula_bytes is not None and nbytes > ledger.bound(self.formula_bytes):
+                    self.alert(f"RELAY_OBJECT_ABOVE_BOUND:{self.unit}:{tag}",
+                               {"bytes": nbytes, "bound": ledger.bound(self.formula_bytes),
+                                "formula_bytes": self.formula_bytes})
                 verdict = ledger.admit(nbytes, who=self.unit, what=f"save point {tag}")
                 if not verdict["fits"]:
                     #: deferred, never forced: the unit keeps training and its last durable save point stays; the
@@ -328,6 +349,15 @@ class SavepointMirror(threading.Thread):
                     with deferrals.open("a") as fh:
                         fh.write(json.dumps({"tag": tag, **{k: verdict[k] for k in (
                             "utc", "bytes", "added_bytes", "capacity_bytes")}}) + "\n")
+                    if tag not in self.deferred_since_durable:
+                        self.deferred_since_durable.append(tag)
+                        durable = [r["tag"] for r in recs if r.get("verified") and not retired(r)
+                                   and (r.get("handoff") or {}).get("verified")]
+                        detail = {"deferred": list(self.deferred_since_durable), "last_durable": durable[-1:] or None,
+                                  **{k: verdict[k] for k in ("added_bytes", "bytes", "capacity_bytes")}}
+                        self.alert(f"RELAY_DEFERRED:{self.unit}:{tag}", detail)
+                        if len(self.deferred_since_durable) >= self.stall_after:
+                            self.alert(f"RELAY_ROTATION_STALLED:{self.unit}:{len(self.deferred_since_durable)}", detail)
                     return {"tag": tag, "step": step, "deferred": True, "ledger": verdict}
             #: the intent before any byte moves: a process that ends mid-upload leaves its planned bytes counted
             #: (`parallel_units.object_state`: uncertain) until a removal confirms them absent
@@ -357,6 +387,7 @@ class SavepointMirror(threading.Thread):
         write_json(self.path, recs)
         if not rec["handoff"]["verified"]:
             return rec                          #: the previous save point stays until one hands off
+        self.deferred_since_durable = []        #: a new durable save point: the rotation flows again
         for old in recs:
             if old is not rec and old["step"] < rec["step"] and old.get("verified") and not retired(old):
                 remove_now(old, f"{self.unit}: {old['tag']} superseded by {tag}")

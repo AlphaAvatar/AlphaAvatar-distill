@@ -293,13 +293,15 @@ class RelayLedger:
         self.doc = doc
 
     @classmethod
-    def create(cls, path, *, capacity_bytes: int, roots, basis: str = "", register: bool = False) -> "RelayLedger":
+    def create(cls, path, *, capacity_bytes: int, roots, basis: str = "", register: bool = False,
+               object_allowance_bytes: int = 0) -> "RelayLedger":
         """The ledger of a session starting now. Each root's baseline -- what its records already hold, objects the
         relay's measured headroom already excludes -- is registered by its unit after its takeover (`register`), or
         here with ``register``; nothing is admitted before every root has one."""
         roots = [str(Path(r)) for r in roots]
         _write(Path(path), {"schema": LEDGER_SCHEMA, "created_utc": _utc(), "capacity_bytes": int(capacity_bytes),
-                            "roots": roots, "baselines": {}, "basis": basis})
+                            "roots": roots, "baselines": {}, "basis": basis,
+                            "object_allowance_bytes": int(object_allowance_bytes)})
         led = cls(path)
         if register:
             for r in roots:
@@ -319,6 +321,11 @@ class RelayLedger:
         self.doc["baselines"][root] = {"bytes": occ["bytes"], "items": occ["items"], "utc": _utc()}
         _write(self.path, self.doc)
         return self.doc["baselines"][root]
+
+    def bound(self, formula_bytes: int) -> int:
+        """The most one object of ``formula_bytes`` may carry: its formula size + the session's per-object allowance
+        (what the capacity was priced at); an object above it means the pricing is wrong and is reported."""
+        return int(formula_bytes) + int(self.doc.get("object_allowance_bytes") or 0)
 
     @property
     def log_path(self) -> Path:

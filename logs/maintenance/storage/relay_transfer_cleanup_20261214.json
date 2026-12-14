@@ -1,0 +1,510 @@
+{
+ "schema": "aadistill.maintenance.relay_transfer_cleanup/v1",
+ "decision": "maintainer brief 2026-12-15 (third FL review, base d39cd8c9), section 2: 「本轮明确批准清理……已经完成用途且没有后续消费者的重复权重副本……不再需要的……可安全重建的缓存」「第二优先级：清理已经确认无用的缓存和冗余副本。包括可重建且不存在实际消费者的历史 session bundle、临时传输对象和其他不必要的中间产物」",
+ "created_utc": "2026-12-14",
+ "relay": "AlphaAvatar/aadistill-artifacts",
+ "kept_with_reason": {
+  "transfer/stage3_sr/A-MIX-6cat-sr/*": "LIVE: the depth chain's training data (session.launch_spec stages it for every depth training session, Phase B included)",
+  "transfer/stage2_data_20260726.tar.zst": "named by scripts/shared/pod/run_env.sh (shared pod environment)",
+  "transfer/tool_generation/hybrid/*": "no byte-identical local copy verified (the staged task files may be their only copy); the study is closed but the data is not a cache",
+  "transfer/wheelhouse_*": "the pods' pinned environments (Phase B)",
+  "stage3_recovery_corpus_v2/*": "data; the ladders are staged by scripts/shared/pod (autoinit inputs)",
+  "permanent_controls/*, stage1/qwen3_0p6b_init_v0/*, stage0_calvol/finalists/*": "explicit retention decisions (permanent controls; canonical initialization; named by Stage-2 configs)",
+  "durable/*": "protected weights and secured evidence",
+  "session bundles": "retired by retire_relay_bundles.py (its own rule and tombstones)"
+ },
+ "objects": [
+  {
+   "path": "transfer/stage3_sr/A1-6cat-sr/ae1b31c119121568/blocks.npz",
+   "file_oid": "ae1b31c11912156844cbbb2a3a7486c56643330a3dfdf2d6f91b3d64cf96046c",
+   "size_bytes": 72008454,
+   "category": "closed-study training pack (transport copy)",
+   "reason": "the relay copy a closed Stage-3 kind staged; the byte-identical pack is the dev box's (re-hashed at deletion)",
+   "consumer_audit": "the packs' only launchers are the Stage-3 -sr kinds train_sr_a1 / train_sr_a2 / train_sr_c1 (token_matched_phase.PACKED_TRAIN_ARMS, stage3_relay_inputs): the teacher_modes study's three grants are all CLOSED (study-level closed), so no issue or launch can stage them; the depth chain stages only A-MIX-6cat-sr (session.launch_spec), which stays; analyses read the local packs",
+   "local_primary": "artifacts/stages/stage-2/teacher_modes/packs_6cat/A1-6cat-sr/blocks.npz"
+  },
+  {
+   "path": "transfer/stage3_sr/A2-6cat-sr/88246ecc330df9b7/blocks.npz",
+   "file_oid": "88246ecc330df9b7773d7902890c81c228bf858206d88451f1de6c85612d613f",
+   "size_bytes": 249545478,
+   "category": "closed-study training pack (transport copy)",
+   "reason": "the relay copy a closed Stage-3 kind staged; the byte-identical pack is the dev box's (re-hashed at deletion)",
+   "consumer_audit": "the packs' only launchers are the Stage-3 -sr kinds train_sr_a1 / train_sr_a2 / train_sr_c1 (token_matched_phase.PACKED_TRAIN_ARMS, stage3_relay_inputs): the teacher_modes study's three grants are all CLOSED (study-level closed), so no issue or launch can stage them; the depth chain stages only A-MIX-6cat-sr (session.launch_spec), which stays; analyses read the local packs",
+   "local_primary": "artifacts/stages/stage-2/teacher_modes/packs_6cat/A2-6cat-sr/blocks.npz"
+  },
+  {
+   "path": "transfer/stage3_sr/C1-6cat-sr/cd438b50261a52d4/blocks.npz",
+   "file_oid": "cd438b50261a52d417f1b57b99c1aefcb8f64533f84d357dcbf7bd9f07131133",
+   "size_bytes": 62817030,
+   "category": "closed-study training pack (transport copy)",
+   "reason": "the relay copy a closed Stage-3 kind staged; the byte-identical pack is the dev box's (re-hashed at deletion)",
+   "consumer_audit": "the packs' only launchers are the Stage-3 -sr kinds train_sr_a1 / train_sr_a2 / train_sr_c1 (token_matched_phase.PACKED_TRAIN_ARMS, stage3_relay_inputs): the teacher_modes study's three grants are all CLOSED (study-level closed), so no issue or launch can stage them; the depth chain stages only A-MIX-6cat-sr (session.launch_spec), which stays; analyses read the local packs",
+   "local_primary": "artifacts/stages/stage-2/teacher_modes/packs_6cat/C1-6cat-sr/blocks.npz"
+  },
+  {
+   "path": "transfer/stage3_sr/A2-6cat-sr/ad3b78fdf04818bf/audit.jsonl",
+   "file_oid": "ad3b78fdf04818bf95148e99212da4488d9ea601f74756dea31c5fa834780c4d",
+   "size_bytes": 12037068,
+   "category": "closed-study training pack (transport copy)",
+   "reason": "the A2 pack's audit file a closed Stage-3 kind staged; the byte-identical file is the dev box's",
+   "consumer_audit": "the packs' only launchers are the Stage-3 -sr kinds train_sr_a1 / train_sr_a2 / train_sr_c1 (token_matched_phase.PACKED_TRAIN_ARMS, stage3_relay_inputs): the teacher_modes study's three grants are all CLOSED (study-level closed), so no issue or launch can stage them; the depth chain stages only A-MIX-6cat-sr (session.launch_spec), which stays; analyses read the local packs",
+   "local_primary": "artifacts/stages/stage-2/teacher_modes/packs_6cat/A2-6cat-sr/audit.jsonl"
+  },
+  {
+   "path": "transfer/stage1_reasoning_inheritance/ri_diagnosis_20261113_130551/46cf7bfddeba30c3/resume.tgz",
+   "file_oid": "46cf7bfddeba30c3d487a987dd68c7f6362c68f67f06c5916cc39dec0f6db5bf",
+   "size_bytes": 20563107,
+   "category": "closed-kind resume archive",
+   "reason": "the resume archive of ri_diagnosis_20261113_130551; RI-LM1 CLOSED 2026-11-15 (both merges worse than deletion); the run's records are in logs/stages/stage-1/reasoning_inheritance/runs/ri_diagnosis_20261113_130551",
+   "consumer_audit": "no kind of reasoning_inheritance can be issued or resumed (study closed); no code reads the archive path; the evidence it packs is secured on the dev box"
+  },
+  {
+   "path": "transfer/stage1_reasoning_inheritance/ri_diagnosis_20261113_161911/840bf687563c862e/resume.tgz",
+   "file_oid": "840bf687563c862e343c11fc58699e72b65448f1a7063efa05ed82fb8a16f086",
+   "size_bytes": 20812251,
+   "category": "closed-kind resume archive",
+   "reason": "the resume archive of ri_diagnosis_20261113_161911; RI-LM1 CLOSED 2026-11-15 (both merges worse than deletion); the run's records are in logs/stages/stage-1/reasoning_inheritance/runs/ri_diagnosis_20261113_161911",
+   "consumer_audit": "no kind of reasoning_inheritance can be issued or resumed (study closed); no code reads the archive path; the evidence it packs is secured on the dev box"
+  },
+  {
+   "path": "transfer/stage1_reasoning_inheritance/ri_diagnosis_20261113_180718/ad8531eb5a1370f1/resume.tgz",
+   "file_oid": "ad8531eb5a1370f1769b9455e49087dfe4d88b54b04829c6cbd6e8ce095c6ad2",
+   "size_bytes": 20906051,
+   "category": "closed-kind resume archive",
+   "reason": "the resume archive of ri_diagnosis_20261113_180718; RI-LM1 CLOSED 2026-11-15 (both merges worse than deletion); the run's records are in logs/stages/stage-1/reasoning_inheritance/runs/ri_diagnosis_20261113_180718",
+   "consumer_audit": "no kind of reasoning_inheritance can be issued or resumed (study closed); no code reads the archive path; the evidence it packs is secured on the dev box"
+  },
+  {
+   "path": "transfer/stage1_reasoning_inheritance/ri_diagnosis_20261113_193508/166f7fc1a4ab920b/resume.tgz",
+   "file_oid": "166f7fc1a4ab920b214f503e493cfb453bfa42aaf20db70881c265a4c4bce91c",
+   "size_bytes": 20968891,
+   "category": "closed-kind resume archive",
+   "reason": "the resume archive of ri_diagnosis_20261113_193508; RI-LM1 CLOSED 2026-11-15 (both merges worse than deletion); the run's records are in logs/stages/stage-1/reasoning_inheritance/runs/ri_diagnosis_20261113_193508",
+   "consumer_audit": "no kind of reasoning_inheritance can be issued or resumed (study closed); no code reads the archive path; the evidence it packs is secured on the dev box"
+  },
+  {
+   "path": "transfer/stage1_depth_margin_selection/dms_train_20261204_005858/resume_dms_train_20261204_005858.tgz",
+   "file_oid": "2d81dd1d00698a4762fca27c220ca517cc96927963b849a3e5a58f3619129cbb",
+   "size_bytes": 88386,
+   "category": "closed-kind resume archive",
+   "reason": "a resume archive of the closed kind dms_train; the run it resumed is complete and its evidence is in the repository's run directory",
+   "consumer_audit": "the dms_train kind is CLOSED (its grant): no attempt can take the archive over; no code reads the path"
+  },
+  {
+   "path": "transfer/stage1_depth_merge/dmr1_merge_train_20261127_201532/resume_dmr1_merge_train_20261127_201532.tgz",
+   "file_oid": "b1aa52a0854fa9db47e0a56fb635bb7737849105f3a64cb5fbbfe14580b25b8b",
+   "size_bytes": 66510,
+   "category": "closed-kind resume archive",
+   "reason": "a resume archive of the closed kind dmr1_merge_train; the run it resumed is complete and its evidence is in the repository's run directory",
+   "consumer_audit": "the dmr1_merge_train kind is CLOSED (its grant): no attempt can take the archive over; no code reads the path"
+  },
+  {
+   "path": "transfer/stage1_depth_recurrence/dmr1_loop_train_20261130_195548/resume_dmr1_loop_train_20261130_195548.tgz",
+   "file_oid": "d76ac95120e5758fb98c1ea8f224707df44743091896dd27f3fda172422c6ecc",
+   "size_bytes": 104585,
+   "category": "closed-kind resume archive",
+   "reason": "a resume archive of the closed kind dmr1_loop_train; the run it resumed is complete and its evidence is in the repository's run directory",
+   "consumer_audit": "the dmr1_loop_train kind is CLOSED (its grant): no attempt can take the archive over; no code reads the path"
+  },
+  {
+   "path": "transfer/stage1_teacher_parent/tpi_train_20261117_180111/resume_tpi_train_20261117_180111.tgz",
+   "file_oid": "b2ceb2fff2c68f0786768dcb9527ec41f3320d7a2bcafcc995da20e9d112a60f",
+   "size_bytes": 26584,
+   "category": "closed-kind resume archive",
+   "reason": "a resume archive of the closed kind tpi_train; the run it resumed is complete and its evidence is in the repository's run directory",
+   "consumer_audit": "the tpi_train kind is CLOSED (its grant): no attempt can take the archive over; no code reads the path"
+  },
+  {
+   "path": "transfer/stage3_corpus_transfer_20260730.tar.gz",
+   "file_oid": "5e8e8014362d599d6465de35b743c8087e031a9f22622db15f645f6772f7be57",
+   "size_bytes": 7522410,
+   "category": "July pilot transport tarball",
+   "reason": "a 2026-07-30 pilot's transport tarball; the pilots are long complete",
+   "consumer_audit": "no script, config or source in the repository names the path (grep over scripts, src, configs)"
+  },
+  {
+   "path": "transfer/stage3_pilot_20260730.tar.gz",
+   "file_oid": "a33a87109a998f9cddba384d24977d8fee0b75e6476f4d3eb40fc0130d60796d",
+   "size_bytes": 1259924,
+   "category": "July pilot transport tarball",
+   "reason": "a 2026-07-30 pilot's transport tarball; the pilots are long complete",
+   "consumer_audit": "no script, config or source in the repository names the path (grep over scripts, src, configs)"
+  },
+  {
+   "path": "transfer/pilot_transfer_20260730.tar.gz",
+   "file_oid": "f4ba237dadbc083d3e247d07eeba05f20a9b5d4143c73582a1b2e540d8d6b114",
+   "size_bytes": 1652092,
+   "category": "July pilot transport tarball",
+   "reason": "a 2026-07-30 pilot's transport tarball; the pilots are long complete",
+   "consumer_audit": "no script, config or source in the repository names the path (grep over scripts, src, configs)"
+  }
+ ],
+ "tombstones": [
+  {
+   "path": "transfer/stage3_sr/A1-6cat-sr/ae1b31c119121568/blocks.npz",
+   "file_oid": "ae1b31c11912156844cbbb2a3a7486c56643330a3dfdf2d6f91b3d64cf96046c",
+   "size_bytes": 72008454,
+   "category": "closed-study training pack (transport copy)",
+   "reason": "the relay copy a closed Stage-3 kind staged; the byte-identical pack is the dev box's (re-hashed at deletion)",
+   "consumer_audit": "the packs' only launchers are the Stage-3 -sr kinds train_sr_a1 / train_sr_a2 / train_sr_c1 (token_matched_phase.PACKED_TRAIN_ARMS, stage3_relay_inputs): the teacher_modes study's three grants are all CLOSED (study-level closed), so no issue or launch can stage them; the depth chain stages only A-MIX-6cat-sr (session.launch_spec), which stays; analyses read the local packs",
+   "local_primary": "artifacts/stages/stage-2/teacher_modes/packs_6cat/A1-6cat-sr/blocks.npz",
+   "decision": "maintainer brief 2026-12-15 (third FL review, base d39cd8c9), section 2: 「本轮明确批准清理……已经完成用途且没有后续消费者的重复权重副本……不再需要的……可安全重建的缓存」「第二优先级：清理已经确认无用的缓存和冗余副本。包括可重建且不存在实际消费者的历史 session bundle、临时传输对象和其他不必要的中间产物」",
+   "written_utc": "2026-12-14T19:17:03Z",
+   "deleted_utc": "2026-12-14T19:17:20Z",
+   "removal": {
+    "removed_paths": [
+     "transfer/stage3_sr/A1-6cat-sr/ae1b31c119121568/blocks.npz"
+    ],
+    "lfs_objects_deleted": 1,
+    "freed_bytes": 72008454,
+    "shared_oids_kept": [],
+    "paths_left": [],
+    "lfs_left": [],
+    "verified_absent": true,
+    "error": null
+   }
+  },
+  {
+   "path": "transfer/stage3_sr/A2-6cat-sr/88246ecc330df9b7/blocks.npz",
+   "file_oid": "88246ecc330df9b7773d7902890c81c228bf858206d88451f1de6c85612d613f",
+   "size_bytes": 249545478,
+   "category": "closed-study training pack (transport copy)",
+   "reason": "the relay copy a closed Stage-3 kind staged; the byte-identical pack is the dev box's (re-hashed at deletion)",
+   "consumer_audit": "the packs' only launchers are the Stage-3 -sr kinds train_sr_a1 / train_sr_a2 / train_sr_c1 (token_matched_phase.PACKED_TRAIN_ARMS, stage3_relay_inputs): the teacher_modes study's three grants are all CLOSED (study-level closed), so no issue or launch can stage them; the depth chain stages only A-MIX-6cat-sr (session.launch_spec), which stays; analyses read the local packs",
+   "local_primary": "artifacts/stages/stage-2/teacher_modes/packs_6cat/A2-6cat-sr/blocks.npz",
+   "decision": "maintainer brief 2026-12-15 (third FL review, base d39cd8c9), section 2: 「本轮明确批准清理……已经完成用途且没有后续消费者的重复权重副本……不再需要的……可安全重建的缓存」「第二优先级：清理已经确认无用的缓存和冗余副本。包括可重建且不存在实际消费者的历史 session bundle、临时传输对象和其他不必要的中间产物」",
+   "written_utc": "2026-12-14T19:17:21Z",
+   "deleted_utc": "2026-12-14T19:17:38Z",
+   "removal": {
+    "removed_paths": [
+     "transfer/stage3_sr/A2-6cat-sr/88246ecc330df9b7/blocks.npz"
+    ],
+    "lfs_objects_deleted": 1,
+    "freed_bytes": 249545478,
+    "shared_oids_kept": [],
+    "paths_left": [],
+    "lfs_left": [],
+    "verified_absent": true,
+    "error": null
+   }
+  },
+  {
+   "path": "transfer/stage3_sr/C1-6cat-sr/cd438b50261a52d4/blocks.npz",
+   "file_oid": "cd438b50261a52d417f1b57b99c1aefcb8f64533f84d357dcbf7bd9f07131133",
+   "size_bytes": 62817030,
+   "category": "closed-study training pack (transport copy)",
+   "reason": "the relay copy a closed Stage-3 kind staged; the byte-identical pack is the dev box's (re-hashed at deletion)",
+   "consumer_audit": "the packs' only launchers are the Stage-3 -sr kinds train_sr_a1 / train_sr_a2 / train_sr_c1 (token_matched_phase.PACKED_TRAIN_ARMS, stage3_relay_inputs): the teacher_modes study's three grants are all CLOSED (study-level closed), so no issue or launch can stage them; the depth chain stages only A-MIX-6cat-sr (session.launch_spec), which stays; analyses read the local packs",
+   "local_primary": "artifacts/stages/stage-2/teacher_modes/packs_6cat/C1-6cat-sr/blocks.npz",
+   "decision": "maintainer brief 2026-12-15 (third FL review, base d39cd8c9), section 2: 「本轮明确批准清理……已经完成用途且没有后续消费者的重复权重副本……不再需要的……可安全重建的缓存」「第二优先级：清理已经确认无用的缓存和冗余副本。包括可重建且不存在实际消费者的历史 session bundle、临时传输对象和其他不必要的中间产物」",
+   "written_utc": "2026-12-14T19:17:38Z",
+   "deleted_utc": "2026-12-14T19:17:55Z",
+   "removal": {
+    "removed_paths": [
+     "transfer/stage3_sr/C1-6cat-sr/cd438b50261a52d4/blocks.npz"
+    ],
+    "lfs_objects_deleted": 1,
+    "freed_bytes": 62817030,
+    "shared_oids_kept": [],
+    "paths_left": [],
+    "lfs_left": [],
+    "verified_absent": true,
+    "error": null
+   }
+  },
+  {
+   "path": "transfer/stage3_sr/A2-6cat-sr/ad3b78fdf04818bf/audit.jsonl",
+   "file_oid": "ad3b78fdf04818bf95148e99212da4488d9ea601f74756dea31c5fa834780c4d",
+   "size_bytes": 12037068,
+   "category": "closed-study training pack (transport copy)",
+   "reason": "the A2 pack's audit file a closed Stage-3 kind staged; the byte-identical file is the dev box's",
+   "consumer_audit": "the packs' only launchers are the Stage-3 -sr kinds train_sr_a1 / train_sr_a2 / train_sr_c1 (token_matched_phase.PACKED_TRAIN_ARMS, stage3_relay_inputs): the teacher_modes study's three grants are all CLOSED (study-level closed), so no issue or launch can stage them; the depth chain stages only A-MIX-6cat-sr (session.launch_spec), which stays; analyses read the local packs",
+   "local_primary": "artifacts/stages/stage-2/teacher_modes/packs_6cat/A2-6cat-sr/audit.jsonl",
+   "decision": "maintainer brief 2026-12-15 (third FL review, base d39cd8c9), section 2: 「本轮明确批准清理……已经完成用途且没有后续消费者的重复权重副本……不再需要的……可安全重建的缓存」「第二优先级：清理已经确认无用的缓存和冗余副本。包括可重建且不存在实际消费者的历史 session bundle、临时传输对象和其他不必要的中间产物」",
+   "written_utc": "2026-12-14T19:17:55Z",
+   "deleted_utc": "2026-12-14T19:18:13Z",
+   "removal": {
+    "removed_paths": [
+     "transfer/stage3_sr/A2-6cat-sr/ad3b78fdf04818bf/audit.jsonl"
+    ],
+    "lfs_objects_deleted": 1,
+    "freed_bytes": 12037068,
+    "shared_oids_kept": [],
+    "paths_left": [],
+    "lfs_left": [],
+    "verified_absent": true,
+    "error": null
+   }
+  },
+  {
+   "path": "transfer/stage1_reasoning_inheritance/ri_diagnosis_20261113_130551/46cf7bfddeba30c3/resume.tgz",
+   "file_oid": "46cf7bfddeba30c3d487a987dd68c7f6362c68f67f06c5916cc39dec0f6db5bf",
+   "size_bytes": 20563107,
+   "category": "closed-kind resume archive",
+   "reason": "the resume archive of ri_diagnosis_20261113_130551; RI-LM1 CLOSED 2026-11-15 (both merges worse than deletion); the run's records are in logs/stages/stage-1/reasoning_inheritance/runs/ri_diagnosis_20261113_130551",
+   "consumer_audit": "no kind of reasoning_inheritance can be issued or resumed (study closed); no code reads the archive path; the evidence it packs is secured on the dev box",
+   "local_primary": null,
+   "decision": "maintainer brief 2026-12-15 (third FL review, base d39cd8c9), section 2: 「本轮明确批准清理……已经完成用途且没有后续消费者的重复权重副本……不再需要的……可安全重建的缓存」「第二优先级：清理已经确认无用的缓存和冗余副本。包括可重建且不存在实际消费者的历史 session bundle、临时传输对象和其他不必要的中间产物」",
+   "written_utc": "2026-12-14T19:18:13Z",
+   "deleted_utc": "2026-12-14T19:18:30Z",
+   "removal": {
+    "removed_paths": [
+     "transfer/stage1_reasoning_inheritance/ri_diagnosis_20261113_130551/46cf7bfddeba30c3/resume.tgz"
+    ],
+    "lfs_objects_deleted": 1,
+    "freed_bytes": 20563107,
+    "shared_oids_kept": [],
+    "paths_left": [],
+    "lfs_left": [],
+    "verified_absent": true,
+    "error": null
+   }
+  },
+  {
+   "path": "transfer/stage1_reasoning_inheritance/ri_diagnosis_20261113_161911/840bf687563c862e/resume.tgz",
+   "file_oid": "840bf687563c862e343c11fc58699e72b65448f1a7063efa05ed82fb8a16f086",
+   "size_bytes": 20812251,
+   "category": "closed-kind resume archive",
+   "reason": "the resume archive of ri_diagnosis_20261113_161911; RI-LM1 CLOSED 2026-11-15 (both merges worse than deletion); the run's records are in logs/stages/stage-1/reasoning_inheritance/runs/ri_diagnosis_20261113_161911",
+   "consumer_audit": "no kind of reasoning_inheritance can be issued or resumed (study closed); no code reads the archive path; the evidence it packs is secured on the dev box",
+   "local_primary": null,
+   "decision": "maintainer brief 2026-12-15 (third FL review, base d39cd8c9), section 2: 「本轮明确批准清理……已经完成用途且没有后续消费者的重复权重副本……不再需要的……可安全重建的缓存」「第二优先级：清理已经确认无用的缓存和冗余副本。包括可重建且不存在实际消费者的历史 session bundle、临时传输对象和其他不必要的中间产物」",
+   "written_utc": "2026-12-14T19:18:30Z",
+   "deleted_utc": "2026-12-14T19:18:47Z",
+   "removal": {
+    "removed_paths": [
+     "transfer/stage1_reasoning_inheritance/ri_diagnosis_20261113_161911/840bf687563c862e/resume.tgz"
+    ],
+    "lfs_objects_deleted": 1,
+    "freed_bytes": 20812251,
+    "shared_oids_kept": [],
+    "paths_left": [],
+    "lfs_left": [],
+    "verified_absent": true,
+    "error": null
+   }
+  },
+  {
+   "path": "transfer/stage1_reasoning_inheritance/ri_diagnosis_20261113_180718/ad8531eb5a1370f1/resume.tgz",
+   "file_oid": "ad8531eb5a1370f1769b9455e49087dfe4d88b54b04829c6cbd6e8ce095c6ad2",
+   "size_bytes": 20906051,
+   "category": "closed-kind resume archive",
+   "reason": "the resume archive of ri_diagnosis_20261113_180718; RI-LM1 CLOSED 2026-11-15 (both merges worse than deletion); the run's records are in logs/stages/stage-1/reasoning_inheritance/runs/ri_diagnosis_20261113_180718",
+   "consumer_audit": "no kind of reasoning_inheritance can be issued or resumed (study closed); no code reads the archive path; the evidence it packs is secured on the dev box",
+   "local_primary": null,
+   "decision": "maintainer brief 2026-12-15 (third FL review, base d39cd8c9), section 2: 「本轮明确批准清理……已经完成用途且没有后续消费者的重复权重副本……不再需要的……可安全重建的缓存」「第二优先级：清理已经确认无用的缓存和冗余副本。包括可重建且不存在实际消费者的历史 session bundle、临时传输对象和其他不必要的中间产物」",
+   "written_utc": "2026-12-14T19:18:47Z",
+   "deleted_utc": "2026-12-14T19:19:04Z",
+   "removal": {
+    "removed_paths": [
+     "transfer/stage1_reasoning_inheritance/ri_diagnosis_20261113_180718/ad8531eb5a1370f1/resume.tgz"
+    ],
+    "lfs_objects_deleted": 1,
+    "freed_bytes": 20906051,
+    "shared_oids_kept": [],
+    "paths_left": [],
+    "lfs_left": [],
+    "verified_absent": true,
+    "error": null
+   }
+  },
+  {
+   "path": "transfer/stage1_reasoning_inheritance/ri_diagnosis_20261113_193508/166f7fc1a4ab920b/resume.tgz",
+   "file_oid": "166f7fc1a4ab920b214f503e493cfb453bfa42aaf20db70881c265a4c4bce91c",
+   "size_bytes": 20968891,
+   "category": "closed-kind resume archive",
+   "reason": "the resume archive of ri_diagnosis_20261113_193508; RI-LM1 CLOSED 2026-11-15 (both merges worse than deletion); the run's records are in logs/stages/stage-1/reasoning_inheritance/runs/ri_diagnosis_20261113_193508",
+   "consumer_audit": "no kind of reasoning_inheritance can be issued or resumed (study closed); no code reads the archive path; the evidence it packs is secured on the dev box",
+   "local_primary": null,
+   "decision": "maintainer brief 2026-12-15 (third FL review, base d39cd8c9), section 2: 「本轮明确批准清理……已经完成用途且没有后续消费者的重复权重副本……不再需要的……可安全重建的缓存」「第二优先级：清理已经确认无用的缓存和冗余副本。包括可重建且不存在实际消费者的历史 session bundle、临时传输对象和其他不必要的中间产物」",
+   "written_utc": "2026-12-14T19:19:04Z",
+   "deleted_utc": "2026-12-14T19:19:22Z",
+   "removal": {
+    "removed_paths": [
+     "transfer/stage1_reasoning_inheritance/ri_diagnosis_20261113_193508/166f7fc1a4ab920b/resume.tgz"
+    ],
+    "lfs_objects_deleted": 1,
+    "freed_bytes": 20968891,
+    "shared_oids_kept": [],
+    "paths_left": [],
+    "lfs_left": [],
+    "verified_absent": true,
+    "error": null
+   }
+  },
+  {
+   "path": "transfer/stage1_depth_margin_selection/dms_train_20261204_005858/resume_dms_train_20261204_005858.tgz",
+   "file_oid": "2d81dd1d00698a4762fca27c220ca517cc96927963b849a3e5a58f3619129cbb",
+   "size_bytes": 88386,
+   "category": "closed-kind resume archive",
+   "reason": "a resume archive of the closed kind dms_train; the run it resumed is complete and its evidence is in the repository's run directory",
+   "consumer_audit": "the dms_train kind is CLOSED (its grant): no attempt can take the archive over; no code reads the path",
+   "local_primary": null,
+   "decision": "maintainer brief 2026-12-15 (third FL review, base d39cd8c9), section 2: 「本轮明确批准清理……已经完成用途且没有后续消费者的重复权重副本……不再需要的……可安全重建的缓存」「第二优先级：清理已经确认无用的缓存和冗余副本。包括可重建且不存在实际消费者的历史 session bundle、临时传输对象和其他不必要的中间产物」",
+   "written_utc": "2026-12-14T19:19:22Z",
+   "deleted_utc": "2026-12-14T19:19:40Z",
+   "removal": {
+    "removed_paths": [
+     "transfer/stage1_depth_margin_selection/dms_train_20261204_005858/resume_dms_train_20261204_005858.tgz"
+    ],
+    "lfs_objects_deleted": 1,
+    "freed_bytes": 88386,
+    "shared_oids_kept": [],
+    "paths_left": [],
+    "lfs_left": [],
+    "verified_absent": true,
+    "error": null
+   }
+  },
+  {
+   "path": "transfer/stage1_depth_merge/dmr1_merge_train_20261127_201532/resume_dmr1_merge_train_20261127_201532.tgz",
+   "file_oid": "b1aa52a0854fa9db47e0a56fb635bb7737849105f3a64cb5fbbfe14580b25b8b",
+   "size_bytes": 66510,
+   "category": "closed-kind resume archive",
+   "reason": "a resume archive of the closed kind dmr1_merge_train; the run it resumed is complete and its evidence is in the repository's run directory",
+   "consumer_audit": "the dmr1_merge_train kind is CLOSED (its grant): no attempt can take the archive over; no code reads the path",
+   "local_primary": null,
+   "decision": "maintainer brief 2026-12-15 (third FL review, base d39cd8c9), section 2: 「本轮明确批准清理……已经完成用途且没有后续消费者的重复权重副本……不再需要的……可安全重建的缓存」「第二优先级：清理已经确认无用的缓存和冗余副本。包括可重建且不存在实际消费者的历史 session bundle、临时传输对象和其他不必要的中间产物」",
+   "written_utc": "2026-12-14T19:19:40Z",
+   "deleted_utc": "2026-12-14T19:19:57Z",
+   "removal": {
+    "removed_paths": [
+     "transfer/stage1_depth_merge/dmr1_merge_train_20261127_201532/resume_dmr1_merge_train_20261127_201532.tgz"
+    ],
+    "lfs_objects_deleted": 1,
+    "freed_bytes": 66510,
+    "shared_oids_kept": [],
+    "paths_left": [],
+    "lfs_left": [],
+    "verified_absent": true,
+    "error": null
+   }
+  },
+  {
+   "path": "transfer/stage1_depth_recurrence/dmr1_loop_train_20261130_195548/resume_dmr1_loop_train_20261130_195548.tgz",
+   "file_oid": "d76ac95120e5758fb98c1ea8f224707df44743091896dd27f3fda172422c6ecc",
+   "size_bytes": 104585,
+   "category": "closed-kind resume archive",
+   "reason": "a resume archive of the closed kind dmr1_loop_train; the run it resumed is complete and its evidence is in the repository's run directory",
+   "consumer_audit": "the dmr1_loop_train kind is CLOSED (its grant): no attempt can take the archive over; no code reads the path",
+   "local_primary": null,
+   "decision": "maintainer brief 2026-12-15 (third FL review, base d39cd8c9), section 2: 「本轮明确批准清理……已经完成用途且没有后续消费者的重复权重副本……不再需要的……可安全重建的缓存」「第二优先级：清理已经确认无用的缓存和冗余副本。包括可重建且不存在实际消费者的历史 session bundle、临时传输对象和其他不必要的中间产物」",
+   "written_utc": "2026-12-14T19:19:57Z",
+   "deleted_utc": "2026-12-14T19:20:14Z",
+   "removal": {
+    "removed_paths": [
+     "transfer/stage1_depth_recurrence/dmr1_loop_train_20261130_195548/resume_dmr1_loop_train_20261130_195548.tgz"
+    ],
+    "lfs_objects_deleted": 1,
+    "freed_bytes": 104585,
+    "shared_oids_kept": [],
+    "paths_left": [],
+    "lfs_left": [],
+    "verified_absent": true,
+    "error": null
+   }
+  },
+  {
+   "path": "transfer/stage1_teacher_parent/tpi_train_20261117_180111/resume_tpi_train_20261117_180111.tgz",
+   "file_oid": "b2ceb2fff2c68f0786768dcb9527ec41f3320d7a2bcafcc995da20e9d112a60f",
+   "size_bytes": 26584,
+   "category": "closed-kind resume archive",
+   "reason": "a resume archive of the closed kind tpi_train; the run it resumed is complete and its evidence is in the repository's run directory",
+   "consumer_audit": "the tpi_train kind is CLOSED (its grant): no attempt can take the archive over; no code reads the path",
+   "local_primary": null,
+   "decision": "maintainer brief 2026-12-15 (third FL review, base d39cd8c9), section 2: 「本轮明确批准清理……已经完成用途且没有后续消费者的重复权重副本……不再需要的……可安全重建的缓存」「第二优先级：清理已经确认无用的缓存和冗余副本。包括可重建且不存在实际消费者的历史 session bundle、临时传输对象和其他不必要的中间产物」",
+   "written_utc": "2026-12-14T19:20:14Z",
+   "deleted_utc": "2026-12-14T19:20:31Z",
+   "removal": {
+    "removed_paths": [
+     "transfer/stage1_teacher_parent/tpi_train_20261117_180111/resume_tpi_train_20261117_180111.tgz"
+    ],
+    "lfs_objects_deleted": 1,
+    "freed_bytes": 26584,
+    "shared_oids_kept": [],
+    "paths_left": [],
+    "lfs_left": [],
+    "verified_absent": true,
+    "error": null
+   }
+  },
+  {
+   "path": "transfer/stage3_corpus_transfer_20260730.tar.gz",
+   "file_oid": "5e8e8014362d599d6465de35b743c8087e031a9f22622db15f645f6772f7be57",
+   "size_bytes": 7522410,
+   "category": "July pilot transport tarball",
+   "reason": "a 2026-07-30 pilot's transport tarball; the pilots are long complete",
+   "consumer_audit": "no script, config or source in the repository names the path (grep over scripts, src, configs)",
+   "local_primary": null,
+   "decision": "maintainer brief 2026-12-15 (third FL review, base d39cd8c9), section 2: 「本轮明确批准清理……已经完成用途且没有后续消费者的重复权重副本……不再需要的……可安全重建的缓存」「第二优先级：清理已经确认无用的缓存和冗余副本。包括可重建且不存在实际消费者的历史 session bundle、临时传输对象和其他不必要的中间产物」",
+   "written_utc": "2026-12-14T19:20:31Z",
+   "deleted_utc": "2026-12-14T19:20:52Z",
+   "removal": {
+    "removed_paths": [
+     "transfer/stage3_corpus_transfer_20260730.tar.gz"
+    ],
+    "lfs_objects_deleted": 1,
+    "freed_bytes": 7522410,
+    "shared_oids_kept": [],
+    "paths_left": [],
+    "lfs_left": [],
+    "verified_absent": true,
+    "error": null
+   }
+  },
+  {
+   "path": "transfer/stage3_pilot_20260730.tar.gz",
+   "file_oid": "a33a87109a998f9cddba384d24977d8fee0b75e6476f4d3eb40fc0130d60796d",
+   "size_bytes": 1259924,
+   "category": "July pilot transport tarball",
+   "reason": "a 2026-07-30 pilot's transport tarball; the pilots are long complete",
+   "consumer_audit": "no script, config or source in the repository names the path (grep over scripts, src, configs)",
+   "local_primary": null,
+   "decision": "maintainer brief 2026-12-15 (third FL review, base d39cd8c9), section 2: 「本轮明确批准清理……已经完成用途且没有后续消费者的重复权重副本……不再需要的……可安全重建的缓存」「第二优先级：清理已经确认无用的缓存和冗余副本。包括可重建且不存在实际消费者的历史 session bundle、临时传输对象和其他不必要的中间产物」",
+   "written_utc": "2026-12-14T19:20:52Z",
+   "deleted_utc": "2026-12-14T19:21:12Z",
+   "removal": {
+    "removed_paths": [
+     "transfer/stage3_pilot_20260730.tar.gz"
+    ],
+    "lfs_objects_deleted": 1,
+    "freed_bytes": 1259924,
+    "shared_oids_kept": [],
+    "paths_left": [],
+    "lfs_left": [],
+    "verified_absent": true,
+    "error": null
+   }
+  },
+  {
+   "path": "transfer/pilot_transfer_20260730.tar.gz",
+   "file_oid": "f4ba237dadbc083d3e247d07eeba05f20a9b5d4143c73582a1b2e540d8d6b114",
+   "size_bytes": 1652092,
+   "category": "July pilot transport tarball",
+   "reason": "a 2026-07-30 pilot's transport tarball; the pilots are long complete",
+   "consumer_audit": "no script, config or source in the repository names the path (grep over scripts, src, configs)",
+   "local_primary": null,
+   "decision": "maintainer brief 2026-12-15 (third FL review, base d39cd8c9), section 2: 「本轮明确批准清理……已经完成用途且没有后续消费者的重复权重副本……不再需要的……可安全重建的缓存」「第二优先级：清理已经确认无用的缓存和冗余副本。包括可重建且不存在实际消费者的历史 session bundle、临时传输对象和其他不必要的中间产物」",
+   "written_utc": "2026-12-14T19:21:12Z",
+   "deleted_utc": "2026-12-14T19:21:33Z",
+   "removal": {
+    "removed_paths": [
+     "transfer/pilot_transfer_20260730.tar.gz"
+    ],
+    "lfs_objects_deleted": 1,
+    "freed_bytes": 1652092,
+    "shared_oids_kept": [],
+    "paths_left": [],
+    "lfs_left": [],
+    "verified_absent": true,
+    "error": null
+   }
+  }
+ ],
+ "last_run": {
+  "utc": "2026-12-14T19:21:33Z",
+  "execute": true,
+  "freed_bytes": 490378821,
+  "refused": []
+ }
+}

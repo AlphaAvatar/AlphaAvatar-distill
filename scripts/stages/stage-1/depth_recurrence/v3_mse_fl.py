@@ -323,6 +323,43 @@ def arm_entry(arm: str, src_arm: dict, root: Path = REPO) -> dict:
     return a
 
 
+#: V3-MSE-R's training session: the same architecture, recipe, trainer and serializer as the FL arms, so its sealed
+#: save points and final are the measured sizes the formula sizes are checked against
+V3_RUN = "logs/stages/stage-1/depth_recurrence/runs/v3_mse_train_20261212_122313"
+#: the allowance over the formula sizes is this many times the largest overhead measured, rounded up to a whole MiB
+#: (maintainer review 2026-12-15, P1): the overhead is the safetensors headers (tensor names, shapes, offsets), the
+#: pickled trainer state's framing (optimizer groups, scheduler, RNG states), the configs and the resume identity --
+#: all of it grows with names and metadata, none with the parameters; 4x covers doubled names and metadata twice over
+ALLOWANCE_FACTOR = 4
+MIB = 2 ** 20
+
+
+def object_allowance(root: Path = REPO) -> dict:
+    """The bytes each relay object may carry beyond its formula size (``checkpoint_bytes``): measured from V3-MSE-R's
+    sealed records -- every save point's files and the final's, as uploaded and verified -- minus the formula sizes;
+    the allowance is ``ALLOWANCE_FACTOR`` x the largest overhead, rounded up to a whole MiB. The quote, the launch's
+    relay check, the pod's ledger and a one-arm resume all price each object at formula + allowance
+    (`depth_merge.session.training_relay_need`)."""
+    cb = read_json(Path(root) / rel(V3_DESIGN))["arms"][VT.ARM]["checkpoint_bytes"]
+    ev = Path(root) / V3_RUN / f"evidence/{VT.ARM}-s{SEED}"
+    sps = [r for r in read_json(ev / "savepoints.json") if r.get("verified")]
+    fin = read_json(ev / "final.json")
+    sp_bytes = sorted({sum(int(v) for v in r["bytes"].values()) for r in sps})
+    fin_bytes = sum(int(v) for v in fin["bytes"].values())
+    over = {"save_point": max(sp_bytes) - int(cb["save_point"]), "final": fin_bytes - int(cb["final_fp32"])}
+    if min(over.values()) < 0:
+        raise FLError(f"a measured object is SMALLER than its formula size: {over}")
+    a = -(-ALLOWANCE_FACTOR * max(over.values()) // MIB) * MIB
+    return {"bytes": a, "rule": f"{ALLOWANCE_FACTOR} x the largest measured overhead over the formula size, rounded up "
+                                "to a whole MiB; every relay object (save point, final) is priced and admitted at its "
+                                "formula size + this",
+            "formula_bytes": {"save_point": int(cb["save_point"]), "final": int(cb["final_fp32"])},
+            "measured": {"source": f"{V3_RUN}/evidence/{VT.ARM}-s{SEED}/{{savepoints,final}}.json",
+                         "save_points": len(sps), "save_point_bytes": sp_bytes, "final_bytes": fin_bytes,
+                         "save_point_files": sps[0]["bytes"], "final_files": fin["bytes"]},
+            "overhead_bytes": over, "factor": ALLOWANCE_FACTOR}
+
+
 def design_doc(root: Path = REPO) -> dict:
     """V3-MSE-R's committed training design with ONLY: schema, status, arms, the training keys naming the arms
     (unit_order, plans, seed_decision), schedules, the monitor's steps and its step-0 source, storage placement,
@@ -360,7 +397,10 @@ def design_doc(root: Path = REPO) -> dict:
     st = out["storage"]
     st["phase_2_finals"] = {"placement": {a: "relay" for a in ORDER},
                             "_placement": "each final kept on the relay like V3-MSE-R's; R's init, both R finals and "
-                                          "V3-MSE-R's final stay where they are, never deleted or moved"}
+                                          "V3-MSE-R's final are KEPT (protected, never deleted): their bytes and "
+                                          "identity never change, their place may, by a verified relocation record "
+                                          "(maintainer brief 2026-12-15)"}
+    st["object_allowance"] = object_allowance(root)
     st["parallel"] = ("both arms' save-point rotations share the relay: every relay mutation of a rotation (upload, "
                       "verify, handoff, removal) and each final's put holds one pod-wide lock, so at most one transient "
                       "save point exists at a time (session.pair_relay_need)")
@@ -431,6 +471,8 @@ ALLOWED = {
     "diagnostics.longest_block": "the longest recurrent block derived per mapping, the endpoints and the ranking",
     "storage.phase_2_finals": "both finals on the relay",
     "storage.parallel": "the shared relay lock of the parallel session",
+    "storage.object_allowance": "each relay object priced and admitted at its formula size + the allowance measured "
+                                "from V3-MSE-R's sealed objects (maintainer review 2026-12-15, P1)",
     "comparator": "V3-MSE-R (the direct control) and R (the baseline), both reused",
     "analysis": "the three comparisons of the brief",
     "execution": "the parallel session",

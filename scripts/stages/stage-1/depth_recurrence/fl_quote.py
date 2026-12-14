@@ -304,12 +304,14 @@ def storage(relay: dict) -> dict:
     the session's own arithmetic (`session.pair_relay_need`), and with the byte ledger (`parallel_units.RelayLedger`)
     it is also the most the pair can ever hold: an upload that does not fit is deferred, never forced."""
     from stages.depth_merge import session as S
-    sizes = read(REPO / "configs/stages/stage-1/depth_recurrence/v3_mse_training_design.json")["arms"][
-        "depth_loop_real_mse"]["checkpoint_bytes"]
+    arms = ("depth_loop_rfl_mse", "depth_loop_ufl_mse")
+    sizes = read(REPO / "configs/stages/stage-1/depth_recurrence/v3_mse_fl_training_design.json")["arms"][arms[0]][
+        "checkpoint_bytes"]
     sz = {"save_point": int(sizes["save_point"]), "final_fp32": int(sizes["final_fp32"])}
-    plan = read(REC / "plans/training_plan_depth_loop_real_mse.json")
-    one = S.training_relay_need("depth_loop_real_mse", plan, {}, sz)
-    pair = S.pair_relay_need({"a": one, "b": one}, int(one["margin_bytes"]))
+    #: the pair's own plans and design (its per-object allowance), exactly as the launch's relay check prices them
+    needs = {a: S.training_relay_need(a, read(REC / f"plans/training_plan_{a}.json"), {}, sz) for a in arms}
+    one = needs[arms[0]]
+    pair = S.pair_relay_need(needs, max(int(n["margin_bytes"]) for n in needs.values()))
     init = int(sizes["init_bf16"]) + (1 << 20)
     phase_a = 2 * init + GIB
     head = int(relay.get("headroom_bytes") or 0)
@@ -351,8 +353,13 @@ def storage(relay: dict) -> dict:
             "feasible": False,
             "why": "the dev box's uplink (about 0.72 MB/s) makes one save point's restore to a new pod take about "
                    f"{sp / 0.72e6 / 3600:.1f} h: recovery in practice lost"}}
-    return {"sizes_bytes": {**sz, "init": init, "source": "V3-MSE-R's measured checkpoint sizes (the same "
-                                                          "architecture and 16 blocks)"},
+    return {"sizes_bytes": {**sz, "init": init, "source": "the formula sizes of the 16-block architecture "
+                                                          "(checkpoint_bytes; V3-MSE-R's)",
+                            "object_allowance_bytes": one["object_allowance_bytes"],
+                            "admission_sizes": one["admission_sizes"],
+                            "measured": (one.get("measured") or {}).get("sizes")},
+            "pair_need_bytes": pair["need_bytes"], "pair_peak_bytes": pair["peak_bytes"],
+            "pair_measured_replay": pair.get("measured"),
             "phase_a_done": done, "phase_a_need_gib": round(phase_a / GIB, 2),
             "relay_headroom_gib": round(head / GIB, 2), "headroom_after_phase_a_gib": round(after_a / GIB, 2),
             "phase_b_one_arm_need_gib": one["need_gib"], "phase_b_pair_need_gib": pair["need_gib"],
@@ -362,9 +369,10 @@ def storage(relay: dict) -> dict:
             "pair_rule": pair["rule"], "bound_by": "the relay ledger (parallel_units.RelayLedger): the pair never holds "
                                                    "more than the need less its margin, in bytes, failures included",
             "container_disk_gb_per_pod": 300, "options": options,
-            "protected_on_relay": "R's init, R's seed-20260801 final, V3-MSE-R's final and the two FL inits (anchors; "
-                                  "never deleted or moved), the permanent controls, the canonical 0.6B init, the "
-                                  "pinned wheelhouses"}
+            "protected": "kept, never deleted, wherever their retention records place them (maintainer brief "
+                         "2026-12-15: a place may change by a verified relocation, the bytes and identity never): R's "
+                         "init and both R finals, V3-MSE-R's final, the two FL inits (on the relay for Phase B), the "
+                         "permanent controls, the canonical 0.6B init, the pinned wheelhouses, the A-MIX training pack"}
 
 
 def quote(live: bool = False) -> dict:

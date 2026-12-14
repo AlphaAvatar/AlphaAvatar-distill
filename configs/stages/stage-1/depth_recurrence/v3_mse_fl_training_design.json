@@ -622,12 +622,46 @@
     "depth_loop_rfl_mse": "relay",
     "depth_loop_ufl_mse": "relay"
    },
-   "_placement": "each final kept on the relay like V3-MSE-R's; R's init, both R finals and V3-MSE-R's final stay where they are, never deleted or moved"
+   "_placement": "each final kept on the relay like V3-MSE-R's; R's init, both R finals and V3-MSE-R's final are KEPT (protected, never deleted): their bytes and identity never change, their place may, by a verified relocation record (maintainer brief 2026-12-15)"
   },
   "relay_rotation": "keep",
   "relay_margin_gib": 1.0,
   "closeout_archive_bytes_bound": 134217728,
   "rotation": "the two-copy save-point rotation, unchanged: a new save point is uploaded, re-downloaded and re-hashed and its pointer handed off while the previous one stays; only then is the previous one removed; the final is put beside ONE save point",
+  "object_allowance": {
+   "bytes": 1048576,
+   "rule": "4 x the largest measured overhead over the formula size, rounded up to a whole MiB; every relay object (save point, final) is priced and admitted at its formula size + this",
+   "formula_bytes": {
+    "save_point": 20934572032,
+    "final": 8015407104
+   },
+   "measured": {
+    "source": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_train_20261212_122313/evidence/depth_loop_real_mse-s20260726/{savepoints,final}.json",
+    "save_points": 8,
+    "save_point_bytes": [
+     20934765367
+    ],
+    "final_bytes": 8015444943,
+    "save_point_files": {
+     "model/config.json": 1945,
+     "model/generation_config.json": 143,
+     "model/model.safetensors": 8015427400,
+     "trainer_state.pt": 12919335335,
+     "resume_identity.json": 544
+    },
+    "final_files": {
+     "model.safetensors": 8015427400,
+     "config.json": 1945,
+     "generation_config.json": 143,
+     "run_completion.json": 15455
+    }
+   },
+   "overhead_bytes": {
+    "save_point": 193335,
+    "final": 37839
+   },
+   "factor": 4
+  },
   "parallel": "both arms' save-point rotations share the relay: every relay mutation of a rotation (upload, verify, handoff, removal) and each final's put holds one pod-wide lock, so at most one transient save point exists at a time (session.pair_relay_need)"
  },
  "analysis": {

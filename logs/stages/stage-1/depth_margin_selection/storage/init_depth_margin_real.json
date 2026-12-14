@@ -1,0 +1,96 @@
+{
+ "schema": "aadistill.stage1.single_operator_budget.local/v1",
+ "store": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection",
+ "products": {
+  "depth_margin_real/init": {
+   "kept_on": "dev_box",
+   "path": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/depth_margin_real/init/f7bff85acd6ddbd7",
+   "files_sha256": {
+    "init/model.safetensors": "a16c81adb7f88059009cd8511940455024d87e47ccc3daae463e4061df8413c5",
+    "init/config.json": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db"
+   },
+   "files_on_disk_sha256": {
+    "init/model.safetensors": "a16c81adb7f88059009cd8511940455024d87e47ccc3daae463e4061df8413c5",
+    "init/config.json": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db"
+   },
+   "verified": true,
+   "relay": "AlphaAvatar/aadistill-artifacts",
+   "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/init/f7bff85acd6ddbd7",
+   "producer_run": "dms_select_20261203_183219",
+   "fetched": {
+    "from": "AlphaAvatar/aadistill-artifacts:durable/stage1_depth_margin_selection/depth_margin_real/init/f7bff85acd6ddbd7",
+    "files": {
+     "init/config.json": "downloaded",
+     "init/model.safetensors": "downloaded"
+    },
+    "utc": "2026-12-14T19:59:17Z",
+    "seconds": 305.2,
+    "free_bytes_before": 41058488320,
+    "fetched_bytes": 4007724076
+   },
+   "readable": {
+    "sha256_match": true,
+    "n_tensors": 178,
+    "n_elements": 2003851776,
+    "dtypes": [
+     "BF16"
+    ],
+    "probe_tensor": "layers.0.self_attn.k_norm.weight",
+    "probe_finite": true,
+    "config": {
+     "model_type": "qwen3",
+     "num_hidden_layers": 16,
+     "hidden_size": 2560,
+     "torch_dtype": null
+    },
+    "utc": "2026-12-14T19:59:22Z",
+    "ok": true,
+    "structure": {
+     "model_class": "Qwen3ForCausalLM",
+     "model_type": "qwen3",
+     "tensors": 178,
+     "missing": [],
+     "unexpected": [],
+     "shape_mismatch": [],
+     "n_parameters": 2003851776,
+     "dtypes": [
+      "BF16"
+     ],
+     "num_hidden_layers": 16,
+     "head_tied": true,
+     "expected": {
+      "n_parameters": 2003851776,
+      "dtype": "BF16",
+      "num_hidden_layers": 16
+     },
+     "ok": true
+    }
+   },
+   "relocated": {
+    "from": "relay",
+    "decision": "maintainer brief 2026-12-15 (third FL review, base d39cd8c9), section 3: \u300c\u5fc5\u987b\u4fdd\u7559\u6a21\u578b\u672c\u8eab\uff0c\u5141\u8bb8\u6539\u53d8\u6a21\u578b\u7684\u7269\u7406\u5b58\u50a8\u4f4d\u7f6e\u3002\u300d\u300c\u7b2c\u4e09\u4f18\u5148\u7ea7\uff1a\u6839\u636e\u5269\u4f59\u5bb9\u91cf\u7f3a\u53e3\uff0c\u8fc1\u79fb\u957f\u671f\u4fdd\u7559\u7684\u5386\u53f2\u6a21\u578b\u300d\uff08R seed 20260801 final \u2192 V3-MSE-R final \u2192 R \u672a\u8bad\u7ec3\u521d\u59cb\u5316\uff09\u300c\u4efb\u4f55\u4e00\u4efd\u53d7\u4fdd\u62a4\u6a21\u578b\u6ca1\u6709\u5b8c\u6210\u4e0a\u8ff0\u5fc5\u8981\u6838\u9a8c\u4e4b\u524d\uff0c\u4e0d\u5f97\u5220\u9664\u5176 relay \u526f\u672c\u3002\u300d",
+    "relay_check_before": {
+     "paths": 2,
+     "present": 2,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-14T19:54:19Z"
+    },
+    "utc": "2026-12-14T19:59:24Z",
+    "relay_copy": {
+     "retired": true,
+     "tombstone": "relay_phase_b_r_init_a16c81adb7f88059",
+     "freed_bytes": 4007722928,
+     "utc": "2026-12-14T19:59:57Z"
+    }
+   },
+   "checked": "every file of the sealed manifest re-hashed on the dev box's disk; the safetensors header and one tensor read back; the config parsed"
+  }
+ },
+ "status": "COMPLETE",
+ "expected_products": [
+  "depth_margin_real/init"
+ ],
+ "last_run": "dms_select_20261203_183219",
+ "checked_utc": "2026-12-14T19:59:57Z"
+}

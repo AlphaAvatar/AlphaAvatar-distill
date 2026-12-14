@@ -228,6 +228,7 @@ def main(argv=None) -> int:
     ap.add_argument("--barrier-gpu", default=None, help="the GPU the pair driver bound this arm to")
     #: the relay allowance of a single-arm session that is given one (the pair driver writes the pair's own ledger)
     ap.add_argument("--relay-capacity-bytes", type=int, default=None)
+    ap.add_argument("--relay-object-allowance-bytes", type=int, default=0)
     a = ap.parse_args(argv)
     from stages.teacher_parent_initialization import train_driver as TD
     out, status = Path(a.out), Path(a.status)
@@ -305,6 +306,7 @@ def main(argv=None) -> int:
         if a.relay_capacity_bytes is not None and not os.environ.get(PU_LEDGER_ENV):
             led = Path(a.barrier_dir or out.parent) / f"relay_ledger_{attempt}.json"
             RelayLedger.create(led, capacity_bytes=int(a.relay_capacity_bytes), roots=[out], register=True,
+                               object_allowance_bytes=int(a.relay_object_allowance_bytes or 0),
                                basis="the relay room the launch verified for this session (its need less the margin)")
             os.environ[PU_LEDGER_ENV] = str(led)
         elif ledger_from_env() is not None:

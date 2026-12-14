@@ -48,10 +48,10 @@
  "note": "A tombstone is the precondition for deletion. Every entry carries the hash, the reason, whether reconstruction is possible, the recipe and its cost, and where the frozen results live. A scientific conclusion must never depend on a file still happening to exist at some path.",
  "totals": {
   "_owner": "the active-tombstone accounting. Derive counts and bytes from here, not by summing the list and hoping the caller remembered to skip withdrawals.",
-  "tombstones_total": 195,
-  "active": 192,
-  "active_retired_bytes": 910410596092,
-  "active_retired_human": "847.886 GiB",
+  "tombstones_total": 198,
+  "active": 195,
+  "active_retired_bytes": 930449197012,
+  "active_retired_human": "866.548 GiB",
   "withdrawn": 3,
   "withdrawn_ids": [
    "devbox_20261201_sob1_depth_only_init_copy",
@@ -13973,6 +13973,228 @@
     "verified": {
      "oid_left": [],
      "path_in_head": false
+    }
+   }
+  },
+  {
+   "canonical_id": "relay_phase_b_r_s20260801_final_c3e8584820a3d42c",
+   "historical_paths": [
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/config.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/generation_config.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/model.safetensors",
+    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/run_completion.json"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c",
+   "retention_tier": "REDUNDANT_REMOTE_COPY",
+   "experiment": "depth_margin_selection (R, seed 2)",
+   "scientific_role": "R's seed-20260801 final (depth_margin_real; fp32, 16 layers; the depth baseline's comparator at 20260801): the relay COPY; the dev box keeps the copy",
+   "weights_sha256": "c3e8584820a3d42c9fd590b02e680915ec6c740a05530dd54c92bdb9f674ccb5",
+   "config_sha256": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+   "architecture": null,
+   "size_bytes": 8015431901,
+   "size_human": "7.465 GiB",
+   "n_files": 4,
+   "members": [
+    {
+     "path": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/config.json",
+     "sha256": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890"
+    },
+    {
+     "path": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/generation_config.json",
+     "sha256": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0"
+    },
+    {
+     "path": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/model.safetensors",
+     "sha256": "c3e8584820a3d42c9fd590b02e680915ec6c740a05530dd54c92bdb9f674ccb5"
+    },
+    {
+     "path": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/run_completion.json",
+     "sha256": "c64eff254eaa01edbb63ce7bf17d6f22b46e86b5907ee72a0d9a9a986d10ddbf"
+    }
+   ],
+   "deletion_criterion": "byte_identical_duplicate",
+   "deletion_criterion_meaning": "byte-identical to a copy that survives",
+   "same_hash_copies": [
+    {
+     "location": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/depth_margin_real-s20260801/final/c3e8584820a3d42c",
+     "kind": "local",
+     "verified": "every file re-hashed to the sealed record just before the removal"
+    }
+   ],
+   "canonical_surviving_evidence": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/depth_margin_real-s20260801/final/c3e8584820a3d42c",
+   "frozen_results_location": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_real_s20260801_20261207_095731/evidence/depth_margin_real-s20260801",
+   "reason_physical_weights_deleted": "relocation to the dev box (the 2026-12-15 brief, Phase B's relay room): the protected model is kept on the dev box, verified file by file, structurally and registered; the relay copy is redundant and its room is Phase B's two save-point rotations",
+   "maintainer_decision": "maintainer brief 2026-12-15 (third FL review, base d39cd8c9), section 3: 「必须保留模型本身，允许改变模型的物理存储位置。」「第三优先级：根据剩余容量缺口，迁移长期保留的历史模型」（R seed 20260801 final → V3-MSE-R final → R 未训练初始化）「任何一份受保护模型没有完成上述必要核验之前，不得删除其 relay 副本。」",
+   "tombstone_written_utc": "2026-12-14T19:41:23Z",
+   "deleted_utc": "2026-12-14T19:41:47Z",
+   "deletion": {
+    "status": "DELETED",
+    "attempts": [
+     {
+      "utc": "2026-12-14T19:41:47Z",
+      "verified_absent": true,
+      "relay_paths_present_after": 0,
+      "error": null
+     }
+    ],
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/config.json",
+      "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/generation_config.json",
+      "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/model.safetensors",
+      "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/record.json",
+      "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/run_completion.json"
+     ],
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 8015427400,
+     "error": null
+    }
+   }
+  },
+  {
+   "canonical_id": "relay_phase_b_v3_mse_r_final_8eef0301ee26eac8",
+   "historical_paths": [
+    "durable/stage1_depth_recurrence/depth_loop_real_mse/depth_loop_real_mse-s20260726/final/8eef0301ee26eac8/config.json",
+    "durable/stage1_depth_recurrence/depth_loop_real_mse/depth_loop_real_mse-s20260726/final/8eef0301ee26eac8/generation_config.json",
+    "durable/stage1_depth_recurrence/depth_loop_real_mse/depth_loop_real_mse-s20260726/final/8eef0301ee26eac8/model.safetensors",
+    "durable/stage1_depth_recurrence/depth_loop_real_mse/depth_loop_real_mse-s20260726/final/8eef0301ee26eac8/run_completion.json"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_depth_recurrence/depth_loop_real_mse/depth_loop_real_mse-s20260726/final/8eef0301ee26eac8",
+   "retention_tier": "REDUNDANT_REMOTE_COPY",
+   "experiment": "depth_recurrence (V3-MSE-R)",
+   "scientific_role": "V3-MSE-R's seed-20260726 final (depth_loop_real_mse; fp32, 16 blocks on 36 logical layers): the relay COPY; the dev box keeps the copy",
+   "weights_sha256": "8eef0301ee26eac81906cfce6d8e3416038ee20cc61edd131f02a55730de6911",
+   "config_sha256": "7b11f51682b1933a5967ccbecc4e29f2a7fabac674ace6f5121681a2da13c1a8",
+   "architecture": null,
+   "size_bytes": 8015444943,
+   "size_human": "7.465 GiB",
+   "n_files": 4,
+   "members": [
+    {
+     "path": "durable/stage1_depth_recurrence/depth_loop_real_mse/depth_loop_real_mse-s20260726/final/8eef0301ee26eac8/config.json",
+     "sha256": "7b11f51682b1933a5967ccbecc4e29f2a7fabac674ace6f5121681a2da13c1a8"
+    },
+    {
+     "path": "durable/stage1_depth_recurrence/depth_loop_real_mse/depth_loop_real_mse-s20260726/final/8eef0301ee26eac8/generation_config.json",
+     "sha256": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0"
+    },
+    {
+     "path": "durable/stage1_depth_recurrence/depth_loop_real_mse/depth_loop_real_mse-s20260726/final/8eef0301ee26eac8/model.safetensors",
+     "sha256": "8eef0301ee26eac81906cfce6d8e3416038ee20cc61edd131f02a55730de6911"
+    },
+    {
+     "path": "durable/stage1_depth_recurrence/depth_loop_real_mse/depth_loop_real_mse-s20260726/final/8eef0301ee26eac8/run_completion.json",
+     "sha256": "6663db93faa683a3021fe0d806cfe28a19f1e3445aab7dbaea9c19f83290cbe1"
+    }
+   ],
+   "deletion_criterion": "byte_identical_duplicate",
+   "deletion_criterion_meaning": "byte-identical to a copy that survives",
+   "same_hash_copies": [
+    {
+     "location": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_real_mse-s20260726/final/8eef0301ee26eac8",
+     "kind": "local",
+     "verified": "every file re-hashed to the sealed record just before the removal"
+    }
+   ],
+   "canonical_surviving_evidence": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_real_mse-s20260726/final/8eef0301ee26eac8",
+   "frozen_results_location": "logs/stages/stage-1/depth_recurrence/results/v3_mse_r_result.json",
+   "reason_physical_weights_deleted": "relocation to the dev box (the 2026-12-15 brief, Phase B's relay room): the protected model is kept on the dev box, verified file by file, structurally and registered; the relay copy is redundant and its room is Phase B's two save-point rotations",
+   "maintainer_decision": "maintainer brief 2026-12-15 (third FL review, base d39cd8c9), section 3: 「必须保留模型本身，允许改变模型的物理存储位置。」「第三优先级：根据剩余容量缺口，迁移长期保留的历史模型」（R seed 20260801 final → V3-MSE-R final → R 未训练初始化）「任何一份受保护模型没有完成上述必要核验之前，不得删除其 relay 副本。」",
+   "tombstone_written_utc": "2026-12-14T19:53:07Z",
+   "deleted_utc": "2026-12-14T19:53:30Z",
+   "deletion": {
+    "status": "DELETED",
+    "attempts": [
+     {
+      "utc": "2026-12-14T19:53:30Z",
+      "verified_absent": true,
+      "relay_paths_present_after": 0,
+      "error": null
+     }
+    ],
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_depth_recurrence/depth_loop_real_mse/depth_loop_real_mse-s20260726/final/8eef0301ee26eac8/config.json",
+      "durable/stage1_depth_recurrence/depth_loop_real_mse/depth_loop_real_mse-s20260726/final/8eef0301ee26eac8/generation_config.json",
+      "durable/stage1_depth_recurrence/depth_loop_real_mse/depth_loop_real_mse-s20260726/final/8eef0301ee26eac8/model.safetensors",
+      "durable/stage1_depth_recurrence/depth_loop_real_mse/depth_loop_real_mse-s20260726/final/8eef0301ee26eac8/record.json",
+      "durable/stage1_depth_recurrence/depth_loop_real_mse/depth_loop_real_mse-s20260726/final/8eef0301ee26eac8/run_completion.json"
+     ],
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 8015427400,
+     "error": null
+    }
+   }
+  },
+  {
+   "canonical_id": "relay_phase_b_r_init_a16c81adb7f88059",
+   "historical_paths": [
+    "durable/stage1_depth_margin_selection/depth_margin_real/init/f7bff85acd6ddbd7/init/config.json",
+    "durable/stage1_depth_margin_selection/depth_margin_real/init/f7bff85acd6ddbd7/init/model.safetensors"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_depth_margin_selection/depth_margin_real/init/f7bff85acd6ddbd7",
+   "retention_tier": "REDUNDANT_REMOTE_COPY",
+   "experiment": "depth_margin_selection (R's init)",
+   "scientific_role": "R's untrained 36 -> 16 init (depth_margin_real; bf16, 16 teacher blocks; the depth baseline's init): the relay COPY; the dev box keeps the copy",
+   "weights_sha256": "a16c81adb7f88059009cd8511940455024d87e47ccc3daae463e4061df8413c5",
+   "config_sha256": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db",
+   "architecture": null,
+   "size_bytes": 4007724076,
+   "size_human": "3.732 GiB",
+   "n_files": 2,
+   "members": [
+    {
+     "path": "durable/stage1_depth_margin_selection/depth_margin_real/init/f7bff85acd6ddbd7/init/config.json",
+     "sha256": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db"
+    },
+    {
+     "path": "durable/stage1_depth_margin_selection/depth_margin_real/init/f7bff85acd6ddbd7/init/model.safetensors",
+     "sha256": "a16c81adb7f88059009cd8511940455024d87e47ccc3daae463e4061df8413c5"
+    }
+   ],
+   "deletion_criterion": "byte_identical_duplicate",
+   "deletion_criterion_meaning": "byte-identical to a copy that survives",
+   "same_hash_copies": [
+    {
+     "location": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/depth_margin_real/init/f7bff85acd6ddbd7",
+     "kind": "local",
+     "verified": "every file re-hashed to the sealed record just before the removal"
+    }
+   ],
+   "canonical_surviving_evidence": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/depth_margin_real/init/f7bff85acd6ddbd7",
+   "frozen_results_location": "logs/stages/stage-1/depth_margin_selection/inits/depth_margin_real/init_record.json",
+   "reason_physical_weights_deleted": "relocation to the dev box (the 2026-12-15 brief, Phase B's relay room): the protected model is kept on the dev box, verified file by file, structurally and registered; the relay copy is redundant and its room is Phase B's two save-point rotations",
+   "maintainer_decision": "maintainer brief 2026-12-15 (third FL review, base d39cd8c9), section 3: 「必须保留模型本身，允许改变模型的物理存储位置。」「第三优先级：根据剩余容量缺口，迁移长期保留的历史模型」（R seed 20260801 final → V3-MSE-R final → R 未训练初始化）「任何一份受保护模型没有完成上述必要核验之前，不得删除其 relay 副本。」",
+   "tombstone_written_utc": "2026-12-14T19:59:36Z",
+   "deleted_utc": "2026-12-14T19:59:57Z",
+   "deletion": {
+    "status": "DELETED",
+    "attempts": [
+     {
+      "utc": "2026-12-14T19:59:57Z",
+      "verified_absent": true,
+      "relay_paths_present_after": 0,
+      "error": null
+     }
+    ],
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_depth_margin_selection/depth_margin_real/init/f7bff85acd6ddbd7/init/config.json",
+      "durable/stage1_depth_margin_selection/depth_margin_real/init/f7bff85acd6ddbd7/init/model.safetensors",
+      "durable/stage1_depth_margin_selection/depth_margin_real/init/f7bff85acd6ddbd7/record.json"
+     ],
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 4007722928,
+     "error": null
     }
    }
   }

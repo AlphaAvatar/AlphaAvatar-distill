@@ -158,6 +158,43 @@ each dead historical checkpoint. It authorizes nothing else: it never permits
 deleting logs or evidence, and never permits deleting an artifact with an
 unresolved consumer.
 
+**Lifecycle by model state** (maintainer decision 2026-12-15; applied after
+every experiment, without a new decision each time):
+
+| model state | weights |
+| --- | --- |
+| current formal baseline | kept long-term |
+| current experiment's initialization | kept |
+| model in training | its necessary resumable save points kept |
+| failed, to be resumed | its last valid save point kept |
+| has a declared downstream consumer | kept until the consumer is done |
+| experiment complete, no decision yet | kept for now |
+| compared and clearly superseded | deleted after the consumer audit |
+| retired, no further use | deletable, even when it is the only copy |
+| redundant copy of a valid primary | the redundant copy deleted after verification |
+| cache that can be rebuilt safely and has no use | cleared |
+
+A weaker single result does not by itself override an explicit earlier
+keep-decision; an object whose use cannot be established is kept and reported.
+Deleting weights keeps everything that makes the result: design, structure and
+config, init source, kept layers and mapping, weight sha256 and artifact
+identity, training records, evaluations, sealed generations and per-item
+scores, statistics, conclusions and decisions, costs, and the deletion record
+with its tombstone. Later comparisons read the formal evaluation evidence, not
+the weights.
+
+**Place is not identity.** A model that must be kept may change where it is
+kept (relay or the dev box): download to a separate directory, re-hash every
+file against its manifest, check that the weights load (tensors, parameters,
+dtype, structure), register the new place, write the migration record and the
+tombstone of the old copy, then delete the old copy and re-check. A frozen
+record that bound the old place keeps holding only through the recorded,
+verified relocation steps (`scripts/shared/artifact_location.py`); no hash
+check is skipped and no deleted copy is claimed to exist. A pod that needs a
+relocated model gets it re-uploaded and verified before the pod is created.
+Precision is never reduced, and weights are never quantized, re-initialized or
+compressed lossily, to save space.
+
 ## 2.6 Local agent instruction files
 
 The root `AGENTS.md` is the only required instruction file at bootstrap.

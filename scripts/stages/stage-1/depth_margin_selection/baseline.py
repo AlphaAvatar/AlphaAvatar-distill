@@ -11,7 +11,9 @@ init and R's trained unit at each seed. A new experiment cites the record's path
   record COMPLETE for R with the weights and artifact digest the record names and the registered number of kept
   layers; each seed's finals record and committed evidence naming the same final;
 * `initialization` -- what a same-teacher 36 -> 16 experiment reuses: the init's identity, its kept layers (read from
-  the init record, the selection run's own record) and where its weights are;
+  the init record, the selection run's own record) and where its weights are NOW (`init_location`: a verified
+  relocation's retention record, else the relay prefix the record names; maintainer brief 2026-12-15: a protected
+  model's place may change, its bytes and identity never);
 * `comparator(seed)` -- R's unit at that training seed (seed-matched comparison); any other seed is refused.
 
 Nothing here selects, trains, evaluates or moves anything.
@@ -68,12 +70,16 @@ def problems(doc: dict, root: Path = REPO) -> list[str]:
         bad.append(f"schema {doc.get('schema')!r} is not {SCHEMA}")
     if doc.get("authorizes") != "nothing":
         bad.append("the record must authorize nothing")
+    from shared import artifact_location as AL
     for where, b in _bindings(doc):
         p = root / b["path"]
         if not p.is_file():
             bad.append(f"{where}: {b['path']} is missing")
         elif _sha(p) != b["sha256"]:
-            bad.append(f"{where}: {b['path']} is not the bound bytes")
+            #: a retention record (where a model is kept) may have moved on only by verified relocation steps: the
+            #: model's identity is checked below; its place is not part of it (maintainer brief 2026-12-15)
+            if not (where.endswith("finals_record") and AL.follows(root, b["path"], b["sha256"])["holds"]):
+                bad.append(f"{where}: {b['path']} is not the bound bytes")
     ini = doc["initialization"]
     rec_p = root / ini["init_record"]["path"]
     if rec_p.is_file():
@@ -96,7 +102,9 @@ def problems(doc: dict, root: Path = REPO) -> list[str]:
             prod = (json.loads(fr.read_text()).get("products") or {}).get(f"{unit}/final") or {}
             if (prod.get("files_sha256") or {}).get("model.safetensors") != s["final_sha256"]:
                 bad.append(f"seed {seed}: the finals record does not name final {s['final_sha256'][:12]}")
-            if prod.get("kept_on") != s["kept_on"]:
+            moved = (prod.get("relocated") or {}).get("from") == s["kept_on"] and AL.follows(
+                root, s["finals_record"]["path"], s["finals_record"]["sha256"])["holds"]
+            if prod.get("kept_on") != s["kept_on"] and not moved:
                 bad.append(f"seed {seed}: the finals record keeps the final on {prod.get('kept_on')}, not {s['kept_on']}")
         ev = root / s["evidence_dir"] / "final.json"
         if not ev.is_file():
@@ -114,15 +122,34 @@ def resolve(root: Path = REPO) -> dict:
     return doc
 
 
+#: where R's init is kept once relocated (its retention record; absent while it is only on the relay)
+INIT_RETENTION = "logs/stages/stage-1/depth_margin_selection/storage/init_depth_margin_real.json"
+INIT_PRODUCT = "depth_margin_real/init"
+
+
+def init_location(root: Path = REPO) -> dict:
+    """Where R's untrained init is NOW: its retention record's place when it has one (a verified relocation), else the
+    relay prefix the baseline record names; the weights' sha256 is the baseline's either way."""
+    from shared import artifact_location as AL
+    doc = load(root)
+    ini = doc["initialization"]
+    p = Path(root) / INIT_RETENTION
+    prod = (json.loads(p.read_text()).get("products") or {}).get(INIT_PRODUCT) if p.is_file() else None
+    if prod and (prod.get("files_sha256") or {}).get("init/model.safetensors") == ini["model_safetensors_sha256"]:
+        return {**AL.location(prod), "retention_record": INIT_RETENTION, "placement_at_record": ini["placement"]}
+    return {"kept_on": "relay", **ini["placement"], "placement_at_record": ini["placement"]}
+
+
 def initialization(root: Path = REPO) -> dict:
-    """The untrained 36 -> 16 init a same-teacher experiment reuses, its kept layers read from the init record."""
+    """The untrained 36 -> 16 init a same-teacher experiment reuses, its kept layers read from the init record, and
+    where its weights are NOW (`init_location`)."""
     doc = resolve(root)
     ini = doc["initialization"]
     rec = json.loads((Path(root) / ini["init_record"]["path"]).read_text())
     return {"baseline_id": doc["baseline_id"], "teacher": ini["teacher"], "n_layers": ini["n_layers"],
             "keep": ini["keep"], "kept_layers": list(rec["checkpoint"]["kept"]),
             "model_safetensors_sha256": ini["model_safetensors_sha256"], "artifact_digest": ini["artifact_digest"],
-            "init_record": ini["init_record"], "placement": ini["placement"]}
+            "init_record": ini["init_record"], "placement": init_location(root)}
 
 
 def comparator(seed: int | str, root: Path = REPO) -> dict:
@@ -131,7 +158,13 @@ def comparator(seed: int | str, root: Path = REPO) -> dict:
     seeds = doc["post_training_comparators"]["seeds"]
     if str(seed) not in seeds:
         raise BaselineError(f"R has no unit at seed {seed}: seed-matched comparators exist for {sorted(seeds)}")
-    return {"baseline_id": doc["baseline_id"], "arm": ARM, "seed": int(seed), **seeds[str(seed)]}
+    from shared import artifact_location as AL
+    c = seeds[str(seed)]
+    prod = (json.loads((Path(root) / c["finals_record"]["path"]).read_text()).get("products") or {}).get(
+        f"{ARM}-s{seed}/final") or {}
+    #: the frozen record's place beside where the final is NOW (a verified relocation may have moved it)
+    return {"baseline_id": doc["baseline_id"], "arm": ARM, "seed": int(seed), **c, "kept_on_at_record": c["kept_on"],
+            "kept_on": prod.get("kept_on", c["kept_on"]), "location": AL.location(prod) if prod else None}
 
 
 def main() -> int:

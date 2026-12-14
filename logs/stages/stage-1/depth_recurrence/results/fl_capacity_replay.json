@@ -1,0 +1,113 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.capacity_replay/v1",
+ "utc": "2026-12-14T19:28:35Z",
+ "what": "the relay-capacity replay (maintainer review 2026-12-15, P1) on the SAME inputs through each tree's code: fl_capacity_replay.py --code-root <tree>",
+ "review_base_d39cd8c9": {
+  "code_root": "a git worktree of d39cd8c9 (the review base)",
+  "formula_sizes": {
+   "save_point": 20934572032,
+   "final_fp32": 8015407104
+  },
+  "real_sizes": {
+   "save_point": 20934765367,
+   "final": 8015444943
+  },
+  "eight_save_points_each": {
+   "capacity_bytes": 62803716096,
+   "uploads": 2,
+   "deferred": 14,
+   "last_durable_step_before_the_finals": {
+    "depth_loop_rfl_mse": 1104,
+    "depth_loop_ufl_mse": 1104
+   },
+   "finals": {
+    "depth_loop_rfl_mse": "put",
+    "depth_loop_ufl_mse": "put"
+   },
+   "relay_peak_bytes": 49884975677,
+   "peak_within_capacity": true
+  },
+  "eight_each_with_a_failed_handoff": {
+   "capacity_bytes": 62803716096,
+   "uploads": 2,
+   "deferred": 14,
+   "last_durable_step_before_the_finals": {
+    "depth_loop_rfl_mse": 1104,
+    "depth_loop_ufl_mse": 1104
+   },
+   "finals": {
+    "depth_loop_rfl_mse": "put",
+    "depth_loop_ufl_mse": "put"
+   },
+   "relay_peak_bytes": 49884975677,
+   "peak_within_capacity": true
+  },
+  "one_arm_resume_from_8832": {
+   "capacity_bytes": 8015407104,
+   "finals": {
+    "depth_loop_rfl_mse": "refused: depth_loop_rfl_mse-s20260726: no relay room for the final within 0 s (0 + 8015444943 bytes > the allowance 8015407104); the final stays on this pod and the last"
+   }
+  },
+  "pair_resume_from_8832": {
+   "capacity_bytes": 8015407104,
+   "finals": {
+    "depth_loop_rfl_mse": "refused: depth_loop_rfl_mse-s20260726: no relay room for the final within 0 s (0 + 8015444943 bytes > the allowance 8015407104); the final stays on this pod and the last",
+    "depth_loop_ufl_mse": "refused: depth_loop_ufl_mse-s20260726: no relay room for the final within 0 s (0 + 8015444943 bytes > the allowance 8015407104); the final stays on this pod and the last"
+   }
+  }
+ },
+ "fixed": {
+  "code_root": "this tree (the fix)",
+  "formula_sizes": {
+   "save_point": 20934572032,
+   "final_fp32": 8015407104
+  },
+  "real_sizes": {
+   "save_point": 20934765367,
+   "final": 8015444943
+  },
+  "eight_save_points_each": {
+   "capacity_bytes": 62806861824,
+   "uploads": 16,
+   "deferred": 0,
+   "last_durable_step_before_the_finals": {
+    "depth_loop_rfl_mse": 8832,
+    "depth_loop_ufl_mse": 8832
+   },
+   "finals": {
+    "depth_loop_rfl_mse": "put",
+    "depth_loop_ufl_mse": "put"
+   },
+   "relay_peak_bytes": 62804296101,
+   "peak_within_capacity": true
+  },
+  "eight_each_with_a_failed_handoff": {
+   "capacity_bytes": 62806861824,
+   "uploads": 15,
+   "deferred": 1,
+   "last_durable_step_before_the_finals": {
+    "depth_loop_rfl_mse": 8832,
+    "depth_loop_ufl_mse": 8832
+   },
+   "finals": {
+    "depth_loop_rfl_mse": "put",
+    "depth_loop_ufl_mse": "put"
+   },
+   "relay_peak_bytes": 62804296101,
+   "peak_within_capacity": true
+  },
+  "one_arm_resume_from_8832": {
+   "capacity_bytes": 8016455680,
+   "finals": {
+    "depth_loop_rfl_mse": "put"
+   }
+  },
+  "pair_resume_from_8832": {
+   "capacity_bytes": 8016455680,
+   "finals": {
+    "depth_loop_rfl_mse": "put",
+    "depth_loop_ufl_mse": "put"
+   }
+  }
+ }
+}

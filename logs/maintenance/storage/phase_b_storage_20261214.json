@@ -1,0 +1,139 @@
+{
+ "schema": "aadistill.maintenance.storage_readings/v1",
+ "what": "relay and dev-box capacity at each step of the 2026-12-15 brief's cleanup and relocation (read-only readings)",
+ "readings": [
+  {
+   "step": "before cleanup",
+   "utc": "2026-12-14T19:16:29Z",
+   "relay": {
+    "lfs_objects": 290,
+    "lfs_bytes": 48290741546,
+    "lfs_gib": 44.974,
+    "headroom_bytes": 45684359168,
+    "headroom_gib": 42.547,
+    "rule": "LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)"
+   },
+   "dev_box": {
+    "filesystem": "/home/ecs-user (/dev/nvme0n1p3, local persistent disk)",
+    "free_bytes": 54923558912,
+    "free_gib": 51.15,
+    "used_gib": 137.13
+   }
+  },
+  {
+   "step": "after cleanup (bundles, transfer objects, dev-box scratch)",
+   "utc": "2026-12-14T19:22:15Z",
+   "relay": {
+    "lfs_objects": 265,
+    "lfs_bytes": 47121989404,
+    "lfs_gib": 43.886,
+    "headroom_bytes": 46841987072,
+    "headroom_gib": 43.625,
+    "rule": "LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)"
+   },
+   "dev_box": {
+    "filesystem": "/home/ecs-user (/dev/nvme0n1p3, local persistent disk)",
+    "free_bytes": 57095757824,
+    "free_gib": 53.17,
+    "used_gib": 135.11
+   }
+  },
+  {
+   "step": "after relocating R's seed-20260801 final",
+   "utc": "2026-12-14T19:42:30Z",
+   "relay": {
+    "lfs_objects": 264,
+    "lfs_bytes": 39106562004,
+    "lfs_gib": 36.421,
+    "headroom_bytes": 54676946944,
+    "headroom_gib": 50.922,
+    "rule": "LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)"
+   },
+   "dev_box": {
+    "filesystem": "/home/ecs-user (/dev/nvme0n1p3, local persistent disk)",
+    "free_bytes": 49076944896,
+    "free_gib": 45.71,
+    "used_gib": 142.58
+   }
+  },
+  {
+   "step": "after relocating V3-MSE-R's final",
+   "utc": "2026-12-14T19:54:14Z",
+   "relay": {
+    "lfs_objects": 263,
+    "lfs_bytes": 31091134604,
+    "lfs_gib": 28.956,
+    "headroom_bytes": 62696456192,
+    "headroom_gib": 58.391,
+    "rule": "LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)"
+   },
+   "dev_box": {
+    "filesystem": "/home/ecs-user (/dev/nvme0n1p3, local persistent disk)",
+    "free_bytes": 41058537472,
+    "free_gib": 38.24,
+    "used_gib": 150.05
+   }
+  },
+  {
+   "step": "after relocating R's init",
+   "utc": "2026-12-14T20:00:50Z",
+   "relay": {
+    "lfs_objects": 262,
+    "lfs_bytes": 27083411676,
+    "lfs_gib": 25.223,
+    "headroom_bytes": 66890760192,
+    "headroom_gib": 62.297,
+    "rule": "LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)"
+   },
+   "dev_box": {
+    "filesystem": "/home/ecs-user (/dev/nvme0n1p3, local persistent disk)",
+    "free_bytes": 37047975936,
+    "free_gib": 34.5,
+    "used_gib": 153.78
+   }
+  }
+ ],
+ "launcher_relay_gate": {
+  "utc": "2026-12-14T20:01:19Z",
+  "kind": "v3_mse_fl_train",
+  "function": "depth_merge.session.relay_room (the launch's own gate)",
+  "accepted": true,
+  "relay_room": "6 object(s), 59.49 GiB: ACCEPTED (200) 6/6 granted an upload action",
+  "need": {
+   "peak_bytes": 62806861824,
+   "margin_bytes": 1073741824,
+   "need_bytes": 63880603648,
+   "need_gib": 59.49,
+   "object_allowance_bytes": 1048576,
+   "measured": {
+    "peak_bytes": 62804296101,
+    "fits": true
+   },
+   "unlocked_need_gib": 79.99,
+   "settled_bytes": {
+    "depth_loop_rfl_mse": 20935620608,
+    "depth_loop_ufl_mse": 20935620608
+   },
+   "largest_step_bytes": {
+    "depth_loop_rfl_mse": 20935620608,
+    "depth_loop_ufl_mse": 20935620608
+   }
+  }
+ },
+ "summary": {
+  "relay_headroom_gib": {
+   "before": 42.547,
+   "after_cleanup": 43.625,
+   "after_r_s20260801_final": 50.922,
+   "after_v3_mse_r_final": 58.391,
+   "after_r_init": 62.297
+  },
+  "dev_box_free_gib": {
+   "before": 51.15,
+   "after_cleanup": 53.17,
+   "after_relocations": 34.5
+  },
+  "phase_b_need_gib": 59.49,
+  "slack_gib": 2.804
+ }
+}

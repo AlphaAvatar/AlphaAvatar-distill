@@ -3,24 +3,94 @@
  "store": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection",
  "products": {
   "depth_margin_real-s20260801/final": {
-   "kept_on": "relay",
-   "relay": "AlphaAvatar/aadistill-artifacts",
-   "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c",
+   "kept_on": "dev_box",
+   "path": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/depth_margin_real-s20260801/final/c3e8584820a3d42c",
    "files_sha256": {
     "model.safetensors": "c3e8584820a3d42c9fd590b02e680915ec6c740a05530dd54c92bdb9f674ccb5",
     "config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
     "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
     "run_completion.json": "c64eff254eaa01edbb63ce7bf17d6f22b46e86b5907ee72a0d9a9a986d10ddbf"
    },
-   "relay_lfs_sha256": {
-    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/model.safetensors": "c3e8584820a3d42c9fd590b02e680915ec6c740a05530dd54c92bdb9f674ccb5",
-    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/config.json": null,
-    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/generation_config.json": null,
-    "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c/run_completion.json": null
+   "files_on_disk_sha256": {
+    "model.safetensors": "c3e8584820a3d42c9fd590b02e680915ec6c740a05530dd54c92bdb9f674ccb5",
+    "config.json": "405012dfc7e768b6b6b14d62c3a68bd4e0dbb54f0138bda714c6a174e601b890",
+    "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "run_completion.json": "c64eff254eaa01edbb63ce7bf17d6f22b46e86b5907ee72a0d9a9a986d10ddbf"
    },
    "verified": true,
+   "relay": "AlphaAvatar/aadistill-artifacts",
+   "prefix": "durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c",
    "producer_run": "dms_train_real_s20260801_20261207_095731",
-   "checked": "every file listed at its relay prefix and each weight object's LFS sha256 the record's (placement: relay)"
+   "fetched": {
+    "from": "AlphaAvatar/aadistill-artifacts:durable/stage1_depth_margin_selection/depth_margin_real/depth_margin_real-s20260801/final/c3e8584820a3d42c",
+    "files": {
+     "config.json": "downloaded",
+     "generation_config.json": "downloaded",
+     "model.safetensors": "downloaded",
+     "run_completion.json": "downloaded"
+    },
+    "utc": "2026-12-14T19:40:47Z",
+    "seconds": 602.4,
+    "free_bytes_before": 57093689344,
+    "fetched_bytes": 8015431901
+   },
+   "readable": {
+    "sha256_match": true,
+    "n_tensors": 178,
+    "n_elements": 2003851776,
+    "dtypes": [
+     "F32"
+    ],
+    "probe_tensor": "model.layers.0.self_attn.k_norm.weight",
+    "probe_finite": true,
+    "config": {
+     "model_type": "qwen3",
+     "num_hidden_layers": 16,
+     "hidden_size": 2560,
+     "torch_dtype": null
+    },
+    "utc": "2026-12-14T19:40:54Z",
+    "ok": true,
+    "structure": {
+     "model_class": "Qwen3ForCausalLM",
+     "model_type": "qwen3",
+     "tensors": 178,
+     "missing": [],
+     "unexpected": [],
+     "shape_mismatch": [],
+     "n_parameters": 2003851776,
+     "dtypes": [
+      "F32"
+     ],
+     "num_hidden_layers": 16,
+     "head_tied": true,
+     "expected": {
+      "n_parameters": 2003851776,
+      "dtype": "F32",
+      "num_hidden_layers": 16
+     },
+     "ok": true
+    }
+   },
+   "relocated": {
+    "from": "relay",
+    "decision": "maintainer brief 2026-12-15 (third FL review, base d39cd8c9), section 3: \u300c\u5fc5\u987b\u4fdd\u7559\u6a21\u578b\u672c\u8eab\uff0c\u5141\u8bb8\u6539\u53d8\u6a21\u578b\u7684\u7269\u7406\u5b58\u50a8\u4f4d\u7f6e\u3002\u300d\u300c\u7b2c\u4e09\u4f18\u5148\u7ea7\uff1a\u6839\u636e\u5269\u4f59\u5bb9\u91cf\u7f3a\u53e3\uff0c\u8fc1\u79fb\u957f\u671f\u4fdd\u7559\u7684\u5386\u53f2\u6a21\u578b\u300d\uff08R seed 20260801 final \u2192 V3-MSE-R final \u2192 R \u672a\u8bad\u7ec3\u521d\u59cb\u5316\uff09\u300c\u4efb\u4f55\u4e00\u4efd\u53d7\u4fdd\u62a4\u6a21\u578b\u6ca1\u6709\u5b8c\u6210\u4e0a\u8ff0\u5fc5\u8981\u6838\u9a8c\u4e4b\u524d\uff0c\u4e0d\u5f97\u5220\u9664\u5176 relay \u526f\u672c\u3002\u300d",
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-14T19:30:54Z"
+    },
+    "utc": "2026-12-14T19:40:56Z",
+    "relay_copy": {
+     "retired": true,
+     "tombstone": "relay_phase_b_r_s20260801_final_c3e8584820a3d42c",
+     "freed_bytes": 8015427400,
+     "utc": "2026-12-14T19:41:47Z"
+    }
+   },
+   "checked": "every file of the sealed manifest re-hashed on the dev box's disk; the safetensors header and one tensor read back; the config parsed"
   }
  },
  "status": "COMPLETE",
@@ -29,5 +99,5 @@
   "depth_margin_real-s20260801/final"
  ],
  "last_run": "dms_train_real_s20260801_20261207_095731",
- "checked_utc": "2026-12-08T01:30:14Z"
+ "checked_utc": "2026-12-14T19:41:47Z"
 }

@@ -174,7 +174,9 @@ def train_unit(u: dict, row: dict, ev_unit: Path, out_dir: Path, unit_prefix: st
         if not row["start_gate"]["fits"]:
             raise DriverError(f"{name}: {row['start_gate']['why']}; not starting the trainer (the last save point "
                               "stays as it is)")
-    mirror = TD.SavepointMirror(name, out_dir, ev_unit, steps, unit_prefix, d=dur, attempt=getattr(a, "attempt", None))
+    mirror = TD.SavepointMirror(name, out_dir, ev_unit, steps, unit_prefix, d=dur, attempt=getattr(a, "attempt", None),
+                                formula_bytes=int(sizes["save_point"]) if sizes.get("save_point") else None,
+                                alert=mark)
     mirror.start()
     mark(f"TRAIN_START:{name}")
     t0 = time.time()
@@ -280,7 +282,8 @@ class NoRelayRoom(DriverError):
 
 
 def secure_final(name: str, model_dir: Path, out_dir: Path, cfg: dict, ev_unit: Path, unit_prefix: str,
-                 dur: dict, row: dict, *, room_wait_s: float | None = None, sleep=time.sleep, clock=time.time) -> dict:
+                 dur: dict, row: dict, *, room_wait_s: float | None = None, sleep=time.sleep, clock=time.time,
+                 formula_bytes: int | None = None, alert=None) -> dict:
     """Step 4 under the pod-wide relay lock (`shared.pod.parallel_units.relay_lock`: a no-op unless units share the
     pod), so a final's put and its save points' retirement never interleave with another unit's rotation. With a relay
     ledger the final is admitted against the bytes every unit holds; when it does not fit, the unit first frees its own
@@ -295,7 +298,8 @@ def secure_final(name: str, model_dir: Path, out_dir: Path, cfg: dict, ev_unit: 
         timing: dict = {}
         try:
             with relay_lock(timing=timing):
-                got = _secure_final(name, model_dir, out_dir, cfg, ev_unit, unit_prefix, dur, row)
+                got = _secure_final(name, model_dir, out_dir, cfg, ev_unit, unit_prefix, dur, row,
+                                    formula_bytes=formula_bytes, alert=alert)
         except NoRelayRoom as exc:
             waits.append({"utc": utc(), "why": str(exc)[:400]})
             row["final_room_waits"] = waits
@@ -309,13 +313,19 @@ def secure_final(name: str, model_dir: Path, out_dir: Path, cfg: dict, ev_unit: 
         return got
 
 
-def final_room(name: str, ev_unit: Path, nbytes: int, row: dict) -> None:
+def final_room(name: str, ev_unit: Path, nbytes: int, row: dict, *, formula_bytes: int | None = None,
+               alert=None) -> None:
     """Under the relay lock, before the final's put: admitted by the relay ledger (when the session has one), after
-    this unit's own superseded or unpublished save points are removed if needed; else `NoRelayRoom`."""
+    this unit's own superseded or unpublished save points are removed if needed; else `NoRelayRoom`. A final above
+    the ledger's bound for it (``formula_bytes`` + the per-object allowance) is reported (``alert``)."""
     from shared.pod.parallel_units import ledger_from_env
     ledger = ledger_from_env()
     if ledger is None:
         return
+    if formula_bytes is not None and nbytes > ledger.bound(formula_bytes):
+        row["final_above_bound"] = {"bytes": nbytes, "bound": ledger.bound(formula_bytes)}
+        if alert is not None:
+            alert(f"RELAY_OBJECT_ABOVE_BOUND:{name}:final")
     v = ledger.admit(nbytes, who=name, what="final")
     if not v["fits"]:
         row["final_room_made"] = TD.keep_for_final_room(ev_unit, name)
@@ -326,7 +336,7 @@ def final_room(name: str, ev_unit: Path, nbytes: int, row: dict) -> None:
 
 
 def _secure_final(name: str, model_dir: Path, out_dir: Path, cfg: dict, ev_unit: Path, unit_prefix: str,
-                  dur: dict, row: dict) -> dict:
+                  dur: dict, row: dict, *, formula_bytes: int | None = None, alert=None) -> dict:
     """Step 4: the final weights on the relay with the trainer's completion record, re-hashed and published."""
     from stages.teacher_modes import a1_units as AU
     from stages.teacher_parent_initialization import relay as R
@@ -347,7 +357,7 @@ def _secure_final(name: str, model_dir: Path, out_dir: Path, cfg: dict, ev_unit:
         files = {n: str(model_dir / n) for n in AU.FINAL_FILES if (model_dir / n).is_file()}
         files[done.name] = str(done)        #: the training's completion travels with its weights
         nbytes = sum(Path(f).stat().st_size for f in files.values())
-        final_room(name, ev_unit, nbytes, row)
+        final_room(name, ev_unit, nbytes, row, formula_bytes=formula_bytes, alert=alert)
         write_json(fin, {"state": "uploading", "planned_bytes": nbytes, "prefix": f"{unit_prefix}/final/{sha[:16]}",
                          "intent_utc": utc()})          #: an upload that ends with its process stays counted
         prev = R.run_online("put", {"files": files, "scratch": str(out_dir), "prefix": f"{unit_prefix}/final/{sha[:16]}",
@@ -445,7 +455,8 @@ def run_unit(u: dict, *, out: Path, record: dict, dur: dict, prefix_root: str, s
         if model is None:
             model = train_unit(u, row, ev_unit, out_dir, unit_prefix, dur, a, snap, mark, save, stage_init,
                                env=trainer_env(plan), start_gate=start_gate, barrier=barrier)
-        secure_final(name, model, out_dir, cfg, ev_unit, unit_prefix, dur, row)
+        secure_final(name, model, out_dir, cfg, ev_unit, unit_prefix, dur, row,
+                     formula_bytes=(u.get("bytes") or {}).get("final"), alert=mark)
     else:
         row["state_at_start"] = "final_durable"
         if barrier is not None:

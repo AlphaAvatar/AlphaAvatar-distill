@@ -806,22 +806,48 @@ def build_need(ident: dict, rec: dict, prev: dict, present, arm: str = "depth_me
         return STO.remaining(BD.held(ident, rec, prev, present), arm=arm)
 
 
+def admission_sizes(sizes: dict, allowance: int) -> dict:
+    """The sizes a relay object is priced and admitted at: its formula size (``checkpoint_bytes``) plus the design's
+    per-object allowance for what serialization adds (headers, configs, trainer and RNG state, the resume identity)."""
+    out = dict(sizes)
+    for k in ("save_point", "final_fp32"):
+        out[k] = int(sizes[k]) + int(allowance)
+    return out
+
+
 def training_relay_need(arm: str, plan: dict, state: dict, sizes: dict | None = None) -> dict:
     """What a training session of ``arm`` must still be able to add to the relay: ONE computation, which the launch gate
-    (`relay_room`) and the storage plan (`storage.v2_sequence`) both use. It is the remaining rotation's peak
-    (`single_operator_budget.launch.rotation_need` from ``state``, what the relay already holds of this arm: a first run
-    is ``{}``, a takeover its valid save points or final), the closeout archive after the rotation ends, and the
-    margin the arm's design registers (``storage.relay_margin_gib``), for a first run and a takeover alike."""
+    (`relay_room`), the storage plan (`storage.v2_sequence`), the quote and the pod's relay ledger (its capacity) all
+    use. It is the remaining rotation's peak (`single_operator_budget.launch.rotation_need` from ``state``, what the
+    relay already holds of this arm: a first run is ``{}``, a takeover its valid save points or final), the closeout
+    archive after the rotation ends, and the margin the arm's design registers (``storage.relay_margin_gib``), for a
+    first run and a takeover alike. Every object is priced at its ADMISSION size (`admission_sizes`: formula + the
+    design's ``storage.object_allowance``, 0 for a design without one), the size the pod's ledger admits it against;
+    with a measured basis, the same rotation at the measured sizes is replayed and must fit (``measured``)."""
     from stages.single_operator_budget import launch as SL
     sizes = sizes or checkpoint_bytes(arm=arm)
     st = DC.design_of(arm, DC.plan_design(plan))["storage"]
     archive, margin = int(st["closeout_archive_bytes_bound"]), int(float(st["relay_margin_gib"]) * GIB)
-    rot = SL.rotation_need(plan, state, sizes)
+    oa = st.get("object_allowance") or {}
+    allow = int(oa.get("bytes") or 0)
+    adm = admission_sizes(sizes, allow)
+    rot = SL.rotation_need(plan, state, adm)
     peak = max(int(rot["peak_bytes"]), int(rot["end_bytes"]) + archive)
-    return {"rotation_peak_bytes": int(rot["peak_bytes"]), "end_bytes": int(rot["end_bytes"]), "archive_bytes": archive,
-            "peak_bytes": peak, "margin_bytes": margin, "need_bytes": peak + margin,
-            "need_gib": round((peak + margin) / GIB, 2), "trace": rot["trace"],
-            "rule": "max(rotation peak, rotation end + closeout archive) + the registered margin"}
+    out = {"rotation_peak_bytes": int(rot["peak_bytes"]), "end_bytes": int(rot["end_bytes"]), "archive_bytes": archive,
+           "peak_bytes": peak, "margin_bytes": margin, "need_bytes": peak + margin,
+           "need_gib": round((peak + margin) / GIB, 2), "trace": rot["trace"],
+           "object_allowance_bytes": allow, "formula_sizes": {k: int(sizes[k]) for k in ("save_point", "final_fp32")},
+           "admission_sizes": {k: adm[k] for k in ("save_point", "final_fp32")},
+           "rule": "max(rotation peak, rotation end + closeout archive) + the registered margin; each object at "
+                   "formula + the design's object allowance"}
+    m = oa.get("measured") or {}
+    if m.get("save_point_bytes") and m.get("final_bytes"):
+        meas = {"save_point": max(int(x) for x in m["save_point_bytes"]), "final_fp32": int(m["final_bytes"])}
+        mrot = SL.rotation_need(plan, state, meas)
+        out["measured"] = {"sizes": meas, "peak_bytes": max(int(mrot["peak_bytes"]), int(mrot["end_bytes"]) + archive),
+                           "trace": mrot["trace"]}
+        out["measured"]["fits"] = out["measured"]["peak_bytes"] <= peak
+    return out
 
 
 def pair_relay_need(needs: dict[str, dict], margin_bytes: int) -> dict:
@@ -844,7 +870,15 @@ def pair_relay_need(needs: dict[str, dict], margin_bytes: int) -> dict:
         settled[arm], increments[arm] = s_max, inc
         ends[arm] = int(n["end_bytes"]) + int(n["archive_bytes"])
     peak = max(sum(settled.values()) + max(increments.values(), default=0), sum(ends.values()))
+    meas = None
+    if all("measured" in n for n in needs.values()):
+        mm = pair_relay_need({a: {**n["measured"], "end_bytes": n["measured"]["trace"][-1]["net_bytes"] if
+                                  n["measured"]["trace"] else 0, "archive_bytes": n["archive_bytes"], "need_bytes": 0,
+                                  "margin_bytes": 0} for a, n in needs.items()}, 0)
+        meas = {"peak_bytes": mm["peak_bytes"], "fits": mm["peak_bytes"] <= peak}
     return {"arms": sorted(needs), "settled_bytes": settled, "largest_step_bytes": increments, "end_bytes": ends,
+            "object_allowance_bytes": max((int(n.get("object_allowance_bytes") or 0) for n in needs.values()), default=0),
+            **({"measured": meas} if meas else {}),
             "peak_bytes": peak, "margin_bytes": int(margin_bytes), "need_bytes": peak + int(margin_bytes),
             "need_gib": round((peak + int(margin_bytes)) / GIB, 2),
             "unlocked_need_bytes": sum(int(n["need_bytes"]) for n in needs.values()),
@@ -919,6 +953,9 @@ def relay_room(v: Variant, kind: str, arm: str | None, evidence: dict, *,
         margin = max(int(n["margin_bytes"]) for n in needs.values())
         need = pair_relay_need(needs, margin)
         evidence["relay_need"] = need
+        if (need.get("measured") or {}).get("fits") is False:
+            return False, (f"the measured object sizes ({need['measured']['peak_bytes']} B at the peak) do not fit the "
+                           f"allowance ({need['peak_bytes']} B): the per-object allowance is too small")
         res = would_accept(MAIN_RELAY, SL.chunks(need["need_bytes"]), tok.read_text().strip())
         evidence["relay_room"] = str(res)
         return res.accepted, (f"the pair's rotations need {need['need_gib']} GiB with the relay lock "
@@ -935,6 +972,9 @@ def relay_room(v: Variant, kind: str, arm: str | None, evidence: dict, *,
         SC.restore(before)
     need = training_relay_need(arm, plan, state, sizes)
     evidence["relay_state"], evidence["relay_need"] = state, {k: x for k, x in need.items() if k != "trace"}
+    if (need.get("measured") or {}).get("fits") is False:
+        return False, (f"the measured object sizes ({need['measured']['peak_bytes']} B at the peak) do not fit the "
+                       f"allowance ({need['peak_bytes']} B): the per-object allowance is too small")
     res = would_accept(MAIN_RELAY, SL.chunks(need["need_bytes"]), tok.read_text().strip())
     evidence["relay_room"] = str(res)
     return res.accepted, (f"the remaining rotation needs {need['need_gib']} GiB (its peak {need['peak_bytes'] / GIB:.2f} "
@@ -998,6 +1038,7 @@ def command(v: Variant, launch, kind: str, arm: str | None, ctx, plan) -> str:
                + (f"--session-deadline-utc {deadline} " if deadline else "")
                + f"--vllm-python /opt/vllm/bin/python --attempt {shlex.quote(ctx.args.run_id)} "
                f"--work /workspace/{v.session_kind}_parallel --relay-capacity-bytes {int(need['peak_bytes'])} "
+               f"--relay-object-allowance-bytes {int(need.get('object_allowance_bytes') or 0)} "
                + (f"--barrier-timeout-minutes {rule['barrier_timeout_minutes']} "
                   f"--first-ready-timeout-minutes {rule['first_ready_timeout_minutes']} " if rule else "")
                + (f"--resume {','.join(f'{x}={rs[x]}' for x in pa)}" if rs else ""))
@@ -1013,6 +1054,7 @@ def command(v: Variant, launch, kind: str, arm: str | None, ctx, plan) -> str:
         #: an arm of a pair kind resumed alone keeps the pair's byte ledger rule (`parallel_units.RelayLedger`)
         need = (ctx.evidence or {}).get("relay_need") or {}
         cap = (f"--relay-capacity-bytes {int(need['peak_bytes'])} "
+               f"--relay-object-allowance-bytes {int(need.get('object_allowance_bytes') or 0)} "
                if kind in v.pair_kinds and "peak_bytes" in need else "")
         cmd = (f"{DRIVERS['train']} --authorization {auth} --out {ev} --status {status} --plan {kind_plan(v, kind, arm)} "
                f"--prefix-root {DC.relay_root(arm)} --unit-deadline-hours {hours} "
