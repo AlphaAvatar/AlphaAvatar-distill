@@ -911,6 +911,146 @@ def latest_start(tmp: Path, arm: str, *, seconds_left: float, room_wait_s: float
 
 # ---- the scenarios ----------------------------------------------------------------------------------------------------
 
+# ---- review of 649a0034: an incomplete published checkpoint, an evidence-verified final the relay lacks ---------------
+
+def _lose(hub: Hub, path: str) -> None:
+    """The relay loses one file (and, for a weights file, its LFS object)."""
+    data = hub.tree.pop(path)
+    if path.endswith(LFS_SUFFIXES):
+        hub.lfs.pop(hashlib.sha256(data).hexdigest(), None)
+
+
+def _restore(u: Unit) -> dict:
+    from stages.teacher_parent_initialization import train_driver as TD
+    try:
+        got = TD.restore_savepoint(u.ev, u.pod, u.unit_prefix, u.dur)
+    except Exception as exc:  # noqa: BLE001 -- recorded: the restore stopped
+        return {"result": f"stopped: {type(exc).__name__}: {str(exc)[:300]}"}
+    if got is None:
+        return {"result": "nothing to restore: training from step 0"}
+    return {"result": "restored", "tag": got["tag"],
+            "not_restorable": sorted(x["tag"] for x in got.get("listed_not_restorable") or [])}
+
+
+def listed_incomplete_checkpoint(tmp: Path, arm: str, *, earlier: bool) -> dict:
+    """The review's A: the new pod holds no evidence of the latest save point (pulled before any), and the relay
+    PUBLISHES step 8,832 without one of its files (its trainer state). ``earlier``: step 7,728's removal had failed,
+    so a legal earlier checkpoint is still whole on the relay."""
+    hub = Hub()
+    w = Wiring(hub, tmp)
+    try:
+        u = Unit(tmp, arm)
+        m = u.mirror("A1")
+        if earlier:
+            u.save_point(7728)
+            m.mirror_once()
+            hub.faults.append({"call": "commit", "match": "savepoints/step_007728", "nth": "all",
+                               "error": "ConnectionError"})
+        u.save_point(8832)
+        m.mirror_once()
+        hub.faults.clear()
+        recs = u.records()
+        _lose(hub, f"{recs['step_008832']['prefix']}/trainer_state.pt")
+        shutil.rmtree(tmp / "pod")
+        u2 = Unit(tmp, arm, out="out2")                  #: no evidence at all
+        w.ops.clear()
+        out = {"arm": arm, "earlier": earlier, "restore": _restore(u2), "removals": removals(w, "savepoints/")}
+        if earlier:
+            sp7 = recs["step_007728"]
+            out["7728_kept"] = all(same_bytes(hub, sp7["prefix"], sp7["files_sha256"]).values())
+        out["8832_left"] = hub.under(recs["step_008832"]["prefix"])
+        return out
+    finally:
+        w.restore()
+
+
+def evidence_latest_checkpoint_incomplete(tmp: Path, arm: str) -> dict:
+    """Steps 7,728 and 8,832 durable in the evidence the new pod holds (7,728's removal had failed: pending, still
+    whole on the relay); the relay then lost 8,832's trainer state. The takeover runs (`run_unit`: its pending
+    removals first), the unit restores (`restore_savepoint`, as `train_unit` calls it) and the mirror's next round
+    runs: 7,728, the last legal checkpoint, must be restored and kept."""
+    hub = Hub()
+    w = Wiring(hub, tmp)
+    try:
+        u = Unit(tmp, arm)
+        m = u.mirror("A1")
+        u.save_point(7728)
+        m.mirror_once()
+        hub.faults.append({"call": "commit", "match": "savepoints/step_007728", "nth": "all", "error": "ConnectionError"})
+        u.save_point(8832)
+        m.mirror_once()
+        hub.faults.clear()
+        recs = u.records()
+        _lose(hub, f"{recs['step_008832']['prefix']}/trainer_state.pt")
+        shutil.rmtree(tmp / "pod")
+        u2 = Unit(tmp, arm, out="out2")
+        shutil.rmtree(u2.ev)
+        shutil.copytree(u.ev, u2.ev)
+        age(u2.ev, 3600)
+        w.ops.clear()
+        took = run_unit(u2, w)
+        rest = _restore(u2)
+        nxt = None
+        if rest["result"] == "restored":
+            nxt = u2.mirror("A2").mirror_once()
+        sp7 = recs["step_007728"]
+        r8 = u2.records().get("step_008832") or {}
+        return {"arm": arm, "takeover": took, "restore": rest, "mirror_next": _brief(nxt) if nxt else None,
+                "8832_marked": bool(r8.get("relay_incomplete")),
+                "7728_kept": all(same_bytes(hub, sp7["prefix"], sp7["files_sha256"]).values()),
+                "removals_7728": removals(w, "step_007728")}
+    finally:
+        w.restore()
+
+
+def evidence_verified_final_incomplete(tmp: Path, arm: str, *, lose: str) -> dict:
+    """The review's B: the final secured, verified and published; step 8,832's removal failed (pending, still whole on
+    the relay); the evidence the new pod holds was pulled AFTER the handoff (``final.json`` verified). Then the relay
+    loses ``lose`` from the final (``model.safetensors``: only the lost pod held it; ``run_completion.json``: the
+    evidence holds it). A new session registers its relay ledger's baseline (as the FL driver does) and runs the
+    takeover. The last legal checkpoint must not be removed on the evidence's historical handoff; the final is
+    repaired from bytes held here, else recovered from 8,832; the ledger never counts less than the relay gained."""
+    from stages.single_operator_budget import train_driver as SD
+    hub = Hub()
+    w = Wiring(hub, tmp)
+    try:
+        u = Unit(tmp, arm)
+        u.save_point(8832)
+        u.mirror("A1").mirror_once()
+        model = u.final()
+        hub.faults.append({"call": "commit", "match": "savepoints/step_008832", "nth": "all",
+                           "error": "ConnectionError"})
+        SD.secure_final(u.name, model, u.pod, u.cfg, u.ev, u.unit_prefix, u.dur, {}, sleep=lambda s: None)
+        hub.faults.clear()
+        fin = u.final_json()
+        _lose(hub, f"{fin['prefix']}/{lose}")
+        sp8 = u.records()["step_008832"]
+        shutil.rmtree(tmp / "pod")
+        u2 = Unit(tmp, arm, out="out2")
+        shutil.rmtree(u2.ev)
+        shutil.copytree(u.ev, u2.ev)                     #: pulled after the handoff: the final verified
+        age(u2.ev, 3600)
+        led = _ledger(u2, 10 ** 9)
+        meter = Meter(hub, led)
+        meter("baseline registered")
+        w.ops.clear()
+        took = run_unit(u2, w)
+        meter("after the takeover")
+        ops = [(i, o) for i, o in enumerate(w.ops)]
+        repair = next((i for i, o in ops if o["op"] == "put" and "/final/" in str(o["prefix"])
+                       and lose in o["files"]), None)
+        rm8 = [i for i, o in ops if o["op"] == "remove" and "step_008832" in str(o["prefix"])]
+        return {"arm": arm, "lost": lose, "evidence_final_verified": bool(fin.get("verified")),
+                "published_handoff": (fin.get("handoff") or {}).get("verified"), "takeover": took,
+                "final_after": final_present(hub, fin),
+                "8832_kept": all(same_bytes(hub, sp8["prefix"], sp8["files_sha256"]).values()),
+                "8832_removed_before_the_final_was_whole": any(repair is None or i < repair for i in rm8),
+                "final_removals": removals(w, "/final/"), "meter": meter.rows,
+                "set_aside": sorted(x.name for x in u2.ev.glob("final_incomplete_*.json"))}
+    finally:
+        w.restore()
+
+
 def _arms(fn, **kw):
     return lambda tmp: {arm: fn(Path(tmp) / arm, arm, **kw) for arm in ARMS}
 
@@ -948,6 +1088,17 @@ SCENARIOS = {
     "incomplete_final_weights_lost_nothing": ("同上，权重丢失，没有可恢复的 checkpoint", _arms(
         incomplete_published_final, lose="model.safetensors", keep_save_point=False)),
     "shared_lfs_object_ledger": ("共享 LFS 对象的 baseline、删除和后续上传", _arms(shared_lfs_object)),
+    # review of 649a0034
+    "listed_incomplete_checkpoint_no_evidence": ("本地没有最新 evidence，远端存在不完整 checkpoint", _arms(
+        listed_incomplete_checkpoint, earlier=False)),
+    "listed_incomplete_checkpoint_earlier_legal": ("最新 checkpoint 不完整，但存在较早合法 checkpoint（无本地 evidence）",
+                                                   _arms(listed_incomplete_checkpoint, earlier=True)),
+    "evidence_latest_checkpoint_incomplete": ("最新 checkpoint 不完整，较早合法 checkpoint 仍在（evidence 持有两者）",
+                                              _arms(evidence_latest_checkpoint_incomplete)),
+    "evidence_verified_final_weights_lost": ("本地 evidence 已 verified，远端 final 缺权重，合法 checkpoint 仍在", _arms(
+        evidence_verified_final_incomplete, lose="model.safetensors")),
+    "evidence_verified_final_repairable": ("本地 evidence 已 verified，远端 final 缺完成记录（本地持有）", _arms(
+        evidence_verified_final_incomplete, lose="run_completion.json")),
 }
 #: each review's scenarios: the before / after record of one review base (its ``--review-base`` run)
 ROUNDS = {"08e8f625": ["published_final_stale_evidence", "published_final_stale_evidence_verify_timeout",
@@ -958,9 +1109,15 @@ ROUNDS = {"08e8f625": ["published_final_stale_evidence", "published_final_stale_
                        "stale_evidence_final_room", "latest_start_passed_lock_free", "zero_wait_time_enough"],
           "a77acf57": ["same_size_small_file_changed", "incomplete_final_repairable_here",
                        "incomplete_final_weights_lost_checkpoint", "incomplete_final_weights_lost_nothing",
-                       "shared_lfs_object_ledger"]}
+                       "shared_lfs_object_ledger"],
+          "649a0034": ["listed_incomplete_checkpoint_no_evidence", "listed_incomplete_checkpoint_earlier_legal",
+                       "evidence_latest_checkpoint_incomplete", "evidence_verified_final_weights_lost",
+                       "evidence_verified_final_repairable"]}
 #: the counterexamples of a deletion or a lost count, compared on the review base
-COUNTEREXAMPLES = ["same_size_small_file_changed", "incomplete_final_repairable_here",
+COUNTEREXAMPLES = ["listed_incomplete_checkpoint_no_evidence", "listed_incomplete_checkpoint_earlier_legal",
+                   "evidence_latest_checkpoint_incomplete", "evidence_verified_final_weights_lost",
+                   "evidence_verified_final_repairable",
+                   "same_size_small_file_changed", "incomplete_final_repairable_here",
                    "incomplete_final_weights_lost_checkpoint", "incomplete_final_weights_lost_nothing",
                    "shared_lfs_object_ledger",
                    "published_final_stale_evidence_verify_timeout", "published_save_point_foreign_bytes",
@@ -1051,6 +1208,49 @@ def verdict(name: str, r: dict) -> list[str]:
                            f"gained {row['relay_added_bytes']} B")
         if not r["removed_1104"]:
             bad.append("1,104 was not removed: the scenario did not run")
+    elif name.startswith("listed_incomplete_checkpoint"):
+        res = r["restore"]
+        if r["removals"]:
+            bad.append("a removal of a save point was sent")
+        if not r["8832_left"]:
+            bad.append("the incomplete published checkpoint 8,832 was deleted")
+        if r["earlier"]:
+            if res.get("tag") != "step_007728":
+                bad.append(f"the earlier legal checkpoint 7,728 was not restored: {res}")
+            if "step_008832" not in (res.get("not_restorable") or []):
+                bad.append("the incomplete checkpoint 8,832 was passed over without a record")
+            if not r["7728_kept"]:
+                bad.append("the earlier legal checkpoint 7,728 was deleted")
+        elif not res["result"].startswith("stopped"):
+            bad.append(f"the restore did not stop on an incomplete published checkpoint: {res['result']}")
+    elif name == "evidence_latest_checkpoint_incomplete":
+        if not r["7728_kept"] or r["removals_7728"]:
+            bad.append("the last legal checkpoint 7,728 was removed")
+        if r["restore"].get("tag") != "step_007728":
+            bad.append(f"7,728 was not restored: {r['restore']}")
+        if not r["8832_marked"]:
+            bad.append("8,832 still counts as the latest durable save point in the evidence")
+    elif name.startswith("evidence_verified_final"):
+        t = r["takeover"]
+        for row in r["meter"]:
+            if not row["ledger_never_under_relay"]:
+                bad.append(f"after {row['step']!r}: the ledger counts {row['ledger_added_bytes']} B added, the relay "
+                           f"gained {row['relay_added_bytes']} B")
+        if r["final_removals"]:
+            bad.append("a removal at a final's prefix was sent")
+        if r["8832_removed_before_the_final_was_whole"]:
+            bad.append("step 8,832 was removed under a final the relay did not hold whole")
+        if not any(x.startswith("RELAY_FINAL_INCOMPLETE") for x in t["marks"]):
+            bad.append("the incomplete final was not reported (RELAY_FINAL_INCOMPLETE)")
+        if name == "evidence_verified_final_weights_lost":
+            if not r["8832_kept"]:
+                bad.append("the last legal checkpoint 8,832 was deleted")
+            if t["branch"] != ["training"] or t["restored_step"] != 8832:
+                bad.append(f"not recovered from the legal checkpoint 8,832: {t['branch']}, {t['restored_step']}")
+        else:
+            if not all((r["final_after"]["files"] or {}).values()) or "training" in t["branch"] or \
+                    not any(b.startswith("evaluation") for b in t["branch"]):
+                bad.append(f"the final was not repaired and evaluated: {t['branch']}, {r['final_after']['files']}")
     elif name == "latest_start_passed_lock_free":
         if r["final_put"] or r["uploads"]:
             bad.append("an upload started after the latest start")

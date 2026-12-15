@@ -1,6 +1,6 @@
 # A published object outranks the evidence pulled before it, and only a fact licenses a deletion
 
-- **Date:** 2026-12-15 (UTC; maintainer review of `08e8f625`, P1-A1 and P1-A2; amended after the review of `a77acf57`)
+- **Date:** 2026-12-15 (UTC; maintainer review of `08e8f625`, P1-A1 and P1-A2; amended after the reviews of `a77acf57` and `649a0034`)
 - **Status:** repaired at $0 before the session (caught in review).
 - **Where:** depth_recurrence, `v3_mse_fl_train` (the pair session); every driver on TPI1's durability helpers. Code:
   `relay.probe` (the published record), `relay.verify` (``outcome``), `relay.remove` / `relay.put` (a prefix that
@@ -66,6 +66,22 @@ sha256), the evidence changes only after the chosen checkpoint restored and re-h
 complete, incomplete, unreadable or a conflict -- an incomplete one is repaired from local bytes, recovered from a
 legal checkpoint with a record, or the unit stops. A check that stands in for content (a size, a path, a pointer)
 is a check of something else.
+
+## Amended after the review of `649a0034`: every "durable" claim is checked where it would license a deletion
+
+Two paths still decided from a claim instead of the relay. `restore_savepoint` skipped a listed pointer whose files the
+listing did not show (`present` False) without recording it, so with no evidence of it a unit holding an incomplete
+published checkpoint read "nothing to restore" and trained from step 0; and it trusted the evidence's own save points
+without a check, so an incomplete latest one stopped the restore instead of yielding to an earlier legal one. And
+`final_record` returned the evidence's verified final unchecked: at a takeover its historical handoff retired the
+pending save points (`retry_pending_removals` under `final_is_published`, then `publish` -> `retire_save_points`) even
+when the relay no longer held the final whole. Now a restore tells four states apart (absent / incomplete / unreadable
+/ complete) and takes the latest complete one; an evidence record the relay holds incomplete is marked
+``relay_incomplete`` and no longer counts as durable (it supersedes nothing, retires nothing); the takeover retries only
+removals under a later save point it checked whole, and never under the final before `final_record` checked it; the
+evidence's final goes through `published_check` and the same five states. The ledger follows the same fact: a file
+the relay was read not to hold leaves the usage AND the baseline (`RelayLedger.rebase`), a repair is asked for every
+byte it sends, and a set-aside incomplete final is still counted.
 
 ## Reflection
 

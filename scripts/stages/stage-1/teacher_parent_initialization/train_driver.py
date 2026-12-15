@@ -210,6 +210,35 @@ def retired(rec: dict) -> bool:
     return (rec.get("removed") or {}).get("verified_absent") is True
 
 
+def relay_incomplete(rec: dict) -> bool:
+    """The relay was READ not to hold ``rec`` whole (`published_check`: files missing or other bytes), though the
+    evidence called it verified; ``relay_incomplete`` records what was found. Such a record is never a restore point,
+    never what supersedes a save point (`superseded`, `last_durable_step`) and never a final the save points are
+    retired under (`final_is_published`): an earlier legal checkpoint is never removed on its historical handoff
+    (review of 649a0034). It stays in the evidence, and its bytes on the relay, as they are."""
+    return bool(rec.get("relay_incomplete"))
+
+
+def incomplete_note(chk: dict, by: str) -> dict:
+    """What `published_check` found, as a record's ``relay_incomplete``."""
+    return {"utc": utc(), "by": by, **{k: chk.get(k) for k in ("state", "missing", "mismatched", "extra_paths")}}
+
+
+def note_relay_incomplete(ev_unit: Path, write, why: str) -> dict | None:
+    """``write()`` records ``relay_incomplete`` on an evidence record, and the session's relay ledger (if any) takes
+    the files the relay does not hold out of the baseline its records gave (`shared.pod.parallel_units.RelayLedger.
+    rebase`) -- both under the relay lock, so no admission ever sees one without the other."""
+    from shared.pod.parallel_units import ledger_from_env, relay_lock
+    with relay_lock():
+        write()
+        led = ledger_from_env()
+        if led is None:
+            return None
+        me = Path(os.path.realpath(ev_unit))
+        root = next((r for r in led.doc["roots"] if me.is_relative_to(Path(os.path.realpath(r)))), None)
+        return None if root is None else led.rebase(root, why=why)
+
+
 #: How uncertain objects, failed removals and failed final uploads are retried (maintainer review 2026-12-15, P1-1 /
 #: P1-2). A plan's ``durability`` block may set any of them; `upkeep_terms` reads them. Kept apart from `DURABILITY`,
 #: whose dict other records carry as it was.
@@ -408,7 +437,7 @@ def superseded(rec: dict, recs: list[dict], *, final_handed_off: bool = False) -
     """Whether ``rec`` may be removed: a LATER save point of the unit has handed off, or the unit's final has. The
     latest resumable checkpoint is never superseded by anything that is not itself published."""
     return final_handed_off or any(o is not rec and int(o.get("step", -1)) > int(rec.get("step", -1))
-                                   and o.get("verified") and not retired(o)
+                                   and o.get("verified") and not retired(o) and not relay_incomplete(o)
                                    and (o.get("handoff") or {}).get("verified") for o in recs)
 
 
@@ -416,7 +445,8 @@ def final_is_published(ev_unit: Path) -> bool:
     """The unit's final is verified and its record published (`publish`): it supersedes every save point."""
     p = Path(ev_unit) / "final.json"
     f = read_json(p) if p.is_file() else {}
-    return bool(f.get("verified")) and bool((f.get("handoff") or {}).get("verified")) and not retired(f)
+    return bool(f.get("verified")) and bool((f.get("handoff") or {}).get("verified")) and not retired(f) \
+        and not relay_incomplete(f)
 
 
 def retry_pending_removals(ev_unit: Path, name: str, *, final_handed_off: bool | None = None, d: dict | None = None,
@@ -466,7 +496,7 @@ def with_pointer(rec: dict) -> dict:
 def last_durable_step(recs: list[dict]) -> int:
     """The step of the unit's latest save point that is verified, handed off and not removed (0: none)."""
     return max((int(r.get("step", 0)) for r in recs if r.get("verified") and not retired(r)
-                and (r.get("handoff") or {}).get("verified")), default=0)
+                and not relay_incomplete(r) and (r.get("handoff") or {}).get("verified")), default=0)
 
 
 def reconcile_save_points(ev_unit: Path, name: str, scratch: Path, d: dict, *, keep_tag: str | None = None,
@@ -631,8 +661,8 @@ class SavepointMirror(threading.Thread):
         """The rotation's progress: ``tag`` (the trainer's latest save point) durable resets it; otherwise ``tag`` is
         one more save point that is not durable, and ``stall_after`` of them in a row is RELAY_ROTATION_STALLED."""
         recs = self.records()
-        if any(r.get("tag") == tag and r.get("verified") and not retired(r) and (r.get("handoff") or {}).get("verified")
-               for r in recs):
+        if any(r.get("tag") == tag and r.get("verified") and not retired(r) and not relay_incomplete(r)
+               and (r.get("handoff") or {}).get("verified") for r in recs):
             self.not_durable, self.deferred_since_durable = [], []
             return
         if tag in self.not_durable:
@@ -654,6 +684,13 @@ class SavepointMirror(threading.Thread):
         self.upkeep(tag)
         recs = self.records()
         rec = next((r for r in recs if r["tag"] == tag), None)
+        if rec is not None and relay_incomplete(rec):
+            #: the restore found this tag's earlier record not whole on the relay (`restore_savepoint`): its prefix
+            #: publishes those files, so these bytes are never sent over it and nothing is removed on it; the next save
+            #: point goes on (review of 649a0034)
+            why = "the relay holds this tag's earlier record incomplete (kept); the next save point goes on"
+            self.watch(tag, why)
+            return {**rec, "why": why}
         if rec is not None and rec.get("verified") and (rec.get("handoff") or {}).get("verified"):
             self.watch(tag)
             return None
@@ -951,57 +988,97 @@ def published_check(rec: dict, d: dict | None = None) -> dict:
 
 
 def restore_savepoint(ev_unit: Path, out_dir: Path, prefix: str | None = None, d: dict | None = None) -> dict | None:
-    """The latest save point into ``out_dir/checkpoints``; None only when there is none to restore. Candidates are the
-    unit's verified, unremoved records in the evidence and, with ``prefix``, the pointers the relay lists under
-    ``<prefix>/savepoints`` whose files the relay really holds (`published_check`: LFS by the server's sha256, small
-    files by their content) -- a rotation whose records the lost pod never handed to the dev box. A save point is
-    removed only after a later one handed off (`handoff`), so the latest candidate is one the relay holds.
+    """The latest LEGAL save point into ``out_dir/checkpoints``; None only when there is CONFIRMED to be none.
+    Candidates are the unit's verified, unremoved records in the evidence and, with ``prefix``, every pointer the relay
+    lists under ``<prefix>/savepoints`` -- a rotation whose records the lost pod never handed to the dev box. Each is
+    told apart four ways (review of 649a0034): COMPLETE AND RESTORABLE (`published_check`: every file there, LFS by the
+    server's sha256, small files by their content); EXISTS BUT INCOMPLETE (a listed pointer whose files are missing,
+    an unverified pointer, other bytes at its paths, or an evidence record the relay holds only in part or not at all);
+    NOT READABLE; CONFIRMED ABSENT (a listing that was read, naming nothing, and no evidence record).
 
-    The listing is read with retries (`list_records`). If it still cannot be read, the evidence's own records are
-    used when there are any (a later one the relay might hold is then given up, and the steps after it are trained
-    again); with none, the restore REFUSES (`ListingUnreadable`): an unreadable listing never sends a unit back to
-    step 0, because only a listing that was read can show there is no save point to resume.
+    * The latest complete one is restored: an incomplete later one is passed over for an earlier legal one, and
+      recorded (``listed_not_restorable``). An evidence record checked incomplete is marked ``relay_incomplete``
+      (`note_relay_incomplete`): it never again counts as the latest durable save point, so the rotation never
+      removes the checkpoint restored here on its historical handoff. Evidence records older than the one restored are
+      not checked: it supersedes them.
+    * Nothing complete: unreadable -> `ListingUnreadable`; incomplete -> `CheckpointIncomplete`; never None, never a
+      unit sent back to step 0 over a checkpoint that exists. An evidence record LATER than the complete one that
+      could not be read also stops the restore (`ListingUnreadable`): what it holds is unknown, and the rotation would
+      count it as durable over the earlier one.
+    * The listing cannot be read: the evidence's own records are used when there are any (a later one the relay might
+      hold is then given up, and the steps after it are trained again); with none, the restore REFUSES.
 
     The chosen save point is downloaded and re-hashed file by file (`relay.get`) BEFORE the evidence changes: only then
     do listed save points enter ``savepoints.json`` as durable (which lets the rotation retire what they supersede) --
-    a checkpoint that is not shown restorable never makes the last legal one removable. The result names the
-    checkpoint actually restored: its tag and step, the attempt that wrote it, its identity (`parallel_units.identity`
-    of its files) and its resume identity's sha256."""
+    a checkpoint that is not shown restorable never makes the last legal one removable. Nothing is deleted here. The
+    result names the checkpoint actually restored: its tag and step, the attempt that wrote it, its identity
+    (`parallel_units.identity` of its files) and its resume identity's sha256."""
     from shared.pod.parallel_units import identity
     from stages.teacher_parent_initialization import relay as R
     d = d or DURABILITY
     p = ev_unit / "savepoints.json"
     held = read_json(p) if p.is_file() else []
-    local = [r for r in held if r.get("verified") and not retired(r)]
+    local = {r["tag"]: r for r in held if r.get("verified") and not retired(r)}
+    known_bad = [{"tag": t, "step": r.get("step"), "source": "evidence", "readable": True, **r["relay_incomplete"]}
+                 for t, r in local.items() if relay_incomplete(r)]
+    local = {t: r for t, r in local.items() if not relay_incomplete(r)}
     found = "evidence"
-    cands = {r["tag"]: r for r in local}
-    not_restorable = []
+    cands, not_restorable, incomplete_here = {}, list(known_bad), {}
+    listed_recs = None
     if prefix:
         try:
             listed = list_records(f"{prefix}/savepoints", d)
         except ListingUnreadable as exc:
-            if not cands:
+            if not local:
                 raise ListingUnreadable(f"{ev_unit.name}: no save point in the evidence, and whether the relay holds "
                                         f"one is unknown ({exc}); refusing to train from step 0") from exc
             found = f"evidence (the relay listing was unreadable: {str(exc)[:200]})"
         else:
-            for x in listed.get("records", []):
-                c = x["record"]
-                if not (x.get("present") and c.get("verified")) or c.get("tag") in cands:
-                    continue
-                chk = published_check(c, d)
-                if chk["ok"]:
-                    cands[c["tag"]] = c
-                else:
-                    not_restorable.append({"tag": c.get("tag"), **chk})
+            listed_recs = listed.get("records", [])
             found = f"evidence and relay listing (read in {listed['attempts']} attempt(s))"
-            if not cands and not_restorable and any(not x["readable"] for x in not_restorable):
-                raise ListingUnreadable(f"{ev_unit.name}: no save point in the evidence, and the listed one(s) could "
-                                        f"not be read ({not_restorable}); refusing to train from step 0")
-            if not cands and not_restorable:
-                raise CheckpointIncomplete(f"{ev_unit.name}: the relay publishes save point(s) it does not hold whole "
-                                           f"and nothing else restores: {not_restorable}; refusing to train from step "
-                                           "0 over them (a person decides)")
+    if listed_recs is None:
+        cands = dict(local)
+    else:
+        pool = {}
+        for x in listed_recs:
+            c = x["record"]
+            t = c.get("tag")
+            if t in local or any(y["tag"] == t for y in known_bad):
+                continue                    #: the evidence's own record of this tag is what is checked
+            if not c.get("verified") or not c.get("files_sha256"):
+                not_restorable.append({"tag": t, "step": c.get("step"), "source": "relay listing", "readable": True,
+                                       "state": "unverified record", "missing": x.get("missing") or []})
+            elif not x.get("present"):
+                not_restorable.append({"tag": t, "step": c.get("step"), "source": "relay listing", "readable": True,
+                                       "state": "partial", "missing": x.get("missing") or [], "mismatched": [],
+                                       "extra_paths": []})
+            else:
+                pool[t] = (c, "relay listing")
+        pool.update({t: (r, "evidence") for t, r in local.items()})
+        chosen = None
+        for t, (c, src) in sorted(pool.items(), key=lambda kv: -int(kv[1][0].get("step", -1))):
+            if src == "evidence" and chosen is not None:
+                continue                    #: older than the restore point: superseded by it
+            chk = published_check(c, d)
+            if chk["ok"]:
+                cands[t] = c
+                chosen = chosen or c
+                continue
+            not_restorable.append({"tag": t, "step": c.get("step"), "source": src, **chk})
+            if src == "evidence" and chk["readable"]:
+                incomplete_here[t] = chk
+        later_unknown = [x for x in not_restorable if x["source"] == "evidence" and not x.get("readable", True)
+                         and chosen is not None and int(x.get("step") or -1) > int(chosen["step"])]
+        if later_unknown:
+            raise ListingUnreadable(f"{ev_unit.name}: the evidence's later save point(s) could not be read on the relay "
+                                    f"({later_unknown}); an earlier one is not restored over what may exist")
+        if not cands and any(not x.get("readable", True) for x in not_restorable):
+            raise ListingUnreadable(f"{ev_unit.name}: no save point restores, and the listed or recorded one(s) could "
+                                    f"not be read ({not_restorable}); refusing to train from step 0")
+    if not cands and not_restorable:
+        raise CheckpointIncomplete(f"{ev_unit.name}: the relay publishes or the evidence records save point(s) the "
+                                   f"relay does not hold whole, and nothing else restores: {not_restorable}; refusing "
+                                   "to train from step 0 over them (a person decides)")
     if not cands:
         return None
     rec = max(cands.values(), key=lambda r: r["step"])
@@ -1014,7 +1091,8 @@ def restore_savepoint(ev_unit: Path, out_dir: Path, prefix: str | None = None, d
     #: restored and re-hashed: now every listed save point the evidence did not hold (a pod lost before the dev box
     #: pulled its record) enters savepoints.json, so the rotation retires the superseded ones and keeps counting what
     #: the relay holds; one the evidence holds as NOT durable (an upload it last saw in flight) with the same bytes is
-    #: replaced by the published record -- the relay's newer fact -- its tries kept (review of 08e8f625, P1-A)
+    #: replaced by the published record -- the relay's newer fact -- its tries kept (review of 08e8f625, P1-A); one the
+    #: evidence holds as durable and the relay does not hold whole is marked so (review of 649a0034)
     known = {r["tag"] for r in held}
     listed_handoff = {"verified": True, "why": None, "utc": utc(), "found": "listed under its prefix, its files checked"}
     extra = [{**c, "found": "relay listing", "handoff": c.get("handoff") or listed_handoff}
@@ -1027,7 +1105,14 @@ def restore_savepoint(ev_unit: Path, out_dir: Path, prefix: str | None = None, d
             held[i] = {**c, "earlier_tries": flat_tries([r]), "found": "relay listing (the evidence saw it in flight)",
                        "handoff": listed_handoff}
             changed = True
-    if changed:
+    for r in held:
+        if r.get("tag") in incomplete_here and r is local.get(r.get("tag")):
+            r["relay_incomplete"] = incomplete_note(incomplete_here[r["tag"]], "restore_savepoint")
+    if incomplete_here:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        note_relay_incomplete(ev_unit, lambda: write_json(p, held + extra),
+                              f"{ev_unit.name}: save point(s) {sorted(incomplete_here)} not held whole on the relay")
+    elif changed:
         p.parent.mkdir(parents=True, exist_ok=True)
         write_json(p, held + extra)
     (out_dir / "checkpoints" / "latest.txt").write_text(rec["tag"] + "\n")
@@ -1071,17 +1156,35 @@ def published_finals(prefix: str, d: dict | None = None) -> dict:
     return out
 
 
-def final_record(ev_unit: Path, prefix: str | None, d: dict | None = None) -> tuple[dict, str] | None:
+def final_record(ev_unit: Path, prefix: str | None, d: dict | None = None, *,
+                 check: bool = True) -> tuple[dict, str] | None:
     """The unit's verified final-weights record: the evidence's ``final.json``, else the final the relay publishes
     under ``<prefix>/final``, told apart five ways (review of a77acf57, P1): CONFIRMED ABSENT (a listing that was read
     and names no final) -> None; COMPLETE AND REUSABLE (exactly one, every file there with its recorded bytes) -> it;
     EXISTS BUT INCOMPLETE (pointers, none complete) -> `FinalIncomplete`; NOT READABLE (the listing or a final's files)
     -> `ListingUnreadable`; CONFLICT (two complete finals) -> `DriverError`. A final whose identity is not this unit's
-    is the caller's check (`completion.final_identity_problems`). Never "no final" for a pointer that exists."""
+    is the caller's check (`completion.final_identity_problems`). Never "no final" for a pointer that exists.
+
+    The evidence's own verified final is checked against the relay too (``check``, with ``prefix``: the takeover, before
+    anything is retired under it; review of 649a0034): a handoff recorded in an evidence copy is history, and the save
+    points it would retire may be the last legal checkpoint. `published_check` reads the relay's listing and small files
+    (no weights downloaded): complete -> it; not readable -> `ListingUnreadable`; files missing or other bytes ->
+    `FinalIncomplete` (``source`` ``evidence``), which the caller repairs, recovers from a legal checkpoint, or stops
+    on. ``check=False``: a caller that downloads and re-hashes every file itself (`restore_final`)."""
     p = ev_unit / "final.json"
     rec = read_json(p) if p.is_file() else None
     if rec and rec.get("verified"):
-        return rec, "evidence"
+        if not (check and prefix and rec.get("prefix")):
+            return rec, "evidence"
+        chk = published_check(rec, d)
+        if chk["ok"]:
+            return rec, "evidence"
+        if not chk["readable"]:
+            raise ListingUnreadable(f"{ev_unit.name}: the evidence's verified final at {rec.get('prefix')} could not be "
+                                    f"read on the relay ({chk.get('error')}); its state is unknown")
+        raise FinalIncomplete(f"{ev_unit.name}: the evidence holds a verified final the relay does not hold whole: "
+                              f"{(rec.get('prefix'), chk.get('state'), chk.get('missing'), chk.get('mismatched'))}",
+                              [{"record": rec, **chk, "source": "evidence"}])
     if not prefix:
         return None
     try:
@@ -1115,7 +1218,7 @@ def restore_final(ev_unit: Path, out_dir: Path, cfg: dict, prefix: str | None = 
     from stages.teacher_parent_initialization import relay as R
     steps = int(cfg["schedule"]["total_steps"])
     d = d or DURABILITY
-    hit = final_record(ev_unit, prefix, d)
+    hit = final_record(ev_unit, prefix, d, check=False)       #: every file is downloaded and re-hashed below
     if hit is None:
         return None
     rec, found = hit
@@ -1231,8 +1334,9 @@ def keep_for_final_room(ev_unit: Path, name: str, d: dict | None = None) -> dict
     cleaned = reconcile_save_points(ev_unit, name, Path(ev_unit), d or DURABILITY, recover=False, force=True)
     recs = read_json(p) if p.is_file() else []
     live = [r for r in recs if r.get("verified") and not retired(r)]
-    pub = [r for r in live if (r.get("handoff") or {}).get("verified")]
-    keep = max(pub or live, key=lambda r: int(r.get("step", -1)), default=None)
+    whole = [r for r in live if not relay_incomplete(r)]      #: one the relay holds incomplete is never "the latest"
+    pub = [r for r in whole if (r.get("handoff") or {}).get("verified")]
+    keep = max(pub or whole, key=lambda r: int(r.get("step", -1)), default=None)
     freed, pending = [], []
     for r in live:
         if r is keep:

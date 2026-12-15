@@ -393,11 +393,15 @@ def merged_state(r: dict) -> str:
 def physical(t: dict, key: str, n: int) -> dict[str, int]:
     """The stored objects one counted try stands for: each file by the sha256 of its content (``files_sha256``, with
     its size from ``bytes``) -- the hub keeps one LFS object per sha256, and git one blob per content, whatever paths
-    name them -- or, for a record that never named its files, the object itself (``key``) at ``n`` bytes."""
+    name them -- or, for a record that never named its files, the object itself (``key``) at ``n`` bytes. A file the
+    relay was READ not to hold (``relay_incomplete.missing``: `train_driver.published_check` on a record the evidence
+    called whole) is not stored and not counted (review of 649a0034)."""
     files, sizes = t.get("files_sha256") or {}, t.get("bytes") or {}
     if not isinstance(sizes, dict) or not sizes:
         return {key: int(n)}
-    return {(f"sha256:{files[k]}" if files.get(k) else f"{key}|{k}"): int(v) for k, v in sizes.items()}
+    gone = set((t.get("relay_incomplete") or {}).get("missing") or ())
+    return {(f"sha256:{files[k]}" if files.get(k) else f"{key}|{k}"): int(v) for k, v in sizes.items()
+            if k not in gone}
 
 
 def occupancy(roots, *, lower: bool = False) -> dict:
@@ -413,7 +417,11 @@ def occupancy(roots, *, lower: bool = False) -> dict:
     An UNCERTAIN object holds somewhere between nothing and its planned bytes. By default it counts its planned bytes
     (the most it can hold: what a session may still add must never be under-counted); ``lower`` counts it 0 (the least
     it can hold) -- the bound a session's BASELINE takes (`RelayLedger.register`), so that what the ledger counts as
-    added since the start is never less than what the relay really gained, whatever the object turns out to hold."""
+    added since the start is never less than what the relay really gained, whatever the object turns out to hold.
+
+    A final set aside because the relay holds it incomplete (``final_incomplete_*.json``, `single_operator_budget.
+    train_driver.settle_incomplete_final`) is still on the relay, never deleted: it is counted like ``final.json``.
+    ``by_key``: each counted object's stored files (what `RelayLedger.rebase` compares)."""
     seen: dict[str, dict] = {}
 
     def count(unit_dir: Path, kind: str, ref: str, what: str, t: dict, st: str, n: int) -> None:
@@ -436,17 +444,21 @@ def occupancy(roots, *, lower: bool = False) -> dict:
                 for t, st, n in objects_of(r):
                     count(sp.parent, "savepoint", str(t.get("tag", r.get("tag"))), f"save point {r.get('tag')}", t,
                           st, n)
-        for f in sorted(root.rglob("final.json")):
+        for f in sorted([*root.rglob("final.json"), *root.rglob("final_incomplete_*.json")]):
             r = _read(f) or {}
             for t, st, n in objects_of(r):
-                count(f.parent, "final", str(t.get("prefix")), "final", t, st, n)
+                count(f.parent, "final", str(t.get("prefix")), "final" if f.name == "final.json" else f.stem, t, st, n)
     stored: dict[str, int] = {}
+    by_key: dict[str, dict[str, int]] = {}
     for x in seen.values():
-        for k, v in x.pop("_objects").items():
+        objs = x.pop("_objects")
+        if x["bytes"] > 0:
+            by_key[x["key"]] = dict(objs)
+        for k, v in objs.items():
             stored[k] = max(stored.get(k, 0), v)
     items = sorted(seen.values(), key=lambda x: (x["unit"], x["what"], x["key"]))
     return {"bytes": sum(stored.values()), "logical_bytes": sum(x["bytes"] for x in items), "stored": stored,
-            "items": [x for x in items if x["bytes"] > 0]}
+            "items": [x for x in items if x["bytes"] > 0], "by_key": by_key}
 
 
 class RelayLedger:
@@ -492,12 +504,40 @@ class RelayLedger:
         occ = occupancy([root], lower=True)
         upper = occupancy([root])
         self.doc["baselines"][root] = {"bytes": occ["bytes"], "items": occ["items"], "stored": occ["stored"],
-                                       "utc": _utc(),
+                                       "by_key": occ["by_key"], "utc": _utc(),
                                        "uncertain_bytes_counted_from_the_start": upper["bytes"] - occ["bytes"],
                                        "rule": "each object at the least it can hold (uncertain: 0); every stored "
                                                "object once (shared files by content)"}
         _write(self.path, self.doc)
         return self.doc["baselines"][root]
+
+    def rebase(self, root, *, why: str) -> dict | None:
+        """``root``'s baseline after the relay was READ not to hold files its records called whole
+        (``relay_incomplete``, `physical`): each object the baseline counted keeps only the stored files its record
+        still counts (an object no longer counted -- removed since, its freed bytes credited -- keeps its baseline
+        as it was); nothing added since the start enters it. So bytes the evidence claimed and the relay never held
+        leave the baseline as they leave the usage, and a missing file sent later (a repair) counts as added (review
+        of 649a0034). None before ``root`` registered (its baseline then reads the records as they are) or for a
+        baseline without per-object files. Call under the relay lock."""
+        root = str(Path(root))
+        self._reload()
+        b = self.doc["baselines"].get(root)
+        if b is None or not isinstance(b.get("by_key"), dict):
+            return None
+        now = occupancy([root], lower=True)["by_key"]
+        new = {k: ({c: min(int(v), now[k][c]) for c, v in m.items() if c in now[k]} if k in now else dict(m))
+               for k, m in b["by_key"].items()}
+        stored: dict[str, int] = {}
+        for m in new.values():
+            for c, v in m.items():
+                stored[c] = max(stored.get(c, 0), int(v))
+        before = int(b["bytes"])
+        b.update(by_key=new, stored=stored, bytes=sum(stored.values()))
+        b.setdefault("rebased", []).append({"utc": _utc(), "why": why, "bytes_before": before,
+                                            "bytes_after": b["bytes"]})
+        _write(self.path, self.doc)
+        self.note("baseline_rebased", root=root, why=why, bytes_before=before, bytes_after=b["bytes"])
+        return b["rebased"][-1]
 
     def bound(self, formula_bytes: int) -> int:
         """The most one object of ``formula_bytes`` may carry: its formula size + the session's per-object allowance

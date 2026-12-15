@@ -326,6 +326,127 @@ def test_an_unreadable_listing_at_a_takeover_deletes_nothing_and_trains_nothing(
     assert not [o for o in w.ops if o["op"] == "remove"]
 
 
+# ---- review of 649a0034: an incomplete published checkpoint; an evidence-verified final the relay lacks ---------------
+
+def test_a_restore_never_sends_a_unit_to_step_0_over_an_incomplete_published_checkpoint(tmp_path):
+    """No evidence of the latest save point; the relay publishes step 8,832 without its trainer state: the restore
+    STOPS (`CheckpointIncomplete`), never "nothing to restore"; with 7,728 still whole it restores 7,728 and records
+    8,832 as not restorable. Nothing is deleted either way."""
+    alone = FMS.listed_incomplete_checkpoint(tmp_path / "a", ARM, earlier=False)
+    assert alone["restore"]["result"].startswith("stopped: CheckpointIncomplete") and not alone["removals"]
+    assert alone["8832_left"]
+    both = FMS.listed_incomplete_checkpoint(tmp_path / "b", ARM, earlier=True)
+    assert both["restore"] == {"result": "restored", "tag": "step_007728", "not_restorable": ["step_008832"]}
+    assert both["7728_kept"] and not both["removals"]
+
+
+def test_a_restore_returns_none_only_for_a_listing_read_empty_and_refuses_one_it_cannot_read(wired, tmp_path):
+    from stages.teacher_parent_initialization import train_driver as TD
+    hub, _ = wired
+    u = FMS.Unit(tmp_path, ARM, dur={"listing_attempts": 1})
+    assert TD.restore_savepoint(u.ev, u.pod, u.unit_prefix, u.dur) is None              #: confirmed absent
+    hub.faults.append({"call": "tree", "match": "/savepoints", "nth": "all", "error": "ConnectionError"})
+    with pytest.raises(TD.ListingUnreadable):
+        TD.restore_savepoint(u.ev, u.pod, u.unit_prefix, u.dur)
+
+
+def test_the_evidence_s_incomplete_latest_checkpoint_never_removes_the_earlier_legal_one(tmp_path):
+    """Both save points in the evidence, 7,728's removal pending, 8,832 incomplete on the relay: the takeover defers
+    the removal (8,832 checked first), the restore takes 7,728 and marks 8,832 ``relay_incomplete``, and the mirror's
+    next round keeps 7,728 -- 8,832 no longer supersedes it."""
+    from stages.teacher_parent_initialization import train_driver as TD
+    got = FMS.evidence_latest_checkpoint_incomplete(tmp_path, ARM)
+    assert got["restore"]["tag"] == "step_007728" and got["8832_marked"]
+    assert got["7728_kept"] and not got["removals_7728"]
+    recs = json.loads((tmp_path / "out2" / FMS.Unit(tmp_path / "x", ARM).name / "savepoints.json").read_text())
+    assert TD.last_durable_step(recs) == 7728
+    r7 = next(r for r in recs if r["tag"] == "step_007728")
+    assert not TD.superseded(r7, recs)
+
+
+@pytest.mark.parametrize("lose", ["model.safetensors", "run_completion.json"])
+def test_an_evidence_verified_final_the_relay_lacks_retires_nothing_and_is_repaired_or_recovered(tmp_path, lose):
+    """The evidence's final verified and handed off; the relay lacks one of its files; 8,832's removal pending. The
+    takeover checks the final first: 8,832 is not removed under it; the weights lost -> recovered from 8,832 (the
+    final set aside, still counted); the completion record lost -> sent from the evidence's copy, then the final
+    evaluates and only then are the save points retired. The ledger, registered before the takeover, never counts
+    less than the relay gained."""
+    got = FMS.evidence_verified_final_incomplete(tmp_path, ARM, lose=lose)
+    assert not FMS.verdict("evidence_verified_final_" + ("weights_lost" if lose == "model.safetensors"
+                                                         else "repairable"), got)
+    assert not got["8832_removed_before_the_final_was_whole"] and not got["final_removals"]
+    if lose == "model.safetensors":
+        assert got["8832_kept"] and got["takeover"]["restored_step"] == 8832 and len(got["set_aside"]) == 1
+    else:
+        assert got["takeover"]["final_incomplete"]["outcome"] == "repaired" and all(got["final_after"]["files"].values())
+    assert [(x["ledger_added_bytes"] >= x["relay_added_bytes"]) for x in got["meter"]] == [True, True]
+
+
+def test_final_record_checks_the_evidence_s_final_on_the_relay_and_restore_final_does_not(wired, tmp_path):
+    from stages.single_operator_budget import train_driver as SD
+    from stages.teacher_parent_initialization import train_driver as TD
+    hub, w = wired
+    u = FMS.Unit(tmp_path, ARM)
+    model = u.final()
+    SD.secure_final(u.name, model, u.pod, u.cfg, u.ev, u.unit_prefix, u.dur, {}, sleep=lambda s: None)
+    rec = u.final_json()
+    assert TD.final_record(u.ev, u.unit_prefix, u.dur)[1] == "evidence"
+    hub.tree.pop(f"{rec['prefix']}/config.json")
+    with pytest.raises(TD.FinalIncomplete) as e:
+        TD.final_record(u.ev, u.unit_prefix, u.dur)
+    assert e.value.found[0]["source"] == "evidence" and e.value.found[0]["missing"] == ["config.json"]
+    assert TD.final_record(u.ev, u.unit_prefix, u.dur, check=False)[1] == "evidence"     #: it downloads every file
+    hub.faults.append({"call": "tree", "match": rec["prefix"], "nth": "all", "error": "ConnectionError"})
+    with pytest.raises(TD.ListingUnreadable):
+        TD.final_record(u.ev, u.unit_prefix, u.dur)
+
+
+def test_a_repair_sends_only_the_still_missing_files_and_never_writes_over_a_path_that_holds_bytes(wired, tmp_path):
+    from stages.single_operator_budget import train_driver as SD
+    hub, w = wired
+    u = FMS.Unit(tmp_path, ARM)
+    model = u.final()
+    SD.secure_final(u.name, model, u.pod, u.cfg, u.ev, u.unit_prefix, u.dur, {}, sleep=lambda s: None)
+    rec = u.final_json()
+    path = f"{rec['prefix']}/run_completion.json"
+    hub.tree[path] = b"other bytes"                      #: the "missing" path now holds other bytes
+    have = {"run_completion.json": str(u.pod / "run_completion.json")}
+    w.ops.clear()
+    got = SD._repair_final(u.name, rec, have, u.pod, u.ev, u.dur, {})
+    assert not got["ok"] and got["check_before"]["mismatched"] == ["run_completion.json"]
+    assert hub.tree[path] == b"other bytes" and not [o for o in w.ops if o["op"] == "put"]
+    hub.tree.pop(path)
+    got = SD._repair_final(u.name, rec, have, u.pod, u.ev, u.dur, {})
+    assert got["ok"] and [o["files"] for o in w.ops if o["op"] == "put"] == [["run_completion.json"]]
+
+
+def test_the_ledger_drops_files_the_relay_does_not_hold_from_baseline_and_usage_alike(tmp_path):
+    """A verified final the baseline counted, then read to lack its weights (``relay_incomplete``): `rebase` takes them
+    out of the baseline as `physical` takes them out of the usage (nothing added); sending them again (a repair)
+    counts them as added; a save point removed since the start keeps the credit of its removal; a set-aside final is
+    still counted."""
+    d = tmp_path / "u"
+    d.mkdir()
+    fin = {"prefix": "p/final/x", "verified": True, "files_sha256": {"model.safetensors": "a" * 64, "c.json": "b" * 64},
+           "bytes": {"model.safetensors": 1000, "c.json": 10}}
+    sp = {"tag": "step_000010", "prefix": "p/s/10", "verified": True, "files_sha256": {"w.pt": "c" * 64},
+          "bytes": {"w.pt": 500}}
+    (d / "final.json").write_text(json.dumps(fin))
+    (d / "savepoints.json").write_text(json.dumps([sp]))
+    led = PU.RelayLedger.create(tmp_path / "l.json", capacity_bytes=10 ** 6, roots=[tmp_path], register=True)
+    assert led.usage()["added_bytes"] == 0
+    (d / "savepoints.json").write_text(json.dumps([{**sp, "removed": {"verified_absent": True}}]))
+    assert led.usage()["added_bytes"] == -500                          #: a confirmed removal is credited
+    (d / "final.json").write_text(json.dumps({**fin, "relay_incomplete": {"missing": ["model.safetensors"]}}))
+    assert led.usage()["added_bytes"] == -1500                         #: before the rebase: the claim is gone
+    led.rebase(tmp_path, why="test")
+    assert led.usage()["added_bytes"] == -500                          #: the removal keeps its credit
+    (d / "final.json").write_text(json.dumps(fin))                    #: repaired: the weights really sent now
+    assert led.usage()["added_bytes"] == 500
+    (d / "final.json").rename(d / "final_incomplete_20261215T000000Z.json")
+    assert led.usage()["added_bytes"] == 500                           #: set aside, still on the relay, still counted
+
+
 # ---- every scenario of the review, on this tree -------------------------------------------------------------------------
 
 def test_every_review_scenario_is_accepted_on_this_tree():

@@ -648,6 +648,26 @@ def relay_upkeep(name: str, out_dir: Path, ev_unit: Path, unit_prefix: str, dur:
     return out
 
 
+def takeover_removals(ev_unit: Path, name: str, dur: dict) -> dict:
+    """The pending removals a takeover retries before anything else (review of 649a0034): only of save points a LATER
+    save point supersedes, and only once that save point -- the evidence's latest durable one -- is checked whole on
+    the relay (`TD.published_check`, read only when a removal is pending). Never under the evidence's final: its
+    handoff is history until `TD.final_record` checks it (step 1); the save points it supersedes are retired after
+    that (`publish`, `relay_upkeep`). A superseding save point the relay does not hold whole defers every removal: the
+    restore marks it and keeps the earlier one (`TD.restore_savepoint`)."""
+    p = Path(ev_unit) / "savepoints.json"
+    recs = read_json(p) if p.is_file() else []
+    pending = [r for r in recs if r.get("verified") and not TD.retired(r) and "removed" in r]
+    top = max((r for r in recs if r.get("verified") and not TD.retired(r) and not TD.relay_incomplete(r)
+               and (r.get("handoff") or {}).get("verified")), key=lambda r: int(r.get("step", -1)), default=None)
+    if pending and top is not None and any(int(r.get("step", -1)) < int(top["step"]) for r in pending):
+        chk = TD.published_check(top, dur)
+        if not chk["ok"]:
+            return {"deferred": f"the latest durable save point {top['tag']} is not held whole on the relay",
+                    "check": {k: chk.get(k) for k in ("readable", "state", "missing", "mismatched")}, "utc": utc()}
+    return TD.retry_pending_removals(ev_unit, name, final_handed_off=False)
+
+
 def reconcile_final_at_takeover(name: str, model_dir: Path | None, out_dir: Path, ev_unit: Path, dur: dict,
                                 unit_prefix: str | None = None, *, sleep=None) -> dict | None:
     """A takeover finding an UNCERTAIN final record (an upload this evidence last saw in flight). The relay's newer
@@ -737,12 +757,19 @@ def _repair_final(name: str, rec: dict, have: dict[str, str], out_dir: Path, ev_
                   row: dict) -> dict:
     """The missing files of a published final sent to its own prefix -- only those, each with the bytes the record
     names (``expected``), never over another file -- admitted by the ledger for what they add, then the whole final
-    checked against the relay (`TD.published_check`). Called under the relay lock."""
-    from shared.pod.parallel_units import identity, object_key
+    checked against the relay (`TD.published_check`). Called under the relay lock. Under the lock the final is read
+    again first: the files to send must be exactly the ones still missing, with no other bytes at its paths and
+    nothing else under its prefix -- so the put writes only absent paths, and a path that holds bytes is never
+    written over (review of 649a0034). The ledger is asked for every byte sent, never credited with the record's own
+    size: a missing file was never stored, whatever the evidence claimed (`parallel_units.physical`)."""
     from stages.teacher_parent_initialization import relay as R
+    pre = TD.published_check(rec, dur)
+    if not pre["readable"] or set(pre["missing"]) != set(have) or pre["mismatched"] or pre["extra_paths"]:
+        return {"ok": False, "check_before": pre,
+                "why": "the final's files are not the ones this repair would send (read again under the lock)"}
     nbytes = sum(Path(v).stat().st_size for v in have.values())
     try:
-        final_room(name, ev_unit, nbytes, row, d=dur, key=object_key(ev_unit, "final", rec["prefix"], identity(rec)))
+        final_room(name, ev_unit, nbytes, row, d=dur)
     except NoRelayRoom as exc:
         return {"ok": False, "why": f"no relay room for the missing files: {exc}"}
     res = R.run_online("put", {"files": have, "prefix": rec["prefix"], "scratch": str(out_dir),
@@ -750,11 +777,12 @@ def _repair_final(name: str, rec: dict, have: dict[str, str], out_dir: Path, ev_
                                "expected": {k: rec["files_sha256"][k] for k in have}},
                        timeout_s=TD.transfer_seconds(nbytes, dur) + 600)
     chk = TD.published_check(rec, dur)
-    out = {"put": {k: res.get(k) for k in ("verified", "uploaded", "error", "refused", "utc")}, "check": chk,
-           "ok": bool(res.get("verified")) and chk["ok"]}
+    out = {"put": {k: res.get(k) for k in ("verified", "uploaded", "error", "refused", "foreign", "utc")},
+           "check": chk, "ok": bool(res.get("verified")) and not res.get("foreign") and chk["ok"]}
     if out["ok"]:
         fin = ev_unit / "final.json"
         prev = read_json(fin) if fin.is_file() else None
+        rec = {k: v for k, v in rec.items() if k != "relay_incomplete"}
         new = {**rec, "repaired": {"utc": utc(), "files": sorted(have), "rule": "the published final's missing files "
                                    "sent from this pod's bytes (each with its recorded sha256), the whole final then "
                                    "checked on the relay"},
@@ -776,15 +804,32 @@ def settle_incomplete_final(name: str, exc, out_dir: Path, cfg: dict, ev_unit: P
     3. RECOVER FROM A LEGAL CHECKPOINT -- the latest save point the evidence or the relay holds whole, restored and
        re-hashed (`TD.restore_savepoint`): the unit trains the remaining steps from it, and the record says so
        (``row["final_incomplete"]``, ``RELAY_FINAL_INCOMPLETE``); the incomplete final is left on the relay, never
-       deleted, and an evidence ``final.json`` naming it is set aside beside it;
+       deleted, and an evidence ``final.json`` naming it is set aside beside it (``final_incomplete_<utc>.json``, which
+       the relay ledger keeps counting: `parallel_units.occupancy`);
     4. nothing restorable or readable: the unit STOPS -- never trained from step 0 over a published final.
 
+    A final the EVIDENCE holds as verified (``source`` ``evidence``: `TD.final_record` checked it at the takeover) is
+    first marked ``relay_incomplete`` with what the relay lacks (`TD.note_relay_incomplete`): from then on it retires no
+    save point (`TD.final_is_published`), and the ledger no longer counts the files the relay never held -- its
+    baseline included (review of 649a0034).
+
     Returns the final's hit (1) or None (3)."""
+    from shared.pod.parallel_units import identity
     from stages.teacher_parent_initialization import relay as R
     found = exc.found
+    fin = ev_unit / "final.json"
+    for x in found:
+        if x.get("source") == "evidence" and x.get("readable") and fin.is_file():
+            rec_ev = read_json(fin)
+            if identity(rec_ev) == identity(x["record"]):
+                rec_ev["relay_incomplete"] = TD.incomplete_note(x, "final_record at the takeover")
+                TD.note_relay_incomplete(ev_unit, lambda: write_json(fin, rec_ev),
+                                         f"{name}: the evidence's verified final is not held whole on the relay")
+                x["record"] = rec_ev
     info = row["final_incomplete"] = {
         "utc": utc(), "found": [{**{k: x.get(k) for k in ("prefix", "state", "missing", "mismatched", "extra_paths")},
-                                 "attempt": x["record"].get("attempt")} for x in found]}
+                                 "attempt": x["record"].get("attempt"), "source": x.get("source") or "relay listing"}
+                                for x in found]}
     mark(f"RELAY_FINAL_INCOMPLETE:{name}")
     one = found[0] if len(found) == 1 else None
     if one is not None and one.get("missing") and not one.get("mismatched") and not one.get("extra_paths") \
@@ -817,7 +862,6 @@ def settle_incomplete_final(name: str, exc, out_dir: Path, cfg: dict, ev_unit: P
         raise DriverError(f"{name}: the published final is incomplete and not repairable from this pod's bytes, and no "
                           "legal checkpoint exists to recover from; the unit stops -- never trained from step 0 over a "
                           "published final, nothing deleted")
-    fin = ev_unit / "final.json"
     if fin.is_file():
         aside = ev_unit / f"final_incomplete_{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.json"
         os.replace(fin, aside)
@@ -861,10 +905,10 @@ def run_unit(u: dict, *, out: Path, record: dict, dur: dict, prefix_root: str, s
     steps = int(cfg["schedule"]["total_steps"])
     unit_prefix = f"{prefix_root}/{arm}/{name}"
     deadline = session_deadline_epoch(a)
-    #: a removal that failed in an earlier attempt is retried first (only of a superseded save point: the latest
-    #: resumable checkpoint stays until a later one is published), and an uncertain final settled; under the relay
-    #: lock, waited for no longer than a final would wait
-    row["pending_removals_at_takeover"] = locked(lambda: TD.retry_pending_removals(ev_unit, name), dur, deadline)
+    #: a removal that failed in an earlier attempt is retried first (only of a save point a LATER SAVE POINT the relay
+    #: holds whole supersedes: `takeover_removals`), and an uncertain final settled; under the relay lock, waited for
+    #: no longer than a final would wait. Removals under the final wait until it is checked (step 1)
+    row["pending_removals_at_takeover"] = locked(lambda: takeover_removals(ev_unit, name, dur), dur, deadline)
     row["final_at_takeover"] = locked(lambda: reconcile_final_at_takeover(name, final_here(out_dir, cfg, steps),
                                                                           out_dir, ev_unit, dur, unit_prefix),
                                       dur, deadline)
