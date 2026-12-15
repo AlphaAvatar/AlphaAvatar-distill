@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-15 (UTC). After the maintainer's sixth FL review: Phase B's remaining model-safety items fixed at $0 (small files checked by content before adoption; an incomplete published final repaired, recovered from a legal checkpoint or stopped; the ledger counts stored objects once; the effective training trajectory); AGENTS 4.1 first-seed-first and P8.5 storage capacity and cost; Phase B READY_FOR_REVIEW (`docs/stages/stage-1/depth_recurrence/V3_MSE_FL_PHASE_B_MODEL_SAFETY.md`). Project cap $1,415. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
+**Updated:** 2026-12-15 (UTC). After the maintainer's review of `649a0034`: the last two recovery-path fixes (`c592c69b`: a restore never sends a unit to step 0 over an incomplete published checkpoint and yields to an earlier legal one; the evidence's verified final is checked on the relay before anything is retired under it) and Phase B GRANTED; first attempt `v3_mse_fl_train_20261215_153450` launched 15:36Z. Project cap $1,415. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,7 +9,16 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. FL ROUND: PHASE A COMPLETE AND ACCEPTED, PHASE B (TWO PARALLEL V3 RECOVERIES) READY_FOR_REVIEW, NOT GRANTED. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME (as read live 2026-12-15T10:00Z; a session reads the provider live before acting).**
+**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. FL ROUND: PHASE A COMPLETE AND ACCEPTED; PHASE B GRANTED 2026-12-15 AND LAUNCHED (`v3_mse_fl_train_20261215_153450`, one pod, 2 x L40S, seed 20260726; read the provider live before acting).**
+- **Phase B formal attempt 1 (grant `budget/approvals/dmr1_v3_mse_fl_train_grant.json`: $56.48 expected, $71.9681 per
+  session and over every attempt, $1.00 reserve; issued at $71.96).** Session commit `5eb7d506`; launcher in tmux
+  `fl_b1_launch`, scratch `~/aad-artifacts/stage1_depth_recurrence/v3_mse_fl_train_20261215_153450/`. Every $0 gate
+  passed at 15:36Z (funds $76.14, relay ACCEPTED 59.49 GiB, 300 GB disk, no volume); acquisition waits at $0 on the
+  provider's capacity refusals (any datacenter, 288 x 300 s).
+- **Last recovery-path fixes (maintainer review of `649a0034`; $0).** `results/fl_model_safety_649a0034.json`: base
+  fails 5 of 5 new counterexamples, fixed 24 of 24; targeted tests 41 + 217 passed. Report section 12 of
+  `docs/stages/stage-1/depth_recurrence/V3_MSE_FL_PHASE_B_MODEL_SAFETY.md`. The pair launch's artifact check
+  (`arm_binding_problems`) fixed at `f9ca71f1` (it raised KeyError on a pair artifact).
 - **Phase B model safety, round 2 (maintainer's sixth FL review, base `a77acf57`; budget $0).**
   - Fixed: `relay.probe` hashes small files (LFS by the server's sha256) before any adoption; `final_record` tells
     absent / complete / incomplete / unreadable / conflict, an incomplete final is repaired, recovered from a legal
