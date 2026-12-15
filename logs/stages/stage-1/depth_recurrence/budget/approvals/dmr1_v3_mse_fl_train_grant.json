@@ -1,0 +1,396 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "DMR1-R",
+ "status": "granted",
+ "granted_by": "maintainer",
+ "decision": "Maintainer 2026-12-15\uff08\u72ec\u7acb\u5ba1\u67e5 649a0034 \u540e\uff09\uff1a\u63a5\u53d7\u6a21\u578b\u5b89\u5168\u4fee\u590d\u7684\u4e3b\u8981\u7ed3\u679c\u3001\u6700\u7ec8\u6d4b\u8bd5\u8bb0\u5f55\u3001\u8de8 attempt \u8bad\u7ec3\u8f68\u8ff9\u8bb0\u5f55\u3001\u591a seed \u89c4\u5219\u548c P8.5 \u5b58\u50a8\u7ba1\u7406\u89c4\u5219\uff1b\u63a5\u53d7 Phase B \u79d1\u5b66\u8bbe\u8ba1\u3001\u4e24\u4efd\u51bb\u7ed3\u8bad\u7ec3\u8ba1\u5212\u548c\u6b63\u5f0f\u62a5\u4ef7\u3002\u6700\u540e\u4e24\u4e2a\u6062\u590d\u8def\u5f84\u4fee\u590d\uff08restore_savepoint \u4e0d\u8df3\u8fc7\u4e0d\u5b8c\u6574\u7684\u5df2\u53d1\u5e03 checkpoint\uff1b\u672c\u5730 verified final \u4e0d\u7ed5\u8fc7\u8fdc\u7aef\u72b6\u6001\u68c0\u67e5\uff09\u53ca\u76f8\u5173\u6d4b\u8bd5\u901a\u8fc7\u3001\u5b9e\u65f6\u9884\u7b97\u548c\u8d44\u6e90\u95e8\u7981\u6ee1\u8db3\u540e\uff0c\u6388\u6743\u542f\u52a8 v3_mse_fl_train\uff1a\u9884\u8ba1 $56.48\uff1b\u5355\u6b21\u53ca\u7d2f\u8ba1\u8d39\u7528\u4e0a\u9650 $71.9681\uff0c\u8986\u76d6\u6240\u6709 attempt\uff1b\u6536\u5c3e\u9884\u7559 $1.00\uff1b\u603b\u989d\u5ea6 $72.9681\uff1b\u9879\u76ee\u7d2f\u8ba1\u4e0a\u9650\u4fdd\u6301 $1,415\uff0c\u4e0d\u63d0\u9ad8\u9884\u7b97\u3001\u4e0d\u5145\u503c\uff1b\u9996\u6b21\u6b63\u5f0f\u8bad\u7ec3\u4f7f\u7528\u540c\u4e00\u4e2a pod \u7684\u4e24\u5f20 L40S\uff0cR-FL \u548c U-FL \u540c\u6b65\u5f00\u59cb\uff1b\u4efb\u610f\u6570\u636e\u4e2d\u5fc3\uff1bL40S \u6bcf\u5f20\u4e0d\u8d85\u8fc7 $1.11/h\uff1b\u53ea\u6709\u5b9e\u6d4b L40S \u663e\u5b58\u4e0d\u8db3\u624d\u6309\u65e2\u6709\u6388\u6743\u89c4\u5219\u8003\u8651 A100\uff0c\u5e93\u5b58\u4e0d\u8db3\u4e0d\u662f\u7406\u7531\uff1b\u53cc\u5361 Container Disk \u4e0d\u8d85\u8fc7 300 GB\uff0c\u5355\u5361\u63a5\u7eed\u4e0d\u8d85\u8fc7 150 GB\uff1b\u7981\u6b62\u6269\u5bb9\u3001\u521b\u5efa Network Volume\u3001\u8d2d\u4e70 HF \u5b58\u50a8\u6216\u5347\u7ea7\u5b58\u50a8\u5957\u9910\uff1b\u53ea\u8bad\u7ec3 seed 20260726\uff0c\u4e0d\u542f\u52a8 seed2\u3002\u4fee\u590d\u5728 c592c69b\uff0c\u8bb0\u5f55 fl_model_safety_649a0034.json\uff0c\u5b9a\u5411\u6d4b\u8bd5 41 + 217 \u901a\u8fc7\uff082cad08a7\uff09\u3002",
+ "kind": "v3_mse_fl_train",
+ "project_cumulative_cap_usd": 1415.0,
+ "recorded_utc": "2026-12-15T06:19:55Z",
+ "scope": "ONE pair session: V3-MSE-R-FL and V3-MSE-U-FL on one pod with two L40S (one per arm), released together; a later attempt of an arm that is not done runs it alone (--arm)",
+ "ceiling_usd": 71.9681,
+ "per_session_hard_cap_usd": 71.9681,
+ "teardown_reserve_usd": 1.0,
+ "kinds": {
+  "v3_mse_fl_train": {
+   "driver_minutes": 1768.1,
+   "expected_usd": 56.48,
+   "per_session_hard_cap_usd": 71.9681,
+   "unit_deadline_hours": 26.01,
+   "attempt_rule": {
+    "schema": "aadistill.dmr1.attempt_rule/v1",
+    "bound_factor": 1.5,
+    "init_fetch_minutes": 30.0,
+    "evaluation_minutes_measured": {
+     "H-T": 71.83,
+     "H-N": 10.73
+    },
+    "final_copy_minutes_measured": 1.75,
+    "closeout_minutes": 10.0,
+    "training": {
+     "total_steps": 9701,
+     "step_seconds_expected": 8.369,
+     "monitor_steps": [
+      0,
+      100,
+      1212,
+      3636,
+      6060,
+      8484,
+      9701
+     ],
+     "monitor_node_seconds": 40.0
+    },
+    "measured_in": {
+     "v3_mse_r": "v3_mse_train_20261212_122313"
+    },
+    "basis": "measured: V3-MSE-R's setup-to-train-start, step time (training minutes / 9,701 steps, its validations, monitor nodes and save points included), both evaluations and the final's copy (upload + verifying download); assumed: 40 s per monitor node (V3-MSE-R's 38.5-39.9 s), 30 min for the init's fetch, 10 min closeout",
+    "price_usd_per_hour": 2.22,
+    "setup_to_train_start_minutes_measured": 5.4,
+    "pair": {
+     "arms": 2,
+     "barrier_timeout_minutes": 20.0,
+     "child_margin_minutes": 5.0,
+     "barrier_allowance_minutes": 25.0,
+     "first_ready_timeout_minutes": 90.0,
+     "relay_serialization_minutes": 7.22,
+     "step_slowdown_assumed": 0.05,
+     "basis": "barrier: the coordinator's timeout + the children's margin (pair_driver); relay: the other arm's final copy and one save-point rotation (V3-MSE-R's slowest: upload + verify, + 1.0 min assumed handoff and removal), serialized by the relay lock; setup x 1.2 and the step slowdown ASSUMED (two engine checks and two trainers on one pod), measured by the first pair session"
+    }
+   },
+   "per_arm": {
+    "depth_loop_rfl_mse": {
+     "unit_deadline_hours": 26.01,
+     "driver_minutes": 1734.8,
+     "per_session_hard_cap_usd": 35.3253,
+     "expected_usd": 28.24,
+     "attempt_rule": {
+      "schema": "aadistill.dmr1.attempt_rule/v1",
+      "bound_factor": 1.5,
+      "init_fetch_minutes": 30.0,
+      "evaluation_minutes_measured": {
+       "H-T": 71.83,
+       "H-N": 10.73
+      },
+      "final_copy_minutes_measured": 1.75,
+      "closeout_minutes": 10.0,
+      "training": {
+       "total_steps": 9701,
+       "step_seconds_expected": 8.369,
+       "monitor_steps": [
+        0,
+        100,
+        1212,
+        3636,
+        6060,
+        8484,
+        9701
+       ],
+       "monitor_node_seconds": 40.0
+      },
+      "measured_in": {
+       "v3_mse_r": "v3_mse_train_20261212_122313"
+      },
+      "basis": "measured: V3-MSE-R's setup-to-train-start, step time (training minutes / 9,701 steps, its validations, monitor nodes and save points included), both evaluations and the final's copy (upload + verifying download); assumed: 40 s per monitor node (V3-MSE-R's 38.5-39.9 s), 30 min for the init's fetch, 10 min closeout",
+      "price_usd_per_hour": 1.11,
+      "setup_to_train_start_minutes_measured": 4.5
+     }
+    },
+    "depth_loop_ufl_mse": {
+     "unit_deadline_hours": 26.01,
+     "driver_minutes": 1734.8,
+     "per_session_hard_cap_usd": 35.3253,
+     "expected_usd": 28.24,
+     "attempt_rule": {
+      "schema": "aadistill.dmr1.attempt_rule/v1",
+      "bound_factor": 1.5,
+      "init_fetch_minutes": 30.0,
+      "evaluation_minutes_measured": {
+       "H-T": 71.83,
+       "H-N": 10.73
+      },
+      "final_copy_minutes_measured": 1.75,
+      "closeout_minutes": 10.0,
+      "training": {
+       "total_steps": 9701,
+       "step_seconds_expected": 8.369,
+       "monitor_steps": [
+        0,
+        100,
+        1212,
+        3636,
+        6060,
+        8484,
+        9701
+       ],
+       "monitor_node_seconds": 40.0
+      },
+      "measured_in": {
+       "v3_mse_r": "v3_mse_train_20261212_122313"
+      },
+      "basis": "measured: V3-MSE-R's setup-to-train-start, step time (training minutes / 9,701 steps, its validations, monitor nodes and save points included), both evaluations and the final's copy (upload + verifying download); assumed: 40 s per monitor node (V3-MSE-R's 38.5-39.9 s), 30 min for the init's fetch, 10 min closeout",
+      "price_usd_per_hour": 1.11,
+      "setup_to_train_start_minutes_measured": 4.5
+     }
+    }
+   }
+  }
+ },
+ "ceiling_rule": "the pair session's cap is the kind's CUMULATIVE ceiling over every attempt: a later attempt of an arm that is not done runs it alone, resumed from its last verified save point, at what the ceiling leaves",
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 2,
+ "hardware": "ONE pod with two NVIDIA L40S (one per arm), secure cloud, at most $1.11/h per GPU, any datacenter, 300 GB container disk, no network volume; an A100 only after a measured L40S out-of-memory",
+ "terms": {
+  "kind": "v3_mse_fl_train",
+  "gpus": 2,
+  "measured_v3_mse_r": {
+   "setup": 7.57,
+   "engine_check": 4.25,
+   "setup_to_train_start": 4.5,
+   "training": 1353.13,
+   "final_durable": 2.3,
+   "evaluation_thinking": 71.83,
+   "evaluation_non_thinking": 10.73,
+   "session_end": 0.1,
+   "save_point_copy_max": 4.46,
+   "final_copy": 1.75
+  },
+  "v3_mse_r_all_in_usd": 26.8905,
+  "v3_mse_r_price_per_hour": 1.09,
+  "step_seconds_measured": 8.369,
+  "parts_minutes": {
+   "setup_to_train_start": {
+    "minutes": 5.4,
+    "basis": "measured V3-MSE-R x 1.2 (assumed: two engine checks at once on one pod)"
+   },
+   "barrier_wait": {
+    "minutes": 2.0,
+    "basis": "assumed: the two arms' READY times apart (both start together); bounded by the barrier's 20 min"
+   },
+   "training": {
+    "minutes": 1421.46,
+    "basis": "measured V3-MSE-R 1353.1 min (8.369 s per step, validations, monitor nodes and save points included) x (1 + 0.05, assumed pair contention) + 0.67 min (the step-0 monitor node, derived from V3's 38.5-39.9 s nodes)"
+   },
+   "finals": {
+    "minutes": 4.6,
+    "basis": "measured V3-MSE-R x 2: the relay lock serializes the two finals' puts"
+   },
+   "evaluation": {
+    "minutes": 82.57,
+    "basis": "measured V3-MSE-R, both modes; each arm on its own GPU at once"
+   },
+   "session_end": {
+    "minutes": 0.1,
+    "basis": "measured"
+   }
+  },
+  "driver_minutes_expected": 1516.1,
+  "driver_minutes": 1768.1,
+  "training_bound_minutes": 1560.5,
+  "attempt_rule": {
+   "schema": "aadistill.dmr1.attempt_rule/v1",
+   "bound_factor": 1.5,
+   "init_fetch_minutes": 30.0,
+   "evaluation_minutes_measured": {
+    "H-T": 71.83,
+    "H-N": 10.73
+   },
+   "final_copy_minutes_measured": 1.75,
+   "closeout_minutes": 10.0,
+   "training": {
+    "total_steps": 9701,
+    "step_seconds_expected": 8.369,
+    "monitor_steps": [
+     0,
+     100,
+     1212,
+     3636,
+     6060,
+     8484,
+     9701
+    ],
+    "monitor_node_seconds": 40.0
+   },
+   "measured_in": {
+    "v3_mse_r": "v3_mse_train_20261212_122313"
+   },
+   "basis": "measured: V3-MSE-R's setup-to-train-start, step time (training minutes / 9,701 steps, its validations, monitor nodes and save points included), both evaluations and the final's copy (upload + verifying download); assumed: 40 s per monitor node (V3-MSE-R's 38.5-39.9 s), 30 min for the init's fetch, 10 min closeout",
+   "price_usd_per_hour": 2.22,
+   "setup_to_train_start_minutes_measured": 5.4,
+   "pair": {
+    "arms": 2,
+    "barrier_timeout_minutes": 20.0,
+    "child_margin_minutes": 5.0,
+    "barrier_allowance_minutes": 25.0,
+    "first_ready_timeout_minutes": 90.0,
+    "relay_serialization_minutes": 7.22,
+    "step_slowdown_assumed": 0.05,
+    "basis": "barrier: the coordinator's timeout + the children's margin (pair_driver); relay: the other arm's final copy and one save-point rotation (V3-MSE-R's slowest: upload + verify, + 1.0 min assumed handoff and removal), serialized by the relay lock; setup x 1.2 and the step slowdown ASSUMED (two engine checks and two trainers on one pod), measured by the first pair session"
+   }
+  },
+  "arm_attempt_rule": {
+   "schema": "aadistill.dmr1.attempt_rule/v1",
+   "bound_factor": 1.5,
+   "init_fetch_minutes": 30.0,
+   "evaluation_minutes_measured": {
+    "H-T": 71.83,
+    "H-N": 10.73
+   },
+   "final_copy_minutes_measured": 1.75,
+   "closeout_minutes": 10.0,
+   "training": {
+    "total_steps": 9701,
+    "step_seconds_expected": 8.369,
+    "monitor_steps": [
+     0,
+     100,
+     1212,
+     3636,
+     6060,
+     8484,
+     9701
+    ],
+    "monitor_node_seconds": 40.0
+   },
+   "measured_in": {
+    "v3_mse_r": "v3_mse_train_20261212_122313"
+   },
+   "basis": "measured: V3-MSE-R's setup-to-train-start, step time (training minutes / 9,701 steps, its validations, monitor nodes and save points included), both evaluations and the final's copy (upload + verifying download); assumed: 40 s per monitor node (V3-MSE-R's 38.5-39.9 s), 30 min for the init's fetch, 10 min closeout",
+   "price_usd_per_hour": 1.11,
+   "setup_to_train_start_minutes_measured": 4.5
+  },
+  "pair_terms": {
+   "bounds": {
+    "pre_training_minutes": 63.1,
+    "evaluation_minutes": 123.8,
+    "final_copies_minutes": 3.5,
+    "post_training_minutes": 144.5,
+    "barrier_allowance_minutes": 25.0,
+    "relay_serialization_minutes": 7.22
+   },
+   "training_need_minutes": 1424.78,
+   "training_window_minutes": 1560.5,
+   "driver_minutes": 1768.1,
+   "unit_deadline_hours": 26.01
+  },
+  "one_arm_terms": {
+   "bounds": {
+    "pre_training_minutes": 36.8,
+    "evaluation_minutes": 123.8,
+    "final_copies_minutes": 3.5,
+    "post_training_minutes": 137.3
+   },
+   "training_need_minutes": 1357.13,
+   "training_window_minutes": 1560.7,
+   "driver_minutes": 1734.8,
+   "unit_deadline_hours": 26.01
+  },
+  "driver_rule": "`attempt_budget.bounds` of the pair's arm rule (1.5 x 1.2 x V3-MSE-R's setup-to-train-start + 30 min init fetch + 25 min barrier allowance; 1.5 x both evaluations + 2 final copies + 10 min closeout + the other arm's serialized relay steps) + 1.15 x V3-MSE-R's measured training (the window, of which the assumed 5% pair slowdown is part)",
+  "unit_deadline_hours": 26.01,
+  "slowest_step_seconds_inside_the_deadline": 9.623,
+  "cap": {
+   "price_per_hour_pod": 2.22,
+   "disk_gb": 300,
+   "hard_terminate_minutes": 1908.5,
+   "billable_minutes": 1909.755,
+   "price_per_hour": 2.22,
+   "container_disk_gb": 300,
+   "gpu_usd": 70.6609,
+   "disk_usd": 1.3072,
+   "all_in_usd": 71.9681
+  },
+  "expected_usd": 56.48,
+  "expected_usd_per_arm": 28.24,
+  "one_arm_attempt_cap": {
+   "price_per_hour_pod": 1.11,
+   "disk_gb": 150,
+   "hard_terminate_minutes": 1873.5,
+   "billable_minutes": 1874.79,
+   "price_per_hour": 1.11,
+   "container_disk_gb": 150,
+   "gpu_usd": 34.6836,
+   "disk_usd": 0.6416,
+   "all_in_usd": 35.3253
+  }
+ },
+ "storage": {
+  "sizes_bytes": {
+   "save_point": 20934572032,
+   "final_fp32": 8015407104,
+   "init": 4008752128,
+   "source": "the formula sizes of the 16-block architecture (checkpoint_bytes; V3-MSE-R's)",
+   "object_allowance_bytes": 1048576,
+   "admission_sizes": {
+    "save_point": 20935620608,
+    "final_fp32": 8016455680
+   },
+   "measured": {
+    "save_point": 20934765367,
+    "final_fp32": 8015444943
+   }
+  },
+  "pair_need_bytes": 63880603648,
+  "pair_peak_bytes": 62806861824,
+  "pair_measured_replay": {
+   "peak_bytes": 62804296101,
+   "fits": true
+  },
+  "phase_a_done": true,
+  "phase_a_need_gib": 8.47,
+  "relay_headroom_gib": 62.3,
+  "headroom_after_phase_a_gib": 62.3,
+  "phase_b_one_arm_need_gib": 40.0,
+  "phase_b_pair_need_gib": 59.49,
+  "phase_b_pair_need_unlocked_gib": 79.99,
+  "phase_b_shortfall_gib": 0.0,
+  "phase_b_shortfall_unlocked_gib": 17.69,
+  "pair_rule": "max(sum of each arm's highest settled holding + the largest single step; every arm still putting a final holding it beside its last save point at once; the arms' ends + archives) + one margin (the relay lock serializes every rotation step; no arm's final waits on another arm's removal)",
+  "bound_by": "the relay ledger (parallel_units.RelayLedger): the pair never holds more than the need less its margin, in bytes, failures included",
+  "container_disk_gb_per_pod": 300,
+  "options": {
+   "pair_with_20_gib_more": {
+    "feasible": true,
+    "room_after_gib": 82.3,
+    "need_gib": 59.49,
+    "margin_gib": 22.8,
+    "cost": "the relay is the account's private Hugging Face storage (its ~93 GiB limit, measured 2026-08-13 and 2026-12-14, is the free 100 GB tier); more is sold with a paid plan that includes 1 TB, or in 1 TB pay-as-you-go blocks ($18/TB/month in Hugging Face's billing docs, $25 in another copy of them): ASSUMED from public docs, not read from the account; the maintainer's purchase",
+    "extra_time": "none",
+    "recovery": "as designed: each arm's last recoverable save point stays on the relay; a failed rotation defers the next upload, never exceeds the room"
+   },
+   "two_single_arm_sessions_one_after_the_other": {
+    "feasible": true,
+    "need_gib": 40.0,
+    "slack_gib": 22.3,
+    "cost": "no storage bought; GPU hours about the pair's (one L40S each, V3-MSE-R's measured $26.89 per session as the analog), plus one more setup",
+    "extra_time": "about one more training's wall time (V3-MSE-R: 22.6 h of training)",
+    "recovery": "V3-MSE-R's proven single-arm chain",
+    "governance": "not the parallel start the maintainer chose (section 4 of the review): needs their decision; the science is unchanged (each arm trains as designed)"
+   },
+   "pair_within_the_current_room": {
+    "feasible": true,
+    "need_gib": 59.49,
+    "slack_gib": 2.8,
+    "why": "the pair's need (59.49 GiB: two settled save points and one in rotation, 58.49 GiB at the formula sizes, each object at its admission size, and the margin) fits the room (62.30 GiB)"
+   },
+   "retire_dead_weights_first": {
+    "feasible": false,
+    "why": "the 2026-12-14 audit found under 14 GiB that AGENTS.md 2.5's standing rule could retire, short of the 0.00 GiB gap; and this round authorizes no deletion"
+   },
+   "save_points_to_the_dev_box": {
+    "feasible": false,
+    "why": "the dev box's uplink (about 0.72 MB/s) makes one save point's restore to a new pod take about 8.1 h: recovery in practice lost"
+   }
+  },
+  "protected": "kept, never deleted, wherever their retention records place them (maintainer brief 2026-12-15: a place may change by a verified relocation, the bytes and identity never): R's init and both R finals, V3-MSE-R's final, the two FL inits (on the relay for Phase B), the permanent controls, the canonical 0.6B init, the pinned wheelhouses, the A-MIX training pack"
+ },
+ "authorizes": "DMR1-R's phase only (scope): its session kinds ['v3_mse_fl_train'], inside ceiling_usd cumulatively, per_session_hard_cap_usd per session and the project cap; one-use artifacts from `issue`; no other study and no follow-up",
+ "granted_utc": "2026-12-15",
+ "proposal": {
+  "path": "logs/stages/stage-1/depth_recurrence/plans/proposal_v3_mse_fl_train.json",
+  "sha256": "1fbadd25b7de6e21b93f1f90e037f60e908ef8d828a36e6ba0dac7f2f1208ef5"
+ },
+ "study_identity_sha256": "e823f6bfab7b9f6e31c6a23f4b48aaa1d9ed118500c97b1b5b17916ba6f278a2",
+ "granted_at_commit": "2cad08a7815ede91835405070617221e97f3bed6"
+}

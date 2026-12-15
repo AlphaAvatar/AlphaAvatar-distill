@@ -121,3 +121,16 @@ def test_a_ruled_kind_never_launches_an_artifact_without_its_terms(tmp_path, mon
     monkeypatch.setattr(S, "arm_binding_problems", lambda *a, **k: [])
     rc = S.main(L.VARIANT, L.Authorization, ["--kind", KIND, "launch", "--run-id", "r1", "--authorization", str(art)])
     assert rc == 11 and "binds no attempt terms" in capsys.readouterr().out
+
+
+def test_a_pair_artifact_is_checked_against_every_arm_s_plan_at_launch():
+    """The pair launch's own check (`arm_binding_problems`, no ``--arm``): the artifact's ``pair:<arm>:*`` keys must be
+    the plans this tree would run; a single-arm launch is never funded by a pair artifact. (Its earlier form compared
+    the single-arm keys and raised KeyError on a pair artifact: the launch tests stubbed it away.)"""
+    from stages.depth_recurrence import launch as L
+    sc = {**S.kind_conditions(L.VARIANT, KIND, S.REPO, None), "kind": KIND}
+    assert S.arm_binding_problems(L.VARIANT, sc, None) == []
+    a = L.V3_FL_ARMS[0]
+    bad = S.arm_binding_problems(L.VARIANT, {**sc, f"pair:{a}:plan_sha256": "0" * 64}, None)
+    assert len(bad) == 1 and f"pair:{a}:plan_sha256" in bad[0]
+    assert S.arm_binding_problems(L.VARIANT, sc, a)                    #: the pair artifact funds no single arm

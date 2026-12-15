@@ -663,6 +663,10 @@ def evidence_bound_gib(kind: str, v: Variant) -> float:
 
 
 def arm_binding_problems(v: Variant, sc: dict, arm: str | None, root: Path = REPO) -> list[str]:
+    """Why the artifact's conditions ``sc`` do not fund the plan(s) this launch would run (empty when they do): one
+    arm's plan, its sha256 and its init record -- or, for a pair session (no ``--arm`` on a pair kind), every arm's
+    (``pair_arms`` and each ``pair:<arm>:*`` key `kind_conditions` binds). A pair artifact never funds a single-arm
+    launch, nor the reverse: the keys one binds are missing from the other."""
     kind = (sc or {}).get("kind")
     if kind not in v.train_kinds:
         return []
@@ -670,8 +674,9 @@ def arm_binding_problems(v: Variant, sc: dict, arm: str | None, root: Path = REP
         want = kind_conditions(v, kind, root, arm)
     except (OSError, KeyError, ValueError, SE.AuthorizationError) as exc:
         return [f"the plan for --arm {arm} is not on this tree: {exc}"]
-    return [f"{k}: the artifact binds {sc.get(k)!r}, this launch runs {want[k]!r}"
-            for k in ("arm", "plan", "plan_sha256", "init_record_sha256") if sc.get(k) != want[k]]
+    keys = ([k for k in want if k == "pair_arms" or k.startswith("pair:")] if pair_arms(v, kind, arm)
+            else ["arm", "plan", "plan_sha256", "init_record_sha256"])
+    return [f"{k}: the artifact binds {sc.get(k)!r}, this launch runs {want[k]!r}" for k in keys if sc.get(k) != want[k]]
 
 
 def grant_scope_problems(v: Variant, kind: str, arm: str | None, g: dict, root: Path = REPO) -> list[str]:
