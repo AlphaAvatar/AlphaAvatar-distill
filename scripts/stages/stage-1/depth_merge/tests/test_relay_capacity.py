@@ -75,6 +75,13 @@ class Relay:
         raise AssertionError(op)
 
 
+def _standin_sha(p) -> str:
+    import hashlib
+    import os
+    st = Path(p).stat()
+    return hashlib.sha256(f"{os.path.realpath(p)}|{st.st_size}|{st.st_mtime_ns}".encode()).hexdigest()
+
+
 @pytest.fixture()
 def relay(monkeypatch, tmp_path):
     from stages.teacher_modes import a1_units as AU
@@ -82,7 +89,9 @@ def relay(monkeypatch, tmp_path):
     from stages.teacher_parent_initialization import train_driver as TD
     rl = Relay()
     monkeypatch.setattr(R, "run_online", rl.run_online)
-    monkeypatch.setattr(R, "sha256_file", lambda p: "f" * 64)                 #: sparse files: no hashing
+    #: sparse files: no hashing, but each file its own content stand-in (path, size, modification time) -- the ledger
+    #: counts stored objects once per content, so one sha256 for every file would make them one object
+    monkeypatch.setattr(R, "sha256_file", _standin_sha)
     monkeypatch.setattr(TD, "handoff", lambda rec, scratch, listing, msg, newest, d=None: {
         "verified": not any(u in listing for u in rl.handoff_fail)})
     monkeypatch.setattr(TD, "_sleep", lambda s: None)
