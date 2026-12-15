@@ -418,3 +418,54 @@ launch 自己的门禁（先跑按内容核对的 reclaim）ACCEPTED，预算检
    L40S 在 09:56Z 单卡和两卡都没有库存状态，以实际创建 pod 时的回复为准；按规则 $0 等待库存，可以用任意数据中心。
 6. **磁盘峰值里有一项估计值。** 镜像和环境按约 20 GB 估计；即使翻倍，300 GB 仍有 130 GB 以上的余量。
 7. 14 个与本轮无关的历史测试失败，已单独登记，不在本轮范围内。
+
+## 12. 最后两个恢复路径修复（审核 649a0034）
+
+维护者接受了第 7–11 节的结果、Phase B 科学设计、两份冻结计划和正式报价，并要求先完成下面两项定向修复，测试通过、实时预算和资源门禁满足后直接开始正式 Phase B。代码在 `c592c69b`。
+
+### 12.1 A：恢复时不跳过不完整的已发布 checkpoint
+
+- **根因：** `restore_savepoint` 遇到列表里 `present=False` 的指针（文件缺失）直接跳过，不记入 `not_restorable`。本地没有最新 evidence 时，relay 上只有一个缺文件的已发布 checkpoint，函数返回 None，单元从 step 0 重训。另外 evidence 自己的保存点不做核对：最新一个不完整时，下载失败直接停止，不会退回较早的合法 checkpoint；接续开头的待删重试还会先把较早的那个删掉。
+- **修复：**
+  - 每个候选分四种状态：确认不存在、存在但不完整（缺文件、未验证的指针、其他字节、或 evidence 记录的对象在 relay 上不全）、读取失败、完整可恢复（`published_check`：LFS 用服务端 sha256，小文件按内容）。
+  - 恢复最新一个完整的；较新的不完整的被跳过并记录（`listed_not_restorable`）。
+  - 没有完整的：读不到 → `ListingUnreadable`；不完整 → `CheckpointIncomplete`；只有列表读到且为空、evidence 也没有记录时才返回 None。比恢复点更新的 evidence 记录读不到时也停止（它的状态未知，轮转会把它当成较新的持久保存点）。
+  - evidence 里被核对为不完整的记录标为 `relay_incomplete`。它不再算持久保存点：不取代任何保存点（`superseded`、`last_durable_step`），轮转不会因为它删掉刚恢复的那个，下一轮也不在它的 prefix 上写入。记录和 relay 上的字节都保留。
+  - 接续开头只重试“被较新保存点取代”的待删项，并且先核对那个较新的保存点是否完整（只在有待删项时读一次）；不完整就全部推迟。
+- **修复前后（同一组输入，两路各一次）：**
+
+  | 场景 | 649a0034 | 修复后 |
+  | --- | --- | --- |
+  | 本地没有最新 evidence，relay 发布的 8,832 缺 trainer state | 返回 None，从 step 0 重训 | `CheckpointIncomplete` 停止；不删除任何东西 |
+  | 同上，7,728 仍完整 | 恢复 7,728，但 8,832 没有任何记录 | 恢复 7,728，8,832 记入 `listed_not_restorable` |
+  | evidence 持有 7,728（待删）和 8,832，8,832 在 relay 上不完整 | 接续先删掉 7,728，随后 8,832 下载失败，单元停止，没有任何合法 checkpoint | 待删推迟；恢复 7,728；8,832 标为 `relay_incomplete`；下一轮轮转保留 7,728 |
+
+### 12.2 B：本地 verified final 不绕过 relay 核对
+
+- **根因：** `final_record` 遇到 evidence 里 `verified=True` 的 final 直接返回。接续时，旧 evidence 的交接状态让开头的待删重试（`final_is_published`）和 `publish` → `retire_save_points` 删掉保存点，而 relay 上的 final 可能已经不完整。
+- **修复：**
+  - 接续时 evidence 的 final 也走 `published_check`（只读列表和小文件，不下载权重）和五种状态：完整 → 用它；读不到 → 停止；缺文件或其他字节 → `FinalIncomplete`（来源 evidence），由 `settle_incomplete_final` 修复、从合法 checkpoint 恢复，或停止。
+  - 核对出不完整时，evidence 的 final 先标为 `relay_incomplete`：`final_is_published` 为假，不在它下面退役任何保存点。
+  - 接续开头不再重试“被 final 取代”的待删项；它们在 final 核对通过之后才退役（`publish`、`relay_upkeep`）。
+  - `restore_final` 自己下载并重新哈希每个文件，不重复核对（`check=False`）。
+- **修复：只写缺失文件。** `_repair_final` 在 relay 锁内重新读取一次：要发送的文件必须正好是仍然缺失的那些，路径上没有其他字节，prefix 下没有多余文件；否则不发送。发送的每个文件都是原记录里同一 sha256 的本地字节，`put` 只写不存在的路径，结果中有 `foreign` 即判为失败。测试中把“缺失”路径换成其他字节后，修复拒绝发送，那份字节保持不变。
+- **容量：**
+  - 账本按内容计数时，跳过 relay 被读到没有的文件（`relay_incomplete.missing`），会话 baseline 也同步去掉（`RelayLedger.rebase`：baseline 只保留每个对象现在仍计入的文件；之后删除的对象保留它被删除的抵扣；会话中新增的不进入 baseline）。标记与 rebase 在 relay 锁内一起完成。
+  - 修复按实际发送的字节申请空间，不用原记录的大小抵扣。
+  - 从 checkpoint 恢复后留在 relay 上的不完整 final（evidence 中改名为 `final_incomplete_<utc>.json`）继续计入占用。
+- **修复前后：**
+
+  | 场景 | 649a0034 | 修复后 |
+  | --- | --- | --- |
+  | evidence 中 final 已 verified 并交接，relay 缺权重，8,832 待删但仍完整 | 接续先删掉 8,832；单元把缺权重的 final 当成完成，直接去评测 | 不删 8,832；报告 `RELAY_FINAL_INCOMPLETE`；从 8,832 恢复并训练剩余步数；不完整的 final 留在 relay 上并继续计数 |
+  | 同上，relay 缺完成记录（evidence 持有） | 删掉 8,832；缺完成记录的 final 直接评测 | 只补发完成记录，核对完整后评测；8,832 在 final 完整之后才退役 |
+  | 两种情况下的账本 | 与 relay 一致（−2,074 B） | 与 relay 一致；登记 baseline 后，账本计数始终不低于 relay 实际增加的字节 |
+
+记录：`logs/stages/stage-1/depth_recurrence/results/fl_model_safety_649a0034.json`（`fl_model_safety.py --review-base`，`relay.py` 为真实代码，只替换 HF API）：649a0034 在 5 个新反例上全部失败，修复后 24 个场景全部通过。
+
+### 12.3 验证（只做定向测试）
+
+- `test_model_safety.py`：41 项通过，其中本轮新增 8 项：上面三个恢复场景、两种 final 场景、`final_record` 的核对、修复只写缺失文件、账本 rebase，以及本轮的修复前后记录。
+- 恢复和容量相关的回归：217 项通过（takeover、TPI1、parallel_units、relay 可靠性、model safety、FL、relay capacity、pair session、depth_merge、SOB1）。
+- 按维护者要求，没有重跑核心全量测试、36 次演练、mutation testing、历史实验测试或 GPU canary；之前已通过且不受影响的结果沿用。
+- 冻结计划逐字节不变（`77dc1252…`、`123b8cf3…`）。Teacher lineage、初始化、数据、packing、loss 和评测协议都没有改动：本轮只改了持久化代码（`train_driver` 两个文件、`parallel_units`）、测试替身和测试。

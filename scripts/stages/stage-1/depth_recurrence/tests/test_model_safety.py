@@ -465,7 +465,8 @@ def test_every_review_scenario_is_accepted_on_this_tree():
 
 
 RECORDS = {"08e8f625": "logs/stages/stage-1/depth_recurrence/results/fl_model_safety.json",
-           "a77acf57": "logs/stages/stage-1/depth_recurrence/results/fl_model_safety_a77acf57.json"}
+           "a77acf57": "logs/stages/stage-1/depth_recurrence/results/fl_model_safety_a77acf57.json",
+           "649a0034": "logs/stages/stage-1/depth_recurrence/results/fl_model_safety_649a0034.json"}
 
 
 @pytest.mark.parametrize("base", sorted(RECORDS))
