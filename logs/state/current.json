@@ -139,7 +139,7 @@
   "launch_bound_ready": false,
   "owned_by": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json"
  },
- "next": "Stage 1 depth OPEN, R the baseline. FL Phase B: granted, attempt v3_mse_fl_train_20261215_153450 (2 x L40S, seed 20260726) acquiring/running; result report after both arms close out.",
+ "next": "Stage 1 depth OPEN, R the baseline. FL Phase B granted; attempt v3_mse_fl_train_20261215_153450 (2 x L40S, seed 20260726) launched 15:36Z: read the provider live.",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
   "next_work": "none until the maintainer decides the next direction; V3-MSE-R closed out 2026-12-13",
@@ -169,7 +169,7 @@
    "blocker": "none; see the top-level blocker.",
    "incumbent": "fe9683e6a9c7..., digest c313d1b4081b. NOT recovered.",
    "measured": "replay: MEASURED, 2/2 PASS. treatment + endpoint: measured once by attempt 18, verdict GO -- logs/stages/stage-1/phase_c1/runs/attempt18/evidence/c1_decision.json owns every figure. Attempts 9 and 17: NO DECISION after a pre-treatment infrastructure abort.",
-   "owners": "logs/stages/stage-1/phase_c1/ — plans, runs, analyses and the attempt-18 closeout own every C1 figure.",
+   "owners": "logs/stages/stage-1/phase_c1/ \u2014 plans, runs, analyses and the attempt-18 closeout own every C1 figure.",
    "status": "COMPLETE and CLOSED by a verdict (see measured)."
   },
   "c2": {
@@ -213,9 +213,11 @@
   "docs/stages/stage-1/depth_recurrence/V3_MSE_FL_PHASE_B_MODEL_SAFETY.md (section 12) and the run's records"
  ],
  "running": {
-  "paid_compute": "launched 2026-12-15T15:36Z: read the provider live",
-  "run": "v3_mse_fl_train_20261215_153450 (scr ~/aad-artifacts/stage1_depth_recurrence/<run>, tmux fl_b1_launch)",
-  "volume": "none (no network volume; P8.5)"
+  "paid_compute": false,
+  "pods": 0,
+  "network_volumes": 0,
+  "run": "as recorded, not read live: newest run dms_select_fl_20261214_163419 closed out 2026-12-14T17:39:35+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
+  "volume": "none since 2026-11-14T10:46Z (maintainer)"
  },
  "schema": "aadistill.current_state/v2",
  "stage_ladder": {
