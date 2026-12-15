@@ -1,0 +1,204 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.phase_b_readiness/v1",
+ "what": "Phase B readiness after the model-safety fixes (maintainer review of 08e8f625, 2026-12-15): capacities, the launch's own relay gate and budget check, the quote read live (not written: the formal proposal is unchanged), stock, the plans' identity; every reading read-only, $0",
+ "authorizes": "nothing",
+ "code_head": "0087c0bd",
+ "capacity_bytes": {
+  "first_training_pair": {
+   "rotation_bytes": 62806861824,
+   "finals_bytes": 57904152576,
+   "peak_bytes": 62806861824,
+   "need_bytes": 63880603648,
+   "need_gib": 59.49
+  },
+  "first_training_one_arm": {
+   "peak_bytes": 41871241216,
+   "need_bytes": 42944983040,
+   "need_gib": 40.0
+  },
+  "one_arm_resume_from_8832": {
+   "peak_bytes": 8016455680,
+   "need_bytes": 9090197504,
+   "need_gib": 8.47
+  },
+  "pair_resume_from_8832": {
+   "rotation_bytes": 8016455680,
+   "finals_bytes": 16032911360,
+   "peak_bytes": 16032911360,
+   "need_bytes": 17106653184,
+   "need_gib": 15.93
+  },
+  "one_final_durable_other_resumes_from_8832": {
+   "rotation_bytes": 8016455680,
+   "finals_bytes": 8016455680,
+   "peak_bytes": 8016455680,
+   "need_bytes": 9090197504,
+   "need_gib": 8.47
+  },
+  "evaluation_only": {
+   "rotation_bytes": 0,
+   "finals_bytes": 0,
+   "peak_bytes": 268435456,
+   "need_bytes": 1342177280,
+   "need_gib": 1.25
+  }
+ },
+ "capacity_same_as_the_previous_round": true,
+ "capacity_rule": "session.pair_relay_need (unchanged this round): max(rotation, every arm still putting a final holding it beside its last save point at once, ends + archives) + 1 GiB margin; each object at formula + the 1 MiB allowance. The pod ledger's baseline now counts an object a takeover finds uncertain at 0 (P1-B): such an object counts as this session's until it is settled, which happens before any new upload asks for room",
+ "launcher_relay_gate": {
+  "utc": "2026-12-15T09:12:51Z",
+  "kind": "v3_mse_fl_train",
+  "function": "depth_merge.session.relay_room (the launch's own gate)",
+  "accepted": true,
+  "relay_room": "6 object(s), 59.49 GiB: ACCEPTED (200) 6/6 granted an upload action",
+  "need": {
+   "peak_bytes": 62806861824,
+   "margin_bytes": 1073741824,
+   "need_bytes": 63880603648,
+   "need_gib": 59.49,
+   "rotation_bytes": 62806861824,
+   "finals_bytes": 57904152576,
+   "object_allowance_bytes": 1048576,
+   "measured": {
+    "peak_bytes": 62804296101,
+    "fits": true
+   },
+   "unlocked_need_gib": 79.99,
+   "rule": "max(sum of each arm's highest settled holding + the largest single step; every arm still putting a final holding it beside its last save point at once; the arms' ends + archives) + one margin (the relay lock serializes every rotation step; no arm's final waits on another arm's removal)"
+  },
+  "reclaim": {
+   "depth_loop_rfl_mse": {
+    "schema": "aadistill.stage1.single_operator_budget.relay_reclaim/v1",
+    "arm": "depth_loop_rfl_mse",
+    "units": {
+     "depth_loop_rfl_mse-s20260726": {
+      "kept": null,
+      "removed": [],
+      "not_removed": [],
+      "invalid": []
+     }
+    },
+    "checked_utc": "2026-12-15T09:12:45Z"
+   },
+   "depth_loop_ufl_mse": {
+    "schema": "aadistill.stage1.single_operator_budget.relay_reclaim/v1",
+    "arm": "depth_loop_ufl_mse",
+    "units": {
+     "depth_loop_ufl_mse-s20260726": {
+      "kept": null,
+      "removed": [],
+      "not_removed": [],
+      "invalid": []
+     }
+    },
+    "checked_utc": "2026-12-15T09:12:47Z"
+   }
+  }
+ },
+ "launcher_budget": {
+  "kind": "v3_mse_fl_train",
+  "source": "logs/stages/stage-1/depth_recurrence/plans/proposal_v3_mse_fl_train.json",
+  "status": "proposed",
+  "expected_usd": 56.48,
+  "hard_cap_usd": 71.9681,
+  "teardown_reserve_usd": 1.0,
+  "fundable": true,
+  "problems": [],
+  "available_cap": {
+   "cap_usd": 71.96,
+   "binding": "per_session_cap",
+   "parts": {
+    "per_session_cap": 71.9681,
+    "envelope_remaining": 71.9681,
+    "project_remaining_less_reserve": 75.1352,
+    "balance_less_reserve": 75.1433
+   },
+   "teardown_reserve_usd": 1.0
+  },
+  "position": {
+   "fetched_utc": "2026-12-15T09:12:42+00:00",
+   "provider_billed_usd": 1338.8563,
+   "committed_usd": 1338.8648,
+   "project_cap_usd": 1415.0,
+   "project_remaining_usd": 76.1352,
+   "account_pods": [],
+   "account_volumes": [],
+   "balance_usd": 76.1432575707,
+   "spend_per_hour": 0.0,
+   "rule": "shared.project_position: mixed_governance.position + engineering-campaign subruns",
+   "unposted_sessions": 2,
+   "campaign_unposted": 0,
+   "campaign_teardown_confirmed_by": {
+    "subrun record": 25,
+    "reconciliation": 30
+   }
+  }
+ },
+ "quote_live_not_written": {
+  "phase_b": {
+   "driver_minutes_expected": 1516.1,
+   "driver_minutes": 1768.1,
+   "expected_usd": 56.48,
+   "unit_deadline_hours": 26.01,
+   "cap": 71.9681
+  },
+  "funding": {
+   "project_remaining_usd": 76.1352,
+   "balance_usd": 76.1432575707,
+   "read": "2026-12-15T09:11:48+00:00",
+   "phase_a_fits_now": true,
+   "phase_a_done": true,
+   "after_phase_a_expected": {
+    "project_remaining_usd": 76.14,
+    "balance_usd": 76.14
+   },
+   "phase_b_fits_now": true,
+   "phase_b_cap_raise_usd": 0.0,
+   "phase_b_top_up_usd": 0.0,
+   "rule": "each session's hard cap plus its teardown reserve must fit what the project cap leaves AND the account balance, live at issue; Phase B's two arms are ONE session, so one cap reserves both (atomic by construction: no two issues read the same remainder)"
+  },
+  "relay_headroom_gib": 62.3,
+  "phase_b_pair_need_gib": 59.49,
+  "phase_b_shortfall_gib": 0.0
+ },
+ "gpu_offer": {
+  "record": "logs/stages/stage-1/depth_recurrence/results/l40s_offer_2026-12-15T0911Z.json",
+  "one_gpu": {
+   "secure_price_usd_per_gpu_hour": 1.09,
+   "stock_status": "Low"
+  },
+  "two_gpus_one_pod": {
+   "secure_price_usd_per_gpu_hour": 1.09,
+   "stock_status": null
+  },
+  "by_datacenter": {
+   "EU-NL-1": "Low",
+   "EUR-IS-1": "Low",
+   "OC-AU-1": "Low",
+   "US-MO-1": "Low",
+   "EUR-IS-2": null,
+   "US-IL-1": null,
+   "US-NC-1": null,
+   "US-TX-3": null,
+   "US-TX-4": null
+  },
+  "account": {
+   "known": true,
+   "pods": [],
+   "network_volumes": [],
+   "error": null
+  }
+ },
+ "plans": {
+  "depth_loop_rfl_mse": {
+   "committed_sha256": "77dc125284e9898db53102ce76ff7664cfe5074fbc1d0ffa212656495d4a1b14",
+   "rederived_sha256": "77dc125284e9898db53102ce76ff7664cfe5074fbc1d0ffa212656495d4a1b14",
+   "identical": true
+  },
+  "depth_loop_ufl_mse": {
+   "committed_sha256": "123b8cf31efd0b6263cb28946ac6be9132e869ddc0a0e6dde4a23957a634237c",
+   "rederived_sha256": "123b8cf31efd0b6263cb28946ac6be9132e869ddc0a0e6dde4a23957a634237c",
+   "identical": true
+  }
+ }
+}

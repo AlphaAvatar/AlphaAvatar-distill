@@ -139,7 +139,7 @@
   "launch_bound_ready": false,
   "owned_by": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json"
  },
- "next": "Stage 1 depth OPEN, R the baseline. FL round: Phase A COMPLETE; Phase B storage accepted, save reliability fixed (P1-1, P1-2, P2), READY_FOR_REVIEW, not granted: V3_MSE_FL_PHASE_B_RELIABILITY.md",
+ "next": "Stage 1 depth OPEN, R the baseline. FL round: Phase A COMPLETE; Phase B save reliability accepted, model safety fixed (P1-A, P1-B, P2), READY_FOR_REVIEW, not granted: V3_MSE_FL_PHASE_B_MODEL_SAFETY.md",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
   "next_work": "none until the maintainer decides the next direction; V3-MSE-R closed out 2026-12-13",

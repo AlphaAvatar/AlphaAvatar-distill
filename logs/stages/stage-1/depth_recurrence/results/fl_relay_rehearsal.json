@@ -1,6 +1,6 @@
 {
  "schema": "aadistill.stage1.depth_recurrence.fl_relay_rehearsal/v1",
- "generated_utc": "2026-12-15T06:29:22Z",
+ "generated_utc": "2026-12-15T09:15:35Z",
  "what": "The offline fault-injection rehearsal of the FL pair's relay path (maintainer review 2026-12-15, section 5): two",
  "real": [
   "SavepointMirror",
@@ -309,9 +309,9 @@
  "fixed": {
   "schema": "aadistill.stage1.depth_recurrence.fl_relay_rehearsal/v1",
   "code_root": "/home/ecs-user/AlphaAvatar-distill",
-  "code_head": "de246b8e7cc17d87ec0245379aca287119385c27",
+  "code_head": "0087c0bd1e2d4c5678df6e0070818d7697857d09",
   "code_dirty": [],
-  "generated_utc": "2026-12-15T06:29:22Z",
+  "generated_utc": "2026-12-15T09:15:35Z",
   "scenarios": [
    {
     "scenario": "normal_eight_each",
@@ -583,8 +583,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "timeout_before",
       "n": 1,
-      "utc": "2026-12-15T06:25:42Z",
-      "pid": 1068157
+      "utc": "2026-12-15T09:11:55Z",
+      "pid": 1156673
      }
     ],
     "ledger": {
@@ -857,8 +857,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "timeout_before",
       "n": 1,
-      "utc": "2026-12-15T06:25:51Z",
-      "pid": 1068197
+      "utc": "2026-12-15T09:12:04Z",
+      "pid": 1156714
      }
     ],
     "ledger": {
@@ -1131,8 +1131,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "timeout_before",
       "n": 1,
-      "utc": "2026-12-15T06:25:58Z",
-      "pid": 1068246
+      "utc": "2026-12-15T09:12:11Z",
+      "pid": 1156747
      }
     ],
     "ledger": {
@@ -1417,8 +1417,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "timeout_partial",
       "n": 1,
-      "utc": "2026-12-15T06:26:03Z",
-      "pid": 1068274
+      "utc": "2026-12-15T09:12:16Z",
+      "pid": 1156770
      }
     ],
     "ledger": {
@@ -1691,8 +1691,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "timeout_partial",
       "n": 1,
-      "utc": "2026-12-15T06:26:12Z",
-      "pid": 1068305
+      "utc": "2026-12-15T09:12:25Z",
+      "pid": 1156813
      }
     ],
     "ledger": {
@@ -1965,8 +1965,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "timeout_partial",
       "n": 1,
-      "utc": "2026-12-15T06:26:19Z",
-      "pid": 1068359
+      "utc": "2026-12-15T09:12:32Z",
+      "pid": 1156885
      }
     ],
     "ledger": {
@@ -2239,8 +2239,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "lfs_orphan",
       "n": 1,
-      "utc": "2026-12-15T06:26:25Z",
-      "pid": 1068391
+      "utc": "2026-12-15T09:12:38Z",
+      "pid": 1156920
      }
     ],
     "ledger": {
@@ -2513,8 +2513,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "timeout_after",
       "n": 1,
-      "utc": "2026-12-15T06:26:33Z",
-      "pid": 1068427
+      "utc": "2026-12-15T09:12:46Z",
+      "pid": 1157019
      }
     ],
     "ledger": {
@@ -2787,8 +2787,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "timeout_after",
       "n": 1,
-      "utc": "2026-12-15T06:26:42Z",
-      "pid": 1068467
+      "utc": "2026-12-15T09:12:55Z",
+      "pid": 1157099
      }
     ],
     "ledger": {
@@ -3061,8 +3061,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "timeout_after",
       "n": 1,
-      "utc": "2026-12-15T06:26:49Z",
-      "pid": 1068518
+      "utc": "2026-12-15T09:13:02Z",
+      "pid": 1157135
      }
     ],
     "ledger": {
@@ -3208,7 +3208,7 @@
        "asked_bytes": 20934765367
       },
       {
-       "who": "depth_loop_ufl_mse-s20260726",
+       "who": "depth_loop_rfl_mse-s20260726",
        "what": "final",
        "bytes": 8015444943,
        "added_bytes": 41869530734,
@@ -3216,7 +3216,7 @@
        "asked_bytes": 8015444943
       },
       {
-       "who": "depth_loop_rfl_mse-s20260726",
+       "who": "depth_loop_ufl_mse-s20260726",
        "what": "final",
        "bytes": 8015444943,
        "added_bytes": 28950210310,
@@ -3347,8 +3347,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "verify_fail",
       "n": 1,
-      "utc": "2026-12-15T06:26:55Z",
-      "pid": 1068549
+      "utc": "2026-12-15T09:13:07Z",
+      "pid": 1157160
      }
     ],
     "ledger": {
@@ -3607,7 +3607,7 @@
     "scenario": "same_save_point_retried",
     "description": "R-FL's put at 2,208 fails three times (before, partial, lost answer), then succeeds",
     "order": "RU",
-    "seconds": 8.2,
+    "seconds": 8.3,
     "capacity": {
      "capacity_bytes": 62806861824,
      "rule": "max(sum of each arm's highest settled holding + the largest single step; every arm still putting a final holding it beside its last save point at once; the arms' ends + archives) + one margin (the relay lock serializes every rotation step; no arm's final waits on another arm's removal)",
@@ -3621,8 +3621,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "timeout_before",
       "n": 1,
-      "utc": "2026-12-15T06:27:03Z",
-      "pid": 1068586
+      "utc": "2026-12-15T09:13:16Z",
+      "pid": 1157217
      },
      {
       "rule": 1,
@@ -3630,8 +3630,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "timeout_partial",
       "n": 2,
-      "utc": "2026-12-15T06:27:03Z",
-      "pid": 1068586
+      "utc": "2026-12-15T09:13:16Z",
+      "pid": 1157217
      },
      {
       "rule": 2,
@@ -3639,8 +3639,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "timeout_after",
       "n": 3,
-      "utc": "2026-12-15T06:27:03Z",
-      "pid": 1068586
+      "utc": "2026-12-15T09:13:16Z",
+      "pid": 1157217
      }
     ],
     "ledger": {
@@ -3933,8 +3933,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "timeout_after",
       "n": 1,
-      "utc": "2026-12-15T06:27:11Z",
-      "pid": 1068624
+      "utc": "2026-12-15T09:13:24Z",
+      "pid": 1157286
      },
      {
       "rule": 1,
@@ -3942,8 +3942,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "timeout_before",
       "n": 2,
-      "utc": "2026-12-15T06:27:11Z",
-      "pid": 1068624
+      "utc": "2026-12-15T09:13:24Z",
+      "pid": 1157286
      }
     ],
     "ledger": {
@@ -4238,8 +4238,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "timeout_partial",
       "n": 1,
-      "utc": "2026-12-15T06:27:19Z",
-      "pid": 1068673
+      "utc": "2026-12-15T09:13:32Z",
+      "pid": 1157364
      },
      {
       "rule": 0,
@@ -4247,8 +4247,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "timeout_partial",
       "n": 2,
-      "utc": "2026-12-15T06:27:20Z",
-      "pid": 1068673
+      "utc": "2026-12-15T09:13:33Z",
+      "pid": 1157364
      }
     ],
     "ledger": {
@@ -4540,8 +4540,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "timeout_partial",
       "n": 1,
-      "utc": "2026-12-15T06:27:28Z",
-      "pid": 1068706
+      "utc": "2026-12-15T09:13:41Z",
+      "pid": 1157402
      },
      {
       "rule": 0,
@@ -4549,8 +4549,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "timeout_partial",
       "n": 2,
-      "utc": "2026-12-15T06:27:28Z",
-      "pid": 1068706
+      "utc": "2026-12-15T09:13:41Z",
+      "pid": 1157402
      }
     ],
     "ledger": {
@@ -4842,8 +4842,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "timeout_partial",
       "n": 1,
-      "utc": "2026-12-15T06:27:35Z",
-      "pid": 1068747
+      "utc": "2026-12-15T09:13:48Z",
+      "pid": 1157445
      },
      {
       "rule": 0,
@@ -4851,8 +4851,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "timeout_partial",
       "n": 2,
-      "utc": "2026-12-15T06:27:36Z",
-      "pid": 1068747
+      "utc": "2026-12-15T09:13:49Z",
+      "pid": 1157445
      }
     ],
     "ledger": {
@@ -5174,8 +5174,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208/record.json",
       "mode": "timeout_before",
       "n": 1,
-      "utc": "2026-12-15T06:27:41Z",
-      "pid": 1068782
+      "utc": "2026-12-15T09:13:54Z",
+      "pid": 1157473
      },
      {
       "rule": 0,
@@ -5183,8 +5183,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208/record.json",
       "mode": "timeout_before",
       "n": 2,
-      "utc": "2026-12-15T06:27:41Z",
-      "pid": 1068782
+      "utc": "2026-12-15T09:13:54Z",
+      "pid": 1157473
      }
     ],
     "ledger": {
@@ -5456,8 +5456,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_001104",
       "mode": "fail",
       "n": 1,
-      "utc": "2026-12-15T06:27:49Z",
-      "pid": 1068822
+      "utc": "2026-12-15T09:14:02Z",
+      "pid": 1157511
      },
      {
       "rule": 0,
@@ -5465,8 +5465,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_001104",
       "mode": "fail",
       "n": 2,
-      "utc": "2026-12-15T06:27:49Z",
-      "pid": 1068822
+      "utc": "2026-12-15T09:14:02Z",
+      "pid": 1157511
      }
     ],
     "ledger": {
@@ -5990,8 +5990,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832",
       "mode": "fail",
       "n": 1,
-      "utc": "2026-12-15T06:28:08Z",
-      "pid": 1068881
+      "utc": "2026-12-15T09:14:21Z",
+      "pid": 1157574
      }
     ],
     "ledger": {
@@ -6252,8 +6252,8 @@
       "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832",
       "mode": "fail",
       "n": 1,
-      "utc": "2026-12-15T06:28:16Z",
-      "pid": 1068922
+      "utc": "2026-12-15T09:14:29Z",
+      "pid": 1157616
      }
     ],
     "ledger": {
@@ -6514,8 +6514,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832",
       "mode": "fail",
       "n": 1,
-      "utc": "2026-12-15T06:28:21Z",
-      "pid": 1068976
+      "utc": "2026-12-15T09:14:34Z",
+      "pid": 1157677
      }
     ],
     "ledger": {
@@ -6653,7 +6653,7 @@
        "asked_bytes": 20934765367
       },
       {
-       "who": "depth_loop_ufl_mse-s20260726",
+       "who": "depth_loop_rfl_mse-s20260726",
        "what": "final",
        "bytes": 8015444943,
        "added_bytes": 41869530734,
@@ -6661,10 +6661,10 @@
        "asked_bytes": 8015444943
       },
       {
-       "who": "depth_loop_rfl_mse-s20260726",
+       "who": "depth_loop_ufl_mse-s20260726",
        "what": "final",
        "bytes": 8015444943,
-       "added_bytes": 28950210310,
+       "added_bytes": 49884975677,
        "fits": true,
        "asked_bytes": 8015444943
       }
@@ -6886,8 +6886,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832",
       "mode": "fail",
       "n": 1,
-      "utc": "2026-12-15T06:28:25Z",
-      "pid": 1069020
+      "utc": "2026-12-15T09:14:38Z",
+      "pid": 1157730
      }
     ],
     "ledger": {
@@ -7006,8 +7006,8 @@
       "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832",
       "mode": "fail",
       "n": 1,
-      "utc": "2026-12-15T06:28:26Z",
-      "pid": 1069025
+      "utc": "2026-12-15T09:14:39Z",
+      "pid": 1157749
      }
     ],
     "ledger": {
@@ -7126,8 +7126,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832",
       "mode": "fail",
       "n": 1,
-      "utc": "2026-12-15T06:28:28Z",
-      "pid": 1069044
+      "utc": "2026-12-15T09:14:41Z",
+      "pid": 1157754
      }
     ],
     "ledger": {
@@ -7243,164 +7243,164 @@
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/52430b008541eb1b/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/04e328b0c6add579/record.json",
       "mode": "timeout_before",
       "n": 1,
-      "utc": "2026-12-15T06:28:29Z",
-      "pid": 1069051
+      "utc": "2026-12-15T09:14:43Z",
+      "pid": 1157775
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/52430b008541eb1b/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/04e328b0c6add579/record.json",
       "mode": "timeout_before",
       "n": 2,
-      "utc": "2026-12-15T06:28:29Z",
-      "pid": 1069051
+      "utc": "2026-12-15T09:14:43Z",
+      "pid": 1157775
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/52430b008541eb1b/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/04e328b0c6add579/record.json",
       "mode": "timeout_before",
       "n": 3,
-      "utc": "2026-12-15T06:28:30Z",
-      "pid": 1069051
+      "utc": "2026-12-15T09:14:43Z",
+      "pid": 1157775
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/52430b008541eb1b/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/04e328b0c6add579/record.json",
       "mode": "timeout_before",
       "n": 4,
-      "utc": "2026-12-15T06:28:30Z",
-      "pid": 1069051
+      "utc": "2026-12-15T09:14:43Z",
+      "pid": 1157775
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/52430b008541eb1b/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/04e328b0c6add579/record.json",
       "mode": "timeout_before",
       "n": 5,
-      "utc": "2026-12-15T06:28:30Z",
-      "pid": 1069051
+      "utc": "2026-12-15T09:14:43Z",
+      "pid": 1157775
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/52430b008541eb1b/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/04e328b0c6add579/record.json",
       "mode": "timeout_before",
       "n": 6,
-      "utc": "2026-12-15T06:28:30Z",
-      "pid": 1069051
+      "utc": "2026-12-15T09:14:43Z",
+      "pid": 1157775
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/52430b008541eb1b/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/04e328b0c6add579/record.json",
       "mode": "timeout_before",
       "n": 7,
-      "utc": "2026-12-15T06:28:30Z",
-      "pid": 1069051
+      "utc": "2026-12-15T09:14:43Z",
+      "pid": 1157775
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/52430b008541eb1b/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/04e328b0c6add579/record.json",
       "mode": "timeout_before",
       "n": 8,
-      "utc": "2026-12-15T06:28:30Z",
-      "pid": 1069051
+      "utc": "2026-12-15T09:14:43Z",
+      "pid": 1157775
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/52430b008541eb1b/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/04e328b0c6add579/record.json",
       "mode": "timeout_before",
       "n": 9,
-      "utc": "2026-12-15T06:28:30Z",
-      "pid": 1069051
+      "utc": "2026-12-15T09:14:43Z",
+      "pid": 1157775
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/52430b008541eb1b/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/04e328b0c6add579/record.json",
       "mode": "timeout_before",
       "n": 10,
-      "utc": "2026-12-15T06:28:30Z",
-      "pid": 1069051
+      "utc": "2026-12-15T09:14:43Z",
+      "pid": 1157775
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/52430b008541eb1b/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/04e328b0c6add579/record.json",
       "mode": "timeout_before",
       "n": 11,
-      "utc": "2026-12-15T06:28:31Z",
-      "pid": 1069051
+      "utc": "2026-12-15T09:14:44Z",
+      "pid": 1157775
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/52430b008541eb1b/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/04e328b0c6add579/record.json",
       "mode": "timeout_before",
       "n": 12,
-      "utc": "2026-12-15T06:28:31Z",
-      "pid": 1069051
+      "utc": "2026-12-15T09:14:44Z",
+      "pid": 1157775
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/52430b008541eb1b/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/04e328b0c6add579/record.json",
       "mode": "timeout_before",
       "n": 13,
-      "utc": "2026-12-15T06:28:31Z",
-      "pid": 1069051
+      "utc": "2026-12-15T09:14:44Z",
+      "pid": 1157775
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/52430b008541eb1b/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/04e328b0c6add579/record.json",
       "mode": "timeout_before",
       "n": 14,
-      "utc": "2026-12-15T06:28:31Z",
-      "pid": 1069051
+      "utc": "2026-12-15T09:14:44Z",
+      "pid": 1157775
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/52430b008541eb1b/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/04e328b0c6add579/record.json",
       "mode": "timeout_before",
       "n": 15,
-      "utc": "2026-12-15T06:28:31Z",
-      "pid": 1069051
+      "utc": "2026-12-15T09:14:44Z",
+      "pid": 1157775
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/52430b008541eb1b/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/04e328b0c6add579/record.json",
       "mode": "timeout_before",
       "n": 16,
-      "utc": "2026-12-15T06:28:31Z",
-      "pid": 1069051
+      "utc": "2026-12-15T09:14:44Z",
+      "pid": 1157775
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/52430b008541eb1b/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/04e328b0c6add579/record.json",
       "mode": "timeout_before",
       "n": 17,
-      "utc": "2026-12-15T06:28:31Z",
-      "pid": 1069051
+      "utc": "2026-12-15T09:14:44Z",
+      "pid": 1157775
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/52430b008541eb1b/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/04e328b0c6add579/record.json",
       "mode": "timeout_before",
       "n": 18,
-      "utc": "2026-12-15T06:28:31Z",
-      "pid": 1069051
+      "utc": "2026-12-15T09:14:44Z",
+      "pid": 1157775
      }
     ],
     "ledger": {
@@ -7518,164 +7518,164 @@
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/f2af296200980a25/record.json",
+      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/a2a4c3220da27814/record.json",
       "mode": "timeout_before",
       "n": 1,
-      "utc": "2026-12-15T06:28:31Z",
-      "pid": 1069061
+      "utc": "2026-12-15T09:14:44Z",
+      "pid": 1157783
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/f2af296200980a25/record.json",
+      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/a2a4c3220da27814/record.json",
       "mode": "timeout_before",
       "n": 2,
-      "utc": "2026-12-15T06:28:31Z",
-      "pid": 1069061
+      "utc": "2026-12-15T09:14:44Z",
+      "pid": 1157783
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/f2af296200980a25/record.json",
+      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/a2a4c3220da27814/record.json",
       "mode": "timeout_before",
       "n": 3,
-      "utc": "2026-12-15T06:28:31Z",
-      "pid": 1069061
+      "utc": "2026-12-15T09:14:44Z",
+      "pid": 1157783
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/f2af296200980a25/record.json",
+      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/a2a4c3220da27814/record.json",
       "mode": "timeout_before",
       "n": 4,
-      "utc": "2026-12-15T06:28:31Z",
-      "pid": 1069061
+      "utc": "2026-12-15T09:14:44Z",
+      "pid": 1157783
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/f2af296200980a25/record.json",
+      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/a2a4c3220da27814/record.json",
       "mode": "timeout_before",
       "n": 5,
-      "utc": "2026-12-15T06:28:32Z",
-      "pid": 1069061
+      "utc": "2026-12-15T09:14:45Z",
+      "pid": 1157783
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/f2af296200980a25/record.json",
+      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/a2a4c3220da27814/record.json",
       "mode": "timeout_before",
       "n": 6,
-      "utc": "2026-12-15T06:28:32Z",
-      "pid": 1069061
+      "utc": "2026-12-15T09:14:45Z",
+      "pid": 1157783
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/f2af296200980a25/record.json",
+      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/a2a4c3220da27814/record.json",
       "mode": "timeout_before",
       "n": 7,
-      "utc": "2026-12-15T06:28:32Z",
-      "pid": 1069061
+      "utc": "2026-12-15T09:14:45Z",
+      "pid": 1157783
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/f2af296200980a25/record.json",
+      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/a2a4c3220da27814/record.json",
       "mode": "timeout_before",
       "n": 8,
-      "utc": "2026-12-15T06:28:32Z",
-      "pid": 1069061
+      "utc": "2026-12-15T09:14:45Z",
+      "pid": 1157783
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/f2af296200980a25/record.json",
+      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/a2a4c3220da27814/record.json",
       "mode": "timeout_before",
       "n": 9,
-      "utc": "2026-12-15T06:28:32Z",
-      "pid": 1069061
+      "utc": "2026-12-15T09:14:45Z",
+      "pid": 1157783
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/f2af296200980a25/record.json",
+      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/a2a4c3220da27814/record.json",
       "mode": "timeout_before",
       "n": 10,
-      "utc": "2026-12-15T06:28:32Z",
-      "pid": 1069061
+      "utc": "2026-12-15T09:14:45Z",
+      "pid": 1157783
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/f2af296200980a25/record.json",
+      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/a2a4c3220da27814/record.json",
       "mode": "timeout_before",
       "n": 11,
-      "utc": "2026-12-15T06:28:32Z",
-      "pid": 1069061
+      "utc": "2026-12-15T09:14:45Z",
+      "pid": 1157783
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/f2af296200980a25/record.json",
+      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/a2a4c3220da27814/record.json",
       "mode": "timeout_before",
       "n": 12,
-      "utc": "2026-12-15T06:28:32Z",
-      "pid": 1069061
+      "utc": "2026-12-15T09:14:45Z",
+      "pid": 1157783
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/f2af296200980a25/record.json",
+      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/a2a4c3220da27814/record.json",
       "mode": "timeout_before",
       "n": 13,
-      "utc": "2026-12-15T06:28:32Z",
-      "pid": 1069061
+      "utc": "2026-12-15T09:14:45Z",
+      "pid": 1157783
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/f2af296200980a25/record.json",
+      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/a2a4c3220da27814/record.json",
       "mode": "timeout_before",
       "n": 14,
-      "utc": "2026-12-15T06:28:32Z",
-      "pid": 1069061
+      "utc": "2026-12-15T09:14:45Z",
+      "pid": 1157783
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/f2af296200980a25/record.json",
+      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/a2a4c3220da27814/record.json",
       "mode": "timeout_before",
       "n": 15,
-      "utc": "2026-12-15T06:28:33Z",
-      "pid": 1069061
+      "utc": "2026-12-15T09:14:46Z",
+      "pid": 1157783
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/f2af296200980a25/record.json",
+      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/a2a4c3220da27814/record.json",
       "mode": "timeout_before",
       "n": 16,
-      "utc": "2026-12-15T06:28:33Z",
-      "pid": 1069061
+      "utc": "2026-12-15T09:14:46Z",
+      "pid": 1157783
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/f2af296200980a25/record.json",
+      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/a2a4c3220da27814/record.json",
       "mode": "timeout_before",
       "n": 17,
-      "utc": "2026-12-15T06:28:33Z",
-      "pid": 1069061
+      "utc": "2026-12-15T09:14:46Z",
+      "pid": 1157783
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/f2af296200980a25/record.json",
+      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/a2a4c3220da27814/record.json",
       "mode": "timeout_before",
       "n": 18,
-      "utc": "2026-12-15T06:28:33Z",
-      "pid": 1069061
+      "utc": "2026-12-15T09:14:46Z",
+      "pid": 1157783
      }
     ],
     "ledger": {
@@ -7793,164 +7793,164 @@
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/ed2c7683ce4dd6d4/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/d075710d4a1b6e5f/record.json",
       "mode": "timeout_before",
       "n": 1,
-      "utc": "2026-12-15T06:28:33Z",
-      "pid": 1069077
+      "utc": "2026-12-15T09:14:46Z",
+      "pid": 1157790
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/ed2c7683ce4dd6d4/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/d075710d4a1b6e5f/record.json",
       "mode": "timeout_before",
       "n": 2,
-      "utc": "2026-12-15T06:28:33Z",
-      "pid": 1069077
+      "utc": "2026-12-15T09:14:46Z",
+      "pid": 1157790
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/ed2c7683ce4dd6d4/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/d075710d4a1b6e5f/record.json",
       "mode": "timeout_before",
       "n": 3,
-      "utc": "2026-12-15T06:28:33Z",
-      "pid": 1069077
+      "utc": "2026-12-15T09:14:46Z",
+      "pid": 1157790
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/ed2c7683ce4dd6d4/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/d075710d4a1b6e5f/record.json",
       "mode": "timeout_before",
       "n": 4,
-      "utc": "2026-12-15T06:28:33Z",
-      "pid": 1069077
+      "utc": "2026-12-15T09:14:46Z",
+      "pid": 1157790
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/ed2c7683ce4dd6d4/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/d075710d4a1b6e5f/record.json",
       "mode": "timeout_before",
       "n": 5,
-      "utc": "2026-12-15T06:28:33Z",
-      "pid": 1069077
+      "utc": "2026-12-15T09:14:46Z",
+      "pid": 1157790
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/ed2c7683ce4dd6d4/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/d075710d4a1b6e5f/record.json",
       "mode": "timeout_before",
       "n": 6,
-      "utc": "2026-12-15T06:28:33Z",
-      "pid": 1069077
+      "utc": "2026-12-15T09:14:46Z",
+      "pid": 1157790
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/ed2c7683ce4dd6d4/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/d075710d4a1b6e5f/record.json",
       "mode": "timeout_before",
       "n": 7,
-      "utc": "2026-12-15T06:28:33Z",
-      "pid": 1069077
+      "utc": "2026-12-15T09:14:46Z",
+      "pid": 1157790
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/ed2c7683ce4dd6d4/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/d075710d4a1b6e5f/record.json",
       "mode": "timeout_before",
       "n": 8,
-      "utc": "2026-12-15T06:28:33Z",
-      "pid": 1069077
+      "utc": "2026-12-15T09:14:46Z",
+      "pid": 1157790
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/ed2c7683ce4dd6d4/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/d075710d4a1b6e5f/record.json",
       "mode": "timeout_before",
       "n": 9,
-      "utc": "2026-12-15T06:28:34Z",
-      "pid": 1069077
+      "utc": "2026-12-15T09:14:47Z",
+      "pid": 1157790
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/ed2c7683ce4dd6d4/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/d075710d4a1b6e5f/record.json",
       "mode": "timeout_before",
       "n": 10,
-      "utc": "2026-12-15T06:28:34Z",
-      "pid": 1069077
+      "utc": "2026-12-15T09:14:47Z",
+      "pid": 1157790
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/ed2c7683ce4dd6d4/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/d075710d4a1b6e5f/record.json",
       "mode": "timeout_before",
       "n": 11,
-      "utc": "2026-12-15T06:28:34Z",
-      "pid": 1069077
+      "utc": "2026-12-15T09:14:47Z",
+      "pid": 1157790
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/ed2c7683ce4dd6d4/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/d075710d4a1b6e5f/record.json",
       "mode": "timeout_before",
       "n": 12,
-      "utc": "2026-12-15T06:28:34Z",
-      "pid": 1069077
+      "utc": "2026-12-15T09:14:47Z",
+      "pid": 1157790
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/ed2c7683ce4dd6d4/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/d075710d4a1b6e5f/record.json",
       "mode": "timeout_before",
       "n": 13,
-      "utc": "2026-12-15T06:28:34Z",
-      "pid": 1069077
+      "utc": "2026-12-15T09:14:47Z",
+      "pid": 1157790
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/ed2c7683ce4dd6d4/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/d075710d4a1b6e5f/record.json",
       "mode": "timeout_before",
       "n": 14,
-      "utc": "2026-12-15T06:28:34Z",
-      "pid": 1069077
+      "utc": "2026-12-15T09:14:47Z",
+      "pid": 1157790
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/ed2c7683ce4dd6d4/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/d075710d4a1b6e5f/record.json",
       "mode": "timeout_before",
       "n": 15,
-      "utc": "2026-12-15T06:28:34Z",
-      "pid": 1069077
+      "utc": "2026-12-15T09:14:47Z",
+      "pid": 1157790
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/ed2c7683ce4dd6d4/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/d075710d4a1b6e5f/record.json",
       "mode": "timeout_before",
       "n": 16,
-      "utc": "2026-12-15T06:28:34Z",
-      "pid": 1069077
+      "utc": "2026-12-15T09:14:47Z",
+      "pid": 1157790
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/ed2c7683ce4dd6d4/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/d075710d4a1b6e5f/record.json",
       "mode": "timeout_before",
       "n": 17,
-      "utc": "2026-12-15T06:28:34Z",
-      "pid": 1069077
+      "utc": "2026-12-15T09:14:47Z",
+      "pid": 1157790
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/ed2c7683ce4dd6d4/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/d075710d4a1b6e5f/record.json",
       "mode": "timeout_before",
       "n": 18,
-      "utc": "2026-12-15T06:28:34Z",
-      "pid": 1069077
+      "utc": "2026-12-15T09:14:47Z",
+      "pid": 1157790
      }
     ],
     "ledger": {
@@ -8068,11 +8068,11 @@
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/f641fb3e73c2e095",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/8e564bc126cf593e",
       "mode": "timeout_after",
       "n": 1,
-      "utc": "2026-12-15T06:28:41Z",
-      "pid": 1069091
+      "utc": "2026-12-15T09:14:54Z",
+      "pid": 1157813
      }
     ],
     "ledger": {
@@ -8340,11 +8340,11 @@
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/af86c8f74f7f7b6b",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/3637c1448078b07d",
       "mode": "timeout_after",
       "n": 1,
-      "utc": "2026-12-15T06:28:49Z",
-      "pid": 1069139
+      "utc": "2026-12-15T09:15:02Z",
+      "pid": 1157864
      }
     ],
     "ledger": {
@@ -8612,11 +8612,11 @@
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/7fca52520ba06d25",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/bb380e02f1edb0fe",
       "mode": "timeout_after",
       "n": 1,
-      "utc": "2026-12-15T06:28:54Z",
-      "pid": 1069173
+      "utc": "2026-12-15T09:15:07Z",
+      "pid": 1157994
      }
     ],
     "ledger": {
@@ -9137,8 +9137,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "timeout_partial",
       "n": 1,
-      "utc": "2026-12-15T06:29:05Z",
-      "pid": 1069256
+      "utc": "2026-12-15T09:15:18Z",
+      "pid": 1158100
      },
      {
       "rule": 1,
@@ -9146,8 +9146,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "timeout_before",
       "n": 2,
-      "utc": "2026-12-15T06:29:05Z",
-      "pid": 1069256
+      "utc": "2026-12-15T09:15:18Z",
+      "pid": 1158100
      },
      {
       "rule": 2,
@@ -9155,8 +9155,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "unreadable",
       "n": 1,
-      "utc": "2026-12-15T06:29:06Z",
-      "pid": 1069256
+      "utc": "2026-12-15T09:15:19Z",
+      "pid": 1158100
      },
      {
       "rule": 2,
@@ -9164,8 +9164,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "unreadable",
       "n": 2,
-      "utc": "2026-12-15T06:29:06Z",
-      "pid": 1069256
+      "utc": "2026-12-15T09:15:19Z",
+      "pid": 1158100
      },
      {
       "rule": 2,
@@ -9173,8 +9173,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "unreadable",
       "n": 3,
-      "utc": "2026-12-15T06:29:07Z",
-      "pid": 1069256
+      "utc": "2026-12-15T09:15:20Z",
+      "pid": 1158100
      }
     ],
     "ledger": {
@@ -9524,8 +9524,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_003312",
       "mode": "die_mid_put",
       "n": 1,
-      "utc": "2026-12-15T06:29:14Z",
-      "pid": 1069293
+      "utc": "2026-12-15T09:15:27Z",
+      "pid": 1158130
      }
     ],
     "ledger": {
@@ -9755,7 +9755,7 @@
        "step": 2208,
        "from": "relay-double:root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
        "found": "evidence and relay listing (read in 1 attempt(s))",
-       "utc": "2026-12-15T06:29:18Z"
+       "utc": "2026-12-15T09:15:31Z"
       }
      },
      "depth_loop_ufl_mse": {
@@ -9835,7 +9835,7 @@
   "code_root": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/wt_02f13c2b",
   "code_head": "02f13c2b28b8f7872030f3570e0f8daaa1ba303d",
   "code_dirty": [],
-  "generated_utc": "2026-12-15T06:25:33Z",
+  "generated_utc": "2026-12-15T09:11:46Z",
   "scenarios": [
    {
     "scenario": "timeout_before_upload",
@@ -9853,8 +9853,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "timeout_before",
       "n": 1,
-      "utc": "2026-12-15T06:24:55Z",
-      "pid": 1067924
+      "utc": "2026-12-15T09:11:07Z",
+      "pid": 1156301
      }
     ],
     "ledger": {
@@ -10127,8 +10127,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "timeout_before",
       "n": 1,
-      "utc": "2026-12-15T06:25:03Z",
-      "pid": 1067959
+      "utc": "2026-12-15T09:11:16Z",
+      "pid": 1156330
      }
     ],
     "ledger": {
@@ -10394,7 +10394,7 @@
     "scenario": "response_lost_after_full_upload",
     "description": "R-FL's put at 2,208 wrote every byte, then the answer was lost",
     "order": "RU",
-    "seconds": 8.2,
+    "seconds": 8.1,
     "capacity": {
      "capacity_bytes": 62806861824,
      "rule": "sum of each arm's highest settled holding + the largest single step, never under the arms' ends + archives; one margin (the relay lock serializes every rotation step)"
@@ -10406,8 +10406,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "timeout_after",
       "n": 1,
-      "utc": "2026-12-15T06:25:11Z",
-      "pid": 1067989
+      "utc": "2026-12-15T09:11:24Z",
+      "pid": 1156389
      }
     ],
     "ledger": {
@@ -10668,7 +10668,7 @@
     "scenario": "response_lost_after_full_upload",
     "description": "R-FL's put at 2,208 wrote every byte, then the answer was lost",
     "order": "UR",
-    "seconds": 8.2,
+    "seconds": 8.1,
     "capacity": {
      "capacity_bytes": 62806861824,
      "rule": "sum of each arm's highest settled holding + the largest single step, never under the arms' ends + archives; one margin (the relay lock serializes every rotation step)"
@@ -10680,8 +10680,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_002208",
       "mode": "timeout_after",
       "n": 1,
-      "utc": "2026-12-15T06:25:20Z",
-      "pid": 1068037
+      "utc": "2026-12-15T09:11:32Z",
+      "pid": 1156454
      }
     ],
     "ledger": {
@@ -10959,8 +10959,8 @@
       "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832",
       "mode": "fail",
       "n": 1,
-      "utc": "2026-12-15T06:25:26Z",
-      "pid": 1068069
+      "utc": "2026-12-15T09:11:39Z",
+      "pid": 1156490
      }
     ],
     "ledger": {
@@ -11155,8 +11155,8 @@
       "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832",
       "mode": "fail",
       "n": 1,
-      "utc": "2026-12-15T06:25:28Z",
-      "pid": 1068086
+      "utc": "2026-12-15T09:11:41Z",
+      "pid": 1156507
      }
     ],
     "ledger": {
@@ -11348,38 +11348,38 @@
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/8ef695e0f8925277/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/14bb2dedf0ce9804/record.json",
       "mode": "timeout_before",
       "n": 1,
-      "utc": "2026-12-15T06:25:30Z",
-      "pid": 1068089
+      "utc": "2026-12-15T09:11:42Z",
+      "pid": 1156529
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/8ef695e0f8925277/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/14bb2dedf0ce9804/record.json",
       "mode": "timeout_before",
       "n": 2,
-      "utc": "2026-12-15T06:25:30Z",
-      "pid": 1068089
+      "utc": "2026-12-15T09:11:42Z",
+      "pid": 1156529
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/8ef695e0f8925277/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/14bb2dedf0ce9804/record.json",
       "mode": "timeout_before",
       "n": 3,
-      "utc": "2026-12-15T06:25:31Z",
-      "pid": 1068089
+      "utc": "2026-12-15T09:11:44Z",
+      "pid": 1156529
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/8ef695e0f8925277/record.json",
+      "key": "root/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/14bb2dedf0ce9804/record.json",
       "mode": "timeout_before",
       "n": 4,
-      "utc": "2026-12-15T06:25:31Z",
-      "pid": 1068089
+      "utc": "2026-12-15T09:11:44Z",
+      "pid": 1156529
      }
     ],
     "ledger": {
@@ -11571,38 +11571,38 @@
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/a411539f84d1fff6/record.json",
+      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/c728d8f3799d6c39/record.json",
       "mode": "timeout_before",
       "n": 1,
-      "utc": "2026-12-15T06:25:31Z",
-      "pid": 1068095
+      "utc": "2026-12-15T09:11:44Z",
+      "pid": 1156534
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/a411539f84d1fff6/record.json",
+      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/c728d8f3799d6c39/record.json",
       "mode": "timeout_before",
       "n": 2,
-      "utc": "2026-12-15T06:25:31Z",
-      "pid": 1068095
+      "utc": "2026-12-15T09:11:44Z",
+      "pid": 1156534
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/a411539f84d1fff6/record.json",
+      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/c728d8f3799d6c39/record.json",
       "mode": "timeout_before",
       "n": 3,
-      "utc": "2026-12-15T06:25:33Z",
-      "pid": 1068095
+      "utc": "2026-12-15T09:11:45Z",
+      "pid": 1156534
      },
      {
       "rule": 0,
       "op": "put",
-      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/a411539f84d1fff6/record.json",
+      "key": "root/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/c728d8f3799d6c39/record.json",
       "mode": "timeout_before",
       "n": 4,
-      "utc": "2026-12-15T06:25:33Z",
-      "pid": 1068095
+      "utc": "2026-12-15T09:11:45Z",
+      "pid": 1156534
      }
     ],
     "ledger": {

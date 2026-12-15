@@ -1,0 +1,2819 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.fl_model_safety/v1",
+ "utc": "2026-12-15T09:10:32Z",
+ "rule": "every scenario on the same inputs through each tree's code, each tree in its own process; relay.py real over a stand-in of the hub's API",
+ "plans": {
+  "depth_loop_rfl_mse": {
+   "path": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_rfl_mse.json",
+   "sha256": "77dc125284e9898db53102ce76ff7664cfe5074fbc1d0ffa212656495d4a1b14"
+  },
+  "depth_loop_ufl_mse": {
+   "path": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_ufl_mse.json",
+   "sha256": "123b8cf31efd0b6263cb28946ac6be9132e869ddc0a0e6dde4a23957a634237c"
+  }
+ },
+ "fixed": {
+  "code_root": "/home/ecs-user/AlphaAvatar-distill",
+  "code_head": "0087c0bd1e2d4c5678df6e0070818d7697857d09",
+  "clean": true,
+  "dirty": [],
+  "scenarios": [
+   {
+    "scenario": "published_final_stale_evidence",
+    "review_case": "\u5df2\u4ea4\u63a5 final\uff0c\u5f00\u53d1\u673a\u6301\u6709\u65e7 uploading \u8bc1\u636e",
+    "seconds": 1.52,
+    "accepted": true,
+    "problems": {
+     "depth_loop_rfl_mse": [],
+     "depth_loop_ufl_mse": []
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "first_session": {
+       "final_problems": [],
+       "final_published": true,
+       "save_points_left": [],
+       "pulled_final_state": "uploading"
+      },
+      "takeover": {
+       "result": "done",
+       "branch": [
+        "evaluation:H-T",
+        "evaluation:H-N"
+       ],
+       "marks": [],
+       "state_at_start": "final_durable",
+       "final_at_takeover": {
+        "state": "published",
+        "outcome": "adopted",
+        "why": "the relay publishes this unit's final: a newer durable fact than this evidence's copy"
+       }
+      },
+      "final_after": {
+       "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f",
+       "files": {
+        "config.json": true,
+        "generation_config.json": true,
+        "model.safetensors": true,
+        "run_completion.json": true
+       },
+       "pointer": true,
+       "pointer_names_it": true,
+       "model_lfs_object": true
+      },
+      "relay_ops_at_takeover": [
+       {
+        "op": "remove",
+        "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832",
+        "files": [],
+        "whole_prefix": null,
+        "verified": true,
+        "state": null,
+        "outcome": null,
+        "verified_absent": true,
+        "refused": null,
+        "error": null,
+        "uploaded": null,
+        "foreign": null
+       }
+      ],
+      "removed_final": false,
+      "faults_fired": []
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "first_session": {
+       "final_problems": [],
+       "final_published": true,
+       "save_points_left": [],
+       "pulled_final_state": "uploading"
+      },
+      "takeover": {
+       "result": "done",
+       "branch": [
+        "evaluation:H-T",
+        "evaluation:H-N"
+       ],
+       "marks": [],
+       "state_at_start": "final_durable",
+       "final_at_takeover": {
+        "state": "published",
+        "outcome": "adopted",
+        "why": "the relay publishes this unit's final: a newer durable fact than this evidence's copy"
+       }
+      },
+      "final_after": {
+       "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f",
+       "files": {
+        "config.json": true,
+        "generation_config.json": true,
+        "model.safetensors": true,
+        "run_completion.json": true
+       },
+       "pointer": true,
+       "pointer_names_it": true,
+       "model_lfs_object": true
+      },
+      "relay_ops_at_takeover": [
+       {
+        "op": "remove",
+        "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832",
+        "files": [],
+        "whole_prefix": null,
+        "verified": true,
+        "state": null,
+        "outcome": null,
+        "verified_absent": true,
+        "refused": null,
+        "error": null,
+        "uploaded": null,
+        "foreign": null
+       }
+      ],
+      "removed_final": false,
+      "faults_fired": []
+     }
+    }
+   },
+   {
+    "scenario": "published_final_stale_evidence_verify_timeout",
+    "review_case": "\u4e0a\u8ff0\u60c5\u51b5\u53e0\u52a0\u4e00\u6b21\u9a8c\u8bc1\u4e0b\u8f7d\u8d85\u65f6",
+    "seconds": 1.29,
+    "accepted": true,
+    "problems": {
+     "depth_loop_rfl_mse": [],
+     "depth_loop_ufl_mse": []
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "first_session": {
+       "final_problems": [],
+       "final_published": true,
+       "save_points_left": [],
+       "pulled_final_state": "uploading"
+      },
+      "takeover": {
+       "result": "done",
+       "branch": [
+        "evaluation:H-T",
+        "evaluation:H-N"
+       ],
+       "marks": [],
+       "state_at_start": "final_durable",
+       "final_at_takeover": {
+        "state": "published",
+        "outcome": "adopted",
+        "why": "the relay publishes this unit's final: a newer durable fact than this evidence's copy"
+       }
+      },
+      "final_after": {
+       "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f",
+       "files": {
+        "config.json": true,
+        "generation_config.json": true,
+        "model.safetensors": true,
+        "run_completion.json": true
+       },
+       "pointer": true,
+       "pointer_names_it": true,
+       "model_lfs_object": true
+      },
+      "relay_ops_at_takeover": [
+       {
+        "op": "remove",
+        "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832",
+        "files": [],
+        "whole_prefix": null,
+        "verified": true,
+        "state": null,
+        "outcome": null,
+        "verified_absent": true,
+        "refused": null,
+        "error": null,
+        "uploaded": null,
+        "foreign": null
+       }
+      ],
+      "removed_final": false,
+      "faults_fired": []
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "first_session": {
+       "final_problems": [],
+       "final_published": true,
+       "save_points_left": [],
+       "pulled_final_state": "uploading"
+      },
+      "takeover": {
+       "result": "done",
+       "branch": [
+        "evaluation:H-T",
+        "evaluation:H-N"
+       ],
+       "marks": [],
+       "state_at_start": "final_durable",
+       "final_at_takeover": {
+        "state": "published",
+        "outcome": "adopted",
+        "why": "the relay publishes this unit's final: a newer durable fact than this evidence's copy"
+       }
+      },
+      "final_after": {
+       "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f",
+       "files": {
+        "config.json": true,
+        "generation_config.json": true,
+        "model.safetensors": true,
+        "run_completion.json": true
+       },
+       "pointer": true,
+       "pointer_names_it": true,
+       "model_lfs_object": true
+      },
+      "relay_ops_at_takeover": [
+       {
+        "op": "remove",
+        "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832",
+        "files": [],
+        "whole_prefix": null,
+        "verified": true,
+        "state": null,
+        "outcome": null,
+        "verified_absent": true,
+        "refused": null,
+        "error": null,
+        "uploaded": null,
+        "foreign": null
+       }
+      ],
+      "removed_final": false,
+      "faults_fired": []
+     }
+    }
+   },
+   {
+    "scenario": "published_save_point_foreign_bytes",
+    "review_case": "\u5df2\u4ea4\u63a5\u4fdd\u5b58\u70b9\u9047\u5230\u540c prefix \u4e0d\u540c\u6743\u91cd\uff08\u540c\u4e00\u6062\u590d\u8eab\u4efd\uff09",
+    "seconds": 0.02,
+    "accepted": true,
+    "problems": {
+     "depth_loop_rfl_mse": [],
+     "depth_loop_ufl_mse": []
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "a1_published_files": [
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/model/model.safetensors",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/record.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/resume_identity.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/trainer_state.pt"
+      ],
+      "after": [
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/model/model.safetensors",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/record.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/resume_identity.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/trainer_state.pt"
+      ],
+      "a1_files_kept": true,
+      "a2_record": {
+       "state": null,
+       "verified": true,
+       "attempt": "A1",
+       "published_by": null,
+       "found": "published at its prefix by an earlier attempt",
+       "conflict": false,
+       "handoff": true
+      },
+      "mirror_result": {
+       "state": "refused",
+       "verified": false,
+       "refused": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832 publishes a record of other files: never written over, never written beside",
+       "why": null
+      },
+      "removals": [],
+      "alerts": [
+       "RELAY_IDENTITY_CONFLICT:depth_loop_rfl_mse-s20260726:step_008832"
+      ]
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "a1_published_files": [
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/model/model.safetensors",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/record.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/resume_identity.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/trainer_state.pt"
+      ],
+      "after": [
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/model/model.safetensors",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/record.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/resume_identity.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/trainer_state.pt"
+      ],
+      "a1_files_kept": true,
+      "a2_record": {
+       "state": null,
+       "verified": true,
+       "attempt": "A1",
+       "published_by": null,
+       "found": "published at its prefix by an earlier attempt",
+       "conflict": false,
+       "handoff": true
+      },
+      "mirror_result": {
+       "state": "refused",
+       "verified": false,
+       "refused": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832 publishes a record of other files: never written over, never written beside",
+       "why": null
+      },
+      "removals": [],
+      "alerts": [
+       "RELAY_IDENTITY_CONFLICT:depth_loop_ufl_mse-s20260726:step_008832"
+      ]
+     }
+    }
+   },
+   {
+    "scenario": "published_save_point_foreign_bytes_other_identity",
+    "review_case": "\u5df2\u4ea4\u63a5\u4fdd\u5b58\u70b9\u9047\u5230\u540c prefix \u4e0d\u540c\u6743\u91cd\uff08\u6062\u590d\u8eab\u4efd\u4e0d\u540c\uff09",
+    "seconds": 0.02,
+    "accepted": true,
+    "problems": {
+     "depth_loop_rfl_mse": [],
+     "depth_loop_ufl_mse": []
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "a1_published_files": [
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/model/model.safetensors",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/record.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/resume_identity.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/trainer_state.pt"
+      ],
+      "after": [
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/model/model.safetensors",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/record.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/resume_identity.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/trainer_state.pt"
+      ],
+      "a1_files_kept": true,
+      "a2_record": {
+       "state": "refused",
+       "verified": false,
+       "attempt": "A2",
+       "published_by": null,
+       "found": null,
+       "conflict": true,
+       "handoff": null
+      },
+      "mirror_result": {
+       "state": "refused",
+       "verified": false,
+       "refused": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832 publishes a record of other files: never written over, never written beside",
+       "why": null
+      },
+      "removals": [],
+      "alerts": [
+       "RELAY_IDENTITY_CONFLICT:depth_loop_rfl_mse-s20260726:step_008832"
+      ]
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "a1_published_files": [
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/model/model.safetensors",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/record.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/resume_identity.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/trainer_state.pt"
+      ],
+      "after": [
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/model/model.safetensors",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/record.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/resume_identity.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/trainer_state.pt"
+      ],
+      "a1_files_kept": true,
+      "a2_record": {
+       "state": "refused",
+       "verified": false,
+       "attempt": "A2",
+       "published_by": null,
+       "found": null,
+       "conflict": true,
+       "handoff": null
+      },
+      "mirror_result": {
+       "state": "refused",
+       "verified": false,
+       "refused": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832 publishes a record of other files: never written over, never written beside",
+       "why": null
+      },
+      "removals": [],
+      "alerts": [
+       "RELAY_IDENTITY_CONFLICT:depth_loop_ufl_mse-s20260726:step_008832"
+      ]
+     }
+    }
+   },
+   {
+    "scenario": "published_final_identity_conflict",
+    "review_case": "\u5df2\u4ea4\u63a5 final \u9047\u5230\u8eab\u4efd\u51b2\u7a81",
+    "seconds": 0.02,
+    "accepted": true,
+    "problems": {
+     "depth_loop_rfl_mse": [],
+     "depth_loop_ufl_mse": []
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "result": "stopped: FinalConflict: depth_loop_rfl_mse-s20260726: another final is published at durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f ({'relay': 'AlphaAvatar/aadistill-artifacts', 'prefix': 'durable/stage1_depth",
+      "a1_files": [
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/config.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/generation_config.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/model.safetensors",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/record.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/run_completion.json"
+      ],
+      "after": [
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/config.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/generation_config.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/model.safetensors",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/record.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/run_completion.json"
+      ],
+      "a1_final_kept": {
+       "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f",
+       "files": {
+        "config.json": true,
+        "generation_config.json": true,
+        "model.safetensors": true,
+        "run_completion.json": true
+       },
+       "pointer": true,
+       "pointer_names_it": true,
+       "model_lfs_object": true
+      },
+      "removals": []
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "result": "stopped: FinalConflict: depth_loop_ufl_mse-s20260726: another final is published at durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f ({'relay': 'AlphaAvatar/aadistill-artifacts', 'prefix': 'durable/stage1_depth",
+      "a1_files": [
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/config.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/generation_config.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/model.safetensors",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/record.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/run_completion.json"
+      ],
+      "after": [
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/config.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/generation_config.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/model.safetensors",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/record.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/run_completion.json"
+      ],
+      "a1_final_kept": {
+       "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f",
+       "files": {
+        "config.json": true,
+        "generation_config.json": true,
+        "model.safetensors": true,
+        "run_completion.json": true
+       },
+       "pointer": true,
+       "pointer_names_it": true,
+       "model_lfs_object": true
+      },
+      "removals": []
+     }
+    }
+   },
+   {
+    "scenario": "complete_final_verify_unavailable",
+    "review_case": "\u5b8c\u6574\u4e0a\u4f20\u540e\u9a8c\u8bc1\u670d\u52a1\u6682\u65f6\u4e0d\u53ef\u7528",
+    "seconds": 0.02,
+    "accepted": true,
+    "problems": {
+     "depth_loop_rfl_mse": [],
+     "depth_loop_ufl_mse": []
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "uploaded_state": "uncertain",
+      "takeover": {
+       "result": "stopped: DriverError: depth_loop_rfl_mse-s20260726: the final this evidence saw in flight is not settled on the relay ({'utc': '2026-12-15T09:10:35Z', 'recover': True, 'state': 'complete', 'held_bytes': 3213, 'verify': {'verified': False, 'verify_seconds': 0.0, 'error': 'ConnectionError: injected ConnectionError at durab",
+       "branch": [],
+       "marks": [
+        "RELAY_STATE_UNKNOWN:depth_loop_rfl_mse-s20260726:final"
+       ],
+       "state_at_start": null,
+       "final_at_takeover": {
+        "state": "complete",
+        "outcome": "kept",
+        "why": "complete on the relay; its verifying download did not finish (ConnectionError: injected ConnectionError at durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/config.json): nothing is known about the bytes, so nothing is deleted -- kept, counted, verified again later"
+       }
+      },
+      "final_after": {
+       "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f",
+       "files": {
+        "config.json": true,
+        "generation_config.json": true,
+        "model.safetensors": true,
+        "run_completion.json": true
+       },
+       "pointer": false,
+       "pointer_names_it": false,
+       "model_lfs_object": true
+      },
+      "removed_final": false,
+      "ledger_counts_final": true
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "uploaded_state": "uncertain",
+      "takeover": {
+       "result": "stopped: DriverError: depth_loop_ufl_mse-s20260726: the final this evidence saw in flight is not settled on the relay ({'utc': '2026-12-15T09:10:35Z', 'recover': True, 'state': 'complete', 'held_bytes': 3213, 'verify': {'verified': False, 'verify_seconds': 0.0, 'error': 'ConnectionError: injected ConnectionError at durab",
+       "branch": [],
+       "marks": [
+        "RELAY_STATE_UNKNOWN:depth_loop_ufl_mse-s20260726:final"
+       ],
+       "state_at_start": null,
+       "final_at_takeover": {
+        "state": "complete",
+        "outcome": "kept",
+        "why": "complete on the relay; its verifying download did not finish (ConnectionError: injected ConnectionError at durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/config.json): nothing is known about the bytes, so nothing is deleted -- kept, counted, verified again later"
+       }
+      },
+      "final_after": {
+       "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f",
+       "files": {
+        "config.json": true,
+        "generation_config.json": true,
+        "model.safetensors": true,
+        "run_completion.json": true
+       },
+       "pointer": false,
+       "pointer_names_it": false,
+       "model_lfs_object": true
+      },
+      "removed_final": false,
+      "ledger_counts_final": true
+     }
+    }
+   },
+   {
+    "scenario": "partial_then_quota_refused",
+    "review_case": "\u90e8\u5206\u4e0a\u4f20\u540e\u76f8\u540c\u5bf9\u8c61\u91cd\u8bd5\u88ab\u914d\u989d\u62d2\u7edd",
+    "seconds": 0.01,
+    "accepted": true,
+    "problems": {
+     "depth_loop_rfl_mse": [],
+     "depth_loop_ufl_mse": []
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "pattern": [
+       "partial",
+       "refused"
+      ],
+      "planned_bytes": 2074,
+      "meter": [
+       {
+        "step": "partial",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 800,
+        "try_state": "uncertain",
+        "object_state": "uncertain",
+        "ledger_never_under_relay": true,
+        "fired": true
+       },
+       {
+        "step": "refused",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 800,
+        "try_state": "refused",
+        "object_state": "uncertain",
+        "ledger_never_under_relay": true,
+        "fired": true
+       },
+       {
+        "step": "a newer save point's round (the earlier object settled)",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 2074,
+        "try_state": "removed",
+        "object_state": "removed",
+        "ledger_never_under_relay": true
+       }
+      ],
+      "asked_bytes": [
+       2074,
+       0
+      ],
+      "settled": {
+       "state": "removed",
+       "removed": true,
+       "verified": false
+      },
+      "object_left": {
+       "paths": [],
+       "lfs_bytes": 0
+      }
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "pattern": [
+       "partial",
+       "refused"
+      ],
+      "planned_bytes": 2074,
+      "meter": [
+       {
+        "step": "partial",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 800,
+        "try_state": "uncertain",
+        "object_state": "uncertain",
+        "ledger_never_under_relay": true,
+        "fired": true
+       },
+       {
+        "step": "refused",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 800,
+        "try_state": "refused",
+        "object_state": "uncertain",
+        "ledger_never_under_relay": true,
+        "fired": true
+       },
+       {
+        "step": "a newer save point's round (the earlier object settled)",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 2074,
+        "try_state": "removed",
+        "object_state": "removed",
+        "ledger_never_under_relay": true
+       }
+      ],
+      "asked_bytes": [
+       2074,
+       0
+      ],
+      "settled": {
+       "state": "removed",
+       "removed": true,
+       "verified": false
+      },
+      "object_left": {
+       "paths": [],
+       "lfs_bytes": 0
+      }
+     }
+    }
+   },
+   {
+    "scenario": "uncertain_refused_alternating",
+    "review_case": "\u591a\u6b21 uncertain \u548c refused \u4ea4\u66ff",
+    "seconds": 0.03,
+    "accepted": true,
+    "problems": {
+     "depth_loop_rfl_mse": [],
+     "depth_loop_ufl_mse": []
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "pattern": [
+       "partial",
+       "refused",
+       "more",
+       "refused",
+       "ok"
+      ],
+      "planned_bytes": 2074,
+      "meter": [
+       {
+        "step": "partial",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 800,
+        "try_state": "uncertain",
+        "object_state": "uncertain",
+        "ledger_never_under_relay": true,
+        "fired": true
+       },
+       {
+        "step": "refused",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 800,
+        "try_state": "refused",
+        "object_state": "uncertain",
+        "ledger_never_under_relay": true,
+        "fired": true
+       },
+       {
+        "step": "more",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 874,
+        "try_state": "uncertain",
+        "object_state": "uncertain",
+        "ledger_never_under_relay": true,
+        "fired": true
+       },
+       {
+        "step": "refused",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 874,
+        "try_state": "refused",
+        "object_state": "uncertain",
+        "ledger_never_under_relay": true,
+        "fired": true
+       },
+       {
+        "step": "ok",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 2074,
+        "try_state": "verified",
+        "object_state": "held",
+        "ledger_never_under_relay": true,
+        "fired": true
+       },
+       {
+        "step": "a newer save point's round (the earlier object settled)",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 2074,
+        "try_state": "verified",
+        "object_state": "removed",
+        "ledger_never_under_relay": true
+       }
+      ],
+      "asked_bytes": [
+       2074,
+       0,
+       0,
+       0,
+       0
+      ],
+      "settled": {
+       "state": "verified",
+       "removed": true,
+       "verified": true
+      },
+      "object_left": {
+       "paths": [],
+       "lfs_bytes": 0
+      }
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "pattern": [
+       "partial",
+       "refused",
+       "more",
+       "refused",
+       "ok"
+      ],
+      "planned_bytes": 2074,
+      "meter": [
+       {
+        "step": "partial",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 800,
+        "try_state": "uncertain",
+        "object_state": "uncertain",
+        "ledger_never_under_relay": true,
+        "fired": true
+       },
+       {
+        "step": "refused",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 800,
+        "try_state": "refused",
+        "object_state": "uncertain",
+        "ledger_never_under_relay": true,
+        "fired": true
+       },
+       {
+        "step": "more",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 874,
+        "try_state": "uncertain",
+        "object_state": "uncertain",
+        "ledger_never_under_relay": true,
+        "fired": true
+       },
+       {
+        "step": "refused",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 874,
+        "try_state": "refused",
+        "object_state": "uncertain",
+        "ledger_never_under_relay": true,
+        "fired": true
+       },
+       {
+        "step": "ok",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 2074,
+        "try_state": "verified",
+        "object_state": "held",
+        "ledger_never_under_relay": true,
+        "fired": true
+       },
+       {
+        "step": "a newer save point's round (the earlier object settled)",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 2074,
+        "try_state": "verified",
+        "object_state": "removed",
+        "ledger_never_under_relay": true
+       }
+      ],
+      "asked_bytes": [
+       2074,
+       0,
+       0,
+       0,
+       0
+      ],
+      "settled": {
+       "state": "verified",
+       "removed": true,
+       "verified": true
+      },
+      "object_left": {
+       "paths": [],
+       "lfs_bytes": 0
+      }
+     }
+    }
+   },
+   {
+    "scenario": "confirmed_absent_releases",
+    "review_case": "\u8fdc\u7aef\u786e\u8ba4\u5bf9\u8c61\u4e0d\u5b58\u5728",
+    "seconds": 0.01,
+    "accepted": true,
+    "problems": {
+     "depth_loop_rfl_mse": [],
+     "depth_loop_ufl_mse": []
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "meter": [
+       {
+        "step": "timed out before any byte",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 0,
+        "try_state": "uncertain",
+        "object_state": "uncertain",
+        "ledger_never_under_relay": true
+       },
+       {
+        "step": "settled by the next round",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 2074,
+        "try_state": "removed",
+        "object_state": "removed",
+        "ledger_never_under_relay": true
+       }
+      ],
+      "reconciled": [
+       "absent"
+      ],
+      "settled": {
+       "state": "removed",
+       "removed": true,
+       "verified": false
+      },
+      "object_left": {
+       "paths": [],
+       "lfs_bytes": 0
+      }
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "meter": [
+       {
+        "step": "timed out before any byte",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 0,
+        "try_state": "uncertain",
+        "object_state": "uncertain",
+        "ledger_never_under_relay": true
+       },
+       {
+        "step": "settled by the next round",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 2074,
+        "try_state": "removed",
+        "object_state": "removed",
+        "ledger_never_under_relay": true
+       }
+      ],
+      "reconciled": [
+       "absent"
+      ],
+      "settled": {
+       "state": "removed",
+       "removed": true,
+       "verified": false
+      },
+      "object_left": {
+       "paths": [],
+       "lfs_bytes": 0
+      }
+     }
+    }
+   },
+   {
+    "scenario": "takeover_baseline_uncertain_final",
+    "review_case": "\u65b0\u4f1a\u8bdd\u8d26\u672c baseline \u4e0b\u7684 uncertain final",
+    "seconds": 0.02,
+    "accepted": true,
+    "problems": {
+     "depth_loop_rfl_mse": [],
+     "depth_loop_ufl_mse": []
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "first_try": "uncertain",
+      "meter": [
+       {
+        "step": "session start (baseline registered)",
+        "ledger_added_bytes": 3213,
+        "relay_added_bytes": 0,
+        "try_state": "uncertain",
+        "object_state": "uncertain",
+        "ledger_never_under_relay": true
+       },
+       {
+        "step": "the final sent again and published",
+        "ledger_added_bytes": 1139,
+        "relay_added_bytes": -1894,
+        "try_state": "verified",
+        "object_state": "held",
+        "ledger_never_under_relay": true
+       }
+      ],
+      "baseline": {
+       "/tmp/tmpp3wrq4fv/depth_loop_rfl_mse/out": {
+        "bytes": 2074,
+        "items": [
+         {
+          "unit": "depth_loop_rfl_mse-s20260726",
+          "what": "save point step_008832",
+          "state": "held",
+          "bytes": 2074,
+          "key": "/tmp/tmpp3wrq4fv/depth_loop_rfl_mse/out/depth_loop_rfl_mse-s20260726|savepoint|step_008832|7cbf17674aa29c36ed876633"
+         }
+        ],
+        "utc": "2026-12-15T09:10:35Z",
+        "uncertain_bytes_counted_from_the_start": 3213,
+        "rule": "each object at the least it can hold (uncertain: 0)"
+       }
+      }
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "first_try": "uncertain",
+      "meter": [
+       {
+        "step": "session start (baseline registered)",
+        "ledger_added_bytes": 3213,
+        "relay_added_bytes": 0,
+        "try_state": "uncertain",
+        "object_state": "uncertain",
+        "ledger_never_under_relay": true
+       },
+       {
+        "step": "the final sent again and published",
+        "ledger_added_bytes": 1139,
+        "relay_added_bytes": -1894,
+        "try_state": "verified",
+        "object_state": "held",
+        "ledger_never_under_relay": true
+       }
+      ],
+      "baseline": {
+       "/tmp/tmpp3wrq4fv/depth_loop_ufl_mse/out": {
+        "bytes": 2074,
+        "items": [
+         {
+          "unit": "depth_loop_ufl_mse-s20260726",
+          "what": "save point step_008832",
+          "state": "held",
+          "bytes": 2074,
+          "key": "/tmp/tmpp3wrq4fv/depth_loop_ufl_mse/out/depth_loop_ufl_mse-s20260726|savepoint|step_008832|7cbf17674aa29c36ed876633"
+         }
+        ],
+        "utc": "2026-12-15T09:10:35Z",
+        "uncertain_bytes_counted_from_the_start": 3213,
+        "rule": "each object at the least it can hold (uncertain: 0)"
+       }
+      }
+     }
+    }
+   },
+   {
+    "scenario": "stale_evidence_restore_then_verify_timeout",
+    "review_case": "\u65b0 pod \u4ece\u65e7\u8bc1\u636e\u63a5\u7eed\uff08\u6062\u590d\u4fdd\u5b58\u70b9\uff0c\u9a8c\u8bc1\u4e0b\u8f7d\u8d85\u65f6\u4e00\u6b21\uff09",
+    "seconds": 0.02,
+    "accepted": true,
+    "problems": {
+     "depth_loop_rfl_mse": [],
+     "depth_loop_ufl_mse": []
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "path": "restore",
+      "pulled": {
+       "step_007728": "verified",
+       "step_008832": "uploading"
+      },
+      "restored": "step_008832",
+      "after_restore": {
+       "verified": true,
+       "handoff": true,
+       "found": "relay listing (the evidence saw it in flight)",
+       "probes": 0
+      },
+      "relay_save_points": [
+       "step_008832"
+      ],
+      "published_8832_kept": true,
+      "removals": []
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "path": "restore",
+      "pulled": {
+       "step_007728": "verified",
+       "step_008832": "uploading"
+      },
+      "restored": "step_008832",
+      "after_restore": {
+       "verified": true,
+       "handoff": true,
+       "found": "relay listing (the evidence saw it in flight)",
+       "probes": 0
+      },
+      "relay_save_points": [
+       "step_008832"
+      ],
+      "published_8832_kept": true,
+      "removals": []
+     }
+    }
+   },
+   {
+    "scenario": "stale_evidence_final_room",
+    "review_case": "\u65b0 pod \u4ece\u65e7\u8bc1\u636e\u63a5\u7eed\uff08final \u7533\u8bf7\u7a7a\u95f4\uff09",
+    "seconds": 0.02,
+    "accepted": true,
+    "problems": {
+     "depth_loop_rfl_mse": [],
+     "depth_loop_ufl_mse": []
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "path": "final_room",
+      "pulled": {
+       "step_007728": "verified",
+       "step_008832": "uploading"
+      },
+      "final_room": {
+       "kept": "step_008832",
+       "freed": [
+        "step_007728"
+       ],
+       "pending": []
+      },
+      "relay_save_points": [
+       "step_008832"
+      ],
+      "published_8832_kept": true,
+      "removals": []
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "path": "final_room",
+      "pulled": {
+       "step_007728": "verified",
+       "step_008832": "uploading"
+      },
+      "final_room": {
+       "kept": "step_008832",
+       "freed": [
+        "step_007728"
+       ],
+       "pending": []
+      },
+      "relay_save_points": [
+       "step_008832"
+      ],
+      "published_8832_kept": true,
+      "removals": []
+     }
+    }
+   },
+   {
+    "scenario": "latest_start_passed_lock_free",
+    "review_case": "\u6700\u665a\u4e0a\u4f20\u65f6\u95f4\u5df2\u8fc7\u4e14\u9501\u7a7a\u95f2",
+    "seconds": 0.0,
+    "accepted": true,
+    "problems": {
+     "depth_loop_rfl_mse": [],
+     "depth_loop_ufl_mse": []
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "seconds_left": 60.0,
+      "room_wait_s": 3600.0,
+      "result": "stopped: DriverError: depth_loop_rfl_mse-s20260726: the final's upload would start 2340 s after the latest start that still fits before the session's hard deadline ({'final_room_wait_s': 3600.0, 'after_the_wait_seconds': 2",
+      "latest_start_in_s": -2340.0,
+      "uploads": [],
+      "final_put": false
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "seconds_left": 60.0,
+      "room_wait_s": 3600.0,
+      "result": "stopped: DriverError: depth_loop_ufl_mse-s20260726: the final's upload would start 2340 s after the latest start that still fits before the session's hard deadline ({'final_room_wait_s': 3600.0, 'after_the_wait_seconds': 2",
+      "latest_start_in_s": -2340.0,
+      "uploads": [],
+      "final_put": false
+     }
+    }
+   },
+   {
+    "scenario": "zero_wait_time_enough",
+    "review_case": "\u7b49\u5f85\u65f6\u95f4\u4e3a\u96f6\u4f46\u5269\u4f59\u5de5\u4f5c\u65f6\u95f4\u5145\u8db3",
+    "seconds": 0.01,
+    "accepted": true,
+    "problems": {
+     "depth_loop_rfl_mse": [],
+     "depth_loop_ufl_mse": []
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "seconds_left": 36000.0,
+      "room_wait_s": 0.0,
+      "result": "secured",
+      "latest_start_in_s": 33600.0,
+      "uploads": [
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/config.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/generation_config.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/model.safetensors",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/run_completion.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/record.json"
+      ],
+      "final_put": true
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "seconds_left": 36000.0,
+      "room_wait_s": 0.0,
+      "result": "secured",
+      "latest_start_in_s": 33600.0,
+      "uploads": [
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/config.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/generation_config.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/model.safetensors",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/run_completion.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/record.json"
+      ],
+      "final_put": true
+     }
+    }
+   }
+  ],
+  "summary": {
+   "scenarios": 14,
+   "accepted": 14
+  }
+ },
+ "review_base": {
+  "code_root": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/wt_08e8f625",
+  "code_head": "08e8f62599781c377f08773403bf4d4a04fe5e52",
+  "clean": true,
+  "dirty": [],
+  "scenarios": [
+   {
+    "scenario": "published_final_stale_evidence",
+    "review_case": "\u5df2\u4ea4\u63a5 final\uff0c\u5f00\u53d1\u673a\u6301\u6709\u65e7 uploading \u8bc1\u636e",
+    "seconds": 1.53,
+    "accepted": true,
+    "problems": {
+     "depth_loop_rfl_mse": [],
+     "depth_loop_ufl_mse": []
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "first_session": {
+       "final_problems": [],
+       "final_published": true,
+       "save_points_left": [],
+       "pulled_final_state": "uploading"
+      },
+      "takeover": {
+       "result": "done",
+       "branch": [
+        "evaluation:H-T",
+        "evaluation:H-N"
+       ],
+       "marks": [],
+       "state_at_start": "final_durable",
+       "final_at_takeover": {
+        "state": "complete",
+        "outcome": "verified"
+       }
+      },
+      "final_after": {
+       "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f",
+       "files": {
+        "config.json": true,
+        "generation_config.json": true,
+        "model.safetensors": true,
+        "run_completion.json": true
+       },
+       "pointer": true,
+       "pointer_names_it": true,
+       "model_lfs_object": true
+      },
+      "relay_ops_at_takeover": [
+       {
+        "op": "probe",
+        "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f",
+        "files": [],
+        "whole_prefix": null,
+        "verified": true,
+        "state": "complete",
+        "outcome": null,
+        "verified_absent": null,
+        "refused": null,
+        "error": null,
+        "uploaded": null,
+        "foreign": null
+       },
+       {
+        "op": "verify",
+        "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f",
+        "files": [],
+        "whole_prefix": null,
+        "verified": true,
+        "state": null,
+        "outcome": null,
+        "verified_absent": null,
+        "refused": null,
+        "error": null,
+        "uploaded": null,
+        "foreign": null
+       },
+       {
+        "op": "remove",
+        "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832",
+        "files": [],
+        "whole_prefix": null,
+        "verified": true,
+        "state": null,
+        "outcome": null,
+        "verified_absent": true,
+        "refused": null,
+        "error": null,
+        "uploaded": null,
+        "foreign": null
+       }
+      ],
+      "removed_final": false,
+      "faults_fired": []
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "first_session": {
+       "final_problems": [],
+       "final_published": true,
+       "save_points_left": [],
+       "pulled_final_state": "uploading"
+      },
+      "takeover": {
+       "result": "done",
+       "branch": [
+        "evaluation:H-T",
+        "evaluation:H-N"
+       ],
+       "marks": [],
+       "state_at_start": "final_durable",
+       "final_at_takeover": {
+        "state": "complete",
+        "outcome": "verified"
+       }
+      },
+      "final_after": {
+       "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f",
+       "files": {
+        "config.json": true,
+        "generation_config.json": true,
+        "model.safetensors": true,
+        "run_completion.json": true
+       },
+       "pointer": true,
+       "pointer_names_it": true,
+       "model_lfs_object": true
+      },
+      "relay_ops_at_takeover": [
+       {
+        "op": "probe",
+        "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f",
+        "files": [],
+        "whole_prefix": null,
+        "verified": true,
+        "state": "complete",
+        "outcome": null,
+        "verified_absent": null,
+        "refused": null,
+        "error": null,
+        "uploaded": null,
+        "foreign": null
+       },
+       {
+        "op": "verify",
+        "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f",
+        "files": [],
+        "whole_prefix": null,
+        "verified": true,
+        "state": null,
+        "outcome": null,
+        "verified_absent": null,
+        "refused": null,
+        "error": null,
+        "uploaded": null,
+        "foreign": null
+       },
+       {
+        "op": "remove",
+        "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832",
+        "files": [],
+        "whole_prefix": null,
+        "verified": true,
+        "state": null,
+        "outcome": null,
+        "verified_absent": true,
+        "refused": null,
+        "error": null,
+        "uploaded": null,
+        "foreign": null
+       }
+      ],
+      "removed_final": false,
+      "faults_fired": []
+     }
+    }
+   },
+   {
+    "scenario": "published_final_stale_evidence_verify_timeout",
+    "review_case": "\u4e0a\u8ff0\u60c5\u51b5\u53e0\u52a0\u4e00\u6b21\u9a8c\u8bc1\u4e0b\u8f7d\u8d85\u65f6",
+    "seconds": 1.3,
+    "accepted": false,
+    "problems": {
+     "depth_loop_rfl_mse": [
+      "the published final is gone from the relay",
+      "a removal of the final was sent",
+      "the takeover took ['training'], not the evaluation of the published final"
+     ],
+     "depth_loop_ufl_mse": [
+      "the published final is gone from the relay",
+      "a removal of the final was sent",
+      "the takeover took ['training'], not the evaluation of the published final"
+     ]
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "first_session": {
+       "final_problems": [],
+       "final_published": true,
+       "save_points_left": [],
+       "pulled_final_state": "uploading"
+      },
+      "takeover": {
+       "result": "training",
+       "branch": [
+        "training"
+       ],
+       "marks": [],
+       "state_at_start": "train",
+       "final_at_takeover": {
+        "state": "complete",
+        "outcome": "removed"
+       }
+      },
+      "final_after": {
+       "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f",
+       "files": {
+        "config.json": false,
+        "generation_config.json": false,
+        "model.safetensors": false,
+        "run_completion.json": false
+       },
+       "pointer": false,
+       "pointer_names_it": false,
+       "model_lfs_object": false
+      },
+      "relay_ops_at_takeover": [
+       {
+        "op": "probe",
+        "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f",
+        "files": [],
+        "whole_prefix": null,
+        "verified": true,
+        "state": "complete",
+        "outcome": null,
+        "verified_absent": null,
+        "refused": null,
+        "error": null,
+        "uploaded": null,
+        "foreign": null
+       },
+       {
+        "op": "verify",
+        "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f",
+        "files": [],
+        "whole_prefix": null,
+        "verified": false,
+        "state": null,
+        "outcome": null,
+        "verified_absent": null,
+        "refused": null,
+        "error": "TimeoutError: injected TimeoutError at durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/model.safetensors",
+        "uploaded": null,
+        "foreign": null
+       },
+       {
+        "op": "remove",
+        "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f",
+        "files": [],
+        "whole_prefix": true,
+        "verified": true,
+        "state": null,
+        "outcome": null,
+        "verified_absent": true,
+        "refused": null,
+        "error": null,
+        "uploaded": null,
+        "foreign": null
+       }
+      ],
+      "removed_final": true,
+      "faults_fired": [
+       {
+        "fault": 0,
+        "call": "download",
+        "path": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/model.safetensors",
+        "n": 1
+       }
+      ]
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "first_session": {
+       "final_problems": [],
+       "final_published": true,
+       "save_points_left": [],
+       "pulled_final_state": "uploading"
+      },
+      "takeover": {
+       "result": "training",
+       "branch": [
+        "training"
+       ],
+       "marks": [],
+       "state_at_start": "train",
+       "final_at_takeover": {
+        "state": "complete",
+        "outcome": "removed"
+       }
+      },
+      "final_after": {
+       "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f",
+       "files": {
+        "config.json": false,
+        "generation_config.json": false,
+        "model.safetensors": false,
+        "run_completion.json": false
+       },
+       "pointer": false,
+       "pointer_names_it": false,
+       "model_lfs_object": false
+      },
+      "relay_ops_at_takeover": [
+       {
+        "op": "probe",
+        "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f",
+        "files": [],
+        "whole_prefix": null,
+        "verified": true,
+        "state": "complete",
+        "outcome": null,
+        "verified_absent": null,
+        "refused": null,
+        "error": null,
+        "uploaded": null,
+        "foreign": null
+       },
+       {
+        "op": "verify",
+        "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f",
+        "files": [],
+        "whole_prefix": null,
+        "verified": false,
+        "state": null,
+        "outcome": null,
+        "verified_absent": null,
+        "refused": null,
+        "error": "TimeoutError: injected TimeoutError at durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/model.safetensors",
+        "uploaded": null,
+        "foreign": null
+       },
+       {
+        "op": "remove",
+        "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f",
+        "files": [],
+        "whole_prefix": true,
+        "verified": true,
+        "state": null,
+        "outcome": null,
+        "verified_absent": true,
+        "refused": null,
+        "error": null,
+        "uploaded": null,
+        "foreign": null
+       }
+      ],
+      "removed_final": true,
+      "faults_fired": [
+       {
+        "fault": 0,
+        "call": "download",
+        "path": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/model.safetensors",
+        "n": 1
+       }
+      ]
+     }
+    }
+   },
+   {
+    "scenario": "published_save_point_foreign_bytes",
+    "review_case": "\u5df2\u4ea4\u63a5\u4fdd\u5b58\u70b9\u9047\u5230\u540c prefix \u4e0d\u540c\u6743\u91cd\uff08\u540c\u4e00\u6062\u590d\u8eab\u4efd\uff09",
+    "seconds": 0.02,
+    "accepted": false,
+    "problems": {
+     "depth_loop_rfl_mse": [
+      "A1's published files were deleted: ['durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/model/model.safetensors', 'durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/record.json', 'durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/resume_identity.json', 'durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/trainer_state.pt']",
+      "a removal at the published prefix was sent"
+     ],
+     "depth_loop_ufl_mse": [
+      "A1's published files were deleted: ['durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/model/model.safetensors', 'durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/record.json', 'durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/resume_identity.json', 'durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/trainer_state.pt']",
+      "a removal at the published prefix was sent"
+     ]
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "a1_published_files": [
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/model/model.safetensors",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/record.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/resume_identity.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/trainer_state.pt"
+      ],
+      "after": [],
+      "a1_files_kept": false,
+      "a2_record": {
+       "state": "refused",
+       "verified": false,
+       "attempt": "A2",
+       "published_by": null,
+       "found": null,
+       "conflict": false,
+       "handoff": null
+      },
+      "mirror_result": {
+       "state": "refused",
+       "verified": false,
+       "refused": "other bytes at ['model/model.safetensors', 'trainer_state.pt'] under this prefix: cleaned first, never written over",
+       "why": null
+      },
+      "removals": [
+       {
+        "op": "remove",
+        "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832",
+        "files": [],
+        "whole_prefix": true,
+        "verified": true,
+        "state": null,
+        "outcome": null,
+        "verified_absent": true,
+        "refused": null,
+        "error": null,
+        "uploaded": null,
+        "foreign": null
+       }
+      ],
+      "alerts": []
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "a1_published_files": [
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/model/model.safetensors",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/record.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/resume_identity.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/trainer_state.pt"
+      ],
+      "after": [],
+      "a1_files_kept": false,
+      "a2_record": {
+       "state": "refused",
+       "verified": false,
+       "attempt": "A2",
+       "published_by": null,
+       "found": null,
+       "conflict": false,
+       "handoff": null
+      },
+      "mirror_result": {
+       "state": "refused",
+       "verified": false,
+       "refused": "other bytes at ['model/model.safetensors', 'trainer_state.pt'] under this prefix: cleaned first, never written over",
+       "why": null
+      },
+      "removals": [
+       {
+        "op": "remove",
+        "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832",
+        "files": [],
+        "whole_prefix": true,
+        "verified": true,
+        "state": null,
+        "outcome": null,
+        "verified_absent": true,
+        "refused": null,
+        "error": null,
+        "uploaded": null,
+        "foreign": null
+       }
+      ],
+      "alerts": []
+     }
+    }
+   },
+   {
+    "scenario": "published_save_point_foreign_bytes_other_identity",
+    "review_case": "\u5df2\u4ea4\u63a5\u4fdd\u5b58\u70b9\u9047\u5230\u540c prefix \u4e0d\u540c\u6743\u91cd\uff08\u6062\u590d\u8eab\u4efd\u4e0d\u540c\uff09",
+    "seconds": 0.02,
+    "accepted": false,
+    "problems": {
+     "depth_loop_rfl_mse": [
+      "A1's published files were deleted: ['durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/model/model.safetensors', 'durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/record.json', 'durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/resume_identity.json', 'durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/trainer_state.pt']",
+      "a removal at the published prefix was sent"
+     ],
+     "depth_loop_ufl_mse": [
+      "A1's published files were deleted: ['durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/model/model.safetensors', 'durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/record.json', 'durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/resume_identity.json', 'durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/trainer_state.pt']",
+      "a removal at the published prefix was sent"
+     ]
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "a1_published_files": [
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/model/model.safetensors",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/record.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/resume_identity.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832/trainer_state.pt"
+      ],
+      "after": [],
+      "a1_files_kept": false,
+      "a2_record": {
+       "state": "refused",
+       "verified": false,
+       "attempt": "A2",
+       "published_by": null,
+       "found": null,
+       "conflict": false,
+       "handoff": null
+      },
+      "mirror_result": {
+       "state": "refused",
+       "verified": false,
+       "refused": "other bytes at ['model/model.safetensors', 'resume_identity.json', 'trainer_state.pt'] under this prefix: cleaned first, never written over",
+       "why": null
+      },
+      "removals": [
+       {
+        "op": "remove",
+        "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832",
+        "files": [],
+        "whole_prefix": true,
+        "verified": true,
+        "state": null,
+        "outcome": null,
+        "verified_absent": true,
+        "refused": null,
+        "error": null,
+        "uploaded": null,
+        "foreign": null
+       }
+      ],
+      "alerts": []
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "a1_published_files": [
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/model/model.safetensors",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/record.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/resume_identity.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832/trainer_state.pt"
+      ],
+      "after": [],
+      "a1_files_kept": false,
+      "a2_record": {
+       "state": "refused",
+       "verified": false,
+       "attempt": "A2",
+       "published_by": null,
+       "found": null,
+       "conflict": false,
+       "handoff": null
+      },
+      "mirror_result": {
+       "state": "refused",
+       "verified": false,
+       "refused": "other bytes at ['model/model.safetensors', 'resume_identity.json', 'trainer_state.pt'] under this prefix: cleaned first, never written over",
+       "why": null
+      },
+      "removals": [
+       {
+        "op": "remove",
+        "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832",
+        "files": [],
+        "whole_prefix": true,
+        "verified": true,
+        "state": null,
+        "outcome": null,
+        "verified_absent": true,
+        "refused": null,
+        "error": null,
+        "uploaded": null,
+        "foreign": null
+       }
+      ],
+      "alerts": []
+     }
+    }
+   },
+   {
+    "scenario": "published_final_identity_conflict",
+    "review_case": "\u5df2\u4ea4\u63a5 final \u9047\u5230\u8eab\u4efd\u51b2\u7a81",
+    "seconds": 0.02,
+    "accepted": false,
+    "problems": {
+     "depth_loop_rfl_mse": [
+      "the published final was deleted or its record replaced",
+      "a removal at the published final's prefix was sent",
+      "another final was secured over the published one"
+     ],
+     "depth_loop_ufl_mse": [
+      "the published final was deleted or its record replaced",
+      "a removal at the published final's prefix was sent",
+      "another final was secured over the published one"
+     ]
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "result": "secured",
+      "a1_files": [
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/config.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/generation_config.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/model.safetensors",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/record.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/run_completion.json"
+      ],
+      "after": [
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/config.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/generation_config.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/model.safetensors",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/record.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/run_completion.json"
+      ],
+      "a1_final_kept": {
+       "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f",
+       "files": {
+        "config.json": true,
+        "generation_config.json": false,
+        "model.safetensors": true,
+        "run_completion.json": true
+       },
+       "pointer": true,
+       "pointer_names_it": false,
+       "model_lfs_object": true
+      },
+      "removals": [
+       {
+        "op": "remove",
+        "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f",
+        "files": [],
+        "whole_prefix": true,
+        "verified": true,
+        "state": null,
+        "outcome": null,
+        "verified_absent": true,
+        "refused": null,
+        "error": null,
+        "uploaded": null,
+        "foreign": null
+       }
+      ]
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "result": "secured",
+      "a1_files": [
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/config.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/generation_config.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/model.safetensors",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/record.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/run_completion.json"
+      ],
+      "after": [
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/config.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/generation_config.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/model.safetensors",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/record.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/run_completion.json"
+      ],
+      "a1_final_kept": {
+       "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f",
+       "files": {
+        "config.json": true,
+        "generation_config.json": false,
+        "model.safetensors": true,
+        "run_completion.json": true
+       },
+       "pointer": true,
+       "pointer_names_it": false,
+       "model_lfs_object": true
+      },
+      "removals": [
+       {
+        "op": "remove",
+        "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f",
+        "files": [],
+        "whole_prefix": true,
+        "verified": true,
+        "state": null,
+        "outcome": null,
+        "verified_absent": true,
+        "refused": null,
+        "error": null,
+        "uploaded": null,
+        "foreign": null
+       }
+      ]
+     }
+    }
+   },
+   {
+    "scenario": "complete_final_verify_unavailable",
+    "review_case": "\u5b8c\u6574\u4e0a\u4f20\u540e\u9a8c\u8bc1\u670d\u52a1\u6682\u65f6\u4e0d\u53ef\u7528",
+    "seconds": 1.29,
+    "accepted": false,
+    "problems": {
+     "depth_loop_rfl_mse": [
+      "the complete final was deleted on a download error",
+      "the unit went to training over a final it could not verify",
+      "the final's bytes are no longer counted"
+     ],
+     "depth_loop_ufl_mse": [
+      "the complete final was deleted on a download error",
+      "the unit went to training over a final it could not verify",
+      "the final's bytes are no longer counted"
+     ]
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "uploaded_state": "uncertain",
+      "takeover": {
+       "result": "training",
+       "branch": [
+        "training"
+       ],
+       "marks": [],
+       "state_at_start": "train",
+       "final_at_takeover": {
+        "state": "complete",
+        "outcome": "removed"
+       }
+      },
+      "final_after": {
+       "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f",
+       "files": {
+        "config.json": false,
+        "generation_config.json": false,
+        "model.safetensors": false,
+        "run_completion.json": false
+       },
+       "pointer": false,
+       "pointer_names_it": false,
+       "model_lfs_object": false
+      },
+      "removed_final": true,
+      "ledger_counts_final": false
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "uploaded_state": "uncertain",
+      "takeover": {
+       "result": "training",
+       "branch": [
+        "training"
+       ],
+       "marks": [],
+       "state_at_start": "train",
+       "final_at_takeover": {
+        "state": "complete",
+        "outcome": "removed"
+       }
+      },
+      "final_after": {
+       "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f",
+       "files": {
+        "config.json": false,
+        "generation_config.json": false,
+        "model.safetensors": false,
+        "run_completion.json": false
+       },
+       "pointer": false,
+       "pointer_names_it": false,
+       "model_lfs_object": false
+      },
+      "removed_final": true,
+      "ledger_counts_final": false
+     }
+    }
+   },
+   {
+    "scenario": "partial_then_quota_refused",
+    "review_case": "\u90e8\u5206\u4e0a\u4f20\u540e\u76f8\u540c\u5bf9\u8c61\u91cd\u8bd5\u88ab\u914d\u989d\u62d2\u7edd",
+    "seconds": 0.01,
+    "accepted": false,
+    "problems": {
+     "depth_loop_rfl_mse": [
+      "after 'refused': the ledger counts 0 B added, the relay gained 800 B",
+      "after \"a newer save point's round (the earlier object settled)\": the ledger counts 2074 B added, the relay gained 2874 B",
+      "the earlier object is neither verified nor gone: {'paths': ['durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_001104/model/model.safetensors'], 'lfs_bytes': 800}"
+     ],
+     "depth_loop_ufl_mse": [
+      "after 'refused': the ledger counts 0 B added, the relay gained 800 B",
+      "after \"a newer save point's round (the earlier object settled)\": the ledger counts 2074 B added, the relay gained 2874 B",
+      "the earlier object is neither verified nor gone: {'paths': ['durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_001104/model/model.safetensors'], 'lfs_bytes': 800}"
+     ]
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "pattern": [
+       "partial",
+       "refused"
+      ],
+      "planned_bytes": 2074,
+      "meter": [
+       {
+        "step": "partial",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 800,
+        "try_state": "uncertain",
+        "object_state": null,
+        "ledger_never_under_relay": true,
+        "fired": true
+       },
+       {
+        "step": "refused",
+        "ledger_added_bytes": 0,
+        "relay_added_bytes": 800,
+        "try_state": "refused",
+        "object_state": null,
+        "ledger_never_under_relay": false,
+        "fired": true
+       },
+       {
+        "step": "a newer save point's round (the earlier object settled)",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 2874,
+        "try_state": "refused",
+        "object_state": null,
+        "ledger_never_under_relay": false
+       }
+      ],
+      "asked_bytes": [
+       2074,
+       0
+      ],
+      "settled": {
+       "state": "refused",
+       "removed": null,
+       "verified": false
+      },
+      "object_left": {
+       "paths": [
+        "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_001104/model/model.safetensors"
+       ],
+       "lfs_bytes": 800
+      }
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "pattern": [
+       "partial",
+       "refused"
+      ],
+      "planned_bytes": 2074,
+      "meter": [
+       {
+        "step": "partial",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 800,
+        "try_state": "uncertain",
+        "object_state": null,
+        "ledger_never_under_relay": true,
+        "fired": true
+       },
+       {
+        "step": "refused",
+        "ledger_added_bytes": 0,
+        "relay_added_bytes": 800,
+        "try_state": "refused",
+        "object_state": null,
+        "ledger_never_under_relay": false,
+        "fired": true
+       },
+       {
+        "step": "a newer save point's round (the earlier object settled)",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 2874,
+        "try_state": "refused",
+        "object_state": null,
+        "ledger_never_under_relay": false
+       }
+      ],
+      "asked_bytes": [
+       2074,
+       0
+      ],
+      "settled": {
+       "state": "refused",
+       "removed": null,
+       "verified": false
+      },
+      "object_left": {
+       "paths": [
+        "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_001104/model/model.safetensors"
+       ],
+       "lfs_bytes": 800
+      }
+     }
+    }
+   },
+   {
+    "scenario": "uncertain_refused_alternating",
+    "review_case": "\u591a\u6b21 uncertain \u548c refused \u4ea4\u66ff",
+    "seconds": 0.03,
+    "accepted": false,
+    "problems": {
+     "depth_loop_rfl_mse": [
+      "after 'refused': the ledger counts 0 B added, the relay gained 800 B",
+      "after 'refused': the ledger counts 0 B added, the relay gained 874 B"
+     ],
+     "depth_loop_ufl_mse": [
+      "after 'refused': the ledger counts 0 B added, the relay gained 800 B",
+      "after 'refused': the ledger counts 0 B added, the relay gained 874 B"
+     ]
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "pattern": [
+       "partial",
+       "refused",
+       "more",
+       "refused",
+       "ok"
+      ],
+      "planned_bytes": 2074,
+      "meter": [
+       {
+        "step": "partial",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 800,
+        "try_state": "uncertain",
+        "object_state": null,
+        "ledger_never_under_relay": true,
+        "fired": true
+       },
+       {
+        "step": "refused",
+        "ledger_added_bytes": 0,
+        "relay_added_bytes": 800,
+        "try_state": "refused",
+        "object_state": null,
+        "ledger_never_under_relay": false,
+        "fired": true
+       },
+       {
+        "step": "more",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 874,
+        "try_state": "uncertain",
+        "object_state": null,
+        "ledger_never_under_relay": true,
+        "fired": true
+       },
+       {
+        "step": "refused",
+        "ledger_added_bytes": 0,
+        "relay_added_bytes": 874,
+        "try_state": "refused",
+        "object_state": null,
+        "ledger_never_under_relay": false,
+        "fired": true
+       },
+       {
+        "step": "ok",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 2074,
+        "try_state": "verified",
+        "object_state": null,
+        "ledger_never_under_relay": true,
+        "fired": true
+       },
+       {
+        "step": "a newer save point's round (the earlier object settled)",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 2074,
+        "try_state": "verified",
+        "object_state": null,
+        "ledger_never_under_relay": true
+       }
+      ],
+      "asked_bytes": [
+       2074,
+       0,
+       2074,
+       0,
+       2074
+      ],
+      "settled": {
+       "state": "verified",
+       "removed": true,
+       "verified": true
+      },
+      "object_left": {
+       "paths": [],
+       "lfs_bytes": 0
+      }
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "pattern": [
+       "partial",
+       "refused",
+       "more",
+       "refused",
+       "ok"
+      ],
+      "planned_bytes": 2074,
+      "meter": [
+       {
+        "step": "partial",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 800,
+        "try_state": "uncertain",
+        "object_state": null,
+        "ledger_never_under_relay": true,
+        "fired": true
+       },
+       {
+        "step": "refused",
+        "ledger_added_bytes": 0,
+        "relay_added_bytes": 800,
+        "try_state": "refused",
+        "object_state": null,
+        "ledger_never_under_relay": false,
+        "fired": true
+       },
+       {
+        "step": "more",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 874,
+        "try_state": "uncertain",
+        "object_state": null,
+        "ledger_never_under_relay": true,
+        "fired": true
+       },
+       {
+        "step": "refused",
+        "ledger_added_bytes": 0,
+        "relay_added_bytes": 874,
+        "try_state": "refused",
+        "object_state": null,
+        "ledger_never_under_relay": false,
+        "fired": true
+       },
+       {
+        "step": "ok",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 2074,
+        "try_state": "verified",
+        "object_state": null,
+        "ledger_never_under_relay": true,
+        "fired": true
+       },
+       {
+        "step": "a newer save point's round (the earlier object settled)",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 2074,
+        "try_state": "verified",
+        "object_state": null,
+        "ledger_never_under_relay": true
+       }
+      ],
+      "asked_bytes": [
+       2074,
+       0,
+       2074,
+       0,
+       2074
+      ],
+      "settled": {
+       "state": "verified",
+       "removed": true,
+       "verified": true
+      },
+      "object_left": {
+       "paths": [],
+       "lfs_bytes": 0
+      }
+     }
+    }
+   },
+   {
+    "scenario": "confirmed_absent_releases",
+    "review_case": "\u8fdc\u7aef\u786e\u8ba4\u5bf9\u8c61\u4e0d\u5b58\u5728",
+    "seconds": 0.01,
+    "accepted": true,
+    "problems": {
+     "depth_loop_rfl_mse": [],
+     "depth_loop_ufl_mse": []
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "meter": [
+       {
+        "step": "timed out before any byte",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 0,
+        "try_state": "uncertain",
+        "object_state": null,
+        "ledger_never_under_relay": true
+       },
+       {
+        "step": "settled by the next round",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 2074,
+        "try_state": "removed",
+        "object_state": null,
+        "ledger_never_under_relay": true
+       }
+      ],
+      "reconciled": [
+       "absent"
+      ],
+      "settled": {
+       "state": "removed",
+       "removed": true,
+       "verified": false
+      },
+      "object_left": {
+       "paths": [],
+       "lfs_bytes": 0
+      }
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "meter": [
+       {
+        "step": "timed out before any byte",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 0,
+        "try_state": "uncertain",
+        "object_state": null,
+        "ledger_never_under_relay": true
+       },
+       {
+        "step": "settled by the next round",
+        "ledger_added_bytes": 2074,
+        "relay_added_bytes": 2074,
+        "try_state": "removed",
+        "object_state": null,
+        "ledger_never_under_relay": true
+       }
+      ],
+      "reconciled": [
+       "absent"
+      ],
+      "settled": {
+       "state": "removed",
+       "removed": true,
+       "verified": false
+      },
+      "object_left": {
+       "paths": [],
+       "lfs_bytes": 0
+      }
+     }
+    }
+   },
+   {
+    "scenario": "takeover_baseline_uncertain_final",
+    "review_case": "\u65b0\u4f1a\u8bdd\u8d26\u672c baseline \u4e0b\u7684 uncertain final",
+    "seconds": 0.02,
+    "accepted": false,
+    "problems": {
+     "depth_loop_rfl_mse": [
+      "after 'the final sent again and published': the ledger counts -2074 B added, the relay gained -1894 B"
+     ],
+     "depth_loop_ufl_mse": [
+      "after 'the final sent again and published': the ledger counts -2074 B added, the relay gained -1894 B"
+     ]
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "first_try": "uncertain",
+      "meter": [
+       {
+        "step": "session start (baseline registered)",
+        "ledger_added_bytes": 0,
+        "relay_added_bytes": 0,
+        "try_state": "uncertain",
+        "object_state": null,
+        "ledger_never_under_relay": true
+       },
+       {
+        "step": "the final sent again and published",
+        "ledger_added_bytes": -2074,
+        "relay_added_bytes": -1894,
+        "try_state": "verified",
+        "object_state": null,
+        "ledger_never_under_relay": false
+       }
+      ],
+      "baseline": {
+       "/tmp/tmp7z2r2nsc/depth_loop_rfl_mse/out": {
+        "bytes": 5287,
+        "items": [
+         {
+          "unit": "depth_loop_rfl_mse-s20260726",
+          "what": "final",
+          "state": "uncertain",
+          "bytes": 3213,
+          "key": "/tmp/tmp7z2r2nsc/depth_loop_rfl_mse/out/depth_loop_rfl_mse-s20260726|final|durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f|731dd9e3d9b73800306aac7d"
+         },
+         {
+          "unit": "depth_loop_rfl_mse-s20260726",
+          "what": "save point step_008832",
+          "state": "held",
+          "bytes": 2074,
+          "key": "/tmp/tmp7z2r2nsc/depth_loop_rfl_mse/out/depth_loop_rfl_mse-s20260726|savepoint|step_008832|7cbf17674aa29c36ed876633"
+         }
+        ],
+        "utc": "2026-12-15T09:10:40Z"
+       }
+      }
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "first_try": "uncertain",
+      "meter": [
+       {
+        "step": "session start (baseline registered)",
+        "ledger_added_bytes": 0,
+        "relay_added_bytes": 0,
+        "try_state": "uncertain",
+        "object_state": null,
+        "ledger_never_under_relay": true
+       },
+       {
+        "step": "the final sent again and published",
+        "ledger_added_bytes": -2074,
+        "relay_added_bytes": -1894,
+        "try_state": "verified",
+        "object_state": null,
+        "ledger_never_under_relay": false
+       }
+      ],
+      "baseline": {
+       "/tmp/tmp7z2r2nsc/depth_loop_ufl_mse/out": {
+        "bytes": 5287,
+        "items": [
+         {
+          "unit": "depth_loop_ufl_mse-s20260726",
+          "what": "final",
+          "state": "uncertain",
+          "bytes": 3213,
+          "key": "/tmp/tmp7z2r2nsc/depth_loop_ufl_mse/out/depth_loop_ufl_mse-s20260726|final|durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f|777c0595b1a5f7585d18f1dc"
+         },
+         {
+          "unit": "depth_loop_ufl_mse-s20260726",
+          "what": "save point step_008832",
+          "state": "held",
+          "bytes": 2074,
+          "key": "/tmp/tmp7z2r2nsc/depth_loop_ufl_mse/out/depth_loop_ufl_mse-s20260726|savepoint|step_008832|7cbf17674aa29c36ed876633"
+         }
+        ],
+        "utc": "2026-12-15T09:10:40Z"
+       }
+      }
+     }
+    }
+   },
+   {
+    "scenario": "stale_evidence_restore_then_verify_timeout",
+    "review_case": "\u65b0 pod \u4ece\u65e7\u8bc1\u636e\u63a5\u7eed\uff08\u6062\u590d\u4fdd\u5b58\u70b9\uff0c\u9a8c\u8bc1\u4e0b\u8f7d\u8d85\u65f6\u4e00\u6b21\uff09",
+    "seconds": 0.02,
+    "accepted": false,
+    "problems": {
+     "depth_loop_rfl_mse": [
+      "the published step 8,832 (the last durable save point) was deleted",
+      "no recoverable save point on the relay: []"
+     ],
+     "depth_loop_ufl_mse": [
+      "the published step 8,832 (the last durable save point) was deleted",
+      "no recoverable save point on the relay: []"
+     ]
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "path": "restore",
+      "pulled": {
+       "step_007728": "verified",
+       "step_008832": "uploading"
+      },
+      "restored": "step_008832",
+      "after_restore": {
+       "verified": null,
+       "handoff": null,
+       "found": null,
+       "probes": 0
+      },
+      "relay_save_points": [],
+      "published_8832_kept": false,
+      "removals": [
+       {
+        "op": "remove",
+        "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832",
+        "files": [],
+        "whole_prefix": true,
+        "verified": true,
+        "state": null,
+        "outcome": null,
+        "verified_absent": true,
+        "refused": null,
+        "error": null,
+        "uploaded": null,
+        "foreign": null
+       }
+      ]
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "path": "restore",
+      "pulled": {
+       "step_007728": "verified",
+       "step_008832": "uploading"
+      },
+      "restored": "step_008832",
+      "after_restore": {
+       "verified": null,
+       "handoff": null,
+       "found": null,
+       "probes": 0
+      },
+      "relay_save_points": [],
+      "published_8832_kept": false,
+      "removals": [
+       {
+        "op": "remove",
+        "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832",
+        "files": [],
+        "whole_prefix": true,
+        "verified": true,
+        "state": null,
+        "outcome": null,
+        "verified_absent": true,
+        "refused": null,
+        "error": null,
+        "uploaded": null,
+        "foreign": null
+       }
+      ]
+     }
+    }
+   },
+   {
+    "scenario": "stale_evidence_final_room",
+    "review_case": "\u65b0 pod \u4ece\u65e7\u8bc1\u636e\u63a5\u7eed\uff08final \u7533\u8bf7\u7a7a\u95f4\uff09",
+    "seconds": 0.02,
+    "accepted": false,
+    "problems": {
+     "depth_loop_rfl_mse": [
+      "the published step 8,832 (the last durable save point) was deleted",
+      "no recoverable save point on the relay: []"
+     ],
+     "depth_loop_ufl_mse": [
+      "the published step 8,832 (the last durable save point) was deleted",
+      "no recoverable save point on the relay: []"
+     ]
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "path": "final_room",
+      "pulled": {
+       "step_007728": "verified",
+       "step_008832": "uploading"
+      },
+      "final_room": {
+       "kept": "step_007728",
+       "freed": [],
+       "pending": []
+      },
+      "relay_save_points": [],
+      "published_8832_kept": false,
+      "removals": [
+       {
+        "op": "remove",
+        "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/savepoints/step_008832",
+        "files": [],
+        "whole_prefix": true,
+        "verified": true,
+        "state": null,
+        "outcome": null,
+        "verified_absent": true,
+        "refused": null,
+        "error": null,
+        "uploaded": null,
+        "foreign": null
+       }
+      ]
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "path": "final_room",
+      "pulled": {
+       "step_007728": "verified",
+       "step_008832": "uploading"
+      },
+      "final_room": {
+       "kept": "step_007728",
+       "freed": [],
+       "pending": []
+      },
+      "relay_save_points": [],
+      "published_8832_kept": false,
+      "removals": [
+       {
+        "op": "remove",
+        "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints/step_008832",
+        "files": [],
+        "whole_prefix": true,
+        "verified": true,
+        "state": null,
+        "outcome": null,
+        "verified_absent": true,
+        "refused": null,
+        "error": null,
+        "uploaded": null,
+        "foreign": null
+       }
+      ]
+     }
+    }
+   },
+   {
+    "scenario": "latest_start_passed_lock_free",
+    "review_case": "\u6700\u665a\u4e0a\u4f20\u65f6\u95f4\u5df2\u8fc7\u4e14\u9501\u7a7a\u95f2",
+    "seconds": 0.01,
+    "accepted": false,
+    "problems": {
+     "depth_loop_rfl_mse": [
+      "an upload started after the latest start"
+     ],
+     "depth_loop_ufl_mse": [
+      "an upload started after the latest start"
+     ]
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "seconds_left": 60.0,
+      "room_wait_s": 3600.0,
+      "result": "secured",
+      "latest_start_in_s": -2340.0,
+      "uploads": [
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/config.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/generation_config.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/model.safetensors",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/run_completion.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/record.json"
+      ],
+      "final_put": true
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "seconds_left": 60.0,
+      "room_wait_s": 3600.0,
+      "result": "secured",
+      "latest_start_in_s": -2340.0,
+      "uploads": [
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/config.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/generation_config.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/model.safetensors",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/run_completion.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/record.json"
+      ],
+      "final_put": true
+     }
+    }
+   },
+   {
+    "scenario": "zero_wait_time_enough",
+    "review_case": "\u7b49\u5f85\u65f6\u95f4\u4e3a\u96f6\u4f46\u5269\u4f59\u5de5\u4f5c\u65f6\u95f4\u5145\u8db3",
+    "seconds": 0.01,
+    "accepted": true,
+    "problems": {
+     "depth_loop_rfl_mse": [],
+     "depth_loop_ufl_mse": []
+    },
+    "arms": {
+     "depth_loop_rfl_mse": {
+      "arm": "depth_loop_rfl_mse",
+      "seconds_left": 36000.0,
+      "room_wait_s": 0.0,
+      "result": "secured",
+      "latest_start_in_s": 33600.0,
+      "uploads": [
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/config.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/generation_config.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/model.safetensors",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/run_completion.json",
+       "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/e813eb2348678f7f/record.json"
+      ],
+      "final_put": true
+     },
+     "depth_loop_ufl_mse": {
+      "arm": "depth_loop_ufl_mse",
+      "seconds_left": 36000.0,
+      "room_wait_s": 0.0,
+      "result": "secured",
+      "latest_start_in_s": 33600.0,
+      "uploads": [
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/config.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/generation_config.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/model.safetensors",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/run_completion.json",
+       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/e813eb2348678f7f/record.json"
+      ],
+      "final_put": true
+     }
+    }
+   }
+  ],
+  "summary": {
+   "scenarios": 14,
+   "accepted": 3
+  }
+ },
+ "comparison": [
+  {
+   "scenario": "published_final_stale_evidence",
+   "review_case": "\u5df2\u4ea4\u63a5 final\uff0c\u5f00\u53d1\u673a\u6301\u6709\u65e7 uploading \u8bc1\u636e",
+   "review_base_accepted": true,
+   "fixed_accepted": true,
+   "counterexample": false
+  },
+  {
+   "scenario": "published_final_stale_evidence_verify_timeout",
+   "review_case": "\u4e0a\u8ff0\u60c5\u51b5\u53e0\u52a0\u4e00\u6b21\u9a8c\u8bc1\u4e0b\u8f7d\u8d85\u65f6",
+   "review_base_accepted": false,
+   "fixed_accepted": true,
+   "counterexample": true
+  },
+  {
+   "scenario": "published_save_point_foreign_bytes",
+   "review_case": "\u5df2\u4ea4\u63a5\u4fdd\u5b58\u70b9\u9047\u5230\u540c prefix \u4e0d\u540c\u6743\u91cd\uff08\u540c\u4e00\u6062\u590d\u8eab\u4efd\uff09",
+   "review_base_accepted": false,
+   "fixed_accepted": true,
+   "counterexample": true
+  },
+  {
+   "scenario": "published_save_point_foreign_bytes_other_identity",
+   "review_case": "\u5df2\u4ea4\u63a5\u4fdd\u5b58\u70b9\u9047\u5230\u540c prefix \u4e0d\u540c\u6743\u91cd\uff08\u6062\u590d\u8eab\u4efd\u4e0d\u540c\uff09",
+   "review_base_accepted": false,
+   "fixed_accepted": true,
+   "counterexample": true
+  },
+  {
+   "scenario": "published_final_identity_conflict",
+   "review_case": "\u5df2\u4ea4\u63a5 final \u9047\u5230\u8eab\u4efd\u51b2\u7a81",
+   "review_base_accepted": false,
+   "fixed_accepted": true,
+   "counterexample": true
+  },
+  {
+   "scenario": "complete_final_verify_unavailable",
+   "review_case": "\u5b8c\u6574\u4e0a\u4f20\u540e\u9a8c\u8bc1\u670d\u52a1\u6682\u65f6\u4e0d\u53ef\u7528",
+   "review_base_accepted": false,
+   "fixed_accepted": true,
+   "counterexample": true
+  },
+  {
+   "scenario": "partial_then_quota_refused",
+   "review_case": "\u90e8\u5206\u4e0a\u4f20\u540e\u76f8\u540c\u5bf9\u8c61\u91cd\u8bd5\u88ab\u914d\u989d\u62d2\u7edd",
+   "review_base_accepted": false,
+   "fixed_accepted": true,
+   "counterexample": true
+  },
+  {
+   "scenario": "uncertain_refused_alternating",
+   "review_case": "\u591a\u6b21 uncertain \u548c refused \u4ea4\u66ff",
+   "review_base_accepted": false,
+   "fixed_accepted": true,
+   "counterexample": true
+  },
+  {
+   "scenario": "confirmed_absent_releases",
+   "review_case": "\u8fdc\u7aef\u786e\u8ba4\u5bf9\u8c61\u4e0d\u5b58\u5728",
+   "review_base_accepted": true,
+   "fixed_accepted": true,
+   "counterexample": false
+  },
+  {
+   "scenario": "takeover_baseline_uncertain_final",
+   "review_case": "\u65b0\u4f1a\u8bdd\u8d26\u672c baseline \u4e0b\u7684 uncertain final",
+   "review_base_accepted": false,
+   "fixed_accepted": true,
+   "counterexample": true
+  },
+  {
+   "scenario": "stale_evidence_restore_then_verify_timeout",
+   "review_case": "\u65b0 pod \u4ece\u65e7\u8bc1\u636e\u63a5\u7eed\uff08\u6062\u590d\u4fdd\u5b58\u70b9\uff0c\u9a8c\u8bc1\u4e0b\u8f7d\u8d85\u65f6\u4e00\u6b21\uff09",
+   "review_base_accepted": false,
+   "fixed_accepted": true,
+   "counterexample": true
+  },
+  {
+   "scenario": "stale_evidence_final_room",
+   "review_case": "\u65b0 pod \u4ece\u65e7\u8bc1\u636e\u63a5\u7eed\uff08final \u7533\u8bf7\u7a7a\u95f4\uff09",
+   "review_base_accepted": false,
+   "fixed_accepted": true,
+   "counterexample": true
+  },
+  {
+   "scenario": "latest_start_passed_lock_free",
+   "review_case": "\u6700\u665a\u4e0a\u4f20\u65f6\u95f4\u5df2\u8fc7\u4e14\u9501\u7a7a\u95f2",
+   "review_base_accepted": false,
+   "fixed_accepted": true,
+   "counterexample": true
+  },
+  {
+   "scenario": "zero_wait_time_enough",
+   "review_case": "\u7b49\u5f85\u65f6\u95f4\u4e3a\u96f6\u4f46\u5269\u4f59\u5de5\u4f5c\u65f6\u95f4\u5145\u8db3",
+   "review_base_accepted": true,
+   "fixed_accepted": true,
+   "counterexample": false
+  }
+ ]
+}

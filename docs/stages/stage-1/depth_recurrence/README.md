@@ -9,6 +9,16 @@ registered recipe and packing). It is DMR1's second variant (review report:
 pre-training gradient diagnostic on R's init is the only authorized work; section 4 keeps the 2026-11-26 design as it
 was. Stage 6 is not started.
 
+**Status (2026-12-15 UTC, after the maintainer's fifth review): the save reliability ACCEPTED; Phase B's model safety and capacity counting fixed at $0, READY_FOR_REVIEW** ([`V3_MSE_FL_PHASE_B_MODEL_SAFETY.md`](V3_MSE_FL_PHASE_B_MODEL_SAFETY.md)).
+A published final or save point is never deleted on an evidence copy pulled before it, a download that did not finish
+or a foreign-bytes refusal: a takeover reads the relay's listing first, a reconciliation adopts or protects what the
+relay publishes, and `relay.remove` / `put` refuse a prefix publishing other files (P1-A). A refused retry never lowers
+what an earlier try of the same object may hold, and a takeover's ledger baseline counts an uncertain object at 0
+(P1-B). No final or save-point copy starts after its latest start, the relay lock free or not (P2). On the same inputs,
+with `relay.py` real over a stand-in of the hub's API and `run_unit` on both FL plans, the review base fails all 11
+counterexamples and this tree passes all 14 scenarios; the earlier 36-run rehearsal passes again. Plans byte-identical,
+quote unchanged, budget fundable, relay gate accepted. Not granted.
+
 **Status (2026-12-15 UTC, after the maintainer's fourth review): the storage round ACCEPTED; Phase B's save reliability fixed at $0, READY_FOR_REVIEW** ([`V3_MSE_FL_PHASE_B_RELIABILITY.md`](V3_MSE_FL_PHASE_B_RELIABILITY.md)).
 An uncertain upload is settled against the relay and never priced twice (P1-1); a resumed pair holds both finals
 at once (P1-2: 16,032,911,360 B, a first training unchanged at 59.49 GiB); the final's wait for the relay lock is
