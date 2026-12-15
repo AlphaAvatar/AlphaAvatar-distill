@@ -726,3 +726,34 @@ New decision records of this owner are appended below.
   the $1,415 cap leaves ($76.14) and the balance ($76.14): no cap raise, no top-up; storage shortfall 0. L40S stock
   (2026-12-14T20:03Z, read-only): Low in EUR-IS-2 only; the provider publishes no two-GPU stock. Not granted: formal
   training waits for the maintainer's review.
+
+## 2026-12-15 (UTC) — Storage round accepted; save reliability fixed at $0 (P1-1, P1-2, P2); READY_FOR_REVIEW (not granted)
+
+- Decision (maintainer brief, review base `02f13c2b`): the storage cleanup, the three relocations, the protection
+  registration and the capacity fix accepted; Phase A's results, R-FL's T0 mapping and the six protected models kept;
+  no further deletion or relocation of model assets; no HF storage bought, no cap raise, no top-up; one pod, two L40S,
+  a synchronized start kept; expected $56.48, cap $71.9681 per session and cumulative, $1.00 reserve accepted as the
+  formal quote; any datacenter, $0 waiting for stock. Authorized: $0 engineering fixes, validation and preparation
+  only. Not granted: formal training, a GPU canary, paid resources, evaluation.
+- P1-1 (an uncertain upload blocked the ledger for good): each intent carries its bytes' identity; the ledger keys
+  objects by unit, kind, tag or prefix and identity and asks a retry of the same object only what it adds; an
+  uncertain object is settled by reading the relay (`relay.probe`): complete → verified by download, never sent twice;
+  otherwise cleaned under its own prefix and confirmed absent; unreadable → kept and counted. Bounded, tracked
+  removal retries; an ended arm's leftovers settled by the pair coordinator; `RELAY_ROTATION_STALLED` whatever the
+  cause. Lesson: `logs/experiences/stage-1/training/an-uncertain-object-is-keyed-by-its-bytes-and-settled.md`.
+- P1-2 (a resumed pair's second final waited on the first arm's removal): `pair_relay_need` holds every final still
+  to be put at once beside its arm's last save point; a first training is unchanged (59.49 GiB), a pair resume from
+  8,832 is 16,032,911,360 B (was 8,016,455,680); a trained unit's relay upkeep runs while it evaluates. Lesson:
+  `.../training/no-final-waits-on-another-arm-s-removal.md`.
+- P2 (the final's one-hour wait was not a bound): the relay lock takes a deadline (a blocking waiter that gives up);
+  lock and room together end by min(start + `final_room_wait_s`, the hard deadline − the final's floor-rate copy, one
+  listing read and the closeout reserve); each phase's seconds recorded. The storage report's sentence corrected.
+  Lesson: `logs/experiences/stage-1/pods/a-bounded-wait-is-still-a-blocking-waiter.md`.
+- Replay (`results/fl_relay_rehearsal.json`, two processes, real lock, ledger, mirror, final and capacity
+  derivation): at `02f13c2b` the review's four counterexamples fail in both arm orders (ledger 62,804,296,101 of
+  62,806,861,824 B, last durable 1,104 or 2,208, finals refused after 3,600 s); fixed: every scenario of section 5
+  accepted, the ledger never under the relay's real bytes.
+- Readiness (read-only, `results/phase_b_readiness_20261215.json`): the launch's relay gate ACCEPTS 59.49 GiB of
+  62.297 GiB; the launcher's budget is fundable with no problems (project remaining $76.1352, balance $76.1433);
+  the quote is unchanged; L40S $1.09/GPU-h, Low in 8 of 9 datacenters (06:16Z); no pod, no volume; both training
+  plans re-derive byte for byte. Report: `docs/stages/stage-1/depth_recurrence/V3_MSE_FL_PHASE_B_RELIABILITY.md`.

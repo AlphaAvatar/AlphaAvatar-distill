@@ -12,6 +12,8 @@ template: [`../README.md`](../README.md).
 | [A check that keeps a loss keeps its graph](training/a-check-that-keeps-a-loss-keeps-its-graph.md) | 2026-12-12 | repaired at $0 (caught in review) |
 | [A completeness check starts from the expected set](training/a-completeness-check-starts-from-the-expected-set.md) | 2026-12-15 | repaired at $0 before the session (caught in review) |
 | [Price a relay object at the size it is written, not at its formula](training/price-a-relay-object-at-the-size-it-is-written.md) | 2026-12-14 | repaired at $0 before the session (caught in review) |
+| [An uncertain upload is keyed by its bytes and settled, never priced again](training/an-uncertain-object-is-keyed-by-its-bytes-and-settled.md) | 2026-12-15 | repaired at $0 before the session (caught in review) |
+| [No arm's final waits on another arm's removal](training/no-final-waits-on-another-arm-s-removal.md) | 2026-12-15 | repaired at $0 before the session (caught in review) |
 
 ## Pods: acquisition, setup, monitoring, teardown
 
@@ -22,6 +24,7 @@ template: [`../README.md`](../README.md).
 | [Map the real input file through every loader the session runs](pods/map-the-real-input-through-every-loader.md) | 2026-12-12 | repaired ($0.153, one attempt) |
 | [A start barrier decides on one reading of every party](pods/a-start-barrier-decides-on-one-reading.md) | 2026-12-15 | repaired at $0 (caught in review) |
 | [A lock serializes; it does not bound](pods/a-lock-serializes-it-does-not-bound.md) | 2026-12-15 | repaired at $0 (caught in review) |
+| [A bounded wait is still a blocking waiter](pods/a-bounded-wait-is-still-a-blocking-waiter.md) | 2026-12-15 | repaired at $0 (caught in review; the first fix starved, caught by the rehearsal) |
 
 ## Records: authorization, closeout, bookkeeping
 

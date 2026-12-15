@@ -249,9 +249,11 @@ def _finals(tmp: Path, relay: Relay, state: dict, arms, allowance: bool) -> bool
 @pytest.mark.parametrize("arms", [ARMS[:1], ARMS], ids=["one_arm", "pair"])
 def test_resuming_from_8832_puts_the_final_only_with_the_allowance(tmp_path, relay, arms):
     """The review's case: only 8,832 held; the remaining need is the final alone. At the formula size (the review base)
-    the real final is 37,839 B over and refused; with the allowance it is put."""
+    the real final is 37,839 B over and refused; with the allowance it is put. (A pair now has room for both finals at
+    once, review 2026-12-15 P1-2, so at the formula sizes the first final's 37,839 B fit beside the second's room.)"""
     state = _earlier(tmp_path, relay, (8832,))
-    assert _finals(tmp_path, relay, state, arms, allowance=False) is False
+    if len(arms) == 1:
+        assert _finals(tmp_path, relay, state, arms, allowance=False) is False
     assert _finals(tmp_path, relay, state, arms, allowance=True) is True
 
 

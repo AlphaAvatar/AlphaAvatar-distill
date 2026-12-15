@@ -224,7 +224,7 @@ def test_the_relay_lock_records_its_wait_and_hold(tmp_path):
     timing = {}
     with PU.relay_lock(tmp_path / "l", timing=timing):
         pass
-    assert set(timing) == {"waited_seconds", "held_seconds"}
+    assert set(timing) == {"waited_seconds", "held_seconds", "acquired"} and timing["acquired"] is True
     json.dumps(timing)
 
 
@@ -450,6 +450,102 @@ def test_the_final_waits_outside_the_lock_then_stops_keeping_its_save_point(tmp_
     monkeypatch.setattr(SD, "_secure_final", lambda *a, **k: (calls.append(1), (_ for _ in ()).throw(
         SD.NoRelayRoom("no room")))[1])
     c = Clock()
-    with pytest.raises(SD.DriverError, match="no relay room for the final within 300 s"):
-        SD.secure_final("u_a", Path("m"), Path("o"), {}, Path("e"), "p", {}, {}, room_wait_s=300, sleep=c.sleep, clock=c)
+    row = {}
+    with pytest.raises(SD.DriverError, match="no relay room for the final within its wait bound"):
+        SD.secure_final("u_a", Path("m"), Path("o"), {}, Path("e"), "p", {}, row, room_wait_s=300, sleep=c.sleep,
+                        clock=c)
     assert len(calls) > 2
+    assert row["final_timing"]["terms"]["final_room_wait_s"] == 300 and row["final_timing"]["room_wait_seconds"] <= 300
+
+
+# ---- review 2026-12-15: the bounded lock wait (P2) and one object priced once (P1-1) -------------------------------
+
+def _hold_for(lock, hold, ready):
+    with PU.relay_lock(lock):
+        Path(ready).write_text("held")
+        time.sleep(hold)
+
+
+def _holder(tmp_path, hold):
+    lock, ready = str(tmp_path / "relay.lock"), tmp_path / "held"
+    p = mp.get_context("fork").Process(target=_hold_for, args=(lock, hold, str(ready)))
+    p.start()
+    t0 = time.time()
+    while not ready.is_file() and time.time() - t0 < 10:
+        time.sleep(0.005)
+    return p, lock
+
+
+def test_a_waiter_with_a_deadline_gives_up_at_the_deadline_not_at_the_release(tmp_path):
+    """The review's measurement: a 0.1 s bound against a ~0.6 s hold. The blocking flock waited the whole hold; the
+    bounded wait ends at its deadline (one poll at most past it) and records that it did not get the lock."""
+    p, lock = _holder(tmp_path, 0.6)
+    timing, t0 = {}, time.time()
+    with pytest.raises(PU.RelayLockTimeout):
+        with PU.relay_lock(lock, deadline=time.time() + 0.1, poll_s=0.02, timing=timing):
+            pass
+    waited = time.time() - t0
+    assert 0.09 <= waited < 0.3 and timing["acquired"] is False
+    p.join(5)
+    with PU.relay_lock(lock, deadline=time.time() + 0.5):      #: the given-up wait left the lock free afterwards
+        pass
+
+
+def test_a_bounded_waiter_is_woken_at_the_release_and_a_free_lock_is_taken_at_once(tmp_path):
+    p, lock = _holder(tmp_path, 0.3)
+    timing, t0 = {}, time.time()
+    with PU.relay_lock(lock, deadline=time.time() + 10, poll_s=5.0, timing=timing):
+        got = time.time() - t0
+    p.join(5)
+    assert got < 1.0 and timing["acquired"] is True           #: woken at the release, not at the next 5 s poll
+    t0 = time.time()
+    with PU.relay_lock(lock, deadline=time.time()):           #: a deadline already reached still takes a free lock
+        pass
+    assert time.time() - t0 < 0.5
+
+
+def test_a_stopped_waiter_gives_up(tmp_path):
+    p, lock = _holder(tmp_path, 0.5)
+    with pytest.raises(PU.RelayLockTimeout, match="stopped"):
+        with PU.relay_lock(lock, stop=lambda: True, poll_s=0.01):
+            pass
+    p.join(5)
+
+
+def _uncertain(tag, files, planned, *, tries=None):
+    return {"tag": tag, "step": int(tag.split("_")[1]), "state": "uploading", "planned_bytes": planned,
+            "files_sha256": files, **({"earlier_tries": tries} if tries else {})}
+
+
+def test_a_retry_of_the_same_object_is_asked_only_what_it_adds(tmp_path):
+    """P1-1: an uncertain save point counted at its planned bytes, then sent again to the same prefix with the same
+    bytes, is asked 0 more; the same tag with OTHER bytes is a different object and asked in full."""
+    u = tmp_path / "out/a/u_a"
+    u.mkdir(parents=True)
+    led = PU.RelayLedger.create(tmp_path / "ledger.json", capacity_bytes=250, roots=[tmp_path / "out/a"], register=True)
+    (u / "savepoints.json").write_text(json.dumps([_uncertain("step_000020", {"w": "aa"}, 200)]))
+    same = PU.object_key(u, "savepoint", "step_000020", PU.identity({"files_sha256": {"w": "aa"}}))
+    other = PU.object_key(u, "savepoint", "step_000020", PU.identity({"files_sha256": {"w": "bb"}}))
+    v = led.admit(200, who="u_a", what="save point step_000020", key=same)
+    assert v["fits"] and v["asked_bytes"] == 0 and v["already_counted_bytes"] == 200 and v["after_bytes"] == 200
+    v = led.admit(200, who="u_a", what="save point step_000020", key=other)
+    assert not v["fits"] and v["asked_bytes"] == 200
+    v = led.admit(201, who="u_a", what="save point step_000020 (larger)", key=same)
+    assert v["asked_bytes"] == 1                                       #: only what it adds beyond what is counted
+
+
+def test_an_earlier_try_of_other_bytes_stays_counted_until_confirmed_absent(tmp_path):
+    u = tmp_path / "out/a/u_a"
+    u.mkdir(parents=True)
+    old = _uncertain("step_000020", {"w": "old"}, 200)
+    rec = {**_uncertain("step_000020", {"w": "new"}, 200), "earlier_tries": [old]}
+    (u / "savepoints.json").write_text(json.dumps([rec]))
+    assert PU.occupancy([tmp_path / "out/a"])["bytes"] == 400           #: two objects may be at the prefix
+    old["removed"] = {"verified_absent": True}
+    (u / "savepoints.json").write_text(json.dumps([{**rec, "earlier_tries": [old]}]))
+    assert PU.occupancy([tmp_path / "out/a"])["bytes"] == 200
+    same = _uncertain("step_000020", {"w": "new"}, 200)                #: a try of the same bytes is the same object
+    (u / "savepoints.json").write_text(json.dumps([{**rec, "earlier_tries": [same]}]))
+    assert PU.occupancy([tmp_path / "out/a"])["bytes"] == 200
+    led = PU.RelayLedger.create(tmp_path / "ledger.json", capacity_bytes=1, roots=[tmp_path / "out/a"], register=True)
+    assert led.usage()["uncertain_bytes"] == 200 and led.note("probe", tag="x")["uncertain_bytes"] == 200

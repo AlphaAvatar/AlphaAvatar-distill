@@ -205,12 +205,135 @@ def retired(rec: dict) -> bool:
     return (rec.get("removed") or {}).get("verified_absent") is True
 
 
+#: How uncertain objects, failed removals and failed final uploads are retried (maintainer review 2026-12-15, P1-1 /
+#: P1-2). A plan's ``durability`` block may set any of them; `upkeep_terms` reads them. Kept apart from `DURABILITY`,
+#: whose dict other records carry as it was.
+UPKEEP = {"uncertain_settle_seconds": 300.0,   #: an upload that ended this recently may still have a commit landing
+          "upload_retry_seconds": 120.0,       #: the same object's failed upload is tried again no sooner
+          "removal_retry_seconds": 300.0,      #: a failed removal (or an uncertain object's cleanup) no sooner
+          "removal_alert_after": 3,            #: failed removals of one object before RELAY_REMOVAL_STUCK
+          "removal_attempts_max": 24,          #: then the pod stops trying it: the dev-box reclaim removes it
+          "final_put_attempts": 3,             #: a final's upload tries in one session (each resumes the last)
+          "final_put_wait_seconds": 300.0,     #: between them
+          "keeper_every_seconds": 300.0}       #: the relay upkeep while a trained unit evaluates
+
+
+def upkeep_terms(d: dict | None) -> dict:
+    return {**UPKEEP, **{k: v for k, v in (d or {}).items() if k in UPKEEP}}
+
+
+def _epoch(t) -> float | None:
+    import calendar
+    try:
+        return float(calendar.timegm(time.strptime(str(t), "%Y-%m-%dT%H:%M:%SZ"))) if t else None
+    except ValueError:
+        return None
+
+
+def uncertain(rec: dict) -> bool:
+    """An upload that may have left bytes on the relay and is neither verified nor confirmed absent
+    (`shared.pod.parallel_units.object_state`)."""
+    from shared.pod.parallel_units import object_state
+    return object_state(rec) == "uncertain"
+
+
+def due(rec: dict, field: str, every_s: float, now: float | None = None) -> bool:
+    """Whether ``rec``'s last entry in ``field`` (a list of ``{"utc": ...}``) is at least ``every_s`` old (or none)."""
+    tries = rec.get(field) or []
+    last = _epoch(tries[-1].get("utc")) if tries and isinstance(tries[-1], dict) else None
+    return last is None or (time.time() if now is None else now) - last >= float(every_s)
+
+
+def flat_tries(prior: list[dict]) -> list[dict]:
+    """Earlier records of one object, flat (each without its own ``earlier_tries``), oldest first."""
+    out = []
+    for r in prior:
+        out += list(r.get("earlier_tries") or [])
+        out.append({k: v for k, v in r.items() if k != "earlier_tries"})
+    return out
+
+
+def local_identity(files: dict[str, Path], rec: dict | None = None) -> tuple[dict, dict]:
+    """(rel -> sha256, rel -> [size, mtime_ns]) of the files an upload is about to send: the identity its record
+    carries from before any byte moves. A retry of the same files reuses ``rec``'s hashes when every file's size and
+    modification time are unchanged."""
+    from stages.teacher_parent_initialization import relay as R
+    stat = {k: [Path(p).stat().st_size, Path(p).stat().st_mtime_ns] for k, p in files.items()}
+    if rec and rec.get("local_stat") == stat and set(rec.get("files_sha256") or {}) == set(files):
+        return dict(rec["files_sha256"]), stat
+    return {k: R.sha256_file(Path(p)) for k, p in files.items()}, stat
+
+
+def reconcile(rec: dict, *, d: dict, scratch: Path, message: str, recover: bool, now: float | None = None) -> dict:
+    """One UNCERTAIN object (`uncertain`): what the relay holds at its prefix (`relay.probe`, against the bytes its
+    record says it meant to write), then
+
+    * ``complete`` and ``recover`` -- downloaded again and re-hashed (`relay.verify`): the record becomes verified
+      with the same bytes (``recovered``), never uploaded twice; it still has to hand off like any save point;
+    * otherwise (``absent``, ``partial``, ``foreign``, a verification that failed, or ``recover`` False) -- cleaned:
+      everything under its own prefix and every LFS object of its intended bytes removed (`relay.remove`,
+      ``whole_prefix``) and confirmed absent; only then is it ``removed`` and no longer counted. A cleanup waits until
+      the upload ended ``uncertain_settle_seconds`` ago (a commit the relay was still processing has landed by then);
+    * unreadable -- nothing changes: the object stays counted at its planned bytes and nothing is deleted.
+
+    ``rec`` is updated in place (its ``reconciled`` history); returns this step (``state``, ``outcome``: verified |
+    removed | kept)."""
+    from stages.teacher_parent_initialization import relay as R
+    now = time.time() if now is None else now
+    t = upkeep_terms(d)
+    step = {"utc": utc(), "recover": bool(recover)}
+    nbytes = int(rec.get("planned_bytes") or sum((rec.get("bytes") or {}).values()) or 0)
+    got = R.run_online("probe", {"prefix": rec["prefix"], "expected": rec.get("files_sha256") or {},
+                                 "sizes": rec.get("bytes"), "relay": rec.get("relay")},
+                       timeout_s=float(d.get("listing_timeout_seconds", 600)))
+    if not got.get("readable"):
+        step.update(state="unreadable", outcome="kept", error=str(got.get("error"))[:300],
+                    why="what the relay holds is unknown: the object stays counted and nothing is deleted")
+        rec.setdefault("reconciled", []).append(step)
+        return step
+    step.update(state=got["state"], held_bytes=got.get("held_bytes"))
+    relay = rec.get("relay") or got.get("relay")
+    if got["state"] == "complete" and recover and rec.get("files_sha256"):
+        v = R.run_online("verify", {"record": {**rec, "relay": relay}, "scratch": str(scratch)},
+                         timeout_s=transfer_seconds(nbytes, d, up=False) + 600)
+        step["verify"] = {k: v.get(k) for k in ("verified", "verify_seconds", "error", "utc")}
+        if v.get("verified"):
+            rec.update(relay=relay, verified=True, downloaded_sha256=v.get("downloaded_sha256"), state="verified",
+                       recovered={"utc": utc(), "rule": "complete on the relay with the intended bytes; downloaded "
+                                                         "again and re-hashed (no byte sent again)"})
+            step["outcome"] = "verified"
+            rec.setdefault("reconciled", []).append(step)
+            return step
+    ended = (rec.get("ended_epoch") or rec.get("intent_epoch") or _epoch(rec.get("ended_utc")) or _epoch(rec.get("utc"))
+             or _epoch(rec.get("intent_utc")))
+    if ended is not None and now - ended < float(t["uncertain_settle_seconds"]):
+        step.update(outcome="kept", why=f"its upload ended {now - ended:.0f} s ago, under the "
+                                        f"{t['uncertain_settle_seconds']:.0f} s a landing commit may take")
+        rec.setdefault("reconciled", []).append(step)
+        return step
+    rm = R.run_online("remove", {"record": {**rec, "relay": relay, "files_sha256": rec.get("files_sha256") or {}},
+                                 "message": message, "whole_prefix": True}, timeout_s=3600)
+    rec.setdefault("remove_attempts", []).append({k: rm.get(k) for k in ("verified_absent", "error", "utc")}
+                                                 | {"utc": rm.get("utc") or utc()})
+    step["remove"] = {k: rm.get(k) for k in ("verified_absent", "removed_paths", "lfs_objects_deleted",
+                                             "freed_bytes", "error")}
+    if rm.get("verified_absent") is True:
+        rec["removed"] = rm
+        rec["state"] = "removed"
+        step["outcome"] = "removed"
+    else:
+        step["outcome"] = "kept"
+    rec.setdefault("reconciled", []).append(step)
+    return step
+
+
 def remove_now(rec: dict, message: str) -> bool:
     """One removal attempt of ``rec`` (`relay.remove`, permanent): its answer is kept as ``removed`` and appended to
     ``remove_attempts``; True only when the relay confirms the objects absent."""
     from stages.teacher_parent_initialization import relay as R
     got = R.run_online("remove", {"record": with_pointer(rec), "message": message})
-    rec.setdefault("remove_attempts", []).append({k: got.get(k) for k in ("verified_absent", "error", "utc")})
+    rec.setdefault("remove_attempts", []).append({k: got.get(k) for k in ("verified_absent", "error", "utc")}
+                                                 | {"utc": got.get("utc") or utc()})
     rec["removed"] = got
     return retired(rec)
 
@@ -219,25 +342,52 @@ def superseded(rec: dict, recs: list[dict], *, final_handed_off: bool = False) -
     """Whether ``rec`` may be removed: a LATER save point of the unit has handed off, or the unit's final has. The
     latest resumable checkpoint is never superseded by anything that is not itself published."""
     return final_handed_off or any(o is not rec and int(o.get("step", -1)) > int(rec.get("step", -1))
-                                   and o.get("verified") and (o.get("handoff") or {}).get("verified") for o in recs)
+                                   and o.get("verified") and not retired(o)
+                                   and (o.get("handoff") or {}).get("verified") for o in recs)
 
 
-def retry_pending_removals(ev_unit: Path, name: str, *, final_handed_off: bool = False) -> dict:
-    """Every PENDING removal of the unit (verified, not confirmed absent, superseded): tried again, before the next
-    large upload and at a takeover. Returns what was freed (only confirmed removals count) and what is still pending."""
+def final_is_published(ev_unit: Path) -> bool:
+    """The unit's final is verified and its record published (`publish`): it supersedes every save point."""
+    p = Path(ev_unit) / "final.json"
+    f = read_json(p) if p.is_file() else {}
+    return bool(f.get("verified")) and bool((f.get("handoff") or {}).get("verified")) and not retired(f)
+
+
+def retry_pending_removals(ev_unit: Path, name: str, *, final_handed_off: bool | None = None, d: dict | None = None,
+                           alert=None, now: float | None = None, force: bool = False) -> dict:
+    """Every PENDING removal of the unit (verified, not confirmed absent, superseded by a later handed-off save point
+    or by the handed-off final): tried again -- before the next large upload, at a takeover, and on the upkeep's
+    cadence while the unit evaluates. With ``d`` the retries are BOUNDED and TRACKED: one object is tried again no
+    sooner than ``removal_retry_seconds`` after its last attempt, ``RELAY_REMOVAL_STUCK`` is reported (``alert``) once
+    it failed ``removal_alert_after`` times, and after ``removal_attempts_max`` the pod stops trying it (it stays
+    counted; the dev-box reclaim before the next launch removes it, `single_operator_budget.launch.
+    reclaim_superseded`). ``force`` (a new upload is about to ask for room): the cadence is not waited for, the
+    attempts are still counted. Returns what was freed (only confirmed removals count) and what is still pending."""
     p = Path(ev_unit) / "savepoints.json"
     recs = read_json(p) if p.is_file() else []
-    freed, pending = [], []
+    fho = final_is_published(ev_unit) if final_handed_off is None else final_handed_off
+    t = upkeep_terms(d) if d is not None else None
+    freed, pending, waiting, given_up = [], [], [], []
     for r in recs:
         if not r.get("verified") or retired(r) or "removed" not in r:
             continue                         #: never attempted: the rotation removes it when its time comes
-        if not superseded(r, recs, final_handed_off=final_handed_off):
+        if not superseded(r, recs, final_handed_off=fho):
+            continue
+        n = len(r.get("remove_attempts") or [])
+        if t is not None and n >= int(t["removal_attempts_max"]):
+            given_up.append(r["tag"])
+            continue
+        if t is not None and not force and not due(r, "remove_attempts", t["removal_retry_seconds"], now):
+            waiting.append(r["tag"])
             continue
         ok = remove_now(r, f"{name}: {r['tag']} superseded (retry of a pending removal)")
         write_json(p, recs)
         (freed if ok else pending).append(r["tag"])
+        n = len(r.get("remove_attempts") or [])
+        if not ok and t is not None and alert is not None and n == int(t["removal_alert_after"]):
+            alert(f"RELAY_REMOVAL_STUCK:{name}:{r['tag']}", {"attempts": n, "last": r["remove_attempts"][-1]})
     return {"freed": freed, "freed_bytes": sum(sum((r.get("bytes") or {}).values()) for r in recs if r["tag"] in freed),
-            "pending": pending, "utc": utc()}
+            "pending": pending, "waiting": waiting, "given_up": given_up, "utc": utc()}
 
 
 def with_pointer(rec: dict) -> dict:
@@ -247,25 +397,68 @@ def with_pointer(rec: dict) -> dict:
     return {**rec, "files_sha256": {**rec["files_sha256"], **({R.POINTER: ptr[R.POINTER]} if R.POINTER in ptr else {})}}
 
 
+def last_durable_step(recs: list[dict]) -> int:
+    """The step of the unit's latest save point that is verified, handed off and not removed (0: none)."""
+    return max((int(r.get("step", 0)) for r in recs if r.get("verified") and not retired(r)
+                and (r.get("handoff") or {}).get("verified")), default=0)
+
+
+def reconcile_save_points(ev_unit: Path, name: str, scratch: Path, d: dict, *, keep_tag: str | None = None,
+                          recover: bool = True, alert=None, now: float | None = None, force: bool = False) -> list[dict]:
+    """Every uncertain save point of the unit but ``keep_tag`` (the one whose local files the mirror is about to send
+    again): `reconcile`d on the upkeep's cadence (``removal_retry_seconds`` between tries of one object; ``force``: a
+    new upload is about to ask for room). An object newer than the last durable save point is recovered when it is
+    complete (it advances what a takeover restores) and ``recover``; any other is cleaned. Returns the steps taken."""
+    p = Path(ev_unit) / "savepoints.json"
+    recs = read_json(p) if p.is_file() else []
+    t = upkeep_terms(d)
+    done = []
+    for r in sorted((r for r in recs if uncertain(r) and r.get("tag") != keep_tag and r.get("prefix")),
+                    key=lambda r: int(r.get("step", -1))):
+        if not force and not due(r, "reconciled", t["removal_retry_seconds"], now):
+            continue
+        newer = int(r.get("step", -1)) > last_durable_step(recs)
+        st = reconcile(r, d=d, scratch=scratch, recover=recover and newer, now=now,
+                       message=f"{name}: {r['tag']} an uncertain upload "
+                               f"{'cleaned' if not (recover and newer) else 'not complete: cleaned'}")
+        write_json(p, recs)
+        done.append({"tag": r["tag"], **{k: st.get(k) for k in ("state", "outcome", "why")}})
+        if alert is not None:
+            if st["state"] == "unreadable":
+                alert(f"RELAY_STATE_UNKNOWN:{name}:{r['tag']}", st)
+            elif st["outcome"] == "verified":
+                alert(f"RELAY_UPLOAD_RECOVERED:{name}:{r['tag']}", st)
+    return done
+
+
 class SavepointMirror(threading.Thread):
     """Copies each save point the trainer completes to the relay, then removes the unit's previous one there; on every
     round, the trainer's small files into the unit's evidence (`copy_small`). ``attempt`` (the session's run id) names
     the directory this attempt's refusal evidence lands in, so no attempt's evidence overwrites another's; the mirror's
-    start time (UTC) when not given."""
+    start time (UTC) when not given.
+
+    Every round first does the unit's relay UPKEEP (`upkeep`): uncertain uploads of earlier save points recovered or
+    cleaned (`reconcile_save_points`), unfinished handoffs finished (`finish_rotation`), pending removals retried
+    (`retry_pending_removals`, bounded). The latest save point's own failed upload is sent again to the SAME prefix
+    with the SAME bytes: the ledger credits what that object already holds (`parallel_units.RelayLedger.admit`'s
+    ``key``), files already on the relay are not sent again, and the upload verifies as usual."""
 
     def __init__(self, unit: str, out_dir: Path, ev_unit: Path, total_steps: int, prefix: str, every: float = WATCH_EVERY_S,
                  d: dict | None = None, attempt: str | None = None, formula_bytes: int | None = None, alert=None,
-                 stall_after: int = 2):
+                 stall_after: int = 2, lock_poll_s: float = 1.0):
         """``formula_bytes`` (a save point's formula size), ``alert(marker)`` and ``stall_after``: with a relay ledger,
-        a save point larger than the ledger's bound for it (formula + the per-object allowance) and a rotation whose
-        uploads were deferred ``stall_after`` save points in a row are reported at once (`alert`, the driver's marker)
-        and recorded (``relay_alerts.jsonl``), so a session never trains for hours with no new durable save point
-        unseen."""
+        a save point larger than the ledger's bound for it (formula + the per-object allowance) is reported, and so is
+        a rotation in which ``stall_after`` save points in a row have not become durable -- whatever the cause:
+        deferred for room, an upload that failed or is uncertain, a handoff that failed, a relay that cannot be read
+        (``RELAY_ROTATION_STALLED``). Each report goes to the driver's marker (`alert`) and ``relay_alerts.jsonl``, so
+        a session never trains for hours with no new durable save point unseen."""
         super().__init__(daemon=True)
         self.formula_bytes, self.alert_fn, self.stall_after = formula_bytes, alert, int(stall_after)
         self.deferred_since_durable: list[str] = []
+        self.not_durable: list[str] = []
         self.unit, self.out_dir, self.ev_unit, self.total = unit, Path(out_dir), Path(ev_unit), int(total_steps)
         self.prefix, self.every, self.d = prefix, every, d or DURABILITY
+        self.lock_poll_s = float(lock_poll_s)
         self.attempt = attempt or time.strftime("mirror_%Y%m%dT%H%M%SZ", time.gmtime())
         if not self.attempt or "/" in self.attempt or self.attempt.startswith("."):
             raise ValueError(f"attempt {self.attempt!r} is not a directory name")
@@ -284,13 +477,18 @@ class SavepointMirror(threading.Thread):
             except Exception:  # noqa: BLE001 -- a report never stops the watcher
                 pass
 
-    def mirror_once(self) -> dict | None:
+    def mirror_once(self, *, deadline: float | None = None) -> dict | None:
         """One rotation step under the pod-wide relay lock (`shared.pod.parallel_units.relay_lock`: a no-op unless
         units share the pod): units sharing one relay never interleave their rotations, and with a relay ledger
-        (`parallel_units.RelayLedger`) every upload is admitted against the bytes every unit holds."""
-        from shared.pod.parallel_units import relay_lock
-        with relay_lock():
-            return self._mirror_once()
+        (`parallel_units.RelayLedger`) every upload is admitted against the bytes every unit holds. The wait for the
+        lock ends at ``deadline`` (an epoch) or when the mirror is told to stop: the round is skipped, never forced."""
+        from shared.pod.parallel_units import RelayLockTimeout, relay_lock
+        try:
+            with relay_lock(deadline=deadline, stop=self.stop.is_set if deadline is None else None,
+                            poll_s=self.lock_poll_s):
+                return self._mirror_once()
+        except RelayLockTimeout as exc:
+            return {"skipped": str(exc)}
 
     def finish_rotation(self, recs: list[dict], keep_tag: str | None = None) -> list[str]:
         """An earlier rotation of this unit left unfinished (a verified save point whose handoff failed): its handoff
@@ -301,98 +499,174 @@ class SavepointMirror(threading.Thread):
         for r in sorted((r for r in recs if r.get("verified") and not retired(r)
                          and not (r.get("handoff") or {}).get("verified") and r.get("tag") != keep_tag),
                         key=lambda r: int(r.get("step", -1))):
+            if int(r.get("step", -1)) < last_durable_step(recs):
+                continue                    #: superseded by a later durable one: removed below, never handed off
             r["handoff"] = handoff(r, self.out_dir, f"{self.prefix}/savepoints", f"{self.unit}: {r['tag']}",
                                    newest=True, d=self.d)
             r["handoff_tries"] = int(r.get("handoff_tries", 0)) + 1
             write_json(self.path, recs)
             if r["handoff"]["verified"]:
                 done.append(r["tag"])
-        if done:
-            for old in recs:
-                if old.get("verified") and not retired(old) and superseded(old, recs):
-                    remove_now(old, f"{self.unit}: {old['tag']} superseded (an unfinished rotation completed)")
-                    write_json(self.path, recs)
+        for old in recs:
+            #: a verified save point a later durable one supersedes, never tried: removed once here; a failed
+            #: removal is retried on the upkeep's cadence (`retry_pending_removals`)
+            if old.get("verified") and not retired(old) and "removed" not in old and superseded(old, recs):
+                remove_now(old, f"{self.unit}: {old['tag']} superseded (an unfinished rotation completed)")
+                write_json(self.path, recs)
         return done
 
+    def upkeep(self, current: str | None) -> dict:
+        """The unit's relay upkeep before anything new is sent (class docstring); under the relay lock. A save point
+        the mirror has not tried yet (``current`` with no record) is about to ask for room: every pending object is
+        tried once now, whatever the cadence (as each new save point always did)."""
+        new = current is not None and not any(r.get("tag") == current for r in self.records())
+        out = {"reconciled": reconcile_save_points(self.ev_unit, self.unit, self.out_dir, self.d, keep_tag=current,
+                                                   alert=self.alert, force=new)}
+        out["handed_off"] = self.finish_rotation(self.records(), keep_tag=current)
+        out["removals"] = retry_pending_removals(self.ev_unit, self.unit, d=self.d, alert=self.alert, force=new)
+        return out
+
+    def watch(self, tag: str, why: str | None = None) -> None:
+        """The rotation's progress: ``tag`` (the trainer's latest save point) durable resets it; otherwise ``tag`` is
+        one more save point that is not durable, and ``stall_after`` of them in a row is RELAY_ROTATION_STALLED."""
+        recs = self.records()
+        if any(r.get("tag") == tag and r.get("verified") and not retired(r) and (r.get("handoff") or {}).get("verified")
+               for r in recs):
+            self.not_durable, self.deferred_since_durable = [], []
+            return
+        if tag in self.not_durable:
+            return
+        self.not_durable.append(tag)
+        if len(self.not_durable) >= self.stall_after:
+            last = last_durable_step(recs)
+            self.alert(f"RELAY_ROTATION_STALLED:{self.unit}:{len(self.not_durable)}",
+                       {"not_durable": list(self.not_durable), "last_durable_step": last or None, "why": why})
+
     def _mirror_once(self) -> dict | None:
-        from shared.pod.parallel_units import ledger_from_env
-        from stages.teacher_parent_initialization import relay as R
         latest = self.out_dir / "checkpoints" / "latest.txt"
         if not latest.is_file():
             return None
         tag = latest.read_text().strip()
         step = int(tag.removeprefix("step_"))
-        recs = self.records()
         if step >= self.total:
             return None
-        rec = next((r for r in recs if r["tag"] == tag and r.get("verified")), None)
-        if rec is not None and (rec.get("handoff") or {}).get("verified"):
+        self.upkeep(tag)
+        recs = self.records()
+        rec = next((r for r in recs if r["tag"] == tag), None)
+        if rec is not None and rec.get("verified") and (rec.get("handoff") or {}).get("verified"):
+            self.watch(tag)
             return None
-        if rec is None:
-            retry_pending_removals(self.ev_unit, self.unit)     #: a failed removal frees its bytes before the upload
-            recs = self.records()
-            self.finish_rotation(recs, keep_tag=tag)
-            ckpt = self.out_dir / "checkpoints" / tag
-            files = savepoint_files(ckpt)
-            nbytes = sum(f.stat().st_size for f in files.values())
-            ledger = ledger_from_env()
-            if ledger is not None:
-                if self.formula_bytes is not None and nbytes > ledger.bound(self.formula_bytes):
-                    self.alert(f"RELAY_OBJECT_ABOVE_BOUND:{self.unit}:{tag}",
-                               {"bytes": nbytes, "bound": ledger.bound(self.formula_bytes),
-                                "formula_bytes": self.formula_bytes})
-                verdict = ledger.admit(nbytes, who=self.unit, what=f"save point {tag}")
-                if not verdict["fits"]:
-                    #: deferred, never forced: the unit keeps training and its last durable save point stays; the
-                    #: next round asks again (after the other units' rotations or this unit's own handoff free bytes)
-                    deferrals = self.ev_unit / "relay_deferrals.jsonl"
-                    with deferrals.open("a") as fh:
-                        fh.write(json.dumps({"tag": tag, **{k: verdict[k] for k in (
-                            "utc", "bytes", "added_bytes", "capacity_bytes")}}) + "\n")
-                    if tag not in self.deferred_since_durable:
-                        self.deferred_since_durable.append(tag)
-                        durable = [r["tag"] for r in recs if r.get("verified") and not retired(r)
-                                   and (r.get("handoff") or {}).get("verified")]
-                        detail = {"deferred": list(self.deferred_since_durable), "last_durable": durable[-1:] or None,
-                                  **{k: verdict[k] for k in ("added_bytes", "bytes", "capacity_bytes")}}
-                        self.alert(f"RELAY_DEFERRED:{self.unit}:{tag}", detail)
-                        if len(self.deferred_since_durable) >= self.stall_after:
-                            self.alert(f"RELAY_ROTATION_STALLED:{self.unit}:{len(self.deferred_since_durable)}", detail)
-                    return {"tag": tag, "step": step, "deferred": True, "ledger": verdict}
-            #: the intent before any byte moves: a process that ends mid-upload leaves its planned bytes counted
-            #: (`parallel_units.object_state`: uncertain) until a removal confirms them absent
-            prior = [r for r in recs if r["tag"] == tag]
-            recs = [r for r in recs if r["tag"] != tag]
-            intent = {"tag": tag, "step": step, "state": "uploading", "planned_bytes": nbytes,
-                      "prefix": f"{self.prefix}/savepoints/{tag}", "attempt": self.attempt, "intent_utc": utc(),
-                      **({"earlier_tries": prior} if prior else {})}
-            recs.append(intent)
-            write_json(self.path, recs)
-            #: the time a copy of these bytes can take at the floor rates, never a fixed hour: a 2B save point is
-            #: about 22 GB, and a verifying download at 2.6 MB/s takes about 2.4 h
-            res = R.run_online("put", {"files": {k: str(v) for k, v in files.items()},
-                                       "prefix": f"{self.prefix}/savepoints/{tag}", "scratch": str(self.out_dir),
-                                       "message": f"{self.unit}: save point {tag}"},
-                               timeout_s=transfer_seconds(nbytes, self.d) + 600)
-            rec = {"tag": tag, "step": step, "planned_bytes": nbytes, **res, "latest_txt": tag,
-                   **({"earlier_tries": prior} if prior else {})}
-            recs[recs.index(intent)] = rec
-            write_json(self.path, recs)         #: what the poll pulls, before anything on the relay is deleted
+        if rec is None or not rec.get("verified"):
+            rec = self.upload(recs, rec, tag, step)
             if not rec.get("verified"):
+                self.watch(tag, rec.get("why") or rec.get("error") or rec.get("refused"))
                 return rec
+            recs = self.records()
+            rec = next(r for r in recs if r["tag"] == tag)
         #: uploaded and verified; only its record's publication is (re)tried, never the weights' upload
         h = handoff(rec, self.out_dir, f"{self.prefix}/savepoints", f"{self.unit}: {tag}", newest=True, d=self.d)
         rec["handoff_tries"] = int(rec.get("handoff_tries", 0)) + 1
         rec["handoff"] = h
         write_json(self.path, recs)
         if not rec["handoff"]["verified"]:
+            self.watch(tag, f"handoff: {h.get('why')}")
             return rec                          #: the previous save point stays until one hands off
         self.deferred_since_durable = []        #: a new durable save point: the rotation flows again
         for old in recs:
             if old is not rec and old["step"] < rec["step"] and old.get("verified") and not retired(old):
                 remove_now(old, f"{self.unit}: {old['tag']} superseded by {tag}")
-                write_json(self.path, recs)     #: a failure stays PENDING (`retired`): retried before the next upload
+                write_json(self.path, recs)     #: a failure stays PENDING (`retired`): retried on the upkeep's cadence
+        #: an older upload left uncertain is superseded now: cleaned on the upkeep's cadence (never recovered)
+        self.watch(tag)
         return rec
+
+    def upload(self, recs: list[dict], rec: dict | None, tag: str, step: int) -> dict:
+        """The latest save point's upload: admitted by the ledger for what it adds, its identity and intent recorded
+        before any byte moves, then sent (`relay.put`, ``no_overwrite``). Returns the record (or a deferral)."""
+        from shared.pod.parallel_units import identity, ledger_from_env, object_key, object_state
+        from stages.teacher_parent_initialization import relay as R
+        t = upkeep_terms(self.d)
+        prefix = f"{self.prefix}/savepoints/{tag}"
+        if rec is not None and not rec.get("verified") and not due(rec, "upload_tries", t["upload_retry_seconds"]):
+            return {**rec, "why": "the last upload of this save point failed moments ago: tried again later"}
+        ckpt = self.out_dir / "checkpoints" / tag
+        files = savepoint_files(ckpt)
+        nbytes = sum(f.stat().st_size for f in files.values())
+        sha, stat = local_identity(files, rec)
+        ident = identity({"files_sha256": sha})
+        if rec is not None and uncertain(rec) and identity(rec) != ident:
+            #: other bytes may be at this prefix (an earlier attempt's): confirmed absent before these are sent
+            st = reconcile(rec, d=self.d, scratch=self.out_dir, recover=False,
+                           message=f"{self.unit}: {tag} an earlier try of other bytes cleaned")
+            write_json(self.path, recs)
+            if st["outcome"] != "removed":
+                if st["state"] == "unreadable":
+                    self.alert(f"RELAY_STATE_UNKNOWN:{self.unit}:{tag}", st)
+                return {"tag": tag, "step": step, "waiting": True, "reconcile": st,
+                        "why": "an earlier try of other bytes at this prefix is not confirmed absent"}
+        ledger = ledger_from_env()
+        if ledger is not None:
+            if self.formula_bytes is not None and nbytes > ledger.bound(self.formula_bytes):
+                self.alert(f"RELAY_OBJECT_ABOVE_BOUND:{self.unit}:{tag}",
+                           {"bytes": nbytes, "bound": ledger.bound(self.formula_bytes),
+                            "formula_bytes": self.formula_bytes})
+            verdict = ledger.admit(nbytes, who=self.unit, what=f"save point {tag}",
+                                   key=object_key(self.ev_unit, "savepoint", tag, ident))
+            if not verdict["fits"]:
+                #: deferred, never forced: the unit keeps training and its last durable save point stays; the
+                #: next round asks again (after the other units' rotations or this unit's own handoff free bytes)
+                with (self.ev_unit / "relay_deferrals.jsonl").open("a") as fh:
+                    fh.write(json.dumps({"tag": tag, **{k: verdict[k] for k in (
+                        "utc", "bytes", "asked_bytes", "added_bytes", "capacity_bytes")}}) + "\n")
+                if tag not in self.deferred_since_durable:
+                    self.deferred_since_durable.append(tag)
+                    self.alert(f"RELAY_DEFERRED:{self.unit}:{tag}",
+                               {"deferred": list(self.deferred_since_durable),
+                                "last_durable_step": last_durable_step(recs) or None,
+                                **{k: verdict[k] for k in ("added_bytes", "asked_bytes", "capacity_bytes",
+                                                           "uncertain_bytes")}})
+                return {"tag": tag, "step": step, "deferred": True, "ledger": verdict,
+                        "why": "deferred: the ledger does not admit it now"}
+        #: the intent before any byte moves, with the identity of the bytes it sends: a process that ends mid-upload
+        #: leaves its planned bytes counted (`parallel_units.object_state`: uncertain) until a verification or a
+        #: confirmed cleanup settles them (`reconcile`)
+        prior = [r for r in recs if r["tag"] == tag]
+        recs = [r for r in recs if r["tag"] != tag]
+        intent = {"tag": tag, "step": step, "state": "uploading", "planned_bytes": nbytes, "prefix": prefix,
+                  "relay": R._repo(None), "files_sha256": sha, "bytes": {k: v[0] for k, v in stat.items()},
+                  "local_stat": stat, "attempt": self.attempt, "intent_utc": utc(), "intent_epoch": time.time(),
+                  "upload_tries": list((rec or {}).get("upload_tries") or []) + [{"utc": utc(), "attempt": self.attempt}],
+                  **({"earlier_tries": flat_tries(prior)} if prior else {})}
+        recs.append(intent)
+        write_json(self.path, recs)
+        #: the time a copy of these bytes can take at the floor rates, never a fixed hour: a 2B save point is
+        #: about 22 GB, and a verifying download at 2.6 MB/s takes about 2.4 h
+        res = R.run_online("put", {"files": {k: str(v) for k, v in files.items()}, "prefix": prefix,
+                                   "scratch": str(self.out_dir), "message": f"{self.unit}: save point {tag}",
+                                   "expected": sha, "no_overwrite": True},
+                           timeout_s=transfer_seconds(nbytes, self.d) + 600)
+        new = {**intent, **{k: v for k, v in res.items() if k not in ("files_sha256", "bytes")}, "latest_txt": tag,
+               "ended_utc": utc(), "ended_epoch": time.time()}
+        if res.get("files_sha256") not in (None, sha):
+            new["put_files_sha256"] = res["files_sha256"]
+        new["state"] = "verified" if new.get("verified") else object_state(new)
+        recs[recs.index(intent)] = new
+        write_json(self.path, recs)         #: what the poll pulls, before anything on the relay is deleted
+        if res.get("foreign"):
+            #: bytes no record of this unit counts (a lost attempt's, never in this evidence) at this prefix: cleaned,
+            #: then this save point is sent on the next round
+            rm = R.run_online("remove", {"record": {"relay": new["relay"], "prefix": prefix, "files_sha256": {}},
+                                         "message": f"{self.unit}: {tag} unrecorded bytes at the prefix cleaned",
+                                         "whole_prefix": True}, timeout_s=3600)
+            new["prefix_cleaned"] = {k: rm.get(k) for k in ("verified_absent", "removed_paths", "freed_bytes",
+                                                            "error", "utc")}
+            write_json(self.path, recs)
+        elif new["state"] == "uncertain":
+            self.alert(f"RELAY_UPLOAD_UNCERTAIN:{self.unit}:{tag}",
+                       {"error": str(res.get("error"))[:300], "planned_bytes": nbytes,
+                        "rule": "counted at its planned bytes; sent again to the same prefix, or recovered or "
+                                "cleaned once a later save point exists"})
+        return new
 
     def copy_small(self) -> None:
         dest = self.ev_unit / "train"
@@ -428,10 +702,70 @@ class SavepointMirror(threading.Thread):
 
     def close(self, wait_s: float = 60.0) -> bool:
         """Stop watching. A copy in progress (the upload, its verifying download, the handoff, the previous save
-        point's removal) is waited for up to ``wait_s``; True when the watcher has stopped."""
+        point's removal) is waited for up to ``wait_s``; True when the watcher has stopped. A round still waiting for
+        the relay lock gives up (`mirror_once`)."""
         self.stop.set()
         self.join(timeout=wait_s)
         self.copy_small()
+        return not self.is_alive()
+
+
+def settle_unit(name: str, out_dir: Path, ev_unit: Path, total_steps: int, prefix: str, d: dict) -> dict:
+    """The relay leftovers of a unit whose PROCESS ENDED while units beside it still run (their coordinator calls this,
+    under the relay lock, on the upkeep's cadence): what that process can no longer settle itself would otherwise stay
+    counted in the shared ledger for the rest of the session and hold the other units' rotations back (review
+    2026-12-15, section 5: a process that ends in the middle of an upload). The unit's own upkeep runs for it
+    (`SavepointMirror.upkeep`): an uncertain save point newer than its last durable one is recovered and handed off
+    when complete, else cleaned; superseded ones are removed; pending removals retried. An uncertain final is
+    recovered when complete (it is then the unit's verified final, published by its takeover) or cleaned. Its last
+    durable save point is never removed. Returns what was done and what is still open."""
+    m = SavepointMirror(name, out_dir, ev_unit, total_steps, prefix, d=d, attempt="settle")
+    out = {"utc": utc(), "upkeep": m.upkeep(None)}
+    fin = Path(ev_unit) / "final.json"
+    rec = read_json(fin) if fin.is_file() else None
+    if rec and uncertain(rec) and rec.get("prefix") and due(rec, "reconciled", upkeep_terms(d)["removal_retry_seconds"]):
+        out["final"] = reconcile(rec, d=d, scratch=Path(out_dir), recover=True,
+                                 message=f"{name}: an uncertain final settled after its process ended")
+        write_json(fin, rec)
+    recs = m.records()
+    out["open"] = ([r["tag"] for r in recs if uncertain(r)]
+                   + [r["tag"] for r in recs if r.get("verified") and not retired(r) and "removed" in r]
+                   + (["final"] if rec and uncertain(rec) else []))
+    return out
+
+
+class RelayKeeper(threading.Thread):
+    """A trained unit's relay upkeep while it evaluates (hours): ``step()`` -- the caller's: the final's handoff
+    retried, the save points it supersedes removed, uncertain objects settled -- every ``every`` seconds under the
+    relay lock, until `close`. Without it, a removal or handoff that failed once at the final waited for the end of
+    the evaluations, and the units beside it waited for its bytes (review 2026-12-15, P1-2)."""
+
+    def __init__(self, step, every: float, ev_unit: Path, *, lock_poll_s: float = 1.0):
+        super().__init__(daemon=True)
+        self.step_fn, self.every, self.ev_unit, self.lock_poll_s = step, float(every), Path(ev_unit), lock_poll_s
+        self.stop = threading.Event()
+        self.rounds = 0
+
+    def once(self) -> dict | None:
+        from shared.pod.parallel_units import RelayLockTimeout, relay_lock
+        try:
+            with relay_lock(stop=self.stop.is_set, poll_s=self.lock_poll_s):
+                self.rounds += 1
+                return self.step_fn()
+        except RelayLockTimeout:
+            return None
+
+    def run(self):
+        while not self.stop.wait(self.every):
+            try:
+                self.once()
+            except Exception as exc:  # noqa: BLE001 -- recorded; the evaluation goes on
+                with (self.ev_unit / "relay_upkeep_errors.log").open("a") as fh:
+                    fh.write(f"{utc()} {type(exc).__name__}: {str(exc)[:500]}\n")
+
+    def close(self, wait_s: float = 600.0) -> bool:
+        self.stop.set()
+        self.join(timeout=wait_s)
         return not self.is_alive()
 
 
@@ -627,11 +961,12 @@ def memory_telemetry(out_dir: Path) -> dict:
             "oom_phase": ooms[-1].get("phase_in_progress") if ooms else None}
 
 
-def keep_for_final_room(ev_unit: Path, name: str) -> dict:
+def keep_for_final_room(ev_unit: Path, name: str, d: dict | None = None) -> dict:
     """Room for a unit's final from its OWN save points only, never its last recoverable one: every verified save
     point except the latest handed-off one (or, when none handed off, the latest verified one) is removed -- a newer
-    one whose handoff failed is not findable by a takeover's listing, an older one is superseded. Returns what was
-    freed, what stays pending and the save point kept."""
+    one whose handoff failed is not findable by a takeover's listing, an older one is superseded -- and every
+    uncertain upload of a save point is cleaned (`reconcile`, never recovered: the final supersedes it). Returns what
+    was freed, what stays pending and the save point kept."""
     p = Path(ev_unit) / "savepoints.json"
     recs = read_json(p) if p.is_file() else []
     live = [r for r in recs if r.get("verified") and not retired(r)]
@@ -644,19 +979,21 @@ def keep_for_final_room(ev_unit: Path, name: str) -> dict:
         ok = remove_now(r, f"{name}: {r['tag']} removed for the final's room (kept {keep['tag'] if keep else None})")
         write_json(p, recs)
         (freed if ok else pending).append(r["tag"])
-    return {"kept": keep["tag"] if keep else None, "freed": freed, "pending": pending, "utc": utc()}
+    cleaned = reconcile_save_points(ev_unit, name, Path(ev_unit), d or DURABILITY, recover=False)
+    return {"kept": keep["tag"] if keep else None, "freed": freed, "pending": pending, "uncertain": cleaned,
+            "utc": utc()}
 
 
-def retire_save_points(ev_unit: Path, name: str) -> None:
-    """Every verified save point of the unit, permanently removed from the relay: called only once its final weights
-    have handed off, so a replacement attempt finds the final instead."""
-    from stages.teacher_parent_initialization import relay as R
+def retire_save_points(ev_unit: Path, name: str, d: dict | None = None) -> None:
+    """Every verified save point of the unit, permanently removed from the relay, and every uncertain upload of one
+    cleaned: called only once its final weights have handed off, so a replacement attempt finds the final instead."""
     sp_path = ev_unit / "savepoints.json"
     recs = read_json(sp_path) if sp_path.is_file() else []
     for sp in recs:
         if sp.get("verified") and not retired(sp):
             remove_now(sp, f"{name}: {sp['tag']} superseded by the verified final weights")
             write_json(sp_path, recs)       #: a failure stays PENDING: `retry_pending_removals` tries it again
+    reconcile_save_points(ev_unit, name, Path(ev_unit), d or DURABILITY, recover=False)
 
 
 # ---- evaluation ---------------------------------------------------------------------------------------------------------

@@ -21,7 +21,10 @@ authorized_plan_problems`). What the children share is coordinated here, on the 
   one transient save point exists across the arms.
 
 After the release the arms are independent: a child that fails is recorded, never stops the other, and keeps its last
-verified save point; the session ends when every child has ended. Each child's markers are relayed as
+verified save point; the session ends when every child has ended. A child that ended while another still runs leaves
+nothing to block it: its relay leftovers -- an upload its process could not finish, a removal it could not retry --
+are settled here under the relay lock on the upkeep's cadence (`settle_ended`, `train_driver.settle_unit`), so the
+shared ledger counts only what the relay may really hold. Each child's markers are relayed as
 ``MARKER:ARM_<arm>=<marker>`` (never a session terminal); the session's own terminal is written once, at the end:
 ALL_DONE when every arm's driver ended ALL_DONE, else RUN_FAILED (``pair.json`` names each arm's outcome).
 """
@@ -102,7 +105,38 @@ def start_timing(out: Path) -> dict:
             for n, r in units.items()}
 
 
-def run(a, *, popen=subprocess.Popen, clock=time.time, sleep=time.sleep) -> dict:
+def settle_ended(arm: str, plan_path: str, out: Path, lock: Path, prefix_root: str | None, *, wait_s: float = 600.0,
+                 settle=None) -> dict:
+    """An ended child's relay leftovers, settled under the relay lock (`train_driver.settle_unit`, each unit of the
+    arm's plan); the lock is waited for no longer than ``wait_s`` (the step is then retried on the next round)."""
+    from shared.pod.parallel_units import RelayLockTimeout, relay_lock
+    from stages.teacher_parent_initialization import train_driver as TD
+    try:
+        p = Path(plan_path) if Path(plan_path).is_absolute() else REPO / plan_path
+        plan = json.loads(p.read_text())
+        dur = TD.durability(plan)
+        root = prefix_root or plan["relay_prefix_root"]
+    except Exception as exc:  # noqa: BLE001 -- recorded; nothing on the relay is touched
+        return {"utc": utc(), "skipped": f"the plan {plan_path} is not readable here: {type(exc).__name__}: {exc}"}
+    rows = {}
+    try:
+        with relay_lock(lock, deadline=time.time() + wait_s):
+            for name in plan["unit_order"]:
+                u = next(x for x in plan["units"] if x["unit"] == name)
+                cfg = u["config"]
+                try:
+                    rows[name] = (settle or TD.settle_unit)(name, Path(cfg.get("out_dir") or out / arm / name),
+                                                            out / arm / name,
+                                                            int(cfg["schedule"]["total_steps"]),
+                                                            f"{root}/{arm}/{name}", dur)
+                except Exception as exc:  # noqa: BLE001 -- recorded; the session goes on, tried again later
+                    rows[name] = {"error": f"{type(exc).__name__}: {str(exc)[:300]}", "open": ["unknown"]}
+    except RelayLockTimeout as exc:
+        return {"utc": utc(), "skipped": str(exc)}
+    return {"utc": utc(), "units": rows, "open": sorted({t for r in rows.values() for t in r.get("open", [])})}
+
+
+def run(a, *, popen=subprocess.Popen, clock=time.time, sleep=time.sleep, settle=None) -> dict:
     from shared.pod.parallel_units import LEDGER_ENV, LOCK_ENV, Barrier, RelayLedger
     plans = [x for x in a.plans.split(",") if x]
     hours = [x for x in a.unit_deadline_hours.split(",") if x]
@@ -170,11 +204,26 @@ def run(a, *, popen=subprocess.Popen, clock=time.time, sleep=time.sleep) -> dict
                                             poll_s=a.poll_seconds)
     mark("PAIR_RELEASED" if doc["barrier"]["result"]["released"] else "PAIR_ABORTED")
     write_json(out / "pair.json", doc)
+    from stages.teacher_parent_initialization import train_driver as TD
+    every = {arm: float(TD.upkeep_terms(TD.durability(json.loads(
+        (Path(pl) if Path(pl).is_absolute() else REPO / pl).read_text())))["keeper_every_seconds"])
+        for arm, pl in zip(arms, plans)}
     while any(p.poll() is None for p in procs.values()):
         relay_markers()
         for arm, p in procs.items():
             if p.poll() is not None and "ended_utc" not in doc["arms"][arm]:
                 doc["arms"][arm].update(ended_utc=utc(), returncode=p.returncode)
+                write_json(out / "pair.json", doc)
+            st = doc["arms"][arm].get("settle") or {}
+            others = any(q.poll() is None for x, q in procs.items() if x != arm)
+            if p.poll() is not None and others and st.get("open", True) and (
+                    not st.get("utc_epoch") or clock() - st["utc_epoch"] >= every[arm]) \
+                    and int(st.get("rounds", 0)) < int(TD.UPKEEP["removal_attempts_max"]):
+                #: an ended child's leftovers must not hold the arms still running back
+                got = settle_ended(arm, doc["arms"][arm]["plan"], out, lock, a.prefix_root, settle=settle)
+                doc["arms"][arm]["settle"] = {"utc_epoch": clock(), "rounds": int(st.get("rounds", 0)) + 1,
+                                              "open": got.get("open", True) if "skipped" not in got else True,
+                                              "last": got}
                 write_json(out / "pair.json", doc)
         sleep(a.poll_seconds)
     relay_markers()

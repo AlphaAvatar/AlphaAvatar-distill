@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-14 (UTC). After the maintainer's third FL review (Phase A accepted): relay transport copies retired, three protected models relocated to the dev box and verified, the relay capacity bug (P1) fixed, plans re-derived, re-quoted; Phase B READY_FOR_REVIEW (`docs/stages/stage-1/depth_recurrence/V3_MSE_FL_PHASE_B_STORAGE.md`). Project cap $1,415. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
+**Updated:** 2026-12-15 (UTC). After the maintainer's fourth FL review (storage round accepted): Phase B's save reliability fixed at $0 (P1-1 uncertain uploads settled and never priced twice, P1-2 a resumed pair holds both finals, P2 the relay lock's wait bounded); two-process fault replay accepted; Phase B READY_FOR_REVIEW (`docs/stages/stage-1/depth_recurrence/V3_MSE_FL_PHASE_B_RELIABILITY.md`). Project cap $1,415. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,7 +9,18 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. FL ROUND: PHASE A COMPLETE AND ACCEPTED, PHASE B (TWO PARALLEL V3 RECOVERIES) READY_FOR_REVIEW, NOT GRANTED. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME (as read live 2026-12-14T20:03Z; a session reads the provider live before acting).**
+**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. FL ROUND: PHASE A COMPLETE AND ACCEPTED, PHASE B (TWO PARALLEL V3 RECOVERIES) READY_FOR_REVIEW, NOT GRANTED. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME (as read live 2026-12-15T06:17Z; a session reads the provider live before acting).**
+- **Phase B save reliability (maintainer's fourth FL review, base `02f13c2b`; budget $0).**
+  - Accepted: the storage round (cleanup, three relocations, protection, capacity fix); the quote $56.48 / cap
+    $71.9681 per session and cumulative / $1.00 reserve as formal. No further deletion or relocation, no storage
+    bought, no cap raise. Not granted: formal training, GPU canary, evaluation.
+  - P1-1: intents carry their bytes' identity; the ledger keys objects by identity and asks a same-object retry
+    only what it adds; uncertain objects are probed: complete → verified, else cleaned and confirmed absent,
+    unreadable → kept. P1-2: a resumed pair's capacity holds both finals (16,032,911,360 B; a first training
+    unchanged, 59.49 GiB); trained units keep their relay upkeep running. P2: the relay lock takes a deadline.
+  - Replay `results/fl_relay_rehearsal.json`: base fails the review's counterexamples in both orders; fixed
+    accepts every scenario. Readiness `results/phase_b_readiness_20261215.json`: gate ACCEPTED (59.49 of
+    62.297 GiB), budget fundable ($76.1352 left, balance $76.1433), plans byte-identical, L40S Low in 8 of 9 DCs.
 - **Phase B storage and capacity (maintainer's third FL review, brief dated 2026-12-15; budget $0).**
   - Accepted: Phase A's results, R-FL's and U-FL-16's selections and mappings. Phase B stays one pod, two L40S, a
     synchronized start; no HF storage bought, no sequential single-arm runs, cap $1,415. Not authorized: Phase B

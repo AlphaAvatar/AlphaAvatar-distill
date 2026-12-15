@@ -340,11 +340,15 @@ def storage(relay: dict) -> dict:
             "governance": "not the parallel start the maintainer chose (section 4 of the review): needs their decision; "
                           "the science is unchanged (each arm trains as designed)"},
         "pair_within_the_current_room": {
-            "feasible": False,
-            "why": f"two settled save points ({2 * sp / GIB:.2f} GiB) and one in rotation ({sp / GIB:.2f} GiB) need "
-                   f"{3 * sp / GIB:.2f} GiB > {after_a / GIB:.2f} GiB: every rotation would wait for room it never "
-                   "gets (each arm uploads its next save point before it removes its last), and the launch's relay "
-                   "gate refuses it"},
+            #: computed from the live room (it read False as a constant while the room was 42.55 GiB; 2026-12-15)
+            "feasible": after_a >= pair["need_bytes"], "need_gib": pair["need_gib"],
+            "slack_gib": round((after_a - pair["need_bytes"]) / GIB, 2),
+            "why": (f"the pair's need ({pair['need_gib']} GiB: two settled save points and one in rotation, "
+                    f"{3 * sp / GIB:.2f} GiB at the formula sizes, each object at its admission size, and the "
+                    f"margin) {'fits' if after_a >= pair['need_bytes'] else 'exceeds'} the room "
+                    f"({after_a / GIB:.2f} GiB)"
+                    + ("" if after_a >= pair["need_bytes"] else ": every rotation would wait for room it never gets, "
+                       "and the launch's relay gate refuses it"))},
         "retire_dead_weights_first": {
             "feasible": False,
             "why": "the 2026-12-14 audit found under 14 GiB that AGENTS.md 2.5's standing rule could retire, short of "

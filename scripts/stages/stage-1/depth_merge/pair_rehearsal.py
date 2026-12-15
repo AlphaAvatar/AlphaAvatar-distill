@@ -113,10 +113,36 @@ class DirRelay:
         if op == "remove":
             shutil.rmtree(self.root / payload["record"]["prefix"], ignore_errors=True)
             return {"verified_absent": True, "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+        if op == "probe":
+            d = self.root / payload["prefix"]
+            exp = payload.get("expected") or {}
+            there = {k: sha(d / k) for k in exp if (d / k).is_file()}
+            state = ("absent" if not d.exists() or not any(d.rglob("*")) else
+                     "complete" if exp and there == exp else
+                     "foreign" if any(there[k] != exp[k] for k in there) else "partial")
+            return {"prefix": payload["prefix"], "state": state, "readable": True, "verified": True}
+        if op == "verify":
+            rec = payload["record"]
+            got = {k: sha(self.root / rec["prefix"] / k) if (self.root / rec["prefix"] / k).is_file() else None
+                   for k in rec["files_sha256"]}
+            return {"downloaded_sha256": got, "verified": got == rec["files_sha256"]}
         raise ValueError(op)
 
     def lfs_sha(self, paths):
         return {q: sha(self.root / q) for q in paths if (self.root / q).is_file()}
+
+    def settle(self, *args):
+        """`train_driver.settle_unit` in the pair driver's own process (the coordinator settles an ended arm) with this
+        process's relay calls going to the double for the call only: the rehearsal's parent is the test process, whose
+        modules other tests share."""
+        from stages.teacher_parent_initialization import relay as R
+        from stages.teacher_parent_initialization import train_driver as TD
+        saved = (R.run_online, TD.handoff, TD._sleep)
+        try:
+            self.install()
+            return TD.settle_unit(*args)
+        finally:
+            R.run_online, TD.handoff, TD._sleep = saved
 
     def install(self) -> None:
         """This process's relay calls go to the double (the trainer's handoff: findable unless scripted to fail)."""
@@ -354,7 +380,7 @@ def run_pair(name: str, modes: dict, work: Path, *, barrier_s: float | None = No
     usage.write_text("")
     sampler = Sampler(relay)
     sampler.start()
-    doc = PD.run(a, popen=popen_for(modes, work / "relay", work / pod, late_s=15.0))
+    doc = PD.run(a, popen=popen_for(modes, work / "relay", work / pod, late_s=15.0), settle=relay.settle)
     sampler.stop.set()
     sampler.join(2)
     peak = max([sampler.peak, start_bytes] + [int(x) for x in usage.read_text().split()])

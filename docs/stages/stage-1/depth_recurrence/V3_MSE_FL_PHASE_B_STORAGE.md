@@ -245,6 +245,12 @@ HF 缓存也保留，因为离线读取路径可能用到它。本轮只删除�
    等待上限是 `durability.final_room_wait_s`，默认 1 小时。重放中两者是依次发生的，真实运行中依赖账本加锁和这段等待；
    如果等待超时，`secure_final` 停止：final 留在 pod 上，最后一个可恢复的保存点留在 relay 上。
 
+   **更正（2026-12-15，维护者审核 P2 和 P1-2）：** 上面“等待上限是 1 小时”在 `02f13c2b` 的代码中不成立。
+   等 relay 锁是一次阻塞调用，没有上限；`secure_final` 只有在收到 `NoRelayRoom` 后才检查时间。
+   双路接续时，后到一路的 final 依赖先到一路的删除；删除失败一次，就会等满 3,600 秒然后失败。
+   两处都已修复：等锁和等容量现在受同一个截止时间约束，双路接续的容量覆盖两个 final 同时存在。
+   见 [`V3_MSE_FL_PHASE_B_RELIABILITY.md`](V3_MSE_FL_PHASE_B_RELIABILITY.md)。
+
 ## 验证
 
 三个测试集分开报告（AGENTS.md 2.8a）。

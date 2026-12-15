@@ -1,0 +1,102 @@
+{
+ "schema": "aadistill.provider.gpu_offer_reading/v1",
+ "utc": "2026-12-15T06:16:35Z",
+ "what": "RunPod GraphQL gpuTypes(NVIDIA L40S).lowestPrice(gpuCount) read-only, $0 (the query SessionRunner.check_gpu_offered runs)",
+ "one_gpu": {
+  "secure_price_usd_per_gpu_hour": 1.09,
+  "stock_status": "Low"
+ },
+ "two_gpus_one_pod": {
+  "secure_price_usd_per_gpu_hour": 1.09,
+  "stock_status": "Low"
+ },
+ "reading": "stock is a hint, never the create's answer",
+ "authorizes": "nothing",
+ "by_datacenter": {
+  "utc": "2026-12-15T06:16:48Z",
+  "query": "dataCenters.gpuAvailability (tool_pilot.placement, read-only, $0)",
+  "rows": [
+   {
+    "id": "EU-NL-1",
+    "name": "EU-NL-1",
+    "location": "Europe",
+    "listed": true,
+    "storage_support": true,
+    "stock": "Low",
+    "available": true
+   },
+   {
+    "id": "EUR-IS-1",
+    "name": "EUR-IS-1",
+    "location": "Europe",
+    "listed": true,
+    "storage_support": true,
+    "stock": "Low",
+    "available": true
+   },
+   {
+    "id": "EUR-IS-2",
+    "name": "EUR-IS-2",
+    "location": "Europe",
+    "listed": true,
+    "storage_support": false,
+    "stock": "Low",
+    "available": true
+   },
+   {
+    "id": "OC-AU-1",
+    "name": "OC-AU-1",
+    "location": "Australia",
+    "listed": true,
+    "storage_support": false,
+    "stock": "Low",
+    "available": true
+   },
+   {
+    "id": "US-MO-1",
+    "name": "US-MO-1",
+    "location": "United States",
+    "listed": true,
+    "storage_support": false,
+    "stock": "Low",
+    "available": true
+   },
+   {
+    "id": "US-NC-1",
+    "name": "US-NC-1",
+    "location": "United States",
+    "listed": true,
+    "storage_support": true,
+    "stock": "Low",
+    "available": true
+   },
+   {
+    "id": "US-TX-3",
+    "name": "US-TX-3",
+    "location": "United States",
+    "listed": true,
+    "storage_support": true,
+    "stock": "Low",
+    "available": true
+   },
+   {
+    "id": "US-TX-4",
+    "name": "US-TX-4",
+    "location": "United States",
+    "listed": true,
+    "storage_support": false,
+    "stock": "Low",
+    "available": true
+   },
+   {
+    "id": "US-IL-1",
+    "name": "US-IL-1",
+    "location": "United States",
+    "listed": true,
+    "storage_support": true,
+    "stock": null,
+    "available": false
+   }
+  ]
+ }
+}

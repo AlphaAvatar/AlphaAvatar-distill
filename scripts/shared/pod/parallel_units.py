@@ -16,18 +16,28 @@ it needs no network and holds only while the pod does.
   The coordinator's heartbeat, every arrival, the release or the abort and its reason are files and records.
 * **Relay lock** (`relay_lock`): one exclusive ``flock`` on a pod-wide file (``AADISTILL_RELAY_LOCK``) around each
   relay mutation sequence (a save point's upload, verifying download, handoff and the previous one's removal; a
-  final's put): never two units' sequences interleave. Without the variable it does nothing.
+  final's put): never two units' sequences interleave. Without the variable it does nothing. A caller with a deadline
+  (``deadline``, an epoch) waits for the lock only until then (`RelayLockTimeout`): the lock is polled, never waited
+  for in one blocking call, so a wait bound is a bound (maintainer review 2026-12-15, P2).
 * **Relay ledger** (`RelayLedger`, ``AADISTILL_RELAY_LEDGER``): what the units of this session may ADD to the relay
   (``capacity_bytes``, the room the launch verified), counted in BYTES from every unit's own durable records -- held
   save points, save points whose removal is not confirmed, uploads in flight or failed (their planned bytes, until a
   removal confirms them absent), finals -- against the holding when the session started. A new upload is admitted
   only under the relay lock and only when it fits (`admit`); space is never allocated twice before a removal is
   confirmed. Because it is derived from the records the poll secures, a takeover recomputes it exactly.
+
+  Every object is counted under its KEY (`object_key`: the unit's evidence directory, the kind, the tag or prefix and
+  the IDENTITY of the bytes it was meant to hold, the sha256 of every file). A retry of an uncertain upload -- the same
+  object, the same bytes, the same prefix -- is admitted for what it adds beyond what that key already holds, so the
+  object is never priced twice (review 2026-12-15, P1-1: a retried save point asked for a second full save point and
+  the rotation blocked for good). An earlier try of other bytes at the same tag that is not confirmed absent stays
+  counted on its own.
 """
 from __future__ import annotations
 
 import contextlib
 import fcntl
+import hashlib
 import json
 import os
 import time
@@ -204,25 +214,81 @@ class Barrier:
             self.sleep(poll_s)
 
 
+class RelayLockTimeout(TimeoutError):
+    """The relay lock was not acquired before the caller's deadline (another unit's relay sequence held it)."""
+
+
+def _acquire_bounded(fh, *, deadline: float | None, clock, stop, poll_s: float) -> bool:
+    """Take the exclusive flock on ``fh`` as a BLOCKING waiter (woken the moment the holder releases, as a plain
+    ``flock`` is: a polling waiter can starve behind a holder that takes the lock again at once), but give up at
+    ``deadline`` (an epoch of ``clock``) or when ``stop()``. The blocking call runs in a helper thread; when the wait is
+    given up, the helper releases the lock the instant it gets it and closes ``fh`` (it then owns the file). Returns
+    True when this caller holds the lock."""
+    import threading
+    try:
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)        #: free now: taken at once, whatever the bound
+        return True
+    except BlockingIOError:
+        pass
+    gate, got = threading.Lock(), threading.Event()
+    state = {"acquired": False, "cancelled": False}
+
+    def take():
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+        with gate:
+            if state["cancelled"]:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+                fh.close()
+                return
+            state["acquired"] = True
+        got.set()
+    threading.Thread(target=take, daemon=True, name="relay-lock-wait").start()
+    while True:
+        left = None if deadline is None else deadline - clock()
+        if got.wait(timeout=poll_s if left is None else max(0.0, min(poll_s, left))):
+            return True
+        if (left is not None and deadline - clock() <= 0) or (stop is not None and stop()):
+            with gate:
+                if state["acquired"]:
+                    return True
+                state["cancelled"] = True
+            return False
+
+
 @contextlib.contextmanager
-def relay_lock(path: str | os.PathLike | None = None, *, timing: dict | None = None):
+def relay_lock(path: str | os.PathLike | None = None, *, timing: dict | None = None, deadline: float | None = None,
+               poll_s: float = 1.0, clock=time.time, sleep=time.sleep, stop=None):
     """Hold the pod-wide relay lock (``path``, else ``$AADISTILL_RELAY_LOCK``); a no-op without either. ``timing``
-    (optional) receives the seconds waited and held."""
+    (optional) receives the seconds waited (``waited_seconds``, set once the lock is held) and held. ``deadline`` (an
+    epoch of ``clock``): the wait ends there with `RelayLockTimeout` -- never later than one ``poll_s`` past it; ``stop``
+    (optional, ``() -> bool``) ends it the same way (a watcher that was told to stop). The waiter is a blocking one
+    either way (`_acquire_bounded`), so it is woken the moment the lock is released. Without a deadline and a stop the
+    wait is unbounded (each holder bounds its own sequence). ``sleep`` is kept for callers that pass it."""
     p = path or os.environ.get(LOCK_ENV)
     if not p:
         yield
         return
     Path(p).parent.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
-    with open(p, "a+") as fh:
+    fh = open(p, "a+")
+    if deadline is None and stop is None:
         fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
-        t1 = time.time()
-        try:
-            yield
-        finally:
-            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
-            if timing is not None:
-                timing.update(waited_seconds=round(t1 - t0, 1), held_seconds=round(time.time() - t1, 1))
+    elif not _acquire_bounded(fh, deadline=deadline, clock=clock, stop=stop, poll_s=poll_s):
+        if timing is not None:
+            timing.update(waited_seconds=round(time.time() - t0, 1), acquired=False)
+        raise RelayLockTimeout(f"the relay lock {p} was not free "
+                               f"{'by the deadline' if deadline is not None else 'before the wait was stopped'} "
+                               f"({time.time() - t0:.1f} s waited)")
+    t1 = time.time()
+    if timing is not None:
+        timing.update(waited_seconds=round(t1 - t0, 1), acquired=True)
+    try:
+        yield
+    finally:
+        fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+        fh.close()
+        if timing is not None:
+            timing.update(held_seconds=round(time.time() - t1, 1))
 
 
 # ---- the relay ledger ------------------------------------------------------------------------------------------------
@@ -238,7 +304,8 @@ def record_bytes(r: dict) -> int:
 def object_state(r: dict) -> str:
     """``removed`` (the relay confirmed it absent) | ``held`` (verified; a removal not confirmed keeps it held) |
     ``refused`` (refused before any byte moved) | ``uncertain`` (an upload in flight when its process ended, or one that
-    failed after bytes may have moved: counted at its planned bytes until a removal confirms it absent)."""
+    failed after bytes may have moved: counted at its planned bytes until a removal confirms it absent, or a verifying
+    download makes it ``held``)."""
     if (r.get("removed") or {}).get("verified_absent") is True:
         return "removed"
     if r.get("verified") is True:
@@ -248,11 +315,48 @@ def object_state(r: dict) -> str:
     return "uncertain"
 
 
+def identity(r: dict) -> str:
+    """The identity of the bytes a record holds or meant to hold: the sha256 of its files' sha256s (``files_sha256``,
+    which an intent carries from before its upload), or ``unknown`` (a record that never named them)."""
+    f = r.get("files_sha256")
+    if not isinstance(f, dict) or not f:
+        return "unknown"
+    return hashlib.sha256(json.dumps(f, sort_keys=True).encode()).hexdigest()[:24]
+
+
+def object_key(unit_dir, kind: str, tag_or_prefix: str, ident: str) -> str:
+    """One relay object of one unit: its evidence directory (resolved), ``savepoint`` / ``final``, its tag (a save
+    point) or prefix (a final), and its bytes' `identity`."""
+    return f"{os.path.realpath(str(unit_dir))}|{kind}|{tag_or_prefix}|{ident}"
+
+
+def _tries(r: dict):
+    """``r`` and every earlier try nested in it (``earlier_tries``) of OTHER bytes that is neither confirmed absent nor
+    refused: an object the relay may still hold besides ``r``'s own (a try of the same bytes is the same object)."""
+    yield r
+    for e in r.get("earlier_tries") or []:
+        if not isinstance(e, dict) or object_state(e) in ("removed", "refused"):
+            continue
+        if identity(e) != "unknown" and identity(e) == identity(r):
+            continue
+        yield from _tries(e)
+
+
 def occupancy(roots) -> dict:
     """Every relay object the units under ``roots`` hold, from their own records (``*/savepoints.json``,
-    ``*/final.json``): one entry per object prefix (a re-upload of a tag goes to the same objects), counted by
-    `object_state`."""
-    seen: dict[tuple, dict] = {}
+    ``*/final.json``): one entry per object (`object_key`: a re-upload of the same bytes to a tag goes to the same
+    objects), counted by `object_state`; an earlier try of other bytes still counted on its own (`_tries`)."""
+    seen: dict[str, dict] = {}
+
+    def count(unit_dir: Path, kind: str, ref: str, what: str, r: dict) -> None:
+        key = object_key(unit_dir, kind, ref, identity(r))
+        st = object_state(r)
+        prev = seen.get(key)
+        if prev is not None and prev["state"] == "removed":
+            return
+        n = 0 if st in ("refused", "removed") else record_bytes(r)
+        if st == "removed" or prev is None or n > prev["bytes"]:
+            seen[key] = {"unit": unit_dir.name, "what": what, "state": st, "bytes": n, "key": key}
     for root in roots:
         root = Path(root)
         if not root.is_dir():
@@ -260,24 +364,13 @@ def occupancy(roots) -> dict:
         for sp in sorted(root.rglob("savepoints.json")):
             recs = _read(sp) or []
             for r in recs if isinstance(recs, list) else []:
-                key = (str(sp.parent), "savepoint", str(r.get("tag")))
-                st = object_state(r)
-                prev = seen.get(key)
-                if prev is not None and prev["state"] == "removed":
-                    continue
-                if st == "removed":
-                    seen[key] = {"unit": sp.parent.name, "what": f"save point {r.get('tag')}", "state": st, "bytes": 0}
-                    continue
-                n = 0 if st == "refused" else record_bytes(r)
-                if prev is None or n > prev["bytes"]:
-                    seen[key] = {"unit": sp.parent.name, "what": f"save point {r.get('tag')}", "state": st, "bytes": n}
+                for t in _tries(r):
+                    count(sp.parent, "savepoint", str(t.get("tag", r.get("tag"))), f"save point {r.get('tag')}", t)
         for f in sorted(root.rglob("final.json")):
             r = _read(f) or {}
-            st = object_state(r)
-            n = 0 if st in ("refused", "removed") else record_bytes(r)
-            seen[(str(f.parent), "final", str(r.get("prefix")))] = {"unit": f.parent.name, "what": "final",
-                                                                     "state": st, "bytes": n}
-    items = sorted(seen.values(), key=lambda x: (x["unit"], x["what"]))
+            for t in _tries(r):
+                count(f.parent, "final", str(t.get("prefix")), "final", t)
+    items = sorted(seen.values(), key=lambda x: (x["unit"], x["what"], x["key"]))
     return {"bytes": sum(x["bytes"] for x in items), "items": [x for x in items if x["bytes"] > 0]}
 
 
@@ -345,17 +438,33 @@ class RelayLedger:
             else:
                 added += occ["bytes"] - int(b["bytes"])
         return {"held_bytes": held, "added_bytes": added, "capacity_bytes": int(self.doc["capacity_bytes"]),
+                "uncertain_bytes": sum(x["bytes"] for x in items if x["state"] == "uncertain"),
                 "items": items, "unregistered": missing}
 
-    def admit(self, nbytes: int, *, who: str, what: str) -> dict:
-        """Whether ``nbytes`` more fit the allowance now (call under the relay lock); logged either way. Refused while
-        a root has no baseline (its unit has not taken over yet)."""
+    def admit(self, nbytes: int, *, who: str, what: str, key: str | None = None) -> dict:
+        """Whether an object of ``nbytes`` fits the allowance now (call under the relay lock); logged either way.
+        Refused while a root has no baseline (its unit has not taken over yet). ``key`` (`object_key`): the object
+        this upload writes; what that key already holds (an uncertain earlier try of the SAME bytes at the same
+        prefix) is credited, so only what the upload can add beyond it is asked (``asked_bytes``)."""
         u = self.usage()
-        fits = not u["unregistered"] and u["added_bytes"] + int(nbytes) <= u["capacity_bytes"]
-        doc = {"utc": _utc(), "who": who, "what": what, "bytes": int(nbytes), "added_bytes": u["added_bytes"],
-               "after_bytes": u["added_bytes"] + int(nbytes), "capacity_bytes": u["capacity_bytes"], "fits": fits,
-               "unregistered": u["unregistered"],
+        counted = sum(int(x["bytes"]) for x in u["items"] if key is not None and x.get("key") == key)
+        ask = max(0, int(nbytes) - counted)
+        fits = not u["unregistered"] and u["added_bytes"] + ask <= u["capacity_bytes"]
+        doc = {"utc": _utc(), "who": who, "what": what, "bytes": int(nbytes), "already_counted_bytes": counted,
+               "asked_bytes": ask, "added_bytes": u["added_bytes"], "after_bytes": u["added_bytes"] + ask,
+               "capacity_bytes": u["capacity_bytes"], "fits": fits, "unregistered": u["unregistered"],
+               "uncertain_bytes": u["uncertain_bytes"],
                "held": [f"{x['unit']}: {x['what']} ({x['state']}, {x['bytes']})" for x in u["items"]]}
+        with self.log_path.open("a") as fh:
+            fh.write(json.dumps(doc, default=str) + "\n")
+        return doc
+
+    def note(self, event: str, **detail) -> dict:
+        """One line in the ledger's log besides the admissions (a reconciliation, a cleanup, a recovery) with the
+        usage after it: the log is the session's whole capacity history."""
+        u = self.usage()
+        doc = {"utc": _utc(), "event": event, **detail, "added_bytes": u["added_bytes"],
+               "capacity_bytes": u["capacity_bytes"], "uncertain_bytes": u["uncertain_bytes"]}
         with self.log_path.open("a") as fh:
             fh.write(json.dumps(doc, default=str) + "\n")
         return doc

@@ -9,6 +9,13 @@ registered recipe and packing). It is DMR1's second variant (review report:
 pre-training gradient diagnostic on R's init is the only authorized work; section 4 keeps the 2026-11-26 design as it
 was. Stage 6 is not started.
 
+**Status (2026-12-15 UTC, after the maintainer's fourth review): the storage round ACCEPTED; Phase B's save reliability fixed at $0, READY_FOR_REVIEW** ([`V3_MSE_FL_PHASE_B_RELIABILITY.md`](V3_MSE_FL_PHASE_B_RELIABILITY.md)).
+An uncertain upload is settled against the relay and never priced twice (P1-1); a resumed pair holds both finals
+at once (P1-2: 16,032,911,360 B, a first training unchanged at 59.49 GiB); the final's wait for the relay lock is
+bounded by the session's deadline (P2). A two-process replay with injected faults accepts every scenario; the
+review base fails the four counterexamples in both arm orders. The launch's relay gate accepts 59.49 GiB of
+62.297 GiB; the budget is fundable; the quote is unchanged; the plans re-derive byte for byte. Not granted.
+
 **Status (2026-12-14 UTC, after the maintainer's third review): Phase A ACCEPTED; Phase B's storage made and its relay
 capacity bug fixed, READY_FOR_REVIEW** ([`V3_MSE_FL_PHASE_B_STORAGE.md`](V3_MSE_FL_PHASE_B_STORAGE.md)). Relay transport copies
 retired; R's init, R's seed-20260801 final and V3-MSE-R's final relocated to the dev box, verified; the relay holds

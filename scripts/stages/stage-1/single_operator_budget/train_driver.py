@@ -211,7 +211,10 @@ def train_unit(u: dict, row: dict, ev_unit: Path, out_dir: Path, unit_prefix: st
     row["start_timing"]["first_logged_step"] = first_logged_step(out_dir)
     save()
     if rc != 0:
-        mirror.mirror_once()                    #: the last completed save point is durable before the session stops
+        #: the last completed save point is durable before the session stops; the relay lock is waited for no longer
+        #: than the session allows (`wait_deadline`)
+        until, _, _ = wait_deadline(dur, float(sizes.get("save_point", 0)), session_deadline_epoch(a), time.time())
+        row["last_mirror_after_failure"] = mirror.mirror_once(deadline=until)
         oom = row["memory"].get("oom_phase")
         raise DriverError(f"{name}: training exited {rc} ("
                           f"{'deadline' if rc == 124 else f'out of memory in {oom}' if oom else 'failure'})")
@@ -281,43 +284,109 @@ class NoRelayRoom(DriverError):
     """The relay ledger does not admit the final now (`shared.pod.parallel_units.RelayLedger`)."""
 
 
+class FinalUploadFailed(DriverError):
+    """The final's upload did not verify (a timeout, a lost answer, other bytes at its prefix): its record stays
+    uncertain and counted; the next try sends it again to the same prefix (`_secure_final`)."""
+
+
+def wait_deadline(dur: dict, final_bytes: float, deadline: float | None, now: float) -> tuple[float, float, dict]:
+    """Until when a final may WAIT (for the relay lock and for room) before its upload must start: ``final_room_wait_s``
+    after ``now`` (default one hour), and never later than the session's hard deadline (``deadline``, an epoch) less
+    what follows the wait -- the final's floor-rate upload and verifying download, one reading of the relay listing
+    for its handoff, and the closeout reserve -- so a final that waits still finishes before the watchdog's end and
+    the closeout keeps its time. Returns (the wait's end, the latest a try may start, its terms)."""
+    wait = float(dur.get("final_room_wait_s", 3600.0))
+    d = {**TD.DURABILITY, **dur}
+    after = (TD.transfer_seconds(float(final_bytes), d) + float(d["listing_timeout_seconds"])
+             + float(d["closeout_reserve_seconds"]))
+    latest = float("inf") if deadline is None else float(deadline) - after
+    until = min(now + wait, latest)
+    terms = {"final_room_wait_s": wait, "after_the_wait_seconds": round(after, 1),
+             "rule": "min(start + final_room_wait_s, the session's hard deadline - the final's floor-rate copy - one "
+                     "listing read - the closeout reserve)"}
+    if deadline is not None:
+        terms["session_deadline_epoch"] = float(deadline)
+        terms["latest_start_epoch"] = round(latest, 1)
+    terms["wait_until_epoch"] = round(until, 1)
+    return until, latest, terms
+
+
 def secure_final(name: str, model_dir: Path, out_dir: Path, cfg: dict, ev_unit: Path, unit_prefix: str,
                  dur: dict, row: dict, *, room_wait_s: float | None = None, sleep=time.sleep, clock=time.time,
-                 formula_bytes: int | None = None, alert=None) -> dict:
+                 formula_bytes: int | None = None, alert=None, deadline: float | None = None) -> dict:
     """Step 4 under the pod-wide relay lock (`shared.pod.parallel_units.relay_lock`: a no-op unless units share the
     pod), so a final's put and its save points' retirement never interleave with another unit's rotation. With a relay
     ledger the final is admitted against the bytes every unit holds; when it does not fit, the unit first frees its own
     copies that are not its last recoverable save point (`keep_for_final_room`), then waits OUTSIDE the lock (other
-    units' rotations free bytes) up to ``room_wait_s`` (``durability.final_room_wait_s``, default one hour) and stops:
-    the final stays on this pod and the last recoverable save point on the relay; nothing is allocated past the
-    allowance."""
-    from shared.pod.parallel_units import relay_lock
-    wait = float(dur.get("final_room_wait_s", 3600.0)) if room_wait_s is None else float(room_wait_s)
-    t0, waits = clock(), []
+    units' rotations free bytes).
+
+    The WAIT -- for the lock and for room together -- ends at `wait_deadline`: ``room_wait_s`` (else
+    ``durability.final_room_wait_s``, default one hour) after it began, and never later than the session's hard
+    ``deadline`` less the final's floor-rate copy, its handoff and the closeout reserve. The lock is polled against it
+    (`relay_lock`'s ``deadline``), so the bound is a bound (review 2026-12-15, P2). The upload, its verification and the
+    handoff that follow have their own bounds (their timeouts at the floor rates, the handoff's attempts). A failed
+    upload is tried again (``final_put_attempts``, ``final_put_wait_seconds`` apart, inside the same bound): the same
+    bytes to the same prefix, counted once. When the bound passes: the final stays on this pod, the last recoverable
+    save point on the relay, and nothing is allocated past the allowance. ``row["final_timing"]`` keeps the seconds
+    spent waiting for the lock, waiting for room, uploading, verifying and handing off."""
+    from shared.pod.parallel_units import RelayLockTimeout, relay_lock
+    if room_wait_s is not None:
+        dur = {**dur, "final_room_wait_s": float(room_wait_s)}
+    t = TD.upkeep_terms(dur)
+    t0 = clock()
+    nbytes = sum(f.stat().st_size for f in Path(model_dir).iterdir() if f.is_file()) if Path(model_dir).is_dir() else 0
+    until, latest, terms = wait_deadline(dur, nbytes, deadline, t0)
+    timing = row.setdefault("final_timing", {})
+    timing.update(terms=terms, lock_wait_seconds=0.0, room_wait_seconds=0.0, upload_tries=0)
+    waits, tries = [], 0
     while True:
-        timing: dict = {}
+        lk: dict = {}
         try:
-            with relay_lock(timing=timing):
+            with relay_lock(timing=lk, deadline=until, clock=clock):
+                timing["lock_wait_seconds"] = round(timing["lock_wait_seconds"] + float(lk.get("waited_seconds", 0)), 1)
                 got = _secure_final(name, model_dir, out_dir, cfg, ev_unit, unit_prefix, dur, row,
                                     formula_bytes=formula_bytes, alert=alert)
+        except RelayLockTimeout as exc:
+            timing["lock_wait_seconds"] = round(timing["lock_wait_seconds"] + float(lk.get("waited_seconds", 0)), 1)
+            if alert is not None:
+                alert(f"RELAY_NO_ROOM_FOR_FINAL:{name}")
+            raise DriverError(f"{name}: the relay lock was not free before the final's wait bound ({terms}): the final "
+                              "stays on this pod and the last recoverable save point on the relay") from exc
         except NoRelayRoom as exc:
             waits.append({"utc": utc(), "why": str(exc)[:400]})
             row["final_room_waits"] = waits
-            if clock() - t0 >= wait:
-                raise DriverError(f"{name}: no relay room for the final within {wait:.0f} s ({exc}); the final stays "
-                                  "on this pod and the last recoverable save point on the relay") from exc
-            sleep(min(120.0, max(1.0, wait / 30)))
+            if clock() >= until:
+                if alert is not None:
+                    alert(f"RELAY_NO_ROOM_FOR_FINAL:{name}")
+                raise DriverError(f"{name}: no relay room for the final within its wait bound ({terms}; {exc}); the "
+                                  "final stays on this pod and the last recoverable save point on the relay") from exc
+            pause = max(0.0, min(120.0, max(1.0, float(dur.get("final_room_wait_s", 3600.0)) / 30), until - clock()))
+            t1 = clock()
+            sleep(pause)
+            timing["room_wait_seconds"] = round(timing["room_wait_seconds"] + (clock() - t1), 1)
             continue
-        if timing:
-            row["final_relay_lock"] = timing
+        except FinalUploadFailed as exc:
+            tries += 1
+            timing["upload_tries"] = tries
+            row.setdefault("final_upload_failures", []).append({"utc": utc(), "why": str(exc)[:400]})
+            if tries >= int(t["final_put_attempts"]) or clock() + float(t["final_put_wait_seconds"]) >= latest:
+                raise DriverError(f"{name}: the final's upload did not verify in {tries} tries ({exc}); its record "
+                                  "stays uncertain and counted, the last recoverable save point stays on the relay")
+            sleep(float(t["final_put_wait_seconds"]))
+            #: the next try's wait for the lock: its own bound, inside the session's
+            until = min(clock() + float(dur.get("final_room_wait_s", 3600.0)), latest)
+            continue
+        if lk:
+            row["final_relay_lock"] = lk
         return got
 
 
 def final_room(name: str, ev_unit: Path, nbytes: int, row: dict, *, formula_bytes: int | None = None,
-               alert=None) -> None:
-    """Under the relay lock, before the final's put: admitted by the relay ledger (when the session has one), after
-    this unit's own superseded or unpublished save points are removed if needed; else `NoRelayRoom`. A final above
-    the ledger's bound for it (``formula_bytes`` + the per-object allowance) is reported (``alert``)."""
+               alert=None, key: str | None = None, d: dict | None = None) -> None:
+    """Under the relay lock, before the final's put: admitted by the relay ledger (when the session has one) for what
+    it adds (``key``: an uncertain earlier try of the same final is credited, `RelayLedger.admit`), after this unit's
+    own superseded or unpublished save points are removed if needed; else `NoRelayRoom`. A final above the ledger's
+    bound for it (``formula_bytes`` + the per-object allowance) is reported (``alert``)."""
     from shared.pod.parallel_units import ledger_from_env
     ledger = ledger_from_env()
     if ledger is None:
@@ -326,18 +395,23 @@ def final_room(name: str, ev_unit: Path, nbytes: int, row: dict, *, formula_byte
         row["final_above_bound"] = {"bytes": nbytes, "bound": ledger.bound(formula_bytes)}
         if alert is not None:
             alert(f"RELAY_OBJECT_ABOVE_BOUND:{name}:final")
-    v = ledger.admit(nbytes, who=name, what="final")
+    v = ledger.admit(nbytes, who=name, what="final", key=key)
     if not v["fits"]:
-        row["final_room_made"] = TD.keep_for_final_room(ev_unit, name)
-        v = ledger.admit(nbytes, who=name, what="final (after its own superseded save points were removed)")
-    row["final_ledger"] = {k: v[k] for k in ("utc", "bytes", "added_bytes", "after_bytes", "capacity_bytes", "fits")}
+        row["final_room_made"] = TD.keep_for_final_room(ev_unit, name, d)
+        v = ledger.admit(nbytes, who=name, what="final (after its own superseded save points were removed)", key=key)
+    row["final_ledger"] = {k: v[k] for k in ("utc", "bytes", "asked_bytes", "added_bytes", "after_bytes",
+                                             "capacity_bytes", "fits")}
     if not v["fits"]:
-        raise NoRelayRoom(f"{v['added_bytes']} + {v['bytes']} bytes > the allowance {v['capacity_bytes']}")
+        raise NoRelayRoom(f"{v['added_bytes']} + {v['asked_bytes']} bytes > the allowance {v['capacity_bytes']}")
 
 
 def _secure_final(name: str, model_dir: Path, out_dir: Path, cfg: dict, ev_unit: Path, unit_prefix: str,
                   dur: dict, row: dict, *, formula_bytes: int | None = None, alert=None) -> dict:
-    """Step 4: the final weights on the relay with the trainer's completion record, re-hashed and published."""
+    """Step 4: the final weights on the relay with the trainer's completion record, re-hashed and published. The
+    upload's identity (every file's sha256) is recorded before any byte moves; an earlier try of OTHER bytes (another
+    prefix) is confirmed absent before this one is sent, and a try of the same bytes is sent again to the same prefix
+    (files already there are not sent again) and counted once."""
+    from shared.pod.parallel_units import identity, object_key, object_state
     from stages.teacher_modes import a1_units as AU
     from stages.teacher_parent_initialization import relay as R
     steps = int(cfg["schedule"]["total_steps"])
@@ -357,34 +431,106 @@ def _secure_final(name: str, model_dir: Path, out_dir: Path, cfg: dict, ev_unit:
         files = {n: str(model_dir / n) for n in AU.FINAL_FILES if (model_dir / n).is_file()}
         files[done.name] = str(done)        #: the training's completion travels with its weights
         nbytes = sum(Path(f).stat().st_size for f in files.values())
-        final_room(name, ev_unit, nbytes, row, formula_bytes=formula_bytes, alert=alert)
-        write_json(fin, {"state": "uploading", "planned_bytes": nbytes, "prefix": f"{unit_prefix}/final/{sha[:16]}",
-                         "intent_utc": utc()})          #: an upload that ends with its process stays counted
-        prev = R.run_online("put", {"files": files, "scratch": str(out_dir), "prefix": f"{unit_prefix}/final/{sha[:16]}",
-                                    "message": f"{name}: final weights"},
-                            timeout_s=TD.transfer_seconds(nbytes, dur) + 600)
-        #: a failed put keeps its planned bytes and prefix: what it may have left stays counted (`object_state`)
-        prev = {"planned_bytes": nbytes, "prefix": f"{unit_prefix}/final/{sha[:16]}", **prev}
+        prefix = f"{unit_prefix}/final/{sha[:16]}"
+        want = {k: (sha if k == "model.safetensors" else R.sha256_file(Path(v))) for k, v in files.items()}
+        ident = identity({"files_sha256": want})
+        if prev and TD.uncertain(prev) and (prev.get("prefix") != prefix or identity(prev) != ident):
+            #: an earlier final of other bytes may be on the relay: confirmed absent before these are sent
+            st = TD.reconcile(prev, d=dur, scratch=out_dir, recover=False,
+                              message=f"{name}: an earlier try of other final bytes cleaned")
+            write_json(fin, prev)
+            row.setdefault("final_reconciled", []).append(st)
+            if st["outcome"] != "removed":
+                raise NoRelayRoom(f"an earlier final's bytes at {prev.get('prefix')} are not confirmed absent "
+                                  f"({st.get('state')}: {st.get('why') or st.get('outcome')})")
+        final_room(name, ev_unit, nbytes, row, formula_bytes=formula_bytes, alert=alert, d=dur,
+                   key=object_key(ev_unit, "final", prefix, ident))
+        earlier = TD.flat_tries([prev]) if prev else []
+        intent = {"state": "uploading", "planned_bytes": nbytes, "prefix": prefix, "relay": R._repo(None),
+                  "files_sha256": want, "bytes": {k: Path(v).stat().st_size for k, v in files.items()},
+                  "intent_utc": utc(), "intent_epoch": time.time(), **({"earlier_tries": earlier} if earlier else {})}
+        write_json(fin, intent)              #: an upload that ends with its process stays counted
+        res = R.run_online("put", {"files": files, "scratch": str(out_dir), "prefix": prefix,
+                                   "message": f"{name}: final weights", "expected": want, "no_overwrite": True},
+                           timeout_s=TD.transfer_seconds(nbytes, dur) + 600)
+        #: a failed put keeps its identity, planned bytes and prefix: what it may have left stays counted
+        prev = {**intent, **{k: v for k, v in res.items() if k not in ("files_sha256", "bytes")}, "ended_utc": utc(),
+                "ended_epoch": time.time()}
+        prev["state"] = "verified" if prev.get("verified") else object_state(prev)
         write_json(fin, prev)
+        timing = row.setdefault("final_timing", {})
+        timing["upload_seconds"] = res.get("upload_seconds")
+        timing["verify_seconds"] = res.get("verify_seconds")
+        if res.get("foreign"):
+            rm = R.run_online("remove", {"record": {"relay": prev["relay"], "prefix": prefix, "files_sha256": {}},
+                                         "message": f"{name}: unrecorded bytes at the final's prefix cleaned",
+                                         "whole_prefix": True}, timeout_s=3600)
+            prev["prefix_cleaned"] = {k: rm.get(k) for k in ("verified_absent", "removed_paths", "freed_bytes",
+                                                             "error", "utc")}
+            write_json(fin, prev)
+            raise FinalUploadFailed(f"other bytes at {prefix} (cleaned: {rm.get('verified_absent')})")
+        if prev["state"] == "refused":
+            raise NoRelayRoom(f"the relay refused the final's bytes: {prev.get('refused')}")
         if not prev.get("verified"):
-            raise DriverError(f"{name}: the final weights' relay copy did not verify: {str(prev)[:500]}")
+            if alert is not None:
+                alert(f"RELAY_UPLOAD_UNCERTAIN:{name}:final")
+            raise FinalUploadFailed(f"the final weights' relay copy did not verify: {str(res)[:400]}")
+    t1 = time.time()
     publish(name, prev, out_dir, ev_unit, unit_prefix, dur, row)
+    row.setdefault("final_timing", {})["handoff_seconds"] = round(time.time() - t1, 1)
     return prev
 
 
 def publish(name: str, rec: dict, scratch: Path, ev_unit: Path, unit_prefix: str, dur: dict, row: dict) -> None:
     """The final's record published where a replacement attempt reads it (only the pointer is retried, the weights
-    are never sent again); the save points retired only once it is."""
+    are never sent again); the save points retired only once it is. Called under the relay lock."""
     if not (rec.get("handoff") or {}).get("verified"):
         rec["handoff"] = TD.hand_off_with_retries(rec, scratch, f"{unit_prefix}/final", f"{name}: final weights",
                                                   newest=False, d=dur)
         write_json(ev_unit / "final.json", rec)
     if rec["handoff"]["verified"]:
-        TD.retire_save_points(ev_unit, name)
+        TD.retire_save_points(ev_unit, name, dur)
         row.pop("save_points_kept", None)
     else:
         row["save_points_kept"] = rec["handoff"].get("why")
     row["final_relay"] = {k: rec.get(k) for k in ("relay", "prefix", "verified")}
+
+
+def relay_upkeep(name: str, out_dir: Path, ev_unit: Path, unit_prefix: str, dur: dict, row: dict, alert=None) -> dict:
+    """One pass of a trained unit's relay upkeep (under the relay lock, `TD.RelayKeeper`): the final's handoff
+    retried while it is not published, then the save points it supersedes removed on the bounded cadence
+    (`TD.retry_pending_removals`) and every uncertain save point cleaned."""
+    fin = ev_unit / "final.json"
+    rec = read_json(fin) if fin.is_file() else {}
+    out = {"utc": utc()}
+    if rec.get("verified") and not (rec.get("handoff") or {}).get("verified"):
+        publish(name, rec, out_dir, ev_unit, unit_prefix, dur, row)
+        out["published"] = bool((rec.get("handoff") or {}).get("verified"))
+    out["removals"] = TD.retry_pending_removals(ev_unit, name, d=dur,
+                                                alert=None if alert is None else (lambda m, _d: alert(m)))
+    if TD.final_is_published(ev_unit):
+        out["uncertain"] = TD.reconcile_save_points(ev_unit, name, Path(out_dir), dur, recover=False)
+    return out
+
+
+def reconcile_final_at_takeover(name: str, model_dir: Path | None, out_dir: Path, ev_unit: Path, dur: dict) -> dict | None:
+    """A takeover finding an UNCERTAIN final record (an upload that ended without an answer): when this pod has no
+    copy of those bytes (a replacement pod), what the relay holds is settled (`TD.reconcile`): a complete copy is
+    verified by download and becomes the unit's final (it still hands off: `publish`); anything else is cleaned and
+    confirmed absent, and the unit trains or resumes as if no final existed. With the bytes on this pod, nothing is
+    done here: `secure_final` sends them again to the same prefix."""
+    from stages.teacher_parent_initialization import relay as R
+    fin = ev_unit / "final.json"
+    rec = read_json(fin) if fin.is_file() else None
+    if not rec or not TD.uncertain(rec) or not rec.get("prefix"):
+        return None
+    if model_dir is not None and (Path(model_dir) / "model.safetensors").is_file() and \
+            R.sha256_file(Path(model_dir) / "model.safetensors") == (rec.get("files_sha256") or {}).get("model.safetensors"):
+        return {"state": "on_this_pod", "outcome": "kept", "why": "secure_final sends the same bytes again"}
+    st = TD.reconcile(rec, d=dur, scratch=out_dir, recover=True, message=f"{name}: an uncertain final cleaned at a "
+                                                                         "takeover")
+    write_json(fin, rec)
+    return st
 
 
 def final_identity(name: str, out: Path, ev_unit: Path, plan: dict, row: dict) -> None:
@@ -419,9 +565,13 @@ def run_unit(u: dict, *, out: Path, record: dict, dur: dict, prefix_root: str, s
     ev_unit.mkdir(parents=True, exist_ok=True)
     steps = int(cfg["schedule"]["total_steps"])
     unit_prefix = f"{prefix_root}/{arm}/{name}"
+    deadline = session_deadline_epoch(a)
     #: a removal that failed in an earlier attempt is retried first (only of a superseded save point: the latest
-    #: resumable checkpoint stays until a later one is published)
-    row["pending_removals_at_takeover"] = TD.retry_pending_removals(ev_unit, name)
+    #: resumable checkpoint stays until a later one is published), and an uncertain final settled; under the relay
+    #: lock, waited for no longer than a final would wait
+    row["pending_removals_at_takeover"] = locked(lambda: TD.retry_pending_removals(ev_unit, name), dur, deadline)
+    row["final_at_takeover"] = locked(lambda: reconcile_final_at_takeover(name, final_here(out_dir, cfg, steps),
+                                                                          out_dir, ev_unit, dur), dur, deadline)
     # 1. the final weights, wherever they were made durable -- and only if they are THIS unit's
     hit = TD.final_record(ev_unit, unit_prefix, dur)
     if hit is not None and hit[1] != "evidence":
@@ -456,15 +606,23 @@ def run_unit(u: dict, *, out: Path, record: dict, dur: dict, prefix_root: str, s
             model = train_unit(u, row, ev_unit, out_dir, unit_prefix, dur, a, snap, mark, save, stage_init,
                                env=trainer_env(plan), start_gate=start_gate, barrier=barrier)
         secure_final(name, model, out_dir, cfg, ev_unit, unit_prefix, dur, row,
-                     formula_bytes=(u.get("bytes") or {}).get("final"), alert=mark)
+                     formula_bytes=(u.get("bytes") or {}).get("final"), alert=mark, deadline=deadline)
     else:
         row["state_at_start"] = "final_durable"
         if barrier is not None:
             row["start_barrier"] = barrier.skip(name, "its final is durable (nothing to train)")
-        publish(name, read_json(ev_unit / "final.json"), out_dir, ev_unit, unit_prefix, dur, row)
+        row["publish_at_start"] = locked(lambda: publish(name, read_json(ev_unit / "final.json"), out_dir, ev_unit,
+                                                         unit_prefix, dur, row), dur, deadline)
     save()
     mark(f"FINAL_DURABLE:{name}")
     want = read_json(ev_unit / "final.json")["files_sha256"]["model.safetensors"]
+    #: while the unit evaluates (hours), its relay upkeep goes on: the final's handoff if it failed, the removal of
+    #: the save points it supersedes, uncertain save points cleaned -- bounded and recorded, so the units beside it
+    #: never wait for the end of these evaluations to get their bytes back (review 2026-12-15, P1-2)
+    kept: dict = {}
+    keeper = TD.RelayKeeper(lambda: relay_upkeep(name, out_dir, ev_unit, unit_prefix, dur, kept, alert=mark),
+                            TD.upkeep_terms(dur)["keeper_every_seconds"], ev_unit)
+    keeper.start()
 
     def weights() -> Path:
         """The final weights, only when a set must generate: this pod's, else restored (never retrained)."""
@@ -481,22 +639,46 @@ def run_unit(u: dict, *, out: Path, record: dict, dur: dict, prefix_root: str, s
         return model
     # 5. each set to completion against the final
     entry = {"arm": arm, "seed": seed, "unit": name}
-    for m in modes:
-        mark(f"EVAL_START:{name}:{m}")
-        t0 = time.time()
-        try:
-            res = CP.complete_set(CP.ev_dir(out, target, m), target, m, out, attempt=attempt, model_fn=weights,
-                                  work=out_dir.parent / "work", vllm_py=a.vllm_python, mark=mark, entry=entry, utc=utc)
-        except CP.CompletionError as exc:
-            raise DriverError(str(exc)) from exc
-        row.setdefault("evaluations", {})[m] = {**res, "eval_seconds": round(time.time() - t0, 1)}
-        save()
-        mark(f"EVAL_DONE:{name}:{m}")
-    fin = read_json(ev_unit / "final.json")
-    if not (fin.get("handoff") or {}).get("verified"):     #: one more try after the evaluations
-        publish(name, fin, out_dir, ev_unit, unit_prefix, dur, row)
-        save()
+    try:
+        for m in modes:
+            mark(f"EVAL_START:{name}:{m}")
+            t0 = time.time()
+            try:
+                res = CP.complete_set(CP.ev_dir(out, target, m), target, m, out, attempt=attempt, model_fn=weights,
+                                      work=out_dir.parent / "work", vllm_py=a.vllm_python, mark=mark, entry=entry,
+                                      utc=utc)
+            except CP.CompletionError as exc:
+                raise DriverError(str(exc)) from exc
+            row.setdefault("evaluations", {})[m] = {**res, "eval_seconds": round(time.time() - t0, 1)}
+            save()
+            mark(f"EVAL_DONE:{name}:{m}")
+    finally:
+        keeper.close()
+        row["relay_upkeep"] = {"rounds": keeper.rounds, **kept}
+    #: one more pass after the evaluations (the final's handoff if it is still not published, pending removals)
+    row["relay_upkeep_after_evaluations"] = locked(lambda: relay_upkeep(name, out_dir, ev_unit, unit_prefix, dur, row),
+                                                   dur, deadline)
+    save()
     mark(f"UNIT_DONE:{name}")
+
+
+def session_deadline_epoch(a) -> float | None:
+    """The session's hard deadline (``--session-deadline-utc``) as an epoch, None without one."""
+    import calendar
+    t = getattr(a, "session_deadline_utc", None)
+    return float(calendar.timegm(time.strptime(t, "%Y-%m-%dT%H:%M:%SZ"))) if t else None
+
+
+def locked(fn, dur: dict, deadline: float | None):
+    """``fn()`` under the relay lock, waited for no longer than a final waits (`wait_deadline`, no bytes to copy):
+    ``{"skipped": ...}`` when the lock stays held past it (nothing on the relay changes; the step is retried later)."""
+    from shared.pod.parallel_units import RelayLockTimeout, relay_lock
+    until, _, _ = wait_deadline(dur, 0, deadline, time.time())
+    try:
+        with relay_lock(deadline=until):
+            return fn()
+    except RelayLockTimeout as exc:
+        return {"skipped": str(exc)}
 
 
 def main(argv=None) -> int:

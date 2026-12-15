@@ -856,26 +856,41 @@ def training_relay_need(arm: str, plan: dict, state: dict, sizes: dict | None = 
     return out
 
 
+FINAL_STEP = ": final uploaded"          #: `single_operator_budget.launch.rotation_need`'s label of a final's upload
+
+
 def pair_relay_need(needs: dict[str, dict], margin_bytes: int) -> dict:
     """What a pair session must be able to add to the relay, from each arm's own remaining rotation
     (`training_relay_need`'s trace): every relay mutation holds the pod-wide lock (`shared.pod.parallel_units.
-    relay_lock`), so at most ONE arm is mid-step at a time. The peak is the sum of each arm's highest SETTLED holding
-    (between its steps) plus the largest single step's increment (a save point's upload, or a final's), and never less
-    than every arm's end plus its closeout archive; plus one margin (the largest arm's). ``unlocked_need_bytes`` is what
-    the same arms would need rotating independently (the sum of their own needs)."""
-    settled, increments, ends = {}, {}, {}
+    relay_lock`), so at most ONE arm is mid-step at a time. The peak is the largest of
+
+    * the ROTATION: the sum of each arm's highest SETTLED holding (between its steps) plus the largest single step's
+      increment (a save point's upload, or a final's) -- save points rotate one arm at a time, as before;
+    * the FINALS: every arm that still puts a final holding it at once beside what it holds when it puts it (its last
+      save point, `FINAL_STEP`'s net bytes) -- so no arm's final waits for another arm's save point to be removed
+      (review 2026-12-15, P1-2: two arms resuming from step 8,832 were given one final's room, and the second final
+      waited on the first arm's removal; a removal that failed once blocked it past its wait). A final already durable
+      adds nothing;
+    * the ENDS: every arm's end plus its closeout archive;
+
+    plus one margin (the largest arm's). ``unlocked_need_bytes`` is what the same arms would need rotating
+    independently (the sum of their own needs)."""
+    settled, increments, ends, finals = {}, {}, {}, {}
     for arm, n in needs.items():
-        tr, prev, s_max, inc = n["trace"], 0, 0, 0
+        tr, prev, s_max, inc, fin = n["trace"], 0, 0, 0, 0
         for t in tr:
             d = int(t["net_bytes"]) - prev
             if d > 0:
                 inc = max(inc, d)
             else:
                 s_max = max(s_max, int(t["net_bytes"]))
+            if str(t.get("step", "")).endswith(FINAL_STEP):
+                fin = max(fin, int(t["net_bytes"]))
             prev = int(t["net_bytes"])
-        settled[arm], increments[arm] = s_max, inc
+        settled[arm], increments[arm], finals[arm] = s_max, inc, fin
         ends[arm] = int(n["end_bytes"]) + int(n["archive_bytes"])
-    peak = max(sum(settled.values()) + max(increments.values(), default=0), sum(ends.values()))
+    rotation = sum(settled.values()) + max(increments.values(), default=0)
+    peak = max(rotation, sum(finals.values()), sum(ends.values()))
     meas = None
     if all("measured" in n for n in needs.values()):
         mm = pair_relay_need({a: {**n["measured"], "end_bytes": n["measured"]["trace"][-1]["net_bytes"] if
@@ -883,14 +898,16 @@ def pair_relay_need(needs: dict[str, dict], margin_bytes: int) -> dict:
                                   "margin_bytes": 0} for a, n in needs.items()}, 0)
         meas = {"peak_bytes": mm["peak_bytes"], "fits": mm["peak_bytes"] <= peak}
     return {"arms": sorted(needs), "settled_bytes": settled, "largest_step_bytes": increments, "end_bytes": ends,
+            "final_holding_bytes": finals, "rotation_bytes": rotation, "finals_bytes": sum(finals.values()),
             "object_allowance_bytes": max((int(n.get("object_allowance_bytes") or 0) for n in needs.values()), default=0),
             **({"measured": meas} if meas else {}),
             "peak_bytes": peak, "margin_bytes": int(margin_bytes), "need_bytes": peak + int(margin_bytes),
             "need_gib": round((peak + int(margin_bytes)) / GIB, 2),
             "unlocked_need_bytes": sum(int(n["need_bytes"]) for n in needs.values()),
             "unlocked_need_gib": round(sum(int(n["need_bytes"]) for n in needs.values()) / GIB, 2),
-            "rule": "sum of each arm's highest settled holding + the largest single step, never under the arms' ends "
-                    "+ archives; one margin (the relay lock serializes every rotation step)"}
+            "rule": "max(sum of each arm's highest settled holding + the largest single step; every arm still putting "
+                    "a final holding it beside its last save point at once; the arms' ends + archives) + one margin "
+                    "(the relay lock serializes every rotation step; no arm's final waits on another arm's removal)"}
 
 
 def relay_room(v: Variant, kind: str, arm: str | None, evidence: dict, *,

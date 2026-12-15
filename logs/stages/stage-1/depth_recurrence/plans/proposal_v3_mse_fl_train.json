@@ -6,7 +6,7 @@
  "decision": "PENDING: the maintainer's Phase B decision (the cap raise, the top-up and the relay storage it needs come first)",
  "kind": "v3_mse_fl_train",
  "project_cumulative_cap_usd": 1415.0,
- "recorded_utc": "2026-12-14T20:02:55Z",
+ "recorded_utc": "2026-12-15T06:19:55Z",
  "scope": "ONE pair session: V3-MSE-R-FL and V3-MSE-U-FL on one pod with two L40S (one per arm), released together; a later attempt of an arm that is not done runs it alone (--arm)",
  "ceiling_usd": 71.9681,
  "per_session_hard_cap_usd": 71.9681,
@@ -346,7 +346,7 @@
   "phase_b_pair_need_unlocked_gib": 79.99,
   "phase_b_shortfall_gib": 0.0,
   "phase_b_shortfall_unlocked_gib": 17.69,
-  "pair_rule": "sum of each arm's highest settled holding + the largest single step, never under the arms' ends + archives; one margin (the relay lock serializes every rotation step)",
+  "pair_rule": "max(sum of each arm's highest settled holding + the largest single step; every arm still putting a final holding it beside its last save point at once; the arms' ends + archives) + one margin (the relay lock serializes every rotation step; no arm's final waits on another arm's removal)",
   "bound_by": "the relay ledger (parallel_units.RelayLedger): the pair never holds more than the need less its margin, in bytes, failures included",
   "container_disk_gb_per_pod": 300,
   "options": {
@@ -369,8 +369,10 @@
     "governance": "not the parallel start the maintainer chose (section 4 of the review): needs their decision; the science is unchanged (each arm trains as designed)"
    },
    "pair_within_the_current_room": {
-    "feasible": false,
-    "why": "two settled save points (38.99 GiB) and one in rotation (19.50 GiB) need 58.49 GiB > 62.30 GiB: every rotation would wait for room it never gets (each arm uploads its next save point before it removes its last), and the launch's relay gate refuses it"
+    "feasible": true,
+    "need_gib": 59.49,
+    "slack_gib": 2.8,
+    "why": "the pair's need (59.49 GiB: two settled save points and one in rotation, 58.49 GiB at the formula sizes, each object at its admission size, and the margin) fits the room (62.30 GiB)"
    },
    "retire_dead_weights_first": {
     "feasible": false,
