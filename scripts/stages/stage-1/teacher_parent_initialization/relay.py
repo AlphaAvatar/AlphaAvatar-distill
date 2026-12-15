@@ -190,8 +190,9 @@ def probe(prefix: str, expected: dict[str, str] | None, sizes: dict[str, int] | 
     sha256; ``sizes``: rel -> bytes), read-only. ``state``:
 
     * ``absent``   -- no path under the prefix and no LFS object of an intended sha256 anywhere in the repository;
-    * ``complete`` -- every intended file at its path with the intended bytes (LFS: its sha256; a small file: its
-      size, settled by `verify`), and nothing else under the prefix but the record's pointer;
+    * ``complete`` -- every intended file at its path with the intended bytes -- an LFS file by the sha256 the server
+      keeps for it (no weights downloaded), a small file by the sha256 of its content, downloaded -- and nothing else
+      under the prefix but the record's pointer;
     * ``partial``  -- some of it (a path, or an LFS object no path names yet), none of it other bytes;
     * ``foreign``  -- other bytes at an intended path, or files the upload never meant to write.
 
@@ -213,14 +214,20 @@ def probe(prefix: str, expected: dict[str, str] | None, sizes: dict[str, int] | 
     exp = _weights(expected)
     stored = {o.file_oid: int(o.size) for o in api.list_lfs_files(repo) if o.file_oid in set(exp.values())}
     files = {}
+    small = [k for k in exp if f"{prefix}/{k}" in paths and getattr(paths[f"{prefix}/{k}"], "lfs", None) is None]
+    #: a small (non-LFS) file has no server-side sha256: its CONTENT is read and hashed (a few hundred bytes each:
+    #: resume identity, configs, completion records). Equal sizes never stand for equal content (review of a77acf57)
+    content = _download_hashes(repo, prefix, small, token, None) if small else {}
     for k, sha in sorted(exp.items()):
         i = paths.get(f"{prefix}/{k}")
         if i is None:
             files[k] = {"present": False}
             continue
         lfs = getattr(i, "lfs", None)
-        same = (lfs.sha256 == sha) if lfs is not None else (sizes is None or int(i.size) == int(sizes.get(k, -1)))
-        files[k] = {"present": True, "size": int(i.size), "lfs_sha256": getattr(lfs, "sha256", None), "matches": same}
+        same = (lfs.sha256 == sha) if lfs is not None else content.get(k) == sha
+        files[k] = {"present": True, "size": int(i.size), "lfs_sha256": getattr(lfs, "sha256", None),
+                    "checked_by": "the server's LFS sha256" if lfs is not None else "its content, downloaded and hashed",
+                    "matches": same}
     extra = sorted(p for p in paths if p.removeprefix(prefix + "/") not in exp and p != f"{prefix}/{POINTER}")
     pointer = f"{prefix}/{POINTER}" in paths
     ptr = _read_pointer(repo, prefix, token) if pointer else None

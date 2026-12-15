@@ -245,8 +245,9 @@ def test_the_upload_is_checked_again_after_the_room_was_made(wired, tmp_path, mo
 # ---- the takeover's own decisions ---------------------------------------------------------------------------------------
 
 def test_the_published_final_is_taken_from_the_listing_before_its_prefix_is_read(tmp_path):
-    """Listing first: the relay's published final settles a stale evidence copy even when its own prefix cannot be read
-    (the reconciliation would keep it and stop the unit)."""
+    """Listing first: the relay's published (and checked) final settles a stale evidence record of an earlier try of
+    OTHER bytes even when that try's own prefix cannot be read (reconciling it first would keep it and stop the
+    unit). A published final whose own files cannot be read is never adopted (the next test)."""
     import shutil
     from stages.single_operator_budget import train_driver as SD
     from stages.teacher_parent_initialization import train_driver as TD
@@ -257,18 +258,17 @@ def test_the_published_final_is_taken_from_the_listing_before_its_prefix_is_read
         u.save_point(8832)
         u.mirror().mirror_once()
         model = u.final()
-        snap = tmp_path / "pulled" / u.name
-        FMS.snapshot_at(w, lambda op, pl: op == "put" and "/final/" in pl.get("prefix", "")
-                        and FMS.POINTER not in (pl.get("files") or {}), u.ev, snap)
         SD.secure_final(u.name, model, u.pod, u.cfg, u.ev, u.unit_prefix, u.dur, {}, sleep=lambda s: None)
-        w.before_op = None
-        prefix = u.final_json()["prefix"]
+        other = f"{u.unit_prefix}/final/{'0' * 16}"
+        stale = {"state": "uploading", "prefix": other, "relay": "r", "planned_bytes": 3000,
+                 "files_sha256": {"model.safetensors": "0" * 64}, "bytes": {"model.safetensors": 3000},
+                 "intent_utc": "2026-12-15T00:00:00Z", "intent_epoch": 1.0}
         shutil.rmtree(tmp_path / "pod")
         u2 = FMS.Unit(tmp_path, ARM, out="out2")
         shutil.rmtree(u2.ev)
-        shutil.copytree(snap, u2.ev)
-        FMS.age(u2.ev, 3600)
-        hub.faults.append({"call": "tree", "match": prefix, "nth": "all", "error": "ConnectionError"})
+        shutil.copytree(u.ev, u2.ev)
+        (u2.ev / "final.json").write_text(json.dumps(stale))
+        hub.faults.append({"call": "tree", "match": other, "nth": "all", "error": "ConnectionError"})
         got = FMS.run_unit(u2, w)
         assert got["final_at_takeover"]["outcome"] == "adopted" and got["branch"] == ["evaluation:H-T",
                                                                                      "evaluation:H-N"]
@@ -277,10 +277,37 @@ def test_the_published_final_is_taken_from_the_listing_before_its_prefix_is_read
         w.restore()
 
 
+def test_a_published_final_whose_files_cannot_be_read_is_neither_adopted_nor_retrained(tmp_path):
+    import shutil
+    from stages.single_operator_budget import train_driver as SD
+    hub = FMS.Hub()
+    w = FMS.Wiring(hub, tmp_path)
+    try:
+        u = FMS.Unit(tmp_path, ARM)
+        u.save_point(8832)
+        u.mirror().mirror_once()
+        model = u.final()
+        SD.secure_final(u.name, model, u.pod, u.cfg, u.ev, u.unit_prefix, u.dur, {}, sleep=lambda s: None)
+        prefix = u.final_json()["prefix"]
+        shutil.rmtree(tmp_path / "pod")
+        u2 = FMS.Unit(tmp_path, ARM, out="out2")
+        shutil.rmtree(u2.ev)
+        u2.ev.mkdir(parents=True)                         #: no evidence of the final at all
+        hub.faults.append({"call": "tree", "match": prefix, "nth": "all", "error": "ConnectionError"})
+        w.ops.clear()
+        got = FMS.run_unit(u2, w)
+        assert got["result"].startswith("stopped") and got["branch"] == []
+        assert not [o for o in w.ops if o["op"] == "remove"]
+    finally:
+        w.restore()
+
+
 def test_a_restore_takes_the_published_save_point_over_the_evidence_s_in_flight_one(tmp_path):
     with_restore = FMS.stale_save_point_evidence(tmp_path, ARM, path="restore")
     assert with_restore["restored"] == "step_008832"
-    assert with_restore["after_restore"] == {"verified": True, "handoff": True, "probes": 0,
+    #: one probe: the listed save point's files checked on the relay (LFS by the server's sha256, small files by their
+    #: content) before it counts, then restored and re-hashed; never reconciled as uncertain
+    assert with_restore["after_restore"] == {"verified": True, "handoff": True, "probes": 1,
                                              "found": "relay listing (the evidence saw it in flight)"}
 
 
@@ -316,13 +343,96 @@ def test_every_review_scenario_is_accepted_on_this_tree():
         assert "RELAY_STATE_UNKNOWN" in by["complete_final_verify_unavailable"][arm]["takeover"]["marks"][0]
 
 
-def test_the_record_shows_the_base_fails_every_counterexample_and_this_tree_none():
-    doc = json.loads((REPO / "logs/stages/stage-1/depth_recurrence/results/fl_model_safety.json").read_text())
-    assert doc["review_base"]["code_head"].startswith("08e8f625") and doc["fixed"]["clean"]
-    assert {r["scenario"] for r in doc["comparison"]} == set(FMS.SCENARIOS)
+RECORDS = {"08e8f625": "logs/stages/stage-1/depth_recurrence/results/fl_model_safety.json",
+           "a77acf57": "logs/stages/stage-1/depth_recurrence/results/fl_model_safety_a77acf57.json"}
+
+
+@pytest.mark.parametrize("base", sorted(RECORDS))
+def test_each_review_s_record_shows_its_base_fails_its_counterexamples_and_the_fix_none(base):
+    """Each review's before/after record (``--review-base``): its own scenarios all ran on both trees; every one of
+    them passes on the fixed tree, and the review base fails each of that review's counterexamples."""
+    doc = json.loads((REPO / RECORDS[base]).read_text())
+    assert doc["review_base"]["code_head"].startswith(base) and doc["fixed"]["clean"]
+    mine = set(FMS.ROUNDS[base])
+    assert mine <= {r["scenario"] for r in doc["comparison"]} <= set(FMS.SCENARIOS)
     for r in doc["comparison"]:
         assert r["fixed_accepted"], r
-        if r["counterexample"]:
+        if r["scenario"] in mine and r["scenario"] in FMS.COUNTEREXAMPLES:
             assert r["review_base_accepted"] is False, r
     for arm, p in doc["plans"].items():
         assert hashlib.sha256((REPO / p["path"]).read_bytes()).hexdigest() == p["sha256"]
+
+
+# ---- review of a77acf57: the trajectory a resumed final really continues ------------------------------------------------
+
+def _steps(lo: int, hi: int, every: int = 100, **extra) -> list[dict]:
+    return [{"event": "train_step", "step": s, "loss": float(s), **extra} for s in range(lo, hi + 1, every)]
+
+
+def _marker(attempt, step, source=None):
+    return {"event": "resume_source", "attempt": attempt, "step": step, "source_attempt": source,
+            "checkpoint_identity": f"id-{source}-{step}" if step else None}
+
+
+def test_the_effective_trajectory_keeps_only_the_steps_the_final_continues():
+    from stages.teacher_modes.a1_units import effective_trajectory
+    log = ([_marker("A1", 0)] + _steps(100, 1100) + [{"event": "checkpoint_saved", "step": 1104}] + _steps(1200, 1600)
+           + [_marker("A2", 1104, "A1"), {"event": "resume_loaded", "step": 1104}] + _steps(1200, 2200)
+           + [{"event": "checkpoint_saved", "step": 2208}] + _steps(2300, 2500)
+           + [_marker("A3", 2208, "A2"), {"event": "resume_loaded", "step": 2208}] + _steps(2300, 3000))
+    t = effective_trajectory(log)
+    steps = [r["step"] for r in t["rows"] if r["event"] == "train_step"]
+    assert steps == list(range(100, 1101, 100)) + list(range(1200, 2201, 100)) + list(range(2300, 3001, 100))
+    assert t["abandoned_step_rows"] == 5 + 3 and not t["gaps"]            #: A1's 1200-1600, A2's 2300-2500
+    assert [(g["attempt"], g["counts_up_to_step"]) for g in t["segments"]] == [("A1", 1104), ("A2", 2208), ("A3", None)]
+
+
+def test_a_checkpoint_of_the_same_step_from_another_attempt_switches_the_trajectory_or_leaves_a_gap():
+    from stages.teacher_modes.a1_units import effective_trajectory
+    base = ([_marker("A1", 0)] + _steps(100, 1100) + [_marker("A2", 1104, "A1")] + _steps(1200, 2200)
+            + [_marker("A3", 1104, "A1")] + _steps(1200, 2200, loss_tag="A3"))
+    t = effective_trajectory(base + [_marker("A4", 2208, "A3")] + _steps(2300, 2400))
+    used = [r for r in t["rows"] if r["event"] == "train_step" and 1104 < r["step"] <= 2208]
+    assert used and all(r.get("loss_tag") == "A3" for r in used)           #: A3's 2,208 resumed: A2's run abandoned
+    assert t["abandoned_step_rows"] == 11
+    gap = effective_trajectory(base + [_marker("A4", 2208, "A9")] + _steps(2300, 2400))
+    assert gap["gaps"] == [{"to_step": 2208, "source_attempt": "A9", "resumed_by": "A4",
+                            "why": "the checkpoint's own trajectory is not in this log"}]
+    assert [r["step"] for r in gap["rows"] if r["event"] == "train_step"] == [2300, 2400]   #: never another's rows
+
+
+def test_a_log_without_markers_or_resumes_is_read_unchanged_and_a_bare_resume_drops_the_steps_past_it():
+    from stages.teacher_modes.a1_units import effective_trajectory
+    plain = _steps(10, 9700, every=10)
+    assert effective_trajectory(plain)["rows"] == plain
+    legacy = _steps(100, 1600) + [{"event": "resume_loaded", "step": 1104}] + _steps(1200, 2000)
+    t = effective_trajectory(legacy)
+    assert [r["step"] for r in t["rows"] if r["event"] == "train_step"] == list(range(100, 1101, 100)) + \
+        list(range(1200, 2001, 100)) and t["abandoned_step_rows"] == 5
+
+
+def test_the_resume_marker_names_the_checkpoint_actually_restored(tmp_path):
+    from stages.single_operator_budget import train_driver as SD
+    row = {"restored_savepoint": {"tag": "step_008832", "step": 8832, "checkpoint_identity": "abc",
+                                  "source_attempt": "A1", "resume_identity_sha256": "r" * 64, "found": "relay listing"}}
+    m = SD.resume_marker(row, tmp_path / "ev", tmp_path, "A2", 8832)
+    got = json.loads((tmp_path / "train_log.jsonl").read_text().splitlines()[-1])
+    assert got == m and (m["attempt"], m["step"], m["source_attempt"], m["checkpoint_identity"]) == \
+        ("A2", 8832, "A1", "abc") and m["resume_identity_sha256"] == "r" * 64
+    assert SD.resume_marker({}, tmp_path / "ev", tmp_path, "A1", 0)["source"] == "initialization"
+
+
+def test_the_loss_curve_and_the_training_statistics_read_the_effective_trajectory(tmp_path):
+    from stages.depth_recurrence import v3_mse_result as V
+    from stages.teacher_modes import a1_units as AU
+    rows = ([_marker("A1", 0)] + _steps(100, 1100, seconds=1.0, kd_positions=1) + _steps(1200, 1600, seconds=9.0,
+                                                                                         kd_positions=1)
+            + [_marker("A2", 1104, "A1"), {"event": "resume_loaded", "step": 1104}]
+            + _steps(1200, 2000, seconds=1.0, kd_positions=1))
+    (tmp_path / "train").mkdir()
+    (tmp_path / "train" / "train_log.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    tr = V.training(tmp_path)
+    assert [c["step"] for c in tr["curve"]] == list(range(100, 1101, 100)) + list(range(1200, 2001, 100))
+    assert tr["trajectory"]["abandoned_step_rows"] == 5 and tr["step_seconds"]["max"] == 1.0
+    tel = AU.train_telemetry(tmp_path / "train")
+    assert tel["logged_steps"] == 20 and tel["trajectory"]["abandoned_step_rows"] == 5

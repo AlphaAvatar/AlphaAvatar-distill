@@ -157,8 +157,13 @@ def durable_copies(evidence_dir: Path) -> dict | None:
 def training(evidence_dir: Path, log: Path | None = None) -> dict:
     """The training log, read whole: the logged steps (every 10th), 1,000-step windows, validations with the
     hidden-state probe, memory probes, step times, save points, the run's end. ``log`` reads a training log kept
-    elsewhere (V2-D's secured copy)."""
+    elsewhere (V2-D's secured copy). Only the EFFECTIVE trajectory counts (`a1_units.effective_trajectory`): rows an
+    attempt logged past its last checkpoint, or of another attempt's checkpoint that was not the one resumed, are left
+    out and counted (``trajectory``); a log with no resume is read unchanged."""
+    from stages.teacher_modes.a1_units import effective_trajectory
     rows = [json.loads(x) for x in Path(log).read_text().splitlines() if x.strip()] if log else _rows(evidence_dir)
+    traj = effective_trajectory(rows)
+    rows = traj["rows"]
     ts = [r for r in rows if r.get("event") == "train_step"]
     keys = ("loss", "ce", "kd", "hidden", "grad_norm", "lr")
     curve = [{"step": r["step"], **{k: r.get(k) for k in keys}} for r in ts]
@@ -197,7 +202,8 @@ def training(evidence_dir: Path, log: Path | None = None) -> dict:
             "durable_copies": durable_copies(evidence_dir),
             "execution_options": next((r for r in rows if r.get("event") == "execution_options"), None),
             "nonfinite_refused": [r for r in rows if r.get("event") == "nonfinite_refused"],
-            "memory_oom": [r for r in rows if r.get("event") == "memory_oom"]}
+            "memory_oom": [r for r in rows if r.get("event") == "memory_oom"],
+            "trajectory": {k: traj[k] for k in ("segments", "abandoned_step_rows", "gaps")}}
 
 
 def layers(train: dict) -> dict:

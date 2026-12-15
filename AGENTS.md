@@ -97,7 +97,7 @@ At project bootstrap, the repository should contain only this file and `README.m
 
 | clause | covers |
 | --- | --- |
-| [4.1](docs/agents/4-training-workflow.md#41-stage-advancement-rule) | Stage order; advance on a passed gate, a plateau or a logged approval; decide "ask first" or "act directly" before each stage. |
+| [4.1](docs/agents/4-training-workflow.md#41-stage-advancement-rule) | Stage order; advance on a passed gate, a plateau or a logged approval; decide "ask first" or "act directly" before each stage; multi-seed comparisons may finish the first seed first and stop at review if it is clearly worse (no common threshold; one seed is exploratory). |
 | [4.2](docs/agents/4-training-workflow.md#42-stage-0--initialization-warm-up-data-collection) | Stage 0: teacher signals for initialization; reasoning-oriented calibration; validation gate. |
 | [4.3](docs/agents/4-training-workflow.md#43-stage-1--projection-and-structural-initialization) | Stage 1: projection and structural initialization; the forward baseline is resolved, never copied; the depth baseline is R, the real-margin layer selection; one seed per condition by default; validation gate. |
 | [4.4](docs/agents/4-training-workflow.md#44-stage-2--offline-warm-up-data-collection) | Stage 2: offline data organised by capability role; reasoning-transfer priority; teacher-native targets; validation gate. |

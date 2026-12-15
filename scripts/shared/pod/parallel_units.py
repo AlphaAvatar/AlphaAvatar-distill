@@ -36,6 +36,8 @@ it needs no network and holds only while the pod does.
   The tries of ONE object are folded oldest first (`objects_of`): a refused try moved nothing and never lowers what an
   earlier try may hold (review of 08e8f625, P1-B). An uncertain object counts its planned bytes in the usage and 0 in
   a baseline (`RelayLedger.register`): what the ledger counts as added is never less than what the relay gained.
+  Bytes are counted as STORED, once per content (`physical`): checkpoints that share a file hold it once, and removing
+  one of them frees only what no other record still names (review of a77acf57, P1).
 """
 from __future__ import annotations
 
@@ -388,10 +390,25 @@ def merged_state(r: dict) -> str:
     return _fold([t for t in _flat(r) if identity(t) == me])
 
 
+def physical(t: dict, key: str, n: int) -> dict[str, int]:
+    """The stored objects one counted try stands for: each file by the sha256 of its content (``files_sha256``, with
+    its size from ``bytes``) -- the hub keeps one LFS object per sha256, and git one blob per content, whatever paths
+    name them -- or, for a record that never named its files, the object itself (``key``) at ``n`` bytes."""
+    files, sizes = t.get("files_sha256") or {}, t.get("bytes") or {}
+    if not isinstance(sizes, dict) or not sizes:
+        return {key: int(n)}
+    return {(f"sha256:{files[k]}" if files.get(k) else f"{key}|{k}"): int(v) for k, v in sizes.items()}
+
+
 def occupancy(roots, *, lower: bool = False) -> dict:
     """Every relay object the units under ``roots`` hold, from their own records (``*/savepoints.json``,
     ``*/final.json``): one entry per object (`object_key`: a re-upload of the same bytes to a tag goes to the same
     objects), its state over every try of it (`objects_of`); an earlier try of other bytes still counted on its own.
+
+    ``bytes`` counts what is STORED, once: the union of every counted object's files by content (`physical`). Two
+    checkpoints that share a file (one LFS object, one blob) hold it once on the relay, and deleting one of them frees
+    only what no other path still names (`relay.remove` keeps a shared object): the ledger never credits a removal with
+    bytes the relay still holds (review of a77acf57, P1). ``items`` stay per object (what each holds, for its key).
 
     An UNCERTAIN object holds somewhere between nothing and its planned bytes. By default it counts its planned bytes
     (the most it can hold: what a session may still add must never be under-counted); ``lower`` counts it 0 (the least
@@ -407,7 +424,8 @@ def occupancy(roots, *, lower: bool = False) -> dict:
         if prev is not None and prev["state"] == "removed":
             return
         if st == "removed" or prev is None or n > prev["bytes"]:
-            seen[key] = {"unit": unit_dir.name, "what": what, "state": st, "bytes": n, "key": key}
+            seen[key] = {"unit": unit_dir.name, "what": what, "state": st, "bytes": n, "key": key,
+                         "_objects": physical(t, key, n) if n > 0 else {}}
     for root in roots:
         root = Path(root)
         if not root.is_dir():
@@ -422,8 +440,13 @@ def occupancy(roots, *, lower: bool = False) -> dict:
             r = _read(f) or {}
             for t, st, n in objects_of(r):
                 count(f.parent, "final", str(t.get("prefix")), "final", t, st, n)
+    stored: dict[str, int] = {}
+    for x in seen.values():
+        for k, v in x.pop("_objects").items():
+            stored[k] = max(stored.get(k, 0), v)
     items = sorted(seen.values(), key=lambda x: (x["unit"], x["what"], x["key"]))
-    return {"bytes": sum(x["bytes"] for x in items), "items": [x for x in items if x["bytes"] > 0]}
+    return {"bytes": sum(stored.values()), "logical_bytes": sum(x["bytes"] for x in items), "stored": stored,
+            "items": [x for x in items if x["bytes"] > 0]}
 
 
 class RelayLedger:
@@ -468,9 +491,11 @@ class RelayLedger:
         self._reload()
         occ = occupancy([root], lower=True)
         upper = occupancy([root])
-        self.doc["baselines"][root] = {"bytes": occ["bytes"], "items": occ["items"], "utc": _utc(),
+        self.doc["baselines"][root] = {"bytes": occ["bytes"], "items": occ["items"], "stored": occ["stored"],
+                                       "utc": _utc(),
                                        "uncertain_bytes_counted_from_the_start": upper["bytes"] - occ["bytes"],
-                                       "rule": "each object at the least it can hold (uncertain: 0)"}
+                                       "rule": "each object at the least it can hold (uncertain: 0); every stored "
+                                               "object once (shared files by content)"}
         _write(self.path, self.doc)
         return self.doc["baselines"][root]
 
@@ -484,21 +509,26 @@ class RelayLedger:
         return self.path.with_name(self.path.stem + ".log.jsonl")
 
     def usage(self) -> dict:
+        """What the units hold now (every stored object once, across every root) less what they held at their
+        baselines (likewise once): ``added_bytes``. A baseline written before stored objects were recorded counts its
+        total as it was."""
         self._reload()
-        held, added, items, missing = 0, 0, [], []
+        occ = occupancy(self.doc["roots"])
+        base_stored: dict[str, int] = {}
+        base_flat, missing = 0, []
         for r in self.doc["roots"]:
-            occ = occupancy([r])
-            held += occ["bytes"]
-            items += occ["items"]
             b = self.doc["baselines"].get(r)
             if b is None:
                 missing.append(r)
-                added += occ["bytes"]
+            elif isinstance(b.get("stored"), dict):
+                for k, v in b["stored"].items():
+                    base_stored[k] = max(base_stored.get(k, 0), int(v))
             else:
-                added += occ["bytes"] - int(b["bytes"])
-        return {"held_bytes": held, "added_bytes": added, "capacity_bytes": int(self.doc["capacity_bytes"]),
-                "uncertain_bytes": sum(x["bytes"] for x in items if x["state"] == "uncertain"),
-                "items": items, "unregistered": missing}
+                base_flat += int(b["bytes"])
+        added = occ["bytes"] - sum(base_stored.values()) - base_flat
+        return {"held_bytes": occ["bytes"], "added_bytes": added, "capacity_bytes": int(self.doc["capacity_bytes"]),
+                "uncertain_bytes": sum(x["bytes"] for x in occ["items"] if x["state"] == "uncertain"),
+                "items": occ["items"], "unregistered": missing}
 
     def admit(self, nbytes: int, *, who: str, what: str, key: str | None = None) -> dict:
         """Whether an object of ``nbytes`` fits the allowance now (call under the relay lock); logged either way.

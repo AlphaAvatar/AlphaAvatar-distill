@@ -160,13 +160,82 @@ def volume_room(mount: Path, volume_gb: float, us: list[dict], states: dict[str,
     return out
 
 
+def effective_trajectory(rows: list[dict]) -> dict:
+    """The training that the final weights really continue, out of a log that several attempts appended to.
+
+    The log is cut into segments at each driver marker ``resume_source`` (attempt, step, the checkpoint resumed and the
+    attempt that wrote it) and, in a log without markers, at each trainer ``resume_loaded``. Walking back from the
+    last segment, a segment that resumed at step N continues the latest earlier segment that WROTE that checkpoint --
+    the marker's ``source_attempt`` when it names one, else simply the latest earlier segment that started before N
+    -- and of that segment only the rows up to N count. Every other row with a step belongs to an ABANDONED trajectory
+    (steps an attempt trained past its last checkpoint, or another attempt's checkpoint of the same step that was not
+    the one resumed). A source attempt whose rows are not in the log leaves a GAP (its steps up to N are missing from
+    this log, never filled with another trajectory's rows).
+
+    Returns ``rows`` (the effective rows, in order; rows without a step kept with their segment), ``segments`` (each
+    attempt's run: its steps, what it resumed, how much of it counts), ``abandoned_step_rows`` and ``gaps``. A log with
+    one segment is returned unchanged."""
+    segs, cur = [], {"attempt": None, "from_step": 0, "source_attempt": None, "marker": None, "rows": []}
+    for r in rows:
+        ev = r.get("event")
+        if ev == "resume_source":
+            segs.append(cur)
+            cur = {"attempt": r.get("attempt"), "from_step": int(r.get("step") or 0),
+                   "source_attempt": r.get("source_attempt"), "marker": r, "rows": [r]}
+            continue
+        if ev == "resume_loaded" and not (cur["marker"] is not None and int(r.get("step") or 0) == cur["from_step"]
+                                          and not any("step" in x and x.get("event") != "resume_source"
+                                                      for x in cur["rows"])):
+            segs.append(cur)
+            cur = {"attempt": None, "from_step": int(r.get("step") or 0), "source_attempt": None, "marker": None,
+                   "rows": []}
+        cur["rows"].append(r)
+    segs.append(cur)
+    segs = [g for g in segs if g["rows"]]
+    if len(segs) <= 1:
+        return {"rows": list(rows), "segments": [{"attempt": g["attempt"], "from_step": g["from_step"]} for g in segs],
+                "abandoned_step_rows": 0, "gaps": []}
+    keep: dict[int, float] = {len(segs) - 1: float("inf")}       #: segment index -> the last step of it that counts
+    gaps, i = [], len(segs) - 1
+    while segs[i]["from_step"] > 0:
+        n, src = segs[i]["from_step"], segs[i]["source_attempt"]
+        prior = [j for j in range(i) if segs[j]["from_step"] < n and (src is None or segs[j]["attempt"] == src)]
+        if not prior:
+            gaps.append({"to_step": n, "source_attempt": src, "resumed_by": segs[i]["attempt"],
+                         "why": "the checkpoint's own trajectory is not in this log"})
+            break
+        i = prior[-1]
+        keep[i] = min(keep.get(i, float("inf")), n)
+    out, abandoned = [], 0
+    for j, g in enumerate(segs):
+        lim = keep.get(j)
+        for r in g["rows"]:
+            has = "step" in r and r.get("event") not in ("resume_source", "resume_loaded")
+            if lim is None:
+                abandoned += 1 if has else 0
+                continue
+            if has and (int(r["step"]) <= g["from_step"] and g["from_step"] > 0 or int(r["step"]) > lim):
+                abandoned += 1
+                continue
+            out.append(r)
+    seg_rows = [{"attempt": g["attempt"], "from_step": g["from_step"], "source_attempt": g["source_attempt"],
+                 "checkpoint_identity": (g["marker"] or {}).get("checkpoint_identity"),
+                 "last_logged_step": max((int(r["step"]) for r in g["rows"] if "step" in r), default=None),
+                 "counts_up_to_step": None if j not in keep else (None if keep[j] == float("inf") else int(keep[j]))}
+                for j, g in enumerate(segs)]
+    return {"rows": out, "segments": seg_rows, "abandoned_step_rows": abandoned, "gaps": gaps}
+
+
 def train_telemetry(out_dir: Path) -> dict:
-    """The unit's measured training: seconds per optimizer step, peak GPU memory and save points, from its log."""
+    """The unit's measured training: seconds per optimizer step, peak GPU memory and save points, from its log --
+    the EFFECTIVE trajectory only (`effective_trajectory`: rows of an abandoned trajectory never enter a statistic)."""
     import statistics
     log = out_dir / "train_log.jsonl"
     if not log.is_file():
         return {}
-    rows = [json.loads(x) for x in log.read_text().splitlines() if x.strip()]
+    all_rows = [json.loads(x) for x in log.read_text().splitlines() if x.strip()]
+    traj = effective_trajectory(all_rows)
+    rows = traj["rows"]
     st = [r for r in rows if r.get("event") == "train_step"]
     secs = sorted(r["seconds"] for r in st)
     return {"logged_steps": len(st), "median_seconds_per_step": statistics.median(secs) if secs else None,
@@ -177,7 +246,8 @@ def train_telemetry(out_dir: Path) -> dict:
             "save_points": [r["step"] for r in rows if r.get("event") == "checkpoint_saved"],
             "resumed_at": [r["step"] for r in rows if r.get("event") == "resume_loaded"],
             #: what the trainer itself says it ran with, step by step (`Trainer`'s train_step rows)
-            "context_strategies": sorted({r.get("context_strategy") for r in st if r.get("context_strategy")})}
+            "context_strategies": sorted({r.get("context_strategy") for r in st if r.get("context_strategy")}),
+            "trajectory": {k: traj[k] for k in ("segments", "abandoned_step_rows", "gaps")}}
 
 
 #: a Stage-3 unit's off-volume copy (`copy_final_off_volume`): where on the relay, the pod's token, and which files of

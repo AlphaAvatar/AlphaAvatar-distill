@@ -180,6 +180,8 @@ def train_unit(u: dict, row: dict, ev_unit: Path, out_dir: Path, unit_prefix: st
     mirror.start()
     mark(f"TRAIN_START:{name}")
     t0 = time.time()
+    row["resume_source"] = resume_marker(row, ev_unit, out_dir, getattr(a, "attempt", None),
+                                         int(row["resume_from"].removeprefix("step_")) if resume else 0)
     row.setdefault("start_timing", {})["trainer_start_utc"] = utc()
     #: execution only: the trainer logs each phase's memory for its first steps (`memory_probe`) and the phase of an
     #: out-of-memory error (`memory_oom`); the probed steps are formal training steps and stay in the run
@@ -225,6 +227,38 @@ def train_unit(u: dict, row: dict, ev_unit: Path, out_dir: Path, unit_prefix: st
     if model is None:
         raise DriverError(f"{name}: training exited 0 without this config's completion record and final weights")
     return model
+
+
+def resume_marker(row: dict, ev_unit: Path, out_dir: Path, attempt: str | None, from_step: int) -> dict:
+    """The trajectory this attempt continues, written into the trainer's own log (``train_log.jsonl``, an event
+    ``resume_source`` the trainer never reads) right before the trainer starts: the attempt, the step it resumes
+    from, and the checkpoint it resumes -- its tag, the attempt that wrote it, its identity (the sha256 of its files'
+    sha256s) and its resume identity's sha256 -- or the initialization at step 0. `a1_units.effective_trajectory`
+    reads these markers to keep only the rows of the trajectory that was really continued (review of a77acf57, 4)."""
+    from shared.pod.parallel_units import identity
+    m = {"event": "resume_source", "utc": utc(), "attempt": attempt, "step": int(from_step)}
+    if from_step == 0:
+        m["source"] = "initialization"
+    else:
+        tag = f"step_{int(from_step):06d}"
+        got = row.get("restored_savepoint") or {}
+        sp = Path(ev_unit) / "savepoints.json"
+        rec = next((r for r in (read_json(sp) if sp.is_file() else []) if r.get("tag") == tag and r.get("verified")),
+                   None)
+        if got.get("tag") == tag:
+            m.update(source="restored", tag=tag, checkpoint_identity=got.get("checkpoint_identity"),
+                     source_attempt=got.get("source_attempt"), resume_identity_sha256=got.get("resume_identity_sha256"),
+                     found=got.get("found"))
+        elif rec is not None:
+            m.update(source="this pod's checkpoint (its relay copy recorded)", tag=tag,
+                     checkpoint_identity=identity(rec), source_attempt=rec.get("attempt") or rec.get("published_by"),
+                     resume_identity_sha256=(rec.get("files_sha256") or {}).get("resume_identity.json"))
+        else:
+            m.update(source="this pod's checkpoint (no relay copy recorded)", tag=tag, source_attempt=None)
+    log = Path(out_dir) / "train_log.jsonl"
+    with log.open("a") as fh:
+        fh.write(json.dumps(m) + "\n")
+    return m
 
 
 def first_logged_step(out_dir: Path) -> dict | None:
@@ -639,12 +673,21 @@ def reconcile_final_at_takeover(name: str, model_dir: Path | None, out_dir: Path
     t = TD.upkeep_terms(dur)
     if unit_prefix:
         try:
-            listed = TD.list_records(f"{unit_prefix}/final", dur)
+            pubs = TD.published_finals(unit_prefix, dur)
         except TD.ListingUnreadable as exc:
             return {"state": "unreadable", "outcome": "kept", "why": f"the relay listing of finals: {exc}"}
-        there = [x["record"] for x in listed.get("records", []) if x.get("present") and x["record"].get("verified")]
+        if pubs["unreadable"]:
+            return {"state": "unreadable", "outcome": "kept",
+                    "why": f"a published final's files could not be read: {[x['prefix'] for x in pubs['unreadable']]}"}
+        there = pubs["complete"]                #: every file there with its recorded bytes (`TD.published_check`)
         if len(there) > 1:
             raise DriverError(f"{name}: the relay lists {len(there)} final weights: {[r['prefix'] for r in there]}")
+        if not there and pubs["incomplete"]:
+            #: a published final the relay does not hold whole: neither adopted nor cleaned here -- `run_unit` repairs it
+            #: from bytes this pod holds, or recovers from a legal checkpoint, or stops (`settle_incomplete_final`)
+            return {"state": "published_incomplete", "outcome": "deferred",
+                    "incomplete": [{k: x.get(k) for k in ("prefix", "state", "missing", "mismatched")}
+                                   for x in pubs["incomplete"]]}
         if there:
             pub = there[0]
             other = identity(pub) != identity(rec) or pub.get("prefix") != rec.get("prefix")
@@ -672,6 +715,117 @@ def reconcile_final_at_takeover(name: str, model_dir: Path | None, out_dir: Path
             break
         (sleep or TD._sleep)(float(st.get("settle_left_s") or t["upload_retry_seconds"]))
     return {**st, "tries": tries}
+
+
+def local_final_files(out_dir: Path, ev_unit: Path, cfg: dict) -> dict[str, list[Path]]:
+    """Every file this pod and its evidence hold that a final carries, by name: the final model directory's files
+    (when the trainer finished here) and the trainer's completion records (the pod's and the evidence's copy)."""
+    from stages.teacher_modes import a1_units as AU
+    out: dict[str, list[Path]] = {}
+    steps = int(cfg["schedule"]["total_steps"])
+    model = Path(out_dir) / "checkpoints" / f"step_{steps:06d}" / "model"
+    for n in AU.FINAL_FILES:
+        if (model / n).is_file():
+            out.setdefault(n, []).append(model / n)
+    for d in (Path(out_dir), Path(ev_unit) / "train"):
+        for q in AU.completion_records(d):
+            out.setdefault(q.name, []).append(q)
+    return out
+
+
+def _repair_final(name: str, rec: dict, have: dict[str, str], out_dir: Path, ev_unit: Path, dur: dict,
+                  row: dict) -> dict:
+    """The missing files of a published final sent to its own prefix -- only those, each with the bytes the record
+    names (``expected``), never over another file -- admitted by the ledger for what they add, then the whole final
+    checked against the relay (`TD.published_check`). Called under the relay lock."""
+    from shared.pod.parallel_units import identity, object_key
+    from stages.teacher_parent_initialization import relay as R
+    nbytes = sum(Path(v).stat().st_size for v in have.values())
+    try:
+        final_room(name, ev_unit, nbytes, row, d=dur, key=object_key(ev_unit, "final", rec["prefix"], identity(rec)))
+    except NoRelayRoom as exc:
+        return {"ok": False, "why": f"no relay room for the missing files: {exc}"}
+    res = R.run_online("put", {"files": have, "prefix": rec["prefix"], "scratch": str(out_dir),
+                               "message": f"{name}: the published final's missing files restored",
+                               "expected": {k: rec["files_sha256"][k] for k in have}},
+                       timeout_s=TD.transfer_seconds(nbytes, dur) + 600)
+    chk = TD.published_check(rec, dur)
+    out = {"put": {k: res.get(k) for k in ("verified", "uploaded", "error", "refused", "utc")}, "check": chk,
+           "ok": bool(res.get("verified")) and chk["ok"]}
+    if out["ok"]:
+        fin = ev_unit / "final.json"
+        prev = read_json(fin) if fin.is_file() else None
+        new = {**rec, "repaired": {"utc": utc(), "files": sorted(have), "rule": "the published final's missing files "
+                                   "sent from this pod's bytes (each with its recorded sha256), the whole final then "
+                                   "checked on the relay"},
+               "handoff": {"verified": True, "why": None, "utc": utc(), "found": "published at its prefix, repaired"},
+               **({"earlier_tries": TD.flat_tries([prev])} if prev else {})}
+        write_json(fin, new)
+        out["hit"] = (new, "relay listing (repaired)")
+    return out
+
+
+def settle_incomplete_final(name: str, exc, out_dir: Path, cfg: dict, ev_unit: Path, unit_prefix: str, dur: dict,
+                            row: dict, mark, deadline: float | None):
+    """A final the relay publishes but does not hold whole (`TD.FinalIncomplete`; review of a77acf57, P1), in order:
+
+    1. REPAIR the existing final -- one published final, only files missing (no other bytes at its paths), each missing
+       file held here with its recorded sha256 (the final model directory, the completion record in the pod or the
+       evidence): sent, checked, adopted -> the unit evaluates it;
+    2. other bytes at a published final's paths: an identity conflict -- the unit stops, nothing deleted;
+    3. RECOVER FROM A LEGAL CHECKPOINT -- the latest save point the evidence or the relay holds whole, restored and
+       re-hashed (`TD.restore_savepoint`): the unit trains the remaining steps from it, and the record says so
+       (``row["final_incomplete"]``, ``RELAY_FINAL_INCOMPLETE``); the incomplete final is left on the relay, never
+       deleted, and an evidence ``final.json`` naming it is set aside beside it;
+    4. nothing restorable or readable: the unit STOPS -- never trained from step 0 over a published final.
+
+    Returns the final's hit (1) or None (3)."""
+    from stages.teacher_parent_initialization import relay as R
+    found = exc.found
+    info = row["final_incomplete"] = {
+        "utc": utc(), "found": [{**{k: x.get(k) for k in ("prefix", "state", "missing", "mismatched", "extra_paths")},
+                                 "attempt": x["record"].get("attempt")} for x in found]}
+    mark(f"RELAY_FINAL_INCOMPLETE:{name}")
+    one = found[0] if len(found) == 1 else None
+    if one is not None and one.get("missing") and not one.get("mismatched") and not one.get("extra_paths") \
+            and one["record"].get("verified"):
+        rec, local = one["record"], local_final_files(out_dir, ev_unit, cfg)
+        have = {}
+        for k in one["missing"]:
+            want = rec["files_sha256"][k]
+            have.update({k: str(q) for q in local.get(k, []) if k not in have and R.sha256_file(q) == want})
+        info["missing_held_here"] = sorted(have)
+        if set(have) == set(one["missing"]):
+            got = locked(lambda: _repair_final(name, rec, have, out_dir, ev_unit, dur, row), dur, deadline)
+            info["repair"] = {k: v for k, v in (got or {}).items() if k != "hit"}
+            if (got or {}).get("ok"):
+                info["outcome"] = "repaired"
+                return got["hit"]
+    if any(x.get("mismatched") or x.get("extra_paths") for x in found):
+        mark(f"RELAY_IDENTITY_CONFLICT:{name}:final")
+        info["outcome"] = "stopped: other bytes at a published final's paths"
+        raise DriverError(f"{name}: other bytes at a published final's paths ({info['found']}): an identity conflict; "
+                          "the unit stops, nothing deleted")
+    try:
+        got = TD.restore_savepoint(ev_unit, out_dir, unit_prefix, dur)
+    except TD.DriverError as e:            #: unreadable, a published checkpoint not held whole, or one that did not restore
+        info["outcome"] = f"stopped: no checkpoint restored ({str(e)[:200]})"
+        raise DriverError(f"{name}: the published final is incomplete and not repairable here, and no checkpoint "
+                          f"restored ({e}); the unit stops, nothing deleted, nothing trained") from e
+    if not got:
+        info["outcome"] = "stopped: no legal checkpoint"
+        raise DriverError(f"{name}: the published final is incomplete and not repairable from this pod's bytes, and no "
+                          "legal checkpoint exists to recover from; the unit stops -- never trained from step 0 over a "
+                          "published final, nothing deleted")
+    fin = ev_unit / "final.json"
+    if fin.is_file():
+        aside = ev_unit / f"final_incomplete_{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.json"
+        os.replace(fin, aside)
+        info["evidence_final_set_aside"] = aside.name
+    info.update(outcome="recovered from a legal checkpoint: the remaining steps are trained from it",
+                recovered_from_checkpoint=got)
+    row["restored_savepoint"] = got
+    return None
 
 
 def final_identity(name: str, out: Path, ev_unit: Path, plan: dict, row: dict) -> None:
@@ -715,7 +869,8 @@ def run_unit(u: dict, *, out: Path, record: dict, dur: dict, prefix_root: str, s
                                                                           out_dir, ev_unit, dur, unit_prefix),
                                       dur, deadline)
     fin_now = read_json(ev_unit / "final.json") if (ev_unit / "final.json").is_file() else None
-    if fin_now and TD.uncertain(fin_now) and final_here(out_dir, cfg, steps) is None:
+    deferred = (row.get("final_at_takeover") or {}).get("state") == "published_incomplete"
+    if fin_now and TD.uncertain(fin_now) and final_here(out_dir, cfg, steps) is None and not deferred:
         #: a final may be on the relay and its state is not known (unreadable, a verification that never finished, a
         #: published conflict): nothing is trained over it and nothing deleted (review of 08e8f625, P1-A1)
         mark(f"RELAY_STATE_UNKNOWN:{name}:final")
@@ -723,8 +878,14 @@ def run_unit(u: dict, *, out: Path, record: dict, dur: dict, prefix_root: str, s
         raise DriverError(f"{name}: the final this evidence saw in flight is not settled on the relay "
                           f"({row['final_at_takeover']}); the unit stops -- never retrained over a final that may "
                           "exist, nothing deleted")
-    # 1. the final weights, wherever they were made durable -- and only if they are THIS unit's
-    hit = TD.final_record(ev_unit, unit_prefix, dur)
+    # 1. the final weights, wherever they were made durable -- and only if they are THIS unit's; a final the relay
+    #    publishes but does not hold whole is repaired from this pod's bytes, else recovered from a legal checkpoint,
+    #    else the unit stops (never "no final", never a silent retrain)
+    try:
+        hit = TD.final_record(ev_unit, unit_prefix, dur)
+    except TD.FinalIncomplete as exc:
+        hit = settle_incomplete_final(name, exc, out_dir, cfg, ev_unit, unit_prefix, dur, row, mark, deadline)
+        save()
     if hit is not None and hit[1] != "evidence":
         rec = {**hit[0], "handoff": {"verified": True, "why": None, "utc": utc(),
                                      "found": f"listed under {unit_prefix}/final"}}

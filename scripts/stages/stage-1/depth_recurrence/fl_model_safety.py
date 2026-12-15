@@ -80,7 +80,7 @@ class _LfsObj:
 class Hub:
     """The hub as `relay.py` calls it: ``tree`` (path -> bytes), ``lfs`` (sha256 -> bytes; an object stays after its
     path is deleted until it is permanently deleted), the storage quota (``would_accept``), every call logged.
-    ``faults``: ``{"call": download | upload | quota | tree, "match": <substring of the path>, "nth": [n] | "all",
+    ``faults``: ``{"call": download | upload | quota | tree | commit, "match": <substring of the path>, "nth": [n] | "all",
     "error": <exception name>}`` -- the n-th matching call raises (an upload raises AFTER its bytes landed when
     ``"after": true``); a ``quota`` fault refuses."""
 
@@ -110,10 +110,11 @@ class Hub:
         raise exc(f"injected {f.get('error', 'TimeoutError')} at {path}")
 
     def object_bytes(self) -> int:
-        """What the repository holds, pointers excluded (the bytes a record counts): every LFS object once, every
-        small file that is not a pointer."""
-        small = sum(len(v) for p, v in self.tree.items() if not p.endswith(LFS_SUFFIXES) and not p.endswith(POINTER))
-        return sum(len(v) for v in self.lfs.values()) + small
+        """What the repository stores, pointers excluded (the bytes a record counts): every LFS object once, and every
+        small file once per content (git keeps one blob per content, whatever paths name it)."""
+        small = {hashlib.sha256(v).hexdigest(): len(v) for p, v in self.tree.items()
+                 if not p.endswith(LFS_SUFFIXES) and not p.endswith(POINTER)}
+        return sum(len(v) for v in self.lfs.values()) + sum(small.values())
 
     def under(self, prefix: str) -> list[str]:
         return sorted(p for p in self.tree if p.startswith(prefix.rstrip("/") + "/"))
@@ -153,6 +154,11 @@ class Hub:
                     hub._raise(f, path_in_repo)
 
             def create_commit(self, repo, operations, commit_message=None, repo_type=None):
+                where = ",".join(op.path_in_repo for op in operations)
+                f = hub._fault("commit", where)
+                if f:
+                    hub.calls.append({"call": "delete_paths", "fault": f.get("error", "TimeoutError")})
+                    hub._raise(f, where)
                 for op in operations:
                     hub.tree.pop(op.path_in_repo, None)
                 hub.calls.append({"call": "delete_paths", "paths": [op.path_in_repo for op in operations]})
@@ -277,13 +283,16 @@ class Unit:
         self.pod.mkdir(parents=True, exist_ok=True)
         self.alerts: list[str] = []
 
-    def save_point(self, step: int, salt: str = "a", identity: str = "{}") -> str:
+    def save_point(self, step: int, salt: str = "a", identity: str = "{}", shared_state: bool = False) -> str:
+        """A save point on this pod; ``shared_state``: its trainer state byte-identical to every other save point
+        written with it (one LFS object on the hub, named by several paths)."""
         tag = f"step_{step:06d}"
         ck = self.pod / "checkpoints" / tag
         for rel, n in SAVE_POINT.items():
             p = ck / rel
             p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_bytes((f"{salt}:{tag}:{rel}:".encode() * n)[:n])
+            seed = f"{salt}:shared:{rel}:" if shared_state and rel == "trainer_state.pt" else f"{salt}:{tag}:{rel}:"
+            p.write_bytes((seed.encode() * n)[:n])
         (ck / "resume_identity.json").write_text((identity + " " * 74)[:74])
         (self.pod / "checkpoints" / "latest.txt").write_text(tag + "\n")
         return tag
@@ -386,8 +395,11 @@ def run_unit(u: Unit, w: Wiring, *, attempt: str = "A2", deadline_utc: str | Non
     except Exception as exc:  # noqa: BLE001 -- recorded: the unit stopped
         res = f"stopped: {type(exc).__name__}: {str(exc)[:300]}"
     row = record["units"].get(u.name, {})
+    fi = row.get("final_incomplete") or {}
     return {"result": res, "branch": list(w.branch), "marks": [m for m in marks if m.startswith("RELAY_")],
-            "state_at_start": row.get("state_at_start"), "final_at_takeover": _brief(row.get("final_at_takeover"))}
+            "state_at_start": row.get("state_at_start"), "final_at_takeover": _brief(row.get("final_at_takeover")),
+            "final_incomplete": {k: fi.get(k) for k in ("outcome", "missing_held_here", "found")} if fi else None,
+            "restored_step": (row.get("restored_savepoint") or {}).get("step")}
 
 
 def _brief(x):
@@ -755,6 +767,120 @@ def stale_save_point_evidence(tmp: Path, arm: str, *, path: str) -> dict:
         w.restore()
 
 
+# ---- review of a77acf57: a small file's content, an incomplete final, a shared LFS object -----------------------------
+
+def same_size_small_file_changed(tmp: Path, arm: str) -> dict:
+    """Step 7,728 durable; step 8,832 uploaded and published, its predecessor's removal failed (both on the relay); the
+    evidence was pulled while 8,832 was uploading. Then 8,832's ``resume_identity.json`` on the relay holds OTHER bytes
+    of the SAME size. On a new pod the final asks for room (`keep_for_final_room`) on the pulled evidence: 8,832 must not
+    be adopted from its pointer's claims, and the last legal checkpoint, 7,728, must stay."""
+    from stages.teacher_parent_initialization import train_driver as TD
+    hub = Hub()
+    w = Wiring(hub, tmp)
+    try:
+        u = Unit(tmp, arm)
+        m = u.mirror("A1")
+        u.save_point(7728)
+        m.mirror_once()
+        u.save_point(8832)
+        snap = tmp / "pulled" / u.name
+        snapshot_at(w, lambda op, pl: op == "put" and "step_008832" in pl.get("prefix", "")
+                    and POINTER not in (pl.get("files") or {}), u.ev, snap)
+        hub.faults.append({"call": "commit", "match": "savepoints/step_007728", "nth": "all", "error": "ConnectionError"})
+        m.mirror_once()                                  #: 8,832 published; 7,728's removal did not go through
+        hub.faults.clear()
+        w.before_op = None
+        sp8 = u.records()["step_008832"]
+        path = f"{sp8['prefix']}/resume_identity.json"
+        old = hub.tree[path]
+        hub.tree[path] = bytes(b ^ 1 for b in old)       #: same size, other content
+        shutil.rmtree(tmp / "pod")
+        u2 = Unit(tmp, arm, out="out2")
+        shutil.rmtree(u2.ev)
+        shutil.copytree(snap, u2.ev)
+        age(u2.ev, 3600)
+        w.ops.clear()
+        room = TD.keep_for_final_room(u2.ev, u2.name, u2.dur)
+        sp7 = u.records()["step_007728"]
+        r8 = u2.records().get("step_008832") or {}
+        return {"arm": arm, "tampered": path, "same_size": len(old) == len(hub.tree[path]),
+                "final_room": {k: room.get(k) for k in ("kept", "freed", "pending")},
+                "adopted_8832": bool(r8.get("verified")),
+                "7728_kept": all(same_bytes(hub, sp7["prefix"], sp7["files_sha256"]).values()),
+                "removals": removals(w, "savepoints/")}
+    finally:
+        w.restore()
+
+
+def incomplete_published_final(tmp: Path, arm: str, *, lose: str, keep_save_point: bool) -> dict:
+    """The final published (handoff verified); the evidence the new pod holds was pulled before the final's upload began
+    (no ``final.json``). Then the relay loses ``lose`` from the final (``run_completion.json``: the completion record,
+    which the evidence holds; ``model.safetensors``: the weights, which only the lost pod held). ``keep_save_point``:
+    step 8,832's removal failed, so it is still on the relay."""
+    from stages.single_operator_budget import train_driver as SD
+    hub = Hub()
+    w = Wiring(hub, tmp)
+    try:
+        u = Unit(tmp, arm)
+        u.save_point(8832)
+        u.mirror("A1").mirror_once()
+        model = u.final()
+        snap = tmp / "pulled" / u.name
+        shutil.copytree(u.ev, snap)                      #: pulled after training, before the final's upload
+        if keep_save_point:
+            hub.faults.append({"call": "commit", "match": "savepoints/step_008832", "nth": "all",
+                               "error": "ConnectionError"})
+        SD.secure_final(u.name, model, u.pod, u.cfg, u.ev, u.unit_prefix, u.dur, {}, sleep=lambda s: None)
+        hub.faults.clear()
+        fin = u.final_json()
+        lost = f"{fin['prefix']}/{lose}"
+        data = hub.tree.pop(lost)
+        if lose.endswith(LFS_SUFFIXES):
+            hub.lfs.pop(hashlib.sha256(data).hexdigest(), None)
+        shutil.rmtree(tmp / "pod")
+        u2 = Unit(tmp, arm, out="out2")
+        shutil.rmtree(u2.ev)
+        shutil.copytree(snap, u2.ev)
+        w.ops.clear()
+        took = run_unit(u2, w)
+        return {"arm": arm, "lost": lose, "save_point_on_relay": bool(hub.under(f"{u.unit_prefix}/savepoints")),
+                "published_handoff": (fin.get("handoff") or {}).get("verified"), "takeover": took,
+                "final_after": final_present(hub, fin), "removals": removals(w, "/final/")}
+    finally:
+        w.restore()
+
+
+def shared_lfs_object(tmp: Path, arm: str) -> dict:
+    """Two save points whose trainer states are one LFS object (and whose resume identities one blob): 1,104 and
+    2,208 both on the relay when a new session registers its baseline (1,104's removal had failed). The session then
+    removes 1,104 -- the hub keeps the shared objects, 2,208 still names them -- and uploads 3,312, which shares them
+    too. The ledger must never count less added than the relay gained."""
+    from stages.teacher_parent_initialization import train_driver as TD
+    hub = Hub()
+    w = Wiring(hub, tmp)
+    try:
+        u = Unit(tmp, arm, dur={"removal_retry_seconds": 0})
+        m = u.mirror("A1")
+        u.save_point(1104, shared_state=True)
+        m.mirror_once()
+        hub.faults.append({"call": "commit", "match": "savepoints/step_001104", "nth": "all", "error": "ConnectionError"})
+        u.save_point(2208, shared_state=True)
+        m.mirror_once()
+        hub.faults.clear()
+        led = _ledger(u, 10_000_000)                    #: the new session, its baseline with both save points
+        meter = Meter(hub, led)
+        meter("session start (baseline: both save points)")
+        TD.retry_pending_removals(u.ev, u.name, d=u.dur, force=True)
+        meter("1,104 removed (its shared objects stay)", u.records().get("step_001104"))
+        u.save_point(3312, shared_state=True)
+        m.mirror_once()
+        meter("3,312 uploaded (sharing them)", u.records().get("step_003312"))
+        return {"arm": arm, "meter": meter.rows, "lfs_objects": len(hub.lfs),
+                "removed_1104": ((u.records().get("step_001104") or {}).get("removed") or {}).get("verified_absent")}
+    finally:
+        w.restore()
+
+
 # ---- P2: the latest start ---------------------------------------------------------------------------------------------
 
 def latest_start(tmp: Path, arm: str, *, seconds_left: float, room_wait_s: float = 3600.0) -> dict:
@@ -813,9 +939,31 @@ SCENARIOS = {
     "latest_start_passed_lock_free": ("最晚上传时间已过且锁空闲", _arms(latest_start, seconds_left=60.0)),
     "zero_wait_time_enough": ("等待时间为零但剩余工作时间充足", _arms(latest_start, seconds_left=36_000.0,
                                                                room_wait_s=0.0)),
+    # review of a77acf57
+    "same_size_small_file_changed": ("普通文件内容改变但大小相同", _arms(same_size_small_file_changed)),
+    "incomplete_final_repairable_here": ("本地没有最新 evidence，远端 final 不完整（缺完成记录，evidence 持有）", _arms(
+        incomplete_published_final, lose="run_completion.json", keep_save_point=False)),
+    "incomplete_final_weights_lost_checkpoint": ("同上，权重丢失，合法 checkpoint 仍在", _arms(
+        incomplete_published_final, lose="model.safetensors", keep_save_point=True)),
+    "incomplete_final_weights_lost_nothing": ("同上，权重丢失，没有可恢复的 checkpoint", _arms(
+        incomplete_published_final, lose="model.safetensors", keep_save_point=False)),
+    "shared_lfs_object_ledger": ("共享 LFS 对象的 baseline、删除和后续上传", _arms(shared_lfs_object)),
 }
+#: each review's scenarios: the before / after record of one review base (its ``--review-base`` run)
+ROUNDS = {"08e8f625": ["published_final_stale_evidence", "published_final_stale_evidence_verify_timeout",
+                       "published_save_point_foreign_bytes", "published_save_point_foreign_bytes_other_identity",
+                       "published_final_identity_conflict", "complete_final_verify_unavailable",
+                       "partial_then_quota_refused", "uncertain_refused_alternating", "confirmed_absent_releases",
+                       "takeover_baseline_uncertain_final", "stale_evidence_restore_then_verify_timeout",
+                       "stale_evidence_final_room", "latest_start_passed_lock_free", "zero_wait_time_enough"],
+          "a77acf57": ["same_size_small_file_changed", "incomplete_final_repairable_here",
+                       "incomplete_final_weights_lost_checkpoint", "incomplete_final_weights_lost_nothing",
+                       "shared_lfs_object_ledger"]}
 #: the counterexamples of a deletion or a lost count, compared on the review base
-COUNTEREXAMPLES = ["published_final_stale_evidence_verify_timeout", "published_save_point_foreign_bytes",
+COUNTEREXAMPLES = ["same_size_small_file_changed", "incomplete_final_repairable_here",
+                   "incomplete_final_weights_lost_checkpoint", "incomplete_final_weights_lost_nothing",
+                   "shared_lfs_object_ledger",
+                   "published_final_stale_evidence_verify_timeout", "published_save_point_foreign_bytes",
                    "published_save_point_foreign_bytes_other_identity", "published_final_identity_conflict",
                    "complete_final_verify_unavailable", "partial_then_quota_refused", "uncertain_refused_alternating",
                    "takeover_baseline_uncertain_final", "stale_evidence_restore_then_verify_timeout",
@@ -873,6 +1021,36 @@ def verdict(name: str, r: dict) -> list[str]:
             bad.append("the published step 8,832 (the last durable save point) was deleted")
         if "step_008832" not in r["relay_save_points"]:
             bad.append(f"no recoverable save point on the relay: {r['relay_save_points']}")
+    elif name == "same_size_small_file_changed":
+        if not r["same_size"]:
+            bad.append("the tampered file changed size: not this scenario")
+        if r["adopted_8832"]:
+            bad.append("step 8,832 was adopted though a small file of it is not the record's bytes")
+        if not r["7728_kept"]:
+            bad.append("the last legal checkpoint, step 7,728, was deleted")
+    elif name.startswith("incomplete_final"):
+        t = r["takeover"]
+        if r["removals"]:
+            bad.append("a removal at a final's prefix was sent")
+        if not t["marks"] or not any(x.startswith("RELAY_FINAL_INCOMPLETE") for x in t["marks"]):
+            bad.append("the incomplete final was not reported (RELAY_FINAL_INCOMPLETE)")
+        if name == "incomplete_final_repairable_here":
+            if not all((r["final_after"]["files"] or {}).values()) or "training" in t["branch"] or \
+                    not any(b.startswith("evaluation") for b in t["branch"]):
+                bad.append(f"the final was not repaired and evaluated: {t['branch']}, {r['final_after']['files']}")
+        elif name == "incomplete_final_weights_lost_checkpoint":
+            if t["branch"] != ["training"] or t["restored_step"] != 8832:
+                bad.append(f"not recovered from the legal checkpoint 8,832: {t['branch']}, {t['restored_step']}")
+        elif name == "incomplete_final_weights_lost_nothing":
+            if "training" in t["branch"] or not t["result"].startswith("stopped"):
+                bad.append(f"trained with nothing to recover from: {t['result'][:120]}")
+    elif name == "shared_lfs_object_ledger":
+        for row in r["meter"]:
+            if not row["ledger_never_under_relay"]:
+                bad.append(f"after {row['step']!r}: the ledger counts {row['ledger_added_bytes']} B added, the relay "
+                           f"gained {row['relay_added_bytes']} B")
+        if not r["removed_1104"]:
+            bad.append("1,104 was not removed: the scenario did not run")
     elif name == "latest_start_passed_lock_free":
         if r["final_put"] or r["uploads"]:
             bad.append("an upload started after the latest start")

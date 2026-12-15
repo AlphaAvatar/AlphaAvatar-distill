@@ -316,7 +316,8 @@ def _unit(tmp_path, arm):
 def _save(m, step):
     ck = m.out_dir / "checkpoints" / f"step_{step:06d}" / "model"
     ck.mkdir(parents=True, exist_ok=True)
-    (ck / "w.bin").write_bytes(b"\0" * SP)
+    #: each save point its own bytes, as real weights are: the ledger counts stored objects once per content
+    (ck / "w.bin").write_bytes(f"{m.unit}:{step}:".encode().ljust(SP, b"\0"))
     (m.out_dir / "checkpoints" / "latest.txt").write_text(f"step_{step:06d}")
 
 

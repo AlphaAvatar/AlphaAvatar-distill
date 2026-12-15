@@ -21,6 +21,15 @@ A plateau means the current stage no longer improves meaningfully under the agre
 
 Do not cherry-pick lucky runs. Official claims should report the number of runs and variance when possible.
 
+**Multi-seed comparisons: the first seed first (maintainer decision 2026-12-15).** When models are compared over
+several seeds, the first seed's full training and evaluation may finish before any further seed starts.
+- **A clearly worse first seed may stop there.** If the first seed's model is clearly worse than its comparator, the
+  further seeds need not start: the work stops at review and the maintainer decides.
+- **No common threshold.** No promotion threshold is set across experiments. Each review judges its own result in its
+  own context.
+- **One seed is exploratory.** A single-seed result is never confirmatory evidence, whichever way it points.
+- **Registered plans stand.** A registered plan's seeds are not changed by this rule, and a frozen plan stays frozen.
+
 Before starting any stage, the agent must decide and record one of:
 
 * **Ask user first**: required for expensive, irreversible, public-facing, or ambiguous actions.

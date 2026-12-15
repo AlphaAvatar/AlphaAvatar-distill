@@ -78,6 +78,25 @@ class FakeRelay:
             self.files.pop(f"{p['record']['prefix']}/{k}", None)
         return {"verified": True, "verified_absent": True}
 
+    def probe(self, p):
+        """As `relay.probe` answers: each intended file by its content's sha256, the prefix's pointer read."""
+        prefix = p["prefix"]
+        exp = {k: v for k, v in (p.get("expected") or {}).items() if k != R.POINTER}
+        files = {}
+        for k, sha in exp.items():
+            b = self.files.get(f"{prefix}/{k}")
+            files[k] = {"present": False} if b is None else {"present": True, "matches": hashlib.sha256(b).hexdigest() == sha}
+        paths = [q for q in self.files if q.startswith(prefix + "/")]
+        extra = [q for q in paths if q.removeprefix(prefix + "/") not in exp and not q.endswith("/" + R.POINTER)]
+        ptr = json.loads(self.files[f"{prefix}/{R.POINTER}"]) if f"{prefix}/{R.POINTER}" in self.files else None
+        state = ("foreign" if any(v["present"] and not v["matches"] for v in files.values()) or extra else
+                 "complete" if exp and all(v["present"] for v in files.values()) else
+                 "absent" if not paths else "partial")
+        return {"readable": True, "verified": True, "state": state, "files": files, "extra_paths": extra,
+                "pointer": ptr is not None, "pointer_record": ptr,
+                "pointer_names_these_bytes": bool(ptr) and {k: v for k, v in (ptr.get("files_sha256") or {}).items()
+                                                            if k != R.POINTER} == exp}
+
     def records(self, p):
         def present(rec):
             return bool(rec.get("files_sha256")) and all(f"{rec['prefix']}/{k}" in self.files for k in rec["files_sha256"])

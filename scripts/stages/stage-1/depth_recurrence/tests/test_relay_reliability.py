@@ -148,7 +148,7 @@ def test_put_never_writes_over_other_bytes_when_told_not_to(hub, tmp_path):
 
 def test_probe_reads_absent_partial_complete_and_foreign(hub, tmp_path):
     from stages.teacher_parent_initialization import relay as R
-    want = {"w.bin": hashlib.sha256(W).hexdigest(), "s.json": "x"}
+    want = {"w.bin": hashlib.sha256(W).hexdigest(), "s.json": hashlib.sha256(S).hexdigest()}
     sizes = {"w.bin": len(W), "s.json": len(S)}
     assert R.probe("p/x", want, sizes, relay="r")["state"] == "absent"
     hub.lfs[want["w.bin"]] = W                                   #: an LFS transfer whose commit never came
@@ -165,6 +165,11 @@ def test_probe_reads_absent_partial_complete_and_foreign(hub, tmp_path):
     del hub.tree["p/x/other.bin"]
     hub.tree["p/x/w.bin"] = b"v" * 500
     assert R.probe("p/x", want, sizes, relay="r")["state"] == "foreign"
+    hub.tree["p/x/w.bin"] = W
+    hub.tree["p/x/s.json"] = b"[]"                               #: a small file of the same size, other content
+    got = R.probe("p/x", want, sizes, relay="r")
+    assert got["state"] == "foreign" and got["files"]["s.json"]["matches"] is False             #: content, not size
+    assert got["files"]["w.bin"]["checked_by"] == "the server's LFS sha256"                      #: no weights fetched
 
 
 def test_verify_downloads_and_rehashes_without_uploading(hub, tmp_path):

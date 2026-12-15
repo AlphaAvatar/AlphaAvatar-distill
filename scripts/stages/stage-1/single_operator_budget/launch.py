@@ -261,10 +261,11 @@ def _lfs_sha(paths: list[str]) -> dict[str, str]:
 RECLAIM_RECORD = LOGS / "storage/relay_reclaim_phase2.json"
 
 
-def _listed_problem(x: dict, *, up: str, kind: str, every: int, total: int, lfs_sha) -> str | None:
+def _listed_problem(x: dict, *, up: str, kind: str, every: int, total: int, lfs_sha, content=None) -> str | None:
     """Why a listed record is not a valid object of this unit (None when it is): present with every file its pointer
-    names, verified, at this unit's path (a save point: a planned step under ``<up>/savepoints/<tag>``), and each weight
-    object's LFS sha256 the record's."""
+    names, verified, at this unit's path (a save point: a planned step under ``<up>/savepoints/<tag>``), each weight
+    object's LFS sha256 the record's, and -- ``content(record)``, `train_driver.published_check` -- every small file's
+    CONTENT the record's (resume identity, configs: equal sizes are not equal bytes; review of a77acf57, P1)."""
     rec = x["record"]
     big = {f"{rec.get('prefix')}/{k}": v for k, v in (rec.get("files_sha256") or {}).items()
            if k.endswith((".safetensors", ".pt"))}
@@ -279,7 +280,14 @@ def _listed_problem(x: dict, *, up: str, kind: str, every: int, total: int, lfs_
         return f"not under this unit's final path ({rec.get('prefix')})"
     got = lfs_sha(list(big))
     bad = [q for q, v in big.items() if got.get(q) != v]
-    return f"LFS sha256 differs at {bad}" if bad else None
+    if bad:
+        return f"LFS sha256 differs at {bad}"
+    if content is not None:
+        chk = content(rec)
+        if not chk.get("ok"):
+            return (f"its files on the relay are not the record's ({chk.get('state')}: missing {chk.get('missing')}, "
+                    f"other bytes {chk.get('mismatched')}{', unreadable' if not chk.get('readable') else ''})")
+    return None
 
 
 def reclaim_superseded(arm: str, *, list_records=None, lfs_sha=None, root: Path = REPO, write: bool = True,
@@ -308,7 +316,8 @@ def reclaim_superseded(arm: str, *, list_records=None, lfs_sha=None, root: Path 
         cfg = units[name]["config"]
         every, total = int(cfg["checkpoint"]["save_every"]), int(cfg["schedule"]["total_steps"])
         up = f"{plan['relay_prefix_root']}/{arm}/{name}"
-        chk = functools.partial(_listed_problem, up=up, every=every, total=total, lfs_sha=lfs_sha)
+        chk = functools.partial(_listed_problem, up=up, every=every, total=total, lfs_sha=lfs_sha,
+                                content=lambda rec: TD.published_check(rec, TD.durability(plan)))
         row = {"kept": None, "removed": [], "not_removed": [], "invalid": []}
         sps = []
         for x in list_records(f"{up}/savepoints").get("records", []):
