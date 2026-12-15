@@ -532,10 +532,10 @@ SCENARIOS = {
 #: the review's two P1 counterexamples, run on the review base and on the fixed tree
 COUNTEREXAMPLES = ["timeout_before_upload", "response_lost_after_full_upload", "resume_8832_first_removal_fails",
                    "resume_8832_first_handoff_fails"]
-#: run in both arm orders and freely concurrent
-SWAPPED = ["timeout_after_partial", "response_lost_after_full_upload", "uncertain_then_newer_save_point_partial",
-           "fresh_first_final_removal_fails", "resume_8832_first_removal_fails", "resume_8832_first_handoff_fails",
-           "final_upload_times_out"]
+#: run in both arm orders and freely concurrent (every counterexample among them)
+SWAPPED = ["timeout_before_upload", "timeout_after_partial", "response_lost_after_full_upload",
+           "uncertain_then_newer_save_point_partial", "fresh_first_final_removal_fails",
+           "resume_8832_first_removal_fails", "resume_8832_first_handoff_fails", "final_upload_times_out"]
 
 
 def _alias(rules: list[dict], first: str) -> list[dict]:
@@ -751,12 +751,13 @@ def collect(tmp: Path, name: str, desc: str, order: str, cap: dict, died: dict, 
     return {"scenario": name, "description": desc, "order": order, "seconds": seconds,
             "capacity": cap, "faults_fired": st.get("fired"),
             "ledger": {"admissions": len(adm), "refusals": sum(1 for x in adm if not x["fits"]),
-                       "asked_after_credit": [x.get("asked_bytes", x["bytes"]) for x in adm if x["fits"]][:40],
                        "peak_admitted_after_bytes": max((x["after_bytes"] for x in adm if x["fits"]), default=0),
                        "peak_counted_bytes": max((x.get("ledger_added_bytes", 0) for x in rlog), default=0),
                        #: the review base asked every upload's full bytes (it had no ``asked_bytes``)
+                       #: every admission, and the first ten refusals (their count is ``refusals``)
                        "decisions": [{**{k: x.get(k) for k in ("who", "what", "bytes", "added_bytes", "fits")},
-                                      "asked_bytes": x.get("asked_bytes", x.get("bytes"))} for x in adm]},
+                                      "asked_bytes": x.get("asked_bytes", x.get("bytes"))}
+                                     for x in [y for y in adm if y["fits"]] + [y for y in adm if not y["fits"]][:10]]},
             "relay": {"peak_added_bytes": int(st["peak_bytes"]) - int(st["start_bytes"] or 0),
                       "weight_uploads": len(weights_put),
                       "weight_bytes_written": sum(x["bytes_written"] for x in weights_put),
