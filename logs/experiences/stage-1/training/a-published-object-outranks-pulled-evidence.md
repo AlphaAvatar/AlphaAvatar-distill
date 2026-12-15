@@ -1,6 +1,6 @@
 # A published object outranks the evidence pulled before it, and only a fact licenses a deletion
 
-- **Date:** 2026-12-15 (UTC; maintainer review of `08e8f625`, P1-A1 and P1-A2)
+- **Date:** 2026-12-15 (UTC; maintainer review of `08e8f625`, P1-A1 and P1-A2; amended after the review of `a77acf57`)
 - **Status:** repaired at $0 before the session (caught in review).
 - **Where:** depth_recurrence, `v3_mse_fl_train` (the pair session); every driver on TPI1's durability helpers. Code:
   `relay.probe` (the published record), `relay.verify` (``outcome``), `relay.remove` / `relay.put` (a prefix that
@@ -54,6 +54,18 @@ caller believes.
 - A final whose state stays unknown after the bounded tries stops its unit (`RELAY_STATE_UNKNOWN`): never trained
   over, never deleted. Another published final at a final's prefix is `FinalConflict`.
 - Alerts: `RELAY_IDENTITY_CONFLICT` (adopted or protected), `RELAY_VERIFY_DEFERRED`, `RELAY_STATE_UNKNOWN`.
+
+## Amended after the review of `a77acf57`: a pointer's claims are not the bytes
+
+The first fix adopted a published object when its pointer named the intended files and `probe` called it complete --
+but `probe` checked a small (non-LFS) file by its SIZE only. A `resume_identity.json` or a config of the same size and
+other content passed, the object was adopted, and the last legal checkpoint it "superseded" was deleted. And
+`final_record` skipped a published final whose files were not all there, so an incomplete final read as "no final"
+and the unit trained again without a word. Now a small file is hashed by its content (LFS stays on the server's
+sha256), the evidence changes only after the chosen checkpoint restored and re-hashed, and a final is absent,
+complete, incomplete, unreadable or a conflict -- an incomplete one is repaired from local bytes, recovered from a
+legal checkpoint with a record, or the unit stops. A check that stands in for content (a size, a path, a pointer)
+is a check of something else.
 
 ## Reflection
 

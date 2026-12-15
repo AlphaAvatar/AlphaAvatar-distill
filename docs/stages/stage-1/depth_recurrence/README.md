@@ -9,6 +9,14 @@ registered recipe and packing). It is DMR1's second variant (review report:
 pre-training gradient diagnostic on R's init is the only authorized work; section 4 keeps the 2026-11-26 design as it
 was. Stage 6 is not started.
 
+**Status (2026-12-15 UTC, after the maintainer's sixth review): the first model-safety round ACCEPTED; its remaining items fixed at $0, READY_FOR_REVIEW** ([`V3_MSE_FL_PHASE_B_MODEL_SAFETY.md`](V3_MSE_FL_PHASE_B_MODEL_SAFETY.md), sections 7-11).
+Small files of a published checkpoint are checked by content before it is adopted (LFS by the server's sha256); a
+published but incomplete final is repaired from this pod's bytes, else recovered from a legal checkpoint, else the
+unit stops; the relay ledger counts stored objects once (shared LFS objects); a resumed run's loss curve and training
+statistics read only the effective trajectory. AGENTS 4.1 gains the first-seed-first rule, P8.5 the storage-capacity
+rule; the launcher refuses a Container Disk above the kind's own size. Phase B's 300 GB disk holds a derived 146.2 GB
+peak; the storage history shows no unauthorized creation or expansion. Not granted.
+
 **Status (2026-12-15 UTC, after the maintainer's fifth review): the save reliability ACCEPTED; Phase B's model safety and capacity counting fixed at $0, READY_FOR_REVIEW** ([`V3_MSE_FL_PHASE_B_MODEL_SAFETY.md`](V3_MSE_FL_PHASE_B_MODEL_SAFETY.md)).
 A published final or save point is never deleted on an evidence copy pulled before it, a download that did not finish
 or a foreign-bytes refusal: a takeover reads the relay's listing first, a reconciliation adopts or protects what the

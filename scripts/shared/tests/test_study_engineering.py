@@ -458,3 +458,21 @@ def test_a_later_phase_has_its_own_grant_and_envelope_and_a_closed_kind_issues_n
     is_open = _checks(ph, launch, tmp_path, "the_study_is_open")[0]
     assert not is_open(SimpleNamespace())[0]
     assert _checks(ph, dataclasses.replace(launch, kind="two"), tmp_path, "the_study_is_open")[0](SimpleNamespace())[0]
+
+
+def test_the_launcher_refuses_a_container_disk_above_the_kind_s_and_an_unnamed_volume():
+    """AGENTS.md P8.5: each storage size is its own authorization; room under the cap is not permission."""
+    from types import SimpleNamespace
+    from shared import study_engineering as SE
+    launch = SimpleNamespace(disk_gb=300, extra_prechecks=())
+    checks = SE.prechecks(SimpleNamespace(), launch, Path("."))
+    gate = next(c for c in checks if c.__name__ == "the_storage_is_the_kinds")
+    ctx = lambda **a: SimpleNamespace(args=SimpleNamespace(**a), auth=None, evidence={})   # noqa: E731
+    assert gate(ctx(disk_gb=300))[0] and gate(ctx(disk_gb=150))[0]
+    ok, why = gate(ctx(disk_gb=400))
+    assert not ok and "exceeds the kind's Container Disk of 300 GB" in why
+    ok, why = gate(ctx(disk_gb=300, network_volume_id="vol123"))
+    assert not ok and "not named by the authorization" in why
+    named = SimpleNamespace(args=SimpleNamespace(disk_gb=300, network_volume_id="vol123"), evidence={},
+                            auth=SimpleNamespace(stage_conditions={"network_volume_id": "vol123"}))
+    assert gate(named)[0]

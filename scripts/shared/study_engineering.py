@@ -668,9 +668,30 @@ def prechecks(study: Study, launch: Launch, root: Path = REPO_ROOT) -> tuple:
         return (not bad, f"${ctx.auth.hard_cap_usd:.2f} inside the envelope (${env['remaining_usd']}) and the "
                 f"${pos['project_remaining_usd']} the project cap leaves now" if not bad else "; ".join(bad))
 
+    def the_storage_is_the_kinds(ctx) -> tuple[bool, str]:
+        """Storage is its own authorization boundary (AGENTS.md P8.5): the Container Disk is at most the kind's own
+        (``launch.disk_gb``, what its quote and all-in bound were priced at), whatever room the cap leaves, and no
+        network volume is attached unless the authorization names it (``stage_conditions.network_volume_id``)."""
+        want = int(getattr(ctx.args, "disk_gb", 0) or 0)
+        vol = str(getattr(ctx.args, "network_volume_id", "") or "").strip()
+        named = str(((getattr(ctx.auth, "stage_conditions", None) or {}) if ctx.auth else {}).get("network_volume_id")
+                    or "")
+        bad = []
+        if want > int(launch.disk_gb):
+            bad.append(f"--disk-gb {want} exceeds the kind's Container Disk of {launch.disk_gb} GB: a larger disk needs "
+                       "the maintainer's approval, not room under the cap")
+        if vol and vol != named:
+            bad.append(f"--network-volume-id {vol} is not named by the authorization: no network volume is attached "
+                       "without the maintainer's approval")
+        if isinstance(getattr(ctx, "evidence", None), dict):
+            ctx.evidence["storage"] = {"container_disk_gb": want, "kind_container_disk_gb": int(launch.disk_gb),
+                                       "network_volume_id": vol or None}
+        return (not bad, "; ".join(bad) if bad else f"Container Disk {want} GB of the kind's {launch.disk_gb} GB; no "
+                                                    f"network volume{' but the authorized ' + vol if vol else ''}")
+
     return (the_study_is_open, the_artifact_is_this_studys_and_unused, the_gpu_and_price_are_the_grants,
-            all_in_within_cap, the_study_identity_is_the_authorized_one, bound_files_are_in_the_session_commit,
-            the_project_cap_holds_now, *launch.extra_prechecks)
+            all_in_within_cap, the_storage_is_the_kinds, the_study_identity_is_the_authorized_one,
+            bound_files_are_in_the_session_commit, the_project_cap_holds_now, *launch.extra_prechecks)
 
 
 def owned_volumes(root: Path = REPO_ROOT) -> tuple[str, ...]:

@@ -1,9 +1,10 @@
-# V3-MSE-FL 阶段 B：模型安全与容量计数修复（审核 08e8f625 的 P1-A、P1-B、P2）
+# V3-MSE-FL 阶段 B：模型安全与容量计数修复（审核 08e8f625 和 a77acf57）
 
-**状态：READY_FOR_REVIEW。** 分支 `research/reasoning-inheritance`，审核基准 `08e8f625`，本轮最终 HEAD 见文末。
-没有合并 main，没有签发正式授权，没有创建任何付费资源，没有运行训练、GPU canary 或评测。
+**状态：READY_FOR_REVIEW。** 分支 `research/reasoning-inheritance`。两轮审核基准依次为 `08e8f625`（第 1–6 节）和
+`a77acf57`（第 7–8 节）；最终 HEAD 见第 11 节。没有合并 main，没有签发正式授权，没有创建任何付费资源，
+没有运行训练、GPU canary 或评测。
 
-本轮只做维护者授权的 $0 工程修复和验证。上一轮的保存可靠性修复（已通过独立审核）见
+两轮都只做维护者授权的 $0 工程修复和验证。上一轮的保存可靠性修复（已通过独立审核）见
 [`V3_MSE_FL_PHASE_B_RELIABILITY.md`](V3_MSE_FL_PHASE_B_RELIABILITY.md)。正式训练方案、科学设计、存储方案和正式报价都已被接受，本轮不动。
 
 修复前后的对照由 `scripts/stages/stage-1/depth_recurrence/fl_model_safety.py` 生成，记录在
@@ -222,25 +223,161 @@ relay 确认对象不存在时（上传前就超时），两边都正确释放�
 
 库存只是提示，以实际创建 pod 时的回复为准。两卡库存此刻为空不影响本轮结论：授权后按“任意数据中心、$0 等待库存”的规则获取。
 
-## 7. 验证
+## 7. 第二轮修复（审核 a77acf57）
 
-（验证进行中：核心测试、受影响的实验测试和干净 git bundle 副本的结果，在下一个提交写入本节。）
+维护者接受了第 1–6 节的修复方向和反例结果，并指出四个剩余问题，另加一条项目规则。
+修复前后的对照在 [`results/fl_model_safety_a77acf57.json`](../../../../logs/stages/stage-1/depth_recurrence/results/fl_model_safety_a77acf57.json)：
+同一组输入，用审核基准 `a77acf57` 和修复后的 `e9650d95` 各跑一遍（各自独立进程，`relay.py` 真实运行，只替换 HF API）。
+全部 19 个场景里，`a77acf57` 在本轮 5 个新反例上**全部失败**，第一轮的 14 个场景仍然通过；`e9650d95` **19 个全部通过**。
 
-## 8. 最终 HEAD 和仍存在的风险
+### 7.1 采纳已发布 checkpoint 前核对真实内容
 
-**最终 HEAD：** 在验证完成后的提交写入本节。修复代码和测试在 `0087c0bd`；两份演练记录都从 `0087c0bd`（工作区干净）生成。
+**根因：** `relay.probe` 对非 LFS 的小文件只比较大小。大小相同、内容不同（例如 `resume_identity.json`、模型配置）的文件会被判为
+complete，接着按 pointer 自称的哈希被采纳为 verified、已交接，旧的合法 checkpoint 随即作为“被取代”删除。
 
-**仍存在的风险：**
+**修复（沿用现有 relay 机制，没有新增验证框架）：**
+- `probe`：LFS 文件仍只用服务端的 SHA256（不下载几 GB 权重）；小文件下载内容并计算 SHA256 后比对（几百字节）。
+- 只有这种按内容核对过的 complete 才能被采纳：对账、foreign 处理、`restore_savepoint` 都是如此，dev box 的 reclaim 也一样
+  （它会删除被取代的保存点，现在先按内容核对要保留的那个）。
+- `restore_savepoint`：列表里的保存点先核对内容才算候选。选中的那个下载并逐文件重新哈希**之后**，才改写证据、
+  把列表里的保存点登记为已交接。这样，一个没有证明可恢复的 checkpoint，绝不会让最后一个合法 checkpoint 变得可删除。
+- 列表里有发布的保存点，但都不完整、又没有别的可恢复保存点时，报 `CheckpointIncomplete` 并停止，不从 0 步重训。
 
-1. **HF 的故障只在替身上模拟。** 本轮的替身比上一轮更接近真实：`relay.py` 本身是真实代码，只替换了 HF API。但真实 hub 的行为
-   （提交后列表的一致性延迟、LFS 的细节）没有在真实 relay 上注入过。首次正式运行时，靠 `RELAY_*` 报警和 `relay_alerts.jsonl` 在线检查。
-2. **状态无法确认时，单元会停下而不是继续。** 这是本轮的设计选择：已交接对象受保护、下载异常不作结论、最晚开始时间已过不再上传，
-   对应的结果是 `RELAY_STATE_UNKNOWN`、`RELAY_IDENTITY_CONFLICT`（`FinalConflict`）、`RELAY_NO_TIME_FOR_FINAL`，该单元在本会话内停止，
-   另一路不受影响。之后由人判断，或在下一次接续时重新读取 relay 再处理；下一次接续需要这次授权的 attempt 规则允许。
-3. **冲突时采用另一个 attempt 的同 step 保存点。** 只在同一 prefix 已发布本单元同一 step、同一恢复身份（同配置、数据和初始化）的保存点时发生：
-   它是同一单元在该 step 的另一条非确定性轨迹。若之后从它恢复，训练日志在这一步前后来自两条轨迹。这种情况只会在接续时 relay 列表读不到、
-   单元重训了已交接的步数时出现，会报 `RELAY_IDENTITY_CONFLICT`。
-4. **接续时的不确定对象先按本会话新增计数。** 它在任何新上传申请空间之前就会被对账；容量很紧时，第一次上传可能要等这次对账完成（同一轮内）。
-5. **relay 只剩约 2.8 GiB 余量**（59.49 / 62.3 GiB）。发放授权前如有别的东西写入 relay，launch 门禁会拒绝。
-6. **两卡 L40S 此刻（09:11Z）没有库存状态**，单卡为 Low。以实际创建 pod 时的回复为准。
-7. 同一对象的删除连续失败 24 次、或完整对象的验证下载连续失败 24 次后，pod 不再尝试，该对象继续计数，留给下次 launch 前在 dev box 上处理。
+**反例（小文件内容改变但大小相同）：** 7,728 已交接；8,832 上传并交接后，7,728 的删除没有完成，所以两者都在 relay 上。
+证据是在 8,832 上传中途拉回的。之后把 relay 上 8,832 的 `resume_identity.json` 改成同样大小的其他内容，新 pod 上由 final 申请空间。
+
+| | a77acf57 | 修复后 |
+| --- | --- | --- |
+| 8,832 是否被采纳 | 采纳（按大小判为 complete） | 不采纳（内容不符，作为冲突保护） |
+| 最后一个合法 checkpoint 7,728 | **被删除**，relay 上只剩被改动的 8,832 | 保留，未发出任何删除 |
+
+### 7.2 final 存在但不完整时的接续
+
+**根因：** `final_record` 只认 `present` 的 pointer。远端已经发布、但文件缺失的 final 被当成“没有 final”，
+`run_unit` 于是直接进入训练分支，没有任何报告。
+
+**修复：** final 的状态分为五种（`train_driver.published_finals` / `final_record`）：
+
+| 状态 | 处理 |
+| --- | --- |
+| 确认不存在（列表读到了，没有 final） | 照常：pod 上有 final 就上传，否则训练 |
+| 完整可复用（恰好一个，每个文件都按内容核对过） | 采用，只补完没有完成的评测 |
+| 存在但不完整 | `FinalIncomplete`，按下一段的顺序处理，报 `RELAY_FINAL_INCOMPLETE` |
+| 读取失败（列表或 final 的文件） | `ListingUnreadable`，单元停止 |
+| 冲突（两个完整的 final，或其他字节） | `DriverError` 或 `RELAY_IDENTITY_CONFLICT`，单元停止，不删除 |
+
+不完整的 final（`settle_incomplete_final`）依次尝试：
+1. **修复已有 final。** 只缺文件、没有其他字节，且缺的每个文件本 pod 或证据里都有、哈希与记录一致
+   （final 模型目录、pod 或证据里的完成记录）时：只把缺的文件发到原 prefix（经账本准入），再整体核对，然后采用。
+2. **从合法 checkpoint 恢复。** 不能修复时，恢复证据或 relay 上最新的、完整的保存点（下载并重新哈希），从它训练剩余步数。
+   这一步会在单元记录中写明（`final_incomplete`、`restored_savepoint`）。不完整的 final 不删除；证据中指向它的 `final.json` 另存为旁边的文件。
+3. **都不行就停止。** 绝不在一个已发布的 final 上从 0 步重训，什么都不删除。
+
+**反例（本地没有最新 evidence，远端有不完整的 final pointer）：** 新 pod 的证据是训练结束后、final 上传前拉回的，没有 `final.json`。
+
+| 远端 final 缺什么 | a77acf57 | 修复后 |
+| --- | --- | --- |
+| 完成记录（证据里有） | 直接进入训练，没有任何报告 | 用证据里的完成记录补齐，核对后采用，进入评测 |
+| 权重，且 8,832 仍在 relay 上 | 直接进入训练，没有任何报告 | 报 `RELAY_FINAL_INCOMPLETE`，从 8,832 恢复训练，并写入记录 |
+| 权重，且没有可恢复的 checkpoint | 直接进入训练（从 0 步） | 报警并停止，不训练，不删除 |
+
+### 7.3 共享 LFS 对象下的容量账本
+
+**根因：** 账本按逻辑 checkpoint 计数。两个 checkpoint 共用一个 LFS 对象（或同一内容的小文件）时，删除其中一个，
+`relay.remove` 会保留仍被引用的对象，实际只释放了一部分；账本却释放了这个 checkpoint 的全部逻辑大小，低于真实占用。
+
+**修复（最小实现，按唯一物理对象计价）：** `occupancy` 把每个计数对象的文件按内容 SHA256 去重后求和
+（hub 每个 sha256 只存一个 LFS 对象，git 每种内容只存一个 blob），当前占用和会话 baseline 都这样算，跨单元也只算一次。
+按对象的条目仍然保留，用于同一对象重试的抵扣。uncertain / refused 的合并规则不变。
+
+**反例：** 1,104 和 2,208 的 trainer state 是同一个 LFS 对象，resume identity 是同一个 blob。新会话登记 baseline 时两者都在
+（1,104 的删除此前失败）；然后删除 1,104，再上传同样共享这些对象的 3,312。
+
+| 步骤 | a77acf57（账本 / relay 实际新增） | 修复后（账本 / relay 实际新增） |
+| --- | --- | --- |
+| 会话开始 | 0 / 0 | 0 / 0 |
+| 删除 1,104（共享对象保留） | **−2,074** / −800 | −800 / −800 |
+| 上传 3,312（与 2,208 共享） | **−2,074** / −800 | −800 / −800 |
+
+### 7.4 跨 attempt 恢复时的训练轨迹证据
+
+允许并优先从以前 attempt 的合法 checkpoint 恢复，不要求 bitwise 确定性。只用现有训练日志和恢复证据，没有新增轨迹管理框架：
+
+- **恢复标记。** 训练器启动前，driver 在训练器自己的日志（`train_log.jsonl`）里写一行 `resume_source`（训练器从不读取它）。
+  它记录本 attempt、恢复的 step、恢复的 checkpoint（tag、写它的 attempt、文件身份 digest、`resume_identity.json` 的 sha256），
+  或第 0 步的初始化。`restore_savepoint` 的返回值同样记录这些字段。
+- **resume identity 的核验。** 由已有机制完成：`relay.get` 恢复时逐文件重新哈希；训练器加载时比对 resume identity，不一致即拒绝。
+- **有效轨迹。** `a1_units.effective_trajectory` 按这些标记（以及没有标记的旧日志里的 `resume_loaded`）把日志分段。
+  从最后一段往回走：在第 N 步恢复的一段，接续的是写出那个 checkpoint 的 attempt 的那一段，且只取它到第 N 步为止的行。
+  其余带 step 的行都属于被放弃的轨迹（某个 attempt 越过最后一个 checkpoint 训练的步数，或同一 step 另一个没有被采用的 checkpoint 所在的轨迹）。
+  来源 attempt 的日志不在本日志里时，记为缺口，绝不用另一条轨迹的行补上。
+- **消费者。** 正式 loss curve 和训练统计（`v3_mse_result.training`）以及 driver 的训练统计（`a1_units.train_telemetry`）
+  只读有效轨迹，并附上 `trajectory`（各段、被放弃的行数、缺口）。没有恢复的日志原样不变，V3-MSE-R 的日志没有恢复，其结果不受影响。
+  最终模型证据本来就对应最后一次恢复：训练器写的 `run_completion_resume_step<N>.json`，再加上本条的恢复标记。
+
+### 7.5 项目规则（AGENTS 4.1）
+
+把维护者的决定写入通用实验规范 4.1：多 seed 模型比较可以先完成 seed 1 的完整训练和评测；seed 1 明显劣于对比模型时可以不启动 seed 2，
+停在 review。不设跨实验的统一晋级阈值，单 seed 结果不作为确认性证据，已登记的计划不变。`AGENTS.md` 的 4.1 索引同步更新。
+本轮 Phase B 仍只训练 seed 20260726，冻结计划不变。
+
+## 8. 存储容量与费用（维护者决定 2026-12-15）
+
+**项目规则：** 新增 [AGENTS P8.5](../../../agents/1-development-principles.md#p85-storage-capacity-and-cost)（存储容量与费用），
+索引和 “Read before” 表同步更新。要点：
+- 先用已有存储。Container Disk、Volume Disk、Network Volume 的容量各自是独立的授权边界。
+- 容量不足时先清理、复用，不删必要 checkpoint 和有效证据，不降精度。
+- 磁盘按真实文件大小、峰值和余量确定。扩容申请要写明当前容量、峰值、缺口、最低扩容量和费用。
+- 存储费用全部进入累计账本。
+
+复用现有 launcher 校验，在预检查里加了一项 `the_storage_is_the_kinds`：Container Disk 大于该 kind 自己的大小时拒绝，
+挂载授权里没有点名的 Network Volume 时也拒绝。
+
+**Phase B 的 Container Disk**（[`results/phase_b_storage_2026-12-15.json`](../../../../logs/stages/stage-1/depth_recurrence/results/phase_b_storage_2026-12-15.json)）：
+
+| 项目 | 大小 | 依据 |
+| --- | --- | --- |
+| 两路共享（镜像和环境、Teacher Qwen3-4B 权重、A-MIX 数据包、评测 battery） | 28.6 GB | 两份计划的 `data_dir` 相同；同一 pod 只下载一份 Teacher；镜像和环境约 20 GB 是唯一的估计值 |
+| 每路峰值 | 58.8 GB | 初始化 4.0 GB；trainer 写下一个保存点、还没删除上一个时同时有两个（2 × 20.9 GB，`keep_last 1`）；验证下载时的单个最大文件 12.9 GB（逐个文件下载到本单元的临时目录）；评测包是硬链接，不复制 |
+| 双路峰值（假设两路同时到达峰值） | **146.2 GB / 300 GB**，余 153.8 GB | 同步放行使两路的保存点落在相同的 step |
+| 单路接续峰值 | **87.4 GB / 150 GB**，余 62.6 GB | |
+| 300 GB 的费用 | 约 $0.041/h；预计 $1.05，按上限 $1.23，已含在正式报价里 | 降到 200 GB 只省约 $0.35 |
+
+结论：保留双卡 300 GB、单路接续 150 GB，作为本轮上限，不扩大。不创建 Network Volume，不购买 HF 存储。
+
+**历史存储审计（只读，$0）：**
+- Network Volume：provider 从 2026-06-01 起共计费 10 个，合计 $21.9999。
+  - 有存储记录的 8 个都由维护者决定并入账。唯一一次扩容是 am5m373kuq 在 2026-10-30 从 30 GB 扩到 55 GB，
+    有维护者 2026-10-29 Research A 阶段批准，并在其预算里预留 $3.50。计费中记录的容量与记录一致，没有其他容量变化。
+  - 另外 2 个（59qt99zeg5 40 GB、a0zqgxsm7p 10 GB，2026-09-22 至 24，共 $0.105）是 C2 行为评测的临时 staging volume，
+    已在 2026-10-27 的会计审计中归属到它们的验证记录。
+  - 所有 volume 都已在 2026-11-14 之前删除，当前账户没有 volume，也没有 pod。
+- Container Disk：所有运行记录中，绝大多数不超过 150 GB。超过的只有两类：
+  - 3 次 MC1 A100 会话用了 160 GB，是配置默认值，已计入各自的 all-in。
+  - 1 次 Phase D2 搜索（2026-10-15）用了 400 GB，在获批会话的计价条款里（`container_disk_gb 400`），实际磁盘费 $0.2685 已入账。
+- 累计：provider 计费合计 $1,338.8563（其中 volume $21.9999），累计账本已计 $1,338.8648，每一笔存储费用都在账内。
+- **结论：没有发现未经授权的创建或扩容。**
+
+## 9. 预算、relay 余量和 GPU 库存（2026-12-15 09:55–09:56 UTC，只读，$0）
+
+汇总在 [`results/phase_b_readiness_2026-12-15T0956Z.json`](../../../../logs/stages/stage-1/depth_recurrence/results/phase_b_readiness_2026-12-15T0956Z.json)。
+
+| 项目 | 读数 |
+| --- | --- |
+| 正式报价（只读，没有 `--write`） | 预计 **$56.48**，单次及累计上限 **$71.9681**，收尾预留 **$1.00**，不变 |
+| 项目与余额 | 项目上限 $1,415，剩余 **$76.1352**，余额 **$76.1433**；launcher 预算检查 `fundable: true`，`problems: []` |
+| relay | 余量 **62.3 GiB**；launch 自己的门禁（这次会先跑按内容核对的 reclaim）**ACCEPTED** 59.49 GiB；FL 两路在 relay 上没有保存点，reclaim 没有删除任何东西 |
+| 容量计算 | 首次双路 59.49、单路 40.00、单路接续 8.47、双路接续 15.93、一路 final 已持久化另一路接续 8.47、仅评测 1.25 GiB，与上一轮相同 |
+| FL 两份初始化在 relay 上 | 都是 **complete**：权重用服务端 SHA256 核对，配置下载后按内容核对；init 记录的 sha256 与计划登记值一致 |
+| L40S（[`results/l40s_offer_2026-12-15T0956Z.json`](../../../../logs/stages/stage-1/depth_recurrence/results/l40s_offer_2026-12-15T0956Z.json)） | $1.09/GPU·h；单卡和两卡同 pod **此刻都没有库存状态**（09:11Z 时单卡还是 Low）；9 个数据中心里只有 EUR-IS-1 显示 Low |
+| 账户资源 | 没有 pod，没有 network volume |
+
+两份 Phase B 训练计划重新推导后仍然逐字节一致：R-FL `77dc1252…`，U-FL `123b8cf3…`。
+
+## 10. 验证
+
+VALIDATION_RESULTS
+
+## 11. 最终 HEAD、剩余风险和结论
+
+FINAL_SECTION

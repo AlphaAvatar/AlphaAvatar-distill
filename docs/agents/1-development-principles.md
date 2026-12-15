@@ -618,6 +618,39 @@ contribute evidence, not automatically checkpoint bytes. Restore model weights
 only when a remaining authorized computation actually reads them. This applies
 across all stages and all artifact types, not only C2 probes.
 
+## P8.5. Storage capacity and cost
+
+**Use the storage the project already has. More storage capacity is a separate authorization (maintainer decision
+2026-12-15).**
+
+- **What to use first.** The dev box's local disk, the Container Disk RunPod already approved for the session, and the
+  free HF relay. When the local disk is enough, buy no cloud storage.
+- **No new storage by default.** Do not create a RunPod Network Volume, grow an existing disk, buy HF storage or
+  upgrade a storage plan.
+- **Each storage size is its own boundary.** Container Disk, Volume Disk and Network Volume sizes are each a separate
+  authorization. Room under the experiment's budget is never permission to add capacity: a larger size needs the
+  maintainer's explicit approval. The launcher refuses a Container Disk above the kind's own size and a network volume
+  the authorization does not name.
+- **When space runs short, free space first.** Remove, in this order of preference:
+  - historical checkpoints no consumer reads (2.5);
+  - a closed experiment's optimizer state;
+  - duplicate caches, temporary files and redundant transfer copies.
+
+  Or move necessary artifacts to the local disk that already exists.
+- **What never makes room.** Never delete:
+  - a current experiment's necessary checkpoint;
+  - the checkpoint of a recoverable failure;
+  - valid evidence.
+
+  Never lower weight precision to save space.
+- **Share read-only assets.** Training processes on one pod share the read-only teacher weights, tokenizer, training
+  data and environment caches wherever they can, without breaking process isolation or an experiment's identity.
+- **Size from measurement.** Size a disk from real file sizes, the peak occupancy and a reasonable margin. Do not
+  multiply by the number of GPUs or models.
+- **Asking for more.** Propose more capacity only when cleanup and reuse still leave too little. The proposal states
+  the current capacity, the peak need, the shortfall, the smallest increase and its expected added cost.
+- **Every storage cost is booked.** Each storage cost enters the cumulative budget ledger.
+
 ## P9. Match training and deployment numerics when possible
 
 If the target deployment is INT8, INT4, FP8, MXFP4, or another low-precision mode, prefer training, recovery, and evaluation paths that simulate or match deployment numerics as closely as practical.

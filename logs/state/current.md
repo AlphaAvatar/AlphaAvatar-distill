@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-15 (UTC). After the maintainer's fifth FL review (save reliability accepted): Phase B's model safety and capacity counting fixed at $0 (P1-A a published final or save point is never deleted on stale evidence, a failed download or a foreign-bytes refusal; P1-B a refused retry never lowers what an earlier try holds, a takeover baseline counts uncertain objects at 0; P2 no copy starts after its latest start); Phase B READY_FOR_REVIEW (`docs/stages/stage-1/depth_recurrence/V3_MSE_FL_PHASE_B_MODEL_SAFETY.md`). Project cap $1,415. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
+**Updated:** 2026-12-15 (UTC). After the maintainer's sixth FL review: Phase B's remaining model-safety items fixed at $0 (small files checked by content before adoption; an incomplete published final repaired, recovered from a legal checkpoint or stopped; the ledger counts stored objects once; the effective training trajectory); AGENTS 4.1 first-seed-first and P8.5 storage capacity and cost; Phase B READY_FOR_REVIEW (`docs/stages/stage-1/depth_recurrence/V3_MSE_FL_PHASE_B_MODEL_SAFETY.md`). Project cap $1,415. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,7 +9,16 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. FL ROUND: PHASE A COMPLETE AND ACCEPTED, PHASE B (TWO PARALLEL V3 RECOVERIES) READY_FOR_REVIEW, NOT GRANTED. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME (as read live 2026-12-15T09:12Z; a session reads the provider live before acting).**
+**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. FL ROUND: PHASE A COMPLETE AND ACCEPTED, PHASE B (TWO PARALLEL V3 RECOVERIES) READY_FOR_REVIEW, NOT GRANTED. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME (as read live 2026-12-15T10:00Z; a session reads the provider live before acting).**
+- **Phase B model safety, round 2 (maintainer's sixth FL review, base `a77acf57`; budget $0).**
+  - Fixed: `relay.probe` hashes small files (LFS by the server's sha256) before any adoption; `final_record` tells
+    absent / complete / incomplete / unreadable / conflict, an incomplete final is repaired, recovered from a legal
+    checkpoint or the unit stops; the ledger counts stored objects once; `a1_units.effective_trajectory` feeds the
+    loss curve and training statistics. Rules: AGENTS 4.1 (first seed first), P8.5 (storage capacity and cost).
+  - `results/fl_model_safety_a77acf57.json`: base fails 5 of 5 new counterexamples, fixed 19 of 19; rehearsal 36/36.
+    Storage `results/phase_b_storage_2026-12-15.json`: 300 GB holds a 146.2 GB peak; no unauthorized storage ever.
+    Readiness `results/phase_b_readiness_2026-12-15T0956Z.json`: gate ACCEPTED, fundable, plans identical, both FL
+    inits complete on the relay; L40S no stock status at 09:56Z.
 - **Phase B model safety (maintainer's fifth FL review, base `08e8f625`; budget $0).**
   - Accepted: the save-reliability fixes (36 runs re-run by the reviewer), the plan, design, storage and the formal
     quote; a first training's minutes-long wait for another arm's pending removal. Not granted: training, canary, evaluation.

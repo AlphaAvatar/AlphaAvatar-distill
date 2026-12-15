@@ -27,7 +27,7 @@ At project bootstrap, the repository should contain only this file and `README.m
 | start any nontrivial task | 2.1, 2.9 |
 | write or change code in `src/aadistill` | P1, P3, 2.3 |
 | run tests or validate work, or report validation | P8 (P8.3), 2.8 |
-| plan, price, launch, retry or close out paid GPU work, or create or delete provider storage | P6, P8 (P8.2, P8.2.1, P8.4), P12 (P12.1, P12.3), 2.5 |
+| plan, price, launch, retry or close out paid GPU work, or create, grow or delete provider storage | P6, P8 (P8.2, P8.2.1, P8.4, P8.5), P12 (P12.1, P12.3), 2.5 |
 | touch data, calibration, evaluation sets or a capability claim | P3, P10 (P10.2, P10.3), P17, P19 |
 | measure a model: generation and scoring | P5, P18, P10 (P10.3) |
 | pack sequences, or train | P19, P9, P17, the stage's clause in section 4 |
@@ -50,7 +50,7 @@ At project bootstrap, the repository should contain only this file and `README.m
 | [P5](docs/agents/1-development-principles.md#p5-deterministic-validation-before-analysis) | Make the evaluation path stable (token-in/token-out identical where possible) before analysis; otherwise log the nondeterminism and report variance. |
 | [P6](docs/agents/1-development-principles.md#p6-fixed-budgets-before-comparisons) | Fix wall-clock, steps, tokens, hardware, batch, sequence length, evaluation suite and target metric before comparing. |
 | [P7](docs/agents/1-development-principles.md#p7-no-public-claims-without-records) | No "better / faster / SOTA / record" without a reproducible report; no invented content in the README. |
-| [P8](docs/agents/1-development-principles.md#p8-start-cheap-scale-late) | With P8.1-P8.4: hardware-portable setup; hardware escalation and execution requests; the research-first workflow (minimal process, autonomous pre-science repair, preserve expensive work at completion); validation cadence and test economy; move artifacts only for a consumer. |
+| [P8](docs/agents/1-development-principles.md#p8-start-cheap-scale-late) | With P8.1-P8.5: hardware-portable setup; hardware escalation and execution requests; the research-first workflow (minimal process, autonomous pre-science repair, preserve expensive work at completion); validation cadence and test economy; move artifacts only for a consumer; storage capacity and cost (existing storage first, each storage size its own authorization, free space before asking, every storage cost booked). |
 | [P9](docs/agents/1-development-principles.md#p9-match-training-and-deployment-numerics-when-possible) | Train, recover and evaluate under the deployment precision and kernels where practical; record precision, kernels and risks before an official run. |
 | [P10](docs/agents/1-development-principles.md#p10-optimize-for-realtime-agent-usefulness-without-sacrificing-answer-quality) | With P10.1-P10.3: no length-based targets or gates; alignment tax is measured; the primary target is fluid reasoning, measured axis by axis; one permanent evaluation registry (`data/eval-set/`) for every stage. |
 | [P11](docs/agents/1-development-principles.md#p11-failed-experiments-must-remain-useful) | A failed run records what was tried, what failed, why, where its logs are, and whether to retry. |

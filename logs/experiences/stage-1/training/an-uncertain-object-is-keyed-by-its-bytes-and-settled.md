@@ -1,6 +1,7 @@
 # An uncertain upload is keyed by its bytes and settled, never priced again
 
-- **Date:** 2026-12-15 (UTC; maintainer review of `02f13c2b`, P1-1; amended after the review of `08e8f625`, P1-B)
+- **Date:** 2026-12-15 (UTC; maintainer review of `02f13c2b`, P1-1; amended after the reviews of `08e8f625`, P1-B,
+  and `a77acf57`)
 - **Status:** repaired at $0 before the session (caught in review, twice).
 - **Where:** depth_recurrence, `v3_mse_fl_train` (the pair session). Code: `parallel_units.RelayLedger.admit` (``key``),
   `train_driver.reconcile` / `SavepointMirror.upload` / `settle_unit`, `relay.probe` / `verify` / `remove`
@@ -62,6 +63,14 @@ baseline counted an uncertain object at its planned bytes: when the object was c
 planned size, when it was sent again the ledger counted nothing added -- in both directions less than the relay gained.
 A count over several tries is a fold over all of them, and a difference between two counts needs the bound that keeps
 it conservative on each side.
+
+## Amended after the review of `a77acf57`: count what is stored, once
+
+Two checkpoints can share a stored object (an identical trainer state is one LFS object, an identical resume identity
+one git blob). Deleting one of them frees only what no other path still names -- `relay.remove` keeps the rest -- but
+the ledger, counting each checkpoint at its logical size, credited the whole of it. Usage and baselines now count the
+union of every counted object's files by content sha256 (`parallel_units.physical`); the per-object items stay for a
+retry's credit.
 
 ## Reflection
 

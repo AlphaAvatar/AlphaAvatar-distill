@@ -1,0 +1,269 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.phase_b_storage/v1",
+ "utc": "2026-12-15T10:02:11Z",
+ "what": "Phase B's Container Disk checked against its real peak (maintainer decision 2026-12-15, AGENTS.md P8.5), and every historical RunPod storage size and cost audited; read-only, $0",
+ "authorizes": "nothing",
+ "phase_b_container_disk": {
+  "configured_gb": {
+   "pair_one_pod_two_l40s": 300,
+   "one_arm_resume": 150,
+   "source": "scripts/stages/stage-1/depth_merge/session.py (150 GB per arm on the pod); the launcher now refuses a larger --disk-gb (study_engineering: the_storage_is_the_kinds)"
+  },
+  "sizes_bytes": {
+   "save_point": 20934765367,
+   "save_point_files": {
+    "model/config.json": 1945,
+    "model/generation_config.json": 143,
+    "model/model.safetensors": 8015427400,
+    "trainer_state.pt": 12919335335,
+    "resume_identity.json": 544
+   },
+   "final": 8015444943,
+   "final_files": {
+    "model.safetensors": 8015427400,
+    "config.json": 1945,
+    "generation_config.json": 143,
+    "run_completion.json": 15455
+   },
+   "init": 4007724076,
+   "teacher_qwen3_4b_weights": 8044982000,
+   "a_mix_pack": 593690478,
+   "eval_battery": 2270197,
+   "image_and_environments_estimate": 20000000000,
+   "basis": "save point, final and init measured (V3-MSE-R's sealed records; the FL init record); teacher from its identity record; pack and battery measured on the dev box; the image and environments are the one estimate (the ~20 GB image pull recorded before), never measured on a pod"
+  },
+  "shared_by_the_two_arms": {
+   "bytes": 28640942675,
+   "what": "one image and environments, one teacher snapshot, one A-MIX pack (both plans' data_dir is the same), the evaluation battery"
+  },
+  "per_arm_peak": {
+   "bytes": 58796590145,
+   "what": "its init + two save points while the trainer writes the next and before it deletes the previous (keep_last 1) + the largest file of a verifying download (one file at a time, into the unit's own scratch); evaluation packages are hard links (no copy)"
+  },
+  "pair_peak_bytes": 146234122965,
+  "pair_peak_gb": 146.2,
+  "pair_margin_gb": 153.8,
+  "one_arm_peak_bytes": 87437532820,
+  "one_arm_peak_gb": 87.4,
+  "one_arm_margin_gb": 62.6,
+  "both_arms_peak_at_once": "assumed (the synchronized start puts both arms' save points at the same steps)",
+  "cost": {
+   "usd_per_hour_at_300_gb": 0.0411,
+   "expected_usd": 1.05,
+   "at_cap_usd": 1.23,
+   "in_the_quote": "fl_quote's expected and cap price the 300 GB Container Disk (all_in: GPU + disk)",
+   "saving_if_cut_to_200_gb_usd": 0.35
+  },
+  "decision": "kept: 300 GB (pair) and 150 GB (one arm) hold the derived peaks with about half the disk to spare; a smaller disk would save well under a dollar and add a disk-full risk to a ~$56 session. The configured sizes are this round's ceilings: no Network Volume, no HF storage bought"
+ },
+ "history": {
+  "network_volumes_billed": {
+   "59qt99zeg5": {
+    "usd": 0.1011,
+    "billed_gb": [
+     40
+    ],
+    "first_day": "2026-09-22",
+    "last_day": "2026-09-23"
+   },
+   "a0zqgxsm7p": {
+    "usd": 0.0039,
+    "billed_gb": [
+     10
+    ],
+    "first_day": "2026-09-24",
+    "last_day": "2026-09-24"
+   },
+   "ugllmlv19t": {
+    "usd": 1.6917,
+    "billed_gb": [
+     300
+    ],
+    "first_day": "2026-10-19",
+    "last_day": "2026-10-21"
+   },
+   "b9jwu0g1eg": {
+    "usd": 0.141,
+    "billed_gb": [
+     50
+    ],
+    "first_day": "2026-10-20",
+    "last_day": "2026-10-21"
+   },
+   "wn3avnine2": {
+    "usd": 0.0729,
+    "billed_gb": [
+     50
+    ],
+    "first_day": "2026-10-21",
+    "last_day": "2026-10-21"
+   },
+   "1980hnh75i": {
+    "usd": 0.0438,
+    "billed_gb": [
+     30
+    ],
+    "first_day": "2026-10-23",
+    "last_day": "2026-10-24"
+   },
+   "am5m373kuq": {
+    "usd": 2.2949,
+    "billed_gb": [
+     30,
+     55
+    ],
+    "first_day": "2026-10-24",
+    "last_day": "2026-11-14"
+   },
+   "t6yrsvujha": {
+    "usd": 0.0583,
+    "billed_gb": [
+     150
+    ],
+    "first_day": "2026-10-26",
+    "last_day": "2026-10-26"
+   },
+   "4rhubprswo": {
+    "usd": 10.5486,
+    "billed_gb": [
+     350
+    ],
+    "first_day": "2026-11-01",
+    "last_day": "2026-11-14"
+   },
+   "thprcgh7s9": {
+    "usd": 7.0437,
+    "billed_gb": [
+     350
+    ],
+    "first_day": "2026-11-05",
+    "last_day": "2026-11-14"
+   }
+  },
+  "network_volumes_recorded": [
+   {
+    "volume": "1980hnh75i",
+    "size_gb": 30.0,
+    "created": "2026-10-23 18:35:14+00:00",
+    "deleted": "2026-10-24 09:57:35+00:00",
+    "reserved_usd": 4.2,
+    "actual_usd": 0.0449,
+    "record": "logs/stages/stage-2/reasoning_data/storage/h1_volume_1980hnh75i.json"
+   },
+   {
+    "volume": "am5m373kuq",
+    "size_gb": 55.0,
+    "created": "2026-10-24 19:01:25+00:00",
+    "deleted": "2026-11-14 10:46:43+00:00",
+    "reserved_usd": 7.7,
+    "actual_usd": 2.2937,
+    "record": "logs/stages/stage-2/reasoning_data/storage/h1pa_volume_am5m373kuq.json"
+   },
+   {
+    "volume": "4rhubprswo",
+    "size_gb": 350.0,
+    "created": "2026-11-01 12:55:01+00:00",
+    "deleted": "2026-11-14 10:46:42+00:00",
+    "reserved_usd": 26.68,
+    "actual_usd": 10.5411,
+    "record": "logs/stages/stage-2/teacher_modes/storage/a1_phase_volume_4rhubprswo.json"
+   },
+   {
+    "volume": "thprcgh7s9",
+    "size_gb": 350.0,
+    "created": "2026-11-05 19:40:35+00:00",
+    "deleted": "2026-11-14 10:46:42+00:00",
+    "reserved_usd": 26.68,
+    "actual_usd": 7.0362,
+    "record": "logs/stages/stage-2/teacher_modes/storage/packed_search_volume_thprcgh7s9.json"
+   },
+   {
+    "volume": "t6yrsvujha",
+    "size_gb": 150.0,
+    "created": "2026-10-26 10:28:36+00:00",
+    "deleted": "2026-10-26 14:04:38+00:00",
+    "reserved_usd": 1.05,
+    "actual_usd": 0.0526,
+    "record": "logs/stages/stage-0/calibration_volume/runs/mixvol_20261026_102835/runtime/session.json"
+   },
+   {
+    "volume": "ugllmlv19t",
+    "size_gb": 300.0,
+    "created": "2026-10-19 05:12:06+00:00",
+    "deleted": "2026-10-21 14:30:58+00:00",
+    "reserved_usd": 0.0,
+    "actual_usd": 1.6717,
+    "record": "logs/stages/stage-0/calibration_volume/runs/netvol_20261019_051206/runtime/session.json"
+   },
+   {
+    "volume": "b9jwu0g1eg",
+    "size_gb": 50.0,
+    "created": "2026-10-20 09:38:32+00:00",
+    "deleted": "2026-10-21 14:30:05+00:00",
+    "reserved_usd": 0.0,
+    "actual_usd": 0.1403,
+    "record": "logs/stages/stage-0/calibration_volume/runs/netvol_20261020_093832/runtime/session.json"
+   },
+   {
+    "volume": "wn3avnine2",
+    "size_gb": 50.0,
+    "created": "2026-10-20 23:31:14+00:00",
+    "deleted": "2026-10-21 14:29:57+00:00",
+    "reserved_usd": 0.0,
+    "actual_usd": 0.0729,
+    "record": "logs/stages/stage-0/calibration_volume/runs/netvol_20261020_233114/runtime/session.json"
+   }
+  ],
+  "expansions": [
+   {
+    "volume": "am5m373kuq",
+    "utc": "2026-10-30T21:18:14Z",
+    "from_gb": 30,
+    "to_gb": 55,
+    "authorized_by": "the maintainer's Research A phase approval (2026-10-29)",
+    "booked_in": "Research A phase envelope (+$3.50 reserved)",
+    "record": "logs/stages/stage-2/reasoning_data/storage/h1pa_volume_am5m373kuq.json"
+   }
+  ],
+  "unrecorded_volumes": {
+   "59qt99zeg5": "40 GB, 2026-09-22/23, $0.1011",
+   "a0zqgxsm7p": "10 GB, 2026-09-24, $0.0039",
+   "attribution": "the C2 behavioural durable-staging volumes, booked in their own validation records (logs/stages/stage-0/calibration_volume/budget/audits/accounting_audit_2026-10-27T1913Z.json, finding volume_rows_exceed_lifetimes); before the storage-record convention"
+  },
+  "container_disk_by_run": {
+   "sizes_gb": {
+    "60": 27,
+    "100": 3,
+    "110": 6,
+    "120": 55,
+    "150": 67,
+    "160": 3,
+    "400": 1
+   },
+   "above_150": [
+    {
+     "run": "stage-1/phase_d2 d2_search_20261015_051722",
+     "gb": 400,
+     "authorized": "the granted session's derived terms (container_disk_gb 400, disk $1.15 in its hard ceiling); actual disk $0.2685, booked (phase_d2 budget/decisions.md 2026-10-15)"
+    },
+    {
+     "run": "stage-0/calibration_volume mixs_* (3)",
+     "gb": 160,
+     "authorized": "MC1's configured A100 default (mixed_launch.DEFAULTS), priced in each session's all-in bound"
+    }
+   ]
+  },
+  "totals": {
+   "provider_billed_usd": 1338.8563,
+   "of_which_network_volumes_usd": 21.9999,
+   "committed_usd_in_the_cumulative_ledger": 1338.8648,
+   "every_billed_dollar_booked": true
+  },
+  "verdict": "no unauthorized storage creation or expansion: every network volume and its one expansion were maintainer-decided and booked (the two September staging volumes attributed by the 2026-10-27 audit); every Container Disk above 150 GB was in its granted, priced session; no volume exists now; every billed storage dollar is inside the committed cumulative"
+ },
+ "live_account": {
+  "pods": [],
+  "network_volumes": [],
+  "read_utc": "2026-12-15T10:00:16+00:00"
+ }
+}
