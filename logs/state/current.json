@@ -213,11 +213,12 @@
   "docs/stages/stage-1/depth_recurrence/V3_MSE_FL_PHASE_B_MODEL_SAFETY.md (section 12) and the run's records"
  ],
  "running": {
-  "paid_compute": false,
-  "pods": 0,
+  "paid_compute": true,
+  "pods": 1,
+  "pod_id": "ctgahk2aqqbymf",
   "network_volumes": 0,
-  "run": "as recorded, not read live: newest run dms_select_fl_20261214_163419 closed out 2026-12-14T17:39:35+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
-  "volume": "none since 2026-11-14T10:46Z (maintainer)"
+  "run": "v3_mse_fl_train_20261215_153450: pod created 2026-12-15T17:21:58Z, US-MO-1, $2.18/h (2 x L40S); read the provider live",
+  "volume": "none (P8.5)"
  },
  "schema": "aadistill.current_state/v2",
  "stage_ladder": {

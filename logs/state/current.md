@@ -14,7 +14,8 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
   session and over every attempt, $1.00 reserve; issued at $71.96).** Session commit `5eb7d506`; launcher in tmux
   `fl_b1_launch`, scratch `~/aad-artifacts/stage1_depth_recurrence/v3_mse_fl_train_20261215_153450/`. Every $0 gate
   passed at 15:36Z (funds $76.14, relay ACCEPTED 59.49 GiB, 300 GB disk, no volume); acquisition waits at $0 on the
-  provider's capacity refusals (any datacenter, 288 x 300 s).
+  provider's capacity refusals (any datacenter, 288 x 300 s); after 21 refusals pod `ctgahk2aqqbymf` was
+  created 2026-12-15T17:21:58Z in US-MO-1 at $2.18/h (2 x L40S), watchdog hard stop 1,908 min = $70.60.
 - **Last recovery-path fixes (maintainer review of `649a0034`; $0).** `results/fl_model_safety_649a0034.json`: base
   fails 5 of 5 new counterexamples, fixed 24 of 24; targeted tests 41 + 217 passed. Report section 12 of
   `docs/stages/stage-1/depth_recurrence/V3_MSE_FL_PHASE_B_MODEL_SAFETY.md`. The pair launch's artifact check
