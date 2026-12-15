@@ -376,8 +376,45 @@ complete，接着按 pointer 自称的哈希被采纳为 verified、已交接，
 
 ## 10. 验证
 
-VALIDATION_RESULTS
+所有修复完成后只做了一次最终验证。核心测试和受影响的实验测试在 `c9e1afb9` 上运行（全部修复加报告）。其中发现的 3 个失败
+只涉及一个测试替身，修复为 `122d0cb0`，只重跑了受它影响的部分。
+
+| 验证 | 结果 |
+| --- | --- |
+| 核心测试（`pytest`，`tests/`，含 architecture 和 docs） | **4,376 通过，0 失败，50 跳过**，15.5 分钟（`c9e1afb9`；之后只改了 scripts 下的一个测试文件，核心测试不受影响，直接复用） |
+| 受影响的实验测试（`c9e1afb9`） | **1,180 通过，17 失败，14 跳过**，12.2 分钟。范围：depth_recurrence、depth_margin_selection、depth_merge、single_operator_budget、teacher_parent_initialization、scripts/shared、maintenance/migration，以及引用本轮改动（launcher 预检查、`train_telemetry`）的历史测试文件 |
+| 其中由本轮引起的 3 个 | `test_relay_capacity` 的测试替身给每个文件同一个 sha256，账本按内容去重后把所有文件算成了一个对象。替身改为每个文件各自的内容代理（`122d0cb0`），**9/9 通过** |
+| 其余 14 个（与本轮无关，单独登记） | 4 个是之前已登记的（artifact registry identities、info architecture ×2、owner index readiness）。另外 10 个在本次新纳入的历史测试里：tool_pilot ×4（冻结的生成协议 sha256）、test_ders（`configs/.../depth_margin_selection` 自 `f8fee05e` 有改动）、test_be_session 和 test_ae_session（计划与上限）、test_continuation_rehearsal、test_phase_c2_run_ownership（runner 源码文本）、test_research_a_closure（暂停说明文本）。在 `a77acf57` 的 worktree 上同样失败，与本轮改动无关 |
+| 干净 git bundle 副本（`122d0cb0`） | 本轮相关测试 **206 通过**；两份训练计划重新推导**逐字节相同**；kind conditions 与 dev box 上计算的**相同**；测试前后工作区不变 |
+| 本轮新增和改动的测试（`122d0cb0`） | test_model_safety 32 个、test_relay_reliability、test_parallel_units、test_study_engineering、test_relay_capacity：**118 通过** |
+| 针对性变异 | 4 处新保护各去掉一次（小文件按大小、不完整 final 当作没有、逐对象计数、读整份日志），**都被测试发现** |
+| 演练 | 原有 20 个场景、36 次运行，在 `e9650d95` 上 **36/36 通过**，账本始终不低于 relay 实际占用；审核基准 `02f13c2b` 仍是 0/8。运行期间工作区里只有 `study_engineering.py`（launcher 预检查）未提交，演练不经过它 |
+| 新反例 | 第 7 节：`a77acf57` 上 5 个新反例全部失败，`e9650d95` 上 19 个场景全部通过 |
+
+真实读数（只读，$0）：FL 两份初始化在 relay 上 complete。这次用的是真实 hub 上的新 `probe`：权重用服务端 SHA256，配置下载后按内容核对。
+launch 自己的门禁（先跑按内容核对的 reclaim）ACCEPTED，预算检查 fundable。
 
 ## 11. 最终 HEAD、剩余风险和结论
 
-FINAL_SECTION
+**最终 HEAD：** 包含本节的提交（推送到 `research/reasoning-inheritance`，回复中给出 hash）。
+代码和测试的最终状态是 `122d0cb0`；第二轮的修复在 `e9650d95`，P8.5 和 launcher 存储门禁在 `c9e1afb9`。没有合并 main。
+
+**结论：READY_FOR_REVIEW。** 本轮没有签发正式授权，没有创建付费资源，没有启动训练、GPU canary 或评测。
+科学设计、训练计划（逐字节一致）、预算、正式报价和模型结构都没有改变。
+
+**仍存在的风险：**
+1. **HF 只在替身上注入过故障。** `relay.py` 是真实代码，只替换了 HF API；新的按内容核对的 `probe` 也已经对真实 hub 只读跑过两份初始化。
+   首次正式运行时，靠 `RELAY_*` 报警在线检查。
+2. **状态无法确认时单元会停下。** 这是有意的取舍。停止的情况包括：
+   - 不完整的 final 既不能修复、也没有可恢复的 checkpoint；
+   - relay 上只有不完整的保存点（`CheckpointIncomplete`）；
+   - 读不到、身份冲突。
+
+   这些情况都不删除、不从 0 步重训，留给人判断或下一次接续。
+3. **从合法 checkpoint 恢复时会多出一个 final。** 不完整的已发布 final 留在 relay 上，不删除；重训得到的新 final 写到它自己的 prefix。
+   以后接续时，列表里一个完整、一个不完整，会采用完整的那个；不完整那份占用的空间要等人处理。
+4. **跨 attempt 恢复的轨迹可能有缺口。** 来源 attempt 的日志不在本日志里时，有效轨迹里会出现一段缺口，记录在 `trajectory.gaps`，不会用别的轨迹补上。
+5. **余量很小。** relay 只剩约 2.8 GiB（59.49 / 62.3 GiB）。
+   L40S 在 09:56Z 单卡和两卡都没有库存状态，以实际创建 pod 时的回复为准；按规则 $0 等待库存，可以用任意数据中心。
+6. **磁盘峰值里有一项估计值。** 镜像和环境按约 20 GB 估计；即使翻倍，300 GB 仍有 130 GB 以上的余量。
+7. 14 个与本轮无关的历史测试失败，已单独登记，不在本轮范围内。
