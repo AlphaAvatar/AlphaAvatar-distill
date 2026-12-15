@@ -1,7 +1,7 @@
 # An uncertain upload is keyed by its bytes and settled, never priced again
 
-- **Date:** 2026-12-15 (UTC; maintainer review of `02f13c2b`, P1-1)
-- **Status:** repaired at $0 before the session (caught in review).
+- **Date:** 2026-12-15 (UTC; maintainer review of `02f13c2b`, P1-1; amended after the review of `08e8f625`, P1-B)
+- **Status:** repaired at $0 before the session (caught in review, twice).
 - **Where:** depth_recurrence, `v3_mse_fl_train` (the pair session). Code: `parallel_units.RelayLedger.admit` (``key``),
   `train_driver.reconcile` / `SavepointMirror.upload` / `settle_unit`, `relay.probe` / `verify` / `remove`
   (``whole_prefix``), `single_operator_budget.train_driver._secure_final`. Two-process replay at the review base and
@@ -38,7 +38,12 @@ confirmed absent. A relay that cannot be read changes nothing.
 ## How to apply
 
 - An intent carries ``files_sha256``; `RelayLedger.admit(..., key=object_key(...))` asks only what the upload adds;
-  an earlier try of OTHER bytes stays counted on its own until confirmed absent (`parallel_units._tries`).
+  an earlier try of OTHER bytes stays counted on its own until confirmed absent (`parallel_units.objects_of`).
+- The tries of ONE object are folded oldest first (`parallel_units._fold`, `merged_state`): a refused try moved no
+  byte and settles nothing; only a confirmed removal or a verification does. `train_driver.uncertain` reads the
+  folded state, so an object whose last try was refused is still reconciled.
+- A session's baseline counts each object at the LEAST it can hold (an uncertain one: 0), its usage at the most
+  (`RelayLedger.register`): the added count is never below what the relay gained, whatever the object holds.
 - A put to a prefix never writes over other bytes (``no_overwrite``): an overwritten LFS object stays in the history
   and holds quota no record counts.
 - An uncertain save point older than the current one: recovered when complete and newer than the last durable one,
@@ -47,6 +52,16 @@ confirmed absent. A relay that cannot be read changes nothing.
   the other units wait for the session's end.
 - The monitor reports a rotation that stalls for ANY reason (`RELAY_ROTATION_STALLED` after two save points that did
   not become durable), not only deferrals; `RELAY_UPLOAD_UNCERTAIN`, `RELAY_STATE_UNKNOWN`, `RELAY_REMOVAL_STUCK`.
+
+## Amended after the review of `08e8f625` (P1-B)
+
+The fix keyed tries of the same bytes to one object, then kept only the LATEST try's state for it. A partial upload
+(800 of 2,074 bytes on the relay) followed by a retry the quota refused read as "refused": 0 bytes counted while the
+relay held 800, and the reconciliation, which selects uncertain records, never looked at it again. And a takeover's
+baseline counted an uncertain object at its planned bytes: when the object was cleaned the ledger freed the whole
+planned size, when it was sent again the ledger counted nothing added -- in both directions less than the relay gained.
+A count over several tries is a fold over all of them, and a difference between two counts needs the bound that keeps
+it conservative on each side.
 
 ## Reflection
 

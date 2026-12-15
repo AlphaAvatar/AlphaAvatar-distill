@@ -175,6 +175,16 @@ class RelayDouble:
         with (self.root / "log.jsonl").open("a") as fh:
             fh.write(json.dumps(doc) + "\n")
 
+    @staticmethod
+    def pointer_of(st: dict, prefix: str) -> dict | None:
+        """The record published at ``prefix`` (its pointer's text), as `relay._read_pointer` reads it."""
+        v = st["paths"].get(f"{prefix}/{POINTER}")
+        return json.loads(v["text"]) if v and v.get("text") else ({} if v else None)
+
+    @staticmethod
+    def weights(files: dict | None) -> dict:
+        return {k: v for k, v in (files or {}).items() if k != POINTER}
+
     def run_online(self, op: str, payload: dict, timeout_s: float = 0, **_kw) -> dict:
         with self.tx() as st:
             return getattr(self, f"_{op}")(st, payload)
@@ -187,8 +197,19 @@ class RelayDouble:
         sizes = {k: p.stat().st_size for k, p in files.items()}
         out = {"relay": "relay-double", "prefix": prefix, "files_sha256": want, "bytes": sizes}
         there = {k: st["paths"].get(f"{prefix}/{k}") for k in files}
-        foreign = [k for k, v in there.items() if v is not None and v["sha256"] != want[k]]
-        todo = [k for k in sorted(files) if there[k] is None or k in foreign]
+        ptr = self.pointer_of(st, prefix)
+        if ptr is not None:
+            #: as `relay.put`: a prefix publishing a record of other files is never written over or beside
+            mine = (self.weights(json.loads(files[POINTER].read_text()).get("files_sha256")) if POINTER in files
+                    else self.weights(want))
+            if self.weights(ptr.get("files_sha256")) != mine and (POINTER in files or pl.get("no_overwrite")):
+                self._log(st, {"op": "put", "prefix": prefix, "refused": "published", "uploaded": []})
+                return {**out, "foreign": [POINTER], "verified": False, "uploaded": [],
+                        "published": {"files_sha256": self.weights(ptr.get("files_sha256"))},
+                        "refused": "the prefix publishes a record of other files"}
+        foreign = [k for k, v in there.items() if v is not None and v["sha256"] != want[k] and k != POINTER]
+        todo = [k for k in sorted(files) if there[k] is None or k in foreign
+                or (k == POINTER and there[k]["sha256"] != want[k])]
         out["present"] = sorted(set(files) - set(todo))
         if foreign and pl.get("no_overwrite"):
             self._log(st, {"op": "put", "prefix": prefix, "refused": "foreign", "uploaded": []})
@@ -233,6 +254,11 @@ class RelayDouble:
         if rule and rule["mode"] == "fail":
             self._log(st, {"op": "remove", "prefix": base, "fault": "fail"})
             return {"verified_absent": False, "error": "injected: the delete did not confirm", "utc": utc()}
+        ptr = self.pointer_of(st, base)
+        if ptr is not None and self.weights(ptr.get("files_sha256")) != self.weights(rec.get("files_sha256")):
+            self._log(st, {"op": "remove", "prefix": base, "refused": "published"})
+            return {"verified_absent": False, "removed_paths": [], "freed_bytes": 0, "utc": utc(),
+                    "refused": "the prefix publishes a record of other files: protected"}
         there = sorted(p for p in paths if p in st["paths"])
         oids = set((rec.get("files_sha256") or {}).values())
         if pl.get("whole_prefix"):
@@ -272,6 +298,8 @@ class RelayDouble:
             files[k] = {"present": False} if v is None else {"present": True, "size": v["size"],
                                                                "matches": v["sha256"] == sha}
         extra = sorted(p for p in listed if p.removeprefix(prefix + "/") not in exp and not p.endswith("/" + POINTER))
+        ptr = self.pointer_of(st, prefix)
+        exp = self.weights(exp)
         if any(v["present"] and not v["matches"] for v in files.values()) or extra:
             state = "foreign"
         elif exp and all(v["present"] for v in files.values()):
@@ -281,14 +309,27 @@ class RelayDouble:
         else:
             state = "partial"
         self._log(st, {"op": "probe", "prefix": prefix, "state": state})
+        pub = None if ptr is None else {k: ptr.get(k) for k in ("relay", "prefix", "tag", "step", "attempt", "verified",
+                                                                  "files_sha256", "bytes", "utc", "intent_utc")}
         return {"relay": "relay-double", "prefix": prefix, "state": state, "files": files, "extra_paths": extra,
+                "pointer": ptr is not None, "pointer_record": pub,
+                "pointer_names_these_bytes": bool(ptr) and bool(exp) and self.weights(ptr.get("files_sha256")) == exp,
                 "stored_lfs_objects": stored, "readable": True, "verified": True, "utc": utc()}
 
     def _verify(self, st: dict, pl: dict) -> dict:
         rec = pl["record"]
-        got = {k: (st["paths"].get(f"{rec['prefix']}/{k}") or {}).get("sha256") for k in rec["files_sha256"]}
-        self._log(st, {"op": "verify", "prefix": rec["prefix"], "verified": got == rec["files_sha256"]})
-        return {"downloaded_sha256": got, "verified": got == rec["files_sha256"], "utc": utc()}
+        want = self.weights(rec["files_sha256"])
+        if self._fault(st, "verify", rec["prefix"]):
+            self._log(st, {"op": "verify", "prefix": rec["prefix"], "fault": "download_error"})
+            return {"verified": False, "outcome": "error", "error": "TimeoutError: injected during a download",
+                    "utc": utc()}
+        got = {k: (st["paths"].get(f"{rec['prefix']}/{k}") or {}).get("sha256") for k in want}
+        missing = [k for k in want if f"{rec['prefix']}/{k}" not in st["paths"]]
+        self._log(st, {"op": "verify", "prefix": rec["prefix"], "verified": got == want})
+        if missing:                          #: a download of a path that is not there raises (`relay.verify`)
+            return {"verified": False, "outcome": "error", "error": f"EntryNotFoundError: {missing}", "utc": utc()}
+        return {"downloaded_sha256": got, "verified": got == want, "outcome": "match" if got == want else "mismatch",
+                "utc": utc()}
 
     def _get(self, st: dict, pl: dict) -> dict:
         rec, dest = pl["record"], Path(pl["dest"])

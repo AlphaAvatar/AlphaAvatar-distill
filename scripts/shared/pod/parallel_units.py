@@ -32,6 +32,10 @@ it needs no network and holds only while the pod does.
   object is never priced twice (review 2026-12-15, P1-1: a retried save point asked for a second full save point and
   the rotation blocked for good). An earlier try of other bytes at the same tag that is not confirmed absent stays
   counted on its own.
+
+  The tries of ONE object are folded oldest first (`objects_of`): a refused try moved nothing and never lowers what an
+  earlier try may hold (review of 08e8f625, P1-B). An uncertain object counts its planned bytes in the usage and 0 in
+  a baseline (`RelayLedger.register`): what the ledger counts as added is never less than what the relay gained.
 """
 from __future__ import annotations
 
@@ -330,31 +334,78 @@ def object_key(unit_dir, kind: str, tag_or_prefix: str, ident: str) -> str:
     return f"{os.path.realpath(str(unit_dir))}|{kind}|{tag_or_prefix}|{ident}"
 
 
-def _tries(r: dict):
-    """``r`` and every earlier try nested in it (``earlier_tries``) of OTHER bytes that is neither confirmed absent nor
-    refused: an object the relay may still hold besides ``r``'s own (a try of the same bytes is the same object)."""
-    yield r
+def _flat(r: dict) -> list[dict]:
+    """Every try of ``r``'s tag or final, oldest first: its earlier tries (``earlier_tries``, nested ones flattened)
+    then ``r`` itself."""
+    out = []
     for e in r.get("earlier_tries") or []:
-        if not isinstance(e, dict) or object_state(e) in ("removed", "refused"):
-            continue
-        if identity(e) != "unknown" and identity(e) == identity(r):
-            continue
-        yield from _tries(e)
+        if isinstance(e, dict):
+            out += _flat(e)
+    out.append(r)
+    return out
 
 
-def occupancy(roots) -> dict:
+def _fold(tries: list[dict]) -> str:
+    """The state of ONE object (one identity's bytes at one place) over its tries, oldest first: a try that was
+    ``refused`` moved no byte and changes nothing -- it never settles what an earlier try may have left (review of
+    08e8f625, P1-B: a partial upload, then a retry the quota refused, was counted 0 while the relay held its bytes);
+    ``removed`` confirmed absent; ``held`` verified (a later uncertain try of the same bytes leaves it held);
+    ``uncertain`` otherwise. ``refused`` only when every try was."""
+    st = None
+    for t in tries:
+        s = object_state(t)
+        if s == "removed":
+            st = "removed"
+        elif s == "held":
+            st = "held"
+        elif s == "uncertain":
+            st = "held" if st == "held" else "uncertain"
+        elif st is None:
+            st = "refused"
+    return st or "refused"
+
+
+def objects_of(r: dict) -> list[tuple[dict, str, int]]:
+    """One entry per relay object the tries of ``r`` may hold: (its latest try, its state over every try of it
+    (`_fold`), the bytes it counts: its size while held or uncertain, else 0). Tries of the same bytes (`identity`)
+    are one object; a try of other bytes is another, counted on its own until it is confirmed absent."""
+    groups: dict[str, list[dict]] = {}
+    for i, t in enumerate(_flat(r)):
+        k = identity(t)
+        groups.setdefault(k if k != "unknown" else f"unknown#{i}", []).append(t)
+    out = []
+    for ts in groups.values():
+        st = _fold(ts)
+        out.append((ts[-1], st, 0 if st in ("refused", "removed") else max(record_bytes(t) for t in ts)))
+    return out
+
+
+def merged_state(r: dict) -> str:
+    """The state of the object ``r`` itself names (its identity), over every try of it (`_fold`)."""
+    me = identity(r)
+    if me == "unknown":
+        return object_state(r)
+    return _fold([t for t in _flat(r) if identity(t) == me])
+
+
+def occupancy(roots, *, lower: bool = False) -> dict:
     """Every relay object the units under ``roots`` hold, from their own records (``*/savepoints.json``,
     ``*/final.json``): one entry per object (`object_key`: a re-upload of the same bytes to a tag goes to the same
-    objects), counted by `object_state`; an earlier try of other bytes still counted on its own (`_tries`)."""
+    objects), its state over every try of it (`objects_of`); an earlier try of other bytes still counted on its own.
+
+    An UNCERTAIN object holds somewhere between nothing and its planned bytes. By default it counts its planned bytes
+    (the most it can hold: what a session may still add must never be under-counted); ``lower`` counts it 0 (the least
+    it can hold) -- the bound a session's BASELINE takes (`RelayLedger.register`), so that what the ledger counts as
+    added since the start is never less than what the relay really gained, whatever the object turns out to hold."""
     seen: dict[str, dict] = {}
 
-    def count(unit_dir: Path, kind: str, ref: str, what: str, r: dict) -> None:
-        key = object_key(unit_dir, kind, ref, identity(r))
-        st = object_state(r)
+    def count(unit_dir: Path, kind: str, ref: str, what: str, t: dict, st: str, n: int) -> None:
+        key = object_key(unit_dir, kind, ref, identity(t))
+        if lower and st == "uncertain":
+            n = 0
         prev = seen.get(key)
         if prev is not None and prev["state"] == "removed":
             return
-        n = 0 if st in ("refused", "removed") else record_bytes(r)
         if st == "removed" or prev is None or n > prev["bytes"]:
             seen[key] = {"unit": unit_dir.name, "what": what, "state": st, "bytes": n, "key": key}
     for root in roots:
@@ -364,12 +415,13 @@ def occupancy(roots) -> dict:
         for sp in sorted(root.rglob("savepoints.json")):
             recs = _read(sp) or []
             for r in recs if isinstance(recs, list) else []:
-                for t in _tries(r):
-                    count(sp.parent, "savepoint", str(t.get("tag", r.get("tag"))), f"save point {r.get('tag')}", t)
+                for t, st, n in objects_of(r):
+                    count(sp.parent, "savepoint", str(t.get("tag", r.get("tag"))), f"save point {r.get('tag')}", t,
+                          st, n)
         for f in sorted(root.rglob("final.json")):
             r = _read(f) or {}
-            for t in _tries(r):
-                count(f.parent, "final", str(t.get("prefix")), "final", t)
+            for t, st, n in objects_of(r):
+                count(f.parent, "final", str(t.get("prefix")), "final", t, st, n)
     items = sorted(seen.values(), key=lambda x: (x["unit"], x["what"], x["key"]))
     return {"bytes": sum(x["bytes"] for x in items), "items": [x for x in items if x["bytes"] > 0]}
 
@@ -405,13 +457,20 @@ class RelayLedger:
         self.doc = _read(self.path) or self.doc
 
     def register(self, root) -> dict:
-        """``root``'s baseline, from its records now (its unit's takeover done); call under the relay lock."""
+        """``root``'s baseline, from its records now (its unit's takeover done); call under the relay lock. Each object
+        at the LEAST it can hold (`occupancy`'s ``lower``: an uncertain one counts 0), while the usage counts the most:
+        the measured headroom the capacity came from already excludes what such an object really holds, so the ledger
+        never counts less added than the relay gained -- an uncertain object that is cleaned frees nothing in the
+        ledger, and one that is sent again counts its whole size (review of 08e8f625, P1-B)."""
         root = str(Path(root))
         if root not in self.doc["roots"]:
             raise ValueError(f"{root} is not one of the ledger's roots")
         self._reload()
-        occ = occupancy([root])
-        self.doc["baselines"][root] = {"bytes": occ["bytes"], "items": occ["items"], "utc": _utc()}
+        occ = occupancy([root], lower=True)
+        upper = occupancy([root])
+        self.doc["baselines"][root] = {"bytes": occ["bytes"], "items": occ["items"], "utc": _utc(),
+                                       "uncertain_bytes_counted_from_the_start": upper["bytes"] - occ["bytes"],
+                                       "rule": "each object at the least it can hold (uncertain: 0)"}
         _write(self.path, self.doc)
         return self.doc["baselines"][root]
 

@@ -13,6 +13,13 @@ write (``absent`` / ``partial`` / ``complete`` / ``foreign``), and `verify` down
 re-hashes it -- the same bytes are then the record's, never sent twice. `remove` with ``whole_prefix`` deletes
 everything under the object's own prefix and every LFS object of its intended bytes, including ones no path names.
 A `put` with ``no_overwrite`` never writes over other bytes at its prefix: it refuses, and the caller cleans first.
+
+A PUBLISHED object -- one whose record (`POINTER`) is beside its files, so a takeover's listing finds it -- is never
+taken for an uncertain one (maintainer review of 08e8f625, P1-A): `probe` reads the pointer and says whose bytes it
+names; `verify` tells a definite mismatch (every file downloaded, a hash differs) from a download that failed (a
+timeout, an error: nothing is known); `remove` refuses a prefix whose pointer names other bytes than the record it was
+asked to remove; `put` never writes a pointer over a pointer of other bytes, and with ``no_overwrite`` never writes
+files beside one.
 """
 from __future__ import annotations
 
@@ -28,6 +35,9 @@ from pathlib import Path
 
 POD_TOKEN = Path("/workspace/hf/token")
 ROOT_PREFIX = "durable/stage1_teacher_parent_init"
+#: a durable record's own copy beside its files (``<record prefix>/record.json``): how a later attempt finds a save
+#: point or a final when the pod that wrote it was lost before the dev box pulled its evidence
+POINTER = "record.json"
 
 
 class RelayError(RuntimeError):
@@ -75,6 +85,27 @@ def _same(info, want_sha256: str, local: Path | None) -> bool:
     return local is not None and getattr(info, "blob_id", None) == git_blob_sha1(local)
 
 
+def _weights(files: dict | None) -> dict:
+    """A record's files without its own pointer: what the record's identity is."""
+    return {k: v for k, v in (files or {}).items() if k != POINTER}
+
+
+def _read_pointer(repo: str, prefix: str, token: str | None) -> dict:
+    """The record published at ``prefix`` (its `POINTER`), downloaded fresh; raises when it cannot be read."""
+    from huggingface_hub import hf_hub_download
+    with tempfile.TemporaryDirectory() as tmp:
+        return json.loads(Path(hf_hub_download(repo, f"{prefix}/{POINTER}", repo_type="model", token=token,
+                                               cache_dir=f"{tmp}/hf", force_download=True)).read_text())
+
+
+def published(rec: dict | None) -> dict | None:
+    """What a published record says about itself (for a caller's record: never its whole history)."""
+    if not rec:
+        return None
+    return {k: rec.get(k) for k in ("relay", "prefix", "tag", "step", "attempt", "verified", "files_sha256", "bytes",
+                                    "utc", "intent_utc")}
+
+
 def _download_hashes(repo: str, prefix: str, names, token: str | None, scratch: Path | None) -> dict[str, str]:
     from huggingface_hub import hf_hub_download
     got = {}
@@ -96,7 +127,9 @@ def put(files: dict[str, Path], prefix: str, *, message: str, relay: str | None 
     sends nothing and only verifies). ``expected`` (rel -> sha256, hashed by the caller before the upload, the record's
     identity) replaces hashing here; the verifying download is compared with it. ``no_overwrite``: other bytes at a
     path of this prefix are refused (``foreign``), never written over -- an overwritten LFS object stays in the
-    relay's history and holds quota no record counts."""
+    relay's history and holds quota no record counts -- and so is a prefix whose published record (`POINTER`) names
+    other files (``published`` says whose). A pointer is never written over a pointer that names other files, with or
+    without the flag: one prefix publishes one object."""
     from huggingface_hub import HfApi
     from aadistill.runtime.hub_capacity import would_accept
     if not files:
@@ -110,10 +143,24 @@ def put(files: dict[str, Path], prefix: str, *, message: str, relay: str | None 
     sizes = {k: Path(p).stat().st_size for k, p in files.items()}
     out = {"relay": repo, "prefix": prefix, "files_sha256": want, "bytes": sizes}
     api = HfApi(token=token)
-    there = {i.path: i for i in api.get_paths_info(repo, [f"{prefix}/{k}" for k in files], repo_type="model")}
+    ask = [f"{prefix}/{k}" for k in files] + ([f"{prefix}/{POINTER}"] if POINTER not in files else [])
+    there = {i.path: i for i in api.get_paths_info(repo, ask, repo_type="model")}
+    ptr_path = f"{prefix}/{POINTER}"
+    if ptr_path in there:
+        #: the prefix already publishes a record: whose files does it name?
+        theirs = _weights(_read_pointer(repo, prefix, token).get("files_sha256"))
+        mine = (_weights(json.loads(Path(files[POINTER]).read_text()).get("files_sha256")) if POINTER in files
+                else _weights(want))
+        if theirs != mine and (POINTER in files or no_overwrite):
+            return {**out, "verified": False, "uploaded": [], "foreign": [POINTER],
+                    "published": {"files_sha256": theirs},
+                    "refused": f"{prefix} publishes a record of other files: never written over, never written beside"}
     foreign = [k for k in sorted(files) if f"{prefix}/{k}" in there
                and not _same(there[f"{prefix}/{k}"], want[k], Path(files[k]))]
-    todo = [k for k in sorted(files) if f"{prefix}/{k}" not in there or k in foreign]
+    if POINTER in files:
+        foreign = [k for k in foreign if k != POINTER]       #: the same record's pointer, rewritten: not foreign
+    todo = [k for k in sorted(files) if f"{prefix}/{k}" not in there or k in foreign
+            or (k == POINTER and not _same(there[f"{prefix}/{k}"], want[k], Path(files[k])))]
     out["present"] = sorted(set(files) - set(todo))
     if foreign:
         out["foreign"] = foreign
@@ -148,8 +195,11 @@ def probe(prefix: str, expected: dict[str, str] | None, sizes: dict[str, int] | 
     * ``partial``  -- some of it (a path, or an LFS object no path names yet), none of it other bytes;
     * ``foreign``  -- other bytes at an intended path, or files the upload never meant to write.
 
-    ``held_bytes``: what the prefix and the intended LFS objects occupy (each object once). ``readable`` is True only
-    when every read succeeded; an exception is the caller's ``unreadable``."""
+    ``pointer_record``: the record PUBLISHED at the prefix (its `POINTER`, read), or None; ``pointer_names_these_bytes``:
+    whether it names exactly the intended files. A published object is a durable copy a takeover restores from: a
+    caller never takes it for an uncertain one. ``held_bytes``: what the prefix and the intended LFS objects occupy
+    (each object once). ``readable`` is True only when every read succeeded (the pointer's included); an exception is
+    the caller's ``unreadable``."""
     from huggingface_hub import HfApi
     from huggingface_hub.errors import EntryNotFoundError
     repo, token = _repo(relay), _token(token_file)
@@ -160,7 +210,7 @@ def probe(prefix: str, expected: dict[str, str] | None, sizes: dict[str, int] | 
     except EntryNotFoundError:
         listed = []
     paths = {i.path: i for i in listed}
-    exp = dict(expected or {})
+    exp = _weights(expected)
     stored = {o.file_oid: int(o.size) for o in api.list_lfs_files(repo) if o.file_oid in set(exp.values())}
     files = {}
     for k, sha in sorted(exp.items()):
@@ -173,6 +223,7 @@ def probe(prefix: str, expected: dict[str, str] | None, sizes: dict[str, int] | 
         files[k] = {"present": True, "size": int(i.size), "lfs_sha256": getattr(lfs, "sha256", None), "matches": same}
     extra = sorted(p for p in paths if p.removeprefix(prefix + "/") not in exp and p != f"{prefix}/{POINTER}")
     pointer = f"{prefix}/{POINTER}" in paths
+    ptr = _read_pointer(repo, prefix, token) if pointer else None
     if any(v["present"] and not v["matches"] for v in files.values()) or extra:
         state = "foreign"
     elif exp and all(v["present"] for v in files.values()):
@@ -184,19 +235,29 @@ def probe(prefix: str, expected: dict[str, str] | None, sizes: dict[str, int] | 
     named = {getattr(getattr(i, "lfs", None), "sha256", None) for i in listed}
     held = sum(int(i.size) for i in listed) + sum(n for o, n in stored.items() if o not in named)
     return {"relay": repo, "prefix": prefix, "state": state, "files": files, "extra_paths": extra, "pointer": pointer,
+            "pointer_record": published(ptr),
+            "pointer_names_these_bytes": bool(ptr) and bool(exp) and _weights(ptr.get("files_sha256")) == exp,
             "stored_lfs_objects": stored, "held_bytes": held, "readable": True,
             "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
 
 
 def verify(record: dict, *, scratch: Path | None = None, token_file: Path | None = None) -> dict:
     """Every file of ``record`` downloaded again into a fresh cache and re-hashed against ``files_sha256``: an upload
-    whose answer was lost becomes the record's verified copy without sending a byte again."""
+    whose answer was lost becomes the record's verified copy without sending a byte again. ``outcome``: ``match``;
+    ``mismatch`` -- every file downloaded and one hashes otherwise (the relay holds other bytes: a fact); ``error`` --
+    a download did not finish (a timeout, the network, permissions, the service, the scratch disk): NOTHING is known
+    about the bytes, and nothing may be decided from it."""
     t0 = time.time()
-    want = dict(record["files_sha256"])
-    got = _download_hashes(record["relay"], record["prefix"], want, _token(token_file), scratch)
-    return {"downloaded_sha256": got, "verified": got == want, "verify_seconds": round(time.time() - t0, 1),
-            "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            "rule": "downloaded again into a fresh cache and re-hashed (no upload)"}
+    want = _weights(record["files_sha256"])
+    base = {"utc": None, "rule": "downloaded again into a fresh cache and re-hashed (no upload)"}
+    try:
+        got = _download_hashes(record["relay"], record["prefix"], want, _token(token_file), scratch)
+    except Exception as exc:  # noqa: BLE001 -- unknown, never a verdict on the bytes
+        return {**base, "verified": False, "outcome": "error", "error": f"{type(exc).__name__}: {str(exc)[:800]}",
+                "verify_seconds": round(time.time() - t0, 1), "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    return {**base, "downloaded_sha256": got, "verified": got == want, "outcome": "match" if got == want else "mismatch",
+            "mismatched": sorted(k for k in want if got.get(k) != want[k]),
+            "verify_seconds": round(time.time() - t0, 1), "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
 
 
 def get(record: dict, dest: Path, *, only: tuple[str, ...] | None = None, token_file: Path | None = None) -> dict:
@@ -238,13 +299,26 @@ def remove(record: dict, *, message: str, token_file: Path | None = None, whole_
     ``whole_prefix`` (an uncertain object's cleanup): every file under the record's own prefix as well, and every LFS
     object of those files and of the record's intended sha256s, whether or not a path names it (an upload that ended
     between its LFS transfer and its commit). The prefix is one object's (``.../savepoints/<tag>``,
-    ``.../final/<sha>``); a caller never passes a prefix that holds other objects."""
+    ``.../final/<sha>``); a caller never passes a prefix that holds other objects.
+
+    REFUSED (nothing deleted, ``refused``, ``published``) when the prefix publishes a record (`POINTER`) that names
+    other files than ``record`` does -- another attempt's durable copy, or one whose identity the caller does not
+    hold -- whatever the caller believes. An LFS object a path that stays still references is never deleted."""
     from huggingface_hub import CommitOperationDelete, HfApi
     from huggingface_hub.errors import EntryNotFoundError
     repo, base, token = record["relay"], record["prefix"], _token(token_file)
     api = HfApi(token=token)
     paths = [f"{base}/{k}" for k in sorted(set(record.get("files_sha256") or {}) | {POINTER})]
     infos = list(api.get_paths_info(repo, paths, repo_type="model"))
+    if any(i.path == f"{base}/{POINTER}" for i in infos):
+        theirs = _read_pointer(repo, base, token)
+        if _weights(theirs.get("files_sha256")) != _weights(record.get("files_sha256")):
+            return {"removed_paths": [], "lfs_objects_deleted": 0, "lfs_left": [], "shared_oids_kept": [],
+                    "freed_bytes": 0, "paths_left": [f"{base}/{POINTER}"], "verified_absent": False,
+                    "published": published(theirs),
+                    "refused": f"{base} publishes a record of other files than the one asked to be removed: "
+                               "protected, nothing deleted",
+                    "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     if whole_prefix:
         try:
             infos += [i for i in api.list_repo_tree(repo, path_in_repo=base, recursive=True, repo_type="model")
@@ -272,11 +346,6 @@ def remove(record: dict, *, message: str, token_file: Path | None = None, whole_
     return {"removed_paths": there, "lfs_objects_deleted": len(objs), "lfs_left": left, "shared_oids_kept": shared,
             "freed_bytes": sum(int(o.size) for o in objs if o.file_oid not in left), "paths_left": still,
             "verified_absent": not left and not still, "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-
-
-#: a durable record's own copy beside its files (``<record prefix>/record.json``): how a later attempt finds a save
-#: point or a final when the pod that wrote it was lost before the dev box pulled its evidence
-POINTER = "record.json"
 
 
 def records(prefix: str, *, relay: str | None = None, token_file: Path | None = None) -> dict:
@@ -337,13 +406,9 @@ def run_online(op: str, payload: dict, timeout_s: float = 3600) -> dict:
         return {"verified": False, "error": f"{type(exc).__name__}: {str(exc)[:1000]}"}
 
 
-def _main(argv: list[str]) -> int:
-    repo_root = Path(__file__).resolve().parents[4]
-    for p in ("src", "scripts", "scripts/stages/stage-1"):
-        if str(repo_root / p) not in sys.path:
-            sys.path.insert(0, str(repo_root / p))
-    _die_with_parent()
-    op, payload = argv[0], json.loads(argv[1])
+def dispatch(op: str, payload: dict) -> dict:
+    """One operation from its JSON payload, as `run_online`'s child runs it: an exception is ``{"verified": False,
+    "error": ...}``, never raised. A test calls it in its own process with the hub's API replaced."""
     try:
         if op == "put":
             out = put({k: Path(v) for k, v in payload["files"].items()}, payload["prefix"],
@@ -366,6 +431,16 @@ def _main(argv: list[str]) -> int:
             raise RelayError(f"unknown op {op!r}")
     except Exception as exc:  # noqa: BLE001
         out = {"verified": False, "error": f"{type(exc).__name__}: {str(exc)[:1500]}"}
+    return out
+
+
+def _main(argv: list[str]) -> int:
+    repo_root = Path(__file__).resolve().parents[4]
+    for p in ("src", "scripts", "scripts/stages/stage-1"):
+        if str(repo_root / p) not in sys.path:
+            sys.path.insert(0, str(repo_root / p))
+    _die_with_parent()
+    out = dispatch(argv[0], json.loads(argv[1]))
     print(json.dumps(out, default=str))
     return 0 if out.get("verified") else 1
 

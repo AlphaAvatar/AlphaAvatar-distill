@@ -213,8 +213,8 @@ def train_unit(u: dict, row: dict, ev_unit: Path, out_dir: Path, unit_prefix: st
     if rc != 0:
         #: the last completed save point is durable before the session stops; the relay lock is waited for no longer
         #: than the session allows (`wait_deadline`)
-        until, _, _ = wait_deadline(dur, float(sizes.get("save_point", 0)), session_deadline_epoch(a), time.time())
-        row["last_mirror_after_failure"] = mirror.mirror_once(deadline=until)
+        until, latest, _ = wait_deadline(dur, float(sizes.get("save_point", 0)), session_deadline_epoch(a), time.time())
+        row["last_mirror_after_failure"] = mirror.mirror_once(deadline=until, start_by=latest)
         oom = row["memory"].get("oom_phase")
         raise DriverError(f"{name}: training exited {rc} ("
                           f"{'deadline' if rc == 124 else f'out of memory in {oom}' if oom else 'failure'})")
@@ -289,12 +289,27 @@ class FinalUploadFailed(DriverError):
     uncertain and counted; the next try sends it again to the same prefix (`_secure_final`)."""
 
 
+class FinalTooLate(DriverError):
+    """The latest moment the final's copy may START (`wait_deadline`'s ``latest``) has passed: what it takes -- the
+    upload and its verifying download at the floor rates, the handoff's listing read, the closeout reserve -- no
+    longer fits before the session's hard deadline. Nothing is started, the relay lock free or not."""
+
+
+class FinalConflict(DriverError):
+    """Another final of this unit is published on the relay (or its earlier try cannot be shown absent and is
+    published): a unit never holds two finals, and a published final is never deleted to make room for another."""
+
+
 def wait_deadline(dur: dict, final_bytes: float, deadline: float | None, now: float) -> tuple[float, float, dict]:
     """Until when a final may WAIT (for the relay lock and for room) before its upload must start: ``final_room_wait_s``
     after ``now`` (default one hour), and never later than the session's hard deadline (``deadline``, an epoch) less
     what follows the wait -- the final's floor-rate upload and verifying download, one reading of the relay listing
     for its handoff, and the closeout reserve -- so a final that waits still finishes before the watchdog's end and
-    the closeout keeps its time. Returns (the wait's end, the latest a try may start, its terms)."""
+    the closeout keeps its time. Returns (the wait's end, the LATEST a try may start, its terms).
+
+    Two bounds, two rules (review of 08e8f625, P2): past the wait's end a final waits no longer -- but with the lock
+    free and room there it is sent at once while ``now`` is still before the latest start (``room_wait_s`` 0 sends
+    at once); past the latest start nothing is started at all, the lock free or not (`FinalTooLate`)."""
     wait = float(dur.get("final_room_wait_s", 3600.0))
     d = {**TD.DURABILITY, **dur}
     after = (TD.transfer_seconds(float(final_bytes), d) + float(d["listing_timeout_seconds"])
@@ -303,12 +318,20 @@ def wait_deadline(dur: dict, final_bytes: float, deadline: float | None, now: fl
     until = min(now + wait, latest)
     terms = {"final_room_wait_s": wait, "after_the_wait_seconds": round(after, 1),
              "rule": "min(start + final_room_wait_s, the session's hard deadline - the final's floor-rate copy - one "
-                     "listing read - the closeout reserve)"}
+                     "listing read - the closeout reserve); no copy starts after the latest start"}
     if deadline is not None:
         terms["session_deadline_epoch"] = float(deadline)
         terms["latest_start_epoch"] = round(latest, 1)
     terms["wait_until_epoch"] = round(until, 1)
     return until, latest, terms
+
+
+def start_problem(clock_now: float, latest: float, what: str) -> str | None:
+    """Why ``what`` may not START now (None: it may): past the latest start the work no longer fits."""
+    if clock_now > latest:
+        return (f"{what} would start {clock_now - latest:.0f} s after the latest start that still fits before the "
+                "session's hard deadline")
+    return None
 
 
 def secure_final(name: str, model_dir: Path, out_dir: Path, cfg: dict, ev_unit: Path, unit_prefix: str,
@@ -323,8 +346,11 @@ def secure_final(name: str, model_dir: Path, out_dir: Path, cfg: dict, ev_unit: 
     The WAIT -- for the lock and for room together -- ends at `wait_deadline`: ``room_wait_s`` (else
     ``durability.final_room_wait_s``, default one hour) after it began, and never later than the session's hard
     ``deadline`` less the final's floor-rate copy, its handoff and the closeout reserve. The lock is polled against it
-    (`relay_lock`'s ``deadline``), so the bound is a bound (review 2026-12-15, P2). The upload, its verification and the
-    handoff that follow have their own bounds (their timeouts at the floor rates, the handoff's attempts). A failed
+    (`relay_lock`'s ``deadline``), so the bound is a bound (review 2026-12-15, P2). Past the wait's end a free lock is
+    still taken and the final sent at once -- but never after the LATEST START (`wait_deadline`), checked under the
+    lock right before any byte moves, on the first try and on every retry (`FinalTooLate`; review of 08e8f625, P2):
+    a free lock does not make time. The upload, its verification and the handoff that follow have their own bounds
+    (their timeouts at the floor rates, the handoff's attempts). A failed
     upload is tried again (``final_put_attempts``, ``final_put_wait_seconds`` apart, inside the same bound): the same
     bytes to the same prefix, counted once. When the bound passes: the final stays on this pod, the last recoverable
     save point on the relay, and nothing is allocated past the allowance. ``row["final_timing"]`` keeps the seconds
@@ -336,6 +362,9 @@ def secure_final(name: str, model_dir: Path, out_dir: Path, cfg: dict, ev_unit: 
     t0 = clock()
     nbytes = sum(f.stat().st_size for f in Path(model_dir).iterdir() if f.is_file()) if Path(model_dir).is_dir() else 0
     until, latest, terms = wait_deadline(dur, nbytes, deadline, t0)
+    #: a final already verified on the relay has only its handoff left: its own latest start (no bytes to copy)
+    _, latest_handoff, _ = wait_deadline(dur, 0, deadline, t0)
+    terms["latest_handoff_start_epoch"] = None if deadline is None else round(latest_handoff, 1)
     timing = row.setdefault("final_timing", {})
     timing.update(terms=terms, lock_wait_seconds=0.0, room_wait_seconds=0.0, upload_tries=0)
     waits, tries = [], 0
@@ -345,7 +374,14 @@ def secure_final(name: str, model_dir: Path, out_dir: Path, cfg: dict, ev_unit: 
             with relay_lock(timing=lk, deadline=until, clock=clock):
                 timing["lock_wait_seconds"] = round(timing["lock_wait_seconds"] + float(lk.get("waited_seconds", 0)), 1)
                 got = _secure_final(name, model_dir, out_dir, cfg, ev_unit, unit_prefix, dur, row,
-                                    formula_bytes=formula_bytes, alert=alert)
+                                    formula_bytes=formula_bytes, alert=alert, clock=clock,
+                                    start_by=(latest, latest_handoff))
+        except FinalTooLate as exc:
+            timing["too_late"] = {"utc": utc(), "why": str(exc)[:300], "clock": round(clock(), 1)}
+            if alert is not None:
+                alert(f"RELAY_NO_TIME_FOR_FINAL:{name}")
+            raise DriverError(f"{name}: {exc} ({terms}); the final stays on this pod and the last recoverable save "
+                              "point on the relay") from exc
         except RelayLockTimeout as exc:
             timing["lock_wait_seconds"] = round(timing["lock_wait_seconds"] + float(lk.get("waited_seconds", 0)), 1)
             if alert is not None:
@@ -406,14 +442,18 @@ def final_room(name: str, ev_unit: Path, nbytes: int, row: dict, *, formula_byte
 
 
 def _secure_final(name: str, model_dir: Path, out_dir: Path, cfg: dict, ev_unit: Path, unit_prefix: str,
-                  dur: dict, row: dict, *, formula_bytes: int | None = None, alert=None) -> dict:
+                  dur: dict, row: dict, *, formula_bytes: int | None = None, alert=None, clock=time.time,
+                  start_by: tuple[float, float] = (float("inf"), float("inf"))) -> dict:
     """Step 4: the final weights on the relay with the trainer's completion record, re-hashed and published. The
     upload's identity (every file's sha256) is recorded before any byte moves; an earlier try of OTHER bytes (another
     prefix) is confirmed absent before this one is sent, and a try of the same bytes is sent again to the same prefix
-    (files already there are not sent again) and counted once."""
+    (files already there are not sent again) and counted once. ``start_by`` = (the latest an upload may start, the
+    latest a handoff alone may start): past it nothing starts (`FinalTooLate`). Another final PUBLISHED for this unit
+    is never deleted to make room: `FinalConflict`."""
     from shared.pod.parallel_units import identity, object_key, object_state
     from stages.teacher_modes import a1_units as AU
     from stages.teacher_parent_initialization import relay as R
+    latest_upload, latest_handoff = start_by
     steps = int(cfg["schedule"]["total_steps"])
     try:
         done, _ = AU.completion(out_dir, config=cfg, steps=steps)
@@ -427,6 +467,9 @@ def _secure_final(name: str, model_dir: Path, out_dir: Path, cfg: dict, ev_unit:
         raise DriverError(f"{name}: a verified final {prev['files_sha256']['model.safetensors'][:12]} exists and this "
                           f"pod holds other final weights {sha[:12]}; a unit never holds two finals")
     if not prev.get("verified"):
+        late = start_problem(clock(), latest_upload, "the final's upload")
+        if late:
+            raise FinalTooLate(late)
         row["removals_before_final"] = TD.retry_pending_removals(ev_unit, name)     #: room first, then the upload
         files = {n: str(model_dir / n) for n in AU.FINAL_FILES if (model_dir / n).is_file()}
         files[done.name] = str(done)        #: the training's completion travels with its weights
@@ -435,16 +478,26 @@ def _secure_final(name: str, model_dir: Path, out_dir: Path, cfg: dict, ev_unit:
         want = {k: (sha if k == "model.safetensors" else R.sha256_file(Path(v))) for k, v in files.items()}
         ident = identity({"files_sha256": want})
         if prev and TD.uncertain(prev) and (prev.get("prefix") != prefix or identity(prev) != ident):
-            #: an earlier final of other bytes may be on the relay: confirmed absent before these are sent
+            #: an earlier final of other bytes may be on the relay: confirmed absent before these are sent -- unless
+            #: the relay PUBLISHES it, which is never deleted for another final
             st = TD.reconcile(prev, d=dur, scratch=out_dir, recover=False,
                               message=f"{name}: an earlier try of other final bytes cleaned")
             write_json(fin, prev)
             row.setdefault("final_reconciled", []).append(st)
+            if st["outcome"] == "adopted" or st.get("protected"):
+                if alert is not None:
+                    alert(f"RELAY_IDENTITY_CONFLICT:{name}:final")
+                raise FinalConflict(f"{name}: another final of this unit is published at {prev.get('prefix')} "
+                                    f"({st.get('outcome')}); this pod's final {sha[:12]} is not sent and nothing is "
+                                    "deleted -- a unit never holds two finals")
             if st["outcome"] != "removed":
                 raise NoRelayRoom(f"an earlier final's bytes at {prev.get('prefix')} are not confirmed absent "
                                   f"({st.get('state')}: {st.get('why') or st.get('outcome')})")
         final_room(name, ev_unit, nbytes, row, formula_bytes=formula_bytes, alert=alert, d=dur,
                    key=object_key(ev_unit, "final", prefix, ident))
+        late = start_problem(clock(), latest_upload, "the final's upload")
+        if late:
+            raise FinalTooLate(late)
         earlier = TD.flat_tries([prev]) if prev else []
         intent = {"state": "uploading", "planned_bytes": nbytes, "prefix": prefix, "relay": R._repo(None),
                   "files_sha256": want, "bytes": {k: Path(v).stat().st_size for k, v in files.items()},
@@ -462,23 +515,61 @@ def _secure_final(name: str, model_dir: Path, out_dir: Path, cfg: dict, ev_unit:
         timing["upload_seconds"] = res.get("upload_seconds")
         timing["verify_seconds"] = res.get("verify_seconds")
         if res.get("foreign"):
-            rm = R.run_online("remove", {"record": {"relay": prev["relay"], "prefix": prefix, "files_sha256": {}},
-                                         "message": f"{name}: unrecorded bytes at the final's prefix cleaned",
-                                         "whole_prefix": True}, timeout_s=3600)
-            prev["prefix_cleaned"] = {k: rm.get(k) for k in ("verified_absent", "removed_paths", "freed_bytes",
-                                                             "error", "utc")}
-            write_json(fin, prev)
-            raise FinalUploadFailed(f"other bytes at {prefix} (cleaned: {rm.get('verified_absent')})")
+            try:
+                foreign_final(name, prev, prefix, dur, alert=alert)
+            finally:
+                write_json(fin, prev)
+            raise FinalUploadFailed(f"other bytes at {prefix} (cleaned: "
+                                    f"{(prev.get('prefix_cleaned') or {}).get('verified_absent')})")
         if prev["state"] == "refused":
             raise NoRelayRoom(f"the relay refused the final's bytes: {prev.get('refused')}")
         if not prev.get("verified"):
             if alert is not None:
                 alert(f"RELAY_UPLOAD_UNCERTAIN:{name}:final")
             raise FinalUploadFailed(f"the final weights' relay copy did not verify: {str(res)[:400]}")
+    elif not (prev.get("handoff") or {}).get("verified"):
+        late = start_problem(clock(), latest_handoff, "the final's handoff")
+        if late:
+            raise FinalTooLate(late)
     t1 = time.time()
     publish(name, prev, out_dir, ev_unit, unit_prefix, dur, row)
     row.setdefault("final_timing", {})["handoff_seconds"] = round(time.time() - t1, 1)
     return prev
+
+
+def foreign_final(name: str, rec: dict, prefix: str, dur: dict, *, alert=None) -> dict:
+    """Other bytes at the final's prefix that no record of this evidence names (`relay.put` refused them). A CONFLICT,
+    never by itself a licence to delete (review of 08e8f625, P1-A2): a prefix that PUBLISHES a record (another
+    attempt's final) is never touched -- `FinalConflict` stops the unit, its final stays on this pod; an unreadable
+    one is left (`FinalUploadFailed` tries again later); bytes nothing publishes (an upload that never handed off,
+    found by no takeover) are cleaned and confirmed absent (`relay.remove` ``whole_prefix``, itself refusing a
+    published prefix), then the final is sent again."""
+    from stages.teacher_parent_initialization import relay as R
+    seen = R.run_online("probe", {"prefix": prefix, "expected": rec.get("files_sha256") or {},
+                                  "sizes": rec.get("bytes"), "relay": rec.get("relay")},
+                        timeout_s=float(dur.get("listing_timeout_seconds", 600)))
+    out = {"utc": utc(), "state": seen.get("state") if seen.get("readable") else "unreadable"}
+    rec.setdefault("foreign_at_prefix", []).append(out)
+    if not seen.get("readable"):
+        out.update(outcome="kept", why="the prefix could not be read: nothing deleted")
+        if alert is not None:
+            alert(f"RELAY_STATE_UNKNOWN:{name}:final")
+        return out
+    if seen.get("pointer_record") is not None or seen.get("pointer"):
+        out.update(outcome="kept", published=R.published(seen.get("pointer_record")),
+                   why="another final is published at this prefix: never deleted, never written over")
+        if alert is not None:
+            alert(f"RELAY_IDENTITY_CONFLICT:{name}:final")
+        raise FinalConflict(f"{name}: another final is published at {prefix} "
+                            f"({R.published(seen.get('pointer_record'))}); this pod's final is not sent and nothing "
+                            "is deleted")
+    rm = R.run_online("remove", {"record": {"relay": rec["relay"], "prefix": prefix, "files_sha256": {}},
+                                 "message": f"{name}: unrecorded, unpublished bytes at the final's prefix cleaned",
+                                 "whole_prefix": True}, timeout_s=3600)
+    rec["prefix_cleaned"] = {k: rm.get(k) for k in ("verified_absent", "removed_paths", "freed_bytes", "error",
+                                                    "refused", "utc")}
+    out.update(outcome="removed" if rm.get("verified_absent") else "kept", remove=rec["prefix_cleaned"])
+    return out
 
 
 def publish(name: str, rec: dict, scratch: Path, ev_unit: Path, unit_prefix: str, dur: dict, row: dict) -> None:
@@ -510,27 +601,77 @@ def relay_upkeep(name: str, out_dir: Path, ev_unit: Path, unit_prefix: str, dur:
                                                 alert=None if alert is None else (lambda m, _d: alert(m)))
     if TD.final_is_published(ev_unit):
         out["uncertain"] = TD.reconcile_save_points(ev_unit, name, Path(out_dir), dur, recover=False)
+        #: a save point adopted just now (published at its prefix by an earlier attempt) is superseded by the final
+        #: like the rest: removed once here, then retried on the bounded cadence like any pending removal
+        p = Path(ev_unit) / "savepoints.json"
+        recs = read_json(p) if p.is_file() else []
+        out["adopted_removed"] = []
+        for r in recs:
+            if r.get("verified") and not TD.retired(r) and "removed" not in r:
+                TD.remove_now(r, f"{name}: {r['tag']} superseded by the published final")
+                write_json(p, recs)
+                out["adopted_removed"].append(r["tag"])
     return out
 
 
-def reconcile_final_at_takeover(name: str, model_dir: Path | None, out_dir: Path, ev_unit: Path, dur: dict) -> dict | None:
-    """A takeover finding an UNCERTAIN final record (an upload that ended without an answer): when this pod has no
-    copy of those bytes (a replacement pod), what the relay holds is settled (`TD.reconcile`): a complete copy is
-    verified by download and becomes the unit's final (it still hands off: `publish`); anything else is cleaned and
-    confirmed absent, and the unit trains or resumes as if no final existed. With the bytes on this pod, nothing is
-    done here: `secure_final` sends them again to the same prefix."""
+def reconcile_final_at_takeover(name: str, model_dir: Path | None, out_dir: Path, ev_unit: Path, dur: dict,
+                                unit_prefix: str | None = None, *, sleep=None) -> dict | None:
+    """A takeover finding an UNCERTAIN final record (an upload this evidence last saw in flight). The relay's newer
+    durable facts come first (review of 08e8f625, P1-A1): the final the relay PUBLISHES for this unit (its listing
+    under ``<unit_prefix>/final``) is this unit's final -- adopted as it is, nothing verified again, nothing deleted --
+    whatever this evidence's copy (pulled before the handoff) says; an earlier try of OTHER bytes is then settled on
+    its own (cleaned unless published). An unreadable listing decides nothing (``kept``; the unit then stops at
+    `TD.final_record`). Only with nothing published:
+
+    * this pod holds those bytes -- nothing here: `secure_final` sends them again to the same prefix;
+    * else what the relay holds is settled (`TD.reconcile`, ``recover``): complete -- verified by download and adopted
+      (it still hands off: `publish`); published meanwhile -- adopted; not there or partial -- cleaned and confirmed
+      absent, and the unit trains or resumes as if no final existed. A verifying download that does not finish, a
+      reading that fails, a commit that may still land: KEPT, tried again up to ``final_put_attempts`` times
+      (``upload_retry_seconds`` apart, or the rest of the settle window). Still open after that: the caller stops the
+      unit -- it never trains over a final whose state is unknown."""
+    from shared.pod.parallel_units import identity
     from stages.teacher_parent_initialization import relay as R
     fin = ev_unit / "final.json"
     rec = read_json(fin) if fin.is_file() else None
     if not rec or not TD.uncertain(rec) or not rec.get("prefix"):
         return None
+    t = TD.upkeep_terms(dur)
+    if unit_prefix:
+        try:
+            listed = TD.list_records(f"{unit_prefix}/final", dur)
+        except TD.ListingUnreadable as exc:
+            return {"state": "unreadable", "outcome": "kept", "why": f"the relay listing of finals: {exc}"}
+        there = [x["record"] for x in listed.get("records", []) if x.get("present") and x["record"].get("verified")]
+        if len(there) > 1:
+            raise DriverError(f"{name}: the relay lists {len(there)} final weights: {[r['prefix'] for r in there]}")
+        if there:
+            pub = there[0]
+            other = identity(pub) != identity(rec) or pub.get("prefix") != rec.get("prefix")
+            step = None
+            if other:
+                #: this evidence's try was of other bytes: settled on its own, never by deleting the published one
+                step = TD.reconcile(rec, d=dur, scratch=out_dir, recover=False,
+                                    message=f"{name}: an uncertain final of other bytes than the published one cleaned")
+            new = {**pub, "earlier_tries": TD.flat_tries([rec]), "found": "published (listed under its prefix)",
+                   "handoff": {"verified": True, "why": None, "utc": utc(), "found": f"listed under {unit_prefix}/final"}}
+            write_json(fin, new)
+            return {"state": "published", "outcome": "adopted", "prefix": pub.get("prefix"),
+                    "other_bytes_settled": step,
+                    "why": "the relay publishes this unit's final: a newer durable fact than this evidence's copy"}
     if model_dir is not None and (Path(model_dir) / "model.safetensors").is_file() and \
             R.sha256_file(Path(model_dir) / "model.safetensors") == (rec.get("files_sha256") or {}).get("model.safetensors"):
         return {"state": "on_this_pod", "outcome": "kept", "why": "secure_final sends the same bytes again"}
-    st = TD.reconcile(rec, d=dur, scratch=out_dir, recover=True, message=f"{name}: an uncertain final cleaned at a "
-                                                                         "takeover")
-    write_json(fin, rec)
-    return st
+    tries = []
+    for k in range(max(1, int(t["final_put_attempts"]))):
+        st = TD.reconcile(rec, d=dur, scratch=out_dir, recover=True, message=f"{name}: an uncertain final cleaned at "
+                                                                             "a takeover")
+        write_json(fin, rec)
+        tries.append({x: st.get(x) for x in ("utc", "state", "outcome", "why", "protected")})
+        if st["outcome"] != "kept" or st.get("protected") or k + 1 >= int(t["final_put_attempts"]):
+            break
+        (sleep or TD._sleep)(float(st.get("settle_left_s") or t["upload_retry_seconds"]))
+    return {**st, "tries": tries}
 
 
 def final_identity(name: str, out: Path, ev_unit: Path, plan: dict, row: dict) -> None:
@@ -571,7 +712,17 @@ def run_unit(u: dict, *, out: Path, record: dict, dur: dict, prefix_root: str, s
     #: lock, waited for no longer than a final would wait
     row["pending_removals_at_takeover"] = locked(lambda: TD.retry_pending_removals(ev_unit, name), dur, deadline)
     row["final_at_takeover"] = locked(lambda: reconcile_final_at_takeover(name, final_here(out_dir, cfg, steps),
-                                                                          out_dir, ev_unit, dur), dur, deadline)
+                                                                          out_dir, ev_unit, dur, unit_prefix),
+                                      dur, deadline)
+    fin_now = read_json(ev_unit / "final.json") if (ev_unit / "final.json").is_file() else None
+    if fin_now and TD.uncertain(fin_now) and final_here(out_dir, cfg, steps) is None:
+        #: a final may be on the relay and its state is not known (unreadable, a verification that never finished, a
+        #: published conflict): nothing is trained over it and nothing deleted (review of 08e8f625, P1-A1)
+        mark(f"RELAY_STATE_UNKNOWN:{name}:final")
+        save()
+        raise DriverError(f"{name}: the final this evidence saw in flight is not settled on the relay "
+                          f"({row['final_at_takeover']}); the unit stops -- never retrained over a final that may "
+                          "exist, nothing deleted")
     # 1. the final weights, wherever they were made durable -- and only if they are THIS unit's
     hit = TD.final_record(ev_unit, unit_prefix, dur)
     if hit is not None and hit[1] != "evidence":
