@@ -160,3 +160,41 @@ def test_both_arms_failing_at_different_points_resume_together_each_from_its_own
     assert all(x["ledger_baseline_bytes"] == PR.SP for x in again["arms"].values())
     #: the earlier run's two save points (and the archives) were already held: the allowance bounds what is added
     assert again["relay"]["held_at_start_bytes"] >= 2 * PR.SP and again["relay"]["never_above_capacity"]
+
+
+def test_a_pair_session_s_secured_products_pass_the_teardown_gate(tmp_path, monkeypatch):
+    """v3_mse_fl_train_20261215_153450 (2026-12-16): ALL_DONE, nothing pending, every file hash-equal to the pod's
+    final listing -- and the gate held the pod, because it required ``out/report.json`` and a pair session writes
+    ``pair.json`` and one ``report.json`` per arm. On the runner's real gate: the pair's layout passes; an arm's report
+    missing refuses; a single session's layout still passes."""
+    import json
+    from shared import study_engineering as SE
+    from stages.depth_merge.tests.gate_harness import LocalPod, pod_path, teardown_gate
+    from stages.depth_recurrence import launch as L
+    launch, run_id = L.launch_spec(L.V3_FL_TRAIN_KIND), "v3_mse_fl_train_test"
+
+    def pod_with(root, *, pair: bool, drop: str | None = None):
+        pod = LocalPod(root)
+        out = pod_path(pod, SE.evidence_dir(launch, run_id))
+        status = pod_path(pod, launch.status())
+        status.parent.mkdir(parents=True, exist_ok=True)
+        status.write_text("2026-12-16T17:57:38Z MARKER:ALL_DONE\n")
+        if pair:
+            (out).mkdir(parents=True, exist_ok=True)
+            (out / "pair.json").write_text(json.dumps({"terminal": "ALL_DONE",
+                                                       "arms": {a: {"terminal": "ALL_DONE"} for a in L.V3_FL_ARMS}}))
+            for a in L.V3_FL_ARMS:
+                if a != drop:
+                    (out / a).mkdir(parents=True, exist_ok=True)
+                    (out / a / "report.json").write_text(json.dumps({"arm": a}))
+        else:
+            out.mkdir(parents=True, exist_ok=True)
+            (out / "report.json").write_text("{}")
+        return pod
+    ok, why, _ = teardown_gate(monkeypatch, launch, run_id, pod_with(tmp_path / "p1", pair=True), tmp_path / "s1")
+    assert ok, why
+    ok, why, _ = teardown_gate(monkeypatch, launch, run_id, pod_with(tmp_path / "p2", pair=True,
+                                                                     drop=L.V3_FL_ARMS[1]), tmp_path / "s2")
+    assert not ok and "not all finished work is secured" in why
+    ok, why, _ = teardown_gate(monkeypatch, launch, run_id, pod_with(tmp_path / "p3", pair=False), tmp_path / "s3")
+    assert ok, why

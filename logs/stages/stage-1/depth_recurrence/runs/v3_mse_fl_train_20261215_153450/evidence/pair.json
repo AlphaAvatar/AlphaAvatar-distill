@@ -1,0 +1,125 @@
+{
+ "schema": "aadistill.dmr1.pair_session/v1",
+ "attempt": "v3_mse_fl_train_20261215_153450",
+ "started_utc": "2026-12-15T17:29:52Z",
+ "arms": {
+  "depth_loop_rfl_mse": {
+   "plan": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_rfl_mse.json",
+   "gpu": "0",
+   "status": "/workspace/dmr1_depth_recurrence.status.depth_loop_rfl_mse",
+   "log": "/workspace/dmr1_depth_recurrence_parallel/depth_loop_rfl_mse.log",
+   "started_utc": "2026-12-15T17:29:52Z",
+   "pid": 2997,
+   "ended_utc": "2026-12-16T17:48:53Z",
+   "returncode": 0,
+   "settle": {
+    "utc_epoch": 1797443333.2636392,
+    "rounds": 1,
+    "open": [],
+    "last": {
+     "utc": "2026-12-16T17:48:53Z",
+     "units": {
+      "depth_loop_rfl_mse-s20260726": {
+       "utc": "2026-12-16T17:48:53Z",
+       "upkeep": {
+        "reconciled": [],
+        "handed_off": [],
+        "removals": {
+         "freed": [],
+         "freed_bytes": 0,
+         "pending": [],
+         "waiting": [],
+         "given_up": [],
+         "utc": "2026-12-16T17:48:53Z"
+        }
+       },
+       "open": []
+      }
+     },
+     "open": []
+    }
+   },
+   "terminal": "ALL_DONE",
+   "start_timing": {
+    "depth_loop_rfl_mse-s20260726": {
+     "ready_utc": "2026-12-15T17:35:08Z",
+     "release_utc": "2026-12-15T17:35:12Z",
+     "released_seen_utc": "2026-12-15T17:35:14Z",
+     "waited_seconds": 6.0,
+     "trainer_start_utc": "2026-12-15T17:35:14Z",
+     "first_logged_step": {
+      "step": 10,
+      "time": "2026-12-15T17:39:11+00:00"
+     },
+     "state_at_start": "train"
+    }
+   }
+  },
+  "depth_loop_ufl_mse": {
+   "plan": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_ufl_mse.json",
+   "gpu": "1",
+   "status": "/workspace/dmr1_depth_recurrence.status.depth_loop_ufl_mse",
+   "log": "/workspace/dmr1_depth_recurrence_parallel/depth_loop_ufl_mse.log",
+   "started_utc": "2026-12-15T17:29:52Z",
+   "pid": 2998,
+   "ended_utc": "2026-12-16T17:57:38Z",
+   "returncode": 0,
+   "terminal": "ALL_DONE",
+   "start_timing": {
+    "depth_loop_ufl_mse-s20260726": {
+     "ready_utc": "2026-12-15T17:35:08Z",
+     "release_utc": "2026-12-15T17:35:12Z",
+     "released_seen_utc": "2026-12-15T17:35:12Z",
+     "waited_seconds": 4.0,
+     "trainer_start_utc": "2026-12-15T17:35:12Z",
+     "first_logged_step": {
+      "step": 10,
+      "time": "2026-12-15T17:39:14+00:00"
+     },
+     "state_at_start": "train"
+    }
+   }
+  }
+ },
+ "gpus": {
+  "depth_loop_rfl_mse": "0",
+  "depth_loop_ufl_mse": "1"
+ },
+ "relay_lock": "/workspace/dmr1_depth_recurrence_parallel/relay.lock",
+ "relay_ledger": {
+  "path": "/workspace/dmr1_depth_recurrence_parallel/relay_ledger_v3_mse_fl_train_20261215_153450.json",
+  "capacity_bytes": 62806861824,
+  "object_allowance_bytes": 1048576,
+  "baselines": "each arm registers its own after its takeover (RelayLedger.register)"
+ },
+ "barrier": {
+  "dir": "/workspace/dmr1_depth_recurrence_parallel/barrier_v3_mse_fl_train_20261215_153450",
+  "timeout_minutes": 20.0,
+  "first_ready_timeout_minutes": 90.0,
+  "result": {
+   "schema": "aadistill.parallel_units.barrier/v2",
+   "attempt": "v3_mse_fl_train_20261215_153450",
+   "utc": "2026-12-15T17:35:12Z",
+   "epoch": 1797356112.3419147,
+   "ready": {
+    "depth_loop_rfl_mse": "2026-12-15T17:35:08Z",
+    "depth_loop_ufl_mse": "2026-12-15T17:35:08Z"
+   },
+   "ready_epoch": {
+    "depth_loop_rfl_mse": 1797356108.090988,
+    "depth_loop_ufl_mse": 1797356108.7150187
+   },
+   "skipped": {},
+   "spread_seconds": 0.624,
+   "timeout_s": 1200.0,
+   "stale_ignored": [],
+   "released": true,
+   "trainers": [
+    "depth_loop_rfl_mse",
+    "depth_loop_ufl_mse"
+   ]
+  }
+ },
+ "terminal": "ALL_DONE",
+ "finished_utc": "2026-12-16T17:57:38Z"
+}

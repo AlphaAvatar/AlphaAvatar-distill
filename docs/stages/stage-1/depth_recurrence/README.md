@@ -9,6 +9,13 @@ registered recipe and packing). It is DMR1's second variant (review report:
 pre-training gradient diagnostic on R's init is the only authorized work; section 4 keeps the 2026-11-26 design as it
 was. Stage 6 is not started.
 
+**Status (2026-12-16 UTC): FL Phase B COMPLETE (single seed, exploratory), waiting for review**
+([`V3_MSE_FL_RESULT.md`](V3_MSE_FL_RESULT.md)). Granted 2026-12-15 after the review of `649a0034` (last recovery-path
+fixes in [`V3_MSE_FL_PHASE_B_MODEL_SAFETY.md`](V3_MSE_FL_PHASE_B_MODEL_SAFETY.md) section 12);
+`v3_mse_fl_train_20261215_153450` ALL_DONE in one attempt, $54.7794, kind closed. On the 570-item static fluid core
+R-FL and U-FL equal V3-MSE-R within ±1 pp in both modes (intervals span 0) and exceed R by +4.2 to +8.4 pp. R stays
+the baseline.
+
 **Status (2026-12-15 UTC, after the maintainer's sixth review): the first model-safety round ACCEPTED; its remaining items fixed at $0, READY_FOR_REVIEW** ([`V3_MSE_FL_PHASE_B_MODEL_SAFETY.md`](V3_MSE_FL_PHASE_B_MODEL_SAFETY.md), sections 7-11).
 Small files of a published checkpoint are checked by content before it is adopted (LFS by the server's sha256); a
 published but incomplete final is repaired from this pod's bytes, else recovered from a legal checkpoint, else the

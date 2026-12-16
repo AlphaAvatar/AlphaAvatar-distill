@@ -286,6 +286,24 @@ def final_hash_check(launch, ctx) -> dict:
     return out
 
 
+def report_secured(out: Path) -> bool:
+    """The session's report is on the dev box: ``report.json``, or -- a PAIR session (`depth_merge.pair_driver`: one
+    evidence directory per arm under ``out``) -- ``pair.json`` and every arm it names with its own ``<arm>/report.json``.
+    A pair writes no session-level ``report.json``: the gate that required one could never pass for it and held a pod
+    whose every product was secured (v3_mse_fl_train_20261215_153450, 2026-12-16)."""
+    out = Path(out)
+    if (out / "report.json").is_file():
+        return True
+    p = out / "pair.json"
+    if not p.is_file():
+        return False
+    try:
+        arms = json.loads(p.read_text()).get("arms") or {}
+    except ValueError:
+        return False
+    return bool(arms) and all((out / a / "report.json").is_file() for a in arms)
+
+
 def products_secured(launch):
     def check(ctx, *_a, **_k) -> tuple[bool, str]:
         import time
@@ -299,7 +317,7 @@ def products_secured(launch):
         sec = ctx.evidence.get("secured_files") or {}
         done = "MARKER:ALL_DONE" in status
         fin = final_hash_check(launch, ctx) if sec.get("pending") == 0 else {"verified": False}
-        ok = done and sec.get("pending") == 0 and fin.get("verified") and (st / "out" / "report.json").is_file()
+        ok = done and sec.get("pending") == 0 and fin.get("verified") and report_secured(st / "out")
         final = ("verified" if fin.get("verified") else fin.get("why") or f"{fin.get('n_bad')} files differ")
         why = (f"every finished file is on the dev box ({sec.get('files')} files, each sha256 equal to the pod's "
                f"final listing)" if ok else

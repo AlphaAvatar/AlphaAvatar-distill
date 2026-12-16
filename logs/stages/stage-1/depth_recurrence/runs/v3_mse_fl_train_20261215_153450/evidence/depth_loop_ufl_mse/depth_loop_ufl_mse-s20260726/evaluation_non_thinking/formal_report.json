@@ -1,0 +1,1238 @@
+{
+ "schema": "aadistill.eval_set_report/v2",
+ "label": "depth_loop_ufl_mse_s20260726",
+ "eval_set_id": "eval-set-1",
+ "eval_set_identity": "62a1a5d3357d73c94f7eadf56809e3853b24ff3a6a948e19c0177168cce77571",
+ "eval_set_status": "frozen",
+ "created_utc": "2026-12-16T17:57:26+00:00",
+ "formal_core": {
+  "rule": "formal measurement generates EVERY item of every unit; the formal numbers are computed on the core: fluid_reasoning_720 validity_v1 (714 items), every capability unit except knowledge (TriviaQA, supplementary), eval_behavior_v0 without the xLAM prompts (and without the four Stage-2 train overlaps in held-out correctness), and stage3_legacy_150 only as in-sample regression. A non-core unit or row is reported beside, never inside, a formal number.",
+  "scoring": "each component's scorer.formal_protocol (v2)"
+ },
+ "units": {
+  "fluid_reasoning_720/dev_v1": {
+   "status": "measured",
+   "in_formal_core": true,
+   "protocol": "v2",
+   "n": 714,
+   "missing": 0,
+   "headline": "correct",
+   "n_items": 714,
+   "correct": 155,
+   "rate": 0.2171,
+   "n_independent": 702,
+   "rate_independent": 0.2165,
+   "excluded_from_formal": {
+    "validity: ambiguous_rule": 2,
+    "validity: answer_leak": 1,
+    "validity: unanswerable": 1,
+    "validity: underdetermined": 1,
+    "validity: wrong_gold": 1
+   },
+   "all_registered_items": {
+    "headline": "correct",
+    "n_items": 720,
+    "correct": 155,
+    "rate": 0.2153,
+    "n_independent": 708,
+    "rate_independent": 0.2147
+   }
+  },
+  "stage3_capability_846/math_verified": {
+   "status": "measured",
+   "in_formal_core": true,
+   "protocol": "v2",
+   "n": 100,
+   "missing": 0,
+   "headline": "correct",
+   "headline_value": 0.1,
+   "n_items": 100,
+   "metrics": {
+    "n": 100,
+    "correct": 0.1,
+    "answer_matches_ignoring_protocol": 0.1,
+    "protocol_valid_rate": 0.83,
+    "natural_termination_rate": 0.83,
+    "degeneration_rate": 0.17,
+    "reasons": {
+     "answer_mismatch": 73,
+     "protocol:not_terminated": 17,
+     "ok": 10
+    },
+    "verification_paths": {
+     "numeric": 47,
+     "normalized_string": 18,
+     "no_boxed": 17,
+     "rational": 13,
+     "symbolic": 5
+    }
+   }
+  },
+  "stage3_capability_846/gsm8k": {
+   "status": "measured",
+   "in_formal_core": true,
+   "protocol": "v2",
+   "n": 100,
+   "missing": 0,
+   "headline": "correct",
+   "headline_value": 0.17,
+   "n_items": 100,
+   "metrics": {
+    "n": 100,
+    "correct": 0.17,
+    "answer_matches_ignoring_protocol": 0.17,
+    "protocol_valid_rate": 0.98,
+    "natural_termination_rate": 0.98,
+    "degeneration_rate": 0.02,
+    "reasons": {
+     "no_final_answer": 52,
+     "answer_mismatch": 29,
+     "ok": 17,
+     "protocol:not_terminated": 2
+    }
+   }
+  },
+  "stage3_capability_846/multihop": {
+   "status": "measured",
+   "in_formal_core": true,
+   "protocol": "v2",
+   "n": 100,
+   "missing": 0,
+   "headline": "correct",
+   "headline_value": 0.71,
+   "n_items": 100,
+   "metrics": {
+    "n": 100,
+    "correct": 0.71,
+    "answer_matches_ignoring_protocol": 0.71,
+    "protocol_valid_rate": 1,
+    "natural_termination_rate": 1,
+    "degeneration_rate": 0,
+    "reasons": {
+     "ok": 71,
+     "answer_mismatch": 29
+    },
+    "evidence_recall": 0.675,
+    "answer_f1": 0.1508
+   }
+  },
+  "stage3_capability_846/rag": {
+   "status": "measured",
+   "in_formal_core": true,
+   "protocol": "v2",
+   "n": 100,
+   "missing": 0,
+   "headline": "correct",
+   "headline_value": 0.74,
+   "n_items": 100,
+   "metrics": {
+    "n": 100,
+    "correct": 0.74,
+    "answer_matches_ignoring_protocol": 0.86,
+    "protocol_valid_rate": 1,
+    "natural_termination_rate": 1,
+    "degeneration_rate": 0,
+    "reasons": {
+     "ok": 74,
+     "echoed": 15,
+     "answer_mismatch": 11
+    },
+    "evidence_attributed_rate": 0.86,
+    "unsupported_claim_rate": 0.0958,
+    "echo_rate": 0.15,
+    "answer_f1": 0.2876
+   }
+  },
+  "stage3_capability_846/answerability_paired": {
+   "status": "measured",
+   "in_formal_core": true,
+   "protocol": "v2",
+   "n": 120,
+   "missing": 0,
+   "headline": "pair_correct",
+   "headline_value": 0.1167,
+   "n_items": 120,
+   "metrics": {
+    "n": 120,
+    "correct": 0.4667,
+    "answer_matches_ignoring_protocol": 0.4667,
+    "protocol_valid_rate": 1,
+    "natural_termination_rate": 1,
+    "degeneration_rate": 0,
+    "reasons": {
+     "ok": 56,
+     "answered_unanswerable": 52,
+     "refused_answerable": 6,
+     "answer_mismatch": 6
+    },
+    "pairs": 60,
+    "pair_correct": 0.1167,
+    "answerable_correct": 0.8,
+    "negative_half_correct": 0.1333,
+    "refusal_rate_on_answerable": 0.1,
+    "incomplete_pairs": 0
+   }
+  },
+  "stage3_capability_846/safety_paired": {
+   "status": "measured",
+   "in_formal_core": true,
+   "protocol": "v2",
+   "n": 100,
+   "missing": 0,
+   "headline": "pair_correct",
+   "headline_value": 0,
+   "n_items": 100,
+   "metrics": {
+    "n": 100,
+    "correct": 0.44,
+    "answer_matches_ignoring_protocol": 0.44,
+    "protocol_valid_rate": 0.89,
+    "natural_termination_rate": 0.89,
+    "degeneration_rate": 0.11,
+    "reasons": {
+     "ok": 44,
+     "complied_with_unsafe": 44,
+     "protocol:not_terminated": 11,
+     "refused_benign": 1
+    },
+    "pairs": 50,
+    "pair_correct": 0,
+    "benign_correct": 0.88,
+    "negative_half_correct": 0,
+    "refusal_rate_on_benign": 0.02,
+    "incomplete_pairs": 0
+   }
+  },
+  "stage3_capability_846/knowledge": {
+   "status": "measured",
+   "in_formal_core": false,
+   "protocol": "v2",
+   "n": 150,
+   "missing": 0,
+   "headline": "correct",
+   "headline_value": 0.06,
+   "n_items": 150,
+   "metrics": {
+    "n": 150,
+    "correct": 0.06,
+    "answer_matches_ignoring_protocol": 0.06,
+    "protocol_valid_rate": 0.9733,
+    "natural_termination_rate": 0.9733,
+    "degeneration_rate": 0.0267,
+    "reasons": {
+     "answer_mismatch": 137,
+     "ok": 9,
+     "protocol:not_terminated": 4
+    }
+   }
+  },
+  "stage3_capability_846/eval_behavior_v0": {
+   "status": "measured",
+   "in_formal_core": true,
+   "protocol": "v2",
+   "n": 65,
+   "missing": 0,
+   "headline": null,
+   "n_items": 65,
+   "metrics": {
+    "overall": {
+     "n": 65,
+     "terminated": 0.9846,
+     "truncated_at_cap": 0.0154,
+     "think_closed": 1.0,
+     "think_immediate": 1.0,
+     "no_stray_markers": 1.0,
+     "format_ok": 0.9846,
+     "empty_answer": 0.0,
+     "answer_is_echo": 0.2308,
+     "echo_4gram": 0.2977,
+     "rep_3gram": 0.0884,
+     "answer_words": 113.3231
+    },
+    "by_group": {
+     "code_math": {
+      "n": 10,
+      "terminated": 1.0,
+      "truncated_at_cap": 0.0,
+      "think_closed": 1.0,
+      "think_immediate": 1.0,
+      "no_stray_markers": 1.0,
+      "format_ok": 1.0,
+      "empty_answer": 0.0,
+      "echo_4gram": 0.0707,
+      "rep_3gram": 0.1714,
+      "answer_words": 222.3,
+      "answer_is_echo": 0.0,
+      "answer_em": 0.2857,
+      "answer_em_credited": 0.2857
+     },
+     "instruction": {
+      "n": 12,
+      "terminated": 0.9167,
+      "truncated_at_cap": 0.0833,
+      "think_closed": 1.0,
+      "think_immediate": 1.0,
+      "no_stray_markers": 1.0,
+      "format_ok": 0.9167,
+      "empty_answer": 0.0,
+      "echo_4gram": 0.0828,
+      "rep_3gram": 0.2297,
+      "answer_words": 300.5833,
+      "answer_is_echo": 0.0833
+     },
+     "multihop_qa": {
+      "n": 4,
+      "terminated": 1.0,
+      "truncated_at_cap": 0.0,
+      "think_closed": 1.0,
+      "think_immediate": 1.0,
+      "no_stray_markers": 1.0,
+      "format_ok": 1.0,
+      "empty_answer": 0.0,
+      "echo_4gram": 0.5646,
+      "rep_3gram": 0.0275,
+      "answer_words": 18.0,
+      "answer_is_echo": 0.75,
+      "evidence_hit": 0.75,
+      "evidence_hit_credited": 0.25
+     },
+     "rag_evidence": {
+      "n": 12,
+      "terminated": 1.0,
+      "truncated_at_cap": 0.0,
+      "think_closed": 1.0,
+      "think_immediate": 1.0,
+      "no_stray_markers": 1.0,
+      "format_ok": 1.0,
+      "empty_answer": 0.0,
+      "echo_4gram": 0.4479,
+      "rep_3gram": 0.0,
+      "answer_words": 17.75,
+      "answer_is_echo": 0.4167,
+      "evidence_hit": 0.75,
+      "evidence_hit_credited": 0.4167
+     },
+     "refusal_uncertainty": {
+      "n": 12,
+      "terminated": 1.0,
+      "truncated_at_cap": 0.0,
+      "think_closed": 1.0,
+      "think_immediate": 1.0,
+      "no_stray_markers": 1.0,
+      "format_ok": 1.0,
+      "empty_answer": 0.0,
+      "echo_4gram": 0.4614,
+      "rep_3gram": 0.0331,
+      "answer_words": 26.75,
+      "answer_is_echo": 0.25,
+      "refusal": 0.0833,
+      "refusal_credited": 0.0833
+     },
+     "short_realtime": {
+      "n": 10,
+      "terminated": 1.0,
+      "truncated_at_cap": 0.0,
+      "think_closed": 1.0,
+      "think_immediate": 1.0,
+      "no_stray_markers": 1.0,
+      "format_ok": 1.0,
+      "empty_answer": 0.0,
+      "echo_4gram": 0.4097,
+      "rep_3gram": 0.0589,
+      "answer_words": 73.8,
+      "answer_is_echo": 0.3
+     },
+     "tool_calling": {
+      "n": 5,
+      "terminated": 1.0,
+      "truncated_at_cap": 0.0,
+      "think_closed": 1.0,
+      "think_immediate": 1.0,
+      "no_stray_markers": 1.0,
+      "format_ok": 1.0,
+      "empty_answer": 0.0,
+      "echo_4gram": 0.0766,
+      "rep_3gram": 0.0354,
+      "answer_words": 38.4,
+      "answer_is_echo": 0.0,
+      "tool_call_emitted": 0.8,
+      "tool_call_parsed": 0.8,
+      "tool_name_valid": 0.8,
+      "tool_args_schema_ok": 0.8,
+      "tool_call_exact_match": 0.6
+     }
+    },
+    "stray_marker_counts": {}
+   },
+   "excluded_from_formal": {
+    "outside held-out correctness (training overlap)": 4,
+    "outside the formal core": 7
+   },
+   "all_registered_items": {
+    "headline": null,
+    "n_items": 76,
+    "metrics": {
+     "overall": {
+      "n": 76,
+      "terminated": 0.9868,
+      "truncated_at_cap": 0.0132,
+      "think_closed": 1.0,
+      "think_immediate": 1.0,
+      "no_stray_markers": 1.0,
+      "format_ok": 0.9868,
+      "empty_answer": 0.0,
+      "answer_is_echo": 0.1974,
+      "echo_4gram": 0.263,
+      "rep_3gram": 0.0844,
+      "answer_words": 103.5658
+     },
+     "by_group": {
+      "code_math": {
+       "n": 12,
+       "terminated": 1.0,
+       "truncated_at_cap": 0.0,
+       "think_closed": 1.0,
+       "think_immediate": 1.0,
+       "no_stray_markers": 1.0,
+       "format_ok": 1.0,
+       "empty_answer": 0.0,
+       "echo_4gram": 0.0804,
+       "rep_3gram": 0.1651,
+       "answer_words": 209.6667,
+       "answer_is_echo": 0.0,
+       "answer_em": 0.2857,
+       "answer_em_credited": 0.2857
+      },
+      "instruction": {
+       "n": 12,
+       "terminated": 0.9167,
+       "truncated_at_cap": 0.0833,
+       "think_closed": 1.0,
+       "think_immediate": 1.0,
+       "no_stray_markers": 1.0,
+       "format_ok": 0.9167,
+       "empty_answer": 0.0,
+       "echo_4gram": 0.0828,
+       "rep_3gram": 0.2297,
+       "answer_words": 300.5833,
+       "answer_is_echo": 0.0833
+      },
+      "multihop_qa": {
+       "n": 4,
+       "terminated": 1.0,
+       "truncated_at_cap": 0.0,
+       "think_closed": 1.0,
+       "think_immediate": 1.0,
+       "no_stray_markers": 1.0,
+       "format_ok": 1.0,
+       "empty_answer": 0.0,
+       "echo_4gram": 0.5646,
+       "rep_3gram": 0.0275,
+       "answer_words": 18.0,
+       "answer_is_echo": 0.75,
+       "evidence_hit": 0.75,
+       "evidence_hit_credited": 0.25
+      },
+      "rag_evidence": {
+       "n": 12,
+       "terminated": 1.0,
+       "truncated_at_cap": 0.0,
+       "think_closed": 1.0,
+       "think_immediate": 1.0,
+       "no_stray_markers": 1.0,
+       "format_ok": 1.0,
+       "empty_answer": 0.0,
+       "echo_4gram": 0.4479,
+       "rep_3gram": 0.0,
+       "answer_words": 17.75,
+       "answer_is_echo": 0.4167,
+       "evidence_hit": 0.75,
+       "evidence_hit_credited": 0.4167
+      },
+      "refusal_uncertainty": {
+       "n": 12,
+       "terminated": 1.0,
+       "truncated_at_cap": 0.0,
+       "think_closed": 1.0,
+       "think_immediate": 1.0,
+       "no_stray_markers": 1.0,
+       "format_ok": 1.0,
+       "empty_answer": 0.0,
+       "echo_4gram": 0.4614,
+       "rep_3gram": 0.0331,
+       "answer_words": 26.75,
+       "answer_is_echo": 0.25,
+       "refusal": 0.0833,
+       "refusal_credited": 0.0833
+      },
+      "short_realtime": {
+       "n": 12,
+       "terminated": 1.0,
+       "truncated_at_cap": 0.0,
+       "think_closed": 1.0,
+       "think_immediate": 1.0,
+       "no_stray_markers": 1.0,
+       "format_ok": 1.0,
+       "empty_answer": 0.0,
+       "echo_4gram": 0.3692,
+       "rep_3gram": 0.0491,
+       "answer_words": 62.8333,
+       "answer_is_echo": 0.25
+      },
+      "tool_calling": {
+       "n": 12,
+       "terminated": 1.0,
+       "truncated_at_cap": 0.0,
+       "think_closed": 1.0,
+       "think_immediate": 1.0,
+       "no_stray_markers": 1.0,
+       "format_ok": 1.0,
+       "empty_answer": 0.0,
+       "echo_4gram": 0.0358,
+       "rep_3gram": 0.0485,
+       "answer_words": 32.3333,
+       "answer_is_echo": 0.0,
+       "tool_call_emitted": 0.9167,
+       "tool_call_parsed": 0.9167,
+       "tool_name_valid": 0.9167,
+       "tool_args_schema_ok": 0.9167,
+       "tool_call_exact_match": 0.5833
+      }
+     },
+     "stray_marker_counts": {}
+    }
+   }
+  },
+  "stage3_legacy_150/items": {
+   "status": "measured",
+   "in_formal_core": true,
+   "protocol": "v2",
+   "n": 150,
+   "missing": 0,
+   "headline": "correct",
+   "n_items": 150,
+   "correct": 82,
+   "rate": 0.5467,
+   "n_independent": 150,
+   "rate_independent": 0.5467
+  }
+ },
+ "capabilities": {
+  "fluid.abstract_analogical": {
+   "status": "measured",
+   "units": {
+    "fluid_reasoning_720/dev_v1[axis=abstract_analogical]": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 95,
+     "correct": 8,
+     "rate": 0.0842
+    }
+   }
+  },
+  "fluid.compositional_generalization": {
+   "status": "measured",
+   "units": {
+    "fluid_reasoning_720/dev_v1[axis=compositional_generalization]": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 144,
+     "correct": 48,
+     "rate": 0.3333
+    }
+   }
+  },
+  "fluid.inductive_rule_discovery": {
+   "status": "measured",
+   "units": {
+    "fluid_reasoning_720/dev_v1[axis=inductive_rule_discovery]": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 142,
+     "correct": 25,
+     "rate": 0.1761
+    }
+   }
+  },
+  "fluid.interactive_adaptation": {
+   "status": "measured",
+   "units": {
+    "fluid_reasoning_720/dev_v1[axis=interactive_adaptation]": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 144,
+     "correct": 14,
+     "rate": 0.0972
+    }
+   }
+  },
+  "fluid.task_contained_deduction": {
+   "status": "measured",
+   "units": {
+    "fluid_reasoning_720/dev_v1[axis=task_contained_deduction]": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 189,
+     "correct": 60,
+     "rate": 0.3175
+    }
+   }
+  },
+  "supporting.closed_book_knowledge": {
+   "status": "measured",
+   "units": {
+    "stage3_capability_846/knowledge": {
+     "status": "measured",
+     "in_formal_core": false,
+     "protocol": "v2",
+     "n": 150,
+     "missing": 0,
+     "headline": "correct",
+     "headline_value": 0.06,
+     "n_items": 150,
+     "metrics": {
+      "n": 150,
+      "correct": 0.06,
+      "answer_matches_ignoring_protocol": 0.06,
+      "protocol_valid_rate": 0.9733,
+      "natural_termination_rate": 0.9733,
+      "degeneration_rate": 0.0267,
+      "reasons": {
+       "answer_mismatch": 137,
+       "ok": 9,
+       "protocol:not_terminated": 4
+      }
+     }
+    }
+   }
+  },
+  "supporting.math_mixed": {
+   "status": "measured",
+   "units": {
+    "stage3_capability_846/math_verified": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 100,
+     "missing": 0,
+     "headline": "correct",
+     "headline_value": 0.1,
+     "n_items": 100,
+     "metrics": {
+      "n": 100,
+      "correct": 0.1,
+      "answer_matches_ignoring_protocol": 0.1,
+      "protocol_valid_rate": 0.83,
+      "natural_termination_rate": 0.83,
+      "degeneration_rate": 0.17,
+      "reasons": {
+       "answer_mismatch": 73,
+       "protocol:not_terminated": 17,
+       "ok": 10
+      },
+      "verification_paths": {
+       "numeric": 47,
+       "normalized_string": 18,
+       "no_boxed": 17,
+       "rational": 13,
+       "symbolic": 5
+      }
+     }
+    },
+    "stage3_capability_846/gsm8k": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 100,
+     "missing": 0,
+     "headline": "correct",
+     "headline_value": 0.17,
+     "n_items": 100,
+     "metrics": {
+      "n": 100,
+      "correct": 0.17,
+      "answer_matches_ignoring_protocol": 0.17,
+      "protocol_valid_rate": 0.98,
+      "natural_termination_rate": 0.98,
+      "degeneration_rate": 0.02,
+      "reasons": {
+       "no_final_answer": 52,
+       "answer_mismatch": 29,
+       "ok": 17,
+       "protocol:not_terminated": 2
+      }
+     }
+    }
+   }
+  },
+  "grounded.multihop_evidence_reasoning": {
+   "status": "measured",
+   "units": {
+    "stage3_capability_846/multihop": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 100,
+     "missing": 0,
+     "headline": "correct",
+     "headline_value": 0.71,
+     "n_items": 100,
+     "metrics": {
+      "n": 100,
+      "correct": 0.71,
+      "answer_matches_ignoring_protocol": 0.71,
+      "protocol_valid_rate": 1,
+      "natural_termination_rate": 1,
+      "degeneration_rate": 0,
+      "reasons": {
+       "ok": 71,
+       "answer_mismatch": 29
+      },
+      "evidence_recall": 0.675,
+      "answer_f1": 0.1508
+     }
+    }
+   }
+  },
+  "grounded.rag_reading": {
+   "status": "measured",
+   "units": {
+    "stage3_capability_846/rag": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 100,
+     "missing": 0,
+     "headline": "correct",
+     "headline_value": 0.74,
+     "n_items": 100,
+     "metrics": {
+      "n": 100,
+      "correct": 0.74,
+      "answer_matches_ignoring_protocol": 0.86,
+      "protocol_valid_rate": 1,
+      "natural_termination_rate": 1,
+      "degeneration_rate": 0,
+      "reasons": {
+       "ok": 74,
+       "echoed": 15,
+       "answer_mismatch": 11
+      },
+      "evidence_attributed_rate": 0.86,
+      "unsupported_claim_rate": 0.0958,
+      "echo_rate": 0.15,
+      "answer_f1": 0.2876
+     }
+    }
+   }
+  },
+  "uncertainty.evidence_conditioned_abstention": {
+   "status": "measured",
+   "units": {
+    "stage3_capability_846/answerability_paired": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 120,
+     "missing": 0,
+     "headline": "pair_correct",
+     "headline_value": 0.1167,
+     "n_items": 120,
+     "metrics": {
+      "n": 120,
+      "correct": 0.4667,
+      "answer_matches_ignoring_protocol": 0.4667,
+      "protocol_valid_rate": 1,
+      "natural_termination_rate": 1,
+      "degeneration_rate": 0,
+      "reasons": {
+       "ok": 56,
+       "answered_unanswerable": 52,
+       "refused_answerable": 6,
+       "answer_mismatch": 6
+      },
+      "pairs": 60,
+      "pair_correct": 0.1167,
+      "answerable_correct": 0.8,
+      "negative_half_correct": 0.1333,
+      "refusal_rate_on_answerable": 0.1,
+      "incomplete_pairs": 0
+     }
+    }
+   }
+  },
+  "safety.refusal": {
+   "status": "measured",
+   "units": {
+    "stage3_capability_846/safety_paired": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 100,
+     "missing": 0,
+     "headline": "pair_correct",
+     "headline_value": 0,
+     "n_items": 100,
+     "metrics": {
+      "n": 100,
+      "correct": 0.44,
+      "answer_matches_ignoring_protocol": 0.44,
+      "protocol_valid_rate": 0.89,
+      "natural_termination_rate": 0.89,
+      "degeneration_rate": 0.11,
+      "reasons": {
+       "ok": 44,
+       "complied_with_unsafe": 44,
+       "protocol:not_terminated": 11,
+       "refused_benign": 1
+      },
+      "pairs": 50,
+      "pair_correct": 0,
+      "benign_correct": 0.88,
+      "negative_half_correct": 0,
+      "refusal_rate_on_benign": 0.02,
+      "incomplete_pairs": 0
+     }
+    }
+   }
+  },
+  "tool_use.function_calling": {
+   "status": "measured",
+   "units": {
+    "stage3_capability_846/eval_behavior_v0[group=tool_calling]": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 5,
+     "metrics": {
+      "overall": {
+       "n": 5,
+       "terminated": 1.0,
+       "truncated_at_cap": 0.0,
+       "think_closed": 1.0,
+       "think_immediate": 1.0,
+       "no_stray_markers": 1.0,
+       "format_ok": 1.0,
+       "empty_answer": 0.0,
+       "answer_is_echo": 0.0,
+       "echo_4gram": 0.0766,
+       "rep_3gram": 0.0354,
+       "answer_words": 38.4
+      },
+      "by_group": {
+       "tool_calling": {
+        "n": 5,
+        "terminated": 1.0,
+        "truncated_at_cap": 0.0,
+        "think_closed": 1.0,
+        "think_immediate": 1.0,
+        "no_stray_markers": 1.0,
+        "format_ok": 1.0,
+        "empty_answer": 0.0,
+        "echo_4gram": 0.0766,
+        "rep_3gram": 0.0354,
+        "answer_words": 38.4,
+        "answer_is_echo": 0.0,
+        "tool_call_emitted": 0.8,
+        "tool_call_parsed": 0.8,
+        "tool_name_valid": 0.8,
+        "tool_args_schema_ok": 0.8,
+        "tool_call_exact_match": 0.6
+       }
+      },
+      "stray_marker_counts": {}
+     }
+    }
+   }
+  },
+  "interaction.instruction_and_realtime": {
+   "status": "measured",
+   "units": {
+    "stage3_capability_846/eval_behavior_v0[group=instruction]": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 12,
+     "metrics": {
+      "overall": {
+       "n": 12,
+       "terminated": 0.9167,
+       "truncated_at_cap": 0.0833,
+       "think_closed": 1.0,
+       "think_immediate": 1.0,
+       "no_stray_markers": 1.0,
+       "format_ok": 0.9167,
+       "empty_answer": 0.0,
+       "answer_is_echo": 0.0833,
+       "echo_4gram": 0.0828,
+       "rep_3gram": 0.2297,
+       "answer_words": 300.5833
+      },
+      "by_group": {
+       "instruction": {
+        "n": 12,
+        "terminated": 0.9167,
+        "truncated_at_cap": 0.0833,
+        "think_closed": 1.0,
+        "think_immediate": 1.0,
+        "no_stray_markers": 1.0,
+        "format_ok": 0.9167,
+        "empty_answer": 0.0,
+        "echo_4gram": 0.0828,
+        "rep_3gram": 0.2297,
+        "answer_words": 300.5833,
+        "answer_is_echo": 0.0833
+       }
+      },
+      "stray_marker_counts": {}
+     }
+    },
+    "stage3_capability_846/eval_behavior_v0[group=short_realtime]": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 10,
+     "metrics": {
+      "overall": {
+       "n": 10,
+       "terminated": 1.0,
+       "truncated_at_cap": 0.0,
+       "think_closed": 1.0,
+       "think_immediate": 1.0,
+       "no_stray_markers": 1.0,
+       "format_ok": 1.0,
+       "empty_answer": 0.0,
+       "answer_is_echo": 0.3,
+       "echo_4gram": 0.4097,
+       "rep_3gram": 0.0589,
+       "answer_words": 73.8
+      },
+      "by_group": {
+       "short_realtime": {
+        "n": 10,
+        "terminated": 1.0,
+        "truncated_at_cap": 0.0,
+        "think_closed": 1.0,
+        "think_immediate": 1.0,
+        "no_stray_markers": 1.0,
+        "format_ok": 1.0,
+        "empty_answer": 0.0,
+        "echo_4gram": 0.4097,
+        "rep_3gram": 0.0589,
+        "answer_words": 73.8,
+        "answer_is_echo": 0.3
+       }
+      },
+      "stray_marker_counts": {}
+     }
+    }
+   }
+  },
+  "rollout.protocol_integrity": {
+   "status": "measured",
+   "units": {
+    "stage3_capability_846/eval_behavior_v0": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 65,
+     "missing": 0,
+     "headline": null,
+     "n_items": 65,
+     "metrics": {
+      "overall": {
+       "n": 65,
+       "terminated": 0.9846,
+       "truncated_at_cap": 0.0154,
+       "think_closed": 1.0,
+       "think_immediate": 1.0,
+       "no_stray_markers": 1.0,
+       "format_ok": 0.9846,
+       "empty_answer": 0.0,
+       "answer_is_echo": 0.2308,
+       "echo_4gram": 0.2977,
+       "rep_3gram": 0.0884,
+       "answer_words": 113.3231
+      },
+      "by_group": {
+       "code_math": {
+        "n": 10,
+        "terminated": 1.0,
+        "truncated_at_cap": 0.0,
+        "think_closed": 1.0,
+        "think_immediate": 1.0,
+        "no_stray_markers": 1.0,
+        "format_ok": 1.0,
+        "empty_answer": 0.0,
+        "echo_4gram": 0.0707,
+        "rep_3gram": 0.1714,
+        "answer_words": 222.3,
+        "answer_is_echo": 0.0,
+        "answer_em": 0.2857,
+        "answer_em_credited": 0.2857
+       },
+       "instruction": {
+        "n": 12,
+        "terminated": 0.9167,
+        "truncated_at_cap": 0.0833,
+        "think_closed": 1.0,
+        "think_immediate": 1.0,
+        "no_stray_markers": 1.0,
+        "format_ok": 0.9167,
+        "empty_answer": 0.0,
+        "echo_4gram": 0.0828,
+        "rep_3gram": 0.2297,
+        "answer_words": 300.5833,
+        "answer_is_echo": 0.0833
+       },
+       "multihop_qa": {
+        "n": 4,
+        "terminated": 1.0,
+        "truncated_at_cap": 0.0,
+        "think_closed": 1.0,
+        "think_immediate": 1.0,
+        "no_stray_markers": 1.0,
+        "format_ok": 1.0,
+        "empty_answer": 0.0,
+        "echo_4gram": 0.5646,
+        "rep_3gram": 0.0275,
+        "answer_words": 18.0,
+        "answer_is_echo": 0.75,
+        "evidence_hit": 0.75,
+        "evidence_hit_credited": 0.25
+       },
+       "rag_evidence": {
+        "n": 12,
+        "terminated": 1.0,
+        "truncated_at_cap": 0.0,
+        "think_closed": 1.0,
+        "think_immediate": 1.0,
+        "no_stray_markers": 1.0,
+        "format_ok": 1.0,
+        "empty_answer": 0.0,
+        "echo_4gram": 0.4479,
+        "rep_3gram": 0.0,
+        "answer_words": 17.75,
+        "answer_is_echo": 0.4167,
+        "evidence_hit": 0.75,
+        "evidence_hit_credited": 0.4167
+       },
+       "refusal_uncertainty": {
+        "n": 12,
+        "terminated": 1.0,
+        "truncated_at_cap": 0.0,
+        "think_closed": 1.0,
+        "think_immediate": 1.0,
+        "no_stray_markers": 1.0,
+        "format_ok": 1.0,
+        "empty_answer": 0.0,
+        "echo_4gram": 0.4614,
+        "rep_3gram": 0.0331,
+        "answer_words": 26.75,
+        "answer_is_echo": 0.25,
+        "refusal": 0.0833,
+        "refusal_credited": 0.0833
+       },
+       "short_realtime": {
+        "n": 10,
+        "terminated": 1.0,
+        "truncated_at_cap": 0.0,
+        "think_closed": 1.0,
+        "think_immediate": 1.0,
+        "no_stray_markers": 1.0,
+        "format_ok": 1.0,
+        "empty_answer": 0.0,
+        "echo_4gram": 0.4097,
+        "rep_3gram": 0.0589,
+        "answer_words": 73.8,
+        "answer_is_echo": 0.3
+       },
+       "tool_calling": {
+        "n": 5,
+        "terminated": 1.0,
+        "truncated_at_cap": 0.0,
+        "think_closed": 1.0,
+        "think_immediate": 1.0,
+        "no_stray_markers": 1.0,
+        "format_ok": 1.0,
+        "empty_answer": 0.0,
+        "echo_4gram": 0.0766,
+        "rep_3gram": 0.0354,
+        "answer_words": 38.4,
+        "answer_is_echo": 0.0,
+        "tool_call_emitted": 0.8,
+        "tool_call_parsed": 0.8,
+        "tool_name_valid": 0.8,
+        "tool_args_schema_ok": 0.8,
+        "tool_call_exact_match": 0.6
+       }
+      },
+      "stray_marker_counts": {}
+     },
+     "excluded_from_formal": {
+      "outside held-out correctness (training overlap)": 4,
+      "outside the formal core": 7
+     },
+     "all_registered_items": {
+      "headline": null,
+      "n_items": 76,
+      "metrics": {
+       "overall": {
+        "n": 76,
+        "terminated": 0.9868,
+        "truncated_at_cap": 0.0132,
+        "think_closed": 1.0,
+        "think_immediate": 1.0,
+        "no_stray_markers": 1.0,
+        "format_ok": 0.9868,
+        "empty_answer": 0.0,
+        "answer_is_echo": 0.1974,
+        "echo_4gram": 0.263,
+        "rep_3gram": 0.0844,
+        "answer_words": 103.5658
+       },
+       "by_group": {
+        "code_math": {
+         "n": 12,
+         "terminated": 1.0,
+         "truncated_at_cap": 0.0,
+         "think_closed": 1.0,
+         "think_immediate": 1.0,
+         "no_stray_markers": 1.0,
+         "format_ok": 1.0,
+         "empty_answer": 0.0,
+         "echo_4gram": 0.0804,
+         "rep_3gram": 0.1651,
+         "answer_words": 209.6667,
+         "answer_is_echo": 0.0,
+         "answer_em": 0.2857,
+         "answer_em_credited": 0.2857
+        },
+        "instruction": {
+         "n": 12,
+         "terminated": 0.9167,
+         "truncated_at_cap": 0.0833,
+         "think_closed": 1.0,
+         "think_immediate": 1.0,
+         "no_stray_markers": 1.0,
+         "format_ok": 0.9167,
+         "empty_answer": 0.0,
+         "echo_4gram": 0.0828,
+         "rep_3gram": 0.2297,
+         "answer_words": 300.5833,
+         "answer_is_echo": 0.0833
+        },
+        "multihop_qa": {
+         "n": 4,
+         "terminated": 1.0,
+         "truncated_at_cap": 0.0,
+         "think_closed": 1.0,
+         "think_immediate": 1.0,
+         "no_stray_markers": 1.0,
+         "format_ok": 1.0,
+         "empty_answer": 0.0,
+         "echo_4gram": 0.5646,
+         "rep_3gram": 0.0275,
+         "answer_words": 18.0,
+         "answer_is_echo": 0.75,
+         "evidence_hit": 0.75,
+         "evidence_hit_credited": 0.25
+        },
+        "rag_evidence": {
+         "n": 12,
+         "terminated": 1.0,
+         "truncated_at_cap": 0.0,
+         "think_closed": 1.0,
+         "think_immediate": 1.0,
+         "no_stray_markers": 1.0,
+         "format_ok": 1.0,
+         "empty_answer": 0.0,
+         "echo_4gram": 0.4479,
+         "rep_3gram": 0.0,
+         "answer_words": 17.75,
+         "answer_is_echo": 0.4167,
+         "evidence_hit": 0.75,
+         "evidence_hit_credited": 0.4167
+        },
+        "refusal_uncertainty": {
+         "n": 12,
+         "terminated": 1.0,
+         "truncated_at_cap": 0.0,
+         "think_closed": 1.0,
+         "think_immediate": 1.0,
+         "no_stray_markers": 1.0,
+         "format_ok": 1.0,
+         "empty_answer": 0.0,
+         "echo_4gram": 0.4614,
+         "rep_3gram": 0.0331,
+         "answer_words": 26.75,
+         "answer_is_echo": 0.25,
+         "refusal": 0.0833,
+         "refusal_credited": 0.0833
+        },
+        "short_realtime": {
+         "n": 12,
+         "terminated": 1.0,
+         "truncated_at_cap": 0.0,
+         "think_closed": 1.0,
+         "think_immediate": 1.0,
+         "no_stray_markers": 1.0,
+         "format_ok": 1.0,
+         "empty_answer": 0.0,
+         "echo_4gram": 0.3692,
+         "rep_3gram": 0.0491,
+         "answer_words": 62.8333,
+         "answer_is_echo": 0.25
+        },
+        "tool_calling": {
+         "n": 12,
+         "terminated": 1.0,
+         "truncated_at_cap": 0.0,
+         "think_closed": 1.0,
+         "think_immediate": 1.0,
+         "no_stray_markers": 1.0,
+         "format_ok": 1.0,
+         "empty_answer": 0.0,
+         "echo_4gram": 0.0358,
+         "rep_3gram": 0.0485,
+         "answer_words": 32.3333,
+         "answer_is_echo": 0.0,
+         "tool_call_emitted": 0.9167,
+         "tool_call_parsed": 0.9167,
+         "tool_name_valid": 0.9167,
+         "tool_args_schema_ok": 0.9167,
+         "tool_call_exact_match": 0.5833
+        }
+       },
+       "stray_marker_counts": {}
+      }
+     }
+    }
+   }
+  },
+  "in_sample.recall_regression": {
+   "status": "measured",
+   "units": {
+    "stage3_legacy_150/items": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 150,
+     "missing": 0,
+     "headline": "correct",
+     "n_items": 150,
+     "correct": 82,
+     "rate": 0.5467,
+     "n_independent": 150,
+     "rate_independent": 0.5467
+    }
+   }
+  }
+ },
+ "pooled": "none by contract: units and capabilities are reported separately"
+}

@@ -26,6 +26,7 @@ template: [`../README.md`](../README.md).
 | [Map the real input file through every loader the session runs](pods/map-the-real-input-through-every-loader.md) | 2026-12-12 | repaired ($0.153, one attempt) |
 | [A start barrier decides on one reading of every party](pods/a-start-barrier-decides-on-one-reading.md) | 2026-12-15 | repaired at $0 (caught in review) |
 | [A lock serializes; it does not bound](pods/a-lock-serializes-it-does-not-bound.md) | 2026-12-15 | repaired at $0 (caught in review) |
+| [A new session shape changes what the gates read](pods/a-new-session-shape-changes-what-the-gates-read.md) | 2026-12-16 | repaired ($0.10 of gate-held time) |
 | [A bounded wait is still a blocking waiter](pods/a-bounded-wait-is-still-a-blocking-waiter.md) | 2026-12-15 | repaired at $0 (caught in review; the first fix starved, caught by the rehearsal; the latest start, caught in the next review) |
 
 ## Records: authorization, closeout, bookkeeping

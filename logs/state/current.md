@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-15 (UTC). After the maintainer's review of `649a0034`: the last two recovery-path fixes (`c592c69b`: a restore never sends a unit to step 0 over an incomplete published checkpoint and yields to an earlier legal one; the evidence's verified final is checked on the relay before anything is retired under it) and Phase B GRANTED; first attempt `v3_mse_fl_train_20261215_153450` launched 15:36Z. Project cap $1,415. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN.
+**Updated:** 2026-12-16 (UTC). FL Phase B COMPLETE: `v3_mse_fl_train_20261215_153450` ALL_DONE in one attempt ($54.7794 of $71.9681; kind closed); V3-MSE-R-FL and V3-MSE-U-FL equal V3-MSE-R within ±1 pp on the 570-item static fluid core in both modes, both well above R (single seed, exploratory): `docs/stages/stage-1/depth_recurrence/V3_MSE_FL_RESULT.md`. Project cap $1,415. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,13 +9,16 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. FL ROUND: PHASE A COMPLETE AND ACCEPTED; PHASE B GRANTED 2026-12-15 AND LAUNCHED (`v3_mse_fl_train_20261215_153450`, one pod, 2 x L40S, seed 20260726; read the provider live before acting).**
-- **Phase B formal attempt 1 (grant `budget/approvals/dmr1_v3_mse_fl_train_grant.json`: $56.48 expected, $71.9681 per
-  session and over every attempt, $1.00 reserve; issued at $71.96).** Session commit `5eb7d506`; launcher in tmux
-  `fl_b1_launch`, scratch `~/aad-artifacts/stage1_depth_recurrence/v3_mse_fl_train_20261215_153450/`. Every $0 gate
-  passed at 15:36Z (funds $76.14, relay ACCEPTED 59.49 GiB, 300 GB disk, no volume); acquisition waits at $0 on the
-  provider's capacity refusals (any datacenter, 288 x 300 s); after 21 refusals pod `ctgahk2aqqbymf` was
-  created 2026-12-15T17:21:58Z in US-MO-1 at $2.18/h (2 x L40S), watchdog hard stop 1,908 min = $70.60.
+**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. FL ROUND: PHASE A AND PHASE B COMPLETE; WAITING FOR THE MAINTAINER'S REVIEW. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME (as read live 2026-12-16T18:06Z; a session reads the provider live before acting).**
+- **Phase B (`v3_mse_fl_train_20261215_153450`, granted 2026-12-15): ALL_DONE in one attempt, $54.7794** (US-MO-1,
+  2 x L40S, $2.18/h, 1,479.8 min; kind closed, $17.1887 + $1.00 void). Both arms 9,701 steps, eight verified
+  rotations each, finals `30cf7115…` (R-FL) and `ae09d277…` (U-FL) on the relay, eval-set-1 both modes bound to them.
+  The teardown gate held the pod over a pair-session report path (fixed: `report_secured`); released by hand with
+  the provider's confirmation after every file was verified secured.
+- **Result (`docs/stages/stage-1/depth_recurrence/V3_MSE_FL_RESULT.md`, `results/v3_mse_fl_result.json`; single
+  seed, exploratory):** 570-item static fluid core, thinking R 120 / V3-MSE-R 143 / R-FL 144 / U-FL 146,
+  non-thinking 97 / 146 / 145 / 141; both FL arms − V3-MSE-R within ±1 pp (intervals span 0); both FL arms − R
+  +4.2 to +8.4 pp (intervals above 0). No baseline change.
 - **Last recovery-path fixes (maintainer review of `649a0034`; $0).** `results/fl_model_safety_649a0034.json`: base
   fails 5 of 5 new counterexamples, fixed 24 of 24; targeted tests 41 + 217 passed. Report section 12 of
   `docs/stages/stage-1/depth_recurrence/V3_MSE_FL_PHASE_B_MODEL_SAFETY.md`. The pair launch's artifact check
@@ -5029,9 +5032,9 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap, records basis (run and campaign closeouts) | `$1287.4484` spent of `$1415.0000`, leaving `$127.5516`: misses provider charges no run record owns, so it is NOT the headroom |
-| project cap, newest committed provider snapshot (fetched 2026-12-03T08:01:37+00:00, `logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json`) | committed `$1339.3268`, leaving `$75.6732` |
-| project cap, newest recorded live provider read (2026-12-14T16:36:20+00:00, `logs/stages/stage-1/depth_margin_selection/runs/dms_select_fl_20261214_163419/runtime/session.json :: live_position`) | committed `$1337.6955`, leaving `$77.3045`, balance `$77.3085` |
+| project cap, records basis (run and campaign closeouts) | `$1342.2278` spent of `$1415.0000`, leaving `$72.7722`: misses provider charges no run record owns, so it is NOT the headroom |
+| project cap, newest committed provider snapshot (fetched 2026-12-03T08:01:37+00:00, `logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json`) | committed `$1394.1062`, leaving `$20.8938` |
+| project cap, newest recorded live provider read (2026-12-15T15:36:28+00:00, `logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_train_20261215_153450/runtime/session.json :: live_position`) | committed `$1338.8604`, leaving `$76.1396`, balance `$76.1433` |
 
 **A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.**
 

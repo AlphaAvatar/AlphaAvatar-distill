@@ -133,6 +133,21 @@
       "setup_to_train_start_minutes_measured": 4.5
      }
     }
+   },
+   "closed": {
+    "status": "CLOSED",
+    "utc": "2026-12-16T18:06:13Z",
+    "utc_basis": "date -u at the moment this block was written (logs/experiences/stage-1/records/a-record-s-time-is-read-not-typed.md)",
+    "by": "the maintainer's 2026-12-15 grant of v3_mse_fl_train (review of 649a0034; seed 20260726 only; $71.9681 per session and over every attempt, $1 reserve): both arms reached their terminal state in ONE attempt (trained, final durable, eval-set-1 complete in both modes); recorded by the agent",
+    "record": "attempt 1 v3_mse_fl_train_20261215_153450 ALL_DONE (US-MO-1, 2 x L40S, $2.18/h, 1,479.8 min): both arms 9,701 steps (exit 0, no OOM, no non-finite refusal), eight save-point rotations each, finals 30cf7115... (R-FL) and ae09d277... (U-FL) durable on the relay before the evaluations, both modes' sets complete and bound to them; the runner's teardown gate held the pod over a pair-session report path (fixed: reasoning_inheritance.launch.report_secured), the pod was then released by hand after every file was verified secured, provider confirms gone, watchdog ended (pod_gone)",
+    "spent_usd": 54.7794,
+    "by_run_usd": {
+     "v3_mse_fl_train_20261215_153450": 54.7794
+    },
+    "remainder_usd": 0.0,
+    "remainder": "void: the $17.1887 the $71.9681 ceiling left and the $1.00 reserve fund nothing, in this kind or any other",
+    "provider_settlement": "live read 2026-12-16T18:06:13Z: account balance $21.3585, spend $0.00/h, pods [], volumes [] (balance before the session $76.1433)",
+    "enforced_by": "shared.study_engineering.require_kind_open: issue and launch refuse the kind before any artifact, bundle or provider read"
    }
   }
  },

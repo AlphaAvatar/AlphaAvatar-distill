@@ -1,0 +1,126 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "v3_mse_fl_train_20261215_153450",
+ "kind": "v3_mse_fl_train",
+ "arm": null,
+ "scr": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/v3_mse_fl_train_20261215_153450",
+ "arms": {
+  "depth_loop_rfl_mse": {
+   "session": {
+    "schema": "aadistill.stage1.single_operator_budget.phase2_session_completion/v1",
+    "arm": "depth_loop_rfl_mse",
+    "complete": true,
+    "finals": {
+     "depth_loop_rfl_mse-s20260726": {
+      "problems": [],
+      "model_safetensors_sha256": "30cf71155f6c8c3a9a6a23ef8b4d87b376fca879475be6bde399ce5f31dbec1a"
+     }
+    },
+    "sets": {
+     "depth_loop_rfl_mse_s20260726/H-T": {
+      "complete": true,
+      "problems": {},
+      "binding": {
+       "target": "depth_loop_rfl_mse_s20260726",
+       "arm": "depth_loop_rfl_mse",
+       "seed": 20260726,
+       "unit": "depth_loop_rfl_mse-s20260726",
+       "mode": "H-T",
+       "protocol_sha256": "2db89a2590b7f27434613656b0a39c1f3563098afbd9ac97454adbefab1744b0",
+       "weights_sha256": {
+        "model.safetensors": "30cf71155f6c8c3a9a6a23ef8b4d87b376fca879475be6bde399ce5f31dbec1a"
+       }
+      },
+      "protocol_digest": "030ba2acc585c3a02e09c843e148a13dce09452f47160edc8e921d0344721fa2"
+     },
+     "depth_loop_rfl_mse_s20260726/H-N": {
+      "complete": true,
+      "problems": {},
+      "binding": {
+       "target": "depth_loop_rfl_mse_s20260726",
+       "arm": "depth_loop_rfl_mse",
+       "seed": 20260726,
+       "unit": "depth_loop_rfl_mse-s20260726",
+       "mode": "H-N",
+       "protocol_sha256": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6",
+       "weights_sha256": {
+        "model.safetensors": "30cf71155f6c8c3a9a6a23ef8b4d87b376fca879475be6bde399ce5f31dbec1a"
+       }
+      },
+      "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f"
+     }
+    },
+    "modes": [],
+    "n_sets": 2,
+    "n_complete": 2
+   },
+   "final_placement": "relay",
+   "final_retention": {
+    "status": "COMPLETE",
+    "missing": {}
+   },
+   "status": "COMPLETE",
+   "unfinished": {}
+  },
+  "depth_loop_ufl_mse": {
+   "session": {
+    "schema": "aadistill.stage1.single_operator_budget.phase2_session_completion/v1",
+    "arm": "depth_loop_ufl_mse",
+    "complete": true,
+    "finals": {
+     "depth_loop_ufl_mse-s20260726": {
+      "problems": [],
+      "model_safetensors_sha256": "ae09d2776e6b1a295ec81f5715676989b6275801020b2dbe4cd930e15cd7630a"
+     }
+    },
+    "sets": {
+     "depth_loop_ufl_mse_s20260726/H-T": {
+      "complete": true,
+      "problems": {},
+      "binding": {
+       "target": "depth_loop_ufl_mse_s20260726",
+       "arm": "depth_loop_ufl_mse",
+       "seed": 20260726,
+       "unit": "depth_loop_ufl_mse-s20260726",
+       "mode": "H-T",
+       "protocol_sha256": "2db89a2590b7f27434613656b0a39c1f3563098afbd9ac97454adbefab1744b0",
+       "weights_sha256": {
+        "model.safetensors": "ae09d2776e6b1a295ec81f5715676989b6275801020b2dbe4cd930e15cd7630a"
+       }
+      },
+      "protocol_digest": "030ba2acc585c3a02e09c843e148a13dce09452f47160edc8e921d0344721fa2"
+     },
+     "depth_loop_ufl_mse_s20260726/H-N": {
+      "complete": true,
+      "problems": {},
+      "binding": {
+       "target": "depth_loop_ufl_mse_s20260726",
+       "arm": "depth_loop_ufl_mse",
+       "seed": 20260726,
+       "unit": "depth_loop_ufl_mse-s20260726",
+       "mode": "H-N",
+       "protocol_sha256": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6",
+       "weights_sha256": {
+        "model.safetensors": "ae09d2776e6b1a295ec81f5715676989b6275801020b2dbe4cd930e15cd7630a"
+       }
+      },
+      "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f"
+     }
+    },
+    "modes": [],
+    "n_sets": 2,
+    "n_complete": 2
+   },
+   "final_placement": "relay",
+   "final_retention": {
+    "status": "COMPLETE",
+    "missing": {}
+   },
+   "status": "COMPLETE",
+   "unfinished": {}
+  }
+ },
+ "status": "COMPLETE",
+ "unfinished": {},
+ "checked_utc": "2026-12-16T18:03:02Z"
+}

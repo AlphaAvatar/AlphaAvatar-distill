@@ -92,10 +92,10 @@ def fl_unit(arm: str, root: Path = REPO) -> dict:
 def units(root: Path = REPO, *, only: tuple[str, ...] | None = None) -> dict:
     """R and V3 (V3-MSE-R's readers) and, unless ``only`` leaves them out, the two FL arms."""
     base = VR.units(None, root)
-    out = {"R": {**base["R"], "design": None}, "V3": {**base["V3"], "design": None}}
+    out = {"R": {**base["R"], "bind": False}, "V3": {**base["V3"], "bind": False}}
     for arm, k in KEYS.items():
         if only is None or k in only:
-            out[k] = {**fl_unit(arm, root), "design": str(FL.DESIGN)}
+            out[k] = {**fl_unit(arm, root), "bind": True}      #: read under its own design (`DC.ARMS`)
     return {k: v for k, v in out.items() if only is None or k in only}
 
 
@@ -111,8 +111,8 @@ def evaluation(us: dict, pairs=PAIRS) -> dict:
     from stages.depth_merge import common as DC
     from stages.single_operator_budget import analysis as SA
     from stages.teacher_parent_initialization import analysis as TA
-    checks = {k: EA.condition_check(k, u["store"], u["arm"], SEED, u["final_sha256"], u["evidence_dir"],
-                                    design=u.get("design")) for k, u in us.items()}
+    checks = {k: EA.condition_check(k, u["store"], u["arm"], SEED, u["final_sha256"], u["evidence_dir"])
+              for k, u in us.items()}
     bad = [b for v in checks.values() for b in v["problems"]]
     if bad:
         raise ResultError(f"a unit read is not its registered result: {bad[:6]}")
@@ -123,7 +123,7 @@ def evaluation(us: dict, pairs=PAIRS) -> dict:
     modes, terms, changes, digests, y, rows = {}, {}, {}, {}, {}, {}
     with tempfile.TemporaryDirectory() as tmp:
         for k, u in us.items():
-            before = DC.bind_for(u["arm"], u.get("design")) if u.get("design") else None
+            before = DC.bind_for(u["arm"]) if u.get("bind") else None
             try:
                 yk, dk, tk = DA.read_arm(u["store"], u["arm"], [SEED], primary, Path(tmp) / f"y_{k}")
             finally:

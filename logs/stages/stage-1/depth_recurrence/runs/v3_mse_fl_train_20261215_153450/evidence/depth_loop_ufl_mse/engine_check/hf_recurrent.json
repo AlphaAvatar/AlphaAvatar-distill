@@ -1,0 +1,29 @@
+{
+ "model": "/workspace/depth_recurrence/init/depth_loop_ufl_mse",
+ "device": "cuda",
+ "load_seconds": 4.3,
+ "hf_cache": {
+  "positions": 256,
+  "top1_agreement": 0.765625,
+  "mean_abs_dlogp": 0.3282371163368225,
+  "max_abs_dlogp": 4.573863983154297,
+  "cache_entries": 36,
+  "logical_layers": 36
+ },
+ "shared_cache_fault": {
+  "positions": 256,
+  "top1_agreement": 0.11328125,
+  "mean_abs_dlogp": 3.3542284965515137,
+  "max_abs_dlogp": 18.521739959716797,
+  "cache_entries": 36,
+  "logical_layers": 36
+ },
+ "vllm_rescore": {
+  "positions": 256,
+  "top1_agreement": 0.6484375,
+  "mean_abs_dlogp": 0.5312177475861972,
+  "max_abs_dlogp": 7.833752632141113
+ },
+ "peak_allocated_gib": 5.11,
+ "seconds": 16.3
+}

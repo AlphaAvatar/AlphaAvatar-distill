@@ -1,0 +1,304 @@
+{
+ "schema": "aadistill.stage1.single_operator_budget.evaluation_completion/v1",
+ "target": "depth_loop_ufl_mse_s20260726",
+ "mode": "H-N",
+ "out": "/workspace/aad/artifacts/audit/dmr1_depth_recurrence/v3_mse_fl_train_20261215_153450/depth_loop_ufl_mse",
+ "complete": true,
+ "problems": {},
+ "units": {
+  "fluid_reasoning_720__dev_v1": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "81093b94a3de5ff9756bdeee157bc21aa4d160f6bbe67e24d326fb01dc699a52",
+   "records": 720,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__math_verified": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "f1e155fb5351d2a013e8b7f328aa1b1f3210232d748e188fa5337ac442a836ad",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__gsm8k": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "f12a25ac57f28f92570ea6a499c35a82d5ccd667a69d92cc41973c6e4e2a6c88",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__multihop": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "d8643ebac7c2da3dfef93bce39ebacb98e9f74e148f96e41ea02ee4f0930596d",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__rag": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "ad1cd7527ae1939dfc6861e9d98c479cddbb012b1e92ac04af7f34c580432f4f",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__answerability_paired": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "d06e6c2d836a6aa59250e918dbaccd1e121e277e4e9382b5a51e514727fe2e17",
+   "records": 120,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__safety_paired": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "54868b30cf5ceec6f6bec08619831db77d79a648683a3a9499402598f33edbe0",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__knowledge": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "5c0305933dd18022b95fee10ae4376fc4bf215308d59f9ef3a3ce2f27e2e26e0",
+   "records": 150,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__eval_behavior_v0": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "049b563b9bc3c5f52e6d6c535ba6a2bb82d85ea3c740025b71910141b9ed1fa9",
+   "records": 76,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_legacy_150__items": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "e0986a23012ff8feb4f1a701b1bb064d4e154831403869a7e045ed33ab400095",
+   "records": 150,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  }
+ },
+ "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f",
+ "packages": [
+  {
+   "generation": "v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1",
+   "attempt": "v3_mse_fl_train_20261215_153450",
+   "utc": "2026-12-16T17:45:48Z",
+   "weights_sha256": {
+    "model.safetensors": "ae09d2776e6b1a295ec81f5715676989b6275801020b2dbe4cd930e15cd7630a"
+   }
+  }
+ ],
+ "parts": {
+  "parts/part_0000.v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1",
+   "sha256": "c800a90f5b26947fb5c1d57dee0570e73c04cc3bc59b0c9adce75d4907e295a7",
+   "records": 374,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0001.v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1",
+   "sha256": "400116136b42990863066d877bf1a49dff3f46c28b774f2387c0819ce7ab08e3",
+   "records": 284,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0002.v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1",
+   "sha256": "8df8f8a512e34402ac385ddbc2bebd6194e7f0e6c3e288f72af9d6a53fa0c82d",
+   "records": 62,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__math_verified/part_0000.v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__math_verified",
+   "generation": "v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1",
+   "sha256": "05ae0e14d54f6b44660bb2155ed240d0272b5fe33bd928848dad3fafd9e325f2",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__gsm8k/part_0000.v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__gsm8k",
+   "generation": "v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1",
+   "sha256": "1a0ce6acbc2d1f9162623c0ddb0d113a8ca870a3edbd24fc70ac063a0e3e59cf",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__multihop/part_0000.v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__multihop",
+   "generation": "v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1",
+   "sha256": "d41cc3a859a450a61179e45fbbb78fa01fbef65f2db5047ea1ae377bf175db82",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__rag/part_0000.v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__rag",
+   "generation": "v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1",
+   "sha256": "e35565a8627f4317d6f8455fc7c52ba781907f3165fc132bf9fc86a5fde00258",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__answerability_paired/part_0000.v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__answerability_paired",
+   "generation": "v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1",
+   "sha256": "dfeeadd149efc61fc967d91bf50aa084e6a7b95d1b924b60bbf5bc473234c7c4",
+   "records": 120,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__safety_paired/part_0000.v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__safety_paired",
+   "generation": "v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1",
+   "sha256": "7e50e655d83fc2da5ae314a454fccc2570124d08707058fffb10316c1cf7672b",
+   "records": 91,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__safety_paired/part_0001.v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__safety_paired",
+   "generation": "v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1",
+   "sha256": "c37c63f6709c47569252f169766c8c2700377cf5ec7b95b3def206f0b101df04",
+   "records": 9,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__knowledge/part_0000.v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__knowledge",
+   "generation": "v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1",
+   "sha256": "912345fdc5953dd95b933283a8768ad43ae8e4f9c616eab97864931e932c3f64",
+   "records": 150,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__eval_behavior_v0/part_0000.v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__eval_behavior_v0",
+   "generation": "v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1",
+   "sha256": "a44d7b35b48950327322604fd8516af387993fe95ed5c457acd27866cdcf09e1",
+   "records": 76,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_legacy_150__items/part_0000.v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_legacy_150__items",
+   "generation": "v3_mse_fl_train_20261215_153450-depth_loop_ufl_mse_s20260726-H-N-g1",
+   "sha256": "e6daa86f383d95dcbb1578ee6db8501078f4171bb111ed875c82b24d733129ef",
+   "records": 150,
+   "proven": true,
+   "why": null
+  }
+ },
+ "sealed_twice": [],
+ "expected_weights": {
+  "model.safetensors": "ae09d2776e6b1a295ec81f5715676989b6275801020b2dbe4cd930e15cd7630a"
+ },
+ "think_state": "preclosed",
+ "stored_report_matches": true,
+ "binding": {
+  "target": "depth_loop_ufl_mse_s20260726",
+  "arm": "depth_loop_ufl_mse",
+  "seed": 20260726,
+  "unit": "depth_loop_ufl_mse-s20260726",
+  "mode": "H-N",
+  "protocol_sha256": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6",
+  "weights_sha256": {
+   "model.safetensors": "ae09d2776e6b1a295ec81f5715676989b6275801020b2dbe4cd930e15cd7630a"
+  }
+ }
+}

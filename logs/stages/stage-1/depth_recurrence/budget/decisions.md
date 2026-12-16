@@ -757,3 +757,36 @@ New decision records of this owner are appended below.
   62.297 GiB; the launcher's budget is fundable with no problems (project remaining $76.1352, balance $76.1433);
   the quote is unchanged; L40S $1.09/GPU-h, Low in 8 of 9 datacenters (06:16Z); no pod, no volume; both training
   plans re-derive byte for byte. Report: `docs/stages/stage-1/depth_recurrence/V3_MSE_FL_PHASE_B_RELIABILITY.md`.
+
+## 2026-12-16 (UTC) — Phase B granted and COMPLETE (v3_mse_fl_train_20261215_153450, $54.7794 in one attempt); kind closed; waiting for review
+
+- Decision executed: the maintainer's 2026-12-15 brief after the independent review of `649a0034` -- the model-safety
+  fixes, the trajectory record, the multi-seed rule, P8.5, Phase B's science, both frozen plans and the formal quote
+  accepted; the last two recovery-path fixes first (`c592c69b`: a restore tells absent / incomplete / unreadable /
+  complete apart and takes the latest legal checkpoint; the evidence's verified final is checked on the relay before
+  anything is retired under it; `results/fl_model_safety_649a0034.json`: base 0 of 5 new counterexamples, fixed 24 of
+  24); then `v3_mse_fl_train` granted: $56.48 expected, $71.9681 per session and over every attempt, $1.00 reserve,
+  one pod with two L40S at most $1.11/h each, any datacenter, 300 GB (150 GB for one arm), no volume, no storage
+  bought, project cap $1,415 unchanged, seed 20260726 only. Grant
+  `approvals/dmr1_v3_mse_fl_train_grant.json` (the whole proposal: `--arms` would have rewritten the pair's caps).
+- Attempt `v3_mse_fl_train_20261215_153450` (issued at $71.96, session commit `5eb7d506`): 21 capacity refusals at $0,
+  then US-MO-1, 2 x L40S, $2.18/h, 1,479.8 min, ALL_DONE. Both arms released together at 17:35:17Z; 9,701 steps each
+  (22.6 h, 8.2 s/step, peak 40.79 / 43.4 GiB, no OOM, no non-finite refusal); eight save-point rotations each, all
+  verified and handed off before the previous one was removed, no relay alert; finals `30cf7115…` (R-FL) and
+  `ae09d277…` (U-FL) durable on the relay; eval-set-1 both modes complete and bound to them. Money: $53.7665 GPU +
+  $1.0129 disk = $54.7794 (provider balance $76.1433 → $21.3585).
+- The runner's teardown gate held the pod: `products_secured` required `store/out/report.json`, which a pair session
+  does not write (it writes `pair.json` and one `report.json` per arm). Every file was verified secured (273, each
+  hash-equal to the pod's final listing); the check fixed (`reasoning_inheritance.launch.report_secured`, tested on
+  the runner's real gate harness), the pod released by hand with the provider's confirmation (18:01:45Z, about 3.6
+  min after the gate), the session record and the closeout re-derived (COMPLETE). The pair launch's own artifact
+  check (`arm_binding_problems`) had also raised on a pair artifact before launch ($0; fixed `f9ca71f1`).
+- Result (`docs/stages/stage-1/depth_recurrence/V3_MSE_FL_RESULT.md`, `results/v3_mse_fl_result.json`), single seed,
+  exploratory: the 570-item static fluid core, thinking R 120 / V3-MSE-R 143 / R-FL 144 / U-FL 146, non-thinking
+  97 / 146 / 145 / 141; R-FL − V3-MSE-R +0.18 pp [−3.82, +4.18] / −0.18 [−3.87, +3.49]; U-FL − V3-MSE-R +0.53
+  [−3.02, +4.06] / −0.88 [−4.37, +2.81]; both FL arms against R +4.2 to +8.4 pp, intervals above 0. No baseline
+  change; R stays the Stage 1 depth initialization baseline.
+- Kind closed (`kinds.v3_mse_fl_train.closed`): spent $54.7794, the $17.1887 left and the $1.00 reserve void.
+- Kept: both finals (relay, finals records COMPLETE); every save point retired by the rotation; both FL inits kept
+  (relay) for a second seed the maintainer may grant (AGENTS 4.1); nothing else retired.
+- Revisit when: the maintainer has reviewed the result (a second seed, or another direction).
