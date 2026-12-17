@@ -1,0 +1,108 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "DMR1-R",
+ "status": "proposed",
+ "recorded_utc": "2026-12-17",
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 1,
+ "project_cumulative_cap_usd": 1415.0,
+ "position_at_proposal": {
+  "fetched_utc": "2026-12-17T19:49:46+00:00",
+  "provider_billed_usd": 1393.641,
+  "committed_usd": 1393.641,
+  "project_cap_usd": 1415.0,
+  "project_remaining_usd": 21.359,
+  "balance_usd": 21.3584879489,
+  "account_pods": [],
+  "account_volumes": [],
+  "spend_per_hour": 0.0
+ },
+ "decision": "PENDING",
+ "granted_by": "nobody",
+ "authorizes": "nothing: a proposal; the maintainer's grant decides",
+ "kind": "ufl_merge_build",
+ "design_sha256": "f1d1dde21aa12f9144b00763acc76756f5a945e7e40f4097a55994b1d74eef39",
+ "scope": "U-FL-Merge's init only: the alignment statistics and the M-align-eq merge of U-FL's 14 multi-member spans from the teacher, checked, put on the relay and handed off; no training, no eval-set-1",
+ "ceiling_usd": 4.0,
+ "per_session_hard_cap_usd": 3.0,
+ "teardown_reserve_usd": 1.0,
+ "kinds": {
+  "ufl_merge_build": {
+   "driver_minutes": 101.8,
+   "expected_usd": 1.44,
+   "per_session_hard_cap_usd": 3.0
+  }
+ },
+ "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, any datacenter, 100 GB container disk, no network volume",
+ "terms": {
+  "price_per_hour": 1.11,
+  "parts_minutes_expected": {
+   "teacher_load_contract_checks": 3.0,
+   "statistics": 4.13,
+   "alignments": 55.11,
+   "equivalence_candidate_save_checks_relay": 5.27,
+   "report": 0.5
+  },
+  "driver_minutes_expected": 68.0,
+  "create_to_driver_start_minutes": 8.97,
+  "expected_usd": 1.44,
+  "rule_minutes": 117.0,
+  "driver_minutes": 101.8,
+  "driver_search_at_cap": {
+   "cap_usd": 3.0,
+   "price_per_hour": 1.11,
+   "ticks": 1018,
+   "driver_minutes": 101.8,
+   "all_in_usd": 2.9992,
+   "next_tick_minutes": 101.9,
+   "next_tick_all_in_usd": 3.0011,
+   "search": {
+    "rule": "integer bisection over ticks of 0.1 minute",
+    "upper_bound_ticks": 1622,
+    "evaluations": 13
+   }
+  },
+  "launcher": {
+   "setup_minutes": 25.0,
+   "contingency_fraction": 0.05,
+   "disk_gb": 100,
+   "expected_minutes": 131.8,
+   "soft_stop_minutes": 148.89,
+   "hard_terminate_minutes": 158.89,
+   "all_in": {
+    "billable_minutes": 160.14,
+    "price_per_hour": 1.11,
+    "container_disk_gb": 100,
+    "gpu_usd": 2.9626,
+    "disk_usd": 0.0365,
+    "all_in_usd": 2.9992
+   },
+   "within_cap": true
+  },
+  "measured_in": {
+   "run": "dmr1_merge_build_20261127_083526",
+   "statistics_seconds": 211.2,
+   "alignment_seconds": 3306.9,
+   "driver_minutes": 66.9,
+   "elapsed_minutes": 75.87,
+   "all_in_usd": 1.4043,
+   "pod_created_to_driver_start_minutes": 8.97,
+   "price_per_hour": 1.09
+  },
+  "basis": "MEASURED (DMR1 V1's build, one L40S, the same statistics code, 20 pairs): the statistics scaled by layers (34 / 29: an ESTIMATE), the alignments by pairs (20 / 20), the rest (equivalence, candidate, save, checks, relay copy and handoff) as measured; the recurrent reload check and the singleton digest checks add under a minute (ESTIMATE). Bound: 1.5 x expected + 15 min"
+ },
+ "fits": {
+  "need_usd": 5.0,
+  "project_remaining_usd": 21.359,
+  "balance_usd": 21.3584879489,
+  "project_fits": true,
+  "balance_fits": true
+ },
+ "money_rules": {
+  "own_envelope": "its own grant; no closed grant's remainder funds anything here",
+  "cumulative": "every attempt inside the one ceiling; a later attempt reuses each persisted pair alignment and the statistics under the same identity",
+  "teardown_reserve": "$1.00, held outside the ceiling, never issued"
+ }
+}

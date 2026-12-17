@@ -3062,6 +3062,20 @@ ROUNDS: tuple[tuple[str, str, dict[str, str]], ...] = (
             "without the monitor (tests/training/test_gradient_monitor.py: step 0 before the first train_step, "
             "parameters equal, a resume never repeats it).",
      }),
+    ("6468ed419011e6b08e498566d3f0d71a6194ac65",
+     "U-FL-Merge prepared at $0: the aligned equal-weight merge (maintainer brief 2026-12-17)",
+     {
+        "src/aadistill/initialization/planning/layer_merge.py":
+            "NEW FUNCTION `merge_aligned_uniform(adapter, members, alignments, *, n_q, n_kv, head_dim)` and its "
+            "helper `_ints` / constant `ALIGNMENT_KEYS`: one block from a span's members -- each folded "
+            "(`fold_norm_gains`), each after the first permuted onto the first (`permute_block`), then every slot the "
+            "plain mean over all members (`MergeWeights.uniform`, `merge_blocks`); a one-member span is returned "
+            "unchanged; an alignment holding anything but the three permutations is refused. It composes the existing "
+            "functions, none of which changes, so M-avg's and M-act's code and results are as before. No experiment, "
+            "layer or span is named (tests/initialization/test_layer_merge.py: one mean of three, not two halves; "
+            "fold before mean; the singleton unchanged; a layer merged with its permuted copies keeps its function). "
+            "Host float64 arithmetic only. NO CUDA SURFACE CHANGE.",
+     }),
 )
 
 

@@ -854,11 +854,14 @@ def test_the_launchers_kinds_grants_and_an_artifact_for_another_arm_is_refused(t
     #: V3-MSE's diagnostic kind (2026-12-11) is a measurement kind of its own, and V3-MSE-R's training kind (2026-12-11,
     #: prepared, not granted) a training kind of its own grant; the study's top-level grant stays V2's
     #: + the pair kind of 2026-12-14 (V3-MSE-R-FL and V3-MSE-U-FL trained together)
-    assert L6.STUDY.kinds == ("v3_mse_diag", "dmr1_loop_train", "v3_mse_train", "v3_mse_fl_train")
+    #: + U-FL-Merge's build and training kinds (2026-12-17, prepared, not granted), each its own grant
+    assert L6.STUDY.kinds == ("v3_mse_diag", "ufl_merge_build", "dmr1_loop_train", "v3_mse_train", "v3_mse_fl_train",
+                              "ufl_merge_train")
     assert str(L6.STUDY.grant).endswith("dmr1_dmr1_loop_train_grant.json")
     assert L6.VARIANT.train_kinds == {"dmr1_loop_train": ("depth_loop_kept", "depth_loop_split"),
                                       "v3_mse_train": ("depth_loop_real_mse",),
-                                      "v3_mse_fl_train": ("depth_loop_rfl_mse", "depth_loop_ufl_mse")}
+                                      "v3_mse_fl_train": ("depth_loop_rfl_mse", "depth_loop_ufl_mse"),
+                                      "ufl_merge_train": ("depth_loop_ufl_merge_mse",)}
     assert L6.VARIANT.pair_kinds == {"v3_mse_fl_train": ("depth_loop_rfl_mse", "depth_loop_ufl_mse")}
     assert str(L6.VARIANT.grant_path("v3_mse_train")).endswith("dmr1_v3_mse_train_grant.json")
     assert {k: str(g) for k, g, _ in L.STUDY.kind_grants} == {

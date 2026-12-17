@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-17 (UTC). FL Phase B COMPLETE and reviewed: `v3_mse_fl_train_20261215_153450` ALL_DONE in one attempt ($54.7794 of $71.9681; kind closed). On this seed the overall accuracy point estimates of V3-MSE-R-FL and V3-MSE-U-FL are close to V3-MSE-R's on the 570-item static fluid core (within 1 pp), with no clear extra overall gain from FL; the intervals still allow differences of several points either way, so equivalence is not established. Both are above R (an observation about the combined recipe). Single seed, exploratory: `docs/stages/stage-1/depth_recurrence/V3_MSE_FL_RESULT.md`. The maintainer decided no second seed for now (research priority, not a finding of equivalence). Project cap $1,415. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
+**Updated:** 2026-12-17 (UTC). U-FL-Merge PREPARED at $0, READY_FOR_REVIEW (`docs/stages/stage-1/depth_recurrence/UFL_MERGE.md`): U-FL's recurrent structure and V3-MSE-R's recovery with each shared block initialized by the aligned equal-weight merge of its teacher span (`M-align-eq`); layer selection paused. Implemented and checked at $0; the real init is NOT built (a paid L40S build, its own grant); training does not fit what is left under the $1,415 cap ($22.641 short with the build). FL Phase B COMPLETE and reviewed (single seed, exploratory; FL close to V3-MSE-R, equivalence not established; no second seed for now). R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,7 +9,19 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. FL ROUND: PHASE A AND PHASE B COMPLETE AND REVIEWED (2026-12-17); NO SECOND SEED FOR NOW; THE NEXT DIRECTION IS THE MAINTAINER'S. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME (as read live 2026-12-16T18:06Z; a session reads the provider live before acting).**
+**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. U-FL-MERGE PREPARED AT $0, READY_FOR_REVIEW; NOTHING GRANTED. FL ROUND COMPLETE AND REVIEWED (2026-12-17); NO SECOND SEED FOR NOW. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME (as read live 2026-12-17T19:49Z; a session reads the provider live before acting).**
+- **U-FL-Merge (maintainer brief 2026-12-17; $0; `docs/stages/stage-1/depth_recurrence/UFL_MERGE.md`).** Arm
+  `depth_loop_ufl_merge_mse` (base `UFLM`), kinds `ufl_merge_build` and `ufl_merge_train`, each its own grant;
+  direct comparator U-FL's sealed unit, R and V3-MSE-R as references; one seed (20260726).
+  - Candidate `M-align-eq`: each multi-member span's teacher layers folded (RMSNorm gains into their readers),
+    aligned onto U-FL's anchor (M-act's permutations), then 1/|S| on every slot; singletons [0], [35] U-FL's.
+    Core: `layer_merge.merge_aligned_uniform`; build driver `ufl_merge_build.py`; design `ufl_merge_design.json`.
+  - Checked at $0: spans imported from U-FL's sealed record; training design vs FL design and projected plan vs
+    U-FL's plan, nothing outside declared fields (585 leaves, 71 changed); calibration identity on cuda equals
+    DMR1 V1's; CPU tiny-model tests. Verified on CPU only, NOT on the real teacher: the init is not built.
+  - Quote: build $1.44 expected, cap $3.00 (+$1 reserve), one L40S; training $27.34 expected, cap $38.00
+    (+$1). Live 2026-12-17T19:49Z: $21.359 left under the cap, balance $21.358. The build fits; build and
+    training together are $22.641 short. Relay 47.297 GiB free, 3.506 GiB slack after both; no new storage.
 - **Review (2026-12-17):** the experiment, the model handoff and the closeout accepted; the last two recovery-path
   issues closed; no retraining, re-evaluation, core suite or GPU canary asked. No second seed for now: a research
   priority, not a finding of equivalence, and not a claim that a second seed could not change the conclusion. Both

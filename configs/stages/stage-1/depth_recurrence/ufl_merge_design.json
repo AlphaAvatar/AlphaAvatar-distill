@@ -1,0 +1,540 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.ufl_merge_design/v1",
+ "study_id": "DMR1-R",
+ "experiment": "depth_recurrence",
+ "round": "U-FL-Merge",
+ "label": "V3-MSE-U-FL-Merge",
+ "stage": 1,
+ "training_execution_stage": "stage3_recovery",
+ "status": "PREPARED 2026-12-17 (UTC) at $0 (maintainer brief 2026-12-17): nothing granted, issued or run; the build session (kind ufl_merge_build) and the training session (kind ufl_merge_train) each await their own grant",
+ "question": "With U-FL's fixed recurrent structure and V3-MSE-R's recovery recipe held fixed, does initializing each shared block from the aligned equal-weight merge of its whole teacher span, instead of a copy of the span's first teacher layer (U-FL), give better reasoning or generation behaviour under the same recovery budget?",
+ "position": {
+  "basis": "the three recurrent models (V3-MSE-R, V3-MSE-R-FL, V3-MSE-U-FL) have close overall point estimates on this seed; that supports a change of research priority, it does not show that the layer choices are equivalent or that reasoning is independent of which layers are kept",
+  "baseline": "R stays the Stage 1 depth baseline; Stage 1 stays OPEN",
+  "direct_comparator": "the existing U-FL model (V3-MSE-U-FL, depth_loop_ufl_mse-s20260726): its sealed training and evaluation are reused, never retrained or re-evaluated",
+  "references": "R and V3-MSE-R are listed beside it as existing references (their sealed evaluations), never re-run",
+  "layer_selection": "paused: no selection, anchor, MSE-weight, recurrence-count, residual-scale, LoRA or multi-candidate search in this round"
+ },
+ "arm": "depth_loop_ufl_merge_mse",
+ "base": "UFLM",
+ "kinds": {
+  "build": "ufl_merge_build",
+  "train": "ufl_merge_train"
+ },
+ "seed": 20260726,
+ "teacher": {
+  "model": "Qwen/Qwen3-4B",
+  "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "root_teacher_id": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c",
+  "root_teacher_sha256": "a8b9dec375a8f2c5238cac67e7542b3cbaed02d02385e08b05806a75be911192",
+  "config_sha256": "8ba006f74fecfaaeb392872a60f4a480e7ec9860153d2e1b769ec81f9a147f8a",
+  "num_parameters": 4022468096,
+  "rule": "U-FL's teacher and revision, as its sealed init record names them (imports.ufl_init_record :: root_teacher); one lineage (AGENTS.md P17.1)"
+ },
+ "imports": {
+  "ufl_init_record": {
+   "path": "logs/stages/stage-1/depth_recurrence/inits/UFL/init_record.json",
+   "sha256": "31129e69e4d4a7fa12472c629fb4f04469714a24f5ad9afe041ce372072c621e"
+  },
+  "ufl_selection_init_record": {
+   "path": "logs/stages/stage-1/depth_margin_selection/inits/depth_uniform_fl/init_record.json",
+   "sha256": "fdc3b6b5a674ce090041b8847942a95ab96a9f1ea704f790740584f6c7fab78c"
+  },
+  "ufl_init_checks": {
+   "path": "logs/stages/stage-1/depth_margin_selection/inits/depth_uniform_fl/checks.json",
+   "sha256": "c73431752a737c6fbc75bf7afecc297a4f68291d581542773ab3356fa0ad3953"
+  },
+  "fl_selection_design": {
+   "path": "configs/stages/stage-1/depth_margin_selection/fl_design.json",
+   "sha256": "c0bd9a5504243effa34235df4871b541f1d42d6a67a10e24a447f1d67429f463"
+  },
+  "selection_design": {
+   "path": "configs/stages/stage-1/depth_margin_selection/design.json",
+   "sha256": "6878e12c9afa1795b645190fa994d44f7a3c45eb6dfc8ecdddc84bdc89947ab0"
+  },
+  "fl_training_design": {
+   "path": "configs/stages/stage-1/depth_recurrence/v3_mse_fl_training_design.json",
+   "sha256": "cd823c49c158aa55e01577794048b42096fdb61cf7fd6e34ec07a2ea55a94767"
+  },
+  "ufl_training_plan": {
+   "path": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_ufl_mse.json",
+   "sha256": "123b8cf31efd0b6263cb28946ac6be9132e869ddc0a0e6dde4a23957a634237c"
+  },
+  "ufl_recurrent_config": {
+   "path": "configs/stages/stage-1/depth_recurrence/recurrent_config_ufl.json",
+   "sha256": "42e58c16997936d26d3a069450086030c10c5ccf565d3c615c75d1f7001d167f"
+  },
+  "ufl_execution": {
+   "path": "configs/stages/stage-1/depth_recurrence/execution_v3_mse_fl.json",
+   "sha256": "0e7e6e134a6633239d47c90e88d795750a83b22edb42d72429c2b654df503e51"
+  },
+  "ufl_finals": {
+   "path": "logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_ufl_mse.json",
+   "sha256": "5243ae7db1159105919d5db5ecb1672f0a92239ff58db5c6f84c802f88be9cc4"
+  },
+  "ufl_session_outcome": {
+   "path": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_train_20261215_153450/closeout/outcome.json",
+   "sha256": "d7b981ef9c447f43563be982db5c80a3b8a93f643fb81434de1a79aaab1750cf"
+  },
+  "fl_result": {
+   "path": "logs/stages/stage-1/depth_recurrence/results/v3_mse_fl_result.json",
+   "sha256": "5f77134470bf97f61df25f2d908474ea83e904551aad5b3d50af7307378d98d7"
+  },
+  "rule": "every U-FL fact this round uses is read from these sealed records, each bound by its sha256 (ufl_merge.pin_problems refuses any other bytes); nothing of U-FL is retyped"
+ },
+ "mapping": {
+  "source": "imports.ufl_init_record :: execution.spans (U-FL's sealed recurrent init record), checked against U-FL's derivation (v3_mse_fl.schedule: uniform_endpoint_kept over the selection design's 36 -> 16) and against the table below; ufl_merge.spans() refuses any disagreement",
+  "numbering": "teacher layers from 0",
+  "expected": {
+   "anchors": [
+    0,
+    1,
+    3,
+    6,
+    8,
+    11,
+    13,
+    16,
+    18,
+    20,
+    23,
+    25,
+    28,
+    30,
+    33,
+    35
+   ],
+   "spans": [
+    [
+     0
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     3,
+     4,
+     5
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     8,
+     9,
+     10
+    ],
+    [
+     11,
+     12
+    ],
+    [
+     13,
+     14,
+     15
+    ],
+    [
+     16,
+     17
+    ],
+    [
+     18,
+     19
+    ],
+    [
+     20,
+     21,
+     22
+    ],
+    [
+     23,
+     24
+    ],
+    [
+     25,
+     26,
+     27
+    ],
+    [
+     28,
+     29
+    ],
+    [
+     30,
+     31,
+     32
+    ],
+    [
+     33,
+     34
+    ],
+    [
+     35
+    ]
+   ],
+   "executions_per_block": [
+    1,
+    2,
+    3,
+    2,
+    3,
+    2,
+    3,
+    2,
+    2,
+    3,
+    2,
+    3,
+    2,
+    3,
+    2,
+    1
+   ],
+   "n_parameter_blocks": 16,
+   "n_logical_layers": 36
+  },
+  "multi_member_spans": [
+   [
+    1,
+    2
+   ],
+   [
+    3,
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ],
+   [
+    8,
+    9,
+    10
+   ],
+   [
+    11,
+    12
+   ],
+   [
+    13,
+    14,
+    15
+   ],
+   [
+    16,
+    17
+   ],
+   [
+    18,
+    19
+   ],
+   [
+    20,
+    21,
+    22
+   ],
+   [
+    23,
+    24
+   ],
+   [
+    25,
+    26,
+    27
+   ],
+   [
+    28,
+    29
+   ],
+   [
+    30,
+    31,
+    32
+   ],
+   [
+    33,
+    34
+   ]
+  ],
+  "singleton_spans": [
+   [
+    0
+   ],
+   [
+    35
+   ]
+  ],
+  "pairs": [
+   [
+    1,
+    2
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    6,
+    7
+   ],
+   [
+    8,
+    9
+   ],
+   [
+    8,
+    10
+   ],
+   [
+    11,
+    12
+   ],
+   [
+    13,
+    14
+   ],
+   [
+    13,
+    15
+   ],
+   [
+    16,
+    17
+   ],
+   [
+    18,
+    19
+   ],
+   [
+    20,
+    21
+   ],
+   [
+    20,
+    22
+   ],
+   [
+    23,
+    24
+   ],
+   [
+    25,
+    26
+   ],
+   [
+    25,
+    27
+   ],
+   [
+    28,
+    29
+   ],
+   [
+    30,
+    31
+   ],
+   [
+    30,
+    32
+   ],
+   [
+    33,
+    34
+   ]
+  ],
+  "anchor_rule": "each span's U-FL anchor (its first teacher layer, the block U-FL copies) is the reference every other member is aligned onto"
+ },
+ "method": {
+  "id": "M-align-eq",
+  "name": "aligned equal-weight merge",
+  "formula": "for every span S_j with |S_j| > 1: theta_j = (1/|S_j|) sum_{i in S_j} A_{j<-i}(C(theta_i)); a span of one member is copied unchanged",
+  "C": "RMSNorm gain folding (M-act's: layer_merge.fold_norm_gains): the input_layernorm gain into the q/k/v input columns that read it, the post_attention_layernorm gain into the gate/up input columns that read it, both gains then 1; W (g * x_hat) = (W diag g) x_hat",
+  "A": "the function-preserving internal permutation (M-act's: layer_merge.permute_block) found by M-act's alignment (alignment below) onto the span's anchor; A_{j<-anchor} is the identity",
+  "weights": "1/|S_j| on EVERY slot: each FFN neuron (its gate row, up row and down column), each query head (its q rows and o_proj columns), each KV group (its k and v rows) and every block-level tensor (q_norm, k_norm, the folded norm gains at 1); for |S_j| = 3 one third each in ONE mean over all members, never two successive 50:50 merges; no activation importance, head energy or block weight of M-act is read or kept (layer_merge.merge_aligned_uniform reads permutations only)",
+  "order": "each original teacher layer is folded and permuted on its own, then the mean is taken; raw matrices and gains are never averaged before folding",
+  "singleton": "a span of one teacher layer (here [0] and [35]) is copied from U-FL's init unchanged: no folding, no permutation, no mean; by the general rule (len(span) == 1), never by naming layers in src/aadistill",
+  "unchanged": "the embedding (tied to the LM head), the final norm and the two singleton blocks equal U-FL's init tensor for tensor, bit for bit (checked against imports.ufl_init_checks :: tensors.tensor_sha256)",
+  "versus": [
+   {
+    "method": "M-avg (historical, RI-LM1)",
+    "gain_folding": "no",
+    "alignment": "no",
+    "weights": "equal (1/|S| on every tensor, the gains included)"
+   },
+   {
+    "method": "M-act (historical, RI-LM1 / DMR1 V1)",
+    "gain_folding": "yes",
+    "alignment": "yes",
+    "weights": "per slot, activation importance (E|a| x ||down column|| per FFN neuron, write energy per query head / KV group, block share for block-level tensors)"
+   },
+   {
+    "method": "M-align-eq (this round)",
+    "gain_folding": "yes",
+    "alignment": "yes",
+    "weights": "equal on every slot (1/|S|)"
+   }
+  ],
+  "historical_semantics": "M-avg and M-act keep their meaning and their code (reasoning_inheritance.layer_merge.merged_tensors is not changed); V3-MSE-Mix is not this round and its identity is not reused or reinterpreted",
+  "what_is_compared": "two initialization methods as wholes (U-FL's anchor copy vs M-align-eq); folding, alignment and averaging are not separated and get no arm of their own",
+  "caveat": "folding and permutation preserve each original layer's forward function; they do not make the later AdamW, gradient or weight-decay trajectory independent of the parameter representation, so this is not a pure alignment ablation"
+ },
+ "parameters": [
+  {
+   "tensor": "embed_tokens.weight (tied: also the LM head)",
+   "rule": "U-FL init's, bit for bit (not merged)"
+  },
+  {
+   "tensor": "norm.weight (final RMSNorm)",
+   "rule": "U-FL init's, bit for bit"
+  },
+  {
+   "tensor": "every tensor of blocks 0 and 15 (spans [0], [35])",
+   "rule": "U-FL init's (teacher layers 0 / 35), bit for bit: the singleton rule"
+  },
+  {
+   "tensor": "input_layernorm.weight (multi-member block)",
+   "rule": "each member's gain folded into its own q/k/v columns, then 1; the mean of ones is 1; the module, its epsilon, its parameter count and its trainability unchanged"
+  },
+  {
+   "tensor": "post_attention_layernorm.weight (multi-member block)",
+   "rule": "each member's gain folded into its own gate/up columns, then 1; as above"
+  },
+  {
+   "tensor": "self_attn.q_proj.weight",
+   "rule": "columns x the member's input gain; rows moved with the member's (KV group, query head) alignment, head_dim rows together; mean, 1/|S| per query head"
+  },
+  {
+   "tensor": "self_attn.k_proj.weight, self_attn.v_proj.weight",
+   "rule": "columns x the member's input gain; rows moved with the KV-group alignment; mean, 1/|S| per KV group"
+  },
+  {
+   "tensor": "self_attn.o_proj.weight",
+   "rule": "columns moved with the query heads; mean, 1/|S| per query head"
+  },
+  {
+   "tensor": "self_attn.q_norm.weight, self_attn.k_norm.weight",
+   "rule": "not folded (they act per head after the projection, over head_dim, shared by the heads); never permuted (head dimensions never move); mean, 1/|S|"
+  },
+  {
+   "tensor": "mlp.gate_proj.weight, mlp.up_proj.weight",
+   "rule": "columns x the member's post-attention gain; rows moved with the FFN alignment; mean, 1/|S| per neuron"
+  },
+  {
+   "tensor": "mlp.down_proj.weight",
+   "rule": "columns moved with the FFN alignment; mean, 1/|S| per neuron"
+  },
+  {
+   "tensor": "biases",
+   "rule": "none in this family (attention_bias false); layer_merge._params refuses any block parameter not reached through the adapter's roles, so nothing is merged unhandled"
+  },
+  {
+   "tensor": "buffers (the rotary inv_freq)",
+   "rule": "non-persistent, not in the checkpoint file; recomputed by the model from its config; never averaged"
+  },
+  {
+   "tensor": "integer and structural fields (heads, KV heads, head_dim, RoPE, RMSNorm epsilon, vocabulary, layer_to_block)",
+   "rule": "the config files: the init's config.json is U-FL's file (sha256 58e415c0...), its recurrent config is U-FL's (imports.ufl_recurrent_config); nothing structural is averaged"
+  }
+ ],
+ "numerics": {
+  "build": "every tensor read from the bf16 teacher as an exact float64 copy (layer_merge.block_tensors); folding, permutation and the mean in float64; one cast to bfloat16 (round to nearest even) when written into the block (layer_merge.write_block); saved as one bf16 model.safetensors with the adapter's serializer (depth_margin_selection.inits.build's: adapter.save of the inner model), as U-FL's init was",
+  "alignment_statistics": "PearsonMoments: centered float64 moments, float32 per-call cross products at 'highest' matmul precision (TF32 refused); GramMoments: float32 einsum per call, float64 sums",
+  "equivalence_checks": "float32 copies of the bf16 teacher blocks (RI-LM1's equivalence_checks)"
+ },
+ "statistics": {
+  "profile_id": "calib.hybrid_d4_base@v2",
+  "positions_of_operator": "ffn.activation_importance_v0",
+  "session": "the packed search's own session (teacher_parent_initialization.init_driver.session: packed_full_search.build_session(which='v3')), whose operator config hashes are checked against the journal before anything runs (init_driver.contract); the same session RI-LM1 and DMR1 V1 read their statistics under",
+  "expected": {
+   "examples": 558,
+   "packed_sequences": 79,
+   "statistics_positions": 231242,
+   "source": "RI-LM1's and DMR1 V1's statistics passes measured 79 packed sequences and 231,242 statistics positions on this profile under this session (dmr1_merge_build_20261127_083526 evidence/depth_merge/init_record.json :: statistics); the build stops on any other count"
+  },
+  "what": "one forward of the complete, unmodified teacher over the calibration; at the same token positions (the FFN operator's statistics positions: positions.supervised_target_v1), each teacher layer's response on ITS OWN input in that forward (its gated-product FFN features, the input of down_proj; and each query head's write into the residual stream, W_o,h a_h): layers are compared on the same positions, never on the same hidden state",
+  "packing": "the session's packed forward context: sequential_truncate_v1 (prefix_restart_v1, sha256_keyed_v1 shuffle, seed 20261105), sequence length 8,192, standard causal attention over continuous positions (AGENTS.md P19, Stage-1 search forwards)",
+  "where": "every block of the 14 multi-member spans (34 teacher layers: 1..34), 20 (anchor, member) pairs",
+  "memory": "20 FFN pairs x 9,728^2 float64 Pearson cross moments = 15.1 GB, beside the 8.0 GB teacher and one packed sequence's captured rows at the statistics positions (34 layers x (9,728 + 4,096) x about 2,930 positions x 2 B = 2.75 GB): about 30 GB of the L40S's 44.4 GiB; RI-LM1's memory-safe collector (rows indexed in the hook, features freed after their moments, head writes one span at a time: DMR1 V1's measured repair at 29 layers / 20 pairs)",
+  "eval_set_1": "never read: no evaluation item chooses a permutation, a weight or whether a span is merged",
+  "code": "the statistics code identity is DMR1 V1's (ufl_merge.method_identity()['statistics']: RI-LM1's collect_statistics, alignments, statistics_tensors and the core moments and assignment, depth_merge.merge's calibration and per-pair persistence)"
+ },
+ "alignment": {
+  "ffn": "the exact linear assignment (layer_merge.linear_assignment: maximum-weight, shortest augmenting path, ties to the lowest unassigned column) on the Pearson correlation of the gated-product features (anchor's neurons x member's); gate rows, up rows and down columns move together",
+  "attention": "KV groups first, by the assignment on the cosine of the groups' summed residual writes; then, within each matched group, the query heads by the assignment on the heads' write cosine; the q rows, o_proj columns and the group's k / v rows move with them; head dimensions never move",
+  "zero_variance": "a feature whose variance is at or below 1e-12 of its mean square has correlation 0 with every feature (no evidence, never a match); a cosine with a zero-energy set is 0",
+  "deterministic": "the same statistics give the same permutations (the assignment's tie rule); M-act's constraints, objective and solver unchanged; nothing new is searched",
+  "persisted": "each pair's three permutations written the moment they exist with the identity of every input they came from (depth_merge.merge.pair_alignments: the correlation's and the head Grams' sha256, the head geometry, the alignment code); a later attempt reuses a pair only under the same inputs",
+  "reuse_candidates": {
+   "1->2": {
+    "path": "logs/stages/stage-1/depth_merge/runs/dmr1_merge_build_20261127_083526/evidence/depth_merge/records/alignments/1-2.json",
+    "sha256": "cb1600e1106eba01009de3cf19e72882c5d48f8a1e5773771d13c925731e8768",
+    "why": "DMR1 V1 aligned teacher layer 2 onto teacher layer 1 under the same teacher, calibration, positions, session and alignment code; offered to pair_alignments as a persisted pair, reused only if this pass's inputs hash the same (a different GPU or kernel moves the correlation's bytes and it is recomputed)"
+   },
+   "none_else": "the other 19 pairs were never computed by any round (RI-LM1's and DMR1 V1's spans are other pairs); no statistics file of theirs holds these layers' pairs"
+  }
+ },
+ "checks": {
+  "mapping": "the spans from U-FL's sealed record equal the derivation and the table (above) before the teacher is loaded",
+  "base": "the 16-block child rebuilt from the teacher (frozen_mapping.keep_blocks over the anchors, U-FL's init seed) equals U-FL's init tensor for tensor (imports.ufl_init_checks :: tensors.tensor_sha256, 178 tensors) before any merge: the starting point IS U-FL's init",
+  "fold_equivalence": {
+   "what": "each member of every multi-member span with its gains folded, alone, against the unmodified teacher layer",
+   "tolerance": 0.0001
+  },
+  "permutation_equivalence": {
+   "what": "each non-anchor member with its alignment permutation alone, against the unmodified teacher layer",
+   "tolerance": 0.0001
+  },
+  "equivalence_rule": "RI-LM1's / DMR1 V1's: float32 copies of the bf16 teacher layers on every position of the first packed sequence; error ||y' - y||_F / ||y - x||_F; a non-finite error or one above the tolerance stops the build before anything is saved",
+  "uniform": "every merged block recomputed from its members' folded, permuted tensors as the plain mean and compared (float64) with what layer_merge.merge_aligned_uniform returned; each slot's weight recorded as 1/|S|",
+  "file": "the saved init's every tensor against U-FL's digests: outside the 14 merged blocks equal (bit for bit), each merged block different; its config.json the file U-FL's init has (58e415c0...); one shard; 2,003,851,776 parameters",
+  "reload": "the saved init reloaded by the teacher's class gives finite logits; with U-FL's recurrent config written over its config (as the training session stages it) it loads as the recurrent family with 16 parameter blocks, U-FL's layer_to_block and 36 logical layers and gives finite logits",
+  "not_a_gate": "the merged blocks' agreement with the teacher spans, the initial hidden-state error, norms and gradient ratios are diagnostics only (the training session's step-0 validation, state probe and gradient monitor measure them as for U-FL); no threshold is set on them now or after, none shortens the recovery or changes the loss"
+ },
+ "build": {
+  "hardware": "one NVIDIA L40S (48 GB), secure cloud, any datacenter, no network volume: the statistics need about 30 GB (statistics.memory); DMR1 V1's build of the same arithmetic (29 layers, 20 pairs) ran on one L40S",
+  "container_disk_gb": 100,
+  "dev_box": "not suitable: 30 GB RAM shared with another session (about 11 GB free) cannot hold the teacher and the 15.1 GB of Pearson moments, and has no GPU (AGENTS.md P8.2: real-model activation collection is GPU-preferred)",
+  "init_seed": 20260726,
+  "init_seed_rule": "U-FL's (selection_design :: selection.init_seed); frozen_mapping.keep_blocks draws nothing from it for a pure deletion",
+  "measured_basis": {
+   "run": "dmr1_merge_build_20261127_083526",
+   "record": "logs/stages/stage-1/depth_merge/runs/dmr1_merge_build_20261127_083526/evidence/depth_merge/init_record.json",
+   "statistics_seconds": 211.2,
+   "alignment_seconds": 3306.9,
+   "pairs": 20,
+   "elapsed_minutes": 75.87,
+   "all_in_usd": 1.4043,
+   "price_per_hour": 1.09
+  }
+ },
+ "storage": {
+  "relay_prefix_root": "durable/stage1_depth_recurrence",
+  "init_prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/<artifact digest[:16]>",
+  "statistics_prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/statistics/<sha256[:16]>",
+  "statistics_bytes_bound": 67108864,
+  "keeps": "U-FL's init and final, both FL inits, V3-MSE-R's final, R's init and finals: never overwritten, moved or deleted by this round; the new init has its own prefix and identity"
+ },
+ "not_authorized": [
+  "the build and the training until their own grants",
+  "eval-set-1 before the training",
+  "a second seed",
+  "any selection, anchor, MSE-weight, recurrence-count or residual-scale search",
+  "LoRA",
+  "more than one merge candidate or a combination of candidates",
+  "a separate fold, alignment or averaging arm",
+  "M-act importance weights",
+  "training from U-FL's final",
+  "retraining or re-evaluating U-FL, V3-MSE-R or R",
+  "a cap raise, top-up or new storage",
+  "deleting or moving a protected weight",
+  "merging main"
+ ],
+ "authorizes": "nothing: a ufl_merge_build grant would fund the build session, a ufl_merge_train grant the training session"
+}

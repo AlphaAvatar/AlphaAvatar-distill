@@ -64,12 +64,13 @@ def design() -> dict:
     return FL.read_json(FL.DESIGN)
 
 
-def fl_unit(arm: str, root: Path = REPO) -> dict:
-    """An FL arm's one completed training of this kind: the committed runs whose evidence holds its final (exactly one
-    distinct final), read from the latest such run whose evidence holds both modes' evaluations."""
+def fl_unit(arm: str, root: Path = REPO, kind: str | None = None) -> dict:
+    """An FL arm's one completed training of this kind (``kind``: another training kind of the same chain, e.g.
+    U-FL-Merge's): the committed runs whose evidence holds its final (exactly one distinct final), read from the latest
+    such run whose evidence holds both modes' evaluations."""
     unit = f"{arm}-s{SEED}"
     finals: dict[str, list[Path]] = {}
-    for fp in sorted((Path(root) / VR.rel(LOGS) / "runs").glob(f"{KIND}_*/evidence/**/{unit}/final.json")):
+    for fp in sorted((Path(root) / VR.rel(LOGS) / "runs").glob(f"{kind or KIND}_*/evidence/**/{unit}/final.json")):
         sha = (json.loads(fp.read_text()).get("files_sha256") or {}).get("model.safetensors")
         if sha and json.loads(fp.read_text()).get("verified"):
             finals.setdefault(sha, []).append(fp.parent)

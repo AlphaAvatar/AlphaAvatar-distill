@@ -48,13 +48,17 @@ SCHEMA = "aadistill.stage1.depth_recurrence.init_record/v2"
 BASE_CONFIG = REPO / "configs/stages/stage-1/depth_recurrence/base_config.json"
 RECURRENT_CONFIG = DC.RECURRENT_CONFIG
 INITS = DC.RECURRENCE_LOGS / "inits"
-PATHS = ("KEPT", "MERGED", "SPLIT", "REAL", "RFL", "UFL")
+PATHS = ("KEPT", "MERGED", "SPLIT", "REAL", "RFL", "UFL", "UFLM")
 #: the base whose schedule and config a path executes (MERGED, superseded, ran V1's blocks on the KEPT schedule);
 #: REAL (V3-MSE-R, 2026-12-11) is R's 16 kept blocks, its schedule in V3-MSE-R's own training design
-SCHEDULE_OF = {"KEPT": "KEPT", "MERGED": "KEPT", "SPLIT": "SPLIT", "REAL": "REAL", "RFL": "RFL", "UFL": "UFL"}
+SCHEDULE_OF = {"KEPT": "KEPT", "MERGED": "KEPT", "SPLIT": "SPLIT", "REAL": "REAL", "RFL": "RFL", "UFL": "UFL",
+               "UFLM": "UFL"}
 #: RFL and UFL (2026-12-14): the R-FL and U-FL-16 inits (depth_margin_selection's endpoint-preserving selection),
 #: each executed by its V3 arm; every derivation of theirs is `v3_mse_fl`'s, as REAL's is `v3_mse_training`'s
 FL_BASES = ("RFL", "UFL")
+#: UFLM (U-FL-Merge, 2026-12-17): the aligned equal-weight merge of U-FL's spans, executed on U-FL's schedule and
+#: recurrent config; every derivation of its record is `ufl_merge`'s
+MERGE_BASES = ("UFLM",)
 
 
 def design_for(base: str) -> dict:
@@ -196,6 +200,12 @@ def legal_path(choice: str, root: Path = REPO) -> dict:
     if choice == "REAL":
         from stages.depth_recurrence import v3_mse as V3
         return {"base_init_record": dict(V3.baseline(root)["init_record"]), "control_arm": "depth_margin_real"}
+    if choice in MERGE_BASES:
+        from stages.depth_recurrence import ufl_merge as UM
+        p = REPO / UM.rel(UM.MERGE_RECORD)
+        if not p.is_file():
+            raise ScheduleError(f"the {choice} base's merge record is not adopted (the {UM.BUILD_KIND} session)")
+        return {"base_init_record": {"path": rel(p, root), "sha256": sha256_file(p)}, "control_arm": UM.UFL_ARM}
     if choice in FL_BASES:
         from stages.depth_recurrence import v3_mse_fl as FL
         arm = FL.BASES[choice]
@@ -218,6 +228,9 @@ def init_record(arm: str, root: Path = REPO) -> dict:
     if path in FL_BASES:
         from stages.depth_recurrence import v3_mse_fl as FL
         return FL.init_record(arm, root)
+    if path in MERGE_BASES:
+        from stages.depth_recurrence import ufl_merge as UM
+        return UM.init_record(root)
     base_ref = legal_path(path, root)["base_init_record"]
     bp = root / base_ref["path"]
     if sha256_file(bp) != base_ref["sha256"]:
@@ -275,6 +288,9 @@ def init_record_problems(rec: dict, *, arm: str, root: Path = REPO) -> list[str]
         if base_of(arm) in FL_BASES:
             from stages.depth_recurrence import v3_mse_fl as FL
             return FL.init_record_problems(rec, arm, root)
+        if base_of(arm) in MERGE_BASES:
+            from stages.depth_recurrence import ufl_merge as UM
+            return UM.init_record_problems(rec, root)
     except ScheduleError as exc:
         return [str(exc)]
     try:

@@ -1,0 +1,588 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.ufl_merge_plan_diff/v1",
+ "kind": "projected",
+ "plan": "PROJECTED: the merged init is not built; its weights' sha256 and artifact digest are placeholders (PENDING-ufl-merge-build-...); the init record's sha256 is the projection's",
+ "arm": "depth_loop_ufl_merge_mse",
+ "against": {
+  "path": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_ufl_mse.json",
+  "sha256": "123b8cf31efd0b6263cb28946ac6be9132e869ddc0a0e6dde4a23957a634237c"
+ },
+ "leaves_compared": 585,
+ "changed": [
+  "arm",
+  "derivation_checks.depth_loop_ufl_merge_mse-s20260726.differs_from_sob1_depth_unit.0",
+  "derivation_checks.depth_loop_ufl_merge_mse-s20260726.differs_from_sob1_depth_unit.1",
+  "derivation_checks.depth_loop_ufl_merge_mse-s20260726.differs_from_sob1_depth_unit.2",
+  "derivation_checks.depth_loop_ufl_merge_mse-s20260726.differs_from_sob1_depth_unit.3",
+  "derivation_checks.depth_loop_ufl_merge_mse-s20260726.differs_from_sob1_depth_unit.4",
+  "derivation_checks.depth_loop_ufl_merge_mse-s20260726.differs_from_sob1_depth_unit.5",
+  "derivation_checks.depth_loop_ufl_merge_mse-s20260726.differs_from_sob1_depth_unit.6",
+  "derivation_checks.depth_loop_ufl_merge_mse-s20260726.differs_from_sob1_depth_unit.7",
+  "derivation_checks.depth_loop_ufl_merge_mse-s20260726.differs_from_sob1_depth_unit.8",
+  "derivation_checks.depth_loop_ufl_merge_mse-s20260726.outside_declared",
+  "derivation_checks.depth_loop_ufl_merge_mse-s20260726.sob1_unit",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.0",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.1",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.2",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.3",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.4",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.5",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.6",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.7",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.8",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.outside_declared",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.sob1_unit",
+  "design_sha256",
+  "engine_validation.record",
+  "execution.evidence.ufl_run",
+  "execution.source.path",
+  "execution.source.sha256",
+  "init_record.artifact_digest",
+  "init_record.model_safetensors_sha256",
+  "init_record.path",
+  "init_record.sha256",
+  "seed_decision.arm.0",
+  "seed_decision.arm.1",
+  "seed_decision.decision",
+  "seed_decision.kind",
+  "unit_order.0",
+  "units.0.arm",
+  "units.0.config.lineage.initialization.model_safetensors_sha256",
+  "units.0.config.lineage.initialization.provenance.record",
+  "units.0.config.lineage.initialization.provenance.record_sha256",
+  "units.0.config.out_dir",
+  "units.0.config.run_name",
+  "units.0.config.student_path",
+  "units.0.initialization.artifact_digest",
+  "units.0.initialization.init_record",
+  "units.0.initialization.relay.downloaded_sha256.init/config.json",
+  "units.0.initialization.relay.downloaded_sha256.init/model.safetensors",
+  "units.0.initialization.relay.files_sha256.init/model.safetensors",
+  "units.0.initialization.relay.handoff.attempts.0.utc",
+  "units.0.initialization.relay.handoff.attempts.0.verified",
+  "units.0.initialization.relay.handoff.attempts.0.why",
+  "units.0.initialization.relay.handoff.listed_present",
+  "units.0.initialization.relay.handoff.listing",
+  "units.0.initialization.relay.handoff.pointer.error",
+  "units.0.initialization.relay.handoff.pointer.files_sha256.record.json",
+  "units.0.initialization.relay.handoff.pointer.prefix",
+  "units.0.initialization.relay.handoff.pointer.refused",
+  "units.0.initialization.relay.handoff.pointer.utc",
+  "units.0.initialization.relay.handoff.pointer.verified",
+  "units.0.initialization.relay.handoff.utc",
+  "units.0.initialization.relay.handoff.why",
+  "units.0.initialization.relay.prefix",
+  "units.0.initialization.relay.quota",
+  "units.0.initialization.relay.rule",
+  "units.0.initialization.relay.upload_seconds",
+  "units.0.initialization.relay.uploaded.0",
+  "units.0.initialization.relay.uploaded.1",
+  "units.0.initialization.relay.utc",
+  "units.0.initialization.relay.verify_seconds",
+  "units.0.unit"
+ ],
+ "outside_allowed": [],
+ "pinned_unchanged": [
+  "units.0.initialization.recurrent_config",
+  "units.0.initialization.execution"
+ ],
+ "rows": [
+  {
+   "leaf": "arm",
+   "u_fl": "depth_loop_ufl_mse",
+   "this_arm": "depth_loop_ufl_merge_mse",
+   "allowed_by": "arm",
+   "reason": "the arm's own name"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_merge_mse-s20260726.differs_from_sob1_depth_unit.0",
+   "u_fl": "<absent>",
+   "this_arm": "gradient_monitor",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own unit"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_merge_mse-s20260726.differs_from_sob1_depth_unit.1",
+   "u_fl": "<absent>",
+   "this_arm": "lineage.initialization.model_safetensors_sha256",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own unit"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_merge_mse-s20260726.differs_from_sob1_depth_unit.2",
+   "u_fl": "<absent>",
+   "this_arm": "lineage.initialization.provenance.record",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own unit"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_merge_mse-s20260726.differs_from_sob1_depth_unit.3",
+   "u_fl": "<absent>",
+   "this_arm": "lineage.initialization.provenance.record_sha256",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own unit"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_merge_mse-s20260726.differs_from_sob1_depth_unit.4",
+   "u_fl": "<absent>",
+   "this_arm": "loss.hidden_state",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own unit"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_merge_mse-s20260726.differs_from_sob1_depth_unit.5",
+   "u_fl": "<absent>",
+   "this_arm": "out_dir",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own unit"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_merge_mse-s20260726.differs_from_sob1_depth_unit.6",
+   "u_fl": "<absent>",
+   "this_arm": "run_name",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own unit"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_merge_mse-s20260726.differs_from_sob1_depth_unit.7",
+   "u_fl": "<absent>",
+   "this_arm": "state_probe",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own unit"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_merge_mse-s20260726.differs_from_sob1_depth_unit.8",
+   "u_fl": "<absent>",
+   "this_arm": "student_path",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own unit"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_merge_mse-s20260726.outside_declared",
+   "u_fl": "<absent>",
+   "this_arm": [],
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own unit"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_merge_mse-s20260726.sob1_unit",
+   "u_fl": "<absent>",
+   "this_arm": "depth_only-s20260726",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own unit"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.0",
+   "u_fl": "gradient_monitor",
+   "this_arm": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own unit"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.1",
+   "u_fl": "lineage.initialization.model_safetensors_sha256",
+   "this_arm": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own unit"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.2",
+   "u_fl": "lineage.initialization.provenance.record",
+   "this_arm": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own unit"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.3",
+   "u_fl": "lineage.initialization.provenance.record_sha256",
+   "this_arm": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own unit"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.4",
+   "u_fl": "loss.hidden_state",
+   "this_arm": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own unit"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.5",
+   "u_fl": "out_dir",
+   "this_arm": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own unit"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.6",
+   "u_fl": "run_name",
+   "this_arm": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own unit"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.7",
+   "u_fl": "state_probe",
+   "this_arm": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own unit"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.8",
+   "u_fl": "student_path",
+   "this_arm": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own unit"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.outside_declared",
+   "u_fl": [],
+   "this_arm": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own unit"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.sob1_unit",
+   "u_fl": "depth_only-s20260726",
+   "this_arm": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the arm's own unit"
+  },
+  {
+   "leaf": "design_sha256",
+   "u_fl": "cd823c49c158aa55e01577794048b42096fdb61cf7fd6e34ec07a2ea55a94767",
+   "this_arm": "bd9cda0b1ed22673b14cbb7765704ee563cba76d57f14ac592807019c48b4f60",
+   "allowed_by": "design_sha256",
+   "reason": "this round's training design (the FL design with the arm and its init replaced)"
+  },
+  {
+   "leaf": "engine_validation.record",
+   "u_fl": "logs/stages/stage-1/depth_recurrence/engine_check_depth_loop_ufl_mse.json",
+   "this_arm": "logs/stages/stage-1/depth_recurrence/engine_check_depth_loop_ufl_merge_mse.json",
+   "allowed_by": "engine_validation.record",
+   "reason": "the engine check runs for this arm's own init (U-FL's PASS is about U-FL's weights)"
+  },
+  {
+   "leaf": "execution.evidence.ufl_run",
+   "u_fl": "<absent>",
+   "this_arm": "v3_mse_fl_train_20261215_153450: U-FL's 9,701 steps under these settings without an out-of-memory error (runs/v3_mse_fl_train_20261215_153450/evidence)",
+   "allowed_by": "execution.evidence.ufl_run",
+   "reason": "names U-FL's run the same settings trained under"
+  },
+  {
+   "leaf": "execution.source.path",
+   "u_fl": "configs/stages/stage-1/depth_recurrence/execution_v3_mse_fl.json",
+   "this_arm": "configs/stages/stage-1/depth_recurrence/execution_ufl_merge.json",
+   "allowed_by": "execution.source",
+   "reason": "the arm's own execution file (U-FL's entry, the trainer environment compared equal)"
+  },
+  {
+   "leaf": "execution.source.sha256",
+   "u_fl": "0e7e6e134a6633239d47c90e88d795750a83b22edb42d72429c2b654df503e51",
+   "this_arm": "cf7859568250b256aea9ec776c7c90864addeef2abc083027a390f3beefa4961",
+   "allowed_by": "execution.source",
+   "reason": "the arm's own execution file (U-FL's entry, the trainer environment compared equal)"
+  },
+  {
+   "leaf": "init_record.artifact_digest",
+   "u_fl": "3353d2f4d1edff2522b71f65b5f61161ce47b0d40c799bbb5c4bcf6d19fb30f0",
+   "this_arm": "4cadf75a8308106ee52a93fa51721923bb39fe129c724f30a7434006f9e71735",
+   "allowed_by": "init_record",
+   "reason": "the arm's own recurrent init record (the merged init on U-FL's schedule)"
+  },
+  {
+   "leaf": "init_record.model_safetensors_sha256",
+   "u_fl": "22dffb40546cfe5f1ac834685dcfbb7ce623922006df634e704d965528011667",
+   "this_arm": "PENDING-ufl-merge-build-0000000000000000000000000000000000000000",
+   "allowed_by": "init_record",
+   "reason": "the arm's own recurrent init record (the merged init on U-FL's schedule)"
+  },
+  {
+   "leaf": "init_record.path",
+   "u_fl": "logs/stages/stage-1/depth_recurrence/inits/UFL/init_record.json",
+   "this_arm": "logs/stages/stage-1/depth_recurrence/inits/UFLM/init_record.json",
+   "allowed_by": "init_record",
+   "reason": "the arm's own recurrent init record (the merged init on U-FL's schedule)"
+  },
+  {
+   "leaf": "init_record.sha256",
+   "u_fl": "31129e69e4d4a7fa12472c629fb4f04469714a24f5ad9afe041ce372072c621e",
+   "this_arm": "d397426cb6440fa032ed52d69afff9c03f4f1cf6fe761a048b6607211ec7dfc5",
+   "allowed_by": "init_record",
+   "reason": "the arm's own recurrent init record (the merged init on U-FL's schedule)"
+  },
+  {
+   "leaf": "seed_decision.arm.0",
+   "u_fl": "depth_loop_rfl_mse",
+   "this_arm": "depth_loop_ufl_merge_mse",
+   "allowed_by": "seed_decision.arm",
+   "reason": "the arm this decision covers"
+  },
+  {
+   "leaf": "seed_decision.arm.1",
+   "u_fl": "depth_loop_ufl_mse",
+   "this_arm": "<absent>",
+   "allowed_by": "seed_decision.arm",
+   "reason": "the arm this decision covers"
+  },
+  {
+   "leaf": "seed_decision.decision",
+   "u_fl": "maintainer brief 2026-12-14: one seed (20260726) per arm, both arms trained in parallel; no second seed",
+   "this_arm": "maintainer brief 2026-12-17: one candidate, one seed (20260726); no second seed started automatically",
+   "allowed_by": "seed_decision.decision",
+   "reason": "this round's seed decision; the seed value itself is compared and equal"
+  },
+  {
+   "leaf": "seed_decision.kind",
+   "u_fl": "v3_mse_fl_train",
+   "this_arm": "ufl_merge_train",
+   "allowed_by": "seed_decision.kind",
+   "reason": "the kind that trains it"
+  },
+  {
+   "leaf": "unit_order.0",
+   "u_fl": "depth_loop_ufl_mse-s20260726",
+   "this_arm": "depth_loop_ufl_merge_mse-s20260726",
+   "allowed_by": "unit_order",
+   "reason": "the arm's unit name"
+  },
+  {
+   "leaf": "units.0.arm",
+   "u_fl": "depth_loop_ufl_mse",
+   "this_arm": "depth_loop_ufl_merge_mse",
+   "allowed_by": "units.0.arm",
+   "reason": "the arm's own name"
+  },
+  {
+   "leaf": "units.0.config.lineage.initialization.model_safetensors_sha256",
+   "u_fl": "22dffb40546cfe5f1ac834685dcfbb7ce623922006df634e704d965528011667",
+   "this_arm": "PENDING-ufl-merge-build-0000000000000000000000000000000000000000",
+   "allowed_by": "units.0.config.lineage.initialization",
+   "reason": "the arm's init lineage (weights sha256 and record)"
+  },
+  {
+   "leaf": "units.0.config.lineage.initialization.provenance.record",
+   "u_fl": "logs/stages/stage-1/depth_recurrence/inits/UFL/init_record.json",
+   "this_arm": "logs/stages/stage-1/depth_recurrence/inits/UFLM/init_record.json",
+   "allowed_by": "units.0.config.lineage.initialization",
+   "reason": "the arm's init lineage (weights sha256 and record)"
+  },
+  {
+   "leaf": "units.0.config.lineage.initialization.provenance.record_sha256",
+   "u_fl": "31129e69e4d4a7fa12472c629fb4f04469714a24f5ad9afe041ce372072c621e",
+   "this_arm": "d397426cb6440fa032ed52d69afff9c03f4f1cf6fe761a048b6607211ec7dfc5",
+   "allowed_by": "units.0.config.lineage.initialization",
+   "reason": "the arm's init lineage (weights sha256 and record)"
+  },
+  {
+   "leaf": "units.0.config.out_dir",
+   "u_fl": "/workspace/depth_recurrence/units/depth_loop_ufl_mse-s20260726/train",
+   "this_arm": "/workspace/depth_recurrence/units/depth_loop_ufl_merge_mse-s20260726/train",
+   "allowed_by": "units.0.config.out_dir",
+   "reason": "where the arm's training writes on the pod"
+  },
+  {
+   "leaf": "units.0.config.run_name",
+   "u_fl": "dmr1_depth_loop_ufl_mse-s20260726",
+   "this_arm": "dmr1_depth_loop_ufl_merge_mse-s20260726",
+   "allowed_by": "units.0.config.run_name",
+   "reason": "the arm's run name"
+  },
+  {
+   "leaf": "units.0.config.student_path",
+   "u_fl": "/workspace/depth_recurrence/init/depth_loop_ufl_mse",
+   "this_arm": "/workspace/depth_recurrence/init/depth_loop_ufl_merge_mse",
+   "allowed_by": "units.0.config.student_path",
+   "reason": "where the arm's init is staged on the pod"
+  },
+  {
+   "leaf": "units.0.initialization.artifact_digest",
+   "u_fl": "3353d2f4d1edff2522b71f65b5f61161ce47b0d40c799bbb5c4bcf6d19fb30f0",
+   "this_arm": "4cadf75a8308106ee52a93fa51721923bb39fe129c724f30a7434006f9e71735",
+   "allowed_by": "units.0.initialization",
+   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
+  },
+  {
+   "leaf": "units.0.initialization.init_record",
+   "u_fl": "logs/stages/stage-1/depth_recurrence/inits/UFL/init_record.json",
+   "this_arm": "logs/stages/stage-1/depth_recurrence/inits/UFLM/init_record.json",
+   "allowed_by": "units.0.initialization",
+   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
+  },
+  {
+   "leaf": "units.0.initialization.relay.downloaded_sha256.init/config.json",
+   "u_fl": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db",
+   "this_arm": "<absent>",
+   "allowed_by": "units.0.initialization",
+   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
+  },
+  {
+   "leaf": "units.0.initialization.relay.downloaded_sha256.init/model.safetensors",
+   "u_fl": "22dffb40546cfe5f1ac834685dcfbb7ce623922006df634e704d965528011667",
+   "this_arm": "<absent>",
+   "allowed_by": "units.0.initialization",
+   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
+  },
+  {
+   "leaf": "units.0.initialization.relay.files_sha256.init/model.safetensors",
+   "u_fl": "22dffb40546cfe5f1ac834685dcfbb7ce623922006df634e704d965528011667",
+   "this_arm": "PENDING-ufl-merge-build-0000000000000000000000000000000000000000",
+   "allowed_by": "units.0.initialization",
+   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.attempts.0.utc",
+   "u_fl": "2026-12-14T16:43:16Z",
+   "this_arm": "<absent>",
+   "allowed_by": "units.0.initialization",
+   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.attempts.0.verified",
+   "u_fl": true,
+   "this_arm": "<absent>",
+   "allowed_by": "units.0.initialization",
+   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.attempts.0.why",
+   "u_fl": null,
+   "this_arm": "<absent>",
+   "allowed_by": "units.0.initialization",
+   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.listed_present",
+   "u_fl": 1,
+   "this_arm": "<absent>",
+   "allowed_by": "units.0.initialization",
+   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.listing",
+   "u_fl": "durable/stage1_depth_margin_selection/depth_uniform_fl/init",
+   "this_arm": "<absent>",
+   "allowed_by": "units.0.initialization",
+   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.pointer.error",
+   "u_fl": null,
+   "this_arm": "<absent>",
+   "allowed_by": "units.0.initialization",
+   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.pointer.files_sha256.record.json",
+   "u_fl": "fdb3aeab776b6ed7fa287760b08c8f654d646bc02033a8037d68569dc22e897d",
+   "this_arm": "<absent>",
+   "allowed_by": "units.0.initialization",
+   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.pointer.prefix",
+   "u_fl": "durable/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50",
+   "this_arm": "<absent>",
+   "allowed_by": "units.0.initialization",
+   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.pointer.refused",
+   "u_fl": null,
+   "this_arm": "<absent>",
+   "allowed_by": "units.0.initialization",
+   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.pointer.utc",
+   "u_fl": "2026-12-14T16:43:15Z",
+   "this_arm": "<absent>",
+   "allowed_by": "units.0.initialization",
+   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.pointer.verified",
+   "u_fl": true,
+   "this_arm": "<absent>",
+   "allowed_by": "units.0.initialization",
+   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.utc",
+   "u_fl": "2026-12-14T16:43:16Z",
+   "this_arm": "<absent>",
+   "allowed_by": "units.0.initialization",
+   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.why",
+   "u_fl": null,
+   "this_arm": "<absent>",
+   "allowed_by": "units.0.initialization",
+   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
+  },
+  {
+   "leaf": "units.0.initialization.relay.prefix",
+   "u_fl": "durable/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50",
+   "this_arm": "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/PENDING",
+   "allowed_by": "units.0.initialization",
+   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
+  },
+  {
+   "leaf": "units.0.initialization.relay.quota",
+   "u_fl": "2 object(s), 3.73 GiB: ACCEPTED (200) 2/2 granted an upload action",
+   "this_arm": "<absent>",
+   "allowed_by": "units.0.initialization",
+   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
+  },
+  {
+   "leaf": "units.0.initialization.relay.rule",
+   "u_fl": "uploaded, downloaded again into a fresh cache and re-hashed",
+   "this_arm": "<absent>",
+   "allowed_by": "units.0.initialization",
+   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
+  },
+  {
+   "leaf": "units.0.initialization.relay.upload_seconds",
+   "u_fl": 16.3,
+   "this_arm": "<absent>",
+   "allowed_by": "units.0.initialization",
+   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
+  },
+  {
+   "leaf": "units.0.initialization.relay.uploaded.0",
+   "u_fl": "init/config.json",
+   "this_arm": "<absent>",
+   "allowed_by": "units.0.initialization",
+   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
+  },
+  {
+   "leaf": "units.0.initialization.relay.uploaded.1",
+   "u_fl": "init/model.safetensors",
+   "this_arm": "<absent>",
+   "allowed_by": "units.0.initialization",
+   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
+  },
+  {
+   "leaf": "units.0.initialization.relay.utc",
+   "u_fl": "2026-12-14T16:43:13Z",
+   "this_arm": "<absent>",
+   "allowed_by": "units.0.initialization",
+   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
+  },
+  {
+   "leaf": "units.0.initialization.relay.verify_seconds",
+   "u_fl": 16.5,
+   "this_arm": "<absent>",
+   "allowed_by": "units.0.initialization",
+   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
+  },
+  {
+   "leaf": "units.0.unit",
+   "u_fl": "depth_loop_ufl_mse-s20260726",
+   "this_arm": "depth_loop_ufl_merge_mse-s20260726",
+   "allowed_by": "units.0.unit",
+   "reason": "the arm's unit name"
+  }
+ ]
+}

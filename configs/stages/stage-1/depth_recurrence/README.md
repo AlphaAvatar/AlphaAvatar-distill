@@ -12,6 +12,9 @@
 | `v3_mse_design.json` | V3-MSE's diagnostic design (2026-12-11; COMPLETE, reviewed): the schedule from R's kept layers, the candidates, the eight batches (`v3_mse.py design`) | `v3_mse_diag` kind |
 | `v3_mse_training_design.json` | V3-MSE-R's FROZEN training design (2026-12-11): R's training design with only the arm (per-token normalized MSE, lambda 2.5), the REAL schedule, the engine validation, the state probe, the read-only gradient monitor, storage and the comparator replaced (`v3_mse_training.py design`) | `v3_mse_train` kind, NOT granted |
 | `execution_v3_mse.json` | V3-MSE-R's execution settings (expandable segments, single-tensor AdamW: V2-D's, adopted before the first step); never in a config's hash | `v3_mse_train` kind |
+| `ufl_merge_design.json` | U-FL-Merge's registered merge design (2026-12-17): the question and its position, every U-FL record it imports (path + sha256), the mapping checked against U-FL's sealed spans, the candidate `M-align-eq` (fold, align onto the anchor, 1/\|S\| on every slot; singletons unchanged), the parameter table, the numerics, the calibration and alignment it reuses, the build's checks, hardware and storage | `ufl_merge_build` kind, NOT granted |
+| `ufl_merge_training_design.json` | U-FL-Merge's training design: the FL design with only the arm (`depth_loop_ufl_merge_mse`, base `UFLM`) and its init, the unit order, plans, seed decision, schedule (U-FL's alone), placement, comparator, analysis and execution replaced (`ufl_merge.py design`; `ufl_merge.py diff`) | `ufl_merge_train` kind, NOT granted |
+| `execution_ufl_merge.json` | U-FL's execution settings, unchanged, under the new arm (`ufl_merge.py execution`) | `ufl_merge_train` kind |
 
 The schedules and every count are derived from SOB1's committed mapping and v1-new's groups (`schedule.py
 schedule --base <KEPT|SPLIT>`); nothing in `src/aadistill` names them. Nothing here authorizes anything; no paid run

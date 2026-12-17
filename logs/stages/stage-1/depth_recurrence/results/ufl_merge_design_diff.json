@@ -1,0 +1,2164 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.ufl_merge_design_diff/v1",
+ "fl_design": {
+  "path": "configs/stages/stage-1/depth_recurrence/v3_mse_fl_training_design.json",
+  "sha256": "cd823c49c158aa55e01577794048b42096fdb61cf7fd6e34ec07a2ea55a94767"
+ },
+ "design": "configs/stages/stage-1/depth_recurrence/ufl_merge_training_design.json",
+ "changed": [
+  {
+   "field": "analysis.beside",
+   "fl": "per task family, terminations (natural, degeneration, context limit), per-item transitions, decode speed, throughput and KV cache, every capability and behaviour unit; the hidden-state diagnostics (per-layer validation MSE with its ranking, state probe, per-execution error, the endpoints, the longest block); R as the Stage 1 depth baseline",
+   "this": "per task family, terminations (natural, degeneration, context limit), per-item transitions, decode speed, throughput and KV cache, every capability and behaviour unit; the hidden-state diagnostics (per-layer validation MSE with its ranking, state probe, per-execution error, the endpoints, the longest block); R as the Stage 1 depth baseline; generated tokens, context-limit hits (right-censored in length), repetition / degeneration stops and natural terminations reported together; natural termination is not usable rollout",
+   "allowed_by": "analysis",
+   "why": "the comparison of the brief (the new arm against U-FL, both modes)"
+  },
+  {
+   "field": "analysis.comparisons.0.modes.0",
+   "fl": "<absent>",
+   "this": "H-T",
+   "allowed_by": "analysis",
+   "why": "the comparison of the brief (the new arm against U-FL, both modes)"
+  },
+  {
+   "field": "analysis.comparisons.0.modes.1",
+   "fl": "<absent>",
+   "this": "H-N",
+   "allowed_by": "analysis",
+   "why": "the comparison of the brief (the new arm against U-FL, both modes)"
+  },
+  {
+   "field": "analysis.comparisons.0.pair.0",
+   "fl": "depth_loop_rfl_mse-s20260726",
+   "this": "depth_loop_ufl_merge_mse-s20260726",
+   "allowed_by": "analysis",
+   "why": "the comparison of the brief (the new arm against U-FL, both modes)"
+  },
+  {
+   "field": "analysis.comparisons.0.pair.1",
+   "fl": "depth_loop_real_mse-s20260726",
+   "this": "depth_loop_ufl_mse-s20260726",
+   "allowed_by": "analysis",
+   "why": "the comparison of the brief (the new arm against U-FL, both modes)"
+  },
+  {
+   "field": "analysis.comparisons.0.reads",
+   "fl": "the endpoint protection with the re-selection, together (R-FL vs R's mapping)",
+   "this": "the merge initialization against U-FL's anchor copy, the structure, recipe and budget the same: two initialization methods as wholes (folding, alignment and averaging not separated)",
+   "allowed_by": "analysis",
+   "why": "the comparison of the brief (the new arm against U-FL, both modes)"
+  },
+  {
+   "field": "analysis.comparisons.1.pair.0",
+   "fl": "depth_loop_ufl_mse-s20260726",
+   "this": "<absent>",
+   "allowed_by": "analysis",
+   "why": "the comparison of the brief (the new arm against U-FL, both modes)"
+  },
+  {
+   "field": "analysis.comparisons.1.pair.1",
+   "fl": "depth_loop_rfl_mse-s20260726",
+   "this": "<absent>",
+   "allowed_by": "analysis",
+   "why": "the comparison of the brief (the new arm against U-FL, both modes)"
+  },
+  {
+   "field": "analysis.comparisons.1.reads",
+   "fl": "uniform selection vs real-margin selection, both endpoint-preserving",
+   "this": "<absent>",
+   "allowed_by": "analysis",
+   "why": "the comparison of the brief (the new arm against U-FL, both modes)"
+  },
+  {
+   "field": "analysis.comparisons.2.pair.0",
+   "fl": "depth_loop_ufl_mse-s20260726",
+   "this": "<absent>",
+   "allowed_by": "analysis",
+   "why": "the comparison of the brief (the new arm against U-FL, both modes)"
+  },
+  {
+   "field": "analysis.comparisons.2.pair.1",
+   "fl": "depth_loop_real_mse-s20260726",
+   "this": "<absent>",
+   "allowed_by": "analysis",
+   "why": "the comparison of the brief (the new arm against U-FL, both modes)"
+  },
+  {
+   "field": "analysis.comparisons.2.reads",
+   "fl": "the uniform structure against the existing V3",
+   "this": "<absent>",
+   "allowed_by": "analysis",
+   "why": "the comparison of the brief (the new arm against U-FL, both modes)"
+  },
+  {
+   "field": "analysis.diagnostics",
+   "fl": "<absent>",
+   "this": "the step-0 hidden-state error, norms and gradient ratios, the training curves and the final KD are diagnostics; they never stand in for the formal evaluation, set no threshold and stop or change nothing",
+   "allowed_by": "analysis",
+   "why": "the comparison of the brief (the new arm against U-FL, both modes)"
+  },
+  {
+   "field": "analysis.interval",
+   "fl": "<absent>",
+   "this": "the per-item paired difference on the 570 static fluid-reasoning items with the registered item-group bootstrap: it describes item sampling at the two FIXED checkpoints only, not training randomness",
+   "allowed_by": "analysis",
+   "why": "the comparison of the brief (the new arm against U-FL, both modes)"
+  },
+  {
+   "field": "analysis.references.0",
+   "fl": "<absent>",
+   "this": "depth_loop_ufl_merge_mse-s20260726 beside V3-MSE-R and R (existing sealed evaluations, never re-run)",
+   "allowed_by": "analysis",
+   "why": "the comparison of the brief (the new arm against U-FL, both modes)"
+  },
+  {
+   "field": "analysis.set",
+   "fl": "<absent>",
+   "this": "eval-set-1 is development-exposed: not a new blind test",
+   "allowed_by": "analysis",
+   "why": "the comparison of the brief (the new arm against U-FL, both modes)"
+  },
+  {
+   "field": "authorizes",
+   "fl": "nothing: a v3_mse_fl_train grant would fund the one parallel session",
+   "this": "nothing: a ufl_merge_train grant would fund the one training session",
+   "allowed_by": "authorizes",
+   "why": "the kind of this round"
+  },
+  {
+   "field": "comparator.r.role",
+   "fl": "<absent>",
+   "this": "existing reference; the Stage 1 depth baseline",
+   "allowed_by": "comparator",
+   "why": "U-FL (the direct comparator), V3-MSE-R and R (references), all reused"
+  },
+  {
+   "field": "comparator.u_fl.final",
+   "fl": "<absent>",
+   "this": "logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_ufl_mse.json",
+   "allowed_by": "comparator",
+   "why": "U-FL (the direct comparator), V3-MSE-R and R (references), all reused"
+  },
+  {
+   "field": "comparator.u_fl.plan",
+   "fl": "<absent>",
+   "this": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_ufl_mse.json",
+   "allowed_by": "comparator",
+   "why": "U-FL (the direct comparator), V3-MSE-R and R (references), all reused"
+  },
+  {
+   "field": "comparator.u_fl.result",
+   "fl": "<absent>",
+   "this": "logs/stages/stage-1/depth_recurrence/results/v3_mse_fl_result.json",
+   "allowed_by": "comparator",
+   "why": "U-FL (the direct comparator), V3-MSE-R and R (references), all reused"
+  },
+  {
+   "field": "comparator.u_fl.reuse",
+   "fl": "<absent>",
+   "this": "sealed training and evaluation, never retrained or re-evaluated",
+   "allowed_by": "comparator",
+   "why": "U-FL (the direct comparator), V3-MSE-R and R (references), all reused"
+  },
+  {
+   "field": "comparator.u_fl.role",
+   "fl": "<absent>",
+   "this": "the direct comparator",
+   "allowed_by": "comparator",
+   "why": "U-FL (the direct comparator), V3-MSE-R and R (references), all reused"
+  },
+  {
+   "field": "comparator.u_fl.run",
+   "fl": "<absent>",
+   "this": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_train_20261215_153450",
+   "allowed_by": "comparator",
+   "why": "U-FL (the direct comparator), V3-MSE-R and R (references), all reused"
+  },
+  {
+   "field": "comparator.u_fl.unit",
+   "fl": "<absent>",
+   "this": "depth_loop_ufl_mse-s20260726",
+   "allowed_by": "comparator",
+   "why": "U-FL (the direct comparator), V3-MSE-R and R (references), all reused"
+  },
+  {
+   "field": "comparator.v3_mse_r.role",
+   "fl": "<absent>",
+   "this": "existing reference",
+   "allowed_by": "comparator",
+   "why": "U-FL (the direct comparator), V3-MSE-R and R (references), all reused"
+  },
+  {
+   "field": "derived_from_fl.path",
+   "fl": "<absent>",
+   "this": "configs/stages/stage-1/depth_recurrence/v3_mse_fl_training_design.json",
+   "allowed_by": "derived_from_fl",
+   "why": "names the design it is derived from"
+  },
+  {
+   "field": "derived_from_fl.rule",
+   "fl": "<absent>",
+   "this": "every key not replaced here is the FL design's, so U-FL's (design_diff lists each replaced key and why)",
+   "allowed_by": "derived_from_fl",
+   "why": "names the design it is derived from"
+  },
+  {
+   "field": "derived_from_fl.sha256",
+   "fl": "<absent>",
+   "this": "cd823c49c158aa55e01577794048b42096fdb61cf7fd6e34ec07a2ea55a94767",
+   "allowed_by": "derived_from_fl",
+   "why": "names the design it is derived from"
+  },
+  {
+   "field": "execution.after_release",
+   "fl": "each arm proceeds on its own; a failing arm keeps its last verified save point and its closeout record, and never stops the other; a later attempt resumes only the arms not done",
+   "this": "<absent>",
+   "allowed_by": "execution",
+   "why": "one arm, one session"
+  },
+  {
+   "field": "execution.mode",
+   "fl": "parallel: both arms in ONE session on ONE pod with two NVIDIA L40S, one training process per arm pinned to its own GPU (CUDA_VISIBLE_DEVICES), separate state, optimizer, save points, logs, finals and evaluations; no cross-model DDP, no shared GPU",
+   "this": "one arm, one session, one NVIDIA L40S (V3-MSE-R's single-arm chain); no pair, no shared GPU",
+   "allowed_by": "execution",
+   "why": "one arm, one session"
+  },
+  {
+   "field": "execution.release",
+   "fl": "neither arm takes its first optimizer step before both are READY (init, plan, data, teacher, GPU, engine check, budget and storage checked); one pod-wide barrier releases both, recording each side's ready, release and first-step times; a side that fails before READY, or a barrier timeout, stops both before any training (pair_driver)",
+   "this": "<absent>",
+   "allowed_by": "execution",
+   "why": "one arm, one session"
+  },
+  {
+   "field": "execution.settings.path",
+   "fl": "<absent>",
+   "this": "configs/stages/stage-1/depth_recurrence/execution_ufl_merge.json",
+   "allowed_by": "execution",
+   "why": "one arm, one session"
+  },
+  {
+   "field": "execution.settings.rule",
+   "fl": "<absent>",
+   "this": "U-FL's execution-only options, unchanged",
+   "allowed_by": "execution",
+   "why": "one arm, one session"
+  },
+  {
+   "field": "merge.build_kind",
+   "fl": "<absent>",
+   "this": "ufl_merge_build",
+   "allowed_by": "merge",
+   "why": "names the merge design and the build kind"
+  },
+  {
+   "field": "merge.design.path",
+   "fl": "<absent>",
+   "this": "configs/stages/stage-1/depth_recurrence/ufl_merge_design.json",
+   "allowed_by": "merge",
+   "why": "names the merge design and the build kind"
+  },
+  {
+   "field": "merge.design.sha256",
+   "fl": "<absent>",
+   "this": "f1d1dde21aa12f9144b00763acc76756f5a945e7e40f4097a55994b1d74eef39",
+   "allowed_by": "merge",
+   "why": "names the merge design and the build kind"
+  },
+  {
+   "field": "merge.method",
+   "fl": "<absent>",
+   "this": "M-align-eq",
+   "allowed_by": "merge",
+   "why": "names the merge design and the build kind"
+  },
+  {
+   "field": "not_authorized.0",
+   "fl": "the dms_select_fl session and the formal training until their own grants",
+   "this": "the build and the training until their own grants",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.10",
+   "fl": "a cap raise or top-up",
+   "this": "a cap raise, top-up or new storage",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.12",
+   "fl": "<absent>",
+   "this": "merging main",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.3",
+   "fl": "V3-MSE-Mix",
+   "this": "any selection, anchor, MSE-weight, recurrence-count or residual-scale search",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.4",
+   "fl": "a cosine, delta or other auxiliary loss",
+   "this": "LoRA",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.5",
+   "fl": "a recurrence-aware margin search",
+   "this": "more than one merge candidate or a combination of candidates",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.6",
+   "fl": "19-layer inits",
+   "this": "a separate fold, alignment or averaging arm",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.7",
+   "fl": "R-FL or U-FL non-recurrent recovery",
+   "this": "M-act importance weights",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.8",
+   "fl": "retraining or re-evaluating R or V3-MSE-R",
+   "this": "training from U-FL's final",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.9",
+   "fl": "any V2 work",
+   "this": "retraining or re-evaluating U-FL, V3-MSE-R or R",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "schedules.RFL.base_config.path",
+   "fl": "configs/stages/stage-1/depth_recurrence/base_config_real.json",
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.base_config.sha256",
+   "fl": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db",
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.config.path",
+   "fl": "configs/stages/stage-1/depth_recurrence/recurrent_config_rfl.json",
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.config.sha256",
+   "fl": "1f1b6f302d8032cdd6495abd1c26b811f5bde6501bea45c228a3a8cd89fa4490",
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.endpoints.first_block_calls",
+   "fl": 2,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.endpoints.first_block_teacher_layer",
+   "fl": 0,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.endpoints.last_block_calls",
+   "fl": 1,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.endpoints.last_block_teacher_layer",
+   "fl": 35,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.endpoints.last_is_teacher_last",
+   "fl": true,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.executions_per_block.0",
+   "fl": 2,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.executions_per_block.1",
+   "fl": 1,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.executions_per_block.10",
+   "fl": 2,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.executions_per_block.11",
+   "fl": 6,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.executions_per_block.12",
+   "fl": 8,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.executions_per_block.13",
+   "fl": 1,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.executions_per_block.14",
+   "fl": 1,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.executions_per_block.15",
+   "fl": 1,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.executions_per_block.2",
+   "fl": 2,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.executions_per_block.3",
+   "fl": 1,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.executions_per_block.4",
+   "fl": 4,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.executions_per_block.5",
+   "fl": 3,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.executions_per_block.6",
+   "fl": 1,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.executions_per_block.7",
+   "fl": 1,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.executions_per_block.8",
+   "fl": 1,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.executions_per_block.9",
+   "fl": 1,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.kept_layers.0",
+   "fl": 0,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.kept_layers.1",
+   "fl": 2,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.kept_layers.10",
+   "fl": 17,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.kept_layers.11",
+   "fl": 19,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.kept_layers.12",
+   "fl": 25,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.kept_layers.13",
+   "fl": 33,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.kept_layers.14",
+   "fl": 34,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.kept_layers.15",
+   "fl": 35,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.kept_layers.2",
+   "fl": 3,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.kept_layers.3",
+   "fl": 5,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.kept_layers.4",
+   "fl": 6,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.kept_layers.5",
+   "fl": 10,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.kept_layers.6",
+   "fl": 13,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.kept_layers.7",
+   "fl": 14,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.kept_layers.8",
+   "fl": 15,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.kept_layers.9",
+   "fl": 16,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.0",
+   "fl": 0,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.1",
+   "fl": 0,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.10",
+   "fl": 5,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.11",
+   "fl": 5,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.12",
+   "fl": 5,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.13",
+   "fl": 6,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.14",
+   "fl": 7,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.15",
+   "fl": 8,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.16",
+   "fl": 9,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.17",
+   "fl": 10,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.18",
+   "fl": 10,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.19",
+   "fl": 11,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.2",
+   "fl": 1,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.20",
+   "fl": 11,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.21",
+   "fl": 11,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.22",
+   "fl": 11,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.23",
+   "fl": 11,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.24",
+   "fl": 11,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.25",
+   "fl": 12,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.26",
+   "fl": 12,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.27",
+   "fl": 12,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.28",
+   "fl": 12,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.29",
+   "fl": 12,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.3",
+   "fl": 2,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.30",
+   "fl": 12,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.31",
+   "fl": 12,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.32",
+   "fl": 12,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.33",
+   "fl": 13,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.34",
+   "fl": 14,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.35",
+   "fl": 15,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.4",
+   "fl": 2,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.5",
+   "fl": 3,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.6",
+   "fl": 4,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.7",
+   "fl": 4,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.8",
+   "fl": 4,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.layer_to_block.9",
+   "fl": 4,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.longest.blocks.0",
+   "fl": 12,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.longest.calls",
+   "fl": 8,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.longest.logical_layers.12.0",
+   "fl": 25,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.longest.logical_layers.12.1",
+   "fl": 26,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.longest.logical_layers.12.2",
+   "fl": 27,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.longest.logical_layers.12.3",
+   "fl": 28,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.longest.logical_layers.12.4",
+   "fl": 29,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.longest.logical_layers.12.5",
+   "fl": 30,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.longest.logical_layers.12.6",
+   "fl": 31,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.longest.logical_layers.12.7",
+   "fl": 32,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.longest.teacher_layers.0",
+   "fl": 25,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.n_logical_layers",
+   "fl": 36,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.n_parameter_blocks",
+   "fl": 16,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.of",
+   "fl": "the RFL base (V3-MSE-R-FL): the depth_margin_real_fl init's 16 kept blocks",
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.0",
+   "fl": 0,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.1",
+   "fl": 1,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.10",
+   "fl": 10,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.11",
+   "fl": 11,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.12",
+   "fl": 12,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.13",
+   "fl": 13,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.14",
+   "fl": 14,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.15",
+   "fl": 15,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.16",
+   "fl": 16,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.17",
+   "fl": 17,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.18",
+   "fl": 18,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.19",
+   "fl": 19,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.2",
+   "fl": 2,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.20",
+   "fl": 20,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.21",
+   "fl": 21,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.22",
+   "fl": 22,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.23",
+   "fl": 23,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.24",
+   "fl": 24,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.25",
+   "fl": 25,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.26",
+   "fl": 26,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.27",
+   "fl": 27,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.28",
+   "fl": 28,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.29",
+   "fl": 29,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.3",
+   "fl": 3,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.30",
+   "fl": 30,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.31",
+   "fl": 31,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.32",
+   "fl": 32,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.33",
+   "fl": 33,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.34",
+   "fl": 34,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.35",
+   "fl": 35,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.4",
+   "fl": 4,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.5",
+   "fl": 5,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.6",
+   "fl": 6,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.7",
+   "fl": 7,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.8",
+   "fl": 8,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.root_layer_of_layer.9",
+   "fl": 9,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.rule",
+   "fl": "recurrent_depth.schedule_from_spans(layer_merge.spans_from_kept_blocks(36, the kept layers)): V2-D's and V3-MSE-R's rule; block j runs |S_j| times in a row; logical layer p stands where teacher layer p stood",
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.0.0",
+   "fl": 0,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.0.1",
+   "fl": 1,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.1.0",
+   "fl": 2,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.10.0",
+   "fl": 17,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.10.1",
+   "fl": 18,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.11.0",
+   "fl": 19,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.11.1",
+   "fl": 20,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.11.2",
+   "fl": 21,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.11.3",
+   "fl": 22,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.11.4",
+   "fl": 23,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.11.5",
+   "fl": 24,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.12.0",
+   "fl": 25,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.12.1",
+   "fl": 26,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.12.2",
+   "fl": 27,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.12.3",
+   "fl": 28,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.12.4",
+   "fl": 29,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.12.5",
+   "fl": 30,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.12.6",
+   "fl": 31,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.12.7",
+   "fl": 32,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.13.0",
+   "fl": 33,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.14.0",
+   "fl": 34,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.15.0",
+   "fl": 35,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.2.0",
+   "fl": 3,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.2.1",
+   "fl": 4,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.3.0",
+   "fl": 5,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.4.0",
+   "fl": 6,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.4.1",
+   "fl": 7,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.4.2",
+   "fl": 8,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.4.3",
+   "fl": 9,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.5.0",
+   "fl": 10,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.5.1",
+   "fl": 11,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.5.2",
+   "fl": 12,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.6.0",
+   "fl": 13,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.7.0",
+   "fl": 14,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.8.0",
+   "fl": 15,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.spans.9.0",
+   "fl": 16,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.status",
+   "fl": "DERIVED",
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.0.calls",
+   "fl": 2,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.0.supervised_teacher_layers.0",
+   "fl": 1,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.0.supervised_teacher_layers.1",
+   "fl": 2,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.0.teacher_layer",
+   "fl": 1,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.1.calls",
+   "fl": 1,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.1.supervised_teacher_layers.0",
+   "fl": 3,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.1.supervised_teacher_layers.1",
+   "fl": 3,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.1.teacher_layer",
+   "fl": 3,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.10.calls",
+   "fl": 2,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.10.supervised_teacher_layers.0",
+   "fl": 18,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.10.supervised_teacher_layers.1",
+   "fl": 19,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.10.teacher_layer",
+   "fl": 18,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.11.calls",
+   "fl": 6,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.11.supervised_teacher_layers.0",
+   "fl": 20,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.11.supervised_teacher_layers.1",
+   "fl": 25,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.11.teacher_layer",
+   "fl": 20,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.12.calls",
+   "fl": 8,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.12.supervised_teacher_layers.0",
+   "fl": 26,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.12.supervised_teacher_layers.1",
+   "fl": 33,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.12.teacher_layer",
+   "fl": 26,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.13.calls",
+   "fl": 1,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.13.supervised_teacher_layers.0",
+   "fl": 34,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.13.supervised_teacher_layers.1",
+   "fl": 34,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.13.teacher_layer",
+   "fl": 34,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.14.calls",
+   "fl": 1,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.14.supervised_teacher_layers.0",
+   "fl": 35,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.14.supervised_teacher_layers.1",
+   "fl": 35,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.14.teacher_layer",
+   "fl": 35,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.15.calls",
+   "fl": 1,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.15.supervised_teacher_layers.0",
+   "fl": 36,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.15.supervised_teacher_layers.1",
+   "fl": 36,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.15.teacher_layer",
+   "fl": 36,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.2.calls",
+   "fl": 2,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.2.supervised_teacher_layers.0",
+   "fl": 4,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.2.supervised_teacher_layers.1",
+   "fl": 5,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.2.teacher_layer",
+   "fl": 4,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.3.calls",
+   "fl": 1,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.3.supervised_teacher_layers.0",
+   "fl": 6,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.3.supervised_teacher_layers.1",
+   "fl": 6,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.3.teacher_layer",
+   "fl": 6,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.4.calls",
+   "fl": 4,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.4.supervised_teacher_layers.0",
+   "fl": 7,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.4.supervised_teacher_layers.1",
+   "fl": 10,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.4.teacher_layer",
+   "fl": 7,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.5.calls",
+   "fl": 3,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.5.supervised_teacher_layers.0",
+   "fl": 11,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.5.supervised_teacher_layers.1",
+   "fl": 13,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.5.teacher_layer",
+   "fl": 11,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.6.calls",
+   "fl": 1,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.6.supervised_teacher_layers.0",
+   "fl": 14,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.6.supervised_teacher_layers.1",
+   "fl": 14,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.6.teacher_layer",
+   "fl": 14,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.7.calls",
+   "fl": 1,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.7.supervised_teacher_layers.0",
+   "fl": 15,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.7.supervised_teacher_layers.1",
+   "fl": 15,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.7.teacher_layer",
+   "fl": 15,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.8.calls",
+   "fl": 1,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.8.supervised_teacher_layers.0",
+   "fl": 16,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.8.supervised_teacher_layers.1",
+   "fl": 16,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.8.teacher_layer",
+   "fl": 16,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.9.calls",
+   "fl": 1,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.9.supervised_teacher_layers.0",
+   "fl": 17,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.9.supervised_teacher_layers.1",
+   "fl": 17,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schedules.RFL.table_1based.9.teacher_layer",
+   "fl": 17,
+   "this": "<absent>",
+   "allowed_by": "schedules",
+   "why": "U-FL's schedule alone (R-FL's is not this round's)"
+  },
+  {
+   "field": "schema",
+   "fl": "aadistill.stage1.depth_recurrence.v3_mse_fl_training_design/v1",
+   "this": "aadistill.stage1.depth_recurrence.ufl_merge_training_design/v1",
+   "allowed_by": "schema",
+   "why": "this design's own schema"
+  },
+  {
+   "field": "status",
+   "fl": "PREPARED 2026-12-14 at $0 (maintainer brief 2026-12-14): nothing granted, issued or run; the kind v3_mse_fl_train awaits its own grant after the dms_select_fl session has built both inits",
+   "this": "PREPARED 2026-12-17 (UTC) at $0 (maintainer brief 2026-12-17): nothing granted, issued or run; the kind ufl_merge_train awaits its own grant after the ufl_merge_build session has built the init",
+   "allowed_by": "status",
+   "why": "this design's own status"
+  },
+  {
+   "field": "storage.parallel",
+   "fl": "both arms' save-point rotations share the relay: every relay mutation of a rotation (upload, verify, handoff, removal) and each final's put holds one pod-wide lock, so at most one transient save point exists at a time (session.pair_relay_need)",
+   "this": "<absent>",
+   "allowed_by": "storage.parallel",
+   "why": "one arm: no shared relay lock"
+  },
+  {
+   "field": "storage.phase_2_finals._placement",
+   "fl": "each final kept on the relay like V3-MSE-R's; R's init, both R finals and V3-MSE-R's final are KEPT (protected, never deleted): their bytes and identity never change, their place may, by a verified relocation record (maintainer brief 2026-12-15)",
+   "this": "the final kept on the relay like U-FL's; U-FL's init and final, both FL inits, V3-MSE-R's final, R's init and finals are KEPT (protected, never deleted, moved or overwritten by this round)",
+   "allowed_by": "storage.phase_2_finals",
+   "why": "the arm's final on the relay"
+  },
+  {
+   "field": "storage.phase_2_finals.placement.depth_loop_rfl_mse",
+   "fl": "relay",
+   "this": "<absent>",
+   "allowed_by": "storage.phase_2_finals",
+   "why": "the arm's final on the relay"
+  },
+  {
+   "field": "storage.phase_2_finals.placement.depth_loop_ufl_merge_mse",
+   "fl": "<absent>",
+   "this": "relay",
+   "allowed_by": "storage.phase_2_finals",
+   "why": "the arm's final on the relay"
+  },
+  {
+   "field": "storage.phase_2_finals.placement.depth_loop_ufl_mse",
+   "fl": "relay",
+   "this": "<absent>",
+   "allowed_by": "storage.phase_2_finals",
+   "why": "the arm's final on the relay"
+  },
+  {
+   "field": "training.plans.depth_loop_rfl_mse",
+   "fl": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_rfl_mse.json (depth_merge/plan.py --arm depth_loop_rfl_mse --init-record logs/stages/stage-1/depth_recurrence/inits/RFL/init_record.json)",
+   "this": "<absent>",
+   "allowed_by": "training.plans",
+   "why": "the arm's plan path"
+  },
+  {
+   "field": "training.plans.depth_loop_ufl_merge_mse",
+   "fl": "<absent>",
+   "this": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_ufl_merge_mse.json (depth_merge/plan.py --arm depth_loop_ufl_merge_mse --init-record logs/stages/stage-1/depth_recurrence/inits/UFLM/init_record.json)",
+   "allowed_by": "training.plans",
+   "why": "the arm's plan path"
+  },
+  {
+   "field": "training.plans.depth_loop_ufl_mse",
+   "fl": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_ufl_mse.json (depth_merge/plan.py --arm depth_loop_ufl_mse --init-record logs/stages/stage-1/depth_recurrence/inits/UFL/init_record.json)",
+   "this": "<absent>",
+   "allowed_by": "training.plans",
+   "why": "the arm's plan path"
+  },
+  {
+   "field": "training.seed_decision.arm.0",
+   "fl": "depth_loop_rfl_mse",
+   "this": "depth_loop_ufl_merge_mse",
+   "allowed_by": "training.seed_decision",
+   "why": "the arm and the kind of this round (seed 20260726 unchanged)"
+  },
+  {
+   "field": "training.seed_decision.arm.1",
+   "fl": "depth_loop_ufl_mse",
+   "this": "<absent>",
+   "allowed_by": "training.seed_decision",
+   "why": "the arm and the kind of this round (seed 20260726 unchanged)"
+  },
+  {
+   "field": "training.seed_decision.decision",
+   "fl": "maintainer brief 2026-12-14: one seed (20260726) per arm, both arms trained in parallel; no second seed",
+   "this": "maintainer brief 2026-12-17: one candidate, one seed (20260726); no second seed started automatically",
+   "allowed_by": "training.seed_decision",
+   "why": "the arm and the kind of this round (seed 20260726 unchanged)"
+  },
+  {
+   "field": "training.seed_decision.kind",
+   "fl": "v3_mse_fl_train",
+   "this": "ufl_merge_train",
+   "allowed_by": "training.seed_decision",
+   "why": "the arm and the kind of this round (seed 20260726 unchanged)"
+  },
+  {
+   "field": "training.unit_order.arms.0",
+   "fl": "depth_loop_rfl_mse",
+   "this": "depth_loop_ufl_merge_mse",
+   "allowed_by": "training.unit_order",
+   "why": "the one arm"
+  },
+  {
+   "field": "training.unit_order.arms.1",
+   "fl": "depth_loop_ufl_mse",
+   "this": "<absent>",
+   "allowed_by": "training.unit_order",
+   "why": "the one arm"
+  }
+ ],
+ "outside_allowed": [],
+ "arm_against_u_fl": [
+  {
+   "field": "base",
+   "u_fl": "UFL",
+   "this": "UFLM"
+  },
+  {
+   "field": "init.artifact_digest",
+   "u_fl": "0e56ba04a21d7a502f9aef3dbfd79ab7680ad1868fac52f2c9d86adc424bcdd9",
+   "this": null
+  },
+  {
+   "field": "init.build_kind",
+   "u_fl": "<absent>",
+   "this": "ufl_merge_build"
+  },
+  {
+   "field": "init.init_record",
+   "u_fl": "logs/stages/stage-1/depth_recurrence/inits/UFL/init_record.json",
+   "this": "logs/stages/stage-1/depth_recurrence/inits/UFLM/init_record.json"
+  },
+  {
+   "field": "init.merge_design.path",
+   "u_fl": "<absent>",
+   "this": "configs/stages/stage-1/depth_recurrence/ufl_merge_design.json"
+  },
+  {
+   "field": "init.merge_design.sha256",
+   "u_fl": "<absent>",
+   "this": "f1d1dde21aa12f9144b00763acc76756f5a945e7e40f4097a55994b1d74eef39"
+  },
+  {
+   "field": "init.merge_record",
+   "u_fl": "<absent>",
+   "this": "logs/stages/stage-1/depth_recurrence/inits/UFLM/merge_record.json"
+  },
+  {
+   "field": "init.method",
+   "u_fl": "<absent>",
+   "this": "M-align-eq"
+  },
+  {
+   "field": "init.model_safetensors_sha256",
+   "u_fl": "22dffb40546cfe5f1ac834685dcfbb7ce623922006df634e704d965528011667",
+   "this": null
+  },
+  {
+   "field": "init.rule",
+   "u_fl": "the selection's untrained init, teacher blocks verbatim: never merged, averaged or rebuilt",
+   "this": "built by the ufl_merge_build session from the teacher (ufl_merge_design.json :: method); never U-FL's final, never another arm's init"
+  },
+  {
+   "field": "init.selection_design.path",
+   "u_fl": "configs/stages/stage-1/depth_margin_selection/fl_design.json",
+   "this": "<absent>"
+  },
+  {
+   "field": "init.selection_design.sha256",
+   "u_fl": "c0bd9a5504243effa34235df4871b541f1d42d6a67a10e24a447f1d67429f463",
+   "this": "<absent>"
+  },
+  {
+   "field": "init.selection_init_record",
+   "u_fl": "logs/stages/stage-1/depth_margin_selection/inits/depth_uniform_fl/init_record.json",
+   "this": "<absent>"
+  },
+  {
+   "field": "init.status",
+   "u_fl": "COMPLETE",
+   "this": "PENDING: built by the ufl_merge_build session"
+  },
+  {
+   "field": "label",
+   "u_fl": "V3-MSE-U-FL: the depth_uniform_fl init's 16 blocks executed on 36 logical layers (V3-MSE-R's rule) with V3-MSE-R's per-token normalized hidden-state term at weight 2.5 on every logical layer",
+   "this": "V3-MSE-U-FL-Merge: U-FL's 16 blocks on 36 logical layers (U-FL's schedule), each multi-member span's block initialized by the aligned equal-weight merge (M-align-eq) of its teacher layers, the two singleton blocks U-FL's; V3-MSE-R's per-token normalized hidden-state term at weight 2.5 on every logical layer"
+  }
+ ],
+ "arm_fields_allowed": [
+  "label",
+  "base",
+  "init"
+ ],
+ "arm_outside_allowed": [],
+ "allowed": {
+  "schema": "this design's own schema",
+  "status": "this design's own status",
+  "derived_from_fl": "names the design it is derived from",
+  "merge": "names the merge design and the build kind",
+  "arms": "the one new arm replaces the FL arms (its init; everything else of the arm is U-FL's)",
+  "training.unit_order": "the one arm",
+  "training.plans": "the arm's plan path",
+  "training.seed_decision": "the arm and the kind of this round (seed 20260726 unchanged)",
+  "schedules": "U-FL's schedule alone (R-FL's is not this round's)",
+  "storage.phase_2_finals": "the arm's final on the relay",
+  "storage.parallel": "one arm: no shared relay lock",
+  "comparator": "U-FL (the direct comparator), V3-MSE-R and R (references), all reused",
+  "analysis": "the comparison of the brief (the new arm against U-FL, both modes)",
+  "execution": "one arm, one session",
+  "not_authorized": "this round's exclusions",
+  "authorizes": "the kind of this round"
+ },
+ "rule": "the science may change only by the init (its method and weights) and the run identities, placement and comparator; the recipe, data, steps, loss, monitor, structure, evaluation and execution settings are U-FL's leaf for leaf"
+}

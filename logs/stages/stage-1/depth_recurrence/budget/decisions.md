@@ -827,3 +827,37 @@ New decision records of this owner are appended below.
 - Risks: a real difference of a few points between the FL arms and V3-MSE-R stays undetected at one seed.
 - Revisit when: the maintainer chooses the next direction (including whether the teacher-layer-6 question, or a
   second seed, is worth spending on).
+
+## 2026-12-17 (UTC) — U-FL-Merge: the next question prepared at $0 (aligned equal-weight merge on U-FL's structure); nothing granted
+
+- Context: the maintainer's brief of 2026-12-17. The three recurrent models are close in overall point estimates on
+  this seed; that supports a change of research priority, not a finding that layer choices are equivalent. Layer
+  selection is paused; the next question is weight merging on U-FL's fixed recurrent structure and V3-MSE-R's
+  recovery, the existing U-FL model the direct comparator.
+- Decision:
+  - New round **U-FL-Merge** (V3-MSE-U-FL-Merge), arm `depth_loop_ufl_merge_mse`, base `UFLM`, one candidate and one
+    seed (20260726). Two kinds, each its own grant: `ufl_merge_build` (the init) and `ufl_merge_train` (recovery and
+    eval-set-1 in both modes). M-avg, M-act and V3-MSE-Mix keep their identities and code.
+  - Candidate `M-align-eq`: for each multi-member span, each teacher layer's RMSNorm gains folded, each member aligned
+    onto U-FL's anchor by M-act's function-preserving permutations, then the plain mean (1/|S| on every slot); a
+    one-member span is U-FL's block unchanged. Core: `layer_merge.merge_aligned_uniform` (it composes the existing
+    functions; none of them changes).
+  - Everything U-FL is imported from its sealed records by sha256 (`ufl_merge_design.json :: imports`); the training
+    design is the FL design with only the arm and its init replaced; the projected plan differs from U-FL's committed
+    plan only in declared leaves (585 compared, 71 changed, none outside).
+  - The alignment statistics reuse RI-LM1's and DMR1 V1's calibration definition and statistics code (identities equal
+    on the cuda device); only DMR1 V1's pair 1->2 may be reused, under identical inputs; 19 pairs are new.
+  - Quote: build $1.44 expected (cap $3.00, ceiling $4.00, reserve $1.00); training $27.34 expected (cap and ceiling
+    $38.00, reserve $1.00). Live 2026-12-17T19:49Z: $21.359 left under the $1,415 cap, balance $21.358, no pod or
+    volume. The build fits; build and training together are $22.641 short; no cap raise or top-up is made here.
+  - Relay 47.297 GiB free; 3.506 GiB slack after the build and the training; no new storage.
+- Alternatives considered: building on the dev box (not possible: 30 GB RAM shared, no GPU, 15.1 GB of Pearson moments
+  beside the 8 GB teacher); reusing DMR1 V1's statistics file (it holds other pairs); separate fold, alignment and
+  averaging arms (not this round's question); training from U-FL's final (excluded by the brief).
+- Expected upside: one controlled answer on whether merging a span's layers carries more of the teacher into each
+  shared block than copying its first layer, at U-FL's structure, recipe and budget.
+- Risks: one seed is exploratory; folding and permutation keep each layer's function but not the optimizer's
+  trajectory, so the comparison is between two initialization methods, not a pure alignment ablation; the merged
+  blocks may start far from every member (the step-0 diagnostics will show it, and set no threshold).
+- Revisit when: the maintainer reviews `docs/stages/stage-1/depth_recurrence/UFL_MERGE.md` (section 12): the build
+  grant first, then the training grant and its funding.

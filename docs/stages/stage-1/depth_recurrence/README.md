@@ -9,6 +9,16 @@ registered recipe and packing). It is DMR1's second variant (review report:
 pre-training gradient diagnostic on R's init is the only authorized work; section 4 keeps the 2026-11-26 design as it
 was. Stage 6 is not started.
 
+**Status (2026-12-17 UTC): U-FL-Merge PREPARED at $0, READY_FOR_REVIEW** ([`UFL_MERGE.md`](UFL_MERGE.md)). The
+next question (maintainer brief 2026-12-17): with U-FL's recurrent structure and V3-MSE-R's recovery fixed, does
+initializing each shared block from the aligned equal-weight merge of its teacher span (`M-align-eq`: RMSNorm gains
+folded, members aligned onto U-FL's anchor, 1/|S| on every slot, singletons unchanged) beat copying the anchor? Layer
+selection is paused. Implemented and checked at $0: the core merge, the build driver, the arm
+`depth_loop_ufl_merge_mse` and two kinds (`ufl_merge_build`, `ufl_merge_train`), the training design and the projected
+plan (no change outside declared fields against U-FL's), CPU tiny-model checks. The real init is NOT built (a paid
+L40S build, $1.44 expected, cap $3.00). Training ($27.34 expected, cap $38.00) does not fit what is left: $22.641
+short with the build. Nothing granted, issued or run.
+
 **Status (2026-12-17 UTC): FL Phase B COMPLETE and reviewed (single seed, exploratory); no second seed for now**
 ([`V3_MSE_FL_RESULT.md`](V3_MSE_FL_RESULT.md), revised after the review). Granted 2026-12-15 after the review of
 `649a0034` (last recovery-path fixes in [`V3_MSE_FL_PHASE_B_MODEL_SAFETY.md`](V3_MSE_FL_PHASE_B_MODEL_SAFETY.md)

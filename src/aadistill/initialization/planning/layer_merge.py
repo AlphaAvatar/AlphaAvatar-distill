@@ -27,6 +27,9 @@ argument.
 * `merge_blocks`: one block from several aligned blocks, per tensor slot a convex combination whose weights are given
   (uniform, or per FFN neuron / query head / KV group / block); `convex_weights` turns non-negative scores into such
   weights and falls back to uniform where every score of a slot is zero.
+* `merge_aligned_uniform`: the aligned equal-weight merge of one span -- each member folded (`fold_norm_gains`), every
+  member after the first permuted onto the first (`permute_block`), then every slot the plain mean over the members
+  (`MergeWeights.uniform`); a one-member span is returned as it is. It reads permutations only, never a statistic.
 * `UpdateMoments`: streaming sums for how a candidate block's residual update compares with a reference update
   (norms, inner product, squared error), per component.
 
@@ -432,6 +435,55 @@ def merge_blocks(tensors: Sequence[Mapping[str, torch.Tensor]], w: MergeWeights,
         if k not in out:
             out[k] = sum(w.block[i] * tensors[i][k] for i in range(n))
     return out
+
+
+#: the alignment keys `merge_aligned_uniform` reads for each member after the first (`permute_block`'s arguments)
+ALIGNMENT_KEYS = ("ffn_perm", "kv_perm", "q_perm_within")
+
+
+def _ints(x):
+    """A permutation (tensor, or nested sequence of ints / tensors) as nested Python ints."""
+    if torch.is_tensor(x):
+        return x.tolist()
+    return [_ints(y) if (torch.is_tensor(y) or isinstance(y, (list, tuple))) else int(y) for y in x]
+
+
+def merge_aligned_uniform(adapter, members: Sequence[Mapping[str, torch.Tensor]],
+                          alignments: Sequence[Mapping | None], *, n_q: int, n_kv: int, head_dim: int) -> dict:
+    """One block from a span's members (role -> float64 tensor, `block_tensors`) by the aligned equal-weight merge.
+
+    * one member: returned as it is (copied) -- no folding, no permutation, no averaging;
+    * several: each member's norm gains folded into their readers (`fold_norm_gains`), each member after the first
+      permuted onto the first by its alignment (``alignments[k]``: ``ffn_perm``, ``kv_perm``, ``q_perm_within``,
+      `permute_block`), then every slot -- FFN neuron, query head, KV group and every block-level tensor (the q/k
+      sub-norms, the folded norms at one) -- the plain mean over ALL members at once, ``1/len(members)`` each
+      (`MergeWeights.uniform`, `merge_blocks`), so a span of three is one third each, never two successive halves.
+
+    ``alignments[0]`` must be None (the first member is the reference) and every other entry must hold exactly
+    `ALIGNMENT_KEYS`: nothing else -- no importance, energy or activation statistic -- is read. Every member is folded
+    and permuted on its own before the mean; the gains are never averaged before folding. Float64 throughout; the caller
+    casts once to the destination dtype (`write_block`)."""
+    n = len(members)
+    if n == 0 or len(alignments) != n:
+        raise LayerMergeError(f"{n} members and {len(alignments)} alignments")
+    if n == 1:
+        if alignments[0] is not None:
+            raise LayerMergeError("a one-member span takes no alignment")
+        return {k: v.clone() for k, v in members[0].items()}
+    if alignments[0] is not None:
+        raise LayerMergeError("the first member is the reference: its alignment must be None")
+    aligned = [fold_norm_gains(adapter, members[0])]
+    for k in range(1, n):
+        a = alignments[k]
+        if a is None or set(a) != set(ALIGNMENT_KEYS):
+            raise LayerMergeError(f"member {k}: an alignment holds exactly {list(ALIGNMENT_KEYS)}, got "
+                                  f"{sorted(a) if a is not None else None}")
+        aligned.append(permute_block(fold_norm_gains(adapter, members[k]), ffn_perm=_ints(a["ffn_perm"]),
+                                     kv_perm=_ints(a["kv_perm"]), q_perm_within=_ints(a["q_perm_within"]),
+                                     n_q=n_q, n_kv=n_kv, head_dim=head_dim))
+    n_ffn = int(aligned[0]["gate"].shape[0])
+    w = MergeWeights.uniform(n, n_ffn, n_q, n_kv, device=aligned[0]["gate"].device)
+    return merge_blocks(aligned, w, head_dim=head_dim)
 
 
 @torch.no_grad()

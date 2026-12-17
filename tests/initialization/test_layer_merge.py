@@ -220,6 +220,88 @@ def test_merge_weights_are_per_slot_and_write_block_round_trips(teacher):
     assert all(torch.allclose(back[k], m[k].to(torch.float32).to(torch.float64)) for k in m)
 
 
+def _random_alignment(n_ffn, n_q, n_kv, g):
+    return {"ffn_perm": torch.randperm(n_ffn, generator=g), "kv_perm": torch.randperm(n_kv, generator=g),
+            "q_perm_within": torch.stack([torch.randperm(n_q // n_kv, generator=g) for _ in range(n_kv)])}
+
+
+@torch.no_grad()
+def test_the_aligned_uniform_merge_is_one_mean_over_every_folded_aligned_member(teacher):
+    """Three members: every slot is the mean of the three folded, permuted members (1/3 each, in one mean), never two
+    successive 50:50 merges; the folded norm gains are one; the q/k sub-norms (never folded, never permuted) are the
+    plain mean of the members'."""
+    teacher = teacher.double()
+    n_q, n_kv, hd = ADAPTER.head_groups(ADAPTER.spec_of(teacher))
+    members = [LM.block_tensors(ADAPTER, ADAPTER.blocks(teacher)[i]) for i in (1, 2, 3)]
+    n_ffn = members[0]["gate"].shape[0]
+    g = torch.Generator().manual_seed(11)
+    al = [None, _random_alignment(n_ffn, n_q, n_kv, g), _random_alignment(n_ffn, n_q, n_kv, g)]
+    m = LM.merge_aligned_uniform(ADAPTER, members, al, n_q=n_q, n_kv=n_kv, head_dim=hd)
+    each = [LM.fold_norm_gains(ADAPTER, members[0])] + [
+        LM.permute_block(LM.fold_norm_gains(ADAPTER, members[k]), ffn_perm=al[k]["ffn_perm"].tolist(),
+                         kv_perm=al[k]["kv_perm"].tolist(), q_perm_within=al[k]["q_perm_within"].tolist(),
+                         n_q=n_q, n_kv=n_kv, head_dim=hd) for k in (1, 2)]
+    assert set(m) == set(members[0])
+    for r in m:
+        assert torch.allclose(m[r], (each[0][r] + each[1][r] + each[2][r]) / 3, atol=1e-12, rtol=0), r
+    assert (m["attn_norm"] == 1).all() and (m["ffn_norm"] == 1).all()
+    for r in (k for k in m if k.startswith("subnorm_")):
+        assert torch.allclose(m[r], sum(x[r] for x in members) / 3, atol=1e-12)
+    w2 = LM.MergeWeights.uniform(2, n_ffn, n_q, n_kv)
+    halves = LM.merge_blocks([LM.merge_blocks(each[:2], w2, head_dim=hd), each[2]], w2, head_dim=hd)
+    assert not torch.allclose(halves["gate"], m["gate"])        #: 1/4, 1/4, 1/2 is not the rule
+    #: averaging the raw matrices and gains first, then folding, is another (wrong) block
+    raw = LM.fold_norm_gains(ADAPTER, LM.merge_blocks(
+        [members[0]] + [LM.permute_block(members[k], ffn_perm=al[k]["ffn_perm"].tolist(),
+                                         kv_perm=al[k]["kv_perm"].tolist(),
+                                         q_perm_within=al[k]["q_perm_within"].tolist(), n_q=n_q, n_kv=n_kv,
+                                         head_dim=hd) for k in (1, 2)],
+        LM.MergeWeights.uniform(3, n_ffn, n_q, n_kv), head_dim=hd))
+    assert not torch.allclose(raw["q"], m["q"])
+
+
+@torch.no_grad()
+def test_a_one_member_span_is_returned_unchanged_and_nothing_but_permutations_is_read(teacher):
+    n_q, n_kv, hd = ADAPTER.head_groups(ADAPTER.spec_of(teacher))
+    t = LM.block_tensors(ADAPTER, ADAPTER.blocks(teacher)[0])
+    one = LM.merge_aligned_uniform(ADAPTER, [t], [None], n_q=n_q, n_kv=n_kv, head_dim=hd)
+    assert all(torch.equal(one[k], t[k]) for k in t)            #: no folding: the gains are the layer's own
+    assert not (one["attn_norm"] == 1).all()
+    u = LM.block_tensors(ADAPTER, ADAPTER.blocks(teacher)[1])
+    g = torch.Generator().manual_seed(2)
+    a = _random_alignment(t["gate"].shape[0], n_q, n_kv, g)
+    for bad in ([None, {**a, "ffn_importance": torch.ones(t["gate"].shape[0])}],   #: an M-act weight is refused
+                [a, a], [None, None], [None]):
+        with pytest.raises(LM.LayerMergeError):
+            LM.merge_aligned_uniform(ADAPTER, [t, u], bad, n_q=n_q, n_kv=n_kv, head_dim=hd)
+
+
+@torch.no_grad()
+def test_merging_a_layer_with_its_own_permuted_copies_keeps_its_function(teacher):
+    """Three functionally identical members (a layer and two permutations of it), each aligned back by the inverse
+    permutation: the merged block computes the layer's own function (folding and alignment are exact)."""
+    teacher = teacher.double()
+    n_q, n_kv, hd = ADAPTER.head_groups(ADAPTER.spec_of(teacher))
+    block = ADAPTER.blocks(teacher)[2]
+    x, kw = _block_io(teacher)
+    y = _run(block, x, kw)
+    t = LM.block_tensors(ADAPTER, block)
+    g = torch.Generator().manual_seed(9)
+    members, al = [t], [None]
+    for _ in range(2):
+        ffn = torch.randperm(t["gate"].shape[0], generator=g)
+        kv = torch.randperm(n_kv, generator=g)
+        within = [torch.randperm(n_q // n_kv, generator=g) for _ in range(n_kv)]
+        members.append(LM.permute_block(t, ffn_perm=ffn.tolist(), kv_perm=kv.tolist(),
+                                        q_perm_within=[w.tolist() for w in within], n_q=n_q, n_kv=n_kv, head_dim=hd))
+        inv_kv = torch.argsort(kv)
+        al.append({"ffn_perm": torch.argsort(ffn), "kv_perm": inv_kv,
+                   "q_perm_within": [torch.argsort(within[int(inv_kv[j])]).tolist() for j in range(n_kv)]})
+    m = LM.merge_aligned_uniform(ADAPTER, members, al, n_q=n_q, n_kv=n_kv, head_dim=hd)
+    ym = _run(LM.block_like(ADAPTER, block, m), x, kw)
+    assert float((ym - y).norm() / (y - x).norm()) < 1e-10
+
+
 def test_update_moments_summarize_norms_cosine_and_error():
     r = torch.tensor([[1.0, 0.0], [0.0, 1.0]])
     m = LM.UpdateMoments()

@@ -42,3 +42,4 @@ template: [`../README.md`](../README.md).
 | [Price every attempt from what is left, in integer ticks](records/price-every-attempt-from-what-is-left.md) | 2026-12-12, 2026-12-15 | repaired at $0 (caught in review, twice) |
 | [A test never writes a real record](records/a-test-never-writes-a-real-record.md) | 2026-12-13 | repaired (test isolated; record restored by the real retention check) |
 | [Pass the evidence root; never rebuild it](records/pass-the-evidence-root-never-rebuild-it.md) | 2026-12-15 | repaired at $0 (caught in review) |
+| [Derive a pod product's identity for the device the pod will use](records/derive-a-pod-identity-for-the-pod-s-device.md) | 2026-12-17 | near miss at $0; checks run with `--device cuda` |

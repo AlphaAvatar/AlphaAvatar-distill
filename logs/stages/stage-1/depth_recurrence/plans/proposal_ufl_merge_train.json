@@ -1,0 +1,246 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "DMR1-R",
+ "status": "proposed",
+ "recorded_utc": "2026-12-17",
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 1,
+ "project_cumulative_cap_usd": 1415.0,
+ "position_at_proposal": {
+  "fetched_utc": "2026-12-17T19:49:46+00:00",
+  "provider_billed_usd": 1393.641,
+  "committed_usd": 1393.641,
+  "project_cap_usd": 1415.0,
+  "project_remaining_usd": 21.359,
+  "balance_usd": 21.3584879489,
+  "account_pods": [],
+  "account_volumes": [],
+  "spend_per_hour": 0.0
+ },
+ "decision": "PENDING",
+ "granted_by": "nobody",
+ "authorizes": "nothing: a proposal; the maintainer's grant decides",
+ "kind": "ufl_merge_train",
+ "design_sha256": "bd9cda0b1ed22673b14cbb7765704ee563cba76d57f14ac592807019c48b4f60",
+ "scope": "V3-MSE-U-FL-Merge's single-seed recovery (depth_loop_ufl_merge_mse, seed 20260726, 9,701 steps, U-FL's recipe: 0.25 CE + KD + 2.5 L_MSE, the read-only gradient monitor) from the merged init, and eval-set-1 in both modes, in ONE session with its own engine validation; U-FL's unit reused as the direct comparator",
+ "ceiling_usd": 38.0,
+ "per_session_hard_cap_usd": 38.0,
+ "teardown_reserve_usd": 1.0,
+ "kinds": {
+  "ufl_merge_train": {
+   "per_arm": {
+    "depth_loop_ufl_merge_mse": {
+     "driver_minutes": 1869.9,
+     "expected_usd": 27.34,
+     "per_session_hard_cap_usd": 38.0,
+     "unit_deadline_hours": 28.26,
+     "attempt_rule": {
+      "schema": "aadistill.dmr1.attempt_rule/v1",
+      "bound_factor": 1.5,
+      "init_fetch_minutes": 30.0,
+      "evaluation_minutes_measured": {
+       "H-T": 71.83,
+       "H-N": 10.73
+      },
+      "final_copy_minutes_measured": 1.75,
+      "closeout_minutes": 10.0,
+      "training": {
+       "total_steps": 9701,
+       "step_seconds_expected": 8.369,
+       "monitor_steps": [
+        0,
+        100,
+        1212,
+        3636,
+        6060,
+        8484,
+        9701
+       ],
+       "monitor_node_seconds": 40.0
+      },
+      "measured_in": {
+       "v3_mse_r": "v3_mse_train_20261212_122313"
+      },
+      "basis": "measured: V3-MSE-R's setup-to-train-start, step time (training minutes / 9,701 steps, its validations, monitor nodes and save points included), both evaluations and the final's copy (upload + verifying download); assumed: 40 s per monitor node (V3-MSE-R's 38.5-39.9 s), 30 min for the init's fetch, 10 min closeout",
+      "price_usd_per_hour": 1.11,
+      "setup_to_train_start_minutes_measured": 4.5
+     }
+    }
+   }
+  }
+ },
+ "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, any datacenter, 150 GB container disk, no network volume; an A100 only after a reported, measured L40S out-of-memory",
+ "terms": {
+  "price_per_hour": 1.11,
+  "attempt_rule": {
+   "schema": "aadistill.dmr1.attempt_rule/v1",
+   "bound_factor": 1.5,
+   "init_fetch_minutes": 30.0,
+   "evaluation_minutes_measured": {
+    "H-T": 71.83,
+    "H-N": 10.73
+   },
+   "final_copy_minutes_measured": 1.75,
+   "closeout_minutes": 10.0,
+   "training": {
+    "total_steps": 9701,
+    "step_seconds_expected": 8.369,
+    "monitor_steps": [
+     0,
+     100,
+     1212,
+     3636,
+     6060,
+     8484,
+     9701
+    ],
+    "monitor_node_seconds": 40.0
+   },
+   "measured_in": {
+    "v3_mse_r": "v3_mse_train_20261212_122313"
+   },
+   "basis": "measured: V3-MSE-R's setup-to-train-start, step time (training minutes / 9,701 steps, its validations, monitor nodes and save points included), both evaluations and the final's copy (upload + verifying download); assumed: 40 s per monitor node (V3-MSE-R's 38.5-39.9 s), 30 min for the init's fetch, 10 min closeout",
+   "price_usd_per_hour": 1.11,
+   "setup_to_train_start_minutes_measured": 4.5
+  },
+  "parts_minutes_expected": {
+   "setup_to_train_start": 4.5,
+   "training": 1353.8,
+   "final_durable": 2.3,
+   "evaluation_thinking": 71.83,
+   "evaluation_non_thinking": 10.73,
+   "session_end": 0.1
+  },
+  "driver_minutes_expected": 1443.3,
+  "create_to_setup_done_minutes": 7.57,
+  "expected_usd": 27.34,
+  "ufl_measured_beside": {
+   "run": "v3_mse_fl_train_20261215_153450",
+   "engine_check": 5.0,
+   "training": 1362.33,
+   "final_durable": 1.75,
+   "evaluation_thinking": 86.43,
+   "evaluation_non_thinking": 11.75,
+   "rule": "measured in the pair session (two trainers on one two-GPU pod): read beside V3-MSE-R's single-arm measurement, which the attempt rule uses"
+  },
+  "driver_minutes": 1869.9,
+  "driver_search": {
+   "cap_usd": 38.0,
+   "price_per_hour": 1.11,
+   "ticks": 18699,
+   "driver_minutes": 1869.9,
+   "all_in_usd": 37.9981,
+   "next_tick_minutes": 1870.0,
+   "next_tick_all_in_usd": 38.0001,
+   "search": {
+    "rule": "integer bisection over ticks of 0.1 minute",
+    "upper_bound_ticks": 20541,
+    "evaluations": 17
+   }
+  },
+  "launcher": {
+   "setup_minutes": 25.0,
+   "contingency_fraction": 0.05,
+   "disk_gb": 150,
+   "expected_minutes": 1899.9,
+   "soft_stop_minutes": 2005.4,
+   "hard_terminate_minutes": 2015.4,
+   "all_in": {
+    "billable_minutes": 2016.645,
+    "price_per_hour": 1.11,
+    "container_disk_gb": 150,
+    "gpu_usd": 37.3079,
+    "disk_usd": 0.6902,
+    "all_in_usd": 37.9981
+   },
+   "before_driver_minutes": 30.0
+  },
+  "unit_deadline_hours": 28.26,
+  "first_attempt": {
+   "schema": "aadistill.dmr1.attempt_terms/v1",
+   "unit": "depth_loop_ufl_merge_mse-s20260726",
+   "driver_minutes": 1869.9,
+   "pre_training_minutes": 36.8,
+   "evaluation_minutes": 123.8,
+   "final_copies_minutes": 3.5,
+   "post_training_minutes": 137.3,
+   "remaining": {
+    "train": true,
+    "from_step": 0,
+    "total_steps": 9701,
+    "modes_open": [
+     "H-T",
+     "H-N"
+    ],
+    "modes_complete": []
+   },
+   "training_need_minutes_expected": 1357.13,
+   "unit_deadline_hours": 28.26,
+   "training_rule": {
+    "total_steps": 9701,
+    "step_seconds_expected": 8.369,
+    "monitor_steps": [
+     0,
+     100,
+     1212,
+     3636,
+     6060,
+     8484,
+     9701
+    ],
+    "monitor_node_seconds": 40.0
+   },
+   "session": {
+    "hard_terminate_minutes": 2015.3950000000002,
+    "before_driver_minutes": 30.0,
+    "training_reserve_seconds": 16019.8,
+    "restore_seconds": {
+     "save_point": 10064.7,
+     "final": 3853.6
+    },
+    "bytes": {
+     "save_point": 20934572032,
+     "final": 8015407104
+    },
+    "rule": "train_driver.training_deadline_s: the trainer runs until min(unit deadline, hard deadline - now - training_reserve); restores at the floor download rate x the transfer margin"
+   },
+   "rule": "unit deadline = (driver minutes - the pre-training bound - the bound of the evaluation still open, two final copies and the closeout) / 60, rounded to 0.01 h as the first quote; the training window = min(unit deadline, hard terminate - the estimated elapsed time at the training's start - the driver's training reserve); feasible when the remaining training's expected minutes fit the window (with the final durable: when the restore and the evaluation's bounds fit the driver's minutes)",
+   "training_window": {
+    "unit_deadline_minutes": 1695.6,
+    "elapsed_at_training_start_minutes_estimate": 66.8,
+    "of_which": {
+     "runner_setup_allowance": 30.0,
+     "pre_training_bound": 36.8,
+     "restore": 0.0
+    },
+    "training_reserve_minutes": 267.0,
+    "hard_terminate_minutes": 2015.3950000000002,
+    "session_bound_minutes": 1681.6,
+    "effective_minutes": 1681.6,
+    "binding": "session_deadline"
+   },
+   "training_margin_fraction": 0.239,
+   "feasible": true,
+   "why": null
+  },
+  "basis": "expected: V3-MSE-R's MEASURED single-arm session part by part (fl_quote.v3_measured) + 0.67 min for the step-0 monitor node; U-FL's measured arm (pair session) beside it; bounded: the launcher's arithmetic at the cap (setup 25 min, 5% contingency, the container disk) and the attempt rule"
+ },
+ "fits": {
+  "need_usd": 44.0,
+  "project_remaining_usd": 21.359,
+  "balance_usd": 21.3584879489,
+  "project_fits": false,
+  "balance_fits": false,
+  "shortfall_cap_usd": 22.641,
+  "shortfall_balance_usd": 22.6415
+ },
+ "plan_used": "projected (the init is not built)",
+ "money_rules": {
+  "own_envelope": "its own grant; the envelope counts only this kind's runs",
+  "cumulative": "every attempt of the kind inside the one ceiling: a resume restores the relay's last verified save point",
+  "per_attempt": "every later attempt's driver minutes and training deadline recomputed at issue from the cap available then (attempt_rule; depth_merge.attempt_budget)",
+  "teardown_reserve": "$1.00, held outside the ceiling, never issued"
+ }
+}

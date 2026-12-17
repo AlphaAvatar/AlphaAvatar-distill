@@ -23,6 +23,10 @@ the two schedules differ, so neither PASS covers the other). The earlier V2-M (d
 init) is superseded (design ``superseded_2026_11_29``) and is no arm of the kind. Issued
 only once `stages.depth_merge.plan` has derived the arm's plan from its recurrent init record. Variant 3 (revised as
 V3-MSE) has only the diagnostic kind above. The mechanism and the gates are the round's (`stages.depth_merge.session`).
+
+Two kinds of U-FL-Merge (maintainer brief 2026-12-17; prepared at $0, NOT granted): ``ufl_merge_build`` (the merged
+init from the teacher, `ufl_merge_build`) and ``ufl_merge_train`` (arm ``depth_loop_ufl_merge_mse``: U-FL's recovery
+from that init, eval-set-1 in both modes, one L40S), each funded by its own grant (`ufl_merge`).
 """
 from __future__ import annotations
 
@@ -61,6 +65,18 @@ V3_FL_TRAIN_FILES = ("configs/stages/stage-1/depth_recurrence/v3_mse_fl_training
                      "configs/stages/stage-1/depth_margin_selection/fl_design.json") + tuple(
     #: R-FL's recurrent config exists only once the dms_select_fl session has searched (`v3_mse_fl.write_configs`)
     p for p in ("configs/stages/stage-1/depth_recurrence/recurrent_config_rfl.json",) if (REPO / p).is_file())
+#: U-FL-Merge (maintainer brief 2026-12-17; prepared at $0, NOT granted): the merged init's build (its own driver,
+#: `ufl_merge_build`) and the one arm's recovery from it on V3-MSE-R's single-arm chain, each kind its own grant
+UFLM_BUILD_KIND = "ufl_merge_build"
+UFLM_TRAIN_KIND = "ufl_merge_train"
+UFLM_ARM = "depth_loop_ufl_merge_mse"
+UFLM_BUILD_FILES = ("configs/stages/stage-1/depth_recurrence/ufl_merge_design.json",)
+UFLM_TRAIN_FILES = ("configs/stages/stage-1/depth_recurrence/ufl_merge_training_design.json",
+                    "configs/stages/stage-1/depth_recurrence/ufl_merge_design.json",
+                    "configs/stages/stage-1/depth_recurrence/execution_ufl_merge.json",
+                    "configs/stages/stage-1/depth_recurrence/v3_mse_fl_training_design.json",
+                    "configs/stages/stage-1/depth_recurrence/recurrent_config_ufl.json",
+                    "configs/stages/stage-1/depth_recurrence/base_config_real.json")
 #: V3-MSE-R's pre-training gradient diagnostic (maintainer 2026-12-11): a measurement kind of its own, its own grant
 V3_KIND = "v3_mse_diag"
 V3_FILES = ("configs/stages/stage-1/depth_recurrence/v3_mse_design.json",
@@ -79,6 +95,25 @@ def v3_completion(out: Path) -> dict:
     return V3.completion_problems(out)
 
 
+def uflm_conditions(root: Path) -> dict:
+    from stages.depth_recurrence import ufl_merge as UM
+    return UM.build_conditions(root)
+
+
+def uflm_completion(out: Path) -> dict:
+    from stages.depth_recurrence import ufl_merge as UM
+    return UM.build_completion(out)
+
+
+def uflm_relay_need_bytes() -> int:
+    """What the build adds to the relay: the merged init (U-FL's init's files and sizes: the same tensors, dtype and
+    config) and its statistics file's bound."""
+    from stages.depth_recurrence import ufl_merge as UM
+    d = UM.merge_design()
+    sel = UM.imported("ufl_selection_init_record", d=d)
+    return int(sum(int(v) for v in sel["checkpoint"]["bytes"].values())) + int(d["storage"]["statistics_bytes_bound"])
+
+
 def _teacher() -> tuple[str, str]:
     d = S.DC.design()
     return d["teacher"]["model"], d["teacher"]["revision"]
@@ -87,18 +122,32 @@ def _teacher() -> tuple[str, str]:
 VARIANT = S.Variant(
     key="DMR1-R", plan_id="stage1.depth_recurrence", logs=Path("logs/stages/stage-1/depth_recurrence"),
     session_kind="dmr1_depth_recurrence",
-    build_kinds={V3_KIND: "depth_loop_real_mse_diagnostic"},
-    kind_files={V3_KIND: V3_FILES, V3_TRAIN_KIND: V3_TRAIN_FILES, V3_FL_TRAIN_KIND: V3_FL_TRAIN_FILES},
+    build_kinds={V3_KIND: "depth_loop_real_mse_diagnostic", UFLM_BUILD_KIND: UFLM_ARM},
+    kind_files={V3_KIND: V3_FILES, V3_TRAIN_KIND: V3_TRAIN_FILES, V3_FL_TRAIN_KIND: V3_FL_TRAIN_FILES,
+                UFLM_BUILD_KIND: UFLM_BUILD_FILES, UFLM_TRAIN_KIND: UFLM_TRAIN_FILES},
     scripts=tuple(f"scripts/stages/stage-1/depth_recurrence/{n}" for n in ("v3_mse.py", "v3_mse_driver.py",
-                                                                           "v3_mse_training.py", "v3_mse_fl.py")),
+                                                                           "v3_mse_training.py", "v3_mse_fl.py",
+                                                                           "ufl_merge.py", "ufl_merge_build.py"))
+    + ("scripts/stages/stage-1/depth_margin_selection/common.py",
+       "scripts/stages/stage-1/depth_margin_selection/init_check.py"),
     custom={V3_KIND: S.CustomKind(
         arm="depth_loop_real_mse_diagnostic", driver="scripts/stages/stage-1/depth_recurrence/v3_mse_driver.py",
         description="V3-MSE-R diagnostic: CE + KD's gradient against each candidate hidden-state term's at R's "
                     "untrained init on 36 logical layers (no optimizer step; nothing saved or uploaded)",
         teacher=_teacher(), conditions=v3_conditions, completion=v3_completion, relay_need_bytes=0,
-        evidence_bound_gib=0.5, local_assets=(), disk_gb=100, takes_deadline=True)},
+        evidence_bound_gib=0.5, local_assets=(), disk_gb=100, takes_deadline=True),
+        UFLM_BUILD_KIND: S.CustomKind(
+            arm=UFLM_ARM, driver="scripts/stages/stage-1/depth_recurrence/ufl_merge_build.py",
+            description="U-FL-Merge build: the alignment statistics over the calibration and the aligned equal-weight "
+                        "merge (M-align-eq) of U-FL's 14 multi-member spans, from the teacher; checked, put on the "
+                        "relay and handed off (no training, no eval-set-1)",
+            teacher=_teacher(), conditions=uflm_conditions, completion=uflm_completion,
+            relay_need_bytes=uflm_relay_need_bytes(), evidence_bound_gib=0.5,
+            local_assets=("artifacts/stages/stage-2/teacher_modes/calibration_v3",
+                          "artifacts/stages/stage-2/teacher_modes/state_eval_hybrid_v3"),
+            disk_gb=100, takes_deadline=True)},
     train_kinds={LOOP_KIND: ("depth_loop_kept", "depth_loop_split"), V3_TRAIN_KIND: (V3_ARM,),
-                 V3_FL_TRAIN_KIND: V3_FL_ARMS},
+                 V3_FL_TRAIN_KIND: V3_FL_ARMS, UFLM_TRAIN_KIND: (UFLM_ARM,)},
     pair_kinds={V3_FL_TRAIN_KIND: V3_FL_ARMS},
     primary_kind=LOOP_KIND,
     identity_files=("configs/stages/stage-1/depth_recurrence/design.json",
