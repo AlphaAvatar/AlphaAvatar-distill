@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-16 (UTC). FL Phase B COMPLETE: `v3_mse_fl_train_20261215_153450` ALL_DONE in one attempt ($54.7794 of $71.9681; kind closed); V3-MSE-R-FL and V3-MSE-U-FL equal V3-MSE-R within ±1 pp on the 570-item static fluid core in both modes, both well above R (single seed, exploratory): `docs/stages/stage-1/depth_recurrence/V3_MSE_FL_RESULT.md`. Project cap $1,415. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
+**Updated:** 2026-12-17 (UTC). FL Phase B COMPLETE and reviewed: `v3_mse_fl_train_20261215_153450` ALL_DONE in one attempt ($54.7794 of $71.9681; kind closed). On this seed the overall accuracy point estimates of V3-MSE-R-FL and V3-MSE-U-FL are close to V3-MSE-R's on the 570-item static fluid core (within 1 pp), with no clear extra overall gain from FL; the intervals still allow differences of several points either way, so equivalence is not established. Both are above R (an observation about the combined recipe). Single seed, exploratory: `docs/stages/stage-1/depth_recurrence/V3_MSE_FL_RESULT.md`. The maintainer decided no second seed for now (research priority, not a finding of equivalence). Project cap $1,415. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,16 +9,30 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. FL ROUND: PHASE A AND PHASE B COMPLETE; WAITING FOR THE MAINTAINER'S REVIEW. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME (as read live 2026-12-16T18:06Z; a session reads the provider live before acting).**
+**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. FL ROUND: PHASE A AND PHASE B COMPLETE AND REVIEWED (2026-12-17); NO SECOND SEED FOR NOW; THE NEXT DIRECTION IS THE MAINTAINER'S. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME (as read live 2026-12-16T18:06Z; a session reads the provider live before acting).**
+- **Review (2026-12-17):** the experiment, the model handoff and the closeout accepted; the last two recovery-path
+  issues closed; no retraining, re-evaluation, core suite or GPU canary asked. No second seed for now: a research
+  priority, not a finding of equivalence, and not a claim that a second seed could not change the conclusion. Both
+  finals, both FL inits and the evidence kept; no storage bought, no budget raise, no next round started, no merge.
 - **Phase B (`v3_mse_fl_train_20261215_153450`, granted 2026-12-15): ALL_DONE in one attempt, $54.7794** (US-MO-1,
   2 x L40S, $2.18/h, 1,479.8 min; kind closed, $17.1887 + $1.00 void). Both arms 9,701 steps, eight verified
-  rotations each, finals `30cf7115…` (R-FL) and `ae09d277…` (U-FL) on the relay, eval-set-1 both modes bound to them.
-  The teardown gate held the pod over a pair-session report path (fixed: `report_secured`); released by hand with
-  the provider's confirmation after every file was verified secured.
+  rotations each (U-FL's step-3,312 save point: one real HF quota refusal, 403, accepted on the retry 2 min later;
+  no relay alert, which needs two save points in a row not durable); training save points deleted by the protocol's
+  rotation, nothing retired under 2.5; finals `30cf7115…` (R-FL) and `ae09d277…` (U-FL) on the relay, eval-set-1
+  both modes bound to them. The teardown gate held the pod over a pair-session report path (fixed:
+  `report_secured`); released by hand with the provider's confirmation about 2.6 min after the gate refused.
 - **Result (`docs/stages/stage-1/depth_recurrence/V3_MSE_FL_RESULT.md`, `results/v3_mse_fl_result.json`; single
-  seed, exploratory):** 570-item static fluid core, thinking R 120 / V3-MSE-R 143 / R-FL 144 / U-FL 146,
-  non-thinking 97 / 146 / 145 / 141; both FL arms − V3-MSE-R within ±1 pp (intervals span 0); both FL arms − R
-  +4.2 to +8.4 pp (intervals above 0). No baseline change.
+  seed, exploratory; eval-set-1 development-exposed):** 570-item static fluid core, thinking R 120 / V3-MSE-R 143 /
+  R-FL 144 / U-FL 146, non-thinking 97 / 146 / 145 / 141.
+  - FL − V3-MSE-R: point estimates within 1 pp, no clear extra overall gain; the intervals (item-group bootstrap at
+    fixed checkpoints, no training randomness) run from about −4.8 to +4.2 pp, so equivalence is not established.
+  - FL − R: +4.2 to +8.4 pp (intervals above 0), as V3-MSE-R − R; the combined recipe's, its parts not separated.
+  - Thinking mode against V3-MSE-R: mean generated tokens +15.08% / +11.25%; context-limit hits 6.67% -> 14.91% /
+    15.26%; degeneration stops 32.63% -> 29.12% / 26.14%. Per-axis differences are unconfirmed and exploratory.
+  - Step 0: both FL inits drop teacher layer 7 (0-based) and execute layer 6 again; R-FL reads exactly as V3-MSE-R
+    on logical layers 0-6 and diverges from layer 7 (norm x3.18, x330, x875 on layers 7-9); the auxiliary/base
+    gradient ratio 9e4 at step 0 (R-FL), back to V3-MSE-R's range by step 100. Mechanism and long-term effect not
+    separated; no rule protecting teacher layer 6/7 follows. No baseline change.
 - **Last recovery-path fixes (maintainer review of `649a0034`; $0).** `results/fl_model_safety_649a0034.json`: base
   fails 5 of 5 new counterexamples, fixed 24 of 24; targeted tests 41 + 217 passed. Report section 12 of
   `docs/stages/stage-1/depth_recurrence/V3_MSE_FL_PHASE_B_MODEL_SAFETY.md`. The pair launch's artifact check

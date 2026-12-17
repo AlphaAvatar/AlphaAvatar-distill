@@ -9,12 +9,20 @@ registered recipe and packing). It is DMR1's second variant (review report:
 pre-training gradient diagnostic on R's init is the only authorized work; section 4 keeps the 2026-11-26 design as it
 was. Stage 6 is not started.
 
-**Status (2026-12-16 UTC): FL Phase B COMPLETE (single seed, exploratory), waiting for review**
-([`V3_MSE_FL_RESULT.md`](V3_MSE_FL_RESULT.md)). Granted 2026-12-15 after the review of `649a0034` (last recovery-path
-fixes in [`V3_MSE_FL_PHASE_B_MODEL_SAFETY.md`](V3_MSE_FL_PHASE_B_MODEL_SAFETY.md) section 12);
-`v3_mse_fl_train_20261215_153450` ALL_DONE in one attempt, $54.7794, kind closed. On the 570-item static fluid core
-R-FL and U-FL equal V3-MSE-R within ±1 pp in both modes (intervals span 0) and exceed R by +4.2 to +8.4 pp. R stays
-the baseline.
+**Status (2026-12-17 UTC): FL Phase B COMPLETE and reviewed (single seed, exploratory); no second seed for now**
+([`V3_MSE_FL_RESULT.md`](V3_MSE_FL_RESULT.md), revised after the review). Granted 2026-12-15 after the review of
+`649a0034` (last recovery-path fixes in [`V3_MSE_FL_PHASE_B_MODEL_SAFETY.md`](V3_MSE_FL_PHASE_B_MODEL_SAFETY.md)
+section 12); `v3_mse_fl_train_20261215_153450` ALL_DONE in one attempt, $54.7794, kind closed.
+- On the 570-item static fluid core, this seed's overall accuracy point estimates for R-FL and U-FL are close to
+  V3-MSE-R's (within 1 pp in both modes): no clear extra overall gain from FL. The intervals (item-group bootstrap
+  at fixed checkpoints, no training randomness; eval-set-1 is development-exposed) still allow differences of
+  several points either way, so equivalence is not established.
+- Both exceed R by +4.2 to +8.4 pp, as V3-MSE-R does: an observation about the combined recipe (recurrence, the
+  hidden-state term, the extra compute, layer selection), not a separation of their contributions.
+- Thinking mode against V3-MSE-R: mean generated tokens +15.08% / +11.25%, context-limit hits 6.67% -> 14.91% /
+  15.26%, degeneration stops 32.63% -> 29.12% / 26.14%.
+- The maintainer's decision (2026-12-17): no second seed for now (a research-priority decision, not a finding of
+  equivalence); R stays the baseline, Stage 1 stays OPEN; both finals, both FL inits and the evidence kept.
 
 **Status (2026-12-15 UTC, after the maintainer's sixth review): the first model-safety round ACCEPTED; its remaining items fixed at $0, READY_FOR_REVIEW** ([`V3_MSE_FL_PHASE_B_MODEL_SAFETY.md`](V3_MSE_FL_PHASE_B_MODEL_SAFETY.md), sections 7-11).
 Small files of a published checkpoint are checked by content before it is adopted (LFS by the server's sha256); a

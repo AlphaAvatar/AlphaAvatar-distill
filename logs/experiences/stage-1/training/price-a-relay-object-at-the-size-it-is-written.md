@@ -58,3 +58,17 @@ its formula breaks it. Test with objects slightly above the price.
   the code reads.
 - The overhead is small (0.001 % of a save point), but a bound with zero slack breaks at any overhead. Whether a
   margin is big enough depends on the slack at the peak, not on the margin's size relative to the object.
+
+## Seen in the run (2026-12-16; recorded after the maintainer's review of 2026-12-17)
+
+In `v3_mse_fl_train_20261215_153450` the ledger admitted U-FL's step-3,312 save point, but HF refused the upload
+itself (403 "Private storage limit reached", no byte sent). This was 13 s after R-FL's step-2,208 save point had been
+removed and confirmed absent. The driver's retry 2 min later was accepted, and U-FL's previous save point stayed
+until the new one was handed off. Why HF refused is not measured: the likely reading is that its quota count lagged
+the deletion. No alert fired, because a refusal raises none and `RELAY_ROTATION_STALLED` needs two save points in a
+row not durable. The first closeout said "no relay alert" and nothing about the refusal.
+
+- The ledger's admission is not the provider's: the bytes on the relay and the provider's own count can disagree for
+  seconds after a deletion. A refused put is retried by the rotation, never treated as final.
+- A report reads refusals from each save point's `earlier_tries` (`savepoints.json`). "No relay alert" is written
+  beside them, never in place of them.

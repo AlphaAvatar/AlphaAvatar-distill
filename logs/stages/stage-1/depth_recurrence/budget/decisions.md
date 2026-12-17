@@ -772,14 +772,19 @@ New decision records of this owner are appended below.
 - Attempt `v3_mse_fl_train_20261215_153450` (issued at $71.96, session commit `5eb7d506`): 21 capacity refusals at $0,
   then US-MO-1, 2 x L40S, $2.18/h, 1,479.8 min, ALL_DONE. Both arms released together at 17:35:17Z; 9,701 steps each
   (22.6 h, 8.2 s/step, peak 40.79 / 43.4 GiB, no OOM, no non-finite refusal); eight save-point rotations each, all
-  verified and handed off before the previous one was removed, no relay alert; finals `30cf7115…` (R-FL) and
+  verified and handed off before the previous one was removed. One real HF quota refusal: U-FL's step-3,312 save
+  point (01:22:37Z, 403 "Private storage limit reached", no byte sent; 13 s after R-FL's step 2,208 was removed and
+  confirmed absent) was accepted on the driver's retry at 01:24:38Z and handed off at 01:27:46Z, U-FL's step 2,208
+  kept until then. No relay alert: the refusal raises none, and `RELAY_ROTATION_STALLED` needs two save points in a
+  row not durable (recorded in the save point's `earlier_tries`); finals `30cf7115…` (R-FL) and
   `ae09d277…` (U-FL) durable on the relay; eval-set-1 both modes complete and bound to them. Money: $53.7665 GPU +
   $1.0129 disk = $54.7794 (provider balance $76.1433 → $21.3585).
 - The runner's teardown gate held the pod: `products_secured` required `store/out/report.json`, which a pair session
   does not write (it writes `pair.json` and one `report.json` per arm). Every file was verified secured (273, each
   hash-equal to the pod's final listing); the check fixed (`reasoning_inheritance.launch.report_secured`, tested on
-  the runner's real gate harness), the pod released by hand with the provider's confirmation (18:01:45Z, about 3.6
-  min after the gate), the session record and the closeout re-derived (COMPLETE). The pair launch's own artifact
+  the runner's real gate harness), the pod released by hand with the provider's confirmation (18:01:45Z, about 2.6
+  min after the gate refused at 17:59:11Z; corrected 2026-12-17 from "3.6"), the session record and the closeout
+  re-derived (COMPLETE). The pair launch's own artifact
   check (`arm_binding_problems`) had also raised on a pair artifact before launch ($0; fixed `f9ca71f1`).
 - Result (`docs/stages/stage-1/depth_recurrence/V3_MSE_FL_RESULT.md`, `results/v3_mse_fl_result.json`), single seed,
   exploratory: the 570-item static fluid core, thinking R 120 / V3-MSE-R 143 / R-FL 144 / U-FL 146, non-thinking
@@ -787,6 +792,38 @@ New decision records of this owner are appended below.
   [−3.02, +4.06] / −0.88 [−4.37, +2.81]; both FL arms against R +4.2 to +8.4 pp, intervals above 0. No baseline
   change; R stays the Stage 1 depth initialization baseline.
 - Kind closed (`kinds.v3_mse_fl_train.closed`): spent $54.7794, the $17.1887 left and the $1.00 reserve void.
-- Kept: both finals (relay, finals records COMPLETE); every save point retired by the rotation; both FL inits kept
-  (relay) for a second seed the maintainer may grant (AGENTS 4.1); nothing else retired.
+- Kept: both finals (relay, finals records COMPLETE); the training save points deleted by the protocol's own
+  rotation (not a retirement under 2.5); both FL inits kept (relay); no protected model and nothing else retired.
 - Revisit when: the maintainer has reviewed the result (a second seed, or another direction).
+
+## 2026-12-17 (UTC) — FL Phase B reviewed: experiment, handoff and closeout accepted; no second seed for now
+
+- Context: the maintainer's review of FL Phase B (`v3_mse_fl_train_20261215_153450`, entry of 2026-12-16 above) and
+  of `V3_MSE_FL_RESULT.md`. The experiment, the model handoff and the resource closeout are accepted; the last two
+  recovery-path issues are closed; no retraining, re-evaluation, core suite or GPU canary is asked for.
+- Decision:
+  - No second seed for now. A research-priority decision: not a finding that the methods are equivalent, and not a
+    claim that a second seed could not change the conclusion.
+  - R stays the Stage 1 depth initialization baseline; Stage 1 stays OPEN.
+  - Both finals, both FL inits and the whole evidence kept for now; no storage bought, no budget raise, no next round
+    started automatically, no merge to main.
+  - A one-time $0 revision of the report from existing evidence, done the same day:
+    - the conclusions read as point estimates close to V3-MSE-R with no clear extra overall FL gain, equivalence not
+      established; the intervals are item-group bootstraps at fixed checkpoints with no training randomness, and
+      eval-set-1 is development-exposed;
+    - the gain over R is an observation about the combined recipe; recurrence, the hidden-state term, the extra
+      compute and layer selection are not separated, nor endpoint protection from re-selection;
+    - the thinking-mode generation trade-off is in the main conclusions (mean generated tokens +15.08% / +11.25%;
+      context-limit hits 6.67% -> 14.91% / 15.26%; degeneration stops 32.63% -> 29.12% / 26.14%); natural termination
+      is not read as usable rollout;
+    - the teacher-layer-6 anomaly is placed from the committed probe and monitor readings (0-based layers; R-FL equal to
+      V3-MSE-R on logical layers 0-6, diverging from layer 7; the auxiliary/base gradient ratio at steps 0 and 100);
+      its mechanism and long-term effect are not separated and no rule protecting teacher layer 6 or 7 follows;
+    - the closeout details above corrected (the step-3,312 quota refusal and its retry, the 2.6-minute teardown delay,
+      rotation deletion against retirement).
+- Alternatives considered: a second seed now (not chosen: research priority); retiring the FL inits (not chosen: kept
+  for now).
+- Expected upside: the record states what one seed at fixed checkpoints can and cannot say, before a next direction.
+- Risks: a real difference of a few points between the FL arms and V3-MSE-R stays undetected at one seed.
+- Revisit when: the maintainer chooses the next direction (including whether the teacher-layer-6 question, or a
+  second seed, is worth spending on).
