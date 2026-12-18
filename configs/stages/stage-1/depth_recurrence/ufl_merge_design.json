@@ -6,7 +6,7 @@
  "label": "V3-MSE-U-FL-Merge",
  "stage": 1,
  "training_execution_stage": "stage3_recovery",
- "status": "PREPARED 2026-12-17 (UTC) at $0 (maintainer brief 2026-12-17); revised 2026-12-18 at $0 (review of f9e0acff: the build's takeover, the dev-box archive plan): nothing granted, issued or run; the build session (kind ufl_merge_build) and the training session (kind ufl_merge_train) each await their own grant",
+ "status": "PREPARED 2026-12-17 (UTC) at $0 (maintainer brief 2026-12-17); revised 2026-12-18 at $0 (review of f9e0acff: the build's takeover, the dev-box archive plan; review of ae00119e: the final's relay copy waits for its evaluation): nothing granted, issued or run; the build session (kind ufl_merge_build) and the training session (kind ufl_merge_train) each await their own grant",
  "question": "With U-FL's fixed recurrent structure and V3-MSE-R's recovery recipe held fixed, does initializing each shared block from the aligned equal-weight merge of its whole teacher span, instead of a copy of the span's first teacher layer (U-FL), give better reasoning or generation behaviour under the same recovery budget?",
  "position": {
   "basis": "the three recurrent models (V3-MSE-R, V3-MSE-R-FL, V3-MSE-U-FL) have close overall point estimates on this seed; that supports a change of research priority, it does not show that the layer choices are equivalent or that reasoning is independent of which layers are kept",
@@ -557,14 +557,14 @@
       "dtype": "F32",
       "num_hidden_layers": 36
      },
-     "fetch": "at the training session's closeout (the evaluation ran on the pod; nothing reads the final from the relay after it)",
-     "relay_copy_removed": "right after its dev-box copy verifies, no pod on the account"
+     "fetch": "any time after the final's sealed record (runs/<run_id>/evidence/<unit>/final.json) is secured, before or after its evaluation: the local copy is a backup until the relay copy may go, and a later closeout's retention check (single_operator_budget.launch.retain) re-hashes it where it is",
+     "relay_copy_removed": "only after a closed-out training session shows THIS final evaluated (ufl_merge.retire_problems -> final_evaluated): its closeout record (runs/<run>/closeout/session_completion.json) COMPLETE with nothing unfinished, its completion check finding the unit's final to be this model.safetensors sha256 and both modes' evaluation sets complete and bound to this unit, mode and sha256, and its grant (governance/authorization.json :: stage_conditions) the same training plan, path and sha256, as the session that trained the final. That session may be the producing attempt or a later legal attempt that took the same final over (a resume): a COMPLETE record of another final, unit, arm or plan licenses nothing. Until then a resume attempt reads the final from the relay (teacher_parent_initialization.train_driver.final_record / restore_final), whatever the dev box holds. Then the tool's own checks: verified on the dev box, re-hashed, no pod on the account, tombstone first"
     }
    },
    "relay_holds": {
     "build": "the init's two files from their upload until the takeover can no longer need them (BUILT -> ON_RELAY -> COMPLETE: a lost attempt's upload is found by prefix and content hash) and the statistics file (an attempt's takeover restores it)",
     "training": "the init (the session's input and any retry's), the save-point rotation (one verified save point always; two while the next is put and handed off: the existing rotation, unchanged) and the final once written",
-    "closeout": "the final until its dev-box copy verifies; the init until the training unit is COMPLETE"
+    "closeout": "the final until its dev-box copy verifies AND a closed-out session shows it evaluated in both modes (an interrupted evaluation keeps it: a resume attempt's input); the init until the training unit is COMPLETE"
    },
    "stays_on_relay": "the statistics file (<= 64 MiB; the build's evidence brings the same bytes to the dev box), the closeout archive and the sessions' small records and pointers",
    "consumers": "a reader on the dev box resolves the local copy through the retention record (scripts/shared/artifact_location.py follows only recorded, verified relocation steps); a pod never reads the dev box (its uplink carries no checkpoint): a later session that needs a relocated model has it re-uploaded to a relay prefix and verified first, as for the 2026-12-14 relocations"

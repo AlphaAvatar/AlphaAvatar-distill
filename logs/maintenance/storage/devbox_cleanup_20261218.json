@@ -30,6 +30,7 @@
    "apparent_bytes": 268290614
   }
  },
+ "groups_note": "each group's allocated_bytes counts the allocated blocks of every path the group removed, path by path; an inode that still had another link (kept elsewhere, or removed under another group) is counted there although removing that path freed nothing, so the groups do not add up to the release: their sum is 3249074176 B, the release (released_bytes, by inode whose last link was removed) 3222810624 B, 26263552 B less (clarified 2026-12-18, the maintainer's review of ae00119e; no cleanup redone)",
  "released_bytes": 3222810624,
  "apparent_note": "apparent bytes include the FL relay rehearsal's sparse stand-in finals (8,015,427,400 B each, 0 blocks); the allocated bytes are what the disk held",
  "released_rule": "allocated blocks of every inode whose last link was removed (a hard link to a file that stays frees nothing)",

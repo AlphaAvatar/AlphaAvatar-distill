@@ -1,8 +1,8 @@
 {
  "schema": "aadistill.stage1.depth_recurrence.ufl_merge_quote/v1",
- "recorded_utc": "2026-12-18T05:56:38Z",
+ "recorded_utc": "2026-12-18T09:12:34Z",
  "position": {
-  "fetched_utc": "2026-12-18T05:55:57+00:00",
+  "fetched_utc": "2026-12-18T09:11:51+00:00",
   "provider_billed_usd": 1393.641,
   "committed_usd": 1393.641,
   "project_cap_usd": 1415.0,
@@ -13,16 +13,12 @@
   "spend_per_hour": 0.0
  },
  "l40s_live": {
-  "read_utc": "2026-12-18T05:56:36Z",
+  "read_utc": "2026-12-18T09:12:32Z",
   "secure_price_per_hour": 1.09,
   "stock": "Low",
   "datacenters": [
    {
-    "dataCenterId": "US-MO-1",
-    "stockStatus": "Low"
-   },
-   {
-    "dataCenterId": "US-NC-1",
+    "dataCenterId": "OC-AU-1",
     "stockStatus": "Low"
    }
   ],
@@ -287,7 +283,7 @@
     "refused_at_gib": 47.312,
     "used_bytes": 43184645589,
     "used_gib": 40.219,
-    "utc": "2026-12-18T05:56:34Z",
+    "utc": "2026-12-18T09:12:31Z",
     "rule": "LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)"
    },
    "build_adds_bytes": 4074832940,
@@ -417,7 +413,7 @@
    "holds": {
     "build": "the init's two files from their upload until the takeover can no longer need them (BUILT -> ON_RELAY -> COMPLETE: a lost attempt's upload is found by prefix and content hash) and the statistics file (an attempt's takeover restores it)",
     "training": "the init (the session's input and any retry's), the save-point rotation (one verified save point always; two while the next is put and handed off: the existing rotation, unchanged) and the final once written",
-    "closeout": "the final until its dev-box copy verifies; the init until the training unit is COMPLETE"
+    "closeout": "the final until its dev-box copy verifies AND a closed-out session shows it evaluated in both modes (an interrupted evaluation keeps it: a resume attempt's input); the init until the training unit is COMPLETE"
    },
    "stays": "the statistics file (<= 64 MiB; the build's evidence brings the same bytes to the dev box), the closeout archive and the sessions' small records and pointers",
    "rule": "the build adds the merged init (U-FL's init size: the same tensors, dtype and config) and its statistics file (bound); the training session's need is the launch gate's own (rotation peak, final beside one save point, the closeout archive, the margin, each object at formula + allowance); every launch re-asks the live headroom"
@@ -425,11 +421,11 @@
   "dev_box": {
    "live": {
     "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
-    "free_bytes": 35966660608,
-    "free_gib": 33.5,
+    "free_bytes": 35306778624,
+    "free_gib": 32.88,
     "peak_evidence_gib": 1.5,
-    "margin_after_peak_gib": 32.0,
-    "utc": "2026-12-18T05:56:34Z",
+    "margin_after_peak_gib": 31.38,
+    "utc": "2026-12-18T09:12:31Z",
     "note": "the filesystem is shared with another project; its use moves without this project"
    },
    "store": "~/aad-artifacts/stage1_depth_recurrence",
@@ -464,13 +460,13 @@
      "adds_bytes": 8016455680,
      "cumulative_bytes": 14171663404,
      "cumulative_gib": 13.198,
-     "what": "the final fetched, then its relay copy and the init's removed"
+     "what": "the final fetched (a backup may come earlier, once its sealed record is secured); its relay copy removed once a closed-out session shows it evaluated in both modes, the init's once the unit is COMPLETE"
     }
    ],
    "peak_bytes": 14171663404,
    "peak_gib": 13.198,
    "reserve_bytes": 2147483648,
-   "free_after_peak_gib": 20.298,
+   "free_after_peak_gib": 19.684,
    "fits": true,
    "archive": {
     "init": {
@@ -492,8 +488,8 @@
       "dtype": "F32",
       "num_hidden_layers": 36
      },
-     "fetch": "at the training session's closeout (the evaluation ran on the pod; nothing reads the final from the relay after it)",
-     "relay_copy_removed": "right after its dev-box copy verifies, no pod on the account"
+     "fetch": "any time after the final's sealed record (runs/<run_id>/evidence/<unit>/final.json) is secured, before or after its evaluation: the local copy is a backup until the relay copy may go, and a later closeout's retention check (single_operator_budget.launch.retain) re-hashes it where it is",
+     "relay_copy_removed": "only after a closed-out training session shows THIS final evaluated (ufl_merge.retire_problems -> final_evaluated): its closeout record (runs/<run>/closeout/session_completion.json) COMPLETE with nothing unfinished, its completion check finding the unit's final to be this model.safetensors sha256 and both modes' evaluation sets complete and bound to this unit, mode and sha256, and its grant (governance/authorization.json :: stage_conditions) the same training plan, path and sha256, as the session that trained the final. That session may be the producing attempt or a later legal attempt that took the same final over (a resume): a COMPLETE record of another final, unit, arm or plan licenses nothing. Until then a resume attempt reads the final from the relay (teacher_parent_initialization.train_driver.final_record / restore_final), whatever the dev box holds. Then the tool's own checks: verified on the dev box, re-hashed, no pod on the account, tombstone first"
     }
    },
    "tool": "scripts/maintenance/consolidation/relocate_dms_option_a.py --ufl-merge {init | final RUN_ID} [--fetch | --retire]",

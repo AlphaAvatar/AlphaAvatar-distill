@@ -51,6 +51,9 @@ TRAIN_KIND = "ufl_merge_train"
 SEED = 20260726
 UFL_ARM = "depth_loop_ufl_mse"
 UFL_UNIT = f"{UFL_ARM}-s{SEED}"
+#: this arm's training unit (`completion.unit_name`) and its evaluation sets' target (`completion.train_target`)
+UNIT = f"{ARM}-s{SEED}"
+TARGET = f"{ARM}_s{SEED}"
 LOGS = REPO / "logs/stages/stage-1/depth_recurrence"
 MERGE_DESIGN = REPO / "configs/stages/stage-1/depth_recurrence/ufl_merge_design.json"
 DESIGN = REPO / "configs/stages/stage-1/depth_recurrence/ufl_merge_training_design.json"
@@ -995,19 +998,96 @@ def archive_object(which: str, run_id: str | None = None, root: Path = REPO) -> 
              results=o["sealed"], record=rel(LOGS / "storage" / "relocation_ufl_merge.json"),
              tombstone_prefix=f"relay_ufl_merge_{which}", decision=ar["decision"],
              reason=f"relocation to the dev box ({ROUND}'s archive plan): {ar['rule']}")
-    if which == "init":
-        o["retire_gate"] = "the training unit COMPLETE and closed out (training_closed_out)"
+    o["retire_gate"] = o["relay_copy_removed"]
+    if which == "final":
+        o["final_sha256"] = x["files_sha256"][o["weights"]]
     return o
+
+
+def retire_problems(which: str, run_id: str | None = None, root: Path = REPO) -> list[str]:
+    """Why the relay copy of ``which`` must stay (empty: it may go, the relocation tool's own checks still to pass):
+    the init's until a training session closed the unit out (`training_closed_out`); the final's until a session
+    closed out THIS final evaluated in both modes under its training plan (`final_evaluated`): until then a resume
+    attempt reads the final from the relay (`train_driver.final_record` / `restore_final`)."""
+    if which == "init":
+        return [] if training_closed_out(root) else [
+            f"no {TRAIN_KIND} session closed out with {ARM}'s unit COMPLETE: the init's relay copy is the training's "
+            "input until then"]
+    o = archive_object(which, run_id, root)
+    done, why = final_evaluated(run_id, o["final_sha256"], root)
+    return [] if done else [f"no {TRAIN_KIND} session closed out {UNIT}'s final {o['final_sha256'][:16]} evaluated in "
+                            f"both modes under its training plan: a resume attempt reads it from the relay until then",
+                            *(f"{r}: {'; '.join(b)}" for r, b in sorted(why.items()))]
+
+
+def _closeouts(root: Path) -> list[tuple[str, dict]]:
+    """Every closeout record of this round's training kind: (the run id its directory names, the record)."""
+    return [(p.parent.parent.name, read_json(p)) for p in
+            sorted((Path(root) / rel(LOGS) / "runs").glob(f"{TRAIN_KIND}_*/closeout/session_completion.json"))]
 
 
 def training_closed_out(root: Path = REPO) -> str | None:
     """The run id of the training session whose closeout found this arm's unit complete, or None: the init's relay
     copy is the input of a fresh attempt and of any retry until then."""
-    for p in sorted((Path(root) / rel(LOGS) / "runs").glob(f"{TRAIN_KIND}_*/closeout/session_completion.json")):
-        doc = read_json(p)
+    for _, doc in _closeouts(root):
         if (doc.get("kind"), doc.get("arm"), doc.get("status"), doc.get("unfinished")) == (TRAIN_KIND, ARM, "COMPLETE", {}):
             return doc.get("run_id")
     return None
+
+
+def granted_plan(run_id: str, root: Path = REPO) -> dict | None:
+    """The training plan a session of this round ran: its grant's (``governance/authorization.json ::
+    stage_conditions``, path and sha256: what the issuer bound and a resume's manifest checks), or None."""
+    p = Path(root) / rel(LOGS) / "runs" / run_id / "governance" / "authorization.json"
+    c = (read_json(p).get("stage_conditions") or {}) if p.is_file() else {}
+    return {"plan": c["plan"], "plan_sha256": c["plan_sha256"]} if c.get("plan") and c.get("plan_sha256") else None
+
+
+def evaluated_problems(doc: dict, run_id: str, final_sha256: str, plan: dict, root: Path = REPO) -> list[str]:
+    """Why one closeout record (``runs/<run_id>/closeout/session_completion.json``, `depth_merge.session.completion`)
+    does not show THIS final evaluated: the session COMPLETE with nothing unfinished; its completion check
+    (`completion.session`) finding ``UNIT``'s final to be this sha256 without problems and each mode's set complete
+    and bound to this unit, this mode and these weights; and its grant the same training plan (path and sha256)."""
+    bad = []
+    if (doc.get("run_id"), doc.get("kind"), doc.get("arm")) != (run_id, TRAIN_KIND, ARM):
+        bad.append(f"the record is {doc.get('run_id')} / {doc.get('kind')} / {doc.get('arm')}, not {run_id}'s "
+                   f"{TRAIN_KIND} / {ARM}")
+    if doc.get("status") != "COMPLETE" or doc.get("unfinished"):
+        bad.append(f"status {doc.get('status')}, unfinished {sorted(doc.get('unfinished') or {})}")
+    ses = doc.get("session") or {}
+    if ses.get("arm") != ARM or ses.get("complete") is not True:
+        bad.append("its completion check is not this arm's, complete")
+    fin = (ses.get("finals") or {}).get(UNIT) or {}
+    if fin.get("problems") or fin.get("model_safetensors_sha256") != final_sha256:
+        bad.append(f"its {UNIT} final is {str(fin.get('model_safetensors_sha256'))[:16]} "
+                   f"(problems {fin.get('problems')}), not {final_sha256[:16]}")
+    for m in read_json(Path(root) / rel(DESIGN))["evaluation"]["protocol"]["modes"]:
+        st = (ses.get("sets") or {}).get(f"{TARGET}/{m}") or {}
+        b = st.get("binding") or {}
+        got = (b.get("unit"), b.get("mode"), (b.get("weights_sha256") or {}).get("model.safetensors"))
+        if st.get("complete") is not True or got != (UNIT, m, final_sha256):
+            bad.append(f"{m}: complete={st.get('complete')}, bound to {got[0]} / {got[1]} / {str(got[2])[:16]}")
+    if granted_plan(run_id, root) != plan:
+        bad.append(f"its grant's training plan {granted_plan(run_id, root)} is not the final's {plan}")
+    return bad
+
+
+def final_evaluated(producer_run: str, final_sha256: str, root: Path = REPO) -> tuple[str | None, dict[str, list[str]]]:
+    """(the run id of a training session whose closeout shows THIS final -- ``model.safetensors`` sha256
+    ``final_sha256``, which ``producer_run`` trained -- evaluated in both modes under ``producer_run``'s training plan,
+    or None; why each other closeout does not). The session may be the producing attempt or a later legal attempt that
+    took the same final over (a resume): only the final, the unit and the plan bind, never a run id."""
+    plan = granted_plan(producer_run, root)
+    if plan is None:
+        return None, {producer_run: ["no grant record with its training plan (governance/authorization.json :: "
+                                     "stage_conditions.plan, plan_sha256): the final's plan is unknown"]}
+    why = {}
+    for rid, doc in _closeouts(root):
+        bad = evaluated_problems(doc, rid, final_sha256, plan, root)
+        if not bad:
+            return rid, {}
+        why[rid] = bad
+    return None, why
 
 
 def storage_terms(plan_doc: dict, relay_live: dict | None, dev_box: dict | None, root: Path = REPO) -> dict:
@@ -1065,8 +1145,9 @@ def storage_terms(plan_doc: dict, relay_live: dict | None, dev_box: dict | None,
                             "cache blob: one copy on the disk at a time); its relay copy stays"),
                            ("training rotation", "training_evidence", "the training's evidence (generations, records); "
                             "the save points never leave the relay"),
-                           ("training closeout", "final_archive", "the final fetched, then its relay copy and the "
-                            "init's removed")):
+                           ("training closeout", "final_archive", "the final fetched (a backup may come earlier, "
+                            "once its sealed record is secured); its relay copy removed once a closed-out session "
+                            "shows it evaluated in both modes, the init's once the unit is COMPLETE")):
         run += adds[k]
         steps.append({"stage": stage, "adds_bytes": adds[k], "cumulative_bytes": run, "cumulative_gib": g(run), "what": what})
     free = (dev_box or {}).get("free_bytes")

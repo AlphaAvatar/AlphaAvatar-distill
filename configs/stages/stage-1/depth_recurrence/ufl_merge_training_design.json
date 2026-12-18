@@ -243,7 +243,7 @@
     "merge_record": "logs/stages/stage-1/depth_recurrence/inits/UFLM/merge_record.json",
     "merge_design": {
      "path": "configs/stages/stage-1/depth_recurrence/ufl_merge_design.json",
-     "sha256": "ec58e63b5016142127ee686a7436b7e5058b2b6093098882242d879c9cfd7a66"
+     "sha256": "31b32cbcdff60efc5a84a9a8d0bfff3fc29dc32a2b4badd26372229f08c64780"
     },
     "method": "M-align-eq",
     "build_kind": "ufl_merge_build",
@@ -1179,7 +1179,7 @@
  "merge": {
   "design": {
    "path": "configs/stages/stage-1/depth_recurrence/ufl_merge_design.json",
-   "sha256": "ec58e63b5016142127ee686a7436b7e5058b2b6093098882242d879c9cfd7a66"
+   "sha256": "31b32cbcdff60efc5a84a9a8d0bfff3fc29dc32a2b4badd26372229f08c64780"
   },
   "method": "M-align-eq",
   "build_kind": "ufl_merge_build"

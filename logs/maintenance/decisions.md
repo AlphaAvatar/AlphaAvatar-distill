@@ -1196,6 +1196,11 @@ these. `$0`, no pod, no GPU.
 - Released 3,222,810,624 B (allocated blocks of inodes whose last link went); the shared filesystem's free space rose
   3,272,794,112 B; free after: 35,966,185,472 B (33.50 GiB). Readings before and after in
   `logs/maintenance/storage/storage_measurements.json`.
+- Clarified 2026-12-18 (the maintainer's review of `ae00119e`; no cleanup redone): the four group figures above count
+  each removed path's allocated blocks and are not additive. Their sum, 3,249,074,176 B, exceeds the release by
+  26,263,552 B: an inode that still had another link, kept or removed under another group, is counted in its group
+  although removing that path freed nothing. Only the release counts what the disk got back (the record's
+  `groups_note`).
 - Kept without a ground to remove: `aad-scratch`'s unique raw generation streams and calibration records (~0.9 GiB, no
   copy elsewhere), Research A's evidence package, TPI1's init and statistics (the 2026-12-06 keep list), the HF cache
   (offline readers; 0.84 GiB of it is corpus_v2's inode). The other project's directories on the shared disk were not

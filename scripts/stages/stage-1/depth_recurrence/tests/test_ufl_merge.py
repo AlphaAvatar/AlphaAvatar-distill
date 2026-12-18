@@ -5,8 +5,11 @@ folded, aligned members, the singletons and every other tensor U-FL's bit for bi
 executed by the recurrent family on its schedule. Nothing here writes a record of the repository."""
 from __future__ import annotations
 
+import hashlib
+import importlib
 import json
 import shutil
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -565,7 +568,6 @@ def test_the_archive_objects_come_from_the_sealed_records_and_the_init_s_relay_c
                                                                                 "relay.init", "init/model.safetensors")
     assert o["expected"] == {"n_parameters": 2003851776, "dtype": "BF16", "num_hidden_layers": 16} and o["retire_gate"]
     #: the relocation tool refuses the init's relay copy until a training session closed the unit out
-    import importlib
     monkeypatch.syspath_prepend(str(UM.REPO / "scripts/maintenance/consolidation"))
     RL = importlib.import_module("relocate_dms_option_a")
     monkeypatch.setattr(UM, "archive_object", lambda which, run_id=None, root=UM.REPO: dict(o))
@@ -599,3 +601,156 @@ def test_the_storage_terms_place_every_byte_stage_by_stage():
     assert d["peak_bytes"] == init + final + int(0.5 * gib) + int(1.5 * gib)
     assert d["fits"] is (30 * gib - d["peak_bytes"] >= d["reserve_bytes"])
     assert t["protected"].startswith("U-FL's init and final")
+
+
+# ---- the final's relay copy: removed only after a closed-out session evaluated THAT final (`ufl_merge.retire_problems`,
+# `relocate_dms_option_a.py --ufl-merge final RUN --retire`, its real fetch and retire with the relay stood in) --------
+
+PRODUCER = "ufl_merge_train_20270101_000000"
+LATER = "ufl_merge_train_20270102_000000"
+PLAN = {"plan": f"{UM.rel(UM.LOGS)}/plans/training_plan_{UM.ARM}.json", "plan_sha256": "cd" * 32}
+#: a closeout record the real writer (`depth_merge.session.completion`, a single-arm training kind) produced
+WRITTEN = UM.LOGS / "runs/v3_mse_train_20261212_122313/closeout/session_completion.json"
+WRITTEN_ARM, WRITTEN_SHA = "depth_loop_real_mse", "8eef0301ee26eac81906cfce6d8e3416038ee20cc61edd131f02a55730de6911"
+
+
+def _closeout(root, run_id, sha, *, unfinished_modes=(), unit_arm=UM.ARM, plan=PLAN):
+    """``run_id``'s closeout record: the real writer's record re-keyed to this arm (or ``unit_arm``'s unit), its final
+    ``sha``, the modes in ``unfinished_modes`` interrupted (their sets incomplete, the session INCOMPLETE); its grant
+    ``plan``."""
+    text = WRITTEN.read_text().replace(WRITTEN_SHA, sha).replace("v3_mse_train_20261212_122313", run_id)
+    doc = json.loads(text.replace(f'"{WRITTEN_ARM}', f'"{unit_arm}').replace('"kind": "v3_mse_train"',
+                                                                                f'"kind": "{UM.TRAIN_KIND}"'))
+    doc["arm"] = doc["session"]["arm"] = UM.ARM
+    for m in unfinished_modes:
+        st = doc["session"]["sets"][f"{unit_arm}_s{UM.SEED}/{m}"]
+        st.update(complete=False, problems={"generations": "the evaluation was interrupted"})
+    if unfinished_modes:
+        doc["session"]["complete"] = False
+        doc.update(status="INCOMPLETE", unfinished={"sets": {f"{unit_arm}_s{UM.SEED}/{m}": {} for m in unfinished_modes}})
+    d = root / UM.rel(UM.LOGS) / "runs" / run_id
+    (d / "closeout").mkdir(parents=True, exist_ok=True)
+    (d / "closeout" / "session_completion.json").write_text(json.dumps(doc))
+    _grant(root, run_id, plan)
+    return doc
+
+
+def _grant(root, run_id, plan):
+    g = root / UM.rel(UM.LOGS) / "runs" / run_id / "governance" / "authorization.json"
+    g.parent.mkdir(parents=True, exist_ok=True)
+    g.write_text(json.dumps({"stage_conditions": {"arm": UM.ARM, **plan}}))
+
+
+@pytest.fixture
+def final_world(tmp_path, monkeypatch):
+    """The producer's sealed final and grant in a repository root, the relocation tool bound to it (its records, the
+    tombstones, the store all under ``tmp_path``), the relay and the provider stood in; the final already backed up
+    on the dev box by the tool's real ``--fetch`` (before any evaluation finished)."""
+    root = tmp_path / "repo"
+    md = json.loads(UM.MERGE_DESIGN.read_text())
+    md["storage"]["archive"]["store"] = str(tmp_path / "store")
+    (root / UM.rel(UM.MERGE_DESIGN)).parent.mkdir(parents=True)
+    (root / UM.rel(UM.MERGE_DESIGN)).write_text(json.dumps(md))
+    shutil.copyfile(UM.DESIGN, root / UM.rel(UM.DESIGN))
+    blobs = {"model.safetensors": b"the fp32 final", "config.json": b"{}", "generation_config.json": b"{}"}
+    files = {k: hashlib.sha256(v).hexdigest() for k, v in blobs.items()}
+    sha = files["model.safetensors"]
+    prefix = f"durable/stage1_depth_recurrence/{UM.ARM}/{UM.UNIT}/final/{sha[:16]}"
+    sealed = root / UM.rel(UM.LOGS) / "runs" / PRODUCER / "evidence" / UM.UNIT / "final.json"
+    sealed.parent.mkdir(parents=True)
+    sealed.write_text(json.dumps({"relay": "relay/repo", "prefix": prefix, "files_sha256": files, "verified": True,
+                                  "bytes": {k: len(v) for k, v in blobs.items()}}))
+    _grant(root, PRODUCER, PLAN)
+    (root / UM.rel(UM.LOGS) / "storage").mkdir()                          #: the experiment's (it exists in the tree)
+    tombs = tmp_path / "tombstones.json"
+    tombs.write_text(json.dumps({"fields": [], "tombstones": []}))
+    monkeypatch.syspath_prepend(str(UM.REPO / "scripts/maintenance/consolidation"))
+    RL = importlib.import_module("relocate_dms_option_a")
+    from shared import study_engineering as SE
+    from stages.teacher_parent_initialization import relay as R
+    monkeypatch.setattr(RL, "REPO", root)
+    monkeypatch.setattr(RL, "TOMBSTONES", tombs)
+    ao, rp = UM.archive_object, UM.retire_problems
+    monkeypatch.setattr(UM, "archive_object", lambda which, run_id=None, root=root: ao(which, run_id, root))
+    monkeypatch.setattr(UM, "retire_problems", lambda which, run_id=None, root=root: rp(which, run_id, root))
+    removes = []
+
+    def relay_check(rec, fs):
+        n = 0 if removes else len(fs)
+        return {"paths": len(fs), "present": n, "weights_lfs_sha256_match": bool(n), "problems": [], "utc": "t"}
+
+    def get(rec, dest):
+        for k in rec["files_sha256"]:
+            (Path(dest) / k).write_bytes(blobs[k])
+        return {"files": sorted(rec["files_sha256"])}
+
+    def readable(dest, fs, o):
+        here = {k: hashlib.sha256((dest / k).read_bytes()).hexdigest() for k in fs}
+        return {"files_on_disk_sha256": here, "sha256_match": here == fs, "ok": here == fs}
+
+    def run_online(op, payload, timeout_s=None):
+        assert op == "remove"
+        assert json.loads(tombs.read_text())["tombstones"], "the tombstone is written before any relay removal"
+        removes.append(payload)
+        return {"verified_absent": True, "removed_paths": sorted(payload["record"]["files_sha256"]), "freed_bytes": 1}
+
+    monkeypatch.setattr(RL, "relay_check", relay_check)
+    monkeypatch.setattr(RL, "readable", readable)
+    monkeypatch.setattr(RL, "reserve_bytes", lambda: 0)
+    monkeypatch.setattr(R, "get", get)
+    monkeypatch.setattr(R, "run_online", run_online)
+    monkeypatch.setattr(SE, "live_position", lambda repo: {"account_pods": []})
+    objects = {"ufl_merge_final": RL.ufl_merge("final", PRODUCER)}
+    assert set(RL.fetch(objects)) == {"ufl_merge_final"}                  #: the backup needs no evaluation
+    ret = json.loads((root / objects["ufl_merge_final"]["retention"]).read_text())
+    entry = ret["products"][f"{UM.UNIT}/final"]
+    assert entry["kept_on"] == "dev_box" and entry["readable"]["ok"] and entry["relocated"]["relay_copy"] == "kept until --retire"
+    return SimpleNamespace(root=root, RL=RL, objects=objects, sha=sha, removes=removes, tombs=tombs,
+                           retention=root / objects["ufl_merge_final"]["retention"])
+
+
+def _refused(w):
+    with pytest.raises(SystemExit, match="its relay copy stays"):
+        w.RL.retire({k: dict(v) for k, v in w.objects.items()})
+    assert w.removes == [] and json.loads(w.tombs.read_text())["tombstones"] == []
+    entry = json.loads(w.retention.read_text())["products"][f"{UM.UNIT}/final"]
+    assert entry["kept_on"] == "dev_box" and entry["relocated"]["relay_copy"] == "kept until --retire"
+
+
+@pytest.mark.parametrize("interrupted", [None, ("H-N",), ("H-T",), ("H-T", "H-N")])
+def test_a_verified_local_final_keeps_its_relay_copy_while_its_evaluation_is_unfinished(final_world, interrupted):
+    w = final_world
+    if interrupted is not None:                       #: trained and persisted, the evaluation interrupted, pod gone
+        _closeout(w.root, PRODUCER, w.sha, unfinished_modes=interrupted)
+    assert UM.final_evaluated(PRODUCER, w.sha, w.root)[0] is None
+    _refused(w)
+
+
+@pytest.mark.parametrize("other", ["final", "unit", "plan", "arm"])
+def test_a_complete_closeout_of_another_final_unit_or_plan_never_licenses_the_removal(final_world, other):
+    w = final_world
+    _closeout(w.root, PRODUCER, w.sha, unfinished_modes=("H-N",))
+    doc = _closeout(w.root, LATER, "ef" * 32 if other == "final" else w.sha,
+                    unit_arm=f"{UM.ARM}_other" if other == "unit" else UM.ARM,
+                    plan={**PLAN, "plan_sha256": "ab" * 32} if other == "plan" else PLAN)
+    assert doc["status"] == "COMPLETE" and doc["unfinished"] == {}
+    if other == "arm":
+        doc["arm"] = UM.UFL_ARM
+        (w.root / UM.rel(UM.LOGS) / "runs" / LATER / "closeout/session_completion.json").write_text(json.dumps(doc))
+    done, why = UM.final_evaluated(PRODUCER, w.sha, w.root)
+    assert done is None and why[LATER]
+    _refused(w)
+
+
+def test_a_later_attempt_that_evaluated_the_same_final_licenses_the_removal_after_the_tool_s_own_checks(final_world):
+    w = final_world
+    _closeout(w.root, PRODUCER, w.sha, unfinished_modes=("H-T", "H-N"))   #: the producing attempt never finished
+    _closeout(w.root, LATER, w.sha)                                         #: a resume took the final over, evaluated
+    assert UM.final_evaluated(PRODUCER, w.sha, w.root) == (LATER, {})
+    out = w.RL.retire({k: dict(v) for k, v in w.objects.items()})
+    assert out["ufl_merge_final"]["local_sha256_match"] is True
+    assert len(w.removes) == 1 and w.removes[0]["record"]["prefix"].endswith(w.sha[:16])
+    t = json.loads(w.tombs.read_text())["tombstones"]
+    assert len(t) == 1 and t[0]["weights_sha256"] == w.sha and t[0]["deletion"]["status"] == "DELETED"
+    entry = json.loads(w.retention.read_text())["products"][f"{UM.UNIT}/final"]
+    assert entry["kept_on"] == "dev_box" and entry["relocated"]["relay_copy"]["retired"] is True

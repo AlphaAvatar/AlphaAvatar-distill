@@ -251,7 +251,7 @@
   {
    "leaf": "design_sha256",
    "u_fl": "cd823c49c158aa55e01577794048b42096fdb61cf7fd6e34ec07a2ea55a94767",
-   "this_arm": "04e0e962388de4dc4ac1153f10d4a9851df3e99a7a521183601a053ebd45927b",
+   "this_arm": "b97e7fecf0b4fe0c89fdf0547580cf812366509c7e6799fb5dc50eb9dba236d9",
    "allowed_by": "design_sha256",
    "reason": "this round's training design (the FL design with the arm and its init replaced)"
   },

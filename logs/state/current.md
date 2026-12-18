@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-18 (UTC). U-FL-Merge revised at $0 after the review of `f9e0acff` (candidate and U-FL comparison accepted; the build's `--resume` repaired; the dev box cleaned, 3.00 GiB released, and the round's init and final archived there by plan), READY_FOR_REVIEW again (`docs/stages/stage-1/depth_recurrence/UFL_MERGE.md`): U-FL's recurrent structure and V3-MSE-R's recovery with each shared block initialized by the aligned equal-weight merge of its teacher span (`M-align-eq`); layer selection paused. Implemented and checked at $0; the real init is NOT built (a paid L40S build, its own grant); training does not fit what is left under the $1,415 cap ($22.641 short with the build). FL Phase B COMPLETE and reviewed (single seed, exploratory; FL close to V3-MSE-R, equivalence not established; no second seed for now). R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
+**Updated:** 2026-12-18 (UTC). U-FL-Merge revised twice at $0: after the review of `f9e0acff` (candidate and U-FL comparison accepted; the build's `--resume` repaired; the dev box cleaned, 3.00 GiB released, and the round's init and final archived there by plan) and after the review of `ae00119e` (those accepted; the final's relay copy now waits for a closeout showing THAT final evaluated in both modes), READY_FOR_REVIEW again (`docs/stages/stage-1/depth_recurrence/UFL_MERGE.md`): U-FL's recurrent structure and V3-MSE-R's recovery with each shared block initialized by the aligned equal-weight merge of its teacher span (`M-align-eq`); layer selection paused. Implemented and checked at $0; the real init is NOT built (a paid L40S build, its own grant); training does not fit what is left under the $1,415 cap ($22.641 short with the build). FL Phase B COMPLETE and reviewed (single seed, exploratory; FL close to V3-MSE-R, equivalence not established; no second seed for now). R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,14 +9,23 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. U-FL-MERGE REVISED AT $0 (2026-12-18), READY_FOR_REVIEW; NOTHING GRANTED. FL ROUND COMPLETE AND REVIEWED (2026-12-17); NO SECOND SEED FOR NOW. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME (as read live 2026-12-18T05:55Z; a session reads the provider live before acting).**
+**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. U-FL-MERGE REVISED AT $0 (2026-12-18, TWICE), READY_FOR_REVIEW; NOTHING GRANTED. FL ROUND COMPLETE AND REVIEWED (2026-12-17); NO SECOND SEED FOR NOW. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME (as read live 2026-12-18T09:11Z; a session reads the provider live before acting).**
+- **U-FL-Merge second revision (maintainer review of `ae00119e`, 2026-12-18; $0).** The takeover repair, the cleanup
+  grounds, the local-first archive and the arithmetic accepted. The final's relay copy is removed only after a
+  `ufl_merge_train` closeout record shows THIS final (by sha256), this unit and both modes' evaluation complete under
+  the producing session's training plan, from the producing attempt or a later resume
+  (`ufl_merge.final_evaluated`, checked by `relocate_dms_option_a.py --retire` before any tombstone or relay call);
+  its `--fetch` may come before the evaluation. Merge design `31b32cbc…`, training design `b97e7fec…`; diffs,
+  identities and requests unchanged; quote and proposals regenerated live (09:11Z). Cleanup groups marked
+  non-additive (3,222,810,624 B net). Still owed: the maintainer's review of this gate, the build grant, then the
+  training grant and the cap.
 - **U-FL-Merge revision (maintainer review of `f9e0acff`, 2026-12-18; $0).** `M-align-eq` and the U-FL comparison
   accepted. The build's `--resume` called a restore that recovered 0 files of this build's evidence; it now takes
   over the launcher's archive at the same relative paths (`ufl_merge_build.take_over`, manifest checked, the earlier
   report left behind, a FAILED report on failure). Dev box cleaned under existing rules: 3,222,810,624 B released,
   33.50 GiB free (`logs/maintenance/storage/devbox_cleanup_20261218.json`). Archive plan
   (`ufl_merge_design.json :: storage.archive`): init and final kept on the dev box, relay copies removed after
-  verification (the init's after the training closes out). Relay slack 3.506 GiB at the rotation peak, ~0.188 GiB
+  verification (the init's after the training closes out; the final's after its evaluation, see above). Relay slack 3.506 GiB at the rotation peak, ~0.188 GiB
   kept after closeout; dev box peak 13.198 GiB. Identities unchanged; quote and proposals regenerated live; requests
   unchanged. A $50 top-up is planned, not received; it would not raise the $1,415 cap.
 - **U-FL-Merge (maintainer brief 2026-12-17; $0; `docs/stages/stage-1/depth_recurrence/UFL_MERGE.md`).** Arm

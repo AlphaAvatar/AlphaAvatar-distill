@@ -901,3 +901,46 @@ New decision records of this owner are appended below.
 - Risks: the dev box is shared, so its free space can fall without this project; each fetch re-reads it and keeps a
   2 GiB reserve. Until the archive is executed the round's weights are on the relay only.
 - Revisit when: the maintainer reviews `docs/stages/stage-1/depth_recurrence/UFL_MERGE.md` (section 12).
+
+## 2026-12-18 (UTC) — U-FL-Merge review of ae00119e: the final's relay copy waits for its evaluation ($0); nothing granted
+
+- Context: the maintainer's review of `ae00119e` (2026-12-18) accepted the build's takeover repair, the dev-box cleanup
+  grounds, the local-first archive direction and the capacity and budget arithmetic. It asked for one $0 repair:
+  `ufl_merge.archive_object()` gave only the init a retire gate. A real session can train the final, persist it, lose
+  its evaluation and have its pod deleted; a later attempt's `final_record()` / `restore_final()` then still reads
+  the final from the relay, so "no pod and a verified local copy" cannot license removing it. The planned $50 top-up
+  is not received and is not counted; the cap is not raised.
+- Decision:
+  - `relocate_dms_option_a.py --ufl-merge final RUN --fetch` stays available as soon as the final's sealed record is
+    secured, so the dev-box backup can come before the evaluation.
+  - `--retire` asks `ufl_merge.retire_problems` (the init's gate unchanged, `training_closed_out`; the final's
+    `final_evaluated`) before the re-hash, the tombstone and any relay call. The final's relay copy may go only when
+    some `ufl_merge_train` session's closeout record (`runs/<run>/closeout/session_completion.json`, written by
+    `depth_merge.session.completion` from `completion.session`) meets all of these:
+    - it is COMPLETE with nothing unfinished;
+    - it shows unit `depth_loop_ufl_merge_mse-s20260726`'s final as THIS `model.safetensors` sha256, with no problems;
+    - it shows both modes' evaluation sets complete and bound to this unit, mode and sha256;
+    - its grant names the same training plan (path and sha256) as the producing session's grant.
+
+    That session may be the producing attempt or a later legal attempt that took the same final over. A COMPLETE
+    record of another final, unit, arm or plan licenses nothing. The tool's existing checks then still apply.
+  - Storage declarations corrected: `storage.archive.objects.final.fetch` / `relay_copy_removed` and
+    `relay_holds.closeout`. The merge design is now `31b32cbc…` (storage section and status only); the training design
+    is `b97e7fec…`. The design diff (293 leaves) and the projected plan diff (71 leaves) are unchanged, none outside the
+    declared leaves. Identities were re-derived on cuda and are unchanged (statistics `49934c47…`, checkpoint
+    `b8e2f15f…`, session `457d5adb…`). Quote and proposals were regenerated live at 2026-12-18T09:11:51Z: build
+    `0a669ef5…`, training `377bc827…`. Only the storage wording and live readings moved: $21.359 left under the $1,415
+    cap, balance $21.358, no pod or volume. Dev box 32.88 GiB free on the shared disk; this round's peak of 13.198 GiB
+    still fits with its 2 GiB reserve.
+  - Cleanup record clarified, no cleanup redone (`logs/maintenance/decisions.md`, same date): the four group figures
+    are per-path and not additive; only the release, 3,222,810,624 B, is net.
+  - Requests unchanged: build cap $3.00, ceiling $4.00, reserve $1.00; training cap and ceiling $38.00, reserve $1.00.
+    Training stays $22.641 short under the cap until the maintainer decides it.
+- Alternatives considered:
+  - Gate the final on any COMPLETE closeout of the kind, as the init is gated. Refused: another final or plan would
+    pass.
+  - Require the producing attempt itself to be COMPLETE. Refused: a legal resume that evaluated the same final would
+    never license the removal.
+- Risks: a final whose evaluation never completes keeps its relay copy (7.47 GiB) until the maintainer decides. The
+  permanent 0.188 GiB after closeout assumes the evaluation completes.
+- Revisit when: the maintainer reviews `docs/stages/stage-1/depth_recurrence/UFL_MERGE.md` (section 12).

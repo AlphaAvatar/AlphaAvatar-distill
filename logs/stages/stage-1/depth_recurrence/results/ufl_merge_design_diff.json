@@ -261,7 +261,7 @@
   {
    "field": "merge.design.sha256",
    "fl": "<absent>",
-   "this": "ec58e63b5016142127ee686a7436b7e5058b2b6093098882242d879c9cfd7a66",
+   "this": "31b32cbcdff60efc5a84a9a8d0bfff3fc29dc32a2b4badd26372229f08c64780",
    "allowed_by": "merge",
    "why": "names the merge design and the build kind"
   },
@@ -2088,7 +2088,7 @@
   {
    "field": "init.merge_design.sha256",
    "u_fl": "<absent>",
-   "this": "ec58e63b5016142127ee686a7436b7e5058b2b6093098882242d879c9cfd7a66"
+   "this": "31b32cbcdff60efc5a84a9a8d0bfff3fc29dc32a2b4badd26372229f08c64780"
   },
   {
    "field": "init.merge_record",
