@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-18 (UTC). U-FL-Merge BUILT: after the review of `63b86106` passed, the $50 top-up arrived and the project cap rose to $1,465. `ufl_merge_build` finished in two attempts for $1.2174, and the merged init (`0cb46f99…`) is adopted, archived on the dev box and on the relay as the training's input. The real training plan is written; `ufl_merge_train` is NOT granted (`docs/stages/stage-1/depth_recurrence/UFL_MERGE.md`). Earlier the same day: two $0 revisions (the build's takeover, the dev-box archive plan, the final's retire gate). U-FL's recurrent structure and V3-MSE-R's recovery with each shared block initialized by the aligned equal-weight merge of its teacher span (`M-align-eq`); layer selection paused. Implemented and checked at $0; the real init is NOT built (a paid L40S build, its own grant); training does not fit what is left under the $1,415 cap ($22.641 short with the build). FL Phase B COMPLETE and reviewed (single seed, exploratory; FL close to V3-MSE-R, equivalence not established; no second seed for now). R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
+**Updated:** 2026-12-18 (UTC). U-FL-Merge TRAINING RUNNING: `ufl_merge_train_20261218_114503` (granted after the review of `0094f9d7`: $38.00 per session and cumulative, $1.00 reserve; plan `c3fc2974…` frozen), pod `q9llnlcynjis03` created 11:46:53Z at $1.09/h; engine check PASSED 11:56Z, training from 11:56Z (9,701 steps, ~23 h), then both modes' evaluation. U-FL-Merge BUILT: after the review of `63b86106` passed, the $50 top-up arrived and the project cap rose to $1,465. `ufl_merge_build` finished in two attempts for $1.2174, and the merged init (`0cb46f99…`) is adopted, archived on the dev box and on the relay as the training's input. The real training plan is written; `ufl_merge_train` is NOT granted (`docs/stages/stage-1/depth_recurrence/UFL_MERGE.md`). Earlier the same day: two $0 revisions (the build's takeover, the dev-box archive plan, the final's retire gate). U-FL's recurrent structure and V3-MSE-R's recovery with each shared block initialized by the aligned equal-weight merge of its teacher span (`M-align-eq`); layer selection paused. Implemented and checked at $0; the real init is NOT built (a paid L40S build, its own grant); training does not fit what is left under the $1,415 cap ($22.641 short with the build). FL Phase B COMPLETE and reviewed (single seed, exploratory; FL close to V3-MSE-R, equivalence not established; no second seed for now). R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,7 +9,14 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. U-FL-MERGE BUILT 2026-12-18 ($1.2174, INIT ADOPTED); TRAINING NOT GRANTED. FL ROUND COMPLETE AND REVIEWED (2026-12-17); NO SECOND SEED FOR NOW. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME (as read live 2026-12-18T11:18Z; a session reads the provider live before acting).**
+**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. U-FL-MERGE TRAINING RUNNING (ufl_merge_train_20261218_114503, ONE L40S POD BILLING, $38.00 CAP). FL ROUND COMPLETE AND REVIEWED (2026-12-17); NO SECOND SEED FOR NOW. ONE POD RUNNING AND BILLING (q9llnlcynjis03, $1.09/h), NO VOLUME (as read live 2026-12-18T11:46Z; a session reads the provider live before acting).**
+- **U-FL-Merge training RUNNING (maintainer review of `0094f9d7`, 2026-12-18).** `ufl_merge_train` granted:
+  $38.00 per session and cumulative, $1.00 reserve, one secure L40S at most $1.11/h, 150 GB. Plan `c3fc2974…` frozen
+  (the grant binds it and the init record `c94a4c5e…`). Session `ufl_merge_train_20261218_114503`: pod
+  `q9llnlcynjis03` created 11:46:53Z at $1.09/h, the arm's own engine check PASSED (HF cache and vLLM equal to the
+  control; the shared-cache fault fails), training from 11:56:21Z at ~8.7 s/step. Launcher in tmux `uflm_train`, log
+  `~/aad-artifacts/stage1_depth_recurrence/ufl_merge_train_20261218_114503/launch.log`. $0 fixes before it: the strict
+  plan diff against the 63b86106 projection (32 leaves, all from the build), `used_after_closeout` corrected.
 - **U-FL-Merge build (maintainer review of `63b86106`, 2026-12-18; $1.2174).**
   - Granted: `ufl_merge_build` at $3.00 per session, $4.00 cumulative, $1.00 reserve; the cap rose to $1,465 after the
     $50 top-up arrived.

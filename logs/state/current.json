@@ -23,7 +23,7 @@
   "package_id": "phase_c1.execution_package.2026-09-11 (amended 2026-09-11b)"
  },
  "baseline_commit": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json:swept_base_commit",
- "blocker": "BLOCKED NO. U-FL-Merge BUILT 2026-12-18 ($1.2174; init adopted, archived on the dev box); real plan written; ufl_merge_train awaits the maintainer's grant. Owner: depth_recurrence/budget/decisions.md.",
+ "blocker": "BLOCKED NO. U-FL-Merge training RUNNING: ufl_merge_train_20261218_114503 (one L40S pod billing, $38 cap); plan c3fc2974 frozen. Owner: depth_recurrence/budget/decisions.md.",
  "branch": "research/reasoning-inheritance (from main 50ed1a4f; not merged)",
  "budget": {
   "_amendments": "three revisions to 2026-10-03; the amounts and reasons are in decisions.md.",
@@ -113,7 +113,7 @@
   "session_plan_hash": "9377a2dc61f21790dd111d72a5de0e039ea1d31afef2d09e18c98a0b0cc2a0aa",
   "stage3_evaluation_protocol_hash": "250f72efbd43b86a475e8dda293b45f07ee61a4d858e147f4a5bd7681c32c2e4"
  },
- "generated_utc": "2026-12-18T11:21:09Z",
+ "generated_utc": "2026-12-18T12:18:18Z",
  "handoff": "logs/state/current.md -- the human view; logs/README.md is the index",
  "history": "per-attempt records, failure patterns and costs: each experiment's budget/ (logs/budget.md) and its run dirs.",
  "latest_run": {
@@ -139,12 +139,12 @@
   "launch_bound_ready": false,
   "owned_by": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json"
  },
- "next": "Stage 1 depth OPEN, R the baseline. U-FL-Merge (UFL_MERGE.md): init built and adopted; training cap $38 fits $70.14 left under the $1,465 cap; not granted.",
+ "next": "Stage 1 depth OPEN, R the baseline. U-FL-Merge training running (~25 h incl. both evaluations); then closeout, result vs U-FL, final archive.",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
-  "next_work": "the maintainer's review of the U-FL-Merge build and real plan (UFL_MERGE.md section 12), then the ufl_merge_train grant",
+  "next_work": "U-FL-Merge: watch ufl_merge_train_20261218_114503 to its closeout; then ufl_merge_result.py, the final's dev-box archive and retire gates, the report for review",
   "not_next": "no grant, paid resource, training, seed 2, storage purchase, cap raise or top-up without a maintainer decision. Owner: depth_recurrence/budget/decisions.md 2026-12-18.",
-  "status": "Stage 1 depth OPEN, R the baseline; FL Phase B reviewed; U-FL-Merge init built 2026-12-18 ($1.2174), training not granted.",
+  "status": "Stage 1 depth OPEN, R the baseline; FL Phase B reviewed; U-FL-Merge init built 2026-12-18, training running.",
   "then": "nothing follows automatically: every grant is the maintainer's"
  },
  "phase_b_result": {
@@ -169,7 +169,7 @@
    "blocker": "none; see the top-level blocker.",
    "incumbent": "fe9683e6a9c7..., digest c313d1b4081b. NOT recovered.",
    "measured": "replay: MEASURED, 2/2 PASS. treatment + endpoint: measured once by attempt 18, verdict GO -- logs/stages/stage-1/phase_c1/runs/attempt18/evidence/c1_decision.json owns every figure. Attempts 9 and 17: NO DECISION after a pre-treatment infrastructure abort.",
-   "owners": "logs/stages/stage-1/phase_c1/ \u2014 plans, runs, analyses and the attempt-18 closeout own every C1 figure.",
+   "owners": "logs/stages/stage-1/phase_c1/ — plans, runs, analyses and the attempt-18 closeout own every C1 figure.",
    "status": "COMPLETE and CLOSED by a verdict (see measured)."
   },
   "c2": {
