@@ -944,3 +944,34 @@ New decision records of this owner are appended below.
 - Risks: a final whose evaluation never completes keeps its relay copy (7.47 GiB) until the maintainer decides. The
   permanent 0.188 GiB after closeout assumes the evaluation completes.
 - Revisit when: the maintainer reviews `docs/stages/stage-1/depth_recurrence/UFL_MERGE.md` (section 12).
+
+## 2026-12-18 (UTC) — Maintainer: review of 63b86106 passed; $50 top-up arrived; cap $1,415 -> $1,465; ufl_merge_build granted
+
+- Decision (maintainer, review of `63b86106`):
+  - The final's retire gate is accepted, and the earlier finding is closed.
+  - The dev-box-first archive plan is accepted. The reviewed completion conditions and integrity checks are the
+    ground for later removing this round's redundant init and final relay copies.
+  - The maintainer topped the provider balance up by $50.
+  - The project cumulative cap rises from $1,415 to $1,465. The build's and the training's own caps are unchanged.
+- `ufl_merge_build` granted (`budget/approvals/dmr1_ufl_merge_build_grant.json`, the owner of the new cap: its
+  `project_cumulative_cap_usd` is 1465 and `project_cap_before_usd` 1415):
+  - Caps: $3.00 per session, $4.00 cumulative, $1.00 closeout reserve.
+  - Resources: one secure L40S at no more than $1.11/h, in any suitable datacenter with stock; a container disk of at
+    most 100 GB; the reviewed storage plan.
+  - Work: the real teacher statistics, 20 alignments, equivalence checks, candidate build, save and reload, recurrent
+    load, and relay verification and handoff. `M-align-eq` stays unchanged: no change to the calibration, spans,
+    weight treatment, precision or merge rule.
+  - Repair: engineering failures inside the cumulative budget are repaired and resumed, reusing verified statistics,
+    pairs and build products. The session stops and reports if the budget is short or the method or resource caps
+    would have to change.
+  - Scope: the grant runs until the build, its adoption, the init's dev-box archive and the real training plan are
+    done. `ufl_merge_train` is not issued; seed 20260726 only; no second seed; no merge into main.
+- Ledger (`results/ledger_2026-12-18T0947Z.json`, read-only, 2026-12-18T09:47Z):
+  - Billed and committed $1,393.641; balance $71.3585 ($21.3585 -> $71.3585: the top-up arrived, +$50.00); no pod, no
+    volume.
+  - Under the new cap: $71.359 left.
+  - Relay: 40.219 GiB used, 47.297 GiB headroom.
+- Checks before the issue:
+  - The launcher's `budget --kind ufl_merge_build` is fundable with no problems ($4.00 ceiling, $0 spent).
+  - A clean clone of `63b86106` passes the experiment's tests and `test_layer_merge` (47), and derives the kind's
+    conditions with no pin problems.

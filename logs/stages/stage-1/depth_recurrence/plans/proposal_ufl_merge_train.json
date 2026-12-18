@@ -9,12 +9,12 @@
  "gpu_count_max": 1,
  "project_cumulative_cap_usd": 1415.0,
  "position_at_proposal": {
-  "fetched_utc": "2026-12-18T09:11:51+00:00",
+  "fetched_utc": "2026-12-18T09:45:44+00:00",
   "provider_billed_usd": 1393.641,
   "committed_usd": 1393.641,
   "project_cap_usd": 1415.0,
   "project_remaining_usd": 21.359,
-  "balance_usd": 21.3584879489,
+  "balance_usd": 71.3584879489,
   "account_pods": [],
   "account_volumes": [],
   "spend_per_hour": 0.0
@@ -230,18 +230,18 @@
  "fits": {
   "need_usd": 44.0,
   "project_remaining_usd": 21.359,
-  "balance_usd": 21.3584879489,
+  "balance_usd": 71.3584879489,
   "project_fits": false,
-  "balance_fits": false,
+  "balance_fits": true,
   "shortfall_cap_usd": 22.641,
-  "shortfall_balance_usd": 22.6415
+  "shortfall_balance_usd": 0.0
  },
  "plan_used": "projected (the init is not built)",
  "storage": {
   "relay_rotation_peak_slack_gib": 3.506,
   "relay_permanent_after_closeout_gib": 0.188,
   "dev_box_peak_gib": 13.198,
-  "dev_box_free_after_peak_gib": 19.684,
+  "dev_box_free_after_peak_gib": 19.031,
   "closeout": "the final fetched to the dev box and verified, then the final's and the init's relay copies removed (no pod, tombstone first: the archive plan); the save points by the existing rotation"
  },
  "money_rules": {

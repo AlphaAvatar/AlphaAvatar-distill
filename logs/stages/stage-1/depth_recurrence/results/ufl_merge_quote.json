@@ -1,24 +1,24 @@
 {
  "schema": "aadistill.stage1.depth_recurrence.ufl_merge_quote/v1",
- "recorded_utc": "2026-12-18T09:12:34Z",
+ "recorded_utc": "2026-12-18T09:46:25Z",
  "position": {
-  "fetched_utc": "2026-12-18T09:11:51+00:00",
+  "fetched_utc": "2026-12-18T09:45:44+00:00",
   "provider_billed_usd": 1393.641,
   "committed_usd": 1393.641,
   "project_cap_usd": 1415.0,
   "project_remaining_usd": 21.359,
-  "balance_usd": 21.3584879489,
+  "balance_usd": 71.3584879489,
   "account_pods": [],
   "account_volumes": [],
   "spend_per_hour": 0.0
  },
  "l40s_live": {
-  "read_utc": "2026-12-18T09:12:32Z",
+  "read_utc": "2026-12-18T09:46:23Z",
   "secure_price_per_hour": 1.09,
   "stock": "Low",
   "datacenters": [
    {
-    "dataCenterId": "OC-AU-1",
+    "dataCenterId": "US-MO-1",
     "stockStatus": "Low"
    }
   ],
@@ -254,18 +254,18 @@
   "build": {
    "need_usd": 5.0,
    "project_remaining_usd": 21.359,
-   "balance_usd": 21.3584879489,
+   "balance_usd": 71.3584879489,
    "project_fits": true,
    "balance_fits": true
   },
   "build_then_train": {
    "need_usd": 44.0,
    "project_remaining_usd": 21.359,
-   "balance_usd": 21.3584879489,
+   "balance_usd": 71.3584879489,
    "project_fits": false,
-   "balance_fits": false,
+   "balance_fits": true,
    "shortfall_cap_usd": 22.641,
-   "shortfall_balance_usd": 22.6415
+   "shortfall_balance_usd": 0.0
   },
   "train_after_expected_build": {
    "need_usd": 39.0,
@@ -283,7 +283,7 @@
     "refused_at_gib": 47.312,
     "used_bytes": 43184645589,
     "used_gib": 40.219,
-    "utc": "2026-12-18T09:12:31Z",
+    "utc": "2026-12-18T09:46:22Z",
     "rule": "LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)"
    },
    "build_adds_bytes": 4074832940,
@@ -421,11 +421,11 @@
   "dev_box": {
    "live": {
     "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
-    "free_bytes": 35306778624,
-    "free_gib": 32.88,
+    "free_bytes": 34605838336,
+    "free_gib": 32.23,
     "peak_evidence_gib": 1.5,
-    "margin_after_peak_gib": 31.38,
-    "utc": "2026-12-18T09:12:31Z",
+    "margin_after_peak_gib": 30.73,
+    "utc": "2026-12-18T09:46:22Z",
     "note": "the filesystem is shared with another project; its use moves without this project"
    },
    "store": "~/aad-artifacts/stage1_depth_recurrence",
@@ -466,7 +466,7 @@
    "peak_bytes": 14171663404,
    "peak_gib": 13.198,
    "reserve_bytes": 2147483648,
-   "free_after_peak_gib": 19.684,
+   "free_after_peak_gib": 19.031,
    "fits": true,
    "archive": {
     "init": {
