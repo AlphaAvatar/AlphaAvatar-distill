@@ -1027,3 +1027,36 @@ New decision records of this owner are appended below.
   - Two quote double counts after the build were repaired: the init counted again on the relay (a negative slack), and
     the done stages counted again on the dev box. Both have tests.
 - Not done: `ufl_merge_train` is neither granted nor issued, as the maintainer decided; seed 20260726 only.
+
+## 2026-12-18 (UTC) — Maintainer: review of 0094f9d7 passed; ufl_merge_train granted; the real plan frozen
+
+- Decision (maintainer, review of `0094f9d7`): the real merged init, its adoption, its dev-box archive and the real
+  training plan are accepted.
+  - Frozen: the plan `plans/training_plan_depth_loop_ufl_merge_mse.json` (`c3fc2974…`) and the init weights
+    `0cb46f99…`.
+  - Scope: one `M-align-eq` candidate on U-FL's fixed recurrent structure, recurrence + MSE, seed 20260726, 9,701
+    steps, the registered evaluation protocol in both modes. U-FL is the direct comparator (its sealed results
+    reused); R and V3-MSE-R are references.
+- `ufl_merge_train` granted (`budget/approvals/dmr1_ufl_merge_train_grant.json`, arm `depth_loop_ufl_merge_mse`, bound
+  to the plan's sha256, the init record `c94a4c5e…` and the unit order):
+  - Caps: $38.00 per session and $38.00 cumulative over every attempt of the kind, plus a separate $1.00 closeout
+    reserve.
+  - Resources: one secure L40S at no more than $1.11/h in a suitable datacenter with stock; a container disk of at
+    most 150 GB. The project cap stays $1,465.
+  - Coverage: the arm's own engine checks (HF cache, vLLM, the shared-cache fault injection, as registered), the
+    recovery training, checkpoint persistence and resumption, the final's persistence, both modes' evaluation, the
+    result and the closeout.
+  - Repair: engineering failures inside the science, the hardware and the cumulative cap are repaired and resumed,
+    reusing verified checkpoints or the final; an interrupted evaluation continues from its final. The session stops
+    and reports when the budget is short or the protocol or resource caps would have to change.
+  - Storage: the dev box stays the long-term archive, with the existing rotation and the reviewed init and final
+    retire gates.
+  - Position: single seed, exploratory on a development-exposed evaluation set; no second seed, no baseline change, no
+    merge into main.
+- Two $0 record fixes asked for before the launch (commit `3e7d9f31`):
+  - The strict real-plan diff against the 63b86106 sealed projection: 32 leaves, all from the build
+    (`results/ufl_merge_plan_vs_projection.json`).
+  - `used_after_closeout_gib` no longer adds the closeout holds to a reading that already holds the init.
+- Live before the issue (2026-12-18T11:44:31Z): committed $1,394.8584, $70.1416 left under the $1,465 cap, balance
+  $70.1489, no pod, no volume; the kind's envelope is $38.00 with $0 spent; `budget --kind ufl_merge_train` is fundable
+  with no problems.
