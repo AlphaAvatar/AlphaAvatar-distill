@@ -616,6 +616,9 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
+    #: the relay's put, get and verify make their temporary directories under ``--work`` (``scratch``): it exists
+    #: before any step (ufl_merge_build_20261218_094817 lost its statistics' verifying download to a missing one)
+    Path(a.work).mkdir(parents=True, exist_ok=True)
     if a.check_only:
         doc = check_only(out, Path(a.work), a.device)
         print(json.dumps({"statistics": doc["identity"]["statistics"], "checkpoint": doc["identity"]["checkpoint"]}))

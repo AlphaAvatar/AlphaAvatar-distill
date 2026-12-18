@@ -9,6 +9,7 @@ import hashlib
 import importlib
 import json
 import shutil
+import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -408,6 +409,44 @@ def test_the_build_takes_over_an_earlier_attempt_s_tree_from_its_archive_or_its_
             UB.take_over(src, dest)
     with pytest.raises(UB.BuildError, match="no such archive"):
         UB.take_over(tmp_path / "absent.tgz", tmp_path / "archive")
+
+
+def test_the_work_directory_exists_before_the_statistics_relay_put(tmp_path, monkeypatch):
+    """ufl_merge_build_20261218_094817 (attempt 1): every pair aligned and the statistics saved, then the statistics'
+    relay put failed its verifying download, because the relay makes its temporary directory under ``scratch`` (the
+    driver's ``--work``) and nothing had created it. Taken over from that state, the driver's ``main`` creates
+    ``--work`` before the put (a stand-in relay that uses ``scratch`` as `relay._download_hashes` does), records the
+    statistics' verified relay copy and reaches the weights step without collecting the statistics again."""
+    from stages.teacher_parent_initialization import relay as R
+    UB = _ub()
+    _stub(monkeypatch, gpu=lambda work, device, rec: SimpleNamespace())
+    stats = b"\x00statistics"
+    sha = hashlib.sha256(stats).hexdigest()
+    build = {"run_id": "earlier", "statistics": {"saved_utc": "t", "tensors_sha256": sha,
+                                                 "identity": {"sha256": IDENT["statistics"]}}}
+    scr, out = _earlier(tmp_path, build=build, stats=stats)
+    puts = []
+
+    def run_online(op, payload, timeout_s=None):
+        assert op == "put"
+        with tempfile.TemporaryDirectory(dir=payload["scratch"]):
+            pass
+        puts.append(payload)
+        return {"verified": True, "files_sha256": {f"statistics/{UM.STATS}.safetensors": sha}}
+
+    def weights_step(*a, **k):
+        raise UB.BuildError("stop: the weights step was reached")
+
+    def no_statistics(*a, **k):
+        raise AssertionError("the statistics were collected again")
+    monkeypatch.setattr(R, "run_online", run_online)
+    monkeypatch.setattr(UB, "weights_step", weights_step)
+    monkeypatch.setattr(UB, "statistics_step", no_statistics)
+    assert not (tmp_path / "work").exists()
+    rc, new, rep = _main(tmp_path, _archive(scr, out))
+    assert rc == 1 and rep["problems"] == ["BuildError: stop: the weights step was reached"]
+    assert len(puts) == 1 and (tmp_path / "work").is_dir()
+    assert UB.read(UB.records(new) / "build.json")["statistics"]["relay"]["verified"] is True
 
 
 def _batches(n=3, t=40, vocab=128):

@@ -1,0 +1,9 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.ufl_merge_build_report/v1",
+ "run_id": "ufl_merge_build_20261218_094817",
+ "status": "FAILED",
+ "problems": [
+  "BuildError: the statistics' relay copy did not verify: {'verified': False, 'error': \"FileNotFoundError: [Errno 2] No such file or directory: '/workspace/dmr1_depth_recurrence_work/tmpx00bel_t'\"}"
+ ],
+ "finished_utc": "2026-12-18T10:47:42Z"
+}

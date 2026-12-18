@@ -1,0 +1,126 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.ufl_merge_alignment_index/v1",
+ "where": "~/aad-artifacts/stage1_depth_recurrence/ufl_merge_build_20261218_094817/store/out/ufl_merge/records/alignments",
+ "statistics_file": {
+  "path": "~/aad-artifacts/stage1_depth_recurrence/ufl_merge_build_20261218_094817/store/out/ufl_merge/records/merge_statistics.safetensors",
+  "sha256": "48cdb4f1aeaf7e459913d056d38b42828d6968fdc3b648f943f7f24aeec09732",
+  "bytes": 4228392
+ },
+ "rule": "the per-pair alignment records (permutations, 1.5 MB) stay in the dev box's store; the statistics file holds the same permutations and is the build's input; 1->2 is DMR1 V1's persisted pair, reused under the same inputs (build.json :: statistics.alignment_reuse), so it has no record here",
+ "pairs": {
+  "11->12": {
+   "sha256": "8610efd6edb62f902438a9ba0a8138ade7934887a2eb4c6dac9349a5e7ec5fcb",
+   "bytes": 77921,
+   "seconds": 130.3,
+   "utc": "2026-12-18T10:21:53Z"
+  },
+  "13->14": {
+   "sha256": "86ed7f686c3cf8a6d67124f1e80ec903234b6d807ace91902d33dc8ae0d70499",
+   "bytes": 77921,
+   "seconds": 115.2,
+   "utc": "2026-12-18T10:23:49Z"
+  },
+  "13->15": {
+   "sha256": "311518754bfe3bd3a38da04daba1507e413cf4ba13d15dc6f46375f10f677435",
+   "bytes": 77920,
+   "seconds": 143.5,
+   "utc": "2026-12-18T10:26:14Z"
+  },
+  "16->17": {
+   "sha256": "b0868b5c8de961812b037e92aebdbc4c71f27b6f8dba767f031918e5f013eb68",
+   "bytes": 77919,
+   "seconds": 117.9,
+   "utc": "2026-12-18T10:28:13Z"
+  },
+  "18->19": {
+   "sha256": "f30e05ae84e14a871159a68b27739e5f5036e86d779ad57f7a6f3af7aea946b2",
+   "bytes": 77922,
+   "seconds": 110.6,
+   "utc": "2026-12-18T10:30:05Z"
+  },
+  "20->21": {
+   "sha256": "31acaaab10b2c39c84edfd45e9068a2da2db5b66981908cf946320382f4cf8c3",
+   "bytes": 77919,
+   "seconds": 108.6,
+   "utc": "2026-12-18T10:31:55Z"
+  },
+  "20->22": {
+   "sha256": "cd068ecfc9973e69a7aa809b3f2fa953b94c6d1f3dd7e4c5fa00d3588bb82628",
+   "bytes": 77919,
+   "seconds": 110.6,
+   "utc": "2026-12-18T10:33:47Z"
+  },
+  "23->24": {
+   "sha256": "49b9ee97e15deceb926215669199b93a5eea6c73e49129bb32c894a077d6dedc",
+   "bytes": 77921,
+   "seconds": 105.5,
+   "utc": "2026-12-18T10:35:33Z"
+  },
+  "25->26": {
+   "sha256": "5f38c2c305d805ea93521d4edbbe37ad21d2ece836a0ed332ce541b2786039c7",
+   "bytes": 77921,
+   "seconds": 115.8,
+   "utc": "2026-12-18T10:37:31Z"
+  },
+  "25->27": {
+   "sha256": "a63c3ac4739181bd15380e7287526df2bad904ad11b22ca0c05a82ab0610769c",
+   "bytes": 77923,
+   "seconds": 117.8,
+   "utc": "2026-12-18T10:39:30Z"
+  },
+  "28->29": {
+   "sha256": "07b916e98476a5c91dfb98235a9f2e8226fdb82193e4bde3c407eac9225c47b6",
+   "bytes": 77920,
+   "seconds": 115.8,
+   "utc": "2026-12-18T10:41:27Z"
+  },
+  "3->4": {
+   "sha256": "6834306d3dc7ccaf0d9a59ac176c078949d35278b08578305048a15c8198362f",
+   "bytes": 77920,
+   "seconds": 258.4,
+   "utc": "2026-12-18T10:10:05Z"
+  },
+  "3->5": {
+   "sha256": "fa92929a979f932e5281337a1171d867ce3bae5113977379b5647f01b58ee86e",
+   "bytes": 77923,
+   "seconds": 273.9,
+   "utc": "2026-12-18T10:14:40Z"
+  },
+  "30->31": {
+   "sha256": "e6b4719cf034790829cf8d275d9b238d72c4c25dcea0f0c997e96c8231754e90",
+   "bytes": 77918,
+   "seconds": 112.3,
+   "utc": "2026-12-18T10:43:21Z"
+  },
+  "30->32": {
+   "sha256": "5a0899f0f9dd91564c69ef8e7343bdfdf776e59c1ad18168ecbbfb15d62a60d4",
+   "bytes": 77922,
+   "seconds": 117.3,
+   "utc": "2026-12-18T10:45:19Z"
+  },
+  "33->34": {
+   "sha256": "3d3598ef3518166a1dd4841de73b8d64c8bc74c90b083a87b2fc27aa984a31b1",
+   "bytes": 77920,
+   "seconds": 135.5,
+   "utc": "2026-12-18T10:47:36Z"
+  },
+  "6->7": {
+   "sha256": "9ee7c3fcd0206df4c6265fd69d5edbbf970f3f2c75c4b65092e467b0fb7d0a99",
+   "bytes": 77918,
+   "seconds": 90.4,
+   "utc": "2026-12-18T10:16:12Z"
+  },
+  "8->10": {
+   "sha256": "1a06c52220737e319bb90a16d5540250ca41fb7e97791cb7eeb4f1286a425b56",
+   "bytes": 77924,
+   "seconds": 106.5,
+   "utc": "2026-12-18T10:19:41Z"
+  },
+  "8->9": {
+   "sha256": "cd49fbb5c6651846938c49a0a3f68384e36a50ba73fd3aa414bff52d3e2b1eb7",
+   "bytes": 77924,
+   "seconds": 100.1,
+   "utc": "2026-12-18T10:17:53Z"
+  }
+ }
+}
