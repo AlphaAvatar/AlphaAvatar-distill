@@ -48,6 +48,9 @@ V3_MSE_FL_DESIGN = REPO / "configs/stages/stage-1/depth_recurrence/v3_mse_fl_tra
 #: U-FL-Merge (maintainer brief 2026-12-17): U-FL's structure and recipe from the aligned equal-weight merge of each
 #: span; its design is generated (`depth_recurrence.ufl_merge` design) from the FL design, the arm and its init replaced
 UFL_MERGE_DESIGN = REPO / "configs/stages/stage-1/depth_recurrence/ufl_merge_training_design.json"
+#: FL-Next (maintainer brief 2026-12-18): R-FL's and U-FL's kept layers and weights, each deleted logical position filled
+#: by the NEXT kept layer; its design is generated (`depth_recurrence.fl_next` design) from the FL design
+FL_NEXT_DESIGN = REPO / "configs/stages/stage-1/depth_recurrence/fl_next_training_design.json"
 
 #: arm -> (variant, its design, its logs)
 ARMS = {"depth_merge": ("DMR1-M", DESIGN, LOGS),
@@ -65,7 +68,9 @@ ARMS = {"depth_merge": ("DMR1-M", DESIGN, LOGS),
         "depth_loop_real_mse": ("DMR1-R", V3_MSE_DESIGN, RECURRENCE_LOGS),
         "depth_loop_rfl_mse": ("DMR1-R", V3_MSE_FL_DESIGN, RECURRENCE_LOGS),
         "depth_loop_ufl_mse": ("DMR1-R", V3_MSE_FL_DESIGN, RECURRENCE_LOGS),
-        "depth_loop_ufl_merge_mse": ("DMR1-R", UFL_MERGE_DESIGN, RECURRENCE_LOGS)}
+        "depth_loop_ufl_merge_mse": ("DMR1-R", UFL_MERGE_DESIGN, RECURRENCE_LOGS),
+        "depth_loop_rfl_next_mse": ("DMR1-R", FL_NEXT_DESIGN, RECURRENCE_LOGS),
+        "depth_loop_ufl_next_mse": ("DMR1-R", FL_NEXT_DESIGN, RECURRENCE_LOGS)}
 #: training designs registered for an arm BESIDE its own (``ARMS``): a later decision's session of that arm on the same
 #: chain under a design of its own (its seeds, its plan path, its storage); the arm's own design and committed plans
 #: stay exactly as they were. design path -> the arms it may bind. depth_margin_selection's second training seed of the

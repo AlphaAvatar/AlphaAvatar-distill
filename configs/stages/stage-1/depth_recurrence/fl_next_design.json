@@ -1,0 +1,106 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.fl_next_design/v1",
+ "study_id": "DMR1-R",
+ "experiment": "depth_recurrence",
+ "round": "FL-Next",
+ "label": "the next-kept fill of the R-FL and U-FL structures (后一保留层补位)",
+ "stage": 1,
+ "training_execution_stage": "stage3_recovery",
+ "status": "PREPARED 2026-12-18 (UTC) at $0 (maintainer brief 2026-12-18): nothing granted, issued or run; the pair kind v3_mse_fl_next_train awaits the end of U-FL-Merge (training, both-mode evaluation, closeout), the maintainer's review of this preparation, a top-up and a new budget grant",
+ "question": "With the kept teacher layers, their untrained weights, the total logical depth and the recurrence + MSE recovery recipe unchanged, does filling each deleted logical position with the NEXT kept layer instead of the previous one improve recovery stability, final reasoning performance or generation behaviour, and is the change the same under the two selections (R-FL's real-margin selection and U-FL's uniform selection)?",
+ "position": "single seed, exploratory; no expectation that the next-kept fill wins; eval-set-1 is development-exposed (not a blind test); no second seed is started automatically",
+ "kind": "v3_mse_fl_next_train",
+ "seed": 20260726,
+ "arms": {
+  "depth_loop_rfl_next_mse": {
+   "label": "V3-MSE-R-FL-Next",
+   "base": "RFLN",
+   "original_arm": "depth_loop_rfl_mse",
+   "original_base": "RFL",
+   "original_label": "V3-MSE-R-FL",
+   "selection_arm": "depth_margin_real_fl"
+  },
+  "depth_loop_ufl_next_mse": {
+   "label": "V3-MSE-U-FL-Next",
+   "base": "UFLN",
+   "original_arm": "depth_loop_ufl_mse",
+   "original_base": "UFL",
+   "original_label": "V3-MSE-U-FL",
+   "selection_arm": "depth_uniform_fl"
+  }
+ },
+ "imports": {
+  "fl_training_design": {"path": "configs/stages/stage-1/depth_recurrence/v3_mse_fl_training_design.json", "sha256": "cd823c49c158aa55e01577794048b42096fdb61cf7fd6e34ec07a2ea55a94767"},
+  "fl_execution": {"path": "configs/stages/stage-1/depth_recurrence/execution_v3_mse_fl.json", "sha256": "0e7e6e134a6633239d47c90e88d795750a83b22edb42d72429c2b654df503e51"},
+  "base_config": {"path": "configs/stages/stage-1/depth_recurrence/base_config_real.json", "sha256": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db"},
+  "selection_design": {"path": "configs/stages/stage-1/depth_margin_selection/design.json", "sha256": "6878e12c9afa1795b645190fa994d44f7a3c45eb6dfc8ecdddc84bdc89947ab0"},
+  "fl_selection_design": {"path": "configs/stages/stage-1/depth_margin_selection/fl_design.json", "sha256": "c0bd9a5504243effa34235df4871b541f1d42d6a67a10e24a447f1d67429f463"},
+  "rfl_selection_init_record": {"path": "logs/stages/stage-1/depth_margin_selection/inits/depth_margin_real_fl/init_record.json", "sha256": "5e0da76ceacc2699b3a61c2abcd669abbb142d0002e382e98a9c43c9e44a4888"},
+  "ufl_selection_init_record": {"path": "logs/stages/stage-1/depth_margin_selection/inits/depth_uniform_fl/init_record.json", "sha256": "fdc3b6b5a674ce090041b8847942a95ab96a9f1ea704f790740584f6c7fab78c"},
+  "rfl_init_checks": {"path": "logs/stages/stage-1/depth_margin_selection/inits/depth_margin_real_fl/checks.json", "sha256": "9eaf17cd574031b9480f6dc71b0a4b6c2097a7dab41bd73dcc368c3e1b3f639d"},
+  "ufl_init_checks": {"path": "logs/stages/stage-1/depth_margin_selection/inits/depth_uniform_fl/checks.json", "sha256": "c73431752a737c6fbc75bf7afecc297a4f68291d581542773ab3356fa0ad3953"},
+  "rfl_init_record": {"path": "logs/stages/stage-1/depth_recurrence/inits/RFL/init_record.json", "sha256": "67e7dfd6315447c17c4cd057c9f73e757f997a7e4bd52a45390e6c2120cfb5af"},
+  "ufl_init_record": {"path": "logs/stages/stage-1/depth_recurrence/inits/UFL/init_record.json", "sha256": "31129e69e4d4a7fa12472c629fb4f04469714a24f5ad9afe041ce372072c621e"},
+  "rfl_recurrent_config": {"path": "configs/stages/stage-1/depth_recurrence/recurrent_config_rfl.json", "sha256": "1f1b6f302d8032cdd6495abd1c26b811f5bde6501bea45c228a3a8cd89fa4490"},
+  "ufl_recurrent_config": {"path": "configs/stages/stage-1/depth_recurrence/recurrent_config_ufl.json", "sha256": "42e58c16997936d26d3a069450086030c10c5ccf565d3c615c75d1f7001d167f"},
+  "rfl_training_plan": {"path": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_rfl_mse.json", "sha256": "77dc125284e9898db53102ce76ff7664cfe5074fbc1d0ffa212656495d4a1b14"},
+  "ufl_training_plan": {"path": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_ufl_mse.json", "sha256": "123b8cf31efd0b6263cb28946ac6be9132e869ddc0a0e6dde4a23957a634237c"},
+  "fl_result": {"path": "logs/stages/stage-1/depth_recurrence/results/v3_mse_fl_result.json", "sha256": "5f77134470bf97f61df25f2d908474ea83e904551aad5b3d50af7307378d98d7"},
+  "rfl_finals": {"path": "logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_rfl_mse.json", "sha256": "639a50e0f7ccebf99d4a820d7cbee5836a2ff927412e377b3bd218e5a5287b5a"},
+  "ufl_finals": {"path": "logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_ufl_mse.json", "sha256": "5243ae7db1159105919d5db5ecb1672f0a92239ff58db5c6f84c802f88be9cc4"},
+  "fl_proposal": {"path": "logs/stages/stage-1/depth_recurrence/plans/proposal_v3_mse_fl_train.json", "sha256": "1fbadd25b7de6e21b93f1f90e037f60e908ef8d828a36e6ba0dac7f2f1208ef5"},
+  "fl_quote": {"path": "logs/stages/stage-1/depth_recurrence/results/fl_quote.json", "sha256": "763b17d103668f24d48ee2e1719c0084f3677b7acc2bdeb4e7337fc2ff59f98f"},
+  "_rule": "every fact of the original FL arms (their kept layers, untrained weights, relay copies, configs, plans, results and finals) is read from these records by sha256; nothing of them is retyped, regenerated, retrained or re-evaluated"
+ },
+ "mapping": {
+  "index_base": 0,
+  "rule": "a_next(p) = min{k in K : k >= p} for every logical position p = 0 .. 35, K the arm's 16 kept teacher layers (the original FL arm's, unchanged); layer_to_block[p] = the index of a_next(p) in K, i.e. the parameter block that holds teacher layer a_next(p)'s untrained weights in the original kept set; a kept position k runs its own block (a_next(k) = k)",
+  "previous_rule": "the original FL arms: a_prev(p) = max{k in K : k <= p} (layer_merge.spans_from_kept_blocks)",
+  "derivation": "aadistill.initialization.planning.layer_merge.spans_to_next_kept_block(36, K) -> aadistill.initialization.adapters.recurrent_depth.schedule_from_spans: span j ends at K[j]; block j runs once per position of its span, consecutively",
+  "not_this": "the original spans kept and each block's initialization moved from the span's first teacher layer to its last: refused. The kept set and the weights are fixed; only which kept layer's block fills each deleted logical position changes",
+  "source_vs_positions": "a parameter block's SOURCE teacher layer (the layer whose untrained weights it holds: K[j], unchanged) and the LOGICAL POSITIONS it runs at (its span, changed) are two different facts and are recorded apart; no reader may take a span's first member as its source (its source is the span's LAST member under this rule)",
+  "counts": {"parameter_blocks": 16, "logical_layers": 36},
+  "endpoints": "the first and the last teacher layer keep their weights (both are in K for both arms); no exception makes them run exactly once",
+  "expected": {
+   "depth_loop_rfl_next_mse": {"teacher_layer_executions": {"0": {"before": 2, "after": 1}, "6": {"before": 4, "after": 1}}},
+   "depth_loop_ufl_next_mse": {"teacher_layer_executions": {"6": {"before": 2, "after": 3}, "35": {"before": 1, "after": 2}}},
+   "_source": "maintainer brief 2026-12-18 section 2 (0-based teacher layers): checked against the derivation, never used to build it"
+  },
+  "hidden_state": "the output of logical execution p is supervised by teacher layer p's output (loss.hidden_state.pairs [[p, p]] for p = 0 .. 35), the FL arms' term unchanged: never the anchor or source layer of the block that runs at p; the position selection (the KD rows), the per-token normalization and the aggregation unchanged",
+  "kv_cache": "one KV-cache entry per logical layer (recurrent_depth.LogicalLayerCache); no detach between iterations of a block",
+  "init": "each arm starts from its original arm's untrained selection init (the same model.safetensors bytes and the same relay copy: one physical object shared with the original arm), never from a trained final; the recurrent config (layer_to_block) is the only file that differs, so the execution identity (weights + config) differs"
+ },
+ "recipe": "the FL arms' training design leaf for leaf: 0.25 CE + KD + 2.5 L_MSE (relative_squared_error_v1 over the KD rows, all 36 logical layers), seed 20260726, 9,701 steps, the data and its order, the batch, packing, truncation, standard causal attention, optimizer, learning-rate schedule, precision, trainable parameters, save points, validation, the read-only gradient monitor (step 0 measured in the run), the state probe and eval-set-1 in both modes",
+ "comparisons": [
+  {"pair": ["depth_loop_rfl_next_mse-s20260726", "depth_loop_rfl_mse-s20260726"], "modes": ["H-T", "H-N"], "reads": "the next-kept fill against the previous-kept fill on R-FL's kept layers and weights"},
+  {"pair": ["depth_loop_ufl_next_mse-s20260726", "depth_loop_ufl_mse-s20260726"], "modes": ["H-T", "H-N"], "reads": "the next-kept fill against the previous-kept fill on U-FL's kept layers and weights"}
+ ],
+ "analysis": {
+  "primary": "per mode, the paired per-item difference (new minus original) on the 570 static fluid-reasoning items of eval-set-1 with the registered item-group bootstrap interval (558 independence groups), as every one-seed comparison of the depth experiments; the interval describes item sampling at two FIXED checkpoints, never training randomness",
+  "consistency": "whether the two selections move the same way is read descriptively from the two paired differences side by side; no interaction test",
+  "beside": "generated tokens, context-limit hits (right-censored in length), repetition / degeneration stops and natural terminations reported together (natural termination is not usable rollout); per task family; decode speed",
+  "diagnostics": "the step-0 hidden-state error (per logical layer), hidden-state norms, the gradient monitor's ratios, the training and validation curves against the original arm's at the same steps; diagnostics never stand in for the formal evaluation, set no threshold and stop or change nothing",
+  "multiplicity": "no correction; every interval is descriptive",
+  "no_rule": "single seed, exploratory: no test, winner, promotion threshold, second seed or baseline replacement; R stays the Stage 1 depth baseline"
+ },
+ "reuse": "the original FL arms' sealed training and evaluation (v3_mse_fl_train_20261215_153450, results/v3_mse_fl_result.json) are the comparators: never retrained, never re-evaluated",
+ "execution": "the FL round's parallel session unchanged (one pod, two NVIDIA L40S, one trainer per arm on its own GPU, one start barrier, the shared relay lock, per-arm save points, finals, evaluations and closeout records); planned AFTER U-FL-Merge's training, evaluation and closeout, never beside it and never on its pod",
+ "storage": {
+  "rule": "the dev box first (AGENTS.md P8.5); no network volume, no HF storage purchase; no protected weight deleted; nothing of U-FL-Merge's relay objects removed or moved for this preparation, and no relay room taken from its save points; the plan is re-derived from the live state after U-FL-Merge's closeout, before any issue",
+  "inits": "no upload: both arms read their original arm's init from the relay (the same verified relay copy, one physical object)"
+ },
+ "not_authorized": [
+  "the paid session (v3_mse_fl_next_train) until its own grant",
+  "running anything of this round on U-FL-Merge's pod",
+  "changing U-FL-Merge's frozen design, plan, evidence or run directory",
+  "eval-set-1 before the training",
+  "a second seed",
+  "retraining or re-evaluating V3-MSE-R-FL, V3-MSE-U-FL, V3-MSE-R or R",
+  "training from a trained final",
+  "a change of kept layers, weights, recipe, schedule, steps, data, loss or evaluation protocol",
+  "a cap raise, top-up or new storage (network volume, HF storage) until the maintainer grants it",
+  "deleting a protected weight",
+  "merging main"
+ ],
+ "authorizes": "nothing"
+}

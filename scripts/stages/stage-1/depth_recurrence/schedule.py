@@ -48,17 +48,20 @@ SCHEMA = "aadistill.stage1.depth_recurrence.init_record/v2"
 BASE_CONFIG = REPO / "configs/stages/stage-1/depth_recurrence/base_config.json"
 RECURRENT_CONFIG = DC.RECURRENT_CONFIG
 INITS = DC.RECURRENCE_LOGS / "inits"
-PATHS = ("KEPT", "MERGED", "SPLIT", "REAL", "RFL", "UFL", "UFLM")
+PATHS = ("KEPT", "MERGED", "SPLIT", "REAL", "RFL", "UFL", "UFLM", "RFLN", "UFLN")
 #: the base whose schedule and config a path executes (MERGED, superseded, ran V1's blocks on the KEPT schedule);
 #: REAL (V3-MSE-R, 2026-12-11) is R's 16 kept blocks, its schedule in V3-MSE-R's own training design
 SCHEDULE_OF = {"KEPT": "KEPT", "MERGED": "KEPT", "SPLIT": "SPLIT", "REAL": "REAL", "RFL": "RFL", "UFL": "UFL",
-               "UFLM": "UFL"}
+               "UFLM": "UFL", "RFLN": "RFLN", "UFLN": "UFLN"}
 #: RFL and UFL (2026-12-14): the R-FL and U-FL-16 inits (depth_margin_selection's endpoint-preserving selection),
 #: each executed by its V3 arm; every derivation of theirs is `v3_mse_fl`'s, as REAL's is `v3_mse_training`'s
 FL_BASES = ("RFL", "UFL")
 #: UFLM (U-FL-Merge, 2026-12-17): the aligned equal-weight merge of U-FL's spans, executed on U-FL's schedule and
 #: recurrent config; every derivation of its record is `ufl_merge`'s
 MERGE_BASES = ("UFLM",)
+#: RFLN and UFLN (FL-Next, 2026-12-18): R-FL's and U-FL's kept layers and untrained weights, each deleted logical
+#: position filled by the NEXT kept layer's block -- schedules of their own; every derivation is `fl_next`'s
+NEXT_BASES = ("RFLN", "UFLN")
 
 
 def design_for(base: str) -> dict:
@@ -66,6 +69,8 @@ def design_for(base: str) -> dict:
     DMR1-R's for the others."""
     if SCHEDULE_OF.get(base) in FL_BASES:
         return DC.read_json(DC.V3_MSE_FL_DESIGN)
+    if SCHEDULE_OF.get(base) in NEXT_BASES:
+        return DC.read_json(DC.FL_NEXT_DESIGN)
     return DC.read_json(DC.V3_MSE_DESIGN) if SCHEDULE_OF.get(base) == "REAL" else DC.recurrence_design()
 
 
@@ -98,6 +103,9 @@ def spans_of(base: str) -> list[tuple[int, ...]]:
     if base == "REAL":
         from stages.depth_recurrence import v3_mse as V3
         return [tuple(s) for s in V3.schedule()["spans"]]
+    if base in NEXT_BASES:
+        from stages.depth_recurrence import fl_next as FN
+        return [tuple(s) for s in FN.schedule(FN.BASES[base])["spans"]]
     if base in FL_BASES:
         from stages.depth_recurrence import v3_mse_fl as FL
         sch = FL.schedule(FL.BASES[base])
@@ -206,6 +214,11 @@ def legal_path(choice: str, root: Path = REPO) -> dict:
         if not p.is_file():
             raise ScheduleError(f"the {choice} base's merge record is not adopted (the {UM.BUILD_KIND} session)")
         return {"base_init_record": {"path": rel(p, root), "sha256": sha256_file(p)}, "control_arm": UM.UFL_ARM}
+    if choice in NEXT_BASES:
+        from stages.depth_recurrence import fl_next as FN
+        arm = FN.BASES[choice]
+        return {"base_init_record": FN.imported_pin(FN.PIN[arm]["selection"], root),
+                "control_arm": FN.ARMS[arm]["original_arm"]}
     if choice in FL_BASES:
         from stages.depth_recurrence import v3_mse_fl as FL
         arm = FL.BASES[choice]
@@ -231,6 +244,9 @@ def init_record(arm: str, root: Path = REPO) -> dict:
     if path in MERGE_BASES:
         from stages.depth_recurrence import ufl_merge as UM
         return UM.init_record(root)
+    if path in NEXT_BASES:
+        from stages.depth_recurrence import fl_next as FN
+        return FN.init_record(arm, root)
     base_ref = legal_path(path, root)["base_init_record"]
     bp = root / base_ref["path"]
     if sha256_file(bp) != base_ref["sha256"]:
@@ -291,6 +307,9 @@ def init_record_problems(rec: dict, *, arm: str, root: Path = REPO) -> list[str]
         if base_of(arm) in MERGE_BASES:
             from stages.depth_recurrence import ufl_merge as UM
             return UM.init_record_problems(rec, root)
+        if base_of(arm) in NEXT_BASES:
+            from stages.depth_recurrence import fl_next as FN
+            return FN.init_record_problems(rec, arm, root)
     except ScheduleError as exc:
         return [str(exc)]
     try:

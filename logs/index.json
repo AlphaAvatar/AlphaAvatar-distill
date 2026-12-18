@@ -876,7 +876,7 @@
  "counts": {
   "runs_legacy_v1": 41,
   "runs_current": 99,
-  "runs_unrecorded": 254,
+  "runs_unrecorded": 255,
   "legacy_components": 77,
   "by_experiment": {
    "c2_full_search_cuda": {
@@ -926,8 +926,8 @@
    },
    "depth_recurrence": {
     "recorded": 0,
-    "unrecorded": 13,
-    "total": 13
+    "unrecorded": 14,
+    "total": 14
    },
    "depth_residual_selection": {
     "recorded": 0,
@@ -3519,8 +3519,8 @@
    "experiment_id": "depth_merge",
    "run_id": "dmr1_split_build_20261128_171251",
    "root": "logs/stages/stage-1/depth_merge/runs/dmr1_split_build_20261128_171251",
-   "n_files": 17,
-   "digest": "f9f97cce903d3771441c1f94189758a56510192e2475a126be47d48f20d6b185",
+   "n_files": 16,
+   "digest": "7257cc2cf317125756197257cfc53d26c26c191bfd67b14d1f643ff8b595b80c",
    "why": "no run manifest; its closeout states: COMPLETE"
   },
   {
@@ -3634,6 +3634,14 @@
    "n_files": 9,
    "digest": "bbcde01ee0b1ec24f1835ad2bddec97eff1889969a3491fc72ade20fc23c4141",
    "why": "no run manifest; its closeout states: COMPLETE"
+  },
+  {
+   "experiment_id": "depth_recurrence",
+   "run_id": "ufl_merge_train_20261218_114503",
+   "root": "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_train_20261218_114503",
+   "n_files": 1,
+   "digest": "cb8131b71628e762134e25e122d81453eac3e7aa0174ee57e3a03fce13a73408",
+   "why": "no run manifest, and only governance inputs are present: PREPARED but not executed"
   },
   {
    "experiment_id": "depth_recurrence",
@@ -4295,8 +4303,8 @@
    "experiment_id": "phase_d1",
    "run_id": "d1_behavioural_20261012_064341",
    "root": "logs/stages/stage-1/phase_d1/runs/d1_behavioural_20261012_064341",
-   "n_files": 52,
-   "digest": "76ad37bcbda366847b5b2e37fa2dc2009a16671c7d13578a0e1ea5e6d551476f",
+   "n_files": 28,
+   "digest": "5c9c4850f60f460f6e10c41417e1360d9c88def165490992f6dde37fde67f150",
    "why": "no run manifest; its closeout states: VALID CONFIRMATION RESULT: NO-GO. q2 does not confirm against B on the preregistered endpoint; B remains the standing incumbent. Nothing is promoted."
   },
   {
@@ -4383,8 +4391,8 @@
    "experiment_id": "phase_d2",
    "run_id": "d2_confirmation_20261016_105802",
    "root": "logs/stages/stage-1/phase_d2/runs/d2_confirmation_20261016_105802",
-   "n_files": 34,
-   "digest": "c44f31ba28cf81bb11c87f6ce0839c31058fa9703d3a0d0f0b1e190a32b49cd8",
+   "n_files": 25,
+   "digest": "863d56d4c3eb74b37ba9d5e619c6165a9704aba21316c338f82631761a8acc11",
    "why": "no run manifest; its closeout states: COMPLETE CONFIRMATION RUNG: every frozen probe trained, generated, scored and verified off-pod; the frozen rule applied"
   },
   {
@@ -4415,8 +4423,8 @@
    "experiment_id": "phase_d2",
    "run_id": "d2_screening_20261015_203346",
    "root": "logs/stages/stage-1/phase_d2/runs/d2_screening_20261015_203346",
-   "n_files": 61,
-   "digest": "25d328665dff3ad8aa82e7c5517a50d205988c4589ec23610d5305e25e86e4db",
+   "n_files": 37,
+   "digest": "24442a93a1ed2345b7a537feb882c22b66cb028f29ea9e9dfc529f6e1180dbef",
    "why": "no run manifest; its closeout states: COMPLETE SCREENING RUNG: every frozen probe trained, generated, scored and verified off-pod; the frozen rule applied"
   },
   {
@@ -4431,8 +4439,8 @@
    "experiment_id": "phase_d3",
    "run_id": "d3_probes_20261017_110022",
    "root": "logs/stages/stage-1/phase_d3/runs/d3_probes_20261017_110022",
-   "n_files": 31,
-   "digest": "9e83ba1539546cb34b0195f3604c6a2f40976be50d5fc08953d59f81bd936651",
+   "n_files": 22,
+   "digest": "e3988d1a5b94024396551b9dcc913acba7b63db8141b0cfc3f34446509d88e25",
    "why": "no run manifest; its closeout states: COMPLETE: three registered probes trained from the D3 initialization, generated, scored, verified off-pod and paired with q2's and B's imported units; the registered EXPLORATORY comparison applied"
   },
   {

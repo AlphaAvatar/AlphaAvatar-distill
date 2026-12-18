@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-18 (UTC). U-FL-Merge TRAINING RUNNING: `ufl_merge_train_20261218_114503` (granted after the review of `0094f9d7`: $38.00 per session and cumulative, $1.00 reserve; plan `c3fc2974…` frozen), pod `q9llnlcynjis03` created 11:46:53Z at $1.09/h; engine check PASSED 11:56Z, training from 11:56Z (9,701 steps, ~23 h), then both modes' evaluation. U-FL-Merge BUILT: after the review of `63b86106` passed, the $50 top-up arrived and the project cap rose to $1,465. `ufl_merge_build` finished in two attempts for $1.2174, and the merged init (`0cb46f99…`) is adopted, archived on the dev box and on the relay as the training's input. The real training plan is written; `ufl_merge_train` is NOT granted (`docs/stages/stage-1/depth_recurrence/UFL_MERGE.md`). Earlier the same day: two $0 revisions (the build's takeover, the dev-box archive plan, the final's retire gate). U-FL's recurrent structure and V3-MSE-R's recovery with each shared block initialized by the aligned equal-weight merge of its teacher span (`M-align-eq`); layer selection paused. Implemented and checked at $0; the real init is NOT built (a paid L40S build, its own grant); training does not fit what is left under the $1,415 cap ($22.641 short with the build). FL Phase B COMPLETE and reviewed (single seed, exploratory; FL close to V3-MSE-R, equivalence not established; no second seed for now). R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
+**Updated:** 2026-12-18 (UTC). U-FL-Merge TRAINING RUNNING: `ufl_merge_train_20261218_114503` (granted after the review of `0094f9d7`; plan `c3fc2974…` frozen; one L40S pod billing, $38.00 cap). FL-Next PREPARED at $0 (maintainer brief 2026-12-18; `docs/stages/stage-1/depth_recurrence/FL_NEXT.md`): R-FL's and U-FL's kept layers and weights with each deleted logical position filled by the next kept layer, one pair session after U-FL-Merge's closeout, review, top-up and grant; nothing granted, issued or run. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,7 +9,15 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. U-FL-MERGE TRAINING RUNNING (ufl_merge_train_20261218_114503, ONE L40S POD BILLING, $38.00 CAP). FL ROUND COMPLETE AND REVIEWED (2026-12-17); NO SECOND SEED FOR NOW. ONE POD RUNNING AND BILLING (q9llnlcynjis03, $1.09/h), NO VOLUME (as read live 2026-12-18T11:46Z; a session reads the provider live before acting).**
+**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. U-FL-MERGE TRAINING RUNNING (ufl_merge_train_20261218_114503, ONE L40S POD BILLING, $38.00 CAP). FL-NEXT PREPARED AT $0 (NOT GRANTED). FL ROUND COMPLETE AND REVIEWED (2026-12-17); NO SECOND SEED FOR NOW. ONE POD RUNNING AND BILLING (q9llnlcynjis03, $1.09/h), NO VOLUME (as read live 2026-12-18T11:46Z; a session reads the provider live before acting).**
+- **FL-Next PREPARED at $0 (maintainer brief 2026-12-18; `docs/stages/stage-1/depth_recurrence/FL_NEXT.md`).** Arms
+  `depth_loop_rfl_next_mse` / `depth_loop_ufl_next_mse` (bases `RFLN` / `UFLN`): R-FL's and U-FL's 16 kept layers and
+  untrained weights (the same bytes and relay copies), each deleted position filled by `a_next(p) = min{k in K : k >= p}`
+  (core `layer_merge.spans_to_next_kept_block`); the brief's four execution counts hold. Plans derived (67 of 584 leaves
+  differ from the original plans, all declared); pair kind `v3_mse_fl_next_train` registered (200 GB disk). Proposed:
+  expected $55.43, cap $72.8696, reserve $1.00; $31.07-$41.73 short after U-FL-Merge (recommend $45 top-up, cap
+  $1,510); relay 12.53 GiB short after U-FL-Merge's closeout (recommend moving the two FL finals to the dev box).
+  Developed in the worktree `~/AlphaAvatar-distill-next`; U-FL-Merge's design, plan, evidence and pod untouched.
 - **U-FL-Merge training RUNNING (maintainer review of `0094f9d7`, 2026-12-18).** `ufl_merge_train` granted:
   $38.00 per session and cumulative, $1.00 reserve, one secure L40S at most $1.11/h, 150 GB. Plan `c3fc2974…` frozen
   (the grant binds it and the init record `c94a4c5e…`). Session `ufl_merge_train_20261218_114503`: pod
@@ -5097,8 +5105,8 @@ these by hand; run the deriver.**
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
 | project cap, records basis (run and campaign closeouts) | `$1343.4452` spent of `$1465.0000`, leaving `$121.5548`: misses provider charges no run record owns, so it is NOT the headroom |
-| project cap, newest committed provider snapshot (fetched 2026-12-03T08:01:37+00:00, `logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json`) | committed `$1395.3236`, leaving `$69.6764` |
-| project cap, newest recorded live provider read (2026-12-18T10:54:13+00:00, `logs/stages/stage-1/depth_recurrence/runs/ufl_merge_build_20261218_105258/runtime/session.json :: live_position`) | committed `$1394.6337`, leaving `$70.3663`, balance `$70.3698` |
+| project cap, newest committed provider snapshot (fetched 2026-12-03T08:01:37+00:00, `logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json`) | committed `$1396.8041`, leaving `$68.1959` |
+| project cap, newest recorded live provider read (2026-12-18T11:42:55+00:00, `logs/stages/stage-1/depth_recurrence/budget/approvals/dmr1_ufl_merge_train_grant.json :: position_at_proposal`) | committed `$1394.8584`, leaving `$70.1416`, balance `$70.1489` |
 
 **A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.**
 

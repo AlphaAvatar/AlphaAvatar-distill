@@ -855,14 +855,18 @@ def test_the_launchers_kinds_grants_and_an_artifact_for_another_arm_is_refused(t
     #: prepared, not granted) a training kind of its own grant; the study's top-level grant stays V2's
     #: + the pair kind of 2026-12-14 (V3-MSE-R-FL and V3-MSE-U-FL trained together)
     #: + U-FL-Merge's build and training kinds (2026-12-17, prepared, not granted), each its own grant
+    #: + FL-Next's pair kind (2026-12-18, prepared, not granted): the next-kept fill of R-FL's and U-FL's structures
     assert L6.STUDY.kinds == ("v3_mse_diag", "ufl_merge_build", "dmr1_loop_train", "v3_mse_train", "v3_mse_fl_train",
-                              "ufl_merge_train")
+                              "ufl_merge_train", "v3_mse_fl_next_train")
     assert str(L6.STUDY.grant).endswith("dmr1_dmr1_loop_train_grant.json")
     assert L6.VARIANT.train_kinds == {"dmr1_loop_train": ("depth_loop_kept", "depth_loop_split"),
                                       "v3_mse_train": ("depth_loop_real_mse",),
                                       "v3_mse_fl_train": ("depth_loop_rfl_mse", "depth_loop_ufl_mse"),
-                                      "ufl_merge_train": ("depth_loop_ufl_merge_mse",)}
-    assert L6.VARIANT.pair_kinds == {"v3_mse_fl_train": ("depth_loop_rfl_mse", "depth_loop_ufl_mse")}
+                                      "ufl_merge_train": ("depth_loop_ufl_merge_mse",),
+                                      "v3_mse_fl_next_train": ("depth_loop_rfl_next_mse", "depth_loop_ufl_next_mse")}
+    assert L6.VARIANT.pair_kinds == {"v3_mse_fl_train": ("depth_loop_rfl_mse", "depth_loop_ufl_mse"),
+                                     "v3_mse_fl_next_train": ("depth_loop_rfl_next_mse", "depth_loop_ufl_next_mse")}
+    assert L6.VARIANT.pair_disk_gb == {"v3_mse_fl_next_train": 200}
     assert str(L6.VARIANT.grant_path("v3_mse_train")).endswith("dmr1_v3_mse_train_grant.json")
     assert {k: str(g) for k, g, _ in L.STUDY.kind_grants} == {
         k: f"logs/stages/stage-1/depth_merge/budget/approvals/dmr1_{k}_grant.json" for k in L.STUDY.kinds}

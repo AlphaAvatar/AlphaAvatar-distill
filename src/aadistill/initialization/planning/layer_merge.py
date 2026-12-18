@@ -10,6 +10,8 @@ argument.
 
 * `spans_from_kept_blocks`: each removed block joins the nearest kept block BEFORE it (the merged block stands where its
   span starts and receives the span's input); a run of consecutive removed blocks joins as a whole.
+* `spans_to_next_kept_block`: the mirror rule, each removed block joins the nearest kept block AFTER it; the kept block
+  is its span's LAST member. A reader that takes a span's first member as its kept block is wrong for these spans.
 * `linear_assignment`: an exact maximum-weight perfect matching on a square score matrix -- the shortest augmenting
   path algorithm with dual variables (Crouse 2016, "On implementing 2D rectangular assignment algorithms", the method
   `scipy.optimize.linear_sum_assignment` implements), in float64 torch so it runs where the statistics are. Tie rule:
@@ -73,6 +75,22 @@ def spans_from_kept_blocks(n_root: int, kept: Sequence[int]) -> list[tuple[int, 
         raise LayerMergeError(f"blocks {list(range(kept[0]))} precede every kept block; no kept block absorbs them")
     bounds = kept[1:] + [n_root]
     return [tuple(range(k, b)) for k, b in zip(kept, bounds)]
+
+
+def spans_to_next_kept_block(n_root: int, kept: Sequence[int]) -> list[tuple[int, ...]]:
+    """One span per kept block: the removed blocks after the previous kept block, then the kept block itself -- each
+    removed block ``p`` joins ``min{k in kept : k >= p}``, the nearest kept block AFTER it (the mirror of
+    `spans_from_kept_blocks`). Span ``j`` ends at ``kept[j]``, so its kept block is its LAST member, never its first;
+    span ``j`` is still the ``j``-th kept block's, so a schedule over these spans executes block ``j`` (whatever the
+    block holds) at every position of the span. A removed block with no kept block after it is refused."""
+    kept = [int(k) for k in kept]
+    if kept != sorted(set(kept)) or not kept or kept[0] < 0 or kept[-1] >= n_root:
+        raise LayerMergeError(f"kept blocks {kept} are not increasing indices into {n_root} root blocks")
+    if kept[-1] != n_root - 1:
+        raise LayerMergeError(f"blocks {list(range(kept[-1] + 1, n_root))} follow every kept block; no kept block "
+                              "takes them")
+    starts = [0] + [k + 1 for k in kept[:-1]]
+    return [tuple(range(s, k + 1)) for s, k in zip(starts, kept)]
 
 
 def groups_from_kept_blocks(n_root: int, kept: Sequence[int], *, separate_run_min: int | None = None) -> list[dict]:

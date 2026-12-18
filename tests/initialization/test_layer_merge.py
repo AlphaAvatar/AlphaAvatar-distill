@@ -32,6 +32,33 @@ def test_spans_join_each_removed_block_to_the_kept_block_before_it():
         LM.spans_from_kept_blocks(6, [1, 3, 5])            #: block 0 has no kept block before it
 
 
+@pytest.mark.parametrize("n,kept", [(3, [0, 2]), (7, [0, 3, 6]), (10, [0, 1, 2, 5, 9]), (5, [0, 4]), (4, [0, 1, 2, 3])])
+def test_spans_join_each_removed_block_to_the_kept_block_after_it(n, kept):
+    """Every position p goes to min{k in kept : k >= p}: the spans tile 0 .. n-1 in order, one per kept block, the
+    kept block LAST in its span; the previous-block rule's spans are other spans over the same kept blocks."""
+    spans = LM.spans_to_next_kept_block(n, kept)
+    assert [p for s in spans for p in s] == list(range(n))
+    assert [s[-1] for s in spans] == kept
+    owner = {p: kept[j] for j, s in enumerate(spans) for p in s}
+    assert owner == {p: min(k for k in kept if k >= p) for p in range(n)}
+    prev = LM.spans_from_kept_blocks(n, kept)
+    assert [s[0] for s in prev] == kept
+    assert (spans == prev) == (kept == list(range(n)))        #: the rules agree only when nothing is removed
+
+
+def test_the_brief_s_examples_move_the_removed_positions_to_the_next_kept_block():
+    from aadistill.initialization.adapters.recurrent_depth import schedule_from_spans
+    for n, kept, before, after in ((3, [0, 2], [0, 0, 2], [0, 2, 2]), (7, [0, 3, 6], [0, 0, 0, 3, 3, 3, 6],
+                                                                       [0, 3, 3, 3, 6, 6, 6])):
+        for rule, want in ((LM.spans_from_kept_blocks, before), (LM.spans_to_next_kept_block, after)):
+            l2b = schedule_from_spans(rule(n, kept))["layer_to_block"]
+            assert [kept[b] for b in l2b] == want
+    with pytest.raises(LM.LayerMergeError):
+        LM.spans_to_next_kept_block(6, [0, 2, 4])          #: block 5 has no kept block after it
+    with pytest.raises(LM.LayerMergeError):
+        LM.spans_to_next_kept_block(6, [0, 4, 2, 5])
+
+
 def _brute(score):
     n = score.shape[0]
     return max(sum(float(score[i, p[i]]) for i in range(n)) for p in itertools.permutations(range(n)))

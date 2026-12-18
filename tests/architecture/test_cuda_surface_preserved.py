@@ -3076,6 +3076,17 @@ ROUNDS: tuple[tuple[str, str, dict[str, str]], ...] = (
             "fold before mean; the singleton unchanged; a layer merged with its permuted copies keeps its function). "
             "Host float64 arithmetic only. NO CUDA SURFACE CHANGE.",
      }),
+    ("0094f9d74c77d8a43cf7d84b4ae8e837b3af8609",
+     "Next-kept fill of the FL structures, prepared at $0 (maintainer brief 2026-12-18 UTC)",
+     {
+        "src/aadistill/initialization/planning/layer_merge.py":
+            "NEW FUNCTION `spans_to_next_kept_block(n_root, kept)`: the mirror of `spans_from_kept_blocks` -- each "
+            "removed block p joins min{k in kept : k >= p}, so span j ends at kept[j] (its kept block is the span's "
+            "LAST member); a removed block after the last kept block is refused. Integer index arithmetic only; no "
+            "existing function changes, so every earlier schedule, merge and record derives as before. No model, "
+            "experiment or layer is named (tests/initialization/test_layer_merge.py: the spans tile 0..n-1, each "
+            "position's owner is the next kept block, the brief's two examples, the refusals). NO CUDA SURFACE CHANGE.",
+     }),
 )
 
 

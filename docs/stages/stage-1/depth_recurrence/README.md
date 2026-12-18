@@ -9,6 +9,17 @@ registered recipe and packing). It is DMR1's second variant (review report:
 pre-training gradient diagnostic on R's init is the only authorized work; section 4 keeps the 2026-11-26 design as it
 was. Stage 6 is not started.
 
+**Status (2026-12-18 UTC, latest): FL-Next PREPARED at $0, nothing granted; U-FL-Merge training running**
+([`FL_NEXT.md`](FL_NEXT.md), [`UFL_MERGE.md`](UFL_MERGE.md)). The maintainer's brief of 2026-12-18: finish U-FL-Merge
+as frozen (`ufl_merge_train_20261218_114503`, granted after the review of `0094f9d7`), and prepare two new arms that
+keep R-FL's and U-FL's kept layers and untrained weights but fill each deleted logical position with the NEXT kept
+layer's block (`a_next(p) = min{k in K : k >= p}`, the core's `layer_merge.spans_to_next_kept_block`): V3-MSE-R-FL-Next
+and V3-MSE-U-FL-Next, each compared with its original arm in both modes, trained together in one pair session after
+U-FL-Merge's closeout. The four execution counts of the brief hold; both arms reuse their original arm's weights and
+relay copy byte for byte; their real plans differ from the original plans only in the declared leaves (67 of 584).
+The pair needs $72.8696 (expected $55.43) and 12.53 GiB more relay room than U-FL-Merge's closeout leaves; the
+proposal recommends a $45 top-up and cap, and moving the two FL finals to the dev box. Nothing issued or run.
+
 **Status (2026-12-18 UTC, later): U-FL-Merge BUILT** ([`UFL_MERGE.md`](UFL_MERGE.md) sections 7 and 10). Granted
 after the review of `63b86106` (the $50 top-up arrived; the project cap rose to $1,465), `ufl_merge_build` finished in
 two attempts for $1.2174: the first did the statistics and all 20 alignments and failed on a missing work directory,

@@ -57,7 +57,9 @@ EXECUTION_BY_ARM = {"depth_loop_split": REPO / "configs/stages/stage-1/depth_rec
                     "depth_loop_real_mse": REPO / "configs/stages/stage-1/depth_recurrence/execution_v3_mse.json",
                     "depth_loop_rfl_mse": REPO / "configs/stages/stage-1/depth_recurrence/execution_v3_mse_fl.json",
                     "depth_loop_ufl_mse": REPO / "configs/stages/stage-1/depth_recurrence/execution_v3_mse_fl.json",
-                    "depth_loop_ufl_merge_mse": REPO / "configs/stages/stage-1/depth_recurrence/execution_ufl_merge.json"}
+                    "depth_loop_ufl_merge_mse": REPO / "configs/stages/stage-1/depth_recurrence/execution_ufl_merge.json",
+                    "depth_loop_rfl_next_mse": REPO / "configs/stages/stage-1/depth_recurrence/execution_fl_next.json",
+                    "depth_loop_ufl_next_mse": REPO / "configs/stages/stage-1/depth_recurrence/execution_fl_next.json"}
 #: the unit-config fields an execution entry may set (`loss`), each a protocol-neutral step of the design's
 #: training.memory.on_oom, recorded as a deviation in the unit's config and its hash
 EXECUTION_LOSS_KEYS = ("kd_chunk",)

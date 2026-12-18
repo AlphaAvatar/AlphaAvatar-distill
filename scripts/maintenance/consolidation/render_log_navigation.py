@@ -792,8 +792,9 @@ def running_line(root: Path, run_root: str | None, run_id: str) -> str:
     except (OSError, ValueError):
         doc = {}
     if not doc:
-        return (f"newest run {run_id}: no closeout recorded -- read the provider live before "
-                "taking anything as stopped")
+        #: the same prefix as a closed-out run's line: this is a record (none yet), never a live read
+        return (f"as recorded, not read live: newest run {run_id}: no closeout recorded -- read the provider live "
+                "before taking anything as stopped")
     gone = doc.get("provider_confirms_gone")
     rec = doc.get("provider_reconciliation_after") or {}
     left = (f"; after it the account held pods {rec.get('pods')}, volumes "

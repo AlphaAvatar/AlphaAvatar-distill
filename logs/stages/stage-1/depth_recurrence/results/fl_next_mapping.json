@@ -1,0 +1,1746 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.fl_next_mapping/v1",
+ "round": "FL-Next",
+ "round_design": {
+  "path": "configs/stages/stage-1/depth_recurrence/fl_next_design.json",
+  "sha256": "8f86f4f9e7a3e9ef870a3803eec91ed7aec095876bc97d4a01c02ce68deb0c83"
+ },
+ "index_base": 0,
+ "rule": "a_next(p) = min{k in K : k >= p} for every logical position p = 0 .. 35, K the arm's 16 kept teacher layers (the original FL arm's, unchanged); layer_to_block[p] = the index of a_next(p) in K, i.e. the parameter block that holds teacher layer a_next(p)'s untrained weights in the original kept set; a kept position k runs its own block (a_next(k) = k)",
+ "arms": {
+  "depth_loop_rfl_next_mse": {
+   "label": "V3-MSE-R-FL-Next",
+   "original_arm": "depth_loop_rfl_mse",
+   "fill": "next",
+   "rule": "a_next(p) = min{k in K : k >= p} for every logical position p = 0 .. 35, K the arm's 16 kept teacher layers (the original FL arm's, unchanged); layer_to_block[p] = the index of a_next(p) in K, i.e. the parameter block that holds teacher layer a_next(p)'s untrained weights in the original kept set; a kept position k runs its own block (a_next(k) = k)",
+   "kept_layers": [
+    0,
+    2,
+    3,
+    5,
+    6,
+    10,
+    13,
+    14,
+    15,
+    16,
+    17,
+    19,
+    25,
+    33,
+    34,
+    35
+   ],
+   "spans": [
+    [
+     0
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     3
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     6
+    ],
+    [
+     7,
+     8,
+     9,
+     10
+    ],
+    [
+     11,
+     12,
+     13
+    ],
+    [
+     14
+    ],
+    [
+     15
+    ],
+    [
+     16
+    ],
+    [
+     17
+    ],
+    [
+     18,
+     19
+    ],
+    [
+     20,
+     21,
+     22,
+     23,
+     24,
+     25
+    ],
+    [
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33
+    ],
+    [
+     34
+    ],
+    [
+     35
+    ]
+   ],
+   "layer_to_block": [
+    0,
+    1,
+    1,
+    2,
+    3,
+    3,
+    4,
+    5,
+    5,
+    5,
+    5,
+    6,
+    6,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    11,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    14,
+    15
+   ],
+   "root_layer_of_layer": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35
+   ],
+   "n_logical_layers": 36,
+   "n_parameter_blocks": 16,
+   "executions_per_block": [
+    1,
+    2,
+    1,
+    2,
+    1,
+    4,
+    3,
+    1,
+    1,
+    1,
+    1,
+    2,
+    6,
+    8,
+    1,
+    1
+   ],
+   "block_source_teacher_layer": [
+    0,
+    2,
+    3,
+    5,
+    6,
+    10,
+    13,
+    14,
+    15,
+    16,
+    17,
+    19,
+    25,
+    33,
+    34,
+    35
+   ],
+   "executed_teacher_layer": {
+    "before": [
+     0,
+     0,
+     2,
+     3,
+     3,
+     5,
+     6,
+     6,
+     6,
+     6,
+     10,
+     10,
+     10,
+     13,
+     14,
+     15,
+     16,
+     17,
+     17,
+     19,
+     19,
+     19,
+     19,
+     19,
+     19,
+     25,
+     25,
+     25,
+     25,
+     25,
+     25,
+     25,
+     25,
+     33,
+     34,
+     35
+    ],
+    "after": [
+     0,
+     2,
+     2,
+     3,
+     5,
+     5,
+     6,
+     10,
+     10,
+     10,
+     10,
+     13,
+     13,
+     13,
+     14,
+     15,
+     16,
+     17,
+     19,
+     19,
+     25,
+     25,
+     25,
+     25,
+     25,
+     25,
+     33,
+     33,
+     33,
+     33,
+     33,
+     33,
+     33,
+     33,
+     34,
+     35
+    ]
+   },
+   "blocks": [
+    {
+     "block": 0,
+     "source_teacher_layer": 0,
+     "source_teacher_layer_1based": 1,
+     "logical_positions_before": [
+      0,
+      1
+     ],
+     "logical_positions_after": [
+      0
+     ],
+     "executions_before": 2,
+     "executions_after": 1
+    },
+    {
+     "block": 1,
+     "source_teacher_layer": 2,
+     "source_teacher_layer_1based": 3,
+     "logical_positions_before": [
+      2
+     ],
+     "logical_positions_after": [
+      1,
+      2
+     ],
+     "executions_before": 1,
+     "executions_after": 2
+    },
+    {
+     "block": 2,
+     "source_teacher_layer": 3,
+     "source_teacher_layer_1based": 4,
+     "logical_positions_before": [
+      3,
+      4
+     ],
+     "logical_positions_after": [
+      3
+     ],
+     "executions_before": 2,
+     "executions_after": 1
+    },
+    {
+     "block": 3,
+     "source_teacher_layer": 5,
+     "source_teacher_layer_1based": 6,
+     "logical_positions_before": [
+      5
+     ],
+     "logical_positions_after": [
+      4,
+      5
+     ],
+     "executions_before": 1,
+     "executions_after": 2
+    },
+    {
+     "block": 4,
+     "source_teacher_layer": 6,
+     "source_teacher_layer_1based": 7,
+     "logical_positions_before": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "logical_positions_after": [
+      6
+     ],
+     "executions_before": 4,
+     "executions_after": 1
+    },
+    {
+     "block": 5,
+     "source_teacher_layer": 10,
+     "source_teacher_layer_1based": 11,
+     "logical_positions_before": [
+      10,
+      11,
+      12
+     ],
+     "logical_positions_after": [
+      7,
+      8,
+      9,
+      10
+     ],
+     "executions_before": 3,
+     "executions_after": 4
+    },
+    {
+     "block": 6,
+     "source_teacher_layer": 13,
+     "source_teacher_layer_1based": 14,
+     "logical_positions_before": [
+      13
+     ],
+     "logical_positions_after": [
+      11,
+      12,
+      13
+     ],
+     "executions_before": 1,
+     "executions_after": 3
+    },
+    {
+     "block": 7,
+     "source_teacher_layer": 14,
+     "source_teacher_layer_1based": 15,
+     "logical_positions_before": [
+      14
+     ],
+     "logical_positions_after": [
+      14
+     ],
+     "executions_before": 1,
+     "executions_after": 1
+    },
+    {
+     "block": 8,
+     "source_teacher_layer": 15,
+     "source_teacher_layer_1based": 16,
+     "logical_positions_before": [
+      15
+     ],
+     "logical_positions_after": [
+      15
+     ],
+     "executions_before": 1,
+     "executions_after": 1
+    },
+    {
+     "block": 9,
+     "source_teacher_layer": 16,
+     "source_teacher_layer_1based": 17,
+     "logical_positions_before": [
+      16
+     ],
+     "logical_positions_after": [
+      16
+     ],
+     "executions_before": 1,
+     "executions_after": 1
+    },
+    {
+     "block": 10,
+     "source_teacher_layer": 17,
+     "source_teacher_layer_1based": 18,
+     "logical_positions_before": [
+      17,
+      18
+     ],
+     "logical_positions_after": [
+      17
+     ],
+     "executions_before": 2,
+     "executions_after": 1
+    },
+    {
+     "block": 11,
+     "source_teacher_layer": 19,
+     "source_teacher_layer_1based": 20,
+     "logical_positions_before": [
+      19,
+      20,
+      21,
+      22,
+      23,
+      24
+     ],
+     "logical_positions_after": [
+      18,
+      19
+     ],
+     "executions_before": 6,
+     "executions_after": 2
+    },
+    {
+     "block": 12,
+     "source_teacher_layer": 25,
+     "source_teacher_layer_1based": 26,
+     "logical_positions_before": [
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+     ],
+     "logical_positions_after": [
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+     ],
+     "executions_before": 8,
+     "executions_after": 6
+    },
+    {
+     "block": 13,
+     "source_teacher_layer": 33,
+     "source_teacher_layer_1based": 34,
+     "logical_positions_before": [
+      33
+     ],
+     "logical_positions_after": [
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33
+     ],
+     "executions_before": 1,
+     "executions_after": 8
+    },
+    {
+     "block": 14,
+     "source_teacher_layer": 34,
+     "source_teacher_layer_1based": 35,
+     "logical_positions_before": [
+      34
+     ],
+     "logical_positions_after": [
+      34
+     ],
+     "executions_before": 1,
+     "executions_after": 1
+    },
+    {
+     "block": 15,
+     "source_teacher_layer": 35,
+     "source_teacher_layer_1based": 36,
+     "logical_positions_before": [
+      35
+     ],
+     "logical_positions_after": [
+      35
+     ],
+     "executions_before": 1,
+     "executions_after": 1
+    }
+   ],
+   "changed_positions": [
+    {
+     "position": 1,
+     "before": 0,
+     "after": 2
+    },
+    {
+     "position": 4,
+     "before": 3,
+     "after": 5
+    },
+    {
+     "position": 7,
+     "before": 6,
+     "after": 10
+    },
+    {
+     "position": 8,
+     "before": 6,
+     "after": 10
+    },
+    {
+     "position": 9,
+     "before": 6,
+     "after": 10
+    },
+    {
+     "position": 11,
+     "before": 10,
+     "after": 13
+    },
+    {
+     "position": 12,
+     "before": 10,
+     "after": 13
+    },
+    {
+     "position": 18,
+     "before": 17,
+     "after": 19
+    },
+    {
+     "position": 20,
+     "before": 19,
+     "after": 25
+    },
+    {
+     "position": 21,
+     "before": 19,
+     "after": 25
+    },
+    {
+     "position": 22,
+     "before": 19,
+     "after": 25
+    },
+    {
+     "position": 23,
+     "before": 19,
+     "after": 25
+    },
+    {
+     "position": 24,
+     "before": 19,
+     "after": 25
+    },
+    {
+     "position": 26,
+     "before": 25,
+     "after": 33
+    },
+    {
+     "position": 27,
+     "before": 25,
+     "after": 33
+    },
+    {
+     "position": 28,
+     "before": 25,
+     "after": 33
+    },
+    {
+     "position": 29,
+     "before": 25,
+     "after": 33
+    },
+    {
+     "position": 30,
+     "before": 25,
+     "after": 33
+    },
+    {
+     "position": 31,
+     "before": 25,
+     "after": 33
+    },
+    {
+     "position": 32,
+     "before": 25,
+     "after": 33
+    }
+   ],
+   "longest": {
+    "executions": 8,
+    "blocks": [
+     13
+    ],
+    "source_teacher_layers": [
+     33
+    ],
+    "logical_positions": {
+     "13": [
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33
+     ]
+    }
+   },
+   "endpoints": {
+    "first": {
+     "logical_position": 0,
+     "block": 0,
+     "source_teacher_layer": 0,
+     "executions": 1
+    },
+    "last": {
+     "logical_position": 35,
+     "block": 15,
+     "source_teacher_layer": 35,
+     "executions": 1
+    },
+    "both_kept": true
+   },
+   "hidden_state_pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     10,
+     10
+    ],
+    [
+     11,
+     11
+    ],
+    [
+     12,
+     12
+    ],
+    [
+     13,
+     13
+    ],
+    [
+     14,
+     14
+    ],
+    [
+     15,
+     15
+    ],
+    [
+     16,
+     16
+    ],
+    [
+     17,
+     17
+    ],
+    [
+     18,
+     18
+    ],
+    [
+     19,
+     19
+    ],
+    [
+     20,
+     20
+    ],
+    [
+     21,
+     21
+    ],
+    [
+     22,
+     22
+    ],
+    [
+     23,
+     23
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     25,
+     25
+    ],
+    [
+     26,
+     26
+    ],
+    [
+     27,
+     27
+    ],
+    [
+     28,
+     28
+    ],
+    [
+     29,
+     29
+    ],
+    [
+     30,
+     30
+    ],
+    [
+     31,
+     31
+    ],
+    [
+     32,
+     32
+    ],
+    [
+     33,
+     33
+    ],
+    [
+     34,
+     34
+    ],
+    [
+     35,
+     35
+    ]
+   ]
+  },
+  "depth_loop_ufl_next_mse": {
+   "label": "V3-MSE-U-FL-Next",
+   "original_arm": "depth_loop_ufl_mse",
+   "fill": "next",
+   "rule": "a_next(p) = min{k in K : k >= p} for every logical position p = 0 .. 35, K the arm's 16 kept teacher layers (the original FL arm's, unchanged); layer_to_block[p] = the index of a_next(p) in K, i.e. the parameter block that holds teacher layer a_next(p)'s untrained weights in the original kept set; a kept position k runs its own block (a_next(k) = k)",
+   "kept_layers": [
+    0,
+    1,
+    3,
+    6,
+    8,
+    11,
+    13,
+    16,
+    18,
+    20,
+    23,
+    25,
+    28,
+    30,
+    33,
+    35
+   ],
+   "spans": [
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     4,
+     5,
+     6
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     9,
+     10,
+     11
+    ],
+    [
+     12,
+     13
+    ],
+    [
+     14,
+     15,
+     16
+    ],
+    [
+     17,
+     18
+    ],
+    [
+     19,
+     20
+    ],
+    [
+     21,
+     22,
+     23
+    ],
+    [
+     24,
+     25
+    ],
+    [
+     26,
+     27,
+     28
+    ],
+    [
+     29,
+     30
+    ],
+    [
+     31,
+     32,
+     33
+    ],
+    [
+     34,
+     35
+    ]
+   ],
+   "layer_to_block": [
+    0,
+    1,
+    2,
+    2,
+    3,
+    3,
+    3,
+    4,
+    4,
+    5,
+    5,
+    5,
+    6,
+    6,
+    7,
+    7,
+    7,
+    8,
+    8,
+    9,
+    9,
+    10,
+    10,
+    10,
+    11,
+    11,
+    12,
+    12,
+    12,
+    13,
+    13,
+    14,
+    14,
+    14,
+    15,
+    15
+   ],
+   "root_layer_of_layer": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35
+   ],
+   "n_logical_layers": 36,
+   "n_parameter_blocks": 16,
+   "executions_per_block": [
+    1,
+    1,
+    2,
+    3,
+    2,
+    3,
+    2,
+    3,
+    2,
+    2,
+    3,
+    2,
+    3,
+    2,
+    3,
+    2
+   ],
+   "block_source_teacher_layer": [
+    0,
+    1,
+    3,
+    6,
+    8,
+    11,
+    13,
+    16,
+    18,
+    20,
+    23,
+    25,
+    28,
+    30,
+    33,
+    35
+   ],
+   "executed_teacher_layer": {
+    "before": [
+     0,
+     1,
+     1,
+     3,
+     3,
+     3,
+     6,
+     6,
+     8,
+     8,
+     8,
+     11,
+     11,
+     13,
+     13,
+     13,
+     16,
+     16,
+     18,
+     18,
+     20,
+     20,
+     20,
+     23,
+     23,
+     25,
+     25,
+     25,
+     28,
+     28,
+     30,
+     30,
+     30,
+     33,
+     33,
+     35
+    ],
+    "after": [
+     0,
+     1,
+     3,
+     3,
+     6,
+     6,
+     6,
+     8,
+     8,
+     11,
+     11,
+     11,
+     13,
+     13,
+     16,
+     16,
+     16,
+     18,
+     18,
+     20,
+     20,
+     23,
+     23,
+     23,
+     25,
+     25,
+     28,
+     28,
+     28,
+     30,
+     30,
+     33,
+     33,
+     33,
+     35,
+     35
+    ]
+   },
+   "blocks": [
+    {
+     "block": 0,
+     "source_teacher_layer": 0,
+     "source_teacher_layer_1based": 1,
+     "logical_positions_before": [
+      0
+     ],
+     "logical_positions_after": [
+      0
+     ],
+     "executions_before": 1,
+     "executions_after": 1
+    },
+    {
+     "block": 1,
+     "source_teacher_layer": 1,
+     "source_teacher_layer_1based": 2,
+     "logical_positions_before": [
+      1,
+      2
+     ],
+     "logical_positions_after": [
+      1
+     ],
+     "executions_before": 2,
+     "executions_after": 1
+    },
+    {
+     "block": 2,
+     "source_teacher_layer": 3,
+     "source_teacher_layer_1based": 4,
+     "logical_positions_before": [
+      3,
+      4,
+      5
+     ],
+     "logical_positions_after": [
+      2,
+      3
+     ],
+     "executions_before": 3,
+     "executions_after": 2
+    },
+    {
+     "block": 3,
+     "source_teacher_layer": 6,
+     "source_teacher_layer_1based": 7,
+     "logical_positions_before": [
+      6,
+      7
+     ],
+     "logical_positions_after": [
+      4,
+      5,
+      6
+     ],
+     "executions_before": 2,
+     "executions_after": 3
+    },
+    {
+     "block": 4,
+     "source_teacher_layer": 8,
+     "source_teacher_layer_1based": 9,
+     "logical_positions_before": [
+      8,
+      9,
+      10
+     ],
+     "logical_positions_after": [
+      7,
+      8
+     ],
+     "executions_before": 3,
+     "executions_after": 2
+    },
+    {
+     "block": 5,
+     "source_teacher_layer": 11,
+     "source_teacher_layer_1based": 12,
+     "logical_positions_before": [
+      11,
+      12
+     ],
+     "logical_positions_after": [
+      9,
+      10,
+      11
+     ],
+     "executions_before": 2,
+     "executions_after": 3
+    },
+    {
+     "block": 6,
+     "source_teacher_layer": 13,
+     "source_teacher_layer_1based": 14,
+     "logical_positions_before": [
+      13,
+      14,
+      15
+     ],
+     "logical_positions_after": [
+      12,
+      13
+     ],
+     "executions_before": 3,
+     "executions_after": 2
+    },
+    {
+     "block": 7,
+     "source_teacher_layer": 16,
+     "source_teacher_layer_1based": 17,
+     "logical_positions_before": [
+      16,
+      17
+     ],
+     "logical_positions_after": [
+      14,
+      15,
+      16
+     ],
+     "executions_before": 2,
+     "executions_after": 3
+    },
+    {
+     "block": 8,
+     "source_teacher_layer": 18,
+     "source_teacher_layer_1based": 19,
+     "logical_positions_before": [
+      18,
+      19
+     ],
+     "logical_positions_after": [
+      17,
+      18
+     ],
+     "executions_before": 2,
+     "executions_after": 2
+    },
+    {
+     "block": 9,
+     "source_teacher_layer": 20,
+     "source_teacher_layer_1based": 21,
+     "logical_positions_before": [
+      20,
+      21,
+      22
+     ],
+     "logical_positions_after": [
+      19,
+      20
+     ],
+     "executions_before": 3,
+     "executions_after": 2
+    },
+    {
+     "block": 10,
+     "source_teacher_layer": 23,
+     "source_teacher_layer_1based": 24,
+     "logical_positions_before": [
+      23,
+      24
+     ],
+     "logical_positions_after": [
+      21,
+      22,
+      23
+     ],
+     "executions_before": 2,
+     "executions_after": 3
+    },
+    {
+     "block": 11,
+     "source_teacher_layer": 25,
+     "source_teacher_layer_1based": 26,
+     "logical_positions_before": [
+      25,
+      26,
+      27
+     ],
+     "logical_positions_after": [
+      24,
+      25
+     ],
+     "executions_before": 3,
+     "executions_after": 2
+    },
+    {
+     "block": 12,
+     "source_teacher_layer": 28,
+     "source_teacher_layer_1based": 29,
+     "logical_positions_before": [
+      28,
+      29
+     ],
+     "logical_positions_after": [
+      26,
+      27,
+      28
+     ],
+     "executions_before": 2,
+     "executions_after": 3
+    },
+    {
+     "block": 13,
+     "source_teacher_layer": 30,
+     "source_teacher_layer_1based": 31,
+     "logical_positions_before": [
+      30,
+      31,
+      32
+     ],
+     "logical_positions_after": [
+      29,
+      30
+     ],
+     "executions_before": 3,
+     "executions_after": 2
+    },
+    {
+     "block": 14,
+     "source_teacher_layer": 33,
+     "source_teacher_layer_1based": 34,
+     "logical_positions_before": [
+      33,
+      34
+     ],
+     "logical_positions_after": [
+      31,
+      32,
+      33
+     ],
+     "executions_before": 2,
+     "executions_after": 3
+    },
+    {
+     "block": 15,
+     "source_teacher_layer": 35,
+     "source_teacher_layer_1based": 36,
+     "logical_positions_before": [
+      35
+     ],
+     "logical_positions_after": [
+      34,
+      35
+     ],
+     "executions_before": 1,
+     "executions_after": 2
+    }
+   ],
+   "changed_positions": [
+    {
+     "position": 2,
+     "before": 1,
+     "after": 3
+    },
+    {
+     "position": 4,
+     "before": 3,
+     "after": 6
+    },
+    {
+     "position": 5,
+     "before": 3,
+     "after": 6
+    },
+    {
+     "position": 7,
+     "before": 6,
+     "after": 8
+    },
+    {
+     "position": 9,
+     "before": 8,
+     "after": 11
+    },
+    {
+     "position": 10,
+     "before": 8,
+     "after": 11
+    },
+    {
+     "position": 12,
+     "before": 11,
+     "after": 13
+    },
+    {
+     "position": 14,
+     "before": 13,
+     "after": 16
+    },
+    {
+     "position": 15,
+     "before": 13,
+     "after": 16
+    },
+    {
+     "position": 17,
+     "before": 16,
+     "after": 18
+    },
+    {
+     "position": 19,
+     "before": 18,
+     "after": 20
+    },
+    {
+     "position": 21,
+     "before": 20,
+     "after": 23
+    },
+    {
+     "position": 22,
+     "before": 20,
+     "after": 23
+    },
+    {
+     "position": 24,
+     "before": 23,
+     "after": 25
+    },
+    {
+     "position": 26,
+     "before": 25,
+     "after": 28
+    },
+    {
+     "position": 27,
+     "before": 25,
+     "after": 28
+    },
+    {
+     "position": 29,
+     "before": 28,
+     "after": 30
+    },
+    {
+     "position": 31,
+     "before": 30,
+     "after": 33
+    },
+    {
+     "position": 32,
+     "before": 30,
+     "after": 33
+    },
+    {
+     "position": 34,
+     "before": 33,
+     "after": 35
+    }
+   ],
+   "longest": {
+    "executions": 3,
+    "blocks": [
+     3,
+     5,
+     7,
+     10,
+     12,
+     14
+    ],
+    "source_teacher_layers": [
+     6,
+     11,
+     16,
+     23,
+     28,
+     33
+    ],
+    "logical_positions": {
+     "3": [
+      4,
+      5,
+      6
+     ],
+     "5": [
+      9,
+      10,
+      11
+     ],
+     "7": [
+      14,
+      15,
+      16
+     ],
+     "10": [
+      21,
+      22,
+      23
+     ],
+     "12": [
+      26,
+      27,
+      28
+     ],
+     "14": [
+      31,
+      32,
+      33
+     ]
+    }
+   },
+   "endpoints": {
+    "first": {
+     "logical_position": 0,
+     "block": 0,
+     "source_teacher_layer": 0,
+     "executions": 1
+    },
+    "last": {
+     "logical_position": 35,
+     "block": 15,
+     "source_teacher_layer": 35,
+     "executions": 2
+    },
+    "both_kept": true
+   },
+   "hidden_state_pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     10,
+     10
+    ],
+    [
+     11,
+     11
+    ],
+    [
+     12,
+     12
+    ],
+    [
+     13,
+     13
+    ],
+    [
+     14,
+     14
+    ],
+    [
+     15,
+     15
+    ],
+    [
+     16,
+     16
+    ],
+    [
+     17,
+     17
+    ],
+    [
+     18,
+     18
+    ],
+    [
+     19,
+     19
+    ],
+    [
+     20,
+     20
+    ],
+    [
+     21,
+     21
+    ],
+    [
+     22,
+     22
+    ],
+    [
+     23,
+     23
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     25,
+     25
+    ],
+    [
+     26,
+     26
+    ],
+    [
+     27,
+     27
+    ],
+    [
+     28,
+     28
+    ],
+    [
+     29,
+     29
+    ],
+    [
+     30,
+     30
+    ],
+    [
+     31,
+     31
+    ],
+    [
+     32,
+     32
+    ],
+    [
+     33,
+     33
+    ],
+    [
+     34,
+     34
+    ],
+    [
+     35,
+     35
+    ]
+   ]
+  }
+ },
+ "boundary_checks": {
+  "checks": {
+   "depth_loop_rfl_next_mse:T0": {
+    "teacher_layer": 0,
+    "block": 0,
+    "expected": {
+     "before": 2,
+     "after": 1
+    },
+    "derived": {
+     "before": 2,
+     "after": 1
+    },
+    "holds": true
+   },
+   "depth_loop_rfl_next_mse:T6": {
+    "teacher_layer": 6,
+    "block": 4,
+    "expected": {
+     "before": 4,
+     "after": 1
+    },
+    "derived": {
+     "before": 4,
+     "after": 1
+    },
+    "holds": true
+   },
+   "depth_loop_ufl_next_mse:T6": {
+    "teacher_layer": 6,
+    "block": 3,
+    "expected": {
+     "before": 2,
+     "after": 3
+    },
+    "derived": {
+     "before": 2,
+     "after": 3
+    },
+    "holds": true
+   },
+   "depth_loop_ufl_next_mse:T35": {
+    "teacher_layer": 35,
+    "block": 15,
+    "expected": {
+     "before": 1,
+     "after": 2
+    },
+    "derived": {
+     "before": 1,
+     "after": 2
+    },
+    "holds": true
+   }
+  },
+  "all_hold": true
+ },
+ "span_start_readers_not_used": [
+  "scripts/stages/stage-1/depth_recurrence/v3_mse.py :: schedule (table_1based teacher_layer, longest_block) and the gradient report's teacher_layer_1based (sch['spans'][b][0])",
+  "scripts/stages/stage-1/depth_recurrence/v3_mse_fl.py :: schedule (table_1based, endpoints), longest",
+  "scripts/stages/stage-1/depth_recurrence/fl_result.py :: the mapping's blocks / teacher_layer_executed_at / endpoints",
+  "scripts/stages/stage-1/depth_merge/build_driver.py :: the merge build's anchor (s[0]; DMR1-M only)"
+ ],
+ "authorizes": "nothing"
+}

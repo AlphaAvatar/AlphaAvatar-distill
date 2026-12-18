@@ -1060,3 +1060,26 @@ New decision records of this owner are appended below.
 - Live before the issue (2026-12-18T11:44:31Z): committed $1,394.8584, $70.1416 left under the $1,465 cap, balance
   $70.1489, no pod, no volume; the kind's envelope is $38.00 with $0 spent; `budget --kind ufl_merge_train` is fundable
   with no problems.
+
+## 2026-12-18 (UTC) — FL-Next prepared at $0 (maintainer brief 2026-12-18); v3_mse_fl_next_train proposed, nothing granted
+
+- Brief (maintainer 2026-12-18): finish U-FL-Merge as frozen; prepare, at $0, two arms that keep R-FL's and U-FL's kept
+  layers and untrained weights and fill each deleted logical position with the NEXT kept layer's block
+  (`depth_loop_rfl_next_mse`, `depth_loop_ufl_next_mse`), each compared with its original FL arm; train them together
+  in one pair session only after U-FL-Merge's training, evaluation and closeout, the review of this preparation, a
+  top-up and a new budget grant. Funding is a condition of the issue, not of the preparation.
+- Proposed (`plans/proposal_v3_mse_fl_next_train.json`, `results/fl_next_quote.json`; NOT granted):
+  - one pod, two secure L40S at no more than $1.11/h each, any datacenter with stock, Container Disk at most 200 GB
+    (the FL pair's derived 146.2 GB peak plus margin; a single-arm attempt 150 GB), no network volume;
+  - expected $55.43 (the FL pair's measured 1,479.81 billed minutes at $2.22/h plus 200 GB), per-session and
+    cumulative cap $72.8696 over every attempt (the launcher's own pricing of 1,802.1 driver minutes), closeout reserve
+    $1.00; a later attempt of one arm alone at most $36.0138 and what the cumulative cap leaves.
+- Funding (read live 2026-12-18T18:58Z; nothing changed): cap $1,465, committed $1,403.188, $61.812 left, balance
+  $62.19. U-FL-Merge kept apart: $8.00 incurred so far (inside the committed figure), $19.34 not yet incurred to its
+  expected $27.34 ($30.00 to its $38.00 cap), its $1.00 reserve released at its closeout. This round needs $73.8696:
+  short $31.07 after U-FL-Merge at its expected cost, $41.73 at its cap. Recommended: a $45 top-up and the project cap
+  $1,465 -> $1,510, re-derived from U-FL-Merge's actual cost after its closeout.
+- Storage (read live 2026-12-18T18:59Z): after U-FL-Merge's closeout the relay has 46.96 GiB of headroom; the pair
+  needs 59.49 GiB (short 12.53 GiB). Proposed: the two FL finals (14.93 GiB, protected) moved to the dev box by a
+  verified relocation (2.40 GiB of slack), which needs the maintainer's approval; the dev box then has 1.60 GiB left at
+  the evidence bounds (below its 2 GiB reserve). No relay object of U-FL-Merge is touched by this preparation.

@@ -137,6 +137,10 @@ class Variant:
     #: session names no ``--arm`` (maintainer brief 2026-12-14); with ``--arm`` such a kind runs that arm alone, as
     #: any training kind does (a later attempt of an arm that is not done)
     pair_kinds: dict = field(default_factory=dict)
+    #: pair kind -> its whole pod's Container Disk in GB when the kind registers one from its own measured need
+    #: (AGENTS.md P8.5; FL-Next, 2026-12-18); a pair kind without an entry keeps 150 GB per arm, a single-arm session
+    #: of any kind 150 GB
+    pair_disk_gb: dict = field(default_factory=dict)
 
     @property
     def kinds(self) -> tuple[str, ...]:
@@ -1179,8 +1183,9 @@ def launch_spec(v: Variant, authorization: type, kind: str, minutes: float = 0.0
         from stages.depth_merge import plan as PL
         pa = pair_arms(v, kind, arm)
         if pa:
-            #: one container disk per arm (each its init, its save-point rotation, its final and its evaluations)
-            disk_gb = 150 * len(pa)
+            #: one container disk per arm (each its init, its save-point rotation, its final and its evaluations),
+            #: unless the kind registers its pod's measured need (``pair_disk_gb``)
+            disk_gb = int(v.pair_disk_gb.get(kind, 150 * len(pa)))
             desc, driver = (f"{v.key}: {', '.join(pa)} trained together on one pod, one GPU each, released at once "
                             "(SOB1's depth recipe) and evaluated at 8,192 tokens", DRIVERS["pair"])
         else:
