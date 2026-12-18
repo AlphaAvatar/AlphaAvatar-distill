@@ -2,14 +2,14 @@
  "schema": "aadistill.dmr1.proposal/v1",
  "study": "DMR1-R",
  "status": "proposed",
- "recorded_utc": "2026-12-17",
+ "recorded_utc": "2026-12-18",
  "gpus": {
   "NVIDIA L40S": 1.11
  },
  "gpu_count_max": 1,
  "project_cumulative_cap_usd": 1415.0,
  "position_at_proposal": {
-  "fetched_utc": "2026-12-17T19:49:46+00:00",
+  "fetched_utc": "2026-12-18T05:55:57+00:00",
   "provider_billed_usd": 1393.641,
   "committed_usd": 1393.641,
   "project_cap_usd": 1415.0,
@@ -23,7 +23,7 @@
  "granted_by": "nobody",
  "authorizes": "nothing: a proposal; the maintainer's grant decides",
  "kind": "ufl_merge_build",
- "design_sha256": "f1d1dde21aa12f9144b00763acc76756f5a945e7e40f4097a55994b1d74eef39",
+ "design_sha256": "ec58e63b5016142127ee686a7436b7e5058b2b6093098882242d879c9cfd7a66",
  "scope": "U-FL-Merge's init only: the alignment statistics and the M-align-eq merge of U-FL's 14 multi-member spans from the teacher, checked, put on the relay and handed off; no training, no eval-set-1",
  "ceiling_usd": 4.0,
  "per_session_hard_cap_usd": 3.0,
@@ -99,6 +99,12 @@
   "balance_usd": 21.3584879489,
   "project_fits": true,
   "balance_fits": true
+ },
+ "storage": {
+  "relay_adds_bytes": 4074832940,
+  "relay_headroom_after_gib": 43.502,
+  "dev_box_adds_bytes": 4544594988,
+  "closeout": "the init fetched to the dev box and verified (the archive plan); its relay copy stays: the training's input"
  },
  "money_rules": {
   "own_envelope": "its own grant; no closed grant's remainder funds anything here",

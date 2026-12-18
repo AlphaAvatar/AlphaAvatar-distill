@@ -1,8 +1,10 @@
 # U-FL-Merge（V3-MSE-U-FL-Merge）：训练前准备与审核方案
 
-**状态（2026-12-17 UTC）：PREPARED at $0，READY_FOR_REVIEW。** 本轮没有签发、发行或运行任何付费会话。真实 merge 初始化**尚未构建**：
-它需要一次付费 GPU 构建（第 10 节第一部分，独立申请）。正式训练与评测只准备了命令（第 11 节），没有执行。
-已关闭的 Phase B 授权（`v3_mse_fl_train`）不资助本轮任何部分。
+**状态（2026-12-18 UTC）：PREPARED at $0，第二次提交审核。** 维护者已接受 `M-align-eq` 的科学定义与固定 U-FL 对照方案
+（2026-12-18 对 `f9e0acff` 的审核）；本次修订只做 $0 修复：构建 `--resume` 的真实接管链路（第 6 节）、开发机盘点清理与存放方案
+（第 10 节）、报告口径。本轮没有签发、发行或运行任何付费会话。真实 merge 初始化**尚未构建**：它需要一次付费 GPU 构建
+（第 10 节第一部分，独立申请）。正式训练与评测只准备了命令（第 11 节），没有执行。已关闭的 Phase B 授权（`v3_mse_fl_train`）
+不资助本轮任何部分。维护者计划在审核通过后充值 $50；在到账之前，本报告不把它计入资金。
 
 本文件是本轮唯一的主报告；配置、代码与记录的位置见第 2 节。
 
@@ -23,9 +25,15 @@
   - 开发机上无教师的真实合同与身份核对。
   - 资金、余额、relay 与开发机空间的只读读取。
   - 两份报价和提案。
-- **资金**：构建可由当前余量覆盖（需 $5.00，剩 $21.359）。构建加训练需 $44.00，项目上限余量与 provider 余额各缺 **$22.641**；
-  若构建按预期花 $1.44，训练（需 $39.00）还缺 **$19.081**。本轮不扩大预算、不充值（第 10 节）。
-- **存储**：relay 现有余量 47.297 GiB，构建加 3.79 GiB 后为 43.502 GiB；训练需 40.0 GiB，余 3.506 GiB。不需要新存储。
+- **资金**（2026-12-18 05:55 UTC 只读）：构建可由当前余量覆盖（需 $5.00，剩 $21.359）。构建加训练需 $44.00，项目上限余量与
+  provider 余额各缺 **$22.641**；若构建按预期花 $1.44，训练（需 $39.00）还缺 **$19.081**。本轮不扩大预算、不提高累计上限
+  （第 10 节）。
+- **构建接续（修订）**：原 `--resume` 调用的 `depth_margin_selection.driver.restore` 只认 `journals/*.json`、`inits/*.json`，
+  对本实验的目录和归档都恢复 0 个文件。现改用保持相对路径的既有接管实现，加清单核验，上一 attempt 的报告不再带入（第 6 节）。
+- **开发机（修订）**：在既有规则覆盖的范围内清理，实测释放 3,222,810,624 B，空闲 33.50 GiB。新 init 与 final 改为在开发机
+  长期归档，relay 副本在核验落盘后按方案移除（第 10 节）。
+- **存储**：relay 现有余量 47.297 GiB；构建后 43.502 GiB；训练保存点轮转峰值时余 **3.506 GiB**（峰值余量，不是永久占用）。
+  收尾归档后，本轮在 relay 的永久占用约 0.188 GiB；开发机累计峰值 13.198 GiB，之后约剩 20.3 GiB。不需要新存储。
 
 ## 1. 科学定位
 
@@ -44,14 +52,16 @@
 | 实验臂 | `depth_loop_ufl_merge_mse`，base `UFLM`（U-FL 的结构与调度，merge 初始化） |
 | 方法 ID | `M-align-eq`（与历史 `M-avg`、`M-act` 区分；V3-MSE-Mix 的身份不复用、不重新解释） |
 | 会话类型 | `ufl_merge_build`（构建，自有授权）；`ufl_merge_train`（恢复训练与两种模式评测，自有授权） |
-| 注册的 merge 设计 | `configs/stages/stage-1/depth_recurrence/ufl_merge_design.json`（sha256 `f1d1dde2…`） |
-| 训练设计（生成） | `configs/stages/stage-1/depth_recurrence/ufl_merge_training_design.json`（`bd9cda0b…`），由 FL 设计派生 |
+| 注册的 merge 设计 | `configs/stages/stage-1/depth_recurrence/ufl_merge_design.json`（sha256 `ec58e63b…`；2026-12-18 只改存储声明与状态，产物身份不变） |
+| 训练设计（生成） | `configs/stages/stage-1/depth_recurrence/ufl_merge_training_design.json`（`04e0e962…`），由 FL 设计派生 |
 | 执行设置（生成） | `configs/stages/stage-1/depth_recurrence/execution_ufl_merge.json`（`cf785956…`），U-FL 条目原样 |
 | 核心函数 | `src/aadistill/initialization/planning/layer_merge.py :: merge_aligned_uniform` |
 | 实例与驱动 | `scripts/stages/stage-1/depth_recurrence/ufl_merge.py`、`ufl_merge_build.py`、`ufl_merge_result.py` |
 | 启动器接入 | `depth_recurrence/launch.py`（两种会话类型）、`depth_merge/common.py`（实验臂）、`depth_merge/plan.py`（执行文件）、`depth_recurrence/schedule.py`（base `UFLM`，调度即 U-FL 的） |
 | 差异记录 | `logs/stages/stage-1/depth_recurrence/results/ufl_merge_design_diff.json`、`ufl_merge_plan_diff.json`（预计计划） |
-| 报价与提案 | `results/ufl_merge_quote.json`；`plans/proposal_ufl_merge_build.json`（`e7adcefc…`）、`plans/proposal_ufl_merge_train.json`（`95b35ab0…`） |
+| 报价与提案 | `results/ufl_merge_quote.json`；`plans/proposal_ufl_merge_build.json`（`89b8a0dd…`）、`plans/proposal_ufl_merge_train.json`（`b4dcc6a1…`） |
+| 存放方案与归档工具 | `ufl_merge_design.json :: storage.archive`；`scripts/maintenance/consolidation/relocate_dms_option_a.py --ufl-merge` |
+| 开发机清理记录 | `logs/maintenance/storage/devbox_cleanup_20261218.json`（逐文件清单在 `~/aad-artifacts/maintenance/devbox_cleanup_20261218_scratch_files.json`，`205d3616…`） |
 | 测试 | `tests/initialization/test_layer_merge.py`（核心，新增 3 项）；`scripts/stages/stage-1/depth_recurrence/tests/test_ufl_merge.py`（本实验） |
 
 构建产物的路径：init 在 `durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/<摘要前 16 位>`，统计在同目录 `statistics/…`；
@@ -78,7 +88,8 @@
 - **等权**：
   - FFN 神经元、query head、KV group 以及所有块级张量（`q_norm`、`k_norm`、折叠后为 1 的 gain）都取 1/|S_j|。
   - 三层段在**一次**平均中各占 1/3，不是两次 50:50。
-  - 不读取、不保留 M-act 的任何 activation importance、head/group 能量或块权重：`merge_aligned_uniform` 只接受三个置换，带其他键的对齐被拒绝。
+  - 不用 activation importance、head/group 能量或块权重决定任何合并权重：`merge_aligned_uniform` 只接受三个置换，带其他键的对齐被拒绝。
+    统计文件仍按 RI-LM1 的格式保存 importance 等统计，供追溯（构建记录的 `not_read_by_the_merge` 列出这些键）；新候选只读取置换。
 - **顺序**：先对每个原始教师层分别折叠、对齐，再平均；不先平均原始矩阵和 gain。测试证明两种顺序给出不同的块。
 - **Singleton**：
   - 段 [0] 和 [35] 原样复制 U-FL 初始化：不折叠、不置换、不平均。这由通用规则（`len(span) == 1`）实现，`src/aadistill` 不写层号。
@@ -191,10 +202,26 @@
    - 写入 U-FL 的循环配置后，以循环模型族加载：16 个参数块，`layer_to_block` 为 U-FL 的，36 个逻辑层，不带与带 cache 的 logits 都有限。
    - 记录在任何上传之前写为 BUILT。
 4. **持久化**：两个文件放上 relay，并用新下载验证（ON_RELAY），然后交接（COMPLETE）。
-5. **接管**：
-   - 已在本身份下 COMPLETE 的 init 记录直接结束；ON_RELAY 只重试交接；BUILT 则从本地文件上传或从 relay 恢复，否则重建。
-   - 同身份的统计复用（本地，或从 relay 取回）；同输入的 pair 复用。
+5. **接管**（2026-12-18 修订）：
+   - 输入：启动器的接续归档（`stage_resume` 写的 tar.gz，以上一 attempt 的 `store/out` 为根，内含 `resume_manifest.json`），
+     或该目录本身，或包含它的会话目录。
+   - 恢复：`ufl_merge_build.take_over` 调用既有的 `teacher_parent_initialization.train_driver.take_over`，按**相同相对路径**
+     恢复 `ufl_merge/init_record.json`、`ufl_merge/records/build.json`、`ufl_merge/records/alignments/*.json`、
+     `ufl_merge/records/merge_statistics.safetensors`；不覆盖已有文件，不带入 live 流。
+   - 清单核验：归档的类型必须是 `ufl_merge_build`、实验臂为本臂、不绑定训练计划；清单列出的每个文件必须恢复并重新哈希一致
+     （复用 `depth_merge.train_driver.resume_manifest_problems`）。不符即停止，不进入构建。
+   - 本 attempt 的报告：上一 attempt 的 `report.json`、`failure.json`、`restored.json` 不带入；驱动启动时先删除这些文件；
+     失败时写本 attempt 的 `FAILED` 报告。收尾读取的 `report.json` 因此只能是本 attempt 的结论。
+   - 复用由身份决定：已在本身份下 COMPLETE 的 init 记录直接结束，不加载教师；ON_RELAY 只重试交接；BUILT 时本地文件在则上传，
+     relay 上已有按前缀与内容哈希核对合法的副本则直接交接，两者都没有才重建。
+   - 统计：同身份且完整的统计复用（本地，或从 relay 取回）；统计未完成时重新收集，再复用已持久化且输入相同的 pair。
    - 其他身份的记录另存一旁，从不复用。
+   - 修复前后（同一份最小复现：一个以 `store/out` 为根的本实验证据，含上述 4 个文件和一个旧的 COMPLETE 报告）：
+
+     | 输入 | 修复前（`depth_margin_selection.driver.restore`） | 修复后（`ufl_merge_build.take_over`） |
+     | --- | --- | --- |
+     | 目录 | 恢复 0 个文件 | 恢复 4 个文件，旧报告留在原处 |
+     | tar.gz（启动器的归档） | 恢复 0 个文件 | 恢复 4 个文件加清单，清单核验无问题，旧报告留在原处 |
 6. **采纳（$0，开发机）**：`ufl_merge.py adopt` 采纳构建记录，`init-record --write` 写记录，`plan --write` 推导计划（必须无声明外差异），
    然后提交，`launch.py budget --kind ufl_merge_train` 才能读取计划。
 
@@ -222,6 +249,19 @@
 - 循环模型族：3 个块执行于 6 个逻辑层（`layer_to_block` [0,1,1,2,2,2]），参数只登记一次（数量等于普通模型），不带与带 cache 的 logits 都有限。
 - 记录门槛：只有 COMPLETE、检查通过、relay 已验证并已交接、方法为 `M-align-eq` 的记录才可训练；构建收尾读取 report 与 init 记录。
 - 结果绑定：本类型尚无训练时拒绝读取；读取 U-FL 的路径不受影响。
+- 构建接续（2026-12-18 新增，经本实验的 `main` / `run` 入口，CPU、小型证据与替身）：
+  - 目录、会话目录和启动器归档三种输入都恢复同一组相对路径的文件，字节一致；旧报告与 live 流不带入；清单中文件被改、
+    或归档属于别的类型时拒绝。
+  - 真实的 `statistics_step` 在小教师上：上一 attempt 完成 3 个 pair 中的 2 个、统计文件未保存；接管后重新收集统计，
+    2 个 pair 以“同输入”复用，第 3 个新算，置换与不中断时相同。
+  - 同身份且完整的统计直接复用，不重新收集、不重新上传。
+  - BUILT 且 relay 上有合法副本：不加载教师、不重建、不重新上传，只交接；ON_RELAY：只交接；COMPLETE：什么都不做。三者都写本 attempt 的 COMPLETE 报告，收尾检查通过。
+  - 接管后失败：本 attempt 写 `FAILED` 报告，收尾检查判为未完成，上一 attempt 的 COMPLETE 不会留下。
+  - 变异检查：恢复旧调用时，3 个接管测试和失败测试都失败；去掉“报告不带入”时，目录测试和失败测试失败。
+  - 本驱动接管后的真实输出交给启动器真实的 teardown 门槛（`gate_harness`）：COMPLETE 通过且收尾检查无问题；失败的 attempt 不通过。
+  - 存放方案：归档对象只从封存记录派生（构建前拒绝）；训练单元完成收尾前，迁移工具拒绝移除 init 的 relay 副本；`storage_terms` 各阶段算术。
+- 定向测试（2026-12-18）：`test_ufl_merge.py` 24 项（本次新增 10 项），连同 relay 存储工具、预算记录、文档与状态测试共 226 项通过；
+  状态、退役与启动器登记 45 项通过。`src/aadistill` 本次未改，未重跑核心全量。
 
 **尚待付费阶段**：
 - 真实教师上的统计（79 个打包序列、231,242 个位置）与 20 个对齐。
@@ -250,7 +290,9 @@
 | 对齐代码 | 统计代码 `c861b512…`；候选代码 `ebf62192…` | 统计为 DMR1 V1 的代码身份；候选为本轮 |
 | DMR1 V1 的 pair 1→2 | `alignments/1-2.json`，`cb1600e1…` | 仅在输入相同时复用 |
 
-受保护且本轮不动的模型：U-FL 初始化与 final、两份 FL 初始化、V3-MSE-R 的 final、R 的初始化与 final。新 init 使用独立前缀与身份，不覆盖任何已有 final 或初始化。
+受保护的模型：U-FL 初始化与 final、两份 FL 初始化、V3-MSE-R 的 final、R 的初始化与 final。“受保护”指模型本身、身份与证据必须保留，
+不表示物理位置永久不能迁移（AGENTS.md 2.5：经核验的迁移可以改变位置）。本轮不迁移其中任何一个：训练在 relay 上放得下，
+开发机空间留给本轮自己的权重。新 init 使用独立前缀与身份，不覆盖任何已有 final 或初始化。
 
 ## 9. 分析方案
 
@@ -276,11 +318,11 @@ U-FL 在思考模式下相对 V3-MSE-R：平均已生成 token +11.25%，达到�
 
 ## 10. 报价、存储峰值与资金覆盖
 
-只读读取，2026-12-17 19:49:46 UTC：
+只读读取，2026-12-18 05:55:57 UTC（与 2026-12-17 19:49 UTC 的读数相同）：
 - 已提交 $1,393.641，项目上限 $1,415，余量 **$21.359**。
-- provider 余额 **$21.358**。
+- provider 余额 **$21.358**。维护者计划审核通过后充值 $50：尚未到账，不计入；累计上限不自动提高。
 - 无 pod、无 network volume。
-- secure L40S 价格 $1.09/h，库存 Low（OC-AU-1、US-TX-3；仅作提示）。报价按 $1.11/h 上限计。
+- secure L40S 价格 $1.09/h，库存 Low（US-MO-1、US-NC-1；仅作提示）。报价按 $1.11/h 上限计。
 
 **第一部分：前置构建（`ufl_merge_build`，独立申请）**
 
@@ -290,7 +332,7 @@ U-FL 在思考模式下相对 V3-MSE-R：平均已生成 token +11.25%，达到�
 | 依据 | DMR1 V1 构建实测（同一统计代码，20 个 pair）：统计 211.2 s、指派 3,306.9 s、驱动 66.9 分钟、整段 75.87 分钟、$1.4043 |
 | 预计驱动时长 | 68.0 分钟：教师加载与合同 3.0、统计 4.13（**估计**，按 34/29 层放大）、指派 55.11、等价 / 候选 / 保存 / 检查 / relay 5.27、报告 0.5；另加 pod 创建到驱动启动约 9.0 分钟（实测） |
 | 预计费用 | **$1.44** |
-| 驱动上限 | 101.8 分钟（1.5 × 预计 + 15）；启动器 hard terminate 158.9 分钟，all-in 上界 $2.9992 |
+| 驱动上限 | 规则目标 117.0 分钟（1.5 × 预计 68.0 + 15）；受单次 $3.00 费用上限约束，取 **101.8 分钟**（再多 0.1 分钟 all-in 即为 $3.0011）。启动器 hard terminate 158.9 分钟，all-in 上界 $2.9992 |
 | 申请 | 单次上限 **$3.00**，累计上限 $4.00（容纳一次重试），收尾预留 $1.00；共需 $5.00 |
 
 **第二部分：正式实验（`ufl_merge_train`，独立申请）**
@@ -312,16 +354,63 @@ U-FL 在思考模式下相对 V3-MSE-R：平均已生成 token +11.25%，达到�
 - 本轮不扩大预算、不充值。训练能否发行取决于维护者的上限与充值决定。
 - 两项开销分别计价：初始化构建与对齐的费用独立计入，不能因恢复训练预算与 U-FL 相同就说总成本相同。
 
-**存储峰值**：
+**开发机盘点与清理**（记录 `logs/maintenance/storage/devbox_cleanup_20261218.json`；前后读数在
+`logs/maintenance/storage/storage_measurements.json`）：
 
-| 位置 | 现状 | 本轮峰值 | 结论 |
-| --- | --- | --- | --- |
-| relay（HF） | 余量 47.297 GiB（已用 40.219 GiB） | 构建加 4,074,832,940 B（init 4.0 GB + 统计上界 64 MiB）；训练需 40.0 GiB（两副本保存点轮转峰值 41.87 GB + 1 GiB 余量；final 与一个保存点并存） | 构建后 43.502 GiB，训练后余 **3.506 GiB**；不需要新存储 |
-| 开发机 | 可用 30.48 GiB（与另一项目共享） | 只存证据：构建 ≤0.5 GiB、训练 ≤1.5 GiB | 足够 |
-| 构建容器盘 | — | 教师 8.0 GB、U-FL 子模型与 merged init 各 4.0 GB、统计 < 64 MiB、环境 | 100 GB 足够 |
-| 训练容器盘 | — | 教师、init、一个本地保存点加正在写的下一个（各 20.9 GB）、fp32 final（8.0 GB）与评测包、环境 | 150 GB（与 V3-MSE-R、U-FL 相同） |
+- 范围：本项目的存储（`~/aad-artifacts`、仓库 `artifacts/`、`~/aad-scratch`）、缓存和本项目的会话 scratch。共享盘上另一项目的目录
+  （`alphaavatar-*`、`~/.cache/alphaavatar`、`~/.local/share/alphaavatar`、`/tmp/claude-1000/-home-ecs-user-AlphaAvatar`）不动。
+- 先核对既有迁移与退役记录：R 的两个 final、R 的 init、V3-MSE-R 的 final 是 2026-12-05 / 2026-12-14 迁到开发机的**唯一副本**，
+  保留；198 个墓碑对应的本地路径已无残留文件；开发机上没有 optimizer 状态（保存点只在 relay，final 后由训练链路退役）。
+- 实际清理（逐项依据见记录）：
 
-结束后 relay 新增永久占用：merged init 3.73 GiB 与 fp32 final 7.47 GiB；训练保存点按协议轮转删除。受保护模型全部保留，不提出任何退役。
+  | 组 | 对象 | 依据 | 释放（分配字节） |
+  | --- | --- | --- | --- |
+  | 本项目会话 scratch | 26 项：本会话的仓库克隆、bundle、测试输出；两个已结束会话的 scratch | 自己的临时文件，无记录或读取方，可由远端重建 | 2,214,387,712 B |
+  | 会话 git bundle | 41 个：TPI1 4 个、SOB1 phase 1 1 个、`aad-scratch` 36 个 | 2026-11-26 维护者规则（2026-12-06 已用于开发机）：提交都在已推送 ref 上，会话已结束；relay 副本 2026-11-26 已写墓碑。Research A 封存证据包里的 bundle 不动 | 518,434,816 B |
+  | scratch 重复副本 | `aad-scratch` 中 5,445 个文件 | 删除时重新计算 sha256，与 `logs/`、`artifacts/`、`aad-artifacts/` 中保留的副本相同（2026-08-31 scratch 收尾的方法） | 247,947,264 B |
+  | 中断的下载 | Nemotron-Agentic-v1 `interactive_agent.jsonl` 的 `.incomplete` 与锁文件 | 不在 tool_sources 清单中；来源审核读的是 `review/` 下的 HTTP range 头部样本（保留）；可在固定 revision 重新下载 | 268,304,384 B |
+
+- **实测释放 3,222,810,624 B（3.00 GiB）**：按最后一个链接被删除的 inode 的分配块计；同期文件系统空闲增加 3,272,794,112 B
+  （共享盘，另一项目的写入也会改变它）。清理后空闲 **35,966,185,472 B（33.50 GiB）**。
+- 没有依据而保留：`aad-scratch` 中约 0.9 GiB 的唯一原始生成流与校准记录（别处没有副本）、Research A 证据包、两份 TPI1 产物
+  （2026-12-06 保留决定）、HF 缓存（离线读取；其中 0.84 GiB 与 corpus_v2 是同一 inode）。
+- 主要占用（清理后）：R 的三个模型 18.66 GiB、V3-MSE-R final 7.47 GiB、Stage-2 teacher_modes 数据 8.06 GiB、TPI1 3.20 GiB、
+  Research A 证据 2.83 GiB、Stage-0 激活统计 1.81 GiB、D1 参考初始化与证据 1.32 GiB、canonical 0.6B init 1.12 GiB。
+
+**存放方案**（`ufl_merge_design.json :: storage.archive`；工具 `relocate_dms_option_a.py --ufl-merge`，即 2026-12-14 三个迁移所用流程）：
+
+| 对象 | 本地归档路径（`~/aad-artifacts/stage1_depth_recurrence/…`） | 封存清单与保留登记 | 结构核验 | relay 副本何时移除 |
+| --- | --- | --- | --- | --- |
+| merged init（bf16，4,007,724,076 B） | `depth_loop_ufl_merge_mse/init/<摘要前 16 位>/init/` | `inits/UFLM/merge_record.json :: relay.init`；`storage/init_depth_loop_ufl_merge_mse.json` | Qwen3ForCausalLM，2,003,851,776 参数，BF16，16 层 | 训练单元 COMPLETE 且会话收尾后（工具检查训练收尾记录；之前它是训练与重试的输入） |
+| 训练 final（fp32，约 8.02 GB） | `depth_loop_ufl_merge_mse-s20260726/final/<sha 前 16 位>/` | `runs/<run>/evidence/<unit>/final.json`；`storage/finals_depth_loop_ufl_merge_mse.json` | 循环模型族，2,003,851,776 参数，F32，36 个逻辑层 | 训练收尾时，本地副本核验通过后立即移除 |
+| 对齐统计（≤ 64 MiB） | 随构建证据拉回（`store/out/ufl_merge/records/`） | 构建记录的 sha256 | — | 保留在 relay（构建接管的输入，体积小） |
+
+- 每个对象：从已验证的 relay 记录下载到归档目录（`relay.get` 把缓存 blob 移动过去，磁盘上同时只有一份）→ 每个文件按封存清单
+  重新哈希 → 读回 safetensors 头与一个张量 → 用对象自己的 config 在 meta 设备上建模型核对张量名、形状、参数数、dtype、深度 →
+  改写保留登记（`kept_on: dev_box`）。之后才允许移除 relay 副本：账户上没有 pod、先写墓碑、删除后重读 relay、本地副本再哈希。
+  只在本地加一份备份，不算释放 relay。
+- relay 副本的移除按本方案执行，前提是维护者接受本方案（记入决定记录）。
+- 必须留在 relay 的对象：构建期间是 init 的两个文件（BUILT → ON_RELAY → COMPLETE，接管按前缀与内容哈希找回）和统计文件；
+  训练期间是 init（新 attempt 与任何重试的输入）、保存点轮转（始终至少一个已验证保存点，交接下一个时两个，沿用现有机制）
+  和写出后的 final；收尾时是 final（直到本地副本核验通过）和 init（直到训练单元 COMPLETE）。
+- 消费者：开发机上的读取方通过保留登记找到本地副本（`scripts/shared/artifact_location.py` 只沿已记录、已核验的迁移步骤解析）；
+  pod 不读开发机（上行带宽不足以传 checkpoint），以后若有会话需要已迁移的模型，先重新上传到 relay 前缀并核验。
+
+**各阶段峰值**（`results/ufl_merge_quote.json :: storage`）：
+
+| 阶段 | relay：本轮占用 / 余量 | 开发机：本轮累计 |
+| --- | --- | --- |
+| 现状 | 已用 40.219 GiB，余量 47.297 GiB | 空闲 33.50 GiB |
+| 下载 / 构建 | init 3.73 GiB + 统计上界 0.0625 GiB = 3.795 GiB；余量 43.502 GiB | 构建证据 ≤ 0.5 GiB |
+| 构建收尾（init 本地归档） | 不变（relay 副本保留为训练输入） | + init 3.73 GiB = 4.232 GiB |
+| 训练轮转峰值 | 3.795 + 两个保存点 39.0 = 42.791 GiB；启动门槛需 40.0 GiB（含 1 GiB 余量），**峰值余量 3.506 GiB** | + 训练证据 ≤ 1.5 GiB = 5.732 GiB |
+| 训练结束（final 写出、保存点退役） | init + 统计 + final + 收尾归档 = 11.386 GiB | 不变 |
+| 训练收尾（final 本地归档，final 与 init 的 relay 副本移除） | **永久占用约 0.188 GiB**（统计与收尾归档）；若不归档则为 11.386 GiB | + final 7.47 GiB = **13.198 GiB（峰值）**，之后约剩 20.3 GiB（保留 2 GiB 余量后够） |
+
+- 3.506 GiB 是训练保存点轮转峰值时的余量，不是本轮的永久占用。
+- 容器盘：构建 100 GB（教师 8.0 GB、U-FL 子模型与 merged init 各 4.0 GB、统计 < 64 MiB、环境）；训练 150 GB（教师、init、
+  一个本地保存点加正在写的下一个，各 20.9 GB；fp32 final 8.0 GB 与评测包；环境），与 V3-MSE-R、U-FL 相同。
+- 不新增存储资源，不降低模型精度，不压缩权重。受保护模型全部保留，不提出任何退役。
 
 ## 11. 命令（训练与评测只准备，不执行）
 
@@ -345,6 +434,10 @@ pytest -q tests/initialization/test_layer_merge.py scripts/stages/stage-1/depth_
 .venv/bin/python scripts/stages/stage-1/depth_recurrence/launch.py launch --kind ufl_merge_build --run-id ufl_merge_build_<UTC> --scr ~/aad-artifacts/stage1_depth_recurrence/<run>
 # pod 上由启动器执行：
 #   ufl_merge_build.py --run-id <run> --out <evidence> --work /workspace/dmr1_depth_recurrence_work --status <file> --device cuda --session-deadline-utc <t>
+# 某个 attempt 失败后的重试（同一授权的累计上限内）：先把它的证据作为接续归档放上 relay，再带 --resume-from 发行
+.venv/bin/python scripts/stages/stage-1/depth_recurrence/launch.py stage-resume --kind ufl_merge_build --run-id <failed run> --from ~/aad-artifacts/stage1_depth_recurrence/<failed run>
+.venv/bin/python scripts/stages/stage-1/depth_recurrence/launch.py issue --kind ufl_merge_build --resume-from <transfer path>@<sha256>
+#   pod 上：ufl_merge_build.py ... --resume <归档在 pod 上的路径>   （take_over：相对路径恢复、清单核验、旧报告不带入）
 ```
 
 构建之后（$0，开发机）：
@@ -356,6 +449,9 @@ pytest -q tests/initialization/test_layer_merge.py scripts/stages/stage-1/depth_
 .venv/bin/python scripts/stages/stage-1/depth_recurrence/ufl_merge.py plan --write             # 无声明外差异才写
 .venv/bin/python scripts/stages/stage-1/depth_recurrence/ufl_merge.py quote --live --write && ... proposals --write
 .venv/bin/python scripts/stages/stage-1/depth_recurrence/launch.py budget --kind ufl_merge_train
+# init 的本地归档（relay 副本保留，作为训练输入）
+PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python scripts/maintenance/consolidation/relocate_dms_option_a.py --ufl-merge init           # 干跑：清单、空间
+PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python scripts/maintenance/consolidation/relocate_dms_option_a.py --ufl-merge init --fetch
 ```
 
 正式训练与评测（需维护者授予 `ufl_merge_train`；**本轮不执行**）：
@@ -366,13 +462,20 @@ pytest -q tests/initialization/test_layer_merge.py scripts/stages/stage-1/depth_
 # pod 上：depth_merge/train_driver.py --plan logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_ufl_merge_mse.json ...
 #   引擎检查 -> 9,701 步恢复训练（保存点轮转）-> final 持久化 -> eval-set-1 思考与非思考两种模式
 .venv/bin/python scripts/stages/stage-1/depth_recurrence/ufl_merge_result.py --write                   # 收尾后，$0
+# 收尾后的归档（$0，账户上没有 pod）：final 先落盘核验再移除 relay 副本；init 的 relay 副本在训练单元完成收尾后移除
+.../relocate_dms_option_a.py --ufl-merge final <train run> --fetch
+.../relocate_dms_option_a.py --ufl-merge final <train run> --retire
+.../relocate_dms_option_a.py --ufl-merge init --retire          # 工具检查训练收尾记录：单元未完成则拒绝
 ```
 
 ## 12. 待审核事项
 
-1. **候选定义**：`M-align-eq` 的公式、参数处理表与数值路径（第 3 节）是否接受。
-2. **统计复用规则**：复用 RI-LM1 / DMR1 V1 的校准定义与统计代码（身份逐项相同）；只在输入哈希相同时复用 DMR1 V1 的 pair 1→2，其余 19 个 pair 新算（第 5 节）。
-3. **构建授权**：`ufl_merge_build`，单次 $3.00、累计 $4.00、预留 $1.00，一张 L40S、100 GB 容器盘，在当前余量内。
-4. **训练授权与资金**：`ufl_merge_train`，单次与累计 $38.00、预留 $1.00。
-   当前余量与余额都不够：两项一起缺 $22.641；构建按预期花费后，训练仍缺 $19.081。需要维护者决定上限与充值，本轮不自行扩大。
-5. **顺序**：先构建，采纳后提交真实计划（必须与本报告的预计差异相同），再审核或发行训练。不自动开始第二个 seed，不合并 main。
+1. **构建接续修复**（第 6、7 节）：用保持相对路径的既有接管实现、清单核验、本 attempt 自己的报告，是否接受。
+2. **存放方案**（第 10 节）：新 init 与 final 在开发机长期归档，各自核验落盘后按方案移除 relay 副本（init 在训练单元完成收尾后，
+   final 在其本地副本核验后）；统计文件留在 relay。是否接受本方案作为移除这两个 relay 副本的依据。
+3. **开发机清理**（第 10 节）：已执行的四组清理与保留的理由；剩余可释放空间都需要新的维护者决定（例如受保护模型的迁移），本轮不提出。
+4. **构建授权**：`ufl_merge_build`，单次 $3.00、累计 $4.00、预留 $1.00，一张 L40S、100 GB 容器盘，在当前余量内。
+5. **训练授权与资金**：`ufl_merge_train`，单次与累计 $38.00、预留 $1.00。当前余量与余额都不够：两项一起缺 $22.641；
+   构建按预期花费后，训练仍缺 $19.081。计划中的 $50 充值到账后，项目累计上限仍为 $1,415，余量不变；训练能否发行
+   还取决于维护者是否提高累计上限。本轮不自行提高。
+6. **顺序**：先构建，采纳后提交真实计划（必须与本报告的预计差异相同），再审核或发行训练。不自动开始第二个 seed，不合并 main。

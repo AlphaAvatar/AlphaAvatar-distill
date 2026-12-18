@@ -6,6 +6,8 @@
         ... --retire     # after --fetch, with no pod on the account: re-hashed again, tombstone FIRST, relay copy
                          # removed, confirmed absent, the local copy re-hashed once more
         ... --dms-final ARM RUN_ID [--fetch | --retire]   # one DMS training final, the same procedure
+        ... --ufl-merge init [--fetch | --retire]          # U-FL-Merge's init / final (its design's archive plan)
+        ... --ufl-merge final RUN_ID [--fetch | --retire]
 
 The maintainer's brief of 2026-12-04 (eighth round, storage option A) authorizes exactly this: the V2-D final
 (b5d60710..., DMR1 variant 2) and the v1-new training-pre init (1d556a8d..., DMR1 arm depth_merge_split) move from the
@@ -165,6 +167,23 @@ PHASE_B = {
         "expected": {"n_parameters": 2003851776, "dtype": "BF16", "num_hidden_layers": 16},
         "decision": PHASE_B_DECISION, "record": PHASE_B_RECORD, "tombstone_prefix": "relay_phase_b_r_init",
         "reason": PHASE_B_REASON}}
+
+
+def ufl_merge(which: str, run_id: str | None = None) -> dict:
+    """U-FL-Merge's init or final (maintainer brief 2026-12-18: the dev box is the long-term place of this round's
+    weights): the object is the merge design's archive plan (`ufl_merge.archive_object`), the sha256 prefix and the
+    producer its sealed record's. The init's relay copy is removed only once the training unit is closed out
+    (``retire_gate``): until then it is the training's input."""
+    from stages.depth_recurrence import ufl_merge as UM
+    try:
+        o = UM.archive_object(which, run_id)
+    except UM.MergeError as exc:
+        raise SystemExit(str(exc)) from None
+    if o.pop("retire_gate", None):
+        o["retire_problems"] = lambda: ([] if UM.training_closed_out() else
+                                        [f"no {UM.TRAIN_KIND} session closed out with {UM.ARM}'s unit COMPLETE: the "
+                                         "init's relay copy is the training's input until then"])
+    return o
 
 
 def structure(dest: Path, files: dict, o: dict) -> dict:
@@ -399,6 +418,9 @@ def retire(objects: dict = OBJECTS) -> dict:
             continue
         if entry.get("kept_on") != "dev_box" or not (entry.get("readable") or {}).get("ok"):
             raise SystemExit(f"{name}: not verified on the dev box (run --fetch first); its relay copy stays")
+        gate = o.get("retire_problems")
+        if gate is not None and gate():
+            raise SystemExit(f"{name}: {gate()}; its relay copy stays")
         here = {k: SE.sha256_file(Path(entry["path"]) / k) for k in files}
         if here != files:
             raise SystemExit(f"{name}: the dev box's copy does not re-hash to the record now; its relay copy stays")
@@ -476,8 +498,11 @@ def main(argv=None) -> int:
     ap.add_argument("--d-init", action="store_true", help="D's old init (depth_residual_selection's decision)")
     ap.add_argument("--phase-b", choices=sorted(PHASE_B), action="append",
                     help="one of the 2026-12-15 brief's protected models (repeatable, in the brief's order)")
+    ap.add_argument("--ufl-merge", nargs="+", metavar=("init|final", "RUN_ID"),
+                    help="U-FL-Merge's init, or its final with the training session's run id")
     a = ap.parse_args(argv)
     objects = ({f"dms_final_{a.dms_final[0]}": dms_final(*a.dms_final)} if a.dms_final
+               else {f"ufl_merge_{a.ufl_merge[0]}": ufl_merge(*a.ufl_merge[:2])} if a.ufl_merge
                else {"d_init": D_INIT} if a.d_init
                else {k: PHASE_B[k] for k in a.phase_b} if a.phase_b else OBJECTS)
     if a.fetch:

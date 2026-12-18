@@ -33,10 +33,12 @@ pulled to the dev box at every poll):
 4. **durability**: the init's two files put on the relay and verified by a fresh download (ON_RELAY), then handed off
    (COMPLETE); a takeover finds an upload that finished before an attempt was lost by its prefix and content hashes.
 
-**Takeover** (``--resume`` copies an earlier attempt's secured evidence into ``out`` first): a COMPLETE init record
-under this identity ends the run; an ON_RELAY one retries only the handoff; a BUILT one is put from its local files or
-recovered from the relay, else rebuilt; statistics under this identity are reused (local, or fetched from the relay);
-a persisted pair under the same inputs is reused. A record under another identity is set aside, never reused.
+**Takeover** (``--resume``: the launcher's resume archive or the earlier ``out`` directory, taken over into ``out`` at
+the same relative paths by `take_over`, its manifest checked, the earlier attempt's own report left behind): a COMPLETE
+init record under this identity ends the run without the teacher; an ON_RELAY one retries only the handoff; a BUILT
+one is put from its local files or recovered from the relay, else rebuilt; statistics under this identity are reused
+(local, or fetched from the relay); a persisted pair under the same inputs is reused, the statistics recollected
+around it when they were not complete. A record under another identity is set aside, never reused.
 
 Nothing here trains, evaluates or reads eval-set-1. The diagnostics of the merged init (its initial hidden-state error,
 norms and gradient ratios) are the training session's step-0 validation, state probe and gradient monitor, as for U-FL.
@@ -437,6 +439,76 @@ def local_matches(rec: dict, ckpt: Path) -> bool:
 
 # ---- the build as a sequence of products, each taken over or made ------------------------------------------------
 
+#: what each attempt writes about itself: never carried into a later attempt's evidence, so that a failed attempt never
+#: reads as an earlier attempt's COMPLETE (`ufl_merge.build_completion` reads ``report.json``)
+ATTEMPT_FILES = ("report.json", "failure.json", "restored.json", "check_only.json")
+
+
+def resume_root(resume: Path) -> Path:
+    """The earlier attempt's ``out``: the launcher's archive (`depth_merge.session.stage_resume`: a gzip tar rooted at
+    the earlier ``store/out``), that directory, or the session directory holding it (``<scr>/store/out``)."""
+    resume = Path(resume)
+    if resume.is_dir() and not (resume / UM.OUT_DIR).is_dir() and (resume / "store" / "out" / UM.OUT_DIR).is_dir():
+        return resume / "store" / "out"
+    return resume
+
+
+def manifest_problems(out: Path) -> list[str]:
+    """The archive's manifest (`depth_merge.session.resume_manifest`), when it has one: this build's kind and arm, no
+    plan, every file it names here and re-hashed to it (`depth_merge.train_driver.resume_manifest_problems`), an
+    attempt's own files excepted. An archive without one (a directory) is checked by the identities `run` reads."""
+    from stages.depth_merge import train_driver as TDR
+    m = Path(out) / "resume_manifest.json"
+    if not m.is_file():
+        return []
+    doc = json.loads(m.read_text())
+    bad = []
+    if doc.get("kind") not in (None, UM.BUILD_KIND):
+        bad.append(f"the archive is {doc.get('kind')}'s evidence, not {UM.BUILD_KIND}'s")
+    if doc.get("arm") not in (None, UM.ARM):
+        bad.append(f"the archive is {doc.get('arm')}'s, not {UM.ARM}'s")
+    if doc.get("plan"):
+        bad.append("the archive binds a training plan; a build's binds none")
+    if bad:
+        return bad
+    files = {k: v for k, v in (doc.get("files_sha256") or {}).items() if k not in ATTEMPT_FILES}
+    missing = sorted(k for k in files if not (Path(out) / k).is_file())
+    if missing:
+        bad.append(f"named by the manifest, not taken over: {missing[:5]}")
+    #: no plan is bound (refused above), so the plan path is never read
+    return bad + TDR.resume_manifest_problems(out, UM.ARM, Path(os.devnull))
+
+
+def take_over(resume: Path, out: Path) -> dict:
+    """An earlier attempt's secured evidence into this attempt's ``out`` at the SAME relative paths
+    (`teacher_parent_initialization.train_driver.take_over`: an archive or a directory, never over a file, never a
+    live stream): ``ufl_merge/init_record.json``, ``ufl_merge/records/build.json``, ``ufl_merge/records/alignments/*``
+    and ``ufl_merge/records/merge_statistics.safetensors``. The attempt's own files (`ATTEMPT_FILES`) are left behind;
+    the manifest is checked (`manifest_problems`). Whether each product is reused is `run`'s, by identity: a record
+    made under another identity is set aside there, a pair is reused only under the same inputs."""
+    from stages.teacher_parent_initialization import train_driver as TD
+    out = Path(out)
+    if not Path(resume).exists():
+        raise BuildError(f"--resume {resume}: no such archive or directory")
+
+    def files() -> set[str]:
+        return {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()}
+    before = files()
+    got = TD.take_over(resume_root(resume), out)
+    taken = sorted(files() - before)
+    left = [r for r in taken if r in ATTEMPT_FILES]
+    for r in left:
+        (out / r).unlink()
+    taken = [r for r in taken if r not in ATTEMPT_FILES]
+    bad = manifest_problems(out)
+    doc = {"from": str(resume), "root": got.get("from"), "taken": taken, "left_behind": left,
+           "manifest": {"present": (out / "resume_manifest.json").is_file(), "problems": bad}, "utc": utc()}
+    if bad:
+        write_json(out / "restored.json", doc)
+        raise BuildError(f"the resume archive is not this build's evidence: {bad}")
+    return doc
+
+
 def set_aside(p: Path, why: str) -> None:
     if Path(p).is_file():
         dest = Path(p).with_name(f"{Path(p).stem}.superseded_{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.json")
@@ -549,10 +621,13 @@ def main(argv=None) -> int:
         print(json.dumps({"statistics": doc["identity"]["statistics"], "checkpoint": doc["identity"]["checkpoint"]}))
         return 0
     status = Status(Path(a.status))
+    #: this attempt's report only: nothing an earlier attempt concluded stands here (`ATTEMPT_FILES`)
+    for n in ATTEMPT_FILES:
+        (out / n).unlink(missing_ok=True)
     try:
         if a.resume:
-            from stages.depth_margin_selection.driver import restore
-            write_json(out / "restored.json", {"from": a.resume, "files": restore(Path(a.resume), out)})
+            write_json(out / "restored.json", take_over(Path(a.resume), out))
+            status.mark("RESUME_TAKEN_OVER")
         status.mark("DRIVER_START")
         rep = run(out, Path(a.work), a.device, status, a.run_id)
         rep["session_deadline_utc"] = a.session_deadline_utc
@@ -560,7 +635,10 @@ def main(argv=None) -> int:
         status.mark("ALL_DONE" if rep["status"] == "COMPLETE" else "RUN_FAILED")
         return 0 if rep["status"] == "COMPLETE" else 1
     except Exception as exc:                                             # noqa: BLE001
-        write_json(out / "failure.json", {"error": f"{type(exc).__name__}: {exc}", "traceback": traceback.format_exc()})
+        err = f"{type(exc).__name__}: {exc}"
+        write_json(out / "failure.json", {"error": err, "traceback": traceback.format_exc()})
+        write_json(out / "report.json", {"schema": SCHEMA_REPORT, "run_id": a.run_id, "status": "FAILED",
+                                         "problems": [err], "finished_utc": utc()})
         status.mark("RUN_FAILED")
         return 1
 

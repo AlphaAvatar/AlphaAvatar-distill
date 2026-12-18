@@ -9,6 +9,13 @@ registered recipe and packing). It is DMR1's second variant (review report:
 pre-training gradient diagnostic on R's init is the only authorized work; section 4 keeps the 2026-11-26 design as it
 was. Stage 6 is not started.
 
+**Status (2026-12-18 UTC): U-FL-Merge revised at $0 after the review of `f9e0acff`, READY_FOR_REVIEW again**
+([`UFL_MERGE.md`](UFL_MERGE.md)): the candidate and the U-FL comparison are accepted; the build's `--resume` now takes
+over the build's own evidence (it restored nothing before), the round's init and final are archived on the dev box
+with their relay copies removed after verification (the dev box cleaned first: 3.00 GiB released, 33.50 GiB free),
+and the quote and proposals are regenerated. Still nothing granted, issued or run; the training remains $22.641 short
+under the $1,415 cap.
+
 **Status (2026-12-17 UTC): U-FL-Merge PREPARED at $0, READY_FOR_REVIEW** ([`UFL_MERGE.md`](UFL_MERGE.md)). The
 next question (maintainer brief 2026-12-17): with U-FL's recurrent structure and V3-MSE-R's recovery fixed, does
 initializing each shared block from the aligned equal-weight merge of its teacher span (`M-align-eq`: RMSNorm gains

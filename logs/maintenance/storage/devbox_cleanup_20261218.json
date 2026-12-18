@@ -1,0 +1,1071 @@
+{
+ "schema": "aadistill.maintenance.devbox_cleanup/v1",
+ "started_utc": "2026-12-18T05:51:52Z",
+ "finished_utc": "2026-12-18T05:51:54Z",
+ "dry_run": false,
+ "decision": "maintainer brief 2026-12-18 (U-FL-Merge review of f9e0acff), section 1: clean what existing authorizations and retirement records cover; keep current checkpoints, recoverable failures' checkpoints, valid evidence and the protected models' copies",
+ "groups": {
+  "session_scratch": {
+   "objects": 26,
+   "files": 29666,
+   "allocated_bytes": 2214387712,
+   "apparent_bytes": 4455950664757
+  },
+  "session_bundle": {
+   "objects": 41,
+   "files": 41,
+   "allocated_bytes": 518434816,
+   "apparent_bytes": 518347245
+  },
+  "scratch_duplicate": {
+   "objects": 1,
+   "files": 5445,
+   "allocated_bytes": 247947264,
+   "apparent_bytes": 234710279
+  },
+  "aborted_download": {
+   "objects": 1,
+   "files": 4,
+   "allocated_bytes": 268304384,
+   "apparent_bytes": 268290614
+  }
+ },
+ "released_bytes": 3222810624,
+ "apparent_note": "apparent bytes include the FL relay rehearsal's sparse stand-in finals (8,015,427,400 B each, 0 blocks); the allocated bytes are what the disk held",
+ "released_rule": "allocated blocks of every inode whose last link was removed (a hard link to a file that stays frees nothing)",
+ "filesystem_free_before_bytes": 32701415424,
+ "filesystem_free_after_bytes": 35974209536,
+ "filesystem_free_delta_bytes": 3272794112,
+ "filesystem_note": "/ is shared with another project; its writes move the free delta independently",
+ "rows": [
+  {
+   "group": "session_scratch",
+   "path": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/bundle",
+   "kind": "dir",
+   "files": 6,
+   "allocated_bytes": 137850880,
+   "apparent_bytes": 137835277,
+   "ground": "own temporary files: this project's Claude session scratch under /tmp (clones and bundles of pushed commits, test outputs); no record or reader names them; rebuildable from the remote",
+   "deleted_utc": "2026-12-18T05:51:52Z"
+  },
+  {
+   "group": "session_scratch",
+   "path": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/bundle_mixt",
+   "kind": "dir",
+   "files": 4,
+   "allocated_bytes": 67305472,
+   "apparent_bytes": 67291402,
+   "ground": "own temporary files: this project's Claude session scratch under /tmp (clones and bundles of pushed commits, test outputs); no record or reader names them; rebuildable from the remote",
+   "deleted_utc": "2026-12-18T05:51:52Z"
+  },
+  {
+   "group": "session_scratch",
+   "path": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/bundle_v3",
+   "kind": "dir",
+   "files": 4,
+   "allocated_bytes": 68096000,
+   "apparent_bytes": 68082320,
+   "ground": "own temporary files: this project's Claude session scratch under /tmp (clones and bundles of pushed commits, test outputs); no record or reader names them; rebuildable from the remote",
+   "deleted_utc": "2026-12-18T05:51:52Z"
+  },
+  {
+   "group": "session_scratch",
+   "path": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/bundle_v3b",
+   "kind": "dir",
+   "files": 4,
+   "allocated_bytes": 67633152,
+   "apparent_bytes": 67618315,
+   "ground": "own temporary files: this project's Claude session scratch under /tmp (clones and bundles of pushed commits, test outputs); no record or reader names them; rebuildable from the remote",
+   "deleted_utc": "2026-12-18T05:51:52Z"
+  },
+  {
+   "group": "session_scratch",
+   "path": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/bundle_v3t",
+   "kind": "dir",
+   "files": 4,
+   "allocated_bytes": 68120576,
+   "apparent_bytes": 68111898,
+   "ground": "own temporary files: this project's Claude session scratch under /tmp (clones and bundles of pushed commits, test outputs); no record or reader names them; rebuildable from the remote",
+   "deleted_utc": "2026-12-18T05:51:52Z"
+  },
+  {
+   "group": "session_scratch",
+   "path": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/bundle_v3t2",
+   "kind": "dir",
+   "files": 4,
+   "allocated_bytes": 68141056,
+   "apparent_bytes": 68129459,
+   "ground": "own temporary files: this project's Claude session scratch under /tmp (clones and bundles of pushed commits, test outputs); no record or reader names them; rebuildable from the remote",
+   "deleted_utc": "2026-12-18T05:51:52Z"
+  },
+  {
+   "group": "session_scratch",
+   "path": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/bundle_work",
+   "kind": "dir",
+   "files": 4,
+   "allocated_bytes": 67264512,
+   "apparent_bytes": 67249031,
+   "ground": "own temporary files: this project's Claude session scratch under /tmp (clones and bundles of pushed commits, test outputs); no record or reader names them; rebuildable from the remote",
+   "deleted_utc": "2026-12-18T05:51:52Z"
+  },
+  {
+   "group": "session_scratch",
+   "path": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/clean5",
+   "kind": "dir",
+   "files": 8545,
+   "allocated_bytes": 448782336,
+   "apparent_bytes": 428878618,
+   "ground": "own temporary files: this project's Claude session scratch under /tmp (clones and bundles of pushed commits, test outputs); no record or reader names them; rebuildable from the remote",
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_scratch",
+   "path": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/clean5.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 70275072,
+   "apparent_bytes": 70268685,
+   "ground": "own temporary files: this project's Claude session scratch under /tmp (clones and bundles of pushed commits, test outputs); no record or reader names them; rebuildable from the remote",
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_scratch",
+   "path": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/clean7",
+   "kind": "dir",
+   "files": 8594,
+   "allocated_bytes": 451022848,
+   "apparent_bytes": 431030597,
+   "ground": "own temporary files: this project's Claude session scratch under /tmp (clones and bundles of pushed commits, test outputs); no record or reader names them; rebuildable from the remote",
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_scratch",
+   "path": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/clean7.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 70340608,
+   "apparent_bytes": 70338158,
+   "ground": "own temporary files: this project's Claude session scratch under /tmp (clones and bundles of pushed commits, test outputs); no record or reader names them; rebuildable from the remote",
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_scratch",
+   "path": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/clean8",
+   "kind": "dir",
+   "files": 8594,
+   "allocated_bytes": 451039232,
+   "apparent_bytes": 431040762,
+   "ground": "own temporary files: this project's Claude session scratch under /tmp (clones and bundles of pushed commits, test outputs); no record or reader names them; rebuildable from the remote",
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_scratch",
+   "path": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/clean8.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 70352896,
+   "apparent_bytes": 70347134,
+   "ground": "own temporary files: this project's Claude session scratch under /tmp (clones and bundles of pushed commits, test outputs); no record or reader names them; rebuildable from the remote",
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_scratch",
+   "path": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/clone.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 68038656,
+   "apparent_bytes": 68032753,
+   "ground": "own temporary files: this project's Claude session scratch under /tmp (clones and bundles of pushed commits, test outputs); no record or reader names them; rebuildable from the remote",
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_scratch",
+   "path": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/hubtest",
+   "kind": "dir",
+   "files": 423,
+   "allocated_bytes": 20815872,
+   "apparent_bytes": 19889761,
+   "ground": "own temporary files: this project's Claude session scratch under /tmp (clones and bundles of pushed commits, test outputs); no record or reader names them; rebuildable from the remote",
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_scratch",
+   "path": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/pr1",
+   "kind": "dir",
+   "files": 46,
+   "allocated_bytes": 1683456,
+   "apparent_bytes": 1560959,
+   "ground": "own temporary files: this project's Claude session scratch under /tmp (clones and bundles of pushed commits, test outputs); no record or reader names them; rebuildable from the remote",
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_scratch",
+   "path": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/rh",
+   "kind": "dir",
+   "files": 36,
+   "allocated_bytes": 147456,
+   "apparent_bytes": 57900528372,
+   "ground": "own temporary files: this project's Claude session scratch under /tmp (clones and bundles of pushed commits, test outputs); no record or reader names them; rebuildable from the remote",
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_scratch",
+   "path": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/rh_after",
+   "kind": "dir",
+   "files": 256,
+   "allocated_bytes": 901120,
+   "apparent_bytes": 295725823555,
+   "ground": "own temporary files: this project's Claude session scratch under /tmp (clones and bundles of pushed commits, test outputs); no record or reader names them; rebuildable from the remote",
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_scratch",
+   "path": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/rh_all",
+   "kind": "dir",
+   "files": 1265,
+   "allocated_bytes": 4960256,
+   "apparent_bytes": 1696465709249,
+   "ground": "own temporary files: this project's Claude session scratch under /tmp (clones and bundles of pushed commits, test outputs); no record or reader names them; rebuildable from the remote",
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_scratch",
+   "path": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/rh_before",
+   "kind": "dir",
+   "files": 260,
+   "allocated_bytes": 1040384,
+   "apparent_bytes": 295725943816,
+   "ground": "own temporary files: this project's Claude session scratch under /tmp (clones and bundles of pushed commits, test outputs); no record or reader names them; rebuildable from the remote",
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_scratch",
+   "path": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/rh_combined",
+   "kind": "dir",
+   "files": 1610,
+   "allocated_bytes": 6660096,
+   "apparent_bytes": 2107993044477,
+   "ground": "own temporary files: this project's Claude session scratch under /tmp (clones and bundles of pushed commits, test outputs); no record or reader names them; rebuildable from the remote",
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_scratch",
+   "path": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/scored_rows.json",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 1495040,
+   "apparent_bytes": 1491508,
+   "ground": "own temporary files: this project's Claude session scratch under /tmp (clones and bundles of pushed commits, test outputs); no record or reader names them; rebuildable from the remote",
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_scratch",
+   "path": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/suite_base.txt",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 1224704,
+   "apparent_bytes": 1224476,
+   "ground": "own temporary files: this project's Claude session scratch under /tmp (clones and bundles of pushed commits, test outputs); no record or reader names them; rebuildable from the remote",
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_scratch",
+   "path": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/064fa224-99e3-4079-8f34-36f4f42271c9/scratchpad/suite_now.txt",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 1196032,
+   "apparent_bytes": 1194175,
+   "ground": "own temporary files: this project's Claude session scratch under /tmp (clones and bundles of pushed commits, test outputs); no record or reader names them; rebuildable from the remote",
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_scratch",
+   "path": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/fdb43ef8-d938-473c-a51c-0c6f84e6a832",
+   "kind": "dir",
+   "files": 0,
+   "allocated_bytes": 0,
+   "apparent_bytes": 0,
+   "ground": "own temporary files: this project's Claude session scratch under /tmp (clones and bundles of pushed commits, test outputs); no record or reader names them; rebuildable from the remote (finished sessions of 2026-11-13 and 2026-11-26; no open file, lsof)",
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_scratch",
+   "path": "/tmp/claude-1000/-home-ecs-user-AlphaAvatar-distill/0344981f-c79c-4f63-a8c9-955654bf03d1",
+   "kind": "dir",
+   "files": 0,
+   "allocated_bytes": 0,
+   "apparent_bytes": 0,
+   "ground": "own temporary files: this project's Claude session scratch under /tmp (clones and bundles of pushed commits, test outputs); no record or reader names them; rebuildable from the remote (finished sessions of 2026-11-13 and 2026-11-26; no open file, lsof)",
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/AlphaAvatar-distill/artifacts/stages/stage-1/teacher_parent_initialization/runs/tpi_init_20261117_142049/scr/aad_autoinit_b222f427.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 55873536,
+   "apparent_bytes": 55872862,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "ac846f232c32fe2c71af9e2eceb3d99f8096a9610d0516406c745142413a280d",
+   "heads": [
+    "b222f4276fa01876b593576a12412896efe7af90"
+   ],
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/AlphaAvatar-distill/artifacts/stages/stage-1/teacher_parent_initialization/runs/tpi_train_20261117_145734/scr/aad_autoinit_b4d48ea9.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 55898112,
+   "apparent_bytes": 55894952,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "ff77d44395f6306f12aec1ce78e94ef51aacfa410b8501980aa38e5e8d3fdb75",
+   "heads": [
+    "b4d48ea995a0e9c06b4bdbf0ab46ab7314436847"
+   ],
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/AlphaAvatar-distill/artifacts/stages/stage-1/teacher_parent_initialization/runs/tpi_train_20261117_145939/scr/aad_autoinit_cc4248bd.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 55906304,
+   "apparent_bytes": 55902581,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "6fe52ba0e58781b08151f734b42de0211a2d66f659b80cd9c9ad92006c99e37d",
+   "heads": [
+    "cc4248bd86dfcacf042bb0f38c101a1aeeb395a2"
+   ],
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/AlphaAvatar-distill/artifacts/stages/stage-1/teacher_parent_initialization/runs/tpi_train_20261117_180111/scr/aad_autoinit_e8dc921d.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 56004608,
+   "apparent_bytes": 55999506,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "d9eb4453f71ffa66e24db0d4da0c4c5b7828c99d647080b5f91991b862c055f5",
+   "heads": [
+    "e8dc921d22b2d451272ced174bc86e006be8b583"
+   ],
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/sob1_phase1_20261119_194259/aad_autoinit_b0bc53cb.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 56631296,
+   "apparent_bytes": 56628260,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "cd72f5822b83024295ca9f7c4e70ecd1c1bd9ec73cc9208866ef01207f3e8448",
+   "heads": [
+    "b0bc53cb98ee1fd335c4b0fd03b1bc66a13321a7"
+   ],
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/autoinit_pf2_20260813_154226/aad_autoinit_0bf4c419.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 3710976,
+   "apparent_bytes": 3710226,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "486e4bd9d2518f7d624332d64421edb1186485fa3a1c122eaafb8fd36e8f8704",
+   "heads": [
+    "0bf4c419673c9e6ad22e4adfe9efac138d48654c",
+    "253f9f335f096f676f9240e69cca0990315ae3e0",
+    "293b638af6e7dd9eb2a9b947e30791da5ac6b19d"
+   ],
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/autoinit_pf3_20260813_162012/aad_autoinit_7d2bd15c.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 3739648,
+   "apparent_bytes": 3738445,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "cb3204275989fbf9c6d916ec38ac03ea2f3c953be039c0b57603edc8e8510c93",
+   "heads": [
+    "253f9f335f096f676f9240e69cca0990315ae3e0",
+    "293b638af6e7dd9eb2a9b947e30791da5ac6b19d",
+    "7d2bd15cfb00de84e2ac38c75a4be961861dda6a"
+   ],
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/autoinit_pf4_20260813_192141/aad_autoinit_ab09c706.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 3747840,
+   "apparent_bytes": 3744955,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "aae671c1b4ec9599feee3c2c2c4bb12980c84ae7812490cab46d0baf3e31b648",
+   "heads": [
+    "253f9f335f096f676f9240e69cca0990315ae3e0",
+    "293b638af6e7dd9eb2a9b947e30791da5ac6b19d",
+    "ab09c7069a7f044120cd18078ef946e52b9a108a"
+   ],
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/autoinit_pf_20260813_152523/aad_autoinit_e2091225.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 3706880,
+   "apparent_bytes": 3705074,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "fe0dfabf0886dbb1b4968ac4deedf695df3b25280287c30ee6f4c74227c28d00",
+   "heads": [
+    "253f9f335f096f676f9240e69cca0990315ae3e0",
+    "293b638af6e7dd9eb2a9b947e30791da5ac6b19d",
+    "e20912258f3b623759535952bdc146a9d990d252"
+   ],
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/c2bc_attempt7_bundle/aad_autoinit_1aa0e4f8.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 13041664,
+   "apparent_bytes": 13038419,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "4e3b418e3a2857b918bbefa0551485a99f52b372fd4ab3340a1a6bfd0e70f7f5",
+   "heads": [
+    "1aa0e4f8a7352a03037fe99b615d6cb315d99c91"
+   ],
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/c2bc_attempt7_bundle/roundtrip/transfer/aad_autoinit_1aa0e4f8.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 13041664,
+   "apparent_bytes": 13038419,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "4e3b418e3a2857b918bbefa0551485a99f52b372fd4ab3340a1a6bfd0e70f7f5",
+   "heads": [
+    "1aa0e4f8a7352a03037fe99b615d6cb315d99c91"
+   ],
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/c2bc_attempt8_bundle/aad_autoinit_0270782f.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 13053952,
+   "apparent_bytes": 13053293,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "16bf79291db66540c341c4ccfcad3a5221d31c6d27078dda29c7c6c4422ab4e9",
+   "heads": [
+    "0270782ffbf823677cc4c047bc740463db337e74"
+   ],
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/c2bc_attempt8_bundle/roundtrip/transfer/aad_autoinit_0270782f.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 13053952,
+   "apparent_bytes": 13053293,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "16bf79291db66540c341c4ccfcad3a5221d31c6d27078dda29c7c6c4422ab4e9",
+   "heads": [
+    "0270782ffbf823677cc4c047bc740463db337e74"
+   ],
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/e8a2_20260810_161952/aad_e8a_4d293440.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 2887680,
+   "apparent_bytes": 2887060,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "cf768412be9328b3796889a7f78260aa82bea421117956464aa62ddc5d360cf4",
+   "heads": [
+    "253f9f335f096f676f9240e69cca0990315ae3e0",
+    "4d293440f0398f01b1b603efd3fcf60d881ec499",
+    "864dd7132358ab641a40f5df524997317dfab9fe"
+   ],
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/e8a3_20260810_163437/aad_e8a_90647597.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 2895872,
+   "apparent_bytes": 2892288,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "caf1229e076f2930744bb4c34e8c21b382b874c1805cc0c99937114caaf99f31",
+   "heads": [
+    "253f9f335f096f676f9240e69cca0990315ae3e0",
+    "864dd7132358ab641a40f5df524997317dfab9fe",
+    "906475975159743b19871489284633572a7d399d"
+   ],
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/e8a4_20260810_172255/aad_e8a_2c223ac3.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 2912256,
+   "apparent_bytes": 2908859,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "24ca02db9b1e3bb5adb922c042898923c5a0af27e4bdd3608eff3662f3ff4bce",
+   "heads": [
+    "253f9f335f096f676f9240e69cca0990315ae3e0",
+    "2c223ac3bfedba5e597933fc39911da8638ec317",
+    "864dd7132358ab641a40f5df524997317dfab9fe"
+   ],
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/e8a5_20260810_173626/aad_e8a_f8dac2e7.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 2908160,
+   "apparent_bytes": 2907205,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "7448b7e8cd36585627db92ae1615debe6ba8b9780b0e69118b38df6b079c383d",
+   "heads": [
+    "253f9f335f096f676f9240e69cca0990315ae3e0",
+    "864dd7132358ab641a40f5df524997317dfab9fe",
+    "f8dac2e7fa1b4417cde4e81fadba7501766f2767"
+   ],
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/e8a_20260810_145643/aad_e8a_927cb7b8.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 2883584,
+   "apparent_bytes": 2880603,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "fb624f02cf70688e8fec3838ed6f1a4a8834a1d98dd196e8899bbe666f62ea45",
+   "heads": [
+    "253f9f335f096f676f9240e69cca0990315ae3e0",
+    "864dd7132358ab641a40f5df524997317dfab9fe",
+    "927cb7b8b7be6eb5da1800930e40dac5de4990b3"
+   ],
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/e8b2_20260810_203004/aad_e8b_6539d6b8.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 2940928,
+   "apparent_bytes": 2937815,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "2f77d730291c7744fb1fb9e63e9c3b4c9005c6fffcc8e2f8147399e7ed605581",
+   "heads": [
+    "253f9f335f096f676f9240e69cca0990315ae3e0",
+    "6539d6b832be775ee75989ec4dd59cde801d4a6f",
+    "864dd7132358ab641a40f5df524997317dfab9fe"
+   ],
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/e8b_20260810_182318/aad_e8b_d77ba7ca.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 2916352,
+   "apparent_bytes": 2915451,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "06263adcd3b6ec9d61c0802a55cfb3b6eee710be7b0cbb8df09e2831102a9009",
+   "heads": [
+    "253f9f335f096f676f9240e69cca0990315ae3e0",
+    "864dd7132358ab641a40f5df524997317dfab9fe",
+    "d77ba7ca48d81687a63f2e7292394b41dcb0dc7b"
+   ],
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/e8b_s1_20260811_083458/aad_e8b_d3bc2b63.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 3010560,
+   "apparent_bytes": 3007022,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "41af2245911261115fa95bd6ca8eb6f3847068c0071fbd34ea08ab09035e9847",
+   "heads": [
+    "253f9f335f096f676f9240e69cca0990315ae3e0",
+    "a4e2dd1ac053e71da1979d14c5210ed63882fb95",
+    "d3bc2b63fde858ce7577e7da4f0c46834a892d99"
+   ],
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/e8b_s1b_20260811_084617/aad_e8b_ae6dda30.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 3014656,
+   "apparent_bytes": 3010610,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "bfd275476d44c9e2a3b16e33227789b602a0a47357bd9ab70b193d798b5e32ba",
+   "heads": [
+    "253f9f335f096f676f9240e69cca0990315ae3e0",
+    "a4e2dd1ac053e71da1979d14c5210ed63882fb95",
+    "ae6dda30960efc8e1d0c5dfbe98440ed117f14e4"
+   ],
+   "deleted_utc": "2026-12-18T05:51:53Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/h1pat_20261024_115517/aad_autoinit_d83bb178.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 38371328,
+   "apparent_bytes": 38371306,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "350355499926d5555f40836d79937da0f02f9b1ba65ad40ae2571975afdad977",
+   "heads": [
+    "d83bb1789a86843580ab3c240ec5e560490422d3"
+   ],
+   "deleted_utc": "2026-12-18T05:51:54Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/measurement2_20260819/aad_autoinit_9ffa9f49.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 5111808,
+   "apparent_bytes": 5107838,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "400e974085f786a7f6d1aefbacd558c899c9d0533156f4cc3c44b18cf3edbb6e",
+   "heads": [
+    "9ffa9f498332a18e9c48d250739e1a0b773982ff"
+   ],
+   "deleted_utc": "2026-12-18T05:51:54Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/measurement3_20260820/aad_autoinit_88349d70.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 5132288,
+   "apparent_bytes": 5131329,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "ca879159ce149bb21bd1f18050c1be92c3397eef85d4e24f4ecc1bd25c89830c",
+   "heads": [
+    "253f9f335f096f676f9240e69cca0990315ae3e0",
+    "88349d70e6413460164818fbd408b91989d3aa75",
+    "a027f6b451967a391eb2c769288f46654def58a9"
+   ],
+   "deleted_utc": "2026-12-18T05:51:54Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/measurement_20260819/aad_autoinit_98bc7bb7.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 5058560,
+   "apparent_bytes": 5057602,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "8ea8174248f3cd1c95540a8760a068f790c04d2eb2f9ce1c79f13ce4acae76df",
+   "heads": [
+    "98bc7bb7786b86093db314ca69604c4db8c68a46"
+   ],
+   "deleted_utc": "2026-12-18T05:51:54Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/phase_a10_20260818/aad_autoinit_8183a23e.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 4952064,
+   "apparent_bytes": 4950102,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "7d42d783500f7fd3962e3dbdb2c297cc98e1a70e1aa6308073b8ae72fbd57aad",
+   "heads": [
+    "8183a23ef74fb9fba738ef62feef43dc72445b53"
+   ],
+   "deleted_utc": "2026-12-18T05:51:54Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/phase_a11_20260820/aad_autoinit_ac3c895f.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 5246976,
+   "apparent_bytes": 5243242,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "66ad8d1df656b94e26bc4dd22b391ce60a21fc19eeaeb0c11ed8b43aaa7791c7",
+   "heads": [
+    "16e382f58d7e2b20d256c9a9dbba130d73fac614",
+    "253f9f335f096f676f9240e69cca0990315ae3e0",
+    "ac3c895f6d80291a1007ddada84f2bf7cde7abe3"
+   ],
+   "deleted_utc": "2026-12-18T05:51:54Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/phase_a12_20260821/aad_autoinit_0c7cb42a.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 5468160,
+   "apparent_bytes": 5467247,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "b52d271679bebd8f304c3160f7c9c4c0ab913c1014bde3aa9ecc9b8134124e79",
+   "heads": [
+    "0c7cb42a9a177241718fb6c43388b5aea1e7bf43",
+    "253f9f335f096f676f9240e69cca0990315ae3e0",
+    "f331e49bf304edca7dc311702c36668d544f0f9f"
+   ],
+   "deleted_utc": "2026-12-18T05:51:54Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/phase_a8_20260818/aad_autoinit_4563d106.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 4919296,
+   "apparent_bytes": 4917159,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "509b29abb227e15ac3d86af75b08c4cd2f4e9add37d7d2530b97d2facadaa19b",
+   "heads": [
+    "4563d10644591f8030d0a43ddcd4dbce95e12031"
+   ],
+   "deleted_utc": "2026-12-18T05:51:54Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/phase_a9_20260818/aad_autoinit_9f3ff7f5.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 4907008,
+   "apparent_bytes": 4906535,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "c8d2478d8d911230eac5997703fd462f7c4ee606784c2d16309fde2104d484db",
+   "heads": [
+    "9f3ff7f53e1863e8e7601f071cb13fa71c57b26a"
+   ],
+   "deleted_utc": "2026-12-18T05:51:54Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/recovery_cont3_20260822/aad_autoinit_ad73e05a.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 5894144,
+   "apparent_bytes": 5892198,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "d2ea1df7a6a5076bf302f8d76db023d51aec15abf6f658f523a3ecf568bb260a",
+   "heads": [
+    "ad73e05a34c5144a5a16e2b85622637cf45ed610"
+   ],
+   "deleted_utc": "2026-12-18T05:51:54Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/recovery_cont4_20260822/aad_autoinit_ef4353c9.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 5926912,
+   "apparent_bytes": 5925614,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "d6ad96961908acf832d4ae56ca97b87c6b23b9da4e6d8d5633d85e551e8d5f5d",
+   "heads": [
+    "ef4353c96fb5fb0693549a6484651850f2579e94"
+   ],
+   "deleted_utc": "2026-12-18T05:51:54Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/recovery_cont5_20260823/aad_autoinit_63625e15.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 5894144,
+   "apparent_bytes": 5893872,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "0e4e989bc11f5153464b61ae397e20cee99ee0165b5c983cb01ba01f0788146d",
+   "heads": [
+    "63625e159b8992b88c0ddb700f6b55d20051a0dc"
+   ],
+   "deleted_utc": "2026-12-18T05:51:54Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/recovery_cont6_20260823/aad_autoinit_08670e5e.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 6049792,
+   "apparent_bytes": 6047776,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "6e2ac713eebf33d5712d4cc347a8326d088071419252d22f9aa2854ddddf012e",
+   "heads": [
+    "08670e5e7c499c6623bd7505c3efe0a509cf348c"
+   ],
+   "deleted_utc": "2026-12-18T05:51:54Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/recovery_cont7_20260823/aad_autoinit_d968b201.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 6123520,
+   "apparent_bytes": 6121983,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "c0d63dc6d1d9179af58f5bd9d1b1a09c400a0c74a275e3e4fcd64d81596d64b0",
+   "heads": [
+    "d968b20102bb8d40de54f840047a809c4536d3ca"
+   ],
+   "deleted_utc": "2026-12-18T05:51:54Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/sessions/autoinit-continuation-b/aad_autoinit_8362963a.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 7241728,
+   "apparent_bytes": 7240562,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "ec7fdd37e952de924374354bfb42807f1f7e28e87f4a64454df835c1f8f72c99",
+   "heads": [
+    "8362963ac7bbf0c18f8e4d92e5b014bb9aca1083"
+   ],
+   "deleted_utc": "2026-12-18T05:51:54Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/sessions/autoinit-continuation-b/aad_autoinit_83981084.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 7053312,
+   "apparent_bytes": 7051090,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "a6bd6b5ff3852e3cfe357613c7d5eccfd7a91955812318bd428ce551dc5db545",
+   "heads": [
+    "839810840ddec6b8d08fc7108f02a7afee2591bf"
+   ],
+   "deleted_utc": "2026-12-18T05:51:54Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/sessions/autoinit-continuation-b/aad_autoinit_8df1bad2.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 7036928,
+   "apparent_bytes": 7035095,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "e4c61d7345e46f427facec1773cdcdca4a97113614fce0021af8d593aef1b0fb",
+   "heads": [
+    "8df1bad216aa2ed7f12b698e19b4f09bfe2b5c36"
+   ],
+   "deleted_utc": "2026-12-18T05:51:54Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/sessions/autoinit-continuation-b/aad_autoinit_b189fade.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 7102464,
+   "apparent_bytes": 7099490,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "ff00482c76e635b84974e7473db5b852c4fbfa310606cf9f3263a1c3a2248431",
+   "heads": [
+    "b189fadeb30d8a761f9e23a8ab147228d923b9f7"
+   ],
+   "deleted_utc": "2026-12-18T05:51:54Z"
+  },
+  {
+   "group": "session_bundle",
+   "path": "/home/ecs-user/aad-scratch/sessions/autoinit-continuation-b/aad_autoinit_fcdacb02.bundle",
+   "kind": "file",
+   "files": 1,
+   "allocated_bytes": 7163904,
+   "apparent_bytes": 7160007,
+   "ground": "maintainer brief 2026-11-26 (code packages kept by their real consumers and recoverability; executed on the relay by retire_relay_bundles.py, on the dev box 2026-12-06): a session bundle whose commits are on a pushed ref is rebuildable transport with no consumer once its session ended; the relay copies of these were tombstoned 2026-11-26 (logs/maintenance/inventories/relay_bundle_tombstones_20261126.json); the session records keep the commit",
+   "sha256": "19744a9749d7f009a3af8b84ba66f590be8b3dbf2fd8b9e6aac30442be13a469",
+   "heads": [
+    "fcdacb02418cc2d46a50ded771827c5114466863"
+   ],
+   "deleted_utc": "2026-12-18T05:51:54Z"
+  },
+  {
+   "group": "scratch_duplicate",
+   "path": "/home/ecs-user/aad-scratch",
+   "kind": "files",
+   "files": 5445,
+   "allocated_bytes": 247947264,
+   "apparent_bytes": 234710279,
+   "ground": "redundant transfer copy: aad-scratch is per-session scratch (docs/REPO_LAYOUT.md); the file is byte-identical (sha256 re-computed at deletion) to a copy under logs/, artifacts/ or aad-artifacts that stays (logs/maintenance/cleanup/scratch_closeout_20260831.json's method)",
+   "per_file": {
+    "path": "/home/ecs-user/aad-artifacts/maintenance/devbox_cleanup_20261218_scratch_files.json",
+    "sha256": "205d36169e19ee18081b198a25df02cfdce09cd847a912bc91486c1af3f45c80",
+    "bytes": 2065047,
+    "holds": "every deleted file: path, bytes, sha256 (re-computed at deletion) and the canonical copy that stays",
+    "where": "out of tree beside the project's other maintenance artifacts (2 MB: not tracked)"
+   }
+  },
+  {
+   "group": "aborted_download",
+   "path": "/home/ecs-user/AlphaAvatar-distill/artifacts/stages/stage-2/teacher_modes/tool_sources/nvidia__Nemotron-Agentic-v1@650d5909/.cache",
+   "kind": "dir",
+   "files": 4,
+   "allocated_bytes": 268304384,
+   "apparent_bytes": 268290614,
+   "ground": "aborted download: huggingface_hub's partial file and lock of nvidia/Nemotron-Agentic-v1 interactive_agent.jsonl at 650d5909; not in tool_sources/manifest.json; the source review read HTTP range heads (tool_sources/review/nemotron_agentic_v1_interactive.head.jsonl, kept); re-downloadable at the pinned revision",
+   "deleted_utc": "2026-12-18T05:51:54Z"
+  }
+ ],
+ "inventory_after": {
+  "read_utc": "2026-12-18T05:58:12Z",
+  "filesystem_free_bytes": 35966185472,
+  "filesystem_free_gib": 33.5,
+  "scope": "the project's stores (~/aad-artifacts, the repository's artifacts/, ~/aad-scratch), its caches and its session scratch; the shared disk's other project (alphaavatar-*, ~/.cache/alphaavatar, ~/.local/share/alphaavatar, /tmp/claude-1000/-home-ecs-user-AlphaAvatar) is not this project's and was not touched",
+  "nested_rows": "rows overlap where one path holds another (the models are inside their experiment's store)",
+  "optimizer_states": "none on the dev box: save points (with optimizer state) live only on the relay and are retired by the training chain after each final; no trainer_state / optimizer file was found in the stores",
+  "retired_residue": "none: no local path of the 198 tombstones still holds a file",
+  "rows": [
+   {
+    "path": "~/aad-artifacts/stage1_depth_margin_selection/depth_margin_real-s20260726/final",
+    "bytes": 8015440093,
+    "gib": 7.465,
+    "what": "R's seed-20260726 final e8b05426\u2026 (fp32)",
+    "kept_because": "protected: the Stage 1 depth baseline's anchor (decisions 2026-12-08; on the dev box since 2026-12-05)"
+   },
+   {
+    "path": "~/aad-artifacts/stage1_depth_margin_selection/depth_margin_real-s20260801/final",
+    "bytes": 8015440093,
+    "gib": 7.465,
+    "what": "R's seed-20260801 final c3e85848\u2026 (fp32)",
+    "kept_because": "protected: relocated relay -> dev box 2026-12-14 (relocation_fl_phase_b_20261214.json); its only copy"
+   },
+   {
+    "path": "~/aad-artifacts/stage1_depth_margin_selection/depth_margin_real/init",
+    "bytes": 4007736364,
+    "gib": 3.732,
+    "what": "R's untrained init a16c81ad\u2026 (bf16)",
+    "kept_because": "protected: relocated 2026-12-14; its only copy"
+   },
+   {
+    "path": "~/aad-artifacts/stage1_depth_recurrence/depth_loop_real_mse-s20260726/final",
+    "bytes": 8015453135,
+    "gib": 7.465,
+    "what": "V3-MSE-R's final 8eef0301\u2026 (fp32)",
+    "kept_because": "protected: relocated 2026-12-14; its only copy"
+   },
+   {
+    "path": "~/aad-artifacts/stage1_teacher_parent_init",
+    "bytes": 3434610484,
+    "gib": 3.199,
+    "what": "TPI1's init and teacher residual statistics",
+    "kept_because": "kept by the maintainer's decision of 2026-12-06 (its keep list)"
+   },
+   {
+    "path": "~/aad-artifacts/phase_d1",
+    "bytes": 1413674765,
+    "gib": 1.317,
+    "what": "D1's canonical reference initialization (q2) and D1 evidence",
+    "kept_because": "protected: the forward baseline's reference initialization"
+   },
+   {
+    "path": "~/aad-artifacts/research_a",
+    "bytes": 3039758468,
+    "gib": 2.831,
+    "what": "Research A's sealed scratch evidence package (with its manifest)",
+    "kept_because": "valid evidence of a closed study (closed 2026-11-11)"
+   },
+   {
+    "path": "~/aad-artifacts/stage1_single_operator_budget",
+    "bytes": 1415296655,
+    "gib": 1.318,
+    "what": "SOB1 sessions' evidence (sealed sets, records)",
+    "kept_because": "valid evidence"
+   },
+   {
+    "path": "~/aad-artifacts/stage1_depth_recurrence",
+    "bytes": 8871149314,
+    "gib": 8.262,
+    "what": "depth_recurrence sessions' evidence (V3-MSE-R, FL Phase B, DMR1) and V3-MSE-R's final",
+    "kept_because": "valid evidence; the final above"
+   },
+   {
+    "path": "~/aad-artifacts/stage1_depth_margin_selection",
+    "bytes": 20649643308,
+    "gib": 19.231,
+    "what": "DMS sessions' evidence and R's three models above",
+    "kept_because": "valid evidence; the models above"
+   },
+   {
+    "path": "~/AlphaAvatar-distill/artifacts/stages/stage-2/teacher_modes",
+    "bytes": 8655660968,
+    "gib": 8.061,
+    "what": "Stage-2 tool sources, packs (the A-MIX pack Phase B stages; the superseded packs TOKEN_MATCHED.md keeps), tool pools and generation sessions",
+    "kept_because": "current data and kept by decisions; tool sources are review candidates with a manifest"
+   },
+   {
+    "path": "~/AlphaAvatar-distill/artifacts/stages/stage-0/qwen3_4b_thinking_v1",
+    "bytes": 1947794087,
+    "gib": 1.814,
+    "what": "Stage-0 teacher activation statistics",
+    "kept_because": "Stage-0 teacher signal; different bytes from TPI1's statistics (sha256 checked)"
+   },
+   {
+    "path": "~/AlphaAvatar-distill/artifacts/stages/stage-1/qwen3_0p6b_init_v0",
+    "bytes": 1203596310,
+    "gib": 1.121,
+    "what": "the canonical 0.6B init",
+    "kept_because": "protected class canonical"
+   },
+   {
+    "path": "~/AlphaAvatar-distill/artifacts/stages/stage-0/calibration_volume",
+    "bytes": 1286402548,
+    "gib": 1.198,
+    "what": "Stage-0 calibration volume evidence (hard-linked with aad-artifacts/stage0_calvol)",
+    "kept_because": "valid evidence"
+   },
+   {
+    "path": "~/AlphaAvatar-distill/artifacts/stages/stage-3/corpus_v2",
+    "bytes": 974308035,
+    "gib": 0.907,
+    "what": "the recovery corpus v2 (candidates.jsonl hard-linked with the HF cache blob)",
+    "kept_because": "current data"
+   },
+   {
+    "path": "~/aad-scratch",
+    "bytes": 1230374803,
+    "gib": 1.146,
+    "what": "per-session scratch of Aug-Oct sessions: unique raw generation streams and calibration records (no canonical copy)",
+    "kept_because": "kept: no copy elsewhere (the 2026-08-31 method); their duplicates were removed"
+   },
+   {
+    "path": "~/.cache/huggingface/hub",
+    "bytes": 1661976594,
+    "gib": 1.548,
+    "what": "HF cache: datasets for offline readers, the teacher's tokenizer and config, a relay blob hard-linked to corpus_v2",
+    "kept_because": "kept (offline readers; the relay blob frees nothing)"
+   },
+   {
+    "path": "~/AlphaAvatar-distill/.venv",
+    "bytes": 1316402504,
+    "gib": 1.226,
+    "what": "the test and tool environment",
+    "kept_because": "in use"
+   }
+  ]
+ }
+}

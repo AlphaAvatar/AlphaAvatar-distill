@@ -970,38 +970,125 @@ def build_terms(price: float, cap_usd: float, root: Path = REPO) -> dict:
                      "the singleton digest checks add under a minute (ESTIMATE). Bound: 1.5 x expected + 15 min"}
 
 
-def storage_terms(plan_doc: dict, relay_live: dict | None, dev_box: dict | None, root: Path = REPO) -> dict:
-    """The relay, the dev box and the container disks, from the training session's own relay arithmetic
-    (`session.training_relay_need`) and the build's products, against the live headroom."""
-    from stages.depth_merge import session as S
+def archive_object(which: str, run_id: str | None = None, root: Path = REPO) -> dict:
+    """One of this round's weights as a relocation object (`relocate_dms_option_a.py --ufl-merge`): every fact from
+    the merge design's archive plan (``storage.archive``), the weights' sha256 prefix and the producer from the sealed
+    record itself (the build's adopted merge record; the training session's ``final.json``)."""
     md = merge_design(root)
+    ar = md["storage"]["archive"]
+    if which not in ar["objects"]:
+        raise MergeError(f"{which!r} is not one of {sorted(ar['objects'])}")
+    o = dict(ar["objects"][which])
+    if which == "final":
+        if not run_id:
+            raise MergeError("the final is named by its training session's run id")
+        o["sealed"] = o["sealed"].replace("<run_id>", run_id)
+    p = Path(root) / o["sealed"]
+    if not p.is_file():
+        raise MergeError(f"no {o['sealed']}: the {which} does not exist yet")
+    rec = read_json(p)
+    x = rec
+    for k in (o["key"] or "").split(".") if o["key"] else ():
+        x = x[k]
+    o.update(store=ar["store"], sha256_prefix=x["files_sha256"][o["weights"]][:8],
+             producer_run=run_id if which == "final" else rec.get("run_id"), experiment=f"depth_recurrence ({ROUND})",
+             results=o["sealed"], record=rel(LOGS / "storage" / "relocation_ufl_merge.json"),
+             tombstone_prefix=f"relay_ufl_merge_{which}", decision=ar["decision"],
+             reason=f"relocation to the dev box ({ROUND}'s archive plan): {ar['rule']}")
+    if which == "init":
+        o["retire_gate"] = "the training unit COMPLETE and closed out (training_closed_out)"
+    return o
+
+
+def training_closed_out(root: Path = REPO) -> str | None:
+    """The run id of the training session whose closeout found this arm's unit complete, or None: the init's relay
+    copy is the input of a fresh attempt and of any retry until then."""
+    for p in sorted((Path(root) / rel(LOGS) / "runs").glob(f"{TRAIN_KIND}_*/closeout/session_completion.json")):
+        doc = read_json(p)
+        if (doc.get("kind"), doc.get("arm"), doc.get("status"), doc.get("unfinished")) == (TRAIN_KIND, ARM, "COMPLETE", {}):
+            return doc.get("run_id")
+    return None
+
+
+def storage_terms(plan_doc: dict, relay_live: dict | None, dev_box: dict | None, root: Path = REPO) -> dict:
+    """Where every byte of the round sits, stage by stage, on the relay and on the dev box (the merge design's archive
+    plan, ``storage.archive``), against the live headroom and free space: the build's products, the training session's
+    own relay arithmetic (`session.training_relay_need`: the save-point rotation, unchanged), and the closeouts that move
+    the init and the final to the dev box. The container disks are the pods'."""
+    from stages.depth_merge import session as S
+    from stages.depth_recurrence import launch as L
+    md = merge_design(root)
+    st, ar = md["storage"], md["storage"]["archive"]
     init_bytes = sum(int(v) for v in imported("ufl_selection_init_record", root, md)["checkpoint"]["bytes"].values())
-    stats_bound = int(md["storage"]["statistics_bytes_bound"])
+    stats_bound = int(st["statistics_bytes_bound"])
     need = S.training_relay_need(ARM, plan_doc, {})
-    head = (relay_live or {}).get("headroom_bytes")
-    after_build = None if head is None else head - init_bytes - stats_bound
+    final_bytes = int(need["admission_sizes"]["final_fp32"])
+    archive_bytes = int(need["archive_bytes"])
     gib = 2 ** 30
-    return {"relay": {"live": relay_live, "build_adds_bytes": init_bytes + stats_bound,
-                      "build_adds": {"init": init_bytes, "statistics_bound": stats_bound},
-                      "training_need": {k: v for k, v in need.items() if k != "trace"},
-                      "headroom_after_build_bytes": after_build,
-                      "headroom_after_build_gib": None if after_build is None else round(after_build / gib, 3),
-                      "training_fits_after_build": None if after_build is None else after_build >= need["need_bytes"],
-                      "slack_after_both_gib": None if after_build is None else round((after_build - need["need_bytes"]) / gib, 3),
-                      "rule": "the build adds the merged init (U-FL's init size, same tensors and dtype) and its "
-                              "statistics file (bound); the training session's need is the launch gate's own "
-                              "(rotation peak, final beside one save point, the closeout archive, the margin, each "
-                              "object at formula + allowance); every launch re-asks the live headroom"},
-            "dev_box": {"live": dev_box, "evidence_bound_gib": {"build": 0.5, "train": 1.5},
-                        "rule": "the dev box keeps evidence only (no weights move there); the build's init and the "
-                                "training's finals stay on the relay"},
+
+    def g(x):
+        return None if x is None else round(x / gib, 3)
+    head = (relay_live or {}).get("headroom_bytes")
+    used = (relay_live or {}).get("used_bytes")
+    after_build = None if head is None else head - init_bytes - stats_bound
+    slack = None if after_build is None else after_build - int(need["need_bytes"])
+    held = {"build": init_bytes + stats_bound,
+            "training_peak": init_bytes + stats_bound + int(need["peak_bytes"]),
+            "training_end": init_bytes + stats_bound + final_bytes + archive_bytes,
+            "after_closeout_archived": stats_bound + archive_bytes,
+            "after_closeout_if_not_archived": init_bytes + stats_bound + final_bytes + archive_bytes}
+    relay = {"live": relay_live, "build_adds_bytes": init_bytes + stats_bound,
+             "build_adds": {"init": init_bytes, "statistics_bound": stats_bound},
+             "training_need": {k: v for k, v in need.items() if k != "trace"},
+             "round_holds_bytes": held, "round_holds_gib": {k: g(v) for k, v in held.items()},
+             "headroom_after_build_bytes": after_build, "headroom_after_build_gib": g(after_build),
+             "training_fits_after_build": None if after_build is None else after_build >= need["need_bytes"],
+             "rotation_peak_slack_gib": g(slack),
+             "slack_note": "the room left at the training's save-point rotation peak (two save points while the next is "
+                           "handed off, plus the registered margin), the init and the statistics already held; it is "
+                           "the peak's margin, not what the round keeps",
+             "permanent_after_closeout_gib": g(held["after_closeout_archived"]),
+             "permanent_after_closeout_if_not_archived_gib": g(held["after_closeout_if_not_archived"]),
+             "used_after_closeout_gib": None if used is None else g(used + held["after_closeout_archived"]),
+             "holds": ar["relay_holds"], "stays": ar["stays_on_relay"],
+             "rule": "the build adds the merged init (U-FL's init size: the same tensors, dtype and config) and its "
+                     "statistics file (bound); the training session's need is the launch gate's own (rotation peak, "
+                     "final beside one save point, the closeout archive, the margin, each object at formula + "
+                     "allowance); every launch re-asks the live headroom"}
+    ev = {"build": S.evidence_bound_gib(BUILD_KIND, L.VARIANT), "train": S.evidence_bound_gib(TRAIN_KIND, L.VARIANT)}
+    adds = {"build_evidence": int(ev["build"] * gib), "init_archive": init_bytes,
+            "training_evidence": int(ev["train"] * gib), "final_archive": final_bytes}
+    steps, run = [], 0
+    for stage, k, what in (("download / build", "build_evidence", "the build's evidence, pulled at every poll (with "
+                            "the statistics file)"),
+                           ("build closeout", "init_archive", "the init fetched from the relay (relay.get moves its "
+                            "cache blob: one copy on the disk at a time); its relay copy stays"),
+                           ("training rotation", "training_evidence", "the training's evidence (generations, records); "
+                            "the save points never leave the relay"),
+                           ("training closeout", "final_archive", "the final fetched, then its relay copy and the "
+                            "init's removed")):
+        run += adds[k]
+        steps.append({"stage": stage, "adds_bytes": adds[k], "cumulative_bytes": run, "cumulative_gib": g(run), "what": what})
+    free = (dev_box or {}).get("free_bytes")
+    reserve = int(ar["dev_box_reserve_bytes"])
+    dev = {"live": dev_box, "store": ar["store"], "evidence_bound_gib": ev, "stages": steps, "peak_bytes": run,
+           "peak_gib": g(run), "reserve_bytes": reserve,
+           "free_after_peak_gib": None if free is None else g(free - run),
+           "fits": None if free is None else free - run >= reserve,
+           "archive": {k: {x: v for x, v in o.items() if x in ("product", "retention", "expected", "fetch",
+                                                                   "relay_copy_removed")}
+                       for k, o in ar["objects"].items()},
+           "tool": ar["tool"], "consumers": ar["consumers"],
+           "rule": "the dev box keeps this round's weights for the long term: each fetched and verified before its "
+                   "relay copy is removed; the peak is the sum of the stages (nothing of the round leaves the dev box), "
+                   "against the live free space, the reserve kept free; the filesystem is shared with another project"}
+    return {"relay": relay, "dev_box": dev,
             "container_disk_gb": {"build": md["build"]["container_disk_gb"], "train": 150,
                                   "rule": "build: the teacher (8.0 GB), U-FL's child and the merged init (4.0 GB "
                                           "each), the statistics (< 64 MiB), the environments; train: V3-MSE-R's and "
                                           "U-FL's 150 GB (the teacher, the init, one local save point and the next, "
                                           "the fp32 final and its evaluation package)"},
-            "protected": "U-FL's init and final, both FL inits, V3-MSE-R's final, R's init and finals: kept, never "
-                         "moved or overwritten; the new init has its own prefix"}
+            "protected": st["protected"]}
 
 
 def quote(live: bool = False, root: Path = REPO) -> dict:
@@ -1084,6 +1171,18 @@ def proposals(q: dict, root: Path = REPO) -> tuple[dict, dict]:
               "position_at_proposal": pos, "decision": "PENDING", "granted_by": "nobody",
               "authorizes": "nothing: a proposal; the maintainer's grant decides"}
     b, t = q["build"]["terms"], q["train"]["terms"]
+    rs, ds = q["storage"]["relay"], q["storage"]["dev_box"]
+    steps = {x["stage"]: x for x in ds["stages"]}
+    storage_b = {"relay_adds_bytes": rs["build_adds_bytes"], "relay_headroom_after_gib": rs["headroom_after_build_gib"],
+                 "dev_box_adds_bytes": steps["build closeout"]["cumulative_bytes"],
+                 "closeout": "the init fetched to the dev box and verified (the archive plan); its relay copy stays: "
+                             "the training's input"}
+    storage_t = {"relay_rotation_peak_slack_gib": rs["rotation_peak_slack_gib"],
+                 "relay_permanent_after_closeout_gib": rs["permanent_after_closeout_gib"],
+                 "dev_box_peak_gib": ds["peak_gib"], "dev_box_free_after_peak_gib": ds["free_after_peak_gib"],
+                 "closeout": "the final fetched to the dev box and verified, then the final's and the init's relay "
+                             "copies removed (no pod, tombstone first: the archive plan); the save points by the "
+                             "existing rotation"}
     build = {**common, "kind": BUILD_KIND, "design_sha256": md_sha,
              "scope": f"{ROUND}'s init only: the alignment statistics and the M-align-eq merge of U-FL's 14 multi-member "
                       "spans from the teacher, checked, put on the relay and handed off; no training, no eval-set-1",
@@ -1093,7 +1192,7 @@ def proposals(q: dict, root: Path = REPO) -> tuple[dict, dict]:
                                     "per_session_hard_cap_usd": q["build"]["per_session_hard_cap_usd"]}},
              "hardware": f"one NVIDIA L40S, secure cloud, at most ${q['price_ceiling_per_hour']}/h, any datacenter, "
                          f"{b['launcher']['disk_gb']} GB container disk, no network volume",
-             "terms": b, "fits": q["funding"]["build"],
+             "terms": b, "fits": q["funding"]["build"], "storage": storage_b,
              "money_rules": {"own_envelope": "its own grant; no closed grant's remainder funds anything here",
                              "cumulative": "every attempt inside the one ceiling; a later attempt reuses each persisted "
                                            "pair alignment and the statistics under the same identity",
@@ -1112,7 +1211,7 @@ def proposals(q: dict, root: Path = REPO) -> tuple[dict, dict]:
              "hardware": f"one NVIDIA L40S, secure cloud, at most ${q['price_ceiling_per_hour']}/h, any datacenter, "
                          "150 GB container disk, no network volume; an A100 only after a reported, measured L40S "
                          "out-of-memory",
-             "terms": t, "fits": q["funding"]["build_then_train"], "plan_used": q["plan_used"],
+             "terms": t, "fits": q["funding"]["build_then_train"], "plan_used": q["plan_used"], "storage": storage_t,
              "money_rules": {"own_envelope": "its own grant; the envelope counts only this kind's runs",
                              "cumulative": "every attempt of the kind inside the one ceiling: a resume restores the "
                                            "relay's last verified save point",

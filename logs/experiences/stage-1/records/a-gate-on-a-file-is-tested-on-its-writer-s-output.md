@@ -1,15 +1,16 @@
 # A gate that reads a file is tested on the file its writer produces
 
-- **Date:** 2026-12-08, 2026-12-10 (UTC)
-- **Status:** repaired both times (`mix_driver.base_gate`; `margin_diag_driver.write_report`), each with a regression
-  test on the writer's real output
+- **Date:** 2026-12-08, 2026-12-10, 2026-12-18 (UTC)
+- **Status:** repaired each time (`mix_driver.base_gate`; `margin_diag_driver.write_report`; `ufl_merge_build.take_over`),
+  each with a regression test on the writer's real output; the third a near miss at $0, caught in review
 - **Where:** v1.1-mix's selection, attempt 1 (`logs/stages/stage-1/depth_margin_selection/runs/dms_mix_select_20261208_202744/closeout/diagnosis.md`);
-  the margin-retention diagnostic (`logs/stages/stage-1/depth_margin_selection/runs/dms_margin_diag_20261210_182726/closeout/outcome.json`).
+  the margin-retention diagnostic (`logs/stages/stage-1/depth_margin_selection/runs/dms_margin_diag_20261210_182726/closeout/outcome.json`);
+  U-FL-Merge's build driver before its first session (`docs/stages/stage-1/depth_recurrence/UFL_MERGE.md` section 6).
 - **Applies to:** every gate that reads a file a driver writes: an on-pod gate that compares a saved checkpoint (an
   init, a final, a candidate) with tensors computed in the session, and the runner's teardown gate that reads a new
   driver's report.
 - **Cost:** $0.1635 and one draw; nothing secured was lost. Second time: about $0.02 of idle pod time (the pod held
-  from 18:45:23Z until a manual delete at 18:46:07Z); nothing lost.
+  from 18:45:23Z until a manual delete at 18:46:07Z); nothing lost. Third time: $0 (no session had run).
 
 ## What happened
 
@@ -41,10 +42,28 @@ the gate's own final listing verified, every pulled size equal) and the pod dele
 report too; a test reads the file the gate requires from the driver's output, and a mutation that drops the write
 fails it.
 
-## How to apply (both occurrences)
+## Third occurrence (2026-12-18, U-FL-Merge's build takeover; near miss at $0)
+
+The maintainer's review of `f9e0acff` found that `ufl_merge_build.py --resume` called
+`depth_margin_selection.driver.restore`, which copies only `journals/*.json` and `inits/*.json`: on this build's own
+evidence (`ufl_merge/init_record.json`, `ufl_merge/records/build.json`, `records/alignments/*.json`,
+`records/merge_statistics.safetensors`) it restored 0 files, from the directory and from the archive alike. The
+reader was borrowed from another driver whose writer has another layout; no test ran it on what the launcher's
+`stage_resume` writes. A second defect sat behind it: a whole-tree takeover would also have carried the earlier
+attempt's `report.json`, so a failed attempt could close out as the earlier attempt's COMPLETE. Repair: `take_over`
+reuses the relative-path takeover (`teacher_parent_initialization.train_driver.take_over`), checks the archive's
+manifest (`depth_merge.train_driver.resume_manifest_problems`), leaves the attempt's own files behind and writes a
+FAILED report on failure; the tests build the archive with the launcher's own `resume_archive` + `resume_manifest`
+and run the driver's `main` on it (`test_ufl_merge.py`). Record: `docs/stages/stage-1/depth_recurrence/UFL_MERGE.md`
+section 6.
+
+## How to apply (every occurrence)
 
 - List every reader of a new driver's output before its first paid session: its own completion check, and the
   runner's -- the teardown gate (`products_secured`: `MARKER:ALL_DONE` and `store/out/report.json`) and the artifact
   manifest's patterns.
 - For each, a test produces the file through the real writer and checks it where that reader looks.
+- A takeover (`--resume`) is a reader too: its test takes over the archive the launcher's `stage_resume` writes (its
+  real `resume_archive` and `resume_manifest`), through the driver's own entry point, and checks every product lands
+  where `run` reads it. An attempt's own conclusion (its report) is never taken over.
 - Call the reader itself, not a string of its source: `depth_merge/tests/gate_harness.py` runs the runner's real `products_secured` on a local directory standing for the pod (only the pod shell and the copy are replaced), after the driver's own `main` wrote into the paths the session gives it (`test_margin_diag.test_the_real_driver_output_passes_the_teardown_gate`, 2026-12-11, replacing a test that only searched the gate's source). A new custom driver's tests use the same harness.

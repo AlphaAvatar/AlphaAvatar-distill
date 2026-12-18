@@ -6,6 +6,7 @@ executed by the recurrent family on its schedule. Nothing here writes a record o
 from __future__ import annotations
 
 import json
+import shutil
 from types import SimpleNamespace
 
 import pytest
@@ -288,3 +289,313 @@ def test_the_result_reads_only_a_completed_training_of_its_own_kind():
     with pytest.raises(FB.ResultError):                  #: no ufl_merge_train run holds a final yet
         FB.fl_unit(UM.ARM, kind=UM.TRAIN_KIND)
     assert FB.fl_unit(UM.UFL_ARM)["training_run"] == "v3_mse_fl_train_20261215_153450"   #: U-FL's, as before
+
+
+# ---- the build's takeover (`ufl_merge_build.take_over`, `run`): CPU, stand-ins for the teacher and the relay ---------
+
+def _ub():
+    from stages.depth_recurrence import ufl_merge_build as UB
+    return UB
+
+
+IDENT = {"statistics": "5" * 64, "checkpoint": "c" * 64,
+         "parts": {**{k: {"part": k} for k in ("teacher", "mapping", "calibration", "base")},
+                   "statistics_code": "s" * 64, "merge": {"method": UM.METHOD}}}
+WANT = {"ufl_merge/init_record.json", "ufl_merge/records/build.json", "ufl_merge/records/alignments/1-2.json",
+        "ufl_merge/records/merge_statistics.safetensors"}
+
+
+def _irec(status):
+    rec = _complete_record()
+    rec.update(status=status, identity={"sha256": IDENT["checkpoint"], "parts": {"merge": {"method": UM.METHOD}}})
+    if status == "ON_RELAY":
+        rec["relay"]["init"].pop("handoff")
+    if status == "BUILT":
+        rec["relay"] = {}
+    return rec
+
+
+def _earlier(tmp, irec=None, *, build=None, pairs=None, stats=None):
+    """An earlier attempt's secured evidence as the poll leaves it (``<scr>/store/out``), with its COMPLETE report and
+    a live stream."""
+    UB = _ub()
+    scr = tmp / "earlier"
+    out = scr / "store" / "out"
+    if irec is not None:
+        UB.write_json(UM.out_record(out), irec)
+    UB.write_json(UB.records(out) / "build.json", build or {"run_id": "earlier"})
+    for tag, x in (pairs or {}).items():
+        UB.write_json(UB.records(out) / "alignments" / f"{tag}.json", x)
+    if stats is not None:
+        UB.stats_path(out).write_bytes(stats)
+    UB.write_json(out / "report.json", {"status": "COMPLETE", "run_id": "earlier"})
+    (out / "live").mkdir()
+    (out / "live" / "stream.jsonl").write_text("{}\n")
+    return scr, out
+
+
+def _archive(scr, out):
+    """The launcher's own resume archive of that evidence (`depth_merge.session.stage_resume`'s, without the upload)."""
+    from stages.depth_merge import session as S
+    from stages.depth_recurrence import launch as L
+    from stages.teacher_parent_initialization import launch as TL
+    return TL.resume_archive(scr, scr / "resume_earlier.tgz", out=out,
+                             manifest=S.resume_manifest(L.VARIANT, UM.BUILD_KIND, None, out, "earlier"))
+
+
+def _stub(monkeypatch, gpu=None):
+    """The contract and the identities stood in ($0: no session, no teacher); the teacher refused unless ``gpu``; the
+    handoff counted, a second put refused."""
+    UB = _ub()
+    calls = {"hand_off": 0, "put_init": 0}
+    monkeypatch.setattr(UB, "contract", lambda work, device: {
+        "merge_design_sha256": "m", "spans": [], "pairs": [], "execution": {}, "position_policy": {}})
+    monkeypatch.setattr(UM, "identity", lambda c, *a, **k: IDENT)
+
+    def no_teacher(*a, **k):
+        raise AssertionError("the teacher was loaded")
+    monkeypatch.setattr(UB, "Gpu", gpu or no_teacher)
+
+    def hand_off(rec, work, run_id):
+        calls["hand_off"] += 1
+        return {"verified": True}
+
+    def put_init(*a, **k):
+        calls["put_init"] += 1
+        raise AssertionError("the init was put again")
+    monkeypatch.setattr(UB, "hand_off", hand_off)
+    monkeypatch.setattr(UB, "put_init", put_init)
+    return calls
+
+
+def _main(tmp, resume):
+    UB = _ub()
+    new = tmp / "new"
+    rc = UB.main(["--run-id", "new", "--out", str(new), "--work", str(tmp / "work"), "--status", str(tmp / "status"),
+                  "--device", "cpu", "--resume", str(resume)])
+    return rc, new, json.loads((new / "report.json").read_text())
+
+
+def test_the_build_takes_over_an_earlier_attempt_s_tree_from_its_archive_or_its_directory(tmp_path):
+    UB = _ub()
+    pair = {"inputs": {"code_sha256": "a" * 64}, "ffn_perm": [1, 0], "kv_perm": [0], "q_perm_within": [[0]],
+            "summary": {}}
+    scr, out = _earlier(tmp_path, _irec("COMPLETE"), pairs={"1-2": pair}, stats=b"\x00statistics")
+    for name, src in (("archive", _archive(scr, out)), ("out", out), ("session", scr)):
+        dest = tmp_path / name
+        dest.mkdir()
+        doc = UB.take_over(src, dest)
+        assert set(doc["taken"]) - {"resume_manifest.json"} == WANT and doc["left_behind"] == ["report.json"], name
+        assert doc["manifest"] == {"present": name == "archive", "problems": []}
+        for r in WANT:
+            assert (dest / r).read_bytes() == (out / r).read_bytes(), (name, r)
+        assert not (dest / "report.json").exists() and not (dest / "live").exists()
+        assert UB.persisted_pairs(dest)["1->2"] == pair
+    #: a file that is not the manifest's, and another kind's archive, are refused
+    for mutate in (lambda m: m["files_sha256"].update({"ufl_merge/records/build.json": "0" * 64}),
+                   lambda m: m.update(kind="v3_mse_fl_train")):
+        src = tmp_path / f"m{id(mutate)}"
+        shutil.copytree(tmp_path / "archive", src)
+        m = json.loads((src / "resume_manifest.json").read_text())
+        mutate(m)
+        (src / "resume_manifest.json").write_text(json.dumps(m))
+        dest = tmp_path / f"d{id(mutate)}"
+        dest.mkdir()
+        with pytest.raises(UB.BuildError):
+            UB.take_over(src, dest)
+    with pytest.raises(UB.BuildError, match="no such archive"):
+        UB.take_over(tmp_path / "absent.tgz", tmp_path / "archive")
+
+
+def _batches(n=3, t=40, vocab=128):
+    g = torch.Generator().manual_seed(5)
+    seqs = [torch.randint(0, vocab, (1, t), generator=g) for _ in range(n)]
+
+    def make():
+        for s in seqs:
+            yield SimpleNamespace(batch=SimpleNamespace(input_ids=s, attention_mask=torch.ones_like(s)),
+                                  original_indices=(0,))
+    return make
+
+
+@torch.no_grad()
+def test_a_takeover_reuses_the_finished_pairs_and_recollects_unfinished_statistics(teacher, tmp_path, monkeypatch):
+    """The real statistics step on the tiny teacher: an attempt lost after two of its three pairs (its statistics file
+    never saved) is taken over; the statistics are collected again, the two pairs reused under the same inputs, the
+    third computed, and the permutations are the uninterrupted attempt's."""
+    UB = _ub()
+    adapter = _adapter()
+    n_q, n_kv, _hd = adapter.head_groups(adapter.spec_of(teacher))
+    d = json.loads(json.dumps(UM.merge_design()))
+    d["statistics"]["expected"].update(packed_sequences=3, statistics_positions=120)
+    d["alignment"]["reuse_candidates"] = {}
+    monkeypatch.setattr(UM, "merge_design", lambda *a, **k: d)
+
+    class AllPositions:
+        def token_mask_for(self, batch, idx):
+            return None
+
+        def report(self):
+            return {"policy": "every position (test)"}
+    g = SimpleNamespace(adapter=adapter, teacher=teacher, merged=[(1, 2), (3, 4, 5)], batches=_batches(),
+                        active=AllPositions(), n_q=n_q, n_kv=n_kv,
+                        s=SimpleNamespace(config=SimpleNamespace(forward_context=SimpleNamespace(as_dict=dict))))
+    first = tmp_path / "earlier" / "store" / "out"
+    whole = UB.statistics_step(g, {}, first, UB.Status(tmp_path / "s1"), "earlier")
+    assert set(whole["alignment_reuse"].values()) == {"computed"} and len(whole["alignment_reuse"]) == 3
+    (UB.records(first) / "alignments" / "3-5.json").unlink()
+    UB.stats_path(first).unlink()
+    new = tmp_path / "new"
+    new.mkdir()
+    UB.take_over(first, new)
+    rec = UB.read(UB.records(new) / "build.json")
+    assert rec["statistics"].get("saved_utc") is None                  #: the build record as the lost attempt left it
+    again = UB.statistics_step(g, rec, new, UB.Status(tmp_path / "s2"), "new")
+    assert again["alignment_reuse"] == {"1->2": "reused (same inputs)", "3->4": "reused (same inputs)",
+                                        "3->5": "computed"}
+    assert again["permutation_sha256"] == whole["permutation_sha256"]
+
+
+def test_complete_statistics_under_this_identity_are_reused_not_recollected(tmp_path, monkeypatch):
+    UB = _ub()
+    built = []
+    _stub(monkeypatch, gpu=lambda work, device, rec: built.append(1) or SimpleNamespace())
+    monkeypatch.setattr(UB, "statistics_step", lambda *a, **k: pytest.fail("the statistics were collected again"))
+    monkeypatch.setattr(UB, "put_statistics", lambda *a, **k: pytest.fail("the statistics were put again"))
+    out, work = tmp_path / "out", tmp_path / "work"
+    sp = UB.stats_path(out)
+    sp.parent.mkdir(parents=True)
+    sp.write_bytes(b"\x00statistics")
+    UB.write_json(UB.records(out) / "build.json", {"statistics": {
+        "saved_utc": "t", "tensors_sha256": UM.sha256_file(sp), "identity": {"sha256": IDENT["statistics"]},
+        "relay": {"verified": True}}})
+
+    def weights(g, rec, out, work, status, ident, run_id):
+        ck = work / "init"
+        ck.mkdir(parents=True)
+        for n in UM.INIT_FILES:
+            (ck / n).write_bytes(n.encode())
+        r = _irec("BUILT")
+        r["checkpoint"]["files_sha256"] = {n: UM.sha256_file(ck / n) for n in UM.INIT_FILES}
+        r["commit"]["selected_rows"][0]["single_shard_sha256"] = r["checkpoint"]["files_sha256"]["model.safetensors"]
+        return r
+    monkeypatch.setattr(UB, "weights_step", weights)
+    monkeypatch.setattr(UB, "put_init", lambda rec, ckpt, work, run_id: {
+        "verified": True, "prefix": "p", "files_sha256": {f"init/{n}": x for n, x in rec["checkpoint"]["files_sha256"].items()}})
+    rep = UB.run(out, work, "cpu", UB.Status(tmp_path / "st"), "new")
+    assert rep["status"] == "COMPLETE" and rep["actions"][0] == "statistics: reused (this identity)" and built == [1]
+
+
+@pytest.mark.parametrize("status", ["BUILT", "ON_RELAY", "COMPLETE"])
+def test_a_taken_over_init_is_never_rebuilt_and_only_its_missing_durability_runs(status, tmp_path, monkeypatch):
+    """BUILT with a legal relay copy (every file at its prefix with the recorded content sha256): handed off, not
+    rebuilt or put again; ON_RELAY: the handoff only; COMPLETE: nothing at all. The teacher is never loaded."""
+    UB = _ub()
+    calls = _stub(monkeypatch)
+    irec = _irec(status)
+    if status == "BUILT":
+        from stages.depth_margin_selection import inits as I
+        _root, prefix = UB.prefix_of(irec)
+        monkeypatch.setattr(I, "relay_lfs", lambda paths: {
+            f"{prefix}/init/{n}": x for n, x in irec["checkpoint"]["files_sha256"].items()})
+    scr, out = _earlier(tmp_path, irec)
+    rc, new, rep = _main(tmp_path, _archive(scr, out))
+    assert rc == 0 and rep["status"] == "COMPLETE" and rep["run_id"] == "new"
+    assert rep["actions"] == [f"weights: taken over ({status})"]
+    assert calls == {"hand_off": 0 if status == "COMPLETE" else 1, "put_init": 0}
+    assert UM.build_completion(new) == {}
+
+
+def test_a_failed_attempt_reports_its_own_failure_never_the_earlier_complete(tmp_path, monkeypatch):
+    def gpu(*a, **k):
+        raise RuntimeError("no GPU in this attempt")
+    _stub(monkeypatch, gpu=gpu)
+    from stages.depth_margin_selection import inits as I
+    monkeypatch.setattr(I, "relay_lfs", lambda paths: {})               #: the BUILT init is neither here nor there
+    scr, out = _earlier(tmp_path, _irec("BUILT"))
+    rc, new, rep = _main(tmp_path, _archive(scr, out))
+    assert rc == 1 and rep["status"] == "FAILED" and rep["run_id"] == "new" and "no GPU" in rep["problems"][0]
+    assert "report" in UM.build_completion(new)
+    assert json.loads((new / "restored.json").read_text())["left_behind"] == ["report.json"]
+
+
+def test_a_taken_over_build_s_output_passes_the_runner_s_teardown_gate_and_a_failed_one_does_not(tmp_path, monkeypatch):
+    """The driver's `main` writes where the session puts it (`gate_harness`): the runner's real teardown gate pulls a
+    COMPLETE takeover's evidence and the build's completion reads it complete; a failed attempt is not secured."""
+    from shared import study_engineering as SE
+    from stages.depth_merge.tests.gate_harness import LocalPod, pod_path, teardown_gate
+    from stages.depth_recurrence import launch as L
+    UB = _ub()
+    _stub(monkeypatch)
+    scr, out = _earlier(tmp_path, _irec("COMPLETE"))
+    tgz = _archive(scr, out)
+    launch = L.launch_spec(UM.BUILD_KIND, minutes=30)
+    for run_id, resume, want in (("ufl_merge_build_ok", tgz, True), ("ufl_merge_build_failed", tmp_path / "none", False)):
+        pod = LocalPod(tmp_path / f"pod_{run_id}")
+        ev = pod_path(pod, SE.evidence_dir(launch, run_id))
+        status = pod_path(pod, launch.status())
+        rc = UB.main(["--run-id", run_id, "--out", str(ev), "--work", str(tmp_path / f"w_{run_id}"), "--status",
+                      str(status), "--device", "cpu", "--resume", str(resume)])
+        assert (rc == 0) is want
+        ok, why, _ctx = teardown_gate(monkeypatch, launch, run_id, pod, tmp_path / f"scr_{run_id}")
+        assert ok is want, why
+        if want:
+            assert UM.build_completion(tmp_path / f"scr_{run_id}" / "store" / "out") == {}
+
+
+# ---- the dev-box archive plan (`ufl_merge.archive_object`, `storage_terms`; `relocate_dms_option_a.py --ufl-merge`) ----
+
+def test_the_archive_objects_come_from_the_sealed_records_and_the_init_s_relay_copy_waits_for_the_training(
+        tmp_path, monkeypatch):
+    root = tmp_path / "repo"
+    (root / UM.rel(UM.MERGE_DESIGN)).parent.mkdir(parents=True)
+    shutil.copyfile(UM.MERGE_DESIGN, root / UM.rel(UM.MERGE_DESIGN))
+    with pytest.raises(UM.MergeError, match="does not exist yet"):
+        UM.archive_object("init", root=root)                             #: nothing is archived before the build
+    with pytest.raises(UM.MergeError, match="run id"):
+        UM.archive_object("final", root=root)
+    rec = _complete_record()
+    rec.update(run_id="ufl_merge_build_x")
+    rec["relay"]["init"]["files_sha256"]["init/model.safetensors"] = "ab" * 32
+    p = root / UM.rel(UM.MERGE_RECORD)
+    p.parent.mkdir(parents=True)
+    p.write_text(json.dumps(rec))
+    o = UM.archive_object("init", root=root)
+    assert (o["sha256_prefix"], o["producer_run"], o["key"], o["weights"]) == ("abababab", "ufl_merge_build_x",
+                                                                                "relay.init", "init/model.safetensors")
+    assert o["expected"] == {"n_parameters": 2003851776, "dtype": "BF16", "num_hidden_layers": 16} and o["retire_gate"]
+    #: the relocation tool refuses the init's relay copy until a training session closed the unit out
+    import importlib
+    monkeypatch.syspath_prepend(str(UM.REPO / "scripts/maintenance/consolidation"))
+    RL = importlib.import_module("relocate_dms_option_a")
+    monkeypatch.setattr(UM, "archive_object", lambda which, run_id=None, root=UM.REPO: dict(o))
+    assert UM.training_closed_out(root) is None
+    monkeypatch.setattr(UM, "training_closed_out", lambda root=UM.REPO: None)
+    assert RL.ufl_merge("init")["retire_problems"]()
+    monkeypatch.setattr(UM, "training_closed_out", lambda root=UM.REPO: "ufl_merge_train_x")
+    assert RL.ufl_merge("init")["retire_problems"]() == []
+    done = root / UM.rel(UM.LOGS) / "runs" / "ufl_merge_train_x" / "closeout" / "session_completion.json"
+    done.parent.mkdir(parents=True)
+    done.write_text(json.dumps({"kind": UM.TRAIN_KIND, "arm": UM.ARM, "status": "COMPLETE", "unfinished": {},
+                                "run_id": "ufl_merge_train_x"}))
+    monkeypatch.undo()
+    assert UM.training_closed_out(root) == "ufl_merge_train_x"
+
+
+def test_the_storage_terms_place_every_byte_stage_by_stage():
+    gib = 2 ** 30
+    plan = UM.projected_plan()
+    t = UM.storage_terms(plan, {"headroom_bytes": 50 * gib, "used_bytes": 40 * gib}, {"free_bytes": 30 * gib})
+    r, d = t["relay"], t["dev_box"]
+    init, stats = r["build_adds"]["init"], r["build_adds"]["statistics_bound"]
+    need = r["training_need"]
+    final, archive = need["admission_sizes"]["final_fp32"], need["archive_bytes"]
+    assert r["headroom_after_build_bytes"] == 50 * gib - init - stats
+    assert r["rotation_peak_slack_gib"] == round((50 * gib - init - stats - need["need_bytes"]) / gib, 3)
+    assert r["round_holds_bytes"]["after_closeout_archived"] == stats + archive
+    assert r["round_holds_bytes"]["after_closeout_if_not_archived"] == init + stats + final + archive
+    assert [x["stage"] for x in d["stages"]] == ["download / build", "build closeout", "training rotation",
+                                                 "training closeout"]
+    assert d["peak_bytes"] == init + final + int(0.5 * gib) + int(1.5 * gib)
+    assert d["fits"] is (30 * gib - d["peak_bytes"] >= d["reserve_bytes"])
+    assert t["protected"].startswith("U-FL's init and final")

@@ -6,7 +6,7 @@
  "label": "V3-MSE-U-FL-Merge",
  "stage": 1,
  "training_execution_stage": "stage3_recovery",
- "status": "PREPARED 2026-12-17 (UTC) at $0 (maintainer brief 2026-12-17): nothing granted, issued or run; the build session (kind ufl_merge_build) and the training session (kind ufl_merge_train) each await their own grant",
+ "status": "PREPARED 2026-12-17 (UTC) at $0 (maintainer brief 2026-12-17); revised 2026-12-18 at $0 (review of f9e0acff: the build's takeover, the dev-box archive plan): nothing granted, issued or run; the build session (kind ufl_merge_build) and the training session (kind ufl_merge_train) each await their own grant",
  "question": "With U-FL's fixed recurrent structure and V3-MSE-R's recovery recipe held fixed, does initializing each shared block from the aligned equal-weight merge of its whole teacher span, instead of a copy of the span's first teacher layer (U-FL), give better reasoning or generation behaviour under the same recovery budget?",
  "position": {
   "basis": "the three recurrent models (V3-MSE-R, V3-MSE-R-FL, V3-MSE-U-FL) have close overall point estimates on this seed; that supports a change of research priority, it does not show that the layer choices are equivalent or that reasoning is independent of which layers are kept",
@@ -519,7 +519,56 @@
   "init_prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/<artifact digest[:16]>",
   "statistics_prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/statistics/<sha256[:16]>",
   "statistics_bytes_bound": 67108864,
-  "keeps": "U-FL's init and final, both FL inits, V3-MSE-R's final, R's init and finals: never overwritten, moved or deleted by this round; the new init has its own prefix and identity"
+  "protected": "U-FL's init and final, both FL inits, V3-MSE-R's final, R's init and finals: protected means their bytes, identities and evidence are kept, not that their place is fixed (AGENTS.md 2.5: a verified relocation may move one). This round moves none of them: its training fits the relay beside them (the quote's storage), and the dev box keeps its room for this round's own weights",
+  "archive": {
+   "rule": "the dev box is where this round's weights are kept for the long term (maintainer brief 2026-12-18): each object is fetched from its verified relay record into the store, every file re-hashed against that record, the safetensors header and a tensor read back, its structure checked (the model class built from its own config on the meta device: tensor names and shapes, parameter count, dtype, depth) and its retention record rewritten (kept_on dev_box) BEFORE any relay copy goes; a relay copy is removed only after that, with no pod on the account, its tombstone first, the relay re-read and the local copy re-hashed (the 2026-12-14 relocations' procedure). A local copy added beside a relay copy frees nothing on the relay",
+   "decision": "maintainer brief 2026-12-18 (review of f9e0acff), section 1: 「新初始化、final 和长期保留模型优先考虑开发机归档」「受保护模型可以改变物理位置，但必须先完整落盘、核验并更新保留登记，再按适用授权移除冗余副本。只增加本地备份不等于释放了 relay。」 Each relay copy of this round is removed under this plan only after the maintainer has accepted it (logs/stages/stage-1/depth_recurrence/budget/decisions.md)",
+   "store": "~/aad-artifacts/stage1_depth_recurrence",
+   "tool": "scripts/maintenance/consolidation/relocate_dms_option_a.py --ufl-merge {init | final RUN_ID} [--fetch | --retire]",
+   "dev_box_reserve_bytes": 2147483648,
+   "dev_box_reserve_rule": "what a fetch leaves free on the shared filesystem: the largest session evidence bound plus 2 GiB (the tool's reserve_bytes)",
+   "objects": {
+    "init": {
+     "name": "the merged init (M-align-eq on U-FL's spans; bf16, 16 blocks; the training's input)",
+     "sealed": "logs/stages/stage-1/depth_recurrence/inits/UFLM/merge_record.json",
+     "key": "relay.init",
+     "product": "depth_loop_ufl_merge_mse/init",
+     "weights": "init/model.safetensors",
+     "config": "init/config.json",
+     "retention": "logs/stages/stage-1/depth_recurrence/storage/init_depth_loop_ufl_merge_mse.json",
+     "expected": {
+      "n_parameters": 2003851776,
+      "dtype": "BF16",
+      "num_hidden_layers": 16
+     },
+     "fetch": "after the build is adopted (its relay copy stays: the training's input)",
+     "relay_copy_removed": "after the training unit is COMPLETE and its session closed out, no pod on the account: until then a fresh attempt and any retry read the init from the relay"
+    },
+    "final": {
+     "name": "the trained final (fp32, 16 blocks on 36 logical layers)",
+     "sealed": "logs/stages/stage-1/depth_recurrence/runs/<run_id>/evidence/depth_loop_ufl_merge_mse-s20260726/final.json",
+     "key": null,
+     "product": "depth_loop_ufl_merge_mse-s20260726/final",
+     "weights": "model.safetensors",
+     "config": "config.json",
+     "retention": "logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_ufl_merge_mse.json",
+     "expected": {
+      "n_parameters": 2003851776,
+      "dtype": "F32",
+      "num_hidden_layers": 36
+     },
+     "fetch": "at the training session's closeout (the evaluation ran on the pod; nothing reads the final from the relay after it)",
+     "relay_copy_removed": "right after its dev-box copy verifies, no pod on the account"
+    }
+   },
+   "relay_holds": {
+    "build": "the init's two files from their upload until the takeover can no longer need them (BUILT -> ON_RELAY -> COMPLETE: a lost attempt's upload is found by prefix and content hash) and the statistics file (an attempt's takeover restores it)",
+    "training": "the init (the session's input and any retry's), the save-point rotation (one verified save point always; two while the next is put and handed off: the existing rotation, unchanged) and the final once written",
+    "closeout": "the final until its dev-box copy verifies; the init until the training unit is COMPLETE"
+   },
+   "stays_on_relay": "the statistics file (<= 64 MiB; the build's evidence brings the same bytes to the dev box), the closeout archive and the sessions' small records and pointers",
+   "consumers": "a reader on the dev box resolves the local copy through the retention record (scripts/shared/artifact_location.py follows only recorded, verified relocation steps); a pod never reads the dev box (its uplink carries no checkpoint): a later session that needs a relocated model has it re-uploaded to a relay prefix and verified first, as for the 2026-12-14 relocations"
+  }
  },
  "not_authorized": [
   "the build and the training until their own grants",

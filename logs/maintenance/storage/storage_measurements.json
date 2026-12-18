@@ -393,6 +393,118 @@
         "free_human": "14.15 GiB",
         "percent_used": 88.6
       }
+    },
+    {
+      "label": "before-ufl-merge-devbox-cleanup-20261218",
+      "measured_utc": "2026-12-18T05:50:24+00:00",
+      "commit": "f9e0acff6dfcd2017f5d15dc2e873b1fb4cf465a",
+      "note": "U-FL-Merge review of f9e0acff, part 1: inventory before the cleanup (maintainer brief 2026-12-18)",
+      "areas": {
+        "repository_working_tree": {
+          "definition": "the tree excluding .git, .venv, artifacts/ and caches",
+          "bytes": 4802058551,
+          "files": 10901,
+          "of_which_logs_bytes": 241808107,
+          "of_which_logs_files": 6389,
+          "of_which_data_bytes": 991871577,
+          "of_which_data_files": 244,
+          "git_tracked_bytes": 350310311,
+          "git_tracked_files": 8469,
+          "git_dir_bytes": 157370325
+        },
+        "local_artifact_storage": {
+          "definition": "artifacts/ in the tree PLUS the out-of-tree store, both generated and gitignored",
+          "bytes": 63135178491,
+          "files": 19574,
+          "in_tree": {
+            "path": "artifacts",
+            "bytes": 19016151415,
+            "files": 7153
+          },
+          "out_of_tree": {
+            "path": "/home/ecs-user/aad-artifacts",
+            "bytes": 44119027076,
+            "files": 12421
+          }
+        },
+        "relay_lfs_storage": {
+          "repo": "AlphaAvatar/aadistill-artifacts",
+          "bytes": 27936906659,
+          "files": 1356,
+          "source": "logs/maintenance/inventories/checkpoint_registry.json (cached listing)",
+          "queried_utc": "2026-12-14T20:09:43+00:00"
+        },
+        "scratch_session_directories": {
+          "definition": "per-session working directories, bundles, poller output and pod-simulator quarantine",
+          "path": "/home/ecs-user/aad-scratch",
+          "bytes": 2228204194,
+          "files": 10732
+        }
+      },
+      "filesystem": {
+        "path": "/home/ecs-user",
+        "total_bytes": 210978394112,
+        "used_bytes": 169467813888,
+        "free_bytes": 32703160320,
+        "free_human": "30.46 GiB",
+        "percent_used": 80.3
+      }
+    },
+    {
+      "label": "after-ufl-merge-devbox-cleanup-20261218",
+      "measured_utc": "2026-12-18T05:52:18+00:00",
+      "commit": "f9e0acff6dfcd2017f5d15dc2e873b1fb4cf465a",
+      "note": "after devbox_cleanup_20261218.json: own session scratch, 41 session bundles, 5,445 scratch duplicates, one aborted download; released 3,222,810,624 B",
+      "areas": {
+        "repository_working_tree": {
+          "definition": "the tree excluding .git, .venv, artifacts/ and caches",
+          "bytes": 4802114789,
+          "files": 10902,
+          "of_which_logs_bytes": 241864345,
+          "of_which_logs_files": 6390,
+          "of_which_data_bytes": 991871577,
+          "of_which_data_files": 244,
+          "git_tracked_bytes": 350312398,
+          "git_tracked_files": 8469,
+          "git_dir_bytes": 157370325
+        },
+        "local_artifact_storage": {
+          "definition": "artifacts/ in the tree PLUS the out-of-tree store, both generated and gitignored",
+          "bytes": 62588654763,
+          "files": 19566,
+          "in_tree": {
+            "path": "artifacts",
+            "bytes": 18524190900,
+            "files": 7145
+          },
+          "out_of_tree": {
+            "path": "/home/ecs-user/aad-artifacts",
+            "bytes": 44064463863,
+            "files": 12421
+          }
+        },
+        "relay_lfs_storage": {
+          "repo": "AlphaAvatar/aadistill-artifacts",
+          "bytes": 27936906659,
+          "files": 1356,
+          "source": "logs/maintenance/inventories/checkpoint_registry.json (cached listing)",
+          "queried_utc": "2026-12-14T20:09:43+00:00"
+        },
+        "scratch_session_directories": {
+          "definition": "per-session working directories, bundles, poller output and pod-simulator quarantine",
+          "path": "/home/ecs-user/aad-scratch",
+          "bytes": 1755444831,
+          "files": 5251
+        }
+      },
+      "filesystem": {
+        "path": "/home/ecs-user",
+        "total_bytes": 210978394112,
+        "used_bytes": 166199590912,
+        "free_bytes": 35971383296,
+        "free_human": "33.50 GiB",
+        "percent_used": 78.8
+      }
     }
   ]
 }

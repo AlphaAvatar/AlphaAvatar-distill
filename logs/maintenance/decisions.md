@@ -1170,3 +1170,33 @@ these. `$0`, no pod, no GPU.
   relay copy only while one exists. A pod that needs a relocated model gets it re-uploaded and verified first.
 - Relay headroom 42.547 → 43.625 (cleanup) → 50.922 → 58.391 → 62.297 GiB; dev box free 51.15 → 53.17 → 34.50 GiB.
   Phase B's pair needs 59.49 GiB: the launch's own relay gate accepts it (2.80 GiB to spare).
+
+## 2026-12-18 (UTC) — Dev-box cleanup for U-FL-Merge's archive plan: 3.00 GiB released under existing rules
+
+- Context: the maintainer's review of U-FL-Merge (`f9e0acff`, 2026-12-18), section 1: use the dev box's disk first;
+  clean what existing authorizations and retirement records cover (retired objects' local residue, closed
+  experiments' optimizer states, duplicate caches and temporary files with no consumer, redundant download or
+  transfer copies of a verified kept copy); keep current checkpoints, recoverable failures' checkpoints, valid
+  evidence and the protected models' copies; keep an object whose ground is missing.
+- Checked first: the 2026-12-05 and 2026-12-14 relocations (R's two finals, R's init and V3-MSE-R's final are on the
+  dev box as their only copies: kept); no local path of the 198 tombstones still holds a file; no optimizer state is on
+  the dev box (save points live on the relay only).
+- Done (record `logs/maintenance/storage/devbox_cleanup_20261218.json`, every object with its ground; the per-file
+  list of the duplicates out of tree at `~/aad-artifacts/maintenance/devbox_cleanup_20261218_scratch_files.json`,
+  `205d3616…`):
+  - this project's own Claude session scratch (26 items: clones and bundles of pushed commits, test outputs, two
+    finished sessions' directories): 2,214,387,712 B;
+  - 41 session git bundles whose commits are all on pushed refs (the 2026-11-26 bundle rule, applied to the dev box on
+    2026-12-06; their relay copies tombstoned 2026-11-26); Research A's sealed evidence package was not touched:
+    518,434,816 B;
+  - 5,445 `aad-scratch` files byte-identical (re-hashed at deletion) to a kept copy under `logs/`, `artifacts/` or
+    `aad-artifacts/` (the 2026-08-31 scratch closeout's method): 247,947,264 B;
+  - one aborted Hub download (`tool_sources/nvidia__Nemotron-Agentic-v1@650d5909/.cache`, not in the sources'
+    manifest; the review's range-head rows stay): 268,304,384 B.
+- Released 3,222,810,624 B (allocated blocks of inodes whose last link went); the shared filesystem's free space rose
+  3,272,794,112 B; free after: 35,966,185,472 B (33.50 GiB). Readings before and after in
+  `logs/maintenance/storage/storage_measurements.json`.
+- Kept without a ground to remove: `aad-scratch`'s unique raw generation streams and calibration records (~0.9 GiB, no
+  copy elsewhere), Research A's evidence package, TPI1's init and statistics (the 2026-12-06 keep list), the HF cache
+  (offline readers; 0.84 GiB of it is corpus_v2's inode). The other project's directories on the shared disk were not
+  touched.

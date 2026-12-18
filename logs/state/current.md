@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-17 (UTC). U-FL-Merge PREPARED at $0, READY_FOR_REVIEW (`docs/stages/stage-1/depth_recurrence/UFL_MERGE.md`): U-FL's recurrent structure and V3-MSE-R's recovery with each shared block initialized by the aligned equal-weight merge of its teacher span (`M-align-eq`); layer selection paused. Implemented and checked at $0; the real init is NOT built (a paid L40S build, its own grant); training does not fit what is left under the $1,415 cap ($22.641 short with the build). FL Phase B COMPLETE and reviewed (single seed, exploratory; FL close to V3-MSE-R, equivalence not established; no second seed for now). R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
+**Updated:** 2026-12-18 (UTC). U-FL-Merge revised at $0 after the review of `f9e0acff` (candidate and U-FL comparison accepted; the build's `--resume` repaired; the dev box cleaned, 3.00 GiB released, and the round's init and final archived there by plan), READY_FOR_REVIEW again (`docs/stages/stage-1/depth_recurrence/UFL_MERGE.md`): U-FL's recurrent structure and V3-MSE-R's recovery with each shared block initialized by the aligned equal-weight merge of its teacher span (`M-align-eq`); layer selection paused. Implemented and checked at $0; the real init is NOT built (a paid L40S build, its own grant); training does not fit what is left under the $1,415 cap ($22.641 short with the build). FL Phase B COMPLETE and reviewed (single seed, exploratory; FL close to V3-MSE-R, equivalence not established; no second seed for now). R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,7 +9,16 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. U-FL-MERGE PREPARED AT $0, READY_FOR_REVIEW; NOTHING GRANTED. FL ROUND COMPLETE AND REVIEWED (2026-12-17); NO SECOND SEED FOR NOW. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME (as read live 2026-12-17T19:49Z; a session reads the provider live before acting).**
+**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. U-FL-MERGE REVISED AT $0 (2026-12-18), READY_FOR_REVIEW; NOTHING GRANTED. FL ROUND COMPLETE AND REVIEWED (2026-12-17); NO SECOND SEED FOR NOW. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME (as read live 2026-12-18T05:55Z; a session reads the provider live before acting).**
+- **U-FL-Merge revision (maintainer review of `f9e0acff`, 2026-12-18; $0).** `M-align-eq` and the U-FL comparison
+  accepted. The build's `--resume` called a restore that recovered 0 files of this build's evidence; it now takes
+  over the launcher's archive at the same relative paths (`ufl_merge_build.take_over`, manifest checked, the earlier
+  report left behind, a FAILED report on failure). Dev box cleaned under existing rules: 3,222,810,624 B released,
+  33.50 GiB free (`logs/maintenance/storage/devbox_cleanup_20261218.json`). Archive plan
+  (`ufl_merge_design.json :: storage.archive`): init and final kept on the dev box, relay copies removed after
+  verification (the init's after the training closes out). Relay slack 3.506 GiB at the rotation peak, ~0.188 GiB
+  kept after closeout; dev box peak 13.198 GiB. Identities unchanged; quote and proposals regenerated live; requests
+  unchanged. A $50 top-up is planned, not received; it would not raise the $1,415 cap.
 - **U-FL-Merge (maintainer brief 2026-12-17; $0; `docs/stages/stage-1/depth_recurrence/UFL_MERGE.md`).** Arm
   `depth_loop_ufl_merge_mse` (base `UFLM`), kinds `ufl_merge_build` and `ufl_merge_train`, each its own grant;
   direct comparator U-FL's sealed unit, R and V3-MSE-R as references; one seed (20260726).
@@ -21,7 +30,7 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
     DMR1 V1's; CPU tiny-model tests. Verified on CPU only, NOT on the real teacher: the init is not built.
   - Quote: build $1.44 expected, cap $3.00 (+$1 reserve), one L40S; training $27.34 expected, cap $38.00
     (+$1). Live 2026-12-17T19:49Z: $21.359 left under the cap, balance $21.358. The build fits; build and
-    training together are $22.641 short. Relay 47.297 GiB free, 3.506 GiB slack after both; no new storage.
+    training together are $22.641 short. Relay 47.297 GiB free, 3.506 GiB slack at the training's save-point rotation peak; no new storage.
 - **Review (2026-12-17):** the experiment, the model handoff and the closeout accepted; the last two recovery-path
   issues closed; no retraining, re-evaluation, core suite or GPU canary asked. No second seed for now: a research
   priority, not a finding of equivalence, and not a claim that a second seed could not change the conclusion. Both

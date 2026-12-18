@@ -861,3 +861,43 @@ New decision records of this owner are appended below.
   blocks may start far from every member (the step-0 diagnostics will show it, and set no threshold).
 - Revisit when: the maintainer reviews `docs/stages/stage-1/depth_recurrence/UFL_MERGE.md` (section 12): the build
   grant first, then the training grant and its funding.
+
+## 2026-12-18 (UTC) — U-FL-Merge review of f9e0acff: the build's takeover repaired, the dev-box archive plan, the dev box cleaned ($0); nothing granted
+
+- Context: the maintainer's review of `f9e0acff` (2026-12-18) accepted `M-align-eq` and the fixed U-FL comparison, and
+  asked for $0 repairs before the build: the build's `--resume`, the dev box's disk (storage space, not RAM; the
+  build stays on one L40S) and four report wordings. A $50 top-up is planned after the review passes; it is not
+  received and is not counted.
+- Decision:
+  - **Takeover**: `ufl_merge_build.py --resume` called `depth_margin_selection.driver.restore`, which restores
+    `journals/*.json` and `inits/*.json` only: 0 files of this build's evidence from a directory and from an archive
+    alike. It now calls `ufl_merge_build.take_over`: the existing relative-path takeover
+    (`teacher_parent_initialization.train_driver.take_over`), the archive's manifest checked
+    (`depth_merge.train_driver.resume_manifest_problems`: this kind, this arm, no plan, every file re-hashed), the
+    earlier attempt's `report.json` / `failure.json` / `restored.json` left behind, and a FAILED report written on
+    failure. Reuse stays by identity (`run`): COMPLETE ends without the teacher, ON_RELAY hands off, BUILT with a
+    legal relay copy hands off, complete statistics are reused, unfinished statistics are recollected around the
+    persisted pairs.
+  - **Archive plan** (`ufl_merge_design.json :: storage.archive`; tool `relocate_dms_option_a.py --ufl-merge`, the
+    2026-12-14 relocations' procedure): the merged init is fetched to the dev box after adoption (its relay copy stays,
+    the training's input) and its relay copy is removed only after the training unit is COMPLETE and closed out (the
+    tool checks the closeout); the final is fetched at the training's closeout and its relay copy removed once the
+    local copy verifies; the statistics file stays on the relay. Relay: 43.502 GiB after the build, 3.506 GiB slack at
+    the training's rotation peak, about 0.188 GiB kept after the closeout (11.386 GiB if nothing were archived). Dev
+    box: 13.198 GiB at the peak, about 20.3 GiB left. The removal of these two relay copies waits for the maintainer's
+    acceptance of the plan.
+  - **Dev box**: cleaned within existing rules (`logs/maintenance/decisions.md`, same date): 3,222,810,624 B released,
+    33.50 GiB free. No protected model, current checkpoint or valid evidence was touched.
+  - Identities re-derived on the cuda device: unchanged (statistics `49934c47…`, checkpoint `b8e2f15f…`, session
+    `457d5adb…`). The merge design is now `ec58e63b…` (storage section and status only); training design `04e0e962…`;
+    design diff 293 leaves and projected plan diff 71 leaves, none outside the declared ones; quote and proposals
+    regenerated live (2026-12-18T05:55:57Z: $21.359 left under the $1,415 cap, balance $21.358, no pod or volume).
+  - Requests unchanged: build cap $3.00, ceiling $4.00, reserve $1.00; training cap and ceiling $38.00, reserve $1.00.
+    A balance top-up does not raise the project cap: training stays $22.641 short under the $1,415 cap until the
+    maintainer decides the cap.
+- Alternatives considered: relocating U-FL's and R-FL's models to the dev box now (22.4 GiB: it would leave the shared
+  disk too little room for this round's own 13.2 GiB, and the training already fits the relay); removing the init's
+  relay copy after the first save point (it is every fresh attempt's input; the frozen training chain is not changed).
+- Risks: the dev box is shared, so its free space can fall without this project; each fetch re-reads it and keeps a
+  2 GiB reserve. Until the archive is executed the round's weights are on the relay only.
+- Revisit when: the maintainer reviews `docs/stages/stage-1/depth_recurrence/UFL_MERGE.md` (section 12).

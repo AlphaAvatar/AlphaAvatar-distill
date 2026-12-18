@@ -1,8 +1,8 @@
 {
  "schema": "aadistill.stage1.depth_recurrence.ufl_merge_quote/v1",
- "recorded_utc": "2026-12-17T19:50:28Z",
+ "recorded_utc": "2026-12-18T05:56:38Z",
  "position": {
-  "fetched_utc": "2026-12-17T19:49:46+00:00",
+  "fetched_utc": "2026-12-18T05:55:57+00:00",
   "provider_billed_usd": 1393.641,
   "committed_usd": 1393.641,
   "project_cap_usd": 1415.0,
@@ -13,10 +13,14 @@
   "spend_per_hour": 0.0
  },
  "l40s_live": {
-  "read_utc": "2026-12-17T19:50:26Z",
+  "read_utc": "2026-12-18T05:56:36Z",
   "secure_price_per_hour": 1.09,
   "stock": "Low",
   "datacenters": [
+   {
+    "dataCenterId": "US-MO-1",
+    "stockStatus": "Low"
+   },
    {
     "dataCenterId": "US-NC-1",
     "stockStatus": "Low"
@@ -283,7 +287,7 @@
     "refused_at_gib": 47.312,
     "used_bytes": 43184645589,
     "used_gib": 40.219,
-    "utc": "2026-12-17T19:50:25Z",
+    "utc": "2026-12-18T05:56:34Z",
     "rule": "LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)"
    },
    "build_adds_bytes": 4074832940,
@@ -388,34 +392,120 @@
      "fits": true
     }
    },
+   "round_holds_bytes": {
+    "build": 4074832940,
+    "training_peak": 45946074156,
+    "training_end": 12225506348,
+    "after_closeout_archived": 201326592,
+    "after_closeout_if_not_archived": 12225506348
+   },
+   "round_holds_gib": {
+    "build": 3.795,
+    "training_peak": 42.791,
+    "training_end": 11.386,
+    "after_closeout_archived": 0.188,
+    "after_closeout_if_not_archived": 11.386
+   },
    "headroom_after_build_bytes": 46709799892,
    "headroom_after_build_gib": 43.502,
    "training_fits_after_build": true,
-   "slack_after_both_gib": 3.506,
-   "rule": "the build adds the merged init (U-FL's init size, same tensors and dtype) and its statistics file (bound); the training session's need is the launch gate's own (rotation peak, final beside one save point, the closeout archive, the margin, each object at formula + allowance); every launch re-asks the live headroom"
+   "rotation_peak_slack_gib": 3.506,
+   "slack_note": "the room left at the training's save-point rotation peak (two save points while the next is handed off, plus the registered margin), the init and the statistics already held; it is the peak's margin, not what the round keeps",
+   "permanent_after_closeout_gib": 0.188,
+   "permanent_after_closeout_if_not_archived_gib": 11.386,
+   "used_after_closeout_gib": 40.406,
+   "holds": {
+    "build": "the init's two files from their upload until the takeover can no longer need them (BUILT -> ON_RELAY -> COMPLETE: a lost attempt's upload is found by prefix and content hash) and the statistics file (an attempt's takeover restores it)",
+    "training": "the init (the session's input and any retry's), the save-point rotation (one verified save point always; two while the next is put and handed off: the existing rotation, unchanged) and the final once written",
+    "closeout": "the final until its dev-box copy verifies; the init until the training unit is COMPLETE"
+   },
+   "stays": "the statistics file (<= 64 MiB; the build's evidence brings the same bytes to the dev box), the closeout archive and the sessions' small records and pointers",
+   "rule": "the build adds the merged init (U-FL's init size: the same tensors, dtype and config) and its statistics file (bound); the training session's need is the launch gate's own (rotation peak, final beside one save point, the closeout archive, the margin, each object at formula + allowance); every launch re-asks the live headroom"
   },
   "dev_box": {
    "live": {
     "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
-    "free_bytes": 32720363520,
-    "free_gib": 30.47,
+    "free_bytes": 35966660608,
+    "free_gib": 33.5,
     "peak_evidence_gib": 1.5,
-    "margin_after_peak_gib": 28.97,
-    "utc": "2026-12-17T19:50:25Z",
+    "margin_after_peak_gib": 32.0,
+    "utc": "2026-12-18T05:56:34Z",
     "note": "the filesystem is shared with another project; its use moves without this project"
    },
+   "store": "~/aad-artifacts/stage1_depth_recurrence",
    "evidence_bound_gib": {
     "build": 0.5,
     "train": 1.5
    },
-   "rule": "the dev box keeps evidence only (no weights move there); the build's init and the training's finals stay on the relay"
+   "stages": [
+    {
+     "stage": "download / build",
+     "adds_bytes": 536870912,
+     "cumulative_bytes": 536870912,
+     "cumulative_gib": 0.5,
+     "what": "the build's evidence, pulled at every poll (with the statistics file)"
+    },
+    {
+     "stage": "build closeout",
+     "adds_bytes": 4007724076,
+     "cumulative_bytes": 4544594988,
+     "cumulative_gib": 4.232,
+     "what": "the init fetched from the relay (relay.get moves its cache blob: one copy on the disk at a time); its relay copy stays"
+    },
+    {
+     "stage": "training rotation",
+     "adds_bytes": 1610612736,
+     "cumulative_bytes": 6155207724,
+     "cumulative_gib": 5.732,
+     "what": "the training's evidence (generations, records); the save points never leave the relay"
+    },
+    {
+     "stage": "training closeout",
+     "adds_bytes": 8016455680,
+     "cumulative_bytes": 14171663404,
+     "cumulative_gib": 13.198,
+     "what": "the final fetched, then its relay copy and the init's removed"
+    }
+   ],
+   "peak_bytes": 14171663404,
+   "peak_gib": 13.198,
+   "reserve_bytes": 2147483648,
+   "free_after_peak_gib": 20.298,
+   "fits": true,
+   "archive": {
+    "init": {
+     "product": "depth_loop_ufl_merge_mse/init",
+     "retention": "logs/stages/stage-1/depth_recurrence/storage/init_depth_loop_ufl_merge_mse.json",
+     "expected": {
+      "n_parameters": 2003851776,
+      "dtype": "BF16",
+      "num_hidden_layers": 16
+     },
+     "fetch": "after the build is adopted (its relay copy stays: the training's input)",
+     "relay_copy_removed": "after the training unit is COMPLETE and its session closed out, no pod on the account: until then a fresh attempt and any retry read the init from the relay"
+    },
+    "final": {
+     "product": "depth_loop_ufl_merge_mse-s20260726/final",
+     "retention": "logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_ufl_merge_mse.json",
+     "expected": {
+      "n_parameters": 2003851776,
+      "dtype": "F32",
+      "num_hidden_layers": 36
+     },
+     "fetch": "at the training session's closeout (the evaluation ran on the pod; nothing reads the final from the relay after it)",
+     "relay_copy_removed": "right after its dev-box copy verifies, no pod on the account"
+    }
+   },
+   "tool": "scripts/maintenance/consolidation/relocate_dms_option_a.py --ufl-merge {init | final RUN_ID} [--fetch | --retire]",
+   "consumers": "a reader on the dev box resolves the local copy through the retention record (scripts/shared/artifact_location.py follows only recorded, verified relocation steps); a pod never reads the dev box (its uplink carries no checkpoint): a later session that needs a relocated model has it re-uploaded to a relay prefix and verified first, as for the 2026-12-14 relocations",
+   "rule": "the dev box keeps this round's weights for the long term: each fetched and verified before its relay copy is removed; the peak is the sum of the stages (nothing of the round leaves the dev box), against the live free space, the reserve kept free; the filesystem is shared with another project"
   },
   "container_disk_gb": {
    "build": 100,
    "train": 150,
    "rule": "build: the teacher (8.0 GB), U-FL's child and the merged init (4.0 GB each), the statistics (< 64 MiB), the environments; train: V3-MSE-R's and U-FL's 150 GB (the teacher, the init, one local save point and the next, the fp32 final and its evaluation package)"
   },
-  "protected": "U-FL's init and final, both FL inits, V3-MSE-R's final, R's init and finals: kept, never moved or overwritten; the new init has its own prefix"
+  "protected": "U-FL's init and final, both FL inits, V3-MSE-R's final, R's init and finals: protected means their bytes, identities and evidence are kept, not that their place is fixed (AGENTS.md 2.5: a verified relocation may move one). This round moves none of them: its training fits the relay beside them (the quote's storage), and the dev box keeps its room for this round's own weights"
  },
  "estimates": [
   "the build's statistics time is scaled from 29 to 34 layers",
