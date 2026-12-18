@@ -1,0 +1,222 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.ufl_merge_plan_vs_projection/v1",
+ "base": {
+  "commit": "63b86106",
+  "record": "logs/stages/stage-1/depth_recurrence/results/ufl_merge_plan_diff.json",
+  "record_sha256": "bb85656ff90722cd9c4b7dd4d7ef9e19d900af06898d72da5e0999dcfd118479",
+  "u_fl_plan": {
+   "path": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_ufl_mse.json",
+   "sha256": "123b8cf31efd0b6263cb28946ac6be9132e869ddc0a0e6dde4a23957a634237c"
+  }
+ },
+ "real_plan": {
+  "path": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_ufl_merge_mse.json",
+  "sha256": "c3fc29740a96be0b5c11016c950b2e3824d7a764e2010e4f399010c4424c346f"
+ },
+ "rule": "both plans flattened as plan_diff flattens them (ufl_merge._flat; the top-level 'projected' marker outside both); the projection rebuilt from the base commit's sealed record alone (U-FL's plan with its rows applied); a leaf missing on one side is '<absent>', never null, and null is a value",
+ "leaves": {
+  "projection": 551,
+  "real": 574
+ },
+ "differing": 32,
+ "summary": {
+  "derived_from_the_build": 5,
+  "placeholder_filled": 4,
+  "absent_in_projection": 23
+ },
+ "outside_the_build": [],
+ "rows": [
+  {
+   "leaf": "design_sha256",
+   "projection": "b97e7fecf0b4fe0c89fdf0547580cf812366509c7e6799fb5dc50eb9dba236d9",
+   "real": "afbe974bd04c215370cf00165d24d980377317e77abe507652b6eddb1e25fbdd",
+   "class": "derived_from_the_build"
+  },
+  {
+   "leaf": "init_record.artifact_digest",
+   "projection": "4cadf75a8308106ee52a93fa51721923bb39fe129c724f30a7434006f9e71735",
+   "real": "2b30bb0ecf471ae401fae8db68a4e185006bcf4bd001cac572cc81706044fd5e",
+   "class": "derived_from_the_build"
+  },
+  {
+   "leaf": "init_record.model_safetensors_sha256",
+   "projection": "PENDING-ufl-merge-build-0000000000000000000000000000000000000000",
+   "real": "0cb46f99a7aeecfe406404aa294a1fc92a8ec56b34884f1a151b27d659777b97",
+   "class": "placeholder_filled"
+  },
+  {
+   "leaf": "init_record.sha256",
+   "projection": "d397426cb6440fa032ed52d69afff9c03f4f1cf6fe761a048b6607211ec7dfc5",
+   "real": "c94a4c5ef7cfa8bedc44079ec3444943885edc26c62f466333d61d99ec06185e",
+   "class": "derived_from_the_build"
+  },
+  {
+   "leaf": "units.0.config.lineage.initialization.model_safetensors_sha256",
+   "projection": "PENDING-ufl-merge-build-0000000000000000000000000000000000000000",
+   "real": "0cb46f99a7aeecfe406404aa294a1fc92a8ec56b34884f1a151b27d659777b97",
+   "class": "placeholder_filled"
+  },
+  {
+   "leaf": "units.0.config.lineage.initialization.provenance.record_sha256",
+   "projection": "d397426cb6440fa032ed52d69afff9c03f4f1cf6fe761a048b6607211ec7dfc5",
+   "real": "c94a4c5ef7cfa8bedc44079ec3444943885edc26c62f466333d61d99ec06185e",
+   "class": "derived_from_the_build"
+  },
+  {
+   "leaf": "units.0.initialization.artifact_digest",
+   "projection": "4cadf75a8308106ee52a93fa51721923bb39fe129c724f30a7434006f9e71735",
+   "real": "2b30bb0ecf471ae401fae8db68a4e185006bcf4bd001cac572cc81706044fd5e",
+   "class": "derived_from_the_build"
+  },
+  {
+   "leaf": "units.0.initialization.relay.downloaded_sha256.init/config.json",
+   "projection": "<absent>",
+   "real": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db",
+   "class": "absent_in_projection"
+  },
+  {
+   "leaf": "units.0.initialization.relay.downloaded_sha256.init/model.safetensors",
+   "projection": "<absent>",
+   "real": "0cb46f99a7aeecfe406404aa294a1fc92a8ec56b34884f1a151b27d659777b97",
+   "class": "absent_in_projection"
+  },
+  {
+   "leaf": "units.0.initialization.relay.files_sha256.init/model.safetensors",
+   "projection": "PENDING-ufl-merge-build-0000000000000000000000000000000000000000",
+   "real": "0cb46f99a7aeecfe406404aa294a1fc92a8ec56b34884f1a151b27d659777b97",
+   "class": "placeholder_filled"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.attempts.0.utc",
+   "projection": "<absent>",
+   "real": "2026-12-18T11:03:51Z",
+   "class": "absent_in_projection"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.attempts.0.verified",
+   "projection": "<absent>",
+   "real": true,
+   "class": "absent_in_projection"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.attempts.0.why",
+   "projection": "<absent>",
+   "real": null,
+   "class": "absent_in_projection"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.listed_present",
+   "projection": "<absent>",
+   "real": 1,
+   "class": "absent_in_projection"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.listing",
+   "projection": "<absent>",
+   "real": "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init",
+   "class": "absent_in_projection"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.pointer.error",
+   "projection": "<absent>",
+   "real": null,
+   "class": "absent_in_projection"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.pointer.files_sha256.record.json",
+   "projection": "<absent>",
+   "real": "062db3d0f30522970cdaf28684963cbe5048be3023a5a61e61b7fc4c7ef36167",
+   "class": "absent_in_projection"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.pointer.prefix",
+   "projection": "<absent>",
+   "real": "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/e7c526fd510dd825",
+   "class": "absent_in_projection"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.pointer.refused",
+   "projection": "<absent>",
+   "real": null,
+   "class": "absent_in_projection"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.pointer.utc",
+   "projection": "<absent>",
+   "real": "2026-12-18T11:03:50Z",
+   "class": "absent_in_projection"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.pointer.verified",
+   "projection": "<absent>",
+   "real": true,
+   "class": "absent_in_projection"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.utc",
+   "projection": "<absent>",
+   "real": "2026-12-18T11:03:51Z",
+   "class": "absent_in_projection"
+  },
+  {
+   "leaf": "units.0.initialization.relay.handoff.why",
+   "projection": "<absent>",
+   "real": null,
+   "class": "absent_in_projection"
+  },
+  {
+   "leaf": "units.0.initialization.relay.prefix",
+   "projection": "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/PENDING",
+   "real": "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/e7c526fd510dd825",
+   "class": "placeholder_filled"
+  },
+  {
+   "leaf": "units.0.initialization.relay.present",
+   "projection": "<absent>",
+   "real": [],
+   "class": "absent_in_projection"
+  },
+  {
+   "leaf": "units.0.initialization.relay.quota",
+   "projection": "<absent>",
+   "real": "2 object(s), 3.73 GiB: ACCEPTED (200) 2/2 granted an upload action",
+   "class": "absent_in_projection"
+  },
+  {
+   "leaf": "units.0.initialization.relay.rule",
+   "projection": "<absent>",
+   "real": "uploaded, downloaded again into a fresh cache and re-hashed",
+   "class": "absent_in_projection"
+  },
+  {
+   "leaf": "units.0.initialization.relay.upload_seconds",
+   "projection": "<absent>",
+   "real": 22.1,
+   "class": "absent_in_projection"
+  },
+  {
+   "leaf": "units.0.initialization.relay.uploaded.0",
+   "projection": "<absent>",
+   "real": "init/config.json",
+   "class": "absent_in_projection"
+  },
+  {
+   "leaf": "units.0.initialization.relay.uploaded.1",
+   "projection": "<absent>",
+   "real": "init/model.safetensors",
+   "class": "absent_in_projection"
+  },
+  {
+   "leaf": "units.0.initialization.relay.utc",
+   "projection": "<absent>",
+   "real": "2026-12-18T11:03:49Z",
+   "class": "absent_in_projection"
+  },
+  {
+   "leaf": "units.0.initialization.relay.verify_seconds",
+   "projection": "<absent>",
+   "real": 14.6,
+   "class": "absent_in_projection"
+  }
+ ]
+}

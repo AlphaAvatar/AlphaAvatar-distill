@@ -644,6 +644,20 @@ def test_the_archive_objects_come_from_the_sealed_records_and_the_init_s_relay_c
     assert UM.training_closed_out(root) == "ufl_merge_train_x"
 
 
+def test_the_real_plan_differs_from_the_sealed_projection_only_by_what_the_build_filled():
+    """Maintainer review of 0094f9d7: the real plan against the projection sealed at 63b86106, strict (absent is not
+    null), rebuilt from that commit's records alone: every differing leaf a filled placeholder, a leaf the build
+    derived (the training design, the execution digest, the init record's hash) or a relay record field the projection
+    did not have; none the other way round."""
+    doc = UM.projection_vs_real()
+    assert doc["outside_the_build"] == [] and doc["base"]["commit"] == UM.PROJECTION_BASE
+    assert doc["summary"] == {"placeholder_filled": 4, "derived_from_the_build": 5, "absent_in_projection": 23}
+    assert all(r["leaf"].startswith("units.0.initialization.relay.") for r in doc["rows"]
+               if r["class"] == "absent_in_projection")
+    committed = json.loads((UM.REPO / UM.rel(UM.PROJECTION_VS_REAL)).read_text())
+    assert committed == json.loads(UM.dumps(doc))
+
+
 @pytest.mark.parametrize("adopted", [False, True])
 def test_the_storage_terms_place_every_byte_stage_by_stage(monkeypatch, adopted):
     """Before the build, its init and statistics are subtracted from the live headroom; once it is adopted they are
@@ -664,6 +678,9 @@ def test_the_storage_terms_place_every_byte_stage_by_stage(monkeypatch, adopted)
     assert r["build_on_relay"] is adopted and r["build_pending_bytes"] == pending
     assert r["headroom_after_build_bytes"] == 50 * gib - pending
     assert r["rotation_peak_slack_gib"] == round((50 * gib - pending - need["need_bytes"]) / gib, 3)
+    #: after the closeout: the init (inside the live reading once built) leaves, the closeout archive stays
+    after = 40 * gib - init + archive if adopted else 40 * gib + stats + archive
+    assert r["used_after_closeout_gib"] == round(after / gib, 3)
     assert r["round_holds_bytes"]["after_closeout_archived"] == stats + archive
     assert r["round_holds_bytes"]["after_closeout_if_not_archived"] == init + stats + final + archive
     assert [x["stage"] for x in d["stages"]] == ["download / build", "build closeout", "training rotation",

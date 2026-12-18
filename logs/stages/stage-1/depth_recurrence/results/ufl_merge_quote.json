@@ -1,9 +1,9 @@
 {
  "schema": "aadistill.stage1.depth_recurrence.ufl_merge_quote/v1",
- "recorded_utc": "2026-12-18T11:18:42Z",
+ "recorded_utc": "2026-12-18T11:43:38Z",
  "position": {
-  "fetched_utc": "2026-12-18T11:18:00+00:00",
-  "provider_billed_usd": 1394.0285,
+  "fetched_utc": "2026-12-18T11:42:55+00:00",
+  "provider_billed_usd": 1394.4898,
   "committed_usd": 1394.8584,
   "project_cap_usd": 1465.0,
   "project_remaining_usd": 70.1416,
@@ -13,7 +13,7 @@
   "spend_per_hour": 0.0
  },
  "l40s_live": {
-  "read_utc": "2026-12-18T11:18:40Z",
+  "read_utc": "2026-12-18T11:43:36Z",
   "secure_price_per_hour": 1.09,
   "stock": "Low",
   "datacenters": [
@@ -283,7 +283,7 @@
     "refused_at_gib": 43.438,
     "used_bytes": 47344548038,
     "used_gib": 44.093,
-    "utc": "2026-12-18T11:18:39Z",
+    "utc": "2026-12-18T11:43:35Z",
     "rule": "LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)"
    },
    "build_adds_bytes": 4074832940,
@@ -411,7 +411,8 @@
    "slack_note": "the room left at the training's save-point rotation peak (two save points while the next is handed off, plus the registered margin), the init and the statistics already held; it is the peak's margin, not what the round keeps",
    "permanent_after_closeout_gib": 0.188,
    "permanent_after_closeout_if_not_archived_gib": 11.386,
-   "used_after_closeout_gib": 44.281,
+   "used_after_closeout_gib": 40.486,
+   "used_after_closeout_rule": "the live reading, less the round's objects in it that the closeout removes (the init once on the relay), plus the closeout archive (and the statistics file while it is not on the relay yet)",
    "holds": {
     "build": "the init's two files from their upload until the takeover can no longer need them (BUILT -> ON_RELAY -> COMPLETE: a lost attempt's upload is found by prefix and content hash) and the statistics file (an attempt's takeover restores it)",
     "training": "the init (the session's input and any retry's), the save-point rotation (one verified save point always; two while the next is put and handed off: the existing rotation, unchanged) and the final once written",
@@ -423,11 +424,11 @@
   "dev_box": {
    "live": {
     "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
-    "free_bytes": 30408568832,
+    "free_bytes": 30403801088,
     "free_gib": 28.32,
     "peak_evidence_gib": 1.5,
     "margin_after_peak_gib": 26.82,
-    "utc": "2026-12-18T11:18:39Z",
+    "utc": "2026-12-18T11:43:35Z",
     "note": "the filesystem is shared with another project; its use moves without this project"
    },
    "store": "~/aad-artifacts/stage1_depth_recurrence",
@@ -474,7 +475,7 @@
    "remaining_bytes": 9627068416,
    "remaining_gib": 8.966,
    "reserve_bytes": 2147483648,
-   "free_after_peak_gib": 19.354,
+   "free_after_peak_gib": 19.35,
    "fits": true,
    "archive": {
     "init": {

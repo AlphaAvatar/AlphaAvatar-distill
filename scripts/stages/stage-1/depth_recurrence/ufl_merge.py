@@ -786,6 +786,71 @@ def plan_diff(plan: dict, root: Path = REPO) -> dict:
             "pinned_unchanged": list(PLAN_PINNED), "rows": rows}
 
 
+#: the review commit whose sealed projected-plan record the real plan is compared with (maintainer review of 0094f9d7)
+PROJECTION_BASE = "63b86106"
+PROJECTION_VS_REAL = LOGS / "results/ufl_merge_plan_vs_projection.json"
+#: leaves the build changes by derivation: the training design (it carries the init's hashes), the init's execution
+#: digest (from the weights' sha256) and the init record's own sha256
+DERIVED_LEAVES = ("design_sha256", "init_record.artifact_digest", "init_record.sha256",
+                  "units.0.config.lineage.initialization.provenance.record_sha256", "units.0.initialization.artifact_digest")
+
+
+def projection_vs_real(base: str = PROJECTION_BASE, root: Path = REPO) -> dict:
+    """The real plan against the projection SEALED at ``base``, leaf by leaf and strict: the projection is rebuilt from
+    that commit's records alone -- U-FL's committed plan with the sealed `plan_diff` rows applied (``this_arm``; a row
+    ``<absent>`` removes the leaf) -- and both plans are flattened as `plan_diff` flattens them (`_flat`, the top-level
+    ``projected`` marker outside both). A leaf missing on one side is ``<absent>``, never null; null is a value."""
+    import hashlib
+    import subprocess
+    rec_path = rel(PLAN_DIFF)
+
+    def at(path: str) -> bytes:
+        return subprocess.run(["git", "show", f"{base}:{path}"], cwd=root, capture_output=True, check=True).stdout
+    raw = at(rec_path)
+    sealed = json.loads(raw)
+    if sealed.get("kind") != "projected":
+        raise MergeError(f"{base}:{rec_path} is not a projected plan's record")
+    ufl_raw = at(sealed["against"]["path"])
+    if hashlib.sha256(ufl_raw).hexdigest() != sealed["against"]["sha256"]:
+        raise MergeError("U-FL's plan at the base is not the one the sealed record names")
+    absent = "<absent>"
+    u = _flat(json.loads(ufl_raw))
+    proj = dict(u)
+    for r in sealed["rows"]:
+        if u.get(r["leaf"], absent) != r["u_fl"]:
+            raise MergeError(f"the sealed row {r['leaf']} does not start from U-FL's plan")
+        if r["this_arm"] == absent:
+            proj.pop(r["leaf"], None)
+        else:
+            proj[r["leaf"]] = r["this_arm"]
+    real_path = Path(root) / rel(LOGS / "plans" / f"training_plan_{ARM}.json")
+    real = _flat({k: v for k, v in read_json(real_path).items() if k != "projected"})
+
+    def cls(k):
+        a, b = proj.get(k, absent), real.get(k, absent)
+        if a == absent:
+            return "absent_in_projection"
+        if b == absent:
+            return "absent_in_real"
+        if isinstance(a, str) and (a == PENDING_SHA or a.rsplit("/", 1)[-1] == "PENDING"):  #: projected_merge_record's
+            return "placeholder_filled"
+        return "derived_from_the_build" if k in DERIVED_LEAVES else "OTHER"
+    diff = sorted(k for k in set(proj) | set(real) if proj.get(k, absent) != real.get(k, absent))
+    rows = [{"leaf": k, "projection": proj.get(k, absent), "real": real.get(k, absent), "class": cls(k)} for k in diff]
+    summary: dict = {}
+    for r in rows:
+        summary[r["class"]] = summary.get(r["class"], 0) + 1
+    return {"schema": "aadistill.stage1.depth_recurrence.ufl_merge_plan_vs_projection/v1",
+            "base": {"commit": base, "record": rec_path, "record_sha256": hashlib.sha256(raw).hexdigest(),
+                     "u_fl_plan": sealed["against"]},
+            "real_plan": {"path": rel(real_path), "sha256": sha256_file(real_path)},
+            "rule": "both plans flattened as plan_diff flattens them (ufl_merge._flat; the top-level 'projected' marker "
+                    "outside both); the projection rebuilt from the base commit's sealed record alone (U-FL's plan with "
+                    "its rows applied); a leaf missing on one side is '<absent>', never null, and null is a value",
+            "leaves": {"projection": len(proj), "real": len(real)}, "differing": len(rows), "summary": summary,
+            "outside_the_build": [r["leaf"] for r in rows if r["class"] in ("OTHER", "absent_in_real")], "rows": rows}
+
+
 def imported_pin(name: str, root: Path = REPO) -> dict:
     return dict(merge_design(root)["imports"][name])
 
@@ -1118,6 +1183,11 @@ def storage_terms(plan_doc: dict, relay_live: dict | None, dev_box: dict | None,
         init_bytes = sum(int(v) for v in read_json(mrec)["relay"]["init"]["bytes"].values())
     pending = 0 if adopted else init_bytes + stats_bound
     after_build = None if head is None else head - pending
+    #: the relay's use after the closeout: today's reading, less the round's objects in it that the closeout removes
+    #: (the init, once on the relay), plus what the round adds and keeps (the closeout archive; the statistics file
+    #: only while it is not on the relay yet). The save points and the final come and go inside the session.
+    used_after = None if used is None else (used - init_bytes + archive_bytes if adopted
+                                            else used + stats_bound + archive_bytes)
     slack = None if after_build is None else after_build - int(need["need_bytes"])
     held = {"build": init_bytes + stats_bound,
             "training_peak": init_bytes + stats_bound + int(need["peak_bytes"]),
@@ -1137,7 +1207,10 @@ def storage_terms(plan_doc: dict, relay_live: dict | None, dev_box: dict | None,
                            "the peak's margin, not what the round keeps",
              "permanent_after_closeout_gib": g(held["after_closeout_archived"]),
              "permanent_after_closeout_if_not_archived_gib": g(held["after_closeout_if_not_archived"]),
-             "used_after_closeout_gib": None if used is None else g(used + held["after_closeout_archived"]),
+             "used_after_closeout_gib": g(used_after),
+             "used_after_closeout_rule": "the live reading, less the round's objects in it that the closeout removes "
+                                         "(the init once on the relay), plus the closeout archive (and the statistics "
+                                         "file while it is not on the relay yet)",
              "holds": ar["relay_holds"], "stays": ar["stays_on_relay"],
              "rule": "the build adds the merged init (U-FL's init size: the same tensors, dtype and config; once "
                      "adopted, its written size, already inside the live reading) and its statistics file (bound); the "
@@ -1344,7 +1417,7 @@ def check(root: Path = REPO) -> dict:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("cmd", choices=("check", "spans", "execution", "design", "diff", "projected-plan", "adopt",
-                                    "init-record", "plan", "quote", "proposals"))
+                                    "init-record", "plan", "quote", "proposals", "projection-diff"))
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--live", action="store_true", help="quote: read the provider and the relay now (read-only)")
     ap.add_argument("--out", help="adopt: the build session's secured evidence (<scr>/store/out)")
@@ -1382,6 +1455,11 @@ def main(argv=None) -> int:
                                                  else {"path": rel(PL.out_path(ARM)), "sha256": sha256_file(PL.out_path(ARM))}),
                                         **d}))
         print(json.dumps({"changed": d["changed"], "outside_allowed": d["outside_allowed"]}, indent=1))
+    elif a.cmd == "projection-diff":
+        doc = projection_vs_real()
+        if a.write:
+            PROJECTION_VS_REAL.write_text(dumps(doc))
+        print(json.dumps({k: doc[k] for k in ("differing", "summary", "outside_the_build")}))
     elif a.cmd == "adopt":
         print(adopt(Path(a.out)))
     elif a.cmd == "init-record":
