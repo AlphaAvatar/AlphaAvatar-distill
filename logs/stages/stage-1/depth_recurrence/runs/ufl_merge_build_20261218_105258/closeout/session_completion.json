@@ -1,0 +1,12 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "ufl_merge_build_20261218_105258",
+ "kind": "ufl_merge_build",
+ "arm": null,
+ "scr": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/ufl_merge_build_20261218_105258",
+ "build_arm": "depth_loop_ufl_merge_mse",
+ "report": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/ufl_merge_build_20261218_105258/store/out/report.json",
+ "status": "COMPLETE",
+ "unfinished": {},
+ "checked_utc": "2026-12-18T11:07:00Z"
+}

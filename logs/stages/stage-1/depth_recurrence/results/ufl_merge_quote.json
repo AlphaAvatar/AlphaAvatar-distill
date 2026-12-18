@@ -1,31 +1,31 @@
 {
  "schema": "aadistill.stage1.depth_recurrence.ufl_merge_quote/v1",
- "recorded_utc": "2026-12-18T09:46:25Z",
+ "recorded_utc": "2026-12-18T11:18:42Z",
  "position": {
-  "fetched_utc": "2026-12-18T09:45:44+00:00",
-  "provider_billed_usd": 1393.641,
-  "committed_usd": 1393.641,
-  "project_cap_usd": 1415.0,
-  "project_remaining_usd": 21.359,
-  "balance_usd": 71.3584879489,
+  "fetched_utc": "2026-12-18T11:18:00+00:00",
+  "provider_billed_usd": 1394.0285,
+  "committed_usd": 1394.8584,
+  "project_cap_usd": 1465.0,
+  "project_remaining_usd": 70.1416,
+  "balance_usd": 70.1488775377,
   "account_pods": [],
   "account_volumes": [],
   "spend_per_hour": 0.0
  },
  "l40s_live": {
-  "read_utc": "2026-12-18T09:46:23Z",
+  "read_utc": "2026-12-18T11:18:40Z",
   "secure_price_per_hour": 1.09,
   "stock": "Low",
   "datacenters": [
    {
-    "dataCenterId": "US-MO-1",
+    "dataCenterId": "EUR-IS-2",
     "stockStatus": "Low"
    }
   ],
   "rule": "a hint: the create's own answer decides"
  },
  "price_ceiling_per_hour": 1.11,
- "plan_used": "projected (the init is not built)",
+ "plan_used": "derived",
  "build": {
   "kind": "ufl_merge_build",
   "per_session_hard_cap_usd": 3.0,
@@ -253,24 +253,24 @@
  "funding": {
   "build": {
    "need_usd": 5.0,
-   "project_remaining_usd": 21.359,
-   "balance_usd": 71.3584879489,
+   "project_remaining_usd": 70.1416,
+   "balance_usd": 70.1488775377,
    "project_fits": true,
    "balance_fits": true
   },
   "build_then_train": {
    "need_usd": 44.0,
-   "project_remaining_usd": 21.359,
-   "balance_usd": 71.3584879489,
-   "project_fits": false,
+   "project_remaining_usd": 70.1416,
+   "balance_usd": 70.1488775377,
+   "project_fits": true,
    "balance_fits": true,
-   "shortfall_cap_usd": 22.641,
+   "shortfall_cap_usd": 0.0,
    "shortfall_balance_usd": 0.0
   },
   "train_after_expected_build": {
    "need_usd": 39.0,
-   "remaining_after_expected_build_usd": 19.919,
-   "shortfall_usd": 19.081
+   "remaining_after_expected_build_usd": 68.7016,
+   "shortfall_usd": 0.0
   },
   "rule": "each kind's ceiling plus its $1.00 teardown reserve against the project cap's remainder and the provider balance (SE.funding_problems); no cap raise or top-up is made here"
  },
@@ -278,12 +278,12 @@
   "relay": {
    "live": {
     "relay": "AlphaAvatar/aadistill-artifacts",
-    "headroom_bytes": 50784632832,
-    "headroom_gib": 47.297,
-    "refused_at_gib": 47.312,
-    "used_bytes": 43184645589,
-    "used_gib": 40.219,
-    "utc": "2026-12-18T09:46:22Z",
+    "headroom_bytes": 46623883264,
+    "headroom_gib": 43.422,
+    "refused_at_gib": 43.438,
+    "used_bytes": 47344548038,
+    "used_gib": 44.093,
+    "utc": "2026-12-18T11:18:39Z",
     "rule": "LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)"
    },
    "build_adds_bytes": 4074832940,
@@ -291,6 +291,8 @@
     "init": 4007724076,
     "statistics_bound": 67108864
    },
+   "build_on_relay": true,
+   "build_pending_bytes": 0,
    "training_need": {
     "rotation_peak_bytes": 41871241216,
     "end_bytes": 8016455680,
@@ -402,30 +404,30 @@
     "after_closeout_archived": 0.188,
     "after_closeout_if_not_archived": 11.386
    },
-   "headroom_after_build_bytes": 46709799892,
-   "headroom_after_build_gib": 43.502,
+   "headroom_after_build_bytes": 46623883264,
+   "headroom_after_build_gib": 43.422,
    "training_fits_after_build": true,
-   "rotation_peak_slack_gib": 3.506,
+   "rotation_peak_slack_gib": 3.426,
    "slack_note": "the room left at the training's save-point rotation peak (two save points while the next is handed off, plus the registered margin), the init and the statistics already held; it is the peak's margin, not what the round keeps",
    "permanent_after_closeout_gib": 0.188,
    "permanent_after_closeout_if_not_archived_gib": 11.386,
-   "used_after_closeout_gib": 40.406,
+   "used_after_closeout_gib": 44.281,
    "holds": {
     "build": "the init's two files from their upload until the takeover can no longer need them (BUILT -> ON_RELAY -> COMPLETE: a lost attempt's upload is found by prefix and content hash) and the statistics file (an attempt's takeover restores it)",
     "training": "the init (the session's input and any retry's), the save-point rotation (one verified save point always; two while the next is put and handed off: the existing rotation, unchanged) and the final once written",
     "closeout": "the final until its dev-box copy verifies AND a closed-out session shows it evaluated in both modes (an interrupted evaluation keeps it: a resume attempt's input); the init until the training unit is COMPLETE"
    },
    "stays": "the statistics file (<= 64 MiB; the build's evidence brings the same bytes to the dev box), the closeout archive and the sessions' small records and pointers",
-   "rule": "the build adds the merged init (U-FL's init size: the same tensors, dtype and config) and its statistics file (bound); the training session's need is the launch gate's own (rotation peak, final beside one save point, the closeout archive, the margin, each object at formula + allowance); every launch re-asks the live headroom"
+   "rule": "the build adds the merged init (U-FL's init size: the same tensors, dtype and config; once adopted, its written size, already inside the live reading) and its statistics file (bound); the training session's need is the launch gate's own (rotation peak, final beside one save point, the closeout archive, the margin, each object at formula + allowance); every launch re-asks the live headroom"
   },
   "dev_box": {
    "live": {
     "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
-    "free_bytes": 34605838336,
-    "free_gib": 32.23,
+    "free_bytes": 30408568832,
+    "free_gib": 28.32,
     "peak_evidence_gib": 1.5,
-    "margin_after_peak_gib": 30.73,
-    "utc": "2026-12-18T09:46:22Z",
+    "margin_after_peak_gib": 26.82,
+    "utc": "2026-12-18T11:18:39Z",
     "note": "the filesystem is shared with another project; its use moves without this project"
    },
    "store": "~/aad-artifacts/stage1_depth_recurrence",
@@ -439,6 +441,7 @@
      "adds_bytes": 536870912,
      "cumulative_bytes": 536870912,
      "cumulative_gib": 0.5,
+     "done": true,
      "what": "the build's evidence, pulled at every poll (with the statistics file)"
     },
     {
@@ -446,6 +449,7 @@
      "adds_bytes": 4007724076,
      "cumulative_bytes": 4544594988,
      "cumulative_gib": 4.232,
+     "done": true,
      "what": "the init fetched from the relay (relay.get moves its cache blob: one copy on the disk at a time); its relay copy stays"
     },
     {
@@ -453,6 +457,7 @@
      "adds_bytes": 1610612736,
      "cumulative_bytes": 6155207724,
      "cumulative_gib": 5.732,
+     "done": false,
      "what": "the training's evidence (generations, records); the save points never leave the relay"
     },
     {
@@ -460,13 +465,16 @@
      "adds_bytes": 8016455680,
      "cumulative_bytes": 14171663404,
      "cumulative_gib": 13.198,
+     "done": false,
      "what": "the final fetched (a backup may come earlier, once its sealed record is secured); its relay copy removed once a closed-out session shows it evaluated in both modes, the init's once the unit is COMPLETE"
     }
    ],
    "peak_bytes": 14171663404,
    "peak_gib": 13.198,
+   "remaining_bytes": 9627068416,
+   "remaining_gib": 8.966,
    "reserve_bytes": 2147483648,
-   "free_after_peak_gib": 19.031,
+   "free_after_peak_gib": 19.354,
    "fits": true,
    "archive": {
     "init": {

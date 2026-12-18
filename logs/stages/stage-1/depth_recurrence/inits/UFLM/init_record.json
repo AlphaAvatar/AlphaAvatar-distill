@@ -1,0 +1,274 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.init_record/v2",
+ "status": "COMPLETE",
+ "arms": [
+  "depth_loop_ufl_merge_mse"
+ ],
+ "path": "UFLM",
+ "root_teacher": {
+  "root_teacher_id": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c",
+  "root_teacher_sha256": "a8b9dec375a8f2c5238cac67e7542b3cbaed02d02385e08b05806a75be911192"
+ },
+ "commit": {
+  "selected_rows": [
+   {
+    "state_id": "recurrent_uflm/2b30bb0ecf471ae401fae8db68a4e185",
+    "path": "the UFLM base (U-FL's spans, M-align-eq) executed on U-FL's 36-logical-layer schedule",
+    "artifact_digest": "2b30bb0ecf471ae401fae8db68a4e185006bcf4bd001cac572cc81706044fd5e",
+    "single_shard_sha256": "0cb46f99a7aeecfe406404aa294a1fc92a8ec56b34884f1a151b27d659777b97"
+   }
+  ]
+ },
+ "checkpoint": {
+  "artifact_digest": "2b30bb0ecf471ae401fae8db68a4e185006bcf4bd001cac572cc81706044fd5e",
+  "artifact_digest_rule": "execution_digest: sha256 over the weights' and the config file's sha256 (identify_checkpoint's digest is the base's)",
+  "shards": [
+   {
+    "filename": "model.safetensors",
+    "sha256": "0cb46f99a7aeecfe406404aa294a1fc92a8ec56b34884f1a151b27d659777b97",
+    "size_bytes": 4007722928
+   }
+  ],
+  "files_sha256": {
+   "model.safetensors": "0cb46f99a7aeecfe406404aa294a1fc92a8ec56b34884f1a151b27d659777b97",
+   "config.json": "42e58c16997936d26d3a069450086030c10c5ccf565d3c615c75d1f7001d167f"
+  },
+  "num_parameters": 2003851776,
+  "base_artifact_digest": "e7c526fd510dd825ca2d63c2b7a8e8cf8ffd3a738182e5d29975bfd51832e2ee"
+ },
+ "execution": {
+  "layer_to_block": [
+   0,
+   1,
+   1,
+   2,
+   2,
+   2,
+   3,
+   3,
+   4,
+   4,
+   4,
+   5,
+   5,
+   6,
+   6,
+   6,
+   7,
+   7,
+   8,
+   8,
+   9,
+   9,
+   9,
+   10,
+   10,
+   11,
+   11,
+   11,
+   12,
+   12,
+   13,
+   13,
+   13,
+   14,
+   14,
+   15
+  ],
+  "root_layer_of_layer": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35
+  ],
+  "n_logical_layers": 36,
+  "n_parameter_blocks": 16,
+  "spans": [
+   [
+    0
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    3,
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ],
+   [
+    8,
+    9,
+    10
+   ],
+   [
+    11,
+    12
+   ],
+   [
+    13,
+    14,
+    15
+   ],
+   [
+    16,
+    17
+   ],
+   [
+    18,
+    19
+   ],
+   [
+    20,
+    21,
+    22
+   ],
+   [
+    23,
+    24
+   ],
+   [
+    25,
+    26,
+    27
+   ],
+   [
+    28,
+    29
+   ],
+   [
+    30,
+    31,
+    32
+   ],
+   [
+    33,
+    34
+   ],
+   [
+    35
+   ]
+  ],
+  "executions_per_block": [
+   1,
+   2,
+   3,
+   2,
+   3,
+   2,
+   3,
+   2,
+   2,
+   3,
+   2,
+   3,
+   2,
+   3,
+   2,
+   1
+  ],
+  "config": {
+   "path": "configs/stages/stage-1/depth_recurrence/recurrent_config_ufl.json",
+   "sha256": "42e58c16997936d26d3a069450086030c10c5ccf565d3c615c75d1f7001d167f"
+  }
+ },
+ "base": {
+  "init_record": {
+   "path": "logs/stages/stage-1/depth_recurrence/inits/UFLM/merge_record.json",
+   "sha256": "2da6aaeae8b1f8dc3fb2a3ca4a305efc373bf6958b0d50bdf7619102cc4407ef"
+  },
+  "arm": "depth_loop_ufl_merge_mse",
+  "artifact_digest": "e7c526fd510dd825ca2d63c2b7a8e8cf8ffd3a738182e5d29975bfd51832e2ee"
+ },
+ "fixed_by": "configs/stages/stage-1/depth_recurrence/ufl_merge_training_design.json :: arms.depth_loop_ufl_merge_mse.base = UFLM",
+ "relay": {
+  "init": {
+   "relay": "AlphaAvatar/aadistill-artifacts",
+   "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/e7c526fd510dd825",
+   "files_sha256": {
+    "init/model.safetensors": "0cb46f99a7aeecfe406404aa294a1fc92a8ec56b34884f1a151b27d659777b97",
+    "init/config.json": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db"
+   },
+   "bytes": {
+    "init/model.safetensors": 4007722928,
+    "init/config.json": 1148
+   },
+   "present": [],
+   "quota": "2 object(s), 3.73 GiB: ACCEPTED (200) 2/2 granted an upload action",
+   "uploaded": [
+    "init/config.json",
+    "init/model.safetensors"
+   ],
+   "upload_seconds": 22.1,
+   "downloaded_sha256": {
+    "init/config.json": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db",
+    "init/model.safetensors": "0cb46f99a7aeecfe406404aa294a1fc92a8ec56b34884f1a151b27d659777b97"
+   },
+   "verified": true,
+   "verify_seconds": 14.6,
+   "utc": "2026-12-18T11:03:49Z",
+   "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+   "handoff": {
+    "pointer": {
+     "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/e7c526fd510dd825",
+     "files_sha256": {
+      "record.json": "062db3d0f30522970cdaf28684963cbe5048be3023a5a61e61b7fc4c7ef36167"
+     },
+     "verified": true,
+     "utc": "2026-12-18T11:03:50Z",
+     "error": null,
+     "refused": null
+    },
+    "listing": "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init",
+    "listed_present": 1,
+    "verified": true,
+    "utc": "2026-12-18T11:03:51Z",
+    "why": null,
+    "attempts": [
+     {
+      "verified": true,
+      "why": null,
+      "utc": "2026-12-18T11:03:51Z"
+     }
+    ]
+   }
+  }
+ },
+ "staging": "the pod fetches the merged init's relay copy (its weights and config, re-hashed) and writes U-FL's recurrent config over the config (depth_merge.train_driver.stage_init)"
+}

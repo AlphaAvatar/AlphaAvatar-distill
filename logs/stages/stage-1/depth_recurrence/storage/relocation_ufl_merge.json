@@ -1,0 +1,81 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.relocation/v1",
+ "decision": "maintainer brief 2026-12-18 (review of f9e0acff), section 1: 「新初始化、final 和长期保留模型优先考虑开发机归档」「受保护模型可以改变物理位置，但必须先完整落盘、核验并更新保留登记，再按适用授权移除冗余副本。只增加本地备份不等于释放了 relay。」 Each relay copy of this round is removed under this plan only after the maintainer has accepted it (logs/stages/stage-1/depth_recurrence/budget/decisions.md)",
+ "procedure": "download -> full manifest and hashes -> location and retention registered -> migration record and tombstone -> relay copy deleted -> re-checked",
+ "objects": {
+  "ufl_merge_init": {
+   "retention_transitions": [
+    {
+     "step": "fetch",
+     "path": "logs/stages/stage-1/depth_recurrence/storage/init_depth_loop_ufl_merge_mse.json",
+     "before_sha256": null,
+     "after_sha256": "baba73237ad4d42cdcdd4a813f8aad4eeedfd89e8817002cad139ea8f02bb99d",
+     "utc": "2026-12-18T11:14:58Z"
+    }
+   ],
+   "name": "the merged init (M-align-eq on U-FL's spans; bf16, 16 blocks; the training's input)",
+   "sealed": "logs/stages/stage-1/depth_recurrence/inits/UFLM/merge_record.json",
+   "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/e7c526fd510dd825",
+   "files_sha256": {
+    "init/model.safetensors": "0cb46f99a7aeecfe406404aa294a1fc92a8ec56b34884f1a151b27d659777b97",
+    "init/config.json": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db"
+   },
+   "bytes": {
+    "init/model.safetensors": 4007722928,
+    "init/config.json": 1148
+   },
+   "dest": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/e7c526fd510dd825",
+   "retention": "logs/stages/stage-1/depth_recurrence/storage/init_depth_loop_ufl_merge_mse.json",
+   "fetched": {
+    "utc": "2026-12-18T11:14:58Z",
+    "seconds": 297.0,
+    "relay_check_before": {
+     "paths": 2,
+     "present": 2,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-18T11:10:01Z"
+    },
+    "readable": {
+     "sha256_match": true,
+     "n_tensors": 178,
+     "n_elements": 2003851776,
+     "dtypes": [
+      "BF16"
+     ],
+     "probe_tensor": "layers.0.self_attn.k_norm.weight",
+     "probe_finite": true,
+     "config": {
+      "model_type": "qwen3",
+      "num_hidden_layers": 16,
+      "hidden_size": 2560,
+      "torch_dtype": null
+     },
+     "utc": "2026-12-18T11:14:57Z",
+     "ok": true,
+     "structure": {
+      "model_class": "Qwen3ForCausalLM",
+      "model_type": "qwen3",
+      "tensors": 178,
+      "missing": [],
+      "unexpected": [],
+      "shape_mismatch": [],
+      "n_parameters": 2003851776,
+      "dtypes": [
+       "BF16"
+      ],
+      "num_hidden_layers": 16,
+      "head_tied": true,
+      "expected": {
+       "n_parameters": 2003851776,
+       "dtype": "BF16",
+       "num_hidden_layers": 16
+      },
+      "ok": true
+     }
+    }
+   }
+  }
+ },
+ "updated_utc": "2026-12-18T11:14:58Z"
+}

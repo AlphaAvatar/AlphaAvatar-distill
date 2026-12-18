@@ -975,3 +975,55 @@ New decision records of this owner are appended below.
   - The launcher's `budget --kind ufl_merge_build` is fundable with no problems ($4.00 ceiling, $0 spent).
   - A clean clone of `63b86106` passes the experiment's tests and `test_layer_merge` (47), and derives the kind's
     conditions with no pin problems.
+
+## 2026-12-18 (UTC) — ufl_merge_build COMPLETE in two attempts ($1.2174); the merged init adopted and archived on the dev box; real training plan written; ufl_merge_train not issued
+
+- Attempt 1, `ufl_merge_build_20261218_094817`: INCOMPLETE, $0.9927, 53.96 min. Pod `hrsnfh8e2fjuu4`, OC-AU-1,
+  $1.09/h; deleted, the provider confirms it gone.
+  - Done: the statistics (79 packed sequences, 231,242 positions, as designed) and all 20 alignments. 19 pairs were
+    computed; 1->2 was DMR1 V1's persisted pair, reused because its inputs were the same, as registered. The
+    statistics file `48cdb4f1…` was secured.
+  - Failure: the statistics' relay verification found no `--work` directory (`runs/.../closeout/diagnosis.md`).
+  - Repair: `main` creates `--work`; regression through `main` (commit `6aafe1b3`).
+- Attempt 2, `ufl_merge_build_20261218_105258`: COMPLETE, $0.2247, 12.21 min. Pod `7es0amoi20bcw4`, US-MO-1,
+  $1.09/h; deleted, the provider confirms it gone.
+  - It took over attempt 1's evidence through the launcher's resume archive: 22 files, manifest without problems,
+    attempt 1's report and failure left behind. No statistic or pair was recomputed. The statistics' relay copy (attempt
+    1's upload) was found present and verified.
+  - It ran the equivalence checks, built the candidate, saved, reloaded, ran the recurrent load, put the init and
+    handed it off.
+- Build total $1.2174 of the $4.00 ceiling (expected $1.44); every check passed:
+  - Equivalence: 34 blocks, worst 2.48e-6 against 1e-4.
+  - State and file: 178 tensors; the 24 outside the merged blocks equal U-FL's; all 11 tensors of each of the 14
+    merged blocks differ from U-FL's; the config is U-FL's file.
+  - Reload: Qwen3ForCausalLM, nothing missing or unexpected, finite logits, 2,003,851,776 parameters.
+  - Recurrent load: 16 blocks on 36 logical layers, finite logits with and without cache.
+  - Relay: the init uploaded, downloaded again and re-hashed, then handed off.
+- Init:
+  - `model.safetensors` `0cb46f99a7aeecfe…` (4,007,722,928 B); `config.json` `58e415c0…` (U-FL's).
+  - Artifact digest `e7c526fd…`; execution digest `2b30bb0e…`.
+  - Identities as derived before the build: statistics `49934c47…`, checkpoint `b8e2f15f…`.
+  - Relay prefix `durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/e7c526fd510dd825`.
+- Adopted at $0: `inits/UFLM/merge_record.json` `2da6aaea…` and `init_record.json` `c94a4c5e…`.
+  - On the way, the dev-box CLI refused its own build: run as a script it digested `__main__.<name>`. The script now
+    runs the package module, with a regression test.
+  - Training design `afbe974b…`.
+  - Real training plan `plans/training_plan_depth_loop_ufl_merge_mse.json` `c3fc2974…`. Against U-FL's plan it differs
+    in 60 leaves, none outside the declared ones. Against the reviewed projection it differs in 28 leaves: 4
+    placeholders filled, the projection marker removed, 19 fields of the real relay and handoff record, and 4 digests
+    derived from the weights. Nothing else.
+- Init archived on the dev box (`relocate_dms_option_a.py --ufl-merge init --fetch`, 297 s):
+  - Every file re-hashed; structure checked on the meta device (178 BF16 tensors, 2,003,851,776 parameters, 16
+    layers).
+  - `storage/init_depth_loop_ufl_merge_mse.json` kept_on dev_box. The relay copy stays as the training's input; its
+    retire waits for the training to close out.
+- Quote regenerated live (2026-12-18T11:18:42Z):
+  - Training unchanged: $27.34 expected, 1,869.9 driver minutes, $38.00 cap.
+  - Funding: committed $1,394.8584, $70.1416 left under the $1,465 cap, balance $70.1489, no pod, no volume. The
+    training's $39.00 with its reserve fits; the launcher's `budget --kind ufl_merge_train` is fundable with no
+    problems.
+  - Relay: 44.093 GiB used, 43.422 GiB headroom, 3.426 GiB slack at the training's rotation peak.
+  - Dev box: 28.32 GiB free; 8.97 GiB to come; 19.35 GiB left at the peak.
+  - Two quote double counts after the build were repaired: the init counted again on the relay (a negative slack), and
+    the done stages counted again on the dev box. Both have tests.
+- Not done: `ufl_merge_train` is neither granted nor issued, as the maintainer decided; seed 20260726 only.

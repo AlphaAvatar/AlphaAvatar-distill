@@ -51,6 +51,22 @@ def test_a_record_that_is_not_u_fl_s_is_refused(monkeypatch):
 
 # ---- the design and the plan against U-FL's ------------------------------------------------------------------------
 
+def test_the_script_runs_the_package_module_so_its_code_identity_is_the_pod_s(monkeypatch):
+    """2026-12-18: ``ufl_merge.py adopt`` run as a script refused the real build ("built under other statistics or
+    candidate code"): as ``__main__`` the candidate's code identity digests ``__main__.<name>`` where the pod's driver
+    digested ``stages.depth_recurrence.ufl_merge.<name>``. The script now runs the package module's ``main``."""
+    import runpy
+    import sys
+    called = []
+    monkeypatch.setattr(UM, "main", lambda argv=None: called.append(sys.argv[1:]) or 0)
+    monkeypatch.setattr(sys, "argv", ["ufl_merge.py", "spans"])
+    with pytest.raises(SystemExit) as ex:
+        runpy.run_path(str(UM.REPO / "scripts/stages/stage-1/depth_recurrence/ufl_merge.py"), run_name="__main__")
+    assert ex.value.code == 0 and called == [["spans"]]
+    names = sorted(UM.method_identity()["candidate"]["objects"])
+    assert names and not any(n.startswith("__main__") for n in names)
+
+
 def test_the_design_is_the_fl_design_with_only_the_arm_and_its_init_replaced():
     assert UM.design_problems() == [] and UM.execution_problems() == []
     dd = UM.design_diff()
@@ -259,9 +275,14 @@ def test_the_build_completion_reads_the_report_and_the_init_record(tmp_path):
     assert UM.build_completion(tmp_path) == {}
 
 
-def test_the_init_record_before_the_build_is_refused_and_the_projection_names_u_fl_s_schedule():
-    with pytest.raises(UM.MergeError):
-        UM.init_record()
+def test_the_init_record_before_the_build_is_refused_and_the_projection_names_u_fl_s_schedule(monkeypatch):
+    with monkeypatch.context() as m:
+        m.setattr(UM, "MERGE_RECORD", UM.LOGS / "inits" / "absent" / "merge_record.json")
+        with pytest.raises(UM.MergeError):
+            UM.init_record()
+    #: the real build is adopted (ufl_merge_build_20261218_105258): the committed init record is its derivation
+    committed = json.loads((UM.REPO / UM.rel(UM.INITS / "init_record.json")).read_text())
+    assert UM.init_record_problems(committed) == []
     rec = UM.init_record(merge_rec=_complete_record())
     ufl = UM.imported("ufl_init_record")
     assert rec["execution"]["config"] == ufl["execution"]["config"]
@@ -623,22 +644,38 @@ def test_the_archive_objects_come_from_the_sealed_records_and_the_init_s_relay_c
     assert UM.training_closed_out(root) == "ufl_merge_train_x"
 
 
-def test_the_storage_terms_place_every_byte_stage_by_stage():
+@pytest.mark.parametrize("adopted", [False, True])
+def test_the_storage_terms_place_every_byte_stage_by_stage(monkeypatch, adopted):
+    """Before the build, its init and statistics are subtracted from the live headroom; once it is adopted they are
+    on the relay and inside the live reading, and are not subtracted again (the first quote after the real build,
+    2026-12-18, read a negative rotation slack from that double count)."""
     gib = 2 ** 30
+    if adopted:
+        assert (UM.REPO / UM.rel(UM.MERGE_RECORD)).is_file()
+    else:
+        monkeypatch.setattr(UM, "MERGE_RECORD", UM.LOGS / "inits" / "absent" / "merge_record.json")
     plan = UM.projected_plan()
     t = UM.storage_terms(plan, {"headroom_bytes": 50 * gib, "used_bytes": 40 * gib}, {"free_bytes": 30 * gib})
     r, d = t["relay"], t["dev_box"]
     init, stats = r["build_adds"]["init"], r["build_adds"]["statistics_bound"]
     need = r["training_need"]
     final, archive = need["admission_sizes"]["final_fp32"], need["archive_bytes"]
-    assert r["headroom_after_build_bytes"] == 50 * gib - init - stats
-    assert r["rotation_peak_slack_gib"] == round((50 * gib - init - stats - need["need_bytes"]) / gib, 3)
+    pending = 0 if adopted else init + stats
+    assert r["build_on_relay"] is adopted and r["build_pending_bytes"] == pending
+    assert r["headroom_after_build_bytes"] == 50 * gib - pending
+    assert r["rotation_peak_slack_gib"] == round((50 * gib - pending - need["need_bytes"]) / gib, 3)
     assert r["round_holds_bytes"]["after_closeout_archived"] == stats + archive
     assert r["round_holds_bytes"]["after_closeout_if_not_archived"] == init + stats + final + archive
     assert [x["stage"] for x in d["stages"]] == ["download / build", "build closeout", "training rotation",
                                                  "training closeout"]
     assert d["peak_bytes"] == init + final + int(0.5 * gib) + int(1.5 * gib)
-    assert d["fits"] is (30 * gib - d["peak_bytes"] >= d["reserve_bytes"])
+    #: the stages done are in the live free reading: the build's evidence once adopted, the init once archived here
+    o = UM.merge_design()["storage"]["archive"]["objects"]["init"]
+    rp = UM.REPO / o["retention"]
+    archived = rp.is_file() and (json.loads(rp.read_text())["products"].get(o["product"]) or {}).get("kept_on") == "dev_box"
+    assert [x["done"] for x in d["stages"]] == [adopted, archived, False, False]
+    assert d["remaining_bytes"] == sum(x["adds_bytes"] for x in d["stages"] if not x["done"])
+    assert d["fits"] is (30 * gib - d["remaining_bytes"] >= d["reserve_bytes"])
     assert t["protected"].startswith("U-FL's init and final")
 
 

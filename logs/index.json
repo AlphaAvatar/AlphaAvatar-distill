@@ -876,7 +876,7 @@
  "counts": {
   "runs_legacy_v1": 41,
   "runs_current": 99,
-  "runs_unrecorded": 252,
+  "runs_unrecorded": 254,
   "legacy_components": 77,
   "by_experiment": {
    "c2_full_search_cuda": {
@@ -926,8 +926,8 @@
    },
    "depth_recurrence": {
     "recorded": 0,
-    "unrecorded": 11,
-    "total": 11
+    "unrecorded": 13,
+    "total": 13
    },
    "depth_residual_selection": {
     "recorded": 0,
@@ -3617,6 +3617,22 @@
    "root": "logs/stages/stage-1/depth_recurrence/runs/dmr1_loop_train_20261201_143710",
    "n_files": 31,
    "digest": "abc09f3e716e86f0677f0ae01414aab4394421c947b5791c2dd08a4269a7b108",
+   "why": "no run manifest; its closeout states: COMPLETE"
+  },
+  {
+   "experiment_id": "depth_recurrence",
+   "run_id": "ufl_merge_build_20261218_094817",
+   "root": "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_build_20261218_094817",
+   "n_files": 10,
+   "digest": "7daa107614d5cc65379454f046543a96d90e9688b9eb37cc3ba5bcefed96c14e",
+   "why": "no run manifest; its closeout states: INCOMPLETE"
+  },
+  {
+   "experiment_id": "depth_recurrence",
+   "run_id": "ufl_merge_build_20261218_105258",
+   "root": "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_build_20261218_105258",
+   "n_files": 9,
+   "digest": "bbcde01ee0b1ec24f1835ad2bddec97eff1889969a3491fc72ade20fc23c4141",
    "why": "no run manifest; its closeout states: COMPLETE"
   },
   {

@@ -579,7 +579,7 @@ def run(out: Path, work: Path, device: str, status: Status, run_id: str) -> dict
     if g is not None:
         try:
             from stages.reasoning_inheritance.driver import _gpu_peak
-            rec["gpu_peak"] = _gpu_peak()
+            rec["gpu_peak"] = _gpu_peak(device)
         except Exception as exc:                                         # noqa: BLE001
             rec["gpu_peak"] = {"error": str(exc)}
         write_json(records(out) / "build.json", rec)

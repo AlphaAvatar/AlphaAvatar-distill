@@ -9,6 +9,14 @@ registered recipe and packing). It is DMR1's second variant (review report:
 pre-training gradient diagnostic on R's init is the only authorized work; section 4 keeps the 2026-11-26 design as it
 was. Stage 6 is not started.
 
+**Status (2026-12-18 UTC, later): U-FL-Merge BUILT** ([`UFL_MERGE.md`](UFL_MERGE.md) sections 7 and 10). Granted
+after the review of `63b86106` (the $50 top-up arrived; the project cap rose to $1,465), `ufl_merge_build` finished in
+two attempts for $1.2174: the first did the statistics and all 20 alignments and failed on a missing work directory,
+and the second took that evidence over and built, checked, put and handed off the init (`0cb46f99…`). Every check
+passed. The init is adopted (`inits/UFLM/`) and archived on the dev box; its relay copy stays as the training's input.
+The real training plan differs from the reviewed projection only in the values the build filled. `ufl_merge_train`
+is not granted; $70.1416 is left under the cap.
+
 **Status (2026-12-18 UTC): U-FL-Merge revised at $0 after the review of `f9e0acff`, READY_FOR_REVIEW again**
 ([`UFL_MERGE.md`](UFL_MERGE.md)): the candidate and the U-FL comparison are accepted; the build's `--resume` now takes
 over the build's own evidence (it restored nothing before), the round's init and final are archived on the dev box

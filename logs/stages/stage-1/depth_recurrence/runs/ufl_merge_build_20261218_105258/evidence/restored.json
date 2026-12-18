@@ -1,0 +1,37 @@
+{
+ "from": "/workspace/aad/artifacts/stages/stage-1/depth_recurrence/resume/resume_ufl_merge_build_20261218_094817.tgz",
+ "root": "/workspace/aad/artifacts/audit/dmr1_depth_recurrence/.resume.ufl_merge_build_20261218_105258",
+ "taken": [
+  "resume_manifest.json",
+  "ufl_merge/records/alignments/11-12.json",
+  "ufl_merge/records/alignments/13-14.json",
+  "ufl_merge/records/alignments/13-15.json",
+  "ufl_merge/records/alignments/16-17.json",
+  "ufl_merge/records/alignments/18-19.json",
+  "ufl_merge/records/alignments/20-21.json",
+  "ufl_merge/records/alignments/20-22.json",
+  "ufl_merge/records/alignments/23-24.json",
+  "ufl_merge/records/alignments/25-26.json",
+  "ufl_merge/records/alignments/25-27.json",
+  "ufl_merge/records/alignments/28-29.json",
+  "ufl_merge/records/alignments/3-4.json",
+  "ufl_merge/records/alignments/3-5.json",
+  "ufl_merge/records/alignments/30-31.json",
+  "ufl_merge/records/alignments/30-32.json",
+  "ufl_merge/records/alignments/33-34.json",
+  "ufl_merge/records/alignments/6-7.json",
+  "ufl_merge/records/alignments/8-10.json",
+  "ufl_merge/records/alignments/8-9.json",
+  "ufl_merge/records/build.json",
+  "ufl_merge/records/merge_statistics.safetensors"
+ ],
+ "left_behind": [
+  "failure.json",
+  "report.json"
+ ],
+ "manifest": {
+  "present": true,
+  "problems": []
+ },
+ "utc": "2026-12-18T11:00:25Z"
+}

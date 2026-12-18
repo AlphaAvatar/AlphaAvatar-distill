@@ -1,12 +1,12 @@
 # U-FL-Merge（V3-MSE-U-FL-Merge）：训练前准备与审核方案
 
-**状态（2026-12-18 UTC）：PREPARED at $0，第三次提交审核。** 维护者已接受 `M-align-eq` 的科学定义与固定 U-FL 对照方案
-（2026-12-18 对 `f9e0acff` 的审核），并接受了构建接续修复、开发机清理依据、优先本地归档的方向和容量与预算计算（2026-12-18 对
-`ae00119e` 的审核）。第二次修订（$0）：构建 `--resume` 的真实接管链路（第 6 节）、开发机盘点清理与存放方案（第 10 节）、报告口径。
-第三次修订（$0）只补 final 的 relay 副本删除门槛：必须有收尾记录证明**这份 final** 已完成两种模式评测（第 10 节），并澄清清理表
-的统计口径。本轮没有签发、发行或运行任何付费会话。真实 merge 初始化**尚未构建**：它需要一次付费 GPU 构建
-（第 10 节第一部分，独立申请）。正式训练与评测只准备了命令（第 11 节），没有执行。已关闭的 Phase B 授权（`v3_mse_fl_train`）
-不资助本轮任何部分。维护者计划在审核通过后充值 $50；在到账之前，本报告不把它计入资金。
+**状态（2026-12-18 UTC）：BUILT。真实 merged init 已构建、采纳并归档到开发机，实际训练计划已生成，等待训练审核。**
+维护者 2026-12-18 审核 `63b86106` 通过：接受 final 删除门槛和开发机优先归档方案；$50 充值已到账；项目累计上限由 $1,415 提高到
+$1,465；授权 `ufl_merge_build`（单次 $3.00、累计 $4.00、预留 $1.00）。构建分两次 attempt 完成，共 **$1.2174**（第 7、10 节）。
+训练（`ufl_merge_train`）没有授权，也没有发行：它等待本次构建结果与实际计划的审核。单 seed 20260726，不启动第二个 seed。
+
+此前的审核：`M-align-eq` 的科学定义与固定 U-FL 对照（对 `f9e0acff`）；构建接续修复、开发机清理依据与容量预算计算（对
+`ae00119e`）；final 删除门槛（对 `63b86106`）。
 
 本文件是本轮唯一的主报告；配置、代码与记录的位置见第 2 节。
 
@@ -27,16 +27,26 @@
   - 开发机上无教师的真实合同与身份核对。
   - 资金、余额、relay 与开发机空间的只读读取。
   - 两份报价和提案。
-- **资金**（2026-12-18 09:11 UTC 只读）：构建可由当前余量覆盖（需 $5.00，剩 $21.359）。构建加训练需 $44.00，项目上限余量与
-  provider 余额各缺 **$22.641**；若构建按预期花 $1.44，训练（需 $39.00）还缺 **$19.081**。本轮不扩大预算、不提高累计上限
-  （第 10 节）。
+- **真实构建**（2026-12-18，第 7 节）：两次 attempt，共 $1.2174。
+  - 第一次完成了统计（79 个打包序列、231,242 个位置，与设计一致）和全部 20 个对齐，随后统计文件的 relay 核验因 pod 上缺少
+    `--work` 目录而失败（$0.9927）。修复后，第二次接管第一次的证据，不重算统计和 pair，完成候选构建、检查、relay 放置与交接
+    （$0.2247）。
+  - 全部检查通过：等价检查最差 2.48e-6（容差 1e-4）；178 个张量中，merged 块以外的 24 个与 U-FL 相同；重载与循环加载正常。
+  - init `model.safetensors` 的 sha256 为 `0cb46f99…`。身份与构建前推导的一致：统计 `49934c47…`、checkpoint `b8e2f15f…`。
+- **实际训练计划**：与 U-FL 计划差 60 个叶子，都在声明字段内。与审核过的预计计划差 28 个叶子：4 个占位符被填上、预计标记去掉、
+  19 个真实 relay 交接字段、4 个由权重派生的摘要；没有其他差异。
+- **资金**（2026-12-18 11:18 UTC 只读）：$50 已到账，上限 $1,465。已提交 $1,394.8584，上限余量 **$70.1416**，余额 $70.1489；
+  无 pod、无 volume。训练申请（$38.00 + 预留 $1.00 = $39.00）在余量内，启动器训练预算检查可资助（第 10 节）。
 - **构建接续（修订）**：原 `--resume` 调用的 `depth_margin_selection.driver.restore` 只认 `journals/*.json`、`inits/*.json`，
   对本实验的目录和归档都恢复 0 个文件。现改用保持相对路径的既有接管实现，加清单核验，上一 attempt 的报告不再带入（第 6 节）。
 - **开发机（修订）**：在既有规则覆盖的范围内清理，实测释放 3,222,810,624 B，清理后空闲 33.50 GiB（09:12 UTC 读数 32.88 GiB，
   共享盘）。新 init 与 final 改为在开发机长期归档，relay 副本在核验落盘、且其消费者完成后按方案移除：final 必须有收尾记录证明
   这份 final 已完成两种模式评测（第 10 节）。
-- **存储**：relay 现有余量 47.297 GiB；构建后 43.502 GiB；训练保存点轮转峰值时余 **3.506 GiB**（峰值余量，不是永久占用）。
-  收尾归档后，本轮在 relay 的永久占用约 0.188 GiB；开发机累计峰值 13.198 GiB，按 09:12 UTC 的空闲读数之后约剩 19.7 GiB。不需要新存储。
+- **存储**：init 已在 relay（训练输入）并已归档到开发机，经逐文件哈希和结构核验。
+  - relay：已用 44.093 GiB，余量 43.422 GiB；训练保存点轮转峰值时余 **3.426 GiB**（峰值余量，不是永久占用）；收尾归档后
+    本轮的永久占用约 0.188 GiB。
+  - 开发机：现空闲 28.32 GiB；之后还要放 8.97 GiB（训练证据和 final），峰值时约剩 19.35 GiB。
+  - 不需要新存储。
 
 ## 1. 科学定位
 
@@ -56,13 +66,17 @@
 | 方法 ID | `M-align-eq`（与历史 `M-avg`、`M-act` 区分；V3-MSE-Mix 的身份不复用、不重新解释） |
 | 会话类型 | `ufl_merge_build`（构建，自有授权）；`ufl_merge_train`（恢复训练与两种模式评测，自有授权） |
 | 注册的 merge 设计 | `configs/stages/stage-1/depth_recurrence/ufl_merge_design.json`（sha256 `31b32cbc…`；2026-12-18 两次修订只改存储声明与状态，产物身份不变） |
-| 训练设计（生成） | `configs/stages/stage-1/depth_recurrence/ufl_merge_training_design.json`（`b97e7fec…`），由 FL 设计派生 |
+| 训练设计（生成） | `configs/stages/stage-1/depth_recurrence/ufl_merge_training_design.json`（`afbe974b…`，init 已填入），由 FL 设计派生 |
 | 执行设置（生成） | `configs/stages/stage-1/depth_recurrence/execution_ufl_merge.json`（`cf785956…`），U-FL 条目原样 |
 | 核心函数 | `src/aadistill/initialization/planning/layer_merge.py :: merge_aligned_uniform` |
 | 实例与驱动 | `scripts/stages/stage-1/depth_recurrence/ufl_merge.py`、`ufl_merge_build.py`、`ufl_merge_result.py` |
 | 启动器接入 | `depth_recurrence/launch.py`（两种会话类型）、`depth_merge/common.py`（实验臂）、`depth_merge/plan.py`（执行文件）、`depth_recurrence/schedule.py`（base `UFLM`，调度即 U-FL 的） |
-| 差异记录 | `logs/stages/stage-1/depth_recurrence/results/ufl_merge_design_diff.json`、`ufl_merge_plan_diff.json`（预计计划） |
-| 报价与提案 | `results/ufl_merge_quote.json`；`plans/proposal_ufl_merge_build.json`（`0a669ef5…`）、`plans/proposal_ufl_merge_train.json`（`377bc827…`） |
+| 构建会话 | `runs/ufl_merge_build_20261218_094817`（attempt 1，INCOMPLETE，$0.9927，诊断在 `closeout/diagnosis.md`）；`runs/ufl_merge_build_20261218_105258`（attempt 2，COMPLETE，$0.2247）；授权 `budget/approvals/dmr1_ufl_merge_build_grant.json` |
+| 采纳的 init 记录 | `logs/stages/stage-1/depth_recurrence/inits/UFLM/merge_record.json`（`2da6aaea…`）、`init_record.json`（`c94a4c5e…`） |
+| 实际训练计划 | `logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_ufl_merge_mse.json`（`c3fc2974…`） |
+| 差异记录 | `logs/stages/stage-1/depth_recurrence/results/ufl_merge_design_diff.json`、`ufl_merge_plan_diff.json`（实际计划） |
+| 报价与提案 | `results/ufl_merge_quote.json`；`plans/proposal_ufl_merge_build.json`（`d7f90d5d…`）、`plans/proposal_ufl_merge_train.json`（`b91c23a0…`） |
+| init 的开发机归档 | `~/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/e7c526fd510dd825/`；保留登记 `storage/init_depth_loop_ufl_merge_mse.json`；迁移记录 `storage/relocation_ufl_merge.json` |
 | 存放方案与归档工具 | `ufl_merge_design.json :: storage.archive`；`scripts/maintenance/consolidation/relocate_dms_option_a.py --ufl-merge` |
 | 开发机清理记录 | `logs/maintenance/storage/devbox_cleanup_20261218.json`（逐文件清单在 `~/aad-artifacts/maintenance/devbox_cleanup_20261218_scratch_files.json`，`205d3616…`） |
 | 测试 | `tests/initialization/test_layer_merge.py`（核心，新增 3 项）；`scripts/stages/stage-1/depth_recurrence/tests/test_ufl_merge.py`（本实验） |
@@ -277,14 +291,34 @@
 - 定向测试（2026-12-18 第三次修订）：`test_ufl_merge.py` 33 项（本次新增 9 项）与 relay 存储工具测试共 44 项通过；受影响的文档、
   预算记录与状态测试另行通过（数字见本轮决定记录）。`src/aadistill` 未改，未重跑核心全量。
 
-**尚待付费阶段**：
-- 真实教师上的统计（79 个打包序列、231,242 个位置）与 20 个对齐。
-- bf16 教师层上的真实等价检查。
-- 真实 init 的文件、重载与循环加载检查。
-- relay 放置与交接。
-- 训练会话中本臂自己的引擎检查（HF cache、vLLM 重打分、共享 cache 故障注入）、恢复训练、两种模式评测。
+**真实构建结果（2026-12-18，一张 L40S，$1.09/h）**：
 
-小模型验证不等于真实教师构建成功。本报告没有把任何占位记录或小模型结果写成真实构建。
+| attempt | 会话 | 结果 | 费用 |
+| --- | --- | --- | --- |
+| 1 | `ufl_merge_build_20261218_094817`（pod `hrsnfh8e2fjuu4`，OC-AU-1，53.96 分钟） | 合同核对、教师加载；统计 222.1 s（79 个打包序列、231,242 个位置，与设计一致）；19 个 pair 计算用 2,512.3 s，1->2 按登记复用 DMR1 V1 的持久化 pair（输入相同）；统计文件 `48cdb4f1…`（4,228,392 B）已拉回。随后统计文件的 relay 核验失败：relay 的核验下载要在 `--work` 下建临时目录，而驱动从未创建 `--work`。driver 写了本 attempt 的 FAILED 报告，所有文件已拉回，pod 已删除 | $0.9927 |
+| 2 | `ufl_merge_build_20261218_105258`（pod `7es0amoi20bcw4`，US-MO-1，12.21 分钟） | 通过启动器的接续归档接管 attempt 1（22 个文件，清单无问题，attempt 1 的报告与 failure 不带入）；统计以同一身份复用，没有重算任何 pair；relay 上已有 attempt 1 上传的统计文件，本次只核验；等价检查、候选构建、保存、检查、init 上传与下载核验、交接全部完成 | $0.2247 |
+
+- **修复**（P12.1）：`ufl_merge_build.main` 先创建 `--work`。回归测试经 `main` 从 attempt 1 的状态接管，用与真实 relay 一样
+  使用 `scratch` 的替身；去掉修复后，测试复现 pod 上的 `FileNotFoundError`。
+- **检查**（`inits/UFLM/merge_record.json :: checks`）：
+  - 等价：34 个块（每层的 gain 折叠与置换），最差 2.48e-6，容差 1e-4，无非有限值。
+  - 状态与文件：178 个张量；merged 块以外的 24 个与 U-FL 初始化逐位相同；14 个 merged 块每块 11 个张量都与 U-FL 不同；
+    config 是 U-FL 的文件（`58e415c0…`）。
+  - 重载：Qwen3ForCausalLM，无缺失或多余键，lm_head 与 embedding 绑定，logits 有限，2,003,851,776 参数，16 层。
+  - 循环加载：RecurrentDepthForCausalLM，16 个参数块、36 个逻辑层，`layer_to_block` 与 U-FL 相同，有无 cache 的 logits 均有限。
+    逐 token 解码与无 cache 前向的一致性留给训练会话的引擎检查。
+  - relay：init 两个文件上传 22.1 s，下载核验 14.6 s，交接与列表核验通过。
+- **init**：`model.safetensors` `0cb46f99a7aeecfe…`（4,007,722,928 B）、`config.json` `58e415c0…`；artifact digest
+  `e7c526fd…`，执行摘要 `2b30bb0e…`；relay 前缀 `durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/e7c526fd510dd825`。
+  产物身份与构建前推导的一致：统计 `49934c47…`、checkpoint `b8e2f15f…`。
+- **采纳时发现的问题**（$0）：开发机上 `ufl_merge.py adopt` 以脚本方式运行，候选代码身份按 `__main__.<名字>` 计算，因而拒绝了
+  自己的构建（pod 上的驱动按包模块计算，身份正确）。现在脚本改为运行包模块的 `main`，并有回归测试与变异检查。采纳后的记录
+  在 `inits/UFLM/`。
+- **未记录的诊断项**：GPU 显存峰值的诊断调用少传了 `device` 参数，`build.json` 记下了这个错误，而不是数值。已修正，下次构建生效；
+  不影响任何产物或检查。
+- 经验记录：`logs/experiences/stage-1/pods/run-the-entry-point-as-the-session-runs-it.md`。
+
+**尚待训练会话**：本臂自己的引擎检查（HF cache、vLLM 重打分、共享 cache 故障注入）、恢复训练、两种模式评测。
 
 ## 8. 输入、对照、模型与证据的身份与复用
 
@@ -332,11 +366,14 @@ U-FL 在思考模式下相对 V3-MSE-R：平均已生成 token +11.25%，达到�
 
 ## 10. 报价、存储峰值与资金覆盖
 
-只读读取，2026-12-18 09:11:51 UTC（资金与账户读数与 05:55 UTC、2026-12-17 19:49 UTC 相同）：
-- 已提交 $1,393.641，项目上限 $1,415，余量 **$21.359**。
-- provider 余额 **$21.358**。维护者计划审核通过后充值 $50：尚未到账，不计入；累计上限不自动提高。
-- 无 pod、无 network volume。
-- secure L40S 价格 $1.09/h，库存 Low（OC-AU-1；仅作提示）。报价按 $1.11/h 上限计。
+只读读取：
+- 充值核实（2026-12-18 09:47 UTC，`results/ledger_2026-12-18T0947Z.json`）：余额 $21.3585 → $71.3585，$50.00 到账；已提交
+  $1,393.641 不变。
+- 构建后（2026-12-18 11:18:42 UTC，`results/ufl_merge_quote.json`）：
+  - 已提交 $1,394.8584（含构建两次 attempt），项目上限 **$1,465**（维护者 2026-12-18 决定，记在构建授权中），余量
+    **$70.1416**；provider 余额 **$70.1489**。
+  - 无 pod、无 network volume。
+- 报价按 $1.11/h 上限计；两次构建实际为 $1.09/h。
 
 **第一部分：前置构建（`ufl_merge_build`，独立申请）**
 
@@ -348,6 +385,7 @@ U-FL 在思考模式下相对 V3-MSE-R：平均已生成 token +11.25%，达到�
 | 预计费用 | **$1.44** |
 | 驱动上限 | 规则目标 117.0 分钟（1.5 × 预计 68.0 + 15）；受单次 $3.00 费用上限约束，取 **101.8 分钟**（再多 0.1 分钟 all-in 即为 $3.0011）。启动器 hard terminate 158.9 分钟，all-in 上界 $2.9992 |
 | 申请 | 单次上限 **$3.00**，累计上限 $4.00（容纳一次重试），收尾预留 $1.00；共需 $5.00 |
+| 实际 | 已授权并完成：两次 attempt 共 **$1.2174**（$0.9927 + $0.2247），66.17 分钟 pod 时间；累计上限剩 $2.7826，不再使用 |
 
 **第二部分：正式实验（`ufl_merge_train`，独立申请）**
 
@@ -361,11 +399,10 @@ U-FL 在思考模式下相对 V3-MSE-R：平均已生成 token +11.25%，达到�
 | 保存点与 final | 沿用已修复的两副本轮转（新保存点验证并交接后才删除旧的）、final 与一个保存点并存、对象按公式 + 1 MiB 计价 |
 | 申请 | 单次与累计上限 **$38.00**，收尾预留 $1.00；共需 $39.00 |
 
-**资金覆盖**：
-- 构建需 $5.00，**可由当前余量覆盖**。
-- 构建加训练需 $44.00：项目上限余量缺 **$22.641**，provider 余额缺 **$22.6415**。
-- 若先做构建并按预期花 $1.44，余量 $19.919，训练所需 $39.00 仍缺 **$19.081**。
-- 本轮不扩大预算、不充值。训练能否发行取决于维护者的上限与充值决定。
+**资金覆盖**（构建后）：
+- 训练需 $39.00（$38.00 + 预留 $1.00）：上限余量 $70.1416、余额 $70.1489，**都够**。启动器 `budget --kind ufl_merge_train`
+  判为可资助，没有问题。训练仍没有授权，也没有发行。
+- 充值前的报价（构建加训练缺 $22.641）已过时，被这里的读数取代。
 - 两项开销分别计价：初始化构建与对齐的费用独立计入，不能因恢复训练预算与 U-FL 相同就说总成本相同。
 
 **开发机盘点与清理**（记录 `logs/maintenance/storage/devbox_cleanup_20261218.json`；前后读数在
@@ -429,19 +466,22 @@ U-FL 在思考模式下相对 V3-MSE-R：平均已生成 token +11.25%，达到�
 
 | 阶段 | relay：本轮占用 / 余量 | 开发机：本轮累计 |
 | --- | --- | --- |
-| 现状 | 已用 40.219 GiB，余量 47.297 GiB | 空闲 32.88 GiB（09:12 UTC；清理后 33.50 GiB，共享盘） |
-| 下载 / 构建 | init 3.73 GiB + 统计上界 0.0625 GiB = 3.795 GiB；余量 43.502 GiB | 构建证据 ≤ 0.5 GiB |
-| 构建收尾（init 本地归档） | 不变（relay 副本保留为训练输入） | + init 3.73 GiB = 4.232 GiB |
-| 训练轮转峰值 | 3.795 + 两个保存点 39.0 = 42.791 GiB；启动门槛需 40.0 GiB（含 1 GiB 余量），**峰值余量 3.506 GiB** | + 训练证据 ≤ 1.5 GiB = 5.732 GiB |
+| 构建前（09:47 UTC） | 已用 40.219 GiB，余量 47.297 GiB | 空闲 32.16 GiB（共享盘） |
+| 下载 / 构建（**已完成**） | init 3.73 GiB + 统计 4.2 MB（上界 0.0625 GiB）；另有两个会话 bundle 与接续归档约 0.14 GiB 在 transfer 区 | 构建证据（已在） |
+| 构建收尾（**已完成**，11:18 UTC 读数） | 已用 44.093 GiB，余量 43.422 GiB（relay 副本保留为训练输入） | init 已归档，空闲 28.32 GiB |
+| 训练轮转峰值 | init + 统计 + 两个保存点 39.0 GiB；启动门槛需 40.0 GiB（含 1 GiB 余量），**峰值余量 3.426 GiB** | + 训练证据 ≤ 1.5 GiB |
 | 训练结束（final 写出、保存点退役） | init + 统计 + final + 收尾归档 = 11.386 GiB | 不变 |
-| 训练收尾（final 本地归档；final 两种模式评测完成后移除其 relay 副本，单元 COMPLETE 后移除 init 的） | **永久占用约 0.188 GiB**（统计与收尾归档）；若不归档则为 11.386 GiB | + final 7.47 GiB = **13.198 GiB（峰值）**，按 09:12 UTC 读数之后约剩 19.7 GiB（保留 2 GiB 余量后够） |
+| 训练收尾（final 本地归档；final 两种模式评测完成后移除其 relay 副本，单元 COMPLETE 后移除 init 的） | **永久占用约 0.188 GiB**（统计与收尾归档）；若不归档则为 11.386 GiB | + final 7.47 GiB：本轮累计 13.198 GiB，其中尚未放入 8.97 GiB，峰值时约剩 **19.35 GiB**（保留 2 GiB 余量后够） |
 
-- 3.506 GiB 是训练保存点轮转峰值时的余量，不是本轮的永久占用。
+- 3.426 GiB 是训练保存点轮转峰值时的余量，不是本轮的永久占用。预计时为 3.506 GiB，相差 0.08 GiB：transfer 区的两个 bundle
+  与接续归档，扣除统计文件实际只有 4.2 MB（按上界 64 MiB 预计）。
+- 构建后第一次生成报价时，`storage_terms` 把已在 relay 上的 init 又扣了一次（峰值余量算成 −0.369 GiB），开发机侧也重复扣了
+  已完成的阶段。现已改为采纳后不再扣除、只扣尚未发生的阶段，两种情况都有测试。
 - 容器盘：构建 100 GB（教师 8.0 GB、U-FL 子模型与 merged init 各 4.0 GB、统计 < 64 MiB、环境）；训练 150 GB（教师、init、
   一个本地保存点加正在写的下一个，各 20.9 GB；fp32 final 8.0 GB 与评测包；环境），与 V3-MSE-R、U-FL 相同。
 - 不新增存储资源，不降低模型精度，不压缩权重。受保护模型全部保留，不提出任何退役。
 
-## 11. 命令（训练与评测只准备，不执行）
+## 11. 命令（构建已执行；训练与评测只准备，不执行）
 
 `$0`，开发机（已运行过的核对）：
 
@@ -501,13 +541,13 @@ PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python scripts/maintenan
 
 ## 12. 待审核事项
 
-已接受（2026-12-18 对 `ae00119e` 的审核）：构建接续修复、开发机清理依据、优先本地归档的方向，以及容量和预算计算。
+已接受并执行（2026-12-18 对 `63b86106` 的审核）：final 删除门槛、开发机优先归档、上限 $1,465、`ufl_merge_build` 授权。构建已
+完成并采纳，init 已归档到开发机（relay 副本保留为训练输入），实际训练计划已生成。
 
-1. **final 的 relay 副本删除门槛**（第 10 节，本次修订）：final 的 `--fetch` 可提前完成本地备份；`--retire` 只在某个收尾记录
-   证明这份 final（按 sha256）、这个单元、同一训练计划下两种模式评测均已完成时放行，可以是之后的合法接续 attempt。
-   是否接受，并以此作为移除 final relay 副本的依据（init 的条件不变：训练单元完成收尾后）。
-2. **构建授权**：`ufl_merge_build`，单次 $3.00、累计 $4.00、预留 $1.00，一张 L40S、100 GB 容器盘，在当前余量内。
-3. **训练授权与资金**：`ufl_merge_train`，单次与累计 $38.00、预留 $1.00。当前余量与余额都不够：两项一起缺 $22.641；
-   构建按预期花费后，训练仍缺 $19.081。计划中的 $50 充值到账后，项目累计上限仍为 $1,415，余量不变；训练能否发行
-   还取决于维护者是否提高累计上限。本轮不自行提高。
-4. **顺序**：先构建，采纳后提交真实计划（必须与本报告的预计差异相同），再审核或发行训练。不自动开始第二个 seed，不合并 main。
+1. **构建结果**（第 7 节）：两次 attempt 共 $1.2174。attempt 1 的工程故障（缺 `--work`）与修复，以及采纳时发现并修复的 CLI
+   身份问题；全部检查结果；init 摘要 `0cb46f99…`。
+2. **实际训练计划**（第 2、7 节）：与 U-FL 计划差 60 个声明内叶子；与审核过的预计计划差 28 个叶子，全部是构建填入的值或由它们
+   派生的值。是否接受它作为训练的冻结计划。
+3. **训练授权**：`ufl_merge_train`，单次与累计 $38.00、预留 $1.00、一张 L40S ≤ $1.11/h、150 GB 容器盘；预计 $27.34。上限余量
+   $70.1416 可覆盖。
+4. **顺序**：训练授权之后才签发和发行。不自动开始第二个 seed，不合并 main。

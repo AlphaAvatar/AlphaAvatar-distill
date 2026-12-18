@@ -1,0 +1,924 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.ufl_merge_init/v1",
+ "status": "COMPLETE",
+ "arm": "depth_loop_ufl_merge_mse",
+ "run_id": "ufl_merge_build_20261218_105258",
+ "merge_design_sha256": "31b32cbcdff60efc5a84a9a8d0bfff3fc29dc32a2b4badd26372229f08c64780",
+ "method": "M-align-eq",
+ "root_teacher": {
+  "root_teacher_id": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c",
+  "root_teacher_sha256": "a8b9dec375a8f2c5238cac67e7542b3cbaed02d02385e08b05806a75be911192"
+ },
+ "identity": {
+  "sha256": "b8e2f15fb10e5371007e0ec937762cd0b6c55107e030179b09b169b58004ee59",
+  "parts": {
+   "teacher": {
+    "root_teacher_id": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c",
+    "root_teacher_sha256": "a8b9dec375a8f2c5238cac67e7542b3cbaed02d02385e08b05806a75be911192",
+    "config_sha256": "8ba006f74fecfaaeb392872a60f4a480e7ec9860153d2e1b769ec81f9a147f8a",
+    "num_parameters": 4022468096
+   },
+   "mapping": {
+    "spans": [
+     [
+      0
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      4,
+      5
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10
+     ],
+     [
+      11,
+      12
+     ],
+     [
+      13,
+      14,
+      15
+     ],
+     [
+      16,
+      17
+     ],
+     [
+      18,
+      19
+     ],
+     [
+      20,
+      21,
+      22
+     ],
+     [
+      23,
+      24
+     ],
+     [
+      25,
+      26,
+      27
+     ],
+     [
+      28,
+      29
+     ],
+     [
+      30,
+      31,
+      32
+     ],
+     [
+      33,
+      34
+     ],
+     [
+      35
+     ]
+    ],
+    "pairs": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      3,
+      5
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      8,
+      9
+     ],
+     [
+      8,
+      10
+     ],
+     [
+      11,
+      12
+     ],
+     [
+      13,
+      14
+     ],
+     [
+      13,
+      15
+     ],
+     [
+      16,
+      17
+     ],
+     [
+      18,
+      19
+     ],
+     [
+      20,
+      21
+     ],
+     [
+      20,
+      22
+     ],
+     [
+      23,
+      24
+     ],
+     [
+      25,
+      26
+     ],
+     [
+      25,
+      27
+     ],
+     [
+      28,
+      29
+     ],
+     [
+      30,
+      31
+     ],
+     [
+      30,
+      32
+     ],
+     [
+      33,
+      34
+     ]
+    ],
+    "source": {
+     "path": "logs/stages/stage-1/depth_recurrence/inits/UFL/init_record.json",
+     "sha256": "31129e69e4d4a7fa12472c629fb4f04469714a24f5ad9afe041ce372072c621e"
+    }
+   },
+   "calibration": {
+    "profile_id": "calib.hybrid_d4_base@v2",
+    "positions_of_operator": "ffn.activation_importance_v0",
+    "expected": {
+     "examples": 558,
+     "packed_sequences": 79,
+     "statistics_positions": 231242
+    },
+    "profiles": {
+     "calib.hybrid_d4_base@v2": "d835fad13756d21cf5a2e5cc66c7c9b7badbf251133aa13c53ab033056b2fb45",
+     "calib.hybrid_d4_rh@v2": "6a20196d550d0f1c7570faf5b84366fb0e5e1404fa6b82cc40c24129b1efa590"
+    },
+    "session_config_hash": "457d5adbe0696631a168c038afd14122d49d6c0fd1ca363115a27b99d026fea5",
+    "measurement_protocol_id": "b760ab7ec7ab4b557dc4eb971801835d",
+    "forward_context": {
+     "packing": "sequential_truncate_v1",
+     "truncate": true,
+     "materialization": "prefix_restart_v1",
+     "shuffle": "sha256_keyed_v1",
+     "attention": "causal_continuous_positions_v1",
+     "sequence_length": 8192,
+     "shuffle_seed": 20261105
+    },
+    "operator_config_hashes": {
+     "FFN": "58c86cde00f2dad8c16214f156607a49c2c91f828bcb74eaac5a6e0118169dfc",
+     "DEPTH": "58c86cde00f2dad8c16214f156607a49c2c91f828bcb74eaac5a6e0118169dfc",
+     "ATTENTION": "958e14e68ee013cab1b7031b636126d96b22b69d1521c3d0c04f4a03d340666a",
+     "RESIDUAL_WIDTH": "958e14e68ee013cab1b7031b636126d96b22b69d1521c3d0c04f4a03d340666a"
+    },
+    "execution": {
+     "micro_batch_size": 1,
+     "calibration_batch_packing": "original_order_v1",
+     "prediction_rows": "scored_v1"
+    },
+    "position_policy": {
+     "qualified_id": "positions.supervised_target_v1@v1",
+     "policy_hash": "f5991d9abffee32f3cf237b25ea609b23711418c70382309282fa7f7b5d20a12"
+    }
+   },
+   "statistics_code": "c861b512dee9c0bdb4afed546fe9c4bc865fc2fce306308689d9dedd7831688e",
+   "base": {
+    "files_sha256": {
+     "model.safetensors": "22dffb40546cfe5f1ac834685dcfbb7ce623922006df634e704d965528011667",
+     "config.json": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db"
+    },
+    "tensor_digests_sha256": "5a49fb36a016f501089e65b7f6fd744864e1d655c80c38dd78098735bc53cbcd"
+   },
+   "merge": {
+    "method": "M-align-eq",
+    "seed": 20260726,
+    "candidate_code": "ebf62192726794571040e6fe3df525cc71e0f9fe5d718a64f7fe7a750c795db6"
+   }
+  }
+ },
+ "commit": {
+  "selected_rows": [
+   {
+    "state_id": "depth_loop_ufl_merge_mse:e7c526fd510dd825",
+    "single_shard_sha256": "0cb46f99a7aeecfe406404aa294a1fc92a8ec56b34884f1a151b27d659777b97"
+   }
+  ]
+ },
+ "checkpoint": {
+  "files_sha256": {
+   "model.safetensors": "0cb46f99a7aeecfe406404aa294a1fc92a8ec56b34884f1a151b27d659777b97",
+   "config.json": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db"
+  },
+  "bytes": {
+   "model.safetensors": 4007722928,
+   "config.json": 1148
+  },
+  "artifact_digest": "e7c526fd510dd825ca2d63c2b7a8e8cf8ffd3a738182e5d29975bfd51832e2ee",
+  "config_sha256": "b3e937c9b2dce9d25e61024288a68db98999be88daca3a6b602d7fc9e3157603",
+  "num_parameters": 2003851776,
+  "arch_signature": "2f2ec03099cdf8072c2f9f3e09f57725ca07f15a5b595d78db16c76ce7199c70",
+  "statistics_sha256": "48cdb4f1aeaf7e459913d056d38b42828d6968fdc3b648f943f7f24aeec09732"
+ },
+ "checks": {
+  "equivalence": {
+   "tolerance": 0.0001,
+   "worst": 2.476436748111155e-06,
+   "non_finite": [],
+   "passed": true,
+   "blocks": {
+    "1": {
+     "fold": 6.975107567086525e-07
+    },
+    "2": {
+     "fold": 8.499181944898737e-07,
+     "permutation": 2.013418679780443e-06
+    },
+    "3": {
+     "fold": 9.384072541251953e-07
+    },
+    "4": {
+     "fold": 8.946172442847455e-07,
+     "permutation": 2.169917934224941e-06
+    },
+    "5": {
+     "fold": 1.052278435054177e-06,
+     "permutation": 2.0851216504524928e-06
+    },
+    "6": {
+     "fold": 1.0427212515651263e-07
+    },
+    "7": {
+     "fold": 1.2933736570630572e-06,
+     "permutation": 2.149320380340214e-06
+    },
+    "8": {
+     "fold": 1.2585725244207424e-06
+    },
+    "9": {
+     "fold": 1.3297864143169136e-06,
+     "permutation": 2.3023137600830523e-06
+    },
+    "10": {
+     "fold": 1.3780039580524317e-06,
+     "permutation": 2.296589173056418e-06
+    },
+    "11": {
+     "fold": 1.3882007579013589e-06
+    },
+    "12": {
+     "fold": 1.3365131508180639e-06,
+     "permutation": 2.3875065835454734e-06
+    },
+    "13": {
+     "fold": 1.4526112863677554e-06
+    },
+    "14": {
+     "fold": 1.5176327679000678e-06,
+     "permutation": 2.2961871763982344e-06
+    },
+    "15": {
+     "fold": 1.5853695458645234e-06,
+     "permutation": 2.4170883534679888e-06
+    },
+    "16": {
+     "fold": 2.8765910542460915e-07
+    },
+    "17": {
+     "fold": 1.6040640957726282e-06,
+     "permutation": 2.465566467435565e-06
+    },
+    "18": {
+     "fold": 1.6397838180637336e-06
+    },
+    "19": {
+     "fold": 1.4968619552746532e-06,
+     "permutation": 2.3862805846874835e-06
+    },
+    "20": {
+     "fold": 1.5854985804253374e-06
+    },
+    "21": {
+     "fold": 1.612069695511309e-06,
+     "permutation": 2.476436748111155e-06
+    },
+    "22": {
+     "fold": 1.4504489627142902e-06,
+     "permutation": 2.32830575441767e-06
+    },
+    "23": {
+     "fold": 1.3932893807577784e-06
+    },
+    "24": {
+     "fold": 1.2244298659425112e-06,
+     "permutation": 2.070862592518097e-06
+    },
+    "25": {
+     "fold": 1.2488233096519252e-06
+    },
+    "26": {
+     "fold": 1.1910839248230332e-06,
+     "permutation": 2.2533047285833163e-06
+    },
+    "27": {
+     "fold": 1.184745087812189e-06,
+     "permutation": 2.3052123196976027e-06
+    },
+    "28": {
+     "fold": 1.218166630678752e-06
+    },
+    "29": {
+     "fold": 1.1281701972620795e-06,
+     "permutation": 2.218973804701818e-06
+    },
+    "30": {
+     "fold": 1.0859721442102455e-06
+    },
+    "31": {
+     "fold": 1.0847039675354608e-06,
+     "permutation": 2.170414063584758e-06
+    },
+    "32": {
+     "fold": 1.182931896437367e-06,
+     "permutation": 2.2200922558113234e-06
+    },
+    "33": {
+     "fold": 1.145093733612157e-06
+    },
+    "34": {
+     "fold": 8.218094649237173e-07,
+     "permutation": 1.9473588963592192e-06
+    }
+   },
+   "positions": 8192,
+   "precision": "float32 copies of the bf16 teacher blocks",
+   "rule": "||y' - y||_F / ||y - x||_F over every position of the first packed sequence; a non-finite error (NaN or inf, in the output or in the block's own update) fails the check, whatever the others"
+  },
+  "state": {
+   "tensors": 178,
+   "outside_merged_equal_to_ufl": 24,
+   "outside_merged_different": [],
+   "merged_blocks": {
+    "1": {
+     "equal": 0,
+     "different": 11
+    },
+    "10": {
+     "equal": 0,
+     "different": 11
+    },
+    "11": {
+     "equal": 0,
+     "different": 11
+    },
+    "12": {
+     "equal": 0,
+     "different": 11
+    },
+    "13": {
+     "equal": 0,
+     "different": 11
+    },
+    "14": {
+     "equal": 0,
+     "different": 11
+    },
+    "2": {
+     "equal": 0,
+     "different": 11
+    },
+    "3": {
+     "equal": 0,
+     "different": 11
+    },
+    "4": {
+     "equal": 0,
+     "different": 11
+    },
+    "5": {
+     "equal": 0,
+     "different": 11
+    },
+    "6": {
+     "equal": 0,
+     "different": 11
+    },
+    "7": {
+     "equal": 0,
+     "different": 11
+    },
+    "8": {
+     "equal": 0,
+     "different": 11
+    },
+    "9": {
+     "equal": 0,
+     "different": 11
+    }
+   },
+   "problems": [],
+   "ok": true
+  },
+  "file": {
+   "tensors": 178,
+   "outside_merged_equal_to_ufl": 24,
+   "outside_merged_different": [],
+   "merged_blocks": {
+    "1": {
+     "equal": 0,
+     "different": 11
+    },
+    "10": {
+     "equal": 0,
+     "different": 11
+    },
+    "11": {
+     "equal": 0,
+     "different": 11
+    },
+    "12": {
+     "equal": 0,
+     "different": 11
+    },
+    "13": {
+     "equal": 0,
+     "different": 11
+    },
+    "14": {
+     "equal": 0,
+     "different": 11
+    },
+    "2": {
+     "equal": 0,
+     "different": 11
+    },
+    "3": {
+     "equal": 0,
+     "different": 11
+    },
+    "4": {
+     "equal": 0,
+     "different": 11
+    },
+    "5": {
+     "equal": 0,
+     "different": 11
+    },
+    "6": {
+     "equal": 0,
+     "different": 11
+    },
+    "7": {
+     "equal": 0,
+     "different": 11
+    },
+    "8": {
+     "equal": 0,
+     "different": 11
+    },
+    "9": {
+     "equal": 0,
+     "different": 11
+    }
+   },
+   "problems": [],
+   "ok": true,
+   "shards": [
+    "model.safetensors"
+   ],
+   "config_sha256": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db",
+   "config_is_ufl_s": true
+  },
+  "reload": {
+   "class": "Qwen3ForCausalLM",
+   "attention": "sdpa",
+   "loading_info": {
+    "missing_keys": [],
+    "unexpected_keys": [],
+    "mismatched_keys": [],
+    "error_msgs": []
+   },
+   "not_the_file_s_bytes": [],
+   "head_tied_to_embedding": true,
+   "layers": 16,
+   "logits_finite": true,
+   "parameters": 2003851776,
+   "ok": true
+  },
+  "recurrent": {
+   "family": "RecurrentDepthForCausalLM",
+   "layer_to_block_is_ufl_s": true,
+   "parameter_blocks": 16,
+   "num_parameter_blocks": 16,
+   "logical_layers": 36,
+   "parameters": 2003851776,
+   "logits_finite_without_and_with_cache": true,
+   "config_sha256": "42e58c16997936d26d3a069450086030c10c5ccf565d3c615c75d1f7001d167f",
+   "note": "a structure and finiteness check; incremental decoding against the uncached forward is the training session's engine check (engine_check.hf_cache_check), on these weights",
+   "ok": true
+  }
+ },
+ "candidate": {
+  "base": {
+   "tensors": 178,
+   "equal_to_ufl_init": 178
+  },
+  "spans": {
+   "[0]": {
+    "block": 0,
+    "rule": "one member: U-FL's block unchanged"
+   },
+   "[1, 2]": {
+    "block": 1,
+    "members": [
+     1,
+     2
+    ],
+    "reference": 1,
+    "folded": [
+     1,
+     2
+    ],
+    "permuted": [
+     2
+    ],
+    "weight_per_member": 0.5,
+    "slots": "every FFN neuron, query head, KV group and block-level tensor at 1/|S|",
+    "uniform": {
+     "max_abs_difference_from_the_mean": 0.0
+    }
+   },
+   "[3, 4, 5]": {
+    "block": 2,
+    "members": [
+     3,
+     4,
+     5
+    ],
+    "reference": 3,
+    "folded": [
+     3,
+     4,
+     5
+    ],
+    "permuted": [
+     4,
+     5
+    ],
+    "weight_per_member": 0.3333333333333333,
+    "slots": "every FFN neuron, query head, KV group and block-level tensor at 1/|S|",
+    "uniform": {
+     "max_abs_difference_from_the_mean": 8.881784197001252e-16
+    }
+   },
+   "[6, 7]": {
+    "block": 3,
+    "members": [
+     6,
+     7
+    ],
+    "reference": 6,
+    "folded": [
+     6,
+     7
+    ],
+    "permuted": [
+     7
+    ],
+    "weight_per_member": 0.5,
+    "slots": "every FFN neuron, query head, KV group and block-level tensor at 1/|S|",
+    "uniform": {
+     "max_abs_difference_from_the_mean": 0.0
+    }
+   },
+   "[8, 9, 10]": {
+    "block": 4,
+    "members": [
+     8,
+     9,
+     10
+    ],
+    "reference": 8,
+    "folded": [
+     8,
+     9,
+     10
+    ],
+    "permuted": [
+     9,
+     10
+    ],
+    "weight_per_member": 0.3333333333333333,
+    "slots": "every FFN neuron, query head, KV group and block-level tensor at 1/|S|",
+    "uniform": {
+     "max_abs_difference_from_the_mean": 4.440892098500626e-16
+    }
+   },
+   "[11, 12]": {
+    "block": 5,
+    "members": [
+     11,
+     12
+    ],
+    "reference": 11,
+    "folded": [
+     11,
+     12
+    ],
+    "permuted": [
+     12
+    ],
+    "weight_per_member": 0.5,
+    "slots": "every FFN neuron, query head, KV group and block-level tensor at 1/|S|",
+    "uniform": {
+     "max_abs_difference_from_the_mean": 0.0
+    }
+   },
+   "[13, 14, 15]": {
+    "block": 6,
+    "members": [
+     13,
+     14,
+     15
+    ],
+    "reference": 13,
+    "folded": [
+     13,
+     14,
+     15
+    ],
+    "permuted": [
+     14,
+     15
+    ],
+    "weight_per_member": 0.3333333333333333,
+    "slots": "every FFN neuron, query head, KV group and block-level tensor at 1/|S|",
+    "uniform": {
+     "max_abs_difference_from_the_mean": 4.440892098500626e-16
+    }
+   },
+   "[16, 17]": {
+    "block": 7,
+    "members": [
+     16,
+     17
+    ],
+    "reference": 16,
+    "folded": [
+     16,
+     17
+    ],
+    "permuted": [
+     17
+    ],
+    "weight_per_member": 0.5,
+    "slots": "every FFN neuron, query head, KV group and block-level tensor at 1/|S|",
+    "uniform": {
+     "max_abs_difference_from_the_mean": 0.0
+    }
+   },
+   "[18, 19]": {
+    "block": 8,
+    "members": [
+     18,
+     19
+    ],
+    "reference": 18,
+    "folded": [
+     18,
+     19
+    ],
+    "permuted": [
+     19
+    ],
+    "weight_per_member": 0.5,
+    "slots": "every FFN neuron, query head, KV group and block-level tensor at 1/|S|",
+    "uniform": {
+     "max_abs_difference_from_the_mean": 0.0
+    }
+   },
+   "[20, 21, 22]": {
+    "block": 9,
+    "members": [
+     20,
+     21,
+     22
+    ],
+    "reference": 20,
+    "folded": [
+     20,
+     21,
+     22
+    ],
+    "permuted": [
+     21,
+     22
+    ],
+    "weight_per_member": 0.3333333333333333,
+    "slots": "every FFN neuron, query head, KV group and block-level tensor at 1/|S|",
+    "uniform": {
+     "max_abs_difference_from_the_mean": 4.440892098500626e-16
+    }
+   },
+   "[23, 24]": {
+    "block": 10,
+    "members": [
+     23,
+     24
+    ],
+    "reference": 23,
+    "folded": [
+     23,
+     24
+    ],
+    "permuted": [
+     24
+    ],
+    "weight_per_member": 0.5,
+    "slots": "every FFN neuron, query head, KV group and block-level tensor at 1/|S|",
+    "uniform": {
+     "max_abs_difference_from_the_mean": 0.0
+    }
+   },
+   "[25, 26, 27]": {
+    "block": 11,
+    "members": [
+     25,
+     26,
+     27
+    ],
+    "reference": 25,
+    "folded": [
+     25,
+     26,
+     27
+    ],
+    "permuted": [
+     26,
+     27
+    ],
+    "weight_per_member": 0.3333333333333333,
+    "slots": "every FFN neuron, query head, KV group and block-level tensor at 1/|S|",
+    "uniform": {
+     "max_abs_difference_from_the_mean": 4.440892098500626e-16
+    }
+   },
+   "[28, 29]": {
+    "block": 12,
+    "members": [
+     28,
+     29
+    ],
+    "reference": 28,
+    "folded": [
+     28,
+     29
+    ],
+    "permuted": [
+     29
+    ],
+    "weight_per_member": 0.5,
+    "slots": "every FFN neuron, query head, KV group and block-level tensor at 1/|S|",
+    "uniform": {
+     "max_abs_difference_from_the_mean": 0.0
+    }
+   },
+   "[30, 31, 32]": {
+    "block": 13,
+    "members": [
+     30,
+     31,
+     32
+    ],
+    "reference": 30,
+    "folded": [
+     30,
+     31,
+     32
+    ],
+    "permuted": [
+     31,
+     32
+    ],
+    "weight_per_member": 0.3333333333333333,
+    "slots": "every FFN neuron, query head, KV group and block-level tensor at 1/|S|",
+    "uniform": {
+     "max_abs_difference_from_the_mean": 4.440892098500626e-16
+    }
+   },
+   "[33, 34]": {
+    "block": 14,
+    "members": [
+     33,
+     34
+    ],
+    "reference": 33,
+    "folded": [
+     33,
+     34
+    ],
+    "permuted": [
+     34
+    ],
+    "weight_per_member": 0.5,
+    "slots": "every FFN neuron, query head, KV group and block-level tensor at 1/|S|",
+    "uniform": {
+     "max_abs_difference_from_the_mean": 0.0
+    }
+   },
+   "[35]": {
+    "block": 15,
+    "rule": "one member: U-FL's block unchanged"
+   }
+  }
+ },
+ "relay": {
+  "init": {
+   "relay": "AlphaAvatar/aadistill-artifacts",
+   "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/e7c526fd510dd825",
+   "files_sha256": {
+    "init/model.safetensors": "0cb46f99a7aeecfe406404aa294a1fc92a8ec56b34884f1a151b27d659777b97",
+    "init/config.json": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db"
+   },
+   "bytes": {
+    "init/model.safetensors": 4007722928,
+    "init/config.json": 1148
+   },
+   "present": [],
+   "quota": "2 object(s), 3.73 GiB: ACCEPTED (200) 2/2 granted an upload action",
+   "uploaded": [
+    "init/config.json",
+    "init/model.safetensors"
+   ],
+   "upload_seconds": 22.1,
+   "downloaded_sha256": {
+    "init/config.json": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db",
+    "init/model.safetensors": "0cb46f99a7aeecfe406404aa294a1fc92a8ec56b34884f1a151b27d659777b97"
+   },
+   "verified": true,
+   "verify_seconds": 14.6,
+   "utc": "2026-12-18T11:03:49Z",
+   "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+   "handoff": {
+    "pointer": {
+     "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/e7c526fd510dd825",
+     "files_sha256": {
+      "record.json": "062db3d0f30522970cdaf28684963cbe5048be3023a5a61e61b7fc4c7ef36167"
+     },
+     "verified": true,
+     "utc": "2026-12-18T11:03:50Z",
+     "error": null,
+     "refused": null
+    },
+    "listing": "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init",
+    "listed_present": 1,
+    "verified": true,
+    "utc": "2026-12-18T11:03:51Z",
+    "why": null,
+    "attempts": [
+     {
+      "verified": true,
+      "why": null,
+      "utc": "2026-12-18T11:03:51Z"
+     }
+    ]
+   }
+  }
+ },
+ "built_utc": "2026-12-18T11:03:07Z",
+ "authorizes": "nothing",
+ "completed_utc": "2026-12-18T11:03:51Z"
+}

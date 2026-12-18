@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-18 (UTC). U-FL-Merge revised twice at $0: after the review of `f9e0acff` (candidate and U-FL comparison accepted; the build's `--resume` repaired; the dev box cleaned, 3.00 GiB released, and the round's init and final archived there by plan) and after the review of `ae00119e` (those accepted; the final's relay copy now waits for a closeout showing THAT final evaluated in both modes), READY_FOR_REVIEW again (`docs/stages/stage-1/depth_recurrence/UFL_MERGE.md`): U-FL's recurrent structure and V3-MSE-R's recovery with each shared block initialized by the aligned equal-weight merge of its teacher span (`M-align-eq`); layer selection paused. Implemented and checked at $0; the real init is NOT built (a paid L40S build, its own grant); training does not fit what is left under the $1,415 cap ($22.641 short with the build). FL Phase B COMPLETE and reviewed (single seed, exploratory; FL close to V3-MSE-R, equivalence not established; no second seed for now). R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
+**Updated:** 2026-12-18 (UTC). U-FL-Merge BUILT: after the review of `63b86106` passed, the $50 top-up arrived and the project cap rose to $1,465. `ufl_merge_build` finished in two attempts for $1.2174, and the merged init (`0cb46f99…`) is adopted, archived on the dev box and on the relay as the training's input. The real training plan is written; `ufl_merge_train` is NOT granted (`docs/stages/stage-1/depth_recurrence/UFL_MERGE.md`). Earlier the same day: two $0 revisions (the build's takeover, the dev-box archive plan, the final's retire gate). U-FL's recurrent structure and V3-MSE-R's recovery with each shared block initialized by the aligned equal-weight merge of its teacher span (`M-align-eq`); layer selection paused. Implemented and checked at $0; the real init is NOT built (a paid L40S build, its own grant); training does not fit what is left under the $1,415 cap ($22.641 short with the build). FL Phase B COMPLETE and reviewed (single seed, exploratory; FL close to V3-MSE-R, equivalence not established; no second seed for now). R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN. NOTHING RUNNING, NOTHING BILLING.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,7 +9,20 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. U-FL-MERGE REVISED AT $0 (2026-12-18, TWICE), READY_FOR_REVIEW; NOTHING GRANTED. FL ROUND COMPLETE AND REVIEWED (2026-12-17); NO SECOND SEED FOR NOW. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME (as read live 2026-12-18T09:11Z; a session reads the provider live before acting).**
+**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. U-FL-MERGE BUILT 2026-12-18 ($1.2174, INIT ADOPTED); TRAINING NOT GRANTED. FL ROUND COMPLETE AND REVIEWED (2026-12-17); NO SECOND SEED FOR NOW. NOTHING RUNNING; NOTHING BILLING: NO POD, NO VOLUME (as read live 2026-12-18T11:18Z; a session reads the provider live before acting).**
+- **U-FL-Merge build (maintainer review of `63b86106`, 2026-12-18; $1.2174).**
+  - Granted: `ufl_merge_build` at $3.00 per session, $4.00 cumulative, $1.00 reserve; the cap rose to $1,465 after the
+    $50 top-up arrived.
+  - Attempt 1 (`ufl_merge_build_20261218_094817`, $0.9927): the statistics (79 / 231,242, as designed) and all 20
+    alignments, then the statistics' relay verification failed for lack of a `--work` directory. Repaired.
+  - Attempt 2 (`ufl_merge_build_20261218_105258`, $0.2247): took attempt 1 over and built, checked, put and handed off
+    the init. Every check passed (equivalence worst 2.48e-6 against 1e-4).
+  - Init `0cb46f99…`; identities statistics `49934c47…`, checkpoint `b8e2f15f…`, as derived before the build.
+  - Adopted (`inits/UFLM/`, after a $0 CLI identity fix) and archived on the dev box; the relay copy stays as the
+    training's input.
+  - Real plan `c3fc2974…`: 60 declared leaves against U-FL's; against the projection, only the values the build
+    filled.
+  - Funding: $70.1416 left under the cap, balance $70.1489; the training is fundable but NOT granted.
 - **U-FL-Merge second revision (maintainer review of `ae00119e`, 2026-12-18; $0).** The takeover repair, the cleanup
   grounds, the local-first archive and the arithmetic accepted. The final's relay copy is removed only after a
   `ufl_merge_train` closeout record shows THIS final (by sha256), this unit and both modes' evaluation complete under
@@ -5076,9 +5089,9 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap, records basis (run and campaign closeouts) | `$1342.2278` spent of `$1415.0000`, leaving `$72.7722`: misses provider charges no run record owns, so it is NOT the headroom |
-| project cap, newest committed provider snapshot (fetched 2026-12-03T08:01:37+00:00, `logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json`) | committed `$1394.1062`, leaving `$20.8938` |
-| project cap, newest recorded live provider read (2026-12-15T15:36:28+00:00, `logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_train_20261215_153450/runtime/session.json :: live_position`) | committed `$1338.8604`, leaving `$76.1396`, balance `$76.1433` |
+| project cap, records basis (run and campaign closeouts) | `$1343.4452` spent of `$1465.0000`, leaving `$121.5548`: misses provider charges no run record owns, so it is NOT the headroom |
+| project cap, newest committed provider snapshot (fetched 2026-12-03T08:01:37+00:00, `logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json`) | committed `$1395.3236`, leaving `$69.6764` |
+| project cap, newest recorded live provider read (2026-12-18T10:54:13+00:00, `logs/stages/stage-1/depth_recurrence/runs/ufl_merge_build_20261218_105258/runtime/session.json :: live_position`) | committed `$1394.6337`, leaving `$70.3663`, balance `$70.3698` |
 
 **A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.**
 

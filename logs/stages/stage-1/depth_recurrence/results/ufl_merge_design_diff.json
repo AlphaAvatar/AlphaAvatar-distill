@@ -2068,7 +2068,7 @@
   {
    "field": "init.artifact_digest",
    "u_fl": "0e56ba04a21d7a502f9aef3dbfd79ab7680ad1868fac52f2c9d86adc424bcdd9",
-   "this": null
+   "this": "e7c526fd510dd825ca2d63c2b7a8e8cf8ffd3a738182e5d29975bfd51832e2ee"
   },
   {
    "field": "init.build_kind",
@@ -2103,7 +2103,7 @@
   {
    "field": "init.model_safetensors_sha256",
    "u_fl": "22dffb40546cfe5f1ac834685dcfbb7ce623922006df634e704d965528011667",
-   "this": null
+   "this": "0cb46f99a7aeecfe406404aa294a1fc92a8ec56b34884f1a151b27d659777b97"
   },
   {
    "field": "init.rule",
@@ -2124,11 +2124,6 @@
    "field": "init.selection_init_record",
    "u_fl": "logs/stages/stage-1/depth_margin_selection/inits/depth_uniform_fl/init_record.json",
    "this": "<absent>"
-  },
-  {
-   "field": "init.status",
-   "u_fl": "COMPLETE",
-   "this": "PENDING: built by the ufl_merge_build session"
   },
   {
    "field": "label",

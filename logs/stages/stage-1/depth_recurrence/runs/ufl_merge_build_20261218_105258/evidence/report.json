@@ -1,0 +1,24 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.ufl_merge_build_report/v1",
+ "run_id": "ufl_merge_build_20261218_105258",
+ "status": "COMPLETE",
+ "problems": [],
+ "actions": [
+  "statistics: reused (this identity)",
+  "weights: built from the statistics file"
+ ],
+ "identity": {
+  "statistics": "49934c471cf177625266c488d177e4daed329a6e4ed843f41a4381fd96de06b8",
+  "checkpoint": "b8e2f15fb10e5371007e0ec937762cd0b6c55107e030179b09b169b58004ee59"
+ },
+ "init": {
+  "status": "COMPLETE",
+  "files_sha256": {
+   "model.safetensors": "0cb46f99a7aeecfe406404aa294a1fc92a8ec56b34884f1a151b27d659777b97",
+   "config.json": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db"
+  },
+  "relay_prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/e7c526fd510dd825"
+ },
+ "finished_utc": "2026-12-18T11:03:51Z",
+ "session_deadline_utc": "2026-12-18T13:33:13Z"
+}

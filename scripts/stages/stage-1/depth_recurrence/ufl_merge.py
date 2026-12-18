@@ -1110,7 +1110,14 @@ def storage_terms(plan_doc: dict, relay_live: dict | None, dev_box: dict | None,
         return None if x is None else round(x / gib, 3)
     head = (relay_live or {}).get("headroom_bytes")
     used = (relay_live or {}).get("used_bytes")
-    after_build = None if head is None else head - init_bytes - stats_bound
+    #: once the build is adopted its objects are on the relay, inside the live reading, the init at its written size:
+    #: nothing is subtracted again (2026-12-18: the first quote after the build counted the init twice)
+    mrec = Path(root) / rel(MERGE_RECORD)
+    adopted = mrec.is_file()
+    if adopted:
+        init_bytes = sum(int(v) for v in read_json(mrec)["relay"]["init"]["bytes"].values())
+    pending = 0 if adopted else init_bytes + stats_bound
+    after_build = None if head is None else head - pending
     slack = None if after_build is None else after_build - int(need["need_bytes"])
     held = {"build": init_bytes + stats_bound,
             "training_peak": init_bytes + stats_bound + int(need["peak_bytes"]),
@@ -1119,6 +1126,7 @@ def storage_terms(plan_doc: dict, relay_live: dict | None, dev_box: dict | None,
             "after_closeout_if_not_archived": init_bytes + stats_bound + final_bytes + archive_bytes}
     relay = {"live": relay_live, "build_adds_bytes": init_bytes + stats_bound,
              "build_adds": {"init": init_bytes, "statistics_bound": stats_bound},
+             "build_on_relay": adopted, "build_pending_bytes": pending,
              "training_need": {k: v for k, v in need.items() if k != "trace"},
              "round_holds_bytes": held, "round_holds_gib": {k: g(v) for k, v in held.items()},
              "headroom_after_build_bytes": after_build, "headroom_after_build_gib": g(after_build),
@@ -1131,13 +1139,21 @@ def storage_terms(plan_doc: dict, relay_live: dict | None, dev_box: dict | None,
              "permanent_after_closeout_if_not_archived_gib": g(held["after_closeout_if_not_archived"]),
              "used_after_closeout_gib": None if used is None else g(used + held["after_closeout_archived"]),
              "holds": ar["relay_holds"], "stays": ar["stays_on_relay"],
-             "rule": "the build adds the merged init (U-FL's init size: the same tensors, dtype and config) and its "
-                     "statistics file (bound); the training session's need is the launch gate's own (rotation peak, "
+             "rule": "the build adds the merged init (U-FL's init size: the same tensors, dtype and config; once "
+                     "adopted, its written size, already inside the live reading) and its statistics file (bound); the "
+                     "training session's need is the launch gate's own (rotation peak, "
                      "final beside one save point, the closeout archive, the margin, each object at formula + "
                      "allowance); every launch re-asks the live headroom"}
     ev = {"build": S.evidence_bound_gib(BUILD_KIND, L.VARIANT), "train": S.evidence_bound_gib(TRAIN_KIND, L.VARIANT)}
     adds = {"build_evidence": int(ev["build"] * gib), "init_archive": init_bytes,
             "training_evidence": int(ev["train"] * gib), "final_archive": final_bytes}
+    def kept_here(which: str) -> bool:
+        o = ar["objects"][which]
+        p = Path(root) / o["retention"]
+        e = (read_json(p).get("products") or {}).get(o["product"]) or {} if p.is_file() else {}
+        return e.get("kept_on") == "dev_box" and bool((e.get("readable") or {}).get("ok"))
+    done = {"build_evidence": adopted, "init_archive": kept_here("init"),
+            "training_evidence": training_closed_out(root) is not None, "final_archive": kept_here("final")}
     steps, run = [], 0
     for stage, k, what in (("download / build", "build_evidence", "the build's evidence, pulled at every poll (with "
                             "the statistics file)"),
@@ -1149,13 +1165,16 @@ def storage_terms(plan_doc: dict, relay_live: dict | None, dev_box: dict | None,
                             "once its sealed record is secured); its relay copy removed once a closed-out session "
                             "shows it evaluated in both modes, the init's once the unit is COMPLETE")):
         run += adds[k]
-        steps.append({"stage": stage, "adds_bytes": adds[k], "cumulative_bytes": run, "cumulative_gib": g(run), "what": what})
+        steps.append({"stage": stage, "adds_bytes": adds[k], "cumulative_bytes": run, "cumulative_gib": g(run),
+                      "done": done[k], "what": what})
     free = (dev_box or {}).get("free_bytes")
     reserve = int(ar["dev_box_reserve_bytes"])
+    #: a stage already done is inside the live free reading: only the stages to come are subtracted from it
+    remaining = sum(x["adds_bytes"] for x in steps if not x["done"])
     dev = {"live": dev_box, "store": ar["store"], "evidence_bound_gib": ev, "stages": steps, "peak_bytes": run,
-           "peak_gib": g(run), "reserve_bytes": reserve,
-           "free_after_peak_gib": None if free is None else g(free - run),
-           "fits": None if free is None else free - run >= reserve,
+           "peak_gib": g(run), "remaining_bytes": remaining, "remaining_gib": g(remaining), "reserve_bytes": reserve,
+           "free_after_peak_gib": None if free is None else g(free - remaining),
+           "fits": None if free is None else free - remaining >= reserve,
            "archive": {k: {x: v for x, v in o.items() if x in ("product", "retention", "expected", "fetch",
                                                                    "relay_copy_removed")}
                        for k, o in ar["objects"].items()},
@@ -1386,4 +1405,7 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    #: run as the package's module: a code identity names each function by its module (`method_identity`), so this
+    #: file run as ``__main__`` would digest ``__main__.<name>`` and refuse its own build at `adopt` (2026-12-18)
+    from stages.depth_recurrence import ufl_merge as _package
+    raise SystemExit(_package.main())

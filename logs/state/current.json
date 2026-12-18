@@ -23,7 +23,7 @@
   "package_id": "phase_c1.execution_package.2026-09-11 (amended 2026-09-11b)"
  },
  "baseline_commit": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json:swept_base_commit",
- "blocker": "BLOCKED NO. U-FL-Merge revised at $0 2026-12-18 (reviews of f9e0acff, ae00119e), READY_FOR_REVIEW: build and training each need their own grant; training does not fit the cap's remainder. Owner: depth_recurrence/budget/decisions.md.",
+ "blocker": "BLOCKED NO. U-FL-Merge BUILT 2026-12-18 ($1.2174; init adopted, archived on the dev box); real plan written; ufl_merge_train awaits the maintainer's grant. Owner: depth_recurrence/budget/decisions.md.",
  "branch": "research/reasoning-inheritance (from main 50ed1a4f; not merged)",
  "budget": {
   "_amendments": "three revisions to 2026-10-03; the amounts and reasons are in decisions.md.",
@@ -31,7 +31,7 @@
   "_owner": "derive_budget.py: the limits bind separately; anchor, floor and rules there.",
   "_package_spent_usd": 179.7156,
   "_project_spend_before_this_package_usd": 267.8998,
-  "authorized_cap_usd": 1415.0,
+  "authorized_cap_usd": 1465.0,
   "engineering_remaining_usd": 3.1804,
   "formal_remaining_usd": 98.8304,
   "full_ceiling_sessions_fundable": 3,
@@ -42,20 +42,20 @@
   "planning_floor_usd": 13.4401,
   "remaining_is_not_permission": true,
   "terms": "configs/experiments/phase_c1/authorization.json:execution_package",
-  "records_cumulative_spend_usd": 1342.2278,
-  "records_remaining_under_cap_usd": 72.7722,
+  "records_cumulative_spend_usd": 1343.4452,
+  "records_remaining_under_cap_usd": 121.5548,
   "provider_snapshot": {
    "file": "logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json",
    "fetched_utc": "2026-12-03T08:01:37+00:00",
-   "committed_usd": 1394.1062,
-   "remaining_under_cap_usd": 20.8938
+   "committed_usd": 1395.3236,
+   "remaining_under_cap_usd": 69.6764
   },
   "latest_live_read": {
-   "utc": "2026-12-15T15:36:28+00:00",
-   "record": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_train_20261215_153450/runtime/session.json :: live_position",
-   "committed_usd": 1338.8604,
-   "remaining_under_cap_usd": 76.1396,
-   "balance_usd": 76.1432575707
+   "utc": "2026-12-18T10:54:13+00:00",
+   "record": "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_build_20261218_105258/runtime/session.json :: live_position",
+   "committed_usd": 1394.6337,
+   "remaining_under_cap_usd": 70.3663,
+   "balance_usd": 70.3698263692
   },
   "_three_positions": "records_* = anchor + closeouts, below the bill, NOT headroom; provider_snapshot as of its fetch; latest_live_read newest recorded. A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.",
   "_package_fields": "formal_*, engineering_*, package_*, per_session_*, planning_floor, fundable: C1 package 2026-09, historical"
@@ -113,18 +113,18 @@
   "session_plan_hash": "9377a2dc61f21790dd111d72a5de0e039ea1d31afef2d09e18c98a0b0cc2a0aa",
   "stage3_evaluation_protocol_hash": "250f72efbd43b86a475e8dda293b45f07ee61a4d858e147f4a5bd7681c32c2e4"
  },
- "generated_utc": "2026-12-18T09:15:50Z",
+ "generated_utc": "2026-12-18T11:21:09Z",
  "handoff": "logs/state/current.md -- the human view; logs/README.md is the index",
  "history": "per-attempt records, failure patterns and costs: each experiment's budget/ (logs/budget.md) and its run dirs.",
  "latest_run": {
   "_derived_by": "scripts/maintenance/consolidation/render_log_navigation.py, from logs/index.json and the run's own closeout",
   "experiment_id": "depth_recurrence",
   "index": "logs/index.json",
-  "outcome": "not recorded; COMPLETE, $54.7794",
-  "root": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_train_20261215_153450",
-  "run_id": "v3_mse_fl_train_20261215_153450",
+  "outcome": "not recorded; COMPLETE, $0.2247",
+  "root": "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_build_20261218_105258",
+  "run_id": "ufl_merge_build_20261218_105258",
   "state": "no run manifest; its closeout states: COMPLETE",
-  "recorded_utc": "2026-12-16T18:02:49+00:00",
+  "recorded_utc": "2026-12-18T11:07:00+00:00",
   "_rule": "newest index entry by its own records' latest time (render_log_navigation.RUN_TIME_FIELDS); 69 older state none"
  },
  "latest_verification": {
@@ -139,12 +139,12 @@
   "launch_bound_ready": false,
   "owned_by": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json"
  },
- "next": "Stage 1 depth OPEN, R the baseline. U-FL-Merge (UFL_MERGE.md): takeover, cleanup, archive accepted; final's relay copy waits for its evaluation; build cap $3; training cap $38, $22.641 short.",
+ "next": "Stage 1 depth OPEN, R the baseline. U-FL-Merge (UFL_MERGE.md): init built and adopted; training cap $38 fits $70.14 left under the $1,465 cap; not granted.",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
-  "next_work": "the maintainer's review of the U-FL-Merge revision (UFL_MERGE.md section 12): the final's retire gate, the build grant, then the training grant, cap and funding",
+  "next_work": "the maintainer's review of the U-FL-Merge build and real plan (UFL_MERGE.md section 12), then the ufl_merge_train grant",
   "not_next": "no grant, paid resource, training, seed 2, storage purchase, cap raise or top-up without a maintainer decision. Owner: depth_recurrence/budget/decisions.md 2026-12-18.",
-  "status": "Stage 1 depth OPEN, R the baseline; FL Phase B reviewed; U-FL-Merge revised twice at $0 2026-12-18 (init not built), nothing granted.",
+  "status": "Stage 1 depth OPEN, R the baseline; FL Phase B reviewed; U-FL-Merge init built 2026-12-18 ($1.2174), training not granted.",
   "then": "nothing follows automatically: every grant is the maintainer's"
  },
  "phase_b_result": {
@@ -216,7 +216,7 @@
   "paid_compute": false,
   "pods": 0,
   "network_volumes": 0,
-  "run": "as recorded, not read live: newest run v3_mse_fl_train_20261215_153450 closed out 2026-12-16T18:02:49+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
+  "run": "as recorded, not read live: newest run ufl_merge_build_20261218_105258 closed out 2026-12-18T11:07:00+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
   "volume": "none since 2026-11-14T10:46Z (maintainer)"
  },
  "schema": "aadistill.current_state/v2",

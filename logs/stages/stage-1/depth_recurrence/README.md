@@ -19,6 +19,8 @@ Everything this experiment produced, in one place.
 * [`dmr1_loop_train_20261130_185329`](runs/dmr1_loop_train_20261130_185329/)
 * [`dmr1_loop_train_20261130_195548`](runs/dmr1_loop_train_20261130_195548/)
 * [`dmr1_loop_train_20261201_143710`](runs/dmr1_loop_train_20261201_143710/)
+* [`ufl_merge_build_20261218_094817`](runs/ufl_merge_build_20261218_094817/)
+* [`ufl_merge_build_20261218_105258`](runs/ufl_merge_build_20261218_105258/)
 * [`v3_mse_diag_20261211_100514`](runs/v3_mse_diag_20261211_100514/)
 * [`v3_mse_diag_20261211_101527`](runs/v3_mse_diag_20261211_101527/)
 * [`v3_mse_fl_train_20261215_153450`](runs/v3_mse_fl_train_20261215_153450/)

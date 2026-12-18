@@ -247,9 +247,9 @@
     },
     "method": "M-align-eq",
     "build_kind": "ufl_merge_build",
-    "model_safetensors_sha256": null,
-    "artifact_digest": null,
-    "status": "PENDING: built by the ufl_merge_build session",
+    "model_safetensors_sha256": "0cb46f99a7aeecfe406404aa294a1fc92a8ec56b34884f1a151b27d659777b97",
+    "artifact_digest": "e7c526fd510dd825ca2d63c2b7a8e8cf8ffd3a738182e5d29975bfd51832e2ee",
+    "status": "COMPLETE",
     "rule": "built by the ufl_merge_build session from the teacher (ufl_merge_design.json :: method); never U-FL's final, never another arm's init"
    },
    "hidden_state": {

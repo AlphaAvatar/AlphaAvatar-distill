@@ -1,13 +1,16 @@
 {
  "schema": "aadistill.stage1.depth_recurrence.ufl_merge_plan_diff/v1",
- "kind": "projected",
- "plan": "PROJECTED: the merged init is not built; its weights' sha256 and artifact digest are placeholders (PENDING-ufl-merge-build-...); the init record's sha256 is the projection's",
+ "kind": "derived",
+ "plan": {
+  "path": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_ufl_merge_mse.json",
+  "sha256": "c3fc29740a96be0b5c11016c950b2e3824d7a764e2010e4f399010c4424c346f"
+ },
  "arm": "depth_loop_ufl_merge_mse",
  "against": {
   "path": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_ufl_mse.json",
   "sha256": "123b8cf31efd0b6263cb28946ac6be9132e869ddc0a0e6dde4a23957a634237c"
  },
- "leaves_compared": 585,
+ "leaves_compared": 586,
  "changed": [
   "arm",
   "derivation_checks.depth_loop_ufl_merge_mse-s20260726.differs_from_sob1_depth_unit.0",
@@ -55,28 +58,17 @@
   "units.0.config.student_path",
   "units.0.initialization.artifact_digest",
   "units.0.initialization.init_record",
-  "units.0.initialization.relay.downloaded_sha256.init/config.json",
   "units.0.initialization.relay.downloaded_sha256.init/model.safetensors",
   "units.0.initialization.relay.files_sha256.init/model.safetensors",
   "units.0.initialization.relay.handoff.attempts.0.utc",
-  "units.0.initialization.relay.handoff.attempts.0.verified",
-  "units.0.initialization.relay.handoff.attempts.0.why",
-  "units.0.initialization.relay.handoff.listed_present",
   "units.0.initialization.relay.handoff.listing",
-  "units.0.initialization.relay.handoff.pointer.error",
   "units.0.initialization.relay.handoff.pointer.files_sha256.record.json",
   "units.0.initialization.relay.handoff.pointer.prefix",
-  "units.0.initialization.relay.handoff.pointer.refused",
   "units.0.initialization.relay.handoff.pointer.utc",
-  "units.0.initialization.relay.handoff.pointer.verified",
   "units.0.initialization.relay.handoff.utc",
-  "units.0.initialization.relay.handoff.why",
   "units.0.initialization.relay.prefix",
-  "units.0.initialization.relay.quota",
-  "units.0.initialization.relay.rule",
+  "units.0.initialization.relay.present",
   "units.0.initialization.relay.upload_seconds",
-  "units.0.initialization.relay.uploaded.0",
-  "units.0.initialization.relay.uploaded.1",
   "units.0.initialization.relay.utc",
   "units.0.initialization.relay.verify_seconds",
   "units.0.unit"
@@ -251,7 +243,7 @@
   {
    "leaf": "design_sha256",
    "u_fl": "cd823c49c158aa55e01577794048b42096fdb61cf7fd6e34ec07a2ea55a94767",
-   "this_arm": "b97e7fecf0b4fe0c89fdf0547580cf812366509c7e6799fb5dc50eb9dba236d9",
+   "this_arm": "afbe974bd04c215370cf00165d24d980377317e77abe507652b6eddb1e25fbdd",
    "allowed_by": "design_sha256",
    "reason": "this round's training design (the FL design with the arm and its init replaced)"
   },
@@ -286,14 +278,14 @@
   {
    "leaf": "init_record.artifact_digest",
    "u_fl": "3353d2f4d1edff2522b71f65b5f61161ce47b0d40c799bbb5c4bcf6d19fb30f0",
-   "this_arm": "4cadf75a8308106ee52a93fa51721923bb39fe129c724f30a7434006f9e71735",
+   "this_arm": "2b30bb0ecf471ae401fae8db68a4e185006bcf4bd001cac572cc81706044fd5e",
    "allowed_by": "init_record",
    "reason": "the arm's own recurrent init record (the merged init on U-FL's schedule)"
   },
   {
    "leaf": "init_record.model_safetensors_sha256",
    "u_fl": "22dffb40546cfe5f1ac834685dcfbb7ce623922006df634e704d965528011667",
-   "this_arm": "PENDING-ufl-merge-build-0000000000000000000000000000000000000000",
+   "this_arm": "0cb46f99a7aeecfe406404aa294a1fc92a8ec56b34884f1a151b27d659777b97",
    "allowed_by": "init_record",
    "reason": "the arm's own recurrent init record (the merged init on U-FL's schedule)"
   },
@@ -307,7 +299,7 @@
   {
    "leaf": "init_record.sha256",
    "u_fl": "31129e69e4d4a7fa12472c629fb4f04469714a24f5ad9afe041ce372072c621e",
-   "this_arm": "d397426cb6440fa032ed52d69afff9c03f4f1cf6fe761a048b6607211ec7dfc5",
+   "this_arm": "c94a4c5ef7cfa8bedc44079ec3444943885edc26c62f466333d61d99ec06185e",
    "allowed_by": "init_record",
    "reason": "the arm's own recurrent init record (the merged init on U-FL's schedule)"
   },
@@ -356,7 +348,7 @@
   {
    "leaf": "units.0.config.lineage.initialization.model_safetensors_sha256",
    "u_fl": "22dffb40546cfe5f1ac834685dcfbb7ce623922006df634e704d965528011667",
-   "this_arm": "PENDING-ufl-merge-build-0000000000000000000000000000000000000000",
+   "this_arm": "0cb46f99a7aeecfe406404aa294a1fc92a8ec56b34884f1a151b27d659777b97",
    "allowed_by": "units.0.config.lineage.initialization",
    "reason": "the arm's init lineage (weights sha256 and record)"
   },
@@ -370,7 +362,7 @@
   {
    "leaf": "units.0.config.lineage.initialization.provenance.record_sha256",
    "u_fl": "31129e69e4d4a7fa12472c629fb4f04469714a24f5ad9afe041ce372072c621e",
-   "this_arm": "d397426cb6440fa032ed52d69afff9c03f4f1cf6fe761a048b6607211ec7dfc5",
+   "this_arm": "c94a4c5ef7cfa8bedc44079ec3444943885edc26c62f466333d61d99ec06185e",
    "allowed_by": "units.0.config.lineage.initialization",
    "reason": "the arm's init lineage (weights sha256 and record)"
   },
@@ -398,7 +390,7 @@
   {
    "leaf": "units.0.initialization.artifact_digest",
    "u_fl": "3353d2f4d1edff2522b71f65b5f61161ce47b0d40c799bbb5c4bcf6d19fb30f0",
-   "this_arm": "4cadf75a8308106ee52a93fa51721923bb39fe129c724f30a7434006f9e71735",
+   "this_arm": "2b30bb0ecf471ae401fae8db68a4e185006bcf4bd001cac572cc81706044fd5e",
    "allowed_by": "units.0.initialization",
    "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
   },
@@ -410,170 +402,93 @@
    "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
   },
   {
-   "leaf": "units.0.initialization.relay.downloaded_sha256.init/config.json",
-   "u_fl": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db",
-   "this_arm": "<absent>",
-   "allowed_by": "units.0.initialization",
-   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
-  },
-  {
    "leaf": "units.0.initialization.relay.downloaded_sha256.init/model.safetensors",
    "u_fl": "22dffb40546cfe5f1ac834685dcfbb7ce623922006df634e704d965528011667",
-   "this_arm": "<absent>",
+   "this_arm": "0cb46f99a7aeecfe406404aa294a1fc92a8ec56b34884f1a151b27d659777b97",
    "allowed_by": "units.0.initialization",
    "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
   },
   {
    "leaf": "units.0.initialization.relay.files_sha256.init/model.safetensors",
    "u_fl": "22dffb40546cfe5f1ac834685dcfbb7ce623922006df634e704d965528011667",
-   "this_arm": "PENDING-ufl-merge-build-0000000000000000000000000000000000000000",
+   "this_arm": "0cb46f99a7aeecfe406404aa294a1fc92a8ec56b34884f1a151b27d659777b97",
    "allowed_by": "units.0.initialization",
    "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
   },
   {
    "leaf": "units.0.initialization.relay.handoff.attempts.0.utc",
    "u_fl": "2026-12-14T16:43:16Z",
-   "this_arm": "<absent>",
-   "allowed_by": "units.0.initialization",
-   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
-  },
-  {
-   "leaf": "units.0.initialization.relay.handoff.attempts.0.verified",
-   "u_fl": true,
-   "this_arm": "<absent>",
-   "allowed_by": "units.0.initialization",
-   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
-  },
-  {
-   "leaf": "units.0.initialization.relay.handoff.attempts.0.why",
-   "u_fl": null,
-   "this_arm": "<absent>",
-   "allowed_by": "units.0.initialization",
-   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
-  },
-  {
-   "leaf": "units.0.initialization.relay.handoff.listed_present",
-   "u_fl": 1,
-   "this_arm": "<absent>",
+   "this_arm": "2026-12-18T11:03:51Z",
    "allowed_by": "units.0.initialization",
    "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
   },
   {
    "leaf": "units.0.initialization.relay.handoff.listing",
    "u_fl": "durable/stage1_depth_margin_selection/depth_uniform_fl/init",
-   "this_arm": "<absent>",
-   "allowed_by": "units.0.initialization",
-   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
-  },
-  {
-   "leaf": "units.0.initialization.relay.handoff.pointer.error",
-   "u_fl": null,
-   "this_arm": "<absent>",
+   "this_arm": "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init",
    "allowed_by": "units.0.initialization",
    "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
   },
   {
    "leaf": "units.0.initialization.relay.handoff.pointer.files_sha256.record.json",
    "u_fl": "fdb3aeab776b6ed7fa287760b08c8f654d646bc02033a8037d68569dc22e897d",
-   "this_arm": "<absent>",
+   "this_arm": "062db3d0f30522970cdaf28684963cbe5048be3023a5a61e61b7fc4c7ef36167",
    "allowed_by": "units.0.initialization",
    "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
   },
   {
    "leaf": "units.0.initialization.relay.handoff.pointer.prefix",
    "u_fl": "durable/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50",
-   "this_arm": "<absent>",
-   "allowed_by": "units.0.initialization",
-   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
-  },
-  {
-   "leaf": "units.0.initialization.relay.handoff.pointer.refused",
-   "u_fl": null,
-   "this_arm": "<absent>",
+   "this_arm": "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/e7c526fd510dd825",
    "allowed_by": "units.0.initialization",
    "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
   },
   {
    "leaf": "units.0.initialization.relay.handoff.pointer.utc",
    "u_fl": "2026-12-14T16:43:15Z",
-   "this_arm": "<absent>",
-   "allowed_by": "units.0.initialization",
-   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
-  },
-  {
-   "leaf": "units.0.initialization.relay.handoff.pointer.verified",
-   "u_fl": true,
-   "this_arm": "<absent>",
+   "this_arm": "2026-12-18T11:03:50Z",
    "allowed_by": "units.0.initialization",
    "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
   },
   {
    "leaf": "units.0.initialization.relay.handoff.utc",
    "u_fl": "2026-12-14T16:43:16Z",
-   "this_arm": "<absent>",
-   "allowed_by": "units.0.initialization",
-   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
-  },
-  {
-   "leaf": "units.0.initialization.relay.handoff.why",
-   "u_fl": null,
-   "this_arm": "<absent>",
+   "this_arm": "2026-12-18T11:03:51Z",
    "allowed_by": "units.0.initialization",
    "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
   },
   {
    "leaf": "units.0.initialization.relay.prefix",
    "u_fl": "durable/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50",
-   "this_arm": "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/PENDING",
+   "this_arm": "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/e7c526fd510dd825",
    "allowed_by": "units.0.initialization",
    "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
   },
   {
-   "leaf": "units.0.initialization.relay.quota",
-   "u_fl": "2 object(s), 3.73 GiB: ACCEPTED (200) 2/2 granted an upload action",
-   "this_arm": "<absent>",
-   "allowed_by": "units.0.initialization",
-   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
-  },
-  {
-   "leaf": "units.0.initialization.relay.rule",
-   "u_fl": "uploaded, downloaded again into a fresh cache and re-hashed",
-   "this_arm": "<absent>",
+   "leaf": "units.0.initialization.relay.present",
+   "u_fl": "<absent>",
+   "this_arm": [],
    "allowed_by": "units.0.initialization",
    "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
   },
   {
    "leaf": "units.0.initialization.relay.upload_seconds",
    "u_fl": 16.3,
-   "this_arm": "<absent>",
-   "allowed_by": "units.0.initialization",
-   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
-  },
-  {
-   "leaf": "units.0.initialization.relay.uploaded.0",
-   "u_fl": "init/config.json",
-   "this_arm": "<absent>",
-   "allowed_by": "units.0.initialization",
-   "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
-  },
-  {
-   "leaf": "units.0.initialization.relay.uploaded.1",
-   "u_fl": "init/model.safetensors",
-   "this_arm": "<absent>",
+   "this_arm": 22.1,
    "allowed_by": "units.0.initialization",
    "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
   },
   {
    "leaf": "units.0.initialization.relay.utc",
    "u_fl": "2026-12-14T16:43:13Z",
-   "this_arm": "<absent>",
+   "this_arm": "2026-12-18T11:03:49Z",
    "allowed_by": "units.0.initialization",
    "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
   },
   {
    "leaf": "units.0.initialization.relay.verify_seconds",
    "u_fl": 16.5,
-   "this_arm": "<absent>",
+   "this_arm": 14.6,
    "allowed_by": "units.0.initialization",
    "reason": "the merged init (weights, relay copy, init record) on U-FL's recurrent config"
   },
