@@ -520,8 +520,13 @@ def test_the_relocation_object_is_the_sealed_manifest_and_its_gates_hold_the_mer
         assert o["record"] == "logs/stages/stage-1/depth_recurrence/storage/relocation_fl_next.json"
         rec, files = RL.manifest(o)                                  #: the tool's own manifest check passes
         assert files == fin["files_sha256"] and rec["prefix"] == fin["prefix"]
-        bad = o["retire_problems"]()                                 #: now: not granted, U-FL-Merge not closed out
-        assert any("no maintainer grant" in b for b in bad) and any("U-FL-Merge" in b for b in bad)
+        bad = o["retire_problems"]()                                 #: each gate read from the records now
+        from stages.depth_recurrence import launch as LL
+        granted = (REPO / LL.VARIANT.grant_path(FN.KIND)).is_file()
+        ms = FN.merge_state()
+        merge_done = ms["closeout_complete"] and ms["final_evaluated_both_modes"]
+        assert any("no maintainer grant" in b for b in bad) is (not granted)
+        assert any("U-FL-Merge" in b for b in bad) is (not merge_done)
     with pytest.raises(SystemExit):
         RL.fl_next_final("depth_loop_ufl_merge_mse")
 
@@ -662,9 +667,14 @@ def test_funding_after_the_closeout_reads_the_actual_and_a_top_up_or_cap_raise_s
 
 def test_the_merge_state_follows_its_closeout_and_archive_records(tree):
     from stages.depth_recurrence import ufl_merge as UM
-    assert FN.merge_state(tree)["phase"] == "running"
     run = Path(FN.MERGE_RUN).name
     rd = tree / FN.MERGE_RUN
+    #: the copy as a running session leaves it: no closeout, no sealed final, no final retention entry
+    for q in (rd / "closeout", rd / "evidence"):
+        shutil.rmtree(q, ignore_errors=True)
+    fr = tree / UM.merge_design(tree)["storage"]["archive"]["objects"]["final"]["retention"]
+    fr.unlink(missing_ok=True)
+    assert FN.merge_state(tree)["phase"] == "running"
     unit = f"{UM.ARM}-s{FN.SEED}"
     fin = dict(FN.sealed_final("depth_loop_ufl_mse", tree), prefix=f"{FN.MERGE_PREFIX}{unit}/final/x")
     (rd / "evidence" / unit).mkdir(parents=True)

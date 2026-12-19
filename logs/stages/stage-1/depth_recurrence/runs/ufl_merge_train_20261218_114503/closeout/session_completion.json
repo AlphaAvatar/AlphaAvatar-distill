@@ -1,0 +1,63 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "ufl_merge_train_20261218_114503",
+ "kind": "ufl_merge_train",
+ "arm": "depth_loop_ufl_merge_mse",
+ "scr": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/ufl_merge_train_20261218_114503",
+ "session": {
+  "schema": "aadistill.stage1.single_operator_budget.phase2_session_completion/v1",
+  "arm": "depth_loop_ufl_merge_mse",
+  "complete": true,
+  "finals": {
+   "depth_loop_ufl_merge_mse-s20260726": {
+    "problems": [],
+    "model_safetensors_sha256": "0a14ff10075cfd915280c03a719756c0d4b2861443e47c18232388ecc66a03a5"
+   }
+  },
+  "sets": {
+   "depth_loop_ufl_merge_mse_s20260726/H-T": {
+    "complete": true,
+    "problems": {},
+    "binding": {
+     "target": "depth_loop_ufl_merge_mse_s20260726",
+     "arm": "depth_loop_ufl_merge_mse",
+     "seed": 20260726,
+     "unit": "depth_loop_ufl_merge_mse-s20260726",
+     "mode": "H-T",
+     "protocol_sha256": "2db89a2590b7f27434613656b0a39c1f3563098afbd9ac97454adbefab1744b0",
+     "weights_sha256": {
+      "model.safetensors": "0a14ff10075cfd915280c03a719756c0d4b2861443e47c18232388ecc66a03a5"
+     }
+    },
+    "protocol_digest": "030ba2acc585c3a02e09c843e148a13dce09452f47160edc8e921d0344721fa2"
+   },
+   "depth_loop_ufl_merge_mse_s20260726/H-N": {
+    "complete": true,
+    "problems": {},
+    "binding": {
+     "target": "depth_loop_ufl_merge_mse_s20260726",
+     "arm": "depth_loop_ufl_merge_mse",
+     "seed": 20260726,
+     "unit": "depth_loop_ufl_merge_mse-s20260726",
+     "mode": "H-N",
+     "protocol_sha256": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6",
+     "weights_sha256": {
+      "model.safetensors": "0a14ff10075cfd915280c03a719756c0d4b2861443e47c18232388ecc66a03a5"
+     }
+    },
+    "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f"
+   }
+  },
+  "modes": [],
+  "n_sets": 2,
+  "n_complete": 2
+ },
+ "final_placement": "relay",
+ "final_retention": {
+  "status": "COMPLETE",
+  "missing": {}
+ },
+ "status": "COMPLETE",
+ "unfinished": {},
+ "checked_utc": "2026-12-19T11:54:50Z"
+}

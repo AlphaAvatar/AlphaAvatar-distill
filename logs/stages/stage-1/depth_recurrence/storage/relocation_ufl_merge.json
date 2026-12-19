@@ -11,6 +11,13 @@
      "before_sha256": null,
      "after_sha256": "baba73237ad4d42cdcdd4a813f8aad4eeedfd89e8817002cad139ea8f02bb99d",
      "utc": "2026-12-18T11:14:58Z"
+    },
+    {
+     "step": "retire",
+     "path": "logs/stages/stage-1/depth_recurrence/storage/init_depth_loop_ufl_merge_mse.json",
+     "before_sha256": "baba73237ad4d42cdcdd4a813f8aad4eeedfd89e8817002cad139ea8f02bb99d",
+     "after_sha256": "081e94b80c655d3e3f85dcf8416a98004c27a730fcbb746c8229c7d27f67bb44",
+     "utc": "2026-12-19T12:09:02Z"
     }
    ],
    "name": "the merged init (M-align-eq on U-FL's spans; bf16, 16 blocks; the training's input)",
@@ -74,8 +81,158 @@
       "ok": true
      }
     }
+   },
+   "tombstone": {
+    "id": "relay_ufl_merge_init_0cb46f99a7aeecfe",
+    "written_utc": "2026-12-19T12:08:28Z"
+   },
+   "removal": {
+    "relay_check_before": {
+     "paths": 2,
+     "present": 2,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-19T12:08:28Z"
+    },
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/e7c526fd510dd825/init/config.json",
+      "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/e7c526fd510dd825/init/model.safetensors",
+      "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/e7c526fd510dd825/record.json"
+     ],
+     "lfs_objects_deleted": 1,
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 4007722928,
+     "verified_absent": true,
+     "error": null
+    },
+    "recheck": {
+     "relay_paths_present_after": 0,
+     "local_sha256_match": true,
+     "utc": "2026-12-19T12:09:02Z"
+    }
+   }
+  },
+  "ufl_merge_final": {
+   "retention_transitions": [
+    {
+     "step": "fetch",
+     "path": "logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_ufl_merge_mse.json",
+     "before_sha256": "93399be1b0d150793744728f6680e75b5f5343b7e3668a55391aa9e3321a5e1f",
+     "after_sha256": "55472c9098e591cff8af5001753255da53ef4780dea0e74a8dde4125bb17a4d7",
+     "utc": "2026-12-19T12:07:24Z"
+    },
+    {
+     "step": "retire",
+     "path": "logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_ufl_merge_mse.json",
+     "before_sha256": "55472c9098e591cff8af5001753255da53ef4780dea0e74a8dde4125bb17a4d7",
+     "after_sha256": "8666884a0c998d360a70589d6656f830bd72a5c1c4886162248e5faae5ada5b3",
+     "utc": "2026-12-19T12:08:09Z"
+    }
+   ],
+   "name": "the trained final (fp32, 16 blocks on 36 logical layers)",
+   "sealed": "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_train_20261218_114503/evidence/depth_loop_ufl_merge_mse-s20260726/final.json",
+   "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/depth_loop_ufl_merge_mse-s20260726/final/0a14ff10075cfd91",
+   "files_sha256": {
+    "model.safetensors": "0a14ff10075cfd915280c03a719756c0d4b2861443e47c18232388ecc66a03a5",
+    "config.json": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
+    "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "run_completion.json": "8ccbe10841256547063e9127b794122a29d89c7fe43198ec71c81e2dd668a992"
+   },
+   "bytes": {
+    "model.safetensors": 8015427400,
+    "config.json": 1937,
+    "generation_config.json": 143,
+    "run_completion.json": 15455
+   },
+   "dest": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_merge_mse-s20260726/final/0a14ff10075cfd91",
+   "retention": "logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_ufl_merge_mse.json",
+   "fetched": {
+    "utc": "2026-12-19T12:07:24Z",
+    "seconds": 589.8,
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-19T11:57:34Z"
+    },
+    "readable": {
+     "sha256_match": true,
+     "n_tensors": 178,
+     "n_elements": 2003851776,
+     "dtypes": [
+      "F32"
+     ],
+     "probe_tensor": "model.layers.0.self_attn.k_norm.weight",
+     "probe_finite": true,
+     "config": {
+      "model_type": "aad_recurrent_depth",
+      "num_hidden_layers": 36,
+      "hidden_size": 2560,
+      "torch_dtype": null
+     },
+     "utc": "2026-12-19T12:07:22Z",
+     "ok": true,
+     "structure": {
+      "model_class": "RecurrentDepthForCausalLM",
+      "model_type": "aad_recurrent_depth",
+      "tensors": 178,
+      "missing": [],
+      "unexpected": [],
+      "shape_mismatch": [],
+      "n_parameters": 2003851776,
+      "dtypes": [
+       "F32"
+      ],
+      "num_hidden_layers": 36,
+      "head_tied": true,
+      "expected": {
+       "n_parameters": 2003851776,
+       "dtype": "F32",
+       "num_hidden_layers": 36
+      },
+      "ok": true
+     }
+    }
+   },
+   "tombstone": {
+    "id": "relay_ufl_merge_final_0a14ff10075cfd91",
+    "written_utc": "2026-12-19T12:07:45Z"
+   },
+   "removal": {
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-19T12:07:46Z"
+    },
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/depth_loop_ufl_merge_mse-s20260726/final/0a14ff10075cfd91/config.json",
+      "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/depth_loop_ufl_merge_mse-s20260726/final/0a14ff10075cfd91/generation_config.json",
+      "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/depth_loop_ufl_merge_mse-s20260726/final/0a14ff10075cfd91/model.safetensors",
+      "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/depth_loop_ufl_merge_mse-s20260726/final/0a14ff10075cfd91/record.json",
+      "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/depth_loop_ufl_merge_mse-s20260726/final/0a14ff10075cfd91/run_completion.json"
+     ],
+     "lfs_objects_deleted": 1,
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 8015427400,
+     "verified_absent": true,
+     "error": null
+    },
+    "recheck": {
+     "relay_paths_present_after": 0,
+     "local_sha256_match": true,
+     "utc": "2026-12-19T12:08:09Z"
+    }
    }
   }
  },
- "updated_utc": "2026-12-18T11:14:58Z"
+ "updated_utc": "2026-12-19T12:09:02Z"
 }

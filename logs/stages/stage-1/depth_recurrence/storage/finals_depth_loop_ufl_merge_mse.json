@@ -1,0 +1,103 @@
+{
+ "schema": "aadistill.stage1.single_operator_budget.local/v1",
+ "store": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence",
+ "products": {
+  "depth_loop_ufl_merge_mse-s20260726/final": {
+   "kept_on": "dev_box",
+   "path": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_merge_mse-s20260726/final/0a14ff10075cfd91",
+   "files_sha256": {
+    "model.safetensors": "0a14ff10075cfd915280c03a719756c0d4b2861443e47c18232388ecc66a03a5",
+    "config.json": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
+    "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "run_completion.json": "8ccbe10841256547063e9127b794122a29d89c7fe43198ec71c81e2dd668a992"
+   },
+   "files_on_disk_sha256": {
+    "model.safetensors": "0a14ff10075cfd915280c03a719756c0d4b2861443e47c18232388ecc66a03a5",
+    "config.json": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
+    "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "run_completion.json": "8ccbe10841256547063e9127b794122a29d89c7fe43198ec71c81e2dd668a992"
+   },
+   "verified": true,
+   "relay": "AlphaAvatar/aadistill-artifacts",
+   "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/depth_loop_ufl_merge_mse-s20260726/final/0a14ff10075cfd91",
+   "producer_run": "ufl_merge_train_20261218_114503",
+   "fetched": {
+    "from": "AlphaAvatar/aadistill-artifacts:durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/depth_loop_ufl_merge_mse-s20260726/final/0a14ff10075cfd91",
+    "files": {
+     "config.json": "downloaded",
+     "generation_config.json": "downloaded",
+     "model.safetensors": "downloaded",
+     "run_completion.json": "downloaded"
+    },
+    "utc": "2026-12-19T12:07:15Z",
+    "seconds": 589.8,
+    "free_bytes_before": 29053034496,
+    "fetched_bytes": 8015444935
+   },
+   "readable": {
+    "sha256_match": true,
+    "n_tensors": 178,
+    "n_elements": 2003851776,
+    "dtypes": [
+     "F32"
+    ],
+    "probe_tensor": "model.layers.0.self_attn.k_norm.weight",
+    "probe_finite": true,
+    "config": {
+     "model_type": "aad_recurrent_depth",
+     "num_hidden_layers": 36,
+     "hidden_size": 2560,
+     "torch_dtype": null
+    },
+    "utc": "2026-12-19T12:07:22Z",
+    "ok": true,
+    "structure": {
+     "model_class": "RecurrentDepthForCausalLM",
+     "model_type": "aad_recurrent_depth",
+     "tensors": 178,
+     "missing": [],
+     "unexpected": [],
+     "shape_mismatch": [],
+     "n_parameters": 2003851776,
+     "dtypes": [
+      "F32"
+     ],
+     "num_hidden_layers": 36,
+     "head_tied": true,
+     "expected": {
+      "n_parameters": 2003851776,
+      "dtype": "F32",
+      "num_hidden_layers": 36
+     },
+     "ok": true
+    }
+   },
+   "relocated": {
+    "from": "relay",
+    "decision": "maintainer brief 2026-12-18 (review of f9e0acff), section 1: \u300c\u65b0\u521d\u59cb\u5316\u3001final \u548c\u957f\u671f\u4fdd\u7559\u6a21\u578b\u4f18\u5148\u8003\u8651\u5f00\u53d1\u673a\u5f52\u6863\u300d\u300c\u53d7\u4fdd\u62a4\u6a21\u578b\u53ef\u4ee5\u6539\u53d8\u7269\u7406\u4f4d\u7f6e\uff0c\u4f46\u5fc5\u987b\u5148\u5b8c\u6574\u843d\u76d8\u3001\u6838\u9a8c\u5e76\u66f4\u65b0\u4fdd\u7559\u767b\u8bb0\uff0c\u518d\u6309\u9002\u7528\u6388\u6743\u79fb\u9664\u5197\u4f59\u526f\u672c\u3002\u53ea\u589e\u52a0\u672c\u5730\u5907\u4efd\u4e0d\u7b49\u4e8e\u91ca\u653e\u4e86 relay\u3002\u300d Each relay copy of this round is removed under this plan only after the maintainer has accepted it (logs/stages/stage-1/depth_recurrence/budget/decisions.md)",
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-19T11:57:34Z"
+    },
+    "utc": "2026-12-19T12:07:24Z",
+    "relay_copy": {
+     "retired": true,
+     "tombstone": "relay_ufl_merge_final_0a14ff10075cfd91",
+     "freed_bytes": 8015427400,
+     "utc": "2026-12-19T12:08:09Z"
+    }
+   },
+   "checked": "every file of the sealed manifest re-hashed on the dev box's disk; the safetensors header and one tensor read back; the config parsed"
+  }
+ },
+ "status": "COMPLETE",
+ "missing": {},
+ "expected_products": [
+  "depth_loop_ufl_merge_mse-s20260726/final"
+ ],
+ "last_run": "ufl_merge_train_20261218_114503",
+ "checked_utc": "2026-12-19T12:08:09Z"
+}

@@ -77,7 +77,12 @@
      "utc": "2026-12-18T11:10:01Z"
     },
     "utc": "2026-12-18T11:14:58Z",
-    "relay_copy": "kept until --retire"
+    "relay_copy": {
+     "retired": true,
+     "tombstone": "relay_ufl_merge_init_0cb46f99a7aeecfe",
+     "freed_bytes": 4007722928,
+     "utc": "2026-12-19T12:09:02Z"
+    }
    },
    "checked": "every file of the sealed manifest re-hashed on the dev box's disk; the safetensors header and one tensor read back; the config parsed"
   }
@@ -87,5 +92,5 @@
   "depth_loop_ufl_merge_mse/init"
  ],
  "last_run": "ufl_merge_build_20261218_105258",
- "checked_utc": "2026-12-18T11:14:58Z"
+ "checked_utc": "2026-12-19T12:09:02Z"
 }

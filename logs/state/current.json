@@ -42,19 +42,19 @@
   "planning_floor_usd": 13.4401,
   "remaining_is_not_permission": true,
   "terms": "configs/experiments/phase_c1/authorization.json:execution_package",
-  "records_cumulative_spend_usd": 1343.4452,
-  "records_remaining_under_cap_usd": 121.5548,
+  "records_cumulative_spend_usd": 1370.2436,
+  "records_remaining_under_cap_usd": 94.7564,
   "provider_snapshot": {
    "file": "logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json",
    "fetched_utc": "2026-12-03T08:01:37+00:00",
-   "committed_usd": 1396.8041,
-   "remaining_under_cap_usd": 68.1959
+   "committed_usd": 1422.122,
+   "remaining_under_cap_usd": 42.878
   },
   "latest_live_read": {
-   "utc": "2026-12-18T11:42:55+00:00",
-   "record": "logs/stages/stage-1/depth_recurrence/budget/approvals/dmr1_ufl_merge_train_grant.json :: position_at_proposal",
-   "committed_usd": 1394.8584,
-   "remaining_under_cap_usd": 70.1416,
+   "utc": "2026-12-18T11:46:43+00:00",
+   "record": "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_train_20261218_114503/runtime/session.json :: live_position",
+   "committed_usd": 1394.8585,
+   "remaining_under_cap_usd": 70.1415,
    "balance_usd": 70.1488775377
   },
   "_three_positions": "records_* = anchor + closeouts, below the bill, NOT headroom; provider_snapshot as of its fetch; latest_live_read newest recorded. A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.",
@@ -120,11 +120,11 @@
   "_derived_by": "scripts/maintenance/consolidation/render_log_navigation.py, from logs/index.json and the run's own closeout",
   "experiment_id": "depth_recurrence",
   "index": "logs/index.json",
-  "outcome": "not recorded, and no closeout has been written for this run",
+  "outcome": "not recorded; COMPLETE, $26.7984",
   "root": "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_train_20261218_114503",
   "run_id": "ufl_merge_train_20261218_114503",
-  "state": "no run manifest, and only governance inputs are present: PREPARED but not executed",
-  "recorded_utc": "2026-12-18T11:45:09+00:00",
+  "state": "no run manifest; its closeout states: COMPLETE",
+  "recorded_utc": "2026-12-19T11:54:44+00:00",
   "_rule": "newest index entry by its own records' latest time (render_log_navigation.RUN_TIME_FIELDS); 69 older state none"
  },
  "latest_verification": {
@@ -139,10 +139,10 @@
   "launch_bound_ready": false,
   "owned_by": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json"
  },
- "next": "Stage 1 depth OPEN, R the baseline. U-FL-Merge training running; then closeout, result vs U-FL, final archive. FL-Next revision PREPARED at $0, not granted: its pair waits for that closeout, review, top-up and grant.",
+ "next": "Stage 1 depth OPEN, R the baseline. U-FL-Merge COMPLETE (below U-FL and R, single seed). FL-Next authorized 2026-12-19: relocation, checks, pair issue and launch (FL_NEXT.md s10).",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
-  "next_work": "U-FL-Merge: watch ufl_merge_train_20261218_114503 to its closeout and archive; then FL-Next as authorized 2026-12-19 (FL_NEXT.md s10)",
+  "next_work": "FL-Next as authorized 2026-12-19 (FL_NEXT.md s10): grant, relocation, readiness, issue, launch",
   "not_next": "no grant, paid resource, training, seed 2, storage purchase, cap raise or top-up without a maintainer decision. Owner: depth_recurrence/budget/decisions.md 2026-12-18.",
   "status": "Stage 1 depth OPEN, R the baseline; FL Phase B reviewed; U-FL-Merge init built 2026-12-18, training running.",
   "then": "nothing follows automatically: every grant is the maintainer's"
@@ -216,7 +216,7 @@
   "paid_compute": false,
   "pods": 0,
   "network_volumes": 0,
-  "run": "as recorded, not read live: newest run ufl_merge_train_20261218_114503: no closeout recorded -- read the provider live before taking anything as stopped",
+  "run": "as recorded, not read live: newest run ufl_merge_train_20261218_114503 closed out 2026-12-19T11:54:44+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
   "volume": "none since 2026-11-14T10:46Z (maintainer)"
  },
  "schema": "aadistill.current_state/v2",

@@ -1,0 +1,663 @@
+{
+  "finished_utc": "2026-12-19T10:41:47.072330+00:00",
+  "config_sha256": "3421db2be3753e4e62a8eafb3428e523057665676d1c34e3669e8bb5a644c1af",
+  "summary": {
+    "steps": 9701,
+    "final_eval": {
+      "val_blocks": 64,
+      "val_ce": 0.634926,
+      "val_ppl": 1.8869,
+      "val_kd": 0.496434,
+      "val_hidden": 0.174234,
+      "val_hidden_by_layer": {
+        "0": 0.015886,
+        "1": 0.052197,
+        "2": 0.06518,
+        "3": 0.097432,
+        "4": 0.106298,
+        "5": 0.11337,
+        "6": 0.119658,
+        "7": 0.120867,
+        "8": 0.150195,
+        "9": 0.155296,
+        "10": 0.140398,
+        "11": 0.143864,
+        "12": 0.142225,
+        "13": 0.162887,
+        "14": 0.155726,
+        "15": 0.164349,
+        "16": 0.176647,
+        "17": 0.186035,
+        "18": 0.190337,
+        "19": 0.209063,
+        "20": 0.229322,
+        "21": 0.246443,
+        "22": 0.257811,
+        "23": 0.247351,
+        "24": 0.212779,
+        "25": 0.213686,
+        "26": 0.208706,
+        "27": 0.214292,
+        "28": 0.217546,
+        "29": 0.203213,
+        "30": 0.199716,
+        "31": 0.190331,
+        "32": 0.18531,
+        "33": 0.188913,
+        "34": 0.15996,
+        "35": 0.429141
+      },
+      "state_probe": {
+        "probe": "state_probe/v1: per (student layer, teacher layer) pair at fixed KD rows of the first validation sequences (every row_stride-th row), no graph: the mean relative squared error ||s - h||^2 / ||h||^2, the mean L2 norms ||s|| and ||h||, and the mean cosine similarity of s and h",
+        "blocks": 2,
+        "row_stride": 8,
+        "rows": 613,
+        "by_layer": {
+          "0": {
+            "rel_sq_err": 0.014806,
+            "student_norm": 7.575676,
+            "teacher_norm": 7.448284,
+            "cosine": 0.993303
+          },
+          "1": {
+            "rel_sq_err": 0.046983,
+            "student_norm": 9.500192,
+            "teacher_norm": 9.736957,
+            "cosine": 0.97668
+          },
+          "2": {
+            "rel_sq_err": 0.059175,
+            "student_norm": 11.503733,
+            "teacher_norm": 11.79877,
+            "cosine": 0.970322
+          },
+          "3": {
+            "rel_sq_err": 0.090973,
+            "student_norm": 13.977145,
+            "teacher_norm": 14.874903,
+            "cosine": 0.9535
+          },
+          "4": {
+            "rel_sq_err": 0.10018,
+            "student_norm": 18.779046,
+            "teacher_norm": 20.360496,
+            "cosine": 0.948585
+          },
+          "5": {
+            "rel_sq_err": 0.106119,
+            "student_norm": 24.238704,
+            "teacher_norm": 26.292133,
+            "cosine": 0.945365
+          },
+          "6": {
+            "rel_sq_err": 0.113108,
+            "student_norm": 28.520773,
+            "teacher_norm": 30.836071,
+            "cosine": 0.941454
+          },
+          "7": {
+            "rel_sq_err": 0.11373,
+            "student_norm": 31.80396,
+            "teacher_norm": 33.912418,
+            "cosine": 0.940878
+          },
+          "8": {
+            "rel_sq_err": 0.142399,
+            "student_norm": 32.901249,
+            "teacher_norm": 35.912886,
+            "cosine": 0.92555
+          },
+          "9": {
+            "rel_sq_err": 0.148091,
+            "student_norm": 33.58748,
+            "teacher_norm": 36.699627,
+            "cosine": 0.922565
+          },
+          "10": {
+            "rel_sq_err": 0.127593,
+            "student_norm": 34.334011,
+            "teacher_norm": 36.989399,
+            "cosine": 0.933809
+          },
+          "11": {
+            "rel_sq_err": 0.130184,
+            "student_norm": 34.870549,
+            "teacher_norm": 37.803805,
+            "cosine": 0.932534
+          },
+          "12": {
+            "rel_sq_err": 0.128282,
+            "student_norm": 35.971748,
+            "teacher_norm": 38.559692,
+            "cosine": 0.933554
+          },
+          "13": {
+            "rel_sq_err": 0.149553,
+            "student_norm": 36.52316,
+            "teacher_norm": 39.902547,
+            "cosine": 0.922233
+          },
+          "14": {
+            "rel_sq_err": 0.141133,
+            "student_norm": 37.898952,
+            "teacher_norm": 41.404933,
+            "cosine": 0.926894
+          },
+          "15": {
+            "rel_sq_err": 0.147948,
+            "student_norm": 39.130061,
+            "teacher_norm": 42.377687,
+            "cosine": 0.923267
+          },
+          "16": {
+            "rel_sq_err": 0.16012,
+            "student_norm": 38.29172,
+            "teacher_norm": 41.581513,
+            "cosine": 0.916714
+          },
+          "17": {
+            "rel_sq_err": 0.165695,
+            "student_norm": 41.491144,
+            "teacher_norm": 45.529296,
+            "cosine": 0.913438
+          },
+          "18": {
+            "rel_sq_err": 0.170457,
+            "student_norm": 45.97472,
+            "teacher_norm": 50.545685,
+            "cosine": 0.910804
+          },
+          "19": {
+            "rel_sq_err": 0.184222,
+            "student_norm": 51.573262,
+            "teacher_norm": 57.117339,
+            "cosine": 0.903373
+          },
+          "20": {
+            "rel_sq_err": 0.209618,
+            "student_norm": 55.835702,
+            "teacher_norm": 62.96414,
+            "cosine": 0.888965
+          },
+          "21": {
+            "rel_sq_err": 0.227553,
+            "student_norm": 61.232249,
+            "teacher_norm": 70.181408,
+            "cosine": 0.878787
+          },
+          "22": {
+            "rel_sq_err": 0.230604,
+            "student_norm": 67.520993,
+            "teacher_norm": 77.846355,
+            "cosine": 0.876848
+          },
+          "23": {
+            "rel_sq_err": 0.225315,
+            "student_norm": 84.409209,
+            "teacher_norm": 94.568312,
+            "cosine": 0.88022
+          },
+          "24": {
+            "rel_sq_err": 0.191348,
+            "student_norm": 110.383403,
+            "teacher_norm": 121.122725,
+            "cosine": 0.898877
+          },
+          "25": {
+            "rel_sq_err": 0.195362,
+            "student_norm": 124.129565,
+            "teacher_norm": 136.816129,
+            "cosine": 0.89676
+          },
+          "26": {
+            "rel_sq_err": 0.189015,
+            "student_norm": 139.613753,
+            "teacher_norm": 156.63886,
+            "cosine": 0.900134
+          },
+          "27": {
+            "rel_sq_err": 0.191621,
+            "student_norm": 155.965595,
+            "teacher_norm": 174.804065,
+            "cosine": 0.898511
+          },
+          "28": {
+            "rel_sq_err": 0.195735,
+            "student_norm": 180.469864,
+            "teacher_norm": 200.766703,
+            "cosine": 0.89623
+          },
+          "29": {
+            "rel_sq_err": 0.178136,
+            "student_norm": 210.297726,
+            "teacher_norm": 230.98096,
+            "cosine": 0.905977
+          },
+          "30": {
+            "rel_sq_err": 0.17811,
+            "student_norm": 250.905571,
+            "teacher_norm": 277.641664,
+            "cosine": 0.906324
+          },
+          "31": {
+            "rel_sq_err": 0.167723,
+            "student_norm": 292.415071,
+            "teacher_norm": 324.057805,
+            "cosine": 0.912284
+          },
+          "32": {
+            "rel_sq_err": 0.161685,
+            "student_norm": 333.592118,
+            "teacher_norm": 377.47079,
+            "cosine": 0.916009
+          },
+          "33": {
+            "rel_sq_err": 0.162945,
+            "student_norm": 410.496841,
+            "teacher_norm": 451.720641,
+            "cosine": 0.915376
+          },
+          "34": {
+            "rel_sq_err": 0.137322,
+            "student_norm": 520.638851,
+            "teacher_norm": 596.493128,
+            "cosine": 0.932007
+          },
+          "35": {
+            "rel_sq_err": 0.389238,
+            "student_norm": 323.989099,
+            "teacher_norm": 392.233276,
+            "cosine": 0.777923
+          }
+        }
+      }
+    },
+    "checkpoint": "/workspace/depth_recurrence/units/depth_loop_ufl_merge_mse-s20260726/train/checkpoints/step_009701"
+  },
+  "final_step": 9701,
+  "planned_total_steps": 9701,
+  "completed_all_steps": true,
+  "consumed_blocks": 19402,
+  "execution": {
+    "record_version": 1,
+    "optimizer": "AdamW",
+    "optimizer_defaults": {
+      "lr": 5e-05,
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "eps": 1e-08,
+      "weight_decay": 0.01
+    },
+    "optimizer_param_groups": 1,
+    "grad_clip": 1.0,
+    "lr_schedule": "cosine to min_lr_frac",
+    "total_steps": 9701,
+    "warmup_steps": 485,
+    "min_lr_frac": 0.1,
+    "block_ordering": "per-epoch torch.randperm(n_blocks, seed*1000003 + epoch) over the rung's blocks, walked by the global consumed-block counter",
+    "resume_semantics": "step counter + RNG state + consumed-block position, asserted on restore",
+    "ce_weight": 0.25,
+    "kd_weight": 1.0,
+    "kd_temperature": 1.0,
+    "kd_scope": "assistant",
+    "kd_chunk": 512,
+    "kd_chunk_source": "trainer default KD_CHUNK_DEFAULT",
+    "kd_objective": {
+      "objective": "target_rows_reference_topk_tail_forward_kl/v1",
+      "support": {
+        "support_id": "reference_topk_tail_v1",
+        "top_k": 200
+      },
+      "support_selection": "torch.topk of the teacher's float32-widened logits / T",
+      "tail": "complement_logsumexp/v1",
+      "rows": "final hidden states at the loss's prediction positions, before the output head",
+      "position_policy": "kd_scope 'assistant'",
+      "temperature": 1.0,
+      "reduction": "sum over the step's KD positions of tau^2 * KL, divided by that step's KD position count (the trainer's normalizer); CE likewise over its own positions",
+      "is_full_vocabulary_kl": false
+    },
+    "hidden_state_objective": {
+      "objective": "hidden_state_relative_squared_error/v1",
+      "error": "relative_squared_error_v1",
+      "rows": "kd",
+      "weight": 2.5,
+      "pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          9,
+          9
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          13,
+          13
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          15,
+          15
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          17,
+          17
+        ],
+        [
+          18,
+          18
+        ],
+        [
+          19,
+          19
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          21,
+          21
+        ],
+        [
+          22,
+          22
+        ],
+        [
+          23,
+          23
+        ],
+        [
+          24,
+          24
+        ],
+        [
+          25,
+          25
+        ],
+        [
+          26,
+          26
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          28,
+          28
+        ],
+        [
+          29,
+          29
+        ],
+        [
+          30,
+          30
+        ],
+        [
+          31,
+          31
+        ],
+        [
+          32,
+          32
+        ],
+        [
+          33,
+          33
+        ],
+        [
+          34,
+          34
+        ],
+        [
+          35,
+          35
+        ]
+      ],
+      "reduction": "sum over pairs and KD rows of ||s - h||^2 / ||h||^2, divided by (pairs x the step's KD rows); s the student's logical-layer output, h the teacher's layer output, both before the final norm",
+      "student_states": "logical-layer outputs from the model's own loop (no hook, no recomputed registration)",
+      "teacher_states": "layer outputs by forward hook, no graph, each layer run exactly once"
+    },
+    "state_probe": {
+      "probe": "state_probe/v1: per (student layer, teacher layer) pair at fixed KD rows of the first validation sequences (every row_stride-th row), no graph: the mean relative squared error ||s - h||^2 / ||h||^2, the mean L2 norms ||s|| and ||h||, and the mean cosine similarity of s and h",
+      "pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          9,
+          9
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          13,
+          13
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          15,
+          15
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          17,
+          17
+        ],
+        [
+          18,
+          18
+        ],
+        [
+          19,
+          19
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          21,
+          21
+        ],
+        [
+          22,
+          22
+        ],
+        [
+          23,
+          23
+        ],
+        [
+          24,
+          24
+        ],
+        [
+          25,
+          25
+        ],
+        [
+          26,
+          26
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          28,
+          28
+        ],
+        [
+          29,
+          29
+        ],
+        [
+          30,
+          30
+        ],
+        [
+          31,
+          31
+        ],
+        [
+          32,
+          32
+        ],
+        [
+          33,
+          33
+        ],
+        [
+          34,
+          34
+        ],
+        [
+          35,
+          35
+        ]
+      ],
+      "blocks": 2,
+      "row_stride": 8
+    },
+    "resume_identity": {
+      "data": "a3388ef3abdb22d95d080eba55a4ca9755b3a2b3d18bfb6471c7ac103e5c4d23",
+      "initialization": "f7a4fcd76f963211da785439c18efc98f0095e380f28f5a88ad2721103e3831d",
+      "lineage": {
+        "lineage_sha256": "92b9d030330e8869f0d86cb974b64785995f6e1ff3d8506a66595c8adce8e249",
+        "teacher": {
+          "model_id": "Qwen/Qwen3-4B",
+          "revision": "1cfa9a7208912126459214e8b04321603b3df60c"
+        },
+        "mode": null,
+        "initialization_sha256": "0cb46f99a7aeecfe406404aa294a1fc92a8ec56b34884f1a151b27d659777b97",
+        "modes": [
+          "thinking",
+          "non_thinking"
+        ]
+      }
+    },
+    "blocks_per_step": 2,
+    "micro_blocks": 1,
+    "train_blocks_available": 6467,
+    "block_len": 8192,
+    "dtype": "float32",
+    "autocast_bf16": true,
+    "gradient_checkpointing": true,
+    "gradient_checkpointing_applied": true,
+    "device": "cuda",
+    "student_attn_implementation": "sdpa",
+    "teacher_attn_implementation": "sdpa",
+    "seed": 20260726,
+    "step_at_record": 9701,
+    "consumed_blocks_at_record": 19402,
+    "trainable_params": 1614895616,
+    "optimizer_foreach": false,
+    "optimizer_foreach_source": "AADISTILL_OPTIMIZER_FOREACH",
+    "cuda_alloc_conf": "expandable_segments:True"
+  }
+}

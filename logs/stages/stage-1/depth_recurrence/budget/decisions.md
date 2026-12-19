@@ -1243,3 +1243,28 @@ New decision records of this owner are appended below.
   - The probe stand-in now reports only what the relay holds at a prefix.
   - Nothing is removed and no evidence is rewritten by a check; the real restore still downloads and re-hashes before
     it adopts.
+
+## 2026-12-19 (UTC) — U-FL-Merge COMPLETE (ufl_merge_train_20261218_114503, $26.7984); archived; no pod
+
+- The session ran its whole plan in one attempt:
+  - its engine check PASSED;
+  - 9,701 steps;
+  - the final was durable 10:43:34Z;
+  - thinking evaluation 10:43-11:41Z, non-thinking evaluation 11:41-11:51Z;
+  - ALL_DONE 11:51:08Z.
+  The pod was deleted at 11:54:43Z and the provider confirms it gone; the watchdog ended "pod_gone".
+- Closeout: outcome COMPLETE (products secured: 123 files, each sha256 equal to the pod's listing); session completion
+  COMPLETE with nothing unfinished.
+- Money: $26.7984 all-in (GPU $26.3028 at $1.09/h, disk $0.4955 for 150 GB, 1,447.86 min) of the $38.00 granted.
+  With the two builds ($1.2174) the round cost $28.0158. The kind's ceiling is closed by its completion.
+- Result (`results/ufl_merge_result.json`, the frozen analysis): the 570-item static fluid core, paired, with a 95%
+  group bootstrap.
+  - Thinking: 72 vs U-FL 146 (-12.98 pp [-16.52, -9.47]) and R 120 (-8.42 pp [-11.46, -5.46]).
+  - Non-thinking: 72 vs U-FL 141 (-12.11 pp [-15.87, -8.33]) and R 97 (-4.39 pp [-7.21, -1.58]).
+  - Single seed, exploratory; R stays the baseline.
+- Archive, under the approved gates:
+  - The final 0a14ff10... was fetched to the dev box and verified, then its relay copy was retired (tombstone first;
+    0 paths left; local re-hash equal).
+  - The init's relay copy was retired the same way.
+  - The statistics file stays on the relay.
+  - Live after the archive (12:09:11Z): no pod, no volume, committed $1,421.6569, cap $1,465, balance $93.35.

@@ -311,8 +311,12 @@ def test_the_result_reads_only_a_completed_training_of_its_own_kind():
     from stages.depth_recurrence import fl_b_result as FB
     from stages.depth_recurrence import ufl_merge_result as UR
     assert UR.PAIRS[0] == ("UFLM", "UFL")
-    with pytest.raises(FB.ResultError):                  #: no ufl_merge_train run holds a final yet
-        FB.fl_unit(UM.ARM, kind=UM.TRAIN_KIND)
+    run = UM.training_closed_out()                      #: the arm's completed training, read from its closeout
+    if run is None:
+        with pytest.raises(FB.ResultError):              #: no ufl_merge_train run holds a final yet
+            FB.fl_unit(UM.ARM, kind=UM.TRAIN_KIND)
+    else:                                                #: after it (2026-12-19): exactly that run, of this kind
+        assert FB.fl_unit(UM.ARM, kind=UM.TRAIN_KIND)["training_run"] == run
     assert FB.fl_unit(UM.UFL_ARM)["training_run"] == "v3_mse_fl_train_20261215_153450"   #: U-FL's, as before
 
 
@@ -687,10 +691,14 @@ def test_the_storage_terms_place_every_byte_stage_by_stage(monkeypatch, adopted)
                                                  "training closeout"]
     assert d["peak_bytes"] == init + final + int(0.5 * gib) + int(1.5 * gib)
     #: the stages done are in the live free reading: the build's evidence once adopted, the init once archived here
-    o = UM.merge_design()["storage"]["archive"]["objects"]["init"]
-    rp = UM.REPO / o["retention"]
-    archived = rp.is_file() and (json.loads(rp.read_text())["products"].get(o["product"]) or {}).get("kept_on") == "dev_box"
-    assert [x["done"] for x in d["stages"]] == [adopted, archived, False, False]
+    def kept_here(which):
+        o = UM.merge_design()["storage"]["archive"]["objects"][which]
+        rp = UM.REPO / o["retention"]
+        e = (json.loads(rp.read_text())["products"].get(o["product"]) or {}) if rp.is_file() else {}
+        return e.get("kept_on") == "dev_box" and bool((e.get("readable") or {}).get("ok"))
+    #: the training's stages from its own records (done once its session closed out, 2026-12-19)
+    trained = UM.training_closed_out() is not None
+    assert [x["done"] for x in d["stages"]] == [adopted, kept_here("init"), trained, kept_here("final")]
     assert d["remaining_bytes"] == sum(x["adds_bytes"] for x in d["stages"] if not x["done"])
     assert d["fits"] is (30 * gib - d["remaining_bytes"] >= d["reserve_bytes"])
     assert t["protected"].startswith("U-FL's init and final")
