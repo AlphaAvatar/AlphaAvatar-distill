@@ -31,7 +31,7 @@
   "_owner": "derive_budget.py: the limits bind separately; anchor, floor and rules there.",
   "_package_spent_usd": 179.7156,
   "_project_spend_before_this_package_usd": 267.8998,
-  "authorized_cap_usd": 1465.0,
+  "authorized_cap_usd": 1510.0,
   "engineering_remaining_usd": 3.1804,
   "formal_remaining_usd": 98.8304,
   "full_ceiling_sessions_fundable": 3,
@@ -43,12 +43,12 @@
   "remaining_is_not_permission": true,
   "terms": "configs/experiments/phase_c1/authorization.json:execution_package",
   "records_cumulative_spend_usd": 1370.2436,
-  "records_remaining_under_cap_usd": 94.7564,
+  "records_remaining_under_cap_usd": 139.7564,
   "provider_snapshot": {
    "file": "logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json",
    "fetched_utc": "2026-12-03T08:01:37+00:00",
    "committed_usd": 1422.122,
-   "remaining_under_cap_usd": 42.878
+   "remaining_under_cap_usd": 87.878
   },
   "latest_live_read": {
    "utc": "2026-12-18T11:46:43+00:00",

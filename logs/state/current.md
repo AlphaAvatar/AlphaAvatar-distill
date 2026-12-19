@@ -5109,8 +5109,8 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap, records basis (run and campaign closeouts) | `$1370.2436` spent of `$1465.0000`, leaving `$94.7564`: misses provider charges no run record owns, so it is NOT the headroom |
-| project cap, newest committed provider snapshot (fetched 2026-12-03T08:01:37+00:00, `logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json`) | committed `$1422.1220`, leaving `$42.8780` |
+| project cap, records basis (run and campaign closeouts) | `$1370.2436` spent of `$1510.0000`, leaving `$139.7564`: misses provider charges no run record owns, so it is NOT the headroom |
+| project cap, newest committed provider snapshot (fetched 2026-12-03T08:01:37+00:00, `logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json`) | committed `$1422.1220`, leaving `$87.8780` |
 | project cap, newest recorded live provider read (2026-12-18T11:46:43+00:00, `logs/stages/stage-1/depth_recurrence/runs/ufl_merge_train_20261218_114503/runtime/session.json :: live_position`) | committed `$1394.8585`, leaving `$70.1415`, balance `$70.1489` |
 
 **A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.**
