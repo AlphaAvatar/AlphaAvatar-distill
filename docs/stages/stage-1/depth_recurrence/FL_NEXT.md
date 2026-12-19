@@ -1,6 +1,6 @@
 # FL-Next（后一保留层补位）：V3-MSE-R-FL-Next 与 V3-MSE-U-FL-Next 的训练前准备
 
-**状态（2026-12-19 UTC）：PREPARED（第二次修订：发行前检查改用待发行 attempt 的真实上下文），$0，可审核。没有签发、发行或运行任何付费会话。**
+**状态（2026-12-19 UTC）：AUTHORIZED（维护者 2026-12-19 给出完整执行授权）。发行前最后的 $0 修复已完成（第三次修订：relay 比归档证据更新时的恢复依据），等待 U-FL-Merge 完整收尾后按第 10 节执行。**
 
 - **依据**：
   - 维护者 2026-12-18 简报；
@@ -328,7 +328,7 @@ span j 以 K[j] 结尾，块 j 在其 span 的每个位置连续执行一次。
 | `merge_complete` | U-FL-Merge 收尾 COMPLETE，且收尾记录显示**这个** final 在其训练计划下完成两种模式评测（`ufl_merge.retire_problems`） |
 | `no_pod` | 账户上没有任何 pod。读快照中未过滤的 pod 列表：持仓读数会过滤掉"预期中"的 pod，不能用它判断"没有 pod"。"没有 pod"也不代替 Merge 完整收尾 |
 | `arms_bound` | 本次 attempt 训练的每一臂：计划由它自己的 init 记录推导（路径与 sha256），计划绑定该记录的执行身份，权重是原臂的，计划要求在会话中运行自己的引擎检查、不复用任何既有 PASS；整套准备检查（`fl_next.py check`）成立 |
-| `resume_basis` | 首次双路 attempt：不需要恢复。单臂接续：(1) 恢复记录属于本臂，且显示双路曾释放本臂（`session.single_arm_problems`）；(2) 记录绑定到所给的 archive（`resume_state_for`）；(3) relay 上有该 archive 证据所指的那个保存点（或 final），已校验，文件与证据记下的一致，包括恢复身份。没有合法恢复依据、身份不一致，都拒绝 |
+| `resume_basis` | 首次双路 attempt：不需要恢复。单臂接续需满足：(1) 恢复记录属于本臂，且显示双路曾释放本臂（`session.single_arm_problems`）；(2) 记录绑定到所给的 archive（`resume_state_for`）；(3) relay 上 pod 恢复时实际会取的那个保存点必须在证据所记步数或其后。pod 的规则见 `train_driver.restore_savepoint`：取 relay 列出的、文件完整的最新保存点，不完整的较新保存点会被跳过。这个保存点要通过既有合法性检查 `_listed_problem`：本臂本单元的计划步、已校验、LFS 对象一致，小文件内容由 `published_check` 探测一致。步数相同时，文件须与证据一致；步数更新时（丢失的 pod 来不及交回开发机的轮转），`resume_identity.json` 须与证据在该步的相同，即同一数据与初始化。证据记有 final 时，relay 上须有已校验的 final。身份不符、内容不完整、无法读取、非计划步、没有合法依据，都拒绝；检查不写证据、不删除对象 |
 | `relay_room` | relay **当前**余量覆盖本次 attempt 还要写入的部分（`relay_basis`）。先读出 relay 上每臂已有的合法保存点和 final（`relay_state`，与启动门槛读法相同），再按剩余轮转算需要（`training_relay_need`；双路用 `pair_relay_need`）。已有对象已在实时用量里，不重复要求；尚未发生的释放不算；检查只读，不删除任何对象，尤其不删最后一个合法保存点 |
 | `dev_box` | 开发机扣除所有尚未发生的必要写入后，每一档都保留至少 2 GiB（第 8.2 节）。任一臂未完成时，为下一次会话预留其证据上限（`arms_done` 按臂判断）。启动器的证据空间检查不代替这一项 |
 | `funding` | 用发行方自己的检查判断本次 attempt：(1) 请求的上限不超过本臂（或双路）的单次上限（`session_terms`）；(2) 上限加预留落在累计额度剩余、项目上限剩余和余额之内（`reserve_problems`、`funding_problems`）；(3) attempt 本身可行（`session.attempt`：单臂只能接续、不超过此刻可用额度、剩余工作在可买的分钟内）。不再要求整轮最初的 $72.8696 + $1，也不绕过累计上限 |
@@ -723,6 +723,23 @@ $PY $L issue --kind $K --arm $ARM --resume-from "$ARCHIVE" --run-id $RUN --expec
 | 开发机（A 已完成、B 待接续） | `pair_closed_out` 命中 A 的 COMPLETE，下一次会话证据预留为 0 | `arms_done` 只记 A，为 B 预留 1,610,612,736 B（1.5 GiB） |
 
 - **受影响的既有测试**：结果见第 13.2 节。
+
+**第三次修订（2026-12-19，发行前最后的 $0 修复）**：
+
+- **`test_fl_next.py` 共 51 个，全部通过**。新增 7 个：
+  - **relay 比归档证据更新**：证据到第 4,416 步，relay 上只有完整、合法、恢复身份相同的第 5,520 步保存点。检查通过；relay 需要按第 5,520 步之后的轮转计算；证据不被改写。用 pod 的真实恢复入口 `train_driver.restore_savepoint` 在同一状态下恢复，取到的也是第 5,520 步。另一种情况：较新的保存点不完整、证据自己的保存点完整时，检查与真实恢复都取证据那一步。
+  - **5 种拒绝**：较新保存点的恢复身份不同、内容不完整、无法读取、不是计划步、LFS 对象不一致。
+  - **真实 `issue --arm … --resume-from … --dry-run`**：较新的合法保存点返回 0，`readiness.json` 记下 relay 持有第 5,520 步；恢复身份不同时返回 11，理由是 `resume_basis`。
+- **原有测试保持通过**：同一步恢复、资金、增量空间、证据预留。所有检查都只允许 relay 的内容探测，删除、上传、下载一调用就让测试失败。
+- **变异检查**：四处逐一改坏，都被测试抓住，改动后都已还原：较新保存点不核对恢复身份；不做内容探测；改回要求同一步；只看步数大小。
+- **修复前后**：
+
+| 情形 | 修复前（`adce2008`） | 修复后 |
+| --- | --- | --- |
+| 证据到 4,416，relay 有合法 5,520，4,416 已正常轮转删除 | 拒绝："no verified save point at step 4416 on the relay (held: [5520])" | 通过；relay 需要 20.50 GiB；pod 恢复取第 5,520 步 |
+| 同上，但 5,520 的恢复身份不同 | 拒绝 | 拒绝："carries another resume identity than the evidence's at step 4416" |
+
+- **受影响的测试**：depth_recurrence 全部 297 个通过。
 
 ## 13. 修订记录（2026-12-19，维护者修订要求）
 

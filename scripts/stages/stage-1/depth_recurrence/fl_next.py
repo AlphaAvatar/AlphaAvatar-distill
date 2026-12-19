@@ -1484,8 +1484,9 @@ def readiness(q: dict, arm: str | None = None, root: Path = REPO, request: dict 
     - **arms_bound**: each arm the attempt trains: its plan, init and engine check (`arm_binding`), and the whole
       preparation's check.
     - **resume_basis**: a first pair attempt resumes nothing. A later attempt resumes an arm the pair released, from
-      its own record. The relay must hold, verified, the very save point or final its evidence says it resumes from,
-      with the same files (`relay_basis`).
+      its own record. The relay must hold the save point the pod's restore would take, at the evidence's step or a
+      later one: complete and legal, with the evidence's files at the same step or its resume identity at a later
+      one. A final in the evidence needs a verified final on the relay (`relay_basis`, `_resume_basis_problems`).
     - **relay_room**: the live headroom NOW covers what THIS attempt still adds (`relay_basis`: the remaining
       rotation from what the relay holds of each arm). An object already there is in the live use; nothing is removed
       to pass.
@@ -1596,8 +1597,8 @@ def relay_basis(arm: str | None, resume: str | None, *, logs: Path | None = None
     - **What it still adds.** The remaining rotation from that state (`session.training_relay_need`; a pair is
       `pair_relay_need` over its arms). Bytes already held are in the live use and are not asked again.
     - **The resume basis.** The archive's record (`session.single_arm_problems`, `resume_state_for`) names the step
-      (or the final) its evidence resumes from. The relay must hold that very object, verified, with the files the
-      evidence recorded for it (``savepoints.json`` / ``final.json``)."""
+      (or the final) its evidence resumes from. The relay must hold what the pod's restore would take for it, at that
+      step or a LATER one of the same resume identity (`_resume_basis_problems`)."""
     from shared import study_engineering as SE
     from stages.depth_merge import common as DC
     from stages.depth_merge import session as S
@@ -1640,7 +1641,7 @@ def relay_basis(arm: str | None, resume: str | None, *, logs: Path | None = None
                 problems.append(f"{x}: {exc}")
                 continue
             root_ev = Path(read_json(REPO / rec["path"]).get("evidence_root") or "")  #: an absolute path stays itself
-            problems += _resume_basis_problems(x, plan, rstate, state, seen, root_ev)
+            problems += _resume_basis_problems(x, plan, rstate, state, seen, root_ev, lfs_sha=lfs_sha)
         elif arm is None and specs:
             problems.append(f"{x}: no archive named for this arm")
     if arm:
@@ -1654,14 +1655,31 @@ def relay_basis(arm: str | None, resume: str | None, *, logs: Path | None = None
             "basis": basis}
 
 
-def _resume_basis_problems(arm: str, plan: dict, rstate: dict, state: dict, seen: dict, evidence_root: Path
-                           ) -> list[str]:
-    """Each unit the archive's evidence resumes, against what the relay holds of it.
+def _resume_basis_problems(arm: str, plan: dict, rstate: dict, state: dict, seen: dict, evidence_root: Path, *,
+                           lfs_sha=None) -> list[str]:
+    """Each unit the archive's evidence resumes, against what the pod's restore would find on the relay.
 
-    - A durable final in the evidence needs a verified final on the relay.
-    - A save point at step N needs a verified save point at step N whose files are the ones the evidence recorded for
-      it. Its resume identity (the same data and initialization) is among those files.
-    - Step 0, with no final, needs nothing on the relay."""
+    - **A durable final in the evidence.** The relay must hold a verified final.
+    - **A save point at step N in the evidence.** The pod restores the latest save point the relay lists whose files
+      it holds whole, passing over an incomplete later one (`train_driver.restore_savepoint`). That save point must
+      be at step N or LATER. It must also pass the existing validity check (`single_operator_budget.launch.
+      _listed_problem`): this arm's and unit's planned save point, verified, every LFS object the record's, and
+      every small file's content the record's (`train_driver.published_check`, a probe of what the relay holds).
+      Further:
+      - at step N, it holds exactly the files the evidence recorded;
+      - at a later step, it carries the evidence's resume identity at N (``resume_identity.json``: the same data and
+        initialization, the identity rule `reclaim_superseded` applies before it keeps one save point over
+        another). This is a rotation the lost pod never handed to the dev box, which `attempt_budget.resume_state`
+        allows for.
+
+      An incomplete, unreadable, unplanned or other-identity save point never passes. Nothing is written to the
+      evidence: the pod restores and re-hashes the save point before the evidence adopts it. Nothing is removed.
+    - **Step 0 with no final.** Nothing is needed on the relay."""
+    from stages.single_operator_budget import launch as SL
+    from stages.teacher_parent_initialization import train_driver as TD
+    lfs = lfs_sha or SL._lfs_sha
+    dur = TD.durability(plan)
+    units = {u["unit"]: u for u in plan["units"]}
     bad = []
     for name, u in (rstate.get("units") or {}).items():
         rel_state = state.get(name) or {}
@@ -1673,20 +1691,39 @@ def _resume_basis_problems(arm: str, plan: dict, rstate: dict, state: dict, seen
         n = int(u.get("from_step") or 0)
         if n <= 0:
             continue
-        if n not in (rel_state.get("save_points") or []):
-            bad.append(f"{arm}/{name}: no verified save point at step {n} on the relay (held: "
-                       f"{rel_state.get('save_points') or 'none'}): no legal resume basis")
-            continue
         ev = evidence_root / name / "savepoints.json"
         want = next((r.get("files_sha256") for r in (read_json(ev) if ev.is_file() else [])
                      if int(r.get("step", -1)) == n), None)
-        got = next((x["record"].get("files_sha256") for x in (seen.get(f"{up}/savepoints") or {}).get("records", [])
-                    if int(x["record"].get("step", -1)) == n), None)
         if not want:
             bad.append(f"{arm}/{name}: the evidence ({ev}) records no files for step {n}")
-        elif want != got:
+            continue
+        cfg = units[name]["config"]
+        every, total = int(cfg["checkpoint"]["save_every"]), int(cfg["schedule"]["total_steps"])
+        listed = (seen.get(f"{up}/savepoints") or {}).get("records", [])
+        chosen, passed_over = None, []
+        for x in sorted(listed, key=lambda x: -int(x["record"].get("step", -1))):
+            step = int(x["record"].get("step", -1))
+            if step < n:
+                break
+            why = SL._listed_problem(x, up=up, kind="savepoints", every=every, total=total, lfs_sha=lfs,
+                                     content=lambda rec: TD.published_check(rec, dur))
+            if why is None:
+                chosen = x["record"]
+                break
+            passed_over.append(f"step {step}: {why}")
+        if chosen is None:
+            steps = sorted(int(x["record"].get("step", -1)) for x in listed)
+            bad.append(f"{arm}/{name}: no complete, legal save point at step {n} or later on the relay (listed steps "
+                       f"{steps or 'none'}{'; ' if passed_over else ''}{'; '.join(passed_over)}): no legal resume basis")
+            continue
+        got, m = chosen.get("files_sha256") or {}, int(chosen["step"])
+        if m == n and got != want:
             bad.append(f"{arm}/{name}: the relay's save point at step {n} holds other files than the evidence recorded "
                        f"(resume identity not the same)")
+        elif m > n and (got.get("resume_identity.json") is None
+                        or got.get("resume_identity.json") != want.get("resume_identity.json")):
+            bad.append(f"{arm}/{name}: the relay's later save point at step {m} carries another resume identity than "
+                       f"the evidence's at step {n} (not the same data and initialization)")
     return bad
 
 

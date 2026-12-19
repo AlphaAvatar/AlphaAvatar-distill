@@ -142,7 +142,7 @@
  "next": "Stage 1 depth OPEN, R the baseline. U-FL-Merge training running; then closeout, result vs U-FL, final archive. FL-Next revision PREPARED at $0, not granted: its pair waits for that closeout, review, top-up and grant.",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
-  "next_work": "U-FL-Merge: watch ufl_merge_train_20261218_114503 to its closeout; then ufl_merge_result.py, the final's archive and retire gates. FL-Next: FL_NEXT.md s10",
+  "next_work": "U-FL-Merge: watch ufl_merge_train_20261218_114503 to its closeout and archive; then FL-Next as authorized 2026-12-19 (FL_NEXT.md s10)",
   "not_next": "no grant, paid resource, training, seed 2, storage purchase, cap raise or top-up without a maintainer decision. Owner: depth_recurrence/budget/decisions.md 2026-12-18.",
   "status": "Stage 1 depth OPEN, R the baseline; FL Phase B reviewed; U-FL-Merge init built 2026-12-18, training running.",
   "then": "nothing follows automatically: every grant is the maintainer's"

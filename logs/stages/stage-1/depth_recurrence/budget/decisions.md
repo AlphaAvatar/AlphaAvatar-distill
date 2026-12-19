@@ -1162,3 +1162,55 @@ New decision records of this owner are appended below.
   - A done, B still to come: B's 1.5 GiB evidence is reserved (it was 0).
   - The report's shell commands now export PYTHONPATH and use shell variables. They were checked by `bash -n` and by
     running the $0 entries.
+
+## 2026-12-19 (UTC) — FL-Next: the maintainer's full execution authorization; the last $0 fix (a relay newer than the archived evidence)
+
+- Maintainer (2026-12-19, review of adce2008), accepted: the per-attempt funding check, the remaining rotation from
+  what the relay holds, the evidence room per arm and the command fixes. The scientific configuration, both real
+  plans, the relocation plan and the budget scope are unchanged.
+- Authorized, in this order, once the $0 fix below has passed every existing check:
+  1. U-FL-Merge closes out completely (training, both-mode evaluation, closeout, archive) and the account holds no
+     pod.
+  2. The main tree is fast-forwarded once Merge's launcher has exited. A read-only check confirms the $45 top-up has
+     arrived. The project cap $1,465 -> $1,510 and the kind's grant are recorded.
+  3. A re-quote from Merge's actual cost and the storage now.
+  4. The two FL finals are downloaded, verified and registered: R-FL 30cf7115..., U-FL ae09d277.... Each needs the
+     full manifest, a per-file re-hash, the structure check and the retention record. Their relay copies are then
+     removed under the existing gates; the models, identities and evidence stay.
+  5. The seven pre-issue checks, the real dry runs, and the session's bindings frozen.
+  6. The pair session is issued and launched; both arms' evaluations, the evidence and the resource closeout follow.
+
+  The kind `v3_mse_fl_next_train`:
+  - expected $55.43;
+  - cap $72.8696 per session and across every attempt;
+  - reserve $1.00;
+  - caps rounded down to the cent;
+  - a one-arm resume at most $36.0138 and within what the cumulative ceiling and the funds leave;
+  - retries, repairs and resumes never reset the ceiling or raise the project cap.
+
+  Scope: the two arms only, seed 20260726, 9,701 steps each, both modes. Hardware and storage:
+  - first session: one secure pod with two L40S, each at most $1.11/h (the pod at most $2.22/h), any datacenter
+    with stock, at most 200 GB of Container Disk;
+  - a one-arm resume: one L40S and at most 150 GB;
+  - no network volume, no HF storage purchase, no second seed, no retraining or re-evaluation of sealed comparators;
+  - the new finals stay on the relay; the dev box keeps 2 GiB at every write; the tool_pool duplicate is unchanged.
+
+  Engineering failures inside this scope and budget are repaired and resumed from a legal checkpoint or final. Any
+  change of science, cap, storage or hardware stops the new action and is reported.
+- The last $0 fix, done:
+  - The issue: `_resume_basis_problems` demanded the archived evidence's step on the relay. It refused a resume the
+    protocol supports: evidence through 4,416, and the relay holding a complete, legal 5,520 of the same resume
+    identity, with 4,416 rotated away.
+  - The fix: the check now takes the save point the pod's restore would take (`train_driver.restore_savepoint`:
+    the latest listed save point whose files the relay holds whole). It must be at the evidence's step or later,
+    and pass `_listed_problem`:
+    - this arm's and unit's planned step;
+    - verified;
+    - LFS sha256 equal to the record's;
+    - every small file's content probed (`published_check`).
+  - Identity: at the same step it must hold the evidence's files; at a later step, the evidence's
+    `resume_identity.json` (`reclaim_superseded`'s rule). It writes no evidence and removes nothing.
+  - Result: before (adce2008) refused; after, it passes, the relay need is 20.50 GiB, and the pod's restore takes
+    5,520. A newer save point of another resume identity, incomplete, unreadable, unplanned or with other LFS bytes
+    is refused, including through the real `issue --arm --resume-from --dry-run`.
+  - Tests: test_fl_next.py 51 passed (7 new); 4 mutations caught; depth_recurrence 297 passed.
