@@ -562,7 +562,7 @@ def test_the_dev_box_plan_reads_the_same_whatever_has_already_happened(monkeypat
     st = {"ms": _ms("running"), "fs": _fs(), "pair": None}
     monkeypatch.setattr(FN, "merge_state", lambda root=FN.REPO: st["ms"])
     monkeypatch.setattr(FN, "fl_finals_state", lambda root=FN.REPO: st["fs"])
-    monkeypatch.setattr(FN, "pair_closed_out", lambda root=FN.REPO: st["pair"])
+    monkeypatch.setattr(FN, "arms_done", lambda root=FN.REPO: {a: st["pair"] for a in FN.ORDER})
     bound = int(S.evidence_bound_gib("ufl_merge_train", L.VARIANT) * GI)
     free, scr = 30 * GI, int(0.1 * GI)
     lows = [FN.dev_box_terms({"free_bytes": free, "merge_scr_bytes": scr})["lowest_free_bytes"]]
@@ -685,17 +685,24 @@ def test_the_merge_state_follows_its_closeout_and_archive_records(tree):
 
 # ---- before an issue: each check stands alone ---------------------------------------------------------------------
 
-def _q(ms: dict, *, pods=(), head=60 * GI, need=59 * GI, dev_fits=True, short=(0, 0)) -> dict:
+def _q(ms: dict, *, pods=(), head=60 * GI, dev_fits=True) -> dict:
+    """A quote as readiness reads it (the readings stand-ins): U-FL-Merge's state, the provider position with its
+    unfiltered pod list, the relay's live headroom and the dev-box plan."""
     return {"computed_utc": "t", "readings": "read now", "state": {"merge": ms},
             "funding": {"live_provider": {"account_pods": [], "every_pod_on_the_account": list(pods),
-                                         "expected_pods": list(pods), "fetched_utc": "t"},
-                        "shortfall_usd": {"project_cap": short[0], "balance": short[1]},
-                        "this_round_need_usd": 73.87, "basis": "ACTUAL: x"},
-            "storage": {"relay": {"now": {"headroom_bytes": head}, "pair_need": {"need_bytes": need}},
+                                         "expected_pods": list(pods), "fetched_utc": "t", "project_cap_usd": 1510.0,
+                                         "project_remaining_usd": 120.0, "balance_usd": 120.0,
+                                         "committed_usd": 1390.0}},
+            "storage": {"relay": {"now": {"headroom_bytes": head}},
                         "dev_box": {"fits_with_reserve": dev_fits, "lowest_free_gib": 2.5 if dev_fits else 1.6}}}
 
 
-def test_no_pod_does_not_stand_in_for_a_complete_merge_nor_a_launcher_gate_for_the_dev_box_plan():
+def test_no_pod_does_not_stand_in_for_a_complete_merge_nor_a_launcher_gate_for_the_dev_box_plan(monkeypatch):
+    """Each check alone (the relay basis and the attempt's money stand in here; their own tests follow)."""
+    st = {"need": 59 * GI, "money": []}
+    monkeypatch.setattr(FN, "relay_basis", lambda arm, resume, logs=None: {
+        "need_bytes": st["need"], "need_rule": "stand-in", "held": {}, "problems": [], "basis": "stand-in"})
+    monkeypatch.setattr(FN, "attempt_funding", lambda arm, req, prov: (list(st["money"]), {"hard_cap_usd": 1.0}))
     r = FN.readiness(_q(_ms("running")))
     assert not r["ok"] and r["checks"]["no_pod"]["ok"] and not r["checks"]["merge_complete"]["ok"]
     assert r["checks"]["arms_bound"]["ok"], r["checks"]["arms_bound"]
@@ -710,7 +717,8 @@ def test_no_pod_does_not_stand_in_for_a_complete_merge_nor_a_launcher_gate_for_t
     assert not r["ok"] and [p.split(":")[0] for p in r["problems"]] == ["relay_room"]
     r = FN.readiness(_q(done, dev_fits=False))                     #: free now covers an evidence bound; the plan not
     assert not r["ok"] and [p.split(":")[0] for p in r["problems"]] == ["dev_box"]
-    assert not FN.readiness(_q(done, short=(0, 1.0)))["checks"]["funding"]["ok"]
+    st["money"] = ["short"]
+    assert [p.split(":")[0] for p in FN.readiness(_q(done))["problems"]] == ["funding"]
 
 
 def test_an_arm_that_would_reuse_an_engine_pass_or_another_init_is_not_bound(monkeypatch, tmp_path):
@@ -733,17 +741,18 @@ def test_the_issuer_refuses_before_any_artifact_unless_ready_and_records_what_it
     argv = FN.commands(f"{FN.KIND}_20270101_000000", expected_usd=55.43, hard_cap_usd=72.86)["7_issue"]["argv"]
     argv = argv + ["--dry-run", "--out", str(tmp_path / "auth.json")]
     monkeypatch.setattr(SE, "issue", lambda *a, **k: (_ for _ in ()).throw(AssertionError("issued")))
+    prop = json.loads((REPO / L.VARIANT.proposal_path(FN.KIND)).read_text())
+    monkeypatch.setattr(SE, "live_position", lambda *a, **k: {
+        "project_cap_usd": prop["project_cumulative_cap_usd"], "project_remaining_usd": 500.0, "balance_usd": 500.0,
+        "committed_usd": 0.0, "account_pods": []})
     monkeypatch.setitem(L.VARIANT.issue_checks, FN.KIND,
-                        lambda arm: {"ok": False, "problems": ["merge_complete: running"]})
+                        lambda arm, request=None: {"ok": False, "problems": ["merge_complete: running"]})
     assert L.main(argv) == 11
     assert "pre-issue checks refuse" in capsys.readouterr().out
 
     seen = {}
-    prop = json.loads((REPO / L.VARIANT.proposal_path(FN.KIND)).read_text())
-    monkeypatch.setitem(L.VARIANT.issue_checks, FN.KIND, lambda arm: {"ok": True, "problems": [], "arm": arm})
-    monkeypatch.setattr(SE, "live_position", lambda *a, **k: {
-        "project_cap_usd": prop["project_cumulative_cap_usd"], "project_remaining_usd": 500.0, "balance_usd": 500.0,
-        "committed_usd": 0.0, "account_pods": []})
+    monkeypatch.setitem(L.VARIANT.issue_checks, FN.KIND,
+                        lambda arm, request=None: {"ok": True, "problems": [], "arm": arm})
 
     def issue(st, run_id, **k):
         seen.update(k, run_id=run_id)
@@ -797,3 +806,255 @@ def test_the_launch_and_grant_templates_parse_through_the_real_entry_points(monk
     for argv in c["2_fl_finals_dry_run"]["argv"]:
         assert RL.main(argv) == 0
     assert sorted(took) == [f"fl_next_{a}_final" for a in FN.FL_FINAL_ARMS]
+
+
+# =================================================================================================================
+# The resumed attempt (maintainer review 2026-12-19, second): readiness checks the attempt the issue would fund --
+# its arm, cap, resume, what the kind has left and what the relay already holds -- never the first attempt again.
+# =================================================================================================================
+
+ARM_A, ARM_B = FN.ORDER
+#: the review's counterexample: cap $1,510, U-FL-Merge at its expected $27.34, FL-Next's first attempt $30
+CEILING = 72.8696
+SPENT = 30.0
+REMAINING_PROJECT = round(1510.0 - 1394.8584 - 27.34 - SPENT, 4)            #: 57.8016
+POS = {"project_cap_usd": 1510.0, "project_remaining_usd": REMAINING_PROJECT, "balance_usd": REMAINING_PROJECT,
+       "committed_usd": round(1510.0 - REMAINING_PROJECT, 4), "account_pods": [], "fetched_utc": "t"}
+ENV = {"ceiling_usd": CEILING, "spent_usd": SPENT, "remaining_usd": round(CEILING - SPENT, 4)}
+SP_FILES = {"model/model.safetensors": "1" * 64, "trainer_state.pt": "2" * 64, "resume_identity.json": "3" * 64,
+            "model/config.json": "4" * 64}
+
+
+def _grant() -> dict:
+    """The kind's grant as the maintainer's decision would write it from the proposal (a pair kind: no --arms), the
+    project cap the decision sets $1,510."""
+    g = json.loads((REPO / L.VARIANT.proposal_path(FN.KIND)).read_text())
+    return {**g, "status": "granted", "granted_by": "maintainer", "project_cumulative_cap_usd": 1510.0,
+            "_source": "logs/stages/stage-1/depth_recurrence/budget/approvals/dmr1_v3_mse_fl_next_train_grant.json"}
+
+
+def _plan(arm: str) -> dict:
+    return json.loads((REPO / S.kind_plan(L.VARIANT, FN.KIND, arm)).read_text())
+
+
+def _resume(tmp: Path, monkeypatch, *, arm: str = ARM_A, step: int = 4416, released: bool = True,
+            record_arm: str | None = None, relay_files: dict | None = SP_FILES, relay_step: int | None = None) -> str:
+    """One arm's resume as `stage-resume` leaves it, and the relay as it holds that arm. The archive's record goes
+    under ``tmp`` (`attempt_budget.resume_record_path` redirected), the arm's evidence has save points through
+    ``step``, and the relay holds the save point ``relay_step`` (default ``step``) with ``relay_files`` (None: the relay
+    holds nothing of the arm). Only the relay listing and its LFS hashes are stand-ins."""
+    from stages.depth_merge import attempt_budget as AB
+    from stages.single_operator_budget import launch as SL
+    from stages.teacher_parent_initialization import train_driver as TD
+    archive = f"transfer/stage1_depth_recurrence/{FN.KIND}_20270101_000000/resume_{arm}.tgz@{'ab' * 32}"
+    monkeypatch.setattr(AB, "resume_record_path", lambda logs, a: tmp / "resume" / f"resume_{a.partition('@')[2][:16]}.json")
+    plan = _plan(arm)
+    unit = plan["unit_order"][0]
+    state = AB.resume_state(None, plan)
+    state["units"][unit].update(from_step=step, evidence=True, save_points_held=[step - 1104, step])
+    state.update(fresh=False, pair_release={"released": True, "unit": unit} if released else None)
+    ev = tmp / "evidence" / arm
+    (ev / unit).mkdir(parents=True, exist_ok=True)
+    (ev / unit / "savepoints.json").write_text(json.dumps([{"step": step, "verified": True, "files_sha256": SP_FILES}]))
+    rec = AB.resume_record(state, archive=archive, run_id="r", source=str(tmp / "scr"))
+    p = AB.resume_record_path(None, archive)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps({**rec, "arm": record_arm or arm, "evidence_root": str(ev)}))
+    up = f"{plan['relay_prefix_root']}/{arm}/{unit}"
+    rs = relay_step if relay_step is not None else step
+    held = {f"{up}/savepoints": {"records": [] if relay_files is None else [
+        {"present": True, "record": {"prefix": f"{up}/savepoints/step_{rs:06d}", "files_sha256": relay_files,
+                                     "verified": True, "step": rs, "tag": f"step_{rs:06d}"}}]}}
+    monkeypatch.setattr(TD, "list_records", lambda prefix, durability=None: held.get(prefix, {"records": []}))
+    lfs = {f"{up}/savepoints/step_{rs:06d}/{k}": v for k, v in (relay_files or {}).items()}
+    monkeypatch.setattr(SL, "_lfs_sha", lambda paths: {q: lfs.get(q) for q in paths})
+    return archive
+
+
+def _never_remove(monkeypatch):
+    """Readiness reads; it never removes a relay object (the last valid save point least of all)."""
+    from stages.single_operator_budget import launch as SL
+    from stages.teacher_parent_initialization import relay as R
+
+    def boom(*a, **k):
+        raise AssertionError("a readiness check removed a relay object")
+    monkeypatch.setattr(SL, "reclaim_superseded", boom)
+    monkeypatch.setattr(R, "run_online", boom)
+
+
+def test_the_review_s_counterexample_a_resumed_arm_is_funded_by_what_the_kind_has_left(tmp_path, monkeypatch):
+    """$1,510 cap, U-FL-Merge at its expected cost, a first attempt that spent $30: the kind has $42.8696 left and the
+    project $57.8016. One arm's resume at its own cap ($36.01) plus the $1 reserve fits. The old rule asked
+    $73.8696 and refused; the pair at its full cap is still refused."""
+    archive = _resume(tmp_path, monkeypatch)
+    req = {"hard_cap_usd": 36.01, "resume": archive, "grant": _grant(), "envelope": ENV, "position": POS}
+    bad, f = FN.attempt_funding(ARM_A, req, POS)
+    assert bad == [], bad
+    assert (f["per_session_cap_usd"], f["need_usd"], f["envelope_remaining_usd"]) == (36.0138, 37.01, 42.8696)
+    assert f["driver_minutes"] > 0
+    old_need = 72.8696 + 1.0                                         #: the first quote's need, as the old rule read it
+    assert old_need > REMAINING_PROJECT and f["need_usd"] <= REMAINING_PROJECT
+    # the pair at its full cap is not what is left
+    bad, _ = FN.attempt_funding(None, {**req, "hard_cap_usd": 72.86, "resume": None}, POS)
+    assert any("exceeds" in b for b in bad)
+    # the ceiling is never bypassed: a cap above what the kind has left, or above the arm's own cap, refuses
+    bad, _ = FN.attempt_funding(ARM_A, {**req, "envelope": {**ENV, "spent_usd": 40.0, "remaining_usd": 32.8696}}, POS)
+    assert any("ceiling leaves" in b for b in bad)
+    bad, _ = FN.attempt_funding(ARM_A, {**req, "hard_cap_usd": 40.0}, POS)
+    assert any("per-session cap" in b for b in bad)
+    # too little money: the project's remainder or the balance below cap + reserve
+    poor = {**POS, "project_remaining_usd": 30.0, "balance_usd": 30.0}
+    bad, _ = FN.attempt_funding(ARM_A, {**req, "position": poor}, poor)
+    assert any("project cap leaves" in b for b in bad) and any("balance" in b for b in bad)
+
+
+def test_a_resumed_arm_asks_the_relay_only_for_its_remaining_rotation(tmp_path, monkeypatch):
+    _never_remove(monkeypatch)
+    archive = _resume(tmp_path, monkeypatch, step=4416)
+    rb = FN.relay_basis(ARM_A, archive)
+    assert rb["problems"] == [] and rb["held"][ARM_A][_plan(ARM_A)["unit_order"][0]]["save_points"] == [4416]
+    fresh = S.training_relay_need(ARM_A, _plan(ARM_A), {}, S.checkpoint_bytes(arm=ARM_A))
+    assert rb["need_bytes"] < int(fresh["need_bytes"])                 #: the held save point is not asked again
+    want = S.training_relay_need(ARM_A, _plan(ARM_A), {_plan(ARM_A)["unit_order"][0]: {
+        "save_points": [4416], "final": False, "not_reusable": []}}, S.checkpoint_bytes(arm=ARM_A))
+    assert rb["need_bytes"] == int(want["need_bytes"])                   #: the launch gate's own computation
+
+
+def test_a_resume_without_a_legal_basis_or_with_another_identity_is_refused(tmp_path, monkeypatch):
+    _never_remove(monkeypatch)
+    a = _resume(tmp_path / "none", monkeypatch, relay_files=None)       #: the relay holds nothing of the arm
+    assert any("no legal resume basis" in b for b in FN.relay_basis(ARM_A, a)["problems"])
+    a = _resume(tmp_path / "other", monkeypatch, relay_files={**SP_FILES, "resume_identity.json": "9" * 64})
+    assert any("resume identity not the same" in b for b in FN.relay_basis(ARM_A, a)["problems"])
+    a = _resume(tmp_path / "older", monkeypatch, relay_step=3312)       #: only an older save point is held
+    assert any("no verified save point at step 4416" in b for b in FN.relay_basis(ARM_A, a)["problems"])
+    a = _resume(tmp_path / "unreleased", monkeypatch, released=False)   #: the pair never released the arm
+    assert any("no release" in b for b in FN.relay_basis(ARM_A, a)["problems"])
+    a = _resume(tmp_path / "theirs", monkeypatch, record_arm=ARM_B)     #: the other arm's evidence
+    assert any(f"{ARM_B}'s evidence" in b for b in FN.relay_basis(ARM_A, a)["problems"])
+    missing = a.rsplit("@", 1)[0] + "@" + "cd" * 32                        #: an archive no stage-resume recorded
+    assert any("no resume record" in b for b in FN.relay_basis(ARM_A, missing)["problems"])
+    assert FN.relay_basis(ARM_A, None)["problems"]                       #: an arm alone never starts fresh
+
+
+def test_one_arm_done_does_not_close_the_pair_and_the_next_session_keeps_its_evidence_room(tree, monkeypatch):
+    """First attempt: both arms unfinished. A resume finishes arm A. Arm B's resume is still to come: its evidence
+    is reserved, and the dev box keeps 2 GiB after it."""
+    def closeout(run, doc):
+        d = tree / FN.rel(FN.LOGS) / "runs" / run / "closeout"
+        d.mkdir(parents=True)
+        (d / "session_completion.json").write_text(json.dumps({"kind": FN.KIND, **doc}))
+    closeout(f"{FN.KIND}_20270101_000000", {"arm": None, "status": "INCOMPLETE", "unfinished": {ARM_A: 1, ARM_B: 1},
+                                             "arms": {ARM_A: {"status": "INCOMPLETE"}, ARM_B: {"status": "INCOMPLETE"}}})
+    assert FN.arms_done(tree) == {ARM_A: None, ARM_B: None}
+    closeout(f"{FN.KIND}_20270102_000000", {"arm": ARM_A, "status": "COMPLETE", "unfinished": {}})
+    assert FN.arms_done(tree) == {ARM_A: f"{FN.KIND}_20270102_000000", ARM_B: None}
+    monkeypatch.setattr(FN, "merge_state", lambda root=FN.REPO: _ms("archived", final_on=True, actual=27.34))
+    monkeypatch.setattr(FN, "fl_finals_state", lambda root=FN.REPO: _fs(rfl=True, ufl=True))
+    bound = int(S.evidence_bound_gib(FN.KIND, L.VARIANT) * GI)
+    free = bound + 2 * GI + GI // 4
+    t = FN.dev_box_terms({"free_bytes": free}, tree)
+    row = t["stages"][-1]
+    assert row["writes_bytes"] == bound and ARM_B in row["what"]       #: B's session: its evidence still to come
+    assert t["lowest_free_bytes"] == free - bound >= 2 * GI and t["fits_with_reserve"]
+    assert not FN.dev_box_terms({"free_bytes": bound + 2 * GI - 1}, tree)["fits_with_reserve"]
+    closeout(f"{FN.KIND}_20270103_000000", {"arm": ARM_B, "status": "COMPLETE", "unfinished": {}})
+    assert FN.dev_box_terms({"free_bytes": free}, tree)["stages"][-1]["writes_bytes"] == 0
+
+
+def _issue_world(tmp: Path, monkeypatch, *, head: float = 45.0, pos: dict = POS, env: dict = ENV, **kw) -> str:
+    """The real `issue` entry with stand-ins only for what reads the network or the account: the grant (the
+    maintainer's, $1,510), the envelope, the position, the live quote's readings, the relay listing, the artifact's
+    write. Returns the resume archive (arm A)."""
+    from shared import study_engineering as SE
+    archive = _resume(tmp, monkeypatch, **kw)
+    g = _grant()
+    monkeypatch.setattr(S, "kind_grant", lambda v, kind, dry_run=False, arm=None: dict(g))
+    monkeypatch.setattr(SE, "envelope", lambda *a, **k: dict(env))
+    monkeypatch.setattr(SE, "live_position", lambda *a, **k: dict(pos))
+    q = _q(_ms("archived", final_on=True, actual=27.34), head=int(head * GI))
+    monkeypatch.setattr(FN, "quote", lambda live=False, root=FN.REPO: q)
+    _never_remove(monkeypatch)
+    return archive
+
+
+def _issue(argv: list[str], tmp: Path, monkeypatch) -> tuple[int, dict]:
+    from shared import study_engineering as SE
+    seen = {}
+
+    def issue(st, run_id, **k):
+        seen.update(k, run_id=run_id)
+        out = Path(k["out"])
+        out.write_text("{}")
+        return out
+    monkeypatch.setattr(SE, "issue", issue)
+    rc = L.main(argv + ["--dry-run", "--out", str(tmp / "auth.json")])
+    return rc, seen
+
+
+def test_the_real_issue_entry_funds_a_legal_resume_and_records_its_readiness(tmp_path, monkeypatch, capsys):
+    archive = _issue_world(tmp_path, monkeypatch)
+    c = FN.commands(f"{FN.KIND}_20270102_000000", expected_usd="20.00", hard_cap_usd="36.01", arm=ARM_A,
+                    archive=archive)["resume_one_arm"]
+    argv = c["argv"][1]                                               #: the template, through the real entry
+    rc, seen = _issue(argv, tmp_path, monkeypatch)
+    out = capsys.readouterr().out
+    assert rc == 0, out
+    ready = json.loads((tmp_path / "readiness.json").read_text())
+    assert ready["ok"] and ready["arm"] == ARM_A, ready["problems"]
+    assert ready["attempt"]["hard_cap_usd"] == 36.01 and ready["attempt"]["need_usd"] == 37.01
+    assert ready["attempt"]["resume"] == archive and ready["checks"]["resume_basis"]["ok"]
+    assert seen["hard_cap_usd"] == 36.01 and seen["conditions"]["resume_from"] == archive
+    assert seen["conditions"].get("arm") == ARM_A
+
+
+@pytest.mark.parametrize("case", ["budget", "resume", "relay"])
+def test_the_real_issue_entry_refuses_short_money_a_bad_resume_or_no_room(tmp_path, monkeypatch, capsys, case):
+    poor = {**POS, "project_remaining_usd": 30.0, "balance_usd": 30.0}
+    archive = _issue_world(tmp_path, monkeypatch, pos=poor if case == "budget" else POS,
+                           head=1.0 if case == "relay" else 45.0,
+                           relay_files={**SP_FILES, "resume_identity.json": "9" * 64} if case == "resume" else SP_FILES)
+    argv = ["issue", "--kind", FN.KIND, "--arm", ARM_A, "--resume-from", archive, "--run-id",
+            f"{FN.KIND}_20270102_000000", "--expected-usd", "20.00", "--hard-cap-usd", "36.01"]
+    rc, seen = _issue(argv, tmp_path, monkeypatch)
+    out = capsys.readouterr().out
+    assert rc == 11 and not seen and "pre-issue checks refuse" in out, out
+    assert {"budget": "funding:", "resume": "resume_basis:", "relay": "relay_room:"}[case] in out
+
+
+def test_the_real_issue_entry_keeps_every_check_of_the_first_pair_attempt(tmp_path, monkeypatch, capsys):
+    """The first attempt: both arms, nothing on the relay, nothing spent. It passes at the pair's cap with enough
+    room and money, and refuses with too little of either."""
+    fresh_env = {"ceiling_usd": CEILING, "spent_usd": 0.0, "remaining_usd": CEILING}
+    rich = {**POS, "project_remaining_usd": 90.0, "balance_usd": 90.0}
+    _issue_world(tmp_path, monkeypatch, pos=rich, env=fresh_env, head=62.0, relay_files=None)
+    argv = ["issue", "--kind", FN.KIND, "--run-id", f"{FN.KIND}_20270101_000000", "--expected-usd", "55.43",
+            "--hard-cap-usd", "72.86"]
+    rc, seen = _issue(argv, tmp_path, monkeypatch)
+    assert rc == 0, capsys.readouterr().out
+    ready = json.loads((tmp_path / "readiness.json").read_text())
+    assert ready["ok"] and ready["arm"] is None and ready["attempt"]["need_usd"] == 73.86
+    assert ready["attempt"]["relay"]["need_bytes"] == int(FN.pair_need()["need_bytes"])
+    for pos, head, why in ((rich, 50.0, "relay_room:"), ({**rich, "project_remaining_usd": 60.0}, 62.0, "funding:")):
+        monkeypatch.setattr(FN, "quote", lambda live=False, root=FN.REPO, h=head: _q(
+            _ms("archived", final_on=True, actual=27.34), head=int(h * GI)))
+        from shared import study_engineering as SE
+        monkeypatch.setattr(SE, "live_position", lambda *a, p=pos, **k: dict(p))
+        (tmp_path / "readiness.json").unlink(missing_ok=True)
+        rc, seen = _issue(argv, tmp_path, monkeypatch)
+        out = capsys.readouterr().out
+        assert rc == 11 and why in out, out
+
+
+def test_the_readiness_cli_takes_the_attempt_s_arm_resume_and_cap(tmp_path, monkeypatch, capsys):
+    archive = _issue_world(tmp_path, monkeypatch)
+    from shared import study_engineering as SE
+    monkeypatch.setattr(FN, "quote", lambda live=False, root=FN.REPO: {
+        **_q(_ms("archived", final_on=True, actual=27.34), head=45 * GI),
+        "funding": {"live_provider": {**POS, "every_pod_on_the_account": [], "expected_pods": []}}})
+    monkeypatch.setattr(SE, "envelope", lambda *a, **k: dict(ENV))
+    argv = FN.commands(hard_cap_usd="36.01", arm=ARM_A, archive=archive)["resume_one_arm"]["readiness"]["argv"]
+    argv = [x for x in argv if x not in ("--live", "--write")]        #: the recorded readings; nothing written
+    assert FN.main(argv) == 0, capsys.readouterr().out
+    assert json.loads(capsys.readouterr().out)["ok"] is True
+    assert FN.main([x if x != "36.01" else "40.00" for x in argv]) == 1    #: above the arm's own cap

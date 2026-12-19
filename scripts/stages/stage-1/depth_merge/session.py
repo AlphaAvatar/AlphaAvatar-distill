@@ -141,9 +141,10 @@ class Variant:
     #: (AGENTS.md P8.5; FL-Next, 2026-12-18); a pair kind without an entry keeps 150 GB per arm, a single-arm session
     #: of any kind 150 GB
     pair_disk_gb: dict = field(default_factory=dict)
-    #: kind -> callable(arm) giving the kind's pre-issue readiness ``{"ok", "problems", ...}``. ``issue`` refuses
-    #: before writing any artifact unless it is ok, and records it beside the artifact (``readiness.json``). Added for
-    #: FL-Next (maintainer brief 2026-12-19, item 5): checks that no other gate stands in for
+    #: kind -> callable(arm, request) giving the kind's pre-issue readiness ``{"ok", "problems", ...}`` for the
+    #: attempt ``request`` describes (its cap, resume, grant, envelope and live position, as the issuer read them).
+    #: ``issue`` refuses before writing any artifact unless it is ok, and records it beside the artifact
+    #: (``readiness.json``). Added for FL-Next (maintainer briefs 2026-12-19): checks that no other gate stands in for
     issue_checks: dict = field(default_factory=dict)
 
     @property
@@ -1504,10 +1505,13 @@ def main(v: Variant, authorization: type, argv=None, *, description: str = "") -
                 raise SE.AuthorizationError(f"{g['_source']} names no cap for the {kind} kind")
             if x.hard_cap_usd > float(cap) + 1e-9:
                 raise SE.AuthorizationError(f"${x.hard_cap_usd} exceeds the {kind} cap ${cap}")
-            ready = v.issue_checks[kind](a_) if kind in v.issue_checks else None
+            env_, pos_ = SE.envelope(st, g, REPO, kind), SE.live_position(REPO)
+            #: the kind's own pre-issue checks, on THIS attempt: its arm, cap, resume, grant, envelope and position
+            ready = (v.issue_checks[kind](a_, {"hard_cap_usd": x.hard_cap_usd, "resume": resume, "grant": g,
+                                               "envelope": env_, "position": pos_})
+                     if kind in v.issue_checks else None)
             if ready is not None and not ready["ok"]:
                 raise SE.AuthorizationError(f"the {kind} pre-issue checks refuse: {ready['problems']}")
-            env_, pos_ = SE.envelope(st, g, REPO, kind), SE.live_position(REPO)
             bad = reserve_problems(x.hard_cap_usd, g, env_, pos_)
             if bad:
                 raise SE.AuthorizationError("; ".join(bad))

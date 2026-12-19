@@ -928,13 +928,27 @@ def merge_state(root: Path = REPO) -> dict:
                              if outcome else None)}
 
 
-def pair_closed_out(root: Path = REPO) -> str | None:
-    """The run id of a COMPLETE closeout of this round's pair kind, or None (its evidence is still to come)."""
+def arms_done(root: Path = REPO) -> dict:
+    """Each arm of the pair kind: the run id of a closeout that found ITS unit COMPLETE, or None.
+
+    Sources:
+    - a pair session's ``arms.<arm>.status``;
+    - a single-arm attempt's ``arm`` and ``status``.
+
+    One arm done never stands for the other. An arm that is not done still has a session to come, and that session
+    brings its own evidence (maintainer review 2026-12-19)."""
+    out = {a: None for a in ORDER}
     for p in sorted((Path(root) / rel(LOGS) / "runs").glob(f"{KIND}_*/closeout/session_completion.json")):
         doc = read_json(p)
-        if doc.get("kind") == KIND and doc.get("status") == "COMPLETE":
-            return p.parent.parent.name
-    return None
+        if doc.get("kind") != KIND:
+            continue
+        run = p.parent.parent.name
+        if doc.get("arm") in out and doc.get("status") == "COMPLETE":
+            out[doc["arm"]] = out[doc["arm"]] or run
+        for a, row in (doc.get("arms") or {}).items():
+            if a in out and (row or {}).get("status") == "COMPLETE":
+                out[a] = out[a] or run
+    return out
 
 
 # ---- the FL finals' relocation to the dev box (maintainer brief 2026-12-19, item 2) -------------------------------
@@ -1203,7 +1217,9 @@ def dev_box_terms(dev: dict, root: Path = REPO) -> dict:
     - U-FL-Merge's final: until the final is archived here. Before its sealed record exists, U-FL's sealed final
       stands in (the same 16-block structure);
     - each FL final: until it is relocated here;
-    - the pair's evidence: its registered bound, until the pair closes out.
+    - the next session's evidence: its registered bound, while either arm is not done (`arms_done`). One arm done is
+      not both, and evidence a past session already wrote is in the reading; neither stands in for the evidence of
+      the session still to come.
 
     A write that has happened is in the reading and counts 0, so nothing is deducted twice. Every stage keeps the
     2 GiB reserve."""
@@ -1221,8 +1237,9 @@ def dev_box_terms(dev: dict, root: Path = REPO) -> dict:
               0 if ms["final_on_dev_box"] else int(ms["final_bytes"] or stand_in))]
     steps += [(f"{a}_final_relocated", f"{next(v['original_label'] for v in ARMS.values() if v['original_arm'] == a)}'s "
                "final fetched here (the relocation)", 0 if s["on_dev_box"] else int(s["bytes"])) for a, s in fs.items()]
-    steps.append(("pair_evidence", "the pair session's evidence (its registered bound)",
-                  0 if pair_closed_out(root) else pair_bound))
+    open_arms = [a for a, run in arms_done(root).items() if run is None]
+    steps.append(("pair_evidence", f"the next session's evidence (its registered bound) while an arm is not done "
+                                   f"({', '.join(open_arms) or 'none'})", pair_bound if open_arms else 0))
     rows, at = [], free
     for key, what, b in steps:
         at -= b
@@ -1357,7 +1374,7 @@ def quote(live: bool = False, root: Path = REPO) -> dict:
     ms = merge_state(root)
     return {"schema": "aadistill.stage1.depth_recurrence.fl_next_quote/v2", "computed_utc": utc(), "round": ROUND,
             "readings": "read now" if live else "the recorded quote's readings, reused",
-            "state": {"merge": ms, "fl_finals": fl_finals_state(root), "pair_closed_out": pair_closed_out(root)},
+            "state": {"merge": ms, "fl_finals": fl_finals_state(root), "arms_done": arms_done(root)},
             "price_bound_per_gpu_usd_per_hour": PRICE_BOUND, "terms": t,
             "container_disk": container_disk(root),
             "funding": funding(t, ms, merge_money(ms, root), prov),
@@ -1446,20 +1463,39 @@ def arm_binding(arm: str, root: Path = REPO) -> list[str]:
     return bad
 
 
-def readiness(q: dict, arm: str | None = None, root: Path = REPO) -> dict:
-    """The checks before an issue of ``KIND``, each reported apart. A pair session has no ``arm``; a later attempt
-    names its one arm.
+def readiness(q: dict, arm: str | None = None, root: Path = REPO, request: dict | None = None) -> dict:
+    """The checks before an issue of ``KIND``, each reported apart, for the ATTEMPT that issue would fund. A pair
+    session has no ``arm``; a later attempt names its one arm and resumes from an archive.
 
+    ``request`` carries the issuer's own context (`session.main`'s issue). With no ``request`` the readiness CLI
+    stands in for it: the grant (the proposal before one), the envelope, the live position and the largest cap the
+    grant allows.
+    - ``hard_cap_usd``: the cap asked for.
+    - ``resume``: ``--resume-from``.
+    - ``grant``: the grant read.
+    - ``envelope``: the kind's cumulative ceiling, spent and remaining (`study_engineering.envelope`).
+    - ``position``: the live position.
+    - ``logs``: where the resume records are (tests).
+
+    The checks:
     - **merge_complete**: U-FL-Merge trained, evaluated in both modes and closed out COMPLETE, bound to THIS final.
     - **no_pod**: the account holds no pod at all, read from the snapshot's unfiltered listing (a position read
       leaves out the pods it expects). This does not stand in for merge_complete.
-    - **arms_bound**: each arm's plan, init and engine check (`arm_binding`), and the whole preparation's check.
-    - **relay_room**: the live headroom NOW covers the session's need. A release that has not happened is not
-      counted.
-    - **dev_box**: the dev-box plan keeps the 2 GiB reserve after every write still to come. The launcher's
-      evidence-room gate does not stand in for it.
-    - **funding**: the project cap's remainder and the balance cover the cap plus the reserve."""
+    - **arms_bound**: each arm the attempt trains: its plan, init and engine check (`arm_binding`), and the whole
+      preparation's check.
+    - **resume_basis**: a first pair attempt resumes nothing. A later attempt resumes an arm the pair released, from
+      its own record. The relay must hold, verified, the very save point or final its evidence says it resumes from,
+      with the same files (`relay_basis`).
+    - **relay_room**: the live headroom NOW covers what THIS attempt still adds (`relay_basis`: the remaining
+      rotation from what the relay holds of each arm). An object already there is in the live use; nothing is removed
+      to pass.
+    - **dev_box**: the dev-box plan keeps the 2 GiB reserve after every write still to come, the next session's
+      evidence included while any arm is not done. The launcher's evidence-room gate does not stand in for it.
+    - **funding**: the requested cap against this attempt's terms (`attempt_funding`): the kind's per-session cap
+      for this arm, the envelope's remainder, the reserve, the project cap's remainder, the balance and the attempt's
+      feasibility. These are the issuer's own checks."""
     ms, prov = q["state"]["merge"], q["funding"]["live_provider"]
+    req = dict(request or {})
     arms = (arm,) if arm else ORDER
     c = {}
     ok = ms["closeout_complete"] and ms["final_evaluated_both_modes"] and ms["closeout_status"] == "COMPLETE"
@@ -1477,37 +1513,194 @@ def readiness(q: dict, arm: str | None = None, root: Path = REPO) -> dict:
     c["arms_bound"] = {"ok": not bad, "why": "; ".join(bad[:4]) or
                        f"{', '.join(arms)}: plan from its own init record, execution digest bound, weights the original "
                        "arm's, its own engine check in the session; the whole preparation checks"}
-    rl = q["storage"]["relay"]
-    if arm:
-        from stages.depth_merge import plan as PL
-        from stages.depth_merge import session as S
-        nb = int(S.training_relay_need(arm, read_json(PL.out_path(arm)), {})["need_bytes"])
-    else:
-        nb = int(rl["pair_need"]["need_bytes"])
-    head = int(rl["now"]["headroom_bytes"])
-    c["relay_room"] = {"ok": head >= nb, "why": f"headroom {head / GIB:.2f} GiB now for a need of {nb / GIB:.2f} GiB"}
+    rb = relay_basis(arm, req.get("resume"), logs=req.get("logs"))
+    c["resume_basis"] = {"ok": not rb["problems"], "why": "; ".join(rb["problems"][:3]) or rb["basis"]}
+    head, nb = int(q["storage"]["relay"]["now"]["headroom_bytes"]), int(rb["need_bytes"])
+    c["relay_room"] = {"ok": head >= nb, "why": f"headroom {head / GIB:.2f} GiB now for what this attempt still adds, "
+                                                f"{nb / GIB:.2f} GiB ({rb['need_rule']})"}
     dv = q["storage"]["dev_box"]
     c["dev_box"] = {"ok": bool(dv["fits_with_reserve"]),
                     "why": f"the lowest remaining stage keeps {dv['lowest_free_gib']} GiB (reserve "
                            f"{DEV_BOX_RESERVE_BYTES / GIB:.0f} GiB)"}
-    sh = q["funding"]["shortfall_usd"]
-    c["funding"] = {"ok": not (sh["project_cap"] or sh["balance"]),
-                    "why": f"need ${q['funding']['this_round_need_usd']}; short ${sh['project_cap']} against the "
-                           f"project cap, ${sh['balance']} against the balance ({q['funding']['basis'].split(':')[0]})"}
-    return {"schema": "aadistill.stage1.depth_recurrence.fl_next_readiness/v1", "kind": KIND, "arm": arm,
+    fbad, fund = attempt_funding(arm, req, prov)
+    c["funding"] = {"ok": not fbad, "why": "; ".join(fbad[:3]) or
+                    (f"${fund.get('hard_cap_usd')} + the ${fund.get('reserve_usd')} reserve: inside the kind's "
+                     f"per-session cap ${fund.get('per_session_cap_usd')}, the envelope's "
+                     f"${fund.get('envelope_remaining_usd')}, the project cap's ${fund.get('project_remaining_usd')} and "
+                     f"the balance ${fund.get('balance_usd')}; the attempt is feasible")}
+    return {"schema": "aadistill.stage1.depth_recurrence.fl_next_readiness/v2", "kind": KIND, "arm": arm,
+            "attempt": {"resume": req.get("resume"), **fund, "relay": {k: rb[k] for k in ("need_bytes", "need_rule",
+                                                                                          "held")}},
             "computed_utc": utc(), "quote_computed_utc": q["computed_utc"], "readings": q.get("readings"),
             "ok": all(v["ok"] for v in c.values()), "checks": c,
             "problems": [f"{k}: {v['why']}" for k, v in c.items() if not v["ok"]], "authorizes": "nothing"}
 
 
-def ready_for_issue(arm: str | None = None, root: Path = REPO) -> dict:
-    """The issuer's hook (`launch.VARIANT.issue_checks`): the readiness from live readings now."""
-    return readiness(quote(live=True, root=root), arm, root)
+def attempt_funding(arm: str | None, request: dict, prov: dict) -> tuple[list[str], dict]:
+    """The money of the attempt an issue would fund, checked with the issuer's OWN code (maintainer review
+    2026-12-19: never the first attempt's full need again).
+
+    Inputs:
+    - the requested cap: ``hard_cap_usd``, or else the largest the grant allows now, i.e. the kind's per-session cap
+      for this arm, bounded by the envelope's remainder and rounded down to the cent;
+    - the kind's per-session cap for this arm (`session.session_terms`);
+    - the envelope (`study_engineering.envelope`: every earlier attempt of the kind spent from one ceiling).
+
+    Checks:
+    - the cap does not exceed that per-session cap;
+    - the cap plus the reserve fits the envelope, the project cap and the balance
+      (`layer_merge_launch.reserve_problems`, `study_engineering.funding_problems`);
+    - the attempt itself (`session.attempt`) is feasible: the arm alone only as a resume the pair released, the cap
+      inside what is available now, and the work left inside the minutes the cap buys."""
+    from shared import study_engineering as SE
+    from stages.depth_merge import attempt_budget as AB
+    from stages.depth_merge import session as S
+    from stages.depth_recurrence import launch as L
+    from stages.reasoning_inheritance.layer_merge_launch import reserve_problems
+    v = L.VARIANT
+    g = request.get("grant") or S.kind_grant(v, KIND, dry_run=True, arm=arm)
+    env = request.get("envelope") or SE.envelope(v.study(), g, REPO, KIND)
+    pos = request.get("position") or prov
+    per = float(S.session_terms(v, KIND, arm, g)["per_session_hard_cap_usd"])
+    cap = request.get("hard_cap_usd")
+    cap = float(cap) if cap is not None else AB.floor_cents(min(per, float(env["remaining_usd"])))
+    bad = []
+    if cap > per + 1e-9:
+        bad.append(f"${cap} exceeds the kind's per-session cap ${per} for {arm or 'the pair'}")
+    for b in reserve_problems(cap, g, env, pos) + SE.funding_problems(cap, g, env, pos):
+        if b not in bad:
+            bad.append(b)
+    terms = None
+    try:
+        terms = S.attempt(v, L.Authorization, KIND, arm, hard_cap_usd=cap, resume=request.get("resume"), g=g, env=env,
+                          pos=pos, logs=request.get("logs"))
+    except (AB.NoFeasibleAttempt, SE.AuthorizationError, ValueError) as exc:
+        bad.append(f"the attempt: {exc}")
+    r = float(g.get("teardown_reserve_usd") or 0.0)
+    return bad, {"hard_cap_usd": cap, "reserve_usd": r, "need_usd": round(cap + r, 4), "per_session_cap_usd": per,
+                 "envelope_remaining_usd": float(env["remaining_usd"]), "envelope_spent_usd": env.get("spent_usd"),
+                 "project_remaining_usd": float(pos["project_remaining_usd"]),
+                 "balance_usd": float(pos.get("balance_usd") or 0.0), "grant": g.get("_source"),
+                 "driver_minutes": (terms or {}).get("driver_minutes")}
+
+
+def relay_basis(arm: str | None, resume: str | None, *, logs: Path | None = None, list_records=None,
+                lfs_sha=None) -> dict:
+    """What THIS attempt still adds to the relay, and whether its resume stands on the relay.
+
+    Read-only, $0: nothing is removed, and the last valid save point is never touched.
+
+    For each arm the attempt trains:
+    - **What the relay holds now.** The verified save points and final, each LFS object the record's
+      (`single_operator_budget.launch.relay_state`, as the launch gate reads it).
+    - **What it still adds.** The remaining rotation from that state (`session.training_relay_need`; a pair is
+      `pair_relay_need` over its arms). Bytes already held are in the live use and are not asked again.
+    - **The resume basis.** The archive's record (`session.single_arm_problems`, `resume_state_for`) names the step
+      (or the final) its evidence resumes from. The relay must hold that very object, verified, with the files the
+      evidence recorded for it (``savepoints.json`` / ``final.json``)."""
+    from shared import study_engineering as SE
+    from stages.depth_merge import common as DC
+    from stages.depth_merge import session as S
+    from stages.depth_recurrence import launch as L
+    from stages.single_operator_budget import common as SC
+    from stages.single_operator_budget import launch as SL
+    from stages.teacher_parent_initialization import train_driver as TD
+    v = L.VARIANT
+    arms = (arm,) if arm else ORDER
+    try:
+        specs = S.parse_resume(resume)
+    except SE.AuthorizationError as exc:
+        return {"need_bytes": 0, "need_rule": "-", "held": {}, "problems": [str(exc)], "basis": ""}
+    problems, needs, held = [], {}, {}
+    if arm:
+        problems += S.single_arm_problems(v, KIND, arm, resume, logs=logs)
+    elif specs and set(specs) != set(ORDER):
+        problems.append(f"a pair resume names one archive per arm {list(ORDER)}, not {sorted(map(str, specs))}")
+    for x in arms:
+        plan = read_json(REPO / S.kind_plan(v, KIND, x))
+        seen: dict = {}
+
+        def lr(prefix, _plan=plan, _seen=seen):
+            got = (list_records or (lambda p: TD.list_records(p, TD.durability(_plan))))(prefix)
+            _seen[prefix] = got
+            return got
+        before = DC.bind_for(x, v.kind_designs.get(KIND))
+        try:
+            state = SL.relay_state(x, list_records=lr, lfs_sha=lfs_sha, plan=plan)
+        finally:
+            SC.restore(before)
+        held[x] = {u: {"save_points": s["save_points"], "final": s["final"], "not_reusable": len(s["not_reusable"])}
+                   for u, s in state.items()}
+        needs[x] = S.training_relay_need(x, plan, state, S.checkpoint_bytes(arm=x))
+        one = specs.get(None) if arm else specs.get(x)
+        if one:
+            try:
+                rstate, rec = S.resume_state_for(v, KIND, x, one, logs=logs, plan=plan)
+            except (SE.AuthorizationError, ValueError) as exc:
+                problems.append(f"{x}: {exc}")
+                continue
+            root_ev = Path(read_json(REPO / rec["path"]).get("evidence_root") or "")  #: an absolute path stays itself
+            problems += _resume_basis_problems(x, plan, rstate, state, seen, root_ev)
+        elif arm is None and specs:
+            problems.append(f"{x}: no archive named for this arm")
+    if arm:
+        need, rule = needs[arm], "the arm's remaining rotation from what the relay holds of it"
+    else:
+        need = S.pair_relay_need(needs, max(int(n["margin_bytes"]) for n in needs.values()))
+        rule = "the pair's remaining rotations with the relay lock, from what the relay holds of each arm"
+    basis = (f"{arm}: resumes from {resume}" if arm else
+             ("a pair resume from one archive per arm" if specs else "a first pair attempt: nothing to resume"))
+    return {"need_bytes": int(need["need_bytes"]), "need_rule": rule, "held": held, "problems": problems,
+            "basis": basis}
+
+
+def _resume_basis_problems(arm: str, plan: dict, rstate: dict, state: dict, seen: dict, evidence_root: Path
+                           ) -> list[str]:
+    """Each unit the archive's evidence resumes, against what the relay holds of it.
+
+    - A durable final in the evidence needs a verified final on the relay.
+    - A save point at step N needs a verified save point at step N whose files are the ones the evidence recorded for
+      it. Its resume identity (the same data and initialization) is among those files.
+    - Step 0, with no final, needs nothing on the relay."""
+    bad = []
+    for name, u in (rstate.get("units") or {}).items():
+        rel_state = state.get(name) or {}
+        up = f"{plan['relay_prefix_root']}/{arm}/{name}"
+        if u.get("final_durable"):
+            if not rel_state.get("final"):
+                bad.append(f"{arm}/{name}: the evidence holds a durable final the relay does not hold verified")
+            continue
+        n = int(u.get("from_step") or 0)
+        if n <= 0:
+            continue
+        if n not in (rel_state.get("save_points") or []):
+            bad.append(f"{arm}/{name}: no verified save point at step {n} on the relay (held: "
+                       f"{rel_state.get('save_points') or 'none'}): no legal resume basis")
+            continue
+        ev = evidence_root / name / "savepoints.json"
+        want = next((r.get("files_sha256") for r in (read_json(ev) if ev.is_file() else [])
+                     if int(r.get("step", -1)) == n), None)
+        got = next((x["record"].get("files_sha256") for x in (seen.get(f"{up}/savepoints") or {}).get("records", [])
+                    if int(x["record"].get("step", -1)) == n), None)
+        if not want:
+            bad.append(f"{arm}/{name}: the evidence ({ev}) records no files for step {n}")
+        elif want != got:
+            bad.append(f"{arm}/{name}: the relay's save point at step {n} holds other files than the evidence recorded "
+                       f"(resume identity not the same)")
+    return bad
+
+
+def ready_for_issue(arm: str | None = None, request: dict | None = None, root: Path = REPO) -> dict:
+    """The issuer's hook (`launch.VARIANT.issue_checks`): the readiness of THIS attempt from live readings now."""
+    return readiness(quote(live=True, root=root), arm, root, request)
 
 
 # ---- the commands, one source for the report, the proposal and the tests -----------------------------------------
 
-PY = "PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python"
+#: the shell layer: PYTHONPATH is exported, then the interpreter is called (a variable holding "VAR=value cmd" does not
+#: set VAR when it is expanded: the shell takes "VAR=value" as the command's name)
+ENV = {"PYTHONPATH": "src:scripts:scripts/stages/stage-1"}
+PY = ".venv/bin/python"
 LAUNCHER = "scripts/stages/stage-1/depth_recurrence/launch.py"
 RELOCATE = "scripts/maintenance/consolidation/relocate_dms_option_a.py"
 CREATE_ATTEMPTS = 144                 #: 12 h of capacity retries at 300 s, U-FL-Merge's acquisition window
@@ -1516,8 +1709,13 @@ CREATE_RETRY_SECONDS = 300
 
 def commands(run_id: str = f"{KIND}_<UTC>", session_commit: str = "<SESSION_COMMIT>", *,
              expected_usd: float | str = "<EXPECTED>", hard_cap_usd: float | str = "<CAP>",
-             project_cap_usd: float | str = "<PROJECT_CAP>", scr: str | None = None) -> dict:
-    """Each step's argv, in order; the placeholders are filled at the step from the grant and the live quote."""
+             project_cap_usd: float | str = "<PROJECT_CAP>", scr: str | None = None, arm: str = "<ARM>",
+             archive: str = "<ARCHIVE@SHA256>", prev_scr: str = "<PREVIOUS_SCR>") -> dict:
+    """Each step's argv, in order; the placeholders are filled at the step from the grant and the live quote.
+
+    ``resume_one_arm`` is a later attempt of one arm the pair released and did not finish. It takes over that arm's
+    evidence (``stage-resume``), checks THIS attempt (``ready --arm --resume-from --hard-cap-usd``) and issues it at
+    what the kind has left."""
     scr = scr or f"~/aad-artifacts/stage1_depth_recurrence/{run_id}"
     c8 = session_commit[:8] if not session_commit.startswith("<") else "<C8>"
     launch = ["launch", "--kind", KIND, "--run-id", run_id, "--session-commit", session_commit,
@@ -1554,7 +1752,18 @@ def commands(run_id: str = f"{KIND}_<UTC>", session_commit: str = "<SESSION_COMM
                                  + ["--dry-run", "--authorization", "<SCRATCH>/auth.json"]]},
         "11_launch": {"script": LAUNCHER, "argv": launch, "stdin": "/dev/null"},
         "12_closeout": {"script": LAUNCHER, "argv": ["closeout", "--kind", KIND, "--run-id", run_id, "--scr", scr]},
-        "prefix": PY}
+        "resume_one_arm": {
+            "script": LAUNCHER,
+            "argv": [["stage-resume", "--kind", KIND, "--arm", arm, "--run-id", run_id, "--from", prev_scr],
+                     ["issue", "--kind", KIND, "--arm", arm, "--resume-from", archive, "--run-id", run_id,
+                      "--expected-usd", str(expected_usd), "--hard-cap-usd", str(hard_cap_usd)]],
+            "readiness": {"script": "scripts/stages/stage-1/depth_recurrence/fl_next.py",
+                          "argv": ["ready", "--live", "--write", "--arm", arm, "--resume-from", archive,
+                                   "--hard-cap-usd", str(hard_cap_usd)]},
+            "note": "the cap is at most the arm's own per-session cap and what the kind's ceiling leaves; the launch "
+                    "then takes --arm and --resume-from with the same archive, on one GPU and 150 GB"},
+        "shell": {"export": ENV, "python": PY,
+                  "preamble": [f"export PYTHONPATH={ENV['PYTHONPATH']}", f"PY={PY}"]}}
 
 
 # ---- the whole preparation's check --------------------------------------------------------------------------------
@@ -1581,6 +1790,9 @@ def main(argv=None) -> int:
     ap.add_argument("cmd", choices=("mapping", "configs", "execution", "design", "diff", "init-records", "plans",
                                     "quote", "proposal", "ready", "commands", "check"))
     ap.add_argument("--arm", default=None, help="ready: a later attempt's one arm (default: the pair session)")
+    ap.add_argument("--hard-cap-usd", type=float, default=None,
+                    help="ready: the cap the issue would ask for (default: the largest the grant allows now)")
+    ap.add_argument("--resume-from", default=None, help="ready: the archive the attempt resumes from")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--live", action="store_true")
     a = ap.parse_args(argv)
@@ -1632,7 +1844,8 @@ def main(argv=None) -> int:
                           "dev_box_lowest_gib": dv["lowest_free_gib"], "dev_box_fits": dv["fits_with_reserve"]},
                          indent=1, default=str))
     elif a.cmd == "ready":
-        r = ready_for_issue(a.arm) if a.live else readiness(quote(live=False), a.arm)
+        req = {k: x for k, x in (("hard_cap_usd", a.hard_cap_usd), ("resume", a.resume_from)) if x is not None}
+        r = ready_for_issue(a.arm, req) if a.live else readiness(quote(live=False), a.arm, request=req)
         if w:
             (REPO / rel(READINESS)).write_text(dumps(r))
         print(json.dumps({k: r[k] for k in ("ok", "problems", "readings")}, indent=1, ensure_ascii=False))

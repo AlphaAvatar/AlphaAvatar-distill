@@ -132,11 +132,14 @@ def uflm_relay_need_bytes() -> int:
     return int(sum(int(v) for v in sel["checkpoint"]["bytes"].values())) + int(d["storage"]["statistics_bytes_bound"])
 
 
-def fl_next_ready(arm: str | None) -> dict:
-    """FL-Next's pre-issue readiness from live readings (`fl_next.ready_for_issue`): U-FL-Merge COMPLETE with its final
-    evaluated, no pod, each arm's plan / init / engine check bound, relay room now, the dev-box plan's 2 GiB, funding."""
+def fl_next_ready(arm: str | None, request: dict | None = None) -> dict:
+    """FL-Next's pre-issue readiness of THIS attempt from live readings (`fl_next.ready_for_issue`).
+
+    The checks: U-FL-Merge COMPLETE with its final evaluated; no pod; each trained arm's plan, init and engine check
+    bound; the resume basis on the relay; the relay room for what the attempt still adds; the dev-box plan's 2 GiB;
+    the attempt's funding."""
     from stages.depth_recurrence import fl_next as FN
-    return FN.ready_for_issue(arm)
+    return FN.ready_for_issue(arm, request)
 
 
 def _teacher() -> tuple[str, str]:

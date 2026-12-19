@@ -210,7 +210,7 @@
  },
  "read_order": [
   "logs/README.md -- START HERE, the index",
-  "docs/stages/stage-1/depth_recurrence/UFL_MERGE.md (running) and FL_NEXT.md (revision, for review)"
+  "docs/stages/stage-1/depth_recurrence/UFL_MERGE.md (running) and FL_NEXT.md (2nd revision, for review)"
  ],
  "running": {
   "paid_compute": false,

@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-19 (UTC). U-FL-Merge TRAINING RUNNING: `ufl_merge_train_20261218_114503` (granted after the review of `0094f9d7`; plan `c3fc2974…` frozen; one L40S pod billing, $38.00 cap). FL-Next science ACCEPTED (maintainer 2026-12-19) and its revision PREPARED at $0 (`docs/stages/stage-1/depth_recurrence/FL_NEXT.md` section 13): dev box cleaned, FL-final relocation and pre-issue checks implemented, quote phase-aware; one pair session after U-FL-Merge's closeout, the revision's review, top-up and grant; nothing granted, issued or run. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN.
+**Updated:** 2026-12-19 (UTC). U-FL-Merge TRAINING RUNNING: `ufl_merge_train_20261218_114503` (granted after the review of `0094f9d7`; plan `c3fc2974…` frozen; one L40S pod billing, $38.00 cap). FL-Next science ACCEPTED (maintainer 2026-12-19) and two revisions PREPARED at $0 (`docs/stages/stage-1/depth_recurrence/FL_NEXT.md` section 13): dev box cleaned, FL-final relocation implemented, quote phase-aware, pre-issue checks on the real attempt (cap, arm, resume, per-arm evidence); one pair session after U-FL-Merge's closeout, the revision's review, top-up and grant; nothing granted, issued or run. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -14,7 +14,8 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
   GiB freed (df), lowest remaining stage 2.358 GiB. `relocate_dms_option_a.py --fl-next-final ARM` implemented and
   dry-run (nothing fetched or retired). Pins hold through verified relocations (`artifact_location.pinned_record_holds`).
   Quote = live state + what is still to come; `issue` runs `fl_next.ready_for_issue` (`Variant.issue_checks`) and
-  refused a real dry run at $0. **First round (2026-12-18):** Arms
+  refused a real dry run at $0. Second revision: readiness checks THIS attempt (funding through the issuer's own
+  checks, the relay's held save points, the resume basis, evidence room per arm). **First round (2026-12-18):** Arms
   `depth_loop_rfl_next_mse` / `depth_loop_ufl_next_mse` (bases `RFLN` / `UFLN`): R-FL's and U-FL's 16 kept layers and
   untrained weights (the same bytes and relay copies), each deleted position filled by `a_next(p) = min{k in K : k >= p}`
   (core `layer_merge.spans_to_next_kept_block`); the brief's four execution counts hold. Plans derived (67 of 584 leaves

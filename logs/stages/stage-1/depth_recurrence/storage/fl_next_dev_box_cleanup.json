@@ -24,10 +24,19 @@
    "freed_bytes": 81920,
    "note": "the payload files were hard links of the canonical copies: removing these paths freed only the metadata blocks",
    "utc": "2026-12-19T07:17:24Z"
+  },
+  {
+   "what": "this preparation's git worktree ~/AlphaAvatar-distill-next (its commits pushed to origin)",
+   "bytes_listed": 394424503,
+   "checks": "no modified or untracked file, no local-only commit; HEAD 4430fca9 on origin/research/reasoning-inheritance",
+   "free_before_bytes": 29714083840,
+   "free_after_bytes": 30132101120,
+   "freed_bytes": 418017280,
+   "utc": "2026-12-19T07:52:05Z"
   }
  ],
- "net_freed_bytes": 1098760192,
- "net_freed_gib": 1.023,
+ "net_freed_bytes": 1516777472,
+ "net_freed_gib": 1.413,
  "audited_and_kept": [
   {
    "path": "~/AlphaAvatar-distill/.scratch/research_a",
@@ -50,17 +59,20 @@
   ],
   "bytes_each": 617647293,
   "sha256": "b24047e7e1e5b3421bf0b002ae0448a451ae9f4c773e4675bf6f0d95ce4ee801",
-  "why_not_removed": "not this preparation's: a durable product and a registered dataset, each named by its own records. Replacing one with a hard link of the other would free 0.575 GiB and change no byte or path: an option for the maintainer, not needed for the 2 GiB margin"
+  "why_not_removed": "not this preparation's: a durable product and a registered dataset, each named by its own records. Replacing one with a hard link of the other would free 0.575 GiB and change no byte or path: an option for the maintainer, not needed for the 2 GiB margin",
+  "decision": "maintainer 2026-12-19: keep both copies as they are"
  },
  "the_worktree": {
   "path": "~/AlphaAvatar-distill-next",
-  "bytes_on_disk": 394424503,
-  "when": "removed once this revision's commit is on origin (its commits reach the main tree by a fast-forward after U-FL-Merge's launcher exits); its freed bytes are read by df at the removal"
+  "removed_utc": "2026-12-19T07:52:05Z",
+  "freed_bytes": 418017280,
+  "note": "recreated 2026-12-19T08:06Z for the second revision (the attempt-context fix) and removed again once that revision is pushed"
  },
  "authorizes": "nothing",
  "free_at_the_quote": {
   "free_bytes": 29725184000,
   "utc": "2026-12-19T07:35:25Z",
   "source": "results/fl_next_quote.json :: storage.dev_box.live (the other project moved it by -121 MB since the removals)"
- }
+ },
+ "maintainer_review_2026_12_19": "accepted; the 2 GiB margin kept; the tool_pool duplicate stays as it is (no hard link)"
 }

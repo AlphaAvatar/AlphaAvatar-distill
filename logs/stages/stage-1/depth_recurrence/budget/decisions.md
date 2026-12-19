@@ -1125,3 +1125,40 @@ New decision records of this owner are appended below.
     top-up and the cap raised to $1,510.
   - Relay: 2.40 GiB of slack at the pair's peak once the FL finals have moved; 12.53 GiB short without the move.
   - Dev box: the lowest remaining stage keeps 2.358 GiB (reserve 2 GiB).
+
+## 2026-12-19 (UTC) — FL-Next second revision at $0: pre-issue checks on the real attempt; still nothing granted
+
+- Maintainer (2026-12-19, review of 4430fca9), accepted:
+  - the science and both real plans, unchanged;
+  - the dev-box cleanup;
+  - the two FL finals' relocation entry;
+  - the pin checks through a relocation;
+  - the first launch's quote and its six checks.
+
+  The 2 GiB margin stays. The tool_pool duplicate stays as it is (no hard link). The worktree's freed bytes go into
+  the cleanup record (done: 418,017,280 B; 1,516,777,472 B in all).
+
+  Asked for at $0: the readiness checks must use the attempt being issued, not the first one:
+  1. Funding per attempt: the requested cap, the arm, the resume source and the cumulative remainder, through the
+     existing envelope, available, attempt and reserve checks.
+  2. The relay from the legal save points and final already held, with the remaining rotation only.
+  3. Evidence room per arm: one arm done does not close the pair.
+  4. The real `issue --arm --resume-from --dry-run` path.
+  5. The shell commands in the report.
+- Done (no paid session granted or issued; the project cap untouched; the funding plan stays a $45 top-up and the
+  cap raised to $1,510):
+  - The issuer passes this attempt's context to `issue_checks(arm, request)`: hard cap, resume, grant, envelope,
+    live position.
+    - Funding uses `session_terms`, `reserve_problems`, `funding_problems` and `session.attempt`.
+    - The relay is checked through `relay_basis`: `relay_state` read-only, `training_relay_need` from that state,
+      and the resume basis (record, pair release, same save-point files). It never removes anything.
+    - The dev box uses `arms_done`, completion per arm.
+    - A seventh check, `resume_basis`, is added.
+  - Review's counterexample: cap $1,510, U-FL-Merge at $27.34, first attempt $30. That leaves $42.8696 of the kind
+    and $57.8016 of the project; a one-arm resume at $36.01 + $1.
+    - Before: refused (need $73.8696, short $16.07).
+    - After: passes through the real issue entry.
+  - Resume with a held save point at step 4,416: the relay need is 20.50 GiB (it was 40.00 GiB from an empty state).
+  - A done, B still to come: B's 1.5 GiB evidence is reserved (it was 0).
+  - The report's shell commands now export PYTHONPATH and use shell variables. They were checked by `bash -n` and by
+    running the $0 entries.

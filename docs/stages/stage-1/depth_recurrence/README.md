@@ -18,7 +18,9 @@ run.
 - The two FL finals' relocation is implemented and dry-run (`relocate_dms_option_a.py --fl-next-final`).
 - The frozen pins hold through a verified relocation (`artifact_location.pinned_record_holds`).
 - The quote counts only what has not happened yet.
-- The issuer runs six separate pre-issue checks (`Variant.issue_checks`); a real dry run refused at $0.
+- The issuer runs separate pre-issue checks (`Variant.issue_checks`); a real dry run refused at $0. In the second
+  revision (2026-12-19) they check the attempt being issued: its cap, arm and resume against what the kind has
+  left, the relay's held save points, and evidence room per arm (seven checks).
 
 **Status (2026-12-18 UTC): FL-Next PREPARED at $0, nothing granted; U-FL-Merge training running**
 ([`FL_NEXT.md`](FL_NEXT.md), [`UFL_MERGE.md`](UFL_MERGE.md)). The maintainer's brief of 2026-12-18: finish U-FL-Merge
