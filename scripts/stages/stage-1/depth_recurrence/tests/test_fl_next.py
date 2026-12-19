@@ -863,8 +863,11 @@ def _resume(tmp: Path, monkeypatch, *, arm: str = ARM_A, step: int = 4416, relea
     state.update(fresh=False, pair_release={"released": True, "unit": unit} if released else None)
     ev = tmp / "evidence" / arm
     (ev / unit).mkdir(parents=True, exist_ok=True)
-    (ev / unit / "savepoints.json").write_text(json.dumps([{"step": step, "tag": f"step_{step:06d}", "verified": True,
-                                                            "files_sha256": SP_FILES}]))
+    up = f"{plan['relay_prefix_root']}/{arm}/{unit}"
+    #: the evidence's record as the rotation writes it (`savepoints.json`: tag, step, prefix, files, verified)
+    (ev / unit / "savepoints.json").write_text(json.dumps([{
+        "step": step, "tag": f"step_{step:06d}", "prefix": f"{up}/savepoints/step_{step:06d}", "verified": True,
+        "files_sha256": SP_FILES}]))
     rec = AB.resume_record(state, archive=archive, run_id="r", source=str(tmp / "scr"))
     p = AB.resume_record_path(None, archive)
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -881,14 +884,21 @@ def _resume(tmp: Path, monkeypatch, *, arm: str = ARM_A, step: int = 4416, relea
         prefix, {"records": [], "verified": True, "attempts": 1}))
     lfs = {f"{up}/savepoints/step_{r['step']:06d}/{k}": v for r in relay for k, v in r["files"].items()}
     monkeypatch.setattr(SL, "_lfs_sha", lambda paths: {q: lfs.get(q) for q in paths})
-    probes = {f"{up}/savepoints/step_{r['step']:06d}": r.get("probe", "complete") for r in relay}
+    #: what the relay really holds at each prefix: the record's files unless ``actual`` says otherwise (a small file
+    #: whose content differs, for one); ``probe`` partial: the files are not all there; unreadable: no answer
+    on_relay = {f"{up}/savepoints/step_{r['step']:06d}": r for r in relay}
 
     def run_online(op, payload, timeout_s=0):
         if op != "probe":
             raise AssertionError(f"relay {op!r} called by a check")
-        st = probes.get(payload.get("prefix"), "complete")
-        return {"readable": st != "unreadable", "state": None if st == "unreadable" else st,
-                "files": {k: {"present": st == "complete", "matches": True} for k in payload["expected"]}}
+        r = on_relay.get(payload.get("prefix"))
+        if r is not None and r.get("probe") == "unreadable":
+            return {"readable": False, "state": None, "files": {}, "error": "stand-in: unreadable"}
+        actual = {} if r is None or r.get("probe") == "partial" else (r.get("actual") or r["files"])
+        files = {k: {"present": k in actual, "matches": actual.get(k) == v} for k, v in payload["expected"].items()}
+        whole = all(f["present"] and f["matches"] for f in files.values())
+        return {"readable": True, "files": files,
+                "state": "complete" if whole else ("absent" if not actual else "incomplete")}
     monkeypatch.setattr(R, "run_online", run_online)
     return archive
 
@@ -954,9 +964,10 @@ def test_a_resume_without_a_legal_basis_or_with_another_identity_is_refused(tmp_
     a = _resume(tmp_path / "none", monkeypatch, relay_files=None)       #: the relay holds nothing of the arm
     assert any("no legal resume basis" in b for b in FN.relay_basis(ARM_A, a)["problems"])
     a = _resume(tmp_path / "other", monkeypatch, relay_files={**SP_FILES, "resume_identity.json": "9" * 64})
-    assert any("resume identity not the same" in b for b in FN.relay_basis(ARM_A, a)["problems"])
+    #: the evidence's record does not match what the relay holds: the restore stops, so does the check
+    assert any("restore would stop" in b for b in FN.relay_basis(ARM_A, a)["problems"])
     a = _resume(tmp_path / "older", monkeypatch, relay_step=3312)       #: only an older save point is held
-    assert any("no complete, legal save point at step 4416 or later" in b and "[3312]" in b
+    assert any("would take step 3312, before the evidence's step 4416" in b
                for b in FN.relay_basis(ARM_A, a)["problems"])
     a = _resume(tmp_path / "unreleased", monkeypatch, released=False)   #: the pair never released the arm
     assert any("no release" in b for b in FN.relay_basis(ARM_A, a)["problems"])
@@ -1157,9 +1168,9 @@ def test_a_newer_save_point_that_is_not_the_same_run_or_not_whole_is_refused(tmp
         from stages.single_operator_budget import launch as SL
         monkeypatch.setattr(SL, "_lfs_sha", lambda paths: {q: "0" * 64 for q in paths})
     bad = FN.relay_basis(ARM_A, a)["problems"]
-    why = {"identity": "another resume identity", "partial": "no complete, legal save point at step 4416",
-           "unreadable": "unreadable", "unplanned": "not one of this unit's planned save points",
-           "lfs": "LFS sha256 differs"}[case]
+    why = {"identity": "another resume identity", "partial": "restore would stop (CheckpointIncomplete",
+           "unreadable": "restore would stop (ListingUnreadable", "unplanned": "not one of this unit's planned save "
+           "points", "lfs": "LFS sha256 differs"}[case]
     assert any(why in b for b in bad), bad
 
 
@@ -1182,3 +1193,87 @@ def test_the_real_issue_entry_issues_a_resume_from_a_newer_legal_save_point(tmp_
     rc, seen = _issue(argv, tmp_path, monkeypatch)
     out = capsys.readouterr().out
     assert rc == 11 and not seen and "resume_basis:" in out and "another resume identity" in out, out
+
+
+# ---- the check and the restore agree (maintainer review 2026-12-19, fourth): capacity from what a restore can really
+# ---- take, and never a check that passes while the pod would restore something else -------------------------------
+
+SP_8832 = {**SP_FILES, "model/model.safetensors": "7" * 64, "trainer_state.pt": "8" * 64}
+
+
+def _launcher_need(monkeypatch, arm: str) -> int:
+    """The launch gate's own capacity check (`session.relay_room`) on the same relay stand-ins: the need it asks of
+    the relay. Its dev-box reclaim and the relay's answer are stood in; nothing is removed."""
+    from aadistill.runtime import hub_capacity as HC
+    from stages.single_operator_budget import launch as SL
+    asked = {}
+    monkeypatch.setattr(SL, "reclaim_superseded", lambda *a, **k: {"stand_in": "nothing removed"})
+
+    def accept(repo, chunks, tok):
+        asked["chunks"] = chunks
+        return types.SimpleNamespace(accepted=True, __str__=lambda self: "accepted")
+    monkeypatch.setattr(HC, "would_accept", accept)
+    ev = {}
+    ok, why = S.relay_room(L.VARIANT, FN.KIND, arm, ev)
+    assert ok, why
+    return int(ev["relay_need"]["need_bytes"])
+
+
+def test_a_save_point_whose_small_file_is_wrong_advances_nothing_in_the_check_or_the_launch_gate(tmp_path, monkeypatch):
+    """The review's first case: the evidence through 7,728; the relay holds a legal 7,728 and an 8,832 whose weights
+    and optimizer LFS objects are right and every path present, but one small file's content differs. The restore
+    takes 7,728, and both the pre-issue check and the launch gate ask the relay for the rotation from 7,728, not the
+    8.47 GiB the 8,832 state would give."""
+    _never_remove(monkeypatch)
+    a = _resume(tmp_path, monkeypatch, step=7728, relay=[
+        {"step": 7728, "files": SP_FILES},
+        {"step": 8832, "files": SP_8832, "actual": {**SP_8832, "model/config.json": "f" * 64}}])
+    unit = _plan(ARM_A)["unit_order"][0]
+    rb = FN.relay_basis(ARM_A, a)
+    assert rb["problems"] == [] and rb["held"][ARM_A][unit]["save_points"] == [7728]
+    assert rb["held"][ARM_A][unit]["not_reusable"] == 1                    #: 8,832 stays in the live use, uncounted
+    sizes = S.checkpoint_bytes(arm=ARM_A)
+
+    def need(held):
+        return int(S.training_relay_need(ARM_A, _plan(ARM_A), {unit: {"save_points": held, "final": False,
+                                                                     "not_reusable": []}}, sizes)["need_bytes"])
+    assert rb["need_bytes"] == need([7728]) and round(need([7728]) / GI, 2) == 20.5
+    assert round(need([7728, 8832]) / GI, 2) == 8.47                     #: what counting the bad 8,832 would ask
+    assert _launcher_need(monkeypatch, ARM_A) == need([7728])              #: the launch gate reads it the same way
+    assert _restore_as_the_pod_would(tmp_path, monkeypatch)["step"] == 7728
+    ev = json.loads((tmp_path / "evidence" / ARM_A / unit / "savepoints.json").read_text())
+    assert [r["step"] for r in ev] == [7728]                               #: the check adopted nothing
+
+
+def test_a_check_never_passes_while_the_restore_would_take_an_illegal_newer_save_point(tmp_path, monkeypatch):
+    """The review's second case: the evidence through 4,416; the relay holds a legal 4,416 and a complete 5,000 that is
+    not a planned step. The restore would take 5,000, so the check refuses: it never assumes the pod falls back."""
+    _never_remove(monkeypatch)
+    a = _resume(tmp_path, monkeypatch, relay=[{"step": 4416, "files": SP_FILES}, {"step": 5000, "files": SP_5520}])
+    bad = FN.relay_basis(ARM_A, a)["problems"]
+    assert any("would take step 5000" in b and "not one of this unit's planned save points" in b for b in bad), bad
+    assert _restore_as_the_pod_would(tmp_path, monkeypatch)["step"] == 5000      #: what the pod really would do
+    # and the case that stays legal: the evidence's 4,416 and a legal 5,520 of the same run
+    a = _resume(tmp_path / "ok", monkeypatch, relay=[{"step": 4416, "files": SP_FILES}, {"step": 5520, "files": SP_5520}])
+    assert FN.relay_basis(ARM_A, a)["problems"] == []
+    assert _restore_as_the_pod_would(tmp_path / "ok", monkeypatch)["step"] == 5520
+
+
+@pytest.mark.parametrize("relay,expect_ok", [
+    ([{"step": 7728, "files": SP_FILES}, {"step": 8832, "files": SP_8832, "actual": {**SP_8832, "model/config.json":
+                                                                                         "f" * 64}}], True),
+    ([{"step": 4416, "files": SP_FILES}, {"step": 5000, "files": SP_5520}], False),
+    ([{"step": 5520, "files": SP_5520}], True)])
+def test_whenever_the_check_passes_it_accepted_the_save_point_the_pod_restores(tmp_path, monkeypatch, relay, expect_ok):
+    """The invariant itself, on each case: a pass means the restore's choice is legal, at or after the evidence's step
+    and of the same run."""
+    _never_remove(monkeypatch)
+    step = relay[0]["step"] if relay[0]["step"] != 5520 else 4416
+    a = _resume(tmp_path, monkeypatch, step=step, relay=relay)
+    ok = FN.relay_basis(ARM_A, a)["problems"] == []
+    assert ok is expect_ok
+    got = _restore_as_the_pod_would(tmp_path, monkeypatch)
+    if ok:
+        chosen = next(r for r in relay if r["step"] == got["step"])
+        assert got["step"] >= step and got["step"] % 1104 == 0
+        assert chosen["files"]["resume_identity.json"] == SP_FILES["resume_identity.json"]

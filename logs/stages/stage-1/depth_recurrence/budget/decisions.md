@@ -1214,3 +1214,32 @@ New decision records of this owner are appended below.
     5,520. A newer save point of another resume identity, incomplete, unreadable, unplanned or with other LFS bytes
     is refused, including through the real `issue --arm --resume-from --dry-run`.
   - Tests: test_fl_next.py 51 passed (7 new); 4 mutations caught; depth_recurrence 297 passed.
+
+## 2026-12-19 (UTC) — FL-Next: the check and the real restore agree (maintainer review of 5ef62f2f); authorization unchanged
+
+- Maintainer: 5ef62f2f is accepted. An independent review reproduced two disagreements in the same restore flow; they
+  are fixed locally at $0, with the science, plans, budget scope and the earlier execution authorization unchanged.
+  1. Capacity used a bad newer save point. Evidence through 7,728; the relay holds a legal 7,728 and an 8,832 with
+     its LFS objects right but one small file's content wrong.
+     - Before: `relay_state` counted both, so the need was 8.47 GiB, while the restore takes 7,728 (20.50 GiB
+       needed, about 12.03 GiB under-asked).
+     - After: `relay_state(content=...)` (`session.restorable_content`, `published_check`) counts only what a restore
+       can take. The pre-issue check and the launch gate's `relay_room` both ask 20.50 GiB.
+     - The bad object stays in the live use: it advances no step, cuts no later upload and earns no early removal
+       credit.
+  2. The check's choice differed from the restore's. Evidence through 4,416; the relay holds a legal 4,416 and a
+     complete, unplanned 5,000.
+     - Before: the check skipped 5,000 and passed, while `restore_savepoint` takes 5,000.
+     - After: the check uses the restore's own selection, `train_driver.savepoint_choice` (the side-effect-free half
+       of `restore_savepoint`, extracted unchanged). It passes only when THAT save point is:
+       - at or after the evidence's step;
+       - legal (`_listed_problem`);
+       - the same run.
+       A complete but illegal candidate the pod would take refuses; no fallback is assumed.
+- Verified:
+  - test_fl_next.py: 56 passed (5 new, including the invariant "a pass means the restore's choice was accepted").
+    The 4,416-evidence / legal-5,520 resume still passes. Five mutations, each caught.
+  - Affected suites: 443 passed. One existing test's `relay_state` stub took the new keyword.
+  - The probe stand-in now reports only what the relay holds at a prefix.
+  - Nothing is removed and no evidence is rewritten by a check; the real restore still downloads and re-hashes before
+    it adopts.

@@ -924,6 +924,16 @@ def pair_relay_need(needs: dict[str, dict], margin_bytes: int) -> dict:
                     "(the relay lock serializes every rotation step; no arm's final waits on another arm's removal)"}
 
 
+def restorable_content(plan: dict):
+    """The content check a restore applies (`train_driver.published_check` under the plan's durability terms): what
+    the relay holds counts toward a takeover's rotation only when a restore could really take it. A save point whose
+    weights match but whose small files do not stays in the live use and advances nothing (maintainer review
+    2026-12-19)."""
+    from stages.teacher_parent_initialization import train_driver as TD
+    dur = TD.durability(plan)
+    return lambda rec: TD.published_check(rec, dur)
+
+
 def relay_room(v: Variant, kind: str, arm: str | None, evidence: dict, *,
                resume_from: str | None = None) -> tuple[bool, str]:
     """A build session: what the chain still adds -- its products (less those a takeover holds on the relay) and the
@@ -982,7 +992,7 @@ def relay_room(v: Variant, kind: str, arm: str | None, evidence: dict, *,
                 plan = json.loads((REPO / kind_plan(v, kind, x)).read_text())
                 evidence.setdefault("relay_reclaim", {})[x] = SL.reclaim_superseded(
                     x, plan=plan, record=REPO / v.logs / "storage/relay_reclaim.json")
-                state = SL.relay_state(x, plan=plan)
+                state = SL.relay_state(x, plan=plan, content=restorable_content(plan))
             finally:
                 from stages.single_operator_budget import common as SC
                 SC.restore(before)
@@ -1003,7 +1013,7 @@ def relay_room(v: Variant, kind: str, arm: str | None, evidence: dict, *,
         plan = json.loads((REPO / kind_plan(v, kind, arm)).read_text())
         evidence["relay_reclaim"] = SL.reclaim_superseded(arm, plan=plan,
                                                           record=REPO / v.logs / "storage/relay_reclaim.json")
-        state = SL.relay_state(arm, plan=plan)
+        state = SL.relay_state(arm, plan=plan, content=restorable_content(plan))
     finally:
         from stages.single_operator_budget import common as SC
         SC.restore(before)

@@ -987,34 +987,14 @@ def published_check(rec: dict, d: dict | None = None) -> dict:
             "extra_paths": got.get("extra_paths") or [], "error": str(got.get("error"))[:200] if got.get("error") else None}
 
 
-def restore_savepoint(ev_unit: Path, out_dir: Path, prefix: str | None = None, d: dict | None = None) -> dict | None:
-    """The latest LEGAL save point into ``out_dir/checkpoints``; None only when there is CONFIRMED to be none.
-    Candidates are the unit's verified, unremoved records in the evidence and, with ``prefix``, every pointer the relay
-    lists under ``<prefix>/savepoints`` -- a rotation whose records the lost pod never handed to the dev box. Each is
-    told apart four ways (review of 649a0034): COMPLETE AND RESTORABLE (`published_check`: every file there, LFS by the
-    server's sha256, small files by their content); EXISTS BUT INCOMPLETE (a listed pointer whose files are missing,
-    an unverified pointer, other bytes at its paths, or an evidence record the relay holds only in part or not at all);
-    NOT READABLE; CONFIRMED ABSENT (a listing that was read, naming nothing, and no evidence record).
+def savepoint_choice(ev_unit: Path, prefix: str | None = None, d: dict | None = None) -> dict:
+    """The selection half of `restore_savepoint`: which save point a restore takes, with no download and no write.
 
-    * The latest complete one is restored: an incomplete later one is passed over for an earlier legal one, and
-      recorded (``listed_not_restorable``). An evidence record checked incomplete is marked ``relay_incomplete``
-      (`note_relay_incomplete`): it never again counts as the latest durable save point, so the rotation never
-      removes the checkpoint restored here on its historical handoff. Evidence records older than the one restored are
-      not checked: it supersedes them.
-    * Nothing complete: unreadable -> `ListingUnreadable`; incomplete -> `CheckpointIncomplete`; never None, never a
-      unit sent back to step 0 over a checkpoint that exists. An evidence record LATER than the complete one that
-      could not be read also stops the restore (`ListingUnreadable`): what it holds is unknown, and the rotation would
-      count it as durable over the earlier one.
-    * The listing cannot be read: the evidence's own records are used when there are any (a later one the relay might
-      hold is then given up, and the steps after it are trained again); with none, the restore REFUSES.
-
-    The chosen save point is downloaded and re-hashed file by file (`relay.get`) BEFORE the evidence changes: only then
-    do listed save points enter ``savepoints.json`` as durable (which lets the rotation retire what they supersede) --
-    a checkpoint that is not shown restorable never makes the last legal one removable. Nothing is deleted here. The
-    result names the checkpoint actually restored: its tag and step, the attempt that wrote it, its identity
-    (`parallel_units.identity` of its files) and its resume identity's sha256."""
-    from shared.pod.parallel_units import identity
-    from stages.teacher_parent_initialization import relay as R
+    Both the pod's restore and a dev-box check (FL-Next's pre-issue resume basis, maintainer review 2026-12-19) read
+    it, so the save point a check accepts is the one the pod restores. Raises as `restore_savepoint` does
+    (`ListingUnreadable`, `CheckpointIncomplete`). Returns the chosen record (``rec``, None when there is CONFIRMED
+    to be none) and everything the restore needs to finish: every complete candidate, what was passed over, the
+    evidence's records and where they are."""
     d = d or DURABILITY
     p = ev_unit / "savepoints.json"
     held = read_json(p) if p.is_file() else []
@@ -1079,9 +1059,45 @@ def restore_savepoint(ev_unit: Path, out_dir: Path, prefix: str | None = None, d
         raise CheckpointIncomplete(f"{ev_unit.name}: the relay publishes or the evidence records save point(s) the "
                                    f"relay does not hold whole, and nothing else restores: {not_restorable}; refusing "
                                    "to train from step 0 over them (a person decides)")
-    if not cands:
+    rec = max(cands.values(), key=lambda r: r["step"]) if cands else None
+    return {"rec": rec, "cands": cands, "not_restorable": not_restorable, "incomplete_here": incomplete_here,
+            "held": held, "local": local, "found": found, "path": p}
+
+
+def restore_savepoint(ev_unit: Path, out_dir: Path, prefix: str | None = None, d: dict | None = None) -> dict | None:
+    """The latest LEGAL save point into ``out_dir/checkpoints``; None only when there is CONFIRMED to be none.
+    Candidates are the unit's verified, unremoved records in the evidence and, with ``prefix``, every pointer the relay
+    lists under ``<prefix>/savepoints`` -- a rotation whose records the lost pod never handed to the dev box. Each is
+    told apart four ways (review of 649a0034): COMPLETE AND RESTORABLE (`published_check`: every file there, LFS by the
+    server's sha256, small files by their content); EXISTS BUT INCOMPLETE (a listed pointer whose files are missing,
+    an unverified pointer, other bytes at its paths, or an evidence record the relay holds only in part or not at all);
+    NOT READABLE; CONFIRMED ABSENT (a listing that was read, naming nothing, and no evidence record).
+
+    * The latest complete one is restored: an incomplete later one is passed over for an earlier legal one, and
+      recorded (``listed_not_restorable``). An evidence record checked incomplete is marked ``relay_incomplete``
+      (`note_relay_incomplete`): it never again counts as the latest durable save point, so the rotation never
+      removes the checkpoint restored here on its historical handoff. Evidence records older than the one restored are
+      not checked: it supersedes them.
+    * Nothing complete: unreadable -> `ListingUnreadable`; incomplete -> `CheckpointIncomplete`; never None, never a
+      unit sent back to step 0 over a checkpoint that exists. An evidence record LATER than the complete one that
+      could not be read also stops the restore (`ListingUnreadable`): what it holds is unknown, and the rotation would
+      count it as durable over the earlier one.
+    * The listing cannot be read: the evidence's own records are used when there are any (a later one the relay might
+      hold is then given up, and the steps after it are trained again); with none, the restore REFUSES.
+
+    The chosen save point is downloaded and re-hashed file by file (`relay.get`) BEFORE the evidence changes: only then
+    do listed save points enter ``savepoints.json`` as durable (which lets the rotation retire what they supersede) --
+    a checkpoint that is not shown restorable never makes the last legal one removable. Nothing is deleted here. The
+    result names the checkpoint actually restored: its tag and step, the attempt that wrote it, its identity
+    (`parallel_units.identity` of its files) and its resume identity's sha256."""
+    from shared.pod.parallel_units import identity
+    from stages.teacher_parent_initialization import relay as R
+    d = d or DURABILITY
+    sel = savepoint_choice(ev_unit, prefix, d)
+    if sel["rec"] is None:
         return None
-    rec = max(cands.values(), key=lambda r: r["step"])
+    rec, cands, not_restorable, incomplete_here = sel["rec"], sel["cands"], sel["not_restorable"], sel["incomplete_here"]
+    held, local, found, p = sel["held"], sel["local"], sel["found"], sel["path"]
     ckpt = out_dir / "checkpoints" / rec["tag"]
     nbytes = sum((rec.get("bytes") or {}).values())
     got = R.run_online("get", {"record": rec, "dest": str(ckpt)},

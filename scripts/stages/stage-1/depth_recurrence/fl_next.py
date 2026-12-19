@@ -1627,7 +1627,9 @@ def relay_basis(arm: str | None, resume: str | None, *, logs: Path | None = None
             return got
         before = DC.bind_for(x, v.kind_designs.get(KIND))
         try:
-            state = SL.relay_state(x, list_records=lr, lfs_sha=lfs_sha, plan=plan)
+            #: what a restore can really take (content probed, `session.restorable_content`): an object that fails it
+            #: stays in the live use and advances nothing, exactly as the launch gate reads it
+            state = SL.relay_state(x, list_records=lr, lfs_sha=lfs_sha, plan=plan, content=S.restorable_content(plan))
         finally:
             SC.restore(before)
         held[x] = {u: {"save_points": s["save_points"], "final": s["final"], "not_reusable": len(s["not_reusable"])}
@@ -1657,23 +1659,25 @@ def relay_basis(arm: str | None, resume: str | None, *, logs: Path | None = None
 
 def _resume_basis_problems(arm: str, plan: dict, rstate: dict, state: dict, seen: dict, evidence_root: Path, *,
                            lfs_sha=None) -> list[str]:
-    """Each unit the archive's evidence resumes, against what the pod's restore would find on the relay.
+    """Each unit the archive's evidence resumes, against what the pod's restore will REALLY take.
 
-    - **A durable final in the evidence.** The relay must hold a verified final.
-    - **A save point at step N in the evidence.** The pod restores the latest save point the relay lists whose files
-      it holds whole, passing over an incomplete later one (`train_driver.restore_savepoint`). That save point must
-      be at step N or LATER. It must also pass the existing validity check (`single_operator_budget.launch.
-      _listed_problem`): this arm's and unit's planned save point, verified, every LFS object the record's, and
-      every small file's content the record's (`train_driver.published_check`, a probe of what the relay holds).
-      Further:
-      - at step N, it holds exactly the files the evidence recorded;
-      - at a later step, it carries the evidence's resume identity at N (``resume_identity.json``: the same data and
-        initialization, the identity rule `reclaim_superseded` applies before it keeps one save point over
-        another). This is a rotation the lost pod never handed to the dev box, which `attempt_budget.resume_state`
-        allows for.
+    - **A durable final in the evidence.** The relay must hold a verified final whose content is the record's.
+    - **A save point at step N in the evidence.** The save point is read with the restore's own selection
+      (`train_driver.savepoint_choice`, the half of `restore_savepoint` that chooses, run on the archived evidence
+      and the relay's listing): the latest listed or recorded save point whose files the relay holds whole. The
+      check passes only when THAT save point is:
+      - at step N or later: an earlier one would train steps this attempt was not priced for;
+      - legal for this arm and unit (`single_operator_budget.launch._listed_problem`): its planned step and path,
+        verified, its LFS objects the record's, its content probed;
+      - the same run: at N, the evidence's files; at a later step, the evidence's resume identity
+        (``resume_identity.json``: the same data and initialization, `reclaim_superseded`'s rule).
 
-      An incomplete, unreadable, unplanned or other-identity save point never passes. Nothing is written to the
-      evidence: the pod restores and re-hashes the save point before the evidence adopts it. Nothing is removed.
+      A complete but illegal candidate the restore would take (an unplanned step, for one) refuses. The check never
+      assumes a fallback the pod would not make (maintainer review 2026-12-19). A restore that would stop
+      (`ListingUnreadable`, `CheckpointIncomplete`) refuses too.
+
+      Nothing is written to the evidence (the pod restores, downloads and re-hashes before it adopts), and nothing
+      is removed.
     - **Step 0 with no final.** Nothing is needed on the relay."""
     from stages.single_operator_budget import launch as SL
     from stages.teacher_parent_initialization import train_driver as TD
@@ -1686,37 +1690,43 @@ def _resume_basis_problems(arm: str, plan: dict, rstate: dict, state: dict, seen
         up = f"{plan['relay_prefix_root']}/{arm}/{name}"
         if u.get("final_durable"):
             if not rel_state.get("final"):
-                bad.append(f"{arm}/{name}: the evidence holds a durable final the relay does not hold verified")
+                bad.append(f"{arm}/{name}: the evidence holds a durable final the relay does not hold whole and verified")
             continue
         n = int(u.get("from_step") or 0)
         if n <= 0:
             continue
-        ev = evidence_root / name / "savepoints.json"
+        ev_unit = evidence_root / name
+        ev = ev_unit / "savepoints.json"
         want = next((r.get("files_sha256") for r in (read_json(ev) if ev.is_file() else [])
                      if int(r.get("step", -1)) == n), None)
         if not want:
             bad.append(f"{arm}/{name}: the evidence ({ev}) records no files for step {n}")
             continue
-        cfg = units[name]["config"]
-        every, total = int(cfg["checkpoint"]["save_every"]), int(cfg["schedule"]["total_steps"])
-        listed = (seen.get(f"{up}/savepoints") or {}).get("records", [])
-        chosen, passed_over = None, []
-        for x in sorted(listed, key=lambda x: -int(x["record"].get("step", -1))):
-            step = int(x["record"].get("step", -1))
-            if step < n:
-                break
-            why = SL._listed_problem(x, up=up, kind="savepoints", every=every, total=total, lfs_sha=lfs,
-                                     content=lambda rec: TD.published_check(rec, dur))
-            if why is None:
-                chosen = x["record"]
-                break
-            passed_over.append(f"step {step}: {why}")
-        if chosen is None:
-            steps = sorted(int(x["record"].get("step", -1)) for x in listed)
-            bad.append(f"{arm}/{name}: no complete, legal save point at step {n} or later on the relay (listed steps "
-                       f"{steps or 'none'}{'; ' if passed_over else ''}{'; '.join(passed_over)}): no legal resume basis")
+        try:
+            rec = TD.savepoint_choice(ev_unit, up, dur)["rec"]
+        except (TD.ListingUnreadable, TD.CheckpointIncomplete) as exc:
+            bad.append(f"{arm}/{name}: the pod's restore would stop ({type(exc).__name__}: {str(exc)[:300]}): no legal "
+                       "resume basis")
             continue
-        got, m = chosen.get("files_sha256") or {}, int(chosen["step"])
+        if rec is None:
+            bad.append(f"{arm}/{name}: the pod's restore finds no save point the relay holds whole: no legal resume "
+                       f"basis for step {n}")
+            continue
+        m = int(rec.get("step", -1))
+        if m < n:
+            bad.append(f"{arm}/{name}: the pod's restore would take step {m}, before the evidence's step {n} (no "
+                       f"complete, legal save point at step {n} or later on the relay): no legal resume basis")
+            continue
+        cfg = units[name]["config"]
+        why = SL._listed_problem({"record": rec, "present": True}, up=up, kind="savepoints",
+                                 every=int(cfg["checkpoint"]["save_every"]),
+                                 total=int(cfg["schedule"]["total_steps"]), lfs_sha=lfs,
+                                 content=lambda r: TD.published_check(r, dur))
+        if why:
+            bad.append(f"{arm}/{name}: the pod's restore would take step {m}, which is {why}: refused, never assumed "
+                       "to fall back")
+            continue
+        got = rec.get("files_sha256") or {}
         if m == n and got != want:
             bad.append(f"{arm}/{name}: the relay's save point at step {n} holds other files than the evidence recorded "
                        f"(resume identity not the same)")

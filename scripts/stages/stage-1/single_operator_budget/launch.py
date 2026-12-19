@@ -218,11 +218,14 @@ def rotation_need(plan: dict, state: dict, sizes: dict) -> dict:
             "rule": "the peak of bytes uploaded minus bytes removed over the remaining rotation (rotation_need)"}
 
 
-def relay_state(arm: str, *, list_records=None, lfs_sha=None, plan: dict | None = None) -> dict:
+def relay_state(arm: str, *, list_records=None, lfs_sha=None, plan: dict | None = None, content=None) -> dict:
     """What the relay holds for the arm's units NOW ($0, read-only): each unit's save points and final whose record is
     verified, whose files are all listed, and whose LFS objects carry the record's sha256 (a size or hash that differs
     is not reusable and is reported, never counted). ``plan``: the arm's training plan (the committed SOB1 one unless
-    given: a study binding this chain passes its own)."""
+    given: a study binding this chain passes its own). ``content`` (`train_driver.published_check`): every small
+    file's CONTENT must be the record's too -- what a restore can really take (`train_driver.savepoint_choice`). An
+    object that fails it stays in the relay's live use, but it is not counted: it advances no step and earns no credit
+    for a later removal (maintainer review 2026-12-19)."""
     from stages.teacher_parent_initialization import train_driver as TD
     plan = plan if plan is not None else json.loads((REPO / plan_path(arm)).read_text())
     list_records = list_records or (lambda prefix: TD.list_records(prefix, TD.durability(plan)))
@@ -239,9 +242,14 @@ def relay_state(arm: str, *, list_records=None, lfs_sha=None, plan: dict | None 
                 ok = bool(x.get("present") and rec.get("verified") and big)
                 got = lfs_sha(list(big)) if ok else {}
                 bad = [q for q, v in big.items() if got.get(q) != v]
+                chk = content(rec) if (content is not None and ok and not bad) else None
                 if not ok or bad:
                     row["not_reusable"].append({"prefix": rec.get("prefix"), "why": "not present or not verified"
                                                 if not ok else f"LFS sha256 differs at {bad}"})
+                elif chk is not None and not chk.get("ok"):
+                    row["not_reusable"].append({"prefix": rec.get("prefix"), "why": (
+                        f"its files on the relay are not the record's ({chk.get('state')}: missing {chk.get('missing')}, "
+                        f"other bytes {chk.get('mismatched')}{', unreadable' if not chk.get('readable') else ''})")})
                 elif kind == "final":
                     row["final"] = True
                 else:

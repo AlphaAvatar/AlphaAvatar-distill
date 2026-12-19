@@ -569,7 +569,8 @@ def test_the_launch_gate_asks_the_relay_for_the_storage_plans_need_margin_includ
     unit = plan["unit_order"][0]
     state = {"now": {}}
     monkeypatch.setattr(SL, "reclaim_superseded", lambda arm_, plan=None, record=None: {"stub": True})
-    monkeypatch.setattr(SL, "relay_state", lambda arm_, plan=None: state["now"])
+    #: the whole relay state is the stand-in here; the gate's content check (`session.restorable_content`) is part of it
+    monkeypatch.setattr(SL, "relay_state", lambda arm_, plan=None, content=None: state["now"])
     room = {"bytes": 0}
     asked = []
     monkeypatch.setattr(HC, "would_accept", lambda repo, sizes, tok: asked.append(sum(sizes)) or SimpleNamespace(

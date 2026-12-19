@@ -1,6 +1,6 @@
 # FL-Next（后一保留层补位）：V3-MSE-R-FL-Next 与 V3-MSE-U-FL-Next 的训练前准备
 
-**状态（2026-12-19 UTC）：AUTHORIZED（维护者 2026-12-19 给出完整执行授权）。发行前最后的 $0 修复已完成（第三次修订：relay 比归档证据更新时的恢复依据），等待 U-FL-Merge 完整收尾后按第 10 节执行。**
+**状态（2026-12-19 UTC）：AUTHORIZED（维护者 2026-12-19 给出完整执行授权）。发行前 $0 修复已完成（第三、四次修订：relay 比归档证据更新时的恢复依据；检查与真实恢复一致），等待 U-FL-Merge 完整收尾后按第 10 节执行。**
 
 - **依据**：
   - 维护者 2026-12-18 简报；
@@ -328,8 +328,8 @@ span j 以 K[j] 结尾，块 j 在其 span 的每个位置连续执行一次。
 | `merge_complete` | U-FL-Merge 收尾 COMPLETE，且收尾记录显示**这个** final 在其训练计划下完成两种模式评测（`ufl_merge.retire_problems`） |
 | `no_pod` | 账户上没有任何 pod。读快照中未过滤的 pod 列表：持仓读数会过滤掉"预期中"的 pod，不能用它判断"没有 pod"。"没有 pod"也不代替 Merge 完整收尾 |
 | `arms_bound` | 本次 attempt 训练的每一臂：计划由它自己的 init 记录推导（路径与 sha256），计划绑定该记录的执行身份，权重是原臂的，计划要求在会话中运行自己的引擎检查、不复用任何既有 PASS；整套准备检查（`fl_next.py check`）成立 |
-| `resume_basis` | 首次双路 attempt：不需要恢复。单臂接续需满足：(1) 恢复记录属于本臂，且显示双路曾释放本臂（`session.single_arm_problems`）；(2) 记录绑定到所给的 archive（`resume_state_for`）；(3) relay 上 pod 恢复时实际会取的那个保存点必须在证据所记步数或其后。pod 的规则见 `train_driver.restore_savepoint`：取 relay 列出的、文件完整的最新保存点，不完整的较新保存点会被跳过。这个保存点要通过既有合法性检查 `_listed_problem`：本臂本单元的计划步、已校验、LFS 对象一致，小文件内容由 `published_check` 探测一致。步数相同时，文件须与证据一致；步数更新时（丢失的 pod 来不及交回开发机的轮转），`resume_identity.json` 须与证据在该步的相同，即同一数据与初始化。证据记有 final 时，relay 上须有已校验的 final。身份不符、内容不完整、无法读取、非计划步、没有合法依据，都拒绝；检查不写证据、不删除对象 |
-| `relay_room` | relay **当前**余量覆盖本次 attempt 还要写入的部分（`relay_basis`）。先读出 relay 上每臂已有的合法保存点和 final（`relay_state`，与启动门槛读法相同），再按剩余轮转算需要（`training_relay_need`；双路用 `pair_relay_need`）。已有对象已在实时用量里，不重复要求；尚未发生的释放不算；检查只读，不删除任何对象，尤其不删最后一个合法保存点 |
+| `resume_basis` | 首次双路 attempt：不需要恢复。单臂接续需满足：(1) 恢复记录属于本臂，且显示双路曾释放本臂（`session.single_arm_problems`）；(2) 记录绑定到所给的 archive（`resume_state_for`）；(3) 用 pod 恢复函数自己的选择逻辑 `train_driver.savepoint_choice`，读归档证据和 relay 列表，确定 pod 实际会恢复的保存点。这段逻辑是从 `restore_savepoint` 拆出来的，没有副作用。检查只在这个保存点满足以下全部条件时通过：在证据所记步数或其后；通过 `_listed_problem`（计划步、路径、已校验、LFS 一致、内容探测）；属于同一 run（同一步文件一致，较新步 `resume_identity.json` 相同）。如果 pod 会选中一个完整但非法的较新候选（例如非计划步），检查直接拒绝，不假定 pod 会回退。证据记有 final 时，relay 上须有已校验的 final。检查不写证据、不删除对象 |
+| `relay_room` | relay **当前**余量覆盖本次 attempt 还要写入的部分（`relay_basis`）。先读出 relay 上每臂已有、且可被恢复实际采用的保存点和 final：`relay_state` 加内容探测 `session.restorable_content`，与启动门槛 `relay_room` 用同一读法；权重对、小文件内容不对的对象仍计入实时用量，但不推进步数、不减少后续上传预算、不提前算释放空间。再按剩余轮转算需要（`training_relay_need`；双路用 `pair_relay_need`）。已有对象已在实时用量里，不重复要求；检查只读，不删除任何对象 |
 | `dev_box` | 开发机扣除所有尚未发生的必要写入后，每一档都保留至少 2 GiB（第 8.2 节）。任一臂未完成时，为下一次会话预留其证据上限（`arms_done` 按臂判断）。启动器的证据空间检查不代替这一项 |
 | `funding` | 用发行方自己的检查判断本次 attempt：(1) 请求的上限不超过本臂（或双路）的单次上限（`session_terms`）；(2) 上限加预留落在累计额度剩余、项目上限剩余和余额之内（`reserve_problems`、`funding_problems`）；(3) attempt 本身可行（`session.attempt`：单臂只能接续、不超过此刻可用额度、剩余工作在可买的分钟内）。不再要求整轮最初的 $72.8696 + $1，也不绕过累计上限 |
 
@@ -723,6 +723,28 @@ $PY $L issue --kind $K --arm $ARM --resume-from "$ARCHIVE" --run-id $RUN --expec
 | 开发机（A 已完成、B 待接续） | `pair_closed_out` 命中 A 的 COMPLETE，下一次会话证据预留为 0 | `arms_done` 只记 A，为 B 预留 1,610,612,736 B（1.5 GiB） |
 
 - **受影响的既有测试**：结果见第 13.2 节。
+
+**第四次修订（2026-12-19，检查与真实恢复保持一致）**：
+
+- **`test_fl_next.py` 共 56 个，全部通过**。新增 5 个：
+  - **审核反例 1**：证据到第 7,728 步，relay 上 7,728 合法，8,832 的权重和 optimizer LFS 都对、路径齐全，但一个小文件内容不符。真实恢复取 7,728。发行前检查和启动门槛 `relay_room` 都按 7,728 之后的轮转要求 20.50 GiB，不再是 8.47 GiB；坏的 8,832 计为不可复用对象。
+  - **审核反例 2**：证据到第 4,416 步，relay 上 4,416 合法，另有完整但非计划步的 5,000。真实恢复会取 5,000，检查拒绝。
+  - **不变量**（三种情形参数化）：只要检查通过，它认可的就是真实恢复会取的保存点，且该保存点合法、不早于证据、属于同一 run。
+- **原有测试保持通过**："证据 4,416、relay 合法 5,520"的接续、同一步恢复、资金、增量空间、证据预留。
+- **内容探测替身改为如实比对**：只有 relay 在该前缀确实持有的文件才算完整。检查仍只允许探测，不删除、不改写证据。真实恢复仍要先下载并重新哈希，之后才采纳。
+- **变异检查**：五处逐一改坏，都被测试抓住，改动后都已还原：检查不做内容探测；启动门槛不做内容探测；`relay_state` 忽略内容结果；恢复所选保存点不经合法性检查；恢复点早于证据仍放行。
+- **修复前后**（旧代码取自 `5ef62f2f`）：
+
+| 情形 | 修复前 | 修复后 |
+| --- | --- | --- |
+| 证据 7,728；relay 合法 7,728，加上小文件内容不符的 8,832 | 检查通过；relay 状态计为 [7728, 8832]；按 8.47 GiB 要求，低估约 12.03 GiB | 检查通过；relay 状态计为 [7728]；检查与启动门槛都按 20.50 GiB 要求；真实恢复取 7,728 |
+| 证据 4,416；relay 合法 4,416，加上完整但非计划步的 5,000 | 检查通过，而真实恢复取 5,000 | 拒绝："the pod's restore would take step 5000, which is not one of this unit's planned save points" |
+
+- **共享代码改动**：
+  - `train_driver.py`：把 `restore_savepoint` 的选择部分拆成 `savepoint_choice`，行为不变，相关恢复测试全部通过；
+  - `single_operator_budget/launch.py`：`relay_state` 新增可选参数 `content`，默认不变；
+  - `depth_merge/session.py`：`relay_room` 用 `restorable_content` 读取 relay 状态。
+- **受影响的测试**：depth_recurrence、depth_merge、single_operator_budget、teacher_parent_initialization（takeover 与 teacher_parent），合计 443 个通过。其中一个既有测试替身了 `relay_state`，按新参数更新了签名。
 
 **第三次修订（2026-12-19，发行前最后的 $0 修复）**：
 
