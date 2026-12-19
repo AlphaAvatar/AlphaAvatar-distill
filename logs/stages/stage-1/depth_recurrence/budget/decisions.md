@@ -1308,3 +1308,19 @@ New decision records of this owner are appended below.
   2 GiB.
 - Tests: the relocation fixtures now start from the pinned bytes recovered from git history. test_fl_next,
   test_ufl_merge and test_artifact_location: 98 passed.
+
+## 2026-12-19 (UTC) — FL-Next pair session issued and launched (v3_mse_fl_next_train_20261219_124641)
+
+- Issued at $72.86 (the cap $72.8696 rounded down to the cent; expected $55.43): 1,801.8 driver minutes, hard
+  terminate 1,943.9 min, 200 GB Container Disk. The seven pre-issue checks passed again in the issuer, recorded in
+  `governance/readiness.json`. Session commit 5dcafc2e; bundle aad_autoinit_5dcafc2e.bundle.
+- Real dry runs passed every gate:
+  - 2 x L40S at no more than $2.22/h, quoted $2.18/h;
+  - all-in $72.8578 inside $72.86;
+  - the relay accepted 59.49 GiB;
+  - the evidence room held;
+  - one GPU per arm.
+- Launched 12:50:48Z: pod nffoa0jov81h9r at $2.18/h; watchdog hard 1,944 min ($71.92); setup done 12:55:55Z.
+  - Both arms' own engine checks PASSED (U-FL-Next 13:00:10Z, R-FL-Next 13:00:15Z): HF cache and vLLM equal to the
+    unrolled control, the shared-cache fault detected, every logical layer's cache entries right.
+  - The pair was released at 13:00:30Z; both train at about 8.3 s/step.

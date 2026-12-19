@@ -9,7 +9,7 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. U-FL-MERGE COMPLETE 2026-12-19 (BELOW U-FL AND R IN BOTH MODES, SINGLE SEED). FL-NEXT AUTHORIZED (maintainer 2026-12-19), BEING ISSUED. NO POD, NO VOLUME (as read live 2026-12-19T12:09Z; a session reads the provider live before acting).**
+**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. U-FL-MERGE COMPLETE 2026-12-19 (BELOW U-FL AND R IN BOTH MODES, SINGLE SEED). FL-NEXT PAIR SESSION RUNNING (v3_mse_fl_next_train_20261219_124641, pod nffoa0jov81h9r, 2 x L40S at $2.18/h, $72.86 cap; both engine checks PASSED, training from 13:00:30Z). ONE POD BILLING, NO VOLUME (as read live 2026-12-19T12:50Z; a session reads the provider live before acting).**
 - **FL-Next revision PREPARED at $0 (maintainer 2026-12-19: science accepted; `FL_NEXT.md` section 13).** Dev box: 1.023
   GiB freed (df), lowest remaining stage 2.358 GiB. `relocate_dms_option_a.py --fl-next-final ARM` implemented and
   dry-run (nothing fetched or retired). Pins hold through verified relocations (`artifact_location.pinned_record_holds`).
