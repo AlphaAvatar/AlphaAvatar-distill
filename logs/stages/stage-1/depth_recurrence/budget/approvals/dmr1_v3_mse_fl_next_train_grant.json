@@ -1,0 +1,864 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "DMR1-R",
+ "status": "granted",
+ "granted_by": "maintainer",
+ "decision": "\u7ef4\u62a4\u8005 2026-12-19\uff08\u5ba1\u6838 5ef62f2f \u540e\u7684\u5b8c\u6574\u6267\u884c\u6388\u6743\uff0c\u6700\u540e\u4fee\u590d 40d93542 \u7ecf\u540c\u65e5\u5ba1\u6838\u63a5\u53d7\uff09\uff1a\u300c\u6211\u6279\u51c6\u9879\u76ee\u7d2f\u8ba1\u4e0a\u9650\u7531 $1,465 \u63d0\u9ad8\u5230 $1,510\u3002\u300d\u300c\u6279\u51c6 v3_mse_fl_next_train\uff1a\u9884\u8ba1\u8d39\u7528 $55.43\uff1b\u5355\u6b21\u53ca\u5168\u90e8 attempt \u7684\u7d2f\u8ba1\u8d39\u7528\u4e0a\u9650 $72.8696\uff1b\u6536\u5c3e\u9884\u7559 $1.00\uff1b\u53d1\u884c\u91d1\u989d\u6309\u73b0\u6709\u89c4\u5219\u5411\u4e0b\u53d6\u6574\u5230\u5206\uff1b\u5355\u81c2\u63a5\u7eed\u4e0d\u8d85\u8fc7\u8be5\u81c2\u7684\u5355\u6b21\u4e0a\u9650 $36.0138\uff0c\u540c\u65f6\u4e0d\u5f97\u8d85\u8fc7\u6574\u8f6e\u5269\u4f59\u7d2f\u8ba1\u989d\u5ea6\u548c\u5b9e\u9645\u53ef\u7528\u8d44\u91d1\u3002\u91cd\u8bd5\u3001\u4fee\u590d\u6216\u63a5\u7eed\u4e0d\u91cd\u7f6e\u7d2f\u8ba1\u4e0a\u9650\uff0c\u4e0d\u81ea\u52a8\u589e\u52a0\u9879\u76ee\u4e0a\u9650\u3002\u300d\u672c\u8f6e\u53ea\u8fd0\u884c depth_loop_rfl_next_mse \u4e0e depth_loop_ufl_next_mse\uff08seed 20260726\uff0c\u5404 9,701 \u6b65\uff0c\u4e24\u79cd\u6a21\u5f0f\u8bc4\u6d4b\uff09\u3002\u9996\u6b21\u4f1a\u8bdd\u4e00\u53f0 secure pod\u3001\u4e24\u5f20 L40S\uff08\u6bcf\u5f20 \u2264 $1.11/h\uff0c\u6574\u53f0 \u2264 $2.22/h\uff09\uff0c\u4efb\u610f\u6709\u5e93\u5b58\u7684\u6570\u636e\u4e2d\u5fc3\uff0cContainer Disk \u2264 200 GB\uff1b\u5408\u6cd5\u5355\u81c2\u63a5\u7eed\u4e00\u5f20 L40S\u3001Container Disk \u2264 150 GB\uff1b\u4e0d\u521b\u5efa Network Volume\uff0c\u4e0d\u8d2d\u4e70 HF \u5b58\u50a8\uff0c\u4e0d\u81ea\u52a8\u542f\u52a8\u7b2c\u4e8c\u4e2a seed\u3002\u5145\u503c\u6838\u5b9e\uff08\u53ea\u8bfb\uff0c2026-12-19T12:09Z\uff09\uff1a\u4f59\u989d $93.35\uff0c\u6bd4\u6309\u8d26\u5355\u63a8\u7b97\u7684 $43.12 \u591a $50.23\uff0c$45 \u5df2\u5230\u8d26\u3002",
+ "kind": "v3_mse_fl_next_train",
+ "project_cumulative_cap_usd": 1510.0,
+ "recorded_utc": "2026-12-19T12:17:42Z",
+ "scope": "ONE pair session: V3-MSE-R-FL-Next and V3-MSE-U-FL-Next on one pod with two L40S (one per arm), released together, each with its own engine check; a later attempt of an arm that is not done runs it alone (--arm)",
+ "ceiling_usd": 72.8696,
+ "per_session_hard_cap_usd": 72.8696,
+ "teardown_reserve_usd": 1.0,
+ "kinds": {
+  "v3_mse_fl_next_train": {
+   "driver_minutes": 1802.1,
+   "expected_usd": 55.43,
+   "per_session_hard_cap_usd": 72.8696,
+   "unit_deadline_hours": 26.18,
+   "attempt_rule": {
+    "schema": "aadistill.dmr1.attempt_rule/v1",
+    "bound_factor": 1.5,
+    "init_fetch_minutes": 30.0,
+    "evaluation_minutes_measured": {
+     "H-T": 86.43,
+     "H-N": 11.75
+    },
+    "final_copy_minutes_measured": 1.35,
+    "closeout_minutes": 10.0,
+    "training": {
+     "total_steps": 9701,
+     "step_seconds_expected": 8.4259,
+     "monitor_steps": [
+      0,
+      100,
+      1212,
+      3636,
+      6060,
+      8484,
+      9701
+     ],
+     "monitor_node_seconds": 40.0
+    },
+    "measured_in": {
+     "fl_pair": "v3_mse_fl_train_20261215_153450"
+    },
+    "basis": "measured: the FL pair session's slowest arm (v3_mse_fl_train_20261215_153450): setup-to-train-start, step time (training minutes / 9,701 steps, validations, monitor nodes and save points included, two trainers on one pod), both evaluations and the final's copy (upload + verifying download); assumed: 40 s per monitor node, 30 min for the init's fetch, 10 min closeout",
+    "price_usd_per_hour": 2.22,
+    "setup_to_train_start_minutes_measured": 6.62,
+    "pair": {
+     "arms": 2,
+     "barrier_timeout_minutes": 20.0,
+     "child_margin_minutes": 5.0,
+     "barrier_allowance_minutes": 25.0,
+     "first_ready_timeout_minutes": 90.0,
+     "relay_serialization_minutes": 6.05,
+     "step_slowdown_assumed": 0.05,
+     "basis": "barrier: the coordinator's timeout + the children's margin (pair_driver); relay: the other arm's final copy and one save-point rotation (V3-MSE-R's slowest: upload + verify, + 1.0 min assumed handoff and removal), serialized by the relay lock; setup x 1.2 and the step slowdown ASSUMED (two engine checks and two trainers on one pod), measured by the first pair session"
+    }
+   },
+   "per_arm": {
+    "depth_loop_rfl_next_mse": {
+     "unit_deadline_hours": 26.19,
+     "driver_minutes": 1769.6,
+     "per_session_hard_cap_usd": 36.0138,
+     "expected_usd": 27.71,
+     "attempt_rule": {
+      "schema": "aadistill.dmr1.attempt_rule/v1",
+      "bound_factor": 1.5,
+      "init_fetch_minutes": 30.0,
+      "evaluation_minutes_measured": {
+       "H-T": 86.43,
+       "H-N": 11.75
+      },
+      "final_copy_minutes_measured": 1.35,
+      "closeout_minutes": 10.0,
+      "training": {
+       "total_steps": 9701,
+       "step_seconds_expected": 8.4259,
+       "monitor_steps": [
+        0,
+        100,
+        1212,
+        3636,
+        6060,
+        8484,
+        9701
+       ],
+       "monitor_node_seconds": 40.0
+      },
+      "measured_in": {
+       "fl_pair": "v3_mse_fl_train_20261215_153450"
+      },
+      "basis": "measured: the FL pair session's slowest arm (v3_mse_fl_train_20261215_153450): setup-to-train-start, step time (training minutes / 9,701 steps, validations, monitor nodes and save points included, two trainers on one pod), both evaluations and the final's copy (upload + verifying download); assumed: 40 s per monitor node, 30 min for the init's fetch, 10 min closeout",
+      "price_usd_per_hour": 1.11,
+      "setup_to_train_start_minutes_measured": 5.52
+     }
+    },
+    "depth_loop_ufl_next_mse": {
+     "unit_deadline_hours": 26.19,
+     "driver_minutes": 1769.6,
+     "per_session_hard_cap_usd": 36.0138,
+     "expected_usd": 27.71,
+     "attempt_rule": {
+      "schema": "aadistill.dmr1.attempt_rule/v1",
+      "bound_factor": 1.5,
+      "init_fetch_minutes": 30.0,
+      "evaluation_minutes_measured": {
+       "H-T": 86.43,
+       "H-N": 11.75
+      },
+      "final_copy_minutes_measured": 1.35,
+      "closeout_minutes": 10.0,
+      "training": {
+       "total_steps": 9701,
+       "step_seconds_expected": 8.4259,
+       "monitor_steps": [
+        0,
+        100,
+        1212,
+        3636,
+        6060,
+        8484,
+        9701
+       ],
+       "monitor_node_seconds": 40.0
+      },
+      "measured_in": {
+       "fl_pair": "v3_mse_fl_train_20261215_153450"
+      },
+      "basis": "measured: the FL pair session's slowest arm (v3_mse_fl_train_20261215_153450): setup-to-train-start, step time (training minutes / 9,701 steps, validations, monitor nodes and save points included, two trainers on one pod), both evaluations and the final's copy (upload + verifying download); assumed: 40 s per monitor node, 30 min for the init's fetch, 10 min closeout",
+      "price_usd_per_hour": 1.11,
+      "setup_to_train_start_minutes_measured": 5.52
+     }
+    }
+   }
+  }
+ },
+ "ceiling_rule": "the pair session's cap is the kind's CUMULATIVE ceiling over every attempt: a later attempt of an arm that is not done runs it alone, resumed from its last verified save point, at what the ceiling leaves",
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 2,
+ "hardware": "ONE pod with two NVIDIA L40S (one per arm), secure cloud, at most $1.11/h per GPU, any datacenter with stock, 200 GB container disk (a single-arm attempt 150 GB), no network volume; an A100 only after a measured L40S out-of-memory",
+ "terms": {
+  "kind": "v3_mse_fl_next_train",
+  "gpus": 2,
+  "fl_pair_measured": {
+   "run": "v3_mse_fl_train_20261215_153450",
+   "per_arm": {
+    "depth_loop_rfl_mse": {
+     "setup": 7.83,
+     "engine_check": 5.0,
+     "setup_to_train_start": 5.52,
+     "training": 1356.67,
+     "final_durable": 1.67,
+     "evaluation_thinking": 83.85,
+     "evaluation_non_thinking": 11.25,
+     "session_end": 8.92,
+     "save_point_copy_max": 3.7,
+     "final_copy": 1.22
+    },
+    "depth_loop_ufl_mse": {
+     "setup": 7.83,
+     "engine_check": 5.0,
+     "setup_to_train_start": 5.52,
+     "training": 1362.33,
+     "final_durable": 1.75,
+     "evaluation_thinking": 86.43,
+     "evaluation_non_thinking": 11.75,
+     "session_end": 0.08,
+     "save_point_copy_max": 3.62,
+     "final_copy": 1.35
+    }
+   },
+   "slowest_arm": {
+    "setup": 7.83,
+    "engine_check": 5.0,
+    "setup_to_train_start": 5.52,
+    "training": 1362.33,
+    "final_durable": 1.75,
+    "evaluation_thinking": 86.43,
+    "evaluation_non_thinking": 11.75,
+    "session_end": 8.92,
+    "save_point_copy_max": 3.7,
+    "final_copy": 1.35
+   },
+   "step_seconds_slowest": 8.4259,
+   "created_to_all_done_minutes": 1475.69,
+   "elapsed_minutes": 1479.81,
+   "price_per_hour": 2.18,
+   "all_in_usd": 54.7794,
+   "gpu_usd": 53.7665,
+   "disk_usd": 1.0129,
+   "container_disk_gb": 300
+  },
+  "attempt_rule": {
+   "schema": "aadistill.dmr1.attempt_rule/v1",
+   "bound_factor": 1.5,
+   "init_fetch_minutes": 30.0,
+   "evaluation_minutes_measured": {
+    "H-T": 86.43,
+    "H-N": 11.75
+   },
+   "final_copy_minutes_measured": 1.35,
+   "closeout_minutes": 10.0,
+   "training": {
+    "total_steps": 9701,
+    "step_seconds_expected": 8.4259,
+    "monitor_steps": [
+     0,
+     100,
+     1212,
+     3636,
+     6060,
+     8484,
+     9701
+    ],
+    "monitor_node_seconds": 40.0
+   },
+   "measured_in": {
+    "fl_pair": "v3_mse_fl_train_20261215_153450"
+   },
+   "basis": "measured: the FL pair session's slowest arm (v3_mse_fl_train_20261215_153450): setup-to-train-start, step time (training minutes / 9,701 steps, validations, monitor nodes and save points included, two trainers on one pod), both evaluations and the final's copy (upload + verifying download); assumed: 40 s per monitor node, 30 min for the init's fetch, 10 min closeout",
+   "price_usd_per_hour": 2.22,
+   "setup_to_train_start_minutes_measured": 6.62,
+   "pair": {
+    "arms": 2,
+    "barrier_timeout_minutes": 20.0,
+    "child_margin_minutes": 5.0,
+    "barrier_allowance_minutes": 25.0,
+    "first_ready_timeout_minutes": 90.0,
+    "relay_serialization_minutes": 6.05,
+    "step_slowdown_assumed": 0.05,
+    "basis": "barrier: the coordinator's timeout + the children's margin (pair_driver); relay: the other arm's final copy and one save-point rotation (V3-MSE-R's slowest: upload + verify, + 1.0 min assumed handoff and removal), serialized by the relay lock; setup x 1.2 and the step slowdown ASSUMED (two engine checks and two trainers on one pod), measured by the first pair session"
+   }
+  },
+  "arm_attempt_rule": {
+   "schema": "aadistill.dmr1.attempt_rule/v1",
+   "bound_factor": 1.5,
+   "init_fetch_minutes": 30.0,
+   "evaluation_minutes_measured": {
+    "H-T": 86.43,
+    "H-N": 11.75
+   },
+   "final_copy_minutes_measured": 1.35,
+   "closeout_minutes": 10.0,
+   "training": {
+    "total_steps": 9701,
+    "step_seconds_expected": 8.4259,
+    "monitor_steps": [
+     0,
+     100,
+     1212,
+     3636,
+     6060,
+     8484,
+     9701
+    ],
+    "monitor_node_seconds": 40.0
+   },
+   "measured_in": {
+    "fl_pair": "v3_mse_fl_train_20261215_153450"
+   },
+   "basis": "measured: the FL pair session's slowest arm (v3_mse_fl_train_20261215_153450): setup-to-train-start, step time (training minutes / 9,701 steps, validations, monitor nodes and save points included, two trainers on one pod), both evaluations and the final's copy (upload + verifying download); assumed: 40 s per monitor node, 30 min for the init's fetch, 10 min closeout",
+   "price_usd_per_hour": 1.11,
+   "setup_to_train_start_minutes_measured": 5.52
+  },
+  "pair_terms": {
+   "bounds": {
+    "pre_training_minutes": 64.9,
+    "evaluation_minutes": 147.3,
+    "final_copies_minutes": 2.7,
+    "post_training_minutes": 166.1,
+    "barrier_allowance_minutes": 25.0,
+    "relay_serialization_minutes": 6.05
+   },
+   "training_need_minutes": 1434.44,
+   "training_window_minutes": 1571.1,
+   "driver_minutes": 1802.1,
+   "unit_deadline_hours": 26.18
+  },
+  "one_arm_terms": {
+   "bounds": {
+    "pre_training_minutes": 38.3,
+    "evaluation_minutes": 147.3,
+    "final_copies_minutes": 2.7,
+    "post_training_minutes": 160.0
+   },
+   "training_need_minutes": 1366.33,
+   "training_window_minutes": 1571.3,
+   "driver_minutes": 1769.6,
+   "unit_deadline_hours": 26.19
+  },
+  "driver_minutes": 1802.1,
+  "unit_deadline_hours": 26.18,
+  "slowest_step_seconds_inside_the_deadline": 9.686,
+  "expected_usd": 55.43,
+  "expected_rule": "the FL pair's measured 1479.8 billed minutes (the same work: two 16-block, 36-logical-layer trainings, two engine checks, two finals, four evaluations) at the price bound $2.22/h plus 200 GB of Container Disk",
+  "expected_usd_at_fl_price": 54.44,
+  "expected_usd_per_arm": 27.71,
+  "cap": {
+   "price_per_hour_pod": 2.22,
+   "disk_gb": 200,
+   "hard_terminate_minutes": 1944.2,
+   "billable_minutes": 1945.455,
+   "price_per_hour": 2.22,
+   "container_disk_gb": 200,
+   "gpu_usd": 71.9818,
+   "disk_usd": 0.8877,
+   "all_in_usd": 72.8696
+  },
+  "one_arm_attempt_cap": {
+   "price_per_hour_pod": 1.11,
+   "disk_gb": 150,
+   "hard_terminate_minutes": 1910.1,
+   "billable_minutes": 1911.33,
+   "price_per_hour": 1.11,
+   "container_disk_gb": 150,
+   "gpu_usd": 35.3596,
+   "disk_usd": 0.6541,
+   "all_in_usd": 36.0138
+  },
+  "fl_grant_for_comparison": {
+   "driver_minutes": 1768.1,
+   "per_session_hard_cap_usd": 71.9681,
+   "container_disk_gb": 300,
+   "actual_usd": 54.7794,
+   "actual_minutes": 1479.81
+  }
+ },
+ "container_disk": {
+  "proposed_gb": 200,
+  "derived_peak_bytes": 146234122965,
+  "derived_peak_gb": 146.2,
+  "margin_gb": 53.8,
+  "source": "logs/stages/stage-1/depth_recurrence/results/phase_b_storage_2026-12-15.json :: phase_b_container_disk (shared: image and environments, one teacher snapshot, one A-MIX pack, the evaluation battery; per arm: its init, two save points while the next is written, the largest file of a verifying download, its final and evaluations)",
+  "measured": "no pod-side disk reading exists (the FL pair ran on 300 GB without a disk error); the image and environments (~20 GB) are the one estimate",
+  "fl_pair_configured_gb": 300,
+  "single_arm_attempt_gb": 150,
+  "rule": "the launcher registers it for this kind (launch.VARIANT.pair_disk_gb) and refuses a larger --disk-gb without the maintainer's approval (study_engineering.the_storage_is_the_kinds); a later attempt of one arm alone keeps 150 GB"
+ },
+ "state": {
+  "merge": {
+   "run": "ufl_merge_train_20261218_114503",
+   "phase": "archived",
+   "closeout_status": "COMPLETE",
+   "closeout_complete": true,
+   "final_evaluated_both_modes": true,
+   "final_evaluated_problems": [],
+   "final_sha256": "0a14ff10075cfd915280c03a719756c0d4b2861443e47c18232388ecc66a03a5",
+   "final_bytes": 8015444935,
+   "final_on_dev_box": true,
+   "final_relay_copy_retired": true,
+   "init_on_dev_box": true,
+   "init_relay_copy_retired": true,
+   "actual_usd": 26.7984,
+   "actual_basis": "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_train_20261218_114503/closeout/outcome.json :: money.all_in_usd (the ledger's figure)"
+  },
+  "fl_finals": {
+   "depth_loop_rfl_mse": {
+    "final_sha256": "30cf71155f6c8c3a9a6a23ef8b4d87b376fca879475be6bde399ce5f31dbec1a",
+    "bytes": 8015444931,
+    "on_dev_box": false,
+    "relay_copy_retired": false,
+    "place": "relay"
+   },
+   "depth_loop_ufl_mse": {
+    "final_sha256": "ae09d2776e6b1a295ec81f5715676989b6275801020b2dbe4cd930e15cd7630a",
+    "bytes": 8015444934,
+    "on_dev_box": false,
+    "relay_copy_retired": false,
+    "place": "relay"
+   }
+  },
+  "arms_done": {
+   "depth_loop_rfl_next_mse": null,
+   "depth_loop_ufl_next_mse": null
+  }
+ },
+ "funding": {
+  "this_round_need_usd": 73.8696,
+  "this_round_need_rule": "the pair session's hard cap (the kind's cumulative ceiling over every attempt) plus its $1.00 closeout reserve, against the project cap's remainder AND the balance",
+  "project_cap_usd": 1465.0,
+  "committed_usd": 1421.6568,
+  "balance_usd": 93.3475593576,
+  "merge": {
+   "phase": "archived",
+   "actual_usd": 26.7984,
+   "actual_basis": "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_train_20261218_114503/closeout/outcome.json :: money.all_in_usd (the ledger's figure)",
+   "closeout_status": "COMPLETE",
+   "planning_figures_for_reference": {
+    "expected_usd": 27.34,
+    "cap_usd": 38.0,
+    "reserve_usd": 1.0
+   }
+  },
+  "basis": "ACTUAL: U-FL-Merge closed out at its ledger figure, which the position's committed spend includes; the project cap and the balance as read now",
+  "cases": {
+   "actual": {
+    "merge_usd": 26.7984,
+    "project_remaining_usd": 43.3432,
+    "balance_usd": 93.3475593576,
+    "shortfall_cap_usd": 30.53,
+    "shortfall_balance_usd": 0
+   }
+  },
+  "shortfall_usd": {
+   "project_cap": 30.53,
+   "balance": 0
+  },
+  "recommended": {
+   "top_up_usd": 0.0,
+   "cap_raise_usd": 35.0,
+   "project_cap_after_usd": 1500.0,
+   "rule": "each shortfall rounded UP to whole $5 (U-FL-Merge at its full cap while it runs); zero once the balance and the recorded cap cover the need"
+  },
+  "live_provider": {
+   "fetched_utc": "2026-12-19T12:17:04+00:00",
+   "provider_billed_usd": 1420.9549,
+   "committed_usd": 1421.6568,
+   "project_cap_usd": 1465.0,
+   "project_remaining_usd": 43.3432,
+   "balance_usd": 93.3475593576,
+   "account_pods": [],
+   "account_volumes": [],
+   "spend_per_hour": 0.0,
+   "every_pod_on_the_account": [],
+   "expected_pods": []
+  }
+ },
+ "storage": {
+  "relay": {
+   "read_utc": "2026-12-19T12:17:42Z",
+   "capacity_bytes": 93975641621,
+   "capacity_gib": 87.522,
+   "now": {
+    "used_bytes": 43409112597,
+    "headroom_bytes": 50566529024,
+    "headroom_gib": 47.094,
+    "pair_fits_now": false
+   },
+   "merge_phase": "archived",
+   "still_to_happen": {
+    "merge_releases": {
+     "paths": 0,
+     "objects": 0,
+     "bytes": 0,
+     "gib": 0.0,
+     "shared_objects_kept": [],
+     "gates": {
+      "save points": "the rotation removes the last one once the final is durable (end of training)",
+      "init": "relocate_dms_option_a.py --ufl-merge init --retire, after training_closed_out",
+      "final": "relocate_dms_option_a.py --ufl-merge final RUN --retire, once its dev-box copy verifies and a COMPLETE closeout shows it evaluated in both modes (written at the end of training, removed at the archive: zero at the pair's start)"
+     },
+     "kept": "its statistics file (no gate removes it)"
+    },
+    "merge_closeout_archive_bytes": 0,
+    "merge_closeout_archive_rule": "its bound while U-FL-Merge runs and none is on the relay; afterwards it is in the reading (or was never put): nothing added",
+    "fl_final_releases": {
+     "depth_loop_rfl_mse": {
+      "paths": 1,
+      "objects": 1,
+      "bytes": 8015427400,
+      "gib": 7.465,
+      "shared_objects_kept": []
+     },
+     "depth_loop_ufl_mse": {
+      "paths": 1,
+      "objects": 1,
+      "bytes": 8015427400,
+      "gib": 7.465,
+      "shared_objects_kept": []
+     }
+    },
+    "fl_final_places": {
+     "depth_loop_rfl_mse": "relay",
+     "depth_loop_ufl_mse": "relay"
+    }
+   },
+   "after_merge": {
+    "used_bytes": 43409112597,
+    "headroom_bytes": 50566529024,
+    "headroom_gib": 47.094
+   },
+   "pair_need": {
+    "arms": [
+     "depth_loop_rfl_next_mse",
+     "depth_loop_ufl_next_mse"
+    ],
+    "settled_bytes": {
+     "depth_loop_rfl_next_mse": 20935620608,
+     "depth_loop_ufl_next_mse": 20935620608
+    },
+    "largest_step_bytes": {
+     "depth_loop_rfl_next_mse": 20935620608,
+     "depth_loop_ufl_next_mse": 20935620608
+    },
+    "end_bytes": {
+     "depth_loop_rfl_next_mse": 8150673408,
+     "depth_loop_ufl_next_mse": 8150673408
+    },
+    "final_holding_bytes": {
+     "depth_loop_rfl_next_mse": 28952076288,
+     "depth_loop_ufl_next_mse": 28952076288
+    },
+    "rotation_bytes": 62806861824,
+    "finals_bytes": 57904152576,
+    "object_allowance_bytes": 1048576,
+    "measured": {
+     "peak_bytes": 62804296101,
+     "fits": true
+    },
+    "peak_bytes": 62806861824,
+    "margin_bytes": 1073741824,
+    "need_bytes": 63880603648,
+    "need_gib": 59.49,
+    "unlocked_need_bytes": 85889966080,
+    "unlocked_need_gib": 79.99,
+    "rule": "max(sum of each arm's highest settled holding + the largest single step; every arm still putting a final holding it beside its last save point at once; the arms' ends + archives) + one margin (the relay lock serializes every rotation step; no arm's final waits on another arm's removal)"
+   },
+   "pair_need_gib": 59.49,
+   "without_relocation": {
+    "slack_gib": -12.4,
+    "fits": false
+   },
+   "with_relocation": {
+    "releases_gib": 14.93,
+    "slack_gib": 2.53,
+    "fits": true
+   },
+   "the_new_finals": "stay on the relay after the pair (the FL finals' former room): no dev-box write",
+   "not_considered": "buying HF storage or a network volume (not authorized); deleting protected or historical weights; a save point on the dev box (its uplink makes a restore take hours)",
+   "rule": "used = the sum of list_lfs_files (the billing basis); capacity = used + the bisected headroom; the pair's need from session.pair_relay_need (re-derived at the launch's relay_room gate)"
+  },
+  "dev_box": {
+   "live": {
+    "path": "/home/ecs-user/aad-artifacts",
+    "free_bytes": 20997726208,
+    "free_gib": 19.556,
+    "utc": "2026-12-19T12:17:42Z",
+    "merge_scr_bytes": 205301592,
+    "note": "the filesystem is shared with another project; its use moves without this project"
+   },
+   "merge_phase": "archived",
+   "evidence_bound_bytes": {
+    "ufl_merge_train": 1610612736,
+    "v3_mse_fl_next_train": 1610612736
+   },
+   "merge_final_bytes": 8015444935,
+   "merge_final_bytes_basis": "its sealed record",
+   "reserve_bytes": 2147483648,
+   "stages": [
+    {
+     "step": "merge_evidence",
+     "what": "U-FL-Merge's evidence still to come (its registered bound less its scratch now)",
+     "writes_bytes": 0,
+     "writes_gib": 0.0,
+     "done": true,
+     "free_after_bytes": 20997726208,
+     "free_after_gib": 19.556
+    },
+    {
+     "step": "merge_final_archived",
+     "what": "U-FL-Merge's final fetched here (its archive plan)",
+     "writes_bytes": 0,
+     "writes_gib": 0.0,
+     "done": true,
+     "free_after_bytes": 20997726208,
+     "free_after_gib": 19.556
+    },
+    {
+     "step": "depth_loop_rfl_mse_final_relocated",
+     "what": "V3-MSE-R-FL's final fetched here (the relocation)",
+     "writes_bytes": 8015444931,
+     "writes_gib": 7.465,
+     "done": false,
+     "free_after_bytes": 12982281277,
+     "free_after_gib": 12.091
+    },
+    {
+     "step": "depth_loop_ufl_mse_final_relocated",
+     "what": "V3-MSE-U-FL's final fetched here (the relocation)",
+     "writes_bytes": 8015444934,
+     "writes_gib": 7.465,
+     "done": false,
+     "free_after_bytes": 4966836343,
+     "free_after_gib": 4.626
+    },
+    {
+     "step": "pair_evidence",
+     "what": "the next session's evidence (its registered bound) while an arm is not done (depth_loop_rfl_next_mse, depth_loop_ufl_next_mse)",
+     "writes_bytes": 1610612736,
+     "writes_gib": 1.5,
+     "done": false,
+     "free_after_bytes": 3356223607,
+     "free_after_gib": 3.126
+    }
+   ],
+   "lowest_free_bytes": 3356223607,
+   "lowest_free_gib": 3.126,
+   "fits_with_reserve": true,
+   "shortfall_gib": 0.0,
+   "kept_here_already": "R's init and both R finals, V3-MSE-R's final, U-FL-Merge's init (retention records); never deleted",
+   "rule": "free bytes now (shutil.disk_usage) less every write still to come, in order; a done write is in the reading and counts 0; the evidence bounds are the registered ones (session.evidence_bound_gib), never a measured size; the figures move with the other project on the same filesystem and are re-read before every download"
+  },
+  "dev_box_cleanup": "logs/stages/stage-1/depth_recurrence/storage/fl_next_dev_box_cleanup.json",
+  "shared_objects": {
+   "inits": "both arms read their original arm's selection init from the relay (the same verified copy, one physical object each): nothing uploaded",
+   "teacher": "the pod's own snapshot of the pinned revision (one for both arms)",
+   "data": "the A-MIX pack from the relay's transfer prefix (one for both arms)",
+   "environments": "the relay's wheelhouses and the image (one pod)",
+   "evaluation": "the battery as a local asset (one copy)"
+  }
+ },
+ "commands": {
+  "1_quote_after_merge_closeout": {
+   "script": "scripts/stages/stage-1/depth_recurrence/fl_next.py",
+   "argv": [
+    "quote",
+    "--live",
+    "--write"
+   ]
+  },
+  "2_fl_finals_dry_run": {
+   "script": "scripts/maintenance/consolidation/relocate_dms_option_a.py",
+   "argv": [
+    [
+     "--fl-next-final",
+     "depth_loop_rfl_mse"
+    ],
+    [
+     "--fl-next-final",
+     "depth_loop_ufl_mse"
+    ]
+   ]
+  },
+  "3_fl_finals_fetch": {
+   "script": "scripts/maintenance/consolidation/relocate_dms_option_a.py",
+   "argv": [
+    [
+     "--fl-next-final",
+     "depth_loop_rfl_mse",
+     "--fetch"
+    ],
+    [
+     "--fl-next-final",
+     "depth_loop_ufl_mse",
+     "--fetch"
+    ]
+   ],
+   "gate": "relocation_fetch_problems (the dev-box plan keeps 2 GiB after every later write)"
+  },
+  "4_grant": {
+   "script": "scripts/stages/stage-1/depth_recurrence/launch.py",
+   "argv": [
+    "grant",
+    "--kind",
+    "v3_mse_fl_next_train",
+    "--decision",
+    "<the maintainer's decision, quoted>",
+    "--granted-by",
+    "maintainer",
+    "--project-cap-usd",
+    "<PROJECT_CAP>"
+   ],
+   "note": "a pair kind is granted without --arms; --project-cap-usd only when the decision sets one"
+  },
+  "5_fl_finals_retire": {
+   "script": "scripts/maintenance/consolidation/relocate_dms_option_a.py",
+   "argv": [
+    [
+     "--fl-next-final",
+     "depth_loop_rfl_mse",
+     "--retire"
+    ],
+    [
+     "--fl-next-final",
+     "depth_loop_ufl_mse",
+     "--retire"
+    ]
+   ],
+   "gate": "relocation_retire_problems (the grant, U-FL-Merge COMPLETE and evaluated) and the tool's own: no pod, the dev-box copy re-hashed, the tombstone first"
+  },
+  "6_readiness": {
+   "script": "scripts/stages/stage-1/depth_recurrence/fl_next.py",
+   "argv": [
+    "ready",
+    "--live",
+    "--write"
+   ]
+  },
+  "7_issue": {
+   "script": "scripts/stages/stage-1/depth_recurrence/launch.py",
+   "argv": [
+    "issue",
+    "--kind",
+    "v3_mse_fl_next_train",
+    "--run-id",
+    "v3_mse_fl_next_train_<UTC>",
+    "--expected-usd",
+    "<EXPECTED>",
+    "--hard-cap-usd",
+    "<CAP>"
+   ],
+   "note": "the issuer runs the readiness again (issue_checks) and writes governance/readiness.json"
+  },
+  "8_session_commit": {
+   "shell": "git add -A logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_<UTC> && git commit && git push origin HEAD:research/reasoning-inheritance"
+  },
+  "9_bundle": {
+   "python": "from stages.phase_c1 import bundle as B; B.stage_bundle(Path('.'), SESSION_COMMIT, workdir=Path('~/aad-artifacts/stage1_depth_recurrence/v3_mse_fl_next_train_<UTC>/bundle_stage'))"
+  },
+  "10_dry_runs": {
+   "script": "scripts/stages/stage-1/depth_recurrence/launch.py",
+   "argv": [
+    [
+     "issue",
+     "--kind",
+     "v3_mse_fl_next_train",
+     "--run-id",
+     "v3_mse_fl_next_train_<UTC>",
+     "--expected-usd",
+     "<EXPECTED>",
+     "--hard-cap-usd",
+     "<CAP>",
+     "--dry-run",
+     "--out",
+     "<SCRATCH>/auth.json"
+    ],
+    [
+     "launch",
+     "--kind",
+     "v3_mse_fl_next_train",
+     "--run-id",
+     "v3_mse_fl_next_train_<UTC>",
+     "--session-commit",
+     "<SESSION_COMMIT>",
+     "--bundle",
+     "aad_autoinit_<C8>.bundle",
+     "--scr",
+     "<SCRATCH>/scr",
+     "--max-price",
+     "2.22",
+     "--gpu-count",
+     "2",
+     "--disk-gb",
+     "200",
+     "--create-attempts",
+     "144",
+     "--create-retry-seconds",
+     "300",
+     "--dry-run",
+     "--authorization",
+     "<SCRATCH>/auth.json"
+    ]
+   ]
+  },
+  "11_launch": {
+   "script": "scripts/stages/stage-1/depth_recurrence/launch.py",
+   "argv": [
+    "launch",
+    "--kind",
+    "v3_mse_fl_next_train",
+    "--run-id",
+    "v3_mse_fl_next_train_<UTC>",
+    "--session-commit",
+    "<SESSION_COMMIT>",
+    "--bundle",
+    "aad_autoinit_<C8>.bundle",
+    "--scr",
+    "~/aad-artifacts/stage1_depth_recurrence/v3_mse_fl_next_train_<UTC>",
+    "--max-price",
+    "2.22",
+    "--gpu-count",
+    "2",
+    "--disk-gb",
+    "200",
+    "--create-attempts",
+    "144",
+    "--create-retry-seconds",
+    "300"
+   ],
+   "stdin": "/dev/null"
+  },
+  "12_closeout": {
+   "script": "scripts/stages/stage-1/depth_recurrence/launch.py",
+   "argv": [
+    "closeout",
+    "--kind",
+    "v3_mse_fl_next_train",
+    "--run-id",
+    "v3_mse_fl_next_train_<UTC>",
+    "--scr",
+    "~/aad-artifacts/stage1_depth_recurrence/v3_mse_fl_next_train_<UTC>"
+   ]
+  },
+  "resume_one_arm": {
+   "script": "scripts/stages/stage-1/depth_recurrence/launch.py",
+   "argv": [
+    [
+     "stage-resume",
+     "--kind",
+     "v3_mse_fl_next_train",
+     "--arm",
+     "<ARM>",
+     "--run-id",
+     "v3_mse_fl_next_train_<UTC>",
+     "--from",
+     "<PREVIOUS_SCR>"
+    ],
+    [
+     "issue",
+     "--kind",
+     "v3_mse_fl_next_train",
+     "--arm",
+     "<ARM>",
+     "--resume-from",
+     "<ARCHIVE@SHA256>",
+     "--run-id",
+     "v3_mse_fl_next_train_<UTC>",
+     "--expected-usd",
+     "<EXPECTED>",
+     "--hard-cap-usd",
+     "<CAP>"
+    ]
+   ],
+   "readiness": {
+    "script": "scripts/stages/stage-1/depth_recurrence/fl_next.py",
+    "argv": [
+     "ready",
+     "--live",
+     "--write",
+     "--arm",
+     "<ARM>",
+     "--resume-from",
+     "<ARCHIVE@SHA256>",
+     "--hard-cap-usd",
+     "<CAP>"
+    ]
+   },
+   "note": "the cap is at most the arm's own per-session cap and what the kind's ceiling leaves; the launch then takes --arm and --resume-from with the same archive, on one GPU and 150 GB"
+  },
+  "shell": {
+   "export": {
+    "PYTHONPATH": "src:scripts:scripts/stages/stage-1"
+   },
+   "python": ".venv/bin/python",
+   "preamble": [
+    "export PYTHONPATH=src:scripts:scripts/stages/stage-1",
+    "PY=.venv/bin/python"
+   ]
+  }
+ },
+ "project_cap_before_usd": 1465.0,
+ "authorizes": "DMR1-R's phase only (scope): its session kinds ['v3_mse_fl_next_train'], inside ceiling_usd cumulatively, per_session_hard_cap_usd per session and the project cap; one-use artifacts from `issue`; no other study and no follow-up",
+ "granted_utc": "2026-12-19",
+ "proposal": {
+  "path": "logs/stages/stage-1/depth_recurrence/plans/proposal_v3_mse_fl_next_train.json",
+  "sha256": "3e0bd8febc4947d4ad4cf8dd20baaa0d277ecacaef7545d42701c0dc969f0987"
+ },
+ "study_identity_sha256": "e823f6bfab7b9f6e31c6a23f4b48aaa1d9ed118500c97b1b5b17916ba6f278a2",
+ "granted_at_commit": "f1d2a595a03f2395096207d8630c0b994ea34400"
+}

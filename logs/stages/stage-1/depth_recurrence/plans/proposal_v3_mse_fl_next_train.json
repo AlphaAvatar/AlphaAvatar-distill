@@ -6,7 +6,7 @@
  "decision": "PENDING: after U-FL-Merge's training, both-mode evaluation and closeout, the maintainer's review of this preparation, the top-up and a new budget grant (and the relay room: storage.relay.with_relocation)",
  "kind": "v3_mse_fl_next_train",
  "project_cumulative_cap_usd": 1465.0,
- "recorded_utc": "2026-12-19T08:22:23Z",
+ "recorded_utc": "2026-12-19T12:17:42Z",
  "scope": "ONE pair session: V3-MSE-R-FL-Next and V3-MSE-U-FL-Next on one pod with two L40S (one per arm), released together, each with its own engine check; a later attempt of an arm that is not done runs it alone (--arm)",
  "ceiling_usd": 72.8696,
  "per_session_hard_cap_usd": 72.8696,
@@ -343,21 +343,19 @@
  "state": {
   "merge": {
    "run": "ufl_merge_train_20261218_114503",
-   "phase": "running",
-   "closeout_status": null,
-   "closeout_complete": false,
-   "final_evaluated_both_modes": false,
-   "final_evaluated_problems": [
-    "no sealed final of ufl_merge_train_20261218_114503 is committed yet"
-   ],
-   "final_sha256": null,
-   "final_bytes": null,
-   "final_on_dev_box": false,
-   "final_relay_copy_retired": false,
+   "phase": "archived",
+   "closeout_status": "COMPLETE",
+   "closeout_complete": true,
+   "final_evaluated_both_modes": true,
+   "final_evaluated_problems": [],
+   "final_sha256": "0a14ff10075cfd915280c03a719756c0d4b2861443e47c18232388ecc66a03a5",
+   "final_bytes": 8015444935,
+   "final_on_dev_box": true,
+   "final_relay_copy_retired": true,
    "init_on_dev_box": true,
-   "init_relay_copy_retired": false,
-   "actual_usd": null,
-   "actual_basis": null
+   "init_relay_copy_retired": true,
+   "actual_usd": 26.7984,
+   "actual_basis": "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_train_20261218_114503/closeout/outcome.json :: money.all_in_usd (the ledger's figure)"
   },
   "fl_finals": {
    "depth_loop_rfl_mse": {
@@ -384,81 +382,71 @@
   "this_round_need_usd": 73.8696,
   "this_round_need_rule": "the pair session's hard cap (the kind's cumulative ceiling over every attempt) plus its $1.00 closeout reserve, against the project cap's remainder AND the balance",
   "project_cap_usd": 1465.0,
-  "committed_usd": 1418.0918,
-  "balance_usd": 47.283935305,
+  "committed_usd": 1421.6568,
+  "balance_usd": 93.3475593576,
   "merge": {
-   "phase": "running",
-   "committed_before_its_issue_usd": 1394.8584,
-   "expected_usd": 27.34,
-   "cap_usd": 38.0,
-   "reserve_usd": 1.0,
-   "source": "logs/stages/stage-1/depth_recurrence/budget/approvals/dmr1_ufl_merge_train_grant.json",
-   "incurred_usd_so_far": 22.4381,
-   "incurred_basis": "its launcher's watchdog journal (accrued at the pod's price on the launcher's clock), not the provider's bill"
+   "phase": "archived",
+   "actual_usd": 26.7984,
+   "actual_basis": "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_train_20261218_114503/closeout/outcome.json :: money.all_in_usd (the ledger's figure)",
+   "closeout_status": "COMPLETE",
+   "planning_figures_for_reference": {
+    "expected_usd": 27.34,
+    "cap_usd": 38.0,
+    "reserve_usd": 1.0
+   }
   },
-  "basis": "PLANNING (U-FL-Merge not closed out): the project cap now less the committed spend before its issue (its grant) less its expected cost or its cap; the balance now less what it has not been billed yet (its case less its watchdog's accrual). Replaced by the position once it closes out",
+  "basis": "ACTUAL: U-FL-Merge closed out at its ledger figure, which the position's committed spend includes; the project cap and the balance as read now",
   "cases": {
-   "merge_at_expected": {
-    "merge_usd": 27.34,
-    "project_remaining_usd": 42.8016,
-    "balance_usd": 42.382,
-    "shortfall_cap_usd": 31.07,
-    "shortfall_balance_usd": 31.49
-   },
-   "merge_at_its_cap": {
-    "merge_usd": 38.0,
-    "project_remaining_usd": 32.1416,
-    "balance_usd": 31.722,
-    "shortfall_cap_usd": 41.73,
-    "shortfall_balance_usd": 42.15
+   "actual": {
+    "merge_usd": 26.7984,
+    "project_remaining_usd": 43.3432,
+    "balance_usd": 93.3475593576,
+    "shortfall_cap_usd": 30.53,
+    "shortfall_balance_usd": 0
    }
   },
   "shortfall_usd": {
-   "project_cap": 41.73,
-   "balance": 42.15
+   "project_cap": 30.53,
+   "balance": 0
   },
   "recommended": {
-   "top_up_usd": 45.0,
-   "cap_raise_usd": 45.0,
-   "project_cap_after_usd": 1510.0,
+   "top_up_usd": 0.0,
+   "cap_raise_usd": 35.0,
+   "project_cap_after_usd": 1500.0,
    "rule": "each shortfall rounded UP to whole $5 (U-FL-Merge at its full cap while it runs); zero once the balance and the recorded cap cover the need"
   },
   "live_provider": {
-   "fetched_utc": "2026-12-19T08:21:54+00:00",
-   "provider_billed_usd": 1416.6035,
-   "committed_usd": 1418.0918,
+   "fetched_utc": "2026-12-19T12:17:04+00:00",
+   "provider_billed_usd": 1420.9549,
+   "committed_usd": 1421.6568,
    "project_cap_usd": 1465.0,
-   "project_remaining_usd": 46.9082,
-   "balance_usd": 47.283935305,
+   "project_remaining_usd": 43.3432,
+   "balance_usd": 93.3475593576,
    "account_pods": [],
    "account_volumes": [],
-   "spend_per_hour": 1.111,
-   "every_pod_on_the_account": [
-    "q9llnlcynjis03"
-   ],
-   "expected_pods": [
-    "q9llnlcynjis03"
-   ]
+   "spend_per_hour": 0.0,
+   "every_pod_on_the_account": [],
+   "expected_pods": []
   }
  },
  "storage": {
   "relay": {
-   "read_utc": "2026-12-19T08:22:23Z",
-   "capacity_bytes": 93970407092,
-   "capacity_gib": 87.517,
+   "read_utc": "2026-12-19T12:17:42Z",
+   "capacity_bytes": 93975641621,
+   "capacity_gib": 87.522,
    "now": {
-    "used_bytes": 68351598260,
-    "headroom_bytes": 25618808832,
-    "headroom_gib": 23.859,
+    "used_bytes": 43409112597,
+    "headroom_bytes": 50566529024,
+    "headroom_gib": 47.094,
     "pair_fits_now": false
    },
-   "merge_phase": "running",
+   "merge_phase": "archived",
    "still_to_happen": {
     "merge_releases": {
-     "paths": 3,
-     "objects": 3,
-     "bytes": 24942485663,
-     "gib": 23.229,
+     "paths": 0,
+     "objects": 0,
+     "bytes": 0,
+     "gib": 0.0,
      "shared_objects_kept": [],
      "gates": {
       "save points": "the rotation removes the last one once the final is durable (end of training)",
@@ -467,7 +455,7 @@
      },
      "kept": "its statistics file (no gate removes it)"
     },
-    "merge_closeout_archive_bytes": 134217728,
+    "merge_closeout_archive_bytes": 0,
     "merge_closeout_archive_rule": "its bound while U-FL-Merge runs and none is on the relay; afterwards it is in the reading (or was never put): nothing added",
     "fl_final_releases": {
      "depth_loop_rfl_mse": {
@@ -491,9 +479,9 @@
     }
    },
    "after_merge": {
-    "used_bytes": 43543330325,
-    "headroom_bytes": 50427076767,
-    "headroom_gib": 46.964
+    "used_bytes": 43409112597,
+    "headroom_bytes": 50566529024,
+    "headroom_gib": 47.094
    },
    "pair_need": {
     "arms": [
@@ -533,12 +521,12 @@
    },
    "pair_need_gib": 59.49,
    "without_relocation": {
-    "slack_gib": -12.53,
+    "slack_gib": -12.4,
     "fits": false
    },
    "with_relocation": {
     "releases_gib": 14.93,
-    "slack_gib": 2.4,
+    "slack_gib": 2.53,
     "fits": true
    },
    "the_new_finals": "stay on the relay after the pair (the FL finals' former room): no dev-box write",
@@ -548,38 +536,38 @@
   "dev_box": {
    "live": {
     "path": "/home/ecs-user/aad-artifacts",
-    "free_bytes": 29642612736,
-    "free_gib": 27.607,
-    "utc": "2026-12-19T08:22:23Z",
-    "merge_scr_bytes": 74111736,
+    "free_bytes": 20997726208,
+    "free_gib": 19.556,
+    "utc": "2026-12-19T12:17:42Z",
+    "merge_scr_bytes": 205301592,
     "note": "the filesystem is shared with another project; its use moves without this project"
    },
-   "merge_phase": "running",
+   "merge_phase": "archived",
    "evidence_bound_bytes": {
     "ufl_merge_train": 1610612736,
     "v3_mse_fl_next_train": 1610612736
    },
-   "merge_final_bytes": 8015444934,
-   "merge_final_bytes_basis": "U-FL's sealed final (the same 16-block fp32 structure) until its own exists",
+   "merge_final_bytes": 8015444935,
+   "merge_final_bytes_basis": "its sealed record",
    "reserve_bytes": 2147483648,
    "stages": [
     {
      "step": "merge_evidence",
      "what": "U-FL-Merge's evidence still to come (its registered bound less its scratch now)",
-     "writes_bytes": 1536501000,
-     "writes_gib": 1.431,
-     "done": false,
-     "free_after_bytes": 28106111736,
-     "free_after_gib": 26.176
+     "writes_bytes": 0,
+     "writes_gib": 0.0,
+     "done": true,
+     "free_after_bytes": 20997726208,
+     "free_after_gib": 19.556
     },
     {
      "step": "merge_final_archived",
      "what": "U-FL-Merge's final fetched here (its archive plan)",
-     "writes_bytes": 8015444934,
-     "writes_gib": 7.465,
-     "done": false,
-     "free_after_bytes": 20090666802,
-     "free_after_gib": 18.711
+     "writes_bytes": 0,
+     "writes_gib": 0.0,
+     "done": true,
+     "free_after_bytes": 20997726208,
+     "free_after_gib": 19.556
     },
     {
      "step": "depth_loop_rfl_mse_final_relocated",
@@ -587,8 +575,8 @@
      "writes_bytes": 8015444931,
      "writes_gib": 7.465,
      "done": false,
-     "free_after_bytes": 12075221871,
-     "free_after_gib": 11.246
+     "free_after_bytes": 12982281277,
+     "free_after_gib": 12.091
     },
     {
      "step": "depth_loop_ufl_mse_final_relocated",
@@ -596,8 +584,8 @@
      "writes_bytes": 8015444934,
      "writes_gib": 7.465,
      "done": false,
-     "free_after_bytes": 4059776937,
-     "free_after_gib": 3.781
+     "free_after_bytes": 4966836343,
+     "free_after_gib": 4.626
     },
     {
      "step": "pair_evidence",
@@ -605,12 +593,12 @@
      "writes_bytes": 1610612736,
      "writes_gib": 1.5,
      "done": false,
-     "free_after_bytes": 2449164201,
-     "free_after_gib": 2.281
+     "free_after_bytes": 3356223607,
+     "free_after_gib": 3.126
     }
    ],
-   "lowest_free_bytes": 2449164201,
-   "lowest_free_gib": 2.281,
+   "lowest_free_bytes": 3356223607,
+   "lowest_free_gib": 3.126,
    "fits_with_reserve": true,
    "shortfall_gib": 0.0,
    "kept_here_already": "R's init and both R finals, V3-MSE-R's final, U-FL-Merge's init (retention records); never deleted",

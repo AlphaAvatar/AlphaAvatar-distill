@@ -1268,3 +1268,21 @@ New decision records of this owner are appended below.
   - The init's relay copy was retired the same way.
   - The statistics file stays on the relay.
   - Live after the archive (12:09:11Z): no pod, no volume, committed $1,421.6569, cap $1,465, balance $93.35.
+
+## 2026-12-19 (UTC) — FL-Next: top-up verified, project cap $1,510 and the kind's grant recorded (maintainer's execution authorization)
+
+- Top-up (read-only, 12:09:11Z): balance $93.35, $50.23 above the $43.12 the provider's billing leaves from the
+  08:21Z reading. The $45 top-up has arrived.
+- Re-quote (12:11Z, ACTUAL basis):
+  - U-FL-Merge's ledger cost is $26.7984. Committed $1,421.6569; under the $1,465 cap, $43.34 remains, $30.53 short
+    of the round's $73.8696.
+  - The balance covers the need.
+  - Relay: 47.09 GiB of headroom now; 2.53 GiB of slack at the pair's peak once the two FL finals move.
+  - Dev box: the lowest remaining stage is 3.126 GiB.
+- Recorded from the maintainer's decision (`budget/approvals/dmr1_v3_mse_fl_next_train_grant.json`, written by
+  `launch.py grant` from the re-quoted proposal):
+  - the project cap $1,465 -> $1,510;
+  - the kind `v3_mse_fl_next_train`: expected $55.43; $72.8696 per session and cumulative; reserve $1.00; each arm
+    alone at most $36.0138;
+  - hardware: 2 x L40S at most $1.11/h each, gpu_count_max 2;
+  - granted at f1d2a595.
