@@ -1854,8 +1854,8 @@ STAGE_1 = [
                 "CANCELLED 2026-12-13. V3-MSE-R-FL and V3-MSE-U-FL COMPLETE 2026-12-16 (one pair session, $54.7794; "
                 "point estimates close to V3-MSE-R, equivalence not established; reviewed 2026-12-17). U-FL-Merge: "
                 "init BUILT 2026-12-18 ($1.2174), training running (ufl_merge_train, granted). 2026-12-18: FL-Next "
-                "(the next-kept fill of R-FL's and U-FL's structures, one pair session) PREPARED at $0, nothing "
-                "granted"),
+                "(the next-kept fill of R-FL's and U-FL's structures, one pair session) PREPARED at $0; science "
+                "accepted and the revision PREPARED at $0 2026-12-19, nothing granted"),
         title="Depth recovery, variants 2 and 3: recurrent execution of the kept blocks from both initializations, "
               "and per-iteration hidden-state distillation (DMR1-R, DMR1-RH)",
         question=("Does the alpha merge's single-execution deficit persist when the same blocks are executed "

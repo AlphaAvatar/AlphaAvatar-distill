@@ -1,0 +1,66 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.dev_box_cleanup/v1",
+ "round": "FL-Next",
+ "decision": "maintainer brief 2026-12-19, item 1: 「请先核对并清理本次已经不再需要的临时文件、可重建副本和重复文件，记录实际净释放量。对历史 scratch，不能只按是否被文本引用决定保留或删除，要核对消费者、规范副本与证据完整性。」「保留必要模型和唯一证据，不影响正在运行的 Merge，不降低权重精度。」",
+ "recorded_utc": "2026-12-19T07:40:00Z",
+ "rule": "a path is removed only when it is this preparation's own temporary or rebuildable copy, or a historical copy whose every file is byte-identical to a canonical copy elsewhere (sha256), that no code reads and no record cites. A path that a live consumer reads, or that holds bytes with no other copy, stays. Freed space is the filesystem's own reading (df) before and after each removal, never a directory listing. U-FL-Merge's scratch, store and relay objects, every weight, and every retention-recorded copy are outside this cleanup",
+ "removed": [
+  {
+   "what": "this preparation's two temporary git clones (the agent's session scratch: clean/ and clean2/)",
+   "bytes_listed": 1049997868,
+   "checks": "each clone clean (no modified or untracked file, no stash, no local-only commit; only ignored __pycache__); HEADs 63b86106 and 6821f684 are in origin/research/reasoning-inheritance: rebuildable by a fresh clone",
+   "free_before_bytes": 28747747328,
+   "free_after_bytes": 29846425600,
+   "freed_bytes": 1098678272,
+   "utc": "2026-12-19T07:14:40Z"
+  },
+  {
+   "what": "~/aad-scratch/h1pa_packs_readback (a readback cache of the H1-PA packs)",
+   "files": 12,
+   "bytes_listed": 32358892,
+   "checks": "4 payload files (the D4A packs' blocks.npz, audit.jsonl and sessions.jsonl) byte-identical to their canonical copies under artifacts/ (sha256); 8 Hugging Face download-cache metadata files (re-creatable); no code reads the path, no record names it",
+   "free_before_bytes": 29846077440,
+   "free_after_bytes": 29846159360,
+   "freed_bytes": 81920,
+   "note": "the payload files were hard links of the canonical copies: removing these paths freed only the metadata blocks",
+   "utc": "2026-12-19T07:17:24Z"
+  }
+ ],
+ "net_freed_bytes": 1098760192,
+ "net_freed_gib": 1.023,
+ "audited_and_kept": [
+  {
+   "path": "~/AlphaAvatar-distill/.scratch/research_a",
+   "bytes_on_disk": 2949941280,
+   "entries": 30,
+   "audit": "every file has a byte-identical copy elsewhere (many as hard links of the same inode)",
+   "why_kept": "live consumers read THESE paths: scripts/stages/stage-1/depth_margin_selection/pairs.py globs .scratch/research_a/*/store/generation/... for R's selection pairs (SEALED), and configs/stages/stage-1/reasoning_inheritance/design.json pins two teacher-evaluation archives here by path and sha256: a removal breaks a reader and a frozen pin, and the bytes are mostly shared inodes"
+  },
+  {
+   "path": "~/aad-scratch (226 historical entries)",
+   "bytes_on_disk": 1197966759,
+   "audit": "581,014,279 B have no byte-identical copy in the repository or the durable stores: h1gen_20261022_190653 (278.5 MiB of generation inputs and streams), stage0_calvol (114.8 MiB of the pilot search and battery stores) and launcher logs, watchdog journals and session stores; 27 entries are read by code (podsim, sessions, the launchers' scratch roots) and 94 are cited by records",
+   "why_kept": "unique evidence, or a live consumer, or a citation that would dangle; nothing frees enough to matter"
+  }
+ ],
+ "duplicate_found_not_removed": {
+  "paths": [
+   "~/AlphaAvatar-distill/artifacts/stages/stage-2/teacher_modes/tool_pool_candidates/v4_be4652d7/training.tasks.jsonl",
+   "~/AlphaAvatar-distill/data/stages/stage-2/teacher_modes/tool_pool_v1/training.tasks.jsonl"
+  ],
+  "bytes_each": 617647293,
+  "sha256": "b24047e7e1e5b3421bf0b002ae0448a451ae9f4c773e4675bf6f0d95ce4ee801",
+  "why_not_removed": "not this preparation's: a durable product and a registered dataset, each named by its own records. Replacing one with a hard link of the other would free 0.575 GiB and change no byte or path: an option for the maintainer, not needed for the 2 GiB margin"
+ },
+ "the_worktree": {
+  "path": "~/AlphaAvatar-distill-next",
+  "bytes_on_disk": 394424503,
+  "when": "removed once this revision's commit is on origin (its commits reach the main tree by a fast-forward after U-FL-Merge's launcher exits); its freed bytes are read by df at the removal"
+ },
+ "authorizes": "nothing",
+ "free_at_the_quote": {
+  "free_bytes": 29725184000,
+  "utc": "2026-12-19T07:35:25Z",
+  "source": "results/fl_next_quote.json :: storage.dev_box.live (the other project moved it by -121 MB since the removals)"
+ }
+}

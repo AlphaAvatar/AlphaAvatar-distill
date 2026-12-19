@@ -132,6 +132,13 @@ def uflm_relay_need_bytes() -> int:
     return int(sum(int(v) for v in sel["checkpoint"]["bytes"].values())) + int(d["storage"]["statistics_bytes_bound"])
 
 
+def fl_next_ready(arm: str | None) -> dict:
+    """FL-Next's pre-issue readiness from live readings (`fl_next.ready_for_issue`): U-FL-Merge COMPLETE with its final
+    evaluated, no pod, each arm's plan / init / engine check bound, relay room now, the dev-box plan's 2 GiB, funding."""
+    from stages.depth_recurrence import fl_next as FN
+    return FN.ready_for_issue(arm)
+
+
 def _teacher() -> tuple[str, str]:
     d = S.DC.design()
     return d["teacher"]["model"], d["teacher"]["revision"]
@@ -171,7 +178,7 @@ VARIANT = S.Variant(
     pair_kinds={V3_FL_TRAIN_KIND: V3_FL_ARMS, FL_NEXT_TRAIN_KIND: FL_NEXT_ARMS},
     #: FL-Next's pod: the FL pair's derived peak (146.2 GB, results/phase_b_storage_2026-12-15.json) plus its margin
     #: (`fl_next.container_disk`): the gate refuses a larger --disk-gb without the maintainer's approval
-    pair_disk_gb={FL_NEXT_TRAIN_KIND: 200},
+    pair_disk_gb={FL_NEXT_TRAIN_KIND: 200}, issue_checks={FL_NEXT_TRAIN_KIND: fl_next_ready},
     primary_kind=LOOP_KIND,
     identity_files=("configs/stages/stage-1/depth_recurrence/design.json",
                     "configs/stages/stage-1/depth_recurrence/recurrent_config.json",

@@ -1083,3 +1083,45 @@ New decision records of this owner are appended below.
   needs 59.49 GiB (short 12.53 GiB). Proposed: the two FL finals (14.93 GiB, protected) moved to the dev box by a
   verified relocation (2.40 GiB of slack), which needs the maintainer's approval; the dev box then has 1.60 GiB left at
   the evidence bounds (below its 2 GiB reserve). No relay object of U-FL-Merge is touched by this preparation.
+
+## 2026-12-19 (UTC) — FL-Next revision prepared at $0 (maintainer revision of 12d4bf9c); still nothing granted
+
+- Maintainer (2026-12-19): the science of both FL-Next arms is ACCEPTED (each arm's original kept teacher layers and
+  untrained weights, only the next-kept fill; 16 parameter blocks, 36 logical layers; MSE at logical position p
+  against teacher layer p). Both arms stay. They run as one pair after U-FL-Merge's training, both-mode evaluation
+  and closeout. Funding does not hold back the $0 preparation. Five $0 items were asked for before any top-up:
+  1. clean the dev box and keep its 2 GiB margin;
+  2. implement and validate the relocation of the two FL finals;
+  3. keep the frozen pins valid through a verified relocation;
+  4. make the quote phase-aware;
+  5. add the pre-issue checks and the complete commands.
+
+  The direction "R-FL's and U-FL's finals kept on the dev box for the pair's relay room" is accepted. Their relay
+  copies go only after this revision's review, U-FL-Merge's complete closeout with no pod, and the local verification
+  and retention record.
+- Done (commit on research/reasoning-inheritance; no paid session issued, nothing granted, the project cap untouched):
+  - Dev box: this preparation's two temporary clones and one duplicate readback cache were removed, freeing 1.023 GiB
+    net (df). Historical scratch was audited for consumers, canonical copies and unique evidence, and kept
+    (`storage/fl_next_dev_box_cleanup.json`).
+  - Relocation: `relocate_dms_option_a.py --fl-next-final ARM` (`fl_next.relocation_object`): the full sealed
+    manifest, identity bound to the sealed `final.json` and the pinned FL result, a fetch gate (the dev-box plan) and a
+    retire gate (the kind's grant and U-FL-Merge COMPLETE). A read-only dry run found both relay copies as recorded.
+    Nothing has been fetched or retired.
+  - Pins: `artifact_location.pinned_record_holds`. A retention import holds through verified relocation steps of the
+    same final only. This is used by `fl_next` and by U-FL-Merge's design pin of U-FL's record. The kind conditions of
+    U-FL-Merge are unchanged (54f81f31, 17 items) and its plan c3fc2974 re-derives.
+  - Quote: the live state plus only the writes and releases still to come:
+    - releases on the relay are counted per object, with shared objects kept;
+    - after U-FL-Merge's closeout, funding reads its actual cost, the live project cap and the balance;
+    - the planning cases are labelled as planning.
+  - Pre-issue checks: `Variant.issue_checks`, recorded beside the artifact. U-FL-Merge complete, no pod (read from the
+    unfiltered pod listing), each arm bound, relay room now, the dev-box plan's 2 GiB, funding. The commands carry
+    `--gpu-count 2` and were parsed through the real entry points. A real `issue --dry-run` refused at $0 with four
+    reasons: U-FL-Merge running, its pod, relay room, funding.
+- Live (2026-12-19T07:35Z, read-only):
+  - Funding: cap $1,465; committed $1,417.1678; $47.8322 left; balance $48.21; U-FL-Merge's watchdog accrual
+    $21.58.
+  - Planning: short $31.07 to $41.73 against the cap and $31.42 to $42.08 against the balance. Recommended: a $45
+    top-up and the cap raised to $1,510.
+  - Relay: 2.40 GiB of slack at the pair's peak once the FL finals have moved; 12.53 GiB short without the move.
+  - Dev box: the lowest remaining stage keeps 2.358 GiB (reserve 2 GiB).

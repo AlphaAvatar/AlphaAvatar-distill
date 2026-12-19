@@ -62,6 +62,50 @@ def follows(root: Path, path: str, bound_sha256: str) -> dict:
     return {"holds": at == cur, "current_sha256": cur, "chain": chain}
 
 
+def pinned_record_holds(root: Path, path: str, bound_sha256: str, product: str, files_sha256: dict,
+                        prefix: str | None = None) -> dict:
+    """A frozen pin of a RETENTION record (``path`` at ``bound_sha256``) against the record now (maintainer brief
+    2026-12-19: a frozen model identity stays compatible with a verified change of place). It holds when the record is
+    the pinned bytes; otherwise only when all of these hold:
+
+    - every rewrite since the pinned bytes is a verified relocation step (`follows`);
+    - each step's relocation object recorded THIS model, with ``files_sha256`` the sealed files;
+    - the record still names the same model: ``product``'s ``files_sha256`` are the sealed ones, at the relay
+      ``prefix`` it was put at;
+    - its place is the relocation's: kept on the dev box, moved there from the relay, its copy read back.
+
+    The hashes are never skipped and no old place is assumed to exist. Returns ``{"holds", "current_sha256",
+    "chain", "why"}``."""
+    fol = follows(root, path, bound_sha256)
+    out = {"holds": False, "current_sha256": fol["current_sha256"], "chain": fol["chain"], "why": None}
+    if fol["current_sha256"] is None:
+        out["why"] = f"{path} is not here"
+        return out
+    if fol["current_sha256"] == bound_sha256:
+        out["holds"] = True
+        return out
+    if not fol["holds"] or not fol["chain"]:
+        out["why"] = fol.get("why") or "the record moved on from the pinned bytes by no verified relocation step"
+        return out
+    bad = []
+    for s in fol["chain"]:
+        obj = ((json.loads((Path(root) / s["record"]).read_text()).get("objects") or {}).get(s["object"]) or {})
+        if obj.get("files_sha256") != files_sha256:
+            bad.append(f"the {s['step']} step ({s['record']} :: {s['object']}) relocated other files than the sealed "
+                       "ones")
+    prod = (json.loads((Path(root) / path).read_text()).get("products") or {}).get(product) or {}
+    if prod.get("files_sha256") != files_sha256:
+        bad.append(f"{product} names other files than the sealed ones")
+    if prefix is not None and prod.get("prefix") != prefix:
+        bad.append(f"{product} names relay prefix {prod.get('prefix')}, not the sealed {prefix}")
+    if prod.get("kept_on") != "dev_box" or (prod.get("relocated") or {}).get("from") != "relay":
+        bad.append(f"{product} is kept on {prod.get('kept_on')!r}, not on the dev box by a relocation from the relay")
+    if not (prod.get("readable") or {}).get("ok"):
+        bad.append(f"{product}'s dev-box copy did not read back")
+    out.update(holds=not bad, why="; ".join(bad) or None)
+    return out
+
+
 def location(product: dict) -> dict:
     """A retention record's product entry as a place: the relay prefix while it is kept there, the dev-box path once
     relocated (with how it got there); the identity (files' sha256) unchanged either way."""

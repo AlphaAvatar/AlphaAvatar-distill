@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-18 (UTC). U-FL-Merge TRAINING RUNNING: `ufl_merge_train_20261218_114503` (granted after the review of `0094f9d7`; plan `c3fc2974…` frozen; one L40S pod billing, $38.00 cap). FL-Next PREPARED at $0 (maintainer brief 2026-12-18; `docs/stages/stage-1/depth_recurrence/FL_NEXT.md`): R-FL's and U-FL's kept layers and weights with each deleted logical position filled by the next kept layer, one pair session after U-FL-Merge's closeout, review, top-up and grant; nothing granted, issued or run. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN.
+**Updated:** 2026-12-19 (UTC). U-FL-Merge TRAINING RUNNING: `ufl_merge_train_20261218_114503` (granted after the review of `0094f9d7`; plan `c3fc2974…` frozen; one L40S pod billing, $38.00 cap). FL-Next science ACCEPTED (maintainer 2026-12-19) and its revision PREPARED at $0 (`docs/stages/stage-1/depth_recurrence/FL_NEXT.md` section 13): dev box cleaned, FL-final relocation and pre-issue checks implemented, quote phase-aware; one pair session after U-FL-Merge's closeout, the revision's review, top-up and grant; nothing granted, issued or run. R stays the STAGE 1 DEPTH INITIALIZATION BASELINE; Stage 1 depth research stays OPEN.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -9,14 +9,18 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. U-FL-MERGE TRAINING RUNNING (ufl_merge_train_20261218_114503, ONE L40S POD BILLING, $38.00 CAP). FL-NEXT PREPARED AT $0 (NOT GRANTED). FL ROUND COMPLETE AND REVIEWED (2026-12-17); NO SECOND SEED FOR NOW. ONE POD RUNNING AND BILLING (q9llnlcynjis03, $1.09/h), NO VOLUME (as read live 2026-12-18T11:46Z; a session reads the provider live before acting).**
-- **FL-Next PREPARED at $0 (maintainer brief 2026-12-18; `docs/stages/stage-1/depth_recurrence/FL_NEXT.md`).** Arms
+**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. U-FL-MERGE TRAINING RUNNING (ufl_merge_train_20261218_114503, ONE L40S POD BILLING, $38.00 CAP). FL-NEXT REVISION PREPARED AT $0 (NOT GRANTED). FL ROUND COMPLETE AND REVIEWED (2026-12-17); NO SECOND SEED FOR NOW. ONE POD RUNNING AND BILLING (q9llnlcynjis03, $1.09/h), NO VOLUME (as read live 2026-12-18T11:46Z; a session reads the provider live before acting).**
+- **FL-Next revision PREPARED at $0 (maintainer 2026-12-19: science accepted; `FL_NEXT.md` section 13).** Dev box: 1.023
+  GiB freed (df), lowest remaining stage 2.358 GiB. `relocate_dms_option_a.py --fl-next-final ARM` implemented and
+  dry-run (nothing fetched or retired). Pins hold through verified relocations (`artifact_location.pinned_record_holds`).
+  Quote = live state + what is still to come; `issue` runs `fl_next.ready_for_issue` (`Variant.issue_checks`) and
+  refused a real dry run at $0. **First round (2026-12-18):** Arms
   `depth_loop_rfl_next_mse` / `depth_loop_ufl_next_mse` (bases `RFLN` / `UFLN`): R-FL's and U-FL's 16 kept layers and
   untrained weights (the same bytes and relay copies), each deleted position filled by `a_next(p) = min{k in K : k >= p}`
   (core `layer_merge.spans_to_next_kept_block`); the brief's four execution counts hold. Plans derived (67 of 584 leaves
   differ from the original plans, all declared); pair kind `v3_mse_fl_next_train` registered (200 GB disk). Proposed:
-  expected $55.43, cap $72.8696, reserve $1.00; $31.07-$41.73 short after U-FL-Merge (recommend $45 top-up, cap
-  $1,510); relay 12.53 GiB short after U-FL-Merge's closeout (recommend moving the two FL finals to the dev box).
+  expected $55.43, cap $72.8696, reserve $1.00; $31.07-$41.73 short after U-FL-Merge (planning; recommend $45 top-up,
+  cap $1,510); relay 12.53 GiB short after U-FL-Merge's closeout, 2.40 GiB of slack once the two FL finals move.
   Developed in the worktree `~/AlphaAvatar-distill-next`; U-FL-Merge's design, plan, evidence and pod untouched.
 - **U-FL-Merge training RUNNING (maintainer review of `0094f9d7`, 2026-12-18).** `ufl_merge_train` granted:
   $38.00 per session and cumulative, $1.00 reserve, one secure L40S at most $1.11/h, 150 GB. Plan `c3fc2974…` frozen

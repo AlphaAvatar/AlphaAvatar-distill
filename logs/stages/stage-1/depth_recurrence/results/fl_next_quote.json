@@ -1,7 +1,45 @@
 {
- "schema": "aadistill.stage1.depth_recurrence.fl_next_quote/v1",
- "computed_utc": "2026-12-18T19:00:46Z",
+ "schema": "aadistill.stage1.depth_recurrence.fl_next_quote/v2",
+ "computed_utc": "2026-12-19T07:35:25Z",
  "round": "FL-Next",
+ "readings": "read now",
+ "state": {
+  "merge": {
+   "run": "ufl_merge_train_20261218_114503",
+   "phase": "running",
+   "closeout_status": null,
+   "closeout_complete": false,
+   "final_evaluated_both_modes": false,
+   "final_evaluated_problems": [
+    "no sealed final of ufl_merge_train_20261218_114503 is committed yet"
+   ],
+   "final_sha256": null,
+   "final_bytes": null,
+   "final_on_dev_box": false,
+   "final_relay_copy_retired": false,
+   "init_on_dev_box": true,
+   "init_relay_copy_retired": false,
+   "actual_usd": null,
+   "actual_basis": null
+  },
+  "fl_finals": {
+   "depth_loop_rfl_mse": {
+    "final_sha256": "30cf71155f6c8c3a9a6a23ef8b4d87b376fca879475be6bde399ce5f31dbec1a",
+    "bytes": 8015444931,
+    "on_dev_box": false,
+    "relay_copy_retired": false,
+    "place": "relay"
+   },
+   "depth_loop_ufl_mse": {
+    "final_sha256": "ae09d2776e6b1a295ec81f5715676989b6275801020b2dbe4cd930e15cd7630a",
+    "bytes": 8015444934,
+    "on_dev_box": false,
+    "relay_copy_retired": false,
+    "place": "relay"
+   }
+  },
+  "pair_closed_out": null
+ },
  "price_bound_per_gpu_usd_per_hour": 1.11,
  "terms": {
   "kind": "v3_mse_fl_next_train",
@@ -202,54 +240,65 @@
   "rule": "the launcher registers it for this kind (launch.VARIANT.pair_disk_gb) and refuses a larger --disk-gb without the maintainer's approval (study_engineering.the_storage_is_the_kinds); a later attempt of one arm alone keeps 150 GB"
  },
  "funding": {
+  "this_round_need_usd": 73.8696,
+  "this_round_need_rule": "the pair session's hard cap (the kind's cumulative ceiling over every attempt) plus its $1.00 closeout reserve, against the project cap's remainder AND the balance",
   "project_cap_usd": 1465.0,
-  "committed_before_merge_usd": 1394.8584,
+  "committed_usd": 1417.1678,
+  "balance_usd": 48.2108145189,
   "merge": {
-   "run": "ufl_merge_train_20261218_114503",
-   "price_per_hour": 1.09,
-   "container_disk_gb": 150,
-   "hours_so_far": 7.23,
-   "incurred_usd_so_far": 8.03,
+   "phase": "running",
+   "committed_before_its_issue_usd": 1394.8584,
    "expected_usd": 27.34,
    "cap_usd": 38.0,
    "reserve_usd": 1.0,
-   "not_yet_incurred_to_expected_usd": 19.31,
-   "not_yet_incurred_to_cap_usd": 29.97,
-   "committed_before_its_issue_usd": 1394.8584,
-   "basis": "runtime/session.json :: start (the provider's createdAt) and actual_price_per_hour, or the launcher's pod_start_epoch beside its evidence; the provider's billing posts later and is the closeout's figure"
+   "source": "logs/stages/stage-1/depth_recurrence/budget/approvals/dmr1_ufl_merge_train_grant.json",
+   "incurred_usd_so_far": 21.575,
+   "incurred_basis": "its launcher's watchdog journal (accrued at the pod's price on the launcher's clock), not the provider's bill"
   },
-  "this_round_need_usd": 73.8696,
-  "this_round_need_rule": "the pair session's hard cap (the kind's cumulative ceiling over every attempt) plus its $1.00 closeout reserve, against the project cap's remainder AND the balance",
-  "after_merge": {
+  "basis": "PLANNING (U-FL-Merge not closed out): the project cap now less the committed spend before its issue (its grant) less its expected cost or its cap; the balance now less what it has not been billed yet (its case less its watchdog's accrual). Replaced by the position once it closes out",
+  "cases": {
    "merge_at_expected": {
     "merge_usd": 27.34,
     "project_remaining_usd": 42.8016,
-    "shortfall_usd": 31.07
+    "balance_usd": 42.4458,
+    "shortfall_cap_usd": 31.07,
+    "shortfall_balance_usd": 31.42
    },
    "merge_at_its_cap": {
     "merge_usd": 38.0,
     "project_remaining_usd": 32.1416,
-    "shortfall_usd": 41.73
+    "balance_usd": 31.7858,
+    "shortfall_cap_usd": 41.73,
+    "shortfall_balance_usd": 42.08
    }
   },
-  "live_provider": {
-   "fetched_utc": "2026-12-18T18:58:31+00:00",
-   "provider_billed_usd": 1401.6997,
-   "committed_usd": 1403.188,
-   "project_cap_usd": 1465.0,
-   "project_remaining_usd": 61.812,
-   "balance_usd": 62.1875713519,
-   "account_pods": [],
-   "account_volumes": [],
-   "spend_per_hour": 1.111
+  "shortfall_usd": {
+   "project_cap": 41.73,
+   "balance": 42.08
   },
   "recommended": {
    "top_up_usd": 45.0,
    "cap_raise_usd": 45.0,
    "project_cap_after_usd": 1510.0,
-   "rule": "the shortfall with U-FL-Merge at its full cap, rounded up to $5, both as a top-up and as a cap raise (the balance and the cap remainder are within $0.01 of each other); re-read after U-FL-Merge's closeout: its actual cost replaces the case"
+   "rule": "each shortfall rounded UP to whole $5 (U-FL-Merge at its full cap while it runs); zero once the balance and the recorded cap cover the need"
   },
-  "rule": "U-FL-Merge's incurred, not-yet-incurred and reserve figures are separate; the after-Merge remainder counts its spend once (expected or cap), its reserve not at all (released at its closeout)"
+  "live_provider": {
+   "fetched_utc": "2026-12-19T07:34:57+00:00",
+   "provider_billed_usd": 1415.6795,
+   "committed_usd": 1417.1678,
+   "project_cap_usd": 1465.0,
+   "project_remaining_usd": 47.8322,
+   "balance_usd": 48.2108145189,
+   "account_pods": [],
+   "account_volumes": [],
+   "spend_per_hour": 1.111,
+   "every_pod_on_the_account": [
+    "q9llnlcynjis03"
+   ],
+   "expected_pods": [
+    "q9llnlcynjis03"
+   ]
+  }
  },
  "storage": {
   "relay_reading": {
@@ -259,101 +308,308 @@
    "refused_at_gib": 23.875,
    "used_bytes": 68351598260,
    "used_gib": 63.657,
-   "utc": "2026-12-18T18:59:01Z",
+   "utc": "2026-12-19T07:35:25Z",
    "rule": "LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)",
-   "objects": {
-    "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/depth_loop_ufl_merge_mse-s20260726/savepoints/step_002208/trainer_state.pt": 12919335335,
-    "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/depth_loop_ufl_merge_mse-s20260726/savepoints/step_002208/model/model.safetensors": 8015427400,
-    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29/model.safetensors": 8015427400,
-    "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/30cf71155f6c8c3a/model.safetensors": 8015427400,
-    "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/e7c526fd510dd825/init/model.safetensors": 4007722928,
-    "durable/stage1_depth_margin_selection/depth_margin_real_fl/init/f3775e4a4c4d8e18/init/model.safetensors": 4007722928,
-    "durable/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50/init/model.safetensors": 4007722928,
-    "permanent_controls/preflight_ctl_r0860k_sb/model/model.safetensors": 2384234968,
-    "permanent_controls/preflight_ctl_r0860k_sa/model/model.safetensors": 2384234968,
-    "stage0_calvol/finalists/formal_v1/d4/1301deb71685aa1ca5c7b6cf2c491ac4/model.safetensors": 1192135096,
-    "stage1/qwen3_0p6b_init_v0/random_baseline/model.safetensors": 1192135096,
-    "stage1/qwen3_0p6b_init_v0/checkpoint/model.safetensors": 1192135096,
-    "stage3_recovery_corpus_v2/candidates.jsonl": 897625556,
-    "transfer/wheelhouse_cu128_cp312/torch-2.11.0+cu128-cp312-cp312-manylinux_2_28_x86_64.whl": 820326880,
-    "transfer/wheelhouse_cu128_cp312/nvidia_cudnn_cu12-9.19.0.56-py3-none-manylinux_2_27_x86_64.whl": 657906812,
-    "transfer/wheelhouse_cu128_cp312/nvidia_cublas_cu12-12.8.4.1-py3-none-manylinux_2_27_x86_64.whl": 594346921,
-    "transfer/wheelhouse_vllm_cp312/torch-2.13.0-cp312-cp312-manylinux_2_28_x86_64.whl": 526605292,
-    "transfer/wheelhouse_vllm_cp312/nvidia_cublas-13.1.1.3-py3-none-manylinux_2_27_x86_64.whl": 423138758,
-    "transfer/wheelhouse_vllm_cp312/nvidia_cudnn_cu13-9.20.0.48-py3-none-manylinux_2_27_x86_64.whl": 366173588,
-    "transfer/stage3_sr/A-MIX-6cat-sr/4c794692a1d6072c/blocks.npz": 321012486,
-    "transfer/wheelhouse_vllm_cp312/vllm-0.27.1-cp38-abi3-manylinux_2_28_x86_64.whl": 312887766,
-    "transfer/wheelhouse_cu128_cp312/nvidia_nccl_cu12-2.28.9-py3-none-manylinux_2_18_x86_64.whl": 296782137,
-    "transfer/wheelhouse_cu128_cp312/nvidia_cusparse_cu12-12.5.8.93-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": 288216466,
-    "transfer/wheelhouse_cu128_cp312/nvidia_cusparselt_cu12-0.7.1-py3-none-manylinux2014_x86_64.whl": 287193691,
-    "transfer/wheelhouse_cu128_cp312/nvidia_cusolver_cu12-11.7.3.90-py3-none-manylinux_2_27_x86_64.whl": 267506905,
-    "transfer/tool_generation/hybrid/8ee8476e844c267d/tasks.jsonl": 233075819,
-    "transfer/wheelhouse_vllm_cp312/nvidia_cufft-12.0.0.61-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": 214085489,
-    "transfer/wheelhouse_vllm_cp312/nvidia_nccl_cu13-2.29.7-py3-none-manylinux_2_18_x86_64.whl": 205976000,
-    "transfer/wheelhouse_vllm_cp312/nvidia_cusolver-12.0.4.66-py3-none-manylinux_2_27_x86_64.whl": 200941980,
-    "transfer/wheelhouse_vllm_cp312/triton-3.7.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl": 197719725,
-    "transfer/wheelhouse_cu128_cp312/nvidia_cufft_cu12-11.3.3.83-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": 193118695,
-    "transfer/wheelhouse_cu128_cp312/triton-3.6.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl": 188266850,
-    "transfer/wheelhouse_vllm_cp312/nvidia_cusparselt_cu13-0.8.1-py3-none-manylinux2014_x86_64.whl": 170148586,
-    "transfer/wheelhouse_vllm_cp312/nvidia_cusparse-12.6.3.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": 145942937,
-    "transfer/wheelhouse_cu128_cp312/nvidia_nvshmem_cu12-3.4.5-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": 139103095,
-    "durable/stage3_sr/evidence/a_train_sr_mix_20261109_193709/stage3_units_evidence.tgz": 110894387,
-    "transfer/wheelhouse_vllm_cp312/nvidia_cuda_nvrtc-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl": 90215200,
-    "transfer/wheelhouse_vllm_cp312/nvidia_cutlass_dsl_libs_cu12-4.6.0-cp312-cp312-manylinux_2_28_x86_64.whl": 88436835,
-    "transfer/wheelhouse_cu128_cp312/nvidia_cuda_nvrtc_cu12-12.8.93-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl": 88040029,
-    "transfer/wheelhouse_vllm_cp312/nvidia_cutlass_dsl_libs_cu13-4.6.0-cp312-cp312-manylinux_2_28_x86_64.whl": 88026053,
-    "transfer/wheelhouse_vllm_cp312/tokenspeed_triton-3.8.10.post20260721-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl": 87210295,
-    "stage3_recovery_corpus_v2/sessions.jsonl": 76664450,
-    "durable/stage3_sr/evidence/a_train_sr_c1_20261108_104542/stage3_units_evidence.tgz": 72910107,
-    "transfer/aad_autoinit_a237c529.bundle": 72287857,
-    "transfer/aad_autoinit_f40ef087.bundle": 72287487,
-    "transfer/aad_autoinit_6dd616c4.bundle": 72224642,
-    "transfer/aad_autoinit_5eb7d506.bundle": 70379113,
-    "transfer/wheelhouse_vllm_cp312/nvidia_nvvm-13.3.73-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl": 69250424,
-    "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/statistics/48cdb4f1aeaf7e45/statistics/merge_statistics.safetensors": 4228392
+   "lfs_paths": {
+    "durable/stage1_depth_margin_selection/depth_margin_real_fl/init/f3775e4a4c4d8e18/init/model.safetensors": [
+     "e5f9947a851653e4d526493318ec15fd6f59f8d3b5b84b4f5f2416dce5a594d0",
+     4007722928,
+     1
+    ],
+    "durable/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50/init/model.safetensors": [
+     "22dffb40546cfe5f1ac834685dcfbb7ce623922006df634e704d965528011667",
+     4007722928,
+     1
+    ],
+    "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/30cf71155f6c8c3a/model.safetensors": [
+     "30cf71155f6c8c3a9a6a23ef8b4d87b376fca879475be6bde399ce5f31dbec1a",
+     8015427400,
+     1
+    ],
+    "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/depth_loop_ufl_merge_mse-s20260726/savepoints/step_007728/model/model.safetensors": [
+     "d93ac33fbddcceb1a6461cedff46e36830e91e05220ab931dc8e58b98af5cf7f",
+     8015427400,
+     1
+    ],
+    "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/depth_loop_ufl_merge_mse-s20260726/savepoints/step_007728/trainer_state.pt": [
+     "04a59b6814786aa678ceed4a44fff6c42e836ab47aa95f2f6c8c421844efe9fb",
+     12919335335,
+     1
+    ],
+    "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/e7c526fd510dd825/init/model.safetensors": [
+     "0cb46f99a7aeecfe406404aa294a1fc92a8ec56b34884f1a151b27d659777b97",
+     4007722928,
+     1
+    ],
+    "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/statistics/48cdb4f1aeaf7e45/statistics/merge_statistics.safetensors": [
+     "48cdb4f1aeaf7e459913d056d38b42828d6968fdc3b648f943f7f24aeec09732",
+     4228392,
+     1
+    ],
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29/model.safetensors": [
+     "ae09d2776e6b1a295ec81f5715676989b6275801020b2dbe4cd930e15cd7630a",
+     8015427400,
+     1
+    ],
+    "durable/stage3_sr/evidence/a_train_sr_c1_20261108_104542/stage3_units_evidence.tgz": [
+     "c0901fbb629d6e7f55d52c5fc905a49292b4b11dfef2a05c32703e1129217ec8",
+     72910107,
+     1
+    ],
+    "durable/stage3_sr/evidence/a_train_sr_mix_20261109_193709/stage3_units_evidence.tgz": [
+     "fadea6263ed99ed9bbdfbc4646b195bde62bb48fcc17b03804eb55a1e7ed1417",
+     110894387,
+     1
+    ],
+    "permanent_controls/preflight_ctl_r0860k_sa/model/model.safetensors": [
+     "573847a730c1a4997a2fa4554ac2fe45d72633b1d8f3234c6ca72aac2ec4468f",
+     2384234968,
+     1
+    ],
+    "permanent_controls/preflight_ctl_r0860k_sb/model/model.safetensors": [
+     "4c6adcf8618716902d763c00a1e64db1d9a6fdcb77472d3f8a0fd5ff157a7629",
+     2384234968,
+     1
+    ],
+    "stage0_calvol/finalists/formal_v1/d4/1301deb71685aa1ca5c7b6cf2c491ac4/model.safetensors": [
+     "fc28e0dd916d14438163ce9b5bd3f335165dafdf0d61075c065e97caa86dcfe8",
+     1192135096,
+     1
+    ],
+    "stage1/qwen3_0p6b_init_v0/checkpoint/model.safetensors": [
+     "86fbba78e8a2a32481ca77e5ac362ed1f17a39dbc30bcbc952cabd5df2633e54",
+     1192135096,
+     1
+    ],
+    "stage1/qwen3_0p6b_init_v0/random_baseline/model.safetensors": [
+     "0e2e2b28cfe5dc5b9cb014e3b317d0e7d1744249b3b39c49361df53bec6b8e91",
+     1192135096,
+     1
+    ],
+    "stage3_recovery_corpus_v2/candidates.jsonl": [
+     "f7f5035ef8b42fb4bacd4f28692d214ff734f4ff820c1f6e37436e328546ecc7",
+     897625556,
+     1
+    ],
+    "stage3_recovery_corpus_v2/sessions.jsonl": [
+     "2b4edc2e2cc16cd56dae3d340345e1a17e2c4a8baa9837650a7bf5e340fa6fcd",
+     76664450,
+     1
+    ],
+    "transfer/aad_autoinit_5eb7d506.bundle": [
+     "92f23ecbdd071f37af334dd3e62eaf4ea0e1b6a1cfd4adf869cbda12609d00cb",
+     70379113,
+     1
+    ],
+    "transfer/aad_autoinit_6dd616c4.bundle": [
+     "f6b7964efbf07ea9430f298f2c7a8af659e0af93f75d79d34fe5ffc9ee7dbeb4",
+     72224642,
+     1
+    ],
+    "transfer/aad_autoinit_a237c529.bundle": [
+     "a96b474f6cc29f7654236ebd395efd3dee7882af0217c500c80bcab7046ea049",
+     72287857,
+     1
+    ],
+    "transfer/aad_autoinit_f40ef087.bundle": [
+     "436fb0391b1b2039d82036ab44121e3d2355a9be5e5ad7ff6dec5d55a0864fe4",
+     72287487,
+     1
+    ],
+    "transfer/stage3_sr/A-MIX-6cat-sr/4c794692a1d6072c/blocks.npz": [
+     "4c794692a1d6072ced81c2192aa3493b14dab9a6904132a44645c93107cdbfee",
+     321012486,
+     1
+    ],
+    "transfer/tool_generation/hybrid/8ee8476e844c267d/tasks.jsonl": [
+     "8ee8476e844c267d5e61ef1fc9ca48c4da26921e5d5f57d2bd96b7da1e8eeafc",
+     233075819,
+     1
+    ],
+    "transfer/wheelhouse_cu128_cp312/nvidia_cublas_cu12-12.8.4.1-py3-none-manylinux_2_27_x86_64.whl": [
+     "8ac4e771d5a348c551b2a426eda6193c19aa630236b418086020df5ba9667142",
+     594346921,
+     1
+    ],
+    "transfer/wheelhouse_cu128_cp312/nvidia_cuda_nvrtc_cu12-12.8.93-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl": [
+     "a7756528852ef889772a84c6cd89d41dfa74667e24cca16bb31f8f061e3e9994",
+     88040029,
+     1
+    ],
+    "transfer/wheelhouse_cu128_cp312/nvidia_cudnn_cu12-9.19.0.56-py3-none-manylinux_2_27_x86_64.whl": [
+     "ac6ad90a075bb33a94f2b4cf4622eac13dd4dc65cf6dd9c7572a318516a36625",
+     657906812,
+     1
+    ],
+    "transfer/wheelhouse_cu128_cp312/nvidia_cufft_cu12-11.3.3.83-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": [
+     "4d2dd21ec0b88cf61b62e6b43564355e5222e4a3fb394cac0db101f2dd0d4f74",
+     193118695,
+     1
+    ],
+    "transfer/wheelhouse_cu128_cp312/nvidia_cusolver_cu12-11.7.3.90-py3-none-manylinux_2_27_x86_64.whl": [
+     "4376c11ad263152bd50ea295c05370360776f8c3427b30991df774f9fb26c450",
+     267506905,
+     1
+    ],
+    "transfer/wheelhouse_cu128_cp312/nvidia_cusparse_cu12-12.5.8.93-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": [
+     "1ec05d76bbbd8b61b06a80e1eaf8cf4959c3d4ce8e711b65ebd0443bb0ebb13b",
+     288216466,
+     1
+    ],
+    "transfer/wheelhouse_cu128_cp312/nvidia_cusparselt_cu12-0.7.1-py3-none-manylinux2014_x86_64.whl": [
+     "f1bb701d6b930d5a7cea44c19ceb973311500847f81b634d802b7b539dc55623",
+     287193691,
+     1
+    ],
+    "transfer/wheelhouse_cu128_cp312/nvidia_nccl_cu12-2.28.9-py3-none-manylinux_2_18_x86_64.whl": [
+     "485776daa8447da5da39681af455aa3b2c2586ddcf4af8772495e7c532c7e5ab",
+     296782137,
+     1
+    ],
+    "transfer/wheelhouse_cu128_cp312/nvidia_nvshmem_cu12-3.4.5-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": [
+     "042f2500f24c021db8a06c5eec2539027d57460e1c1a762055a6554f72c369bd",
+     139103095,
+     1
+    ],
+    "transfer/wheelhouse_cu128_cp312/torch-2.11.0+cu128-cp312-cp312-manylinux_2_28_x86_64.whl": [
+     "d252cf975fb18c94a85336323ad425f473df56dab35a44b00399bd70c7a3b997",
+     820326880,
+     1
+    ],
+    "transfer/wheelhouse_cu128_cp312/triton-3.6.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl": [
+     "74caf5e34b66d9f3a429af689c1c7128daba1d8208df60e81106b115c00d6fca",
+     188266850,
+     1
+    ],
+    "transfer/wheelhouse_vllm_cp312/nvidia_cublas-13.1.1.3-py3-none-manylinux_2_27_x86_64.whl": [
+     "37936a16db8fe4ac1f065c2139360608a543a09275cb1a1af612e08cfa065436",
+     423138758,
+     1
+    ],
+    "transfer/wheelhouse_vllm_cp312/nvidia_cuda_nvrtc-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl": [
+     "ad9b6d2ead2435f11cbb6868809d2adeeee302e9bb94bcf0539c7a40d80e8575",
+     90215200,
+     1
+    ],
+    "transfer/wheelhouse_vllm_cp312/nvidia_cudnn_cu13-9.20.0.48-py3-none-manylinux_2_27_x86_64.whl": [
+     "0c45dd8eeb50b603f07995b1b300c62ffe6a1980482b82b3bcf94a4ca9d49304",
+     366173588,
+     1
+    ],
+    "transfer/wheelhouse_vllm_cp312/nvidia_cufft-12.0.0.61-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": [
+     "6c44f692dce8fd5ffd3e3df134b6cdb9c2f72d99cf40b62c32dde45eea9ddad3",
+     214085489,
+     1
+    ],
+    "transfer/wheelhouse_vllm_cp312/nvidia_cusolver-12.0.4.66-py3-none-manylinux_2_27_x86_64.whl": [
+     "0a759da5dea5c0ea10fd307de75cdeb59e7ea4fcb8add0924859b944babf1112",
+     200941980,
+     1
+    ],
+    "transfer/wheelhouse_vllm_cp312/nvidia_cusparse-12.6.3.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": [
+     "2b3c89c88d01ee0e477cb7f82ef60a11a4bcd57b6b87c33f789350b59759360b",
+     145942937,
+     1
+    ],
+    "transfer/wheelhouse_vllm_cp312/nvidia_cusparselt_cu13-0.8.1-py3-none-manylinux2014_x86_64.whl": [
+     "786ce87568c303fadb5afcc7102d454cd3040d75f6f8626f5db460d1871f4dd0",
+     170148586,
+     1
+    ],
+    "transfer/wheelhouse_vllm_cp312/nvidia_cutlass_dsl_libs_cu12-4.6.0-cp312-cp312-manylinux_2_28_x86_64.whl": [
+     "abc341ff0fce40ed0bdadf160f6afac07fb9d01768d4daebd1628c330b3e4210",
+     88436835,
+     1
+    ],
+    "transfer/wheelhouse_vllm_cp312/nvidia_cutlass_dsl_libs_cu13-4.6.0-cp312-cp312-manylinux_2_28_x86_64.whl": [
+     "4799fabc4bd1f7825ff00101ae0054c5cfb6769aefd6d9694f6da8c0f07e12c3",
+     88026053,
+     1
+    ],
+    "transfer/wheelhouse_vllm_cp312/nvidia_nccl_cu13-2.29.7-py3-none-manylinux_2_18_x86_64.whl": [
+     "edd81538446786ec3b73972543e53bb43bcaf0bfc8ef76cb679fcc390ffe136d",
+     205976000,
+     1
+    ],
+    "transfer/wheelhouse_vllm_cp312/nvidia_nvvm-13.3.73-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl": [
+     "0e28e0858a3475e11ac67d35301cd5bf82666a1c0dc4ec4e80ceaf3a5fd1dea8",
+     69250424,
+     1
+    ],
+    "transfer/wheelhouse_vllm_cp312/tokenspeed_triton-3.8.10.post20260721-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl": [
+     "66cba8d32a1539afd0ff3eec1782b082d01b4db6824d68017d1d789a03d0be37",
+     87210295,
+     1
+    ],
+    "transfer/wheelhouse_vllm_cp312/torch-2.13.0-cp312-cp312-manylinux_2_28_x86_64.whl": [
+     "796633c4cdf0fe2cdced72d8f88f22e73dbcfce83132763162f6d4bff13b820b",
+     526605292,
+     1
+    ],
+    "transfer/wheelhouse_vllm_cp312/triton-3.7.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl": [
+     "7e40869937a68206ec70d7f25bb7ec6433cb083f9135e1f36dbd318dc449a728",
+     197719725,
+     1
+    ],
+    "transfer/wheelhouse_vllm_cp312/vllm-0.27.1-cp38-abi3-manylinux_2_28_x86_64.whl": [
+     "98e9fc2a1ed8549a733c9d1b242e2002b82367da9e29e37801761438cb3a2670",
+     312887766,
+     1
+    ]
    },
-   "objects_rule": "every object of at least 67108864 B, and every object of U-FL-Merge's prefix; 223 smaller objects (2002435322 B) are in used_bytes only"
+   "lfs_paths_rule": "[sha256, bytes, paths of the whole tree referencing it] for every LFS path of at least 67108864 B or under ['durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/', 'durable/stage1_depth_recurrence/depth_loop_rfl_mse/', 'durable/stage1_depth_recurrence/depth_loop_ufl_mse/', 'transfer/stage1_depth_recurrence/ufl_merge_train_20261218_114503/']; 285 smaller paths are in used_bytes only"
   },
   "relay": {
-   "read_utc": "2026-12-18T18:59:01Z",
-   "used_bytes": 68351598260,
-   "headroom_bytes": 25618808832,
+   "read_utc": "2026-12-19T07:35:25Z",
    "capacity_bytes": 93970407092,
    "capacity_gib": 87.517,
-   "merge_now": {
-    "objects": {
-     "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/depth_loop_ufl_merge_mse-s20260726/savepoints/step_002208/trainer_state.pt": 12919335335,
-     "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/depth_loop_ufl_merge_mse-s20260726/savepoints/step_002208/model/model.safetensors": 8015427400,
-     "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/e7c526fd510dd825/init/model.safetensors": 4007722928,
-     "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/statistics/48cdb4f1aeaf7e45/statistics/merge_statistics.safetensors": 4228392
-    },
-    "bytes": 24946714055,
-    "gib": 23.233,
-    "note": "U-FL-Merge's live relay objects (its init, its rotating save point, its statistics; its final later): none is touched by this preparation"
+   "now": {
+    "used_bytes": 68351598260,
+    "headroom_bytes": 25618808832,
+    "headroom_gib": 23.859,
+    "pair_fits_now": false
    },
-   "after_merge_closeout": {
-    "released_by_the_existing_gates": {
-     "objects": {
-      "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/depth_loop_ufl_merge_mse-s20260726/savepoints/step_002208/trainer_state.pt": 12919335335,
-      "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/depth_loop_ufl_merge_mse-s20260726/savepoints/step_002208/model/model.safetensors": 8015427400,
-      "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/e7c526fd510dd825/init/model.safetensors": 4007722928
-     },
+   "merge_phase": "running",
+   "still_to_happen": {
+    "merge_releases": {
+     "paths": 3,
+     "objects": 3,
      "bytes": 24942485663,
+     "gib": 23.229,
+     "shared_objects_kept": [],
      "gates": {
-      "save point": "the rotation removes it once the final is durable (end of training)",
-      "init": "relocate_dms_option_a.py --ufl-merge init --retire, after training_closed_out (the dev-box copy is already verified)",
-      "final": "8015444943 B, on the relay from the end of training: removed by relocate_dms_option_a.py --ufl-merge final RUN --retire once its dev-box copy verifies and a COMPLETE closeout shows it evaluated in both modes"
+      "save points": "the rotation removes the last one once the final is durable (end of training)",
+      "init": "relocate_dms_option_a.py --ufl-merge init --retire, after training_closed_out",
+      "final": "relocate_dms_option_a.py --ufl-merge final RUN --retire, once its dev-box copy verifies and a COMPLETE closeout shows it evaluated in both modes (written at the end of training, removed at the archive: zero at the pair's start)"
+     },
+     "kept": "its statistics file (no gate removes it)"
+    },
+    "merge_closeout_archive_bytes": 134217728,
+    "merge_closeout_archive_rule": "its bound while U-FL-Merge runs and none is on the relay; afterwards it is in the reading (or was never put): nothing added",
+    "fl_final_releases": {
+     "depth_loop_rfl_mse": {
+      "paths": 1,
+      "objects": 1,
+      "bytes": 8015427400,
+      "gib": 7.465,
+      "shared_objects_kept": []
+     },
+     "depth_loop_ufl_mse": {
+      "paths": 1,
+      "objects": 1,
+      "bytes": 8015427400,
+      "gib": 7.465,
+      "shared_objects_kept": []
      }
     },
-    "kept": {
-     "objects": {
-      "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/statistics/48cdb4f1aeaf7e45/statistics/merge_statistics.safetensors": 4228392
-     },
-     "plus_closeout_archive_bytes": 134217728,
-     "rule": "the statistics file (its evidence copy is on the dev box too, but no gate removes it) and the closeout archive"
-    },
+    "fl_final_places": {
+     "depth_loop_rfl_mse": "relay",
+     "depth_loop_ufl_mse": "relay"
+    }
+   },
+   "after_merge": {
     "used_bytes": 43543330325,
-    "used_gib": 40.553,
+    "headroom_bytes": 50427076767,
     "headroom_gib": 46.964
    },
    "pair_need": {
@@ -393,315 +649,91 @@
     "rule": "max(sum of each arm's highest settled holding + the largest single step; every arm still putting a final holding it beside its last save point at once; the arms' ends + archives) + one margin (the relay lock serializes every rotation step; no arm's final waits on another arm's removal)"
    },
    "pair_need_gib": 59.49,
-   "shortfall_after_merge_gib": 12.53,
-   "slack_after_merge_gib": null,
-   "options": {
-    "relocate_the_fl_finals_to_the_dev_box": {
-     "bytes": 16030854800,
-     "gib": 14.93,
-     "objects": {
-      "depth_loop_rfl_mse": 8015427400,
-      "depth_loop_ufl_mse": 8015427400
-     },
-     "slack_after_gib": 2.4,
-     "feasible": true,
-     "how": "the existing verified relocation (fetch, re-hash, structure check, retention record, then the relay copy removed): protected models change place, never bytes or identity (AGENTS.md 2.5); no pod of this round reads them (their sealed results are the comparators)",
-     "needs": "the maintainer's approval (a relocation of protected weights is outside this brief)"
-    },
-    "the_new_finals": "each new final stays on the relay after the session (the FL finals' former room), or comes to the dev box in the FL finals' place: the dev box cannot hold the FL finals AND the new finals beside U-FL-Merge's final (dev_box.after)",
-    "not_considered": "buying HF storage or a network volume (not authorized); deleting protected or historical weights (not this brief); a save point on the dev box (its uplink makes a restore take hours)"
+   "without_relocation": {
+    "slack_gib": -12.53,
+    "fits": false
    },
-   "rule": "used = the sum of list_lfs_files (the billing basis); capacity = used + the bisected headroom; after U-FL-Merge's closeout = used less its objects its gates release plus its closeout archive; the pair's need from session.pair_relay_need (re-derived at the launch's relay_room gate)"
+   "with_relocation": {
+    "releases_gib": 14.93,
+    "slack_gib": 2.4,
+    "fits": true
+   },
+   "the_new_finals": "stay on the relay after the pair (the FL finals' former room): no dev-box write",
+   "not_considered": "buying HF storage or a network volume (not authorized); deleting protected or historical weights; a save point on the dev box (its uplink makes a restore take hours)",
+   "rule": "used = the sum of list_lfs_files (the billing basis); capacity = used + the bisected headroom; the pair's need from session.pair_relay_need (re-derived at the launch's relay_room gate)"
   },
   "dev_box": {
    "live": {
     "path": "/home/ecs-user/aad-artifacts",
-    "free_bytes": 28987293696,
-    "free_gib": 26.997,
-    "utc": "2026-12-18T18:59:01Z",
+    "free_bytes": 29725184000,
+    "free_gib": 27.684,
+    "utc": "2026-12-19T07:35:25Z",
+    "merge_scr_bytes": 74118039,
     "note": "the filesystem is shared with another project; its use moves without this project"
    },
-   "final_bytes_each": 8015444943,
+   "merge_phase": "running",
    "evidence_bound_bytes": {
     "ufl_merge_train": 1610612736,
     "v3_mse_fl_next_train": 1610612736
    },
+   "merge_final_bytes": 8015444934,
+   "merge_final_bytes_basis": "U-FL's sealed final (the same 16-block fp32 structure) until its own exists",
    "reserve_bytes": 2147483648,
-   "stages_free_bytes": {
-    "now": 28987293696,
-    "after_merge_final_archived": 19361236017,
-    "a_fl_finals_relocated_here_before_the_pair": 3330346131,
-    "a_during_the_pair": 1719733395,
-    "b_new_finals_archived_here_after_the_pair": 1719733395
-   },
-   "stages_free_gib": {
-    "now": 26.997,
-    "after_merge_final_archived": 18.032,
-    "a_fl_finals_relocated_here_before_the_pair": 3.102,
-    "a_during_the_pair": 1.602,
-    "b_new_finals_archived_here_after_the_pair": 1.602
-   },
-   "after": {
-    "merge_final_and_two_more_finals_free_gib": 1.602,
-    "fits_with_reserve": false,
-    "rule": "the dev box holds U-FL-Merge's final and ONE further pair of finals (the FL finals OR the new finals), not both: the other pair stays on the relay"
-   },
+   "stages": [
+    {
+     "step": "merge_evidence",
+     "what": "U-FL-Merge's evidence still to come (its registered bound less its scratch now)",
+     "writes_bytes": 1536494697,
+     "writes_gib": 1.431,
+     "done": false,
+     "free_after_bytes": 28188689303,
+     "free_after_gib": 26.253
+    },
+    {
+     "step": "merge_final_archived",
+     "what": "U-FL-Merge's final fetched here (its archive plan)",
+     "writes_bytes": 8015444934,
+     "writes_gib": 7.465,
+     "done": false,
+     "free_after_bytes": 20173244369,
+     "free_after_gib": 18.788
+    },
+    {
+     "step": "depth_loop_rfl_mse_final_relocated",
+     "what": "V3-MSE-R-FL's final fetched here (the relocation)",
+     "writes_bytes": 8015444931,
+     "writes_gib": 7.465,
+     "done": false,
+     "free_after_bytes": 12157799438,
+     "free_after_gib": 11.323
+    },
+    {
+     "step": "depth_loop_ufl_mse_final_relocated",
+     "what": "V3-MSE-U-FL's final fetched here (the relocation)",
+     "writes_bytes": 8015444934,
+     "writes_gib": 7.465,
+     "done": false,
+     "free_after_bytes": 4142354504,
+     "free_after_gib": 3.858
+    },
+    {
+     "step": "pair_evidence",
+     "what": "the pair session's evidence (its registered bound)",
+     "writes_bytes": 1610612736,
+     "writes_gib": 1.5,
+     "done": false,
+     "free_after_bytes": 2531741768,
+     "free_after_gib": 2.358
+    }
+   ],
+   "lowest_free_bytes": 2531741768,
+   "lowest_free_gib": 2.358,
+   "fits_with_reserve": true,
+   "shortfall_gib": 0.0,
    "kept_here_already": "R's init and both R finals, V3-MSE-R's final, U-FL-Merge's init (retention records); never deleted",
-   "cleanup": {
-    "root": "/home/ecs-user/aad-scratch",
-    "entries": 227,
-    "rows_of_a_mib_or_more": [
-     {
-      "path": "/home/ecs-user/aad-scratch/ae_20261028_093428",
-      "bytes": 4927112,
-      "named_by": [
-       "configs/stages/stage-2/teacher_modes/d4_scale_design.json",
-       "logs/index.json",
-       "logs/stages/stage-2/teacher_modes/README.md",
-       "logs/stages/stage-2/teacher_modes/budget/README.md",
-       "logs/stages/stage-2/teacher_modes/budget/applications/research_a_2026-10-29/application.json"
-      ],
-      "named_by_count": 20
-     },
-     {
-      "path": "/home/ecs-user/aad-scratch/c1_attempt17",
-      "bytes": 5998741,
-      "named_by": [
-       "logs/stages/stage-1/phase_c1/runs/attempt17/manifest.json",
-       "logs/stages/stage-1/phase_c1/runs/attempt17/runtime/session.json"
-      ],
-      "named_by_count": 2
-     },
-     {
-      "path": "/home/ecs-user/aad-scratch/c1_attempt18",
-      "bytes": 3679031,
-      "named_by": [
-       "logs/maintenance/storage/devbox_cleanup_20261120.json",
-       "logs/stages/stage-1/phase_c1/runs/attempt18/manifest.json",
-       "logs/stages/stage-1/phase_c1/runs/attempt18/runtime/session.json",
-       "logs/stages/stage-1/phase_c1/runs/attempt18/runtime/watchdog/watchdog_ygtjrobs456cb5.out"
-      ],
-      "named_by_count": 4
-     },
-     {
-      "path": "/home/ecs-user/aad-scratch/c2_attempt4",
-      "bytes": 7849224,
-      "named_by": [
-       "logs/maintenance/storage/devbox_cleanup_20261120.json",
-       "logs/stages/stage-1/c2_full_search_cuda/runs/c2_full_search_cuda_20260917_a2/artifacts/work/audit/c2_full_search_evidence.json",
-       "logs/stages/stage-1/c2_full_search_cuda/runs/c2_full_search_cuda_20260917_a3/artifacts/work/audit/c2_full_search_evidence.json",
-       "logs/stages/stage-1/phase_c2/plans/phase_c2_full_search_grant_proposal.json",
-       "logs/stages/stage-1/phase_c2/plans/phase_c2_full_search_protocol.json"
-      ],
-      "named_by_count": 20
-     },
-     {
-      "path": "/home/ecs-user/aad-scratch/c2bc_attempt7_bundle",
-      "bytes": 28810600,
-      "named_by": [
-       "logs/maintenance/storage/devbox_cleanup_20261218.json"
-      ],
-      "named_by_count": 1
-     },
-     {
-      "path": "/home/ecs-user/aad-scratch/c2bc_attempt8_bundle",
-      "bytes": 28849497,
-      "named_by": [
-       "logs/maintenance/storage/devbox_cleanup_20261218.json"
-      ],
-      "named_by_count": 1
-     },
-     {
-      "path": "/home/ecs-user/aad-scratch/e7_20260809_124148",
-      "bytes": 12959517,
-      "named_by": [
-       "logs/stages/stage-1/continuation_b/analyses/autoinit_continuation_b_capacity.json",
-       "logs/stages/stage-3/e7/analyses/e7_session_evidence.json"
-      ],
-      "named_by_count": 2
-     },
-     {
-      "path": "/home/ecs-user/aad-scratch/e8b_step0",
-      "bytes": 1299837,
-      "named_by": [
-       "configs/stages/stage-3/e8b/artifacts_s1.json",
-       "logs/index.json",
-       "logs/maintenance/inventories/checkpoint_registry.json",
-       "logs/maintenance/inventories/log_inventory.json",
-       "logs/stages/stage-3/e8b/analyses/e8b_s1_session_evidence.json"
-      ],
-      "named_by_count": 13
-     },
-     {
-      "path": "/home/ecs-user/aad-scratch/h1gen_20261022_190653",
-      "bytes": 672016298,
-      "named_by": [
-       "configs/stages/stage-2/reasoning_data/corpus_v2_candidate.json",
-       "configs/stages/stage-2/reasoning_data/corpus_v3.json",
-       "configs/stages/stage-2/reasoning_data/h1_units.json",
-       "configs/stages/stage-2/reasoning_data/h1pa.json",
-       "docs/stages/stage-2/reasoning_data/H1.md"
-      ],
-      "named_by_count": 46
-     },
-     {
-      "path": "/home/ecs-user/aad-scratch/h1p1t_20261023_094007",
-      "bytes": 27637260,
-      "named_by": [
-       "configs/stages/stage-2/reasoning_data/corpus_v3.json",
-       "configs/stages/stage-2/reasoning_data/h1_units.json",
-       "configs/stages/stage-2/reasoning_data/h1pa.json",
-       "docs/stages/stage-2/reasoning_data/H1.md",
-       "docs/stages/stage-2/reasoning_data/H1PA.md"
-      ],
-      "named_by_count": 40
-     },
-     {
-      "path": "/home/ecs-user/aad-scratch/h1p2a_20261023_232905",
-      "bytes": 14419419,
-      "named_by": [
-       "docs/stages/stage-2/reasoning_data/H1.md",
-       "logs/index.json",
-       "logs/maintenance/inventories/log_inventory.json",
-       "logs/stages/index.json",
-       "logs/stages/stage-2/reasoning_data/README.md"
-      ],
-      "named_by_count": 23
-     },
-     {
-      "path": "/home/ecs-user/aad-scratch/h1p2b_20261023_205037",
-      "bytes": 10553021,
-      "named_by": [
-       "docs/stages/stage-2/reasoning_data/H1.md",
-       "logs/index.json",
-       "logs/maintenance/inventories/log_inventory.json",
-       "logs/stages/index.json",
-       "logs/stages/stage-2/reasoning_data/README.md"
-      ],
-      "named_by_count": 26
-     },
-     {
-      "path": "/home/ecs-user/aad-scratch/h1pa_packs_readback",
-      "bytes": 32358892,
-      "named_by": [],
-      "named_by_count": 0
-     },
-     {
-      "path": "/home/ecs-user/aad-scratch/h1pat_20261024_115517",
-      "bytes": 132344686,
-      "named_by": [
-       "configs/stages/stage-2/reasoning_data/h1pa.json",
-       "docs/stages/stage-2/reasoning_data/H1PA.md",
-       "logs/index.json",
-       "logs/maintenance/inventories/checkpoint_registry.json",
-       "logs/maintenance/storage/devbox_cleanup_20261218.json"
-      ],
-      "named_by_count": 24
-     },
-     {
-      "path": "/home/ecs-user/aad-scratch/leaf_transport_upload.log",
-      "bytes": 3484965,
-      "named_by": [],
-      "named_by_count": 0
-     },
-     {
-      "path": "/home/ecs-user/aad-scratch/oldtree",
-      "bytes": 13190592,
-      "named_by": [],
-      "named_by_count": 0
-     },
-     {
-      "path": "/home/ecs-user/aad-scratch/oldtree2",
-      "bytes": 13382218,
-      "named_by": [],
-      "named_by_count": 0
-     },
-     {
-      "path": "/home/ecs-user/aad-scratch/phase_a11_20260820",
-      "bytes": 7133374,
-      "named_by": [
-       "logs/maintenance/storage/devbox_cleanup_20261120.json",
-       "logs/maintenance/storage/devbox_cleanup_20261218.json",
-       "logs/stages/stage-1/continuation_b/analyses/autoinit_continuation_b_capacity.json",
-       "logs/stages/stage-1/phase_a/runs/attempt11/session.json"
-      ],
-      "named_by_count": 4
-     },
-     {
-      "path": "/home/ecs-user/aad-scratch/phase_a12_20260821",
-      "bytes": 7146000,
-      "named_by": [
-       "logs/maintenance/storage/devbox_cleanup_20261120.json",
-       "logs/maintenance/storage/devbox_cleanup_20261218.json",
-       "logs/stages/stage-1/continuation_b/analyses/autoinit_continuation_b_capacity.json",
-       "logs/stages/stage-1/phase_a/analyses/autoinit_phase_a_session.json",
-       "logs/stages/stage-1/phase_a/runs/attempt12/session.json"
-      ],
-      "named_by_count": 5
-     },
-     {
-      "path": "/home/ecs-user/aad-scratch/podsim",
-      "bytes": 11954592,
-      "named_by": [
-       "logs/maintenance/decisions.md",
-       "logs/maintenance/inventories/checkpoint_tombstones.json",
-       "logs/maintenance/storage/c1_storage_recovery.json",
-       "logs/maintenance/storage/devbox_cleanup_20261028.json",
-       "logs/maintenance/storage/devbox_cleanup_20261110_eseries.json"
-      ],
-      "named_by_count": 184
-     },
-     {
-      "path": "/home/ecs-user/aad-scratch/recovery_cont7_20260823",
-      "bytes": 1129753,
-      "named_by": [
-       "logs/maintenance/storage/devbox_cleanup_20261218.json",
-       "logs/stages/stage-1/continuation_b/analyses/autoinit_continuation_b_capacity.json",
-       "logs/stages/stage-1/phase_c1/results/scoring_equivalence.json",
-       "logs/stages/stage-1/recovery_continuation/analyses/autoinit_recovery_continuation_session.json",
-       "logs/stages/stage-1/recovery_continuation/runs/attempt7/session.json"
-      ],
-      "named_by_count": 6
-     },
-     {
-      "path": "/home/ecs-user/aad-scratch/scorecmp",
-      "bytes": 1056052,
-      "named_by": [],
-      "named_by_count": 0
-     },
-     {
-      "path": "/home/ecs-user/aad-scratch/sessions",
-      "bytes": 40132311,
-      "named_by": [
-       ".agents/skills/aadistill-gpu-experiments/SKILL.md",
-       ".agents/skills/aadistill-terminology/SKILL.md",
-       ".agents/skills/runpodctl/SKILL.md",
-       ".agents/skills/runpodctl/reference/command-reference.md",
-       "configs/shared/baselines/initialization_forward_baseline_v3.json"
-      ],
-      "named_by_count": 1151
-     },
-     {
-      "path": "/home/ecs-user/aad-scratch/stage0_calvol",
-      "bytes": 666881181,
-      "named_by": [
-       "configs/stages/stage-0/calibration_volume/battery_artifacts.json",
-       "configs/stages/stage-0/calibration_volume/bench_artifacts.json",
-       "configs/stages/stage-0/calibration_volume/bench_session.json",
-       "configs/stages/stage-0/calibration_volume/dose_artifacts.json",
-       "configs/stages/stage-0/calibration_volume/mixed_recovery_artifacts.json"
-      ],
-      "named_by_count": 166
-     }
-    ],
-    "bytes": 1755444831,
-    "gib": 1.635,
-    "unnamed_bytes": 64228337,
-    "unnamed_gib": 0.06,
-    "rule": "candidates only: nothing is deleted by this preparation; a folder a tracked file names is checked against that file first; weights, evidence and retention-recorded copies are never candidates; the preparation's git worktree is removed once its commits are in the main tree"
-   },
-   "rule": "free bytes now (shutil.disk_usage), less U-FL-Merge's final (its archive plan) and both sessions' evidence bounds; the figures move with the other project on the same filesystem and are re-read before every download"
+   "rule": "free bytes now (shutil.disk_usage) less every write still to come, in order; a done write is in the reading and counts 0; the evidence bounds are the registered ones (session.evidence_bound_gib), never a measured size; the figures move with the other project on the same filesystem and are re-read before every download"
   },
+  "dev_box_cleanup": "logs/stages/stage-1/depth_recurrence/storage/fl_next_dev_box_cleanup.json",
   "shared_objects": {
    "inits": "both arms read their original arm's selection init from the relay (the same verified copy, one physical object each): nothing uploaded",
    "teacher": "the pod's own snapshot of the pinned revision (one for both arms)",
@@ -710,6 +742,6 @@
    "evaluation": "the battery as a local asset (one copy)"
   }
  },
- "labels": "measured = read from a committed record; derived = arithmetic on measured values (rule named); assumed = no measurement exists (named)",
+ "labels": "measured = read from a committed record or a live reading; derived = arithmetic on measured values (rule named); planning = a figure that a later record replaces (named)",
  "authorizes": "nothing"
 }

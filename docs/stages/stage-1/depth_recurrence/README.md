@@ -9,7 +9,18 @@ registered recipe and packing). It is DMR1's second variant (review report:
 pre-training gradient diagnostic on R's init is the only authorized work; section 4 keeps the 2026-11-26 design as it
 was. Stage 6 is not started.
 
-**Status (2026-12-18 UTC, latest): FL-Next PREPARED at $0, nothing granted; U-FL-Merge training running**
+**Status (2026-12-19 UTC, latest): FL-Next science ACCEPTED, its revision PREPARED at $0, nothing granted;
+U-FL-Merge training running** ([`FL_NEXT.md`](FL_NEXT.md) section 13). The maintainer accepted both arms' science and
+asked for five $0 items before any top-up. All five are done; nothing has been fetched, retired, granted, issued or
+run.
+
+- The dev box is cleaned: 1.023 GiB freed (df). Its lowest remaining stage keeps 2.358 GiB.
+- The two FL finals' relocation is implemented and dry-run (`relocate_dms_option_a.py --fl-next-final`).
+- The frozen pins hold through a verified relocation (`artifact_location.pinned_record_holds`).
+- The quote counts only what has not happened yet.
+- The issuer runs six separate pre-issue checks (`Variant.issue_checks`); a real dry run refused at $0.
+
+**Status (2026-12-18 UTC): FL-Next PREPARED at $0, nothing granted; U-FL-Merge training running**
 ([`FL_NEXT.md`](FL_NEXT.md), [`UFL_MERGE.md`](UFL_MERGE.md)). The maintainer's brief of 2026-12-18: finish U-FL-Merge
 as frozen (`ufl_merge_train_20261218_114503`, granted after the review of `0094f9d7`), and prepare two new arms that
 keep R-FL's and U-FL's kept layers and untrained weights but fill each deleted logical position with the NEXT kept

@@ -119,11 +119,9 @@ def pin_problems(root: Path = REPO, d: dict | None = None) -> list[str]:
     for name, v in d["imports"].items():
         if not isinstance(v, dict):
             continue
-        p = Path(root) / v["path"]
-        if not p.is_file():
-            bad.append(f"{name}: {v['path']} is not here")
-        elif sha256_file(p) != v["sha256"]:
-            bad.append(f"{name}: {v['path']} is not the bytes the design pins ({v['sha256'][:12]})")
+        why = import_problem(name, v, root, d)
+        if why:
+            bad.append(why)
     rc = d["alignment"]["reuse_candidates"]
     for tag, v in rc.items():
         if isinstance(v, dict) and (not (Path(root) / v["path"]).is_file()
@@ -132,13 +130,39 @@ def pin_problems(root: Path = REPO, d: dict | None = None) -> list[str]:
     return bad
 
 
+#: the design's import that is a RETENTION record (where U-FL's final is kept): a verified relocation rewrites it, the
+#: place changing and never the identity (AGENTS.md 2.5; maintainer brief 2026-12-19, FL-Next's relay room)
+RETENTION_IMPORTS = ("ufl_finals",)
+
+
+def import_problem(name: str, v: dict, root: Path = REPO, d: dict | None = None) -> str | None:
+    """Why the import ``name`` (its pin ``v``) does not hold (None when it does): its pinned bytes, or -- the retention
+    import only -- bytes reached from them by verified relocation steps of the SAME final, U-FL's sealed final
+    (the FL session's committed ``final.json``, the pinned result's final; `artifact_location.pinned_record_holds`)."""
+    p = Path(root) / v["path"]
+    if not p.is_file():
+        return f"{name}: {v['path']} is not here"
+    if sha256_file(p) == v["sha256"]:
+        return None
+    if name not in RETENTION_IMPORTS:
+        return f"{name}: {v['path']} is not the bytes the design pins ({v['sha256'][:12]})"
+    from shared import artifact_location as AL
+    fin = read_json(Path(root) / UFL_RUN / "evidence" / UFL_ARM / f"{UFL_ARM}-s{SEED}" / "final.json")
+    if fin["files_sha256"].get("model.safetensors") != imported("fl_result", root, d)["units"]["UFL"]["final_sha256"]:
+        return f"{name}: U-FL's sealed final is not the pinned result's final"
+    got = AL.pinned_record_holds(root, v["path"], v["sha256"], f"{UFL_ARM}-s{SEED}/final", fin["files_sha256"],
+                                 fin["prefix"])
+    return None if got["holds"] else (f"{name}: {v['path']} is not the bytes the design pins ({v['sha256'][:12]}) and "
+                                      f"no verified relocation of the same final leads to it: {got['why']}")
+
+
 def imported(name: str, root: Path = REPO, d: dict | None = None) -> dict:
     d = d or merge_design(root)
     v = d["imports"][name]
-    p = Path(root) / v["path"]
-    if sha256_file(p) != v["sha256"]:
-        raise MergeError(f"{v['path']} is not the bytes the design pins")
-    return read_json(p)
+    why = import_problem(name, v, root, d)
+    if why:
+        raise MergeError(why)
+    return read_json(Path(root) / v["path"])
 
 
 # ---- the mapping, from U-FL's sealed record ------------------------------------------------------------------------

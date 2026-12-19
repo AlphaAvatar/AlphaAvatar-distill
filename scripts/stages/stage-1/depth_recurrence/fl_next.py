@@ -4,7 +4,7 @@
 
     PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python \\
         scripts/stages/stage-1/depth_recurrence/fl_next.py \\
-        {mapping|configs|execution|design|diff|init-records|plans|quote|proposal|check} [--write] [--live]
+        {mapping|configs|execution|design|diff|init-records|plans|quote|proposal|ready|commands|check} [--write] [--live]
 
 Two arms of variant DMR1-R (`depth_merge.common.ARMS`), one pair kind ``v3_mse_fl_next_train``
 (`depth_recurrence.launch`), the round registered in ``configs/stages/stage-1/depth_recurrence/fl_next_design.json``:
@@ -119,18 +119,56 @@ def round_design(root: Path = REPO) -> dict:
     return read_json(Path(root) / rel(ROUND_DESIGN))
 
 
+#: the imports that are RETENTION records (where an FL final is kept). A verified relocation rewrites them: the
+#: place changes, never the identity (AGENTS.md 2.5; maintainer brief 2026-12-19). Each holds through
+#: `artifact_location.pinned_record_holds` against two sealed sources: the FL session's committed ``final.json``
+#: and the pinned result's final sha256.
+RETENTION_IMPORTS = {"rfl_finals": "depth_loop_rfl_mse", "ufl_finals": "depth_loop_ufl_mse"}
+
+
+def sealed_final(orig_arm: str, root: Path = REPO) -> dict:
+    """The FL session's sealed record of ``orig_arm``'s final (committed evidence: prefix, files, bytes)."""
+    return read_json(Path(root) / FL_RUN / "evidence" / orig_arm / f"{orig_arm}-s{SEED}" / "final.json")
+
+
+def import_problem(name: str, v: dict, root: Path = REPO) -> str | None:
+    """Why the import ``name`` (its pin ``v``) does not hold, or None.
+
+    Every import must be its pinned bytes. The one exception is a retention import: it may have moved on from those
+    bytes, but only by verified relocation steps of the same final. That final is the FL session's sealed final and
+    the pinned result's."""
+    p = Path(root) / v["path"]
+    if not p.is_file():
+        return f"{name}: {v['path']} is not here"
+    if sha256_file(p) == v["sha256"]:
+        return None
+    if name not in RETENTION_IMPORTS:
+        return f"{name}: {v['path']} is not the bytes the round design pins ({v['sha256'][:12]})"
+    from shared import artifact_location as AL
+    arm = RETENTION_IMPORTS[name]
+    fin = sealed_final(arm, root)
+    res = imported("fl_result", root)["units"][next(x["original_base"] for x in ARMS.values()
+                                                     if x["original_arm"] == arm)]
+    if fin["files_sha256"].get("model.safetensors") != res.get("final_sha256"):
+        return f"{name}: the sealed final of {arm} is not the pinned result's final"
+    got = AL.pinned_record_holds(root, v["path"], v["sha256"], f"{arm}-s{SEED}/final", fin["files_sha256"],
+                                 fin["prefix"])
+    return None if got["holds"] else (f"{name}: {v['path']} is not the bytes the round design pins "
+                                      f"({v['sha256'][:12]}) and no verified relocation of the same final leads to "
+                                      f"it: {got['why']}")
+
+
 def pin_problems(root: Path = REPO) -> list[str]:
-    """Every record the round imports hashes to the sha256 it pins; the arms table is the module's."""
+    """Every record the round imports hashes to the sha256 it pins. A retention import may instead hold through a
+    verified relocation (`import_problem`). The arms table is the module's."""
     d = round_design(root)
     bad = []
     for name, v in d["imports"].items():
         if not isinstance(v, dict):
             continue
-        p = Path(root) / v["path"]
-        if not p.is_file():
-            bad.append(f"{name}: {v['path']} is not here")
-        elif sha256_file(p) != v["sha256"]:
-            bad.append(f"{name}: {v['path']} is not the bytes the round design pins ({v['sha256'][:12]})")
+        why = import_problem(name, v, root)
+        if why:
+            bad.append(why)
     for arm, v in ARMS.items():
         got = d["arms"].get(arm) or {}
         diff = sorted(k for k in v if got.get(k) != v[k])
@@ -143,10 +181,10 @@ def pin_problems(root: Path = REPO) -> list[str]:
 
 def imported(name: str, root: Path = REPO) -> dict:
     v = round_design(root)["imports"][name]
-    p = Path(root) / v["path"]
-    if not p.is_file() or sha256_file(p) != v["sha256"]:
-        raise NextError(f"{v['path']} is not the bytes the round design pins ({name})")
-    return read_json(p)
+    why = import_problem(name, v, root)
+    if why:
+        raise NextError(why)
+    return read_json(Path(root) / v["path"])
 
 
 def imported_pin(name: str, root: Path = REPO) -> dict:
@@ -689,15 +727,14 @@ GPU = "NVIDIA L40S"
 PRICE_BOUND = 1.11
 TEARDOWN_RESERVE_USD = 1.0
 FL_RUN = "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_train_20261215_153450"
-#: U-FL-Merge's training session as recorded at its issue (session commit f40ef087), the round it waits for
+#: U-FL-Merge's training session (session commit f40ef087), the round this one waits for, and its grant: the
+#: planning figures (committed before its issue, expected, cap, reserve) are read from the grant, never retyped
 MERGE_RUN = "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_train_20261218_114503"
-MERGE_COMMITTED_BEFORE_USD = 1394.8584           #: the project's committed spend read live before that issue
-MERGE_EXPECTED_USD = 27.34                       #: results/ufl_merge_quote.json :: train expected
-MERGE_CAP_USD = 38.0
-MERGE_RESERVE_USD = 1.0
-MERGE_PRICE_PER_HOUR = 1.09                      #: its pod's price (runtime/session.json :: actual_price_per_hour)
-PROJECT_CAP_USD = 1465.0                         #: dmr1_ufl_merge_build_grant.json :: project_cumulative_cap_usd
+MERGE_GRANT = LOGS / "budget/approvals/dmr1_ufl_merge_train_grant.json"
 GIB = 2 ** 30
+#: the dev box keeps this free through every remaining stage (AGENTS.md P8.5; maintainer brief 2026-12-19: the 2 GiB
+#: margin is not lowered and a session's registered evidence bound is not replaced by a measured one)
+DEV_BOX_RESERVE_BYTES = 2 * GIB
 #: the pod's Container Disk (AGENTS.md P8.5): the FL pair's derived peak, results/phase_b_storage_2026-12-15.json ::
 #: phase_b_container_disk (shared 28.64 GB + 2 x 58.80 GB per arm = 146.2 GB, the ~20 GB image the one estimate), plus
 #: a margin of about a third; the launcher registers it (`launch.VARIANT.pair_disk_gb`)
@@ -812,34 +849,252 @@ def container_disk(root: Path = REPO) -> dict:
                     "attempt of one arm alone keeps 150 GB"}
 
 
-# ---- storage: the relay and the dev box, before and after U-FL-Merge's closeout ---------------------------------
+# ---- the state now: what has already happened, read from the records ---------------------------------------------
+#
+# A quote counts only what has NOT happened yet (maintainer brief 2026-12-19, item 4). Everything that has happened
+# is either in the live readings already (bytes on the relay or the dev box, the provider's bill, the ledger) or is
+# recorded in a closeout, a retention record or a relocation record. Re-reading the same state gives the same figures
+# whatever the stage: U-FL-Merge running, closed out, archived, or the FL finals relocated.
 
 MERGE_PREFIX = "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/"
 FL_FINAL_PREFIXES = {"depth_loop_rfl_mse": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/",
                      "depth_loop_ufl_mse": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/"}
+FL_FINAL_ARMS = tuple(FL_FINAL_PREFIXES)
+#: where a training session's closeout archive lands on the relay (the transfer prefix, per run)
+TRANSFER = "transfer/stage1_depth_recurrence/"
 
 
-def relay_listing() -> dict:
-    """The relay's LFS objects by path ($0, read-only): every object's size (the billing basis)."""
+def _product(retention: str, product: str, root: Path) -> dict:
+    p = Path(root) / retention
+    return ((read_json(p).get("products") or {}).get(product) or {}) if p.is_file() else {}
+
+
+def _on_dev_box(prod: dict) -> bool:
+    """A retention entry whose copy is on the dev box and read back (`relocate_dms_option_a.fetch`)."""
+    return prod.get("kept_on") == "dev_box" and bool((prod.get("readable") or {}).get("ok"))
+
+
+def _relay_retired(prod: dict) -> bool:
+    rc = (prod.get("relocated") or {}).get("relay_copy")
+    return isinstance(rc, dict) and bool(rc.get("retired"))
+
+
+def merge_grant(root: Path = REPO) -> dict:
+    """U-FL-Merge's planning figures, from its grant: the committed spend read before its issue, its expected cost, its
+    cap and its reserve."""
+    g = read_json(Path(root) / rel(MERGE_GRANT))
+    return {"committed_before_its_issue_usd": float(g["position_at_proposal"]["committed_usd"]),
+            "expected_usd": float(g["terms"]["expected_usd"]), "cap_usd": float(g["ceiling_usd"]),
+            "reserve_usd": float(g["teardown_reserve_usd"]), "source": rel(MERGE_GRANT)}
+
+
+def merge_state(root: Path = REPO) -> dict:
+    """U-FL-Merge as its committed records show it now.
+
+    Its phase is one of three:
+    - ``running``: no closeout yet;
+    - ``closed_out``: a closeout exists, but the final is not yet archived on the dev box;
+    - ``archived``: the final is verified on the dev box.
+
+    Read beside the phase, from the same records:
+    - whether the closeout is COMPLETE with THIS final evaluated in both modes under its plan
+      (`ufl_merge.retire_problems`);
+    - the actual cost, the closeout's ledger figure;
+    - the state of each relay copy."""
+    from stages.depth_recurrence import ufl_merge as UM
+    run = Path(MERGE_RUN).name
+    out_p = Path(root) / MERGE_RUN / "closeout/outcome.json"
+    outcome = read_json(out_p) if out_p.is_file() else None
+    objs = {}
+    for which in ("init", "final"):
+        try:
+            o = UM.archive_object(which, run if which == "final" else None, root)
+        except (UM.MergeError, OSError, KeyError):
+            o = None
+        objs[which] = (o, _product(o["retention"], o["product"], root) if o else {})
+    fo, fp = objs["final"]
+    sealed = read_json(Path(root) / fo["sealed"]) if fo else None
+    eval_bad = UM.retire_problems("final", run, root) if fo else [f"no sealed final of {run} is committed yet"]
+    return {"run": run,
+            "phase": "running" if outcome is None else ("archived" if _on_dev_box(fp) else "closed_out"),
+            "closeout_status": (outcome or {}).get("status"), "closeout_complete": UM.training_closed_out(root) == run,
+            "final_evaluated_both_modes": not eval_bad, "final_evaluated_problems": eval_bad[:3],
+            "final_sha256": fo["final_sha256"] if fo else None,
+            "final_bytes": sum(int(sealed["bytes"][k]) for k in sealed["files_sha256"]) if sealed else None,
+            "final_on_dev_box": _on_dev_box(fp), "final_relay_copy_retired": _relay_retired(fp),
+            "init_on_dev_box": _on_dev_box(objs["init"][1]), "init_relay_copy_retired": _relay_retired(objs["init"][1]),
+            "actual_usd": float(outcome["money"]["all_in_usd"]) if outcome else None,
+            "actual_basis": (f"{MERGE_RUN}/closeout/outcome.json :: money.all_in_usd (the ledger's figure)"
+                             if outcome else None)}
+
+
+def pair_closed_out(root: Path = REPO) -> str | None:
+    """The run id of a COMPLETE closeout of this round's pair kind, or None (its evidence is still to come)."""
+    for p in sorted((Path(root) / rel(LOGS) / "runs").glob(f"{KIND}_*/closeout/session_completion.json")):
+        doc = read_json(p)
+        if doc.get("kind") == KIND and doc.get("status") == "COMPLETE":
+            return p.parent.parent.name
+    return None
+
+
+# ---- the FL finals' relocation to the dev box (maintainer brief 2026-12-19, item 2) -------------------------------
+
+RELOCATION_DECISION = (
+    "maintainer brief 2026-12-19 (FL-Next revision): 「我接受“把原 R-FL、U-FL final 保留在开发机，为新双路保存点腾出 "
+    "relay 空间”的方案方向。」「真实 relay 副本删除仍须等本轮修订审核通过、Merge 完整收尾且账户无 pod，并在本地完整核验和"
+    "保留登记完成后执行。当前不动 Merge 所需的任何 relay 对象。」")
+RELOCATION_RECORD = LOGS / "storage/relocation_fl_next.json"
+
+
+def final_structure(orig_arm: str, root: Path = REPO) -> dict:
+    """What the relocated final must load as (`relocate_dms_option_a.structure`), all derived from sealed records:
+    - the parameter count, from the arm's recurrent init record (``checkpoint.num_parameters``);
+    - the depth, from its recurrent config (``num_hidden_layers``: the logical layers);
+    - the dtype, from the sealed weights' bytes per parameter (4: F32)."""
+    base = next(v["original_base"] for v in ARMS.values() if v["original_arm"] == orig_arm)
+    n = int(read_json(Path(root) / rel(LOGS / "inits" / base / "init_record.json"))["checkpoint"]["num_parameters"])
+    cfg = read_json(Path(root) / "configs/stages/stage-1/depth_recurrence" / f"recurrent_config_{base.lower()}.json")
+    per = int(sealed_final(orig_arm, root)["bytes"]["model.safetensors"]) / n
+    dtype = {4: "F32", 2: "BF16"}.get(round(per))
+    if dtype is None or abs(per - round(per)) > 0.01:
+        raise NextError(f"{orig_arm}'s sealed final holds {per:.4f} bytes per parameter: no dtype")
+    return {"n_parameters": n, "dtype": dtype, "num_hidden_layers": int(cfg["num_hidden_layers"])}
+
+
+def relocation_object(orig_arm: str, root: Path = REPO) -> dict:
+    """One FL final as a relocation object of `relocate_dms_option_a.py --fl-next-final`.
+
+    Every fact comes from a record:
+    - the sealed final (prefix, files, sizes);
+    - its retention record, which the round design pins;
+    - its producer run and the pinned result.
+
+    The object's full manifest is the sealed ``files_sha256``: the weights, the config, the generation config and the
+    run's completion record."""
+    if orig_arm not in FL_FINAL_ARMS:
+        raise NextError(f"{orig_arm!r} is not one of the FL finals {FL_FINAL_ARMS}")
+    a = next(v for v in ARMS.values() if v["original_arm"] == orig_arm)
+    name = next(n for n, x in RETENTION_IMPORTS.items() if x == orig_arm)
+    fin = sealed_final(orig_arm, root)
+    unit = f"{orig_arm}-s{SEED}"
+    return {"name": f"{a['original_label']}'s seed-{SEED} final ({orig_arm}; 16 blocks on 36 logical layers; "
+                    f"{a['label']}'s comparator)",
+            "sealed": f"{FL_RUN}/evidence/{orig_arm}/{unit}/final.json", "key": None,
+            "retention": round_design(root)["imports"][name]["path"], "product": f"{unit}/final",
+            "store": "~/aad-artifacts/stage1_depth_recurrence", "weights": "model.safetensors", "config": "config.json",
+            "sha256_prefix": fin["files_sha256"]["model.safetensors"][:8], "producer_run": Path(FL_RUN).name,
+            "experiment": f"depth_recurrence ({a['original_label']})", "results": imported_pin("fl_result", root)["path"],
+            "expected": final_structure(orig_arm, root), "decision": RELOCATION_DECISION,
+            "record": rel(RELOCATION_RECORD), "tombstone_prefix": f"relay_fl_next_{orig_arm}_final",
+            "reason": ("relocation to the dev box (FL-Next's relay room, maintainer brief 2026-12-19): the protected "
+                       "final is kept on the dev box, verified file by file, structurally and registered; the relay "
+                       "copy is redundant and its room is the FL-Next pair's save-point rotation"),
+            "final_sha256": fin["files_sha256"]["model.safetensors"],
+            "bytes": sum(int(fin["bytes"][k]) for k in fin["files_sha256"]), "files": sorted(fin["files_sha256"])}
+
+
+def fl_finals_state(root: Path = REPO) -> dict:
+    out = {}
+    for arm in FL_FINAL_ARMS:
+        o = relocation_object(arm, root)
+        prod = _product(o["retention"], o["product"], root)
+        here, gone = _on_dev_box(prod), _relay_retired(prod)
+        out[arm] = {"final_sha256": o["final_sha256"], "bytes": o["bytes"], "on_dev_box": here,
+                    "relay_copy_retired": gone,
+                    "place": "relay" if not here else ("dev box (relay copy retired)" if gone else
+                                                       "dev box (relay copy kept)")}
+    return out
+
+
+def relocation_fetch_problems(orig_arm: str, root: Path = REPO, dev: dict | None = None) -> list[str]:
+    """Why the final may not be fetched to the dev box now; empty when it may.
+
+    A fetch is a download: nothing on the relay is touched. It may not take the room that U-FL-Merge's own closeout
+    and archive still need, nor any later step's: after this fetch, every remaining stage of the dev-box plan
+    (`dev_box_terms`) must keep the 2 GiB reserve. The plan is read live."""
+    t = dev_box_terms(dev or dev_box_live(root), root)
+    bad = []
+    if not t["fits_with_reserve"]:
+        bad.append(f"the dev-box plan's lowest stage leaves {t['lowest_free_gib']} GiB, below the "
+                   f"{DEV_BOX_RESERVE_BYTES / GIB:.0f} GiB reserve (short {t['shortfall_gib']} GiB): nothing is fetched")
+    return bad
+
+
+def relocation_retire_problems(orig_arm: str, root: Path = REPO) -> list[str]:
+    """Why the relay copy must stay; empty when it may go.
+
+    It may go only when both of these hold:
+    - this revision's review has passed, recorded as the maintainer's grant of the pair kind;
+    - U-FL-Merge's closeout is COMPLETE, with its final evaluated in both modes under its plan.
+
+    Three further conditions are not checked here: the relocation tool checks them itself.
+    - No pod exists on the account.
+    - The dev-box copy re-hashes to the sealed files and has read back (its retention entry).
+    - The tombstone is written first."""
+    from stages.depth_recurrence import launch as L
+    bad = []
+    g = Path(root) / L.VARIANT.grant_path(KIND)
+    if not g.is_file() or read_json(g).get("status") != "granted":
+        bad.append(f"no maintainer grant of {KIND} ({L.VARIANT.grant_path(KIND)}): the revision's review has not "
+                   "passed")
+    ms = merge_state(root)
+    if not (ms["closeout_complete"] and ms["final_evaluated_both_modes"]):
+        bad.append(f"U-FL-Merge ({ms['run']}) is {ms['phase']}: its closeout is not COMPLETE with its final evaluated "
+                   f"in both modes ({'; '.join(ms['final_evaluated_problems'][:1])})")
+    return bad
+
+
+# ---- the relay: the reading, what the existing gates still release, the pair's need -------------------------------
+
+def relay_tree() -> dict:
+    """Every LFS file of the relay's tree: path -> (its object's sha256, its size). Read-only, $0."""
     import os
     from huggingface_hub import HfApi
     from shared.deployment import MAIN_RELAY
     tok = Path(os.path.expanduser("~/.cache/huggingface/token")).read_text().strip()
-    return {o.filename: int(o.size) for o in HfApi(token=tok).list_lfs_files(MAIN_RELAY)}
+    return {f.path: (f.lfs.sha256, int(f.size)) for f in HfApi(token=tok).list_repo_tree(MAIN_RELAY, recursive=True)
+            if getattr(f, "lfs", None)}
 
 
-#: objects recorded by path in a relay reading: this size and above (the weights and save points); the reading's
-#: ``used_bytes`` is the whole listing's sum
+#: objects recorded by path in a relay reading: this size and above (the weights and save points), and every path
+#: under the prefixes this plan releases or adds; the reading's ``used_bytes`` is the whole listing's sum
 RECORDED_OBJECT_MIN = 64 * 2 ** 20
 
 
+def interest_prefixes() -> tuple[str, ...]:
+    return (MERGE_PREFIX, *FL_FINAL_PREFIXES.values(), f"{TRANSFER}{Path(MERGE_RUN).name}/")
+
+
 def relay_live() -> dict:
+    """The relay now ($0, read-only).
+
+    Three readings:
+    - the headroom, by bisection (`depth_merge.storage.live`);
+    - the billed use, the sum of ``list_lfs_files``;
+    - every recorded LFS path with its object's sha256, its size, and how many paths of the WHOLE tree reference that
+      object. A removal frees an object only when no other path still references it."""
+    from collections import Counter
     from stages.depth_merge import storage as ST
-    objs = relay_listing()
-    big = {p: b for p, b in objs.items() if b >= RECORDED_OBJECT_MIN or p.startswith(MERGE_PREFIX)}
-    return {**ST.live(), "objects": big, "objects_rule": f"every object of at least {RECORDED_OBJECT_MIN} B, and every "
-            f"object of U-FL-Merge's prefix; {len(objs) - len(big)} smaller objects ({sum(objs.values()) - sum(big.values())} B) "
-            "are in used_bytes only"}
+    tree = relay_tree()
+    refs = Counter(s for s, _ in tree.values())
+    pre = interest_prefixes()
+    keep = {p: [s, b, refs[s]] for p, (s, b) in sorted(tree.items()) if b >= RECORDED_OBJECT_MIN or p.startswith(pre)}
+    return {**ST.live(), "lfs_paths": keep,
+            "lfs_paths_rule": (f"[sha256, bytes, paths of the whole tree referencing it] for every LFS path of at least "
+                               f"{RECORDED_OBJECT_MIN} B or under {list(pre)}; {len(tree) - len(keep)} smaller paths "
+                               "are in used_bytes only")}
+
+
+def releasable(paths: list[str], lfs_paths: dict) -> dict:
+    """What removing ``paths`` frees: each object once, and only when every path that references it is among them."""
+    by: dict[str, list[int]] = {}
+    for p in paths:
+        s, b, n = lfs_paths[p]
+        by.setdefault(s, [int(b), int(n), 0])[2] += 1
+    freed = sum(b for b, n, k in by.values() if k >= n)
+    kept = sorted(s[:16] for s, (b, n, k) in by.items() if k < n)
+    return {"paths": len(paths), "objects": len(by), "bytes": freed, "gib": round(freed / GIB, 3),
+            "shared_objects_kept": kept}
 
 
 def pair_need(root: Path = REPO) -> dict:
@@ -853,76 +1108,66 @@ def pair_need(root: Path = REPO) -> dict:
                      for a, n in needs.items()}, **S.pair_relay_need(needs, margin)}
 
 
-def relay_terms(live: dict, root: Path = REPO) -> dict:
-    """The relay now, after U-FL-Merge's closeout (its existing gates), and at the pair's peak, with the options."""
-    objs = live["objects"]
-    used, head = int(live["used_bytes"]), int(live["headroom_bytes"])
-    capacity = used + head
-    merge = {p: b for p, b in objs.items() if p.startswith(MERGE_PREFIX)}
-    merge_stays = {p: b for p, b in merge.items() if p.startswith(MERGE_PREFIX + "statistics")}
-    merge_released = {p: b for p, b in merge.items() if p not in merge_stays}
-    archive = int(round_design_storage_archive(root))
-    after = used - sum(merge_released.values()) + archive
-    final_bytes = 8015444943            #: U-FL-Merge's final, the 16-block fp32 final's measured size (V3-MSE-R's)
-    need = pair_need(root)
-    fl_finals = {a: sum(b for p, b in objs.items() if p.startswith(pre)) for a, pre in FL_FINAL_PREFIXES.items()}
-    head_after = capacity - after
-    short = int(need["need_bytes"]) - head_after
-    reloc = sum(fl_finals.values())
-    return {"read_utc": live.get("utc"), "used_bytes": used, "headroom_bytes": head, "capacity_bytes": capacity,
-            "capacity_gib": round(capacity / GIB, 3),
-            "merge_now": {"objects": merge, "bytes": sum(merge.values()), "gib": round(sum(merge.values()) / GIB, 3),
-                          "note": "U-FL-Merge's live relay objects (its init, its rotating save point, its statistics; "
-                                  "its final later): none is touched by this preparation"},
-            "after_merge_closeout": {
-                "released_by_the_existing_gates": {
-                    "objects": merge_released, "bytes": sum(merge_released.values()),
-                    "gates": {"save point": "the rotation removes it once the final is durable (end of training)",
-                              "init": "relocate_dms_option_a.py --ufl-merge init --retire, after training_closed_out "
-                                      "(the dev-box copy is already verified)",
-                              "final": f"{final_bytes} B, on the relay from the end of training: removed by "
-                                       "relocate_dms_option_a.py --ufl-merge final RUN --retire once its dev-box copy "
-                                       "verifies and a COMPLETE closeout shows it evaluated in both modes"}},
-                "kept": {"objects": merge_stays, "plus_closeout_archive_bytes": archive,
-                         "rule": "the statistics file (its evidence copy is on the dev box too, but no gate removes it) "
-                                 "and the closeout archive"},
-                "used_bytes": after, "used_gib": round(after / GIB, 3), "headroom_gib": round(head_after / GIB, 3)},
-            "pair_need": need, "pair_need_gib": need["need_gib"],
-            "shortfall_after_merge_gib": round(max(short, 0) / GIB, 3),
-            "slack_after_merge_gib": round(-short / GIB, 3) if short <= 0 else None,
-            "options": {
-                "relocate_the_fl_finals_to_the_dev_box": {
-                    "bytes": reloc, "gib": round(reloc / GIB, 3), "objects": fl_finals,
-                    "slack_after_gib": round((head_after + reloc - int(need["need_bytes"])) / GIB, 3),
-                    "feasible": head_after + reloc >= int(need["need_bytes"]),
-                    "how": "the existing verified relocation (fetch, re-hash, structure check, retention record, then "
-                           "the relay copy removed): protected models change place, never bytes or identity "
-                           "(AGENTS.md 2.5); no pod of this round reads them (their sealed results are the "
-                           "comparators)",
-                    "needs": "the maintainer's approval (a relocation of protected weights is outside this brief)"},
-                "the_new_finals": "each new final stays on the relay after the session (the FL finals' former room), "
-                                  "or comes to the dev box in the FL finals' place: the dev box cannot hold the FL "
-                                  "finals AND the new finals beside U-FL-Merge's final (dev_box.after)",
-                "not_considered": "buying HF storage or a network volume (not authorized); deleting protected or "
-                                  "historical weights (not this brief); a save point on the dev box (its uplink makes "
-                                  "a restore take hours)"},
-            "rule": "used = the sum of list_lfs_files (the billing basis); capacity = used + the bisected headroom; "
-                    "after U-FL-Merge's closeout = used less its objects its gates release plus its closeout archive; "
-                    "the pair's need from session.pair_relay_need (re-derived at the launch's relay_room gate)"}
-
-
 def round_design_storage_archive(root: Path = REPO) -> int:
     from stages.depth_merge import common as DC
     return int(DC.design_of(ORDER[0])["storage"]["closeout_archive_bytes_bound"])
 
 
-def dev_box_live() -> dict:
-    import shutil
-    store = Path.home() / "aad-artifacts"
-    free = shutil.disk_usage(store if store.exists() else Path.home()).free
-    return {"path": str(store), "free_bytes": free, "free_gib": round(free / GIB, 3), "utc": utc(),
-            "note": "the filesystem is shared with another project; its use moves without this project"}
+def relay_terms(live: dict, root: Path = REPO) -> dict:
+    """The relay at the pair's start: the reading now, less what the existing gates still release, plus what is still
+    to be written.
 
+    Rules for what counts:
+    - an object already removed is not in the reading, so it is not released again;
+    - an archive already on the relay is in the reading, so it is not added again;
+    - a release frees an object only when no other path references it (`releasable`).
+
+    The FL finals' release is the relocation of item 2."""
+    lp = live["lfs_paths"]
+    ms, fs = merge_state(root), fl_finals_state(root)
+    used, head = int(live["used_bytes"]), int(live["headroom_bytes"])
+    capacity = used + head
+    run = Path(MERGE_RUN).name
+    merge_paths = sorted(p for p in lp if p.startswith(MERGE_PREFIX) and not p.startswith(MERGE_PREFIX + "statistics/"))
+    merge_free = releasable(merge_paths, lp)
+    archive_here = any(p.startswith(f"{TRANSFER}{run}/") for p in lp)
+    archive_pending = round_design_storage_archive(root) if (ms["phase"] == "running" and not archive_here) else 0
+    fl_free = {a: releasable(sorted(p for p in lp if p.startswith(FL_FINAL_PREFIXES[a])), lp) for a in FL_FINAL_ARMS}
+    fl_bytes = sum(v["bytes"] for v in fl_free.values())
+    need = pair_need(root)
+    nb = int(need["need_bytes"])
+    after = used - merge_free["bytes"] + archive_pending
+    head_after = capacity - after
+    return {"read_utc": live.get("utc"), "capacity_bytes": capacity, "capacity_gib": round(capacity / GIB, 3),
+            "now": {"used_bytes": used, "headroom_bytes": head, "headroom_gib": round(head / GIB, 3),
+                    "pair_fits_now": head >= nb},
+            "merge_phase": ms["phase"],
+            "still_to_happen": {
+                "merge_releases": {**merge_free, "gates": {
+                    "save points": "the rotation removes the last one once the final is durable (end of training)",
+                    "init": "relocate_dms_option_a.py --ufl-merge init --retire, after training_closed_out",
+                    "final": "relocate_dms_option_a.py --ufl-merge final RUN --retire, once its dev-box copy verifies "
+                             "and a COMPLETE closeout shows it evaluated in both modes (written at the end of training, "
+                             "removed at the archive: zero at the pair's start)"},
+                    "kept": "its statistics file (no gate removes it)"},
+                "merge_closeout_archive_bytes": archive_pending,
+                "merge_closeout_archive_rule": ("its bound while U-FL-Merge runs and none is on the relay; afterwards "
+                                                "it is in the reading (or was never put): nothing added"),
+                "fl_final_releases": fl_free, "fl_final_places": {a: s["place"] for a, s in fs.items()}},
+            "after_merge": {"used_bytes": after, "headroom_bytes": head_after, "headroom_gib": round(head_after / GIB, 3)},
+            "pair_need": need, "pair_need_gib": need["need_gib"],
+            "without_relocation": {"slack_gib": round((head_after - nb) / GIB, 3), "fits": head_after >= nb},
+            "with_relocation": {"releases_gib": round(fl_bytes / GIB, 3),
+                                "slack_gib": round((head_after + fl_bytes - nb) / GIB, 3),
+                                "fits": head_after + fl_bytes >= nb},
+            "the_new_finals": "stay on the relay after the pair (the FL finals' former room): no dev-box write",
+            "not_considered": "buying HF storage or a network volume (not authorized); deleting protected or historical "
+                              "weights; a save point on the dev box (its uplink makes a restore take hours)",
+            "rule": "used = the sum of list_lfs_files (the billing basis); capacity = used + the bisected headroom; "
+                    "the pair's need from session.pair_relay_need (re-derived at the launch's relay_room gate)"}
+
+
+# ---- the dev box: the reading, the writes still to come, the 2 GiB reserve at every stage -------------------------
 
 def _du(p: Path) -> int:
     import os
@@ -936,133 +1181,188 @@ def _du(p: Path) -> int:
     return total
 
 
-def cleanup_candidates(root: Path = REPO) -> dict:
-    """This project's temporary files on the dev box, folder by folder with its size and every tracked file that
-    names it (`git grep`): candidates only, nothing deleted. The agent's own scratch is temporary and not listed."""
-    import subprocess
-    scratch = Path.home() / "aad-scratch"
-    rows = []
-    for q in sorted(scratch.iterdir()) if scratch.exists() else ():
-        named = subprocess.run(["git", "grep", "-l", "-F", q.name], cwd=root, capture_output=True,
-                               text=True).stdout.split()
-        rows.append({"path": str(q), "bytes": _du(q) if q.is_dir() else q.stat().st_size, "named_by": named[:5],
-                     "named_by_count": len(named)})
-    free = [r for r in rows if not r["named_by_count"]]
-    big = [r for r in rows if r["bytes"] >= 2 ** 20]
-    return {"root": str(scratch), "entries": len(rows), "rows_of_a_mib_or_more": big, "bytes": sum(r["bytes"] for r in rows),
-            "gib": round(sum(r["bytes"] for r in rows) / GIB, 3),
-            "unnamed_bytes": sum(r["bytes"] for r in free), "unnamed_gib": round(sum(r["bytes"] for r in free) / GIB, 3),
-            "rule": "candidates only: nothing is deleted by this preparation; a folder a tracked file names is checked "
-                    "against that file first; weights, evidence and retention-recorded copies are never candidates; "
-                    "the preparation's git worktree is removed once its commits are in the main tree"}
+def merge_scr() -> Path:
+    return Path.home() / "aad-artifacts/stage1_depth_recurrence" / Path(MERGE_RUN).name
+
+
+def dev_box_live(root: Path = REPO) -> dict:
+    import shutil
+    store = Path.home() / "aad-artifacts"
+    free = shutil.disk_usage(store if store.exists() else Path.home()).free
+    scr = merge_scr()
+    return {"path": str(store), "free_bytes": free, "free_gib": round(free / GIB, 3), "utc": utc(),
+            "merge_scr_bytes": _du(scr) if scr.exists() else 0,
+            "note": "the filesystem is shared with another project; its use moves without this project"}
 
 
 def dev_box_terms(dev: dict, root: Path = REPO) -> dict:
-    """The dev box after U-FL-Merge's closeout, during the pair and after it, by stage: the round's weights stay here
-    for the long term where they fit."""
+    """The dev box from its free space now through every write still to come, in order.
+
+    The writes:
+    - U-FL-Merge's evidence: its registered bound less what its scratch already holds, until it closes out;
+    - U-FL-Merge's final: until the final is archived here. Before its sealed record exists, U-FL's sealed final
+      stands in (the same 16-block structure);
+    - each FL final: until it is relocated here;
+    - the pair's evidence: its registered bound, until the pair closes out.
+
+    A write that has happened is in the reading and counts 0, so nothing is deducted twice. Every stage keeps the
+    2 GiB reserve."""
     from stages.depth_merge import session as S
     from stages.depth_recurrence import launch as L
-    final = 8015444943
+    ms, fs = merge_state(root), fl_finals_state(root)
     free = int(dev["free_bytes"])
-    merge_ev = int(S.evidence_bound_gib("ufl_merge_train", L.VARIANT) * GIB)
-    pair_ev = int(S.evidence_bound_gib(KIND, L.VARIANT) * GIB)
-    reserve = 2 * GIB
-    merge_final_here = free - final - merge_ev
-    stages = {"now": free,
-              "after_merge_final_archived": merge_final_here,
-              "a_fl_finals_relocated_here_before_the_pair": merge_final_here - 2 * final,
-              "a_during_the_pair": merge_final_here - 2 * final - pair_ev,
-              "b_new_finals_archived_here_after_the_pair": merge_final_here - pair_ev - 2 * final}
-    return {"live": dev, "final_bytes_each": final, "evidence_bound_bytes": {"ufl_merge_train": merge_ev, KIND: pair_ev},
-            "reserve_bytes": reserve,
-            "stages_free_bytes": stages, "stages_free_gib": {k: round(v / GIB, 3) for k, v in stages.items()},
-            "after": {"merge_final_and_two_more_finals_free_gib": round((merge_final_here - pair_ev - 2 * final) / GIB, 3),
-                      "fits_with_reserve": merge_final_here - pair_ev - 2 * final >= reserve,
-                      "rule": "the dev box holds U-FL-Merge's final and ONE further pair of finals (the FL finals OR "
-                              "the new finals), not both: the other pair stays on the relay"},
+    merge_bound = int(S.evidence_bound_gib("ufl_merge_train", L.VARIANT) * GIB)
+    pair_bound = int(S.evidence_bound_gib(KIND, L.VARIANT) * GIB)
+    stand_in = sum(int(sealed_final("depth_loop_ufl_mse", root)["bytes"][k])
+                   for k in sealed_final("depth_loop_ufl_mse", root)["files_sha256"])
+    steps = [("merge_evidence", "U-FL-Merge's evidence still to come (its registered bound less its scratch now)",
+              0 if ms["phase"] != "running" else max(merge_bound - int(dev.get("merge_scr_bytes") or 0), 0)),
+             ("merge_final_archived", "U-FL-Merge's final fetched here (its archive plan)",
+              0 if ms["final_on_dev_box"] else int(ms["final_bytes"] or stand_in))]
+    steps += [(f"{a}_final_relocated", f"{next(v['original_label'] for v in ARMS.values() if v['original_arm'] == a)}'s "
+               "final fetched here (the relocation)", 0 if s["on_dev_box"] else int(s["bytes"])) for a, s in fs.items()]
+    steps.append(("pair_evidence", "the pair session's evidence (its registered bound)",
+                  0 if pair_closed_out(root) else pair_bound))
+    rows, at = [], free
+    for key, what, b in steps:
+        at -= b
+        rows.append({"step": key, "what": what, "writes_bytes": b, "writes_gib": round(b / GIB, 3), "done": b == 0,
+                     "free_after_bytes": at, "free_after_gib": round(at / GIB, 3)})
+    low = min([free] + [r["free_after_bytes"] for r in rows])
+    return {"live": dev, "merge_phase": ms["phase"],
+            "evidence_bound_bytes": {"ufl_merge_train": merge_bound, KIND: pair_bound},
+            "merge_final_bytes": int(ms["final_bytes"] or stand_in),
+            "merge_final_bytes_basis": "its sealed record" if ms["final_bytes"] else
+                                       "U-FL's sealed final (the same 16-block fp32 structure) until its own exists",
+            "reserve_bytes": DEV_BOX_RESERVE_BYTES, "stages": rows,
+            "lowest_free_bytes": low, "lowest_free_gib": round(low / GIB, 3),
+            "fits_with_reserve": low >= DEV_BOX_RESERVE_BYTES,
+            "shortfall_gib": round(max(DEV_BOX_RESERVE_BYTES - low, 0) / GIB, 3),
             "kept_here_already": "R's init and both R finals, V3-MSE-R's final, U-FL-Merge's init (retention records); "
                                  "never deleted",
-            "cleanup": cleanup_candidates(root),
-            "rule": "free bytes now (shutil.disk_usage), less U-FL-Merge's final (its archive plan) and both sessions' "
-                    "evidence bounds; the figures move with the other project on the same filesystem and are re-read "
-                    "before every download"}
+            "rule": "free bytes now (shutil.disk_usage) less every write still to come, in order; a done write is in "
+                    "the reading and counts 0; the evidence bounds are the registered ones (session.evidence_bound_gib), "
+                    "never a measured size; the figures move with the other project on the same filesystem and are "
+                    "re-read before every download"}
 
 
 # ---- funding ------------------------------------------------------------------------------------------------------
 
-def merge_spend_now(root: Path = REPO) -> dict:
-    """U-FL-Merge's session as it stands: incurred (from the provider's start to now at its price, plus its Container
-    Disk), not yet incurred to its expected and to its cap, and its reserve: three separate figures, never summed twice."""
-    from shared.study_engineering import DISK_USD_PER_GB_MONTH
-    rec = Path(root) / MERGE_RUN / "runtime/session.json"
-    scr = Path.home() / "aad-artifacts/stage1_depth_recurrence" / Path(MERGE_RUN).name / "pod_start_epoch"
-    if rec.is_file():
-        s = read_json(rec)
-        start, price = float(s["start"]["start_epoch"]), float(s.get("actual_price_per_hour") or 0) or None
-    else:                                   #: the launcher's own record of the provider's start, beside its evidence
-        start, price = (float(scr.read_text().split()[0]) if scr.is_file() else None), None
-    price = price or MERGE_PRICE_PER_HOUR
-    hours = (time.time() - start) / 3600 if start else None
-    incurred = round(hours * (price + 150 * DISK_USD_PER_GB_MONTH / (24 * 30.4375)), 2) if hours else None
-    return {"run": Path(MERGE_RUN).name, "price_per_hour": price, "container_disk_gb": 150,
-            "hours_so_far": round(hours, 2) if hours else None, "incurred_usd_so_far": incurred,
-            "expected_usd": MERGE_EXPECTED_USD, "cap_usd": MERGE_CAP_USD, "reserve_usd": MERGE_RESERVE_USD,
-            "not_yet_incurred_to_expected_usd": round(max(MERGE_EXPECTED_USD - (incurred or 0), 0), 2),
-            "not_yet_incurred_to_cap_usd": round(max(MERGE_CAP_USD - (incurred or 0), 0), 2),
-            "committed_before_its_issue_usd": MERGE_COMMITTED_BEFORE_USD,
-            "basis": "runtime/session.json :: start (the provider's createdAt) and actual_price_per_hour, or the "
-                     "launcher's pod_start_epoch beside its evidence; the provider's billing posts later and is the "
-                     "closeout's figure"}
+def merge_money(ms: dict, root: Path = REPO) -> dict:
+    """U-FL-Merge's money, by phase.
+
+    While it runs: its grant's planning figures (expected, cap, reserve), and what its launcher's watchdog has
+    accrued so far.
+
+    Once closed out: the closeout's actual all-in cost, the ledger's figure. The planning figures are then kept for
+    reference only; they are never the quote."""
+    g = merge_grant(root)
+    if ms["phase"] == "running":
+        acc = None
+        for wd in sorted(merge_scr().glob("watchdog_*.jsonl")):
+            for line in wd.read_text().splitlines()[::-1]:
+                if '"accrued_usd"' in line:
+                    acc = float(json.loads(line)["accrued_usd"])
+                    break
+        return {"phase": "running", **g, "incurred_usd_so_far": acc,
+                "incurred_basis": "its launcher's watchdog journal (accrued at the pod's price on the launcher's clock), "
+                                  "not the provider's bill"}
+    return {"phase": ms["phase"], "actual_usd": ms["actual_usd"], "actual_basis": ms["actual_basis"],
+            "closeout_status": ms["closeout_status"],
+            "planning_figures_for_reference": {k: g[k] for k in ("expected_usd", "cap_usd", "reserve_usd")}}
 
 
-def funding(q_terms: dict, merge: dict, prov: dict | None = None) -> dict:
+def _up5(x: float) -> float:
+    return float(-(-round(x, 4) // 5) * 5) if x > 0 else 0.0
+
+
+def funding(q_terms: dict, ms: dict, money: dict, prov: dict) -> dict:
+    """What this round needs against the project now. The need is the pair's cumulative cap plus its $1.00 closeout
+    reserve; it is held against two figures, the project cap's remainder and the provider balance.
+
+    The project cap is the live position's (the newest grant's, `derive_budget.latest_project_cap`) and the committed
+    spend is the position's (the ledger and the provider's bill). A top-up or a recorded cap raise therefore shows
+    here on the next read.
+
+    The remainder depends on U-FL-Merge's phase:
+    - while it runs, it is a planning figure under two cases (U-FL-Merge at its expected cost, and at its cap),
+      labelled as planning;
+    - once it closes out, it is the position as it stands: its actual cost is in the committed spend."""
     need = round(float(q_terms["cap"]["all_in_usd"]) + TEARDOWN_RESERVE_USD, 4)
-    after = {}
-    for case, spent in (("merge_at_expected", MERGE_EXPECTED_USD), ("merge_at_its_cap", MERGE_CAP_USD)):
-        rem = round(PROJECT_CAP_USD - MERGE_COMMITTED_BEFORE_USD - spent, 4)
-        after[case] = {"merge_usd": spent, "project_remaining_usd": rem, "shortfall_usd": round(max(need - rem, 0), 2)}
-    worst = after["merge_at_its_cap"]["shortfall_usd"]
-    rec = float(-(-worst // 5) * 5)                   #: rounded UP to whole $5
-    return {"project_cap_usd": PROJECT_CAP_USD, "committed_before_merge_usd": MERGE_COMMITTED_BEFORE_USD,
-            "merge": merge, "this_round_need_usd": need,
+    cap_now, committed, bal = (float(prov["project_cap_usd"]), float(prov["committed_usd"]),
+                               float(prov.get("balance_usd") or 0.0))
+    if ms["phase"] == "running":
+        cases = {}
+        for case, spent in (("merge_at_expected", money["expected_usd"]), ("merge_at_its_cap", money["cap_usd"])):
+            rem = round(cap_now - money["committed_before_its_issue_usd"] - spent, 4)
+            b = round(bal - max(spent - float(money["incurred_usd_so_far"] or 0.0), 0.0), 4)
+            cases[case] = {"merge_usd": spent, "project_remaining_usd": rem, "balance_usd": b,
+                           "shortfall_cap_usd": round(max(need - rem, 0), 2),
+                           "shortfall_balance_usd": round(max(need - b, 0), 2)}
+        worst = cases["merge_at_its_cap"]
+        basis = ("PLANNING (U-FL-Merge not closed out): the project cap now less the committed spend before its issue "
+                 "(its grant) less its expected cost or its cap; the balance now less what it has not been billed yet "
+                 "(its case less its watchdog's accrual). Replaced by the position once it closes out")
+    else:
+        rem = round(cap_now - committed, 4)
+        cases = {"actual": {"merge_usd": money["actual_usd"], "project_remaining_usd": rem, "balance_usd": bal,
+                            "shortfall_cap_usd": round(max(need - rem, 0), 2),
+                            "shortfall_balance_usd": round(max(need - bal, 0), 2)}}
+        worst = cases["actual"]
+        basis = ("ACTUAL: U-FL-Merge closed out at its ledger figure, which the position's committed spend includes; "
+                 "the project cap and the balance as read now")
+    raise_cap, top_up = _up5(worst["shortfall_cap_usd"]), _up5(worst["shortfall_balance_usd"])
+    return {"this_round_need_usd": need,
             "this_round_need_rule": "the pair session's hard cap (the kind's cumulative ceiling over every attempt) plus "
                                     "its $1.00 closeout reserve, against the project cap's remainder AND the balance",
-            "after_merge": after, "live_provider": prov,
-            "recommended": {"top_up_usd": rec, "cap_raise_usd": rec, "project_cap_after_usd": PROJECT_CAP_USD + rec,
-                            "rule": "the shortfall with U-FL-Merge at its full cap, rounded up to $5, both as a top-up "
-                                    "and as a cap raise (the balance and the cap remainder are within $0.01 of each "
-                                    "other); re-read after U-FL-Merge's closeout: its actual cost replaces the case"},
-            "rule": "U-FL-Merge's incurred, not-yet-incurred and reserve figures are separate; the after-Merge remainder "
-                    "counts its spend once (expected or cap), its reserve not at all (released at its closeout)"}
+            "project_cap_usd": cap_now, "committed_usd": committed, "balance_usd": bal, "merge": money,
+            "basis": basis, "cases": cases,
+            "shortfall_usd": {"project_cap": worst["shortfall_cap_usd"], "balance": worst["shortfall_balance_usd"]},
+            "recommended": {"top_up_usd": top_up, "cap_raise_usd": raise_cap,
+                            "project_cap_after_usd": round(cap_now + raise_cap, 2),
+                            "rule": "each shortfall rounded UP to whole $5 (U-FL-Merge at its full cap while it runs); "
+                                    "zero once the balance and the recorded cap cover the need"},
+            "live_provider": prov}
 
 
-def live_provider() -> dict:
-    """The project position now (read-only). U-FL-Merge's pod, if it still runs, is the one billing pod expected (its
+def live_provider(root: Path = REPO) -> dict:
+    """The project position now (read-only). U-FL-Merge's pod, while it runs, is the one billing pod expected (its
     launcher's record names it); any other is refused, as every position read refuses it."""
     from shared import project_position as PP
-    pid = Path.home() / "aad-artifacts/stage1_depth_recurrence" / Path(MERGE_RUN).name / "pod_id"
-    expect = tuple(pid.read_text().split()[:1]) if pid.is_file() else ()
+    pid = merge_scr() / "pod_id"
+    expect = tuple(pid.read_text().split()[:1]) if (pid.is_file() and merge_state(root)["phase"] == "running") else ()
     snap = PP._mg().provider_snapshot()
-    pos = PP.position(snapshot=snap, expect_pods=expect)
-    return {k: pos.get(k) for k in ("fetched_utc", "provider_billed_usd", "committed_usd", "project_cap_usd",
-                                    "project_remaining_usd", "balance_usd", "account_pods", "account_volumes",
-                                    "spend_per_hour")}
+    pos = PP.position(Path(root), snapshot=snap, expect_pods=expect)
+    out = {k: pos.get(k) for k in ("fetched_utc", "provider_billed_usd", "committed_usd", "project_cap_usd",
+                                   "project_remaining_usd", "balance_usd", "account_pods", "account_volumes",
+                                   "spend_per_hour")}
+    #: the position leaves out the pods it was told to expect: every pod the snapshot lists is kept apart, so that "no
+    #: pod" is never read from a filtered list
+    out["every_pod_on_the_account"] = sorted(x.get("id") for x in (snap.get("account") or {}).get("pods") or [])
+    out["expected_pods"] = list(expect)
+    return out
 
 
 def quote(live: bool = False, root: Path = REPO) -> dict:
-    """``results/fl_next_quote.json``: the pair's terms, caps, funding and storage plan. ``--live`` reads the provider,
-    the relay and the dev box now (read-only, $0); without it the recorded quote's readings are reused and named."""
+    """``results/fl_next_quote.json``: the pair's terms, caps, funding and storage plan from the state now.
+
+    With ``--live``, the provider, the relay and the dev box are read now (read-only, $0). Without it, the recorded
+    quote's readings are reused and named as such."""
     t = terms(PRICE_BOUND, root)
     if live:
-        prov, rl, dev = live_provider(), relay_live(), dev_box_live()
+        prov, rl, dev = live_provider(root), relay_live(), dev_box_live(root)
     else:
         prev = read_json(Path(root) / rel(QUOTE))
         prov, rl, dev = prev["funding"]["live_provider"], prev["storage"]["relay_reading"], prev["storage"]["dev_box"]["live"]
-    return {"schema": "aadistill.stage1.depth_recurrence.fl_next_quote/v1", "computed_utc": utc(), "round": ROUND,
+    ms = merge_state(root)
+    return {"schema": "aadistill.stage1.depth_recurrence.fl_next_quote/v2", "computed_utc": utc(), "round": ROUND,
+            "readings": "read now" if live else "the recorded quote's readings, reused",
+            "state": {"merge": ms, "fl_finals": fl_finals_state(root), "pair_closed_out": pair_closed_out(root)},
             "price_bound_per_gpu_usd_per_hour": PRICE_BOUND, "terms": t,
             "container_disk": container_disk(root),
-            "funding": funding(t, merge_spend_now(root), prov),
+            "funding": funding(t, ms, merge_money(ms, root), prov),
             "storage": {"relay_reading": rl, "relay": relay_terms(rl, root), "dev_box": dev_box_terms(dev, root),
+                        "dev_box_cleanup": rel(CLEANUP),
                         "shared_objects": {
                             "inits": "both arms read their original arm's selection init from the relay (the same "
                                      "verified copy, one physical object each): nothing uploaded",
@@ -1070,18 +1370,18 @@ def quote(live: bool = False, root: Path = REPO) -> dict:
                             "data": "the A-MIX pack from the relay's transfer prefix (one for both arms)",
                             "environments": "the relay's wheelhouses and the image (one pod)",
                             "evaluation": "the battery as a local asset (one copy)"}},
-            "labels": "measured = read from a committed record; derived = arithmetic on measured values (rule named); "
-                      "assumed = no measurement exists (named)",
+            "labels": "measured = read from a committed record or a live reading; derived = arithmetic on measured "
+                      "values (rule named); planning = a figure that a later record replaces (named)",
             "authorizes": "nothing"}
 
 
 def proposal(q: dict) -> dict:
-    t = q["terms"]
+    t, f = q["terms"], q["funding"]
     return {"schema": "aadistill.dmr1.proposal/v1", "study": "DMR1-R", "status": "proposed", "granted_by": "nobody",
             "decision": "PENDING: after U-FL-Merge's training, both-mode evaluation and closeout, the maintainer's "
                         "review of this preparation, the top-up and a new budget grant (and the relay room: "
-                        "storage.relay.options)",
-            "kind": KIND, "project_cumulative_cap_usd": PROJECT_CAP_USD, "recorded_utc": q["computed_utc"],
+                        "storage.relay.with_relocation)",
+            "kind": KIND, "project_cumulative_cap_usd": f["project_cap_usd"], "recorded_utc": q["computed_utc"],
             "scope": "ONE pair session: V3-MSE-R-FL-Next and V3-MSE-U-FL-Next on one pod with two L40S (one per arm), "
                      "released together, each with its own engine check; a later attempt of an arm that is not done "
                      "runs it alone (--arm)",
@@ -1102,8 +1402,159 @@ def proposal(q: dict) -> dict:
             "hardware": f"ONE pod with two NVIDIA L40S (one per arm), secure cloud, at most ${PRICE_BOUND}/h per GPU, "
                         f"any datacenter with stock, {CONTAINER_DISK_GB} GB container disk (a single-arm attempt 150 "
                         "GB), no network volume; an A100 only after a measured L40S out-of-memory",
-            "terms": t, "container_disk": q["container_disk"], "funding": q["funding"], "storage": q["storage"],
+            "terms": t, "container_disk": q["container_disk"], "state": q["state"], "funding": f,
+            "storage": {k: v for k, v in q["storage"].items() if k != "relay_reading"},
+            "commands": commands(),
             "authorizes": "nothing: a proposal"}
+
+
+# ---- before an issue: every check, none standing in for another (maintainer brief 2026-12-19, item 5) -------------
+
+READINESS = LOGS / "results/fl_next_readiness.json"
+CLEANUP = LOGS / "storage/fl_next_dev_box_cleanup.json"
+
+
+def arm_binding(arm: str, root: Path = REPO) -> list[str]:
+    """Why ``arm``'s plan, init and engine check are not bound as this round requires; empty when they are.
+
+    The checks:
+    - the plan is the one this tree derives from the arm's OWN init record;
+    - the plan's unit carries that record's execution digest;
+    - the record's weights are the original arm's;
+    - the plan runs its own engine check in the session; an earlier PASS is never reused, because the original arm's
+      PASS does not cover this mapping."""
+    from stages.depth_merge import plan as PL
+    from stages.depth_merge import session as S
+    bad = []
+    p = read_json(PL.out_path(arm))
+    rec_p = rel(init_record_path(arm))
+    rec = read_json(Path(root) / rec_p)
+    ir = p.get("init_record") or {}
+    if ir.get("path") != rec_p or ir.get("sha256") != sha256_file(Path(root) / rec_p):
+        bad.append(f"{arm}: its plan names init record {ir.get('path')} ({str(ir.get('sha256'))[:12]}), not the bytes "
+                   f"of {rec_p}")
+    digest = rec["checkpoint"]["artifact_digest"]
+    if ir.get("artifact_digest") != digest or p["units"][0]["initialization"].get("artifact_digest") != digest:
+        bad.append(f"{arm}: its plan's execution digest is not its init record's")
+    want = imported(PIN[arm]["init"], root)["checkpoint"]["files_sha256"]["model.safetensors"]
+    if rec["checkpoint"]["files_sha256"]["model.safetensors"] != want or ir.get("model_safetensors_sha256") != want:
+        bad.append(f"{arm}: its init record's weights are not the original arm's")
+    ev = p.get("engine_validation") or {}
+    if not ev.get("required") or ev.get("mode") == "reuse":
+        bad.append(f"{arm}: its plan does not run its own engine check in the session")
+    bad += [f"{arm}: {b}" for b in S.engine_validation_problems(arm, Path(root))]
+    return bad
+
+
+def readiness(q: dict, arm: str | None = None, root: Path = REPO) -> dict:
+    """The checks before an issue of ``KIND``, each reported apart. A pair session has no ``arm``; a later attempt
+    names its one arm.
+
+    - **merge_complete**: U-FL-Merge trained, evaluated in both modes and closed out COMPLETE, bound to THIS final.
+    - **no_pod**: the account holds no pod at all, read from the snapshot's unfiltered listing (a position read
+      leaves out the pods it expects). This does not stand in for merge_complete.
+    - **arms_bound**: each arm's plan, init and engine check (`arm_binding`), and the whole preparation's check.
+    - **relay_room**: the live headroom NOW covers the session's need. A release that has not happened is not
+      counted.
+    - **dev_box**: the dev-box plan keeps the 2 GiB reserve after every write still to come. The launcher's
+      evidence-room gate does not stand in for it.
+    - **funding**: the project cap's remainder and the balance cover the cap plus the reserve."""
+    ms, prov = q["state"]["merge"], q["funding"]["live_provider"]
+    arms = (arm,) if arm else ORDER
+    c = {}
+    ok = ms["closeout_complete"] and ms["final_evaluated_both_modes"] and ms["closeout_status"] == "COMPLETE"
+    c["merge_complete"] = {"ok": ok, "why": (f"{ms['run']} closed out COMPLETE; its final {str(ms['final_sha256'])[:16]} "
+                                             "evaluated in both modes under its plan") if ok else
+                           f"{ms['run']} is {ms['phase']} ({ms['closeout_status']}): "
+                           f"{'; '.join(ms['final_evaluated_problems'][:1]) or 'closeout not COMPLETE'}"}
+    if "every_pod_on_the_account" not in prov:
+        pods = ["(no unfiltered pod listing in this reading)"]
+    else:
+        pods = sorted(set(prov["every_pod_on_the_account"]) | set(prov.get("account_pods") or []))
+    c["no_pod"] = {"ok": not pods, "why": f"the account holds pods {pods}" if pods else
+                   f"no pod on the account at {prov.get('fetched_utc')}"}
+    bad = [b for a in arms for b in arm_binding(a, root)] + check(root)["problems"]
+    c["arms_bound"] = {"ok": not bad, "why": "; ".join(bad[:4]) or
+                       f"{', '.join(arms)}: plan from its own init record, execution digest bound, weights the original "
+                       "arm's, its own engine check in the session; the whole preparation checks"}
+    rl = q["storage"]["relay"]
+    if arm:
+        from stages.depth_merge import plan as PL
+        from stages.depth_merge import session as S
+        nb = int(S.training_relay_need(arm, read_json(PL.out_path(arm)), {})["need_bytes"])
+    else:
+        nb = int(rl["pair_need"]["need_bytes"])
+    head = int(rl["now"]["headroom_bytes"])
+    c["relay_room"] = {"ok": head >= nb, "why": f"headroom {head / GIB:.2f} GiB now for a need of {nb / GIB:.2f} GiB"}
+    dv = q["storage"]["dev_box"]
+    c["dev_box"] = {"ok": bool(dv["fits_with_reserve"]),
+                    "why": f"the lowest remaining stage keeps {dv['lowest_free_gib']} GiB (reserve "
+                           f"{DEV_BOX_RESERVE_BYTES / GIB:.0f} GiB)"}
+    sh = q["funding"]["shortfall_usd"]
+    c["funding"] = {"ok": not (sh["project_cap"] or sh["balance"]),
+                    "why": f"need ${q['funding']['this_round_need_usd']}; short ${sh['project_cap']} against the "
+                           f"project cap, ${sh['balance']} against the balance ({q['funding']['basis'].split(':')[0]})"}
+    return {"schema": "aadistill.stage1.depth_recurrence.fl_next_readiness/v1", "kind": KIND, "arm": arm,
+            "computed_utc": utc(), "quote_computed_utc": q["computed_utc"], "readings": q.get("readings"),
+            "ok": all(v["ok"] for v in c.values()), "checks": c,
+            "problems": [f"{k}: {v['why']}" for k, v in c.items() if not v["ok"]], "authorizes": "nothing"}
+
+
+def ready_for_issue(arm: str | None = None, root: Path = REPO) -> dict:
+    """The issuer's hook (`launch.VARIANT.issue_checks`): the readiness from live readings now."""
+    return readiness(quote(live=True, root=root), arm, root)
+
+
+# ---- the commands, one source for the report, the proposal and the tests -----------------------------------------
+
+PY = "PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python"
+LAUNCHER = "scripts/stages/stage-1/depth_recurrence/launch.py"
+RELOCATE = "scripts/maintenance/consolidation/relocate_dms_option_a.py"
+CREATE_ATTEMPTS = 144                 #: 12 h of capacity retries at 300 s, U-FL-Merge's acquisition window
+CREATE_RETRY_SECONDS = 300
+
+
+def commands(run_id: str = f"{KIND}_<UTC>", session_commit: str = "<SESSION_COMMIT>", *,
+             expected_usd: float | str = "<EXPECTED>", hard_cap_usd: float | str = "<CAP>",
+             project_cap_usd: float | str = "<PROJECT_CAP>", scr: str | None = None) -> dict:
+    """Each step's argv, in order; the placeholders are filled at the step from the grant and the live quote."""
+    scr = scr or f"~/aad-artifacts/stage1_depth_recurrence/{run_id}"
+    c8 = session_commit[:8] if not session_commit.startswith("<") else "<C8>"
+    launch = ["launch", "--kind", KIND, "--run-id", run_id, "--session-commit", session_commit,
+              "--bundle", f"aad_autoinit_{c8}.bundle", "--scr", scr, "--max-price", f"{2 * PRICE_BOUND:.2f}",
+              "--gpu-count", "2", "--disk-gb", str(CONTAINER_DISK_GB), "--create-attempts", str(CREATE_ATTEMPTS),
+              "--create-retry-seconds", str(CREATE_RETRY_SECONDS)]
+    issue = ["issue", "--kind", KIND, "--run-id", run_id, "--expected-usd", str(expected_usd),
+             "--hard-cap-usd", str(hard_cap_usd)]
+    return {
+        "1_quote_after_merge_closeout": {"script": "scripts/stages/stage-1/depth_recurrence/fl_next.py",
+                                         "argv": ["quote", "--live", "--write"]},
+        "2_fl_finals_dry_run": {"script": RELOCATE, "argv": [[f"--fl-next-final", a] for a in FL_FINAL_ARMS]},
+        "3_fl_finals_fetch": {"script": RELOCATE, "argv": [["--fl-next-final", a, "--fetch"] for a in FL_FINAL_ARMS],
+                              "gate": "relocation_fetch_problems (the dev-box plan keeps 2 GiB after every later write)"},
+        "4_grant": {"script": LAUNCHER,
+                    "argv": ["grant", "--kind", KIND, "--decision", "<the maintainer's decision, quoted>",
+                             "--granted-by", "maintainer", "--project-cap-usd", str(project_cap_usd)],
+                    "note": "a pair kind is granted without --arms; --project-cap-usd only when the decision sets one"},
+        "5_fl_finals_retire": {"script": RELOCATE,
+                               "argv": [["--fl-next-final", a, "--retire"] for a in FL_FINAL_ARMS],
+                               "gate": "relocation_retire_problems (the grant, U-FL-Merge COMPLETE and evaluated) and "
+                                       "the tool's own: no pod, the dev-box copy re-hashed, the tombstone first"},
+        "6_readiness": {"script": "scripts/stages/stage-1/depth_recurrence/fl_next.py",
+                        "argv": ["ready", "--live", "--write"]},
+        "7_issue": {"script": LAUNCHER, "argv": issue,
+                    "note": "the issuer runs the readiness again (issue_checks) and writes governance/readiness.json"},
+        "8_session_commit": {"shell": f"git add -A logs/stages/stage-1/depth_recurrence/runs/{run_id} && git commit "
+                                      f"&& git push origin HEAD:research/reasoning-inheritance"},
+        "9_bundle": {"python": "from stages.phase_c1 import bundle as B; B.stage_bundle(Path('.'), SESSION_COMMIT, "
+                               f"workdir=Path('{scr}/bundle_stage'))"},
+        "10_dry_runs": {"script": LAUNCHER,
+                        "argv": [issue + ["--dry-run", "--out", "<SCRATCH>/auth.json"],
+                                 [x if x != scr else "<SCRATCH>/scr" for x in launch]
+                                 + ["--dry-run", "--authorization", "<SCRATCH>/auth.json"]]},
+        "11_launch": {"script": LAUNCHER, "argv": launch, "stdin": "/dev/null"},
+        "12_closeout": {"script": LAUNCHER, "argv": ["closeout", "--kind", KIND, "--run-id", run_id, "--scr", scr]},
+        "prefix": PY}
 
 
 # ---- the whole preparation's check --------------------------------------------------------------------------------
@@ -1128,7 +1579,8 @@ def check(root: Path = REPO) -> dict:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("cmd", choices=("mapping", "configs", "execution", "design", "diff", "init-records", "plans",
-                                    "quote", "proposal", "check"))
+                                    "quote", "proposal", "ready", "commands", "check"))
+    ap.add_argument("--arm", default=None, help="ready: a later attempt's one arm (default: the pair session)")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--live", action="store_true")
     a = ap.parse_args(argv)
@@ -1166,12 +1618,27 @@ def main(argv=None) -> int:
             from stages.depth_recurrence import launch as L
             if not (REPO / L.VARIANT.grant_path(KIND)).is_file():      #: a granted proposal is never rewritten
                 (REPO / rel(PROPOSAL)).write_text(dumps(proposal(q)))
-        print(json.dumps({"expected_usd": q["terms"]["expected_usd"], "cap": q["terms"]["cap"]["all_in_usd"],
-                          "driver_minutes": q["terms"]["driver_minutes"], "funding": q["funding"]["after_merge"],
-                          "recommended": q["funding"]["recommended"],
-                          "relay": {k: q["storage"]["relay"][k] for k in ("pair_need_gib", "shortfall_after_merge_gib",
-                                                                          "slack_after_merge_gib")},
-                          "dev_box": q["storage"]["dev_box"]["stages_free_gib"]}, indent=1, default=str))
+        rl, dv = q["storage"]["relay"], q["storage"]["dev_box"]
+        print(json.dumps({"merge_phase": q["state"]["merge"]["phase"],
+                          "fl_finals": {a: v["place"] for a, v in q["state"]["fl_finals"].items()},
+                          "expected_usd": q["terms"]["expected_usd"], "cap": q["terms"]["cap"]["all_in_usd"],
+                          "driver_minutes": q["terms"]["driver_minutes"], "funding_basis": q["funding"]["basis"],
+                          "funding_cases": q["funding"]["cases"], "recommended": q["funding"]["recommended"],
+                          "relay": {"now_headroom_gib": rl["now"]["headroom_gib"], "pair_need_gib": rl["pair_need_gib"],
+                                    "after_merge_headroom_gib": rl["after_merge"]["headroom_gib"],
+                                    "without_relocation": rl["without_relocation"],
+                                    "with_relocation": rl["with_relocation"]},
+                          "dev_box": {r["step"]: r["free_after_gib"] for r in dv["stages"]},
+                          "dev_box_lowest_gib": dv["lowest_free_gib"], "dev_box_fits": dv["fits_with_reserve"]},
+                         indent=1, default=str))
+    elif a.cmd == "ready":
+        r = ready_for_issue(a.arm) if a.live else readiness(quote(live=False), a.arm)
+        if w:
+            (REPO / rel(READINESS)).write_text(dumps(r))
+        print(json.dumps({k: r[k] for k in ("ok", "problems", "readings")}, indent=1, ensure_ascii=False))
+        return 0 if r["ok"] else 1
+    elif a.cmd == "commands":
+        print(json.dumps(commands(), indent=1))
     elif a.cmd == "check":
         r = check()
         print(json.dumps(r, indent=1))

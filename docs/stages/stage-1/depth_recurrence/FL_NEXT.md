@@ -1,11 +1,13 @@
 # FL-Next（后一保留层补位）：V3-MSE-R-FL-Next 与 V3-MSE-U-FL-Next 的训练前准备
 
-**状态（2026-12-18 UTC）：PREPARED，$0，可审核。没有签发、发行或运行任何付费会话。**
+**状态（2026-12-19 UTC）：PREPARED（修订版），$0，可审核。没有签发、发行或运行任何付费会话。**
 
-- **依据**：维护者 2026-12-18 简报。
+- **依据**：
+  - 维护者 2026-12-18 简报；
+  - 2026-12-19 修订要求：接受科学方案，并要求补完开发机清理、旧 FL final 迁移适配、固定引用、报价阶段与发行前检查（第 13 节）。
 - **启动条件**：本轮的双路训练（`v3_mse_fl_next_train`）只在三件事都落实后才能发行：
   1. U-FL-Merge 完成训练、两种模式评测和收尾；
-  2. 本方案审核通过；
+  2. 本修订审核通过；
   3. 充值和新的预算授权到位。
 - **执行环境**：本轮在单独的 git worktree 中准备。正在运行的 U-FL-Merge 的冻结设计、训练计划、证据、运行目录和 pod 都没有被修改或借用（第 6 节）。
 
@@ -13,7 +15,7 @@
 
 ## 0. 摘要
 
-**研究问题（冻结）**：以下条件都不变：
+**研究问题（冻结，维护者 2026-12-19 已接受）**：以下条件都不变：
 - 保留教师层集合；
 - 未训练初始化权重；
 - 总逻辑深度（36）；
@@ -30,17 +32,15 @@
 
 **已完成（全部 $0）**：
 
-- **核心**：新增函数 `layer_merge.spans_to_next_kept_block`，配置驱动，不含层号、模型名或实验名。
+- **核心**：新增函数 `layer_merge.spans_to_next_kept_block`，配置驱动，不含层号、模型名或实验名。修订没有再改核心。
 - **实例模块** `fl_next.py`：
-  - 映射与边界核对；
-  - 两份循环配置；
-  - 执行设置；
-  - 两份初始化执行记录；
-  - 训练设计及其逐字段差异；
-  - 两份实际训练计划，各自与原臂计划做逐叶差异；
-  - 报价、存储方案、提案。
-- **启动器接入**：新增双路 kind `v3_mse_fl_next_train`，复用 FL 轮已验证的双路流程。
-- **定向验证**：22 个新测试，另有核心测试和受影响的既有测试（第 5 节）。
+  - 映射与边界核对、两份循环配置、执行设置、两份初始化执行记录；
+  - 训练设计及其逐字段差异，两份实际训练计划及其逐叶差异；
+  - 修订新增：旧 FL final 的迁移对象与门槛、按阶段的报价与资金、发行前检查、命令模板。
+- **启动器接入**：双路 kind `v3_mse_fl_next_train`，复用 FL 轮已验证的双路流程；修订新增发行前检查钩子 `issue_checks`（第 6 节）。
+- **迁移入口**：`relocate_dms_option_a.py --fl-next-final ARM`，复用既有迁移流程（第 8.3 节）。
+- **开发机清理**：已执行，实测净释放 1.023 GiB（第 8.2 节）。
+- **定向验证**：本轮 34 个测试（修订新增 14 个），受影响的既有测试 378 个通过（第 5、12 节）。
 
 **关键事实**：
 
@@ -48,21 +48,18 @@
   - R-FL：T0 由 2 次变 1 次，T6 由 4 次变 1 次。
   - U-FL：T6 由 2 次变 3 次，T35 由 1 次变 2 次。
 - **权重与身份**：两臂的 `model.safetensors` 与原臂逐字节相同，relay 副本是同一个物理对象，因此不上传任何东西。新配置只有 `layer_to_block` 不同，所以执行身份（权重 + 配置）不同。
-- **训练计划**：各与原臂计划比较 584 个叶子，变化 67 个，全部在声明字段内。权重、relay 副本、配方、MSE pairs（逻辑位置 p 对教师第 p 层）、监控、数据、评测和执行设置全部相等。
+- **训练计划**：各与原臂计划比较 584 个叶子，变化 67 个，全部在声明字段内。修订没有改动设计或计划文件（第 4 节，第 13 节）。
 
 **预算（第 7 节）**：
 
-- 预计 **$55.43**。依据是 FL 双路会话实测的 1,479.8 计费分钟，按 $2.22/h、200 GB Container Disk 计。
-- 单次及累计上限 **$72.8696**。
-- 收尾预留 **$1.00**。
-- Merge 收尾后，项目额度剩余约 $42.80（Merge 按预计）或 $32.14（Merge 按上限）。缺口为 $31.07 或 $41.73。
-- **建议充值 $45，项目上限 $1,465 → $1,510。**
+- 预计 **$55.43**；单次及累计上限 **$72.8696**；收尾预留 **$1.00**。
+- Merge 仍在运行，因此资金只能给出规划数（标注为 PLANNING）。项目上限缺口为 $31.07（Merge 按预计）至 $41.73（Merge 按上限），余额缺口为 $31.42 至 $42.08。
+- **建议充值 $45，项目上限 $1,465 → $1,510。** Merge 收尾后，报价改用它的实际收尾费用与当时的账本、上限和余额。
 
 **存储（第 8 节）**：
 
-- **relay**：Merge 收尾后，按既有门槛释放 23.23 GiB，届时余量 46.96 GiB。双路峰值需要 59.49 GiB，**缺 12.53 GiB**。
-- **建议**：把两个 FL final（受保护，共 14.93 GiB）经已验证的迁移移到开发机，relay 余量随之为 2.40 GiB。这需要维护者批准。
-- **开发机**：保留 Merge final 外加两个 final 后，在证据上限计算下剩 1.60 GiB，低于 2 GiB 预留。只能保留"FL final 或新 final"其中一对，另一对留在 relay。
+- **relay**：Merge 收尾后余量 46.96 GiB，双路需要 59.49 GiB，不迁移则缺 12.53 GiB。按已接受的方向把两个 FL final 迁到开发机后，余量为 **2.40 GiB**。
+- **开发机**：清理后，扣除所有尚未发生的必要写入，最低一档剩 **2.36 GiB**，满足 2 GiB 余量。这些写入包括 Merge 证据、Merge final 归档、两个 FL final 迁入和双路证据，均按登记上限计算。新 final 留在 relay。
 
 ## 1. 科学定位与固定条件
 
@@ -244,7 +241,7 @@ span j 以 K[j] 结尾，块 j 在其 span 的每个位置连续执行一次。
 
 ## 5. 定向验证（开发机 CPU、小模型与替身；不写真实记录）
 
-**新测试**：`scripts/stages/stage-1/depth_recurrence/tests/test_fl_next.py`，22 个，全部通过。逐项对应简报第 5 节的要求：
+**新测试**：`scripts/stages/stage-1/depth_recurrence/tests/test_fl_next.py`。首轮 22 个，逐项对应简报第 5 节的要求，见下面列表。修订后共 34 个，全部通过；其中首轮的存储与资金算术测试由按阶段的测试取代，见第 12 节。
 
 - **映射覆盖**：每臂 36 个位置全部覆盖，16 个块都执行，执行次数合计 36；每个位置的块持有 `a_next(p)`；保留位置运行自己的块；来源等于 span 末成员等于 K；20 个被删位置全部改变。
 - **边界核对**：4 项与简报一致。
@@ -270,7 +267,7 @@ span j 以 K[j] 结尾，块 j 在其 span 的每个位置连续执行一次。
   - 两臂的计划、init 记录、单元名、输出目录、引擎检查记录、final 留存记录各自独立。
   - 两个新执行身份与两个原臂身份互不相同（共 4 个）。
 - **独立引擎检查**：两个新映射各自 `mode: run`，各有自己的记录路径。FL 会话封存的 PASS 对原臂计划成立，对新计划被拒绝；即使把它的 arm、unit 和 init 记录字段改成新臂的，仍因执行身份不同被拒绝。真实 GPU 引擎检查安排在各自获授权的训练会话中，通过后才训练。
-- **存储与资金算术**（替身读数）：每个字节只计一次；Merge 只计一次；建议额按 $5 向上取整。
+- **存储与资金**：修订中改为按阶段的测试（第 12 节）。
 - **启动器**：本 kind 的 Container Disk 为 200 GB；单臂接续为 150 GB；FL 双路 kind 仍为 300 GB。
 - **脚本入口**：CLI 以包模块方式运行（`runpy`，`__main__`），`check` 通过。
 
@@ -300,7 +297,8 @@ span j 以 K[j] 结尾，块 j 在其 span 的每个位置连续执行一次。
 - kind `v3_mse_fl_next_train`，在 `train_kinds` 和 `pair_kinds` 中都有注册。
 - 身份文件：两份设计、执行文件、FL 训练设计、两份新循环配置、base 配置、FL 选择设计。
 - 脚本 `fl_next.py` 纳入 harness 身份。
-- `pair_disk_gb = 200`（第 8.4 节）。
+- `pair_disk_gb = 200`（第 8.5 节）。
+- `issue_checks`：本 kind 的发行前检查（见下）。
 
 **链路登记**：
 
@@ -308,13 +306,45 @@ span j 以 K[j] 结尾，块 j 在其 span 的每个位置连续执行一次。
 - `depth_merge/plan.py`：执行文件。
 - `depth_recurrence/schedule.py`：base `RFLN`、`UFLN`，派生交给 `fl_next`。
 
-**共享代码的唯一改动**：`depth_merge/session.py` 的 `Variant` 新增可选的 `pair_disk_gb`，默认为空。双路 kind 若登记了值，就以它作为整台 pod 的 Container Disk；未登记的 kind 不变（FL 双路仍为 300 GB）。
+**共享代码的改动**：`depth_merge/session.py` 的 `Variant` 新增两个可选字段，默认都为空：
+
+- `pair_disk_gb`（首轮）：双路 kind 若登记了值，就以它作为整台 pod 的 Container Disk；未登记的 kind 不变（FL 双路仍为 300 GB）。
+- `issue_checks`（修订）：见下面的发行前检查。
 
 **引擎检查**：每臂在自己的会话中、训练前运行（`mode: run`，记录路径各自独立）。结果不成立时，该会话不训练任何东西（RUN_FAILED），收集证据并删除 pod。
 
+**发行前检查**（修订新增，第 13 节第 5 项）：
+
+- **钩子**：`depth_merge/session.py` 的 `Variant` 新增可选字段 `issue_checks`（kind → 检查函数），默认为空，其他 kind 的发行路径不变。
+- **注册**：`depth_recurrence/launch.py` 为本 kind 登记 `fl_next_ready`，即 `fl_next.ready_for_issue`。
+- **行为**：`issue` 在写出任何 artifact 之前调用它，结果不成立就在 $0 拒绝；成立时把检查结果写在 artifact 旁边（`governance/readiness.json`），随会话提交记录下来。
+
+检查分六项，各自独立，一项不能代替另一项：
+
+| 检查 | 内容 |
+| --- | --- |
+| `merge_complete` | U-FL-Merge 收尾 COMPLETE，且收尾记录显示**这个** final 在其训练计划下完成两种模式评测（`ufl_merge.retire_problems`） |
+| `no_pod` | 账户上没有任何 pod。读快照中未过滤的 pod 列表：持仓读数会过滤掉"预期中"的 pod，不能用它判断"没有 pod"。"没有 pod"也不代替 Merge 完整收尾 |
+| `arms_bound` | 每臂的计划由它自己的 init 记录推导（路径与 sha256）；计划绑定该记录的执行身份；权重是原臂的；计划要求在会话中运行自己的引擎检查，不复用任何既有 PASS；整套准备检查（`fl_next.py check`）成立 |
+| `relay_room` | relay **当前**余量覆盖本次会话需要。尚未发生的释放不算 |
+| `dev_box` | 开发机扣除所有尚未发生的必要写入后，每一档都保留至少 2 GiB（第 8.2 节）。启动器的证据空间检查不代替这一项 |
+| `funding` | 项目上限剩余和余额都覆盖上限加预留 |
+
+**实际 dry-run**（2026-12-19T07:35Z）：用真实入口 `launch.py issue --kind v3_mse_fl_next_train --run-id v3_mse_fl_next_train_20261219_080000 --expected-usd 55.43 --hard-cap-usd 72.86 --dry-run --out <scratch>/auth.json`。返回码 11，在 $0 拒绝，没有写出任何文件。拒绝理由：
+
+- `merge_complete`：Merge 仍在运行，尚无封存的 final；
+- `no_pod`：账户上有 Merge 的 pod `q9llnlcynjis03`；
+- `relay_room`：当前余量 23.86 GiB，需要 59.49 GiB；
+- `funding`：项目上限差 $41.73，余额差 $42.07（规划数）。
+
+`arms_bound` 和 `dev_box` 两项通过。
+
 ## 7. 报价与资金
 
-**报价**：`results/fl_next_quote.json`，提案 `plans/proposal_v3_mse_fl_next_train.json`。数值标签：实测 = 读自已提交记录；推导 = 对实测值的算术；假设 = 无实测、已注明。
+**报价**：`results/fl_next_quote.json`（schema v2），提案 `plans/proposal_v3_mse_fl_next_train.json`。数值标签：
+- **实测**：读自已提交记录或实时读数；
+- **推导**：对实测值的算术，规则已注明；
+- **规划**：会被后来的记录取代的数，已注明。
 
 **实测依据**：FL 双路会话 `v3_mse_fl_train_20261215_153450`，工作量相同：两个 16 块、36 逻辑层的训练，两次引擎检查，两个 final，四次评测。
 
@@ -332,89 +362,146 @@ span j 以 K[j] 结尾，块 j 在其 span 的每个位置连续执行一次。
 | 收尾预留 | $1.00 |
 | 对照：FL 轮授权 | 1,768.1 分钟、$71.9681（300 GB）；实际 $54.7794 |
 
-**资金区分**（只读读取，2026-12-18T18:58Z）：
+**资金按 Merge 的阶段计算**（`fl_next.funding`；修订第 4 项）：
 
-- **项目**：上限 $1,465；已提交 $1,403.188；剩余 $61.812；余额 $62.19。
-- **U-FL-Merge 已发生**：会话已运行 7.2 h，约 $8.00（这部分已包含在上面的已提交额中）。
-- **U-FL-Merge 未发生**：到预计 $27.34 还有约 $19.34；到上限 $38.00 还有约 $30.00。
-- **U-FL-Merge 预留**：$1.00，收尾时释放，不计入下面的剩余。
+- **项目上限、已提交额和余额**：都读自实时持仓 `project_position.position`。项目上限取最新授权记录（`derive_budget.latest_project_cap`），已提交额包含账本和 provider 账单。充值或经记录的上限调整，下一次读取就会反映出来；提案的 `project_cumulative_cap_usd` 也取这个读数，不再写死 $1,465。
+- **Merge 运行中**（当前）：只能给规划数，标为 PLANNING。项目剩余 = 当前上限 − Merge 发行前的已提交额（读自其授权记录）− Merge 的预计或上限；余额 = 当前余额 −（Merge 的情形 − 其 watchdog 已累计）。
+- **Merge 收尾后**：改用实际数，标为 ACTUAL。Merge 的费用取收尾记录 `closeout/outcome.json :: money.all_in_usd`（账本数）。它已包含在持仓的已提交额中，不再单独扣一次，也不再用"现在减启动时间"计算。原来的预计和上限两种情形只作为历史规划依据保留，不冒充收尾后的报价。
+
+**当前读数**（只读，2026-12-19T07:34:57Z）：
+
+- 项目上限 $1,465；已提交 $1,417.1678；剩余 $47.8322；余额 $48.21。
+- U-FL-Merge 在运行，watchdog 已累计 $21.58（发行时授权 $38.00，预计 $27.34，预留 $1.00 收尾时释放）。
 
 **本轮需要**：上限 + 预留 = **$73.8696**，须同时落在项目剩余和余额之内。
 
-| Merge 收尾后的情形 | Merge 花费 | 项目剩余 | 缺口 |
-| --- | --- | --- | --- |
-| Merge 按预计 | $27.34 | $42.80 | $31.07 |
-| Merge 按其上限 | $38.00 | $32.14 | $41.73 |
+| Merge 收尾后的规划情形 | Merge 花费 | 项目剩余 | 上限缺口 | 余额 | 余额缺口 |
+| --- | --- | --- | --- | --- | --- |
+| Merge 按预计 | $27.34 | $42.80 | $31.07 | $42.45 | $31.42 |
+| Merge 按其上限 | $38.00 | $32.14 | $41.73 | $31.79 | $42.08 |
 
 **建议**：
 
-- 充值 **$45**，同时把项目上限提高 **$45**（$1,465 → **$1,510**），按最坏情形（Merge 用满上限）覆盖并向上取整到 $5。
-- 余额与项目剩余相差不到 $0.01，所以两者用同一个数。
-- Merge 收尾后，用其实际费用重算一次，再定最终额度。
+- 充值 **$45**，同时把项目上限提高 **$45**（$1,465 → **$1,510**）。两项缺口各自向上取整到 $5，按最坏情形（Merge 用满上限）计。
+- Merge 收尾后，`quote --live --write` 自动改用实际数；充值或调整上限后再读一次，缺口应为 0。
 
-**资金在发行前是待满足条件，不影响 $0 准备**。新费用和项目上限由维护者审核后授权。
+**资金在发行前是待满足条件，不影响 $0 准备**。新费用和项目上限由维护者审核后授权；我不自行修改项目上限。
 
 ## 8. 存储方案
 
-**读取时间**：2026-12-18T18:59Z（relay 用 LFS 列表加余量二分，只读；开发机用 `shutil.disk_usage`）。发行前会在 Merge 收尾后重新读取。
+**原则**（修订第 4 项）：每次报价都按"当前实测状态 + 尚未发生的写入和释放"计算（`relay_terms`、`dev_box_terms`）。
+
+- **已发生的写入**：已经在实时读数里，记 0，不再扣。
+- **已发生的释放**：对象已不在读数里，不再算作可释放。
+- **已在 relay 上的收尾归档**：已在读数里，不再加。
+
+这些状态读自收尾记录、留存记录和迁移记录（`merge_state`、`fl_finals_state`、`pair_closed_out`）。Merge 运行中、已收尾未归档、已归档、两个 FL final 已迁移，这四个阶段读出的结果一致，测试逐一核对（第 12 节）。
+
+**读取时间**：2026-12-19T07:35Z。relay 读三项：LFS 列表、余量二分、整个仓库树中每个 LFS 路径的对象 sha256 与引用数，全部只读。开发机用 `shutil.disk_usage`。
 
 ### 8.1 relay
 
-- 容量 87.52 GiB，当前已用 63.66 GiB，余量 23.86 GiB。
-- 其中 U-FL-Merge 的对象共 23.23 GiB：当前保存点 19.50 GiB、init 3.73 GiB、统计文件 4 MB。它的 final（7.47 GiB）在训练结束时才出现。
-- **本轮准备不动 Merge 的任何 relay 对象，也不占用它保存点持久化需要的空间。**
-
-**Merge 成功收尾后，按既有门槛可释放 23.23 GiB**：
-
-- **保存点**：final 落盘后由轮转删除。
-- **init 的 relay 副本**：`relocate_dms_option_a.py --ufl-merge init --retire`，门槛 `training_closed_out`（开发机副本已校验）。
-- **final 的 relay 副本**：开发机副本校验通过、且 COMPLETE 收尾显示两种模式都已评测后，用 `--ufl-merge final RUN --retire` 删除。
-
-**届时仍须保留**：统计文件，以及收尾归档（≤ 128 MiB）。
-
-**Merge 收尾后的 relay**：已用约 40.55 GiB，余量 **46.96 GiB**。
-
-**双路需求**：59.49 GiB（`session.pair_relay_need`，与 FL 轮相同）。
-
-- 构成：两臂各一个已结算保存点，加一个轮转中的保存点，共 58.49 GiB（每个对象按准入大小计），再加 1 GiB 余量。
-- 两个 final 同时在 relay 时为 53.93 GiB，小于上述峰值。
-- 两臂的 init 已在 relay 上（原臂选择 init 的同一对象），不需要新上传。
-
-**缺口：12.53 GiB。**
-
-| 选项 | 释放 | 双路峰值后余量 | 说明 |
-| --- | --- | --- | --- |
-| **建议**：把两个 FL final（R-FL、U-FL，受保护）经已验证的迁移移到开发机 | 14.93 GiB | **2.40 GiB** | 已有工具流程：拉取、重新哈希、结构检查、留存记录，再删 relay 副本。只改位置，不改字节与身份（AGENTS.md 2.5）。本轮没有 pod 读取它们（它们的封存结果是对照）。**需要维护者批准**（简报没有授权迁移受保护权重） |
-| 不考虑 | — | — | 购买 HF 存储或 Network Volume（未授权）；删除受保护或历史权重（不在本简报范围）；保存点放开发机（上传带宽约 0.72 MB/s，恢复要数小时） |
-
-新 final 在会话后留在 relay，正好占用 FL final 腾出的位置。之后 relay 回到约 40.6 GiB。
-
-### 8.2 开发机（长期归档；与另一项目共用文件系统，数字会变）
-
-| 阶段 | 剩余空间 |
+| 项 | GiB |
 | --- | --- |
-| 现在 | 27.00 GiB |
-| Merge final 归档后（7.47 GiB，另计 Merge 证据上限 1.5 GiB） | 18.03 GiB |
-| 迁入两个 FL final 后（14.93 GiB，双路开始前） | 3.10 GiB |
-| 双路会话中（证据上限 1.5 GiB） | **1.60 GiB** |
-| 若改为保留 Merge final 加两个新 final（FL final 留在 relay） | 同样是 1.60 GiB |
+| 容量 | 87.52 |
+| 当前已用 / 余量 | 63.66 / **23.86** |
+| 尚未发生的释放：Merge 的保存点、init（既有门槛） | −23.23（均无共享对象） |
+| 尚未发生的写入：Merge 收尾归档（Merge 运行中且 relay 上没有时按上限计） | +0.125 |
+| Merge 收尾后已用 / 余量 | 40.55 / **46.96** |
+| 双路需要（`session.pair_relay_need`） | 59.49 |
+| 不迁移时 | **缺 12.53** |
+| 两个 FL final 迁走后释放（各 7.465，无共享对象） | +14.93 |
+| 迁移后余量 | **+2.40** |
 
-- **结论**：开发机只能同时保留 Merge final 和"另外一对" final（FL final 或新 final），不能两对都保留；另一对留在 relay。
-- **与预留比较**：按证据上限算，剩余 1.60 GiB，低于 2 GiB 预留。FL 双路实际带回的证据约 0.31 GB，按实测则约 2.8 GiB。
+- **释放量按对象计**：一个对象只有在仓库树里引用它的所有路径都被删除时才算释放（`releasable`）。仍被其他路径引用的对象列为 `shared_objects_kept`，本次读数中没有这种对象。
+- **Merge 的 final**：训练结束时写入 relay，归档后由既有门槛删除，到双路开始时净值为 0。
+- **新 final**：双路会话后留在 relay，占用 FL final 腾出的位置。
+- **本轮准备不动 Merge 的任何 relay 对象**，也不占用它保存点持久化需要的空间。
+- **不考虑**：购买 HF 存储或 Network Volume（未授权）；删除受保护或历史权重；把保存点放在开发机（上传带宽约 0.72 MB/s，恢复要数小时）。
+
+### 8.2 开发机（与另一项目共用文件系统，数字会变）
+
+**清理**（修订第 1 项；记录：`logs/stages/stage-1/depth_recurrence/storage/fl_next_dev_box_cleanup.json`）：
+
+| 删除对象 | 核对 | 实测释放（df 前后） |
+| --- | --- | --- |
+| 本次准备的两个临时 git 克隆（agent 会话目录 `clean/`、`clean2/`） | 两个克隆都干净：无未提交或未跟踪文件，无 stash，无仅本地的提交；HEAD `63b86106`、`6821f684` 都在 origin 研究分支上，可随时重新克隆 | **1,098,678,272 B（1.023 GiB）** |
+| `~/aad-scratch/h1pa_packs_readback`（H1-PA 数据包的回读缓存） | 4 个载荷文件与 `artifacts/` 下的规范副本 sha256 相同；8 个 HF 下载缓存元数据可重建；没有代码读取，没有记录引用 | 81,920 B（载荷是规范副本的硬链接，删除路径只释放元数据块） |
+| **合计** | | **1,098,760,192 B（1.023 GiB）** |
+
+**审计后保留**（逐项核对消费者、规范副本与证据完整性，不按"是否被文本引用"决定）：
+
+- **`.scratch/research_a`**（2.95 GB）：文件都有逐字节相同的副本，很多就是同一 inode 的硬链接。但有活的消费者读取这些路径：
+  - `depth_margin_selection/pairs.py` 用 `.scratch/research_a/*/store/generation/...` 读取 R 的选层配对数据；
+  - `configs/stages/stage-1/reasoning_inheritance/design.json` 按路径和 sha256 固定了这里的两个教师评测归档。
+  - 删除会破坏读取方和冻结固定，而且大多是共享 inode，释放不了多少空间。
+- **`~/aad-scratch` 其余 226 项**（1.20 GB）：
+  - 581 MB 在仓库和持久存储中都没有逐字节相同的副本，属于唯一证据。主要是 `h1gen_20261022_190653` 的 278.5 MiB 生成输入，以及 `stage0_calvol` 的 114.8 MiB 检索与 battery 存储。
+  - 另有 27 项被代码读取（podsim、sessions、启动器 scratch 根），94 项被记录引用。
+- **发现但未处理的重复**：`tool_pool` 的 `training.tasks.jsonl` 有两份相同文件（0.575 GiB，sha256 `b24047e7…`）。一份在 `artifacts/` 的候选目录，一份在 `data/` 的登记数据集，各自被自己的记录引用。把其中一个换成硬链接可释放 0.575 GiB，不改任何字节或路径。这不属于本次准备的产物，留给维护者决定；2 GiB 余量不需要它。
+- **本轮 worktree**（0.394 GB）：本修订提交推送后删除，释放量在删除时用 df 读取并报告。
+
+**尚未发生的必要写入与各档剩余**（读取 2026-12-19T07:35:25Z：可用 27.684 GiB；Merge scratch 已有 74.1 MB）：
+
+| 依次发生的写入 | 写入量（GiB） | 之后剩余（GiB） |
+| --- | --- | --- |
+| Merge 其余证据：登记上限 1.5 GiB 减去 scratch 已有部分 | 1.431 | 26.253 |
+| Merge final 归档到开发机（其归档计划） | 7.465 | 18.788 |
+| R-FL final 迁入（迁移） | 7.465 | 11.323 |
+| U-FL final 迁入（迁移） | 7.465 | 3.858 |
+| 双路会话证据（登记上限） | 1.500 | **2.358** |
+
+- **结论**：最低一档 2.358 GiB ≥ 2 GiB，余量满足，没有缺口。证据量用登记上限（`session.evidence_bound_gib`），不用历史实测证据量代替。
+- **写入顺序**：先完成 Merge 的收尾和 final 归档，再迁入 FL final。迁移工具的 fetch 门槛（`relocation_fetch_problems`）会实时重算整张表：任何一档低于 2 GiB 就不下载。
+- **新 final**：留在 relay，不写入开发机。
 - **已在开发机长期保留**（受保护，永不删除）：R 的 init 与两个 final、V3-MSE-R 的 final、U-FL-Merge 的 init。
-- **可安全清理的临时文件**（只列出，没有删除）：
-  - `~/aad-scratch` 共 1.64 GiB，其中只有 0.06 GiB 没有被任何已跟踪文件引用；其余文件夹被记录引用，删除前须逐一核对。
-  - agent 自己的临时目录约 1 GB，属于本会话，结束后清除。
-  - 本轮的 worktree（只有代码）在提交并入主工作区后删除。
 
-### 8.3 共享物理对象
+### 8.3 两个旧 FL final 迁到开发机（修订第 2 项：已实现并验证，尚未执行）
+
+**入口**：复用既有迁移流程 `scripts/maintenance/consolidation/relocate_dms_option_a.py`，新增一个选项 `--fl-next-final ARM`，不另建框架。
+
+迁移对象由 `fl_next.relocation_object` 生成，每项都读自记录：
+
+| | R-FL final | U-FL final |
+| --- | --- | --- |
+| 臂 | `depth_loop_rfl_mse` | `depth_loop_ufl_mse` |
+| 封存记录 | `runs/v3_mse_fl_train_20261215_153450/evidence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final.json` | 同目录下 `depth_loop_ufl_mse` |
+| relay 前缀 | `.../depth_loop_rfl_mse-s20260726/final/30cf71155f6c8c3a` | `.../depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29` |
+| `model.safetensors` | `30cf71155f6c8c3a…`（8,015,427,400 B） | `ae09d2776e6b1a29…`（8,015,427,400 B） |
+| 完整清单 | `config.json`、`generation_config.json`、`model.safetensors`、`run_completion.json`，共 8,015,444,931 B | 同样 4 个文件，共 8,015,444,934 B |
+| 结构核对 | 2,003,851,776 个参数，F32，36 个逻辑层 | 同 |
+| 留存记录 | `storage/finals_depth_loop_rfl_mse.json` | `storage/finals_depth_loop_ufl_mse.json` |
+
+- **结构核对的来源**：参数数取自原臂循环 init 记录，层数取自循环配置，dtype 由每个参数的字节数推出。
+- **身份绑定**：weights 的 sha256 同时等于封存的 `final.json` 和固定的 `results/v3_mse_fl_result.json :: units.{RFL,UFL}.final_sha256`。迁移记录写到 `storage/relocation_fl_next.json`，tombstone 前缀为 `relay_fl_next_<arm>_final`。
+
+**流程**（与既有对象相同）：下载 → 按完整清单逐文件重新哈希 → 读回 safetensors 头和一个张量，按配置在 meta device 上做结构核对 → 更新留存登记 → 写迁移记录 → 先写 tombstone → 删 relay 副本 → 确认不在 relay → 再次哈希本地副本。
+
+**门槛**：
+
+- **`--fetch`**：`relocation_fetch_problems`，即整张开发机表实时重算后每一档仍 ≥ 2 GiB。另有工具自身的检查：relay 副本按记录在位，且 LFS sha256 一致。
+- **`--retire`**（删除 relay 副本）：`relocation_retire_problems`，满足以下两条：
+  - 已有 `v3_mse_fl_next_train` 的维护者授权（即本修订审核通过）；
+  - U-FL-Merge 收尾 COMPLETE，且其 final 两种模式都已评测。
+
+  另有工具自身的三条检查：账户上没有 pod；开发机副本此刻重新哈希仍等于清单，且已读回；先写 tombstone。
+
+**当前 dry-run**（只读，2026-12-19）：
+
+- 两个对象的 relay 副本都按记录在位：4 个路径齐全，weights 的 LFS sha256 一致。
+- fetch 门槛此刻可以通过。仍按命令顺序，等 Merge 收尾归档后再下载。
+- retire 门槛按预期拒绝：本 kind 尚无授权；Merge 仍在运行。
+
+**当前不动 Merge 所需的任何 relay 对象**，也没有下载或删除任何东西。
+
+### 8.4 共享物理对象
 
 - **init**：两臂读取原臂的选择 init，同一个已校验的 relay 副本，不上传。
 - **教师与数据**：同一 pod 上两臂共享一份教师快照、一份 A-MIX 数据包（来自 relay 的 transfer 前缀）。
 - **环境**：一个镜像，加 relay 上的 wheelhouse。
 - **评测**：一份评测 battery。
 
-### 8.4 Container Disk
+### 8.5 Container Disk
 
 建议上限 **200 GB**：
 
@@ -454,59 +541,151 @@ span j 以 K[j] 结尾，块 j 在其 span 的每个位置连续执行一次。
 
 ## 10. 命令（只准备，不执行）
 
-```bash
-# $0 检查（开发机）
-PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python scripts/stages/stage-1/depth_recurrence/fl_next.py check
-# Merge 收尾后的实时报价与存储复核（只读）
-PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python scripts/stages/stage-1/depth_recurrence/fl_next.py quote --live --write
-# 经维护者批准后：FL final 的已验证迁移（工具流程待批准时接入）
+命令模板只有一个来源：`fl_next.commands()`，提案里也写入了同一份。测试把模板送进真实的解析与 dry-run 路径（第 12 节）：
 
-# 获授权后（顺序同 FL 轮）：
+- `grant`：走 `session.main`，只替换写文件那一步；
+- `issue`：真实的 dry-run 发行路径；
+- `launch`：先像 `session.main` 一样取出启动器参数，再交给 runner 的真实解析器 `study_engineering.build_parser`，并跑以下三个门槛：双路每臂一张 GPU、GPU 数与价格在授权内、Container Disk 不超过本 kind 的值；
+- 迁移：走真实的 `relocate_dms_option_a.main`。
+
+```bash
+PY="PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python"
 L=scripts/stages/stage-1/depth_recurrence/launch.py
-PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python $L grant --kind v3_mse_fl_next_train   # 双路 kind 不带 --arms
-git commit ...
-PYTHONPATH=... .venv/bin/python $L issue --kind v3_mse_fl_next_train --run-id v3_mse_fl_next_train_<UTC> \
-    --expected-usd 55.43 --hard-cap-usd <授权上限，向下取整到分>
-git commit ... && git push                                                            # 会话提交
-# stage_bundle(...)；issue --dry-run --out <新路径>；launch --dry-run --authorization <该路径>
-PYTHONPATH=... .venv/bin/python $L launch --kind v3_mse_fl_next_train --run-id <同上> --max-price 2.22 \
-    --disk-gb 200 --create-attempts N --create-retry-seconds 300 < /dev/null; echo EXIT=$?
-PYTHONPATH=... .venv/bin/python $L closeout --kind v3_mse_fl_next_train --run-id <同上> --scr ~/aad-artifacts/stage1_depth_recurrence/<同上>
+R=scripts/maintenance/consolidation/relocate_dms_option_a.py
+K=v3_mse_fl_next_train
+RUN=v3_mse_fl_next_train_<UTC>                       # 发行时的 UTC 时间
+# 1. Merge 收尾并归档后：实时报价（只读）
+$PY scripts/stages/stage-1/depth_recurrence/fl_next.py quote --live --write
+# 2-3. 两个 FL final：dry-run，再下载到开发机（门槛：开发机表每档 ≥ 2 GiB）
+$PY $R --fl-next-final depth_loop_rfl_mse;  $PY $R --fl-next-final depth_loop_rfl_mse --fetch
+$PY $R --fl-next-final depth_loop_ufl_mse;  $PY $R --fl-next-final depth_loop_ufl_mse --fetch
+# 4. 维护者授权（双路 kind 不带 --arms；只有决定里设定了新上限时才带 --project-cap-usd）
+$PY $L grant --kind $K --decision "<维护者决定原文>" --granted-by maintainer --project-cap-usd <新项目上限>
+git add -A logs && git commit -m "..." && git push origin HEAD:research/reasoning-inheritance
+# 5. 删除两个 FL final 的 relay 副本（门槛：授权、Merge COMPLETE 且已评测、无 pod、本地重新哈希、先写 tombstone）
+$PY $R --fl-next-final depth_loop_rfl_mse --retire
+$PY $R --fl-next-final depth_loop_ufl_mse --retire
+# 6. 发行前检查（实时，$0），写 results/fl_next_readiness.json
+$PY scripts/stages/stage-1/depth_recurrence/fl_next.py ready --live --write
+# 7. 发行（issue 会再跑一次同样的检查，并写 governance/readiness.json）
+$PY $L issue --kind $K --run-id $RUN --expected-usd 55.43 --hard-cap-usd 72.86
+# 8. 会话提交
+git add -A logs/stages/stage-1/depth_recurrence/runs/$RUN && git commit -m "session commit: ..." && git push origin HEAD:research/reasoning-inheritance
+# 9. 打包会话提交 C
+$PY -c "from pathlib import Path; from stages.phase_c1 import bundle as B; B.stage_bundle(Path('.'), '<C>', workdir=Path('$HOME/aad-artifacts/stage1_depth_recurrence/$RUN/bundle_stage'))"
+# 10. dry-run（scratch 目录，不进运行目录）
+$PY $L issue --kind $K --run-id $RUN --expected-usd 55.43 --hard-cap-usd 72.86 --dry-run --out <SCRATCH>/auth.json
+$PY $L launch --kind $K --run-id $RUN --session-commit <C> --bundle aad_autoinit_<C8>.bundle --scr <SCRATCH>/scr \
+    --max-price 2.22 --gpu-count 2 --disk-gb 200 --create-attempts 144 --create-retry-seconds 300 \
+    --dry-run --authorization <SCRATCH>/auth.json
+# 11. 启动
+$PY $L launch --kind $K --run-id $RUN --session-commit <C> --bundle aad_autoinit_<C8>.bundle \
+    --scr ~/aad-artifacts/stage1_depth_recurrence/$RUN --max-price 2.22 --gpu-count 2 --disk-gb 200 \
+    --create-attempts 144 --create-retry-seconds 300 < /dev/null; echo EXIT=$?
+# 12. 收尾
+$PY $L closeout --kind $K --run-id $RUN --scr ~/aad-artifacts/stage1_depth_recurrence/$RUN
 ```
+
+参数说明：
+
+- `--max-price 2.22`：整台 pod 的价格，即 2 × $1.11。
+- `--gpu-count 2`：每臂一张 GPU；不写或写 1，启动门槛会拒绝。
+- `--hard-cap-usd 72.86`：上限 $72.8696 向下取整到分。
+- `--create-attempts 144 --create-retry-seconds 300`：12 小时的获取窗口，与 U-FL-Merge 相同，期间不计费。
 
 ## 11. 待授权事项（维护者）
 
-1. **审核本方案**：映射（第 2 节）、权重身份（第 3 节）、实际训练计划及差异（第 4 节）、验证（第 5 节）、分析方案（第 9 节）。
+1. **审核本修订**：
+   - 开发机清理结果（第 8.2 节）；
+   - 迁移入口与门槛（第 8.3 节）；
+   - 固定引用与迁移兼容（第 13 节）；
+   - 按阶段的报价（第 7、8 节）；
+   - 发行前检查与命令（第 6、10 节）。
 2. **资金**：
    - 充值（建议 $45）；
    - 项目上限 $1,465 → $1,510；
    - `v3_mse_fl_next_train` 的预计 $55.43、单次及累计上限 $72.8696、收尾预留 $1.00；
    - 硬件：一台 secure pod，2 张 L40S，每张 ≤ $1.11/h，任意有库存的数据中心，Container Disk ≤ 200 GB，不用 Network Volume。
-3. **relay 空间**：批准把两个 FL final 经已验证的迁移移到开发机。替代方案由维护者给出。
-4. **开发机**：按证据上限计算，剩余低于 2 GiB 预留，是否接受；或指定可清理的临时文件。
-5. **发行时机**：U-FL-Merge 完成训练、两种模式评测和收尾之后，按收尾后的实时状态重新复核报价与存储，再发行。
+3. **执行顺序**（审核通过后）：
+   1. Merge 完成训练、两种模式评测和收尾，final 归档到开发机；
+   2. 实时报价；
+   3. 下载两个 FL final；
+   4. 授权；
+   5. 删除两个 FL final 的 relay 副本；
+   6. 发行前检查；
+   7. 发行与启动。
+4. **可选**：`tool_pool` 那份重复文件（0.575 GiB）是否换成硬链接。2 GiB 余量不需要它。
 
-不签发、不发行、不运行本轮付费会话；不合并 main；不启动第二个 seed。
+不签发、不发行、不运行本轮付费会话；不合并 main；不启动第二个 seed；不自行修改项目上限。
 
 ## 12. 验证结果明细
 
 所有测试都在开发机上的本 worktree 中运行，使用仓库 `.venv`。
 
+**首轮（2026-12-18）**：
+
 | 测试集 | 结果 | 说明 |
 | --- | --- | --- |
-| `scripts/stages/stage-1/depth_recurrence/tests/test_fl_next.py` | 22 通过 | 本轮新增（第 5 节） |
+| `test_fl_next.py`（首轮 22 个） | 22 通过 | 第 5 节 |
 | `tests/initialization/test_layer_merge.py` | 22 通过 | 含新增 span 测试 6 个 |
 | `tests/architecture/test_cuda_surface_preserved.py` | 96 通过 | 本轮核心变更已声明（`0094f9d7` 起） |
-| `depth_recurrence/tests`、`depth_merge/tests/test_depth_merge.py`、`test_pair_session.py`、`test_split.py` | 314 通过 | 首轮 1 个失败：`test_the_launchers_kinds_grants_and_an_artifact_for_another_arm_is_refused` 固定了启动器的 kind 清单，按每轮惯例加入新 kind 与 `pair_disk_gb` 后通过 |
-| 文档、状态、运行布局、会话架构、预算记录、存储清单（`tests/docs/*` 中受影响的 6 个文件、`tests/runtime` 的 2 个、`tests/integration/test_session_architecture.py`、`test_pod_script_paths.py`、`scripts/shared/tests/test_budget_records.py`） | 524 通过，30 跳过；2 个失败已处理，见下 | — |
+| `depth_recurrence/tests`、`depth_merge/tests/test_depth_merge.py`、`test_pair_session.py`、`test_split.py` | 314 通过 | 启动器 kind 清单测试按惯例加入新 kind |
+| 文档、状态、运行布局、会话架构、预算记录、存储清单 | 524 通过，30 跳过 | `running` 行措辞已修正；一个失败只出现在 worktree（未跟踪数据文件），链接后通过 |
 
-首轮 2 个失败的处理：
+**修订（2026-12-19）**：
 
-- **`test_the_snapshot_s_latest_run_and_running_line_are_the_newest_run`**：是真问题。U-FL-Merge 的训练会话进入运行索引后，渲染器给"尚无收尾"的运行写出的 `running` 行没有"as recorded, not read live"前缀。已修正 `render_log_navigation.running_line` 的措辞（仍是记录，不是实时读数），重新渲染后通过。
-- **`test_every_cited_path_including_untracked_really_exists`**：只在 worktree 中失败，原因是 3 个未跟踪的 `data/` 文件只存在于主工作区。临时链接这些文件后通过；链接已移除。
+- **`test_fl_next.py` 共 34 个，全部通过**。首轮两个旧的存储与资金算术测试被替换；新增 14 个：
 
-**变异检查**：核心函数返回前一层补位的 span 时，13 个测试失败；恢复后全部通过。
+| 新测试 | 覆盖 |
+| --- | --- |
+| 合法迁移（R-FL、U-FL 各一） | 在临时记录副本上走真实迁移工具的 `--fetch` 和 `--retire`，只把网络、字节和账户换成替身。之后以下检查都成立：本轮 20 个固定、Merge 设计对 U-FL 留存记录的固定、`imported`、对照结果身份、整套准备检查；设计与计划文件不变 |
+| 身份改变、缺迁移链、核验不完整 | 都被拒绝，具体四种情况：① 记录换了权重，且伪造一步"已核验"的改写；② 没有迁移记录；③ 读回未通过；④ 非留存记录的导入（训练计划）被改 |
+| 删除步骤未复查 | relay 副本删除后，本地复查不一致：被拒绝 |
+| 迁移对象 | 完整清单等于封存记录，sha256 等于固定结果；工具自身的清单检查通过；当前 retire 门槛按预期拒绝；非 FL 臂被拒绝 |
+| fetch 门槛 | 开发机表任一档低于余量就不下载 |
+| 开发机按阶段 | 同一物理过程在 Merge 运行、已收尾、已归档、两个 FL final 先后迁入时读出相同的最低档，不重复扣除 |
+| relay 按阶段 | 已释放的不再计入，已存在的归档不再增加，共享对象不算释放；迁移后的余量在各阶段一致 |
+| 资金 | 运行中为规划数；收尾后读实际费用且不重复扣除；充值或上限调整后缺口为 0，提案带出新上限 |
+| Merge 状态读取 | 按收尾与归档记录判断阶段与实际费用 |
+| 发行前检查 | "没有 pod"不代替 Merge 完整收尾；预期中的 pod 仍算 pod；relay 只认当前余量；开发机表不被启动器的证据检查代替；资金缺口拒绝 |
+| 绑定 | 计划改为复用引擎 PASS 或指向另一份 init 记录时被拒绝 |
+| 发行钩子 | 走真实 `issue --dry-run`：检查不成立时在写出 artifact 前拒绝；成立时把检查结果写在 artifact 旁边 |
+| 命令模板 | `grant`、`launch`（含 `--gpu-count 2`、dry-run 变体）、迁移 dry-run 都走真实解析路径；去掉 `--gpu-count 2` 时被拒绝 |
 
-**模块自检**：`fl_next.py check` 无问题。它覆盖：20 个导入固定、边界核对、配置、执行文件、两份 init 记录、训练设计与差异、两份计划与差异。
+- **变异检查**：七处逐一改坏，都被至少一个测试抓住，改动后都已还原。
+  - 留存导入不经核验直接放行；
+  - 不检查身份；
+  - 归档后仍扣 Merge final；
+  - 共享对象算作释放；
+  - 实际费用重复扣除；
+  - 发行忽略检查；
+  - relay 把尚未发生的释放算作当前余量。
+- **受影响的既有测试**：共 378 个，全部通过：
+  - `scripts/maintenance/migration/tests/test_relay_storage_tools.py`
+  - `scripts/shared/tests/test_artifact_location.py`
+  - `depth_margin_selection/tests/test_margin_diag.py`
+  - `depth_merge/tests/` 全部
+  - `depth_recurrence/tests/` 全部
+- **文档与状态**：运行 `tests/docs`、`tests/runtime` 的运行约定与运行布局、`test_session_architecture.py`、`test_pod_script_paths.py`、`test_session_kind_dispatch.py`、`test_budget_records.py`，结果 574 通过、30 跳过、1 失败。失败的是 `test_every_cited_path_including_untracked_really_exists`，原因与首轮相同：3 个未跟踪的 `data/` 文件只在主工作区。临时链接这 3 个文件后该测试通过，链接已删除。
+- **核心未改**：本修订没有改 `src/aadistill`，CUDA 表面测试不受影响，不重跑核心全量；也没有 GPU 探针。
+- **Merge 未受影响**：主工作区与本 worktree 中 `ufl_merge_train` 的发行条件哈希相同（`54f81f31…`，17 项），冻结计划 `c3fc2974…` 两边都能逐字节重新推导，Merge 设计的固定检查为空。
+- **实际 dry-run**：发行路径一次（第 6 节）、迁移工具两次（第 8.3 节），都只读，$0。
 
-**索引**：已重新生成 `logs/index.json`、`logs/stages/index.json`、日志导航（6 份文档）和预算索引。渲染出的已提交额为 $1,396.8041，是由已提交记录推导的；正在运行的 U-FL-Merge 会话没有收尾记录，因此不计入。
+## 13. 修订记录（2026-12-19，维护者修订要求）
+
+| 项 | 问题 | 处理 |
+| --- | --- | --- |
+| 1 开发机清理 | 最低一档按证据上限只剩 1.60 GiB；原清理建议按"是否被文本引用"判断 | 删除本次的两个临时克隆和一个已核对的重复缓存，df 实测净释放 1.023 GiB；历史 scratch 逐项核对消费者、规范副本和唯一证据后保留。报价改为不重复扣除已发生的写入。最低一档 2.358 GiB，满足 2 GiB 余量（第 8.2 节） |
+| 2 FL final 迁移 | 原报告写"工具流程待批准时接入" | 已实现并验证：迁移入口、完整对象清单、身份绑定、两道门槛、命令和测试。实际下载与删除 relay 副本都未执行（第 8.3 节） |
+| 3 固定引用 | `fl_next_design.json` 固定了两个 FL final 留存记录的 sha256，迁移会改写这两个文件，原 `pin_problems()` 和 `imported()` 会拒绝合法迁移；Merge 设计对 U-FL 留存记录也有同样问题 | 新增共享函数 `artifact_location.pinned_record_holds`，在既有 `follows` 上加两项核对：迁移链每一步都是同一个 final 的已核验步骤；记录仍指向封存的文件。`fl_next` 和 `ufl_merge` 的固定检查都只对留存类导入使用它，其他导入仍要求逐字节相同。不跳过哈希，不假定旧位置仍在，不只换 sha |
+| 4 报价阶段 | `dev_box_terms()` 无条件再扣 Merge final、Merge 证据和两个 FL final；资金用"现在减启动时间"；项目上限写死 | 改为"当前实测状态 + 尚未发生的写入和释放"。relay 按对象和共享情况计算释放；资金在 Merge 收尾后读实际收尾费用，项目上限和余额实时读取（第 7、8 节） |
+| 5 发行前检查与命令 | 命令缺 `--gpu-count 2` 等参数；"没有 pod"可能被当作 Merge 已收尾；启动器的证据检查可能被当作开发机方案成立 | 发行钩子做六项独立检查，结果随 artifact 记录；命令模板补全，并走真实解析与 dry-run 路径（第 6、10 节） |
+
+**设计与计划文件没有改动**：重新生成映射、设计差异、计划与计划差异、执行文件、配置和 init 记录后，全部逐字节不变。设计差异仍是 1,351 个叶子在允许范围内；每份计划 584 个叶子中变化 67 个，都在声明字段内。修订只改了代码、报价、提案和记录，没有引入新的科学条件变化。
+
+**共享代码改动**：
+
+- `scripts/shared/artifact_location.py`：新增 `pinned_record_holds`。
+- `depth_merge/session.py`：`Variant.issue_checks`（可选，默认为空），以及 issue 路径里的一次调用与记录。
+- `relocate_dms_option_a.py`：`--fl-next-final` 入口，以及一个可选的 fetch 门槛。对象没有这个门槛时行为不变。
+- `ufl_merge.py`：留存类导入的迁移兼容。Merge 的发行条件与冻结计划不变（第 12 节）。

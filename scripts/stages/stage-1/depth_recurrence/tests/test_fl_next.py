@@ -338,41 +338,7 @@ def test_the_original_arm_s_engine_pass_does_not_cover_the_new_mapping(arm):
     assert bad and any("execution_digest" in b or "layer_to_block" in b or "config" in b for b in bad)
 
 
-# ---- storage and funding arithmetic (stand-in readings) -----------------------------------------------------------
-
-def test_the_relay_plan_counts_each_byte_once():
-    G = 2 ** 30
-    merge = {FN.MERGE_PREFIX + "x-s1/savepoints/step_1/trainer_state.pt": 12 * G,
-             FN.MERGE_PREFIX + "x-s1/savepoints/step_1/model/model.safetensors": 7 * G,
-             FN.MERGE_PREFIX + "init/a/init/model.safetensors": 4 * G,
-             FN.MERGE_PREFIX + "statistics/b/statistics/s.safetensors": 4 * 2 ** 20}
-    fl = {FN.FL_FINAL_PREFIXES["depth_loop_rfl_mse"] + "f/model.safetensors": 7 * G,
-          FN.FL_FINAL_PREFIXES["depth_loop_ufl_mse"] + "f/model.safetensors": 7 * G}
-    other = 30 * G
-    used = sum(merge.values()) + sum(fl.values()) + other
-    live = {"used_bytes": used, "headroom_bytes": 90 * G - used, "objects": {**merge, **fl}, "utc": "t"}
-    r = FN.relay_terms(live)
-    archive = FN.round_design_storage_archive()
-    after = r["after_merge_closeout"]
-    assert after["released_by_the_existing_gates"]["bytes"] == 23 * G
-    assert after["used_bytes"] == used - 23 * G + archive
-    need = int(r["pair_need"]["need_bytes"])
-    head = 90 * G - after["used_bytes"]
-    assert r["shortfall_after_merge_gib"] == round(max(need - head, 0) / G, 3)
-    opt = r["options"]["relocate_the_fl_finals_to_the_dev_box"]
-    assert opt["bytes"] == 14 * G and opt["feasible"] == (head + 14 * G >= need)
-
-
-def test_funding_counts_the_merge_once_and_rounds_the_recommendation_up():
-    t = {"cap": {"all_in_usd": 72.8696}}
-    f = FN.funding(t, {"incurred_usd_so_far": 8.0}, None)
-    assert f["this_round_need_usd"] == 73.8696
-    exp, cap = f["after_merge"]["merge_at_expected"], f["after_merge"]["merge_at_its_cap"]
-    assert exp["project_remaining_usd"] == round(1465.0 - 1394.8584 - 27.34, 4)
-    assert cap["project_remaining_usd"] == round(1465.0 - 1394.8584 - 38.0, 4)
-    assert cap["shortfall_usd"] == round(73.8696 - cap["project_remaining_usd"], 2)
-    assert f["recommended"]["top_up_usd"] % 5 == 0 and f["recommended"]["top_up_usd"] >= cap["shortfall_usd"]
-
+# ---- storage and funding: see the revision's tests at the end of this file ---------------------------------------
 
 def test_the_pair_kind_registers_its_container_disk_and_prices_at_it():
     spec = L.launch_spec(FN.KIND)
@@ -394,3 +360,440 @@ def test_the_cli_runs_as_the_package_module():
     finally:
         sys.argv = old
     assert e.value.code == 0
+
+
+# =================================================================================================================
+# The revision (maintainer brief 2026-12-19): the FL finals' relocation, pins that hold through it, the quote by
+# phase, funding after the closeout and a top-up, the pre-issue checks and the command templates. Every write goes
+# to a temporary copy of the records.
+# =================================================================================================================
+
+import shutil  # noqa: E402
+import types  # noqa: E402
+
+GI = 2 ** 30
+#: the records the round's checks read, copied once per module (no weight, nothing outside the repository)
+COPY = ("configs", "logs/stages/stage-1/depth_recurrence", "logs/stages/stage-1/depth_margin_selection",
+        "logs/maintenance/storage", "logs/maintenance/inventories/checkpoint_tombstones.json",
+        "logs/stages/stage-1/single_operator_budget/plans/training_plan_depth_only.json",
+        "logs/stages/stage-1/depth_merge/runs/dmr1_merge_build_20261127_083526/evidence/depth_merge/records/alignments/"
+        "1-2.json")
+
+
+@pytest.fixture(scope="module")
+def tree_src(tmp_path_factory):
+    base = tmp_path_factory.mktemp("records")
+    for c in COPY:
+        src, dst = REPO / c, base / c
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(src, dst) if src.is_dir() else shutil.copy2(src, dst)
+    return base
+
+
+@pytest.fixture
+def tree(tree_src, tmp_path):
+    t = tmp_path / "t"
+    shutil.copytree(tree_src, t)
+    return t
+
+
+def _relocate(tree: Path, arm: str, monkeypatch, *, retire: bool = True) -> dict:
+    """The real relocation tool's --fetch and --retire on ``tree``: only the network, the bytes and the account are
+    stand-ins (the relay read, the download, the read-back, the local re-hash, the relay removal, no pod)."""
+    from maintenance.consolidation import relocate_dms_option_a as RL
+    from shared import study_engineering as SE
+    from stages.teacher_parent_initialization import relay as R
+    monkeypatch.setattr(RL, "REPO", tree)
+    monkeypatch.setattr(RL, "TOMBSTONES", tree / "logs/maintenance/inventories/checkpoint_tombstones.json")
+    o = FN.relocation_object(arm, tree)
+    o.update(store=str(tree / "store"), fetch_problems=lambda: [], retire_problems=lambda: [])
+    files = FN.sealed_final(arm, tree)["files_sha256"]
+    gone = {"v": False}
+    monkeypatch.setattr(RL, "relay_check", lambda rec, fs: {"paths": len(fs), "present": 0 if gone["v"] else len(fs),
+                                                            "weights_lfs_sha256_match": True, "problems": [], "utc": "t"})
+    monkeypatch.setattr(R, "get", lambda rec, dest: {"stand_in": True})
+    monkeypatch.setattr(RL, "readable", lambda dest, fs, o: {"files_on_disk_sha256": dict(fs), "sha256_match": True,
+                                                             "probe_finite": True, "ok": True, "utc": "t"})
+    monkeypatch.setattr(RL.shutil, "disk_usage", lambda p: types.SimpleNamespace(free=2 ** 50, total=2 ** 51, used=0))
+    name = f"fl_next_{arm}_final"
+    RL.fetch({name: o})
+    if retire:
+        monkeypatch.setattr(SE, "live_position", lambda *a, **k: {"account_pods": []})
+        monkeypatch.setattr(SE, "sha256_file", lambda p: files[Path(p).name])
+
+        def remove(op, payload, timeout_s=0):
+            gone["v"] = True
+            return {"verified_absent": True, "freed_bytes": 1, "removed_paths": [], "error": None}
+        monkeypatch.setattr(R, "run_online", remove)
+        RL.retire({name: o})
+    return {"name": name, "object": o, "files": files,
+            "record": tree / o["record"], "retention": tree / o["retention"]}
+
+
+@pytest.mark.parametrize("arm", FN.FL_FINAL_ARMS)
+def test_a_verified_relocation_keeps_every_pin_the_comparators_and_the_whole_check(tree, arm, monkeypatch):
+    """Through the real tool: the retention record moves on (fetch, then retire) and the round's pins, the merge
+    design's pin, the comparators' identity and the whole preparation check still hold; nothing else changed."""
+    frozen = [str(PL.out_path(a).relative_to(REPO)) for a in FN.ORDER] + [
+        "configs/stages/stage-1/depth_recurrence/fl_next_design.json",
+        "configs/stages/stage-1/depth_recurrence/fl_next_training_design.json",
+        "configs/stages/stage-1/depth_recurrence/ufl_merge_design.json"]
+    before = FN.sha256_file(tree / FN.relocation_object(arm, tree)["retention"])
+    r = _relocate(tree, arm, monkeypatch)
+    assert FN.sha256_file(r["retention"]) != before                    #: the record did move on, twice
+    steps = json.loads(r["record"].read_text())["objects"][r["name"]]["retention_transitions"]
+    assert [s["step"] for s in steps] == ["fetch", "retire"]
+    assert FN.pin_problems(tree) == []
+    doc = FN.imported(next(n for n, a in FN.RETENTION_IMPORTS.items() if a == arm), tree)
+    prod = doc["products"][f"{arm}-s{FN.SEED}/final"]
+    assert prod["kept_on"] == "dev_box" and prod["files_sha256"] == r["files"]
+    assert FN.check(tree)["ok"], FN.check(tree)["problems"]
+    from stages.depth_recurrence import ufl_merge as UM
+    assert UM.pin_problems(tree) == []                                 #: U-FL-Merge's design pins U-FL's record too
+    assert FN.fl_finals_state(tree)[arm]["place"] == "dev box (relay copy retired)"
+    for f in frozen:                                                   #: no design or plan was rewritten
+        assert (tree / f).read_bytes() == (REPO / f).read_bytes(), f
+
+
+def test_a_changed_identity_a_missing_chain_or_an_unverified_step_is_refused(tree, monkeypatch):
+    arm = "depth_loop_ufl_mse"
+    r = _relocate(tree, arm, monkeypatch, retire=False)
+    name = next(n for n, a in FN.RETENTION_IMPORTS.items() if a == arm)
+    from stages.depth_recurrence import ufl_merge as UM
+    assert FN.pin_problems(tree) == [] and UM.pin_problems(tree) == []
+    rec0, ret0 = r["record"].read_bytes(), r["retention"].read_bytes()
+
+    # (1) the record names other weights, and a "verified" step is even recorded for that rewrite
+    doc = json.loads(ret0)
+    doc["products"][f"{arm}-s{FN.SEED}/final"]["files_sha256"]["model.safetensors"] = "0" * 64
+    r["retention"].write_text(json.dumps(doc, indent=1) + "\n")
+    log = json.loads(rec0)
+    log["objects"][r["name"]]["retention_transitions"].append(
+        {"step": "fetch", "path": r["object"]["retention"], "before_sha256": hashlib.sha256(ret0).hexdigest(),
+         "after_sha256": FN.sha256_file(r["retention"])})
+    r["record"].write_text(json.dumps(log))
+    assert any(name in b and "other files" in b for b in FN.pin_problems(tree)), FN.pin_problems(tree)
+    assert any("ufl_finals" in b for b in UM.pin_problems(tree))
+    with pytest.raises(FN.NextError):
+        FN.imported(name, tree)
+
+    # (2) the legal rewrite, but no relocation record: no chain
+    r["retention"].write_bytes(ret0)
+    r["record"].unlink()
+    assert any(name in b and "no verified relocation" in b for b in FN.pin_problems(tree))
+
+    # (3) the step recorded, its read-back not verified
+    log = json.loads(rec0)
+    log["objects"][r["name"]]["fetched"]["readable"]["ok"] = False
+    r["record"].write_text(json.dumps(log))
+    assert any(name in b for b in FN.pin_problems(tree))
+
+    # (4) an import that is not a retention record never moves on: a rewritten plan import refuses whatever is recorded
+    r["record"].write_bytes(rec0)
+    assert FN.pin_problems(tree) == []
+    plan = tree / FN.round_design(tree)["imports"]["ufl_training_plan"]["path"]
+    plan.write_text(plan.read_text() + " ")
+    assert any(b.startswith("ufl_training_plan:") for b in FN.pin_problems(tree))
+
+
+def test_an_unverified_removal_step_is_refused(tree, monkeypatch):
+    arm = "depth_loop_rfl_mse"
+    r = _relocate(tree, arm, monkeypatch)
+    assert FN.pin_problems(tree) == []
+    log = json.loads(r["record"].read_text())
+    log["objects"][r["name"]]["removal"]["recheck"]["local_sha256_match"] = False
+    r["record"].write_text(json.dumps(log))
+    assert any(b.startswith("rfl_finals:") for b in FN.pin_problems(tree))
+
+
+def test_the_relocation_object_is_the_sealed_manifest_and_its_gates_hold_the_merge_and_the_grant():
+    from maintenance.consolidation import relocate_dms_option_a as RL
+    for arm in FN.FL_FINAL_ARMS:
+        o = RL.fl_next_final(arm)
+        fin = FN.sealed_final(arm)
+        assert o["files"] == sorted(fin["files_sha256"]) == sorted(
+            ["model.safetensors", "config.json", "generation_config.json", "run_completion.json"])
+        assert o["final_sha256"] == fin["files_sha256"]["model.safetensors"]
+        res = FN.imported("fl_result")["units"]
+        assert o["final_sha256"] in {res["RFL"]["final_sha256"], res["UFL"]["final_sha256"]}
+        assert o["expected"] == {"n_parameters": 2003851776, "dtype": "F32", "num_hidden_layers": 36}
+        assert o["record"] == "logs/stages/stage-1/depth_recurrence/storage/relocation_fl_next.json"
+        rec, files = RL.manifest(o)                                  #: the tool's own manifest check passes
+        assert files == fin["files_sha256"] and rec["prefix"] == fin["prefix"]
+        bad = o["retire_problems"]()                                 #: now: not granted, U-FL-Merge not closed out
+        assert any("no maintainer grant" in b for b in bad) and any("U-FL-Merge" in b for b in bad)
+    with pytest.raises(SystemExit):
+        RL.fl_next_final("depth_loop_ufl_merge_mse")
+
+
+def test_a_fetch_that_would_take_the_merge_s_room_is_refused(monkeypatch):
+    """The fetch gate reads the whole dev-box plan: the reserve after every LATER write, U-FL-Merge's included."""
+    plan = {"fits_with_reserve": False, "lowest_free_gib": 1.2, "shortfall_gib": 0.8}
+    monkeypatch.setattr(FN, "dev_box_terms", lambda dev, root=FN.REPO: plan)
+    assert FN.relocation_fetch_problems("depth_loop_rfl_mse", dev={"free_bytes": 0})
+    plan["fits_with_reserve"] = True
+    assert FN.relocation_fetch_problems("depth_loop_rfl_mse", dev={"free_bytes": 0}) == []
+
+
+# ---- the quote by phase: a write or a release that happened is in the reading, never counted again ----------------
+
+#: U-FL's sealed final: the stand-in size of U-FL-Merge's final until its own sealed record exists
+STAND = sum(int(b) for b in FN.sealed_final("depth_loop_ufl_mse")["bytes"].values())
+
+
+def _ms(phase: str, *, final_on: bool = False, actual: float | None = None) -> dict:
+    done = phase != "running"
+    return {"run": "ufl_merge_train_x", "phase": phase, "closeout_status": "COMPLETE" if done else None,
+            "closeout_complete": done, "final_evaluated_both_modes": done, "final_evaluated_problems": [],
+            "final_sha256": "f" * 64 if done else None, "final_bytes": STAND if done else None,
+            "final_on_dev_box": final_on, "final_relay_copy_retired": final_on, "init_on_dev_box": True,
+            "init_relay_copy_retired": done, "actual_usd": actual, "actual_basis": "outcome" if done else None}
+
+
+def _fs(*, rfl: bool = False, ufl: bool = False) -> dict:
+    return {a: {"final_sha256": a, "bytes": 7 * GI, "on_dev_box": here, "relay_copy_retired": here,
+                "place": "dev box (relay copy retired)" if here else "relay"}
+            for a, here in (("depth_loop_rfl_mse", rfl), ("depth_loop_ufl_mse", ufl))}
+
+
+def test_the_dev_box_plan_reads_the_same_whatever_has_already_happened(monkeypatch):
+    """The same physical sequence read at each phase: the lowest free stage is the same every time (no write deducted
+    twice), and every stage keeps the reserve or none does."""
+    st = {"ms": _ms("running"), "fs": _fs(), "pair": None}
+    monkeypatch.setattr(FN, "merge_state", lambda root=FN.REPO: st["ms"])
+    monkeypatch.setattr(FN, "fl_finals_state", lambda root=FN.REPO: st["fs"])
+    monkeypatch.setattr(FN, "pair_closed_out", lambda root=FN.REPO: st["pair"])
+    bound = int(S.evidence_bound_gib("ufl_merge_train", L.VARIANT) * GI)
+    free, scr = 30 * GI, int(0.1 * GI)
+    lows = [FN.dev_box_terms({"free_bytes": free, "merge_scr_bytes": scr})["lowest_free_bytes"]]
+    free -= bound - scr                                             #: the evidence reached its bound at the closeout
+    st["ms"] = _ms("closed_out", actual=30.0)
+    lows.append(FN.dev_box_terms({"free_bytes": free, "merge_scr_bytes": bound})["lowest_free_bytes"])
+    free -= STAND                                                   #: its final archived here
+    st["ms"] = _ms("archived", final_on=True, actual=30.0)
+    lows.append(FN.dev_box_terms({"free_bytes": free})["lowest_free_bytes"])
+    for k in ("rfl", "ufl"):                                        #: each FL final relocated here
+        free -= 7 * GI
+        st["fs"] = _fs(rfl=True, ufl=k == "ufl")
+        t = FN.dev_box_terms({"free_bytes": free})
+        lows.append(t["lowest_free_bytes"])
+    assert len(set(lows)) == 1, lows
+    assert lows[0] == 30 * GI - (bound - scr) - STAND - 14 * GI - int(S.evidence_bound_gib(FN.KIND, L.VARIANT) * GI)
+    assert [r["done"] for r in t["stages"]] == [True, True, True, True, False]
+    assert t["fits_with_reserve"] == (lows[0] >= 2 * GI)
+
+
+def _lp(merge: bool = True, fl: bool = True, archive: int = 0) -> dict:
+    """A relay reading's recorded paths: [sha256, bytes, paths of the whole tree referencing it]."""
+    lp = {}
+    if merge:
+        lp.update({FN.MERGE_PREFIX + "u/savepoints/step_1/trainer_state.pt": ["a", 12 * GI, 1],
+                   FN.MERGE_PREFIX + "u/savepoints/step_1/model/model.safetensors": ["b", 7 * GI, 1],
+                   FN.MERGE_PREFIX + "init/x/init/model.safetensors": ["c", 4 * GI, 1]})
+    lp[FN.MERGE_PREFIX + "statistics/y/statistics/s.safetensors"] = ["d", 4 * 2 ** 20, 1]
+    if fl:
+        lp.update({FN.FL_FINAL_PREFIXES["depth_loop_rfl_mse"] + "u/final/r/model.safetensors": ["e", 7 * GI, 1],
+                   FN.FL_FINAL_PREFIXES["depth_loop_ufl_mse"] + "u/final/u/model.safetensors": ["f", 7 * GI, 1],
+                   #: an object another path still references: removing this path frees nothing
+                   FN.FL_FINAL_PREFIXES["depth_loop_ufl_mse"] + "u/final/u/run_completion.json": ["g", 1 * GI, 2]})
+    if archive:
+        lp[f"{FN.TRANSFER}ufl_merge_train_20261218_114503/closeout.tgz"] = ["h", archive, 1]
+    return lp
+
+
+def test_the_relay_plan_reads_the_same_whatever_has_already_happened(monkeypatch):
+    st = {"ms": _ms("running"), "fs": _fs()}
+    monkeypatch.setattr(FN, "merge_state", lambda root=FN.REPO: st["ms"])
+    monkeypatch.setattr(FN, "fl_finals_state", lambda root=FN.REPO: st["fs"])
+    cap, other = 100 * GI, 30 * GI
+    arch = FN.round_design_storage_archive()
+
+    def read(lp):
+        used = other + sum(b for s, b, n in {v[0]: v for v in lp.values()}.values())
+        return FN.relay_terms({"used_bytes": used, "headroom_bytes": cap - used, "lfs_paths": lp, "utc": "t"})
+    r0 = read(_lp())
+    assert r0["still_to_happen"]["merge_releases"]["bytes"] == 23 * GI
+    assert r0["still_to_happen"]["merge_closeout_archive_bytes"] == arch
+    assert r0["still_to_happen"]["fl_final_releases"]["depth_loop_ufl_mse"]["bytes"] == 7 * GI   #: the shared one kept
+    st["ms"] = _ms("closed_out", actual=30.0)                       #: its releases done, its archive put
+    r1 = read(_lp(merge=False, archive=arch))
+    assert r1["still_to_happen"]["merge_releases"]["bytes"] == 0
+    assert r1["still_to_happen"]["merge_closeout_archive_bytes"] == 0
+    st["fs"] = _fs(rfl=True, ufl=True)                              #: the FL finals relocated, relay copies removed
+    lp2 = {p: v for p, v in _lp(merge=False, archive=arch).items() if not p.endswith("model.safetensors")
+           or "depth_loop_ufl_merge" in p}
+    r2 = read(lp2)
+    for r in (r0, r1):
+        assert r["after_merge"]["headroom_bytes"] == r0["after_merge"]["headroom_bytes"]
+    assert r0["with_relocation"]["slack_gib"] == r1["with_relocation"]["slack_gib"] == r2["with_relocation"]["slack_gib"]
+    assert r2["without_relocation"] == {k: r2["with_relocation"][k] for k in ("slack_gib", "fits")}
+    assert r2["now"]["headroom_bytes"] - r0["now"]["headroom_bytes"] == 23 * GI - arch + 14 * GI
+
+
+def test_funding_after_the_closeout_reads_the_actual_and_a_top_up_or_cap_raise_shows(monkeypatch, tmp_path):
+    t = {"cap": {"all_in_usd": 72.8696}}
+    g = FN.merge_grant()
+    prov = {"project_cap_usd": 1465.0, "committed_usd": 1430.0, "balance_usd": 33.0, "account_pods": []}
+    wd = tmp_path / "scr"
+    wd.mkdir()
+    (wd / "watchdog_p.jsonl").write_text(json.dumps({"accrued_usd": 8.0}) + "\n")
+    monkeypatch.setattr(FN, "merge_scr", lambda: wd)
+    run = FN.funding(t, _ms("running"), FN.merge_money(_ms("running")), prov)
+    assert run["basis"].startswith("PLANNING")
+    c = run["cases"]["merge_at_its_cap"]
+    assert c["project_remaining_usd"] == round(1465.0 - g["committed_before_its_issue_usd"] - g["cap_usd"], 4)
+    assert c["balance_usd"] == round(33.0 - (g["cap_usd"] - 8.0), 4)
+
+    ms = _ms("closed_out", actual=29.5)
+    m = FN.merge_money(ms)                                          #: the closeout's figure, no clock, no accrual
+    assert m["actual_usd"] == 29.5 and "expected_usd" not in m and "incurred_usd_so_far" not in m
+    f = FN.funding(t, ms, m, prov)
+    assert f["basis"].startswith("ACTUAL") and list(f["cases"]) == ["actual"]
+    assert f["cases"]["actual"]["project_remaining_usd"] == 35.0       #: the committed spend holds the actual once
+    assert f["shortfall_usd"] == {"project_cap": round(73.8696 - 35.0, 2), "balance": round(73.8696 - 33.0, 2)}
+    assert f["recommended"]["top_up_usd"] == 45.0 and f["recommended"]["cap_raise_usd"] == 40.0
+    after = FN.funding(t, ms, m, {**prov, "balance_usd": 78.0, "project_cap_usd": 1510.0})
+    assert after["shortfall_usd"] == {"project_cap": 0, "balance": 0}
+    assert after["recommended"]["top_up_usd"] == after["recommended"]["cap_raise_usd"] == 0
+    q = {"terms": FN.terms(), "computed_utc": "t", "container_disk": {}, "state": {}, "funding": after,
+         "storage": {"relay_reading": {}}}
+    assert FN.proposal(q)["project_cumulative_cap_usd"] == 1510.0      #: the proposal carries the cap as read
+
+
+def test_the_merge_state_follows_its_closeout_and_archive_records(tree):
+    from stages.depth_recurrence import ufl_merge as UM
+    assert FN.merge_state(tree)["phase"] == "running"
+    run = Path(FN.MERGE_RUN).name
+    rd = tree / FN.MERGE_RUN
+    unit = f"{UM.ARM}-s{FN.SEED}"
+    fin = dict(FN.sealed_final("depth_loop_ufl_mse", tree), prefix=f"{FN.MERGE_PREFIX}{unit}/final/x")
+    (rd / "evidence" / unit).mkdir(parents=True)
+    (rd / "evidence" / unit / "final.json").write_text(json.dumps(fin))
+    (rd / "closeout").mkdir(parents=True)
+    (rd / "closeout/outcome.json").write_text(json.dumps({"status": "COMPLETE", "money": {"all_in_usd": 29.5}}))
+    ms = FN.merge_state(tree)
+    assert ms["phase"] == "closed_out" and ms["actual_usd"] == 29.5 and ms["final_bytes"] == sum(fin["bytes"].values())
+    assert not ms["final_evaluated_both_modes"]                         #: no COMPLETE session record with evaluations
+    o = UM.archive_object("final", run, tree)
+    ret = tree / o["retention"]
+    doc = json.loads(ret.read_text()) if ret.is_file() else {"products": {}}
+    doc["products"][o["product"]] = {"kept_on": "dev_box", "readable": {"ok": True}, "files_sha256": fin["files_sha256"]}
+    ret.parent.mkdir(parents=True, exist_ok=True)
+    ret.write_text(json.dumps(doc))
+    assert FN.merge_state(tree)["phase"] == "archived"
+
+
+# ---- before an issue: each check stands alone ---------------------------------------------------------------------
+
+def _q(ms: dict, *, pods=(), head=60 * GI, need=59 * GI, dev_fits=True, short=(0, 0)) -> dict:
+    return {"computed_utc": "t", "readings": "read now", "state": {"merge": ms},
+            "funding": {"live_provider": {"account_pods": [], "every_pod_on_the_account": list(pods),
+                                         "expected_pods": list(pods), "fetched_utc": "t"},
+                        "shortfall_usd": {"project_cap": short[0], "balance": short[1]},
+                        "this_round_need_usd": 73.87, "basis": "ACTUAL: x"},
+            "storage": {"relay": {"now": {"headroom_bytes": head}, "pair_need": {"need_bytes": need}},
+                        "dev_box": {"fits_with_reserve": dev_fits, "lowest_free_gib": 2.5 if dev_fits else 1.6}}}
+
+
+def test_no_pod_does_not_stand_in_for_a_complete_merge_nor_a_launcher_gate_for_the_dev_box_plan():
+    r = FN.readiness(_q(_ms("running")))
+    assert not r["ok"] and r["checks"]["no_pod"]["ok"] and not r["checks"]["merge_complete"]["ok"]
+    assert r["checks"]["arms_bound"]["ok"], r["checks"]["arms_bound"]
+    done = _ms("archived", final_on=True, actual=29.5)
+    assert FN.readiness(_q(done))["ok"]
+    #: an expected pod (U-FL-Merge's, filtered out of the position's own list) still counts as a pod
+    assert not FN.readiness(_q(done, pods=["p"]))["checks"]["no_pod"]["ok"]
+    q = _q(done)
+    del q["funding"]["live_provider"]["every_pod_on_the_account"]       #: a reading without the unfiltered list
+    assert not FN.readiness(q)["checks"]["no_pod"]["ok"]
+    r = FN.readiness(_q(done, head=50 * GI))                       #: a release still to happen is not room now
+    assert not r["ok"] and [p.split(":")[0] for p in r["problems"]] == ["relay_room"]
+    r = FN.readiness(_q(done, dev_fits=False))                     #: free now covers an evidence bound; the plan not
+    assert not r["ok"] and [p.split(":")[0] for p in r["problems"]] == ["dev_box"]
+    assert not FN.readiness(_q(done, short=(0, 1.0)))["checks"]["funding"]["ok"]
+
+
+def test_an_arm_that_would_reuse_an_engine_pass_or_another_init_is_not_bound(monkeypatch, tmp_path):
+    arm = FN.ORDER[0]
+    assert FN.arm_binding(arm) == []
+    p = json.loads(PL.out_path(arm).read_text())
+    p["engine_validation"] = {**p["engine_validation"], "mode": "reuse"}
+    p["init_record"] = {**p["init_record"], "path": "logs/stages/stage-1/depth_recurrence/inits/RFL/init_record.json"}
+    alt = tmp_path / "plan.json"
+    alt.write_text(json.dumps(p))
+    monkeypatch.setattr(PL, "out_path", lambda a, design=None: alt)
+    monkeypatch.setattr(S, "engine_validation_problems", lambda a, root=None: [])
+    bad = FN.arm_binding(arm)
+    assert any("engine check" in b for b in bad) and any("names init record" in b for b in bad)
+
+
+def test_the_issuer_refuses_before_any_artifact_unless_ready_and_records_what_it_issued_on(monkeypatch, tmp_path,
+                                                                                            capsys):
+    from shared import study_engineering as SE
+    argv = FN.commands(f"{FN.KIND}_20270101_000000", expected_usd=55.43, hard_cap_usd=72.86)["7_issue"]["argv"]
+    argv = argv + ["--dry-run", "--out", str(tmp_path / "auth.json")]
+    monkeypatch.setattr(SE, "issue", lambda *a, **k: (_ for _ in ()).throw(AssertionError("issued")))
+    monkeypatch.setitem(L.VARIANT.issue_checks, FN.KIND,
+                        lambda arm: {"ok": False, "problems": ["merge_complete: running"]})
+    assert L.main(argv) == 11
+    assert "pre-issue checks refuse" in capsys.readouterr().out
+
+    seen = {}
+    prop = json.loads((REPO / L.VARIANT.proposal_path(FN.KIND)).read_text())
+    monkeypatch.setitem(L.VARIANT.issue_checks, FN.KIND, lambda arm: {"ok": True, "problems": [], "arm": arm})
+    monkeypatch.setattr(SE, "live_position", lambda *a, **k: {
+        "project_cap_usd": prop["project_cumulative_cap_usd"], "project_remaining_usd": 500.0, "balance_usd": 500.0,
+        "committed_usd": 0.0, "account_pods": []})
+
+    def issue(st, run_id, **k):
+        seen.update(k, run_id=run_id)
+        out = Path(k["out"])
+        out.write_text("{}")
+        return out
+    monkeypatch.setattr(SE, "issue", issue)
+    assert L.main(argv) == 0, capsys.readouterr().out
+    assert seen["kind"] == FN.KIND and seen["hard_cap_usd"] == 72.86 and seen["dry_run"]
+    assert json.loads((tmp_path / "readiness.json").read_text()) == {"ok": True, "problems": [], "arm": None}
+
+
+def _runner_argv(argv: list[str]) -> list[str]:
+    """What `session.main` hands the runner's parser: the launcher's own flags popped first, as it pops them."""
+    rest = list(argv[1:])
+    for flag in ("--kind", "--minutes", "--resume-from", "--arm"):
+        rest, _ = S._pop(rest, flag)
+    return rest
+
+
+def test_the_launch_and_grant_templates_parse_through_the_real_entry_points(monkeypatch):
+    from shared import study_engineering as SE
+    c = FN.commands(f"{FN.KIND}_20270101_000000", "a" * 40, expected_usd=55.43, hard_cap_usd=72.86,
+                    project_cap_usd=1510.0)
+    a = SE.build_parser("x", gpu=S.GPU).parse_args(_runner_argv(c["11_launch"]["argv"]))
+    assert (a.gpu_count, a.disk_gb, a.max_price, a.bundle, a.session_commit) == (
+        2, 200, 2.22, "aad_autoinit_aaaaaaaa.bundle", "a" * 40)
+    ctx = types.SimpleNamespace(args=a, auth=types.SimpleNamespace(
+        stage_conditions={"kind": FN.KIND, "gpus": json.dumps({S.GPU: FN.PRICE_BOUND}), "gpu_count_max": "2"},
+        hard_cap_usd=72.86), evidence={})
+    gate = {g.__name__: g for g in S.gates(L.VARIANT, None)}["the_pair_has_one_gpu_per_arm"]
+    assert gate(ctx)[0]
+    spec = L.launch_spec(FN.KIND)
+    pre = {g.__name__: g for g in SE.prechecks(L.VARIANT.study(), spec)}
+    assert pre["the_gpu_and_price_are_the_grants"](ctx)[0], pre["the_gpu_and_price_are_the_grants"](ctx)
+    assert pre["the_storage_is_the_kinds"](ctx)[0]
+    one = SE.build_parser("x", gpu=S.GPU).parse_args(_runner_argv(c["11_launch"]["argv"]) + ["--gpu-count", "1"])
+    assert not gate(types.SimpleNamespace(args=one, auth=ctx.auth))[0]       #: without --gpu-count 2, refused
+    dry = SE.build_parser("x", gpu=S.GPU).parse_args(_runner_argv(c["10_dry_runs"]["argv"][1]))
+    assert dry.dry_run and dry.authorization == "<SCRATCH>/auth.json" and dry.gpu_count == 2
+
+    got = {}
+    monkeypatch.setattr(SE, "write_grant", lambda st, **k: got.update(k) or Path("g"))
+    assert L.main(c["4_grant"]["argv"]) == 0
+    assert got["kind"] == FN.KIND and got["arms"] is None and got["project_cap_usd"] == 1510.0
+
+    from maintenance.consolidation import relocate_dms_option_a as RL
+    took = {}
+    monkeypatch.setattr(RL, "plan", lambda objects: took.update(objects) or {})
+    monkeypatch.setattr(RL, "fetch", lambda objects: (_ for _ in ()).throw(AssertionError("fetched")))
+    for argv in c["2_fl_finals_dry_run"]["argv"]:
+        assert RL.main(argv) == 0
+    assert sorted(took) == [f"fl_next_{a}_final" for a in FN.FL_FINAL_ARMS]

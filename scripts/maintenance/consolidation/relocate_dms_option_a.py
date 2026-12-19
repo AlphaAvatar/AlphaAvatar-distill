@@ -9,6 +9,10 @@
         ... --ufl-merge init [--fetch | --retire]          # U-FL-Merge's init / final (its design's archive plan):
         ... --ufl-merge final RUN_ID [--fetch | --retire]  # --retire of the init after the unit is closed out, of the
                                                            # final after a closed-out session evaluated THAT final
+        ... --fl-next-final ARM [--fetch | --retire]       # R-FL's or U-FL's final (FL-Next's relay room, maintainer
+                                                           # brief 2026-12-19): --fetch only while the dev-box plan
+                                                           # keeps 2 GiB after every later write; --retire only after
+                                                           # the pair kind's grant and U-FL-Merge's COMPLETE closeout
 
 The maintainer's brief of 2026-12-04 (eighth round, storage option A) authorizes exactly this: the V2-D final
 (b5d60710..., DMR1 variant 2) and the v1-new training-pre init (1d556a8d..., DMR1 arm depth_merge_split) move from the
@@ -187,6 +191,24 @@ def ufl_merge(which: str, run_id: str | None = None) -> dict:
     return o
 
 
+def fl_next_final(arm: str) -> dict:
+    """R-FL's or U-FL's final, kept on the dev box so that the FL-Next pair's save points have relay room (maintainer
+    brief 2026-12-19). The object is `fl_next.relocation_object`. Its two gates are FL-Next's:
+    - ``fetch_problems``: the dev-box plan keeps 2 GiB after this fetch and every later write
+      (`fl_next.relocation_fetch_problems`);
+    - ``retire_problems``: the pair kind's grant and U-FL-Merge's COMPLETE closeout
+      (`fl_next.relocation_retire_problems`).
+    The tool's own checks apply to both, as to every object."""
+    from stages.depth_recurrence import fl_next as FN
+    try:
+        o = FN.relocation_object(arm)
+    except FN.NextError as exc:
+        raise SystemExit(str(exc)) from None
+    o["fetch_problems"] = lambda: FN.relocation_fetch_problems(arm)
+    o["retire_problems"] = lambda: FN.relocation_retire_problems(arm)
+    return o
+
+
 def structure(dest: Path, files: dict, o: dict) -> dict:
     """The local copy as the loading flow resolves it: the model class built from its own config on the meta device
     (no weights loaded; the recurrent class registered), its state-dict names and shapes against the file's (a head
@@ -333,7 +355,8 @@ def plan(objects: dict = OBJECTS) -> dict:
         total += need
         rows.append({"object": name, "prefix": rec["prefix"], "dest": str(dest), "files": sorted(files),
                      "bytes": sum(int(rec["bytes"][k]) for k in files), "to_fetch_bytes": need,
-                     "relay": relay_check(rec, files)})
+                     "relay": relay_check(rec, files),
+                     **{g: o[g]() for g in ("fetch_problems", "retire_problems") if o.get(g) is not None}})
     store = Path(os.path.expanduser("~/aad-artifacts"))
     free = shutil.disk_usage(store).free
     return {"objects": rows, "free_gib": round(free / GIB, 2), "to_fetch_gib": round(total / GIB, 2),
@@ -356,6 +379,10 @@ def fetch(objects: dict = OBJECTS) -> dict:
         if entry.get("kept_on") == "dev_box" and (entry.get("readable") or {}).get("ok"):
             out[name] = "already on the dev box, verified"
             continue
+        gate = o.get("fetch_problems")
+        bad = gate() if gate is not None else []
+        if bad:                                     #: before any download: the object's own room rule
+            raise SystemExit(f"{name}: {bad}; nothing is fetched")
         before = relay_check(rec, files)
         if not before["weights_lfs_sha256_match"] or before["present"] != before["paths"]:
             raise SystemExit(f"{name}: the relay copy is not as recorded: {before}")
@@ -502,8 +529,11 @@ def main(argv=None) -> int:
                     help="one of the 2026-12-15 brief's protected models (repeatable, in the brief's order)")
     ap.add_argument("--ufl-merge", nargs="+", metavar=("init|final", "RUN_ID"),
                     help="U-FL-Merge's init, or its final with the training session's run id")
+    ap.add_argument("--fl-next-final", choices=("depth_loop_rfl_mse", "depth_loop_ufl_mse"),
+                    help="R-FL's or U-FL's final (FL-Next's relay room, maintainer brief 2026-12-19)")
     a = ap.parse_args(argv)
     objects = ({f"dms_final_{a.dms_final[0]}": dms_final(*a.dms_final)} if a.dms_final
+               else {f"fl_next_{a.fl_next_final}_final": fl_next_final(a.fl_next_final)} if a.fl_next_final
                else {f"ufl_merge_{a.ufl_merge[0]}": ufl_merge(*a.ufl_merge[:2])} if a.ufl_merge
                else {"d_init": D_INIT} if a.d_init
                else {k: PHASE_B[k] for k in a.phase_b} if a.phase_b else OBJECTS)
