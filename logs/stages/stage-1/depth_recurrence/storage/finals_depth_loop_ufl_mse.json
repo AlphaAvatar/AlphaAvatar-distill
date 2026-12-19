@@ -3,24 +3,94 @@
  "store": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence",
  "products": {
   "depth_loop_ufl_mse-s20260726/final": {
-   "kept_on": "relay",
-   "relay": "AlphaAvatar/aadistill-artifacts",
-   "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29",
+   "kept_on": "dev_box",
+   "path": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29",
    "files_sha256": {
     "model.safetensors": "ae09d2776e6b1a295ec81f5715676989b6275801020b2dbe4cd930e15cd7630a",
     "config.json": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
     "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
     "run_completion.json": "939a328f9059b94c1c209bb41426709837cc23e88f6d4748de0720ab222518bc"
    },
-   "relay_lfs_sha256": {
-    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29/model.safetensors": "ae09d2776e6b1a295ec81f5715676989b6275801020b2dbe4cd930e15cd7630a",
-    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29/config.json": null,
-    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29/generation_config.json": null,
-    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29/run_completion.json": null
+   "files_on_disk_sha256": {
+    "model.safetensors": "ae09d2776e6b1a295ec81f5715676989b6275801020b2dbe4cd930e15cd7630a",
+    "config.json": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
+    "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "run_completion.json": "939a328f9059b94c1c209bb41426709837cc23e88f6d4748de0720ab222518bc"
    },
    "verified": true,
+   "relay": "AlphaAvatar/aadistill-artifacts",
+   "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29",
    "producer_run": "v3_mse_fl_train_20261215_153450",
-   "checked": "every file listed at its relay prefix and each weight object's LFS sha256 the record's (placement: relay)"
+   "fetched": {
+    "from": "AlphaAvatar/aadistill-artifacts:durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29",
+    "files": {
+     "config.json": "downloaded",
+     "generation_config.json": "downloaded",
+     "model.safetensors": "downloaded",
+     "run_completion.json": "downloaded"
+    },
+    "utc": "2026-12-19T12:38:24Z",
+    "seconds": 598.2,
+    "free_bytes_before": 12943093760,
+    "fetched_bytes": 8015444934
+   },
+   "readable": {
+    "sha256_match": true,
+    "n_tensors": 178,
+    "n_elements": 2003851776,
+    "dtypes": [
+     "F32"
+    ],
+    "probe_tensor": "model.layers.0.self_attn.k_norm.weight",
+    "probe_finite": true,
+    "config": {
+     "model_type": "aad_recurrent_depth",
+     "num_hidden_layers": 36,
+     "hidden_size": 2560,
+     "torch_dtype": null
+    },
+    "utc": "2026-12-19T12:38:31Z",
+    "ok": true,
+    "structure": {
+     "model_class": "RecurrentDepthForCausalLM",
+     "model_type": "aad_recurrent_depth",
+     "tensors": 178,
+     "missing": [],
+     "unexpected": [],
+     "shape_mismatch": [],
+     "n_parameters": 2003851776,
+     "dtypes": [
+      "F32"
+     ],
+     "num_hidden_layers": 36,
+     "head_tied": true,
+     "expected": {
+      "n_parameters": 2003851776,
+      "dtype": "F32",
+      "num_hidden_layers": 36
+     },
+     "ok": true
+    }
+   },
+   "relocated": {
+    "from": "relay",
+    "decision": "maintainer brief 2026-12-19 (FL-Next revision): \u300c\u6211\u63a5\u53d7\u201c\u628a\u539f R-FL\u3001U-FL final \u4fdd\u7559\u5728\u5f00\u53d1\u673a\uff0c\u4e3a\u65b0\u53cc\u8def\u4fdd\u5b58\u70b9\u817e\u51fa relay \u7a7a\u95f4\u201d\u7684\u65b9\u6848\u65b9\u5411\u3002\u300d\u300c\u771f\u5b9e relay \u526f\u672c\u5220\u9664\u4ecd\u987b\u7b49\u672c\u8f6e\u4fee\u8ba2\u5ba1\u6838\u901a\u8fc7\u3001Merge \u5b8c\u6574\u6536\u5c3e\u4e14\u8d26\u6237\u65e0 pod\uff0c\u5e76\u5728\u672c\u5730\u5b8c\u6574\u6838\u9a8c\u548c\u4fdd\u7559\u767b\u8bb0\u5b8c\u6210\u540e\u6267\u884c\u3002\u5f53\u524d\u4e0d\u52a8 Merge \u6240\u9700\u7684\u4efb\u4f55 relay \u5bf9\u8c61\u3002\u300d",
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-19T12:28:35Z"
+    },
+    "utc": "2026-12-19T12:38:33Z",
+    "relay_copy": {
+     "retired": true,
+     "tombstone": "relay_fl_next_depth_loop_ufl_mse_final_ae09d2776e6b1a29",
+     "freed_bytes": 8015427400,
+     "utc": "2026-12-19T12:41:47Z"
+    }
+   },
+   "checked": "every file of the sealed manifest re-hashed on the dev box's disk; the safetensors header and one tensor read back; the config parsed"
   }
  },
  "status": "COMPLETE",
@@ -29,5 +99,5 @@
   "depth_loop_ufl_mse-s20260726/final"
  ],
  "last_run": "v3_mse_fl_train_20261215_153450",
- "checked_utc": "2026-12-16T18:03:02Z"
+ "checked_utc": "2026-12-19T12:41:47Z"
 }

@@ -397,12 +397,36 @@ def tree(tree_src, tmp_path):
     return t
 
 
+def _pinned_bytes(rel_path: str, sha: str) -> bytes:
+    """The bytes a round design pinned, from the repository's history (the record moves on once the real relocation
+    runs; its pinned bytes stay in git)."""
+    import subprocess
+    commits = subprocess.run(["git", "log", "--format=%H", "--", rel_path], cwd=REPO, capture_output=True,
+                             text=True).stdout.split()
+    for c in commits:
+        blob = subprocess.run(["git", "show", f"{c}:{rel_path}"], cwd=REPO, capture_output=True).stdout
+        if hashlib.sha256(blob).hexdigest() == sha:
+            return blob
+    raise AssertionError(f"no commit holds the pinned bytes of {rel_path}")
+
+
+def _as_before_the_relocation(tree: Path) -> None:
+    """The copy as it stood before the FL finals were relocated: every retention record the round pins at its pinned
+    bytes, and no relocation record of this round. The real one, run 2026-12-19, is in the copy otherwise, and it
+    holds both finals' steps."""
+    for name in FN.RETENTION_IMPORTS:
+        pin = FN.round_design(tree)["imports"][name]
+        (tree / pin["path"]).write_bytes(_pinned_bytes(pin["path"], pin["sha256"]))
+    (tree / FN.rel(FN.RELOCATION_RECORD)).unlink(missing_ok=True)
+
+
 def _relocate(tree: Path, arm: str, monkeypatch, *, retire: bool = True) -> dict:
     """The real relocation tool's --fetch and --retire on ``tree``: only the network, the bytes and the account are
     stand-ins (the relay read, the download, the read-back, the local re-hash, the relay removal, no pod)."""
     from maintenance.consolidation import relocate_dms_option_a as RL
     from shared import study_engineering as SE
     from stages.teacher_parent_initialization import relay as R
+    _as_before_the_relocation(tree)
     monkeypatch.setattr(RL, "REPO", tree)
     monkeypatch.setattr(RL, "TOMBSTONES", tree / "logs/maintenance/inventories/checkpoint_tombstones.json")
     o = FN.relocation_object(arm, tree)

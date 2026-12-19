@@ -48,10 +48,10 @@
  "note": "A tombstone is the precondition for deletion. Every entry carries the hash, the reason, whether reconstruction is possible, the recipe and its cost, and where the frozen results live. A scientific conclusion must never depend on a file still happening to exist at some path.",
  "totals": {
   "_owner": "the active-tombstone accounting. Derive counts and bytes from here, not by summing the list and hoping the caller remembered to skip withdrawals.",
-  "tombstones_total": 200,
-  "active": 197,
-  "active_retired_bytes": 942472366023,
-  "active_retired_human": "877.746 GiB",
+  "tombstones_total": 202,
+  "active": 199,
+  "active_retired_bytes": 958503255888,
+  "active_retired_human": "892.676 GiB",
   "withdrawn": 3,
   "withdrawn_ids": [
    "devbox_20261201_sob1_depth_only_init_copy",
@@ -14338,6 +14338,162 @@
      "paths_left": [],
      "shared_oids_kept": [],
      "freed_bytes": 4007722928,
+     "error": null
+    }
+   }
+  },
+  {
+   "canonical_id": "relay_fl_next_depth_loop_rfl_mse_final_30cf71155f6c8c3a",
+   "historical_paths": [
+    "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/30cf71155f6c8c3a/config.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/30cf71155f6c8c3a/generation_config.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/30cf71155f6c8c3a/model.safetensors",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/30cf71155f6c8c3a/run_completion.json"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/30cf71155f6c8c3a",
+   "retention_tier": "REDUNDANT_REMOTE_COPY",
+   "experiment": "depth_recurrence (V3-MSE-R-FL)",
+   "scientific_role": "V3-MSE-R-FL's seed-20260726 final (depth_loop_rfl_mse; 16 blocks on 36 logical layers; V3-MSE-R-FL-Next's comparator): the relay COPY; the dev box keeps the copy",
+   "weights_sha256": "30cf71155f6c8c3a9a6a23ef8b4d87b376fca879475be6bde399ce5f31dbec1a",
+   "config_sha256": "347e413fa38c3e4acb767a979c0c610e9491a8fc48bbd2d8c4a0ddc41136aa15",
+   "architecture": null,
+   "size_bytes": 8015444931,
+   "size_human": "7.465 GiB",
+   "n_files": 4,
+   "members": [
+    {
+     "path": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/30cf71155f6c8c3a/config.json",
+     "sha256": "347e413fa38c3e4acb767a979c0c610e9491a8fc48bbd2d8c4a0ddc41136aa15"
+    },
+    {
+     "path": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/30cf71155f6c8c3a/generation_config.json",
+     "sha256": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0"
+    },
+    {
+     "path": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/30cf71155f6c8c3a/model.safetensors",
+     "sha256": "30cf71155f6c8c3a9a6a23ef8b4d87b376fca879475be6bde399ce5f31dbec1a"
+    },
+    {
+     "path": "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/30cf71155f6c8c3a/run_completion.json",
+     "sha256": "38d7617c352b631d3431733745b9f3d47bda890069ad8b6664de80347c704fd6"
+    }
+   ],
+   "deletion_criterion": "byte_identical_duplicate",
+   "deletion_criterion_meaning": "byte-identical to a copy that survives",
+   "same_hash_copies": [
+    {
+     "location": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_rfl_mse-s20260726/final/30cf71155f6c8c3a",
+     "kind": "local",
+     "verified": "every file re-hashed to the sealed record just before the removal"
+    }
+   ],
+   "canonical_surviving_evidence": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_rfl_mse-s20260726/final/30cf71155f6c8c3a",
+   "frozen_results_location": "logs/stages/stage-1/depth_recurrence/results/v3_mse_fl_result.json",
+   "reason_physical_weights_deleted": "relocation to the dev box (FL-Next's relay room, maintainer brief 2026-12-19): the protected final is kept on the dev box, verified file by file, structurally and registered; the relay copy is redundant and its room is the FL-Next pair's save-point rotation",
+   "maintainer_decision": "maintainer brief 2026-12-19 (FL-Next revision): 「我接受“把原 R-FL、U-FL final 保留在开发机，为新双路保存点腾出 relay 空间”的方案方向。」「真实 relay 副本删除仍须等本轮修订审核通过、Merge 完整收尾且账户无 pod，并在本地完整核验和保留登记完成后执行。当前不动 Merge 所需的任何 relay 对象。」",
+   "tombstone_written_utc": "2026-12-19T12:39:34Z",
+   "deleted_utc": "2026-12-19T12:40:19Z",
+   "deletion": {
+    "status": "DELETED",
+    "attempts": [
+     {
+      "utc": "2026-12-19T12:40:19Z",
+      "verified_absent": true,
+      "relay_paths_present_after": 0,
+      "error": null
+     }
+    ],
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/30cf71155f6c8c3a/config.json",
+      "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/30cf71155f6c8c3a/generation_config.json",
+      "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/30cf71155f6c8c3a/model.safetensors",
+      "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/30cf71155f6c8c3a/record.json",
+      "durable/stage1_depth_recurrence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final/30cf71155f6c8c3a/run_completion.json"
+     ],
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 8015427400,
+     "error": null
+    }
+   }
+  },
+  {
+   "canonical_id": "relay_fl_next_depth_loop_ufl_mse_final_ae09d2776e6b1a29",
+   "historical_paths": [
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29/config.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29/generation_config.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29/model.safetensors",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29/run_completion.json"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29",
+   "retention_tier": "REDUNDANT_REMOTE_COPY",
+   "experiment": "depth_recurrence (V3-MSE-U-FL)",
+   "scientific_role": "V3-MSE-U-FL's seed-20260726 final (depth_loop_ufl_mse; 16 blocks on 36 logical layers; V3-MSE-U-FL-Next's comparator): the relay COPY; the dev box keeps the copy",
+   "weights_sha256": "ae09d2776e6b1a295ec81f5715676989b6275801020b2dbe4cd930e15cd7630a",
+   "config_sha256": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
+   "architecture": null,
+   "size_bytes": 8015444934,
+   "size_human": "7.465 GiB",
+   "n_files": 4,
+   "members": [
+    {
+     "path": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29/config.json",
+     "sha256": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793"
+    },
+    {
+     "path": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29/generation_config.json",
+     "sha256": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0"
+    },
+    {
+     "path": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29/model.safetensors",
+     "sha256": "ae09d2776e6b1a295ec81f5715676989b6275801020b2dbe4cd930e15cd7630a"
+    },
+    {
+     "path": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29/run_completion.json",
+     "sha256": "939a328f9059b94c1c209bb41426709837cc23e88f6d4748de0720ab222518bc"
+    }
+   ],
+   "deletion_criterion": "byte_identical_duplicate",
+   "deletion_criterion_meaning": "byte-identical to a copy that survives",
+   "same_hash_copies": [
+    {
+     "location": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29",
+     "kind": "local",
+     "verified": "every file re-hashed to the sealed record just before the removal"
+    }
+   ],
+   "canonical_surviving_evidence": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29",
+   "frozen_results_location": "logs/stages/stage-1/depth_recurrence/results/v3_mse_fl_result.json",
+   "reason_physical_weights_deleted": "relocation to the dev box (FL-Next's relay room, maintainer brief 2026-12-19): the protected final is kept on the dev box, verified file by file, structurally and registered; the relay copy is redundant and its room is the FL-Next pair's save-point rotation",
+   "maintainer_decision": "maintainer brief 2026-12-19 (FL-Next revision): 「我接受“把原 R-FL、U-FL final 保留在开发机，为新双路保存点腾出 relay 空间”的方案方向。」「真实 relay 副本删除仍须等本轮修订审核通过、Merge 完整收尾且账户无 pod，并在本地完整核验和保留登记完成后执行。当前不动 Merge 所需的任何 relay 对象。」",
+   "tombstone_written_utc": "2026-12-19T12:40:55Z",
+   "deleted_utc": "2026-12-19T12:41:47Z",
+   "deletion": {
+    "status": "DELETED",
+    "attempts": [
+     {
+      "utc": "2026-12-19T12:41:47Z",
+      "verified_absent": true,
+      "relay_paths_present_after": 0,
+      "error": null
+     }
+    ],
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29/config.json",
+      "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29/generation_config.json",
+      "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29/model.safetensors",
+      "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29/record.json",
+      "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29/run_completion.json"
+     ],
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 8015427400,
      "error": null
     }
    }

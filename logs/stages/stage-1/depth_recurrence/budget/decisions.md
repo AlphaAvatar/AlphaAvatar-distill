@@ -1286,3 +1286,25 @@ New decision records of this owner are appended below.
     alone at most $36.0138;
   - hardware: 2 x L40S at most $1.11/h each, gpu_count_max 2;
   - granted at f1d2a595.
+
+## 2026-12-19 (UTC) — FL-Next: the two FL finals relocated to the dev box (approved), relay copies retired
+
+- `relocate_dms_option_a.py --fl-next-final {depth_loop_rfl_mse,depth_loop_ufl_mse}`: a dry run, `--fetch` (12:18-12:38Z,
+  603 s and 598 s), then `--retire` (12:40:19Z, 12:41:47Z). The steps are recorded in
+  `storage/relocation_fl_next.json`; the tombstones are `relay_fl_next_<arm>_final_*`.
+- Each final:
+  - the full sealed manifest (4 files) was re-hashed on the dev box and equals the sealed record;
+  - its safetensors header and one tensor were read back;
+  - the structure check passed: `RecurrentDepthForCausalLM`, 2,003,851,776 F32 parameters, 36 logical layers, none
+    missing, extra or misshaped;
+  - its retention record now names the dev box (`finals_depth_loop_{rfl,ufl}_mse.json`);
+  - the relay copy was removed after the tombstone, with 0 paths left and the local re-hash equal.
+- Places:
+  - R-FL 30cf7115...: `~/aad-artifacts/stage1_depth_recurrence/depth_loop_rfl_mse-s20260726/final/30cf71155f6c8c3a`;
+  - U-FL ae09d277...: `.../depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29`.
+  The models, their identities and their evidence are unchanged.
+- Every pin of the FL-Next and U-FL-Merge designs holds through the verified chain (`pin_problems` empty;
+  `fl_next.py check` ok). The dev box keeps 4.59 GiB; the pair's evidence bound (1.5 GiB) still leaves more than
+  2 GiB.
+- Tests: the relocation fixtures now start from the pinned bytes recovered from git history. test_fl_next,
+  test_ufl_merge and test_artifact_location: 98 passed.
