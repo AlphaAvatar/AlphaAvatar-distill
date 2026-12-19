@@ -1,0 +1,74 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.fl_next_readiness/v2",
+ "kind": "v3_mse_fl_next_train",
+ "arm": null,
+ "attempt": {
+  "resume": null,
+  "hard_cap_usd": 72.86,
+  "reserve_usd": 1.0,
+  "need_usd": 73.86,
+  "per_session_cap_usd": 72.8696,
+  "envelope_remaining_usd": 72.8696,
+  "envelope_spent_usd": 0.0,
+  "project_remaining_usd": 88.3431,
+  "balance_usd": 93.3475593576,
+  "grant": "logs/stages/stage-1/depth_recurrence/budget/approvals/dmr1_v3_mse_fl_next_train_grant.json",
+  "driver_minutes": 1801.8,
+  "relay": {
+   "need_bytes": 63880603648,
+   "need_rule": "the pair's remaining rotations with the relay lock, from what the relay holds of each arm",
+   "held": {
+    "depth_loop_rfl_next_mse": {
+     "depth_loop_rfl_next_mse-s20260726": {
+      "save_points": [],
+      "final": false,
+      "not_reusable": 0
+     }
+    },
+    "depth_loop_ufl_next_mse": {
+     "depth_loop_ufl_next_mse-s20260726": {
+      "save_points": [],
+      "final": false,
+      "not_reusable": 0
+     }
+    }
+   }
+  }
+ },
+ "computed_utc": "2026-12-19T12:47:34Z",
+ "quote_computed_utc": "2026-12-19T12:47:30Z",
+ "readings": "read now",
+ "ok": true,
+ "checks": {
+  "merge_complete": {
+   "ok": true,
+   "why": "ufl_merge_train_20261218_114503 closed out COMPLETE; its final 0a14ff10075cfd91 evaluated in both modes under its plan"
+  },
+  "no_pod": {
+   "ok": true,
+   "why": "no pod on the account at 2026-12-19T12:46:45+00:00"
+  },
+  "arms_bound": {
+   "ok": true,
+   "why": "depth_loop_rfl_next_mse, depth_loop_ufl_next_mse: plan from its own init record, execution digest bound, weights the original arm's, its own engine check in the session; the whole preparation checks"
+  },
+  "resume_basis": {
+   "ok": true,
+   "why": "a first pair attempt: nothing to resume"
+  },
+  "relay_room": {
+   "ok": true,
+   "why": "headroom 62.02 GiB now for what this attempt still adds, 59.49 GiB (the pair's remaining rotations with the relay lock, from what the relay holds of each arm)"
+  },
+  "dev_box": {
+   "ok": true,
+   "why": "the lowest remaining stage keeps 3.092 GiB (reserve 2 GiB)"
+  },
+  "funding": {
+   "ok": true,
+   "why": "$72.86 + the $1.0 reserve: inside the kind's per-session cap $72.8696, the envelope's $72.8696, the project cap's $88.3431 and the balance $93.3475593576; the attempt is feasible"
+  }
+ },
+ "problems": [],
+ "authorizes": "nothing"
+}
