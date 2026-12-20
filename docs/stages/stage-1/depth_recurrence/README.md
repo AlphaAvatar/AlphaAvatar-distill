@@ -9,7 +9,17 @@ registered recipe and packing). It is DMR1's second variant (review report:
 pre-training gradient diagnostic on R's init is the only authorized work; section 4 keeps the 2026-11-26 design as it
 was. Stage 6 is not started.
 
-**Status (2026-12-19 UTC, latest): FL-Next science ACCEPTED, its revision PREPARED at $0, nothing granted;
+**Status (2026-12-21 UTC, latest): FL-Next COMPLETE and ACCEPTED** ([`FL_NEXT.md`](FL_NEXT.md), its header and
+section 13.3). One pair session (`v3_mse_fl_next_train_20261219_124641`, $53.6149) trained and evaluated both arms; the
+maintainer accepted the execution, the main results, the evaluation binding and the closeout, and asked for a $0
+wording revision only. Under this seed, the fixed recovery budget and the recurrence + MSE recipe, the next-kept fill
+showed no overall gain: R-FL-Next fell below R-FL in both modes; U-FL-Next's point estimate is slightly lower, its
+difference not distinguished from zero (no proof of equivalence). Single seed, development-exposed eval-set-1,
+fixed-checkpoint item-group bootstrap, no multiplicity correction; not widened to "the next-kept fill is generally
+worse". No second seed; the next-kept fill does not replace the current schemes. R stays the Stage 1 depth baseline
+and Stage 1 stays OPEN; finals, inits and evidence stay as registered; not merged to main.
+
+**Status (2026-12-19 UTC): FL-Next science ACCEPTED, its revision PREPARED at $0, nothing granted;
 U-FL-Merge training running** ([`FL_NEXT.md`](FL_NEXT.md) section 13). The maintainer accepted both arms' science and
 asked for five $0 items before any top-up. All five are done; nothing has been fetched, retired, granted, issued or
 run.

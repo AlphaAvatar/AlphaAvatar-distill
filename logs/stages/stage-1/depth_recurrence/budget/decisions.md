@@ -1325,7 +1325,7 @@ New decision records of this owner are appended below.
     unrolled control, the shared-cache fault detected, every logical layer's cache entries right.
   - The pair was released at 13:00:30Z; both train at about 8.3 s/step.
 
-## 2026-12-20 (UTC) — FL-Next COMPLETE (v3_mse_fl_next_train_20261219_124641, $53.6149): next-kept fill below the previous-kept fill (single seed)
+## 2026-12-20 (UTC) — FL-Next COMPLETE (v3_mse_fl_next_train_20261219_124641, $53.6149): no overall gain from the next-kept fill (single seed)
 
 - Session: one attempt, the whole plan, both arms on one pod (one L40S each).
   - Both engine checks PASS; 9,701 steps each (U-FL-Next trained 11:25:00Z, R-FL-Next 11:37:05Z).
@@ -1346,6 +1346,45 @@ New decision records of this owner are appended below.
     [-5.46, +1.93] (not distinguished; not equivalence).
   - Beside R (120 / 97): R-FL-Next -2.11 / +2.81 pp (both intervals include 0); U-FL-Next +2.63 pp [-1.04, +6.24]
     / +5.96 pp [+2.47, +9.47].
-  - Both arms lose most in inductive rule discovery; every validation node is above the original arm's.
+  - Thinking mode: by correct items lost, both arms' largest drop is in inductive rule discovery (-16, -12).
+    Non-thinking, each arm apart: R-FL-Next deduction -13, compositional -12, inductive -7; U-FL-Next compositional
+    -10, inductive -8, deduction +12. No common mechanism is claimed.
+  - Validation (teacher-forced, diagnostic): from step 1,212 to 9,701 every node is above the original arm's. Step 0
+    apart: hidden MSE R-FL-Next 6.40 vs R-FL 253,146; U-FL-Next 124,163 vs U-FL 267.47.
+  (Wording of these two items and of the heading revised 2026-12-21 at the maintainer's review; see that entry.)
   - Single seed, exploratory: no winner, threshold or second seed; R stays the Stage 1 depth baseline; not merged to
     main.
+
+## 2026-12-21 (UTC) — FL-Next accepted at review; the report's wording scoped ($0); no second seed, Next does not replace the current fill
+
+- Context: the maintainer reviewed FL-Next (`FL_NEXT.md`, `results/fl_next_result.json`, commit df1c87e3).
+- Decision:
+  - Accepted: the training's execution, the main results, the evaluation binding and the resource closeout. The two
+    fixes from the review of 5ef62f2f (the fourth revision: the pre-issue check accepts only the save point the real
+    restore takes, and the relay capacity need is computed from that save point's remaining rotation) are confirmed
+    in the code that issued; those issues are closed.
+  - A $0 wording revision only (no retraining, re-evaluation, GPU diagnostic or full core rerun), in `FL_NEXT.md`
+    (section 13.3) and every summary of it:
+    1. the conclusion is scoped: under this seed, the fixed recovery budget and the recurrence + MSE recipe, the
+       next-kept fill showed no overall gain; R-FL-Next fell below R-FL in both modes; U-FL-Next's point estimate is
+       slightly lower, its difference not distinguished from zero, which is no proof of equivalence. Single seed,
+       development-exposed eval-set-1, item-group bootstrap at fixed checkpoints, no training randomness, no
+       multiplicity correction; never widened to "the next-kept fill is generally worse";
+    2. "both arms lose most in inductive rule discovery" holds in thinking mode only (by correct items lost);
+       non-thinking is described per arm; no common mechanism;
+    3. decode speed: "the recorded median per-turn decode rates are close" (thinking 7.60 vs 7.42, 8.48 vs 8.45;
+       non-thinking 19.54 vs 19.69, 19.68 vs 19.99 token/s); not speed equivalence, not task throughput;
+    4. validation keeps "steps 1,212 to 9,701"; step 0 is listed apart (hidden MSE 6.40 vs 253,146; 124,163 vs
+       267.47): a lower initial hidden MSE does not guarantee better final reasoning under the same budget; not
+       attributed to T6 alone, and the initial anomaly is not claimed to have had no effect;
+    5. generation: fewer tokens are reported beside more degeneration stops and the accuracy results, with the
+       right-censoring note; fewer tokens are not called an efficiency gain.
+  - Research priority: no second seed; the next-kept fill does not replace the current schemes. This neither confirms
+    U-FL-Next equivalent to U-FL nor proves the next-kept fill generally worse than the previous-kept fill.
+  - R stays the Stage 1 depth baseline; Stage 1 stays OPEN. The finals, inits and evidence stay as registered. The
+    grant's remaining $19.2547 starts no new work. Not merged to main; the next research decision is the maintainer's.
+- Alternatives considered: a second seed, or retraining / re-evaluating to settle U-FL-Next against U-FL; not chosen
+  (research priority).
+- Expected upside: the record states what one seed under one budget and recipe shows, no more.
+- Risks: U-FL-Next against U-FL stays unresolved at one seed.
+- Revisit when: the maintainer's next research decision.

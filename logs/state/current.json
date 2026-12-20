@@ -139,12 +139,12 @@
   "launch_bound_ready": false,
   "owned_by": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json"
  },
- "next": "Stage 1 depth OPEN, R the baseline. FL-Next COMPLETE 2026-12-20 (R-FL-Next below R-FL; U-FL-Next not distinguished from U-FL; single seed). No grant open.",
+ "next": "Stage 1 depth OPEN, R the baseline. FL-Next COMPLETE 2026-12-20, accepted 2026-12-21: no overall gain from the next-kept fill under this seed, budget and recipe (R-FL-Next below R-FL; U-FL-Next not distinguished, not equivalence). No second seed. No grant open.",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
-  "next_work": "none owed: the maintainer reviews FL-Next (FL_NEXT.md, results/fl_next_result.json)",
+  "next_work": "none owed: FL-Next accepted (FL_NEXT.md 13.3); the next research decision is the maintainer's",
   "not_next": "no grant, paid resource, training, seed 2, storage purchase, cap raise or top-up without a maintainer decision. Owner: depth_recurrence/budget/decisions.md 2026-12-18.",
-  "status": "Stage 1 depth OPEN, R the baseline; U-FL-Merge COMPLETE 2026-12-19; FL-Next COMPLETE 2026-12-20.",
+  "status": "Stage 1 depth OPEN, R the baseline; U-FL-Merge COMPLETE 2026-12-19; FL-Next COMPLETE 2026-12-20, accepted 2026-12-21.",
   "then": "nothing follows automatically: every grant is the maintainer's"
  },
  "phase_b_result": {
