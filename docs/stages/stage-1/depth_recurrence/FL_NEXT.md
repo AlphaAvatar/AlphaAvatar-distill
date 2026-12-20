@@ -1,12 +1,14 @@
 # FL-Next（后一保留层补位）：V3-MSE-R-FL-Next 与 V3-MSE-U-FL-Next 的训练前准备
 
-**状态（2026-12-21 UTC）：COMPLETE，维护者已审阅接受。** `v3_mse_fl_next_train_20261219_124641` 一次 attempt 完成全部计划内容：两臂引擎检查 PASS，各 9,701 步训练，final 落盘，两种模式评测。收尾 COMPLETE，pod 已删除且 provider 确认不存在，账户上没有 pod 和 volume。结果为单 seed、探索性；R 仍是 Stage 1 深度基线；不合并 main。
+**状态（2026-12-20 UTC）：COMPLETE，维护者已审阅接受。** `v3_mse_fl_next_train_20261219_124641` 一次 attempt 完成全部计划内容：两臂引擎检查 PASS，各 9,701 步训练，final 落盘，两种模式评测。收尾 COMPLETE，pod 已删除且 provider 确认不存在，账户上没有 pod 和 volume。结果为单 seed、探索性；R 仍是 Stage 1 深度基线；不合并 main。
 
-**维护者审阅（2026-12-21）**：
+**FL-Next 正式收尾（维护者 2026-12-20，第二次审阅）**：接受 4aefc215 的五项文字修订，本轮不再增加文字修订、训练、评测或诊断。深度选层及前后补位规则的探索到此结束；下一项工作是原版 U-FL 的第二个训练 seed（[`UFL_SEED2.md`](UFL_SEED2.md)）。
+
+**维护者审阅（2026-12-20）**：
 - 接受本轮的训练执行、主要结果、评测绑定和资源收尾。
 - 上一轮审阅（`5ef62f2f`）要求的恢复选择与容量计算两处修复（第四次修订：发行前检查认可的保存点就是真实恢复会取的那个；relay 所需空间按该保存点之后的轮转计算）已确认进入实际发行代码，相关问题关闭。
 - 本次只做 $0 的报告文字修订：结论范围、流体分轴、解码速率、第 0 步验证、生成行为。不重训、不重评、不追加 GPU 诊断，不重跑核心全量。
-- 研究优先级决定：不追加第二个 seed，不用后一层补位替换现有方案。这不代表确认 U-FL-Next 与 U-FL 等效，也不证明后一层补位普遍劣于前一层。
+- 研究优先级决定：不为 R-FL-Next、U-FL-Next 追加第二个 seed，不用后一层补位替换现有方案。这不代表确认 U-FL-Next 与 U-FL 等效，也不证明后一层补位普遍劣于前一层。
 - R 继续作为 Stage 1 深度基线，Stage 1 保持 OPEN。final、初始化和证据按现有登记保留。本轮授权的剩余额度（$19.2547）不用于自动开始新工作。暂不合并 main，等待下一项研究决定。
 
 **正式结果**（`results/fl_next_result.json`，冻结分析方案；eval-set-1 的 570 题静态流体核心，按 558 个独立组做配对 bootstrap，95% 区间。区间只描述两个固定 checkpoint 上的题目抽样，不含训练随机性。单 seed；eval-set-1 已在开发中暴露（development-exposed），不是盲测；未做多重比较校正）：
@@ -872,7 +874,7 @@ $PY $L issue --kind $K --arm $ARM --resume-from "$ARCHIVE" --run-id $RUN --expec
 - shell 层：`bash -n` 通过；前置部分实际执行后，`fl_next.py commands`、迁移工具 `--help`、`issue --dry-run`（在 $0 以"账户上有 pod"拒绝）和 `ready`（`ok: false`，列出 4 个问题）都进入了真实入口；旧写法报 `PYTHONPATH=…: No such file or directory`；
 - 没有改核心，不重跑核心全量，不做 GPU 测试。
 
-### 13.3 结果报告修订（2026-12-21，维护者审阅后，$0）
+### 13.3 结果报告修订（2026-12-20，维护者审阅后，$0）
 
 维护者接受训练执行、主要结果、评测绑定和资源收尾，只要求修订报告文字。数字全部取自 `results/fl_next_result.json`，没有重算、重训或重评；文件开头的结果段已按下表修改，`logs/state/current.md`、`current.json` 和 `budget/decisions.md` 中的同义表述已同步。
 

@@ -76,7 +76,10 @@ ARMS = {"depth_merge": ("DMR1-M", DESIGN, LOGS),
 #: stay exactly as they were. design path -> the arms it may bind. depth_margin_selection's second training seed of the
 #: real-margin arm (maintainer 2026-12-07): seed 20260801 only, the same untrained init.
 DMS_SEED2_DESIGN = REPO / "configs/stages/stage-1/depth_margin_selection/training_design_s20260801.json"
-EXTRA_DESIGNS = {DMS_SEED2_DESIGN: ("depth_margin_real",)}
+#: U-FL's second training seed (maintainer 2026-12-20): seed 20260801 only, the same sealed untrained init; its own
+#: plan, finals record and archive (`depth_recurrence.ufl_seed2`)
+UFL_SEED2_DESIGN = REPO / "configs/stages/stage-1/depth_recurrence/ufl_training_design_s20260801.json"
+EXTRA_DESIGNS = {DMS_SEED2_DESIGN: ("depth_margin_real",), UFL_SEED2_DESIGN: ("depth_loop_ufl_mse",)}
 #: the control arm of SOB1 (its sealed sets are reused, never regenerated)
 SOB1_DEPTH = "depth_only"
 

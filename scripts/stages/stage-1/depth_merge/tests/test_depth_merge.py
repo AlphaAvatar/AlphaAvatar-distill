@@ -856,14 +856,18 @@ def test_the_launchers_kinds_grants_and_an_artifact_for_another_arm_is_refused(t
     #: + the pair kind of 2026-12-14 (V3-MSE-R-FL and V3-MSE-U-FL trained together)
     #: + U-FL-Merge's build and training kinds (2026-12-17, prepared, not granted), each its own grant
     #: + FL-Next's pair kind (2026-12-18, prepared, not granted): the next-kept fill of R-FL's and U-FL's structures
+    #: + U-FL's second-seed kind (2026-12-20, prepared, not granted): U-FL alone at seed 20260801 under its own design
     assert L6.STUDY.kinds == ("v3_mse_diag", "ufl_merge_build", "dmr1_loop_train", "v3_mse_train", "v3_mse_fl_train",
-                              "ufl_merge_train", "v3_mse_fl_next_train")
+                              "ufl_merge_train", "v3_mse_fl_next_train", "v3_mse_ufl_train_s20260801")
     assert str(L6.STUDY.grant).endswith("dmr1_dmr1_loop_train_grant.json")
     assert L6.VARIANT.train_kinds == {"dmr1_loop_train": ("depth_loop_kept", "depth_loop_split"),
                                       "v3_mse_train": ("depth_loop_real_mse",),
                                       "v3_mse_fl_train": ("depth_loop_rfl_mse", "depth_loop_ufl_mse"),
                                       "ufl_merge_train": ("depth_loop_ufl_merge_mse",),
-                                      "v3_mse_fl_next_train": ("depth_loop_rfl_next_mse", "depth_loop_ufl_next_mse")}
+                                      "v3_mse_fl_next_train": ("depth_loop_rfl_next_mse", "depth_loop_ufl_next_mse"),
+                                      "v3_mse_ufl_train_s20260801": ("depth_loop_ufl_mse",)}
+    assert L6.VARIANT.kind_designs == {
+        "v3_mse_ufl_train_s20260801": "configs/stages/stage-1/depth_recurrence/ufl_training_design_s20260801.json"}
     assert L6.VARIANT.pair_kinds == {"v3_mse_fl_train": ("depth_loop_rfl_mse", "depth_loop_ufl_mse"),
                                      "v3_mse_fl_next_train": ("depth_loop_rfl_next_mse", "depth_loop_ufl_next_mse")}
     assert L6.VARIANT.pair_disk_gb == {"v3_mse_fl_next_train": 200}

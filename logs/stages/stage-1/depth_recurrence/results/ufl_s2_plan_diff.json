@@ -1,0 +1,406 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.ufl_s2_plan_diff/v1",
+ "plan": {
+  "path": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_ufl_mse_s20260801.json",
+  "sha256": "a7bd747615c3c3a11658dd652b194362e7865432aeccc88eb757b25cd924b9c5"
+ },
+ "against": {
+  "path": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_ufl_mse.json",
+  "sha256": "123b8cf31efd0b6263cb28946ac6be9132e869ddc0a0e6dde4a23957a634237c"
+ },
+ "leaves_compared": 590,
+ "changed": [
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.0",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.1",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.2",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.3",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.4",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.5",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.6",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.7",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.8",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.outside_declared",
+  "derivation_checks.depth_loop_ufl_mse-s20260726.sob1_unit",
+  "derivation_checks.depth_loop_ufl_mse-s20260801.differs_from_sob1_depth_unit.0",
+  "derivation_checks.depth_loop_ufl_mse-s20260801.differs_from_sob1_depth_unit.1",
+  "derivation_checks.depth_loop_ufl_mse-s20260801.differs_from_sob1_depth_unit.2",
+  "derivation_checks.depth_loop_ufl_mse-s20260801.differs_from_sob1_depth_unit.3",
+  "derivation_checks.depth_loop_ufl_mse-s20260801.differs_from_sob1_depth_unit.4",
+  "derivation_checks.depth_loop_ufl_mse-s20260801.differs_from_sob1_depth_unit.5",
+  "derivation_checks.depth_loop_ufl_mse-s20260801.differs_from_sob1_depth_unit.6",
+  "derivation_checks.depth_loop_ufl_mse-s20260801.differs_from_sob1_depth_unit.7",
+  "derivation_checks.depth_loop_ufl_mse-s20260801.differs_from_sob1_depth_unit.8",
+  "derivation_checks.depth_loop_ufl_mse-s20260801.outside_declared",
+  "derivation_checks.depth_loop_ufl_mse-s20260801.sob1_unit",
+  "design_sha256",
+  "seed_decision.arm.0",
+  "seed_decision.arm.1",
+  "seed_decision.decision",
+  "seed_decision.evaluation_seed",
+  "seed_decision.init",
+  "seed_decision.kind",
+  "seed_decision.no_rule",
+  "seed_decision.recipe",
+  "seed_decision.seed",
+  "seed_decision.seed_order",
+  "training_design.path",
+  "training_design.sha256",
+  "unit_order.0",
+  "units.0.config.out_dir",
+  "units.0.config.run_name",
+  "units.0.config.seed",
+  "units.0.effective_schedule.data_order",
+  "units.0.seed",
+  "units.0.unit"
+ ],
+ "outside_allowed": [],
+ "must_be_equal": [
+  "init_record",
+  "units.0.initialization",
+  "units.0.config.lineage",
+  "units.0.config.loss",
+  "units.0.config.optim",
+  "units.0.config.schedule",
+  "units.0.config.batch",
+  "units.0.config.data_dir",
+  "units.0.config.packing",
+  "units.0.config.block_len",
+  "units.0.config.groups",
+  "units.0.config.rung",
+  "units.0.config.val_blocks",
+  "units.0.config.intervals",
+  "units.0.config.trainable_patterns",
+  "units.0.config.dtype",
+  "units.0.config.autocast_bf16",
+  "units.0.config.gradient_checkpointing",
+  "units.0.config.teacher",
+  "units.0.config.stage",
+  "units.0.config.student_path",
+  "units.0.config.tokenizer_source",
+  "units.0.config.tokenizer_sha256",
+  "units.0.config.checkpoint",
+  "units.0.config.gradient_monitor",
+  "units.0.config.state_probe",
+  "units.0.data",
+  "units.0.bytes",
+  "units.0.arm",
+  "evaluation_protocol",
+  "checkpoint_policy",
+  "execution",
+  "engine_validation",
+  "seed_order",
+  "relay_prefix_root",
+  "pod_root",
+  "units_dir",
+  "durability",
+  "arm",
+  "study_id",
+  "derived_from",
+  "seed_policy",
+  "authorizes"
+ ],
+ "equal_broken": [],
+ "unit_config_differences": [
+  "out_dir",
+  "run_name",
+  "seed"
+ ],
+ "unit_config_outside_seed": [],
+ "rows": [
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.0",
+   "seed_1": "gradient_monitor",
+   "seed_2": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the seed's unit and SOB1's depth unit of the same seed (depth_only-s20260801), with the same declared fields differing"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.1",
+   "seed_1": "lineage.initialization.model_safetensors_sha256",
+   "seed_2": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the seed's unit and SOB1's depth unit of the same seed (depth_only-s20260801), with the same declared fields differing"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.2",
+   "seed_1": "lineage.initialization.provenance.record",
+   "seed_2": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the seed's unit and SOB1's depth unit of the same seed (depth_only-s20260801), with the same declared fields differing"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.3",
+   "seed_1": "lineage.initialization.provenance.record_sha256",
+   "seed_2": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the seed's unit and SOB1's depth unit of the same seed (depth_only-s20260801), with the same declared fields differing"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.4",
+   "seed_1": "loss.hidden_state",
+   "seed_2": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the seed's unit and SOB1's depth unit of the same seed (depth_only-s20260801), with the same declared fields differing"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.5",
+   "seed_1": "out_dir",
+   "seed_2": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the seed's unit and SOB1's depth unit of the same seed (depth_only-s20260801), with the same declared fields differing"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.6",
+   "seed_1": "run_name",
+   "seed_2": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the seed's unit and SOB1's depth unit of the same seed (depth_only-s20260801), with the same declared fields differing"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.7",
+   "seed_1": "state_probe",
+   "seed_2": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the seed's unit and SOB1's depth unit of the same seed (depth_only-s20260801), with the same declared fields differing"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.differs_from_sob1_depth_unit.8",
+   "seed_1": "student_path",
+   "seed_2": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the seed's unit and SOB1's depth unit of the same seed (depth_only-s20260801), with the same declared fields differing"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.outside_declared",
+   "seed_1": [],
+   "seed_2": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the seed's unit and SOB1's depth unit of the same seed (depth_only-s20260801), with the same declared fields differing"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260726.sob1_unit",
+   "seed_1": "depth_only-s20260726",
+   "seed_2": "<absent>",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the seed's unit and SOB1's depth unit of the same seed (depth_only-s20260801), with the same declared fields differing"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260801.differs_from_sob1_depth_unit.0",
+   "seed_1": "<absent>",
+   "seed_2": "gradient_monitor",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the seed's unit and SOB1's depth unit of the same seed (depth_only-s20260801), with the same declared fields differing"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260801.differs_from_sob1_depth_unit.1",
+   "seed_1": "<absent>",
+   "seed_2": "lineage.initialization.model_safetensors_sha256",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the seed's unit and SOB1's depth unit of the same seed (depth_only-s20260801), with the same declared fields differing"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260801.differs_from_sob1_depth_unit.2",
+   "seed_1": "<absent>",
+   "seed_2": "lineage.initialization.provenance.record",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the seed's unit and SOB1's depth unit of the same seed (depth_only-s20260801), with the same declared fields differing"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260801.differs_from_sob1_depth_unit.3",
+   "seed_1": "<absent>",
+   "seed_2": "lineage.initialization.provenance.record_sha256",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the seed's unit and SOB1's depth unit of the same seed (depth_only-s20260801), with the same declared fields differing"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260801.differs_from_sob1_depth_unit.4",
+   "seed_1": "<absent>",
+   "seed_2": "loss.hidden_state",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the seed's unit and SOB1's depth unit of the same seed (depth_only-s20260801), with the same declared fields differing"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260801.differs_from_sob1_depth_unit.5",
+   "seed_1": "<absent>",
+   "seed_2": "out_dir",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the seed's unit and SOB1's depth unit of the same seed (depth_only-s20260801), with the same declared fields differing"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260801.differs_from_sob1_depth_unit.6",
+   "seed_1": "<absent>",
+   "seed_2": "run_name",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the seed's unit and SOB1's depth unit of the same seed (depth_only-s20260801), with the same declared fields differing"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260801.differs_from_sob1_depth_unit.7",
+   "seed_1": "<absent>",
+   "seed_2": "state_probe",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the seed's unit and SOB1's depth unit of the same seed (depth_only-s20260801), with the same declared fields differing"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260801.differs_from_sob1_depth_unit.8",
+   "seed_1": "<absent>",
+   "seed_2": "student_path",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the seed's unit and SOB1's depth unit of the same seed (depth_only-s20260801), with the same declared fields differing"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260801.outside_declared",
+   "seed_1": "<absent>",
+   "seed_2": [],
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the seed's unit and SOB1's depth unit of the same seed (depth_only-s20260801), with the same declared fields differing"
+  },
+  {
+   "leaf": "derivation_checks.depth_loop_ufl_mse-s20260801.sob1_unit",
+   "seed_1": "<absent>",
+   "seed_2": "depth_only-s20260801",
+   "allowed_by": "derivation_checks",
+   "reason": "the derivation's checks name the seed's unit and SOB1's depth unit of the same seed (depth_only-s20260801), with the same declared fields differing"
+  },
+  {
+   "leaf": "design_sha256",
+   "seed_1": "cd823c49c158aa55e01577794048b42096fdb61cf7fd6e34ec07a2ea55a94767",
+   "seed_2": "79788092d13e3f8686bd424a2c4e341ebbf94d54f69b747329c45df1640a14bf",
+   "allowed_by": "design_sha256",
+   "reason": "this design's own bytes (the FL design with the seed's bookkeeping replaced)"
+  },
+  {
+   "leaf": "seed_decision.arm.0",
+   "seed_1": "depth_loop_rfl_mse",
+   "seed_2": "depth_loop_ufl_mse",
+   "allowed_by": "seed_decision",
+   "reason": "the maintainer's 2026-12-20 decision (seed 20260801, this kind)"
+  },
+  {
+   "leaf": "seed_decision.arm.1",
+   "seed_1": "depth_loop_ufl_mse",
+   "seed_2": "<absent>",
+   "allowed_by": "seed_decision",
+   "reason": "the maintainer's 2026-12-20 decision (seed 20260801, this kind)"
+  },
+  {
+   "leaf": "seed_decision.decision",
+   "seed_1": "maintainer brief 2026-12-14: one seed (20260726) per arm, both arms trained in parallel; no second seed",
+   "seed_2": "Maintainer 2026-12-20: 结束当前深度选层及前后补位规则的探索，暂不继续搜索新的保留层集合，也不为 R-FL-Next、U-FL-Next 追加 seed。下一项工作：对原版 U-FL（均匀选层、前一保留层补位、原复制初始化、循环 + MSE）进行第二个训练 seed 的重复性验证。候选为原版 depth_loop_ufl_mse；复用原版 U-FL 的保留层集合、16 个参数块、36 次逻辑执行及原来的前一保留层补位映射；使用封存的、尚未经过恢复训练的 U-FL 初始化权重，核对完整身份后复用现有物理对象。沿用既有 seed 顺序中的第二个 seed 20260801，与第一轮 20260726 分开登记；从原始初始化开始，完整执行原定 9,701 步，不从第一轮 final 或训练保存点开始。不修改已封存的 seed 1 计划、结果和证据，不重新构建相同初始化。沿用原版 U-FL 的教师及 revision、数据和数据包、packing 与截断规则、普通因果注意力、训练预算、优化器、学习率计划、精度、冻结规则、监控和评测协议；损失仍为 0.25 CE + KD + 2.5 hidden MSE，隐藏状态监督保持原来的逐逻辑位置对应。训练随机过程按原有 seed 机制运行；评测随机性继续使用既有协议，不随训练 seed 额外改变。复用现有对照结果；本次只新增原版 U-FL 的一个训练 seed，不自动扩展到 R、R-FL、V3-MSE-R、Next 或 Merge 的新训练，也不自动启动第三个 seed。付费执行在准备审核后另行授权。",
+   "allowed_by": "seed_decision",
+   "reason": "the maintainer's 2026-12-20 decision (seed 20260801, this kind)"
+  },
+  {
+   "leaf": "seed_decision.evaluation_seed",
+   "seed_1": "<absent>",
+   "seed_2": "the decoding protocol's own sampling seeds (nucleus_v1 :: seed_rule: base, item, turn and sample; independent of the model, the arm and the training seed)",
+   "allowed_by": "seed_decision",
+   "reason": "the maintainer's 2026-12-20 decision (seed 20260801, this kind)"
+  },
+  {
+   "leaf": "seed_decision.init",
+   "seed_1": "<absent>",
+   "seed_2": "U-FL's committed untrained init record (logs/stages/stage-1/depth_recurrence/inits/UFL/init_record.json): the same bytes and relay object as the first seed's; never the first seed's final or save points",
+   "allowed_by": "seed_decision",
+   "reason": "the maintainer's 2026-12-20 decision (seed 20260801, this kind)"
+  },
+  {
+   "leaf": "seed_decision.kind",
+   "seed_1": "v3_mse_fl_train",
+   "seed_2": "v3_mse_ufl_train_s20260801",
+   "allowed_by": "seed_decision",
+   "reason": "the maintainer's 2026-12-20 decision (seed 20260801, this kind)"
+  },
+  {
+   "leaf": "seed_decision.no_rule",
+   "seed_1": "descriptive: no winner, promotion threshold, second seed or baseline replacement",
+   "seed_2": "descriptive: no winner, promotion threshold, third seed or baseline replacement",
+   "allowed_by": "seed_decision",
+   "reason": "the maintainer's 2026-12-20 decision (seed 20260801, this kind)"
+  },
+  {
+   "leaf": "seed_decision.recipe",
+   "seed_1": "<absent>",
+   "seed_2": "SOB1's depth unit of seed 20260801 (depth_only-s20260801) with only training.changed_fields replaced (depth_merge/plan.py compares every other field): the training seed decides the data order as it did for D's and R's seed-20260801 units",
+   "allowed_by": "seed_decision",
+   "reason": "the maintainer's 2026-12-20 decision (seed 20260801, this kind)"
+  },
+  {
+   "leaf": "seed_decision.seed",
+   "seed_1": 20260726,
+   "seed_2": 20260801,
+   "allowed_by": "seed_decision",
+   "reason": "the maintainer's 2026-12-20 decision (seed 20260801, this kind)"
+  },
+  {
+   "leaf": "seed_decision.seed_order",
+   "seed_1": "<absent>",
+   "seed_2": "the second seed of the registered order [20260726, 20260801] (SOB1's depth plan :: seed_order)",
+   "allowed_by": "seed_decision",
+   "reason": "the maintainer's 2026-12-20 decision (seed 20260801, this kind)"
+  },
+  {
+   "leaf": "training_design.path",
+   "seed_1": "<absent>",
+   "seed_2": "configs/stages/stage-1/depth_recurrence/ufl_training_design_s20260801.json",
+   "allowed_by": "training_design",
+   "reason": "the plan names the registered extra design it was derived under (path and sha256)"
+  },
+  {
+   "leaf": "training_design.sha256",
+   "seed_1": "<absent>",
+   "seed_2": "79788092d13e3f8686bd424a2c4e341ebbf94d54f69b747329c45df1640a14bf",
+   "allowed_by": "training_design",
+   "reason": "the plan names the registered extra design it was derived under (path and sha256)"
+  },
+  {
+   "leaf": "unit_order.0",
+   "seed_1": "depth_loop_ufl_mse-s20260726",
+   "seed_2": "depth_loop_ufl_mse-s20260801",
+   "allowed_by": "unit_order",
+   "reason": "the seed's unit name"
+  },
+  {
+   "leaf": "units.0.config.out_dir",
+   "seed_1": "/workspace/depth_recurrence/units/depth_loop_ufl_mse-s20260726/train",
+   "seed_2": "/workspace/depth_recurrence/units/depth_loop_ufl_mse-s20260801/train",
+   "allowed_by": "units.0.config.out_dir",
+   "reason": "derived from the unit name (where the unit writes on the pod)"
+  },
+  {
+   "leaf": "units.0.config.run_name",
+   "seed_1": "dmr1_depth_loop_ufl_mse-s20260726",
+   "seed_2": "dmr1_depth_loop_ufl_mse-s20260801",
+   "allowed_by": "units.0.config.run_name",
+   "reason": "derived from the unit name"
+  },
+  {
+   "leaf": "units.0.config.seed",
+   "seed_1": 20260726,
+   "seed_2": 20260801,
+   "allowed_by": "units.0.config.seed",
+   "reason": "THE TRAINING SEED: 20260801 (the scientific change)"
+  },
+  {
+   "leaf": "units.0.effective_schedule.data_order",
+   "seed_1": "per-epoch torch.randperm over the 6467 packed sequences, seed 20260726 x 1,000,003 + epoch (aadistill.training.train.epoch_permutation)",
+   "seed_2": "per-epoch torch.randperm over the 6467 packed sequences, seed 20260801 x 1,000,003 + epoch (aadistill.training.train.epoch_permutation)",
+   "allowed_by": "units.0.effective_schedule.data_order",
+   "reason": "the description of the seed's data order (seed x 1,000,003 + epoch)"
+  },
+  {
+   "leaf": "units.0.seed",
+   "seed_1": 20260726,
+   "seed_2": 20260801,
+   "allowed_by": "units.0.seed",
+   "reason": "THE TRAINING SEED: 20260801 (the scientific change)"
+  },
+  {
+   "leaf": "units.0.unit",
+   "seed_1": "depth_loop_ufl_mse-s20260726",
+   "seed_2": "depth_loop_ufl_mse-s20260801",
+   "allowed_by": "units.0.unit",
+   "reason": "the seed's unit name"
+  }
+ ],
+ "rule": "the seed-2 plan against U-FL's frozen seed-20260726 plan, leaf by leaf (a leaf absent on one side compared as '<absent>'): only the training seed and what it derives differ; the weights, relay object, recipe, data, loss, monitor, schedule, evaluation and execution settings are equal"
+}

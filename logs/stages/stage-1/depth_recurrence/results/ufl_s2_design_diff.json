@@ -1,0 +1,1111 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.ufl_s2_design_diff/v1",
+ "fl_design": {
+  "path": "configs/stages/stage-1/depth_recurrence/v3_mse_fl_training_design.json",
+  "sha256": "cd823c49c158aa55e01577794048b42096fdb61cf7fd6e34ec07a2ea55a94767"
+ },
+ "design": "configs/stages/stage-1/depth_recurrence/ufl_training_design_s20260801.json",
+ "changed": [
+  {
+   "field": "analysis.beside",
+   "fl": "per task family, terminations (natural, degeneration, context limit), per-item transitions, decode speed, throughput and KV cache, every capability and behaviour unit; the hidden-state diagnostics (per-layer validation MSE with its ranking, state probe, per-execution error, the endpoints, the longest block); R as the Stage 1 depth baseline",
+   "this": "per task family, terminations (natural, degeneration, context limit), per-item transitions, decode speed, throughput and KV cache, every capability and behaviour unit; the hidden-state diagnostics (per-layer validation MSE with its ranking, state probe, per-execution error, the endpoints, the longest block); R as the Stage 1 depth baseline; per seed and mode: the fluid axes, the support units, generated tokens, natural terminations, repetition / degeneration stops and context-limit hits (right-censored in length; natural termination is not usable rollout), the recorded per-turn decode rates (not task throughput)",
+   "allowed_by": "analysis",
+   "why": "the frozen two-seed analysis"
+  },
+  {
+   "field": "analysis.comparisons.0.pair.0",
+   "fl": "depth_loop_rfl_mse-s20260726",
+   "this": "<absent>",
+   "allowed_by": "analysis",
+   "why": "the frozen two-seed analysis"
+  },
+  {
+   "field": "analysis.comparisons.0.pair.1",
+   "fl": "depth_loop_real_mse-s20260726",
+   "this": "<absent>",
+   "allowed_by": "analysis",
+   "why": "the frozen two-seed analysis"
+  },
+  {
+   "field": "analysis.comparisons.0.reads",
+   "fl": "the endpoint protection with the re-selection, together (R-FL vs R's mapping)",
+   "this": "<absent>",
+   "allowed_by": "analysis",
+   "why": "the frozen two-seed analysis"
+  },
+  {
+   "field": "analysis.comparisons.1.pair.0",
+   "fl": "depth_loop_ufl_mse-s20260726",
+   "this": "<absent>",
+   "allowed_by": "analysis",
+   "why": "the frozen two-seed analysis"
+  },
+  {
+   "field": "analysis.comparisons.1.pair.1",
+   "fl": "depth_loop_rfl_mse-s20260726",
+   "this": "<absent>",
+   "allowed_by": "analysis",
+   "why": "the frozen two-seed analysis"
+  },
+  {
+   "field": "analysis.comparisons.1.reads",
+   "fl": "uniform selection vs real-margin selection, both endpoint-preserving",
+   "this": "<absent>",
+   "allowed_by": "analysis",
+   "why": "the frozen two-seed analysis"
+  },
+  {
+   "field": "analysis.comparisons.2.pair.0",
+   "fl": "depth_loop_ufl_mse-s20260726",
+   "this": "<absent>",
+   "allowed_by": "analysis",
+   "why": "the frozen two-seed analysis"
+  },
+  {
+   "field": "analysis.comparisons.2.pair.1",
+   "fl": "depth_loop_real_mse-s20260726",
+   "this": "<absent>",
+   "allowed_by": "analysis",
+   "why": "the frozen two-seed analysis"
+  },
+  {
+   "field": "analysis.comparisons.2.reads",
+   "fl": "the uniform structure against the existing V3",
+   "this": "<absent>",
+   "allowed_by": "analysis",
+   "why": "the frozen two-seed analysis"
+  },
+  {
+   "field": "analysis.diagnostics",
+   "fl": "<absent>",
+   "this": "the training and validation curves (the same 64 validation sequences for both seeds, in a seed-dependent order; the state probe's two sequences may differ), the step-0 hidden-state error and the gradient monitor are diagnostics: never a substitute for the formal evaluation, no threshold, no stop",
+   "allowed_by": "analysis",
+   "why": "the frozen two-seed analysis"
+  },
+  {
+   "field": "analysis.modes",
+   "fl": "<absent>",
+   "this": "thinking (H-T) and non-thinking (H-N), each reported on its own; never one mode alone, never a mode-pooled figure",
+   "allowed_by": "analysis",
+   "why": "the frozen two-seed analysis"
+  },
+  {
+   "field": "analysis.module",
+   "fl": "<absent>",
+   "this": "depth_recurrence/ufl_seed2_result.py: written after the session, reading exactly this block (the readers of the FL result: fl_b_result, v3_mse_result); nothing here is chosen after the result",
+   "allowed_by": "analysis",
+   "why": "the frozen two-seed analysis"
+  },
+  {
+   "field": "analysis.no_rule",
+   "fl": "single seed, exploratory: no test, winner, promotion threshold, second seed or baseline replacement",
+   "this": "descriptive repeatability check of the U-FL recipe: no test, winner, promotion threshold, third seed or baseline replacement; R stays the Stage 1 depth baseline",
+   "allowed_by": "analysis",
+   "why": "the frozen two-seed analysis"
+  },
+  {
+   "field": "analysis.per_seed",
+   "fl": "<absent>",
+   "this": "each seed's correct / 570 and accuracy per mode: depth_loop_ufl_mse-s20260726 (sealed) and depth_loop_ufl_mse-s20260801 (this session); both seeds always reported, never only the better one",
+   "allowed_by": "analysis",
+   "why": "the frozen two-seed analysis"
+  },
+  {
+   "field": "analysis.randomness",
+   "fl": "<absent>",
+   "this": "two seeds do not characterize training randomness: the seed difference is one draw; the group-bootstrap intervals keep their registered meaning (item sampling at fixed checkpoints)",
+   "allowed_by": "analysis",
+   "why": "the frozen two-seed analysis"
+  },
+  {
+   "field": "analysis.references",
+   "fl": "<absent>",
+   "this": "seed-matched (AGENTS.md 4.3): U-FL minus R at 20260801 and at 20260726, each paired per item; over both seeds U-FL minus R with each item's two seeds kept together and resampled together (single_operator_budget.analysis.pair_comparison, test=False); V3-MSE-R beside the first seed only. All existing sealed evaluations, never re-run",
+   "allowed_by": "analysis",
+   "why": "the frozen two-seed analysis"
+  },
+  {
+   "field": "analysis.seed_difference",
+   "fl": "<absent>",
+   "this": "per mode depth_loop_ufl_mse-s20260801 minus depth_loop_ufl_mse-s20260726: the paired per-item difference with its percentile 95% group-bootstrap interval (single_operator_budget.analysis._paired) and the per-item transitions: item sampling at the two FIXED checkpoints, not training randomness",
+   "allowed_by": "analysis",
+   "why": "the frozen two-seed analysis"
+  },
+  {
+   "field": "analysis.set",
+   "fl": "<absent>",
+   "this": "eval-set-1, the 570-item static fluid formal core (558 independence groups), every registered unit of the full battery for completeness; development-exposed: not a new blind test",
+   "allowed_by": "analysis",
+   "why": "the frozen two-seed analysis"
+  },
+  {
+   "field": "analysis.statistic",
+   "fl": "the static fluid formal core (570 items, 558 independence groups), both modes: the paired per-item difference with its percentile 95% group-bootstrap interval, as every one-seed comparison of the depth experiments",
+   "this": "<absent>",
+   "allowed_by": "analysis",
+   "why": "the frozen two-seed analysis"
+  },
+  {
+   "field": "analysis.two_seed_mean",
+   "fl": "<absent>",
+   "this": "per mode, the mean of the two seeds' accuracies (descriptive); its interval resamples the 558 groups with BOTH seeds' results of each item together: the two evaluations of the same 570 items are never counted as 1,140 independent items",
+   "allowed_by": "analysis",
+   "why": "the frozen two-seed analysis"
+  },
+  {
+   "field": "authorizes",
+   "fl": "nothing: a v3_mse_fl_train grant would fund the one parallel session",
+   "this": "nothing: a v3_mse_ufl_train_s20260801 grant would fund the one training session",
+   "allowed_by": "authorizes",
+   "why": "the kind of this round"
+  },
+  {
+   "field": "comparator.r.arm",
+   "fl": "depth_margin_real",
+   "this": "<absent>",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r.baseline_id",
+   "fl": "stage1.depth.real_margin_v1",
+   "this": "<absent>",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r.evidence_dir",
+   "fl": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_214016/evidence/depth_margin_real-s20260726",
+   "this": "<absent>",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r.final_sha256",
+   "fl": "e8b05426a82b8dd555de95fc29d3459e22b84e85340c5165d02b1673d179933c",
+   "this": "<absent>",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r.finals_record.path",
+   "fl": "logs/stages/stage-1/depth_margin_selection/storage/finals_depth_margin_real.json",
+   "this": "<absent>",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r.finals_record.sha256",
+   "fl": "1a683a6ec190f77b2509294b194c1111df244db8fd26326cf17688eee1d40cb3",
+   "this": "<absent>",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r.kept_on",
+   "fl": "dev_box",
+   "this": "<absent>",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r.reuse",
+   "fl": "R's seed-20260726 training and evaluation, never retrained or re-evaluated",
+   "this": "<absent>",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r.secured_evaluation",
+   "fl": "~/aad-artifacts/stage1_depth_margin_selection/dms_train_20261204_214016/store/out",
+   "this": "<absent>",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r.seed",
+   "fl": 20260726,
+   "this": "<absent>",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r.training_plan.path",
+   "fl": "logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_real.json",
+   "this": "<absent>",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r.training_plan.sha256",
+   "fl": "716f05ad8d58e0ded1cbee8bc2fbd94a0d010b35f0b07da1dbc44e3f7454fbec",
+   "this": "<absent>",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r.training_run",
+   "fl": "dms_train_20261204_214016",
+   "this": "<absent>",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r.unit",
+   "fl": "depth_margin_real-s20260726",
+   "this": "<absent>",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260726.arm",
+   "fl": "<absent>",
+   "this": "depth_margin_real",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260726.baseline_id",
+   "fl": "<absent>",
+   "this": "stage1.depth.real_margin_v1",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260726.evidence_dir",
+   "fl": "<absent>",
+   "this": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_20261204_214016/evidence/depth_margin_real-s20260726",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260726.final_sha256",
+   "fl": "<absent>",
+   "this": "e8b05426a82b8dd555de95fc29d3459e22b84e85340c5165d02b1673d179933c",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260726.finals_record.path",
+   "fl": "<absent>",
+   "this": "logs/stages/stage-1/depth_margin_selection/storage/finals_depth_margin_real.json",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260726.finals_record.sha256",
+   "fl": "<absent>",
+   "this": "1a683a6ec190f77b2509294b194c1111df244db8fd26326cf17688eee1d40cb3",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260726.kept_on",
+   "fl": "<absent>",
+   "this": "dev_box",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260726.reuse",
+   "fl": "<absent>",
+   "this": "R's seed-20260726 training and evaluation, never retrained or re-evaluated",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260726.role",
+   "fl": "<absent>",
+   "this": "seed-matched reference at 20260726; the Stage 1 depth baseline",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260726.secured_evaluation",
+   "fl": "<absent>",
+   "this": "~/aad-artifacts/stage1_depth_margin_selection/dms_train_20261204_214016/store/out",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260726.seed",
+   "fl": "<absent>",
+   "this": 20260726,
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260726.training_plan.path",
+   "fl": "<absent>",
+   "this": "logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_real.json",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260726.training_plan.sha256",
+   "fl": "<absent>",
+   "this": "716f05ad8d58e0ded1cbee8bc2fbd94a0d010b35f0b07da1dbc44e3f7454fbec",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260726.training_run",
+   "fl": "<absent>",
+   "this": "dms_train_20261204_214016",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260726.unit",
+   "fl": "<absent>",
+   "this": "depth_margin_real-s20260726",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260801.arm",
+   "fl": "<absent>",
+   "this": "depth_margin_real",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260801.baseline_id",
+   "fl": "<absent>",
+   "this": "stage1.depth.real_margin_v1",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260801.evidence_dir",
+   "fl": "<absent>",
+   "this": "logs/stages/stage-1/depth_margin_selection/runs/dms_train_real_s20260801_20261207_095731/evidence/depth_margin_real-s20260801",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260801.final_sha256",
+   "fl": "<absent>",
+   "this": "c3e8584820a3d42c9fd590b02e680915ec6c740a05530dd54c92bdb9f674ccb5",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260801.finals_record.path",
+   "fl": "<absent>",
+   "this": "logs/stages/stage-1/depth_margin_selection/storage/finals_depth_margin_real_s20260801.json",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260801.finals_record.sha256",
+   "fl": "<absent>",
+   "this": "b1ed0fecb7cf04ca6690bb8555102c75ee715a8390d6f43cab1b6ef7c0e5785d",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260801.reuse",
+   "fl": "<absent>",
+   "this": "sealed training and evaluation, never retrained or re-evaluated; read from its committed evidence and secured store",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260801.role",
+   "fl": "<absent>",
+   "this": "seed-matched reference at 20260801 (R's sealed second seed)",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260801.run",
+   "fl": "<absent>",
+   "this": "dms_train_real_s20260801_20261207_095731",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260801.seed",
+   "fl": "<absent>",
+   "this": 20260801,
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260801.training_plan.path",
+   "fl": "<absent>",
+   "this": "logs/stages/stage-1/depth_margin_selection/plans/training_plan_depth_margin_real_s20260801.json",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260801.training_plan.sha256",
+   "fl": "<absent>",
+   "this": "e5d6ad475e7ff92369d5e4abec8e04171e81ca16b47bc46107e0b99a4288f55c",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.r_s20260801.unit",
+   "fl": "<absent>",
+   "this": "depth_margin_real-s20260801",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.u_fl_s20260726.result",
+   "fl": "<absent>",
+   "this": "logs/stages/stage-1/depth_recurrence/results/v3_mse_fl_result.json",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.u_fl_s20260726.reuse",
+   "fl": "<absent>",
+   "this": "sealed training and evaluation, never retrained or re-evaluated",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.u_fl_s20260726.role",
+   "fl": "<absent>",
+   "this": "the same recipe's first seed (sealed)",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.u_fl_s20260726.run",
+   "fl": "<absent>",
+   "this": "v3_mse_fl_train_20261215_153450",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.u_fl_s20260726.unit",
+   "fl": "<absent>",
+   "this": "depth_loop_ufl_mse-s20260726",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "comparator.v3_mse_r.role",
+   "fl": "<absent>",
+   "this": "existing reference at 20260726 only (no second seed exists and none is trained)",
+   "allowed_by": "comparator",
+   "why": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused"
+  },
+  {
+   "field": "derived_from_fl.path",
+   "fl": "<absent>",
+   "this": "configs/stages/stage-1/depth_recurrence/v3_mse_fl_training_design.json",
+   "allowed_by": "derived_from_fl",
+   "why": "names the design it is derived from"
+  },
+  {
+   "field": "derived_from_fl.rule",
+   "fl": "<absent>",
+   "this": "every key not replaced here is the FL design's, so U-FL's seed-20260726 recipe (design_diff lists each replaced key and why)",
+   "allowed_by": "derived_from_fl",
+   "why": "names the design it is derived from"
+  },
+  {
+   "field": "derived_from_fl.sha256",
+   "fl": "<absent>",
+   "this": "cd823c49c158aa55e01577794048b42096fdb61cf7fd6e34ec07a2ea55a94767",
+   "allowed_by": "derived_from_fl",
+   "why": "names the design it is derived from"
+  },
+  {
+   "field": "execution.after_release",
+   "fl": "each arm proceeds on its own; a failing arm keeps its last verified save point and its closeout record, and never stops the other; a later attempt resumes only the arms not done",
+   "this": "<absent>",
+   "allowed_by": "execution",
+   "why": "one arm, one session"
+  },
+  {
+   "field": "execution.mode",
+   "fl": "parallel: both arms in ONE session on ONE pod with two NVIDIA L40S, one training process per arm pinned to its own GPU (CUDA_VISIBLE_DEVICES), separate state, optimizer, save points, logs, finals and evaluations; no cross-model DDP, no shared GPU",
+   "this": "one arm, one session, one NVIDIA L40S (V3-MSE-R's and U-FL-Merge's single-arm chain); no pair, no shared GPU",
+   "allowed_by": "execution",
+   "why": "one arm, one session"
+  },
+  {
+   "field": "execution.release",
+   "fl": "neither arm takes its first optimizer step before both are READY (init, plan, data, teacher, GPU, engine check, budget and storage checked); one pod-wide barrier releases both, recording each side's ready, release and first-step times; a side that fails before READY, or a barrier timeout, stops both before any training (pair_driver)",
+   "this": "<absent>",
+   "allowed_by": "execution",
+   "why": "one arm, one session"
+  },
+  {
+   "field": "execution.settings.path",
+   "fl": "<absent>",
+   "this": "configs/stages/stage-1/depth_recurrence/execution_v3_mse_fl.json",
+   "allowed_by": "execution",
+   "why": "one arm, one session"
+  },
+  {
+   "field": "execution.settings.rule",
+   "fl": "<absent>",
+   "this": "U-FL's execution-only options, unchanged",
+   "allowed_by": "execution",
+   "why": "one arm, one session"
+  },
+  {
+   "field": "first_seed.evidence_dir",
+   "fl": "<absent>",
+   "this": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_train_20261215_153450/evidence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726",
+   "allowed_by": "first_seed",
+   "why": "seed 1's sealed records, pinned (never written)"
+  },
+  {
+   "field": "first_seed.final_sha256",
+   "fl": "<absent>",
+   "this": "ae09d2776e6b1a295ec81f5715676989b6275801020b2dbe4cd930e15cd7630a",
+   "allowed_by": "first_seed",
+   "why": "seed 1's sealed records, pinned (never written)"
+  },
+  {
+   "field": "first_seed.finals_record.path",
+   "fl": "<absent>",
+   "this": "logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_ufl_mse.json",
+   "allowed_by": "first_seed",
+   "why": "seed 1's sealed records, pinned (never written)"
+  },
+  {
+   "field": "first_seed.finals_record.sha256",
+   "fl": "<absent>",
+   "this": "3a927604b2edc7205acc25f05a48132d8cb3536da523316579a3f2c75c4c4bb7",
+   "allowed_by": "first_seed",
+   "why": "seed 1's sealed records, pinned (never written)"
+  },
+  {
+   "field": "first_seed.kind",
+   "fl": "<absent>",
+   "this": "v3_mse_fl_train",
+   "allowed_by": "first_seed",
+   "why": "seed 1's sealed records, pinned (never written)"
+  },
+  {
+   "field": "first_seed.pins.design.path",
+   "fl": "<absent>",
+   "this": "configs/stages/stage-1/depth_recurrence/v3_mse_fl_training_design.json",
+   "allowed_by": "first_seed",
+   "why": "seed 1's sealed records, pinned (never written)"
+  },
+  {
+   "field": "first_seed.pins.design.sha256",
+   "fl": "<absent>",
+   "this": "cd823c49c158aa55e01577794048b42096fdb61cf7fd6e34ec07a2ea55a94767",
+   "allowed_by": "first_seed",
+   "why": "seed 1's sealed records, pinned (never written)"
+  },
+  {
+   "field": "first_seed.pins.final.path",
+   "fl": "<absent>",
+   "this": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_train_20261215_153450/evidence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final.json",
+   "allowed_by": "first_seed",
+   "why": "seed 1's sealed records, pinned (never written)"
+  },
+  {
+   "field": "first_seed.pins.final.sha256",
+   "fl": "<absent>",
+   "this": "a8f8cd9b38f4688a2095be51e54b3d7f5780b998660b49e3f2e46f7698fb87e0",
+   "allowed_by": "first_seed",
+   "why": "seed 1's sealed records, pinned (never written)"
+  },
+  {
+   "field": "first_seed.pins.init_record.path",
+   "fl": "<absent>",
+   "this": "logs/stages/stage-1/depth_recurrence/inits/UFL/init_record.json",
+   "allowed_by": "first_seed",
+   "why": "seed 1's sealed records, pinned (never written)"
+  },
+  {
+   "field": "first_seed.pins.init_record.sha256",
+   "fl": "<absent>",
+   "this": "31129e69e4d4a7fa12472c629fb4f04469714a24f5ad9afe041ce372072c621e",
+   "allowed_by": "first_seed",
+   "why": "seed 1's sealed records, pinned (never written)"
+  },
+  {
+   "field": "first_seed.pins.plan.path",
+   "fl": "<absent>",
+   "this": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_ufl_mse.json",
+   "allowed_by": "first_seed",
+   "why": "seed 1's sealed records, pinned (never written)"
+  },
+  {
+   "field": "first_seed.pins.plan.sha256",
+   "fl": "<absent>",
+   "this": "123b8cf31efd0b6263cb28946ac6be9132e869ddc0a0e6dde4a23957a634237c",
+   "allowed_by": "first_seed",
+   "why": "seed 1's sealed records, pinned (never written)"
+  },
+  {
+   "field": "first_seed.pins.result.path",
+   "fl": "<absent>",
+   "this": "logs/stages/stage-1/depth_recurrence/results/v3_mse_fl_result.json",
+   "allowed_by": "first_seed",
+   "why": "seed 1's sealed records, pinned (never written)"
+  },
+  {
+   "field": "first_seed.pins.result.sha256",
+   "fl": "<absent>",
+   "this": "5f77134470bf97f61df25f2d908474ea83e904551aad5b3d50af7307378d98d7",
+   "allowed_by": "first_seed",
+   "why": "seed 1's sealed records, pinned (never written)"
+  },
+  {
+   "field": "first_seed.pins.savepoints.path",
+   "fl": "<absent>",
+   "this": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_train_20261215_153450/evidence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/savepoints.json",
+   "allowed_by": "first_seed",
+   "why": "seed 1's sealed records, pinned (never written)"
+  },
+  {
+   "field": "first_seed.pins.savepoints.sha256",
+   "fl": "<absent>",
+   "this": "4199b022a97e41c2e53fac8fae3843af072c7baaf7951bd795191ae83b3fe21b",
+   "allowed_by": "first_seed",
+   "why": "seed 1's sealed records, pinned (never written)"
+  },
+  {
+   "field": "first_seed.run",
+   "fl": "<absent>",
+   "this": "v3_mse_fl_train_20261215_153450",
+   "allowed_by": "first_seed",
+   "why": "seed 1's sealed records, pinned (never written)"
+  },
+  {
+   "field": "first_seed.secured_evidence",
+   "fl": "<absent>",
+   "this": "~/aad-artifacts/stage1_depth_recurrence/v3_mse_fl_train_20261215_153450/store/out/depth_loop_ufl_mse",
+   "allowed_by": "first_seed",
+   "why": "seed 1's sealed records, pinned (never written)"
+  },
+  {
+   "field": "first_seed.seed",
+   "fl": "<absent>",
+   "this": 20260726,
+   "allowed_by": "first_seed",
+   "why": "seed 1's sealed records, pinned (never written)"
+  },
+  {
+   "field": "first_seed.unchanged",
+   "fl": "<absent>",
+   "this": "its design, plan, init record, session, evidence, finals record and results stay exactly as recorded: nothing of this round writes them (first_seed_problems re-hashes each)",
+   "allowed_by": "first_seed",
+   "why": "seed 1's sealed records, pinned (never written)"
+  },
+  {
+   "field": "first_seed.unit",
+   "fl": "<absent>",
+   "this": "depth_loop_ufl_mse-s20260726",
+   "allowed_by": "first_seed",
+   "why": "seed 1's sealed records, pinned (never written)"
+  },
+  {
+   "field": "not_authorized.0",
+   "fl": "the dms_select_fl session and the formal training until their own grants",
+   "this": "the training session until its own grant",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.10",
+   "fl": "a cap raise or top-up",
+   "this": "a network volume or HF storage purchase",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.2",
+   "fl": "a second seed",
+   "this": "a third seed",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.3",
+   "fl": "V3-MSE-Mix",
+   "this": "a second seed of R-FL-Next, U-FL-Next, U-FL-Merge, R-FL or V3-MSE-R",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.4",
+   "fl": "a cosine, delta or other auxiliary loss",
+   "this": "new training of R, R-FL, V3-MSE-R, Next or Merge",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.5",
+   "fl": "a recurrence-aware margin search",
+   "this": "a new kept-layer search",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.6",
+   "fl": "19-layer inits",
+   "this": "rebuilding U-FL's init",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.7",
+   "fl": "R-FL or U-FL non-recurrent recovery",
+   "this": "resuming from the first seed's final or save points",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.8",
+   "fl": "retraining or re-evaluating R or V3-MSE-R",
+   "this": "retraining or re-evaluating any sealed unit",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "not_authorized.9",
+   "fl": "any V2 work",
+   "this": "a cap raise or top-up",
+   "allowed_by": "not_authorized",
+   "why": "this round's exclusions"
+  },
+  {
+   "field": "schema",
+   "fl": "aadistill.stage1.depth_recurrence.v3_mse_fl_training_design/v1",
+   "this": "aadistill.stage1.depth_recurrence.ufl_training_design_seed2/v1",
+   "allowed_by": "schema",
+   "why": "this design's own schema"
+  },
+  {
+   "field": "status",
+   "fl": "PREPARED 2026-12-14 at $0 (maintainer brief 2026-12-14): nothing granted, issued or run; the kind v3_mse_fl_train awaits its own grant after the dms_select_fl session has built both inits",
+   "this": "PREPARED 2026-12-20 (UTC) at $0 (maintainer decision 2026-12-20): nothing granted, issued or run; the kind v3_mse_ufl_train_s20260801 awaits its own grant after the preparation's review",
+   "allowed_by": "status",
+   "why": "this design's own status"
+  },
+  {
+   "field": "storage.archive.decision",
+   "fl": "<absent>",
+   "this": "maintainer decision 2026-12-20, item 6: 「继续优先清理有充分依据的临时文件，并使用开发机磁盘。共享物理对象不重复计数，迁移沿用核验和保留规则，不自动购买存储或扩大磁盘。」 The final's relay copy is removed under this plan only once the maintainer's grant accepts it (logs/stages/stage-1/depth_recurrence/budget/decisions.md)",
+   "allowed_by": "storage.archive",
+   "why": "the seed-2 final archived to the dev box after its evaluation"
+  },
+  {
+   "field": "storage.archive.dev_box_reserve_bytes",
+   "fl": "<absent>",
+   "this": 2147483648,
+   "allowed_by": "storage.archive",
+   "why": "the seed-2 final archived to the dev box after its evaluation"
+  },
+  {
+   "field": "storage.archive.dev_box_reserve_rule",
+   "fl": "<absent>",
+   "this": "what a fetch leaves free on the shared filesystem (the tool's reserve_bytes)",
+   "allowed_by": "storage.archive",
+   "why": "the seed-2 final archived to the dev box after its evaluation"
+  },
+  {
+   "field": "storage.archive.objects.final.config",
+   "fl": "<absent>",
+   "this": "config.json",
+   "allowed_by": "storage.archive",
+   "why": "the seed-2 final archived to the dev box after its evaluation"
+  },
+  {
+   "field": "storage.archive.objects.final.expected.dtype",
+   "fl": "<absent>",
+   "this": "F32",
+   "allowed_by": "storage.archive",
+   "why": "the seed-2 final archived to the dev box after its evaluation"
+  },
+  {
+   "field": "storage.archive.objects.final.expected.n_parameters",
+   "fl": "<absent>",
+   "this": 2003851776,
+   "allowed_by": "storage.archive",
+   "why": "the seed-2 final archived to the dev box after its evaluation"
+  },
+  {
+   "field": "storage.archive.objects.final.expected.num_hidden_layers",
+   "fl": "<absent>",
+   "this": 36,
+   "allowed_by": "storage.archive",
+   "why": "the seed-2 final archived to the dev box after its evaluation"
+  },
+  {
+   "field": "storage.archive.objects.final.fetch",
+   "fl": "<absent>",
+   "this": "any time after the final's sealed record (runs/<run_id>/evidence/<unit>/final.json) is secured: the local copy is a backup until the relay copy may go",
+   "allowed_by": "storage.archive",
+   "why": "the seed-2 final archived to the dev box after its evaluation"
+  },
+  {
+   "field": "storage.archive.objects.final.key",
+   "fl": "<absent>",
+   "this": null,
+   "allowed_by": "storage.archive",
+   "why": "the seed-2 final archived to the dev box after its evaluation"
+  },
+  {
+   "field": "storage.archive.objects.final.name",
+   "fl": "<absent>",
+   "this": "U-FL's seed-20260801 final (fp32, 16 blocks on 36 logical layers)",
+   "allowed_by": "storage.archive",
+   "why": "the seed-2 final archived to the dev box after its evaluation"
+  },
+  {
+   "field": "storage.archive.objects.final.product",
+   "fl": "<absent>",
+   "this": "depth_loop_ufl_mse-s20260801/final",
+   "allowed_by": "storage.archive",
+   "why": "the seed-2 final archived to the dev box after its evaluation"
+  },
+  {
+   "field": "storage.archive.objects.final.relay_copy_removed",
+   "fl": "<absent>",
+   "this": "only after a closed-out training session of this kind shows THIS final evaluated (ufl_seed2.retire_problems -> final_evaluated): its closeout COMPLETE with nothing unfinished, the unit's final this model.safetensors sha256 and both modes' sets complete and bound to it under the granted plan",
+   "allowed_by": "storage.archive",
+   "why": "the seed-2 final archived to the dev box after its evaluation"
+  },
+  {
+   "field": "storage.archive.objects.final.retention",
+   "fl": "<absent>",
+   "this": "logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_ufl_mse_s20260801.json",
+   "allowed_by": "storage.archive",
+   "why": "the seed-2 final archived to the dev box after its evaluation"
+  },
+  {
+   "field": "storage.archive.objects.final.sealed",
+   "fl": "<absent>",
+   "this": "logs/stages/stage-1/depth_recurrence/runs/<run_id>/evidence/depth_loop_ufl_mse-s20260801/final.json",
+   "allowed_by": "storage.archive",
+   "why": "the seed-2 final archived to the dev box after its evaluation"
+  },
+  {
+   "field": "storage.archive.objects.final.weights",
+   "fl": "<absent>",
+   "this": "model.safetensors",
+   "allowed_by": "storage.archive",
+   "why": "the seed-2 final archived to the dev box after its evaluation"
+  },
+  {
+   "field": "storage.archive.rule",
+   "fl": "<absent>",
+   "this": "the dev box keeps the seed-2 final for the long term: fetched from its verified relay record into the store, every file re-hashed against that record, the safetensors header and a tensor read back, its structure checked and its retention record rewritten (kept_on dev_box) BEFORE the relay copy goes; the relay copy is removed only after that, with no pod on the account, its tombstone first, the relay re-read and the local copy re-hashed (the relocation tool's procedure). A local copy added beside a relay copy frees nothing on the relay",
+   "allowed_by": "storage.archive",
+   "why": "the seed-2 final archived to the dev box after its evaluation"
+  },
+  {
+   "field": "storage.archive.stays_on_relay",
+   "fl": "<absent>",
+   "this": "U-FL's untrained init (the registered object at durable/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50, shared with U-FL-Next's init record): kept, never moved or re-uploaded by this round",
+   "allowed_by": "storage.archive",
+   "why": "the seed-2 final archived to the dev box after its evaluation"
+  },
+  {
+   "field": "storage.archive.store",
+   "fl": "<absent>",
+   "this": "~/aad-artifacts/stage1_depth_recurrence",
+   "allowed_by": "storage.archive",
+   "why": "the seed-2 final archived to the dev box after its evaluation"
+  },
+  {
+   "field": "storage.archive.tool",
+   "fl": "<absent>",
+   "this": "scripts/maintenance/consolidation/relocate_dms_option_a.py --ufl-s2-final RUN_ID [--fetch | --retire]",
+   "allowed_by": "storage.archive",
+   "why": "the seed-2 final archived to the dev box after its evaluation"
+  },
+  {
+   "field": "storage.finals_record",
+   "fl": "<absent>",
+   "this": "logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_ufl_mse_s20260801.json",
+   "allowed_by": "storage.finals_record",
+   "why": "the seed-2 final's own retention record (seed 1's stays as it is)"
+  },
+  {
+   "field": "storage.parallel",
+   "fl": "both arms' save-point rotations share the relay: every relay mutation of a rotation (upload, verify, handoff, removal) and each final's put holds one pod-wide lock, so at most one transient save point exists at a time (session.pair_relay_need)",
+   "this": "<absent>",
+   "allowed_by": "storage.parallel",
+   "why": "one arm: no shared relay lock"
+  },
+  {
+   "field": "storage.phase_2_finals._placement",
+   "fl": "each final kept on the relay like V3-MSE-R's; R's init, both R finals and V3-MSE-R's final are KEPT (protected, never deleted): their bytes and identity never change, their place may, by a verified relocation record (maintainer brief 2026-12-15)",
+   "this": "the seed-2 final is put on the relay by the session (its durability), then archived to the dev box after its evaluation (storage.archive); U-FL's init and seed-1 final, both FL inits, R's init and finals and V3-MSE-R's final are KEPT (never deleted, moved or overwritten by this round)",
+   "allowed_by": "storage.phase_2_finals",
+   "why": "the seed-2 final's placement during the session"
+  },
+  {
+   "field": "storage.phase_2_finals.placement.depth_loop_rfl_mse",
+   "fl": "relay",
+   "this": "<absent>",
+   "allowed_by": "storage.phase_2_finals",
+   "why": "the seed-2 final's placement during the session"
+  },
+  {
+   "field": "training.plan",
+   "fl": "<absent>",
+   "this": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_ufl_mse_s20260801.json",
+   "allowed_by": "training.plan",
+   "why": "the plan this design names (session.kind_plan reads it)"
+  },
+  {
+   "field": "training.plans.depth_loop_rfl_mse",
+   "fl": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_rfl_mse.json (depth_merge/plan.py --arm depth_loop_rfl_mse --init-record logs/stages/stage-1/depth_recurrence/inits/RFL/init_record.json)",
+   "this": "<absent>",
+   "allowed_by": "training.plans",
+   "why": "the arm's seed-2 plan path and command"
+  },
+  {
+   "field": "training.plans.depth_loop_ufl_mse",
+   "fl": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_ufl_mse.json (depth_merge/plan.py --arm depth_loop_ufl_mse --init-record logs/stages/stage-1/depth_recurrence/inits/UFL/init_record.json)",
+   "this": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_ufl_mse_s20260801.json (depth_merge/plan.py --arm depth_loop_ufl_mse --design configs/stages/stage-1/depth_recurrence/ufl_training_design_s20260801.json --init-record logs/stages/stage-1/depth_recurrence/inits/UFL/init_record.json)",
+   "allowed_by": "training.plans",
+   "why": "the arm's seed-2 plan path and command"
+  },
+  {
+   "field": "training.seed_decision.arm.0",
+   "fl": "depth_loop_rfl_mse",
+   "this": "depth_loop_ufl_mse",
+   "allowed_by": "training.seed_decision",
+   "why": "the maintainer's 2026-12-20 decision: the seed, the arm, the kind"
+  },
+  {
+   "field": "training.seed_decision.arm.1",
+   "fl": "depth_loop_ufl_mse",
+   "this": "<absent>",
+   "allowed_by": "training.seed_decision",
+   "why": "the maintainer's 2026-12-20 decision: the seed, the arm, the kind"
+  },
+  {
+   "field": "training.seed_decision.decision",
+   "fl": "maintainer brief 2026-12-14: one seed (20260726) per arm, both arms trained in parallel; no second seed",
+   "this": "Maintainer 2026-12-20: 结束当前深度选层及前后补位规则的探索，暂不继续搜索新的保留层集合，也不为 R-FL-Next、U-FL-Next 追加 seed。下一项工作：对原版 U-FL（均匀选层、前一保留层补位、原复制初始化、循环 + MSE）进行第二个训练 seed 的重复性验证。候选为原版 depth_loop_ufl_mse；复用原版 U-FL 的保留层集合、16 个参数块、36 次逻辑执行及原来的前一保留层补位映射；使用封存的、尚未经过恢复训练的 U-FL 初始化权重，核对完整身份后复用现有物理对象。沿用既有 seed 顺序中的第二个 seed 20260801，与第一轮 20260726 分开登记；从原始初始化开始，完整执行原定 9,701 步，不从第一轮 final 或训练保存点开始。不修改已封存的 seed 1 计划、结果和证据，不重新构建相同初始化。沿用原版 U-FL 的教师及 revision、数据和数据包、packing 与截断规则、普通因果注意力、训练预算、优化器、学习率计划、精度、冻结规则、监控和评测协议；损失仍为 0.25 CE + KD + 2.5 hidden MSE，隐藏状态监督保持原来的逐逻辑位置对应。训练随机过程按原有 seed 机制运行；评测随机性继续使用既有协议，不随训练 seed 额外改变。复用现有对照结果；本次只新增原版 U-FL 的一个训练 seed，不自动扩展到 R、R-FL、V3-MSE-R、Next 或 Merge 的新训练，也不自动启动第三个 seed。付费执行在准备审核后另行授权。",
+   "allowed_by": "training.seed_decision",
+   "why": "the maintainer's 2026-12-20 decision: the seed, the arm, the kind"
+  },
+  {
+   "field": "training.seed_decision.evaluation_seed",
+   "fl": "<absent>",
+   "this": "the decoding protocol's own sampling seeds (nucleus_v1 :: seed_rule: base, item, turn and sample; independent of the model, the arm and the training seed)",
+   "allowed_by": "training.seed_decision",
+   "why": "the maintainer's 2026-12-20 decision: the seed, the arm, the kind"
+  },
+  {
+   "field": "training.seed_decision.init",
+   "fl": "<absent>",
+   "this": "U-FL's committed untrained init record (logs/stages/stage-1/depth_recurrence/inits/UFL/init_record.json): the same bytes and relay object as the first seed's; never the first seed's final or save points",
+   "allowed_by": "training.seed_decision",
+   "why": "the maintainer's 2026-12-20 decision: the seed, the arm, the kind"
+  },
+  {
+   "field": "training.seed_decision.kind",
+   "fl": "v3_mse_fl_train",
+   "this": "v3_mse_ufl_train_s20260801",
+   "allowed_by": "training.seed_decision",
+   "why": "the maintainer's 2026-12-20 decision: the seed, the arm, the kind"
+  },
+  {
+   "field": "training.seed_decision.no_rule",
+   "fl": "descriptive: no winner, promotion threshold, second seed or baseline replacement",
+   "this": "descriptive: no winner, promotion threshold, third seed or baseline replacement",
+   "allowed_by": "training.seed_decision",
+   "why": "the maintainer's 2026-12-20 decision: the seed, the arm, the kind"
+  },
+  {
+   "field": "training.seed_decision.recipe",
+   "fl": "<absent>",
+   "this": "SOB1's depth unit of seed 20260801 (depth_only-s20260801) with only training.changed_fields replaced (depth_merge/plan.py compares every other field): the training seed decides the data order as it did for D's and R's seed-20260801 units",
+   "allowed_by": "training.seed_decision",
+   "why": "the maintainer's 2026-12-20 decision: the seed, the arm, the kind"
+  },
+  {
+   "field": "training.seed_decision.seed",
+   "fl": 20260726,
+   "this": 20260801,
+   "allowed_by": "training.seed_decision",
+   "why": "the maintainer's 2026-12-20 decision: the seed, the arm, the kind"
+  },
+  {
+   "field": "training.seed_decision.seed_order",
+   "fl": "<absent>",
+   "this": "the second seed of the registered order [20260726, 20260801] (SOB1's depth plan :: seed_order)",
+   "allowed_by": "training.seed_decision",
+   "why": "the maintainer's 2026-12-20 decision: the seed, the arm, the kind"
+  },
+  {
+   "field": "training.seeds.0",
+   "fl": 20260726,
+   "this": 20260801,
+   "allowed_by": "training.seeds",
+   "why": "the second seed of the registered order, 20260801"
+  },
+  {
+   "field": "training.unit_order.arms.0",
+   "fl": "depth_loop_rfl_mse",
+   "this": "depth_loop_ufl_mse",
+   "allowed_by": "training.unit_order",
+   "why": "the one arm at the one seed"
+  },
+  {
+   "field": "training.unit_order.arms.1",
+   "fl": "depth_loop_ufl_mse",
+   "this": "<absent>",
+   "allowed_by": "training.unit_order",
+   "why": "the one arm at the one seed"
+  },
+  {
+   "field": "training.unit_order.seeds.0",
+   "fl": 20260726,
+   "this": 20260801,
+   "allowed_by": "training.unit_order",
+   "why": "the one arm at the one seed"
+  }
+ ],
+ "outside_allowed": [],
+ "arm_against_u_fl_seed1": [
+  {
+   "field": "seeds.0",
+   "u_fl_seed1": 20260726,
+   "this": 20260801
+  }
+ ],
+ "arm_fields_allowed": [
+  "seeds"
+ ],
+ "arm_outside_allowed": [],
+ "arms_dropped": [
+  "depth_loop_rfl_mse"
+ ],
+ "allowed": {
+  "schema": "this design's own schema",
+  "status": "this design's own status",
+  "derived_from_fl": "names the design it is derived from",
+  "arms": "U-FL's entry alone (R-FL is not this round's); inside it only the seeds (ARM_ALLOWED)",
+  "training.seeds": "the second seed of the registered order, 20260801",
+  "training.unit_order": "the one arm at the one seed",
+  "training.plan": "the plan this design names (session.kind_plan reads it)",
+  "training.plans": "the arm's seed-2 plan path and command",
+  "training.seed_decision": "the maintainer's 2026-12-20 decision: the seed, the arm, the kind",
+  "storage.phase_2_finals": "the seed-2 final's placement during the session",
+  "storage.finals_record": "the seed-2 final's own retention record (seed 1's stays as it is)",
+  "storage.archive": "the seed-2 final archived to the dev box after its evaluation",
+  "storage.parallel": "one arm: no shared relay lock",
+  "first_seed": "seed 1's sealed records, pinned (never written)",
+  "comparator": "the first seed and the seed-matched references (R at both seeds; V3-MSE-R at 20260726), reused",
+  "analysis": "the frozen two-seed analysis",
+  "execution": "one arm, one session",
+  "not_authorized": "this round's exclusions",
+  "authorizes": "the kind of this round"
+ },
+ "rule": "the science may change only by the training seed; the run identities, plan path, finals record and archive, comparators, analysis and the single-arm execution are bookkeeping; the structure, init, recipe, data, steps, loss, monitor, evaluation and execution settings are U-FL's leaf for leaf"
+}

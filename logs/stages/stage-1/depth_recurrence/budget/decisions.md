@@ -1351,11 +1351,11 @@ New decision records of this owner are appended below.
     -10, inductive -8, deduction +12. No common mechanism is claimed.
   - Validation (teacher-forced, diagnostic): from step 1,212 to 9,701 every node is above the original arm's. Step 0
     apart: hidden MSE R-FL-Next 6.40 vs R-FL 253,146; U-FL-Next 124,163 vs U-FL 267.47.
-  (Wording of these two items and of the heading revised 2026-12-21 at the maintainer's review; see that entry.)
+  (Wording of these two items and of the heading revised 2026-12-20 at the maintainer's review; see that entry.)
   - Single seed, exploratory: no winner, threshold or second seed; R stays the Stage 1 depth baseline; not merged to
     main.
 
-## 2026-12-21 (UTC) — FL-Next accepted at review; the report's wording scoped ($0); no second seed, Next does not replace the current fill
+## 2026-12-20 (UTC) — FL-Next accepted at review; the report's wording scoped ($0); no second seed, Next does not replace the current fill
 
 - Context: the maintainer reviewed FL-Next (`FL_NEXT.md`, `results/fl_next_result.json`, commit df1c87e3).
 - Decision:
@@ -1388,3 +1388,50 @@ New decision records of this owner are appended below.
 - Expected upside: the record states what one seed under one budget and recipe shows, no more.
 - Risks: U-FL-Next against U-FL stays unresolved at one seed.
 - Revisit when: the maintainer's next research decision.
+
+## 2026-12-20 (UTC) — FL-Next closed; the layer-selection and fill-rule exploration ends; U-FL's second training seed prepared at $0 (READY_FOR_REVIEW)
+
+- Context: the maintainer accepted 4aefc215's five wording revisions and closed FL-Next (no more wording, training,
+  evaluation or diagnostics for it), then decided the next work.
+- Decision (maintainer, 2026-12-20; the full text is `ufl_training_design_s20260801.json :: training.seed_decision`):
+  - The current depth layer-selection and fill-rule exploration ends: no new kept-layer search, no seed for R-FL-Next
+    or U-FL-Next. A research-priority decision, never "selection is proven irrelevant", "every selection is
+    equivalent" or "uniform selection is best". The earlier "no second seed" of FL-Next stands; for U-FL the FL round's
+    2026-12-17 "no second seed for now" is superseded by this decision.
+  - Next: the original U-FL (`depth_loop_ufl_mse`: uniform selection, previous-kept fill, the untrained copy init,
+    recurrence + MSE) trained at the second seed of the registered order, 20260801, from its sealed untrained init
+    (the same bytes and relay object), the full 9,701 steps, both evaluation modes, registered apart from seed
+    20260726; seed 1's plan, results and evidence untouched; the init not rebuilt. The recipe, data, pack, packing,
+    attention, budget, optimizer, schedule, precision, freezing, monitor and evaluation protocol are U-FL's. The training
+    seed acts through the existing mechanism; the evaluation's randomness keeps its protocol.
+  - R stays the historical comparison baseline; Stage 1 stays OPEN. Only U-FL's one new seed: no new training of R,
+    R-FL, V3-MSE-R, Next or Merge, no third seed. Paid execution needs its own authorization after this preparation's
+    review. FL-Next's remaining $19.2547 does not fund it.
+- Prepared at $0 (`docs/stages/stage-1/depth_recurrence/UFL_SEED2.md`):
+  - design `configs/stages/stage-1/depth_recurrence/ufl_training_design_s20260801.json`, registered in
+    `depth_merge.common.EXTRA_DESIGNS` for `depth_loop_ufl_mse` (R's second seed's mechanism); its diff from the FL
+    design: 152 leaves, all under the allowed keys, the arm differing only by its seeds;
+  - plan `plans/training_plan_depth_loop_ufl_mse_s20260801.json` (`a7bd7476...`): 42 of 590 leaves differ from seed 1's
+    frozen plan, all the seed and what it derives; the unit's config differs in `seed`, `run_name`, `out_dir` alone;
+  - the seed's effects read from the trainer and the sealed pack (`results/ufl_s2_seed_effects.json`): the per-epoch
+    order of the 6,467 packed sequences, the one sequence the last step reads from a fourth epoch (exposure -889
+    supervised tokens) and the validation order (the state probe's two sequences); the pack, its packing and the
+    evaluation's sampling seeds are unchanged; the gradient monitor's fixed batches are seed 1's steps 0 and 4,850;
+  - the kind `v3_mse_ufl_train_s20260801` (one L40S, `kind_designs`, its own finals record and dev-box archive,
+    eight pre-issue checks `ufl_seed2.ready_for_issue`); `relocate_dms_option_a.py --ufl-s2-final RUN_ID`;
+  - the analysis frozen (both seeds per mode, their mean and paired difference with items' two seeds resampled
+    together, R at both seeds beside, V3-MSE-R at seed 20260726; descriptive, no multiplicity correction);
+  - quote (live 2026-12-20T19:17Z): expected $27.86; $36.1008 per session and cumulative; reserve $1.00; one L40S at
+    most $1.11/h, 150 GB; need $37.1008 against $34.7209 left under the $1,510 cap (short $2.3799; proposal: cap
+    $1,515) and a $39.7282 balance (sufficient); relay 40.00 GiB needed of 47.02 GiB; dev box peak 8.97 GiB of 42.13
+    GiB free; no cleanup needed;
+  - real entries at $0: `budget`; `issue --dry-run` refused at $36.10 by the cap's remainder and passed at $33.72 (a
+    scratch artifact); `launch --dry-run` passed every precheck up to the session-commit gate (no resource created);
+    the study's gates read-only (`results/ufl_s2_dry_runs.json`).
+- Alternatives considered: issuing at the $33.72 the cap leaves now (feasible, but the training deadline keeps 1.48 h
+  over the slowest measured training instead of 3.5 h); a top-up (not needed: the balance covers the need).
+- Expected upside: a second draw of the U-FL recipe at a fixed budget, reported beside the first, to read its
+  repeatability descriptively.
+- Risks: two seeds do not characterize training randomness; the seed-2 model's generation lengths are unknown until
+  its evaluation (the bound is 1.5 x the longest measured evaluation).
+- Revisit when: the maintainer's review of the preparation (grant, cap, archive plan).

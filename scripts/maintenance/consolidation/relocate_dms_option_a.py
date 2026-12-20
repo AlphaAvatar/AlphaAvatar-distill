@@ -13,6 +13,9 @@
                                                            # brief 2026-12-19): --fetch only while the dev-box plan
                                                            # keeps 2 GiB after every later write; --retire only after
                                                            # the pair kind's grant and U-FL-Merge's COMPLETE closeout
+        ... --ufl-s2-final RUN_ID [--fetch | --retire]     # U-FL's seed-20260801 final (its design's archive plan,
+                                                           # maintainer 2026-12-20): --retire only after a closed-out
+                                                           # session of its kind evaluated THAT final, and the grant
 
 The maintainer's brief of 2026-12-04 (eighth round, storage option A) authorizes exactly this: the V2-D final
 (b5d60710..., DMR1 variant 2) and the v1-new training-pre init (1d556a8d..., DMR1 arm depth_merge_split) move from the
@@ -206,6 +209,21 @@ def fl_next_final(arm: str) -> dict:
         raise SystemExit(str(exc)) from None
     o["fetch_problems"] = lambda: FN.relocation_fetch_problems(arm)
     o["retire_problems"] = lambda: FN.relocation_retire_problems(arm)
+    return o
+
+
+def ufl_s2_final(run_id: str) -> dict:
+    """U-FL's seed-20260801 final (maintainer decision 2026-12-20: the dev box keeps it): the object is the seed-2
+    design's archive plan (`ufl_seed2.archive_object`), the sha256 prefix and the producer its session's sealed
+    ``final.json``. ``--fetch`` needs only the sealed record; the relay copy is removed only once a closed-out session
+    of the kind shows THIS final evaluated in both modes under its plan and the kind's grant exists
+    (`ufl_seed2.retire_problems`) -- until then a resume attempt reads it from the relay."""
+    from stages.depth_recurrence import ufl_seed2 as US
+    try:
+        o = US.archive_object(run_id)
+    except US.Seed2Error as exc:
+        raise SystemExit(str(exc)) from None
+    o["retire_problems"] = lambda: US.retire_problems(run_id)
     return o
 
 
@@ -531,9 +549,12 @@ def main(argv=None) -> int:
                     help="U-FL-Merge's init, or its final with the training session's run id")
     ap.add_argument("--fl-next-final", choices=("depth_loop_rfl_mse", "depth_loop_ufl_mse"),
                     help="R-FL's or U-FL's final (FL-Next's relay room, maintainer brief 2026-12-19)")
+    ap.add_argument("--ufl-s2-final", metavar="RUN_ID",
+                    help="U-FL's seed-20260801 final, by its training session's run id (maintainer 2026-12-20)")
     a = ap.parse_args(argv)
     objects = ({f"dms_final_{a.dms_final[0]}": dms_final(*a.dms_final)} if a.dms_final
                else {f"fl_next_{a.fl_next_final}_final": fl_next_final(a.fl_next_final)} if a.fl_next_final
+               else {"ufl_s2_final": ufl_s2_final(a.ufl_s2_final)} if a.ufl_s2_final
                else {f"ufl_merge_{a.ufl_merge[0]}": ufl_merge(*a.ufl_merge[:2])} if a.ufl_merge
                else {"d_init": D_INIT} if a.d_init
                else {k: PHASE_B[k] for k in a.phase_b} if a.phase_b else OBJECTS)

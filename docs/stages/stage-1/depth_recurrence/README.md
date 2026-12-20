@@ -9,14 +9,25 @@ registered recipe and packing). It is DMR1's second variant (review report:
 pre-training gradient diagnostic on R's init is the only authorized work; section 4 keeps the 2026-11-26 design as it
 was. Stage 6 is not started.
 
-**Status (2026-12-21 UTC, latest): FL-Next COMPLETE and ACCEPTED** ([`FL_NEXT.md`](FL_NEXT.md), its header and
+**Status (2026-12-20 UTC, latest): U-FL's second training seed PREPARED at $0, READY_FOR_REVIEW; nothing granted**
+([`UFL_SEED2.md`](UFL_SEED2.md)). The maintainer closed FL-Next and the current layer-selection and fill-rule
+exploration, and asked for the original U-FL (uniform selection, previous-kept fill, the untrained copy init,
+recurrence + MSE) to be trained once more at seed 20260801 from its sealed untrained init, as a repeatability check.
+The kind `v3_mse_ufl_train_s20260801` trains `depth_loop_ufl_mse` under its own registered design
+(`ufl_training_design_s20260801.json`); its plan differs from seed 1's frozen plan only in the seed and what the seed
+derives (42 of 590 leaves). The seed controls the data order (and the validation order) alone; the pack, its packing
+and the evaluation's sampling seeds are unchanged. Quote $27.86 expected, $36.1008 cap and ceiling, $1.00 reserve, one
+L40S; the project cap is $2.38 short (proposal: $1,510 -> $1,515), the balance suffices. The FL round's 2026-12-17
+"no second seed for now" is superseded for U-FL by this decision; R-FL, R-FL-Next and U-FL-Next get no further seed.
+
+**Status (2026-12-20 UTC): FL-Next COMPLETE and ACCEPTED** ([`FL_NEXT.md`](FL_NEXT.md), its header and
 section 13.3). One pair session (`v3_mse_fl_next_train_20261219_124641`, $53.6149) trained and evaluated both arms; the
 maintainer accepted the execution, the main results, the evaluation binding and the closeout, and asked for a $0
 wording revision only. Under this seed, the fixed recovery budget and the recurrence + MSE recipe, the next-kept fill
 showed no overall gain: R-FL-Next fell below R-FL in both modes; U-FL-Next's point estimate is slightly lower, its
 difference not distinguished from zero (no proof of equivalence). Single seed, development-exposed eval-set-1,
 fixed-checkpoint item-group bootstrap, no multiplicity correction; not widened to "the next-kept fill is generally
-worse". No second seed; the next-kept fill does not replace the current schemes. R stays the Stage 1 depth baseline
+worse". No second seed of R-FL-Next or U-FL-Next; the next-kept fill does not replace the current schemes. R stays the Stage 1 depth baseline
 and Stage 1 stays OPEN; finals, inits and evidence stay as registered; not merged to main.
 
 **Status (2026-12-19 UTC): FL-Next science ACCEPTED, its revision PREPARED at $0, nothing granted;

@@ -28,6 +28,11 @@ Two kinds of U-FL-Merge (maintainer brief 2026-12-17; prepared at $0, NOT grante
 init from the teacher, `ufl_merge_build`) and ``ufl_merge_train`` (arm ``depth_loop_ufl_merge_mse``: U-FL's recovery
 from that init, eval-set-1 in both modes, one L40S), each funded by its own grant (`ufl_merge`).
 
+One single-arm kind of U-FL's second training seed (maintainer decision 2026-12-20; prepared at $0, NOT granted):
+``v3_mse_ufl_train_s20260801`` (arm ``depth_loop_ufl_mse``, seed 20260801 only, from U-FL's sealed untrained init, U-FL's
+recipe, its own engine check and eval-set-1 in both modes; one L40S), training under its own registered design
+(``kind_designs``: `depth_merge.common.EXTRA_DESIGNS`) and funded by its own grant (`ufl_seed2`).
+
 One pair kind of FL-Next (maintainer brief 2026-12-18; prepared at $0, NOT granted): ``v3_mse_fl_next_train`` (arms
 ``depth_loop_rfl_next_mse`` and ``depth_loop_ufl_next_mse``: R-FL's and U-FL's kept layers and untrained weights with
 each deleted logical position filled by the next kept layer, V3-MSE-R's recipe, eval-set-1 in both modes; one pod, two
@@ -95,6 +100,18 @@ FL_NEXT_TRAIN_FILES = ("configs/stages/stage-1/depth_recurrence/fl_next_training
                        "configs/stages/stage-1/depth_recurrence/recurrent_config_ufl_next.json",
                        "configs/stages/stage-1/depth_recurrence/base_config_real.json",
                        "configs/stages/stage-1/depth_margin_selection/fl_design.json")
+#: U-FL's second training seed (maintainer decision 2026-12-20; prepared at $0, NOT granted): the FL arm U-FL alone at
+#: seed 20260801 under its own registered design (`ufl_seed2`), one L40S; seed 1's kind and plan stay as they are
+UFL_S2_KIND = "v3_mse_ufl_train_s20260801"
+UFL_S2_ARM = "depth_loop_ufl_mse"
+UFL_S2_DESIGN = "configs/stages/stage-1/depth_recurrence/ufl_training_design_s20260801.json"
+UFL_S2_FILES = (UFL_S2_DESIGN,
+                "configs/stages/stage-1/depth_recurrence/v3_mse_fl_training_design.json",
+                "configs/stages/stage-1/depth_recurrence/execution_v3_mse_fl.json",
+                "configs/stages/stage-1/depth_recurrence/v3_mse_training_design.json",
+                "configs/stages/stage-1/depth_recurrence/recurrent_config_ufl.json",
+                "configs/stages/stage-1/depth_recurrence/base_config_real.json",
+                "configs/stages/stage-1/depth_margin_selection/fl_design.json")
 #: V3-MSE-R's pre-training gradient diagnostic (maintainer 2026-12-11): a measurement kind of its own, its own grant
 V3_KIND = "v3_mse_diag"
 V3_FILES = ("configs/stages/stage-1/depth_recurrence/v3_mse_design.json",
@@ -142,6 +159,14 @@ def fl_next_ready(arm: str | None, request: dict | None = None) -> dict:
     return FN.ready_for_issue(arm, request)
 
 
+def ufl_s2_ready(arm: str | None, request: dict | None = None) -> dict:
+    """U-FL seed 2's pre-issue readiness of THIS attempt (`ufl_seed2.ready_for_issue`): the design and plan as
+    derived, seed 1's records sealed, the same init, the seed-2 unit not done, the resume source this kind's own, no
+    pod or volume, the dev box's 2 GiB."""
+    from stages.depth_recurrence import ufl_seed2 as US
+    return US.ready_for_issue(arm, request)
+
+
 def _teacher() -> tuple[str, str]:
     d = S.DC.design()
     return d["teacher"]["model"], d["teacher"]["revision"]
@@ -153,11 +178,11 @@ VARIANT = S.Variant(
     build_kinds={V3_KIND: "depth_loop_real_mse_diagnostic", UFLM_BUILD_KIND: UFLM_ARM},
     kind_files={V3_KIND: V3_FILES, V3_TRAIN_KIND: V3_TRAIN_FILES, V3_FL_TRAIN_KIND: V3_FL_TRAIN_FILES,
                 UFLM_BUILD_KIND: UFLM_BUILD_FILES, UFLM_TRAIN_KIND: UFLM_TRAIN_FILES,
-                FL_NEXT_TRAIN_KIND: FL_NEXT_TRAIN_FILES},
+                FL_NEXT_TRAIN_KIND: FL_NEXT_TRAIN_FILES, UFL_S2_KIND: UFL_S2_FILES},
     scripts=tuple(f"scripts/stages/stage-1/depth_recurrence/{n}" for n in ("v3_mse.py", "v3_mse_driver.py",
                                                                            "v3_mse_training.py", "v3_mse_fl.py",
                                                                            "ufl_merge.py", "ufl_merge_build.py",
-                                                                           "fl_next.py"))
+                                                                           "fl_next.py", "ufl_seed2.py"))
     + ("scripts/stages/stage-1/depth_margin_selection/common.py",
        "scripts/stages/stage-1/depth_margin_selection/init_check.py"),
     custom={V3_KIND: S.CustomKind(
@@ -177,11 +202,15 @@ VARIANT = S.Variant(
                           "artifacts/stages/stage-2/teacher_modes/state_eval_hybrid_v3"),
             disk_gb=100, takes_deadline=True)},
     train_kinds={LOOP_KIND: ("depth_loop_kept", "depth_loop_split"), V3_TRAIN_KIND: (V3_ARM,),
-                 V3_FL_TRAIN_KIND: V3_FL_ARMS, UFLM_TRAIN_KIND: (UFLM_ARM,), FL_NEXT_TRAIN_KIND: FL_NEXT_ARMS},
+                 V3_FL_TRAIN_KIND: V3_FL_ARMS, UFLM_TRAIN_KIND: (UFLM_ARM,), FL_NEXT_TRAIN_KIND: FL_NEXT_ARMS,
+                 UFL_S2_KIND: (UFL_S2_ARM,)},
+    #: a later seed's kind trains its arm under the registered extra design (its plan, finals record and archive)
+    kind_designs={UFL_S2_KIND: UFL_S2_DESIGN},
     pair_kinds={V3_FL_TRAIN_KIND: V3_FL_ARMS, FL_NEXT_TRAIN_KIND: FL_NEXT_ARMS},
     #: FL-Next's pod: the FL pair's derived peak (146.2 GB, results/phase_b_storage_2026-12-15.json) plus its margin
     #: (`fl_next.container_disk`): the gate refuses a larger --disk-gb without the maintainer's approval
-    pair_disk_gb={FL_NEXT_TRAIN_KIND: 200}, issue_checks={FL_NEXT_TRAIN_KIND: fl_next_ready},
+    pair_disk_gb={FL_NEXT_TRAIN_KIND: 200},
+    issue_checks={FL_NEXT_TRAIN_KIND: fl_next_ready, UFL_S2_KIND: ufl_s2_ready},
     primary_kind=LOOP_KIND,
     identity_files=("configs/stages/stage-1/depth_recurrence/design.json",
                     "configs/stages/stage-1/depth_recurrence/recurrent_config.json",

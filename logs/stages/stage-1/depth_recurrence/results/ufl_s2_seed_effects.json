@@ -1,0 +1,224 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.ufl_s2_seed_effects/v1",
+ "computed_utc": "2026-12-20T19:23:31Z",
+ "plans": {
+  "seed_1": {
+   "path": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_ufl_mse.json",
+   "sha256": "123b8cf31efd0b6263cb28946ac6be9132e869ddc0a0e6dde4a23957a634237c"
+  },
+  "seed_2": {
+   "path": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_ufl_mse_s20260801.json",
+   "sha256": "a7bd747615c3c3a11658dd652b194362e7865432aeccc88eb757b25cd924b9c5"
+  }
+ },
+ "sob1_seed_units_differ_in": [
+  "config.out_dir",
+  "config.run_name",
+  "config.seed",
+  "effective_schedule.data_order",
+  "seed",
+  "unit"
+ ],
+ "seed_2_unit_config_differs_in": [
+  "out_dir",
+  "run_name",
+  "seed"
+ ],
+ "pack": {
+  "data_dir": "artifacts/stages/stage-2/teacher_modes/packs_6cat/A-MIX-6cat-sr",
+  "blocks_npz_sha256": "4c794692a1d6072ced81c2192aa3493b14dab9a6904132a44645c93107cdbfee",
+  "plan_binds": "4c794692a1d6072ced81c2192aa3493b14dab9a6904132a44645c93107cdbfee",
+  "bound": true,
+  "same_data_both_seeds": true,
+  "packing_spec": {
+   "packing": "sequential_truncate_v1",
+   "truncate": true,
+   "materialization": "prefix_restart_v1",
+   "shuffle": "sha256_keyed_v1",
+   "attention": "causal_continuous_positions_v1",
+   "sequence_length": 8192,
+   "shuffle_seed": 20261106
+  },
+  "rule": "the pack is sealed and the same file for both seeds: which turns share a packed sequence, their truncation and their prefix restarts are fixed by the pack's own build (packing_spec, shuffle_seed 20261106), never by the training seed"
+ },
+ "data_order": {
+  "rule": "per-epoch torch.randperm over the 6467 packed sequences, seed <seed> x 1,000,003 + epoch (aadistill.training.train.epoch_permutation)",
+  "code": "aadistill.training.train.epoch_permutation / stream_block_indices: block order is a pure function of (n_blocks, seed); a run's position is step x batch size",
+  "packed_sequences": 6467,
+  "optimizer_steps": 9701,
+  "batch_size": 2,
+  "sequences_read": 19402,
+  "full_epochs": 3,
+  "extra_sequences": 1,
+  "positions_reading_the_same_sequence": 5,
+  "per_seed": {
+   "20260726": {
+    "first_step_sequences": [
+     6246,
+     2499
+    ],
+    "last_step_sequences": [
+     3475,
+     1590
+    ],
+    "epoch_starts": {
+     "0": [
+      6246,
+      2499,
+      3801,
+      4739
+     ],
+     "1": [
+      4740,
+      1053,
+      3952,
+      3888
+     ],
+     "2": [
+      4348,
+      2087,
+      4479,
+      4034
+     ],
+     "3": [
+      1590,
+      227,
+      2171,
+      2927
+     ]
+    },
+    "sequences_read": 19402,
+    "each_sequence_read": {
+     "3": 6466,
+     "4": 1
+    },
+    "read_four_times": [
+     1590
+    ],
+    "supervised_token_exposure": 39462683,
+    "validation_order_first": [
+     47,
+     3,
+     43,
+     12
+    ],
+    "state_probe_validation_sequences": [
+     47,
+     3
+    ]
+   },
+   "20260801": {
+    "first_step_sequences": [
+     6118,
+     2536
+    ],
+    "last_step_sequences": [
+     1455,
+     5964
+    ],
+    "epoch_starts": {
+     "0": [
+      6118,
+      2536,
+      1473,
+      3115
+     ],
+     "1": [
+      14,
+      3372,
+      5371,
+      3580
+     ],
+     "2": [
+      5055,
+      870,
+      988,
+      2011
+     ],
+     "3": [
+      5964,
+      2814,
+      6276,
+      3800
+     ]
+    },
+    "sequences_read": 19402,
+    "each_sequence_read": {
+     "3": 6466,
+     "4": 1
+    },
+    "read_four_times": [
+     5964
+    ],
+    "supervised_token_exposure": 39461794,
+    "validation_order_first": [
+     57,
+     17,
+     20,
+     46
+    ],
+    "state_probe_validation_sequences": [
+     57,
+     17
+    ]
+   }
+  },
+  "exposure_difference": -889,
+  "plan_exposure_figure": 39460197,
+  "reading": "both seeds read every packed sequence three times (three full epochs) and ONE more sequence from a fourth epoch's permutation (9,701 steps x 2 = 3 x 6,467 + 1); which one is the seed's, so the supervised-token exposure differs by that one sequence's supervised tokens; the plan's figure counts the three full epochs"
+ },
+ "validation": {
+  "sequences": 64,
+  "evaluated_each_time": 64,
+  "every_steps": 1212,
+  "rule": "the trainer orders the validation sequences by epoch_permutation(n, seed + 777, 0); all 64 are evaluated at every node, so both seeds' validation losses are over the same sequences (order only); the state probe reads the FIRST two in that order, so its sequences may differ between seeds (diagnostic only)"
+ },
+ "gradient_monitor": {
+  "batches": [
+   {
+    "name": "diag_step_00000",
+    "block_indices": [
+     6246,
+     2499
+    ]
+   },
+   {
+    "name": "diag_step_04850",
+    "block_indices": [
+     1793,
+     372
+    ]
+   }
+  ],
+  "same_both_seeds": true,
+  "is_the_seeds_training_batch": {
+   "20260726": {
+    "diag_step_00000": true,
+    "diag_step_04850": true
+   },
+   "20260801": {
+    "diag_step_00000": false,
+    "diag_step_04850": false
+   }
+  },
+  "rule": "fixed packed-sequence indices in the config (v3_mse_design.json: seed 20260726's stream at steps 0 and 4,850): the monitor reads the same sequences in both seeds, so its readings stay comparable across seeds; under seed 20260801 they are not the batches the trainer takes at those steps (a diagnostic's meaning, declared; the monitor is read-only and changes no update)"
+ },
+ "nothing_else": {
+  "global_rng": "the trainer seeds no global RNG (no torch.manual_seed, random.seed or numpy seed in aadistill.training or the drivers); its only generator is epoch_permutation's own",
+  "dropout": "attention_dropout 0.0 (recurrent_config_ufl.json); no dropout module trains",
+  "lora": "none (lora.py's generator is unused)",
+  "gpu": "kernel-level floating-point nondeterminism is not controlled by any seed (as for seed 1)"
+ },
+ "evaluation": {
+  "decoding": "configs/shared/evaluation/decoding/nucleus_v1.json",
+  "seed_rule": {
+   "base": 20261024,
+   "key": "<namespace>|<item id>|<turn>|<sample>",
+   "namespace": "the evaluated unit's key <component>__<unit> (e.g. fluid_reasoning_720__dev_v1, stage3_capability_846__gsm8k): uncapped_eval reads it from the prompt file's stem, which dose_driver.evaluate_all stages as <component>__<unit>.jsonl; run_battery takes it as --seed-namespace",
+   "derivation": "int.from_bytes(sha256('<base>|<key>').digest()[:8], 'big') % 2**63",
+   "independent_of": "the model, the arm and the training seed: every checkpoint draws with the same seed for the same item, turn and sample"
+  },
+  "same_protocol_both_seeds": true,
+  "rule": "each sample's sampling seed is the protocol's (base, item, turn, sample), independent of the training seed: both seeds' evaluations draw with the same per-item seeds"
+ }
+}

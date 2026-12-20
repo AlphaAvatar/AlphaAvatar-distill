@@ -1,0 +1,201 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.ufl_s2_dry_runs/v1",
+ "run_id_used": "v3_mse_ufl_train_s20260801_20261220_191941",
+ "rule": "the real entry points at $0 (maintainer 2026-12-20, item 7): nothing granted, no artifact in any run directory (dry-run artifacts are written outside it and marked dry_run), no pod created; the account read-only",
+ "budget": {
+  "argv": [
+   "launch.py",
+   "budget",
+   "--kind",
+   "v3_mse_ufl_train_s20260801"
+  ],
+  "reads": "the proposal (no grant exists) and the live position",
+  "available_cap_usd": 33.72,
+  "binding": "project_remaining_less_reserve",
+  "parts": {
+   "per_session_cap": 36.1008,
+   "envelope_remaining": 36.1008,
+   "project_remaining_less_reserve": 33.7209,
+   "balance_less_reserve": 38.7282
+  },
+  "attempt_at_available": {
+   "feasible": true,
+   "driver_minutes": 1653.6,
+   "unit_deadline_hours": 24.24
+  }
+ },
+ "issue_at_proposed_cap": {
+  "argv": [
+   "launch.py",
+   "issue",
+   "--kind",
+   "v3_mse_ufl_train_s20260801",
+   "--run-id",
+   "v3_mse_ufl_train_s20260801_20261220_191941",
+   "--expected-usd",
+   "27.86",
+   "--hard-cap-usd",
+   "36.10",
+   "--dry-run",
+   "--out",
+   "<scratch>"
+  ],
+  "exit": 11,
+  "printed": "REFUSED at $0: $36.1 + the $1.0 reserve exceeds the $34.7209 the project cap leaves",
+  "reading": "the pre-issue checks (issue_checks) run before the reserve check and passed; the project cap's remainder is the one refusal"
+ },
+ "issue_at_available_cap": {
+  "argv": [
+   "launch.py",
+   "issue",
+   "--kind",
+   "v3_mse_ufl_train_s20260801",
+   "--run-id",
+   "v3_mse_ufl_train_s20260801_20261220_191941",
+   "--expected-usd",
+   "27.86",
+   "--hard-cap-usd",
+   "33.72",
+   "--dry-run",
+   "--out",
+   "<scratch>"
+  ],
+  "exit": 0,
+  "readiness_ok": true,
+  "readiness_problems": [],
+  "artifact": {
+   "kind": "v3_mse_ufl_train_s20260801",
+   "arm": "depth_loop_ufl_mse",
+   "plan": "logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_ufl_mse_s20260801.json",
+   "plan_sha256": "a7bd747615c3c3a11658dd652b194362e7865432aeccc88eb757b25cd924b9c5",
+   "init_record_sha256": "31129e69e4d4a7fa12472c629fb4f04469714a24f5ad9afe041ce372072c621e",
+   "resume_from": "",
+   "attempt": {
+    "cap_usd": 33.72,
+    "driver_minutes": 1653.6,
+    "unit_deadline_hours": 24.24,
+    "feasible": true
+   }
+  }
+ },
+ "launch_dry_run": {
+  "argv": [
+   "launch.py",
+   "launch",
+   "--kind",
+   "v3_mse_ufl_train_s20260801",
+   "--run-id",
+   "v3_mse_ufl_train_s20260801_20261220_191941",
+   "--session-commit",
+   "<HEAD 4aefc215>",
+   "--bundle",
+   "aad_autoinit_<c8>.bundle",
+   "--scr",
+   "<scratch>",
+   "--max-price",
+   "1.11",
+   "--disk-gb",
+   "150",
+   "--create-attempts",
+   "144",
+   "--create-retry-seconds",
+   "300",
+   "--dry-run",
+   "--authorization",
+   "<scratch>/auth.json"
+  ],
+  "exit": 12,
+  "provider_resource_created": null,
+  "prechecks": [
+   {
+    "check": "the_study_is_open",
+    "ok": true,
+    "message": "DMR1-R and its v3_mse_ufl_train_s20260801 kind are open"
+   },
+   {
+    "check": "the_artifact_is_this_studys_and_unused",
+    "ok": true,
+    "message": "a DMR1-R v3_mse_ufl_train_s20260801 artifact, unused"
+   },
+   {
+    "check": "the_gpu_and_price_are_the_grants",
+    "ok": true,
+    "message": "1 x NVIDIA L40S at no more than $1.11/h for the pod, as granted"
+   },
+   {
+    "check": "all_in_within_cap",
+    "ok": true,
+    "message": "all-in $33.7188 over 1789.53 min, inside $33.72"
+   },
+   {
+    "check": "the_storage_is_the_kinds",
+    "ok": true,
+    "message": "Container Disk 150 GB of the kind's 150 GB; no network volume"
+   },
+   {
+    "check": "the_study_identity_is_the_authorized_one",
+    "ok": true,
+    "message": "study identity e823f6bfab7b is the authorized one"
+   },
+   {
+    "check": "bound_files_are_in_the_session_commit",
+    "ok": true,
+    "message": "every bound file is in the session commit"
+   },
+   {
+    "check": "the_project_cap_holds_now",
+    "ok": true,
+    "message": "$33.72 inside the envelope ($36.1008) and the $34.7209 the project cap leaves now"
+   },
+   {
+    "check": "the_authorization_is_in_the_session_commit",
+    "ok": false,
+    "message": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_ufl_train_s20260801_20261220_191941/governance/authorization.json is not in session commit 4aefc2152faf as issued; commit it first"
+   }
+  ],
+  "account_balance": {
+   "ok": true,
+   "why": "the provider account holds $39.7282 against the $33.0832 this session must be able to fund"
+  },
+  "account_resources": {
+   "ok": true,
+   "why": "the provider account holds only the 0 resource(s) the records account for"
+  },
+  "budget_plan": {
+   "authorized_usd": 33.72,
+   "expected_minutes": 1683.6,
+   "hard_terminate_minutes": 1788.28,
+   "expected_usd": 31.1466,
+   "hard_terminate_usd": 33.0832
+  },
+  "bundle_on_relay": {
+   "ok": false,
+   "why": "the relay holds no transfer/aad_autoinit_4aefc215.bundle; stage it first"
+  },
+  "stopped_at": "the_authorization_is_in_the_session_commit: by design, a dry-run artifact is not committed; a real issue is committed first (the session commit) and the bundle staged"
+ },
+ "study_gates_read_only": {
+  "rule": "the launch's own study gates (depth_merge.session.gates), called directly on the dry-run artifact; the relay gate's reclaim step (a mutation) is not called: its need and the relay's answer are",
+  "the_kind_records_are_the_bound_ones": [],
+  "the_launch_runs_the_authorized_arm_and_plan": [],
+  "the_initialization_is_durable": [
+   true,
+   "depth_loop_ufl_mse's initialization is on the relay with its recorded hashes"
+  ],
+  "the_engine_validation_applies": [],
+  "the_relay_has_room (read-only parts)": {
+   "need_gib": 40.0,
+   "accepted": true,
+   "answer": "4 object(s), 40.00 GiB: ACCEPTED (200) 4/4 granted an upload action"
+  },
+  "the_dev_box_has_room": {
+   "free_gib": 42.13,
+   "evidence_bound_gib": 1.5,
+   "ok": true
+  },
+  "the_launch_is_the_artifacts_attempt": {
+   "artifact_hard_terminate": 1788.28,
+   "launch_plan_hard_terminate": 1788.28
+  }
+ }
+}
