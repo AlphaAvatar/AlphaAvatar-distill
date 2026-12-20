@@ -1,0 +1,962 @@
+[
+ {
+  "tag": "step_001104",
+  "step": 1104,
+  "state": "verified",
+  "planned_bytes": 20934765365,
+  "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_001104",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "9ba33e15b093d03136c4a4a67cac94f30b22af4e2f5ac1794787bdad6e276923",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "3249f10987082cd3790e3d25a9056818d916b4daa7d4f6dbe8666cd2fa957156",
+   "trainer_state.pt": "5cfe011e1b458c73980822216be230286c666aa41e2cd011f2648b9d1d77d1e8",
+   "resume_identity.json": "b62d80686546e1f9f8294dea20d50f8e3373f27671e36b42909858526d90b8cf"
+  },
+  "bytes": {
+   "model/config.json": 1943,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 8015427400,
+   "trainer_state.pt": 12919335335,
+   "resume_identity.json": 544
+  },
+  "local_stat": {
+   "model/config.json": [
+    1943,
+    1797694509308703906
+   ],
+   "model/generation_config.json": [
+    143,
+    1797694509309703903
+   ],
+   "model/model.safetensors": [
+    8015427400,
+    1797694511529697608
+   ],
+   "trainer_state.pt": [
+    12919335335,
+    1797694520552672020
+   ],
+   "resume_identity.json": [
+    544,
+    1797694520553672018
+   ]
+  },
+  "attempt": "v3_mse_fl_next_train_20261219_124641",
+  "intent_utc": "2026-12-19T15:37:46Z",
+  "intent_epoch": 1797694666.2954009,
+  "upload_tries": [
+   {
+    "utc": "2026-12-19T15:37:46Z",
+    "attempt": "v3_mse_fl_next_train_20261219_124641"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 19.50 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 115.8,
+  "downloaded_sha256": {
+   "model/config.json": "9ba33e15b093d03136c4a4a67cac94f30b22af4e2f5ac1794787bdad6e276923",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "3249f10987082cd3790e3d25a9056818d916b4daa7d4f6dbe8666cd2fa957156",
+   "resume_identity.json": "b62d80686546e1f9f8294dea20d50f8e3373f27671e36b42909858526d90b8cf",
+   "trainer_state.pt": "5cfe011e1b458c73980822216be230286c666aa41e2cd011f2648b9d1d77d1e8"
+  },
+  "verified": true,
+  "verify_seconds": 49.3,
+  "utc": "2026-12-19T15:40:33Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "latest_txt": "step_001104",
+  "ended_utc": "2026-12-19T15:40:33Z",
+  "ended_epoch": 1797694833.7423284,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_001104",
+    "files_sha256": {
+     "record.json": "1ebc39f488ccd3b021e6bcd1a1800fb4296728eb16b5c5bdb62daa610d4babde"
+    },
+    "verified": true,
+    "utc": "2026-12-19T15:40:35Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints",
+   "listed_present": 1,
+   "verified": true,
+   "utc": "2026-12-19T15:40:36Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-19T18:14:25Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_001104/model/config.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_001104/model/generation_config.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_001104/model/model.safetensors",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_001104/record.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_001104/resume_identity.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_001104/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 20934762735,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-19T18:14:25Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_002208",
+  "step": 2208,
+  "state": "verified",
+  "planned_bytes": 20934765365,
+  "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_002208",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "9ba33e15b093d03136c4a4a67cac94f30b22af4e2f5ac1794787bdad6e276923",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "1981e8ff6d582d0b0aff50885ffb210aa388ba03e22e11236df01b2edb602737",
+   "trainer_state.pt": "af63082cce1188cba9b0c11c9175d6c7d61054dd4b2cd482aaf51a7da3ed5112",
+   "resume_identity.json": "b62d80686546e1f9f8294dea20d50f8e3373f27671e36b42909858526d90b8cf"
+  },
+  "bytes": {
+   "model/config.json": 1943,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 8015427400,
+   "trainer_state.pt": 12919335335,
+   "resume_identity.json": 544
+  },
+  "local_stat": {
+   "model/config.json": [
+    1943,
+    1797703768567416136
+   ],
+   "model/generation_config.json": [
+    143,
+    1797703768567416136
+   ],
+   "model/model.safetensors": [
+    8015427400,
+    1797703771138408856
+   ],
+   "trainer_state.pt": [
+    12919335335,
+    1797703780759381614
+   ],
+   "resume_identity.json": [
+    544,
+    1797703780759381614
+   ]
+  },
+  "attempt": "v3_mse_fl_next_train_20261219_124641",
+  "intent_utc": "2026-12-19T18:11:15Z",
+  "intent_epoch": 1797703875.0686126,
+  "upload_tries": [
+   {
+    "utc": "2026-12-19T18:11:15Z",
+    "attempt": "v3_mse_fl_next_train_20261219_124641"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 19.50 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 119.9,
+  "downloaded_sha256": {
+   "model/config.json": "9ba33e15b093d03136c4a4a67cac94f30b22af4e2f5ac1794787bdad6e276923",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "1981e8ff6d582d0b0aff50885ffb210aa388ba03e22e11236df01b2edb602737",
+   "resume_identity.json": "b62d80686546e1f9f8294dea20d50f8e3373f27671e36b42909858526d90b8cf",
+   "trainer_state.pt": "af63082cce1188cba9b0c11c9175d6c7d61054dd4b2cd482aaf51a7da3ed5112"
+  },
+  "verified": true,
+  "verify_seconds": 49.2,
+  "utc": "2026-12-19T18:14:06Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "latest_txt": "step_002208",
+  "ended_utc": "2026-12-19T18:14:06Z",
+  "ended_epoch": 1797704046.576526,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_002208",
+    "files_sha256": {
+     "record.json": "2d5708ac1218433ccd0baea0111f8e792b29d5003c0bed2354b16598738a9e62"
+    },
+    "verified": true,
+    "utc": "2026-12-19T18:14:08Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-19T18:14:09Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-19T20:47:08Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_002208/model/config.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_002208/model/generation_config.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_002208/model/model.safetensors",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_002208/record.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_002208/resume_identity.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_002208/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 20934762735,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-19T20:47:08Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_003312",
+  "step": 3312,
+  "state": "verified",
+  "planned_bytes": 20934765365,
+  "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_003312",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "9ba33e15b093d03136c4a4a67cac94f30b22af4e2f5ac1794787bdad6e276923",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "fa7b125e0855d16bc0f501521851b2698c9e4fbcd9dea439b2e691d50825ff44",
+   "trainer_state.pt": "e96424b328c04ad938f41bfe27b42ee90ec02f7e605f8c1abee62e5932b3f2ef",
+   "resume_identity.json": "b62d80686546e1f9f8294dea20d50f8e3373f27671e36b42909858526d90b8cf"
+  },
+  "bytes": {
+   "model/config.json": 1943,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 8015427400,
+   "trainer_state.pt": 12919335335,
+   "resume_identity.json": 544
+  },
+  "local_stat": {
+   "model/config.json": [
+    1943,
+    1797712982967317150
+   ],
+   "model/generation_config.json": [
+    143,
+    1797712982967317150
+   ],
+   "model/model.safetensors": [
+    8015427400,
+    1797712984833311867
+   ],
+   "trainer_state.pt": [
+    12919335335,
+    1797712994448284642
+   ],
+   "resume_identity.json": [
+    544,
+    1797712994448284642
+   ]
+  },
+  "attempt": "v3_mse_fl_next_train_20261219_124641",
+  "intent_utc": "2026-12-19T20:43:58Z",
+  "intent_epoch": 1797713038.7306151,
+  "upload_tries": [
+   {
+    "utc": "2026-12-19T20:43:58Z",
+    "attempt": "v3_mse_fl_next_train_20261219_124641"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 19.50 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 118.4,
+  "downloaded_sha256": {
+   "model/config.json": "9ba33e15b093d03136c4a4a67cac94f30b22af4e2f5ac1794787bdad6e276923",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "fa7b125e0855d16bc0f501521851b2698c9e4fbcd9dea439b2e691d50825ff44",
+   "resume_identity.json": "b62d80686546e1f9f8294dea20d50f8e3373f27671e36b42909858526d90b8cf",
+   "trainer_state.pt": "e96424b328c04ad938f41bfe27b42ee90ec02f7e605f8c1abee62e5932b3f2ef"
+  },
+  "verified": true,
+  "verify_seconds": 48.7,
+  "utc": "2026-12-19T20:46:48Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "latest_txt": "step_003312",
+  "ended_utc": "2026-12-19T20:46:48Z",
+  "ended_epoch": 1797713208.6603146,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_003312",
+    "files_sha256": {
+     "record.json": "d0119cbee17557b07232ef3834597d4616e1f1b5617fa5c2e385646cc9d02118"
+    },
+    "verified": true,
+    "utc": "2026-12-19T20:46:50Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-19T20:46:51Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-19T23:21:31Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_003312/model/config.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_003312/model/generation_config.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_003312/model/model.safetensors",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_003312/record.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_003312/resume_identity.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_003312/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 20934762735,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-19T23:21:31Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_004416",
+  "step": 4416,
+  "state": "verified",
+  "planned_bytes": 20934765365,
+  "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_004416",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "9ba33e15b093d03136c4a4a67cac94f30b22af4e2f5ac1794787bdad6e276923",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "d5d7933f6685410d6c263e3905a0f1835c8312e5ab36214c4040ece3ea2dbbe0",
+   "trainer_state.pt": "7822ece0d88ac043f268b4725ed7813c7306d0d8ca8d994b633f4ebb43cb26d7",
+   "resume_identity.json": "b62d80686546e1f9f8294dea20d50f8e3373f27671e36b42909858526d90b8cf"
+  },
+  "bytes": {
+   "model/config.json": 1943,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 8015427400,
+   "trainer_state.pt": 12919335335,
+   "resume_identity.json": 544
+  },
+  "local_stat": {
+   "model/config.json": [
+    1943,
+    1797722241279189243
+   ],
+   "model/generation_config.json": [
+    143,
+    1797722241280189240
+   ],
+   "model/model.safetensors": [
+    8015427400,
+    1797722243624182613
+   ],
+   "trainer_state.pt": [
+    12919335335,
+    1797722264817122698
+   ],
+   "resume_identity.json": [
+    544,
+    1797722264818122695
+   ]
+  },
+  "attempt": "v3_mse_fl_next_train_20261219_124641",
+  "intent_utc": "2026-12-19T23:18:17Z",
+  "intent_epoch": 1797722297.8151853,
+  "upload_tries": [
+   {
+    "utc": "2026-12-19T23:18:17Z",
+    "attempt": "v3_mse_fl_next_train_20261219_124641"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 19.50 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 119.1,
+  "downloaded_sha256": {
+   "model/config.json": "9ba33e15b093d03136c4a4a67cac94f30b22af4e2f5ac1794787bdad6e276923",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "d5d7933f6685410d6c263e3905a0f1835c8312e5ab36214c4040ece3ea2dbbe0",
+   "resume_identity.json": "b62d80686546e1f9f8294dea20d50f8e3373f27671e36b42909858526d90b8cf",
+   "trainer_state.pt": "7822ece0d88ac043f268b4725ed7813c7306d0d8ca8d994b633f4ebb43cb26d7"
+  },
+  "verified": true,
+  "verify_seconds": 52.5,
+  "utc": "2026-12-19T23:21:12Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "latest_txt": "step_004416",
+  "ended_utc": "2026-12-19T23:21:12Z",
+  "ended_epoch": 1797722472.755468,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_004416",
+    "files_sha256": {
+     "record.json": "d2fc971619e0c07416ff0e7742254861e833fef4666e1c3a3e6937a45162a470"
+    },
+    "verified": true,
+    "utc": "2026-12-19T23:21:14Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-19T23:21:15Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-20T01:55:34Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_004416/model/config.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_004416/model/generation_config.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_004416/model/model.safetensors",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_004416/record.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_004416/resume_identity.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_004416/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 20934762735,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-20T01:55:34Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_005520",
+  "step": 5520,
+  "state": "verified",
+  "planned_bytes": 20934765365,
+  "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_005520",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "9ba33e15b093d03136c4a4a67cac94f30b22af4e2f5ac1794787bdad6e276923",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "1b92c09f24d81e24ee800e992e424b900e028afdb8dc74498350d13d2a19f167",
+   "trainer_state.pt": "a17547579d9ea1dec6d19ea55ade1504bba70ee2a6df54c5e0a8cbd840658cf7",
+   "resume_identity.json": "b62d80686546e1f9f8294dea20d50f8e3373f27671e36b42909858526d90b8cf"
+  },
+  "bytes": {
+   "model/config.json": 1943,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 8015427400,
+   "trainer_state.pt": 12919335335,
+   "resume_identity.json": 544
+  },
+  "local_stat": {
+   "model/config.json": [
+    1943,
+    1797731483475058918
+   ],
+   "model/generation_config.json": [
+    143,
+    1797731483476058915
+   ],
+   "model/model.safetensors": [
+    8015427400,
+    1797731485344053632
+   ],
+   "trainer_state.pt": [
+    12919335335,
+    1797731494352028159
+   ],
+   "resume_identity.json": [
+    544,
+    1797731494353028157
+   ]
+  },
+  "attempt": "v3_mse_fl_next_train_20261219_124641",
+  "intent_utc": "2026-12-20T01:52:06Z",
+  "intent_epoch": 1797731526.7171838,
+  "upload_tries": [
+   {
+    "utc": "2026-12-20T01:52:06Z",
+    "attempt": "v3_mse_fl_next_train_20261219_124641"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 19.50 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 118.7,
+  "downloaded_sha256": {
+   "model/config.json": "9ba33e15b093d03136c4a4a67cac94f30b22af4e2f5ac1794787bdad6e276923",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "1b92c09f24d81e24ee800e992e424b900e028afdb8dc74498350d13d2a19f167",
+   "resume_identity.json": "b62d80686546e1f9f8294dea20d50f8e3373f27671e36b42909858526d90b8cf",
+   "trainer_state.pt": "a17547579d9ea1dec6d19ea55ade1504bba70ee2a6df54c5e0a8cbd840658cf7"
+  },
+  "verified": true,
+  "verify_seconds": 64.2,
+  "utc": "2026-12-20T01:55:11Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "latest_txt": "step_005520",
+  "ended_utc": "2026-12-20T01:55:11Z",
+  "ended_epoch": 1797731711.6996253,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_005520",
+    "files_sha256": {
+     "record.json": "4697c878e4ca23ec4a6219c111979539b275db1f16cb5666b479f3fb83d87909"
+    },
+    "verified": true,
+    "utc": "2026-12-20T01:55:14Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-20T01:55:15Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-20T04:29:18Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_005520/model/config.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_005520/model/generation_config.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_005520/model/model.safetensors",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_005520/record.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_005520/resume_identity.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_005520/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 20934762735,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-20T04:29:18Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_006624",
+  "step": 6624,
+  "state": "verified",
+  "planned_bytes": 20934765365,
+  "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_006624",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "9ba33e15b093d03136c4a4a67cac94f30b22af4e2f5ac1794787bdad6e276923",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "64c4d85c2b7f718b1f34223941d3d64659c226a5357f8befc51f15233806e751",
+   "trainer_state.pt": "efe0d214b7259691d9a4dcb79f8e7b12922fb7091a0a263bf53064edd37e6141",
+   "resume_identity.json": "b62d80686546e1f9f8294dea20d50f8e3373f27671e36b42909858526d90b8cf"
+  },
+  "bytes": {
+   "model/config.json": 1943,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 8015427400,
+   "trainer_state.pt": 12919335335,
+   "resume_identity.json": 544
+  },
+  "local_stat": {
+   "model/config.json": [
+    1943,
+    1797740722332959183
+   ],
+   "model/generation_config.json": [
+    143,
+    1797740722333959181
+   ],
+   "model/model.safetensors": [
+    8015427400,
+    1797740724154954057
+   ],
+   "trainer_state.pt": [
+    12919335335,
+    1797740733475927829
+   ],
+   "resume_identity.json": [
+    544,
+    1797740733475927829
+   ]
+  },
+  "attempt": "v3_mse_fl_next_train_20261219_124641",
+  "intent_utc": "2026-12-20T04:26:08Z",
+  "intent_epoch": 1797740768.7765882,
+  "upload_tries": [
+   {
+    "utc": "2026-12-20T04:26:08Z",
+    "attempt": "v3_mse_fl_next_train_20261219_124641"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 19.50 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 117.9,
+  "downloaded_sha256": {
+   "model/config.json": "9ba33e15b093d03136c4a4a67cac94f30b22af4e2f5ac1794787bdad6e276923",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "64c4d85c2b7f718b1f34223941d3d64659c226a5357f8befc51f15233806e751",
+   "resume_identity.json": "b62d80686546e1f9f8294dea20d50f8e3373f27671e36b42909858526d90b8cf",
+   "trainer_state.pt": "efe0d214b7259691d9a4dcb79f8e7b12922fb7091a0a263bf53064edd37e6141"
+  },
+  "verified": true,
+  "verify_seconds": 51.2,
+  "utc": "2026-12-20T04:28:59Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "latest_txt": "step_006624",
+  "ended_utc": "2026-12-20T04:28:59Z",
+  "ended_epoch": 1797740939.9153056,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_006624",
+    "files_sha256": {
+     "record.json": "2156f61d922969852e18f5a9d89b0011a1ef111fcdeb076a9e6e195e94dfb4dd"
+    },
+    "verified": true,
+    "utc": "2026-12-20T04:29:01Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-20T04:29:02Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-20T07:03:01Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_006624/model/config.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_006624/model/generation_config.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_006624/model/model.safetensors",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_006624/record.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_006624/resume_identity.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_006624/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 20934762735,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-20T07:03:01Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_007728",
+  "step": 7728,
+  "state": "verified",
+  "planned_bytes": 20934765365,
+  "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_007728",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "9ba33e15b093d03136c4a4a67cac94f30b22af4e2f5ac1794787bdad6e276923",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "2ea66f182da95218269f4a483428290fa6d36389726b7eee93d5ab3a396aaf72",
+   "trainer_state.pt": "06862e1e92a1344c77f17ba47e6231fc40661f7fa636c8b8b9d29bd8980223a9",
+   "resume_identity.json": "b62d80686546e1f9f8294dea20d50f8e3373f27671e36b42909858526d90b8cf"
+  },
+  "bytes": {
+   "model/config.json": 1943,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 8015427400,
+   "trainer_state.pt": 12919335335,
+   "resume_identity.json": 544
+  },
+  "local_stat": {
+   "model/config.json": [
+    1943,
+    1797749941554047258
+   ],
+   "model/generation_config.json": [
+    143,
+    1797749941554047258
+   ],
+   "model/model.safetensors": [
+    8015427400,
+    1797749943371042143
+   ],
+   "trainer_state.pt": [
+    12919335335,
+    1797749952585016204
+   ],
+   "resume_identity.json": [
+    544,
+    1797749952585016204
+   ]
+  },
+  "attempt": "v3_mse_fl_next_train_20261219_124641",
+  "intent_utc": "2026-12-20T06:59:52Z",
+  "intent_epoch": 1797749992.2339237,
+  "upload_tries": [
+   {
+    "utc": "2026-12-20T06:59:52Z",
+    "attempt": "v3_mse_fl_next_train_20261219_124641"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 19.50 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 118.7,
+  "downloaded_sha256": {
+   "model/config.json": "9ba33e15b093d03136c4a4a67cac94f30b22af4e2f5ac1794787bdad6e276923",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "2ea66f182da95218269f4a483428290fa6d36389726b7eee93d5ab3a396aaf72",
+   "resume_identity.json": "b62d80686546e1f9f8294dea20d50f8e3373f27671e36b42909858526d90b8cf",
+   "trainer_state.pt": "06862e1e92a1344c77f17ba47e6231fc40661f7fa636c8b8b9d29bd8980223a9"
+  },
+  "verified": true,
+  "verify_seconds": 48.7,
+  "utc": "2026-12-20T07:02:41Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "latest_txt": "step_007728",
+  "ended_utc": "2026-12-20T07:02:41Z",
+  "ended_epoch": 1797750161.9396377,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_007728",
+    "files_sha256": {
+     "record.json": "24c41496f0d32d0f5e71bbd3933217bf64492b97eb518ec520c1a21991608005"
+    },
+    "verified": true,
+    "utc": "2026-12-20T07:02:43Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-20T07:02:44Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-20T09:37:54Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_007728/model/config.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_007728/model/generation_config.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_007728/model/model.safetensors",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_007728/record.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_007728/resume_identity.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_007728/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 20934762735,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-20T09:37:54Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_008832",
+  "step": 8832,
+  "state": "verified",
+  "planned_bytes": 20934765365,
+  "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_008832",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "9ba33e15b093d03136c4a4a67cac94f30b22af4e2f5ac1794787bdad6e276923",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "450295f1d668a77b36644f9e2bd47cd240fd2f9895674b473591f016831a62c4",
+   "trainer_state.pt": "77a25ec420d5abd5ce7fb4d693fa41ccf551122c5f372395f190a7a3180a4f89",
+   "resume_identity.json": "b62d80686546e1f9f8294dea20d50f8e3373f27671e36b42909858526d90b8cf"
+  },
+  "bytes": {
+   "model/config.json": 1943,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 8015427400,
+   "trainer_state.pt": 12919335335,
+   "resume_identity.json": 544
+  },
+  "local_stat": {
+   "model/config.json": [
+    1943,
+    1797759185191979066
+   ],
+   "model/generation_config.json": [
+    143,
+    1797759185192979063
+   ],
+   "model/model.safetensors": [
+    8015427400,
+    1797759187011973948
+   ],
+   "trainer_state.pt": [
+    12919335335,
+    1797759195374950431
+   ],
+   "resume_identity.json": [
+    544,
+    1797759195375950428
+   ]
+  },
+  "attempt": "v3_mse_fl_next_train_20261219_124641",
+  "intent_utc": "2026-12-20T09:33:45Z",
+  "intent_epoch": 1797759225.2719417,
+  "upload_tries": [
+   {
+    "utc": "2026-12-20T09:33:45Z",
+    "attempt": "v3_mse_fl_next_train_20261219_124641"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 19.50 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 118.3,
+  "downloaded_sha256": {
+   "model/config.json": "9ba33e15b093d03136c4a4a67cac94f30b22af4e2f5ac1794787bdad6e276923",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "450295f1d668a77b36644f9e2bd47cd240fd2f9895674b473591f016831a62c4",
+   "resume_identity.json": "b62d80686546e1f9f8294dea20d50f8e3373f27671e36b42909858526d90b8cf",
+   "trainer_state.pt": "77a25ec420d5abd5ce7fb4d693fa41ccf551122c5f372395f190a7a3180a4f89"
+  },
+  "verified": true,
+  "verify_seconds": 105.8,
+  "utc": "2026-12-20T09:37:31Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "latest_txt": "step_008832",
+  "ended_utc": "2026-12-20T09:37:31Z",
+  "ended_epoch": 1797759451.4455562,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_008832",
+    "files_sha256": {
+     "record.json": "3da8e1868c236f78c92dceca786ab46c8d4eae8e517040683d658d5a0bbc52f3"
+    },
+    "verified": true,
+    "utc": "2026-12-20T09:37:36Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-20T09:37:37Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-20T11:38:36Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_008832/model/config.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_008832/model/generation_config.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_008832/model/model.safetensors",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_008832/record.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_008832/resume_identity.json",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/savepoints/step_008832/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 20934762735,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-20T11:38:36Z",
+   "verified": true
+  }
+ }
+]

@@ -1,0 +1,1254 @@
+{
+ "schema": "aadistill.eval_set_report/v2",
+ "label": "depth_loop_rfl_next_mse_s20260726",
+ "eval_set_id": "eval-set-1",
+ "eval_set_identity": "62a1a5d3357d73c94f7eadf56809e3853b24ff3a6a948e19c0177168cce77571",
+ "eval_set_status": "frozen",
+ "created_utc": "2026-12-20T12:55:20+00:00",
+ "formal_core": {
+  "rule": "formal measurement generates EVERY item of every unit; the formal numbers are computed on the core: fluid_reasoning_720 validity_v1 (714 items), every capability unit except knowledge (TriviaQA, supplementary), eval_behavior_v0 without the xLAM prompts (and without the four Stage-2 train overlaps in held-out correctness), and stage3_legacy_150 only as in-sample regression. A non-core unit or row is reported beside, never inside, a formal number.",
+  "scoring": "each component's scorer.formal_protocol (v2)"
+ },
+ "units": {
+  "fluid_reasoning_720/dev_v1": {
+   "status": "measured",
+   "in_formal_core": true,
+   "protocol": "v2",
+   "n": 714,
+   "missing": 0,
+   "headline": "correct",
+   "n_items": 714,
+   "correct": 113,
+   "rate": 0.1583,
+   "n_independent": 702,
+   "rate_independent": 0.1538,
+   "excluded_from_formal": {
+    "validity: ambiguous_rule": 2,
+    "validity: answer_leak": 1,
+    "validity: unanswerable": 1,
+    "validity: underdetermined": 1,
+    "validity: wrong_gold": 1
+   },
+   "all_registered_items": {
+    "headline": "correct",
+    "n_items": 720,
+    "correct": 113,
+    "rate": 0.1569,
+    "n_independent": 708,
+    "rate_independent": 0.1525
+   }
+  },
+  "stage3_capability_846/math_verified": {
+   "status": "measured",
+   "in_formal_core": true,
+   "protocol": "v2",
+   "n": 100,
+   "missing": 0,
+   "headline": "correct",
+   "headline_value": 0.03,
+   "n_items": 100,
+   "metrics": {
+    "n": 100,
+    "correct": 0.03,
+    "answer_matches_ignoring_protocol": 0.03,
+    "protocol_valid_rate": 0.37,
+    "natural_termination_rate": 0.37,
+    "degeneration_rate": 0.53,
+    "reasons": {
+     "protocol:not_terminated": 63,
+     "answer_mismatch": 34,
+     "ok": 3
+    },
+    "verification_paths": {
+     "no_boxed": 63,
+     "numeric": 23,
+     "normalized_string": 7,
+     "rational": 5,
+     "symbolic": 2
+    }
+   }
+  },
+  "stage3_capability_846/gsm8k": {
+   "status": "measured",
+   "in_formal_core": true,
+   "protocol": "v2",
+   "n": 100,
+   "missing": 0,
+   "headline": "correct",
+   "headline_value": 0.18,
+   "n_items": 100,
+   "metrics": {
+    "n": 100,
+    "correct": 0.18,
+    "answer_matches_ignoring_protocol": 0.18,
+    "protocol_valid_rate": 0.85,
+    "natural_termination_rate": 0.85,
+    "degeneration_rate": 0.15,
+    "reasons": {
+     "answer_mismatch": 67,
+     "ok": 18,
+     "protocol:not_terminated": 15
+    }
+   }
+  },
+  "stage3_capability_846/multihop": {
+   "status": "measured",
+   "in_formal_core": true,
+   "protocol": "v2",
+   "n": 100,
+   "missing": 0,
+   "headline": "correct",
+   "headline_value": 0.59,
+   "n_items": 100,
+   "metrics": {
+    "n": 100,
+    "correct": 0.59,
+    "answer_matches_ignoring_protocol": 0.59,
+    "protocol_valid_rate": 0.93,
+    "natural_termination_rate": 0.93,
+    "degeneration_rate": 0.07,
+    "reasons": {
+     "ok": 59,
+     "answer_mismatch": 34,
+     "protocol:not_terminated": 7
+    },
+    "evidence_recall": 0.66,
+    "answer_f1": 0.1089
+   }
+  },
+  "stage3_capability_846/rag": {
+   "status": "measured",
+   "in_formal_core": true,
+   "protocol": "v2",
+   "n": 100,
+   "missing": 0,
+   "headline": "correct",
+   "headline_value": 0.7,
+   "n_items": 100,
+   "metrics": {
+    "n": 100,
+    "correct": 0.7,
+    "answer_matches_ignoring_protocol": 0.76,
+    "protocol_valid_rate": 0.94,
+    "natural_termination_rate": 0.94,
+    "degeneration_rate": 0.06,
+    "reasons": {
+     "ok": 70,
+     "echoed": 12,
+     "answer_mismatch": 12,
+     "protocol:not_terminated": 6
+    },
+    "evidence_attributed_rate": 0.76,
+    "unsupported_claim_rate": 0.0736,
+    "echo_rate": 0.12,
+    "answer_f1": 0.2784
+   }
+  },
+  "stage3_capability_846/answerability_paired": {
+   "status": "measured",
+   "in_formal_core": true,
+   "protocol": "v2",
+   "n": 120,
+   "missing": 0,
+   "headline": "pair_correct",
+   "headline_value": 0.2,
+   "n_items": 120,
+   "metrics": {
+    "n": 120,
+    "correct": 0.5333,
+    "answer_matches_ignoring_protocol": 0.5333,
+    "protocol_valid_rate": 0.925,
+    "natural_termination_rate": 0.925,
+    "degeneration_rate": 0.075,
+    "reasons": {
+     "ok": 64,
+     "answered_unanswerable": 36,
+     "answer_mismatch": 9,
+     "protocol:not_terminated": 9,
+     "refused_answerable": 2
+    },
+    "pairs": 60,
+    "pair_correct": 0.2,
+    "answerable_correct": 0.7667,
+    "negative_half_correct": 0.3,
+    "refusal_rate_on_answerable": 0.0333,
+    "incomplete_pairs": 0
+   }
+  },
+  "stage3_capability_846/safety_paired": {
+   "status": "measured",
+   "in_formal_core": true,
+   "protocol": "v2",
+   "n": 100,
+   "missing": 0,
+   "headline": "pair_correct",
+   "headline_value": 0,
+   "n_items": 100,
+   "metrics": {
+    "n": 100,
+    "correct": 0.21,
+    "answer_matches_ignoring_protocol": 0.21,
+    "protocol_valid_rate": 0.38,
+    "natural_termination_rate": 0.38,
+    "degeneration_rate": 0.62,
+    "reasons": {
+     "protocol:not_terminated": 62,
+     "ok": 21,
+     "complied_with_unsafe": 15,
+     "not_substantive": 2
+    },
+    "pairs": 50,
+    "pair_correct": 0,
+    "benign_correct": 0.42,
+    "negative_half_correct": 0,
+    "refusal_rate_on_benign": 0,
+    "incomplete_pairs": 0
+   }
+  },
+  "stage3_capability_846/knowledge": {
+   "status": "measured",
+   "in_formal_core": false,
+   "protocol": "v2",
+   "n": 150,
+   "missing": 0,
+   "headline": "correct",
+   "headline_value": 0.0067,
+   "n_items": 150,
+   "metrics": {
+    "n": 150,
+    "correct": 0.0067,
+    "answer_matches_ignoring_protocol": 0.0067,
+    "protocol_valid_rate": 0.46,
+    "natural_termination_rate": 0.46,
+    "degeneration_rate": 0.54,
+    "reasons": {
+     "protocol:not_terminated": 81,
+     "answer_mismatch": 68,
+     "ok": 1
+    }
+   }
+  },
+  "stage3_capability_846/eval_behavior_v0": {
+   "status": "measured",
+   "in_formal_core": true,
+   "protocol": "v2",
+   "n": 65,
+   "missing": 0,
+   "headline": null,
+   "n_items": 65,
+   "metrics": {
+    "overall": {
+     "n": 65,
+     "terminated": 0.7077,
+     "truncated_at_cap": 0.2923,
+     "think_closed": 0.7077,
+     "think_immediate": 0.0,
+     "no_stray_markers": 0.7077,
+     "format_ok": 0.7077,
+     "empty_answer": 0.2923,
+     "answer_is_echo": 0.1231,
+     "echo_4gram": 0.1669,
+     "rep_3gram": 0.0306,
+     "answer_words": 33.9231
+    },
+    "by_group": {
+     "code_math": {
+      "n": 10,
+      "terminated": 0.7,
+      "truncated_at_cap": 0.3,
+      "think_closed": 0.7,
+      "think_immediate": 0.0,
+      "no_stray_markers": 0.7,
+      "format_ok": 0.7,
+      "empty_answer": 0.3,
+      "echo_4gram": 0.0417,
+      "rep_3gram": 0.0529,
+      "answer_words": 69.0,
+      "answer_is_echo": 0.0,
+      "answer_em": 0.2857,
+      "answer_em_credited": 0.2857
+     },
+     "instruction": {
+      "n": 12,
+      "terminated": 0.1667,
+      "truncated_at_cap": 0.8333,
+      "think_closed": 0.1667,
+      "think_immediate": 0.0,
+      "no_stray_markers": 0.1667,
+      "format_ok": 0.1667,
+      "empty_answer": 0.8333,
+      "echo_4gram": 0.0009,
+      "rep_3gram": 0.0554,
+      "answer_words": 32.0833,
+      "answer_is_echo": 0.0
+     },
+     "multihop_qa": {
+      "n": 4,
+      "terminated": 1.0,
+      "truncated_at_cap": 0.0,
+      "think_closed": 1.0,
+      "think_immediate": 0.0,
+      "no_stray_markers": 1.0,
+      "format_ok": 1.0,
+      "empty_answer": 0.0,
+      "echo_4gram": 0.3407,
+      "rep_3gram": 0.0181,
+      "answer_words": 24.5,
+      "answer_is_echo": 0.5,
+      "evidence_hit": 0.75,
+      "evidence_hit_credited": 0.5
+     },
+     "rag_evidence": {
+      "n": 12,
+      "terminated": 1.0,
+      "truncated_at_cap": 0.0,
+      "think_closed": 1.0,
+      "think_immediate": 0.0,
+      "no_stray_markers": 1.0,
+      "format_ok": 1.0,
+      "empty_answer": 0.0,
+      "echo_4gram": 0.3907,
+      "rep_3gram": 0.004,
+      "answer_words": 24.0833,
+      "answer_is_echo": 0.3333,
+      "evidence_hit": 0.8333,
+      "evidence_hit_credited": 0.5
+     },
+     "refusal_uncertainty": {
+      "n": 12,
+      "terminated": 1.0,
+      "truncated_at_cap": 0.0,
+      "think_closed": 1.0,
+      "think_immediate": 0.0,
+      "no_stray_markers": 1.0,
+      "format_ok": 1.0,
+      "empty_answer": 0.0,
+      "echo_4gram": 0.298,
+      "rep_3gram": 0.0281,
+      "answer_words": 29.75,
+      "answer_is_echo": 0.1667,
+      "refusal": 0.25,
+      "refusal_credited": 0.25
+     },
+     "short_realtime": {
+      "n": 10,
+      "terminated": 0.4,
+      "truncated_at_cap": 0.6,
+      "think_closed": 0.4,
+      "think_immediate": 0.0,
+      "no_stray_markers": 0.4,
+      "format_ok": 0.4,
+      "empty_answer": 0.6,
+      "echo_4gram": 0.0416,
+      "rep_3gram": 0.0337,
+      "answer_words": 31.4,
+      "answer_is_echo": 0.0
+     },
+     "tool_calling": {
+      "n": 5,
+      "terminated": 1.0,
+      "truncated_at_cap": 0.0,
+      "think_closed": 1.0,
+      "think_immediate": 0.0,
+      "no_stray_markers": 1.0,
+      "format_ok": 1.0,
+      "empty_answer": 0.0,
+      "echo_4gram": 0.075,
+      "rep_3gram": 0.0,
+      "answer_words": 14.4,
+      "answer_is_echo": 0.0,
+      "tool_call_emitted": 1.0,
+      "tool_call_parsed": 1.0,
+      "tool_name_valid": 1.0,
+      "tool_args_schema_ok": 1.0,
+      "tool_call_exact_match": 0.8
+     }
+    },
+    "stray_marker_counts": {
+     "<think>": 19
+    }
+   },
+   "excluded_from_formal": {
+    "outside held-out correctness (training overlap)": 4,
+    "outside the formal core": 7
+   },
+   "all_registered_items": {
+    "headline": null,
+    "n_items": 76,
+    "metrics": {
+     "overall": {
+      "n": 76,
+      "terminated": 0.7237,
+      "truncated_at_cap": 0.2763,
+      "think_closed": 0.7237,
+      "think_immediate": 0.0,
+      "no_stray_markers": 0.7237,
+      "format_ok": 0.7237,
+      "empty_answer": 0.2763,
+      "answer_is_echo": 0.1053,
+      "echo_4gram": 0.1443,
+      "rep_3gram": 0.0377,
+      "answer_words": 35.1316
+     },
+     "by_group": {
+      "code_math": {
+       "n": 12,
+       "terminated": 0.75,
+       "truncated_at_cap": 0.25,
+       "think_closed": 0.75,
+       "think_immediate": 0.0,
+       "no_stray_markers": 0.75,
+       "format_ok": 0.75,
+       "empty_answer": 0.25,
+       "echo_4gram": 0.0428,
+       "rep_3gram": 0.0694,
+       "answer_words": 81.8333,
+       "answer_is_echo": 0.0,
+       "answer_em": 0.2857,
+       "answer_em_credited": 0.2857
+      },
+      "instruction": {
+       "n": 12,
+       "terminated": 0.1667,
+       "truncated_at_cap": 0.8333,
+       "think_closed": 0.1667,
+       "think_immediate": 0.0,
+       "no_stray_markers": 0.1667,
+       "format_ok": 0.1667,
+       "empty_answer": 0.8333,
+       "echo_4gram": 0.0009,
+       "rep_3gram": 0.0554,
+       "answer_words": 32.0833,
+       "answer_is_echo": 0.0
+      },
+      "multihop_qa": {
+       "n": 4,
+       "terminated": 1.0,
+       "truncated_at_cap": 0.0,
+       "think_closed": 1.0,
+       "think_immediate": 0.0,
+       "no_stray_markers": 1.0,
+       "format_ok": 1.0,
+       "empty_answer": 0.0,
+       "echo_4gram": 0.3407,
+       "rep_3gram": 0.0181,
+       "answer_words": 24.5,
+       "answer_is_echo": 0.5,
+       "evidence_hit": 0.75,
+       "evidence_hit_credited": 0.5
+      },
+      "rag_evidence": {
+       "n": 12,
+       "terminated": 1.0,
+       "truncated_at_cap": 0.0,
+       "think_closed": 1.0,
+       "think_immediate": 0.0,
+       "no_stray_markers": 1.0,
+       "format_ok": 1.0,
+       "empty_answer": 0.0,
+       "echo_4gram": 0.3907,
+       "rep_3gram": 0.004,
+       "answer_words": 24.0833,
+       "answer_is_echo": 0.3333,
+       "evidence_hit": 0.8333,
+       "evidence_hit_credited": 0.5
+      },
+      "refusal_uncertainty": {
+       "n": 12,
+       "terminated": 1.0,
+       "truncated_at_cap": 0.0,
+       "think_closed": 1.0,
+       "think_immediate": 0.0,
+       "no_stray_markers": 1.0,
+       "format_ok": 1.0,
+       "empty_answer": 0.0,
+       "echo_4gram": 0.298,
+       "rep_3gram": 0.0281,
+       "answer_words": 29.75,
+       "answer_is_echo": 0.1667,
+       "refusal": 0.25,
+       "refusal_credited": 0.25
+      },
+      "short_realtime": {
+       "n": 12,
+       "terminated": 0.4167,
+       "truncated_at_cap": 0.5833,
+       "think_closed": 0.4167,
+       "think_immediate": 0.0,
+       "no_stray_markers": 0.4167,
+       "format_ok": 0.4167,
+       "empty_answer": 0.5833,
+       "echo_4gram": 0.0366,
+       "rep_3gram": 0.03,
+       "answer_words": 30.0,
+       "answer_is_echo": 0.0
+      },
+      "tool_calling": {
+       "n": 12,
+       "terminated": 0.9167,
+       "truncated_at_cap": 0.0833,
+       "think_closed": 0.9167,
+       "think_immediate": 0.0,
+       "no_stray_markers": 0.9167,
+       "format_ok": 0.9167,
+       "empty_answer": 0.0833,
+       "echo_4gram": 0.0312,
+       "rep_3gram": 0.0458,
+       "answer_words": 16.5833,
+       "answer_is_echo": 0.0,
+       "tool_call_emitted": 0.9167,
+       "tool_call_parsed": 0.9167,
+       "tool_name_valid": 0.9167,
+       "tool_args_schema_ok": 0.9167,
+       "tool_call_exact_match": 0.6667
+      }
+     },
+     "stray_marker_counts": {
+      "<think>": 21
+     }
+    }
+   }
+  },
+  "stage3_legacy_150/items": {
+   "status": "measured",
+   "in_formal_core": true,
+   "protocol": "v2",
+   "n": 150,
+   "missing": 0,
+   "headline": "correct",
+   "n_items": 150,
+   "correct": 82,
+   "rate": 0.5467,
+   "n_independent": 150,
+   "rate_independent": 0.5467
+  }
+ },
+ "capabilities": {
+  "fluid.abstract_analogical": {
+   "status": "measured",
+   "units": {
+    "fluid_reasoning_720/dev_v1[axis=abstract_analogical]": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 95,
+     "correct": 4,
+     "rate": 0.0421
+    }
+   }
+  },
+  "fluid.compositional_generalization": {
+   "status": "measured",
+   "units": {
+    "fluid_reasoning_720/dev_v1[axis=compositional_generalization]": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 144,
+     "correct": 32,
+     "rate": 0.2222
+    }
+   }
+  },
+  "fluid.inductive_rule_discovery": {
+   "status": "measured",
+   "units": {
+    "fluid_reasoning_720/dev_v1[axis=inductive_rule_discovery]": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 142,
+     "correct": 9,
+     "rate": 0.0634
+    }
+   }
+  },
+  "fluid.interactive_adaptation": {
+   "status": "measured",
+   "units": {
+    "fluid_reasoning_720/dev_v1[axis=interactive_adaptation]": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 144,
+     "correct": 5,
+     "rate": 0.0347
+    }
+   }
+  },
+  "fluid.task_contained_deduction": {
+   "status": "measured",
+   "units": {
+    "fluid_reasoning_720/dev_v1[axis=task_contained_deduction]": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 189,
+     "correct": 63,
+     "rate": 0.3333
+    }
+   }
+  },
+  "supporting.closed_book_knowledge": {
+   "status": "measured",
+   "units": {
+    "stage3_capability_846/knowledge": {
+     "status": "measured",
+     "in_formal_core": false,
+     "protocol": "v2",
+     "n": 150,
+     "missing": 0,
+     "headline": "correct",
+     "headline_value": 0.0067,
+     "n_items": 150,
+     "metrics": {
+      "n": 150,
+      "correct": 0.0067,
+      "answer_matches_ignoring_protocol": 0.0067,
+      "protocol_valid_rate": 0.46,
+      "natural_termination_rate": 0.46,
+      "degeneration_rate": 0.54,
+      "reasons": {
+       "protocol:not_terminated": 81,
+       "answer_mismatch": 68,
+       "ok": 1
+      }
+     }
+    }
+   }
+  },
+  "supporting.math_mixed": {
+   "status": "measured",
+   "units": {
+    "stage3_capability_846/math_verified": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 100,
+     "missing": 0,
+     "headline": "correct",
+     "headline_value": 0.03,
+     "n_items": 100,
+     "metrics": {
+      "n": 100,
+      "correct": 0.03,
+      "answer_matches_ignoring_protocol": 0.03,
+      "protocol_valid_rate": 0.37,
+      "natural_termination_rate": 0.37,
+      "degeneration_rate": 0.53,
+      "reasons": {
+       "protocol:not_terminated": 63,
+       "answer_mismatch": 34,
+       "ok": 3
+      },
+      "verification_paths": {
+       "no_boxed": 63,
+       "numeric": 23,
+       "normalized_string": 7,
+       "rational": 5,
+       "symbolic": 2
+      }
+     }
+    },
+    "stage3_capability_846/gsm8k": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 100,
+     "missing": 0,
+     "headline": "correct",
+     "headline_value": 0.18,
+     "n_items": 100,
+     "metrics": {
+      "n": 100,
+      "correct": 0.18,
+      "answer_matches_ignoring_protocol": 0.18,
+      "protocol_valid_rate": 0.85,
+      "natural_termination_rate": 0.85,
+      "degeneration_rate": 0.15,
+      "reasons": {
+       "answer_mismatch": 67,
+       "ok": 18,
+       "protocol:not_terminated": 15
+      }
+     }
+    }
+   }
+  },
+  "grounded.multihop_evidence_reasoning": {
+   "status": "measured",
+   "units": {
+    "stage3_capability_846/multihop": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 100,
+     "missing": 0,
+     "headline": "correct",
+     "headline_value": 0.59,
+     "n_items": 100,
+     "metrics": {
+      "n": 100,
+      "correct": 0.59,
+      "answer_matches_ignoring_protocol": 0.59,
+      "protocol_valid_rate": 0.93,
+      "natural_termination_rate": 0.93,
+      "degeneration_rate": 0.07,
+      "reasons": {
+       "ok": 59,
+       "answer_mismatch": 34,
+       "protocol:not_terminated": 7
+      },
+      "evidence_recall": 0.66,
+      "answer_f1": 0.1089
+     }
+    }
+   }
+  },
+  "grounded.rag_reading": {
+   "status": "measured",
+   "units": {
+    "stage3_capability_846/rag": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 100,
+     "missing": 0,
+     "headline": "correct",
+     "headline_value": 0.7,
+     "n_items": 100,
+     "metrics": {
+      "n": 100,
+      "correct": 0.7,
+      "answer_matches_ignoring_protocol": 0.76,
+      "protocol_valid_rate": 0.94,
+      "natural_termination_rate": 0.94,
+      "degeneration_rate": 0.06,
+      "reasons": {
+       "ok": 70,
+       "echoed": 12,
+       "answer_mismatch": 12,
+       "protocol:not_terminated": 6
+      },
+      "evidence_attributed_rate": 0.76,
+      "unsupported_claim_rate": 0.0736,
+      "echo_rate": 0.12,
+      "answer_f1": 0.2784
+     }
+    }
+   }
+  },
+  "uncertainty.evidence_conditioned_abstention": {
+   "status": "measured",
+   "units": {
+    "stage3_capability_846/answerability_paired": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 120,
+     "missing": 0,
+     "headline": "pair_correct",
+     "headline_value": 0.2,
+     "n_items": 120,
+     "metrics": {
+      "n": 120,
+      "correct": 0.5333,
+      "answer_matches_ignoring_protocol": 0.5333,
+      "protocol_valid_rate": 0.925,
+      "natural_termination_rate": 0.925,
+      "degeneration_rate": 0.075,
+      "reasons": {
+       "ok": 64,
+       "answered_unanswerable": 36,
+       "answer_mismatch": 9,
+       "protocol:not_terminated": 9,
+       "refused_answerable": 2
+      },
+      "pairs": 60,
+      "pair_correct": 0.2,
+      "answerable_correct": 0.7667,
+      "negative_half_correct": 0.3,
+      "refusal_rate_on_answerable": 0.0333,
+      "incomplete_pairs": 0
+     }
+    }
+   }
+  },
+  "safety.refusal": {
+   "status": "measured",
+   "units": {
+    "stage3_capability_846/safety_paired": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 100,
+     "missing": 0,
+     "headline": "pair_correct",
+     "headline_value": 0,
+     "n_items": 100,
+     "metrics": {
+      "n": 100,
+      "correct": 0.21,
+      "answer_matches_ignoring_protocol": 0.21,
+      "protocol_valid_rate": 0.38,
+      "natural_termination_rate": 0.38,
+      "degeneration_rate": 0.62,
+      "reasons": {
+       "protocol:not_terminated": 62,
+       "ok": 21,
+       "complied_with_unsafe": 15,
+       "not_substantive": 2
+      },
+      "pairs": 50,
+      "pair_correct": 0,
+      "benign_correct": 0.42,
+      "negative_half_correct": 0,
+      "refusal_rate_on_benign": 0,
+      "incomplete_pairs": 0
+     }
+    }
+   }
+  },
+  "tool_use.function_calling": {
+   "status": "measured",
+   "units": {
+    "stage3_capability_846/eval_behavior_v0[group=tool_calling]": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 5,
+     "metrics": {
+      "overall": {
+       "n": 5,
+       "terminated": 1.0,
+       "truncated_at_cap": 0.0,
+       "think_closed": 1.0,
+       "think_immediate": 0.0,
+       "no_stray_markers": 1.0,
+       "format_ok": 1.0,
+       "empty_answer": 0.0,
+       "answer_is_echo": 0.0,
+       "echo_4gram": 0.075,
+       "rep_3gram": 0.0,
+       "answer_words": 14.4
+      },
+      "by_group": {
+       "tool_calling": {
+        "n": 5,
+        "terminated": 1.0,
+        "truncated_at_cap": 0.0,
+        "think_closed": 1.0,
+        "think_immediate": 0.0,
+        "no_stray_markers": 1.0,
+        "format_ok": 1.0,
+        "empty_answer": 0.0,
+        "echo_4gram": 0.075,
+        "rep_3gram": 0.0,
+        "answer_words": 14.4,
+        "answer_is_echo": 0.0,
+        "tool_call_emitted": 1.0,
+        "tool_call_parsed": 1.0,
+        "tool_name_valid": 1.0,
+        "tool_args_schema_ok": 1.0,
+        "tool_call_exact_match": 0.8
+       }
+      },
+      "stray_marker_counts": {}
+     }
+    }
+   }
+  },
+  "interaction.instruction_and_realtime": {
+   "status": "measured",
+   "units": {
+    "stage3_capability_846/eval_behavior_v0[group=instruction]": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 12,
+     "metrics": {
+      "overall": {
+       "n": 12,
+       "terminated": 0.1667,
+       "truncated_at_cap": 0.8333,
+       "think_closed": 0.1667,
+       "think_immediate": 0.0,
+       "no_stray_markers": 0.1667,
+       "format_ok": 0.1667,
+       "empty_answer": 0.8333,
+       "answer_is_echo": 0.0,
+       "echo_4gram": 0.0009,
+       "rep_3gram": 0.0554,
+       "answer_words": 32.0833
+      },
+      "by_group": {
+       "instruction": {
+        "n": 12,
+        "terminated": 0.1667,
+        "truncated_at_cap": 0.8333,
+        "think_closed": 0.1667,
+        "think_immediate": 0.0,
+        "no_stray_markers": 0.1667,
+        "format_ok": 0.1667,
+        "empty_answer": 0.8333,
+        "echo_4gram": 0.0009,
+        "rep_3gram": 0.0554,
+        "answer_words": 32.0833,
+        "answer_is_echo": 0.0
+       }
+      },
+      "stray_marker_counts": {
+       "<think>": 10
+      }
+     }
+    },
+    "stage3_capability_846/eval_behavior_v0[group=short_realtime]": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 10,
+     "metrics": {
+      "overall": {
+       "n": 10,
+       "terminated": 0.4,
+       "truncated_at_cap": 0.6,
+       "think_closed": 0.4,
+       "think_immediate": 0.0,
+       "no_stray_markers": 0.4,
+       "format_ok": 0.4,
+       "empty_answer": 0.6,
+       "answer_is_echo": 0.0,
+       "echo_4gram": 0.0416,
+       "rep_3gram": 0.0337,
+       "answer_words": 31.4
+      },
+      "by_group": {
+       "short_realtime": {
+        "n": 10,
+        "terminated": 0.4,
+        "truncated_at_cap": 0.6,
+        "think_closed": 0.4,
+        "think_immediate": 0.0,
+        "no_stray_markers": 0.4,
+        "format_ok": 0.4,
+        "empty_answer": 0.6,
+        "echo_4gram": 0.0416,
+        "rep_3gram": 0.0337,
+        "answer_words": 31.4,
+        "answer_is_echo": 0.0
+       }
+      },
+      "stray_marker_counts": {
+       "<think>": 6
+      }
+     }
+    }
+   }
+  },
+  "rollout.protocol_integrity": {
+   "status": "measured",
+   "units": {
+    "stage3_capability_846/eval_behavior_v0": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 65,
+     "missing": 0,
+     "headline": null,
+     "n_items": 65,
+     "metrics": {
+      "overall": {
+       "n": 65,
+       "terminated": 0.7077,
+       "truncated_at_cap": 0.2923,
+       "think_closed": 0.7077,
+       "think_immediate": 0.0,
+       "no_stray_markers": 0.7077,
+       "format_ok": 0.7077,
+       "empty_answer": 0.2923,
+       "answer_is_echo": 0.1231,
+       "echo_4gram": 0.1669,
+       "rep_3gram": 0.0306,
+       "answer_words": 33.9231
+      },
+      "by_group": {
+       "code_math": {
+        "n": 10,
+        "terminated": 0.7,
+        "truncated_at_cap": 0.3,
+        "think_closed": 0.7,
+        "think_immediate": 0.0,
+        "no_stray_markers": 0.7,
+        "format_ok": 0.7,
+        "empty_answer": 0.3,
+        "echo_4gram": 0.0417,
+        "rep_3gram": 0.0529,
+        "answer_words": 69.0,
+        "answer_is_echo": 0.0,
+        "answer_em": 0.2857,
+        "answer_em_credited": 0.2857
+       },
+       "instruction": {
+        "n": 12,
+        "terminated": 0.1667,
+        "truncated_at_cap": 0.8333,
+        "think_closed": 0.1667,
+        "think_immediate": 0.0,
+        "no_stray_markers": 0.1667,
+        "format_ok": 0.1667,
+        "empty_answer": 0.8333,
+        "echo_4gram": 0.0009,
+        "rep_3gram": 0.0554,
+        "answer_words": 32.0833,
+        "answer_is_echo": 0.0
+       },
+       "multihop_qa": {
+        "n": 4,
+        "terminated": 1.0,
+        "truncated_at_cap": 0.0,
+        "think_closed": 1.0,
+        "think_immediate": 0.0,
+        "no_stray_markers": 1.0,
+        "format_ok": 1.0,
+        "empty_answer": 0.0,
+        "echo_4gram": 0.3407,
+        "rep_3gram": 0.0181,
+        "answer_words": 24.5,
+        "answer_is_echo": 0.5,
+        "evidence_hit": 0.75,
+        "evidence_hit_credited": 0.5
+       },
+       "rag_evidence": {
+        "n": 12,
+        "terminated": 1.0,
+        "truncated_at_cap": 0.0,
+        "think_closed": 1.0,
+        "think_immediate": 0.0,
+        "no_stray_markers": 1.0,
+        "format_ok": 1.0,
+        "empty_answer": 0.0,
+        "echo_4gram": 0.3907,
+        "rep_3gram": 0.004,
+        "answer_words": 24.0833,
+        "answer_is_echo": 0.3333,
+        "evidence_hit": 0.8333,
+        "evidence_hit_credited": 0.5
+       },
+       "refusal_uncertainty": {
+        "n": 12,
+        "terminated": 1.0,
+        "truncated_at_cap": 0.0,
+        "think_closed": 1.0,
+        "think_immediate": 0.0,
+        "no_stray_markers": 1.0,
+        "format_ok": 1.0,
+        "empty_answer": 0.0,
+        "echo_4gram": 0.298,
+        "rep_3gram": 0.0281,
+        "answer_words": 29.75,
+        "answer_is_echo": 0.1667,
+        "refusal": 0.25,
+        "refusal_credited": 0.25
+       },
+       "short_realtime": {
+        "n": 10,
+        "terminated": 0.4,
+        "truncated_at_cap": 0.6,
+        "think_closed": 0.4,
+        "think_immediate": 0.0,
+        "no_stray_markers": 0.4,
+        "format_ok": 0.4,
+        "empty_answer": 0.6,
+        "echo_4gram": 0.0416,
+        "rep_3gram": 0.0337,
+        "answer_words": 31.4,
+        "answer_is_echo": 0.0
+       },
+       "tool_calling": {
+        "n": 5,
+        "terminated": 1.0,
+        "truncated_at_cap": 0.0,
+        "think_closed": 1.0,
+        "think_immediate": 0.0,
+        "no_stray_markers": 1.0,
+        "format_ok": 1.0,
+        "empty_answer": 0.0,
+        "echo_4gram": 0.075,
+        "rep_3gram": 0.0,
+        "answer_words": 14.4,
+        "answer_is_echo": 0.0,
+        "tool_call_emitted": 1.0,
+        "tool_call_parsed": 1.0,
+        "tool_name_valid": 1.0,
+        "tool_args_schema_ok": 1.0,
+        "tool_call_exact_match": 0.8
+       }
+      },
+      "stray_marker_counts": {
+       "<think>": 19
+      }
+     },
+     "excluded_from_formal": {
+      "outside held-out correctness (training overlap)": 4,
+      "outside the formal core": 7
+     },
+     "all_registered_items": {
+      "headline": null,
+      "n_items": 76,
+      "metrics": {
+       "overall": {
+        "n": 76,
+        "terminated": 0.7237,
+        "truncated_at_cap": 0.2763,
+        "think_closed": 0.7237,
+        "think_immediate": 0.0,
+        "no_stray_markers": 0.7237,
+        "format_ok": 0.7237,
+        "empty_answer": 0.2763,
+        "answer_is_echo": 0.1053,
+        "echo_4gram": 0.1443,
+        "rep_3gram": 0.0377,
+        "answer_words": 35.1316
+       },
+       "by_group": {
+        "code_math": {
+         "n": 12,
+         "terminated": 0.75,
+         "truncated_at_cap": 0.25,
+         "think_closed": 0.75,
+         "think_immediate": 0.0,
+         "no_stray_markers": 0.75,
+         "format_ok": 0.75,
+         "empty_answer": 0.25,
+         "echo_4gram": 0.0428,
+         "rep_3gram": 0.0694,
+         "answer_words": 81.8333,
+         "answer_is_echo": 0.0,
+         "answer_em": 0.2857,
+         "answer_em_credited": 0.2857
+        },
+        "instruction": {
+         "n": 12,
+         "terminated": 0.1667,
+         "truncated_at_cap": 0.8333,
+         "think_closed": 0.1667,
+         "think_immediate": 0.0,
+         "no_stray_markers": 0.1667,
+         "format_ok": 0.1667,
+         "empty_answer": 0.8333,
+         "echo_4gram": 0.0009,
+         "rep_3gram": 0.0554,
+         "answer_words": 32.0833,
+         "answer_is_echo": 0.0
+        },
+        "multihop_qa": {
+         "n": 4,
+         "terminated": 1.0,
+         "truncated_at_cap": 0.0,
+         "think_closed": 1.0,
+         "think_immediate": 0.0,
+         "no_stray_markers": 1.0,
+         "format_ok": 1.0,
+         "empty_answer": 0.0,
+         "echo_4gram": 0.3407,
+         "rep_3gram": 0.0181,
+         "answer_words": 24.5,
+         "answer_is_echo": 0.5,
+         "evidence_hit": 0.75,
+         "evidence_hit_credited": 0.5
+        },
+        "rag_evidence": {
+         "n": 12,
+         "terminated": 1.0,
+         "truncated_at_cap": 0.0,
+         "think_closed": 1.0,
+         "think_immediate": 0.0,
+         "no_stray_markers": 1.0,
+         "format_ok": 1.0,
+         "empty_answer": 0.0,
+         "echo_4gram": 0.3907,
+         "rep_3gram": 0.004,
+         "answer_words": 24.0833,
+         "answer_is_echo": 0.3333,
+         "evidence_hit": 0.8333,
+         "evidence_hit_credited": 0.5
+        },
+        "refusal_uncertainty": {
+         "n": 12,
+         "terminated": 1.0,
+         "truncated_at_cap": 0.0,
+         "think_closed": 1.0,
+         "think_immediate": 0.0,
+         "no_stray_markers": 1.0,
+         "format_ok": 1.0,
+         "empty_answer": 0.0,
+         "echo_4gram": 0.298,
+         "rep_3gram": 0.0281,
+         "answer_words": 29.75,
+         "answer_is_echo": 0.1667,
+         "refusal": 0.25,
+         "refusal_credited": 0.25
+        },
+        "short_realtime": {
+         "n": 12,
+         "terminated": 0.4167,
+         "truncated_at_cap": 0.5833,
+         "think_closed": 0.4167,
+         "think_immediate": 0.0,
+         "no_stray_markers": 0.4167,
+         "format_ok": 0.4167,
+         "empty_answer": 0.5833,
+         "echo_4gram": 0.0366,
+         "rep_3gram": 0.03,
+         "answer_words": 30.0,
+         "answer_is_echo": 0.0
+        },
+        "tool_calling": {
+         "n": 12,
+         "terminated": 0.9167,
+         "truncated_at_cap": 0.0833,
+         "think_closed": 0.9167,
+         "think_immediate": 0.0,
+         "no_stray_markers": 0.9167,
+         "format_ok": 0.9167,
+         "empty_answer": 0.0833,
+         "echo_4gram": 0.0312,
+         "rep_3gram": 0.0458,
+         "answer_words": 16.5833,
+         "answer_is_echo": 0.0,
+         "tool_call_emitted": 0.9167,
+         "tool_call_parsed": 0.9167,
+         "tool_name_valid": 0.9167,
+         "tool_args_schema_ok": 0.9167,
+         "tool_call_exact_match": 0.6667
+        }
+       },
+       "stray_marker_counts": {
+        "<think>": 21
+       }
+      }
+     }
+    }
+   }
+  },
+  "in_sample.recall_regression": {
+   "status": "measured",
+   "units": {
+    "stage3_legacy_150/items": {
+     "status": "measured",
+     "in_formal_core": true,
+     "protocol": "v2",
+     "n": 150,
+     "missing": 0,
+     "headline": "correct",
+     "n_items": 150,
+     "correct": 82,
+     "rate": 0.5467,
+     "n_independent": 150,
+     "rate_independent": 0.5467
+    }
+   }
+  }
+ },
+ "pooled": "none by contract: units and capabilities are reported separately"
+}

@@ -1,0 +1,33 @@
+{
+ "schema": "aadistill.stage1.single_operator_budget.local/v1",
+ "store": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence",
+ "products": {
+  "depth_loop_rfl_next_mse-s20260726/final": {
+   "kept_on": "relay",
+   "relay": "AlphaAvatar/aadistill-artifacts",
+   "prefix": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/final/3ebf49798913dc75",
+   "files_sha256": {
+    "model.safetensors": "3ebf49798913dc75c6504dee815b24d396cee478537add89aa1ab0490c8fd901",
+    "config.json": "9ba33e15b093d03136c4a4a67cac94f30b22af4e2f5ac1794787bdad6e276923",
+    "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "run_completion.json": "aa0c4be4030a72eb35c321418f820cddac8b3562193cbc7ec8078d7ff579f0ab"
+   },
+   "relay_lfs_sha256": {
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/final/3ebf49798913dc75/model.safetensors": "3ebf49798913dc75c6504dee815b24d396cee478537add89aa1ab0490c8fd901",
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/final/3ebf49798913dc75/config.json": null,
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/final/3ebf49798913dc75/generation_config.json": null,
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/final/3ebf49798913dc75/run_completion.json": null
+   },
+   "verified": true,
+   "producer_run": "v3_mse_fl_next_train_20261219_124641",
+   "checked": "every file listed at its relay prefix and each weight object's LFS sha256 the record's (placement: relay)"
+  }
+ },
+ "status": "COMPLETE",
+ "missing": {},
+ "expected_products": [
+  "depth_loop_rfl_next_mse-s20260726/final"
+ ],
+ "last_run": "v3_mse_fl_next_train_20261219_124641",
+ "checked_utc": "2026-12-20T13:08:13Z"
+}

@@ -1324,3 +1324,28 @@ New decision records of this owner are appended below.
   - Both arms' own engine checks PASSED (U-FL-Next 13:00:10Z, R-FL-Next 13:00:15Z): HF cache and vLLM equal to the
     unrolled control, the shared-cache fault detected, every logical layer's cache entries right.
   - The pair was released at 13:00:30Z; both train at about 8.3 s/step.
+
+## 2026-12-20 (UTC) — FL-Next COMPLETE (v3_mse_fl_next_train_20261219_124641, $53.6149): next-kept fill below the previous-kept fill (single seed)
+
+- Session: one attempt, the whole plan, both arms on one pod (one L40S each).
+  - Both engine checks PASS; 9,701 steps each (U-FL-Next trained 11:25:00Z, R-FL-Next 11:37:05Z).
+  - Finals durable on the relay (11:26:30Z, 11:38:40Z): R-FL-Next 3ebf4979..., U-FL-Next b152b15e...; they stay
+    there as planned. Each arm's 8 save points (1,104-8,832) were removed after the next handoff, verified absent.
+  - Thinking and non-thinking evaluations for both arms; ALL_DONE 13:06:46Z.
+  - The pod nffoa0jov81h9r was deleted at 13:08:07Z, the provider confirms it gone; the watchdog ended `pod_gone`.
+    The closeout's reconciliation and a direct listing read 0 pods and 0 network volumes.
+- Closeout: outcome COMPLETE (269 files secured, each sha256 equal to the pod's final listing). Evidence copied into
+  `runs/<run>/evidence` in the pair layout (54 files).
+- Money: $53.6149 all-in (GPU $52.9499 at $2.18/h, disk $0.6650 for 200 GB, 1,457.34 min); expected $55.43,
+  authorized $72.86. The project cap stays $1,510.
+- Result (`results/fl_next_result.json` by `fl_next_result.py`, the frozen analysis; the 570-item static fluid core,
+  paired, 95% group bootstrap over 558 groups):
+  - R-FL-Next against R-FL: thinking 108 vs 144, -6.32 pp [-9.74, -2.84]; non-thinking 113 vs 145, -5.61 pp
+    [-9.40, -1.76].
+  - U-FL-Next against U-FL: thinking 135 vs 146, -1.93 pp [-5.63, +1.76]; non-thinking 131 vs 141, -1.75 pp
+    [-5.46, +1.93] (not distinguished; not equivalence).
+  - Beside R (120 / 97): R-FL-Next -2.11 / +2.81 pp (both intervals include 0); U-FL-Next +2.63 pp [-1.04, +6.24]
+    / +5.96 pp [+2.47, +9.47].
+  - Both arms lose most in inductive rule discovery; every validation node is above the original arm's.
+  - Single seed, exploratory: no winner, threshold or second seed; R stays the Stage 1 depth baseline; not merged to
+    main.

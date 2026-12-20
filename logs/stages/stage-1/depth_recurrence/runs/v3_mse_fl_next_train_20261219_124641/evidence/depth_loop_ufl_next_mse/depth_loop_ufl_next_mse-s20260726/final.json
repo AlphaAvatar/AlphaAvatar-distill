@@ -1,0 +1,65 @@
+{
+ "state": "verified",
+ "planned_bytes": 8015444944,
+ "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_next_mse/depth_loop_ufl_next_mse-s20260726/final/b152b15eac25a389",
+ "relay": "AlphaAvatar/aadistill-artifacts",
+ "files_sha256": {
+  "model.safetensors": "b152b15eac25a389a9fa5d6712d6004fee3211956f8663f5105fbed668fff5af",
+  "config.json": "a9fccdacfcd56494d6dc15384d987ed00621b3b3f07b1a94cd0fe2f6eaadd416",
+  "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+  "run_completion.json": "9b96f9088874624a24a96ad28b662195877e91dbe548dfa4b75529cfb987b0ed"
+ },
+ "bytes": {
+  "model.safetensors": 8015427400,
+  "config.json": 1939,
+  "generation_config.json": 143,
+  "run_completion.json": 15462
+ },
+ "intent_utc": "2026-12-20T11:25:01Z",
+ "intent_epoch": 1797765901.018292,
+ "present": [],
+ "quota": "4 object(s), 7.46 GiB: ACCEPTED (200) 4/4 granted an upload action",
+ "uploaded": [
+  "config.json",
+  "generation_config.json",
+  "model.safetensors",
+  "run_completion.json"
+ ],
+ "upload_seconds": 49.1,
+ "downloaded_sha256": {
+  "config.json": "a9fccdacfcd56494d6dc15384d987ed00621b3b3f07b1a94cd0fe2f6eaadd416",
+  "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+  "model.safetensors": "b152b15eac25a389a9fa5d6712d6004fee3211956f8663f5105fbed668fff5af",
+  "run_completion.json": "9b96f9088874624a24a96ad28b662195877e91dbe548dfa4b75529cfb987b0ed"
+ },
+ "verified": true,
+ "verify_seconds": 19.7,
+ "utc": "2026-12-20T11:26:11Z",
+ "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+ "ended_utc": "2026-12-20T11:26:11Z",
+ "ended_epoch": 1797765971.7915952,
+ "handoff": {
+  "pointer": {
+   "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_next_mse/depth_loop_ufl_next_mse-s20260726/final/b152b15eac25a389",
+   "files_sha256": {
+    "record.json": "7b9688bb29d7632a39ab5f16718942230bf8efbbd36657e22eef16a0c494e177"
+   },
+   "verified": true,
+   "utc": "2026-12-20T11:26:13Z",
+   "error": null,
+   "refused": null
+  },
+  "listing": "durable/stage1_depth_recurrence/depth_loop_ufl_next_mse/depth_loop_ufl_next_mse-s20260726/final",
+  "listed_present": 1,
+  "verified": true,
+  "utc": "2026-12-20T11:26:14Z",
+  "why": null,
+  "attempts": [
+   {
+    "verified": true,
+    "why": null,
+    "utc": "2026-12-20T11:26:14Z"
+   }
+  ]
+ }
+}

@@ -779,6 +779,10 @@ def test_the_issuer_refuses_before_any_artifact_unless_ready_and_records_what_it
     monkeypatch.setattr(SE, "live_position", lambda *a, **k: {
         "project_cap_usd": prop["project_cumulative_cap_usd"], "project_remaining_usd": 500.0, "balance_usd": 500.0,
         "committed_usd": 0.0, "account_pods": []})
+    #: the grant as it stood before its first attempt: the real session (2026-12-19, $53.6149) now leaves $19.2547,
+    #: which the issuer rightly refuses a $72.86 attempt on; this test is about the readiness hook, not the funding
+    monkeypatch.setattr(SE, "envelope", lambda st, g, root=None, kind=None: {
+        "ceiling_usd": float(g["ceiling_usd"]), "spent_usd": 0.0, "remaining_usd": float(g["ceiling_usd"]), "runs": []})
     monkeypatch.setitem(L.VARIANT.issue_checks, FN.KIND,
                         lambda arm, request=None: {"ok": False, "problems": ["merge_complete: running"]})
     assert L.main(argv) == 11
@@ -1019,6 +1023,8 @@ def test_one_arm_done_does_not_close_the_pair_and_the_next_session_keeps_its_evi
         d = tree / FN.rel(FN.LOGS) / "runs" / run / "closeout"
         d.mkdir(parents=True)
         (d / "session_completion.json").write_text(json.dumps({"kind": FN.KIND, **doc}))
+    for run in (tree / FN.rel(FN.LOGS) / "runs").glob(f"{FN.KIND}_*"):   #: the real pair session (2026-12-19)
+        shutil.rmtree(run)                                                #: finished both arms; start before it
     closeout(f"{FN.KIND}_20270101_000000", {"arm": None, "status": "INCOMPLETE", "unfinished": {ARM_A: 1, ARM_B: 1},
                                              "arms": {ARM_A: {"status": "INCOMPLETE"}, ARM_B: {"status": "INCOMPLETE"}}})
     assert FN.arms_done(tree) == {ARM_A: None, ARM_B: None}
@@ -1311,3 +1317,32 @@ def test_whenever_the_check_passes_it_accepted_the_save_point_the_pod_restores(t
         chosen = next(r for r in relay if r["step"] == got["step"])
         assert got["step"] >= step and got["step"] % 1104 == 0
         assert chosen["files"]["resume_identity.json"] == SP_FILES["resume_identity.json"]
+
+
+# ---- the formal result's readers (`fl_next_result`): the committed records, no evaluation ---------------------------
+
+def test_the_result_reads_each_arm_beside_its_own_original():
+    from stages.depth_recurrence import fl_b_result as FB
+    from stages.depth_recurrence import fl_next_result as NR
+    from stages.depth_recurrence import v3_mse_result as VR
+    assert NR.PAIRS[:2] == (("RFLN", "RFL"), ("UFLN", "UFL"))          #: the design's two comparisons come first
+    assert [c["pair"] for c in FN.read_json(FN.DESIGN)["analysis"]["comparisons"]] == [
+        [f"{NR.NEW[n]}-s{FN.SEED}", f"{NR.ORIG[o]}-s{FN.SEED}"] for n, o in NR.PAIRS[:2]]
+    done = FN.arms_done()
+    for k, arm in NR.NEW.items():
+        if done[arm] is None:                            #: before the pair's closeout no run of the kind holds a final
+            with pytest.raises(FB.ResultError):
+                FB.fl_unit(arm, kind=FN.KIND)
+            continue
+        assert FB.fl_unit(arm, kind=FN.KIND)["training_run"] == done[arm]     #: exactly the arm's completed training
+    for arm in NR.ORIG.values():                         #: the originals stay their sealed FL pair session's
+        assert FB.fl_unit(arm)["training_run"] == "v3_mse_fl_train_20261215_153450"
+    st = NR.structure()
+    for k, arm in NR.NEW.items():                        #: the same weights, another block at 20 logical layers
+        assert st[k]["fill"] == "next" and len(st[k]["logical_layers_on_another_block"]) == 20
+        assert st[k]["same_weights_sha256"] == FN.imported(FN.PIN[arm]["init"])["checkpoint"]["files_sha256"][
+            "model.safetensors"]
+    orig = VR.training(FB.fl_unit(NR.ORIG["RFL"])["evidence_dir"])
+    a = NR.against_original(orig, orig)                  #: an arm against itself differs by nothing, at every node
+    assert a["validation"] and all(v[x][2] == 0 for v in a["validation"] for x in NR.VAL_KEYS)
+    assert a["step0"]["val_ce"][0] == a["step0"]["val_ce"][1]

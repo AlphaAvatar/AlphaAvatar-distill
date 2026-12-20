@@ -20,7 +20,7 @@ This experiment's money and permission records (`logs/stages/stage-1/depth_recur
 * [`provider/runpod_billing_v2_2026-12-02T0016Z.json`](provider/runpod_billing_v2_2026-12-02T0016Z.json) — account-wide snapshot fetched 2026-12-02T00:16:28+00:00: every pod and volume of the account in its window; held here because this experiment fetched or settled it; rows of other experiments' pods are theirs (`logs/budget.md`)
 * [`provider/runpod_billing_v2_2026-12-02T1006Z.json`](provider/runpod_billing_v2_2026-12-02T1006Z.json) — account-wide snapshot fetched 2026-12-02T10:06:26+00:00: every pod and volume of the account in its window; held here because this experiment fetched or settled it; rows of other experiments' pods are theirs (`logs/budget.md`)
 
-* [`decisions.md`](decisions.md) — decision records: 39 entries, 2026-11-28 .. 2026-12-19
+* [`decisions.md`](decisions.md) — decision records: 41 entries, 2026-11-28 .. 2026-12-20
 
 ## Runs: each cost is its own closeout
 
@@ -37,6 +37,7 @@ This experiment's money and permission records (`logs/stages/stage-1/depth_recur
 | [`ufl_merge_train_20261218_114503`](../runs/ufl_merge_train_20261218_114503/closeout/outcome.json) | $26.7984 | COMPLETE |
 | [`v3_mse_diag_20261211_100514`](../runs/v3_mse_diag_20261211_100514/closeout/outcome.json) | $0.0924 | INCOMPLETE |
 | [`v3_mse_diag_20261211_101527`](../runs/v3_mse_diag_20261211_101527/closeout/outcome.json) | $0.3137 | COMPLETE |
+| [`v3_mse_fl_next_train_20261219_124641`](../runs/v3_mse_fl_next_train_20261219_124641/closeout/outcome.json) | $53.6149 | COMPLETE |
 | [`v3_mse_fl_train_20261215_153450`](../runs/v3_mse_fl_train_20261215_153450/closeout/outcome.json) | $54.7794 | COMPLETE |
 | [`v3_mse_train_20261212_115644`](../runs/v3_mse_train_20261212_115644/closeout/outcome.json) | $0.153 | INCOMPLETE |
 | [`v3_mse_train_20261212_122313`](../runs/v3_mse_train_20261212_122313/closeout/outcome.json) | $26.8905 | COMPLETE |

@@ -24,6 +24,7 @@ Everything this experiment produced, in one place.
 * [`ufl_merge_train_20261218_114503`](runs/ufl_merge_train_20261218_114503/)
 * [`v3_mse_diag_20261211_100514`](runs/v3_mse_diag_20261211_100514/)
 * [`v3_mse_diag_20261211_101527`](runs/v3_mse_diag_20261211_101527/)
+* [`v3_mse_fl_next_train_20261219_124641`](runs/v3_mse_fl_next_train_20261219_124641/)
 * [`v3_mse_fl_train_20261215_153450`](runs/v3_mse_fl_train_20261215_153450/)
 * [`v3_mse_train_20261212_115644`](runs/v3_mse_train_20261212_115644/)
 * [`v3_mse_train_20261212_122313`](runs/v3_mse_train_20261212_122313/)

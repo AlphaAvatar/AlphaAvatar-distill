@@ -9,7 +9,8 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
 
 ## Right now
 
-**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. U-FL-MERGE COMPLETE 2026-12-19 (BELOW U-FL AND R IN BOTH MODES, SINGLE SEED). FL-NEXT PAIR SESSION RUNNING (v3_mse_fl_next_train_20261219_124641, pod nffoa0jov81h9r, 2 x L40S at $2.18/h, $72.86 cap; both engine checks PASSED, training from 13:00:30Z). ONE POD BILLING, NO VOLUME (as read live 2026-12-19T12:50Z; a session reads the provider live before acting).**
+**STAGE 1 DEPTH INITIALIZATION: OPEN. R IS THE BASELINE. FL-NEXT COMPLETE 2026-12-20 (NEXT-KEPT FILL BELOW THE PREVIOUS-KEPT FILL: R-FL-NEXT CLEARLY BELOW R-FL, U-FL-NEXT NOT DISTINGUISHED FROM U-FL; SINGLE SEED). U-FL-MERGE COMPLETE 2026-12-19. NO POD, NO VOLUME (as read live 2026-12-20T13:10Z; a session reads the provider live before acting).**
+- **FL-Next COMPLETE (`v3_mse_fl_next_train_20261219_124641`, one attempt, $53.6149 of $72.86; `FL_NEXT.md`, `results/fl_next_result.json`).** Both engine checks PASS, 9,701 steps per arm, both modes evaluated; pod deleted 13:08:07Z, provider confirms gone. Static fluid core (570, paired, 95% group bootstrap): R-FL-Next − R-FL thinking −6.32 pp [−9.74, −2.84], non-thinking −5.61 pp [−9.40, −1.76]; U-FL-Next − U-FL −1.93 pp [−5.63, +1.76] / −1.75 pp [−5.46, +1.93]. Beside R: U-FL-Next non-thinking +5.96 pp [+2.47, +9.47], the rest include 0. Finals stay on the relay (R-FL-Next `3ebf4979…`, U-FL-Next `b152b15e…`); all save points removed. Nothing follows automatically.
 - **FL-Next revision PREPARED at $0 (maintainer 2026-12-19: science accepted; `FL_NEXT.md` section 13).** Dev box: 1.023
   GiB freed (df), lowest remaining stage 2.358 GiB. `relocate_dms_option_a.py --fl-next-final ARM` implemented and
   dry-run (nothing fetched or retired). Pins hold through verified relocations (`artifact_location.pinned_record_holds`).
@@ -23,7 +24,7 @@ Start at [`README.md`](../README.md) if you do not know which document you want.
   expected $55.43, cap $72.8696, reserve $1.00; $31.07-$41.73 short after U-FL-Merge (planning; recommend $45 top-up,
   cap $1,510); relay 12.53 GiB short after U-FL-Merge's closeout, 2.40 GiB of slack once the two FL finals move.
   Developed in the worktree `~/AlphaAvatar-distill-next`; U-FL-Merge's design, plan, evidence and pod untouched.
-- **U-FL-Merge training RUNNING (maintainer review of `0094f9d7`, 2026-12-18).** `ufl_merge_train` granted:
+- **U-FL-Merge training (COMPLETE 2026-12-19; maintainer review of `0094f9d7`, 2026-12-18).** `ufl_merge_train` granted:
   $38.00 per session and cumulative, $1.00 reserve, one secure L40S at most $1.11/h, 150 GB. Plan `c3fc2974…` frozen
   (the grant binds it and the init record `c94a4c5e…`). Session `ufl_merge_train_20261218_114503`: pod
   `q9llnlcynjis03` created 11:46:53Z at $1.09/h, the arm's own engine check PASSED (HF cache and vLLM equal to the
@@ -5109,9 +5110,9 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap, records basis (run and campaign closeouts) | `$1370.2436` spent of `$1510.0000`, leaving `$139.7564`: misses provider charges no run record owns, so it is NOT the headroom |
-| project cap, newest committed provider snapshot (fetched 2026-12-03T08:01:37+00:00, `logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json`) | committed `$1422.1220`, leaving `$87.8780` |
-| project cap, newest recorded live provider read (2026-12-18T11:46:43+00:00, `logs/stages/stage-1/depth_recurrence/runs/ufl_merge_train_20261218_114503/runtime/session.json :: live_position`) | committed `$1394.8585`, leaving `$70.1415`, balance `$70.1489` |
+| project cap, records basis (run and campaign closeouts) | `$1423.8585` spent of `$1510.0000`, leaving `$86.1415`: misses provider charges no run record owns, so it is NOT the headroom |
+| project cap, newest committed provider snapshot (fetched 2026-12-03T08:01:37+00:00, `logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json`) | committed `$1475.7369`, leaving `$34.2631` |
+| project cap, newest recorded live provider read (2026-12-19T12:50:33+00:00, `logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_20261219_124641/runtime/session.json :: live_position`) | committed `$1421.6569`, leaving `$88.3431`, balance `$93.3476` |
 
 **A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.**
 
