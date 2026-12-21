@@ -43,3 +43,11 @@ produced: no evidence of an implementation defect.
 - Raised for the maintainer (not changed): on an untrained, near-uniform init this check compares two draws of a
   nondeterministic generation; scoring both engines along one common continuation would remove the confound.
 - Lesson: `logs/experiences/stage-1/training/a-greedy-check-on-an-untrained-model-compares-two-draws.md`.
+
+## The retry (attempt 2, `v3_mse_ufl_train_s20260801_20261221_060914`)
+
+Same gate, inputs and binding; PASS (2026-12-21 06:20:49Z): recurrent top-1 0.7500, mean |dlogp| 0.4332; control
+0.6094, 0.5190; HF again 0.7656 / 0.3282 for both. Its control engine produced attempt 1's recurrent continuation
+bit for bit; its recurrent engine a third continuation, seen in no earlier run. Three runs of the same check on the
+same init have produced three different vLLM greedy continuations (HF agreement 0.6094, 0.6484, 0.7500): the
+generation is nondeterministic run to run, as diagnosed. The PASS is this draw's; attempt 1's FAIL stays on record.

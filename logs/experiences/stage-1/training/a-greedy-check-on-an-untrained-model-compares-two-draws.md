@@ -24,6 +24,8 @@ one of two reproducible outcomes from run to run, whatever the model path. On a 
 along a continuation depends on which continuation it is, and the two continuations diverge within a few tokens. The
 gate compared one engine's draw with the other's. The spread (0.039) is wider than its 0.02 slack.
 
+The retry (attempt 2, same binding) PASSED: its control engine reproduced attempt 1's recurrent continuation bit for bit, and its recurrent engine produced a third continuation (agreement 0.7500). Three runs of one check on one init gave three different greedy continuations.
+
 ## Lesson
 
 - **A gate that compares two engines through their own greedy continuations measures the continuations as much as the

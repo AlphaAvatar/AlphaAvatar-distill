@@ -1492,3 +1492,13 @@ New decision records of this owner are appended below.
   the session for the maintainer. Raised, not changed: scoring both engines along one common continuation.
 - Also at $0: `ufl_seed2_result.py` (the frozen analysis, on the existing readers; `v3_mse_result.decoding` and
   `kv_cache` take the unit's seed); smoke-tested on the sealed units with seed 1 standing in for seed 2.
+
+## 2026-12-21 (UTC) — U-FL seed 2, attempt 2 (v3_mse_ufl_train_s20260801_20261221_060914) issued and launched
+
+- Issued at $35.87 (the entry's available cap: binding, what the kind's $36.1008 ceiling leaves after attempt 1's
+  $0.2301), driver 1,762.3 min, a fresh start (nothing trained); readiness: all eight checks pass; session commit
+  ba037985; pod `wk42q82fbn1ly9` 1 x L40S at $1.09/h in US-MO-1; setup 2.1 min.
+- Engine validation PASS under the unchanged gate (recurrent top-1 0.7500 / |dlogp| 0.4332, control 0.6094 /
+  0.5190): a third greedy continuation in three runs of the check on this init (attempt 1's diagnosis, amended).
+- Training from 06:20:49Z; step-0 validation hidden-state MSE 267.470343, seed 1's value (the same init and the same
+  64 validation sequences); step 10 at 8.46 s.
