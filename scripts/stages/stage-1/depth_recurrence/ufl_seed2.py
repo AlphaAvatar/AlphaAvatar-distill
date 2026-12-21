@@ -688,10 +688,12 @@ def terms(price: float = PRICE_BOUND, root: Path = REPO) -> dict:
                               f"at the price bound ${price:.2f}/h plus {CONTAINER_DISK_GB} GB of Container Disk"),
             "actual_beside": {k: {"elapsed_minutes": v["elapsed_minutes"], "all_in_usd": v["all_in_usd"],
                                   "price_per_hour": v["price_per_hour"]} for k, v in m["sessions"].items()},
-            "resume": "a later attempt (a resume from this kind's own archive) is issued at what the ceiling leaves, "
-                      "its driver minutes and deadline recomputed from the same rule (depth_merge.attempt_budget); "
-                      "the ceiling is one attempt's cap, as U-FL-Merge's and FL-Next's: a failed attempt's resume "
-                      "needs no more than what is left only if the failure came late"}
+            "resume": "a later attempt (a resume from this kind's own archive) is judged afresh at issue by the same "
+                      "rule (depth_merge.attempt_budget): its cap is what the ceiling leaves after every earlier "
+                      "attempt's actual spend; its driver minutes and deadline are recomputed from its legal resume "
+                      "position (this unit's last verified save point, or its durable final with the evaluation "
+                      "modes still open) and the training and evaluation still to do; it is issued only when the "
+                      "rule finds that work feasible inside what is left"}
 
 
 def live_position() -> dict:
@@ -1012,18 +1014,38 @@ def resume_problems(resume: str | None, root: Path = REPO, logs: Path | None = N
     src = str(rec.get("source_evidence") or "")
     if FIRST_RUN in src or f"/{FIRST_KIND}_" in src:
         bad.append(f"the archive's evidence is seed 1's session ({src}): not a source for {UNIT}")
-    if rec.get("arm") not in (None, ARM):
+    if rec.get("arm") != ARM:
         bad.append(f"the archive is {rec.get('arm')}'s evidence, not {ARM}'s")
     units = (rec.get("state") or {}).get("units") or {}
     if set(units) != {UNIT}:
         bad.append(f"the record's state names units {sorted(units)}, not [{UNIT}]")
-    root_ev = rec.get("evidence_root")
-    man = Path(root_ev) / "resume_manifest.json" if root_ev else None
-    if man is not None and man.is_file():
-        mp = (read_json(man).get("plan") or {})
-        if mp and mp.get("sha256") != sha256_file(Path(root) / rel(PLAN)):
-            bad.append(f"the archive was made under another plan ({str(mp.get('sha256'))[:12]}), not the seed-2 "
-                       "plan")
+    return bad + archive_manifest_problems(rec, root)
+
+
+def archive_manifest_problems(rec: dict, root: Path = REPO) -> list[str]:
+    """The manifest INSIDE the staged archive (`session.resume_manifest`, what the pod reads after the takeover): the
+    archive ``stage-resume`` left beside its source evidence (``<source>/<archive file>``) at the record's sha256,
+    naming this arm and binding the seed-2 plan by sha256. A manifest with no arm or no plan (staged without
+    ``--arm``) refuses: the pod would skip its plan check (`train_driver.resume_manifest_problems`)."""
+    import tarfile
+    path, sha = str(rec.get("archive_path") or ""), str(rec.get("archive_sha256") or "")
+    tgz = Path(str(rec.get("source_evidence") or "")).expanduser() / Path(path).name
+    if not path or not tgz.is_file():
+        return [f"the staged archive {tgz} is not on the dev box: its manifest cannot be read"]
+    if sha256_file(tgz) != sha:
+        return [f"{tgz} is not the archive the record names (sha256 {sha[:12]})"]
+    try:
+        with tarfile.open(tgz) as t:
+            m = json.loads(t.extractfile("resume_manifest.json").read())
+    except (KeyError, AttributeError, tarfile.TarError, ValueError) as exc:
+        return [f"{tgz} holds no readable resume_manifest.json ({exc})"]
+    bad = []
+    if m.get("arm") != ARM:
+        bad.append(f"the archive's manifest names arm {m.get('arm')}, not {ARM} (stage-resume --arm {ARM})")
+    mp = m.get("plan") or {}
+    if mp.get("sha256") != sha256_file(Path(root) / rel(PLAN)):
+        bad.append(f"the archive's manifest binds plan {mp.get('path')} ({str(mp.get('sha256'))[:12]}), not the "
+                   f"seed-2 plan {rel(PLAN)}")
     return bad
 
 
@@ -1165,13 +1187,15 @@ def commands(run_id: str = f"{KIND}_<UTC>", session_commit: str = "<SESSION_COMM
                        "gate": "retire_problems (a closed-out session shows THIS final evaluated in both modes, the "
                                "grant) and the tool's own: no pod, the dev-box copy re-hashed, the tombstone first"},
         "resume": {"script": LAUNCHER,
-                   "argv": [["stage-resume", "--kind", KIND, "--run-id", run_id, "--from", prev_scr],
+                   "argv": [["stage-resume", "--kind", KIND, "--arm", ARM, "--run-id", run_id, "--from", prev_scr],
                             ["issue", "--kind", KIND, "--resume-from", archive, "--run-id", run_id,
                              "--expected-usd", str(expected_usd), "--hard-cap-usd", str(hard_cap_usd)]],
                    "readiness": {"script": me, "argv": ["ready", "--live", "--resume-from", archive,
                                                         "--hard-cap-usd", str(hard_cap_usd)]},
-                   "note": "only from an earlier session of THIS kind (resume_problems); the launch then takes "
-                           "--resume-from with the same archive; the cap is what the ceiling leaves"},
+                   "note": "only from an earlier session of THIS kind (resume_problems); --arm binds the archive's "
+                           "manifest to the arm and the seed-2 plan (without it the manifest names neither and the "
+                           "pod skips the plan check); the launch then takes --resume-from with the same archive; "
+                           "the cap is what the ceiling leaves"},
         "shell": {"export": ENV, "python": PY,
                   "preamble": [f"export PYTHONPATH={ENV['PYTHONPATH']}", f"PY={PY}"]}}
 

@@ -1,6 +1,6 @@
 {
  "schema": "aadistill.stage1.depth_recurrence.ufl_s2_quote/v1",
- "recorded_utc": "2026-12-20T19:18:46Z",
+ "recorded_utc": "2026-12-21T05:44:31Z",
  "position": {
   "fetched_utc": "2026-12-20T19:17:11+00:00",
   "provider_billed_usd": 1475.2713,
@@ -275,7 +275,7 @@
     "price_per_hour": 1.09
    }
   },
-  "resume": "a later attempt (a resume from this kind's own archive) is issued at what the ceiling leaves, its driver minutes and deadline recomputed from the same rule (depth_merge.attempt_budget); the ceiling is one attempt's cap, as U-FL-Merge's and FL-Next's: a failed attempt's resume needs no more than what is left only if the failure came late"
+  "resume": "a later attempt (a resume from this kind's own archive) is judged afresh at issue by the same rule (depth_merge.attempt_budget): its cap is what the ceiling leaves after every earlier attempt's actual spend; its driver minutes and deadline are recomputed from its legal resume position (this unit's last verified save point, or its durable final with the evaluation modes still open) and the training and evaluation still to do; it is issued only when the rule finds that work feasible inside what is left"
  },
  "funding": {
   "need_usd": 37.1008,

@@ -1435,3 +1435,39 @@ New decision records of this owner are appended below.
 - Risks: two seeds do not characterize training randomness; the seed-2 model's generation lengths are unknown until
   its evaluation (the bound is 1.5 x the longest measured evaluation).
 - Revisit when: the maintainer's review of the preparation (grant, cap, archive plan).
+
+## 2026-12-21 (UTC) — U-FL seed 2 accepted at review; the resume command's plan binding fixed ($0); execution authorized
+
+- Context: the maintainer reviewed 9b77509f (the seed-2 preparation) and accepted its science design, the real
+  training plan, the analysis scope and the storage plan.
+- Found at review: the `resume` template's `stage-resume` carried no `--arm`, so the archive's real
+  `resume_manifest.json` held `arm: null, plan: null` and the pod skipped the archived plan's sha256 check.
+- Decision (maintainer, 2026-12-21):
+  - $0 fix first: `stage-resume --arm depth_loop_ufl_mse` in the template; a targeted test through the real archive
+    chain (the manifest names the arm and the seed-2 plan's path and sha256; after the takeover the pod's real check
+    passes the seed-2 plan and refuses another); no core or broad suite. The quote's "only a late failure resumes
+    inside what is left" is replaced by: a later attempt is judged afresh from the actual spend, the legal resume
+    position and the training and evaluation still to do (the attempt algorithm unchanged).
+  - Funding: the project cap $1,510 -> $1,515; no top-up at the current balance.
+  - Grant `v3_mse_ufl_train_s20260801`: the original U-FL at seed 20260801 from the sealed untrained init, the full
+    9,701 steps, this session's engine check and both modes' full evaluation under the original protocol; expected
+    $27.86; $36.1008 per session and cumulative over every attempt; $1.00 teardown reserve that is never training
+    money; one secure L40S at most $1.11/h in any datacenter with stock; at most 150 GB Container Disk; no network
+    volume, no HF storage purchase, no disk or hardware change of its own accord. FL-Next's remainder does not fund it.
+    The issued amount is what the entry computes as available (the full plan: $36.10); the driver limit and the
+    training deadline are derived from it; the funding and feasibility checks stay.
+  - Inside the cumulative budget, ordinary engineering failures are diagnosed, minimally fixed and continued; an
+    interrupted training or evaluation resumes through the registered resume path, reusing this seed's products; a
+    unit with a complete valid result is not rerun. No third seed, no seed change, no change of plan on interim
+    results. Report only for a larger budget, a science or hardware change, or unknown resource or billing state.
+  - Storage: the final's dev-box archive plan accepted (the init stays on the relay; after both modes' evaluation and
+    a complete closeout, the final is fetched to the dev box with full re-hash, read-back, structure check and
+    retention record; with no pod and every deletion gate passing, a tombstone first, then its relay copy removed and
+    re-checked). Seed 1's model and evidence are kept; no other model is cleaned to start.
+  - R stays the historical comparison baseline; Stage 1 stays OPEN; the research branch is not merged to main.
+- Done at $0 (this entry's commit): the template passes `--arm`; the issuer's resume check reads the manifest from the
+  staged archive itself (at the record's sha256) and refuses one without this arm or the seed-2 plan
+  (`ufl_seed2.archive_manifest_problems`); `test_ufl_seed2.py` gains the real-chain test (25 tests); the quote's and
+  proposal's resume wording replaced (the quote's readings unchanged).
+- Next: the live re-read of funding, price and storage, the grant (cap $1,515), the real pre-issue checks, then issue,
+  session commit, bundle, launch, evaluation, closeout and the final's archive.

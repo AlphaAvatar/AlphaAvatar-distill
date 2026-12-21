@@ -246,34 +246,45 @@ def test_seed_1_s_completion_never_makes_the_seed_2_unit_done(tree):
     assert U.unit_done(tree) == run
 
 
-def _record(tmp: Path, monkeypatch, *, staged_for: str, source: str, units: dict, arm: str = U.ARM,
-            manifest_plan_sha: str | None = None) -> str:
-    archive = f"transfer/stage1_depth_recurrence/{staged_for}/resume_{arm}.tgz@{'cd' * 32}"
+def _record(tmp: Path, monkeypatch, *, staged_for: str, source_name: str, units: dict, arm: str = U.ARM,
+            manifest_plan: Path | None = U.PLAN) -> str:
+    """A resume record as `stage-resume` leaves it (under ``tmp``: `attempt_budget.resume_record_path` redirected),
+    beside a real archive in ``<tmp>/aad-artifacts/<source_name>`` whose manifest names ``arm`` and binds
+    ``manifest_plan`` (None: no plan, an archive staged without --arm)."""
+    from stages.teacher_parent_initialization import launch as TL
     monkeypatch.setattr(AB, "resume_record_path", lambda logs, a: tmp / "resume" / f"resume_{a.partition('@')[2][:16]}.json")
-    ev = tmp / "evidence"
+    src = tmp / "aad-artifacts" / source_name
+    ev = src / "store" / "out"
     ev.mkdir(parents=True, exist_ok=True)
-    if manifest_plan_sha:
-        (ev / "resume_manifest.json").write_text(json.dumps({"arm": arm, "plan": {"sha256": manifest_plan_sha}}))
+    (ev / "report.json").write_text("{}")
+    man = {"arm": arm, "files_sha256": {}, "plan": None if manifest_plan is None else
+           {"path": U.rel(manifest_plan), "sha256": U.sha256_file(manifest_plan)}}
+    tgz = TL.resume_archive(src, src / f"resume_{staged_for}.tgz", manifest=man)
+    archive = f"transfer/stage1_depth_recurrence/{staged_for}/{tgz.name}@{U.sha256_file(tgz)}"
     p = AB.resume_record_path(None, archive)
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps({"archive": archive, "staged_for_run": staged_for, "source_evidence": source,
-                             "arm": arm, "evidence_root": str(ev), "state": {"fresh": False, "units": units}}))
+    p.write_text(json.dumps({**AB.resume_record({"fresh": False, "units": units}, archive=archive, run_id=staged_for,
+                                                source=str(src)), "arm": arm, "evidence_root": str(ev)}))
     return archive
 
 
 def test_no_seed_1_archive_save_point_or_final_is_a_seed_2_resume_source(tmp_path, monkeypatch):
     seed1 = _record(tmp_path / "a", monkeypatch, staged_for=f"{U.FIRST_KIND}_20270101_000000",
-                    source=f"~/aad-artifacts/stage1_depth_recurrence/{U.FIRST_RUN}",
-                    units={U.FIRST_UNIT: {"from_step": 9701, "final_durable": True}},
-                    manifest_plan_sha=U.sha256_file(U.FIRST_PLAN))
+                    source_name=U.FIRST_RUN, units={U.FIRST_UNIT: {"from_step": 9701, "final_durable": True}},
+                    manifest_plan=U.FIRST_PLAN)
     bad = U.resume_problems(seed1, logs=tmp_path / "a")
     assert any("not a v3_mse_ufl_train_s20260801 session" in b for b in bad), bad
     assert any("seed 1's session" in b for b in bad) and any("not [" in b for b in bad)
-    assert any("another plan" in b for b in bad)
+    assert any("not the seed-2 plan" in b for b in bad)
     own = _record(tmp_path / "b", monkeypatch, staged_for=f"{U.KIND}_20270102_000000",
-                  source=f"~/aad-artifacts/stage1_depth_recurrence/{U.KIND}_20270101_000000",
-                  units={U.UNIT: {"from_step": 4416}}, manifest_plan_sha=U.sha256_file(U.PLAN))
+                  source_name=f"{U.KIND}_20270101_000000", units={U.UNIT: {"from_step": 4416}})
     assert U.resume_problems(own, logs=tmp_path / "b") == []
+    #: the record's archive must be on the dev box at the record's sha256: the manifest is read from it
+    tgz = tmp_path / "b" / "aad-artifacts" / f"{U.KIND}_20270101_000000" / f"resume_{U.KIND}_20270102_000000.tgz"
+    tgz.write_bytes(tgz.read_bytes() + b"x")
+    assert any("is not the archive the record names" in b for b in U.resume_problems(own, logs=tmp_path / "b"))
+    tgz.unlink()
+    assert any("is not on the dev box" in b for b in U.resume_problems(own, logs=tmp_path / "b"))
     #: the pod driver refuses a taken-over archive made under seed 1's plan, whatever the issuer read
     from stages.depth_merge import train_driver as TDR
     out = tmp_path / "pod_out"
@@ -284,6 +295,82 @@ def test_no_seed_1_archive_save_point_or_final_is_a_seed_2_resume_source(tmp_pat
     (out / "resume_manifest.json").write_text(json.dumps({"arm": U.ARM, "plan": {"sha256": U.sha256_file(U.PLAN)},
                                                           "files_sha256": {}}))
     assert TDR.resume_manifest_problems(out, U.ARM, U.PLAN) == []
+
+
+def test_the_resume_template_stages_an_archive_bound_to_the_arm_and_the_seed_2_plan(tmp_path, monkeypatch, capsys):
+    """The ``resume`` template's ``stage-resume`` through the real launcher entry (`session.main`): the archive, its
+    manifest (`session.resume_manifest`) and the resume record are the real ones; only the relay put and the record's
+    place (``tmp``) are stand-ins. The manifest names the arm and the seed-2 plan by path and sha256, the issuer's
+    check accepts it, and after the pod's takeover (`train_driver.take_over`) the pod's own check
+    (`train_driver.resume_manifest_problems`) passes the seed-2 plan and refuses seed 1's plan and another arm. The
+    template without ``--arm`` (the bug the review found) stages a manifest with no arm and no plan: the pod's check is
+    then blind to another plan, and the issuer refuses the archive."""
+    from stages.depth_merge import train_driver as TDR
+    from stages.teacher_parent_initialization import relay as R
+    from stages.teacher_parent_initialization import train_driver as TD
+    import tarfile
+    records = tmp_path / "records"
+    monkeypatch.setattr(AB, "resume_record_path",
+                        lambda logs, a: records / "resume" / f"resume_{a.partition('@')[2][:16]}.json")
+    puts = []
+
+    def run_online(op, payload, timeout_s=0):
+        if op != "put":
+            raise AssertionError(f"stage-resume called relay {op!r}")
+        puts.append(payload)
+        return {"verified": True}
+    monkeypatch.setattr(R, "run_online", run_online)
+    plan = _plan2()
+    up = f"{plan['relay_prefix_root']}/{U.ARM}/{U.UNIT}"
+
+    def stage(run_id: str, *, drop_arm: bool = False) -> tuple[Path, str]:
+        scr = tmp_path / "aad-artifacts" / f"{U.KIND}_20270101_000000_{run_id[-1]}"   #: the failed attempt's scr
+        ev = scr / "store" / "out" / U.UNIT
+        ev.mkdir(parents=True)
+        (ev / "savepoints.json").write_text(json.dumps([{
+            "step": 4416, "tag": "step_004416", "prefix": f"{up}/savepoints/step_004416", "verified": True,
+            "files_sha256": {"model.safetensors": "a" * 64}}]))
+        argv = U.commands(run_id, prev_scr=str(scr))["resume"]["argv"][0]
+        assert argv[:5] == ["stage-resume", "--kind", U.KIND, "--arm", U.ARM]
+        if drop_arm:
+            argv = argv[:3] + argv[5:]
+        assert L.main(list(argv)) == 0
+        return scr, capsys.readouterr().out.strip().splitlines()[-1]
+
+    run_id = f"{U.KIND}_20270102_000001"
+    scr, archive = stage(run_id)
+    path, _, sha = archive.partition("@")
+    tgz = scr / f"resume_{run_id}.tgz"
+    assert path == f"transfer/stage1_depth_recurrence/{run_id}/{tgz.name}" and U.sha256_file(tgz) == sha
+    assert [list(x["files"]) for x in puts] == [[tgz.name]]
+    with tarfile.open(tgz) as t:
+        man = json.loads(t.extractfile("resume_manifest.json").read())
+    assert (man["kind"], man["arm"]) == (U.KIND, U.ARM)
+    assert man["plan"] == {"path": U.rel(U.PLAN), "sha256": U.sha256_file(U.PLAN)}
+    assert f"{U.UNIT}/savepoints.json" in man["files_sha256"]
+    rec = _j(AB.resume_record_path(None, archive))
+    assert (rec["arm"], rec["staged_for_run"], rec["archive"]) == (U.ARM, run_id, archive)
+    assert rec["state"]["units"][U.UNIT]["from_step"] == 4416 and not rec["state"]["fresh"]
+    assert U.resume_problems(archive, logs=records) == []
+    #: the pod's takeover and its own check
+    out = tmp_path / "pod" / "out"
+    out.mkdir(parents=True)
+    TD.take_over(tgz, out)
+    assert TDR.resume_manifest_problems(out, U.ARM, U.PLAN) == []
+    assert any("another plan" in b for b in TDR.resume_manifest_problems(out, U.ARM, U.FIRST_PLAN))
+    assert any("not depth_loop_rfl_mse's" in b for b in TDR.resume_manifest_problems(out, "depth_loop_rfl_mse", U.PLAN))
+    #: without --arm: no arm, no plan in the manifest; the pod's check passes seed 1's plan, the issuer refuses
+    run_bug = f"{U.KIND}_20270102_000002"
+    scr_b, archive_b = stage(run_bug, drop_arm=True)
+    with tarfile.open(scr_b / f"resume_{run_bug}.tgz") as t:
+        man_b = json.loads(t.extractfile("resume_manifest.json").read())
+    assert (man_b["arm"], man_b["plan"]) == (None, None)
+    out_b = tmp_path / "pod_b" / "out"
+    out_b.mkdir(parents=True)
+    TD.take_over(scr_b / f"resume_{run_bug}.tgz", out_b)
+    assert TDR.resume_manifest_problems(out_b, U.ARM, U.FIRST_PLAN) == []
+    bad = U.resume_problems(archive_b, logs=records)
+    assert any("manifest names arm None" in b for b in bad) and any("not the seed-2 plan" in b for b in bad), bad
 
 
 def test_the_archive_s_relay_removal_waits_for_an_evaluated_closeout_and_the_grant(tree, monkeypatch):
@@ -416,8 +503,8 @@ def test_the_real_issue_entry_issues_a_fresh_attempt_once_funded_and_records_its
 def test_the_real_issue_entry_refuses_a_resume_from_seed_1(tmp_path, monkeypatch, capsys):
     _issue_world(monkeypatch, {**POS, "project_cap_usd": 1515.0, "project_remaining_usd": 39.7209})
     archive = _record(tmp_path / "r", monkeypatch, staged_for=f"{U.FIRST_KIND}_20270101_000000",
-                      source=f"~/aad-artifacts/stage1_depth_recurrence/{U.FIRST_RUN}",
-                      units={U.FIRST_UNIT: {"from_step": 9701, "final_durable": True}})
+                      source_name=U.FIRST_RUN, units={U.FIRST_UNIT: {"from_step": 9701, "final_durable": True}},
+                      manifest_plan=U.FIRST_PLAN)
     argv = U.commands(f"{U.KIND}_20270101_000000", expected_usd="27.86", hard_cap_usd="36.10",
                       archive=archive)["resume"]["argv"][1]
     rc, seen = _issue(argv, tmp_path, monkeypatch)
