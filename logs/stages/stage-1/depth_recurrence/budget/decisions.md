@@ -1477,3 +1477,18 @@ New decision records of this owner are appended below.
   datacenters); relay 40.00 GiB needed of 47.02 GiB; dev box 42.07 GiB free (8.97 GiB peak). Readiness: all eight
   checks pass. The entry's available cap: $36.10 (binding: the per-session cap), driver 1,773.9 min. `issue --dry-run`
   at $36.10 passed; `launch --dry-run` passed every precheck to the session-commit gate.
+
+## 2026-12-21 (UTC) — U-FL seed 2, attempt 1 (v3_mse_ufl_train_s20260801_20261221_054945): engine validation FAIL before training, $0.2301
+
+- Issued at $36.10 (the entry's available cap); session commit 607e11ac; pod 1 x L40S at $1.09/h in US-MO-1; setup
+  2.1 min; the session's engine validation failed `vllm_generation` (recurrent top-1 0.6094 against the control's
+  0.6484 - 0.02); nothing trained; pod deleted after 12.43 min, $0.2301; 0 pods, 0 volumes.
+- Diagnosis (`runs/.../closeout/diagnosis.md`): seed 1's PASS on the same init had the same two figures swapped, and
+  the two sessions' vLLM outputs are bit-identical and swapped between the engines under identical bindings: a
+  nondeterministic greedy generation of a near-uniform untrained model, the spread (0.039) wider than the 0.02 slack.
+  Not a code defect; the registered gate unchanged.
+- Repair inside the grant (the maintainer's 2026-12-21 repair scope): one retry under the unchanged gate, a fresh
+  artifact at what the kind's ceiling leaves (nothing trained: a fresh start); a second FAIL of the same form stops
+  the session for the maintainer. Raised, not changed: scoring both engines along one common continuation.
+- Also at $0: `ufl_seed2_result.py` (the frozen analysis, on the existing readers; `v3_mse_result.decoding` and
+  `kv_cache` take the unit's seed); smoke-tested on the sealed units with seed 1 standing in for seed 2.

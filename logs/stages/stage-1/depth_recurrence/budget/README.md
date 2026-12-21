@@ -42,3 +42,4 @@ This experiment's money and permission records (`logs/stages/stage-1/depth_recur
 | [`v3_mse_fl_train_20261215_153450`](../runs/v3_mse_fl_train_20261215_153450/closeout/outcome.json) | $54.7794 | COMPLETE |
 | [`v3_mse_train_20261212_115644`](../runs/v3_mse_train_20261212_115644/closeout/outcome.json) | $0.153 | INCOMPLETE |
 | [`v3_mse_train_20261212_122313`](../runs/v3_mse_train_20261212_122313/closeout/outcome.json) | $26.8905 | COMPLETE |
+| [`v3_mse_ufl_train_s20260801_20261221_054945`](../runs/v3_mse_ufl_train_s20260801_20261221_054945/closeout/outcome.json) | $0.2301 | INCOMPLETE |

@@ -465,17 +465,18 @@ def _untimed(**missing: list[str]) -> dict:
             } if bad else {}
 
 
-def decoding(store: Path, arm: str, scopes: dict[str, frozenset]) -> dict:
+def decoding(store: Path, arm: str, scopes: dict[str, frozenset], seed: int = SEED) -> dict:
     """Per mode, each over one scope: the fluid unit's whole engine run (720 tasks: wall time and generation-phase
     time, `generation_seconds`, each with its throughput; the records must add up to the run's own summary), its
     formal core (714) and static core (570) (turns and per-turn rates only: no time of their own); each capability
     unit's own engine wave (its generation-phase time and throughput) and the nine units pooled (their generation
     time and the capability run's wall time). A pooled time is a sum over EVERY part whose tokens are counted: one
     part without a valid time (missing, zero, negative, non-finite, not a number) makes that total and its throughput
-    "not available" (`_total`), never a sum that drops the part's time and keeps its tokens."""
+    "not available" (`_total`), never a sum that drops the part's time and keeps its tokens. ``seed``: the unit's
+    training seed (a later seed's unit, U-FL's second)."""
     out = {}
     for m, sub in DIRS.items():
-        ed = Path(store) / f"{arm}-s{SEED}" / sub
+        ed = Path(store) / f"{arm}-s{int(seed)}" / sub
         gd = ed / "generations"
         recs = _jsonl(gd / f"{FLUID}.jsonl")
         runs = json.loads((gd / f"{FLUID}.summary.json").read_text())["runs"]
@@ -528,7 +529,7 @@ def decoding(store: Path, arm: str, scopes: dict[str, frozenset]) -> dict:
     return out
 
 
-def kv_cache(store: Path, arm: str) -> dict:
+def kv_cache(store: Path, arm: str, seed: int = SEED) -> dict:
     """Per mode and evaluation run log: the engine's measured KV cache (vLLM's own lines: the memory it gave the cache,
     the tokens that fit, the concurrency at the 8,192-token context)."""
     import re
@@ -537,7 +538,7 @@ def kv_cache(store: Path, arm: str) -> dict:
            "max_concurrency_at_8192": r"Maximum concurrency for 8,192 tokens per request: ([0-9.]+)x"}
     out = {}
     for m, sub in DIRS.items():
-        for f in sorted((Path(store) / f"{arm}-s{SEED}" / sub / "logs").glob("*.log")):
+        for f in sorted((Path(store) / f"{arm}-s{int(seed)}" / sub / "logs").glob("*.log")):
             text = f.read_text(errors="replace")
             got = {}
             for k, rx in pat.items():

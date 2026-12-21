@@ -876,7 +876,7 @@
  "counts": {
   "runs_legacy_v1": 41,
   "runs_current": 99,
-  "runs_unrecorded": 256,
+  "runs_unrecorded": 257,
   "legacy_components": 77,
   "by_experiment": {
    "c2_full_search_cuda": {
@@ -926,8 +926,8 @@
    },
    "depth_recurrence": {
     "recorded": 0,
-    "unrecorded": 15,
-    "total": 15
+    "unrecorded": 16,
+    "total": 16
    },
    "depth_residual_selection": {
     "recorded": 0,
@@ -3690,6 +3690,14 @@
    "n_files": 31,
    "digest": "e6744ed1d37af063195f6f1b38c695a44752f566c2101f83d2c6d7aaa6bfa1e8",
    "why": "no run manifest; its closeout states: COMPLETE"
+  },
+  {
+   "experiment_id": "depth_recurrence",
+   "run_id": "v3_mse_ufl_train_s20260801_20261221_054945",
+   "root": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_ufl_train_s20260801_20261221_054945",
+   "n_files": 17,
+   "digest": "3047bb0d4b47066744ca734cd544352320a6ed523b2295cfca5330eb3d6f7e1f",
+   "why": "no run manifest; its closeout states: INCOMPLETE"
   },
   {
    "experiment_id": "depth_residual_selection",

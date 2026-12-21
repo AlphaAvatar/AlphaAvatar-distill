@@ -28,6 +28,7 @@ Everything this experiment produced, in one place.
 * [`v3_mse_fl_train_20261215_153450`](runs/v3_mse_fl_train_20261215_153450/)
 * [`v3_mse_train_20261212_115644`](runs/v3_mse_train_20261212_115644/)
 * [`v3_mse_train_20261212_122313`](runs/v3_mse_train_20261212_122313/)
+* [`v3_mse_ufl_train_s20260801_20261221_054945`](runs/v3_mse_ufl_train_s20260801_20261221_054945/)
 
 Canonical list, always the index rather than this file.
 Nothing here authorizes anything.

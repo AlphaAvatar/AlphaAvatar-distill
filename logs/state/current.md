@@ -5111,9 +5111,9 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap, records basis (run and campaign closeouts) | `$1423.8585` spent of `$1515.0000`, leaving `$91.1415`: misses provider charges no run record owns, so it is NOT the headroom |
-| project cap, newest committed provider snapshot (fetched 2026-12-03T08:01:37+00:00, `logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json`) | committed `$1475.7369`, leaving `$39.2631` |
-| project cap, newest recorded live provider read (2026-12-21T05:46:37+00:00, `logs/stages/stage-1/depth_recurrence/budget/approvals/dmr1_v3_mse_ufl_train_s20260801_grant.json :: position_at_proposal`) | committed `$1475.2791`, leaving `$34.7209`, balance `$39.7282` |
+| project cap, records basis (run and campaign closeouts) | `$1424.0886` spent of `$1515.0000`, leaving `$90.9114`: misses provider charges no run record owns, so it is NOT the headroom |
+| project cap, newest committed provider snapshot (fetched 2026-12-03T08:01:37+00:00, `logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json`) | committed `$1475.9670`, leaving `$39.0330` |
+| project cap, newest recorded live provider read (2026-12-21T05:51:20+00:00, `logs/stages/stage-1/depth_recurrence/runs/v3_mse_ufl_train_s20260801_20261221_054945/runtime/session.json :: live_position`) | committed `$1475.2791`, leaving `$39.7209`, balance `$39.7282` |
 
 **A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.**
 

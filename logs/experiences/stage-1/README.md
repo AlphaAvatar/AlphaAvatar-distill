@@ -16,6 +16,7 @@ template: [`../README.md`](../README.md).
 | [A published object outranks the evidence pulled before it, and only a fact licenses a deletion](training/a-published-object-outranks-pulled-evidence.md) | 2026-12-15 | repaired at $0 before the session (caught in review, twice: small files by size, an incomplete final) |
 | [A resumed run's log holds several trajectories; only one is the model's](training/a-resumed-log-holds-several-trajectories.md) | 2026-12-15 | repaired at $0 before the session (caught in review) |
 | [No arm's final waits on another arm's removal](training/no-final-waits-on-another-arm-s-removal.md) | 2026-12-15 | repaired at $0 before the session (caught in review) |
+| [A greedy-generation check on an untrained model compares two draws, not two engines](training/a-greedy-check-on-an-untrained-model-compares-two-draws.md) | 2026-12-21 | not changed in code; one retry under the unchanged gate; gate design raised ($0.2301) |
 
 ## Pods: acquisition, setup, monitoring, teardown
 
