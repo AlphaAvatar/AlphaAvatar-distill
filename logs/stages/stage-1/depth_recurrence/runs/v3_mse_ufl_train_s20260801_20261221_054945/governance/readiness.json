@@ -1,0 +1,32 @@
+{
+ "schema": "aadistill.stage1.depth_recurrence.ufl_s2_readiness/v1",
+ "kind": "v3_mse_ufl_train_s20260801",
+ "arm": "depth_loop_ufl_mse",
+ "checked_utc": "2026-12-21T05:49:49Z",
+ "ok": true,
+ "problems": [],
+ "checks": {
+  "design": [],
+  "plan": [],
+  "first_seed": [],
+  "init": [],
+  "not_done": [],
+  "resume": [],
+  "account": [],
+  "dev_box": []
+ },
+ "readings": {
+  "unit_done_by": null,
+  "resume": null,
+  "hard_cap_usd": 36.1,
+  "position": {
+   "fetched_utc": "2026-12-21T05:49:46+00:00",
+   "project_cap_usd": 1515.0,
+   "project_remaining_usd": 39.7209,
+   "balance_usd": 39.7282376039,
+   "account_pods": [],
+   "account_volumes": []
+  },
+  "dev_box_free_gib": 42.07
+ }
+}
