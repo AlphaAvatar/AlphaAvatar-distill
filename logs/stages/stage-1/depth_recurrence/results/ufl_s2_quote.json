@@ -1,8 +1,8 @@
 {
  "schema": "aadistill.stage1.depth_recurrence.ufl_s2_quote/v1",
- "recorded_utc": "2026-12-21T05:44:31Z",
+ "recorded_utc": "2026-12-21T05:47:23Z",
  "position": {
-  "fetched_utc": "2026-12-20T19:17:11+00:00",
+  "fetched_utc": "2026-12-21T05:46:37+00:00",
   "provider_billed_usd": 1475.2713,
   "committed_usd": 1475.2791,
   "project_cap_usd": 1510.0,
@@ -18,7 +18,7 @@
   "records_remaining_under_cap_usd": 86.1415
  },
  "l40s_live": {
-  "read_utc": "2026-12-20T19:17:52Z",
+  "read_utc": "2026-12-21T05:47:23Z",
   "secure_price_per_hour": 1.09,
   "stock": "Low",
   "datacenters": [
@@ -311,7 +311,7 @@
     "refused_at_gib": 47.031,
     "used_bytes": 43482160405,
     "used_gib": 40.496,
-    "utc": "2026-12-20T19:17:51Z",
+    "utc": "2026-12-21T05:47:21Z",
     "rule": "LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)"
    },
    "init_held_bytes": 4007724076,
@@ -432,11 +432,11 @@
   "dev_box": {
    "live": {
     "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
-    "free_bytes": 45239939072,
-    "free_gib": 42.13,
+    "free_bytes": 45173239808,
+    "free_gib": 42.07,
     "peak_evidence_gib": 1.5,
-    "margin_after_peak_gib": 40.63,
-    "utc": "2026-12-20T19:17:51Z",
+    "margin_after_peak_gib": 40.57,
+    "utc": "2026-12-21T05:47:21Z",
     "note": "the filesystem is shared with another project; its use moves without this project"
    },
    "stages": [
@@ -458,7 +458,7 @@
    "peak_bytes": 9627068416,
    "peak_gib": 8.966,
    "reserve_bytes": 2147483648,
-   "free_after_peak_gib": 33.167,
+   "free_after_peak_gib": 33.105,
    "fits": true,
    "evidence_bound_gib": 1.5,
    "rule": "the peak is the sum of the stages (nothing of the round leaves the dev box), against the live free space, the 2 GiB reserve kept free; the filesystem is shared with another project"

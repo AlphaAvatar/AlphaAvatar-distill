@@ -2,7 +2,7 @@
  "schema": "aadistill.stage1.depth_recurrence.ufl_s2_readiness/v1",
  "kind": "v3_mse_ufl_train_s20260801",
  "arm": "depth_loop_ufl_mse",
- "checked_utc": "2026-12-20T19:24:17Z",
+ "checked_utc": "2026-12-21T05:48:15Z",
  "ok": true,
  "problems": [],
  "checks": {
@@ -20,13 +20,13 @@
   "resume": null,
   "hard_cap_usd": null,
   "position": {
-   "fetched_utc": "2026-12-20T19:24:14+00:00",
-   "project_cap_usd": 1510.0,
-   "project_remaining_usd": 34.7209,
+   "fetched_utc": "2026-12-21T05:48:11+00:00",
+   "project_cap_usd": 1515.0,
+   "project_remaining_usd": 39.7209,
    "balance_usd": 39.7282376039,
    "account_pods": [],
    "account_volumes": []
   },
-  "dev_box_free_gib": 42.11
+  "dev_box_free_gib": 42.07
  }
 }

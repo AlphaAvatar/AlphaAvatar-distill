@@ -13,6 +13,7 @@ This experiment's money and permission records (`logs/stages/stage-1/depth_recur
 * [`approvals/dmr1_v3_mse_fl_next_train_grant.json`](approvals/dmr1_v3_mse_fl_next_train_grant.json) — granted; project cap $1510.0
 * [`approvals/dmr1_v3_mse_fl_train_grant.json`](approvals/dmr1_v3_mse_fl_train_grant.json) — granted; kinds closed: v3_mse_fl_train; project cap $1415.0
 * [`approvals/dmr1_v3_mse_train_grant.json`](approvals/dmr1_v3_mse_train_grant.json) — granted; kinds closed: v3_mse_train; project cap $1350.0
+* [`approvals/dmr1_v3_mse_ufl_train_s20260801_grant.json`](approvals/dmr1_v3_mse_ufl_train_s20260801_grant.json) — granted; project cap $1515.0
 
 ## provider/
 
@@ -20,7 +21,7 @@ This experiment's money and permission records (`logs/stages/stage-1/depth_recur
 * [`provider/runpod_billing_v2_2026-12-02T0016Z.json`](provider/runpod_billing_v2_2026-12-02T0016Z.json) — account-wide snapshot fetched 2026-12-02T00:16:28+00:00: every pod and volume of the account in its window; held here because this experiment fetched or settled it; rows of other experiments' pods are theirs (`logs/budget.md`)
 * [`provider/runpod_billing_v2_2026-12-02T1006Z.json`](provider/runpod_billing_v2_2026-12-02T1006Z.json) — account-wide snapshot fetched 2026-12-02T10:06:26+00:00: every pod and volume of the account in its window; held here because this experiment fetched or settled it; rows of other experiments' pods are theirs (`logs/budget.md`)
 
-* [`decisions.md`](decisions.md) — decision records: 43 entries, 2026-11-28 .. 2026-12-20
+* [`decisions.md`](decisions.md) — decision records: 44 entries, 2026-11-28 .. 2026-12-21
 
 ## Runs: each cost is its own closeout
 

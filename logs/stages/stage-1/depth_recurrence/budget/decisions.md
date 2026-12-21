@@ -1471,3 +1471,9 @@ New decision records of this owner are appended below.
   proposal's resume wording replaced (the quote's readings unchanged).
 - Next: the live re-read of funding, price and storage, the grant (cap $1,515), the real pre-issue checks, then issue,
   session commit, bundle, launch, evaluation, closeout and the final's archive.
+- Granted 2026-12-21 (`budget/approvals/dmr1_v3_mse_ufl_train_s20260801_grant.json`, at da3c574e): project cap
+  $1,515; ceiling and per-session cap $36.1008; reserve $1.00. Live re-read 05:46-05:48Z: committed $1,475.2791,
+  $39.7209 left under $1,515, balance $39.7282, no pod or volume; L40S secure $1.09/h (stock Low in five
+  datacenters); relay 40.00 GiB needed of 47.02 GiB; dev box 42.07 GiB free (8.97 GiB peak). Readiness: all eight
+  checks pass. The entry's available cap: $36.10 (binding: the per-session cap), driver 1,773.9 min. `issue --dry-run`
+  at $36.10 passed; `launch --dry-run` passed every precheck to the session-commit gate.

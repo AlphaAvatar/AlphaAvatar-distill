@@ -31,7 +31,7 @@
   "_owner": "derive_budget.py: the limits bind separately; anchor, floor and rules there.",
   "_package_spent_usd": 179.7156,
   "_project_spend_before_this_package_usd": 267.8998,
-  "authorized_cap_usd": 1510.0,
+  "authorized_cap_usd": 1515.0,
   "engineering_remaining_usd": 3.1804,
   "formal_remaining_usd": 98.8304,
   "full_ceiling_sessions_fundable": 3,
@@ -43,19 +43,19 @@
   "remaining_is_not_permission": true,
   "terms": "configs/experiments/phase_c1/authorization.json:execution_package",
   "records_cumulative_spend_usd": 1423.8585,
-  "records_remaining_under_cap_usd": 86.1415,
+  "records_remaining_under_cap_usd": 91.1415,
   "provider_snapshot": {
    "file": "logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json",
    "fetched_utc": "2026-12-03T08:01:37+00:00",
    "committed_usd": 1475.7369,
-   "remaining_under_cap_usd": 34.2631
+   "remaining_under_cap_usd": 39.2631
   },
   "latest_live_read": {
-   "utc": "2026-12-19T12:50:33+00:00",
-   "record": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_20261219_124641/runtime/session.json :: live_position",
-   "committed_usd": 1421.6569,
-   "remaining_under_cap_usd": 88.3431,
-   "balance_usd": 93.3475593576
+   "utc": "2026-12-21T05:46:37+00:00",
+   "record": "logs/stages/stage-1/depth_recurrence/budget/approvals/dmr1_v3_mse_ufl_train_s20260801_grant.json :: position_at_proposal",
+   "committed_usd": 1475.2791,
+   "remaining_under_cap_usd": 34.7209,
+   "balance_usd": 39.7282376039
   },
   "_three_positions": "records_* = anchor + closeouts, below the bill, NOT headroom; provider_snapshot as of its fetch; latest_live_read newest recorded. A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.",
   "_package_fields": "formal_*, engineering_*, package_*, per_session_*, planning_floor, fundable: C1 package 2026-09, historical"
