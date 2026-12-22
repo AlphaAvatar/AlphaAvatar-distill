@@ -202,20 +202,35 @@ def test_relay_prefixes_finals_and_archive_name_the_seed_s_own_unit():
 
 # ---- boundaries: seed 1's completion, save points and final are never seed 2's ---------------------------------------
 
+#: The kind's checks below read its records in three states, each built in a temporary copy, never in the real
+#: records: PREPARED (`tree`: the records as the round was prepared: no grant, no session of this kind, nothing
+#: spent), GRANTED (`_granted`: the maintainer's grant added) and COMPLETED (`_completed`: a closeout of this kind that
+#: found the seed-2 unit complete). The real records reached the completed state on 2026-12-21: a check that read them
+#: directly would test the round's outcome, not the rule. A check that reads the whole repository (the readiness
+#: derives the plan from the design, the init and their inputs) reads this kind's session records from the copy
+#: (`_sessions_in`).
 COPY = ("configs/stages/stage-1/depth_recurrence", "configs/stages/stage-1/depth_margin_selection",
         "logs/stages/stage-1/depth_recurrence", "logs/stages/stage-1/depth_margin_selection/runs/"
         "dms_train_real_s20260801_20261207_095731/evidence/depth_margin_real-s20260801",
         "logs/stages/stage-1/depth_margin_selection/storage", "logs/stages/stage-1/depth_margin_selection/plans",
         "logs/maintenance/storage", "logs/state/current.json")
+#: what the kind's grant and sessions added to the records after preparation (besides its run directories)
+AFTER_PREP = (V.grant_path(U.KIND), U.rel(U.FINALS), U.rel(U.RELOCATION_RECORD),
+              U.rel(U.LOGS / "results/ufl_seed2_result.json"))
 
 
 @pytest.fixture(scope="module")
 def tree_src(tmp_path_factory):
+    """The PREPARED state: the copied records without this kind's sessions and without what they and the grant added."""
     base = tmp_path_factory.mktemp("records")
     for c in COPY:
         src, dst = REPO / c, base / c
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copytree(src, dst) if src.is_dir() else shutil.copy2(src, dst)
+    for d in (base / U.rel(U.LOGS) / "runs").glob(f"{U.KIND}_*"):
+        shutil.rmtree(d)
+    for f in AFTER_PREP:
+        (base / f).unlink(missing_ok=True)
     return base
 
 
@@ -224,6 +239,37 @@ def tree(tree_src, tmp_path):
     t = tmp_path / "t"
     shutil.copytree(tree_src, t)
     return t
+
+
+def _granted(t: Path) -> Path:
+    """GRANTED: the maintainer's grant record of this kind (read from the repository, written into the copy alone)."""
+    g = t / V.grant_path(U.KIND)
+    g.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(REPO / V.grant_path(U.KIND), g)
+    return g
+
+
+def _completed(t: Path, run: str, sha: str, sets: dict | None = None) -> Path:
+    """COMPLETED: ``run``'s closeout record of this kind, COMPLETE with nothing unfinished and the seed-2 unit's final
+    ``sha`` without problems (``sets``: the evaluation sets it closed out, when the check reads them)."""
+    d = t / U.rel(U.LOGS) / "runs" / run / "closeout"
+    d.mkdir(parents=True, exist_ok=True)
+    p = d / "session_completion.json"
+    p.write_text(json.dumps({
+        "run_id": run, "kind": U.KIND, "arm": U.ARM, "status": "COMPLETE", "unfinished": {},
+        "session": {"arm": U.ARM, "complete": True,
+                    "finals": {U.UNIT: {"model_safetensors_sha256": sha, "problems": []}},
+                    **({} if sets is None else {"sets": sets})}}))
+    return p
+
+
+def _sessions_in(monkeypatch, t: Path) -> None:
+    """Point the reads of this kind's session records at the copy ``t``: `closeouts`, the one reader every
+    `unit_done` and `final_evaluated` goes through, reads ``t``; the checks themselves are unchanged. The design, the
+    plans, seed 1's records and the init they derive from stay where they are: this round wrote none of them
+    (`first_seed_problems` and the readiness's own design and plan checks pin them)."""
+    real = U.closeouts
+    monkeypatch.setattr(U, "closeouts", lambda root=U.REPO: real(t))
 
 
 def test_seed_1_s_completion_never_makes_the_seed_2_unit_done(tree):
@@ -237,12 +283,7 @@ def test_seed_1_s_completion_never_makes_the_seed_2_unit_done(tree):
     assert st["units"][U.UNIT]["final_durable"] is False
     #: a closeout of THIS kind that found the seed-2 unit complete does make it done
     run = f"{U.KIND}_20270101_000000"
-    d = tree / U.rel(U.LOGS) / "runs" / run / "closeout"
-    d.mkdir(parents=True)
-    (d / "session_completion.json").write_text(json.dumps({
-        "run_id": run, "kind": U.KIND, "arm": U.ARM, "status": "COMPLETE", "unfinished": {},
-        "session": {"arm": U.ARM, "complete": True, "finals": {U.UNIT: {"model_safetensors_sha256": "f" * 64,
-                                                                       "problems": []}}}}))
+    _completed(tree, run, "f" * 64)
     assert U.unit_done(tree) == run
 
 
@@ -387,18 +428,11 @@ def test_the_archive_s_relay_removal_waits_for_an_evaluated_closeout_and_the_gra
     bad = U.retire_problems(run, tree)
     assert any("evaluated in both modes" in b for b in bad) and any("no v3_mse_ufl_train" in b for b in bad)
     modes = _j(U.DESIGN)["evaluation"]["protocol"]["modes"]
-    (rd / "closeout").mkdir()
-    (rd / "closeout/session_completion.json").write_text(json.dumps({
-        "run_id": run, "kind": U.KIND, "arm": U.ARM, "status": "COMPLETE", "unfinished": {},
-        "session": {"arm": U.ARM, "complete": True,
-                    "finals": {U.UNIT: {"model_safetensors_sha256": sha, "problems": []}},
-                    "sets": {f"{U.TARGET}/{m}": {"complete": True, "binding": {
-                        "unit": U.UNIT, "mode": m, "weights_sha256": {"model.safetensors": sha}}} for m in modes}}}))
+    _completed(tree, run, sha, sets={f"{U.TARGET}/{m}": {"complete": True, "binding": {
+        "unit": U.UNIT, "mode": m, "weights_sha256": {"model.safetensors": sha}}} for m in modes})
     bad = U.retire_problems(run, tree)
     assert bad == ["no v3_mse_ufl_train_s20260801 grant: the archive plan's relay removal is accepted with the grant"]
-    g = tree / V.grant_path(U.KIND)
-    g.parent.mkdir(parents=True, exist_ok=True)
-    g.write_text("{}")
+    _granted(tree)
     assert U.retire_problems(run, tree) == []
 
 
@@ -426,7 +460,7 @@ def test_the_quote_prices_one_l40s_under_the_fl_one_arm_rule_on_the_largest_meas
     assert prop["ceiling_usd"] == prop["per_session_hard_cap_usd"] == t["cap_usd"] and prop["gpu_count_max"] == 1
 
 
-def test_funding_shows_the_cap_shortfall_and_no_other_grant_funds_the_kind():
+def test_funding_shows_the_cap_shortfall_and_no_other_grant_funds_the_kind(tree):
     t = {"ceiling_usd": 36.1008, "expected_usd": 27.86}
     f = U.funding(t, {"project_cap_usd": 1510.0, "project_remaining_usd": 34.7209, "balance_usd": 39.7282})
     assert f["need_usd"] == 37.1008 and not f["project_fits"] and f["balance_fits"]
@@ -434,11 +468,12 @@ def test_funding_shows_the_cap_shortfall_and_no_other_grant_funds_the_kind():
     assert f["proposed"] == {**f["proposed"], "project_cap_raise_usd": 5, "project_cap_to_usd": 1515.0, "top_up_usd": 0}
     rich = U.funding(t, {"project_cap_usd": 1515.0, "project_remaining_usd": 39.7209, "balance_usd": 39.7282})
     assert rich["project_fits"] and rich["balance_fits"] and rich["proposed"]["project_cap_raise_usd"] == 0
-    left = U.fl_next_grant_left()
+    left = U.fl_next_grant_left(tree)
     assert left["kind"] == "v3_mse_fl_next_train" and left["remaining_usd"] == pytest.approx(19.2547)
     g = _j(U.PROPOSAL)
     from shared import study_engineering as SE
-    env = SE.envelope(L.STUDY, {**g, "_source": "x"}, REPO, U.KIND)
+    #: in the prepared records: FL-Next's sessions are there, none of this kind's
+    env = SE.envelope(L.STUDY, {**g, "_source": "x"}, tree, U.KIND)
     assert env["spent_usd"] == 0.0 and env["runs"] == []                   #: its envelope counts its own runs only
 
 
@@ -449,9 +484,13 @@ POS = {"project_cap_usd": 1510.0, "project_remaining_usd": 34.7209, "balance_usd
 DEV = {"free_bytes": 40 * 2 ** 30, "free_gib": 40.0}
 
 
-def _issue_world(monkeypatch, pos: dict):
+def _issue_world(monkeypatch, pos: dict, tree: Path):
+    """The GRANTED state before any session: the grant (the stand-in `kind_grant`: the proposal as granted), its
+    envelope with nothing spent, the account position ``pos``, and this kind's session records read from ``tree``
+    (prepared: none) by the kind's own pre-issue checks (`launch.ufl_s2_ready` -> `ufl_seed2.ready_for_issue`)."""
     from shared import study_engineering as SE
     from stages.depth_merge import storage as ST
+    _sessions_in(monkeypatch, tree)
     g = {**_j(U.PROPOSAL), "status": "granted", "granted_by": "maintainer",
          "_source": str(V.grant_path(U.KIND))}
     monkeypatch.setattr(S, "kind_grant", lambda v, kind, dry_run=False, arm=None: dict(g))
@@ -475,17 +514,17 @@ def _issue(argv: list[str], tmp: Path, monkeypatch) -> tuple[int, dict]:
     return rc, seen
 
 
-def test_the_real_issue_entry_refuses_the_cap_the_project_cannot_fund(tmp_path, monkeypatch, capsys):
-    _issue_world(monkeypatch, POS)
+def test_the_real_issue_entry_refuses_the_cap_the_project_cannot_fund(tree, tmp_path, monkeypatch, capsys):
+    _issue_world(monkeypatch, POS, tree)
     argv = U.commands(f"{U.KIND}_20270101_000000", expected_usd="27.86", hard_cap_usd="36.10")["5_issue"]["argv"]
     rc, seen = _issue(argv, tmp_path, monkeypatch)
     out = capsys.readouterr().out
     assert rc == 11 and not seen and "exceeds the $34.7209 the project cap leaves" in out, out
 
 
-def test_the_real_issue_entry_issues_a_fresh_attempt_once_funded_and_records_its_readiness(tmp_path, monkeypatch,
+def test_the_real_issue_entry_issues_a_fresh_attempt_once_funded_and_records_its_readiness(tree, tmp_path, monkeypatch,
                                                                                          capsys):
-    _issue_world(monkeypatch, {**POS, "project_cap_usd": 1515.0, "project_remaining_usd": 39.7209})
+    _issue_world(monkeypatch, {**POS, "project_cap_usd": 1515.0, "project_remaining_usd": 39.7209}, tree)
     argv = U.commands(f"{U.KIND}_20270101_000000", expected_usd="27.86", hard_cap_usd="36.10")["5_issue"]["argv"]
     rc, seen = _issue(argv, tmp_path, monkeypatch)
     out = capsys.readouterr().out
@@ -500,8 +539,8 @@ def test_the_real_issue_entry_issues_a_fresh_attempt_once_funded_and_records_its
     assert at["feasible"] and at["unit"] == U.UNIT and at["resume"]["fresh"]
 
 
-def test_the_real_issue_entry_refuses_a_resume_from_seed_1(tmp_path, monkeypatch, capsys):
-    _issue_world(monkeypatch, {**POS, "project_cap_usd": 1515.0, "project_remaining_usd": 39.7209})
+def test_the_real_issue_entry_refuses_a_resume_from_seed_1(tree, tmp_path, monkeypatch, capsys):
+    _issue_world(monkeypatch, {**POS, "project_cap_usd": 1515.0, "project_remaining_usd": 39.7209}, tree)
     archive = _record(tmp_path / "r", monkeypatch, staged_for=f"{U.FIRST_KIND}_20270101_000000",
                       source_name=U.FIRST_RUN, units={U.FIRST_UNIT: {"from_step": 9701, "final_durable": True}},
                       manifest_plan=U.FIRST_PLAN)
@@ -515,11 +554,12 @@ def test_the_real_issue_entry_refuses_a_resume_from_seed_1(tmp_path, monkeypatch
 def test_the_readiness_refuses_a_pod_on_the_account_or_a_done_unit(tree, monkeypatch):
     from stages.depth_merge import storage as ST
     monkeypatch.setattr(ST, "dev_box_live", lambda: dict(DEV))
+    _sessions_in(monkeypatch, tree)                                        #: prepared: no session of this kind
     ok = U.readiness({"position": POS})
     assert ok["ok"], ok["problems"]
     pod = U.readiness({"position": {**POS, "account_pods": ["p"]}})
     assert any(p.startswith("account:") for p in pod["problems"])
-    monkeypatch.setattr(U, "unit_done", lambda root=U.REPO: f"{U.KIND}_x")
+    _completed(tree, f"{U.KIND}_x", "f" * 64)                               #: completed
     assert any(p.startswith("not_done:") for p in U.readiness({"position": POS})["problems"])
     assert not U.ready_for_issue("depth_loop_rfl_mse", {"position": POS})["ok"]
 

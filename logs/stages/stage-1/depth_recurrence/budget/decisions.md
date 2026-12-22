@@ -1589,3 +1589,43 @@ New decision records of this owner are appended below.
 - Risks: the reference rests on two seeds on a development-exposed set; the engine check's sensitivity to the
   continuation stays until a revised check is accepted and validated.
 - Revisit when: the maintainer reviews the fixed-continuation plan, or opens a new depth experiment.
+
+## 2026-12-22 (UTC) — U-FL seed 2 round closed out; the fixed-continuation engine check deferred
+
+- Context: the maintainer accepted the $0 record revisions (commit e65c3ab4) and asked only for the closeout.
+- Decision:
+  - The 6 tests of `depth_recurrence/tests/test_ufl_seed2.py` that asserted the prepared state (no grant, nothing spent,
+    the seed-2 unit not done) while copying the live records were repaired in their fixtures. The live records had
+    reached the completed state on 2026-12-21.
+    - A temporary copy builds the three states explicitly:
+      - prepared: the copied records without this kind's sessions, its grant, the finals and relocation records, and
+        the result;
+      - granted: `_granted`;
+      - completed: `_completed`.
+    - This kind's session-record reads (`ufl_seed2.closeouts`) point at the copy.
+    - Unchanged: every assertion line and every production check, and the sealed records. No skip, no xfail, no
+      loosened assertion.
+    - Result: 25 of 25 pass.
+    - Mutation checks: a `unit_done` that never finds a completed session fails 2 of them; reads pointed back at the
+      live records fail 5 of the 6.
+  - The fixed-continuation engine-check plan (`docs/stages/stage-1/depth_recurrence/ENGINE_CHECK_FIXED_CONTINUATION.md`)
+    is kept as an unstarted follow-up engineering item. It is not implemented, quoted or GPU-validated in this round,
+    and it is not a closeout condition.
+  - The round ends here. Unchanged:
+    - the science accepted above;
+    - the original U-FL as the fixed structural reference;
+    - R as the historical depth baseline;
+    - Stage 1 OPEN;
+    - models, inits and evidence in place.
+
+    No training or evaluation is added.
+- Alternatives considered:
+  - Pointing the readiness at a full copy of everything it reads. Its plan derivation reaches the selection inits, the
+    depth-baseline record, its data and other experiments' results (34 MB of data alone), none of which the round
+    changed.
+  - Monkeypatching `unit_done` to a constant. This would test the readiness without the production check.
+- Expected upside: the kind's test file is green again, and it tests the rule in each state rather than the round's
+  outcome.
+- Risks: the copy's prepared state is derived by removing what the round added (`AFTER_PREP` and the kind's run
+  directories). A later record of this kind would have to be added there.
+- Revisit when: the maintainer opens a new depth experiment, or decides to start the engine-check plan.
