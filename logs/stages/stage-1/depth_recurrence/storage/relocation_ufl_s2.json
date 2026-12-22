@@ -1,0 +1,126 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.relocation/v1",
+ "decision": "maintainer decision 2026-12-20, item 6: 「继续优先清理有充分依据的临时文件，并使用开发机磁盘。共享物理对象不重复计数，迁移沿用核验和保留规则，不自动购买存储或扩大磁盘。」 The final's relay copy is removed under this plan only once the maintainer's grant accepts it (logs/stages/stage-1/depth_recurrence/budget/decisions.md)",
+ "procedure": "download -> full manifest and hashes -> location and retention registered -> migration record and tombstone -> relay copy deleted -> re-checked",
+ "objects": {
+  "ufl_s2_final": {
+   "retention_transitions": [
+    {
+     "step": "fetch",
+     "path": "logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_ufl_mse_s20260801.json",
+     "before_sha256": "7fadb5c4863dca36a037b4e851185b61420c0b793e6f6f4d8b0b9770887ec245",
+     "after_sha256": "3683bffe39ced3070daad78e9262f625a968cab9109ba14cc09a3498172c8469",
+     "utc": "2026-12-22T07:54:32Z"
+    },
+    {
+     "step": "retire",
+     "path": "logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_ufl_mse_s20260801.json",
+     "before_sha256": "3683bffe39ced3070daad78e9262f625a968cab9109ba14cc09a3498172c8469",
+     "after_sha256": "6c85847ca75537a0361d3f99b5b87f3ea3c28a87ca14168c1503becf9f88fe3c",
+     "utc": "2026-12-22T07:55:38Z"
+    }
+   ],
+   "name": "U-FL's seed-20260801 final (fp32, 16 blocks on 36 logical layers)",
+   "sealed": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_ufl_train_s20260801_20261221_060914/evidence/depth_loop_ufl_mse-s20260801/final.json",
+   "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871",
+   "files_sha256": {
+    "model.safetensors": "a8dac0ac49702871562d64eed1a80fad309f3d6d9399381e46d8b6deacbca8f4",
+    "config.json": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
+    "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "run_completion.json": "42d3974168a34b6274b1e4658bea40457ac53b532ab02b39bf0b8e689b0a9106"
+   },
+   "bytes": {
+    "model.safetensors": 8015427400,
+    "config.json": 1937,
+    "generation_config.json": 143,
+    "run_completion.json": 15461
+   },
+   "dest": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871",
+   "retention": "logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_ufl_mse_s20260801.json",
+   "fetched": {
+    "utc": "2026-12-22T07:54:32Z",
+    "seconds": 622.0,
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-22T07:44:10Z"
+    },
+    "readable": {
+     "sha256_match": true,
+     "n_tensors": 178,
+     "n_elements": 2003851776,
+     "dtypes": [
+      "F32"
+     ],
+     "probe_tensor": "model.layers.0.self_attn.k_norm.weight",
+     "probe_finite": true,
+     "config": {
+      "model_type": "aad_recurrent_depth",
+      "num_hidden_layers": 36,
+      "hidden_size": 2560,
+      "torch_dtype": null
+     },
+     "utc": "2026-12-22T07:54:30Z",
+     "ok": true,
+     "structure": {
+      "model_class": "RecurrentDepthForCausalLM",
+      "model_type": "aad_recurrent_depth",
+      "tensors": 178,
+      "missing": [],
+      "unexpected": [],
+      "shape_mismatch": [],
+      "n_parameters": 2003851776,
+      "dtypes": [
+       "F32"
+      ],
+      "num_hidden_layers": 36,
+      "head_tied": true,
+      "expected": {
+       "n_parameters": 2003851776,
+       "dtype": "F32",
+       "num_hidden_layers": 36
+      },
+      "ok": true
+     }
+    }
+   },
+   "tombstone": {
+    "id": "relay_ufl_s2_final_a8dac0ac49702871",
+    "written_utc": "2026-12-22T07:55:14Z"
+   },
+   "removal": {
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-22T07:55:15Z"
+    },
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871/config.json",
+      "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871/generation_config.json",
+      "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871/model.safetensors",
+      "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871/record.json",
+      "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871/run_completion.json"
+     ],
+     "lfs_objects_deleted": 1,
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 8015427400,
+     "verified_absent": true,
+     "error": null
+    },
+    "recheck": {
+     "relay_paths_present_after": 0,
+     "local_sha256_match": true,
+     "utc": "2026-12-22T07:55:38Z"
+    }
+   }
+  }
+ },
+ "updated_utc": "2026-12-22T07:55:38Z"
+}

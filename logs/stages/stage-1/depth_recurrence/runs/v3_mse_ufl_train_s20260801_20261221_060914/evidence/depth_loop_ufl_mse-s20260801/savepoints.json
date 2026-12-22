@@ -1,0 +1,962 @@
+[
+ {
+  "tag": "step_001104",
+  "step": 1104,
+  "state": "verified",
+  "planned_bytes": 20934765359,
+  "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_001104",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "9a4b555919860bb2537fe2854b969cf2bc4ba9d03ec865aae2b624fd13b6c7e3",
+   "trainer_state.pt": "e43c9923468982b43b224dadac15b63920d7e85062394fa90195ef9769a45930",
+   "resume_identity.json": "46fffcd7aea0c4a6755ca6f64b7a69ddb2429ecd984dd48181a555b91a68120f"
+  },
+  "bytes": {
+   "model/config.json": 1937,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 8015427400,
+   "trainer_state.pt": 12919335335,
+   "resume_identity.json": 544
+  },
+  "local_stat": {
+   "model/config.json": [
+    1937,
+    1797843759115909678
+   ],
+   "model/generation_config.json": [
+    143,
+    1797843759115909678
+   ],
+   "model/model.safetensors": [
+    8015427400,
+    1797843772730092704
+   ],
+   "trainer_state.pt": [
+    12919335335,
+    1797843783968243788
+   ],
+   "resume_identity.json": [
+    544,
+    1797843783968243788
+   ]
+  },
+  "attempt": "v3_mse_ufl_train_s20260801_20261221_060914",
+  "intent_utc": "2026-12-21T09:04:03Z",
+  "intent_epoch": 1797843843.159402,
+  "upload_tries": [
+   {
+    "utc": "2026-12-21T09:04:03Z",
+    "attempt": "v3_mse_ufl_train_s20260801_20261221_060914"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 19.50 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 99.7,
+  "downloaded_sha256": {
+   "model/config.json": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "9a4b555919860bb2537fe2854b969cf2bc4ba9d03ec865aae2b624fd13b6c7e3",
+   "resume_identity.json": "46fffcd7aea0c4a6755ca6f64b7a69ddb2429ecd984dd48181a555b91a68120f",
+   "trainer_state.pt": "e43c9923468982b43b224dadac15b63920d7e85062394fa90195ef9769a45930"
+  },
+  "verified": true,
+  "verify_seconds": 84.5,
+  "utc": "2026-12-21T09:07:09Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "latest_txt": "step_001104",
+  "ended_utc": "2026-12-21T09:07:09Z",
+  "ended_epoch": 1797844029.4355516,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_001104",
+    "files_sha256": {
+     "record.json": "9d80c5acacb1968f8e3b588445e7665886f8f50e49b6d98f65851250e21530e1"
+    },
+    "verified": true,
+    "utc": "2026-12-21T09:07:10Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints",
+   "listed_present": 1,
+   "verified": true,
+   "utc": "2026-12-21T09:07:11Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-21T11:46:46Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_001104/model/config.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_001104/model/generation_config.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_001104/model/model.safetensors",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_001104/record.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_001104/resume_identity.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_001104/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 20934762735,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-21T11:46:46Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_002208",
+  "step": 2208,
+  "state": "verified",
+  "planned_bytes": 20934765359,
+  "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_002208",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "e7e1cdc2b37d36dc2257569adab60f1aa1fb8e54c9c0c7b99862236625999905",
+   "trainer_state.pt": "e7aea02bb431e32a1d130de0efd3ab442a8dfdec20917209fd39d5d7fc8fec2a",
+   "resume_identity.json": "46fffcd7aea0c4a6755ca6f64b7a69ddb2429ecd984dd48181a555b91a68120f"
+  },
+  "bytes": {
+   "model/config.json": 1937,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 8015427400,
+   "trainer_state.pt": 12919335335,
+   "resume_identity.json": 544
+  },
+  "local_stat": {
+   "model/config.json": [
+    1937,
+    1797853365948031961
+   ],
+   "model/generation_config.json": [
+    143,
+    1797853365948031961
+   ],
+   "model/model.safetensors": [
+    8015427400,
+    1797853379124208961
+   ],
+   "trainer_state.pt": [
+    12919335335,
+    1797853384292278373
+   ],
+   "resume_identity.json": [
+    544,
+    1797853384293278386
+   ]
+  },
+  "attempt": "v3_mse_ufl_train_s20260801_20261221_060914",
+  "intent_utc": "2026-12-21T11:43:24Z",
+  "intent_epoch": 1797853404.8007064,
+  "upload_tries": [
+   {
+    "utc": "2026-12-21T11:43:24Z",
+    "attempt": "v3_mse_ufl_train_s20260801_20261221_060914"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 19.50 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 99.6,
+  "downloaded_sha256": {
+   "model/config.json": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "e7e1cdc2b37d36dc2257569adab60f1aa1fb8e54c9c0c7b99862236625999905",
+   "resume_identity.json": "46fffcd7aea0c4a6755ca6f64b7a69ddb2429ecd984dd48181a555b91a68120f",
+   "trainer_state.pt": "e7aea02bb431e32a1d130de0efd3ab442a8dfdec20917209fd39d5d7fc8fec2a"
+  },
+  "verified": true,
+  "verify_seconds": 82.8,
+  "utc": "2026-12-21T11:46:28Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "latest_txt": "step_002208",
+  "ended_utc": "2026-12-21T11:46:29Z",
+  "ended_epoch": 1797853589.0068655,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_002208",
+    "files_sha256": {
+     "record.json": "b21a773acaac9d7d1d429bac2fee8a3c750ff50c835bc303f19582d1b115f127"
+    },
+    "verified": true,
+    "utc": "2026-12-21T11:46:30Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-21T11:46:30Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-21T14:26:24Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_002208/model/config.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_002208/model/generation_config.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_002208/model/model.safetensors",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_002208/record.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_002208/resume_identity.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_002208/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 20934762735,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-21T14:26:24Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_003312",
+  "step": 3312,
+  "state": "verified",
+  "planned_bytes": 20934765359,
+  "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_003312",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "3e6a1f7e6ff546a639d6caa7add5b2c37ca1091a23a1c55ec523cf6c75fd809a",
+   "trainer_state.pt": "617ff162c74ba177a1a69c6f4bb187eb92991bc80beb44213cadcf7d190f5d78",
+   "resume_identity.json": "46fffcd7aea0c4a6755ca6f64b7a69ddb2429ecd984dd48181a555b91a68120f"
+  },
+  "bytes": {
+   "model/config.json": 1937,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 8015427400,
+   "trainer_state.pt": 12919335335,
+   "resume_identity.json": 544
+  },
+  "local_stat": {
+   "model/config.json": [
+    1937,
+    1797862898739572521
+   ],
+   "model/generation_config.json": [
+    143,
+    1797862898740572534
+   ],
+   "model/model.safetensors": [
+    8015427400,
+    1797862912064753189
+   ],
+   "trainer_state.pt": [
+    12919335335,
+    1797862922582895798
+   ],
+   "resume_identity.json": [
+    544,
+    1797862922583895811
+   ]
+  },
+  "attempt": "v3_mse_ufl_train_s20260801_20261221_060914",
+  "intent_utc": "2026-12-21T14:23:00Z",
+  "intent_epoch": 1797862980.8633616,
+  "upload_tries": [
+   {
+    "utc": "2026-12-21T14:23:00Z",
+    "attempt": "v3_mse_ufl_train_s20260801_20261221_060914"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 19.50 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 100.9,
+  "downloaded_sha256": {
+   "model/config.json": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "3e6a1f7e6ff546a639d6caa7add5b2c37ca1091a23a1c55ec523cf6c75fd809a",
+   "resume_identity.json": "46fffcd7aea0c4a6755ca6f64b7a69ddb2429ecd984dd48181a555b91a68120f",
+   "trainer_state.pt": "617ff162c74ba177a1a69c6f4bb187eb92991bc80beb44213cadcf7d190f5d78"
+  },
+  "verified": true,
+  "verify_seconds": 84.2,
+  "utc": "2026-12-21T14:26:07Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "latest_txt": "step_003312",
+  "ended_utc": "2026-12-21T14:26:07Z",
+  "ended_epoch": 1797863167.8490417,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_003312",
+    "files_sha256": {
+     "record.json": "50dec40cd66592358dd0fb4aab8c138ce3537220961cce426b5cd87ae3125528"
+    },
+    "verified": true,
+    "utc": "2026-12-21T14:26:08Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-21T14:26:09Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-21T17:06:34Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_003312/model/config.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_003312/model/generation_config.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_003312/model/model.safetensors",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_003312/record.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_003312/resume_identity.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_003312/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 20934762735,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-21T17:06:34Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_004416",
+  "step": 4416,
+  "state": "verified",
+  "planned_bytes": 20934765359,
+  "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_004416",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "787e7606342ebb236bf0ac84cea7b9f54180de2b00b5f65be75e5ae2646b667d",
+   "trainer_state.pt": "5fb19528db5b029b8875e460370779f65b2424cbdee4915b2b1fa20a2372dae4",
+   "resume_identity.json": "46fffcd7aea0c4a6755ca6f64b7a69ddb2429ecd984dd48181a555b91a68120f"
+  },
+  "bytes": {
+   "model/config.json": 1937,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 8015427400,
+   "trainer_state.pt": 12919335335,
+   "resume_identity.json": 544
+  },
+  "local_stat": {
+   "model/config.json": [
+    1937,
+    1797872513531582332
+   ],
+   "model/generation_config.json": [
+    143,
+    1797872513532582346
+   ],
+   "model/model.safetensors": [
+    8015427400,
+    1797872527888779138
+   ],
+   "trainer_state.pt": [
+    12919335335,
+    1797872533788860016
+   ],
+   "resume_identity.json": [
+    544,
+    1797872533788860016
+   ]
+  },
+  "attempt": "v3_mse_ufl_train_s20260801_20261221_060914",
+  "intent_utc": "2026-12-21T17:02:38Z",
+  "intent_epoch": 1797872558.9959314,
+  "upload_tries": [
+   {
+    "utc": "2026-12-21T17:02:38Z",
+    "attempt": "v3_mse_ufl_train_s20260801_20261221_060914"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 19.50 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 131.4,
+  "downloaded_sha256": {
+   "model/config.json": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "787e7606342ebb236bf0ac84cea7b9f54180de2b00b5f65be75e5ae2646b667d",
+   "resume_identity.json": "46fffcd7aea0c4a6755ca6f64b7a69ddb2429ecd984dd48181a555b91a68120f",
+   "trainer_state.pt": "5fb19528db5b029b8875e460370779f65b2424cbdee4915b2b1fa20a2372dae4"
+  },
+  "verified": true,
+  "verify_seconds": 83.7,
+  "utc": "2026-12-21T17:06:16Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "latest_txt": "step_004416",
+  "ended_utc": "2026-12-21T17:06:16Z",
+  "ended_epoch": 1797872776.5043344,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_004416",
+    "files_sha256": {
+     "record.json": "03a8c47ba1e53314213b7643c1bf2742d2a7f40f8a722d33bcd86dbc987f170b"
+    },
+    "verified": true,
+    "utc": "2026-12-21T17:06:17Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-21T17:06:18Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-21T19:46:13Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_004416/model/config.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_004416/model/generation_config.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_004416/model/model.safetensors",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_004416/record.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_004416/resume_identity.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_004416/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 20934762735,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-21T19:46:13Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_005520",
+  "step": 5520,
+  "state": "verified",
+  "planned_bytes": 20934765359,
+  "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_005520",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "c181ece343cffc8661a891b9795477a00c71d4d10f47f6741a94a0f98e17dff6",
+   "trainer_state.pt": "b07b90d1fe69a8583d95f9f7fe284900f884e56698c2189dc217b98ac22296ff",
+   "resume_identity.json": "46fffcd7aea0c4a6755ca6f64b7a69ddb2429ecd984dd48181a555b91a68120f"
+  },
+  "bytes": {
+   "model/config.json": 1937,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 8015427400,
+   "trainer_state.pt": 12919335335,
+   "resume_identity.json": 544
+  },
+  "local_stat": {
+   "model/config.json": [
+    1937,
+    1797882076784295867
+   ],
+   "model/generation_config.json": [
+    143,
+    1797882076784295867
+   ],
+   "model/model.safetensors": [
+    8015427400,
+    1797882093128520501
+   ],
+   "trainer_state.pt": [
+    12919335335,
+    1797882104085671094
+   ],
+   "resume_identity.json": [
+    544,
+    1797882104086671108
+   ]
+  },
+  "attempt": "v3_mse_ufl_train_s20260801_20261221_060914",
+  "intent_utc": "2026-12-21T19:42:48Z",
+  "intent_epoch": 1797882168.4446356,
+  "upload_tries": [
+   {
+    "utc": "2026-12-21T19:42:48Z",
+    "attempt": "v3_mse_ufl_train_s20260801_20261221_060914"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 19.50 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 100.2,
+  "downloaded_sha256": {
+   "model/config.json": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "c181ece343cffc8661a891b9795477a00c71d4d10f47f6741a94a0f98e17dff6",
+   "resume_identity.json": "46fffcd7aea0c4a6755ca6f64b7a69ddb2429ecd984dd48181a555b91a68120f",
+   "trainer_state.pt": "b07b90d1fe69a8583d95f9f7fe284900f884e56698c2189dc217b98ac22296ff"
+  },
+  "verified": true,
+  "verify_seconds": 85.3,
+  "utc": "2026-12-21T19:45:55Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "latest_txt": "step_005520",
+  "ended_utc": "2026-12-21T19:45:55Z",
+  "ended_epoch": 1797882355.370829,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_005520",
+    "files_sha256": {
+     "record.json": "3e1696a465320e67c2a3c23a27e147213b3b4d5c3c50885ab98d52c6c09f9eb3"
+    },
+    "verified": true,
+    "utc": "2026-12-21T19:45:56Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-21T19:45:57Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-21T22:25:49Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_005520/model/config.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_005520/model/generation_config.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_005520/model/model.safetensors",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_005520/record.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_005520/resume_identity.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_005520/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 20934762735,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-21T22:25:49Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_006624",
+  "step": 6624,
+  "state": "verified",
+  "planned_bytes": 20934765359,
+  "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_006624",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "7bcb7f29d4f945bba754b168dd76f56517bf2b68f13ec1ec67d1a13234a8db23",
+   "trainer_state.pt": "cbe90a240fc0798498d2bc0a094220516d698d7199eca10b1735813dd8f05860",
+   "resume_identity.json": "46fffcd7aea0c4a6755ca6f64b7a69ddb2429ecd984dd48181a555b91a68120f"
+  },
+  "bytes": {
+   "model/config.json": 1937,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 8015427400,
+   "trainer_state.pt": 12919335335,
+   "resume_identity.json": 544
+  },
+  "local_stat": {
+   "model/config.json": [
+    1937,
+    1797891669694282622
+   ],
+   "model/generation_config.json": [
+    143,
+    1797891669694282622
+   ],
+   "model/model.safetensors": [
+    8015427400,
+    1797891682311453041
+   ],
+   "trainer_state.pt": [
+    12919335335,
+    1797891687762526906
+   ],
+   "resume_identity.json": [
+    544,
+    1797891687762526906
+   ]
+  },
+  "attempt": "v3_mse_ufl_train_s20260801_20261221_060914",
+  "intent_utc": "2026-12-21T22:22:27Z",
+  "intent_epoch": 1797891747.4707563,
+  "upload_tries": [
+   {
+    "utc": "2026-12-21T22:22:27Z",
+    "attempt": "v3_mse_ufl_train_s20260801_20261221_060914"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 19.50 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 99.5,
+  "downloaded_sha256": {
+   "model/config.json": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "7bcb7f29d4f945bba754b168dd76f56517bf2b68f13ec1ec67d1a13234a8db23",
+   "resume_identity.json": "46fffcd7aea0c4a6755ca6f64b7a69ddb2429ecd984dd48181a555b91a68120f",
+   "trainer_state.pt": "cbe90a240fc0798498d2bc0a094220516d698d7199eca10b1735813dd8f05860"
+  },
+  "verified": true,
+  "verify_seconds": 82.9,
+  "utc": "2026-12-21T22:25:31Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "latest_txt": "step_006624",
+  "ended_utc": "2026-12-21T22:25:31Z",
+  "ended_epoch": 1797891931.8307304,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_006624",
+    "files_sha256": {
+     "record.json": "73fdd59ba8cf78c345b7935db15b4a703120a4d579bcb05edf17ac47ba74c57d"
+    },
+    "verified": true,
+    "utc": "2026-12-21T22:25:32Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-21T22:25:33Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-22T01:04:30Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_006624/model/config.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_006624/model/generation_config.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_006624/model/model.safetensors",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_006624/record.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_006624/resume_identity.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_006624/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 20934762735,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-22T01:04:30Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_007728",
+  "step": 7728,
+  "state": "verified",
+  "planned_bytes": 20934765359,
+  "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_007728",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "ada64096f2e1a8bf496b4fc926b843d1c625a92d416ccc169a7853f0125ae99e",
+   "trainer_state.pt": "ec750eda9ce9c365122c8886b6f651bd1545a4f4dd6d12f0296ba554a4055f6a",
+   "resume_identity.json": "46fffcd7aea0c4a6755ca6f64b7a69ddb2429ecd984dd48181a555b91a68120f"
+  },
+  "bytes": {
+   "model/config.json": 1937,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 8015427400,
+   "trainer_state.pt": 12919335335,
+   "resume_identity.json": 544
+  },
+  "local_stat": {
+   "model/config.json": [
+    1937,
+    1797901215295882368
+   ],
+   "model/generation_config.json": [
+    143,
+    1797901215295882368
+   ],
+   "model/model.safetensors": [
+    8015427400,
+    1797901229681078343
+   ],
+   "trainer_state.pt": [
+    12919335335,
+    1797901240396224320
+   ],
+   "resume_identity.json": [
+    544,
+    1797901240397224334
+   ]
+  },
+  "attempt": "v3_mse_ufl_train_s20260801_20261221_060914",
+  "intent_utc": "2026-12-22T01:01:03Z",
+  "intent_epoch": 1797901263.7008336,
+  "upload_tries": [
+   {
+    "utc": "2026-12-22T01:01:03Z",
+    "attempt": "v3_mse_ufl_train_s20260801_20261221_060914"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 19.50 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 101.8,
+  "downloaded_sha256": {
+   "model/config.json": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "ada64096f2e1a8bf496b4fc926b843d1c625a92d416ccc169a7853f0125ae99e",
+   "resume_identity.json": "46fffcd7aea0c4a6755ca6f64b7a69ddb2429ecd984dd48181a555b91a68120f",
+   "trainer_state.pt": "ec750eda9ce9c365122c8886b6f651bd1545a4f4dd6d12f0296ba554a4055f6a"
+  },
+  "verified": true,
+  "verify_seconds": 86.2,
+  "utc": "2026-12-22T01:04:13Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "latest_txt": "step_007728",
+  "ended_utc": "2026-12-22T01:04:13Z",
+  "ended_epoch": 1797901453.231579,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_007728",
+    "files_sha256": {
+     "record.json": "251cf8caea1194487d460b7695d0070a2b90837fd30fe8704fcd85b0f0e2c153"
+    },
+    "verified": true,
+    "utc": "2026-12-22T01:04:14Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-22T01:04:15Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-22T03:45:13Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_007728/model/config.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_007728/model/generation_config.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_007728/model/model.safetensors",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_007728/record.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_007728/resume_identity.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_007728/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 20934762735,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-22T03:45:13Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_008832",
+  "step": 8832,
+  "state": "verified",
+  "planned_bytes": 20934765359,
+  "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_008832",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "e10513ed6e5ba6f58b5ddce89a6553fe6619df5e775c5a2c5baad0e7fc62f0f9",
+   "trainer_state.pt": "5e2d7abbb36b7c39aa675f6bfe0e0481a8a37dc0783ae394cf78395d5599c055",
+   "resume_identity.json": "46fffcd7aea0c4a6755ca6f64b7a69ddb2429ecd984dd48181a555b91a68120f"
+  },
+  "bytes": {
+   "model/config.json": 1937,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 8015427400,
+   "trainer_state.pt": 12919335335,
+   "resume_identity.json": 544
+  },
+  "local_stat": {
+   "model/config.json": [
+    1937,
+    1797910833873490355
+   ],
+   "model/generation_config.json": [
+    143,
+    1797910833873490355
+   ],
+   "model/model.safetensors": [
+    8015427400,
+    1797910847814674955
+   ],
+   "trainer_state.pt": [
+    12919335335,
+    1797910854394762084
+   ],
+   "resume_identity.json": [
+    544,
+    1797910854394762084
+   ]
+  },
+  "attempt": "v3_mse_ufl_train_s20260801_20261221_060914",
+  "intent_utc": "2026-12-22T03:41:44Z",
+  "intent_epoch": 1797910904.6556273,
+  "upload_tries": [
+   {
+    "utc": "2026-12-22T03:41:44Z",
+    "attempt": "v3_mse_ufl_train_s20260801_20261221_060914"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 19.50 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 95.4,
+  "downloaded_sha256": {
+   "model/config.json": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "e10513ed6e5ba6f58b5ddce89a6553fe6619df5e775c5a2c5baad0e7fc62f0f9",
+   "resume_identity.json": "46fffcd7aea0c4a6755ca6f64b7a69ddb2429ecd984dd48181a555b91a68120f",
+   "trainer_state.pt": "5e2d7abbb36b7c39aa675f6bfe0e0481a8a37dc0783ae394cf78395d5599c055"
+  },
+  "verified": true,
+  "verify_seconds": 94.3,
+  "utc": "2026-12-22T03:44:55Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "latest_txt": "step_008832",
+  "ended_utc": "2026-12-22T03:44:56Z",
+  "ended_epoch": 1797911096.0274847,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_008832",
+    "files_sha256": {
+     "record.json": "1ba00213c1a3263cf1be2b1dd723d2d085de4559ab0efea8131eedf9cce4e16c"
+    },
+    "verified": true,
+    "utc": "2026-12-22T03:44:57Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-22T03:44:57Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-22T05:50:36Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_008832/model/config.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_008832/model/generation_config.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_008832/model/model.safetensors",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_008832/record.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_008832/resume_identity.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/savepoints/step_008832/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 20934762735,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-22T05:50:36Z",
+   "verified": true
+  }
+ }
+]

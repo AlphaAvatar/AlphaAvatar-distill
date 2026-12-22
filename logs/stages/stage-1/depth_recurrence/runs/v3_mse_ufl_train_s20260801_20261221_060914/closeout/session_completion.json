@@ -1,0 +1,63 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "v3_mse_ufl_train_s20260801_20261221_060914",
+ "kind": "v3_mse_ufl_train_s20260801",
+ "arm": "depth_loop_ufl_mse",
+ "scr": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/v3_mse_ufl_train_s20260801_20261221_060914",
+ "session": {
+  "schema": "aadistill.stage1.single_operator_budget.phase2_session_completion/v1",
+  "arm": "depth_loop_ufl_mse",
+  "complete": true,
+  "finals": {
+   "depth_loop_ufl_mse-s20260801": {
+    "problems": [],
+    "model_safetensors_sha256": "a8dac0ac49702871562d64eed1a80fad309f3d6d9399381e46d8b6deacbca8f4"
+   }
+  },
+  "sets": {
+   "depth_loop_ufl_mse_s20260801/H-T": {
+    "complete": true,
+    "problems": {},
+    "binding": {
+     "target": "depth_loop_ufl_mse_s20260801",
+     "arm": "depth_loop_ufl_mse",
+     "seed": 20260801,
+     "unit": "depth_loop_ufl_mse-s20260801",
+     "mode": "H-T",
+     "protocol_sha256": "2db89a2590b7f27434613656b0a39c1f3563098afbd9ac97454adbefab1744b0",
+     "weights_sha256": {
+      "model.safetensors": "a8dac0ac49702871562d64eed1a80fad309f3d6d9399381e46d8b6deacbca8f4"
+     }
+    },
+    "protocol_digest": "030ba2acc585c3a02e09c843e148a13dce09452f47160edc8e921d0344721fa2"
+   },
+   "depth_loop_ufl_mse_s20260801/H-N": {
+    "complete": true,
+    "problems": {},
+    "binding": {
+     "target": "depth_loop_ufl_mse_s20260801",
+     "arm": "depth_loop_ufl_mse",
+     "seed": 20260801,
+     "unit": "depth_loop_ufl_mse-s20260801",
+     "mode": "H-N",
+     "protocol_sha256": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6",
+     "weights_sha256": {
+      "model.safetensors": "a8dac0ac49702871562d64eed1a80fad309f3d6d9399381e46d8b6deacbca8f4"
+     }
+    },
+    "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f"
+   }
+  },
+  "modes": [],
+  "n_sets": 2,
+  "n_complete": 2
+ },
+ "final_placement": "relay",
+ "final_retention": {
+  "status": "COMPLETE",
+  "missing": {}
+ },
+ "status": "COMPLETE",
+ "unfinished": {},
+ "checked_utc": "2026-12-22T07:40:10Z"
+}

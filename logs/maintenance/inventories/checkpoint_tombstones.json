@@ -48,10 +48,10 @@
  "note": "A tombstone is the precondition for deletion. Every entry carries the hash, the reason, whether reconstruction is possible, the recipe and its cost, and where the frozen results live. A scientific conclusion must never depend on a file still happening to exist at some path.",
  "totals": {
   "_owner": "the active-tombstone accounting. Derive counts and bytes from here, not by summing the list and hoping the caller remembered to skip withdrawals.",
-  "tombstones_total": 202,
-  "active": 199,
-  "active_retired_bytes": 958503255888,
-  "active_retired_human": "892.676 GiB",
+  "tombstones_total": 203,
+  "active": 200,
+  "active_retired_bytes": 966518700829,
+  "active_retired_human": "900.141 GiB",
   "withdrawn": 3,
   "withdrawn_ids": [
    "devbox_20261201_sob1_depth_only_init_copy",
@@ -14489,6 +14489,84 @@
       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29/model.safetensors",
       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29/record.json",
       "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29/run_completion.json"
+     ],
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 8015427400,
+     "error": null
+    }
+   }
+  },
+  {
+   "canonical_id": "relay_ufl_s2_final_a8dac0ac49702871",
+   "historical_paths": [
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871/config.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871/generation_config.json",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871/model.safetensors",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871/run_completion.json"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871",
+   "retention_tier": "REDUNDANT_REMOTE_COPY",
+   "experiment": "depth_recurrence (U-FL seed 2)",
+   "scientific_role": "U-FL's seed-20260801 final (fp32, 16 blocks on 36 logical layers): the relay COPY; the dev box keeps the copy",
+   "weights_sha256": "a8dac0ac49702871562d64eed1a80fad309f3d6d9399381e46d8b6deacbca8f4",
+   "config_sha256": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
+   "architecture": null,
+   "size_bytes": 8015444941,
+   "size_human": "7.465 GiB",
+   "n_files": 4,
+   "members": [
+    {
+     "path": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871/config.json",
+     "sha256": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793"
+    },
+    {
+     "path": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871/generation_config.json",
+     "sha256": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0"
+    },
+    {
+     "path": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871/model.safetensors",
+     "sha256": "a8dac0ac49702871562d64eed1a80fad309f3d6d9399381e46d8b6deacbca8f4"
+    },
+    {
+     "path": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871/run_completion.json",
+     "sha256": "42d3974168a34b6274b1e4658bea40457ac53b532ab02b39bf0b8e689b0a9106"
+    }
+   ],
+   "deletion_criterion": "byte_identical_duplicate",
+   "deletion_criterion_meaning": "byte-identical to a copy that survives",
+   "same_hash_copies": [
+    {
+     "location": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871",
+     "kind": "local",
+     "verified": "every file re-hashed to the sealed record just before the removal"
+    }
+   ],
+   "canonical_surviving_evidence": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871",
+   "frozen_results_location": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_ufl_train_s20260801_20261221_060914/evidence/depth_loop_ufl_mse-s20260801/final.json",
+   "reason_physical_weights_deleted": "relocation to the dev box (U-FL seed 2's archive plan): the dev box keeps the seed-2 final for the long term: fetched from its verified relay record into the store, every file re-hashed against that record, the safetensors header and a tensor read back, its structure checked and its retention record rewritten (kept_on dev_box) BEFORE the relay copy goes; the relay copy is removed only after that, with no pod on the account, its tombstone first, the relay re-read and the local copy re-hashed (the relocation tool's procedure). A local copy added beside a relay copy frees nothing on the relay",
+   "maintainer_decision": "maintainer decision 2026-12-20, item 6: 「继续优先清理有充分依据的临时文件，并使用开发机磁盘。共享物理对象不重复计数，迁移沿用核验和保留规则，不自动购买存储或扩大磁盘。」 The final's relay copy is removed under this plan only once the maintainer's grant accepts it (logs/stages/stage-1/depth_recurrence/budget/decisions.md)",
+   "tombstone_written_utc": "2026-12-22T07:55:14Z",
+   "deleted_utc": "2026-12-22T07:55:38Z",
+   "deletion": {
+    "status": "DELETED",
+    "attempts": [
+     {
+      "utc": "2026-12-22T07:55:38Z",
+      "verified_absent": true,
+      "relay_paths_present_after": 0,
+      "error": null
+     }
+    ],
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871/config.json",
+      "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871/generation_config.json",
+      "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871/model.safetensors",
+      "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871/record.json",
+      "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871/run_completion.json"
      ],
      "lfs_left": [],
      "paths_left": [],

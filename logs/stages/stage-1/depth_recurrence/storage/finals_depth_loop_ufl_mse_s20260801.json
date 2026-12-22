@@ -1,14 +1,103 @@
 {
  "schema": "aadistill.stage1.single_operator_budget.local/v1",
  "store": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence",
- "products": {},
- "status": "INCOMPLETE",
- "missing": {
-  "depth_loop_ufl_mse-s20260801/final": "no verified final record with its files in the secured evidence"
+ "products": {
+  "depth_loop_ufl_mse-s20260801/final": {
+   "kept_on": "dev_box",
+   "path": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871",
+   "files_sha256": {
+    "model.safetensors": "a8dac0ac49702871562d64eed1a80fad309f3d6d9399381e46d8b6deacbca8f4",
+    "config.json": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
+    "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "run_completion.json": "42d3974168a34b6274b1e4658bea40457ac53b532ab02b39bf0b8e689b0a9106"
+   },
+   "files_on_disk_sha256": {
+    "model.safetensors": "a8dac0ac49702871562d64eed1a80fad309f3d6d9399381e46d8b6deacbca8f4",
+    "config.json": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
+    "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "run_completion.json": "42d3974168a34b6274b1e4658bea40457ac53b532ab02b39bf0b8e689b0a9106"
+   },
+   "verified": true,
+   "relay": "AlphaAvatar/aadistill-artifacts",
+   "prefix": "durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871",
+   "producer_run": "v3_mse_ufl_train_s20260801_20261221_060914",
+   "fetched": {
+    "from": "AlphaAvatar/aadistill-artifacts:durable/stage1_depth_recurrence/depth_loop_ufl_mse/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871",
+    "files": {
+     "config.json": "downloaded",
+     "generation_config.json": "downloaded",
+     "model.safetensors": "downloaded",
+     "run_completion.json": "downloaded"
+    },
+    "utc": "2026-12-22T07:54:23Z",
+    "seconds": 622.0,
+    "free_bytes_before": 41982095360,
+    "fetched_bytes": 8015444941
+   },
+   "readable": {
+    "sha256_match": true,
+    "n_tensors": 178,
+    "n_elements": 2003851776,
+    "dtypes": [
+     "F32"
+    ],
+    "probe_tensor": "model.layers.0.self_attn.k_norm.weight",
+    "probe_finite": true,
+    "config": {
+     "model_type": "aad_recurrent_depth",
+     "num_hidden_layers": 36,
+     "hidden_size": 2560,
+     "torch_dtype": null
+    },
+    "utc": "2026-12-22T07:54:30Z",
+    "ok": true,
+    "structure": {
+     "model_class": "RecurrentDepthForCausalLM",
+     "model_type": "aad_recurrent_depth",
+     "tensors": 178,
+     "missing": [],
+     "unexpected": [],
+     "shape_mismatch": [],
+     "n_parameters": 2003851776,
+     "dtypes": [
+      "F32"
+     ],
+     "num_hidden_layers": 36,
+     "head_tied": true,
+     "expected": {
+      "n_parameters": 2003851776,
+      "dtype": "F32",
+      "num_hidden_layers": 36
+     },
+     "ok": true
+    }
+   },
+   "relocated": {
+    "from": "relay",
+    "decision": "maintainer decision 2026-12-20, item 6: \u300c\u7ee7\u7eed\u4f18\u5148\u6e05\u7406\u6709\u5145\u5206\u4f9d\u636e\u7684\u4e34\u65f6\u6587\u4ef6\uff0c\u5e76\u4f7f\u7528\u5f00\u53d1\u673a\u78c1\u76d8\u3002\u5171\u4eab\u7269\u7406\u5bf9\u8c61\u4e0d\u91cd\u590d\u8ba1\u6570\uff0c\u8fc1\u79fb\u6cbf\u7528\u6838\u9a8c\u548c\u4fdd\u7559\u89c4\u5219\uff0c\u4e0d\u81ea\u52a8\u8d2d\u4e70\u5b58\u50a8\u6216\u6269\u5927\u78c1\u76d8\u3002\u300d The final's relay copy is removed under this plan only once the maintainer's grant accepts it (logs/stages/stage-1/depth_recurrence/budget/decisions.md)",
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-22T07:44:10Z"
+    },
+    "utc": "2026-12-22T07:54:32Z",
+    "relay_copy": {
+     "retired": true,
+     "tombstone": "relay_ufl_s2_final_a8dac0ac49702871",
+     "freed_bytes": 8015427400,
+     "utc": "2026-12-22T07:55:38Z"
+    }
+   },
+   "checked": "every file of the sealed manifest re-hashed on the dev box's disk; the safetensors header and one tensor read back; the config parsed"
+  }
  },
+ "status": "COMPLETE",
+ "missing": {},
  "expected_products": [
   "depth_loop_ufl_mse-s20260801/final"
  ],
- "last_run": "v3_mse_ufl_train_s20260801_20261221_054945",
- "checked_utc": "2026-12-21T06:07:34Z"
+ "last_run": "v3_mse_ufl_train_s20260801_20261221_060914",
+ "checked_utc": "2026-12-22T07:55:38Z"
 }

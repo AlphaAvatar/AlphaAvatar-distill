@@ -23,7 +23,7 @@
   "package_id": "phase_c1.execution_package.2026-09-11 (amended 2026-09-11b)"
  },
  "baseline_commit": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json:swept_base_commit",
- "blocker": "BLOCKED NO. U-FL seed 2 attempt 2 RUNNING: v3_mse_ufl_train_s20260801_20261221_060914 (one L40S pod billing, $35.87 cap). Owner: depth_recurrence/budget/decisions.md.",
+ "blocker": "BLOCKED NO. U-FL seed 2 COMPLETE 2026-12-22 (v3_mse_ufl_train_s20260801_20261221_060914, $28.5242 of $36.1008); awaiting the maintainer's review; no pod, no volume. Owner: depth_recurrence/budget/decisions.md.",
  "branch": "research/reasoning-inheritance (from main 50ed1a4f; not merged)",
  "budget": {
   "_amendments": "three revisions to 2026-10-03; the amounts and reasons are in decisions.md.",
@@ -42,20 +42,20 @@
   "planning_floor_usd": 13.4401,
   "remaining_is_not_permission": true,
   "terms": "configs/experiments/phase_c1/authorization.json:execution_package",
-  "records_cumulative_spend_usd": 1424.0886,
-  "records_remaining_under_cap_usd": 90.9114,
+  "records_cumulative_spend_usd": 1452.3827,
+  "records_remaining_under_cap_usd": 62.6173,
   "provider_snapshot": {
    "file": "logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json",
    "fetched_utc": "2026-12-03T08:01:37+00:00",
-   "committed_usd": 1475.967,
-   "remaining_under_cap_usd": 39.033
+   "committed_usd": 1504.2611,
+   "remaining_under_cap_usd": 10.7389
   },
   "latest_live_read": {
-   "utc": "2026-12-21T05:51:20+00:00",
-   "record": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_ufl_train_s20260801_20261221_054945/runtime/session.json :: live_position",
-   "committed_usd": 1475.2791,
-   "remaining_under_cap_usd": 39.7209,
-   "balance_usd": 39.7282376039
+   "utc": "2026-12-21T06:10:40+00:00",
+   "record": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_ufl_train_s20260801_20261221_060914/runtime/session.json :: live_position",
+   "committed_usd": 1475.5092,
+   "remaining_under_cap_usd": 39.4908,
+   "balance_usd": 39.5021928317
   },
   "_three_positions": "records_* = anchor + closeouts, below the bill, NOT headroom; provider_snapshot as of its fetch; latest_live_read newest recorded. A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.",
   "_package_fields": "formal_*, engineering_*, package_*, per_session_*, planning_floor, fundable: C1 package 2026-09, historical"
@@ -120,11 +120,11 @@
   "_derived_by": "scripts/maintenance/consolidation/render_log_navigation.py, from logs/index.json and the run's own closeout",
   "experiment_id": "depth_recurrence",
   "index": "logs/index.json",
-  "outcome": "not recorded; INCOMPLETE, $0.2301",
-  "root": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_ufl_train_s20260801_20261221_054945",
-  "run_id": "v3_mse_ufl_train_s20260801_20261221_054945",
-  "state": "no run manifest; its closeout states: INCOMPLETE",
-  "recorded_utc": "2026-12-21T06:07:33+00:00",
+  "outcome": "not recorded; COMPLETE, $28.2941",
+  "root": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_ufl_train_s20260801_20261221_060914",
+  "run_id": "v3_mse_ufl_train_s20260801_20261221_060914",
+  "state": "no run manifest; its closeout states: COMPLETE",
+  "recorded_utc": "2026-12-22T07:40:01+00:00",
   "_rule": "newest index entry by its own records' latest time (render_log_navigation.RUN_TIME_FIELDS); 69 older state none"
  },
  "latest_verification": {
@@ -139,12 +139,12 @@
   "launch_bound_ready": false,
   "owned_by": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json"
  },
- "next": "Stage 1 depth OPEN, R the baseline. U-FL seed 2 (kind v3_mse_ufl_train_s20260801) training: attempt 2 from 06:20:49Z; attempt 1 $0.2301 (engine-check draw).",
+ "next": "Stage 1 depth OPEN, R the baseline. U-FL seed 2 COMPLETE: results in UFL_SEED2.md section 14 (results/ufl_seed2_result.json); final archived on the dev box; review owed.",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
-  "next_work": "execute U-FL seed 2 per ufl_seed2.py commands (grant, issue, launch, closeout, archive, analysis)",
+  "next_work": "the maintainer's review of U-FL seed 2's results (UFL_SEED2.md sections 14-15)",
   "not_next": "no third seed, seed change, other arm, plan change on interim results, volume or HF storage. Owner: depth_recurrence/budget/decisions.md 2026-12-21.",
-  "status": "Stage 1 depth OPEN, R the baseline; FL-Next COMPLETE and accepted 2026-12-20; U-FL seed 2 authorized 2026-12-21.",
+  "status": "Stage 1 depth OPEN, R the baseline; FL-Next COMPLETE and accepted 2026-12-20; U-FL seed 2 COMPLETE 2026-12-22, awaiting review.",
   "then": "nothing follows automatically after the seed-2 results report: every further grant is the maintainer's"
  },
  "phase_b_result": {
@@ -216,7 +216,7 @@
   "paid_compute": false,
   "pods": 0,
   "network_volumes": 0,
-  "run": "as recorded, not read live: newest run v3_mse_ufl_train_s20260801_20261221_054945 closed out 2026-12-21T06:07:33+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
+  "run": "as recorded, not read live: newest run v3_mse_ufl_train_s20260801_20261221_060914 closed out 2026-12-22T07:40:01+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
   "volume": "none since 2026-11-14T10:46Z (maintainer)"
  },
  "schema": "aadistill.current_state/v2",

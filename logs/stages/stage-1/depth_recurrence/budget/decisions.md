@@ -1502,3 +1502,33 @@ New decision records of this owner are appended below.
   0.5190): a third greedy continuation in three runs of the check on this init (attempt 1's diagnosis, amended).
 - Training from 06:20:49Z; step-0 validation hidden-state MSE 267.470343, seed 1's value (the same init and the same
   64 validation sequences); step 10 at 8.46 s.
+
+## 2026-12-22 (UTC) — U-FL seed 2 COMPLETE (v3_mse_ufl_train_s20260801_20261221_060914, $28.2941; kind total $28.5242); final archived on the dev box, relay copy retired; no pod, no volume
+
+- Training 9,701 steps in one segment (06:20:49Z to 05:49:02Z, 84,472.7 s, median 8.47 s/step, peak 40.79 GiB; no
+  nonfinite step, no OOM); the final put, re-downloaded and re-hashed on the relay at 05:50:19Z; all eight save points
+  removed by the rotation, each removal verified. Both modes evaluated; ALL_DONE; pod deleted 07:39:29Z after
+  1,528.7 min, provider confirms gone. Closeout COMPLETE: 141 products on the dev box, each sha256 equal to the pod's
+  final listing; 0 pods, 0 volumes. Evidence copied into `runs/<run>/evidence/` (27 files, U-FL-Merge's layout).
+- Money: attempt 1 $0.2301 + attempt 2 $28.2941 = $28.5242 of the $36.1008 ceiling (expected $27.86); $7.5766 unused.
+  Provider check: balance $39.5022 at the issue's live read (06:10:40Z), $11.2033 live at 2026-12-22T07:56Z: a
+  $28.2989 drop against the $28.2941 recorded.
+- Result (`results/ufl_seed2_result.json`, the frozen analysis; `UFL_SEED2.md` section 14). Static fluid core 570
+  items (558 groups), per mode:
+  - thinking: U-FL s1 146, s2 131; R s1 120, s2 97;
+  - non-thinking: U-FL s1 141, s2 145; R s1 97, s2 110.
+  - U-FL seed difference (s2 − s1): thinking −2.63 pp [−6.00, +0.70], non-thinking +0.70 pp [−2.98, +4.38].
+  - U-FL − R:
+    - seed 20260726: +4.56 / +7.72 pp;
+    - seed 20260801: +5.96 / +6.14 pp;
+    - both seeds: +5.26 pp [+2.54, +7.94] / +6.93 pp [+4.22, +9.74];
+    - every interval excludes 0; the seeds agree in sign.
+  - Descriptive: two seeds, development-exposed set, item-sampling intervals at fixed checkpoints, no multiplicity
+    correction. R stays the Stage 1 depth baseline; Stage 1 depth stays OPEN.
+- Archive (maintainer 2026-12-21, section 4): `relocate_dms_option_a.py --ufl-s2-final`:
+  - fetch: 07:54:32Z, full re-hash, read back, structure checked (178 tensors, F32);
+  - tombstone `relay_ufl_s2_final_a8dac0ac49702871` written 07:55:14Z, before the relay delete;
+  - relay re-check: 0 paths left (07:55:38Z).
+  - The init stays on the relay; seed 1's final and evidence untouched.
+- Owed to the maintainer: review of the results. Raised, not changed: the engine validation's `vllm_generation` gate
+  on an untrained init (attempt 1's diagnosis). Nothing follows automatically.
