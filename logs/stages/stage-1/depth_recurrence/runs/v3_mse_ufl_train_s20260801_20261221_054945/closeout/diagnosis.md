@@ -9,45 +9,71 @@
   driver stopped (`ENGINE_CHECK_FAILED`, `RUN_FAILED`) and the runner tore down.
 - **Evidence:** `../evidence/engine_check/` (the record, both engines' outputs, both HF rescorings, the log).
 
-## Cause: two draws of a nondeterministic generation, not two engines
+## What the check compares (the implementation)
 
-Seed 1's session ran the same check on the same init (`v3_mse_fl_train_20261215_153450`, `depth_loop_ufl_mse`) and
-PASSED with the same two figures, the other way round: recurrent 0.6484 / 0.5312, control 0.6094 / 0.5190.
+`vllm_generation` (`engine_check.py`: `run`, `vllm_main`, `hf_rescore`): vLLM generates a greedy continuation of 64
+tokens per prompt, separately for the recurrent model and for its unrolled control, each in its own engine process.
+HF (bf16, no cache) then re-scores EACH model's own vLLM continuation: per generated position, whether HF's argmax is
+vLLM's token (top-1 agreement) and |HF logp - vLLM logp| of that token. HF generates no continuation of its own in this
+path. The gate compares the recurrent model's two figures with the control's (top-1 >= the control's - 0.02, mean
+|dlogp| <= 3 x the control's + 0.02), so whenever the two engines' greedy outputs differ, the two figures are measured
+along two different continuations.
 
-- The two vLLM outputs of this session are **bit-identical** to seed 1's, swapped: this session's recurrent engine
-  produced exactly the token ids seed 1's control engine produced, and its control engine exactly seed 1's recurrent
-  output (all 4 prompts x 64 tokens).
-- The two records' `binding` is identical leaf for leaf: schedule, control config, inputs and prompts, pack, gate,
-  the implementation's digests, the train and vLLM environments and the GPU. Same validated weights, same
-  datacenter, same image and driver (595.112.07), same engine order (recurrent first) and the same compile-cache
-  directories, compiled fresh in both.
-- The HF figures are identical in both sessions and identical between the recurrent and control models (top-1 0.7656,
-  0.3282), as expected for one function in HF.
-- On this init the two vLLM engines' greedy continuations diverge within the first 4-18 tokens of every prompt. The
-  untrained recurrent model is near-uniform (HF with and without its cache agree on 77% of top-1 tokens), so the
-  HF agreement along a continuation is a property of WHICH continuation was generated: 0.6094 along one, 0.6484
-  along the other, whichever engine generated it.
+## What was measured
 
-So vLLM's greedy generation of this model takes one of (at least) two bit-reproducible outcomes from run to run,
-whatever the model path, and the gate compares the recurrent engine's draw with the control engine's draw. The
-spread (0.039 top-1) exceeds the gate's 0.02 slack. Seed 1's PASS was the favourable assignment of the same two
-outcomes; this FAIL is the other. The recurrent path itself reproduced, bit for bit, an output the stock path
-produced: no evidence of an implementation defect.
+Three sessions of the same check on the same sealed untrained U-FL init: seed 1's (`v3_mse_fl_train_20261215_153450`,
+`depth_loop_ufl_mse`, PASS), this one (FAIL) and attempt 2 (`v3_mse_ufl_train_s20260801_20261221_060914`, PASS).
+
+- **Bindings:** the three records' `binding` (41 leaves: schedule, control config, inputs and prompts, pack, gate, the
+  implementation's digests, the train and vLLM environments, the GPU) are equal leaf for leaf, and so are the
+  validated weights' sha256. All three ran in US-MO-1 on the same image and driver (595.112.07).
+- **`hf_cache` and the shared-cache fault:** the same figures in all three sessions (top-1 0.7656, mean |dlogp| 0.3282
+  for both models; the fault 0.1133 / 3.354, failing the gate as required).
+- **vLLM's continuations** (4 prompts x 64 tokens), compared by generated token sequence:
+  - this session's recurrent engine produced the same token sequences as seed 1's control engine, and its control
+    engine the same token sequences as seed 1's recurrent engine;
+  - attempt 2's control engine produced the same token sequences as this session's recurrent engine; attempt 2's
+    recurrent engine produced token sequences seen in no earlier record;
+  - the log-probabilities recorded with the matched sequences are equal at the recorded precision in two of the three
+    matched pairs and differ by up to 2.3e-5 in the third (seed 1's recurrent engine vs this session's control
+    engine). The matched outputs share their generated token sequences; they are not bit-identical outputs;
+  - different continuations of one prompt part within the first 1-20 generated tokens.
+- **HF's figures along a continuation:** the same token sequences received the same HF top-1 agreement whichever engine
+  generated them: 0.6094 along one set, 0.6484 along another, 0.7500 along attempt 2's recurrent set.
+
+## Conclusion, limited to what was measured
+
+Under the fixed recorded configuration (the binding above), vLLM's greedy continuations of this init varied from
+session to session, for the recurrent engine and for the control engine alike. The registered relative gate compares
+the two engines' figures along their own continuations, and over these three sessions its outcome followed which
+continuations were generated: the same two sets of continuations gave PASS in seed 1's session and FAIL in this one,
+with the engines' roles exchanged. The spread between them (0.039 top-1) is wider than the gate's 0.02 slack.
+
+Not established by these measurements, and not claimed (an earlier version of this diagnosis asserted the first two;
+withdrawn 2026-12-22 on the maintainer's review):
+
+- that an implementation problem in the recurrent path is ruled out. That the recurrent engine produced token sequences
+  the control engine also produced in another session does not show that the two paths compute the same distribution;
+- that the init's near-uniform output distribution causes the variation;
+- which source of run-to-run variation makes the continuations differ (the record does not bind every one).
 
 ## What was done
 
-- Not a deterministic failure (identical bindings gave PASS and FAIL), so not a code defect to repair here; the
-  registered gate, thresholds and inputs are unchanged (changing a registered gate is the maintainer's decision).
-- One retry under the registered gate, a fresh artifact at what the kind's ceiling leaves (nothing trained, a fresh
-  start); the stop rule: a second FAIL of the same form stops the session and goes to the maintainer.
-- Raised for the maintainer (not changed): on an untrained, near-uniform init this check compares two draws of a
-  nondeterministic generation; scoring both engines along one common continuation would remove the confound.
-- Lesson: `logs/experiences/stage-1/training/a-greedy-check-on-an-untrained-model-compares-two-draws.md`.
+- The registered gate, thresholds and inputs are unchanged (a change to a registered gate is the maintainer's decision).
+- Under the maintainer's 2026-12-21 repair scope: one retry under the unchanged gate, a fresh artifact at what the
+  kind's ceiling leaves (nothing trained: a fresh start); this round's stop rule: a second FAIL of the same form stops
+  the session and goes to the maintainer. That was this round's decision, not a general rule, and a retry that passes
+  does not repair the gate.
+- Raised for the maintainer: comparing every path along one pre-fixed continuation. On the maintainer's 2026-12-22
+  review a $0 plan was prepared:
+  [`ENGINE_CHECK_FIXED_CONTINUATION.md`](../../../../../../../docs/stages/stage-1/depth_recurrence/ENGINE_CHECK_FIXED_CONTINUATION.md).
+  It does not change this round's frozen gate.
+- Lesson: `logs/experiences/stage-1/training/a-check-along-each-engine-s-own-continuation-depends-on-the-continuation.md`.
 
 ## The retry (attempt 2, `v3_mse_ufl_train_s20260801_20261221_060914`)
 
 Same gate, inputs and binding; PASS (2026-12-21 06:20:49Z): recurrent top-1 0.7500, mean |dlogp| 0.4332; control
-0.6094, 0.5190; HF again 0.7656 / 0.3282 for both. Its control engine produced attempt 1's recurrent continuation
-bit for bit; its recurrent engine a third continuation, seen in no earlier run. Three runs of the same check on the
-same init have produced three different vLLM greedy continuations (HF agreement 0.6094, 0.6484, 0.7500): the
-generation is nondeterministic run to run, as diagnosed. The PASS is this draw's; attempt 1's FAIL stays on record.
+0.6094, 0.5190; `hf_cache` again 0.7656 / 0.3282 for both. Three runs of the same check on the same init have produced
+three different sets of recurrent-engine continuations (HF agreement 0.6094, 0.6484, 0.7500). Both outcomes stay on
+record: attempt 1 FAIL, attempt 2 PASS. The PASS is a reading of this session's continuations under the unchanged
+gate; it does not show that the gate's sensitivity to the continuation is resolved.

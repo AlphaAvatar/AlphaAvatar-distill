@@ -1483,13 +1483,18 @@ New decision records of this owner are appended below.
 - Issued at $36.10 (the entry's available cap); session commit 607e11ac; pod 1 x L40S at $1.09/h in US-MO-1; setup
   2.1 min; the session's engine validation failed `vllm_generation` (recurrent top-1 0.6094 against the control's
   0.6484 - 0.02); nothing trained; pod deleted after 12.43 min, $0.2301; 0 pods, 0 volumes.
-- Diagnosis (`runs/.../closeout/diagnosis.md`): seed 1's PASS on the same init had the same two figures swapped, and
-  the two sessions' vLLM outputs are bit-identical and swapped between the engines under identical bindings: a
-  nondeterministic greedy generation of a near-uniform untrained model, the spread (0.039) wider than the 0.02 slack.
-  Not a code defect; the registered gate unchanged.
+- Diagnosis (`runs/.../closeout/diagnosis.md`; wording corrected 2026-12-22 on the maintainer's review): in
+  `vllm_generation` vLLM generates the recurrent and the unrolled model's continuations and HF re-scores them (HF
+  generates none). Seed 1's PASS on the same init had the same two figures swapped: the two sessions' generated token
+  sequences are the same, exchanged between the engines, under equal bindings (the recorded log-probabilities of one
+  matched pair differ by up to 2.3e-5, so not bit-identical outputs). Under the fixed recorded configuration vLLM's
+  continuations varied across sessions, and the relative gate is sensitive to which continuations were generated (the
+  spread 0.039 is wider than the 0.02 slack). Withdrawn as beyond the measurements: "not a code defect" and the
+  near-uniform init as the cause. The registered gate unchanged.
 - Repair inside the grant (the maintainer's 2026-12-21 repair scope): one retry under the unchanged gate, a fresh
   artifact at what the kind's ceiling leaves (nothing trained: a fresh start); a second FAIL of the same form stops
-  the session for the maintainer. Raised, not changed: scoring both engines along one common continuation.
+  the session for the maintainer (this round's rule, not a standing one). Raised, not changed: scoring both engines
+  along one common continuation.
 - Also at $0: `ufl_seed2_result.py` (the frozen analysis, on the existing readers; `v3_mse_result.decoding` and
   `kv_cache` take the unit's seed); smoke-tested on the sealed units with seed 1 standing in for seed 2.
 
@@ -1506,13 +1511,15 @@ New decision records of this owner are appended below.
 ## 2026-12-22 (UTC) — U-FL seed 2 COMPLETE (v3_mse_ufl_train_s20260801_20261221_060914, $28.2941; kind total $28.5242); final archived on the dev box, relay copy retired; no pod, no volume
 
 - Training 9,701 steps in one segment (06:20:49Z to 05:49:02Z, 84,472.7 s, median 8.47 s/step, peak 40.79 GiB; no
-  nonfinite step, no OOM); the final put, re-downloaded and re-hashed on the relay at 05:50:19Z; all eight save points
-  removed by the rotation, each removal verified. Both modes evaluated; ALL_DONE; pod deleted 07:39:29Z after
+  nonfinite step, no OOM); the final put, re-downloaded and re-hashed on the relay at 05:50:19Z. Save points (wording
+  corrected 2026-12-22): one held in the steady state; two briefly at each handoff, the old one deleted once the new
+  one was verified; all eight (1,104-8,832) removed that way, each removal verified. Both modes evaluated; ALL_DONE; pod deleted 07:39:29Z after
   1,528.7 min, provider confirms gone. Closeout COMPLETE: 141 products on the dev box, each sha256 equal to the pod's
   final listing; 0 pods, 0 volumes. Evidence copied into `runs/<run>/evidence/` (27 files, U-FL-Merge's layout).
 - Money: attempt 1 $0.2301 + attempt 2 $28.2941 = $28.5242 of the $36.1008 ceiling (expected $27.86); $7.5766 unused.
-  Provider check: balance $39.5022 at the issue's live read (06:10:40Z), $11.2033 live at 2026-12-22T07:56Z: a
-  $28.2989 drop against the $28.2941 recorded.
+  Provider balance readings before and after attempt 2 (wording corrected 2026-12-22): $39.5022 at the issue's live
+  read (2026-12-21T06:10:40Z), $11.2033 live at 2026-12-22T07:56Z, a $28.2989 drop; attempt 2's recorded bill
+  $28.2941; difference $0.0048. The kind's total stays the recorded bills' $28.5242.
 - Result (`results/ufl_seed2_result.json`, the frozen analysis; `UFL_SEED2.md` section 14). Static fluid core 570
   items (558 groups), per mode:
   - thinking: U-FL s1 146, s2 131; R s1 120, s2 97;
@@ -1532,3 +1539,53 @@ New decision records of this owner are appended below.
   - The init stays on the relay; seed 1's final and evidence untouched.
 - Owed to the maintainer: review of the results. Raised, not changed: the engine validation's `vllm_generation` gate
   on an untrained init (attempt 1's diagnosis). Nothing follows automatically.
+
+## 2026-12-22 (UTC) — U-FL seed 2 accepted; the original U-FL's two-seed check complete; the current depth-selection exploration ends
+
+- Context: the maintainer's review of the seed-2 report (`UFL_SEED2.md` sections 14-15, commit f5893997).
+- Decision:
+  - The scientific results and the execution closeout of U-FL seed 2 are accepted. No third seed; no other arm is
+    retrained or re-evaluated in this round.
+  - The original U-FL's two-seed check is complete, and the current depth-selection exploration ends.
+  - The original U-FL's uniform selection, previous-kept fill and recurrence + MSE are the fixed structural reference
+    for later related experiments. R stays the historical depth baseline; Stage 1 as a whole stays OPEN.
+  - This is a decision on research priority and later configuration. It does not show that uniform selection is
+    optimal, that different layer selections are equivalent, or that reasoning ability is independent of specific
+    layers.
+- Wording revised at $0 on the same review:
+  - Kept: U-FL - R positive at both seeds in both modes, with the limits:
+    - fixed-checkpoint item-group bootstrap;
+    - development-exposed set;
+    - no multiplicity correction;
+    - two seeds cannot estimate the distribution of training randomness.
+  - A seed interval containing 0 is not stated as equivalence or proven stability.
+  - Thinking-mode generation listed in full: tokens +11.49%, context-limit hits +29, repetition or degeneration stops
+    -24, natural stops -5, correct -15. Not summarized as a uniform efficiency gain or a one-way degradation.
+  - Engine check:
+    - The implementation is described as it is: vLLM generates both models' continuations; HF re-scores them.
+    - Conclusion limited to: vLLM continuations varied across sessions under the fixed recorded configuration, and
+      the relative gate is sensitive to the continuation.
+    - "Implementation ruled out" and "the near-uniform init is the cause" are withdrawn.
+    - The swap is described as same generated token sequences.
+    - Attempt 1 FAIL and attempt 2 PASS both stay; the retry's PASS does not repair the gate.
+  - Corrected in: attempt 1's diagnosis, the experience entry (renamed
+    `a-check-along-each-engine-s-own-continuation-depends-on-the-continuation.md`), this file's two entries above,
+    and the state summaries.
+  - The balance drop is stated with its $0.0048 difference from the recorded bill.
+  - The save-point rotation is stated as one in the steady state, two briefly at a handoff.
+- Engine-check improvement (separate): a $0 plan for comparing every path along one pre-fixed continuation, with a
+  minimal validation plan, in `docs/stages/stage-1/depth_recurrence/ENGINE_CHECK_FIXED_CONTINUATION.md`. It covers:
+  - real token-by-token decoding;
+  - independent KV caches per logical layer;
+  - detection of the known faulty cache implementation on HF and vLLM;
+  - pre-constraint log-probabilities for forced tokens.
+
+  A full-sequence prefill score is not a substitute. It does not change this round's frozen gate. Any GPU validation
+  is submitted separately with its scope and quote; the kind's unused $7.5766 does not fund new work.
+- Kept: both seeds' finals on the dev box, the U-FL init on the relay, all evidence.
+- Alternatives considered: a third seed, or retraining other arms (declined by the maintainer); changing the frozen gate
+  retroactively (declined).
+- Expected upside: later depth experiments start from one fixed structural reference with a two-seed record beside R.
+- Risks: the reference rests on two seeds on a development-exposed set; the engine check's sensitivity to the
+  continuation stays until a revised check is accepted and validated.
+- Revisit when: the maintainer reviews the fixed-continuation plan, or opens a new depth experiment.

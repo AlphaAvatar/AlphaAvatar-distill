@@ -3696,7 +3696,7 @@
    "run_id": "v3_mse_ufl_train_s20260801_20261221_054945",
    "root": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_ufl_train_s20260801_20261221_054945",
    "n_files": 17,
-   "digest": "503cc398eb9b84259ea4936e9b6db8480337679e057e839f3fe6851fca2b452e",
+   "digest": "567022ca24263cf137b24c8488c28deabd2ceb40c0c5b4eb249c6f61a87fb82d",
    "why": "no run manifest; its closeout states: INCOMPLETE"
   },
   {
