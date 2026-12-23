@@ -1,0 +1,603 @@
+"""FFN / attention allocation (study FAA, maintainer brief 2026-12-23): the structures, the selections, the design, the
+expected plans and their differences from the central unit, the central comparator's reuse, the build driver's logic,
+the GQA configurations through build / reload / a training step, the pair session's launch and isolation, the quote
+and the readiness -- all at $0 on the dev box. Nothing here writes a real record: every write goes to a temporary
+directory; the network, the provider and the relay are stand-ins. CPU and stand-in results never stand for a GPU
+check (the build session's gates and vLLM smoke check are the GPU validation)."""
+from __future__ import annotations
+
+import copy
+import json
+import sys
+import types
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[5]
+for _p in ("src", "scripts", "scripts/stages/stage-1"):
+    if str(REPO / _p) not in sys.path:
+        sys.path.insert(0, str(REPO / _p))
+
+from stages.depth_merge import session as S  # noqa: E402
+from stages.ffn_attention_allocation import common as C  # noqa: E402
+from stages.ffn_attention_allocation import launch as L  # noqa: E402
+
+V = L.VARIANT
+A24, A8 = "faa_ffn3200_q24", "faa_ffn4480_q8"
+
+
+def _j(p):
+    return json.loads(Path(p).read_text())
+
+
+# ---- the structures --------------------------------------------------------------------------------------------------
+
+def test_the_structures_are_the_real_counts_and_the_brief_s():
+    st = _j(C.STRUCTURES)
+    assert st["arms"][A24]["num_parameters"] == 2028862976
+    assert st["central"]["num_parameters"] == 2017066496
+    assert st["arms"][A8]["num_parameters"] == 2005270016
+    for a, sign in ((A24, 1), (A8, -1)):
+        d = st["arms"][a]["difference_from_central"]
+        assert d["parameters"] == sign * 11796480 and abs(abs(d["relative"]) - 0.005848) < 1e-6
+    g24, g8 = st["arms"][A24]["geometry"], st["arms"][A8]["geometry"]
+    for g in (g24, g8):
+        assert (g["num_hidden_layers"], g["hidden_size"], g["head_dim"], g["num_key_value_heads"]) == (36, 2560, 128, 8)
+        assert g["tie_word_embeddings"] is True and g["vocab_size"] == 151936
+    assert (g24["intermediate_size"], g24["num_attention_heads"]) == (3200, 24)
+    assert (g8["intermediate_size"], g8["num_attention_heads"]) == (4480, 8)
+    assert st["arms"][A24]["query_heads_per_kv_group"] == 3 and st["arms"][A8]["query_heads_per_kv_group"] == 1
+    assert "not strictly equal" in st["spread"]["wording"]
+
+
+def test_the_structures_record_is_the_derivation():
+    from stages.ffn_attention_allocation import structures as STR
+    assert C.STRUCTURES.read_text() == STR.render(STR.build())
+
+
+# ---- the selections ---------------------------------------------------------------------------------------------------
+
+@pytest.fixture(scope="module")
+def journal_here():
+    from stages.ffn_attention_allocation import selection as SEL
+    p, _ = SEL.journal_path()
+    if not p.is_file():
+        pytest.skip("the packed search's journal is not on this machine")
+    return SEL
+
+
+def test_the_recorded_table_reproduces_the_16_head_selection_and_every_identity_holds(journal_here):
+    SEL = journal_here
+    doc = SEL.build_doc()
+    assert C.SELECTION.read_text() == C.dumps(doc)
+    a = doc["attention"]
+    assert a["all_ok"] and all(c["ok"] for c in a["identity_checks"].values())
+    for arm, q, per in ((A24, 24, 3), (A8, 8, 1)):
+        x = a["arms"][arm]
+        assert x["num_attention_heads"] == q and x["per_kv_group"] == per
+        for b, heads in x["query_heads"].items():
+            assert len(heads) == q and heads == sorted(heads)
+            assert all(sum(1 for h in heads if h // 4 == g) == per for g in range(8))   #: 32 heads, 4 per KV group
+        assert x["nested_with_the_16_head_selection"]
+
+
+def test_a_16_head_list_alone_cannot_give_24_or_8_heads_and_the_table_does(journal_here):
+    """The kept list is index-sorted, not a ranking: two tables with the same 16-head selection can disagree on 24."""
+    SEL = journal_here
+    from aadistill.initialization.operators.attention.gqa._common import select_q_heads_by_score
+    row = SEL.journal_state(SEL.ATTENTION_STATE)
+    t = SEL.score_table(row)[0]
+    q16 = select_q_heads_by_score(t, 32, 8, 16)
+    bent = list(t)
+    dropped = [h for h in range(4) if h not in q16]                    #: group 0's two dropped heads
+    bent[dropped[0]], bent[dropped[1]] = t[dropped[1]], t[dropped[0]]  #: swap the order of what was dropped
+    assert select_q_heads_by_score(bent, 32, 8, 16) == q16
+    if t[dropped[0]] != t[dropped[1]]:
+        assert select_q_heads_by_score(bent, 32, 8, 24) != select_q_heads_by_score(t, 32, 8, 24)
+
+
+def test_a_broken_identity_refuses_the_recorded_scores(journal_here, monkeypatch):
+    SEL = journal_here
+    from aadistill.initialization.operators.attention.gqa import activation_importance as AI
+    monkeypatch.setattr(type(AI.ATTENTION_ACTIVATION_IMPORTANCE_V1), "version", 99)
+    with pytest.raises(C.FAAError, match="may not be reused"):
+        SEL.attention()
+
+
+def test_the_ffn_is_computed_on_the_pod_with_both_gates():
+    f = _j(C.SELECTION)["ffn"]
+    assert set(f["gates"]) == {"3072", "3840"} and f["targets"] == {A24: 3200, A8: 4480}
+    assert f["profile_id"] == "calib.hybrid_d4_base@v2" and "rh@v2" in f["why_on_the_pod"]
+
+
+# ---- the design ------------------------------------------------------------------------------------------------------
+
+def test_the_design_keeps_sob1_s_protocol_verbatim_and_registers_the_three_comparisons():
+    from stages.ffn_attention_allocation import design as DS
+    assert C.DESIGN.read_text() == C.dumps(DS.design_doc())
+    diff = DS.design_diff()
+    assert diff["ok"]
+    d = _j(C.DESIGN)
+    an = d["analysis"]
+    assert an["comparisons"] == [[A24, "central"], [A8, "central"], [A24, A8]]
+    assert "Holm" in an["multiplicity"] and "m = 3" in an["multiplicity"]
+    assert any("not strictly equal" in s for s in an["scope"]) and "never equivalence" in an["decision"]
+    assert "process diagnostic" in an["main_judgement"]
+    assert d["engine_validation"] is None and d["training"]["unit_order"]["arms"] == [A24, A8]
+    assert d["training"]["source_plan"]["unit"] == "ffn_attention-s20260726"
+    assert "measured" not in d["storage"]["object_allowance"]        #: never the central's sizes as an arm's
+
+
+# ---- the plans --------------------------------------------------------------------------------------------------------
+
+def test_the_expected_plans_are_the_derivation_and_differ_from_the_central_unit_only_where_declared():
+    from stages.ffn_attention_allocation import plans as PLN
+    assert PLN.check_expected() == []
+    for arm in (A24, A8):
+        doc = _j(PLN.expected_path(arm))
+        assert doc["status"].startswith("EXPECTED")
+        assert doc["init_record"]["sha256"] is None and doc["units"][0]["initialization"]["relay"] is None
+        d = PLN.plan_diff(arm, doc)
+        assert d["ok"] and d["not_allowed"] == []
+        assert d["same_recovery_budget"] == {"total_steps": [9701, 9701], "effective_schedule_equal": True,
+                                             "data_equal": True, "evaluations_equal": True, "kind_equal": True}
+        u, cu = doc["units"][0]["config"], C.central_unit()["config"]
+        assert (u["loss"], u["optim"], u["schedule"], u["batch"], u["seed"]) == \
+            (cu["loss"], cu["optim"], cu["schedule"], cu["batch"], cu["seed"]) and u["loss"]["ce_weight"] == 0.25
+
+
+def test_a_recipe_change_in_a_plan_is_refused():
+    from stages.ffn_attention_allocation import plans as PLN
+    doc = copy.deepcopy(_j(PLN.expected_path(A24)))
+    doc["units"][0]["config"]["optim"]["lr"] = 1e-4
+    d = PLN.plan_diff(A24, doc)
+    assert not d["ok"] and any("optim" in x for x in d["not_allowed"])
+    doc = copy.deepcopy(_j(PLN.expected_path(A8)))
+    doc["checkpoint_policy"] = {"changed": True}
+    assert "checkpoint_policy" in PLN.plan_diff(A8, doc)["not_allowed"]
+
+
+def test_a_formal_plan_may_differ_from_the_expected_plan_in_the_identity_alone(tmp_path, monkeypatch):
+    from stages.depth_merge import plan as PL
+    from stages.ffn_attention_allocation import plans as PLN
+    exp = _j(PLN.expected_path(A24))
+    formal = copy.deepcopy(exp)
+    formal.pop("status")
+    formal["init_record"].update(sha256="a" * 64, artifact_digest="b" * 64, model_safetensors_sha256="c" * 64)
+    u = formal["units"][0]
+    u["config"]["lineage"]["initialization"]["model_safetensors_sha256"] = "c" * 64
+    u["config"]["lineage"]["initialization"]["provenance"]["record_sha256"] = "a" * 64
+    u["initialization"].update(artifact_digest="b" * 64, relay={"verified": True, "files_sha256": {}})
+    f = tmp_path / "training_plan.json"
+    monkeypatch.setattr(PLN, "formal_path", lambda arm: f)
+    monkeypatch.setattr(PL, "derive", lambda *a, **k: json.loads(f.read_text()))
+    f.write_text(PL.render(formal))
+    assert PLN.formal_problems(A24) == []
+    bent = copy.deepcopy(formal)
+    bent["units"][0]["config"]["schedule"]["total_steps"] = 9000
+    f.write_text(PL.render(bent))
+    assert any("outside the initialization's identity" in b for b in PLN.formal_problems(A24))
+    unbound = copy.deepcopy(formal)
+    unbound["init_record"]["sha256"] = None
+    f.write_text(PL.render(unbound))
+    assert any("binds no initialization identity" in b for b in PLN.formal_problems(A24))
+    f.unlink()
+    assert "does not exist" in PLN.formal_problems(A24)[0]
+
+
+# ---- the central comparator -------------------------------------------------------------------------------------------
+
+def test_the_central_unit_is_reused_never_retrained():
+    from stages.ffn_attention_allocation import baseline as B
+    try:
+        ev = B.sets_root()
+    except Exception:  # noqa: BLE001
+        pytest.skip("the central session's records are not readable here")
+    if not ev.is_dir():
+        pytest.skip("the central sets are not on this machine")
+    doc = B.check()
+    assert doc["material_incompatibilities"] == [] and doc["verdict"].startswith("REUSABLE")
+    for mode in ("H-T", "H-N"):
+        s = doc["sets"][mode]
+        assert s["complete"] and s["bound_to_the_final"] and s["protocol_equal_to_faa"]
+    assert doc["model"]["model_safetensors_sha256"].startswith("589acf28")
+    assert doc["environment"]["central_vllm_versions"] == ["0.27.1"]
+
+
+# ---- the GQA configurations through build, reload and a training step (CPU, a tiny teacher) ------------------------
+
+def _tiny_teacher():
+    import torch
+    from transformers import Qwen3Config, Qwen3ForCausalLM
+    torch.manual_seed(0)
+    cfg = Qwen3Config(vocab_size=96, hidden_size=64, intermediate_size=128, num_hidden_layers=2,
+                      num_attention_heads=8, num_key_value_heads=2, head_dim=16, max_position_embeddings=128,
+                      tie_word_embeddings=True, rope_theta=1e6)
+    return Qwen3ForCausalLM(cfg).eval()
+
+
+@pytest.mark.parametrize("keep_q,per_group,ffn", [(6, 3, 96), (2, 1, 64)])
+def test_three_and_one_query_heads_per_group_build_reload_and_train(tmp_path, keep_q, per_group, ffn):
+    """The teacher's 4-per-group GQA (8 / 2 here, 32 / 8 in the round) reduced to 3 and 1 per group by SOB1's mapping
+    path: the kept q rows and o columns are the teacher's, k / v / norms / embeddings untouched; the checkpoint reloads
+    through the trainer's loader (`AutoModelForCausalLM`, float32) and one optimizer step on the recipe's trainable
+    patterns is finite. The vLLM entry is checked on the GPU (the build's smoke check), never here."""
+    import re
+    import torch
+    from aadistill.initialization.planning import frozen_mapping as FM
+    from aadistill.initialization.specs.arch import get_adapter
+    from aadistill.initialization.operators.attention.gqa._common import select_q_heads_by_score
+    from transformers import AutoModelForCausalLM
+    teacher = _tiny_teacher()
+    ad = get_adapter("qwen3")
+    gen = torch.Generator().manual_seed(1)
+    heads = {b: tuple(select_q_heads_by_score(torch.rand(8, generator=gen).tolist(), 8, 2, keep_q)) for b in range(2)}
+    neurons = {b: tuple(sorted(torch.randperm(128, generator=gen)[:ffn].tolist())) for b in range(2)}
+    m = FM.FrozenMapping(root={"model": "tiny", "revision": "x", "root_teacher_sha256": "0" * 64}, n_root_blocks=2,
+                         kept_blocks=(0, 1), ffn_neurons=neurons, query_heads=heads)
+    assert FM.problems(m, root_spec=ad.spec_of(teacher)) == []
+    child, roots = FM.materialize(ad, teacher, m, blocks="all", non_depth=True)
+    spec = ad.spec_of(child)
+    assert (spec["num_attention_heads"], spec["num_key_value_heads"], spec["intermediate_size"]) == (keep_q, 2, ffn)
+    for b in range(2):
+        t, c = teacher.model.layers[b], child.model.layers[b]
+        rows = torch.tensor([h * 16 + i for h in heads[b] for i in range(16)])
+        n = torch.tensor(neurons[b])
+        assert torch.equal(c.self_attn.q_proj.weight, t.self_attn.q_proj.weight[rows])
+        assert torch.equal(c.self_attn.o_proj.weight, t.self_attn.o_proj.weight[:, rows])
+        assert torch.equal(c.self_attn.k_proj.weight, t.self_attn.k_proj.weight)
+        assert torch.equal(c.self_attn.v_proj.weight, t.self_attn.v_proj.weight)
+        assert torch.equal(c.mlp.gate_proj.weight, t.mlp.gate_proj.weight[n])
+        assert torch.equal(c.mlp.up_proj.weight, t.mlp.up_proj.weight[n])
+        assert torch.equal(c.mlp.down_proj.weight, t.mlp.down_proj.weight[:, n])
+        assert torch.equal(c.input_layernorm.weight, t.input_layernorm.weight)
+    assert torch.equal(child.model.embed_tokens.weight, teacher.model.embed_tokens.weight)
+    ad.save(child, str(tmp_path / "init"))
+    cfg = _j(tmp_path / "init/config.json")
+    assert (cfg["num_attention_heads"], cfg["num_key_value_heads"], cfg["head_dim"]) == (keep_q, 2, 16)
+    assert cfg["num_attention_heads"] // cfg["num_key_value_heads"] == per_group
+    student = AutoModelForCausalLM.from_pretrained(str(tmp_path / "init"), dtype=torch.float32)
+    student.gradient_checkpointing_enable()
+    student.train()
+    pats = C.central_unit()["config"]["trainable_patterns"]
+    for name, p in student.named_parameters():
+        p.requires_grad = any(re.search(x, name) for x in pats)
+    assert not student.model.embed_tokens.weight.requires_grad
+    opt = torch.optim.AdamW([p for p in student.parameters() if p.requires_grad], lr=5e-5)
+    ids = torch.randint(0, 96, (1, 32))
+    loss = student(input_ids=ids, labels=ids).loss
+    loss.backward()
+    opt.step()
+    assert torch.isfinite(loss) and all(torch.isfinite(p).all() for p in student.parameters())
+
+
+# ---- the build driver's logic (stand-ins) ------------------------------------------------------------------------------
+
+def _record(arm: str) -> dict:
+    """A COMPLETE init record shaped as `build_driver.init_record` writes it (stand-in hashes, a verified manifest)."""
+    st = _j(C.STRUCTURES)["arms"][arm]
+    sel = _j(C.SELECTION)
+    d = _j(C.DESIGN)
+    shard = "1" * 64
+    ck = {"artifact_digest": "2" * 64, "shards": [{"filename": "model.safetensors", "sha256": shard, "size_bytes": 1}],
+          "geometry": st["geometry"], "num_parameters_counted": st["num_parameters"], "reload_forward_finite": True,
+          "files_sha256": {"model.safetensors": shard, "config.json": "3" * 64}}
+    mp = {"content_digest": "4" * 64, "width_projection": False, "files": ["mapping.json"],
+          "files_sha256": {"mapping.json": "5" * 64}}
+    relay = {"init": {"verified": True, "files_sha256": {"init/model.safetensors": shard, "init/config.json": "3" * 64}},
+             "mapping": {"verified": True, "files_sha256": {"mapping/mapping.json": "5" * 64}}}
+    return {"schema": "aadistill.stage1.ffn_attention_allocation.init_record/v1", "status": "COMPLETE", "arm": arm,
+            "run_id": "faa_build_x", "root_teacher": {"root_teacher_id": d["teacher"]["root_teacher_id"],
+                                                     "root_teacher_sha256": d["teacher"]["root_teacher_sha256"]},
+            "checkpoint": ck, "mapping": mp, "relay": relay,
+            "gates": {g: {"equal": True} for g in ("FFN@3072", "FFN@3840", "ATTENTION@16")},
+            "ffn": {"intermediate_size": st["geometry"]["intermediate_size"]},
+            "attention": {"query_heads_sha256": C.sha256_text(json.dumps(sel["attention"]["arms"][arm]["query_heads"],
+                                                                         sort_keys=True)), "re_measured_equal": True},
+            "vllm_smoke": {"ok": True}, "selection_sha256": C.sha256_file(C.SELECTION)}
+
+
+@pytest.mark.parametrize("arm", [A24, A8])
+def test_an_init_record_stands_only_with_every_gate_its_heads_and_its_smoke_check(arm):
+    from stages.ffn_attention_allocation import inits as I
+    assert I.record_problems(arm, _record(arm)) == []
+    for bend, msg in ((lambda r: r["gates"]["FFN@3840"].update(equal=False), "FFN@3840"),
+                      (lambda r: r["gates"]["ATTENTION@16"].update(equal=False), "ATTENTION@16"),
+                      (lambda r: r["attention"].update(re_measured_equal=False), "re-measured"),
+                      (lambda r: r["vllm_smoke"].update(ok=False), "smoke"),
+                      (lambda r: r["checkpoint"].update(num_parameters_counted=1), "parameters"),
+                      (lambda r: r["relay"]["init"].update(verified=False), "verified"),
+                      (lambda r: r.update(selection_sha256="0" * 64), "another selection")):
+        r = _record(arm)
+        bend(r)
+        assert any(msg in b for b in I.record_problems(arm, r)), msg
+    other = A8 if arm == A24 else A24
+    r = _record(arm)
+    r["attention"]["query_heads_sha256"] = _record(other)["attention"]["query_heads_sha256"]
+    assert I.record_problems(arm, r)
+
+
+def test_the_attention_gate_stops_when_the_re_measured_table_does_not_reproduce(monkeypatch, journal_here):
+    SEL = journal_here
+    from stages.ffn_attention_allocation import build_driver as BD
+    from stages.single_operator_budget import phase1_driver as P1
+    table = SEL.score_table(SEL.journal_state(SEL.ATTENTION_STATE))
+    q16 = _j(C.SELECTION)["attention"]["q16_gate"]["artifact_digest"]
+
+    def run(scores, digest=q16):
+        from aadistill.initialization.operators.attention.gqa._common import select_q_heads_by_score
+        res = types.SimpleNamespace(identity=types.SimpleNamespace(artifact_digest=digest),
+                                    trace={"head_scores_per_layer": scores,
+                                           "kept_q_heads_per_layer": [select_q_heads_by_score(t, 32, 8, 16)
+                                                                      for t in scores]})
+        monkeypatch.setattr(P1, "run_step", lambda *a, **k: res)
+        monkeypatch.setattr(P1, "fixed_spec", lambda *a, **k: None)
+        rec = {"gates": {}}
+        ad = types.SimpleNamespace(spec_of=lambda t: types.SimpleNamespace(replace=lambda **k: None))
+        return rec, BD.attention_gate(rec, None, ad, None, "r", Path("/nonexistent"), "cpu")
+    rec, heads = run(table)
+    assert rec["gates"]["ATTENTION@16"]["equal"] and all(v["equal"] for v in rec["attention"]["re_measured"].values())
+    assert rec["attention"]["score_difference"]["bit_identical"]
+    assert {b: list(h) for b, h in heads[A24].items()} == {int(b): v for b, v in
+                                                           _j(C.SELECTION)["attention"]["arms"][A24]["query_heads"].items()}
+    b, g = _j(C.SELECTION)["attention"]["arms"][A24]["smallest_margin_at"][0]
+    bent = [list(t) for t in table]
+    grp = range(g * 4, g * 4 + 4)
+    ranked = sorted(grp, key=lambda h: (-bent[b][h], h))
+    bent[b][ranked[2]], bent[b][ranked[3]] = bent[b][ranked[3]], bent[b][ranked[2]]   #: flip the 24-head near-tie
+    with pytest.raises(BD.DriverError, match="does not reproduce"):
+        run(bent)
+    with pytest.raises(P1.DriverError):
+        run(table, digest="0" * 64)
+
+
+def test_the_saved_ffn_scores_reproduce_each_kept_set():
+    import torch
+    from stages.ffn_attention_allocation import build_driver as BD
+    s = torch.rand(3, 50, dtype=torch.float64, generator=torch.Generator().manual_seed(3))
+    kept = BD.kept_from_scores(s, 20)
+    assert all(len(k) == 20 and k == sorted(k) for k in kept)
+    assert all(set(a) <= set(b) for a, b in zip(kept, BD.kept_from_scores(s, 30)))     #: a top-k nests
+
+
+def test_the_build_contract_and_its_completion(tmp_path):
+    from stages.ffn_attention_allocation import build_driver as BD
+    assert BD.contract()["attention_reusable"]
+    out = tmp_path / "out"
+    assert set(L.build_completion(out)) == {"report", f"init:{A24}", f"init:{A8}"}
+    for arm in (A24, A8):
+        C.write_json(out / arm / "init_record.json", _record(arm))
+    C.write_json(out / "report.json", {"status": "COMPLETE"})
+    assert L.build_completion(out) == {}
+
+
+def test_persist_writes_the_record_only_with_a_verified_manifest(tmp_path):
+    from stages.ffn_attention_allocation import build_driver as BD
+    from stages.single_operator_budget import common as SC
+    before = BD.bind()
+    try:
+        out, work = tmp_path / "out", tmp_path / "work"
+        a = copy.deepcopy(_record(A24))
+        a.update(gates=a["gates"], root=a["root_teacher"], design_sha256="d", structures_sha256="s")
+        C.write_json(out / A24 / "records" / "build.json", a)
+        for rel_ in ("init/model.safetensors", "init/config.json", "mapping/mapping.json"):
+            (work / A24 / "products" / rel_).parent.mkdir(parents=True, exist_ok=True)
+            (work / A24 / "products" / rel_).write_bytes(b"x")
+        marks, prefixes = [], []
+        status = types.SimpleNamespace(mark=marks.append)
+
+        def ok(payload, timeout_s):
+            prefixes.append(payload["prefix"])
+            return {"verified": True, "files_sha256": {k: v for g in SC.products(a).values() for k, v in g.items()
+                                                       if k in payload["files"]}}
+        doc = BD.persist(A24, out, work, "faa_build_x", status, put=ok)
+        assert doc["status"] == "COMPLETE" and (out / A24 / "init_record.json").is_file()
+        assert prefixes == [f"durable/stage1_ffn_attention_allocation/{A24}/init/{'4' * 16}"] * 2
+        assert marks[-1] == f"INIT_RECORD_WRITTEN:{A24}"
+        (out / A24 / "init_record.json").unlink()
+        with pytest.raises(BD.DriverError, match="not its manifest"):
+            BD.persist(A24, out, work, "faa_build_x", status, put=lambda p, t: {"verified": False})
+        assert not (out / A24 / "init_record.json").exists()
+    finally:
+        SC.restore(before)
+
+
+# ---- the launcher: kinds, the pair, issue refusals --------------------------------------------------------------------
+
+def test_the_variant_registers_one_build_kind_and_one_pair_kind_of_both_arms():
+    assert V.kinds == ("faa_build", "faa_train")
+    assert V.pair_kinds == {"faa_train": (A24, A8)} and V.train_kinds == {"faa_train": (A24, A8)}
+    assert V.pair_disk_gb == {"faa_train": 200}
+    assert S.pair_arms(V, "faa_train", None) == (A24, A8) and S.pair_arms(V, "faa_train", A24) == ()
+    from stages.depth_merge import common as DC
+    from stages.depth_merge import train_driver as TDR
+    for a in (A24, A8):
+        assert DC.is_ffn_attention_allocation(a) and not DC.is_recurrent(a)
+        assert TDR.launcher_of(a)[1] == "faa_train"
+    sp_b = L.launch_spec("faa_build", minutes=10.0)
+    assert sp_b.disk_gb == 100 and sp_b.driver.endswith("ffn_attention_allocation/build_driver.py")
+    sp_t = L.launch_spec("faa_train", minutes=10.0)
+    assert sp_t.disk_gb == 200 and sp_t.driver.endswith("depth_merge/pair_driver.py")
+    assert L.launch_spec("faa_train", minutes=10.0, arm=A8).disk_gb == 150
+
+
+def test_the_pair_command_runs_two_independent_trainers_on_two_gpus():
+    ctx = types.SimpleNamespace(args=types.SimpleNamespace(run_id="faa_train_20270101_000000", dry_run=True),
+                                auth=types.SimpleNamespace(stage_conditions={}),
+                                evidence={"relay_need": {"peak_bytes": 10, "object_allowance_bytes": 2097152},
+                                          "billed_window_deadline_utc": "2027-01-02T00:00:00Z"})
+    launch = L.launch_spec("faa_train", minutes=10.0)
+    cmd = S.command(V, launch, "faa_train", None, ctx, None)
+    assert "depth_merge/pair_driver.py" in cmd and "--gpus 0,1" in cmd
+    assert f"training_plan_{A24}.json,logs/stages/stage-1/ffn_attention_allocation/plans/training_plan_{A8}.json" in cmd
+    assert "--relay-capacity-bytes 10" in cmd and "--barrier-timeout-minutes 20.0" in cmd
+    assert "DDP" not in cmd and "torchrun" not in cmd
+
+
+def test_the_launch_parser_carries_two_gpus_and_the_pair_gate(monkeypatch):
+    from shared import study_engineering as SE
+    from stages.depth_recurrence.tests.test_ufl_seed2 import _runner_argv
+    from stages.ffn_attention_allocation import readiness as R
+    c = R.commands()
+    a = SE.build_parser("x", gpu=S.GPU).parse_args(_runner_argv(c["11_launch_train"]["argv"][2:]))
+    assert (a.gpu_count, a.disk_gb) == (2, 200)
+    gate = {g.__name__: g for g in S.gates(V, None)}["the_pair_has_one_gpu_per_arm"]
+    ctx = types.SimpleNamespace(args=a, auth=types.SimpleNamespace(
+        stage_conditions={"kind": "faa_train", "gpus": json.dumps({S.GPU: 1.11}), "gpu_count_max": "2"},
+        hard_cap_usd=54.0), evidence={})
+    assert gate(ctx)[0]
+    one = list(c["11_launch_train"]["argv"][2:])
+    one[one.index("--gpu-count") + 1] = "1"
+    ctx.args = SE.build_parser("x", gpu=S.GPU).parse_args(_runner_argv(one))
+    assert not gate(ctx)[0]
+
+
+def _issue_world(monkeypatch, kind: str):
+    from shared import study_engineering as SE
+    from stages.depth_merge import storage as ST
+    g = {**_j(REPO / V.proposal_path(kind)), "status": "granted", "granted_by": "maintainer",
+         "_source": str(V.grant_path(kind))}
+    pos = {"project_cap_usd": g["project_cumulative_cap_usd"], "project_remaining_usd": 500.0, "balance_usd": 500.0,
+           "account_pods": [], "account_volumes": [], "fetched_utc": "t"}
+    monkeypatch.setattr(S, "kind_grant", lambda v, kind, dry_run=False, arm=None: dict(g))
+    monkeypatch.setattr(SE, "envelope", lambda *a, **k: {"ceiling_usd": g["ceiling_usd"], "spent_usd": 0.0,
+                                                         "remaining_usd": g["ceiling_usd"], "runs": []})
+    monkeypatch.setattr(SE, "live_position", lambda *a, **k: dict(pos))
+    monkeypatch.setattr(ST, "dev_box_live", lambda: {"free_bytes": 40 * 2 ** 30, "free_gib": 40.0})
+    seen = {}
+
+    def issue(st, run_id, **k):
+        seen.update(k, run_id=run_id)
+        Path(k["out"]).write_text("{}")
+        return Path(k["out"])
+    monkeypatch.setattr(SE, "issue", issue)
+    return g, seen
+
+
+def test_the_real_build_issue_entry_binds_the_round_s_records(tmp_path, monkeypatch, capsys):
+    g, seen = _issue_world(monkeypatch, "faa_build")
+    cap = f"{int(g['per_session_hard_cap_usd'] * 100) / 100:.2f}"
+    rc = L.main(["issue", "--kind", "faa_build", "--run-id", "faa_build_20270101_000000", "--expected-usd", "0.88",
+                 "--hard-cap-usd", cap, "--dry-run", "--out", str(tmp_path / "auth.json")])
+    out = capsys.readouterr().out
+    assert rc == 0, out
+    c = seen["conditions"]
+    assert c["build_arm"] == "ffn_attention_allocation"
+    for k, p in (("design_sha256", C.DESIGN), ("selection_sha256", C.SELECTION), ("structures_sha256", C.STRUCTURES),
+                 ("round_sha256", C.ROUND)):
+        assert c[k] == C.sha256_file(p)
+    assert _j(tmp_path / "readiness.json")["ok"]
+
+
+def test_the_pair_issue_refuses_an_expected_plan(tmp_path, monkeypatch, capsys):
+    _issue_world(monkeypatch, "faa_train")
+    rc = L.main(["issue", "--kind", "faa_train", "--run-id", "faa_train_20270101_000000", "--expected-usd", "43.0",
+                 "--hard-cap-usd", "54.0", "--dry-run", "--out", str(tmp_path / "auth.json")])
+    out = capsys.readouterr().out
+    assert rc == 11 and "REFUSED at $0" in out and not (tmp_path / "auth.json").exists(), out
+
+
+def test_the_pair_artifact_binds_each_arm_s_own_plan_and_init(tmp_path):
+    """With formal plans and adopted records in a copy (stand-ins), the pair's conditions bind every arm's plan and
+    init record by sha256, each arm its own; a single-arm session binds only its arm."""
+    from stages.depth_merge import plan as PL
+    from stages.ffn_attention_allocation import inits as I
+    from stages.ffn_attention_allocation import plans as PLN
+    root = tmp_path / "r"
+    for rel_ in (L.ROUND, L.DESIGN, L.SELECTION, L.STRUCTURES):
+        (root / rel_).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel_).write_bytes((REPO / rel_).read_bytes())
+    for arm in (A24, A8):
+        rec = root / I.adopted_path(arm)
+        rec.parent.mkdir(parents=True, exist_ok=True)
+        rec.write_text(json.dumps(_record(arm)))
+        doc = _j(PLN.expected_path(arm))
+        doc.pop("status")
+        doc["init_record"]["sha256"] = C.sha256_file(rec)
+        p = root / S.plan_path(arm)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(PL.render(doc))
+    c = S.kind_conditions(V, "faa_train", root)
+    assert c["pair_arms"] == f"{A24},{A8}"
+    for arm in (A24, A8):
+        assert c[f"pair:{arm}:plan"] == S.plan_path(arm)
+        assert c[f"pair:{arm}:init_record_sha256"] == C.sha256_file(root / I.adopted_path(arm))
+    assert c[f"pair:{A24}:plan_sha256"] != c[f"pair:{A8}:plan_sha256"]
+    one = S.kind_conditions(V, "faa_train", root, arm=A8)
+    assert one["arm"] == A8 and one["plan"] == S.plan_path(A8) and "pair_arms" not in one
+
+
+def test_each_arm_s_unit_paths_and_resume_are_its_own():
+    from stages.ffn_attention_allocation import plans as PLN
+    from stages.depth_merge import train_driver as TDR
+    a, b = _j(PLN.expected_path(A24)), _j(PLN.expected_path(A8))
+    ua, ub = a["units"][0], b["units"][0]
+    assert ua["unit"] != ub["unit"] and ua["config"]["out_dir"] != ub["config"]["out_dir"]
+    assert ua["config"]["student_path"] != ub["config"]["student_path"]
+    assert ua["config"]["run_name"] != ub["config"]["run_name"]
+    assert a["relay_prefix_root"] == b["relay_prefix_root"] == "durable/stage1_ffn_attention_allocation"
+    assert C.central_unit()["config"]["out_dir"] not in (ua["config"]["out_dir"], ub["config"]["out_dir"])
+
+
+def test_a_resume_archive_of_the_other_arm_or_the_central_plan_is_refused_on_the_pod(tmp_path):
+    from stages.depth_merge import train_driver as TDR
+    from stages.ffn_attention_allocation import plans as PLN
+    out = tmp_path / "out"
+    out.mkdir()
+    plan = PLN.expected_path(A24)
+    (out / "resume_manifest.json").write_text(json.dumps({"arm": A8, "plan": {"sha256": C.sha256_file(plan)},
+                                                          "files_sha256": {}}))
+    assert any("not faa_ffn3200_q24's" in x for x in TDR.resume_manifest_problems(out, A24, plan))
+    (out / "resume_manifest.json").write_text(json.dumps({"arm": A24, "plan": {
+        "sha256": C.sha256_file(REPO / C.central()["training_plan"])}, "files_sha256": {}}))
+    assert any("another plan" in x for x in TDR.resume_manifest_problems(out, A24, plan))
+    (out / "resume_manifest.json").write_text(json.dumps({"arm": A24, "plan": {"sha256": C.sha256_file(plan)},
+                                                          "files_sha256": {}}))
+    assert TDR.resume_manifest_problems(out, A24, plan) == []
+
+
+# ---- the quote and the storage ----------------------------------------------------------------------------------------
+
+def test_the_quote_prices_the_pair_pod_until_the_slower_arm_ends():
+    q = _j(C.RESULTS / "faa_quote.json")
+    t = q["train"]
+    tl = t["expected_timeline"]
+    slow = max(x["minutes_after_setup"] for x in tl.values())
+    fast = min(x["minutes_after_setup"] for x in tl.values())
+    assert t["idle_gpu_tail_minutes"] == round(slow - fast, 1) > 0
+    assert t["expected_pod_minutes"] > slow and t["cap"]["all_in_usd"] > t["expected_usd"] > 0
+    assert t["gpus"] == 2 and t["price_per_hour_pod"] == 2 * q["price_bound_per_gpu_hour"]
+    assert t["attempt_rule"]["pair"]["arms"] == 2 and t["attempt_rule"]["training"]["monitor_steps"] == []
+    per = t["per_arm"]
+    assert per[A24]["minutes"]["training"] > per[A8]["minutes"]["training"]   #: more attention FLOPs, slower
+    assert t["central_measured"]["run"] == "sob1_train_ffn_attention_20261124_033254"
+    assert "v3_mse" not in json.dumps(t["attempt_rule"]["measured_in"])          #: not the FL constants
+    st = q["storage"]
+    assert st["container_disk"]["fits"] and st["container_disk"]["proposed_gb"] == 200
+    f = q["funding"]
+    assert f["need_usd"] == round(q["build"]["cap"]["all_in_usd"] + t["cap"]["all_in_usd"] + 1.0, 4)
+
+
+def test_the_relay_plan_finds_the_pair_s_shortfall_from_a_reading():
+    from stages.ffn_attention_allocation import quote as Q
+    need = Q.pair_relay_need()
+    gib = 2 ** 30
+    live = {"used_bytes": 40 * gib, "headroom_bytes": 100 * gib, "utc": "t", "lfs_paths": {}}
+    assert Q.relay_plan(live)["shortfall_gib"] == 0 and Q.relay_plan(live)["stages"][1]["fits"]
+    tight = {**live, "headroom_bytes": int(need["need_bytes"])}
+    r = Q.relay_plan(tight)
+    assert r["shortfall_gib"] > 0 and not r["stages"][1]["fits"]                #: the inits come first
+    assert set(need["arms"]) == {A24, A8} and need["need_bytes"] > max(n["need_bytes"] for n in need["per_arm"].values())
+    assert need["need_bytes"] < need["unlocked_need_bytes"]                    #: the relay lock: one transient
+
+
+def test_readiness_refuses_the_pair_before_the_build_and_passes_the_build():
+    from stages.ffn_attention_allocation import readiness as R
+    pos = {"account_pods": [], "account_volumes": []}
+    dev = {"free_bytes": 40 * 2 ** 30, "free_gib": 40.0}
+    assert R.build_ready(None, {"position": pos}, dev=dev)["ok"]
+    t = R.train_ready(None, {"position": pos}, dev=dev, central={"material_incompatibilities": []})
+    assert not t["ok"] and any(p.startswith("formal_plans:") for p in t["problems"])
+    assert not R.build_ready(None, {"position": {**pos, "account_pods": ["p"]}}, dev=dev)["ok"]
+    assert not R.build_ready(None, {"position": pos}, dev={"free_bytes": 1, "free_gib": 0.0})["ok"]

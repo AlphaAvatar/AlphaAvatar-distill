@@ -96,6 +96,7 @@ What each one asked of this stage.
 | `depth_margin_selection` — Depth margin selection: KL vs signed-gradient vs real-margin greedy depth selection at 36 -> 16 | With the calibration task, the final structure and the recovery training fixed, does changing the depth-selection metric improve the recovered student's real capability? | [`depth_margin_selection/`](depth_margin_selection/) | COMPLETE 2026-12-05 (round 8, $44.6419; dms_generate, dms_resample, dms_select and dms_train closed): real margin +4.91 pp over D in thinking mode, pure gradient below D in both modes (one seed, descriptive). 2026-12-08: the real-margin arm's SECOND training seed 20260801 COMPLETE (dms_train_real_s20260801, $16.6257, closed): R-D thinking -0.35 at seed 20260801, +2.28 [-0.09, +4.69] over both seeds (REPORT_SEED2.md). 2026-12-14: the endpoint-preserving selection (R-FL with R's rounds 1-13 imported, U-FL-16) COMPLETE (dms_select_fl_20261214_163419, $1.1693, closed): R-FL kept 0,2,3,5,6,10,13,14,15,16,17,19,25,33,34,35; both inits checked and durable |
 | `depth_residual_selection` — Depth residual selection: greedy 36 -> 16 by the local window residual-update error of bypassing a block | With the calibration task, the final structure and the recovery training fixed, does choosing the kept blocks by the local window residual-update error improve the recovered student's abilities over the KL, signed-gradient and real-margin selections? | [`depth_residual_selection/`](depth_residual_selection/) | COMPLETE 2026-12-06 ($16.3935; drs_select and drs_train closed): the residual arm is not distinguished from D in either mode (+0.70 / -0.53 pp) and is below the real-margin arm in thinking mode (-4.21 pp); its init and final kept on the relay; waiting for the maintainer's review (REPORT.md section 9) |
 | `depth_end_residual_selection` — Depth end-residual selection: greedy 36 -> 16 by the absolute end-of-stack representation change of actually bypassing a block | With the same calibration data and recovery training, does choosing the kept blocks by the absolute change of the end-of-stack representation (before the final norm) when a block of the current student is actually removed give a better recovered student than the KL, signed-gradient, real-margin and local window residual selections? | [`depth_end_residual_selection/`](depth_end_residual_selection/) | COMPLETE 2026-12-07 ($21.0545; ders_select and ders_train closed): the end-residual arm is not distinguished from D in thinking mode (-0.70 pp) and below it in non-thinking mode (-2.98 pp), below the real-margin arm in thinking mode (-5.61 pp); its init and final kept on the relay; the maintainer chooses the second-seed method (REPORT.md section 7) |
+| `ffn_attention_allocation` — FFN / attention allocation: moving capacity between the FFN and attention at the same ~2x compression | Near the ~2x FFN + attention baseline, does moving parameters from the FFN to attention, or from attention to the FFN, change reasoning after the same recovery? | [`ffn_attention_allocation/`](ffn_attention_allocation/) | PREPARED at $0, READY_FOR_REVIEW (2026-12-23): two FFN / attention splits near SOB1's ~2x FFN + attention arm (FFN 3,200 / 24 query heads and FFN 4,480 / 8 query heads, 8 KV heads, 36 blocks), built from the original teacher with SOB1's operators, trained at once on one pod with two L40S; nothing granted, built, trained or evaluated |
 
 ## Runs
 
@@ -119,6 +120,7 @@ the config path and hash it ran under.
 * `configs/stages/stage-1/depth_reasoning_importance/design.json`
 * `configs/stages/stage-1/depth_recurrence/design.json`
 * `configs/stages/stage-1/depth_residual_selection/design.json`
+* `configs/stages/stage-1/ffn_attention_allocation/design.json`
 * `configs/stages/stage-1/phase_c1/authorization.json`
 * `configs/stages/stage-1/phase_c2_baseline_completion/baseline_completion_authorization.json`
 * `configs/stages/stage-1/phase_c2_full_search/full_search_authorization.json`
@@ -176,6 +178,7 @@ copied here.
 * the maintainer's approval of d1ce6c28 (2026-12-04, third brief: two execution-chain repairs; the budget, the storage plan and the formal execution once depth_margin_selection closes out)
 * the maintainer's brief of 2026-12-06 (one more depth-selection method: the absolute end-of-stack residual of an actual bypass; preparation only, $0; stop at READY_FOR_REVIEW)
 * the maintainer's approval of 4f920a75 (2026-12-06: review repairs at $0, then the formal selection, initialization, one-seed recovery, evaluation and closeout; grants in sequence)
+* the maintainer's brief of 2026-12-23 (FFN / attention capacity allocation near the ~2x baseline; $0 preparation only; two new arms trained at once on two L40S; stop at READY_FOR_REVIEW)
 
 ## Current status
 

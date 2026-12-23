@@ -23,7 +23,7 @@
   "package_id": "phase_c1.execution_package.2026-09-11 (amended 2026-09-11b)"
  },
  "baseline_commit": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json:swept_base_commit",
- "blocker": "BLOCKED NO. U-FL seed 2 COMPLETE and ACCEPTED 2026-12-22 ($28.5242 of $36.1008); the depth-selection exploration ends; round closed out; no pod, no volume. Owner: depth_recurrence/budget/decisions.md.",
+ "blocker": "BLOCKED NO. FAA (FFN / attention allocation) PREPARED at $0 2026-12-23, READY_FOR_REVIEW: nothing granted or run; no pod, no volume. Owner: ffn_attention_allocation/budget/decisions.md.",
  "branch": "research/reasoning-inheritance (from main 50ed1a4f; not merged)",
  "budget": {
   "_amendments": "three revisions to 2026-10-03; the amounts and reasons are in decisions.md.",
@@ -139,12 +139,12 @@
   "launch_bound_ready": false,
   "owned_by": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json"
  },
- "next": "Stage 1 depth OPEN; R the historical baseline; the original U-FL the fixed structural reference. Waiting for the next research discussion; ENGINE_CHECK_FIXED_CONTINUATION.md kept unstarted.",
+ "next": "Stage 1 OPEN. The maintainer reviews FAA (REVIEW.md): plans, the pair's resources, storage choice, quote and funding; then grants.",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
-  "next_work": "none owed: the next research discussion and task are the maintainer's (the engine-check plan stays unstarted)",
-  "not_next": "no third seed, seed change, other arm, plan change on interim results, volume or HF storage. Owner: depth_recurrence/budget/decisions.md 2026-12-22.",
-  "status": "Stage 1 depth OPEN, R the historical baseline, the original U-FL the fixed structural reference; U-FL seed 2 ACCEPTED and closed out 2026-12-22; the depth-selection exploration ends.",
+  "next_work": "the maintainer's review of FAA; on grant: faa_build, adopt the inits, formal plans, then faa_train",
+  "not_next": "no paid resource, issue, cap change, storage move or purchase before the review. Owner: ffn_attention_allocation/budget/decisions.md 2026-12-23.",
+  "status": "Stage 1 OPEN; FAA prepared at $0, READY_FOR_REVIEW; depth: R historical baseline, U-FL fixed reference.",
   "then": "nothing follows automatically: every further grant is the maintainer's"
  },
  "phase_b_result": {

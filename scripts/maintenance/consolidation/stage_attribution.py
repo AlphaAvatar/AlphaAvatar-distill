@@ -2074,6 +2074,41 @@ STAGE_1 = [
             "Stage 1 by subject: which teacher blocks a depth-only initialization keeps (AGENTS.md 4.3); its "
             "recovery would run under the stage3_recovery entry without changing the study's stage."),
     ),
+    dict(
+        id="ffn_attention_allocation",
+        kind="experiment",
+        stage_id="1",
+        status=("PREPARED at $0, READY_FOR_REVIEW (2026-12-23): two FFN / attention splits near SOB1's ~2x FFN + "
+                "attention arm (FFN 3,200 / 24 query heads and FFN 4,480 / 8 query heads, 8 KV heads, 36 blocks), "
+                "built from the original teacher with SOB1's operators, trained at once on one pod with two L40S; "
+                "nothing granted, built, trained or evaluated"),
+        title="FFN / attention allocation: moving capacity between the FFN and attention at the same ~2x compression",
+        question=("Near the ~2x FFN + attention baseline, does moving parameters from the FFN to attention, or from "
+                  "attention to the FFN, change reasoning after the same recovery?"),
+        canonical_config="configs/stages/stage-1/ffn_attention_allocation/design.json",
+        evidence=[
+            E("configs/stages/stage-1/ffn_attention_allocation/design.json",
+              "the protocol: arms, selections, training, evaluation, analysis, storage", field="authorizes",
+              equals="nothing"),
+            E("configs/stages/stage-1/ffn_attention_allocation/selection.json",
+              "the attention heads from the journal's recorded score table, the FFN steps and gates",
+              field="authorizes", equals="nothing"),
+            E("logs/stages/stage-1/ffn_attention_allocation/plans/structures.json",
+              "the two structures from the real model implementation, sizes, memory and step estimates",
+              field="authorizes", equals="nothing"),
+            E("logs/stages/stage-1/ffn_attention_allocation/results/faa_quote.json",
+              "the build and pair terms, caps, storage stages and funding", field="authorizes", equals="nothing"),
+        ],
+        external_material=[
+            "docs/stages/stage-1/ffn_attention_allocation/REVIEW.md -- the preparation report for review",
+        ],
+        decisions=["the maintainer's brief of 2026-12-23 (FFN / attention capacity allocation near the ~2x baseline; "
+                   "$0 preparation only; two new arms trained at once on two L40S; stop at READY_FOR_REVIEW)"],
+        canonical_log_destination="logs/stages/stage-1/ffn_attention_allocation",
+        classification_reason=(
+            "Stage 1 by subject: the structural initialization's FFN / attention capacity allocation (AGENTS.md "
+            "4.3); its recovery runs under the stage3_recovery entry without changing the study's stage."),
+    ),
 ]
 
 #: ---------------------------------------------------------------------------

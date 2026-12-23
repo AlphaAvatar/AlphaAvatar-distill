@@ -1,0 +1,592 @@
+{
+ "schema": "aadistill.stage1.ffn_attention_allocation.plan_diff/v1",
+ "plans": "expected",
+ "rule": "every leaf that differs from the central unit carries a declared reason; the formal plans must later differ from these in the initialization's identity alone (plans.py formal-check)",
+ "arms": {
+  "faa_ffn3200_q24": {
+   "arm": "faa_ffn3200_q24",
+   "unit": "faa_ffn3200_q24-s20260726",
+   "central_unit": "ffn_attention-s20260726",
+   "central_plan": {
+    "path": "logs/stages/stage-1/single_operator_budget/plans/training_plan_ffn_attention.json",
+    "sha256": "92318efb71034bbd650d6f7225d9c937f40d5a1771d0319d2bbf941f6fcb7502"
+   },
+   "unit_leaves_compared": 208,
+   "unit_leaves_differing": [
+    {
+     "leaf": "arm",
+     "central": "ffn_attention",
+     "this": "faa_ffn3200_q24",
+     "reason": "the arm name"
+    },
+    {
+     "leaf": "bytes.final",
+     "central": 8068265984,
+     "this": 8115451904,
+     "reason": "the structure's checkpoint sizes (derived: 2P / 4P / 4P + 8T of the arm's own parameters)"
+    },
+    {
+     "leaf": "bytes.init",
+     "central": 4034132992,
+     "this": 4057725952,
+     "reason": "the structure's checkpoint sizes (derived: 2P / 4P / 4P + 8T of the arm's own parameters)"
+    },
+    {
+     "leaf": "bytes.save_point",
+     "central": 21093148672,
+     "this": 21234706432,
+     "reason": "the structure's checkpoint sizes (derived: 2P / 4P / 4P + 8T of the arm's own parameters)"
+    },
+    {
+     "leaf": "config.lineage.initialization.model_safetensors_sha256",
+     "central": "1b8eaa4c85d9a0309e390d2b3169c1af00d286ad64ad4394f77089a27bd27d14",
+     "this": null,
+     "reason": "the initialization's identity (its weights and record; the model structure is the initialization's)"
+    },
+    {
+     "leaf": "config.lineage.initialization.provenance.record",
+     "central": "logs/stages/stage-1/single_operator_budget/runs/sob1_phase1_20261119_194259/evidence/ffn_attention/init_record.json",
+     "this": "logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn3200_q24/init_record.json",
+     "reason": "the initialization's identity (its weights and record; the model structure is the initialization's)"
+    },
+    {
+     "leaf": "config.lineage.initialization.provenance.record_sha256",
+     "central": "10a0596a4cd0c5dbfcef092b4d25a434bd55bb895fded4913154166dbd92ae3b",
+     "this": null,
+     "reason": "the initialization's identity (its weights and record; the model structure is the initialization's)"
+    },
+    {
+     "leaf": "config.out_dir",
+     "central": "/workspace/single_operator/units/ffn_attention-s20260726/train",
+     "this": "/workspace/ffn_attention_allocation/units/faa_ffn3200_q24-s20260726/train",
+     "reason": "the output path on the pod (the unit's training directory)"
+    },
+    {
+     "leaf": "config.run_name",
+     "central": "stage1_single_operator_ffn_attention-s20260726",
+     "this": "stage1_ffn_attention_allocation_faa_ffn3200_q24-s20260726",
+     "reason": "the run name (derived from the unit name)"
+    },
+    {
+     "leaf": "config.student_path",
+     "central": "/workspace/single_operator/init/ffn_attention",
+     "this": "/workspace/ffn_attention_allocation/init/faa_ffn3200_q24",
+     "reason": "the output path on the pod (the arm's initialization)"
+    },
+    {
+     "leaf": "initialization.artifact_digest",
+     "central": "bbfed559365f62c6f4018976a9238e77018e41032524b9c544a2f68ae050f200",
+     "this": null,
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.init_record",
+     "central": "logs/stages/stage-1/single_operator_budget/runs/sob1_phase1_20261119_194259/evidence/ffn_attention/init_record.json",
+     "this": "logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn3200_q24/init_record.json",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay",
+     "central": "<absent>",
+     "this": null,
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.bytes.init/config.json",
+     "central": 1594,
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.bytes.init/model.safetensors",
+     "central": 4034178856,
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.downloaded_sha256.init/config.json",
+     "central": "80e72c4b2b5f27edaddaa933cb50f57be664c252e94793c6c399a42e529941a1",
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.downloaded_sha256.init/model.safetensors",
+     "central": "1b8eaa4c85d9a0309e390d2b3169c1af00d286ad64ad4394f77089a27bd27d14",
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.files_sha256.init/config.json",
+     "central": "80e72c4b2b5f27edaddaa933cb50f57be664c252e94793c6c399a42e529941a1",
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.files_sha256.init/model.safetensors",
+     "central": "1b8eaa4c85d9a0309e390d2b3169c1af00d286ad64ad4394f77089a27bd27d14",
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.prefix",
+     "central": "durable/stage1_single_operator_budget/ffn_attention/init/4429c94994a5bd1f",
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.quota",
+     "central": "2 object(s), 3.76 GiB: ACCEPTED (200) 2/2 granted an upload action",
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.relay",
+     "central": "AlphaAvatar/aadistill-artifacts",
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.rule",
+     "central": "uploaded, downloaded again into a fresh cache and re-hashed",
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.upload_seconds",
+     "central": 25.2,
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.uploaded",
+     "central": [
+      "init/config.json",
+      "init/model.safetensors"
+     ],
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.utc",
+     "central": "2026-11-19T20:07:17Z",
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.verified",
+     "central": true,
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.verify_seconds",
+     "central": 28.8,
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "unit",
+     "central": "ffn_attention-s20260726",
+     "this": "faa_ffn3200_q24-s20260726",
+     "reason": "the unit name (arm + seed)"
+    }
+   ],
+   "plan_keys_differing": [
+    {
+     "key": "arm",
+     "reason": "the arm name"
+    },
+    {
+     "key": "baseline_plan",
+     "reason": "SOB1's own provenance key (the source plan's derivation), not carried"
+    },
+    {
+     "key": "derivation_checks",
+     "reason": "derived: this derivation's own comparison"
+    },
+    {
+     "key": "derived_from",
+     "reason": "the source plan (the central plan itself)"
+    },
+    {
+     "key": "design_sha256",
+     "reason": "the round's design"
+    },
+    {
+     "key": "init_record",
+     "reason": "the initialization's identity"
+    },
+    {
+     "key": "pod_root",
+     "reason": "the output path on the pod"
+    },
+    {
+     "key": "relay_prefix_root",
+     "reason": "the output path on the relay"
+    },
+    {
+     "key": "schema",
+     "reason": "the plan schema of the chain that runs it (DMR1's training plan; the same fields)"
+    },
+    {
+     "key": "seed_policy",
+     "reason": "derived: AGENTS.md 4.3, one seed"
+    },
+    {
+     "key": "status",
+     "reason": "EXPECTED: marked so before the initialization exists"
+    },
+    {
+     "key": "study_id",
+     "reason": "the study"
+    },
+    {
+     "key": "unit_order",
+     "reason": "the arm's one unit"
+    }
+   ],
+   "plan_fields_equal": {
+    "seed_order": true,
+    "units_dir": true,
+    "durability": true,
+    "evaluation_protocol": true,
+    "checkpoint_policy": true
+   },
+   "unit_config_equal_outside_declared": {
+    "stage": true,
+    "teacher": true,
+    "data_dir": true,
+    "groups": true,
+    "packing": true,
+    "block_len": true,
+    "dtype": true,
+    "autocast_bf16": true,
+    "gradient_checkpointing": true,
+    "device": true,
+    "seed": true,
+    "trainable_patterns": true,
+    "loss": true,
+    "optim": true,
+    "schedule": true,
+    "batch": true,
+    "checkpoint": true,
+    "intervals": true,
+    "rung": true,
+    "val_blocks": true,
+    "tokenizer_source": true,
+    "tokenizer_sha256": true
+   },
+   "lineage_equal_outside_initialization": {
+    "teacher": true,
+    "tokenizer": true,
+    "data": true,
+    "modes": true
+   },
+   "same_recovery_budget": {
+    "total_steps": [
+     9701,
+     9701
+    ],
+    "effective_schedule_equal": true,
+    "data_equal": true,
+    "evaluations_equal": true,
+    "kind_equal": true
+   },
+   "not_allowed": [],
+   "ok": true
+  },
+  "faa_ffn4480_q8": {
+   "arm": "faa_ffn4480_q8",
+   "unit": "faa_ffn4480_q8-s20260726",
+   "central_unit": "ffn_attention-s20260726",
+   "central_plan": {
+    "path": "logs/stages/stage-1/single_operator_budget/plans/training_plan_ffn_attention.json",
+    "sha256": "92318efb71034bbd650d6f7225d9c937f40d5a1771d0319d2bbf941f6fcb7502"
+   },
+   "unit_leaves_compared": 208,
+   "unit_leaves_differing": [
+    {
+     "leaf": "arm",
+     "central": "ffn_attention",
+     "this": "faa_ffn4480_q8",
+     "reason": "the arm name"
+    },
+    {
+     "leaf": "bytes.final",
+     "central": 8068265984,
+     "this": 8021080064,
+     "reason": "the structure's checkpoint sizes (derived: 2P / 4P / 4P + 8T of the arm's own parameters)"
+    },
+    {
+     "leaf": "bytes.init",
+     "central": 4034132992,
+     "this": 4010540032,
+     "reason": "the structure's checkpoint sizes (derived: 2P / 4P / 4P + 8T of the arm's own parameters)"
+    },
+    {
+     "leaf": "bytes.save_point",
+     "central": 21093148672,
+     "this": 20951590912,
+     "reason": "the structure's checkpoint sizes (derived: 2P / 4P / 4P + 8T of the arm's own parameters)"
+    },
+    {
+     "leaf": "config.lineage.initialization.model_safetensors_sha256",
+     "central": "1b8eaa4c85d9a0309e390d2b3169c1af00d286ad64ad4394f77089a27bd27d14",
+     "this": null,
+     "reason": "the initialization's identity (its weights and record; the model structure is the initialization's)"
+    },
+    {
+     "leaf": "config.lineage.initialization.provenance.record",
+     "central": "logs/stages/stage-1/single_operator_budget/runs/sob1_phase1_20261119_194259/evidence/ffn_attention/init_record.json",
+     "this": "logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn4480_q8/init_record.json",
+     "reason": "the initialization's identity (its weights and record; the model structure is the initialization's)"
+    },
+    {
+     "leaf": "config.lineage.initialization.provenance.record_sha256",
+     "central": "10a0596a4cd0c5dbfcef092b4d25a434bd55bb895fded4913154166dbd92ae3b",
+     "this": null,
+     "reason": "the initialization's identity (its weights and record; the model structure is the initialization's)"
+    },
+    {
+     "leaf": "config.out_dir",
+     "central": "/workspace/single_operator/units/ffn_attention-s20260726/train",
+     "this": "/workspace/ffn_attention_allocation/units/faa_ffn4480_q8-s20260726/train",
+     "reason": "the output path on the pod (the unit's training directory)"
+    },
+    {
+     "leaf": "config.run_name",
+     "central": "stage1_single_operator_ffn_attention-s20260726",
+     "this": "stage1_ffn_attention_allocation_faa_ffn4480_q8-s20260726",
+     "reason": "the run name (derived from the unit name)"
+    },
+    {
+     "leaf": "config.student_path",
+     "central": "/workspace/single_operator/init/ffn_attention",
+     "this": "/workspace/ffn_attention_allocation/init/faa_ffn4480_q8",
+     "reason": "the output path on the pod (the arm's initialization)"
+    },
+    {
+     "leaf": "initialization.artifact_digest",
+     "central": "bbfed559365f62c6f4018976a9238e77018e41032524b9c544a2f68ae050f200",
+     "this": null,
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.init_record",
+     "central": "logs/stages/stage-1/single_operator_budget/runs/sob1_phase1_20261119_194259/evidence/ffn_attention/init_record.json",
+     "this": "logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn4480_q8/init_record.json",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay",
+     "central": "<absent>",
+     "this": null,
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.bytes.init/config.json",
+     "central": 1594,
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.bytes.init/model.safetensors",
+     "central": 4034178856,
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.downloaded_sha256.init/config.json",
+     "central": "80e72c4b2b5f27edaddaa933cb50f57be664c252e94793c6c399a42e529941a1",
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.downloaded_sha256.init/model.safetensors",
+     "central": "1b8eaa4c85d9a0309e390d2b3169c1af00d286ad64ad4394f77089a27bd27d14",
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.files_sha256.init/config.json",
+     "central": "80e72c4b2b5f27edaddaa933cb50f57be664c252e94793c6c399a42e529941a1",
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.files_sha256.init/model.safetensors",
+     "central": "1b8eaa4c85d9a0309e390d2b3169c1af00d286ad64ad4394f77089a27bd27d14",
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.prefix",
+     "central": "durable/stage1_single_operator_budget/ffn_attention/init/4429c94994a5bd1f",
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.quota",
+     "central": "2 object(s), 3.76 GiB: ACCEPTED (200) 2/2 granted an upload action",
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.relay",
+     "central": "AlphaAvatar/aadistill-artifacts",
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.rule",
+     "central": "uploaded, downloaded again into a fresh cache and re-hashed",
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.upload_seconds",
+     "central": 25.2,
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.uploaded",
+     "central": [
+      "init/config.json",
+      "init/model.safetensors"
+     ],
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.utc",
+     "central": "2026-11-19T20:07:17Z",
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.verified",
+     "central": true,
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "initialization.relay.verify_seconds",
+     "central": 28.8,
+     "this": "<absent>",
+     "reason": "the initialization's identity (artifact digest, relay copy, record path)"
+    },
+    {
+     "leaf": "unit",
+     "central": "ffn_attention-s20260726",
+     "this": "faa_ffn4480_q8-s20260726",
+     "reason": "the unit name (arm + seed)"
+    }
+   ],
+   "plan_keys_differing": [
+    {
+     "key": "arm",
+     "reason": "the arm name"
+    },
+    {
+     "key": "baseline_plan",
+     "reason": "SOB1's own provenance key (the source plan's derivation), not carried"
+    },
+    {
+     "key": "derivation_checks",
+     "reason": "derived: this derivation's own comparison"
+    },
+    {
+     "key": "derived_from",
+     "reason": "the source plan (the central plan itself)"
+    },
+    {
+     "key": "design_sha256",
+     "reason": "the round's design"
+    },
+    {
+     "key": "init_record",
+     "reason": "the initialization's identity"
+    },
+    {
+     "key": "pod_root",
+     "reason": "the output path on the pod"
+    },
+    {
+     "key": "relay_prefix_root",
+     "reason": "the output path on the relay"
+    },
+    {
+     "key": "schema",
+     "reason": "the plan schema of the chain that runs it (DMR1's training plan; the same fields)"
+    },
+    {
+     "key": "seed_policy",
+     "reason": "derived: AGENTS.md 4.3, one seed"
+    },
+    {
+     "key": "status",
+     "reason": "EXPECTED: marked so before the initialization exists"
+    },
+    {
+     "key": "study_id",
+     "reason": "the study"
+    },
+    {
+     "key": "unit_order",
+     "reason": "the arm's one unit"
+    }
+   ],
+   "plan_fields_equal": {
+    "seed_order": true,
+    "units_dir": true,
+    "durability": true,
+    "evaluation_protocol": true,
+    "checkpoint_policy": true
+   },
+   "unit_config_equal_outside_declared": {
+    "stage": true,
+    "teacher": true,
+    "data_dir": true,
+    "groups": true,
+    "packing": true,
+    "block_len": true,
+    "dtype": true,
+    "autocast_bf16": true,
+    "gradient_checkpointing": true,
+    "device": true,
+    "seed": true,
+    "trainable_patterns": true,
+    "loss": true,
+    "optim": true,
+    "schedule": true,
+    "batch": true,
+    "checkpoint": true,
+    "intervals": true,
+    "rung": true,
+    "val_blocks": true,
+    "tokenizer_source": true,
+    "tokenizer_sha256": true
+   },
+   "lineage_equal_outside_initialization": {
+    "teacher": true,
+    "tokenizer": true,
+    "data": true,
+    "modes": true
+   },
+   "same_recovery_budget": {
+    "total_steps": [
+     9701,
+     9701
+    ],
+    "effective_schedule_equal": true,
+    "data_equal": true,
+    "evaluations_equal": true,
+    "kind_equal": true
+   },
+   "not_allowed": [],
+   "ok": true
+  }
+ },
+ "ok": true
+}

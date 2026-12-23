@@ -1,0 +1,350 @@
+{
+ "arms": {
+  "faa_ffn3200_q24": {
+   "build": [
+    "FFN",
+    "ATTENTION"
+   ],
+   "changed_from_teacher": {
+    "attention.o_proj": [
+     377487360,
+     283115520
+    ],
+    "attention.q_proj": [
+     377487360,
+     283115520
+    ],
+    "ffn.down_proj": [
+     896532480,
+     294912000
+    ],
+    "ffn.gate_proj": [
+     896532480,
+     294912000
+    ],
+    "ffn.up_proj": [
+     896532480,
+     294912000
+    ]
+   },
+   "checkpoint_bytes": {
+    "final_fp32": 8115451904,
+    "init_bf16": 4057725952,
+    "rule": "derived: 2P / 4P / 4P + 8T (SOB1's structures.py)",
+    "save_point": 21234706432
+   },
+   "difference_from_central": {
+    "by_module": {
+     "attention.o_proj": 94371840,
+     "attention.q_proj": 94371840,
+     "ffn.down_proj": -58982400,
+     "ffn.gate_proj": -58982400,
+     "ffn.up_proj": -58982400
+    },
+    "parameters": 11796480,
+    "relative": 0.005848
+   },
+   "forward_flops_per_token": {
+    "attention": 1812160512.0,
+    "head": 777912320,
+    "linear": 3279421440
+   },
+   "geometry": {
+    "head_dim": 128,
+    "hidden_size": 2560,
+    "intermediate_size": 3200,
+    "num_attention_heads": 24,
+    "num_hidden_layers": 36,
+    "num_key_value_heads": 8,
+    "tie_word_embeddings": true,
+    "vocab_size": 151936
+   },
+   "label": "more FFN compression, less attention compression (FFN 3,200; 24 query / 8 KV heads)",
+   "memory": {
+    "central_least_device_free_gib": 0.99,
+    "conservative_margin_reserved_gib": -0.91,
+    "conservative_peak_allocated_gib": 42.91,
+    "conservative_peak_reserved_gib": 45.3,
+    "device_total_gib": 44.394,
+    "expected_margin_reserved_gib": 1.33,
+    "expected_peak_allocated_gib": 40.67,
+    "expected_peak_reserved_gib": 43.06,
+    "rest_scale_conservative": 1.5,
+    "rule": "derived from the central arm's MEASURED L40S peak (memory probes of both its units), not measured at this size. The first four optimizer steps of each unit measure it (durability.memory_probe_steps); an out-of-memory error follows the design's training.memory.on_oom (never a shorter sequence, another attention or another batch)",
+    "sequence_length": 8192,
+    "static_delta_vs_central_gib": 0.176,
+    "static_gib": 25.885,
+    "teacher_and_checkpointed_inputs_gib": 10.305,
+    "working_rest_from_central_gib": 4.478
+   },
+   "modules": {
+    "attention.k_norm": 4608,
+    "attention.k_proj": 94371840,
+    "attention.o_proj": 283115520,
+    "attention.q_norm": 4608,
+    "attention.q_proj": 283115520,
+    "attention.v_proj": 94371840,
+    "block RMSNorms": 184320,
+    "embedding (tied head)": 388956160,
+    "ffn.down_proj": 294912000,
+    "ffn.gate_proj": 294912000,
+    "ffn.up_proj": 294912000,
+    "final RMSNorm": 2560
+   },
+   "n": 1.98262,
+   "num_parameters": 2028862976,
+   "query_heads_per_kv_group": 3,
+   "step": {
+    "bound_seconds": 7.084,
+    "expected_seconds": 6.16,
+    "ratio_to_central": {
+     "with_attention": 1.08404,
+     "without_attention": 1.00417
+    },
+    "rule": "central measured all-in 5.6824 s/step x the training-FLOPs ratio (expected: with attention; bound: the larger ratio x 1.15)"
+   },
+   "trainable_parameters": 1639906816,
+   "training_flops_per_token": {
+    "with_attention": 32382910464.0,
+    "without_attention": 22718054400
+   }
+  },
+  "faa_ffn4480_q8": {
+   "build": [
+    "FFN",
+    "ATTENTION"
+   ],
+   "changed_from_teacher": {
+    "attention.o_proj": [
+     377487360,
+     94371840
+    ],
+    "attention.q_proj": [
+     377487360,
+     94371840
+    ],
+    "ffn.down_proj": [
+     896532480,
+     412876800
+    ],
+    "ffn.gate_proj": [
+     896532480,
+     412876800
+    ],
+    "ffn.up_proj": [
+     896532480,
+     412876800
+    ]
+   },
+   "checkpoint_bytes": {
+    "final_fp32": 8021080064,
+    "init_bf16": 4010540032,
+    "rule": "derived: 2P / 4P / 4P + 8T (SOB1's structures.py)",
+    "save_point": 20951590912
+   },
+   "difference_from_central": {
+    "by_module": {
+     "attention.o_proj": -94371840,
+     "attention.q_proj": -94371840,
+     "ffn.down_proj": 58982400,
+     "ffn.gate_proj": 58982400,
+     "ffn.up_proj": 58982400
+    },
+    "parameters": -11796480,
+    "relative": -0.005848
+   },
+   "forward_flops_per_token": {
+    "attention": 604053504.0,
+    "head": 777912320,
+    "linear": 3232235520
+   },
+   "geometry": {
+    "head_dim": 128,
+    "hidden_size": 2560,
+    "intermediate_size": 4480,
+    "num_attention_heads": 8,
+    "num_hidden_layers": 36,
+    "num_key_value_heads": 8,
+    "tie_word_embeddings": true,
+    "vocab_size": 151936
+   },
+   "label": "more attention compression, less FFN compression (FFN 4,480; 8 query / 8 KV heads)",
+   "memory": {
+    "central_least_device_free_gib": 0.99,
+    "conservative_margin_reserved_gib": 0.93,
+    "conservative_peak_allocated_gib": 41.06,
+    "conservative_peak_reserved_gib": 43.46,
+    "device_total_gib": 44.394,
+    "expected_margin_reserved_gib": 1.68,
+    "expected_peak_allocated_gib": 40.32,
+    "expected_peak_reserved_gib": 42.71,
+    "rest_scale_conservative": 1.1667,
+    "rule": "derived from the central arm's MEASURED L40S peak (memory probes of both its units), not measured at this size. The first four optimizer steps of each unit measure it (durability.memory_probe_steps); an out-of-memory error follows the design's training.memory.on_oom (never a shorter sequence, another attention or another batch)",
+    "sequence_length": 8192,
+    "static_delta_vs_central_gib": -0.176,
+    "static_gib": 25.534,
+    "teacher_and_checkpointed_inputs_gib": 10.305,
+    "working_rest_from_central_gib": 4.478
+   },
+   "modules": {
+    "attention.k_norm": 4608,
+    "attention.k_proj": 94371840,
+    "attention.o_proj": 94371840,
+    "attention.q_norm": 4608,
+    "attention.q_proj": 94371840,
+    "attention.v_proj": 94371840,
+    "block RMSNorms": 184320,
+    "embedding (tied head)": 388956160,
+    "ffn.down_proj": 412876800,
+    "ffn.gate_proj": 412876800,
+    "ffn.up_proj": 412876800,
+    "final RMSNorm": 2560
+   },
+   "n": 2.00595,
+   "num_parameters": 2005270016,
+   "query_heads_per_kv_group": 1,
+   "step": {
+    "bound_seconds": 6.5075,
+    "expected_seconds": 5.2048,
+    "ratio_to_central": {
+     "with_attention": 0.91596,
+     "without_attention": 0.99583
+    },
+    "rule": "central measured all-in 5.6824 s/step x the training-FLOPs ratio (expected: with attention; bound: the larger ratio x 1.15)"
+   },
+   "trainable_parameters": 1616313856,
+   "training_flops_per_token": {
+    "with_attention": 27361738752.0,
+    "without_attention": 22529310720
+   }
+  }
+ },
+ "authorizes": "nothing",
+ "central": {
+  "arm": "ffn_attention",
+  "changed_from_teacher": {
+   "attention.o_proj": [
+    377487360,
+    188743680
+   ],
+   "attention.q_proj": [
+    377487360,
+    188743680
+   ],
+   "ffn.down_proj": [
+    896532480,
+    353894400
+   ],
+   "ffn.gate_proj": [
+    896532480,
+    353894400
+   ],
+   "ffn.up_proj": [
+    896532480,
+    353894400
+   ]
+  },
+  "checkpoint_bytes": {
+   "final_fp32": 8068265984,
+   "init_bf16": 4034132992,
+   "rule": "derived: 2P / 4P / 4P + 8T (SOB1's structures.py)",
+   "save_point": 21093148672
+  },
+  "forward_flops_per_token": {
+   "attention": 1208107008.0,
+   "head": 777912320,
+   "linear": 3255828480
+  },
+  "geometry": {
+   "head_dim": 128,
+   "hidden_size": 2560,
+   "intermediate_size": 3840,
+   "num_attention_heads": 16,
+   "num_hidden_layers": 36,
+   "num_key_value_heads": 8,
+   "tie_word_embeddings": true,
+   "vocab_size": 151936
+  },
+  "measured": {
+   "all_in_seconds_per_step": 5.6824,
+   "all_in_seconds_per_step_both_seeds": [
+    5.6824,
+    5.6785
+   ],
+   "device_total_gib": 44.394,
+   "least_device_free_gib": 0.99,
+   "median_seconds_per_step": [
+    5.52,
+    5.51
+   ],
+   "peak_allocated_gib": 40.493,
+   "peak_reserved_gib": 42.889,
+   "probes": 8,
+   "run": "sob1_train_ffn_attention_20261124_033254",
+   "source": "logs/stages/stage-1/single_operator_budget/runs/sob1_train_ffn_attention_20261124_033254/evidence/units.json :: units.*.{train_seconds, telemetry, memory.probes}",
+   "telemetry_peak_gpu_mem_gb": 40.56,
+   "telemetry_peak_gpu_mem_reserved_gb": 42.89,
+   "unit": "ffn_attention-s20260726"
+  },
+  "modules": {
+   "attention.k_norm": 4608,
+   "attention.k_proj": 94371840,
+   "attention.o_proj": 188743680,
+   "attention.q_norm": 4608,
+   "attention.q_proj": 188743680,
+   "attention.v_proj": 94371840,
+   "block RMSNorms": 184320,
+   "embedding (tied head)": 388956160,
+   "ffn.down_proj": 353894400,
+   "ffn.gate_proj": 353894400,
+   "ffn.up_proj": 353894400,
+   "final RMSNorm": 2560
+  },
+  "num_parameters": 2017066496,
+  "query_heads_per_kv_group": 2,
+  "recorded_in": "logs/stages/stage-1/single_operator_budget/plans/structures.json",
+  "study": "SOB1",
+  "trainable_parameters": 1628110336,
+  "training_flops_per_token": {
+   "with_attention": 29872324608.0,
+   "without_attention": 22623682560
+  }
+ },
+ "implementation": "transformers.Qwen3ForCausalLM on the meta device, from the teacher's pinned config.json (SOB1's structures.instantiate)",
+ "mean_attention_context": 4096.5,
+ "round_sha256": "3a179c0893f14e1b093f3e90384e73e2a21a3217a63da1348edd838f632a80d7",
+ "schema": "aadistill.stage1.ffn_attention_allocation.structures/v1",
+ "spread": {
+  "max_minus_min": 23592960,
+  "relative_to_central": 0.011697,
+  "wording": "near the same parameter scale, not strictly equal: each side differs from the central arm by the reported count (about +/-0.585%)"
+ },
+ "teacher": {
+  "config_sha256": "8ba006f74fecfaaeb392872a60f4a480e7ec9860153d2e1b769ec81f9a147f8a",
+  "geometry": {
+   "head_dim": 128,
+   "hidden_size": 2560,
+   "intermediate_size": 9728,
+   "num_attention_heads": 32,
+   "num_hidden_layers": 36,
+   "num_key_value_heads": 8,
+   "tie_word_embeddings": true,
+   "vocab_size": 151936
+  },
+  "modules": {
+   "attention.k_norm": 4608,
+   "attention.k_proj": 94371840,
+   "attention.o_proj": 377487360,
+   "attention.q_norm": 4608,
+   "attention.q_proj": 377487360,
+   "attention.v_proj": 94371840,
+   "block RMSNorms": 184320,
+   "embedding (tied head)": 388956160,
+   "ffn.down_proj": 896532480,
+   "ffn.gate_proj": 896532480,
+   "ffn.up_proj": 896532480,
+   "final RMSNorm": 2560
+  },
+  "num_parameters": 4022468096
+ }
+}

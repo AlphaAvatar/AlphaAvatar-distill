@@ -1,0 +1,581 @@
+#!/usr/bin/env python3
+"""FAA's money and storage ($0): per-arm memory and time, the build session's and the pair session's terms and caps,
+the storage plan (dev box, relay, container disk) at every stage, the funding position, and the two proposals.
+
+    PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python \\
+        scripts/stages/stage-1/ffn_attention_allocation/quote.py --live --write     # read the provider, relay and disk
+    ... quote.py --write                                                             # re-derive from the last reading
+
+Live readings are read-only and free: the provider's billing and balance (`shared.project_position`), the relay's
+quota by LFS-batch bisection (`depth_merge.storage.live`, nothing stored), the dev box's ``df``, the GPU listing
+(`runpodctl gpu list`). Nothing is created, issued or granted.
+
+Time and memory come from the CENTRAL arm's MEASURED L40S session (the same 36 blocks, recipe and chain), scaled per
+arm by its structure (`structures.py`): training by the training-FLOPs ratio, copies by their bytes. The pair's
+execution rules (start barrier, relay lock, setup x 1.2, an assumed 5% step slowdown -- FL's pair measured 0.3-0.7%)
+are the FL round's mechanism (`depth_recurrence.fl_quote.attempt_rules`), never its memory, disk, speed or cost
+constants. The pair pod bills both GPUs until the SLOWER arm ends: the faster arm's idle tail is priced.
+"""
+from __future__ import annotations
+
+import argparse
+import calendar
+import json
+import sys
+import time
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[4]
+for _p in ("src", "scripts", "scripts/stages/stage-1"):
+    if str(REPO / _p) not in sys.path:
+        sys.path.insert(0, str(REPO / _p))
+
+from stages.ffn_attention_allocation import common as C  # noqa: E402
+
+GIB = 2 ** 30
+TEARDOWN_RESERVE_USD = 1.0
+DEV_BOX_RESERVE_BYTES = 2 * GIB
+QUOTE = "faa_quote.json"
+STORAGE = "faa_storage.json"
+#: the build's parts beyond the measured ones (assumed, each labelled): the session's inputs and contract, the vLLM
+#: smoke check (engine load at 8,192 measured 56-118 s in the engine checks, plus two short continuations), the report
+BUILD_ASSUMED = {"session_inputs_and_contract": 2.0, "vllm_smoke_per_arm": 5.0, "report": 0.5}
+BUILD_BOUND_FACTOR = 1.5
+#: the closeout after the driver ends (teardown, collection, provider confirmation), FL's rule
+CLOSEOUT_MINUTES = 10.0
+
+
+def price() -> float:
+    return float(C.round_doc()["gpu"]["price_bound_usd_per_hour"])
+
+
+def _markers(p: Path) -> dict[str, float]:
+    out = {}
+    for line in Path(p).read_text().splitlines():
+        if "MARKER:" in line:
+            t = calendar.timegm(time.strptime(line.split()[0], "%Y-%m-%dT%H:%M:%SZ"))
+            out.setdefault(line.split("MARKER:", 1)[1].strip(), float(t))
+    return out
+
+
+def central_parts(root: Path = REPO) -> dict:
+    """The central arm's measured session, its seed-20260726 unit, in minutes (one L40S, one arm)."""
+    from stages.ffn_attention_allocation import baseline as B
+    rd = B.run_dir(root)
+    scr = Path(C.read_json(rd / "closeout/phase2_completion.json")["scr"])
+    ms = _markers(scr / "store/driver.status")
+    created = float(C.read_json(rd / "runtime/session.json")["start"]["start_epoch"])
+    u = C.central(root)["unit"]
+    sp = C.read_json(rd / f"evidence/{u}/savepoints.json")
+    fin = C.read_json(rd / f"evidence/{u}/final.json")
+    last = [k for k in ms if k.startswith("UNIT_DONE:")][-1]
+    out = {"setup": (ms["SETUP_DONE"] - created) / 60,
+           "setup_to_train_start": (ms[f"TRAIN_START:{u}"] - ms["SETUP_DONE"]) / 60,
+           "training": (ms[f"TRAINED:{u}"] - ms[f"TRAIN_START:{u}"]) / 60,
+           "final_durable": (ms[f"FINAL_DURABLE:{u}"] - ms[f"TRAINED:{u}"]) / 60,
+           "evaluation_thinking": (ms[f"EVAL_DONE:{u}:H-T"] - ms[f"EVAL_START:{u}:H-T"]) / 60,
+           "evaluation_non_thinking": (ms[f"EVAL_DONE:{u}:H-N"] - ms[f"EVAL_START:{u}:H-N"]) / 60,
+           "session_end": (ms["ALL_DONE"] - ms[last]) / 60,
+           "save_point_copy_max": max(float(r["upload_seconds"]) + float(r["verify_seconds"]) for r in sp) / 60,
+           "final_copy": (float(fin["upload_seconds"]) + float(fin["verify_seconds"])) / 60}
+    return {"run": rd.name, "unit": u, "minutes": {k: round(v, 2) for k, v in out.items()},
+            "source": f"{C.rel(rd)} (runtime/session.json start, evidence/{u}/{{savepoints,final}}.json) and the "
+                      "session's driver.status on the dev box"}
+
+
+def arm_parts(arm: str, root: Path = REPO) -> dict:
+    """The central parts scaled to ``arm``: training by its expected training-FLOPs ratio, the copies by their bytes;
+    setup and evaluation as measured (the evaluation's generated lengths are the arm's own and unknown: its bound is
+    the attempt rule's 1.5)."""
+    st = C.read_json(Path(root) / C.rel(C.STRUCTURES))
+    c = central_parts(root)["minutes"]
+    a, cen = st["arms"][arm], st["central"]
+    r = a["step"]["ratio_to_central"]["with_attention"]
+    rb = a["step"]["bound_seconds"] / st["central"]["measured"]["all_in_seconds_per_step"]
+    sp = a["checkpoint_bytes"]["save_point"] / cen["checkpoint_bytes"]["save_point"]
+    fn = a["checkpoint_bytes"]["final_fp32"] / cen["checkpoint_bytes"]["final_fp32"]
+    out = dict(c)
+    out.update(training=round(c["training"] * r, 2), save_point_copy_max=round(c["save_point_copy_max"] * sp, 2),
+               final_copy=round(c["final_copy"] * fn, 2), final_durable=round(c["final_durable"] * fn, 2))
+    return {"minutes": out, "training_ratio_expected": r, "training_ratio_bound": round(rb, 5),
+            "training_minutes_bound": round(c["training"] * rb, 2),
+            "step_seconds": {"expected": a["step"]["expected_seconds"], "bound": a["step"]["bound_seconds"]},
+            "memory": {k: a["memory"][k] for k in ("expected_peak_reserved_gib", "conservative_peak_reserved_gib",
+                                                   "expected_margin_reserved_gib", "conservative_margin_reserved_gib",
+                                                   "device_total_gib", "central_least_device_free_gib")}}
+
+
+def _rules(m: dict, p: float, arm_name: str) -> tuple[dict, dict]:
+    """FL's pair and one-arm rule shape (`fl_quote.attempt_rules`) on THIS round's measured terms: no gradient-monitor
+    nodes (stock arms log none); the basis is the central arm's session."""
+    from stages.depth_recurrence import fl_quote as FQ
+    pair, one = FQ.attempt_rules(m, p)
+    run = central_parts()["run"]
+    for r in (pair, one):
+        r["training"]["monitor_steps"] = []
+        r["training"]["monitor_node_seconds"] = 0.0
+        r["measured_in"] = {"central_arm_session": run, "scaled_to": arm_name}
+        r["basis"] = (f"measured: the central arm's L40S session ({run}): setup-to-train-start, its step time scaled by "
+                      "the arm's training-FLOPs ratio (structures.json), both evaluations and the final's copy scaled "
+                      "by bytes; assumed: 30 min for the init's fetch, 10 min closeout")
+    pair["pair"]["basis"] = ("barrier: the coordinator's timeout + the children's margin (pair_driver); relay: the other "
+                             "arm's final copy and one save-point rotation (the central's slowest upload + verify, + 1.0 "
+                             "min assumed handoff and removal), serialized by the relay lock; setup x 1.2 and a 5% step "
+                             "slowdown ASSUMED (the FL pair measured 0.3-0.7% for two trainers on one pod)")
+    return pair, one
+
+
+def build_terms(p: float, root: Path = REPO) -> dict:
+    """The build session on one L40S: parts from SOB1's measured FFN + attention build (its FFN step 211.2 s for two
+    sizes sharing one pass, the journal's pass 185.3 s, the attention operator 85.0 s, the state evaluation 212.3 s,
+    the relay put 55.7 s) and the assumed ones, x 1.5; priced by the launcher's own arithmetic."""
+    from stages.depth_merge import session as S
+    from stages.ffn_attention_allocation import launch as L
+    from stages.single_operator_budget import phase1_driver  # noqa: F401  (the helpers the driver runs)
+    b = C.read_json(Path(root) / "logs/stages/stage-1/single_operator_budget/runs" / C.central(root)["init_run"]
+                    / "evidence/ffn_attention/records/build.json")
+    rel = C.read_json(Path(root) / "logs/stages/stage-1/single_operator_budget/runs" / C.central(root)["init_run"]
+                      / "evidence/ffn_attention/records/relay.json")
+    pass_s, two_s = 185.27, float(b["ffn_seconds"])
+    per_size = two_s - pass_s
+    sizes = 2 + len(C.arm_names(root))
+    total_build_s = (calendar.timegm(time.strptime(b["finished_utc"], "%Y-%m-%dT%H:%M:%SZ"))
+                     - calendar.timegm(time.strptime(b["started_utc"], "%Y-%m-%dT%H:%M:%SZ")))
+    state_s = float(b["state_evaluation"]["seconds"])
+    rest_s = total_build_s - float(b["seconds_teacher"]) - two_s - state_s     #: gate child, mapping, materialize, save
+    relay_s = sum(float(v.get("upload_seconds") or 0) + float(v.get("verify_seconds") or 0) for v in rel.values())
+    n = len(C.arm_names(root))
+    parts = {"session_inputs_and_contract": BUILD_ASSUMED["session_inputs_and_contract"],
+             "teacher_load": round(float(b["seconds_teacher"]) / 60, 2),
+             "ffn_one_pass_four_sizes": round((pass_s + sizes * per_size) / 60, 2),
+             "attention_gate_and_child": round((84.97 + per_size) / 60, 2),
+             "per_arm_materialize_save_reload": round(n * rest_s / 60, 2),
+             "per_arm_state_evaluation": round(n * state_s / 60, 2),
+             "per_arm_vllm_smoke": n * BUILD_ASSUMED["vllm_smoke_per_arm"],
+             "per_arm_relay_put_verify": round(n * relay_s / 60, 2),
+             "report": BUILD_ASSUMED["report"]}
+    expected = round(sum(parts.values()), 1)
+    driver = round(expected * BUILD_BOUND_FACTOR, 1)
+    at = S.launcher_pricing(L.VARIANT, L.Authorization, C.kinds(root)["build"], None, p)(driver)
+    setup = central_parts(root)["minutes"]["setup"]
+    from shared.study_engineering import DISK_USD_PER_GB_MONTH
+    disk = int(C.round_doc(root)["gpu"]["container_disk_gb"]["build"])
+    rate = p + disk * DISK_USD_PER_GB_MONTH / (24 * 30.4375)
+    exp_min = setup + expected + CLOSEOUT_MINUTES
+    return {"gpus": 1, "price_per_hour": p, "container_disk_gb": disk, "parts_minutes_expected": parts,
+            "basis": {"measured": f"SOB1's FFN + attention build ({C.central(root)['init_run']}): FFN {two_s} s for two "
+                                  f"sizes, the journal's FFN pass {pass_s} s, state evaluation {state_s} s, the rest "
+                                  f"{rest_s:.0f} s, the relay put + verify {relay_s:.1f} s; the journal's attention "
+                                  "operator 85.0 s", "assumed": BUILD_ASSUMED},
+            "driver_minutes_expected": expected, "bound_factor": BUILD_BOUND_FACTOR, "driver_minutes": driver,
+            "expected_minutes_billed": round(exp_min, 1),
+            "expected_usd": round(exp_min / 60 * rate, 2),
+            "cap": {"hard_terminate_minutes": round(at["plan"].hard_terminate_minutes, 1),
+                    "disk_gb": at["launch"].disk_gb, **at["all_in"]}}
+
+
+def train_terms(p: float, root: Path = REPO) -> dict:
+    from stages.depth_merge import session as S
+    from stages.depth_recurrence import fl_quote as FQ
+    from stages.ffn_attention_allocation import launch as L
+    from shared.study_engineering import DISK_USD_PER_GB_MONTH
+    arms = C.arm_names(root)
+    per = {a: arm_parts(a, root) for a in arms}
+    slow = {k: max(per[a]["minutes"][k] for a in arms) for k in per[arms[0]]["minutes"]}
+    slow_arm = max(arms, key=lambda a: per[a]["minutes"]["training"])
+    pair_rule, _ = _rules(slow, p, f"the slowest arm per part ({slow_arm}'s training)")
+    one_rules = {a: _rules(per[a]["minutes"], p, a)[1] for a in arms}
+    pair = FQ.driver_minutes_for(pair_rule, training_bound=FQ.TRAINING_BOUND / (1 + FQ.PAIR_TRAINING_SLOWDOWN))
+    one = {a: FQ.driver_minutes_for(one_rules[a], training_bound=FQ.TRAINING_BOUND) for a in arms}
+    kind = C.kinds(root)["train"]
+
+    def priced(minutes: float, gpus: int, arm: str | None) -> dict:
+        got = S.launcher_pricing(L.VARIANT, L.Authorization, kind, arm, p * gpus)(minutes)
+        return {"price_per_hour_pod": round(p * gpus, 4), "disk_gb": got["launch"].disk_gb,
+                "hard_terminate_minutes": round(got["plan"].hard_terminate_minutes, 1), **got["all_in"]}
+    cap = priced(pair["driver_minutes"], 2, None)
+    one_caps = {a: priced(one[a]["driver_minutes"], 1, a) for a in arms}
+    #: the expected timeline (no bound factors): per arm from SETUP_DONE, and the pod until the slower arm ends
+    timeline = {}
+    for a in arms:
+        m = per[a]["minutes"]
+        t = {"setup_to_train_start_x1.2": round(m["setup_to_train_start"] * 1.2, 2), "barrier_wait": 2.0,
+             "training_x1.05": round(m["training"] * (1 + FQ.PAIR_TRAINING_SLOWDOWN), 2),
+             "final_durable_with_lock": round(m["final_durable"] + m["final_copy"], 2),
+             "evaluation_thinking": m["evaluation_thinking"], "evaluation_non_thinking": m["evaluation_non_thinking"]}
+        timeline[a] = {"parts": t, "minutes_after_setup": round(sum(t.values()), 1)}
+    setup = per[arms[0]]["minutes"]["setup"]
+    end = max(x["minutes_after_setup"] for x in timeline.values())
+    fast = min(x["minutes_after_setup"] for x in timeline.values())
+    pod_minutes = round(setup + end + per[arms[0]]["minutes"]["session_end"] + CLOSEOUT_MINUTES, 1)
+    disk = int(C.round_doc(root)["gpu"]["container_disk_gb"]["train_pair"])
+    rate = 2 * p + disk * DISK_USD_PER_GB_MONTH / (24 * 30.4375)
+    expected = round(pod_minutes / 60 * rate, 2)
+    return {"kind": kind, "gpus": 2, "price_per_hour_pod": round(2 * p, 4), "container_disk_gb": disk,
+            "central_measured": central_parts(root), "per_arm": per, "slowest_per_part": slow,
+            "attempt_rule": pair_rule, "arm_attempt_rules": one_rules, "pair_terms": pair, "one_arm_terms": one,
+            "driver_minutes": pair["driver_minutes"], "unit_deadline_hours": pair["unit_deadline_hours"],
+            "expected_timeline": timeline, "expected_pod_minutes": pod_minutes, "expected_usd": expected,
+            "expected_usd_per_arm_share": round(expected / 2, 2),
+            "idle_gpu_tail_minutes": round(end - fast, 1),
+            "idle_gpu_tail_usd": round((end - fast) / 60 * p, 2),
+            "expected_rule": ("the pod bills both GPUs from its start until the SLOWER arm's last evaluation and the "
+                              f"closeout: setup {setup:.1f} min + the slower arm's {end:.1f} min + the end and a "
+                              f"{CLOSEOUT_MINUTES:.0f} min closeout, at ${2 * p:.2f}/h plus {disk} GB of Container "
+                              "Disk; the faster arm's GPU idles for the difference and is billed"),
+            "cap": cap, "one_arm_attempt_caps": one_caps,
+            "failure_resume": {
+                "rule": "a later attempt of ONE arm alone (pair kind, --arm) resumes only that arm from its own last "
+                        "verified save point (never the other arm's or the central arm's), at what the kind's ceiling "
+                        "leaves after every earlier attempt's actual spend (attempt_budget)",
+                "full_one_arm_attempt_caps_usd": {a: one_caps[a]["all_in_usd"] for a in arms},
+                "from_mid_run_expected_usd": {a: round((per[a]["minutes"]["setup"] + 30 + per[a]["minutes"]["training"]
+                                                        * (9701 - 4416) / 9701 + per[a]["minutes"]["final_durable"]
+                                                        + per[a]["minutes"]["evaluation_thinking"]
+                                                        + per[a]["minutes"]["evaluation_non_thinking"]
+                                                        + CLOSEOUT_MINUTES) / 60 * p, 2) for a in arms},
+                "from_mid_run_rule": "expected (no bound factors): resumed from the save point at step 4,416 on one "
+                                     "L40S: setup, a 30 min fetch, the remaining 5,285 steps, the final and both "
+                                     "evaluations, the closeout"}}
+
+
+# ---- storage ---------------------------------------------------------------------------------------------------------
+
+def container_disk(root: Path = REPO) -> dict:
+    """The pair pod's peak by FL's method (results/phase_b_storage_2026-12-15.json): shared (image and environments --
+    the one estimate --, one teacher snapshot, one A-MIX pack, the battery) + per arm (its init + two save points while
+    the next is written + the largest file of a verifying download), with THIS round's sizes."""
+    st = C.read_json(Path(root) / C.rel(C.STRUCTURES))
+    fl = C.read_json(Path(root) / "logs/stages/stage-1/depth_recurrence/results/phase_b_storage_2026-12-15.json")
+    sz = fl["phase_b_container_disk"]["sizes_bytes"]
+    teacher = int(sz["teacher_qwen3_4b_weights"])
+    pack = sum(p.stat().st_size for p in (Path(root) / "artifacts/stages/stage-2/teacher_modes/packs_6cat/A-MIX-6cat-sr").rglob("*")
+               if p.is_file()) or int(sz["a_mix_pack"])
+    battery = sum(p.stat().st_size for p in (Path(root) / "artifacts/stages/stage-3/eval/battery_v2").rglob("*")
+                  if p.is_file()) or int(sz["eval_battery"])
+    shared = int(sz["image_and_environments_estimate"]) + teacher + pack + battery
+    per = {}
+    for a in C.arm_names(root):
+        cb = st["arms"][a]["checkpoint_bytes"]
+        trainer_state = int(cb["save_point"]) - int(cb["final_fp32"])           #: 8T: AdamW's two fp32 moments
+        per[a] = int(cb["init_bf16"]) + 2 * int(cb["save_point"]) + trainer_state
+    peak = shared + sum(per.values())
+    reg = C.round_doc(root)["gpu"]["container_disk_gb"]
+    one = shared + max(per.values())
+    return {"registered_gb": {"pair": reg["train_pair"], "one_arm": reg["train_one_arm"], "build": reg["build"]},
+            "proposed_gb": reg["train_pair"],
+            "shared_bytes": shared, "per_arm_peak_bytes": per, "derived_peak_bytes": peak,
+            "derived_peak_gb": round(peak / 1e9, 1), "margin_gb": round(reg["train_pair"] - peak / 1e9, 1),
+            "one_arm_peak_gb": round(one / 1e9, 1), "one_arm_margin_gb": round(reg["train_one_arm"] - one / 1e9, 1),
+            "fits": peak / 1e9 < reg["train_pair"] and one / 1e9 < reg["train_one_arm"],
+            "basis": "FL's method with this round's sizes: shared = image and environments (20 GB, the one estimate, "
+                     "never measured on a pod) + the teacher's weights + the A-MIX pack + the battery (measured here); "
+                     "per arm = init + two save points + the largest file of a verifying download (the AdamW state, "
+                     "8T); evaluation packages are hard links; both arms' peaks assumed at once (the synchronized "
+                     "start puts their save points at the same steps)"}
+
+
+def pair_relay_need(root: Path = REPO) -> dict:
+    """The pair's relay need for a first run (`session.pair_relay_need` over each arm's `training_relay_need`, every
+    object at its admission size, the shared lock, one margin), on the EXPECTED plans (the same rotation and sizes
+    the formal plans will carry)."""
+    from stages.depth_merge import session as S
+    from stages.ffn_attention_allocation import plans as PLN
+    st = C.read_json(Path(root) / C.rel(C.STRUCTURES))["arms"]
+    needs = {}
+    for a in C.arm_names(root):
+        plan = C.read_json(PLN.expected_path(a))
+        needs[a] = S.training_relay_need(a, plan, {}, st[a]["checkpoint_bytes"])
+    margin = max(int(n["margin_bytes"]) for n in needs.values())
+    return {**S.pair_relay_need(needs, margin),
+            "per_arm": {a: {k: n[k] for k in ("rotation_peak_bytes", "end_bytes", "archive_bytes", "need_bytes")}
+                        for a, n in needs.items()}}
+
+
+#: relay objects this round could ask the maintainer to move to the dev box (each KEPT, never deleted: a verified
+#: relocation changes its place, never its bytes or identity), by prefix, with the decision that keeps it
+RELOCATION_CANDIDATES = {
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/": "R-FL-Next's final (FL-Next ACCEPTED 2026-12-20: "
+                                                                "finals kept as registered)",
+    "durable/stage1_depth_recurrence/depth_loop_ufl_next_mse/": "U-FL-Next's final (FL-Next ACCEPTED 2026-12-20: "
+                                                                "finals kept as registered)",
+    "durable/stage1_depth_margin_selection/depth_margin_real_fl/": "R-FL's untrained init (the FL round: FL inits kept)",
+    "durable/stage1_depth_margin_selection/depth_uniform_fl/": "U-FL's untrained init (the fixed structural "
+                                                               "reference's init, kept)"}
+
+
+def relay_plan(live: dict, root: Path = REPO) -> dict:
+    """The relay at each stage: the reading now, plus what is still to be written, less what may still be released."""
+    used, head = int(live["used_bytes"]), int(live["headroom_bytes"])
+    capacity = used + head
+    st = C.read_json(Path(root) / C.rel(C.STRUCTURES))["arms"]
+    from stages.ffn_attention_allocation import launch as L
+    inits = int(L.init_relay_bytes()) - GIB                    #: both inits and mappings (the margin apart)
+    need = pair_relay_need(root)
+    nb = int(need["need_bytes"])
+    after_build_head = head - inits
+    finals = sum(int(st[a]["checkpoint_bytes"]["final_fp32"]) for a in C.arm_names(root))
+    lp = live.get("lfs_paths") or {}
+    cands = {}
+    for pre, why in RELOCATION_CANDIDATES.items():
+        objs = {s: int(b) for p, (s, b, _n) in lp.items() if p.startswith(pre)}
+        cands[pre] = {"bytes": sum(objs.values()), "gib": round(sum(objs.values()) / GIB, 3), "objects": len(objs),
+                      "kept_by": why}
+    short = nb - after_build_head
+    return {"read_utc": live.get("utc"), "capacity_bytes": capacity, "capacity_gib": round(capacity / GIB, 3),
+            "now": {"used_gib": round(used / GIB, 3), "headroom_gib": round(head / GIB, 3)},
+            "stages": [
+                {"stage": "1. the build session", "adds_bytes": inits + GIB, "rule": "both bf16 inits, their mappings "
+                 "and the 1 GiB margin (the build kind's relay_need_bytes)", "headroom_after_gib": round(after_build_head / GIB, 3)},
+                {"stage": "2. the pair session's peak", "need_bytes": nb, "need_gib": need["need_gib"],
+                 "headroom_at_start_gib": round(after_build_head / GIB, 3),
+                 "slack_gib": round((after_build_head - nb) / GIB, 3), "fits": after_build_head >= nb},
+                {"stage": "3. after the pair's closeout", "holds": "both inits and both fp32 finals (placement: relay), "
+                 "the closeout archives; the save points removed by the rotation",
+                 "used_gib": round((used + inits + finals) / GIB, 3)}],
+            "pair_need": need,
+            "shortfall_gib": round(max(0, short) / GIB, 3),
+            "relocation_candidates": cands,
+            "relocation_candidates_total_gib": round(sum(c["bytes"] for c in cands.values()) / GIB, 3),
+            "not_considered": "buying HF storage or a network volume (not authorized); deleting a protected or kept "
+                              "weight; a save point on the dev box (its uplink makes a restore take hours)",
+            "rule": "used = the sum of list_lfs_files (the billing basis); capacity = used + the bisected headroom; each "
+                    "object counted once by its sha256; the pair's need from session.pair_relay_need (re-derived at "
+                    "the launch's relay_room gate on the formal plans)"}
+
+
+def dev_box_plan(dev: dict, relay: dict, root: Path = REPO) -> dict:
+    """The dev box at each stage: the free bytes now, less what each stage writes (its evidence bound) and any
+    relocation the relay plan needs, against the 2 GiB reserve kept free at every stage."""
+    from stages.depth_merge import session as S
+    from stages.ffn_attention_allocation import launch as L
+    free = int(dev["free_bytes"])
+    ev_b = int(float(L.VARIANT.custom[C.kinds(root)["build"]].evidence_bound_gib) * GIB)
+    ev_t = int(S.evidence_bound_gib(C.kinds(root)["train"], L.VARIANT) * GIB)
+    rows, cum = [], 0
+    for stage, add in (("1. build closeout (evidence, the FFN score table)", ev_b),
+                       ("2. pair closeout (both arms' evidence and sets)", ev_t)):
+        cum += add
+        rows.append({"stage": stage, "adds_bytes": add, "free_after_gib": round((free - cum) / GIB, 3),
+                     "reserve_kept": free - cum >= DEV_BOX_RESERVE_BYTES})
+    reloc = int(relay["shortfall_gib"] * GIB) if relay["shortfall_gib"] > 0 else 0
+    return {"read_utc": dev.get("utc") or dev.get("read_utc"), "free_gib_now": round(free / GIB, 3),
+            "reserve_gib": DEV_BOX_RESERVE_BYTES / GIB, "stages": rows,
+            "with_relocations_for_the_relay_shortfall": {
+                "relocated_gib_at_least": round(reloc / GIB, 3),
+                "free_after_gib": round((free - cum - reloc) / GIB, 3),
+                "reserve_kept": free - cum - reloc >= DEV_BOX_RESERVE_BYTES},
+            "cleanup_checked": [
+                {"path": "~/AlphaAvatar-distill/.scratch/research_a and ~/aad-artifacts/research_a/scratch_evidence_20261110",
+                 "finding": "hard links (link count 2): one physical copy, nothing to reclaim"},
+                {"path": "~/aad-artifacts/stage1_single_operator_budget/ffn_attention-s20260726/final",
+                 "finding": "the central final's weights were already retired (tombstone devbox_20261206_*): 24 KiB left"}],
+            "cleanup_rule": "only temporaries or duplicates proven rebuildable, unreferenced and held elsewhere; no "
+                            "protected or only copy; the shared home directory's caches (uv, editors) are not this "
+                            "project's to delete",
+            "rule": "free = df of the filesystem the local store is on; each stage's evidence at its registered bound"}
+
+
+#: dev-box weights that are KEPT by an earlier decision and are not protected anchors (the maintainer may choose to
+#: retire one to make room; this round retires nothing): path under the local stores -> the decision that keeps it
+DEV_BOX_KEPT = {
+    "~/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_merge_mse": "U-FL-Merge's init (round COMPLETE 2026-12-19, "
+                                                                        "below U-FL and R; kept)",
+    "~/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_merge_mse-s20260726": "U-FL-Merge's final (kept)",
+    "~/aad-artifacts/stage1_depth_recurrence/depth_loop_real_mse-s20260726": "V3-MSE-R's final (kept)",
+    "~/aad-artifacts/stage1_depth_recurrence/depth_loop_rfl_mse-s20260726": "R-FL's final (FL reviewed 2026-12-17: "
+                                                                            "finals kept; no further R-FL seed)"}
+
+
+def _du(p: Path) -> int:
+    p = Path(p).expanduser()
+    return sum(x.stat().st_size for x in p.rglob("*") if x.is_file() and not x.is_symlink()) if p.exists() else 0
+
+
+def storage_options(relay: dict, dev: dict, root: Path = REPO) -> dict:
+    """Ways to give the pair its relay room, each with the relay's slack at the pair's peak and the dev box's free space
+    after this round's writes (both read now). Nothing here moves or deletes anything: the maintainer chooses."""
+    need = relay["shortfall_gib"] * GIB
+    c = relay["relocation_candidates"]
+    pre = list(RELOCATION_CANDIDATES)
+    fl_next = sum(c[p]["bytes"] for p in pre[:2])
+    fl_inits = sum(c[p]["bytes"] for p in pre[2:])
+    free = int(dev["free_bytes"]) - sum(int(x["adds_bytes"]) for x in dev_box_plan(dev, relay, root)["stages"])
+    kept = {k: {"bytes": _du(Path(k)), "kept_by": v} for k, v in DEV_BOX_KEPT.items()}
+    merge = sum(kept[k]["bytes"] for k in list(DEV_BOX_KEPT)[:2])
+
+    def row(relay_freed: int, dev_in: int, dev_out: int, needs: str, moves: str) -> dict:
+        return {"moves": moves, "relay_slack_at_pair_peak_gib": round((relay_freed - need) / GIB, 3),
+                "dev_box_free_after_gib": round((free - dev_in + dev_out) / GIB, 3),
+                "fits": relay_freed >= need and free - dev_in + dev_out >= DEV_BOX_RESERVE_BYTES, "needs": needs}
+    return {"shortfall_gib": relay["shortfall_gib"], "dev_box_free_after_this_round_gib": round(free / GIB, 3),
+            "dev_box_kept_weights": {k: {"gib": round(v["bytes"] / GIB, 3), "kept_by": v["kept_by"]} for k, v in kept.items()},
+            "options": {
+                "A_relocate_all_four": row(fl_next + fl_inits, fl_next + fl_inits, 0,
+                                           "the maintainer's decision to relocate the four (verified relocation, "
+                                           "tombstone of the relay copy); the dev box cannot hold them without B or C",
+                                           "FL-Next's two finals and the two FL inits: relay -> dev box"),
+                "B_relocate_all_four_and_retire_ufl_merge": row(fl_next + fl_inits, fl_next + fl_inits, merge,
+                                                                "the maintainer's decision to relocate the four AND to "
+                                                                "retire U-FL-Merge's init and final on the dev box "
+                                                                "(2.5: consumer audit, tombstone)",
+                                                                "A, plus U-FL-Merge's init and final retired"),
+                "C_retire_fl_next_finals_relocate_fl_inits": row(fl_next + fl_inits, fl_inits, 0,
+                                                                 "the maintainer's decision to retire FL-Next's two "
+                                                                 "finals (2.5: consumer audit, tombstone) and to "
+                                                                 "relocate the two FL inits",
+                                                                 "FL-Next's finals retired on the relay; the FL inits "
+                                                                 "relay -> dev box"),
+                "D_buy_hf_storage": {"moves": "nothing", "needs": "a storage purchase decision (not a default; the brief "
+                                                                  "excludes it unless the maintainer decides)",
+                                     "relay_gib_to_buy_at_least": relay["shortfall_gib"]}},
+            "rule": "no option is taken here; the U-FL init stays wherever it is kept (the fixed structural reference's "
+                    "init); a protected anchor or an only copy is never deleted"}
+
+
+def storage(live: dict, root: Path = REPO) -> dict:
+    relay = relay_plan(live["relay"], root)
+    return {"schema": "aadistill.stage1.ffn_attention_allocation.storage/v1", "recorded_utc": C.utc(),
+            "container_disk": container_disk(root), "relay": relay, "dev_box": dev_box_plan(live["dev_box"], relay, root),
+            "options": storage_options(relay, live["dev_box"], root),
+            "physical_objects": "every relay and dev-box object counted once by its sha256"}
+
+
+# ---- funding and proposals -------------------------------------------------------------------------------------------
+
+def _up5(x: float) -> int:
+    import math
+    return 0 if x <= 0 else int(5 * math.ceil(x / 5.0))
+
+
+def funding(pos: dict | None, build: dict, train: dict) -> dict:
+    need = round(float(build["cap"]["all_in_usd"]) + float(train["cap"]["all_in_usd"]) + TEARDOWN_RESERVE_USD, 4)
+    exp = round(float(build["expected_usd"]) + float(train["expected_usd"]), 2)
+    rem = None if pos is None else float(pos["project_remaining_usd"])
+    bal = None if pos is None else float(pos.get("balance_usd") or 0.0)
+    cap = None if pos is None else float(pos["project_cap_usd"])
+    s_cap = None if rem is None else round(max(0.0, need - rem), 4)
+    s_bal = None if bal is None else round(max(0.0, need - bal), 4)
+    return {"need_usd": need,
+            "need_rule": "the build's cap + the pair's cap + one $1.00 closeout reserve (the sessions run one after the "
+                         "other; each issue checks its cap + reserve against the project cap's remainder AND the "
+                         "provider balance)",
+            "expected_usd": exp, "project_cap_usd": cap, "project_remaining_usd": rem, "balance_usd": bal,
+            "committed_usd": None if pos is None else pos.get("committed_usd"),
+            "shortfall_project_cap_usd": s_cap, "shortfall_balance_usd": s_bal,
+            "proposed": {"project_cap_raise_usd": None if s_cap is None else _up5(s_cap),
+                         "project_cap_to_usd": None if s_cap is None else round(cap + _up5(s_cap), 2),
+                         "top_up_usd": None if s_bal is None else _up5(s_bal),
+                         "rule": "each shortfall rounded UP to the next $5; nothing raised or topped up here: the "
+                                 "maintainer decides"},
+            "no_transfer": "no earlier kind's remainder funds this round (each kind is funded by its own grant)"}
+
+
+def proposals(q: dict, root: Path = REPO) -> dict:
+    pos = q.get("position") or {}
+    b, t = q["build"], q["train"]
+    common = {"schema": "aadistill.dmr1.proposal/v1", "study": "FAA", "status": "proposed",
+              "recorded_utc": (pos.get("fetched_utc") or C.utc())[:19], "gpus": {"NVIDIA L40S": price()},
+              "project_cumulative_cap_usd": pos.get("project_cap_usd"), "decision": "PENDING", "granted_by": "nobody",
+              "teardown_reserve_usd": TEARDOWN_RESERVE_USD,
+              "authorizes": "nothing: a proposal; the maintainer's grant decides"}
+    kb, kt = C.kinds(root)["build"], C.kinds(root)["train"]
+    pb = {**common, "kind": kb, "gpu_count_max": 1,
+          "scope": "both arms' initializations from the original teacher (FFN + attention, teacher-parent), gated, "
+                   "checked, smoke-loaded in vLLM and put on the relay with their records; no training, no eval-set-1",
+          "ceiling_usd": b["cap"]["all_in_usd"], "per_session_hard_cap_usd": b["cap"]["all_in_usd"],
+          "kinds": {kb: {"driver_minutes": b["driver_minutes"], "expected_usd": b["expected_usd"],
+                         "per_session_hard_cap_usd": b["cap"]["all_in_usd"]}},
+          "hardware": f"one NVIDIA L40S, secure cloud, at most ${price():.2f}/h, any datacenter, "
+                      f"{b['container_disk_gb']} GB container disk, no network volume",
+          "terms": b, "ceiling_rule": "every attempt inside the one ceiling; an arm already durable is not rebuilt"}
+    per_arm = {a: {"attempt_rule": t["arm_attempt_rules"][a], "driver_minutes": t["one_arm_terms"][a]["driver_minutes"],
+                   "unit_deadline_hours": t["one_arm_terms"][a]["unit_deadline_hours"],
+                   "per_session_hard_cap_usd": t["one_arm_attempt_caps"][a]["all_in_usd"],
+                   "expected_usd": t["failure_resume"]["from_mid_run_expected_usd"][a]}
+               for a in C.arm_names(root)}
+    pt = {**common, "kind": kt, "gpu_count_max": 2,
+          "scope": "ONE pair session: both new arms on one pod with two L40S, one independent single-GPU trainer each, "
+                   "released together; each final durable and evaluated in both modes on its own GPU; a later attempt "
+                   "of an arm that is not done runs it alone (--arm), failure recovery only",
+          "ceiling_usd": t["cap"]["all_in_usd"], "per_session_hard_cap_usd": t["cap"]["all_in_usd"],
+          "ceiling_rule": "the pair session's cap is the kind's CUMULATIVE ceiling over every attempt: a later attempt "
+                          "of an arm that is not done runs it alone, resumed from its own last verified save point, "
+                          "at what the ceiling leaves",
+          "kinds": {kt: {"driver_minutes": t["driver_minutes"], "expected_usd": t["expected_usd"],
+                         "per_session_hard_cap_usd": t["cap"]["all_in_usd"],
+                         "unit_deadline_hours": t["unit_deadline_hours"], "attempt_rule": t["attempt_rule"],
+                         "per_arm": per_arm}},
+          "hardware": f"ONE pod with two NVIDIA L40S (one per arm), secure cloud, at most ${price():.2f}/h per GPU, any "
+                      f"datacenter with stock, {t['container_disk_gb']} GB container disk (a single-arm attempt "
+                      f"{C.round_doc(root)['gpu']['container_disk_gb']['train_one_arm']} GB), no network volume; an "
+                      "A100 only after a measured L40S out-of-memory and the maintainer's approval",
+          "terms": {k: v for k, v in t.items() if k not in ("arm_attempt_rules",)},
+          "storage": {"relay": q["storage"]["relay"]["stages"], "relay_shortfall_gib": q["storage"]["relay"]["shortfall_gib"],
+                      "container_disk": q["storage"]["container_disk"]},
+          "funding": q["funding"]}
+    return {kb: pb, kt: pt}
+
+
+def live_readings() -> dict:
+    from shared import project_position as PP
+    from stages.depth_merge import storage as ST
+    from stages.depth_recurrence import fl_next as FN
+    from stages.depth_recurrence import ufl_merge as UM
+    snap = PP._mg().provider_snapshot()
+    p = PP.position(snapshot=snap)
+    pos = {k: p.get(k) for k in ("fetched_utc", "provider_billed_usd", "committed_usd", "project_cap_usd",
+                                 "project_remaining_usd", "balance_usd", "account_pods", "account_volumes",
+                                 "spend_per_hour")}
+    return {"position": pos, "relay": FN.relay_live(), "dev_box": ST.dev_box_live(), "l40s": UM.live_l40s()}
+
+
+def quote(live: bool = False, root: Path = REPO) -> dict:
+    prev_p = C.RESULTS / QUOTE
+    if live:
+        r = live_readings()
+    elif prev_p.is_file():
+        prev = C.read_json(prev_p)
+        r = prev["readings"]
+    else:
+        raise C.FAAError("no earlier reading: run with --live")
+    p = price()
+    b, t = build_terms(p, root), train_terms(p, root)
+    stor = storage(r, root)
+    q = {"schema": "aadistill.stage1.ffn_attention_allocation.quote/v1", "recorded_utc": C.utc(),
+         "readings": r, "position": r["position"], "l40s_live": r["l40s"],
+         "price_bound_per_gpu_hour": p,
+         "build": b, "train": t, "storage": stor, "funding": funding(r["position"], b, t),
+         "authorizes": "nothing"}
+    return q
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--live", action="store_true")
+    ap.add_argument("--write", action="store_true")
+    a = ap.parse_args(argv)
+    q = quote(live=a.live)
+    if a.write:
+        (C.RESULTS / QUOTE).write_text(C.dumps(q))
+        (C.RESULTS / STORAGE).write_text(C.dumps(q["storage"]))
+        for kind, doc in proposals(q).items():
+            from stages.ffn_attention_allocation import launch as L
+            p = REPO / L.VARIANT.proposal_path(kind)
+            if (REPO / L.VARIANT.grant_path(kind)).is_file():
+                print(f"{kind}: granted; its proposal is never rewritten")
+                continue
+            p.write_text(C.dumps(doc))
+    f = q["funding"]
+    print(json.dumps({"build_expected_usd": q["build"]["expected_usd"], "build_cap_usd": q["build"]["cap"]["all_in_usd"],
+                      "train_expected_usd": q["train"]["expected_usd"], "train_cap_usd": q["train"]["cap"]["all_in_usd"],
+                      "need_usd": f["need_usd"], "shortfall_project_cap_usd": f["shortfall_project_cap_usd"],
+                      "shortfall_balance_usd": f["shortfall_balance_usd"],
+                      "relay_shortfall_gib": q["storage"]["relay"]["shortfall_gib"],
+                      "container_disk": [q["storage"]["container_disk"]["derived_peak_gb"],
+                                         q["storage"]["container_disk"]["proposed_gb"]]}, indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

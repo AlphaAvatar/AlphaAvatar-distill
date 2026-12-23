@@ -1,0 +1,128 @@
+{
+ "central": {
+  "study": "SOB1",
+  "arm": "ffn_attention",
+  "unit": "ffn_attention-s20260726",
+  "seed": 20260726
+ },
+ "training_plan": {
+  "path": "logs/stages/stage-1/single_operator_budget/plans/training_plan_ffn_attention.json",
+  "sha256": "92318efb71034bbd650d6f7225d9c937f40d5a1771d0319d2bbf941f6fcb7502",
+  "pinned_bytes": true,
+  "expected_plans_differ_only_in_declared_leaves": {
+   "faa_ffn3200_q24": true,
+   "faa_ffn4480_q8": true
+  },
+  "same_recovery_budget": {
+   "faa_ffn3200_q24": {
+    "total_steps": [
+     9701,
+     9701
+    ],
+    "effective_schedule_equal": true,
+    "data_equal": true,
+    "evaluations_equal": true,
+    "kind_equal": true
+   },
+   "faa_ffn4480_q8": {
+    "total_steps": [
+     9701,
+     9701
+    ],
+    "effective_schedule_equal": true,
+    "data_equal": true,
+    "evaluations_equal": true,
+    "kind_equal": true
+   }
+  }
+ },
+ "model": {
+  "session": "sob1_train_ffn_attention_20261124_033254",
+  "closeout_status": "COMPLETE",
+  "final_verified": true,
+  "model_safetensors_sha256": "589acf286481f495a587ac76ad8956af66a623d3134e029fb55bed12a8c8c16b",
+  "bytes": {
+   "tombstones": [
+    {
+     "canonical_id": "relay_sob1_train_ffn_attention_20261124_033254_ffn_attention-s20260726_final",
+     "store": "relay",
+     "retention_tier": "REDUNDANT_REMOTE_COPY",
+     "deleted_utc": "2026-11-26T18:17:42Z",
+     "reason_physical_weights_deleted": "relocation to the dev box (storage option a): the final is kept on the dev box, verified file by file and registered; the relay copy is redundant and its room is DMR1 variant 1's chain",
+     "frozen_results_location": "logs/stages/stage-1/single_operator_budget/results/study_completion.json"
+    },
+    {
+     "canonical_id": "devbox_20261206_sob1_ffn_attention_s20260726_final",
+     "store": "repo_artifacts",
+     "retention_tier": "TIER_4_DISPOSABLE",
+     "deleted_utc": "2026-12-06T11:33:14+00:00",
+     "reason_physical_weights_deleted": "SOB1 COMPLETE 2026-11-25; both modes evaluated and reported; its sealed sets and scores stay; retired for dev-box disk on the maintainer's 2026-12-06 decision",
+     "frozen_results_location": "logs/stages/stage-1/single_operator_budget/results/study_completion.json"
+    }
+   ],
+   "note": "the weights' bytes were retired with a tombstone (identity kept); the comparison reads the sealed sets of both modes, which stay on the dev box"
+  }
+ },
+ "sets": {
+  "H-T": {
+   "dir": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/sob1_train_ffn_attention_20261124_033254/store/out/ffn_attention-s20260726/evaluation_thinking",
+   "complete": true,
+   "problems": {},
+   "bound_weights_sha256": "589acf286481f495a587ac76ad8956af66a623d3134e029fb55bed12a8c8c16b",
+   "bound_protocol_sha256": "2db89a2590b7f27434613656b0a39c1f3563098afbd9ac97454adbefab1744b0",
+   "bound_to_the_final": true,
+   "protocol_equal_to_faa": true
+  },
+  "H-N": {
+   "dir": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/sob1_train_ffn_attention_20261124_033254/store/out/ffn_attention-s20260726/evaluation_non_thinking",
+   "complete": true,
+   "problems": {},
+   "bound_weights_sha256": "589acf286481f495a587ac76ad8956af66a623d3134e029fb55bed12a8c8c16b",
+   "bound_protocol_sha256": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6",
+   "bound_to_the_final": true,
+   "protocol_equal_to_faa": true
+  }
+ },
+ "protocol": {
+  "faa": {
+   "H-T": "2db89a2590b7f27434613656b0a39c1f3563098afbd9ac97454adbefab1744b0",
+   "H-N": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6"
+  },
+  "sob1": {
+   "H-T": "2db89a2590b7f27434613656b0a39c1f3563098afbd9ac97454adbefab1744b0",
+   "H-N": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6"
+  },
+  "evaluation_block_equal": true,
+  "teacher_block_equal": true,
+  "primary_items_equal": true,
+  "independence_groups_equal": true
+ },
+ "environment": {
+  "central_session_commit": "614e7e6091165f4c877d451ed37fa6fc53f0e1e5",
+  "central_image": {
+   "image_name": "runpod/pytorch:1.1.0-cu1300-torch291-ubuntu2404",
+   "observed": [
+    "595.112.07"
+   ],
+   "digest": "runpod/pytorch:1.1.0-cu1300-torch291-ubuntu2404@595.112.07"
+  },
+  "assessment": "the evaluation-path changes since the central commit add a custom-model-family registration before a runner reads a config (a stock Qwen3 config reads exactly as before) and SOB1's design binding for other studies (no protocol field); the current scorer re-scores both central sets complete (item 3)",
+  "central_vllm_versions": [
+   "0.27.1"
+  ],
+  "since_commit": "614e7e6091165f4c877d451ed37fa6fc53f0e1e5",
+  "files_changed": [
+   "scripts/shared/evaluation/uncapped_eval.py",
+   "scripts/stages/stage-0/calibration_volume/run_battery.py",
+   "scripts/stages/stage-1/single_operator_budget/common.py"
+  ],
+  "commits": [
+   "f82aa922 2026-11-29 DMR1 V2-D attempt 2: engine validation PASSED, then training failed to load the recurrent config ($0.7012); repaired",
+   "49ce2014 2026-11-26 DMR1 prepared at $0, READY_FOR_REVIEW: alpha-merged init, recurrent depth and per-iteration hidden distillation at SOB1's depth structure"
+  ],
+  "rule": "the new arms run on the current tree; a changed evaluation-path file is listed here, and the central sets' formal reports re-scored by the CURRENT scorer (item 3) show whether scoring moved"
+ },
+ "material_incompatibilities": [],
+ "verdict": "REUSABLE: the central unit's sealed final identity and both modes' sets are reused; it is not retrained or re-evaluated",
+ "checked_utc": "2026-12-23T09:24:38Z"
+}

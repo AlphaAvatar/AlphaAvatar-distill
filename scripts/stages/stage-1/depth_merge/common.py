@@ -52,6 +52,13 @@ UFL_MERGE_DESIGN = REPO / "configs/stages/stage-1/depth_recurrence/ufl_merge_tra
 #: by the NEXT kept layer; its design is generated (`depth_recurrence.fl_next` design) from the FL design
 FL_NEXT_DESIGN = REPO / "configs/stages/stage-1/depth_recurrence/fl_next_training_design.json"
 
+#: FFN / attention allocation (Stage 1, maintainer brief 2026-12-23): two full 36-block arms with SOB1's FFN + attention
+#: operators at other FFN / query-head splits, trained by this chain exactly as SOB1's FFN + attention unit (the plan
+#: derives from that unit: ``training.source_plan``), two at once on one pod (`pair_driver`); its design is generated
+#: (`ffn_attention_allocation.design`)
+FAA_DESIGN = REPO / "configs/stages/stage-1/ffn_attention_allocation/design.json"
+FAA_LOGS = REPO / "logs/stages/stage-1/ffn_attention_allocation"
+
 #: arm -> (variant, its design, its logs)
 ARMS = {"depth_merge": ("DMR1-M", DESIGN, LOGS),
         "depth_merge_split": ("DMR1-M", SPLIT_DESIGN, LOGS),
@@ -70,7 +77,9 @@ ARMS = {"depth_merge": ("DMR1-M", DESIGN, LOGS),
         "depth_loop_ufl_mse": ("DMR1-R", V3_MSE_FL_DESIGN, RECURRENCE_LOGS),
         "depth_loop_ufl_merge_mse": ("DMR1-R", UFL_MERGE_DESIGN, RECURRENCE_LOGS),
         "depth_loop_rfl_next_mse": ("DMR1-R", FL_NEXT_DESIGN, RECURRENCE_LOGS),
-        "depth_loop_ufl_next_mse": ("DMR1-R", FL_NEXT_DESIGN, RECURRENCE_LOGS)}
+        "depth_loop_ufl_next_mse": ("DMR1-R", FL_NEXT_DESIGN, RECURRENCE_LOGS),
+        "faa_ffn3200_q24": ("FAA", FAA_DESIGN, FAA_LOGS),
+        "faa_ffn4480_q8": ("FAA", FAA_DESIGN, FAA_LOGS)}
 #: training designs registered for an arm BESIDE its own (``ARMS``): a later decision's session of that arm on the same
 #: chain under a design of its own (its seeds, its plan path, its storage); the arm's own design and committed plans
 #: stay exactly as they were. design path -> the arms it may bind. depth_margin_selection's second training seed of the
@@ -152,6 +161,11 @@ def is_residual_selection(arm: str) -> bool:
 def is_end_residual_selection(arm: str) -> bool:
     """An arm of depth_end_residual_selection: its init record and launcher are that experiment's."""
     return ARMS[arm][0] == "DERS"
+
+
+def is_ffn_attention_allocation(arm: str) -> bool:
+    """An arm of ffn_attention_allocation: its init record, plan source and launcher are that experiment's."""
+    return ARMS[arm][0] == "FAA"
 
 
 def bind_for(arm: str, design: str | Path | None = None) -> dict:

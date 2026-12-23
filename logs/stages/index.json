@@ -11,8 +11,8 @@
  "verified": true,
  "problems": [],
  "totals": {
-  "experiment_total": 43,
-  "single_stage": 43,
+  "experiment_total": 44,
+  "single_stage": 44,
   "true_cross_stage": 0,
   "stage_neutral": 2,
   "unresolved": 0,
@@ -150,10 +150,10 @@
    "groups": [],
    "activity": {
     "pipeline_activity": 4,
-    "experiments": 25,
-    "experiments_with_logs": 25,
+    "experiments": 26,
+    "experiments_with_logs": 26,
     "runs": 302,
-    "canonical_configs": 28,
+    "canonical_configs": 29,
     "canonical_data_manifests": 1,
     "_note": "a stage with 0 experiments is not an empty stage: its material may be configs, datasets and artifacts, whose canonical owners are outside logs/"
    },
@@ -167,6 +167,7 @@
     "configs/stages/stage-1/depth_reasoning_importance/design.json",
     "configs/stages/stage-1/depth_recurrence/design.json",
     "configs/stages/stage-1/depth_residual_selection/design.json",
+    "configs/stages/stage-1/ffn_attention_allocation/design.json",
     "configs/stages/stage-1/phase_c1/authorization.json",
     "configs/stages/stage-1/phase_c2_baseline_completion/baseline_completion_authorization.json",
     "configs/stages/stage-1/phase_c2_full_search/full_search_authorization.json",
@@ -2072,6 +2073,55 @@
    "canonical_configs": "configs/stages/stage-1/depth_end_residual_selection",
    "canonical_data": null,
    "canonical_docs": "docs/stages/stage-1/depth_end_residual_selection",
+   "live_state": null
+  },
+  {
+   "experiment_id": "ffn_attention_allocation",
+   "stage_id": "1",
+   "classification": "experiment",
+   "status": "PREPARED at $0, READY_FOR_REVIEW (2026-12-23): two FFN / attention splits near SOB1's ~2x FFN + attention arm (FFN 3,200 / 24 query heads and FFN 4,480 / 8 query heads, 8 KV heads, 36 blocks), built from the original teacher with SOB1's operators, trained at once on one pod with two L40S; nothing granted, built, trained or evaluated",
+   "title": "FFN / attention allocation: moving capacity between the FFN and attention at the same ~2x compression",
+   "question": "Near the ~2x FFN + attention baseline, does moving parameters from the FFN to attention, or from attention to the FFN, change reasoning after the same recovery?",
+   "canonical_path": "logs/stages/stage-1/ffn_attention_allocation",
+   "canonical_config": "configs/stages/stage-1/ffn_attention_allocation/design.json",
+   "evidence": [
+    {
+     "path": "configs/stages/stage-1/ffn_attention_allocation/design.json",
+     "says": "the protocol: arms, selections, training, evaluation, analysis, storage",
+     "field": "authorizes",
+     "equals": "nothing"
+    },
+    {
+     "path": "configs/stages/stage-1/ffn_attention_allocation/selection.json",
+     "says": "the attention heads from the journal's recorded score table, the FFN steps and gates",
+     "field": "authorizes",
+     "equals": "nothing"
+    },
+    {
+     "path": "logs/stages/stage-1/ffn_attention_allocation/plans/structures.json",
+     "says": "the two structures from the real model implementation, sizes, memory and step estimates",
+     "field": "authorizes",
+     "equals": "nothing"
+    },
+    {
+     "path": "logs/stages/stage-1/ffn_attention_allocation/results/faa_quote.json",
+     "says": "the build and pair terms, caps, storage stages and funding",
+     "field": "authorizes",
+     "equals": "nothing"
+    }
+   ],
+   "external_material": [
+    "docs/stages/stage-1/ffn_attention_allocation/REVIEW.md -- the preparation report for review"
+   ],
+   "decisions": [
+    "the maintainer's brief of 2026-12-23 (FFN / attention capacity allocation near the ~2x baseline; $0 preparation only; two new arms trained at once on two L40S; stop at READY_FOR_REVIEW)"
+   ],
+   "classification_reason": "Stage 1 by subject: the structural initialization's FFN / attention capacity allocation (AGENTS.md 4.3); its recovery runs under the stage3_recovery entry without changing the study's stage.",
+   "canonical_scripts": "scripts/stages/stage-1/ffn_attention_allocation",
+   "canonical_artifacts": null,
+   "canonical_configs": "configs/stages/stage-1/ffn_attention_allocation",
+   "canonical_data": null,
+   "canonical_docs": "docs/stages/stage-1/ffn_attention_allocation",
    "live_state": null
   },
   {

@@ -1,0 +1,112 @@
+{
+ "against": {
+  "path": "configs/stages/stage-1/single_operator_budget/design.json",
+  "sha256": "ad6694bf2be33a607e6ef0232949a3609fa8fcfe2b08a92829c5a4a2dd7dbe5d"
+ },
+ "verbatim_equal": {
+  "teacher": true,
+  "lineage": true,
+  "operators": true,
+  "calibration": true,
+  "evaluation": true,
+  "training_execution_stage": true
+ },
+ "training_verbatim_equal": {
+  "changed_fields": true,
+  "same_for_every_arm": true,
+  "recipe": true,
+  "data": true,
+  "counted_before_packing": true,
+  "durability": true
+ },
+ "training_leaves_changed": [
+  "derived_from.baseline_plan",
+  "derived_from.path",
+  "derived_from.rule",
+  "derived_from.sha256",
+  "memory.card",
+  "memory.estimate",
+  "parallel.failure",
+  "parallel.rule",
+  "plans",
+  "run_name_prefix",
+  "seeds",
+  "single_seed.rule",
+  "source_plan.path",
+  "source_plan.sha256",
+  "source_plan.unit",
+  "unit",
+  "unit_order.arms",
+  "unit_order.seeds",
+  "unit_order.why"
+ ],
+ "arms": {
+  "faa_ffn3200_q24": {
+   "geometry": {
+    "central": {
+     "intermediate_size": 3840,
+     "num_attention_heads": 16
+    },
+    "this": {
+     "intermediate_size": 3200,
+     "num_attention_heads": 24
+    }
+   },
+   "build": {
+    "central": [
+     "FFN",
+     "ATTENTION"
+    ],
+    "this": [
+     "FFN",
+     "ATTENTION"
+    ]
+   }
+  },
+  "faa_ffn4480_q8": {
+   "geometry": {
+    "central": {
+     "intermediate_size": 3840,
+     "num_attention_heads": 16
+    },
+    "this": {
+     "intermediate_size": 4480,
+     "num_attention_heads": 8
+    }
+   },
+   "build": {
+    "central": [
+     "FFN",
+     "ATTENTION"
+    ],
+    "this": [
+     "FFN",
+     "ATTENTION"
+    ]
+   }
+  }
+ },
+ "own_keys": [
+  "analysis",
+  "arms",
+  "authorizes",
+  "baseline",
+  "budget",
+  "decided",
+  "derived_from",
+  "engine_validation",
+  "engine_validation_rule",
+  "experiment",
+  "question",
+  "round",
+  "schema",
+  "selection",
+  "stage",
+  "status",
+  "storage",
+  "structures",
+  "study_id",
+  "training"
+ ],
+ "ok": true
+}

@@ -139,12 +139,14 @@ def outside(diff: list[str], allowed: set[str]) -> list[str]:
     return [x for x in diff if not any(x == f or x.startswith(f + ".") for f in allowed)]
 
 
-def source_plan(root: Path = REPO) -> dict:
-    """SOB1's committed depth plan, refused unless it is the one the variant-1 design pins."""
-    b = DC.design()["baseline"]["training_plan"]
+def source_plan(root: Path = REPO, d: dict | None = None) -> dict:
+    """The committed plan whose units an arm's units copy: the one an arm's design names itself
+    (``training.source_plan``: path and sha256; ffn_attention_allocation, from SOB1's FFN + attention plan), else
+    SOB1's committed depth plan the variant-1 design pins. Refused unless its bytes are the pinned ones."""
+    b = ((d or {}).get("training") or {}).get("source_plan") or DC.design()["baseline"]["training_plan"]
     p = root / b["path"]
     if sha256_file(p) != b["sha256"]:
-        raise PlanError(f"{p} is not SOB1's depth plan the design pins")
+        raise PlanError(f"{p} is not the source plan the design pins ({b['sha256'][:12]})")
     return json.loads(p.read_text())
 
 
@@ -175,6 +177,9 @@ def init_problems(arm: str, rec: dict, rec_path: str, root: Path = REPO) -> list
         from stages.depth_end_residual_selection import inits as DERSI
         bad = [f"{rec_path}: {b}" for b in DERSI.record_problems(arm, rec)]
         return bad or reuse_problems(arm, Path(root) / rec_path, root)
+    if DC.is_ffn_attention_allocation(arm):
+        from stages.ffn_attention_allocation import inits as FAAI
+        return [f"{rec_path}: {b}" for b in FAAI.record_problems(arm, rec, root)]
     if not DC.is_recurrent(arm):
         import tempfile
         from stages.depth_merge import build_driver as BD
@@ -219,10 +224,18 @@ def execution_of(arm: str) -> dict | None:
             "deviation": ent["deviation"], "evidence": ent["evidence"]}
 
 
-def derive(arm: str, init_record: Path, root: Path = REPO, design: str | Path | None = None) -> dict:
+def derive(arm: str, init_record: Path | None, root: Path = REPO, design: str | Path | None = None, *,
+           expected: bool = False) -> dict:
     """The arm's training plan from its committed init record; with ``design`` (a registered extra design of the arm,
     e.g. a later decision's second seed) under THAT design's seeds and storage, the plan naming it
-    (``training_design``: path and sha256) -- every other rule unchanged."""
+    (``training_design``: path and sha256) -- every other rule unchanged.
+
+    ``expected``: the plan BEFORE its initialization exists (ffn_attention_allocation, whose inits are built on a pod
+    that is not yet authorized): every field derived as for the formal plan, except the initialization's identity --
+    its weights' sha256, its record's sha256, its artifact digest and its relay copy -- which are null, never a
+    placeholder; ``init_record`` is the path the built record will be adopted at. Marked ``status: EXPECTED``: no
+    issue, launch or driver accepts it (the formal plan is derived from the adopted record, and must differ from this
+    one in those fields alone)."""
     from shared.training.initialization_provenance import read as read_provenance
     from stages.single_operator_budget import common as SC
     from stages.teacher_parent_initialization.plan import differences
@@ -232,18 +245,25 @@ def derive(arm: str, init_record: Path, root: Path = REPO, design: str | Path | 
         d = DC.design_of(arm, design)
         if arm not in d["arms"]:
             raise PlanError(f"{arm!r} is not an arm of {dpath.name}")
-        src = source_plan(root)
-        rel = str(Path(init_record).resolve().relative_to(Path(root).resolve()))
-        rec_sha = sha256_file(root / rel)
-        rec = json.loads((root / rel).read_text())
-        bad = init_problems(arm, rec, rel, root)
-        if bad:
-            raise PlanError("; ".join(bad))
-        sha = rec["checkpoint"]["files_sha256"]["model.safetensors"]
-        prov = read_provenance(root / rel, rec_sha, sha)
-        if (prov["root_teacher_id"], prov["root_teacher_sha256"]) != (d["teacher"]["root_teacher_id"],
-                                                                      d["teacher"]["root_teacher_sha256"]):
-            raise PlanError("the init record names another root teacher")
+        src = source_plan(root, d)
+        rel = str(Path(init_record).resolve().relative_to(Path(root).resolve())) if init_record is not None else None
+        if expected:
+            if not DC.is_ffn_attention_allocation(arm):
+                raise PlanError(f"{arm}: an expected plan is ffn_attention_allocation's alone")
+            from stages.ffn_attention_allocation import inits as FAAI
+            rel = rel or FAAI.adopted_path(arm)
+            rec, rec_sha, sha = None, None, None
+        else:
+            rec_sha = sha256_file(root / rel)
+            rec = json.loads((root / rel).read_text())
+            bad = init_problems(arm, rec, rel, root)
+            if bad:
+                raise PlanError("; ".join(bad))
+            sha = rec["checkpoint"]["files_sha256"]["model.safetensors"]
+            prov = read_provenance(root / rel, rec_sha, sha)
+            if (prov["root_teacher_id"], prov["root_teacher_sha256"]) != (d["teacher"]["root_teacher_id"],
+                                                                          d["teacher"]["root_teacher_sha256"]):
+                raise PlanError("the init record names another root teacher")
         allowed = allowed_fields(d, arm)
         pod = d["storage"]["pod_root"]
         seeds = seeds_of(d, arm)
@@ -254,14 +274,14 @@ def derive(arm: str, init_record: Path, root: Path = REPO, design: str | Path | 
             name = unit_name(arm, u["seed"])
             a["unit"], a["arm"] = name, arm
             c = a["config"]
-            c["run_name"] = f"dmr1_{name}"
+            c["run_name"] = f"{d['training'].get('run_name_prefix', 'dmr1_')}{name}"
             c["student_path"] = f"{pod}/init/{arm}"
             c["out_dir"] = f"{pod}/{UNITS_DIR}/{name}/train"
             c["lineage"]["initialization"] = {
                 "root_teacher": {"model_id": d["teacher"]["model"], "revision": d["teacher"]["revision"]},
                 "model_safetensors_sha256": sha, "provenance": {"record": rel, "record_sha256": rec_sha}}
-            a["initialization"] = {"artifact_digest": rec["checkpoint"]["artifact_digest"],
-                                   "relay": rec["relay"]["init"], "init_record": rel}
+            a["initialization"] = {"artifact_digest": None if rec is None else rec["checkpoint"]["artifact_digest"],
+                                   "relay": None if rec is None else rec["relay"]["init"], "init_record": rel}
             reg = (d["arms"].get(arm) or {}).get("checkpoint_bytes")
             if reg:                                  #: an arm of another structure: its own sizes (deadline, relay)
                 a["bytes"] = {"save_point": int(reg["save_point"]), "final": int(reg["final_fp32"]),
@@ -299,7 +319,10 @@ def derive(arm: str, init_record: Path, root: Path = REPO, design: str | Path | 
             b = c["batch"]
             if (b["blocks_per_step"], b["micro_blocks"], b.get("context_strategy")) != (2, 1, "cross_context"):
                 raise PlanError(f"{name}: batch {b}")
-            checks[name] = {"differs_from_sob1_depth_unit": diff, "sob1_unit": u["unit"], "outside_declared": out}
+            if d["training"].get("source_plan"):
+                checks[name] = {"differs_from_source_unit": diff, "source_unit": u["unit"], "outside_declared": out}
+            else:
+                checks[name] = {"differs_from_sob1_depth_unit": diff, "sob1_unit": u["unit"], "outside_declared": out}
             units.append(a)
         if [u["seed"] for u in units] != seeds:
             raise PlanError(f"seeds {[u['seed'] for u in units]}, not the design's {seeds} for {arm}")
@@ -307,12 +330,15 @@ def derive(arm: str, init_record: Path, root: Path = REPO, design: str | Path | 
         if policy and len(seeds) != 1:          #: AGENTS.md 4.3: one seed per condition unless the design says so
             raise PlanError(f"{arm}: the design registers one seed per condition and names {seeds}")
         doc = {"schema": SCHEMA, "study_id": d["study_id"], "arm": arm,
+               **({"status": "EXPECTED: derived before the initialization exists; its identity fields are null and "
+                             "the formal plan is derived from the adopted init record"} if expected else {}),
                 "derived_from": {"path": d["training"]["derived_from"]["path"],
                                  "sha256": d["training"]["derived_from"]["sha256"]},
                 "design_sha256": sha256_file(dpath),
                 **({"training_design": {"path": str(dpath.resolve().relative_to(REPO.resolve())),
                                         "sha256": sha256_file(dpath)}} if design is not None else {}),
-                "init_record": {"path": rel, "sha256": rec_sha, "artifact_digest": rec["checkpoint"]["artifact_digest"],
+                "init_record": {"path": rel, "sha256": rec_sha,
+                                "artifact_digest": None if rec is None else rec["checkpoint"]["artifact_digest"],
                                 "model_safetensors_sha256": sha},
                 "seed_order": src["seed_order"], "unit_order": [unit_name(arm, s) for s in seeds],
                 "units_dir": UNITS_DIR, "pod_root": pod, "relay_prefix_root": d["storage"]["relay_prefix_root"],

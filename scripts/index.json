@@ -404,6 +404,18 @@
    "live_state": null
   },
   {
+   "logical_id": "ffn_attention_allocation",
+   "kind": "experiment",
+   "stage_id": "1",
+   "scripts": "scripts/stages/stage-1/ffn_attention_allocation",
+   "logs": "logs/stages/stage-1/ffn_attention_allocation",
+   "artifacts": null,
+   "configs": "configs/stages/stage-1/ffn_attention_allocation",
+   "data": null,
+   "docs": "docs/stages/stage-1/ffn_attention_allocation",
+   "live_state": null
+  },
+  {
    "logical_id": "reasoning_data",
    "kind": "experiment",
    "stage_id": "2",
