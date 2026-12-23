@@ -145,8 +145,10 @@ def commands(root: Path = REPO, *, session_commit: str = "<SESSION_COMMIT>") -> 
                                 "--granted-by", "maintainer", "--project-cap-usd", "<the decision's cap>"),
                           "gate": "the maintainer's decision (and a top-up when the funding needs one)"},
         "2_issue_build": {**cmd(LAUNCHER, "issue", "--kind", kb, "--run-id", run_b, "--expected-usd", "<proposal>",
-                                "--hard-cap-usd", "<proposal, rounded down to cents>"),
-                          "gate": "build_ready (records, not built, no pod, dev box); readiness.json beside it"},
+                                "--hard-cap-usd", "<the grant's per-session cap, unrounded>"),
+                          "gate": "build_ready (records, not built, no pod, dev box); readiness.json beside it. The "
+                                  "kind has no attempt rule: its fixed driver minutes price to the cap at the price "
+                                  "bound, so a cap rounded down is refused by the launch's all-in check (2026-12-23)"},
         "3_session_commit_and_bundle": {"shell": f"git add -A logs/stages/stage-1/ffn_attention_allocation/runs/{run_b} "
                                                  "&& git commit && git push origin HEAD:research/reasoning-inheritance",
                                         "python": "from stages.phase_c1 import bundle as B; B.stage_bundle(Path('.'), "
