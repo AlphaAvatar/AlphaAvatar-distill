@@ -1,0 +1,15 @@
+{
+ "schema": "aadistill.stage1.ffn_attention_allocation.readiness/v1",
+ "kind": "faa_train",
+ "arm": null,
+ "checked_utc": "2026-12-23T17:03:39Z",
+ "ok": true,
+ "problems": [],
+ "checks": {
+  "formal_plans": [],
+  "inits": [],
+  "central": [],
+  "account": [],
+  "dev_box": []
+ }
+}
