@@ -2,7 +2,7 @@
  "schema": "aadistill.dmr1.proposal/v1",
  "study": "FAA",
  "status": "proposed",
- "recorded_utc": "2026-12-23T09:29:31",
+ "recorded_utc": "2026-12-23T11:12:29",
  "gpus": {
   "NVIDIA L40S": 1.11
  },
@@ -22,6 +22,7 @@
    "driver_minutes": 1342.3,
    "expected_usd": 43.03,
    "per_session_hard_cap_usd": 54.7861,
+   "max_price_per_pod_hour": 2.22,
    "unit_deadline_hours": 19.09,
    "attempt_rule": {
     "schema": "aadistill.dmr1.attempt_rule/v1",
@@ -86,7 +87,9 @@
      "driver_minutes": 1310.5,
      "unit_deadline_hours": 19.09,
      "per_session_hard_cap_usd": 26.9308,
-     "expected_usd": 12.42
+     "max_price_per_pod_hour": 1.11,
+     "expected_usd": 21.19,
+     "expected_rule": "a single-arm attempt from step 0, one L40S and its 150 GB Container Disk included; an attempt from a save point: terms.failure_resume"
     },
     "faa_ffn4480_q8": {
      "attempt_rule": {
@@ -116,7 +119,9 @@
      "driver_minutes": 1132.8,
      "unit_deadline_hours": 16.13,
      "per_session_hard_cap_usd": 23.4151,
-     "expected_usd": 10.86
+     "max_price_per_pod_hour": 1.11,
+     "expected_usd": 18.28,
+     "expected_rule": "a single-arm attempt from step 0, one L40S and its 150 GB Container Disk included; an attempt from a save point: terms.failure_resume"
     }
    }
   }
@@ -353,17 +358,92 @@
     "all_in_usd": 23.4151
    }
   },
+  "one_arm_attempt_expected_usd": {
+   "faa_ffn3200_q24": 21.19,
+   "faa_ffn4480_q8": 18.28
+  },
   "failure_resume": {
-   "rule": "a later attempt of ONE arm alone (pair kind, --arm) resumes only that arm from its own last verified save point (never the other arm's or the central arm's), at what the kind's ceiling leaves after every earlier attempt's actual spend (attempt_budget)",
-   "full_one_arm_attempt_caps_usd": {
-    "faa_ffn3200_q24": 26.9308,
-    "faa_ffn4480_q8": 23.4151
+   "rule": "failure recovery only, never the first training: a later attempt of one arm alone, from that arm's own last verified save point (never the other arm's or the central arm's)",
+   "ceiling_usd": 54.7861,
+   "attempts": {
+    "faa_ffn3200_q24@4416": {
+     "arm": "faa_ffn3200_q24",
+     "from_step": 4416,
+     "training_need_minutes": 542.58,
+     "driver_minutes": 789.2,
+     "cap_needed_usd": 16.6172,
+     "cap_needed_includes": {
+      "gpu_usd": 16.3153,
+      "disk_usd": 0.3018,
+      "container_disk_gb": 150
+     },
+     "expected_usd_incl_disk": 12.65
+    },
+    "faa_ffn3200_q24@8832": {
+     "arm": "faa_ffn3200_q24",
+     "from_step": 8832,
+     "training_need_minutes": 89.21,
+     "driver_minutes": 267.8,
+     "cap_needed_usd": 6.3016,
+     "cap_needed_includes": {
+      "gpu_usd": 6.1871,
+      "disk_usd": 0.1145,
+      "container_disk_gb": 150
+     },
+     "expected_usd_incl_disk": 4.11
+    },
+    "faa_ffn4480_q8@4416": {
+     "arm": "faa_ffn4480_q8",
+     "from_step": 4416,
+     "training_need_minutes": 458.45,
+     "driver_minutes": 692.3,
+     "cap_needed_usd": 14.7001,
+     "cap_needed_includes": {
+      "gpu_usd": 14.4331,
+      "disk_usd": 0.267,
+      "container_disk_gb": 150
+     },
+     "expected_usd_incl_disk": 11.06
+    },
+    "faa_ffn4480_q8@8832": {
+     "arm": "faa_ffn4480_q8",
+     "from_step": 8832,
+     "training_need_minutes": 75.38,
+     "driver_minutes": 251.8,
+     "cap_needed_usd": 5.9851,
+     "cap_needed_includes": {
+      "gpu_usd": 5.8763,
+      "disk_usd": 0.1087,
+      "container_disk_gb": 150
+     },
+     "expected_usd_incl_disk": 3.85
+    }
    },
-   "from_mid_run_expected_usd": {
-    "faa_ffn3200_q24": 12.42,
-    "faa_ffn4480_q8": 10.86
-   },
-   "from_mid_run_rule": "expected (no bound factors): resumed from the save point at step 4,416 on one L40S: setup, a 30 min fetch, the remaining 5,285 steps, the final and both evaluations, the closeout"
+   "issuable_when": "cap_needed_usd <= min(the ceiling less every earlier attempt's actual spend, the project cap's remainder less the $1.00 reserve, the balance less the reserve) at issue (attempt_budget.available_cap); otherwise no attempt is issued and the maintainer decides",
+   "examples": {
+    "pair_spent_its_expected": {
+     "pair_spent_usd": 43.03,
+     "ceiling_left_usd": 11.75,
+     "fits_the_ceiling": {
+      "faa_ffn3200_q24@4416": false,
+      "faa_ffn3200_q24@8832": true,
+      "faa_ffn4480_q8@4416": false,
+      "faa_ffn4480_q8@8832": true
+     },
+     "note": "the ceiling alone; the project cap's and the balance's remainders at issue bind as well"
+    },
+    "pair_spent_its_cap": {
+     "pair_spent_usd": 54.7861,
+     "ceiling_left_usd": 0.0,
+     "fits_the_ceiling": {
+      "faa_ffn3200_q24@4416": false,
+      "faa_ffn3200_q24@8832": false,
+      "faa_ffn4480_q8@4416": false,
+      "faa_ffn4480_q8@8832": false
+     },
+     "note": "the ceiling alone; the project cap's and the balance's remainders at issue bind as well"
+    }
+   }
   }
  },
  "storage": {
@@ -372,23 +452,23 @@
     "stage": "1. the build session",
     "adds_bytes": 9150396416,
     "rule": "both bf16 inits, their mappings and the 1 GiB margin (the build kind's relay_need_bytes)",
-    "headroom_after_gib": 39.369
+    "headroom_after_gib": 62.228
    },
    {
     "stage": "2. the pair session's peak",
     "need_bytes": 64501037056,
     "need_gib": 60.07,
-    "headroom_at_start_gib": 39.369,
-    "slack_gib": -20.703,
-    "fits": false
+    "headroom_at_start_gib": 62.228,
+    "slack_gib": 2.157,
+    "fits": true
    },
    {
     "stage": "3. after the pair's closeout",
     "holds": "both inits and both fp32 finals (placement: relay), the closeout archives; the save points removed by the rotation",
-    "used_gib": 63.185
+    "used_gib": 40.316
    }
   ],
-  "relay_shortfall_gib": 20.703,
+  "relay_shortfall_gib": 0.0,
   "container_disk": {
    "registered_gb": {
     "pair": 200,

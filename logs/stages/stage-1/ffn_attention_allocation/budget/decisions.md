@@ -57,3 +57,35 @@ Records here follow AGENTS.md 3.2 (budget records live with the experiment).
   - two near-ties in the attention selections (0.28% / 0.05% relative), guarded by the build's re-measurement gate;
   - two L40S on one machine at Low stock.
 - Revisit when: the maintainer reviews this preparation (`docs/stages/stage-1/ffn_attention_allocation/REVIEW.md`).
+
+## 2026-12-23 (UTC) — Storage closed out and four $0 engineering repairs; READY_FOR_REVIEW again
+
+- Context: the maintainer's brief of 2026-12-23 (second, after the first review): the science stays; finish the
+  storage closeout and four $0 repairs, then submit for review. 「暂不授权 faa_build、GPU 检查或正式训练。」「不合并 main，
+  不签发或运行付费会话，不调整项目上限。」
+- Storage (decision and outcome: `logs/maintenance/decisions.md` 2026-12-23): seven finished depth-branch objects
+  retired (relay 20,038,577,728 B, dev box 28,054,028,288 B of allocated blocks), seven session bundles retired
+  (508,920,023 B of relay), and -- the relay still 1.578 GiB short at the pair's peak -- the U-FL baseline's untrained
+  init relocated to the dev box (4,007,724,076 B off the relay). Live 11:13Z: relay used 17.766 GiB, headroom 69.750
+  GiB; after the build 62.228 GiB against the pair's 60.07 GiB (slack 2.157 GiB); dev box 52.45 GiB free, 50.45 after
+  this round's writes. No storage bought, no volume.
+- Repairs (no science change; the expected plans re-derived, the unit configs and their hashes unchanged):
+  - the FFN score export runs on the operator's own device path (`stats_to` to the teacher's device) and the saved
+    table must reproduce every kept set, else the build stops (`build_driver.verify_ffn_scores`);
+  - GPU objects released and the room read before the vLLM smoke check; the smoke check is its own record bound to
+    the weights, its verdict re-derived from what was measured; a failed check is rerun on the persisted products by
+    the next attempt, never rebuilt and never passed by a flag;
+  - a partial build is taken over (directory or archive), an arm built earlier keeps its run id, adoption checks the
+    takeover against the earlier attempt's own secured record and writes every arm or none;
+  - `--max-price` is the pod's price: $1.11/h for the build and a one-arm attempt, $2.22/h for the pair.
+- Execution setting registered (both arms alike, the trainer processes only):
+  `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` (`configs/stages/stage-1/ffn_attention_allocation/execution.json`;
+  not in a unit's config or hash; not claimed bitwise-equal or a memory guarantee; the vLLM processes keep their own).
+- Resume costs corrected: an attempt is issued only when its CAP fits what the kind's ceiling leaves after every
+  earlier attempt's ACTUAL spend, the project cap's remainder and the balance less the reserve. From step 4,416 a
+  one-arm attempt needs $16.62 (24 heads) / $14.70 (8 heads) and from step 8,832 $6.30 / $5.99, the 150 GB disk
+  included; if the pair spends its expected $43.03 the ceiling leaves $11.75 (only the later resumes fit), if it
+  spends its cap nothing is left.
+- Unchanged: the proposals' caps ($1.9078 build, $54.7861 pair), the funding gap ($57.69 needed vs $11.20 left under
+  the cap and $11.20 of balance, read 11:12Z) and the proposed +$50 cap raise and $50 top-up. Nothing granted.
+- Revisit when: the maintainer reviews `docs/stages/stage-1/ffn_attention_allocation/REVIEW.md`.

@@ -127,12 +127,15 @@ def commands(root: Path = REPO, *, session_commit: str = "<SESSION_COMMIT>") -> 
     d = "scripts/stages/stage-1/ffn_attention_allocation"
     tr = C.round_doc(root)["gpu"]["container_disk_gb"]
     store = C.round_doc(root)["storage"]["local_store"]
-    price = f"{float(C.round_doc(root)['gpu']['price_bound_usd_per_hour']):.2f}"
+    per_gpu = float(C.round_doc(root)["gpu"]["price_bound_usd_per_hour"])
     c8 = session_commit[:8] if not session_commit.startswith("<") else "<C8>"
 
     def launch(kind: str, run: str, gpus: int, disk: int, extra: list[str] = ()) -> list[str]:
+        #: --max-price is the WHOLE POD's hourly price (study_engineering's parser): one L40S = the per-GPU bound, the
+        #: pair's pod = two of them
         return [PY, LAUNCHER, "launch", "--kind", kind, *extra, "--run-id", run, "--session-commit", session_commit,
-                "--bundle", f"aad_autoinit_{c8}.bundle", "--scr", f"{store}/{run}", "--max-price", price,
+                "--bundle", f"aad_autoinit_{c8}.bundle", "--scr", f"{store}/{run}",
+                "--max-price", f"{per_gpu * gpus:.2f}",
                 "--gpu-count", str(gpus), "--disk-gb", str(disk), "--create-attempts", str(CREATE_ATTEMPTS),
                 "--create-retry-seconds", str(CREATE_RETRY_SECONDS)]
     cmd = lambda *a: {"env": ENV, "argv": [PY, *a]}  # noqa: E731

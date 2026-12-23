@@ -1,0 +1,655 @@
+{
+ "schema": "aadistill.maintenance.depth_retirement/v1",
+ "recorded_utc": "2026-12-23T10:52:04Z",
+ "decision": "logs/maintenance/decisions.md, 2026-12-23 (UTC) — Depth-branch checkpoint retirement after the depth-selection exploration ended (maintainer decision)",
+ "objects": {
+  "relay_20261223_rfl_next_s20260726_final": {
+   "store": "relay",
+   "path": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/final/3ebf49798913dc75/model.safetensors",
+   "experiment": "depth_recurrence (FL-Next, R-FL-Next)",
+   "role": "R-FL-Next's seed-20260726 trained final (fp32, 16 blocks on 36 logical layers)",
+   "sealed": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_20261219_124641/evidence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/final.json",
+   "results": [
+    "logs/stages/stage-1/depth_recurrence/results/fl_next_result.json"
+   ],
+   "reconstruction": "retrain",
+   "weights_sha256": "3ebf49798913dc75c6504dee815b24d396cee478537add89aa1ab0490c8fd901",
+   "identity_matches_sealed_record": true,
+   "physical": {
+    "present": true,
+    "lfs_oid": "3ebf49798913dc75c6504dee815b24d396cee478537add89aa1ab0490c8fd901",
+    "bytes": 8015427400,
+    "paths_referencing_the_oid": [
+     "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/final/3ebf49798913dc75/model.safetensors"
+    ],
+    "frees_the_object": true
+   },
+   "completion": {
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_20261219_124641/closeout/session_completion.json": "COMPLETE"
+   },
+   "code_references": [],
+   "launchable_kinds": [
+    {
+     "kind": "v3_mse_fl_next_train",
+     "closed": false,
+     "closure": null
+    }
+   ],
+   "refused": []
+  },
+  "relay_20261223_ufl_next_s20260726_final": {
+   "store": "relay",
+   "path": "durable/stage1_depth_recurrence/depth_loop_ufl_next_mse/depth_loop_ufl_next_mse-s20260726/final/b152b15eac25a389/model.safetensors",
+   "experiment": "depth_recurrence (FL-Next, U-FL-Next)",
+   "role": "U-FL-Next's seed-20260726 trained final (fp32, 16 blocks on 36 logical layers); its untrained init is U-FL's (kept)",
+   "sealed": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_20261219_124641/evidence/depth_loop_ufl_next_mse/depth_loop_ufl_next_mse-s20260726/final.json",
+   "results": [
+    "logs/stages/stage-1/depth_recurrence/results/fl_next_result.json"
+   ],
+   "reconstruction": "retrain",
+   "weights_sha256": "b152b15eac25a389a9fa5d6712d6004fee3211956f8663f5105fbed668fff5af",
+   "identity_matches_sealed_record": true,
+   "physical": {
+    "present": true,
+    "lfs_oid": "b152b15eac25a389a9fa5d6712d6004fee3211956f8663f5105fbed668fff5af",
+    "bytes": 8015427400,
+    "paths_referencing_the_oid": [
+     "durable/stage1_depth_recurrence/depth_loop_ufl_next_mse/depth_loop_ufl_next_mse-s20260726/final/b152b15eac25a389/model.safetensors"
+    ],
+    "frees_the_object": true
+   },
+   "completion": {
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_20261219_124641/closeout/session_completion.json": "COMPLETE"
+   },
+   "code_references": [],
+   "launchable_kinds": [
+    {
+     "kind": "v3_mse_fl_next_train",
+     "closed": false,
+     "closure": null
+    }
+   ],
+   "refused": []
+  },
+  "relay_20261223_rfl_init": {
+   "store": "relay",
+   "path": "durable/stage1_depth_margin_selection/depth_margin_real_fl/init/f3775e4a4c4d8e18/init/model.safetensors",
+   "experiment": "depth_margin_selection (R-FL selection) / depth_recurrence (FL and FL-Next's R arms)",
+   "role": "R-FL's untrained 16-block init (bf16; R-FL's and R-FL-Next's training-pre init)",
+   "sealed": "logs/stages/stage-1/depth_margin_selection/inits/depth_margin_real_fl/init_record.json",
+   "results": [
+    "logs/stages/stage-1/depth_recurrence/results/v3_mse_fl_result.json",
+    "logs/stages/stage-1/depth_recurrence/results/fl_next_result.json"
+   ],
+   "reconstruction": "rebuild",
+   "weights_sha256": "e5f9947a851653e4d526493318ec15fd6f59f8d3b5b84b4f5f2416dce5a594d0",
+   "identity_matches_sealed_record": true,
+   "physical": {
+    "present": true,
+    "lfs_oid": "e5f9947a851653e4d526493318ec15fd6f59f8d3b5b84b4f5f2416dce5a594d0",
+    "bytes": 4007722928,
+    "paths_referencing_the_oid": [
+     "durable/stage1_depth_margin_selection/depth_margin_real_fl/init/f3775e4a4c4d8e18/init/model.safetensors"
+    ],
+    "frees_the_object": true
+   },
+   "completion": {
+    "logs/stages/stage-1/depth_margin_selection/runs/dms_select_fl_20261214_163419/closeout/session_completion.json": "COMPLETE",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_train_20261215_153450/closeout/session_completion.json": "COMPLETE",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_20261219_124641/closeout/session_completion.json": "COMPLETE"
+   },
+   "code_references": [
+    {
+     "file": "configs/stages/stage-1/depth_recurrence/fl_next_training_design.json",
+     "names": [
+      "e5f9947a851653e4",
+      "depth_margin_real_fl/init"
+     ],
+     "class": "design or record naming the identity (reads no byte)"
+    },
+    {
+     "file": "configs/stages/stage-1/depth_recurrence/v3_mse_fl_training_design.json",
+     "names": [
+      "e5f9947a851653e4",
+      "depth_margin_real_fl/init"
+     ],
+     "class": "design or record naming the identity (reads no byte)"
+    },
+    {
+     "file": "configs/stages/stage-1/depth_recurrence/fl_next_design.json",
+     "names": [
+      "depth_margin_real_fl/init"
+     ],
+     "class": "design or record naming the identity (reads no byte)"
+    }
+   ],
+   "launchable_kinds": [
+    {
+     "kind": "v3_mse_fl_train",
+     "closed": true,
+     "closure": {
+      "status": "CLOSED",
+      "utc": "2026-12-16T18:06:13Z",
+      "utc_basis": "date -u at the moment this block was written (logs/experiences/stage-1/records/a-record-s-time-is-read-not-typed.md)",
+      "by": "the maintainer's 2026-12-15 grant of v3_mse_fl_train (review of 649a0034; seed 20260726 only; $71.9681 per session and over every attempt, $1 reserve): both arms reached their terminal state in ONE attempt (trained, final durable, eval-set-1 complete in both modes); recorded by the agent",
+      "record": "attempt 1 v3_mse_fl_train_20261215_153450 ALL_DONE (US-MO-1, 2 x L40S, $2.18/h, 1,479.8 min): both arms 9,701 steps (exit 0, no OOM, no non-finite refusal), eight save-point rotations each, finals 30cf7115... (R-FL) and ae09d277... (U-FL) durable on the relay before the evaluations, both modes' sets complete and bound to them; the runner's teardown gate held the pod over a pair-session report path (fixed: reasoning_inheritance.launch.report_secured), the pod was then released by hand after every file was verified secured, provider confirms gone, watchdog ended (pod_gone)",
+      "spent_usd": 54.7794,
+      "by_run_usd": {
+       "v3_mse_fl_train_20261215_153450": 54.7794
+      },
+      "remainder_usd": 0.0,
+      "remainder": "void: the $17.1887 the $71.9681 ceiling left and the $1.00 reserve fund nothing, in this kind or any other",
+      "provider_settlement": "live read 2026-12-16T18:06:13Z: account balance $21.3585, spend $0.00/h, pods [], volumes [] (balance before the session $76.1433)",
+      "enforced_by": "shared.study_engineering.require_kind_open: issue and launch refuse the kind before any artifact, bundle or provider read"
+     }
+    }
+   ],
+   "refused": []
+  },
+  "devbox_20261223_ufl_merge_init": {
+   "store": "dev_box",
+   "path": "~/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/e7c526fd510dd825/init/model.safetensors",
+   "experiment": "depth_recurrence (U-FL-Merge)",
+   "role": "U-FL-Merge's untrained init (the aligned equal-weight merge of U-FL's spans, bf16)",
+   "sealed": "logs/stages/stage-1/depth_recurrence/inits/UFLM/init_record.json",
+   "results": [
+    "logs/stages/stage-1/depth_recurrence/results/ufl_merge_result.json"
+   ],
+   "reconstruction": "rebuild",
+   "weights_sha256": "0cb46f99a7aeecfe406404aa294a1fc92a8ec56b34884f1a151b27d659777b97",
+   "identity_matches_sealed_record": true,
+   "physical": {
+    "present": true,
+    "bytes": 4007722928,
+    "allocated_bytes": 4007727104,
+    "inode": 2638990,
+    "links": 1,
+    "frees_the_blocks": true
+   },
+   "completion": {
+    "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_build_20261218_105258/closeout/session_completion.json": "COMPLETE",
+    "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_train_20261218_114503/closeout/session_completion.json": "COMPLETE"
+   },
+   "code_references": [
+    {
+     "file": "configs/stages/stage-1/depth_recurrence/ufl_merge_design.json",
+     "names": [
+      "depth_loop_ufl_merge_mse/init"
+     ],
+     "class": "design or record naming the identity (reads no byte)"
+    },
+    {
+     "file": "configs/stages/stage-1/depth_recurrence/ufl_merge_training_design.json",
+     "names": [
+      "0cb46f99a7aeecfe"
+     ],
+     "class": "design or record naming the identity (reads no byte)"
+    }
+   ],
+   "launchable_kinds": [
+    {
+     "kind": "ufl_merge_train",
+     "closed": false,
+     "closure": null
+    }
+   ],
+   "refused": []
+  },
+  "devbox_20261223_ufl_merge_s20260726_final": {
+   "store": "dev_box",
+   "path": "~/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_merge_mse-s20260726/final/0a14ff10075cfd91/model.safetensors",
+   "experiment": "depth_recurrence (U-FL-Merge)",
+   "role": "U-FL-Merge's seed-20260726 trained final (fp32)",
+   "sealed": "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_train_20261218_114503/evidence/depth_loop_ufl_merge_mse-s20260726/final.json",
+   "results": [
+    "logs/stages/stage-1/depth_recurrence/results/ufl_merge_result.json"
+   ],
+   "reconstruction": "retrain",
+   "weights_sha256": "0a14ff10075cfd915280c03a719756c0d4b2861443e47c18232388ecc66a03a5",
+   "identity_matches_sealed_record": true,
+   "physical": {
+    "present": true,
+    "bytes": 8015427400,
+    "allocated_bytes": 8015433728,
+    "inode": 2757227,
+    "links": 1,
+    "frees_the_blocks": true
+   },
+   "completion": {
+    "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_train_20261218_114503/closeout/session_completion.json": "COMPLETE"
+   },
+   "code_references": [
+    {
+     "file": "configs/stages/stage-1/depth_recurrence/ufl_merge_design.json",
+     "names": [
+      "depth_loop_ufl_merge_mse-s20260726/final"
+     ],
+     "class": "design or record naming the identity (reads no byte)"
+    }
+   ],
+   "launchable_kinds": [
+    {
+     "kind": "ufl_merge_train",
+     "closed": false,
+     "closure": null
+    }
+   ],
+   "refused": []
+  },
+  "devbox_20261223_v3_mse_r_s20260726_final": {
+   "store": "dev_box",
+   "path": "~/aad-artifacts/stage1_depth_recurrence/depth_loop_real_mse-s20260726/final/8eef0301ee26eac8/model.safetensors",
+   "experiment": "depth_recurrence (V3-MSE-R)",
+   "role": "V3-MSE-R's seed-20260726 trained final (fp32)",
+   "sealed": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_train_20261212_122313/evidence/depth_loop_real_mse-s20260726/final.json",
+   "results": [
+    "logs/stages/stage-1/depth_recurrence/results/v3_mse_r_result.json"
+   ],
+   "reconstruction": "retrain",
+   "weights_sha256": "8eef0301ee26eac81906cfce6d8e3416038ee20cc61edd131f02a55730de6911",
+   "identity_matches_sealed_record": true,
+   "physical": {
+    "present": true,
+    "bytes": 8015427400,
+    "allocated_bytes": 8015433728,
+    "inode": 2503992,
+    "links": 1,
+    "frees_the_blocks": true
+   },
+   "completion": {
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_train_20261212_122313/closeout/session_completion.json": "COMPLETE"
+   },
+   "code_references": [
+    {
+     "file": "scripts/stages/stage-1/depth_merge/storage.py",
+     "names": [
+      "depth_loop_real_mse-s20260726/final"
+     ],
+     "class": "a tool whose use of these bytes was a completed relocation, archive or accounting step (no pending invocation)"
+    },
+    {
+     "file": "scripts/maintenance/consolidation/relocate_dms_option_a.py",
+     "names": [
+      "depth_loop_real_mse-s20260726/final"
+     ],
+     "class": "a tool whose use of these bytes was a completed relocation, archive or accounting step (no pending invocation)"
+    }
+   ],
+   "launchable_kinds": [
+    {
+     "kind": "v3_mse_train",
+     "closed": true,
+     "closure": {
+      "status": "CLOSED",
+      "utc": "2026-12-13T12:41:24Z",
+      "utc_basis": "date -u at the moment this block was written (logs/experiences/stage-1/records/a-record-s-time-is-read-not-typed.md)",
+      "by": "the maintainer's 2026-12-12 approval of V3-MSE-R's full experiment phase (v3_mse_train, depth_loop_real_mse, seed 20260726 only; $38 per session / $38 every attempt / $1 reserve): its single unit reached its terminal state (trained, final durable, eval-set-1 complete in both modes); recorded by the agent",
+      "record": "attempt 1 v3_mse_train_20261212_115644 RUN_FAILED at the engine check before any training (the vLLM plugin read an inner-model init's names; closeout/diagnosis.md; repaired 09e06b0d), $0.153, pod deleted, provider confirms; attempt 2 v3_mse_train_20261212_122313 ALL_DONE (OC-AU-1, $1.09/h, 1,452.8 min): 9,701 steps, final 8eef0301... durable on the relay, both modes' sets complete and bound to it, the teardown gate passed, pod deleted, provider confirms, watchdog ended (pod_gone)",
+      "spent_usd": 27.0435,
+      "by_run_usd": {
+       "v3_mse_train_20261212_115644": 0.153,
+       "v3_mse_train_20261212_122313": 26.8905
+      },
+      "remainder_usd": 0.0,
+      "remainder": "void: the $10.9565 the $38.00 ceiling left and the $1.00 reserve fund nothing, in this kind or any other",
+      "provider_settlement": "live read 2026-12-13T12:39:07+00:00: committed $1337.715, $12.285 under the $1350 cap, balance $22.3149, pods [], volumes []; recorded costs are the sessions' own (5 sessions not yet posted by the provider)",
+      "enforced_by": "shared.study_engineering.require_kind_open: issue and launch refuse the kind before any artifact, bundle or provider read"
+     }
+    }
+   ],
+   "refused": []
+  },
+  "devbox_20261223_rfl_s20260726_final": {
+   "store": "dev_box",
+   "path": "~/aad-artifacts/stage1_depth_recurrence/depth_loop_rfl_mse-s20260726/final/30cf71155f6c8c3a/model.safetensors",
+   "experiment": "depth_recurrence (the FL round, R-FL)",
+   "role": "R-FL's seed-20260726 trained final (fp32)",
+   "sealed": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_train_20261215_153450/evidence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final.json",
+   "results": [
+    "logs/stages/stage-1/depth_recurrence/results/v3_mse_fl_result.json"
+   ],
+   "reconstruction": "retrain",
+   "weights_sha256": "30cf71155f6c8c3a9a6a23ef8b4d87b376fca879475be6bde399ce5f31dbec1a",
+   "identity_matches_sealed_record": true,
+   "physical": {
+    "present": true,
+    "bytes": 8015427400,
+    "allocated_bytes": 8015433728,
+    "inode": 2756384,
+    "links": 1,
+    "frees_the_blocks": true
+   },
+   "completion": {
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_train_20261215_153450/closeout/session_completion.json": "COMPLETE"
+   },
+   "code_references": [],
+   "launchable_kinds": [
+    {
+     "kind": "v3_mse_fl_train",
+     "closed": true,
+     "closure": {
+      "status": "CLOSED",
+      "utc": "2026-12-16T18:06:13Z",
+      "utc_basis": "date -u at the moment this block was written (logs/experiences/stage-1/records/a-record-s-time-is-read-not-typed.md)",
+      "by": "the maintainer's 2026-12-15 grant of v3_mse_fl_train (review of 649a0034; seed 20260726 only; $71.9681 per session and over every attempt, $1 reserve): both arms reached their terminal state in ONE attempt (trained, final durable, eval-set-1 complete in both modes); recorded by the agent",
+      "record": "attempt 1 v3_mse_fl_train_20261215_153450 ALL_DONE (US-MO-1, 2 x L40S, $2.18/h, 1,479.8 min): both arms 9,701 steps (exit 0, no OOM, no non-finite refusal), eight save-point rotations each, finals 30cf7115... (R-FL) and ae09d277... (U-FL) durable on the relay before the evaluations, both modes' sets complete and bound to them; the runner's teardown gate held the pod over a pair-session report path (fixed: reasoning_inheritance.launch.report_secured), the pod was then released by hand after every file was verified secured, provider confirms gone, watchdog ended (pod_gone)",
+      "spent_usd": 54.7794,
+      "by_run_usd": {
+       "v3_mse_fl_train_20261215_153450": 54.7794
+      },
+      "remainder_usd": 0.0,
+      "remainder": "void: the $17.1887 the $71.9681 ceiling left and the $1.00 reserve fund nothing, in this kind or any other",
+      "provider_settlement": "live read 2026-12-16T18:06:13Z: account balance $21.3585, spend $0.00/h, pods [], volumes [] (balance before the session $76.1433)",
+      "enforced_by": "shared.study_engineering.require_kind_open: issue and launch refuse the kind before any artifact, bundle or provider read"
+     }
+    }
+   ],
+   "refused": []
+  }
+ },
+ "kept": {
+  "ufl_init": {
+   "store": "relay",
+   "path": "durable/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50/init/model.safetensors",
+   "why": "the U-FL baseline's untrained init (the maintainer's keep); ONE LFS object that U-FL's and U-FL-Next's records both name: never deleted, its place may change (--ufl-init)",
+   "physical": {
+    "present": true,
+    "lfs_oid": "22dffb40546cfe5f1ac834685dcfbb7ce623922006df634e704d965528011667",
+    "bytes": 4007722928,
+    "paths_referencing_the_oid": [
+     "durable/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50/init/model.safetensors"
+    ],
+    "frees_the_object": true
+   }
+  },
+  "ufl_s20260726_final": {
+   "store": "dev_box",
+   "path": "~/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29/model.safetensors",
+   "why": "the U-FL baseline's seed-1 final",
+   "physical": {
+    "present": true,
+    "bytes": 8015427400,
+    "allocated_bytes": 8015446016,
+    "inode": 2756406,
+    "links": 1,
+    "frees_the_blocks": true
+   }
+  },
+  "ufl_s20260801_final": {
+   "store": "dev_box",
+   "path": "~/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871/model.safetensors",
+   "why": "the U-FL baseline's seed-2 final",
+   "physical": {
+    "present": true,
+    "bytes": 8015427400,
+    "allocated_bytes": 8015433728,
+    "inode": 2760286,
+    "links": 1,
+    "frees_the_blocks": true
+   }
+  },
+  "r_init": {
+   "store": "dev_box",
+   "path": "~/aad-artifacts/stage1_depth_margin_selection/depth_margin_real/init/f7bff85acd6ddbd7/init/model.safetensors",
+   "why": "a declared consumer: AGENTS.md 4.3 (Depth initialization baseline, Reuse) names R's registered untrained init as the init of same-teacher 36 -> 16 work",
+   "physical": {
+    "present": true,
+    "bytes": 4007722928,
+    "allocated_bytes": 4007727104,
+    "inode": 2504007,
+    "links": 1,
+    "frees_the_blocks": true
+   }
+  },
+  "r_s20260726_final": {
+   "store": "dev_box",
+   "path": "~/aad-artifacts/stage1_depth_margin_selection/depth_margin_real-s20260726/final/e8b05426a82b8dd5/model.safetensors",
+   "why": "the depth baseline record (configs/stages/stage-1/depth_initialization_baseline.json, cited by AGENTS.md 4.3 and pinned by sha256 in frozen designs and authorizations) declares it a retained anchor; its resolver and the registry guard read that; no byte reader found -- retiring it changes the record and the contract (the maintainer's)",
+   "physical": {
+    "present": true,
+    "bytes": 8015427400,
+    "allocated_bytes": 8015437824,
+    "inode": 2371360,
+    "links": 1,
+    "frees_the_blocks": true
+   }
+  },
+  "r_s20260801_final": {
+   "store": "dev_box",
+   "path": "~/aad-artifacts/stage1_depth_margin_selection/depth_margin_real-s20260801/final/c3e8584820a3d42c/model.safetensors",
+   "why": "as R's seed-20260726 final",
+   "physical": {
+    "present": true,
+    "bytes": 8015427400,
+    "allocated_bytes": 8015433728,
+    "inode": 2503985,
+    "links": 1,
+    "frees_the_blocks": true
+   }
+  }
+ },
+ "evidence_check": {
+  "fl_b_result": {
+   "result": "logs/stages/stage-1/depth_recurrence/results/v3_mse_fl_result.json",
+   "identical_outside_timestamps": true,
+   "only_trajectory_bookkeeping_differs": false,
+   "differing_leaves": [],
+   "seconds": 108.3
+  },
+  "v3_mse_result": {
+   "result": "logs/stages/stage-1/depth_recurrence/results/v3_mse_r_result.json",
+   "identical_outside_timestamps": false,
+   "only_trajectory_bookkeeping_differs": true,
+   "differing_leaves": [
+    "training.R.trajectory.abandoned_step_rows",
+    "training.R.trajectory.segments.0.attempt",
+    "training.R.trajectory.segments.0.from_step",
+    "training.V3.trajectory.abandoned_step_rows",
+    "training.V3.trajectory.segments.0.attempt",
+    "training.V3.trajectory.segments.0.from_step"
+   ],
+   "seconds": 44.7
+  },
+  "ufl_merge_result": {
+   "result": "logs/stages/stage-1/depth_recurrence/results/ufl_merge_result.json",
+   "identical_outside_timestamps": true,
+   "only_trajectory_bookkeeping_differs": false,
+   "differing_leaves": [],
+   "seconds": 94.1
+  },
+  "fl_next_result": {
+   "result": "logs/stages/stage-1/depth_recurrence/results/fl_next_result.json",
+   "identical_outside_timestamps": true,
+   "only_trajectory_bookkeeping_differs": false,
+   "differing_leaves": [],
+   "seconds": 138.5
+  },
+  "ufl_seed2_result": {
+   "result": "logs/stages/stage-1/depth_recurrence/results/ufl_seed2_result.json",
+   "identical_outside_timestamps": true,
+   "only_trajectory_bookkeeping_differs": false,
+   "differing_leaves": [],
+   "seconds": 116.4
+  }
+ },
+ "apply": {
+  "applied_utc": "2026-12-23T10:56:25Z",
+  "position_at_apply": {
+   "fetched_utc": "2026-12-23T10:52:05+00:00",
+   "account_pods": [],
+   "account_volumes": []
+  },
+  "deletions": {
+   "relay_20261223_rfl_next_s20260726_final": {
+    "returncode": 0,
+    "tail": "6a21\\u578b\\u7684\\u552f\\u4e00\\u6743\\u91cd\\u526f\\u672c\\uff0c\\u4e0d\\u8981\\u6c42\\u5148\\u628a\\u5b83\\u642c\\u5230\\u53e6\\u4e00\\u5904\\u518d\\u5220\\u9664\\u3002\\u300d\",\n  \"deleted_utc\": null,\n  \"tombstone_written_utc\": null\n}\n  1 files, 7.46 GiB\n\ntombstoned and deleted: durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/final/3ebf49798913dc75/model.safetensors (DELETED)\n",
+    "read_back_absent": true
+   },
+   "relay_20261223_ufl_next_s20260726_final": {
+    "returncode": 0,
+    "tail": "6a21\\u578b\\u7684\\u552f\\u4e00\\u6743\\u91cd\\u526f\\u672c\\uff0c\\u4e0d\\u8981\\u6c42\\u5148\\u628a\\u5b83\\u642c\\u5230\\u53e6\\u4e00\\u5904\\u518d\\u5220\\u9664\\u3002\\u300d\",\n  \"deleted_utc\": null,\n  \"tombstone_written_utc\": null\n}\n  1 files, 7.46 GiB\n\ntombstoned and deleted: durable/stage1_depth_recurrence/depth_loop_ufl_next_mse/depth_loop_ufl_next_mse-s20260726/final/b152b15eac25a389/model.safetensors (DELETED)\n",
+    "read_back_absent": true
+   },
+   "relay_20261223_rfl_init": {
+    "returncode": 0,
+    "tail": "40e\\u7eed\\u7528\\u9014\\u6a21\\u578b\\u7684\\u552f\\u4e00\\u6743\\u91cd\\u526f\\u672c\\uff0c\\u4e0d\\u8981\\u6c42\\u5148\\u628a\\u5b83\\u642c\\u5230\\u53e6\\u4e00\\u5904\\u518d\\u5220\\u9664\\u3002\\u300d\"\n  },\n  \"deleted_utc\": null,\n  \"tombstone_written_utc\": null\n}\n  1 files, 3.73 GiB\n\ntombstoned and deleted: durable/stage1_depth_margin_selection/depth_margin_real_fl/init/f3775e4a4c4d8e18/init/model.safetensors (DELETED)\n",
+    "read_back_absent": true
+   },
+   "devbox_20261223_ufl_merge_init": {
+    "returncode": 0,
+    "tail": "\\u9014\\u6a21\\u578b\\u7684\\u552f\\u4e00\\u6743\\u91cd\\u526f\\u672c\\uff0c\\u4e0d\\u8981\\u6c42\\u5148\\u628a\\u5b83\\u642c\\u5230\\u53e6\\u4e00\\u5904\\u518d\\u5220\\u9664\\u3002\\u300d\",\n  \"deleted_utc\": null,\n  \"tombstone_written_utc\": null\n}\n  1 files, 3.73 GiB\n\ntombstoned and deleted: /home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/e7c526fd510dd825/init/model.safetensors (DELETED)\n",
+    "read_back_absent": true
+   },
+   "devbox_20261223_ufl_merge_s20260726_final": {
+    "returncode": 0,
+    "tail": "\\u6a21\\u578b\\u7684\\u552f\\u4e00\\u6743\\u91cd\\u526f\\u672c\\uff0c\\u4e0d\\u8981\\u6c42\\u5148\\u628a\\u5b83\\u642c\\u5230\\u53e6\\u4e00\\u5904\\u518d\\u5220\\u9664\\u3002\\u300d\",\n  \"deleted_utc\": null,\n  \"tombstone_written_utc\": null\n}\n  1 files, 7.46 GiB\n\ntombstoned and deleted: /home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_merge_mse-s20260726/final/0a14ff10075cfd91/model.safetensors (DELETED)\n",
+    "read_back_absent": true
+   },
+   "devbox_20261223_v3_mse_r_s20260726_final": {
+    "returncode": 0,
+    "tail": "4\\u6a21\\u578b\\u7684\\u552f\\u4e00\\u6743\\u91cd\\u526f\\u672c\\uff0c\\u4e0d\\u8981\\u6c42\\u5148\\u628a\\u5b83\\u642c\\u5230\\u53e6\\u4e00\\u5904\\u518d\\u5220\\u9664\\u3002\\u300d\"\n  },\n  \"deleted_utc\": null,\n  \"tombstone_written_utc\": null\n}\n  1 files, 7.46 GiB\n\ntombstoned and deleted: /home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_real_mse-s20260726/final/8eef0301ee26eac8/model.safetensors (DELETED)\n",
+    "read_back_absent": true
+   },
+   "devbox_20261223_rfl_s20260726_final": {
+    "returncode": 0,
+    "tail": "\\u9014\\u6a21\\u578b\\u7684\\u552f\\u4e00\\u6743\\u91cd\\u526f\\u672c\\uff0c\\u4e0d\\u8981\\u6c42\\u5148\\u628a\\u5b83\\u642c\\u5230\\u53e6\\u4e00\\u5904\\u518d\\u5220\\u9664\\u3002\\u300d\",\n  \"deleted_utc\": null,\n  \"tombstone_written_utc\": null\n}\n  1 files, 7.46 GiB\n\ntombstoned and deleted: /home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_rfl_mse-s20260726/final/30cf71155f6c8c3a/model.safetensors (DELETED)\n",
+    "read_back_absent": true
+   }
+  },
+  "readings_before": {
+   "relay": {
+    "utc": "2026-12-23T10:52:45Z",
+    "used_bytes": 43630853521,
+    "used_gib": 40.634,
+    "headroom_bytes": 50348425216,
+    "headroom_gib": 46.891
+   },
+   "dev_box": {
+    "utc": "2026-12-23T10:52:45Z",
+    "free_bytes": 26256510976,
+    "free_gib": 24.453,
+    "used_bytes": 175914463232,
+    "how": "shutil.disk_usage of the filesystem holding ~/aad-artifacts (the dev box's /, shared with another project: its free space also moves without this project)"
+   }
+  },
+  "readings_after": {
+   "relay": {
+    "utc": "2026-12-23T10:56:25Z",
+    "used_bytes": 23592275793,
+    "used_gib": 21.972,
+    "headroom_bytes": 70380421120,
+    "headroom_gib": 65.547
+   },
+   "dev_box": {
+    "utc": "2026-12-23T10:56:25Z",
+    "free_bytes": 51591716864,
+    "free_gib": 48.049,
+    "used_bytes": 150579257344,
+    "how": "shutil.disk_usage of the filesystem holding ~/aad-artifacts (the dev box's /, shared with another project: its free space also moves without this project)"
+   }
+  },
+  "accounting": {
+   "relay": {
+    "registered_payload_bytes": 20038577728,
+    "lfs_sum_released_bytes": 20038577728,
+    "headroom_gained_bytes": 20031995904,
+    "rule": "the LFS sum (the billing basis) and the bisected headroom read before and after; each object freed only because no other path referenced its oid"
+   },
+   "dev_box": {
+    "registered_payload_bytes": 28054005128,
+    "allocated_blocks_bytes": 28054028288,
+    "free_gained_bytes": 25335205888,
+    "rule": "single-link inodes: their allocated blocks return; df also moves with the other project on the shared disk"
+   },
+   "never_added": "the relay's and the dev box's releases are separate quantities: a dev-box release frees no relay room"
+  },
+  "evidence_before_deletion": {
+   "fl_b_result": {
+    "result": "logs/stages/stage-1/depth_recurrence/results/v3_mse_fl_result.json",
+    "identical_outside_timestamps": true,
+    "only_trajectory_bookkeeping_differs": false,
+    "differing_leaves": [],
+    "seconds": 108.3
+   },
+   "v3_mse_result": {
+    "result": "logs/stages/stage-1/depth_recurrence/results/v3_mse_r_result.json",
+    "identical_outside_timestamps": false,
+    "only_trajectory_bookkeeping_differs": true,
+    "differing_leaves": [
+     "training.R.trajectory.abandoned_step_rows",
+     "training.R.trajectory.segments.0.attempt",
+     "training.R.trajectory.segments.0.from_step",
+     "training.V3.trajectory.abandoned_step_rows",
+     "training.V3.trajectory.segments.0.attempt",
+     "training.V3.trajectory.segments.0.from_step"
+    ],
+    "seconds": 44.7
+   },
+   "ufl_merge_result": {
+    "result": "logs/stages/stage-1/depth_recurrence/results/ufl_merge_result.json",
+    "identical_outside_timestamps": true,
+    "only_trajectory_bookkeeping_differs": false,
+    "differing_leaves": [],
+    "seconds": 94.1
+   },
+   "fl_next_result": {
+    "result": "logs/stages/stage-1/depth_recurrence/results/fl_next_result.json",
+    "identical_outside_timestamps": true,
+    "only_trajectory_bookkeeping_differs": false,
+    "differing_leaves": [],
+    "seconds": 138.5
+   },
+   "ufl_seed2_result": {
+    "result": "logs/stages/stage-1/depth_recurrence/results/ufl_seed2_result.json",
+    "identical_outside_timestamps": true,
+    "only_trajectory_bookkeeping_differs": false,
+    "differing_leaves": [],
+    "seconds": 116.4
+   }
+  }
+ },
+ "evidence_after_deletion": {
+  "fl_b_result": {
+   "result": "logs/stages/stage-1/depth_recurrence/results/v3_mse_fl_result.json",
+   "identical_outside_timestamps": true,
+   "only_trajectory_bookkeeping_differs": false,
+   "differing_leaves": [],
+   "seconds": 91.9
+  },
+  "v3_mse_result": {
+   "result": "logs/stages/stage-1/depth_recurrence/results/v3_mse_r_result.json",
+   "identical_outside_timestamps": false,
+   "only_trajectory_bookkeeping_differs": true,
+   "differing_leaves": [
+    "training.R.trajectory.abandoned_step_rows",
+    "training.R.trajectory.segments.0.attempt",
+    "training.R.trajectory.segments.0.from_step",
+    "training.V3.trajectory.abandoned_step_rows",
+    "training.V3.trajectory.segments.0.attempt",
+    "training.V3.trajectory.segments.0.from_step"
+   ],
+   "seconds": 44.3
+  },
+  "ufl_merge_result": {
+   "result": "logs/stages/stage-1/depth_recurrence/results/ufl_merge_result.json",
+   "identical_outside_timestamps": true,
+   "only_trajectory_bookkeeping_differs": false,
+   "differing_leaves": [],
+   "seconds": 88.5
+  },
+  "fl_next_result": {
+   "result": "logs/stages/stage-1/depth_recurrence/results/fl_next_result.json",
+   "identical_outside_timestamps": true,
+   "only_trajectory_bookkeeping_differs": false,
+   "differing_leaves": [],
+   "seconds": 161.2
+  },
+  "ufl_seed2_result": {
+   "result": "logs/stages/stage-1/depth_recurrence/results/ufl_seed2_result.json",
+   "identical_outside_timestamps": true,
+   "only_trajectory_bookkeeping_differs": false,
+   "differing_leaves": [],
+   "seconds": 115.6
+  }
+ }
+}

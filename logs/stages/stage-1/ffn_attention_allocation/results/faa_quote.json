@@ -1,9 +1,9 @@
 {
  "schema": "aadistill.stage1.ffn_attention_allocation.quote/v1",
- "recorded_utc": "2026-12-23T09:40:49Z",
+ "recorded_utc": "2026-12-23T11:14:27Z",
  "readings": {
   "position": {
-   "fetched_utc": "2026-12-23T09:29:31+00:00",
+   "fetched_utc": "2026-12-23T11:12:29+00:00",
    "provider_billed_usd": 1503.7963,
    "committed_usd": 1503.8004,
    "project_cap_usd": 1515.0,
@@ -15,37 +15,17 @@
   },
   "relay": {
    "relay": "AlphaAvatar/aadistill-artifacts",
-   "headroom_bytes": 50348425216,
-   "headroom_gib": 46.891,
-   "refused_at_gib": 46.906,
-   "used_bytes": 43630853521,
-   "used_gib": 40.634,
-   "utc": "2026-12-23T09:30:16Z",
+   "headroom_bytes": 74893492224,
+   "headroom_gib": 69.75,
+   "refused_at_gib": 69.766,
+   "used_bytes": 19075632842,
+   "used_gib": 17.766,
+   "utc": "2026-12-23T11:13:19Z",
    "rule": "LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)",
    "lfs_paths": {
-    "durable/stage1_depth_margin_selection/depth_margin_real_fl/init/f3775e4a4c4d8e18/init/model.safetensors": [
-     "e5f9947a851653e4d526493318ec15fd6f59f8d3b5b84b4f5f2416dce5a594d0",
-     4007722928,
-     1
-    ],
-    "durable/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50/init/model.safetensors": [
-     "22dffb40546cfe5f1ac834685dcfbb7ce623922006df634e704d965528011667",
-     4007722928,
-     1
-    ],
-    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/final/3ebf49798913dc75/model.safetensors": [
-     "3ebf49798913dc75c6504dee815b24d396cee478537add89aa1ab0490c8fd901",
-     8015427400,
-     1
-    ],
     "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/statistics/48cdb4f1aeaf7e45/statistics/merge_statistics.safetensors": [
      "48cdb4f1aeaf7e459913d056d38b42828d6968fdc3b648f943f7f24aeec09732",
      4228392,
-     1
-    ],
-    "durable/stage1_depth_recurrence/depth_loop_ufl_next_mse/depth_loop_ufl_next_mse-s20260726/final/b152b15eac25a389/model.safetensors": [
-     "b152b15eac25a389a9fa5d6712d6004fee3211956f8663f5105fbed668fff5af",
-     8015427400,
      1
     ],
     "durable/stage3_sr/evidence/a_train_sr_c1_20261108_104542/stage3_units_evidence.tgz": [
@@ -91,41 +71,6 @@
     "stage3_recovery_corpus_v2/sessions.jsonl": [
      "2b4edc2e2cc16cd56dae3d340345e1a17e2c4a8baa9837650a7bf5e340fa6fcd",
      76664450,
-     1
-    ],
-    "transfer/aad_autoinit_5dcafc2e.bundle": [
-     "1fc391b38611f22f10045250751acdcc8bc39aa4761febca16b2da399893446a",
-     73047808,
-     1
-    ],
-    "transfer/aad_autoinit_5eb7d506.bundle": [
-     "92f23ecbdd071f37af334dd3e62eaf4ea0e1b6a1cfd4adf869cbda12609d00cb",
-     70379113,
-     1
-    ],
-    "transfer/aad_autoinit_607e11ac.bundle": [
-     "70a7affe56cb70225f27e7cd2ec775a0faf872315c5927cf2bbdb2cb334f1582",
-     74340521,
-     1
-    ],
-    "transfer/aad_autoinit_6dd616c4.bundle": [
-     "f6b7964efbf07ea9430f298f2c7a8af659e0af93f75d79d34fe5ffc9ee7dbeb4",
-     72224642,
-     1
-    ],
-    "transfer/aad_autoinit_a237c529.bundle": [
-     "a96b474f6cc29f7654236ebd395efd3dee7882af0217c500c80bcab7046ea049",
-     72287857,
-     1
-    ],
-    "transfer/aad_autoinit_ba037985.bundle": [
-     "3a1c6fd8e7fe394572bf65a26658e4725cdfe8e82bf45a43b2f1e1f968203400",
-     74352595,
-     1
-    ],
-    "transfer/aad_autoinit_f40ef087.bundle": [
-     "436fb0391b1b2039d82036ab44121e3d2355a9be5e5ad7ff6dec5d55a0864fe4",
-     72287487,
      1
     ],
     "transfer/stage3_sr/A-MIX-6cat-sr/4c794692a1d6072c/blocks.npz": [
@@ -273,23 +218,20 @@
   },
   "dev_box": {
    "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
-   "free_bytes": 18253414400,
-   "free_gib": 17.0,
+   "free_bytes": 56320729088,
+   "free_gib": 52.45,
    "peak_evidence_gib": 1.5,
-   "margin_after_peak_gib": 15.5,
-   "utc": "2026-12-23T09:30:16Z",
+   "margin_after_peak_gib": 50.95,
+   "utc": "2026-12-23T11:13:19Z",
    "note": "the filesystem is shared with another project; its use moves without this project"
   },
   "l40s": {
-   "read_utc": "2026-12-23T09:30:17Z",
-   "secure_price_per_hour": 1.09,
-   "stock": "Low",
-   "datacenters": null,
-   "rule": "a hint: the create's own answer decides"
+   "read_utc": "2026-12-23T11:13:20Z",
+   "listed": false
   }
  },
  "position": {
-  "fetched_utc": "2026-12-23T09:29:31+00:00",
+  "fetched_utc": "2026-12-23T11:12:29+00:00",
   "provider_billed_usd": 1503.7963,
   "committed_usd": 1503.8004,
   "project_cap_usd": 1515.0,
@@ -300,11 +242,8 @@
   "spend_per_hour": 0.0
  },
  "l40s_live": {
-  "read_utc": "2026-12-23T09:30:17Z",
-  "secure_price_per_hour": 1.09,
-  "stock": "Low",
-  "datacenters": null,
-  "rule": "a hint: the create's own answer decides"
+  "read_utc": "2026-12-23T11:13:20Z",
+  "listed": false
  },
  "price_bound_per_gpu_hour": 1.11,
  "build": {
@@ -627,22 +566,97 @@
     "all_in_usd": 23.4151
    }
   },
+  "one_arm_attempt_expected_usd": {
+   "faa_ffn3200_q24": 21.19,
+   "faa_ffn4480_q8": 18.28
+  },
   "failure_resume": {
-   "rule": "a later attempt of ONE arm alone (pair kind, --arm) resumes only that arm from its own last verified save point (never the other arm's or the central arm's), at what the kind's ceiling leaves after every earlier attempt's actual spend (attempt_budget)",
-   "full_one_arm_attempt_caps_usd": {
-    "faa_ffn3200_q24": 26.9308,
-    "faa_ffn4480_q8": 23.4151
+   "rule": "failure recovery only, never the first training: a later attempt of one arm alone, from that arm's own last verified save point (never the other arm's or the central arm's)",
+   "ceiling_usd": 54.7861,
+   "attempts": {
+    "faa_ffn3200_q24@4416": {
+     "arm": "faa_ffn3200_q24",
+     "from_step": 4416,
+     "training_need_minutes": 542.58,
+     "driver_minutes": 789.2,
+     "cap_needed_usd": 16.6172,
+     "cap_needed_includes": {
+      "gpu_usd": 16.3153,
+      "disk_usd": 0.3018,
+      "container_disk_gb": 150
+     },
+     "expected_usd_incl_disk": 12.65
+    },
+    "faa_ffn3200_q24@8832": {
+     "arm": "faa_ffn3200_q24",
+     "from_step": 8832,
+     "training_need_minutes": 89.21,
+     "driver_minutes": 267.8,
+     "cap_needed_usd": 6.3016,
+     "cap_needed_includes": {
+      "gpu_usd": 6.1871,
+      "disk_usd": 0.1145,
+      "container_disk_gb": 150
+     },
+     "expected_usd_incl_disk": 4.11
+    },
+    "faa_ffn4480_q8@4416": {
+     "arm": "faa_ffn4480_q8",
+     "from_step": 4416,
+     "training_need_minutes": 458.45,
+     "driver_minutes": 692.3,
+     "cap_needed_usd": 14.7001,
+     "cap_needed_includes": {
+      "gpu_usd": 14.4331,
+      "disk_usd": 0.267,
+      "container_disk_gb": 150
+     },
+     "expected_usd_incl_disk": 11.06
+    },
+    "faa_ffn4480_q8@8832": {
+     "arm": "faa_ffn4480_q8",
+     "from_step": 8832,
+     "training_need_minutes": 75.38,
+     "driver_minutes": 251.8,
+     "cap_needed_usd": 5.9851,
+     "cap_needed_includes": {
+      "gpu_usd": 5.8763,
+      "disk_usd": 0.1087,
+      "container_disk_gb": 150
+     },
+     "expected_usd_incl_disk": 3.85
+    }
    },
-   "from_mid_run_expected_usd": {
-    "faa_ffn3200_q24": 12.42,
-    "faa_ffn4480_q8": 10.86
-   },
-   "from_mid_run_rule": "expected (no bound factors): resumed from the save point at step 4,416 on one L40S: setup, a 30 min fetch, the remaining 5,285 steps, the final and both evaluations, the closeout"
+   "issuable_when": "cap_needed_usd <= min(the ceiling less every earlier attempt's actual spend, the project cap's remainder less the $1.00 reserve, the balance less the reserve) at issue (attempt_budget.available_cap); otherwise no attempt is issued and the maintainer decides",
+   "examples": {
+    "pair_spent_its_expected": {
+     "pair_spent_usd": 43.03,
+     "ceiling_left_usd": 11.75,
+     "fits_the_ceiling": {
+      "faa_ffn3200_q24@4416": false,
+      "faa_ffn3200_q24@8832": true,
+      "faa_ffn4480_q8@4416": false,
+      "faa_ffn4480_q8@8832": true
+     },
+     "note": "the ceiling alone; the project cap's and the balance's remainders at issue bind as well"
+    },
+    "pair_spent_its_cap": {
+     "pair_spent_usd": 54.7861,
+     "ceiling_left_usd": 0.0,
+     "fits_the_ceiling": {
+      "faa_ffn3200_q24@4416": false,
+      "faa_ffn3200_q24@8832": false,
+      "faa_ffn4480_q8@4416": false,
+      "faa_ffn4480_q8@8832": false
+     },
+     "note": "the ceiling alone; the project cap's and the balance's remainders at issue bind as well"
+    }
+   }
   }
  },
  "storage": {
   "schema": "aadistill.stage1.ffn_attention_allocation.storage/v1",
-  "recorded_utc": "2026-12-23T09:40:49Z",
+  "recorded_utc": "2026-12-23T11:14:27Z",
   "container_disk": {
    "registered_gb": {
     "pair": 200,
@@ -664,32 +678,32 @@
    "basis": "FL's method with this round's sizes: shared = image and environments (20 GB, the one estimate, never measured on a pod) + the teacher's weights + the A-MIX pack + the battery (measured here); per arm = init + two save points + the largest file of a verifying download (the AdamW state, 8T); evaluation packages are hard links; both arms' peaks assumed at once (the synchronized start puts their save points at the same steps)"
   },
   "relay": {
-   "read_utc": "2026-12-23T09:30:16Z",
-   "capacity_bytes": 93979278737,
-   "capacity_gib": 87.525,
+   "read_utc": "2026-12-23T11:13:19Z",
+   "capacity_bytes": 93969125066,
+   "capacity_gib": 87.516,
    "now": {
-    "used_gib": 40.634,
-    "headroom_gib": 46.891
+    "used_gib": 17.766,
+    "headroom_gib": 69.75
    },
    "stages": [
     {
      "stage": "1. the build session",
      "adds_bytes": 9150396416,
      "rule": "both bf16 inits, their mappings and the 1 GiB margin (the build kind's relay_need_bytes)",
-     "headroom_after_gib": 39.369
+     "headroom_after_gib": 62.228
     },
     {
      "stage": "2. the pair session's peak",
      "need_bytes": 64501037056,
      "need_gib": 60.07,
-     "headroom_at_start_gib": 39.369,
-     "slack_gib": -20.703,
-     "fits": false
+     "headroom_at_start_gib": 62.228,
+     "slack_gib": 2.157,
+     "fits": true
     },
     {
      "stage": "3. after the pair's closeout",
      "holds": "both inits and both fp32 finals (placement: relay), the closeout archives; the save points removed by the rotation",
-     "used_gib": 63.185
+     "used_gib": 40.316
     }
    ],
    "pair_need": {
@@ -738,123 +752,94 @@
      }
     }
    },
-   "shortfall_gib": 20.703,
+   "shortfall_gib": 0.0,
    "relocation_candidates": {
-    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/": {
-     "bytes": 8015427400,
-     "gib": 7.465,
-     "objects": 1,
-     "kept_by": "R-FL-Next's final (FL-Next ACCEPTED 2026-12-20: finals kept as registered)"
-    },
-    "durable/stage1_depth_recurrence/depth_loop_ufl_next_mse/": {
-     "bytes": 8015427400,
-     "gib": 7.465,
-     "objects": 1,
-     "kept_by": "U-FL-Next's final (FL-Next ACCEPTED 2026-12-20: finals kept as registered)"
-    },
-    "durable/stage1_depth_margin_selection/depth_margin_real_fl/": {
-     "bytes": 4007722928,
-     "gib": 3.732,
-     "objects": 1,
-     "kept_by": "R-FL's untrained init (the FL round: FL inits kept)"
-    },
     "durable/stage1_depth_margin_selection/depth_uniform_fl/": {
-     "bytes": 4007722928,
-     "gib": 3.732,
-     "objects": 1,
-     "kept_by": "U-FL's untrained init (the fixed structural reference's init, kept)"
+     "bytes": 0,
+     "gib": 0.0,
+     "objects": 0,
+     "kept_by": "U-FL's untrained init (the baseline's, KEPT: it may change place by a verified relocation, never be deleted; relocate_dms_option_a.py --ufl-init)"
     }
    },
-   "relocation_candidates_total_gib": 22.395,
+   "relocation_candidates_total_gib": 0.0,
    "not_considered": "buying HF storage or a network volume (not authorized); deleting a protected or kept weight; a save point on the dev box (its uplink makes a restore take hours)",
    "rule": "used = the sum of list_lfs_files (the billing basis); capacity = used + the bisected headroom; each object counted once by its sha256; the pair's need from session.pair_relay_need (re-derived at the launch's relay_room gate on the formal plans)"
   },
   "dev_box": {
-   "read_utc": "2026-12-23T09:30:16Z",
-   "free_gib_now": 17.0,
+   "read_utc": "2026-12-23T11:13:19Z",
+   "free_gib_now": 52.453,
    "reserve_gib": 2.0,
    "stages": [
     {
      "stage": "1. build closeout (evidence, the FFN score table)",
      "adds_bytes": 536870912,
-     "free_after_gib": 16.5,
+     "free_after_gib": 51.953,
      "reserve_kept": true
     },
     {
      "stage": "2. pair closeout (both arms' evidence and sets)",
      "adds_bytes": 1610612736,
-     "free_after_gib": 15.0,
+     "free_after_gib": 50.453,
      "reserve_kept": true
     }
    ],
    "with_relocations_for_the_relay_shortfall": {
-    "relocated_gib_at_least": 20.703,
-    "free_after_gib": -5.703,
-    "reserve_kept": false
+    "relocated_gib_at_least": 0.0,
+    "free_after_gib": 50.453,
+    "reserve_kept": true
    },
    "cleanup_checked": [
+    {
+     "path": "the depth branches' weights (relay and dev box)",
+     "finding": "retired 2026-12-23 by the maintainer's decision (logs/maintenance/storage/depth_retirement_20261223.json); R's init and finals and the U-FL baseline's kept"
+    },
+    {
+     "path": "the relay's session code bundles",
+     "finding": "seven retired 2026-12-23 (their commits on the remote; relay_bundle_tombstones_20261223)"
+    },
     {
      "path": "~/AlphaAvatar-distill/.scratch/research_a and ~/aad-artifacts/research_a/scratch_evidence_20261110",
      "finding": "hard links (link count 2): one physical copy, nothing to reclaim"
     },
     {
-     "path": "~/aad-artifacts/stage1_single_operator_budget/ffn_attention-s20260726/final",
-     "finding": "the central final's weights were already retired (tombstone devbox_20261206_*): 24 KiB left"
+     "path": "the HF cache, the teacher, the A-MIX pack, calibration inputs, the wheelhouses",
+     "finding": "FAA's inputs and environment (or offline readers'): kept"
     }
    ],
    "cleanup_rule": "only temporaries or duplicates proven rebuildable, unreferenced and held elsewhere; no protected or only copy; the shared home directory's caches (uv, editors) are not this project's to delete",
    "rule": "free = df of the filesystem the local store is on; each stage's evidence at its registered bound"
   },
-  "options": {
-   "shortfall_gib": 20.703,
-   "dev_box_free_after_this_round_gib": 15.0,
-   "dev_box_kept_weights": {
-    "~/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_merge_mse": {
-     "gib": 3.732,
-     "kept_by": "U-FL-Merge's init (round COMPLETE 2026-12-19, below U-FL and R; kept)"
+  "decision": {
+   "decision": "maintainer brief 2026-12-23, items 1-2 (logs/maintenance/decisions.md 2026-12-23)",
+   "done": {
+    "depth_branch_retirements": {
+     "record": "logs/maintenance/storage/depth_retirement_20261223.json",
+     "sha256": "76ab6f34e6fb24c3e8808f3fca4e451446457ec249efcf418536f38035af68fb"
     },
-    "~/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_merge_mse-s20260726": {
-     "gib": 7.465,
-     "kept_by": "U-FL-Merge's final (kept)"
+    "session_bundle_retirement": {
+     "record": "logs/maintenance/inventories/relay_bundle_tombstones_20261223.json",
+     "sha256": "220638d5b0d8b0dd1ea9d1c2b19092a638b608744343f95dfe2367b8983647e1"
     },
-    "~/aad-artifacts/stage1_depth_recurrence/depth_loop_real_mse-s20260726": {
-     "gib": 7.465,
-     "kept_by": "V3-MSE-R's final (kept)"
-    },
-    "~/aad-artifacts/stage1_depth_recurrence/depth_loop_rfl_mse-s20260726": {
-     "gib": 7.465,
-     "kept_by": "R-FL's final (FL reviewed 2026-12-17: finals kept; no further R-FL seed)"
+    "ufl_init_relocation": {
+     "record": "logs/maintenance/storage/relocation_ufl_init_20261223.json",
+     "sha256": "329158171f31616dcf7c9725e7a3b5d435e7aee9bbf0c77ac3860b994a9cdda5",
+     "kept_on": "dev_box",
+     "path": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50",
+     "relay_copy_retired": true
     }
    },
-   "options": {
-    "A_relocate_all_four": {
-     "moves": "FL-Next's two finals and the two FL inits: relay -> dev box",
-     "relay_slack_at_pair_peak_gib": 1.692,
-     "dev_box_free_after_gib": -7.395,
-     "fits": false,
-     "needs": "the maintainer's decision to relocate the four (verified relocation, tombstone of the relay copy); the dev box cannot hold them without B or C"
-    },
-    "B_relocate_all_four_and_retire_ufl_merge": {
-     "moves": "A, plus U-FL-Merge's init and final retired",
-     "relay_slack_at_pair_peak_gib": 1.692,
-     "dev_box_free_after_gib": 3.802,
-     "fits": true,
-     "needs": "the maintainer's decision to relocate the four AND to retire U-FL-Merge's init and final on the dev box (2.5: consumer audit, tombstone)"
-    },
-    "C_retire_fl_next_finals_relocate_fl_inits": {
-     "moves": "FL-Next's finals retired on the relay; the FL inits relay -> dev box",
-     "relay_slack_at_pair_peak_gib": 1.692,
-     "dev_box_free_after_gib": 7.535,
-     "fits": true,
-     "needs": "the maintainer's decision to retire FL-Next's two finals (2.5: consumer audit, tombstone) and to relocate the two FL inits"
-    },
-    "D_buy_hf_storage": {
+   "shortfall_gib": 0.0,
+   "dev_box_free_after_this_round_gib": 50.453,
+   "rows": {
+    "no_relocation": {
      "moves": "nothing",
-     "needs": "a storage purchase decision (not a default; the brief excludes it unless the maintainer decides)",
-     "relay_gib_to_buy_at_least": 20.703
+     "relay_slack_at_pair_peak_gib": 2.157,
+     "dev_box_free_after_gib": 50.453,
+     "fits": true
     }
    },
-   "rule": "no option is taken here; the U-FL init stays wherever it is kept (the fixed structural reference's init); a protected anchor or an only copy is never deleted"
+   "takes": "nothing more",
+   "rule": "the U-FL init moves only when the relay is still short; it is never deleted; no storage is bought and no network volume is created; a dev-box release frees no relay room"
   },
   "physical_objects": "every relay and dev-box object counted once by its sha256"
  },

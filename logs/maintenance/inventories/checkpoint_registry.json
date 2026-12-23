@@ -1,7 +1,7 @@
 {
   "schema": "aadistill.checkpoint_registry/v2",
-  "created_utc": "2026-12-14T20:12:33+00:00",
-  "command": "scripts/maintenance/consolidation/build_checkpoint_registry.py --hash --relay --out logs/maintenance/inventories/checkpoint_registry.json",
+  "created_utc": "2026-12-23T11:24:29+00:00",
+  "command": "scripts/maintenance/consolidation/build_checkpoint_registry.py --hash --relay",
   "hashed": true,
   "scope": "every checkpoint and weight artifact in the three storage areas: local artifacts/, the relay, and anything git tracks",
   "deletion_rule": "a checkpoint may be deleted only if it is not protected, no never_delete clause applies, its scientific status is recorded elsewhere, its hash is in this registry, and a tombstone is written to logs/maintenance/inventories/checkpoint_tombstones.json",
@@ -1498,103 +1498,51 @@
       "_identity_survives_zero_copies": "this entry is derived from its scientific owner, not from the physical inventory, so it remains here when the bytes do not",
       "materialization": "the dev-box copy (local_copies; placed by a verified relocation, its retention record): re-uploaded to the relay and verified by a fresh download before a pod needs it"
     },
-    "stage1_v3_mse_r_s20260726_final": {
-      "artifact_id": "stage1_v3_mse_r_s20260726_final",
-      "role": "V3-MSE-R's seed-20260726 final (fp32, 16 blocks on 36 logical layers): the V3 FL recoveries' direct control",
+    "stage1_fl_init_depth_uniform_fl": {
+      "artifact_id": "stage1_fl_init_depth_uniform_fl",
+      "role": "U-FL-16's untrained init (bf16): the U-FL baseline's initialization",
       "identity": {
-        "model_safetensors_sha256": "8eef0301ee26eac81906cfce6d8e3416038ee20cc61edd131f02a55730de6911"
+        "model_safetensors_sha256": "22dffb40546cfe5f1ac834685dcfbb7ce623922006df634e704d965528011667"
       },
-      "identity_owner": "logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_real_mse.json",
+      "identity_owner": "logs/stages/stage-1/depth_margin_selection/inits/depth_uniform_fl/init_record.json",
       "relay_copy": null,
       "retention": "canonical",
       "protected": true,
       "consumers": [
-        "V3-MSE-R-FL and V3-MSE-U-FL's direct control (maintainer brief 2026-12-15)"
+        "the U-FL baseline (the fixed structural reference, maintainer 2026-12-22): U-FL's recurrent init record (logs/stages/stage-1/depth_recurrence/inits/UFL), and U-FL-Next's, which names the same object"
       ],
       "open_consumers": [
-        "V3-MSE-R-FL and V3-MSE-U-FL's direct control (maintainer brief 2026-12-15)"
+        "the U-FL baseline (the fixed structural reference, maintainer 2026-12-22): U-FL's recurrent init record (logs/stages/stage-1/depth_recurrence/inits/UFL), and U-FL-Next's, which names the same object"
       ],
-      "_kept_for": "a protected model (maintainer brief 2026-12-15, section 3)",
+      "_kept_for": "the U-FL baseline's initialization (the maintainer's keep of 2026-12-23)",
       "local_copies": [
-        "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_real_mse-s20260726/final/8eef0301ee26eac8"
+        "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50/init"
       ],
       "copies": 1,
       "all_copies_identity_verified": true,
       "tombstone": {
         "record": "logs/maintenance/inventories/checkpoint_tombstones.json",
-        "canonical_id": "relay_phase_b_v3_mse_r_final_8eef0301ee26eac8",
-        "deleted_utc": "2026-12-14T19:53:30Z",
-        "reason": "relocation to the dev box (the 2026-12-15 brief, Phase B's relay room): the protected model is kept on the dev box, verified file by file, structurally and registered; the relay copy is redundant and its room is Phase B's two save-point rotations"
+        "canonical_id": "relay_20261223_ufl_init_copy_22dffb40546cfe5f",
+        "deleted_utc": "2026-12-23T11:12:21Z",
+        "reason": "relocation to the dev box (maintainer brief 2026-12-23): the U-FL baseline's init is KEPT on the dev box, verified file by file, structurally and registered; the relay copy is redundant and its room is FAA's pair session"
       },
       "lifecycle": "retained_local",
-      "reconstruction": "retrain logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_real_mse.json (new weights)",
+      "reconstruction": "rebuild from the root teacher's kept blocks (inits.build; byte identity not verified)",
       "_identity_survives_zero_copies": "this entry is derived from its scientific owner, not from the physical inventory, so it remains here when the bytes do not",
       "materialization": "the dev-box copy (local_copies; placed by a verified relocation, its retention record): re-uploaded to the relay and verified by a fresh download before a pod needs it"
-    },
-    "stage1_fl_init_depth_margin_real_fl": {
-      "artifact_id": "stage1_fl_init_depth_margin_real_fl",
-      "role": "R-FL's untrained init (bf16): V3-MSE-R-FL's initialization",
-      "identity": {
-        "model_safetensors_sha256": "e5f9947a851653e4d526493318ec15fd6f59f8d3b5b84b4f5f2416dce5a594d0"
-      },
-      "identity_owner": "logs/stages/stage-1/depth_margin_selection/inits/depth_margin_real_fl/init_record.json",
-      "relay_copy": "durable/stage1_depth_margin_selection/depth_margin_real_fl/init/f3775e4a4c4d8e18/init/model.safetensors",
-      "retention": "canonical",
-      "protected": true,
-      "consumers": [
-        "v3_mse_fl_train (V3-MSE-R-FL / V3-MSE-U-FL), awaiting its grant"
-      ],
-      "open_consumers": [
-        "v3_mse_fl_train (V3-MSE-R-FL / V3-MSE-U-FL), awaiting its grant"
-      ],
-      "_kept_for": "the current experiment's initialization (kept on the relay for Phase B)",
-      "local_copies": [],
-      "copies": 0,
-      "all_copies_identity_verified": false,
-      "tombstone": null,
-      "lifecycle": "no_local_copy",
-      "reconstruction": "rebuild from the root teacher's kept blocks (inits.build; byte identity not verified)",
-      "_identity_survives_zero_copies": "this entry is derived from its scientific owner, not from the physical inventory, so it remains here when the bytes do not",
-      "materialization": "the relay copy durable/stage1_depth_margin_selection/depth_margin_real_fl/init/f3775e4a4c4d8e18/init/model.safetensors: staged to a pod as a relay input, verified by sha256"
-    },
-    "stage1_fl_init_depth_uniform_fl": {
-      "artifact_id": "stage1_fl_init_depth_uniform_fl",
-      "role": "U-FL-16's untrained init (bf16): V3-MSE-U-FL's initialization",
-      "identity": {
-        "model_safetensors_sha256": "22dffb40546cfe5f1ac834685dcfbb7ce623922006df634e704d965528011667"
-      },
-      "identity_owner": "logs/stages/stage-1/depth_margin_selection/inits/depth_uniform_fl/init_record.json",
-      "relay_copy": "durable/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50/init/model.safetensors",
-      "retention": "canonical",
-      "protected": true,
-      "consumers": [
-        "v3_mse_fl_train (V3-MSE-R-FL / V3-MSE-U-FL), awaiting its grant"
-      ],
-      "open_consumers": [
-        "v3_mse_fl_train (V3-MSE-R-FL / V3-MSE-U-FL), awaiting its grant"
-      ],
-      "_kept_for": "the current experiment's initialization (kept on the relay for Phase B)",
-      "local_copies": [],
-      "copies": 0,
-      "all_copies_identity_verified": false,
-      "tombstone": null,
-      "lifecycle": "no_local_copy",
-      "reconstruction": "rebuild from the root teacher's kept blocks (inits.build; byte identity not verified)",
-      "_identity_survives_zero_copies": "this entry is derived from its scientific owner, not from the physical inventory, so it remains here when the bytes do not",
-      "materialization": "the relay copy durable/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50/init/model.safetensors: staged to a pod as a relay input, verified by sha256"
     }
   },
   "local": {
-    "n_units": 166,
-    "n_weight_files": 147,
-    "total_bytes": 37736878097,
-    "total_human": "35.145 GiB",
-    "artifacts_tree_bytes": 19016151415,
-    "external_store_tree_bytes": 43809039476,
+    "n_units": 170,
+    "n_weight_files": 151,
+    "total_bytes": 49768503889,
+    "total_human": "46.351 GiB",
+    "artifacts_tree_bytes": 18524190900,
+    "external_store_tree_bytes": 57177897187,
     "by_store": {
       "external_store": {
-        "units": 123,
-        "bytes": 34019973301
+        "units": 127,
+        "bytes": 46051599093
       },
       "repo_artifacts": {
         "units": 43,
@@ -1604,28 +1552,24 @@
     "proposed_disposition": {
       "keep": 18,
       "retire": 2,
-      "review": 146
+      "review": 150
     },
     "proposed_disposition_bytes": {
       "keep": 15786843290,
       "retire": 67747076,
-      "review": 21882287731
+      "review": 33913913523
     }
   },
   "relay": {
     "repo": "AlphaAvatar/aadistill-artifacts",
     "queried": true,
-    "queried_utc": "2026-12-14T20:09:43+00:00",
-    "n_files": 1356,
-    "total_bytes": 27936906659,
+    "queried_utc": "2026-12-23T11:19:47+00:00",
+    "n_files": 1362,
+    "total_bytes": 19929164094,
     "by_prefix": {
       "transfer": {
-        "files": 326,
-        "bytes": 8701983497
-      },
-      "durable": {
-        "files": 87,
-        "bytes": 8621198636
+        "files": 327,
+        "bytes": 8705422127
       },
       "permanent_controls": {
         "files": 18,
@@ -1642,6 +1586,10 @@
       "stage3_recovery_corpus_v2": {
         "files": 9,
         "bytes": 1015033375
+      },
+      "durable": {
+        "files": 92,
+        "bytes": 610016923
       },
       "e1_scaling_20260801": {
         "files": 306,
@@ -1717,7 +1665,7 @@
       },
       ".gitattributes": {
         "files": 1,
-        "bytes": 64317
+        "bytes": 64835
       },
       "c1_preserved_probes": {
         "files": 18,
@@ -1732,7 +1680,7 @@
     "files": [
       {
         "path": ".gitattributes",
-        "size_bytes": 64317,
+        "size_bytes": 64835,
         "sha256": null
       },
       {
@@ -1986,28 +1934,8 @@
         "sha256": null
       },
       {
-        "path": "durable/stage1_depth_margin_selection/depth_margin_real_fl/init/f3775e4a4c4d8e18/init/model.safetensors",
-        "size_bytes": 4007722928,
-        "sha256": "e5f9947a851653e4d526493318ec15fd6f59f8d3b5b84b4f5f2416dce5a594d0"
-      },
-      {
         "path": "durable/stage1_depth_margin_selection/depth_margin_real_fl/init/f3775e4a4c4d8e18/record.json",
         "size_bytes": 754,
-        "sha256": null
-      },
-      {
-        "path": "durable/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50/init/config.json",
-        "size_bytes": 1148,
-        "sha256": null
-      },
-      {
-        "path": "durable/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50/init/model.safetensors",
-        "size_bytes": 4007722928,
-        "sha256": "22dffb40546cfe5f1ac834685dcfbb7ce623922006df634e704d965528011667"
-      },
-      {
-        "path": "durable/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50/record.json",
-        "size_bytes": 751,
         "sha256": null
       },
       {
@@ -2081,6 +2009,26 @@
         "sha256": "700a89c974ef1b3e57aff3ad931f026183c1cd6b78825bf871c5084c23b6c2b2"
       },
       {
+        "path": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/final/3ebf49798913dc75/config.json",
+        "size_bytes": 1943,
+        "sha256": null
+      },
+      {
+        "path": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/final/3ebf49798913dc75/generation_config.json",
+        "size_bytes": 143,
+        "sha256": null
+      },
+      {
+        "path": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/final/3ebf49798913dc75/record.json",
+        "size_bytes": 1281,
+        "sha256": null
+      },
+      {
+        "path": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/final/3ebf49798913dc75/run_completion.json",
+        "size_bytes": 15458,
+        "sha256": null
+      },
+      {
         "path": "durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/final/2cfa7bedb87afa3d/config.json",
         "size_bytes": 1941,
         "sha256": null
@@ -2098,6 +2046,31 @@
       {
         "path": "durable/stage1_depth_recurrence/depth_loop_split/depth_loop_split-s20260726/final/2cfa7bedb87afa3d/run_completion_resume_step009701.json",
         "size_bytes": 12204,
+        "sha256": null
+      },
+      {
+        "path": "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/statistics/48cdb4f1aeaf7e45/statistics/merge_statistics.safetensors",
+        "size_bytes": 4228392,
+        "sha256": "48cdb4f1aeaf7e459913d056d38b42828d6968fdc3b648f943f7f24aeec09732"
+      },
+      {
+        "path": "durable/stage1_depth_recurrence/depth_loop_ufl_next_mse/depth_loop_ufl_next_mse-s20260726/final/b152b15eac25a389/config.json",
+        "size_bytes": 1939,
+        "sha256": null
+      },
+      {
+        "path": "durable/stage1_depth_recurrence/depth_loop_ufl_next_mse/depth_loop_ufl_next_mse-s20260726/final/b152b15eac25a389/generation_config.json",
+        "size_bytes": 143,
+        "sha256": null
+      },
+      {
+        "path": "durable/stage1_depth_recurrence/depth_loop_ufl_next_mse/depth_loop_ufl_next_mse-s20260726/final/b152b15eac25a389/record.json",
+        "size_bytes": 1281,
+        "sha256": null
+      },
+      {
+        "path": "durable/stage1_depth_recurrence/depth_loop_ufl_next_mse/depth_loop_ufl_next_mse-s20260726/final/b152b15eac25a389/run_completion.json",
+        "size_bytes": 15462,
         "sha256": null
       },
       {
@@ -6284,6 +6257,11 @@
         "path": "transfer/repo_e2p1g_20260803.bundle",
         "size_bytes": 1612229,
         "sha256": "eeb76d110b44df391f7c266141ccbee239faddc4455e2e3c516a0a812fd704a7"
+      },
+      {
+        "path": "transfer/stage1_depth_recurrence/ufl_merge_build_20261218_094817/resume_ufl_merge_build_20261218_094817.tgz",
+        "size_bytes": 3438630,
+        "sha256": "c293e3db6cc4a559f2be0a1e2bc8448b83d4bc4408b7045736489ba9188b6013"
       },
       {
         "path": "transfer/stage2_data_20260726.tar.zst",
@@ -12808,12 +12786,12 @@
   ],
   "checkpoints": [
     {
-      "canonical_name": "8eef0301ee26eac8",
+      "canonical_name": "a8dac0ac49702871",
       "kind": "checkpoint",
       "store": "external_store",
-      "path_local": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_real_mse-s20260726/final/8eef0301ee26eac8",
+      "path_local": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871",
       "weight_files": [
-        "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_real_mse-s20260726/final/8eef0301ee26eac8/model.safetensors"
+        "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_mse-s20260801/final/a8dac0ac49702871/model.safetensors"
       ],
       "experiment": "unknown",
       "role": "unclassified",
@@ -12828,23 +12806,74 @@
         "num_key_value_heads": 8,
         "vocab_size": 151936
       },
-      "size_bytes": 8015444943,
+      "size_bytes": 8015444941,
       "size_human": "7.465 GiB",
-      "weights_sha256": "8eef0301ee26eac81906cfce6d8e3416038ee20cc61edd131f02a55730de6911",
-      "config_sha256": "7b11f51682b1933a5967ccbecc4e29f2a7fabac674ace6f5121681a2da13c1a8",
+      "weights_sha256": "a8dac0ac49702871562d64eed1a80fad309f3d6d9399381e46d8b6deacbca8f4",
+      "config_sha256": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
       "referenced_by": [
-        "docs/stages/stage-1/depth_recurrence/V3_MSE_R_RESULT.md",
-        "logs/maintenance/decisions.md",
+        "docs/stages/stage-1/depth_recurrence/UFL_SEED2.md",
         "logs/maintenance/inventories/checkpoint_registry.json",
         "logs/maintenance/inventories/checkpoint_tombstones.json",
-        "logs/maintenance/storage/relocation_fl_phase_b_20261214.json",
-        "logs/stages/stage-1/depth_recurrence/results/v3_mse_r_posthoc.json",
-        "logs/stages/stage-1/depth_recurrence/results/v3_mse_r_result.json",
-        "logs/stages/stage-1/depth_recurrence/runs/v3_mse_train_20261212_122313/closeout/session_completion.json",
-        "logs/stages/stage-1/depth_recurrence/runs/v3_mse_train_20261212_122313/evidence/depth_loop_real_mse-s20260726/evaluation_non_thinking/completion.json",
-        "logs/stages/stage-1/depth_recurrence/runs/v3_mse_train_20261212_122313/evidence/depth_loop_real_mse-s20260726/evaluation_non_thinking/packages.json",
-        "logs/stages/stage-1/depth_recurrence/runs/v3_mse_train_20261212_122313/evidence/depth_loop_real_mse-s20260726/evaluation_thinking/completion.json",
-        "logs/stages/stage-1/depth_recurrence/runs/v3_mse_train_20261212_122313/evidence/depth_loop_real_mse-s20260726/evaluation_thinking/packages.json"
+        "logs/maintenance/storage/depth_retirement_20261223.json",
+        "logs/stages/stage-1/depth_recurrence/budget/decisions.md",
+        "logs/stages/stage-1/depth_recurrence/results/ufl_seed2_result.json",
+        "logs/stages/stage-1/depth_recurrence/runs/v3_mse_ufl_train_s20260801_20261221_060914/closeout/session_completion.json",
+        "logs/stages/stage-1/depth_recurrence/runs/v3_mse_ufl_train_s20260801_20261221_060914/evidence/depth_loop_ufl_mse-s20260801/evaluation_non_thinking/completion.json",
+        "logs/stages/stage-1/depth_recurrence/runs/v3_mse_ufl_train_s20260801_20261221_060914/evidence/depth_loop_ufl_mse-s20260801/evaluation_non_thinking/packages.json",
+        "logs/stages/stage-1/depth_recurrence/runs/v3_mse_ufl_train_s20260801_20261221_060914/evidence/depth_loop_ufl_mse-s20260801/evaluation_thinking/completion.json",
+        "logs/stages/stage-1/depth_recurrence/runs/v3_mse_ufl_train_s20260801_20261221_060914/evidence/depth_loop_ufl_mse-s20260801/evaluation_thinking/packages.json",
+        "logs/stages/stage-1/depth_recurrence/runs/v3_mse_ufl_train_s20260801_20261221_060914/evidence/depth_loop_ufl_mse-s20260801/final.json"
+      ],
+      "relay_path": null,
+      "relay_verified": false,
+      "relay_same_size_unverified": null,
+      "relay_mirror_verification": null,
+      "canonical_location": "local only (no second copy)",
+      "reconstructable": false,
+      "reconstruction_recipe": null,
+      "reconstruction_cost": null,
+      "never_delete_clause": "unclassified",
+      "protected": true,
+      "disposition": "review"
+    },
+    {
+      "canonical_name": "ae09d2776e6b1a29",
+      "kind": "checkpoint",
+      "store": "external_store",
+      "path_local": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29",
+      "weight_files": [
+        "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_mse-s20260726/final/ae09d2776e6b1a29/model.safetensors"
+      ],
+      "experiment": "unknown",
+      "role": "unclassified",
+      "retention": "diagnostic",
+      "status": "unreviewed",
+      "retention_reason": "not matched by the classification table \u2014 review before any deletion",
+      "architecture": {
+        "num_hidden_layers": 36,
+        "hidden_size": 2560,
+        "intermediate_size": 9728,
+        "num_attention_heads": 32,
+        "num_key_value_heads": 8,
+        "vocab_size": 151936
+      },
+      "size_bytes": 8015444934,
+      "size_human": "7.465 GiB",
+      "weights_sha256": "ae09d2776e6b1a295ec81f5715676989b6275801020b2dbe4cd930e15cd7630a",
+      "config_sha256": "d02a4f3a07dc81e8383396bed5e9b5ba53c51a7fd82935992d9091bd13310793",
+      "referenced_by": [
+        "configs/stages/stage-1/depth_recurrence/ufl_training_design_s20260801.json",
+        "docs/stages/stage-1/depth_recurrence/FL_NEXT.md",
+        "docs/stages/stage-1/depth_recurrence/UFL_SEED2.md",
+        "docs/stages/stage-1/depth_recurrence/V3_MSE_FL_RESULT.md",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
+        "logs/maintenance/storage/depth_retirement_20261223.json",
+        "logs/stages/stage-1/depth_recurrence/budget/approvals/dmr1_v3_mse_fl_next_train_grant.json",
+        "logs/stages/stage-1/depth_recurrence/budget/decisions.md",
+        "logs/stages/stage-1/depth_recurrence/plans/proposal_v3_mse_fl_next_train.json",
+        "logs/stages/stage-1/depth_recurrence/results/fl_next_quote.json",
+        "logs/stages/stage-1/depth_recurrence/results/fl_next_result.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -12889,13 +12918,13 @@
         "configs/stages/stage-1/depth_margin_selection/margin_diag_design.json",
         "configs/stages/stage-1/depth_margin_selection/training_design_mix.json",
         "configs/stages/stage-1/depth_margin_selection/training_design_s20260801.json",
+        "configs/stages/stage-1/depth_recurrence/fl_next_training_design.json",
+        "configs/stages/stage-1/depth_recurrence/ufl_merge_training_design.json",
+        "configs/stages/stage-1/depth_recurrence/ufl_training_design_s20260801.json",
         "configs/stages/stage-1/depth_recurrence/v3_mse_fl_training_design.json",
         "configs/stages/stage-1/depth_recurrence/v3_mse_training_design.json",
         "docs/stages/stage-1/depth_margin_selection/REPORT.md",
-        "docs/stages/stage-1/depth_margin_selection/REPORT_SEED2.md",
-        "logs/maintenance/inventories/checkpoint_registry.json",
-        "logs/maintenance/inventories/checkpoint_tombstones.json",
-        "logs/maintenance/storage/checkpoint_cleanup_20261208.json"
+        "docs/stages/stage-1/depth_margin_selection/REPORT_SEED2.md"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -12937,16 +12966,16 @@
       "referenced_by": [
         "configs/stages/stage-1/depth_initialization_baseline.json",
         "configs/stages/stage-1/depth_margin_selection/margin_diag_design.json",
+        "configs/stages/stage-1/depth_recurrence/ufl_training_design_s20260801.json",
         "docs/stages/stage-1/depth_margin_selection/REPORT_SEED2.md",
+        "docs/stages/stage-1/depth_recurrence/V3_MSE_FL_PHASE_B_STORAGE.md",
         "logs/maintenance/decisions.md",
         "logs/maintenance/inventories/checkpoint_registry.json",
         "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/maintenance/storage/checkpoint_cleanup_20261208.json",
+        "logs/maintenance/storage/depth_retirement_20261223.json",
         "logs/maintenance/storage/relocation_fl_phase_b_20261214.json",
-        "logs/stages/stage-1/depth_margin_selection/budget/approvals/dms_train_real_s20260801_grant.json",
-        "logs/stages/stage-1/depth_margin_selection/results/comparisons_two_seeds.json",
-        "logs/stages/stage-1/depth_margin_selection/results/item_diagnostic_thinking.json",
-        "logs/stages/stage-1/depth_margin_selection/runs/dms_margin_diag_20261210_182726/evidence/margin_diag/records/R_s20260801.json"
+        "logs/stages/stage-1/depth_margin_selection/budget/approvals/dms_train_real_s20260801_grant.json"
       ],
       "relay_path": null,
       "relay_verified": false,
@@ -12992,16 +13021,67 @@
         "configs/stages/stage-1/depth_recurrence/v3_mse_design.json",
         "configs/stages/stage-1/depth_recurrence/v3_mse_training_design.json",
         "docs/stages/stage-1/depth_margin_selection/REPORT_SEED2.md",
+        "docs/stages/stage-1/depth_recurrence/V3_MSE_FL_PHASE_B_STORAGE.md",
         "logs/maintenance/inventories/checkpoint_registry.json",
         "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/maintenance/storage/checkpoint_cleanup_20261208.json",
-        "logs/maintenance/storage/relocation_fl_phase_b_20261214.json",
-        "logs/stages/stage-1/depth_margin_selection/budget/approvals/dms_train_real_s20260801_grant.json",
-        "logs/stages/stage-1/depth_margin_selection/inits/depth_margin_real/init_record.json"
+        "logs/maintenance/storage/depth_retirement_20261223.json",
+        "logs/maintenance/storage/relocation_fl_phase_b_20261214.json"
       ],
       "relay_path": null,
       "relay_verified": false,
-      "relay_same_size_unverified": "durable/stage1_depth_margin_selection/depth_margin_real_fl/init/f3775e4a4c4d8e18/init/model.safetensors",
+      "relay_same_size_unverified": null,
+      "relay_mirror_verification": null,
+      "canonical_location": "local only (no second copy)",
+      "reconstructable": false,
+      "reconstruction_recipe": null,
+      "reconstruction_cost": null,
+      "never_delete_clause": "unclassified",
+      "protected": true,
+      "disposition": "review"
+    },
+    {
+      "canonical_name": "init",
+      "kind": "checkpoint",
+      "store": "external_store",
+      "path_local": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50/init",
+      "weight_files": [
+        "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50/init/model.safetensors"
+      ],
+      "experiment": "unknown",
+      "role": "unclassified",
+      "retention": "diagnostic",
+      "status": "unreviewed",
+      "retention_reason": "not matched by the classification table \u2014 review before any deletion",
+      "architecture": {
+        "num_hidden_layers": 16,
+        "hidden_size": 2560,
+        "intermediate_size": 9728,
+        "num_attention_heads": 32,
+        "num_key_value_heads": 8,
+        "vocab_size": 151936
+      },
+      "size_bytes": 4007724076,
+      "size_human": "3.732 GiB",
+      "weights_sha256": "22dffb40546cfe5f1ac834685dcfbb7ce623922006df634e704d965528011667",
+      "config_sha256": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db",
+      "referenced_by": [
+        "configs/stages/stage-1/depth_recurrence/fl_next_training_design.json",
+        "configs/stages/stage-1/depth_recurrence/ufl_training_design_s20260801.json",
+        "configs/stages/stage-1/depth_recurrence/v3_mse_fl_training_design.json",
+        "docs/stages/stage-1/depth_recurrence/FL_NEXT.md",
+        "docs/stages/stage-1/depth_recurrence/UFL_SEED2.md",
+        "docs/stages/stage-1/depth_recurrence/V3_MSE_FL_PHASE_A.md",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
+        "logs/maintenance/storage/depth_retirement_20261223.json",
+        "logs/maintenance/storage/relocation_ufl_init_20261223.json",
+        "logs/stages/stage-1/depth_margin_selection/budget/decisions.md",
+        "logs/stages/stage-1/depth_margin_selection/inits/depth_uniform_fl/checks.json"
+      ],
+      "relay_path": null,
+      "relay_verified": false,
+      "relay_same_size_unverified": null,
       "relay_mirror_verification": null,
       "canonical_location": "local only (no second copy)",
       "reconstructable": false,
@@ -15825,6 +15905,94 @@
       "canonical_name": "merge_statistics.safetensors",
       "kind": "tensor_file",
       "store": "external_store",
+      "path_local": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/ufl_merge_build_20261218_094817/store/out/ufl_merge/records/merge_statistics.safetensors",
+      "weight_files": [
+        "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/ufl_merge_build_20261218_094817/store/out/ufl_merge/records/merge_statistics.safetensors"
+      ],
+      "experiment": "unknown",
+      "role": "unclassified",
+      "retention": "diagnostic",
+      "status": "unreviewed",
+      "retention_reason": "not matched by the classification table \u2014 review before any deletion",
+      "architecture": {},
+      "size_bytes": 4228392,
+      "size_human": "0.004 GiB",
+      "weights_sha256": "48cdb4f1aeaf7e459913d056d38b42828d6968fdc3b648f943f7f24aeec09732",
+      "config_sha256": null,
+      "referenced_by": [
+        "docs/stages/stage-1/depth_recurrence/UFL_MERGE.md",
+        "logs/experiences/stage-1/pods/run-the-entry-point-as-the-session-runs-it.md",
+        "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/stages/stage-1/depth_recurrence/README.md",
+        "logs/stages/stage-1/depth_recurrence/budget/README.md",
+        "logs/stages/stage-1/depth_recurrence/budget/decisions.md",
+        "logs/stages/stage-1/depth_recurrence/results/ufl_merge_result.json",
+        "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_build_20261218_094817/closeout/diagnosis.md",
+        "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_build_20261218_094817/closeout/outcome.json",
+        "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_build_20261218_094817/closeout/session_completion.json",
+        "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_build_20261218_094817/evidence/alignments_index.json"
+      ],
+      "relay_path": "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/statistics/48cdb4f1aeaf7e45/statistics/merge_statistics.safetensors",
+      "relay_verified": true,
+      "relay_same_size_unverified": null,
+      "relay_mirror_verification": null,
+      "canonical_location": "relay + local",
+      "reconstructable": false,
+      "reconstruction_recipe": null,
+      "reconstruction_cost": null,
+      "never_delete_clause": "unclassified",
+      "protected": true,
+      "disposition": "review"
+    },
+    {
+      "canonical_name": "merge_statistics.safetensors",
+      "kind": "tensor_file",
+      "store": "external_store",
+      "path_local": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/ufl_merge_build_20261218_105258/store/out/ufl_merge/records/merge_statistics.safetensors",
+      "weight_files": [
+        "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/ufl_merge_build_20261218_105258/store/out/ufl_merge/records/merge_statistics.safetensors"
+      ],
+      "experiment": "unknown",
+      "role": "unclassified",
+      "retention": "diagnostic",
+      "status": "unreviewed",
+      "retention_reason": "not matched by the classification table \u2014 review before any deletion",
+      "architecture": {},
+      "size_bytes": 4228392,
+      "size_human": "0.004 GiB",
+      "weights_sha256": "48cdb4f1aeaf7e459913d056d38b42828d6968fdc3b648f943f7f24aeec09732",
+      "config_sha256": null,
+      "referenced_by": [
+        "docs/stages/stage-1/depth_recurrence/UFL_MERGE.md",
+        "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/storage/depth_retirement_20261223.json",
+        "logs/stages/stage-1/depth_recurrence/README.md",
+        "logs/stages/stage-1/depth_recurrence/budget/README.md",
+        "logs/stages/stage-1/depth_recurrence/budget/decisions.md",
+        "logs/stages/stage-1/depth_recurrence/inits/UFLM/merge_record.json",
+        "logs/stages/stage-1/depth_recurrence/results/ufl_merge_result.json",
+        "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_build_20261218_105258/closeout/outcome.json",
+        "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_build_20261218_105258/closeout/session_completion.json",
+        "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_build_20261218_105258/evidence/build.json"
+      ],
+      "relay_path": "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/statistics/48cdb4f1aeaf7e45/statistics/merge_statistics.safetensors",
+      "relay_verified": true,
+      "relay_same_size_unverified": null,
+      "relay_mirror_verification": null,
+      "canonical_location": "relay + local",
+      "reconstructable": false,
+      "reconstruction_recipe": null,
+      "reconstruction_cost": null,
+      "never_delete_clause": "unclassified",
+      "protected": true,
+      "disposition": "review"
+    },
+    {
+      "canonical_name": "merge_statistics.safetensors",
+      "kind": "tensor_file",
+      "store": "external_store",
       "path_local": "/home/ecs-user/aad-artifacts/stage1_depth_merge/dmr1_merge_build_20261127_083526/store/out/depth_merge/records/merge_statistics.safetensors",
       "weight_files": [
         "/home/ecs-user/aad-artifacts/stage1_depth_merge/dmr1_merge_build_20261127_083526/store/out/depth_merge/records/merge_statistics.safetensors"
@@ -15842,6 +16010,7 @@
       "referenced_by": [
         "configs/stages/stage-1/depth_merge/mix_design.json",
         "configs/stages/stage-1/depth_recurrence/design.json",
+        "configs/stages/stage-1/depth_recurrence/ufl_merge_design.json",
         "docs/stages/stage-1/reasoning_inheritance/DMR1_REVIEW.md",
         "logs/index.json",
         "logs/maintenance/inventories/checkpoint_registry.json",
@@ -15850,8 +16019,7 @@
         "logs/stages/stage-1/depth_margin_selection/plans/proposal_dms_mix_select.json",
         "logs/stages/stage-1/depth_merge/README.md",
         "logs/stages/stage-1/depth_merge/budget/README.md",
-        "logs/stages/stage-1/depth_merge/budget/approvals/dmr1_dmr1_merge_build_grant.json",
-        "logs/stages/stage-1/depth_merge/budget/approvals/dmr1_dmr1_mix_select_grant.json"
+        "logs/stages/stage-1/depth_merge/budget/approvals/dmr1_dmr1_merge_build_grant.json"
       ],
       "relay_path": "durable/stage1_depth_merge/depth_merge/statistics/d3e9cd16073ebbe8/statistics/merge_statistics.safetensors",
       "relay_verified": true,

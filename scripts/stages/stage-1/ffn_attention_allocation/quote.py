@@ -224,19 +224,63 @@ def train_terms(p: float, root: Path = REPO) -> dict:
                               f"{CLOSEOUT_MINUTES:.0f} min closeout, at ${2 * p:.2f}/h plus {disk} GB of Container "
                               "Disk; the faster arm's GPU idles for the difference and is billed"),
             "cap": cap, "one_arm_attempt_caps": one_caps,
-            "failure_resume": {
-                "rule": "a later attempt of ONE arm alone (pair kind, --arm) resumes only that arm from its own last "
-                        "verified save point (never the other arm's or the central arm's), at what the kind's ceiling "
-                        "leaves after every earlier attempt's actual spend (attempt_budget)",
-                "full_one_arm_attempt_caps_usd": {a: one_caps[a]["all_in_usd"] for a in arms},
-                "from_mid_run_expected_usd": {a: round((per[a]["minutes"]["setup"] + 30 + per[a]["minutes"]["training"]
-                                                        * (9701 - 4416) / 9701 + per[a]["minutes"]["final_durable"]
-                                                        + per[a]["minutes"]["evaluation_thinking"]
-                                                        + per[a]["minutes"]["evaluation_non_thinking"]
-                                                        + CLOSEOUT_MINUTES) / 60 * p, 2) for a in arms},
-                "from_mid_run_rule": "expected (no bound factors): resumed from the save point at step 4,416 on one "
-                                     "L40S: setup, a 30 min fetch, the remaining 5,285 steps, the final and both "
-                                     "evaluations, the closeout"}}
+            "one_arm_attempt_expected_usd": {
+                a: round((per[a]["minutes"]["setup"] + 30.0 + per[a]["minutes"]["training"]
+                          + per[a]["minutes"]["final_durable"] + per[a]["minutes"]["evaluation_thinking"]
+                          + per[a]["minutes"]["evaluation_non_thinking"] + CLOSEOUT_MINUTES) / 60
+                         * (p + int(C.round_doc(root)["gpu"]["container_disk_gb"]["train_one_arm"])
+                            * DISK_USD_PER_GB_MONTH / (24 * 30.4375)), 2) for a in arms},
+            "failure_resume": resume_terms(p, one_rules, per, cap, expected, root)}
+
+
+def resume_terms(p: float, one_rules: dict, per: dict, pair_cap: dict, pair_expected_usd: float,
+                 root: Path = REPO) -> dict:
+    """What a later attempt of ONE arm alone needs and when it may be issued (failure recovery). Each figure is the
+    attempt machinery's own: the one-arm rule's bounds for the work still left from a save point
+    (`attempt_budget.bounds` + `training_need_minutes` x the training bound), priced as the one-arm launch prices it
+    (one L40S, its 150 GB Container Disk included, setup and contingency: `session.launcher_pricing`). An example is not
+    a promise: an attempt is issued only when the cap it needs fits what the kind's CUMULATIVE ceiling leaves after
+    every earlier attempt's ACTUAL spend (`attempt_budget.available_cap`), and the project cap's remainder and the
+    balance less the reserve, as the issuer reads them then."""
+    from shared.study_engineering import DISK_USD_PER_GB_MONTH
+    from stages.depth_merge import attempt_budget as AB
+    from stages.depth_merge import session as S
+    from stages.depth_recurrence import fl_quote as FQ
+    from stages.ffn_attention_allocation import launch as L
+    kind = C.kinds(root)["train"]
+    disk = int(C.round_doc(root)["gpu"]["container_disk_gb"]["train_one_arm"])
+    ceiling = float(pair_cap["all_in_usd"])
+    rows = {}
+    for arm, rule in one_rules.items():
+        b = AB.bounds(rule, ["H-T", "H-N"])
+        for from_step in (4416, 8832):
+            need = AB.training_need_minutes(rule, from_step, 9701)
+            driver = round(b["pre_training_minutes"] + need * FQ.TRAINING_BOUND + b["post_training_minutes"], 1)
+            at = S.launcher_pricing(L.VARIANT, L.Authorization, kind, arm, p)(driver)
+            m = per[arm]["minutes"]
+            exp_min = (m["setup"] + 30.0 + need + m["final_durable"] + m["evaluation_thinking"]
+                       + m["evaluation_non_thinking"] + CLOSEOUT_MINUTES)
+            exp = round(exp_min / 60 * (p + disk * DISK_USD_PER_GB_MONTH / (24 * 30.4375)), 2)
+            cap_needed = float(at["all_in"]["all_in_usd"])
+            rows[f"{arm}@{from_step}"] = {
+                "arm": arm, "from_step": from_step, "training_need_minutes": need, "driver_minutes": driver,
+                "cap_needed_usd": cap_needed, "cap_needed_includes": {"gpu_usd": at["all_in"]["gpu_usd"],
+                                                                      "disk_usd": at["all_in"]["disk_usd"],
+                                                                      "container_disk_gb": disk},
+                "expected_usd_incl_disk": exp}
+    return {"rule": "failure recovery only, never the first training: a later attempt of one arm alone, from that "
+                    "arm's own last verified save point (never the other arm's or the central arm's)",
+            "ceiling_usd": ceiling, "attempts": rows,
+            "issuable_when": "cap_needed_usd <= min(the ceiling less every earlier attempt's actual spend, the project "
+                             "cap's remainder less the $1.00 reserve, the balance less the reserve) at issue "
+                             "(attempt_budget.available_cap); otherwise no attempt is issued and the maintainer decides",
+            "examples": {name: {"pair_spent_usd": spent, "ceiling_left_usd": AB.floor_cents(ceiling - spent),
+                                "fits_the_ceiling": {k: r["cap_needed_usd"] <= AB.floor_cents(ceiling - spent) + 1e-9
+                                                     for k, r in rows.items()},
+                                "note": "the ceiling alone; the project cap's and the balance's remainders at issue "
+                                        "bind as well"}
+                         for name, spent in (("pair_spent_its_expected", float(pair_expected_usd)),
+                                             ("pair_spent_its_cap", ceiling))}}
 
 
 # ---- storage ---------------------------------------------------------------------------------------------------------
@@ -294,14 +338,13 @@ def pair_relay_need(root: Path = REPO) -> dict:
 
 #: relay objects this round could ask the maintainer to move to the dev box (each KEPT, never deleted: a verified
 #: relocation changes its place, never its bytes or identity), by prefix, with the decision that keeps it
+#: what may still leave the relay for the pair's room (maintainer brief 2026-12-23, item 2): the U-FL baseline's
+#: untrained init, by a verified relocation to the dev box, ONLY if the relay is still short after the retirements
+#: (logs/maintenance/storage/depth_retirement_20261223.json) and the evidenced cache cleanup
 RELOCATION_CANDIDATES = {
-    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/": "R-FL-Next's final (FL-Next ACCEPTED 2026-12-20: "
-                                                                "finals kept as registered)",
-    "durable/stage1_depth_recurrence/depth_loop_ufl_next_mse/": "U-FL-Next's final (FL-Next ACCEPTED 2026-12-20: "
-                                                                "finals kept as registered)",
-    "durable/stage1_depth_margin_selection/depth_margin_real_fl/": "R-FL's untrained init (the FL round: FL inits kept)",
-    "durable/stage1_depth_margin_selection/depth_uniform_fl/": "U-FL's untrained init (the fixed structural "
-                                                               "reference's init, kept)"}
+    "durable/stage1_depth_margin_selection/depth_uniform_fl/": "U-FL's untrained init (the baseline's, KEPT: it may "
+                                                               "change place by a verified relocation, never be "
+                                                               "deleted; relocate_dms_option_a.py --ufl-init)"}
 
 
 def relay_plan(live: dict, root: Path = REPO) -> dict:
@@ -366,78 +409,66 @@ def dev_box_plan(dev: dict, relay: dict, root: Path = REPO) -> dict:
                 "free_after_gib": round((free - cum - reloc) / GIB, 3),
                 "reserve_kept": free - cum - reloc >= DEV_BOX_RESERVE_BYTES},
             "cleanup_checked": [
+                {"path": "the depth branches' weights (relay and dev box)",
+                 "finding": "retired 2026-12-23 by the maintainer's decision (logs/maintenance/storage/"
+                            "depth_retirement_20261223.json); R's init and finals and the U-FL baseline's kept"},
+                {"path": "the relay's session code bundles",
+                 "finding": "seven retired 2026-12-23 (their commits on the remote; relay_bundle_tombstones_20261223)"},
                 {"path": "~/AlphaAvatar-distill/.scratch/research_a and ~/aad-artifacts/research_a/scratch_evidence_20261110",
                  "finding": "hard links (link count 2): one physical copy, nothing to reclaim"},
-                {"path": "~/aad-artifacts/stage1_single_operator_budget/ffn_attention-s20260726/final",
-                 "finding": "the central final's weights were already retired (tombstone devbox_20261206_*): 24 KiB left"}],
+                {"path": "the HF cache, the teacher, the A-MIX pack, calibration inputs, the wheelhouses",
+                 "finding": "FAA's inputs and environment (or offline readers'): kept"}],
             "cleanup_rule": "only temporaries or duplicates proven rebuildable, unreferenced and held elsewhere; no "
                             "protected or only copy; the shared home directory's caches (uv, editors) are not this "
                             "project's to delete",
             "rule": "free = df of the filesystem the local store is on; each stage's evidence at its registered bound"}
 
 
-#: dev-box weights that are KEPT by an earlier decision and are not protected anchors (the maintainer may choose to
-#: retire one to make room; this round retires nothing): path under the local stores -> the decision that keeps it
-DEV_BOX_KEPT = {
-    "~/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_merge_mse": "U-FL-Merge's init (round COMPLETE 2026-12-19, "
-                                                                        "below U-FL and R; kept)",
-    "~/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_merge_mse-s20260726": "U-FL-Merge's final (kept)",
-    "~/aad-artifacts/stage1_depth_recurrence/depth_loop_real_mse-s20260726": "V3-MSE-R's final (kept)",
-    "~/aad-artifacts/stage1_depth_recurrence/depth_loop_rfl_mse-s20260726": "R-FL's final (FL reviewed 2026-12-17: "
-                                                                            "finals kept; no further R-FL seed)"}
-
-
-def _du(p: Path) -> int:
-    p = Path(p).expanduser()
-    return sum(x.stat().st_size for x in p.rglob("*") if x.is_file() and not x.is_symlink()) if p.exists() else 0
-
-
-def storage_options(relay: dict, dev: dict, root: Path = REPO) -> dict:
-    """Ways to give the pair its relay room, each with the relay's slack at the pair's peak and the dev box's free space
-    after this round's writes (both read now). Nothing here moves or deletes anything: the maintainer chooses."""
+def storage_decision(relay: dict, dev: dict, root: Path = REPO) -> dict:
+    """The maintainer's storage decision of 2026-12-23 applied to the readings: the retirements are done (their record
+    owns them); what is left is whether the pair is still short of relay room and, if so, the U-FL init's relocation,
+    with the relay's slack at the pair's peak and the dev box's free space after this round's writes. The relay's and
+    the dev box's figures are separate quantities and are never added."""
     need = relay["shortfall_gib"] * GIB
+    slack = float(relay["stages"][1]["slack_gib"])               #: the pair's peak, read now (negative when short)
     c = relay["relocation_candidates"]
-    pre = list(RELOCATION_CANDIDATES)
-    fl_next = sum(c[p]["bytes"] for p in pre[:2])
-    fl_inits = sum(c[p]["bytes"] for p in pre[2:])
+    ufl = sum(v["bytes"] for v in c.values())
     free = int(dev["free_bytes"]) - sum(int(x["adds_bytes"]) for x in dev_box_plan(dev, relay, root)["stages"])
-    kept = {k: {"bytes": _du(Path(k)), "kept_by": v} for k, v in DEV_BOX_KEPT.items()}
-    merge = sum(kept[k]["bytes"] for k in list(DEV_BOX_KEPT)[:2])
-
-    def row(relay_freed: int, dev_in: int, dev_out: int, needs: str, moves: str) -> dict:
-        return {"moves": moves, "relay_slack_at_pair_peak_gib": round((relay_freed - need) / GIB, 3),
-                "dev_box_free_after_gib": round((free - dev_in + dev_out) / GIB, 3),
-                "fits": relay_freed >= need and free - dev_in + dev_out >= DEV_BOX_RESERVE_BYTES, "needs": needs}
-    return {"shortfall_gib": relay["shortfall_gib"], "dev_box_free_after_this_round_gib": round(free / GIB, 3),
-            "dev_box_kept_weights": {k: {"gib": round(v["bytes"] / GIB, 3), "kept_by": v["kept_by"]} for k, v in kept.items()},
-            "options": {
-                "A_relocate_all_four": row(fl_next + fl_inits, fl_next + fl_inits, 0,
-                                           "the maintainer's decision to relocate the four (verified relocation, "
-                                           "tombstone of the relay copy); the dev box cannot hold them without B or C",
-                                           "FL-Next's two finals and the two FL inits: relay -> dev box"),
-                "B_relocate_all_four_and_retire_ufl_merge": row(fl_next + fl_inits, fl_next + fl_inits, merge,
-                                                                "the maintainer's decision to relocate the four AND to "
-                                                                "retire U-FL-Merge's init and final on the dev box "
-                                                                "(2.5: consumer audit, tombstone)",
-                                                                "A, plus U-FL-Merge's init and final retired"),
-                "C_retire_fl_next_finals_relocate_fl_inits": row(fl_next + fl_inits, fl_inits, 0,
-                                                                 "the maintainer's decision to retire FL-Next's two "
-                                                                 "finals (2.5: consumer audit, tombstone) and to "
-                                                                 "relocate the two FL inits",
-                                                                 "FL-Next's finals retired on the relay; the FL inits "
-                                                                 "relay -> dev box"),
-                "D_buy_hf_storage": {"moves": "nothing", "needs": "a storage purchase decision (not a default; the brief "
-                                                                  "excludes it unless the maintainer decides)",
-                                     "relay_gib_to_buy_at_least": relay["shortfall_gib"]}},
-            "rule": "no option is taken here; the U-FL init stays wherever it is kept (the fixed structural reference's "
-                    "init); a protected anchor or an only copy is never deleted"}
+    rows = {"no_relocation": {"moves": "nothing", "relay_slack_at_pair_peak_gib": round(slack, 3),
+                              "dev_box_free_after_gib": round(free / GIB, 3), "fits": need <= 0}}
+    if ufl:
+        rows["relocate_ufl_init"] = {
+            "moves": "the U-FL baseline's untrained init: relay -> dev box (verified file by file and structurally, "
+                     "registered, then the relay copy removed with its tombstone)",
+            "relay_slack_at_pair_peak_gib": round(slack + ufl / GIB, 3),
+            "dev_box_free_after_gib": round((free - ufl) / GIB, 3),
+            "fits": ufl >= need and free - ufl >= DEV_BOX_RESERVE_BYTES}
+    take = "nothing more" if need <= 0 else ("relocate_ufl_init" if ufl and rows["relocate_ufl_init"]["fits"]
+                                             else None)
+    done = {}
+    for name, rel in (("depth_branch_retirements", "logs/maintenance/storage/depth_retirement_20261223.json"),
+                      ("session_bundle_retirement", "logs/maintenance/inventories/relay_bundle_tombstones_20261223.json"),
+                      ("ufl_init_relocation", "logs/maintenance/storage/relocation_ufl_init_20261223.json")):
+        if (Path(root) / rel).is_file():
+            done[name] = {"record": rel, "sha256": C.sha256_file(Path(root) / rel)}
+    ret = Path(root) / "logs/stages/stage-1/depth_margin_selection/storage/init_depth_uniform_fl.json"
+    if ret.is_file():
+        prod = C.read_json(ret)["products"].get("depth_uniform_fl/init") or {}
+        done.setdefault("ufl_init_relocation", {}).update(
+            kept_on=prod.get("kept_on"), path=prod.get("path"),
+            relay_copy_retired=((prod.get("relocated") or {}).get("relay_copy") or {}).get("retired") is True)
+    return {"decision": "maintainer brief 2026-12-23, items 1-2 (logs/maintenance/decisions.md 2026-12-23)",
+            "done": done, "shortfall_gib": relay["shortfall_gib"],
+            "dev_box_free_after_this_round_gib": round(free / GIB, 3), "rows": rows, "takes": take,
+            "rule": "the U-FL init moves only when the relay is still short; it is never deleted; no storage is bought "
+                    "and no network volume is created; a dev-box release frees no relay room"}
 
 
 def storage(live: dict, root: Path = REPO) -> dict:
     relay = relay_plan(live["relay"], root)
     return {"schema": "aadistill.stage1.ffn_attention_allocation.storage/v1", "recorded_utc": C.utc(),
             "container_disk": container_disk(root), "relay": relay, "dev_box": dev_box_plan(live["dev_box"], relay, root),
-            "options": storage_options(relay, live["dev_box"], root),
+            "decision": storage_decision(relay, live["dev_box"], root),
             "physical_objects": "every relay and dev-box object counted once by its sha256"}
 
 
@@ -485,14 +516,18 @@ def proposals(q: dict, root: Path = REPO) -> dict:
                    "checked, smoke-loaded in vLLM and put on the relay with their records; no training, no eval-set-1",
           "ceiling_usd": b["cap"]["all_in_usd"], "per_session_hard_cap_usd": b["cap"]["all_in_usd"],
           "kinds": {kb: {"driver_minutes": b["driver_minutes"], "expected_usd": b["expected_usd"],
-                         "per_session_hard_cap_usd": b["cap"]["all_in_usd"]}},
+                         "per_session_hard_cap_usd": b["cap"]["all_in_usd"],
+                         "max_price_per_pod_hour": round(price(), 2)}},
           "hardware": f"one NVIDIA L40S, secure cloud, at most ${price():.2f}/h, any datacenter, "
                       f"{b['container_disk_gb']} GB container disk, no network volume",
           "terms": b, "ceiling_rule": "every attempt inside the one ceiling; an arm already durable is not rebuilt"}
     per_arm = {a: {"attempt_rule": t["arm_attempt_rules"][a], "driver_minutes": t["one_arm_terms"][a]["driver_minutes"],
                    "unit_deadline_hours": t["one_arm_terms"][a]["unit_deadline_hours"],
                    "per_session_hard_cap_usd": t["one_arm_attempt_caps"][a]["all_in_usd"],
-                   "expected_usd": t["failure_resume"]["from_mid_run_expected_usd"][a]}
+                   "max_price_per_pod_hour": round(price(), 2),
+                   "expected_usd": t["one_arm_attempt_expected_usd"][a],
+                   "expected_rule": "a single-arm attempt from step 0, one L40S and its 150 GB Container Disk "
+                                    "included; an attempt from a save point: terms.failure_resume"}
                for a in C.arm_names(root)}
     pt = {**common, "kind": kt, "gpu_count_max": 2,
           "scope": "ONE pair session: both new arms on one pod with two L40S, one independent single-GPU trainer each, "
@@ -504,6 +539,7 @@ def proposals(q: dict, root: Path = REPO) -> dict:
                           "at what the ceiling leaves",
           "kinds": {kt: {"driver_minutes": t["driver_minutes"], "expected_usd": t["expected_usd"],
                          "per_session_hard_cap_usd": t["cap"]["all_in_usd"],
+                         "max_price_per_pod_hour": round(price() * 2, 2),
                          "unit_deadline_hours": t["unit_deadline_hours"], "attempt_rule": t["attempt_rule"],
                          "per_arm": per_arm}},
           "hardware": f"ONE pod with two NVIDIA L40S (one per arm), secure cloud, at most ${price():.2f}/h per GPU, any "

@@ -425,5 +425,20 @@
  "seed_policy": {
   "rule": "AGENTS.md 4.3: one seed per condition; a second seed only after this round's review; no promotion threshold"
  },
+ "execution": {
+  "source": {
+   "path": "configs/stages/stage-1/ffn_attention_allocation/execution.json",
+   "sha256": "8c33e2d8a1c797ece528f9acbe44cf25b82316536b3aaabf017b5225a1c76ef6"
+  },
+  "trainer_env": {
+   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+  },
+  "deviation": "the CUDA caching allocator's expandable segments, pre-registered for BOTH new arms alike before the first step (maintainer brief 2026-12-23, item 7): an execution setting of the trainer process only, never in a unit's config or its hash; the data, steps, sequence length, effective batch size, attention, loss and optimizer are the central unit's. It changes how the allocator maps memory, not the arithmetic; no bitwise equality with a run without it is claimed, and it does not guarantee that the arm fits: each unit's first four steps measure its peak and an out-of-memory error follows the design's training.memory.on_oom. The central arm trained without it",
+  "evidence": {
+   "supported_in_this_environment": "the same pod image and training environment ran 9,701-step trainings with PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True: V2-D (dmr1_loop_train_20261129_142639), V3-MSE-R (v3_mse_train_20261212_122313), the FL pair (v3_mse_fl_train_20261215_153450) and FL-Next (v3_mse_fl_next_train_20261219_124641), no out-of-memory error in any",
+   "why_here": "the 24-head arm's estimated peak leaves 1.33 GiB expected and -0.91 GiB conservative on the L40S (plans/structures.json :: arms.faa_ffn3200_q24.memory); the central arm's least free memory was 0.99 GiB; both arms carry the same setting so the two new arms differ only in structure",
+   "inference": "the evaluation and smoke engines (vLLM) never inherit it: the trainer process alone gets it (single_operator_budget.train_driver.train_unit sets it for the trainer and restores it after; build_driver.SMOKE_ENV_DROP)"
+  }
+ },
  "authorizes": "nothing"
 }

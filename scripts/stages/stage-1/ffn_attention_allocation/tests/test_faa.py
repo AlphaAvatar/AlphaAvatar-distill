@@ -274,48 +274,88 @@ def test_three_and_one_query_heads_per_group_build_reload_and_train(tmp_path, ke
 
 # ---- the build driver's logic (stand-ins) ------------------------------------------------------------------------------
 
-def _record(arm: str) -> dict:
-    """A COMPLETE init record shaped as `build_driver.init_record` writes it (stand-in hashes, a verified manifest)."""
+def _build_record(arm: str, run_id: str = "faa_build_x") -> dict:
+    """What `build_driver.build_arm` returns for ``arm`` (stand-in hashes; every field the record and the checks read)."""
     st = _j(C.STRUCTURES)["arms"][arm]
     sel = _j(C.SELECTION)
     d = _j(C.DESIGN)
-    shard = "1" * 64
-    ck = {"artifact_digest": "2" * 64, "shards": [{"filename": "model.safetensors", "sha256": shard, "size_bytes": 1}],
-          "geometry": st["geometry"], "num_parameters_counted": st["num_parameters"], "reload_forward_finite": True,
-          "files_sha256": {"model.safetensors": shard, "config.json": "3" * 64}}
-    mp = {"content_digest": "4" * 64, "width_projection": False, "files": ["mapping.json"],
-          "files_sha256": {"mapping.json": "5" * 64}}
-    relay = {"init": {"verified": True, "files_sha256": {"init/model.safetensors": shard, "init/config.json": "3" * 64}},
-             "mapping": {"verified": True, "files_sha256": {"mapping/mapping.json": "5" * 64}}}
-    return {"schema": "aadistill.stage1.ffn_attention_allocation.init_record/v1", "status": "COMPLETE", "arm": arm,
-            "run_id": "faa_build_x", "root_teacher": {"root_teacher_id": d["teacher"]["root_teacher_id"],
-                                                     "root_teacher_sha256": d["teacher"]["root_teacher_sha256"]},
-            "checkpoint": ck, "mapping": mp, "relay": relay,
+    h = C.sha256_text(f"{arm}:{run_id}")
+    shard, cfg, mp_sha = h, C.sha256_text(h + ":config"), C.sha256_text(h + ":mapping")
+    ck = {"artifact_digest": C.sha256_text(h + ":artifact"), "config_sha256": cfg, "num_parameters": st["num_parameters"],
+          "arch_signature": "a" * 64,
+          "shards": [{"filename": "model.safetensors", "sha256": shard, "size_bytes": 1}],
+          "geometry": st["geometry"], "geometry_matches_structures": True, "num_parameters_counted": st["num_parameters"],
+          "num_parameters_match_structures": True, "reload_forward_finite": True,
+          "files_sha256": {"model.safetensors": shard, "config.json": cfg}}
+    return {"arm": arm, "run_id": run_id, "started_utc": "t",
             "gates": {g: {"equal": True} for g in ("FFN@3072", "FFN@3840", "ATTENTION@16")},
-            "ffn": {"intermediate_size": st["geometry"]["intermediate_size"]},
-            "attention": {"query_heads_sha256": C.sha256_text(json.dumps(sel["attention"]["arms"][arm]["query_heads"],
+            "design_sha256": C.sha256_file(C.DESIGN), "selection_sha256": C.sha256_file(C.SELECTION),
+            "structures_sha256": C.sha256_file(C.STRUCTURES),
+            "root": {"verified": [], "root_teacher_id": d["teacher"]["root_teacher_id"],
+                     "root_teacher_sha256": d["teacher"]["root_teacher_sha256"]},
+            "mapping": {"content_digest": C.sha256_text(h + ":content"), "width_projection": False,
+                        "files": ["mapping.json"], "files_sha256": {"mapping.json": mp_sha}},
+            "checkpoint": ck, "ffn": {"intermediate_size": st["geometry"]["intermediate_size"]},
+            "attention": {"num_attention_heads": st["geometry"]["num_attention_heads"],
+                          "query_heads_sha256": C.sha256_text(json.dumps(sel["attention"]["arms"][arm]["query_heads"],
                                                                          sort_keys=True)), "re_measured_equal": True},
-            "vllm_smoke": {"ok": True}, "selection_sha256": C.sha256_file(C.SELECTION)}
+            "state_evaluation": {"role": "diagnostic only"}}
+
+
+def _relay_of(a: dict) -> dict:
+    from stages.single_operator_budget import common as SC
+    return {g: {"verified": True, "files_sha256": files, "prefix": f"durable/x/{g}", "relay": "r"}
+            for g, files in SC.products(a).items()}
+
+
+def _record(arm: str, run_id: str = "faa_build_x") -> dict:
+    """A COMPLETE init record exactly as `build_driver.init_record` writes it."""
+    from stages.ffn_attention_allocation import build_driver as BD
+    a = _build_record(arm, run_id)
+    return BD.init_record(arm, a, _relay_of(a))
+
+
+def _smoke(rec: dict, **over) -> dict:
+    ck = rec["checkpoint"]["files_sha256"]
+    return {"arm": rec["arm"], "run_id": rec["run_id"], "weights_sha256": ck["model.safetensors"],
+            "config_sha256": ck["config.json"], "context": 8192, "returncode": 0,
+            "rows": [{"tokens": 32, "finite": True}, {"tokens": 32, "finite": True}], **over}
 
 
 @pytest.mark.parametrize("arm", [A24, A8])
 def test_an_init_record_stands_only_with_every_gate_its_heads_and_its_smoke_check(arm):
     from stages.ffn_attention_allocation import inits as I
-    assert I.record_problems(arm, _record(arm)) == []
+    rec = _record(arm)
+    assert I.record_problems(arm, rec, smoke=_smoke(rec)) == []
     for bend, msg in ((lambda r: r["gates"]["FFN@3840"].update(equal=False), "FFN@3840"),
                       (lambda r: r["gates"]["ATTENTION@16"].update(equal=False), "ATTENTION@16"),
                       (lambda r: r["attention"].update(re_measured_equal=False), "re-measured"),
-                      (lambda r: r["vllm_smoke"].update(ok=False), "smoke"),
                       (lambda r: r["checkpoint"].update(num_parameters_counted=1), "parameters"),
                       (lambda r: r["relay"]["init"].update(verified=False), "verified"),
                       (lambda r: r.update(selection_sha256="0" * 64), "another selection")):
         r = _record(arm)
         bend(r)
-        assert any(msg in b for b in I.record_problems(arm, r)), msg
+        assert any(msg in b for b in I.record_problems(arm, r, smoke=_smoke(_record(arm)))), msg
     other = A8 if arm == A24 else A24
     r = _record(arm)
     r["attention"]["query_heads_sha256"] = _record(other)["attention"]["query_heads_sha256"]
-    assert I.record_problems(arm, r)
+    assert I.record_problems(arm, r, smoke=_smoke(r))
+
+
+@pytest.mark.parametrize("bend,msg", [
+    (lambda s: s.update(rows=None, returncode=1), "did not load"),
+    (lambda s: s.update(ok=True, rows=[{"tokens": 0, "finite": True}] * 2), "did not load"),    #: a flag is not read
+    (lambda s: s["rows"][1].update(finite=False), "did not load"),
+    (lambda s: s.update(weights_sha256="0" * 64), "other weights"),
+    (lambda s: s.update(context=4096), "context 4096"),
+    (lambda s: s.clear(), "no vLLM smoke record")])
+def test_the_smoke_verdict_is_re_derived_from_what_was_measured_and_bound_to_the_weights(bend, msg):
+    from stages.ffn_attention_allocation import build_driver as BD
+    rec = _record(A24)
+    sm = _smoke(rec)
+    bend(sm)
+    assert any(msg in b for b in BD.smoke_problems(sm, rec, 8192))
+    assert BD.smoke_problems(_smoke(rec), rec, 8192) == []
 
 
 def test_the_attention_gate_stops_when_the_re_measured_table_does_not_reproduce(monkeypatch, journal_here):
@@ -352,13 +392,55 @@ def test_the_attention_gate_stops_when_the_re_measured_table_does_not_reproduce(
         run(table, digest="0" * 64)
 
 
-def test_the_saved_ffn_scores_reproduce_each_kept_set():
+def test_the_ffn_score_export_runs_the_operator_s_own_chain_and_reproduces_its_selections(tmp_path, monkeypatch):
+    """`select_ffn` with the REAL FFN operator (`ffn.activation_importance_v0.apply`, its own `ctx.cached_stats`
+    collection into the run's `RetainingStatsCache`) on a tiny teacher: cache.retained -> ffn_scores (the statistics
+    moved to the teacher's device by the operator's own `stats_to`) -> ffn_neuron_importance -> the verification ->
+    the saved table. Only the session plumbing (`fixed_spec` / `run_step`'s fixed path) is stood in for."""
     import torch
+    from aadistill.initialization import device as DEV
+    from aadistill.initialization.operators.base import OperatorContext
+    from aadistill.initialization.operators.ffn.dense.activation_importance import FFN_ACTIVATION_IMPORTANCE_V0 as F
+    from aadistill.initialization.specs.arch import get_adapter
+    from safetensors.torch import load_file
     from stages.ffn_attention_allocation import build_driver as BD
-    s = torch.rand(3, 50, dtype=torch.float64, generator=torch.Generator().manual_seed(3))
-    kept = BD.kept_from_scores(s, 20)
-    assert all(len(k) == 20 and k == sorted(k) for k in kept)
-    assert all(set(a) <= set(b) for a, b in zip(kept, BD.kept_from_scores(s, 30)))     #: a top-k nests
+    from stages.single_operator_budget import phase1_driver as P1
+    teacher, ad = _tiny_teacher(), get_adapter("qwen3")
+    torch.manual_seed(5)
+    items = [{"input_ids": torch.randint(0, 96, (1, 24))} for _ in range(4)]
+    sizes = {"gate_64": 64, "gate_96": 96, A24: 48, A8: 112}
+    sel = {"ffn": {"impl_id": F.impl_id, "profile_id": "p", "config_hash": "h",
+                   "gates": {"64": {"artifact_digest": "g64"}, "96": {"artifact_digest": "g96"}},
+                   "targets": {A24: 48, A8: 112}}}
+    monkeypatch.setattr(BD, "selection", lambda: sel)
+    monkeypatch.setattr(BD, "ffn_sizes", lambda: dict(sizes))
+    monkeypatch.setattr(P1, "fixed_spec", lambda s, step, target, device, label, want=None: (target, want))
+    moved = []
+    real_to = DEV.stats_to
+    monkeypatch.setattr(DEV, "stats_to", lambda st, dev: (moved.append(str(dev)), real_to(st, dev))[1])
+
+    def run_step(spec, adapter, model, root_sha, work, s, cache):
+        target, want = spec
+        ctx = OperatorContext(adapter=adapter, model=model, parent_spec=adapter.spec_of(model), target_spec=target,
+                              profile=None, calibration_items=items, seed=0, stats_cache=cache,
+                              stats_cache_key="ffn|teacher|profile")
+        out = F.apply(ctx)
+        return types.SimpleNamespace(identity=types.SimpleNamespace(artifact_digest=want or "child"),
+                                     selection={"kept_neurons": out.artifacts["kept_neurons"]},
+                                     result_spec_hash="r", trace=out.trace)
+    monkeypatch.setattr(P1, "run_step", run_step)
+    rec = {"gates": {}}
+    kept = BD.select_ffn(rec, None, ad, teacher, "root", tmp_path / "w", "cpu", tmp_path / "out")
+    assert rec["ffn"]["statistics_passes"] == 1 and rec["ffn"]["scores"]["reproduces_every_kept_set"]
+    assert str(DEV.model_device(teacher)) in moved                      #: the operator's own device path
+    saved = load_file(str(tmp_path / "out" / "records" / BD.FFN_SCORES))["ffn_neuron_scores"]
+    assert saved.dtype == torch.float64 and tuple(saved.shape) == (2, 128) and saved.device.type == "cpu"
+    for arm in (A24, A8):
+        assert BD.kept_from_scores(saved, sizes[arm]) == kept[arm]
+    with pytest.raises(BD.DriverError, match="do not reproduce"):
+        bent = {k: [list(r) for r in v] for k, v in {"gate_64": BD.kept_from_scores(saved, 64)}.items()}
+        bent["gate_64"][0][0] = 127 if bent["gate_64"][0][0] != 127 else 126
+        BD.verify_ffn_scores(saved, bent, {"gate_64": 64})
 
 
 def test_the_build_contract_and_its_completion(tmp_path):
@@ -367,9 +449,28 @@ def test_the_build_contract_and_its_completion(tmp_path):
     out = tmp_path / "out"
     assert set(L.build_completion(out)) == {"report", f"init:{A24}", f"init:{A8}"}
     for arm in (A24, A8):
-        C.write_json(out / arm / "init_record.json", _record(arm))
+        rec = _record(arm)
+        C.write_json(out / arm / "init_record.json", rec)
+        C.write_json(BD.smoke_path(out, arm), _smoke(rec))
     C.write_json(out / "report.json", {"status": "COMPLETE"})
     assert L.build_completion(out) == {}
+    C.write_json(BD.smoke_path(out, A8), _smoke(_record(A8), returncode=1))
+    assert set(L.build_completion(out)) == {f"init:{A8}"}
+
+
+def _fake_put(a: dict):
+    from stages.single_operator_budget import common as SC
+
+    def put(payload, timeout_s):
+        return {"verified": True, "prefix": payload["prefix"], "relay": "r",
+                "files_sha256": {k: v for g in SC.products(a).values() for k, v in g.items() if k in payload["files"]}}
+    return put
+
+
+def _products(work: Path, arm: str) -> None:
+    for rel_ in ("init/model.safetensors", "init/config.json", "mapping/mapping.json"):
+        (work / arm / "products" / rel_).parent.mkdir(parents=True, exist_ok=True)
+        (work / arm / "products" / rel_).write_bytes(b"x")
 
 
 def test_persist_writes_the_record_only_with_a_verified_manifest(tmp_path):
@@ -378,22 +479,16 @@ def test_persist_writes_the_record_only_with_a_verified_manifest(tmp_path):
     before = BD.bind()
     try:
         out, work = tmp_path / "out", tmp_path / "work"
-        a = copy.deepcopy(_record(A24))
-        a.update(gates=a["gates"], root=a["root_teacher"], design_sha256="d", structures_sha256="s")
+        a = _build_record(A24)
         C.write_json(out / A24 / "records" / "build.json", a)
-        for rel_ in ("init/model.safetensors", "init/config.json", "mapping/mapping.json"):
-            (work / A24 / "products" / rel_).parent.mkdir(parents=True, exist_ok=True)
-            (work / A24 / "products" / rel_).write_bytes(b"x")
+        _products(work, A24)
         marks, prefixes = [], []
         status = types.SimpleNamespace(mark=marks.append)
-
-        def ok(payload, timeout_s):
-            prefixes.append(payload["prefix"])
-            return {"verified": True, "files_sha256": {k: v for g in SC.products(a).values() for k, v in g.items()
-                                                       if k in payload["files"]}}
-        doc = BD.persist(A24, out, work, "faa_build_x", status, put=ok)
+        put = _fake_put(a)
+        doc = BD.persist(A24, out, work, "faa_build_x", status,
+                         put=lambda p, t: (prefixes.append(p["prefix"]), put(p, t))[1])
         assert doc["status"] == "COMPLETE" and (out / A24 / "init_record.json").is_file()
-        assert prefixes == [f"durable/stage1_ffn_attention_allocation/{A24}/init/{'4' * 16}"] * 2
+        assert prefixes == [f"durable/stage1_ffn_attention_allocation/{A24}/init/{a['mapping']['content_digest'][:16]}"] * 2
         assert marks[-1] == f"INIT_RECORD_WRITTEN:{A24}"
         (out / A24 / "init_record.json").unlink()
         with pytest.raises(BD.DriverError, match="not its manifest"):
@@ -401,6 +496,163 @@ def test_persist_writes_the_record_only_with_a_verified_manifest(tmp_path):
         assert not (out / A24 / "init_record.json").exists()
     finally:
         SC.restore(before)
+
+
+def test_the_smoke_starts_only_after_release_with_room_and_without_the_trainer_s_allocator(tmp_path, monkeypatch):
+    from stages.ffn_attention_allocation import build_driver as BD
+    mem = {"cuda": True, "total_gib": 44.39, "free_gib": 30.0, "allocated_gib": 9.1}
+    assert BD.gpu_room_problems(mem) and BD.gpu_room_problems({**mem, "free_gib": 43.5}) == []
+    seen = {}
+    from stages.single_operator_budget import common as SC
+    monkeypatch.setattr(SC, "package", lambda src, dest: Path(dest).mkdir(parents=True, exist_ok=True))
+
+    def run(cmd, **k):
+        seen["env"] = k.get("env")
+        return types.SimpleNamespace(returncode=0, stdout='SMOKE_RESULT [{"tokens": 3, "finite": true}, '
+                                                          '{"tokens": 3, "finite": true}]', stderr="")
+    monkeypatch.setattr(BD.subprocess, "run", run)
+    monkeypatch.setenv("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+    got = BD.vllm_smoke(tmp_path / "m", tmp_path, "/opt/vllm/bin/python", 8192)
+    assert got["returncode"] == 0 and "PYTORCH_CUDA_ALLOC_CONF" not in seen["env"]
+
+
+def _attempt_world(monkeypatch, tmp_path, fail_after: str | None):
+    """`build_driver.main` with its heavy phases stood in: build_phase writes each todo arm's build record and persists
+    it through the real `persist` (a verified stand-in put), and raises after ``fail_after``; the smoke engine and
+    the init's fetch are stand-ins; the release, the takeover, the smoke records and the report are real."""
+    from stages.ffn_attention_allocation import build_driver as BD
+    calls = []
+
+    def build_phase(todo, out, work, device, run_id, status, report):
+        calls.append(("build", list(todo)))
+        for arm in todo:
+            a = _build_record(arm, run_id)
+            C.write_json(out / arm / "records" / "build.json", a)
+            _products(work, arm)
+            BD.persist(arm, out, work, run_id, status, put=_fake_put(a))
+            report["arms"][arm] = {"built_by": run_id}
+            if arm == fail_after:
+                raise BD.DriverError(f"stand-in failure after {arm}")
+    monkeypatch.setattr(BD, "build_phase", build_phase)
+    monkeypatch.setattr(BD, "release_gpu", lambda: (calls.append(("release",)), {"cuda": False})[1])
+    monkeypatch.setattr(BD, "local_init", lambda arm, rec, work: tmp_path / "pkg")
+    monkeypatch.setattr(BD, "vllm_smoke", lambda d, w, py, ctx: (calls.append(("smoke",)), {
+        "rows": [{"tokens": 4, "finite": True}] * 2, "returncode": 0, "context": ctx, "seconds": 1.0})[1])
+    return calls
+
+
+def _run(BD, out, work, run_id, resume=None) -> int:
+    argv = ["--run-id", run_id, "--out", str(out), "--work", str(work), "--status", str(work / "status"),
+            "--device", "cpu"]
+    return BD.main(argv + (["--resume", str(resume)] if resume else []))
+
+
+def _tree(tmp_path: Path) -> Path:
+    """A copy of what the adoption and the formal derivation read (configs, the central plan, structures)."""
+    root = tmp_path / "root"
+    for rel_ in (L.ROUND, L.DESIGN, L.SELECTION, L.STRUCTURES, C.central()["training_plan"]):
+        (root / rel_).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel_).write_bytes((REPO / rel_).read_bytes())
+    return root
+
+
+@pytest.mark.parametrize("via", ["directory", "archive"])
+def test_a_partial_build_is_taken_over_completed_adopted_and_derived_into_formal_plans(tmp_path, monkeypatch, via):
+    """Attempt 1 makes A durable and fails before B; attempt 2 takes attempt 1's evidence over (a directory, or the
+    staged archive of it), reuses A (its run id kept), builds only B, runs both smoke checks; both arms pass, are
+    adopted with A's provenance checked against attempt 1's own secured copy, and the REAL derivation gives formal
+    plans that pass formal-check."""
+    import tarfile
+    from stages.depth_merge import plan as PL
+    from stages.ffn_attention_allocation import build_driver as BD
+    from stages.ffn_attention_allocation import inits as I
+    from stages.ffn_attention_allocation import plans as PLN
+    r1, r2 = "faa_build_20270101_000001", "faa_build_20270102_000002"
+    out1, out2 = tmp_path / "a1" / "out", tmp_path / "a2" / "out"
+    calls = _attempt_world(monkeypatch, tmp_path, fail_after=A24)
+    assert _run(BD, out1, tmp_path / "a1" / "w", r1) == 3
+    rep1 = _j(out1 / "report.json")
+    assert rep1["status"] == "FAILED" and BD.durable_init(out1, A24) and not BD.durable_init(out1, A8)
+    src = out1
+    if via == "archive":
+        src = tmp_path / "resume_a1.tgz"
+        with tarfile.open(src, "w:gz") as t:
+            t.add(out1, arcname=".")
+    calls = _attempt_world(monkeypatch, tmp_path, fail_after=None)
+    assert _run(BD, out2, tmp_path / "a2" / "w", r2, resume=src) == 0
+    rep2 = _j(out2 / "report.json")
+    assert rep2["status"] == "COMPLETE" and rep2["attempt_chain"] == [r1]
+    assert ("build", [A8]) in calls and ("build", [A24]) not in calls          #: A is reused, never rebuilt
+    assert calls.index(("release",)) < calls.index(("smoke",))                  #: the GPU released before the engine
+    assert _j(out2 / A24 / "init_record.json")["run_id"] == r1 and _j(out2 / A8 / "init_record.json")["run_id"] == r2
+    root = _tree(tmp_path)
+    secured = root / C.rel(C.LOGS) / "runs" / r1 / "evidence" / A24 / "init_record.json"
+    secured.parent.mkdir(parents=True, exist_ok=True)
+    secured.write_bytes((out1 / A24 / "init_record.json").read_bytes())        #: attempt 1's closeout copy
+    ev = out2
+    if via == "archive":
+        ev = tmp_path / "a2.tgz"
+        with tarfile.open(ev, "w:gz") as t:
+            t.add(out2, arcname=".")
+    got = I.adopt(r2, ev, root)
+    assert {a: got[a]["built_by"] for a in got} == {A24: r1, A8: r2}
+    for arm in (A24, A8):
+        f = tmp_path / f"formal_{arm}.json"
+        doc = PL.derive(arm, root / I.adopted_path(arm), root)
+        f.write_text(PL.render(doc))
+        monkeypatch.setattr(PLN, "formal_path", lambda a, f=f: f)
+        assert PLN.formal_problems(arm, root) == [], arm
+        assert doc["units"][0]["config"]["lineage"]["initialization"]["model_safetensors_sha256"] == \
+            _j(root / I.adopted_path(arm))["checkpoint"]["files_sha256"]["model.safetensors"]
+
+
+def test_adoption_is_all_or_nothing_and_checks_the_takeover_s_source(tmp_path, monkeypatch):
+    from stages.ffn_attention_allocation import build_driver as BD
+    from stages.ffn_attention_allocation import inits as I
+    r1, r2 = "faa_build_20270101_000001", "faa_build_20270102_000002"
+    out1, out2 = tmp_path / "a1" / "out", tmp_path / "a2" / "out"
+    _attempt_world(monkeypatch, tmp_path, fail_after=A24)
+    _run(BD, out1, tmp_path / "a1" / "w", r1)
+    _attempt_world(monkeypatch, tmp_path, fail_after=None)
+    assert _run(BD, out2, tmp_path / "a2" / "w", r2, resume=out1) == 0
+    root = _tree(tmp_path)
+    #: no secured copy of attempt 1's record on the dev box: the takeover cannot be checked, nothing is adopted
+    with pytest.raises(C.FAAError, match="no secured copy"):
+        I.adopt(r2, out2, root)
+    assert not (root / I.adopted_path(A8)).exists() and not (root / I.adopted_path(A24)).exists()
+    secured = root / C.rel(C.LOGS) / "runs" / r1 / "evidence" / A24 / "init_record.json"
+    secured.parent.mkdir(parents=True, exist_ok=True)
+    secured.write_bytes(b"{}")                                                  #: another record under that run
+    with pytest.raises(C.FAAError, match="differs from"):
+        I.adopt(r2, out2, root)
+    secured.write_bytes((out1 / A24 / "init_record.json").read_bytes())
+    #: the second arm fails its check: the first is NOT left adopted
+    sm = _j(BD.smoke_path(out2, A8))
+    C.write_json(BD.smoke_path(out2, A8), {**sm, "rows": [{"tokens": 0, "finite": True}] * 2, "ok": True})
+    with pytest.raises(C.FAAError, match="nothing adopted"):
+        I.adopt(r2, out2, root)
+    assert not (root / I.adopted_path(A24)).exists()
+    C.write_json(BD.smoke_path(out2, A8), sm)
+    assert set(I.adopt(r2, out2, root)) == {A24, A8}
+    assert set(I.adopt(r2, out2, root)) == {A24, A8}                            #: the same bytes again: idempotent
+    other = _j(root / I.adopted_path(A8))
+    (root / I.adopted_path(A8)).write_text(json.dumps({**other, "run_id": "x"}))
+    with pytest.raises(C.FAAError, match="never replaced"):
+        I.adopt(r2, out2, root)
+
+
+def test_a_failed_smoke_is_run_again_on_the_existing_products_never_rebuilt(tmp_path, monkeypatch):
+    from stages.ffn_attention_allocation import build_driver as BD
+    r1, r2 = "faa_build_20270101_000001", "faa_build_20270102_000002"
+    out1, out2 = tmp_path / "a1" / "out", tmp_path / "a2" / "out"
+    _attempt_world(monkeypatch, tmp_path, fail_after=None)
+    monkeypatch.setattr(BD, "vllm_smoke", lambda d, w, py, ctx: {"rows": None, "returncode": 1, "context": ctx})
+    assert _run(BD, out1, tmp_path / "a1" / "w", r1) == 3
+    assert _j(out1 / "report.json")["status"] == "CHECKS_INCOMPLETE"
+    calls = _attempt_world(monkeypatch, tmp_path, fail_after=None)
+    assert _run(BD, out2, tmp_path / "a2" / "w", r2, resume=out1) == 0
+    assert not any(c[0] == "build" for c in calls) and calls.count(("smoke",)) == 2
+    assert all(_j(BD.smoke_path(out2, a))["run_id"] == r2 for a in (A24, A8))
 
 
 # ---- the launcher: kinds, the pair, issue refusals --------------------------------------------------------------------
@@ -451,6 +703,66 @@ def test_the_launch_parser_carries_two_gpus_and_the_pair_gate(monkeypatch):
     one[one.index("--gpu-count") + 1] = "1"
     ctx.args = SE.build_parser("x", gpu=S.GPU).parse_args(_runner_argv(one))
     assert not gate(ctx)[0]
+
+
+@pytest.mark.parametrize("which,kind,arm,gpus,price", [("4_launch_build", "faa_build", None, 1, 1.11),
+                                                        ("11_launch_train", "faa_train", None, 2, 2.22),
+                                                        ("resume_one_arm", "faa_train", A24, 1, 1.11)])
+def test_each_launch_command_prices_the_whole_pod(which, kind, arm, gpus, price):
+    """--max-price is the POD's hourly price: the generated command goes through the real parser and the grant's price
+    check, and the launcher's all-in at THAT price and disk over the proposal's driver minutes is the proposal's cap
+    (a pair priced at one GPU's price would be half of it)."""
+    from shared import study_engineering as SE
+    from stages.depth_recurrence.tests.test_ufl_seed2 import _runner_argv
+    from stages.ffn_attention_allocation import readiness as R
+    c = R.commands()
+    argv = (c[which]["launch"] if which == "resume_one_arm" else c[which])["argv"][2:]
+    a = SE.build_parser("x", gpu=S.GPU).parse_args(_runner_argv(argv))
+    assert (a.gpu_count, a.max_price) == (gpus, price)
+    prop = _j(REPO / V.proposal_path(kind))
+    ctx = types.SimpleNamespace(args=a, auth=types.SimpleNamespace(stage_conditions={
+        "kind": kind, "gpus": json.dumps(prop["gpus"]), "gpu_count_max": str(prop["gpu_count_max"])},
+        hard_cap_usd=prop["per_session_hard_cap_usd"]), evidence={})
+    pre = {g.__name__: g for g in SE.prechecks(V.study(), L.launch_spec(kind, minutes=10.0, arm=arm))}
+    assert pre["the_gpu_and_price_are_the_grants"](ctx)[0]
+    k = prop["kinds"][kind]
+    terms = k["per_arm"][arm] if arm else k
+    got = S.launcher_pricing(V, L.Authorization, kind, arm, a.max_price)(terms["driver_minutes"])
+    assert got["launch"].disk_gb == a.disk_gb
+    assert abs(got["all_in"]["all_in_usd"] - terms["per_session_hard_cap_usd"]) < 1e-6
+    assert terms["max_price_per_pod_hour"] == a.max_price                        #: the proposal names the same price
+    if gpus == 2:
+        half = S.launcher_pricing(V, L.Authorization, kind, arm, price / 2)(terms["driver_minutes"])
+        assert half["all_in"]["all_in_usd"] < 0.6 * terms["per_session_hard_cap_usd"]
+
+
+def test_the_allocator_setting_is_the_trainers_alone_and_alike_for_both_arms():
+    from stages.ffn_attention_allocation import plans as PLN
+    from stages.single_operator_budget import train_driver as SD
+    envs = {}
+    for arm in (A24, A8):
+        plan = _j(PLN.expected_path(arm))
+        envs[arm] = SD.trainer_env(plan)
+        assert "PYTORCH_CUDA_ALLOC_CONF" not in json.dumps(plan["units"][0]["config"])   #: not in the hashed config
+        assert plan["execution"]["source"]["sha256"] == C.sha256_file(C.CONFIGS / "execution.json")
+        d = PLN.plan_diff(arm, plan)
+        assert d["ok"] and any(r["key"] == "execution" for r in d["plan_keys_differing"])
+    assert envs[A24] == envs[A8] == {"PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"}
+    from stages.ffn_attention_allocation import build_driver as BD
+    assert "PYTORCH_CUDA_ALLOC_CONF" in BD.SMOKE_ENV_DROP                      #: the engine keeps its own setting
+
+
+def test_a_resume_example_is_priced_with_its_disk_and_issued_only_inside_what_is_left():
+    q = _j(C.RESULTS / "faa_quote.json")
+    fr = q["train"]["failure_resume"]
+    for k, r in fr["attempts"].items():
+        assert r["cap_needed_includes"]["disk_usd"] > 0 and r["cap_needed_includes"]["container_disk_gb"] == 150
+        assert r["cap_needed_usd"] > r["expected_usd_incl_disk"] > 0
+    ex = fr["examples"]
+    assert ex["pair_spent_its_cap"]["ceiling_left_usd"] == 0.0 and not any(ex["pair_spent_its_cap"]["fits_the_ceiling"].values())
+    left = ex["pair_spent_its_expected"]["ceiling_left_usd"]
+    for k, ok in ex["pair_spent_its_expected"]["fits_the_ceiling"].items():
+        assert ok == (fr["attempts"][k]["cap_needed_usd"] <= left)
 
 
 def _issue_world(monkeypatch, kind: str):

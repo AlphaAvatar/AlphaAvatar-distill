@@ -108,3 +108,26 @@ def test_a_file_missing_a_tensor_is_refused(tmp_path):
          "expected": {"n_parameters": n - removed, "dtype": "F32", "num_hidden_layers": 2}}
     got = RL.structure(tmp_path, {}, o)
     assert not got["ok"] and got["missing"] == [gone]
+
+
+def test_the_ufl_init_relocation_is_the_one_shared_object_with_its_whole_identity_chain():
+    """`relocate_dms_option_a.py --ufl-init` (maintainer brief 2026-12-23, item 2): the object is the ONE relay LFS
+    object U-FL's and U-FL-Next's recurrent init records both name, read from the selection's sealed record; its
+    expectations are the record's own; its identity chain pins every committed record that names it, by sha256."""
+    import json
+    RL = _tool("relocate_dms_option_a")
+    o = RL.ufl_init()
+    sealed = json.loads((REPO / o["sealed"]).read_text())
+    ri = sealed["relay"]["init"]
+    assert ri["verified"] and ri["files_sha256"][o["weights"]].startswith(o["sha256_prefix"])
+    assert o["expected"]["n_parameters"] == sealed["checkpoint"]["num_parameters"]
+    assert len(sealed["search"]["kept"]) == o["expected"]["num_hidden_layers"]
+    for name in ("u_fl_recurrent_init_record", "u_fl_next_recurrent_init_record"):
+        rec = json.loads((REPO / o["identity_chain"][name]["path"]).read_text())
+        assert rec["relay"]["init"]["prefix"] == ri["prefix"]                  #: one physical object, two consumers
+        assert rec["checkpoint"]["files_sha256"]["model.safetensors"] == ri["files_sha256"][o["weights"]]
+    for row in o["identity_chain"].values():
+        assert hashlib.sha256((REPO / row["path"]).read_bytes()).hexdigest() == row["sha256"]
+    assert o["retention"].startswith("logs/stages/stage-1/depth_margin_selection/storage/")
+    assert o["record"] == "logs/maintenance/storage/relocation_ufl_init_20261223.json"
+    assert "基线模型本身继续保留" in o["decision"]

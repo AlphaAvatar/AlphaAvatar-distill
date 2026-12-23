@@ -1,6 +1,6 @@
 {
  "schema": "aadistill.stage1.ffn_attention_allocation.storage/v1",
- "recorded_utc": "2026-12-23T09:40:49Z",
+ "recorded_utc": "2026-12-23T11:14:27Z",
  "container_disk": {
   "registered_gb": {
    "pair": 200,
@@ -22,32 +22,32 @@
   "basis": "FL's method with this round's sizes: shared = image and environments (20 GB, the one estimate, never measured on a pod) + the teacher's weights + the A-MIX pack + the battery (measured here); per arm = init + two save points + the largest file of a verifying download (the AdamW state, 8T); evaluation packages are hard links; both arms' peaks assumed at once (the synchronized start puts their save points at the same steps)"
  },
  "relay": {
-  "read_utc": "2026-12-23T09:30:16Z",
-  "capacity_bytes": 93979278737,
-  "capacity_gib": 87.525,
+  "read_utc": "2026-12-23T11:13:19Z",
+  "capacity_bytes": 93969125066,
+  "capacity_gib": 87.516,
   "now": {
-   "used_gib": 40.634,
-   "headroom_gib": 46.891
+   "used_gib": 17.766,
+   "headroom_gib": 69.75
   },
   "stages": [
    {
     "stage": "1. the build session",
     "adds_bytes": 9150396416,
     "rule": "both bf16 inits, their mappings and the 1 GiB margin (the build kind's relay_need_bytes)",
-    "headroom_after_gib": 39.369
+    "headroom_after_gib": 62.228
    },
    {
     "stage": "2. the pair session's peak",
     "need_bytes": 64501037056,
     "need_gib": 60.07,
-    "headroom_at_start_gib": 39.369,
-    "slack_gib": -20.703,
-    "fits": false
+    "headroom_at_start_gib": 62.228,
+    "slack_gib": 2.157,
+    "fits": true
    },
    {
     "stage": "3. after the pair's closeout",
     "holds": "both inits and both fp32 finals (placement: relay), the closeout archives; the save points removed by the rotation",
-    "used_gib": 63.185
+    "used_gib": 40.316
    }
   ],
   "pair_need": {
@@ -96,123 +96,94 @@
     }
    }
   },
-  "shortfall_gib": 20.703,
+  "shortfall_gib": 0.0,
   "relocation_candidates": {
-   "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/": {
-    "bytes": 8015427400,
-    "gib": 7.465,
-    "objects": 1,
-    "kept_by": "R-FL-Next's final (FL-Next ACCEPTED 2026-12-20: finals kept as registered)"
-   },
-   "durable/stage1_depth_recurrence/depth_loop_ufl_next_mse/": {
-    "bytes": 8015427400,
-    "gib": 7.465,
-    "objects": 1,
-    "kept_by": "U-FL-Next's final (FL-Next ACCEPTED 2026-12-20: finals kept as registered)"
-   },
-   "durable/stage1_depth_margin_selection/depth_margin_real_fl/": {
-    "bytes": 4007722928,
-    "gib": 3.732,
-    "objects": 1,
-    "kept_by": "R-FL's untrained init (the FL round: FL inits kept)"
-   },
    "durable/stage1_depth_margin_selection/depth_uniform_fl/": {
-    "bytes": 4007722928,
-    "gib": 3.732,
-    "objects": 1,
-    "kept_by": "U-FL's untrained init (the fixed structural reference's init, kept)"
+    "bytes": 0,
+    "gib": 0.0,
+    "objects": 0,
+    "kept_by": "U-FL's untrained init (the baseline's, KEPT: it may change place by a verified relocation, never be deleted; relocate_dms_option_a.py --ufl-init)"
    }
   },
-  "relocation_candidates_total_gib": 22.395,
+  "relocation_candidates_total_gib": 0.0,
   "not_considered": "buying HF storage or a network volume (not authorized); deleting a protected or kept weight; a save point on the dev box (its uplink makes a restore take hours)",
   "rule": "used = the sum of list_lfs_files (the billing basis); capacity = used + the bisected headroom; each object counted once by its sha256; the pair's need from session.pair_relay_need (re-derived at the launch's relay_room gate on the formal plans)"
  },
  "dev_box": {
-  "read_utc": "2026-12-23T09:30:16Z",
-  "free_gib_now": 17.0,
+  "read_utc": "2026-12-23T11:13:19Z",
+  "free_gib_now": 52.453,
   "reserve_gib": 2.0,
   "stages": [
    {
     "stage": "1. build closeout (evidence, the FFN score table)",
     "adds_bytes": 536870912,
-    "free_after_gib": 16.5,
+    "free_after_gib": 51.953,
     "reserve_kept": true
    },
    {
     "stage": "2. pair closeout (both arms' evidence and sets)",
     "adds_bytes": 1610612736,
-    "free_after_gib": 15.0,
+    "free_after_gib": 50.453,
     "reserve_kept": true
    }
   ],
   "with_relocations_for_the_relay_shortfall": {
-   "relocated_gib_at_least": 20.703,
-   "free_after_gib": -5.703,
-   "reserve_kept": false
+   "relocated_gib_at_least": 0.0,
+   "free_after_gib": 50.453,
+   "reserve_kept": true
   },
   "cleanup_checked": [
+   {
+    "path": "the depth branches' weights (relay and dev box)",
+    "finding": "retired 2026-12-23 by the maintainer's decision (logs/maintenance/storage/depth_retirement_20261223.json); R's init and finals and the U-FL baseline's kept"
+   },
+   {
+    "path": "the relay's session code bundles",
+    "finding": "seven retired 2026-12-23 (their commits on the remote; relay_bundle_tombstones_20261223)"
+   },
    {
     "path": "~/AlphaAvatar-distill/.scratch/research_a and ~/aad-artifacts/research_a/scratch_evidence_20261110",
     "finding": "hard links (link count 2): one physical copy, nothing to reclaim"
    },
    {
-    "path": "~/aad-artifacts/stage1_single_operator_budget/ffn_attention-s20260726/final",
-    "finding": "the central final's weights were already retired (tombstone devbox_20261206_*): 24 KiB left"
+    "path": "the HF cache, the teacher, the A-MIX pack, calibration inputs, the wheelhouses",
+    "finding": "FAA's inputs and environment (or offline readers'): kept"
    }
   ],
   "cleanup_rule": "only temporaries or duplicates proven rebuildable, unreferenced and held elsewhere; no protected or only copy; the shared home directory's caches (uv, editors) are not this project's to delete",
   "rule": "free = df of the filesystem the local store is on; each stage's evidence at its registered bound"
  },
- "options": {
-  "shortfall_gib": 20.703,
-  "dev_box_free_after_this_round_gib": 15.0,
-  "dev_box_kept_weights": {
-   "~/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_merge_mse": {
-    "gib": 3.732,
-    "kept_by": "U-FL-Merge's init (round COMPLETE 2026-12-19, below U-FL and R; kept)"
+ "decision": {
+  "decision": "maintainer brief 2026-12-23, items 1-2 (logs/maintenance/decisions.md 2026-12-23)",
+  "done": {
+   "depth_branch_retirements": {
+    "record": "logs/maintenance/storage/depth_retirement_20261223.json",
+    "sha256": "76ab6f34e6fb24c3e8808f3fca4e451446457ec249efcf418536f38035af68fb"
    },
-   "~/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_merge_mse-s20260726": {
-    "gib": 7.465,
-    "kept_by": "U-FL-Merge's final (kept)"
+   "session_bundle_retirement": {
+    "record": "logs/maintenance/inventories/relay_bundle_tombstones_20261223.json",
+    "sha256": "220638d5b0d8b0dd1ea9d1c2b19092a638b608744343f95dfe2367b8983647e1"
    },
-   "~/aad-artifacts/stage1_depth_recurrence/depth_loop_real_mse-s20260726": {
-    "gib": 7.465,
-    "kept_by": "V3-MSE-R's final (kept)"
-   },
-   "~/aad-artifacts/stage1_depth_recurrence/depth_loop_rfl_mse-s20260726": {
-    "gib": 7.465,
-    "kept_by": "R-FL's final (FL reviewed 2026-12-17: finals kept; no further R-FL seed)"
+   "ufl_init_relocation": {
+    "record": "logs/maintenance/storage/relocation_ufl_init_20261223.json",
+    "sha256": "329158171f31616dcf7c9725e7a3b5d435e7aee9bbf0c77ac3860b994a9cdda5",
+    "kept_on": "dev_box",
+    "path": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50",
+    "relay_copy_retired": true
    }
   },
-  "options": {
-   "A_relocate_all_four": {
-    "moves": "FL-Next's two finals and the two FL inits: relay -> dev box",
-    "relay_slack_at_pair_peak_gib": 1.692,
-    "dev_box_free_after_gib": -7.395,
-    "fits": false,
-    "needs": "the maintainer's decision to relocate the four (verified relocation, tombstone of the relay copy); the dev box cannot hold them without B or C"
-   },
-   "B_relocate_all_four_and_retire_ufl_merge": {
-    "moves": "A, plus U-FL-Merge's init and final retired",
-    "relay_slack_at_pair_peak_gib": 1.692,
-    "dev_box_free_after_gib": 3.802,
-    "fits": true,
-    "needs": "the maintainer's decision to relocate the four AND to retire U-FL-Merge's init and final on the dev box (2.5: consumer audit, tombstone)"
-   },
-   "C_retire_fl_next_finals_relocate_fl_inits": {
-    "moves": "FL-Next's finals retired on the relay; the FL inits relay -> dev box",
-    "relay_slack_at_pair_peak_gib": 1.692,
-    "dev_box_free_after_gib": 7.535,
-    "fits": true,
-    "needs": "the maintainer's decision to retire FL-Next's two finals (2.5: consumer audit, tombstone) and to relocate the two FL inits"
-   },
-   "D_buy_hf_storage": {
+  "shortfall_gib": 0.0,
+  "dev_box_free_after_this_round_gib": 50.453,
+  "rows": {
+   "no_relocation": {
     "moves": "nothing",
-    "needs": "a storage purchase decision (not a default; the brief excludes it unless the maintainer decides)",
-    "relay_gib_to_buy_at_least": 20.703
+    "relay_slack_at_pair_peak_gib": 2.157,
+    "dev_box_free_after_gib": 50.453,
+    "fits": true
    }
   },
-  "rule": "no option is taken here; the U-FL init stays wherever it is kept (the fixed structural reference's init); a protected anchor or an only copy is never deleted"
+  "takes": "nothing more",
+  "rule": "the U-FL init moves only when the relay is still short; it is never deleted; no storage is bought and no network volume is created; a dev-box release frees no relay room"
  },
  "physical_objects": "every relay and dev-box object counted once by its sha256"
 }

@@ -23,14 +23,23 @@ selection and structures):
 4. **each arm** -- one `FrozenMapping` (every root block kept; the arm's FFN neurons from step 2; its query heads
    from ``selection.json``), saved and loaded back, materialized onto the teacher (FFN, then heads: both selections
    read the teacher, neither re-scores a pruned model), geometry and parameter count against ``structures.json``,
-   reloaded with a finite forward, a vLLM load-and-generate smoke check at the formal context (the 3- and 1-head GQA
-   groups through the evaluation engine), the state evaluation against the teacher (diagnostic only), then exactly
-   its manifest to the relay (re-downloaded and re-hashed) and ``<arm>/init_record.json``, COMPLETE only when every
-   product is durable.
+   reloaded with a finite forward, the state evaluation against the teacher (diagnostic only), then exactly its
+   manifest to the relay (re-downloaded and re-hashed) and ``<arm>/init_record.json``, COMPLETE only when every
+   product is durable;
+5. **release** -- the teacher, the session (its evaluator holds the teacher's reference) and every model dropped,
+   collected and the cache emptied; the device's free memory read (`release_gpu`);
+6. **the vLLM smoke check** -- per durable arm without a passing record: the engine started only when the card has
+   the room it asks for (``gpu_memory_utilization`` 0.85; else refused before it starts), the init re-hashed on this
+   pod (fetched from its verified relay copy when an earlier attempt built it), loaded at the formal context, two
+   greedy continuations, the trainer's allocator setting not inherited; ``<arm>/checks/vllm_smoke.json`` bound to the
+   weights and config, its verdict re-derived from what was measured (`smoke_problems`; never an ``ok`` flag).
 
 A gate that fails stops the session before anything is built on it. ``--resume``: an earlier attempt's secured
-evidence; an arm whose init record shows every product durable is not rebuilt. ``report.json`` is written on every
-path (the teardown gate reads it).
+evidence (a directory or its staged archive), taken over FIRST: an arm whose init record shows every product durable
+is not rebuilt and keeps the run id of the attempt that built it; an arm whose smoke record is missing or does not
+pass gets the check again on its existing products (never a rebuild, never an edited flag); the report carries the
+attempt chain (``attempt_chain``). ``report.json`` is written on every path (the teardown gate reads it); COMPLETE
+only when every arm has a durable init and a passing smoke record.
 """
 from __future__ import annotations
 
@@ -84,21 +93,40 @@ def ffn_sizes() -> dict[str, int]:
 
 
 def ffn_scores(state: dict, adapter, teacher):
-    """The FFN operator's per-neuron score on the teacher, every block (36 x 9,728, float64)."""
+    """The FFN operator's per-neuron score on the teacher, every block (36 x 9,728, float64), on the operator's OWN
+    device and numeric path (`ffn.activation_importance_v0.apply`): the host-resident statistics state is moved to the
+    teacher's device (`stats_to(state, model_device(model))`, the operator's working copy) and each block's
+    ``ffn_neuron_importance(state, block, down_proj.weight)`` is computed there against that block's down projection.
+    A host state against device weights is never mixed. Returns the scores where they were computed."""
     import torch
+    from aadistill.initialization.device import model_device, stats_to
     from aadistill.initialization.transforms.project import ffn_neuron_importance
-    rows = []
-    for idx, blk in enumerate(adapter.blocks(teacher)):
-        down = adapter.stream_out_projections(blk)["ffn_out"]
-        rows.append(ffn_neuron_importance(state, idx, down.weight).double().cpu())
+    work = stats_to(dict(state), model_device(teacher))
+    rows = [ffn_neuron_importance(work, idx, adapter.stream_out_projections(blk)["ffn_out"].weight)
+            for idx, blk in enumerate(adapter.blocks(teacher))]
     return torch.stack(rows)
 
 
 def kept_from_scores(scores, keep: int) -> list[list[int]]:
-    """The operator's own selection rule on a score table (``torch.topk`` per block, sorted): the check that the
-    saved table reproduces what each run kept."""
+    """The operator's own selection rule (``torch.topk`` per block, then sorted) on a score table, on the table's
+    device (the operator's): what each run kept must come back."""
     import torch
     return [torch.topk(row, keep).indices.sort().values.tolist() for row in scores]
+
+
+def verify_ffn_scores(scores, kept: dict[str, list], sizes: dict[str, int]) -> dict:
+    """The saved table must reproduce what every FFN run kept, block by block; a mismatch is an ERROR (the table is
+    not the operator's), never a recorded False the build goes on past."""
+    mismatch = {}
+    for label, size in sizes.items():
+        got = kept_from_scores(scores, size)
+        bad = [b for b, (x, y) in enumerate(zip(got, kept[label])) if list(x) != list(y)]
+        if bad or len(got) != len(kept[label]):
+            mismatch[label] = bad[:8] or ["block count"]
+    if mismatch:
+        raise DriverError(f"the exported FFN scores do not reproduce the operator's selections: {mismatch}")
+    return {"reproduces_every_kept_set": True, "sizes": dict(sizes), "blocks": len(kept[next(iter(kept))]),
+            "rule": "torch.topk per block on the operator's device, sorted (the operator's own rule)"}
 
 
 def select_ffn(rec: dict, s, adapter, teacher, root_sha: str, work: Path, device: str, out: Path) -> dict:
@@ -128,17 +156,22 @@ def select_ffn(rec: dict, s, adapter, teacher, root_sha: str, work: Path, device
         raise DriverError(f"the four FFN sizes read {len(cache.retained)} statistics states, not one shared pass")
     (state,) = cache.retained.values()
     scores = ffn_scores(state, adapter, teacher)
+    check = verify_ffn_scores(scores, kept, ffn_sizes())          #: raises before anything is saved or built
+    host = scores.detach().to("cpu").contiguous()
+    del scores, state
+    cache.clear()
+    cache.retained.clear()
     path = out / "records" / FFN_SCORES
     path.parent.mkdir(parents=True, exist_ok=True)
-    save_file({"ffn_neuron_scores": scores.contiguous()}, str(path),
+    save_file({"ffn_neuron_scores": host}, str(path),
               metadata={"rule": "E[|a_j|] x ||down_proj column j||, the teacher, ffn.activation_importance_v0",
-                        "profile_id": f["profile_id"], "config_hash": f["config_hash"]})
+                        "profile_id": f["profile_id"], "config_hash": f["config_hash"],
+                        "computed_on": "the operator's device, then copied to the host"})
     rec["ffn"]["scores"] = {"file": f"records/{FFN_SCORES}", "sha256": C.sha256_file(path),
-                            "shape": list(scores.shape), "dtype": str(scores.dtype),
-                            "reproduces_every_kept_set": all(kept_from_scores(scores, size) == kept[label]
-                                                             for label, size in ffn_sizes().items())}
-    nested = all(set(a) <= set(b) for a, b in zip(kept["gate_3072"], kept["gate_3840"]))
-    rec["ffn"]["gate_selections_nested"] = nested
+                            "shape": list(host.shape), "dtype": str(host.dtype), **check}
+    order = sorted(ffn_sizes().items(), key=lambda kv: kv[1])
+    rec["ffn"]["selections_nested"] = all(set(x) <= set(y) for (la, _), (lb, _) in zip(order, order[1:])
+                                          for x, y in zip(kept[la], kept[lb]))   #: one table: a top-k nests
     return {arm: kept[arm] for arm in f["targets"]}
 
 
@@ -199,35 +232,10 @@ def score_difference(a: list[list[float]], b: list[list[float]] | None) -> dict:
 
 # ---- 4. each arm -------------------------------------------------------------------------------------------------------
 
-def vllm_smoke(model_dir: Path, work: Path, vllm_python: str, context: int) -> dict:
-    """Load the packaged init in the evaluation engine at ``context`` and greedily continue two prompts: the 3- and
-    1-head GQA groups through vLLM's Qwen3 entry. A smoke check, not an equivalence test."""
-    from stages.single_operator_budget import common as SC
-    pkg = work / "smoke_package"
-    SC.package(model_dir, pkg)
-    script = (
-        "import json,sys,math\n"
-        "from vllm import LLM, SamplingParams\n"
-        f"llm = LLM(model={str(pkg)!r}, max_model_len={int(context)}, dtype='bfloat16', gpu_memory_utilization=0.85, seed=0)\n"
-        f"p = SamplingParams(temperature=0.0, max_tokens={SMOKE_TOKENS}, logprobs=1)\n"
-        "outs = llm.generate(['The capital of France is', 'def fibonacci(n):'], p)\n"
-        "rows = [{'tokens': len(o.outputs[0].token_ids), 'finite': all(math.isfinite(list(lp.values())[0].logprob) "
-        "for lp in (o.outputs[0].logprobs or []))} for o in outs]\n"
-        "print('SMOKE_RESULT ' + json.dumps(rows))\n")
-    t0 = time.time()
-    try:
-        p = subprocess.run([vllm_python, "-c", script], capture_output=True, text=True, timeout=SMOKE_TIMEOUT_S)
-    except subprocess.TimeoutExpired:
-        return {"ok": False, "why": f"timed out after {SMOKE_TIMEOUT_S} s", "seconds": round(time.time() - t0, 1)}
-    line = next((x for x in p.stdout.splitlines() if x.startswith("SMOKE_RESULT ")), None)
-    rows = json.loads(line.split(" ", 1)[1]) if line else None
-    ok = p.returncode == 0 and bool(rows) and all(r["tokens"] > 0 and r["finite"] for r in rows)
-    return {"ok": ok, "rows": rows, "returncode": p.returncode, "context": int(context),
-            "seconds": round(time.time() - t0, 1), **({} if ok else {"stderr_tail": p.stderr[-3000:]})}
-
-
 def build_arm(arm: str, ffn_kept: list[list[int]], heads: dict, rec: dict, s, adapter, teacher, root_sha: str,
-              work: Path, device: str, vllm_python: str) -> dict:
+              work: Path, device: str) -> dict:
+    """One arm's products with the teacher loaded (mapping, checkpoint, reload, state evaluation); the vLLM smoke
+    check is NOT here: it runs after the teacher, the session and every model are released (`smoke_phase`)."""
     import torch
     from aadistill.initialization.planning import frozen_mapping as FM
     from stages.reasoning_inheritance.driver import _gpu_peak, _ident_record
@@ -288,13 +296,155 @@ def build_arm(arm: str, ffn_kept: list[list[int]], heads: dict, rec: dict, s, ad
                                  "seconds": round(time.time() - t2, 1), "role": "diagnostic only"}
     except Exception as exc:  # noqa: BLE001
         a["state_evaluation"] = {"error": f"{type(exc).__name__}: {str(exc)[:1500]}", "role": "diagnostic only"}
-    del m
-    torch.cuda.empty_cache()
-    ctx = int(d["evaluation"]["protocol"]["context"]["tokens"])
-    a["vllm_smoke"] = vllm_smoke(ckpt, work / arm, vllm_python, ctx)
+    del m, ident
     a["gpu_peak"] = _gpu_peak(device)
+    torch.cuda.empty_cache()
     a["finished_utc"] = C.utc()
     return a
+
+
+SMOKE_UTILIZATION = 0.85
+#: what the smoke subprocess's environment never inherits: the TRAINER's allocator setting (vLLM's own memory pool is
+#: not built for PyTorch's expandable segments); the engine keeps its own defaults
+SMOKE_ENV_DROP = ("PYTORCH_CUDA_ALLOC_CONF",)
+
+
+def smoke_path(out: Path, arm: str) -> Path:
+    return Path(out) / arm / "checks" / "vllm_smoke.json"
+
+
+def vllm_smoke(model_dir: Path, work: Path, vllm_python: str, context: int) -> dict:
+    """Load the packaged init in the evaluation engine at ``context`` and greedily continue two prompts: the 3- and
+    1-head GQA groups through vLLM's Qwen3 entry. A smoke check, not an equivalence test. The subprocess gets the
+    engine's own environment (`SMOKE_ENV_DROP`)."""
+    import os
+    from stages.single_operator_budget import common as SC
+    pkg = work / "smoke_package"
+    SC.package(model_dir, pkg)
+    script = (
+        "import json,sys,math\n"
+        "from vllm import LLM, SamplingParams\n"
+        f"llm = LLM(model={str(pkg)!r}, max_model_len={int(context)}, dtype='bfloat16', "
+        f"gpu_memory_utilization={SMOKE_UTILIZATION}, seed=0)\n"
+        f"p = SamplingParams(temperature=0.0, max_tokens={SMOKE_TOKENS}, logprobs=1)\n"
+        "outs = llm.generate(['The capital of France is', 'def fibonacci(n):'], p)\n"
+        "rows = [{'tokens': len(o.outputs[0].token_ids), 'finite': all(math.isfinite(list(lp.values())[0].logprob) "
+        "for lp in (o.outputs[0].logprobs or []))} for o in outs]\n"
+        "print('SMOKE_RESULT ' + json.dumps(rows))\n")
+    env = {k: v for k, v in os.environ.items() if k not in SMOKE_ENV_DROP}
+    t0 = time.time()
+    try:
+        p = subprocess.run([vllm_python, "-c", script], capture_output=True, text=True, timeout=SMOKE_TIMEOUT_S,
+                           env=env)
+    except subprocess.TimeoutExpired:
+        return {"rows": None, "returncode": None, "why": f"timed out after {SMOKE_TIMEOUT_S} s",
+                "context": int(context), "seconds": round(time.time() - t0, 1)}
+    line = next((x for x in p.stdout.splitlines() if x.startswith("SMOKE_RESULT ")), None)
+    rows = json.loads(line.split(" ", 1)[1]) if line else None
+    return {"rows": rows, "returncode": p.returncode, "context": int(context), "seconds": round(time.time() - t0, 1),
+            "stderr_tail": p.stderr[-3000:]}
+
+
+def smoke_problems(smoke: dict | None, rec: dict, context: int) -> list[str]:
+    """Why ``smoke`` does not pass for the init ``rec`` (empty when it does). The verdict is RE-DERIVED from what was
+    measured -- the subprocess exited 0, two prompts each generated tokens with finite log-probabilities, at the
+    formal context -- and the record must be bound to these weights and this config; an ``ok`` flag is never read."""
+    if not smoke:
+        return ["no vLLM smoke record"]
+    ck = (rec.get("checkpoint") or {}).get("files_sha256") or {}
+    bad = []
+    if (smoke.get("weights_sha256"), smoke.get("config_sha256")) != (ck.get("model.safetensors"), ck.get("config.json")):
+        bad.append("the smoke record is bound to other weights or another config than the init record's")
+    if int(smoke.get("context") or 0) != int(context):
+        bad.append(f"the smoke ran at context {smoke.get('context')}, not the formal {context}")
+    rows = smoke.get("rows")
+    if smoke.get("returncode") != 0 or not isinstance(rows, list) or len(rows) != 2 \
+            or not all(int(r.get("tokens") or 0) > 0 and r.get("finite") is True for r in rows):
+        bad.append(f"the engine did not load and generate: returncode {smoke.get('returncode')}, rows {rows}")
+    return bad
+
+
+def formal_context() -> int:
+    return int(C.read_json(C.DESIGN)["evaluation"]["protocol"]["context"]["tokens"])
+
+
+def release_gpu() -> dict:
+    """After the teacher, the session (its evaluator holds the teacher's reference) and every model are dropped by
+    the caller: collect, empty the cache, and read what the device still holds."""
+    import gc
+    import torch
+    gc.collect()
+    if not torch.cuda.is_available():
+        return {"cuda": False}
+    torch.cuda.empty_cache()
+    free, total = torch.cuda.mem_get_info()
+    return {"cuda": True, "allocated_gib": round(torch.cuda.memory_allocated() / 2**30, 3),
+            "reserved_gib": round(torch.cuda.memory_reserved() / 2**30, 3), "free_gib": round(free / 2**30, 3),
+            "total_gib": round(total / 2**30, 3)}
+
+
+def gpu_room_problems(mem: dict) -> list[str]:
+    """The smoke engine asks for ``SMOKE_UTILIZATION`` of the card: refused before it starts while this process (or
+    anything else) still holds more than the rest."""
+    if not mem.get("cuda"):
+        return []
+    need = SMOKE_UTILIZATION * mem["total_gib"]
+    return [] if mem["free_gib"] >= need else [
+        f"the GPU has {mem['free_gib']} GiB free, the smoke engine needs {need:.2f} GiB "
+        f"({SMOKE_UTILIZATION} x {mem['total_gib']}); still allocated here {mem['allocated_gib']} GiB"]
+
+
+def local_init(arm: str, rec: dict, work: Path) -> Path:
+    """The arm's checkpoint on this pod, every file re-hashed against its record; when this attempt did not build
+    it (a takeover), fetched from its verified relay copy first."""
+    from stages.single_operator_budget import common as SC
+    from stages.teacher_parent_initialization import relay as R
+    dest = work / arm / "products" / "init"
+    man = {k.removeprefix("init/"): v for k, v in SC.products(rec)["init"].items()}
+
+    def here() -> bool:
+        return all((dest / n).is_file() and C.sha256_file(dest / n) == h for n, h in man.items())
+    if here():
+        return dest
+    ri = rec["relay"]["init"]
+    got = R.run_online("get", {"record": {**ri, "files_sha256": man, "prefix": f"{ri['prefix']}/init"},
+                               "dest": str(dest)}, timeout_s=7200)
+    if not got.get("verified") or not here():
+        raise DriverError(f"{arm}: the init did not restore as its record: {str(got)[:400]}")
+    return dest
+
+
+def smoke_phase(out: Path, work: Path, vllm_python: str, run_id: str, status) -> dict:
+    """Every durable arm whose smoke record is missing or does not pass gets the check now (a takeover's arm
+    included: its products are reused, never rebuilt); a passing record already in the evidence is kept."""
+    ctx = formal_context()
+    rows = {}
+    for arm in C.arm_names():
+        rec = durable_init(out, arm)
+        if rec is None:
+            continue
+        p = smoke_path(out, arm)
+        cur = C.read_json(p) if p.is_file() else None
+        if not smoke_problems(cur, rec, ctx):
+            rows[arm] = {"kept": True, "run_id": cur.get("run_id")}
+            continue
+        mem = release_gpu()
+        bad = gpu_room_problems(mem)
+        if bad:
+            raise DriverError(f"{arm}: {bad}; the smoke engine is not started")
+        dest = local_init(arm, rec, work)
+        status.mark(f"SMOKE_START:{arm}")
+        got = vllm_smoke(dest, work / arm, vllm_python, ctx)
+        ck = rec["checkpoint"]["files_sha256"]
+        doc = {"schema": "aadistill.stage1.ffn_attention_allocation.vllm_smoke/v1", "arm": arm, "run_id": run_id,
+               "weights_sha256": ck["model.safetensors"], "config_sha256": ck["config.json"],
+               "gpu_before": mem, "utilization": SMOKE_UTILIZATION, **got, "utc": C.utc()}
+        C.write_json(p, doc)
+        shutil.rmtree(work / arm / "smoke_package", ignore_errors=True)
+        problems = smoke_problems(doc, rec, ctx)
+        status.mark(f"SMOKE_{'PASSED' if not problems else 'FAILED'}:{arm}")
+        rows[arm] = {"kept": False, "run_id": run_id, "problems": problems}
+    return rows
 
 
 def init_record(arm: str, a: dict, relay: dict) -> dict:
@@ -305,7 +455,10 @@ def init_record(arm: str, a: dict, relay: dict) -> dict:
                                           "artifact_digest": ck["artifact_digest"],
                                           "single_shard_sha256": ck["shards"][0]["sha256"]}]},
             "checkpoint": ck, "gates": a["gates"], "mapping": a["mapping"], "ffn": a["ffn"],
-            "attention": a["attention"], "vllm_smoke": a["vllm_smoke"], "state_evaluation": a.get("state_evaluation"),
+            "attention": a["attention"], "state_evaluation": a.get("state_evaluation"),
+            "checks": {"vllm_smoke": f"{arm}/checks/vllm_smoke.json: a record of its own, bound to these weights "
+                                     "(build_driver.smoke_problems); a later attempt runs it again on these products "
+                                     "when it is missing or does not pass"},
             "relay": relay, "design_sha256": a["design_sha256"], "selection_sha256": a["selection_sha256"],
             "structures_sha256": a["structures_sha256"], "finished_utc": C.utc()}
 
@@ -350,6 +503,15 @@ def durable_init(out: Path, arm: str) -> dict | None:
     return doc if doc is not None and not SC.product_problems(doc, arm) else None
 
 
+def arm_done(out: Path, arm: str) -> list[str]:
+    """Why ``arm`` is not done in this evidence (empty when it is): a durable init and a passing smoke record."""
+    rec = durable_init(out, arm)
+    if rec is None:
+        return ["no durable init"]
+    p = smoke_path(out, arm)
+    return smoke_problems(C.read_json(p) if p.is_file() else None, rec, formal_context())
+
+
 def contract() -> dict:
     """$0, also on the pod: this checkout's design, selection and structures are the derivations, and the recorded
     attention table is reusable."""
@@ -374,6 +536,57 @@ def contract() -> dict:
     return out
 
 
+def take_over(resume: Path, out: Path) -> dict:
+    """An earlier attempt's secured evidence (a directory or its staged archive) into ``out`` BEFORE this attempt
+    writes anything there (`teacher_parent_initialization.train_driver.take_over` never overwrites), and the attempt
+    chain from the earlier report: every earlier attempt's run id, so each taken-over record keeps the run that built
+    it and the adoption can check it against that run's own secured copy."""
+    from stages.single_operator_budget import phase1_driver as P1
+    if (Path(out) / "report.json").exists():
+        raise DriverError("the evidence directory already holds this attempt's report: the takeover must come first")
+    taken = P1.take_over(Path(resume), Path(out))
+    prev = C.read_json(Path(out) / "report.json") if (Path(out) / "report.json").is_file() else {}
+    if not prev.get("run_id"):
+        raise DriverError(f"{resume} holds no earlier attempt's report with its run id: not a build attempt's evidence")
+    return {"taken": taken, "previous_run_id": prev["run_id"],
+            "attempt_chain": list(prev.get("attempt_chain") or []) + [prev["run_id"]],
+            "previous_status": prev.get("status")}
+
+
+def build_phase(todo: list[str], out: Path, work: Path, device: str, run_id: str, status, report: dict) -> None:
+    """The teacher loaded once: the FFN and attention selections, then every arm in ``todo`` built and made durable;
+    on return every GPU object of this phase is out of scope."""
+    from aadistill.initialization.specs.arch import get_adapter
+    from stages.reasoning_inheritance.driver import _gpu_peak
+    from stages.teacher_modes import full_search as FS
+    from stages.teacher_parent_initialization import init_driver as TI
+    d = C.read_json(C.DESIGN)
+    s = TI.session(work / "session", device)
+    adapter = get_adapter(s.config.target_spec.family)
+    rec = {"run_id": run_id, "gates": {}, "started_utc": C.utc()}
+    t0 = time.time()
+    teacher, rec["root"] = FS.load_root(device)
+    rec["seconds_teacher"] = round(time.time() - t0, 1)
+    if rec["root"]["root_teacher_sha256"] != d["teacher"]["root_teacher_sha256"]:
+        raise DriverError("the loaded teacher is not the design's root")
+    root_sha = rec["root"]["root_teacher_sha256"]
+    status.mark("TEACHER_LOADED")
+    kept = select_ffn(rec, s, adapter, teacher, root_sha, work, device, out)
+    C.write_json(out / "records" / f"selection_run_{run_id}.json", rec)
+    status.mark("FFN_GATES_PASSED")
+    heads = attention_gate(rec, s, adapter, teacher, root_sha, work, device)
+    C.write_json(out / "records" / f"selection_run_{run_id}.json", rec)
+    status.mark("ATTENTION_GATES_PASSED")
+    for arm in todo:
+        built = build_arm(arm, kept[arm], heads[arm], rec, s, adapter, teacher, root_sha, work, device)
+        C.write_json(out / arm / "records" / "build.json", built)
+        status.mark(f"INIT_BUILT:{arm}")
+        persist(arm, out, work, run_id, status)
+        report["arms"][arm] = {"init_record": f"{arm}/init_record.json", "built_by": run_id}
+    report["gpu_peak"] = _gpu_peak(device)
+    del teacher, s, adapter, kept, heads
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--run-id", required=True)
@@ -391,13 +604,18 @@ def main(argv=None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     work.mkdir(parents=True, exist_ok=True)
     status = Status(Path(a.status))
-    report = {"schema": REPORT_SCHEMA, "run_id": a.run_id, "started_utc": C.utc(), "status": "RUNNING", "arms": {}}
+    report = {"schema": REPORT_SCHEMA, "run_id": a.run_id, "started_utc": C.utc(), "status": "RUNNING", "arms": {},
+              "attempt_chain": []}
 
     def save() -> None:
         C.write_json(out / "report.json", report)
 
     ok = False
     try:
+        if a.resume:                          #: first: the takeover never overwrites what this attempt wrote
+            got = take_over(Path(a.resume), out)
+            report.update(resumed_from=got, attempt_chain=got["attempt_chain"])
+            (out / "report.json").unlink()
         bind()
         report["contract"] = contract()
         save()
@@ -406,53 +624,19 @@ def main(argv=None) -> int:
             report["status"] = "CHECK_ONLY"
             ok = True
             return 0
-        if a.resume:
-            from stages.single_operator_budget import phase1_driver as P1
-            report["resumed_from"] = P1.take_over(Path(a.resume), out)
         todo = [arm for arm in C.arm_names() if durable_init(out, arm) is None]
-        report["already_durable"] = [arm for arm in C.arm_names() if arm not in todo]
+        report["taken_over_durable"] = [arm for arm in C.arm_names() if arm not in todo]
+        for arm in report["taken_over_durable"]:
+            report["arms"][arm] = {"init_record": f"{arm}/init_record.json",
+                                   "built_by": (durable_init(out, arm) or {}).get("run_id"), "reused": True}
+        save()
         if todo:
-            import torch
-            from aadistill.initialization.specs.arch import get_adapter
-            from stages.reasoning_inheritance.driver import _gpu_peak
-            from stages.teacher_modes import full_search as FS
-            from stages.teacher_parent_initialization import init_driver as TI
-            d = C.read_json(C.DESIGN)
-            s = TI.session(work / "session", a.device)
-            adapter = get_adapter(s.config.target_spec.family)
-            rec = {"run_id": a.run_id, "gates": {}, "started_utc": C.utc()}
-            t0 = time.time()
-            teacher, rec["root"] = FS.load_root(a.device)
-            rec["seconds_teacher"] = round(time.time() - t0, 1)
-            if rec["root"]["root_teacher_sha256"] != d["teacher"]["root_teacher_sha256"]:
-                raise DriverError("the loaded teacher is not the design's root")
-            root_sha = rec["root"]["root_teacher_sha256"]
-            status.mark("TEACHER_LOADED")
-            kept = select_ffn(rec, s, adapter, teacher, root_sha, work, a.device, out)
-            C.write_json(out / "records" / "selection_run.json", rec)
-            status.mark("FFN_GATES_PASSED")
-            heads = attention_gate(rec, s, adapter, teacher, root_sha, work, a.device)
-            C.write_json(out / "records" / "selection_run.json", rec)
-            status.mark("ATTENTION_GATES_PASSED")
-            for arm in todo:
-                built = build_arm(arm, kept[arm], heads[arm], rec, s, adapter, teacher, root_sha, work, a.device,
-                                  a.vllm_python)
-                C.write_json(out / arm / "records" / "build.json", built)
-                status.mark(f"INIT_BUILT:{arm}")
-                persist(arm, out, work, a.run_id, status)
-                report["arms"][arm] = {"init_record": f"{arm}/init_record.json",
-                                       "vllm_smoke_ok": built["vllm_smoke"]["ok"]}
-                save()
-                shutil.rmtree(work / arm / "smoke_package", ignore_errors=True)
-            report["gpu_peak"] = _gpu_peak(a.device)
-            del teacher
-            torch.cuda.empty_cache()
-        missing = [arm for arm in C.arm_names() if durable_init(out, arm) is None]
-        if missing:
-            raise DriverError(f"no durable initialization for {missing}")
-        smoke = {arm: bool((durable_init(out, arm) or {}).get("vllm_smoke", {}).get("ok")) for arm in C.arm_names()}
-        report["vllm_smoke_ok"] = smoke
-        report["status"] = "COMPLETE" if all(smoke.values()) else "BUILT_SMOKE_FAILED"
+            build_phase(todo, out, work, a.device, a.run_id, status, report)
+        report["gpu_after_release"] = release_gpu()
+        save()
+        report["smoke"] = smoke_phase(out, work, a.vllm_python, a.run_id, status)
+        report["arm_problems"] = {arm: arm_done(out, arm) for arm in C.arm_names()}
+        report["status"] = "COMPLETE" if not any(report["arm_problems"].values()) else "CHECKS_INCOMPLETE"
         ok = report["status"] == "COMPLETE"
     except BaseException as exc:  # noqa: BLE001
         report["status"] = "FAILED"

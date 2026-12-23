@@ -1205,3 +1205,52 @@ these. `$0`, no pod, no GPU.
   copy elsewhere), Research A's evidence package, TPI1's init and statistics (the 2026-12-06 keep list), the HF cache
   (offline readers; 0.84 GiB of it is corpus_v2's inode). The other project's directories on the shared disk were not
   touched.
+
+## 2026-12-23 (UTC) — Depth-branch checkpoint retirement after the depth-selection exploration ended (maintainer decision)
+
+- Context: the maintainer ended the current depth-selection exploration on 2026-12-22 (the original U-FL is the fixed
+  structural reference, R the historical depth baseline) and, in the brief of 2026-12-23 that also keeps FAA's
+  science, decided the retention of the depth-research weights so that FAA's pair session gets its relay room.
+- Decision (maintainer brief 2026-12-23, item 1): 「深度选择探索已经结束。我现在明确决定：保留当前 U-FL 基线的未训练初始化，
+  以及两个训练 seed 的 final；已结束、没有当前用途的其他深度分支 checkpoint 可以退役。这项决定更新此前相关分支'暂时保留'
+  的安排。」「本轮优先处理：relay：R-FL-Next final、U-FL-Next final、R-FL 未训练 init。开发机：U-FL-Merge init／final、
+  V3-MSE-R final、R-FL final。」「R 的旧 init／final及其他已结束深度模型，也按是否仍有实际权重消费者核对；没有当前用途的可以在
+  本次范围内退役。只有历史比较或记录引用，不等于仍需保留权重。」「允许退役无后续用途模型的唯一权重副本，不要求先把它搬到
+  另一处再删除。」「若 relay 仍不足，允许将 U-FL 未训练初始化完整迁到开发机……基线模型本身继续保留，物理位置可以改变。」
+- Procedure: the inventory, completion state, physical objects, consumer audit and evidence check first (record
+  `logs/maintenance/storage/depth_retirement_20261223.json`, `retire_depth_branches.py`); each object's tombstone
+  before its bytes (`retire_artifact.py`, criterion `agents_2_5_standing_retirement`, this entry quoted as the
+  maintainer decision); the deletion read back; the live capacity read again; only then a relocation of the U-FL
+  init if the relay is still short (`relocate_dms_option_a.py --ufl-init`).
+- Kept: the U-FL baseline's untrained init (one relay LFS object that U-FL's and U-FL-Next's records both name) and
+  both U-FL seeds' finals; every design, config, mapping, init and finals record, identity, training and closeout
+  record, generation, per-item score, evaluation set, budget record and tombstone; FAA's teacher, data, calibration
+  inputs and environment. R's untrained init and its two finals are kept and reported (the record names why: AGENTS.md
+  4.3 declares R's init the reuse source of 36 -> 16 work, and the depth baseline record it cites, pinned by sha256 in
+  frozen designs and authorizations, declares the finals retained anchors; retiring them changes that record and the
+  contract, the maintainer's to decide).
+- Outcome (2026-12-23, UTC; nothing paid, no pod, no volume, no storage bought):
+  - Retired, each tombstone written before its bytes and the deletion read back (`depth_retirement_20261223.json`;
+    the five depth results re-derived identically before and after the deletions -- `v3_mse_result` differs only in
+    its later-added trajectory bookkeeping): on the relay R-FL-Next's final (`3ebf4979...`), U-FL-Next's final
+    (`b152b15e...`) and R-FL's untrained init (`e5f9947a...`), each the only path of its LFS object; on the dev box
+    U-FL-Merge's init (`0cb46f99...`) and final (`0a14ff10...`), V3-MSE-R's seed-20260726 final (`8eef0301...`) and
+    R-FL's seed-20260726 final (`30cf7115...`), each a single-link inode. The relay's LFS sum fell 20,038,577,728 B
+    (the registered payload; bisected headroom +20,031,995,904 B); the dev box released 28,054,028,288 B of allocated
+    blocks (registered payload 28,054,005,128 B; df rose 25,335,205,888 B, the shared disk's other project moving too).
+  - The evidenced cache cleanup: seven session code bundles whose commits are on the remote (the 2026-11-26 rule,
+    `retire_relay_bundles.py`; tombstones `logs/maintenance/inventories/relay_bundle_tombstones_20261223.json`):
+    508,920,023 B of relay LFS. Twenty bundles whose commits are on no pushed ref stay.
+  - The relay was still 1.578 GiB short of FAA's pair peak (read 11:06Z), so the U-FL baseline's untrained init was
+    relocated to the dev box (`relocate_dms_option_a.py --ufl-init`; record
+    `logs/maintenance/storage/relocation_ufl_init_20261223.json`, retention
+    `logs/stages/stage-1/depth_margin_selection/storage/init_depth_uniform_fl.json`): weights and original config
+    re-hashed to the sealed record, read structurally (Qwen3, 16 blocks, 2,003,851,776 BF16 parameters), registered
+    with its identity chain (the selection's record and checks, U-FL's and U-FL-Next's recurrent init records and
+    recurrent configs, by sha256), then the relay copy removed (tombstone `relay_20261223_ufl_init_copy_22dffb40546cfe5f`,
+    4,007,724,076 B). A pod that needs it again gets it re-uploaded from the dev box and verified by a fresh download.
+  - Live after (11:13Z): relay used 17.766 GiB, headroom 69.750 GiB (from 40.634 / 46.891 before); FAA's pair peak
+    now has 2.157 GiB of slack after the build. Dev box 52.45 GiB free. The relay's and the dev box's releases are
+    separate quantities and are not added.
+  - Kept and not touched: R's untrained init (`f7bff85a...`) and both R finals (`e8b05426...`, `c3e85848...`), the
+    U-FL init and both U-FL finals; on the dev box no other finished depth model's weights remain.

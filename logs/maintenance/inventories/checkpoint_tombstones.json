@@ -48,10 +48,10 @@
  "note": "A tombstone is the precondition for deletion. Every entry carries the hash, the reason, whether reconstruction is possible, the recipe and its cost, and where the frozen results live. A scientific conclusion must never depend on a file still happening to exist at some path.",
  "totals": {
   "_owner": "the active-tombstone accounting. Derive counts and bytes from here, not by summing the list and hoping the caller remembered to skip withdrawals.",
-  "tombstones_total": 203,
-  "active": 200,
-  "active_retired_bytes": 966518700829,
-  "active_retired_human": "900.141 GiB",
+  "tombstones_total": 211,
+  "active": 208,
+  "active_retired_bytes": 1018619007761,
+  "active_retired_human": "948.663 GiB",
   "withdrawn": 3,
   "withdrawn_ids": [
    "devbox_20261201_sob1_depth_only_init_copy",
@@ -14572,6 +14572,540 @@
      "paths_left": [],
      "shared_oids_kept": [],
      "freed_bytes": 8015427400,
+     "error": null
+    }
+   }
+  },
+  {
+   "canonical_id": "relay_20261223_rfl_next_s20260726_final",
+   "historical_paths": [
+    "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/final/3ebf49798913dc75/model.safetensors"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/final/3ebf49798913dc75/model.safetensors",
+   "retention_tier": "TIER_4_DISPOSABLE",
+   "experiment": "depth_recurrence (FL-Next, R-FL-Next)",
+   "seed": null,
+   "scientific_role": "R-FL-Next's seed-20260726 trained final (fp32, 16 blocks on 36 logical layers)",
+   "weights_sha256": "3ebf49798913dc75c6504dee815b24d396cee478537add89aa1ab0490c8fd901",
+   "config_sha256": null,
+   "architecture": null,
+   "size_bytes": 8015427400,
+   "size_human": "7.46 GiB",
+   "n_files": 1,
+   "members": [
+    {
+     "path": "durable/stage1_depth_recurrence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/final/3ebf49798913dc75/model.safetensors",
+     "size_bytes": 8015427400,
+     "sha256": "3ebf49798913dc75c6504dee815b24d396cee478537add89aa1ab0490c8fd901"
+    }
+   ],
+   "references_at_deletion": [
+    "docs/stages/stage-1/depth_recurrence/FL_NEXT.md",
+    "logs/stages/stage-1/depth_recurrence/results/fl_next_result.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_20261219_124641/closeout/session_completion.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_20261219_124641/evidence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/evaluation_non_thinking/completion.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_20261219_124641/evidence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/evaluation_non_thinking/packages.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_20261219_124641/evidence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/evaluation_thinking/completion.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_20261219_124641/evidence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/evaluation_thinking/packages.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_20261219_124641/evidence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/final.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_20261219_124641/evidence/depth_loop_rfl_next_mse/report.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_20261219_124641/evidence/depth_loop_rfl_next_mse/units.json",
+    "logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_rfl_next_mse.json",
+    "logs/stages/stage-1/ffn_attention_allocation/results/faa_quote.json",
+    "scripts/maintenance/consolidation/retire_depth_branches.py"
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "reason_physical_weights_deleted": "the depth-selection exploration ended (maintainer 2026-12-22); the maintainer's 2026-12-23 decision retires finished depth-branch checkpoints without current use; every session that used it is COMPLETE, its evidence re-derives without it, no consumer reads its bytes",
+   "canonical_surviving_evidence": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_20261219_124641/evidence/depth_loop_rfl_next_mse/depth_loop_rfl_next_mse-s20260726/final.json; logs/stages/stage-1/depth_recurrence/results/fl_next_result.json",
+   "relay_hash_verified": true,
+   "reconstruction_recipe": "a new training run from its plan (new weights, not these bytes)",
+   "reconstruction_kind": "retrain",
+   "byte_identical_reconstruction": "not_expected",
+   "byte_identical_evidence": null,
+   "same_hash_copies": [],
+   "deterministic_reconstruction_possible": false,
+   "expected_reconstruction_cost": null,
+   "frozen_results_location": "logs/stages/stage-1/depth_recurrence/results/fl_next_result.json",
+   "maintainer_decision": "logs/maintenance/decisions.md, 2026-12-23 (UTC) — Depth-branch checkpoint retirement after the depth-selection exploration ended (maintainer decision): 「深度选择探索已经结束。我现在明确决定：保留当前 U-FL 基线的未训练初始化，以及两个训练 seed 的 final；已结束、没有当前用途的其他深度分支 checkpoint 可以退役。」「允许退役无后续用途模型的唯一权重副本，不要求先把它搬到另一处再删除。」",
+   "deleted_utc": "2026-12-23T10:53:04+00:00",
+   "tombstone_written_utc": "2026-12-23T10:52:48+00:00",
+   "deletion": {
+    "status": "DELETED",
+    "relay_commit": "4e4ba1e0c8cad04195fea12a5c51a3f275e868df",
+    "method": "CommitOperationDelete of the path, then permanently_delete_lfs_files(rewrite_history=True) on the one LFS object with this oid",
+    "lfs_bytes_before": 43630853521,
+    "lfs_bytes_after": 35615426121,
+    "freed_bytes": 8015427400,
+    "verified": {
+     "oid_left": [],
+     "path_in_head": false
+    }
+   }
+  },
+  {
+   "canonical_id": "relay_20261223_ufl_next_s20260726_final",
+   "historical_paths": [
+    "durable/stage1_depth_recurrence/depth_loop_ufl_next_mse/depth_loop_ufl_next_mse-s20260726/final/b152b15eac25a389/model.safetensors"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_depth_recurrence/depth_loop_ufl_next_mse/depth_loop_ufl_next_mse-s20260726/final/b152b15eac25a389/model.safetensors",
+   "retention_tier": "TIER_4_DISPOSABLE",
+   "experiment": "depth_recurrence (FL-Next, U-FL-Next)",
+   "seed": null,
+   "scientific_role": "U-FL-Next's seed-20260726 trained final (fp32, 16 blocks on 36 logical layers); its untrained init is U-FL's (kept)",
+   "weights_sha256": "b152b15eac25a389a9fa5d6712d6004fee3211956f8663f5105fbed668fff5af",
+   "config_sha256": null,
+   "architecture": null,
+   "size_bytes": 8015427400,
+   "size_human": "7.46 GiB",
+   "n_files": 1,
+   "members": [
+    {
+     "path": "durable/stage1_depth_recurrence/depth_loop_ufl_next_mse/depth_loop_ufl_next_mse-s20260726/final/b152b15eac25a389/model.safetensors",
+     "size_bytes": 8015427400,
+     "sha256": "b152b15eac25a389a9fa5d6712d6004fee3211956f8663f5105fbed668fff5af"
+    }
+   ],
+   "references_at_deletion": [
+    "docs/stages/stage-1/depth_recurrence/FL_NEXT.md",
+    "logs/stages/stage-1/depth_recurrence/results/fl_next_result.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_20261219_124641/closeout/session_completion.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_20261219_124641/evidence/depth_loop_ufl_next_mse/depth_loop_ufl_next_mse-s20260726/evaluation_non_thinking/completion.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_20261219_124641/evidence/depth_loop_ufl_next_mse/depth_loop_ufl_next_mse-s20260726/evaluation_non_thinking/packages.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_20261219_124641/evidence/depth_loop_ufl_next_mse/depth_loop_ufl_next_mse-s20260726/evaluation_thinking/completion.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_20261219_124641/evidence/depth_loop_ufl_next_mse/depth_loop_ufl_next_mse-s20260726/evaluation_thinking/packages.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_20261219_124641/evidence/depth_loop_ufl_next_mse/depth_loop_ufl_next_mse-s20260726/final.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_20261219_124641/evidence/depth_loop_ufl_next_mse/report.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_20261219_124641/evidence/depth_loop_ufl_next_mse/units.json",
+    "logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_ufl_next_mse.json",
+    "logs/stages/stage-1/ffn_attention_allocation/results/faa_quote.json",
+    "scripts/maintenance/consolidation/retire_depth_branches.py"
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "reason_physical_weights_deleted": "the depth-selection exploration ended (maintainer 2026-12-22); the maintainer's 2026-12-23 decision retires finished depth-branch checkpoints without current use; every session that used it is COMPLETE, its evidence re-derives without it, no consumer reads its bytes",
+   "canonical_surviving_evidence": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_20261219_124641/evidence/depth_loop_ufl_next_mse/depth_loop_ufl_next_mse-s20260726/final.json; logs/stages/stage-1/depth_recurrence/results/fl_next_result.json",
+   "relay_hash_verified": true,
+   "reconstruction_recipe": "a new training run from its plan (new weights, not these bytes)",
+   "reconstruction_kind": "retrain",
+   "byte_identical_reconstruction": "not_expected",
+   "byte_identical_evidence": null,
+   "same_hash_copies": [],
+   "deterministic_reconstruction_possible": false,
+   "expected_reconstruction_cost": null,
+   "frozen_results_location": "logs/stages/stage-1/depth_recurrence/results/fl_next_result.json",
+   "maintainer_decision": "logs/maintenance/decisions.md, 2026-12-23 (UTC) — Depth-branch checkpoint retirement after the depth-selection exploration ended (maintainer decision): 「深度选择探索已经结束。我现在明确决定：保留当前 U-FL 基线的未训练初始化，以及两个训练 seed 的 final；已结束、没有当前用途的其他深度分支 checkpoint 可以退役。」「允许退役无后续用途模型的唯一权重副本，不要求先把它搬到另一处再删除。」",
+   "deleted_utc": "2026-12-23T10:53:21+00:00",
+   "tombstone_written_utc": "2026-12-23T10:53:05+00:00",
+   "deletion": {
+    "status": "DELETED",
+    "relay_commit": "28d4b0cb8c897375a16432d8d365a1199ba9bf37",
+    "method": "CommitOperationDelete of the path, then permanently_delete_lfs_files(rewrite_history=True) on the one LFS object with this oid",
+    "lfs_bytes_before": 35615426121,
+    "lfs_bytes_after": 27599998721,
+    "freed_bytes": 8015427400,
+    "verified": {
+     "oid_left": [],
+     "path_in_head": false
+    }
+   }
+  },
+  {
+   "canonical_id": "relay_20261223_rfl_init",
+   "historical_paths": [
+    "durable/stage1_depth_margin_selection/depth_margin_real_fl/init/f3775e4a4c4d8e18/init/model.safetensors"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_depth_margin_selection/depth_margin_real_fl/init/f3775e4a4c4d8e18/init/model.safetensors",
+   "retention_tier": "TIER_4_DISPOSABLE",
+   "experiment": "depth_margin_selection (R-FL selection) / depth_recurrence (FL and FL-Next's R arms)",
+   "seed": null,
+   "scientific_role": "R-FL's untrained 16-block init (bf16; R-FL's and R-FL-Next's training-pre init)",
+   "weights_sha256": "e5f9947a851653e4d526493318ec15fd6f59f8d3b5b84b4f5f2416dce5a594d0",
+   "config_sha256": null,
+   "architecture": null,
+   "size_bytes": 4007722928,
+   "size_human": "3.73 GiB",
+   "n_files": 1,
+   "members": [
+    {
+     "path": "durable/stage1_depth_margin_selection/depth_margin_real_fl/init/f3775e4a4c4d8e18/init/model.safetensors",
+     "size_bytes": 4007722928,
+     "sha256": "e5f9947a851653e4d526493318ec15fd6f59f8d3b5b84b4f5f2416dce5a594d0"
+    }
+   ],
+   "references_at_deletion": [
+    "README.md",
+    "configs/index.json",
+    "configs/shared/baselines/initialization_forward_baseline_v1.json",
+    "configs/shared/baselines/initialization_forward_baseline_v2.json",
+    "configs/shared/baselines/initialization_forward_baseline_v3.json",
+    "configs/shared/baselines/selection.json",
+    "configs/shared/initialization/stream_weighting.json",
+    "configs/shared/pod/device_canary_artifacts.json",
+    "configs/shared/pod/micro_preflight/authorization.json",
+    "configs/shared/pod/preflight/harness.json",
+    "configs/shared/pod/preflight/preflight_artifacts.json",
+    "configs/shared/pod/preflight/preflight_artifacts_failed.json",
+    "configs/shared/validation/cuda_engineering.json",
+    "configs/shared/validation/cuda_engineering_deployment.json",
+    "configs/stages/stage-0/calibration_volume/battery_session.json",
+    "configs/stages/stage-0/calibration_volume/mixed_design.json"
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "reason_physical_weights_deleted": "the depth-selection exploration ended (maintainer 2026-12-22); the maintainer's 2026-12-23 decision retires finished depth-branch checkpoints without current use; every session that used it is COMPLETE, its evidence re-derives without it, no consumer reads its bytes",
+   "canonical_surviving_evidence": "logs/stages/stage-1/depth_margin_selection/inits/depth_margin_real_fl/init_record.json; logs/stages/stage-1/depth_recurrence/results/v3_mse_fl_result.json; logs/stages/stage-1/depth_recurrence/results/fl_next_result.json",
+   "relay_hash_verified": true,
+   "reconstruction_recipe": "rebuilt from the teacher and its sealed init record (selection / mapping); not verified byte-identical",
+   "reconstruction_kind": "rebuild",
+   "byte_identical_reconstruction": "not_verified",
+   "byte_identical_evidence": null,
+   "same_hash_copies": [],
+   "deterministic_reconstruction_possible": false,
+   "expected_reconstruction_cost": null,
+   "frozen_results_location": "logs/stages/stage-1/depth_recurrence/results/v3_mse_fl_result.json; logs/stages/stage-1/depth_recurrence/results/fl_next_result.json",
+   "protection_lifted": {
+    "path_local": null,
+    "scientific_artifact": "stage1_fl_init_depth_margin_real_fl",
+    "retention": "canonical",
+    "never_delete_clause": "the current experiment's initialization (kept on the relay for Phase B)",
+    "retention_reason": "R-FL's untrained init (bf16): V3-MSE-R-FL's initialization",
+    "maintainer_decision": "logs/maintenance/decisions.md, 2026-12-23 (UTC) — Depth-branch checkpoint retirement after the depth-selection exploration ended (maintainer decision): 「深度选择探索已经结束。我现在明确决定：保留当前 U-FL 基线的未训练初始化，以及两个训练 seed 的 final；已结束、没有当前用途的其他深度分支 checkpoint 可以退役。」「允许退役无后续用途模型的唯一权重副本，不要求先把它搬到另一处再删除。」"
+   },
+   "deleted_utc": "2026-12-23T10:53:39+00:00",
+   "tombstone_written_utc": "2026-12-23T10:53:23+00:00",
+   "deletion": {
+    "status": "DELETED",
+    "relay_commit": "c8d1d423f2aab27a94a1ee5f4d9c2a9c4bd2083f",
+    "method": "CommitOperationDelete of the path, then permanently_delete_lfs_files(rewrite_history=True) on the one LFS object with this oid",
+    "lfs_bytes_before": 27599998721,
+    "lfs_bytes_after": 23592275793,
+    "freed_bytes": 4007722928,
+    "verified": {
+     "oid_left": [],
+     "path_in_head": false
+    }
+   }
+  },
+  {
+   "canonical_id": "devbox_20261223_ufl_merge_init",
+   "historical_paths": [
+    "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/e7c526fd510dd825/init/model.safetensors"
+   ],
+   "store": "external_store",
+   "relay_path": null,
+   "retention_tier": "TIER_4_DISPOSABLE",
+   "experiment": "depth_recurrence (U-FL-Merge)",
+   "seed": null,
+   "scientific_role": "U-FL-Merge's untrained init (the aligned equal-weight merge of U-FL's spans, bf16)",
+   "weights_sha256": "0cb46f99a7aeecfe406404aa294a1fc92a8ec56b34884f1a151b27d659777b97",
+   "config_sha256": null,
+   "architecture": null,
+   "size_bytes": 4007722928,
+   "size_human": "3.73 GiB",
+   "n_files": 1,
+   "members": [
+    {
+     "path": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_merge_mse/init/e7c526fd510dd825/init/model.safetensors",
+     "size_bytes": 4007722928,
+     "sha256": "0cb46f99a7aeecfe406404aa294a1fc92a8ec56b34884f1a151b27d659777b97"
+    }
+   ],
+   "references_at_deletion": [
+    "README.md",
+    "configs/index.json",
+    "configs/shared/baselines/initialization_forward_baseline_v1.json",
+    "configs/shared/baselines/initialization_forward_baseline_v2.json",
+    "configs/shared/baselines/initialization_forward_baseline_v3.json",
+    "configs/shared/baselines/selection.json",
+    "configs/shared/initialization/stream_weighting.json",
+    "configs/shared/pod/device_canary_artifacts.json",
+    "configs/shared/pod/micro_preflight/authorization.json",
+    "configs/shared/pod/preflight/harness.json",
+    "configs/shared/pod/preflight/preflight_artifacts.json",
+    "configs/shared/pod/preflight/preflight_artifacts_failed.json",
+    "configs/shared/validation/cuda_engineering.json",
+    "configs/shared/validation/cuda_engineering_deployment.json",
+    "configs/stages/stage-0/calibration_volume/battery_session.json",
+    "configs/stages/stage-0/calibration_volume/mixed_design.json"
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "reason_physical_weights_deleted": "the depth-selection exploration ended (maintainer 2026-12-22); the maintainer's 2026-12-23 decision retires finished depth-branch checkpoints without current use; every session that used it is COMPLETE, its evidence re-derives without it, no consumer reads its bytes",
+   "canonical_surviving_evidence": "logs/stages/stage-1/depth_recurrence/inits/UFLM/init_record.json; logs/stages/stage-1/depth_recurrence/results/ufl_merge_result.json",
+   "relay_hash_verified": false,
+   "reconstruction_recipe": "rebuilt from the teacher and its sealed init record (selection / mapping); not verified byte-identical",
+   "reconstruction_kind": "rebuild",
+   "byte_identical_reconstruction": "not_verified",
+   "byte_identical_evidence": null,
+   "same_hash_copies": [],
+   "deterministic_reconstruction_possible": false,
+   "expected_reconstruction_cost": null,
+   "frozen_results_location": "logs/stages/stage-1/depth_recurrence/results/ufl_merge_result.json",
+   "maintainer_decision": "logs/maintenance/decisions.md, 2026-12-23 (UTC) — Depth-branch checkpoint retirement after the depth-selection exploration ended (maintainer decision): 「深度选择探索已经结束。我现在明确决定：保留当前 U-FL 基线的未训练初始化，以及两个训练 seed 的 final；已结束、没有当前用途的其他深度分支 checkpoint 可以退役。」「允许退役无后续用途模型的唯一权重副本，不要求先把它搬到另一处再删除。」",
+   "deleted_utc": "2026-12-23T10:53:56+00:00",
+   "tombstone_written_utc": "2026-12-23T10:53:56+00:00",
+   "deletion": {
+    "status": "DELETED"
+   }
+  },
+  {
+   "canonical_id": "devbox_20261223_ufl_merge_s20260726_final",
+   "historical_paths": [
+    "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_merge_mse-s20260726/final/0a14ff10075cfd91/model.safetensors"
+   ],
+   "store": "external_store",
+   "relay_path": null,
+   "retention_tier": "TIER_4_DISPOSABLE",
+   "experiment": "depth_recurrence (U-FL-Merge)",
+   "seed": null,
+   "scientific_role": "U-FL-Merge's seed-20260726 trained final (fp32)",
+   "weights_sha256": "0a14ff10075cfd915280c03a719756c0d4b2861443e47c18232388ecc66a03a5",
+   "config_sha256": null,
+   "architecture": null,
+   "size_bytes": 8015427400,
+   "size_human": "7.46 GiB",
+   "n_files": 1,
+   "members": [
+    {
+     "path": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_ufl_merge_mse-s20260726/final/0a14ff10075cfd91/model.safetensors",
+     "size_bytes": 8015427400,
+     "sha256": "0a14ff10075cfd915280c03a719756c0d4b2861443e47c18232388ecc66a03a5"
+    }
+   ],
+   "references_at_deletion": [
+    "docs/stages/stage-1/depth_recurrence/UFL_MERGE.md",
+    "logs/maintenance/inventories/checkpoint_tombstones.json",
+    "logs/stages/stage-1/depth_recurrence/budget/approvals/dmr1_v3_mse_fl_next_train_grant.json",
+    "logs/stages/stage-1/depth_recurrence/plans/proposal_v3_mse_fl_next_train.json",
+    "logs/stages/stage-1/depth_recurrence/results/fl_next_quote.json",
+    "logs/stages/stage-1/depth_recurrence/results/fl_next_readiness.json",
+    "logs/stages/stage-1/depth_recurrence/results/ufl_merge_result.json",
+    "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_train_20261218_114503/closeout/session_completion.json",
+    "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_train_20261218_114503/evidence/depth_loop_ufl_merge_mse-s20260726/evaluation_non_thinking/completion.json",
+    "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_train_20261218_114503/evidence/depth_loop_ufl_merge_mse-s20260726/evaluation_non_thinking/packages.json",
+    "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_train_20261218_114503/evidence/depth_loop_ufl_merge_mse-s20260726/evaluation_thinking/completion.json",
+    "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_train_20261218_114503/evidence/depth_loop_ufl_merge_mse-s20260726/evaluation_thinking/packages.json",
+    "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_train_20261218_114503/evidence/depth_loop_ufl_merge_mse-s20260726/final.json",
+    "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_train_20261218_114503/evidence/report.json",
+    "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_train_20261218_114503/evidence/units.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_next_train_20261219_124641/governance/readiness.json"
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "reason_physical_weights_deleted": "the depth-selection exploration ended (maintainer 2026-12-22); the maintainer's 2026-12-23 decision retires finished depth-branch checkpoints without current use; every session that used it is COMPLETE, its evidence re-derives without it, no consumer reads its bytes",
+   "canonical_surviving_evidence": "logs/stages/stage-1/depth_recurrence/runs/ufl_merge_train_20261218_114503/evidence/depth_loop_ufl_merge_mse-s20260726/final.json; logs/stages/stage-1/depth_recurrence/results/ufl_merge_result.json",
+   "relay_hash_verified": false,
+   "reconstruction_recipe": "a new training run from its plan (new weights, not these bytes)",
+   "reconstruction_kind": "retrain",
+   "byte_identical_reconstruction": "not_expected",
+   "byte_identical_evidence": null,
+   "same_hash_copies": [],
+   "deterministic_reconstruction_possible": false,
+   "expected_reconstruction_cost": null,
+   "frozen_results_location": "logs/stages/stage-1/depth_recurrence/results/ufl_merge_result.json",
+   "maintainer_decision": "logs/maintenance/decisions.md, 2026-12-23 (UTC) — Depth-branch checkpoint retirement after the depth-selection exploration ended (maintainer decision): 「深度选择探索已经结束。我现在明确决定：保留当前 U-FL 基线的未训练初始化，以及两个训练 seed 的 final；已结束、没有当前用途的其他深度分支 checkpoint 可以退役。」「允许退役无后续用途模型的唯一权重副本，不要求先把它搬到另一处再删除。」",
+   "deleted_utc": "2026-12-23T10:54:32+00:00",
+   "tombstone_written_utc": "2026-12-23T10:54:32+00:00",
+   "deletion": {
+    "status": "DELETED"
+   }
+  },
+  {
+   "canonical_id": "devbox_20261223_v3_mse_r_s20260726_final",
+   "historical_paths": [
+    "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_real_mse-s20260726/final/8eef0301ee26eac8/model.safetensors"
+   ],
+   "store": "external_store",
+   "relay_path": null,
+   "retention_tier": "TIER_4_DISPOSABLE",
+   "experiment": "depth_recurrence (V3-MSE-R)",
+   "seed": null,
+   "scientific_role": "V3-MSE-R's seed-20260726 trained final (fp32)",
+   "weights_sha256": "8eef0301ee26eac81906cfce6d8e3416038ee20cc61edd131f02a55730de6911",
+   "config_sha256": null,
+   "architecture": null,
+   "size_bytes": 8015427400,
+   "size_human": "7.46 GiB",
+   "n_files": 1,
+   "members": [
+    {
+     "path": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_real_mse-s20260726/final/8eef0301ee26eac8/model.safetensors",
+     "size_bytes": 8015427400,
+     "sha256": "8eef0301ee26eac81906cfce6d8e3416038ee20cc61edd131f02a55730de6911"
+    }
+   ],
+   "references_at_deletion": [
+    "docs/stages/stage-1/depth_recurrence/V3_MSE_FL_PHASE_B_STORAGE.md",
+    "docs/stages/stage-1/depth_recurrence/V3_MSE_R_RESULT.md",
+    "logs/maintenance/decisions.md",
+    "logs/maintenance/inventories/checkpoint_registry.json",
+    "logs/maintenance/inventories/checkpoint_tombstones.json",
+    "logs/maintenance/storage/relocation_fl_phase_b_20261214.json",
+    "logs/stages/stage-1/depth_recurrence/results/fl_next_result.json",
+    "logs/stages/stage-1/depth_recurrence/results/ufl_merge_result.json",
+    "logs/stages/stage-1/depth_recurrence/results/ufl_seed2_result.json",
+    "logs/stages/stage-1/depth_recurrence/results/v3_mse_fl_result.json",
+    "logs/stages/stage-1/depth_recurrence/results/v3_mse_r_posthoc.json",
+    "logs/stages/stage-1/depth_recurrence/results/v3_mse_r_result.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_train_20261212_122313/closeout/session_completion.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_train_20261212_122313/evidence/depth_loop_real_mse-s20260726/evaluation_non_thinking/completion.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_train_20261212_122313/evidence/depth_loop_real_mse-s20260726/evaluation_non_thinking/packages.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_train_20261212_122313/evidence/depth_loop_real_mse-s20260726/evaluation_thinking/completion.json"
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "reason_physical_weights_deleted": "the depth-selection exploration ended (maintainer 2026-12-22); the maintainer's 2026-12-23 decision retires finished depth-branch checkpoints without current use; every session that used it is COMPLETE, its evidence re-derives without it, no consumer reads its bytes",
+   "canonical_surviving_evidence": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_train_20261212_122313/evidence/depth_loop_real_mse-s20260726/final.json; logs/stages/stage-1/depth_recurrence/results/v3_mse_r_result.json",
+   "relay_hash_verified": false,
+   "reconstruction_recipe": "a new training run from its plan (new weights, not these bytes)",
+   "reconstruction_kind": "retrain",
+   "byte_identical_reconstruction": "not_expected",
+   "byte_identical_evidence": null,
+   "same_hash_copies": [],
+   "deterministic_reconstruction_possible": false,
+   "expected_reconstruction_cost": null,
+   "frozen_results_location": "logs/stages/stage-1/depth_recurrence/results/v3_mse_r_result.json",
+   "protection_lifted": {
+    "path_local": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_real_mse-s20260726/final/8eef0301ee26eac8",
+    "retention": "diagnostic",
+    "never_delete_clause": "unclassified",
+    "retention_reason": "not matched by the classification table — review before any deletion",
+    "maintainer_decision": "logs/maintenance/decisions.md, 2026-12-23 (UTC) — Depth-branch checkpoint retirement after the depth-selection exploration ended (maintainer decision): 「深度选择探索已经结束。我现在明确决定：保留当前 U-FL 基线的未训练初始化，以及两个训练 seed 的 final；已结束、没有当前用途的其他深度分支 checkpoint 可以退役。」「允许退役无后续用途模型的唯一权重副本，不要求先把它搬到另一处再删除。」"
+   },
+   "deleted_utc": "2026-12-23T10:55:07+00:00",
+   "tombstone_written_utc": "2026-12-23T10:55:06+00:00",
+   "deletion": {
+    "status": "DELETED"
+   }
+  },
+  {
+   "canonical_id": "devbox_20261223_rfl_s20260726_final",
+   "historical_paths": [
+    "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_rfl_mse-s20260726/final/30cf71155f6c8c3a/model.safetensors"
+   ],
+   "store": "external_store",
+   "relay_path": null,
+   "retention_tier": "TIER_4_DISPOSABLE",
+   "experiment": "depth_recurrence (the FL round, R-FL)",
+   "seed": null,
+   "scientific_role": "R-FL's seed-20260726 trained final (fp32)",
+   "weights_sha256": "30cf71155f6c8c3a9a6a23ef8b4d87b376fca879475be6bde399ce5f31dbec1a",
+   "config_sha256": null,
+   "architecture": null,
+   "size_bytes": 8015427400,
+   "size_human": "7.46 GiB",
+   "n_files": 1,
+   "members": [
+    {
+     "path": "/home/ecs-user/aad-artifacts/stage1_depth_recurrence/depth_loop_rfl_mse-s20260726/final/30cf71155f6c8c3a/model.safetensors",
+     "size_bytes": 8015427400,
+     "sha256": "30cf71155f6c8c3a9a6a23ef8b4d87b376fca879475be6bde399ce5f31dbec1a"
+    }
+   ],
+   "references_at_deletion": [
+    "docs/stages/stage-1/depth_recurrence/FL_NEXT.md",
+    "docs/stages/stage-1/depth_recurrence/V3_MSE_FL_RESULT.md",
+    "logs/maintenance/inventories/checkpoint_tombstones.json",
+    "logs/stages/stage-1/depth_recurrence/budget/approvals/dmr1_v3_mse_fl_next_train_grant.json",
+    "logs/stages/stage-1/depth_recurrence/budget/decisions.md",
+    "logs/stages/stage-1/depth_recurrence/plans/proposal_v3_mse_fl_next_train.json",
+    "logs/stages/stage-1/depth_recurrence/results/fl_next_quote.json",
+    "logs/stages/stage-1/depth_recurrence/results/fl_next_result.json",
+    "logs/stages/stage-1/depth_recurrence/results/v3_mse_fl_result.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_train_20261215_153450/closeout/session_completion.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_train_20261215_153450/evidence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/evaluation_non_thinking/completion.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_train_20261215_153450/evidence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/evaluation_non_thinking/packages.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_train_20261215_153450/evidence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/evaluation_thinking/completion.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_train_20261215_153450/evidence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/evaluation_thinking/packages.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_train_20261215_153450/evidence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final.json",
+    "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_train_20261215_153450/evidence/depth_loop_rfl_mse/report.json"
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "reason_physical_weights_deleted": "the depth-selection exploration ended (maintainer 2026-12-22); the maintainer's 2026-12-23 decision retires finished depth-branch checkpoints without current use; every session that used it is COMPLETE, its evidence re-derives without it, no consumer reads its bytes",
+   "canonical_surviving_evidence": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_fl_train_20261215_153450/evidence/depth_loop_rfl_mse/depth_loop_rfl_mse-s20260726/final.json; logs/stages/stage-1/depth_recurrence/results/v3_mse_fl_result.json",
+   "relay_hash_verified": false,
+   "reconstruction_recipe": "a new training run from its plan (new weights, not these bytes)",
+   "reconstruction_kind": "retrain",
+   "byte_identical_reconstruction": "not_expected",
+   "byte_identical_evidence": null,
+   "same_hash_copies": [],
+   "deterministic_reconstruction_possible": false,
+   "expected_reconstruction_cost": null,
+   "frozen_results_location": "logs/stages/stage-1/depth_recurrence/results/v3_mse_fl_result.json",
+   "maintainer_decision": "logs/maintenance/decisions.md, 2026-12-23 (UTC) — Depth-branch checkpoint retirement after the depth-selection exploration ended (maintainer decision): 「深度选择探索已经结束。我现在明确决定：保留当前 U-FL 基线的未训练初始化，以及两个训练 seed 的 final；已结束、没有当前用途的其他深度分支 checkpoint 可以退役。」「允许退役无后续用途模型的唯一权重副本，不要求先把它搬到另一处再删除。」",
+   "deleted_utc": "2026-12-23T10:55:42+00:00",
+   "tombstone_written_utc": "2026-12-23T10:55:41+00:00",
+   "deletion": {
+    "status": "DELETED"
+   }
+  },
+  {
+   "canonical_id": "relay_20261223_ufl_init_copy_22dffb40546cfe5f",
+   "historical_paths": [
+    "durable/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50/init/config.json",
+    "durable/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50/init/model.safetensors"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50",
+   "retention_tier": "REDUNDANT_REMOTE_COPY",
+   "experiment": "depth_margin_selection (U-FL-16's init) / depth_recurrence (the U-FL baseline)",
+   "scientific_role": "U-FL-16's untrained init (depth_uniform_fl; bf16, 16 teacher blocks): the U-FL baseline's init, also named by U-FL-Next's records: the relay COPY; the dev box keeps the copy",
+   "weights_sha256": "22dffb40546cfe5f1ac834685dcfbb7ce623922006df634e704d965528011667",
+   "config_sha256": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db",
+   "architecture": null,
+   "size_bytes": 4007724076,
+   "size_human": "3.732 GiB",
+   "n_files": 2,
+   "members": [
+    {
+     "path": "durable/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50/init/config.json",
+     "sha256": "58e415c01c1bded45be0dab1c24b573302322085d291b5dc241e2efbb0cee9db"
+    },
+    {
+     "path": "durable/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50/init/model.safetensors",
+     "sha256": "22dffb40546cfe5f1ac834685dcfbb7ce623922006df634e704d965528011667"
+    }
+   ],
+   "deletion_criterion": "byte_identical_duplicate",
+   "deletion_criterion_meaning": "byte-identical to a copy that survives",
+   "same_hash_copies": [
+    {
+     "location": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50",
+     "kind": "local",
+     "verified": "every file re-hashed to the sealed record just before the removal"
+    }
+   ],
+   "canonical_surviving_evidence": "/home/ecs-user/aad-artifacts/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50",
+   "frozen_results_location": "logs/stages/stage-1/depth_margin_selection/inits/depth_uniform_fl/init_record.json",
+   "reason_physical_weights_deleted": "relocation to the dev box (maintainer brief 2026-12-23): the U-FL baseline's init is KEPT on the dev box, verified file by file, structurally and registered; the relay copy is redundant and its room is FAA's pair session",
+   "maintainer_decision": "logs/maintenance/decisions.md 2026-12-23 (maintainer brief 2026-12-23, item 2): 「若 relay 仍不足，允许将 U-FL 未训练初始化完整迁到开发机：保留权重、原 config、循环配置、映射和身份链；按现有流程逐文件核验、确认结构和保留登记后，再移除 relay 副本。基线模型本身继续保留，物理位置可以改变。」",
+   "tombstone_written_utc": "2026-12-23T11:12:00Z",
+   "deleted_utc": "2026-12-23T11:12:21Z",
+   "deletion": {
+    "status": "DELETED",
+    "attempts": [
+     {
+      "utc": "2026-12-23T11:12:21Z",
+      "verified_absent": true,
+      "relay_paths_present_after": 0,
+      "error": null
+     }
+    ],
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50/init/config.json",
+      "durable/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50/init/model.safetensors",
+      "durable/stage1_depth_margin_selection/depth_uniform_fl/init/0e56ba04a21d7a50/record.json"
+     ],
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 4007722928,
      "error": null
     }
    }

@@ -59,6 +59,8 @@ PLAN_REASONS = {
     "relay_prefix_root": "the output path on the relay",
     "derivation_checks": "derived: this derivation's own comparison",
     "seed_policy": "derived: AGENTS.md 4.3, one seed",
+    "execution": "the trainer process's allocator setting (expandable segments), both new arms alike: execution only, "
+                 "never in a unit's config or its hash (configs/stages/stage-1/ffn_attention_allocation/execution.json)",
     "units": "units are compared leaf by leaf (UNIT_REASONS)",
 }
 #: the plan-level fields that must equal the central plan's

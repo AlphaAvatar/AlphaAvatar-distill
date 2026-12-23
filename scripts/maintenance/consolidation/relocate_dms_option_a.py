@@ -177,6 +177,49 @@ PHASE_B = {
         "reason": PHASE_B_REASON}}
 
 
+UFL_INIT_DECISION = ("logs/maintenance/decisions.md 2026-12-23 (maintainer brief 2026-12-23, item 2): 「若 relay 仍不足，允许将 "
+                     "U-FL 未训练初始化完整迁到开发机：保留权重、原 config、循环配置、映射和身份链；按现有流程逐文件核验、确认结构和"
+                     "保留登记后，再移除 relay 副本。基线模型本身继续保留，物理位置可以改变。」")
+
+
+def ufl_init() -> dict:
+    """U-FL-16's untrained init (depth_uniform_fl), the U-FL baseline's init -- ONE relay object that U-FL's and
+    U-FL-Next's recurrent init records both name -- moved to the dev box when FAA's pair still lacks relay room after
+    the 2026-12-23 retirements. The weights and the original config are the relay prefix's files; the selection's
+    record (its mapping: the 16 kept teacher blocks, ``search.kept``) and checks, the recurrent configs and the
+    recurrent init records are committed records, pinned here by sha256 as the identity chain the relocation keeps."""
+    chain = {}
+    for name, rel in (("selection_init_record", "logs/stages/stage-1/depth_margin_selection/inits/depth_uniform_fl/"
+                                                "init_record.json"),
+                      ("selection_checks", "logs/stages/stage-1/depth_margin_selection/inits/depth_uniform_fl/"
+                                           "checks.json"),
+                      ("u_fl_recurrent_init_record", "logs/stages/stage-1/depth_recurrence/inits/UFL/init_record.json"),
+                      ("u_fl_recurrent_config", "configs/stages/stage-1/depth_recurrence/recurrent_config_ufl.json"),
+                      ("u_fl_next_recurrent_init_record", "logs/stages/stage-1/depth_recurrence/inits/UFLN/"
+                                                          "init_record.json"),
+                      ("u_fl_next_recurrent_config", "configs/stages/stage-1/depth_recurrence/"
+                                                     "recurrent_config_ufl_next.json")):
+        p = REPO / rel
+        if not p.is_file():
+            raise SystemExit(f"the U-FL init's identity chain lacks {rel}")
+        chain[name] = {"path": rel, "sha256": SE_sha(p)}
+    return {"name": "U-FL-16's untrained init (depth_uniform_fl; bf16, 16 teacher blocks): the U-FL baseline's init, "
+                    "also named by U-FL-Next's records",
+            "sealed": "logs/stages/stage-1/depth_margin_selection/inits/depth_uniform_fl/init_record.json",
+            "key": "relay.init", "retention": "logs/stages/stage-1/depth_margin_selection/storage/init_depth_uniform_fl.json",
+            "product": "depth_uniform_fl/init", "store": "~/aad-artifacts/stage1_depth_margin_selection",
+            "weights": "init/model.safetensors", "config": "init/config.json", "sha256_prefix": "22dffb40",
+            "producer_run": "dms_select_fl_20261214_163419",
+            "experiment": "depth_margin_selection (U-FL-16's init) / depth_recurrence (the U-FL baseline)",
+            "results": "logs/stages/stage-1/depth_margin_selection/inits/depth_uniform_fl/init_record.json",
+            "expected": {"n_parameters": 2003851776, "dtype": "BF16", "num_hidden_layers": 16},
+            "decision": UFL_INIT_DECISION, "record": "logs/maintenance/storage/relocation_ufl_init_20261223.json",
+            "tombstone_prefix": "relay_20261223_ufl_init_copy", "identity_chain": chain,
+            "reason": ("relocation to the dev box (maintainer brief 2026-12-23): the U-FL baseline's init is KEPT on "
+                       "the dev box, verified file by file, structurally and registered; the relay copy is redundant "
+                       "and its room is FAA's pair session")}
+
+
 def ufl_merge(which: str, run_id: str | None = None) -> dict:
     """U-FL-Merge's init or final (maintainer brief 2026-12-18: the dev box is the long-term place of this round's
     weights): the object is the merge design's archive plan (`ufl_merge.archive_object`), the sha256 prefix and the
@@ -433,6 +476,7 @@ def fetch(objects: dict = OBJECTS) -> dict:
             {"step": "fetch", "path": o["retention"], "before_sha256": before_sha,
              "after_sha256": SE_sha(REPO / o["retention"]), "utc": utc()})
         log["objects"].setdefault(name, {}).update(
+            **({"identity_chain": o["identity_chain"]} if o.get("identity_chain") else {}),
             name=o["name"], sealed=o["sealed"], prefix=rec["prefix"], files_sha256=files,
             bytes={k: int(rec["bytes"][k]) for k in files}, dest=str(dest), retention=o["retention"],
             fetched={"utc": utc(), "seconds": round(time.time() - t0, 1), "relay_check_before": before,
@@ -549,10 +593,13 @@ def main(argv=None) -> int:
                     help="U-FL-Merge's init, or its final with the training session's run id")
     ap.add_argument("--fl-next-final", choices=("depth_loop_rfl_mse", "depth_loop_ufl_mse"),
                     help="R-FL's or U-FL's final (FL-Next's relay room, maintainer brief 2026-12-19)")
+    ap.add_argument("--ufl-init", action="store_true",
+                    help="U-FL-16's untrained init, the U-FL baseline's (FAA's relay room, maintainer 2026-12-23)")
     ap.add_argument("--ufl-s2-final", metavar="RUN_ID",
                     help="U-FL's seed-20260801 final, by its training session's run id (maintainer 2026-12-20)")
     a = ap.parse_args(argv)
-    objects = ({f"dms_final_{a.dms_final[0]}": dms_final(*a.dms_final)} if a.dms_final
+    objects = ({"ufl_init": ufl_init()} if a.ufl_init
+               else {f"dms_final_{a.dms_final[0]}": dms_final(*a.dms_final)} if a.dms_final
                else {f"fl_next_{a.fl_next_final}_final": fl_next_final(a.fl_next_final)} if a.fl_next_final
                else {"ufl_s2_final": ufl_s2_final(a.ufl_s2_final)} if a.ufl_s2_final
                else {f"ufl_merge_{a.ufl_merge[0]}": ufl_merge(*a.ufl_merge[:2])} if a.ufl_merge

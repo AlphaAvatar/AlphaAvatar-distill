@@ -971,8 +971,12 @@ def depth_baseline_anchors(attach) -> dict[str, dict]:
     rows += protected_model_rows()
     other = {"stage1_v3_mse_r": (["V3-MSE-R-FL and V3-MSE-U-FL's direct control (maintainer brief 2026-12-15)"],
                                  "a protected model (maintainer brief 2026-12-15, section 3)"),
-             "stage1_fl_init": (["v3_mse_fl_train (V3-MSE-R-FL / V3-MSE-U-FL), awaiting its grant"],
-                                "the current experiment's initialization (kept on the relay for Phase B)")}
+             #: 2026-12-23 (maintainer decision, logs/maintenance/decisions.md): the U-FL baseline's init is kept;
+             #: U-FL's and U-FL-Next's records name it; its place is the dev box since its verified relocation
+             "stage1_fl_init": (["the U-FL baseline (the fixed structural reference, maintainer 2026-12-22): U-FL's "
+                                 "recurrent init record (logs/stages/stage-1/depth_recurrence/inits/UFL), and "
+                                 "U-FL-Next's, which names the same object"],
+                                "the U-FL baseline's initialization (the maintainer's keep of 2026-12-23)")}
     for key, sha, relay_copy, role, recon in rows:
         cons, why = next(((c, w) for k, (c, w) in other.items() if key.startswith(k)),
                          (consumers, "the baseline's anchor (maintainer decision 2026-12-08)"))
@@ -981,7 +985,7 @@ def depth_baseline_anchors(attach) -> dict[str, dict]:
                "identity_owner": DEPTH_BASELINE_REL, "relay_copy": relay_copy,
                "retention": "canonical", "protected": True,
                "consumers": cons, "open_consumers": cons, "_kept_for": why}
-        owners = {k: r for k, r, *_ in PROTECTED_MODELS} | {k: r for k, r, _ in FL_INITS}
+        owners = {k: r for k, r, *_ in PROTECTED_MODELS} | {k: r for k, r, *_ in FL_INITS}
         row["identity_owner"] = owners.get(key, DEPTH_BASELINE_REL)
         row = attach(row, sha, recon)
         #: how a consumer gets these bytes NOW: staged from the relay copy, or the dev-box copy re-uploaded first
@@ -996,17 +1000,17 @@ def depth_baseline_anchors(attach) -> dict[str, dict]:
 
 #: models the maintainer named protected by decision (2026-12-15 brief, section 3), with the retention record that
 #: says where each is kept now: (artifact id, retention record, product, weights file, role, reconstruction)
-PROTECTED_MODELS = (
-    ("stage1_v3_mse_r_s20260726_final", "logs/stages/stage-1/depth_recurrence/storage/finals_depth_loop_real_mse.json",
-     "depth_loop_real_mse-s20260726/final", "model.safetensors",
-     "V3-MSE-R's seed-20260726 final (fp32, 16 blocks on 36 logical layers): the V3 FL recoveries' direct control",
-     "retrain logs/stages/stage-1/depth_recurrence/plans/training_plan_depth_loop_real_mse.json (new weights)"),
-)
-#: the current experiment's inits (kept on the relay for Phase B): their init records, COMPLETE
-FL_INITS = (("stage1_fl_init_depth_margin_real_fl", "logs/stages/stage-1/depth_margin_selection/inits/"
-             "depth_margin_real_fl/init_record.json", "R-FL's untrained init (bf16): V3-MSE-R-FL's initialization"),
-            ("stage1_fl_init_depth_uniform_fl", "logs/stages/stage-1/depth_margin_selection/inits/"
-             "depth_uniform_fl/init_record.json", "U-FL-16's untrained init (bf16): V3-MSE-U-FL's initialization"))
+#: 2026-12-23 (maintainer decision, logs/maintenance/decisions.md): the depth-selection exploration ended; V3-MSE-R's
+#: seed-20260726 final (8eef0301...) is no longer protected -- retired with its tombstone
+#: (devbox_20261223_v3_mse_r_s20260726_final; logs/maintenance/storage/depth_retirement_20261223.json)
+PROTECTED_MODELS: tuple = ()
+#: the kept inits of the depth research: U-FL-16's untrained init, the U-FL baseline's (the maintainer's keep of
+#: 2026-12-23; U-FL-Next's records name the same LFS object). R-FL's init (e5f9947a...) was retired the same day
+#: (tombstone relay_20261223_rfl_init)
+#: (artifact id, its init record, role, the retention record a verified relocation writes, its product)
+FL_INITS = (("stage1_fl_init_depth_uniform_fl", "logs/stages/stage-1/depth_margin_selection/inits/"
+             "depth_uniform_fl/init_record.json", "U-FL-16's untrained init (bf16): the U-FL baseline's initialization",
+             "logs/stages/stage-1/depth_margin_selection/storage/init_depth_uniform_fl.json", "depth_uniform_fl/init"),)
 
 
 def protected_model_rows() -> list[tuple]:
@@ -1021,13 +1025,20 @@ def protected_model_rows() -> list[tuple]:
         sha = prod["files_sha256"][weights]
         relay = f"{prod['prefix']}/{weights}" if prod.get("kept_on") == "relay" else None
         out.append((key, sha, relay, role, recon))
-    for key, rec, role in FL_INITS:
+    for key, rec, role, retention, product in FL_INITS:
         p = REPO_ROOT / rec
         if not p.is_file():
             continue
         r = json.loads(p.read_text())
         ri = r["relay"]["init"]
-        out.append((key, r["checkpoint"]["files_sha256"]["model.safetensors"], f"{ri['prefix']}/init/model.safetensors",
+        relay = f"{ri['prefix']}/init/model.safetensors"
+        rp = REPO_ROOT / retention
+        if rp.is_file():                            #: a verified relocation owns its place now
+            prod = json.loads(rp.read_text())["products"].get(product) or {}
+            if prod.get("kept_on") == "dev_box" and ((prod.get("relocated") or {}).get("relay_copy") or {}) \
+                    .get("retired") is True:
+                relay = None
+        out.append((key, r["checkpoint"]["files_sha256"]["model.safetensors"], relay,
                     role, "rebuild from the root teacher's kept blocks (inits.build; byte identity not verified)"))
     return out
 

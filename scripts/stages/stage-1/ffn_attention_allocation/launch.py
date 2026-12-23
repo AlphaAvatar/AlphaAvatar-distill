@@ -75,7 +75,10 @@ def build_completion(out: Path) -> dict:
         bad["report"] = "the driver's report is not COMPLETE"
     for arm in ARMS:
         p = Path(out) / arm / "init_record.json"
-        probs = I.record_problems(arm, json.loads(p.read_text())) if p.is_file() else [f"no {arm}/init_record.json"]
+        sp = Path(out) / arm / "checks" / I.SMOKE
+        smoke = json.loads(sp.read_text()) if sp.is_file() else {}
+        probs = (I.record_problems(arm, json.loads(p.read_text()), smoke=smoke) if p.is_file()
+                 else [f"no {arm}/init_record.json"])
         if probs:
             bad[f"init:{arm}"] = probs
     return bad

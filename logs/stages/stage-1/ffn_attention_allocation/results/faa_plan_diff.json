@@ -213,6 +213,10 @@
      "reason": "the round's design"
     },
     {
+     "key": "execution",
+     "reason": "the trainer process's allocator setting (expandable segments), both new arms alike: execution only, never in a unit's config or its hash (configs/stages/stage-1/ffn_attention_allocation/execution.json)"
+    },
+    {
      "key": "init_record",
      "reason": "the initialization's identity"
     },
@@ -503,6 +507,10 @@
     {
      "key": "design_sha256",
      "reason": "the round's design"
+    },
+    {
+     "key": "execution",
+     "reason": "the trainer process's allocator setting (expandable segments), both new arms alike: execution only, never in a unit's config or its hash (configs/stages/stage-1/ffn_attention_allocation/execution.json)"
     },
     {
      "key": "init_record",

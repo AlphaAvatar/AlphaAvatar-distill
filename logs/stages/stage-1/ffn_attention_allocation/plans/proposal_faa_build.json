@@ -2,7 +2,7 @@
  "schema": "aadistill.dmr1.proposal/v1",
  "study": "FAA",
  "status": "proposed",
- "recorded_utc": "2026-12-23T09:29:31",
+ "recorded_utc": "2026-12-23T11:12:29",
  "gpus": {
   "NVIDIA L40S": 1.11
  },
@@ -20,7 +20,8 @@
   "faa_build": {
    "driver_minutes": 46.3,
    "expected_usd": 0.88,
-   "per_session_hard_cap_usd": 1.9078
+   "per_session_hard_cap_usd": 1.9078,
+   "max_price_per_pod_hour": 1.11
   }
  },
  "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, any datacenter, 100 GB container disk, no network volume",
