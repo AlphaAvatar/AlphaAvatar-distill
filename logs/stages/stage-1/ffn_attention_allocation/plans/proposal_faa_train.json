@@ -2,7 +2,7 @@
  "schema": "aadistill.dmr1.proposal/v1",
  "study": "FAA",
  "status": "proposed",
- "recorded_utc": "2026-12-23T16:41:46",
+ "recorded_utc": "2026-12-23T17:01:25",
  "gpus": {
   "NVIDIA L40S": 1.11
  },
@@ -529,7 +529,7 @@
   "expected_usd": 43.91,
   "project_cap_usd": 1565.0,
   "project_remaining_usd": 60.6301,
-  "balance_usd": 60.6959662434,
+  "balance_usd": 60.6371755795,
   "committed_usd": 1504.3699,
   "shortfall_project_cap_usd": 0.0,
   "shortfall_balance_usd": 0.0,

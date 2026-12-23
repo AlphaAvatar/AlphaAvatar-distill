@@ -1,6 +1,6 @@
 {
  "schema": "aadistill.stage1.ffn_attention_allocation.storage/v1",
- "recorded_utc": "2026-12-23T16:42:38Z",
+ "recorded_utc": "2026-12-23T17:02:12Z",
  "container_disk": {
   "registered_gb": {
    "pair": 200,
@@ -22,7 +22,7 @@
   "basis": "FL's method with this round's sizes: shared = image and environments (20 GB, the one estimate, never measured on a pod) + the teacher's weights + the A-MIX pack + the battery (measured here); per arm = init + two save points + the largest file of a verifying download (the AdamW state, 8T); evaluation packages are hard links; both arms' peaks assumed at once (the synchronized start puts their save points at the same steps)"
  },
  "relay": {
-  "read_utc": "2026-12-23T16:42:33Z",
+  "read_utc": "2026-12-23T17:02:07Z",
   "capacity_bytes": 93975718116,
   "capacity_gib": 87.522,
   "now": {
@@ -119,29 +119,29 @@
   },
   "relocation_candidates_total_gib": 0.0,
   "not_considered": "buying HF storage or a network volume (not authorized); deleting a protected or kept weight; a save point on the dev box (its uplink makes a restore take hours)",
-  "rule": "used = the sum of list_lfs_files (the billing basis); capacity = used + the bisected headroom; each object counted once by its sha256; an arm's init is still to be written unless a COMPLETE record of it has every file on the relay at its hashes (objects no such record verifies stay in the use and the whole increment is still counted); the pair's need from session.pair_relay_need (re-derived at the launch's relay_room gate on the formal plans)"
+  "rule": "used = the sum of list_lfs_files (the billing basis); capacity = used + the bisected headroom; each object counted once by its sha256; an arm's init is still to be written unless a COMPLETE record of it is on the relay (every LFS file at its recorded SHA256, each small non-LFS file present; objects no such record verifies stay in the use and the whole increment is still counted); the pair's need from session.pair_relay_need (re-derived at the launch's relay_room gate on the formal plans)"
  },
  "dev_box": {
-  "read_utc": "2026-12-23T16:42:37Z",
-  "free_gib_now": 44.112,
+  "read_utc": "2026-12-23T17:02:11Z",
+  "free_gib_now": 44.111,
   "reserve_gib": 2.0,
   "stages": [
    {
     "stage": "1. build closeout (evidence, the FFN score table): secured (faa_build_20261223_160231)",
     "adds_bytes": 0,
-    "free_after_gib": 44.112,
+    "free_after_gib": 44.111,
     "reserve_kept": true
    },
    {
     "stage": "2. pair closeout (both arms' evidence and sets)",
     "adds_bytes": 1610612736,
-    "free_after_gib": 42.612,
+    "free_after_gib": 42.611,
     "reserve_kept": true
    }
   ],
   "with_relocations_for_the_relay_shortfall": {
    "relocated_gib_at_least": 0.0,
-   "free_after_gib": 42.612,
+   "free_after_gib": 42.611,
    "reserve_kept": true
   },
   "cleanup_checked": [
@@ -196,12 +196,12 @@
    }
   },
   "shortfall_gib": 0.0,
-  "dev_box_free_after_this_round_gib": 42.612,
+  "dev_box_free_after_this_round_gib": 42.611,
   "rows": {
    "no_relocation": {
     "moves": "nothing",
     "relay_slack_at_pair_peak_gib": 2.101,
-    "dev_box_free_after_gib": 42.612,
+    "dev_box_free_after_gib": 42.611,
     "fits": true
    }
   },

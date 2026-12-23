@@ -378,8 +378,10 @@ def init_increment_bytes(arm: str, root: Path = REPO) -> int:
 def relay_inits_live(lfs_paths: dict, root: Path = REPO, *, present=None, store: Path | None = None) -> dict:
     """Per arm, read now ($0, read-only): each record of its init on the dev box, whether that record is a COMPLETE
     record of the arm whose products are all durable (`single_operator_budget.common.product_problems`), whether the
-    relay holds every file of its manifest at the recorded hashes (``present``: `session.relay_present`, the relay's
-    own answer), and the arm's LFS objects under its relay prefix that no such record covers. ``state``:
+    relay holds its manifest (``present``: `session.relay_present`, the relay's path listing: every LFS file's SHA256
+    is the recorded one, a small non-LFS file is checked for presence only -- this probe is a space account, not a
+    content check; the build and the training run their own integrity checks), and the arm's LFS objects under its
+    relay prefix that no such record covers. ``state``:
     ``durable`` (a legal product on the relay: nothing more is written for it), ``unverified_objects`` (objects
     there that no legal record verifies: they stay in the live use, are never assumed released or reusable, and the
     arm's whole increment is still to come) or ``absent``."""
@@ -500,7 +502,8 @@ def relay_plan(live: dict, root: Path = REPO) -> dict:
                               "weight; a save point on the dev box (its uplink makes a restore take hours)",
             "rule": "used = the sum of list_lfs_files (the billing basis); capacity = used + the bisected headroom; each "
                     "object counted once by its sha256; an arm's init is still to be written unless a COMPLETE record of "
-                    "it has every file on the relay at its hashes (objects no such record verifies stay in the use and "
+                    "it is on the relay (every LFS file at its recorded SHA256, each small non-LFS file present; objects "
+                    "no such record verifies stay in the use and "
                     "the whole increment is still counted); the pair's need from session.pair_relay_need (re-derived "
                     "at the launch's relay_room gate on the formal plans)"}
 
