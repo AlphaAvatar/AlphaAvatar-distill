@@ -1,0 +1,13 @@
+{
+ "schema": "aadistill.stage1.ffn_attention_allocation.readiness/v1",
+ "kind": "faa_build",
+ "checked_utc": "2026-12-23T16:02:36Z",
+ "ok": true,
+ "problems": [],
+ "checks": {
+  "records": [],
+  "not_built": [],
+  "account": [],
+  "dev_box": []
+ }
+}
