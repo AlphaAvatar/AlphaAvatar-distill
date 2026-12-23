@@ -2,7 +2,7 @@
  "build": {
   "schema": "aadistill.stage1.ffn_attention_allocation.readiness/v1",
   "kind": "faa_build",
-  "checked_utc": "2026-12-23T11:15:26Z",
+  "checked_utc": "2026-12-23T16:00:55Z",
   "ok": true,
   "problems": [],
   "checks": {
@@ -16,7 +16,7 @@
   "schema": "aadistill.stage1.ffn_attention_allocation.readiness/v1",
   "kind": "faa_train",
   "arm": null,
-  "checked_utc": "2026-12-23T11:15:35Z",
+  "checked_utc": "2026-12-23T16:01:01Z",
   "ok": false,
   "problems": [
    "formal_plans: faa_ffn3200_q24: logs/stages/stage-1/ffn_attention_allocation/plans/training_plan_faa_ffn3200_q24.json does not exist: adopt the built record (inits.py adopt) and derive it (depth_merge/plan.py --arm faa_ffn3200_q24 --init-record logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn3200_q24/init_record.json --write)",

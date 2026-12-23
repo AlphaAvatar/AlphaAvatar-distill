@@ -1,6 +1,6 @@
 {
  "schema": "aadistill.stage1.ffn_attention_allocation.storage/v1",
- "recorded_utc": "2026-12-23T11:14:27Z",
+ "recorded_utc": "2026-12-23T15:59:24Z",
  "container_disk": {
   "registered_gb": {
    "pair": 200,
@@ -22,18 +22,30 @@
   "basis": "FL's method with this round's sizes: shared = image and environments (20 GB, the one estimate, never measured on a pod) + the teacher's weights + the A-MIX pack + the battery (measured here); per arm = init + two save points + the largest file of a verifying download (the AdamW state, 8T); evaluation packages are hard links; both arms' peaks assumed at once (the synchronized start puts their save points at the same steps)"
  },
  "relay": {
-  "read_utc": "2026-12-23T11:13:19Z",
+  "read_utc": "2026-12-23T15:59:23Z",
   "capacity_bytes": 93969125066,
   "capacity_gib": 87.516,
   "now": {
    "used_gib": 17.766,
    "headroom_gib": 69.75
   },
+  "inits": {
+   "faa_ffn3200_q24": {
+    "state": "absent",
+    "still_to_write_bytes": 4061920256,
+    "unverified_lfs_bytes": 0
+   },
+   "faa_ffn4480_q8": {
+    "state": "absent",
+    "still_to_write_bytes": 4014734336,
+    "unverified_lfs_bytes": 0
+   }
+  },
   "stages": [
    {
-    "stage": "1. the build session",
+    "stage": "1. the build session (what it still writes)",
     "adds_bytes": 9150396416,
-    "rule": "both bf16 inits, their mappings and the 1 GiB margin (the build kind's relay_need_bytes)",
+    "rule": "each arm's bf16 init and mapping unless a legal product of it is already on the relay (then it is inside the reading); the 1 GiB margin while anything is still to be written",
     "headroom_after_gib": 62.228
    },
    {
@@ -107,29 +119,29 @@
   },
   "relocation_candidates_total_gib": 0.0,
   "not_considered": "buying HF storage or a network volume (not authorized); deleting a protected or kept weight; a save point on the dev box (its uplink makes a restore take hours)",
-  "rule": "used = the sum of list_lfs_files (the billing basis); capacity = used + the bisected headroom; each object counted once by its sha256; the pair's need from session.pair_relay_need (re-derived at the launch's relay_room gate on the formal plans)"
+  "rule": "used = the sum of list_lfs_files (the billing basis); capacity = used + the bisected headroom; each object counted once by its sha256; an arm's init is still to be written unless a COMPLETE record of it has every file on the relay at its hashes (objects no such record verifies stay in the use and the whole increment is still counted); the pair's need from session.pair_relay_need (re-derived at the launch's relay_room gate on the formal plans)"
  },
  "dev_box": {
-  "read_utc": "2026-12-23T11:13:19Z",
-  "free_gib_now": 52.453,
+  "read_utc": "2026-12-23T15:59:23Z",
+  "free_gib_now": 31.353,
   "reserve_gib": 2.0,
   "stages": [
    {
     "stage": "1. build closeout (evidence, the FFN score table)",
     "adds_bytes": 536870912,
-    "free_after_gib": 51.953,
+    "free_after_gib": 30.853,
     "reserve_kept": true
    },
    {
     "stage": "2. pair closeout (both arms' evidence and sets)",
     "adds_bytes": 1610612736,
-    "free_after_gib": 50.453,
+    "free_after_gib": 29.353,
     "reserve_kept": true
    }
   ],
   "with_relocations_for_the_relay_shortfall": {
    "relocated_gib_at_least": 0.0,
-   "free_after_gib": 50.453,
+   "free_after_gib": 29.353,
    "reserve_kept": true
   },
   "cleanup_checked": [
@@ -151,7 +163,12 @@
    }
   ],
   "cleanup_rule": "only temporaries or duplicates proven rebuildable, unreferenced and held elsewhere; no protected or only copy; the shared home directory's caches (uv, editors) are not this project's to delete",
-  "rule": "free = df of the filesystem the local store is on; each stage's evidence at its registered bound"
+  "build": {
+   "attempts": [],
+   "complete": false,
+   "complete_run": null
+  },
+  "rule": "free = df of the filesystem the local store is on (what is already written is inside it); each stage still to come at its registered evidence bound; the build's none once a complete build's evidence is secured on the dev box"
  },
  "decision": {
   "decision": "maintainer brief 2026-12-23, items 1-2 (logs/maintenance/decisions.md 2026-12-23)",
@@ -173,12 +190,12 @@
    }
   },
   "shortfall_gib": 0.0,
-  "dev_box_free_after_this_round_gib": 50.453,
+  "dev_box_free_after_this_round_gib": 29.353,
   "rows": {
    "no_relocation": {
     "moves": "nothing",
     "relay_slack_at_pair_peak_gib": 2.157,
-    "dev_box_free_after_gib": 50.453,
+    "dev_box_free_after_gib": 29.353,
     "fits": true
    }
   },

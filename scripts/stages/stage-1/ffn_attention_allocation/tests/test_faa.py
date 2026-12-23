@@ -888,7 +888,7 @@ def test_the_quote_prices_the_pair_pod_until_the_slower_arm_ends():
     st = q["storage"]
     assert st["container_disk"]["fits"] and st["container_disk"]["proposed_gb"] == 200
     f = q["funding"]
-    assert f["need_usd"] == round(q["build"]["cap"]["all_in_usd"] + t["cap"]["all_in_usd"] + 1.0, 4)
+    assert f["whole_round"]["need_usd"] == round(q["build"]["cap"]["all_in_usd"] + t["cap"]["all_in_usd"] + 1.0, 4)
 
 
 def test_the_relay_plan_finds_the_pair_s_shortfall_from_a_reading():
@@ -902,6 +902,144 @@ def test_the_relay_plan_finds_the_pair_s_shortfall_from_a_reading():
     assert r["shortfall_gib"] > 0 and not r["stages"][1]["fits"]                #: the inits come first
     assert set(need["arms"]) == {A24, A8} and need["need_bytes"] > max(n["need_bytes"] for n in need["per_arm"].values())
     assert need["need_bytes"] < need["unlocked_need_bytes"]                    #: the relay lock: one transient
+
+
+# ---- the quote after part or all of the build: the live state + what is still to happen (maintainer 2026-12-23) ------
+
+GIB = 2 ** 30
+
+
+def _persisted(store: Path, run: str, arm: str, *, status: str = "COMPLETE") -> dict:
+    """A build attempt's secured evidence of ``arm`` in a stand-in store (``<store>/<run>/store/out``): its init
+    record at the round's real relay prefix, its passing smoke record and the attempt's report."""
+    rec = _record(arm, run)
+    pre = f"durable/stage1_ffn_attention_allocation/{arm}/init/{rec['mapping']['content_digest'][:16]}"
+    for g in rec["relay"].values():
+        g["prefix"] = pre
+    out = store / run / "store" / "out"
+    C.write_json(out / arm / "init_record.json", rec)
+    C.write_json(out / arm / "checks" / "vllm_smoke.json", _smoke(rec))
+    C.write_json(out / "report.json", {"run_id": run, "status": status})
+    return rec
+
+
+def _on_relay(*recs) -> tuple[dict, set]:
+    """The relay as a reading lists it (LFS paths: sha256, bytes, references) and as `relay_present` answers it."""
+    lfs, there = {}, set()
+    for rec in recs:
+        for g in rec["relay"].values():
+            for k, sha in g["files_sha256"].items():
+                lfs[f"{g['prefix']}/{k}"] = [sha, 4 * GIB if k.endswith(".safetensors") else 2048, 1]
+                there.add((f"{g['prefix']}/{k}", sha))
+    return lfs, there
+
+
+def _present(there: set):
+    return lambda g: all((f"{g['prefix']}/{k}", sha) in there for k, sha in g["files_sha256"].items())
+
+
+def _states(tmp_path, store, lfs, there, root: Path | None = None) -> dict:
+    from stages.ffn_attention_allocation import quote as Q
+    return Q.relay_inits_live(lfs, root or _tree(tmp_path), present=_present(there), store=store)
+
+
+def _reading(states: dict, used: int = 20 * GIB, head: int = 70 * GIB) -> dict:
+    return {"used_bytes": used, "headroom_bytes": head, "utc": "t", "lfs_paths": {}, "faa_inits": states}
+
+
+def test_the_quote_counts_only_what_the_build_still_writes_from_the_persisted_objects(tmp_path):
+    """Before the build both increments are still to come; with ONE legal product on the relay only the other; with
+    both nothing (the reading already holds them); objects no legal record verifies stay in the use and the arm's whole
+    increment is still counted. Judged from the relay's objects and the records, never from adoption alone."""
+    from stages.ffn_attention_allocation import quote as Q
+    inc = {a: Q.init_increment_bytes(a) for a in (A24, A8)}
+    store = tmp_path / "store"
+    st0 = _states(tmp_path, store, {}, set())
+    assert {a: v["state"] for a, v in st0.items()} == {A24: "absent", A8: "absent"}
+    r0 = Q.relay_plan(_reading(st0))
+    assert r0["stages"][0]["adds_bytes"] == inc[A24] + inc[A8] + GIB
+    assert r0["stages"][0]["headroom_after_gib"] == round((70 * GIB - inc[A24] - inc[A8]) / GIB, 3)
+    # part of the build: A24 durable on the relay (the attempt failed before A8)
+    a24 = _persisted(store, "faa_build_20270101_000001", A24, status="FAILED")
+    lfs, there = _on_relay(a24)
+    st1 = _states(tmp_path, store, lfs, there)
+    assert st1[A24]["state"] == "durable" and st1[A8]["state"] == "absent" and not st1[A24]["unverified_lfs"]
+    r1 = Q.relay_plan(_reading(st1, used=24 * GIB, head=66 * GIB))
+    assert r1["inits"][A24]["still_to_write_bytes"] == 0 and r1["stages"][0]["adds_bytes"] == inc[A8] + GIB
+    assert r1["stages"][0]["headroom_after_gib"] == round((66 * GIB - inc[A8]) / GIB, 3)
+    # the whole build: both durable -> nothing subtracted from the reading again, no margin
+    a8 = _persisted(store, "faa_build_20270102_000002", A8)
+    lfs, there = _on_relay(a24, a8)
+    st2 = _states(tmp_path, store, lfs, there)
+    r2 = Q.relay_plan(_reading(st2, used=28 * GIB, head=62 * GIB))
+    assert r2["stages"][0]["adds_bytes"] == 0 and r2["stages"][1]["headroom_at_start_gib"] == 62.0
+    assert r2["stages"][2]["used_gib"] == round((28 * GIB + sum(int(_j(C.STRUCTURES)["arms"][a]["checkpoint_bytes"][
+        "final_fp32"]) for a in (A24, A8))) / GIB, 3)
+    # an abnormal object: A8's weights on the relay at another hash than its record (or with no record at all)
+    bad = dict(lfs)
+    k8 = next(k for k in bad if k.startswith(f"durable/stage1_ffn_attention_allocation/{A8}/") and "model" in k)
+    bad[k8] = ["f" * 64, 4 * GIB, 1]
+    st3 = _states(tmp_path, store, bad, {x for x in there if x[0] != k8} | {(k8, "f" * 64)})
+    assert st3[A8]["state"] == "unverified_objects" and k8 in st3[A8]["unverified_lfs"]
+    assert st3[A24]["state"] == "durable"
+    r3 = Q.relay_plan(_reading(st3, used=28 * GIB, head=62 * GIB))
+    held8 = sum(v[1] for k, v in bad.items() if k.startswith(f"durable/stage1_ffn_attention_allocation/{A8}/"))
+    assert r3["inits"][A8]["still_to_write_bytes"] == inc[A8] and r3["inits"][A8]["unverified_lfs_bytes"] == held8
+    assert r3["stages"][0]["headroom_after_gib"] == round((62 * GIB - inc[A8]) / GIB, 3)   #: never assumed released
+    # adoption alone proves nothing: an adopted record whose relay copy is gone is still to be written
+    from stages.ffn_attention_allocation import inits as I
+    root = _tree(tmp_path)
+    (root / I.adopted_path(A24)).parent.mkdir(parents=True, exist_ok=True)
+    (root / I.adopted_path(A24)).write_text(json.dumps(a24))
+    st4 = _states(tmp_path, tmp_path / "empty_store", {}, set(), root=root)
+    assert st4[A24]["state"] == "absent" and st4[A24]["records"][0]["source"] == "adopted"
+    assert st4[A24]["records"][0]["legal_record"] and not st4[A24]["records"][0]["on_relay"]
+    # a reading taken before the states were recorded counts every arm as still to come
+    assert Q.relay_plan({"used_bytes": 1, "headroom_bytes": 100 * GIB, "lfs_paths": {}})["stages"][0]["adds_bytes"] == \
+        inc[A24] + inc[A8] + GIB
+
+
+def test_the_dev_box_and_the_funding_count_only_what_is_still_to_come(tmp_path):
+    """The build's evidence bound and its cap leave the remaining need once a complete build is secured on the dev
+    box; a partial build leaves its ceiling less what its sessions spent; the original whole-round budget is kept."""
+    from stages.ffn_attention_allocation import quote as Q
+    q = _j(C.RESULTS / "faa_quote.json")
+    b, t = q["build"], q["train"]
+    bcap, tcap = b["cap"]["all_in_usd"], t["cap"]["all_in_usd"]
+    store = tmp_path / "store"
+    dev = {"free_bytes": 50 * GIB}
+    relay = {"shortfall_gib": 0}
+    ev_b = int(0.5 * GIB)
+    none = Q.build_state(store=store)
+    assert none == {"attempts": [], "complete": False, "complete_run": None}
+    assert Q.dev_box_plan(dev, relay, build=none)["stages"][0]["adds_bytes"] == ev_b
+    pos = {"project_remaining_usd": 61.2, "balance_usd": 61.2, "project_cap_usd": 1565.0}
+    f0 = Q.funding(pos, b, t, build_done=none, money={})
+    assert f0["need_usd"] == f0["whole_round"]["need_usd"] == round(bcap + tcap + 1.0, 4)
+    # a failed first attempt that spent $0.40: the build's ceiling less its spend is still to come
+    _persisted(store, "faa_build_20270101_000001", A24, status="FAILED")
+    part = Q.build_state(store=store)
+    assert not part["complete"] and part["attempts"][0]["status"] == "FAILED"
+    assert Q.dev_box_plan(dev, relay, build=part)["stages"][0]["adds_bytes"] == ev_b
+    money = {"build": {"kind": "faa_build", "ceiling_usd": bcap, "spent_usd": 0.4, "runs": [], "unknown_runs": []},
+             "train": {"kind": "faa_train", "ceiling_usd": tcap, "spent_usd": 0.0, "runs": [], "unknown_runs": []}}
+    f1 = Q.funding(pos, b, t, build_done=part, money=money)
+    assert f1["still_to_spend"]["build_usd"] == round(bcap - 0.4, 4)
+    assert f1["need_usd"] == round(bcap - 0.4 + tcap + 1.0, 4) and f1["whole_round"]["need_usd"] == round(bcap + tcap + 1.0, 4)
+    # the complete build secured: no build evidence and no build cap in what is still needed
+    _persisted(store, "faa_build_20270102_000002", A24)
+    _persisted(store, "faa_build_20270102_000002", A8)
+    done = Q.build_state(store=store)
+    assert done["complete"] and done["complete_run"] == "faa_build_20270102_000002"
+    dv = Q.dev_box_plan(dev, relay, build=done)
+    assert dv["stages"][0]["adds_bytes"] == 0 and dv["stages"][1]["free_after_gib"] == round(
+        (50 * GIB - dv["stages"][1]["adds_bytes"]) / GIB, 3)
+    f2 = Q.funding({**pos, "project_remaining_usd": 60.0}, b, t, build_done=done,
+                   money={**money, "build": {**money["build"], "spent_usd": 1.2}})
+    assert f2["need_usd"] == round(tcap + 1.0, 4) and f2["still_to_spend"]["build_usd"] == 0.0
+    assert f2["shortfall_project_cap_usd"] == 0.0 and f2["proposed"]["project_cap_raise_usd"] == 0
+    with pytest.raises(C.FAAError, match="reconcile"):
+        Q.funding(pos, b, t, build_done=done, money={**money, "build": {**money["build"], "unknown_runs": ["r"]}})
 
 
 def test_readiness_refuses_the_pair_before_the_build_and_passes_the_build():

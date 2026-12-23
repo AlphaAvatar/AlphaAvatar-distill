@@ -347,13 +347,124 @@ RELOCATION_CANDIDATES = {
                                                                "deleted; relocate_dms_option_a.py --ufl-init)"}
 
 
+# ---- what the round has already persisted (maintainer 2026-12-23: the live state + what is still to happen) --------
+
+def store_dir(root: Path = REPO) -> Path:
+    return Path(C.round_doc(root)["storage"]["local_store"]).expanduser()
+
+
+def init_record_sources(arm: str, root: Path = REPO, store: Path | None = None) -> list[tuple[str, Path]]:
+    """Every record of ``arm``'s initialization on the dev box: the adopted one, each build attempt's committed
+    evidence and each attempt's secured store (``<store>/<run>/store/out``)."""
+    from stages.ffn_attention_allocation import inits as I
+    store = store_dir(root) if store is None else Path(store)
+    out = []
+    p = Path(root) / I.adopted_path(arm)
+    if p.is_file():
+        out.append(("adopted", p))
+    out += [("committed evidence", q) for q in sorted((Path(root) / C.rel(C.LOGS) / "runs").glob(
+        f"*/evidence/{arm}/init_record.json"))]
+    out += [("secured store", q) for q in sorted(store.glob(f"*/store/out/{arm}/init_record.json"))]
+    return out
+
+
+def init_increment_bytes(arm: str, root: Path = REPO) -> int:
+    """What one arm's build adds to the relay: its bf16 init (weights and config) and its mapping
+    (`launch.init_relay_bytes`' per-arm term; the margin apart)."""
+    st = C.read_json(Path(root) / C.rel(C.STRUCTURES))["arms"][arm]
+    return int(st["checkpoint_bytes"]["init_bf16"]) + 4 * (1 << 20)
+
+
+def relay_inits_live(lfs_paths: dict, root: Path = REPO, *, present=None, store: Path | None = None) -> dict:
+    """Per arm, read now ($0, read-only): each record of its init on the dev box, whether that record is a COMPLETE
+    record of the arm whose products are all durable (`single_operator_budget.common.product_problems`), whether the
+    relay holds every file of its manifest at the recorded hashes (``present``: `session.relay_present`, the relay's
+    own answer), and the arm's LFS objects under its relay prefix that no such record covers. ``state``:
+    ``durable`` (a legal product on the relay: nothing more is written for it), ``unverified_objects`` (objects
+    there that no legal record verifies: they stay in the live use, are never assumed released or reusable, and the
+    arm's whole increment is still to come) or ``absent``."""
+    from stages.ffn_attention_allocation import inits as I
+    from stages.single_operator_budget import common as SC
+    if present is None:
+        import os
+        from stages.depth_merge import session as S
+        present = S.relay_present(Path(os.path.expanduser("~/.cache/huggingface/token")).read_text().strip())
+    out = {}
+    for arm in C.arm_names(root):
+        rows, covered = [], set()
+        for src, p in init_record_sources(arm, root, store):
+            try:
+                rec = C.read_json(p)
+            except ValueError as exc:
+                rows.append({"source": src, "path": str(p), "legal_record": False, "on_relay": False,
+                             "why": f"does not parse: {exc}"})
+                continue
+            with I.bound(root):
+                prod = SC.product_problems(rec, arm)
+            legal = (rec.get("schema") == I.SCHEMA and rec.get("status") == "COMPLETE" and rec.get("arm") == arm
+                     and not prod)
+            groups = rec.get("relay") or {}
+            on_relay = bool(legal and groups and set(SC.products(rec)) <= set(groups)
+                            and all(present(g) for g in groups.values()))
+            if on_relay:
+                covered |= {f"{g['prefix']}/{k}" for g in groups.values() for k in g["files_sha256"]}
+            rows.append({"source": src, "path": str(p), "sha256": C.sha256_file(p), "run_id": rec.get("run_id"),
+                         "legal_record": legal, "on_relay": on_relay,
+                         "model_safetensors_sha256": ((rec.get("checkpoint") or {}).get("files_sha256") or {}).get(
+                             "model.safetensors"),
+                         **({"why": prod} if prod else {})})
+        prefix = f"{C.read_json(Path(root) / C.rel(C.DESIGN))['storage']['relay_prefix_root']}/{arm}/"
+        held = {q: [v[0], int(v[1])] for q, v in (lfs_paths or {}).items() if q.startswith(prefix)}
+        loose = {q: v for q, v in held.items() if q not in covered}
+        state = "durable" if any(r["on_relay"] for r in rows) else ("unverified_objects" if held else "absent")
+        out[arm] = {"state": state, "records": rows, "relay_prefix": prefix,
+                    "lfs_held_bytes": sum(v[1] for v in held.values()), "unverified_lfs": loose,
+                    "unverified_lfs_bytes": sum(v[1] for v in loose.values())}
+    return out
+
+
+def init_states(live: dict, root: Path = REPO) -> dict:
+    """The per-arm states the relay reading carries (`relay_inits_live`, read with it); a reading taken before this
+    was recorded counts every arm as still to be written (``unread``), never as already there."""
+    got = live.get("faa_inits")
+    if got:
+        return got
+    return {a: {"state": "unread", "records": [], "unverified_lfs": {}, "unverified_lfs_bytes": 0}
+            for a in C.arm_names(root)}
+
+
+def build_state(root: Path = REPO, store: Path | None = None) -> dict:
+    """The build's evidence already on the dev box: every attempt's secured report (``<store>/<run>/store/out``), and
+    whether one of them is a complete build (`launch.build_completion` finds nothing: the report COMPLETE, each arm's
+    record legal with its passing smoke record)."""
+    from stages.ffn_attention_allocation import launch as L
+    store = store_dir(root) if store is None else Path(store)
+    kb = C.kinds(root)["build"]
+    rows = []
+    for rep in sorted(store.glob(f"{kb}_*/store/out/report.json")):
+        out = rep.parent
+        try:
+            doc = C.read_json(rep)
+        except ValueError:
+            doc = {}
+        bad = L.build_completion(out)
+        rows.append({"run_id": out.parent.parent.name, "status": doc.get("status"), "complete": not bad,
+                     **({"problems": bad} if bad else {})})
+    return {"attempts": rows, "complete": any(r["complete"] for r in rows),
+            "complete_run": next((r["run_id"] for r in rows if r["complete"]), None)}
+
+
 def relay_plan(live: dict, root: Path = REPO) -> dict:
-    """The relay at each stage: the reading now, plus what is still to be written, less what may still be released."""
+    """The relay at each stage: the reading now plus what is STILL to be written -- each arm's init only when no legal
+    product of it is on the relay (`init_states`); what the reading already holds is never subtracted again."""
     used, head = int(live["used_bytes"]), int(live["headroom_bytes"])
     capacity = used + head
     st = C.read_json(Path(root) / C.rel(C.STRUCTURES))["arms"]
-    from stages.ffn_attention_allocation import launch as L
-    inits = int(L.init_relay_bytes()) - GIB                    #: both inits and mappings (the margin apart)
+    states = init_states(live, root)
+    pending_by = {a: (0 if states[a]["state"] == "durable" else init_increment_bytes(a, root))
+                  for a in C.arm_names(root)}
+    inits = sum(pending_by.values())                        #: what the build still writes (the margin apart)
+    margin = GIB if inits else 0
     need = pair_relay_need(root)
     nb = int(need["need_bytes"])
     after_build_head = head - inits
@@ -367,9 +478,14 @@ def relay_plan(live: dict, root: Path = REPO) -> dict:
     short = nb - after_build_head
     return {"read_utc": live.get("utc"), "capacity_bytes": capacity, "capacity_gib": round(capacity / GIB, 3),
             "now": {"used_gib": round(used / GIB, 3), "headroom_gib": round(head / GIB, 3)},
+            "inits": {a: {"state": states[a]["state"], "still_to_write_bytes": pending_by[a],
+                          "unverified_lfs_bytes": int(states[a].get("unverified_lfs_bytes") or 0)}
+                      for a in C.arm_names(root)},
             "stages": [
-                {"stage": "1. the build session", "adds_bytes": inits + GIB, "rule": "both bf16 inits, their mappings "
-                 "and the 1 GiB margin (the build kind's relay_need_bytes)", "headroom_after_gib": round(after_build_head / GIB, 3)},
+                {"stage": "1. the build session (what it still writes)", "adds_bytes": inits + margin,
+                 "rule": "each arm's bf16 init and mapping unless a legal product of it is already on the relay (then "
+                         "it is inside the reading); the 1 GiB margin while anything is still to be written",
+                 "headroom_after_gib": round(after_build_head / GIB, 3)},
                 {"stage": "2. the pair session's peak", "need_bytes": nb, "need_gib": need["need_gib"],
                  "headroom_at_start_gib": round(after_build_head / GIB, 3),
                  "slack_gib": round((after_build_head - nb) / GIB, 3), "fits": after_build_head >= nb},
@@ -383,20 +499,24 @@ def relay_plan(live: dict, root: Path = REPO) -> dict:
             "not_considered": "buying HF storage or a network volume (not authorized); deleting a protected or kept "
                               "weight; a save point on the dev box (its uplink makes a restore take hours)",
             "rule": "used = the sum of list_lfs_files (the billing basis); capacity = used + the bisected headroom; each "
-                    "object counted once by its sha256; the pair's need from session.pair_relay_need (re-derived at "
-                    "the launch's relay_room gate on the formal plans)"}
+                    "object counted once by its sha256; an arm's init is still to be written unless a COMPLETE record of "
+                    "it has every file on the relay at its hashes (objects no such record verifies stay in the use and "
+                    "the whole increment is still counted); the pair's need from session.pair_relay_need (re-derived "
+                    "at the launch's relay_room gate on the formal plans)"}
 
 
-def dev_box_plan(dev: dict, relay: dict, root: Path = REPO) -> dict:
-    """The dev box at each stage: the free bytes now, less what each stage writes (its evidence bound) and any
-    relocation the relay plan needs, against the 2 GiB reserve kept free at every stage."""
+def dev_box_plan(dev: dict, relay: dict, root: Path = REPO, build: dict | None = None) -> dict:
+    """The dev box at each stage: the free bytes now, less what each stage STILL writes (its evidence bound; the
+    build's none once a complete build's evidence is secured here, `build_state`) and any relocation the relay plan
+    needs, against the 2 GiB reserve kept free at every stage."""
     from stages.depth_merge import session as S
     from stages.ffn_attention_allocation import launch as L
     free = int(dev["free_bytes"])
-    ev_b = int(float(L.VARIANT.custom[C.kinds(root)["build"]].evidence_bound_gib) * GIB)
+    build = build_state(root) if build is None else build
+    ev_b = 0 if build["complete"] else int(float(L.VARIANT.custom[C.kinds(root)["build"]].evidence_bound_gib) * GIB)
     ev_t = int(S.evidence_bound_gib(C.kinds(root)["train"], L.VARIANT) * GIB)
     rows, cum = [], 0
-    for stage, add in (("1. build closeout (evidence, the FFN score table)", ev_b),
+    for stage, add in ((f"1. build closeout (evidence, the FFN score table){': secured (' + build['complete_run'] + ')' if build['complete'] else ''}", ev_b),
                        ("2. pair closeout (both arms' evidence and sets)", ev_t)):
         cum += add
         rows.append({"stage": stage, "adds_bytes": add, "free_after_gib": round((free - cum) / GIB, 3),
@@ -421,7 +541,10 @@ def dev_box_plan(dev: dict, relay: dict, root: Path = REPO) -> dict:
             "cleanup_rule": "only temporaries or duplicates proven rebuildable, unreferenced and held elsewhere; no "
                             "protected or only copy; the shared home directory's caches (uv, editors) are not this "
                             "project's to delete",
-            "rule": "free = df of the filesystem the local store is on; each stage's evidence at its registered bound"}
+            "build": build,
+            "rule": "free = df of the filesystem the local store is on (what is already written is inside it); each "
+                    "stage still to come at its registered evidence bound; the build's none once a complete build's "
+                    "evidence is secured on the dev box"}
 
 
 def storage_decision(relay: dict, dev: dict, root: Path = REPO) -> dict:
@@ -464,10 +587,12 @@ def storage_decision(relay: dict, dev: dict, root: Path = REPO) -> dict:
                     "and no network volume is created; a dev-box release frees no relay room"}
 
 
-def storage(live: dict, root: Path = REPO) -> dict:
+def storage(live: dict, root: Path = REPO, build: dict | None = None) -> dict:
     relay = relay_plan(live["relay"], root)
+    build = build_state(root) if build is None else build
     return {"schema": "aadistill.stage1.ffn_attention_allocation.storage/v1", "recorded_utc": C.utc(),
-            "container_disk": container_disk(root), "relay": relay, "dev_box": dev_box_plan(live["dev_box"], relay, root),
+            "container_disk": container_disk(root), "relay": relay,
+            "dev_box": dev_box_plan(live["dev_box"], relay, root, build=build),
             "decision": storage_decision(relay, live["dev_box"], root),
             "physical_objects": "every relay and dev-box object counted once by its sha256"}
 
@@ -479,26 +604,70 @@ def _up5(x: float) -> int:
     return 0 if x <= 0 else int(5 * math.ceil(x / 5.0))
 
 
-def funding(pos: dict | None, build: dict, train: dict) -> dict:
-    need = round(float(build["cap"]["all_in_usd"]) + float(train["cap"]["all_in_usd"]) + TEARDOWN_RESERVE_USD, 4)
+def kind_money(root: Path = REPO) -> dict:
+    """Each kind's ceiling (its grant's, else its proposal's) and what its sessions already spent (every run's
+    closeout cost, `study_engineering.spent`; a run with a provider resource and no closeout cost is an unknown)."""
+    from shared import study_engineering as SE
+    from stages.ffn_attention_allocation import launch as L
+    out = {}
+    for role, kind in C.kinds(root).items():
+        g = Path(root) / L.VARIANT.grant_path(kind)
+        pr = Path(root) / L.VARIANT.proposal_path(kind)
+        src = g if g.is_file() else (pr if pr.is_file() else None)
+        doc = C.read_json(src) if src else {}
+        sp = SE.spent(L.STUDY, Path(root), kind)
+        out[role] = {"kind": kind, "ceiling_usd": doc.get("ceiling_usd"), "ceiling_from": C.rel(src) if src else None,
+                     "spent_usd": sp["sessions_usd"], "runs": sp["runs"], "unknown_runs": sp["unknown"]}
+    return out
+
+
+def funding(pos: dict | None, build: dict, train: dict, *, build_done: dict | None = None,
+            money: dict | None = None) -> dict:
+    """The round's ORIGINAL whole budget (both caps + the reserve, unchanged), and beside it what is STILL needed now:
+    the live position (whose committed spend already holds every closed session) against what is still to be spent
+    -- the build's nothing once a complete build is secured, else what its ceiling leaves after its sessions' spend;
+    the pair's ceiling less its sessions' spend; one $1.00 reserve. Shortfalls and proposals are on what is still
+    needed."""
+    whole = round(float(build["cap"]["all_in_usd"]) + float(train["cap"]["all_in_usd"]) + TEARDOWN_RESERVE_USD, 4)
     exp = round(float(build["expected_usd"]) + float(train["expected_usd"]), 2)
+    money = money or {}
+    done = bool((build_done or {}).get("complete"))
+    if money.get("build", {}).get("unknown_runs") or money.get("train", {}).get("unknown_runs"):
+        raise C.FAAError(f"runs with a provider resource and no closeout cost: {money}; reconcile them first")
+
+    def left(role: str, cap: float) -> float:
+        m = money.get(role) or {}
+        ceiling = float(m.get("ceiling_usd") or cap)
+        return round(max(0.0, ceiling - float(m.get("spent_usd") or 0.0)), 4)
+    b_left = 0.0 if done else left("build", float(build["cap"]["all_in_usd"]))
+    t_left = left("train", float(train["cap"]["all_in_usd"]))
+    need = round(b_left + t_left + TEARDOWN_RESERVE_USD, 4)
     rem = None if pos is None else float(pos["project_remaining_usd"])
     bal = None if pos is None else float(pos.get("balance_usd") or 0.0)
     cap = None if pos is None else float(pos["project_cap_usd"])
     s_cap = None if rem is None else round(max(0.0, need - rem), 4)
     s_bal = None if bal is None else round(max(0.0, need - bal), 4)
-    return {"need_usd": need,
-            "need_rule": "the build's cap + the pair's cap + one $1.00 closeout reserve (the sessions run one after the "
-                         "other; each issue checks its cap + reserve against the project cap's remainder AND the "
-                         "provider balance)",
+    return {"whole_round": {"need_usd": whole, "expected_usd": exp,
+                            "rule": "the round's original budget: the build's cap + the pair's cap + one $1.00 "
+                                    "closeout reserve; kept as proposed, never re-derived from what was spent"},
+            "need_usd": need,
+            "need_rule": "what is STILL to be spent from now: the build's remaining ceiling (nothing once a complete "
+                         "build is secured on the dev box) + the pair's remaining ceiling + one $1.00 closeout reserve; "
+                         "the live position's committed spend already holds every closed session, so nothing spent is "
+                         "counted again",
+            "still_to_spend": {"build_usd": b_left, "build_complete": done,
+                               "build_complete_run": (build_done or {}).get("complete_run"),
+                               "train_usd": t_left, "reserve_usd": TEARDOWN_RESERVE_USD},
+            "kinds_spent": {r: {k: m.get(k) for k in ("kind", "ceiling_usd", "ceiling_from", "spent_usd", "runs")}
+                            for r, m in money.items()},
             "expected_usd": exp, "project_cap_usd": cap, "project_remaining_usd": rem, "balance_usd": bal,
             "committed_usd": None if pos is None else pos.get("committed_usd"),
             "shortfall_project_cap_usd": s_cap, "shortfall_balance_usd": s_bal,
             "proposed": {"project_cap_raise_usd": None if s_cap is None else _up5(s_cap),
                          "project_cap_to_usd": None if s_cap is None else round(cap + _up5(s_cap), 2),
                          "top_up_usd": None if s_bal is None else _up5(s_bal),
-                         "rule": "each shortfall rounded UP to the next $5; nothing raised or topped up here: the "
-                                 "maintainer decides"},
+                         "rule": "each shortfall of what is still needed rounded UP to the next $5; nothing raised or "
+                                 "topped up here: the maintainer decides"},
             "no_transfer": "no earlier kind's remainder funds this round (each kind is funded by its own grant)"}
 
 
@@ -563,7 +732,9 @@ def live_readings() -> dict:
     pos = {k: p.get(k) for k in ("fetched_utc", "provider_billed_usd", "committed_usd", "project_cap_usd",
                                  "project_remaining_usd", "balance_usd", "account_pods", "account_volumes",
                                  "spend_per_hour")}
-    return {"position": pos, "relay": FN.relay_live(), "dev_box": ST.dev_box_live(), "l40s": UM.live_l40s()}
+    relay = FN.relay_live(extra_prefixes=(f"{C.read_json(C.DESIGN)['storage']['relay_prefix_root']}/",))
+    relay["faa_inits"] = relay_inits_live(relay["lfs_paths"])
+    return {"position": pos, "relay": relay, "dev_box": ST.dev_box_live(), "l40s": UM.live_l40s()}
 
 
 def quote(live: bool = False, root: Path = REPO) -> dict:
@@ -577,11 +748,13 @@ def quote(live: bool = False, root: Path = REPO) -> dict:
         raise C.FAAError("no earlier reading: run with --live")
     p = price()
     b, t = build_terms(p, root), train_terms(p, root)
-    stor = storage(r, root)
+    done = build_state(root)
+    stor = storage(r, root, build=done)
     q = {"schema": "aadistill.stage1.ffn_attention_allocation.quote/v1", "recorded_utc": C.utc(),
          "readings": r, "position": r["position"], "l40s_live": r["l40s"],
          "price_bound_per_gpu_hour": p,
-         "build": b, "train": t, "storage": stor, "funding": funding(r["position"], b, t),
+         "build": b, "train": t, "storage": stor,
+         "funding": funding(r["position"], b, t, build_done=done, money=kind_money(root)),
          "authorizes": "nothing"}
     return q
 

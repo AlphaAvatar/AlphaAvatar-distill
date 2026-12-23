@@ -1079,8 +1079,8 @@ def interest_prefixes() -> tuple[str, ...]:
     return (MERGE_PREFIX, *FL_FINAL_PREFIXES.values(), f"{TRANSFER}{Path(MERGE_RUN).name}/")
 
 
-def relay_live() -> dict:
-    """The relay now ($0, read-only).
+def relay_live(extra_prefixes: tuple[str, ...] = ()) -> dict:
+    """The relay now ($0, read-only). ``extra_prefixes``: a caller's own prefixes, every path under them recorded too.
 
     Three readings:
     - the headroom, by bisection (`depth_merge.storage.live`);
@@ -1091,7 +1091,7 @@ def relay_live() -> dict:
     from stages.depth_merge import storage as ST
     tree = relay_tree()
     refs = Counter(s for s, _ in tree.values())
-    pre = interest_prefixes()
+    pre = interest_prefixes() + tuple(extra_prefixes)
     keep = {p: [s, b, refs[s]] for p, (s, b) in sorted(tree.items()) if b >= RECORDED_OBJECT_MIN or p.startswith(pre)}
     return {**ST.live(), "lfs_paths": keep,
             "lfs_paths_rule": (f"[sha256, bytes, paths of the whole tree referencing it] for every LFS path of at least "

@@ -2,7 +2,7 @@
  "schema": "aadistill.dmr1.proposal/v1",
  "study": "FAA",
  "status": "proposed",
- "recorded_utc": "2026-12-23T11:12:29",
+ "recorded_utc": "2026-12-23T15:58:38",
  "gpus": {
   "NVIDIA L40S": 1.11
  },
@@ -449,9 +449,9 @@
  "storage": {
   "relay": [
    {
-    "stage": "1. the build session",
+    "stage": "1. the build session (what it still writes)",
     "adds_bytes": 9150396416,
-    "rule": "both bf16 inits, their mappings and the 1 GiB margin (the build kind's relay_need_bytes)",
+    "rule": "each arm's bf16 init and mapping unless a legal product of it is already on the relay (then it is inside the reading); the 1 GiB margin while anything is still to be written",
     "headroom_after_gib": 62.228
    },
    {
@@ -491,20 +491,48 @@
   }
  },
  "funding": {
+  "whole_round": {
+   "need_usd": 57.6939,
+   "expected_usd": 43.91,
+   "rule": "the round's original budget: the build's cap + the pair's cap + one $1.00 closeout reserve; kept as proposed, never re-derived from what was spent"
+  },
   "need_usd": 57.6939,
-  "need_rule": "the build's cap + the pair's cap + one $1.00 closeout reserve (the sessions run one after the other; each issue checks its cap + reserve against the project cap's remainder AND the provider balance)",
+  "need_rule": "what is STILL to be spent from now: the build's remaining ceiling (nothing once a complete build is secured on the dev box) + the pair's remaining ceiling + one $1.00 closeout reserve; the live position's committed spend already holds every closed session, so nothing spent is counted again",
+  "still_to_spend": {
+   "build_usd": 1.9078,
+   "build_complete": false,
+   "build_complete_run": null,
+   "train_usd": 54.7861,
+   "reserve_usd": 1.0
+  },
+  "kinds_spent": {
+   "build": {
+    "kind": "faa_build",
+    "ceiling_usd": 1.9078,
+    "ceiling_from": "logs/stages/stage-1/ffn_attention_allocation/plans/proposal_faa_build.json",
+    "spent_usd": 0.0,
+    "runs": []
+   },
+   "train": {
+    "kind": "faa_train",
+    "ceiling_usd": 54.7861,
+    "ceiling_from": "logs/stages/stage-1/ffn_attention_allocation/plans/proposal_faa_train.json",
+    "spent_usd": 0.0,
+    "runs": []
+   }
+  },
   "expected_usd": 43.91,
   "project_cap_usd": 1515.0,
   "project_remaining_usd": 11.1996,
-  "balance_usd": 11.2032636824,
+  "balance_usd": 61.2032636824,
   "committed_usd": 1503.8004,
   "shortfall_project_cap_usd": 46.4943,
-  "shortfall_balance_usd": 46.4906,
+  "shortfall_balance_usd": 0.0,
   "proposed": {
    "project_cap_raise_usd": 50,
    "project_cap_to_usd": 1565.0,
-   "top_up_usd": 50,
-   "rule": "each shortfall rounded UP to the next $5; nothing raised or topped up here: the maintainer decides"
+   "top_up_usd": 0,
+   "rule": "each shortfall of what is still needed rounded UP to the next $5; nothing raised or topped up here: the maintainer decides"
   },
   "no_transfer": "no earlier kind's remainder funds this round (each kind is funded by its own grant)"
  }
