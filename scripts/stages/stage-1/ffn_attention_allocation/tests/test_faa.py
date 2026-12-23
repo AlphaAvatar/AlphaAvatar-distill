@@ -1086,3 +1086,27 @@ def test_readiness_refuses_the_pair_before_the_build_and_passes_the_build(tmp_pa
     assert not t["ok"] and any(p.startswith("formal_plans:") for p in t["problems"])
     assert not R.build_ready(None, {"position": {**pos, "account_pods": ["p"]}}, root, dev=dev)["ok"]
     assert not R.build_ready(None, {"position": pos}, root, dev={"free_bytes": 1, "free_gib": 0.0})["ok"]
+
+
+# ---- the registered analysis (written before any result of the round) ------------------------------------------------
+
+def test_the_analysis_reads_the_registered_pairs_and_one_sealed_set_per_unit_and_mode(tmp_path):
+    from stages.ffn_attention_allocation import analysis as AN
+    assert AN.pairs() == [(A24, "central"), (A8, "central"), (A24, A8)]
+    assert AN.mode_dirs() == {"H-T": "evaluation_thinking", "H-N": "evaluation_non_thinking"}
+    unit = C.unit_of(A24)
+    gd = tmp_path / "out" / A24 / unit / "evaluation_thinking" / "generations"
+    gd.mkdir(parents=True)
+    assert AN.find_set(tmp_path / "out", unit, "evaluation_thinking") == gd
+    with pytest.raises(AN.AnalysisError, match="one is required"):
+        AN.find_set(tmp_path / "out", unit, "evaluation_non_thinking")
+    (tmp_path / "copy" / unit / "evaluation_thinking" / "generations").mkdir(parents=True)
+    with pytest.raises(AN.AnalysisError, match="2 sets"):
+        AN.find_set(tmp_path, unit, "evaluation_thinking")
+    (gd / "a.jsonl").write_text(json.dumps({"label": "x_s20260726"}) + "\n")
+    assert AN.label_of(gd) == "x_s20260726"
+    (gd / "b.jsonl").write_text(json.dumps({"label": "y_s20260726"}) + "\n")
+    with pytest.raises(AN.AnalysisError, match="not one"):
+        AN.label_of(gd)
+    with pytest.raises(AN.AnalysisError, match="evidence for"):
+        AN.run({A24: tmp_path}, central={})
