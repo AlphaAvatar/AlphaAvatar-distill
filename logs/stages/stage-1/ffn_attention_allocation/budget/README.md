@@ -4,4 +4,14 @@
 
 This experiment's money and permission records (`logs/stages/stage-1/ffn_attention_allocation/budget/`). The root index is [`logs/budget.md`](../../../../budget.md). Nothing here authorizes anything; a grant is read by the launcher that funds it, never from this page.
 
-* [`decisions.md`](decisions.md) — decision records: 2 entries, 2026-12-23 .. 2026-12-23
+## approvals/
+
+* [`approvals/faa_build_grant.json`](approvals/faa_build_grant.json) — granted; project cap $1565.0
+
+* [`decisions.md`](decisions.md) — decision records: 3 entries, 2026-12-23 .. 2026-12-23
+
+## Runs: each cost is its own closeout
+
+| run | all-in (its `closeout/outcome.json`) | status |
+| --- | --- | --- |
+| [`faa_build_20261223_160231`](../runs/faa_build_20261223_160231/closeout/outcome.json) | $0.5695 | COMPLETE |

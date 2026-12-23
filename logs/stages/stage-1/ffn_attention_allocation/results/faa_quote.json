@@ -1,31 +1,41 @@
 {
  "schema": "aadistill.stage1.ffn_attention_allocation.quote/v1",
- "recorded_utc": "2026-12-23T15:59:24Z",
+ "recorded_utc": "2026-12-23T16:42:38Z",
  "readings": {
   "position": {
-   "fetched_utc": "2026-12-23T15:58:38+00:00",
+   "fetched_utc": "2026-12-23T16:41:46+00:00",
    "provider_billed_usd": 1503.7963,
-   "committed_usd": 1503.8004,
-   "project_cap_usd": 1515.0,
-   "project_remaining_usd": 11.1996,
-   "balance_usd": 61.2032636824,
+   "committed_usd": 1504.3699,
+   "project_cap_usd": 1565.0,
+   "project_remaining_usd": 60.6301,
+   "balance_usd": 60.6959662434,
    "account_pods": [],
    "account_volumes": [],
    "spend_per_hour": 0.0
   },
   "relay": {
    "relay": "AlphaAvatar/aadistill-artifacts",
-   "headroom_bytes": 74893492224,
-   "headroom_gib": 69.75,
-   "refused_at_gib": 69.766,
-   "used_bytes": 19075632842,
-   "used_gib": 17.766,
-   "utc": "2026-12-23T15:59:23Z",
+   "headroom_bytes": 66756542464,
+   "headroom_gib": 62.172,
+   "refused_at_gib": 62.188,
+   "used_bytes": 27219175652,
+   "used_gib": 25.35,
+   "utc": "2026-12-23T16:42:33Z",
    "rule": "LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)",
    "lfs_paths": {
     "durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/statistics/48cdb4f1aeaf7e45/statistics/merge_statistics.safetensors": [
      "48cdb4f1aeaf7e459913d056d38b42828d6968fdc3b648f943f7f24aeec09732",
      4228392,
+     1
+    ],
+    "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/init/9acc2833afc7d844/init/model.safetensors": [
+     "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
+     4057771816,
+     1
+    ],
+    "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b/init/model.safetensors": [
+     "b1476de574432a85ba63c197fd147a09f0e72f972841718ab6374b03c20860b0",
+     4010585896,
      1
     ],
     "durable/stage3_sr/evidence/a_train_sr_c1_20261108_104542/stage3_units_evidence.tgz": [
@@ -71,6 +81,11 @@
     "stage3_recovery_corpus_v2/sessions.jsonl": [
      "2b4edc2e2cc16cd56dae3d340345e1a17e2c4a8baa9837650a7bf5e340fa6fcd",
      76664450,
+     1
+    ],
+    "transfer/aad_autoinit_daa2b24e.bundle": [
+     "9d0aebe3cb8e3699280e5a79349a3c4cbd011b86850da545b16bb7822b584470",
+     75185098,
      1
     ],
     "transfer/stage3_sr/A-MIX-6cat-sr/4c794692a1d6072c/blocks.npz": [
@@ -217,18 +232,74 @@
    "lfs_paths_rule": "[sha256, bytes, paths of the whole tree referencing it] for every LFS path of at least 67108864 B or under ['durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/', 'durable/stage1_depth_recurrence/depth_loop_rfl_mse/', 'durable/stage1_depth_recurrence/depth_loop_ufl_mse/', 'transfer/stage1_depth_recurrence/ufl_merge_train_20261218_114503/', 'durable/stage1_ffn_attention_allocation/']; 285 smaller paths are in used_bytes only",
    "faa_inits": {
     "faa_ffn3200_q24": {
-     "state": "absent",
-     "records": [],
+     "state": "durable",
+     "records": [
+      {
+       "source": "adopted",
+       "path": "/home/ecs-user/AlphaAvatar-distill/logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn3200_q24/init_record.json",
+       "sha256": "b089589b2c82186205b424a2386235b668aa4b9966f7d252ad417fe41b0d88dd",
+       "run_id": "faa_build_20261223_160231",
+       "legal_record": true,
+       "on_relay": true,
+       "model_safetensors_sha256": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8"
+      },
+      {
+       "source": "committed evidence",
+       "path": "/home/ecs-user/AlphaAvatar-distill/logs/stages/stage-1/ffn_attention_allocation/runs/faa_build_20261223_160231/evidence/faa_ffn3200_q24/init_record.json",
+       "sha256": "b089589b2c82186205b424a2386235b668aa4b9966f7d252ad417fe41b0d88dd",
+       "run_id": "faa_build_20261223_160231",
+       "legal_record": true,
+       "on_relay": true,
+       "model_safetensors_sha256": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8"
+      },
+      {
+       "source": "secured store",
+       "path": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_build_20261223_160231/store/out/faa_ffn3200_q24/init_record.json",
+       "sha256": "b089589b2c82186205b424a2386235b668aa4b9966f7d252ad417fe41b0d88dd",
+       "run_id": "faa_build_20261223_160231",
+       "legal_record": true,
+       "on_relay": true,
+       "model_safetensors_sha256": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8"
+      }
+     ],
      "relay_prefix": "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/",
-     "lfs_held_bytes": 0,
+     "lfs_held_bytes": 4057771816,
      "unverified_lfs": {},
      "unverified_lfs_bytes": 0
     },
     "faa_ffn4480_q8": {
-     "state": "absent",
-     "records": [],
+     "state": "durable",
+     "records": [
+      {
+       "source": "adopted",
+       "path": "/home/ecs-user/AlphaAvatar-distill/logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn4480_q8/init_record.json",
+       "sha256": "6c3fd5872f176bf558834d1b7eb9a50905a0b33d29974599c5f38cda67d2bb8f",
+       "run_id": "faa_build_20261223_160231",
+       "legal_record": true,
+       "on_relay": true,
+       "model_safetensors_sha256": "b1476de574432a85ba63c197fd147a09f0e72f972841718ab6374b03c20860b0"
+      },
+      {
+       "source": "committed evidence",
+       "path": "/home/ecs-user/AlphaAvatar-distill/logs/stages/stage-1/ffn_attention_allocation/runs/faa_build_20261223_160231/evidence/faa_ffn4480_q8/init_record.json",
+       "sha256": "6c3fd5872f176bf558834d1b7eb9a50905a0b33d29974599c5f38cda67d2bb8f",
+       "run_id": "faa_build_20261223_160231",
+       "legal_record": true,
+       "on_relay": true,
+       "model_safetensors_sha256": "b1476de574432a85ba63c197fd147a09f0e72f972841718ab6374b03c20860b0"
+      },
+      {
+       "source": "secured store",
+       "path": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_build_20261223_160231/store/out/faa_ffn4480_q8/init_record.json",
+       "sha256": "6c3fd5872f176bf558834d1b7eb9a50905a0b33d29974599c5f38cda67d2bb8f",
+       "run_id": "faa_build_20261223_160231",
+       "legal_record": true,
+       "on_relay": true,
+       "model_safetensors_sha256": "b1476de574432a85ba63c197fd147a09f0e72f972841718ab6374b03c20860b0"
+      }
+     ],
      "relay_prefix": "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/",
-     "lfs_held_bytes": 0,
+     "lfs_held_bytes": 4010585896,
      "unverified_lfs": {},
      "unverified_lfs_bytes": 0
     }
@@ -236,48 +307,32 @@
   },
   "dev_box": {
    "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
-   "free_bytes": 33665384448,
-   "free_gib": 31.35,
+   "free_bytes": 47365079040,
+   "free_gib": 44.11,
    "peak_evidence_gib": 1.5,
-   "margin_after_peak_gib": 29.85,
-   "utc": "2026-12-23T15:59:23Z",
+   "margin_after_peak_gib": 42.61,
+   "utc": "2026-12-23T16:42:37Z",
    "note": "the filesystem is shared with another project; its use moves without this project"
   },
   "l40s": {
-   "read_utc": "2026-12-23T15:59:24Z",
-   "secure_price_per_hour": 1.09,
-   "stock": "Low",
-   "datacenters": [
-    {
-     "dataCenterId": "US-TX-4",
-     "stockStatus": "Low"
-    }
-   ],
-   "rule": "a hint: the create's own answer decides"
+   "read_utc": "2026-12-23T16:42:38Z",
+   "listed": false
   }
  },
  "position": {
-  "fetched_utc": "2026-12-23T15:58:38+00:00",
+  "fetched_utc": "2026-12-23T16:41:46+00:00",
   "provider_billed_usd": 1503.7963,
-  "committed_usd": 1503.8004,
-  "project_cap_usd": 1515.0,
-  "project_remaining_usd": 11.1996,
-  "balance_usd": 61.2032636824,
+  "committed_usd": 1504.3699,
+  "project_cap_usd": 1565.0,
+  "project_remaining_usd": 60.6301,
+  "balance_usd": 60.6959662434,
   "account_pods": [],
   "account_volumes": [],
   "spend_per_hour": 0.0
  },
  "l40s_live": {
-  "read_utc": "2026-12-23T15:59:24Z",
-  "secure_price_per_hour": 1.09,
-  "stock": "Low",
-  "datacenters": [
-   {
-    "dataCenterId": "US-TX-4",
-    "stockStatus": "Low"
-   }
-  ],
-  "rule": "a hint: the create's own answer decides"
+  "read_utc": "2026-12-23T16:42:38Z",
+  "listed": false
  },
  "price_bound_per_gpu_hour": 1.11,
  "build": {
@@ -690,7 +745,7 @@
  },
  "storage": {
   "schema": "aadistill.stage1.ffn_attention_allocation.storage/v1",
-  "recorded_utc": "2026-12-23T15:59:24Z",
+  "recorded_utc": "2026-12-23T16:42:38Z",
   "container_disk": {
    "registered_gb": {
     "pair": 200,
@@ -712,44 +767,44 @@
    "basis": "FL's method with this round's sizes: shared = image and environments (20 GB, the one estimate, never measured on a pod) + the teacher's weights + the A-MIX pack + the battery (measured here); per arm = init + two save points + the largest file of a verifying download (the AdamW state, 8T); evaluation packages are hard links; both arms' peaks assumed at once (the synchronized start puts their save points at the same steps)"
   },
   "relay": {
-   "read_utc": "2026-12-23T15:59:23Z",
-   "capacity_bytes": 93969125066,
-   "capacity_gib": 87.516,
+   "read_utc": "2026-12-23T16:42:33Z",
+   "capacity_bytes": 93975718116,
+   "capacity_gib": 87.522,
    "now": {
-    "used_gib": 17.766,
-    "headroom_gib": 69.75
+    "used_gib": 25.35,
+    "headroom_gib": 62.172
    },
    "inits": {
     "faa_ffn3200_q24": {
-     "state": "absent",
-     "still_to_write_bytes": 4061920256,
+     "state": "durable",
+     "still_to_write_bytes": 0,
      "unverified_lfs_bytes": 0
     },
     "faa_ffn4480_q8": {
-     "state": "absent",
-     "still_to_write_bytes": 4014734336,
+     "state": "durable",
+     "still_to_write_bytes": 0,
      "unverified_lfs_bytes": 0
     }
    },
    "stages": [
     {
      "stage": "1. the build session (what it still writes)",
-     "adds_bytes": 9150396416,
+     "adds_bytes": 0,
      "rule": "each arm's bf16 init and mapping unless a legal product of it is already on the relay (then it is inside the reading); the 1 GiB margin while anything is still to be written",
-     "headroom_after_gib": 62.228
+     "headroom_after_gib": 62.172
     },
     {
      "stage": "2. the pair session's peak",
      "need_bytes": 64501037056,
      "need_gib": 60.07,
-     "headroom_at_start_gib": 62.228,
-     "slack_gib": 2.157,
+     "headroom_at_start_gib": 62.172,
+     "slack_gib": 2.101,
      "fits": true
     },
     {
      "stage": "3. after the pair's closeout",
      "holds": "both inits and both fp32 finals (placement: relay), the closeout archives; the save points removed by the rotation",
-     "used_gib": 40.316
+     "used_gib": 40.378
     }
    ],
    "pair_need": {
@@ -812,26 +867,26 @@
    "rule": "used = the sum of list_lfs_files (the billing basis); capacity = used + the bisected headroom; each object counted once by its sha256; an arm's init is still to be written unless a COMPLETE record of it has every file on the relay at its hashes (objects no such record verifies stay in the use and the whole increment is still counted); the pair's need from session.pair_relay_need (re-derived at the launch's relay_room gate on the formal plans)"
   },
   "dev_box": {
-   "read_utc": "2026-12-23T15:59:23Z",
-   "free_gib_now": 31.353,
+   "read_utc": "2026-12-23T16:42:37Z",
+   "free_gib_now": 44.112,
    "reserve_gib": 2.0,
    "stages": [
     {
-     "stage": "1. build closeout (evidence, the FFN score table)",
-     "adds_bytes": 536870912,
-     "free_after_gib": 30.853,
+     "stage": "1. build closeout (evidence, the FFN score table): secured (faa_build_20261223_160231)",
+     "adds_bytes": 0,
+     "free_after_gib": 44.112,
      "reserve_kept": true
     },
     {
      "stage": "2. pair closeout (both arms' evidence and sets)",
      "adds_bytes": 1610612736,
-     "free_after_gib": 29.353,
+     "free_after_gib": 42.612,
      "reserve_kept": true
     }
    ],
    "with_relocations_for_the_relay_shortfall": {
     "relocated_gib_at_least": 0.0,
-    "free_after_gib": 29.353,
+    "free_after_gib": 42.612,
     "reserve_kept": true
    },
    "cleanup_checked": [
@@ -854,9 +909,15 @@
    ],
    "cleanup_rule": "only temporaries or duplicates proven rebuildable, unreferenced and held elsewhere; no protected or only copy; the shared home directory's caches (uv, editors) are not this project's to delete",
    "build": {
-    "attempts": [],
-    "complete": false,
-    "complete_run": null
+    "attempts": [
+     {
+      "run_id": "faa_build_20261223_160231",
+      "status": "COMPLETE",
+      "complete": true
+     }
+    ],
+    "complete": true,
+    "complete_run": "faa_build_20261223_160231"
    },
    "rule": "free = df of the filesystem the local store is on (what is already written is inside it); each stage still to come at its registered evidence bound; the build's none once a complete build's evidence is secured on the dev box"
   },
@@ -880,12 +941,12 @@
     }
    },
    "shortfall_gib": 0.0,
-   "dev_box_free_after_this_round_gib": 29.353,
+   "dev_box_free_after_this_round_gib": 42.612,
    "rows": {
     "no_relocation": {
      "moves": "nothing",
-     "relay_slack_at_pair_peak_gib": 2.157,
-     "dev_box_free_after_gib": 29.353,
+     "relay_slack_at_pair_peak_gib": 2.101,
+     "dev_box_free_after_gib": 42.612,
      "fits": true
     }
    },
@@ -900,12 +961,12 @@
    "expected_usd": 43.91,
    "rule": "the round's original budget: the build's cap + the pair's cap + one $1.00 closeout reserve; kept as proposed, never re-derived from what was spent"
   },
-  "need_usd": 57.6939,
+  "need_usd": 55.7861,
   "need_rule": "what is STILL to be spent from now: the build's remaining ceiling (nothing once a complete build is secured on the dev box) + the pair's remaining ceiling + one $1.00 closeout reserve; the live position's committed spend already holds every closed session, so nothing spent is counted again",
   "still_to_spend": {
-   "build_usd": 1.9078,
-   "build_complete": false,
-   "build_complete_run": null,
+   "build_usd": 0.0,
+   "build_complete": true,
+   "build_complete_run": "faa_build_20261223_160231",
    "train_usd": 54.7861,
    "reserve_usd": 1.0
   },
@@ -913,9 +974,14 @@
    "build": {
     "kind": "faa_build",
     "ceiling_usd": 1.9078,
-    "ceiling_from": "logs/stages/stage-1/ffn_attention_allocation/plans/proposal_faa_build.json",
-    "spent_usd": 0.0,
-    "runs": []
+    "ceiling_from": "logs/stages/stage-1/ffn_attention_allocation/budget/approvals/faa_build_grant.json",
+    "spent_usd": 0.5695,
+    "runs": [
+     {
+      "run_id": "faa_build_20261223_160231",
+      "usd": 0.5695
+     }
+    ]
    },
    "train": {
     "kind": "faa_train",
@@ -926,14 +992,14 @@
    }
   },
   "expected_usd": 43.91,
-  "project_cap_usd": 1515.0,
-  "project_remaining_usd": 11.1996,
-  "balance_usd": 61.2032636824,
-  "committed_usd": 1503.8004,
-  "shortfall_project_cap_usd": 46.4943,
+  "project_cap_usd": 1565.0,
+  "project_remaining_usd": 60.6301,
+  "balance_usd": 60.6959662434,
+  "committed_usd": 1504.3699,
+  "shortfall_project_cap_usd": 0.0,
   "shortfall_balance_usd": 0.0,
   "proposed": {
-   "project_cap_raise_usd": 50,
+   "project_cap_raise_usd": 0,
    "project_cap_to_usd": 1565.0,
    "top_up_usd": 0,
    "rule": "each shortfall of what is still needed rounded UP to the next $5; nothing raised or topped up here: the maintainer decides"

@@ -1,0 +1,12 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "faa_build_20261223_160231",
+ "kind": "faa_build",
+ "arm": null,
+ "scr": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_build_20261223_160231",
+ "build_arm": "ffn_attention_allocation",
+ "report": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_build_20261223_160231/store/out/report.json",
+ "status": "COMPLETE",
+ "unfinished": {},
+ "checked_utc": "2026-12-23T16:40:35Z"
+}

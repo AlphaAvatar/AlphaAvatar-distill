@@ -876,7 +876,7 @@
  "counts": {
   "runs_legacy_v1": 41,
   "runs_current": 99,
-  "runs_unrecorded": 258,
+  "runs_unrecorded": 259,
   "legacy_components": 77,
   "by_experiment": {
    "c2_full_search_cuda": {
@@ -938,6 +938,11 @@
     "recorded": 2,
     "unrecorded": 0,
     "total": 2
+   },
+   "ffn_attention_allocation": {
+    "recorded": 0,
+    "unrecorded": 1,
+    "total": 1
    },
    "measurement": {
     "recorded": 3,
@@ -3721,6 +3726,14 @@
    "root": "logs/stages/stage-1/depth_residual_selection/runs/drs_train_20261205_131358",
    "n_files": 23,
    "digest": "2d88f3d8865ae195232c199ee04925135c35303a39fa6db73953050c124e57eb",
+   "why": "no run manifest; its closeout states: COMPLETE"
+  },
+  {
+   "experiment_id": "ffn_attention_allocation",
+   "run_id": "faa_build_20261223_160231",
+   "root": "logs/stages/stage-1/ffn_attention_allocation/runs/faa_build_20261223_160231",
+   "n_files": 16,
+   "digest": "e77dbfe391138cf85bf6ee273286a8b9c12035e6011ec3d48c9483c4de0033a3",
    "why": "no run manifest; its closeout states: COMPLETE"
   },
   {

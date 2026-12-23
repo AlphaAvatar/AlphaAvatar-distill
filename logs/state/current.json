@@ -23,7 +23,7 @@
   "package_id": "phase_c1.execution_package.2026-09-11 (amended 2026-09-11b)"
  },
  "baseline_commit": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json:swept_base_commit",
- "blocker": "BLOCKED NO. FAA READY_FOR_REVIEW again 2026-12-23: storage closed out (depth branches retired, U-FL init on the dev box; relay fits the pair, 2.16 GiB slack), four $0 repairs; nothing granted or run; no pod, no volume. Owner: ffn_attention_allocation/budget/decisions.md.",
+ "blocker": "BLOCKED NO. FAA build COMPLETE 2026-12-23 ($0.5695): both inits adopted, formal plans derived; faa_train not granted; no pod, no volume. Owner: ffn_attention_allocation/budget/decisions.md.",
  "branch": "research/reasoning-inheritance (from main 50ed1a4f; not merged)",
  "budget": {
   "_amendments": "three revisions to 2026-10-03; the amounts and reasons are in decisions.md.",
@@ -31,7 +31,7 @@
   "_owner": "derive_budget.py: the limits bind separately; anchor, floor and rules there.",
   "_package_spent_usd": 179.7156,
   "_project_spend_before_this_package_usd": 267.8998,
-  "authorized_cap_usd": 1515.0,
+  "authorized_cap_usd": 1565.0,
   "engineering_remaining_usd": 3.1804,
   "formal_remaining_usd": 98.8304,
   "full_ceiling_sessions_fundable": 3,
@@ -42,20 +42,20 @@
   "planning_floor_usd": 13.4401,
   "remaining_is_not_permission": true,
   "terms": "configs/experiments/phase_c1/authorization.json:execution_package",
-  "records_cumulative_spend_usd": 1452.3827,
-  "records_remaining_under_cap_usd": 62.6173,
+  "records_cumulative_spend_usd": 1452.9522,
+  "records_remaining_under_cap_usd": 112.0478,
   "provider_snapshot": {
    "file": "logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json",
    "fetched_utc": "2026-12-03T08:01:37+00:00",
-   "committed_usd": 1504.2611,
-   "remaining_under_cap_usd": 10.7389
+   "committed_usd": 1504.8306,
+   "remaining_under_cap_usd": 60.1694
   },
   "latest_live_read": {
-   "utc": "2026-12-21T06:10:40+00:00",
-   "record": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_ufl_train_s20260801_20261221_060914/runtime/session.json :: live_position",
-   "committed_usd": 1475.5092,
-   "remaining_under_cap_usd": 39.4908,
-   "balance_usd": 39.5021928317
+   "utc": "2026-12-23T16:04:11+00:00",
+   "record": "logs/stages/stage-1/ffn_attention_allocation/runs/faa_build_20261223_160231/runtime/session.json :: live_position",
+   "committed_usd": 1503.8004,
+   "remaining_under_cap_usd": 61.1996,
+   "balance_usd": 61.2032636824
   },
   "_three_positions": "records_* = anchor + closeouts, below the bill, NOT headroom; provider_snapshot as of its fetch; latest_live_read newest recorded. A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.",
   "_package_fields": "formal_*, engineering_*, package_*, per_session_*, planning_floor, fundable: C1 package 2026-09, historical"
@@ -118,13 +118,13 @@
  "history": "per-attempt records, failure patterns and costs: each experiment's budget/ (logs/budget.md) and its run dirs.",
  "latest_run": {
   "_derived_by": "scripts/maintenance/consolidation/render_log_navigation.py, from logs/index.json and the run's own closeout",
-  "experiment_id": "depth_recurrence",
+  "experiment_id": "ffn_attention_allocation",
   "index": "logs/index.json",
-  "outcome": "not recorded; COMPLETE, $28.2941",
-  "root": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_ufl_train_s20260801_20261221_060914",
-  "run_id": "v3_mse_ufl_train_s20260801_20261221_060914",
+  "outcome": "not recorded; COMPLETE, $0.5695",
+  "root": "logs/stages/stage-1/ffn_attention_allocation/runs/faa_build_20261223_160231",
+  "run_id": "faa_build_20261223_160231",
   "state": "no run manifest; its closeout states: COMPLETE",
-  "recorded_utc": "2026-12-22T07:40:01+00:00",
+  "recorded_utc": "2026-12-23T16:40:34+00:00",
   "_rule": "newest index entry by its own records' latest time (render_log_navigation.RUN_TIME_FIELDS); 69 older state none"
  },
  "latest_verification": {
@@ -139,12 +139,12 @@
   "launch_bound_ready": false,
   "owned_by": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json"
  },
- "next": "Stage 1 OPEN. The maintainer reviews FAA (REVIEW.md): plans, the pair's resources, quote and funding, R's kept weights; then grants.",
+ "next": "Stage 1 OPEN. The maintainer reviews FAA's build (BUILD.md) and the formal plans, then decides on faa_train.",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
-  "next_work": "the maintainer's review of FAA; on grant: faa_build, adopt the inits, formal plans, then faa_train",
-  "not_next": "no paid resource, issue, cap change or storage purchase before the review. Owner: ffn_attention_allocation/budget/decisions.md 2026-12-23.",
-  "status": "Stage 1 OPEN; FAA prepared at $0, READY_FOR_REVIEW; depth: R historical baseline, U-FL fixed reference.",
+  "next_work": "the maintainer's review of FAA's build; on grant: faa_train (one pod, two L40S)",
+  "not_next": "no faa_train issue or launch before the review; no second seed. Owner: ffn_attention_allocation/budget/decisions.md 2026-12-23.",
+  "status": "Stage 1 OPEN; FAA built and adopted, READY_FOR_REVIEW before training; depth: R historical baseline, U-FL fixed reference.",
   "then": "nothing follows automatically: every further grant is the maintainer's"
  },
  "phase_b_result": {
@@ -216,7 +216,7 @@
   "paid_compute": false,
   "pods": 0,
   "network_volumes": 0,
-  "run": "as recorded, not read live: newest run v3_mse_ufl_train_s20260801_20261221_060914 closed out 2026-12-22T07:40:01+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
+  "run": "as recorded, not read live: newest run faa_build_20261223_160231 closed out 2026-12-23T16:40:34+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
   "volume": "none since 2026-11-14T10:46Z (maintainer)"
  },
  "schema": "aadistill.current_state/v2",

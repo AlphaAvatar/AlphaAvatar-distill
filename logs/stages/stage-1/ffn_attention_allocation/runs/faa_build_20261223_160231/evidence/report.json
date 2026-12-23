@@ -1,0 +1,56 @@
+{
+ "schema": "aadistill.stage1.ffn_attention_allocation.build_report/v1",
+ "run_id": "faa_build_20261223_160231",
+ "started_utc": "2026-12-23T16:14:55Z",
+ "status": "COMPLETE",
+ "arms": {
+  "faa_ffn3200_q24": {
+   "init_record": "faa_ffn3200_q24/init_record.json",
+   "built_by": "faa_build_20261223_160231"
+  },
+  "faa_ffn4480_q8": {
+   "init_record": "faa_ffn4480_q8/init_record.json",
+   "built_by": "faa_build_20261223_160231"
+  }
+ },
+ "attempt_chain": [],
+ "contract": {
+  "design_sha256": "a9bbab6990795b64c94dd840b219d155caaec78292aca58e7d1ea92db88a0c19",
+  "selection_sha256": "5405e0c3dddd224572866d735bca9318f37e83a09590fe6655f5e2eabc704965",
+  "structures_sha256": "f7603eafb4821aab0e4d3fcfef389c705d59bfceaeeb025068df4d14991a900d",
+  "structures_is_derivation": true,
+  "design_is_derivation": true,
+  "attention_reusable": true,
+  "selection_is_derivation": null,
+  "selection_note": "artifacts/stages/stage-2/teacher_modes/search_sessions/a_packed_search_20261105_195011/states.jsonl is not on this machine: the recorded score table cannot be read"
+ },
+ "taken_over_durable": [],
+ "gpu_peak": {
+  "max_allocated_gib": 19.44,
+  "max_reserved_gib": 35.56
+ },
+ "gpu_after_release": {
+  "cuda": true,
+  "allocated_gib": 0.008,
+  "reserved_gib": 0.02,
+  "free_gib": 43.867,
+  "total_gib": 44.394
+ },
+ "smoke": {
+  "faa_ffn3200_q24": {
+   "kept": false,
+   "run_id": "faa_build_20261223_160231",
+   "problems": []
+  },
+  "faa_ffn4480_q8": {
+   "kept": false,
+   "run_id": "faa_build_20261223_160231",
+   "problems": []
+  }
+ },
+ "arm_problems": {
+  "faa_ffn3200_q24": [],
+  "faa_ffn4480_q8": []
+ },
+ "finished_utc": "2026-12-23T16:37:05Z"
+}

@@ -89,3 +89,30 @@ Records here follow AGENTS.md 3.2 (budget records live with the experiment).
 - Unchanged: the proposals' caps ($1.9078 build, $54.7861 pair), the funding gap ($57.69 needed vs $11.20 left under
   the cap and $11.20 of balance, read 11:12Z) and the proposed +$50 cap raise and $50 top-up. Nothing granted.
 - Revisit when: the maintainer reviews `docs/stages/stage-1/ffn_attention_allocation/REVIEW.md`.
+
+## 2026-12-23 (UTC) — Top-up verified, project cap $1,515 -> $1,565, quote repair, faa_build granted and COMPLETE
+
+- Context: the maintainer accepted the second preparation (4bd9220b), its storage closeout and repairs; topped up $50;
+  approved the project cap $1,515 -> $1,565 (the kinds' own ceilings unchanged); asked for one $0 quote repair and
+  then the build: 「本条只授权构建，不授权 faa_train。」「不启动第二个 seed，不合并 main。」
+- Top-up (read-only, 15:58:38Z): balance $11.2033 -> $61.2033.
+- Quote repair (1783823c): the relay, dev-box and funding plans count the live state plus what is still to happen;
+  an arm's init is still to be written unless a COMPLETE record of it has every file on the relay at its hashes;
+  objects no legal record verifies stay in the use; a secured complete build adds no evidence and no build cap;
+  the original whole-round budget ($57.6939) is kept beside what is still needed.
+- Grant (`approvals/faa_build_grant.json`, at 1783823c): $1.9078 per session and cumulative, $1.00 reserve, one
+  secure L40S at most $1.11/h for the pod, any datacenter, 100 GB Container Disk, no network volume; it records the
+  project cap $1,565 (before $1,515).
+- Session `faa_build_20261223_160231` (session commit daa2b24e; issued at the cap $1.9078: the launcher's all-in
+  bound at $1.11/h is exactly that, so $1.90 would refuse): pod 33xzeel3ukho8y, US-MO-1, $1.09/h, created
+  16:09:17Z, deleted 16:40:13Z (provider confirms); 30.96 billed minutes, **$0.5695 all-in** (GPU $0.5624, disk
+  $0.0071); one attempt, no takeover. The kind's remaining $1.3383 funds nothing (both arms adopted; the build
+  readiness refuses a rebuild).
+- Results: FFN gates 3,072 / 3,840 equal by artifact digest, the score table reproduces every kept set; attention
+  16-head child equal, the re-measured 24 / 16 / 8 selections equal; both inits durable on the relay, adopted; both
+  vLLM smoke checks pass at 8,192 / 0.85; formal plans derived, each differing from its expected plan in 24 leaves,
+  all the initialization's identity (`docs/stages/stage-1/ffn_attention_allocation/BUILD.md`).
+- Live after (16:41-16:42Z): committed $1,504.3699, cap $1,565, remaining $60.6301, balance $60.6960, no pod, no
+  volume; relay 25.350 used / 62.172 GiB headroom, the pair's peak 60.07 GiB (slack 2.101); dev box 44.11 GiB free.
+  Still needed for the round: $55.7861 (the pair's cap + the reserve): no shortfall.
+- Revisit when: the maintainer reviews the build report and the formal plans and decides on `faa_train`.

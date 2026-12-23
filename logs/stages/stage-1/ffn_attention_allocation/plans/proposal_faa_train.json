@@ -2,11 +2,11 @@
  "schema": "aadistill.dmr1.proposal/v1",
  "study": "FAA",
  "status": "proposed",
- "recorded_utc": "2026-12-23T15:58:38",
+ "recorded_utc": "2026-12-23T16:41:46",
  "gpus": {
   "NVIDIA L40S": 1.11
  },
- "project_cumulative_cap_usd": 1515.0,
+ "project_cumulative_cap_usd": 1565.0,
  "decision": "PENDING",
  "granted_by": "nobody",
  "teardown_reserve_usd": 1.0,
@@ -450,22 +450,22 @@
   "relay": [
    {
     "stage": "1. the build session (what it still writes)",
-    "adds_bytes": 9150396416,
+    "adds_bytes": 0,
     "rule": "each arm's bf16 init and mapping unless a legal product of it is already on the relay (then it is inside the reading); the 1 GiB margin while anything is still to be written",
-    "headroom_after_gib": 62.228
+    "headroom_after_gib": 62.172
    },
    {
     "stage": "2. the pair session's peak",
     "need_bytes": 64501037056,
     "need_gib": 60.07,
-    "headroom_at_start_gib": 62.228,
-    "slack_gib": 2.157,
+    "headroom_at_start_gib": 62.172,
+    "slack_gib": 2.101,
     "fits": true
    },
    {
     "stage": "3. after the pair's closeout",
     "holds": "both inits and both fp32 finals (placement: relay), the closeout archives; the save points removed by the rotation",
-    "used_gib": 40.316
+    "used_gib": 40.378
    }
   ],
   "relay_shortfall_gib": 0.0,
@@ -496,12 +496,12 @@
    "expected_usd": 43.91,
    "rule": "the round's original budget: the build's cap + the pair's cap + one $1.00 closeout reserve; kept as proposed, never re-derived from what was spent"
   },
-  "need_usd": 57.6939,
+  "need_usd": 55.7861,
   "need_rule": "what is STILL to be spent from now: the build's remaining ceiling (nothing once a complete build is secured on the dev box) + the pair's remaining ceiling + one $1.00 closeout reserve; the live position's committed spend already holds every closed session, so nothing spent is counted again",
   "still_to_spend": {
-   "build_usd": 1.9078,
-   "build_complete": false,
-   "build_complete_run": null,
+   "build_usd": 0.0,
+   "build_complete": true,
+   "build_complete_run": "faa_build_20261223_160231",
    "train_usd": 54.7861,
    "reserve_usd": 1.0
   },
@@ -509,9 +509,14 @@
    "build": {
     "kind": "faa_build",
     "ceiling_usd": 1.9078,
-    "ceiling_from": "logs/stages/stage-1/ffn_attention_allocation/plans/proposal_faa_build.json",
-    "spent_usd": 0.0,
-    "runs": []
+    "ceiling_from": "logs/stages/stage-1/ffn_attention_allocation/budget/approvals/faa_build_grant.json",
+    "spent_usd": 0.5695,
+    "runs": [
+     {
+      "run_id": "faa_build_20261223_160231",
+      "usd": 0.5695
+     }
+    ]
    },
    "train": {
     "kind": "faa_train",
@@ -522,14 +527,14 @@
    }
   },
   "expected_usd": 43.91,
-  "project_cap_usd": 1515.0,
-  "project_remaining_usd": 11.1996,
-  "balance_usd": 61.2032636824,
-  "committed_usd": 1503.8004,
-  "shortfall_project_cap_usd": 46.4943,
+  "project_cap_usd": 1565.0,
+  "project_remaining_usd": 60.6301,
+  "balance_usd": 60.6959662434,
+  "committed_usd": 1504.3699,
+  "shortfall_project_cap_usd": 0.0,
   "shortfall_balance_usd": 0.0,
   "proposed": {
-   "project_cap_raise_usd": 50,
+   "project_cap_raise_usd": 0,
    "project_cap_to_usd": 1565.0,
    "top_up_usd": 0,
    "rule": "each shortfall of what is still needed rounded UP to the next $5; nothing raised or topped up here: the maintainer decides"

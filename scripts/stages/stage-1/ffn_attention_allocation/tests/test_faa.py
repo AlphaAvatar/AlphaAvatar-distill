@@ -765,6 +765,19 @@ def test_a_resume_example_is_priced_with_its_disk_and_issued_only_inside_what_is
         assert ok == (fr["attempts"][k]["cap_needed_usd"] <= left)
 
 
+def _prepared(monkeypatch, tmp_path: Path) -> Path:
+    """The round as prepared, before the build, whatever the repository holds now: a copy of the records the checks
+    read (`_tree`) with no adopted init record and no formal plan; the issuer's pre-issue checks read that copy."""
+    from stages.ffn_attention_allocation import plans as PLN
+    from stages.ffn_attention_allocation import readiness as R
+    root = _tree(tmp_path)
+    monkeypatch.setattr(PLN, "formal_path", lambda arm: root / C.rel(C.LOGS) / "plans" / f"training_plan_{arm}.json")
+    monkeypatch.setitem(V.issue_checks, "faa_build", lambda arm, req: R.build_ready(arm, req, root))
+    monkeypatch.setitem(V.issue_checks, "faa_train", lambda arm, req: R.train_ready(
+        arm, req, root, central={"material_incompatibilities": []}))
+    return root
+
+
 def _issue_world(monkeypatch, kind: str):
     from shared import study_engineering as SE
     from stages.depth_merge import storage as ST
@@ -788,6 +801,8 @@ def _issue_world(monkeypatch, kind: str):
 
 
 def test_the_real_build_issue_entry_binds_the_round_s_records(tmp_path, monkeypatch, capsys):
+    from stages.ffn_attention_allocation import inits as I
+    root = _prepared(monkeypatch, tmp_path)
     g, seen = _issue_world(monkeypatch, "faa_build")
     cap = f"{int(g['per_session_hard_cap_usd'] * 100) / 100:.2f}"
     rc = L.main(["issue", "--kind", "faa_build", "--run-id", "faa_build_20270101_000000", "--expected-usd", "0.88",
@@ -800,14 +815,33 @@ def test_the_real_build_issue_entry_binds_the_round_s_records(tmp_path, monkeypa
                  ("round_sha256", C.ROUND)):
         assert c[k] == C.sha256_file(p)
     assert _j(tmp_path / "readiness.json")["ok"]
+    # once an arm is built and adopted, the build is never issued again
+    (root / I.adopted_path(A8)).parent.mkdir(parents=True)
+    (root / I.adopted_path(A8)).write_text(json.dumps(_record(A8)))
+    rc = L.main(["issue", "--kind", "faa_build", "--run-id", "faa_build_20270101_000001", "--expected-usd", "0.88",
+                 "--hard-cap-usd", cap, "--dry-run", "--out", str(tmp_path / "auth2.json")])
+    out = capsys.readouterr().out
+    assert rc == 11 and "never rebuilt" in out and not (tmp_path / "auth2.json").exists(), out
 
 
-def test_the_pair_issue_refuses_an_expected_plan(tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize("formal", ["missing", "the expected plan"])
+def test_the_pair_issue_refuses_an_expected_plan(tmp_path, monkeypatch, capsys, formal):
+    from stages.ffn_attention_allocation import inits as I
+    from stages.ffn_attention_allocation import plans as PLN
+    root = _prepared(monkeypatch, tmp_path)
+    if formal == "the expected plan":                   #: adopted (stand-in) records, the expected plans as formal
+        for arm in (A24, A8):
+            (root / I.adopted_path(arm)).parent.mkdir(parents=True, exist_ok=True)
+            (root / I.adopted_path(arm)).write_text(json.dumps(_record(arm)))
+            (root / I.adopted_smoke_path(arm)).write_text(json.dumps(_smoke(_record(arm))))
+            PLN.formal_path(arm).parent.mkdir(parents=True, exist_ok=True)
+            PLN.formal_path(arm).write_bytes(PLN.expected_path(arm).read_bytes())
+        assert all("is not the derivation" in " ".join(PLN.formal_problems(a, root)) for a in (A24, A8))
     _issue_world(monkeypatch, "faa_train")
     rc = L.main(["issue", "--kind", "faa_train", "--run-id", "faa_train_20270101_000000", "--expected-usd", "43.0",
                  "--hard-cap-usd", "54.0", "--dry-run", "--out", str(tmp_path / "auth.json")])
     out = capsys.readouterr().out
-    assert rc == 11 and "REFUSED at $0" in out and not (tmp_path / "auth.json").exists(), out
+    assert rc == 11 and "REFUSED at $0" in out and "formal_plans" in out and not (tmp_path / "auth.json").exists(), out
 
 
 def test_the_pair_artifact_binds_each_arm_s_own_plan_and_init(tmp_path):
@@ -1042,12 +1076,13 @@ def test_the_dev_box_and_the_funding_count_only_what_is_still_to_come(tmp_path):
         Q.funding(pos, b, t, build_done=done, money={**money, "build": {**money["build"], "unknown_runs": ["r"]}})
 
 
-def test_readiness_refuses_the_pair_before_the_build_and_passes_the_build():
+def test_readiness_refuses_the_pair_before_the_build_and_passes_the_build(tmp_path, monkeypatch):
     from stages.ffn_attention_allocation import readiness as R
+    root = _prepared(monkeypatch, tmp_path)
     pos = {"account_pods": [], "account_volumes": []}
     dev = {"free_bytes": 40 * 2 ** 30, "free_gib": 40.0}
-    assert R.build_ready(None, {"position": pos}, dev=dev)["ok"]
-    t = R.train_ready(None, {"position": pos}, dev=dev, central={"material_incompatibilities": []})
+    assert R.build_ready(None, {"position": pos}, root, dev=dev)["ok"]
+    t = R.train_ready(None, {"position": pos}, root, dev=dev, central={"material_incompatibilities": []})
     assert not t["ok"] and any(p.startswith("formal_plans:") for p in t["problems"])
-    assert not R.build_ready(None, {"position": {**pos, "account_pods": ["p"]}}, dev=dev)["ok"]
-    assert not R.build_ready(None, {"position": pos}, dev={"free_bytes": 1, "free_gib": 0.0})["ok"]
+    assert not R.build_ready(None, {"position": {**pos, "account_pods": ["p"]}}, root, dev=dev)["ok"]
+    assert not R.build_ready(None, {"position": pos}, root, dev={"free_bytes": 1, "free_gib": 0.0})["ok"]

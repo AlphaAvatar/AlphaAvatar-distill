@@ -1,0 +1,372 @@
+{
+ "schema": "aadistill.stage1.ffn_attention_allocation.formal_plan_check/v1",
+ "recorded_utc": "2026-12-23T16:41:39Z",
+ "rule": "each formal plan is the derivation from its adopted init record and differs from its expected plan in the initialization's identity alone (and the EXPECTED mark)",
+ "arms": {
+  "faa_ffn3200_q24": {
+   "formal": {
+    "path": "logs/stages/stage-1/ffn_attention_allocation/plans/training_plan_faa_ffn3200_q24.json",
+    "sha256": "b58942b08a0d447928817c8a7bdf9145aba9146790ebfe880630c026a6ca96fc"
+   },
+   "expected": {
+    "path": "logs/stages/stage-1/ffn_attention_allocation/plans/expected/training_plan_faa_ffn3200_q24.json",
+    "sha256": "230e6334fd0a822dd0b1f586b1fb6098b6bbed98ba8a1382db3efb482fd2736c"
+   },
+   "leaves_compared": 262,
+   "leaves_differing": 24,
+   "differing": [
+    {
+     "leaf": "init_record.artifact_digest",
+     "expected": null,
+     "formal": "88554488a10af27c6780c932365be44af74b418971c567cd0a04ed473e8b3e15",
+     "identity": true
+    },
+    {
+     "leaf": "init_record.model_safetensors_sha256",
+     "expected": null,
+     "formal": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
+     "identity": true
+    },
+    {
+     "leaf": "init_record.sha256",
+     "expected": null,
+     "formal": "b089589b2c82186205b424a2386235b668aa4b9966f7d252ad417fe41b0d88dd",
+     "identity": true
+    },
+    {
+     "leaf": "status",
+     "expected": "EXPECTED: derived before the initialization exists; its identity fields are null and the formal plan is derived from the adopted init record",
+     "formal": "<absent>",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.config.lineage.initialization.model_safetensors_sha256",
+     "expected": null,
+     "formal": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.config.lineage.initialization.provenance.record_sha256",
+     "expected": null,
+     "formal": "b089589b2c82186205b424a2386235b668aa4b9966f7d252ad417fe41b0d88dd",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.artifact_digest",
+     "expected": null,
+     "formal": "88554488a10af27c6780c932365be44af74b418971c567cd0a04ed473e8b3e15",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay",
+     "expected": null,
+     "formal": "<absent>",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.bytes.init/config.json",
+     "expected": "<absent>",
+     "formal": 1594,
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.bytes.init/model.safetensors",
+     "expected": "<absent>",
+     "formal": 4057771816,
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.downloaded_sha256.init/config.json",
+     "expected": "<absent>",
+     "formal": "d9c2db82b99cc38234dc7a3fb33685b68b63bbe8d17c136a30be0fd78edb6e31",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.downloaded_sha256.init/model.safetensors",
+     "expected": "<absent>",
+     "formal": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.files_sha256.init/config.json",
+     "expected": "<absent>",
+     "formal": "d9c2db82b99cc38234dc7a3fb33685b68b63bbe8d17c136a30be0fd78edb6e31",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.files_sha256.init/model.safetensors",
+     "expected": "<absent>",
+     "formal": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.prefix",
+     "expected": "<absent>",
+     "formal": "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/init/9acc2833afc7d844",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.present",
+     "expected": "<absent>",
+     "formal": [],
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.quota",
+     "expected": "<absent>",
+     "formal": "2 object(s), 3.78 GiB: ACCEPTED (200) 2/2 granted an upload action",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.relay",
+     "expected": "<absent>",
+     "formal": "AlphaAvatar/aadistill-artifacts",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.rule",
+     "expected": "<absent>",
+     "formal": "uploaded, downloaded again into a fresh cache and re-hashed",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.upload_seconds",
+     "expected": "<absent>",
+     "formal": 29.0,
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.uploaded",
+     "expected": "<absent>",
+     "formal": [
+      "init/config.json",
+      "init/model.safetensors"
+     ],
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.utc",
+     "expected": "<absent>",
+     "formal": "2026-12-23T16:29:59Z",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.verified",
+     "expected": "<absent>",
+     "formal": true,
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.verify_seconds",
+     "expected": "<absent>",
+     "formal": 27.4,
+     "identity": true
+    }
+   ],
+   "against_central": {
+    "ok": true,
+    "not_allowed": [],
+    "unit_leaves_differing": 24,
+    "plan_keys_differing": [
+     "arm",
+     "baseline_plan",
+     "derivation_checks",
+     "derived_from",
+     "design_sha256",
+     "execution",
+     "init_record",
+     "pod_root",
+     "relay_prefix_root",
+     "schema",
+     "seed_policy",
+     "study_id",
+     "unit_order"
+    ]
+   },
+   "problems": []
+  },
+  "faa_ffn4480_q8": {
+   "formal": {
+    "path": "logs/stages/stage-1/ffn_attention_allocation/plans/training_plan_faa_ffn4480_q8.json",
+    "sha256": "d5ef0a0f87a4516c7d720a49fdedf5bbfa63297b3b36523853539c3d56017427"
+   },
+   "expected": {
+    "path": "logs/stages/stage-1/ffn_attention_allocation/plans/expected/training_plan_faa_ffn4480_q8.json",
+    "sha256": "231ba1b363bd358d0a1c87e19a28cbebae7cfc112edfb66cbde9129047eec959"
+   },
+   "leaves_compared": 262,
+   "leaves_differing": 24,
+   "differing": [
+    {
+     "leaf": "init_record.artifact_digest",
+     "expected": null,
+     "formal": "4688af015de4d32e000875fed1b4182a3cb43d833479f6a6890932bf4a17f6aa",
+     "identity": true
+    },
+    {
+     "leaf": "init_record.model_safetensors_sha256",
+     "expected": null,
+     "formal": "b1476de574432a85ba63c197fd147a09f0e72f972841718ab6374b03c20860b0",
+     "identity": true
+    },
+    {
+     "leaf": "init_record.sha256",
+     "expected": null,
+     "formal": "6c3fd5872f176bf558834d1b7eb9a50905a0b33d29974599c5f38cda67d2bb8f",
+     "identity": true
+    },
+    {
+     "leaf": "status",
+     "expected": "EXPECTED: derived before the initialization exists; its identity fields are null and the formal plan is derived from the adopted init record",
+     "formal": "<absent>",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.config.lineage.initialization.model_safetensors_sha256",
+     "expected": null,
+     "formal": "b1476de574432a85ba63c197fd147a09f0e72f972841718ab6374b03c20860b0",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.config.lineage.initialization.provenance.record_sha256",
+     "expected": null,
+     "formal": "6c3fd5872f176bf558834d1b7eb9a50905a0b33d29974599c5f38cda67d2bb8f",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.artifact_digest",
+     "expected": null,
+     "formal": "4688af015de4d32e000875fed1b4182a3cb43d833479f6a6890932bf4a17f6aa",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay",
+     "expected": null,
+     "formal": "<absent>",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.bytes.init/config.json",
+     "expected": "<absent>",
+     "formal": 1593,
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.bytes.init/model.safetensors",
+     "expected": "<absent>",
+     "formal": 4010585896,
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.downloaded_sha256.init/config.json",
+     "expected": "<absent>",
+     "formal": "7ffb523fca1b7d77e399a6c8352b9bae8f5644a95354327fbed561d471d03960",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.downloaded_sha256.init/model.safetensors",
+     "expected": "<absent>",
+     "formal": "b1476de574432a85ba63c197fd147a09f0e72f972841718ab6374b03c20860b0",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.files_sha256.init/config.json",
+     "expected": "<absent>",
+     "formal": "7ffb523fca1b7d77e399a6c8352b9bae8f5644a95354327fbed561d471d03960",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.files_sha256.init/model.safetensors",
+     "expected": "<absent>",
+     "formal": "b1476de574432a85ba63c197fd147a09f0e72f972841718ab6374b03c20860b0",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.prefix",
+     "expected": "<absent>",
+     "formal": "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.present",
+     "expected": "<absent>",
+     "formal": [],
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.quota",
+     "expected": "<absent>",
+     "formal": "2 object(s), 3.74 GiB: ACCEPTED (200) 2/2 granted an upload action",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.relay",
+     "expected": "<absent>",
+     "formal": "AlphaAvatar/aadistill-artifacts",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.rule",
+     "expected": "<absent>",
+     "formal": "uploaded, downloaded again into a fresh cache and re-hashed",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.upload_seconds",
+     "expected": "<absent>",
+     "formal": 20.9,
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.uploaded",
+     "expected": "<absent>",
+     "formal": [
+      "init/config.json",
+      "init/model.safetensors"
+     ],
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.utc",
+     "expected": "<absent>",
+     "formal": "2026-12-23T16:33:53Z",
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.verified",
+     "expected": "<absent>",
+     "formal": true,
+     "identity": true
+    },
+    {
+     "leaf": "units.0.initialization.relay.verify_seconds",
+     "expected": "<absent>",
+     "formal": 27.2,
+     "identity": true
+    }
+   ],
+   "against_central": {
+    "ok": true,
+    "not_allowed": [],
+    "unit_leaves_differing": 25,
+    "plan_keys_differing": [
+     "arm",
+     "baseline_plan",
+     "derivation_checks",
+     "derived_from",
+     "design_sha256",
+     "execution",
+     "init_record",
+     "pod_root",
+     "relay_prefix_root",
+     "schema",
+     "seed_policy",
+     "study_id",
+     "unit_order"
+    ]
+   },
+   "problems": []
+  }
+ },
+ "ok": true
+}

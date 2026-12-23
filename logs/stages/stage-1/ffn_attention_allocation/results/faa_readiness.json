@@ -2,12 +2,18 @@
  "build": {
   "schema": "aadistill.stage1.ffn_attention_allocation.readiness/v1",
   "kind": "faa_build",
-  "checked_utc": "2026-12-23T16:00:55Z",
-  "ok": true,
-  "problems": [],
+  "checked_utc": "2026-12-23T16:43:45Z",
+  "ok": false,
+  "problems": [
+   "not_built: faa_ffn3200_q24 is already built and adopted (logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn3200_q24/init_record.json): never rebuilt",
+   "not_built: faa_ffn4480_q8 is already built and adopted (logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn4480_q8/init_record.json): never rebuilt"
+  ],
   "checks": {
    "records": [],
-   "not_built": [],
+   "not_built": [
+    "faa_ffn3200_q24 is already built and adopted (logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn3200_q24/init_record.json): never rebuilt",
+    "faa_ffn4480_q8 is already built and adopted (logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn4480_q8/init_record.json): never rebuilt"
+   ],
    "account": [],
    "dev_box": []
   }
@@ -16,23 +22,12 @@
   "schema": "aadistill.stage1.ffn_attention_allocation.readiness/v1",
   "kind": "faa_train",
   "arm": null,
-  "checked_utc": "2026-12-23T16:01:01Z",
-  "ok": false,
-  "problems": [
-   "formal_plans: faa_ffn3200_q24: logs/stages/stage-1/ffn_attention_allocation/plans/training_plan_faa_ffn3200_q24.json does not exist: adopt the built record (inits.py adopt) and derive it (depth_merge/plan.py --arm faa_ffn3200_q24 --init-record logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn3200_q24/init_record.json --write)",
-   "formal_plans: faa_ffn4480_q8: logs/stages/stage-1/ffn_attention_allocation/plans/training_plan_faa_ffn4480_q8.json does not exist: adopt the built record (inits.py adopt) and derive it (depth_merge/plan.py --arm faa_ffn4480_q8 --init-record logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn4480_q8/init_record.json --write)",
-   "inits: faa_ffn3200_q24: not built and adopted",
-   "inits: faa_ffn4480_q8: not built and adopted"
-  ],
+  "checked_utc": "2026-12-23T16:43:51Z",
+  "ok": true,
+  "problems": [],
   "checks": {
-   "formal_plans": [
-    "faa_ffn3200_q24: logs/stages/stage-1/ffn_attention_allocation/plans/training_plan_faa_ffn3200_q24.json does not exist: adopt the built record (inits.py adopt) and derive it (depth_merge/plan.py --arm faa_ffn3200_q24 --init-record logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn3200_q24/init_record.json --write)",
-    "faa_ffn4480_q8: logs/stages/stage-1/ffn_attention_allocation/plans/training_plan_faa_ffn4480_q8.json does not exist: adopt the built record (inits.py adopt) and derive it (depth_merge/plan.py --arm faa_ffn4480_q8 --init-record logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn4480_q8/init_record.json --write)"
-   ],
-   "inits": [
-    "faa_ffn3200_q24: not built and adopted",
-    "faa_ffn4480_q8: not built and adopted"
-   ],
+   "formal_plans": [],
+   "inits": [],
    "central": [],
    "account": [],
    "dev_box": []

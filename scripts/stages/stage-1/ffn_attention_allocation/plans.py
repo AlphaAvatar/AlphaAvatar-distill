@@ -197,9 +197,39 @@ def formal_problems(arm: str, root: Path = REPO) -> list[str]:
     return bad
 
 
+FORMAL = "faa_formal_plan_check.json"
+
+
+def formal_report(root: Path = REPO) -> dict:
+    """After the build: per arm, the formal plan's leaves that differ from its expected plan (each must be the
+    initialization's identity, `IDENTITY`), its comparison with the central unit (`plan_diff`) and `formal_problems`."""
+    rows = {}
+    for arm in C.arm_names(root):
+        f, e = formal_path(arm), expected_path(arm)
+        doc, exp = json.loads(f.read_text()), json.loads(e.read_text())
+        a, b = _flat(exp), _flat(doc)
+        moved = sorted(k for k in set(a) | set(b) if a.get(k, "<absent>") != b.get(k, "<absent>"))
+        d = plan_diff(arm, doc, root)
+        rows[arm] = {"formal": {"path": C.rel(f), "sha256": C.sha256_file(f)},
+                     "expected": {"path": C.rel(e), "sha256": C.sha256_file(e)},
+                     "leaves_compared": len(set(a) | set(b)), "leaves_differing": len(moved),
+                     "differing": [{"leaf": k, "expected": a.get(k, "<absent>"), "formal": b.get(k, "<absent>"),
+                                    "identity": any(k == x or k.startswith(x + ".") for x in IDENTITY)}
+                                   for k in moved],
+                     "against_central": {"ok": d["ok"], "not_allowed": d["not_allowed"],
+                                         "unit_leaves_differing": len(d["unit_leaves_differing"]),
+                                         "plan_keys_differing": [r["key"] for r in d["plan_keys_differing"]]},
+                     "problems": formal_problems(arm, root)}
+    return {"schema": "aadistill.stage1.ffn_attention_allocation.formal_plan_check/v1", "recorded_utc": C.utc(),
+            "rule": "each formal plan is the derivation from its adopted init record and differs from its expected plan "
+                    "in the initialization's identity alone (and the EXPECTED mark)",
+            "arms": rows, "ok": all(not r["problems"] for r in rows.values())}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("cmd", choices=("write-expected", "check-expected", "formal-check"))
+    ap.add_argument("--write", action="store_true", help="formal-check: write results/" + FORMAL)
     a = ap.parse_args(argv)
     if a.cmd == "write-expected":
         doc = write_expected()
@@ -210,6 +240,8 @@ def main(argv=None) -> int:
         print("the expected plans are the derivations" if not bad else f"REFUSED: {bad}")
         return 0 if not bad else 1
     bad = {arm: formal_problems(arm) for arm in C.arm_names()}
+    if a.write:
+        (C.RESULTS / FORMAL).write_text(C.dumps(formal_report()))
     print(json.dumps(bad, indent=1))
     return 0 if not any(bad.values()) else 1
 

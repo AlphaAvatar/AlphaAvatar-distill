@@ -1,0 +1,1276 @@
+{
+  "schema": "aadistill.stage1.ffn_attention_allocation.authorization_session/v1",
+  "provider_cli": {
+    "path": "/home/ecs-user/.local/bin/runpodctl",
+    "version": "runpodctl 3.0.1-551d6a4",
+    "pod_create_terminate_after": false
+  },
+  "session_id": "stage1_ffn_attention_allocation-faa_build",
+  "session_spec": {
+    "session_id": "stage1_ffn_attention_allocation-faa_build",
+    "schema": "aadistill.stage1.ffn_attention_allocation.authorization_session/v1",
+    "description": "FAA build: both arms' FFN + attention initializations from the original teacher (FFN 3,200 / 24 heads and 4,480 / 8 heads), gated, checked, smoke-loaded in vLLM and put on the relay",
+    "deployment": {
+      "artifact_collector": "scripts/shared/pod/collect_artifacts.py",
+      "checkout_root": "/workspace/aad",
+      "min_cuda_version": "13.0",
+      "provider_cli_candidates": [
+        "/home/ecs-user/.local/bin/runpodctl",
+        "/home/ecs-user/.local/bin/runpodctl"
+      ],
+      "remote_python": "/opt/train/bin/python",
+      "setup_script": "scripts/shared/pod/autoinit_preflight_setup.sh",
+      "watchdog": "scripts/shared/pod/watchdog.py",
+      "workspace_root": "/workspace",
+      "selected_provider_cli": "/home/ecs-user/.local/bin/runpodctl"
+    },
+    "deployment_digest": "37616bcfa390f46d38bcbb320cec690f8b3333b062c3ea26c5d3e7248008edae",
+    "authorization_path": "logs/stages/stage-1/ffn_attention_allocation/runs/faa_build_20261223_160231/governance/authorization.json",
+    "authorization_type": "EngineeringAuthorization.load",
+    "plan_id": "stage1.ffn_attention_allocation",
+    "plan_hash": "23234a4615c571281934db34015b960a1d7572d44d513ed118cdb16f08f1a882",
+    "status_path": "/workspace/stage1_ffn_attention_allocation.status",
+    "run_log_path": "/workspace/stage1_ffn_attention_allocation_run.log",
+    "driver_job_id": "stage1_ffn_attention_allocation_driver",
+    "markers": {
+      "success": "ALL_DONE",
+      "failure": [
+        "RUN_FAILED"
+      ],
+      "incomplete": []
+    },
+    "artifacts": {
+      "audit_dirname": "stage1_ffn_attention_allocation",
+      "evidence_filename": "report.json",
+      "archive_basename": "stage1_ffn_attention_allocation",
+      "spec_success": "configs/stages/stage-1/ffn_attention_allocation/artifacts.json",
+      "spec_failed": "configs/stages/stage-1/ffn_attention_allocation/artifacts.json",
+      "report_names": []
+    },
+    "setup": {
+      "env": {
+        "SESSION_KIND": "stage1_ffn_attention_allocation",
+        "TEACHER_MODEL": "Qwen/Qwen3-4B"
+      },
+      "required_env": [
+        "SESSION_COMMIT",
+        "BUNDLE_NAME",
+        "SESSION_STATUS",
+        "SESSION_KIND",
+        "TEACHER_REVISION",
+        "TEACHER_MODEL"
+      ],
+      "relay_inputs": [],
+      "local_assets": [
+        "calibration_v3:artifacts/stages/stage-2/teacher_modes",
+        "state_eval_hybrid_v3:artifacts/stages/stage-2/teacher_modes"
+      ],
+      "uv_max_seconds": 1500,
+      "tests_max_seconds": 600,
+      "teacher_revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+      "test_ignores": [],
+      "test_paths": [],
+      "setup_markers": [
+        "ENV_READY",
+        "REPO_READY",
+        "ASSETS_STAGED",
+        "TRAIN_ENV",
+        "VLLM_READY",
+        "TEACHER_READY",
+        "AUTHORIZATION_OK",
+        "SETUP_DONE"
+      ]
+    },
+    "n_prechecks": 17,
+    "teardown": {
+      "always": true,
+      "require_provider_confirmation": true
+    }
+  },
+  "timeline": [
+    {
+      "utc": "2026-12-23T16:04:08+00:00",
+      "elapsed_min": 0.0,
+      "msg": "polling 102.7 min: the plan's 100.6 min hard bound plus two 60 s polls (derived)"
+    },
+    {
+      "utc": "2026-12-23T16:04:08+00:00",
+      "elapsed_min": 0.0,
+      "msg": "budget: expected 76 min $1.41 \u00b7 soft $1.68 \u00b7 hard $1.86 (authorized $1.91)"
+    },
+    {
+      "utc": "2026-12-23T16:04:09+00:00",
+      "elapsed_min": 0.0,
+      "msg": "NVIDIA L40S $1.09/h, stock None"
+    },
+    {
+      "utc": "2026-12-23T16:04:09+00:00",
+      "elapsed_min": 0.0,
+      "msg": "account funds OK: the provider account holds $61.2033 against the $1.8614 this session must be able to fund"
+    },
+    {
+      "utc": "2026-12-23T16:04:10+00:00",
+      "elapsed_min": 0.0,
+      "msg": "account resources OK: the provider account holds only the 0 resource(s) the records account for"
+    },
+    {
+      "utc": "2026-12-23T16:04:10+00:00",
+      "elapsed_min": 0.0,
+      "msg": "FAA and its faa_build kind are open"
+    },
+    {
+      "utc": "2026-12-23T16:04:10+00:00",
+      "elapsed_min": 0.0,
+      "msg": "a FAA faa_build artifact, unused"
+    },
+    {
+      "utc": "2026-12-23T16:04:10+00:00",
+      "elapsed_min": 0.0,
+      "msg": "1 x NVIDIA L40S at no more than $1.11/h for the pod, as granted"
+    },
+    {
+      "utc": "2026-12-23T16:04:10+00:00",
+      "elapsed_min": 0.0,
+      "msg": "all-in $1.9078 over 101.865 min, inside $1.91"
+    },
+    {
+      "utc": "2026-12-23T16:04:10+00:00",
+      "elapsed_min": 0.0,
+      "msg": "Container Disk 100 GB of the kind's 100 GB; no network volume"
+    },
+    {
+      "utc": "2026-12-23T16:04:10+00:00",
+      "elapsed_min": 0.0,
+      "msg": "study identity 23234a4615c5 is the authorized one"
+    },
+    {
+      "utc": "2026-12-23T16:04:10+00:00",
+      "elapsed_min": 0.0,
+      "msg": "every bound file is in the session commit"
+    },
+    {
+      "utc": "2026-12-23T16:04:13+00:00",
+      "elapsed_min": 0.0,
+      "msg": "$1.91 inside the envelope ($1.9078) and the $61.1996 the project cap leaves now"
+    },
+    {
+      "utc": "2026-12-23T16:04:13+00:00",
+      "elapsed_min": 0.0,
+      "msg": "the authorization is in session commit daa2b24e9bb2"
+    },
+    {
+      "utc": "2026-12-23T16:04:13+00:00",
+      "elapsed_min": 0.0,
+      "msg": "the cap and the teardown reserve fit"
+    },
+    {
+      "utc": "2026-12-23T16:04:13+00:00",
+      "elapsed_min": 0.0,
+      "msg": "the artifact binds this tree's records"
+    },
+    {
+      "utc": "2026-12-23T16:04:13+00:00",
+      "elapsed_min": 0.0,
+      "msg": "a build session"
+    },
+    {
+      "utc": "2026-12-23T16:04:13+00:00",
+      "elapsed_min": 0.0,
+      "msg": "no engine validation to reuse, or the reused record stands for this plan"
+    },
+    {
+      "utc": "2026-12-23T16:04:14+00:00",
+      "elapsed_min": 0.0,
+      "msg": "the relay would accept the session's 8.52 GiB: 1 object(s), 8.52 GiB: ACCEPTED (200) 1/1 granted an upload action"
+    },
+    {
+      "utc": "2026-12-23T16:04:14+00:00",
+      "elapsed_min": 0.0,
+      "msg": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_build_20261223_160231: 31.28 GiB free for the session's 0.50 GiB evidence bound"
+    },
+    {
+      "utc": "2026-12-23T16:04:14+00:00",
+      "elapsed_min": 0.0,
+      "msg": "the artifact binds no attempt terms (a kind without an attempt rule)"
+    },
+    {
+      "utc": "2026-12-23T16:04:14+00:00",
+      "elapsed_min": 0.0,
+      "msg": "a single-arm session on 1 GPU(s)"
+    },
+    {
+      "utc": "2026-12-23T16:04:14+00:00",
+      "elapsed_min": 0.0,
+      "msg": "precheck OK: 0 relay inputs (), 2 local assets"
+    },
+    {
+      "utc": "2026-12-23T16:04:15+00:00",
+      "elapsed_min": 0.0,
+      "msg": "attempt 1 (any datacenter): capacity \u2014 {\"error\":\"failed to create pod: There are no longer any instances available with the requested specifications. Please refresh and try again.\",\"code\":\"bad_request\",\"status\":400}"
+    },
+    {
+      "utc": "2026-12-23T16:09:17+00:00",
+      "elapsed_min": 0.02,
+      "msg": "watchdog detached \u2014 hard 101 min = $1.86"
+    },
+    {
+      "utc": "2026-12-23T16:09:17+00:00",
+      "elapsed_min": 0.02,
+      "msg": "created 33xzeel3ukho8y at $1.09/h in US-MO-1"
+    },
+    {
+      "utc": "2026-12-23T16:10:10+00:00",
+      "elapsed_min": 0.91,
+      "msg": "  starting (60s) \u2014 $0.02"
+    },
+    {
+      "utc": "2026-12-23T16:11:14+00:00",
+      "elapsed_min": 1.96,
+      "msg": "  starting (120s) \u2014 $0.04"
+    },
+    {
+      "utc": "2026-12-23T16:11:45+00:00",
+      "elapsed_min": 2.49,
+      "msg": "TCP 22 at 64.247.206.221:10139 after 2.5 min"
+    },
+    {
+      "utc": "2026-12-23T16:11:48+00:00",
+      "elapsed_min": 2.53,
+      "msg": "draw 1: ssh reachable \u2014 $0.05"
+    },
+    {
+      "utc": "2026-12-23T16:12:44+00:00",
+      "elapsed_min": 3.47,
+      "msg": "draw 1: image identity runpod/pytorch:1.1.0-cu1300-torch291-ubuntu2404@595.112.07"
+    },
+    {
+      "utc": "2026-12-23T16:12:44+00:00",
+      "elapsed_min": 3.47,
+      "msg": "draw 1: running setup"
+    },
+    {
+      "utc": "2026-12-23T16:14:52+00:00",
+      "elapsed_min": 5.61,
+      "msg": "draw 1: setup complete \u2014 $0.10"
+    },
+    {
+      "utc": "2026-12-23T16:14:58+00:00",
+      "elapsed_min": 5.7,
+      "msg": "driver detached, pid 2128, confirmed by descriptor_probe \u2014 $0.10"
+    },
+    {
+      "utc": "2026-12-23T16:16:09+00:00",
+      "elapsed_min": 6.88,
+      "msg": "  2026-12-23T16:15:12Z MARKER:TEACHER_LOADED \u2014 $0.13"
+    },
+    {
+      "utc": "2026-12-23T16:16:24+00:00",
+      "elapsed_min": 7.13,
+      "msg": "secured 1 file(s) (1 held)"
+    },
+    {
+      "utc": "2026-12-23T16:21:41+00:00",
+      "elapsed_min": 12.42,
+      "msg": "  2026-12-23T16:21:19Z MARKER:FFN_GATES_PASSED \u2014 $0.23"
+    },
+    {
+      "utc": "2026-12-23T16:21:58+00:00",
+      "elapsed_min": 12.7,
+      "msg": "secured 2 file(s) (3 held)"
+    },
+    {
+      "utc": "2026-12-23T16:23:27+00:00",
+      "elapsed_min": 14.18,
+      "msg": "secured 1 file(s) (3 held)"
+    },
+    {
+      "utc": "2026-12-23T16:24:43+00:00",
+      "elapsed_min": 15.45,
+      "msg": "  2026-12-23T16:23:13Z MARKER:ATTENTION_GATES_PASSED \u2014 $0.28"
+    },
+    {
+      "utc": "2026-12-23T16:30:04+00:00",
+      "elapsed_min": 20.8,
+      "msg": "  2026-12-23T16:30:00Z MARKER:INIT_RECORD_WRITTEN:faa_ffn3200_q24 \u2014 $0.38"
+    },
+    {
+      "utc": "2026-12-23T16:30:18+00:00",
+      "elapsed_min": 21.04,
+      "msg": "secured 3 file(s) (6 held)"
+    },
+    {
+      "utc": "2026-12-23T16:34:15+00:00",
+      "elapsed_min": 24.99,
+      "msg": "  2026-12-23T16:33:58Z MARKER:SMOKE_START:faa_ffn3200_q24 \u2014 $0.45"
+    },
+    {
+      "utc": "2026-12-23T16:34:30+00:00",
+      "elapsed_min": 25.23,
+      "msg": "secured 4 file(s) (9 held)"
+    },
+    {
+      "utc": "2026-12-23T16:37:05+00:00",
+      "elapsed_min": 27.81,
+      "msg": "  2026-12-23T16:36:18Z MARKER:SMOKE_START:faa_ffn4480_q8 \u2014 $0.51"
+    },
+    {
+      "utc": "2026-12-23T16:37:19+00:00",
+      "elapsed_min": 28.05,
+      "msg": "secured 3 file(s) (11 held)"
+    },
+    {
+      "utc": "2026-12-23T16:37:25+00:00",
+      "elapsed_min": 28.15,
+      "msg": "  2026-12-23T16:37:05Z MARKER:ALL_DONE \u2014 $0.51 (written as the driver exited)"
+    },
+    {
+      "utc": "2026-12-23T16:37:25+00:00",
+      "elapsed_min": 28.15,
+      "msg": "polling ended: ALL_DONE \u2014 $0.51"
+    },
+    {
+      "utc": "2026-12-23T16:39:39+00:00",
+      "elapsed_min": 30.39,
+      "msg": "  manifest rc=0\n9 file(s) across 5 class(es) -> /workspace/manifest.json\n  final_required: 9 \u00b7 mutable_snapshot: 0 \u00b7 final_streams_quiescent: True"
+    },
+    {
+      "utc": "2026-12-23T16:40:01+00:00",
+      "elapsed_min": 30.75,
+      "msg": "teardown gate: allowed=True failed=None"
+    },
+    {
+      "utc": "2026-12-23T16:40:01+00:00",
+      "elapsed_min": 30.75,
+      "msg": "deleting pod (gate passed)"
+    },
+    {
+      "utc": "2026-12-23T16:40:13+00:00",
+      "elapsed_min": 30.96,
+      "msg": "pod deleted \u2014 31.0 min, $0.56; provider confirms gone: True"
+    }
+  ],
+  "stages": {
+    "setup": [
+      {
+        "draw": 1,
+        "setup_done": "1",
+        "host_cold": "0",
+        "setup_rc": "0",
+        "tail": "SETUP_RC=0"
+      }
+    ]
+  },
+  "authorization": {
+    "schema": "aadistill.stage1.ffn_attention_allocation.authorization/v1",
+    "authorization_id": "stage1.ffn_attention_allocation.faa_build_20261223_160231",
+    "version": 1,
+    "granted_utc": "2026-12-23T16:02:39+00:00",
+    "granted_by": "maintainer",
+    "plan_id": "stage1.ffn_attention_allocation",
+    "study_identity_sha256": "23234a4615c571281934db34015b960a1d7572d44d513ed118cdb16f08f1a882",
+    "expected_usd": 0.88,
+    "hard_cap_usd": 1.9078,
+    "authorized_stages": [],
+    "stage_conditions": {
+      "identity:configs/stages/stage-1/ffn_attention_allocation/round.json": "3a179c0893f14e1b093f3e90384e73e2a21a3217a63da1348edd838f632a80d7",
+      "identity:configs/stages/stage-1/ffn_attention_allocation/design.json": "a9bbab6990795b64c94dd840b219d155caaec78292aca58e7d1ea92db88a0c19",
+      "identity:configs/stages/stage-1/ffn_attention_allocation/selection.json": "5405e0c3dddd224572866d735bca9318f37e83a09590fe6655f5e2eabc704965",
+      "identity:logs/stages/stage-1/ffn_attention_allocation/plans/structures.json": "f7603eafb4821aab0e4d3fcfef389c705d59bfceaeeb025068df4d14991a900d",
+      "build_arm": "ffn_attention_allocation",
+      "round_sha256": "3a179c0893f14e1b093f3e90384e73e2a21a3217a63da1348edd838f632a80d7",
+      "design_sha256": "a9bbab6990795b64c94dd840b219d155caaec78292aca58e7d1ea92db88a0c19",
+      "selection_sha256": "5405e0c3dddd224572866d735bca9318f37e83a09590fe6655f5e2eabc704965",
+      "structures_sha256": "f7603eafb4821aab0e4d3fcfef389c705d59bfceaeeb025068df4d14991a900d",
+      "resume_from": "",
+      "kind": "faa_build",
+      "study": "FAA",
+      "dry_run": "false",
+      "grant": "logs/stages/stage-1/ffn_attention_allocation/budget/approvals/faa_build_grant.json",
+      "grant_sha256": "e83d61a23874bd58f01fb3592eb6ac464b634048adade3484a69c7fdab506e7f",
+      "gpus": "{\"NVIDIA L40S\": 1.11}",
+      "gpu_count_max": "1",
+      "envelope": "{\"ceiling_usd\": 1.9078, \"spent_usd\": 0.0, \"remaining_usd\": 1.9078, \"runs\": []}",
+      "live_position": "{\"fetched_utc\": \"2026-12-23T16:02:37+00:00\", \"provider_billed_usd\": 1503.7963, \"committed_usd\": 1503.8004, \"project_cap_usd\": 1565.0, \"project_remaining_usd\": 61.1996, \"account_pods\": [], \"account_volumes\": [], \"balance_usd\": 61.2032636824, \"spend_per_hour\": 0.0, \"rule\": \"shared.project_position: mixed_governance.position + engineering-campaign subruns\", \"unposted_sessions\": 1, \"campaign_unposted\": 0, \"campaign_teardown_confirmed_by\": {\"subrun record\": 25, \"reconciliation\": 30}}"
+    },
+    "scope_note": "both arms' initializations from the original teacher (FFN + attention, teacher-parent), gated, checked, smoke-loaded in vLLM and put on the relay with their records; no training, no eval-set-1",
+    "authorizes_engineering_validation": false,
+    "authorizes_formal": true,
+    "authorizes_training": true,
+    "authorizes_evaluation": true,
+    "authorizes_teacher_generation": false,
+    "authorizes_paid_storage": false,
+    "authorized_session_commit": null,
+    "harness_source_digest": "57906f1e14ced69f2a2fc25106bc1e027c546ff8fa75d08807676dc76a3da5a7",
+    "harness_source_files": [
+      "src/aadistill/__init__.py",
+      "src/aadistill/data/__init__.py",
+      "src/aadistill/data/cleaning.py",
+      "src/aadistill/data/code_exec.py",
+      "src/aadistill/data/dataset.py",
+      "src/aadistill/data/diversity.py",
+      "src/aadistill/data/e5_pack.py",
+      "src/aadistill/data/extra_stream.py",
+      "src/aadistill/data/ladder.py",
+      "src/aadistill/data/mixture.py",
+      "src/aadistill/data/nested_ladder.py",
+      "src/aadistill/data/paired_corpus.py",
+      "src/aadistill/data/prefix_split.py",
+      "src/aadistill/data/recovery.py",
+      "src/aadistill/data/sequence_packing.py",
+      "src/aadistill/data/sessions.py",
+      "src/aadistill/data/target_policy.py",
+      "src/aadistill/data/target_quality.py",
+      "src/aadistill/data/token_documents.py",
+      "src/aadistill/data/tool_calls.py",
+      "src/aadistill/data/tools.py",
+      "src/aadistill/data/verify.py",
+      "src/aadistill/evaluation/__init__.py",
+      "src/aadistill/evaluation/behavior.py",
+      "src/aadistill/evaluation/capability.py",
+      "src/aadistill/evaluation/degeneration.py",
+      "src/aadistill/evaluation/eval_registry.py",
+      "src/aadistill/evaluation/function_error.py",
+      "src/aadistill/evaluation/general_text.py",
+      "src/aadistill/evaluation/init_nll.py",
+      "src/aadistill/evaluation/isolation.py",
+      "src/aadistill/evaluation/oracle_reasoning.py",
+      "src/aadistill/evaluation/paired_stats.py",
+      "src/aadistill/evaluation/protocol_field.py",
+      "src/aadistill/evaluation/strict_answer.py",
+      "src/aadistill/evaluation/usable_rollout.py",
+      "src/aadistill/governance/__init__.py",
+      "src/aadistill/governance/artifact_manifest.py",
+      "src/aadistill/governance/authorization.py",
+      "src/aadistill/governance/closure.py",
+      "src/aadistill/governance/grant.py",
+      "src/aadistill/governance/post_freeze.py",
+      "src/aadistill/infrastructure/__init__.py",
+      "src/aadistill/infrastructure/artifact_gate.py",
+      "src/aadistill/infrastructure/budget.py",
+      "src/aadistill/infrastructure/bundle_transport.py",
+      "src/aadistill/infrastructure/env.py",
+      "src/aadistill/infrastructure/failure_signature.py",
+      "src/aadistill/infrastructure/log_relay.py",
+      "src/aadistill/infrastructure/manifest.py",
+      "src/aadistill/infrastructure/provider.py",
+      "src/aadistill/infrastructure/remote.py",
+      "src/aadistill/infrastructure/session.py",
+      "src/aadistill/infrastructure/session_prechecks.py",
+      "src/aadistill/infrastructure/session_runner.py",
+      "src/aadistill/infrastructure/source_identity.py",
+      "src/aadistill/infrastructure/transfer.py",
+      "src/aadistill/infrastructure/watchdog.py",
+      "src/aadistill/initialization/__init__.py",
+      "src/aadistill/initialization/adapters/__init__.py",
+      "src/aadistill/initialization/adapters/families.py",
+      "src/aadistill/initialization/adapters/projected_residual.py",
+      "src/aadistill/initialization/adapters/projected_residual_vllm.py",
+      "src/aadistill/initialization/adapters/qwen3.py",
+      "src/aadistill/initialization/adapters/recurrent_depth.py",
+      "src/aadistill/initialization/adapters/recurrent_depth_vllm.py",
+      "src/aadistill/initialization/baseline.py",
+      "src/aadistill/initialization/calibration/__init__.py",
+      "src/aadistill/initialization/calibration/batching.py",
+      "src/aadistill/initialization/calibration/datasets.py",
+      "src/aadistill/initialization/calibration/items.py",
+      "src/aadistill/initialization/calibration/packing.py",
+      "src/aadistill/initialization/calibration/profiles.py",
+      "src/aadistill/initialization/device.py",
+      "src/aadistill/initialization/execution.py",
+      "src/aadistill/initialization/operators/__init__.py",
+      "src/aadistill/initialization/operators/_common.py",
+      "src/aadistill/initialization/operators/attention/__init__.py",
+      "src/aadistill/initialization/operators/attention/gqa/__init__.py",
+      "src/aadistill/initialization/operators/attention/gqa/_common.py",
+      "src/aadistill/initialization/operators/attention/gqa/_statistics.py",
+      "src/aadistill/initialization/operators/attention/gqa/activation_importance.py",
+      "src/aadistill/initialization/operators/attention/gqa/causal_kl.py",
+      "src/aadistill/initialization/operators/attention/gqa/weight_proxy.py",
+      "src/aadistill/initialization/operators/base.py",
+      "src/aadistill/initialization/operators/composite/__init__.py",
+      "src/aadistill/initialization/operators/composite/stage1_sandwich.py",
+      "src/aadistill/initialization/operators/depth/__init__.py",
+      "src/aadistill/initialization/operators/depth/_common.py",
+      "src/aadistill/initialization/operators/depth/causal_kl_greedy.py",
+      "src/aadistill/initialization/operators/depth/positional.py",
+      "src/aadistill/initialization/operators/ffn/__init__.py",
+      "src/aadistill/initialization/operators/ffn/dense/__init__.py",
+      "src/aadistill/initialization/operators/ffn/dense/activation_importance.py",
+      "src/aadistill/initialization/operators/register.py",
+      "src/aadistill/initialization/operators/width/__init__.py",
+      "src/aadistill/initialization/operators/width/residual/__init__.py",
+      "src/aadistill/initialization/operators/width/residual/global_pca.py",
+      "src/aadistill/initialization/planning/__init__.py",
+      "src/aadistill/initialization/planning/depth_selection.py",
+      "src/aadistill/initialization/planning/fixed_path.py",
+      "src/aadistill/initialization/planning/frozen_mapping.py",
+      "src/aadistill/initialization/planning/generation.py",
+      "src/aadistill/initialization/planning/generation_compat.py",
+      "src/aadistill/initialization/planning/isolation.py",
+      "src/aadistill/initialization/planning/layer_merge.py",
+      "src/aadistill/initialization/planning/metrics.py",
+      "src/aadistill/initialization/planning/operator_config.py",
+      "src/aadistill/initialization/planning/ranking.py",
+      "src/aadistill/initialization/planning/recovery.py",
+      "src/aadistill/initialization/planning/search.py",
+      "src/aadistill/initialization/planning/stage1_import.py",
+      "src/aadistill/initialization/planning/stage1_selection.py",
+      "src/aadistill/initialization/scoring/__init__.py",
+      "src/aadistill/initialization/scoring/batches.py",
+      "src/aadistill/initialization/scoring/content.py",
+      "src/aadistill/initialization/scoring/kl_reference.py",
+      "src/aadistill/initialization/scoring/objective.py",
+      "src/aadistill/initialization/scoring/output_head.py",
+      "src/aadistill/initialization/scoring/positions.py",
+      "src/aadistill/initialization/scoring/protocol_identity.py",
+      "src/aadistill/initialization/scoring/reference_store.py",
+      "src/aadistill/initialization/scoring/rows.py",
+      "src/aadistill/initialization/scoring/support.py",
+      "src/aadistill/initialization/specs/__init__.py",
+      "src/aadistill/initialization/specs/arch.py",
+      "src/aadistill/initialization/specs/artifact.py",
+      "src/aadistill/initialization/specs/identity_collapse.py",
+      "src/aadistill/initialization/specs/materialization.py",
+      "src/aadistill/initialization/specs/metrics.py",
+      "src/aadistill/initialization/specs/state.py",
+      "src/aadistill/initialization/statistics/__init__.py",
+      "src/aadistill/initialization/statistics/collect.py",
+      "src/aadistill/initialization/statistics/contribution.py",
+      "src/aadistill/initialization/statistics/end_residual.py",
+      "src/aadistill/initialization/statistics/layer_importance.py",
+      "src/aadistill/initialization/statistics/response_margin.py",
+      "src/aadistill/initialization/statistics/reweight.py",
+      "src/aadistill/initialization/statistics/spec.py",
+      "src/aadistill/initialization/statistics/window_residual.py",
+      "src/aadistill/initialization/transforms/__init__.py",
+      "src/aadistill/initialization/transforms/nll_gate.py",
+      "src/aadistill/initialization/transforms/project.py",
+      "src/aadistill/initialization/transforms/projected_residual.py",
+      "src/aadistill/initialization/transforms/sandwich.py",
+      "src/aadistill/models/__init__.py",
+      "src/aadistill/models/cost_model.py",
+      "src/aadistill/models/quant.py",
+      "src/aadistill/models/student.py",
+      "src/aadistill/models/teacher.py",
+      "src/aadistill/models/tokenizer_contract.py",
+      "src/aadistill/rollout/__init__.py",
+      "src/aadistill/rollout/engines.py",
+      "src/aadistill/rollout/generate.py",
+      "src/aadistill/rollout/snapshots.py",
+      "src/aadistill/runtime/__init__.py",
+      "src/aadistill/runtime/cost.py",
+      "src/aadistill/runtime/cpu_test_env.py",
+      "src/aadistill/runtime/device_handoff.py",
+      "src/aadistill/runtime/durable_store.py",
+      "src/aadistill/runtime/hub_capacity.py",
+      "src/aadistill/runtime/leaf_durability.py",
+      "src/aadistill/runtime/pod_environment.py",
+      "src/aadistill/runtime/run_layout.py",
+      "src/aadistill/runtime/setup_steps.py",
+      "src/aadistill/runtime/staging_contract.py",
+      "src/aadistill/runtime/telemetry.py",
+      "src/aadistill/training/__init__.py",
+      "src/aadistill/training/accounting.py",
+      "src/aadistill/training/hidden_state.py",
+      "src/aadistill/training/lineage.py",
+      "src/aadistill/training/lora.py",
+      "src/aadistill/training/topk_kd.py",
+      "src/aadistill/training/train.py",
+      "scripts/stages/stage-1/depth_merge/__init__.py",
+      "scripts/stages/stage-1/depth_merge/common.py",
+      "scripts/stages/stage-1/depth_merge/merge.py",
+      "scripts/stages/stage-1/depth_merge/split.py",
+      "scripts/stages/stage-1/depth_merge/build_driver.py",
+      "scripts/stages/stage-1/depth_merge/train_driver.py",
+      "scripts/stages/stage-1/depth_merge/plan.py",
+      "scripts/stages/stage-1/depth_merge/session.py",
+      "scripts/stages/stage-1/depth_merge/launch.py",
+      "scripts/stages/stage-1/depth_merge/attempt_budget.py",
+      "scripts/stages/stage-1/depth_merge/analysis.py",
+      "scripts/stages/stage-1/depth_recurrence/__init__.py",
+      "scripts/stages/stage-1/depth_recurrence/schedule.py",
+      "scripts/stages/stage-1/depth_recurrence/launch.py",
+      "scripts/stages/stage-1/depth_recurrence/engine_check.py",
+      "scripts/stages/stage-1/single_operator_budget/__init__.py",
+      "scripts/stages/stage-1/single_operator_budget/common.py",
+      "scripts/stages/stage-1/single_operator_budget/train_driver.py",
+      "scripts/stages/stage-1/single_operator_budget/completion.py",
+      "scripts/stages/stage-1/single_operator_budget/launch.py",
+      "scripts/stages/stage-1/single_operator_budget/analysis.py",
+      "scripts/stages/stage-1/teacher_parent_initialization/__init__.py",
+      "scripts/stages/stage-1/teacher_parent_initialization/init_driver.py",
+      "scripts/stages/stage-1/teacher_parent_initialization/train_driver.py",
+      "scripts/stages/stage-1/teacher_parent_initialization/relay.py",
+      "scripts/stages/stage-1/teacher_parent_initialization/plan.py",
+      "scripts/stages/stage-1/teacher_parent_initialization/analysis.py",
+      "scripts/stages/stage-1/teacher_parent_initialization/b_evidence.py",
+      "scripts/stages/stage-1/reasoning_inheritance/analysis.py",
+      "scripts/stages/stage-1/reasoning_inheritance/layer_merge.py",
+      "scripts/stages/stage-1/reasoning_inheritance/layer_merge_analysis.py",
+      "scripts/stages/stage-1/reasoning_inheritance/driver.py",
+      "scripts/stages/stage-1/reasoning_inheritance/launch.py",
+      "scripts/stages/stage-1/reasoning_inheritance/layer_merge_launch.py",
+      "scripts/stages/stage-2/teacher_modes/a1_units.py",
+      "scripts/stages/stage-2/teacher_modes/training_plan.py",
+      "scripts/stages/stage-2/teacher_modes/packed_training_plan.py",
+      "scripts/stages/stage-2/teacher_modes/packed_full_search.py",
+      "scripts/stages/stage-2/teacher_modes/full_search.py",
+      "scripts/stages/stage-0/calibration_volume/score_battery.py",
+      "scripts/stages/stage-0/calibration_volume/run_battery.py",
+      "scripts/shared/evaluation/uncapped_eval.py",
+      "scripts/shared/evaluation/eval_set_scoring.py",
+      "scripts/shared/training/train_stage3.py",
+      "scripts/shared/training/initialization_provenance.py",
+      "scripts/shared/rollout/vllm_plugin_path.py",
+      "scripts/shared/rollout/vllm_plugin/aadistill_vllm_plugin-1.0.dist-info/entry_points.txt",
+      "scripts/shared/study_engineering.py",
+      "scripts/stages/stage-1/depth_merge/pair_driver.py",
+      "scripts/shared/pod/parallel_units.py",
+      "scripts/stages/stage-1/ffn_attention_allocation/__init__.py",
+      "scripts/stages/stage-1/ffn_attention_allocation/common.py",
+      "scripts/stages/stage-1/ffn_attention_allocation/structures.py",
+      "scripts/stages/stage-1/ffn_attention_allocation/selection.py",
+      "scripts/stages/stage-1/ffn_attention_allocation/design.py",
+      "scripts/stages/stage-1/ffn_attention_allocation/plans.py",
+      "scripts/stages/stage-1/ffn_attention_allocation/inits.py",
+      "scripts/stages/stage-1/ffn_attention_allocation/baseline.py",
+      "scripts/stages/stage-1/ffn_attention_allocation/build_driver.py",
+      "scripts/stages/stage-1/ffn_attention_allocation/quote.py",
+      "scripts/stages/stage-1/ffn_attention_allocation/readiness.py",
+      "scripts/stages/stage-1/ffn_attention_allocation/launch.py",
+      "scripts/stages/stage-1/single_operator_budget/phase1_driver.py",
+      "scripts/stages/stage-1/single_operator_budget/structures.py",
+      "scripts/stages/stage-2/teacher_modes/full_search.py",
+      "scripts/shared/pod/teacher_cache.py"
+    ],
+    "per_launch_hard_usd": 1.9078,
+    "provenance_commit": "b385fead84024d414c8860491480f2558d25f98a",
+    "enforcement": "the launcher refuses a pod unless this artifact is bound to the study identity and the harness on disk, is not a dry run, has not been used, and its hard cap covers the planned all-in bound and fits the project cap as the provider bills it at launch; setup re-checks the binding on the pod; one artifact funds one run inside the grant's envelope",
+    "authorization_sha256": "11b66eff62aa6af38c35f1d3557762c1bc85b703b00e6f6d468646ebac7c5d34"
+  },
+  "session_plan_hash": "23234a4615c571281934db34015b960a1d7572d44d513ed118cdb16f08f1a882",
+  "harness_source_digest": "57906f1e14ced69f2a2fc25106bc1e027c546ff8fa75d08807676dc76a3da5a7",
+  "harness_source_files": [
+    "scripts/shared/evaluation/eval_set_scoring.py",
+    "scripts/shared/evaluation/uncapped_eval.py",
+    "scripts/shared/pod/parallel_units.py",
+    "scripts/shared/pod/teacher_cache.py",
+    "scripts/shared/rollout/vllm_plugin/aadistill_vllm_plugin-1.0.dist-info/entry_points.txt",
+    "scripts/shared/rollout/vllm_plugin_path.py",
+    "scripts/shared/study_engineering.py",
+    "scripts/shared/training/initialization_provenance.py",
+    "scripts/shared/training/train_stage3.py",
+    "scripts/stages/stage-0/calibration_volume/run_battery.py",
+    "scripts/stages/stage-0/calibration_volume/score_battery.py",
+    "scripts/stages/stage-1/depth_merge/__init__.py",
+    "scripts/stages/stage-1/depth_merge/analysis.py",
+    "scripts/stages/stage-1/depth_merge/attempt_budget.py",
+    "scripts/stages/stage-1/depth_merge/build_driver.py",
+    "scripts/stages/stage-1/depth_merge/common.py",
+    "scripts/stages/stage-1/depth_merge/launch.py",
+    "scripts/stages/stage-1/depth_merge/merge.py",
+    "scripts/stages/stage-1/depth_merge/pair_driver.py",
+    "scripts/stages/stage-1/depth_merge/plan.py",
+    "scripts/stages/stage-1/depth_merge/session.py",
+    "scripts/stages/stage-1/depth_merge/split.py",
+    "scripts/stages/stage-1/depth_merge/train_driver.py",
+    "scripts/stages/stage-1/depth_recurrence/__init__.py",
+    "scripts/stages/stage-1/depth_recurrence/engine_check.py",
+    "scripts/stages/stage-1/depth_recurrence/launch.py",
+    "scripts/stages/stage-1/depth_recurrence/schedule.py",
+    "scripts/stages/stage-1/ffn_attention_allocation/__init__.py",
+    "scripts/stages/stage-1/ffn_attention_allocation/baseline.py",
+    "scripts/stages/stage-1/ffn_attention_allocation/build_driver.py",
+    "scripts/stages/stage-1/ffn_attention_allocation/common.py",
+    "scripts/stages/stage-1/ffn_attention_allocation/design.py",
+    "scripts/stages/stage-1/ffn_attention_allocation/inits.py",
+    "scripts/stages/stage-1/ffn_attention_allocation/launch.py",
+    "scripts/stages/stage-1/ffn_attention_allocation/plans.py",
+    "scripts/stages/stage-1/ffn_attention_allocation/quote.py",
+    "scripts/stages/stage-1/ffn_attention_allocation/readiness.py",
+    "scripts/stages/stage-1/ffn_attention_allocation/selection.py",
+    "scripts/stages/stage-1/ffn_attention_allocation/structures.py",
+    "scripts/stages/stage-1/reasoning_inheritance/analysis.py",
+    "scripts/stages/stage-1/reasoning_inheritance/driver.py",
+    "scripts/stages/stage-1/reasoning_inheritance/launch.py",
+    "scripts/stages/stage-1/reasoning_inheritance/layer_merge.py",
+    "scripts/stages/stage-1/reasoning_inheritance/layer_merge_analysis.py",
+    "scripts/stages/stage-1/reasoning_inheritance/layer_merge_launch.py",
+    "scripts/stages/stage-1/single_operator_budget/__init__.py",
+    "scripts/stages/stage-1/single_operator_budget/analysis.py",
+    "scripts/stages/stage-1/single_operator_budget/common.py",
+    "scripts/stages/stage-1/single_operator_budget/completion.py",
+    "scripts/stages/stage-1/single_operator_budget/launch.py",
+    "scripts/stages/stage-1/single_operator_budget/phase1_driver.py",
+    "scripts/stages/stage-1/single_operator_budget/structures.py",
+    "scripts/stages/stage-1/single_operator_budget/train_driver.py",
+    "scripts/stages/stage-1/teacher_parent_initialization/__init__.py",
+    "scripts/stages/stage-1/teacher_parent_initialization/analysis.py",
+    "scripts/stages/stage-1/teacher_parent_initialization/b_evidence.py",
+    "scripts/stages/stage-1/teacher_parent_initialization/init_driver.py",
+    "scripts/stages/stage-1/teacher_parent_initialization/plan.py",
+    "scripts/stages/stage-1/teacher_parent_initialization/relay.py",
+    "scripts/stages/stage-1/teacher_parent_initialization/train_driver.py",
+    "scripts/stages/stage-2/teacher_modes/a1_units.py",
+    "scripts/stages/stage-2/teacher_modes/full_search.py",
+    "scripts/stages/stage-2/teacher_modes/full_search.py",
+    "scripts/stages/stage-2/teacher_modes/packed_full_search.py",
+    "scripts/stages/stage-2/teacher_modes/packed_training_plan.py",
+    "scripts/stages/stage-2/teacher_modes/training_plan.py",
+    "src/aadistill/__init__.py",
+    "src/aadistill/data/__init__.py",
+    "src/aadistill/data/cleaning.py",
+    "src/aadistill/data/code_exec.py",
+    "src/aadistill/data/dataset.py",
+    "src/aadistill/data/diversity.py",
+    "src/aadistill/data/e5_pack.py",
+    "src/aadistill/data/extra_stream.py",
+    "src/aadistill/data/ladder.py",
+    "src/aadistill/data/mixture.py",
+    "src/aadistill/data/nested_ladder.py",
+    "src/aadistill/data/paired_corpus.py",
+    "src/aadistill/data/prefix_split.py",
+    "src/aadistill/data/recovery.py",
+    "src/aadistill/data/sequence_packing.py",
+    "src/aadistill/data/sessions.py",
+    "src/aadistill/data/target_policy.py",
+    "src/aadistill/data/target_quality.py",
+    "src/aadistill/data/token_documents.py",
+    "src/aadistill/data/tool_calls.py",
+    "src/aadistill/data/tools.py",
+    "src/aadistill/data/verify.py",
+    "src/aadistill/evaluation/__init__.py",
+    "src/aadistill/evaluation/behavior.py",
+    "src/aadistill/evaluation/capability.py",
+    "src/aadistill/evaluation/degeneration.py",
+    "src/aadistill/evaluation/eval_registry.py",
+    "src/aadistill/evaluation/function_error.py",
+    "src/aadistill/evaluation/general_text.py",
+    "src/aadistill/evaluation/init_nll.py",
+    "src/aadistill/evaluation/isolation.py",
+    "src/aadistill/evaluation/oracle_reasoning.py",
+    "src/aadistill/evaluation/paired_stats.py",
+    "src/aadistill/evaluation/protocol_field.py",
+    "src/aadistill/evaluation/strict_answer.py",
+    "src/aadistill/evaluation/usable_rollout.py",
+    "src/aadistill/governance/__init__.py",
+    "src/aadistill/governance/artifact_manifest.py",
+    "src/aadistill/governance/authorization.py",
+    "src/aadistill/governance/closure.py",
+    "src/aadistill/governance/grant.py",
+    "src/aadistill/governance/post_freeze.py",
+    "src/aadistill/infrastructure/__init__.py",
+    "src/aadistill/infrastructure/artifact_gate.py",
+    "src/aadistill/infrastructure/budget.py",
+    "src/aadistill/infrastructure/bundle_transport.py",
+    "src/aadistill/infrastructure/env.py",
+    "src/aadistill/infrastructure/failure_signature.py",
+    "src/aadistill/infrastructure/log_relay.py",
+    "src/aadistill/infrastructure/manifest.py",
+    "src/aadistill/infrastructure/provider.py",
+    "src/aadistill/infrastructure/remote.py",
+    "src/aadistill/infrastructure/session.py",
+    "src/aadistill/infrastructure/session_prechecks.py",
+    "src/aadistill/infrastructure/session_runner.py",
+    "src/aadistill/infrastructure/source_identity.py",
+    "src/aadistill/infrastructure/transfer.py",
+    "src/aadistill/infrastructure/watchdog.py",
+    "src/aadistill/initialization/__init__.py",
+    "src/aadistill/initialization/adapters/__init__.py",
+    "src/aadistill/initialization/adapters/families.py",
+    "src/aadistill/initialization/adapters/projected_residual.py",
+    "src/aadistill/initialization/adapters/projected_residual_vllm.py",
+    "src/aadistill/initialization/adapters/qwen3.py",
+    "src/aadistill/initialization/adapters/recurrent_depth.py",
+    "src/aadistill/initialization/adapters/recurrent_depth_vllm.py",
+    "src/aadistill/initialization/baseline.py",
+    "src/aadistill/initialization/calibration/__init__.py",
+    "src/aadistill/initialization/calibration/batching.py",
+    "src/aadistill/initialization/calibration/datasets.py",
+    "src/aadistill/initialization/calibration/items.py",
+    "src/aadistill/initialization/calibration/packing.py",
+    "src/aadistill/initialization/calibration/profiles.py",
+    "src/aadistill/initialization/device.py",
+    "src/aadistill/initialization/execution.py",
+    "src/aadistill/initialization/operators/__init__.py",
+    "src/aadistill/initialization/operators/_common.py",
+    "src/aadistill/initialization/operators/attention/__init__.py",
+    "src/aadistill/initialization/operators/attention/gqa/__init__.py",
+    "src/aadistill/initialization/operators/attention/gqa/_common.py",
+    "src/aadistill/initialization/operators/attention/gqa/_statistics.py",
+    "src/aadistill/initialization/operators/attention/gqa/activation_importance.py",
+    "src/aadistill/initialization/operators/attention/gqa/causal_kl.py",
+    "src/aadistill/initialization/operators/attention/gqa/weight_proxy.py",
+    "src/aadistill/initialization/operators/base.py",
+    "src/aadistill/initialization/operators/composite/__init__.py",
+    "src/aadistill/initialization/operators/composite/stage1_sandwich.py",
+    "src/aadistill/initialization/operators/depth/__init__.py",
+    "src/aadistill/initialization/operators/depth/_common.py",
+    "src/aadistill/initialization/operators/depth/causal_kl_greedy.py",
+    "src/aadistill/initialization/operators/depth/positional.py",
+    "src/aadistill/initialization/operators/ffn/__init__.py",
+    "src/aadistill/initialization/operators/ffn/dense/__init__.py",
+    "src/aadistill/initialization/operators/ffn/dense/activation_importance.py",
+    "src/aadistill/initialization/operators/register.py",
+    "src/aadistill/initialization/operators/width/__init__.py",
+    "src/aadistill/initialization/operators/width/residual/__init__.py",
+    "src/aadistill/initialization/operators/width/residual/global_pca.py",
+    "src/aadistill/initialization/planning/__init__.py",
+    "src/aadistill/initialization/planning/depth_selection.py",
+    "src/aadistill/initialization/planning/fixed_path.py",
+    "src/aadistill/initialization/planning/frozen_mapping.py",
+    "src/aadistill/initialization/planning/generation.py",
+    "src/aadistill/initialization/planning/generation_compat.py",
+    "src/aadistill/initialization/planning/isolation.py",
+    "src/aadistill/initialization/planning/layer_merge.py",
+    "src/aadistill/initialization/planning/metrics.py",
+    "src/aadistill/initialization/planning/operator_config.py",
+    "src/aadistill/initialization/planning/ranking.py",
+    "src/aadistill/initialization/planning/recovery.py",
+    "src/aadistill/initialization/planning/search.py",
+    "src/aadistill/initialization/planning/stage1_import.py",
+    "src/aadistill/initialization/planning/stage1_selection.py",
+    "src/aadistill/initialization/scoring/__init__.py",
+    "src/aadistill/initialization/scoring/batches.py",
+    "src/aadistill/initialization/scoring/content.py",
+    "src/aadistill/initialization/scoring/kl_reference.py",
+    "src/aadistill/initialization/scoring/objective.py",
+    "src/aadistill/initialization/scoring/output_head.py",
+    "src/aadistill/initialization/scoring/positions.py",
+    "src/aadistill/initialization/scoring/protocol_identity.py",
+    "src/aadistill/initialization/scoring/reference_store.py",
+    "src/aadistill/initialization/scoring/rows.py",
+    "src/aadistill/initialization/scoring/support.py",
+    "src/aadistill/initialization/specs/__init__.py",
+    "src/aadistill/initialization/specs/arch.py",
+    "src/aadistill/initialization/specs/artifact.py",
+    "src/aadistill/initialization/specs/identity_collapse.py",
+    "src/aadistill/initialization/specs/materialization.py",
+    "src/aadistill/initialization/specs/metrics.py",
+    "src/aadistill/initialization/specs/state.py",
+    "src/aadistill/initialization/statistics/__init__.py",
+    "src/aadistill/initialization/statistics/collect.py",
+    "src/aadistill/initialization/statistics/contribution.py",
+    "src/aadistill/initialization/statistics/end_residual.py",
+    "src/aadistill/initialization/statistics/layer_importance.py",
+    "src/aadistill/initialization/statistics/response_margin.py",
+    "src/aadistill/initialization/statistics/reweight.py",
+    "src/aadistill/initialization/statistics/spec.py",
+    "src/aadistill/initialization/statistics/window_residual.py",
+    "src/aadistill/initialization/transforms/__init__.py",
+    "src/aadistill/initialization/transforms/nll_gate.py",
+    "src/aadistill/initialization/transforms/project.py",
+    "src/aadistill/initialization/transforms/projected_residual.py",
+    "src/aadistill/initialization/transforms/sandwich.py",
+    "src/aadistill/models/__init__.py",
+    "src/aadistill/models/cost_model.py",
+    "src/aadistill/models/quant.py",
+    "src/aadistill/models/student.py",
+    "src/aadistill/models/teacher.py",
+    "src/aadistill/models/tokenizer_contract.py",
+    "src/aadistill/rollout/__init__.py",
+    "src/aadistill/rollout/engines.py",
+    "src/aadistill/rollout/generate.py",
+    "src/aadistill/rollout/snapshots.py",
+    "src/aadistill/runtime/__init__.py",
+    "src/aadistill/runtime/cost.py",
+    "src/aadistill/runtime/cpu_test_env.py",
+    "src/aadistill/runtime/device_handoff.py",
+    "src/aadistill/runtime/durable_store.py",
+    "src/aadistill/runtime/hub_capacity.py",
+    "src/aadistill/runtime/leaf_durability.py",
+    "src/aadistill/runtime/pod_environment.py",
+    "src/aadistill/runtime/run_layout.py",
+    "src/aadistill/runtime/setup_steps.py",
+    "src/aadistill/runtime/staging_contract.py",
+    "src/aadistill/runtime/telemetry.py",
+    "src/aadistill/training/__init__.py",
+    "src/aadistill/training/accounting.py",
+    "src/aadistill/training/hidden_state.py",
+    "src/aadistill/training/lineage.py",
+    "src/aadistill/training/lora.py",
+    "src/aadistill/training/topk_kd.py",
+    "src/aadistill/training/train.py"
+  ],
+  "budget_plan": {
+    "price_per_hour": 1.11,
+    "authorized_usd": 1.9078,
+    "expected_minutes": 76.3,
+    "soft_stop_minutes": 90.615,
+    "artifact_recovery_reserve_minutes": 10.0,
+    "hard_terminate_minutes": 100.615,
+    "step_time": {
+      "seconds": 1.0,
+      "source": "unused: the validation is one phase (arms=0)",
+      "measured": true
+    },
+    "breakdown": [
+      {
+        "name": "setup",
+        "minutes": 25.0
+      },
+      {
+        "name": "train",
+        "minutes": 0.0
+      },
+      {
+        "name": "evaluate",
+        "minutes": 0.0
+      },
+      {
+        "name": "transfer",
+        "minutes": 5.0
+      },
+      {
+        "name": "FAA_faa_build",
+        "minutes": 46.3
+      }
+    ],
+    "soft_stop_reserves": [
+      {
+        "name": "closeout_and_teardown",
+        "minutes": 10.5
+      }
+    ],
+    "notes": [],
+    "soft_stop_reserve_minutes": 10.5,
+    "expected_usd": 1.4116,
+    "soft_stop_usd": 1.6764,
+    "artifact_recovery_reserve_usd": 0.185,
+    "hard_terminate_usd": 1.8614
+  },
+  "poll_lifetime": {
+    "ok": true,
+    "message": "polling 102.7 min: the plan's 100.6 min hard bound plus two 60 s polls (derived)",
+    "poll_limit_min": 102.7
+  },
+  "quoted_price_per_hour": 1.09,
+  "gpu_count": 1,
+  "stock_status": null,
+  "account_balance": {
+    "known": true,
+    "client_balance_usd": 61.2032636824,
+    "current_spend_per_hr": 0.0,
+    "min_balance_usd": 0.0,
+    "under_balance": false,
+    "error": null,
+    "required_usd": 1.8614,
+    "ok": true,
+    "why": "the provider account holds $61.2033 against the $1.8614 this session must be able to fund",
+    "_rule": "the provider account and this repository's allowances are different things and both must be sufficient; this is the provider half"
+  },
+  "account_resources": {
+    "checked": true,
+    "known": true,
+    "pods": [],
+    "network_volumes": [],
+    "error": null,
+    "accounted": [],
+    "unaccounted": [],
+    "ok": true,
+    "why": "the provider account holds only the 0 resource(s) the records account for"
+  },
+  "prechecks": [
+    {
+      "check": "the_study_is_open",
+      "ok": true,
+      "message": "FAA and its faa_build kind are open"
+    },
+    {
+      "check": "the_artifact_is_this_studys_and_unused",
+      "ok": true,
+      "message": "a FAA faa_build artifact, unused"
+    },
+    {
+      "check": "the_gpu_and_price_are_the_grants",
+      "ok": true,
+      "message": "1 x NVIDIA L40S at no more than $1.11/h for the pod, as granted"
+    },
+    {
+      "check": "all_in_within_cap",
+      "ok": true,
+      "message": "all-in $1.9078 over 101.865 min, inside $1.91"
+    },
+    {
+      "check": "the_storage_is_the_kinds",
+      "ok": true,
+      "message": "Container Disk 100 GB of the kind's 100 GB; no network volume"
+    },
+    {
+      "check": "the_study_identity_is_the_authorized_one",
+      "ok": true,
+      "message": "study identity 23234a4615c5 is the authorized one"
+    },
+    {
+      "check": "bound_files_are_in_the_session_commit",
+      "ok": true,
+      "message": "every bound file is in the session commit"
+    },
+    {
+      "check": "the_project_cap_holds_now",
+      "ok": true,
+      "message": "$1.91 inside the envelope ($1.9078) and the $61.1996 the project cap leaves now"
+    },
+    {
+      "check": "the_authorization_is_in_the_session_commit",
+      "ok": true,
+      "message": "the authorization is in session commit daa2b24e9bb2"
+    },
+    {
+      "check": "the_teardown_reserve_stays",
+      "ok": true,
+      "message": "the cap and the teardown reserve fit"
+    },
+    {
+      "check": "the_kind_records_are_the_bound_ones",
+      "ok": true,
+      "message": "the artifact binds this tree's records"
+    },
+    {
+      "check": "the_initialization_is_durable",
+      "ok": true,
+      "message": "a build session"
+    },
+    {
+      "check": "the_engine_validation_applies",
+      "ok": true,
+      "message": "no engine validation to reuse, or the reused record stands for this plan"
+    },
+    {
+      "check": "the_relay_has_room",
+      "ok": true,
+      "message": "the relay would accept the session's 8.52 GiB: 1 object(s), 8.52 GiB: ACCEPTED (200) 1/1 granted an upload action"
+    },
+    {
+      "check": "the_dev_box_has_room",
+      "ok": true,
+      "message": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_build_20261223_160231: 31.28 GiB free for the session's 0.50 GiB evidence bound"
+    },
+    {
+      "check": "the_launch_is_the_artifacts_attempt",
+      "ok": true,
+      "message": "the artifact binds no attempt terms (a kind without an attempt rule)"
+    },
+    {
+      "check": "the_pair_has_one_gpu_per_arm",
+      "ok": true,
+      "message": "a single-arm session on 1 GPU(s)"
+    }
+  ],
+  "all_in_bound": {
+    "billable_minutes": 101.865,
+    "price_per_hour": 1.11,
+    "container_disk_gb": 100,
+    "gpu_usd": 1.8845,
+    "disk_usd": 0.0232,
+    "all_in_usd": 1.9078,
+    "highest_price_inside_cap": 1.11
+  },
+  "storage": {
+    "container_disk_gb": 100,
+    "kind_container_disk_gb": 100,
+    "network_volume_id": null
+  },
+  "live_position": {
+    "fetched_utc": "2026-12-23T16:04:11+00:00",
+    "provider_billed_usd": 1503.7963,
+    "committed_usd": 1503.8004,
+    "project_cap_usd": 1565.0,
+    "project_remaining_usd": 61.1996,
+    "account_pods": [],
+    "account_volumes": [],
+    "balance_usd": 61.2032636824,
+    "spend_per_hour": 0.0,
+    "rule": "shared.project_position: mixed_governance.position + engineering-campaign subruns",
+    "unposted_sessions": 1,
+    "campaign_unposted": 0,
+    "campaign_teardown_confirmed_by": {
+      "subrun record": 25,
+      "reconciliation": 30
+    }
+  },
+  "envelope": {
+    "ceiling_usd": 1.9078,
+    "spent_usd": 0.0,
+    "remaining_usd": 1.9078,
+    "runs": [
+      {
+        "run_id": "faa_build_20261223_160231",
+        "usd": 0.0
+      }
+    ]
+  },
+  "relay_need": {
+    "need_bytes": 9150396416
+  },
+  "relay_room": "1 object(s), 8.52 GiB: ACCEPTED (200) 1/1 granted an upload action",
+  "dev_box_room": {
+    "free_bytes": 33586880512,
+    "bound_bytes": 536870912,
+    "path": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_build_20261223_160231"
+  },
+  "precheck": {
+    "relay_needed": [],
+    "relay_missing": [],
+    "relay_repos": {},
+    "relay_repo_files_listed": {},
+    "local_assets": [
+      "artifacts/stages/stage-2/teacher_modes/calibration_v3",
+      "artifacts/stages/stage-2/teacher_modes/state_eval_hybrid_v3"
+    ],
+    "local_missing": []
+  },
+  "acquisition": {
+    "create_attempts": 144,
+    "create_retry_seconds": 300.0,
+    "attempts": [
+      {
+        "draw": 1,
+        "attempt": 1,
+        "request": "d1a14ba2ee",
+        "placement": [],
+        "request_utc": "2026-12-23T16:04:14+00:00",
+        "terminate_after_utc": "2026-12-23T17:44:51Z",
+        "outcome": "capacity"
+      },
+      {
+        "draw": 1,
+        "attempt": 2,
+        "request": "d1a2c37566",
+        "placement": [],
+        "request_utc": "2026-12-23T16:09:15+00:00",
+        "terminate_after_utc": "2026-12-23T17:49:52Z",
+        "outcome": "created",
+        "pod_id": "33xzeel3ukho8y"
+      }
+    ]
+  },
+  "pod_id": "33xzeel3ukho8y",
+  "actual_price_per_hour": 1.09,
+  "pod_record": {
+    "dataCenterId": "US-MO-1",
+    "createdAt": "2026-12-23T16:09:16.395Z",
+    "costPerHr": null,
+    "cost": 1.09,
+    "machineId": null,
+    "name": "aadistill-stage1_ffn_attention_allocation-faa_build-d1a2c37566"
+  },
+  "start": {
+    "basis": "provider createdAt",
+    "request_utc": "2026-12-23T16:09:15+00:00",
+    "provider_created_utc": "2026-12-23T16:09:16.395Z",
+    "start_epoch": 1798042156.395
+  },
+  "provider_resource_created": true,
+  "one_use_grant_consumed": true,
+  "watchdog_journals": [
+    "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_build_20261223_160231/watchdog_33xzeel3ukho8y.jsonl"
+  ],
+  "watchdog_owns_pod": "33xzeel3ukho8y",
+  "billed_window_deadline_utc": "2026-12-23T17:49:53Z",
+  "terminate_after_utc": null,
+  "image_identity": {
+    "image_name": "runpod/pytorch:1.1.0-cu1300-torch291-ubuntu2404",
+    "observed": [
+      "595.112.07"
+    ],
+    "digest": "runpod/pytorch:1.1.0-cu1300-torch291-ubuntu2404@595.112.07"
+  },
+  "setup_environment": {
+    "BUNDLE_NAME": "aad_autoinit_daa2b24e.bundle",
+    "SESSION_ASSETS": "calibration_v3:artifacts/stages/stage-2/teacher_modes,state_eval_hybrid_v3:artifacts/stages/stage-2/teacher_modes",
+    "SESSION_AUTH_PATH": "logs/stages/stage-1/ffn_attention_allocation/runs/faa_build_20261223_160231/governance/authorization.json",
+    "SESSION_COMMIT": "daa2b24e9bb286ad18b9be77d38ddd08981640bf",
+    "SESSION_KIND": "stage1_ffn_attention_allocation",
+    "SESSION_PLAN_HASH": "23234a4615c571281934db34015b960a1d7572d44d513ed118cdb16f08f1a882",
+    "SESSION_RELAY_INPUTS": "[]",
+    "SESSION_SETUP_MARKERS": "ENV_READY REPO_READY ASSETS_STAGED TRAIN_ENV VLLM_READY TEACHER_READY AUTHORIZATION_OK SETUP_DONE",
+    "SESSION_STATUS": "/workspace/stage1_ffn_attention_allocation.status",
+    "SESSION_TEST_IGNORES": "",
+    "SESSION_TEST_PATHS": "",
+    "TEACHER_MODEL": "Qwen/Qwen3-4B",
+    "TEACHER_REVISION": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "TESTS_MAX_S": "600",
+    "UV_MAX_S": "1500"
+  },
+  "driver_job": {
+    "job_id": "stage1_ffn_attention_allocation_driver",
+    "pid": 2128,
+    "workdir": "/workspace/aad",
+    "command": "mkdir -p /workspace/aad/artifacts/audit/stage1_ffn_attention_allocation/faa_build_20261223_160231 && cd /workspace/aad && HF_HUB_OFFLINE=1 PYTHONPATH=/workspace/aad/src:/workspace/aad/scripts:/workspace/aad/scripts/stages/stage-1:/workspace/aad/scripts/stages/stage-0/calibration_volume /opt/train/bin/python scripts/stages/stage-1/ffn_attention_allocation/build_driver.py --run-id faa_build_20261223_160231 --out /workspace/aad/artifacts/audit/stage1_ffn_attention_allocation/faa_build_20261223_160231 --work /workspace/stage1_ffn_attention_allocation_work --status /workspace/stage1_ffn_attention_allocation.status --device cuda --vllm-python /opt/vllm/bin/python; grep -qE 'MARKER:(ALL_DONE|RUN_FAILED)' /workspace/stage1_ffn_attention_allocation.status || echo \"$(date -u +%Y-%m-%dT%H:%M:%SZ) MARKER:RUN_FAILED\" >> /workspace/stage1_ffn_attention_allocation.status",
+    "log_path": "/workspace/stage1_ffn_attention_allocation_run.log",
+    "status_path": "/workspace/stage1_ffn_attention_allocation.status",
+    "pid_path": "/workspace/jobs/stage1_ffn_attention_allocation_driver.pid",
+    "descriptor_path": "/workspace/jobs/stage1_ffn_attention_allocation_driver.job.json",
+    "exit_path": "/workspace/jobs/stage1_ffn_attention_allocation_driver.exit",
+    "started_utc": "2026-12-23T16:14:55Z",
+    "start_channel_closed": true,
+    "confirmed_by": "descriptor_probe"
+  },
+  "secure_rounds": 6,
+  "secured_files": {
+    "files": 11,
+    "pending": 0,
+    "listed": 11
+  },
+  "terminal": "ALL_DONE",
+  "local_hash_problems": [],
+  "checkpoints_fetched": [],
+  "final_listing": {
+    "utc": "2026-12-23T16:40:01Z",
+    "withdrawn": [],
+    "files": 11,
+    "mismatched": [],
+    "missing_here": [],
+    "n_bad": 0,
+    "verified": true
+  },
+  "required_products_secured": {
+    "ok": true,
+    "why": "every finished file is on the dev box (11 files, each sha256 equal to the pod's final listing)"
+  },
+  "teardown_gate": {
+    "allowed": true,
+    "emergency": false,
+    "failed_check": null,
+    "reason": "every teardown check passed",
+    "checks": {
+      "training_complete": true,
+      "evaluation_complete": true,
+      "artifact_manifest_created": true,
+      "required_files_present": true,
+      "final_streams_quiescent": true,
+      "archive_created": true,
+      "archive_contents_verified": true,
+      "transfer_complete": true,
+      "local_hashes_verified": true,
+      "checkpoint_hashes_matched": true,
+      "required_products_secured": true,
+      "report_inputs_verified": true
+    },
+    "incomplete_event_streams": []
+  },
+  "manifest_summary": {
+    "ok": true,
+    "entries": 9,
+    "missing": [],
+    "still_being_written": []
+  },
+  "final_pod_state": {
+    "exists": false,
+    "desired_status": "TERMINATED",
+    "billing": false
+  },
+  "provider_confirms_gone": true,
+  "cost": {
+    "price_per_hour": 1.09,
+    "elapsed_minutes": 30.96,
+    "actual_usd": 0.5624,
+    "extra_resources_usd": 0,
+    "authorized_usd": 1.9078,
+    "within_authorization": true
+  },
+  "passed": true,
+  "cleanup_is_not_success": "artifacts are collected and the pod is torn down on every path; the session outcome is decided by the driver's terminal marker alone",
+  "finished_utc": "2026-12-23T16:40:13+00:00"
+}

@@ -1,0 +1,274 @@
+{
+ "run_id": "faa_build_20261223_160231",
+ "gates": {
+  "FFN@3072": {
+   "artifact_digest": "e2c3cabb51322545805418d65a9be203119eb25ee5b12f468a636c99a3c9f31f",
+   "journal_artifact_digest": "e2c3cabb51322545805418d65a9be203119eb25ee5b12f468a636c99a3c9f31f",
+   "equal": true
+  },
+  "FFN@3840": {
+   "artifact_digest": "aac1b7e78f9ab996fe67a9b1fd484b118111b131a123ef1033476eae31d267ed",
+   "journal_artifact_digest": "aac1b7e78f9ab996fe67a9b1fd484b118111b131a123ef1033476eae31d267ed",
+   "equal": true
+  },
+  "ATTENTION@16": {
+   "artifact_digest": "2ccbe236195b98016a8b52c2e8a3d82591baec835cbdeaba37c32e020066bb8d",
+   "journal_artifact_digest": "2ccbe236195b98016a8b52c2e8a3d82591baec835cbdeaba37c32e020066bb8d",
+   "equal": true
+  }
+ },
+ "started_utc": "2026-12-23T16:15:03Z",
+ "root": {
+  "verified": [
+   "model-00001-of-00003.safetensors",
+   "model-00002-of-00003.safetensors",
+   "model-00003-of-00003.safetensors"
+  ],
+  "root_teacher_id": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c",
+  "root_teacher_sha256": "a8b9dec375a8f2c5238cac67e7542b3cbaed02d02385e08b05806a75be911192"
+ },
+ "seconds_teacher": 8.9,
+ "ffn": {
+  "config_hash": "58c86cde00f2dad8c16214f156607a49c2c91f828bcb74eaac5a6e0118169dfc",
+  "profile_id": "calib.hybrid_d4_base@v2",
+  "children": {
+   "gate_3072": {
+    "intermediate_size": 3072,
+    "artifact_digest": "e2c3cabb51322545805418d65a9be203119eb25ee5b12f468a636c99a3c9f31f",
+    "result_spec_hash": "781870802ea75969835419f9863e6694d0a42fa39a49df132f66e38dfa2d78cb",
+    "trace": {
+     "source": "activation_importance_topk",
+     "micro_batch_size": 1,
+     "calibration_batch_packing": "original_order_v1",
+     "forward_context": {
+      "packing": "sequential_truncate_v1",
+      "truncate": true,
+      "materialization": "prefix_restart_v1",
+      "shuffle": "sha256_keyed_v1",
+      "attention": "causal_continuous_positions_v1",
+      "sequence_length": 8192,
+      "shuffle_seed": 20261105
+     },
+     "scoring_positions": {
+      "position_policy": "positions.supervised_target_v1@v1",
+      "position_policy_hash": "f5991d9abffee32f3cf237b25ea609b23711418c70382309282fa7f7b5d20a12",
+      "n_items": 558,
+      "token_axis": {
+       "form": "select",
+       "positions": 569270,
+       "active": 211203,
+       "weight_total": 211203.0
+      },
+      "prediction_axis": {
+       "form": "select",
+       "positions": 568712,
+       "active": 211203,
+       "weight_total": 211203.0
+      }
+     },
+     "kept_fraction": 0.3157894736842105,
+     "scoring_content": {
+      "schema": "aadistill.autoinit.scoring_content/v1",
+      "scoring_content_sha256": "825b58623f9a2d0700c149a2f63a446da276b59b15c9e5b17ddb10f4018551db",
+      "position_policy": "positions.supervised_target_v1@v1",
+      "position_policy_hash": "f5991d9abffee32f3cf237b25ea609b23711418c70382309282fa7f7b5d20a12",
+      "reads_tags": [
+       "assistant"
+      ],
+      "n_items": 558,
+      "prediction_positions": 568712,
+      "active_prediction_positions": 211203
+     }
+    }
+   },
+   "gate_3840": {
+    "intermediate_size": 3840,
+    "artifact_digest": "aac1b7e78f9ab996fe67a9b1fd484b118111b131a123ef1033476eae31d267ed",
+    "result_spec_hash": "9f7f18ee319da93a5c7f1e52880aabbab499804d0ef8b51014325a77baa14063",
+    "trace": {
+     "source": "activation_importance_topk",
+     "micro_batch_size": 1,
+     "calibration_batch_packing": "original_order_v1",
+     "forward_context": {
+      "packing": "sequential_truncate_v1",
+      "truncate": true,
+      "materialization": "prefix_restart_v1",
+      "shuffle": "sha256_keyed_v1",
+      "attention": "causal_continuous_positions_v1",
+      "sequence_length": 8192,
+      "shuffle_seed": 20261105
+     },
+     "scoring_positions": {
+      "position_policy": "positions.supervised_target_v1@v1",
+      "position_policy_hash": "f5991d9abffee32f3cf237b25ea609b23711418c70382309282fa7f7b5d20a12",
+      "n_items": 558,
+      "token_axis": {
+       "form": "select",
+       "positions": 569270,
+       "active": 211203,
+       "weight_total": 211203.0
+      },
+      "prediction_axis": {
+       "form": "select",
+       "positions": 568712,
+       "active": 211203,
+       "weight_total": 211203.0
+      }
+     },
+     "kept_fraction": 0.39473684210526316,
+     "scoring_content": {
+      "schema": "aadistill.autoinit.scoring_content/v1",
+      "scoring_content_sha256": "825b58623f9a2d0700c149a2f63a446da276b59b15c9e5b17ddb10f4018551db",
+      "position_policy": "positions.supervised_target_v1@v1",
+      "position_policy_hash": "f5991d9abffee32f3cf237b25ea609b23711418c70382309282fa7f7b5d20a12",
+      "reads_tags": [
+       "assistant"
+      ],
+      "n_items": 558,
+      "prediction_positions": 568712,
+      "active_prediction_positions": 211203
+     }
+    }
+   },
+   "faa_ffn3200_q24": {
+    "intermediate_size": 3200,
+    "artifact_digest": "101b99e9243a462204bc12630cd4d9d3ddbd5e9d08155477a99df93f0719b710",
+    "result_spec_hash": "9e7468d54d78281f23d21c31e87385f26ea1e8465d77848aacef86a9665d2dac",
+    "trace": {
+     "source": "activation_importance_topk",
+     "micro_batch_size": 1,
+     "calibration_batch_packing": "original_order_v1",
+     "forward_context": {
+      "packing": "sequential_truncate_v1",
+      "truncate": true,
+      "materialization": "prefix_restart_v1",
+      "shuffle": "sha256_keyed_v1",
+      "attention": "causal_continuous_positions_v1",
+      "sequence_length": 8192,
+      "shuffle_seed": 20261105
+     },
+     "scoring_positions": {
+      "position_policy": "positions.supervised_target_v1@v1",
+      "position_policy_hash": "f5991d9abffee32f3cf237b25ea609b23711418c70382309282fa7f7b5d20a12",
+      "n_items": 558,
+      "token_axis": {
+       "form": "select",
+       "positions": 569270,
+       "active": 211203,
+       "weight_total": 211203.0
+      },
+      "prediction_axis": {
+       "form": "select",
+       "positions": 568712,
+       "active": 211203,
+       "weight_total": 211203.0
+      }
+     },
+     "kept_fraction": 0.32894736842105265,
+     "scoring_content": {
+      "schema": "aadistill.autoinit.scoring_content/v1",
+      "scoring_content_sha256": "825b58623f9a2d0700c149a2f63a446da276b59b15c9e5b17ddb10f4018551db",
+      "position_policy": "positions.supervised_target_v1@v1",
+      "position_policy_hash": "f5991d9abffee32f3cf237b25ea609b23711418c70382309282fa7f7b5d20a12",
+      "reads_tags": [
+       "assistant"
+      ],
+      "n_items": 558,
+      "prediction_positions": 568712,
+      "active_prediction_positions": 211203
+     }
+    }
+   },
+   "faa_ffn4480_q8": {
+    "intermediate_size": 4480,
+    "artifact_digest": "c44c4afc41213eb2b4d052638e3b9b650e63d6ddf3153c6a2b3ce35208804f7e",
+    "result_spec_hash": "a80e85686d38db2ff318aaeb6bee51c9e11bca01074965a57dacb1b286304e28",
+    "trace": {
+     "source": "activation_importance_topk",
+     "micro_batch_size": 1,
+     "calibration_batch_packing": "original_order_v1",
+     "forward_context": {
+      "packing": "sequential_truncate_v1",
+      "truncate": true,
+      "materialization": "prefix_restart_v1",
+      "shuffle": "sha256_keyed_v1",
+      "attention": "causal_continuous_positions_v1",
+      "sequence_length": 8192,
+      "shuffle_seed": 20261105
+     },
+     "scoring_positions": {
+      "position_policy": "positions.supervised_target_v1@v1",
+      "position_policy_hash": "f5991d9abffee32f3cf237b25ea609b23711418c70382309282fa7f7b5d20a12",
+      "n_items": 558,
+      "token_axis": {
+       "form": "select",
+       "positions": 569270,
+       "active": 211203,
+       "weight_total": 211203.0
+      },
+      "prediction_axis": {
+       "form": "select",
+       "positions": 568712,
+       "active": 211203,
+       "weight_total": 211203.0
+      }
+     },
+     "kept_fraction": 0.4605263157894737,
+     "scoring_content": {
+      "schema": "aadistill.autoinit.scoring_content/v1",
+      "scoring_content_sha256": "825b58623f9a2d0700c149a2f63a446da276b59b15c9e5b17ddb10f4018551db",
+      "position_policy": "positions.supervised_target_v1@v1",
+      "position_policy_hash": "f5991d9abffee32f3cf237b25ea609b23711418c70382309282fa7f7b5d20a12",
+      "reads_tags": [
+       "assistant"
+      ],
+      "n_items": 558,
+      "prediction_positions": 568712,
+      "active_prediction_positions": 211203
+     }
+    }
+   }
+  },
+  "seconds": 365.8,
+  "statistics_passes": 1,
+  "scores": {
+   "file": "records/ffn_scores.safetensors",
+   "sha256": "18aa9d886f2be23c29add5930807528de6e78c892f9da1de5ef1821e288a5f2f",
+   "shape": [
+    36,
+    9728
+   ],
+   "dtype": "torch.float64",
+   "reproduces_every_kept_set": true,
+   "sizes": {
+    "gate_3072": 3072,
+    "gate_3840": 3840,
+    "faa_ffn3200_q24": 3200,
+    "faa_ffn4480_q8": 4480
+   },
+   "blocks": 36,
+   "rule": "torch.topk per block on the operator's device, sorted (the operator's own rule)"
+  },
+  "selections_nested": true
+ },
+ "attention": {
+  "seconds": 114.2,
+  "re_measured": {
+   "faa_ffn3200_q24": {
+    "num_attention_heads": 24,
+    "equal": true
+   },
+   "faa_ffn4480_q8": {
+    "num_attention_heads": 8,
+    "equal": true
+   },
+   "q16": {
+    "equal": true
+   }
+  },
+  "score_difference": {
+   "compared": false,
+   "why": "the journal is not on this pod; the selections were compared instead"
+  }
+ }
+}

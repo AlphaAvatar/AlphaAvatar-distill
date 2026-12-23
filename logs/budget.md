@@ -25,9 +25,9 @@ From `logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_
 | | USD |
 | --- | ---: |
 | provider billed | 1193.6043 |
-| committed | 1504.2611 |
-| project cap (logs/stages/stage-1/depth_recurrence/budget/approvals/dmr1_v3_mse_ufl_train_s20260801_grant.json) | 1515.0 |
-| remaining under the cap | 10.7389 |
+| committed | 1504.8306 |
+| project cap (logs/stages/stage-1/ffn_attention_allocation/budget/approvals/faa_build_grant.json) | 1565.0 |
+| remaining under the cap | 60.1694 |
 | account balance at the fetch | 166.3951972729 |
 
 Re-render after committing a new snapshot. A paid launch reads the provider live, never this table.
@@ -90,7 +90,7 @@ Pods no run record created stay listed as such (`provider_billing.py report` sep
 | [`stages/stage-1/depth_recurrence`](stages/stage-1/depth_recurrence/budget/README.md) | 8 | 49 | 0 | 3 |  |
 | [`stages/stage-1/depth_residual_selection`](stages/stage-1/depth_residual_selection/budget/README.md) | 2 | 5 | 0 | 0 |  |
 | [`stages/stage-1/families/d_series`](stages/stage-1/families/d_series/budget/README.md) | 0 | 13 | 0 | 0 |  |
-| [`stages/stage-1/ffn_attention_allocation`](stages/stage-1/ffn_attention_allocation/budget/README.md) | 0 | 2 | 0 | 0 |  |
+| [`stages/stage-1/ffn_attention_allocation`](stages/stage-1/ffn_attention_allocation/budget/README.md) | 1 | 3 | 0 | 0 |  |
 | [`stages/stage-1/measurement`](stages/stage-1/measurement/budget/README.md) | 4 | 5 | 0 | 0 |  |
 | [`stages/stage-1/phase_a`](stages/stage-1/phase_a/budget/README.md) | 6 | 32 | 1 | 0 |  |
 | [`stages/stage-1/phase_a3`](stages/stage-1/phase_a3/budget/README.md) | 1 | 2 | 6 | 0 |  |
