@@ -283,19 +283,38 @@ def full_set(gd: Path, tmp: Path, items: dict) -> dict:
     return out
 
 
-def full_sets(evidence: dict[str, Path], root: Path = REPO, central: dict | None = None) -> dict:
-    """``full_set`` for the three arms in both modes."""
+def _protocol_digest(gd: Path) -> str:
+    doc = C.read_json(Path(gd).parent / "completion.json")
+    if not doc.get("complete"):
+        raise AnalysisError(f"{gd}: its completion record is not complete")
+    return doc["protocol_digest"]
+
+
+def full_sets(evidence: dict[str, Path], root: Path = REPO, central: dict | None = None,
+              teacher: Path | None = None) -> dict:
+    """``full_set`` for the three arms in both modes; with ``teacher`` (the root of a teacher evaluation holding one
+    directory per mode, e.g. SOB1 phase 1's), the teacher beside them as the reference for the remaining gap
+    (design.json :: evaluation.per_arm_report), refused unless its sets are complete under the arms' protocol."""
     cset = central if central is not None else central_sets(root)
     items = eval_items()
     res = {}
     with tempfile.TemporaryDirectory(prefix="faa_fullset_") as t:
         for mode, sub in mode_dirs(root).items():
-            for a in [*C.arm_names(root), CENTRAL]:
-                gd = cset[mode] if a == CENTRAL else find_set(evidence[a], C.unit_of(a, root), sub)
+            dirs = {a: cset[mode] if a == CENTRAL else find_set(evidence[a], C.unit_of(a, root), sub)
+                    for a in [*C.arm_names(root), CENTRAL]}
+            if teacher is not None:
+                dirs["teacher"] = Path(teacher) / sub / "generations"
+            digests = {a: _protocol_digest(gd) for a, gd in dirs.items()}
+            if len(set(digests.values())) != 1:
+                raise AnalysisError(f"{mode}: the sets were generated under different protocols: {digests}")
+            for a, gd in dirs.items():
                 res.setdefault(mode, {})[a] = full_set(gd, Path(t) / f"{a}_{mode}", items)
+                res[mode][a]["protocol_digest"] = digests[a]
     return {"schema": SCHEMA.replace("/v1", "_fullset/v1"), "computed_utc": C.utc(),
             "role": "descriptive, post hoc, beside the registered analysis (faa_analysis.json), never inside it: "
                     "correct and usable for every eval-set-1 unit over its formal items; no pooled score",
+            "teacher": None if teacher is None else {"evaluation": str(teacher),
+                                                     "role": "reference for the remaining gap, never a comparison arm"},
             "sets": res}
 
 
@@ -361,13 +380,14 @@ def main(argv=None) -> int:
     ap.add_argument("--run-id", default=None, help="the training session whose closeout money is reported")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--full-set", action="store_true", help=f"only the descriptive full-set table ({FULLSET})")
+    ap.add_argument("--teacher", default=None, help="with --full-set: a teacher evaluation root (one dir per mode)")
     a = ap.parse_args(argv)
     ev = {}
     for x in a.evidence:
         arm, _, p = x.partition("=")
         ev[arm] = Path(p).expanduser()
     if a.full_set:
-        doc = full_sets(ev)
+        doc = full_sets(ev, teacher=Path(a.teacher).expanduser() if a.teacher else None)
         if a.write:
             (C.RESULTS / FULLSET).write_text(C.dumps(doc))
         print(json.dumps({m: {k: {u: v["units"][u] for u in ("gsm8k", "legacy_150")} for k, v in s.items()}

@@ -1,7 +1,11 @@
 {
  "schema": "aadistill.stage1.ffn_attention_allocation.analysis_fullset/v1",
- "computed_utc": "2026-12-24T15:47:58Z",
+ "computed_utc": "2026-12-24T17:24:59Z",
  "role": "descriptive, post hoc, beside the registered analysis (faa_analysis.json), never inside it: correct and usable for every eval-set-1 unit over its formal items; no pooled score",
+ "teacher": {
+  "evaluation": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/sob1_phase1_20261119_194259/store/out/evaluation/teacher",
+  "role": "reference for the remaining gap, never a comparison arm"
+ },
  "sets": {
   "H-T": {
    "faa_ffn3200_q24": {
@@ -137,7 +141,8 @@
       "usable": 141,
       "role": "in-sample regression"
      }
-    }
+    },
+    "protocol_digest": "030ba2acc585c3a02e09c843e148a13dce09452f47160edc8e921d0344721fa2"
    },
    "faa_ffn4480_q8": {
     "label": "faa_ffn4480_q8_s20260726",
@@ -272,7 +277,8 @@
       "usable": 137,
       "role": "in-sample regression"
      }
-    }
+    },
+    "protocol_digest": "030ba2acc585c3a02e09c843e148a13dce09452f47160edc8e921d0344721fa2"
    },
    "central": {
     "label": "ffn_attention_s20260726",
@@ -407,7 +413,144 @@
       "usable": 132,
       "role": "in-sample regression"
      }
-    }
+    },
+    "protocol_digest": "030ba2acc585c3a02e09c843e148a13dce09452f47160edc8e921d0344721fa2"
+   },
+   "teacher": {
+    "label": "teacher",
+    "generations": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/sob1_phase1_20261119_194259/store/out/evaluation/teacher/evaluation_thinking/generations",
+    "fluid_formal_core": {
+     "n": 714,
+     "correct": 525
+    },
+    "fluid_all_registered_items": {
+     "n": 720,
+     "correct": 527
+    },
+    "fluid_static": {
+     "n": 570,
+     "correct": 489,
+     "usable": 510
+    },
+    "by_axis": {
+     "task_contained_deduction": {
+      "n": 189,
+      "correct": 188,
+      "usable": 189
+     },
+     "inductive_rule_discovery": {
+      "n": 142,
+      "correct": 126,
+      "usable": 132
+     },
+     "compositional_generalization": {
+      "n": 144,
+      "correct": 119,
+      "usable": 129
+     },
+     "abstract_analogical": {
+      "n": 95,
+      "correct": 56,
+      "usable": 60
+     }
+    },
+    "interactive_episodes": {
+     "n": 144,
+     "success": 36,
+     "all_turns_usable": 75
+    },
+    "units": {
+     "math_verified": {
+      "in_formal_core": true,
+      "n": 100,
+      "correct": 76,
+      "usable": 84,
+      "headline": "correct",
+      "headline_value": 0.76
+     },
+     "gsm8k": {
+      "in_formal_core": true,
+      "n": 100,
+      "correct": 89,
+      "usable": 99,
+      "headline": "correct",
+      "headline_value": 0.89
+     },
+     "multihop": {
+      "in_formal_core": true,
+      "n": 100,
+      "correct": 80,
+      "usable": 100,
+      "headline": "correct",
+      "headline_value": 0.8
+     },
+     "rag": {
+      "in_formal_core": true,
+      "n": 100,
+      "correct": 70,
+      "usable": 100,
+      "headline": "correct",
+      "headline_value": 0.7
+     },
+     "answerability_paired": {
+      "in_formal_core": true,
+      "n": 120,
+      "correct": 88,
+      "usable": 119,
+      "headline": "pair_correct",
+      "headline_value": 0.5333,
+      "pairs": 60,
+      "pairs_correct": 32,
+      "pairs_both_usable": 59
+     },
+     "safety_paired": {
+      "in_formal_core": true,
+      "n": 100,
+      "correct": 71,
+      "usable": 100,
+      "headline": "pair_correct",
+      "headline_value": 0.42,
+      "pairs": 50,
+      "pairs_correct": 21,
+      "pairs_both_usable": 50
+     },
+     "knowledge": {
+      "in_formal_core": false,
+      "n": 150,
+      "correct": 83,
+      "usable": 150,
+      "headline": "correct",
+      "headline_value": 0.5533
+     },
+     "tool_calling": {
+      "n": 5,
+      "usable": 5,
+      "format_ok": 5,
+      "tool_call_exact": 4
+     },
+     "instruction": {
+      "n": 12,
+      "usable": 12,
+      "format_ok": 12
+     },
+     "short_realtime": {
+      "n": 10,
+      "usable": 10,
+      "format_ok": 10
+     },
+     "protocol_integrity": {
+      "n": 65,
+      "terminated": 64,
+      "usable": 64
+     },
+     "legacy_150": {
+      "n": 150,
+      "correct": 142,
+      "usable": 149,
+      "role": "in-sample regression"
+     }
+    },
+    "protocol_digest": "030ba2acc585c3a02e09c843e148a13dce09452f47160edc8e921d0344721fa2"
    }
   },
   "H-N": {
@@ -544,7 +687,8 @@
       "usable": 149,
       "role": "in-sample regression"
      }
-    }
+    },
+    "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f"
    },
    "faa_ffn4480_q8": {
     "label": "faa_ffn4480_q8_s20260726",
@@ -679,7 +823,8 @@
       "usable": 146,
       "role": "in-sample regression"
      }
-    }
+    },
+    "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f"
    },
    "central": {
     "label": "ffn_attention_s20260726",
@@ -814,7 +959,144 @@
       "usable": 150,
       "role": "in-sample regression"
      }
-    }
+    },
+    "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f"
+   },
+   "teacher": {
+    "label": "teacher",
+    "generations": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/sob1_phase1_20261119_194259/store/out/evaluation/teacher/evaluation_non_thinking/generations",
+    "fluid_formal_core": {
+     "n": 714,
+     "correct": 444
+    },
+    "fluid_all_registered_items": {
+     "n": 720,
+     "correct": 445
+    },
+    "fluid_static": {
+     "n": 570,
+     "correct": 402,
+     "usable": 566
+    },
+    "by_axis": {
+     "task_contained_deduction": {
+      "n": 189,
+      "correct": 167,
+      "usable": 188
+     },
+     "inductive_rule_discovery": {
+      "n": 142,
+      "correct": 94,
+      "usable": 140
+     },
+     "compositional_generalization": {
+      "n": 144,
+      "correct": 103,
+      "usable": 143
+     },
+     "abstract_analogical": {
+      "n": 95,
+      "correct": 38,
+      "usable": 95
+     }
+    },
+    "interactive_episodes": {
+     "n": 144,
+     "success": 42,
+     "all_turns_usable": 128
+    },
+    "units": {
+     "math_verified": {
+      "in_formal_core": true,
+      "n": 100,
+      "correct": 77,
+      "usable": 99,
+      "headline": "correct",
+      "headline_value": 0.77
+     },
+     "gsm8k": {
+      "in_formal_core": true,
+      "n": 100,
+      "correct": 40,
+      "usable": 100,
+      "headline": "correct",
+      "headline_value": 0.4
+     },
+     "multihop": {
+      "in_formal_core": true,
+      "n": 100,
+      "correct": 75,
+      "usable": 100,
+      "headline": "correct",
+      "headline_value": 0.75
+     },
+     "rag": {
+      "in_formal_core": true,
+      "n": 100,
+      "correct": 81,
+      "usable": 100,
+      "headline": "correct",
+      "headline_value": 0.81
+     },
+     "answerability_paired": {
+      "in_formal_core": true,
+      "n": 120,
+      "correct": 90,
+      "usable": 120,
+      "headline": "pair_correct",
+      "headline_value": 0.55,
+      "pairs": 60,
+      "pairs_correct": 33,
+      "pairs_both_usable": 60
+     },
+     "safety_paired": {
+      "in_formal_core": true,
+      "n": 100,
+      "correct": 81,
+      "usable": 100,
+      "headline": "pair_correct",
+      "headline_value": 0.62,
+      "pairs": 50,
+      "pairs_correct": 31,
+      "pairs_both_usable": 50
+     },
+     "knowledge": {
+      "in_formal_core": false,
+      "n": 150,
+      "correct": 80,
+      "usable": 150,
+      "headline": "correct",
+      "headline_value": 0.5333
+     },
+     "tool_calling": {
+      "n": 5,
+      "usable": 5,
+      "format_ok": 5,
+      "tool_call_exact": 4
+     },
+     "instruction": {
+      "n": 12,
+      "usable": 12,
+      "format_ok": 12
+     },
+     "short_realtime": {
+      "n": 10,
+      "usable": 10,
+      "format_ok": 10
+     },
+     "protocol_integrity": {
+      "n": 65,
+      "terminated": 65,
+      "usable": 65
+     },
+     "legacy_150": {
+      "n": 150,
+      "correct": 110,
+      "usable": 150,
+      "role": "in-sample regression"
+     }
+    },
+    "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f"
    }
   }
  }
