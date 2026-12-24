@@ -23,7 +23,7 @@
   "package_id": "phase_c1.execution_package.2026-09-11 (amended 2026-09-11b)"
  },
  "baseline_commit": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json:swept_base_commit",
- "blocker": "BLOCKED NO. FAA COMPLETE 2026-12-24 (faa_train $40.9459): Q24 above the central split, Q8 below, both modes; for review; no pod, no volume. Owner: ffn_attention_allocation/budget/decisions.md.",
+ "blocker": "BLOCKED NO. FAA training and evaluation COMPLETE 2026-12-24 ($40.9459): after recovery Q24 above central, Q8 below, both modes; untrained-init evaluation not run (deviation kept); for review; no pod, no volume. Owner: ffn_attention_allocation/budget/decisions.md.",
  "branch": "research/reasoning-inheritance (from main 50ed1a4f; not merged)",
  "budget": {
   "_amendments": "three revisions to 2026-10-03; the amounts and reasons are in decisions.md.",
@@ -144,7 +144,7 @@
   "accepted_incumbent": "B = frozen C1 treatment",
   "next_work": "the maintainer's review of FAA's result; then the next research decision",
   "not_next": "no second seed, no new session, no retirement of FAA's finals before the review. Owner: ffn_attention_allocation/budget/decisions.md 2026-12-23/24.",
-  "status": "Stage 1 OPEN; FAA complete (Q24 above central, Q8 below, seed 20260726); depth: R historical baseline, U-FL fixed reference.",
+  "status": "Stage 1 OPEN; FAA trained and evaluated (after recovery Q24 above central, Q8 below, seed 20260726; untrained-init evaluation not run); depth: R historical baseline, U-FL fixed reference.",
   "then": "nothing follows automatically: every further grant is the maintainer's"
  },
  "phase_b_result": {

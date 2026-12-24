@@ -141,3 +141,40 @@ Records here follow AGENTS.md 3.2 (budget records live with the experiment).
 - The kinds' remainders fund nothing (the round is complete): `faa_build` $1.3383, `faa_train` $13.8402.
 - Revisit when: the maintainer reviews RESULT.md (a second seed, the finals' retention and any follow-up are new
   decisions).
+
+## 2026-12-24 (UTC) — Review of 1dbbd2f7: five $0 report revisions; scope of COMPLETE stated
+
+- Context: the maintainer reviewed the round at `research/reasoning-inheritance @ 1dbbd2f7` and asked for $0
+  revisions of the report and the status records only; the next research step is to be discussed first (no second
+  seed, no new candidate, no further evaluation prepared or run).
+- Decision (what changed; the record of each is `docs/stages/stage-1/ffn_attention_allocation/RESULT.md` section 9):
+  1. Scope of COMPLETE, the same in RESULT.md (status, sections 0, 4.4, 6, 7), `logs/state/current.md`,
+     `current.json` and `stage_attribution.py` (so `logs/stages/index.json` and the Stage 1 README): the training
+     session and its closeout are COMPLETE, and so are both arms' training, both modes' formal evaluation and the
+     registered post-recovery comparison; the two new arms' untrained initializations were never evaluated formally
+     on eval-set-1, so initialization behavioural damage and post-training behavioural recovery are unmeasured -- a
+     design / execution deviation, kept as such. The frozen design (`evaluation.per_arm_report`) and the grants are
+     not changed to remove it; step-0 CE / KD stays a diagnostic and replaces nothing. The evidence supports "after
+     recovery, the Q24 split scores higher on the static fluid core", not that Q24 kept more reasoning untrained,
+     recovered more, or recovered faster. The 2026-12-23/24 entry's "analysed" means that registered comparison.
+  2. Lengths (RESULT.md 4.3; `analysis.py::generated_tokens` docstring): the all-turn mean counts the tokens each turn
+     actually generated, context-limit hits included (`mean_all_turns` always covered all 570 turns); the
+     natural-termination mean covers that subset only; a context-limit hit's natural length is unknown and not
+     estimated; each model's natural-termination subset differs. The text said context-limit hits were "not counted";
+     the computation and every number are unchanged.
+  3. Idle tail (RESULT.md 1): quoted 162.1 min, $3.00 (`faa_quote.json` / `proposal_faa_train.json ::
+     idle_gpu_tail_*`, kept as quoted); measured 223.93 min (Q8 SESSION_COMPLETE 08:24:20Z, Q24 12:08:16Z), about
+     $4.07, 61.83 min longer; $40.9459 all-in stays below the expected $43.03. The text said the tail matched.
+  4. Intervals (RESULT.md 0, 3): the 95% interval is the group-bootstrap effect interval, not adjusted for
+     multiplicity; the decision rests on the Holm-adjusted p and the serial gatekeeping (`faa_analysis.json ::
+     registered.effect_interval`). Nothing recomputed.
+  5. Abstract / analogical (RESULT.md 4.1): 95 items per model and mode; 0-15 is the number correct.
+- Alternatives considered: run the missing untrained-init evaluation now (not asked: whether to measure it is the
+  next discussion's, neither cancelled nor required here); amend the frozen design to drop `per_arm_report` (refused:
+  the deviation stays visible).
+- Expected upside: summary, body and status records state the same scope; no claim beyond the measured
+  post-recovery comparison.
+- Risks: none to results: models, initializations, generations, scoring, statistics, decisions, frozen plans,
+  original quotes and retention are untouched; no GPU work, $0.
+- Revisit when: the maintainer decides the next research step (including whether to evaluate the untrained
+  initializations).

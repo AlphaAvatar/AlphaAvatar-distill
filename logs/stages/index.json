@@ -2079,7 +2079,7 @@
    "experiment_id": "ffn_attention_allocation",
    "stage_id": "1",
    "classification": "experiment",
-   "status": "COMPLETE 2026-12-24 (faa_train_20261223_170329, $40.9459; build $0.5695), for review: two FFN / attention splits near SOB1's ~2x FFN + attention arm (FFN 3,200 / 24 query heads and FFN 4,480 / 8 query heads, 8 KV heads, 36 blocks), trained 9,701 steps at once on one pod with two L40S and evaluated in both modes; static fluid core, seed 20260726: Q24 above the central split, Q8 below, in both modes (registered Holm decision)",
+   "status": "training and evaluation COMPLETE 2026-12-24 (faa_train_20261223_170329, $40.9459; build $0.5695), for review: two FFN / attention splits near SOB1's ~2x FFN + attention arm (FFN 3,200 / 24 query heads and FFN 4,480 / 8 query heads, 8 KV heads, 36 blocks), trained 9,701 steps at once on one pod with two L40S and evaluated in both modes; after recovery, static fluid core, seed 20260726: Q24 above the central split, Q8 below, in both modes (registered Holm decision). Not every registered analysis: the two new arms' untrained initializations were never evaluated formally on eval-set-1, so initialization damage and recovery are unmeasured (a design / execution deviation, kept)",
    "title": "FFN / attention allocation: moving capacity between the FFN and attention at the same ~2x compression",
    "question": "Near the ~2x FFN + attention baseline, does moving parameters from the FFN to attention, or from attention to the FFN, change reasoning after the same recovery?",
    "canonical_path": "logs/stages/stage-1/ffn_attention_allocation",

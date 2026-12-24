@@ -113,8 +113,13 @@ def read_set(gd: Path, primary: list[str], tmp: Path) -> dict:
 
 def generated_tokens(gd: Path, primary: list[str]) -> dict:
     """Descriptive (registered: ``analysis.descriptive``): the static fluid core's generated tokens per turn, the mean
-    over all turns and per termination kind (`single_operator_budget.analysis.terminations`' kinds). A context-limit
-    hit's length is a lower bound (right-censored): its mean is reported apart, never pooled as a length."""
+    over all turns and per termination kind (`single_operator_budget.analysis.terminations`' kinds).
+    ``mean_all_turns`` counts the tokens each turn actually generated over EVERY turn, context-limit hits included;
+    each ``mean_by_kind`` entry counts only that kind's turns (natural terminations: the natural-termination subset).
+    A context-limit hit's untruncated natural length is unknown (right-censored): nothing here estimates it. Each
+    model's natural-termination subset is a different set of items, so these conditional means are not a same-item
+    comparison of natural lengths. (Docstring corrected 2026-12-24 after review of 1dbbd2f7: it said a context-limit
+    hit was "never pooled as a length", but ``mean_all_turns`` has always included it; the computation is unchanged.)"""
     from stages.teacher_parent_initialization import b_evidence as BE
     want, kinds = set(primary), {}
     f = Path(gd) / f"{BE.FLUID}.jsonl"
