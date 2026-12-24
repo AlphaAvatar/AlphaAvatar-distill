@@ -201,6 +201,104 @@ def measured_cost(evidence: dict[str, Path], root: Path = REPO, run_id: str | No
     return out
 
 
+FULLSET = "faa_fullset.json"
+
+
+def eval_items() -> dict:
+    """Every item of the units ``full_set`` reads, by id (for ``tools`` and ``pair_id``)."""
+    from shared import eval_sets as ES
+    from stages.reasoning_inheritance import analysis as RA
+    out = {u: {r["id"]: r for r in ES.items("eval-set-1", RA.CAP, u)} for u in (*RA.CAP_UNITS, "eval_behavior_v0")}
+    out["legacy_150"] = {r["id"]: r for r in ES.items("eval-set-1", "stage3_legacy_150", "items")}
+    return out
+
+
+def full_set(gd: Path, tmp: Path, items: dict) -> dict:
+    """Descriptive, post hoc, $0 (nothing generated): every eval-set-1 unit of one sealed set, correct AND usable side
+    by side over each unit's formal items. Correct is the registered scorer's (v2) rows; usable is the five-component
+    `aadistill.evaluation.usable_rollout` on every stored reply (``tools_offered`` from the item, ``think_state`` from
+    the record) -- for the stage3_capability units a post hoc reading, since their registered scorer reports
+    protocol_valid only. Static fluid and episodes come from the same rescore the decision reads; episodes report
+    success and all-turns-usable; paired units report pairs correct, pairs both-usable and rows usable;
+    instruction / short_realtime have no registered correctness (format_ok in its place); knowledge (closed-book) is
+    outside the formal core; legacy_150 is in-sample. No pooled score."""
+    import collections
+    from stages.reasoning_inheritance import analysis as RA
+    from stages.teacher_parent_initialization import analysis as TA
+    label = label_of(gd)
+    r = TA.rescore(gd, label, tmp / "fluid")
+    rep, rows = RA.unit_rows(gd, label, tmp / "units")
+
+    def cu(xs: list[dict]) -> dict:
+        return {"n": len(xs), "correct": sum(bool(x["correct"]) for x in xs),
+                "usable": sum(bool(x.get("usable")) for x in xs)}
+    st, ep = r["static"], r["interactive"]
+    fl = rep["units"]["fluid_reasoning_720/dev_v1"]
+    out = {"label": label, "generations": str(gd),
+           "fluid_formal_core": {"n": fl["n_items"], "correct": fl["correct"]},
+           "fluid_all_registered_items": {"n": fl["all_registered_items"]["n_items"],
+                                          "correct": fl["all_registered_items"]["correct"]},
+           "fluid_static": cu(st),
+           "by_axis": {ax: cu([x for x in st if x["axis"] == ax]) for ax in RA.STATIC_AXES},
+           "interactive_episodes": {"n": len(ep), "success": sum(bool(x["correct"]) for x in ep),
+                                    "all_turns_usable": sum(bool(x.get("all_turns_usable")) for x in ep)},
+           "units": {}}
+    if out["fluid_static"]["n"] + len(ep) != fl["n_items"] or \
+            out["fluid_static"]["correct"] + out["interactive_episodes"]["success"] != fl["correct"]:
+        raise AnalysisError(f"{gd}: the rescored fluid core does not reproduce the formal report")
+    for u in RA.CAP_UNITS:
+        unit = f"{RA.CAP}__{u}"
+        rr = {i: x for i, x in rows[unit].items() if x.get("formal")}
+        us = RA.usable_of(gd, unit, items[u])
+        info = rep["units"][f"{RA.CAP}/{u}"]
+        e = {"in_formal_core": info["in_formal_core"], "n": len(rr),
+             "correct": sum(bool(x["correct"]) for x in rr.values()), "usable": sum(bool(us.get(i)) for i in rr),
+             "headline": info["headline"], "headline_value": info["headline_value"]}
+        if u.endswith("_paired"):
+            pairs = collections.defaultdict(list)
+            for i in rr:
+                pairs[items[u][i]["pair_id"]].append((bool(rr[i]["correct"]), bool(us.get(i))))
+            e |= {"pairs": len(pairs), "pairs_correct": sum(all(c for c, _ in v) for v in pairs.values()),
+                  "pairs_both_usable": sum(all(x for _, x in v) for v in pairs.values())}
+            if round(info["headline_value"] * e["pairs"]) != e["pairs_correct"]:
+                raise AnalysisError(f"{gd}: {u} pairs correct {e['pairs_correct']} is not the report's headline")
+        out["units"][u] = e
+    unit = f"{RA.CAP}__eval_behavior_v0"
+    beh = {i: x for i, x in rows[unit].items() if x.get("formal")}
+    us = RA.usable_of(gd, unit, items["eval_behavior_v0"])
+    bm = rep["units"][f"{RA.CAP}/eval_behavior_v0"]["metrics"]
+    for g in ("tool_calling", "instruction", "short_realtime"):
+        ids = [i for i, x in beh.items() if x.get("group") == g]
+        e = {"n": len(ids), "usable": sum(bool(us.get(i)) for i in ids),
+             "format_ok": sum(bool(beh[i].get("format_ok")) for i in ids)}
+        if g == "tool_calling":
+            e["tool_call_exact"] = round(bm["by_group"]["tool_calling"]["tool_call_exact_match"] * len(ids))
+        out["units"][g] = e
+    out["units"]["protocol_integrity"] = {"n": len(beh), "terminated": sum(bool(x.get("terminated")) for x in beh.values()),
+                                          "usable": sum(bool(us.get(i)) for i in beh)}
+    lg = {i: x for i, x in rows["stage3_legacy_150__items"].items() if x.get("formal")}
+    lus = RA.usable_of(gd, "stage3_legacy_150__items", items["legacy_150"])
+    out["units"]["legacy_150"] = {"n": len(lg), "correct": sum(bool(x["correct"]) for x in lg.values()),
+                                  "usable": sum(bool(lus.get(i)) for i in lg), "role": "in-sample regression"}
+    return out
+
+
+def full_sets(evidence: dict[str, Path], root: Path = REPO, central: dict | None = None) -> dict:
+    """``full_set`` for the three arms in both modes."""
+    cset = central if central is not None else central_sets(root)
+    items = eval_items()
+    res = {}
+    with tempfile.TemporaryDirectory(prefix="faa_fullset_") as t:
+        for mode, sub in mode_dirs(root).items():
+            for a in [*C.arm_names(root), CENTRAL]:
+                gd = cset[mode] if a == CENTRAL else find_set(evidence[a], C.unit_of(a, root), sub)
+                res.setdefault(mode, {})[a] = full_set(gd, Path(t) / f"{a}_{mode}", items)
+    return {"schema": SCHEMA.replace("/v1", "_fullset/v1"), "computed_utc": C.utc(),
+            "role": "descriptive, post hoc, beside the registered analysis (faa_analysis.json), never inside it: "
+                    "correct and usable for every eval-set-1 unit over its formal items; no pooled score",
+            "sets": res}
+
+
 def run(evidence: dict[str, Path], root: Path = REPO, tmp: Path | None = None, central: dict | None = None,
         run_id: str | None = None) -> dict:
     """The registered analysis over the three arms' sealed sets (module docstring)."""
@@ -262,11 +360,19 @@ def main(argv=None) -> int:
     ap.add_argument("--evidence", action="append", required=True, help="<arm>=<secured evidence dir>")
     ap.add_argument("--run-id", default=None, help="the training session whose closeout money is reported")
     ap.add_argument("--write", action="store_true")
+    ap.add_argument("--full-set", action="store_true", help=f"only the descriptive full-set table ({FULLSET})")
     a = ap.parse_args(argv)
     ev = {}
     for x in a.evidence:
         arm, _, p = x.partition("=")
         ev[arm] = Path(p).expanduser()
+    if a.full_set:
+        doc = full_sets(ev)
+        if a.write:
+            (C.RESULTS / FULLSET).write_text(C.dumps(doc))
+        print(json.dumps({m: {k: {u: v["units"][u] for u in ("gsm8k", "legacy_150")} for k, v in s.items()}
+                          for m, s in doc["sets"].items()}, indent=1))
+        return 0
     doc = run(ev, run_id=a.run_id)
     if a.write:
         (C.RESULTS / RESULT).write_text(C.dumps(doc))
