@@ -1,6 +1,6 @@
 {
  "schema": "aadistill.stage1.ffn_attention_allocation.storage/v1",
- "recorded_utc": "2026-12-23T17:02:12Z",
+ "recorded_utc": "2026-12-24T12:14:01Z",
  "container_disk": {
   "registered_gb": {
    "pair": 200,
@@ -22,23 +22,23 @@
   "basis": "FL's method with this round's sizes: shared = image and environments (20 GB, the one estimate, never measured on a pod) + the teacher's weights + the A-MIX pack + the battery (measured here); per arm = init + two save points + the largest file of a verifying download (the AdamW state, 8T); evaluation packages are hard links; both arms' peaks assumed at once (the synchronized start puts their save points at the same steps)"
  },
  "relay": {
-  "read_utc": "2026-12-23T17:02:07Z",
-  "capacity_bytes": 93975718116,
-  "capacity_gib": 87.522,
+  "read_utc": "2026-12-24T12:13:56Z",
+  "capacity_bytes": 93963996928,
+  "capacity_gib": 87.511,
   "now": {
-   "used_gib": 25.35,
-   "headroom_gib": 62.172
+   "used_gib": 40.448,
+   "headroom_gib": 47.062
   },
   "inits": {
    "faa_ffn3200_q24": {
     "state": "durable",
     "still_to_write_bytes": 0,
-    "unverified_lfs_bytes": 0
+    "unverified_lfs_bytes": 8115497416
    },
    "faa_ffn4480_q8": {
     "state": "durable",
     "still_to_write_bytes": 0,
-    "unverified_lfs_bytes": 0
+    "unverified_lfs_bytes": 8021125576
    }
   },
   "stages": [
@@ -46,20 +46,20 @@
     "stage": "1. the build session (what it still writes)",
     "adds_bytes": 0,
     "rule": "each arm's bf16 init and mapping unless a legal product of it is already on the relay (then it is inside the reading); the 1 GiB margin while anything is still to be written",
-    "headroom_after_gib": 62.172
+    "headroom_after_gib": 47.062
    },
    {
     "stage": "2. the pair session's peak",
     "need_bytes": 64501037056,
     "need_gib": 60.07,
-    "headroom_at_start_gib": 62.172,
-    "slack_gib": 2.101,
-    "fits": true
+    "headroom_at_start_gib": 47.062,
+    "slack_gib": -13.009,
+    "fits": false
    },
    {
     "stage": "3. after the pair's closeout",
     "holds": "both inits and both fp32 finals (placement: relay), the closeout archives; the save points removed by the rotation",
-    "used_gib": 40.378
+    "used_gib": 55.477
    }
   ],
   "pair_need": {
@@ -108,7 +108,7 @@
     }
    }
   },
-  "shortfall_gib": 0.0,
+  "shortfall_gib": 13.009,
   "relocation_candidates": {
    "durable/stage1_depth_margin_selection/depth_uniform_fl/": {
     "bytes": 0,
@@ -122,26 +122,26 @@
   "rule": "used = the sum of list_lfs_files (the billing basis); capacity = used + the bisected headroom; each object counted once by its sha256; an arm's init is still to be written unless a COMPLETE record of it is on the relay (every LFS file at its recorded SHA256, each small non-LFS file present; objects no such record verifies stay in the use and the whole increment is still counted); the pair's need from session.pair_relay_need (re-derived at the launch's relay_room gate on the formal plans)"
  },
  "dev_box": {
-  "read_utc": "2026-12-23T17:02:11Z",
-  "free_gib_now": 44.111,
+  "read_utc": "2026-12-24T12:14:00Z",
+  "free_gib_now": 30.066,
   "reserve_gib": 2.0,
   "stages": [
    {
     "stage": "1. build closeout (evidence, the FFN score table): secured (faa_build_20261223_160231)",
     "adds_bytes": 0,
-    "free_after_gib": 44.111,
+    "free_after_gib": 30.066,
     "reserve_kept": true
    },
    {
     "stage": "2. pair closeout (both arms' evidence and sets)",
     "adds_bytes": 1610612736,
-    "free_after_gib": 42.611,
+    "free_after_gib": 28.566,
     "reserve_kept": true
    }
   ],
   "with_relocations_for_the_relay_shortfall": {
-   "relocated_gib_at_least": 0.0,
-   "free_after_gib": 42.611,
+   "relocated_gib_at_least": 13.009,
+   "free_after_gib": 15.557,
    "reserve_kept": true
   },
   "cleanup_checked": [
@@ -195,17 +195,17 @@
     "relay_copy_retired": true
    }
   },
-  "shortfall_gib": 0.0,
-  "dev_box_free_after_this_round_gib": 42.611,
+  "shortfall_gib": 13.009,
+  "dev_box_free_after_this_round_gib": 28.566,
   "rows": {
    "no_relocation": {
     "moves": "nothing",
-    "relay_slack_at_pair_peak_gib": 2.101,
-    "dev_box_free_after_gib": 42.611,
-    "fits": true
+    "relay_slack_at_pair_peak_gib": -13.009,
+    "dev_box_free_after_gib": 28.566,
+    "fits": false
    }
   },
-  "takes": "nothing more",
+  "takes": null,
   "rule": "the U-FL init moves only when the relay is still short; it is never deleted; no storage is bought and no network volume is created; a dev-box release frees no relay room"
  },
  "physical_objects": "every relay and dev-box object counted once by its sha256"

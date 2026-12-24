@@ -1,0 +1,33 @@
+{
+ "schema": "aadistill.stage1.single_operator_budget.local/v1",
+ "store": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation",
+ "products": {
+  "faa_ffn4480_q8-s20260726/final": {
+   "kept_on": "relay",
+   "relay": "AlphaAvatar/aadistill-artifacts",
+   "prefix": "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820",
+   "files_sha256": {
+    "model.safetensors": "269b8f184eef98203184cafd06bebea54d49fed6196bf99ffc29aef873d81dd8",
+    "config.json": "c88cd3029521c9b881d75f5e6156655beac36e24098495e6c735146a8afa2ffa",
+    "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "run_completion.json": "472577653075204bb366d983f280e00bd29e1439169f60cca20ae8c29ed6cd3f"
+   },
+   "relay_lfs_sha256": {
+    "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/model.safetensors": "269b8f184eef98203184cafd06bebea54d49fed6196bf99ffc29aef873d81dd8",
+    "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/config.json": null,
+    "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/generation_config.json": null,
+    "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/run_completion.json": null
+   },
+   "verified": true,
+   "producer_run": "faa_train_20261223_170329",
+   "checked": "every file listed at its relay prefix and each weight object's LFS sha256 the record's (placement: relay)"
+  }
+ },
+ "status": "COMPLETE",
+ "missing": {},
+ "expected_products": [
+  "faa_ffn4480_q8-s20260726/final"
+ ],
+ "last_run": "faa_train_20261223_170329",
+ "checked_utc": "2026-12-24T12:10:18Z"
+}

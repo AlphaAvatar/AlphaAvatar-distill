@@ -2078,11 +2078,11 @@ STAGE_1 = [
         id="ffn_attention_allocation",
         kind="experiment",
         stage_id="1",
-        status=("BUILT 2026-12-23, READY_FOR_REVIEW before training: two FFN / attention splits near SOB1's ~2x FFN + "
-                "attention arm (FFN 3,200 / 24 query heads and FFN 4,480 / 8 query heads, 8 KV heads, 36 blocks), "
-                "built from the original teacher with SOB1's operators (faa_build_20261223_160231: every gate passed, "
-                "both inits adopted, formal plans derived); faa_train (one pod, two L40S) not granted; nothing "
-                "trained or evaluated"),
+        status=("COMPLETE 2026-12-24 (faa_train_20261223_170329, $40.9459; build $0.5695), for review: two FFN / "
+                "attention splits near SOB1's ~2x FFN + attention arm (FFN 3,200 / 24 query heads and FFN 4,480 / 8 "
+                "query heads, 8 KV heads, 36 blocks), trained 9,701 steps at once on one pod with two L40S and "
+                "evaluated in both modes; static fluid core, seed 20260726: Q24 above the central split, Q8 below, "
+                "in both modes (registered Holm decision)"),
         title="FFN / attention allocation: moving capacity between the FFN and attention at the same ~2x compression",
         question=("Near the ~2x FFN + attention baseline, does moving parameters from the FFN to attention, or from "
                   "attention to the FFN, change reasoning after the same recovery?"),
@@ -2102,15 +2102,22 @@ STAGE_1 = [
             E("logs/stages/stage-1/ffn_attention_allocation/results/faa_formal_plan_check.json",
               "each formal plan differs from its expected plan in the initialization's identity alone", field="ok",
               equals=True),
+            E("logs/stages/stage-1/ffn_attention_allocation/results/faa_analysis.json",
+              "the registered decision from the sealed sets: three pairs per mode, Holm m = 3",
+              field="decision._rule.m", equals=3),
         ],
         external_material=[
             "docs/stages/stage-1/ffn_attention_allocation/REVIEW.md -- the preparation report for review",
             "docs/stages/stage-1/ffn_attention_allocation/BUILD.md -- the build report and the formal plans for review",
+            "docs/stages/stage-1/ffn_attention_allocation/RESULT.md -- the training, the formal evaluation and the "
+            "registered analysis",
         ],
         decisions=["the maintainer's brief of 2026-12-23 (FFN / attention capacity allocation near the ~2x baseline; "
                    "$0 preparation only; two new arms trained at once on two L40S; stop at READY_FOR_REVIEW)",
                    "the maintainer's decision of 2026-12-23 (preparation accepted; $50 top-up; project cap $1,515 -> "
-                   "$1,565; the quote repair, then faa_build only; faa_train after the build's review)"],
+                   "$1,565; the quote repair, then faa_build only; faa_train after the build's review)",
+                   "the maintainer's decision of 2026-12-23 (the build accepted; faa_train granted: training, both modes' "
+                   "evaluation, analysis and closeout; seed 20260726 only)"],
         canonical_log_destination="logs/stages/stage-1/ffn_attention_allocation",
         classification_reason=(
             "Stage 1 by subject: the structural initialization's FFN / attention capacity allocation (AGENTS.md "

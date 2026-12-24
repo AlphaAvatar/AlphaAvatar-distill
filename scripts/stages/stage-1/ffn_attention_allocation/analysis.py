@@ -111,7 +111,98 @@ def read_set(gd: Path, primary: list[str], tmp: Path) -> dict:
     return {**r, "label": label, "terminations": SA.terminations(gd, primary), "static_rows": rows}
 
 
-def run(evidence: dict[str, Path], root: Path = REPO, tmp: Path | None = None, central: dict | None = None) -> dict:
+def generated_tokens(gd: Path, primary: list[str]) -> dict:
+    """Descriptive (registered: ``analysis.descriptive``): the static fluid core's generated tokens per turn, the mean
+    over all turns and per termination kind (`single_operator_budget.analysis.terminations`' kinds). A context-limit
+    hit's length is a lower bound (right-censored): its mean is reported apart, never pooled as a length."""
+    from stages.teacher_parent_initialization import b_evidence as BE
+    want, kinds = set(primary), {}
+    f = Path(gd) / f"{BE.FLUID}.jsonl"
+    for line in f.read_text(encoding="utf-8").split("\n") if f.is_file() else ():
+        if not line.strip():
+            continue
+        r = json.loads(line)
+        if str(r.get("task_id")) not in want:
+            continue
+        for t in r.get("turns") or []:
+            kind = ("natural_termination" if t.get("natural_termination") else
+                    "degeneration_stop" if t.get("degeneration_triggered") else
+                    "context_limit_hit" if t.get("context_limit_reached") else "other_stop")
+            kinds.setdefault(kind, []).append(int(t.get("generated_tokens") or 0))
+    every = [x for v in kinds.values() for x in v]
+    mean = lambda xs: round(sum(xs) / len(xs), 1) if xs else None  # noqa: E731
+    return {"turns": len(every), "mean_all_turns": mean(every),
+            "mean_by_kind": {k: {"turns": len(v), "mean": mean(v)} for k, v in sorted(kinds.items())},
+            "note": "context_limit_hit lengths are right-censored lower bounds"}
+
+
+def _jsonl(p: Path) -> list[dict]:
+    return [json.loads(x) for x in Path(p).read_text().split("\n") if x.strip()] if Path(p).is_file() else []
+
+
+def _median(xs: list[float]):
+    xs = sorted(xs)
+    return None if not xs else (xs[len(xs) // 2] if len(xs) % 2 else round((xs[len(xs) // 2 - 1] + xs[len(xs) // 2]) / 2, 3))
+
+
+def measured_cost(evidence: dict[str, Path], root: Path = REPO, run_id: str | None = None) -> dict:
+    """Descriptive (registered: ``analysis.descriptive``, measured cost): per new arm, the optimizer-step seconds and
+    GPU memory its trainer logged, the first steps' memory probes, its training and evaluation minutes from the pair
+    driver's markers; the structures' training FLOPs per token (the central's beside them); and the session's money
+    from its closeout, split per arm as each GPU's half of the pod (an arm that finished first idles its GPU until
+    the pod is released: that tail is inside its half)."""
+    import calendar
+    import time as _t
+    st = C.read_json(Path(root) / C.rel(C.STRUCTURES))
+    out = {"training_flops_per_token": {a: st["arms"][a]["training_flops_per_token"]["with_attention"]
+                                        for a in C.arm_names(root)}
+                                       | {CENTRAL: st["central"].get("training_flops_per_token", {}).get(
+                                           "with_attention")},
+           "arms": {}}
+
+    def epoch(u: str) -> float:
+        return float(calendar.timegm(_t.strptime(u[:19], "%Y-%m-%dT%H:%M:%S")))
+    for a, ev in evidence.items():
+        unit = C.unit_of(a, root)
+        rows = _jsonl(Path(ev) / unit / "train" / "train_log.jsonl")
+        steps = [r for r in rows if r.get("event") == "train_step"]
+        probes = [r for r in rows if r.get("event") == "memory_probe"]
+        ph = [p for r in probes for p in r.get("phases") or []]
+        marks = {}
+        ds = Path(ev).parent.parent / "driver.status"
+        for line in ds.read_text().split("\n") if ds.is_file() else ():
+            if f"ARM_{a}=" in line:
+                k = line.split(f"ARM_{a}=", 1)[1].split(":")[0]
+                if k == "EVAL_START" and line.rstrip().endswith(":H-N"):
+                    k = "EVAL_START_H-N"
+                marks.setdefault(k, epoch(line.split()[0]))
+        mins = lambda x, y: round((marks[y] - marks[x]) / 60.0, 1) if x in marks and y in marks else None  # noqa: E731
+        out["arms"][a] = {
+            "optimizer_steps_logged": len(steps), "last_step": steps[-1]["step"] if steps else None,
+            "step_seconds_median": _median([float(r["seconds"]) for r in steps if r.get("seconds")]),
+            "gpu_mem_gb_max": max((r.get("gpu_mem_gb") or 0 for r in steps), default=None),
+            "gpu_mem_reserved_gb_max": max((r.get("gpu_mem_reserved_gb") or 0 for r in steps), default=None),
+            "first_steps_probe": {"steps": [r["step"] for r in probes],
+                                  "peak_allocated_gib": max((p["peak_allocated_gib"] for p in ph), default=None),
+                                  "peak_reserved_gib": max((p["peak_reserved_gib"] for p in ph), default=None),
+                                  "least_device_free_gib": min((p["device_free_gib"] for p in ph), default=None),
+                                  "oom": any("oom" in json.dumps(p).lower() for p in ph)},
+            "training_minutes": mins("TRAIN_START", "TRAINED"),
+            "final_minutes": mins("TRAINED", "FINAL_DURABLE"),
+            "evaluation_minutes": mins("EVAL_START", "UNIT_DONE"),
+            "markers_utc": {k: _t.strftime("%Y-%m-%dT%H:%M:%SZ", _t.gmtime(v)) for k, v in sorted(marks.items(),
+                                                                                                  key=lambda x: x[1])}}
+    if run_id:
+        o = Path(root) / C.rel(C.LOGS) / "runs" / run_id / "closeout" / "outcome.json"
+        money = C.read_json(o).get("money") if o.is_file() else None
+        out["session"] = {"run_id": run_id, "money": money,
+                          "per_arm_half_usd": None if not money else round(float(money["all_in_usd"]) / 2, 4),
+                          "rule": "each GPU bills the pod's whole time: an arm's share is half the pod's all-in"}
+    return out
+
+
+def run(evidence: dict[str, Path], root: Path = REPO, tmp: Path | None = None, central: dict | None = None,
+        run_id: str | None = None) -> dict:
     """The registered analysis over the three arms' sealed sets (module docstring)."""
     from stages.single_operator_budget import analysis as SA
     from stages.teacher_parent_initialization import analysis as TA
@@ -149,7 +240,8 @@ def run(evidence: dict[str, Path], root: Path = REPO, tmp: Path | None = None, c
                     "by_axis": TA.by_axis(None, r["static_rows"]),
                     "interactive_episodes": {"n": len(r["interactive"]), "correct": sum(r["interactive"].values())},
                     "supporting_units": {u: {"n": len(v), "correct": sum(v.values())} for u, v in r["units"].items()},
-                    "headlines": r["headlines"], "terminations": r["terminations"]}
+                    "headlines": r["headlines"], "terminations": r["terminations"],
+                    "generated_tokens": generated_tokens(Path(r["generations"]), primary)}
         return {"schema": SCHEMA, "computed_utc": C.utc(),
                 "registered": {k: d["analysis"][k] for k in ("comparisons", "primary", "key_secondary", "statistic",
                                                              "test", "effect_interval", "multiplicity", "decision",
@@ -157,6 +249,7 @@ def run(evidence: dict[str, Path], root: Path = REPO, tmp: Path | None = None, c
                 "seed": seed, "n_items": len(primary), "n_groups": len(groups),
                 "arms": {a: C.unit_of(a, root) for a in new} | {CENTRAL: C.central(root)["unit"]},
                 "decision": decision, "descriptive": desc,
+                "measured_cost": measured_cost(evidence, root, run_id),
                 "role": "the registered decision recomputed from the sealed sets; everything under descriptive is "
                         "descriptive only; validation loss is never read"}
     finally:
@@ -167,13 +260,14 @@ def run(evidence: dict[str, Path], root: Path = REPO, tmp: Path | None = None, c
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--evidence", action="append", required=True, help="<arm>=<secured evidence dir>")
+    ap.add_argument("--run-id", default=None, help="the training session whose closeout money is reported")
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args(argv)
     ev = {}
     for x in a.evidence:
         arm, _, p = x.partition("=")
         ev[arm] = Path(p).expanduser()
-    doc = run(ev)
+    doc = run(ev, run_id=a.run_id)
     if a.write:
         (C.RESULTS / RESULT).write_text(C.dumps(doc))
     print(json.dumps({m: {k: {x: v.get(x) for x in ("status", "delta", "p_holm", "verdict")}

@@ -1,0 +1,125 @@
+{
+ "schema": "aadistill.dmr1.pair_session/v1",
+ "attempt": "faa_train_20261223_170329",
+ "started_utc": "2026-12-23T17:41:55Z",
+ "arms": {
+  "faa_ffn3200_q24": {
+   "plan": "logs/stages/stage-1/ffn_attention_allocation/plans/training_plan_faa_ffn3200_q24.json",
+   "gpu": "0",
+   "status": "/workspace/stage1_ffn_attention_allocation.status.faa_ffn3200_q24",
+   "log": "/workspace/stage1_ffn_attention_allocation_parallel/faa_ffn3200_q24.log",
+   "started_utc": "2026-12-23T17:41:55Z",
+   "pid": 2857,
+   "ended_utc": "2026-12-24T12:08:16Z",
+   "returncode": 0,
+   "terminal": "ALL_DONE",
+   "start_timing": {
+    "faa_ffn3200_q24-s20260726": {
+     "ready_utc": "2026-12-23T17:42:57Z",
+     "release_utc": "2026-12-23T17:43:00Z",
+     "released_seen_utc": "2026-12-23T17:43:01Z",
+     "waited_seconds": 4.0,
+     "trainer_start_utc": "2026-12-23T17:43:01Z",
+     "first_logged_step": {
+      "step": 10,
+      "time": "2026-12-23T17:45:43+00:00"
+     },
+     "state_at_start": "train"
+    }
+   }
+  },
+  "faa_ffn4480_q8": {
+   "plan": "logs/stages/stage-1/ffn_attention_allocation/plans/training_plan_faa_ffn4480_q8.json",
+   "gpu": "1",
+   "status": "/workspace/stage1_ffn_attention_allocation.status.faa_ffn4480_q8",
+   "log": "/workspace/stage1_ffn_attention_allocation_parallel/faa_ffn4480_q8.log",
+   "started_utc": "2026-12-23T17:41:55Z",
+   "pid": 2858,
+   "ended_utc": "2026-12-24T08:24:20Z",
+   "returncode": 0,
+   "settle": {
+    "utc_epoch": 1798100660.17699,
+    "rounds": 1,
+    "open": [],
+    "last": {
+     "utc": "2026-12-24T08:24:20Z",
+     "units": {
+      "faa_ffn4480_q8-s20260726": {
+       "utc": "2026-12-24T08:24:20Z",
+       "upkeep": {
+        "reconciled": [],
+        "handed_off": [],
+        "removals": {
+         "freed": [],
+         "freed_bytes": 0,
+         "pending": [],
+         "waiting": [],
+         "given_up": [],
+         "utc": "2026-12-24T08:24:20Z"
+        }
+       },
+       "open": []
+      }
+     },
+     "open": []
+    }
+   },
+   "terminal": "ALL_DONE",
+   "start_timing": {
+    "faa_ffn4480_q8-s20260726": {
+     "ready_utc": "2026-12-23T17:42:57Z",
+     "release_utc": "2026-12-23T17:43:00Z",
+     "released_seen_utc": "2026-12-23T17:43:01Z",
+     "waited_seconds": 4.0,
+     "trainer_start_utc": "2026-12-23T17:43:01Z",
+     "first_logged_step": {
+      "step": 10,
+      "time": "2026-12-23T17:45:22+00:00"
+     },
+     "state_at_start": "train"
+    }
+   }
+  }
+ },
+ "gpus": {
+  "faa_ffn3200_q24": "0",
+  "faa_ffn4480_q8": "1"
+ },
+ "relay_lock": "/workspace/stage1_ffn_attention_allocation_parallel/relay.lock",
+ "relay_ledger": {
+  "path": "/workspace/stage1_ffn_attention_allocation_parallel/relay_ledger_faa_train_20261223_170329.json",
+  "capacity_bytes": 63427295232,
+  "object_allowance_bytes": 2097152,
+  "baselines": "each arm registers its own after its takeover (RelayLedger.register)"
+ },
+ "barrier": {
+  "dir": "/workspace/stage1_ffn_attention_allocation_parallel/barrier_faa_train_20261223_170329",
+  "timeout_minutes": 20.0,
+  "first_ready_timeout_minutes": 90.0,
+  "result": {
+   "schema": "aadistill.parallel_units.barrier/v2",
+   "attempt": "faa_train_20261223_170329",
+   "utc": "2026-12-23T17:43:00Z",
+   "epoch": 1798047780.3336935,
+   "ready": {
+    "faa_ffn3200_q24": "2026-12-23T17:42:57Z",
+    "faa_ffn4480_q8": "2026-12-23T17:42:57Z"
+   },
+   "ready_epoch": {
+    "faa_ffn3200_q24": 1798047777.7302558,
+    "faa_ffn4480_q8": 1798047777.591044
+   },
+   "skipped": {},
+   "spread_seconds": 0.139,
+   "timeout_s": 1200.0,
+   "stale_ignored": [],
+   "released": true,
+   "trainers": [
+    "faa_ffn3200_q24",
+    "faa_ffn4480_q8"
+   ]
+  }
+ },
+ "terminal": "ALL_DONE",
+ "finished_utc": "2026-12-24T12:08:16Z"
+}

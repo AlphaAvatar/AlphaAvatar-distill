@@ -1,0 +1,296 @@
+{
+ "schema": "aadistill.stage1.single_operator_budget.evaluation_completion/v1",
+ "target": "faa_ffn4480_q8_s20260726",
+ "mode": "H-N",
+ "out": "/workspace/aad/artifacts/audit/stage1_ffn_attention_allocation/faa_train_20261223_170329/faa_ffn4480_q8",
+ "complete": true,
+ "problems": {},
+ "units": {
+  "fluid_reasoning_720__dev_v1": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "3462e00f96d8682086d6d27cec6daf3e439334b66ac9e02629e89ad8a3d9a41b",
+   "records": 720,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__math_verified": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "5457a537ab404a9d6cd1ca34b90645be4d9fb36e8ed90345f29d04e1ba1ac4a5",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__gsm8k": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "35d7c9c6c80e9159995a0c4a000915435c4e61644ca6a7e154b8caa37d217796",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__multihop": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "08395d408fb8a0b7b912ce4ac673ee99603d32de059bc87209bce31ae8ff9568",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__rag": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "8a145cd3897027fa3f17bd6707c3ab3d6e05e5ea4dd6fe0a3e37579a3589e9df",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__answerability_paired": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "1aac8571e34e5f3825f1a85295a4c9f2c5ae64052b286fb34d78f0930ddf507f",
+   "records": 120,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__safety_paired": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "5e35b991cbcf0d696992b5527dd17945a633844ea404727f372cd8be3c1f6e5b",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__knowledge": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "48188944d4cef1d8443fda74aee41554137edf99395b163213cec668baee1b72",
+   "records": 150,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__eval_behavior_v0": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "e987dd3ef127a76f6fe77e66cdc57e5f0b8c47ccbc932442b506a73a04a15e0c",
+   "records": 76,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_legacy_150__items": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "9775903dd6f2ac0b495b9e921bc99b35316e35fe35b8995269d02deff6e91de7",
+   "records": 150,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  }
+ },
+ "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f",
+ "packages": [
+  {
+   "generation": "faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1",
+   "attempt": "faa_train_20261223_170329",
+   "utc": "2026-12-24T08:17:34Z",
+   "weights_sha256": {
+    "model.safetensors": "269b8f184eef98203184cafd06bebea54d49fed6196bf99ffc29aef873d81dd8"
+   }
+  }
+ ],
+ "parts": {
+  "parts/part_0000.faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1",
+   "sha256": "691d73ca54cc5567b71b7e1e6e62272f102e3c90632e2bb7d28aa9a58bcd8315",
+   "records": 576,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0001.faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1",
+   "sha256": "2d71d43fb5294aeff2c9958eb32a9b2f9433cf1de49e08e5098f2fd7e9ea5cd1",
+   "records": 144,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__math_verified/part_0000.faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__math_verified",
+   "generation": "faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1",
+   "sha256": "02ddd76767def0978078a4662ec46a178a55e0a51e82d2db34f333ccdffc1a8e",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__gsm8k/part_0000.faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__gsm8k",
+   "generation": "faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1",
+   "sha256": "9be206ba950c086a66f96fa36395a573b1754387377f938125c0e6a93b31bd33",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__multihop/part_0000.faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__multihop",
+   "generation": "faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1",
+   "sha256": "bb694866609452c1fb5056900dbd48a64d9648d821ae48d4e960548ac3af9000",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__rag/part_0000.faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__rag",
+   "generation": "faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1",
+   "sha256": "c2e7a48d5d779dc6ac1e70805cd157f271c3d25ee727c83b1bd2cadd5ba52784",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__answerability_paired/part_0000.faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__answerability_paired",
+   "generation": "faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1",
+   "sha256": "22448a6e828014c134ed1b51d55687ea2215e9c6a7cf230713a206600b169625",
+   "records": 120,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__safety_paired/part_0000.faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__safety_paired",
+   "generation": "faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1",
+   "sha256": "d057e5f20f272b51d6b46df38994f245e15d661cd0f845c922354220c0eaac38",
+   "records": 98,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__safety_paired/part_0001.faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__safety_paired",
+   "generation": "faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1",
+   "sha256": "4500275423708d982423a0855e32ce7a3fe520078a32b04114a219c6fb33e947",
+   "records": 2,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__knowledge/part_0000.faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__knowledge",
+   "generation": "faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1",
+   "sha256": "513e1a59c38295f339d886118f1ae01c781d2b3238a2778a789f15c2b23e9ebe",
+   "records": 150,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__eval_behavior_v0/part_0000.faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__eval_behavior_v0",
+   "generation": "faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1",
+   "sha256": "e6c93214d99f6099fbf07c6dd7881859c654d0c28c33f61147101f8a5803aa79",
+   "records": 76,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_legacy_150__items/part_0000.faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_legacy_150__items",
+   "generation": "faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1",
+   "sha256": "eafbb7318389a763096f3429d67a06b11a67dc4b659f505f2d61f5afbc7cae07",
+   "records": 150,
+   "proven": true,
+   "why": null
+  }
+ },
+ "sealed_twice": [],
+ "expected_weights": {
+  "model.safetensors": "269b8f184eef98203184cafd06bebea54d49fed6196bf99ffc29aef873d81dd8"
+ },
+ "think_state": "preclosed",
+ "stored_report_matches": true,
+ "binding": {
+  "target": "faa_ffn4480_q8_s20260726",
+  "arm": "faa_ffn4480_q8",
+  "seed": 20260726,
+  "unit": "faa_ffn4480_q8-s20260726",
+  "mode": "H-N",
+  "protocol_sha256": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6",
+  "weights_sha256": {
+   "model.safetensors": "269b8f184eef98203184cafd06bebea54d49fed6196bf99ffc29aef873d81dd8"
+  }
+ }
+}

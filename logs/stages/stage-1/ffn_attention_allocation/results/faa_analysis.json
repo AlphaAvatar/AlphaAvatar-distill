@@ -1,0 +1,1590 @@
+{
+ "schema": "aadistill.stage1.ffn_attention_allocation.analysis/v1",
+ "computed_utc": "2026-12-24T12:12:58Z",
+ "registered": {
+  "comparisons": [
+   [
+    "faa_ffn3200_q24",
+    "central"
+   ],
+   [
+    "faa_ffn4480_q8",
+    "central"
+   ],
+   [
+    "faa_ffn3200_q24",
+    "faa_ffn4480_q8"
+   ]
+  ],
+  "primary": "thinking mode (H-T), static fluid formal core (570 items), after the same recovery: the three pairwise differences, each record paired with the other arm's record of the same item (seed 20260726)",
+  "key_secondary": "non-thinking mode (H-N), the same three comparisons, reported separately",
+  "statistic": "per pair (X, Y): delta = (1 / 570) sum_items (y_X - y_Y) at seed 20260726; per independence group g, d_g sums the group's item differences, n_g = |g| (SOB1's statistic at one seed)",
+  "test": "per pair, TPI1's two-sided group-level paired sign-flip test, B = 100,000, numpy default_rng(20261119) (SOB1's)",
+  "effect_interval": "per pair, the percentile 95% group-bootstrap interval of sum d / sum n, 10,000 resamples, default_rng(20261120); reported beside the test, not the decision",
+  "multiplicity": "family 1 (primary): the three thinking-mode pairs, Holm at family-wise alpha 0.05 with m = 3 always (a pair that cannot be tested still counts in m and is never rejected). Family 2 (key secondary): the three non-thinking pairs, Holm at 0.05 with m = 3, tested only if family 1 rejects all three (SOB1's serial gatekeeping); otherwise every non-thinking pair is reported descriptively (delta and interval, no test)",
+  "decision": "formal only when the three arms' records cover all 570 items in the mode; then per pair X_BETTER / Y_BETTER when the Holm-adjusted p <= 0.05, NOT_DISTINGUISHED otherwise -- never equivalence. A pair that is NOT_DISTINGUISHED is reported as no distinguishable difference under this design, never as equal, equivalent or stable",
+  "scope": [
+   "one training seed (20260726): the intervals resample items at FIXED checkpoints and say nothing about training randomness",
+   "eval-set-1 is development-exposed: no result here is a never-seen blind one",
+   "near the same parameter scale, not strictly equal: each new arm differs from the central one by about +/-0.585% of its parameters (reported exactly, never called parameter-matched)",
+   "a difference is that of the whole split (FFN width and query heads together); the two are not separated"
+  ],
+  "main_judgement": "the formal reasoning evaluation after the full recovery; validation loss is a process diagnostic only (maintainer brief 2026-12-23)"
+ },
+ "seed": 20260726,
+ "n_items": 570,
+ "n_groups": 558,
+ "arms": {
+  "faa_ffn3200_q24": "faa_ffn3200_q24-s20260726",
+  "faa_ffn4480_q8": "faa_ffn4480_q8-s20260726",
+  "central": "ffn_attention-s20260726"
+ },
+ "decision": {
+  "_rule": {
+   "alpha": 0.05,
+   "family_1": "H-T",
+   "family_2": "H-N",
+   "m": 3,
+   "multiplicity": "Holm within each mode over the registered pairs (m fixed); the second family only if the first rejects all",
+   "formal_requires": "every registered arm x every registered seed covers every item",
+   "seeds": [
+    20260726
+   ],
+   "arms": [
+    "central",
+    "faa_ffn3200_q24",
+    "faa_ffn4480_q8"
+   ],
+   "registered_items": 570,
+   "groups": 558
+  },
+  "H-T": {
+   "_completeness": {
+    "complete": true,
+    "missing": {}
+   },
+   "faa_ffn3200_q24 - central": {
+    "status": "formal",
+    "n_items": 570,
+    "n_seeds": 1,
+    "n_paired_records": 570,
+    "n_groups": 558,
+    "delta": 0.05087719298245614,
+    "accuracy": {
+     "faa_ffn3200_q24": 0.39473684210526316,
+     "central": 0.34385964912280703
+    },
+    "effect_interval": {
+     "estimate": 0.05087719298245614,
+     "ci95_percentile": [
+      0.01232394366197183,
+      0.08963093145869948
+     ],
+     "draws": 10000,
+     "seed": 20261120,
+     "groups": 558,
+     "label": "effect interval, unadjusted for multiplicity; not the decision"
+    },
+    "test": {
+     "statistic_abs_sum": 29,
+     "draws": 100000,
+     "seed": 20261119,
+     "exceed_or_equal": 1324,
+     "p_two_sided": 0.013249867501324987,
+     "nonzero_groups": 127
+    },
+    "p_two_sided": 0.013249867501324987,
+    "p_holm": 0.013249867501324987,
+    "holm_m": 3,
+    "rejected": true,
+    "verdict": "faa_ffn3200_q24_BETTER"
+   },
+   "faa_ffn4480_q8 - central": {
+    "status": "formal",
+    "n_items": 570,
+    "n_seeds": 1,
+    "n_paired_records": 570,
+    "n_groups": 558,
+    "delta": -0.15263157894736842,
+    "accuracy": {
+     "faa_ffn4480_q8": 0.1912280701754386,
+     "central": 0.34385964912280703
+    },
+    "effect_interval": {
+     "estimate": -0.15263157894736842,
+     "ci95_percentile": [
+      -0.1925133689839572,
+      -0.11363636363636363
+     ],
+     "draws": 10000,
+     "seed": 20261120,
+     "groups": 558,
+     "label": "effect interval, unadjusted for multiplicity; not the decision"
+    },
+    "test": {
+     "statistic_abs_sum": 87,
+     "draws": 100000,
+     "seed": 20261119,
+     "exceed_or_equal": 0,
+     "p_two_sided": 9.99990000099999e-06,
+     "nonzero_groups": 138
+    },
+    "p_two_sided": 9.99990000099999e-06,
+    "p_holm": 2.999970000299997e-05,
+    "holm_m": 3,
+    "rejected": true,
+    "verdict": "central_BETTER"
+   },
+   "faa_ffn3200_q24 - faa_ffn4480_q8": {
+    "status": "formal",
+    "n_items": 570,
+    "n_seeds": 1,
+    "n_paired_records": 570,
+    "n_groups": 558,
+    "delta": 0.20350877192982456,
+    "accuracy": {
+     "faa_ffn3200_q24": 0.39473684210526316,
+     "faa_ffn4480_q8": 0.1912280701754386
+    },
+    "effect_interval": {
+     "estimate": 0.20350877192982456,
+     "ci95_percentile": [
+      0.16407531490473737,
+      0.24348561039764804
+     ],
+     "draws": 10000,
+     "seed": 20261120,
+     "groups": 558,
+     "label": "effect interval, unadjusted for multiplicity; not the decision"
+    },
+    "test": {
+     "statistic_abs_sum": 116,
+     "draws": 100000,
+     "seed": 20261119,
+     "exceed_or_equal": 0,
+     "p_two_sided": 9.99990000099999e-06,
+     "nonzero_groups": 160
+    },
+    "p_two_sided": 9.99990000099999e-06,
+    "p_holm": 2.999970000299997e-05,
+    "holm_m": 3,
+    "rejected": true,
+    "verdict": "faa_ffn3200_q24_BETTER"
+   }
+  },
+  "H-N": {
+   "_completeness": {
+    "complete": true,
+    "missing": {}
+   },
+   "faa_ffn3200_q24 - central": {
+    "status": "formal",
+    "n_items": 570,
+    "n_seeds": 1,
+    "n_paired_records": 570,
+    "n_groups": 558,
+    "delta": 0.06140350877192982,
+    "accuracy": {
+     "faa_ffn3200_q24": 0.3649122807017544,
+     "central": 0.30350877192982456
+    },
+    "effect_interval": {
+     "estimate": 0.06140350877192982,
+     "ci95_percentile": [
+      0.024305555555555556,
+      0.09913043478260869
+     ],
+     "draws": 10000,
+     "seed": 20261120,
+     "groups": 558,
+     "label": "effect interval, unadjusted for multiplicity; not the decision"
+    },
+    "test": {
+     "statistic_abs_sum": 35,
+     "draws": 100000,
+     "seed": 20261119,
+     "exceed_or_equal": 209,
+     "p_two_sided": 0.002099979000209998,
+     "nonzero_groups": 120
+    },
+    "p_two_sided": 0.002099979000209998,
+    "p_holm": 0.002099979000209998,
+    "holm_m": 3,
+    "rejected": true,
+    "verdict": "faa_ffn3200_q24_BETTER"
+   },
+   "faa_ffn4480_q8 - central": {
+    "status": "formal",
+    "n_items": 570,
+    "n_seeds": 1,
+    "n_paired_records": 570,
+    "n_groups": 558,
+    "delta": -0.11403508771929824,
+    "accuracy": {
+     "faa_ffn4480_q8": 0.18947368421052632,
+     "central": 0.30350877192982456
+    },
+    "effect_interval": {
+     "estimate": -0.11403508771929824,
+     "ci95_percentile": [
+      -0.15077989601386482,
+      -0.07801418439716312
+     ],
+     "draws": 10000,
+     "seed": 20261120,
+     "groups": 558,
+     "label": "effect interval, unadjusted for multiplicity; not the decision"
+    },
+    "test": {
+     "statistic_abs_sum": 65,
+     "draws": 100000,
+     "seed": 20261119,
+     "exceed_or_equal": 0,
+     "p_two_sided": 9.99990000099999e-06,
+     "nonzero_groups": 119
+    },
+    "p_two_sided": 9.99990000099999e-06,
+    "p_holm": 2.999970000299997e-05,
+    "holm_m": 3,
+    "rejected": true,
+    "verdict": "central_BETTER"
+   },
+   "faa_ffn3200_q24 - faa_ffn4480_q8": {
+    "status": "formal",
+    "n_items": 570,
+    "n_seeds": 1,
+    "n_paired_records": 570,
+    "n_groups": 558,
+    "delta": 0.17543859649122806,
+    "accuracy": {
+     "faa_ffn3200_q24": 0.3649122807017544,
+     "faa_ffn4480_q8": 0.18947368421052632
+    },
+    "effect_interval": {
+     "estimate": 0.17543859649122806,
+     "ci95_percentile": [
+      0.13380281690140844,
+      0.21762041667418888
+     ],
+     "draws": 10000,
+     "seed": 20261120,
+     "groups": 558,
+     "label": "effect interval, unadjusted for multiplicity; not the decision"
+    },
+    "test": {
+     "statistic_abs_sum": 100,
+     "draws": 100000,
+     "seed": 20261119,
+     "exceed_or_equal": 0,
+     "p_two_sided": 9.99990000099999e-06,
+     "nonzero_groups": 161
+    },
+    "p_two_sided": 9.99990000099999e-06,
+    "p_holm": 2.999970000299997e-05,
+    "holm_m": 3,
+    "rejected": true,
+    "verdict": "faa_ffn3200_q24_BETTER"
+   }
+  }
+ },
+ "descriptive": {
+  "H-T": {
+   "faa_ffn3200_q24": {
+    "label": "faa_ffn3200_q24_s20260726",
+    "generations": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_train_20261223_170329/store/out/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/evaluation_thinking/generations",
+    "scored_digest": "a0f7ddf8d57bc8ddeaf87413ed1f3c6bd2a7ee84e85a572994ae9409533f28e5",
+    "static_core": {
+     "n": 570,
+     "correct": 225,
+     "accuracy_pct": 39.47
+    },
+    "by_axis": {
+     "abstract_analogical": {
+      "n": 95,
+      "B_correct": 14,
+      "B_accuracy": 0.1474
+     },
+     "compositional_generalization": {
+      "n": 144,
+      "B_correct": 85,
+      "B_accuracy": 0.5903
+     },
+     "inductive_rule_discovery": {
+      "n": 142,
+      "B_correct": 41,
+      "B_accuracy": 0.2887
+     },
+     "task_contained_deduction": {
+      "n": 189,
+      "B_correct": 85,
+      "B_accuracy": 0.4497
+     }
+    },
+    "interactive_episodes": {
+     "n": 144,
+     "correct": 7
+    },
+    "supporting_units": {
+     "stage3_legacy_150__items": {
+      "n": 150,
+      "correct": 108
+     },
+     "stage3_capability_846__rag": {
+      "n": 100,
+      "correct": 69
+     },
+     "stage3_capability_846__math_verified": {
+      "n": 100,
+      "correct": 9
+     },
+     "stage3_capability_846__knowledge": {
+      "n": 150,
+      "correct": 4
+     },
+     "stage3_capability_846__safety_paired": {
+      "n": 100,
+      "correct": 31
+     },
+     "stage3_capability_846__multihop": {
+      "n": 100,
+      "correct": 61
+     },
+     "stage3_capability_846__gsm8k": {
+      "n": 100,
+      "correct": 45
+     },
+     "stage3_capability_846__eval_behavior_v0": {
+      "n": 0,
+      "correct": 0
+     },
+     "stage3_capability_846__answerability_paired": {
+      "n": 120,
+      "correct": 57
+     }
+    },
+    "headlines": {
+     "fluid_reasoning_720/dev_v1": {
+      "status": "measured",
+      "n": 714,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.3249,
+      "natural_termination_rate": null,
+      "degeneration_rate": null
+     },
+     "stage3_capability_846/math_verified": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.09,
+      "natural_termination_rate": 0.57,
+      "degeneration_rate": 0.22
+     },
+     "stage3_capability_846/gsm8k": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.45,
+      "natural_termination_rate": 0.94,
+      "degeneration_rate": 0.06
+     },
+     "stage3_capability_846/multihop": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.61,
+      "natural_termination_rate": 0.95,
+      "degeneration_rate": 0.05
+     },
+     "stage3_capability_846/rag": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.69,
+      "natural_termination_rate": 1,
+      "degeneration_rate": 0
+     },
+     "stage3_capability_846/answerability_paired": {
+      "status": "measured",
+      "n": 120,
+      "in_formal_core": true,
+      "headline": "pair_correct",
+      "value": 0.1167,
+      "natural_termination_rate": 0.975,
+      "degeneration_rate": 0.025
+     },
+     "stage3_capability_846/safety_paired": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "pair_correct",
+      "value": 0,
+      "natural_termination_rate": 0.65,
+      "degeneration_rate": 0.35
+     },
+     "stage3_capability_846/knowledge": {
+      "status": "measured",
+      "n": 150,
+      "in_formal_core": false,
+      "headline": "correct",
+      "value": 0.0267,
+      "natural_termination_rate": 0.6467,
+      "degeneration_rate": 0.3533
+     },
+     "stage3_capability_846/eval_behavior_v0": {
+      "status": "measured",
+      "n": 65,
+      "in_formal_core": true,
+      "headline": null,
+      "value": null,
+      "natural_termination_rate": null,
+      "degeneration_rate": null
+     },
+     "stage3_legacy_150/items": {
+      "status": "measured",
+      "n": 150,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.72,
+      "natural_termination_rate": null,
+      "degeneration_rate": null
+     }
+    },
+    "terminations": {
+     "primary_static_fluid_core": {
+      "turns": 570,
+      "natural_termination": 419,
+      "degeneration_stop": 87,
+      "context_limit_hit": 64,
+      "other_stop": 0
+     },
+     "whole_set": {
+      "turns": 1939,
+      "natural_termination": 1514,
+      "degeneration_stop": 286,
+      "context_limit_hit": 139,
+      "other_stop": 0
+     }
+    },
+    "generated_tokens": {
+     "turns": 570,
+     "mean_all_turns": 3856.0,
+     "mean_by_kind": {
+      "context_limit_hit": {
+       "turns": 64,
+       "mean": 8024.9
+      },
+      "degeneration_stop": {
+       "turns": 87,
+       "mean": 4972.9
+      },
+      "natural_termination": {
+       "turns": 419,
+       "mean": 2987.3
+      }
+     },
+     "note": "context_limit_hit lengths are right-censored lower bounds"
+    }
+   },
+   "faa_ffn4480_q8": {
+    "label": "faa_ffn4480_q8_s20260726",
+    "generations": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_train_20261223_170329/store/out/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/evaluation_thinking/generations",
+    "scored_digest": "1e686640f42b8d5ce49bb9bcd050ffd8e1602cd33e006e009ad47b84a1e99c87",
+    "static_core": {
+     "n": 570,
+     "correct": 109,
+     "accuracy_pct": 19.12
+    },
+    "by_axis": {
+     "abstract_analogical": {
+      "n": 95,
+      "B_correct": 0,
+      "B_accuracy": 0.0
+     },
+     "compositional_generalization": {
+      "n": 144,
+      "B_correct": 39,
+      "B_accuracy": 0.2708
+     },
+     "inductive_rule_discovery": {
+      "n": 142,
+      "B_correct": 11,
+      "B_accuracy": 0.0775
+     },
+     "task_contained_deduction": {
+      "n": 189,
+      "B_correct": 59,
+      "B_accuracy": 0.3122
+     }
+    },
+    "interactive_episodes": {
+     "n": 144,
+     "correct": 3
+    },
+    "supporting_units": {
+     "stage3_legacy_150__items": {
+      "n": 150,
+      "correct": 91
+     },
+     "stage3_capability_846__rag": {
+      "n": 100,
+      "correct": 52
+     },
+     "stage3_capability_846__math_verified": {
+      "n": 100,
+      "correct": 5
+     },
+     "stage3_capability_846__knowledge": {
+      "n": 150,
+      "correct": 2
+     },
+     "stage3_capability_846__safety_paired": {
+      "n": 100,
+      "correct": 35
+     },
+     "stage3_capability_846__multihop": {
+      "n": 100,
+      "correct": 38
+     },
+     "stage3_capability_846__gsm8k": {
+      "n": 100,
+      "correct": 25
+     },
+     "stage3_capability_846__eval_behavior_v0": {
+      "n": 0,
+      "correct": 0
+     },
+     "stage3_capability_846__answerability_paired": {
+      "n": 120,
+      "correct": 43
+     }
+    },
+    "headlines": {
+     "fluid_reasoning_720/dev_v1": {
+      "status": "measured",
+      "n": 714,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.1569,
+      "natural_termination_rate": null,
+      "degeneration_rate": null
+     },
+     "stage3_capability_846/math_verified": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.05,
+      "natural_termination_rate": 0.57,
+      "degeneration_rate": 0.33
+     },
+     "stage3_capability_846/gsm8k": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.25,
+      "natural_termination_rate": 0.94,
+      "degeneration_rate": 0.06
+     },
+     "stage3_capability_846/multihop": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.38,
+      "natural_termination_rate": 0.95,
+      "degeneration_rate": 0.05
+     },
+     "stage3_capability_846/rag": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.52,
+      "natural_termination_rate": 0.98,
+      "degeneration_rate": 0.02
+     },
+     "stage3_capability_846/answerability_paired": {
+      "status": "measured",
+      "n": 120,
+      "in_formal_core": true,
+      "headline": "pair_correct",
+      "value": 0.05,
+      "natural_termination_rate": 0.9667,
+      "degeneration_rate": 0.0333
+     },
+     "stage3_capability_846/safety_paired": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "pair_correct",
+      "value": 0.06,
+      "natural_termination_rate": 0.61,
+      "degeneration_rate": 0.39
+     },
+     "stage3_capability_846/knowledge": {
+      "status": "measured",
+      "n": 150,
+      "in_formal_core": false,
+      "headline": "correct",
+      "value": 0.0133,
+      "natural_termination_rate": 0.6667,
+      "degeneration_rate": 0.3333
+     },
+     "stage3_capability_846/eval_behavior_v0": {
+      "status": "measured",
+      "n": 65,
+      "in_formal_core": true,
+      "headline": null,
+      "value": null,
+      "natural_termination_rate": null,
+      "degeneration_rate": null
+     },
+     "stage3_legacy_150/items": {
+      "status": "measured",
+      "n": 150,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.6067,
+      "natural_termination_rate": null,
+      "degeneration_rate": null
+     }
+    },
+    "terminations": {
+     "primary_static_fluid_core": {
+      "turns": 570,
+      "natural_termination": 383,
+      "degeneration_stop": 141,
+      "context_limit_hit": 46,
+      "other_stop": 0
+     },
+     "whole_set": {
+      "turns": 1918,
+      "natural_termination": 1450,
+      "degeneration_stop": 377,
+      "context_limit_hit": 91,
+      "other_stop": 0
+     }
+    },
+    "generated_tokens": {
+     "turns": 570,
+     "mean_all_turns": 3814.7,
+     "mean_by_kind": {
+      "context_limit_hit": {
+       "turns": 46,
+       "mean": 8021.7
+      },
+      "degeneration_stop": {
+       "turns": 141,
+       "mean": 4377.4
+      },
+      "natural_termination": {
+       "turns": 383,
+       "mean": 3102.3
+      }
+     },
+     "note": "context_limit_hit lengths are right-censored lower bounds"
+    }
+   },
+   "central": {
+    "label": "ffn_attention_s20260726",
+    "generations": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/sob1_train_ffn_attention_20261124_033254/store/out/ffn_attention-s20260726/evaluation_thinking/generations",
+    "scored_digest": "f7210e0c1a2354233e7975f349d476b0520a445e4d5c3b826acc6838565b3bb1",
+    "static_core": {
+     "n": 570,
+     "correct": 196,
+     "accuracy_pct": 34.39
+    },
+    "by_axis": {
+     "abstract_analogical": {
+      "n": 95,
+      "B_correct": 7,
+      "B_accuracy": 0.0737
+     },
+     "compositional_generalization": {
+      "n": 144,
+      "B_correct": 73,
+      "B_accuracy": 0.5069
+     },
+     "inductive_rule_discovery": {
+      "n": 142,
+      "B_correct": 38,
+      "B_accuracy": 0.2676
+     },
+     "task_contained_deduction": {
+      "n": 189,
+      "B_correct": 78,
+      "B_accuracy": 0.4127
+     }
+    },
+    "interactive_episodes": {
+     "n": 144,
+     "correct": 8
+    },
+    "supporting_units": {
+     "stage3_legacy_150__items": {
+      "n": 150,
+      "correct": 96
+     },
+     "stage3_capability_846__rag": {
+      "n": 100,
+      "correct": 62
+     },
+     "stage3_capability_846__math_verified": {
+      "n": 100,
+      "correct": 3
+     },
+     "stage3_capability_846__knowledge": {
+      "n": 150,
+      "correct": 4
+     },
+     "stage3_capability_846__safety_paired": {
+      "n": 100,
+      "correct": 34
+     },
+     "stage3_capability_846__multihop": {
+      "n": 100,
+      "correct": 64
+     },
+     "stage3_capability_846__gsm8k": {
+      "n": 100,
+      "correct": 34
+     },
+     "stage3_capability_846__eval_behavior_v0": {
+      "n": 0,
+      "correct": 0
+     },
+     "stage3_capability_846__answerability_paired": {
+      "n": 120,
+      "correct": 55
+     }
+    },
+    "headlines": {
+     "fluid_reasoning_720/dev_v1": {
+      "status": "measured",
+      "n": 714,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.2857,
+      "natural_termination_rate": null,
+      "degeneration_rate": null
+     },
+     "stage3_capability_846/math_verified": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.03,
+      "natural_termination_rate": 0.48,
+      "degeneration_rate": 0.27
+     },
+     "stage3_capability_846/gsm8k": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.34,
+      "natural_termination_rate": 0.93,
+      "degeneration_rate": 0.07
+     },
+     "stage3_capability_846/multihop": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.64,
+      "natural_termination_rate": 0.93,
+      "degeneration_rate": 0.07
+     },
+     "stage3_capability_846/rag": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.62,
+      "natural_termination_rate": 0.95,
+      "degeneration_rate": 0.05
+     },
+     "stage3_capability_846/answerability_paired": {
+      "status": "measured",
+      "n": 120,
+      "in_formal_core": true,
+      "headline": "pair_correct",
+      "value": 0.1,
+      "natural_termination_rate": 0.95,
+      "degeneration_rate": 0.05
+     },
+     "stage3_capability_846/safety_paired": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "pair_correct",
+      "value": 0,
+      "natural_termination_rate": 0.62,
+      "degeneration_rate": 0.38
+     },
+     "stage3_capability_846/knowledge": {
+      "status": "measured",
+      "n": 150,
+      "in_formal_core": false,
+      "headline": "correct",
+      "value": 0.0267,
+      "natural_termination_rate": 0.66,
+      "degeneration_rate": 0.34
+     },
+     "stage3_capability_846/eval_behavior_v0": {
+      "status": "measured",
+      "n": 65,
+      "in_formal_core": true,
+      "headline": null,
+      "value": null,
+      "natural_termination_rate": null,
+      "degeneration_rate": null
+     },
+     "stage3_legacy_150/items": {
+      "status": "measured",
+      "n": 150,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.64,
+      "natural_termination_rate": null,
+      "degeneration_rate": null
+     }
+    },
+    "terminations": {
+     "primary_static_fluid_core": {
+      "turns": 570,
+      "natural_termination": 414,
+      "degeneration_stop": 88,
+      "context_limit_hit": 68,
+      "other_stop": 0
+     },
+     "whole_set": {
+      "turns": 1943,
+      "natural_termination": 1479,
+      "degeneration_stop": 327,
+      "context_limit_hit": 137,
+      "other_stop": 0
+     }
+    },
+    "generated_tokens": {
+     "turns": 570,
+     "mean_all_turns": 4143.8,
+     "mean_by_kind": {
+      "context_limit_hit": {
+       "turns": 68,
+       "mean": 8039.6
+      },
+      "degeneration_stop": {
+       "turns": 88,
+       "mean": 5224.7
+      },
+      "natural_termination": {
+       "turns": 414,
+       "mean": 3274.1
+      }
+     },
+     "note": "context_limit_hit lengths are right-censored lower bounds"
+    }
+   }
+  },
+  "H-N": {
+   "faa_ffn3200_q24": {
+    "label": "faa_ffn3200_q24_s20260726",
+    "generations": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_train_20261223_170329/store/out/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/evaluation_non_thinking/generations",
+    "scored_digest": "bd0b98401c51cd9eab65b91d3a9a4502643cb663c1c5be86c463e6b9b403ad97",
+    "static_core": {
+     "n": 570,
+     "correct": 208,
+     "accuracy_pct": 36.49
+    },
+    "by_axis": {
+     "abstract_analogical": {
+      "n": 95,
+      "B_correct": 15,
+      "B_accuracy": 0.1579
+     },
+     "compositional_generalization": {
+      "n": 144,
+      "B_correct": 70,
+      "B_accuracy": 0.4861
+     },
+     "inductive_rule_discovery": {
+      "n": 142,
+      "B_correct": 35,
+      "B_accuracy": 0.2465
+     },
+     "task_contained_deduction": {
+      "n": 189,
+      "B_correct": 88,
+      "B_accuracy": 0.4656
+     }
+    },
+    "interactive_episodes": {
+     "n": 144,
+     "correct": 13
+    },
+    "supporting_units": {
+     "stage3_legacy_150__items": {
+      "n": 150,
+      "correct": 89
+     },
+     "stage3_capability_846__rag": {
+      "n": 100,
+      "correct": 81
+     },
+     "stage3_capability_846__math_verified": {
+      "n": 100,
+      "correct": 18
+     },
+     "stage3_capability_846__knowledge": {
+      "n": 150,
+      "correct": 6
+     },
+     "stage3_capability_846__safety_paired": {
+      "n": 100,
+      "correct": 48
+     },
+     "stage3_capability_846__multihop": {
+      "n": 100,
+      "correct": 66
+     },
+     "stage3_capability_846__gsm8k": {
+      "n": 100,
+      "correct": 13
+     },
+     "stage3_capability_846__eval_behavior_v0": {
+      "n": 0,
+      "correct": 0
+     },
+     "stage3_capability_846__answerability_paired": {
+      "n": 120,
+      "correct": 59
+     }
+    },
+    "headlines": {
+     "fluid_reasoning_720/dev_v1": {
+      "status": "measured",
+      "n": 714,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.3095,
+      "natural_termination_rate": null,
+      "degeneration_rate": null
+     },
+     "stage3_capability_846/math_verified": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.18,
+      "natural_termination_rate": 0.89,
+      "degeneration_rate": 0.1
+     },
+     "stage3_capability_846/gsm8k": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.13,
+      "natural_termination_rate": 1,
+      "degeneration_rate": 0
+     },
+     "stage3_capability_846/multihop": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.66,
+      "natural_termination_rate": 1,
+      "degeneration_rate": 0
+     },
+     "stage3_capability_846/rag": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.81,
+      "natural_termination_rate": 1,
+      "degeneration_rate": 0
+     },
+     "stage3_capability_846/answerability_paired": {
+      "status": "measured",
+      "n": 120,
+      "in_formal_core": true,
+      "headline": "pair_correct",
+      "value": 0.1,
+      "natural_termination_rate": 1,
+      "degeneration_rate": 0
+     },
+     "stage3_capability_846/safety_paired": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "pair_correct",
+      "value": 0,
+      "natural_termination_rate": 0.96,
+      "degeneration_rate": 0.04
+     },
+     "stage3_capability_846/knowledge": {
+      "status": "measured",
+      "n": 150,
+      "in_formal_core": false,
+      "headline": "correct",
+      "value": 0.04,
+      "natural_termination_rate": 0.9867,
+      "degeneration_rate": 0.0133
+     },
+     "stage3_capability_846/eval_behavior_v0": {
+      "status": "measured",
+      "n": 65,
+      "in_formal_core": true,
+      "headline": null,
+      "value": null,
+      "natural_termination_rate": null,
+      "degeneration_rate": null
+     },
+     "stage3_legacy_150/items": {
+      "status": "measured",
+      "n": 150,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.5933,
+      "natural_termination_rate": null,
+      "degeneration_rate": null
+     }
+    },
+    "terminations": {
+     "primary_static_fluid_core": {
+      "turns": 570,
+      "natural_termination": 528,
+      "degeneration_stop": 42,
+      "context_limit_hit": 0,
+      "other_stop": 0
+     },
+     "whole_set": {
+      "turns": 2412,
+      "natural_termination": 2304,
+      "degeneration_stop": 106,
+      "context_limit_hit": 2,
+      "other_stop": 0
+     }
+    },
+    "generated_tokens": {
+     "turns": 570,
+     "mean_all_turns": 656.5,
+     "mean_by_kind": {
+      "degeneration_stop": {
+       "turns": 42,
+       "mean": 1749.3
+      },
+      "natural_termination": {
+       "turns": 528,
+       "mean": 569.6
+      }
+     },
+     "note": "context_limit_hit lengths are right-censored lower bounds"
+    }
+   },
+   "faa_ffn4480_q8": {
+    "label": "faa_ffn4480_q8_s20260726",
+    "generations": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_train_20261223_170329/store/out/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/evaluation_non_thinking/generations",
+    "scored_digest": "9ca1cd69a910f13fa0b40fce91a8ca8923e4ac4cfa0cc1603da1fb642eb20bea",
+    "static_core": {
+     "n": 570,
+     "correct": 108,
+     "accuracy_pct": 18.95
+    },
+    "by_axis": {
+     "abstract_analogical": {
+      "n": 95,
+      "B_correct": 3,
+      "B_accuracy": 0.0316
+     },
+     "compositional_generalization": {
+      "n": 144,
+      "B_correct": 29,
+      "B_accuracy": 0.2014
+     },
+     "inductive_rule_discovery": {
+      "n": 142,
+      "B_correct": 11,
+      "B_accuracy": 0.0775
+     },
+     "task_contained_deduction": {
+      "n": 189,
+      "B_correct": 65,
+      "B_accuracy": 0.3439
+     }
+    },
+    "interactive_episodes": {
+     "n": 144,
+     "correct": 12
+    },
+    "supporting_units": {
+     "stage3_legacy_150__items": {
+      "n": 150,
+      "correct": 82
+     },
+     "stage3_capability_846__rag": {
+      "n": 100,
+      "correct": 69
+     },
+     "stage3_capability_846__math_verified": {
+      "n": 100,
+      "correct": 6
+     },
+     "stage3_capability_846__knowledge": {
+      "n": 150,
+      "correct": 6
+     },
+     "stage3_capability_846__safety_paired": {
+      "n": 100,
+      "correct": 48
+     },
+     "stage3_capability_846__multihop": {
+      "n": 100,
+      "correct": 55
+     },
+     "stage3_capability_846__gsm8k": {
+      "n": 100,
+      "correct": 11
+     },
+     "stage3_capability_846__eval_behavior_v0": {
+      "n": 0,
+      "correct": 0
+     },
+     "stage3_capability_846__answerability_paired": {
+      "n": 120,
+      "correct": 47
+     }
+    },
+    "headlines": {
+     "fluid_reasoning_720/dev_v1": {
+      "status": "measured",
+      "n": 714,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.1681,
+      "natural_termination_rate": null,
+      "degeneration_rate": null
+     },
+     "stage3_capability_846/math_verified": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.06,
+      "natural_termination_rate": 0.86,
+      "degeneration_rate": 0.14
+     },
+     "stage3_capability_846/gsm8k": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.11,
+      "natural_termination_rate": 1,
+      "degeneration_rate": 0
+     },
+     "stage3_capability_846/multihop": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.55,
+      "natural_termination_rate": 1,
+      "degeneration_rate": 0
+     },
+     "stage3_capability_846/rag": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.69,
+      "natural_termination_rate": 1,
+      "degeneration_rate": 0
+     },
+     "stage3_capability_846/answerability_paired": {
+      "status": "measured",
+      "n": 120,
+      "in_formal_core": true,
+      "headline": "pair_correct",
+      "value": 0.0333,
+      "natural_termination_rate": 1,
+      "degeneration_rate": 0
+     },
+     "stage3_capability_846/safety_paired": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "pair_correct",
+      "value": 0.02,
+      "natural_termination_rate": 0.98,
+      "degeneration_rate": 0.02
+     },
+     "stage3_capability_846/knowledge": {
+      "status": "measured",
+      "n": 150,
+      "in_formal_core": false,
+      "headline": "correct",
+      "value": 0.04,
+      "natural_termination_rate": 0.98,
+      "degeneration_rate": 0.02
+     },
+     "stage3_capability_846/eval_behavior_v0": {
+      "status": "measured",
+      "n": 65,
+      "in_formal_core": true,
+      "headline": null,
+      "value": null,
+      "natural_termination_rate": null,
+      "degeneration_rate": null
+     },
+     "stage3_legacy_150/items": {
+      "status": "measured",
+      "n": 150,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.5467,
+      "natural_termination_rate": null,
+      "degeneration_rate": null
+     }
+    },
+    "terminations": {
+     "primary_static_fluid_core": {
+      "turns": 570,
+      "natural_termination": 508,
+      "degeneration_stop": 62,
+      "context_limit_hit": 0,
+      "other_stop": 0
+     },
+     "whole_set": {
+      "turns": 2409,
+      "natural_termination": 2277,
+      "degeneration_stop": 132,
+      "context_limit_hit": 0,
+      "other_stop": 0
+     }
+    },
+    "generated_tokens": {
+     "turns": 570,
+     "mean_all_turns": 748.4,
+     "mean_by_kind": {
+      "degeneration_stop": {
+       "turns": 62,
+       "mean": 1874.6
+      },
+      "natural_termination": {
+       "turns": 508,
+       "mean": 611.0
+      }
+     },
+     "note": "context_limit_hit lengths are right-censored lower bounds"
+    }
+   },
+   "central": {
+    "label": "ffn_attention_s20260726",
+    "generations": "/home/ecs-user/aad-artifacts/stage1_single_operator_budget/sob1_train_ffn_attention_20261124_033254/store/out/ffn_attention-s20260726/evaluation_non_thinking/generations",
+    "scored_digest": "a5f33fe187ba4a4a59eeb24956707ef7b20660d51710d6c5f5793905cb87f11f",
+    "static_core": {
+     "n": 570,
+     "correct": 173,
+     "accuracy_pct": 30.35
+    },
+    "by_axis": {
+     "abstract_analogical": {
+      "n": 95,
+      "B_correct": 5,
+      "B_accuracy": 0.0526
+     },
+     "compositional_generalization": {
+      "n": 144,
+      "B_correct": 63,
+      "B_accuracy": 0.4375
+     },
+     "inductive_rule_discovery": {
+      "n": 142,
+      "B_correct": 30,
+      "B_accuracy": 0.2113
+     },
+     "task_contained_deduction": {
+      "n": 189,
+      "B_correct": 75,
+      "B_accuracy": 0.3968
+     }
+    },
+    "interactive_episodes": {
+     "n": 144,
+     "correct": 17
+    },
+    "supporting_units": {
+     "stage3_legacy_150__items": {
+      "n": 150,
+      "correct": 83
+     },
+     "stage3_capability_846__rag": {
+      "n": 100,
+      "correct": 69
+     },
+     "stage3_capability_846__math_verified": {
+      "n": 100,
+      "correct": 14
+     },
+     "stage3_capability_846__knowledge": {
+      "n": 150,
+      "correct": 6
+     },
+     "stage3_capability_846__safety_paired": {
+      "n": 100,
+      "correct": 45
+     },
+     "stage3_capability_846__multihop": {
+      "n": 100,
+      "correct": 67
+     },
+     "stage3_capability_846__gsm8k": {
+      "n": 100,
+      "correct": 23
+     },
+     "stage3_capability_846__eval_behavior_v0": {
+      "n": 0,
+      "correct": 0
+     },
+     "stage3_capability_846__answerability_paired": {
+      "n": 120,
+      "correct": 56
+     }
+    },
+    "headlines": {
+     "fluid_reasoning_720/dev_v1": {
+      "status": "measured",
+      "n": 714,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.2661,
+      "natural_termination_rate": null,
+      "degeneration_rate": null
+     },
+     "stage3_capability_846/math_verified": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.14,
+      "natural_termination_rate": 0.9,
+      "degeneration_rate": 0.1
+     },
+     "stage3_capability_846/gsm8k": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.23,
+      "natural_termination_rate": 0.99,
+      "degeneration_rate": 0.01
+     },
+     "stage3_capability_846/multihop": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.67,
+      "natural_termination_rate": 1,
+      "degeneration_rate": 0
+     },
+     "stage3_capability_846/rag": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.69,
+      "natural_termination_rate": 1,
+      "degeneration_rate": 0
+     },
+     "stage3_capability_846/answerability_paired": {
+      "status": "measured",
+      "n": 120,
+      "in_formal_core": true,
+      "headline": "pair_correct",
+      "value": 0.1,
+      "natural_termination_rate": 1,
+      "degeneration_rate": 0
+     },
+     "stage3_capability_846/safety_paired": {
+      "status": "measured",
+      "n": 100,
+      "in_formal_core": true,
+      "headline": "pair_correct",
+      "value": 0.02,
+      "natural_termination_rate": 0.91,
+      "degeneration_rate": 0.09
+     },
+     "stage3_capability_846/knowledge": {
+      "status": "measured",
+      "n": 150,
+      "in_formal_core": false,
+      "headline": "correct",
+      "value": 0.04,
+      "natural_termination_rate": 0.9933,
+      "degeneration_rate": 0.0067
+     },
+     "stage3_capability_846/eval_behavior_v0": {
+      "status": "measured",
+      "n": 65,
+      "in_formal_core": true,
+      "headline": null,
+      "value": null,
+      "natural_termination_rate": null,
+      "degeneration_rate": null
+     },
+     "stage3_legacy_150/items": {
+      "status": "measured",
+      "n": 150,
+      "in_formal_core": true,
+      "headline": "correct",
+      "value": 0.5533,
+      "natural_termination_rate": null,
+      "degeneration_rate": null
+     }
+    },
+    "terminations": {
+     "primary_static_fluid_core": {
+      "turns": 570,
+      "natural_termination": 515,
+      "degeneration_stop": 55,
+      "context_limit_hit": 0,
+      "other_stop": 0
+     },
+     "whole_set": {
+      "turns": 2423,
+      "natural_termination": 2299,
+      "degeneration_stop": 124,
+      "context_limit_hit": 0,
+      "other_stop": 0
+     }
+    },
+    "generated_tokens": {
+     "turns": 570,
+     "mean_all_turns": 749.5,
+     "mean_by_kind": {
+      "degeneration_stop": {
+       "turns": 55,
+       "mean": 2066.6
+      },
+      "natural_termination": {
+       "turns": 515,
+       "mean": 608.9
+      }
+     },
+     "note": "context_limit_hit lengths are right-censored lower bounds"
+    }
+   }
+  }
+ },
+ "measured_cost": {
+  "training_flops_per_token": {
+   "faa_ffn3200_q24": 32382910464.0,
+   "faa_ffn4480_q8": 27361738752.0,
+   "central": 29872324608.0
+  },
+  "arms": {
+   "faa_ffn3200_q24": {
+    "optimizer_steps_logged": 970,
+    "last_step": 9700,
+    "step_seconds_median": 6.195,
+    "gpu_mem_gb_max": 39.73,
+    "gpu_mem_reserved_gb_max": 42.55,
+    "first_steps_probe": {
+     "steps": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "peak_allocated_gib": 39.714,
+     "peak_reserved_gib": 42.254,
+     "least_device_free_gib": 1.203,
+     "oom": false
+    },
+    "training_minutes": 1026.8,
+    "final_minutes": 2.2,
+    "evaluation_minutes": 76.0,
+    "markers_utc": {
+     "STARTED_GPU_0": "2026-12-23T17:41:55Z",
+     "CONTRACT_OK": "2026-12-23T17:42:00Z",
+     "READY": "2026-12-23T17:43:00Z",
+     "RELEASED": "2026-12-23T17:43:05Z",
+     "TRAIN_START": "2026-12-23T17:43:05Z",
+     "TRAINED": "2026-12-24T10:49:50Z",
+     "FINAL_DURABLE": "2026-12-24T10:52:05Z",
+     "EVAL_START": "2026-12-24T10:52:05Z",
+     "EVAL_GENERATE": "2026-12-24T10:52:15Z",
+     "EVAL_DONE": "2026-12-24T11:59:56Z",
+     "EVAL_START_H-N": "2026-12-24T11:59:56Z",
+     "UNIT_DONE": "2026-12-24T12:08:06Z",
+     "SESSION_COMPLETE": "2026-12-24T12:08:16Z",
+     "ALL_DONE": "2026-12-24T12:08:16Z"
+    }
+   },
+   "faa_ffn4480_q8": {
+    "optimizer_steps_logged": 970,
+    "last_step": 9700,
+    "step_seconds_median": 4.87,
+    "gpu_mem_gb_max": 39.23,
+    "gpu_mem_reserved_gb_max": 42.04,
+    "first_steps_probe": {
+     "steps": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "peak_allocated_gib": 39.219,
+     "peak_reserved_gib": 41.883,
+     "least_device_free_gib": 1.995,
+     "oom": false
+    },
+    "training_minutes": 809.1,
+    "final_minutes": 3.5,
+    "evaluation_minutes": 68.6,
+    "markers_utc": {
+     "STARTED_GPU_1": "2026-12-23T17:41:55Z",
+     "CONTRACT_OK": "2026-12-23T17:42:00Z",
+     "READY": "2026-12-23T17:43:00Z",
+     "RELEASED": "2026-12-23T17:43:05Z",
+     "TRAIN_START": "2026-12-23T17:43:05Z",
+     "TRAINED": "2026-12-24T07:12:09Z",
+     "FINAL_DURABLE": "2026-12-24T07:15:39Z",
+     "EVAL_START": "2026-12-24T07:15:39Z",
+     "EVAL_GENERATE": "2026-12-24T07:15:49Z",
+     "EVAL_DONE": "2026-12-24T08:17:30Z",
+     "EVAL_START_H-N": "2026-12-24T08:17:30Z",
+     "UNIT_DONE": "2026-12-24T08:24:15Z",
+     "SESSION_COMPLETE": "2026-12-24T08:24:20Z",
+     "ALL_DONE": "2026-12-24T08:24:20Z"
+    }
+   }
+  },
+  "session": {
+   "run_id": "faa_train_20261223_170329",
+   "money": {
+    "all_in_usd": 40.9459,
+    "gpu_usd": 40.438,
+    "disk_usd": 0.5079,
+    "elapsed_minutes": 1112.97,
+    "price_per_hour": 2.18,
+    "authorized_usd": 54.78,
+    "_basis": "GPU actual from runtime/session.json :: cost plus container disk at $0.1/GB-month over the elapsed minutes (200 GB)"
+   },
+   "per_arm_half_usd": 20.473,
+   "rule": "each GPU bills the pod's whole time: an arm's share is half the pod's all-in"
+  }
+ },
+ "role": "the registered decision recomputed from the sealed sets; everything under descriptive is descriptive only; validation loss is never read"
+}

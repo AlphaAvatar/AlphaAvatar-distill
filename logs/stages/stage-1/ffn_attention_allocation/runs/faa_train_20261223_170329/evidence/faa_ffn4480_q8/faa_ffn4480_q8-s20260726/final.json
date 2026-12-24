@@ -1,0 +1,65 @@
+{
+ "state": "verified",
+ "planned_bytes": 8021130566,
+ "prefix": "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820",
+ "relay": "AlphaAvatar/aadistill-artifacts",
+ "files_sha256": {
+  "model.safetensors": "269b8f184eef98203184cafd06bebea54d49fed6196bf99ffc29aef873d81dd8",
+  "config.json": "c88cd3029521c9b881d75f5e6156655beac36e24098495e6c735146a8afa2ffa",
+  "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+  "run_completion.json": "472577653075204bb366d983f280e00bd29e1439169f60cca20ae8c29ed6cd3f"
+ },
+ "bytes": {
+  "model.safetensors": 8021125576,
+  "config.json": 1592,
+  "generation_config.json": 143,
+  "run_completion.json": 3255
+ },
+ "intent_utc": "2026-12-24T07:12:13Z",
+ "intent_epoch": 1798096333.0837762,
+ "present": [],
+ "quota": "4 object(s), 7.47 GiB: ACCEPTED (200) 4/4 granted an upload action",
+ "uploaded": [
+  "config.json",
+  "generation_config.json",
+  "model.safetensors",
+  "run_completion.json"
+ ],
+ "upload_seconds": 75.4,
+ "downloaded_sha256": {
+  "config.json": "c88cd3029521c9b881d75f5e6156655beac36e24098495e6c735146a8afa2ffa",
+  "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+  "model.safetensors": "269b8f184eef98203184cafd06bebea54d49fed6196bf99ffc29aef873d81dd8",
+  "run_completion.json": "472577653075204bb366d983f280e00bd29e1439169f60cca20ae8c29ed6cd3f"
+ },
+ "verified": true,
+ "verify_seconds": 107.7,
+ "utc": "2026-12-24T07:15:18Z",
+ "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+ "ended_utc": "2026-12-24T07:15:18Z",
+ "ended_epoch": 1798096518.3118365,
+ "handoff": {
+  "pointer": {
+   "prefix": "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820",
+   "files_sha256": {
+    "record.json": "c987444765822e0beb85a8466d599a935b953f6339925aa1c4ebf19d7100c22a"
+   },
+   "verified": true,
+   "utc": "2026-12-24T07:15:20Z",
+   "error": null,
+   "refused": null
+  },
+  "listing": "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final",
+  "listed_present": 1,
+  "verified": true,
+  "utc": "2026-12-24T07:15:21Z",
+  "why": null,
+  "attempts": [
+   {
+    "verified": true,
+    "why": null,
+    "utc": "2026-12-24T07:15:21Z"
+   }
+  ]
+ }
+}

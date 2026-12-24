@@ -116,3 +116,28 @@ Records here follow AGENTS.md 3.2 (budget records live with the experiment).
   volume; relay 25.350 used / 62.172 GiB headroom, the pair's peak 60.07 GiB (slack 2.101); dev box 44.11 GiB free.
   Still needed for the round: $55.7861 (the pair's cap + the reserve): no shortfall.
 - Revisit when: the maintainer reviews the build report and the formal plans and decides on `faa_train`.
+
+## 2026-12-23/24 (UTC) — faa_train granted, run once and COMPLETE ($40.9459); both arms trained, evaluated and analysed
+
+- Context: the maintainer accepted the build (65bb9406) and approved `faa_train`: training, both modes' formal
+  evaluation, analysis and closeout; seed 20260726 only; 「不自动启动第二个 seed，不合并 main。」
+- Grant (`approvals/faa_train_grant.json`, at b85d081f): $54.7861 per session and cumulative over every attempt,
+  $1.00 reserve, project cap $1,565 (unchanged), one pod with two secure L40S at most $2.22/h, 200 GB Container Disk,
+  no network volume. Issued at the budget tool's available cap $54.78 (attempt terms 1,342.1 driver minutes, hard
+  terminate 1,461.2); the real launcher dry run passed every $0 gate first.
+- Session `faa_train_20261223_170329` (session commit e4d85cae): six capacity refusals ($0), pod 64kfbwqoeztvcg
+  OC-AU-1 $2.18/h created 2026-12-23T17:36:24Z, both arms released together 17:43:00Z, Q8 done 08:24:20Z, Q24 done
+  12:08:16Z, pod deleted 2026-12-24T12:09:20Z (provider confirms); 1,112.97 billed minutes, **$40.9459 all-in** (GPU
+  $40.438, disk $0.508; expected $43.03). One attempt: no OOM, no resume, no on_oom deviation.
+- Results (`docs/stages/stage-1/ffn_attention_allocation/RESULT.md`; `results/faa_analysis.json`): static fluid core,
+  registered decision formal in both modes -- Q24 - central +5.09 pp (thinking) / +6.14 pp (non-thinking), Q24
+  better; Q8 - central -15.26 / -11.40 pp, central better; Q24 - Q8 +20.35 / +17.54 pp, Q24 better (Holm m = 3; the
+  non-thinking family tested because the thinking family rejected all three). One seed, development-exposed set,
+  near the same parameter scale, the whole split compared.
+- Storage: both fp32 finals kept on the relay (placement relay; `storage/finals_<arm>.json`), every save point
+  removed; FAA holds 22.54 GiB on the relay (two inits, two finals). Live 2026-12-24T12:13Z: committed $1,545.3117,
+  $19.69 left under the $1,565 cap, balance $19.69, no pod, no volume; relay 40.45 used / 47.06 GiB headroom; dev box
+  30.07 GiB free.
+- The kinds' remainders fund nothing (the round is complete): `faa_build` $1.3383, `faa_train` $13.8402.
+- Revisit when: the maintainer reviews RESULT.md (a second seed, the finals' retention and any follow-up are new
+  decisions).

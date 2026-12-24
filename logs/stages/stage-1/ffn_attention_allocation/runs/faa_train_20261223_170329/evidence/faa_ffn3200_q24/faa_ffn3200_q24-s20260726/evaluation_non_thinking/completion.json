@@ -1,0 +1,304 @@
+{
+ "schema": "aadistill.stage1.single_operator_budget.evaluation_completion/v1",
+ "target": "faa_ffn3200_q24_s20260726",
+ "mode": "H-N",
+ "out": "/workspace/aad/artifacts/audit/stage1_ffn_attention_allocation/faa_train_20261223_170329/faa_ffn3200_q24",
+ "complete": true,
+ "problems": {},
+ "units": {
+  "fluid_reasoning_720__dev_v1": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "9b57be602924d280a27274b3b1df449a36b0ee80abf9da8a743e32fa1a9e8dd3",
+   "records": 720,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__math_verified": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "f710fc85f6c7054f88e9f46254b968b3bf383927a7a885bd7f8531ded0eb0113",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__gsm8k": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "0da0e5cb0f8d39b542ba8c338b8c260de263673978a61b73ca3fb911dbc90af9",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__multihop": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "a7e9ed5eb46ebff962172d2a63db60c14ce52a7e7c76ba91c2f8962548fab3a0",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__rag": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "fe4057024592e7ea4ef158009cacbeb19ee99f4c8b275ae0b623ca2031c4d8fa",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__answerability_paired": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "6ddb1c6b6b01c9a41e18c7edbfb41dc310f064cb434cdc94f23bdb9e905facb2",
+   "records": 120,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__safety_paired": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "07d77fad8d5e477a52b36e1bf4496f38f281ecb59ebaefa2b565cf31100499ff",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__knowledge": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "87760448584c2c24bd05720372125a4825a3e7437adf65fc72e055792b3e8b16",
+   "records": 150,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__eval_behavior_v0": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "f4f9856cccd4ea366f33f108ea75d930b575efb9da74f4f5d422fccec411a4a8",
+   "records": 76,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_legacy_150__items": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "b14ac22be6f5bf2bea9592d111fd18f9a1ae82a77d004d8741fb39bf1a9b654d",
+   "records": 150,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  }
+ },
+ "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f",
+ "packages": [
+  {
+   "generation": "faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1",
+   "attempt": "faa_train_20261223_170329",
+   "utc": "2026-12-24T11:59:57Z",
+   "weights_sha256": {
+    "model.safetensors": "8ff9cf7d2653f9928336c515ab0fb2448c02fa3f098360b5cd97c92391fa0de7"
+   }
+  }
+ ],
+ "parts": {
+  "parts/part_0000.faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1",
+   "sha256": "84ec659e4c7add1c91b9460e7af0eef22bbe2b2656658018613fb41d5e18ff1f",
+   "records": 493,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0001.faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1",
+   "sha256": "60fe4c3f2bf8e0823556aafca22cd6d6b2913d603781bb7dcef8b2fcc08bcba8",
+   "records": 224,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0002.faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1",
+   "sha256": "7864b876f158322836805c1ae4cae92b7b6814089c52f4a09e24111e813b5ff6",
+   "records": 3,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__math_verified/part_0000.faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__math_verified",
+   "generation": "faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1",
+   "sha256": "a503969071826b3d9c8b40e248643965a93ae030d1ade85f78ab31ddd8aa66a3",
+   "records": 99,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__math_verified/part_0001.faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__math_verified",
+   "generation": "faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1",
+   "sha256": "6ac39991fc73f85e0edd3bd905a5415adb3cdee12d15ca5f4f630f95f8692a82",
+   "records": 1,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__gsm8k/part_0000.faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__gsm8k",
+   "generation": "faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1",
+   "sha256": "6b23a1a0f15db746d3d7da4a962b470b1a913383887bd9cdc6bc820c5d06ffff",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__multihop/part_0000.faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__multihop",
+   "generation": "faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1",
+   "sha256": "350aec07ba8eb266a18c178c73214d661380ec2e1e5e6b43f372b593d80654af",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__rag/part_0000.faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__rag",
+   "generation": "faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1",
+   "sha256": "083bd7096a56d18f5a13044ba196a2014c47bdc8ddf4003a79a5e19ef48dcfa8",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__answerability_paired/part_0000.faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__answerability_paired",
+   "generation": "faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1",
+   "sha256": "2b3a02056a18235f006c0873a89f11ce3071d70a1c73eeb173f4c6bc96f59fab",
+   "records": 120,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__safety_paired/part_0000.faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__safety_paired",
+   "generation": "faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1",
+   "sha256": "26d8547f215981c951fe880e1d10a96f948bfc1c0926093cc5dee563ae1184bb",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__knowledge/part_0000.faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__knowledge",
+   "generation": "faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1",
+   "sha256": "3987ed8c844604c56f953682a1b42708b0b7b55da99f0f6b58fc3f60b68bb989",
+   "records": 150,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__eval_behavior_v0/part_0000.faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__eval_behavior_v0",
+   "generation": "faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1",
+   "sha256": "bb1096254750023bae663e8a9eb29771cabb86a65c02e647ee7cc40495b23eaa",
+   "records": 76,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_legacy_150__items/part_0000.faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_legacy_150__items",
+   "generation": "faa_train_20261223_170329-faa_ffn3200_q24_s20260726-H-N-g1",
+   "sha256": "d776436684e0e98a8021dd1870d2e72db7b7013e69ef4e4fd6ac930abddb846b",
+   "records": 150,
+   "proven": true,
+   "why": null
+  }
+ },
+ "sealed_twice": [],
+ "expected_weights": {
+  "model.safetensors": "8ff9cf7d2653f9928336c515ab0fb2448c02fa3f098360b5cd97c92391fa0de7"
+ },
+ "think_state": "preclosed",
+ "stored_report_matches": true,
+ "binding": {
+  "target": "faa_ffn3200_q24_s20260726",
+  "arm": "faa_ffn3200_q24",
+  "seed": 20260726,
+  "unit": "faa_ffn3200_q24-s20260726",
+  "mode": "H-N",
+  "protocol_sha256": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6",
+  "weights_sha256": {
+   "model.safetensors": "8ff9cf7d2653f9928336c515ab0fb2448c02fa3f098360b5cd97c92391fa0de7"
+  }
+ }
+}

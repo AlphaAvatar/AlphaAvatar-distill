@@ -1,0 +1,887 @@
+{
+ "schema": "aadistill.dmr1.train_units/v1",
+ "started_utc": "2026-12-23T17:41:55Z",
+ "attempt": "faa_train_20261223_170329",
+ "units": {
+  "faa_ffn4480_q8-s20260726": {
+   "pending_removals_at_takeover": {
+    "freed": [],
+    "freed_bytes": 0,
+    "pending": [],
+    "waiting": [],
+    "given_up": [],
+    "utc": "2026-12-23T17:41:55Z"
+   },
+   "final_at_takeover": null,
+   "at_start": {
+    "final": null,
+    "final_problems": [
+     "faa_ffn4480_q8-s20260726: no final.json (no final weights secured)"
+    ],
+    "sets": {
+     "H-T": {
+      "complete": false,
+      "problems": {
+       "coverage": [
+        "fluid_reasoning_720__dev_v1: no generations",
+        "stage3_capability_846__math_verified: no generations",
+        "stage3_capability_846__gsm8k: no generations",
+        "stage3_capability_846__multihop: no generations",
+        "stage3_capability_846__rag: no generations",
+        "stage3_capability_846__answerability_paired: no generations",
+        "stage3_capability_846__safety_paired: no generations",
+        "stage3_capability_846__knowledge: no generations",
+        "stage3_capability_846__eval_behavior_v0: no generations",
+        "stage3_legacy_150__items: no generations"
+       ],
+       "formal_report": [
+        "not scorable: units without generations"
+       ],
+       "model_identity": [
+        "faa_ffn4480_q8_s20260726 has no verified final weights in /workspace/aad/artifacts/audit/stage1_ffn_attention_allocation/faa_train_20261223_170329/faa_ffn4480_q8"
+       ]
+      }
+     },
+     "H-N": {
+      "complete": false,
+      "problems": {
+       "coverage": [
+        "fluid_reasoning_720__dev_v1: no generations",
+        "stage3_capability_846__math_verified: no generations",
+        "stage3_capability_846__gsm8k: no generations",
+        "stage3_capability_846__multihop: no generations",
+        "stage3_capability_846__rag: no generations",
+        "stage3_capability_846__answerability_paired: no generations",
+        "stage3_capability_846__safety_paired: no generations",
+        "stage3_capability_846__knowledge: no generations",
+        "stage3_capability_846__eval_behavior_v0: no generations",
+        "stage3_legacy_150__items: no generations"
+       ],
+       "formal_report": [
+        "not scorable: units without generations"
+       ],
+       "model_identity": [
+        "faa_ffn4480_q8_s20260726 has no verified final weights in /workspace/aad/artifacts/audit/stage1_ffn_attention_allocation/faa_train_20261223_170329/faa_ffn4480_q8"
+       ]
+      }
+     }
+    }
+   },
+   "state_at_start": "train",
+   "init": {
+    "path": "/workspace/ffn_attention_allocation/init/faa_ffn4480_q8",
+    "from": "AlphaAvatar/aadistill-artifacts:durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b/init",
+    "utc": "2026-12-23T17:42:48Z"
+   },
+   "admitted_utc": "2026-12-23T17:42:55Z",
+   "ready_checks": {
+    "authorization": {
+     "ok": true,
+     "id": "stage1.ffn_attention_allocation.faa_train_20261223_170329"
+    },
+    "authorized_plan": {
+     "ok": true,
+     "plan_sha256": "d5ef0a0f87a4516c7d720a49fdedf5bbfa63297b3b36523853539c3d56017427"
+    },
+    "engine_validation": {
+     "ok": true,
+     "required": false,
+     "status": null
+    },
+    "attempt": {
+     "ok": true,
+     "attempt": "faa_train_20261223_170329"
+    },
+    "gpu": {
+     "expected": "1",
+     "cuda_visible_devices": "1",
+     "count": 1,
+     "name": "NVIDIA L40S",
+     "ok": true
+    },
+    "relay_ledger": {
+     "ok": true,
+     "held_bytes": 0,
+     "added_bytes": 0,
+     "capacity_bytes": 63427295232,
+     "unregistered": []
+    },
+    "init_staged": {
+     "ok": true,
+     "path": "/workspace/ffn_attention_allocation/init/faa_ffn4480_q8"
+    },
+    "attention_and_admission": {
+     "ok": true,
+     "admitted_utc": "2026-12-23T17:42:55Z"
+    },
+    "training_window_after_wait": {
+     "ok": true,
+     "seconds_now": 68688.0,
+     "allowance_seconds": 1500.0,
+     "seconds_after_wait": 67188.0
+    },
+    "attempt_budget_after_wait": {
+     "from_step": 0,
+     "need_seconds": 62744.4,
+     "window_seconds": 67188.0,
+     "fits": true,
+     "why": null,
+     "ok": true
+    }
+   },
+   "start_timing": {
+    "ready_utc": "2026-12-23T17:42:57Z",
+    "release_utc": "2026-12-23T17:43:00Z",
+    "released_seen_utc": "2026-12-23T17:43:01Z",
+    "waited_seconds": 4.0,
+    "trainer_start_utc": "2026-12-23T17:43:01Z",
+    "first_logged_step": {
+     "step": 10,
+     "time": "2026-12-23T17:45:22+00:00"
+    }
+   },
+   "release": {
+    "unit": "faa_ffn4480_q8-s20260726",
+    "checks": {
+     "authorization": {
+      "ok": true,
+      "id": "stage1.ffn_attention_allocation.faa_train_20261223_170329"
+     },
+     "authorized_plan": {
+      "ok": true,
+      "plan_sha256": "d5ef0a0f87a4516c7d720a49fdedf5bbfa63297b3b36523853539c3d56017427"
+     },
+     "engine_validation": {
+      "ok": true,
+      "required": false,
+      "status": null
+     },
+     "attempt": {
+      "ok": true,
+      "attempt": "faa_train_20261223_170329"
+     },
+     "gpu": {
+      "expected": "1",
+      "cuda_visible_devices": "1",
+      "count": 1,
+      "name": "NVIDIA L40S",
+      "ok": true
+     },
+     "relay_ledger": {
+      "ok": true,
+      "held_bytes": 0,
+      "added_bytes": 0,
+      "capacity_bytes": 63427295232,
+      "unregistered": []
+     },
+     "init_staged": {
+      "ok": true,
+      "path": "/workspace/ffn_attention_allocation/init/faa_ffn4480_q8"
+     },
+     "attention_and_admission": {
+      "ok": true,
+      "admitted_utc": "2026-12-23T17:42:55Z"
+     },
+     "training_window_after_wait": {
+      "ok": true,
+      "seconds_now": 68688.0,
+      "allowance_seconds": 1500.0,
+      "seconds_after_wait": 67188.0
+     },
+     "attempt_budget_after_wait": {
+      "from_step": 0,
+      "need_seconds": 62744.4,
+      "window_seconds": 67188.0,
+      "fits": true,
+      "why": null,
+      "ok": true
+     }
+    },
+    "party": "faa_ffn4480_q8",
+    "attempt": "faa_train_20261223_170329",
+    "ready_utc": "2026-12-23T17:42:57Z",
+    "ready_epoch": 1798047777.591044,
+    "checks_ok": true,
+    "released": true,
+    "release_utc": "2026-12-23T17:43:00Z",
+    "release_epoch": 1798047780.3336935,
+    "released_seen_utc": "2026-12-23T17:43:01Z",
+    "waited_seconds": 4.0,
+    "ready": {
+     "faa_ffn3200_q24": "2026-12-23T17:42:57Z",
+     "faa_ffn4480_q8": "2026-12-23T17:42:57Z"
+    },
+    "spread_seconds": 0.139
+   },
+   "training_deadline": {
+    "seconds": 68688.0,
+    "session_deadline_utc": "2026-12-24T17:57:34Z",
+    "reserve_seconds": 16031.0,
+    "session_left_after_reserve_s": 71241.4,
+    "rule": "min(the unit's deadline, the session's hard deadline - now - the floor-rate copy of one save point and the final - the closeout reserve)"
+   },
+   "start_gate": {
+    "from_step": 0,
+    "need_seconds": 62744.4,
+    "window_seconds": 68688.0,
+    "fits": true,
+    "why": null
+   },
+   "resume_source": {
+    "event": "resume_source",
+    "utc": "2026-12-23T17:43:01Z",
+    "attempt": "faa_train_20261223_170329",
+    "step": 0,
+    "source": "initialization"
+   },
+   "trainer_env": {
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+   },
+   "savepoint_mirror_closed": {
+    "stopped": true,
+    "waited_seconds": 0.0
+   },
+   "train_rc": 0,
+   "train_seconds": 48546.7,
+   "telemetry": {
+    "logged_steps": 970,
+    "median_seconds_per_step": 4.87,
+    "p95_seconds_per_step": 5.35,
+    "kd_positions_per_step_median": 3532.5,
+    "peak_gpu_mem_gb": 39.23,
+    "peak_gpu_mem_reserved_gb": 42.04,
+    "save_points": [
+     1104,
+     2208,
+     3312,
+     4416,
+     5520,
+     6624,
+     7728,
+     8832,
+     9701
+    ],
+    "resumed_at": [],
+    "context_strategies": [
+     "cross_context"
+    ],
+    "trajectory": {
+     "segments": [
+      {
+       "attempt": "faa_train_20261223_170329",
+       "from_step": 0
+      }
+     ],
+     "abandoned_step_rows": 0,
+     "gaps": []
+    }
+   },
+   "memory": {
+    "probes": [
+     {
+      "step": 1,
+      "peak_allocated_gib": 39.063,
+      "peak_reserved_gib": 39.461,
+      "min_device_free_gib": 4.417,
+      "device_total_gib": 44.394,
+      "phases": [
+       {
+        "after": "forward_loss",
+        "micro": 0,
+        "allocated_gib": 17.958,
+        "peak_allocated_gib": 21.143,
+        "reserved_gib": 21.998,
+        "peak_reserved_gib": 21.998,
+        "device_free_gib": 21.89,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 0,
+        "allocated_gib": 21.156,
+        "peak_allocated_gib": 22.099,
+        "reserved_gib": 23.443,
+        "peak_reserved_gib": 23.443,
+        "device_free_gib": 20.435,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "forward_loss",
+        "micro": 1,
+        "allocated_gib": 24.02,
+        "peak_allocated_gib": 27.179,
+        "reserved_gib": 28.385,
+        "peak_reserved_gib": 28.385,
+        "device_free_gib": 15.493,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 1,
+        "allocated_gib": 21.156,
+        "peak_allocated_gib": 27.179,
+        "reserved_gib": 29.832,
+        "peak_reserved_gib": 29.832,
+        "device_free_gib": 14.046,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "clip",
+        "micro": null,
+        "allocated_gib": 21.0,
+        "peak_allocated_gib": 27.179,
+        "reserved_gib": 29.832,
+        "peak_reserved_gib": 29.832,
+        "device_free_gib": 14.046,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "optimizer_step",
+        "micro": null,
+        "allocated_gib": 33.042,
+        "peak_allocated_gib": 39.063,
+        "reserved_gib": 39.461,
+        "peak_reserved_gib": 39.461,
+        "device_free_gib": 4.417,
+        "device_total_gib": 44.394
+       }
+      ]
+     },
+     {
+      "step": 2,
+      "peak_allocated_gib": 39.219,
+      "peak_reserved_gib": 41.883,
+      "min_device_free_gib": 1.995,
+      "device_total_gib": 44.394,
+      "phases": [
+       {
+        "after": "forward_loss",
+        "micro": 0,
+        "allocated_gib": 30.009,
+        "peak_allocated_gib": 39.063,
+        "reserved_gib": 39.461,
+        "peak_reserved_gib": 39.461,
+        "device_free_gib": 4.417,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 0,
+        "allocated_gib": 33.199,
+        "peak_allocated_gib": 39.063,
+        "reserved_gib": 39.461,
+        "peak_reserved_gib": 39.461,
+        "device_free_gib": 4.417,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "forward_loss",
+        "micro": 1,
+        "allocated_gib": 36.05,
+        "peak_allocated_gib": 39.219,
+        "reserved_gib": 40.438,
+        "peak_reserved_gib": 40.438,
+        "device_free_gib": 3.441,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 1,
+        "allocated_gib": 33.199,
+        "peak_allocated_gib": 39.219,
+        "reserved_gib": 41.883,
+        "peak_reserved_gib": 41.883,
+        "device_free_gib": 1.995,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "clip",
+        "micro": null,
+        "allocated_gib": 33.042,
+        "peak_allocated_gib": 39.219,
+        "reserved_gib": 41.883,
+        "peak_reserved_gib": 41.883,
+        "device_free_gib": 1.995,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "optimizer_step",
+        "micro": null,
+        "allocated_gib": 33.042,
+        "peak_allocated_gib": 39.219,
+        "reserved_gib": 41.883,
+        "peak_reserved_gib": 41.883,
+        "device_free_gib": 1.995,
+        "device_total_gib": 44.394
+       }
+      ]
+     },
+     {
+      "step": 3,
+      "peak_allocated_gib": 39.219,
+      "peak_reserved_gib": 41.883,
+      "min_device_free_gib": 1.995,
+      "device_total_gib": 44.394,
+      "phases": [
+       {
+        "after": "forward_loss",
+        "micro": 0,
+        "allocated_gib": 30.006,
+        "peak_allocated_gib": 39.219,
+        "reserved_gib": 41.883,
+        "peak_reserved_gib": 41.883,
+        "device_free_gib": 1.995,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 0,
+        "allocated_gib": 33.199,
+        "peak_allocated_gib": 39.219,
+        "reserved_gib": 41.883,
+        "peak_reserved_gib": 41.883,
+        "device_free_gib": 1.995,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "forward_loss",
+        "micro": 1,
+        "allocated_gib": 36.023,
+        "peak_allocated_gib": 39.219,
+        "reserved_gib": 41.883,
+        "peak_reserved_gib": 41.883,
+        "device_free_gib": 1.995,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 1,
+        "allocated_gib": 33.199,
+        "peak_allocated_gib": 39.219,
+        "reserved_gib": 41.883,
+        "peak_reserved_gib": 41.883,
+        "device_free_gib": 1.995,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "clip",
+        "micro": null,
+        "allocated_gib": 33.042,
+        "peak_allocated_gib": 39.219,
+        "reserved_gib": 41.883,
+        "peak_reserved_gib": 41.883,
+        "device_free_gib": 1.995,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "optimizer_step",
+        "micro": null,
+        "allocated_gib": 33.042,
+        "peak_allocated_gib": 39.219,
+        "reserved_gib": 41.883,
+        "peak_reserved_gib": 41.883,
+        "device_free_gib": 1.995,
+        "device_total_gib": 44.394
+       }
+      ]
+     },
+     {
+      "step": 4,
+      "peak_allocated_gib": 39.219,
+      "peak_reserved_gib": 41.883,
+      "min_device_free_gib": 1.995,
+      "device_total_gib": 44.394,
+      "phases": [
+       {
+        "after": "forward_loss",
+        "micro": 0,
+        "allocated_gib": 30.011,
+        "peak_allocated_gib": 39.219,
+        "reserved_gib": 41.883,
+        "peak_reserved_gib": 41.883,
+        "device_free_gib": 1.995,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 0,
+        "allocated_gib": 33.199,
+        "peak_allocated_gib": 39.219,
+        "reserved_gib": 41.883,
+        "peak_reserved_gib": 41.883,
+        "device_free_gib": 1.995,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "forward_loss",
+        "micro": 1,
+        "allocated_gib": 36.036,
+        "peak_allocated_gib": 39.219,
+        "reserved_gib": 41.883,
+        "peak_reserved_gib": 41.883,
+        "device_free_gib": 1.995,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 1,
+        "allocated_gib": 33.199,
+        "peak_allocated_gib": 39.219,
+        "reserved_gib": 41.883,
+        "peak_reserved_gib": 41.883,
+        "device_free_gib": 1.995,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "clip",
+        "micro": null,
+        "allocated_gib": 33.042,
+        "peak_allocated_gib": 39.219,
+        "reserved_gib": 41.883,
+        "peak_reserved_gib": 41.883,
+        "device_free_gib": 1.995,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "optimizer_step",
+        "micro": null,
+        "allocated_gib": 33.042,
+        "peak_allocated_gib": 39.219,
+        "reserved_gib": 41.883,
+        "peak_reserved_gib": 41.883,
+        "device_free_gib": 1.995,
+        "device_total_gib": 44.394
+       }
+      ]
+     }
+    ],
+    "oom": [],
+    "oom_phase": null
+   },
+   "final_timing": {
+    "terms": {
+     "final_room_wait_s": 3600.0,
+     "after_the_wait_seconds": 6339.9,
+     "rule": "min(start + final_room_wait_s, the session's hard deadline - the final's floor-rate copy - one listing read - the closeout reserve); no copy starts after the latest start",
+     "session_deadline_epoch": 1798135054.0,
+     "latest_start_epoch": 1798128714.1,
+     "wait_until_epoch": 1798099928.3,
+     "latest_handoff_start_epoch": 1798132654.0
+    },
+    "lock_wait_seconds": 0.0,
+    "room_wait_seconds": 0.0,
+    "upload_tries": 0,
+    "upload_seconds": 75.4,
+    "verify_seconds": 107.7,
+    "handoff_seconds": 21.1
+   },
+   "completion_record": "run_completion.json",
+   "final_model_safetensors_sha256": "269b8f184eef98203184cafd06bebea54d49fed6196bf99ffc29aef873d81dd8",
+   "removals_before_final": {
+    "freed": [],
+    "freed_bytes": 0,
+    "pending": [],
+    "waiting": [],
+    "given_up": [],
+    "utc": "2026-12-24T07:12:13Z"
+   },
+   "final_ledger": {
+    "utc": "2026-12-24T07:12:13Z",
+    "bytes": 8021130566,
+    "asked_bytes": 8021130566,
+    "added_bytes": 42187141004,
+    "after_bytes": 50208271570,
+    "capacity_bytes": 63427295232,
+    "fits": true
+   },
+   "final_relay": {
+    "relay": "AlphaAvatar/aadistill-artifacts",
+    "prefix": "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820",
+    "verified": true
+   },
+   "final_relay_lock": {
+    "waited_seconds": 0.0,
+    "acquired": true,
+    "held_seconds": 211.1
+   },
+   "evaluations": {
+    "H-T": {
+     "at_start": {
+      "complete": false,
+      "problems": {
+       "coverage": [
+        "fluid_reasoning_720__dev_v1: no generations",
+        "stage3_capability_846__math_verified: no generations",
+        "stage3_capability_846__gsm8k: no generations",
+        "stage3_capability_846__multihop: no generations",
+        "stage3_capability_846__rag: no generations",
+        "stage3_capability_846__answerability_paired: no generations",
+        "stage3_capability_846__safety_paired: no generations",
+        "stage3_capability_846__knowledge: no generations",
+        "stage3_capability_846__eval_behavior_v0: no generations",
+        "stage3_legacy_150__items: no generations"
+       ],
+       "formal_report": [
+        "not scorable: units without generations"
+       ]
+      }
+     },
+     "binding": {
+      "target": "faa_ffn4480_q8_s20260726",
+      "arm": "faa_ffn4480_q8",
+      "seed": 20260726,
+      "unit": "faa_ffn4480_q8-s20260726",
+      "mode": "H-T",
+      "protocol_sha256": "2db89a2590b7f27434613656b0a39c1f3563098afbd9ac97454adbefab1744b0",
+      "weights_sha256": {
+       "model.safetensors": "269b8f184eef98203184cafd06bebea54d49fed6196bf99ffc29aef873d81dd8"
+      }
+     },
+     "repairs": [
+      []
+     ],
+     "runs": [
+      {
+       "generation": "faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-T-g1",
+       "fluid": {
+        "status": "complete",
+        "runs": 1
+       },
+       "capability": {
+        "withheld": [],
+        "units": [
+         "stage3_capability_846__answerability_paired",
+         "stage3_capability_846__eval_behavior_v0",
+         "stage3_capability_846__gsm8k",
+         "stage3_capability_846__knowledge",
+         "stage3_capability_846__math_verified",
+         "stage3_capability_846__multihop",
+         "stage3_capability_846__rag",
+         "stage3_capability_846__safety_paired",
+         "stage3_legacy_150__items"
+        ],
+        "missing_at_start": [
+         "stage3_capability_846__answerability_paired",
+         "stage3_capability_846__eval_behavior_v0",
+         "stage3_capability_846__gsm8k",
+         "stage3_capability_846__knowledge",
+         "stage3_capability_846__math_verified",
+         "stage3_capability_846__multihop",
+         "stage3_capability_846__rag",
+         "stage3_capability_846__safety_paired",
+         "stage3_legacy_150__items"
+        ],
+        "sealed_samples_taken": {},
+        "status": "complete",
+        "seconds": 1020.1,
+        "attempt": "faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-T-g1"
+       }
+      }
+     ],
+     "status": "complete",
+     "generated": true,
+     "eval_seconds": 3710.0
+    },
+    "H-N": {
+     "at_start": {
+      "complete": false,
+      "problems": {
+       "coverage": [
+        "fluid_reasoning_720__dev_v1: no generations",
+        "stage3_capability_846__math_verified: no generations",
+        "stage3_capability_846__gsm8k: no generations",
+        "stage3_capability_846__multihop: no generations",
+        "stage3_capability_846__rag: no generations",
+        "stage3_capability_846__answerability_paired: no generations",
+        "stage3_capability_846__safety_paired: no generations",
+        "stage3_capability_846__knowledge: no generations",
+        "stage3_capability_846__eval_behavior_v0: no generations",
+        "stage3_legacy_150__items: no generations"
+       ],
+       "formal_report": [
+        "not scorable: units without generations"
+       ]
+      }
+     },
+     "binding": {
+      "target": "faa_ffn4480_q8_s20260726",
+      "arm": "faa_ffn4480_q8",
+      "seed": 20260726,
+      "unit": "faa_ffn4480_q8-s20260726",
+      "mode": "H-N",
+      "protocol_sha256": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6",
+      "weights_sha256": {
+       "model.safetensors": "269b8f184eef98203184cafd06bebea54d49fed6196bf99ffc29aef873d81dd8"
+      }
+     },
+     "repairs": [
+      []
+     ],
+     "runs": [
+      {
+       "generation": "faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1",
+       "fluid": {
+        "status": "complete",
+        "runs": 1
+       },
+       "capability": {
+        "withheld": [],
+        "units": [
+         "stage3_capability_846__answerability_paired",
+         "stage3_capability_846__eval_behavior_v0",
+         "stage3_capability_846__gsm8k",
+         "stage3_capability_846__knowledge",
+         "stage3_capability_846__math_verified",
+         "stage3_capability_846__multihop",
+         "stage3_capability_846__rag",
+         "stage3_capability_846__safety_paired",
+         "stage3_legacy_150__items"
+        ],
+        "missing_at_start": [
+         "stage3_capability_846__answerability_paired",
+         "stage3_capability_846__eval_behavior_v0",
+         "stage3_capability_846__gsm8k",
+         "stage3_capability_846__knowledge",
+         "stage3_capability_846__math_verified",
+         "stage3_capability_846__multihop",
+         "stage3_capability_846__rag",
+         "stage3_capability_846__safety_paired",
+         "stage3_legacy_150__items"
+        ],
+        "sealed_samples_taken": {},
+        "status": "complete",
+        "seconds": 150.0,
+        "attempt": "faa_train_20261223_170329-faa_ffn4480_q8_s20260726-H-N-g1"
+       }
+      }
+     ],
+     "status": "complete",
+     "generated": true,
+     "eval_seconds": 403.9
+    }
+   },
+   "relay_upkeep": {
+    "rounds": 13
+   },
+   "relay_upkeep_after_evaluations": {
+    "utc": "2026-12-24T08:24:13Z",
+    "removals": {
+     "freed": [],
+     "freed_bytes": 0,
+     "pending": [],
+     "waiting": [],
+     "given_up": [],
+     "utc": "2026-12-24T08:24:13Z"
+    },
+    "uncertain": [],
+    "adopted_removed": []
+   }
+  }
+ },
+ "vllm_plugin_on_pythonpath": false,
+ "authorization": "stage1.ffn_attention_allocation.faa_train_20261223_170329",
+ "authorized_plan": {
+  "problems": [],
+  "plan": "/workspace/aad/logs/stages/stage-1/ffn_attention_allocation/plans/training_plan_faa_ffn4480_q8.json",
+  "arm": "faa_ffn4480_q8"
+ },
+ "plan": "/workspace/aad/logs/stages/stage-1/ffn_attention_allocation/plans/training_plan_faa_ffn4480_q8.json",
+ "plan_sha256": "d5ef0a0f87a4516c7d720a49fdedf5bbfa63297b3b36523853539c3d56017427",
+ "arm": "faa_ffn4480_q8",
+ "prefix_root": "durable/stage1_ffn_attention_allocation",
+ "durability": {
+  "listing_attempts": 5,
+  "listing_wait_seconds": 60,
+  "listing_timeout_seconds": 600,
+  "handoff_attempts": 4,
+  "handoff_wait_seconds": 120,
+  "upload_floor_bytes_per_second": 120000000.0,
+  "download_floor_bytes_per_second": 2600000.0,
+  "transfer_margin": 1.25,
+  "closeout_reserve_seconds": 1800,
+  "memory_probe_steps": 4,
+  "basis": "TPI1's 20 save points and finals: uploads 121-161 MB/s; verifying downloads 128-386 MB/s, with an episode of 2.6-4.6 MB/s on the private-repo download path (2026-11-17/18). A 2B save point is 20.9-22.6 GB, so a floor-rate verify takes up to 2.4 h: copies get their time from their bytes, and a session stops training early enough to secure its last save point and the final before its hard deadline",
+  "rules": [
+   "an unreadable relay listing is retried and never read as empty: a unit goes back to step 0 only when a listing that WAS read holds no save point (train_driver.restore_savepoint)",
+   "weights uploaded and verified are never sent again: only their record's publication (the handoff) is retried (SavepointMirror.mirror_once, hand_off_with_retries)",
+   "a save point is retired only after the next one hands off; save points only after the final hands off"
+  ]
+ },
+ "recurrent": false,
+ "tokenizer": {
+  "tokenizer.json": "9c6751c1f9a3b440da4764086ad682d815f12f2ec66ee2d48d9ae945c4c10bff",
+  "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+  "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+  "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+ },
+ "plan_engine_validation": {
+  "required": false
+ },
+ "relay_baseline": {
+  "bytes": 0,
+  "items": [],
+  "stored": {},
+  "by_key": {},
+  "utc": "2026-12-23T17:41:55Z",
+  "uncertain_bytes_counted_from_the_start": 0,
+  "rule": "each object at the least it can hold (uncertain: 0); every stored object once (shared files by content)"
+ },
+ "relay_ledger": "/workspace/stage1_ffn_attention_allocation_parallel/relay_ledger_faa_train_20261223_170329.json",
+ "attempt_terms_bound": true,
+ "start_barrier": {
+  "dir": "/workspace/stage1_ffn_attention_allocation_parallel/barrier_faa_train_20261223_170329",
+  "parties": "faa_ffn3200_q24,faa_ffn4480_q8",
+  "gpu": "1",
+  "attempt": "faa_train_20261223_170329"
+ },
+ "completion": {
+  "schema": "aadistill.stage1.single_operator_budget.phase2_session_completion/v1",
+  "arm": "faa_ffn4480_q8",
+  "complete": true,
+  "finals": {
+   "faa_ffn4480_q8-s20260726": {
+    "problems": [],
+    "model_safetensors_sha256": "269b8f184eef98203184cafd06bebea54d49fed6196bf99ffc29aef873d81dd8"
+   }
+  },
+  "sets": {
+   "faa_ffn4480_q8_s20260726/H-T": {
+    "complete": true,
+    "problems": {},
+    "binding": {
+     "target": "faa_ffn4480_q8_s20260726",
+     "arm": "faa_ffn4480_q8",
+     "seed": 20260726,
+     "unit": "faa_ffn4480_q8-s20260726",
+     "mode": "H-T",
+     "protocol_sha256": "2db89a2590b7f27434613656b0a39c1f3563098afbd9ac97454adbefab1744b0",
+     "weights_sha256": {
+      "model.safetensors": "269b8f184eef98203184cafd06bebea54d49fed6196bf99ffc29aef873d81dd8"
+     }
+    },
+    "protocol_digest": "030ba2acc585c3a02e09c843e148a13dce09452f47160edc8e921d0344721fa2"
+   },
+   "faa_ffn4480_q8_s20260726/H-N": {
+    "complete": true,
+    "problems": {},
+    "binding": {
+     "target": "faa_ffn4480_q8_s20260726",
+     "arm": "faa_ffn4480_q8",
+     "seed": 20260726,
+     "unit": "faa_ffn4480_q8-s20260726",
+     "mode": "H-N",
+     "protocol_sha256": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6",
+     "weights_sha256": {
+      "model.safetensors": "269b8f184eef98203184cafd06bebea54d49fed6196bf99ffc29aef873d81dd8"
+     }
+    },
+    "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f"
+   }
+  },
+  "modes": [],
+  "n_sets": 2,
+  "n_complete": 2
+ },
+ "finished_utc": "2026-12-24T08:24:18Z",
+ "terminal": "ALL_DONE"
+}
