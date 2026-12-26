@@ -377,6 +377,21 @@ def posted_by_pod(snap: dict) -> dict[str, float]:
     return {k: round(v, 4) for k, v in out.items()}
 
 
+def attempt_pods(sess: dict) -> list[str]:
+    """Every pod a session record attributes to its attempt, once each, its own pod first: the pod it ended on
+    (``pod_id``), each draw's pod and the pod its release confirmed (``draws[]``: a host the runner redrew from), and
+    any further pod of its requests it released (``extra_resources[]``). The session's recorded cost runs from its
+    first resource to its last teardown, so it covers them all; their bills offset it together (2026-12-26:
+    mos_numerics_20261226_165432's first two draws were counted on top of a record that already held them)."""
+    out: list[str] = []
+    for pid in ([sess.get("pod_id")]
+                + [x for d in sess.get("draws") or [] for x in (d.get("pod_id"), (d.get("release") or {}).get("pod_id"))]
+                + [x.get("pod_id") for x in sess.get("extra_resources") or []]):
+        if pid and pid not in out:
+            out.append(str(pid))
+    return out
+
+
 def still_owed(recorded_usd: float, posted_usd: float) -> float:
     """What a pod's record says it cost beyond what the provider has posted for it: never negative (a bill above the
     record is in the bill already), so posted + owed = max(posted, recorded) and nothing is counted twice."""
@@ -410,8 +425,12 @@ def position(repo_root: Path = REPO, *, snapshot: dict | None = None, now: datet
         usd = ((out or {}).get("money") or {}).get("all_in_usd")
         usd = usd if usd is not None else (sess.get("cost") or {}).get("actual_usd")
         ended = _utc((out or {}).get("recorded_utc")) or datetime.fromtimestamp(p.stat().st_mtime, timezone.utc)
-        got = posted.get(pod, 0.0)
-        if pod in expect_pods:
+        #: the attempt's record against what the provider posted for EVERY pod it attributes to the attempt, each pod
+        #: once (`attempt_pods`): the bills stay in ``billed_pods``; only the record's unposted tail is added
+        pods = attempt_pods(sess)
+        by_pod = {x: posted.get(x, 0.0) for x in pods}
+        got = round(sum(by_pod.values()), 4)
+        if any(x in expect_pods for x in pods):
             continue
         if got <= 0:
             if not (sess.get("provider_confirms_gone") or closeout_confirms_gone(out, pod)):
@@ -426,7 +445,8 @@ def position(repo_root: Path = REPO, *, snapshot: dict | None = None, now: datet
         if due <= 0:
             continue
         row = {"run": str(run.relative_to(root)), "pod_id": pod, "usd": due, "recorded_usd": usd, "posted_usd": got,
-               "state": "partially posted" if got > 0 else "unposted", "ended_utc": ended.isoformat()}
+               "state": "partially posted" if got > 0 else "unposted", "ended_utc": ended.isoformat(),
+               **({"attempt_pods": by_pod} if len(pods) > 1 else {})}
         (unposted if (now - ended).total_seconds() / 3600 < POSTING_WINDOW_HOURS else never_posted).append(row)
     acct = snap["account"]
     records = volume_records(root)
