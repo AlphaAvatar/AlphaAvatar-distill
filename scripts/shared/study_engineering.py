@@ -307,6 +307,7 @@ def grant(study: Study, root: Path = REPO_ROOT, *, dry_run: bool = False, kind: 
             if g.get("status") != "granted":
                 raise AuthorizationError(f"{gpath} :: arm_grants.{arm} is {g.get('status')!r}, not granted")
         g["_source"] = str(gpath)
+        g = with_supplement(study, kind, root, gpath, g)
     elif dry_run and (root / ppath).is_file():
         require_open(study, root)
         g = json.loads((root / ppath).read_text())
@@ -320,6 +321,102 @@ def grant(study: Study, root: Path = REPO_ROOT, *, dry_run: bool = False, kind: 
     if missing or g["study"] != study.key:
         raise AuthorizationError(f"{g['_source']} is not a grant of {study.key} (missing {missing})")
     return g
+
+
+SUPPLEMENT_SCHEMA = "aadistill.grant_supplement/v1"
+#: what a supplement may restate of its base grant: the money and the terms of the kind's next sessions
+SUPPLEMENT_TERMS = ("ceiling_usd", "per_session_hard_cap_usd", "teardown_reserve_usd", "kinds", "terms", "hardware",
+                    "gpus", "gpu_count_max", "project_cumulative_cap_usd", "scope")
+
+
+def supplement_paths(gpath: Path, root: Path = REPO_ROOT) -> list[Path]:
+    """A grant's named supplements: ``<grant stem>.supplement_<name>.json`` beside it."""
+    gpath = Path(gpath)
+    return sorted((Path(root) / gpath.parent).glob(f"{gpath.stem}.supplement_*.json"))
+
+
+def with_supplement(study: Study, kind: str | None, root: Path, gpath: Path, g: dict) -> dict:
+    """The grant as its named supplement restates it (a later maintainer decision on the SAME study and kind): the
+    base grant file stays as written and keeps funding its own runs' record; the supplement binds it by path and
+    sha256 and restates `SUPPLEMENT_TERMS` (its own ceiling counts the kind's every run, the earlier ones included:
+    `envelope` reads the kind's spend, never a reset). Refused: more than one supplement, another study or kind, a
+    base that is not the bytes bound, no decision, a per-session cap above the ceiling. The supplement becomes the
+    grant's ``_source`` (an issued artifact binds it, and through it the base)."""
+    found = supplement_paths(gpath, root)
+    if not found:
+        return g
+    if len(found) > 1:
+        raise AuthorizationError(f"{gpath} has {len(found)} supplements; one is read, a second needs its own rule")
+    sp = found[0]
+    rel = sp.relative_to(Path(root)).as_posix()
+    doc = json.loads(sp.read_text())
+    want_base = {"path": Path(gpath).as_posix(), "sha256": sha256_file(Path(root) / gpath)}
+    bad = []
+    if doc.get("schema") != SUPPLEMENT_SCHEMA or doc.get("status") != "granted":
+        bad.append("not a granted supplement")
+    if doc.get("study") != study.key or doc.get("kind") != kind:
+        bad.append(f"it is {doc.get('study')!r} / {doc.get('kind')!r}'s, not {study.key!r} / {kind!r}'s")
+    if doc.get("base_grant") != want_base:
+        bad.append(f"it binds {doc.get('base_grant')}, not the base grant as it is ({want_base})")
+    if not all(str(doc.get(k) or "").strip() for k in ("name", "decision", "granted_by", "granted_utc")):
+        bad.append("it records no name, decision, granter or date")
+    try:
+        per, ceil = float(doc["per_session_hard_cap_usd"]), float(doc["ceiling_usd"])
+        if per > ceil + 1e-9:
+            bad.append(f"its per-session cap ${per} exceeds its ceiling ${ceil}")
+    except (KeyError, TypeError, ValueError):
+        bad.append("it states no per-session cap or ceiling")
+    if bad:
+        raise AuthorizationError(f"{rel} does not stand: {bad}")
+    out = {**g, **{k: doc[k] for k in SUPPLEMENT_TERMS if k in doc}}
+    out.update(decision=doc["decision"], granted_by=doc["granted_by"], _source=rel,
+               supplement={"path": rel, "sha256": sha256_file(sp), "name": doc["name"],
+                           "decided_on": dict(doc.get("decided_on") or {})}, base_grant=want_base)
+    return out
+
+
+def write_grant_supplement(study: Study, *, kind: str, name: str, decision: str, granted_by: str,
+                           per_session_hard_cap_usd: float, ceiling_usd: float, terms: dict,
+                           root: Path = REPO_ROOT, bindings: dict | None = None) -> Path:
+    """A named supplement to ``kind``'s grant (`with_supplement`): the base grant read and bound as it is, the kind's
+    spend so far recorded beside the new ceiling (which includes it), the per-session cap and the ceiling set
+    separately. ``terms`` holds the restated `SUPPLEMENT_TERMS` other than the two caps; ``bindings``: the records
+    the supplement's decision was made on (path -> sha256: ``decided_on``, which a kind's issue check may hold the tree
+    to). Written once."""
+    root = Path(root)
+    gpath, _ = study.grant_of(kind)
+    if not (root / gpath).is_file():
+        raise AuthorizationError(f"no grant at {gpath} to supplement")
+    if supplement_paths(gpath, root):
+        raise AuthorizationError(f"{gpath} has a supplement already; it is written once")
+    base = grant(study, root, kind=kind)
+    sp = spent(study, root, kind)
+    if sp["unknown"]:
+        raise AuthorizationError(f"runs {sp['unknown']} record no closeout cost; reconcile them first")
+    if float(per_session_hard_cap_usd) > float(ceiling_usd) + 1e-9:
+        raise AuthorizationError("a per-session cap above the ceiling")
+    if float(ceiling_usd) - sp["sessions_usd"] < float(per_session_hard_cap_usd) - 1e-9:
+        raise AuthorizationError(f"the ceiling ${ceiling_usd} less the kind's ${sp['sessions_usd']} spent cannot fund one "
+                                 f"session at ${per_session_hard_cap_usd}")
+    bad = [k for k in terms if k not in SUPPLEMENT_TERMS or k in ("ceiling_usd", "per_session_hard_cap_usd")]
+    if bad:
+        raise AuthorizationError(f"a supplement restates only {SUPPLEMENT_TERMS}; not {bad}")
+    doc = {"schema": SUPPLEMENT_SCHEMA, "name": name, "study": study.key, "kind": kind, "status": "granted",
+           "decision": decision, "granted_by": granted_by,
+           "granted_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+           "base_grant": {"path": Path(gpath).as_posix(), "sha256": sha256_file(root / gpath)},
+           "base_terms": {k: base.get(k) for k in ("ceiling_usd", "per_session_hard_cap_usd", "teardown_reserve_usd")},
+           "per_session_hard_cap_usd": round(float(per_session_hard_cap_usd), 4),
+           "ceiling_usd": round(float(ceiling_usd), 4),
+           "spent_at_supplement": {"usd": sp["sessions_usd"], "runs": sp["runs"],
+                                   "rule": "the ceiling includes it: the kind's envelope keeps counting every run"},
+           **terms, "decided_on": dict(bindings or {}), "granted_at_commit": git_head(root),
+           "authorizes": (f"{study.key}'s {kind} only, the base grant's scope as restated here: one session at most "
+                          "per_session_hard_cap_usd, every session of the kind inside ceiling_usd (its earlier spend "
+                          "included) and the project cap; one-use artifacts from `issue`")}
+    dest = root / Path(gpath).parent / f"{Path(gpath).stem}.supplement_{name}.json"
+    dest.write_text(json.dumps(doc, indent=1) + "\n")
+    return dest
 
 
 def run_kind(auth: dict) -> str | None:

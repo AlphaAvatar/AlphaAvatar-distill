@@ -1112,6 +1112,87 @@ def test_the_resource_plan_is_its_derivation_from_sourced_inputs(tmp_path):
     assert L.VARIANT.custom[L.NUMERICS].disk_gb * 10 ** 9 >= plan["disk"]["quota_need_bytes"]
 
 
+def _grant_world(tmp_path) -> Path:
+    """A root holding copies of the numerics kind's grant and its first attempt's records (the kind's spend)."""
+    import shutil
+    from stages.module_output_supervision import launch as L
+    root = tmp_path / "root"
+    g = L.VARIANT.grant_path(L.NUMERICS)
+    (root / g).parent.mkdir(parents=True)
+    shutil.copyfile(REPO / g, root / g)
+    run = C.rel(C.LOGS / "runs" / "mos_numerics_20261226_145104")
+    for rel in ("governance/authorization.json", "closeout/outcome.json", "runtime/session.json"):
+        (root / run / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(REPO / run / rel, root / run / rel)
+    return root
+
+
+def test_a_named_supplement_restates_the_kinds_grant_and_keeps_its_spend(tmp_path):
+    """The maintainer's supplement to mos_numerics (2026-12-26): the base grant kept as written and bound by path and
+    sha256; the same study and kind (no new kind or arm resets the spend); the per-session cap ($1.4083) and the
+    cumulative ceiling ($1.5552, the first attempt's $0.1469 included) set separately. The kind's envelope keeps the
+    first attempt's spend; a session over the per-session cap or over what the ceiling leaves is refused; a base
+    that is not the bytes bound, a second supplement, another kind or an unfundable ceiling refuse."""
+    import json
+    from shared import study_engineering as SE
+    from stages.module_output_supervision import launch as L
+    root = _grant_world(tmp_path)
+    K = L.NUMERICS
+    terms = {"kinds": {K: {"driver_minutes": 20.9, "expected_usd": 0.56, "per_session_hard_cap_usd": 1.4083,
+                           "max_price_per_pod_hour": 1.11}}, "teardown_reserve_usd": 1.0}
+    pos = {"project_cap_usd": 1565.0, "project_remaining_usd": 19.0362, "balance_usd": 39.0501}
+    base = SE.grant(L.STUDY, root, kind=K)
+    assert base["ceiling_usd"] == base["per_session_hard_cap_usd"] == 1.1861        #: the old proposal's rule
+    with pytest.raises(SE.AuthorizationError, match="cannot fund one session"):
+        SE.write_grant_supplement(L.STUDY, kind=K, name="x", decision="d", granted_by="m",
+                                  per_session_hard_cap_usd=1.4083, ceiling_usd=1.5, terms=terms, root=root)
+    with pytest.raises(SE.AuthorizationError, match="restates only"):
+        SE.write_grant_supplement(L.STUDY, kind=K, name="x", decision="d", granted_by="m",
+                                  per_session_hard_cap_usd=1.4083, ceiling_usd=1.5552, terms={"arm": "a"}, root=root)
+    sp = SE.write_grant_supplement(L.STUDY, kind=K, name="attempt2", decision="the maintainer's decision",
+                                   granted_by="maintainer", per_session_hard_cap_usd=1.4083, ceiling_usd=1.5552,
+                                   terms=terms, root=root, bindings={"configs/x.json": "a" * 64})
+    gpath = L.VARIANT.grant_path(K)
+    assert sp.name == f"{Path(gpath).stem}.supplement_attempt2.json"
+    doc = json.loads(sp.read_text())
+    assert doc["base_grant"] == {"path": Path(gpath).as_posix(), "sha256": SE.sha256_file(root / gpath)}
+    assert doc["spent_at_supplement"]["usd"] == 0.1469 and doc["spent_at_supplement"]["runs"]
+    g = SE.grant(L.STUDY, root, kind=K)
+    assert (g["per_session_hard_cap_usd"], g["ceiling_usd"]) == (1.4083, 1.5552)
+    assert g["_source"] == sp.relative_to(root).as_posix() and g["supplement"]["decided_on"] == {"configs/x.json":
+                                                                                                    "a" * 64}
+    env = SE.envelope(L.STUDY, g, root, K)
+    assert env["spent_usd"] == 0.1469 and env["remaining_usd"] == 1.4083
+    assert SE.funding_problems(1.4083, g, env, pos) == []
+    over = SE.funding_problems(1.4084, g, env, pos)
+    assert any("per-session hard cap $1.4083" in x for x in over) and any("envelope leaves" in x for x in over)
+    #: the cumulative ceiling binds on its own: a ceiling leaving less than a session is refused at the envelope
+    low = {**g, "ceiling_usd": 1.5}
+    env_low = SE.envelope(L.STUDY, low, root, K)
+    bad = SE.funding_problems(1.4083, low, env_low, pos)
+    assert bad == [f"$1.4083 exceeds the ${env_low['remaining_usd']} the grant's envelope leaves"]
+    #: the base grant is the bytes the supplement binds; a second supplement or another kind refuses
+    (root / gpath).write_text((root / gpath).read_text().replace('"granted_by": "maintainer"',
+                                                                 '"granted_by": "someone"'))
+    with pytest.raises(SE.AuthorizationError, match="does not stand"):
+        SE.grant(L.STUDY, root, kind=K)
+    root2 = _grant_world(tmp_path / "b")
+    SE.write_grant_supplement(L.STUDY, kind=K, name="a", decision="d", granted_by="m", per_session_hard_cap_usd=1.4,
+                              ceiling_usd=1.6, terms=terms, root=root2)
+    with pytest.raises(SE.AuthorizationError, match="written once"):
+        SE.write_grant_supplement(L.STUDY, kind=K, name="b", decision="d", granted_by="m",
+                                  per_session_hard_cap_usd=1.4, ceiling_usd=1.6, terms=terms, root=root2)
+    extra = root2 / Path(gpath).parent / f"{Path(gpath).stem}.supplement_b.json"
+    extra.write_text((root2 / Path(gpath).parent / f"{Path(gpath).stem}.supplement_a.json").read_text())
+    with pytest.raises(SE.AuthorizationError, match="2 supplements"):
+        SE.grant(L.STUDY, root2, kind=K)
+    extra.unlink()
+    a = root2 / Path(gpath).parent / f"{Path(gpath).stem}.supplement_a.json"
+    a.write_text(a.read_text().replace(f'"kind": "{K}"', '"kind": "mos_train"'))
+    with pytest.raises(SE.AuthorizationError, match="not 'MOS' / 'mos_numerics'"):
+        SE.grant(L.STUDY, root2, kind=K)
+
+
 def _archive(w, run_id, scr, monkeypatch):
     """The launcher's real archive of an attempt's evidence (`depth_merge.session.stage_resume`), the relay put
     stood in for (the archive and its manifest are the real ones)."""

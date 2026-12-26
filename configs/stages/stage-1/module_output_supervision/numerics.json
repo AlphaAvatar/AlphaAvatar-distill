@@ -133,7 +133,7 @@
    },
    "staging_host_bytes": {
     "value": 399507456,
-    "source": "DERIVED: the store's host buffers at once -- four tensors of the largest trainable size (32,768,000 B: the Gram reads three staged passes, a write copies one) -- plus the dirty and cached pages a staged file may hold before they are settled (SYNC_BYTES, 256 MiB)"
+    "source": "DERIVED: the store's host buffers at once -- four tensors of the largest trainable size (32,768,000 B: the Gram reads three staged passes, a write copies one) -- plus the dirty pages a staged file may hold before its next fdatasync (SYNC_BYTES, 256 MiB); the clean pages after it are only REQUESTED reclaimed (POSIX_FADV_DONTNEED), and the memory trace measures what stays"
    },
    "margin_bytes": {
     "value": 4294967296,
@@ -141,7 +141,7 @@
    },
    "setup_gate_usage_bytes": {
     "value": 47599771648,
-    "source": "MEASURED: logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_145104 :: evidence/module_output_supervision_numerics/report.json :: host_memory.cgroup_headroom_bytes 18,972,221,440 under the pod's memoryInGb 62 (logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_145104/closeout/pod_resources.json) read as 62 GiB, the larger of the two readings of the unit: the container's usage at the gate after setup (setup's page cache counted as used, never assumed reclaimable)"
+    "source": "CONSERVATIVELY DERIVED from a measurement: logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_145104 :: evidence/module_output_supervision_numerics/report.json :: host_memory.cgroup_headroom_bytes 18,972,221,440 (MEASURED) under the pod's memoryInGb 62 (logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_145104/closeout/pod_resources.json), the limit taken as 62 GiB -- the larger of the two readings of the unit, so the larger usage -- since that pod's limit itself was not recorded: the container's usage at the gate after setup (setup's page cache counted as used, never assumed reclaimable)"
    },
    "disk_margin_bytes": {
     "value": 5000000000,
@@ -231,7 +231,7 @@
    "layout": "one file per (measurement, pass), each parameter's fp32 gradient bytes in parameter order, an index of offset, length, shape and sha256 kept by the driver",
    "order": "numerics_driver.measure: the reference measurement keeps its four passes; the compared one, after each of its passes, reads that pass of the reference per parameter, drops it and writes its own (base, attention, ffn); its aux gradient stays on the device for its Gram; at most four sets staged at once",
    "integrity": "each tensor's sha256 written beside it and verified on every read; a missing, short or different file, or a write or read failure, stops the check FAILED",
-   "page_cache": "fdatasync and POSIX_FADV_DONTNEED every 256 MiB written; DONTNEED on each range read",
+   "page_cache": "fdatasync every 256 MiB written (it bounds the dirty pages), then POSIX_FADV_DONTNEED to request that the kernel reclaim the cached pages; DONTNEED again on each range read. DONTNEED is a request, not a guarantee: the memory trace (cgroup file, file_dirty) measures what stays cached",
    "arithmetic": "the same float64 expressions on the same values, added per entry in the same parameter order as the in-memory path (tested equal)"
   },
   "admission": {

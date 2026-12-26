@@ -174,6 +174,11 @@ def numerics_ready(arm: str | None, request: dict | None = None, root: Path = RE
               #: the resource plan is its derivation, and the Container Disk the session requests at create covers
               #: setup's bound and the plan's disk need (the one quota known before a pod exists)
               "resources": NR.plan_problems(ND.check_design(), int(VARIANT.custom[NUMERICS].disk_gb)),
+              #: a grant restated by a named supplement funds the records its decision was made on: this tree's
+              "supplement": [f"{k}: this tree's bytes are not the ones the supplement was decided on"
+                             for k, sha in (((request.get("grant") or {}).get("supplement") or {})
+                                            .get("decided_on") or {}).items()
+                             if not (Path(root) / k).is_file() or SE.sha256_file(Path(root) / k) != sha],
               "open_item": ([] if "joint_split_consistency" in still else
                             ["the revision's joint_split_consistency is not OPEN: the check would decide nothing"])
               + [f"revision: {x}" for x in malformed],
@@ -280,7 +285,53 @@ def launch_spec(kind: str, minutes: float = 0.0, resume_from: str | None = None,
     return S.launch_spec(VARIANT, Authorization, kind, minutes, resume_from, arm)
 
 
+def grant_supplement(argv) -> int:
+    """``grant-supplement --kind mos_numerics --name <name> --decision <text> --granted-by <who> --per-session-usd <x>
+    --ceiling-usd <y>``: the maintainer's named supplement to the numerics kind's grant
+    (`study_engineering.write_grant_supplement`), its terms the committed live quote's (``results/mos_quote.json ::
+    numerics_check``), decided on this tree's resource design (numerics.json, by sha256). The two caps are the
+    decision's and are set apart: never the proposal generator's one value for both."""
+    import argparse
+    ap = argparse.ArgumentParser(prog="MOS grant-supplement")
+    ap.add_argument("--kind", required=True)
+    ap.add_argument("--name", required=True)
+    ap.add_argument("--decision", required=True)
+    ap.add_argument("--granted-by", required=True)
+    ap.add_argument("--per-session-usd", type=float, required=True)
+    ap.add_argument("--ceiling-usd", type=float, required=True)
+    a = ap.parse_args(argv)
+    if a.kind != NUMERICS:
+        print(f"REFUSED at $0: a supplement is written for {NUMERICS} only")
+        return 11
+    ck = C.read_json(C.RESULTS / "mos_quote.json")["numerics_check"]
+    if abs(float(ck["cap"]["all_in_usd"]) - a.per_session_usd) > 1e-9:
+        print(f"REFUSED at $0: the per-session cap ${a.per_session_usd} is not the quote's ${ck['cap']['all_in_usd']}")
+        return 11
+    g = SE.grant(STUDY, REPO, kind=NUMERICS)
+    terms = {"kinds": {NUMERICS: {"driver_minutes": ck["driver_minutes"], "expected_usd": ck["expected_usd"],
+                                  "per_session_hard_cap_usd": round(a.per_session_usd, 4),
+                                  "max_price_per_pod_hour": ck["price_per_hour"]}},
+             "terms": ck, "teardown_reserve_usd": g["teardown_reserve_usd"], "gpus": g["gpus"],
+             "gpu_count_max": g["gpu_count_max"], "project_cumulative_cap_usd": g["project_cumulative_cap_usd"],
+             "hardware": (f"one NVIDIA L40S, secure cloud, the whole pod at most ${ck['price_per_hour']:.2f}/h, any "
+                          f"datacenter, {ck['container_disk_gb']} GB Container Disk, no network volume; at most three "
+                          "sequential draws sharing one budget and one hard deadline, a draw created only once the one "
+                          "before it is confirmed not billing"),
+             "scope": g["scope"]}
+    try:
+        print(SE.write_grant_supplement(STUDY, kind=NUMERICS, name=a.name, decision=a.decision, granted_by=a.granted_by,
+                                        per_session_hard_cap_usd=a.per_session_usd, ceiling_usd=a.ceiling_usd,
+                                        terms=terms, bindings={NUMERICS_DESIGN: SE.sha256_file(REPO / NUMERICS_DESIGN)}))
+    except SE.AuthorizationError as exc:
+        print(f"REFUSED at $0: {exc}")
+        return 11
+    return 0
+
+
 def main(argv=None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "grant-supplement":
+        return grant_supplement(argv[1:])
     return S.main(VARIANT, Authorization, argv, description=__doc__.split("\n")[0])
 
 

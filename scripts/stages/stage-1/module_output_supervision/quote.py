@@ -437,11 +437,12 @@ def kind_money(root: Path = REPO) -> dict:
     out = {}
     for role, kind in {**C.kinds(root), "numerics": L.NUMERICS}.items():
         g = Path(root) / L.VARIANT.grant_path(kind)
-        pr = Path(root) / L.VARIANT.proposal_path(kind)
-        src = g if g.is_file() else (pr if pr.is_file() else None)
-        doc = C.read_json(src) if src else {}
+        #: the grant as it funds now (`study_engineering.grant`: its named supplement, when one restates it)
+        doc = SE.grant(L.STUDY, Path(root), kind=kind) if g.is_file() else {}
         sp = SE.spent(L.STUDY, Path(root), kind)
         out[role] = {"kind": kind, "ceiling_usd": doc.get("ceiling_usd") if g.is_file() else None,
+                     "per_session_hard_cap_usd": doc.get("per_session_hard_cap_usd") if g.is_file() else None,
+                     "source": doc.get("_source"),
                      "spent_usd": sp["sessions_usd"], "runs": sp["runs"], "unknown_runs": sp["unknown"]}
     return out
 
@@ -478,6 +479,9 @@ def quote(live: bool = False, root: Path = REPO) -> dict:
     fund["check"] = {"need_usd": need, "shortfall_usd": None if rem is None else round(max(0.0, need - rem), 4),
                      "balance_shortfall_usd": None if bal is None else round(max(0.0, need - bal), 4),
                      "check_then_train_need_usd": round(need + float(tr["cap"]["all_in_usd"]), 4),
+                     "check_then_train_shortfall_usd": None if rem is None else round(
+                         max(0.0, need + float(tr["cap"]["all_in_usd"]) - rem), 4),
+                     "training_alone_shortfall_usd": fund["both_shortfall"]["project_cap_usd"],
                      "rule": "the check's cap and the $1.00 reserve against what the project cap leaves; mos_diag's "
                              "remainder funds nothing outside its granted scope"}
     return {"schema": "aadistill.stage1.module_output_supervision.quote/v1", "recorded_utc": C.utc(),

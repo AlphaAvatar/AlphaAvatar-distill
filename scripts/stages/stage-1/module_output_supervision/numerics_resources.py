@@ -14,8 +14,9 @@ resources``).
   decision; the container disk's free bytes. `memory_problems` / `disk_problems`: the gates. An unreadable or
   unlimited cgroup refuses: the host's MemAvailable is never a fallback.
 * `GradStore`: fp32 gradients staged on the container disk one parameter at a time, each tensor's bytes written and
-  read back unchanged (sha256 written beside them and verified on every read), dirty and cached pages bounded
-  (``fdatasync`` + ``POSIX_FADV_DONTNEED`` every `SYNC_BYTES` written, ``DONTNEED`` after each read), so no whole
+  read back unchanged (sha256 written beside them and verified on every read), the dirty pages bounded by an
+  ``fdatasync`` every `SYNC_BYTES` written and the cached pages then REQUESTED reclaimed (``POSIX_FADV_DONTNEED``,
+  also after each read: a request the kernel may decline; the memory trace measures what stays), so no whole
   gradient set is resident on the host or read back at once.
 * `container_admission`: the runner's ``host_admission`` (called after the image identity and BEFORE setup; a
   refusal is a redraw): the provider's own record of the drawn pod (``GET /v2/pods/{id} :: memoryInGb``) against the
@@ -34,7 +35,8 @@ from pathlib import Path
 GIB = 2 ** 30
 #: a v1 cgroup with no limit reports a page-rounded 2^63; anything this large is no limit
 UNLIMITED = 2 ** 60
-#: dirty and cached pages of a staged file are bounded to this much before they are written back and dropped
+#: a staged file's dirty pages are written back (fdatasync) at least this often; its cached pages are then requested
+#: reclaimed (POSIX_FADV_DONTNEED), which the kernel may decline
 SYNC_BYTES = 256 * 2 ** 20
 PASSES = ("base", "attention", "ffn", "aux")
 
@@ -434,8 +436,13 @@ def _settle(fd: int) -> None:
 
 
 def _drop(fd: int, offset: int, length: int) -> None:
+    """Request that the kernel reclaim a range's cached pages. A request: a filesystem that declines it costs page
+    cache (the memory trace shows it), never a staged gradient, so its refusal is not an error."""
     if hasattr(os, "posix_fadvise"):
-        os.posix_fadvise(fd, offset, length, os.POSIX_FADV_DONTNEED)
+        try:
+            os.posix_fadvise(fd, offset, length, os.POSIX_FADV_DONTNEED)
+        except OSError:
+            pass
 
 
 # ---- admission before setup ----------------------------------------------------------------------------------------
