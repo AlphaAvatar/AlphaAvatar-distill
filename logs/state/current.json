@@ -42,20 +42,20 @@
   "planning_floor_usd": 13.4401,
   "remaining_is_not_permission": true,
   "terms": "configs/experiments/phase_c1/authorization.json:execution_package",
-  "records_cumulative_spend_usd": 1494.5484,
-  "records_remaining_under_cap_usd": 70.4516,
+  "records_cumulative_spend_usd": 1494.6714,
+  "records_remaining_under_cap_usd": 70.3286,
   "provider_snapshot": {
    "file": "logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json",
    "fetched_utc": "2026-12-03T08:01:37+00:00",
-   "committed_usd": 1546.4268,
-   "remaining_under_cap_usd": 18.5732
+   "committed_usd": 1546.5498,
+   "remaining_under_cap_usd": 18.4502
   },
   "latest_live_read": {
-   "utc": "2026-12-26T14:56:01+00:00",
-   "record": "logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_145104/runtime/session.json :: live_position",
-   "committed_usd": 1545.8169,
-   "remaining_under_cap_usd": 19.1831,
-   "balance_usd": 39.1929530196
+   "utc": "2026-12-26T16:58:10+00:00",
+   "record": "logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_165432/runtime/session.json :: live_position",
+   "committed_usd": 1545.9604,
+   "remaining_under_cap_usd": 19.0396,
+   "balance_usd": 39.0501137789
   },
   "_three_positions": "records_* = anchor + closeouts, below the bill, NOT headroom; provider_snapshot as of its fetch; latest_live_read newest recorded. A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.",
   "_package_fields": "formal_*, engineering_*, package_*, per_session_*, planning_floor, fundable: C1 package 2026-09, historical"
@@ -120,11 +120,11 @@
   "_derived_by": "scripts/maintenance/consolidation/render_log_navigation.py, from logs/index.json and the run's own closeout",
   "experiment_id": "module_output_supervision",
   "index": "logs/index.json",
-  "outcome": "not recorded, and no closeout has been written for this run",
+  "outcome": "not recorded; INCOMPLETE, $0.1230",
   "root": "logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_165432",
   "run_id": "mos_numerics_20261226_165432",
-  "state": "no run manifest, and only governance inputs are present: PREPARED but not executed",
-  "recorded_utc": "2026-12-26T16:54:39+00:00",
+  "state": "no run manifest; its closeout states: INCOMPLETE",
+  "recorded_utc": "2026-12-26T17:04:54+00:00",
   "_rule": "newest index entry by its own records' latest time (render_log_navigation.RUN_TIME_FIELDS); 69 older state none"
  },
  "latest_verification": {
@@ -169,7 +169,7 @@
    "blocker": "none; see the top-level blocker.",
    "incumbent": "fe9683e6a9c7..., digest c313d1b4081b. NOT recovered.",
    "measured": "replay: MEASURED, 2/2 PASS. treatment + endpoint: measured once by attempt 18, verdict GO -- logs/stages/stage-1/phase_c1/runs/attempt18/evidence/c1_decision.json owns every figure. Attempts 9 and 17: NO DECISION after a pre-treatment infrastructure abort.",
-   "owners": "logs/stages/stage-1/phase_c1/ — plans, runs, analyses and the attempt-18 closeout own every C1 figure.",
+   "owners": "logs/stages/stage-1/phase_c1/ \u2014 plans, runs, analyses and the attempt-18 closeout own every C1 figure.",
    "status": "COMPLETE and CLOSED by a verdict (see measured)."
   },
   "c2": {
@@ -216,7 +216,7 @@
   "paid_compute": false,
   "pods": 0,
   "network_volumes": 0,
-  "run": "as recorded, not read live: newest run mos_numerics_20261226_165432: no closeout recorded -- read the provider live before taking anything as stopped",
+  "run": "as recorded, not read live: newest run mos_numerics_20261226_165432 closed out 2026-12-26T17:04:54+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
   "volume": "none since 2026-11-14T10:46Z (maintainer)"
  },
  "schema": "aadistill.current_state/v2",

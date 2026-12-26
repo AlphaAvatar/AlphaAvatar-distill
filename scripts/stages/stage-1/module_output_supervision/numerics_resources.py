@@ -19,8 +19,8 @@ resources``).
   also after each read: a request the kernel may decline; the memory trace measures what stays), so no whole
   gradient set is resident on the host or read back at once.
 * `container_admission`: the runner's ``host_admission`` (called after the image identity and BEFORE setup; a
-  refusal is a redraw): the provider's own record of the drawn pod (``GET /v2/pods/{id} :: memoryInGb``) against the
-  admission threshold. Container memory is a property of the draw (the recorded 1 x L40S draws: 62 to 251 GB), not
+  refusal is a redraw): the provider's own answer to the create that made the drawn pod (``memoryInGb``; the REST v2
+  record does not state it) against the admission threshold. Container memory is a property of the draw (the recorded 1 x L40S draws: 62 to 251 GB), not
   of the card, and ``runpodctl pod create`` takes no memory request, so it is checked as soon as the pod exists.
 """
 from __future__ import annotations
@@ -447,32 +447,53 @@ def _drop(fd: int, offset: int, length: int) -> None:
 
 # ---- admission before setup ----------------------------------------------------------------------------------------
 
+def created_record(scr: Path, pod_id: str) -> dict | None:
+    """The provider's own answer to the create that made ``pod_id``: the runner writes each create's answer to
+    ``<scr>/create_raw_d<draw>_a<attempt>.txt`` before anything else happens to the pod; the one whose ``id`` is this
+    pod's. ``GET /v2/pods/{id}`` does not state the container's memory (mos_numerics_20261226_165432: three draws
+    refused on it), the create answer does (``memoryInGb``)."""
+    for f in sorted(Path(scr).glob("create_raw_d*_a*.txt"), key=lambda q: q.stat().st_mtime, reverse=True):
+        t = _read(f) or ""
+        i, k = t.find("{"), t.rfind("}")
+        if i < 0 or k <= i:
+            continue
+        try:
+            doc = json.loads(t[i:k + 1])
+        except ValueError:
+            continue
+        if isinstance(doc, dict) and str(doc.get("id")) == str(pod_id):
+            return doc
+    return None
+
+
 def container_admission(image_digest: str, *, scr: Path, min_bytes: int, provider=None) -> tuple[bool, str]:
-    """The runner's ``host_admission`` for this kind (module docstring): the drawn pod's container memory from the
-    provider's record against ``min_bytes``. ``memoryInGb`` is read as GB (10^9 bytes), the smaller reading of the
-    unit. An unread record or a missing pod id is not admitted."""
+    """The runner's ``host_admission`` for this kind (module docstring): the drawn pod's container memory against
+    ``min_bytes``, from the provider's answer to the create that made it (`created_record`), else its REST v2 record
+    when that states it. ``memoryInGb`` is read as GB (10^9 bytes), the smaller reading of the unit. A missing pod id
+    or no stated memory is not admitted."""
     pid_file = Path(scr) / "pod_id"
     pid = _read(pid_file)
     if not pid:
         return False, f"no pod id at {pid_file}: the drawn container's memory cannot be read"
-    if provider is None:
-        from aadistill.infrastructure.provider import RunPodProvider, read_api_key
-        provider = RunPodProvider(read_api_key(str(Path("~/.runpod/config.toml").expanduser())))
-    try:
-        rec = provider.pod_record(pid)
-    except Exception as exc:                                       # noqa: BLE001
-        rec, err = None, repr(exc)[:200]
-    else:
-        err = None
+    rec, err, source = created_record(scr, pid), None, "the create answer"
+    if rec is None or "memoryInGb" not in rec:
+        source = "GET /v2/pods"
+        if provider is None:
+            from aadistill.infrastructure.provider import RunPodProvider, read_api_key
+            provider = RunPodProvider(read_api_key(str(Path("~/.runpod/config.toml").expanduser())))
+        try:
+            rec = provider.pod_record(pid)
+        except Exception as exc:                                   # noqa: BLE001
+            rec, err = None, repr(exc)[:200]
     mem = (rec or {}).get("memoryInGb")
     if isinstance(mem, bool) or not isinstance(mem, (int, float)) or not math.isfinite(mem) or mem <= 0:
-        return False, (f"the provider's record of {pid} states no container memory ({mem!r}"
-                       f"{'; ' + err if err else ''}): not admitted")
+        return False, (f"neither the create answer nor the provider's record of {pid} states its container memory "
+                       f"({mem!r}{'; ' + err if err else ''}): not admitted")
     have = int(mem * 10 ** 9)
     if have < int(min_bytes):
-        return False, (f"{pid}'s container has {mem} GB, below the check's {int(min_bytes) / 1e9:.1f} GB (setup's "
-                       f"measured footprint plus the plan's peak): not admitted")
-    return True, f"{pid}'s container has {mem} GB, at least the check's {int(min_bytes) / 1e9:.1f} GB"
+        return False, (f"{pid}'s container has {mem} GB ({source}), below the check's {int(min_bytes) / 1e9:.1f} GB "
+                       f"(setup's footprint plus the plan's peak): not admitted")
+    return True, f"{pid}'s container has {mem} GB ({source}), at least the check's {int(min_bytes) / 1e9:.1f} GB"
 
 
 def main(argv=None) -> int:

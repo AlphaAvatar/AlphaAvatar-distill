@@ -38,9 +38,19 @@ limit; it records the limit and the usage, not only their difference.
   provider's record and redraws a short container.
 - The gate never falls back to the host's MemAvailable: an unreadable or unlimited cgroup refuses.
 
+## Second occurrence (2026-12-26, the admission's source; $0.123, three draws)
+
+The repaired check's host admission read `memoryInGb` from `GET /v2/pods/{id}` and refused three draws whose create
+answers said 94, 94 and 188 GB: the REST v2 record does not state the container's memory. Its test had stubbed a
+provider record carrying the field. Repair: the admission reads the provider's answer to the create that made the pod
+(the runner's `<scr>/create_raw_d<draw>_a<attempt>.txt`, matched by pod id); the test uses a v2 record without the field
+and create answers in the runner's shape (`runs/mos_numerics_20261226_165432/closeout/diagnosis.md`).
+
 ## How to apply
 
 - Before pricing a driver with a large host-memory plan, read `memoryInGb` from a recent create answer of the same
   card (the launcher keeps it in `<scr>/create_raw_*.txt`) and keep the plan below it with a margin.
 - Never read `MemAvailable` alone as the pod's memory; it is the host's.
 - A gate that refuses on memory stays before any fetch, so the refusal costs only the setup.
+- A gate that reads a provider field is tested on the provider's real record shape: read the field from a recorded
+  answer of the same call (here: the create answer has `memoryInGb`, the v2 pod record does not) before trusting it.

@@ -1035,8 +1035,9 @@ def test_a_missing_corrupt_or_failing_staged_gradient_stops_the_check_failed(tmp
 def test_the_drawn_containers_memory_is_admitted_before_setup_from_the_providers_record(tmp_path):
     """Container memory is a property of the draw (62 to 251 GB on the recorded 1 x L40S draws) and the create takes
     no memory request: the runner's host admission (after the image identity, before setup; a refusal redraws)
-    reads the provider's record of the drawn pod. Below the plan's minimum, unread or without a pod id: not
-    admitted. The launch carries it to the runner with the session's own directory."""
+    reads the provider's answer to the create that made the drawn pod (the REST v2 record states no memory).
+    Below the plan's minimum, unstated or without a pod id: not admitted. The launch carries it to the runner with
+    the session's own directory."""
     from functools import partial
     from types import SimpleNamespace
     from shared import study_engineering as SE
@@ -1054,14 +1055,33 @@ def test_the_drawn_containers_memory_is_admitted_before_setup_from_the_providers
     scr.mkdir()
     assert not L.numerics_admission("img", scr=scr, provider=Provider({"memoryInGb": 188}))[0]   #: no pod id
     (scr / "pod_id").write_text("pod1\n")
+    #: the REST v2 record as the provider gives it: no memoryInGb (mos_numerics_20261226_165432, three draws refused
+    #: on it while the create answers said 94, 94 and 188 GB). Without a create answer nothing is admitted.
+    v2 = {"id": "pod1", "dataCenterId": "US-TX-4", "createdAt": "2026-12-26T17:01:00Z", "cost": 1.09}
+    assert not L.numerics_admission("img", scr=scr, provider=Provider(v2))[0]
+
+    def answer(name: str, pid: str, mem) -> None:
+        #: the shape the runner writes (`session_runner.create`: runpodctl's create stdout and stderr)
+        doc = {"containerDiskInGb": 100, "costPerHr": 1.09, "desiredStatus": "RUNNING", "gpuCount": 1, "id": pid,
+               "imageName": "runpod/pytorch", "memoryInGb": mem, "vcpuCount": 16}
+        (scr / name).write_text(json.dumps(doc, indent=2) + "\n")
     cases = {62: False, 72: False, 94: True, 188: True, None: False, "62": False, 0: False}
     for mem, want in cases.items():
-        ok, why = L.numerics_admission("img", scr=scr, provider=Provider({"id": "pod1", "memoryInGb": mem}))
+        answer("create_raw_d1_a1.txt", "pod1", mem)
+        ok, why = L.numerics_admission("img", scr=scr, provider=Provider(v2))
         assert ok is want, (mem, why)
+    answer("create_raw_d1_a1.txt", "pod1", 62)
+    ok, why = L.numerics_admission("img", scr=scr, provider=Provider(v2))
+    assert "62 GB (the create answer), below the check's 73.0 GB" in why
+    #: another draw's answer is not this pod's: a later draw is read from its own answer
+    answer("create_raw_d2_a1.txt", "pod2", 188)
+    assert not L.numerics_admission("img", scr=scr, provider=Provider(v2))[0]
+    (scr / "pod_id").write_text("pod2\n")
+    assert L.numerics_admission("img", scr=scr, provider=Provider(v2))[0]
+    (scr / "pod_id").write_text("pod3\n")                       #: no answer for it: the v2 record decides, if it can
+    assert L.numerics_admission("img", scr=scr, provider=Provider({"id": "pod3", "memoryInGb": 94}))[0]
     assert not L.numerics_admission("img", scr=scr, provider=Provider(None))[0]
     assert not L.numerics_admission("img", scr=scr, provider=Provider(OSError("timeout")))[0]
-    ok, why = L.numerics_admission("img", scr=scr, provider=Provider({"id": "pod1", "memoryInGb": 62}))
-    assert "62 GB, below the check's 73.0 GB" in why
     launch = L.launch_spec(L.NUMERICS, minutes=10)
     assert launch.host_admission is L.numerics_admission
     assert L.launch_spec(L.DIAG, minutes=10).host_admission is None

@@ -308,3 +308,15 @@
   $15.4115 (then) the training's alone.
 - Unchanged: lambda 3.8 chosen, not frozen; the loss definition, the rho-bound implementation and the check's scope.
 - Revisit when: the check is closed out: its readings go to the maintainer's review; COMPLETE closes nothing.
+
+## 2026-12-26 (UTC) — mos_numerics_20261226_165432: three draws refused by the admission's wrong source; repaired, retried inside the ceiling
+
+- What happened: the host admission read `memoryInGb` from `GET /v2/pods/{id}`, which does not state it; the three
+  draws' create answers said 94, 94 and 188 GB (each above 72.98e9 B). All refused before setup, each released with
+  the provider's confirmation before the next create; $0.123 recorded; no driver ran.
+- Repair (an ordinary engineering failure, inside the authorized scope): the admission reads the create answer the
+  runner writes for the drawn pod (matched by id), the v2 record only when it states the field; on this attempt's own
+  create answers it admits all three. `numerics.json :: resources.admission.reads` is left as the supplement bound it;
+  the code and the run's diagnosis state what is read.
+- Retry: the ceiling leaves $1.5552 - $0.1469 - $0.123 = $1.2853: a new one-use artifact at $1.2853 with a 14.6-minute
+  driver window (all-in $1.2844, hard window 67.3 min); expected $0.56.

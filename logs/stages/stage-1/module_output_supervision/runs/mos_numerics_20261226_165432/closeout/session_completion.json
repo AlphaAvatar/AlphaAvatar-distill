@@ -1,0 +1,14 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "mos_numerics_20261226_165432",
+ "kind": "mos_numerics",
+ "arm": null,
+ "scr": "/home/ecs-user/aad-artifacts/stage1_module_output_supervision/mos_numerics_20261226_165432",
+ "build_arm": "module_output_supervision",
+ "report": "/home/ecs-user/aad-artifacts/stage1_module_output_supervision/mos_numerics_20261226_165432/store/out/report.json",
+ "status": "INCOMPLETE",
+ "unfinished": {
+  "evidence": "no secured evidence at /home/ecs-user/aad-artifacts/stage1_module_output_supervision/mos_numerics_20261226_165432/store/out"
+ },
+ "checked_utc": "2026-12-26T17:04:54Z"
+}
