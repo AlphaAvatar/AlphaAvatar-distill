@@ -19,6 +19,8 @@
     仍为硬条件。
   - 按原定标规则提出拟冻结 λ = 3.8。冻结前需要维护者批准，并关闭联合／分项梯度一致性这一待解决项。
   - 记录：`configs/.../rule_revision.json`，`results/mos_diagnostic_r1.json`；审核用计划 `plans/review/`。
+- **2026-12-26 补测准备（$0）：** 最小 GPU 补测已实现为 kind `mos_numerics`，包括 driver、提案和真实入口 dry run，尚未
+  授权。冻结检查改为要求待解决项有记录在案的关闭依据。见 `DIAGNOSTIC.md` 第 15、17 节。
 
 ## 1. 研究问题、损失定义、取点和对照
 

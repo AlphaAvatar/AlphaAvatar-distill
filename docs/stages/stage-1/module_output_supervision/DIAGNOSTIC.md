@@ -125,7 +125,7 @@
 
 | 项 | 数值 |
 | --- | --- |
-| 步时比 | 实测：预计 1.0538；上限 1.2539，取典型与最坏中较大者再加 5% |
+| 步时比 | 预计 1.0538 为实测：典型批次工程步骤的步时比（每种情况 6 个 AdamW 步，在初始化的一次性副本上）。上限 1.2539 为推算：实测典型与最坏中较大者（1.194）× 1.05，本身未实测。9,701 步整程训练的步时没有实测（2026-12-26 更正：原文把整行写作“实测”） |
 | 预计计费时间 | 1,182.1 分钟，约 **$22.27**（此前推算为 $23.17） |
 | driver 时间 | 1,639.9 分钟（训练窗口 1,480.6 = 1,287.44 × 1.15；训练前 31.8；训练后 127.5） |
 | 单元截止 | 24.68 小时 |
@@ -225,7 +225,9 @@
 **冻结条件（全部满足才可 `freeze`；当前不满足）：**
 1. 维护者批准拟冻结值；
 2. 硬性检查全部通过；
-3. 待解决项在修订记录中标为 RESOLVED，依据是记录在案的决定或测量；
+3. 待解决项在修订记录中标为 RESOLVED，并附关闭依据。依据只有两种：一是维护者决定，写明内容、决定人和 UTC 日期；二是
+   测量，写明 run，其记录在树中，按 sha256 绑定，并且记录里的 run 与之相同。必需项缺失或为空、状态不是 OPEN / RESOLVED、
+   RESOLVED 而没有依据，都会被拒绝。不新增任何数值门槛；
 4. 本树的身份（设计、实现、输入）等于封存测量的身份。
 
 第 4 条意味着旧的 ρ 不会用于另一种计算；改动损失、归约或实际梯度都需要重新测量。
@@ -335,7 +337,19 @@
 - `coefficient.proposal.{path, sha256}`：新增，指向 `mos_diagnostic_r1.json`；
 - `status`：EXPECTED → REVIEW。
 
-冻结后正式计划还会再变两处：`coefficient.sha256` 改为 `coefficient.json` 的哈希，`status` 删除。其余字段相同。
+**冻结后的正式计划（2026-12-26 更正，已派生核对）：** 原文写的“只再变两处”不准确。在临时目录里按 3.8 假设冻结并派生正式
+计划，结果如下。
+
+- 相对审核用计划，正式计划差 5 个叶：
+  - `coefficient.sha256`：null → `coefficient.json` 的 sha256；
+  - `coefficient.status`：PROPOSED → FROZEN；
+  - `coefficient.proposal.path` 和 `coefficient.proposal.sha256`：删除；
+  - 计划 `status`：删除。
+- 两个权重叶（loss weight 与 `coefficient.weight`）都保持 3.8。
+- 相对预计计划，正式计划同样差 5 个叶（计划 `status`、`coefficient` 的 sha256 / status / weight、loss weight），全部在
+  `formal-check` 允许的三处之内。
+- 这两组差异由测试 `test_the_review_plan_is_the_expected_plan_with_the_proposal_in_the_coefficient_leaves_and_issues_nothing`
+  派生核对。
 
 **与 FAA Q24 计划及单元的差异（比较 276 个叶，不同 37 个，全部归类，没有不允许的叶）：**
 
@@ -361,66 +375,149 @@
 5. 资金：训练需要补足约 $15.26（第 16 节）；
 6. 训练会话的授权。
 
-## 15. 最小 GPU 补测方案与报价（本轮不运行）
+## 15. 最小 GPU 补测：可执行 driver、提案、dry run 与报价（本轮不运行，未授权）
 
-**范围：** 只用偏差最大的批次 1212（序列 5654、2044，KD 行 2,784 + 697），一张 L40S。不重跑全部八批，不做评测，也不做
-科学训练。参数在前后按 sha256 核对相同，不进行 optimizer step。
+2026-12-26 修订：原方案的结论范围写得过宽。本节按维护者意见重写，并已落实为可执行的 kind `mos_numerics`：
 
-**M1：同路径重复，测量运行间波动。**
-- 做法：完整长度的批次 1212，用登记的 bf16 计算（与封存测量相同的四个 pass 和 Gram）连续做两次。
-- 读数：两次之间各 pass 梯度差 ‖g⁽¹⁾ − g⁽²⁾‖/‖g⁽¹⁾‖（按 block、按参数类别），以及每次的线性误差和逐项值；同时与封存记录
-  比较。
-- 能排除：如果重复差远小于 3.28%，运行间非确定性就不是这 3.28% 的来源；同时也确认封存读数可以复现。
-- 不能排除：确定性的实现错误，以及确定性的 bf16 舍入。两者每次都以相同方式重复出现，M1 区分不了。
+- 登记：`configs/stages/stage-1/module_output_supervision/numerics.json`；
+- driver：`numerics_driver.py`；
+- 提案：`plans/proposal_mos_numerics.json`。
 
-**M2：独立数值参考，核验实现。**
-- 做法：
-  - 输入：批次 1212 两条序列各自的前 4,096 个位置（KD 行 1,935 + 173 = 2,108；一个 micro-batch 跨两个 1,024 行的块，
-    两个 micro-batch 都有行）；真实模型，36 个 block 全部保留，真实初始化。
-  - 学生分别以 bf16 autocast（登记方式）和 fp32（关闭 autocast，关闭 TF32，SDPA 用 memory-efficient kernel）各做 A、F、
-    联合三个 pass。
-  - 教师目标按登记方式（bf16）每个 micro-batch 只捕获一次，两种精度共用同一份目标。
-  - 不默认把完整长度的序列切成 fp32。
-- 读数：lin_fp32、lin_bf16（同一截断输入），各 pass 的 bf16 相对 fp32 误差 e_X，全部按 block 和参数类别给出。
-- 结果解释（运行前登记，阈值由运算推导，不由 3.28% 拟合）：
-  - **A 数值解释成立：** lin_fp32 ≤ 1e-4，且 e_X 与 lin_bf16 同量级或更大，说明联合/分项差来自 bf16 反向舍入，实现在
-    CUDA 上是线性的。这时关闭待解决项，旧 ρ 继续使用。1e-4 的依据：toy fp32 的读数约 5e-7；按 bf16 与 fp32 的单位舍入
-    之比，把封存 bf16 读数换算到 fp32 约为 1e-6。1e-4 比后者高约 100 倍，比 8 批 bf16 的最小读数 0.87% 低约 87 倍。
-  - **B 未解释：** 1e-4 < lin_fp32 < 1e-2，说明有超出 fp32 舍入的不一致。冻结前先按 block 和参数类别定位；只要没有发现
-    会改变损失或梯度的缺陷，旧 ρ 仍可使用。
-  - **C 实现错误：** lin_fp32 ≥ 1e-2，与 bf16 同量级，说明不是精度问题而是实现缺陷。这时先修复；修复后的计算不再使用
-    旧 ρ，需要重新测量。
-- 能排除：CUDA 路径上联合与分项组合、权重、mask、hook、checkpointing 和 kernel 的实现错误（结果 A 时）。
-- 不能排除：
-  - bf16 专有的 dtype 缺陷：已由 CPU 上的 bf16 逐位测试覆盖；
-  - 长度超过 4,096 才出现的效应：完整长度只做了 M1；
-  - g_b 自身的精度：不做 fp32 的 base pass。
-- 如果截断输入上的 lin_bf16 远小于完整长度的 3.28%，说明截断没有复现这一偏差；那时另提完整长度 fp32 的扩展（估计峰值约
-  31–34 GiB），不在默认范围内。
+它复用 `driver.py` 的 fetch、load、身份和状态标记，不修改该文件，所以测得 ρ 的实现身份不变。没有创建任何付费资源。
 
-**资源（估计）：**
-- M1 与封存测量是同一计算，实测峰值 allocated 为 27.5 GiB；
-- M2 的 fp32 截断输入：激活量是一半位置乘两倍字节，logits 在一半位置上为 fp32，也没有 bf16 权重缓存，估计 ≤ 27.5 GiB；
-- 主机内存：四个梯度的主机副本约 26 GB，pod 实测可用 1,329 GiB；
-- 实现：作为单独的 driver 文件，不改 `driver.py`，因此测得 ρ 的实现身份不变。本轮没有实现。
+**范围：**
+- 只用偏差最大的批次 1212（序列 5654、2044，KD 行 2,784 + 697），一张 L40S。不重跑八批，不做评测或训练。
+- 每次测量都是诊断原本的四个 pass（base、attention、ffn、aux），经过 trainer 的 `objective_gradient`，不做 optimizer step。
+- 结束时核对参数和初始化文件没有改变，并且没有任何 trainer 走过 optimizer step。
 
-**报价（`results/mos_quote.json :: numerics_check`，launcher 自己的计价）：**
+**M1 同路径重复（保持两次，不增加重复次数）：**
+- 做法：完整长度，按登记方式（bf16 autocast、gradient checkpointing）连续两次。
+- 读数：各 pass 的 ‖g⁽¹⁾ − g⁽²⁾‖/‖g⁽¹⁾‖（整体、参数类别、block），以及每次的线性误差和 Gram。
+- 能排除：如果重复差远小于 3.28%，运行间非确定性就不是来源。
+- 不能排除：确定性的实现错误或确定性的 bf16 舍入。两者每次都以同样方式重复，M1 区分不了。
 
-| 项 | 数值 | 来源 |
-| --- | --- | --- |
-| setup | 5.83 min | 实测（attempt 2：pod createdAt → SETUP_DONE） |
-| fetch / load | 0.68 / 0.48 min | 实测 |
-| 两次同路径重复 | 1.68 min | 实测（批次 1212 一次完整测量为 50.3 s） |
-| 参考 pass（截断输入，bf16 与 fp32 各三次） | 3.0 min | 推算 |
-| 报告 | 0.5 min | 推算 |
-| driver 时间 | 预计 6.3 min，上限 9.4 min（× 1.5） | |
-| 预计计费 | 22.1 min，约 **$0.41**（含 10 min 收尾余量） | |
-| 单次上限 | **$1.1822**（硬终止 61.9 min，含 launcher 的 setup 预算；$1.11/h，100 GB Container Disk，不建 Network Volume） | |
-| 资金 | 上限加 $1.00 预留，需要 $2.18；项目上限下剩 $19.18，够用 | |
+**M2 独立数值参考：**
+- **截断范围：**
+  - 每条训练序列只取前 4,096 个位置，trainer 在截断集上的 stream 给出同一 step 的两条序列（driver 会核对）。
+  - KD 行是截断后 trainer 自己算出的：1,935 + 173 = 2,108 行。两条序列的 t = 4095 都不是 KD 行，所以截断恰好保留完整
+    序列中 t < 4096 的全部 KD 行。
+  - 排除位置 ≥ 4096 的 849 + 524 = 1,373 行；完整长度只由 M1 覆盖。
+  - 在标准因果注意力下，截断后位置 < 4096 的状态在精确算术中与完整序列相同；但归一化用的是 2,108 行，所以 M2 的读数都是
+    截断范围内的相对量。
+- **做法：**
+  - fp32 学生：不用 autocast，关闭 TF32（matmul 和 cuDNN），float32 matmul precision 设为 highest。教师这一半仍按登记的
+    bf16 autocast 运行。
+  - 再在同一截断输入上做一次登记方式的计算。
+  - 两种精度的教师目标是否逐位相同，由局部参考自己的捕获记录下来。
+- **读数：** 两种精度各自的线性误差和 Gram；各 pass（含 base）的 ‖g_登记 − g_fp32‖/‖g_fp32‖。
+- **结论范围（按维护者意见修订）：**
+  - fp32 线性差小，只说明 bf16 下的联合／分项差来自反向组合的精度效应，不能证明 CUDA 实现正确。如果某个缺陷在每个 pass
+    中都以同样方式出现（比例、行集合或目标缓冲区错误），各 pass 仍然是可加的。
+  - CPU 测试已演示这一点：把反向梯度在每个 pass 中都乘以 1.01，fp32 线性差仍小于 1e-5，只有局部参考报告错误
+    （`test_a_defect_applied_in_every_pass_keeps_fp32_linearity_and_only_the_local_reference_sees_it`）。
+  - fp32 线性差大，也不能单凭这个比例认定实现缺陷：fp32 kernel 也有自己的舍入和非确定性。这时要按 block 和参数类别定位，
+    并与 M1 及局部参考对照。
+  - 原方案里 A / B / C 三档按比例下结论的写法作废。
 
-`mos_diag` 剩余的 $1.3257 不构成这一新范围的授权。补测需要单独的批准和授权。
+**局部参考（新增：同一实际输入上的独立 CUDA 局部公式／autograd 参考）：**
+- **适用范围：** M1 两次和 M2 两种精度，每次测量里的每个 module pass（attention、ffn、aux）、每个 micro-batch、每个
+  （block，取点）。
+- **生产路径：** 在 trainer 的真实反向中，用该项 autograd 节点上的 hook 观察实际注入的梯度。这条路径覆盖：
+  - 经主机缓冲区（CUDA 上为 pinned 内存、异步拷贝）存取的教师目标；
+  - 前向和反向之间保存在主机上的学生行；
+  - 自定义反向里的 `index_add_` 和 dtype 转换；
+  - trainer 归约给出的上游比例；
+  - gradient checkpointing。
+- **参考：**
+  - 计算：在同一设备上，用 float64 原生 autograd 计算 ‖s − t‖²/‖t‖² × λ·w_p/N，其中比例 λ·w_p/N 独立算出。
+  - 输入来源：学生行从 module 输出本身 gather；教师行来自独立的前向 hook；行由 KD mask 算出。
+- **比较项（界由运算推导，不由读数拟合）：**
 
-## 16. 资金、存储与训练报价（2026-12-26T11:45:54Z 实时读取）
+  | 比较项 | 条件 |
+  | --- | --- |
+  | 行 | 该项收到的行等于 KD mask 给出的行 |
+  | 行外 | 注入梯度在行外恰好为 0 |
+  | 比例 | 收到的上游比例等于 λ·w_p/N，误差在 float32 舍入（4 × 2⁻²⁴）以内 |
+  | 值 | 每项的值在 loss_definition 的 float32 界以内 |
+  | bf16 梯度 | 每个元素与 float64 参考舍入到 bf16 后相差不超过 1 ulp |
+  | fp32 梯度 | 每个元素的相对差在 (W + 8)·2⁻²⁴ 以内 |
+
+- **覆盖不了的部分：** module 输出之后、经过整个网络的反向（标准 autograd），由 M1 和 M2 描述。
+
+**SDPA 后端：**
+- 每次测量的联合 pass 用 profiler 的算子事件记下实际执行的注意力 kernel，覆盖前向、重算和反向；从不强制指定后端。
+- 开发中发现：在调用自身的参数上调用 `torch._fused_sdp_choice` 得到的读数是错的。CPU 上 autocast 下它给出 MATH，实际执行
+  的却是 flash kernel。原因是 Qwen3 的 q/k norm 让 q、k 保持 fp32，v 是 bf16，而 autocast 在调用内部才把三者转换成 bf16。
+  因此改为读取实际执行的算子。
+- 每个 pass 同时记录精度标志：TF32、matmul precision、deterministic algorithms。
+
+**主机内存：**
+- 在 fetch 之前于 pod 上读取，取 MemAvailable 与 cgroup 剩余额度中较小者。
+- 至少需要 72 GB，否则拒绝；读不到也拒绝。72 GB 的推导：8 份可训练梯度的主机副本（8 × 6.6 GB）、完整长度 trainer 的
+  6.04 GB 主机缓冲区、一个 pass 的局部参考捕获（≤ 3.9 GB）和 8 GiB 余量。
+- load 之后再核对可训练梯度的字节数（约 6.56 GB）不超过登记的界。
+
+**输出：** `report.json`、`m1.json`、`m2.json`、`local_reference.json`。完成判定会重新核对报告绑定的文件和本树的身份。
+完成后的读数本身不关闭待解决项；关闭只能依据记录在案的维护者决定或测量（第 10 节）。
+
+**$0 验证（CPU）：**
+- 真实入口端到端运行（登记精度设为 CPU 上的 bf16 autocast）：
+  - M1 两次重复完全相同；
+  - 四次测量中每个 module pass 的每一项都在界内（bf16 最大 0 ulp）；
+  - 两种精度的教师目标逐位相同；
+  - fp32 运行时 TF32 关闭；
+  - 记录到实际执行的 `flash_attention_for_cpu` 前向和反向。
+- 前面提到的“每个 pass 都有同样缺陷”的变异测试。
+- 主机内存门槛和登记一致性的拒绝。
+- 这些都是 CPU 结果，不代表 GPU 上的读数。
+
+**真实入口 dry run（2026-12-26T12:38Z，session commit `7e696fe4`）：**
+1. `launch.py budget --kind mos_numerics`：读提案，fundable，没有问题。
+2. `launch.py issue --kind mos_numerics --run-id mos_numerics_20261226_123808 --expected-usd 0.42 --hard-cap-usd 1.1861
+   --dry-run --out <scratch>/authorization.json`：签发前检查全部通过，只写到暂存区，没有创建 run 目录。
+   - 签发前检查：设计、预计计划、登记一致、开发机 pack 上截断行数为 [1935, 173]、待解决项仍为 OPEN、系数未冻结、证据、
+     账户、开发机。
+   - artifact 绑定了 `numerics.json` 等 8 项记录。
+3. `launch.py launch --kind mos_numerics --minutes 9.6 --run-id <同上> --session-commit 7e696fe4… --bundle
+   aad_autoinit_7e696fe4.bundle --scr <scratch> --max-price 1.11 --gpu-count 1 --disk-gb 100 --dry-run --authorization
+   <scratch>/authorization.json`：
+   - **已通过的门：** 账户资金（$19.193 对本次需能支付的 $1.1485）；账户资源（0 个）；研究与 kind 开放；artifact 未用过；
+     1 × L40S ≤ $1.11/h；all-in $1.1861 / 63.33 min 在上限内；100 GB Container Disk，无 Network Volume；研究身份；
+     session commit 中的绑定文件；envelope 与项目上限。
+   - **在 $0 处停下（预期）：**
+     - 授权文件不在 session commit 中：没有授权就没有真实签发，这道门触发后中止；
+     - relay 上没有该 commit 的 bundle：本轮不上传。
+   - 被中止跳过的“kind 记录是绑定的那些”一项，已在 $0 下直接核对，8 项一致。
+4. 没有创建 pod、volume 或任何付费资源。
+
+**批准后执行的命令（需先有授权；均为授权动作）：**
+1. 由维护者的决定生成授权：`launch.py grant --kind mos_numerics --decision "<决定>" --granted-by <人>`；
+2. `launch.py issue --kind mos_numerics --run-id <新 run> --expected-usd 0.42 --hard-cap-usd <实时报价，≤ 1.1861>`；
+3. 提交并推送 session commit；
+4. `stage_bundle` 上传该 commit 的 bundle；
+5. 运行上面的 `launch --dry-run`，再去掉 `--dry-run` 正式启动；
+6. 结束后执行 closeout 和索引更新。
+
+**报价（`results/mos_quote.json :: numerics_check`，launcher 对该 kind 自己的计价；12:24Z 实时读取）：**
+
+| 项 | 分钟 | 性质 |
+| --- | ---: | --- |
+| setup | 5.83 | 实测（attempt 2：pod createdAt → SETUP_DONE） |
+| fetch / load | 0.68 / 0.48 | 实测 |
+| M1：2 × 完整测量 | 2.18 | 实测的整批耗时（50.3 s，其中包含本补测不跑的统计 pass）+ 推算的局部参考 0.25 min / 次 |
+| M2 fp32 截断 | 1.47 | 推算：实测四个 pass 的 23.0 s × fp32 倍数 4（推算：L40S fp32 无 tensor core 91.6 TFLOPS 对 bf16 362 TFLOPS）× 截断比例 0.5（由登记派生）+ 实测的非 pass 时间 + 局部参考 |
+| M2 登记方式截断 | 0.90 | 同上，倍数为 1 |
+| 截断 trainer 构建 / 报告 | 0.2 / 0.5 | 推算 |
+| driver | 预计 6.4，上限 9.6（× 1.5） | |
+| 预计计费 | 22.2（含 10 min 收尾余量），约 **$0.42** | 推算 |
+
+- **单次上限 = 该 kind 的累计上限：$1.1861**（硬终止 62.1 min，含 launcher 的 setup 预算；$1.11/h；100 GB Container
+  Disk）。工程故障后的重试仍在同一个累计上限之内，不另开额度。
+- **收尾预留：** $1.00。
+- **资金：** 上限加预留需 $2.1861；项目上限下剩 $19.1831，够用。若先做补测再训练，共需 $35.6338。
+- `mos_diag` 剩余的 $1.3257 不为补测出资。
+
+## 16. 资金、存储与训练报价（2026-12-26T11:45:54Z 实时读取；12:24:43Z 复读无变化）
 
 | 项 | 数值 | 性质 |
 | --- | --- | --- |
@@ -430,7 +527,7 @@
 | relay | 已用 40.589 GiB，剩余 46.922 GiB；训练需要 40.56 GiB，放得下 | 实测 |
 | 开发机 | 空闲 56.26 GiB | 实测 |
 | L40S | secure $1.09/h，库存 Low（US-NC-1） | 实测，仅作参考 |
-| 训练步时比 | 预计 1.0538，上限 1.2539 | 实测（工程步骤） |
+| 训练步时比 | 预计 1.0538 / 上限 1.2539 | 预计值实测（典型批次工程步骤，每种情况 6 步，初始化的一次性副本）；上限为推算（实测较大者 × 1.05）；整程训练的步时未测 |
 | 训练预计 / 上限 | $22.27 / $33.4477（driver 1,639.9 min，单元截止 24.68 h） | 推算（基于实测步时比和 FAA Q24 的实测时间） |
 | 训练资金 | 上限加预留需 $34.4477，缺 $15.2646。按规则建议上限 +$20、充值 $20，由维护者决定。若先做补测，再加 $1.1822 | 推算 |
 | 显存 | 实测最坏批次加该项后最少剩余 1.324 GiB；正式训练的整程峰值没有测过 | 部分实测 |
@@ -439,10 +536,12 @@
 
 ## 17. 当前状态与审核点
 
-- **λ：** 拟冻结 3.8，未冻结；不存在 `coefficient.json`；`freeze` 拒绝（待解决项 `joint_split_consistency`）。
-- **计划：** 审核用计划已派生；正式计划无法派生，`mos_train` 未发行也未启动。
-- **保持不变：** 原始测量、原分析和当时的 NO COEFFICIENT 结论。
+- **λ：** 拟冻结 3.8，未冻结。不存在 `coefficient.json`；`freeze` 拒绝，原因是 `joint_split_consistency` 仍为 OPEN。冻结
+  检查已修正：缺失、空对象、或 RESOLVED 而无依据的待解决项都会被拒绝。
+- **计划：** 只有审核用计划；正式计划无法派生，`mos_train` 未发行也未启动。
+- **补测：** `mos_numerics` 已有可执行 driver、提案和真实入口 dry run，没有授权，也没有运行。
+- **保持不变：** 原始测量、原分析、当时的 NO COEFFICIENT 结论和损失定义。
 - **等待维护者决定：**
   1. 是否批准 λ = 3.8；
-  2. 以现有证据关闭数值一致性问题，还是先批准第 15 节的补测（预计 $0.41，上限 $1.1822）；
+  2. 以现有证据关闭数值一致性问题，还是先批准 `mos_numerics`（预计 $0.42，单次及累计上限 $1.1861）；
   3. 训练资金。

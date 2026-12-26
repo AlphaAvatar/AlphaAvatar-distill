@@ -610,7 +610,9 @@ def test_the_committed_revised_analysis_binds_this_revision_and_the_sealed_analy
     assert C.frozen_coefficient() is None                               #: proposed, never frozen here
 
 
-def test_the_review_plan_is_the_expected_plan_with_the_proposal_in_the_coefficient_leaves_and_issues_nothing():
+def test_the_review_plan_is_the_expected_plan_with_the_proposal_in_the_coefficient_leaves_and_issues_nothing(
+        tmp_path, monkeypatch):
+    from stages.depth_merge import common as DC
     from stages.module_output_supervision import launch as L
     assert P.check_review() == []
     doc = _j(P.review_path())
@@ -624,6 +626,19 @@ def test_the_review_plan_is_the_expected_plan_with_the_proposal_in_the_coefficie
     t = L.train_ready(None, {"position": {"account_pods": [], "account_volumes": []}},
                       dev={"free_bytes": 10 ** 12, "free_gib": 931})
     assert not t["ok"] and any("NOT FROZEN" in p for p in t["problems"])
+    #: what a freeze at the proposal would change: the formal plan derived in a temporary world (the record's own
+    #: path is the only leaf the temporary place adds)
+    d, rec = _frozen_design(tmp_path, weight=doc["units"][0]["config"]["loss"]["module_output"]["weight"])
+    real = DC.design_of
+    monkeypatch.setattr(DC, "design_of", lambda arm, design=None: d if arm == C.arm() else real(arm, design))
+    monkeypatch.setattr(G, "coefficient_problems", lambda root=None: [])
+    formal = P.formal()
+    moved = {m["leaf"] for m in P._moved(doc, formal)} - {"coefficient.record"}
+    assert moved == {"status", "coefficient.status", "coefficient.sha256", "coefficient.proposal.path",
+                     "coefficient.proposal.sha256"}
+    assert {m["leaf"] for m in P._moved(_j(P.expected_path()), formal)} - {"coefficient.record"} == {
+        "status", "coefficient.status", "coefficient.sha256", "coefficient.weight",
+        "units.0.config.loss.module_output.weight"}
 
 
 # ---- the numerics check's driver end to end on tiny models (CPU) ----------------------------------------------------

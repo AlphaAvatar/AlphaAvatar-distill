@@ -2130,10 +2130,10 @@ STAGE_1 = [
         kind="experiment",
         stage_id="1",
         status=("coefficient diagnostic COMPLETE 2026-12-26 (mos_diag, $0.5034; sealed NO COEFFICIENT under the seven "
-                "hard criteria); rule revision r1 ($0): correctness checks hard and passed, five criteria descriptive, "
-                "lambda 3.8 PROPOSED and NOT FROZEN (open: joint / split gradient consistency); review plan only, "
-                "mos_train not issued; for review (FAA's Q24 + per-token relative MSE on every block's attention and "
-                "FFN output)"),
+                "hard criteria); rule revision r1 ($0): lambda 3.8 PROPOSED and NOT FROZEN (open: joint / split "
+                "gradient consistency, closed only with a recorded basis); the mos_numerics check prepared and "
+                "dry-run, not granted; review plan only, mos_train not issued; for review (FAA's Q24 + per-token "
+                "relative MSE on every block's attention and FFN output)"),
         title="Module-output supervision: Q24 recovered with each block's attention / FFN output supervised",
         question=("With Q24's structure, untrained init, data and recovery budget fixed, does supervising each block's "
                   "attention output and FFN output against the teacher's improve the recovered model's reasoning "

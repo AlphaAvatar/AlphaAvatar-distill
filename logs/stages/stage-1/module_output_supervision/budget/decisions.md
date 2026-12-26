@@ -160,3 +160,30 @@
   backward) are reviewed, not tested; run-to-run variation unmeasured.
 - Revisit when: the maintainer decides on lambda 3.8, on the open item (on this evidence or after the GPU check), and
   on the training funds.
+
+## 2026-12-26 (UTC) — mos_numerics prepared at $0 (driver, kind, proposal, real-entry dry run); M2's scope narrowed; open items close only with a basis
+
+- Context: the maintainer accepted the research definition and the lambda = 3.8 direction (no new normalization, no
+  coefficient search) and asked for four $0 corrections before any check. No paid resource, no freeze, no issue of
+  formal training; the original measurement, the original NO COEFFICIENT and the loss definition unchanged.
+- Decision / done: (1) M2's conclusion scope: a small float32 linearity does not show the CUDA implementation
+  correct (a defect applied identically in every pass keeps additivity -- demonstrated on CPU with a 1.01 gradient
+  scale: fp32 linearity < 1e-5, only the local reference sees it); a large one is not a defect verdict by its ratio.
+  Added the local reference on the same actual input: at every module output of every module pass, the rows, value
+  and injected gradient the production path produced in the real backward (host buffers, async copies,
+  index_add_, dtype cast, the trainer's scale, checkpointing) against float64 native autograd (bounds derived: 1
+  bf16 ulp; (W + 8) 2^-24 fp32). The attention kernels actually run are recorded from the profiler (the dispatcher's
+  choice function on the call's own arguments misreads under autocast: MATH where flash ran). The cut: positions
+  [0, 4096), 2,108 of 3,481 KD rows, 1,373 excluded. M1 stays two repeats. (2) Freeze: a required item missing or
+  empty, another status, or RESOLVED without a basis refuses; a basis is a maintainer decision (text, who, UTC date)
+  or a measurement record bound by sha256 naming its run; no numerical threshold. (3) Kind mos_numerics:
+  numerics_driver.py (reuses driver.py unchanged), numerics.json (outside round / design), proposal (per-session
+  cap = cumulative ceiling $1.1861, expected $0.42, reserve $1.00), issue dry run (checks pass) and launch dry run
+  (every gate up to the session-commit authorization passes; stops at it and at the unstaged bundle, as a $0 dry run
+  must). (4) Wording: the training step-time ratio's expected value is measured, its bound derived and the full
+  training unmeasured; a freeze changes 5 leaves of the review plan (not 2), derived in a test.
+- Alternatives considered: forcing an SDPA backend for the reference (rejected: changes the path observed); a
+  fifth band of numeric verdicts for M2 (rejected: the readings locate, the maintainer decides).
+- Risks: CPU runs of the driver do not stand for CUDA readings; the launch gates after the session-commit
+  authorization ran only through the issue's own checks and a direct comparison of the bound records.
+- Revisit when: the maintainer decides on lambda 3.8, on closing the item (decision or mos_numerics), and funds.
