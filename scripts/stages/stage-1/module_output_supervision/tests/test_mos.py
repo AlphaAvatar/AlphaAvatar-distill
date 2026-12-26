@@ -98,6 +98,11 @@ def test_a_frozen_coefficient_derives_the_formal_plan_differing_in_the_coefficie
     d, rec = _frozen_design(tmp_path)
     real = DC.design_of
     monkeypatch.setattr(DC, "design_of", lambda arm, design=None: d if arm == C.arm() else real(arm, design))
+    #: a frozen record whose diagnostic no longer stands funds no plan (`diagnostic.coefficient_problems`)
+    monkeypatch.setattr(G, "coefficient_problems", lambda root=None: ["the diagnostic no longer derives: x"])
+    with pytest.raises(PL.PlanError, match="does not stand"):
+        P.formal()
+    monkeypatch.setattr(G, "coefficient_problems", lambda root=None: [])
     doc = P.formal()
     assert doc["units"][0]["config"]["loss"]["module_output"]["weight"] == 1.7
     assert doc["coefficient"] == {"record": str(rec), "sha256": C.sha256_file(rec), "weight": 1.7, "status": "FROZEN"}
@@ -214,37 +219,107 @@ def test_the_freeze_refuses_without_a_coefficient_and_never_rewrites(tmp_path, m
     with pytest.raises(C.MOSError, match="analyze"):
         G.freeze("maintainer 2026-12-27: freeze", root)
     (root / C.rel(C.RESULTS / G.RESULT)).write_text(json.dumps(
-        {"coefficient": {"value": None, "status": "NO COEFFICIENT: ..."}, "report_status": "COMPLETE"}))
-    with pytest.raises(C.MOSError, match="no coefficient"):
+        {"coefficient": {"value": 1.0, "status": "RULE VALUE"}, "report_status": "COMPLETE"}))
+    with pytest.raises(C.MOSError, match="no longer derives"):        #: the stamps alone are never enough
         G.freeze("maintainer 2026-12-27: freeze", root)
 
 
 # ---- the driver end to end on tiny models (CPU) ----------------------------------------------------------------------
 
-def _tiny(tmp_path):
+def _tiny_blocks():
     import torch
-    from test_module_output import student, teacher
     from test_train import toy_blocks
-    s = student()
-    init_dir = tmp_path / "init"
-    s.save_pretrained(init_dir, safe_serialization=True)
     ids, mask = toy_blocks(n=6, length=32)
-    content = torch.ones_like(mask)
-    return s, teacher(), (ids, mask, content), init_dir
+    return ids, mask, torch.ones_like(mask)
 
 
-def _tiny_design(blocks):
+def _tiny_design(blocks, inputs):
     from aadistill.training.train import prediction_mask, stream_block_indices
     d = copy.deepcopy(_j(C.DESIGN))
     ids, mask, content = blocks
     kd = prediction_mask(mask, "assistant", content).sum(1)
     steps = [0, 1]
     d["diagnostic"]["batches"]["steps"] = steps
-    d["diagnostic"]["batches"]["block_indices"] = [
-        {"step": s, "block_indices": [int(i) for i in stream_block_indices(6, 20260726, 2 * s, 2)]} for s in steps]
+    rows = []
+    for s in steps:
+        ix = [int(i) for i in stream_block_indices(6, 20260726, 2 * s, 2)]
+        rows.append({"step": s, "block_indices": ix, "kd_rows": [int(kd[i]) for i in ix],
+                     "kd_total": int(sum(int(kd[i]) for i in ix))})
+    d["diagnostic"]["batches"]["block_indices"] = rows
     d["diagnostic"]["engineering"].update(typical_steps=2, worst_case_steps=1,
                                           worst_case={"block_indices": [int(i) for i in kd.argsort(descending=True)[:2]]})
+    d["diagnostic"]["inputs"] = inputs
     return d
+
+
+#: the registered criteria relaxed for tiny models (a few rows per batch): only so that the rule gives a value the
+#: counterexamples can try to freeze; never the registered thresholds
+PERMISSIVE = {"low_energy_error_share_max": 1.0, "single_unit_share_max": 1.0, "low_energy_gradient_share_max": 1.0,
+              "batch_spread_max": 1e9, "point_cancellation_min": 0.0, "linearity_max": 1e-3}
+
+
+class Tiny:
+    """A tiny CPU stand-in of the diagnostic's world: an init directory, a root holding the design and the round the
+    driver and the analysis read, and a fresh environment per run (models, trainer, measured inputs)."""
+
+    def __init__(self, tmp_path, monkeypatch, *, broken_teacher=None, broken_student=None, permissive=True):
+        from stages.module_output_supervision import design as D
+        from stages.module_output_supervision import driver as DR
+        from test_module_output import student
+        self.tmp, self.mp, self.DR = tmp_path, monkeypatch, DR
+        self.broken_teacher, self.broken_student = broken_teacher, broken_student
+        self.init_dir = tmp_path / "init"
+        student().save_pretrained(self.init_dir, safe_serialization=True)
+        self.blocks = _tiny_blocks()
+        self.inputs = {"init_model_safetensors_sha256": C.sha256_file(self.init_dir / "model.safetensors"),
+                       "pack_files_sha256": {"blocks.npz": "a" * 64}, "teacher_weights_sha256": {"t.safetensors": "b" * 64}}
+        self.root = tmp_path / "root"
+        (self.root / C.rel(C.DESIGN)).parent.mkdir(parents=True)
+        self.write_design(_tiny_design(self.blocks, self.inputs))
+        r = _j(C.ROUND)
+        if permissive:
+            r["diagnostic"]["suitability"]["criteria"].update(PERMISSIVE)
+        (self.root / C.rel(C.ROUND)).write_text(json.dumps(r))
+        monkeypatch.setattr(DR, "design", lambda: _j(self.root / C.rel(C.DESIGN)))
+        monkeypatch.setattr(DR, "design_sha256", lambda: C.sha256_file(self.root / C.rel(C.DESIGN)))
+        monkeypatch.setattr(D, "design_problems", lambda root=None: [])
+        monkeypatch.setattr(DR, "unit_config", _tiny_cfg(tmp_path))
+
+    def write_design(self, d):
+        (self.root / C.rel(C.DESIGN)).write_text(json.dumps(d))
+
+    def env(self):
+        import torch
+        from aadistill.training.train import Trainer
+        from test_module_output import teacher
+        from transformers import Qwen3ForCausalLM
+        DR = self.DR
+
+        def fresh():
+            m = Qwen3ForCausalLM.from_pretrained(self.init_dir, dtype=torch.float32)
+            if self.broken_student:
+                self.broken_student(m)
+            return m
+        t = teacher()
+        if self.broken_teacher:
+            self.broken_teacher(t)
+        s = fresh()
+        cfg = DR.unit_config(1.0, student_path=str(self.init_dir), out_dir=str(self.tmp / "diag"))
+        tr = Trainer(cfg, s, self.blocks, None, teacher=t, device="cpu")
+        DR.guard(tr)
+        return types.SimpleNamespace(student=s, teacher=t, train=self.blocks, init_dir=self.init_dir, trainer=tr,
+                                     identity={"student": "tiny"}, make_trainer=Trainer, make_student=fresh,
+                                     inputs=dict(self.inputs), init_sha256=self.inputs["init_model_safetensors_sha256"])
+
+    def run(self, run_id: str, *, resume=None, scr=None):
+        """One attempt through the driver's real entry (``main``), its evidence at ``<scr>/store/out``."""
+        scr = scr or self.tmp / run_id
+        out = scr / "store" / "out"
+        self.mp.setattr(self.DR, "_ENV", self.env())
+        argv = ["--run-id", run_id, "--out", str(out), "--work", str(scr / "work"), "--status", str(scr / "status"),
+                "--device", "cpu"] + (["--resume", str(resume)] if resume else [])
+        code = self.DR.main(argv)
+        return code, out
 
 
 def _tiny_cfg(tmp_path):
@@ -258,52 +333,209 @@ def _tiny_cfg(tmp_path):
     return unit_config
 
 
-def test_the_driver_measures_every_registered_quantity_and_the_analysis_reads_it(tmp_path, monkeypatch):
-    import torch
-    from aadistill.training.train import Trainer
-    from stages.module_output_supervision import design as D
-    from stages.module_output_supervision import driver as DR
-    from transformers import Qwen3ForCausalLM
-    s, t, blocks, init_dir = _tiny(tmp_path)
-    d = _tiny_design(blocks)
-    monkeypatch.setattr(DR, "design", lambda: d)
-    monkeypatch.setattr(D, "design_problems", lambda root=None: [])
-    monkeypatch.setattr(DR, "unit_config", _tiny_cfg(tmp_path))
-    monkeypatch.setattr(DR, "step_problems", lambda rec, step, dd: [] if rec else ["no record"])
-    cfg = DR.unit_config(1.0, student_path=str(init_dir), out_dir=str(tmp_path / "diag"))
-    tr = Trainer(cfg, s, blocks, None, teacher=t, device="cpu")
-    DR.guard(tr)
-    env = types.SimpleNamespace(student=s, teacher=t, train=blocks, init_dir=init_dir, trainer=tr,
-                                identity={"student": "tiny"}, make_trainer=Trainer,
-                                make_student=lambda: Qwen3ForCausalLM.from_pretrained(init_dir, dtype=torch.float32),
-                                init_sha256=C.sha256_file(init_dir / "model.safetensors"))
-    out, work = tmp_path / "out", tmp_path / "work"
-    rep = DR.run(out, work, "cpu", DR.Status(tmp_path / "status"), "t", None, env=env)
-    assert rep["status"] == "COMPLETE", rep
+def _report(out):
+    return _j(out / "module_output_supervision/report.json")
+
+
+def test_the_driver_measures_every_registered_quantity_and_the_analysis_verifies_and_reads_it(tmp_path, monkeypatch):
+    import numpy as np
+    w = Tiny(tmp_path, monkeypatch)
+    code, out = w.run("mos_diag_t1")
+    rep = _report(out)
+    assert code == 0 and rep["status"] == "COMPLETE", rep
     assert rep["unchanged"]["parameters_equal"] and rep["unchanged"]["no_optimizer_step"]
+    assert rep["identity"] == G.expected_identity(w.root)
     rec = _j(out / "module_output_supervision/records/step_00000.json")
+    assert rec["run_id"] == "mos_diag_t1" and rec["identity"] == rep["identity"]
     g = rec["gram"]["whole"]
-    assert g["bb"] > 0 and g["xx"] > 0
-    assert g["xx"] == pytest.approx(g["aa"] + g["ff"] + 2 * g["af"], rel=1e-5)     #: g_aux = g_A + g_F
+    assert g["bb"] > 0 and g["xx"] == pytest.approx(g["aa"] + g["ff"] + 2 * g["af"], rel=1e-5)
     assert g["x_minus_s"] <= 1e-10 * g["xx"]
     assert rec["passes"]["base"]["module_points"] == [] and rec["passes"]["attention"]["module_points"] == ["attention"]
-    assert all(v == 0 for c in rec["counts"].values() for v in c.values())
+    z = np.load(out / "module_output_supervision" / rec["rows"]["file"])
+    assert {k: z[k].dtype.name for k in ("e64", "err", "s2", "dot", "e32")} == {
+        "e64": "float64", "err": "float64", "s2": "float64", "dot": "float64", "e32": "float32"}
     eng = _j(out / "module_output_supervision/engineering.json")
-    assert {k: v["status"] for k, v in eng["cases"].items()} == {
-        "base_typical": "OK", "module_typical": "OK", "base_worst": "OK", "module_worst": "OK"}
-    assert eng["cases"]["module_typical"]["steps"][0]["module"] > 0
-    assert eng["cases"]["base_typical"]["module_host_buffer_bytes"] == 0
-    root = tmp_path / "root"
-    (root / C.rel(C.DESIGN)).parent.mkdir(parents=True)
-    (root / C.rel(C.DESIGN)).write_text(json.dumps(d))
-    (root / C.rel(C.ROUND)).write_text(C.ROUND.read_text())
+    assert {k: v["status"] for k, v in eng["cases"].items()} == dict.fromkeys(
+        ("base_typical", "module_typical", "base_worst", "module_worst"), "OK")
+    a = G.analyze(out, w.root)
+    assert a["verification"]["ok"] and len(a["verification"]["files_sha256"]) == 2 * 3 + 2
+    assert set(a["rows"]["by_point_layer"]) == {"attention", "ffn"} and a["coefficient"]["value"] is not None
+    assert G.normalized(G.analyze(out, w.root)) == G.normalized(a)
+
+
+def test_counterexample_records_of_another_design_or_implementation_are_never_analyzed(tmp_path, monkeypatch):
+    w = Tiny(tmp_path, monkeypatch)
+    _code, out = w.run("mos_diag_t1")
+    G.analyze(out, w.root)                                           #: verifies under the design it was made under
+    d = _j(w.root / C.rel(C.DESIGN))
+    d["diagnostic"]["suitability"]["criteria"]["single_unit_share_max"] = 0.5      #: a later design
+    w.write_design(d)
+    with pytest.raises(C.MOSError, match="another identity"):
+        G.analyze(out, w.root)
+    d["diagnostic"]["suitability"]["criteria"]["single_unit_share_max"] = 1.0
+    w.write_design(_tiny_design(w.blocks, w.inputs))                  #: back to the record's design
+    G.analyze(out, w.root)
+    p = out / "module_output_supervision/records/step_00001.json"
+    rec = _j(p)
+    rec["identity"]["implementation"]["files_sha256"]["src/aadistill/training/module_output.py"] = "0" * 64
+    p.write_text(json.dumps(rec))                                     #: a record of another implementation
+    with pytest.raises(C.MOSError, match="batch 1: made under another identity"):
+        G.analyze(out, w.root)
+
+
+def _freeze_in(root, out):
     a = G.analyze(out, root)
-    assert a["report_status"] == "COMPLETE" and len(a["batches"]) == 2
-    geo = a["batches"][0]["geometry"]
-    assert geo["rho_aux"] > 0 and geo["linearity_rel_error"] < 1e-4
-    assert set(a["rows"]["by_point_layer"]) == {"attention", "ffn"} and a["rows"]["counts_total"]["zero_energy"] == 0
-    assert "computable" not in a["suitability"]["failed"] and "linearity" not in a["suitability"]["failed"]
-    assert set(a["engineering"]["cases"]) == {"base_typical", "module_typical", "base_worst", "module_worst"}
+    G.write_analysis(a, root)
+    return a
+
+
+def test_counterexample_a_corrected_engineering_record_or_a_failed_report_freezes_and_issues_nothing(tmp_path,
+                                                                                                      monkeypatch):
+    w = Tiny(tmp_path, monkeypatch)
+    _code, out = w.run("mos_diag_t1")
+    _freeze_in(w.root, out)
+    doc = G.freeze("maintainer 2026-12-27: freeze lambda", w.root)
+    C.write_json(w.root / C.rel(C.COEFFICIENT), doc)
+    assert G.coefficient_problems(w.root) == [] and doc["weight"] > 0
+    ep, rp = out / "module_output_supervision/engineering.json", out / "module_output_supervision/report.json"
+    eng_bytes, rep_bytes = ep.read_bytes(), rp.read_bytes()
+    eng = json.loads(eng_bytes)
+    eng["cases"]["module_worst"]["status"] = "OUT_OF_MEMORY"                       #: the record corrected to OOM
+    ep.write_text(json.dumps(eng))
+    rep = json.loads(rep_bytes)
+    rep["engineering_sha256"] = C.sha256_file(ep)                                  #: and the report re-bound to it
+    rp.write_text(json.dumps(rep))
+    bad = G.coefficient_problems(w.root)
+    assert any("not the four OK" in x for x in bad) and any("not the derivation" in x for x in bad)
+    (w.root / C.rel(C.COEFFICIENT)).unlink()
+    with pytest.raises(C.MOSError, match="not the four OK"):
+        G.freeze("maintainer 2026-12-27: freeze lambda", w.root)
+    ep.write_bytes(eng_bytes)
+    rep = json.loads(rep_bytes)
+    rep["status"] = "RUN_FAILED"                                                   #: the report turned failed
+    rp.write_text(json.dumps(rep))
+    with pytest.raises(C.MOSError, match="not COMPLETE"):
+        G.freeze("maintainer 2026-12-27: freeze lambda", w.root)
+    C.write_json(w.root / C.rel(C.COEFFICIENT), doc)
+    assert any("not COMPLETE" in x for x in G.coefficient_problems(w.root))
+    rp.write_bytes(rep_bytes)
+    assert G.coefficient_problems(w.root) == []
+
+
+def _archive(w, run_id, scr, monkeypatch):
+    """The launcher's real archive of an attempt's evidence (`depth_merge.session.stage_resume`), the relay put
+    stood in for (the archive and its manifest are the real ones)."""
+    from stages.depth_merge import session as S
+    from stages.module_output_supervision import launch as L
+    from stages.teacher_parent_initialization import relay as R
+    monkeypatch.setattr(R, "run_online", lambda op, args, timeout_s=None: {"verified": True})
+    spec = S.stage_resume(L.VARIANT, run_id, scr, kind=L.DIAG)
+    tgz = scr / f"resume_{run_id}.tgz"
+    assert tgz.is_file() and spec.endswith("@" + C.sha256_file(tgz))
+    return tgz
+
+
+def test_a_real_resume_archive_reuses_the_identical_batches_and_measures_only_the_rest(tmp_path, monkeypatch):
+    w = Tiny(tmp_path, monkeypatch)
+    scr_a = tmp_path / "mos_diag_a"
+    _code, out_a = w.run("mos_diag_a", scr=scr_a)
+    for q in ("records/step_00001.json", "stats/step_00001.json", "rows/step_00001.npz"):   #: stopped after batch 0
+        (out_a / "module_output_supervision" / q).unlink()
+    tgz = _archive(w, "mos_diag_a", scr_a, monkeypatch)
+    code, out_b = w.run("mos_diag_b", resume=tgz)
+    rep = _report(out_b)
+    assert code == 0 and rep["status"] == "COMPLETE"
+    assert rep["steps"] == {"0": "RESTORED", "1": "MEASURED"}
+    assert rep["restored"]["source_runs"] == ["mos_diag_a"] and rep["restored"]["archive_sha256"] == C.sha256_file(tgz)
+    assert "report.json" in rep["restored"]["left_behind"]                         #: never the old completion
+    assert "module_output_supervision/engineering.json" in rep["restored"]["left_behind"]
+    assert _j(out_b / "module_output_supervision/records/step_00000.json")["run_id"] == "mos_diag_a"
+    assert _j(out_b / "module_output_supervision/records/step_00001.json")["run_id"] == "mos_diag_b"
+    assert _j(out_b / "module_output_supervision/engineering.json")["run_id"] == "mos_diag_b"
+    a = G.analyze(out_b, w.root)
+    assert a["verification"]["runs_taken_over"] == ["mos_diag_a"]
+    #: a record made under another identity in the archive is set aside and measured again, never reused
+    rec = out_b / "module_output_supervision/records/step_00000.json"
+    doc = _j(rec)
+    doc["identity"]["design_sha256"] = "0" * 64
+    rec.write_text(json.dumps(doc))
+    tgz_b = _archive(w, "mos_diag_b", tmp_path / "mos_diag_b", monkeypatch)
+    _code, out_c = w.run("mos_diag_c", resume=tgz_b)
+    assert _report(out_c)["steps"] == {"0": "MEASURED", "1": "RESTORED"}
+    assert sorted(p.name for p in (out_c / "module_output_supervision/records").glob("*superseded*"))
+    G.analyze(out_c, w.root)
+
+
+def test_a_missing_or_corrupt_resume_source_is_refused_never_read_as_nothing(tmp_path, monkeypatch):
+    w = Tiny(tmp_path, monkeypatch)
+    for name, src in (("missing", tmp_path / "nope.tgz"), ("corrupt", tmp_path / "bad.tgz")):
+        if name == "corrupt":
+            src.write_bytes(b"not a gzip tar" * 100)
+        code, out = w.run(f"mos_diag_{name}", resume=src)
+        err = _j(out / "module_output_supervision/error.json")
+        assert code == 1 and ("no such archive" in err["error"] or "archive" in err["error"]), err
+        assert not (out / "module_output_supervision/report.json").exists()
+
+
+def _zero_o_proj(t):
+    import torch
+    with torch.no_grad():
+        t.model.layers[1].self_attn.o_proj.weight.zero_()
+
+
+def _nan_final_norm(s):
+    import torch
+    with torch.no_grad():
+        s.model.norm.weight[0] = float("nan")
+
+
+@pytest.mark.parametrize("kind", ["zero_energy", "nonfinite_loss", "nonfinite_gram"])
+def test_a_numeric_anomaly_keeps_its_statistics_and_gives_no_coefficient(tmp_path, monkeypatch, kind):
+    w = Tiny(tmp_path, monkeypatch, broken_teacher=_zero_o_proj if kind == "zero_energy" else None,
+             broken_student=_nan_final_norm if kind == "nonfinite_loss" else None)
+    if kind == "nonfinite_gram":
+        real = w.DR.gradient_passes
+
+        def inf_gram(tr, step, device):
+            g = real(tr, step, device)
+            g["gram"]["whole"]["bx"] = float("inf")
+            g["nonfinite_tensors"] = ["model.layers.0.mlp.down_proj.weight"]
+            return g
+        monkeypatch.setattr(w.DR, "gradient_passes", inf_gram)
+    code, out = w.run(f"mos_diag_{kind}")
+    rep = _report(out)
+    assert code == 0 and rep["status"] == "COMPLETE"                  #: the run finishes and records the anomaly
+    for s in (0, 1):
+        st = _j(out / f"module_output_supervision/stats/step_{s:05d}.json")
+        rec = _j(out / f"module_output_supervision/records/step_{s:05d}.json")
+        assert rec["stats"]["sha256"] == C.sha256_file(out / f"module_output_supervision/stats/step_{s:05d}.json")
+        if kind == "zero_energy":
+            assert sum(c["zero_energy"] for c in st["counts"].values()) > 0
+            assert rec["refused"]["type"] == "NonFiniteHiddenState" and "zero energy" in rec["refused"]["message"]
+        elif kind == "nonfinite_loss":
+            assert rec["refused"]["type"] == "NonFiniteTrainingError"
+        else:
+            assert rec["gram"]["whole"]["bx"] == "inf" and rec["nonfinite_tensors"]
+    a = G.analyze(out, w.root)
+    assert a["coefficient"]["value"] is None and "computable" in a["suitability"]["failed"]
+    assert "NO COEFFICIENT" in a["coefficient"]["status"]
+    written = _j(G.write_analysis(a, w.root))                        #: the analysis is written, anomaly and all
+    assert written["coefficient"]["value"] is None and G.normalized(written) == G.normalized(a)
+    with pytest.raises(C.MOSError, match="no coefficient"):
+        G.freeze("maintainer 2026-12-27: freeze lambda", w.root)
+
+
+def test_an_unreadable_or_low_host_memory_refuses_before_any_fetch(tmp_path, monkeypatch):
+    from stages.module_output_supervision import driver as DR
+    w = Tiny(tmp_path, monkeypatch)
+    monkeypatch.setattr(DR, "fetch", lambda *a, **k: (_ for _ in ()).throw(AssertionError("fetched")))
+    for mem, match in ((None, "could not be read"), (12.0, "need 32.0 GiB")):
+        monkeypatch.setattr(DR, "host_memory_gib", lambda m=mem: m)
+        out = tmp_path / f"host_{mem}"
+        with pytest.raises(DR.Stop, match=match):
+            DR.run(out, tmp_path / "w", "cpu", DR.Status(tmp_path / "st"), "mos_diag_h", None, env=None)
+        assert _report(out)["status"] == "REFUSED_HOST_MEMORY"
+    assert DR.host_memory_problems(40.0, _j(w.root / C.rel(C.DESIGN))) == []
 
 
 # ---- the registered analysis on the sealed Q24 sets ($0, dev box) ----------------------------------------------------

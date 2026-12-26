@@ -60,19 +60,18 @@ def diag_conditions(root: Path) -> dict:
 
 
 def diag_completion(out: Path) -> dict:
-    """Why the diagnostic session is not complete on its secured files (empty when it is)."""
-    d = C.read_json(C.DESIGN)
+    """Why the diagnostic session is not complete on its secured files (empty when it is): the driver's report
+    COMPLETE and every record verified under this tree's identity (`diagnostic.verify`: each batch's record,
+    statistics and rows, the engineering record, their bytes and provenance)."""
+    from stages.module_output_supervision import diagnostic as G
     dd = Path(out) / "module_output_supervision"
     bad = {}
     rep = dd / "report.json"
     if not rep.is_file() or C.read_json(rep).get("status") != "COMPLETE":
         bad["report"] = "the driver's report is not COMPLETE"
-    for s in d["diagnostic"]["batches"]["steps"]:
-        for p in (dd / "records" / f"step_{s:05d}.json", dd / "rows" / f"step_{s:05d}.npz"):
-            if not p.is_file():
-                bad[f"step:{s}"] = f"no {p.relative_to(dd)}"
-    if not (dd / "engineering.json").is_file():
-        bad["engineering"] = "no engineering.json"
+    v = G.verify(Path(out))
+    for i, x in enumerate(v["problems"]):
+        bad[f"verify:{i}"] = x
     return bad
 
 
@@ -118,31 +117,31 @@ def diag_ready(arm: str | None, request: dict | None = None, root: Path = REPO, 
 
 
 def engineering_problems(root: Path = REPO) -> list[str]:
-    """The diagnostic's engineering steps, from the committed analysis: every case ran without an out-of-memory error
-    and the term's worst-case peak reserved memory leaves the registered margin on the card."""
+    """The diagnostic's engineering steps, RE-DERIVED from the secured records now (`diagnostic.rederivation_problems`:
+    verified under this tree's identity, the four cases OK, the report COMPLETE) -- never read from the committed
+    analysis alone, whose OK a corrected record would contradict."""
+    from stages.module_output_supervision import diagnostic as G
     p = Path(root) / C.rel(C.RESULTS / "mos_diagnostic.json")
     if not p.is_file():
         return ["no results/mos_diagnostic.json: the diagnostic has not been run and analyzed"]
-    eng = C.read_json(p).get("engineering") or {}
-    cases = eng.get("cases") or {}
-    bad = [f"engineering case {k}: {v.get('status')}" for k, v in cases.items() if v.get("status") != "OK"]
-    if set(cases) != {"base_typical", "module_typical", "base_worst", "module_worst"}:
-        bad.append(f"engineering cases {sorted(cases)} are not the four registered")
-    return bad
+    bad, _again = G.rederivation_problems(C.read_json(p), root)
+    return [x for x in bad if "coefficient" not in x]
 
 
 def train_ready(arm: str | None, request: dict | None = None, root: Path = REPO, *, dev: dict | None = None) -> dict:
-    """``mos_train``'s pre-issue checks: the coefficient is FROZEN (`diagnostic.freeze`); the formal plan exists, is
-    its derivation and differs from the expected plan in the coefficient alone (`plans.formal_problems`); the
-    engineering steps measured the term without an out-of-memory error; the evidence check passed; no pod or volume;
-    the dev box keeps its reserve."""
+    """``mos_train``'s pre-issue checks: the coefficient is FROZEN and still stands on its diagnostic
+    (`diagnostic.coefficient_problems`: the analysis re-derived from the secured records now and verified under this
+    tree's identity, its report COMPLETE and its four engineering cases OK); the formal plan exists, is its
+    derivation and differs from the expected plan in the coefficient alone (`plans.formal_problems`); the evidence
+    check passed; no pod or volume; the dev box keeps its reserve."""
+    from stages.module_output_supervision import diagnostic as G
     from stages.module_output_supervision import plans as P
     request = request or {}
     ev = Path(root) / C.rel(C.RESULTS / "mos_evidence.json")
     coef = C.frozen_coefficient(root)
-    checks = {"coefficient": ([] if coef is not None and coef.get("status") == "FROZEN" else
-                              ["lambda is NOT FROZEN (no coefficient.json): pending the real diagnostic and the "
-                               "maintainer's review; no formal training is issued"]),
+    checks = {"coefficient": (["lambda is NOT FROZEN (no coefficient.json): pending the real diagnostic and the "
+                               "maintainer's review; no formal training is issued"] if coef is None else
+                              G.coefficient_problems(root)),
               "formal_plan": P.formal_problems(root), "engineering": engineering_problems(root),
               "evidence": (C.read_json(ev).get("problems") or []) if ev.is_file() else ["no results/mos_evidence.json"],
               "account": _account(request.get("position") or {}), "dev_box": _dev_box(TRAIN, dev)}

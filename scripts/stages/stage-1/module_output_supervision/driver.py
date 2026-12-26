@@ -6,27 +6,40 @@ diagnostic``). Nothing here is trained on, saved as a model, uploaded or selecte
         --run-id <id> --out <evidence dir> --work <scratch> --status <status file> [--device cuda] \\
         [--resume <secured out>] [--session-deadline-utc <UTC>]
 
-1. **Inputs, by their bytes.** The design re-derives (`design.design_problems`); FAA's untrained Q24 init and the
+1. **Inputs, by their bytes.** The design re-derives (`design.design_problems`); the host's available memory is read
+   and below the design's minimum (``diagnostic.host_memory``) -- or unreadable -- the run refuses before any fetch; FAA's untrained Q24 init and the
    A-MIX pack are fetched from the relay and re-hashed (`relay.get`); the teacher's shard files hash to the source
-   unit's lineage; every loaded student tensor equals its file.
+   unit's lineage; every loaded student tensor equals its file. The measured inputs must be the design's registered
+   ones (``diagnostic.inputs``). Every record carries this run's identity (`run_identity`: the design's sha256, the
+   term's implementation -- the objective id and the sha256 of each source file that computes it -- and the measured
+   inputs) and the run id that measured it.
 2. **Per registered batch** (8 optimizer steps of seed 20260726's stream, the same for every pass), at the untrained
    init, with every optimizer step refused:
    * statistics without a graph and BEFORE any refusal rule: per (block, point, KD row) the teacher energy ``||t||^2``
-     (float64, and float32 as the trainer forms it), ``||s - t||^2``, ``||s||^2``, ``<s, t>``; per term the counts of
-     zero, non-finite and inverse-overflowing energies and of non-finite targets (``rows/<step>.npz``);
+     (float64, and separately float32 as the trainer forms it), ``||s - t||^2``, ``||s||^2``, ``<s, t>`` (float64,
+     stored as float64); per term the counts of zero, non-finite and inverse-overflowing energies and of non-finite
+     targets -- written (``rows/<step>.npz``, ``stats/<step>.json``) BEFORE the gradient passes start, so no later
+     failure can lose them;
    * four gradient passes through `train.objective_gradient` (the trainer's own accumulation, pre-clip, only the
      weighted terms built): ``g_b`` (0.25 CE + KD), ``g_A`` (attention only), ``g_F`` (FFN only), ``g_aux`` (both),
      the point passes keeping the configured point weights; per trainable tensor the float64 inner products
      ``bb aa ff af ba bf xx bx`` and ``||g_aux - (g_A + g_F)||^2``, with ``g_b`` and ``g_A`` (then ``g_A + g_F``) staged
      in host memory, one tensor on the device at a time; summed whole, by parameter category and by block;
-   * a refusal of the term (`hidden_state.NonFiniteHiddenState`) is recorded for the batch, never clamped around.
+   * a refusal -- the term's (`hidden_state.NonFiniteHiddenState`) or the trainer's finiteness check's
+     (`train.NonFiniteTrainingError`) -- is recorded for the batch with its evidence, never clamped around; a
+     non-finite Gram entry is recorded by name (strict JSON: a non-finite number is written as its name); either
+     makes the analysis give no coefficient.
 3. **Engineering** (real AdamW steps on throwaway copies of the init, out of every record of progress): the base
    objective and the term at the engineering weight, each on the stream's first ``typical_steps`` batches and on the
    worst-case pair (the two sequences with the most KD rows) for ``worst_case_steps``: step seconds, the trainer's
-   memory probes, peak allocated / reserved, the device's least free memory and the term's host buffers.
-4. Every batch's record is written when it completes (a resume restores them and measures only the rest); a deadline
-   stop writes ``STOPPED_DEADLINE``. The report is written at ``module_output_supervision/report.json`` AND at the
-   session level ``report.json`` (the runner's teardown gate reads it).
+   memory probes, peak allocated / reserved, the device's least free memory and the term's host buffers; an
+   out-of-memory error or a non-finite refusal is that case's recorded status.
+4. Every batch's record is written when it completes. ``--resume`` takes over an earlier attempt's secured evidence
+   (`take_over`: the launcher's archive from `depth_merge.session.stage_resume`, or a directory; its manifest checked):
+   a batch whose record, statistics and rows are intact and made under THIS run's identity is reused, any other is
+   set aside and measured again; the earlier attempt's report, engineering and error records are never carried. A
+   deadline stop writes ``STOPPED_DEADLINE``. The report is written at ``module_output_supervision/report.json`` AND
+   at the session level ``report.json`` (the runner's teardown gate reads it).
 """
 from __future__ import annotations
 
@@ -57,8 +70,6 @@ FIRST_RATE_BYTES_PER_S = 20e6
 RESERVE_S = 600.0
 STEP_WORK_S = 240.0
 ENGINEERING_WORK_S = 900.0
-#: host memory the passes stage (two fp32 gradient copies) and the term's pinned buffers need, with room
-HOST_NEED_GIB = 32.0
 CATEGORIES = (("attention", (".q_proj.", ".k_proj.", ".v_proj.", ".o_proj.")),
               ("attention_norm", (".q_norm.", ".k_norm.")),
               ("ffn", (".gate_proj.", ".up_proj.", ".down_proj.")),
@@ -91,9 +102,12 @@ class Status:
 
 
 def write_json(p: Path, doc: dict) -> None:
+    """Strict JSON, whole or not at all: a non-finite number is written as its name (`train._strict`), so a record
+    holding one is never lost to a serialization error."""
+    from aadistill.training.train import _strict
     p.parent.mkdir(parents=True, exist_ok=True)
     tmp = p.with_name("." + p.name + ".partial")
-    tmp.write_text(json.dumps(doc, indent=1, default=str, allow_nan=False) + "\n")
+    tmp.write_text(json.dumps(_strict(doc), indent=1, default=str, allow_nan=False) + "\n")
     tmp.replace(p)
 
 
@@ -112,6 +126,30 @@ def write_report(out: Path, rec: dict) -> None:
 
 def design() -> dict:
     return C.read_json(C.DESIGN)
+
+
+def design_sha256() -> str:
+    return C.sha256_file(C.DESIGN)
+
+
+#: the source files that compute the term and its diagnostic (their sha256 are the implementation's identity)
+IMPLEMENTATION_FILES = ("src/aadistill/training/module_output.py", "src/aadistill/training/hidden_state.py",
+                        "src/aadistill/training/train.py",
+                        "scripts/stages/stage-1/module_output_supervision/driver.py")
+
+
+def implementation_identity() -> dict:
+    from aadistill.training import module_output as MO
+    return {"objective": MO.OBJECTIVE_ID, "files_sha256": {f: C.sha256_file(REPO / f) for f in IMPLEMENTATION_FILES}}
+
+
+def run_identity(inputs: dict) -> dict:
+    """What every record of this run was made under: the design, the term's implementation, the measured inputs."""
+    return {"design_sha256": design_sha256(), "implementation": implementation_identity(), "inputs": dict(inputs)}
+
+
+def _sha(p: Path) -> str | None:
+    return C.sha256_file(p) if Path(p).is_file() else None
 
 
 def unit_config(weight: float | None, *, student_path: str, out_dir: str, module: bool = True) -> dict:
@@ -159,8 +197,17 @@ def fetch(work: Path, timeout_s: float = 3600) -> dict:
     if sha != C.source()["init_model_safetensors_sha256"]:
         raise Stop(f"the fetched init is {sha[:12]}, not the untrained Q24")
     nbytes = sum(p.stat().st_size for p in Path(work).rglob("*") if p.is_file())
+    pack_got = {n: C.sha256_file(Path(work) / "pack" / n) for n in want}
     return {"init_dir": init_dir, "pack_dir": Path(work) / "pack", "seconds": time.time() - t0, "bytes": nbytes,
-            "files_sha256": {"init": dict(rec["files_sha256"]), "pack": pack}}
+            "files_sha256": {"init": dict(rec["files_sha256"]), "pack": pack},
+            "inputs": {"init_model_safetensors_sha256": sha, "pack_files_sha256": pack_got}}
+
+
+def inputs_problems(inputs: dict, d: dict | None = None) -> list[str]:
+    """The measured inputs against the design's registered ones (``diagnostic.inputs``), key by key."""
+    want = (d or design())["diagnostic"]["inputs"]
+    return [f"input {k}: measured {str(inputs.get(k))[:80]}, registered {str(v)[:80]}"
+            for k, v in want.items() if inputs.get(k) != v]
 
 
 def teacher_bytes_problems() -> list[str]:
@@ -211,6 +258,10 @@ def load(work: Path, device: str, fetched: dict) -> SimpleNamespace:
     if bad:
         raise Stop("; ".join(bad))
     u = C.source_unit()
+    inputs = {**fetched["inputs"], "teacher_weights_sha256": dict(u["config"]["lineage"]["teacher"]["weights_sha256"])}
+    bad = inputs_problems(inputs)
+    if bad:
+        raise Stop("; ".join(bad))
     set_determinism(int(u["config"]["seed"]))
     student = load_student(fetched["init_dir"])
     ident = student_identity(student, fetched["init_dir"])
@@ -222,7 +273,8 @@ def load(work: Path, device: str, fetched: dict) -> SimpleNamespace:
     tr = Trainer(cfg, student, train, None, teacher=teacher, device=device)
     guard(tr)
     return SimpleNamespace(student=student, teacher=teacher, train=train, init_dir=fetched["init_dir"], trainer=tr,
-                           identity={"student": ident, "teacher": t_ident}, make_trainer=Trainer)
+                           identity={"student": ident, "teacher": t_ident}, make_trainer=Trainer, inputs=inputs,
+                           init_sha256=fetched["inputs"]["init_model_safetensors_sha256"])
 
 
 def guard(tr) -> None:
@@ -305,8 +357,9 @@ def _batch(tr, step: int):
 
 def stats_pass(tr, step: int) -> dict:
     """Per (block, point, KD row) of the batch, without a graph and before any refusal rule: the teacher energy
-    (float64; float32 as the trainer forms it), ``||s - t||^2``, ``||s||^2``, ``<s, t>`` (float64); per term the
-    counts of non-finite targets, zero / non-finite energies and overflowing float32 inverses."""
+    ``e64`` (float64) and ``e32`` (float32, as the trainer forms it), ``||s - t||^2``, ``||s||^2``, ``<s, t>``
+    (float64), each kept in the dtype it is computed in; per term the counts of non-finite targets, zero /
+    non-finite energies and overflowing float32 inverses."""
     import numpy as np
     import torch
     from aadistill.training import hidden_state as HS
@@ -349,7 +402,7 @@ def stats_pass(tr, step: int) -> dict:
                         c["nonfinite_energy"] += int((~torch.isfinite(e32)).sum())
                         c["inverse_overflow"] += int(((e32 > 0) & torch.isinf(1.0 / e32)).sum())
                         per["e64"][key] = (td * td).sum(-1)
-                        per["e32"][key] = e32.double()
+                        per["e32"][key] = e32
                         per["err"][key] = ((s - td) ** 2).sum(-1)
                         per["s2"][key] = (s * s).sum(-1)
                         per["dot"][key] = (s * td).sum(-1)
@@ -361,7 +414,7 @@ def stats_pass(tr, step: int) -> dict:
                 for h in handles:
                     h.remove()
             for k in cols:
-                cols[k].append(torch.stack([per[k][t] for t in terms]).float().cpu().numpy())
+                cols[k].append(torch.stack([per[k][t] for t in terms]).cpu().numpy())
     tr.student.train()
     out = {k: np.concatenate(v, axis=1) for k, v in cols.items()}
     out["counts"] = counts
@@ -443,11 +496,12 @@ def gradient_passes(tr, step: int, device) -> dict:
             "nonfinite_tensors": nonfinite}
 
 
-def engineering(env, work: Path, out: Path, device) -> dict:
+def engineering(env, work: Path, out: Path, device, ident: dict, run_id: str) -> dict:
     """Real AdamW steps on throwaway copies (module docstring, 3): the base objective and the term, typical and
-    worst-case batches."""
+    worst-case batches; an out-of-memory error or a non-finite refusal is the case's recorded status."""
     import torch
-    from aadistill.training.train import MEMORY_PROBE_ENV, _unpack_blocks
+    from aadistill.training import hidden_state as HS
+    from aadistill.training.train import MEMORY_PROBE_ENV, NonFiniteTrainingError, _unpack_blocks
     d = design()["diagnostic"]["engineering"]
     w = float(d["weight"])
     ids, mask, content, _pos = _unpack_blocks(env.train)
@@ -457,7 +511,9 @@ def engineering(env, work: Path, out: Path, device) -> dict:
              ("module_typical", True, env.train, int(d["typical_steps"])),
              ("base_worst", False, worst_blocks, int(d["worst_case_steps"])),
              ("module_worst", True, worst_blocks, int(d["worst_case_steps"])))
-    res = {"weight": w, "weight_role": d["weight_role"], "worst_case": d["worst_case"], "cases": {}}
+    res = {"schema": "aadistill.stage1.module_output_supervision.diag.engineering/v1", "run_id": run_id,
+           "identity": ident, "weight": w, "weight_role": d["weight_role"], "worst_case": d["worst_case"],
+           "cases": {}}
     old = os.environ.get(MEMORY_PROBE_ENV)
     for name, module, blocks, n in cases:
         student = env.make_student() if hasattr(env, "make_student") else load_student(env.init_dir)
@@ -486,6 +542,9 @@ def engineering(env, work: Path, out: Path, device) -> dict:
                                   "status": "OK"}
         except torch.cuda.OutOfMemoryError as exc:
             res["cases"][name] = {"steps": steps, "status": "OUT_OF_MEMORY", "error": str(exc)[:2000]}
+        except (NonFiniteTrainingError, HS.NonFiniteHiddenState) as exc:
+            res["cases"][name] = {"steps": steps, "status": "NONFINITE_REFUSED", "error": str(exc)[:2000],
+                                  "evidence": getattr(exc, "evidence", None)}
         finally:
             log = odir / "train_log.jsonl"
             if log.is_file():
@@ -504,18 +563,138 @@ def engineering(env, work: Path, out: Path, device) -> dict:
 
 # ---- the run ---------------------------------------------------------------------------------------------------------
 
-def step_problems(rec: dict | None, step: int, d: dict) -> list[str]:
-    if not isinstance(rec, dict):
+ATTEMPT_FILES = ("report.json", "module_output_supervision/report.json", "module_output_supervision/engineering.json",
+                 "module_output_supervision/error.json", "module_output_supervision/restored.json")
+ATTEMPT_DIRS = ("module_output_supervision/engineering/",)
+
+
+def stats_path(out: Path, step: int) -> Path:
+    return diag_dir(out) / "stats" / f"step_{step:05d}.json"
+
+
+def rows_path(out: Path, step: int) -> Path:
+    return diag_dir(out) / "rows" / f"step_{step:05d}.npz"
+
+
+def step_problems(out: Path, step: int, d: dict, ident: dict) -> list[str]:
+    """Why batch ``step``'s secured record cannot be reused by THIS run (empty when it can): the record, its
+    statistics and its rows present, their sha256 the ones the record binds, made under this run's identity
+    (design, implementation, inputs) on the design's batch."""
+    rp = records_dir(out) / f"step_{step:05d}.json"
+    if not rp.is_file():
         return ["no record"]
+    try:
+        rec = C.read_json(rp)
+    except ValueError as exc:
+        return [f"an unreadable record ({exc})"]
     bad = []
     if rec.get("schema") != RECORD_SCHEMA or rec.get("step") != step:
         bad.append("another record")
-    if rec.get("design_sha256") != C.sha256_file(C.DESIGN):
-        bad.append("written under another design")
+    if rec.get("identity") != ident:
+        diff = sorted(k for k in set(ident) | set(rec.get("identity") or {})
+                      if (rec.get("identity") or {}).get(k) != ident.get(k))
+        bad.append(f"made under another identity ({diff})")
     want = next(b["block_indices"] for b in d["diagnostic"]["batches"]["block_indices"] if b["step"] == step)
     if (rec.get("batch") or {}).get("block_indices") != want:
         bad.append("another batch")
+    for key, path in (("stats", stats_path(out, step)), ("rows", rows_path(out, step))):
+        if (rec.get(key) or {}).get("sha256") != _sha(path):
+            bad.append(f"its {key} file is missing or not the bytes it binds")
     return bad
+
+
+def set_aside(p: Path, why: str) -> None:
+    p = Path(p)
+    if p.is_file():
+        dest = p.with_name(f"{p.name}.superseded_{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}")
+        os.replace(p, dest)
+        write_json(dest.with_name(dest.name + ".why.json"), {"why": why, "utc": utc()})
+
+
+def resume_root(resume: Path) -> Path:
+    """The earlier attempt's ``out``: the launcher's archive (a gzip tar rooted at the earlier ``store/out``), that
+    directory, or the session directory holding it (``<scr>/store/out``)."""
+    resume = Path(resume)
+    if resume.is_dir() and not (resume / "module_output_supervision").is_dir() and \
+            (resume / "store" / "out" / "module_output_supervision").is_dir():
+        return resume / "store" / "out"
+    return resume
+
+
+def manifest_problems(out: Path) -> list[str]:
+    """The archive's manifest (`depth_merge.session.resume_manifest`), when it has one: the diagnostic's kind, no arm,
+    no plan, every file it names (an attempt's own files excepted) taken over and re-hashed to it."""
+    from stages.depth_merge import train_driver as TDR
+    m = Path(out) / "resume_manifest.json"
+    if not m.is_file():
+        return []
+    doc = json.loads(m.read_text())
+    kind = C.kinds()["diag"]
+    bad = []
+    if doc.get("kind") != kind:
+        bad.append(f"the archive is {doc.get('kind')!r}'s evidence, not {kind}'s")
+    if doc.get("arm") is not None or doc.get("plan"):
+        bad.append("the archive binds an arm or a training plan; the diagnostic's binds neither")
+    if bad:
+        return bad
+    files = {k: v for k, v in (doc.get("files_sha256") or {}).items()
+             if k not in ATTEMPT_FILES and not k.startswith(ATTEMPT_DIRS)}
+    missing = sorted(k for k in files if not (Path(out) / k).is_file())
+    if missing:
+        bad.append(f"named by the manifest, not taken over: {missing[:5]}")
+    return bad + TDR.resume_manifest_problems(out, "module_output_supervision", Path(os.devnull))
+
+
+def take_over(resume: Path, out: Path) -> dict:
+    """An earlier attempt's secured evidence into this attempt's ``out`` at the same relative paths
+    (`teacher_parent_initialization.train_driver.take_over`: an archive or a directory, never over a file, never a
+    live stream); the attempt's own files (`ATTEMPT_FILES`, `ATTEMPT_DIRS`) are left behind; the manifest is checked.
+    A missing source, an unreadable archive or a failed manifest is refused, never read as nothing to resume. Which
+    batch records are reused is `run`'s (`step_problems`)."""
+    import tarfile
+    from stages.teacher_parent_initialization import train_driver as TD
+    resume, out = Path(resume), Path(out)
+    if not resume.exists():
+        raise Stop(f"--resume {resume}: no such archive or directory")
+    if resume.is_file():
+        try:
+            ok = tarfile.is_tarfile(resume)
+            if ok:
+                with tarfile.open(resume) as t:
+                    t.getmembers()
+        except (tarfile.TarError, OSError, EOFError) as exc:
+            raise Stop(f"--resume {resume}: an unreadable archive ({exc})") from exc
+        if not ok:
+            raise Stop(f"--resume {resume}: not an archive")
+
+    def files() -> set[str]:
+        return {q.relative_to(out).as_posix() for q in out.rglob("*") if q.is_file()}
+    before = files()
+    got = TD.take_over(resume_root(resume), out)
+    taken = sorted(files() - before)
+    #: the earlier attempt's own run and the runs IT took over (its report), read before its files are left behind:
+    #: the records reused here may have been measured by any of them, and are accepted only under those names
+    prev = diag_dir(out) / "report.json"
+    try:
+        prev_doc = C.read_json(prev) if "module_output_supervision/report.json" in taken else {}
+    except ValueError:
+        prev_doc = {}
+    m = out / "resume_manifest.json"
+    source_run = (C.read_json(m).get("source_run") if m.is_file() else None) or prev_doc.get("run_id")
+    chain = [x for x in [source_run, prev_doc.get("run_id"),
+                         *((prev_doc.get("restored") or {}).get("source_runs") or [])] if x]
+    left = [r for r in taken if r in ATTEMPT_FILES or r.startswith(ATTEMPT_DIRS)]
+    for r in left:
+        (out / r).unlink()
+    taken = [r for r in taken if r not in left]
+    bad = manifest_problems(out)
+    doc = {"from": str(resume), "archive_sha256": C.sha256_file(resume) if resume.is_file() else None,
+           "root": got.get("from"), "source_run": source_run, "source_runs": list(dict.fromkeys(chain)),
+           "taken": taken, "left_behind": left, "manifest": {"present": m.is_file(), "problems": bad}, "utc": utc()}
+    write_json(diag_dir(out) / "restored.json", doc)
+    if bad:
+        raise Stop(f"the resume archive is not this diagnostic's evidence: {bad}")
+    return doc
 
 
 def _deadline(s: str | None) -> float | None:
@@ -524,35 +703,33 @@ def _deadline(s: str | None) -> float | None:
     return datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
 
 
-def restore(src: Path, out: Path) -> list[str]:
-    d = design()
-    got = []
-    for s in d["diagnostic"]["batches"]["steps"]:
-        p = records_dir(src) / f"step_{s:05d}.json"
-        rows = diag_dir(src) / "rows" / f"step_{s:05d}.npz"
-        if p.is_file() and rows.is_file() and not step_problems(C.read_json(p), s, d):
-            records_dir(out).mkdir(parents=True, exist_ok=True)
-            (diag_dir(out) / "rows").mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(p, records_dir(out) / p.name)
-            shutil.copyfile(rows, diag_dir(out) / "rows" / rows.name)
-            got.append(p.name)
-    return got
-
-
 def host_memory_gib() -> float | None:
+    """MemAvailable from ``/proc/meminfo`` in GiB; None when it cannot be read (the caller refuses then)."""
     try:
         for line in Path("/proc/meminfo").read_text().splitlines():
             if line.startswith("MemAvailable:"):
                 return int(line.split()[1]) / 2 ** 20
-    except OSError:
+    except (OSError, ValueError, IndexError):
         return None
     return None
 
 
+def host_memory_problems(mem: float | None, d: dict | None = None) -> list[str]:
+    """The host gate (``diagnostic.host_memory.min_available_gib``: two staged fp32 gradients, the term's pinned
+    buffers and the models' host copies while they load), read on the pod itself: refused below it AND when the
+    reading fails (an unread gate is never a passed one)."""
+    need = float((d or design())["diagnostic"]["host_memory"]["min_available_gib"])
+    if mem is None:
+        return [f"the host's available memory could not be read (/proc/meminfo :: MemAvailable): refused, never "
+                f"taken as the {need} GiB gate passed"]
+    return [] if mem >= need else [f"the host has {mem:.1f} GiB available; the passes need {need} GiB"]
+
+
 def run(out: Path, work: Path, device: str, status: Status, run_id: str, deadline: float | None, *,
-        clock=time.time, env=None) -> dict:
+        clock=time.time, env=None, restored: dict | None = None) -> dict:
     import numpy as np
     from aadistill.training import hidden_state as HS
+    from aadistill.training.train import NonFiniteTrainingError
     from stages.module_output_supervision import design as D
     d = design()
     probs = D.design_problems()
@@ -561,7 +738,8 @@ def run(out: Path, work: Path, device: str, status: Status, run_id: str, deadlin
     status.mark("PREFLIGHT_OK")
     steps = list(d["diagnostic"]["batches"]["steps"])
     rep = {"schema": "aadistill.stage1.module_output_supervision.diag.report/v1", "run_id": run_id,
-           "design_sha256": C.sha256_file(C.DESIGN), "started_utc": utc(), "steps": {}, "status": "RUNNING"}
+           "design_sha256": design_sha256(), "started_utc": utc(), "steps": {}, "status": "RUNNING",
+           "restored": restored}
 
     def left() -> float:
         return math.inf if deadline is None else deadline - clock()
@@ -575,8 +753,11 @@ def run(out: Path, work: Path, device: str, status: Status, run_id: str, deadlin
     if env is None:
         mem = host_memory_gib()
         rep["host_memory_available_gib"] = mem
-        if mem is not None and mem < HOST_NEED_GIB:
-            raise Stop(f"the host has {mem:.1f} GiB available; the passes need {HOST_NEED_GIB} GiB")
+        bad = host_memory_problems(mem, d)
+        if bad:
+            rep.update(status="REFUSED_HOST_MEMORY", why=bad[0], stopped_utc=utc())
+            write_report(out, rep)
+            raise Stop(bad[0])
         if left() < RESERVE_S + 4.4e9 / FIRST_RATE_BYTES_PER_S + STEP_WORK_S:
             return stop("no room for the fetch and one batch before the reserve")
         fetched = fetch(work)
@@ -584,7 +765,12 @@ def run(out: Path, work: Path, device: str, status: Status, run_id: str, deadlin
         env = load(work, device, fetched)
         rep["fetch"] = {k: v for k, v in fetched.items() if k in ("seconds", "bytes", "files_sha256")}
     status.mark("LOADED")
-    rep["identity"] = env.identity
+    ident = run_identity(env.inputs)
+    bad = inputs_problems(env.inputs, d)
+    if bad:
+        raise Stop("; ".join(bad))
+    rep["identity"] = ident
+    rep["loaded"] = env.identity
     rep["allocator"] = os.environ.get("PYTORCH_CUDA_ALLOC_CONF")
     tr = env.trainer
     digest0 = full_digest(env.student)
@@ -593,39 +779,57 @@ def run(out: Path, work: Path, device: str, status: Status, run_id: str, deadlin
     per_step_s, measured = STEP_WORK_S, []
     for s in steps:
         rec_p = records_dir(out) / f"step_{s:05d}.json"
-        if rec_p.is_file() and not step_problems(C.read_json(rec_p), s, d):
+        why = step_problems(out, s, d, ident)
+        if not why:
             rep["steps"][str(s)] = "RESTORED"
             continue
+        for q in (rec_p, stats_path(out, s), rows_path(out, s)):
+            if q.is_file():
+                set_aside(q, f"batch {s} not reusable by run {run_id}: {why}")
         if left() < RESERVE_S + per_step_s + ENGINEERING_WORK_S:
             return stop(f"no room for batch {s} ({per_step_s:.0f} s) and the engineering steps before the reserve")
         t0 = clock()
         fp0 = fingerprint(env.student)
         st = stats_pass(tr, s)
-        idx, kd_total, parts = _batch(tr, s)
+        idx, kd_total, _parts = _batch(tr, s)
+        #: the statistics leave the process first: nothing the gradient passes do can lose them
+        rows_path(out, s).parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(rows_path(out, s), **{k: v for k, v in st.items() if k != "counts"})
+        stats = {"schema": RECORD_SCHEMA.replace(".step/", ".stats/"), "step": s, "run_id": run_id,
+                 "identity": ident, "block_indices": idx, "kd_total": kd_total,
+                 "terms": [f"{l}:{p}" for l, p in tr.module_layout.terms], "counts": st["counts"],
+                 "rows": {"file": rows_path(out, s).relative_to(diag_dir(out)).as_posix(),
+                          "sha256": C.sha256_file(rows_path(out, s)), "recorded": int(st["e64"].shape[1])},
+                 "utc": utc()}
+        write_json(stats_path(out, s), stats)
+        status.mark(f"STATS_DONE:{s}")
+        refused = None
         try:
             g = gradient_passes(tr, s, device)
-            refused = None
-        except HS.NonFiniteHiddenState as exc:              #: recorded for the batch, never clamped around
-            g, refused = None, {"message": str(exc)[:2000], "layers": exc.layers}
+        except (HS.NonFiniteHiddenState, NonFiniteTrainingError) as exc:   #: recorded, never clamped around
+            g = None
+            refused = {"type": type(exc).__name__, "message": str(exc)[:2000],
+                       "layers": getattr(exc, "layers", None), "evidence": getattr(exc, "evidence", None)}
             tr.opt.zero_grad(set_to_none=True)
             tr._release_module()
         fp1 = fingerprint(env.student)
-        rec = {"schema": RECORD_SCHEMA, "step": s, "design_sha256": C.sha256_file(C.DESIGN),
+        rec = {"schema": RECORD_SCHEMA, "step": s, "run_id": run_id, "identity": ident,
+               "design_sha256": ident["design_sha256"],
                "batch": {"block_indices": idx, "kd_total": kd_total, "rows_recorded": int(st["e64"].shape[1]),
                          "ce_total": int(tr.train_mask[idx][:, 1:].sum())},
-               "terms": [f"{l}:{p}" for l, p in tr.module_layout.terms], "counts": st["counts"],
-               "refused": refused, **(g or {}),
+               "terms": stats["terms"], "counts": st["counts"],
+               "stats": {"file": stats_path(out, s).relative_to(diag_dir(out)).as_posix(),
+                         "sha256": C.sha256_file(stats_path(out, s))},
+               "rows": stats["rows"], "refused": refused, **(g or {}),
                "unchanged": {"fingerprint_before": fp0, "fingerprint_after": fp1, "equal": fp0 == fp1},
                "seconds": clock() - t0, "utc": utc()}
         if fp0 != fp1:
             raise Stop(f"the parameters moved during batch {s}")
-        (diag_dir(out) / "rows").mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(diag_dir(out) / "rows" / f"step_{s:05d}.npz",
-                            **{k: v for k, v in st.items() if k != "counts"})
         write_json(rec_p, rec)
         measured.append(rec["seconds"])
         per_step_s = max(measured)
-        rep["steps"][str(s)] = "REFUSED" if refused else "MEASURED"
+        rep["steps"][str(s)] = ("REFUSED" if refused else
+                                "NONFINITE_GRADIENT" if (g or {}).get("nonfinite_tensors") else "MEASURED")
         status.mark(f"STEP_DONE:{s}")
     digest1 = full_digest(env.student)
     refused_steps = getattr(tr, "_refused_steps", 0)
@@ -648,11 +852,12 @@ def run(out: Path, work: Path, device: str, status: Status, run_id: str, deadlin
     _empty_cache(device)
     if left() < RESERVE_S + ENGINEERING_WORK_S:
         return stop("no room for the engineering steps before the reserve")
-    eng = engineering(env, work, out, device)
+    eng = engineering(env, work, out, device, ident, run_id)
     write_json(diag_dir(out) / "engineering.json", eng)
     status.mark("ENGINEERING_DONE")
     rep.update(status="COMPLETE", finished_utc=utc(),
-               engineering={k: v.get("status") for k, v in eng["cases"].items()})
+               engineering={k: v.get("status") for k, v in eng["cases"].items()},
+               engineering_sha256=C.sha256_file(diag_dir(out) / "engineering.json"))
     write_report(out, rep)
     status.mark("MOS_DIAG_COMPLETE")
     return rep
@@ -674,10 +879,12 @@ def main(argv=None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     work.mkdir(parents=True, exist_ok=True)
     try:
+        restored = None
         if a.resume:
-            got = restore(Path(a.resume), out)
-            status.mark(f"RESUMED_{len(got)}")
-        rec = run(out, work, a.device, status, a.run_id, _deadline(a.session_deadline_utc), env=_ENV)
+            restored = take_over(Path(a.resume), out)
+            status.mark(f"TAKEN_OVER_{len(restored['taken'])}")
+        rec = run(out, work, a.device, status, a.run_id, _deadline(a.session_deadline_utc), env=_ENV,
+                  restored=restored)
         status.mark("ALL_DONE" if rec.get("status") == "COMPLETE" else "RUN_FAILED")
         return 0 if rec.get("status") == "COMPLETE" else 1
     except Exception as e:                                           # noqa: BLE001

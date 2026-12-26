@@ -199,9 +199,13 @@ def formal_problems(root: Path = REPO) -> list[str]:
     """The formal plan exists, is the derivation from the frozen coefficient, differs from the expected plan in the
     coefficient alone and binds a frozen positive weight."""
     from stages.depth_merge import plan as PL
+    from stages.module_output_supervision import diagnostic as G
     f, e = formal_path(), expected_path()
     if C.frozen_coefficient(root) is None:
         return [f"the coefficient is not frozen ({C.rel(C.COEFFICIENT)} does not exist): no formal plan"]
+    stand = G.coefficient_problems(root)
+    if stand:
+        return [f"the frozen coefficient does not stand on its diagnostic: {stand}"]
     if not f.is_file():
         return [f"{C.rel(f)} does not exist: plans.py formal --write"]
     try:

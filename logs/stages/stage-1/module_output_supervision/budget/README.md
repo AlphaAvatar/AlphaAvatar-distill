@@ -4,4 +4,4 @@
 
 This experiment's money and permission records (`logs/stages/stage-1/module_output_supervision/budget/`). The root index is [`logs/budget.md`](../../../../budget.md). Nothing here authorizes anything; a grant is read by the launcher that funds it, never from this page.
 
-* [`decisions.md`](decisions.md) — decision records: 1 entries, 2026-12-26 .. 2026-12-26
+* [`decisions.md`](decisions.md) — decision records: 2 entries, 2026-12-26 .. 2026-12-26

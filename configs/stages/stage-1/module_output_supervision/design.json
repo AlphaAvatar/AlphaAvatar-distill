@@ -23,7 +23,7 @@
  },
  "round": {
   "path": "configs/stages/stage-1/module_output_supervision/round.json",
-  "sha256": "d55c66f4c55bd1dcb541c013426b3c7b9acaf671942ad882579f14b95bc8a37e"
+  "sha256": "f161a328217ebb5b6c1eb43d944e9d3799a37a778484b7fb76f882a63edfcc3c"
  },
  "derived_from": {
   "path": "configs/stages/stage-1/ffn_attention_allocation/design.json",
@@ -464,7 +464,7 @@
    "target_ratio": 0.25,
    "statistic": "rho_k = ||g_aux,k|| / ||g_b,k|| on batch k at the untrained initialization, with g_b the gradient of 0.25 CE + KD and g_aux the gradient of L_aux (weight 1), both pre-clip, through the trainer's own accumulation",
    "value": "lambda = target_ratio / median_k rho_k, rounded half-up to two significant digits",
-   "why": "the auxiliary gradient a quarter of the base gradient's norm at the initialization the training starts from: large enough to move the student, small enough that CE + KD stay the main objective (V3-MSE reported the same target-ratio column; its accepted coefficient gave 0.22). Read at the untrained init only; the trained Q24 final is never a reading point (another state, another training budget)",
+   "why": "the median, over the 8 registered batches at the untrained init, of the RAW pre-clip gradient norm ratio set to a quarter: large enough to move the student at the start, small enough that CE + KD stay the main objective there (V3-MSE reported the same target-ratio column; its accepted coefficient gave 0.22). It describes those 8 batches at the start only: it guarantees neither the ratio later in training (both gradients change as the student learns) nor the term's share of AdamW's update (AdamW rescales each coordinate by its own second-moment estimate and the clip acts on the summed gradient). Read at the untrained init only; the trained Q24 final is never a reading point (another state, another training budget)",
    "frozen_by": "the maintainer's review of the diagnostic result: coefficient.json is written then (diagnostic.py freeze), binding the result file and the rule by sha256; nothing in training changes it (no schedule, no adaptation)"
   },
   "suitability": {
@@ -480,12 +480,31 @@
     "batch_spread_max": 3.0,
     "batch_spread_rule": "max_k rho_k / min_k rho_k",
     "point_cancellation_min": 0.5,
-    "point_cancellation_rule": "pooled over the batches, ||g_A + g_F||^2 / (||g_A||^2 + ||g_F||^2) (equivalently cos(g_A, g_F) >= -0.25): the two points' gradients do not largely cancel",
+    "point_cancellation_rule": "pooled over the batches, ||g_A + g_F||^2 / (||g_A||^2 + ||g_F||^2) = 1 + 2 <g_A, g_F> / (||g_A||^2 + ||g_F||^2) is at least this: the two points' gradients do not largely cancel (a bound on the inner product relative to the summed squared norms, not on cos(g_A, g_F) unless the two norms are equal)",
     "linearity_max": 0.01,
-    "linearity_rule": "per batch, ||g_aux - (g_A + g_F)|| / ||g_aux||, the whole term's pass against the two points' passes (an implementation check; GPU nondeterminism only)"
+    "linearity_rule": "per batch, ||g_aux - (g_A + g_F)|| / ||g_aux||, the whole term's pass against the two points' passes (an implementation check; GPU nondeterminism only)",
+    "computable_rule": "every term of every batch computed: no zero, non-finite or inverse-overflowing teacher energy, no non-finite target or loss, no refused batch (the term's or the trainer's finiteness refusal) and no non-finite gradient inner product"
    },
    "reported_not_gated": "cos(g_b, g_aux), cos(g_b, g_A), cos(g_b, g_F), each point's own ratio to g_b, the per-block error distribution and the per-parameter-group shares (the groups split one term's gradient by parameters: they are not separate losses)"
   },
+  "host_memory": {
+   "min_available_gib": 32.0,
+   "rule": "read on the pod itself (/proc/meminfo :: MemAvailable) before any fetch and recorded in the report; below the minimum, or unreadable, the driver refuses (an unread gate is never a passed one)"
+  },
+  "inputs": {
+   "init_model_safetensors_sha256": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
+   "pack_files_sha256": {
+    "blocks.npz": "4c794692a1d6072ced81c2192aa3493b14dab9a6904132a44645c93107cdbfee",
+    "ladder.json": "aaa6fcb0b708f7665c4e7b4f9c8fe94666f024425075984ecf90250b735d0519",
+    "audit.jsonl": "63ad3c7fbc8dd2ca2ee4992565f4f85f79184487dea15c512f41a9d40fb0b598"
+   },
+   "teacher_weights_sha256": {
+    "model-00001-of-00003.safetensors": "328a91d3122359d5547f9d79521205bc0a46e1f79a792dfe650e99fc2d651223",
+    "model-00002-of-00003.safetensors": "6cd087b316306a68c562436b5492edbcf6e16c6dba3a1308279caa5a58e21ca5",
+    "model-00003-of-00003.safetensors": "e4bf436957184f4eeb86a80e9db394503f1f56446b2e6b7edeac5b81470f4ca1"
+   }
+  },
+  "inputs_rule": "the driver's measured inputs (the fetched init, the fetched pack, the teacher's shards) must be these, and every record carries them; the analysis refuses a record made on others",
   "pack_kd_rows_per_sequence": {
    "min": 67,
    "median": 1634,
@@ -499,7 +518,7 @@
    "gram": "per trainable tensor the float64 inner products among g_b, g_A, g_F, g_aux; grouped by parameter category and block for description only",
    "unchanged": "the parameters' sha256 before and after, no optimizer state, the init file's sha256"
   },
-  "outputs": "module_output_supervision/<step>.json per batch, rows/<step>.npz, engineering.json, report.json"
+  "outputs": "module_output_supervision/stats/step_<n>.json and rows/step_<n>.npz (written before the gradient passes), records/step_<n>.json, engineering.json, report.json, restored.json on a resume; every one carries the run's identity (design, implementation, inputs) and the run id that measured it"
  },
  "engine_validation": null,
  "engine_validation_rule": "none: the arm is stock Qwen3 (Q24's 36 blocks, each run once), the architecture the evaluation engine ran for Q24; the term adds no module, parameter or buffer to the model, so the saved checkpoint and its HF / vLLM loading are Q24's",

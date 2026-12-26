@@ -7,7 +7,7 @@
   "path": "logs/stages/stage-1/ffn_attention_allocation/plans/training_plan_faa_ffn3200_q24.json",
   "sha256": "b58942b08a0d447928817c8a7bdf9145aba9146790ebfe880630c026a6ca96fc"
  },
- "design_sha256": "eed513a0f400d898079421ecbf910fdb0538796004d804a21f65de2c8580aeed",
+ "design_sha256": "d8d0c8b1529ad6b59f1840a012c690d1c59d597011f0dfc4b052edd6385f3f19",
  "init_record": {
   "path": "logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn3200_q24/init_record.json",
   "sha256": "b089589b2c82186205b424a2386235b668aa4b9966f7d252ad417fe41b0d88dd",

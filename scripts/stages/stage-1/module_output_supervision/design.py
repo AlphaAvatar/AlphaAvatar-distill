@@ -196,6 +196,12 @@ def design_doc(root: Path = REPO) -> dict:
                            same_as_v3_mse=_v3_batches(root) == [{"step": b["step"], "block_indices": b["block_indices"]}
                                                                 for b in rows["batches"]])
     diag["engineering"]["worst_case"] = rows["worst_case"]
+    lin = C.source_unit(root)["config"]["lineage"]
+    diag["inputs"] = {"init_model_safetensors_sha256": s["init_model_safetensors_sha256"],
+                      "pack_files_sha256": dict(lin["data"][0]["files_sha256"]),
+                      "teacher_weights_sha256": dict(lin["teacher"]["weights_sha256"])}
+    diag["inputs_rule"] = ("the driver's measured inputs (the fetched init, the fetched pack, the teacher's shards) must "
+                           "be these, and every record carries them; the analysis refuses a record made on others")
     diag["pack_kd_rows_per_sequence"] = rows["kd_rows_per_sequence"]
     diag["passes"] = {"statistics": "no graph: per (block, point, KD row) ||t||^2, ||s||^2, ||s - t||^2 and <s, t> "
                                     "(float64), with zero / non-finite / inverse-overflow counts read BEFORE any refusal",
@@ -206,7 +212,10 @@ def design_doc(root: Path = REPO) -> dict:
                       "gram": "per trainable tensor the float64 inner products among g_b, g_A, g_F, g_aux; grouped by "
                               "parameter category and block for description only",
                       "unchanged": "the parameters' sha256 before and after, no optimizer state, the init file's sha256"}
-    diag["outputs"] = "module_output_supervision/<step>.json per batch, rows/<step>.npz, engineering.json, report.json"
+    diag["outputs"] = ("module_output_supervision/stats/step_<n>.json and rows/step_<n>.npz (written before the "
+                       "gradient passes), records/step_<n>.json, engineering.json, report.json, restored.json on a "
+                       "resume; every one carries the run's identity (design, implementation, inputs) and the run id "
+                       "that measured it")
     doc = {"schema": SCHEMA, "study_id": r["study_id"], "experiment": r["experiment"], "stage": r["stage"],
            "status": r["status"], "question": r["decided"]["question"], "decided": r["decided"],
            "round": {"path": C.rel(C.ROUND), "sha256": C.sha256_file(Path(root) / C.rel(C.ROUND))},

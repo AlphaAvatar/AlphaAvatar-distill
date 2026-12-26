@@ -225,6 +225,12 @@ def arm_module_output(d: dict, arm: str, root: Path = REPO, *, expected: bool = 
         raise PlanError(f"{rec_rel} is not a frozen positive coefficient: {rec.get('status')!r}, {w!r}")
     if expected:
         raise PlanError(f"{arm}: the coefficient is frozen ({rec_rel}): derive the formal plan, not an expected one")
+    if DC.is_module_output_supervision(arm):
+        #: the frozen record must still stand on a valid diagnostic (its analysis re-derived and verified now)
+        from stages.module_output_supervision import diagnostic as MOSG
+        bad = MOSG.coefficient_problems(root)
+        if bad:
+            raise PlanError(f"{arm}: the frozen coefficient does not stand: {bad}")
     cfg["weight"] = float(w)
     return cfg, {"record": rec_rel, "sha256": sha256_file(p), "weight": float(w), "status": "FROZEN"}
 

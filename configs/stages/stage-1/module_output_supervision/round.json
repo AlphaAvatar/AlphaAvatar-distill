@@ -51,7 +51,10 @@
   "label": "Q24 + CE / KD + per-token relative MSE on every block's attention output and FFN output",
   "label_zh": "Q24 + 原有 CE / KD + 每层 attention 输出与 FFN 输出的逐 token 相对 MSE",
   "module_output": {
-   "points": ["attention", "ffn"],
+   "points": [
+    "attention",
+    "ffn"
+   ],
    "layers": "same_index",
    "rows": "kd",
    "error": "relative_squared_error_v1",
@@ -78,27 +81,32 @@
    "target_ratio": 0.25,
    "statistic": "rho_k = ||g_aux,k|| / ||g_b,k|| on batch k at the untrained initialization, with g_b the gradient of 0.25 CE + KD and g_aux the gradient of L_aux (weight 1), both pre-clip, through the trainer's own accumulation",
    "value": "lambda = target_ratio / median_k rho_k, rounded half-up to two significant digits",
-   "why": "the auxiliary gradient a quarter of the base gradient's norm at the initialization the training starts from: large enough to move the student, small enough that CE + KD stay the main objective (V3-MSE reported the same target-ratio column; its accepted coefficient gave 0.22). Read at the untrained init only; the trained Q24 final is never a reading point (another state, another training budget)",
+   "why": "the median, over the 8 registered batches at the untrained init, of the RAW pre-clip gradient norm ratio set to a quarter: large enough to move the student at the start, small enough that CE + KD stay the main objective there (V3-MSE reported the same target-ratio column; its accepted coefficient gave 0.22). It describes those 8 batches at the start only: it guarantees neither the ratio later in training (both gradients change as the student learns) nor the term's share of AdamW's update (AdamW rescales each coordinate by its own second-moment estimate and the clip acts on the summed gradient). Read at the untrained init only; the trained Q24 final is never a reading point (another state, another training budget)",
    "frozen_by": "the maintainer's review of the diagnostic result: coefficient.json is written then (diagnostic.py freeze), binding the result file and the rule by sha256; nothing in training changes it (no schedule, no adaptation)"
   },
   "suitability": {
    "rule": "each criterion is read before the coefficient; any failure means the rule gives NO coefficient and the report proposes a revision of the definition for review (never an automatic switch to another loss)",
    "criteria": {
     "computable": "every term of every batch computed: no zero, non-finite or inverse-overflowing teacher energy and no non-finite loss",
-    "low_energy_error_share_max": 0.10,
+    "low_energy_error_share_max": 0.1,
     "low_energy_error_share_rule": "per point, pooled over the batches: the (block, row) units in the lowest 1% of teacher energy within their module carry at most this share of that point's summed relative error",
     "single_unit_share_max": 0.01,
     "single_unit_share_rule": "no one (block, point, row) unit carries more than this share of a batch's L_aux",
-    "low_energy_gradient_share_max": 0.10,
+    "low_energy_gradient_share_max": 0.1,
     "low_energy_gradient_share_rule": "per point, pooled: the same lowest-1% units carry at most this share of the summed squared module-output gradient, sum_u ||d r_u / d s_u||^2 = sum_u 4 r_u / ||t_u||^2",
     "batch_spread_max": 3.0,
     "batch_spread_rule": "max_k rho_k / min_k rho_k",
     "point_cancellation_min": 0.5,
-    "point_cancellation_rule": "pooled over the batches, ||g_A + g_F||^2 / (||g_A||^2 + ||g_F||^2) (equivalently cos(g_A, g_F) >= -0.25): the two points' gradients do not largely cancel",
+    "point_cancellation_rule": "pooled over the batches, ||g_A + g_F||^2 / (||g_A||^2 + ||g_F||^2) = 1 + 2 <g_A, g_F> / (||g_A||^2 + ||g_F||^2) is at least this: the two points' gradients do not largely cancel (a bound on the inner product relative to the summed squared norms, not on cos(g_A, g_F) unless the two norms are equal)",
     "linearity_max": 0.01,
-    "linearity_rule": "per batch, ||g_aux - (g_A + g_F)|| / ||g_aux||, the whole term's pass against the two points' passes (an implementation check; GPU nondeterminism only)"
+    "linearity_rule": "per batch, ||g_aux - (g_A + g_F)|| / ||g_aux||, the whole term's pass against the two points' passes (an implementation check; GPU nondeterminism only)",
+    "computable_rule": "every term of every batch computed: no zero, non-finite or inverse-overflowing teacher energy, no non-finite target or loss, no refused batch (the term's or the trainer's finiteness refusal) and no non-finite gradient inner product"
    },
    "reported_not_gated": "cos(g_b, g_aux), cos(g_b, g_A), cos(g_b, g_F), each point's own ratio to g_b, the per-block error distribution and the per-parameter-group shares (the groups split one term's gradient by parameters: they are not separate losses)"
+  },
+  "host_memory": {
+   "min_available_gib": 32.0,
+   "rule": "read on the pod itself (/proc/meminfo :: MemAvailable) before any fetch and recorded in the report; below the minimum, or unreadable, the driver refuses (an unread gate is never a passed one)"
   }
  },
  "seed": 20260726,

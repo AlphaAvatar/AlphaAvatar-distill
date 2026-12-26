@@ -41,3 +41,36 @@
   registered criterion); one seed is exploratory; eval-set-1 is development-exposed.
 - Revisit when: the diagnostic's records are analyzed (`diagnostic.py analyze --write`) — then the maintainer's
   review freezes λ or asks for a revision, and the training quote is re-derived on the measured ratio.
+
+## 2026-12-26 (UTC) — Review of 918dfffa: five $0 fixes before mos_diag is reviewed (science accepted in principle)
+
+- Context: the maintainer's independent review accepts MOS's scientific plan, loss definition, points, Q24 comparator
+  and statistical scope in principle, and asks for five $0 fixes before `mos_diag` is reviewed. The single candidate,
+  seed 20260726, the original Q24 init and recovery budget are kept; λ stays NOT FROZEN; no paid session is authorized.
+- Decision:
+  1. Evidence before analysis: `diagnostic.verify` checks every record's design, implementation (objective id and the
+     sha256 of `module_output.py`, `hidden_state.py`, `train.py`, `driver.py`), the design's registered inputs
+     (`diagnostic.inputs`), batch, provenance (the report's run or a run it took over by name) and file bytes;
+     `analyze` refuses on any problem and binds every file it reads (batch JSON, statistics, rows NPZ, engineering,
+     report). `freeze` re-derives the analysis and compares it in full (only `computed_utc` excluded), and re-checks
+     the report COMPLETE and the four engineering cases OK. `coefficient_problems` repeats this for a frozen record
+     and gates the formal plan's derivation (`depth_merge.plan.arm_module_output`), `plans.formal_problems` and
+     `launch.train_ready`.
+  2. Resume: `driver.take_over` (replacing the directory-only `restore`, which restored 0 batches from the launcher's
+     `.tgz`) reuses `teacher_parent_initialization.train_driver.take_over` and the manifest check; a batch is reused
+     only when intact and made under this run's identity; the earlier attempt's report / engineering / error records
+     are left behind; a missing or corrupt source is refused.
+  3. Anomalies: the statistics (float64 kept as float64, `e32` separately) are written before the gradient passes;
+     both refusal types and a non-finite Gram entry leave machine-readable records (strict JSON names non-finite
+     numbers), so the analysis gives NO COEFFICIENT and is still written. The loss's refusal rules are unchanged.
+  4. Wording: the cancellation criterion's false "equivalently cos ≥ −0.25" removed; ρ* = 0.25 describes only the 8
+     batches at the start (no claim for later training or AdamW's update share); the KD row range is 900–6,381; the
+     32 GiB host gate (now registered in the design) is read on the pod and an unreadable reading refuses.
+  5. Before / after counterexamples (the reviewed code in a worktree vs the new tests): REVIEW.md section 8.
+- Alternatives considered: keeping `restore` and teaching it the archive format alone (would not reuse the manifest
+  check or the provenance); a separate results record of the counterexamples (the report's table and the tests own
+  them).
+- Expected upside: no coefficient can be frozen, and no training issued, from records that do not verify now.
+- Risks: the identity is strict — any change to the four implementation files after the diagnostic refuses its
+  re-analysis (by design); the GPU numbers remain unmeasured.
+- Revisit when: the maintainer reviews `mos_diag` again.

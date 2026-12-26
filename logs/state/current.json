@@ -23,7 +23,7 @@
   "package_id": "phase_c1.execution_package.2026-09-11 (amended 2026-09-11b)"
  },
  "baseline_commit": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json:swept_base_commit",
- "blocker": "BLOCKED NO. MOS (Q24 + attention / FFN output relative MSE) PREPARED at $0 2026-12-26, READY_FOR_REVIEW: lambda NOT FROZEN; diagnostic and training not granted. Owner: module_output_supervision/budget/decisions.md.",
+ "blocker": "BLOCKED NO. MOS (Q24 + attention / FFN output relative MSE) PREPARED at $0, review fixes done 2026-12-26, READY_FOR_REVIEW: lambda NOT FROZEN; mos_diag and mos_train not granted. Owner: module_output_supervision/budget/decisions.md.",
  "branch": "research/reasoning-inheritance (from main 50ed1a4f; not merged)",
  "budget": {
   "_amendments": "three revisions to 2026-10-03; the amounts and reasons are in decisions.md.",

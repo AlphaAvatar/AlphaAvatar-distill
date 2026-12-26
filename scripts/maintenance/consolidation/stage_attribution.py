@@ -2129,10 +2129,11 @@ STAGE_1 = [
         id="module_output_supervision",
         kind="experiment",
         stage_id="1",
-        status=("PREPARED at $0, READY_FOR_REVIEW 2026-12-26: FAA's Q24 structure and untrained init with one added "
-                "auxiliary objective (every block's attention and FFN output against the teacher's, per-token "
-                "relative MSE); the coefficient lambda is NOT FROZEN (rule registered; the real-number diagnostic and "
-                "the formal training are two separate requests, neither granted, issued or run)"),
+        status=("PREPARED at $0, READY_FOR_REVIEW 2026-12-26 (review fixes of 918dfffa done at $0): FAA's Q24 "
+                "structure and untrained init with one added auxiliary objective (every block's attention and FFN "
+                "output against the teacher's, per-token relative MSE); the coefficient lambda is NOT FROZEN (rule "
+                "registered; the real-number diagnostic and the formal training are two separate requests, neither "
+                "granted, issued or run)"),
         title="Module-output supervision: Q24 recovered with each block's attention / FFN output supervised",
         question=("With Q24's structure, untrained init, data and recovery budget fixed, does supervising each block's "
                   "attention output and FFN output against the teacher's improve the recovered model's reasoning "
