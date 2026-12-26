@@ -4,7 +4,8 @@
 
     PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python \\
         scripts/stages/stage-1/module_output_supervision/diagnostic.py \\
-        {analyze --store <scr>/store/out [--write] | freeze --decision "<the maintainer's decision, dated>"}
+        {analyze --store <scr>/store/out [--write] | revise [--write] |
+         freeze --decision "<the maintainer's decision, dated>"}
 
 ``analyze`` first VERIFIES the secured records (`verify`): the report, every batch's record, statistics and rows,
 and the engineering record, each made under the identity THIS tree expects (`expected_identity`: the design's sha256,
@@ -32,6 +33,16 @@ with that value, binding the analysis file and the rule by sha256 and recording 
 path writes a coefficient. `coefficient_problems` repeats every one of these checks for a frozen record: the formal
 plan's derivation and the training's issue read it, so a record whose diagnostic no longer verifies (another design
 or implementation, a corrected engineering case, a failed report) funds no plan and no session.
+
+**Rule revision r1** (the maintainer's decision of 2026-12-26, ``configs/.../rule_revision.json``; the sealed
+analysis and its NO COEFFICIENT stand as they were). ``revise`` re-derives the sealed analysis from its records under
+the identity they were MADE under (never this tree's in its place, never re-stamped) and requires it equal in full;
+then it reads the revision's hard correctness checks (identity and evidence, finiteness, the loss definition against
+a float64 recomputation from the independently captured rows, reduction / weights / points / rows), keeps the five
+former criteria as descriptive readings beside their historical thresholds, locates the joint / split gradient
+difference, and gives the registered rule's value as a PROPOSAL against the maintainer's. With a revision present,
+``freeze`` and `coefficient_problems` read ``results/mos_diagnostic_r1.json`` instead: every hard check passed,
+every open item RESOLVED in the revision, this tree's identity the sealed one, the value the proposal.
 """
 from __future__ import annotations
 
@@ -74,13 +85,15 @@ def _diff(a: dict | None, b: dict) -> list[str]:
     return sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
 
 
-def verify(store_out: Path, root: Path = REPO) -> dict:
+def verify(store_out: Path, root: Path = REPO, want: dict | None = None) -> dict:
     """The secured records' verification (module docstring): problems, and the sha256 of every file the analysis
-    reads."""
+    reads. ``want``: the identity the records must carry -- this tree's (`expected_identity`) unless a caller names
+    the identity a SEALED measurement was made under (`revise`: the records keep their own identity, never
+    re-stamped as another design's)."""
     import numpy as np
     d = C.read_json(Path(root) / C.rel(C.DESIGN))
     dd = Path(store_out) / "module_output_supervision"
-    want = expected_identity(root)
+    want = want if want is not None else expected_identity(root)
     bad, files = [], {}
 
     def read(p: Path, what: str):
@@ -320,10 +333,11 @@ def engineering_summary(eng: dict | None) -> dict | None:
     return out
 
 
-def analyze(store_out: Path, root: Path = REPO) -> dict:
-    """The analysis of the secured diagnostic, refused unless `verify` passes (module docstring)."""
+def analyze(store_out: Path, root: Path = REPO, want: dict | None = None) -> dict:
+    """The analysis of the secured diagnostic, refused unless `verify` passes (module docstring); ``want`` as in
+    `verify`."""
     import numpy as np
-    v = verify(store_out, root)
+    v = verify(store_out, root, want)
     if not v["ok"]:
         raise C.MOSError(f"the secured diagnostic does not verify under this tree: {v['problems'][:6]}")
     d = C.read_json(Path(root) / C.rel(C.DESIGN))
@@ -407,6 +421,8 @@ def freeze(decision: str, root: Path = REPO) -> dict:
     if not decision or len(decision) < 10:
         raise C.MOSError("the maintainer's decision (dated, with who decided) is required")
     a = C.read_json(p)
+    if revision(root) is not None:
+        return _freeze_revised(decision, a, root)
     bad, again = rederivation_problems(a, root)
     if bad:
         raise C.MOSError(f"refused: {bad}")
@@ -424,6 +440,30 @@ def freeze(decision: str, root: Path = REPO) -> dict:
                        "record against its diagnostic (coefficient_problems)"}
 
 
+def _freeze_revised(decision: str, sealed: dict, root: Path) -> dict:
+    """`freeze` under the rule revision: refused unless `revised_problems` is empty; the record binds the sealed
+    analysis, the revised analysis and the revision by sha256, and the sealed identity."""
+    bad, again = revised_problems(root)
+    if bad:
+        raise C.MOSError(f"refused: {bad}")
+    c = again["coefficient"]
+    r1 = Path(root) / C.rel(C.RESULTS / R1_RESULT)
+    return {"schema": COEFFICIENT_SCHEMA, "status": "FROZEN", "weight": c["value"],
+            "rule": C.round_doc(root)["diagnostic"]["coefficient_rule"],
+            "rule_revision": again["revision"],
+            "rule_inputs": {k: c[k] for k in ("rho_per_batch", "rho_median", "raw", "target_ratio")},
+            "diagnostic": {"path": C.rel(C.RESULTS / RESULT), "sha256": again["sealed"]["sha256"],
+                           "store": sealed["store"], "run_id": sealed["verification"]["run_id"],
+                           "files_sha256": sealed["verification"]["files_sha256"]},
+            "diagnostic_r1": {"path": C.rel(C.RESULTS / R1_RESULT), "sha256": C.sha256_file(r1)},
+            "identity": again["sealed"]["identity"], "design_sha256": again["sealed"]["identity"]["design_sha256"],
+            "decision": decision, "frozen_utc": C.utc(),
+            "binding": "the formal plan carries this weight in loss.module_output.weight and this file's sha256; the "
+                       "unit config's hash binds the weight, every checkpoint binds the config hash; no schedule, "
+                       "no adaptation during training. The plan's derivation and the training's issue re-check this "
+                       "record against the revised analysis of its sealed diagnostic (coefficient_problems)"}
+
+
 def coefficient_problems(root: Path = REPO) -> list[str]:
     """Why the frozen coefficient does not stand (empty when it does): the record FROZEN with a positive weight, the
     committed analysis the one it binds, that analysis the re-derivation of its secured records now (verification
@@ -435,6 +475,18 @@ def coefficient_problems(root: Path = REPO) -> list[str]:
     w = rec.get("weight")
     if rec.get("status") != "FROZEN" or not isinstance(w, (int, float)) or isinstance(w, bool) or not w > 0:
         return [f"{C.rel(C.COEFFICIENT)} is not a frozen positive coefficient"]
+    if revision(root) is not None:
+        r1 = Path(root) / C.rel(C.RESULTS / R1_RESULT)
+        if not r1.is_file() or C.sha256_file(r1) != (rec.get("diagnostic_r1") or {}).get("sha256"):
+            return ["the committed revised analysis is not the one the frozen coefficient binds"]
+        if C.sha256_file(Path(root) / C.rel(C.REVISION)) != (rec.get("rule_revision") or {}).get("sha256"):
+            return ["the rule revision is not the one the frozen coefficient was frozen under"]
+        bad, again = revised_problems(root)
+        if again is not None and again["coefficient"].get("value") != w:
+            bad.append(f"the revised rule now gives {again['coefficient'].get('value')}, the record {w}")
+        if rec.get("design_sha256") != C.sha256_file(Path(root) / C.rel(C.DESIGN)):
+            bad.append("the frozen coefficient was frozen under another design")
+        return bad
     p = Path(root) / C.rel(C.RESULTS / RESULT)
     if not p.is_file() or C.sha256_file(p) != (rec.get("diagnostic") or {}).get("sha256"):
         return ["the committed analysis is not the one the frozen coefficient binds"]
@@ -446,9 +498,292 @@ def coefficient_problems(root: Path = REPO) -> list[str]:
     return bad
 
 
+# ---- rule revision r1 (the maintainer's decision of 2026-12-26 on the sealed result of 6d4abfaa) -------------------
+
+REVISION_SCHEMA = "aadistill.stage1.module_output_supervision.rule_revision/v1"
+R1_RESULT = "mos_diagnostic_r1.json"
+R1_SCHEMA = "aadistill.stage1.module_output_supervision.diagnostic_r1/v1"
+#: float32 unit roundoff (round to nearest): the a-priori rounding bounds of `loss_definition` and `reduction_checks`
+U32 = 2.0 ** -24
+#: the sealed criteria the revision turns into descriptive readings, each with the key of its historical threshold
+DESCRIPTIVE = {"low_energy_error_share": "max", "single_unit_share": "max", "low_energy_gradient_share": "max",
+               "batch_spread": "max", "point_cancellation": "min"}
+
+
+def revision(root: Path = REPO) -> dict | None:
+    """The maintainer's rule revision (``configs/.../rule_revision.json``), None without one."""
+    p = Path(root) / C.rel(C.REVISION)
+    return C.read_json(p) if p.is_file() else None
+
+
+def _sealed_records(store_out: Path, d: dict) -> tuple[list[dict], list[dict], dict]:
+    import numpy as np
+    dd = Path(store_out) / "module_output_supervision"
+    recs = [C.read_json(dd / "records" / f"step_{s:05d}.json") for s in d["diagnostic"]["batches"]["steps"]]
+    return recs, [dict(np.load(dd / r["rows"]["file"])) for r in recs], C.read_json(dd / "report.json")
+
+
+def loss_definition(recs: list[dict], npz: list[dict], width: int) -> dict:
+    """Each term's value as the trainer computed it in the measurement (``passes.aux.module_by_term``) against the
+    registered formula recomputed in float64 from the rows the statistics pass captured on its own
+    (``sum_rows err / e64``, per (block, point)), and each batch's L_aux (the weights ``1 / (P L_p)`` and the step's
+    KD-row divisor) likewise. Passed when every relative difference is within the a-priori float32 rounding bound of
+    the trainer's arithmetic, ``(2 W + ROW_CHUNK + chunks + 3) u`` (``||s - t||^2`` and ``||t||^2`` each a float32 sum
+    of ``W`` squares, the inverse and the product one rounding each, a chunk's sum of rows, the sum over chunks; the
+    first-order bound for sums of non-negative float32 terms): derived from the arithmetic, never from the readings."""
+    import numpy as np
+    from aadistill.training.module_output import ROW_CHUNK
+    per, ok = [], True
+    for r, z in zip(recs, npz):
+        n = int(r["batch"]["kd_total"])
+        bound = (2 * int(width) + ROW_CHUNK + -(-n // ROW_CHUNK) + 3) * U32
+        with np.errstate(divide="ignore", invalid="ignore"):
+            ref = (z["err"] / z["e64"]).sum(axis=1)
+        tr = np.array([float(r["passes"]["aux"]["module_by_term"][t]) for t in r["terms"]])
+        pts = [t.split(":")[1] for t in r["terms"]]
+        w = {p: 1.0 / (len(set(pts)) * pts.count(p)) for p in set(pts)}
+        aux_tr = float(r["passes"]["aux"]["module_sum"]) / int(r["passes"]["aux"]["module_total"])
+        aux_ref = float(sum(w[p] * v for p, v in zip(pts, ref))) / n
+        fin = bool(np.isfinite(ref).all() and np.isfinite(tr).all() and ref.min() > 0)
+        rel = float(np.max(np.abs(tr - ref) / ref)) if fin else None
+        rel_aux = abs(aux_tr - aux_ref) / aux_ref if fin and aux_ref > 0 else None
+        good = rel is not None and rel_aux is not None and rel <= bound and rel_aux <= bound + len(pts) * U32
+        ok = ok and good
+        per.append({"step": r["step"], "terms": len(pts), "max_term_relative_difference": rel,
+                    "aux_relative_difference": rel_aux, "bound": bound, "passed": good})
+    return {"passed": ok and bool(per), "per_batch": per, "width": int(width), "row_chunk": ROW_CHUNK,
+            "rule": "the trainer's per-(block, point) values and L_aux against sum_rows ||s - t||^2 / ||t||^2 in "
+                    "float64 from the statistics pass's own capture, within (2 W + ROW_CHUNK + chunks + 3) 2^-24"}
+
+
+def reduction_checks(recs: list[dict]) -> dict:
+    """From the records: each pass built the points it names (base none, the attention pass and the FFN pass one
+    each, the whole term both); every (block, point) term exactly once (blocks x points); each module pass over the
+    batch's KD rows (``module_total = kd_total``); its weighted sum the registered weights ``1 / (P L_p)`` over its own
+    terms' values; the two point passes' values bit-identical to the whole term's (the same forward) and their sums
+    adding up to it; no CE / KD in a module pass and no term in the base pass."""
+    problems = []
+    for r in recs:
+        s, P, terms = r["step"], r["passes"], r["terms"]
+        pts = sorted({t.split(":")[1] for t in terms})
+        blocks = {t.split(":")[0] for t in terms}
+        if len(set(terms)) != len(terms) or len(terms) != len(pts) * len(blocks):
+            problems.append(f"batch {s}: the terms are not every (block, point) exactly once")
+        w = {p: 1.0 / (len(pts) * sum(1 for t in terms if t.endswith(f":{p}"))) for p in pts}
+        n = int(r["batch"]["kd_total"])
+        for key, want in (("base", []), ("attention", ["attention"]), ("ffn", ["ffn"]), ("aux", pts)):
+            x = P[key]
+            if sorted(x.get("module_points") or []) != sorted(want):
+                problems.append(f"batch {s}: the {key} pass built {x.get('module_points')}, not {want}")
+            by = x.get("module_by_term") or {}
+            if set(by) != {t for t in terms if t.split(":")[1] in want}:
+                problems.append(f"batch {s}: the {key} pass's terms are not its points' every block")
+            if key == "base":
+                if by or float(x["module_sum"]) != 0.0:
+                    problems.append(f"batch {s}: the base pass carries a module-output term")
+                continue
+            if int(x["module_total"]) != n or int(x["kd_total"]) != n:
+                problems.append(f"batch {s}: the {key} pass is not over the batch's {n} KD rows")
+            if float(x["ce_sum"]) != 0.0 or float(x["kd_sum"]) != 0.0:
+                problems.append(f"batch {s}: the {key} pass carries CE / KD")
+            ws = sum(w[t.split(":")[1]] * float(v) for t, v in by.items())
+            if abs(ws - float(x["module_sum"])) > (len(terms) + 4) * U32 * abs(ws):
+                problems.append(f"batch {s}: the {key} pass's sum is not its terms under the weights 1 / (P L_p)")
+        for key in ("attention", "ffn"):
+            mine = P[key].get("module_by_term") or {}
+            if any(float(v) != float(P["aux"]["module_by_term"].get(t, float("nan"))) for t, v in mine.items()):
+                problems.append(f"batch {s}: the {key} pass's term values are not the whole term's")
+        tot = float(P["attention"]["module_sum"]) + float(P["ffn"]["module_sum"])
+        if abs(tot - float(P["aux"]["module_sum"])) > (len(terms) + 4) * U32 * abs(tot):
+            problems.append(f"batch {s}: the point passes' sums do not add up to the whole term's")
+    return {"passed": not problems and bool(recs), "problems": problems}
+
+
+def joint_split(recs: list[dict]) -> dict:
+    """The whole term's pass against the two point passes' (``x = g_aux``, ``S = g_A + g_F``), from the Gram entries:
+    the forward (term values, sums), and the gradient difference by norm, direction and parameter group -- readings
+    that locate a difference, never a correctness verdict on their own."""
+    out = []
+    for r in recs:
+        g = {k: float(v) for k, v in r["gram"]["whole"].items()}
+        ss = g["aa"] + g["ff"] + 2 * g["af"]
+        xs = (g["xx"] + ss - g["x_minus_s"]) / 2
+        P = r["passes"]
+        same = all(float(P[k]["module_by_term"][t]) == float(P["aux"]["module_by_term"][t])
+                   for k in ("attention", "ffn") for t in P[k]["module_by_term"])
+        tot = float(P["attention"]["module_sum"]) + float(P["ffn"]["module_sum"])
+
+        def lin(e):
+            return math.sqrt(max(float(e["x_minus_s"]), 0.0) / float(e["xx"])) if float(e["xx"]) > 0 else None
+        bb = r["gram"]["by_block"]
+        dsum = sum(float(v["x_minus_s"]) for v in bb.values())
+        blocks = sorted((k for k in bb if k.isdigit()), key=int)
+        out.append({
+            "step": r["step"], "forward_terms_bit_identical": same,
+            "forward_sum_relative_difference": abs(tot - float(P["aux"]["module_sum"])) / float(P["aux"]["module_sum"]),
+            "linearity_rel_error": math.sqrt(max(g["x_minus_s"], 0.0) / g["xx"]),
+            "norm_ratio_S_over_x": math.sqrt(ss / g["xx"]), "cos_x_S": xs / math.sqrt(g["xx"] * ss),
+            "cos_difference_base": ((g["bx"] - g["ba"] - g["bf"]) / math.sqrt(g["x_minus_s"] * g["bb"])
+                                    if g["x_minus_s"] > 0 and g["bb"] > 0 else None),
+            "by_block": {k: {"linearity_rel_error": lin(bb[k]),
+                             "difference_share": float(bb[k]["x_minus_s"]) / dsum if dsum > 0 else None}
+                         for k in blocks},
+            "by_category": {k: {"linearity_rel_error": lin(v),
+                                "difference_share": float(v["x_minus_s"]) / dsum if dsum > 0 else None}
+                            for k, v in r["gram"]["by_category"].items()}})
+    keys = sorted(out[0]["by_block"], key=int) if out and out[0]["by_block"] else ["0"]
+    first, last = keys[0], keys[-1]
+
+    def rng(f):
+        xs = [f(b) for b in out]
+        xs = [x for x in xs if x is not None]
+        return [min(xs), max(xs)] if xs else None
+    return {"per_batch": out, "summary": {
+        "forward_terms_bit_identical_every_batch": all(b["forward_terms_bit_identical"] for b in out),
+        "linearity_rel_error": rng(lambda b: b["linearity_rel_error"]),
+        "norm_ratio_S_over_x": rng(lambda b: b["norm_ratio_S_over_x"]), "cos_x_S": rng(lambda b: b["cos_x_S"]),
+        "cos_difference_base": rng(lambda b: b["cos_difference_base"]),
+        f"last_block_{last}_linearity": rng(lambda b: b["by_block"][last]["linearity_rel_error"]),
+        f"first_block_{first}_linearity": rng(lambda b: b["by_block"][first]["linearity_rel_error"]),
+        "first_two_blocks_difference_share": rng(lambda b: sum(b["by_block"][k]["difference_share"]
+                                                                for k in sorted(b["by_block"], key=int)[:2]))}}
+
+
+def _flips(lam: float, target: float) -> list[float]:
+    """The median-rho interval inside which the two-digit rounding gives ``lam``: ``[target / (lam + q/2),
+    target / (lam - q/2))``, ``q`` the rounding step at ``lam``."""
+    q = float(Decimal(1).scaleb(Decimal(repr(lam)).adjusted() - 1))
+    return [target / (lam + q / 2), target / (lam - q / 2)]
+
+
+def proposal(sealed: dict, rv: dict, recs: list[dict], root: Path = REPO) -> dict:
+    """The registered rule's arithmetic (``target / median_k rho_k``, two significant digits) on the sealed readings
+    under the revised decision rule, against the maintainer's proposed value, with its sensitivity: the median
+    interval that rounds to the same value, and the value from ``||g_A + g_F||`` in place of ``||g_aux||`` (the
+    joint / split difference)."""
+    rule = C.round_doc(root)["diagnostic"]["coefficient_rule"]
+    target = float(rule["target_ratio"])
+    rho = [b["geometry"]["rho_aux"] for b in sealed["batches"]]
+    if not rho or any(r is None or not r > 0 for r in rho):
+        return {"rule": rule["id"], "value": None, "status": "NO VALUE: a batch has no ratio"}
+    med = statistics.median(rho)
+    raw = target / med
+    lam = round_sig(raw)
+    rho_s = []
+    for b, r in zip(sealed["batches"], recs):
+        g = {k: float(v) for k, v in r["gram"]["whole"].items()}
+        rho_s.append(b["geometry"]["rho_aux"] * math.sqrt((g["aa"] + g["ff"] + 2 * g["af"]) / g["xx"]))
+    raw_s = target / statistics.median(rho_s)
+    want = (rv.get("coefficient") or {}).get("proposal")
+    return {"rule": rule["id"], "target_ratio": target, "rho_per_batch": rho, "rho_median": med, "raw": raw,
+            "value": lam, "maintainer_proposal": want, "agrees_with_proposal": want == lam,
+            "rounds_to_value_for_median_in": _flips(lam, target),
+            "from_split_passes": {"rho_median": statistics.median(rho_s), "raw": raw_s, "value": round_sig(raw_s)},
+            "rho_at_value": {"per_batch": [lam * r for r in rho], "median": lam * med},
+            "status": "PROPOSED under rule revision r1: not frozen; freezing needs the maintainer's approval and every "
+                      "open item resolved (diagnostic.py freeze)"}
+
+
+def revise(root: Path = REPO) -> dict:
+    """The revised analysis (r1) of the SEALED measurement: the sealed analysis (``results/mos_diagnostic.json``,
+    bound by the revision by sha256) re-derived from its records under the identity it was made under (its design,
+    implementation, inputs and run -- never this tree's in their place) and equal to it in full; then the revision's
+    hard correctness checks on those records, the five former criteria as descriptive readings beside their
+    historical thresholds, the joint / split localization, the rule's value against the maintainer's proposal, the
+    open items, and whether this tree's identity is the sealed one (a coefficient is only ever applied to the
+    computation that measured it)."""
+    rv = revision(root)
+    if rv is None or rv.get("schema") != REVISION_SCHEMA:
+        raise C.MOSError(f"no rule revision at {C.rel(C.REVISION)}")
+    sp = Path(root) / C.rel(C.RESULTS / RESULT)
+    want_sha = rv["sealed"]["analysis_sha256"]
+    if not sp.is_file() or C.sha256_file(sp) != want_sha:
+        raise C.MOSError(f"{C.rel(C.RESULTS / RESULT)} is not the sealed analysis the revision binds "
+                         f"({want_sha[:12]})")
+    sealed = C.read_json(sp)
+    want = sealed["identity"]
+    if want.get("design_sha256") != rv["sealed"]["design_sha256"]:
+        raise C.MOSError("the sealed analysis was made under another design than the revision names")
+    if C.sha256_file(Path(root) / C.rel(C.DESIGN)) != want["design_sha256"]:
+        raise C.MOSError("this tree's design file is not the sealed measurement's: its batches cannot be read here, "
+                         "and the records are never re-stamped as another design's")
+    again = analyze(Path(sealed["store"]), root, want=want)
+    if normalized(again) != normalized(sealed):
+        raise C.MOSError("the sealed analysis is not the derivation of its records under their own identity")
+    d = C.read_json(Path(root) / C.rel(C.DESIGN))
+    recs, npz, rep = _sealed_records(Path(sealed["store"]), d)
+    width = int(rep["loaded"]["teacher"]["hidden_size"])
+    crit = sealed["suitability"]["criteria"]
+    hard = {
+        "identity_and_evidence": {"passed": sealed["verification"]["ok"] and again["verification"]["ok"],
+                                  "files": len(again["verification"]["files_sha256"]),
+                                  "run_id": again["verification"]["run_id"],
+                                  "rule": "every file re-verified under the sealed identity and bound by sha256; the "
+                                          "sealed analysis re-derived equal in full"},
+        "finite": {"passed": bool(crit["computable"]["passed"]), "value": crit["computable"]["value"],
+                   "rule": "no refused batch, no non-finite gradient inner product, no zero / non-finite / "
+                           "inverse-overflowing teacher energy (the sealed 'computable' criterion, still gating)"},
+        "loss_definition": loss_definition(recs, npz, width),
+        "reduction_weights_points_rows": reduction_checks(recs),
+        "backward": {"passed": None, "cpu": rv["hard_checks"]["backward"]["cpu"],
+                     "gpu": "OPEN: open_items.joint_split_consistency"}}
+    desc = {k: {"value": crit[k]["value"], f"historical_{t}": crit[k][t], "historical_passed": crit[k]["passed"],
+                "definition": rv["descriptive"][k]["definition"], "role": rv["descriptive"][k].get("note")
+                or "descriptive: not a training-eligibility condition"}
+            for k, t in DESCRIPTIVE.items()}
+    open_items = sorted(k for k, v in (rv.get("open_items") or {}).items() if v.get("status") != "RESOLVED")
+    tree = expected_identity(root)
+    return {"schema": R1_SCHEMA, "computed_utc": C.utc(),
+            "revision": {"path": C.rel(C.REVISION), "sha256": C.sha256_file(Path(root) / C.rel(C.REVISION)),
+                         "id": rv["id"]},
+            "sealed": {"analysis": C.rel(C.RESULTS / RESULT), "sha256": want_sha, "store": sealed["store"],
+                       "identity": want, "run_id": sealed["verification"]["run_id"],
+                       "conclusion": sealed["coefficient"]["status"], "report_status": again["report_status"],
+                       "engineering_cases": {k: c.get("status") for k, c in
+                                             ((again.get("engineering") or {}).get("cases") or {}).items()}},
+            "hard_checks": hard, "descriptive": desc, "joint_split": joint_split(recs),
+            "coefficient": proposal(sealed, rv, recs, root), "open_items": open_items,
+            "tree_identity": {"equal": tree == want, "differing": _diff(tree, want)},
+            "role": "the revised rule's reading of the sealed measurement; it changes no measurement and freezes "
+                    "nothing"}
+
+
+def revised_problems(root: Path = REPO) -> tuple[list[str], dict | None]:
+    """Why the revised analysis does not fund a freeze (empty when it does): it is committed and is the derivation of
+    the sealed records now; the sealed report COMPLETE and its four engineering cases OK; every hard check passed;
+    every open item RESOLVED; this tree's identity the sealed one; the rule's value the maintainer's proposal."""
+    p = Path(root) / C.rel(C.RESULTS / R1_RESULT)
+    if not p.is_file():
+        return [f"no {C.rel(C.RESULTS / R1_RESULT)}: diagnostic.py revise --write"], None
+    try:
+        again = revise(root)
+    except (C.MOSError, OSError, KeyError, ValueError) as exc:
+        return [f"the revised analysis no longer derives: {exc}"], None
+    bad = []
+    if normalized(again) != normalized(C.read_json(p)):
+        bad.append("the committed revised analysis is not the derivation of the sealed records now")
+    if again["sealed"]["report_status"] != "COMPLETE":
+        bad.append(f"the diagnostic's report is {again['sealed']['report_status']!r}, not COMPLETE")
+    cases = again["sealed"]["engineering_cases"]
+    if set(cases) != {"base_typical", "module_typical", "base_worst", "module_worst"} or any(
+            v != "OK" for v in cases.values()):
+        bad.append(f"the engineering cases are {cases}, not the four OK")
+    bad += [f"hard check {k} failed" for k, v in again["hard_checks"].items() if v.get("passed") is False]
+    if again["open_items"]:
+        bad.append(f"open items not resolved: {again['open_items']} (each is RESOLVED in the revision by a recorded "
+                   "decision or measurement before any freeze)")
+    if not again["tree_identity"]["equal"]:
+        bad.append(f"this tree's identity is not the sealed measurement's ({again['tree_identity']['differing']}): "
+                   "the sealed rho is never applied to another computation")
+    c = again["coefficient"]
+    if c.get("value") is None or not c.get("agrees_with_proposal"):
+        bad.append(f"the rule gives {c.get('value')!r}, the revision proposes {c.get('maintainer_proposal')!r}")
+    return bad, again
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("cmd", choices=("analyze", "freeze"))
+    ap.add_argument("cmd", choices=("analyze", "revise", "freeze"))
     ap.add_argument("--store", default=None)
     ap.add_argument("--decision", default=None)
     ap.add_argument("--write", action="store_true")
@@ -462,6 +797,17 @@ def main(argv=None) -> int:
         print(json.dumps({"suitability": doc["suitability"]["failed"] or "all passed",
                           "coefficient": doc["coefficient"].get("value"), "status": doc["coefficient"]["status"]},
                          indent=1))
+        return 0
+    if a.cmd == "revise":
+        doc = revise()
+        if a.write:
+            from aadistill.training.train import _strict
+            C.write_json(C.RESULTS / R1_RESULT, _strict(doc))
+        bad, _ = (revised_problems() if a.write else ([], None))
+        print(json.dumps({"hard_checks": {k: v.get("passed") for k, v in doc["hard_checks"].items()},
+                          "coefficient": doc["coefficient"].get("value"), "status": doc["coefficient"]["status"],
+                          "open_items": doc["open_items"], "tree_identity_equal": doc["tree_identity"]["equal"],
+                          "freeze_refused_because": bad}, indent=1))
         return 0
     doc = freeze(a.decision or "")
     C.write_json(C.COEFFICIENT, doc)

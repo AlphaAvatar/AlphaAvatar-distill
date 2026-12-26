@@ -45,6 +45,12 @@ DIAG_ASSUMED = {"fetch_init_and_pack": 3.0, "load_and_identity_checks": 4.0, "pe
                 "engineering_per_case_load": 1.5, "engineering_step_seconds": 9.0, "report": 0.5}
 DIAG_BOUND_FACTOR = 1.5
 CLOSEOUT_MINUTES = 10.0
+#: the minimal GPU check of the joint / split consistency (DIAGNOSTIC.md, rule revision r1's open item): priced only,
+#: never a kind here. Its measured parts come from mos_diag's completed attempt (`check_terms`); the reference passes
+#: are ASSUMED until measured
+CHECK_RUN = "mos_diag_20261226_102213"
+CHECK_STEP = 1212
+CHECK_ASSUMED = {"reference_passes": 3.0, "report": 0.5}
 H, POINTS_PER_BLOCK, BLOCKS = 2560, 2, 36
 
 
@@ -192,6 +198,42 @@ def diag_terms(p: float, root: Path = REPO) -> dict:
                     "disk_gb": at["launch"].disk_gb, **at["all_in"]}}
 
 
+def check_terms(p: float, root: Path = REPO) -> dict:
+    """The minimal GPU check's terms (DIAGNOSTIC.md section 7; not a kind, nothing issued): one L40S of mos_diag's
+    shape (its container disk, the launcher's setup budget), priced by the launcher's own arithmetic at the check's
+    driver minutes. MEASURED from mos_diag's completed attempt (its committed evidence): the setup (pod createdAt to
+    SETUP_DONE), the fetch and the load, and batch 1212's whole measurement (its four passes and Gram) for each of the
+    two same-path repeats; ASSUMED: the reference passes on the cut batch (bfloat16 and float32, three passes each).
+    The billed estimate adds the diagnostic's closeout allowance."""
+    from stages.depth_merge import session as S
+    from stages.module_output_supervision import launch as L
+    from shared.study_engineering import DISK_USD_PER_GB_MONTH
+    run = Path(root) / C.rel(C.LOGS / "runs" / CHECK_RUN)
+    ms = _markers(run / "evidence/driver.status")
+    created = calendar.timegm(time.strptime(
+        C.read_json(run / "runtime/session.json")["pod_record"]["createdAt"][:19], "%Y-%m-%dT%H:%M:%S"))
+    rec = C.read_json(run / f"evidence/module_output_supervision/records/step_{CHECK_STEP:05d}.json")
+    measured = {"setup": (ms["SETUP_DONE"] - created) / 60, "fetch": (ms["FETCHED"] - ms["PREFLIGHT_OK"]) / 60,
+                "load": (ms["LOADED"] - ms["FETCHED"]) / 60, "same_path_repeats": 2 * float(rec["seconds"]) / 60}
+    parts = {k: round(v, 2) for k, v in measured.items() if k != "setup"} | CHECK_ASSUMED
+    expected = round(sum(parts.values()), 1)
+    driver = round(expected * DIAG_BOUND_FACTOR, 1)
+    at = S.launcher_pricing(L.VARIANT, L.Authorization, L.DIAG, None, p)(driver)
+    disk = int(C.round_doc(root)["gpu"]["container_disk_gb"]["diag"])
+    rate = p + disk * DISK_USD_PER_GB_MONTH / (24 * 30.4375)
+    exp_min = measured["setup"] + expected + CLOSEOUT_MINUTES
+    return {"what": "the minimal GPU check of the joint / split consistency on batch 1212 (DIAGNOSTIC.md section 7); "
+                    "priced only: no kind, no proposal, no grant",
+            "gpus": 1, "price_per_hour": p, "container_disk_gb": disk,
+            "measured_from": {"run": CHECK_RUN, "batch": CHECK_STEP,
+                              "minutes": {k: round(v, 2) for k, v in measured.items()}},
+            "assumed_minutes": CHECK_ASSUMED, "parts_minutes_expected": parts,
+            "driver_minutes_expected": expected, "bound_factor": DIAG_BOUND_FACTOR, "driver_minutes": driver,
+            "expected_minutes_billed": round(exp_min, 1), "expected_usd": round(exp_min / 60 * rate, 2),
+            "cap": {"hard_terminate_minutes": round(at["plan"].hard_terminate_minutes, 1),
+                    "disk_gb": at["launch"].disk_gb, **at["all_in"]}}
+
+
 def train_terms(p: float, root: Path = REPO) -> dict:
     from stages.depth_merge import session as S
     from stages.depth_recurrence import fl_quote as FQ
@@ -259,9 +301,22 @@ def storage(r: dict, root: Path = REPO) -> dict:
             "container_disk_gb": dict(C.round_doc(root)["gpu"]["container_disk_gb"])}
 
 
-def funding(pos: dict | None, diag: dict, train: dict, money: dict) -> dict:
-    """What the two requests need from now against the live position: each kind's cap less what its sessions spent,
-    one $1.00 reserve; no earlier kind's remainder (FAA's) funds them."""
+def completed(kind: str, root: Path = REPO) -> str | None:
+    """The run that COMPLETED ``kind`` (its closeout's status COMPLETE and its study completion COMPLETE with nothing
+    unfinished), None otherwise: a completed kind's unspent ceiling is released from the plan, never planned twice
+    (every attempt's cost stays known: `funding` refuses an unknown one)."""
+    for p in sorted((Path(root) / C.rel(C.LOGS / "runs")).glob(f"{kind}_*/closeout/outcome.json")):
+        o = C.read_json(p)
+        sc = o.get("study_completion") or {}
+        if o.get("status") == "COMPLETE" and sc.get("status") == "COMPLETE" and not sc.get("unfinished"):
+            return p.parts[-3]
+    return None
+
+
+def funding(pos: dict | None, diag: dict, train: dict, money: dict, diag_done: str | None = None) -> dict:
+    """What the two requests need from now against the live position: each kind's cap less what its sessions spent
+    (a completed kind's remainder released: `completed`), one $1.00 reserve; no earlier kind's remainder (FAA's)
+    funds them."""
     if any(v.get("unknown_runs") for v in money.values()):
         raise C.MOSError(f"runs with a provider resource and no closeout cost: {money}; reconcile them first")
 
@@ -269,6 +324,8 @@ def funding(pos: dict | None, diag: dict, train: dict, money: dict) -> dict:
         m = money.get(role) or {}
         return round(max(0.0, float(m.get("ceiling_usd") or cap) - float(m.get("spent_usd") or 0.0)), 4)
     d_left, t_left = left("diag", float(diag["cap"]["all_in_usd"])), left("train", float(train["cap"]["all_in_usd"]))
+    d_released = d_left if diag_done else 0.0
+    d_left = 0.0 if diag_done else d_left
     rem = None if pos is None else float(pos["project_remaining_usd"])
     bal = None if pos is None else float(pos.get("balance_usd") or 0.0)
     cap = None if pos is None else float(pos["project_cap_usd"])
@@ -283,6 +340,9 @@ def funding(pos: dict | None, diag: dict, train: dict, money: dict) -> dict:
     need_both = round(d_left + t_left + TEARDOWN_RESERVE_USD, 4)
     return {"diag_need_usd": need_d, "both_need_usd": need_both,
             "still_to_spend": {"diag_usd": d_left, "train_usd": t_left, "reserve_usd": TEARDOWN_RESERVE_USD},
+            "released": ({"diag_usd": round(d_released, 4), "by_run": diag_done,
+                          "rule": "the diagnostic completed: its unspent ceiling funds nothing and is not planned"}
+                         if diag_done else None),
             "project_cap_usd": cap, "project_remaining_usd": rem, "balance_usd": bal,
             "committed_usd": None if pos is None else pos.get("committed_usd"),
             "diag_shortfall": {"project_cap_usd": short(need_d, rem), "balance_usd": short(need_d, bal)},
@@ -334,10 +394,17 @@ def quote(live: bool = False, root: Path = REPO) -> dict:
     else:
         raise C.MOSError("no earlier reading: run with --live")
     p = price()
-    dg, tr = diag_terms(p, root), train_terms(p, root)
+    dg, tr, ck = diag_terms(p, root), train_terms(p, root), check_terms(p, root)
+    from stages.module_output_supervision import launch as L
+    fund = funding(r.get("position"), dg, tr, kind_money(root), completed(L.DIAG, root))
+    rem = fund["project_remaining_usd"]
+    need = round(float(ck["cap"]["all_in_usd"]) + TEARDOWN_RESERVE_USD, 4)
+    fund["check"] = {"need_usd": need, "shortfall_usd": None if rem is None else round(max(0.0, need - rem), 4),
+                     "rule": "the check's cap and the $1.00 reserve against what the project cap leaves; mos_diag's "
+                             "remainder funds nothing outside its granted scope"}
     return {"schema": "aadistill.stage1.module_output_supervision.quote/v1", "recorded_utc": C.utc(),
-            "readings": r, "price_bound_per_gpu_hour": p, "diag": dg, "train": tr,
-            "storage": storage(r, root), "funding": funding(r.get("position"), dg, tr, kind_money(root)),
+            "readings": r, "price_bound_per_gpu_hour": p, "diag": dg, "train": tr, "numerics_check": ck,
+            "storage": storage(r, root), "funding": fund,
             "coefficient": "NOT FROZEN" if C.frozen_coefficient(root) is None else "FROZEN",
             "authorizes": "nothing"}
 
@@ -404,6 +471,9 @@ def main(argv=None) -> int:
     f = q["funding"]
     print(json.dumps({"diag": {"expected_usd": q["diag"]["expected_usd"], "cap_usd": q["diag"]["cap"]["all_in_usd"],
                                "driver_minutes": q["diag"]["driver_minutes"]},
+                      "numerics_check": {"expected_usd": q["numerics_check"]["expected_usd"],
+                                         "cap_usd": q["numerics_check"]["cap"]["all_in_usd"],
+                                         "driver_minutes": q["numerics_check"]["driver_minutes"]},
                       "train": {"expected_usd": q["train"]["expected_usd"], "cap_usd": q["train"]["cap"]["all_in_usd"],
                                 "driver_minutes": q["train"]["driver_minutes"],
                                 "ratio": q["train"]["step_time_ratio"]},

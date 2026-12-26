@@ -5,13 +5,18 @@ is frozen.
 
     PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python \\
         scripts/stages/stage-1/module_output_supervision/plans.py {write-expected | check-expected | formal [--write] |
-                                                                   formal-check}
+                                                                   formal-check | review [--write] | check-review}
 
 The plan is DMR1's own derivation (`depth_merge.plan.derive`) from FAA's Q24 unit (``training.source_plan``) with the
 SAME init record (FAA's adopted Q24 record, bound by sha256). Expected: ``loss.module_output.weight`` null and the
 coefficient binding null (``status: EXPECTED``); the trainer refuses a null weight and the issue reads only the formal
 plan at ``plans/training_plan_mos_q24.json``, which derives only from the frozen coefficient record
 (``configs/stages/stage-1/module_output_supervision/coefficient.json``, `diagnostic.py freeze`).
+
+A REVIEW plan (``plans/review/training_plan_mos_q24.json``, `review`) is the expected plan with the coefficient the
+rule revision PROPOSES (``results/mos_diagnostic_r1.json``) in the three leaves a formal plan may change (`FROZEN`)
+and nothing else: what the formal plan would be after a freeze at that value, for the maintainer's review. It is not
+the formal plan, the issue never reads it, and it derives only while the coefficient is NOT frozen.
 
 Every leaf that differs from FAA's Q24 plan is classified as one of: the added auxiliary objective, the diagnostic it
 needs, its execution implementation, or the run's identity. A leaf of none of these is ``NOT ALLOWED`` and the check
@@ -32,6 +37,7 @@ for _p in ("src", "scripts", "scripts/stages/stage-1"):
 from stages.module_output_supervision import common as C  # noqa: E402
 
 DIFF = "mos_plan_diff.json"
+REVIEW_DIFF = "mos_plan_diff_review.json"
 AUX, DIAG, EXEC, RUN = "auxiliary_objective", "diagnostic", "execution_implementation", "run_identity"
 #: leaf prefix of the UNIT -> (category, why it may differ from FAA's Q24 unit)
 UNIT_REASONS = {
@@ -73,6 +79,10 @@ def expected_path() -> Path:
 def formal_path() -> Path:
     from stages.depth_merge import plan as PL
     return PL.out_path(C.arm())
+
+
+def review_path() -> Path:
+    return C.REVIEW_PLANS / f"training_plan_{C.arm()}.json"
 
 
 def init_problems(rec: dict, rec_path: str, root: Path = REPO) -> list[str]:
@@ -195,6 +205,70 @@ def check_expected(root: Path = REPO) -> list[str]:
     return [] if d["ok"] else [f"leaves outside the declared changes: {d['not_allowed']}"]
 
 
+def review(root: Path = REPO) -> dict:
+    """The review plan (module docstring): refused unless the committed revised analysis gives the revision's
+    proposed value; the expected plan's derivation refuses it once the coefficient is frozen."""
+    import copy
+    from stages.module_output_supervision import diagnostic as G
+    p = Path(root) / C.rel(C.RESULTS / G.R1_RESULT)
+    if not p.is_file():
+        raise C.MOSError(f"no {C.rel(C.RESULTS / G.R1_RESULT)}: diagnostic.py revise --write first")
+    c = C.read_json(p)["coefficient"]
+    if c.get("value") is None or not c.get("agrees_with_proposal"):
+        raise C.MOSError(f"the revised analysis gives {c.get('value')!r}, not the revision's proposal")
+    lam = float(c["value"])
+    doc = copy.deepcopy(expected(root))
+    doc["status"] = (f"REVIEW: the expected plan with the PROPOSED coefficient {lam} (rule revision r1) in the "
+                     "coefficient's leaves; NOT FROZEN, not the formal plan, never issued")
+    doc["coefficient"] = {**doc["coefficient"], "weight": lam, "status": "PROPOSED (rule revision r1): not frozen",
+                          "proposal": {"path": C.rel(C.RESULTS / G.R1_RESULT), "sha256": C.sha256_file(p)}}
+    doc["units"][0]["config"]["loss"]["module_output"]["weight"] = lam
+    return doc
+
+
+def _moved(a: dict, b: dict) -> list[dict]:
+    fa, fb = _flat(a), _flat(b)
+    return [{"leaf": k, "expected": fa.get(k, "<absent>"), "review": fb.get(k, "<absent>"),
+             "in_frozen_leaves": any(k == x or k.startswith(x + ".") for x in FROZEN)}
+            for k in sorted(set(fa) | set(fb)) if fa.get(k, "<absent>") != fb.get(k, "<absent>")]
+
+
+def write_review(root: Path = REPO) -> dict:
+    """The review plan and ``results/mos_plan_diff_review.json``: every leaf it differs from the expected plan in
+    (each inside `FROZEN`), every leaf it differs from FAA's Q24 unit and plan (classified, `plan_diff`), the items
+    still owed before a freeze, and the formal plan's refusal now."""
+    from stages.depth_merge import plan as PL
+    from stages.module_output_supervision import diagnostic as G
+    doc = review(root)
+    p = review_path()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(PL.render(doc))
+    r1 = C.read_json(Path(root) / C.rel(C.RESULTS / G.R1_RESULT))
+    rv = G.revision(root) or {}
+    moved = _moved(json.loads(expected_path().read_text()), doc)
+    out = {"schema": "aadistill.stage1.module_output_supervision.plan_diff_review/v1", "plans": "review",
+           "review_plan": {"path": C.rel(p), "sha256": C.sha256_file(p)},
+           "expected_plan": {"path": C.rel(expected_path()), "sha256": C.sha256_file(expected_path())},
+           "proposed_weight": doc["units"][0]["config"]["loss"]["module_output"]["weight"],
+           "versus_expected": {"leaves": moved, "only_frozen_leaves": all(m["in_frozen_leaves"] for m in moved)},
+           "versus_faa_q24": plan_diff(doc, root),
+           "pending_before_freeze": {"requires": rv.get("freeze_requires"), "open_items": r1["open_items"]},
+           "formal_plan_now": formal_problems(root),
+           "authorizes": "nothing: the issue reads only the formal plan, which derives only from a frozen coefficient"}
+    C.write_json(C.RESULTS / REVIEW_DIFF, out)
+    return out
+
+
+def check_review(root: Path = REPO) -> list[str]:
+    from stages.depth_merge import plan as PL
+    p = review_path()
+    if not p.is_file() or p.read_text() != PL.render(review(root)):
+        return [f"{C.rel(p)} is not the derivation"]
+    moved = _moved(json.loads(expected_path().read_text()), json.loads(p.read_text()))
+    bad = [m["leaf"] for m in moved if not m["in_frozen_leaves"]]
+    return [f"the review plan differs from the expected plan outside the coefficient: {bad}"] if bad else []
+
+
 def formal_problems(root: Path = REPO) -> list[str]:
     """The formal plan exists, is the derivation from the frozen coefficient, differs from the expected plan in the
     coefficient alone and binds a frozen positive weight."""
@@ -230,7 +304,8 @@ def formal_problems(root: Path = REPO) -> list[str]:
 def main(argv=None) -> int:
     from stages.depth_merge import plan as PL
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("cmd", choices=("write-expected", "check-expected", "formal", "formal-check"))
+    ap.add_argument("cmd", choices=("write-expected", "check-expected", "formal", "formal-check", "review",
+                                    "check-review"))
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args(argv)
     if a.cmd == "write-expected":
@@ -241,6 +316,19 @@ def main(argv=None) -> int:
     if a.cmd == "check-expected":
         bad = check_expected()
         print("the expected plan is the derivation" if not bad else f"REFUSED: {bad}")
+        return 0 if not bad else 1
+    if a.cmd == "review":
+        if not a.write:
+            review()
+            print(f"derived {C.rel(review_path())}")
+            return 0
+        d = write_review()
+        print(f"wrote {C.rel(review_path())} and results/{REVIEW_DIFF}: only the coefficient's leaves moved "
+              f"{d['versus_expected']['only_frozen_leaves']}; classified ok {d['versus_faa_q24']['ok']}")
+        return 0 if d["versus_expected"]["only_frozen_leaves"] and d["versus_faa_q24"]["ok"] else 1
+    if a.cmd == "check-review":
+        bad = check_review()
+        print("the review plan is the derivation" if not bad else f"REFUSED: {bad}")
         return 0 if not bad else 1
     if a.cmd == "formal":
         doc = formal()                                           #: refuses while the coefficient is not frozen

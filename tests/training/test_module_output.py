@@ -5,7 +5,8 @@
 * the term equals a float64 reference of the formula (per row, per module, then means), over the step's KD rows with
   the next-token alignment, and micro-batches with different row counts reduce as one batch (never a mean of means);
 * the teacher gets no gradient; the student's attention and FFN parameters of every block, and those upstream, do;
-  its gradient is autograd's of the reference, and the two points' passes add up to the whole term's;
+  its gradient is autograd's of the reference, and the two points' passes add up to the whole term's; in bfloat16
+  (the GPU's autocast dtype) its backward is native autograd's of the same arithmetic bit for bit;
 * weight 0 leaves the CE / KD objective and its gradient exactly as without the term;
 * gradient checkpointing (non-reentrant, recomputing every block) gives the same term and gradient, and registers
   every term exactly once (no hook survives the forward);
@@ -213,6 +214,25 @@ def test_the_gradient_is_autograds_of_the_reference_and_the_points_add_up(tmp_pa
     _, _, gf = aux_gradient(tmp_path / "f", blocks=blocks, points=("ffn",))
     for n in g:
         assert torch.allclose(g[n], ga.get(n, 0 * g[n]) + gf.get(n, 0 * g[n]), rtol=1e-5, atol=1e-6), n
+
+
+def test_the_terms_backward_in_bfloat16_is_autograds_of_the_formula_on_the_same_values():
+    """The trainer's GPU path runs the residual writes in bfloat16 under autocast, where the tests above run float32:
+    the term's gradient at a bfloat16 module output is native autograd's of the same float32 arithmetic on the same
+    values, cast once to bfloat16 -- bit for bit at the rows, exactly zero elsewhere, in the output's dtype."""
+    torch.manual_seed(0)
+    out = (3 * torch.randn(2, 9, 32)).bfloat16().requires_grad_()
+    rows = torch.tensor([0, 3, 4, 10, 17])
+    target = torch.randn(5, 32).bfloat16()
+    inv = 1.0 / (target.float() ** 2).sum(-1)
+    MO._ModuleRowError.apply(out, rows, inv, target, torch.empty(5, 32, dtype=torch.bfloat16), None).backward()
+    ref = out.detach().clone().requires_grad_()
+    d = ref.reshape(-1, 32).index_select(0, rows).float() - target.float()
+    ((d * d).sum(-1) * inv).sum().backward()
+    assert out.grad.dtype == torch.bfloat16 and torch.equal(out.grad, ref.grad)
+    off = torch.ones(18, dtype=torch.bool)
+    off[rows] = False
+    assert not out.grad.reshape(-1, 32)[off].any() and out.grad.reshape(-1, 32)[rows].abs().sum() > 0
 
 
 def test_weight_zero_leaves_the_base_objective_and_its_gradient_exactly(tmp_path):

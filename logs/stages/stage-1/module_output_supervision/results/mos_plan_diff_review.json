@@ -1,0 +1,456 @@
+{
+ "schema": "aadistill.stage1.module_output_supervision.plan_diff_review/v1",
+ "plans": "review",
+ "review_plan": {
+  "path": "logs/stages/stage-1/module_output_supervision/plans/review/training_plan_mos_q24.json",
+  "sha256": "e0164fbd6d52d63e59ce401caf145ac39a5a892e9c8efb59e27121e1c7419056"
+ },
+ "expected_plan": {
+  "path": "logs/stages/stage-1/module_output_supervision/plans/expected/training_plan_mos_q24.json",
+  "sha256": "4e109a90e6fe3b7aaba607083bfaf35a9e527baa00457351550fb997c726e199"
+ },
+ "proposed_weight": 3.8,
+ "versus_expected": {
+  "leaves": [
+   {
+    "leaf": "coefficient.proposal.path",
+    "expected": "<absent>",
+    "review": "logs/stages/stage-1/module_output_supervision/results/mos_diagnostic_r1.json",
+    "in_frozen_leaves": true
+   },
+   {
+    "leaf": "coefficient.proposal.sha256",
+    "expected": "<absent>",
+    "review": "cabdb9d7722557bfc483592e803a31d8c38ec3cafa1bdb765a02cff41bde8077",
+    "in_frozen_leaves": true
+   },
+   {
+    "leaf": "coefficient.status",
+    "expected": "NOT FROZEN",
+    "review": "PROPOSED (rule revision r1): not frozen",
+    "in_frozen_leaves": true
+   },
+   {
+    "leaf": "coefficient.weight",
+    "expected": null,
+    "review": 3.8,
+    "in_frozen_leaves": true
+   },
+   {
+    "leaf": "status",
+    "expected": "EXPECTED: derived before the coefficient is frozen; loss.module_output.weight is null (the trainer refuses it) and the formal plan is derived from the frozen coefficient record",
+    "review": "REVIEW: the expected plan with the PROPOSED coefficient 3.8 (rule revision r1) in the coefficient's leaves; NOT FROZEN, not the formal plan, never issued",
+    "in_frozen_leaves": true
+   },
+   {
+    "leaf": "units.0.config.loss.module_output.weight",
+    "expected": null,
+    "review": 3.8,
+    "in_frozen_leaves": true
+   }
+  ],
+  "only_frozen_leaves": true
+ },
+ "versus_faa_q24": {
+  "arm": "mos_q24",
+  "unit": "mos_q24-s20260726",
+  "source_unit": "faa_ffn3200_q24-s20260726",
+  "source_plan": {
+   "path": "logs/stages/stage-1/ffn_attention_allocation/plans/training_plan_faa_ffn3200_q24.json",
+   "sha256": "b58942b08a0d447928817c8a7bdf9145aba9146790ebfe880630c026a6ca96fc"
+  },
+  "leaves_compared": 276,
+  "differing": [
+   {
+    "leaf": "units.0.arm",
+    "faa_q24": "faa_ffn3200_q24",
+    "this": "mos_q24",
+    "category": "run_identity",
+    "reason": "the arm name"
+   },
+   {
+    "leaf": "units.0.config.loss.module_output.combine",
+    "faa_q24": "<absent>",
+    "this": "point_mean_of_layer_means",
+    "category": "auxiliary_objective",
+    "reason": "the added module-output term (loss.module_output: points, layer map, rows, error, combine, weight)"
+   },
+   {
+    "leaf": "units.0.config.loss.module_output.error",
+    "faa_q24": "<absent>",
+    "this": "relative_squared_error_v1",
+    "category": "auxiliary_objective",
+    "reason": "the added module-output term (loss.module_output: points, layer map, rows, error, combine, weight)"
+   },
+   {
+    "leaf": "units.0.config.loss.module_output.layers",
+    "faa_q24": "<absent>",
+    "this": "same_index",
+    "category": "auxiliary_objective",
+    "reason": "the added module-output term (loss.module_output: points, layer map, rows, error, combine, weight)"
+   },
+   {
+    "leaf": "units.0.config.loss.module_output.points",
+    "faa_q24": "<absent>",
+    "this": [
+     "attention",
+     "ffn"
+    ],
+    "category": "auxiliary_objective",
+    "reason": "the added module-output term (loss.module_output: points, layer map, rows, error, combine, weight)"
+   },
+   {
+    "leaf": "units.0.config.loss.module_output.rows",
+    "faa_q24": "<absent>",
+    "this": "kd",
+    "category": "auxiliary_objective",
+    "reason": "the added module-output term (loss.module_output: points, layer map, rows, error, combine, weight)"
+   },
+   {
+    "leaf": "units.0.config.loss.module_output.weight",
+    "faa_q24": "<absent>",
+    "this": 3.8,
+    "category": "auxiliary_objective",
+    "reason": "the added module-output term (loss.module_output: points, layer map, rows, error, combine, weight)"
+   },
+   {
+    "leaf": "units.0.config.out_dir",
+    "faa_q24": "/workspace/ffn_attention_allocation/units/faa_ffn3200_q24-s20260726/train",
+    "this": "/workspace/module_output_supervision/units/mos_q24-s20260726/train",
+    "category": "run_identity",
+    "reason": "the unit's training directory on the pod"
+   },
+   {
+    "leaf": "units.0.config.run_name",
+    "faa_q24": "stage1_ffn_attention_allocation_faa_ffn3200_q24-s20260726",
+    "this": "stage1_module_output_supervision_mos_q24-s20260726",
+    "category": "run_identity",
+    "reason": "the run name (derived from the unit name)"
+   },
+   {
+    "leaf": "units.0.config.student_path",
+    "faa_q24": "/workspace/ffn_attention_allocation/init/faa_ffn3200_q24",
+    "this": "/workspace/module_output_supervision/init/mos_q24",
+    "category": "run_identity",
+    "reason": "the pod path the SAME init bytes are placed at (this study's pod root); the init's identity -- lineage.initialization, initialization.* -- is unchanged"
+   },
+   {
+    "leaf": "units.0.unit",
+    "faa_q24": "faa_ffn3200_q24-s20260726",
+    "this": "mos_q24-s20260726",
+    "category": "run_identity",
+    "reason": "the unit name (arm + seed)"
+   },
+   {
+    "leaf": "arm",
+    "faa_q24": "faa_ffn3200_q24",
+    "this": "mos_q24",
+    "category": "run_identity",
+    "reason": "the arm name"
+   },
+   {
+    "leaf": "coefficient.proposal.path",
+    "faa_q24": "<absent>",
+    "this": "logs/stages/stage-1/module_output_supervision/results/mos_diagnostic_r1.json",
+    "category": "auxiliary_objective",
+    "reason": "the coefficient's binding: the frozen record's path, sha256 and value (null while EXPECTED)"
+   },
+   {
+    "leaf": "coefficient.proposal.sha256",
+    "faa_q24": "<absent>",
+    "this": "cabdb9d7722557bfc483592e803a31d8c38ec3cafa1bdb765a02cff41bde8077",
+    "category": "auxiliary_objective",
+    "reason": "the coefficient's binding: the frozen record's path, sha256 and value (null while EXPECTED)"
+   },
+   {
+    "leaf": "coefficient.record",
+    "faa_q24": "<absent>",
+    "this": "configs/stages/stage-1/module_output_supervision/coefficient.json",
+    "category": "auxiliary_objective",
+    "reason": "the coefficient's binding: the frozen record's path, sha256 and value (null while EXPECTED)"
+   },
+   {
+    "leaf": "coefficient.sha256",
+    "faa_q24": "<absent>",
+    "this": null,
+    "category": "auxiliary_objective",
+    "reason": "the coefficient's binding: the frozen record's path, sha256 and value (null while EXPECTED)"
+   },
+   {
+    "leaf": "coefficient.status",
+    "faa_q24": "<absent>",
+    "this": "PROPOSED (rule revision r1): not frozen",
+    "category": "auxiliary_objective",
+    "reason": "the coefficient's binding: the frozen record's path, sha256 and value (null while EXPECTED)"
+   },
+   {
+    "leaf": "coefficient.weight",
+    "faa_q24": "<absent>",
+    "this": 3.8,
+    "category": "auxiliary_objective",
+    "reason": "the coefficient's binding: the frozen record's path, sha256 and value (null while EXPECTED)"
+   },
+   {
+    "leaf": "derivation_checks.faa_ffn3200_q24-s20260726.differs_from_source_unit",
+    "faa_q24": [
+     "lineage.initialization.model_safetensors_sha256",
+     "lineage.initialization.provenance.record",
+     "lineage.initialization.provenance.record_sha256",
+     "out_dir",
+     "run_name",
+     "student_path"
+    ],
+    "this": "<absent>",
+    "category": "run_identity",
+    "reason": "derived: this derivation's own comparison"
+   },
+   {
+    "leaf": "derivation_checks.faa_ffn3200_q24-s20260726.outside_declared",
+    "faa_q24": [],
+    "this": "<absent>",
+    "category": "run_identity",
+    "reason": "derived: this derivation's own comparison"
+   },
+   {
+    "leaf": "derivation_checks.faa_ffn3200_q24-s20260726.source_unit",
+    "faa_q24": "ffn_attention-s20260726",
+    "this": "<absent>",
+    "category": "run_identity",
+    "reason": "derived: this derivation's own comparison"
+   },
+   {
+    "leaf": "derivation_checks.mos_q24-s20260726.differs_from_source_unit",
+    "faa_q24": "<absent>",
+    "this": [
+     "loss.module_output",
+     "out_dir",
+     "run_name",
+     "student_path"
+    ],
+    "category": "run_identity",
+    "reason": "derived: this derivation's own comparison"
+   },
+   {
+    "leaf": "derivation_checks.mos_q24-s20260726.outside_declared",
+    "faa_q24": "<absent>",
+    "this": [],
+    "category": "run_identity",
+    "reason": "derived: this derivation's own comparison"
+   },
+   {
+    "leaf": "derivation_checks.mos_q24-s20260726.source_unit",
+    "faa_q24": "<absent>",
+    "this": "faa_ffn3200_q24-s20260726",
+    "category": "run_identity",
+    "reason": "derived: this derivation's own comparison"
+   },
+   {
+    "leaf": "derived_from.path",
+    "faa_q24": "logs/stages/stage-1/single_operator_budget/plans/training_plan_ffn_attention.json",
+    "this": "logs/stages/stage-1/ffn_attention_allocation/plans/training_plan_faa_ffn3200_q24.json",
+    "category": "run_identity",
+    "reason": "the source plan (FAA's Q24 plan itself)"
+   },
+   {
+    "leaf": "derived_from.sha256",
+    "faa_q24": "92318efb71034bbd650d6f7225d9c937f40d5a1771d0319d2bbf941f6fcb7502",
+    "this": "b58942b08a0d447928817c8a7bdf9145aba9146790ebfe880630c026a6ca96fc",
+    "category": "run_identity",
+    "reason": "the source plan (FAA's Q24 plan itself)"
+   },
+   {
+    "leaf": "design_sha256",
+    "faa_q24": "a9bbab6990795b64c94dd840b219d155caaec78292aca58e7d1ea92db88a0c19",
+    "this": "d8d0c8b1529ad6b59f1840a012c690d1c59d597011f0dfc4b052edd6385f3f19",
+    "category": "run_identity",
+    "reason": "this study's design"
+   },
+   {
+    "leaf": "execution.deviation",
+    "faa_q24": "the CUDA caching allocator's expandable segments, pre-registered for BOTH new arms alike before the first step (maintainer brief 2026-12-23, item 7): an execution setting of the trainer process only, never in a unit's config or its hash; the data, steps, sequence length, effective batch size, attention, loss and optimizer are the central unit's. It changes how the allocator maps memory, not the arithmetic; no bitwise equality with a run without it is claimed, and it does not guarantee that the arm fits: each unit's first four steps measure its peak and an out-of-memory error follows the design's training.memory.on_oom. The central arm trained without it",
+    "this": "none from the comparator: the CUDA caching allocator's expandable segments, the setting FAA's Q24 unit trained under (configs/stages/stage-1/ffn_attention_allocation/execution.json :: arms.faa_ffn3200_q24), carried unchanged so the two units differ only by the auxiliary objective. An execution setting of the trainer process only, never in the unit's config or its hash; it changes how the allocator maps memory, not the arithmetic, and it does not guarantee that the arm fits: the diagnostic's engineering steps measure the peak with the term, and an out-of-memory error follows the design's training.memory.on_oom",
+    "category": "execution_implementation",
+    "reason": "the same trainer environment (expandable segments) from this study's own execution file"
+   },
+   {
+    "leaf": "execution.evidence.supported_in_this_environment",
+    "faa_q24": "the same pod image and training environment ran 9,701-step trainings with PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True: V2-D (dmr1_loop_train_20261129_142639), V3-MSE-R (v3_mse_train_20261212_122313), the FL pair (v3_mse_fl_train_20261215_153450) and FL-Next (v3_mse_fl_next_train_20261219_124641), no out-of-memory error in any",
+    "this": "the same pod image and training environment ran 9,701-step trainings with PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True: V2-D (dmr1_loop_train_20261129_142639), V3-MSE-R (v3_mse_train_20261212_122313), the FL pair (v3_mse_fl_train_20261215_153450) and FL-Next (v3_mse_fl_next_train_20261219_124641), no out-of-memory error in any; FAA's Q24 itself (faa_train_20261223_170329), 9,701 steps, no out-of-memory error",
+    "category": "execution_implementation",
+    "reason": "the same trainer environment (expandable segments) from this study's own execution file"
+   },
+   {
+    "leaf": "execution.evidence.why_here",
+    "faa_q24": "the 24-head arm's estimated peak leaves 1.33 GiB expected and -0.91 GiB conservative on the L40S (plans/structures.json :: arms.faa_ffn3200_q24.memory); the central arm's least free memory was 0.99 GiB; both arms carry the same setting so the two new arms differ only in structure",
+    "this": "Q24's measured least free device memory was 1.20 GiB (its first four steps' probes); the term's own device memory is transient (results/mos_memory.json), measured before the formal training by the diagnostic",
+    "category": "execution_implementation",
+    "reason": "the same trainer environment (expandable segments) from this study's own execution file"
+   },
+   {
+    "leaf": "execution.source.path",
+    "faa_q24": "configs/stages/stage-1/ffn_attention_allocation/execution.json",
+    "this": "configs/stages/stage-1/module_output_supervision/execution.json",
+    "category": "execution_implementation",
+    "reason": "the same trainer environment (expandable segments) from this study's own execution file"
+   },
+   {
+    "leaf": "execution.source.sha256",
+    "faa_q24": "8c33e2d8a1c797ece528f9acbe44cf25b82316536b3aaabf017b5225a1c76ef6",
+    "this": "f072aa0fef2c7a27177f70c047fa8ae68bbc495e7fb8913e791edc3271921d44",
+    "category": "execution_implementation",
+    "reason": "the same trainer environment (expandable segments) from this study's own execution file"
+   },
+   {
+    "leaf": "pod_root",
+    "faa_q24": "/workspace/ffn_attention_allocation",
+    "this": "/workspace/module_output_supervision",
+    "category": "run_identity",
+    "reason": "the output path on the pod"
+   },
+   {
+    "leaf": "relay_prefix_root",
+    "faa_q24": "durable/stage1_ffn_attention_allocation",
+    "this": "durable/stage1_module_output_supervision",
+    "category": "run_identity",
+    "reason": "the output path on the relay"
+   },
+   {
+    "leaf": "status",
+    "faa_q24": "<absent>",
+    "this": "REVIEW: the expected plan with the PROPOSED coefficient 3.8 (rule revision r1) in the coefficient's leaves; NOT FROZEN, not the formal plan, never issued",
+    "category": "auxiliary_objective",
+    "reason": "EXPECTED while the coefficient is not frozen"
+   },
+   {
+    "leaf": "study_id",
+    "faa_q24": "FAA",
+    "this": "MOS",
+    "category": "run_identity",
+    "reason": "the study"
+   },
+   {
+    "leaf": "unit_order",
+    "faa_q24": [
+     "faa_ffn3200_q24-s20260726"
+    ],
+    "this": [
+     "mos_q24-s20260726"
+    ],
+    "category": "run_identity",
+    "reason": "the arm's one unit"
+   }
+  ],
+  "by_category": {
+   "auxiliary_objective": [
+    "units.0.config.loss.module_output.combine",
+    "units.0.config.loss.module_output.error",
+    "units.0.config.loss.module_output.layers",
+    "units.0.config.loss.module_output.points",
+    "units.0.config.loss.module_output.rows",
+    "units.0.config.loss.module_output.weight",
+    "coefficient.proposal.path",
+    "coefficient.proposal.sha256",
+    "coefficient.record",
+    "coefficient.sha256",
+    "coefficient.status",
+    "coefficient.weight",
+    "status"
+   ],
+   "diagnostic": [],
+   "execution_implementation": [
+    "execution.deviation",
+    "execution.evidence.supported_in_this_environment",
+    "execution.evidence.why_here",
+    "execution.source.path",
+    "execution.source.sha256"
+   ],
+   "run_identity": [
+    "units.0.arm",
+    "units.0.config.out_dir",
+    "units.0.config.run_name",
+    "units.0.config.student_path",
+    "units.0.unit",
+    "arm",
+    "derivation_checks.faa_ffn3200_q24-s20260726.differs_from_source_unit",
+    "derivation_checks.faa_ffn3200_q24-s20260726.outside_declared",
+    "derivation_checks.faa_ffn3200_q24-s20260726.source_unit",
+    "derivation_checks.mos_q24-s20260726.differs_from_source_unit",
+    "derivation_checks.mos_q24-s20260726.outside_declared",
+    "derivation_checks.mos_q24-s20260726.source_unit",
+    "derived_from.path",
+    "derived_from.sha256",
+    "design_sha256",
+    "pod_root",
+    "relay_prefix_root",
+    "study_id",
+    "unit_order"
+   ]
+  },
+  "plan_fields_equal": {
+   "schema": true,
+   "seed_order": true,
+   "units_dir": true,
+   "durability": true,
+   "evaluation_protocol": true,
+   "checkpoint_policy": true,
+   "init_record": true,
+   "seed_policy": true
+  },
+  "same_as_faa_q24": {
+   "effective_schedule": true,
+   "evaluations": true,
+   "kind": true,
+   "seed": true,
+   "initialization": true,
+   "lineage": true,
+   "config_outside_declared": {
+    "stage": true,
+    "teacher": true,
+    "data_dir": true,
+    "groups": true,
+    "packing": true,
+    "block_len": true,
+    "dtype": true,
+    "autocast_bf16": true,
+    "gradient_checkpointing": true,
+    "device": true,
+    "seed": true,
+    "trainable_patterns": true,
+    "optim": true,
+    "schedule": true,
+    "batch": true,
+    "checkpoint": true,
+    "intervals": true,
+    "rung": true,
+    "val_blocks": true,
+    "tokenizer_source": true,
+    "tokenizer_sha256": true,
+    "lineage": true
+   },
+   "loss_outside_module_output": {
+    "ce_weight": true,
+    "kd_weight": true,
+    "kd_temperature": true,
+    "kd_scope": true,
+    "kd_support": true
+   }
+  },
+  "not_allowed": [],
+  "ok": true
+ },
+ "pending_before_freeze": {
+  "requires": [
+   "the maintainer's approval of the proposal (freeze --decision)",
+   "every hard check passed on the sealed records",
+   "every open item RESOLVED in this record",
+   "this tree's identity (design, implementation, inputs) the sealed measurement's: the sealed rho is never applied to another computation; a change of the loss, the reduction or the actual gradient needs a new measurement"
+  ],
+  "open_items": [
+   "joint_split_consistency"
+  ]
+ },
+ "formal_plan_now": [
+  "the coefficient is not frozen (configs/stages/stage-1/module_output_supervision/coefficient.json does not exist): no formal plan"
+ ],
+ "authorizes": "nothing: the issue reads only the formal plan, which derives only from a frozen coefficient"
+}

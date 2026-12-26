@@ -21,11 +21,16 @@ DESIGN = CONFIGS / "design.json"
 #: the frozen coefficient: written only by `diagnostic.py freeze` after the maintainer's review of the diagnostic
 COEFFICIENT = CONFIGS / "coefficient.json"
 EXECUTION = CONFIGS / "execution.json"
+#: the maintainer's later revision of the coefficient's decision rule (r1, 2026-12-26): never part of the design, so the
+#: sealed measurement keeps its own identity (`diagnostic.revise`)
+REVISION = CONFIGS / "rule_revision.json"
 LOGS = REPO / "logs/stages/stage-1/module_output_supervision"
 DOCS = REPO / "docs/stages/stage-1/module_output_supervision"
 RESULTS = LOGS / "results"
 #: the plan before the coefficient is frozen: every field but the coefficient (`plans.py`)
 EXPECTED_PLANS = LOGS / "plans/expected"
+#: the plan with a PROPOSED coefficient, for review only (`plans.py review`): never the formal plan, never issued
+REVIEW_PLANS = LOGS / "plans/review"
 
 
 class MOSError(RuntimeError):

@@ -2,7 +2,7 @@
  "schema": "aadistill.dmr1.proposal/v1",
  "study": "MOS",
  "status": "proposed",
- "recorded_utc": "2026-12-26T10:46:15",
+ "recorded_utc": "2026-12-26T11:45:54",
  "gpus": {
   "NVIDIA L40S": 1.11
  },
@@ -255,8 +255,8 @@
    "rule": "the training session's need against the relay's live headroom; FAA's Q24 init is read from FAA's prefix (no new copy); nothing moved, retired or bought here"
   },
   "dev_box": {
-   "free_bytes": 60654137344,
-   "free_gib": 56.49,
+   "free_bytes": 60412792832,
+   "free_gib": 56.26,
    "evidence_bound_bytes": {
     "mos_diag": 536870912,
     "mos_train": 1610612736
@@ -271,30 +271,40 @@
   }
  },
  "funding": {
-  "diag_need_usd": 2.3257,
-  "both_need_usd": 35.7734,
+  "diag_need_usd": 1.0,
+  "both_need_usd": 34.4477,
   "still_to_spend": {
-   "diag_usd": 1.3257,
+   "diag_usd": 0.0,
    "train_usd": 33.4477,
    "reserve_usd": 1.0
   },
+  "released": {
+   "diag_usd": 1.3257,
+   "by_run": "mos_diag_20261226_102213",
+   "rule": "the diagnostic completed: its unspent ceiling funds nothing and is not planned"
+  },
   "project_cap_usd": 1565.0,
   "project_remaining_usd": 19.1831,
-  "balance_usd": 19.2401775724,
+  "balance_usd": 19.1929530196,
   "committed_usd": 1545.8169,
   "diag_shortfall": {
    "project_cap_usd": 0.0,
    "balance_usd": 0.0
   },
   "both_shortfall": {
-   "project_cap_usd": 16.5903,
-   "balance_usd": 16.5332
+   "project_cap_usd": 15.2646,
+   "balance_usd": 15.2547
   },
   "proposed_for_training": {
    "project_cap_raise_usd": 20,
    "top_up_usd": 20,
    "rule": "each shortfall rounded UP to the next $5; nothing raised or topped up here: the maintainer decides"
   },
-  "no_transfer": "FAA's kind remainders ($1.34 build, $13.84 train) fund nothing: each kind here is funded by its own grant"
+  "no_transfer": "FAA's kind remainders ($1.34 build, $13.84 train) fund nothing: each kind here is funded by its own grant",
+  "check": {
+   "need_usd": 2.1822,
+   "shortfall_usd": 0.0,
+   "rule": "the check's cap and the $1.00 reserve against what the project cap leaves; mos_diag's remainder funds nothing outside its granted scope"
+  }
  }
 }

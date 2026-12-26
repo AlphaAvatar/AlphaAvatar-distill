@@ -111,3 +111,52 @@
   revision directions are listed for discussion in DIAGNOSTIC.md section 8, none executed.
 - Risks: none outstanding; the diagnostic kind's remaining $1.3257 funds nothing without a new decision.
 - Revisit when: the maintainer reviews DIAGNOSTIC.md.
+
+## 2026-12-26 (UTC) — Rule revision r1: five former criteria descriptive, correctness hard; lambda 3.8 PROPOSED (not frozen); review plan; joint / split consistency OPEN
+
+- Context: the maintainer's review of 6d4abfaa. The original NO COEFFICIENT was given by the seven hard suitability
+  criteria registered in design d8d0c8b1 (round f161a328); the sealed measurements, the sealed analysis
+  (`results/mos_diagnostic.json`, sha256 36a42047...) and that conclusion stay as they are. $0 throughout: no GPU
+  session, no training or evaluation, no change of the project cap.
+- Decision (the maintainer's): the later decision rule changes; the loss's mathematical definition does not (per
+  valid token ||s - t||^2 / ||t||^2 at the o_proj / down_proj outputs before the residual adds, attention and FFN
+  one half each, the registered mean over blocks, the KD mask and the whole-batch reduction; no epsilon, clamp,
+  unit-normalization or projection). The per-module / per-batch whole-energy normalization is not adopted and not
+  prepared. Five former criteria (low-energy error share, single-unit share, low-energy gradient share, batch spread,
+  point cancellation) become descriptive readings with their values, definitions and historical thresholds: the 10% /
+  1% / 3x / 0.5 thresholds were never linked by measurement to a training failure. Hard (not weakened): identity and
+  evidence, finiteness, the loss definition, reduction / weights / points / rows, the backward. Recorded in
+  `configs/.../rule_revision.json` (r1), outside the design so the sealed records keep their own identity; the
+  revised analysis (`diagnostic.py revise`, `results/mos_diagnostic_r1.json`) re-derives the sealed analysis under
+  the sealed identity, equal in full, before reading anything new.
+- Readings ($0, sealed records): every hard check that the records can decide passes -- the trainer's per-term values
+  equal the float64 formula recomputed from the independently captured rows to <= 1.16e-7 (L_aux <= 1.2e-8; a-priori
+  float32 bound 3.67e-4); weights, points, rows and the reduction check exactly; the forward of the joint and split
+  passes is bit-identical. The joint / split gradient difference (0.87%-3.28%) is structured by depth: 0.22%-0.33% at
+  the last block (the size of one bfloat16 rounding), 0.89%-5.21% at block 0, blocks 0-1 carrying 59%-81% of it; norms
+  agree within 1.35%, cos(x, S) >= 0.99956. A 36-block toy on the trainer's path is linear to ~5e-7 in float32 and shows
+  the same depth pattern at 0.5% in bfloat16 (`results/mos_numerics_cpu.json`), but not the real model's 1%-5% at
+  blocks 0-1. No implementation error that changes the loss, the reduction or the gradient was found: the old
+  calibration data stand (this tree's identity is the sealed one). The registered linearity rule's premise ("GPU
+  nondeterminism only") omitted deterministic bfloat16 rounding.
+- Proposal: lambda = 0.25 / median rho = 0.25 / 0.066340 = 3.7685 -> 3.8 (the registered rule; 0.25 a one-time
+  empirical calibration convention, 3.8 a fixed coefficient and not an optimum, the ratio describing the raw
+  pre-clip gradients of the 8 init batches only, no grid search, no separate attention / FFN coefficients). PROPOSED,
+  not frozen; `freeze` refuses while `open_items.joint_split_consistency` is OPEN.
+- Review plan: `plans/review/training_plan_mos_q24.json` = the expected plan with 3.8 in the coefficient's leaves (6
+  leaves differ, all inside the frozen-leaf set); against FAA's Q24 plan 37 of 276 leaves differ, all classified.
+  The formal plan does not derive; the issue refuses.
+- GPU check (prepared, NOT run, not authorized): batch 1212 only -- M1 the same bfloat16 path twice (run-to-run
+  variation), M2 a float32 student reference on the batch cut to its first 4,096 positions (implementation); outcome
+  bands registered before any run (fp32 linearity <= 1e-4 explained / between 1e-4 and 1e-2 unexplained / >= 1e-2 a
+  defect). Quote: $0.41 expected, $1.1822 cap; mos_diag's remainder does not fund it.
+- Also fixed: the MOS test that still asserted the pre-diagnostic engineering refusal (stale since 6d4abfaa: only
+  the docs tests ran then); the quote now releases a completed kind's unspent ceiling from its closeout (training
+  need $34.4477, short $15.2646).
+- Alternatives considered: raising the linearity threshold to cover the readings (refused by the brief); treating
+  the 3.28% as an implementation failure or as the method failing (not supported); re-measuring all 8 batches
+  (unneeded).
+- Risks: the 1%-5% at blocks 0-1 is not reproduced at $0; CUDA-only paths (pinned async copies, CUDA index_add_, SDPA
+  backward) are reviewed, not tested; run-to-run variation unmeasured.
+- Revisit when: the maintainer decides on lambda 3.8, on the open item (on this evidence or after the GPU check), and
+  on the training funds.

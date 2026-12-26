@@ -207,7 +207,9 @@ def test_the_training_issue_refuses_while_lambda_is_not_frozen_and_the_diagnosti
     pos = {"account_pods": [], "account_volumes": []}
     t = L.train_ready(None, {"position": pos}, dev=dev)
     assert not t["ok"] and any("NOT FROZEN" in p for p in t["problems"])
-    assert t["checks"]["formal_plan"] and t["checks"]["engineering"]
+    assert t["checks"]["formal_plan"]
+    #: the engineering steps are re-derived from the secured records wherever they are read (never a stamp)
+    assert t["checks"]["engineering"] == L.engineering_problems()
     dg = L.diag_ready(None, {"position": pos}, dev=dev)
     assert dg["ok"], dg["problems"]
     assert L.VARIANT.kinds == ("mos_diag", "mos_train") and L.VARIANT.train_kinds == {"mos_train": ("mos_q24",)}
@@ -310,7 +312,8 @@ class Tiny:
         tr = Trainer(cfg, s, self.blocks, None, teacher=t, device="cpu")
         DR.guard(tr)
         return types.SimpleNamespace(student=s, teacher=t, train=self.blocks, init_dir=self.init_dir, trainer=tr,
-                                     identity={"student": "tiny"}, make_trainer=Trainer, make_student=fresh,
+                                     identity={"student": "tiny", "teacher": {"hidden_size": 32}},
+                                     make_trainer=Trainer, make_student=fresh,
                                      inputs=dict(self.inputs), init_sha256=self.inputs["init_model_safetensors_sha256"])
 
     def run(self, run_id: str, *, resume=None, scr=None):
@@ -439,6 +442,134 @@ def test_counterexample_a_corrected_engineering_record_or_a_failed_report_freeze
     assert any("not COMPLETE" in x for x in G.coefficient_problems(w.root))
     rp.write_bytes(rep_bytes)
     assert G.coefficient_problems(w.root) == []
+
+
+def _revision_in(root, sealed: dict, proposal: float, resolved: bool = False) -> dict:
+    """The real rule revision, bound to the tiny world's sealed analysis and its rule value (an absolute path is not
+    needed: the revision binds by sha256)."""
+    rv = _j(C.REVISION)
+    rv["sealed"].update(analysis_sha256=C.sha256_file(root / C.rel(C.RESULTS / G.RESULT)),
+                        design_sha256=sealed["design_sha256"])
+    rv["coefficient"]["proposal"] = proposal
+    if resolved:
+        rv["open_items"]["joint_split_consistency"].update(status="RESOLVED", resolution="test: resolved")
+    (root / C.rel(C.REVISION)).write_text(json.dumps(rv))
+    return rv
+
+
+def _write_revised(root):
+    from aadistill.training.train import _strict
+    doc = G.revise(root)
+    C.write_json(root / C.rel(C.RESULTS / G.R1_RESULT), _strict(doc))
+    return doc
+
+
+def test_the_rule_revision_reads_the_sealed_records_under_their_own_identity_and_gates_only_correctness(
+        tmp_path, monkeypatch):
+    import statistics
+    w = Tiny(tmp_path, monkeypatch, permissive=False)              #: the registered thresholds: they may fail here
+    _code, out = w.run("mos_diag_t1")
+    sealed = _freeze_in(w.root, out)
+    lam = G.round_sig(0.25 / statistics.median(b["geometry"]["rho_aux"] for b in sealed["batches"]))
+    _revision_in(w.root, sealed, lam)
+    doc = _write_revised(w.root)
+    assert {k: v["passed"] for k, v in doc["hard_checks"].items()} == {
+        "identity_and_evidence": True, "finite": True, "loss_definition": True, "reduction_weights_points_rows": True,
+        "backward": None}
+    assert set(doc["descriptive"]) == set(G.DESCRIPTIVE) and doc["sealed"]["conclusion"] == sealed["coefficient"]["status"]
+    assert doc["coefficient"]["value"] == lam and doc["coefficient"]["agrees_with_proposal"]
+    assert doc["joint_split"]["summary"]["forward_terms_bit_identical_every_batch"]
+    assert doc["open_items"] == ["joint_split_consistency"] and doc["tree_identity"]["equal"]
+    with pytest.raises(C.MOSError, match="open items not resolved"):  #: an open item refuses the freeze
+        G.freeze("maintainer 2026-12-27: freeze lambda", w.root)
+    _revision_in(w.root, sealed, lam, resolved=True)
+    _write_revised(w.root)
+    rec = G.freeze("maintainer 2026-12-27: freeze lambda", w.root)
+    assert rec["weight"] == lam and rec["rule_revision"]["id"] == "r1" and rec["identity"] == sealed["identity"]
+    C.write_json(w.root / C.rel(C.COEFFICIENT), rec)
+    assert G.coefficient_problems(w.root) == []
+    #: counterexample: this tree's implementation is no longer the measured one -- the sealed records still verify
+    #: under their own identity, but their rho is never applied to the other computation
+    real = w.DR.implementation_identity()
+    other = copy.deepcopy(real)
+    other["files_sha256"]["src/aadistill/training/module_output.py"] = "0" * 64
+    monkeypatch.setattr(w.DR, "implementation_identity", lambda: other)
+    again = G.revise(w.root)
+    assert again["hard_checks"]["identity_and_evidence"]["passed"] and not again["tree_identity"]["equal"]
+    assert any("never applied to another computation" in x for x in G.coefficient_problems(w.root))
+    monkeypatch.setattr(w.DR, "implementation_identity", lambda: real)
+    #: counterexample: a later design never re-stamps the sealed records as its own
+    d = _j(w.root / C.rel(C.DESIGN))
+    d["diagnostic"]["suitability"]["criteria"]["single_unit_share_max"] = 0.5
+    w.write_design(d)
+    with pytest.raises(C.MOSError, match="not the sealed measurement's"):
+        G.revise(w.root)
+    w.write_design(_tiny_design(w.blocks, w.inputs))
+    #: counterexample: the sealed analysis rewritten is not the one the revision binds
+    sp = w.root / C.rel(C.RESULTS / G.RESULT)
+    kept = sp.read_bytes()
+    sp.write_text(json.dumps({**json.loads(kept), "computed_utc": "2026-12-27T00:00:00Z"}))
+    with pytest.raises(C.MOSError, match="not the sealed analysis the revision binds"):
+        G.revise(w.root)
+    sp.write_bytes(kept)
+    assert G.coefficient_problems(w.root) == []
+
+
+def test_the_revisions_hard_checks_fail_on_a_wrong_value_weight_point_or_row_set(tmp_path, monkeypatch):
+    import numpy as np
+    w = Tiny(tmp_path, monkeypatch)
+    _code, out = w.run("mos_diag_t1")
+    recs, npz, _rep = G._sealed_records(out, _j(w.root / C.rel(C.DESIGN)))
+    assert G.loss_definition(recs, npz, 32)["passed"] and G.reduction_checks(recs)["passed"]
+
+    def broken(f):
+        r = copy.deepcopy(recs)
+        f(r[0]["passes"])
+        return r
+    t0 = recs[0]["terms"][0]
+    bad_value = broken(lambda P: P["aux"]["module_by_term"].__setitem__(t0, P["aux"]["module_by_term"][t0] * 1.001))
+    assert not G.loss_definition(bad_value, npz, 32)["passed"]       #: a value off the formula by 1e-3
+    for f, why in ((lambda P: P["attention"].__setitem__("module_sum", 2 * P["attention"]["module_sum"]),
+                    "weights 1 / (P L_p)"),                          #: one point weighted as if alone (1 / L)
+                   (lambda P: P["ffn"].__setitem__("module_points", ["attention", "ffn"]), "built"),
+                   (lambda P: P["aux"].__setitem__("module_total", P["aux"]["module_total"] - 1), "KD rows"),
+                   (lambda P: P["attention"].__setitem__("ce_sum", 1.0), "CE / KD"),
+                   (lambda P: P["ffn"]["module_by_term"].__setitem__(
+                       next(iter(P["ffn"]["module_by_term"])), 0.5), "not the whole term's")):
+        got = G.reduction_checks(broken(f))
+        assert not got["passed"] and any(why in x for x in got["problems"]), (why, got)
+    z = [dict(x) for x in npz]
+    z[0]["e64"] = np.where(np.arange(z[0]["e64"].shape[1]) == 0, 0.0, z[0]["e64"])
+    assert not G.loss_definition(recs, z, 32)["passed"]                 #: a zero energy is never a pass
+
+
+def test_the_committed_revised_analysis_binds_this_revision_and_the_sealed_analysis():
+    a, rv = _j(C.RESULTS / G.R1_RESULT), _j(C.REVISION)
+    assert a["revision"] == {"path": C.rel(C.REVISION), "sha256": C.sha256_file(C.REVISION), "id": rv["id"]}
+    assert a["sealed"]["sha256"] == rv["sealed"]["analysis_sha256"] == C.sha256_file(C.RESULTS / G.RESULT)
+    assert a["sealed"]["identity"]["design_sha256"] == rv["sealed"]["design_sha256"] == C.sha256_file(C.DESIGN)
+    assert a["coefficient"]["value"] == rv["coefficient"]["proposal"] == 3.8
+    assert "NO COEFFICIENT" in _j(C.RESULTS / G.RESULT)["coefficient"]["status"]   #: the sealed conclusion stands
+    assert all(a["hard_checks"][k]["passed"] for k in ("identity_and_evidence", "finite", "loss_definition",
+                                                        "reduction_weights_points_rows"))
+    assert a["open_items"] == sorted(k for k, v in rv["open_items"].items() if v["status"] != "RESOLVED")
+    assert C.frozen_coefficient() is None                               #: proposed, never frozen here
+
+
+def test_the_review_plan_is_the_expected_plan_with_the_proposal_in_the_coefficient_leaves_and_issues_nothing():
+    from stages.module_output_supervision import launch as L
+    assert P.check_review() == []
+    doc = _j(P.review_path())
+    assert doc["units"][0]["config"]["loss"]["module_output"]["weight"] == 3.8 and doc["status"].startswith("REVIEW")
+    moved = P._moved(_j(P.expected_path()), doc)
+    assert moved and all(m["in_frozen_leaves"] for m in moved)
+    assert P.plan_diff(doc)["ok"]
+    assert P.review_path() != P.formal_path() and not P.formal_path().exists()
+    with pytest.raises(PL.PlanError, match="not frozen"):
+        P.formal()
+    t = L.train_ready(None, {"position": {"account_pods": [], "account_volumes": []}},
+                      dev={"free_bytes": 10 ** 12, "free_gib": 931})
+    assert not t["ok"] and any("NOT FROZEN" in p for p in t["problems"])
 
 
 def _archive(w, run_id, scr, monkeypatch):

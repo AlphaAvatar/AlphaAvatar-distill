@@ -1,14 +1,14 @@
 {
  "schema": "aadistill.stage1.module_output_supervision.quote/v1",
- "recorded_utc": "2026-12-26T10:46:56Z",
+ "recorded_utc": "2026-12-26T11:47:24Z",
  "readings": {
   "position": {
-   "fetched_utc": "2026-12-26T10:46:15+00:00",
-   "provider_billed_usd": 1545.3101,
+   "fetched_utc": "2026-12-26T11:45:54+00:00",
+   "provider_billed_usd": 1545.8066,
    "committed_usd": 1545.8169,
    "project_cap_usd": 1565.0,
    "project_remaining_usd": 19.1831,
-   "balance_usd": 19.2401775724,
+   "balance_usd": 19.1929530196,
    "account_pods": [],
    "account_volumes": [],
    "spend_per_hour": 0.0
@@ -20,42 +20,26 @@
    "refused_at_gib": 46.938,
    "used_bytes": 43582261854,
    "used_gib": 40.589,
-   "utc": "2026-12-26T10:46:54Z",
+   "utc": "2026-12-26T11:46:38Z",
    "rule": "LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)",
    "lfs_paths_rule": "[sha256, bytes, paths of the whole tree referencing it] for every LFS path of at least 67108864 B or under ['durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/', 'durable/stage1_depth_recurrence/depth_loop_rfl_mse/', 'durable/stage1_depth_recurrence/depth_loop_ufl_mse/', 'transfer/stage1_depth_recurrence/ufl_merge_train_20261218_114503/', 'durable/stage1_module_output_supervision/']; 285 smaller paths are in used_bytes only"
   },
   "dev_box": {
    "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
-   "free_bytes": 60654137344,
-   "free_gib": 56.49,
+   "free_bytes": 60412792832,
+   "free_gib": 56.26,
    "peak_evidence_gib": 1.5,
-   "margin_after_peak_gib": 54.99,
-   "utc": "2026-12-26T10:46:54Z",
+   "margin_after_peak_gib": 54.76,
+   "utc": "2026-12-26T11:46:38Z",
    "note": "the filesystem is shared with another project; its use moves without this project"
   },
   "l40s": {
-   "read_utc": "2026-12-26T10:46:56Z",
+   "read_utc": "2026-12-26T11:46:39Z",
    "secure_price_per_hour": 1.09,
    "stock": "Low",
    "datacenters": [
     {
-     "dataCenterId": "EU-NL-1",
-     "stockStatus": "Low"
-    },
-    {
-     "dataCenterId": "EUR-IS-1",
-     "stockStatus": "Low"
-    },
-    {
-     "dataCenterId": "EUR-IS-2",
-     "stockStatus": "Low"
-    },
-    {
-     "dataCenterId": "OC-AU-1",
-     "stockStatus": "Low"
-    },
-    {
-     "dataCenterId": "US-TX-4",
+     "dataCenterId": "US-NC-1",
      "stockStatus": "Low"
     }
    ],
@@ -198,6 +182,48 @@
    "all_in_usd": 33.4477
   }
  },
+ "numerics_check": {
+  "what": "the minimal GPU check of the joint / split consistency on batch 1212 (DIAGNOSTIC.md section 7); priced only: no kind, no proposal, no grant",
+  "gpus": 1,
+  "price_per_hour": 1.11,
+  "container_disk_gb": 100,
+  "measured_from": {
+   "run": "mos_diag_20261226_102213",
+   "batch": 1212,
+   "minutes": {
+    "setup": 5.83,
+    "fetch": 0.68,
+    "load": 0.48,
+    "same_path_repeats": 1.68
+   }
+  },
+  "assumed_minutes": {
+   "reference_passes": 3.0,
+   "report": 0.5
+  },
+  "parts_minutes_expected": {
+   "fetch": 0.68,
+   "load": 0.48,
+   "same_path_repeats": 1.68,
+   "reference_passes": 3.0,
+   "report": 0.5
+  },
+  "driver_minutes_expected": 6.3,
+  "bound_factor": 1.5,
+  "driver_minutes": 9.4,
+  "expected_minutes_billed": 22.1,
+  "expected_usd": 0.41,
+  "cap": {
+   "hard_terminate_minutes": 61.9,
+   "disk_gb": 100,
+   "billable_minutes": 63.12,
+   "price_per_hour": 1.11,
+   "container_disk_gb": 100,
+   "gpu_usd": 1.1677,
+   "disk_usd": 0.0144,
+   "all_in_usd": 1.1822
+  }
+ },
  "storage": {
   "relay": {
    "live": {
@@ -299,8 +325,8 @@
    "rule": "the training session's need against the relay's live headroom; FAA's Q24 init is read from FAA's prefix (no new copy); nothing moved, retired or bought here"
   },
   "dev_box": {
-   "free_bytes": 60654137344,
-   "free_gib": 56.49,
+   "free_bytes": 60412792832,
+   "free_gib": 56.26,
    "evidence_bound_bytes": {
     "mos_diag": 536870912,
     "mos_train": 1610612736
@@ -315,31 +341,41 @@
   }
  },
  "funding": {
-  "diag_need_usd": 2.3257,
-  "both_need_usd": 35.7734,
+  "diag_need_usd": 1.0,
+  "both_need_usd": 34.4477,
   "still_to_spend": {
-   "diag_usd": 1.3257,
+   "diag_usd": 0.0,
    "train_usd": 33.4477,
    "reserve_usd": 1.0
   },
+  "released": {
+   "diag_usd": 1.3257,
+   "by_run": "mos_diag_20261226_102213",
+   "rule": "the diagnostic completed: its unspent ceiling funds nothing and is not planned"
+  },
   "project_cap_usd": 1565.0,
   "project_remaining_usd": 19.1831,
-  "balance_usd": 19.2401775724,
+  "balance_usd": 19.1929530196,
   "committed_usd": 1545.8169,
   "diag_shortfall": {
    "project_cap_usd": 0.0,
    "balance_usd": 0.0
   },
   "both_shortfall": {
-   "project_cap_usd": 16.5903,
-   "balance_usd": 16.5332
+   "project_cap_usd": 15.2646,
+   "balance_usd": 15.2547
   },
   "proposed_for_training": {
    "project_cap_raise_usd": 20,
    "top_up_usd": 20,
    "rule": "each shortfall rounded UP to the next $5; nothing raised or topped up here: the maintainer decides"
   },
-  "no_transfer": "FAA's kind remainders ($1.34 build, $13.84 train) fund nothing: each kind here is funded by its own grant"
+  "no_transfer": "FAA's kind remainders ($1.34 build, $13.84 train) fund nothing: each kind here is funded by its own grant",
+  "check": {
+   "need_usd": 2.1822,
+   "shortfall_usd": 0.0,
+   "rule": "the check's cap and the $1.00 reserve against what the project cap leaves; mos_diag's remainder funds nothing outside its granted scope"
+  }
  },
  "coefficient": "NOT FROZEN",
  "authorizes": "nothing"
