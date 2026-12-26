@@ -234,20 +234,18 @@ def _tiny_blocks():
 
 
 def _tiny_design(blocks, inputs):
-    from aadistill.training.train import prediction_mask, stream_block_indices
+    from stages.module_output_supervision import design as D
+    from test_module_output import cfg as mcfg, module_cfg
     d = copy.deepcopy(_j(C.DESIGN))
     ids, mask, content = blocks
-    kd = prediction_mask(mask, "assistant", content).sum(1)
-    steps = [0, 1]
-    d["diagnostic"]["batches"]["steps"] = steps
-    rows = []
-    for s in steps:
-        ix = [int(i) for i in stream_block_indices(6, 20260726, 2 * s, 2)]
-        rows.append({"step": s, "block_indices": ix, "kd_rows": [int(kd[i]) for i in ix],
-                     "kd_total": int(sum(int(kd[i]) for i in ix))})
-    d["diagnostic"]["batches"]["block_indices"] = rows
-    d["diagnostic"]["engineering"].update(typical_steps=2, worst_case_steps=1,
-                                          worst_case={"block_indices": [int(i) for i in kd.argsort(descending=True)[:2]]})
+    c = mcfg(Path("/tmp/unused"), module=module_cfg(1.0))
+    c["seed"] = 20260726
+    c["schedule"] = {**c["schedule"], "total_steps": 2}
+    rb = D.registered_batches(ids, mask, content, c, 2, d["diagnostic"]["engineering"]["worst_case_rule"])
+    d["diagnostic"]["batches"]["steps"] = [b["step"] for b in rb["batches"]]
+    d["diagnostic"]["batches"]["n"] = 2
+    d["diagnostic"]["batches"]["block_indices"] = rb["batches"]
+    d["diagnostic"]["engineering"].update(typical_steps=2, worst_case_steps=1, worst_case=rb["worst_case"])
     d["diagnostic"]["inputs"] = inputs
     return d
 
@@ -282,7 +280,11 @@ class Tiny:
         (self.root / C.rel(C.ROUND)).write_text(json.dumps(r))
         monkeypatch.setattr(DR, "design", lambda: _j(self.root / C.rel(C.DESIGN)))
         monkeypatch.setattr(DR, "design_sha256", lambda: C.sha256_file(self.root / C.rel(C.DESIGN)))
-        monkeypatch.setattr(D, "design_problems", lambda root=None: [])
+        #: the pod has no pack at its repository path before the fetch: the driver must never read it there
+        monkeypatch.setattr(D, "pack_rows", lambda root=None: (_ for _ in ()).throw(
+            AssertionError("the driver read the pack at its repository path")))
+        monkeypatch.setattr(D, "design_problems", lambda root=None: (_ for _ in ()).throw(
+            AssertionError("the driver re-derived the design on the pod")))
         monkeypatch.setattr(DR, "unit_config", _tiny_cfg(tmp_path))
 
     def write_design(self, d):
@@ -329,8 +331,25 @@ def _tiny_cfg(tmp_path):
         c = mcfg(tmp_path / "cfg", module=module_cfg(weight if weight is not None else 1.0) if module else None,
                  gradient_checkpointing=True)
         c["seed"], c["out_dir"], c["student_path"] = 20260726, out_dir, student_path
+        c["schedule"] = {**c["schedule"], "total_steps": 2}
         return c
     return unit_config
+
+
+def test_the_driver_checks_the_fetched_packs_batches_and_never_the_repository_pack(tmp_path, monkeypatch):
+    """The first real attempt (mos_diag_20261226_100626) stopped at its preflight: the driver re-derived the whole
+    design on the pod, which read the pack at its repository path before the fetch. The driver now checks the
+    batches the loaded pack gives (`Tiny` makes any read of the repository pack or any design re-derivation fail), and
+    a pack whose batches are not the registered ones is refused."""
+    w = Tiny(tmp_path, monkeypatch)
+    code, out = w.run("mos_diag_pack")
+    assert code == 0 and _report(out)["status"] == "COMPLETE"
+    d = _j(w.root / C.rel(C.DESIGN))
+    d["diagnostic"]["batches"]["block_indices"][1]["block_indices"] = [5, 4]
+    w.write_design(d)
+    code, out = w.run("mos_diag_pack2")
+    err = _j(out / "module_output_supervision/error.json")["error"]
+    assert code == 1 and "not the design's registered batches" in err
 
 
 def _report(out):

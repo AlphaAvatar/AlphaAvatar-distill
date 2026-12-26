@@ -9,3 +9,9 @@ This experiment's money and permission records (`logs/stages/stage-1/module_outp
 * [`approvals/mos_diag_grant.json`](approvals/mos_diag_grant.json) — granted; project cap $1565.0
 
 * [`decisions.md`](decisions.md) — decision records: 3 entries, 2026-12-26 .. 2026-12-26
+
+## Runs: each cost is its own closeout
+
+| run | all-in (its `closeout/outcome.json`) | status |
+| --- | --- | --- |
+| [`mos_diag_20261226_100626`](../runs/mos_diag_20261226_100626/closeout/outcome.json) | $0.1271 | INCOMPLETE |

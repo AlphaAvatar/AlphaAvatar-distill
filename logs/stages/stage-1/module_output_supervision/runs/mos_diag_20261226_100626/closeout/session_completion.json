@@ -1,0 +1,25 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "mos_diag_20261226_100626",
+ "kind": "mos_diag",
+ "arm": null,
+ "scr": "/home/ecs-user/aad-artifacts/stage1_module_output_supervision/mos_diag_20261226_100626",
+ "build_arm": "module_output_supervision",
+ "report": "/home/ecs-user/aad-artifacts/stage1_module_output_supervision/mos_diag_20261226_100626/store/out/report.json",
+ "status": "INCOMPLETE",
+ "unfinished": {
+  "report": "the driver's report is not COMPLETE",
+  "verify:0": "no report (module_output_supervision/report.json)",
+  "verify:1": "the report names run None, the store is mos_diag_20261226_100626's",
+  "verify:2": "no record of batch 0 (module_output_supervision/records/step_00000.json)",
+  "verify:3": "no record of batch 1212 (module_output_supervision/records/step_01212.json)",
+  "verify:4": "no record of batch 2425 (module_output_supervision/records/step_02425.json)",
+  "verify:5": "no record of batch 3637 (module_output_supervision/records/step_03637.json)",
+  "verify:6": "no record of batch 4850 (module_output_supervision/records/step_04850.json)",
+  "verify:7": "no record of batch 6063 (module_output_supervision/records/step_06063.json)",
+  "verify:8": "no record of batch 7275 (module_output_supervision/records/step_07275.json)",
+  "verify:9": "no record of batch 8488 (module_output_supervision/records/step_08488.json)",
+  "verify:10": "no engineering record (module_output_supervision/engineering.json)"
+ },
+ "checked_utc": "2026-12-26T10:17:06Z"
+}

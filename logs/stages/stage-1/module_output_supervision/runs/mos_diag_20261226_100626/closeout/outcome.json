@@ -1,0 +1,60 @@
+{
+ "schema": "aadistill.stage1.module_output_supervision.authorization_outcome/v1",
+ "run_id": "mos_diag_20261226_100626",
+ "study": "MOS",
+ "recorded_utc": "2026-12-26T10:17:06+00:00",
+ "status": "INCOMPLETE",
+ "validation_passed": null,
+ "validation": "not applicable: this kind defines no verdict (Launch.verdict is None); completion is status, from the secured products or the verified evidence",
+ "products_secured": {
+  "ok": false,
+  "why": "not all finished work is secured (driver done: False, pending: 0, final listing: verified)"
+ },
+ "terminal": "RUN_FAILED",
+ "runner_terminal": "RUN_FAILED",
+ "provider_resource_created": true,
+ "evidence": null,
+ "verdict_rederived": null,
+ "money": {
+  "all_in_usd": 0.1271,
+  "gpu_usd": 0.1255,
+  "disk_usd": 0.0016,
+  "elapsed_minutes": 6.91,
+  "price_per_hour": 1.09,
+  "authorized_usd": 1.8291,
+  "_basis": "GPU actual from runtime/session.json :: cost plus container disk at $0.1/GB-month over the elapsed minutes (100 GB)"
+ },
+ "provider_confirms_gone": true,
+ "provider_reconciliation_after": {
+  "checked": true,
+  "known": true,
+  "pods": [],
+  "network_volumes": [],
+  "error": null,
+  "accounted": [],
+  "unaccounted": [],
+  "ok": true,
+  "why": "the provider account holds only the 0 resource(s) the records account for"
+ },
+ "kind": "mos_diag",
+ "scientific_use": true,
+ "authorizes": "nothing",
+ "study_completion": {
+  "status": "INCOMPLETE",
+  "unfinished": [
+   "report",
+   "verify:0",
+   "verify:1",
+   "verify:10",
+   "verify:2",
+   "verify:3",
+   "verify:4",
+   "verify:5",
+   "verify:6",
+   "verify:7",
+   "verify:8",
+   "verify:9"
+  ],
+  "record": "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_100626/closeout/session_completion.json"
+ }
+}

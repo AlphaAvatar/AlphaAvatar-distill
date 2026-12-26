@@ -29,7 +29,7 @@ template: [`../README.md`](../README.md).
 | [A lock serializes; it does not bound](pods/a-lock-serializes-it-does-not-bound.md) | 2026-12-15 | repaired at $0 (caught in review) |
 | [A new session shape changes what the gates read](pods/a-new-session-shape-changes-what-the-gates-read.md) | 2026-12-16 | repaired ($0.10 of gate-held time) |
 | [A bounded wait is still a blocking waiter](pods/a-bounded-wait-is-still-a-blocking-waiter.md) | 2026-12-15 | repaired at $0 (caught in review; the first fix starved, caught by the rehearsal; the latest start, caught in the next review) |
-| [Run a new driver's entry points as the session runs them](pods/run-the-entry-point-as-the-session-runs-it.md) | 2026-12-18 (twice) | repaired ($0.9927, one build attempt; the second at $0) |
+| [Run a new driver's entry points as the session runs them](pods/run-the-entry-point-as-the-session-runs-it.md) | 2026-12-18 (twice); 2026-12-26 | repaired ($0.9927, one build attempt; the second at $0; the third $0.1271, MOS's first diagnostic attempt, nothing measured) |
 
 ## Records: authorization, closeout, bookkeeping
 

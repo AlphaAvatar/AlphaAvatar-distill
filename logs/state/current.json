@@ -42,20 +42,20 @@
   "planning_floor_usd": 13.4401,
   "remaining_is_not_permission": true,
   "terms": "configs/experiments/phase_c1/authorization.json:execution_package",
-  "records_cumulative_spend_usd": 1493.8981,
-  "records_remaining_under_cap_usd": 71.1019,
+  "records_cumulative_spend_usd": 1494.0252,
+  "records_remaining_under_cap_usd": 70.9748,
   "provider_snapshot": {
    "file": "logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json",
    "fetched_utc": "2026-12-03T08:01:37+00:00",
-   "committed_usd": 1545.7765,
-   "remaining_under_cap_usd": 19.2235
+   "committed_usd": 1545.9036,
+   "remaining_under_cap_usd": 19.0964
   },
   "latest_live_read": {
-   "utc": "2026-12-23T17:06:04+00:00",
-   "record": "logs/stages/stage-1/ffn_attention_allocation/runs/faa_train_20261223_170329/runtime/session.json :: live_position",
-   "committed_usd": 1504.3699,
-   "remaining_under_cap_usd": 60.6301,
-   "balance_usd": 60.6371755795
+   "utc": "2026-12-26T10:09:28+00:00",
+   "record": "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_100626/runtime/session.json :: live_position",
+   "committed_usd": 1545.3135,
+   "remaining_under_cap_usd": 19.6865,
+   "balance_usd": 19.6894335317
   },
   "_three_positions": "records_* = anchor + closeouts, below the bill, NOT headroom; provider_snapshot as of its fetch; latest_live_read newest recorded. A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.",
   "_package_fields": "formal_*, engineering_*, package_*, per_session_*, planning_floor, fundable: C1 package 2026-09, historical"

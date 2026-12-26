@@ -42,11 +42,34 @@ def faa_design(root: Path = REPO) -> dict:
     return C.read_json(C.source_path("design", root))
 
 
+def registered_batches(ids, mask, content, cfg: dict, n: int, worst_rule: str) -> dict:
+    """The diagnostic's batches and worst-case pair from a pack's training blocks (one rule, used where the design is
+    derived and by the pod driver on the pack it fetched): optimizer steps floor(k x total / n) of the unit's stream,
+    each step's block indices and KD rows; the worst case the ``blocks_per_step`` sequences with the most KD rows
+    (ties by index); the per-sequence KD-row quantiles."""
+    from aadistill.training.train import prediction_mask, stream_block_indices
+    kd = prediction_mask(mask, cfg["loss"]["kd_scope"], content, input_ids=ids, think_ids=None).sum(1)
+    total = int(cfg["schedule"]["total_steps"])
+    bps = int(cfg["batch"]["blocks_per_step"])
+    batches = []
+    for s in [(k * total) // n for k in range(n)]:
+        ix = [int(i) for i in stream_block_indices(int(ids.shape[0]), int(cfg["seed"]), s * bps, bps)]
+        batches.append({"step": s, "block_indices": ix, "kd_rows": [int(kd[i]) for i in ix],
+                        "kd_total": int(sum(int(kd[i]) for i in ix))})
+    order = sorted(range(int(ids.shape[0])), key=lambda i: (-int(kd[i]), i))[:bps]
+    q = sorted(int(x) for x in kd.tolist())
+    return {"batches": batches,
+            "worst_case": {"block_indices": [int(i) for i in order], "kd_rows": [int(kd[i]) for i in order],
+                           "rule": worst_rule},
+            "kd_rows_per_sequence": {"min": q[0], "median": q[len(q) // 2], "mean": round(sum(q) / len(q), 2),
+                                     "p99": q[int(0.99 * (len(q) - 1))], "max": q[-1]}}
+
+
 def pack_rows(root: Path = REPO) -> dict:
-    """The source unit's pack on the dev box, re-hashed against the unit's lineage, and per packed training sequence
-    its KD rows (``kd_scope`` of the unit): the registered batches' rows and the worst-case pair."""
+    """The source unit's pack on the dev box, re-hashed against the unit's lineage, and the registered batches and
+    worst-case pair from it (`registered_batches`)."""
     from aadistill.data.ladder import ladder_blocks
-    from aadistill.training.train import _unpack_blocks, prediction_mask, stream_block_indices
+    from aadistill.training.train import _unpack_blocks
     u = C.source_unit(root)
     cfg = u["config"]
     pack = Path(root) / PACK
@@ -56,25 +79,10 @@ def pack_rows(root: Path = REPO) -> dict:
         raise C.MOSError(f"the dev box's pack is not the unit's: {got} vs {want}")
     train, _val, _stats = ladder_blocks(pack, cfg["rung"], n_val=cfg.get("val_blocks", 16))
     ids, mask, content, _pos = _unpack_blocks(train)
-    kd = prediction_mask(mask, cfg["loss"]["kd_scope"], content, input_ids=ids, think_ids=None).sum(1)
-    total = int(cfg["schedule"]["total_steps"])
-    bps = int(cfg["batch"]["blocks_per_step"])
-    n = int(C.round_doc(root)["diagnostic"]["batches"]["n"])
-    steps = [(k * total) // n for k in range(n)]
-    batches = []
-    for s in steps:
-        ix = [int(i) for i in stream_block_indices(int(ids.shape[0]), int(cfg["seed"]), s * bps, bps)]
-        batches.append({"step": s, "block_indices": ix, "kd_rows": [int(kd[i]) for i in ix],
-                        "kd_total": int(sum(int(kd[i]) for i in ix))})
-    order = sorted(range(int(ids.shape[0])), key=lambda i: (-int(kd[i]), i))[:bps]
-    q = sorted(int(x) for x in kd.tolist())
+    r = C.round_doc(root)["diagnostic"]
+    rb = registered_batches(ids, mask, content, cfg, int(r["batches"]["n"]), r["engineering"]["worst_case_rule"])
     return {"pack": {"dir": PACK, "files_sha256": got, "rung": cfg["rung"], "packed_sequences": int(ids.shape[0]),
-                     "sequence_length": int(ids.shape[1])},
-            "kd_rows_per_sequence": {"min": q[0], "median": q[len(q) // 2], "mean": round(sum(q) / len(q), 2),
-                                     "p99": q[int(0.99 * (len(q) - 1))], "max": q[-1]},
-            "batches": batches,
-            "worst_case": {"block_indices": [int(i) for i in order], "kd_rows": [int(kd[i]) for i in order],
-                           "rule": C.round_doc(root)["diagnostic"]["engineering"]["worst_case_rule"]}}
+                     "sequence_length": int(ids.shape[1])}, **rb}
 
 
 def _v3_batches(root: Path = REPO) -> list | None:

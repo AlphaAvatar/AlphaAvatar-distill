@@ -6,11 +6,14 @@ diagnostic``). Nothing here is trained on, saved as a model, uploaded or selecte
         --run-id <id> --out <evidence dir> --work <scratch> --status <status file> [--device cuda] \\
         [--resume <secured out>] [--session-deadline-utc <UTC>]
 
-1. **Inputs, by their bytes.** The design re-derives (`design.design_problems`); the host's available memory is read
+1. **Inputs, by their bytes.** The design's own identity is setup's (its sha256 is bound by the artifact and
+   re-derived from the pod's checkout); the host's available memory is read
    and below the design's minimum (``diagnostic.host_memory``) -- or unreadable -- the run refuses before any fetch; FAA's untrained Q24 init and the
    A-MIX pack are fetched from the relay and re-hashed (`relay.get`); the teacher's shard files hash to the source
    unit's lineage; every loaded student tensor equals its file. The measured inputs must be the design's registered
-   ones (``diagnostic.inputs``). Every record carries this run's identity (`run_identity`: the design's sha256, the
+   ones (``diagnostic.inputs``), and the fetched pack must give the design's registered batches and worst-case pair
+   under the same rule (`batch_problems`; 2026-12-26: the first attempt re-derived the whole design on the pod, which
+   read the pack at its repository path before the fetch and stopped at the preflight). Every record carries this run's identity (`run_identity`: the design's sha256, the
    term's implementation -- the objective id and the sha256 of each source file that computes it -- and the measured
    inputs) and the run id that measured it.
 2. **Per registered batch** (8 optimizer steps of seed 20260726's stream, the same for every pass), at the untrained
@@ -201,6 +204,25 @@ def fetch(work: Path, timeout_s: float = 3600) -> dict:
     return {"init_dir": init_dir, "pack_dir": Path(work) / "pack", "seconds": time.time() - t0, "bytes": nbytes,
             "files_sha256": {"init": dict(rec["files_sha256"]), "pack": pack},
             "inputs": {"init_model_safetensors_sha256": sha, "pack_files_sha256": pack_got}}
+
+
+def batch_problems(train, d: dict, cfg: dict) -> list[str]:
+    """The registered batches and worst-case pair (``diagnostic.batches``, ``engineering.worst_case``) against the
+    ones the loaded pack gives under the same rule (`design.registered_batches`): on the pod this replaces the
+    design's re-derivation, whose other inputs (FAA's records) setup already checked by the design's sha256."""
+    from aadistill.training.train import _unpack_blocks
+    from stages.module_output_supervision import design as D
+    ids, mask, content, _pos = _unpack_blocks(train)
+    got = D.registered_batches(ids, mask, content, cfg, int(d["diagnostic"]["batches"]["n"]),
+                               d["diagnostic"]["engineering"]["worst_case_rule"])
+    want = d["diagnostic"]["batches"]["block_indices"]
+    bad = []
+    if [{k: b[k] for k in ("step", "block_indices", "kd_total")} for b in got["batches"]] != \
+            [{k: b[k] for k in ("step", "block_indices", "kd_total")} for b in want]:
+        bad.append("the loaded pack's batches are not the design's registered batches")
+    if got["worst_case"]["block_indices"] != d["diagnostic"]["engineering"]["worst_case"]["block_indices"]:
+        bad.append("the loaded pack's worst-case pair is not the design's")
+    return bad
 
 
 def inputs_problems(inputs: dict, d: dict | None = None) -> list[str]:
@@ -776,11 +798,9 @@ def run(out: Path, work: Path, device: str, status: Status, run_id: str, deadlin
     import numpy as np
     from aadistill.training import hidden_state as HS
     from aadistill.training.train import NonFiniteTrainingError
-    from stages.module_output_supervision import design as D
     d = design()
-    probs = D.design_problems()
-    if probs:
-        raise Stop("; ".join(probs))
+    #: the design's identity is setup's to check (its sha256 is bound by the artifact and re-derived on the pod); the
+    #: driver checks what only it holds -- the fetched inputs and the batches the fetched pack gives (after the load)
     status.mark("PREFLIGHT_OK")
     steps = list(d["diagnostic"]["batches"]["steps"])
     rep = {"schema": "aadistill.stage1.module_output_supervision.diag.report/v1", "run_id": run_id,
@@ -812,7 +832,7 @@ def run(out: Path, work: Path, device: str, status: Status, run_id: str, deadlin
         rep["fetch"] = {k: v for k, v in fetched.items() if k in ("seconds", "bytes", "files_sha256")}
     status.mark("LOADED")
     ident = run_identity(env.inputs)
-    bad = inputs_problems(env.inputs, d)
+    bad = inputs_problems(env.inputs, d) + batch_problems(env.train, d, env.trainer.cfg)
     if bad:
         raise Stop("; ".join(bad))
     rep["identity"] = ident

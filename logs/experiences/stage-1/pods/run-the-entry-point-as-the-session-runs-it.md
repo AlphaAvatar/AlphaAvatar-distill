@@ -1,6 +1,6 @@
 # Run a new driver's entry points as the session runs them: from fresh directories, as the script it is
 
-- **Date:** 2026-12-18 (UTC), twice in U-FL-Merge's first build
+- **Date:** 2026-12-18 (UTC), twice in U-FL-Merge's first build; a third time 2026-12-26 (MOS's first diagnostic)
 - **Status:** repaired (`ufl_merge_build.main` creates `--work`; `ufl_merge.py`'s `__main__` runs the package
   module's `main`), each with a regression test and a mutation that reproduces the real failure
 - **Where:**
@@ -8,11 +8,15 @@
      ([diagnosis](../../../stages/stage-1/depth_recurrence/runs/ufl_merge_build_20261218_094817/closeout/diagnosis.md)).
   2. The same build's adoption on the dev box: `ufl_merge.py adopt` refused the real init as "built under other
      statistics or candidate code" (`docs/stages/stage-1/depth_recurrence/UFL_MERGE.md` section 10).
+  3. `mos_diag_20261226_100626`: the driver's preflight re-derived the design, which read the training pack at its
+     repository path before the driver had fetched it
+     ([diagnosis](../../../stages/stage-1/module_output_supervision/runs/mos_diag_20261226_100626/closeout/diagnosis.md)).
 - **Applies to:** every new pod driver and every dev-box CLI that computes or compares an identity.
 - **Cost:**
   1. $0.9927 and one attempt. Nothing was lost: the statistics, every pair and the takeover were reused, and
      attempt 2 cost $0.2247.
   2. $0: caught before any record was written.
+  3. $0.1271 (6.9 min, stopped 8 s after setup; nothing measured).
 
 ## What happened
 
@@ -29,6 +33,16 @@ first relay call, with temporary directories the tests had created, and they com
 module. Neither entry point was run the way the session runs it: `main` on a pod's fresh directories through every
 step, and the CLI as `python ufl_merge.py <cmd>`.
 
+3. MOS's driver ran `design.design_problems()` at its preflight. The design's derivation reads the A-MIX pack from
+   the repository's artifacts tree, which exists on the dev box and not on the pod (a custom kind stages no relay
+   input; the driver fetches the pack later, into its work directory).
+
+## Cause, the third time
+
+The driver's tests did run `main` on fresh directories, past the stand-in fetch, but in a world that STUBBED the one
+preflight that reads a dev-box-only file. A stand-in for a check that is cheap on the dev box removed exactly the
+difference between the dev box and the pod.
+
 ## Lesson
 
 A test of a new driver or CLI runs its entry point as the session invokes it: through `main`, on directories that
@@ -36,6 +50,10 @@ do not exist yet, past every external call (a stand-in that uses its arguments a
 script it is when it computes an identity.
 
 ## How to apply
+
+- Never stub, in the driver's test world, a check the driver runs on the pod; make it fail loudly instead if it must
+  not run there (a stand-in that raises). A driver checks what only it holds -- the inputs it fetched -- and leaves the
+  repository's identity to setup, which binds it by sha256.
 
 - Run the driver's `main` with fresh `--out` / `--work` paths to the end of each phase. A relay stand-in uses
   `scratch` and `dest` as `relay.put` / `get` / `verify` do.
