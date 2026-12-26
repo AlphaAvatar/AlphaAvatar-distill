@@ -81,7 +81,9 @@ def diag_completion(out: Path) -> dict:
 def numerics_completion(out: Path) -> dict:
     """Why the check's session is not complete on its secured files (empty when it is): its report COMPLETE, made
     under this tree's identity (the check's design and the measured term's), every file it binds present with those
-    bytes."""
+    bytes, and the session level ``report.json`` (the teardown gate's, `numerics_driver.write_report`) the same
+    report. COMPLETE is the measurement's completion: the local reference's outcome is the report's
+    ``local_reference_passed``, never a condition here."""
     from stages.module_output_supervision import driver as DR
     from stages.module_output_supervision import numerics_driver as ND
     o = ND.out_dir(Path(out))
@@ -102,6 +104,9 @@ def numerics_completion(out: Path) -> dict:
             bad[f"file:{n}"] = "missing or not the bytes the report binds"
     if not rep.get("files_sha256"):
         bad["files"] = "the report binds no file"
+    top = Path(out) / "report.json"
+    if not top.is_file() or top.read_bytes() != rp.read_bytes():
+        bad["session_report"] = "the session level report.json is missing or not the check's report"
     return bad
 
 

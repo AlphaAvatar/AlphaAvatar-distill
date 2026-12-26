@@ -27,6 +27,14 @@ effect. Nothing here is a threshold for
 training and no reading closes the open item by itself (numerics.json :: m2.scope). It reuses the diagnostic
 driver (`driver`: fetch, load, identity, Status) and never changes it, so the term's implementation identity is
 the sealed measurement's. The parameters are checked unchanged at the end.
+
+The report follows the diagnostic's two-place convention (`write_report`): ``module_output_supervision_numerics/
+report.json`` AND the session level ``report.json``, which the runner's teardown gate reads
+(`reasoning_inheritance.launch.report_secured`). Every terminal path writes this attempt's own state there --
+``COMPLETE``, ``STOPPED_DEADLINE``, ``REFUSED_HOST_MEMORY``, ``FAILED_UNCHANGED_CHECK`` or ``FAILED`` (any other
+exception, with its error) -- and only ``COMPLETE`` is followed by ``MARKER:ALL_DONE``; every other state ends in
+``MARKER:RUN_FAILED``. ``COMPLETE`` means the measurement finished, never that the local reference passed: the
+report lists that per measurement (``local_reference_passed``).
 """
 from __future__ import annotations
 
@@ -81,6 +89,13 @@ def identity(inputs: dict) -> dict:
 
 def out_dir(out: Path) -> Path:
     return Path(out) / OUT_DIR
+
+
+def write_report(out: Path, rep: dict) -> None:
+    """The report at both places (`driver.write_report`'s convention for this check's directory): the check's own
+    ``report.json`` and the session level ``report.json`` the runner's teardown gate reads."""
+    DR.write_json(out_dir(out) / "report.json", rep)
+    DR.write_json(Path(out) / "report.json", rep)
 
 
 # ---- what the pod gives ----------------------------------------------------------------------------------------------
@@ -551,18 +566,34 @@ def _strip_local(rec: dict) -> tuple[dict, dict]:
 
 def run(out: Path, work: Path, device: str, status, run_id: str, deadline: float | None, *, clock=time.time,
         env=None) -> dict:
+    """The check, its report written at both places on every terminal path (module docstring): an exception leaves
+    this attempt's report ``FAILED`` with its error (a state already terminal -- a refusal, a failed unchanged check
+    -- kept as it is), then propagates."""
+    out_dir(out).mkdir(parents=True, exist_ok=True)
+    rep = {"schema": REPORT_SCHEMA, "run_id": run_id, "check_design_sha256": None, "started_utc": DR.utc(),
+           "status": "RUNNING"}
+    try:
+        rep["check_design_sha256"] = check_design_sha256()
+        rep["environment"] = environment(device)
+        return _run(out, work, device, status, run_id, deadline, rep, clock=clock, env=env)
+    except Exception as e:                                           # noqa: BLE001
+        if rep.get("status") == "RUNNING":
+            rep.update(status="FAILED", error=repr(e)[:2000], failed_utc=DR.utc())
+        write_report(out, rep)
+        raise
+
+
+def _run(out: Path, work: Path, device: str, status, run_id: str, deadline: float | None, rep: dict, *, clock,
+         env) -> dict:
     d = check_design()
     o = out_dir(out)
-    o.mkdir(parents=True, exist_ok=True)
-    rep = {"schema": REPORT_SCHEMA, "run_id": run_id, "check_design_sha256": check_design_sha256(),
-           "started_utc": DR.utc(), "status": "RUNNING", "environment": environment(device)}
 
     def left() -> float:
         return math.inf if deadline is None else deadline - clock()
 
     def stop(why: str) -> dict:
         rep.update(status="STOPPED_DEADLINE", why=why, stopped_utc=DR.utc())
-        DR.write_json(o / "report.json", rep)
+        write_report(out, rep)
         status.mark("STOPPED_DEADLINE")
         return rep
 
@@ -576,7 +607,7 @@ def run(out: Path, work: Path, device: str, status, run_id: str, deadline: float
         bad = host_memory_problems(mem, d)
         if bad:
             rep.update(status="REFUSED_HOST_MEMORY", why=bad[0], stopped_utc=DR.utc())
-            DR.write_json(o / "report.json", rep)
+            write_report(out, rep)
             raise Stop(bad[0])
         fetched = DR.fetch(work)
         status.mark("FETCHED")
@@ -665,14 +696,22 @@ def run(out: Path, work: Path, device: str, status, run_id: str, deadline: float
     if not (rep["unchanged"]["parameters_equal"] and rep["unchanged"]["init_file_equal"]
             and rep["unchanged"]["no_optimizer_step"]):
         rep.update(status="FAILED_UNCHANGED_CHECK", finished_utc=DR.utc())
-        DR.write_json(o / "report.json", rep)
+        write_report(out, rep)
         raise Stop(f"the unchanged check failed: {rep['unchanged']}")
     rep["summary"] = {"m1": [_summary(r) for r in (r1, r2)], "m2": {"float32": _summary(a32),
                                                                      "registered": _summary(areg)},
                       "teacher_targets_bit_identical_between_precisions": same_t}
     rep["files_sha256"] = {n: C.sha256_file(o / n) for n in ("m1.json", "m2.json", "local_reference.json")}
+    passed = {"m1_repeat_1": rep["summary"]["m1"][0]["local_reference_all_ok"],
+              "m1_repeat_2": rep["summary"]["m1"][1]["local_reference_all_ok"],
+              "m2_float32": rep["summary"]["m2"]["float32"]["local_reference_all_ok"],
+              "m2_registered": rep["summary"]["m2"]["registered"]["local_reference_all_ok"]}
+    rep["local_reference_passed"] = {**passed, "all": all(passed.values())}
+    rep["complete_means"] = ("the measurement finished and the report binds its files; not a verdict: whether the "
+                             "local reference passed is local_reference_passed, and no reading closes the open item "
+                             "by itself (numerics.json :: question)")
     rep.update(status="COMPLETE", finished_utc=DR.utc())
-    DR.write_json(o / "report.json", rep)
+    write_report(out, rep)
     status.mark("NUMERICS_COMPLETE")
     return rep
 
@@ -701,6 +740,15 @@ def main(argv=None) -> int:
         out_dir(out).mkdir(parents=True, exist_ok=True)
         DR.write_json(out_dir(out) / "error.json", {"error": repr(e), "traceback": traceback.format_exc(),
                                                      "utc": DR.utc()})
+        #: a failure before `run` wrote this attempt's report (the refused --resume): its own FAILED report, never none
+        rp = out_dir(out) / "report.json"
+        try:
+            mine = rp.is_file() and C.read_json(rp).get("run_id") == a.run_id
+        except ValueError:
+            mine = False
+        if not mine:
+            write_report(out, {"schema": REPORT_SCHEMA, "run_id": a.run_id, "status": "FAILED",
+                               "error": repr(e)[:2000], "failed_utc": DR.utc()})
         status.mark("DRIVER_FAILED")
         status.mark("RUN_FAILED")
         return 1

@@ -663,13 +663,44 @@ def _tiny_numerics(w, monkeypatch, *, bf16: bool):
         real = w.DR.unit_config
         monkeypatch.setattr(w.DR, "unit_config", lambda *a, **k: {**real(*a, **k), "autocast_bf16": True})
 
-    def run(run_id):
-        scr = w.tmp / run_id
+    def run(run_id, *extra):
+        """The driver's real entry with the arguments the session gives it on the pod (`depth_merge.session.command`):
+        ``--out`` the launch's evidence directory and ``--status`` its status file, inside a local pod
+        (`depth_merge.tests.gate_harness`), so the runner's teardown gate can be run on what it wrote."""
+        from shared import study_engineering as SE
+        from stages.depth_merge.tests.gate_harness import LocalPod, pod_path
+        from stages.module_output_supervision import launch as L
+        launch = L.launch_spec(L.NUMERICS, minutes=10)
+        pod = LocalPod(w.tmp / run_id / "pod")
+        out, status = pod_path(pod, SE.evidence_dir(launch, run_id)), pod_path(pod, launch.status())
         monkeypatch.setattr(ND, "_ENV", w.env())
-        code = ND.main(["--run-id", run_id, "--out", str(scr / "out"), "--work", str(scr / "work"),
-                        "--status", str(scr / "status"), "--device", "cpu"])
-        return code, scr / "out"
+        code = ND.main(["--run-id", run_id, "--out", str(out), "--work", str(w.tmp / run_id / "work"),
+                        "--status", str(status), "--device", "cpu", *extra])
+        run.last = types.SimpleNamespace(launch=launch, pod=pod, status=status)
+        return code, out
     return ND, run
+
+
+def _teardown(monkeypatch, run, run_id, scr):
+    """The runner's teardown decision on the run's real output: the gate (`reasoning_inheritance.launch.
+    products_secured`: the listing, the pull, the final sha256 check, `report_secured`; only the pod's shell and the
+    copy are local, `gate_harness`) and then `artifact_gate.evaluate_teardown` on the state the runner builds from it
+    (`session_runner.collect_and_teardown`: the collector's archive and manifest checks, which this test does not
+    exercise, set as passed). Returns (gate ok, why, the decision, the terminal marker the secured status holds)."""
+    from aadistill.infrastructure.artifact_gate import evaluate_teardown
+    from stages.depth_merge.tests.gate_harness import teardown_gate
+    ok, why, _ctx = teardown_gate(monkeypatch, run.last.launch, run_id, run.last.pod, scr)
+    secured = (scr / "store" / "driver.status").read_text() if (scr / "store" / "driver.status").is_file() else ""
+    terminal = "ALL_DONE" if "MARKER:ALL_DONE" in secured else "RUN_FAILED" if "MARKER:RUN_FAILED" in secured else None
+    done = terminal == "ALL_DONE"                                 #: the runner's `terminal == success`
+    state = {"training_complete": done, "evaluation_complete": done, "artifact_manifest_created": True,
+             "required_files_present": True, "final_streams_quiescent": True, "archive_created": True,
+             "archive_contents_verified": True, "transfer_complete": True, "local_hashes_verified": True,
+             "checkpoint_hashes_matched": True, "required_products_secured": bool(ok), "report_inputs_verified": True}
+    decision = evaluate_teardown(state, emergency_budget=not done,
+                                 emergency_reason="" if done else f"a blocking stage failed ({terminal})",
+                                 incomplete_event_streams=(), streams_at_risk=())
+    return ok, why, decision, terminal
 
 
 def _module_passes(rec):
@@ -677,6 +708,11 @@ def _module_passes(rec):
 
 
 def test_the_numerics_check_runs_its_three_readings_through_the_real_entry(tmp_path, monkeypatch):
+    """The driver's real entry into the pod paths the session gives it, then the runner's real teardown gate on its
+    output. Before the fix the check wrote its report only at ``module_output_supervision_numerics/report.json``; the
+    gate (`report_secured`) reads the session level ``report.json``, so a COMPLETE run would have been held at
+    ``required_products_secured`` -- no emergency path for a run that succeeded -- until the watchdog's hard cap.
+    The mutation at the end restores that layout and must be refused exactly so."""
     from stages.module_output_supervision import launch as L
     w = Tiny(tmp_path, monkeypatch)
     ND, run = _tiny_numerics(w, monkeypatch, bf16=True)
@@ -685,7 +721,24 @@ def test_the_numerics_check_runs_its_three_readings_through_the_real_entry(tmp_p
     rep = _j(o / "report.json")
     assert code == 0 and rep["status"] == "COMPLETE", (rep, (o / "error.json").read_text() if (o / "error.json").exists()
                                                        else "")
+    #: the two-place report (`driver.write_report`'s convention), the same bytes
+    assert (out / "report.json").read_bytes() == (o / "report.json").read_bytes()
+    assert "MARKER:ALL_DONE" in run.last.status.read_text()
+    ok, why, decision, terminal = _teardown(monkeypatch, run, "mos_numerics_t1", tmp_path / "scr")
+    assert ok and terminal == "ALL_DONE", why
+    assert decision.allowed and not decision.emergency and decision.failed_check is None
+    assert L.numerics_completion(tmp_path / "scr" / "store" / "out") == {}          #: the secured copy
     assert L.numerics_completion(out) == {}
+    #: COMPLETE is the measurement's completion; the local reference's outcome is listed beside it, never folded in
+    assert rep["local_reference_passed"] == {"m1_repeat_1": True, "m1_repeat_2": True, "m2_float32": True,
+                                             "m2_registered": True, "all": True}
+    #: the mutation: the layout before the fix (no session level report) -- refused, and the decision holds the pod
+    (out / "report.json").unlink()
+    ok2, why2, decision2, terminal2 = _teardown(monkeypatch, run, "mos_numerics_t1", tmp_path / "scr2")
+    assert not ok2 and "not all finished work is secured" in why2 and terminal2 == "ALL_DONE"
+    assert not decision2.allowed and not decision2.emergency and decision2.failed_check == "required_products_secured"
+    assert L.numerics_completion(tmp_path / "scr2" / "store" / "out") == {
+        "session_report": "the session level report.json is missing or not the check's report"}
     m1, m2 = _j(o / "m1.json"), _j(o / "m2.json")
     #: M1: the registered computation twice -- deterministic on CPU, so the repeats agree exactly
     assert all(v == 0.0 for v in m1["repeats"][1]["readings"]["whole"]["relative_difference"].values())
@@ -706,6 +759,47 @@ def test_the_numerics_check_runs_its_three_readings_through_the_real_entry(tmp_p
     assert rep["unchanged"]["trainers"] == 3
     lr = _j(o / "local_reference.json")
     assert set(lr["m1"]) == {"repeat_1", "repeat_2"} and set(lr["m2"]) == {"float32", "registered"}
+
+
+@pytest.mark.parametrize("how", ["stopped", "failed", "refused_resume"])
+def test_a_stopped_or_failed_check_keeps_its_own_terminal_state_through_the_teardown(tmp_path, monkeypatch, how):
+    """Every terminal path writes this attempt's real state at both places and ends in RUN_FAILED, never ALL_DONE:
+    a deadline stop after M1's first repeat (STOPPED_DEADLINE), an exception after M1 (FAILED, its error, M1's
+    record kept and secured), a refused ``--resume`` before any measurement (FAILED). The runner's gate refuses
+    ``required_products_secured`` for each (the driver is not done) and the decision is the emergency teardown that
+    records the loss -- the pod is deleted, never held, and the closeout reads RUN_FAILED and an unfinished report."""
+    from stages.module_output_supervision import launch as L
+    w = Tiny(tmp_path, monkeypatch)
+    ND, run = _tiny_numerics(w, monkeypatch, bf16=False)
+    extra, want = (), {"stopped": "STOPPED_DEADLINE", "failed": "FAILED", "refused_resume": "FAILED"}[how]
+    if how == "stopped":
+        extra = ("--session-deadline-utc", "2020-01-01T00:00:00Z")      #: past: no room after the first repeat
+    elif how == "failed":
+        monkeypatch.setattr(ND, "cut_trainer", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("cut failed")))
+    else:
+        extra = ("--resume", str(tmp_path / "earlier"))
+    code, out = run(f"mos_numerics_{how}", *extra)
+    o = ND.out_dir(out)
+    rep = _j(o / "report.json")
+    assert code == 1 and rep["status"] == want and rep["run_id"] == f"mos_numerics_{how}"
+    assert (out / "report.json").read_bytes() == (o / "report.json").read_bytes()
+    marks = run.last.status.read_text()
+    assert "MARKER:RUN_FAILED" in marks and "MARKER:ALL_DONE" not in marks and "NUMERICS_COMPLETE" not in marks
+    if how == "stopped":
+        assert "MARKER:STOPPED_DEADLINE" in marks and "no room" in rep["why"] and not (o / "m1.json").exists()
+    elif how == "failed":
+        assert "cut failed" in rep["error"] and (o / "m1.json").is_file() and (o / "error.json").is_file()
+        assert rep["identity"] and rep["environment"]                    #: the partial report, not a blank one
+    else:
+        assert "takes over nothing" in rep["error"]
+    scr = tmp_path / "scr"
+    ok, why, decision, terminal = _teardown(monkeypatch, run, f"mos_numerics_{how}", scr)
+    assert not ok and "driver done: False" in why and terminal == "RUN_FAILED"
+    assert decision.allowed and decision.emergency and decision.failed_check == "training_complete"
+    got = L.numerics_completion(scr / "store" / "out")
+    assert got["report"] == f"the report is {want!r}, not COMPLETE"
+    if how == "failed":
+        assert (scr / "store" / "out" / ND.OUT_DIR / "m1.json").is_file()      #: the finished part secured
 
 
 def test_a_defect_applied_in_every_pass_keeps_fp32_linearity_and_only_the_local_reference_sees_it(tmp_path,

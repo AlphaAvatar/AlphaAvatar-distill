@@ -2,7 +2,7 @@
  "schema": "aadistill.stage1.module_output_supervision.numerics_design/v1",
  "id": "mos_numerics_v1",
  "kind": "mos_numerics",
- "status": "PREPARED (2026-12-26 UTC): driver, proposal and dry run only; not granted, not issued, not run",
+ "status": "REGISTERED 2026-12-26 (UTC): driver, proposal and dry run; granted by the maintainer the same day for one session (logs/.../budget/approvals/mos_numerics_grant.json). The outcome is its run's records, never this file",
  "question": "rule revision r1's open item joint_split_consistency: what the sealed joint / split gradient difference (0.87%-3.28%, ||g_aux - (g_A + g_F)|| / ||g_aux||) is made of on the real model and CUDA kernels. Nothing here is a training-eligibility threshold, and no reading closes the item by itself: a recorded maintainer decision or measurement does (rule_revision.json)",
  "batch": {
   "step": 1212,
@@ -20,8 +20,8 @@
   "length": "full (8,192 positions per sequence)",
   "precision": "the registered computation (the unit config: bfloat16 autocast, gradient checkpointing)",
   "reads": "per pass ||g(1) - g(2)|| / ||g(1)|| (whole, by parameter group, by block); each repeat's linearity and Gram entries, beside the sealed record of the batch",
-  "excludes": "run-to-run nondeterminism as the source of the joint / split difference, when the repeat difference is far below it",
-  "cannot_exclude": "a deterministic implementation error, or deterministic bfloat16 rounding: both repeat identically"
+  "describes": "the run-to-run variation observed between these two repeats, on this batch, pod and kernel selection; when it is far below the joint / split difference, run-to-run variation of THIS kind is not what makes that difference here",
+  "does_not": "exclude nondeterminism in general (another batch, shape, kernel choice, pod or GPU, or variation two repeats do not show), nor a deterministic implementation error or deterministic rounding: both repeat identically"
  },
  "m2": {
   "what": "an independent numerical reference: the same passes with the student in float32",
@@ -50,7 +50,7 @@
   },
   "teacher_targets": "the same teacher arithmetic in both precisions (bfloat16 autocast); recorded, by the local reference's own capture, whether the targets are bit-identical between them",
   "reads": "each precision's linearity and Gram entries; per pass ||g_bf16 - g_fp32|| / ||g_fp32|| (whole, by group, by block), base included",
-  "scope": "a small float32 linearity says the bfloat16 difference is a precision effect of the backward's composition: it does NOT show the CUDA implementation correct (a defect applied identically in every pass -- a scale, a row set, a target buffer -- keeps the passes additive). A large one is not by itself a defect either: float32 kernels have their own rounding and nondeterminism; it is located by block and group and set beside M1 and the local reference"
+  "scope": "a small float32 linearity supports only that the bfloat16 difference depends on the precision and the actual computation path (the kernels and casts the registered computation runs); it does NOT by itself show the whole difference comes from bfloat16 rounding in the backward, and does NOT show the CUDA implementation correct (a defect applied identically in every pass -- a scale, a row set, a target buffer -- keeps the passes additive). A large one is not by itself a defect either: float32 kernels have their own rounding and nondeterminism; it is located by block and group and set beside M1 and the local reference"
  },
  "local_reference": {
   "what": "the term's own forward value and injected gradient at every module output, against an independent computation on the same actual input, on CUDA",
