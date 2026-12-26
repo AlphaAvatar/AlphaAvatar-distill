@@ -17,9 +17,22 @@
   "other_resources_in_window": "none: the account held no pod and no volume before the first create or after the last teardown"
  },
  "provider_billing_row": {
-  "posted": false,
-  "read_utc": "2026-12-26T17:27:12Z",
-  "source": "scripts/maintenance/consolidation/provider_billing.py fetch (REST v2 /v2/billing/pods), window 2026-12-26..2026-12-27"
+  "posted": "partial",
+  "read_utc": "2026-12-26T18:18:14Z",
+  "usd_so_far": 0.1063,
+  "usd_so_far_exact": 0.10634532244876027,
+  "earlier_reads": [
+   {
+    "read_utc": "2026-12-26T17:27:12Z",
+    "usd_so_far": 0.0
+   },
+   {
+    "read_utc": "2026-12-26T18:10:23Z",
+    "usd_so_far": 0.0155
+   }
+  ],
+  "source": "scripts/maintenance/consolidation/provider_billing.py fetch --start 2026-12-26 --end 2026-12-27 (REST v2 /v2/billing/pods; billed_by_pod)",
+  "note": "still posting: a partial row is not the pod's bill; the project position counts the larger of the posted amount and the run's record"
  },
- "reading": "the provider's balance fell $0.2686 across the session, below the recorded $0.2718: no charge beyond the record; the billing rows had not posted"
+ "reading": "the provider's balance fell $0.2686 across the session, below the recorded $0.2718; its billing row was still posting at 18:18Z ($0.1063 so far): no charge beyond the record"
 }

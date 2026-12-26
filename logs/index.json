@@ -3786,7 +3786,7 @@
    "run_id": "mos_numerics_20261226_170807",
    "root": "logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_170807",
    "n_files": 13,
-   "digest": "d732bf60ad643c6a854b042ed581ea565581d9ee313c1d8662b73a8c2c3c9c4f",
+   "digest": "35acdea9911f1e70b871351334b78a57dafe707b835cb959acd991f0700d5fdf",
    "why": "no run manifest; its closeout states: COMPLETE"
   },
   {
