@@ -30,6 +30,7 @@ template: [`../README.md`](../README.md).
 | [A new session shape changes what the gates read](pods/a-new-session-shape-changes-what-the-gates-read.md) | 2026-12-16 | repaired ($0.10 of gate-held time) |
 | [A bounded wait is still a blocking waiter](pods/a-bounded-wait-is-still-a-blocking-waiter.md) | 2026-12-15 | repaired at $0 (caught in review; the first fix starved, caught by the rehearsal; the latest start, caught in the next review) |
 | [Run a new driver's entry points as the session runs them](pods/run-the-entry-point-as-the-session-runs-it.md) | 2026-12-18 (twice); 2026-12-26 | repaired ($0.9927, one build attempt; the second at $0; the third $0.1271, MOS's first diagnostic attempt, nothing measured) |
+| [Size a pod's host memory from the container's limit, never from MemAvailable](pods/size-host-memory-from-the-container-limit.md) | 2026-12-26 | not changed in code; the gate refused at $0.1469 before any fetch; the plan to be repaired (MOS's numerics check) |
 
 ## Records: authorization, closeout, bookkeeping
 
@@ -39,7 +40,7 @@ template: [`../README.md`](../README.md).
 | [A relocation back to a tombstoned path withdraws the old tombstone](records/a-relocation-back-to-a-tombstoned-path.md) | 2026-12-05 | repaired in the record; tool open |
 | [A record's time is read, never typed](records/a-record-s-time-is-read-not-typed.md) | 2026-12-07 | corrected in the record; tool open |
 | [A reported number carries its scope](records/a-reported-number-carries-its-scope.md) | 2026-12-08, 2026-12-13 (twice) | corrected in the reports; 2026-12-13 repaired in `v3_mse_result`, then pooled times, rounding and the state's budget positions |
-| [A gate that reads a file is tested on the file its writer produces](records/a-gate-on-a-file-is-tested-on-its-writer-s-output.md) | 2026-12-08, 2026-12-10, 2026-12-18 | repaired three times (the third a $0 near miss: a borrowed takeover) |
+| [A gate that reads a file is tested on the file its writer produces](records/a-gate-on-a-file-is-tested-on-its-writer-s-output.md) | 2026-12-08, 2026-12-10, 2026-12-18, 2026-12-26 | repaired four times (the third and fourth $0 near misses: a borrowed takeover; MOS's numerics report) |
 | [The pod recomputes a kind's conditions from the files it holds](records/the-pod-recomputes-the-conditions-from-tracked-files.md) | 2026-12-11 (twice) | repaired (`v3_mse.baseline`, `v3_mse_training.comparator`); clean bundle clone and the experiment's tests before a new kind's grant |
 | [Price every attempt from what is left, in integer ticks](records/price-every-attempt-from-what-is-left.md) | 2026-12-12, 2026-12-15 | repaired at $0 (caught in review, twice) |
 | [A test never writes a real record](records/a-test-never-writes-a-real-record.md) | 2026-12-13 | repaired (test isolated; record restored by the real retention check) |

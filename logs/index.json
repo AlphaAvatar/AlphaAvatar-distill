@@ -3769,9 +3769,9 @@
    "experiment_id": "module_output_supervision",
    "run_id": "mos_numerics_20261226_145104",
    "root": "logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_145104",
-   "n_files": 2,
-   "digest": "ba99c84fc49a324c149f1f0237cac5302e1de892c915e4267550e6ad667db2f3",
-   "why": "no run manifest, and only governance inputs are present: PREPARED but not executed"
+   "n_files": 10,
+   "digest": "79b2f8f80ddbb0a32696b2c58df914b8635d933eb259da5cf31b2c1c31b4f5a2",
+   "why": "no run manifest; its closeout states: INCOMPLETE"
   },
   {
    "experiment_id": "phase_a3",

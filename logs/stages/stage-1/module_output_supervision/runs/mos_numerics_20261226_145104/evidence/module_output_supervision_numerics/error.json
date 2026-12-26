@@ -1,0 +1,5 @@
+{
+ "error": "Stop(\"the host gives 17.7 GiB, less than the check's 67.1 GiB\")",
+ "traceback": "Traceback (most recent call last):\n  File \"/workspace/aad/scripts/stages/stage-1/module_output_supervision/numerics_driver.py\", line 736, in main\n    rec = run(out, work, a.device, status, a.run_id, DR._deadline(a.session_deadline_utc), env=_ENV)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/aad/scripts/stages/stage-1/module_output_supervision/numerics_driver.py\", line 578, in run\n    return _run(out, work, device, status, run_id, deadline, rep, clock=clock, env=env)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/aad/scripts/stages/stage-1/module_output_supervision/numerics_driver.py\", line 611, in _run\n    raise Stop(bad[0])\nStop: the host gives 17.7 GiB, less than the check's 67.1 GiB\n",
+ "utc": "2026-12-26T15:01:15Z"
+}

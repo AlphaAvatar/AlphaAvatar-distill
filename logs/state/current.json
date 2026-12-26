@@ -23,7 +23,7 @@
   "package_id": "phase_c1.execution_package.2026-09-11 (amended 2026-09-11b)"
  },
  "baseline_commit": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json:swept_base_commit",
- "blocker": "BLOCKED NO. MOS: lambda 3.8 agreed as the round's fixed choice, NOT FROZEN; open item OPEN. mos_numerics granted ($0.42 / cap $1.1861) and issued (mos_numerics_20261226_145104). Owner: module_output_supervision/budget/decisions.md.",
+ "blocker": "BLOCKED NO. MOS: lambda 3.8 agreed, NOT FROZEN; open item OPEN. mos_numerics_20261226_145104 refused by its host-memory gate before any fetch ($0.1469; container 62 GB < 72 GB plan); the $1.0392 left funds no attempt. Owner: module_output_supervision/budget/decisions.md.",
  "branch": "research/reasoning-inheritance (from main 50ed1a4f; not merged)",
  "budget": {
   "_amendments": "three revisions to 2026-10-03; the amounts and reasons are in decisions.md.",
@@ -42,20 +42,20 @@
   "planning_floor_usd": 13.4401,
   "remaining_is_not_permission": true,
   "terms": "configs/experiments/phase_c1/authorization.json:execution_package",
-  "records_cumulative_spend_usd": 1494.4015,
-  "records_remaining_under_cap_usd": 70.5985,
+  "records_cumulative_spend_usd": 1494.5484,
+  "records_remaining_under_cap_usd": 70.4516,
   "provider_snapshot": {
    "file": "logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json",
    "fetched_utc": "2026-12-03T08:01:37+00:00",
-   "committed_usd": 1546.2799,
-   "remaining_under_cap_usd": 18.7201
+   "committed_usd": 1546.4268,
+   "remaining_under_cap_usd": 18.5732
   },
   "latest_live_read": {
-   "utc": "2026-12-26T10:24:06+00:00",
-   "record": "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_102213/runtime/session.json :: live_position",
-   "committed_usd": 1545.4406,
-   "remaining_under_cap_usd": 19.5594,
-   "balance_usd": 19.565966316
+   "utc": "2026-12-26T14:56:01+00:00",
+   "record": "logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_145104/runtime/session.json :: live_position",
+   "committed_usd": 1545.8169,
+   "remaining_under_cap_usd": 19.1831,
+   "balance_usd": 39.1929530196
   },
   "_three_positions": "records_* = anchor + closeouts, below the bill, NOT headroom; provider_snapshot as of its fetch; latest_live_read newest recorded. A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.",
   "_package_fields": "formal_*, engineering_*, package_*, per_session_*, planning_floor, fundable: C1 package 2026-09, historical"
@@ -120,11 +120,11 @@
   "_derived_by": "scripts/maintenance/consolidation/render_log_navigation.py, from logs/index.json and the run's own closeout",
   "experiment_id": "module_output_supervision",
   "index": "logs/index.json",
-  "outcome": "not recorded, and no closeout has been written for this run",
+  "outcome": "not recorded; INCOMPLETE, $0.1469",
   "root": "logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_145104",
   "run_id": "mos_numerics_20261226_145104",
-  "state": "no run manifest, and only governance inputs are present: PREPARED but not executed",
-  "recorded_utc": "2026-12-26T14:51:11+00:00",
+  "state": "no run manifest; its closeout states: INCOMPLETE",
+  "recorded_utc": "2026-12-26T15:04:03+00:00",
   "_rule": "newest index entry by its own records' latest time (render_log_navigation.RUN_TIME_FIELDS); 69 older state none"
  },
  "latest_verification": {
@@ -139,12 +139,12 @@
   "launch_bound_ready": false,
   "owned_by": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json"
  },
- "next": "Stage 1 OPEN. MOS: run mos_numerics, close it out, report for review (open item, freeze, formal plan after it); training funds.",
+ "next": "Stage 1 OPEN. MOS: the maintainer picks a memory repair and ceiling for mos_numerics, or closes the item by decision; training funds.",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
-  "next_work": "mos_numerics: launch, closeout, report for review",
+  "next_work": "the maintainer's decision on mos_numerics' memory repair and ceiling",
   "not_next": "no freeze while the open item is OPEN or without the maintainer's approval, no GPU check or training without a grant, no new normalization, no lambda search. Owner: module_output_supervision/budget/decisions.md 2026-12-26.",
-  "status": "Stage 1 OPEN; FAA trained and evaluated (Q24 above central, Q8 below); MOS: mos_numerics granted; depth: R historical baseline, U-FL fixed reference.",
+  "status": "Stage 1 OPEN; FAA trained and evaluated (Q24 above central, Q8 below); MOS: mos_numerics refused at $0.1469, nothing measured; depth: R historical baseline, U-FL fixed reference.",
   "then": "nothing follows automatically: every further grant is the maintainer's"
  },
  "phase_b_result": {
@@ -216,7 +216,7 @@
   "paid_compute": false,
   "pods": 0,
   "network_volumes": 0,
-  "run": "as recorded, not read live: newest run mos_numerics_20261226_145104: no closeout recorded -- read the provider live before taking anything as stopped",
+  "run": "as recorded, not read live: newest run mos_numerics_20261226_145104 closed out 2026-12-26T15:04:03+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
   "volume": "none since 2026-11-14T10:46Z (maintainer)"
  },
  "schema": "aadistill.current_state/v2",

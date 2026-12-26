@@ -1,0 +1,24 @@
+{
+ "schema": "aadistill.stage1.module_output_supervision.numerics.report/v1",
+ "run_id": "mos_numerics_20261226_145104",
+ "check_design_sha256": "27462e354471998c44f95529d428755b7dd5e2ac82965434551b2d6379b7887a",
+ "started_utc": "2026-12-26T15:01:13Z",
+ "status": "REFUSED_HOST_MEMORY",
+ "environment": {
+  "torch": "2.11.0+cu128",
+  "cuda": "12.8",
+  "device": "cuda",
+  "gpu": "NVIDIA L40S",
+  "capability": [
+   8,
+   9
+  ]
+ },
+ "host_memory": {
+  "mem_available_bytes": 374633070592,
+  "cgroup_headroom_bytes": 18972221440,
+  "usable_bytes": 18972221440
+ },
+ "why": "the host gives 17.7 GiB, less than the check's 67.1 GiB",
+ "stopped_utc": "2026-12-26T15:01:14Z"
+}

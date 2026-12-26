@@ -1,0 +1,24 @@
+{
+ "schema": "aadistill.stage1.module_output_supervision.billing_reconciliation/v1",
+ "run_id": "mos_numerics_20261226_145104",
+ "pod": "g4rmyx5j4l67gk",
+ "recorded_all_in_usd": 0.1469,
+ "recorded_basis": "closeout/outcome.json :: money (GPU actual $0.1450 at $1.09/h over 7.98 min, plus Container Disk $0.0018; rounded up)",
+ "provider_balance": {
+  "before_usd": 39.1929530196,
+  "before_utc": "2026-12-26T14:56:01+00:00",
+  "before_source": "runtime/session.json :: live_position (read at the launch, before the create)",
+  "after_usd": 39.0501137789,
+  "after_utc": "2026-12-26T15:09:20+00:00",
+  "after_source": "quote.py --live :: funding.balance_usd (after the pod's deletion at 15:04:02Z)",
+  "debit_usd": 0.1428,
+  "other_resources_in_window": "none: the account held no pod and no volume before the create (launch) or after the deletion (outcome.json :: provider_reconciliation_after)"
+ },
+ "provider_billing_row": {
+  "posted": false,
+  "read_utc": "2026-12-26T15:12:03Z",
+  "source": "scripts/maintenance/consolidation/provider_billing.py fetch (REST v2 /v2/billing/pods), window 2026-12-26..2026-12-27",
+  "note": "not posted 8 min after the deletion; the recorded figure stands as the run's cost until it posts (an unposted tail is counted by shared.project_position)"
+ },
+ "reading": "the provider's balance fell $0.1428 across the session, below the recorded $0.1469 (which rounds up and books the Container Disk): no charge beyond the record"
+}

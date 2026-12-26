@@ -219,3 +219,31 @@
 - Risks: the gate's archive and manifest checks (the collector on the pod) are not run by the test; they are the
   ones every MOS session already passed.
 - Revisit when: the check is closed out: the maintainer decides on the open item, the freeze and the formal plan.
+
+## 2026-12-26 (UTC) — mos_numerics_20261226_145104 refused by its host-memory gate before any fetch; not retried (the remainder cannot fund an attempt)
+
+- Context: the first session of the authorized check (session commit bcfe947f; real dry run passed every
+  pre-provider gate). Pod g4rmyx5j4l67gk, one L40S, US-TX-3, $1.09/h; setup 5.0 min.
+- What happened: one second into the driver its gate read MemAvailable 349 GiB and the cgroup's headroom 17.7 GiB
+  and refused against the registered 72 GB need (REFUSED_HOST_MEMORY), before any fetch. The provider's create
+  answer gives the container 62 GB (`memoryInGb: 62`): the registered plan (eight host fp32 gradient copies,
+  52.8 GB, plus buffers) exceeds the whole container. It had been sized against the diagnostic pod's MemAvailable
+  (1,329 GiB), which a container reads from the host machine. No measurement: no M1, M2, local-reference or
+  attention-kernel record. The terminal path ran as the $0 fix made it: the report at both places, RUN_FAILED, the
+  gate's recorded emergency teardown; every file secured (3, sha256 verified against the final listing and the
+  collector's archive); the provider confirms the pod gone; no pod or volume after it.
+- Money: $0.1469 recorded (outcome.json); the provider's balance fell $0.1429 across the session (39.1930 ->
+  39.0501, no other resource); its billing row had not posted at the closeout. Project: $19.0362 left under $1,565.
+- Decision: not retried. The cumulative cap leaves $1.0392, a driver window of at most 2.1 min at $1.11/h (3.0 at
+  $1.09/h) under the launcher's fixed terms, against 6.4 min expected (9.6 bound) before any memory repair: no
+  attempt could reach a valid result. Closed out and reported as the grant says; the ceiling is not enlarged and
+  the grant is not closed (its remainder funds nothing on its own).
+- Alternatives considered: retrying unchanged (the same refusal); a shorter driver window (the check would stop at
+  its deadline with nothing measured); a two-GPU pod for its memory (bills two GPUs; not proposed).
+- Repair options for the maintainer (none done; `runs/mos_numerics_20261226_145104/closeout/diagnosis.md`): the
+  comparison set's fp32 gradients staged on the container disk (26.4 GB; host need about 36 GB plus margin; the same
+  bytes read back), optionally with each measurement's Gram accumulated as its passes complete. A fresh attempt at
+  the kind's terms: $1.1861 all-in at 9.6 driver minutes, $1.2195 at 11.3, $1.2333 at 12.0 ($1.11/h).
+- Risks: none to the science; the open item stays OPEN, lambda 3.8 agreed and NOT frozen, no formal plan, no
+  mos_train. Experience record: `logs/experiences/stage-1/pods/size-host-memory-from-the-container-limit.md`.
+- Revisit when: the maintainer chooses a repair and a ceiling, or closes the item by decision.

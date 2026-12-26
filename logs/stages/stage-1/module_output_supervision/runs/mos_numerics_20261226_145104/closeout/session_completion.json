@@ -1,0 +1,16 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "mos_numerics_20261226_145104",
+ "kind": "mos_numerics",
+ "arm": null,
+ "scr": "/home/ecs-user/aad-artifacts/stage1_module_output_supervision/mos_numerics_20261226_145104",
+ "build_arm": "module_output_supervision",
+ "report": "/home/ecs-user/aad-artifacts/stage1_module_output_supervision/mos_numerics_20261226_145104/store/out/report.json",
+ "status": "INCOMPLETE",
+ "unfinished": {
+  "report": "the report is 'REFUSED_HOST_MEMORY', not COMPLETE",
+  "identity": "the report was made under another identity than this tree's",
+  "files": "the report binds no file"
+ },
+ "checked_utc": "2026-12-26T15:04:04Z"
+}

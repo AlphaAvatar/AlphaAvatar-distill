@@ -375,7 +375,7 @@
 5. 资金：训练需要补足约 $15.26（第 16 节）；
 6. 训练会话的授权。
 
-## 15. 最小 GPU 补测：可执行 driver、提案、dry run 与报价（本轮不运行，未授权）
+## 15. 最小 GPU 补测：可执行 driver、提案、dry run 与报价（2026-12-26 已授权；运行结果见第 18 节）
 
 2026-12-26 修订：原方案的结论范围写得过宽。本节按维护者意见重写，并已落实为可执行的 kind `mos_numerics`：
 
@@ -537,7 +537,7 @@
 
 报价中已不再计入 `mos_diag` 未用的 $1.3257：该诊断已完成，其完成记录为 `mos_diag_20261226_102213` 的 closeout。
 
-## 17. 当前状态与审核点
+## 17. 当时的状态与审核点（已被第 18 节更新）
 
 - **λ：** 拟冻结 3.8，未冻结。不存在 `coefficient.json`；`freeze` 拒绝，原因是 `joint_split_consistency` 仍为 OPEN。冻结
   检查已修正：缺失、空对象、或 RESOLVED 而无依据的待解决项都会被拒绝。
@@ -548,3 +548,76 @@
   1. 是否批准 λ = 3.8；
   2. 以现有证据关闭数值一致性问题，还是先批准 `mos_numerics`（预计 $0.42，单次及累计上限 $1.1861）；
   3. 训练资金。
+
+## 18. 收尾修复、授权与 `mos_numerics` 第一次运行（2026-12-26 UTC）
+
+**维护者决定（审核 e14954b3）：** 接受补测方案；同意 λ = 3.8 作为本轮固定系数选择，但这不是冻结，也不关闭数值一致性
+问题。授权 `mos_numerics`：预计 $0.42，单次与累计上限 $1.1861，收尾预留 $1.00，一张 secure L40S（整 pod ≤ $1.11/h），
+100 GB Container Disk，无 Network Volume，范围按登记执行。授权记录：`budget/approvals/mos_numerics_grant.json`。
+
+**执行前的 $0 收尾修复（`d29d8dc6`）：**
+- **报告位置：** 新 driver 原先只写 `module_output_supervision_numerics/report.json`，而 runner 的拆除检查
+  （`report_secured`）读会话根目录的 `report.json`。现在按原 MOS driver 的双位置约定，两处写入同一份报告；
+  `driver.py` 未改动。
+- **终态：** 每条终止路径都写本 attempt 的真实状态：COMPLETE、STOPPED_DEADLINE、REFUSED_HOST_MEMORY、
+  FAILED_UNCHANGED_CHECK、FAILED。只有 COMPLETE 之后写 ALL_DONE，其余都以 RUN_FAILED 结束。COMPLETE 只表示测量完成，
+  报告另列 `local_reference_passed`。
+- **测试走真实拆除检查：** 真实入口测试写入会话给出的 pod 路径，再经 `gate_harness` 运行真实的 `products_secured`
+  （只有 pod shell 和复制换成本地），并用 `artifact_gate.evaluate_teardown` 做拆除判定。
+  - 修复前的 driver 上：COMPLETE 的运行被拒绝（driver 已完成、无待传文件、最终清单哈希一致），判定为非紧急阻断，
+    卡在 `required_products_secured`。也就是 pod 会一直保留到 watchdog 的硬上限。
+  - 修复后：通过。
+  - 停止、失败和拒绝的 `--resume` 三种情况：各自保留真实状态，拆除检查拒绝，走有记录的紧急拆除，收尾判为未完成。
+- **措辞收窄：** 见第 15 节的 M1、M2 两条。
+
+**定向回归：** MOS 41 + module_output 15 通过；docs 156；集成 310 通过、44 跳过；CUDA surface 97。
+
+**真实 dry run（session commit `bcfe947f`）：** 所有 provider 之前的门都通过（`DRY_RUN_GATES_PASSED`）：
+- bundle `aad_autoinit_bcfe947f.bundle` 已在 relay 上；
+- 授权文件在 session commit 中；
+- all-in $1.1861 不超过上限；
+- L40S 报价 $1.09/h，库存 Low；
+- 账户中没有任何资源。
+
+**运行 `mos_numerics_20261226_145104`：** 主机内存门拒绝，**没有任何测量**。
+- **过程：** pod `g4rmyx5j4l67gk`（US-TX-3，$1.09/h）于 14:56:04Z 创建；setup 用时 5.0 min；driver 的预检通过后，
+  1 秒内被自己的主机内存门拒绝（`REFUSED_HOST_MEMORY`），发生在任何 fetch 之前。
+- **原因：**
+  - 读数：`MemAvailable` 349 GiB，cgroup 余量 17.7 GiB；登记的需要量为 72 GB（67.1 GiB）。
+  - provider 创建时返回的容器内存是 **62 GB**（`memoryInGb: 62`），本身就小于登记的需要量（8 份可训练梯度的 fp32
+    主机副本 52.8 GB，再加缓冲区和余量）。
+  - 当初的需要量是对照诊断 pod 记录的 `MemAvailable`（1,329 GiB）定的。容器内读到的这个值是宿主机的内存，不是
+    容器的上限。门读了 cgroup，拒绝是正确的；不可行的是登记的内存方案本身。
+- **终态记录：**
+  - 两处报告字节相同，`DRIVER_FAILED` → `RUN_FAILED`，没有 ALL_DONE。
+  - runner 记录了 `PRODUCTS_UNSECURED / ARTIFACT_LOSS_RISK`。这是该检查对 ALL_DONE 以外任何结局的统一措辞；实际上
+    3 个文件全部取回：无待传文件，最终清单 sha256 一致，且与收集器归档一致。
+  - pod 已删除，provider 确认已不存在；之后账户中没有 pod 和 volume。
+- **费用：** $0.1469（7.98 min，GPU $0.1450，Container Disk $0.0018）。provider 账单当时尚未入账。
+- **记录：** `runs/mos_numerics_20261226_145104/`（`evidence/`、`closeout/diagnosis.md`、`outcome.json`、
+  `session_completion.json`）。
+- **M1、M2、局部参考、实际后端：** 均未产生，driver 在加载模型之前就已停止。
+
+**没有重试：** 累计上限剩 $1.1861 − $0.1469 = $1.0392。在 launcher 的固定条件下（setup 25 min、传输 5 min、收尾和
+恢复预留），这只够 2.1 min 的 driver 窗口（$1.11/h；按 $1.09/h 为 3.0 min）。补测预计需要 6.4 min（上限 9.6），这还
+没有算内存修复带来的额外时间，因此发行一次也得不到有效结果。按授权完成收尾并报告，不扩大额度。
+
+**修复选项（供决定，均未实施）：**
+1. **比较用的那组梯度改存到 Container Disk：** M1 第二次运行时存第一次的 4 份 fp32 梯度，M2 登记方式运行时存 fp32
+   参考的 4 份，共 26.4 GB。
+   - 主机内存约需 26.4 + 6.0 + 3.9 GB 再加余量，在 62 GB 以内。
+   - 读数不变：fp32 字节原样写入、原样读回。
+   - I/O 会增加几分钟，需要重新报价。
+2. **每次测量的 Gram 边算边累计**（按诊断原本的顺序，主机上只留 2–3 份副本），比较组仍放在磁盘上：内存更省，代码改动
+   更大。
+3. **换成容器内存更大的 pod**（双 GPU 的 pod 按两张 GPU 计费）：不建议。
+
+无论选哪种，都需要新的上限。按该 kind 的条件，新一次运行的 all-in（$1.11/h）：driver 9.6 min 为 $1.1861，11.3 min 为
+$1.2195，12.0 min 为 $1.2333。
+
+**当前状态：**
+- λ = 3.8 是维护者同意的本轮固定选择，**未冻结**，不存在 `coefficient.json`。
+- `joint_split_consistency` 仍为 OPEN。
+- 正式计划未派生，`mos_train` 未发行；没有授权正式训练或评测。
+- 项目上限 $1,565 不变；本次运行后剩余额度待按入账更新（第 16 节的 $19.1831 减去本次 $0.1469）。
+
