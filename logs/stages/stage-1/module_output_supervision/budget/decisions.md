@@ -74,3 +74,20 @@
 - Risks: the identity is strict — any change to the four implementation files after the diagnostic refuses its
   re-analysis (by design); the GPU numbers remain unmeasured.
 - Revisit when: the maintainer reviews `mos_diag` again.
+
+## 2026-12-26 (UTC) — Review of f8351395: the takeover chain survives a failed attempt; mos_diag authorized on conditions
+
+- Context: the maintainer accepts the fixes of the review of 918dfffa and names one remaining resume gap: `take_over`
+  inherited runs only from the earlier attempt's report, so after A -> B (B failed without a report) -> C, A's reused
+  batches were refused by C's final verify. The maintainer authorizes `mos_diag` once this is fixed and verified:
+  expected $0.82, cap $1.8291 per session and cumulative, $1.00 reserve, one secure L40S at most $1.11/h for the pod,
+  any datacenter with stock, Container Disk <= 100 GB, no network volume, project cap $1,565 unchanged, no top-up.
+- Decision: `driver.inherited_chain` verifies and inherits the earlier attempt's own takeover record
+  (`restored.json`, now carrying its `run_id`, written before any measurement) against the archive's manifest before
+  the attempt's files are left behind; record run ids never widen the allowed set. `stats/*.json` joins the final
+  artifact spec. A real-archive counterexample (A partial -> B fails without a report -> C) passes; on f8351395 it
+  failed (C's chain [B] only).
+- Alternatives considered: allowing every run id found in batch records (refused by the review: an unverified
+  source would pass).
+- Risks: none to the science; the diagnostic's money and scope are unchanged.
+- Revisit when: the diagnostic is closed out and analyzed.

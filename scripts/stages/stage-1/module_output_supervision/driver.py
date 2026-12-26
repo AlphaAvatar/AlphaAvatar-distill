@@ -645,12 +645,64 @@ def manifest_problems(out: Path) -> list[str]:
     return bad + TDR.resume_manifest_problems(out, "module_output_supervision", Path(os.devnull))
 
 
-def take_over(resume: Path, out: Path) -> dict:
+RESTORED_SCHEMA = "aadistill.stage1.module_output_supervision.diag.restored/v1"
+
+
+def inherited_chain(out: Path, taken: list[str], manifest: dict | None) -> list[str]:
+    """The runs an earlier attempt's records may come from, read from that attempt's OWN files before they are left
+    behind -- never from the run ids batch records happen to carry:
+
+    * the archive's source run (its manifest, `depth_merge.session.resume_manifest`);
+    * the earlier attempt's report, when it wrote one: its run and the runs it took over;
+    * the earlier attempt's takeover record (``restored.json``), which it wrote BEFORE measuring anything, so it
+      survives an attempt that failed without a report: its run and the runs it took over. It is verified first: its
+      schema, a takeover that passed its own checks, a list of run names, and -- in an archive with a manifest -- the
+      bytes the manifest names and the run the manifest names as the archive's source. Anything else refuses."""
+    chain: list[str] = []
+    src = (manifest or {}).get("source_run")
+    if src:
+        chain.append(src)
+    rp = diag_dir(out) / "report.json"
+    if "module_output_supervision/report.json" in taken:
+        try:
+            rep = C.read_json(rp)
+        except ValueError as exc:
+            raise Stop(f"the earlier attempt's report is unreadable ({exc})") from exc
+        chain += [x for x in [rep.get("run_id"), *((rep.get("restored") or {}).get("source_runs") or [])] if x]
+    sp = diag_dir(out) / "restored.json"
+    if "module_output_supervision/restored.json" in taken:
+        try:
+            doc = C.read_json(sp)
+        except ValueError as exc:
+            raise Stop(f"the earlier attempt's takeover record is unreadable ({exc})") from exc
+        runs = doc.get("source_runs")
+        bad = []
+        if doc.get("schema") != RESTORED_SCHEMA:
+            bad.append("not a takeover record of this driver")
+        if (doc.get("manifest") or {}).get("problems"):
+            bad.append("the earlier attempt's own takeover was refused")
+        if not doc.get("run_id") or not isinstance(runs, list) or not all(isinstance(x, str) and x for x in runs):
+            bad.append("it names no run or no list of runs")
+        if manifest is not None:
+            want = (manifest.get("files_sha256") or {}).get("module_output_supervision/restored.json")
+            if want != C.sha256_file(sp):
+                bad.append("its bytes are not the ones the archive's manifest names")
+            if src and doc.get("run_id") != src:
+                bad.append(f"it is {doc.get('run_id')!r}'s, the archive is {src!r}'s")
+        if bad:
+            raise Stop(f"the earlier attempt's takeover record does not stand: {bad}")
+        chain += [doc["run_id"], *runs]
+    return list(dict.fromkeys(chain))
+
+
+def take_over(resume: Path, out: Path, run_id: str | None = None) -> dict:
     """An earlier attempt's secured evidence into this attempt's ``out`` at the same relative paths
     (`teacher_parent_initialization.train_driver.take_over`: an archive or a directory, never over a file, never a
-    live stream); the attempt's own files (`ATTEMPT_FILES`, `ATTEMPT_DIRS`) are left behind; the manifest is checked.
-    A missing source, an unreadable archive or a failed manifest is refused, never read as nothing to resume. Which
-    batch records are reused is `run`'s (`step_problems`)."""
+    live stream); the attempt's own files (`ATTEMPT_FILES`, `ATTEMPT_DIRS`) are left behind once the runs they name
+    are inherited (`inherited_chain`); the manifest is checked. A missing source, an unreadable archive, a failed
+    manifest or an unverifiable takeover record is refused, never read as nothing to resume. The takeover record
+    (``restored.json``, with this attempt's ``run_id``) is written before any measurement. Which batch records are
+    reused is `run`'s (`step_problems`)."""
     import tarfile
     from stages.teacher_parent_initialization import train_driver as TD
     resume, out = Path(resume), Path(out)
@@ -672,25 +724,19 @@ def take_over(resume: Path, out: Path) -> dict:
     before = files()
     got = TD.take_over(resume_root(resume), out)
     taken = sorted(files() - before)
-    #: the earlier attempt's own run and the runs IT took over (its report), read before its files are left behind:
-    #: the records reused here may have been measured by any of them, and are accepted only under those names
-    prev = diag_dir(out) / "report.json"
-    try:
-        prev_doc = C.read_json(prev) if "module_output_supervision/report.json" in taken else {}
-    except ValueError:
-        prev_doc = {}
     m = out / "resume_manifest.json"
-    source_run = (C.read_json(m).get("source_run") if m.is_file() else None) or prev_doc.get("run_id")
-    chain = [x for x in [source_run, prev_doc.get("run_id"),
-                         *((prev_doc.get("restored") or {}).get("source_runs") or [])] if x]
+    manifest = C.read_json(m) if m.is_file() and "resume_manifest.json" in taken else None
+    chain = inherited_chain(out, taken, manifest)
     left = [r for r in taken if r in ATTEMPT_FILES or r.startswith(ATTEMPT_DIRS)]
     for r in left:
         (out / r).unlink()
     taken = [r for r in taken if r not in left]
     bad = manifest_problems(out)
-    doc = {"from": str(resume), "archive_sha256": C.sha256_file(resume) if resume.is_file() else None,
-           "root": got.get("from"), "source_run": source_run, "source_runs": list(dict.fromkeys(chain)),
-           "taken": taken, "left_behind": left, "manifest": {"present": m.is_file(), "problems": bad}, "utc": utc()}
+    doc = {"schema": RESTORED_SCHEMA, "run_id": run_id, "from": str(resume),
+           "archive_sha256": C.sha256_file(resume) if resume.is_file() else None, "root": got.get("from"),
+           "source_run": (manifest or {}).get("source_run") or (chain[0] if chain else None), "source_runs": chain,
+           "taken": taken, "left_behind": left, "manifest": {"present": manifest is not None, "problems": bad},
+           "utc": utc()}
     write_json(diag_dir(out) / "restored.json", doc)
     if bad:
         raise Stop(f"the resume archive is not this diagnostic's evidence: {bad}")
@@ -881,7 +927,7 @@ def main(argv=None) -> int:
     try:
         restored = None
         if a.resume:
-            restored = take_over(Path(a.resume), out)
+            restored = take_over(Path(a.resume), out, a.run_id)
             status.mark(f"TAKEN_OVER_{len(restored['taken'])}")
         rec = run(out, work, a.device, status, a.run_id, _deadline(a.session_deadline_utc), env=_ENV,
                   restored=restored)

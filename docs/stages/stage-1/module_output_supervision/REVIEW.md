@@ -492,3 +492,19 @@ L=scripts/stages/stage-1/module_output_supervision/launch.py
 - **授权需绑定的身份变了。** round、design 和预计计划的 sha256 都已改变，发行时要绑定修订后的值。
 - **报价读数未刷新。** 本轮没有重新读取实时价格和资金，报价沿用 2026-12-26 08:30 UTC 的读数。
 
+
+## 9. 第二次审核后的修订（2026-12-26，审核 `f8351395` 后，$0）
+
+维护者接受第 8 节的修复，指出还剩一处接续问题，并在这处修复和定向验证通过后，按原范围授权执行 `mos_diag`。
+
+| 项 | 修复前（`f8351395`） | 修复后 |
+| --- | --- | --- |
+| 多次接续的来源链 | `take_over` 只从上一 attempt 的 report 继承来源。B 接管 A 后异常退出、没有 report 时，C 再接管 B 得到的来源链只有 `[B]`，A 的批次虽被复用，最终 verify 却拒绝（新测试在 `f8351395` 上实测失败：`['mos_diag_b'] == ['mos_diag_b', 'mos_diag_a']`） | `driver.inherited_chain`：删除旧 attempt 文件前，先核验并承接旧 `restored.json` 的来源链。该文件在任何测量之前写出，异常退出后仍在 |
+| 来源链的核验 | — | 核验内容：schema、那次接管本身通过了检查、run 名单的格式；有 manifest 时，文件字节须与 manifest 一致，run 须是归档的来源 run。不从批次记录中的 run id 扩充允许名单 |
+| artifact 归档清单 | 不含 `module_output_supervision/stats/*.json`（正常增量回收已覆盖） | 已加入 `configs/stages/stage-1/module_output_supervision/artifacts.json` |
+
+真实归档反例（`test_a_chain_of_takeovers_survives_an_attempt_that_failed_without_a_report`）的流程和结果：
+
+- A 完成部分批次 → `stage_resume` 归档 → B 接管后异常退出，没有 report → B 的归档 → C 接管。
+- A 和 B 的合法批次都被复用；C 的来源链为 `[B, A]`，`verify` 和 `analyze` 都通过。
+- 记录声称来自无关 run 时被拒绝；takeover 记录与归档 manifest 的来源 run 不符时，在接管阶段就被拒绝。

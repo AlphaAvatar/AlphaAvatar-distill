@@ -466,6 +466,50 @@ def test_a_real_resume_archive_reuses_the_identical_batches_and_measures_only_th
     G.analyze(out_c, w.root)
 
 
+def test_a_chain_of_takeovers_survives_an_attempt_that_failed_without_a_report(tmp_path, monkeypatch):
+    """A finishes batch 0 only; B takes over A's real archive, measures batch 1 and fails before its report; C takes
+    over B's real archive: A's and B's batches are reused, C's verify / analyze pass (A and B are named by B's own
+    takeover record, verified against the archive's manifest), and a run no takeover names is still refused."""
+    w = Tiny(tmp_path, monkeypatch)
+    scr_a, scr_b = tmp_path / "mos_diag_a", tmp_path / "mos_diag_b"
+    _code, out_a = w.run("mos_diag_a", scr=scr_a)
+    for q in ("records/step_00001.json", "stats/step_00001.json", "rows/step_00001.npz"):
+        (out_a / "module_output_supervision" / q).unlink()
+    tgz_a = _archive(w, "mos_diag_a", scr_a, monkeypatch)
+    real = w.DR.engineering
+    monkeypatch.setattr(w.DR, "engineering", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("B failed")))
+    code, out_b = w.run("mos_diag_b", resume=tgz_a, scr=scr_b)
+    assert code == 1 and not (out_b / "module_output_supervision/report.json").exists()
+    assert _j(out_b / "module_output_supervision/restored.json")["source_runs"] == ["mos_diag_a"]
+    monkeypatch.setattr(w.DR, "engineering", real)
+    tgz_b = _archive(w, "mos_diag_b", scr_b, monkeypatch)
+    code, out_c = w.run("mos_diag_c", resume=tgz_b)
+    rep = _report(out_c)
+    assert code == 0 and rep["status"] == "COMPLETE" and rep["steps"] == {"0": "RESTORED", "1": "RESTORED"}
+    assert rep["restored"]["source_runs"] == ["mos_diag_b", "mos_diag_a"]
+    assert [_j(out_c / f"module_output_supervision/records/step_{s:05d}.json")["run_id"] for s in (0, 1)] == [
+        "mos_diag_a", "mos_diag_b"]
+    v = G.verify(out_c, w.root)
+    assert v["ok"], v["problems"]
+    assert G.analyze(out_c, w.root)["verification"]["runs_taken_over"] == ["mos_diag_a", "mos_diag_b"]
+    #: a run no takeover names is refused, whatever a record says
+    rp = out_c / "module_output_supervision/records/step_00000.json"
+    rec = _j(rp)
+    rec["run_id"] = "mos_diag_unrelated"
+    rp.write_text(json.dumps(rec))
+    with pytest.raises(C.MOSError, match="mos_diag_unrelated"):
+        G.analyze(out_c, w.root)
+    #: a takeover record naming another run than the archive's manifest is refused at the takeover
+    sp = out_b / "module_output_supervision/restored.json"
+    doc = _j(sp)
+    doc["run_id"] = "mos_diag_someone_else"
+    sp.write_text(json.dumps(doc))
+    tgz_b2 = _archive(w, "mos_diag_b", scr_b, monkeypatch)
+    code, out_d = w.run("mos_diag_d", resume=tgz_b2)
+    err = _j(out_d / "module_output_supervision/error.json")["error"]
+    assert code == 1 and "mos_diag_someone_else" in err and "does not stand" in err
+
+
 def test_a_missing_or_corrupt_resume_source_is_refused_never_read_as_nothing(tmp_path, monkeypatch):
     w = Tiny(tmp_path, monkeypatch)
     for name, src in (("missing", tmp_path / "nope.tgz"), ("corrupt", tmp_path / "bad.tgz")):

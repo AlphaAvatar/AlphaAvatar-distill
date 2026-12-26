@@ -87,6 +87,13 @@
    "required": false,
    "lifecycle": "final_required",
    "min_matches": 0
+  },
+  {
+   "artifact_class": "diagnostic_statistics",
+   "pattern": "audit/stage1_module_output_supervision/*/module_output_supervision/stats/*.json",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
   }
  ],
  "authorizes": "nothing"
