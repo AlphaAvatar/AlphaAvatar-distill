@@ -34,11 +34,22 @@
   }
  },
  "descriptive": {
-  "low_energy_error_share": {"definition": "per point, pooled: the share of the summed relative error carried by the (block, row) units in the lowest 1% of teacher energy within their module"},
-  "single_unit_share": {"definition": "the largest share of one batch's term carried by a single (block, point, row) unit"},
-  "low_energy_gradient_share": {"definition": "per point, pooled: the share of sum_u 4 r_u / ||t_u||^2 (the squared norm of each row's raw module-output gradient of its unweighted relative error) carried by the same lowest-1%-energy units", "note": "descriptive: a share of the raw per-row module-output gradients' squared norms, not of a parameter gradient or of an optimizer update; no training outcome follows from it"},
-  "batch_spread": {"definition": "max_k rho_k / min_k rho_k over the 8 batches"},
-  "point_cancellation": {"definition": "pooled ||g_A + g_F||^2 / (||g_A||^2 + ||g_F||^2)"}
+  "low_energy_error_share": {
+   "definition": "per point, pooled: the share of the summed relative error carried by the (block, row) units in the lowest 1% of teacher energy within their module"
+  },
+  "single_unit_share": {
+   "definition": "the largest share of one batch's term carried by a single (block, point, row) unit"
+  },
+  "low_energy_gradient_share": {
+   "definition": "per point, pooled: the share of sum_u 4 r_u / ||t_u||^2 (the squared norm of each row's raw module-output gradient of its unweighted relative error) carried by the same lowest-1%-energy units",
+   "note": "descriptive: a share of the raw per-row module-output gradients' squared norms, not of a parameter gradient or of an optimizer update; no training outcome follows from it"
+  },
+  "batch_spread": {
+   "definition": "max_k rho_k / min_k rho_k over the 8 batches"
+  },
+  "point_cancellation": {
+   "definition": "pooled ||g_A + g_F||^2 / (||g_A||^2 + ||g_F||^2)"
+  }
  },
  "coefficient": {
   "rule": "mos.lambda.gradient_ratio_v1 (round.json): lambda = 0.25 / median_k rho_k, rounded half-up to two significant digits",
@@ -56,13 +67,14 @@
    "status": "OPEN",
    "question": "with equal weights and reduction, the whole term's backward and the two point passes' must agree within an appropriate numerical error; the sealed readings differ by 0.87%-3.28% (||g_aux - (g_A + g_F)|| / ||g_aux||)",
    "not_to_do": "not read as an implementation error or as the method failing from the uncalibrated 1% alone; no threshold raised to just cover the readings",
-   "closes_by": "a recorded maintainer decision on the $0 evidence, or the minimal GPU check (DIAGNOSTIC.md): set status RESOLVED here with the decision or the measurement that resolves it, then diagnostic.py revise --write"
+   "closes_by": "status RESOLVED with a resolution, then diagnostic.py revise --write: either {kind: maintainer_decision, decision: <text>, decided_by: <who>, decided_utc: <ISO date>} or {kind: measurement, run_id: <run>, record: <repo path of its record, naming that run>, sha256: <the record's sha256>, reading: <what resolves the item>}. A missing or empty item, another status, or RESOLVED without such a basis refuses the freeze; no numerical threshold is added",
+   "measurement_prepared": "kind mos_numerics (configs/.../numerics.json): proposed and dry-run only, not granted; no reading of it closes the item by itself"
   }
  },
  "freeze_requires": [
   "the maintainer's approval of the proposal (freeze --decision)",
   "every hard check passed on the sealed records",
-  "every open item RESOLVED in this record",
+  "every open item RESOLVED in this record with a basis (a maintainer decision or a measurement record bound by sha256); a required item missing or empty, or RESOLVED without a basis, refuses",
   "this tree's identity (design, implementation, inputs) the sealed measurement's: the sealed rho is never applied to another computation; a change of the loss, the reduction or the actual gradient needs a new measurement"
  ],
  "future_principle": "for a later combination of depth initialization with attention / FFN initialization the per-token relative error is kept as one measure; if a recurrent structure is introduced, supervision follows the logical execution positions matched to the teacher, never once per shared-parameter block. Recorded only: this round adds no recurrent structure and no hidden-state MSE"

@@ -1,9 +1,9 @@
 {
  "schema": "aadistill.stage1.module_output_supervision.diagnostic_r1/v1",
- "computed_utc": "2026-12-26T11:44:15Z",
+ "computed_utc": "2026-12-26T12:26:55Z",
  "revision": {
   "path": "configs/stages/stage-1/module_output_supervision/rule_revision.json",
-  "sha256": "d47d7be98942bb95ce6f96632d7b82afbf513a3a2d0badc2e039e337a418d079",
+  "sha256": "341cc9846deaa7fa3b28b876eab9ba78bd9ccfc5c63678530f804319f4aa635c",
   "id": "r1"
  },
  "sealed": {
@@ -1687,6 +1687,7 @@
  "open_items": [
   "joint_split_consistency"
  ],
+ "open_item_problems": [],
  "tree_identity": {
   "equal": true,
   "differing": []

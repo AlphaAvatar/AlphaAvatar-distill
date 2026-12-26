@@ -42,7 +42,9 @@ a float64 recomputation from the independently captured rows, reduction / weight
 former criteria as descriptive readings beside their historical thresholds, locates the joint / split gradient
 difference, and gives the registered rule's value as a PROPOSAL against the maintainer's. With a revision present,
 ``freeze`` and `coefficient_problems` read ``results/mos_diagnostic_r1.json`` instead: every hard check passed,
-every open item RESOLVED in the revision, this tree's identity the sealed one, the value the proposal.
+every open item RESOLVED in the revision with a basis (a maintainer decision with its text, who and when; or a
+measurement record in the tree bound by sha256), no required item missing or empty, this tree's identity the
+sealed one, the value the proposal.
 """
 from __future__ import annotations
 
@@ -510,6 +512,87 @@ DESCRIPTIVE = {"low_energy_error_share": "max", "single_unit_share": "max", "low
                "batch_spread": "max", "point_cancellation": "min"}
 
 
+#: the items revision r1 registered as open: each must stay present and is closed only with a basis (`closure_problems`)
+REQUIRED_OPEN_ITEMS = ("joint_split_consistency",)
+
+
+def _text(x) -> bool:
+    return isinstance(x, str) and bool(x.strip())
+
+
+def _utc_date(x) -> bool:
+    from datetime import datetime
+    if not _text(x):
+        return False
+    try:
+        datetime.fromisoformat(x.replace("Z", "+00:00"))
+        return True
+    except ValueError:
+        return False
+
+
+def closure_problems(res, root: Path = REPO) -> list[str]:
+    """Why a RESOLVED item's ``resolution`` is not a basis (empty when it is): a maintainer decision (its text, who
+    decided, a UTC date) or a measurement (its run, its record in the tree bound by sha256 and naming that run, the
+    reading that resolves the item). No numerical threshold: what the basis says is the maintainer's to judge."""
+    if not isinstance(res, dict) or not res:
+        return ["RESOLVED without a resolution (a maintainer decision or a measurement)"]
+    kind, bad = res.get("kind"), []
+    if kind == "maintainer_decision":
+        if not _text(res.get("decision")):
+            bad.append("the decision's text is empty")
+        if not _text(res.get("decided_by")):
+            bad.append("the decision names nobody")
+        if not _utc_date(res.get("decided_utc")):
+            bad.append("the decision carries no UTC date")
+        return bad
+    if kind == "measurement":
+        rec, sha = res.get("record"), res.get("sha256")
+        p = Path(root) / rec if _text(rec) else None
+        if p is None or not p.is_file():
+            bad.append("the measurement record is not in the tree")
+        elif sha != C.sha256_file(p):
+            bad.append("the measurement record is not the bytes the resolution binds")
+        else:
+            try:
+                got = C.read_json(p).get("run_id")
+            except ValueError:
+                got = None
+            if got != res.get("run_id"):
+                bad.append(f"the measurement record names run {got!r}, not {res.get('run_id')!r}")
+        if not _text(res.get("run_id")):
+            bad.append("the measurement names no run")
+        if not _text(res.get("reading")):
+            bad.append("the measurement's reading is empty")
+        return bad
+    return [f"resolution kind {kind!r} is neither a maintainer decision nor a measurement"]
+
+
+def open_item_problems(rv: dict, root: Path = REPO) -> tuple[list[str], list[str]]:
+    """The revision's items still OPEN, and the entries that are not well-formed: a required item missing (deleting
+    an item never closes it), an empty or non-object entry, a status that is neither OPEN nor RESOLVED, a RESOLVED
+    item without a basis (`closure_problems`)."""
+    items = rv.get("open_items")
+    still, bad = [], []
+    if not isinstance(items, dict):
+        bad.append("open_items is not an object")
+        items = {}
+    bad += [f"the required item {k} is missing (deleting an item never closes it)" for k in REQUIRED_OPEN_ITEMS
+            if k not in items]
+    for k, v in sorted(items.items()):
+        if not isinstance(v, dict) or not v:
+            bad.append(f"{k}: an empty or non-object entry")
+            continue
+        st = v.get("status")
+        if st == "OPEN":
+            still.append(k)
+        elif st != "RESOLVED":
+            bad.append(f"{k}: status {st!r} is neither OPEN nor RESOLVED")
+        else:
+            bad += [f"{k}: {x}" for x in closure_problems(v.get("resolution"), root)]
+    return still, bad
+
+
 def revision(root: Path = REPO) -> dict | None:
     """The maintainer's rule revision (``configs/.../rule_revision.json``), None without one."""
     p = Path(root) / C.rel(C.REVISION)
@@ -731,7 +814,7 @@ def revise(root: Path = REPO) -> dict:
                 "definition": rv["descriptive"][k]["definition"], "role": rv["descriptive"][k].get("note")
                 or "descriptive: not a training-eligibility condition"}
             for k, t in DESCRIPTIVE.items()}
-    open_items = sorted(k for k, v in (rv.get("open_items") or {}).items() if v.get("status") != "RESOLVED")
+    open_items, item_problems = open_item_problems(rv, root)
     tree = expected_identity(root)
     return {"schema": R1_SCHEMA, "computed_utc": C.utc(),
             "revision": {"path": C.rel(C.REVISION), "sha256": C.sha256_file(Path(root) / C.rel(C.REVISION)),
@@ -743,6 +826,7 @@ def revise(root: Path = REPO) -> dict:
                                              ((again.get("engineering") or {}).get("cases") or {}).items()}},
             "hard_checks": hard, "descriptive": desc, "joint_split": joint_split(recs),
             "coefficient": proposal(sealed, rv, recs, root), "open_items": open_items,
+            "open_item_problems": item_problems,
             "tree_identity": {"equal": tree == want, "differing": _diff(tree, want)},
             "role": "the revised rule's reading of the sealed measurement; it changes no measurement and freezes "
                     "nothing"}
@@ -772,6 +856,7 @@ def revised_problems(root: Path = REPO) -> tuple[list[str], dict | None]:
     if again["open_items"]:
         bad.append(f"open items not resolved: {again['open_items']} (each is RESOLVED in the revision by a recorded "
                    "decision or measurement before any freeze)")
+    bad += [f"open item: {x}" for x in again.get("open_item_problems") or []]
     if not again["tree_identity"]["equal"]:
         bad.append(f"this tree's identity is not the sealed measurement's ({again['tree_identity']['differing']}): "
                    "the sealed rho is never applied to another computation")

@@ -24,6 +24,9 @@ EXECUTION = CONFIGS / "execution.json"
 #: the maintainer's later revision of the coefficient's decision rule (r1, 2026-12-26): never part of the design, so the
 #: sealed measurement keeps its own identity (`diagnostic.revise`)
 REVISION = CONFIGS / "rule_revision.json"
+#: the minimal GPU check of the revision's open joint / split item (kind ``mos_numerics``, `numerics_driver`): its own
+#: registered design, outside round.json and design.json for the same reason
+NUMERICS = CONFIGS / "numerics.json"
 LOGS = REPO / "logs/stages/stage-1/module_output_supervision"
 DOCS = REPO / "docs/stages/stage-1/module_output_supervision"
 RESULTS = LOGS / "results"

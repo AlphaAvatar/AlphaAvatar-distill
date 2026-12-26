@@ -1,0 +1,84 @@
+{
+ "schema": "aadistill.stage1.module_output_supervision.numerics_design/v1",
+ "id": "mos_numerics_v1",
+ "kind": "mos_numerics",
+ "status": "PREPARED (2026-12-26 UTC): driver, proposal and dry run only; not granted, not issued, not run",
+ "question": "rule revision r1's open item joint_split_consistency: what the sealed joint / split gradient difference (0.87%-3.28%, ||g_aux - (g_A + g_F)|| / ||g_aux||) is made of on the real model and CUDA kernels. Nothing here is a training-eligibility threshold, and no reading closes the item by itself: a recorded maintainer decision or measurement does (rule_revision.json)",
+ "batch": {
+  "step": 1212,
+  "block_indices": [
+   5654,
+   2044
+  ],
+  "kd_total": 3481,
+  "why": "the largest sealed difference (3.28%); one batch, never all eight"
+ },
+ "passes": "each measurement is the diagnostic's four passes through the trainer's objective_gradient with its weights and points: base (0.25 CE + KD), attention, ffn, aux (both points), weight 1, no optimizer step, the parameters checked unchanged",
+ "m1": {
+  "what": "same-path repeat: run-to-run variation",
+  "repeats": 2,
+  "length": "full (8,192 positions per sequence)",
+  "precision": "the registered computation (the unit config: bfloat16 autocast, gradient checkpointing)",
+  "reads": "per pass ||g(1) - g(2)|| / ||g(1)|| (whole, by parameter group, by block); each repeat's linearity and Gram entries, beside the sealed record of the batch",
+  "excludes": "run-to-run nondeterminism as the source of the joint / split difference, when the repeat difference is far below it",
+  "cannot_exclude": "a deterministic implementation error, or deterministic bfloat16 rounding: both repeat identically"
+ },
+ "m2": {
+  "what": "an independent numerical reference: the same passes with the student in float32",
+  "cut": {
+   "positions": [
+    0,
+    4096
+   ],
+   "rule": "every training sequence cut to its first 4,096 positions (the trainer's own stream on the cut set gives the same step's sequences); the KD rows are the cut's own (prediction t -> t + 1 inside the cut)",
+   "kd_rows": [
+    1935,
+    173
+   ],
+   "kd_total": 2108,
+   "excluded_kd_rows": [
+    849,
+    524
+   ],
+   "row_4095": "not a KD row in either sequence: the cut keeps exactly the full sequence's KD rows with t < 4096",
+   "causal": "with standard causal attention the cut's states at positions < 4096 are the full sequence's in exact arithmetic; the normalizer is the cut's 2,108 rows, so every M2 reading is relative within the cut",
+   "not_covered": "positions >= 4096 and their 1,373 rows; the full length is M1's only"
+  },
+  "precisions": {
+   "float32": "student without autocast, TF32 off for matmul and cuDNN, float32 matmul precision 'highest'; the teacher half under the registered bfloat16 autocast",
+   "bfloat16": "the registered computation on the same cut"
+  },
+  "teacher_targets": "the same teacher arithmetic in both precisions (bfloat16 autocast); recorded, by the local reference's own capture, whether the targets are bit-identical between them",
+  "reads": "each precision's linearity and Gram entries; per pass ||g_bf16 - g_fp32|| / ||g_fp32|| (whole, by group, by block), base included",
+  "scope": "a small float32 linearity says the bfloat16 difference is a precision effect of the backward's composition: it does NOT show the CUDA implementation correct (a defect applied identically in every pass -- a scale, a row set, a target buffer -- keeps the passes additive). A large one is not by itself a defect either: float32 kernels have their own rounding and nondeterminism; it is located by block and group and set beside M1 and the local reference"
+ },
+ "local_reference": {
+  "what": "the term's own forward value and injected gradient at every module output, against an independent computation on the same actual input, on CUDA",
+  "applies_to": "every module pass (attention, ffn, aux) of every measurement (M1 both repeats, M2 both precisions)",
+  "production_path": "the trainer's real pass: the teacher targets through the host buffers (pinned on CUDA, asynchronous copies), the student rows held in host memory between forward and backward, the custom backward's index_add_ and dtype cast, the upstream scale through the trainer's reduction, under gradient checkpointing; observed by a hook on the term's autograd node during the real backward",
+  "reference": "native autograd of ||s - t||^2 / ||t||^2 in float64 on the device, times lambda w_p / N computed independently, on the student rows gathered from the module output itself, the teacher rows from an independent forward hook on the teacher's module, and the rows from the KD mask",
+  "compares": {
+   "rows": "the rows the term received equal the KD mask's",
+   "off_rows": "the injected gradient is exactly zero off the rows",
+   "scale": "the upstream scale is lambda w_p / N to float32 rounding (4 x 2^-24 relative)",
+   "value": "each term's value equals the float64 reference within the float32 bound of loss_definition",
+   "gradient_bfloat16": "each element within one bfloat16 ulp of the float64 reference rounded once to bfloat16",
+   "gradient_float32": "each element within (W + 8) x 2^-24 relative of the float64 reference (W the residual width)",
+   "bounds": "derived from the term's arithmetic (one float32 rounding per operation, one cast), never from readings"
+  },
+  "cannot_cover": "the backward through the network beyond the module outputs (standard autograd), which M1 and M2 read"
+ },
+ "sdpa": "the attention operators each measurement's joint pass actually ran, read from the profiler's operator events (the kernel the dispatcher chose after autocast's casts, in the forward, the recompute and the backward); never forced. Not the dispatcher's choice function on the call's own arguments: under autocast those are not the tensors the kernel receives",
+ "host_memory": {
+  "rule": "read on the pod before any fetch: min(/proc/meminfo MemAvailable, the cgroup memory limit less its usage); at least need_bytes, or the driver refuses (an unread gate is never a passed one); after the load the trainable gradient bytes are checked against trainable_bytes_bound",
+  "trainable_bytes_bound": 6600000000,
+  "need_bytes": 72000000000,
+  "need_derivation": "8 host copies of the trainable fp32 gradients (two measurements of four passes: 8 x 6.6e9 = 52.8e9) + the term's host buffers of the full-length trainer (6.04e9) + one module pass's local-reference captures (student rows, teacher rows and injected gradient at the rows: <= 3.9e9) + an 8 GiB margin (8.6e9) = 71.3e9, rounded up"
+ },
+ "outputs": [
+  "report.json",
+  "m1.json",
+  "m2.json",
+  "local_reference.json"
+ ]
+}

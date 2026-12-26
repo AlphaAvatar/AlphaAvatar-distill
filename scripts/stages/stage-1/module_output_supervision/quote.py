@@ -45,12 +45,20 @@ DIAG_ASSUMED = {"fetch_init_and_pack": 3.0, "load_and_identity_checks": 4.0, "pe
                 "engineering_per_case_load": 1.5, "engineering_step_seconds": 9.0, "report": 0.5}
 DIAG_BOUND_FACTOR = 1.5
 CLOSEOUT_MINUTES = 10.0
-#: the minimal GPU check of the joint / split consistency (DIAGNOSTIC.md, rule revision r1's open item): priced only,
-#: never a kind here. Its measured parts come from mos_diag's completed attempt (`check_terms`); the reference passes
-#: are ASSUMED until measured
+#: the minimal GPU check of the joint / split consistency (kind mos_numerics, `numerics_driver`): its measured parts
+#: come from mos_diag's completed attempt (`check_terms`), the rest is ASSUMED, each with its basis
 CHECK_RUN = "mos_diag_20261226_102213"
 CHECK_STEP = 1212
-CHECK_ASSUMED = {"reference_passes": 3.0, "report": 0.5}
+CHECK_ASSUMED = {"local_reference_minutes_per_measurement": 0.25, "float32_pass_time_factor": 4.0,
+                 "cut_trainers_minutes": 0.2, "report_minutes": 0.5}
+CHECK_ASSUMED_BASIS = {
+    "local_reference_minutes_per_measurement": "three module passes x (2 micro-batches x 72 terms): the student rows, "
+                                               "teacher rows and injected gradient at the rows to the host (about 3.9 "
+                                               "GB a pass at the full length) and a float64 reference per term",
+    "float32_pass_time_factor": "the L40S's float32 rate without tensor cores (91.6 TFLOPS) against its bfloat16 "
+                                "tensor-core rate (362 TFLOPS dense): about 4x for the GEMMs, attention included",
+    "cut_trainers_minutes": "two trainers over the cut sequences, the same student and teacher",
+    "report_minutes": "the four records written"}
 H, POINTS_PER_BLOCK, BLOCKS = 2560, 2, 36
 
 
@@ -162,8 +170,11 @@ def _ratio(root: Path = REPO) -> dict:
     if eng and eng.get("step_time_ratio_typical"):
         r = float(eng["step_time_ratio_typical"])
         w = float(eng.get("step_time_ratio_worst") or r)
-        return {"expected": round(r, 4), "bound": round(max(r, w) * 1.05, 4), "source": "MEASURED: the diagnostic's "
-                "engineering steps (typical batches; the bound the worse of typical and worst-case, + 5%)"}
+        return {"expected": round(r, 4), "bound": round(max(r, w) * 1.05, 4),
+                "source": "expected MEASURED: the term's step-time ratio on the diagnostic's typical engineering batches "
+                          "(6 AdamW steps per case on one-use copies of the untrained init); bound DERIVED: the worse of "
+                          "the measured typical and worst-case ratios x 1.05, not measured; the 9,701-step training's "
+                          "own step time is not measured"}
     return {**ASSUMED_RATIO, "source": "ASSUMED (memory :: step_time_ratio_assumed) until the diagnostic measures it"}
 
 
@@ -199,12 +210,14 @@ def diag_terms(p: float, root: Path = REPO) -> dict:
 
 
 def check_terms(p: float, root: Path = REPO) -> dict:
-    """The minimal GPU check's terms (DIAGNOSTIC.md section 7; not a kind, nothing issued): one L40S of mos_diag's
-    shape (its container disk, the launcher's setup budget), priced by the launcher's own arithmetic at the check's
-    driver minutes. MEASURED from mos_diag's completed attempt (its committed evidence): the setup (pod createdAt to
-    SETUP_DONE), the fetch and the load, and batch 1212's whole measurement (its four passes and Gram) for each of the
-    two same-path repeats; ASSUMED: the reference passes on the cut batch (bfloat16 and float32, three passes each).
-    The billed estimate adds the diagnostic's closeout allowance."""
+    """The minimal GPU check's terms (kind mos_numerics; numerics.json): one L40S, the kind's container disk and the
+    launcher's own pricing of the kind at its driver minutes. MEASURED (mos_diag's completed attempt, its committed
+    evidence): the setup (pod createdAt to SETUP_DONE), the fetch, the load, batch 1212's four passes and its whole
+    measurement (passes, statistics, host-staged Gram). Per check measurement: the whole measurement's time (it
+    included a statistics pass the check does not run, and staged two gradients where the check stages four) plus
+    the local reference. The float32 measurement scales the passes by the float32 factor and the cut's fraction of
+    the positions (derived from the registration). ASSUMED parts are labelled with their basis
+    (`CHECK_ASSUMED_BASIS`). The billed estimate adds the diagnostic's closeout allowance."""
     from stages.depth_merge import session as S
     from stages.module_output_supervision import launch as L
     from shared.study_engineering import DISK_USD_PER_GB_MONTH
@@ -213,21 +226,32 @@ def check_terms(p: float, root: Path = REPO) -> dict:
     created = calendar.timegm(time.strptime(
         C.read_json(run / "runtime/session.json")["pod_record"]["createdAt"][:19], "%Y-%m-%dT%H:%M:%S"))
     rec = C.read_json(run / f"evidence/module_output_supervision/records/step_{CHECK_STEP:05d}.json")
+    nd = C.read_json(Path(root) / C.rel(C.NUMERICS))
+    passes_s = sum(float(v["seconds"]) for v in rec["passes"].values())
+    whole_s = float(rec["seconds"])
+    frac = float(nd["m2"]["cut"]["positions"][1]) / float(C.source_unit(root)["config"]["block_len"])
+    a = CHECK_ASSUMED
+    lr = a["local_reference_minutes_per_measurement"]
     measured = {"setup": (ms["SETUP_DONE"] - created) / 60, "fetch": (ms["FETCHED"] - ms["PREFLIGHT_OK"]) / 60,
-                "load": (ms["LOADED"] - ms["FETCHED"]) / 60, "same_path_repeats": 2 * float(rec["seconds"]) / 60}
-    parts = {k: round(v, 2) for k, v in measured.items() if k != "setup"} | CHECK_ASSUMED
+                "load": (ms["LOADED"] - ms["FETCHED"]) / 60, "batch_1212_four_passes": passes_s / 60,
+                "batch_1212_whole_measurement": whole_s / 60}
+    parts = {"fetch": measured["fetch"], "load": measured["load"],
+             "m1_two_full_measurements": 2 * (whole_s / 60 + lr),
+             "m2_float32_cut": (a["float32_pass_time_factor"] * frac * passes_s + (whole_s - passes_s)) / 60 + lr,
+             "m2_registered_cut": (frac * passes_s + (whole_s - passes_s)) / 60 + lr,
+             "cut_trainers": a["cut_trainers_minutes"], "report": a["report_minutes"]}
+    parts = {k: round(v, 2) for k, v in parts.items()}
     expected = round(sum(parts.values()), 1)
     driver = round(expected * DIAG_BOUND_FACTOR, 1)
-    at = S.launcher_pricing(L.VARIANT, L.Authorization, L.DIAG, None, p)(driver)
-    disk = int(C.round_doc(root)["gpu"]["container_disk_gb"]["diag"])
+    at = S.launcher_pricing(L.VARIANT, L.Authorization, L.NUMERICS, None, p)(driver)
+    disk = int(L.VARIANT.custom[L.NUMERICS].disk_gb)
     rate = p + disk * DISK_USD_PER_GB_MONTH / (24 * 30.4375)
     exp_min = measured["setup"] + expected + CLOSEOUT_MINUTES
-    return {"what": "the minimal GPU check of the joint / split consistency on batch 1212 (DIAGNOSTIC.md section 7); "
-                    "priced only: no kind, no proposal, no grant",
-            "gpus": 1, "price_per_hour": p, "container_disk_gb": disk,
+    return {"kind": L.NUMERICS, "gpus": 1, "price_per_hour": p, "container_disk_gb": disk,
             "measured_from": {"run": CHECK_RUN, "batch": CHECK_STEP,
                               "minutes": {k: round(v, 2) for k, v in measured.items()}},
-            "assumed_minutes": CHECK_ASSUMED, "parts_minutes_expected": parts,
+            "derived": {"cut_fraction_of_positions": frac},
+            "assumed": CHECK_ASSUMED, "assumed_basis": CHECK_ASSUMED_BASIS, "parts_minutes_expected": parts,
             "driver_minutes_expected": expected, "bound_factor": DIAG_BOUND_FACTOR, "driver_minutes": driver,
             "expected_minutes_billed": round(exp_min, 1), "expected_usd": round(exp_min / 60 * rate, 2),
             "cap": {"hard_terminate_minutes": round(at["plan"].hard_terminate_minutes, 1),
@@ -359,7 +383,7 @@ def kind_money(root: Path = REPO) -> dict:
     from shared import study_engineering as SE
     from stages.module_output_supervision import launch as L
     out = {}
-    for role, kind in C.kinds(root).items():
+    for role, kind in {**C.kinds(root), "numerics": L.NUMERICS}.items():
         g = Path(root) / L.VARIANT.grant_path(kind)
         pr = Path(root) / L.VARIANT.proposal_path(kind)
         src = g if g.is_file() else (pr if pr.is_file() else None)
@@ -397,9 +421,11 @@ def quote(live: bool = False, root: Path = REPO) -> dict:
     dg, tr, ck = diag_terms(p, root), train_terms(p, root), check_terms(p, root)
     from stages.module_output_supervision import launch as L
     fund = funding(r.get("position"), dg, tr, kind_money(root), completed(L.DIAG, root))
-    rem = fund["project_remaining_usd"]
+    rem, bal = fund["project_remaining_usd"], fund["balance_usd"]
     need = round(float(ck["cap"]["all_in_usd"]) + TEARDOWN_RESERVE_USD, 4)
     fund["check"] = {"need_usd": need, "shortfall_usd": None if rem is None else round(max(0.0, need - rem), 4),
+                     "balance_shortfall_usd": None if bal is None else round(max(0.0, need - bal), 4),
+                     "check_then_train_need_usd": round(need + float(tr["cap"]["all_in_usd"]), 4),
                      "rule": "the check's cap and the $1.00 reserve against what the project cap leaves; mos_diag's "
                              "remainder funds nothing outside its granted scope"}
     return {"schema": "aadistill.stage1.module_output_supervision.quote/v1", "recorded_utc": C.utc(),
@@ -431,6 +457,24 @@ def proposals(q: dict, root: Path = REPO) -> dict:
           "terms": d, "ceiling_rule": "every attempt inside the one ceiling; a batch already recorded is not re-measured",
           "funding": {k: q["funding"][k] for k in ("diag_need_usd", "project_remaining_usd", "balance_usd",
                                                    "diag_shortfall", "no_transfer")}}
+    ck = q["numerics_check"]
+    pn = {**common, "kind": L.NUMERICS, "gpu_count_max": 1,
+          "scope": "the minimal numerics check of rule revision r1's open item (configs/.../numerics.json): batch 1212 "
+                   "only; M1 the diagnostic's four passes twice at full length, M2 a float32 student reference and the "
+                   "registered computation on the 4,096-position cut, the local reference of every module pass; no "
+                   "evaluation, no training, nothing saved, uploaded or selected; no reading closes the item by itself",
+          "ceiling_usd": ck["cap"]["all_in_usd"], "per_session_hard_cap_usd": ck["cap"]["all_in_usd"],
+          "kinds": {L.NUMERICS: {"driver_minutes": ck["driver_minutes"], "expected_usd": ck["expected_usd"],
+                                 "per_session_hard_cap_usd": ck["cap"]["all_in_usd"],
+                                 "max_price_per_pod_hour": round(price(), 2)}},
+          "hardware": f"one NVIDIA L40S, secure cloud, at most ${price():.2f}/h, any datacenter, "
+                      f"{ck['container_disk_gb']} GB container disk, no network volume",
+          "terms": ck,
+          "ceiling_rule": "one session; the per-session hard cap and the kind's cumulative ceiling are the same amount: a "
+                          "retry after an engineering failure is a new run inside what the ceiling leaves, never a "
+                          "second ceiling; mos_diag's remainder funds nothing here",
+          "funding": {**q["funding"]["check"], "project_remaining_usd": q["funding"]["project_remaining_usd"],
+                      "balance_usd": q["funding"]["balance_usd"]}}
     pt = {**common, "kind": L.TRAIN, "gpu_count_max": 1,
           "issue_condition": "EXPECTED: priced on the expected plan with the ASSUMED step-time ratio; issued only once "
                              "the coefficient is frozen, the formal plan derived and the engineering steps measured "
@@ -449,7 +493,7 @@ def proposals(q: dict, root: Path = REPO) -> dict:
                       f"{t['container_disk_gb']} GB container disk, no network volume; an A100 only after a measured "
                       "L40S out-of-memory and the maintainer's approval",
           "terms": t, "storage": q["storage"], "funding": q["funding"]}
-    return {L.DIAG: pd, L.TRAIN: pt}
+    return {L.DIAG: pd, L.NUMERICS: pn, L.TRAIN: pt}
 
 
 def main(argv=None) -> int:

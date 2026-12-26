@@ -212,7 +212,8 @@ def test_the_training_issue_refuses_while_lambda_is_not_frozen_and_the_diagnosti
     assert t["checks"]["engineering"] == L.engineering_problems()
     dg = L.diag_ready(None, {"position": pos}, dev=dev)
     assert dg["ok"], dg["problems"]
-    assert L.VARIANT.kinds == ("mos_diag", "mos_train") and L.VARIANT.train_kinds == {"mos_train": ("mos_q24",)}
+    assert L.VARIANT.kinds == ("mos_diag", "mos_numerics", "mos_train")
+    assert L.VARIANT.train_kinds == {"mos_train": ("mos_q24",)}
 
 
 def test_the_freeze_refuses_without_a_coefficient_and_never_rewrites(tmp_path, monkeypatch):
@@ -452,9 +453,13 @@ def _revision_in(root, sealed: dict, proposal: float, resolved: bool = False) ->
                         design_sha256=sealed["design_sha256"])
     rv["coefficient"]["proposal"] = proposal
     if resolved:
-        rv["open_items"]["joint_split_consistency"].update(status="RESOLVED", resolution="test: resolved")
+        rv["open_items"]["joint_split_consistency"].update(status="RESOLVED", resolution=DECISION)
     (root / C.rel(C.REVISION)).write_text(json.dumps(rv))
     return rv
+
+
+DECISION = {"kind": "maintainer_decision", "decision": "test: closed on the recorded evidence",
+            "decided_by": "maintainer (test)", "decided_utc": "2026-12-27"}
 
 
 def _write_revised(root):
@@ -515,6 +520,55 @@ def test_the_rule_revision_reads_the_sealed_records_under_their_own_identity_and
     assert G.coefficient_problems(w.root) == []
 
 
+def test_an_open_item_closes_only_with_a_recorded_basis_never_by_deletion_or_a_bare_status(tmp_path, monkeypatch):
+    import statistics
+    w = Tiny(tmp_path, monkeypatch)
+    _code, out = w.run("mos_diag_t1")
+    sealed = _freeze_in(w.root, out)
+    lam = G.round_sig(0.25 / statistics.median(b["geometry"]["rho_aux"] for b in sealed["batches"]))
+    rv = _revision_in(w.root, sealed, lam)
+    rec = w.root / "logs/numerics_report.json"
+    rec.parent.mkdir(parents=True, exist_ok=True)
+    rec.write_text(json.dumps({"run_id": "mos_numerics_t", "status": "COMPLETE"}))
+    good = {"kind": "measurement", "run_id": "mos_numerics_t", "record": "logs/numerics_report.json",
+            "sha256": C.sha256_file(rec), "reading": "test: the reading that resolves it"}
+
+    def freeze_with(items):
+        doc = copy.deepcopy(rv)
+        doc["open_items"] = items
+        (w.root / C.rel(C.REVISION)).write_text(json.dumps(doc))
+        _write_revised(w.root)
+        try:
+            G.freeze("maintainer 2026-12-27: freeze lambda", w.root)
+            return None
+        except C.MOSError as exc:
+            return str(exc)
+    item = rv["open_items"]["joint_split_consistency"]
+    for items, why in (({}, "is missing"),
+                       ({"joint_split_consistency": {}}, "empty or non-object"),
+                       ({"joint_split_consistency": {**item, "status": "DONE"}}, "neither OPEN nor RESOLVED"),
+                       ({"joint_split_consistency": {**item, "status": "RESOLVED"}}, "without a resolution"),
+                       ({"joint_split_consistency": {**item, "status": "RESOLVED", "resolution": "ok"}},
+                        "without a resolution"),
+                       ({"joint_split_consistency": {**item, "status": "RESOLVED",
+                                                     "resolution": {**DECISION, "decision": " "}}}, "text is empty"),
+                       ({"joint_split_consistency": {**item, "status": "RESOLVED",
+                                                     "resolution": {**DECISION, "decided_utc": "soon"}}}, "UTC date"),
+                       ({"joint_split_consistency": {**item, "status": "RESOLVED",
+                                                     "resolution": {**good, "sha256": "0" * 64}}}, "not the bytes"),
+                       ({"joint_split_consistency": {**item, "status": "RESOLVED",
+                                                     "resolution": {**good, "run_id": "another"}}}, "names run"),
+                       ({"joint_split_consistency": {**item, "status": "RESOLVED",
+                                                     "resolution": {**good, "record": "logs/none.json"}}},
+                        "not in the tree"),
+                       ({"joint_split_consistency": {**item, "status": "RESOLVED",
+                                                     "resolution": {"kind": "vote"}}}, "neither a maintainer")):
+        got = freeze_with(items)
+        assert got is not None and why in got, (why, got)
+    for res in (DECISION, good):                                     #: either basis closes it; no threshold added
+        assert freeze_with({"joint_split_consistency": {**item, "status": "RESOLVED", "resolution": res}}) is None
+
+
 def test_the_revisions_hard_checks_fail_on_a_wrong_value_weight_point_or_row_set(tmp_path, monkeypatch):
     import numpy as np
     w = Tiny(tmp_path, monkeypatch)
@@ -570,6 +624,112 @@ def test_the_review_plan_is_the_expected_plan_with_the_proposal_in_the_coefficie
     t = L.train_ready(None, {"position": {"account_pods": [], "account_volumes": []}},
                       dev={"free_bytes": 10 ** 12, "free_gib": 931})
     assert not t["ok"] and any("NOT FROZEN" in p for p in t["problems"])
+
+
+# ---- the numerics check's driver end to end on tiny models (CPU) ----------------------------------------------------
+
+def _tiny_numerics(w, monkeypatch, *, bf16: bool):
+    """The check registered for the tiny world (its second batch, a 16-position cut), and the registered precision
+    bfloat16 autocast on CPU when ``bf16`` (the real unit's); the driver's real entry (`main`) runs it."""
+    from aadistill.training.train import prediction_mask
+    from stages.module_output_supervision import numerics_driver as ND
+    d = copy.deepcopy(_j(C.NUMERICS))
+    b = _j(w.root / C.rel(C.DESIGN))["diagnostic"]["batches"]["block_indices"][1]
+    n = 16
+    ids, mask, content = w.blocks
+    rows = [int(prediction_mask(mask[i:i + 1, :n], "assistant", content[i:i + 1, :n]).sum()) for i in b["block_indices"]]
+    assert all(rows)
+    d["batch"] = {"step": b["step"], "block_indices": b["block_indices"], "kd_total": b["kd_total"]}
+    d["m2"]["cut"].update(positions=[0, n], kd_rows=rows, kd_total=sum(rows))
+    p = w.tmp / "numerics.json"
+    p.write_text(json.dumps(d))
+    monkeypatch.setattr(C, "NUMERICS", p)
+    if bf16:
+        real = w.DR.unit_config
+        monkeypatch.setattr(w.DR, "unit_config", lambda *a, **k: {**real(*a, **k), "autocast_bf16": True})
+
+    def run(run_id):
+        scr = w.tmp / run_id
+        monkeypatch.setattr(ND, "_ENV", w.env())
+        code = ND.main(["--run-id", run_id, "--out", str(scr / "out"), "--work", str(scr / "work"),
+                        "--status", str(scr / "status"), "--device", "cpu"])
+        return code, scr / "out"
+    return ND, run
+
+
+def _module_passes(rec):
+    return {k: v["local_reference"] for k, v in rec["passes"].items() if k != "base"}
+
+
+def test_the_numerics_check_runs_its_three_readings_through_the_real_entry(tmp_path, monkeypatch):
+    from stages.module_output_supervision import launch as L
+    w = Tiny(tmp_path, monkeypatch)
+    ND, run = _tiny_numerics(w, monkeypatch, bf16=True)
+    code, out = run("mos_numerics_t1")
+    o = ND.out_dir(out)
+    rep = _j(o / "report.json")
+    assert code == 0 and rep["status"] == "COMPLETE", (rep, (o / "error.json").read_text() if (o / "error.json").exists()
+                                                       else "")
+    assert L.numerics_completion(out) == {}
+    m1, m2 = _j(o / "m1.json"), _j(o / "m2.json")
+    #: M1: the registered computation twice -- deterministic on CPU, so the repeats agree exactly
+    assert all(v == 0.0 for v in m1["repeats"][1]["readings"]["whole"]["relative_difference"].values())
+    #: the local reference: every term of every module pass of every measurement within its derived bound
+    for rec in (*m1["repeats"], m2["float32"], m2["registered"]):
+        for k, lr in _module_passes(rec).items():
+            assert lr["all_ok"] and lr["terms_observed"] == lr["terms_expected"] > 0, (k, lr)
+    assert m2["registered"]["passes"]["aux"]["local_reference"]["max_ulp"] <= 1      #: the bfloat16 path
+    assert all(m2["teacher_targets_bit_identical_between_precisions"].values())
+    f32 = m2["float32"]["passes"]["aux"]["precision"]
+    assert not f32["matmul_allow_tf32"] and f32["float32_matmul_precision"] == "highest"
+    assert m2["float32"]["readings"]["whole"]["linearity_rel_error"] < 1e-5
+    assert m2["registered"]["readings"]["whole"]["relative_difference"]["base"] > 0      #: bf16 against fp32
+    if rep["attention_implementation"]["student"] == "sdpa":            #: the kernels the joint pass ran
+        for rec in (*m1["repeats"], m2["float32"], m2["registered"]):
+            assert rec["passes"]["aux"]["sdpa"] and any("scaled_dot_product" in k for k in rec["passes"]["aux"]["sdpa"])
+    assert rep["unchanged"]["parameters_equal"] and rep["unchanged"]["no_optimizer_step"]
+    assert rep["unchanged"]["trainers"] == 3
+    lr = _j(o / "local_reference.json")
+    assert set(lr["m1"]) == {"repeat_1", "repeat_2"} and set(lr["m2"]) == {"float32", "registered"}
+
+
+def test_a_defect_applied_in_every_pass_keeps_fp32_linearity_and_only_the_local_reference_sees_it(tmp_path,
+                                                                                                    monkeypatch):
+    """The revised scope (numerics.json :: m2.scope): a small float32 linearity never shows the implementation
+    correct -- a wrong scale in the term's backward, the same in every pass, keeps the passes additive."""
+    from aadistill.training import module_output as MO
+    w = Tiny(tmp_path, monkeypatch)
+    ND, run = _tiny_numerics(w, monkeypatch, bf16=False)
+    real = MO._ModuleRowError.backward
+
+    def scaled(ctx, grad_out):
+        g = real(ctx, grad_out)
+        return (g[0] * 1.01,) + tuple(g[1:])
+    monkeypatch.setattr(MO._ModuleRowError, "backward", staticmethod(scaled))
+    code, out = run("mos_numerics_t2")
+    o = ND.out_dir(out)
+    assert code == 0
+    m2 = _j(o / "m2.json")
+    assert m2["float32"]["readings"]["whole"]["linearity_rel_error"] < 1e-5
+    for k, lr in _module_passes(m2["float32"]).items():
+        assert not lr["all_ok"] and all(t["rows_equal"] and t["scale_ok"] and not t["gradient_ok"]
+                                        for t in _j(o / "local_reference.json")["m2"]["float32"][k]["terms"])
+
+
+def test_the_numerics_check_refuses_an_unread_or_short_host_and_a_registration_off_the_design(tmp_path,
+                                                                                               monkeypatch):
+    from stages.module_output_supervision import numerics_driver as ND
+    d = _j(C.NUMERICS)
+    assert ND.host_memory_problems({"usable_bytes": None}, d)
+    assert ND.host_memory_problems({"usable_bytes": int(d["host_memory"]["need_bytes"]) - 1}, d)
+    assert ND.host_memory_problems({"usable_bytes": int(d["host_memory"]["need_bytes"])}, d) == []
+    assert ND.design_problems() == [] and ND.dev_box_cut_problems() == []
+    bad = copy.deepcopy(d)
+    bad["batch"]["block_indices"] = [1, 2]
+    assert any("not the design's registered batch" in x for x in ND.design_problems(bad))
+    bad = copy.deepcopy(d)
+    bad["m2"]["cut"]["kd_total"] += 1
+    assert any("do not add up" in x for x in ND.design_problems(bad))
 
 
 def _archive(w, run_id, scr, monkeypatch):
