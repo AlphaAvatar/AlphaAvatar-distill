@@ -286,3 +286,25 @@
   setup); the pinned-allocator rounding and reuse is modelled from its documented behaviour, not measured on the pod
   (the memory trace will measure it).
 - Revisit when: the maintainer decides the next attempt's funding and ceiling, or closes the item by decision.
+
+## 2026-12-26 (UTC) — Review of b6cc9dae: mos_numerics attempt 2 authorized under a named supplement; record corrections
+
+- Context: the maintainer accepts the disk staging, the per-stage accounting, the container memory check and the
+  redraws, and asks for the real check (the consistency item is not closed by decision).
+- Decision: a named supplement, `approvals/mos_numerics_grant.supplement_attempt2.json` (written at f2512266),
+  restates the same mos_numerics grant: the base grant kept as written and bound by path and sha256 (a355c81d...);
+  the next attempt's cap $1.4083 and the kind's cumulative ceiling $1.5552 set apart, the ceiling including the
+  recorded $0.1469 (the kind's envelope keeps counting mos_numerics_20261226_145104); reserve $1.00; one secure L40S,
+  the whole pod at most $1.11/h; 100 GB Container Disk, no network volume; at most three sequential draws sharing one
+  budget and one hard deadline, no next pod before the previous is confirmed not billing (the runner's
+  release_and_confirm); project cap $1,565, no top-up; decided on numerics.json (eb256416...). No new kind or arm.
+- Checks: `budget` reads the supplement (ceiling $1.5552, spent $0.1469, $1.4083 left, fundable); a real
+  `issue --dry-run` at $1.4083 binds the supplement and its envelope, at $1.4084 refuses (over the per-session cap);
+  the refusal over what the ceiling leaves is tested in a copied world (`funding_problems`, the issue's own check).
+  Issued `mos_numerics_20261226_165432` at $1.4083 (expected $0.56; driver window 20.9 min).
+- Corrections: 47.60e9 B (setup's usage at the gate) is a conservative derivation from a measured headroom with the
+  unit read as GiB, not a measurement; fdatasync bounds the dirty pages and POSIX_FADV_DONTNEED only requests reclaim;
+  the check-then-train shortfall against the project cap was $16.8198 at the 16:11Z reading ($16.8164 at 16:44Z),
+  $15.4115 (then) the training's alone.
+- Unchanged: lambda 3.8 chosen, not frozen; the loss definition, the rho-bound implementation and the check's scope.
+- Revisit when: the check is closed out: its readings go to the maintainer's review; COMPLETE closes nothing.

@@ -1,0 +1,141 @@
+{
+ "schema": "aadistill.grant_supplement/v1",
+ "name": "attempt2",
+ "study": "MOS",
+ "kind": "mos_numerics",
+ "status": "granted",
+ "decision": "maintainer review of b6cc9dae (2026-12-26 UTC): the gradients staged on disk, the per-stage resource accounting, the container memory check and the redraws are accepted; the real check is to be completed, the consistency item is not closed by decision. Authorized for the same mos_numerics: the next attempt's cap $1.4083; the kind's cumulative ceiling raised to $1.5552, explicitly including the recorded $0.1469; teardown reserve $1.00; one secure L40S, the whole pod at most $1.11/h; 100 GB Container Disk, no network volume; at most three sequential draws sharing one budget and one hard deadline, no next pod before the previous is confirmed not billing; project cap stays $1,565, no top-up. Scope as registered (batch 1212, M1 two repeats, M2 both precisions, the independent local reference); lambda 3.8 kept and not frozen; loss definition, the rho-bound implementation and the check's scope unchanged; ordinary engineering failures repaired and continued inside the scope and the remaining cumulative ceiling; COMPLETE means the measurement finished, closes nothing and authorizes no training or evaluation",
+ "granted_by": "maintainer",
+ "granted_utc": "2026-12-26",
+ "base_grant": {
+  "path": "logs/stages/stage-1/module_output_supervision/budget/approvals/mos_numerics_grant.json",
+  "sha256": "a355c81d99ec8083e0652934177c1bd80774fb2b59bb6bbf22b6db6f095bddad"
+ },
+ "base_terms": {
+  "ceiling_usd": 1.1861,
+  "per_session_hard_cap_usd": 1.1861,
+  "teardown_reserve_usd": 1.0
+ },
+ "per_session_hard_cap_usd": 1.4083,
+ "ceiling_usd": 1.5552,
+ "spent_at_supplement": {
+  "usd": 0.1469,
+  "runs": [
+   {
+    "run_id": "mos_numerics_20261226_145104",
+    "usd": 0.1469
+   }
+  ],
+  "rule": "the ceiling includes it: the kind's envelope keeps counting every run"
+ },
+ "kinds": {
+  "mos_numerics": {
+   "driver_minutes": 20.9,
+   "expected_usd": 0.56,
+   "per_session_hard_cap_usd": 1.4083,
+   "max_price_per_pod_hour": 1.11
+  }
+ },
+ "terms": {
+  "kind": "mos_numerics",
+  "gpus": 1,
+  "price_per_hour": 1.11,
+  "container_disk_gb": 100,
+  "measured_from": {
+   "run": "mos_diag_20261226_102213",
+   "batch": 1212,
+   "minutes": {
+    "setup": 5.83,
+    "fetch": 0.68,
+    "load": 0.48,
+    "batch_1212_four_passes": 0.38,
+    "batch_1212_whole_measurement": 0.84
+   }
+  },
+  "derived": {
+   "cut_fraction_of_positions": 0.5,
+   "gradient_io_bytes_at_most": {
+    "written_bytes_at_most": 91834781696,
+    "read_bytes_at_most": 131192545280,
+    "hashed_bytes_at_most": 223027326976
+   }
+  },
+  "assumed": {
+   "local_reference_minutes_per_measurement": 0.25,
+   "float32_pass_time_factor": 4.0,
+   "cut_trainers_minutes": 0.2,
+   "report_minutes": 0.5,
+   "disk_write_gb_per_s": 0.5,
+   "disk_read_gb_per_s": 1.0
+  },
+  "measured_on_the_dev_box": {
+   "sha256_gb_per_s": 1.69
+  },
+  "assumed_basis": {
+   "local_reference_minutes_per_measurement": "three module passes x (2 micro-batches x 72 terms): the student rows, teacher rows and injected gradient at the rows to the host (about 3.9 GB a pass at the full length) and a float64 reference per term",
+   "float32_pass_time_factor": "the L40S's float32 rate without tensor cores (91.6 TFLOPS) against its bfloat16 tensor-core rate (362 TFLOPS dense): about 4x for the GEMMs, attention included",
+   "cut_trainers_minutes": "two trainers over the cut sequences, the same student and teacher",
+   "report_minutes": "the four records written",
+   "disk_write_gb_per_s": "ASSUMED, set low: no record measures a pod's container-disk rate; the store syncs every 256 MiB, so the rate is the disk's, not the page cache's",
+   "disk_read_gb_per_s": "ASSUMED, set low: as for writes; each range is dropped from the cache after it is read",
+   "sha256_gb_per_s": "MEASURED on the dev box (Intel Xeon 6982P-C, hashlib on 32.8 MB buffers), not on a pod: each staged tensor hashed when written and when read"
+  },
+  "gradient_staging_minutes": {
+   "write": 3.06,
+   "read": 2.19,
+   "sha256": 2.2
+  },
+  "parts_minutes_expected": {
+   "fetch": 0.68,
+   "load": 0.48,
+   "m1_two_full_measurements": 2.18,
+   "m2_float32_cut": 1.47,
+   "m2_registered_cut": 0.9,
+   "cut_trainers": 0.2,
+   "report": 0.5,
+   "gradient_staging": 7.45
+  },
+  "driver_minutes_expected": 13.9,
+  "bound_factor": 1.5,
+  "driver_minutes": 20.9,
+  "redraws": {
+   "refused_share": 0.0894,
+   "draws": 3,
+   "expected_refused_draws": 0.0974,
+   "minutes_per_refused_draw": 3.17,
+   "basis": "a refused draw bills from its create to its release (MEASURED on mos_numerics_20261226_145104: create to image identity; release ASSUMED 0.25 min); refused with the census's share below the minimum; the cap needs no addition: refused draws spend setup's 25-minute allowance inside the same hard window"
+  },
+  "expected_minutes_billed": 30.0,
+  "expected_usd": 0.56,
+  "cap": {
+   "hard_terminate_minutes": 73.9,
+   "disk_gb": 100,
+   "billable_minutes": 75.195,
+   "price_per_hour": 1.11,
+   "container_disk_gb": 100,
+   "gpu_usd": 1.3911,
+   "disk_usd": 0.0172,
+   "all_in_usd": 1.4083
+  },
+  "next_attempt": {
+   "expected_usd": 0.56,
+   "per_session_cap_usd": 1.4083,
+   "kind_spent_usd": 0.1469,
+   "kind_cumulative_ceiling_usd": 1.5552,
+   "rule": "the kind's ceiling counts the first session's spend: what it has spent plus the next session's cap"
+  }
+ },
+ "teardown_reserve_usd": 1.0,
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 1,
+ "project_cumulative_cap_usd": 1565.0,
+ "hardware": "one NVIDIA L40S, secure cloud, the whole pod at most $1.11/h, any datacenter, 100 GB Container Disk, no network volume; at most three sequential draws sharing one budget and one hard deadline, a draw created only once the one before it is confirmed not billing",
+ "scope": "the minimal numerics check of rule revision r1's open item (configs/.../numerics.json): batch 1212 only; M1 the diagnostic's four passes twice at full length, M2 a float32 student reference and the registered computation on the 4,096-position cut, the local reference of every module pass; no evaluation, no training, nothing saved, uploaded or selected; no reading closes the item by itself",
+ "decided_on": {
+  "configs/stages/stage-1/module_output_supervision/numerics.json": "eb2564168cbaf0e709bb95c90524d1f31a814e4909c18179c63fc34e9176bd40"
+ },
+ "granted_at_commit": "f25122662ecd1a6af72339bffedf1360bc001ca6",
+ "authorizes": "MOS's mos_numerics only, the base grant's scope as restated here: one session at most per_session_hard_cap_usd, every session of the kind inside ceiling_usd (its earlier spend included) and the project cap; one-use artifacts from `issue`"
+}
