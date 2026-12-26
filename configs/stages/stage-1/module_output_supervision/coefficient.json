@@ -1,0 +1,100 @@
+{
+ "schema": "aadistill.stage1.module_output_supervision.coefficient/v1",
+ "status": "FROZEN",
+ "weight": 3.8,
+ "rule": {
+  "id": "mos.lambda.gradient_ratio_v1",
+  "target_ratio": 0.25,
+  "statistic": "rho_k = ||g_aux,k|| / ||g_b,k|| on batch k at the untrained initialization, with g_b the gradient of 0.25 CE + KD and g_aux the gradient of L_aux (weight 1), both pre-clip, through the trainer's own accumulation",
+  "value": "lambda = target_ratio / median_k rho_k, rounded half-up to two significant digits",
+  "why": "the median, over the 8 registered batches at the untrained init, of the RAW pre-clip gradient norm ratio set to a quarter: large enough to move the student at the start, small enough that CE + KD stay the main objective there (V3-MSE reported the same target-ratio column; its accepted coefficient gave 0.22). It describes those 8 batches at the start only: it guarantees neither the ratio later in training (both gradients change as the student learns) nor the term's share of AdamW's update (AdamW rescales each coordinate by its own second-moment estimate and the clip acts on the summed gradient). Read at the untrained init only; the trained Q24 final is never a reading point (another state, another training budget)",
+  "frozen_by": "the maintainer's review of the diagnostic result: coefficient.json is written then (diagnostic.py freeze), binding the result file and the rule by sha256; nothing in training changes it (no schedule, no adaptation)"
+ },
+ "rule_revision": {
+  "path": "configs/stages/stage-1/module_output_supervision/rule_revision.json",
+  "sha256": "b127e573bbc02995f74c90ce4f7593fb2080188e5db184c804a74ff16a50361c",
+  "id": "r1"
+ },
+ "rule_inputs": {
+  "rho_per_batch": [
+   0.08677242269864051,
+   0.04611421598147847,
+   0.04744954804216387,
+   0.05018857584180076,
+   0.06674886947340226,
+   0.06593016899315338,
+   0.08159860624715244,
+   0.11160247884304936
+  ],
+  "rho_median": 0.06633951923327783,
+  "raw": 3.7684927911656128,
+  "target_ratio": 0.25
+ },
+ "diagnostic": {
+  "path": "logs/stages/stage-1/module_output_supervision/results/mos_diagnostic.json",
+  "sha256": "36a42047e6f3272a58b568a3fdb654fbb45026e1a85ebfcde78989919f4a1856",
+  "store": "/home/ecs-user/aad-artifacts/stage1_module_output_supervision/mos_diag_20261226_102213/store/out",
+  "run_id": "mos_diag_20261226_102213",
+  "files_sha256": {
+   "module_output_supervision/engineering.json": "d53696aa1ed571c48ba5242323c827a9f82bc6507339948a9c73d5d37337d9b4",
+   "module_output_supervision/records/step_00000.json": "1f9db09158b46e16eda4e05e8c5b821ea7e190b72e1401406004fafdef6c5592",
+   "module_output_supervision/records/step_01212.json": "c7bdbe8b1ad377eaa7cc1b23a347172415bea4e5539ebff6ceb5dc007d5846e7",
+   "module_output_supervision/records/step_02425.json": "4c3837ec27a7fe9abf3e7069c978b6004a30f0a60ce8db42b3bf2dd7f789f67a",
+   "module_output_supervision/records/step_03637.json": "22372cfd756e667e91db831602974503f1043e50c91b896044631f13d605e2ec",
+   "module_output_supervision/records/step_04850.json": "9dff6aa38287a4c5e4dbdac4e9865e0ad1be6f10e3fd44f1f6067ffa2e99e5f0",
+   "module_output_supervision/records/step_06063.json": "d81db5b98dcce0ef1bc0d48f642988275203acfd6dc39a1b94473409f5270a6a",
+   "module_output_supervision/records/step_07275.json": "c0efd57a3419520a668189c68b660fd7ff5ab87c2e0c72c703a16cd1dedeff2d",
+   "module_output_supervision/records/step_08488.json": "66bff660cbb68bc513dbeb13e2d87efb5129f4e8b0ec0b63dfd418338d8ca4c3",
+   "module_output_supervision/report.json": "9f1d511598602e6fd14fa187290464b83dbbd62adcf96ee0ba4729b981db6750",
+   "module_output_supervision/rows/step_00000.npz": "112d261d5e600d33cd041c48a891875e61b2fbe4f0d038819d880446d345f5d2",
+   "module_output_supervision/rows/step_01212.npz": "224958d3946d3bab994811d519d0f1f8ee936db3726f95aeb8d705cd8b239cc8",
+   "module_output_supervision/rows/step_02425.npz": "a77e6fc073bf6f844c7dd61baf987bb2be4a987227c4a61ff71481bb48314c87",
+   "module_output_supervision/rows/step_03637.npz": "07d31fe502d867ae8f5f3e1d94e7058acbc2dc8dda31d327a70355d335220d62",
+   "module_output_supervision/rows/step_04850.npz": "4853a4b043ae9ac5ffe785f063e5acf86bffe556149e428466a64e4bd679068a",
+   "module_output_supervision/rows/step_06063.npz": "480a08c6c085386a21d4a122275d9d8d7bc6ec09eb2fd98566ad4473b8c096d9",
+   "module_output_supervision/rows/step_07275.npz": "9291803bf5d174f66695fd2d0636e9312913105454573fd973cff7cf181b6aaf",
+   "module_output_supervision/rows/step_08488.npz": "0c2279cb4cb3bd4204e2705b9e97da0e5f2ea17201a9b2c55ec4365c23f0f3a6",
+   "module_output_supervision/stats/step_00000.json": "414de2a3f681579351bb48286d0e5f4681dc696411e24a910d98b21283d5c5a6",
+   "module_output_supervision/stats/step_01212.json": "05f22e3c076f6a1941ad1c445ca801dc6259f031deb818b437b3c4bca5fc926f",
+   "module_output_supervision/stats/step_02425.json": "8bfbf4c21ff7bf0b64b06b475fc50131e15b09b1e17f8d48d596670cae317de0",
+   "module_output_supervision/stats/step_03637.json": "8855a582d73a4d80be5b710cac342edd80c4ca7cb9a4a7131c506ff6b5fa09a1",
+   "module_output_supervision/stats/step_04850.json": "7f406dc6dc3cd4b5b5e1d485fec352a88f7734448822fde4dfb8428e2613fba8",
+   "module_output_supervision/stats/step_06063.json": "1653124dcae53e778e8be9c9e32e196a7268a30024e03bdf758d284320c9560b",
+   "module_output_supervision/stats/step_07275.json": "4e7f4eba51f3c078e67cbc634707a4e8154cd018fdabb4baf4052cd29eb4cc60",
+   "module_output_supervision/stats/step_08488.json": "ca6623bc8492734c31c1480c43fa5d70e6f9031b47b008ddf3cb4f1e6fd0e53e"
+  }
+ },
+ "diagnostic_r1": {
+  "path": "logs/stages/stage-1/module_output_supervision/results/mos_diagnostic_r1.json",
+  "sha256": "dccf6968321d30d84d8359eca7d13a6e9b2269e2c4c50a3addf391ff6327a8b0"
+ },
+ "identity": {
+  "design_sha256": "d8d0c8b1529ad6b59f1840a012c690d1c59d597011f0dfc4b052edd6385f3f19",
+  "implementation": {
+   "objective": "module_output_relative_squared_error/v1",
+   "files_sha256": {
+    "src/aadistill/training/module_output.py": "a2f93d21cdfa22393bde75f2aa3f3cd5368db7dc97784043e0fa1ca3f6f4188c",
+    "src/aadistill/training/hidden_state.py": "4a549f28d077fe9accb3ce8bf250812015a766ec42d2aeee2302f8def94f5c68",
+    "src/aadistill/training/train.py": "8bc817289b2fd0a00623110918e286902c6b7224a059c393ac0c6561bf3126af",
+    "scripts/stages/stage-1/module_output_supervision/driver.py": "bf6de0c85458c7fd9bf20f3f2a3b8bf618f90d3b2496a022b65ef163e0d1dcfa"
+   }
+  },
+  "inputs": {
+   "init_model_safetensors_sha256": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
+   "pack_files_sha256": {
+    "blocks.npz": "4c794692a1d6072ced81c2192aa3493b14dab9a6904132a44645c93107cdbfee",
+    "ladder.json": "aaa6fcb0b708f7665c4e7b4f9c8fe94666f024425075984ecf90250b735d0519",
+    "audit.jsonl": "63ad3c7fbc8dd2ca2ee4992565f4f85f79184487dea15c512f41a9d40fb0b598"
+   },
+   "teacher_weights_sha256": {
+    "model-00001-of-00003.safetensors": "328a91d3122359d5547f9d79521205bc0a46e1f79a792dfe650e99fc2d651223",
+    "model-00002-of-00003.safetensors": "6cd087b316306a68c562436b5492edbcf6e16c6dba3a1308279caa5a58e21ca5",
+    "model-00003-of-00003.safetensors": "e4bf436957184f4eeb86a80e9db394503f1f56446b2e6b7edeac5b81470f4ca1"
+   }
+  }
+ },
+ "design_sha256": "d8d0c8b1529ad6b59f1840a012c690d1c59d597011f0dfc4b052edd6385f3f19",
+ "decision": "maintainer review of mos_numerics_20261226_170807 (2026-12-26 UTC, maintainer): lambda = 3.8 frozen under rule revision r1 from the original eight-batch diagnostic (mos_diag_20261226_102213) and the accepted empirical calibration rule (0.25 / median rho, two significant digits); the joint / split item RESOLVED by measurement mos_numerics_20261226_170807; the sealed measurement and its historical NO COEFFICIENT stand; no recalibration on the one-batch or float32-cut rho, no coefficient search",
+ "frozen_utc": "2026-12-26T17:57:42Z",
+ "binding": "the formal plan carries this weight in loss.module_output.weight and this file's sha256; the unit config's hash binds the weight, every checkpoint binds the config hash; no schedule, no adaptation during training. The plan's derivation and the training's issue re-check this record against the revised analysis of its sealed diagnostic (coefficient_problems)"
+}

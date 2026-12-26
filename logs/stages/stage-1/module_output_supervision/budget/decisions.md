@@ -339,3 +339,38 @@
 - Resources measured: memoryInGb is 10^9 B (limit 187,999,997,952); setup's usage at the gate 42.43e9 (below the
   conservative 47.60e9); setup's disk ~55.8 GB, above the assumed 50 GB bound (the pod's gate passed); peak 58.73e9
   (+16.3e9 over the gate); staging 217 s against the quote's 447 s.
+
+## 2026-12-26 (UTC) — Review of mos_numerics_20261226_170807: the consistency item RESOLVED by the measurement; lambda 3.8 FROZEN; the formal training plan derived
+
+- Context: the maintainer accepts the check's result and closeout; no further numerical check.
+- Decision / done ($0):
+  1. `rule_revision.json :: open_items.joint_split_consistency` RESOLVED, kind measurement: run
+     mos_numerics_20261226_170807, record `runs/mos_numerics_20261226_170807/evidence/module_output_supervision_numerics/report.json`
+     bound by sha256, its m1.json, m2.json and local_reference.json bound by sha256 (and checked to be the files the report
+     binds: `diagnostic.closure_problems`, extended). Reading, as limited by the decision: the added module-output
+     auxiliary term's rows, value, scale and locally injected gradient pass an independent CUDA / float64 reference; no
+     evidence that its implementation needs repair; formal experiments may proceed. Limits kept: the bf16 whole-network
+     joint / split difference stays about 3%; the two aux repeats differ by about 1.28%; the float32 reference and the
+     registered computation ran different attention kernels; neither a wholly-bf16-rounding cause nor the absence of
+     run-to-run variation is claimed.
+  2. lambda = 3.8 FROZEN through the existing path (`diagnostic.py revise --write`, `freeze`): the eight-batch diagnostic
+     mos_diag_20261226_102213 (sealed analysis 36a42047...), the accepted rule 0.25 / median rho (0.06634 -> 3.7685 ->
+     3.8); the sealed measurement and its historical NO COEFFICIENT unchanged; no recalibration, no search.
+  3. Formal plan `plans/training_plan_mos_q24.json` derived (`plans.py formal --write`, `formal-check`): against the
+     expected plan the coefficient's 5 leaves only; against FAA's Q24 (`results/mos_plan_diff_formal.json`, new) 273
+     leaves compared, 34 differ, all classified (auxiliary objective 10, execution 5, run identity 19); the Q24 init,
+     seed 20260726, 9,701 steps, data, optimizer, CE / KD, precision and evaluations FAA's.
+  4. Errata kept beside the frozen records: the admission's memory source repaired from the pod record to the create
+     answer (b12614e2; run mos_numerics_20261226_165432 refused by it, mos_numerics_20261226_170807 admitted by the fix);
+     numerics.json left as the supplement bound it. Setup's disk measured ~55.8 GB against the assumed 50 GB bound.
+  5. Quote: mos_numerics completed: no check cap planned, its unspent $1.0135 released and transferred nowhere.
+     Live 18:10Z: $18.6008 left under $1,565, balance $38.6691, no pod, no volume; training and reserve $34.4477, short
+     $15.8469 against the project cap (no top-up needed). The $0.0440 over the maintainer's $15.8029 is the project
+     position counting attempt 2's first two draws twice (it books a multi-draw session's recorded cost on its last pod
+     while the earlier pods bill too): conservative, recorded, not changed here.
+- Also: `plans.check_expected` refuses (never crashes) once the coefficient is frozen; the review and expected plans
+  stay as derived before the freeze.
+- Not authorized: paid resources, the formal training, evaluation. The training request is
+  `plans/proposal_mos_train.json` (expected $22.27, cap $33.4477); `launch.train_ready` passes; `budget` refuses on the
+  project cap.
+- Revisit when: the maintainer decides the training's grant and the project cap.

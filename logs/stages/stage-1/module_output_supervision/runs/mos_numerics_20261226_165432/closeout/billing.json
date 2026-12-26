@@ -19,9 +19,21 @@
   "other_resources_in_window": "none: the account held no pod and no volume before the first create or after the last teardown"
  },
  "provider_billing_row": {
-  "posted": false,
-  "read_utc": "2026-12-26T17:27:12Z",
-  "source": "scripts/maintenance/consolidation/provider_billing.py fetch (REST v2 /v2/billing/pods), window 2026-12-26..2026-12-27"
+  "posted": true,
+  "read_utc": "2026-12-26T18:08:59Z",
+  "by_pod_usd": {
+   "v5uo1s396m1f32": 0.0367196761071682,
+   "g935sykttlxs9v": 0.007315716706216335,
+   "mnngeyqkvpe1hr": 0.06836105394177139
+  },
+  "usd": 0.1124,
+  "usd_exact": 0.11239644675515592,
+  "day": "2026-12-26",
+  "source": "scripts/maintenance/consolidation/provider_billing.py fetch --start 2026-12-26 --end 2026-12-27 (REST v2 /v2/billing/pods; billed_by_pod), not committed as a project snapshot",
+  "earlier_read": {
+   "read_utc": "2026-12-26T17:27:12Z",
+   "posted": false
+  }
  },
- "reading": "the provider's balance fell $0.1124 across the session, below the recorded $0.123: no charge beyond the record; the billing rows had not posted"
+ "reading": "the provider billed $0.1124 for the three draws (posted by 18:08Z), equal to the balance's fall across the session ($0.1124) and below the recorded $0.123 (rounded up, Container Disk booked): no charge beyond the record; the recorded figure stays the run's cost in the envelope"
 }

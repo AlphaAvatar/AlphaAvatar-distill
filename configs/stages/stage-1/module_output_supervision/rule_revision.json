@@ -30,7 +30,7 @@
   "reduction_weights_points_rows": "each pass built its named points; every (block, point) once; every module pass over the batch's KD rows; its sum the weights 1 / (P L_p) over its terms; the split passes' term values bit-identical to the whole term's and adding up to it; no CE / KD in a module pass",
   "backward": {
    "cpu": "verified at the measured implementation on CPU: the term's gradient is native autograd's of a float64 reference of the formula and the two points' passes add up (fp32; tests/training/test_module_output.py::test_the_gradient_is_autograds_of_the_reference_and_the_points_add_up), checkpointing gives the same term and gradient and registers each term once (::test_checkpointing_recomputes_every_block_yet_adds_and_registers_each_term_once), the bfloat16 dtype path of the custom backward is native autograd's bit for bit (::test_the_terms_backward_in_bfloat16_is_autograds_of_the_formula_on_the_same_values), the driver's Gram arithmetic reads linearity <= 1e-5 for additive fp32 gradients (scripts/stages/stage-1/module_output_supervision/tests/test_mos.py::test_the_driver_measures_every_registered_quantity_and_the_analysis_verifies_and_reads_it), and a 36-block toy model on the trainer's path is linear to 6e-7 in fp32 (results/mos_numerics_cpu.json)",
-   "gpu": "OPEN: open_items.joint_split_consistency"
+   "gpu": "RESOLVED by measurement mos_numerics_20261226_170807: open_items.joint_split_consistency (its reading and limits)"
   }
  },
  "descriptive": {
@@ -54,7 +54,7 @@
  "coefficient": {
   "rule": "mos.lambda.gradient_ratio_v1 (round.json): lambda = 0.25 / median_k rho_k, rounded half-up to two significant digits",
   "proposal": 3.8,
-  "status": "PROPOSED (to be frozen after review): not frozen; the maintainer has not approved a freeze",
+  "status": "FROZEN by the maintainer's decision (2026-12-26 UTC, review of mos_numerics_20261226_170807): configs/stages/stage-1/module_output_supervision/coefficient.json, from the eight-batch diagnostic under this revision's rule; no recalibration, no search",
   "reading": [
    "0.25 is a one-time empirical calibration convention, with no theoretical standing",
    "3.8 is the fixed coefficient this round proposes to adopt, not an optimum found by a search",
@@ -64,11 +64,32 @@
  },
  "open_items": {
   "joint_split_consistency": {
-   "status": "OPEN",
+   "status": "RESOLVED",
    "question": "with equal weights and reduction, the whole term's backward and the two point passes' must agree within an appropriate numerical error; the sealed readings differ by 0.87%-3.28% (||g_aux - (g_A + g_F)|| / ||g_aux||)",
    "not_to_do": "not read as an implementation error or as the method failing from the uncalibrated 1% alone; no threshold raised to just cover the readings",
    "closes_by": "status RESOLVED with a resolution, then diagnostic.py revise --write: either {kind: maintainer_decision, decision: <text>, decided_by: <who>, decided_utc: <ISO date>} or {kind: measurement, run_id: <run>, record: <repo path of its record, naming that run>, sha256: <the record's sha256>, reading: <what resolves the item>}. A missing or empty item, another status, or RESOLVED without such a basis refuses the freeze; no numerical threshold is added",
-   "measurement_prepared": "kind mos_numerics (configs/.../numerics.json): proposed and dry-run only, not granted; no reading of it closes the item by itself"
+   "measurement_prepared": "kind mos_numerics (configs/.../numerics.json): proposed and dry-run only, not granted; no reading of it closes the item by itself",
+   "resolved_utc": "2026-12-26",
+   "resolution": {
+    "kind": "measurement",
+    "run_id": "mos_numerics_20261226_170807",
+    "record": "logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_170807/evidence/module_output_supervision_numerics/report.json",
+    "sha256": "567174f800748b790d5ff58dae1e900d24c5317c26c5363af1daabcb3b1edd42",
+    "files": {
+     "logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_170807/evidence/module_output_supervision_numerics/m1.json": "177bb26736736377e6ae3f94b1c8e31b758806169f76cad7e71d5e796e186e6e",
+     "logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_170807/evidence/module_output_supervision_numerics/m2.json": "b0d96055ba018350203b460f3370902931fcfb1bcf7fc2c4dcfa500c1d916354",
+     "logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_170807/evidence/module_output_supervision_numerics/local_reference.json": "470f51b760403ab09e87bbf7b1c53fdff21e2a4ce8fbe892b6657d3436536b6c"
+    },
+    "reading": "the added module-output auxiliary term's rows, value, scale and locally injected gradient agree with an independent CUDA / float64 reference on the same actual input at every module output of every module pass (M1 both repeats, M2 both precisions), within the bounds derived from its arithmetic; no evidence was found that the auxiliary term's implementation needs repair; formal experiments may proceed",
+    "limits": [
+     "the bfloat16 whole-network joint / split difference stays about 3% (M1 3.284% and 3.241%; M2 registered computation on the cut 3.03%)",
+     "the two repeats' aux gradients differ by about 1.28% (M1 repeat difference: base 0.85%, attention 1.32%, ffn 0.65%, aux 1.28%)",
+     "the float32 reference and the registered computation ran different attention kernels (the float32 student MATH, the registered computation flash)",
+     "it is not claimed that the difference comes wholly from bfloat16 rounding, nor that run-to-run variation is excluded"
+    ],
+    "decided_by": "maintainer",
+    "decision": "maintainer review of mos_numerics_20261226_170807 (2026-12-26 UTC): the item is closed on this measurement within the reading and limits above; no further numerical check"
+   }
   }
  },
  "freeze_requires": [

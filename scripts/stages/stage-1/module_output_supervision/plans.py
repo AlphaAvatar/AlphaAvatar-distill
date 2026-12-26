@@ -38,6 +38,7 @@ from stages.module_output_supervision import common as C  # noqa: E402
 
 DIFF = "mos_plan_diff.json"
 REVIEW_DIFF = "mos_plan_diff_review.json"
+FORMAL_DIFF = "mos_plan_diff_formal.json"
 AUX, DIAG, EXEC, RUN = "auxiliary_objective", "diagnostic", "execution_implementation", "run_identity"
 #: leaf prefix of the UNIT -> (category, why it may differ from FAA's Q24 unit)
 UNIT_REASONS = {
@@ -197,9 +198,15 @@ def write_expected(root: Path = REPO) -> dict:
 
 
 def check_expected(root: Path = REPO) -> list[str]:
+    """The committed expected plan is its derivation and classified. Once the coefficient is frozen the expected plan
+    no longer derives (the formal plan does): a refusal, never a crash of the check that reads it."""
     from stages.depth_merge import plan as PL
     p = expected_path()
-    if not p.is_file() or p.read_text() != PL.render(expected(root)):
+    try:
+        derived = PL.render(expected(root))
+    except PL.PlanError as exc:
+        return [f"the expected plan no longer derives: {exc}"]
+    if not p.is_file() or p.read_text() != derived:
         return [f"{C.rel(p)} is not the derivation"]
     d = plan_diff(json.loads(p.read_text()), root)
     return [] if d["ok"] else [f"leaves outside the declared changes: {d['not_allowed']}"]
@@ -269,6 +276,23 @@ def check_review(root: Path = REPO) -> list[str]:
     return [f"the review plan differs from the expected plan outside the coefficient: {bad}"] if bad else []
 
 
+def formal_diff(root: Path = REPO) -> dict:
+    """The committed formal plan against FAA's Q24 plan and unit (classified, `plan_diff`) and against the expected
+    plan (every leaf it moved, each inside `FROZEN`), with the frozen coefficient it binds."""
+    f = formal_path()
+    doc = json.loads(f.read_text())
+    moved = _moved(json.loads(expected_path().read_text()), doc)
+    return {"schema": "aadistill.stage1.module_output_supervision.plan_diff_formal/v1", "plans": "formal",
+            "formal_plan": {"path": C.rel(f), "sha256": C.sha256_file(f)},
+            "expected_plan": {"path": C.rel(expected_path()), "sha256": C.sha256_file(expected_path())},
+            "coefficient": {"path": C.rel(C.COEFFICIENT), "sha256": C.sha256_file(Path(root) / C.rel(C.COEFFICIENT)),
+                            "weight": doc["units"][0]["config"]["loss"]["module_output"]["weight"]},
+            "versus_expected": {"leaves": [{**m, "formal": m.pop("review")} for m in moved],
+                                "only_frozen_leaves": all(m["in_frozen_leaves"] for m in moved)},
+            "versus_faa_q24": plan_diff(doc, root),
+            "authorizes": "nothing: the training's issue reads this plan; its grant decides"}
+
+
 def formal_problems(root: Path = REPO) -> list[str]:
     """The formal plan exists, is the derivation from the frozen coefficient, differs from the expected plan in the
     coefficient alone and binds a frozen positive weight."""
@@ -298,6 +322,9 @@ def formal_problems(root: Path = REPO) -> list[str]:
         bad.append(f"the formal plan binds weight {w!r} / status {doc.get('status')!r}")
     if not plan_diff(doc, root)["ok"]:
         bad.append("the formal plan has leaves outside the declared changes")
+    d = Path(root) / C.rel(C.RESULTS / FORMAL_DIFF)
+    if not d.is_file() or json.loads(d.read_text()) != json.loads(json.dumps(formal_diff(root), default=str)):
+        bad.append(f"{C.rel(C.RESULTS / FORMAL_DIFF)} is not the formal plan's derived difference: plans.py formal --write")
     return bad
 
 
@@ -334,6 +361,10 @@ def main(argv=None) -> int:
         doc = formal()                                           #: refuses while the coefficient is not frozen
         if a.write:
             formal_path().write_text(PL.render(doc))
+            d = formal_diff()
+            C.write_json(C.RESULTS / FORMAL_DIFF, d)
+            print(f"wrote results/{FORMAL_DIFF}: only the coefficient's leaves moved "
+                  f"{d['versus_expected']['only_frozen_leaves']}; classified ok {d['versus_faa_q24']['ok']}")
         print(f"{'wrote' if a.write else 'derived'} {C.rel(formal_path())}")
         return 0
     bad = formal_problems()

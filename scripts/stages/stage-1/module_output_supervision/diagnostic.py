@@ -549,17 +549,32 @@ def closure_problems(res, root: Path = REPO) -> list[str]:
     if kind == "measurement":
         rec, sha = res.get("record"), res.get("sha256")
         p = Path(root) / rec if _text(rec) else None
+        doc = None
         if p is None or not p.is_file():
             bad.append("the measurement record is not in the tree")
         elif sha != C.sha256_file(p):
             bad.append("the measurement record is not the bytes the resolution binds")
         else:
             try:
-                got = C.read_json(p).get("run_id")
+                doc = C.read_json(p)
             except ValueError:
-                got = None
-            if got != res.get("run_id"):
-                bad.append(f"the measurement record names run {got!r}, not {res.get('run_id')!r}")
+                doc = {}
+            if doc.get("run_id") != res.get("run_id"):
+                bad.append(f"the measurement record names run {doc.get('run_id')!r}, not {res.get('run_id')!r}")
+        #: the files the record references, when the resolution binds them: each in the tree with its bytes, and
+        #: together exactly the files the record itself binds (its ``files_sha256``, by name)
+        files = res.get("files")
+        if files is not None:
+            if not isinstance(files, dict) or not files:
+                bad.append("the resolution's files are not a non-empty map of paths to sha256")
+            else:
+                for f, h in files.items():
+                    q = Path(root) / f
+                    if not q.is_file() or C.sha256_file(q) != h:
+                        bad.append(f"{f} is not in the tree with the bytes the resolution binds")
+                named = (doc or {}).get("files_sha256")
+                if isinstance(named, dict) and {Path(f).name: h for f, h in files.items()} != named:
+                    bad.append("the bound files are not the ones the measurement record binds")
         if not _text(res.get("run_id")):
             bad.append("the measurement names no run")
         if not _text(res.get("reading")):
@@ -809,7 +824,7 @@ def revise(root: Path = REPO) -> dict:
         "loss_definition": loss_definition(recs, npz, width),
         "reduction_weights_points_rows": reduction_checks(recs),
         "backward": {"passed": None, "cpu": rv["hard_checks"]["backward"]["cpu"],
-                     "gpu": "OPEN: open_items.joint_split_consistency"}}
+                     "gpu": _gpu_backward(rv)}}
     desc = {k: {"value": crit[k]["value"], f"historical_{t}": crit[k][t], "historical_passed": crit[k]["passed"],
                 "definition": rv["descriptive"][k]["definition"], "role": rv["descriptive"][k].get("note")
                 or "descriptive: not a training-eligibility condition"}
@@ -830,6 +845,17 @@ def revise(root: Path = REPO) -> dict:
             "tree_identity": {"equal": tree == want, "differing": _diff(tree, want)},
             "role": "the revised rule's reading of the sealed measurement; it changes no measurement and freezes "
                     "nothing"}
+
+
+def _gpu_backward(rv: dict) -> str:
+    """The backward check's GPU half as the revision's item states it: OPEN, or what resolved it."""
+    items = rv.get("open_items") if isinstance(rv.get("open_items"), dict) else {}
+    item = items.get("joint_split_consistency")
+    if not isinstance(item, dict) or item.get("status") != "RESOLVED":
+        return "OPEN: open_items.joint_split_consistency"
+    res = item.get("resolution") if isinstance(item.get("resolution"), dict) else {}
+    return (f"RESOLVED by {res.get('kind')} {res.get('run_id') or res.get('decided_by')} "
+            f"({res.get('record') or 'the maintainer decision'}): open_items.joint_split_consistency")
 
 
 def revised_problems(root: Path = REPO) -> tuple[list[str], dict | None]:

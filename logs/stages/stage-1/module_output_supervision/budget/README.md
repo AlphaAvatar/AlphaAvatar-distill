@@ -10,7 +10,7 @@ This experiment's money and permission records (`logs/stages/stage-1/module_outp
 * [`approvals/mos_numerics_grant.json`](approvals/mos_numerics_grant.json) — granted; project cap $1565.0
 * [`approvals/mos_numerics_grant.supplement_attempt2.json`](approvals/mos_numerics_grant.supplement_attempt2.json) — granted; project cap $1565.0
 
-* [`decisions.md`](decisions.md) — decision records: 12 entries, 2026-12-26 .. 2026-12-26
+* [`decisions.md`](decisions.md) — decision records: 13 entries, 2026-12-26 .. 2026-12-26
 
 ## Runs: each cost is its own closeout
 

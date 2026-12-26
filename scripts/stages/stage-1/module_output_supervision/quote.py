@@ -475,8 +475,33 @@ def quote(live: bool = False, root: Path = REPO) -> dict:
     from stages.module_output_supervision import launch as L
     fund = funding(r.get("position"), dg, tr, kind_money(root), completed(L.DIAG, root))
     rem, bal = fund["project_remaining_usd"], fund["balance_usd"]
+    done_n = completed(L.NUMERICS, root)
+    if done_n:
+        #: the check completed: nothing of it is planned any more; its unspent ceiling is released, funds nothing and
+        #: moves to no other kind (a later need is a new decision)
+        mn = kind_money(root)["numerics"]
+        ck = {**ck, "completed_by": done_n}
+        fund["check"] = {
+            "completed_by": done_n, "need_usd": 0.0, "spent_usd": mn["spent_usd"], "ceiling_usd": mn["ceiling_usd"],
+            "released_usd": round(max(0.0, float(mn["ceiling_usd"] or 0.0) - float(mn["spent_usd"])), 4),
+            "runs": mn["runs"],
+            "training_and_reserve_need_usd": fund["both_need_usd"],
+            "training_and_reserve_shortfall_usd": fund["both_shortfall"]["project_cap_usd"],
+            "rule": "mos_numerics completed: its cap is no longer planned; its unspent ceiling is released from the "
+                    "plan, funds nothing and is transferred to no other kind or study"}
+    else:
+        fund["check"] = _check_funding(ck, tr, fund, rem, bal)
+    return {"schema": "aadistill.stage1.module_output_supervision.quote/v1", "recorded_utc": C.utc(),
+            "readings": r, "price_bound_per_gpu_hour": p, "diag": dg, "train": tr, "numerics_check": ck,
+            "storage": storage(r, root), "funding": fund,
+            "coefficient": "NOT FROZEN" if C.frozen_coefficient(root) is None else "FROZEN",
+            "authorizes": "nothing"}
+
+
+def _check_funding(ck: dict, tr: dict, fund: dict, rem, bal) -> dict:
+    """The check's need while it is not complete: its cap and the reserve, alone and before the training."""
     need = round(float(ck["cap"]["all_in_usd"]) + TEARDOWN_RESERVE_USD, 4)
-    fund["check"] = {"need_usd": need, "shortfall_usd": None if rem is None else round(max(0.0, need - rem), 4),
+    return {"need_usd": need, "shortfall_usd": None if rem is None else round(max(0.0, need - rem), 4),
                      "balance_shortfall_usd": None if bal is None else round(max(0.0, need - bal), 4),
                      "check_then_train_need_usd": round(need + float(tr["cap"]["all_in_usd"]), 4),
                      "check_then_train_shortfall_usd": None if rem is None else round(
@@ -484,11 +509,6 @@ def quote(live: bool = False, root: Path = REPO) -> dict:
                      "training_alone_shortfall_usd": fund["both_shortfall"]["project_cap_usd"],
                      "rule": "the check's cap and the $1.00 reserve against what the project cap leaves; mos_diag's "
                              "remainder funds nothing outside its granted scope"}
-    return {"schema": "aadistill.stage1.module_output_supervision.quote/v1", "recorded_utc": C.utc(),
-            "readings": r, "price_bound_per_gpu_hour": p, "diag": dg, "train": tr, "numerics_check": ck,
-            "storage": storage(r, root), "funding": fund,
-            "coefficient": "NOT FROZEN" if C.frozen_coefficient(root) is None else "FROZEN",
-            "authorizes": "nothing"}
 
 
 def proposals(q: dict, root: Path = REPO) -> dict:
@@ -531,10 +551,19 @@ def proposals(q: dict, root: Path = REPO) -> dict:
                           "second ceiling; mos_diag's remainder funds nothing here",
           "funding": {**q["funding"]["check"], "project_remaining_usd": q["funding"]["project_remaining_usd"],
                       "balance_usd": q["funding"]["balance_usd"]}}
+    from stages.module_output_supervision import plans as P
+    frozen = C.frozen_coefficient(root)
     pt = {**common, "kind": L.TRAIN, "gpu_count_max": 1,
-          "issue_condition": "EXPECTED: priced on the expected plan with the ASSUMED step-time ratio; issued only once "
-                             "the coefficient is frozen, the formal plan derived and the engineering steps measured "
-                             "(launch.train_ready), and re-priced then on the measured ratio (quote.py --live --write)",
+          "issue_condition": (
+              "EXPECTED: priced on the expected plan with the ASSUMED step-time ratio; issued only once the coefficient "
+              "is frozen, the formal plan derived and the engineering steps measured (launch.train_ready), and "
+              "re-priced then on the measured ratio (quote.py --live --write)" if frozen is None else
+              f"FORMAL: the coefficient frozen at {frozen['weight']} ({C.rel(C.COEFFICIENT)}), the formal plan its "
+              f"derivation ({C.rel(P.formal_path())}, sha256 {C.sha256_file(P.formal_path())[:12]}...; its difference "
+              f"from FAA's Q24 in results/{P.FORMAL_DIFF}); priced on the MEASURED typical step-time ratio "
+              f"{t['step_time_ratio']['expected']} (bound {t['step_time_ratio']['bound']}, DERIVED); issued only on "
+              "the maintainer's grant (launch.train_ready re-checks the coefficient, the plan and the engineering "
+              "steps at the issue)"),
           "scope": "the one arm mos_q24 from FAA's untrained Q24 init with the frozen coefficient, 9,701 steps, its "
                    "final durable on the relay and evaluated in both modes; a later attempt resumes from its own save "
                    "points only",

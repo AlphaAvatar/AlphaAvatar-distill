@@ -2,7 +2,7 @@
  "schema": "aadistill.dmr1.proposal/v1",
  "study": "MOS",
  "status": "proposed",
- "recorded_utc": "2026-12-26T16:44:00",
+ "recorded_utc": "2026-12-26T18:10:55",
  "gpus": {
   "NVIDIA L40S": 1.11
  },
@@ -13,7 +13,7 @@
  "authorizes": "nothing: a proposal; the maintainer's grant decides",
  "kind": "mos_train",
  "gpu_count_max": 1,
- "issue_condition": "EXPECTED: priced on the expected plan with the ASSUMED step-time ratio; issued only once the coefficient is frozen, the formal plan derived and the engineering steps measured (launch.train_ready), and re-priced then on the measured ratio (quote.py --live --write)",
+ "issue_condition": "FORMAL: the coefficient frozen at 3.8 (configs/stages/stage-1/module_output_supervision/coefficient.json), the formal plan its derivation (logs/stages/stage-1/module_output_supervision/plans/training_plan_mos_q24.json, sha256 a1a4b809d41c...; its difference from FAA's Q24 in results/mos_plan_diff_formal.json); priced on the MEASURED typical step-time ratio 1.0538 (bound 1.2539, DERIVED); issued only on the maintainer's grant (launch.train_ready re-checks the coefficient, the plan and the engineering steps at the issue)",
  "scope": "the one arm mos_q24 from FAA's untrained Q24 init with the frozen coefficient, 9,701 steps, its final durable on the relay and evaluated in both modes; a later attempt resumes from its own save points only",
  "ceiling_usd": 33.4477,
  "per_session_hard_cap_usd": 33.4477,
@@ -157,8 +157,8 @@
  "storage": {
   "relay": {
    "live": {
-    "used_bytes": 43658147454,
-    "headroom_bytes": 50314870784
+    "used_bytes": 43810077949,
+    "headroom_bytes": 50163875840
    },
    "diag_need_bytes": 0,
    "train_need": {
@@ -255,8 +255,8 @@
    "rule": "the training session's need against the relay's live headroom; FAA's Q24 init is read from FAA's prefix (no new copy); nothing moved, retired or bought here"
   },
   "dev_box": {
-   "free_bytes": 61796073472,
-   "free_gib": 57.55,
+   "free_bytes": 61605068800,
+   "free_gib": 57.37,
    "evidence_bound_bytes": {
     "mos_diag": 536870912,
     "mos_train": 1610612736
@@ -284,15 +284,15 @@
    "rule": "the diagnostic completed: its unspent ceiling funds nothing and is not planned"
   },
   "project_cap_usd": 1565.0,
-  "project_remaining_usd": 19.0396,
-  "balance_usd": 39.0501137789,
-  "committed_usd": 1545.9604,
+  "project_remaining_usd": 18.6008,
+  "balance_usd": 38.6691089659,
+  "committed_usd": 1546.3992,
   "diag_shortfall": {
    "project_cap_usd": 0.0,
    "balance_usd": 0.0
   },
   "both_shortfall": {
-   "project_cap_usd": 15.4081,
+   "project_cap_usd": 15.8469,
    "balance_usd": 0.0
   },
   "proposed_for_training": {
@@ -302,13 +302,28 @@
   },
   "no_transfer": "FAA's kind remainders ($1.34 build, $13.84 train) fund nothing: each kind here is funded by its own grant",
   "check": {
-   "need_usd": 2.4083,
-   "shortfall_usd": 0.0,
-   "balance_shortfall_usd": 0.0,
-   "check_then_train_need_usd": 35.856,
-   "check_then_train_shortfall_usd": 16.8164,
-   "training_alone_shortfall_usd": 15.4081,
-   "rule": "the check's cap and the $1.00 reserve against what the project cap leaves; mos_diag's remainder funds nothing outside its granted scope"
+   "completed_by": "mos_numerics_20261226_170807",
+   "need_usd": 0.0,
+   "spent_usd": 0.5417,
+   "ceiling_usd": 1.5552,
+   "released_usd": 1.0135,
+   "runs": [
+    {
+     "run_id": "mos_numerics_20261226_145104",
+     "usd": 0.1469
+    },
+    {
+     "run_id": "mos_numerics_20261226_165432",
+     "usd": 0.123
+    },
+    {
+     "run_id": "mos_numerics_20261226_170807",
+     "usd": 0.2718
+    }
+   ],
+   "training_and_reserve_need_usd": 34.4477,
+   "training_and_reserve_shortfall_usd": 15.8469,
+   "rule": "mos_numerics completed: its cap is no longer planned; its unspent ceiling is released from the plan, funds nothing and is transferred to no other kind or study"
   }
  }
 }

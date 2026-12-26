@@ -3,7 +3,7 @@
  "plans": "review",
  "review_plan": {
   "path": "logs/stages/stage-1/module_output_supervision/plans/review/training_plan_mos_q24.json",
-  "sha256": "4c90eedb975e1945d1583c3473cc0aaf940f64409f6ba93fd6884b1260e33184"
+  "sha256": "f13926871bc0ac602494665e4161a60692fade3dd1155da9512c08e824377898"
  },
  "expected_plan": {
   "path": "logs/stages/stage-1/module_output_supervision/plans/expected/training_plan_mos_q24.json",
@@ -21,7 +21,7 @@
    {
     "leaf": "coefficient.proposal.sha256",
     "expected": "<absent>",
-    "review": "c78a3f6c58702f85c308ad3998db60bf8d40ca99a75e1ac194053ca682ca5e2d",
+    "review": "dccf6968321d30d84d8359eca7d13a6e9b2269e2c4c50a3addf391ff6327a8b0",
     "in_frozen_leaves": true
    },
    {
@@ -158,7 +158,7 @@
    {
     "leaf": "coefficient.proposal.sha256",
     "faa_q24": "<absent>",
-    "this": "c78a3f6c58702f85c308ad3998db60bf8d40ca99a75e1ac194053ca682ca5e2d",
+    "this": "dccf6968321d30d84d8359eca7d13a6e9b2269e2c4c50a3addf391ff6327a8b0",
     "category": "auxiliary_objective",
     "reason": "the coefficient's binding: the frozen record's path, sha256 and value (null while EXPECTED)"
    },
@@ -445,9 +445,7 @@
    "every open item RESOLVED in this record with a basis (a maintainer decision or a measurement record bound by sha256); a required item missing or empty, or RESOLVED without a basis, refuses",
    "this tree's identity (design, implementation, inputs) the sealed measurement's: the sealed rho is never applied to another computation; a change of the loss, the reduction or the actual gradient needs a new measurement"
   ],
-  "open_items": [
-   "joint_split_consistency"
-  ]
+  "open_items": []
  },
  "formal_plan_now": [
   "the coefficient is not frozen (configs/stages/stage-1/module_output_supervision/coefficient.json does not exist): no formal plan"

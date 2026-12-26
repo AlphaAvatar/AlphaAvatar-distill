@@ -794,3 +794,80 @@ $1.2195，12.0 min 为 $1.2333。
 - **落盘：** 写 91.4 GB、读 130.6 GB（在上界之内）；同时最多 4 组，26.1 GB；含 sha256 的落盘总耗时 217 s（报价按 447 s）。
 - **实际费用和时间都低于报价**：driver 约 8.4 min（报价预计 13.9 min），这次 attempt 费用 $0.2718（预计 $0.56）。
 
+## 21. 关闭一致性项、冻结 λ、正式训练计划与更正（2026-12-26 UTC，$0）
+
+**维护者决定（审核 mos_numerics_20261226_170807）：** 接受补测结果与收尾，不再追加数值补测。按测量关闭实现一致性项，冻结
+λ = 3.8，生成正式训练计划。不授权创建付费资源、正式训练或评测。
+
+**1. `joint_split_consistency`：RESOLVED（`rule_revision.json`）**
+- **依据：** measurement `mos_numerics_20261226_170807`。
+  - 记录：`runs/mos_numerics_20261226_170807/evidence/module_output_supervision_numerics/report.json`，sha256 `567174f800748b79…`，
+    run ID 与记录一致。
+  - 同时绑定该报告引用的 `m1.json`、`m2.json`、`local_reference.json`，按 sha256 绑定，并须与报告自己的 `files_sha256` 一致。
+  - 关闭检查已扩展：绑定的文件必须在树中、字节一致，且恰好是记录所绑定的那些；见 `diagnostic.closure_problems`。
+- **结论（限定）：** 新增模块输出辅助损失的取行、值、缩放和局部注入梯度，在每个 module 输出、每次测量的每个 module pass 上，
+  都通过了同一实际输入上的独立 CUDA / FP64 参考核验，误差在由运算推导的界内。没有发现需要修复该辅助项实现的证据，允许进入
+  正式实验。
+- **保留的限制：**
+  - BF16 全网联合／分项差仍约 3%（M1 3.284% / 3.241%，M2 截断 3.03%）；
+  - 两次 aux 重复差约 1.28%；
+  - FP32 参考与登记计算的 attention kernel 不同（MATH 对 flash）；
+  - 不声称差异全部来自 BF16 舍入，也不声称排除了运行间变化。
+- **修订分析：** `revise --write` 后 open_items 为空；backward 检查的 GPU 一半记为 “RESOLVED by measurement
+  mos_numerics_20261226_170807”。
+
+**2. λ = 3.8 冻结（`configs/stages/stage-1/module_output_supervision/coefficient.json`）**
+- **路径：** 现有的 `diagnostic.py freeze`（修订 r1 的路径）。
+- **依据：** 原八批诊断 `mos_diag_20261226_102213`（封存分析 `36a42047…`），ρ 中位数 0.06634，0.25 / ρ = 3.7685，按两位有效
+  数字为 3.8。
+- **绑定：** 修订分析 `dccf6968321d…`、修订 r1 `b127e573bbc0…`、设计 `d8d0c8b1…`；本树身份与封存测量的一致。
+- **不变：** 原测量和原 NO COEFFICIENT 历史结论不变。
+- **没有做：** 没有改用本次单批或 FP32 截断的 ρ，没有重新定标，也没有搜索系数。
+- **检查：** `coefficient_problems` 为空。
+
+**3. 正式训练计划（`plans/training_plan_mos_q24.json`）**
+- 是冻结系数的派生（`plans.py formal-check`）。
+- **与预计计划相比：** 只改了系数的 5 个叶：status、coefficient.status、coefficient.sha256、coefficient.weight、
+  loss.module_output.weight。
+- **与 FAA Q24 相比**（`results/mos_plan_diff_formal.json`）：共比较 273 个叶，34 个不同，全部已归类，没有不允许的差异。
+  - 辅助目标 10 个：module_output 的 6 个配置叶，以及系数记录的 4 个叶。
+  - 执行实现 5 个：execution 来源文件和说明。
+  - 运行身份 19 个：arm、unit、路径、study、设计 sha256 等。
+- **与 Q24 相同的部分：**
+  - 未训练的 Q24 初始化；
+  - seed 20260726；
+  - 9,701 步（effective_schedule 相同）；
+  - 数据 lineage、优化器（AdamW，lr 5e-5，wd 0.01）、批大小 2、序列长度 8,192；
+  - CE 0.25 + KD 1.0（Top-200 + tail，assistant 范围）；
+  - 精度（fp32 主权重，bf16 autocast，gradient checkpointing）；
+  - 评测协议（evaluations 相同）；
+  - module_output 之外的所有 config 叶。
+- **新增项：** 逐 token 相对 MSE ‖s − t‖²/‖t‖²，取 attention（o_proj）与 FFN（down_proj）两点、各占一半，同索引 block，
+  KD 行，权重 3.8。
+
+**4. 工程偏差与勘误（不改动已冻结的历史配置和授权）**
+- **内存读取来源（勘误）：** `mos_numerics` 的 setup 前准入检查原先从 provider 的 pod 记录（`GET /v2/pods/<id>`）读
+  `memoryInGb`，但该记录没有这个字段。
+  - 影响：`mos_numerics_20261226_165432` 的三次抽机（创建应答为 94、94、188 GB）全部被误拒，费用 $0.123。
+  - 修复：提交 `b12614e2`，改读 runner 保存的 provider 创建应答（按 pod id 匹配）。`mos_numerics_20261226_170807` 用修复后的
+    检查准入（188 GB）。
+  - `numerics.json` 的 admission.reads 仍写原来的来源：该文件由补充授权按 sha256 绑定，保持原样，实际读取方式以本勘误、
+    代码和两次 run 的诊断为准。
+- **setup 磁盘：** 实测 setup 占用约 55.8 GB，超过原假定的 50 GB 上限；pod 上的磁盘 gate 实测仍通过（需要 35.6e9，可用
+  51.6e9）。
+- **用量推导：** 47.60e9 是保守推导值。实测 gate 时用量为 42.43e9；memoryInGb 的单位是 10⁹ 字节。
+
+**5. 报价更正（`results/mos_quote.json`，2026-12-26T18:10Z 实时读取）**
+- **补测：** 报价现在识别 `mos_numerics` 已完成（`mos_numerics_20261226_170807`）。后续需求不再含补测上限。该 kind 共花
+  $0.5417，未用的 $1.0135 已从计划中释放，不转给任何其他 kind 或授权。
+- **入账对账：**
+  - 第 2 次 attempt 已入账 $0.1124（三台 pod），与余额下降一致，低于记录的 $0.123；
+  - 第 3 次 attempt 部分入账（18:10Z 时 $0.0155），余额对账见其 `billing.json`；
+  - 账户中没有 pod 和 volume。
+- **资金：** 项目上限 $1,565 下剩 **$18.6008**，余额 **$38.6691**。
+- **训练申请**（`plans/proposal_mos_train.json`）：预计 $22.27，上限 $33.4477，按实测步时比 1.0538 计价（上界 1.2539 为推算）。
+- **缺口：** 训练加收尾预留 $34.4477，相对项目上限缺 **$15.8469**；余额足够，不需要充值。
+  - 与维护者估计的 $15.8029 相差 $0.0440。原因是 `shared.project_position` 对多次抽机的会话，把会话记录的费用全部记在最后
+    一台 pod 上，而前两台 pod 也各自入账，于是这 $0.0440（$0.0367 + $0.0073）被计了两次。这个偏差是保守方向的（高估支出），
+    本轮不改共享代码，只记录在此。
+  - 训练的签发检查（`launch.train_ready`）现在已通过系数、正式计划和工程三项；`budget` 因为项目上限不足而判为不可出资。

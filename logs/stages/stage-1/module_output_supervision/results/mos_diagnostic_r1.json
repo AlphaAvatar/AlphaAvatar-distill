@@ -1,9 +1,9 @@
 {
  "schema": "aadistill.stage1.module_output_supervision.diagnostic_r1/v1",
- "computed_utc": "2026-12-26T12:26:55Z",
+ "computed_utc": "2026-12-26T17:57:11Z",
  "revision": {
   "path": "configs/stages/stage-1/module_output_supervision/rule_revision.json",
-  "sha256": "341cc9846deaa7fa3b28b876eab9ba78bd9ccfc5c63678530f804319f4aa635c",
+  "sha256": "b127e573bbc02995f74c90ce4f7593fb2080188e5db184c804a74ff16a50361c",
   "id": "r1"
  },
  "sealed": {
@@ -145,7 +145,7 @@
   "backward": {
    "passed": null,
    "cpu": "verified at the measured implementation on CPU: the term's gradient is native autograd's of a float64 reference of the formula and the two points' passes add up (fp32; tests/training/test_module_output.py::test_the_gradient_is_autograds_of_the_reference_and_the_points_add_up), checkpointing gives the same term and gradient and registers each term once (::test_checkpointing_recomputes_every_block_yet_adds_and_registers_each_term_once), the bfloat16 dtype path of the custom backward is native autograd's bit for bit (::test_the_terms_backward_in_bfloat16_is_autograds_of_the_formula_on_the_same_values), the driver's Gram arithmetic reads linearity <= 1e-5 for additive fp32 gradients (scripts/stages/stage-1/module_output_supervision/tests/test_mos.py::test_the_driver_measures_every_registered_quantity_and_the_analysis_verifies_and_reads_it), and a 36-block toy model on the trainer's path is linear to 6e-7 in fp32 (results/mos_numerics_cpu.json)",
-   "gpu": "OPEN: open_items.joint_split_consistency"
+   "gpu": "RESOLVED by measurement mos_numerics_20261226_170807 (logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_170807/evidence/module_output_supervision_numerics/report.json): open_items.joint_split_consistency"
   }
  },
  "descriptive": {
@@ -1684,9 +1684,7 @@
   },
   "status": "PROPOSED under rule revision r1: not frozen; freezing needs the maintainer's approval and every open item resolved (diagnostic.py freeze)"
  },
- "open_items": [
-  "joint_split_consistency"
- ],
+ "open_items": [],
  "open_item_problems": [],
  "tree_identity": {
   "equal": true,

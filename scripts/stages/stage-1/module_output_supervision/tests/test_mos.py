@@ -60,8 +60,34 @@ def test_the_committed_evidence_binds_the_init_final_and_sealed_sets():
 
 # ---- the plans -------------------------------------------------------------------------------------------------------
 
-def test_the_expected_plan_is_the_derivation_and_every_change_is_classified():
-    assert P.check_expected() == []
+def _unfrozen(tmp_path, monkeypatch):
+    """The world before the freeze (2026-12-26: the real tree is frozen): the design's coefficient record read as
+    absent -- its path, which the plans carry, unchanged -- and no frozen coefficient. Nothing real is moved."""
+    real = PL.arm_module_output
+    absent = str(tmp_path / "absent" / "coefficient.json")
+
+    def arm_module_output(d, arm, root=PL.REPO, *, expected=False):
+        rel = d["training"]["coefficient"]["record"]
+        d2 = copy.deepcopy(d)
+        d2["training"]["coefficient"]["record"] = absent
+        try:
+            out = real(d2, arm, root, expected=expected)
+        except PL.PlanError as exc:
+            raise PL.PlanError(str(exc).replace(absent, rel)) from None
+        if out is not None:
+            out[1]["record"] = rel
+        return out
+    monkeypatch.setattr(PL, "arm_module_output", arm_module_output)
+    monkeypatch.setattr(C, "frozen_coefficient", lambda root=None: None)
+
+
+def test_the_expected_plan_is_the_derivation_and_every_change_is_classified(tmp_path, monkeypatch):
+    #: frozen now: the expected plan no longer derives (refused, never a crash); the committed one is the plan the
+    #: formal plan's difference is taken against
+    assert any("derive the formal plan" in x for x in P.check_expected())
+    assert _j(C.RESULTS / P.FORMAL_DIFF)["expected_plan"]["sha256"] == C.sha256_file(P.expected_path())
+    _unfrozen(tmp_path, monkeypatch)
+    assert P.check_expected() == []                                   #: before the freeze, its derivation
     doc = _j(P.expected_path())
     assert doc["status"].startswith("EXPECTED") and doc["coefficient"]["status"] == "NOT FROZEN"
     u = doc["units"][0]
@@ -78,11 +104,38 @@ def test_the_expected_plan_is_the_derivation_and_every_change_is_classified():
     assert all(d["same_as_faa_q24"]["loss_outside_module_output"].values())
 
 
-def test_no_formal_plan_while_the_coefficient_is_not_frozen():
-    assert C.frozen_coefficient() is None
+def test_no_formal_plan_while_the_coefficient_is_not_frozen(tmp_path, monkeypatch):
+    _unfrozen(tmp_path, monkeypatch)
     with pytest.raises(PL.PlanError, match="not frozen"):
         P.formal()
     assert any("not frozen" in x for x in P.formal_problems())
+
+
+def test_the_frozen_coefficient_stands_and_the_formal_plan_is_its_derivation():
+    """2026-12-26 (maintainer, review of mos_numerics_20261226_170807): lambda frozen at 3.8 under rule revision r1
+    from the eight-batch diagnostic; the formal plan its derivation, differing from FAA's Q24 unit in the declared
+    leaves only; the sealed measurement and its NO COEFFICIENT unchanged."""
+    rec = C.frozen_coefficient()
+    assert rec["status"] == "FROZEN" and rec["weight"] == 3.8 and G.coefficient_problems() == []
+    assert rec["diagnostic"]["sha256"] == _j(C.REVISION)["sealed"]["analysis_sha256"]
+    assert len(rec["rule_inputs"]["rho_per_batch"]) == 8 and rec["rule_inputs"]["target_ratio"] == 0.25
+    assert "NO COEFFICIENT" in _j(C.RESULTS / G.RESULT)["coefficient"]["status"]
+    assert P.formal_problems() == []
+    f = _j(P.formal_path())
+    u = f["units"][0]
+    assert u["config"]["loss"]["module_output"]["weight"] == 3.8 and u["seed"] == 20260726
+    assert u["config"]["schedule"]["total_steps"] == 9701 and u["initialization"] == C.source_unit()["initialization"]
+    d = _j(C.RESULTS / P.FORMAL_DIFF)
+    assert d["versus_faa_q24"]["ok"] and d["versus_expected"]["only_frozen_leaves"]
+    assert all(d["versus_faa_q24"]["same_as_faa_q24"]["loss_outside_module_output"].values())
+
+
+def _refusal(check) -> list:
+    """What a check says: its problems, or the refusal it raises."""
+    try:
+        return check()
+    except PL.PlanError as exc:
+        return [str(exc)]
 
 
 def _frozen_design(tmp_path, weight=1.7):
@@ -201,15 +254,21 @@ def test_a_failed_criterion_gives_no_coefficient(over, fails):
 
 # ---- the issue checks ------------------------------------------------------------------------------------------------
 
-def test_the_training_issue_refuses_while_lambda_is_not_frozen_and_the_diagnostic_is_ready():
+def test_the_training_issue_refuses_while_lambda_is_not_frozen_and_the_diagnostic_is_ready(tmp_path, monkeypatch):
     from stages.module_output_supervision import launch as L
     dev = {"free_bytes": 10 ** 12, "free_gib": 931}
     pos = {"account_pods": [], "account_volumes": []}
+    #: frozen (the real tree): the training's checks pass; the diagnostic refuses (a freeze ends it), never crashes
+    t = L.train_ready(None, {"position": pos}, dev=dev)
+    assert t["ok"], t["problems"]
+    #: the engineering steps are re-derived from the secured records wherever they are read (never a stamp)
+    assert t["checks"]["engineering"] == L.engineering_problems() == []
+    dg = L.diag_ready(None, {"position": pos}, dev=dev)
+    assert not dg["ok"] and dg["checks"]["coefficient"] and dg["checks"]["expected_plan"]
+    _unfrozen(tmp_path, monkeypatch)
     t = L.train_ready(None, {"position": pos}, dev=dev)
     assert not t["ok"] and any("NOT FROZEN" in p for p in t["problems"])
     assert t["checks"]["formal_plan"]
-    #: the engineering steps are re-derived from the secured records wherever they are read (never a stamp)
-    assert t["checks"]["engineering"] == L.engineering_problems()
     dg = L.diag_ready(None, {"position": pos}, dev=dev)
     assert dg["ok"], dg["problems"]
     assert L.VARIANT.kinds == ("mos_diag", "mos_numerics", "mos_train")
@@ -452,8 +511,13 @@ def _revision_in(root, sealed: dict, proposal: float, resolved: bool = False) ->
     rv["sealed"].update(analysis_sha256=C.sha256_file(root / C.rel(C.RESULTS / G.RESULT)),
                         design_sha256=sealed["design_sha256"])
     rv["coefficient"]["proposal"] = proposal
+    #: the item as it stood before the real closure (2026-12-26): OPEN, no resolution; the tiny world closes its own
+    item = rv["open_items"]["joint_split_consistency"]
+    for k in ("resolution", "resolved_utc"):
+        item.pop(k, None)
+    item["status"] = "OPEN"
     if resolved:
-        rv["open_items"]["joint_split_consistency"].update(status="RESOLVED", resolution=DECISION)
+        item.update(status="RESOLVED", resolution=DECISION)
     (root / C.rel(C.REVISION)).write_text(json.dumps(rv))
     return rv
 
@@ -529,9 +593,13 @@ def test_an_open_item_closes_only_with_a_recorded_basis_never_by_deletion_or_a_b
     rv = _revision_in(w.root, sealed, lam)
     rec = w.root / "logs/numerics_report.json"
     rec.parent.mkdir(parents=True, exist_ok=True)
-    rec.write_text(json.dumps({"run_id": "mos_numerics_t", "status": "COMPLETE"}))
+    m1 = w.root / "logs/m1.json"
+    m1.write_text(json.dumps({"run_id": "mos_numerics_t", "repeats": []}))
+    rec.write_text(json.dumps({"run_id": "mos_numerics_t", "status": "COMPLETE",
+                               "files_sha256": {"m1.json": C.sha256_file(m1)}}))
     good = {"kind": "measurement", "run_id": "mos_numerics_t", "record": "logs/numerics_report.json",
             "sha256": C.sha256_file(rec), "reading": "test: the reading that resolves it"}
+    bound = {**good, "files": {"logs/m1.json": C.sha256_file(m1)}}
 
     def freeze_with(items):
         doc = copy.deepcopy(rv)
@@ -562,11 +630,21 @@ def test_an_open_item_closes_only_with_a_recorded_basis_never_by_deletion_or_a_b
                                                      "resolution": {**good, "record": "logs/none.json"}}},
                         "not in the tree"),
                        ({"joint_split_consistency": {**item, "status": "RESOLVED",
-                                                     "resolution": {"kind": "vote"}}}, "neither a maintainer")):
+                                                     "resolution": {"kind": "vote"}}}, "neither a maintainer"),
+                       #: the files a measurement binds: their bytes, and exactly the ones its record binds
+                       ({"joint_split_consistency": {**item, "status": "RESOLVED", "resolution": {
+                           **bound, "files": {"logs/m1.json": "0" * 64}}}}, "with the bytes the resolution binds"),
+                       ({"joint_split_consistency": {**item, "status": "RESOLVED", "resolution": {
+                           **bound, "files": {"logs/numerics_report.json": C.sha256_file(rec)}}}},
+                        "not the ones the measurement record binds"),
+                       ({"joint_split_consistency": {**item, "status": "RESOLVED", "resolution": {**bound, "files": {}}}},
+                        "non-empty map")):
         got = freeze_with(items)
         assert got is not None and why in got, (why, got)
-    for res in (DECISION, good):                                     #: either basis closes it; no threshold added
+    for res in (DECISION, good, bound):                              #: either basis closes it; no threshold added
         assert freeze_with({"joint_split_consistency": {**item, "status": "RESOLVED", "resolution": res}}) is None
+    #: the revised analysis states what resolved the GPU half of the backward check
+    assert G.revise(w.root)["hard_checks"]["backward"]["gpu"].startswith("RESOLVED by measurement mos_numerics_t")
 
 
 def test_the_revisions_hard_checks_fail_on_a_wrong_value_weight_point_or_row_set(tmp_path, monkeypatch):
@@ -606,39 +684,42 @@ def test_the_committed_revised_analysis_binds_this_revision_and_the_sealed_analy
     assert "NO COEFFICIENT" in _j(C.RESULTS / G.RESULT)["coefficient"]["status"]   #: the sealed conclusion stands
     assert all(a["hard_checks"][k]["passed"] for k in ("identity_and_evidence", "finite", "loss_definition",
                                                         "reduction_weights_points_rows"))
-    assert a["open_items"] == sorted(k for k, v in rv["open_items"].items() if v["status"] != "RESOLVED")
-    assert C.frozen_coefficient() is None                               #: proposed, never frozen here
+    assert a["open_items"] == sorted(k for k, v in rv["open_items"].items() if v["status"] != "RESOLVED") == []
+    #: the item resolved by the measurement (its report, run and files bound); frozen on this analysis
+    res = rv["open_items"]["joint_split_consistency"]["resolution"]
+    assert res["kind"] == "measurement" and res["run_id"] == "mos_numerics_20261226_170807" and len(res["files"]) == 3
+    assert G.closure_problems(res) == [] and a["hard_checks"]["backward"]["gpu"].startswith("RESOLVED by measurement")
+    assert C.frozen_coefficient()["diagnostic_r1"]["sha256"] == C.sha256_file(C.RESULTS / G.R1_RESULT)
 
 
 def test_the_review_plan_is_the_expected_plan_with_the_proposal_in_the_coefficient_leaves_and_issues_nothing(
         tmp_path, monkeypatch):
     from stages.depth_merge import common as DC
     from stages.module_output_supervision import launch as L
+    #: frozen now: the review plan no longer derives (the formal plan does); the test reads it in the world before
+    assert any("derive the formal plan" in str(x) for x in _refusal(P.check_review))
+    _unfrozen(tmp_path, monkeypatch)
     assert P.check_review() == []
     doc = _j(P.review_path())
     assert doc["units"][0]["config"]["loss"]["module_output"]["weight"] == 3.8 and doc["status"].startswith("REVIEW")
     moved = P._moved(_j(P.expected_path()), doc)
     assert moved and all(m["in_frozen_leaves"] for m in moved)
     assert P.plan_diff(doc)["ok"]
-    assert P.review_path() != P.formal_path() and not P.formal_path().exists()
+    assert P.review_path() != P.formal_path()
     with pytest.raises(PL.PlanError, match="not frozen"):
         P.formal()
     t = L.train_ready(None, {"position": {"account_pods": [], "account_volumes": []}},
                       dev={"free_bytes": 10 ** 12, "free_gib": 931})
     assert not t["ok"] and any("NOT FROZEN" in p for p in t["problems"])
-    #: what a freeze at the proposal would change: the formal plan derived in a temporary world (the record's own
-    #: path is the only leaf the temporary place adds)
-    d, rec = _frozen_design(tmp_path, weight=doc["units"][0]["config"]["loss"]["module_output"]["weight"])
-    real = DC.design_of
-    monkeypatch.setattr(DC, "design_of", lambda arm, design=None: d if arm == C.arm() else real(arm, design))
-    monkeypatch.setattr(G, "coefficient_problems", lambda root=None: [])
-    formal = P.formal()
-    moved = {m["leaf"] for m in P._moved(doc, formal)} - {"coefficient.record"}
-    assert moved == {"status", "coefficient.status", "coefficient.sha256", "coefficient.proposal.path",
-                     "coefficient.proposal.sha256"}
-    assert {m["leaf"] for m in P._moved(_j(P.expected_path()), formal)} - {"coefficient.record"} == {
+    #: what the freeze at the proposal changed: the committed formal plan (frozen 2026-12-26) against the review
+    #: plan and the expected plan -- the coefficient's leaves only
+    formal = _j(P.formal_path())
+    assert {m["leaf"] for m in P._moved(doc, formal)} == {"status", "coefficient.status", "coefficient.sha256",
+                                                           "coefficient.proposal.path", "coefficient.proposal.sha256"}
+    assert {m["leaf"] for m in P._moved(_j(P.expected_path()), formal)} == {
         "status", "coefficient.status", "coefficient.sha256", "coefficient.weight",
         "units.0.config.loss.module_output.weight"}
+    del DC
 
 
 # ---- the numerics check's driver end to end on tiny models (CPU) ----------------------------------------------------

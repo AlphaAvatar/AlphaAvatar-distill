@@ -467,7 +467,7 @@
   "status": "PROPOSED (rule revision r1): not frozen",
   "proposal": {
    "path": "logs/stages/stage-1/module_output_supervision/results/mos_diagnostic_r1.json",
-   "sha256": "c78a3f6c58702f85c308ad3998db60bf8d40ca99a75e1ac194053ca682ca5e2d"
+   "sha256": "dccf6968321d30d84d8359eca7d13a6e9b2269e2c4c50a3addf391ff6327a8b0"
   }
  },
  "execution": {
