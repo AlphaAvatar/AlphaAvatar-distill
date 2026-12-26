@@ -16,6 +16,7 @@ Everything this experiment produced, in one place.
 * [`mos_numerics_20261226_145104`](runs/mos_numerics_20261226_145104/)
 * [`mos_numerics_20261226_165432`](runs/mos_numerics_20261226_165432/)
 * [`mos_numerics_20261226_170807`](runs/mos_numerics_20261226_170807/)
+* [`mos_train_20261226_185111`](runs/mos_train_20261226_185111/)
 
 Canonical list, always the index rather than this file.
 Nothing here authorizes anything.

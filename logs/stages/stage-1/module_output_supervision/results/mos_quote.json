@@ -1,13 +1,13 @@
 {
  "schema": "aadistill.stage1.module_output_supervision.quote/v1",
- "recorded_utc": "2026-12-26T18:11:36Z",
+ "recorded_utc": "2026-12-26T18:49:58Z",
  "readings": {
   "position": {
-   "fetched_utc": "2026-12-26T18:10:55+00:00",
-   "provider_billed_usd": 1546.0773,
-   "committed_usd": 1546.3992,
+   "fetched_utc": "2026-12-26T18:49:17+00:00",
+   "provider_billed_usd": 1546.3304,
+   "committed_usd": 1546.3552,
    "project_cap_usd": 1565.0,
-   "project_remaining_usd": 18.6008,
+   "project_remaining_usd": 18.6448,
    "balance_usd": 38.6691089659,
    "account_pods": [],
    "account_volumes": [],
@@ -20,41 +20,24 @@
    "refused_at_gib": 46.734,
    "used_bytes": 43810077949,
    "used_gib": 40.801,
-   "utc": "2026-12-26T18:11:34Z",
+   "utc": "2026-12-26T18:49:57Z",
    "rule": "LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)",
    "lfs_paths_rule": "[sha256, bytes, paths of the whole tree referencing it] for every LFS path of at least 67108864 B or under ['durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/', 'durable/stage1_depth_recurrence/depth_loop_rfl_mse/', 'durable/stage1_depth_recurrence/depth_loop_ufl_mse/', 'transfer/stage1_depth_recurrence/ufl_merge_train_20261218_114503/', 'durable/stage1_module_output_supervision/']; 285 smaller paths are in used_bytes only"
   },
   "dev_box": {
    "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
-   "free_bytes": 61605068800,
+   "free_bytes": 61598937088,
    "free_gib": 57.37,
    "peak_evidence_gib": 1.5,
    "margin_after_peak_gib": 55.87,
-   "utc": "2026-12-26T18:11:34Z",
+   "utc": "2026-12-26T18:49:57Z",
    "note": "the filesystem is shared with another project; its use moves without this project"
   },
   "l40s": {
-   "read_utc": "2026-12-26T18:11:36Z",
+   "read_utc": "2026-12-26T18:49:58Z",
    "secure_price_per_hour": 1.09,
    "stock": "Low",
-   "datacenters": [
-    {
-     "dataCenterId": "OC-AU-1",
-     "stockStatus": "Low"
-    },
-    {
-     "dataCenterId": "US-IL-1",
-     "stockStatus": "Low"
-    },
-    {
-     "dataCenterId": "US-MO-1",
-     "stockStatus": "Low"
-    },
-    {
-     "dataCenterId": "US-TX-4",
-     "stockStatus": "Low"
-    }
-   ],
+   "datacenters": null,
    "rule": "a hint: the create's own answer decides"
   }
  },
@@ -385,7 +368,7 @@
    "rule": "the training session's need against the relay's live headroom; FAA's Q24 init is read from FAA's prefix (no new copy); nothing moved, retired or bought here"
   },
   "dev_box": {
-   "free_bytes": 61605068800,
+   "free_bytes": 61598937088,
    "free_gib": 57.37,
    "evidence_bound_bytes": {
     "mos_diag": 536870912,
@@ -414,15 +397,15 @@
    "rule": "the diagnostic completed: its unspent ceiling funds nothing and is not planned"
   },
   "project_cap_usd": 1565.0,
-  "project_remaining_usd": 18.6008,
+  "project_remaining_usd": 18.6448,
   "balance_usd": 38.6691089659,
-  "committed_usd": 1546.3992,
+  "committed_usd": 1546.3552,
   "diag_shortfall": {
    "project_cap_usd": 0.0,
    "balance_usd": 0.0
   },
   "both_shortfall": {
-   "project_cap_usd": 15.8469,
+   "project_cap_usd": 15.8029,
    "balance_usd": 0.0
   },
   "proposed_for_training": {
@@ -452,7 +435,7 @@
     }
    ],
    "training_and_reserve_need_usd": 34.4477,
-   "training_and_reserve_shortfall_usd": 15.8469,
+   "training_and_reserve_shortfall_usd": 15.8029,
    "rule": "mos_numerics completed: its cap is no longer planned; its unspent ceiling is released from the plan, funds nothing and is transferred to no other kind or study"
   }
  },

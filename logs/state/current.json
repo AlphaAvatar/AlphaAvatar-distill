@@ -23,7 +23,7 @@
   "package_id": "phase_c1.execution_package.2026-09-11 (amended 2026-09-11b)"
  },
  "baseline_commit": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json:swept_base_commit",
- "blocker": "BLOCKED NO. MOS: joint / split item RESOLVED by mos_numerics_20261226_170807; lambda 3.8 FROZEN; formal plan derived; training not authorized (cap $33.4477; project short $15.8469). Owner: module_output_supervision/budget/decisions.md.",
+ "blocker": "BLOCKED NO. MOS: mos_train authorized (cap $33.4477, project cap raised to $1,585); issued mos_train_20261226_185111; lambda 3.8 frozen. Owner: module_output_supervision/budget/decisions.md.",
  "branch": "research/reasoning-inheritance (from main 50ed1a4f; not merged)",
  "budget": {
   "_amendments": "three revisions to 2026-10-03; the amounts and reasons are in decisions.md.",
@@ -31,7 +31,7 @@
   "_owner": "derive_budget.py: the limits bind separately; anchor, floor and rules there.",
   "_package_spent_usd": 179.7156,
   "_project_spend_before_this_package_usd": 267.8998,
-  "authorized_cap_usd": 1565.0,
+  "authorized_cap_usd": 1585.0,
   "engineering_remaining_usd": 3.1804,
   "formal_remaining_usd": 98.8304,
   "full_ceiling_sessions_fundable": 3,
@@ -43,12 +43,12 @@
   "remaining_is_not_permission": true,
   "terms": "configs/experiments/phase_c1/authorization.json:execution_package",
   "records_cumulative_spend_usd": 1494.9432,
-  "records_remaining_under_cap_usd": 70.0568,
+  "records_remaining_under_cap_usd": 90.0568,
   "provider_snapshot": {
    "file": "logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json",
    "fetched_utc": "2026-12-03T08:01:37+00:00",
    "committed_usd": 1546.8216,
-   "remaining_under_cap_usd": 18.1784
+   "remaining_under_cap_usd": 38.1784
   },
   "latest_live_read": {
    "utc": "2026-12-26T17:10:58+00:00",
@@ -120,11 +120,11 @@
   "_derived_by": "scripts/maintenance/consolidation/render_log_navigation.py, from logs/index.json and the run's own closeout",
   "experiment_id": "module_output_supervision",
   "index": "logs/index.json",
-  "outcome": "not recorded; COMPLETE, $0.2718",
-  "root": "logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_170807",
-  "run_id": "mos_numerics_20261226_170807",
-  "state": "no run manifest; its closeout states: COMPLETE",
-  "recorded_utc": "2026-12-26T17:25:47+00:00",
+  "outcome": "not recorded, and no closeout has been written for this run",
+  "root": "logs/stages/stage-1/module_output_supervision/runs/mos_train_20261226_185111",
+  "run_id": "mos_train_20261226_185111",
+  "state": "no run manifest, and only governance inputs are present: PREPARED but not executed",
+  "recorded_utc": "2026-12-26T18:51:24+00:00",
   "_rule": "newest index entry by its own records' latest time (render_log_navigation.RUN_TIME_FIELDS); 69 older state none"
  },
  "latest_verification": {
@@ -139,12 +139,12 @@
   "launch_bound_ready": false,
   "owned_by": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json"
  },
- "next": "Stage 1 OPEN. MOS: the maintainer decides the mos_train grant and the project cap; the formal plan and its difference from Q24 are committed.",
+ "next": "Stage 1 OPEN. MOS: run mos_train (one unit, 9,701 steps, both modes), close it out and analyze it.",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
-  "next_work": "the maintainer's decision on the MOS training grant and the project cap",
+  "next_work": "mos_train: launch mos_train_20261226_185111, monitor, closeout, analysis",
   "not_next": "no freeze while the open item is OPEN or without the maintainer's approval, no GPU check or training without a grant, no new normalization, no lambda search. Owner: module_output_supervision/budget/decisions.md 2026-12-26.",
-  "status": "Stage 1 OPEN; FAA trained and evaluated (Q24 above central, Q8 below); MOS: lambda 3.8 frozen, formal plan derived; depth: R historical baseline, U-FL fixed reference.",
+  "status": "Stage 1 OPEN; FAA trained and evaluated (Q24 above central, Q8 below); MOS: mos_train authorized and issued; depth: R historical baseline, U-FL fixed reference.",
   "then": "nothing follows automatically: every further grant is the maintainer's"
  },
  "phase_b_result": {
@@ -216,7 +216,7 @@
   "paid_compute": false,
   "pods": 0,
   "network_volumes": 0,
-  "run": "as recorded, not read live: newest run mos_numerics_20261226_170807 closed out 2026-12-26T17:25:47+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
+  "run": "as recorded, not read live: newest run mos_train_20261226_185111: no closeout recorded -- read the provider live before taking anything as stopped",
   "volume": "none since 2026-11-14T10:46Z (maintainer)"
  },
  "schema": "aadistill.current_state/v2",

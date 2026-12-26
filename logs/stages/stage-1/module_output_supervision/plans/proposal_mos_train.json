@@ -2,7 +2,7 @@
  "schema": "aadistill.dmr1.proposal/v1",
  "study": "MOS",
  "status": "proposed",
- "recorded_utc": "2026-12-26T18:10:55",
+ "recorded_utc": "2026-12-26T18:49:17",
  "gpus": {
   "NVIDIA L40S": 1.11
  },
@@ -255,7 +255,7 @@
    "rule": "the training session's need against the relay's live headroom; FAA's Q24 init is read from FAA's prefix (no new copy); nothing moved, retired or bought here"
   },
   "dev_box": {
-   "free_bytes": 61605068800,
+   "free_bytes": 61598937088,
    "free_gib": 57.37,
    "evidence_bound_bytes": {
     "mos_diag": 536870912,
@@ -284,15 +284,15 @@
    "rule": "the diagnostic completed: its unspent ceiling funds nothing and is not planned"
   },
   "project_cap_usd": 1565.0,
-  "project_remaining_usd": 18.6008,
+  "project_remaining_usd": 18.6448,
   "balance_usd": 38.6691089659,
-  "committed_usd": 1546.3992,
+  "committed_usd": 1546.3552,
   "diag_shortfall": {
    "project_cap_usd": 0.0,
    "balance_usd": 0.0
   },
   "both_shortfall": {
-   "project_cap_usd": 15.8469,
+   "project_cap_usd": 15.8029,
    "balance_usd": 0.0
   },
   "proposed_for_training": {
@@ -322,7 +322,7 @@
     }
    ],
    "training_and_reserve_need_usd": 34.4477,
-   "training_and_reserve_shortfall_usd": 15.8469,
+   "training_and_reserve_shortfall_usd": 15.8029,
    "rule": "mos_numerics completed: its cap is no longer planned; its unspent ceiling is released from the plan, funds nothing and is transferred to no other kind or study"
   }
  }

@@ -374,3 +374,25 @@
   `plans/proposal_mos_train.json` (expected $22.27, cap $33.4477); `launch.train_ready` passes; `budget` refuses on the
   project cap.
 - Revisit when: the maintainer decides the training's grant and the project cap.
+
+## 2026-12-26 (UTC) — Review of e485dc51: mos_train authorized; the project cap raised to $1,585; the multi-draw double count repaired
+
+- Context: the maintainer accepts the check's limited conclusion, the consistency item's closure, the frozen lambda
+  3.8 and the formal MOS training plan, and authorizes its training.
+- Decision: the project cumulative cap from $1,565 to $1,585 (`approvals/mos_train_grant.json :: project_cumulative_cap_usd`,
+  `project_cap_before_usd` 1565; no top-up: the provider balance $38.67 suffices). mos_train: expected $22.27;
+  per-session and cumulative cap $33.4477 covering every attempt of the kind; reserve $1.00; one secure L40S at most
+  $1.11/h for the pod; 150 GB Container Disk; no network volume; the frozen formal plan
+  `plans/training_plan_mos_q24.json` (sha256 a1a4b809d41c1130...), the one unit mos_q24-s20260726 from the untrained
+  Q24 init, 9,701 steps, both modes evaluated, the registered analysis, a complete closeout; lambda 3.8 with the frozen
+  per-token relative MSE. Ordinary engineering repairs and lawful resumption inside the scope (its own save points
+  first) within the cumulative cap; a change of the science, a larger budget, or an A100 after a measured L40S OOM are
+  reported separately. No numerics check, no lambda search, no second seed; FAA's Q24 comparator reused.
+- $0 first: the project position offsets a multi-draw attempt's record by every pod it attributes, once each (6eb7e6e7:
+  `mixed_governance.attempt_pods`); the conservative record stands while a bill is still posting (attempt 3 of
+  mos_numerics: the balance's fall is evidence only). Live 18:49Z: $18.6448 left under $1,565 (now $38.6448 under
+  $1,585), balance $38.6691, no pod, no volume; relay headroom 46.72 GiB for the training's 40.56 GiB rotation.
+- Issued `mos_train_20261226_185111` at $33.44 (the budget's available cap; the attempt: driver 1,639.5 min, unit deadline 24.67 h,
+  feasible); readiness ok.
+- Revisit when: the training closes out: finals durable, both modes evaluated, the registered analysis, billing
+  reconciled.

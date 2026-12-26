@@ -1,0 +1,16 @@
+{
+ "schema": "aadistill.stage1.module_output_supervision.readiness/v1",
+ "kind": "mos_train",
+ "arm": "mos_q24",
+ "checked_utc": "2026-12-26T18:51:22Z",
+ "ok": true,
+ "problems": [],
+ "checks": {
+  "coefficient": [],
+  "formal_plan": [],
+  "engineering": [],
+  "evidence": [],
+  "account": [],
+  "dev_box": []
+ }
+}

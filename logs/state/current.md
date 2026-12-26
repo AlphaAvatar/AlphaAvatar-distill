@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-26 (UTC). Module-output supervision (study MOS): the sealed `mos_diag` (NO COEFFICIENT under its original criteria) stands. `mos_numerics` COMPLETE (`mos_numerics_20261226_170807`): the joint / split item RESOLVED on that measurement (the term's rows, value, scale and local injected gradient pass an independent CUDA / float64 reference; limits kept: bf16 joint / split ~3%, aux repeats ~1.28%, different attention kernels). lambda = 3.8 FROZEN under rule revision r1 from the eight-batch diagnostic; formal plan `plans/training_plan_mos_q24.json` derived, its difference from Q24 in `results/mos_plan_diff_formal.json`. Erratum: the admission's memory source was repaired from the pod record to the create answer (b12614e2; DIAGNOSTIC.md section 21). Training request `plans/proposal_mos_train.json` (expected $22.27, cap $33.4477) not authorized; live 18:10Z: no pod, no volume, $18.6008 left under $1,565 (training and reserve short $15.8469), balance $38.6691. Report `docs/stages/stage-1/module_output_supervision/DIAGNOSTIC.md` sections 20-21. Stage 1 stays OPEN; not merged to main.
+**Updated:** 2026-12-26 (UTC). Module-output supervision (study MOS): the joint / split item RESOLVED by `mos_numerics_20261226_170807`; lambda = 3.8 FROZEN; the formal plan `plans/training_plan_mos_q24.json` (sha256 a1a4b809...). The maintainer authorized `mos_train` (expected $22.27, per-session and cumulative cap $33.4477, reserve $1.00, one L40S <= $1.11/h, 150 GB Container Disk) and raised the project cap to $1,585; issued `mos_train_20261226_185111`. Erratum: the admission's memory source repaired (b12614e2; DIAGNOSTIC.md section 21); the multi-draw double count repaired (6eb7e6e7). Live 18:49Z: no pod, no volume, $38.6448 left under $1,585, balance $38.6691. Stage 1 stays OPEN; not merged to main.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -5114,8 +5114,8 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap, records basis (run and campaign closeouts) | `$1494.9432` spent of `$1565.0000`, leaving `$70.0568`: misses provider charges no run record owns, so it is NOT the headroom |
-| project cap, newest committed provider snapshot (fetched 2026-12-03T08:01:37+00:00, `logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json`) | committed `$1546.8216`, leaving `$18.1784` |
+| project cap, records basis (run and campaign closeouts) | `$1494.9432` spent of `$1585.0000`, leaving `$90.0568`: misses provider charges no run record owns, so it is NOT the headroom |
+| project cap, newest committed provider snapshot (fetched 2026-12-03T08:01:37+00:00, `logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json`) | committed `$1546.8216`, leaving `$38.1784` |
 | project cap, newest recorded live provider read (2026-12-26T17:10:58+00:00, `logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_170807/runtime/session.json :: live_position`) | committed `$1546.0834`, leaving `$18.9166`, balance `$38.9377` |
 
 **A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.**

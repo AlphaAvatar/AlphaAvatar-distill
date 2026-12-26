@@ -1,0 +1,337 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "MOS",
+ "status": "granted",
+ "recorded_utc": "2026-12-26T18:49:17",
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "project_cumulative_cap_usd": 1585.0,
+ "decision": "maintainer review of e485dc51 (2026-12-26 UTC): the check's limited conclusion, the consistency item's closure, the frozen lambda = 3.8 and the formal MOS training plan accepted. mos_train authorized: the project cumulative cap raised from $1,565 to $1,585 (no top-up: the provider balance suffices); expected $22.27; per-session and cumulative cap $33.4477 covering every attempt of the kind; teardown reserve $1.00; one secure L40S, the whole pod at most $1.11/h; 150 GB Container Disk; no network volume; the frozen formal plan training_plan_mos_q24.json (sha256 a1a4b809d41c113021d8e99d760787935f72919fedfdf79ac209caf3e20335fc), the one unit mos_q24-s20260726 from the original untrained Q24 init, 9,701 steps, evaluation in both modes, the registered analysis and a complete closeout; lambda fixed at 3.8 with the frozen per-token relative MSE. Ordinary engineering repairs and lawful resumption inside the scope, its own save points reused first, every cost inside the cumulative cap; a change of the science, a larger cumulative budget, or an A100 after a measured L40S OOM are reported separately. No further numerics check, no lambda search, no second seed; the Q24 comparator reused",
+ "granted_by": "maintainer",
+ "teardown_reserve_usd": 1.0,
+ "kind": "mos_train",
+ "gpu_count_max": 1,
+ "issue_condition": "FORMAL: the coefficient frozen at 3.8 (configs/stages/stage-1/module_output_supervision/coefficient.json), the formal plan its derivation (logs/stages/stage-1/module_output_supervision/plans/training_plan_mos_q24.json, sha256 a1a4b809d41c...; its difference from FAA's Q24 in results/mos_plan_diff_formal.json); priced on the MEASURED typical step-time ratio 1.0538 (bound 1.2539, DERIVED); issued only on the maintainer's grant (launch.train_ready re-checks the coefficient, the plan and the engineering steps at the issue)",
+ "scope": "the one arm mos_q24 from FAA's untrained Q24 init with the frozen coefficient, 9,701 steps, its final durable on the relay and evaluated in both modes; a later attempt resumes from its own save points only",
+ "ceiling_usd": 33.4477,
+ "per_session_hard_cap_usd": 33.4477,
+ "kinds": {
+  "mos_train": {
+   "per_arm": {
+    "mos_q24": {
+     "attempt_rule": {
+      "schema": "aadistill.dmr1.attempt_rule/v1",
+      "bound_factor": 1.5,
+      "init_fetch_minutes": 30.0,
+      "evaluation_minutes_measured": {
+       "H-T": 67.85,
+       "H-N": 8.17
+      },
+      "final_copy_minutes_measured": 1.77,
+      "closeout_minutes": 10.0,
+      "training": {
+       "total_steps": 9701,
+       "step_seconds_expected": 7.9627,
+       "monitor_steps": [],
+       "monitor_node_seconds": 0.0
+      },
+      "measured_in": {
+       "faa_q24_unit": "faa_train_20261223_170329",
+       "step_time_ratio": {
+        "expected": 1.0538,
+        "bound": 1.2539,
+        "source": "expected MEASURED: the term's step-time ratio on the diagnostic's typical engineering batches (6 AdamW steps per case on one-use copies of the untrained init); bound DERIVED: the worse of the measured typical and worst-case ratios x 1.05, not measured; the 9,701-step training's own step time is not measured"
+       }
+      },
+      "basis": "measured: FAA's Q24 unit in faa_train_20261223_170329 (setup-to-train-start, step time, both evaluations, the final's copy), its training x the term's step-time ratio bound 1.2539 (expected MEASURED: the term's step-time ratio on the diagnostic's typical engineering batches (6 AdamW steps per case on one-use copies of the untrained init); bound DERIVED: the worse of the measured typical and worst-case ratios x 1.05, not measured; the 9,701-step training's own step time is not measured); assumed: 30 min for the init's fetch, 10 min closeout; no gradient monitor",
+      "price_usd_per_hour": 1.11,
+      "setup_to_train_start_minutes_measured": 1.22
+     },
+     "driver_minutes": 1639.9,
+     "unit_deadline_hours": 24.68,
+     "per_session_hard_cap_usd": 33.4477,
+     "max_price_per_pod_hour": 1.11,
+     "expected_usd": 22.27
+    }
+   }
+  }
+ },
+ "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, any datacenter with stock, 150 GB container disk, no network volume; an A100 only after a measured L40S out-of-memory and the maintainer's approval",
+ "terms": {
+  "kind": "mos_train",
+  "arm": "mos_q24",
+  "gpus": 1,
+  "price_per_hour": 1.11,
+  "container_disk_gb": 150,
+  "q24_measured": {
+   "run": "faa_train_20261223_170329",
+   "unit": "faa_ffn3200_q24-s20260726",
+   "minutes": {
+    "setup": 5.49,
+    "setup_to_train_start": 1.22,
+    "training": 1026.75,
+    "final_durable": 2.25,
+    "evaluation_thinking": 67.85,
+    "evaluation_non_thinking": 8.17,
+    "session_end": 0.17,
+    "save_point_copy_max": 4.67,
+    "final_copy": 1.77
+   },
+   "step_seconds": 6.3504,
+   "source": "logs/stages/stage-1/ffn_attention_allocation/runs/faa_train_20261223_170329 (runtime/session.json start, evidence/driver.status, evidence/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/{savepoints,final}.json); measured on one GPU of the pair pod (the FL pair measured 0.3-0.7% step slowdown for two trainers on one pod)"
+  },
+  "step_time_ratio": {
+   "expected": 1.0538,
+   "bound": 1.2539,
+   "source": "expected MEASURED: the term's step-time ratio on the diagnostic's typical engineering batches (6 AdamW steps per case on one-use copies of the untrained init); bound DERIVED: the worse of the measured typical and worst-case ratios x 1.05, not measured; the 9,701-step training's own step time is not measured"
+  },
+  "attempt_rule": {
+   "schema": "aadistill.dmr1.attempt_rule/v1",
+   "bound_factor": 1.5,
+   "init_fetch_minutes": 30.0,
+   "evaluation_minutes_measured": {
+    "H-T": 67.85,
+    "H-N": 8.17
+   },
+   "final_copy_minutes_measured": 1.77,
+   "closeout_minutes": 10.0,
+   "training": {
+    "total_steps": 9701,
+    "step_seconds_expected": 7.9627,
+    "monitor_steps": [],
+    "monitor_node_seconds": 0.0
+   },
+   "measured_in": {
+    "faa_q24_unit": "faa_train_20261223_170329",
+    "step_time_ratio": {
+     "expected": 1.0538,
+     "bound": 1.2539,
+     "source": "expected MEASURED: the term's step-time ratio on the diagnostic's typical engineering batches (6 AdamW steps per case on one-use copies of the untrained init); bound DERIVED: the worse of the measured typical and worst-case ratios x 1.05, not measured; the 9,701-step training's own step time is not measured"
+    }
+   },
+   "basis": "measured: FAA's Q24 unit in faa_train_20261223_170329 (setup-to-train-start, step time, both evaluations, the final's copy), its training x the term's step-time ratio bound 1.2539 (expected MEASURED: the term's step-time ratio on the diagnostic's typical engineering batches (6 AdamW steps per case on one-use copies of the untrained init); bound DERIVED: the worse of the measured typical and worst-case ratios x 1.05, not measured; the 9,701-step training's own step time is not measured); assumed: 30 min for the init's fetch, 10 min closeout; no gradient monitor",
+   "price_usd_per_hour": 1.11,
+   "setup_to_train_start_minutes_measured": 1.22
+  },
+  "terms": {
+   "bounds": {
+    "pre_training_minutes": 31.8,
+    "evaluation_minutes": 114.0,
+    "final_copies_minutes": 3.54,
+    "post_training_minutes": 127.5
+   },
+   "training_need_minutes": 1287.44,
+   "training_window_minutes": 1480.6,
+   "driver_minutes": 1639.9,
+   "unit_deadline_hours": 24.68
+  },
+  "driver_minutes": 1639.9,
+  "unit_deadline_hours": 24.68,
+  "expected_timeline_minutes": {
+   "setup": 5.49,
+   "setup_to_train_start": 1.22,
+   "init_fetch_assumed": 5.0,
+   "training": 1081.99,
+   "final_durable": 2.25,
+   "evaluation_thinking": 67.85,
+   "evaluation_non_thinking": 8.17,
+   "session_end": 0.17,
+   "closeout": 10.0
+  },
+  "expected_pod_minutes": 1182.1,
+  "expected_usd": 22.27,
+  "expected_rule": "Q24's measured parts, its training x the expected step-time ratio, the init's fetch assumed 5 min (FAA's relay copy, 4.06 GB), a 10 min closeout; one L40S and its Container Disk; the evaluations' generated lengths are the new arm's own and unknown (the bound's 1.5 covers them)",
+  "cap": {
+   "hard_terminate_minutes": 1773.9,
+   "disk_gb": 150,
+   "billable_minutes": 1775.145,
+   "price_per_hour": 1.11,
+   "container_disk_gb": 150,
+   "gpu_usd": 32.8402,
+   "disk_usd": 0.6075,
+   "all_in_usd": 33.4477
+  }
+ },
+ "storage": {
+  "relay": {
+   "live": {
+    "used_bytes": 43810077949,
+    "headroom_bytes": 50163875840
+   },
+   "diag_need_bytes": 0,
+   "train_need": {
+    "rotation_peak_bytes": 42473607168,
+    "end_bytes": 8117549056,
+    "archive_bytes": 134217728,
+    "peak_bytes": 42473607168,
+    "margin_bytes": 1073741824,
+    "need_bytes": 43547348992,
+    "need_gib": 40.56,
+    "trace": [
+     {
+      "step": "mos_q24-s20260726: save point 1104 uploaded",
+      "net_bytes": 21236803584
+     },
+     {
+      "step": "mos_q24-s20260726: save point 2208 uploaded",
+      "net_bytes": 42473607168
+     },
+     {
+      "step": "mos_q24-s20260726: save point before 2208 removed",
+      "net_bytes": 21236803584
+     },
+     {
+      "step": "mos_q24-s20260726: save point 3312 uploaded",
+      "net_bytes": 42473607168
+     },
+     {
+      "step": "mos_q24-s20260726: save point before 3312 removed",
+      "net_bytes": 21236803584
+     },
+     {
+      "step": "mos_q24-s20260726: save point 4416 uploaded",
+      "net_bytes": 42473607168
+     },
+     {
+      "step": "mos_q24-s20260726: save point before 4416 removed",
+      "net_bytes": 21236803584
+     },
+     {
+      "step": "mos_q24-s20260726: save point 5520 uploaded",
+      "net_bytes": 42473607168
+     },
+     {
+      "step": "mos_q24-s20260726: save point before 5520 removed",
+      "net_bytes": 21236803584
+     },
+     {
+      "step": "mos_q24-s20260726: save point 6624 uploaded",
+      "net_bytes": 42473607168
+     },
+     {
+      "step": "mos_q24-s20260726: save point before 6624 removed",
+      "net_bytes": 21236803584
+     },
+     {
+      "step": "mos_q24-s20260726: save point 7728 uploaded",
+      "net_bytes": 42473607168
+     },
+     {
+      "step": "mos_q24-s20260726: save point before 7728 removed",
+      "net_bytes": 21236803584
+     },
+     {
+      "step": "mos_q24-s20260726: save point 8832 uploaded",
+      "net_bytes": 42473607168
+     },
+     {
+      "step": "mos_q24-s20260726: save point before 8832 removed",
+      "net_bytes": 21236803584
+     },
+     {
+      "step": "mos_q24-s20260726: final uploaded",
+      "net_bytes": 29354352640
+     },
+     {
+      "step": "mos_q24-s20260726: save points retired after the final",
+      "net_bytes": 8117549056
+     }
+    ],
+    "rule": "max(rotation peak, rotation end + closeout archive) + the registered margin; each object at formula + the design's object allowance",
+    "object_allowance_bytes": 2097152,
+    "formula_sizes": {
+     "save_point": 21234706432,
+     "final_fp32": 8115451904
+    },
+    "admission_sizes": {
+     "save_point": 21236803584,
+     "final_fp32": 8117549056
+    }
+   },
+   "train_fits": true,
+   "shortfall_gib": 0.0,
+   "rule": "the training session's need against the relay's live headroom; FAA's Q24 init is read from FAA's prefix (no new copy); nothing moved, retired or bought here"
+  },
+  "dev_box": {
+   "free_bytes": 61598937088,
+   "free_gib": 57.37,
+   "evidence_bound_bytes": {
+    "mos_diag": 536870912,
+    "mos_train": 1610612736
+   },
+   "reserve_bytes": 2147483648,
+   "fits_both": true
+  },
+  "container_disk_gb": {
+   "diag": 100,
+   "train": 150,
+   "rule": "registered here; the launcher refuses a larger --disk-gb without the maintainer's approval"
+  }
+ },
+ "funding": {
+  "diag_need_usd": 1.0,
+  "both_need_usd": 34.4477,
+  "still_to_spend": {
+   "diag_usd": 0.0,
+   "train_usd": 33.4477,
+   "reserve_usd": 1.0
+  },
+  "released": {
+   "diag_usd": 1.3257,
+   "by_run": "mos_diag_20261226_102213",
+   "rule": "the diagnostic completed: its unspent ceiling funds nothing and is not planned"
+  },
+  "project_cap_usd": 1565.0,
+  "project_remaining_usd": 18.6448,
+  "balance_usd": 38.6691089659,
+  "committed_usd": 1546.3552,
+  "diag_shortfall": {
+   "project_cap_usd": 0.0,
+   "balance_usd": 0.0
+  },
+  "both_shortfall": {
+   "project_cap_usd": 15.8029,
+   "balance_usd": 0.0
+  },
+  "proposed_for_training": {
+   "project_cap_raise_usd": 20,
+   "top_up_usd": 0,
+   "rule": "each shortfall rounded UP to the next $5; nothing raised or topped up here: the maintainer decides"
+  },
+  "no_transfer": "FAA's kind remainders ($1.34 build, $13.84 train) fund nothing: each kind here is funded by its own grant",
+  "check": {
+   "completed_by": "mos_numerics_20261226_170807",
+   "need_usd": 0.0,
+   "spent_usd": 0.5417,
+   "ceiling_usd": 1.5552,
+   "released_usd": 1.0135,
+   "runs": [
+    {
+     "run_id": "mos_numerics_20261226_145104",
+     "usd": 0.1469
+    },
+    {
+     "run_id": "mos_numerics_20261226_165432",
+     "usd": 0.123
+    },
+    {
+     "run_id": "mos_numerics_20261226_170807",
+     "usd": 0.2718
+    }
+   ],
+   "training_and_reserve_need_usd": 34.4477,
+   "training_and_reserve_shortfall_usd": 15.8029,
+   "rule": "mos_numerics completed: its cap is no longer planned; its unspent ceiling is released from the plan, funds nothing and is transferred to no other kind or study"
+  }
+ },
+ "project_cap_before_usd": 1565.0,
+ "authorizes": "MOS's phase only (scope): its session kinds ['mos_train'], inside ceiling_usd cumulatively, per_session_hard_cap_usd per session and the project cap; one-use artifacts from `issue`; no other study and no follow-up",
+ "granted_utc": "2026-12-26",
+ "proposal": {
+  "path": "logs/stages/stage-1/module_output_supervision/plans/proposal_mos_train.json",
+  "sha256": "1c60c79124777f63b909e4916f9e5983d73dd7603b90b4ee59f40c4a63c9e18c"
+ },
+ "study_identity_sha256": "cd1e707cdd990797acc1bd3ce6545dcf7978529342e7211b23d689016160b136",
+ "granted_at_commit": "6eb7e6e7bfaa686923aa16b28ecfd583aa9cbc91"
+}
