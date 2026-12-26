@@ -656,6 +656,9 @@ def _tiny_numerics(w, monkeypatch, *, bf16: bool):
     assert all(rows)
     d["batch"] = {"step": b["step"], "block_indices": b["block_indices"], "kd_total": b["kd_total"]}
     d["m2"]["cut"].update(positions=[0, n], kd_rows=rows, kd_total=sum(rows))
+    #: the tiny model's own trainable set (the driver refuses one the resource plan was not derived for)
+    d["resources"]["inputs"]["trainable_fp32_bytes"]["value"] = sum(
+        q.numel() * q.element_size() for _n, q in w.DR.named_trainable(w.env().trainer))
     p = w.tmp / "numerics.json"
     p.write_text(json.dumps(d))
     monkeypatch.setattr(C, "NUMERICS", p)
@@ -663,7 +666,7 @@ def _tiny_numerics(w, monkeypatch, *, bf16: bool):
         real = w.DR.unit_config
         monkeypatch.setattr(w.DR, "unit_config", lambda *a, **k: {**real(*a, **k), "autocast_bf16": True})
 
-    def run(run_id, *extra):
+    def run(run_id, *extra, store="disk"):
         """The driver's real entry with the arguments the session gives it on the pod (`depth_merge.session.command`):
         ``--out`` the launch's evidence directory and ``--status`` its status file, inside a local pod
         (`depth_merge.tests.gate_harness`), so the runner's teardown gate can be run on what it wrote."""
@@ -675,7 +678,7 @@ def _tiny_numerics(w, monkeypatch, *, bf16: bool):
         out, status = pod_path(pod, SE.evidence_dir(launch, run_id)), pod_path(pod, launch.status())
         monkeypatch.setattr(ND, "_ENV", w.env())
         code = ND.main(["--run-id", run_id, "--out", str(out), "--work", str(w.tmp / run_id / "work"),
-                        "--status", str(status), "--device", "cpu", *extra])
+                        "--status", str(status), "--device", "cpu", "--grad-store", store, *extra])
         run.last = types.SimpleNamespace(launch=launch, pod=pod, status=status)
         return code, out
     return ND, run
@@ -829,9 +832,11 @@ def test_the_numerics_check_refuses_an_unread_or_short_host_and_a_registration_o
                                                                                                monkeypatch):
     from stages.module_output_supervision import numerics_driver as ND
     d = _j(C.NUMERICS)
-    assert ND.host_memory_problems({"usable_bytes": None}, d)
-    assert ND.host_memory_problems({"usable_bytes": int(d["host_memory"]["need_bytes"]) - 1}, d)
-    assert ND.host_memory_problems({"usable_bytes": int(d["host_memory"]["need_bytes"])}, d) == []
+    need = int(d["resources"]["plan"]["host_need_bytes"])
+    ok = {"problems": [], "limit_bytes": 2 * need, "current_bytes": need, "headroom_bytes": need}
+    assert ND.host_memory_problems({**ok, "headroom_bytes": None}, d)
+    assert ND.host_memory_problems({**ok, "headroom_bytes": need - 1, "current_bytes": need + 1}, d)
+    assert ND.host_memory_problems(ok, d) == []
     assert ND.design_problems() == [] and ND.dev_box_cut_problems() == []
     bad = copy.deepcopy(d)
     bad["batch"]["block_indices"] = [1, 2]
@@ -839,6 +844,272 @@ def test_the_numerics_check_refuses_an_unread_or_short_host_and_a_registration_o
     bad = copy.deepcopy(d)
     bad["m2"]["cut"]["kd_total"] += 1
     assert any("do not add up" in x for x in ND.design_problems(bad))
+
+
+#: what differs between two runs of the same computation: their names, clocks, device probes and the store's own I/O
+VOLATILE = {"run_id", "seconds", "gram_seconds", "staging", "memory"}
+
+
+def _computed(x):
+    """A record without what `VOLATILE` names, recursively: what the measurement computed."""
+    if isinstance(x, dict):
+        return {k: _computed(v) for k, v in x.items() if k not in VOLATILE}
+    if isinstance(x, list):
+        return [_computed(v) for v in x]
+    return x
+
+
+@pytest.mark.parametrize("bf16", [True, False])
+def test_the_disk_staged_check_computes_the_in_memory_check_to_the_bit(tmp_path, monkeypatch, bf16):
+    """The repair after mos_numerics_20261226_145104 (numerics.json :: resources): the gradients staged on disk one
+    parameter at a time instead of eight host copies. Through the driver's real entry, the staged run's M1, M2 and
+    local-reference records equal the in-memory run's exactly (the same float64 expressions on the same bytes, the
+    same parameter order), in the registered bfloat16 computation and in float32. The store's traffic is the
+    plan's: 14 sets written, 20 read, at most 4 on disk, and nothing left behind."""
+    w = Tiny(tmp_path, monkeypatch)
+    ND, run = _tiny_numerics(w, monkeypatch, bf16=bf16)
+    g = _j(C.NUMERICS)["resources"]["inputs"]["trainable_fp32_bytes"]["value"]
+    code_m, out_m = run("mos_numerics_mem", store="memory")
+    code_d, out_d = run("mos_numerics_disk")
+    om, od = ND.out_dir(out_m), ND.out_dir(out_d)
+    rep_m, rep_d = _j(om / "report.json"), _j(od / "report.json")
+    assert code_m == code_d == 0 and rep_m["status"] == rep_d["status"] == "COMPLETE", (rep_m, rep_d)
+    for name in ("m1.json", "m2.json", "local_reference.json"):
+        assert _computed(_j(om / name)) == _computed(_j(od / name)), name
+    m2 = _j(od / "m2.json")
+    #: not a comparison of zeros: the float32 reference and the registered computation differ where bf16 is on
+    diff = m2["registered"]["readings"]["whole"]["relative_difference"]["base"]
+    assert (diff > 0) if bf16 else (diff == 0.0)
+    assert m2["registered"]["gram"]["whole"]["xx"] > 0 and m2["float32"]["gram"]["whole"]["bx"] != 0
+    st = rep_d["gradient_store"]
+    assert st["mode"] == "disk" and st["closed"] and st["live_bytes"] == 0
+    #: the plan's bounds (numerics.json :: resources.plan.io, disk) at this model's size: a parameter without a
+    #: gradient in a pass writes nothing, so the traffic is at most the bound
+    assert 0 < st["written_bytes"] <= 14 * g and 0 < st["read_bytes"] <= 20 * g and st["files_written"] == 14
+    assert st["peak_live_files"] == 4 and 3 * g < st["peak_live_bytes"] <= 4 * g
+    assert not Path(st["root"]).exists() and not str(st["root"]).startswith(str(out_d))
+    assert rep_m["gradient_store"] == {"mode": "memory"}
+    assert [x["label"] for x in rep_d["memory_trace"]] == ["gate", "loaded", "m1_repeat_1", "m1_repeat_2",
+                                                         "m1_released", "m2_float32", "m2_registered", "end"]
+    from stages.module_output_supervision import launch as L
+    assert L.numerics_completion(out_d) == {}
+    assert L.numerics_completion(out_m) == {"gradient_store": "the gradients were not kept the registered way (disk)"}
+
+
+def _cgroup(root: Path, files: dict) -> Path:
+    for rel, text in files.items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(text)
+    return root
+
+
+def test_the_container_gate_reads_the_cgroup_and_never_the_hosts_memavailable(tmp_path):
+    """The first session's gate took MemAvailable (the host's) whenever the cgroup did not read. Now an unreadable,
+    unlimited or short container refuses whatever the host has; a readable one is recorded with its limit, usage,
+    headroom (page cache counted as used), memory.stat and events."""
+    from stages.module_output_supervision import numerics_resources as NR
+    need = int(_j(C.NUMERICS)["resources"]["plan"]["host_need_bytes"])
+    meminfo = tmp_path / "meminfo"
+    meminfo.write_text("MemTotal: 2113929216 kB\nMemAvailable: 1393997824 kB\n")          #: 1.3 TiB on the host
+    G = 2 ** 30
+    cases = {
+        "none": {},
+        "v2_unlimited": {"memory.max": "max\n", "memory.current": str(40 * G)},
+        "v1_unlimited": {"memory/memory.limit_in_bytes": "9223372036854771712", "memory/memory.usage_in_bytes": "1"},
+        "v2_no_usage": {"memory.max": str(100 * G)},
+        "v2_short": {"memory.max": str(62 * G), "memory.current": "47599771648",
+                     "memory.stat": "anon 3000000000\nfile 44000000000\nshmem 0\n", "memory.events": "oom_kill 0\n"},
+    }
+    for name, files in cases.items():
+        m = NR.container_memory(_cgroup(tmp_path / name, files), meminfo)
+        assert m["host_mem_available_bytes"] == 1393997824 * 1024
+        assert NR.memory_problems(m, need), name
+    short = NR.container_memory(tmp_path / "v2_short", meminfo)
+    assert short["headroom_bytes"] == 18972221440 and short["stat"]["file"] == 44000000000
+    assert "page cache counted as used" in NR.memory_problems(short, need)[0]
+    ok = NR.container_memory(_cgroup(tmp_path / "v2_ok", {
+        "memory.max": str(94 * G), "memory.current": "47599771648", "memory.peak": "48000000000",
+        "memory.stat": "anon 3000000000\nfile 44000000000\n", "memory.events": "max 0\noom 0\noom_kill 0\n"}), meminfo)
+    assert NR.memory_problems(ok, need) == [] and ok["cgroup"] == "v2" and ok["peak_bytes"] == 48000000000
+    assert ok["limit_bytes"] == 94 * G and ok["events"] == {"max": 0, "oom": 0, "oom_kill": 0}
+    v1 = NR.container_memory(_cgroup(tmp_path / "v1_ok", {
+        "memory/memory.limit_in_bytes": str(125 * G), "memory/memory.usage_in_bytes": str(44 * G),
+        "memory/memory.stat": "rss 1\ncache 2\n"}), meminfo)
+    assert v1["cgroup"] == "v1" and v1["headroom_bytes"] == 81 * G and NR.memory_problems(v1, need) == []
+    assert NR.disk_problems(NR.disk_state(tmp_path / "absent"), 1)
+    assert NR.disk_problems({"free_bytes": 10, "problems": []}, 11) and NR.disk_problems(
+        {"free_bytes": 11, "problems": []}, 11) == []
+
+
+@pytest.mark.parametrize("short", ["memory", "unread", "disk"])
+def test_a_short_or_unread_container_refuses_before_any_fetch(tmp_path, monkeypatch, short):
+    """On the pod's path (no test environment) the gate runs before the fetch: a short or unread container or a
+    short disk refuses at once, its report at both places, the store's directory removed, RUN_FAILED."""
+    from stages.module_output_supervision import numerics_resources as NR
+    w = Tiny(tmp_path, monkeypatch)
+    ND, run = _tiny_numerics(w, monkeypatch, bf16=False)
+    G = 2 ** 30
+    mem = {"memory": {"problems": [], "limit_bytes": 62 * G, "current_bytes": 47599771648,
+                      "headroom_bytes": 62 * G - 47599771648},
+           "unread": {"problems": ["no cgroup memory controller is readable"], "headroom_bytes": None,
+                      "host_mem_available_bytes": 10 ** 15},
+           "disk": {"problems": [], "limit_bytes": 188 * G, "current_bytes": 44 * G, "headroom_bytes": 144 * G}}[short]
+    monkeypatch.setattr(NR, "container_memory", lambda *a, **k: dict(mem))
+    monkeypatch.setattr(NR, "disk_state", lambda path: {"path": str(path), "total_bytes": 100 * 10 ** 9,
+                                                        "free_bytes": (20 if short == "disk" else 60) * 10 ** 9,
+                                                        "problems": []})
+    monkeypatch.setattr(w.DR, "fetch", lambda *a, **k: (_ for _ in ()).throw(AssertionError("fetched")))
+    monkeypatch.setattr(ND, "_ENV", None)
+    from shared import study_engineering as SE
+    from stages.depth_merge.tests.gate_harness import LocalPod, pod_path
+    from stages.module_output_supervision import launch as L
+    launch = L.launch_spec(L.NUMERICS, minutes=10)
+    pod = LocalPod(tmp_path / "pod")
+    out, status = pod_path(pod, SE.evidence_dir(launch, "r")), pod_path(pod, launch.status())
+    code = ND.main(["--run-id", "r", "--out", str(out), "--work", str(tmp_path / "work"), "--status", str(status),
+                    "--device", "cpu"])
+    rep = _j(ND.out_dir(out) / "report.json")
+    assert code == 1 and rep["status"] == ("REFUSED_DISK" if short == "disk" else "REFUSED_HOST_MEMORY")
+    assert (out / "report.json").read_bytes() == (ND.out_dir(out) / "report.json").read_bytes()
+    assert "MARKER:RUN_FAILED" in status.read_text() and "MARKER:FETCHED" not in status.read_text()
+    assert rep["gradient_store"]["closed"] and not (tmp_path / "work" / "grad_store").exists()
+
+
+@pytest.mark.parametrize("fault", ["missing", "corrupt", "write", "read"])
+def test_a_missing_corrupt_or_failing_staged_gradient_stops_the_check_failed(tmp_path, monkeypatch, fault):
+    """A staged gradient that is gone, not the bytes written, or cannot be written or read stops the check FAILED
+    with its error -- never a reading made around it: the report at both places, RUN_FAILED, the store's files
+    removed; the runner's gate refuses (the driver is not done) and the teardown takes its recorded emergency path;
+    the closeout reads the report FAILED."""
+    import errno
+    from stages.module_output_supervision import launch as L
+    from stages.module_output_supervision import numerics_resources as NR
+    w = Tiny(tmp_path, monkeypatch)
+    ND, run = _tiny_numerics(w, monkeypatch, bf16=False)
+    real_read, real_write = NR.GradStore.read, NR.GradStore.write
+    hit = {"n": 0}
+
+    def read(self, tag, k, name):
+        hit["n"] += 1
+        if hit["n"] == 1:
+            p = self.path(tag, k)
+            if fault == "missing":
+                p.unlink()
+            elif fault == "corrupt":
+                b = bytearray(p.read_bytes())
+                b[0] ^= 0xFF
+                p.write_bytes(bytes(b))
+        return real_read(self, tag, k, name)
+    monkeypatch.setattr(NR.GradStore, "read", read)
+    if fault == "write":
+        calls = {"n": 0}
+        real = NR.os.write
+
+        def write(fd, b):
+            calls["n"] += 1
+            if calls["n"] == 3:
+                raise OSError(errno.ENOSPC, "No space left on device")
+            return real(fd, b)
+        monkeypatch.setattr(NR.os, "write", write)
+    if fault == "read":
+        monkeypatch.setattr(NR.os, "preadv", lambda *a: (_ for _ in ()).throw(OSError(errno.EIO, "Input/output error")))
+    code, out = run(f"mos_numerics_{fault}")
+    o = ND.out_dir(out)
+    rep = _j(o / "report.json")
+    want = {"missing": "No such file", "corrupt": "sha256 differs", "write": "No space left",
+            "read": "Input/output error"}[fault]
+    assert code == 1 and rep["status"] == "FAILED" and "ResourceError" in rep["error"] and want in rep["error"], rep
+    assert (out / "report.json").read_bytes() == (o / "report.json").read_bytes()
+    marks = run.last.status.read_text()
+    assert "MARKER:RUN_FAILED" in marks and "MARKER:ALL_DONE" not in marks
+    st = rep["gradient_store"]
+    assert st["closed"] and st["live_bytes"] == 0 and not Path(st["root"]).exists()
+    assert not (o / "m2.json").exists()
+    scr = tmp_path / "scr"
+    ok, why, decision, terminal = _teardown(monkeypatch, run, f"mos_numerics_{fault}", scr)
+    assert not ok and terminal == "RUN_FAILED" and decision.allowed and decision.emergency
+    assert L.numerics_completion(scr / "store" / "out")["report"] == "the report is 'FAILED', not COMPLETE"
+    del real_write
+
+
+def test_the_drawn_containers_memory_is_admitted_before_setup_from_the_providers_record(tmp_path):
+    """Container memory is a property of the draw (62 to 251 GB on the recorded 1 x L40S draws) and the create takes
+    no memory request: the runner's host admission (after the image identity, before setup; a refusal redraws)
+    reads the provider's record of the drawn pod. Below the plan's minimum, unread or without a pod id: not
+    admitted. The launch carries it to the runner with the session's own directory."""
+    from functools import partial
+    from types import SimpleNamespace
+    from shared import study_engineering as SE
+    from stages.module_output_supervision import launch as L
+
+    class Provider:
+        def __init__(self, rec):
+            self.rec = rec
+
+        def pod_record(self, pid):
+            if isinstance(self.rec, Exception):
+                raise self.rec
+            return self.rec
+    scr = tmp_path / "scr"
+    scr.mkdir()
+    assert not L.numerics_admission("img", scr=scr, provider=Provider({"memoryInGb": 188}))[0]   #: no pod id
+    (scr / "pod_id").write_text("pod1\n")
+    cases = {62: False, 72: False, 94: True, 188: True, None: False, "62": False, 0: False}
+    for mem, want in cases.items():
+        ok, why = L.numerics_admission("img", scr=scr, provider=Provider({"id": "pod1", "memoryInGb": mem}))
+        assert ok is want, (mem, why)
+    assert not L.numerics_admission("img", scr=scr, provider=Provider(None))[0]
+    assert not L.numerics_admission("img", scr=scr, provider=Provider(OSError("timeout")))[0]
+    ok, why = L.numerics_admission("img", scr=scr, provider=Provider({"id": "pod1", "memoryInGb": 62}))
+    assert "62 GB, below the check's 73.0 GB" in why
+    launch = L.launch_spec(L.NUMERICS, minutes=10)
+    assert launch.host_admission is L.numerics_admission
+    assert L.launch_spec(L.DIAG, minutes=10).host_admission is None
+    spec = SE.session_spec(L.STUDY, launch, SimpleNamespace(run_id="r", scr=str(scr), dry_run=True))
+    assert isinstance(spec.host_admission, partial) and spec.host_admission.keywords == {"scr": scr}
+
+
+def test_the_resource_plan_is_its_derivation_from_sourced_inputs(tmp_path):
+    """numerics.json :: resources: the plan is `resource_plan` of its inputs; the derived inputs are what the
+    registered structure gives (a meta-device Q24 with the unit's trainable patterns), the measured ones what their
+    records hold; the plan refuses the first session's 62 GB container and admits 94 GB; its disk need fits the
+    kind's 100 GB with setup's bound, an 80 GB disk would not."""
+    import re
+    import torch
+    from transformers import Qwen3Config, Qwen3ForCausalLM
+    from stages.module_output_supervision import launch as L
+    from stages.module_output_supervision import numerics_resources as NR
+    d = _j(C.NUMERICS)
+    r = d["resources"]
+    v = {k: x["value"] for k, x in r["inputs"].items()}
+    assert r["plan"] == NR.resource_plan(r["inputs"]) and NR.plan_problems(d, 100) == []
+    assert any("Container Disk" in x for x in NR.plan_problems(d, 80))
+    geo = _j(REPO / "logs/stages/stage-1/ffn_attention_allocation/runs/faa_build_20261223_160231/evidence/"
+                    "faa_ffn3200_q24/init_record.json")["checkpoint"]["geometry"]
+    with torch.device("meta"):
+        m = Qwen3ForCausalLM(Qwen3Config(**geo))
+    pats = [re.compile(q) for q in C.source_unit()["config"]["trainable_patterns"]]
+    named = list(m.named_parameters())
+    trainable = [q for n, q in named if any(x.search(n) for x in pats)]
+    assert v["trainable_fp32_bytes"] == 4 * sum(q.numel() for q in trainable)
+    assert v["student_fp32_bytes"] == 4 * sum(q.numel() for _n, q in named)
+    assert v["embedding_fp32_bytes"] == 4 * geo["vocab_size"] * geo["hidden_size"]
+    assert 4 * max(q.numel() for q in trainable) * 4 + NR.SYNC_BYTES == v["staging_host_bytes"]
+    assert (v["width"], v["terms"], v["point_terms"]) == (geo["hidden_size"], 2 * geo["num_hidden_layers"],
+                                                           geo["num_hidden_layers"])
+    assert v["full_kd_rows"] == d["batch"]["kd_total"] and v["cut_kd_rows"] == d["m2"]["cut"]["kd_total"]
+    assert v["cut_max_rows"] == d["m2"]["cut"]["positions"][1] - 1
+    diag = _j(REPO / "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_102213/evidence/report.json")
+    assert v["teacher_bf16_bytes"] == 2 * diag["loaded"]["teacher"]["num_parameters"]
+    assert v["fetch_bytes"] == diag["fetch"]["bytes"]
+    run145 = REPO / "logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_145104"
+    hm = _j(run145 / "evidence/module_output_supervision_numerics/report.json")["host_memory"]
+    assert v["setup_gate_usage_bytes"] == _j(run145 / "closeout/pod_resources.json")["memoryInGb"] * 2 ** 30 \
+        - hm["cgroup_headroom_bytes"]
+    plan = r["plan"]
+    assert plan["host_peak_stage"] == "load" and plan["host_need_bytes"] > hm["cgroup_headroom_bytes"]
+    assert 62 * 10 ** 9 < plan["container_min_bytes"] <= 94 * 10 ** 9
+    assert L.VARIANT.custom[L.NUMERICS].disk_gb * 10 ** 9 >= plan["disk"]["quota_need_bytes"]
 
 
 def _archive(w, run_id, scr, monkeypatch):

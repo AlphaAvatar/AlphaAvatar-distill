@@ -500,6 +500,10 @@ class Launch:
     on_poll: Callable | None = None
     products_secured: Callable | None = None
     setup_env: dict = field(default_factory=dict)
+    #: May this session run on the drawn host? ``(image_digest, *, scr) -> (ok, why)``, given to the runner as its
+    #: ``host_admission`` (called after the image identity, BEFORE setup; a refusal is a redraw) with ``scr`` the
+    #: session's own directory (where the runner writes ``pod_id``). None admits every host.
+    host_admission: Callable | None = None
     teardown_note: str = ("delete the pod, verify from the provider that it is gone, STOP; nothing is kept "
                           "on the provider: the validation's weights are scratch")
     #: the study's own completion check, run by `closeout` on the dev box once the session's outcome (money, teardown,
@@ -771,7 +775,19 @@ def session_spec(study: Study, launch: Launch, args, root: Path = REPO_ROOT):
                                  products_secured=launch.products_secured or evidence_secured(launch)),
         teardown=TeardownPolicy(note=launch.teardown_note),
         precheck=prechecks(study, launch, root),
+        host_admission=_admission(launch, args),
     )
+
+
+def _admission(launch: Launch, args):
+    """The launch's host admission bound to the session's directory; without one (a pricing spec, which never
+    reaches a host) it refuses rather than admitting unread."""
+    if launch.host_admission is None:
+        return None
+    scr = getattr(args, "scr", None)
+    if not scr:
+        return lambda _digest: (False, "no session directory: the host admission cannot read the drawn pod")
+    return partial(launch.host_admission, scr=Path(scr))
 
 
 # ---- closeout --------------------------------------------------------------------------------------------------

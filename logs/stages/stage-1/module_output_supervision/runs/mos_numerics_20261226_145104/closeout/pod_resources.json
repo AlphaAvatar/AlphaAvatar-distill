@@ -1,0 +1,13 @@
+{
+ "schema": "aadistill.stage1.module_output_supervision.pod_resources/v1",
+ "run_id": "mos_numerics_20261226_145104",
+ "source": "the provider's create answer (<scr>/create_raw_d1_a1.txt on the dev box; its env with the ssh keys left out)",
+ "id": "g4rmyx5j4l67gk",
+ "gpuCount": 1,
+ "costPerHr": 1.09,
+ "memoryInGb": 62,
+ "vcpuCount": 16,
+ "containerDiskInGb": 100,
+ "volumeInGb": 0,
+ "imageName": "runpod/pytorch:1.1.0-cu1300-torch291-ubuntu2404"
+}

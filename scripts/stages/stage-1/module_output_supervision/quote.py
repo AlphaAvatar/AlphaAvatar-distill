@@ -59,6 +59,17 @@ CHECK_ASSUMED_BASIS = {
                                 "tensor-core rate (362 TFLOPS dense): about 4x for the GEMMs, attention included",
     "cut_trainers_minutes": "two trainers over the cut sequences, the same student and teacher",
     "report_minutes": "the four records written"}
+#: the gradient store's rates (numerics.json :: resources: the plan's I/O bounds are the volumes)
+CHECK_STAGING_ASSUMED = {"disk_write_gb_per_s": 0.5, "disk_read_gb_per_s": 1.0}
+CHECK_STAGING_BASIS = {
+    "disk_write_gb_per_s": "ASSUMED, set low: no record measures a pod's container-disk rate; the store syncs every "
+                           "256 MiB, so the rate is the disk's, not the page cache's",
+    "disk_read_gb_per_s": "ASSUMED, set low: as for writes; each range is dropped from the cache after it is read",
+    "sha256_gb_per_s": "MEASURED on the dev box (Intel Xeon 6982P-C, hashlib on 32.8 MB buffers), not on a pod: each "
+                       "staged tensor hashed when written and when read"}
+SHA256_GB_PER_S = 1.69
+#: the failed first session's pod (its create, ssh and image identity: the admission's point), for a refused draw
+CHECK_ADMISSION_RUN = "mos_numerics_20261226_145104"
 H, POINTS_PER_BLOCK, BLOCKS = 2560, 2, 36
 
 
@@ -240,22 +251,63 @@ def check_terms(p: float, root: Path = REPO) -> dict:
              "m2_float32_cut": (a["float32_pass_time_factor"] * frac * passes_s + (whole_s - passes_s)) / 60 + lr,
              "m2_registered_cut": (frac * passes_s + (whole_s - passes_s)) / 60 + lr,
              "cut_trainers": a["cut_trainers_minutes"], "report": a["report_minutes"]}
+    #: the gradient store (numerics.json :: resources): the plan's I/O bounds at the store's rates
+    io = nd["resources"]["plan"]["io"]
+    a2 = CHECK_STAGING_ASSUMED
+    staging = {"write": io["written_bytes_at_most"] / 1e9 / a2["disk_write_gb_per_s"] / 60,
+               "read": io["read_bytes_at_most"] / 1e9 / a2["disk_read_gb_per_s"] / 60,
+               "sha256": io["hashed_bytes_at_most"] / 1e9 / SHA256_GB_PER_S / 60}
+    parts["gradient_staging"] = sum(staging.values())
     parts = {k: round(v, 2) for k, v in parts.items()}
     expected = round(sum(parts.values()), 1)
     driver = round(expected * DIAG_BOUND_FACTOR, 1)
     at = S.launcher_pricing(L.VARIANT, L.Authorization, L.NUMERICS, None, p)(driver)
     disk = int(L.VARIANT.custom[L.NUMERICS].disk_gb)
     rate = p + disk * DISK_USD_PER_GB_MONTH / (24 * 30.4375)
-    exp_min = measured["setup"] + expected + CLOSEOUT_MINUTES
+    #: a draw the admission refuses bills from its create to its release (MEASURED on the first session's pod: its
+    #: create to its image identity, the admission's point; the release ASSUMED at 0.25 min); each draw is refused
+    #: with the census's share below the minimum (numerics.json :: resources.admission.observed_draws)
+    rs = C.read_json(Path(root) / C.rel(C.LOGS / "runs" / CHECK_ADMISSION_RUN / "runtime/session.json"))
+    t_create = calendar.timegm(time.strptime(rs["pod_record"]["createdAt"][:19], "%Y-%m-%dT%H:%M:%S"))
+    seen = [e["utc"] for e in rs["timeline"] if "image identity" in e["msg"]]
+    if not seen:
+        raise C.MOSError(f"{CHECK_ADMISSION_RUN}'s timeline records no image identity")
+    t_image = calendar.timegm(time.strptime(seen[0][:19], "%Y-%m-%dT%H:%M:%S"))
+    refused_min = (t_image - t_create) / 60 + 0.25
+    census = nd["resources"]["admission"]["observed_draws"]
+    q = 1 - census["admitted_at_min"] / census["of"]
+    draws = 3
+    exp_refused = sum(q ** k for k in range(1, draws))           #: refused draws before an admitted one, at most 2
+    exp_min = measured["setup"] + expected + CLOSEOUT_MINUTES + exp_refused * refused_min
+    spent = kind_money(root)["numerics"]["spent_usd"]
     return {"kind": L.NUMERICS, "gpus": 1, "price_per_hour": p, "container_disk_gb": disk,
             "measured_from": {"run": CHECK_RUN, "batch": CHECK_STEP,
                               "minutes": {k: round(v, 2) for k, v in measured.items()}},
-            "derived": {"cut_fraction_of_positions": frac},
-            "assumed": CHECK_ASSUMED, "assumed_basis": CHECK_ASSUMED_BASIS, "parts_minutes_expected": parts,
+            "derived": {"cut_fraction_of_positions": frac,
+                        "gradient_io_bytes_at_most": {k: io[k] for k in ("written_bytes_at_most",
+                                                                         "read_bytes_at_most",
+                                                                         "hashed_bytes_at_most")}},
+            "assumed": {**CHECK_ASSUMED, **CHECK_STAGING_ASSUMED}, "measured_on_the_dev_box":
+                {"sha256_gb_per_s": SHA256_GB_PER_S},
+            "assumed_basis": {**CHECK_ASSUMED_BASIS, **CHECK_STAGING_BASIS},
+            "gradient_staging_minutes": {k: round(v, 2) for k, v in staging.items()},
+            "parts_minutes_expected": parts,
             "driver_minutes_expected": expected, "bound_factor": DIAG_BOUND_FACTOR, "driver_minutes": driver,
+            "redraws": {"refused_share": round(q, 4), "draws": draws, "expected_refused_draws": round(exp_refused, 4),
+                        "minutes_per_refused_draw": round(refused_min, 2),
+                        "basis": "a refused draw bills from its create to its release (MEASURED on "
+                                 f"{CHECK_ADMISSION_RUN}: create to image identity; release ASSUMED 0.25 min); "
+                                 "refused with the census's share below the minimum; the cap needs no addition: "
+                                 "refused draws spend setup's 25-minute allowance inside the same hard window"},
             "expected_minutes_billed": round(exp_min, 1), "expected_usd": round(exp_min / 60 * rate, 2),
             "cap": {"hard_terminate_minutes": round(at["plan"].hard_terminate_minutes, 1),
-                    "disk_gb": at["launch"].disk_gb, **at["all_in"]}}
+                    "disk_gb": at["launch"].disk_gb, **at["all_in"]},
+            "next_attempt": {"expected_usd": round(exp_min / 60 * rate, 2),
+                             "per_session_cap_usd": at["all_in"]["all_in_usd"],
+                             "kind_spent_usd": spent,
+                             "kind_cumulative_ceiling_usd": round(spent + at["all_in"]["all_in_usd"], 4),
+                             "rule": "the kind's ceiling counts the first session's spend: what it has spent plus "
+                                     "the next session's cap"}}
 
 
 def train_terms(p: float, root: Path = REPO) -> dict:

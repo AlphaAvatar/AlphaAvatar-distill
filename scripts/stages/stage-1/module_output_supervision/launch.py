@@ -47,8 +47,8 @@ ARM = C.arm()
 GIB = 2 ** 30
 DEV_BOX_RESERVE_BYTES = 2 * GIB
 SCRIPTS = tuple(f"scripts/stages/stage-1/module_output_supervision/{n}" for n in (
-    "__init__.py", "common.py", "design.py", "plans.py", "driver.py", "numerics_driver.py", "diagnostic.py",
-    "analysis.py", "quote.py", "launch.py")) + ("scripts/stages/stage-1/ffn_attention_allocation/common.py",
+    "__init__.py", "common.py", "design.py", "plans.py", "driver.py", "numerics_driver.py", "numerics_resources.py",
+    "diagnostic.py", "analysis.py", "quote.py", "launch.py")) + ("scripts/stages/stage-1/ffn_attention_allocation/common.py",
                      "scripts/stages/stage-1/ffn_attention_allocation/inits.py",
                      "scripts/stages/stage-1/ffn_attention_allocation/analysis.py")
 
@@ -102,6 +102,9 @@ def numerics_completion(out: Path) -> dict:
     for n, sha in (rep.get("files_sha256") or {}).items():
         if not (o / n).is_file() or C.sha256_file(o / n) != sha:
             bad[f"file:{n}"] = "missing or not the bytes the report binds"
+    mode = ND.check_design()["resources"]["gradient_store"]["mode"]
+    if (rep.get("gradient_store") or {}).get("mode") != mode:
+        bad["gradient_store"] = f"the gradients were not kept the registered way ({mode})"
     if not rep.get("files_sha256"):
         bad["files"] = "the report binds no file"
     top = Path(out) / "report.json"
@@ -160,6 +163,7 @@ def numerics_ready(arm: str | None, request: dict | None = None, root: Path = RE
     from stages.module_output_supervision import design as D
     from stages.module_output_supervision import diagnostic as G
     from stages.module_output_supervision import numerics_driver as ND
+    from stages.module_output_supervision import numerics_resources as NR
     from stages.module_output_supervision import plans as P
     request = request or {}
     ev = Path(root) / C.rel(C.RESULTS / "mos_evidence.json")
@@ -167,6 +171,9 @@ def numerics_ready(arm: str | None, request: dict | None = None, root: Path = RE
     still, malformed = G.open_item_problems(rv, root) if rv else ([], ["no rule revision"])
     checks = {"design": D.design_problems(root), "expected_plan": P.check_expected(root),
               "check_design": ND.design_problems() + ND.dev_box_cut_problems(root),
+              #: the resource plan is its derivation, and the Container Disk the session requests at create covers
+              #: setup's bound and the plan's disk need (the one quota known before a pod exists)
+              "resources": NR.plan_problems(ND.check_design(), int(VARIANT.custom[NUMERICS].disk_gb)),
               "open_item": ([] if "joint_split_consistency" in still else
                             ["the revision's joint_split_consistency is not OPEN: the check would decide nothing"])
               + [f"revision: {x}" for x in malformed],
@@ -213,6 +220,14 @@ def train_ready(arm: str | None, request: dict | None = None, root: Path = REPO,
             "checked_utc": C.utc(), "ok": not problems, "problems": problems, "checks": checks}
 
 
+def numerics_admission(image_digest: str, *, scr: Path, provider=None) -> tuple[bool, str]:
+    """``mos_numerics``'s host admission before setup (`numerics_resources.container_admission`): the drawn
+    container's memory against the registered plan's ``container_min_bytes``."""
+    from stages.module_output_supervision import numerics_resources as NR
+    need = int(C.read_json(C.NUMERICS)["resources"]["plan"]["container_min_bytes"])
+    return NR.container_admission(image_digest, scr=scr, min_bytes=need, provider=provider)
+
+
 def _teacher() -> tuple[str, str]:
     t = C.round_doc()["teacher"]
     return t["model"], t["revision"]
@@ -247,7 +262,8 @@ VARIANT = S.Variant(
                         "float64 autograd reference; nothing trained on, saved or selected",
             teacher=_teacher(), conditions=diag_conditions, completion=numerics_completion,
             relay_need_bytes=0, evidence_bound_gib=0.5, local_assets=(),
-            disk_gb=int(C.round_doc()["gpu"]["container_disk_gb"]["diag"]), takes_deadline=True)})
+            disk_gb=int(C.round_doc()["gpu"]["container_disk_gb"]["diag"]), takes_deadline=True,
+            host_admission=numerics_admission)})
 STUDY = VARIANT.study()
 
 

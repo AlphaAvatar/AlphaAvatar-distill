@@ -247,3 +247,42 @@
 - Risks: none to the science; the open item stays OPEN, lambda 3.8 agreed and NOT frozen, no formal plan, no
   mos_train. Experience record: `logs/experiences/stage-1/pods/size-host-memory-from-the-container-limit.md`.
 - Revisit when: the maintainer chooses a repair and a ceiling, or closes the item by decision.
+
+## 2026-12-26 (UTC) — mos_numerics: $0 memory repair and re-quote (the failed attempt's closeout accepted; no new authorization)
+
+- Context: the maintainer accepts the evidence recovery and teardown of mos_numerics_20261226_145104; the check is not
+  done, joint_split_consistency stays OPEN, lambda is not frozen. A $0 memory repair and a re-quote are asked for; no
+  paid authorization, no check, no formal training.
+- Decision / done (numerics.json :: resources; numerics_resources.py; numerics_driver.py):
+  - the gradients staged on the container disk one parameter at a time, never a whole set resident or read back:
+    the reference measurement keeps its four passes, the compared one reads each right after its own pass, drops it
+    and writes its own; at most four sets (26.24e9 B) on disk; sha256 per tensor on write and read; fdatasync +
+    POSIX_FADV_DONTNEED every 256 MiB, DONTNEED on reads; the same float64 expressions and parameter order (records
+    tested equal to the in-memory path in bf16 and fp32); the local reference's captures released as consumed,
+    released trainers' pinned blocks returned;
+  - the accounting by stage, every input with its source: peak at the load (21.08e9 B above the gate's reading),
+    need 25.38e9 B with a 4 GiB margin; setup's page cache counted as used (run 145104: 47.60e9 B at the gate), so a
+    container needs 72.98e9 B (a 62 GB draw refused, 94 GB and above admitted: 112 of 123 recorded 1 x L40S draws);
+  - the gates: before create, the plan is its derivation and the requested 100 GB Container Disk covers setup's
+    assumed 50e9 B plus the disk need 35.63e9 B; after create and before setup, the runner's host admission reads
+    the provider's memoryInGb (a refusal redraws, --host-draws 3); before the fetch, the cgroup's limit, usage,
+    headroom, memory.stat and events (unread or unlimited refuses; MemAvailable recorded, never used) and the disk's
+    free bytes; after the load, the trainable bytes equal the plan's;
+  - shared plumbing: `study_engineering.Launch.host_admission` and `depth_merge.session.CustomKind.host_admission`
+    (default None: every other kind unchanged); a spec without a session directory refuses rather than admits.
+- Re-quote (results/mos_quote.json :: numerics_check, live 16:11Z): driver 13.9 min expected (7.45 of it staging at
+  ASSUMED 0.5 / 1.0 GB/s disk and the dev box's MEASURED 1.69 GB/s sha256), 20.9 min bound; next attempt expected
+  $0.56, cap $1.4083; the kind's cumulative ceiling with the $0.1469 spent $1.5552. The current grant leaves $1.0392:
+  it funds no attempt; the next attempt's funding and ceiling are the maintainer's.
+- Money: the failed attempt's provider bill posted ($0.1428, equal to the balance's fall; below the recorded $0.1469).
+  Live: $19.0362 left under $1,565, balance $39.0501, no pod, no volume; training's shortfall is the project cap's
+  ($15.4115), not the balance's: no top-up proposed.
+- Unchanged: the rho-bound implementation (driver.py and the loss implementation), the loss definition, lambda 3.8 as
+  the round's choice, M1's two repeats, M2's two precisions and cut, the local reference's scope.
+- Tests: MOS 53, module_output 15, integration 310 passed / 44 skipped, docs 183; four mutations caught. Six
+  failures in other studies' suites (tool pilot 4, FL selection 1, Research A closure 1) fail the same without this
+  change (stash and HEAD worktree): pre-existing. The core suite was not run.
+- Risks: the disk rates and setup's disk footprint are assumptions (the pod's gate refuses short at the cost of a
+  setup); the pinned-allocator rounding and reuse is modelled from its documented behaviour, not measured on the pod
+  (the memory trace will measure it).
+- Revisit when: the maintainer decides the next attempt's funding and ceiling, or closes the item by decision.

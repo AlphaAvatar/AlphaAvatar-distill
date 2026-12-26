@@ -1,49 +1,41 @@
 {
  "schema": "aadistill.stage1.module_output_supervision.quote/v1",
- "recorded_utc": "2026-12-26T12:25:26Z",
+ "recorded_utc": "2026-12-26T16:12:15Z",
  "readings": {
   "position": {
-   "fetched_utc": "2026-12-26T12:24:43+00:00",
-   "provider_billed_usd": 1545.8066,
-   "committed_usd": 1545.8169,
+   "fetched_utc": "2026-12-26T16:11:29+00:00",
+   "provider_billed_usd": 1545.9494,
+   "committed_usd": 1545.9638,
    "project_cap_usd": 1565.0,
-   "project_remaining_usd": 19.1831,
-   "balance_usd": 19.1929530196,
+   "project_remaining_usd": 19.0362,
+   "balance_usd": 39.0501137789,
    "account_pods": [],
    "account_volumes": [],
    "spend_per_hour": 0.0
   },
   "relay": {
    "relay": "AlphaAvatar/aadistill-artifacts",
-   "headroom_bytes": 50381979648,
-   "headroom_gib": 46.922,
-   "refused_at_gib": 46.938,
-   "used_bytes": 43582261854,
-   "used_gib": 40.589,
-   "utc": "2026-12-26T12:25:24Z",
+   "headroom_bytes": 50314870784,
+   "headroom_gib": 46.859,
+   "refused_at_gib": 46.875,
+   "used_bytes": 43658147454,
+   "used_gib": 40.66,
+   "utc": "2026-12-26T16:12:14Z",
    "rule": "LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)",
    "lfs_paths_rule": "[sha256, bytes, paths of the whole tree referencing it] for every LFS path of at least 67108864 B or under ['durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/', 'durable/stage1_depth_recurrence/depth_loop_rfl_mse/', 'durable/stage1_depth_recurrence/depth_loop_ufl_mse/', 'transfer/stage1_depth_recurrence/ufl_merge_train_20261218_114503/', 'durable/stage1_module_output_supervision/']; 285 smaller paths are in used_bytes only"
   },
   "dev_box": {
    "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
-   "free_bytes": 61948891136,
-   "free_gib": 57.69,
+   "free_bytes": 61817360384,
+   "free_gib": 57.57,
    "peak_evidence_gib": 1.5,
-   "margin_after_peak_gib": 56.19,
-   "utc": "2026-12-26T12:25:24Z",
+   "margin_after_peak_gib": 56.07,
+   "utc": "2026-12-26T16:12:14Z",
    "note": "the filesystem is shared with another project; its use moves without this project"
   },
   "l40s": {
-   "read_utc": "2026-12-26T12:25:26Z",
-   "secure_price_per_hour": 1.09,
-   "stock": "Low",
-   "datacenters": [
-    {
-     "dataCenterId": "EUR-IS-1",
-     "stockStatus": "Low"
-    }
-   ],
-   "rule": "a hint: the create's own answer decides"
+   "read_utc": "2026-12-26T16:12:15Z",
+   "listed": false
   }
  },
  "price_bound_per_gpu_hour": 1.11,
@@ -199,19 +191,37 @@
    }
   },
   "derived": {
-   "cut_fraction_of_positions": 0.5
+   "cut_fraction_of_positions": 0.5,
+   "gradient_io_bytes_at_most": {
+    "written_bytes_at_most": 91834781696,
+    "read_bytes_at_most": 131192545280,
+    "hashed_bytes_at_most": 223027326976
+   }
   },
   "assumed": {
    "local_reference_minutes_per_measurement": 0.25,
    "float32_pass_time_factor": 4.0,
    "cut_trainers_minutes": 0.2,
-   "report_minutes": 0.5
+   "report_minutes": 0.5,
+   "disk_write_gb_per_s": 0.5,
+   "disk_read_gb_per_s": 1.0
+  },
+  "measured_on_the_dev_box": {
+   "sha256_gb_per_s": 1.69
   },
   "assumed_basis": {
    "local_reference_minutes_per_measurement": "three module passes x (2 micro-batches x 72 terms): the student rows, teacher rows and injected gradient at the rows to the host (about 3.9 GB a pass at the full length) and a float64 reference per term",
    "float32_pass_time_factor": "the L40S's float32 rate without tensor cores (91.6 TFLOPS) against its bfloat16 tensor-core rate (362 TFLOPS dense): about 4x for the GEMMs, attention included",
    "cut_trainers_minutes": "two trainers over the cut sequences, the same student and teacher",
-   "report_minutes": "the four records written"
+   "report_minutes": "the four records written",
+   "disk_write_gb_per_s": "ASSUMED, set low: no record measures a pod's container-disk rate; the store syncs every 256 MiB, so the rate is the disk's, not the page cache's",
+   "disk_read_gb_per_s": "ASSUMED, set low: as for writes; each range is dropped from the cache after it is read",
+   "sha256_gb_per_s": "MEASURED on the dev box (Intel Xeon 6982P-C, hashlib on 32.8 MB buffers), not on a pod: each staged tensor hashed when written and when read"
+  },
+  "gradient_staging_minutes": {
+   "write": 3.06,
+   "read": 2.19,
+   "sha256": 2.2
   },
   "parts_minutes_expected": {
    "fetch": 0.68,
@@ -220,29 +230,44 @@
    "m2_float32_cut": 1.47,
    "m2_registered_cut": 0.9,
    "cut_trainers": 0.2,
-   "report": 0.5
+   "report": 0.5,
+   "gradient_staging": 7.45
   },
-  "driver_minutes_expected": 6.4,
+  "driver_minutes_expected": 13.9,
   "bound_factor": 1.5,
-  "driver_minutes": 9.6,
-  "expected_minutes_billed": 22.2,
-  "expected_usd": 0.42,
+  "driver_minutes": 20.9,
+  "redraws": {
+   "refused_share": 0.0894,
+   "draws": 3,
+   "expected_refused_draws": 0.0974,
+   "minutes_per_refused_draw": 3.17,
+   "basis": "a refused draw bills from its create to its release (MEASURED on mos_numerics_20261226_145104: create to image identity; release ASSUMED 0.25 min); refused with the census's share below the minimum; the cap needs no addition: refused draws spend setup's 25-minute allowance inside the same hard window"
+  },
+  "expected_minutes_billed": 30.0,
+  "expected_usd": 0.56,
   "cap": {
-   "hard_terminate_minutes": 62.1,
+   "hard_terminate_minutes": 73.9,
    "disk_gb": 100,
-   "billable_minutes": 63.33,
+   "billable_minutes": 75.195,
    "price_per_hour": 1.11,
    "container_disk_gb": 100,
-   "gpu_usd": 1.1716,
-   "disk_usd": 0.0144,
-   "all_in_usd": 1.1861
+   "gpu_usd": 1.3911,
+   "disk_usd": 0.0172,
+   "all_in_usd": 1.4083
+  },
+  "next_attempt": {
+   "expected_usd": 0.56,
+   "per_session_cap_usd": 1.4083,
+   "kind_spent_usd": 0.1469,
+   "kind_cumulative_ceiling_usd": 1.5552,
+   "rule": "the kind's ceiling counts the first session's spend: what it has spent plus the next session's cap"
   }
  },
  "storage": {
   "relay": {
    "live": {
-    "used_bytes": 43582261854,
-    "headroom_bytes": 50381979648
+    "used_bytes": 43658147454,
+    "headroom_bytes": 50314870784
    },
    "diag_need_bytes": 0,
    "train_need": {
@@ -339,8 +364,8 @@
    "rule": "the training session's need against the relay's live headroom; FAA's Q24 init is read from FAA's prefix (no new copy); nothing moved, retired or bought here"
   },
   "dev_box": {
-   "free_bytes": 61948891136,
-   "free_gib": 57.69,
+   "free_bytes": 61817360384,
+   "free_gib": 57.57,
    "evidence_bound_bytes": {
     "mos_diag": 536870912,
     "mos_train": 1610612736
@@ -368,28 +393,28 @@
    "rule": "the diagnostic completed: its unspent ceiling funds nothing and is not planned"
   },
   "project_cap_usd": 1565.0,
-  "project_remaining_usd": 19.1831,
-  "balance_usd": 19.1929530196,
-  "committed_usd": 1545.8169,
+  "project_remaining_usd": 19.0362,
+  "balance_usd": 39.0501137789,
+  "committed_usd": 1545.9638,
   "diag_shortfall": {
    "project_cap_usd": 0.0,
    "balance_usd": 0.0
   },
   "both_shortfall": {
-   "project_cap_usd": 15.2646,
-   "balance_usd": 15.2547
+   "project_cap_usd": 15.4115,
+   "balance_usd": 0.0
   },
   "proposed_for_training": {
    "project_cap_raise_usd": 20,
-   "top_up_usd": 20,
+   "top_up_usd": 0,
    "rule": "each shortfall rounded UP to the next $5; nothing raised or topped up here: the maintainer decides"
   },
   "no_transfer": "FAA's kind remainders ($1.34 build, $13.84 train) fund nothing: each kind here is funded by its own grant",
   "check": {
-   "need_usd": 2.1861,
+   "need_usd": 2.4083,
    "shortfall_usd": 0.0,
    "balance_shortfall_usd": 0.0,
-   "check_then_train_need_usd": 35.6338,
+   "check_then_train_need_usd": 35.856,
    "rule": "the check's cap and the $1.00 reserve against what the project cap leaves; mos_diag's remainder funds nothing outside its granted scope"
   }
  },

@@ -106,6 +106,8 @@ class CustomKind:
     #: the driver takes ``--session-deadline-utc`` (the billed window's end, as the training driver does) and keeps
     #: its own work inside it; off for every kind written before 2026-12-11, whose drivers take no such argument
     takes_deadline: bool = False
+    #: the drawn host's admission before setup (`study_engineering.Launch.host_admission`); None admits every host
+    host_admission: Callable | None = None
 
 
 @dataclass(frozen=True)
@@ -1213,7 +1215,9 @@ def launch_spec(v: Variant, authorization: type, kind: str, minutes: float = 0.0
             desc, driver = (f"{v.key}: {arm}'s {seeds} trained (SOB1's depth recipe) and evaluated at 8,192 tokens",
                             DRIVERS["train"])
     relay += resume_input(v, resume_from)
+    admission = v.custom[kind].host_admission if kind in v.custom else None
     launch = SE.Launch(
+        host_admission=admission,
         session_kind=v.session_kind, authorization=authorization, teacher_model=teacher[0],
         teacher_revision=teacher[1], kind=kind, local_assets=assets, disk_gb=disk_gb, relay_inputs=relay,
         driver=driver, extra_prechecks=gates(v, arm),

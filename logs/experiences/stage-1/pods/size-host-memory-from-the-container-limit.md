@@ -1,8 +1,9 @@
 # Size a pod's host memory from the container's limit, never from MemAvailable
 
 - **Date:** 2026-12-26 (UTC)
-- **Status:** not changed in code; the gate that caught it worked as designed. The check's memory plan is to be
-  repaired before another attempt (`runs/mos_numerics_20261226_145104/closeout/diagnosis.md`, repair options)
+- **Status:** repaired at $0 (2026-12-26): the gradients staged on the container disk, a per-stage accounting with
+  sourced inputs (numerics.json :: resources), the cgroup gate without a MemAvailable fallback, a disk gate, and a
+  host admission before setup on the provider's memoryInGb; not yet run on a pod
 - **Where:** MOS's numerics check, its first session
   (`logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_145104/`).
 - **Applies to:** every driver whose host-memory need is planned before its session: a need is compared with the
@@ -27,6 +28,15 @@ was never compared with the container's memory, which the create answer states.
 A host-memory plan is checked against the pod type's container memory (the create answer's `memoryInGb`; on the pod
 the cgroup's `memory.max`) before a grant is asked for. The gate reads the cgroup and refuses an unread or short
 limit; it records the limit and the usage, not only their difference.
+
+## Repair
+
+- The plan counts every host object alive at each stage above the gate's own reading and takes setup's page cache as
+  used (its reclaim is not measured); the container needs setup's measured footprint plus that peak.
+- Container memory is a property of the draw: 123 recorded 1 x L40S draws gave 62 to 251 GB. `runpodctl pod create`
+  takes no memory request, so the runner's host admission (after the image identity, before setup) reads the
+  provider's record and redraws a short container.
+- The gate never falls back to the host's MemAvailable: an unreadable or unlimited cgroup refuses.
 
 ## How to apply
 

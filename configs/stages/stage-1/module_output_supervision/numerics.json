@@ -69,16 +69,199 @@
   "cannot_cover": "the backward through the network beyond the module outputs (standard autograd), which M1 and M2 read"
  },
  "sdpa": "the attention operators each measurement's joint pass actually ran, read from the profiler's operator events (the kernel the dispatcher chose after autocast's casts, in the forward, the recompute and the backward); never forced. Not the dispatcher's choice function on the call's own arguments: under autocast those are not the tensors the kernel receives",
- "host_memory": {
-  "rule": "read on the pod before any fetch: min(/proc/meminfo MemAvailable, the cgroup memory limit less its usage); at least need_bytes, or the driver refuses (an unread gate is never a passed one); after the load the trainable gradient bytes are checked against trainable_bytes_bound",
-  "trainable_bytes_bound": 6600000000,
-  "need_bytes": 72000000000,
-  "need_derivation": "8 host copies of the trainable fp32 gradients (two measurements of four passes: 8 x 6.6e9 = 52.8e9) + the term's host buffers of the full-length trainer (6.04e9) + one module pass's local-reference captures (student rows, teacher rows and injected gradient at the rows: <= 3.9e9) + an 8 GiB margin (8.6e9) = 71.3e9, rounded up"
- },
  "outputs": [
   "report.json",
   "m1.json",
   "m2.json",
   "local_reference.json"
- ]
+ ],
+ "resources": {
+  "revised": "2026-12-26 (UTC), after mos_numerics_20261226_145104 was refused at its gate (the registered 72 GB need exceeded the drawn container's 62 GB): the gradients staged on the container disk, the accounting by stage, the cgroup gate without a MemAvailable fallback, the disk gate and the container admission before setup",
+  "rule": "every input with its source; the plan is resource_plan(inputs) (numerics_resources.py); the pod's gate demands plan.host_need_bytes of the container's headroom (limit less usage, page cache counted as used) and plan.disk.need_free_bytes of the container disk, before any fetch; the runner's host admission demands plan.container_min_bytes of the drawn container (the provider's memoryInGb) before setup",
+  "inputs": {
+   "trainable_fp32_bytes": {
+    "value": 6559627264,
+    "source": "DERIVED: Q24's geometry (FAA's init record :: checkpoint.geometry: hidden 2560, 36 blocks, 24 query / 8 KV heads of 128, FFN 3200, vocab 151936, tied) and the unit's trainable_patterns: 397 tensors, 1,639,906,816 parameters x 4 B; the driver refuses another trainable set"
+   },
+   "student_fp32_bytes": {
+    "value": 8115451904,
+    "source": "DERIVED: the same geometry, every parameter (2,028,862,976) x 4 B: `driver.load_student` loads the init in float32 on the host before the trainer moves it"
+   },
+   "teacher_bf16_bytes": {
+    "value": 8044936192,
+    "source": "MEASURED: Qwen3-4B's 4,022,468,096 parameters (mos_diag_20261226_102213 :: evidence/report.json :: loaded.teacher.num_parameters) x 2 B: `load_teacher(device='cpu')` before the trainer moves it"
+   },
+   "embedding_fp32_bytes": {
+    "value": 1555824640,
+    "source": "DERIVED: 151936 x 2560 x 4 B, the largest parameter `driver.full_digest` copies to the host (copied twice: .cpu() and .tobytes())"
+   },
+   "pack_train_bytes": {
+    "value": 529776640,
+    "source": "MEASURED on the dev box: `ladder_blocks` of the registered pack (6,467 x 8,192 int64 ids + two bool masks)"
+   },
+   "fetch_bytes": {
+    "value": 4392564878,
+    "source": "MEASURED: mos_diag_20261226_102213 :: evidence/report.json :: fetch.bytes (the init and the pack written to the work directory; their page cache counted as used)"
+   },
+   "width": {
+    "value": 2560,
+    "source": "DERIVED: the residual width"
+   },
+   "terms": {
+    "value": 72,
+    "source": "DERIVED: 36 blocks x 2 points (the aux pass)"
+   },
+   "point_terms": {
+    "value": 36,
+    "source": "DERIVED: one point's terms (the first module pass, attention, sizes the trainer's host buffers)"
+   },
+   "full_max_rows": {
+    "value": 8191,
+    "source": "DERIVED: micro_blocks 1 x (8192 - 1): `train.Trainer`'s HostBuffers max_rows"
+   },
+   "cut_max_rows": {
+    "value": 4095,
+    "source": "DERIVED: 1 x (4096 - 1) for the cut trainers"
+   },
+   "full_kd_rows": {
+    "value": 3481,
+    "source": "REGISTERED: batch.kd_total"
+   },
+   "cut_kd_rows": {
+    "value": 2108,
+    "source": "REGISTERED: m2.cut.kd_total"
+   },
+   "staging_host_bytes": {
+    "value": 399507456,
+    "source": "DERIVED: the store's host buffers at once -- four tensors of the largest trainable size (32,768,000 B: the Gram reads three staged passes, a write copies one) -- plus the dirty and cached pages a staged file may hold before they are settled (SYNC_BYTES, 256 MiB)"
+   },
+   "margin_bytes": {
+    "value": 4294967296,
+    "source": "ASSUMED: 4 GiB for what no item names (the interpreter's growth, the profiler's events of the aux pass, the CUDA allocator's host side, the records)"
+   },
+   "setup_gate_usage_bytes": {
+    "value": 47599771648,
+    "source": "MEASURED: logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_145104 :: evidence/module_output_supervision_numerics/report.json :: host_memory.cgroup_headroom_bytes 18,972,221,440 under the pod's memoryInGb 62 (logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_145104/closeout/pod_resources.json) read as 62 GiB, the larger of the two readings of the unit: the container's usage at the gate after setup (setup's page cache counted as used, never assumed reclaimable)"
+   },
+   "disk_margin_bytes": {
+    "value": 5000000000,
+    "source": "ASSUMED: 5 GB"
+   },
+   "setup_disk_bytes": {
+    "value": 50000000000,
+    "source": "ASSUMED bound of what setup leaves on the container disk: the two wheelhouses (3.9 GB and 3.7 GB, MEASURED in setup logs, each kept twice: 15.2 GB), the two venvs installed from them (at most twice their wheels: 15.2 GB), uv's cache (at most the wheels: 7.6 GB), the teacher's weights (8.04 GB), the repository, bundle and image writes (at most 4 GB); the pod's gate reads the free bytes and refuses short"
+   }
+  },
+  "plan": {
+   "host_stages_bytes": {
+    "fetch": {
+     "fetched_files_page_cache": 4392564878
+    },
+    "load": {
+     "fetched_files_page_cache": 4392564878,
+     "student_float32_on_host": 8115451904,
+     "teacher_bfloat16_on_host": 8044936192,
+     "pack_train_arrays": 529776640
+    },
+    "digest_before_m1": {
+     "fetched_files_page_cache": 4392564878,
+     "pack_train_arrays": 529776640,
+     "parameter_copies": 3111649280
+    },
+    "m1_full_length": {
+     "fetched_files_page_cache": 4392564878,
+     "pack_train_arrays": 529776640,
+     "pinned_host_buffers": 4294967296,
+     "local_reference_captures": 3849707520,
+     "gradient_staging": 399507456
+    },
+    "m2_float32_cut": {
+     "fetched_files_page_cache": 4392564878,
+     "pack_train_arrays": 529776640,
+     "cut_copies": 264888320,
+     "pinned_host_buffers": 5368709120,
+     "local_reference_captures": 3885465600,
+     "gradient_staging": 399507456
+    },
+    "m2_registered_cut": {
+     "fetched_files_page_cache": 4392564878,
+     "pack_train_arrays": 529776640,
+     "cut_copies": 264888320,
+     "pinned_host_buffers": 6442450944,
+     "local_reference_captures": 2331279360,
+     "gradient_staging": 399507456
+    },
+    "final_digest": {
+     "fetched_files_page_cache": 4392564878,
+     "pack_train_arrays": 529776640,
+     "cut_copies": 264888320,
+     "pinned_host_buffers": 6442450944,
+     "parameter_copies": 3111649280
+    }
+   },
+   "host_stage_totals_bytes": {
+    "fetch": 4392564878,
+    "load": 21082729614,
+    "digest_before_m1": 8033990798,
+    "m1_full_length": 13466523790,
+    "m2_float32_cut": 14840912014,
+    "m2_registered_cut": 14360467598,
+    "final_digest": 14741330062
+   },
+   "host_peak_stage": "load",
+   "host_need_bytes": 25377696910,
+   "container_min_bytes": 72977468558,
+   "disk": {
+    "staged_sets_at_most": 4,
+    "staged_peak_bytes_at_most": 26238509056,
+    "fetched_bytes": 4392564878,
+    "need_free_bytes": 35631073934,
+    "quota_need_bytes": 85631073934
+   },
+   "io": {
+    "written_bytes_at_most": 91834781696,
+    "read_bytes_at_most": 131192545280,
+    "hashed_bytes_at_most": 223027326976,
+    "rule": "per measurement pair: the reference writes its 4 passes and reads 3 for its Gram; the compared one reads the reference's 4, writes 3 and reads them for its Gram (7 written, 10 read); two pairs (M1, M2); a parameter without a gradient in a pass (the last block's FFN in the attention pass) writes and reads nothing, so these are bounds"
+   }
+  },
+  "gradient_store": {
+   "mode": "disk",
+   "where": "<work>/grad_store on the container disk (never under the evidence directory)",
+   "layout": "one file per (measurement, pass), each parameter's fp32 gradient bytes in parameter order, an index of offset, length, shape and sha256 kept by the driver",
+   "order": "numerics_driver.measure: the reference measurement keeps its four passes; the compared one, after each of its passes, reads that pass of the reference per parameter, drops it and writes its own (base, attention, ffn); its aux gradient stays on the device for its Gram; at most four sets staged at once",
+   "integrity": "each tensor's sha256 written beside it and verified on every read; a missing, short or different file, or a write or read failure, stops the check FAILED",
+   "page_cache": "fdatasync and POSIX_FADV_DONTNEED every 256 MiB written; DONTNEED on each range read",
+   "arithmetic": "the same float64 expressions on the same values, added per entry in the same parameter order as the in-memory path (tested equal)"
+  },
+  "admission": {
+   "where": "the runner's host_admission: after the image identity, before setup; a refusal releases the pod and draws again (--host-draws, default 3)",
+   "reads": "GET /v2/pods/{id} :: memoryInGb, read as GB (10^9 B), the smaller reading of the unit",
+   "min_bytes": 72977468558,
+   "observed_draws": {
+    "source": "the create answers of every 1 x L40S ($1.09/h) draw kept on the dev box (<scr>/create_raw_*.txt, 2026-09-03 to 2026-12-26)",
+    "memoryInGb_counts": {
+     "62": 11,
+     "94": 14,
+     "102": 4,
+     "117": 1,
+     "125": 38,
+     "143": 1,
+     "188": 51,
+     "251": 3
+    },
+    "admitted_at_min": 112,
+    "of": 123
+   }
+  },
+  "superseded": {
+   "host_memory": {
+    "rule": "read on the pod before any fetch: min(/proc/meminfo MemAvailable, the cgroup memory limit less its usage); at least need_bytes, or the driver refuses (an unread gate is never a passed one); after the load the trainable gradient bytes are checked against trainable_bytes_bound",
+    "trainable_bytes_bound": 6600000000,
+    "need_bytes": 72000000000,
+    "need_derivation": "8 host copies of the trainable fp32 gradients (two measurements of four passes: 8 x 6.6e9 = 52.8e9) + the term's host buffers of the full-length trainer (6.04e9) + one module pass's local-reference captures (student rows, teacher rows and injected gradient at the rows: <= 3.9e9) + an 8 GiB margin (8.6e9) = 71.3e9, rounded up"
+   },
+   "why": "its need (72 GB: eight host copies of the gradients) exceeded a 62 GB container, and its gate fell back to the host's MemAvailable when the cgroup was unreadable"
+  }
+ }
 }

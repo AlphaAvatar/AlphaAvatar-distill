@@ -28,11 +28,21 @@ training and no reading closes the open item by itself (numerics.json :: m2.scop
 driver (`driver`: fetch, load, identity, Status) and never changes it, so the term's implementation identity is
 the sealed measurement's. The parameters are checked unchanged at the end.
 
+Resources (numerics.json :: resources, `numerics_resources`; revised after mos_numerics_20261226_145104, refused at
+its gate by a 62 GB container): before any fetch the gate reads the container's cgroup -- limit, usage, headroom
+(page cache counted as used), memory.stat and events; an unreadable or unlimited cgroup refuses, the host's
+MemAvailable is recorded and never decides -- against the plan's peak, and the container disk's free bytes against the
+fetched inputs and the staged gradients. The gradients are staged on the container disk one parameter at a time
+(`measure` with a `numerics_resources.GradStore`, the registered path; ``--grad-store memory`` is the in-memory
+reference the tests hold it equal to): no whole gradient set is resident on the host or read back at once. The local
+reference's captures are released as they are consumed, a released trainer's pinned host blocks returned. A memory
+trace records the cgroup's usage and categories at every stage.
+
 The report follows the diagnostic's two-place convention (`write_report`): ``module_output_supervision_numerics/
 report.json`` AND the session level ``report.json``, which the runner's teardown gate reads
 (`reasoning_inheritance.launch.report_secured`). Every terminal path writes this attempt's own state there --
-``COMPLETE``, ``STOPPED_DEADLINE``, ``REFUSED_HOST_MEMORY``, ``FAILED_UNCHANGED_CHECK`` or ``FAILED`` (any other
-exception, with its error) -- and only ``COMPLETE`` is followed by ``MARKER:ALL_DONE``; every other state ends in
+``COMPLETE``, ``STOPPED_DEADLINE``, ``REFUSED_HOST_MEMORY``, ``REFUSED_DISK``, ``FAILED_UNCHANGED_CHECK`` or
+``FAILED`` (any other exception, with its error: a staged gradient missing, short, different or not written) -- and only ``COMPLETE`` is followed by ``MARKER:ALL_DONE``; every other state ends in
 ``MARKER:RUN_FAILED``. ``COMPLETE`` means the measurement finished, never that the local reference passed: the
 report lists that per measurement (``local_reference_passed``).
 """
@@ -40,7 +50,6 @@ from __future__ import annotations
 
 import argparse
 import contextlib
-import gc
 import hashlib
 import math
 import os
@@ -56,6 +65,7 @@ for _p in ("src", "scripts", "scripts/stages/stage-1"):
 
 from stages.module_output_supervision import common as C  # noqa: E402
 from stages.module_output_supervision import driver as DR  # noqa: E402
+from stages.module_output_supervision import numerics_resources as NR  # noqa: E402
 
 OUT_DIR = "module_output_supervision_numerics"
 REPORT_SCHEMA = "aadistill.stage1.module_output_supervision.numerics.report/v1"
@@ -101,32 +111,13 @@ def write_report(out: Path, rep: dict) -> None:
 # ---- what the pod gives ----------------------------------------------------------------------------------------------
 
 def host_memory() -> dict:
-    """MemAvailable and the cgroup's headroom (its limit less its usage, v2 or v1), each None when unreadable; usable
-    is the smaller readable one, None when neither reads."""
-    mem = DR.host_memory_gib()
-    avail = None if mem is None else int(mem * GIB)
-    cg = None
-    for lim_p, cur_p in (("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory.current"),
-                         ("/sys/fs/cgroup/memory/memory.limit_in_bytes", "/sys/fs/cgroup/memory/memory.usage_in_bytes")):
-        try:
-            raw = Path(lim_p).read_text().strip()
-            if raw == "max":
-                break
-            cg = int(raw) - int(Path(cur_p).read_text().strip())
-            break
-        except (OSError, ValueError):
-            continue
-    usable = min((x for x in (avail, cg) if x is not None), default=None) if avail is not None else None
-    return {"mem_available_bytes": avail, "cgroup_headroom_bytes": cg, "usable_bytes": usable}
+    """The container's memory as its cgroup states it (`numerics_resources.container_memory`); the host's
+    MemAvailable is recorded beside it and never decides."""
+    return NR.container_memory()
 
 
 def host_memory_problems(m: dict, d: dict) -> list[str]:
-    need = int(d["host_memory"]["need_bytes"])
-    if m.get("usable_bytes") is None:
-        return ["the host's available memory could not be read: the check refuses (an unread gate is never passed)"]
-    if m["usable_bytes"] < need:
-        return [f"the host gives {m['usable_bytes'] / GIB:.1f} GiB, less than the check's {need / GIB:.1f} GiB"]
-    return []
+    return NR.memory_problems(m, int(d["resources"]["plan"]["host_need_bytes"]))
 
 
 def environment(device) -> dict:
@@ -300,10 +291,14 @@ class LocalReference:
         width = self.layout.width
         dev = self.device
         terms, hashes = [], {}
-        for rec in self.records:
+        #: what was observed, read before the captures are released one by one as they are consumed
+        seen = {(r["m"], r["key"]) for r in self.records}
+        n_records = len(self.records)
+        while self.records:
+            rec = self.records.pop(0)
             m, key = rec["m"], rec["key"]
             row = {"micro": m, "term": f"{key[0]}:{key[1]}" if key else None}
-            t = self.teacher.get((m, key))
+            t = self.teacher.pop((m, key), None)
             if key is None or t is None or rec["grad"] is None:
                 row["problem"] = "not observed whole (no key, no teacher rows or no backward)"
                 terms.append(row)
@@ -344,12 +339,15 @@ class LocalReference:
             hashes[f"{m}|{row['term']}"] = hashlib.sha256(
                 (t.view(torch.int16) if t.dtype == torch.bfloat16 else t).numpy().tobytes()).hexdigest()
             terms.append(row)
+            del rec, t, s, t64, x, ref, g
+        self.teacher.clear()
+        self.prod_rows.clear()
         expected = {(m, k) for m in range(self.micro + 1) for k in self.layout.terms if k[1] in self.built}
-        seen = {(r["m"], r["key"]) for r in self.records}
         problems = list(self.problems)
         if seen != expected:
             problems.append(f"observed {len(seen)} terms, the pass built {len(expected)}")
         bad = [r for r in terms if not r.get("ok")]
+        assert len(terms) == n_records
         return {"terms_observed": len(terms), "terms_expected": len(expected), "micro_batches": self.micro + 1,
                 "all_ok": not bad and not problems and bool(terms), "not_ok": len(bad), "problems": problems,
                 "max_ulp": max((r.get("max_ulp", 0) for r in terms), default=None),
@@ -417,14 +415,49 @@ def readings(g: dict, compare: bool) -> dict:
     return out
 
 
-def measure(tr, step: int, device, *, compare: dict | None = None) -> tuple[dict, dict]:
+def _keys(compared: bool) -> list[str]:
+    return list(DR.ENTRIES) + ([f"{a}_{k}" for k in PASSES for a in ("diff", "ref")] if compared else [])
+
+
+def _add(acc: dict, n: str, e: dict) -> None:
+    """``e``'s entries of parameter ``n`` into the whole, its category and its block, as `gram` adds them."""
+    whole, by_cat, by_block, keys = acc["whole"], acc["by_category"], acc["by_block"], acc["keys"]
+    for tgt in (whole, by_cat.setdefault(DR._cat(n), dict.fromkeys(keys, 0.0)),
+                by_block.setdefault(DR._block(n), dict.fromkeys(keys, 0.0))):
+        for k in e:
+            tgt[k] += e[k]
+
+
+def _live(p):
+    """A parameter's gradient where it is (the device), in float64: the values `_dev` gives for its host copy."""
+    return None if p.grad is None else p.grad.detach().double()
+
+
+def measure(tr, step: int, device, *, compare: dict | None = None, store=None, tag: str | None = None,
+            compare_tag: str | None = None, keep: bool = False) -> tuple[dict, dict | None]:
     """The four passes once (`PLAN`), each observed (SDPA backends, precision flags, the local reference of each
-    module pass); then the Gram of the four and, against ``compare``, each pass's difference. Returns the record and
-    the host gradients."""
+    module pass); then the Gram of the four and each pass's difference against another measurement.
+
+    Without ``store``: every pass's gradients copied to host memory and `gram` read over them, against ``compare``
+    (another measurement's host gradients); returns the record and the host gradients (the in-memory reference
+    the staged path is tested against). With ``store`` (`numerics_resources.GradStore`, the registered path):
+    nothing of a whole gradient set is held on the host. After each pass, against ``compare_tag`` (a staged
+    measurement), each parameter's ``diff_<pass>`` and ``ref_<pass>`` from its live gradient and its staged
+    reference, the reference's pass then dropped; the pass staged as ``tag`` (the last one only when ``keep``:
+    a later measurement compares against it). The Gram then reads the staged base, attention and ffn per parameter
+    and the aux gradient on the device; without ``keep`` the staged passes are dropped. The same float64 expressions
+    on the same values, added per entry in the same parameter order: the records are the in-memory path's."""
     from aadistill.training.train import objective_gradient
     named = DR.named_trainable(tr)
     _idx, _kd, parts = DR._batch(tr, step)
     host, passes = {}, {}
+    staged = store is not None
+    acc = None
+    if staged:
+        keys = _keys(compare_tag is not None)
+        acc = {"keys": keys, "whole": dict.fromkeys(keys, 0.0), "by_category": {}, "by_block": {}}
+        io0 = dict(store.stats)
+    last = PLAN[-1][0]
     for key, w, pts in PLAN:
         sdpa = SdpaRecorder(active=key == "aux")
         local = None if key == "base" else LocalReference(tr, parts, device, lam=w[3])
@@ -432,25 +465,59 @@ def measure(tr, step: int, device, *, compare: dict | None = None) -> tuple[dict
         DR._reset_peak(device)
         t0 = time.time()
         with sdpa, (local if local is not None else contextlib.nullcontext()):
-            acc = objective_gradient(tr, step, w, build_unweighted=False, module_points=pts)
+            acc_g = objective_gradient(tr, step, w, build_unweighted=False, module_points=pts)
             DR._sync(device)
         dt = time.time() - t0
-        host[key] = _host_grads(named)
-        tr.opt.zero_grad(set_to_none=True)
         passes[key] = {"seconds": dt, "memory": DR._mem(device), "precision": precision_flags(),
                        "sdpa": sdpa.counts if key == "aux" else None, "profiled": key == "aux",
-                       "ce_sum": acc["ce"], "kd_sum": acc["kd"], "module_sum": acc["module"],
-                       "module_total": acc["module_total"], "kd_total": acc["kd_total"],
-                       "module_points": acc["module_points"], "block_indices": acc["block_indices"],
-                       "module_by_term": {f"{l}:{p}": v for (l, p), v in sorted((acc.get("module_by_term")
+                       "ce_sum": acc_g["ce"], "kd_sum": acc_g["kd"], "module_sum": acc_g["module"],
+                       "module_total": acc_g["module_total"], "kd_total": acc_g["kd_total"],
+                       "module_points": acc_g["module_points"], "block_indices": acc_g["block_indices"],
+                       "module_by_term": {f"{l}:{p}": v for (l, p), v in sorted((acc_g.get("module_by_term")
                                                                                  or {}).items())},
-                       "local_reference": None if local is None else local.result(acc["module_total"])}
+                       "local_reference": None if local is None else local.result(acc_g["module_total"])}
+        local = None                                              #: its captures are released with it
+        if not staged:
+            host[key] = _host_grads(named)
+            tr.opt.zero_grad(set_to_none=True)
+            continue
+        if compare_tag is not None:
+            for n, p in named:
+                g, r = _live(p), _dev(store.read(compare_tag, key, n), p.device)
+                _add(acc, n, {f"diff_{key}": _sq(_sub(g, r)), f"ref_{key}": _sq(r)})
+            store.delete(compare_tag, key)
+        if key != last or keep:
+            store.write(tag, key, named)
+        if key != last:
+            tr.opt.zero_grad(set_to_none=True)
     t0 = time.time()
-    g = gram(named, host, compare)
-    rec = {"passes": passes, "gram": g, "readings": {"whole": readings(g["whole"], compare is not None),
-           "by_category": {k: readings(v, compare is not None) for k, v in g["by_category"].items()},
-           "by_block": {k: readings(v, compare is not None) for k, v in g["by_block"].items()}},
+    if not staged:
+        g = gram(named, host, compare)
+    else:
+        for n, p in named:
+            b, a, f = (_dev(store.read(tag, k, n), p.device) for k in PASSES[:3])
+            x = _live(p)
+            s = None if a is None and f is None else (a if a is not None else 0 * f) + (f if f is not None else 0 * a)
+            _add(acc, n, {"bb": _sq(b), "aa": _sq(a), "ff": _sq(f), "xx": _sq(x), "af": _dot(a, f),
+                          "ba": _dot(b, a), "bf": _dot(b, f), "bx": _dot(b, x), "x_minus_s": _sq(_sub(x, s))})
+        tr.opt.zero_grad(set_to_none=True)
+        if not keep:
+            for k in PASSES[:3]:
+                store.delete(tag, k)
+        g = {"whole": acc["whole"], "by_category": acc["by_category"], "by_block": acc["by_block"]}
+    compared = compare is not None or compare_tag is not None
+    rec = {"passes": passes, "gram": g, "readings": {"whole": readings(g["whole"], compared),
+           "by_category": {k: readings(v, compared) for k, v in g["by_category"].items()},
+           "by_block": {k: readings(v, compared) for k, v in g["by_block"].items()}},
            "gram_seconds": time.time() - t0}
+    if staged:
+        rec["staging"] = {"tag": tag, "compared_with": compare_tag, "kept": keep,
+                          **{k: (round(store.stats[k] - io0[k], 3) if isinstance(store.stats[k], float)
+                                 else store.stats[k] - io0[k])
+                             for k in ("written_bytes", "read_bytes", "reads", "files_written", "write_seconds",
+                                       "read_seconds", "hash_seconds")},
+                          "live_bytes_after": store.stats["live_bytes"]}
+        return rec, None
     return rec, host
 
 
@@ -565,18 +632,32 @@ def _strip_local(rec: dict) -> tuple[dict, dict]:
 
 
 def run(out: Path, work: Path, device: str, status, run_id: str, deadline: float | None, *, clock=time.time,
-        env=None) -> dict:
+        env=None, store_mode: str = "disk") -> dict:
     """The check, its report written at both places on every terminal path (module docstring): an exception leaves
     this attempt's report ``FAILED`` with its error (a state already terminal -- a refusal, a failed unchanged check
-    -- kept as it is), then propagates."""
+    -- kept as it is), then propagates. ``store_mode``: ``disk`` (registered: `numerics_resources.GradStore` under
+    ``<work>/grad_store`` on the container disk) or ``memory`` (the in-memory reference, for the equality test);
+    the store's files are removed on every terminal path and its statistics recorded."""
     out_dir(out).mkdir(parents=True, exist_ok=True)
     rep = {"schema": REPORT_SCHEMA, "run_id": run_id, "check_design_sha256": None, "started_utc": DR.utc(),
-           "status": "RUNNING"}
+           "status": "RUNNING", "gradient_store": {"mode": store_mode}}
+    store = None
+
+    def close_store() -> None:
+        if store is not None and not rep["gradient_store"].get("closed"):
+            rep["gradient_store"].update(closed=True, **store.close())
     try:
+        if store_mode not in ("disk", "memory"):
+            raise Stop(f"--grad-store {store_mode!r} is neither disk nor memory")
         rep["check_design_sha256"] = check_design_sha256()
         rep["environment"] = environment(device)
-        return _run(out, work, device, status, run_id, deadline, rep, clock=clock, env=env)
+        if store_mode == "disk":
+            store = NR.GradStore(Path(work) / "grad_store")
+            rep["gradient_store"]["root"] = str(store.root)
+        return _run(out, work, device, status, run_id, deadline, rep, clock=clock, env=env, store=store,
+                    close_store=close_store)
     except Exception as e:                                           # noqa: BLE001
+        close_store()
         if rep.get("status") == "RUNNING":
             rep.update(status="FAILED", error=repr(e)[:2000], failed_utc=DR.utc())
         write_report(out, rep)
@@ -584,65 +665,92 @@ def run(out: Path, work: Path, device: str, status, run_id: str, deadline: float
 
 
 def _run(out: Path, work: Path, device: str, status, run_id: str, deadline: float | None, rep: dict, *, clock,
-         env) -> dict:
+         env, store, close_store) -> dict:
     d = check_design()
     o = out_dir(out)
+    plan = d["resources"]["plan"]
+    trace = rep.setdefault("memory_trace", [])
+
+    def mem_mark(label: str) -> None:
+        trace.append(NR.snapshot(label, Path(work)))
 
     def left() -> float:
         return math.inf if deadline is None else deadline - clock()
 
     def stop(why: str) -> dict:
+        close_store()
         rep.update(status="STOPPED_DEADLINE", why=why, stopped_utc=DR.utc())
         write_report(out, rep)
         status.mark("STOPPED_DEADLINE")
         return rep
 
+    def refuse(state: str, why: str):
+        close_store()
+        rep.update(status=state, why=why, stopped_utc=DR.utc())
+        write_report(out, rep)
+        raise Stop(why)
+
     bad = design_problems(d)
     if bad:
         raise Stop("; ".join(bad))
     status.mark("PREFLIGHT_OK")
+    mem_mark("gate")
     if env is None:
-        mem = host_memory()
-        rep["host_memory"] = mem
+        #: before any fetch: the container's limit and usage (setup's page cache counted as used) against the plan's
+        #: peak, and the container disk's free bytes against the fetched inputs and the staged gradients
+        mem, disk = host_memory(), NR.disk_state(Path(work))
+        rep.update(host_memory=mem, disk=disk)
         bad = host_memory_problems(mem, d)
         if bad:
-            rep.update(status="REFUSED_HOST_MEMORY", why=bad[0], stopped_utc=DR.utc())
-            write_report(out, rep)
-            raise Stop(bad[0])
+            refuse("REFUSED_HOST_MEMORY", bad[0])
+        bad = NR.disk_problems(disk, int(plan["disk"]["need_free_bytes"]))
+        if bad:
+            refuse("REFUSED_DISK", bad[0])
         fetched = DR.fetch(work)
         status.mark("FETCHED")
+        mem_mark("fetched")
         env = DR.load(work, device, fetched)
         rep["fetch"] = {k: v for k, v in fetched.items() if k in ("seconds", "bytes", "files_sha256")}
     status.mark("LOADED")
+    mem_mark("loaded")
     ident = identity(env.inputs)
     tr = env.trainer
     bad = (DR.inputs_problems(env.inputs) + DR.batch_problems(env.train, DR.design(), tr.cfg)
            + batch_check(tr, d, cut=False))
     trainable = sum(p.numel() * p.element_size() for _n, p in DR.named_trainable(tr))
-    if trainable > int(d["host_memory"]["trainable_bytes_bound"]):
-        bad.append(f"the trainable gradients take {trainable} bytes, over the check's bound")
+    want = int(d["resources"]["inputs"]["trainable_fp32_bytes"]["value"])
+    if trainable != want:
+        bad.append(f"the trainable gradients take {trainable} bytes, not the {want} the resource plan was derived for")
     if bad:
         raise Stop("; ".join(bad))
     rep.update(identity=ident, loaded=env.identity, trainable_gradient_bytes=trainable,
                attention_implementation={"student": getattr(env.student.config, "_attn_implementation", None),
                                          "teacher": getattr(env.teacher.config, "_attn_implementation", None)})
     used = []                                         #: per trainer released: (steps attempted, optimizer state)
+    freed = rep.setdefault("host_cache_released", [])
 
     def release(t) -> None:
         used.append((getattr(t, "_refused_steps", 0), len(t.opt.state)))
+
+    def measure_as(t, tag: str, *, ref: str | None = None, keep: bool = False, compare: dict | None = None):
+        if store is None:
+            return measure(t, step, device, compare=compare)
+        return measure(t, step, device, store=store, tag=tag, compare_tag=ref, keep=keep)
     digest0 = DR.full_digest(env.student)
     init_file = Path(env.init_dir) / "model.safetensors"
     init_sha0 = C.sha256_file(init_file)
     step = int(d["batch"]["step"])
     # -- M1: the registered computation twice, full length
     t0 = clock()
-    r1, h1 = measure(tr, step, device)
+    r1, h1 = measure_as(tr, "m1_r1", keep=True)
     status.mark("M1_DONE:1")
+    mem_mark("m1_repeat_1")
     took = clock() - t0
     if left() < RESERVE_S + 3.5 * took:
         return stop(f"no room for the second repeat and the float32 reference ({took:.0f} s per measurement)")
-    r2, h2 = measure(tr, step, device, compare=h1)
+    r2, h2 = measure_as(tr, "m1_r2", ref="m1_r1", compare=h1)
     status.mark("M1_DONE:2")
+    mem_mark("m1_repeat_2")
     del h1, h2
     m1 = {"schema": REPORT_SCHEMA.replace(".report/", ".m1/"), "run_id": run_id, "identity": ident,
           "repeats": [r1, r2]}
@@ -650,8 +758,8 @@ def _run(out: Path, work: Path, device: str, status, run_id: str, deadline: floa
     DR.write_json(o / "m1.json", {**m1, "repeats": list(lean1)})
     release(tr)
     env.trainer = tr = None
-    gc.collect()
-    DR._empty_cache(device)
+    freed.append({"after": "m1", **NR.free_host_cache(device)})
+    mem_mark("m1_released")
     # -- M2: the cut, float32 first (its gradients are the reference), then the registered computation
     positions = int(d["m2"]["cut"]["positions"][1])
     if left() < RESERVE_S + 2.5 * took:
@@ -661,19 +769,19 @@ def _run(out: Path, work: Path, device: str, status, run_id: str, deadline: floa
     if bad:
         raise Stop("; ".join(bad))
     with exact_float32():
-        a32, h32 = measure(t32, step, device)
+        a32, h32 = measure_as(t32, "m2_float32", keep=True)
     status.mark("M2_DONE:float32")
+    mem_mark("m2_float32")
     release(t32)
     t32 = None
-    gc.collect()
-    DR._empty_cache(device)
+    freed.append({"after": "m2_float32", **NR.free_host_cache(device)})
     treg = cut_trainer(env, work, device, positions, "registered")
-    areg, _hreg = measure(treg, step, device, compare=h32)
+    areg, _hreg = measure_as(treg, "m2_registered", ref="m2_float32", compare=h32)
     status.mark("M2_DONE:registered")
+    mem_mark("m2_registered")
     release(treg)
     treg = _hreg = h32 = None
-    gc.collect()
-    DR._empty_cache(device)
+    freed.append({"after": "m2_registered", **NR.free_host_cache(device)})
     lean2, rows2 = zip(*(_strip_local(r) for r in (a32, areg)))
     same_t = {}
     for k in ("attention", "ffn", "aux"):
@@ -693,6 +801,8 @@ def _run(out: Path, work: Path, device: str, status, run_id: str, deadline: floa
                         "optimizer_state_entries": sum(b for _a, b in used)}
     rep["unchanged"]["no_optimizer_step"] = (rep["unchanged"]["optimizer_steps_attempted"] == 0
                                              and rep["unchanged"]["optimizer_state_entries"] == 0)
+    mem_mark("end")
+    close_store()
     if not (rep["unchanged"]["parameters_equal"] and rep["unchanged"]["init_file_equal"]
             and rep["unchanged"]["no_optimizer_step"]):
         rep.update(status="FAILED_UNCHANGED_CHECK", finished_utc=DR.utc())
@@ -725,6 +835,8 @@ def main(argv=None) -> int:
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--resume", default=None)
     ap.add_argument("--session-deadline-utc", default=None)
+    ap.add_argument("--grad-store", default="disk", choices=("disk", "memory"),
+                    help="disk (registered); memory: the in-memory reference the staged path is tested against")
     a = ap.parse_args(argv)
     os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
     out, work, status = Path(a.out), Path(a.work), DR.Status(Path(a.status))
@@ -733,7 +845,8 @@ def main(argv=None) -> int:
     try:
         if a.resume:
             raise Stop("the check takes over nothing: a retry is a new run that measures again")
-        rec = run(out, work, a.device, status, a.run_id, DR._deadline(a.session_deadline_utc), env=_ENV)
+        rec = run(out, work, a.device, status, a.run_id, DR._deadline(a.session_deadline_utc), env=_ENV,
+                  store_mode=a.grad_store)
         status.mark("ALL_DONE" if rec.get("status") == "COMPLETE" else "RUN_FAILED")
         return 0 if rec.get("status") == "COMPLETE" else 1
     except Exception as e:                                           # noqa: BLE001
