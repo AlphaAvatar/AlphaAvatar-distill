@@ -120,11 +120,11 @@
   "_derived_by": "scripts/maintenance/consolidation/render_log_navigation.py, from logs/index.json and the run's own closeout",
   "experiment_id": "module_output_supervision",
   "index": "logs/index.json",
-  "outcome": "not recorded; INCOMPLETE, $0.1271",
-  "root": "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_100626",
-  "run_id": "mos_diag_20261226_100626",
-  "state": "no run manifest; its closeout states: INCOMPLETE",
-  "recorded_utc": "2026-12-26T10:17:06+00:00",
+  "outcome": "not recorded, and no closeout has been written for this run",
+  "root": "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_102213",
+  "run_id": "mos_diag_20261226_102213",
+  "state": "no run manifest, and only governance inputs are present: PREPARED but not executed",
+  "recorded_utc": "2026-12-26T10:22:26+00:00",
   "_rule": "newest index entry by its own records' latest time (render_log_navigation.RUN_TIME_FIELDS); 69 older state none"
  },
  "latest_verification": {
@@ -216,7 +216,7 @@
   "paid_compute": false,
   "pods": 0,
   "network_volumes": 0,
-  "run": "as recorded, not read live: newest run mos_diag_20261226_100626 closed out 2026-12-26T10:17:06+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
+  "run": "as recorded, not read live: newest run mos_diag_20261226_102213: no closeout recorded -- read the provider live before taking anything as stopped",
   "volume": "none since 2026-11-14T10:46Z (maintainer)"
  },
  "schema": "aadistill.current_state/v2",
