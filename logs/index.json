@@ -876,7 +876,7 @@
  "counts": {
   "runs_legacy_v1": 41,
   "runs_current": 99,
-  "runs_unrecorded": 260,
+  "runs_unrecorded": 261,
   "legacy_components": 77,
   "by_experiment": {
    "c2_full_search_cuda": {
@@ -948,6 +948,11 @@
     "recorded": 3,
     "unrecorded": 0,
     "total": 3
+   },
+   "module_output_supervision": {
+    "recorded": 0,
+    "unrecorded": 1,
+    "total": 1
    },
    "phase_a": {
     "recorded": 8,
@@ -3743,6 +3748,14 @@
    "n_files": 43,
    "digest": "a6b59b791e9c40f1c31a2189d1c9b640ae786d9f121f431d4be85131fbcb787b",
    "why": "no run manifest; its closeout states: COMPLETE"
+  },
+  {
+   "experiment_id": "module_output_supervision",
+   "run_id": "mos_diag_20261226_100626",
+   "root": "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_100626",
+   "n_files": 6,
+   "digest": "baa3118d12ba3bc2f37408edda7ba95fd0616d44a8c924494532d1cc0551d47b",
+   "why": "no run manifest; its closeout states: INCOMPLETE"
   },
   {
    "experiment_id": "phase_a3",

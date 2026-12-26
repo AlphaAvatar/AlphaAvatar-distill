@@ -118,13 +118,13 @@
  "history": "per-attempt records, failure patterns and costs: each experiment's budget/ (logs/budget.md) and its run dirs.",
  "latest_run": {
   "_derived_by": "scripts/maintenance/consolidation/render_log_navigation.py, from logs/index.json and the run's own closeout",
-  "experiment_id": "ffn_attention_allocation",
+  "experiment_id": "module_output_supervision",
   "index": "logs/index.json",
-  "outcome": "not recorded; COMPLETE, $40.9459",
-  "root": "logs/stages/stage-1/ffn_attention_allocation/runs/faa_train_20261223_170329",
-  "run_id": "faa_train_20261223_170329",
-  "state": "no run manifest; its closeout states: COMPLETE",
-  "recorded_utc": "2026-12-24T12:10:05+00:00",
+  "outcome": "not recorded; INCOMPLETE, $0.1271",
+  "root": "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_100626",
+  "run_id": "mos_diag_20261226_100626",
+  "state": "no run manifest; its closeout states: INCOMPLETE",
+  "recorded_utc": "2026-12-26T10:17:06+00:00",
   "_rule": "newest index entry by its own records' latest time (render_log_navigation.RUN_TIME_FIELDS); 69 older state none"
  },
  "latest_verification": {
@@ -216,7 +216,7 @@
   "paid_compute": false,
   "pods": 0,
   "network_volumes": 0,
-  "run": "as recorded, not read live: newest run faa_train_20261223_170329 closed out 2026-12-24T12:10:05+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
+  "run": "as recorded, not read live: newest run mos_diag_20261226_100626 closed out 2026-12-26T10:17:06+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
   "volume": "none since 2026-11-14T10:46Z (maintainer)"
  },
  "schema": "aadistill.current_state/v2",

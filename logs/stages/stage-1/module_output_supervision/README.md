@@ -11,7 +11,7 @@ Everything this experiment produced, in one place.
 
 ## Runs
 
-* none recorded
+* [`mos_diag_20261226_100626`](runs/mos_diag_20261226_100626/)
 
 Canonical list, always the index rather than this file.
 Nothing here authorizes anything.
