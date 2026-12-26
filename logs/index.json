@@ -3769,8 +3769,8 @@
    "experiment_id": "module_output_supervision",
    "run_id": "mos_numerics_20261226_145104",
    "root": "logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_145104",
-   "n_files": 10,
-   "digest": "79b2f8f80ddbb0a32696b2c58df914b8635d933eb259da5cf31b2c1c31b4f5a2",
+   "n_files": 11,
+   "digest": "ca8553ffee6a561993c9636e1f919ceefdec0aaa247b8ec197ac815dbfb95dd6",
    "why": "no run manifest; its closeout states: INCOMPLETE"
   },
   {
