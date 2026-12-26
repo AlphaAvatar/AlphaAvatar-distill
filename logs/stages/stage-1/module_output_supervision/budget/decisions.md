@@ -187,3 +187,35 @@
 - Risks: CPU runs of the driver do not stand for CUDA readings; the launch gates after the session-commit
   authorization ran only through the issue's own checks and a direct comparison of the bound records.
 - Revisit when: the maintainer decides on lambda 3.8, on closing the item (decision or mos_numerics), and funds.
+
+## 2026-12-26 (UTC) — Review of e14954b3: mos_numerics authorized after a $0 closeout fix; lambda 3.8 agreed as the round's fixed choice, not frozen
+
+- Context: the maintainer accepts the numerics check's plan and agrees lambda = 3.8 as this round's fixed coefficient
+  choice. That is not a freeze, and the joint / split consistency item is not closed by it: both are decided after
+  the check's results are reviewed, as is the formal plan's derivation. Before the run, one $0 closeout fix: the new
+  driver wrote its report only at `module_output_supervision_numerics/report.json`, while the runner's teardown gate
+  (`reasoning_inheritance.launch.report_secured`) reads the session level `report.json`.
+- Decision / done: `numerics_driver.write_report` writes both places (`driver.write_report`'s convention; driver.py
+  unchanged), on every terminal path with this attempt's own state (COMPLETE, STOPPED_DEADLINE, REFUSED_HOST_MEMORY,
+  FAILED_UNCHANGED_CHECK, FAILED); ALL_DONE only after COMPLETE, RUN_FAILED otherwise; COMPLETE means the measurement
+  finished and the report lists `local_reference_passed` beside it. The real-entry test runs into the session's pod
+  paths and through the real gate (`depth_merge/tests/gate_harness.py`: only the pod shell and the copy are local)
+  and `artifact_gate.evaluate_teardown`: on the pre-fix driver the gate refused a COMPLETE run (driver done, nothing
+  pending, final listing verified) with a non-emergency block at `required_products_secured` (the pod held to the
+  watchdog's hard cap); after the fix it passes. Stop, failure and a refused resume keep their state, are refused by
+  the gate and torn down on the recorded emergency path. Wording narrowed: a small float32 linearity supports a
+  dependence on the precision and the actual computation path, not that the whole difference is bf16 backward
+  rounding; the two repeats describe the run-to-run variation observed here, not every nondeterminism. Code
+  d29d8dc6.
+- Authorization (`approvals/mos_numerics_grant.json`, granted at d29d8dc6): expected $0.42; per-session and
+  cumulative cap $1.1861; teardown reserve $1.00; one secure L40S, the whole pod at most $1.11/h; Container Disk
+  100 GB; no network volume; scope as registered (batch 1212, M1 two repeats, M2 both precisions, the independent
+  local reference); no more repeats, no full-length float32, no loss change, no lambda search; ordinary engineering
+  failures repaired and retried inside the scope and the remaining cumulative cap, never enlarging it; project cap
+  $1,565 unchanged, no top-up; no formal training or evaluation. Issued `mos_numerics_20261226_145104` at $1.1861
+  (live 14:50Z: $19.1831 left under the cap, no pod, no volume).
+- Alternatives considered: holding the run for a separate review of the fix (not asked: the maintainer authorized
+  the run once the fix, its regression, the binding and a real dry run pass).
+- Risks: the gate's archive and manifest checks (the collector on the pod) are not run by the test; they are the
+  ones every MOS session already passed.
+- Revisit when: the check is closed out: the maintainer decides on the open item, the freeze and the formal plan.
