@@ -2,7 +2,7 @@
  "schema": "aadistill.dmr1.proposal/v1",
  "study": "MOS",
  "status": "proposed",
- "recorded_utc": "2026-12-26T08:30:42",
+ "recorded_utc": "2026-12-26T10:05:00",
  "gpus": {
   "NVIDIA L40S": 1.11
  },
@@ -255,8 +255,8 @@
    "rule": "the training session's need against the relay's live headroom; FAA's Q24 init is read from FAA's prefix (no new copy); nothing moved, retired or bought here"
   },
   "dev_box": {
-   "free_bytes": 58036064256,
-   "free_gib": 54.05,
+   "free_bytes": 61042135040,
+   "free_gib": 56.85,
    "evidence_bound_bytes": {
     "mos_diag": 536870912,
     "mos_train": 1610612736

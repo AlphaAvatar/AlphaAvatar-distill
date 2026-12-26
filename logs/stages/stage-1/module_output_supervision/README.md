@@ -7,7 +7,7 @@ Everything this experiment produced, in one place.
 | [`budget/`](budget/) | material |
 | [`plans/`](plans/) | protocol, preregistration, pricing — what was registered before running |
 | [`results/`](results/) | aggregate results across runs |
-| runs | registered from components; see the index |
+| [`runs/`](runs/) | one directory per execution attempt |
 
 ## Runs
 
