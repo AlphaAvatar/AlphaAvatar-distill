@@ -876,7 +876,7 @@
  "counts": {
   "runs_legacy_v1": 41,
   "runs_current": 99,
-  "runs_unrecorded": 264,
+  "runs_unrecorded": 265,
   "legacy_components": 77,
   "by_experiment": {
    "c2_full_search_cuda": {
@@ -951,8 +951,8 @@
    },
    "module_output_supervision": {
     "recorded": 0,
-    "unrecorded": 4,
-    "total": 4
+    "unrecorded": 5,
+    "total": 5
    },
    "phase_a": {
     "recorded": 8,
@@ -3780,6 +3780,14 @@
    "n_files": 7,
    "digest": "f0b730f3f6dde289466d6cf88910f0a4f99b09b0ae29539259f70bded49a8a5c",
    "why": "no run manifest; its closeout states: INCOMPLETE"
+  },
+  {
+   "experiment_id": "module_output_supervision",
+   "run_id": "mos_numerics_20261226_170807",
+   "root": "logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_170807",
+   "n_files": 2,
+   "digest": "c7665d1ad3e566ed56595dd204b0eeafab14244e9c04d2d4d6aa1b87c52f7c6a",
+   "why": "no run manifest, and only governance inputs are present: PREPARED but not executed"
   },
   {
    "experiment_id": "phase_a3",

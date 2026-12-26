@@ -23,7 +23,7 @@
   "package_id": "phase_c1.execution_package.2026-09-11 (amended 2026-09-11b)"
  },
  "baseline_commit": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json:swept_base_commit",
- "blocker": "BLOCKED NO. MOS: lambda 3.8 agreed, NOT FROZEN; open item OPEN. mos_numerics attempt 2 authorized (named supplement: cap $1.4083, kind ceiling $1.5552 incl. $0.1469 spent); issued mos_numerics_20261226_165432. Owner: module_output_supervision/budget/decisions.md.",
+ "blocker": "BLOCKED NO. MOS: lambda 3.8 agreed, NOT FROZEN; open item OPEN. mos_numerics under the named supplement (kind ceiling $1.5552; spent $0.2699 over two refused attempts); attempt 3 issued mos_numerics_20261226_170807 at $1.2853. Owner: module_output_supervision/budget/decisions.md.",
  "branch": "research/reasoning-inheritance (from main 50ed1a4f; not merged)",
  "budget": {
   "_amendments": "three revisions to 2026-10-03; the amounts and reasons are in decisions.md.",
@@ -120,11 +120,11 @@
   "_derived_by": "scripts/maintenance/consolidation/render_log_navigation.py, from logs/index.json and the run's own closeout",
   "experiment_id": "module_output_supervision",
   "index": "logs/index.json",
-  "outcome": "not recorded; INCOMPLETE, $0.1230",
-  "root": "logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_165432",
-  "run_id": "mos_numerics_20261226_165432",
-  "state": "no run manifest; its closeout states: INCOMPLETE",
-  "recorded_utc": "2026-12-26T17:04:54+00:00",
+  "outcome": "not recorded, and no closeout has been written for this run",
+  "root": "logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_170807",
+  "run_id": "mos_numerics_20261226_170807",
+  "state": "no run manifest, and only governance inputs are present: PREPARED but not executed",
+  "recorded_utc": "2026-12-26T17:08:15+00:00",
   "_rule": "newest index entry by its own records' latest time (render_log_navigation.RUN_TIME_FIELDS); 69 older state none"
  },
  "latest_verification": {
@@ -169,7 +169,7 @@
    "blocker": "none; see the top-level blocker.",
    "incumbent": "fe9683e6a9c7..., digest c313d1b4081b. NOT recovered.",
    "measured": "replay: MEASURED, 2/2 PASS. treatment + endpoint: measured once by attempt 18, verdict GO -- logs/stages/stage-1/phase_c1/runs/attempt18/evidence/c1_decision.json owns every figure. Attempts 9 and 17: NO DECISION after a pre-treatment infrastructure abort.",
-   "owners": "logs/stages/stage-1/phase_c1/ \u2014 plans, runs, analyses and the attempt-18 closeout own every C1 figure.",
+   "owners": "logs/stages/stage-1/phase_c1/ — plans, runs, analyses and the attempt-18 closeout own every C1 figure.",
    "status": "COMPLETE and CLOSED by a verdict (see measured)."
   },
   "c2": {
@@ -216,7 +216,7 @@
   "paid_compute": false,
   "pods": 0,
   "network_volumes": 0,
-  "run": "as recorded, not read live: newest run mos_numerics_20261226_165432 closed out 2026-12-26T17:04:54+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
+  "run": "as recorded, not read live: newest run mos_numerics_20261226_170807: no closeout recorded -- read the provider live before taking anything as stopped",
   "volume": "none since 2026-11-14T10:46Z (maintainer)"
  },
  "schema": "aadistill.current_state/v2",
