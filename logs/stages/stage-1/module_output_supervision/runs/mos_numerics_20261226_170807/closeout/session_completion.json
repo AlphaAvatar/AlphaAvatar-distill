@@ -1,0 +1,12 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "mos_numerics_20261226_170807",
+ "kind": "mos_numerics",
+ "arm": null,
+ "scr": "/home/ecs-user/aad-artifacts/stage1_module_output_supervision/mos_numerics_20261226_170807",
+ "build_arm": "module_output_supervision",
+ "report": "/home/ecs-user/aad-artifacts/stage1_module_output_supervision/mos_numerics_20261226_170807/store/out/report.json",
+ "status": "COMPLETE",
+ "unfinished": {},
+ "checked_utc": "2026-12-26T17:25:48Z"
+}

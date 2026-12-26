@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-26 (UTC). Module-output supervision (study MOS): `mos_diag` COMPLETE ($0.5034; the sealed NO COEFFICIENT stands). Rule revision r1 ($0); lambda 3.8 agreed as this round's fixed choice -- NOT FROZEN; the joint / split item stays OPEN. `mos_numerics` attempt 1 (`mos_numerics_20261226_145104`, $0.1469, provider bill $0.1428) was refused at its gate (a 62 GB container); the $0 memory repair (b6cc9dae: gradients staged on disk, per-stage accounting, cgroup gate, host admission before setup) was accepted, and attempt 2 is authorized under a named supplement to the same grant (cap $1.4083; the kind's ceiling $1.5552 including the $0.1469; reserve $1.00; at most three sequential draws): issued `mos_numerics_20261226_165432`. Live 16:44Z: no pod, no volume, $19.0396 left under $1,565, balance $39.0501. Report `docs/stages/stage-1/module_output_supervision/DIAGNOSTIC.md` sections 18-19. Stage 1 stays OPEN; not merged to main.
+**Updated:** 2026-12-26 (UTC). Module-output supervision (study MOS): `mos_diag` COMPLETE ($0.5034; the sealed NO COEFFICIENT stands); rule revision r1; lambda 3.8 agreed as this round's fixed choice -- NOT FROZEN. `mos_numerics` COMPLETE (`mos_numerics_20261226_170807`, $0.2718, under the named supplement to its grant; the kind spent $0.5417 of $1.5552 over three attempts: a 62 GB container refused at the gate, three draws refused by an admission reading the wrong record, then the complete run). Readings on batch 1212: M1 linearity 3.284% / 3.241%, repeat difference up to 1.32%; M2 float32 linearity 7e-6, registered 3.03%, registered against float32 9.4%-17.1% by pass; the local reference passed in every module pass of every measurement; the float32 student ran the MATH attention kernel, the registered computation flash. The joint / split item stays OPEN for the maintainer's review; no training or evaluation authorized. Live 17:27Z: no pod, no volume, $18.6448 left under $1,565, balance $38.6691. Report `docs/stages/stage-1/module_output_supervision/DIAGNOSTIC.md` section 20. Stage 1 stays OPEN; not merged to main.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -5114,9 +5114,9 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap, records basis (run and campaign closeouts) | `$1494.6714` spent of `$1565.0000`, leaving `$70.3286`: misses provider charges no run record owns, so it is NOT the headroom |
-| project cap, newest committed provider snapshot (fetched 2026-12-03T08:01:37+00:00, `logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json`) | committed `$1546.5498`, leaving `$18.4502` |
-| project cap, newest recorded live provider read (2026-12-26T16:58:10+00:00, `logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_165432/runtime/session.json :: live_position`) | committed `$1545.9604`, leaving `$19.0396`, balance `$39.0501` |
+| project cap, records basis (run and campaign closeouts) | `$1494.9432` spent of `$1565.0000`, leaving `$70.0568`: misses provider charges no run record owns, so it is NOT the headroom |
+| project cap, newest committed provider snapshot (fetched 2026-12-03T08:01:37+00:00, `logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json`) | committed `$1546.8216`, leaving `$18.1784` |
+| project cap, newest recorded live provider read (2026-12-26T17:10:58+00:00, `logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_170807/runtime/session.json :: live_position`) | committed `$1546.0834`, leaving `$18.9166`, balance `$38.9377` |
 
 **A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.**
 

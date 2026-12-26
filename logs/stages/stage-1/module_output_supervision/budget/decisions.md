@@ -320,3 +320,22 @@
   the code and the run's diagnosis state what is read.
 - Retry: the ceiling leaves $1.5552 - $0.1469 - $0.123 = $1.2853: a new one-use artifact at $1.2853 with a 14.6-minute
   driver window (all-in $1.2844, hard window 67.3 min); expected $0.56.
+
+## 2026-12-26 (UTC) — mos_numerics_20261226_170807 COMPLETE ($0.2718): M1, M2 and the local reference measured; the item stays OPEN for review
+
+- Session: one draw (188 GB by its create answer, admitted), setup 1.5 min, driver 17:15:33Z-17:23:57Z ALL_DONE; the
+  teardown gate passed with no failed check; 5 files secured, sha256 equal to the final listing and the archive; the
+  provider confirms the pod gone; no pod or volume after it. The kind has spent $0.5417 of $1.5552.
+- Readings (evidence/module_output_supervision_numerics/; DIAGNOSTIC.md section 20): M1 linearity 3.284% / 3.241%,
+  repeat difference base 0.85%, attention 1.32%, ffn 0.65%, aux 1.28%; M2 float32 linearity 7e-6, registered on the
+  cut 3.03%, registered against float32 base 9.43% / attention 17.13% / ffn 11.06% / aux 16.23%; teacher targets
+  bit-identical; the float32 student ran the MATH attention kernel, the registered computation flash; the local
+  reference passed in every module pass of every measurement (bf16 at most 1 ulp; scale and value within their
+  derived bounds); parameters unchanged, no optimizer step.
+- Reading scope: the float32 contrast supports a dependence on precision and the actual computation path, not by
+  itself that the whole difference is bf16 backward rounding; the repeats describe the variation observed here.
+  COMPLETE means the measurement finished: the open item is the maintainer's to decide; lambda 3.8 not frozen; no
+  training or evaluation authorized.
+- Resources measured: memoryInGb is 10^9 B (limit 187,999,997,952); setup's usage at the gate 42.43e9 (below the
+  conservative 47.60e9); setup's disk ~55.8 GB, above the assumed 50 GB bound (the pod's gate passed); peak 58.73e9
+  (+16.3e9 over the gate); staging 217 s against the quote's 447 s.

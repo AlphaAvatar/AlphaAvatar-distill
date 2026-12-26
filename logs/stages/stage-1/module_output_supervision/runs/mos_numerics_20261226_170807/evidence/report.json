@@ -1,0 +1,560 @@
+{
+ "schema": "aadistill.stage1.module_output_supervision.numerics.report/v1",
+ "run_id": "mos_numerics_20261226_170807",
+ "check_design_sha256": "eb2564168cbaf0e709bb95c90524d1f31a814e4909c18179c63fc34e9176bd40",
+ "started_utc": "2026-12-26T17:15:29Z",
+ "status": "COMPLETE",
+ "gradient_store": {
+  "mode": "disk",
+  "root": "/workspace/stage1_module_output_supervision_work/grad_store",
+  "closed": true,
+  "written_bytes": 91441422336,
+  "read_bytes": 130602516480,
+  "live_bytes": 0,
+  "peak_live_bytes": 26140164096,
+  "files_written": 14,
+  "peak_live_files": 4,
+  "reads": 7902,
+  "write_seconds": 98.403,
+  "read_seconds": 119.106,
+  "hash_seconds": 143.33
+ },
+ "environment": {
+  "torch": "2.11.0+cu128",
+  "cuda": "12.8",
+  "device": "cuda",
+  "gpu": "NVIDIA L40S",
+  "capability": [
+   8,
+   9
+  ]
+ },
+ "memory_trace": [
+  {
+   "label": "gate",
+   "utc": "2026-12-26T17:15:31Z",
+   "current_bytes": 42432237568,
+   "limit_bytes": 187999997952,
+   "peak_bytes": 43928727552,
+   "stat": {
+    "shmem": 8192,
+    "active_file": 2226946048,
+    "inactive_file": 39428923392,
+    "unevictable": 0,
+    "rss": 301924352,
+    "cache": 41655881728,
+    "mapped_file": 159862784,
+    "dirty": 8106299392,
+    "writeback": 0
+   },
+   "events": {
+    "failcnt": 0
+   },
+   "disk_free_bytes": 51595218944,
+   "pinned_host": {
+    "allocated_bytes.allocated": 0,
+    "allocated_bytes.current": 0,
+    "allocated_bytes.freed": 0,
+    "allocated_bytes.peak": 0
+   }
+  },
+  {
+   "label": "fetched",
+   "utc": "2026-12-26T17:15:54Z",
+   "current_bytes": 44675522560,
+   "limit_bytes": 187999997952,
+   "peak_bytes": 45390245888,
+   "stat": {
+    "shmem": 8192,
+    "active_file": 2227052544,
+    "inactive_file": 41670643712,
+    "unevictable": 0,
+    "rss": 305524736,
+    "cache": 43897704448,
+    "mapped_file": 159862784,
+    "dirty": 2692251648,
+    "writeback": 0
+   },
+   "events": {
+    "failcnt": 0
+   },
+   "disk_free_bytes": 47199510528,
+   "pinned_host": {
+    "allocated_bytes.allocated": 0,
+    "allocated_bytes.current": 0,
+    "allocated_bytes.freed": 0,
+    "allocated_bytes.peak": 0
+   }
+  },
+  {
+   "label": "loaded",
+   "utc": "2026-12-26T17:16:18Z",
+   "current_bytes": 45646811136,
+   "limit_bytes": 187999997952,
+   "peak_bytes": 54684794880,
+   "stat": {
+    "shmem": 10498048,
+    "active_file": 2380550144,
+    "inactive_file": 41687068672,
+    "unevictable": 0,
+    "rss": 1086582784,
+    "cache": 44078116864,
+    "mapped_file": 198172672,
+    "dirty": 350519296,
+    "writeback": 0
+   },
+   "events": {
+    "failcnt": 0
+   },
+   "disk_free_bytes": 47183880192,
+   "pinned_host": {
+    "allocated_bytes.allocated": 0,
+    "allocated_bytes.current": 0,
+    "allocated_bytes.freed": 0,
+    "allocated_bytes.peak": 0
+   }
+  },
+  {
+   "label": "m1_repeat_1",
+   "utc": "2026-12-26T17:18:10Z",
+   "current_bytes": 55693905920,
+   "limit_bytes": 187999997952,
+   "peak_bytes": 55977349120,
+   "stat": {
+    "shmem": 4314546176,
+    "active_file": 2699042816,
+    "inactive_file": 41283448832,
+    "unevictable": 0,
+    "rss": 6879297536,
+    "cache": 48297037824,
+    "mapped_file": 4549128192,
+    "dirty": 12288,
+    "writeback": 0
+   },
+   "events": {
+    "failcnt": 0
+   },
+   "disk_free_bytes": 21044453376,
+   "pinned_host": {
+    "allocated_bytes.allocated": 4294967309,
+    "allocated_bytes.current": 4294967309,
+    "allocated_bytes.freed": 0,
+    "allocated_bytes.peak": 4294967309
+   }
+  },
+  {
+   "label": "m1_repeat_2",
+   "utc": "2026-12-26T17:20:07Z",
+   "current_bytes": 58657292288,
+   "limit_bytes": 187999997952,
+   "peak_bytes": 58728022016,
+   "stat": {
+    "shmem": 4314546176,
+    "active_file": 2699042816,
+    "inactive_file": 41269784576,
+    "unevictable": 0,
+    "rss": 9851039744,
+    "cache": 48283373568,
+    "mapped_file": 4549320704,
+    "dirty": 8192,
+    "writeback": 0
+   },
+   "events": {
+    "failcnt": 0
+   },
+   "disk_free_bytes": 27604070400,
+   "pinned_host": {
+    "allocated_bytes.allocated": 4294967309,
+    "allocated_bytes.current": 4294967309,
+    "allocated_bytes.freed": 0,
+    "allocated_bytes.peak": 4294967309
+   }
+  },
+  {
+   "label": "m1_released",
+   "utc": "2026-12-26T17:20:10Z",
+   "current_bytes": 52400762880,
+   "limit_bytes": 187999997952,
+   "peak_bytes": 58728022016,
+   "stat": {
+    "shmem": 17481728,
+    "active_file": 2699042816,
+    "inactive_file": 41269866496,
+    "unevictable": 0,
+    "rss": 7914119168,
+    "cache": 43986391040,
+    "mapped_file": 252289024,
+    "dirty": 90112,
+    "writeback": 0
+   },
+   "events": {
+    "failcnt": 0
+   },
+   "disk_free_bytes": 47184539648,
+   "pinned_host": {
+    "allocated_bytes.allocated": 4294967309,
+    "allocated_bytes.current": 0,
+    "allocated_bytes.freed": 4294967309,
+    "allocated_bytes.peak": 4294967309
+   }
+  },
+  {
+   "label": "m2_float32",
+   "utc": "2026-12-26T17:21:59Z",
+   "current_bytes": 56271552512,
+   "limit_bytes": 187999997952,
+   "peak_bytes": 58728022016,
+   "stat": {
+    "shmem": 3240804352,
+    "active_file": 2708697088,
+    "inactive_file": 41283530752,
+    "unevictable": 0,
+    "rss": 8522973184,
+    "cache": 47233032192,
+    "mapped_file": 3477708800,
+    "dirty": 8192,
+    "writeback": 0
+   },
+   "events": {
+    "failcnt": 0
+   },
+   "disk_free_bytes": 21044371456,
+   "pinned_host": {
+    "allocated_bytes.allocated": 7516192794,
+    "allocated_bytes.current": 3221225485,
+    "allocated_bytes.freed": 4294967309,
+    "allocated_bytes.peak": 4294967309
+   }
+  },
+  {
+   "label": "m2_registered",
+   "utc": "2026-12-26T17:23:43Z",
+   "current_bytes": 54598569984,
+   "limit_bytes": 187999997952,
+   "peak_bytes": 58728022016,
+   "stat": {
+    "shmem": 2167062528,
+    "active_file": 2708697088,
+    "inactive_file": 41262002176,
+    "unevictable": 0,
+    "rss": 7950606336,
+    "cache": 46137761792,
+    "mapped_file": 2403983360,
+    "dirty": 8192,
+    "writeback": 0
+   },
+   "events": {
+    "failcnt": 0
+   },
+   "disk_free_bytes": 47184539648,
+   "pinned_host": {
+    "allocated_bytes.allocated": 9663676455,
+    "allocated_bytes.current": 2147483661,
+    "allocated_bytes.freed": 7516192794,
+    "allocated_bytes.peak": 4294967309
+   }
+  },
+  {
+   "label": "end",
+   "utc": "2026-12-26T17:23:57Z",
+   "current_bytes": 52403994624,
+   "limit_bytes": 187999997952,
+   "peak_bytes": 58728022016,
+   "stat": {
+    "shmem": 17481728,
+    "active_file": 2708697088,
+    "inactive_file": 41262620672,
+    "unevictable": 0,
+    "rss": 7913414656,
+    "cache": 43988799488,
+    "mapped_file": 254402560,
+    "dirty": 4096,
+    "writeback": 0
+   },
+   "events": {
+    "failcnt": 0
+   },
+   "disk_free_bytes": 47183917056,
+   "pinned_host": {
+    "allocated_bytes.allocated": 9663676455,
+    "allocated_bytes.current": 0,
+    "allocated_bytes.freed": 9663676455,
+    "allocated_bytes.peak": 4294967309
+   }
+  }
+ ],
+ "host_memory": {
+  "cgroup": "v1",
+  "limit_bytes": 187999997952,
+  "current_bytes": 42432237568,
+  "headroom_bytes": 145567760384,
+  "peak_bytes": 43928727552,
+  "stat": {
+   "cache": 41655881728,
+   "rss": 301924352,
+   "rss_huge": 0,
+   "shmem": 8192,
+   "mapped_file": 159862784,
+   "dirty": 8106299392,
+   "writeback": 0,
+   "workingset_refault_anon": 0,
+   "workingset_refault_file": 1,
+   "swap": 0,
+   "swapcached": 0,
+   "pgpgin": 6413078,
+   "pgpgout": 5428505,
+   "pgfault": 6459349,
+   "pgmajfault": 651,
+   "inactive_anon": 0,
+   "active_anon": 301887488,
+   "inactive_file": 39428923392,
+   "active_file": 2226946048,
+   "unevictable": 0,
+   "hierarchical_memory_limit": 187999997952,
+   "hierarchical_memsw_limit": 187999997952,
+   "total_cache": 41655881728,
+   "total_rss": 301924352,
+   "total_rss_huge": 0,
+   "total_shmem": 8192,
+   "total_mapped_file": 159862784,
+   "total_dirty": 8106299392,
+   "total_writeback": 0,
+   "total_workingset_refault_anon": 0,
+   "total_workingset_refault_file": 1,
+   "total_swap": 0,
+   "total_swapcached": 0,
+   "total_pgpgin": 6413078,
+   "total_pgpgout": 5428505,
+   "total_pgfault": 6459349,
+   "total_pgmajfault": 651,
+   "total_inactive_anon": 0,
+   "total_active_anon": 301887488,
+   "total_inactive_file": 39428923392,
+   "total_active_file": 2226946048,
+   "total_unevictable": 0
+  },
+  "events": {
+   "failcnt": 0
+  },
+  "host_mem_available_bytes": 1249901682688,
+  "host_mem_available_note": "the host machine's, not the container's: recorded, never used",
+  "problems": []
+ },
+ "disk": {
+  "path": "/workspace/stage1_module_output_supervision_work",
+  "total_bytes": 107374182400,
+  "free_bytes": 51595218944,
+  "problems": []
+ },
+ "fetch": {
+  "seconds": 23.272789478302002,
+  "bytes": 4392564878,
+  "files_sha256": {
+   "init": {
+    "init/model.safetensors": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
+    "init/config.json": "d9c2db82b99cc38234dc7a3fb33685b68b63bbe8d17c136a30be0fd78edb6e31"
+   },
+   "pack": {
+    "blocks.npz": "4c794692a1d6072ced81c2192aa3493b14dab9a6904132a44645c93107cdbfee",
+    "ladder.json": "aaa6fcb0b708f7665c4e7b4f9c8fe94666f024425075984ecf90250b735d0519",
+    "audit.jsonl": "63ad3c7fbc8dd2ca2ee4992565f4f85f79184487dea15c512f41a9d40fb0b598"
+   }
+  }
+ },
+ "identity": {
+  "check_design_sha256": "eb2564168cbaf0e709bb95c90524d1f31a814e4909c18179c63fc34e9176bd40",
+  "term": {
+   "design_sha256": "d8d0c8b1529ad6b59f1840a012c690d1c59d597011f0dfc4b052edd6385f3f19",
+   "implementation": {
+    "objective": "module_output_relative_squared_error/v1",
+    "files_sha256": {
+     "src/aadistill/training/module_output.py": "a2f93d21cdfa22393bde75f2aa3f3cd5368db7dc97784043e0fa1ca3f6f4188c",
+     "src/aadistill/training/hidden_state.py": "4a549f28d077fe9accb3ce8bf250812015a766ec42d2aeee2302f8def94f5c68",
+     "src/aadistill/training/train.py": "8bc817289b2fd0a00623110918e286902c6b7224a059c393ac0c6561bf3126af",
+     "scripts/stages/stage-1/module_output_supervision/driver.py": "bf6de0c85458c7fd9bf20f3f2a3b8bf618f90d3b2496a022b65ef163e0d1dcfa"
+    }
+   },
+   "inputs": {
+    "init_model_safetensors_sha256": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
+    "pack_files_sha256": {
+     "blocks.npz": "4c794692a1d6072ced81c2192aa3493b14dab9a6904132a44645c93107cdbfee",
+     "ladder.json": "aaa6fcb0b708f7665c4e7b4f9c8fe94666f024425075984ecf90250b735d0519",
+     "audit.jsonl": "63ad3c7fbc8dd2ca2ee4992565f4f85f79184487dea15c512f41a9d40fb0b598"
+    },
+    "teacher_weights_sha256": {
+     "model-00001-of-00003.safetensors": "328a91d3122359d5547f9d79521205bc0a46e1f79a792dfe650e99fc2d651223",
+     "model-00002-of-00003.safetensors": "6cd087b316306a68c562436b5492edbcf6e16c6dba3a1308279caa5a58e21ca5",
+     "model-00003-of-00003.safetensors": "e4bf436957184f4eeb86a80e9db394503f1f56446b2e6b7edeac5b81470f4ca1"
+    }
+   }
+  }
+ },
+ "loaded": {
+  "student": {
+   "tensors_checked": 398,
+   "equal": 398,
+   "tied_head": true
+  },
+  "teacher": {
+   "model_id": "Qwen/Qwen3-4B",
+   "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+   "dtype": "bfloat16",
+   "device": "cpu",
+   "attn_implementation": "sdpa",
+   "num_parameters": 4022468096,
+   "architecture": [
+    "Qwen3ForCausalLM"
+   ],
+   "hidden_size": 2560,
+   "num_hidden_layers": 36,
+   "intermediate_size": 9728,
+   "vocab_size": 151936,
+   "tokenizer_sha256": "7781771acc3798ee454c1253c751f930eb1c18c1c3df62e2552cc6f1d394f654"
+  }
+ },
+ "trainable_gradient_bytes": 6559627264,
+ "attention_implementation": {
+  "student": "sdpa",
+  "teacher": "sdpa"
+ },
+ "host_cache_released": [
+  {
+   "after": "m1",
+   "host_empty_cache": true
+  },
+  {
+   "after": "m2_float32",
+   "host_empty_cache": true
+  },
+  {
+   "after": "m2_registered",
+   "host_empty_cache": true
+  }
+ ],
+ "unchanged": {
+  "parameters_sha256_before": "a119ef25019fbe3a5a2a564d20b299a413845b710d79ab41328a683cfd141744",
+  "parameters_sha256_after": "a119ef25019fbe3a5a2a564d20b299a413845b710d79ab41328a683cfd141744",
+  "parameters_equal": true,
+  "init_file_equal": true,
+  "trainers": 3,
+  "optimizer_steps_attempted": 0,
+  "optimizer_state_entries": 0,
+  "no_optimizer_step": true
+ },
+ "summary": {
+  "m1": [
+   {
+    "readings_whole": {
+     "linearity_rel_error": 0.032837419443588235,
+     "rho_aux": 0.04638316335693147
+    },
+    "local_reference_all_ok": true,
+    "sdpa": {
+     "aten::scaled_dot_product_attention": 360,
+     "aten::_scaled_dot_product_flash_attention": 216,
+     "aten::_flash_attention_forward": 216,
+     "aten::_scaled_dot_product_flash_attention_backward": 72,
+     "aten::_flash_attention_backward": 72
+    },
+    "seconds": {
+     "base": 6.422104358673096,
+     "attention": 10.258186101913452,
+     "ffn": 7.0739734172821045,
+     "aux": 24.96388053894043
+    }
+   },
+   {
+    "readings_whole": {
+     "linearity_rel_error": 0.03241172282861358,
+     "rho_aux": 0.0460895426319145,
+     "relative_difference": {
+      "base": 0.008547244072998237,
+      "attention": 0.013225127435479007,
+      "ffn": 0.006456111511346947,
+      "aux": 0.0128388611246701
+     }
+    },
+    "local_reference_all_ok": true,
+    "sdpa": {
+     "aten::scaled_dot_product_attention": 360,
+     "aten::_scaled_dot_product_flash_attention": 216,
+     "aten::_flash_attention_forward": 216,
+     "aten::_scaled_dot_product_flash_attention_backward": 72,
+     "aten::_flash_attention_backward": 72
+    },
+    "seconds": {
+     "base": 5.791207790374756,
+     "attention": 7.474621057510376,
+     "ffn": 7.636028289794922,
+     "aux": 25.686009883880615
+    }
+   }
+  ],
+  "m2": {
+   "float32": {
+    "readings_whole": {
+     "linearity_rel_error": 6.585378034823662e-06,
+     "rho_aux": 0.06135362702346414
+    },
+    "local_reference_all_ok": true,
+    "sdpa": {
+     "aten::scaled_dot_product_attention": 216,
+     "aten::_scaled_dot_product_flash_attention": 72,
+     "aten::_flash_attention_forward": 72,
+     "aten::_scaled_dot_product_attention_math": 144
+    },
+    "seconds": {
+     "base": 9.846324443817139,
+     "attention": 13.063251733779907,
+     "ffn": 11.447242975234985,
+     "aux": 22.680113077163696
+    }
+   },
+   "registered": {
+    "readings_whole": {
+     "linearity_rel_error": 0.03030555767250328,
+     "rho_aux": 0.05453339861372948,
+     "relative_difference": {
+      "base": 0.0942682715703607,
+      "attention": 0.17129787782907585,
+      "ffn": 0.11062128944601939,
+      "aux": 0.1623235476256239
+     }
+    },
+    "local_reference_all_ok": true,
+    "sdpa": {
+     "aten::scaled_dot_product_attention": 360,
+     "aten::_scaled_dot_product_flash_attention": 216,
+     "aten::_flash_attention_forward": 216,
+     "aten::_scaled_dot_product_flash_attention_backward": 72,
+     "aten::_flash_attention_backward": 72
+    },
+    "seconds": {
+     "base": 2.3216707706451416,
+     "attention": 7.180654287338257,
+     "ffn": 5.6068644523620605,
+     "aux": 18.80742859840393
+    }
+   }
+  },
+  "teacher_targets_bit_identical_between_precisions": {
+   "attention": true,
+   "ffn": true,
+   "aux": true
+  }
+ },
+ "files_sha256": {
+  "m1.json": "177bb26736736377e6ae3f94b1c8e31b758806169f76cad7e71d5e796e186e6e",
+  "m2.json": "b0d96055ba018350203b460f3370902931fcfb1bcf7fc2c4dcfa500c1d916354",
+  "local_reference.json": "470f51b760403ab09e87bbf7b1c53fdff21e2a4ce8fbe892b6657d3436536b6c"
+ },
+ "local_reference_passed": {
+  "m1_repeat_1": true,
+  "m1_repeat_2": true,
+  "m2_float32": true,
+  "m2_registered": true,
+  "all": true
+ },
+ "complete_means": "the measurement finished and the report binds its files; not a verdict: whether the local reference passed is local_reference_passed, and no reading closes the open item by itself (numerics.json :: question)",
+ "finished_utc": "2026-12-26T17:23:57Z"
+}

@@ -1,0 +1,27 @@
+{
+ "schema": "aadistill.stage1.module_output_supervision.billing_reconciliation/v1",
+ "run_id": "mos_numerics_20261226_165432",
+ "pods": [
+  "v5uo1s396m1f32",
+  "g935sykttlxs9v",
+  "mnngeyqkvpe1hr"
+ ],
+ "recorded_all_in_usd": 0.123,
+ "recorded_basis": "closeout/outcome.json :: money (GPU at $1.09/h from the first create to the confirmed teardown, plus Container Disk; rounded up)",
+ "provider_balance": {
+  "before_usd": 39.0501137789,
+  "before_utc": "2026-12-26T16:58:10+00:00",
+  "before_source": "runtime/session.json :: live_position (read at the launch, before the first create)",
+  "after_usd": 38.9377173299,
+  "after_utc": "2026-12-26T17:10:58+00:00",
+  "after_source": "the next launch's live_position (mos_numerics_20261226_170807 :: runtime/session.json)",
+  "debit_usd": 0.1124,
+  "other_resources_in_window": "none: the account held no pod and no volume before the first create or after the last teardown"
+ },
+ "provider_billing_row": {
+  "posted": false,
+  "read_utc": "2026-12-26T17:27:12Z",
+  "source": "scripts/maintenance/consolidation/provider_billing.py fetch (REST v2 /v2/billing/pods), window 2026-12-26..2026-12-27"
+ },
+ "reading": "the provider's balance fell $0.1124 across the session, below the recorded $0.123: no charge beyond the record; the billing rows had not posted"
+}
