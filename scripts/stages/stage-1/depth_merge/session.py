@@ -438,6 +438,9 @@ def attempt(v: Variant, authorization: type, kind: str, arm: str | None, *, hard
     price = float(rule["price_usd_per_hour"])
     at = launcher_pricing(v, authorization, kind, a, price)
     search = AB.max_driver_minutes(float(hard_cap_usd), price, lambda m: at(m)["all_in"]["all_in_usd"])
+    if plan is None and not (REPO / kind_plan(v, kind, a)).is_file():
+        #: a refusal, not a crash: an arm whose formal plan does not exist yet (MOS before its coefficient is frozen)
+        raise AB.NoFeasibleAttempt(f"{kind_plan(v, kind, a)} does not exist: no formal plan, no attempt")
     plan_doc = plan or json.loads((REPO / kind_plan(v, kind, a)).read_text())
     state, rec = resume_state_for(v, kind, a, resume, logs=logs, plan=plan_doc)
     p = at(search["driver_minutes"])

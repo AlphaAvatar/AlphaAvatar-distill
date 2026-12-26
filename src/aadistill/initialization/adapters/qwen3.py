@@ -207,6 +207,12 @@ class Qwen3Adapter(ArchitectureAdapter):
     def stream_out_projections(self, block: Any) -> dict[str, Any]:
         return {"attn_out": block.self_attn.o_proj, "ffn_out": block.mlp.down_proj}
 
+    def residual_writes(self, block: Any) -> dict[str, Any]:
+        #: `Qwen3DecoderLayer.forward`: ``h = residual + self_attn(norm(h))[0]`` with the attention output being
+        #: ``o_proj``'s, then ``h = residual + mlp(norm(h))`` with the FFN output being ``down_proj``'s; nothing
+        #: (no norm, scale or dropout) sits between either projection and its add
+        return {"attention": block.self_attn.o_proj, "ffn": block.mlp.down_proj}
+
     def attn_norm(self, block: Any) -> Any:
         return block.input_layernorm
 

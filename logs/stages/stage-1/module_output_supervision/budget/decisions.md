@@ -1,0 +1,43 @@
+# module_output_supervision (MOS): decision records
+
+## 2026-12-26 (UTC) — MOS prepared at $0: one candidate, the coefficient rule registered, two separate requests
+
+- Context: the maintainer's brief of 2026-12-26 fixes the next study: FAA's Q24 structure and untrained init
+  (`model.safetensors` 1d37d5f9…), Q24's CE + KD recovery recipe and budget, plus one auxiliary term — a per-token
+  relative MSE on every block's attention output and FFN output against the hybrid Qwen3-4B teacher at the same block.
+  One candidate, one seed (20260726), FAA's sealed Q24 unit (final 8ff9cf7d…) the one comparator. This round is $0:
+  design, implementation, CPU validation, evidence checks, plans and quotes. The real-number diagnostic and the formal
+  training are two separate requests; neither is granted, issued or run.
+- Decision:
+  1. The term is implemented in the core (`aadistill.training.module_output`, `loss.module_output`): the points are
+     the family adapter's residual writes (`ArchitectureAdapter.residual_writes`; Qwen3: `o_proj`, `down_proj`),
+     block l against teacher block l, the KD rows, `||s − t||² / ||t||²` per (block, point, row), each point averaged
+     over its blocks, the two points averaged, the step divided by its KD rows. Targets live in host memory; the
+     student's term saves nothing through autograd's saved-tensor hooks, so non-reentrant checkpointing has nothing of
+     it to recompute. Refusals as `hidden_state`'s token error; no epsilon, clamp or skipped row.
+  2. The coefficient is NOT frozen. Rule `mos.lambda.gradient_ratio_v1`, registered in `round.json` before any
+     reading: at the untrained init, on the 8 registered training batches (V3-MSE's batches, the same pack and seed),
+     `λ = 0.25 / median_k(‖g_aux,k‖ / ‖g_b,k‖)`, rounded half-up to two significant digits, only if all seven
+     suitability criteria pass (computable; low-energy error share ≤ 10%; single-unit share ≤ 1%; low-energy gradient
+     share ≤ 10%; batch spread ≤ 3; point cancellation ≥ 0.5; linearity ≤ 1%). A failed criterion gives no coefficient
+     and a revision proposal for review. Frozen only by `diagnostic.py freeze` after the maintainer's review
+     (`configs/stages/stage-1/module_output_supervision/coefficient.json`, binding the analysis by sha256).
+  3. The formal training's issue refuses while λ is not frozen (`launch.train_ready`), the formal plan derives only
+     from the frozen coefficient (`depth_merge.plan.arm_module_output`), and the trainer refuses a null weight.
+  4. No evaluation of the untrained initialization is planned (this study's question is the recovery objective from a
+     fixed init); FAA's unmeasured initialization damage and recovery stay FAA's open item, not rewritten here.
+  5. Proposals (live read 2026-12-26 08:30 UTC): `mos_diag` expected $0.82, cap $1.8291 (fundable now: $19.6865 left
+     under the $1,565 cap, balance $19.69); `mos_train` expected $23.17, cap $34.524 on the ASSUMED step-time ratio
+     (1.10 expected / 1.30 bound) — not fundable now (both together need $37.3531: short $17.67 of the cap and of the
+     balance); re-priced on the measured ratio after the diagnostic. FAA's kind remainders fund nothing.
+- Alternatives considered: the historical coefficient 2.5 (V3-MSE-R's whole-block term on a recurrent model) — not a
+  basis for this term (brief); dynamic weighting or several coefficients — out of scope; a hook-based term that
+  saves the student rows on the device — up to 2 × 2.9 GiB at the most KD rows against Q24's measured 1.20 GiB free;
+  a replay of the term inside the checkpoint's recompute — correct but its hooks would have to outlive the forward.
+- Expected upside: a recovery objective that supervises what each sublayer writes into the residual stream, measured
+  against the same Q24 recovery with CE + KD alone.
+- Risks: the term's real peak memory and step time on the L40S are unmeasured (estimate: +0.13 GiB device peak, host
+  pinned 5.62 GiB (sized once for 8,191 rows), +5–10% step time); low-energy targets could dominate the relative error (a
+  registered criterion); one seed is exploratory; eval-set-1 is development-exposed.
+- Revisit when: the diagnostic's records are analyzed (`diagnostic.py analyze --write`) — then the maintainer's
+  review freezes λ or asks for a revision, and the training quote is re-derived on the measured ratio.

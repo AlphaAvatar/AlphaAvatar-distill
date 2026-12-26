@@ -68,6 +68,8 @@ def launcher_of(arm: str, kind: str | None = None):
         from stages.depth_end_residual_selection import launch as L
     elif DC.is_ffn_attention_allocation(arm):
         from stages.ffn_attention_allocation import launch as L
+    elif DC.is_module_output_supervision(arm):
+        from stages.module_output_supervision import launch as L
     else:
         from stages.depth_merge import launch as L
     kinds = [k for k, arms in L.VARIANT.train_kinds.items() if arm in arms]

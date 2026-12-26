@@ -3087,6 +3087,37 @@ ROUNDS: tuple[tuple[str, str, dict[str, str]], ...] = (
             "experiment or layer is named (tests/initialization/test_layer_merge.py: the spans tile 0..n-1, each "
             "position's owner is the next kept block, the brief's two examples, the refusals). NO CUDA SURFACE CHANGE.",
      }),
+    ("8b6600dcdfb768657bb820471b1e33ba59e292c3",
+     "Module-output supervision prepared at $0 (maintainer brief 2026-12-26 UTC)",
+     {
+        "src/aadistill/training/module_output.py":
+            "NEW MODULE: module-output distillation -- every block's residual writes (the attention and FFN sublayer "
+            "outputs, the modules the family adapter names) against the teacher's at the same block, per KD row "
+            "||s - t||^2 / ||t||^2, each point averaged over its blocks, the points averaged, the step divided by its KD "
+            "rows. Teacher targets gathered at the rows in its no-graph forward and held in host memory (pinned on "
+            "CUDA); the student's term an autograd function that saves no tensor through the saved-tensor hooks (so "
+            "non-reentrant checkpointing has nothing of it to recompute), its gradient the hidden-state token error's "
+            "per-row arithmetic; the same refusals (`NonFiniteHiddenState`), no clamp or epsilon. No model, depth, "
+            "width or experiment is named. CPU: tests/training/test_module_output.py (14: reference formula, "
+            "micro-batch reduction, gradient against autograd, weight 0 bit for bit, checkpointing on / off, "
+            "refusals, resume identity). Unvalidated on CUDA until the coefficient diagnostic (mos_diag).",
+        "src/aadistill/training/train.py":
+            "NEW optional `loss.module_output` (config key, in the hash; head-row path only; refused with "
+            "`loss.hidden_state`): resolved through the family adapter at construction, the teacher's targets taken "
+            "in `_teacher_rows`, the student's hooks around its forward in `_student_rows`, the host buffers returned "
+            "after each micro-batch's backward or failure (`_release_module`); `_accumulate` takes a fourth weight and "
+            "`module_points`, its per-micro-batch body moved into `_micro_step` unchanged; `objective_gradient` takes "
+            "`build_unweighted` and `module_points`; step and validation metrics `module*`; the objective's identity in "
+            "the execution record and the term's implementation identity in the resume identity (only with the key). "
+            "Without the key every path is the one before: tests/training (the existing suites unchanged, weight 0 bit "
+            "for bit equal to no key).",
+        "src/aadistill/initialization/specs/arch.py":
+            "NEW base method `ArchitectureAdapter.residual_writes(block)` (raises UnsupportedCapability); no "
+            "capability tag, so no family's `identity()` changes.",
+        "src/aadistill/initialization/adapters/qwen3.py":
+            "NEW `Qwen3Adapter.residual_writes`: {'attention': self_attn.o_proj, 'ffn': mlp.down_proj} (nothing sits "
+            "between either projection and its residual add in Qwen3DecoderLayer); every existing accessor unchanged.",
+     }),
 )
 
 

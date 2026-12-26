@@ -1,0 +1,523 @@
+"""Module-output distillation: each decoder block's residual writes -- the attention sublayer's output and the FFN
+sublayer's output, each the tensor the block adds unchanged into its residual stream -- the student's against the
+teacher's at the same block, row by row, as a relative squared error.
+
+**What is compared.** For every supervised block ``l`` and every configured point ``p`` (``"attention"``,
+``"ffn"``): the output of the module the family's architecture adapter names as that point's residual write
+(`ArchitectureAdapter.residual_writes`; Qwen3: ``self_attn.o_proj`` and ``mlp.down_proj``) -- after the projection,
+before the residual add. Not attention probabilities, not a head, not an FFN intermediate activation, not a residual
+state after an add, not a final-norm output. Block ``l`` of the student is compared with block ``l`` of the teacher
+(``layers: "same_index"``): both models must have the same number of blocks and the same residual width; nothing is
+projected and no head or neuron is re-matched. Both models run the same input ids, each its own whole network; the
+teacher's outputs are targets only (no graph, never an input to the student), the student's keep their whole graph
+(nothing upstream is detached). The error of a module's output therefore carries every upstream difference: it is
+not that module's own causal damage.
+
+**Rows.** The KD prediction positions (``rows: "kd"``): flat indices ``b * T + t`` into the ``[B, T]`` sequence,
+``t`` the position whose final state predicts token ``t + 1`` -- the KD term's rows, with no extra shift.
+
+**The error** (``error: "relative_squared_error_v1"``, ``combine: "point_mean_of_layer_means"``), with ``M`` the
+optimizer step's KD rows over every micro-batch, ``P`` the configured points and ``L_p`` the blocks carrying point
+``p``::
+
+    L_aux = sum_p (1 / P) * (1 / (L_p |M|)) * sum_l sum_{u in M} ||s_{l,p,u} - t_{l,p,u}||^2 / ||t_{l,p,u}||^2
+
+each (block, point, row) divided by its own target's energy at that row before anything is summed (never a ratio of
+sums over rows), magnitudes kept (neither side is normalized to unit length). With every block carrying both points
+it is the mean over the ``2L`` module outputs. A micro-batch's ``loss_sum`` already carries the weights
+``1 / (P L_p)``; the trainer divides the step's summed ``loss_sum`` by the step's KD row count (`step_normalizer`),
+so micro-batches with different row counts reduce exactly as one batch would.
+
+**Numerics.** Targets are the teacher's module outputs in its own dtype (bfloat16 under the trainer's autocast), the
+student's in its own; every error and every energy is accumulated in float32 (float64 for a float64 state), rows in
+blocks of `ROW_CHUNK` (the per-row values do not depend on the block; the float32 sum over rows does, by rounding).
+Refused (`hidden_state.NonFiniteHiddenState`, with the offending blocks): a non-finite target, a row energy that is
+zero or non-finite, an inverse energy that is not finite, a non-finite loss. Nothing is clamped, no epsilon is added,
+no row is skipped or re-weighted beyond the formula (the token error of `hidden_state`, applied to module outputs).
+
+**Memory.** The targets at the rows are moved to host memory as the teacher's forward makes them (pinned when the
+state is on a CUDA device); only their inverse energies (one float per row and module) stay on the device. The
+student's term at each module is one autograd function (`_ModuleRowError`) on the module's output: it gathers the
+rows block by block, brings the targets over block by block, keeps the gathered student rows in host memory too, and
+saves NOTHING through autograd's saved-tensor mechanism. Its backward brings both back block by block and returns
+the output's gradient at the rows (zero elsewhere) in the output's dtype -- the per-row arithmetic of
+`hidden_state.relative_squared_error_sum`. So the device holds no target and no student row between a module's
+forward and its backward, and the transient per module is ``O(ROW_CHUNK x width)``.
+
+**Activation checkpointing.** The student's hooks (`ModuleSupervision.attach`) exist for the student's forward call
+only. Because the term saves no tensor through the saved-tensor hooks non-reentrant checkpointing packs, the
+recompute in the backward reruns each block without the hooks and has nothing of the term to repack: it can neither
+add a loss, register a point nor change any Python state a second time. A point handed over twice in one forward
+(a block run twice) is refused.
+
+**Lifetime.** Two host buffers (targets, student rows) are leased by one micro-batch at a time (`HostBuffers`): the
+teacher half leases them, the student's backward reads them, `ModuleSupervision.release` returns them. Every copy is
+on the device's current stream, so a later micro-batch's writes into a released buffer are ordered after the
+earlier backward's reads.
+
+Nothing here names a model, a depth, a width or an experiment: the points, the layer map and the weight are the
+caller's configuration, the modules the family adapter's (P3).
+"""
+from __future__ import annotations
+
+import contextlib
+from collections.abc import Mapping, Sequence
+
+import torch
+
+from .hidden_state import HiddenStateError, NonFiniteHiddenState, _acc
+
+OBJECTIVE_ID = "module_output_relative_squared_error/v1"
+POINTS = ("attention", "ffn")
+LAYER_MAPS = ("same_index",)
+ROW_SETS = ("kd",)
+ERRORS = ("relative_squared_error_v1",)
+COMBINES = ("point_mean_of_layer_means",)
+#: rows per block in every gather, copy and reduction (an implementation constant: it bounds the transient and fixes
+#: the float32 summation order; recorded in `objective_identity`)
+ROW_CHUNK = 1024
+REDUCTION_ID = ("per (block, point, KD row) ||s - t||^2 / ||t||^2 (float32; target stop-gradient); summed over the "
+                "rows, weighted 1 / (P x L_p) per point (P points, L_p blocks carrying point p), summed over blocks "
+                "and points, and the optimizer step's sum divided by the step's KD row count; rows in blocks of "
+                f"{ROW_CHUNK}")
+POINT_IDS = {"attention": "the attention sublayer's output, after its output projection, before the first residual "
+                          "add",
+             "ffn": "the FFN sublayer's output, after its down projection, before the second residual add"}
+
+__all__ = ["OBJECTIVE_ID", "POINTS", "LAYER_MAPS", "ROW_SETS", "ERRORS", "COMBINES", "ROW_CHUNK", "REDUCTION_ID",
+           "validate_config", "objective_identity", "implementation_identity", "Layout", "resolve", "HostBuffers",
+           "TeacherTargets",
+           "capture_teacher", "ModuleSupervision", "step_normalizer", "summarize"]
+
+
+def validate_config(spec) -> dict:
+    """``loss.module_output``: ``{weight: finite number >= 0, points: non-empty list of POINTS without repeats,
+    layers: "same_index", rows: "kd", error: "relative_squared_error_v1", combine: "point_mean_of_layer_means"}``.
+    A weight of 0 computes and reports the term and adds nothing to the objective. An unset weight (None) is refused:
+    a coefficient that is not frozen trains nothing."""
+    if not isinstance(spec, dict):
+        raise HiddenStateError("loss.module_output must be an object")
+    extra = sorted(set(spec) - {"weight", "points", "layers", "rows", "error", "combine"})
+    if extra:
+        raise HiddenStateError(f"loss.module_output has unknown keys {extra}")
+    w = spec.get("weight")
+    if not isinstance(w, (int, float)) or isinstance(w, bool) or not (w >= 0 and w < float("inf")):
+        raise HiddenStateError("loss.module_output.weight must be a finite number >= 0 (an unfrozen coefficient "
+                               "trains nothing)")
+    pts = spec.get("points")
+    if (not isinstance(pts, list) or not pts or len(set(pts)) != len(pts)
+            or not all(isinstance(p, str) and p in POINTS for p in pts)):
+        raise HiddenStateError(f"loss.module_output.points must be a non-empty list of distinct points from {POINTS}")
+    for key, legal in (("layers", LAYER_MAPS), ("rows", ROW_SETS), ("error", ERRORS), ("combine", COMBINES)):
+        if spec.get(key) not in legal:
+            raise HiddenStateError(f"loss.module_output.{key} must be one of {legal}")
+    return spec
+
+
+class Layout:
+    """What the configuration resolves to on two models: the supervised blocks, the points, each (block, point)'s
+    student and teacher module, and each point's weight ``1 / (P L_p)``."""
+
+    def __init__(self, spec: Mapping, student_modules: Sequence[Mapping], teacher_modules: Sequence[Mapping],
+                 width: int, families: tuple[str, str]):
+        self.spec = dict(spec)
+        self.points = tuple(spec["points"])
+        self.layers = tuple(range(len(student_modules)))
+        self.student = [dict(m) for m in student_modules]
+        self.teacher = [dict(m) for m in teacher_modules]
+        self.width = int(width)
+        self.families = families
+        n = {p: sum(1 for l in self.layers if p in self.student[l]) for p in self.points}
+        self.weights = {p: 1.0 / (len(self.points) * n[p]) for p in self.points}
+        self.terms = [(l, p) for l in self.layers for p in self.points]
+
+    def built(self, points=None) -> tuple[str, ...]:
+        """The configured points a pass builds: all (None), none (``()``), or a subset (refused if not configured)."""
+        if points is None:
+            return self.points
+        bad = sorted(set(points) - set(self.points))
+        if bad:
+            raise HiddenStateError(f"points {bad} are not configured in loss.module_output ({list(self.points)})")
+        return tuple(p for p in self.points if p in points)
+
+
+def resolve(spec: Mapping, student, teacher, registry=None) -> Layout:
+    """The configuration on the student and the teacher, through each one's family adapter (resolved from its
+    config's ``model_type`` in ``registry``, by default a new registry of the shipped families). Refused: a family
+    without `residual_writes`, a block count or residual width that differs between the models, a configured point a
+    block lacks."""
+    from ..initialization.adapters import build_registry
+    from ..initialization.specs.arch import UnsupportedCapability
+
+    reg = registry if registry is not None else build_registry()
+    mods, fams = [], []
+    for role, model in (("student", student), ("teacher", teacher)):
+        try:
+            ad = reg.for_config(model.config)
+            blocks = ad.blocks(model)
+            writes = [ad.residual_writes(b) for b in blocks]
+        except (KeyError, ValueError, UnsupportedCapability) as exc:
+            raise HiddenStateError(f"the {role} ({type(model).__name__}) names no residual writes through its "
+                                   f"family adapter: {exc}") from exc
+        mods.append(writes)
+        fams.append(ad.family)
+    s, t = mods
+    if spec["layers"] == "same_index" and len(s) != len(t):
+        raise HiddenStateError(f"layers 'same_index' needs as many teacher blocks as student blocks: "
+                               f"{len(s)} vs {len(t)}")
+    ws, wt = int(student.config.hidden_size), int(teacher.config.hidden_size)
+    if ws != wt:
+        raise HiddenStateError(f"the residual widths differ ({ws} vs {wt}); no projection is learned")
+    for l, (a, b) in enumerate(zip(s, t)):
+        for p in spec["points"]:
+            if p not in a or p not in b:
+                raise HiddenStateError(f"block {l} has no {p!r} residual write in "
+                                       f"{'the student' if p not in a else 'the teacher'}")
+    return Layout(spec, [{p: a[p] for p in spec["points"]} for a in s],
+                  [{p: b[p] for p in spec["points"]} for b in t], ws, (fams[0], fams[1]))
+
+
+def objective_identity(spec: Mapping, layout: Layout | None = None) -> dict:
+    out = {"objective": OBJECTIVE_ID, "points": {p: POINT_IDS[p] for p in spec["points"]},
+           "layers": spec["layers"], "rows": spec["rows"], "error": spec["error"], "combine": spec["combine"],
+           "weight": float(spec["weight"]), "reduction": REDUCTION_ID, "row_chunk": ROW_CHUNK,
+           "teacher_outputs": "forward hooks on the family adapter's residual-write modules in the teacher's "
+                              "no-graph forward; gathered at the KD rows, held in host memory",
+           "student_outputs": "forward hooks on the same modules for the student's forward call only; one autograd "
+                              "function per module that saves no tensor through the saved-tensor hooks (nothing for "
+                              "activation checkpointing to pack or recompute)"}
+    if layout is not None:
+        out.update(blocks=len(layout.layers), terms=len(layout.terms), width=layout.width,
+                   point_weights=dict(layout.weights), families=list(layout.families))
+    return out
+
+
+def implementation_identity(spec: Mapping, layout: Layout) -> dict:
+    """What a checkpoint of a run with this term is bound to besides its config (whose hash already holds the points,
+    the layer map, the rows, the error, the combine rule and the weight): the objective and reduction ids, the row
+    chunk, the resolved terms and families, and the sha256 of this module's source."""
+    import hashlib
+    from pathlib import Path
+    ident = objective_identity(spec, layout)
+    return {"objective": ident["objective"], "reduction": ident["reduction"], "row_chunk": ROW_CHUNK,
+            "terms": len(layout.terms), "families": list(layout.families),
+            "source_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
+
+
+def step_normalizer(kd_rows: int) -> int:
+    """What the trainer divides the step's summed ``loss_sum`` by: the step's KD rows (the point weights are in the
+    sums already)."""
+    return int(kd_rows)
+
+
+class HostBuffers:
+    """Two reusable buffers, one for the teacher targets and one for the student rows, each a flat tensor viewed as
+    ``[terms, rows, width]``; in host memory, pinned when the device is CUDA. One micro-batch leases them at a time
+    (`lease` / `release`). ``max_rows`` (the most KD rows a micro-batch can hold, the caller's: micro-batch x
+    (sequence length - 1)) sizes each buffer once at its first use, so a larger micro-batch never re-allocates a
+    pinned buffer of several GB mid-run; more rows than that still grow it."""
+
+    def __init__(self, device, max_rows: int | None = None):
+        self.device = torch.device(device)
+        self.pin = self.device.type == "cuda"
+        self.max_rows = int(max_rows) if max_rows else 0
+        self._flat: dict[str, torch.Tensor] = {}
+        self.leased = False
+
+    def _get(self, role: str, numel: int, dtype: torch.dtype, capacity: int) -> torch.Tensor:
+        cur = self._flat.get(role)
+        if cur is None or cur.dtype != dtype or cur.numel() < numel:
+            self._flat.pop(role, None)
+            cur = torch.empty(max(numel, capacity), dtype=dtype, pin_memory=self.pin)
+            self._flat[role] = cur
+        return cur[:numel]
+
+    def lease(self) -> None:
+        if self.leased:
+            raise HiddenStateError("the module-output host buffers are leased by a micro-batch that was not released")
+        self.leased = True
+
+    def view(self, role: str, terms: int, rows: int, width: int, dtype: torch.dtype) -> torch.Tensor:
+        if not self.leased:
+            raise HiddenStateError("the module-output host buffers are used without a lease")
+        return self._get(role, terms * rows * width, dtype, terms * max(rows, self.max_rows) * width).view(
+            terms, rows, width)
+
+    def release(self) -> None:
+        self.leased = False
+
+    def bytes(self) -> int:
+        return int(sum(t.numel() * t.element_size() for t in self._flat.values()))
+
+
+def _copy(dst: torch.Tensor, src: torch.Tensor) -> None:
+    dst.copy_(src, non_blocking=dst.is_pinned() or src.is_pinned())
+
+
+def _to_device(src: torch.Tensor, device) -> torch.Tensor:
+    return src.to(device, non_blocking=src.is_pinned())
+
+
+class TeacherTargets:
+    """The teacher half of one micro-batch: the rows (device), per term the target rows (host views) and their
+    inverse energies (device), and the per-term refusal flags read in one device sync by `check`."""
+
+    def __init__(self, layout: Layout, rows: torch.Tensor, points: tuple[str, ...], buffers: HostBuffers,
+                 record: bool = False):
+        self.layout, self.rows, self.points, self.buffers = layout, rows, points, buffers
+        self.terms = [(l, p) for l in layout.layers for p in points]
+        self.index = {k: i for i, k in enumerate(self.terms)}
+        self.n = int(rows.shape[0])
+        self.targets: dict = {}
+        self.inv: dict = {}
+        self._flags: dict = {}
+        self.record = bool(record)
+        #: ``record``: per term the float32 row energies on the host (a diagnostic's, never a training step's)
+        self.energies: dict = {}
+        self.checked = False
+        self._host = None
+
+    def _host_view(self, dtype):
+        if self._host is None:
+            self._host = self.buffers.view("teacher", len(self.terms), self.n, self.layout.width, dtype)
+        return self._host
+
+    def put(self, key, out: torch.Tensor) -> None:
+        if key in self.targets:
+            raise HiddenStateError(f"teacher block {key[0]} {key[1]} output ran twice in one forward")
+        flat = out.detach().reshape(-1, out.shape[-1])
+        if flat.shape[-1] != self.layout.width:
+            raise HiddenStateError(f"teacher block {key[0]} {key[1]} output width {flat.shape[-1]}, not "
+                                   f"{self.layout.width}")
+        dst = self._host_view(flat.dtype)[self.index[key]]
+        acc = _acc(flat.dtype)
+        e = torch.empty(self.n, dtype=acc, device=flat.device)
+        ok_t = torch.ones((), dtype=torch.bool, device=flat.device)
+        for a in range(0, self.n, ROW_CHUNK):
+            t = flat.index_select(0, self.rows[a:a + ROW_CHUNK])
+            _copy(dst[a:a + ROW_CHUNK], t)
+            ok_t = ok_t & torch.isfinite(t).all()
+            e[a:a + ROW_CHUNK] = (t.to(acc) ** 2).sum(-1)
+        inv = 1.0 / e
+        self._flags[key] = torch.stack([ok_t, torch.isfinite(e).all(), (e > 0).all(), torch.isfinite(inv).all()])
+        self.targets[key] = dst
+        self.inv[key] = inv
+        if self.record:
+            self.energies[key] = e.float().cpu()
+
+    def check(self) -> None:
+        """Every term captured exactly once; then one device sync for every term's flags (a non-finite target, a
+        non-finite row energy, a zero row energy, an overflowing inverse), refused with the offending blocks."""
+        missing = [k for k in self.terms if k not in self.targets]
+        if missing:
+            raise HiddenStateError(f"the teacher's forward produced no output for {missing[:4]}")
+        flags = torch.stack([self._flags[k] for k in self.terms]).cpu().tolist()
+        self._flags = {}
+        why = ("a non-finite teacher target", "a target row energy overflows (non-finite)",
+               "a target row with zero energy has no relative error",
+               "a target row energy so small its inverse overflows")
+        for j, msg in enumerate(why):
+            bad = [k for k, f in zip(self.terms, flags) if not f[j]]
+            if bad:
+                raise NonFiniteHiddenState(f"module output {bad[:4]}: {msg}", sorted({k[0] for k in bad}))
+        self.checked = True
+
+
+@contextlib.contextmanager
+def capture_teacher(layout: Layout, rows: torch.Tensor, buffers: HostBuffers, points=None, record: bool = False):
+    """Forward hooks on the teacher's residual-write modules for one forward without a graph, run by the caller
+    inside the block: yields the `TeacherTargets` they fill, removes the hooks, then checks them (`check`). Leases
+    the host buffers; an exception in the forward or a refusal releases them."""
+    built = layout.built(points)
+    buffers.lease()
+    tt = TeacherTargets(layout, rows, built, buffers, record=record)
+    handles, ok = [], False
+    try:
+        for l in layout.layers:
+            for p in built:
+                def hook(_m, _args, out, key=(l, p)):
+                    if not isinstance(out, torch.Tensor):
+                        raise HiddenStateError(f"teacher block {key[0]} {key[1]}: the residual write's output is "
+                                               f"a {type(out).__name__}, not a tensor")
+                    with torch.no_grad():
+                        tt.put(key, out)
+                handles.append(layout.teacher[l][p].register_forward_hook(hook))
+        yield tt
+        ok = True
+    finally:
+        for h in handles:
+            h.remove()
+        if not ok:
+            buffers.release()
+    try:
+        tt.check()
+    except BaseException:
+        buffers.release()
+        raise
+
+
+class _ModuleRowError(torch.autograd.Function):
+    """``sum_r ||out[rows[r]] - target[r]||^2 * inv[r]`` differentiable in ``out``; saves nothing through the
+    saved-tensor hooks (module docstring, Activation checkpointing): what its backward reads -- the rows, the inverse
+    energies, the host targets and the host copy of the student rows -- are attributes of ``ctx``."""
+
+    @staticmethod
+    def forward(ctx, out, rows, inv, target, student_host, per_row):
+        acc = _acc(out.dtype)
+        flat = out.reshape(-1, out.shape[-1])
+        n = int(rows.shape[0])
+        total = torch.zeros((), dtype=acc, device=out.device)
+        for a in range(0, n, ROW_CHUNK):
+            r = rows[a:a + ROW_CHUNK]
+            s = flat.index_select(0, r)
+            _copy(student_host[a:a + ROW_CHUNK], s)
+            d = s.to(acc) - _to_device(target[a:a + ROW_CHUNK], out.device).to(acc)
+            v = (d * d).sum(-1) * inv[a:a + ROW_CHUNK].to(acc)
+            if per_row is not None:
+                per_row[a:a + ROW_CHUNK] = v.float().cpu()
+            total = total + v.sum()
+        ctx.rows, ctx.inv, ctx.target, ctx.student_host = rows, inv, target, student_host
+        ctx.shape, ctx.dtype = out.shape, out.dtype
+        return total
+
+    @staticmethod
+    def backward(ctx, grad_out):
+        if ctx.target is None:
+            raise HiddenStateError("a module-output term's backward ran twice")
+        acc = _acc(ctx.dtype)
+        dev = grad_out.device
+        n_flat = 1
+        for x in ctx.shape[:-1]:
+            n_flat *= int(x)
+        grad = torch.zeros((n_flat, ctx.shape[-1]), dtype=ctx.dtype, device=dev)
+        scale = 2.0 * grad_out.to(acc)
+        n = int(ctx.rows.shape[0])
+        for a in range(0, n, ROW_CHUNK):
+            s = _to_device(ctx.student_host[a:a + ROW_CHUNK], dev).to(acc)
+            d = s - _to_device(ctx.target[a:a + ROW_CHUNK], dev).to(acc)
+            g = d * (ctx.inv[a:a + ROW_CHUNK].to(acc) * scale)[:, None]
+            grad.index_add_(0, ctx.rows[a:a + ROW_CHUNK], g.to(ctx.dtype))
+        ctx.target = ctx.student_host = ctx.inv = ctx.rows = None
+        return grad.reshape(ctx.shape), None, None, None, None, None
+
+
+def _value(out: torch.Tensor, rows, inv, target, per_row) -> torch.Tensor:
+    """`_ModuleRowError`'s value without a graph (validation, a measurement)."""
+    acc = _acc(out.dtype)
+    flat = out.detach().reshape(-1, out.shape[-1])
+    total = torch.zeros((), dtype=acc, device=out.device)
+    for a in range(0, int(rows.shape[0]), ROW_CHUNK):
+        d = (flat.index_select(0, rows[a:a + ROW_CHUNK]).to(acc)
+             - _to_device(target[a:a + ROW_CHUNK], out.device).to(acc))
+        v = (d * d).sum(-1) * inv[a:a + ROW_CHUNK].to(acc)
+        if per_row is not None:
+            per_row[a:a + ROW_CHUNK] = v.float().cpu()
+        total = total + v.sum()
+    return total
+
+
+class ModuleSupervision:
+    """The student half of one micro-batch on its teacher half ``targets`` (checked).
+
+    `attach` hooks the student's residual-write modules for one forward call; each hook adds its term. After the
+    forward, `finish` requires every term exactly once and a finite sum: ``loss_sum`` is the weighted sum (a
+    graph-carrying float32 scalar when the forward built a graph), ``by_term[(block, point)]`` each term's detached
+    unweighted sum over the rows. `release` returns the host buffers (after the micro-batch's backward, or at once
+    without one); from then on only the autograd graph refers to anything of the micro-batch, and it frees it.
+    ``record_rows``: per term the float32 per-row errors on the host (a diagnostic's)."""
+
+    def __init__(self, targets: TeacherTargets, record_rows: bool = False):
+        if not targets.checked:
+            raise HiddenStateError("the teacher targets were not checked")
+        self.t = targets
+        self.layout = targets.layout
+        self.loss_sum: torch.Tensor | None = None
+        self.by_term: dict = {}
+        self.record_rows = bool(record_rows)
+        self.per_row: dict = {}
+        self._student_host = None
+        self.finished = self.released = False
+
+    @property
+    def rows(self) -> int:
+        return self.t.n
+
+    @property
+    def points(self) -> tuple[str, ...]:
+        return self.t.points
+
+    def add(self, key, out: torch.Tensor) -> None:
+        if self.finished:
+            raise HiddenStateError(f"student block {key[0]} {key[1]} output handed over after finish()")
+        if key in self.by_term:
+            raise HiddenStateError(f"student block {key[0]} {key[1]} output handed over twice in one forward")
+        if out.shape[-1] != self.layout.width:
+            raise HiddenStateError(f"student block {key[0]} {key[1]} output width {out.shape[-1]}, not "
+                                   f"{self.layout.width}")
+        i = self.t.index[key]
+        pr = torch.empty(self.t.n, dtype=torch.float32) if self.record_rows else None
+        if torch.is_grad_enabled() and out.requires_grad:
+            if self._student_host is None:
+                self._student_host = self.t.buffers.view("student", len(self.t.terms), self.t.n, self.layout.width,
+                                                         out.dtype)
+            term = _ModuleRowError.apply(out, self.t.rows, self.t.inv[key], self.t.targets[key],
+                                         self._student_host[i], pr)
+        else:
+            term = _value(out, self.t.rows, self.t.inv[key], self.t.targets[key], pr)
+        w = self.layout.weights[key[1]]
+        self.loss_sum = term * w if self.loss_sum is None else self.loss_sum + term * w
+        self.by_term[key] = term.detach()
+        if pr is not None:
+            self.per_row[key] = pr
+
+    @contextlib.contextmanager
+    def attach(self, student_modules=None):
+        """Hooks on the student's residual-write modules (the layout's) for the forward run inside the block."""
+        mods = student_modules if student_modules is not None else self.layout.student
+        handles = []
+        try:
+            for l in self.layout.layers:
+                for p in self.points:
+                    def hook(_m, _args, out, key=(l, p)):
+                        if not isinstance(out, torch.Tensor):
+                            raise HiddenStateError(f"student block {key[0]} {key[1]}: the residual write's output "
+                                                   f"is a {type(out).__name__}, not a tensor")
+                        self.add(key, out)
+                    handles.append(mods[l][p].register_forward_hook(hook))
+            yield self
+        finally:
+            for h in handles:
+                h.remove()
+
+    def finish(self) -> None:
+        if self.finished:
+            raise HiddenStateError("finish() called twice")
+        missing = [k for k in self.t.terms if k not in self.by_term]
+        if missing:
+            raise HiddenStateError(f"the student's forward handed over no output for {missing[:4]}")
+        self.finished = True
+        vals = torch.stack([self.by_term[k] for k in self.t.terms]).cpu().tolist()
+        self.by_term = {k: float(v) for k, v in zip(self.t.terms, vals)}
+        bad = [k for k, v in self.by_term.items() if not (v == v and abs(v) != float("inf"))]
+        if bad:
+            raise NonFiniteHiddenState(f"a non-finite module-output loss at {bad[:4]}", sorted({k[0] for k in bad}))
+
+    def release(self) -> None:
+        """Return the host buffers (idempotent). The graph, if any, keeps its own references until its backward."""
+        if not self.released:
+            self.released = True
+            self.t.buffers.release()
+
+
+def summarize(by_term: Mapping, rows: int, layout: Layout) -> dict:
+    """For logs: per point the mean over its blocks and the rows, per point and block the mean over the rows, and
+    ``L_aux`` (the configured weights over the points summed: `module docstring`)."""
+    if not rows:
+        return {}
+    by_point: dict = {}
+    for (l, p), v in sorted(by_term.items()):
+        by_point.setdefault(p, {})[str(l)] = round(float(v) / rows, 6)
+    means = {p: round(sum(float(v) for (l, q), v in by_term.items() if q == p)
+                      / (rows * sum(1 for (l, q) in by_term if q == p)), 6) for p in by_point}
+    aux = sum(layout.weights[p] * sum(float(v) for (l, q), v in by_term.items() if q == p) for p in by_point) / rows
+    return {"aux": round(aux, 6), "by_point": means, "by_point_layer": by_point}

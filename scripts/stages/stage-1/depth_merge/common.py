@@ -58,6 +58,12 @@ FL_NEXT_DESIGN = REPO / "configs/stages/stage-1/depth_recurrence/fl_next_trainin
 #: (`ffn_attention_allocation.design`)
 FAA_DESIGN = REPO / "configs/stages/stage-1/ffn_attention_allocation/design.json"
 FAA_LOGS = REPO / "logs/stages/stage-1/ffn_attention_allocation"
+#: module-output supervision (Stage 1, maintainer brief 2026-12-26): FAA's Q24 structure and untrained init with one
+#: added auxiliary objective (every block's attention and FFN output against the teacher's), one arm trained by this
+#: chain exactly as FAA's Q24 unit (the plan derives from that unit: ``training.source_plan``); its design is generated
+#: (`module_output_supervision.design`); its coefficient is frozen in a record of its own before any formal plan
+MOS_DESIGN = REPO / "configs/stages/stage-1/module_output_supervision/design.json"
+MOS_LOGS = REPO / "logs/stages/stage-1/module_output_supervision"
 
 #: arm -> (variant, its design, its logs)
 ARMS = {"depth_merge": ("DMR1-M", DESIGN, LOGS),
@@ -79,7 +85,8 @@ ARMS = {"depth_merge": ("DMR1-M", DESIGN, LOGS),
         "depth_loop_rfl_next_mse": ("DMR1-R", FL_NEXT_DESIGN, RECURRENCE_LOGS),
         "depth_loop_ufl_next_mse": ("DMR1-R", FL_NEXT_DESIGN, RECURRENCE_LOGS),
         "faa_ffn3200_q24": ("FAA", FAA_DESIGN, FAA_LOGS),
-        "faa_ffn4480_q8": ("FAA", FAA_DESIGN, FAA_LOGS)}
+        "faa_ffn4480_q8": ("FAA", FAA_DESIGN, FAA_LOGS),
+        "mos_q24": ("MOS", MOS_DESIGN, MOS_LOGS)}
 #: training designs registered for an arm BESIDE its own (``ARMS``): a later decision's session of that arm on the same
 #: chain under a design of its own (its seeds, its plan path, its storage); the arm's own design and committed plans
 #: stay exactly as they were. design path -> the arms it may bind. depth_margin_selection's second training seed of the
@@ -166,6 +173,12 @@ def is_end_residual_selection(arm: str) -> bool:
 def is_ffn_attention_allocation(arm: str) -> bool:
     """An arm of ffn_attention_allocation: its init record, plan source and launcher are that experiment's."""
     return ARMS[arm][0] == "FAA"
+
+
+def is_module_output_supervision(arm: str) -> bool:
+    """An arm of module_output_supervision: FAA's Q24 init record reused, its plan source and launcher that
+    experiment's."""
+    return ARMS[arm][0] == "MOS"
 
 
 def bind_for(arm: str, design: str | Path | None = None) -> dict:

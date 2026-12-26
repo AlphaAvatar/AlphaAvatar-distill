@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""Module-output supervision's sessions (study MOS): grant, one-use artifact, launch, closeout, resume staging ($0
+except a granted launch).
+
+    PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python \\
+        scripts/stages/stage-1/module_output_supervision/launch.py \\
+        {budget|grant|issue|launch|closeout|position|stage-resume} --kind <kind> ...
+
+Two kinds on DMR1's session mechanism (`stages.depth_merge.session`; the container disk, no network volume), each
+funded by its own grant (``logs/stages/stage-1/module_output_supervision/budget/approvals/<kind>_grant.json``) --
+NONE EXISTS; the round is READY_FOR_REVIEW:
+
+* ``mos_diag`` (one L40S, `driver`): the coefficient diagnostic at the untrained Q24 init on the registered training
+  batches, and the engineering steps (memory and step time of the term, typical and worst-case batches);
+* ``mos_train`` (one L40S, DMR1's train chain around `single_operator_budget.train_driver`): the one arm trained from
+  FAA's untrained Q24 init with the frozen coefficient, its final made durable and evaluated in both modes.
+
+The issue runs each kind's pre-issue checks (``Variant.issue_checks``: `diag_ready`, `train_ready`). ``mos_train``
+refuses while the coefficient is not frozen, while its formal plan is not the frozen coefficient's derivation, and
+while the diagnostic's engineering steps have not measured the term's peak memory without an out-of-memory error. An
+expected plan is never issued. ``issue`` and ``launch`` are authorization actions: a preparation round runs
+``budget`` only.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[4]
+for _p in ("src", "scripts", "scripts/stages/stage-1"):
+    if str(REPO / _p) not in sys.path:
+        sys.path.insert(0, str(REPO / _p))
+
+from shared import study_engineering as SE  # noqa: E402
+from stages.depth_merge import session as S  # noqa: E402
+from stages.module_output_supervision import common as C  # noqa: E402
+
+ROUND = "configs/stages/stage-1/module_output_supervision/round.json"
+DESIGN = "configs/stages/stage-1/module_output_supervision/design.json"
+EXECUTION = "configs/stages/stage-1/module_output_supervision/execution.json"
+DIAG, TRAIN = C.kinds()["diag"], C.kinds()["train"]
+ARM = C.arm()
+GIB = 2 ** 30
+DEV_BOX_RESERVE_BYTES = 2 * GIB
+SCRIPTS = tuple(f"scripts/stages/stage-1/module_output_supervision/{n}" for n in (
+    "__init__.py", "common.py", "design.py", "plans.py", "driver.py", "diagnostic.py", "analysis.py", "quote.py",
+    "launch.py")) + ("scripts/stages/stage-1/ffn_attention_allocation/common.py",
+                     "scripts/stages/stage-1/ffn_attention_allocation/inits.py",
+                     "scripts/stages/stage-1/ffn_attention_allocation/analysis.py")
+
+
+def diag_conditions(root: Path) -> dict:
+    """The records the diagnostic's artifact binds by sha256 (setup re-derives them from the pod's checkout): the
+    expected plan the driver's unit config comes from, the source unit's plan and init record it fetches by."""
+    from stages.module_output_supervision import plans as P
+    return {"expected_plan_sha256": SE.sha256_file(Path(root) / C.rel(P.expected_path())),
+            "source_plan_sha256": SE.sha256_file(C.source_path("training_plan", root)),
+            "source_init_record_sha256": SE.sha256_file(C.source_path("init_record", root))}
+
+
+def diag_completion(out: Path) -> dict:
+    """Why the diagnostic session is not complete on its secured files (empty when it is)."""
+    d = C.read_json(C.DESIGN)
+    dd = Path(out) / "module_output_supervision"
+    bad = {}
+    rep = dd / "report.json"
+    if not rep.is_file() or C.read_json(rep).get("status") != "COMPLETE":
+        bad["report"] = "the driver's report is not COMPLETE"
+    for s in d["diagnostic"]["batches"]["steps"]:
+        for p in (dd / "records" / f"step_{s:05d}.json", dd / "rows" / f"step_{s:05d}.npz"):
+            if not p.is_file():
+                bad[f"step:{s}"] = f"no {p.relative_to(dd)}"
+    if not (dd / "engineering.json").is_file():
+        bad["engineering"] = "no engineering.json"
+    return bad
+
+
+def _account(pos: dict) -> list[str]:
+    if not pos:
+        return ["no live position read"]
+
+    def n(x) -> int:
+        return len(x) if isinstance(x, (list, tuple)) else int(x or 0)
+    bad = []
+    if n(pos.get("account_pods")):
+        bad.append(f"the account holds pod(s) {pos.get('account_pods')}: reconcile before any session")
+    if n(pos.get("account_volumes")):
+        bad.append(f"the account holds network volume(s) {pos.get('account_volumes')}")
+    return bad
+
+
+def _dev_box(kind: str, dev: dict | None) -> list[str]:
+    if dev is None:
+        from stages.depth_merge import storage as ST
+        dev = ST.dev_box_live()
+    need = int(S.evidence_bound_gib(kind, VARIANT) * GIB) + DEV_BOX_RESERVE_BYTES
+    return [] if int(dev["free_bytes"]) >= need else [
+        f"the dev box has {dev['free_gib']} GiB free, less than the session's evidence bound and the 2 GiB reserve"]
+
+
+def diag_ready(arm: str | None, request: dict | None = None, root: Path = REPO, *, dev: dict | None = None) -> dict:
+    """``mos_diag``'s pre-issue checks: the design and the expected plan are their derivations, the evidence check
+    passed, no coefficient is frozen yet (a diagnostic after the freeze would measure nothing the decision reads), no
+    pod or volume, the dev box keeps its reserve after the evidence."""
+    from stages.module_output_supervision import design as D
+    from stages.module_output_supervision import plans as P
+    request = request or {}
+    ev = Path(root) / C.rel(C.RESULTS / "mos_evidence.json")
+    checks = {"design": D.design_problems(root), "expected_plan": P.check_expected(root),
+              "evidence": (C.read_json(ev).get("problems") or []) if ev.is_file() else ["no results/mos_evidence.json"],
+              "coefficient": ([f"{C.rel(C.COEFFICIENT)} exists: the coefficient is frozen already"]
+                              if C.frozen_coefficient(root) is not None else []),
+              "account": _account(request.get("position") or {}), "dev_box": _dev_box(DIAG, dev)}
+    problems = [f"{k}: {x}" for k, v in checks.items() for x in v]
+    return {"schema": "aadistill.stage1.module_output_supervision.readiness/v1", "kind": DIAG, "checked_utc": C.utc(),
+            "ok": not problems, "problems": problems, "checks": checks}
+
+
+def engineering_problems(root: Path = REPO) -> list[str]:
+    """The diagnostic's engineering steps, from the committed analysis: every case ran without an out-of-memory error
+    and the term's worst-case peak reserved memory leaves the registered margin on the card."""
+    p = Path(root) / C.rel(C.RESULTS / "mos_diagnostic.json")
+    if not p.is_file():
+        return ["no results/mos_diagnostic.json: the diagnostic has not been run and analyzed"]
+    eng = C.read_json(p).get("engineering") or {}
+    cases = eng.get("cases") or {}
+    bad = [f"engineering case {k}: {v.get('status')}" for k, v in cases.items() if v.get("status") != "OK"]
+    if set(cases) != {"base_typical", "module_typical", "base_worst", "module_worst"}:
+        bad.append(f"engineering cases {sorted(cases)} are not the four registered")
+    return bad
+
+
+def train_ready(arm: str | None, request: dict | None = None, root: Path = REPO, *, dev: dict | None = None) -> dict:
+    """``mos_train``'s pre-issue checks: the coefficient is FROZEN (`diagnostic.freeze`); the formal plan exists, is
+    its derivation and differs from the expected plan in the coefficient alone (`plans.formal_problems`); the
+    engineering steps measured the term without an out-of-memory error; the evidence check passed; no pod or volume;
+    the dev box keeps its reserve."""
+    from stages.module_output_supervision import plans as P
+    request = request or {}
+    ev = Path(root) / C.rel(C.RESULTS / "mos_evidence.json")
+    coef = C.frozen_coefficient(root)
+    checks = {"coefficient": ([] if coef is not None and coef.get("status") == "FROZEN" else
+                              ["lambda is NOT FROZEN (no coefficient.json): pending the real diagnostic and the "
+                               "maintainer's review; no formal training is issued"]),
+              "formal_plan": P.formal_problems(root), "engineering": engineering_problems(root),
+              "evidence": (C.read_json(ev).get("problems") or []) if ev.is_file() else ["no results/mos_evidence.json"],
+              "account": _account(request.get("position") or {}), "dev_box": _dev_box(TRAIN, dev)}
+    problems = [f"{k}: {x}" for k, v in checks.items() for x in v]
+    return {"schema": "aadistill.stage1.module_output_supervision.readiness/v1", "kind": TRAIN, "arm": ARM,
+            "checked_utc": C.utc(), "ok": not problems, "problems": problems, "checks": checks}
+
+
+def _teacher() -> tuple[str, str]:
+    t = C.round_doc()["teacher"]
+    return t["model"], t["revision"]
+
+
+VARIANT = S.Variant(
+    key="MOS", plan_id="stage1.module_output_supervision", logs=Path("logs/stages/stage-1/module_output_supervision"),
+    session_kind="stage1_module_output_supervision",
+    build_kinds={DIAG: "module_output_supervision"},
+    train_kinds={TRAIN: (ARM,)},
+    identity_files=(ROUND, DESIGN, EXECUTION),
+    artifact_spec="configs/stages/stage-1/module_output_supervision/artifacts.json",
+    label="MOS", grant_prefix="", scripts=SCRIPTS,
+    issue_checks={DIAG: diag_ready, TRAIN: train_ready},
+    custom={
+        DIAG: S.CustomKind(
+            arm="module_output_supervision",
+            driver="scripts/stages/stage-1/module_output_supervision/driver.py",
+            description="MOS coefficient diagnostic: the module-output term's gradients against CE + KD at the "
+                        "untrained Q24 init on 8 registered training batches, and its engineering steps (memory, step "
+                        "time; typical and worst-case batches); nothing trained on, saved or selected",
+            teacher=_teacher(), conditions=diag_conditions, completion=diag_completion,
+            relay_need_bytes=0, evidence_bound_gib=0.5, local_assets=(),
+            disk_gb=int(C.round_doc()["gpu"]["container_disk_gb"]["diag"]), takes_deadline=True)})
+STUDY = VARIANT.study()
+
+
+class Authorization(SE.EngineeringAuthorization):
+    """The study's artifact type: setup's ``stage1_module_output_supervision`` branch loads exactly this."""
+    STUDY = STUDY
+
+
+def kind_conditions(kind: str, root: Path = REPO, arm: str | None = None) -> dict:
+    return S.kind_conditions(VARIANT, kind, root, arm)
+
+
+def launch_spec(kind: str, minutes: float = 0.0, resume_from: str | None = None, arm: str | None = None):
+    return S.launch_spec(VARIANT, Authorization, kind, minutes, resume_from, arm)
+
+
+def main(argv=None) -> int:
+    return S.main(VARIANT, Authorization, argv, description=__doc__.split("\n")[0])
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

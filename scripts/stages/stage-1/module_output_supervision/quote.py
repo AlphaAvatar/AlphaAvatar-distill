@@ -1,0 +1,420 @@
+#!/usr/bin/env python3
+"""MOS's money, memory and storage ($0): the diagnostic's and the training's terms and caps, the memory estimate of
+the term, the storage plan, the funding position and the two proposals.
+
+    PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python \\
+        scripts/stages/stage-1/module_output_supervision/quote.py --live --write   # read provider, relay, disk, stock
+    ... quote.py --write                                                          # re-derive from the last reading
+
+Live readings are read-only and free: the provider's billing and balance (`shared.project_position`), the relay's
+quota by LFS-batch bisection (`depth_recurrence.fl_next.relay_live`, nothing stored), the dev box's ``df``, the L40S
+listing. Nothing is created, issued or granted, and no earlier kind's remainder funds anything here.
+
+Time comes from FAA's Q24 unit as MEASURED in its session (faa_train_20261223_170329: its setup, training, final copy
+and both evaluations), the training scaled by the term's step-time ratio: ASSUMED (expected 1.10, bound 1.30, from the
+host-transfer arithmetic of `memory`) until the diagnostic's engineering steps measure it, then the measured ratio
+(``results/mos_diagnostic.json :: engineering``) -- the same command re-derives the quote. The attempt rule is the FL
+rounds' one-arm rule (`depth_recurrence.fl_quote.attempt_rules`) without monitor nodes; prices are the launcher's own
+arithmetic (`depth_merge.session.launcher_pricing`).
+"""
+from __future__ import annotations
+
+import argparse
+import calendar
+import json
+import sys
+import time
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[4]
+for _p in ("src", "scripts", "scripts/stages/stage-1"):
+    if str(REPO / _p) not in sys.path:
+        sys.path.insert(0, str(REPO / _p))
+
+from stages.module_output_supervision import common as C  # noqa: E402
+
+GIB = 2 ** 30
+TEARDOWN_RESERVE_USD = 1.0
+QUOTE = "mos_quote.json"
+MEMORY = "mos_memory.json"
+FAA_RUNS = REPO / "logs/stages/stage-1/ffn_attention_allocation/runs"
+#: the term's step-time ratio before it is measured (module docstring)
+ASSUMED_RATIO = {"expected": 1.10, "bound": 1.30}
+#: the diagnostic's parts (minutes, ASSUMED until measured; each labelled), and its bound factor
+DIAG_ASSUMED = {"fetch_init_and_pack": 3.0, "load_and_identity_checks": 4.0, "per_batch": 1.5,
+                "engineering_per_case_load": 1.5, "engineering_step_seconds": 9.0, "report": 0.5}
+DIAG_BOUND_FACTOR = 1.5
+CLOSEOUT_MINUTES = 10.0
+H, POINTS_PER_BLOCK, BLOCKS = 2560, 2, 36
+
+
+def price() -> float:
+    return float(C.round_doc()["gpu"]["price_bound_usd_per_hour"])
+
+
+def _markers(p: Path) -> dict[str, float]:
+    out = {}
+    for line in Path(p).read_text().splitlines():
+        if "MARKER:" in line:
+            t = calendar.timegm(time.strptime(line.split()[0], "%Y-%m-%dT%H:%M:%SZ"))
+            out.setdefault(line.split("MARKER:", 1)[1].strip(), float(t))
+    return out
+
+
+def q24_measured(root: Path = REPO) -> dict:
+    """FAA's Q24 unit in its session, in minutes (one L40S of the pair pod, one arm)."""
+    s = C.source(root)
+    rd = Path(root) / C.rel(FAA_RUNS / s["training_run"])
+    ms = _markers(rd / "evidence/driver.status")
+    created = float(C.read_json(rd / "runtime/session.json")["start"]["start_epoch"])
+    a, u = s["arm"], s["unit"]
+    pre = f"ARM_{a}="
+    sp = C.read_json(rd / f"evidence/{a}/{u}/savepoints.json")
+    fin = C.read_json(rd / f"evidence/{a}/{u}/final.json")
+    out = {"setup": (ms["SETUP_DONE"] - created) / 60,
+           "setup_to_train_start": (ms[f"{pre}TRAIN_START:{u}"] - ms["SETUP_DONE"]) / 60,
+           "training": (ms[f"{pre}TRAINED:{u}"] - ms[f"{pre}TRAIN_START:{u}"]) / 60,
+           "final_durable": (ms[f"{pre}FINAL_DURABLE:{u}"] - ms[f"{pre}TRAINED:{u}"]) / 60,
+           "evaluation_thinking": (ms[f"{pre}EVAL_DONE:{u}:H-T"] - ms[f"{pre}EVAL_START:{u}:H-T"]) / 60,
+           "evaluation_non_thinking": (ms[f"{pre}EVAL_DONE:{u}:H-N"] - ms[f"{pre}EVAL_START:{u}:H-N"]) / 60,
+           "session_end": (ms[f"{pre}SESSION_COMPLETE"] - ms[f"{pre}UNIT_DONE:{u}"]) / 60,
+           "save_point_copy_max": max(float(r["upload_seconds"]) + float(r["verify_seconds"]) for r in sp) / 60,
+           "final_copy": (float(fin["upload_seconds"]) + float(fin["verify_seconds"])) / 60}
+    return {"run": s["training_run"], "unit": u, "minutes": {k: round(v, 2) for k, v in out.items()},
+            "step_seconds": round(out["training"] * 60 / 9701, 4),
+            "source": f"{C.rel(rd)} (runtime/session.json start, evidence/driver.status, evidence/{a}/{u}/"
+                      "{savepoints,final}.json); measured on one GPU of the pair pod (the FL pair measured 0.3-0.7% "
+                      "step slowdown for two trainers on one pod)"}
+
+
+def memory(root: Path = REPO) -> dict:
+    """The term's memory objects, their lifetimes and the estimate against Q24's MEASURED probes (an ESTIMATE: the
+    real peaks are the diagnostic's engineering steps)."""
+    d = C.read_json(Path(root) / C.rel(C.DESIGN))
+    from aadistill.training import module_output as MO
+    rows = d["diagnostic"]["pack_kd_rows_per_sequence"]
+    t = BLOCKS * POINTS_PER_BLOCK
+    row_bytes = H * 2                                     #: one bf16 row of a module output
+    chunk = MO.ROW_CHUNK
+    u = C.source_unit(root)["config"]
+    cap_rows = int(u["batch"]["micro_blocks"]) * (int(u["block_len"]) - 1)    #: what the buffers are sized for once
+    host_max = 2 * t * cap_rows * row_bytes
+    per_micro = {k: round(5 * t * rows[k] * row_bytes / 1e9, 3) for k in ("mean", "max")}
+    probes = {"peak_allocated_gib": 39.714, "peak_reserved_gib": 42.254, "least_device_free_gib": 1.203,
+              "device_total_gib": 44.394, "source": "FAA Q24's train_log.jsonl memory_probe events, steps 1-4 "
+                                                    "(faa_train_20261223_170329)"}
+    fwd = chunk * H * (2 + 4 + 2 + 4 + 4 + 4)            #: gather bf16, its fp32, target bf16 + fp32, diff, square
+    bwd = 8192 * H * 2 * 2 + chunk * H * (2 + 4 + 2 + 4 + 4 + 2)   #: the output's gradient (+ its sum) and a chunk
+    est_peak_increase = (bwd + t * rows["max"] * (8 + 4 + 4)) / GIB
+    return {"schema": "aadistill.stage1.module_output_supervision.memory/v1", "status": "ESTIMATE, not measured",
+            "objects": [
+                {"object": "teacher targets at the KD rows", "where": "host, pinned (HostBuffers 'teacher')",
+                 "size": "terms x rows x width x 2 B", "lifetime": "the teacher's forward of a micro-batch -> that "
+                 "micro-batch's backward; reused by the next micro-batch (one lease at a time)",
+                 "bytes_allocated": t * cap_rows * row_bytes},
+                {"object": "student module outputs at the KD rows", "where": "host, pinned (HostBuffers 'student')",
+                 "size": "terms x rows x width x 2 B", "lifetime": "the student's forward -> its backward",
+                 "bytes_allocated": t * cap_rows * row_bytes},
+                {"object": "inverse target energies, KD row indices", "where": "device",
+                 "size": "terms x rows x 4 B + rows x 8 B", "lifetime": "teacher forward -> backward",
+                 "bytes_at_max_rows": t * rows["max"] * 4 + rows["max"] * 8},
+                {"object": "per-module forward transient", "where": "device", "size": f"{chunk} rows x width x "
+                 "(bf16 gather + fp32 copy + bf16 / fp32 target + fp32 difference + fp32 square)",
+                 "lifetime": "one row chunk of one module", "bytes": fwd},
+                {"object": "per-module backward transient", "where": "device",
+                 "size": "the module output's gradient [B x T x width] in its dtype (and autograd's sum with the "
+                         f"residual path's), plus one {chunk}-row chunk", "lifetime": "one module's backward",
+                 "bytes": bwd},
+                {"object": "saved for the backward through autograd's saved-tensor hooks", "where": "-",
+                 "size": "nothing (the term's function keeps host views and device indices as attributes)",
+                 "lifetime": "-", "bytes": 0},
+                {"object": "the term's parameters, buffers, optimizer state", "where": "-",
+                 "size": "nothing: the term adds no module to the model", "lifetime": "-", "bytes": 0}],
+            "kd_rows_per_sequence": rows,
+            "host_pinned_bytes_at_max_rows": host_max,
+            "host_pinned_rule": f"two buffers of terms x {cap_rows} rows (micro-batch x (sequence length - 1), the "
+                                "trainer's HostBuffers.max_rows) x width x 2 B, allocated once",
+            "host_transfer_gb_per_micro_batch": {**per_micro, "rule": "5 transfers of terms x rows x width x 2 B: "
+                                                 "teacher D2H, the forward's target H2D and student D2H, the "
+                                                 "backward's two H2D"},
+            "step_time_ratio_assumed": {**ASSUMED_RATIO, "basis": "the transfers above at 12-25 GB/s over two "
+                                        "micro-batches of a 6.33 s step, plus the hooks' launches: +5-10% at the mean "
+                                        "rows; replaced by the diagnostic's measured ratio"},
+            "q24_measured": probes,
+            "estimated_device_peak_increase_gib": round(est_peak_increase, 3),
+            "estimated_least_device_free_gib": round(probes["least_device_free_gib"] - est_peak_increase, 3),
+            "estimate_rule": "the per-module backward transient and the kept indices / inverses at the most KD rows on "
+                             "top of Q24's measured peak; the allocator's fragmentation is not modelled -- measured by "
+                             "the engineering steps (worst case: the two sequences with the most KD rows)",
+            "a100": "never from this estimate (AGENTS.md P8.2): only after a measured L40S out-of-memory error that "
+                    "survives the design's training.memory.on_oom steps"}
+
+
+def _ratio(root: Path = REPO) -> dict:
+    p = Path(root) / C.rel(C.RESULTS / "mos_diagnostic.json")
+    eng = C.read_json(p).get("engineering") if p.is_file() else None
+    if eng and eng.get("step_time_ratio_typical"):
+        r = float(eng["step_time_ratio_typical"])
+        w = float(eng.get("step_time_ratio_worst") or r)
+        return {"expected": round(r, 4), "bound": round(max(r, w) * 1.05, 4), "source": "MEASURED: the diagnostic's "
+                "engineering steps (typical batches; the bound the worse of typical and worst-case, + 5%)"}
+    return {**ASSUMED_RATIO, "source": "ASSUMED (memory :: step_time_ratio_assumed) until the diagnostic measures it"}
+
+
+def diag_terms(p: float, root: Path = REPO) -> dict:
+    from stages.depth_merge import session as S
+    from stages.module_output_supervision import launch as L
+    from shared.study_engineering import DISK_USD_PER_GB_MONTH
+    d = C.read_json(Path(root) / C.rel(C.DESIGN))["diagnostic"]
+    e = d["engineering"]
+    n = int(d["batches"]["n"])
+    eng = 4 * DIAG_ASSUMED["engineering_per_case_load"] + (
+        2 * int(e["typical_steps"]) + 2 * int(e["worst_case_steps"])) * DIAG_ASSUMED["engineering_step_seconds"] / 60
+    parts = {"fetch_init_and_pack": DIAG_ASSUMED["fetch_init_and_pack"],
+             "load_and_identity_checks": DIAG_ASSUMED["load_and_identity_checks"],
+             "batches": round(n * DIAG_ASSUMED["per_batch"], 2), "engineering": round(eng, 2),
+             "report": DIAG_ASSUMED["report"]}
+    expected = round(sum(parts.values()), 1)
+    driver = round(expected * DIAG_BOUND_FACTOR, 1)
+    at = S.launcher_pricing(L.VARIANT, L.Authorization, L.DIAG, None, p)(driver)
+    setup = q24_measured(root)["minutes"]["setup"]
+    disk = int(C.round_doc(root)["gpu"]["container_disk_gb"]["diag"])
+    rate = p + disk * DISK_USD_PER_GB_MONTH / (24 * 30.4375)
+    exp_min = setup + expected + CLOSEOUT_MINUTES
+    return {"kind": L.DIAG, "gpus": 1, "price_per_hour": p, "container_disk_gb": disk, "parts_minutes_expected": parts,
+            "basis": {"assumed": DIAG_ASSUMED, "setup_measured": f"{setup:.2f} min (Q24's session)",
+                      "rule": "per batch: one statistics forward pair and four gradient passes of two micro-batches "
+                              "(V3-MSE's diagnostic measured comparable passes at 8.5 s per step) and the per-tensor "
+                              "Gram with two host-staged fp32 gradients"},
+            "driver_minutes_expected": expected, "bound_factor": DIAG_BOUND_FACTOR, "driver_minutes": driver,
+            "expected_minutes_billed": round(exp_min, 1), "expected_usd": round(exp_min / 60 * rate, 2),
+            "cap": {"hard_terminate_minutes": round(at["plan"].hard_terminate_minutes, 1),
+                    "disk_gb": at["launch"].disk_gb, **at["all_in"]}}
+
+
+def train_terms(p: float, root: Path = REPO) -> dict:
+    from stages.depth_merge import session as S
+    from stages.depth_recurrence import fl_quote as FQ
+    from stages.module_output_supervision import launch as L
+    from shared.study_engineering import DISK_USD_PER_GB_MONTH
+    q = q24_measured(root)
+    m = dict(q["minutes"])
+    ratio = _ratio(root)
+    bound = dict(m, training=m["training"] * float(ratio["bound"]))
+    _pair, one = FQ.attempt_rules(bound, p)
+    one["training"]["monitor_steps"] = []
+    one["training"]["monitor_node_seconds"] = 0.0
+    one["measured_in"] = {"faa_q24_unit": q["run"], "step_time_ratio": ratio}
+    one["basis"] = (f"measured: FAA's Q24 unit in {q['run']} (setup-to-train-start, step time, both evaluations, the "
+                    f"final's copy), its training x the term's step-time ratio bound {ratio['bound']} "
+                    f"({ratio['source']}); assumed: 30 min for the init's fetch, 10 min closeout; no gradient monitor")
+    terms = FQ.driver_minutes_for(one, training_bound=FQ.TRAINING_BOUND)
+    got = S.launcher_pricing(L.VARIANT, L.Authorization, L.TRAIN, L.ARM, p)(terms["driver_minutes"])
+    disk = int(C.round_doc(root)["gpu"]["container_disk_gb"]["train"])
+    rate = p + disk * DISK_USD_PER_GB_MONTH / (24 * 30.4375)
+    tl = {"setup": m["setup"], "setup_to_train_start": m["setup_to_train_start"],
+          "init_fetch_assumed": 5.0,
+          "training": round(m["training"] * float(ratio["expected"]), 2), "final_durable": m["final_durable"],
+          "evaluation_thinking": m["evaluation_thinking"], "evaluation_non_thinking": m["evaluation_non_thinking"],
+          "session_end": m["session_end"], "closeout": CLOSEOUT_MINUTES}
+    pod_min = round(sum(tl.values()), 1)
+    return {"kind": L.TRAIN, "arm": L.ARM, "gpus": 1, "price_per_hour": p, "container_disk_gb": disk,
+            "q24_measured": q, "step_time_ratio": ratio, "attempt_rule": one, "terms": terms,
+            "driver_minutes": terms["driver_minutes"], "unit_deadline_hours": terms["unit_deadline_hours"],
+            "expected_timeline_minutes": tl, "expected_pod_minutes": pod_min,
+            "expected_usd": round(pod_min / 60 * rate, 2),
+            "expected_rule": "Q24's measured parts, its training x the expected step-time ratio, the init's fetch "
+                             "assumed 5 min (FAA's relay copy, 4.06 GB), a 10 min closeout; one L40S and its Container "
+                             "Disk; the evaluations' generated lengths are the new arm's own and unknown (the bound's "
+                             "1.5 covers them)",
+            "cap": {"hard_terminate_minutes": round(got["plan"].hard_terminate_minutes, 1),
+                    "disk_gb": got["launch"].disk_gb, **got["all_in"]}}
+
+
+def storage(r: dict, root: Path = REPO) -> dict:
+    """The relay and the dev box at every step: the training's relay need (the save-point rotation, the final, the
+    archive and the margin; `session.training_relay_need` on the expected plan), the diagnostic's none; the dev box
+    after each session's evidence (`session.evidence_bound_gib`)."""
+    from stages.depth_merge import session as S
+    from stages.module_output_supervision import launch as L
+    from stages.module_output_supervision import plans as P
+    plan = C.read_json(P.expected_path())
+    need = S.training_relay_need(L.ARM, plan, {})
+    relay = r.get("relay") or {}
+    head = relay.get("headroom_bytes")
+    dev = r.get("dev_box") or {}
+    ev = {k: int(S.evidence_bound_gib(k, L.VARIANT) * GIB) for k in (L.DIAG, L.TRAIN)}
+    free = dev.get("free_bytes")
+    return {"relay": {"live": {k: relay.get(k) for k in ("used_bytes", "quota_bytes", "headroom_bytes", "fetched_utc",
+                                                         "basis") if k in relay},
+                      "diag_need_bytes": 0, "train_need": need,
+                      "train_fits": None if head is None else int(head) >= int(need["need_bytes"]),
+                      "shortfall_gib": None if head is None else round(max(0, int(need["need_bytes"]) - int(head)) / GIB,
+                                                                       2),
+                      "rule": "the training session's need against the relay's live headroom; FAA's Q24 init is "
+                              "read from FAA's prefix (no new copy); nothing moved, retired or bought here"},
+            "dev_box": {"free_bytes": free, "free_gib": dev.get("free_gib"), "evidence_bound_bytes": ev,
+                        "reserve_bytes": 2 * GIB,
+                        "fits_both": None if free is None else int(free) >= sum(ev.values()) + 2 * GIB},
+            "container_disk_gb": dict(C.round_doc(root)["gpu"]["container_disk_gb"])}
+
+
+def funding(pos: dict | None, diag: dict, train: dict, money: dict) -> dict:
+    """What the two requests need from now against the live position: each kind's cap less what its sessions spent,
+    one $1.00 reserve; no earlier kind's remainder (FAA's) funds them."""
+    if any(v.get("unknown_runs") for v in money.values()):
+        raise C.MOSError(f"runs with a provider resource and no closeout cost: {money}; reconcile them first")
+
+    def left(role, cap):
+        m = money.get(role) or {}
+        return round(max(0.0, float(m.get("ceiling_usd") or cap) - float(m.get("spent_usd") or 0.0)), 4)
+    d_left, t_left = left("diag", float(diag["cap"]["all_in_usd"])), left("train", float(train["cap"]["all_in_usd"]))
+    rem = None if pos is None else float(pos["project_remaining_usd"])
+    bal = None if pos is None else float(pos.get("balance_usd") or 0.0)
+    cap = None if pos is None else float(pos["project_cap_usd"])
+
+    def short(need, have):
+        return None if have is None else round(max(0.0, need - have), 4)
+
+    def up5(x):
+        import math
+        return None if x is None else (0 if x <= 0 else int(5 * math.ceil(x / 5.0)))
+    need_d = round(d_left + TEARDOWN_RESERVE_USD, 4)
+    need_both = round(d_left + t_left + TEARDOWN_RESERVE_USD, 4)
+    return {"diag_need_usd": need_d, "both_need_usd": need_both,
+            "still_to_spend": {"diag_usd": d_left, "train_usd": t_left, "reserve_usd": TEARDOWN_RESERVE_USD},
+            "project_cap_usd": cap, "project_remaining_usd": rem, "balance_usd": bal,
+            "committed_usd": None if pos is None else pos.get("committed_usd"),
+            "diag_shortfall": {"project_cap_usd": short(need_d, rem), "balance_usd": short(need_d, bal)},
+            "both_shortfall": {"project_cap_usd": short(need_both, rem), "balance_usd": short(need_both, bal)},
+            "proposed_for_training": {"project_cap_raise_usd": up5(short(need_both, rem)),
+                                      "top_up_usd": up5(short(need_both, bal)),
+                                      "rule": "each shortfall rounded UP to the next $5; nothing raised or topped up "
+                                              "here: the maintainer decides"},
+            "no_transfer": "FAA's kind remainders ($1.34 build, $13.84 train) fund nothing: each kind here is funded "
+                           "by its own grant"}
+
+
+def kind_money(root: Path = REPO) -> dict:
+    from shared import study_engineering as SE
+    from stages.module_output_supervision import launch as L
+    out = {}
+    for role, kind in C.kinds(root).items():
+        g = Path(root) / L.VARIANT.grant_path(kind)
+        pr = Path(root) / L.VARIANT.proposal_path(kind)
+        src = g if g.is_file() else (pr if pr.is_file() else None)
+        doc = C.read_json(src) if src else {}
+        sp = SE.spent(L.STUDY, Path(root), kind)
+        out[role] = {"kind": kind, "ceiling_usd": doc.get("ceiling_usd") if g.is_file() else None,
+                     "spent_usd": sp["sessions_usd"], "runs": sp["runs"], "unknown_runs": sp["unknown"]}
+    return out
+
+
+def live_readings() -> dict:
+    from shared import project_position as PP
+    from stages.depth_merge import storage as ST
+    from stages.depth_recurrence import fl_next as FN
+    from stages.depth_recurrence import ufl_merge as UM
+    snap = PP._mg().provider_snapshot()
+    p = PP.position(snapshot=snap)
+    pos = {k: p.get(k) for k in ("fetched_utc", "provider_billed_usd", "committed_usd", "project_cap_usd",
+                                 "project_remaining_usd", "balance_usd", "account_pods", "account_volumes",
+                                 "spend_per_hour")}
+    relay = FN.relay_live(extra_prefixes=(f"{C.round_doc()['storage']['relay_prefix_root']}/",))
+    relay.pop("lfs_paths", None)
+    return {"position": pos, "relay": relay, "dev_box": ST.dev_box_live(), "l40s": UM.live_l40s()}
+
+
+def quote(live: bool = False, root: Path = REPO) -> dict:
+    prev_p = Path(root) / C.rel(C.RESULTS / QUOTE)
+    if live:
+        r = live_readings()
+    elif prev_p.is_file():
+        r = C.read_json(prev_p)["readings"]
+    else:
+        raise C.MOSError("no earlier reading: run with --live")
+    p = price()
+    dg, tr = diag_terms(p, root), train_terms(p, root)
+    return {"schema": "aadistill.stage1.module_output_supervision.quote/v1", "recorded_utc": C.utc(),
+            "readings": r, "price_bound_per_gpu_hour": p, "diag": dg, "train": tr,
+            "storage": storage(r, root), "funding": funding(r.get("position"), dg, tr, kind_money(root)),
+            "coefficient": "NOT FROZEN" if C.frozen_coefficient(root) is None else "FROZEN",
+            "authorizes": "nothing"}
+
+
+def proposals(q: dict, root: Path = REPO) -> dict:
+    from stages.module_output_supervision import launch as L
+    pos = q["readings"].get("position") or {}
+    common = {"schema": "aadistill.dmr1.proposal/v1", "study": "MOS", "status": "proposed",
+              "recorded_utc": (pos.get("fetched_utc") or C.utc())[:19], "gpus": {"NVIDIA L40S": price()},
+              "project_cumulative_cap_usd": pos.get("project_cap_usd"), "decision": "PENDING", "granted_by": "nobody",
+              "teardown_reserve_usd": TEARDOWN_RESERVE_USD,
+              "authorizes": "nothing: a proposal; the maintainer's grant decides"}
+    d, t = q["diag"], q["train"]
+    pd = {**common, "kind": L.DIAG, "gpu_count_max": 1,
+          "scope": "the coefficient diagnostic at the untrained Q24 init on the 8 registered training batches (no "
+                   "evaluation set) and the engineering steps (memory and step time of the term on typical and "
+                   "worst-case batches, throwaway copies); nothing trained on, saved, uploaded or selected",
+          "ceiling_usd": d["cap"]["all_in_usd"], "per_session_hard_cap_usd": d["cap"]["all_in_usd"],
+          "kinds": {L.DIAG: {"driver_minutes": d["driver_minutes"], "expected_usd": d["expected_usd"],
+                             "per_session_hard_cap_usd": d["cap"]["all_in_usd"],
+                             "max_price_per_pod_hour": round(price(), 2)}},
+          "hardware": f"one NVIDIA L40S, secure cloud, at most ${price():.2f}/h, any datacenter, "
+                      f"{d['container_disk_gb']} GB container disk, no network volume",
+          "terms": d, "ceiling_rule": "every attempt inside the one ceiling; a batch already recorded is not re-measured",
+          "funding": {k: q["funding"][k] for k in ("diag_need_usd", "project_remaining_usd", "balance_usd",
+                                                   "diag_shortfall", "no_transfer")}}
+    pt = {**common, "kind": L.TRAIN, "gpu_count_max": 1,
+          "issue_condition": "EXPECTED: priced on the expected plan with the ASSUMED step-time ratio; issued only once "
+                             "the coefficient is frozen, the formal plan derived and the engineering steps measured "
+                             "(launch.train_ready), and re-priced then on the measured ratio (quote.py --live --write)",
+          "scope": "the one arm mos_q24 from FAA's untrained Q24 init with the frozen coefficient, 9,701 steps, its "
+                   "final durable on the relay and evaluated in both modes; a later attempt resumes from its own save "
+                   "points only",
+          "ceiling_usd": t["cap"]["all_in_usd"], "per_session_hard_cap_usd": t["cap"]["all_in_usd"],
+          "kinds": {L.TRAIN: {"per_arm": {L.ARM: {"attempt_rule": t["attempt_rule"],
+                                                  "driver_minutes": t["driver_minutes"],
+                                                  "unit_deadline_hours": t["unit_deadline_hours"],
+                                                  "per_session_hard_cap_usd": t["cap"]["all_in_usd"],
+                                                  "max_price_per_pod_hour": round(price(), 2),
+                                                  "expected_usd": t["expected_usd"]}}}},
+          "hardware": f"one NVIDIA L40S, secure cloud, at most ${price():.2f}/h, any datacenter with stock, "
+                      f"{t['container_disk_gb']} GB container disk, no network volume; an A100 only after a measured "
+                      "L40S out-of-memory and the maintainer's approval",
+          "terms": t, "storage": q["storage"], "funding": q["funding"]}
+    return {L.DIAG: pd, L.TRAIN: pt}
+
+
+def main(argv=None) -> int:
+    from stages.module_output_supervision import launch as L
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--live", action="store_true")
+    ap.add_argument("--write", action="store_true")
+    a = ap.parse_args(argv)
+    q = quote(live=a.live)
+    mem = memory()
+    if a.write:
+        C.write_json(C.RESULTS / QUOTE, q)
+        C.write_json(C.RESULTS / MEMORY, mem)
+        for kind, doc in proposals(q).items():
+            if (REPO / L.VARIANT.grant_path(kind)).is_file():
+                print(f"{kind}: granted; its proposal is never rewritten")
+                continue
+            C.write_json(REPO / L.VARIANT.proposal_path(kind), doc)
+    f = q["funding"]
+    print(json.dumps({"diag": {"expected_usd": q["diag"]["expected_usd"], "cap_usd": q["diag"]["cap"]["all_in_usd"],
+                               "driver_minutes": q["diag"]["driver_minutes"]},
+                      "train": {"expected_usd": q["train"]["expected_usd"], "cap_usd": q["train"]["cap"]["all_in_usd"],
+                                "driver_minutes": q["train"]["driver_minutes"],
+                                "ratio": q["train"]["step_time_ratio"]},
+                      "funding": {k: f[k] for k in ("diag_need_usd", "both_need_usd", "project_remaining_usd",
+                                                    "balance_usd", "diag_shortfall", "both_shortfall")},
+                      "relay": {k: q["storage"]["relay"][k] for k in ("train_fits", "shortfall_gib")},
+                      "memory_estimate": {k: mem[k] for k in ("estimated_device_peak_increase_gib",
+                                                              "estimated_least_device_free_gib",
+                                                              "host_pinned_bytes_at_max_rows")}}, indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -62,7 +62,9 @@ EXECUTION_BY_ARM = {"depth_loop_split": REPO / "configs/stages/stage-1/depth_rec
                     "depth_loop_ufl_next_mse": REPO / "configs/stages/stage-1/depth_recurrence/execution_fl_next.json",
                     #: FAA (maintainer brief 2026-12-23, item 7): both arms alike, the allocator's expandable segments
                     "faa_ffn3200_q24": REPO / "configs/stages/stage-1/ffn_attention_allocation/execution.json",
-                    "faa_ffn4480_q8": REPO / "configs/stages/stage-1/ffn_attention_allocation/execution.json"}
+                    "faa_ffn4480_q8": REPO / "configs/stages/stage-1/ffn_attention_allocation/execution.json",
+                    #: MOS (maintainer brief 2026-12-26): Q24's own setting, unchanged
+                    "mos_q24": REPO / "configs/stages/stage-1/module_output_supervision/execution.json"}
 #: the unit-config fields an execution entry may set (`loss`), each a protocol-neutral step of the design's
 #: training.memory.on_oom, recorded as a deviation in the unit's config and its hash
 EXECUTION_LOSS_KEYS = ("kd_chunk",)
@@ -183,6 +185,9 @@ def init_problems(arm: str, rec: dict, rec_path: str, root: Path = REPO) -> list
     if DC.is_ffn_attention_allocation(arm):
         from stages.ffn_attention_allocation import inits as FAAI
         return [f"{rec_path}: {b}" for b in FAAI.record_problems(arm, rec, root)]
+    if DC.is_module_output_supervision(arm):
+        from stages.module_output_supervision import plans as MOSP
+        return [f"{rec_path}: {b}" for b in MOSP.init_problems(rec, rec_path, root)]
     if not DC.is_recurrent(arm):
         import tempfile
         from stages.depth_merge import build_driver as BD
@@ -195,6 +200,33 @@ def init_problems(arm: str, rec: dict, rec_path: str, root: Path = REPO) -> list
         return bad
     from stages.depth_recurrence import schedule as SCH
     return SCH.init_record_problems(rec, arm=arm, root=root)
+
+
+def arm_module_output(d: dict, arm: str, root: Path = REPO, *, expected: bool = False) -> tuple[dict, dict] | None:
+    """The module-output term an arm's OWN design registers for it (``arms.<arm>.module_output.config``; MOS,
+    2026-12-26) with its coefficient, and the coefficient's binding for the plan; None for an arm without one. The
+    coefficient is the frozen record's (``training.coefficient.record``: its weight, bound by sha256); while no record
+    exists only an ``expected`` plan derives, its weight null (the trainer refuses a null weight)."""
+    mo = (d["arms"].get(arm) or {}).get("module_output")
+    if not isinstance(mo, dict):
+        return None
+    cfg = copy.deepcopy(mo["config"])
+    rec_rel = d["training"]["coefficient"]["record"]
+    p = Path(root) / rec_rel
+    if not p.is_file():
+        if not expected:
+            raise PlanError(f"{arm}: the coefficient is not frozen ({rec_rel} does not exist): only an expected plan "
+                            "derives")
+        cfg["weight"] = None
+        return cfg, {"record": rec_rel, "sha256": None, "weight": None, "status": "NOT FROZEN"}
+    rec = json.loads(p.read_text())
+    w = rec.get("weight")
+    if rec.get("status") != "FROZEN" or not isinstance(w, (int, float)) or isinstance(w, bool) or not w > 0:
+        raise PlanError(f"{rec_rel} is not a frozen positive coefficient: {rec.get('status')!r}, {w!r}")
+    if expected:
+        raise PlanError(f"{arm}: the coefficient is frozen ({rec_rel}): derive the formal plan, not an expected one")
+    cfg["weight"] = float(w)
+    return cfg, {"record": rec_rel, "sha256": sha256_file(p), "weight": float(w), "status": "FROZEN"}
 
 
 def execution_file(arm: str) -> Path:
@@ -250,12 +282,13 @@ def derive(arm: str, init_record: Path | None, root: Path = REPO, design: str | 
             raise PlanError(f"{arm!r} is not an arm of {dpath.name}")
         src = source_plan(root, d)
         rel = str(Path(init_record).resolve().relative_to(Path(root).resolve())) if init_record is not None else None
-        if expected:
-            if not DC.is_ffn_attention_allocation(arm):
-                raise PlanError(f"{arm}: an expected plan is ffn_attention_allocation's alone")
+        if expected and DC.is_ffn_attention_allocation(arm):
             from stages.ffn_attention_allocation import inits as FAAI
             rel = rel or FAAI.adopted_path(arm)
             rec, rec_sha, sha = None, None, None
+        elif expected and not DC.is_module_output_supervision(arm):
+            raise PlanError(f"{arm}: an expected plan is ffn_attention_allocation's (no init yet) or "
+                            "module_output_supervision's (no frozen coefficient yet) alone")
         else:
             rec_sha = sha256_file(root / rel)
             rec = json.loads((root / rel).read_text())
@@ -268,6 +301,7 @@ def derive(arm: str, init_record: Path | None, root: Path = REPO, design: str | 
                                                                           d["teacher"]["root_teacher_sha256"]):
                 raise PlanError("the init record names another root teacher")
         allowed = allowed_fields(d, arm)
+        module = arm_module_output(d, arm, root, expected=expected)
         pod = d["storage"]["pod_root"]
         seeds = seeds_of(d, arm)
         units, checks = [], {}
@@ -307,6 +341,10 @@ def derive(arm: str, init_record: Path | None, root: Path = REPO, design: str | 
                 c["loss"]["hidden_state"] = copy.deepcopy(arm_hidden_state(d, arm))
             elif "hidden_state" in c["loss"]:
                 raise PlanError(f"{name}: a hidden-state term in a unit that registers none")
+            if module is not None:
+                c["loss"]["module_output"] = copy.deepcopy(module[0])
+            elif "module_output" in c["loss"]:
+                raise PlanError(f"{name}: a module-output term in a unit that registers none")
             if "state_probe" in allowed:
                 c["state_probe"] = copy.deepcopy(d["diagnostics"]["state_probe"]["config"])
             if "gradient_monitor" in allowed:
@@ -334,7 +372,11 @@ def derive(arm: str, init_record: Path | None, root: Path = REPO, design: str | 
             raise PlanError(f"{arm}: the design registers one seed per condition and names {seeds}")
         doc = {"schema": SCHEMA, "study_id": d["study_id"], "arm": arm,
                **({"status": "EXPECTED: derived before the initialization exists; its identity fields are null and "
-                             "the formal plan is derived from the adopted init record"} if expected else {}),
+                             "the formal plan is derived from the adopted init record"}
+                  if expected and module is None else
+                  {"status": "EXPECTED: derived before the coefficient is frozen; loss.module_output.weight is null "
+                             "(the trainer refuses it) and the formal plan is derived from the frozen coefficient "
+                             "record"} if expected else {}),
                 "derived_from": {"path": d["training"]["derived_from"]["path"],
                                  "sha256": d["training"]["derived_from"]["sha256"]},
                 "design_sha256": sha256_file(dpath),
@@ -350,6 +392,7 @@ def derive(arm: str, init_record: Path | None, root: Path = REPO, design: str | 
                 **({"seed_policy": policy} if policy else {}),
                 **({"seed_decision": d["training"]["seed_decision"]} if d["training"].get("seed_decision") else {}),
                 **({"engine_validation": engine_validation(d, arm)} if engine_validation(d, arm) else {}),
+                **({"coefficient": module[1]} if module is not None else {}),
                 **({"execution": execution_of(arm)} if execution_of(arm) else {}),
                 "authorizes": "nothing"}
         if doc.get("engine_validation"):

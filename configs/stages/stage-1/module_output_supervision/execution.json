@@ -1,0 +1,17 @@
+{
+ "schema": "aadistill.dmr1.execution/v1",
+ "rule": "execution-only options of MOS's arm: plan.py carries the entry into its training plan (execution, with this file's sha256), so a session's one-use authorization binds it; single_operator_budget.train_driver.train_unit sets it for the trainer process only and restores it after; never in the unit's config or its hash",
+ "arms": {
+  "mos_q24": {
+   "trainer_env": {
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+   },
+   "deviation": "none from the comparator: the CUDA caching allocator's expandable segments, the setting FAA's Q24 unit trained under (configs/stages/stage-1/ffn_attention_allocation/execution.json :: arms.faa_ffn3200_q24), carried unchanged so the two units differ only by the auxiliary objective. An execution setting of the trainer process only, never in the unit's config or its hash; it changes how the allocator maps memory, not the arithmetic, and it does not guarantee that the arm fits: the diagnostic's engineering steps measure the peak with the term, and an out-of-memory error follows the design's training.memory.on_oom",
+   "evidence": {
+    "supported_in_this_environment": "the same pod image and training environment ran 9,701-step trainings with PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True: V2-D (dmr1_loop_train_20261129_142639), V3-MSE-R (v3_mse_train_20261212_122313), the FL pair (v3_mse_fl_train_20261215_153450) and FL-Next (v3_mse_fl_next_train_20261219_124641), no out-of-memory error in any; FAA's Q24 itself (faa_train_20261223_170329), 9,701 steps, no out-of-memory error",
+    "why_here": "Q24's measured least free device memory was 1.20 GiB (its first four steps' probes); the term's own device memory is transient (results/mos_memory.json), measured before the formal training by the diagnostic",
+    "inference": "the evaluation and smoke engines (vLLM) never inherit it: the trainer process alone gets it (single_operator_budget.train_driver.train_unit sets it for the trainer and restores it after; build_driver.SMOKE_ENV_DROP)"
+   }
+  }
+ }
+}

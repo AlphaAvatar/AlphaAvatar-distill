@@ -2125,6 +2125,44 @@ STAGE_1 = [
             "Stage 1 by subject: the structural initialization's FFN / attention capacity allocation (AGENTS.md "
             "4.3); its recovery runs under the stage3_recovery entry without changing the study's stage."),
     ),
+    dict(
+        id="module_output_supervision",
+        kind="experiment",
+        stage_id="1",
+        status=("PREPARED at $0, READY_FOR_REVIEW 2026-12-26: FAA's Q24 structure and untrained init with one added "
+                "auxiliary objective (every block's attention and FFN output against the teacher's, per-token "
+                "relative MSE); the coefficient lambda is NOT FROZEN (rule registered; the real-number diagnostic and "
+                "the formal training are two separate requests, neither granted, issued or run)"),
+        title="Module-output supervision: Q24 recovered with each block's attention / FFN output supervised",
+        question=("With Q24's structure, untrained init, data and recovery budget fixed, does supervising each block's "
+                  "attention output and FFN output against the teacher's improve the recovered model's reasoning "
+                  "and generation behaviour?"),
+        canonical_config="configs/stages/stage-1/module_output_supervision/design.json",
+        evidence=[
+            E("configs/stages/stage-1/module_output_supervision/design.json",
+              "the protocol: the arm, the term, the coefficient's status, the diagnostic, training, evaluation, "
+              "analysis, storage", field="authorizes", equals="nothing"),
+            E("logs/stages/stage-1/module_output_supervision/results/mos_evidence.json",
+              "the untrained Q24 init, the teacher, FAA's Q24 plan and run, its final and both sealed sets re-checked",
+              field="ok", equals=True),
+            E("logs/stages/stage-1/module_output_supervision/results/mos_plan_diff.json",
+              "every leaf differing from FAA's Q24 plan is the auxiliary objective, its execution or the run's "
+              "identity", field="ok", equals=True),
+            E("logs/stages/stage-1/module_output_supervision/results/mos_quote.json",
+              "the diagnostic's and the training's terms, caps, storage and funding (live read 2026-12-26)",
+              field="authorizes", equals="nothing"),
+        ],
+        external_material=[
+            "docs/stages/stage-1/module_output_supervision/REVIEW.md -- the preparation report for review",
+        ],
+        decisions=["the maintainer's brief of 2026-12-26 (Q24 + attention-output / FFN-output relative MSE; one "
+                   "candidate, one seed; $0 preparation to READY_FOR_REVIEW; the diagnostic and the training as two "
+                   "separate requests)"],
+        canonical_log_destination="logs/stages/stage-1/module_output_supervision",
+        classification_reason=(
+            "Stage 1 by subject: a recovery objective of the structural initialization (AGENTS.md 4.3), compared with "
+            "FAA's Q24 unit; its recovery runs under the stage3_recovery entry without changing the study's stage."),
+    ),
 ]
 
 #: ---------------------------------------------------------------------------

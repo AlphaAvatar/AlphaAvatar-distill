@@ -52,6 +52,12 @@ counter, the parameters and the whole optimizer state (`state_dict()`, its
 The last valid checkpoint stays the last one written. The finiteness checks
 read detached scalars: no graph outlives its micro-batch's backward.
 
+`loss.module_output` (optional; 2026-12-26): every block's attention and FFN
+outputs against the teacher's at the same block, a per-row relative squared
+error at the KD rows (`module_output`); its point modules come from the
+family adapter, its targets wait in host memory, and it saves nothing that
+activation checkpointing packs, so a recompute adds and registers nothing.
+
 `gradient_monitor` (optional, read-only; 2026-12-11): at fixed optimizer
 steps, after the step's update, the gradients of the base objective and of
 the hidden-state term on fixed batches, compared tensor by tensor with the
@@ -78,6 +84,7 @@ from ..data.dataset import best_fit_blocks, encode_sample, load_split, pack_bloc
 from ..data.token_documents import CONTEXT_STRATEGIES
 from ..infrastructure.manifest import sha256_json
 from . import hidden_state as HS
+from . import module_output as MO
 from . import topk_kd
 from .lora import (
     LoRAConfig,
@@ -184,6 +191,18 @@ def validate_train_config(cfg: dict) -> None:
             raise ValueError(str(exc)) from exc
         if "kd_support" not in loss:
             raise ValueError("loss.hidden_state runs on the head-row path: it needs loss.kd_support")
+    # Optional. `loss.module_output`: module-output distillation (`module_output`): {weight, points, layers, rows,
+    # error, combine}. Head-row path only, at the KD rows, against the online teacher; not combined with
+    # loss.hidden_state. Absent: the trainer's objective and its code path are unchanged.
+    if "module_output" in loss:
+        try:
+            MO.validate_config(loss["module_output"])
+        except HS.HiddenStateError as exc:
+            raise ValueError(str(exc)) from exc
+        if "kd_support" not in loss:
+            raise ValueError("loss.module_output runs on the head-row path: it needs loss.kd_support")
+        if "hidden_state" in loss:
+            raise ValueError("loss.module_output and loss.hidden_state together are not implemented")
     # Optional. `state_probe`: an eval-only state diagnostic (`hidden_state.StateProbe`): {pairs, blocks, row_stride}.
     # At each validation it compares the student's logical-layer outputs with the teacher's layer outputs at fixed KD
     # rows of the first `blocks` validation sequences. It adds nothing to any loss and never runs in a training step.
@@ -890,7 +909,8 @@ def gradient_share(trainer, n_steps: int = 4) -> dict:
     }
 
 
-def objective_gradient(trainer, step: int, weights: tuple[float, float, float]) -> dict:
+def objective_gradient(trainer, step: int, weights: tuple, *, build_unweighted: bool = True,
+                       module_points=None) -> dict:
     """The gradient of one optimizer step's objective, measured without training.
 
     The batch optimizer step ``step`` (0-based) draws (`stream_block_indices`, as `Trainer.step_once`), every
@@ -898,7 +918,9 @@ def objective_gradient(trainer, step: int, weights: tuple[float, float, float]) 
     hidden_w)`` instead of the config's: the summed gradient is left in each parameter's ``.grad`` BEFORE any
     clipping. No optimizer step is taken and the step counter, the learning rate and the RNG are not touched; only
     the execution counters advance. ``(0.25, 1, 0)`` is CE + KD alone, ``(0, 0, 1)`` the hidden-state term alone
-    (``loss.hidden_state``'s error, weight 1). Returns the summed values, the normalizers and the batch's indices."""
+    (``loss.hidden_state``'s error, weight 1). A fourth weight is ``loss.module_output``'s, over ``module_points``
+    (all configured points by default); ``build_unweighted=False`` builds only the weighted terms (`_accumulate`).
+    Returns the summed values, the normalizers and the batch's indices."""
     cfg = trainer.cfg
     bps, micro = cfg["batch"]["blocks_per_step"], cfg["batch"]["micro_blocks"]
     loss_cfg = cfg["loss"]
@@ -914,7 +936,7 @@ def objective_gradient(trainer, step: int, weights: tuple[float, float, float]) 
     trainer.student.train()
     trainer.opt.zero_grad(set_to_none=True)
     acc = trainer._accumulate(bps, micro, ids, mask, content, pos, ce_total, kd_total, tuple(weights),
-                              lambda *_a, **_k: None)
+                              lambda *_a, **_k: None, build_unweighted=build_unweighted, module_points=module_points)
     return {**acc, "ce_total": ce_total, "kd_total": kd_total, "block_indices": [int(i) for i in idxs]}
 
 
@@ -1141,6 +1163,24 @@ class Trainer:
             if bad:
                 raise ValueError(f"state_probe pairs {bad} name layers outside the student's {n_s} logical "
                                  f"layers or the teacher's {n_t}")
+        # Module-output distillation (`loss.module_output`): the points' modules come from each model's family
+        # adapter (`module_output.resolve`), the targets wait in host buffers leased per micro-batch.
+        self.module_cfg = loss_cfg.get("module_output")
+        self.module_layout = self.module_buffers = self._micro_module = None
+        self._record_module = False
+        if self.module_cfg:
+            if self.teacher is None:
+                raise ValueError("loss.module_output needs the online teacher")
+            try:
+                self.module_layout = MO.resolve(self.module_cfg, self.student, self.teacher)
+            except HS.HiddenStateError as exc:
+                raise ValueError(str(exc)) from exc
+            #: sized once for the most KD rows a micro-batch can hold (its sequences x their prediction positions)
+            self.module_buffers = MO.HostBuffers(
+                device, max_rows=int(cfg["batch"]["micro_blocks"]) * (int(cfg["block_len"]) - 1))
+            #: the term's implementation identity joins what every checkpoint is bound to: a resume under another
+            #: implementation of the term (another objective id, reduction or source) is refused like other data
+            self.resume_identity["module_output"] = MO.implementation_identity(self.module_cfg, self.module_layout)
         # Per-step sums of the head-row KD diagnostics (see _row_micro_losses).
         self._step_kd_diag = {"rows": 0, "teacher_tail_mass": 0.0, "target_in_support": 0}
 
@@ -1287,9 +1327,13 @@ class Trainer:
     def _micro_losses(
         self, ids: torch.Tensor, mask: torch.Tensor, content: torch.Tensor | None = None,
         positions: torch.Tensor | None = None, teacher_rows=None, layer_energy=None, *,
-        head: bool = True, hidden: bool = True,
+        head: bool = True, hidden: bool = True, module_points=None,
     ):
         """Forward one microbatch; returns (ce_sum, ce_n, kd_sum, kd_n).
+
+        ``module_points`` (head-row path, ``loss.module_output``): the configured points this forward builds the
+        module-output term for -- all of them (None), none (``()``) or a subset (the coefficient diagnostic's
+        passes); the term is left in ``self._micro_module`` (`module_output.ModuleSupervision`).
 
         ``head`` / ``hidden`` False (head-row path only; `_accumulate`'s ``build_unweighted=False``): the CE / KD sums
         (returned as graph-free zeros) or the hidden-state term are not built at all, so no graph of a term weighted 0
@@ -1321,7 +1365,7 @@ class Trainer:
         self._step_nonpad += nonpad
         if self.kd_support is not None:
             return self._row_micro_losses(ids, mask, content, fwd, teacher_rows, layer_energy, head=head,
-                                          hidden=hidden)
+                                          hidden=hidden, module_points=module_points)
         if teacher_rows is not None or layer_energy is not None:
             raise ValueError("a precomputed teacher half exists only on the head-row path (loss.kd_support)")
         if not (head and hidden):
@@ -1344,7 +1388,7 @@ class Trainer:
         return ce_sum, ce_n, kd_sum, kd_n
 
     def _row_micro_losses(self, ids, mask, content, fwd, teacher_rows=None, layer_energy=None, *, head=True,
-                          hidden=True):
+                          hidden=True, module_points=None):
         """`_micro_losses` under `loss.kd_support`: only the loss's rows reach either head.
 
         Both backbones run the whole sequence; the CE rows (the loss mask) and the
@@ -1359,14 +1403,15 @@ class Trainer:
         micro-batch's, from `micro_teacher`); ``layer_energy`` is the step's per-layer target energy a
         ``layer_relative_squared_error_v1`` term is divided by (`hidden_state.layer_energy`).
         """
-        self._micro_hidden = None
-        t = self._teacher_rows(ids, mask, content, fwd, hidden=hidden) if teacher_rows is None else teacher_rows
+        self._micro_hidden = self._micro_module = None
+        t = (self._teacher_rows(ids, mask, content, fwd, hidden=hidden, module_points=module_points)
+             if teacher_rows is None else teacher_rows)
         if t is None:
             zero = torch.zeros((), device=ids.device)
             return zero, 0, zero, 0
         return self._student_rows(ids, fwd, t, layer_energy, head=head, hidden=hidden)
 
-    def _teacher_rows(self, ids, mask, content, fwd, *, hidden: bool = True):
+    def _teacher_rows(self, ids, mask, content, fwd, *, hidden: bool = True, module_points=None):
         """The teacher half of `_row_micro_losses`: the rows, the teacher's Top-K sketch and, under
         ``loss.hidden_state`` (unless ``hidden`` is False), its layer outputs at the KD rows (no graph). None when the
         micro-batch has no row."""
@@ -1380,9 +1425,16 @@ class Trainer:
             return None
         chunk = loss_cfg.get("kd_chunk", KD_CHUNK_DEFAULT)
         temperature = float(loss_cfg["kd_temperature"])
-        h_rows = hidden_targets = None
+        h_rows = hidden_targets = module_targets = None
+        module_built = self.module_layout.built(module_points) if self.module_cfg else ()
         with torch.no_grad(), self._autocast():
-            if self.hidden_cfg and hidden:
+            if module_built:
+                #: the teacher's module outputs at the KD rows, taken in the same forward its head rows come from;
+                #: they wait in the host buffers this micro-batch now leases (released by `_release_module`)
+                with MO.capture_teacher(self.module_layout, HS.flat_rows(kd_pos), self.module_buffers,
+                                        points=module_built, record=self._record_module) as module_targets:
+                    t_hidden = topk_kd.head_rows(self.teacher, ids, rows, **fwd)
+            elif self.hidden_cfg and hidden:
                 #: the teacher's layer outputs at the KD rows, taken in the same forward its head rows come from
                 h_rows = HS.flat_rows(kd_pos)
                 with HS.capture_layer_outputs(self.teacher, HS.teacher_layers(self.hidden_pairs), h_rows) as got:
@@ -1395,7 +1447,7 @@ class Trainer:
                                             temperature=temperature, chunk=chunk)
         del t_hidden
         return SimpleNamespace(ce_pos=ce_pos, kd_pos=kd_pos, rows=rows, targets=ids[:, 1:][rows], sketch=sketch,
-                               h_rows=h_rows, hidden_targets=hidden_targets)
+                               h_rows=h_rows, hidden_targets=hidden_targets, module_targets=module_targets)
 
     def _student_rows(self, ids, fwd, t, layer_energy=None, *, head: bool = True, hidden: bool = True):
         """The student half of `_row_micro_losses` on the teacher half ``t``: (ce_sum, ce_n, kd_sum, kd_n). ``head``
@@ -1419,11 +1471,18 @@ class Trainer:
             t.hidden_targets = None                  #: from here the supervision (then the graph) holds them
             student_kw = {"hidden_supervision": supervision}
         kd_rows = kd_pos[rows]
-        with self._autocast():
+        msup = None
+        if getattr(t, "module_targets", None) is not None:
+            msup = MO.ModuleSupervision(t.module_targets, record_rows=self._record_module)
+            t.module_targets = None                  #: from here the supervision (then the graph) holds them
+            self._micro_module = msup                #: released by the caller (`_release_module`), even on failure
+        with self._autocast(), (msup.attach() if msup is not None else nullcontext()):
             s_hidden = topk_kd.head_rows(self.student, ids, rows, **fwd, **student_kw)
         if supervision is not None:
             supervision.finish()
             self._micro_hidden = supervision
+        if msup is not None:
+            msup.finish()
         if not head:
             #: CE and KD weighted 0 (the monitor's auxiliary pass): not built, so no graph of them outlives anything;
             #: the rows' final states (``s_hidden``) are dropped with this frame, before the backward
@@ -1469,6 +1528,7 @@ class Trainer:
     def _monitor_restore(self, snap: dict) -> None:
         self.opt.zero_grad(set_to_none=True)
         self._micro_hidden = None
+        self._release_module()
         self._record_states = False
         torch.set_rng_state(snap["rng"])
         if "cuda_rng" in snap:
@@ -1791,8 +1851,17 @@ class Trainer:
         return {"forward_loss": "backward", "extra_stream": "clip", "clip": "optimizer_step",
                 "optimizer_step": "after the optimizer step"}[done]
 
+    def _release_module(self) -> None:
+        """The micro-batch's module-output supervision dropped and the host buffers returned (idempotent; also after
+        a failure, so the next micro-batch's lease is never refused for an earlier one's)."""
+        if self._micro_module is not None:
+            self._micro_module.release()
+        self._micro_module = None
+        if self.module_buffers is not None:
+            self.module_buffers.release()
+
     def _accumulate(self, bps, micro, ids, mask, content, pos, ce_total, kd_total, weights, mark, *,
-                    build_unweighted: bool = True) -> dict:
+                    build_unweighted: bool = True, module_points=None) -> dict:
         """Every micro-batch's forward and backward of one optimizer step's batch, the gradients summed in ``.grad``:
         ``ce_w x CE / ce_total + kd_w x KD / kd_total + hidden_w x L_hidden`` for ``weights = (ce_w, kd_w,
         hidden_w)``; a term whose weight is 0 is not added (its graph never reaches the backward). `step_once` calls
@@ -1807,9 +1876,18 @@ class Trainer:
         ``build_unweighted=False`` (the gradient monitor's passes, head-row path): a term weighted 0 is not built at
         all -- the CE / KD sums when both weigh 0, the hidden-state term when it weighs 0 -- so no graph exists that
         the backward would leave alive (the weighted terms' gradient is the same: the student's forward is). Training
-        (`step_once`) builds every term, as `objective_gradient` does."""
-        ce_w, kd_w, hidden_w = weights
+        (`step_once`) builds every term, as `objective_gradient` does.
+
+        A fourth weight (``loss.module_output``'s) adds ``module_w x L_aux`` over ``module_points`` (all configured
+        points by default; the point weights stay the configured ones, so a pass over one point measures that point's
+        share of ``L_aux``); each micro-batch's host buffers are returned after its backward, or on any failure."""
+        ce_w, kd_w, hidden_w = weights[:3]
+        module_w = float(weights[3]) if len(weights) > 3 else 0.0
         head, hidden = (True, True) if build_unweighted else (bool(ce_w or kd_w), bool(hidden_w))
+        mpoints = (() if not self.module_cfg else self.module_layout.built(module_points)
+                   if (build_unweighted or module_w) else ())
+        module_total = MO.step_normalizer(kd_total) if mpoints and kd_total else 0
+        module_acc, module_by_term, module_rows, module_records = 0.0, {}, 0, []
         self._step_positions = self._step_nonpad = 0
         self._step_kd_diag = {"rows": 0, "teacher_tail_mass": 0.0, "target_in_support": 0}
         ce_acc = kd_acc = 0.0
@@ -1839,86 +1917,125 @@ class Trainer:
                 None if content is None else content[i : i + micro].to(self.device)
             )
             mpos = None if pos is None else pos[i : i + micro].to(self.device)
-            if layer_energy is not None:
-                ce_sum, _, kd_sum, _ = self._micro_losses(mids, mmask, mcontent, mpos, teacher_rows=teachers[k],
-                                                          layer_energy=layer_energy, head=head, hidden=hidden)
-                teachers[k] = None                   #: this micro-batch's teacher half now lives in its graph only
-            elif head and hidden:
-                ce_sum, _, kd_sum, _ = self._micro_losses(mids, mmask, mcontent, mpos)
-            else:
-                ce_sum, _, kd_sum, _ = self._micro_losses(mids, mmask, mcontent, mpos, head=head, hidden=hidden)
-            loss = torch.zeros((), device=self.device)
-            if ce_total > 0 and ce_w:
-                loss = loss + ce_w * ce_sum / ce_total
-            if kd_total > 0 and kd_w:
-                loss = loss + kd_w * kd_sum / kd_total
-            sup = self._micro_hidden if self.hidden_cfg else None
-            if sup is not None and hidden_total > 0 and sup.loss_sum is not None and hidden_w:
-                loss = loss + float(hidden_w) * sup.loss_sum / hidden_total
-            #: before the backward, one device sync: CE, KD, the hidden-state sum and the weighted total all finite.
-            #: Only DETACHED scalars are kept for it. The terms themselves would hold, until the next micro-batch's
-            #: forward, the graph of every branch this backward does not reach -- a term weighted 0, as in the
-            #: gradient monitor's passes (`gradient_monitor_batch`), keeps its saved tensors alive -- so the two
-            #: micro-batches' memory would overlap.
-            checked = {"ce_sum": ce_sum.detach(), "kd_sum": kd_sum.detach(), "loss": loss.detach()}
-            if sup is not None and sup.loss_sum is not None:
-                checked["hidden_sum"] = sup.loss_sum.detach()
-            ok = torch.stack([torch.isfinite(v).all() for v in checked.values()]).tolist()
-            if not all(ok):
-                evidence = {"source": "micro_batch_loss", "micro": i // micro,
-                            "values": {k: json_number(v) for k, v in checked.items()},
-                            "weights": {"ce": float(ce_w), "kd": float(kd_w), "hidden": float(hidden_w)},
-                            "normalizers": {"ce_total": ce_total, "kd_total": kd_total, "hidden_total": hidden_total},
-                            **({"hidden_by_layer": {str(k): json_number(v) for k, v in sorted(sup.by_layer.items())}}
-                               if sup is not None else {})}
-                bad = [k for k, f in zip(checked, ok) if not f]
-                #: the error's traceback holds this frame: none of the micro-batch's graph travels with it
-                self._micro_hidden = sup = None
-                del loss, ce_sum, kd_sum, checked
-                raise NonFiniteTrainingError(f"micro-batch {i // micro}: non-finite {bad}", evidence)
-            mark("forward_loss", i // micro)
-            if loss.requires_grad:
-                loss.backward()
-            if stashed:
-                self.grad_offload.restore()
-            mark("backward", i // micro)
-            ce_acc += float(ce_sum.detach())
-            kd_acc += float(kd_sum.detach())
-            if sup is not None and sup.loss_sum is not None:
-                hidden_acc += float(sup.loss_sum.detach())
-                for k2, v in sup.by_layer.items():
-                    hidden_by_layer[k2] = hidden_by_layer.get(k2, 0.0) + float(v)
-                for k2, v in sup.sq_by_layer.items():
-                    hidden_sq[k2] = hidden_sq.get(k2, 0.0) + v
-                for k2, v in sup.energy_by_layer.items():
-                    hidden_energy[k2] = hidden_energy.get(k2, 0.0) + v
-                if sup.record_states:
-                    for k2, v in sup.states_by_layer.items():
-                        hidden_states[k2] = [a + b for a, b in zip(hidden_states.get(k2, [0.0] * len(v)), v)]
-                    hidden_rows += sup.count // max(len(sup.by_layer), 1)
-            #: nothing of this micro-batch outlives its backward: not its hidden supervision (the local ``sup`` as
-            #: well as the attribute), not the graph of a term the backward did not reach (``ce_sum`` / ``kd_sum``
-            #: in the monitor's auxiliary pass, the hidden-state sum in its base pass) -- the next micro-batch's
-            #: forward and the optimizer step run after this line
-            self._micro_hidden = sup = None
-            del loss, ce_sum, kd_sum, checked
+            try:
+                self._micro_step(k, i, micro, mids, mmask, mcontent, mpos, teachers, layer_energy, head, hidden,
+                                 mpoints, stashed, ce_total, kd_total, hidden_total, module_total, weights, mark)
+                ce_sum, kd_sum, sup, msup = self._micro_out
+                self._micro_out = None
+                ce_acc += float(ce_sum.detach())
+                kd_acc += float(kd_sum.detach())
+                if msup is not None:
+                    module_rows += msup.rows
+                    for k2, v in msup.by_term.items():
+                        module_by_term[k2] = module_by_term.get(k2, 0.0) + v
+                        module_acc += self.module_layout.weights[k2[1]] * v
+                    if msup.record_rows:
+                        module_records.append({"rows": msup.rows, "per_row": msup.per_row,
+                                               "energies": msup.t.energies})
+                if sup is not None and sup.loss_sum is not None:
+                    hidden_acc += float(sup.loss_sum.detach())
+                    for k2, v in sup.by_layer.items():
+                        hidden_by_layer[k2] = hidden_by_layer.get(k2, 0.0) + float(v)
+                    for k2, v in sup.sq_by_layer.items():
+                        hidden_sq[k2] = hidden_sq.get(k2, 0.0) + v
+                    for k2, v in sup.energy_by_layer.items():
+                        hidden_energy[k2] = hidden_energy.get(k2, 0.0) + v
+                    if sup.record_states:
+                        for k2, v in sup.states_by_layer.items():
+                            hidden_states[k2] = [a + b for a, b in zip(hidden_states.get(k2, [0.0] * len(v)), v)]
+                        hidden_rows += sup.count // max(len(sup.by_layer), 1)
+                #: nothing of this micro-batch outlives its backward: not its hidden supervision (the local ``sup``
+                #: as well as the attribute), not the graph of a term the backward did not reach (``ce_sum`` /
+                #: ``kd_sum`` in the monitor's auxiliary pass, the hidden-state sum in its base pass) -- the next
+                #: micro-batch's forward and the optimizer step run after this line
+                self._micro_hidden = sup = msup = None
+                del ce_sum, kd_sum
+            finally:
+                self._micro_out = None
+                self._release_module()
         return {"ce": ce_acc, "kd": kd_acc, "hidden": hidden_acc, "hidden_total": hidden_total,
                 "hidden_by_layer": hidden_by_layer, "hidden_sq_by_layer": hidden_sq,
                 "hidden_energy_by_layer": hidden_energy, "layer_energy": layer_energy,
-                "hidden_states_by_layer": hidden_states, "hidden_rows": hidden_rows}
+                "hidden_states_by_layer": hidden_states, "hidden_rows": hidden_rows,
+                "module": module_acc, "module_total": module_total, "module_by_term": module_by_term,
+                "module_rows": module_rows, "module_points": list(mpoints), "module_records": module_records}
+
+    def _micro_step(self, k, i, micro, mids, mmask, mcontent, mpos, teachers, layer_energy, head, hidden, mpoints,
+                    stashed, ce_total, kd_total, hidden_total, module_total, weights, mark) -> None:
+        """One micro-batch of `_accumulate`: its forward, the finiteness check of its terms and its backward; leaves
+        ``(ce_sum, kd_sum, hidden supervision, module supervision)`` in ``self._micro_out``."""
+        ce_w, kd_w, hidden_w = weights[:3]
+        module_w = float(weights[3]) if len(weights) > 3 else 0.0
+        if layer_energy is not None:
+            ce_sum, _, kd_sum, _ = self._micro_losses(mids, mmask, mcontent, mpos, teacher_rows=teachers[k],
+                                                      layer_energy=layer_energy, head=head, hidden=hidden)
+            teachers[k] = None                   #: this micro-batch's teacher half now lives in its graph only
+        elif head and hidden and not self.module_cfg:
+            ce_sum, _, kd_sum, _ = self._micro_losses(mids, mmask, mcontent, mpos)
+        else:
+            ce_sum, _, kd_sum, _ = self._micro_losses(mids, mmask, mcontent, mpos, head=head, hidden=hidden,
+                                                      module_points=mpoints)
+        loss = torch.zeros((), device=self.device)
+        if ce_total > 0 and ce_w:
+            loss = loss + ce_w * ce_sum / ce_total
+        if kd_total > 0 and kd_w:
+            loss = loss + kd_w * kd_sum / kd_total
+        sup = self._micro_hidden if self.hidden_cfg else None
+        if sup is not None and hidden_total > 0 and sup.loss_sum is not None and hidden_w:
+            loss = loss + float(hidden_w) * sup.loss_sum / hidden_total
+        msup = self._micro_module if self.module_cfg else None
+        if msup is not None and module_total > 0 and msup.loss_sum is not None and module_w:
+            loss = loss + module_w * msup.loss_sum / module_total
+        #: before the backward, one device sync: CE, KD, the hidden-state sum and the weighted total all finite.
+        #: Only DETACHED scalars are kept for it. The terms themselves would hold, until the next micro-batch's
+        #: forward, the graph of every branch this backward does not reach -- a term weighted 0, as in the
+        #: gradient monitor's passes (`gradient_monitor_batch`), keeps its saved tensors alive -- so the two
+        #: micro-batches' memory would overlap. (The module-output sum was checked per term at its `finish`.)
+        checked = {"ce_sum": ce_sum.detach(), "kd_sum": kd_sum.detach(), "loss": loss.detach()}
+        if sup is not None and sup.loss_sum is not None:
+            checked["hidden_sum"] = sup.loss_sum.detach()
+        if msup is not None and msup.loss_sum is not None:
+            checked["module_sum"] = msup.loss_sum.detach()
+        ok = torch.stack([torch.isfinite(v).all() for v in checked.values()]).tolist()
+        if not all(ok):
+            evidence = {"source": "micro_batch_loss", "micro": i // micro,
+                        "values": {k2: json_number(v) for k2, v in checked.items()},
+                        "weights": {"ce": float(ce_w), "kd": float(kd_w), "hidden": float(hidden_w),
+                                    **({"module": module_w} if self.module_cfg else {})},
+                        "normalizers": {"ce_total": ce_total, "kd_total": kd_total, "hidden_total": hidden_total,
+                                        **({"module_total": module_total} if self.module_cfg else {})},
+                        **({"hidden_by_layer": {str(k2): json_number(v) for k2, v in sorted(sup.by_layer.items())}}
+                           if sup is not None else {}),
+                        **({"module_by_term": {f"{l}:{p}": json_number(v) for (l, p), v in
+                                               sorted(msup.by_term.items())}} if msup is not None else {})}
+            bad = [k2 for k2, f in zip(checked, ok) if not f]
+            #: the error's traceback holds this frame: none of the micro-batch's graph travels with it
+            self._micro_hidden = sup = msup = None
+            del loss, ce_sum, kd_sum, checked
+            raise NonFiniteTrainingError(f"micro-batch {i // micro}: non-finite {bad}", evidence)
+        mark("forward_loss", i // micro)
+        if loss.requires_grad:
+            loss.backward()
+        if stashed:
+            self.grad_offload.restore()
+        mark("backward", i // micro)
+        del loss, checked
+        self._micro_out = (ce_sum, kd_sum, sup, msup)
 
     def _step_body(self, cfg, bps, micro, loss_cfg, ids, mask, content, pos, ce_total, kd_total, lr, mark) -> dict:
         self._memory_phase = (None, None)
         self.student.train()
         self.opt.zero_grad(set_to_none=True)
         hidden_w = float(self.hidden_cfg["weight"]) if self.hidden_cfg else 0.0
+        module_w = float(self.module_cfg["weight"]) if self.module_cfg else 0.0
+        weights = (loss_cfg["ce_weight"], loss_cfg["kd_weight"], hidden_w) + ((module_w,) if self.module_cfg else ())
         try:
-            acc = self._accumulate(bps, micro, ids, mask, content, pos, ce_total, kd_total,
-                                   (loss_cfg["ce_weight"], loss_cfg["kd_weight"], hidden_w), mark)
+            acc = self._accumulate(bps, micro, ids, mask, content, pos, ce_total, kd_total, weights, mark)
         except NonFiniteTrainingError as exc:
             raise self._refuse(exc.evidence, str(exc), lr) from exc
         except HS.NonFiniteHiddenState as exc:
-            raise self._refuse({"source": "hidden_state", "layers": exc.layers}, str(exc), lr) from exc
+            raise self._refuse({"source": "module_output" if self.module_cfg else "hidden_state",
+                                "layers": exc.layers}, str(exc), lr) from exc
         ce_acc, kd_acc = acc["ce"], acc["kd"]
         hidden_total, hidden_acc, hidden_by_layer = acc["hidden_total"], acc["hidden"], acc["hidden_by_layer"]
         # The extra stream joins the *same* update. It is deliberately after the
@@ -1957,15 +2074,25 @@ class Trainer:
         ce_mean = ce_acc / ce_total if ce_total else None
         kd_mean = kd_acc / kd_total if kd_total else None
         hidden_mean = hidden_acc / hidden_total if hidden_total else None
+        module_mean = acc["module"] / acc["module_total"] if acc["module_total"] else None
         total = sum(
             w * m
             for w, m in (
                 (loss_cfg["ce_weight"], ce_mean),
                 (loss_cfg["kd_weight"], kd_mean),
                 ((self.hidden_cfg or {}).get("weight", 0.0), hidden_mean),
+                ((self.module_cfg or {}).get("weight", 0.0), module_mean),
             )
             if m is not None
         )
+        if self.module_cfg:
+            #: the module-output term beside CE and KD (`loss` includes it with its weight): L_aux, per point its mean
+            #: relative squared error over its blocks and the step's KD rows, and per point and block
+            summ = MO.summarize(acc["module_by_term"], kd_total, self.module_layout)
+            extra_metrics["module"] = round(module_mean, 6) if module_mean is not None else None
+            extra_metrics["module_weight"] = module_w
+            extra_metrics["module_by_point"] = summ.get("by_point")
+            extra_metrics["module_by_point_layer"] = summ.get("by_point_layer")
         if self.hidden_cfg:
             #: the hidden-state term beside CE and KD (`loss` includes it with its weight); per student layer its
             #: mean relative squared error over the step's KD rows
@@ -2028,6 +2155,7 @@ class Trainer:
         ce_s = kd_s = 0.0
         ce_n = kd_n = 0
         h_s, h_n, h_layers, h_sq, h_en = 0.0, 0, {}, {}, {}
+        m_terms, m_rows = {}, 0
         for i in range(0, n, micro):
             ids = val_ids[i : i + micro].to(self.device)
             mask = val_mask[i : i + micro].to(self.device)
@@ -2036,7 +2164,15 @@ class Trainer:
                 else val_content[i : i + micro].to(self.device)
             )
             pos = None if val_pos is None else val_pos[i : i + micro].to(self.device)
-            ce_sum, cn, kd_sum, kn = self._micro_losses(ids, mask, content, pos)
+            try:
+                ce_sum, cn, kd_sum, kn = self._micro_losses(ids, mask, content, pos)
+                msup = self._micro_module if self.module_cfg else None
+                if msup is not None:
+                    m_rows += msup.rows
+                    for k, v in msup.by_term.items():
+                        m_terms[k] = m_terms.get(k, 0.0) + v
+            finally:
+                self._release_module()          #: no backward follows: the host buffers are returned at once
             ce_s += float(ce_sum)
             ce_n += cn
             kd_s += float(kd_sum)
@@ -2060,6 +2196,11 @@ class Trainer:
             out["val_ppl"] = round(math.exp(min(ce_s / ce_n, 30.0)), 4)
         if kd_n:
             out["val_kd"] = round(kd_s / kd_n, 6)
+        if self.module_cfg and m_rows:
+            summ = MO.summarize(m_terms, m_rows, self.module_layout)
+            out["val_module"] = summ["aux"]
+            out["val_module_by_point"] = summ["by_point"]
+            out["val_module_by_point_layer"] = summ["by_point_layer"]
         if self.hidden_cfg and h_n and self.hidden_error == HS.TOKEN:
             out["val_hidden"] = round(h_s / h_n, 6)
             out["val_hidden_by_layer"] = HS.summarize_by_layer(h_layers, h_n // len(self.hidden_pairs))
@@ -2198,6 +2339,8 @@ class Trainer:
                     self.kd_support, loss_cfg["kd_scope"], loss_cfg["kd_temperature"])}
                if self.kd_support is not None else {}),
             **({"hidden_state_objective": HS.objective_identity(self.hidden_cfg)} if self.hidden_cfg else {}),
+            **({"module_output_objective": MO.objective_identity(self.module_cfg, self.module_layout)}
+               if self.module_cfg else {}),
             **({"state_probe": {"probe": HS.STATE_PROBE_MEASURES, **self.probe_cfg}} if self.probe_cfg else {}),
             **({"resume_identity": self.resume_identity} if self.resume_identity else {}),
             **({"target_policy": self.target_policy} if self.target_policy else {}),
@@ -2248,6 +2391,7 @@ class Trainer:
         to raise."""
         self.opt.zero_grad(set_to_none=True)
         self._micro_hidden = None
+        self._release_module()
         step = self.step + 1
         doc = {"schema": "aadistill.training.nonfinite_refusal/v1", "step": step, "message": message,
                "lr": None if lr is None else json_number(lr), "config_sha256": self.config_sha,

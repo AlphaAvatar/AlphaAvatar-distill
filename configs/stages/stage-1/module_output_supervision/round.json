@@ -1,0 +1,126 @@
+{
+ "schema": "aadistill.stage1.module_output_supervision.round/v1",
+ "study_id": "MOS",
+ "experiment": "module_output_supervision",
+ "stage": "stage-1",
+ "status": "PREPARED at $0, READY_FOR_REVIEW: nothing granted, issued, measured, trained or evaluated; the coefficient lambda is NOT FROZEN",
+ "decided": {
+  "by": "maintainer brief (2026-12-26 UTC)",
+  "question": "with FAA's Q24 structure, untrained initialization, training data and recovery budget fixed, does supervising every block's attention output and FFN output (each as it is written into the residual stream) against the teacher's improve the recovered model's reasoning and generation behaviour?",
+  "fixed": [
+   "one new candidate only: Q24 + the original CE / KD + a per-token relative MSE on every block's attention output and FFN output",
+   "the one primary comparator is FAA's sealed Q24 CE + KD unit (faa_ffn3200_q24-s20260726): its final and both modes' sets reused after re-checking their identity and protocol, never retrained or regenerated",
+   "Q24's 36 independent decoder blocks, FFN 3,200, 24 query heads, 8 KV heads and every other configuration unchanged; the same untrained initialization bytes (model.safetensors 1d37d5f9...), never the trained Q24 final (8ff9cf7d...)",
+   "the teacher is FAA's hybrid Qwen/Qwen3-4B at its original revision and identity",
+   "no U-FL recurrence, no depth sharing, no end-of-block hidden-state MSE; no attention-only or FFN-only arm, no other normalization, no several coefficients",
+   "seed 20260726 only; a second seed is not prepared",
+   "the recovery recipe of Q24: 9,701 optimizer steps, the same pack, packing, order, truncation and causal attention, batch size 2, micro-batch 1, 2 accumulation steps, AdamW and its schedule, precision, trainable parameters and freezing, CE 0.25 + KD 1.0 (temperature 1.0, assistant scope, Top-200 + tail), the validation cadence, save points, final selection and both modes' evaluation protocol",
+   "the historical coefficient 2.5 (V3-MSE-R's whole-block residual term on a recurrent model) is not carried over: the coefficient is chosen by a rule registered here from a real diagnostic of THIS term, then frozen after review",
+   "the scope is the recovery objective from a fixed initialization: no evaluation of the untrained initialization is planned; FAA's unmeasured initialization damage and recovery stay as they are (an open item for discussion), never rewritten by this design",
+   "$0 preparation only: design, implementation, CPU validation, evidence checks, plans and quotes; the real-number diagnostic and the formal training are two separate requests"
+  ]
+ },
+ "teacher": {
+  "model": "Qwen/Qwen3-4B",
+  "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "root_teacher_id": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c"
+ },
+ "source": {
+  "study": "FAA",
+  "arm": "faa_ffn3200_q24",
+  "unit": "faa_ffn3200_q24-s20260726",
+  "seed": 20260726,
+  "design": "configs/stages/stage-1/ffn_attention_allocation/design.json",
+  "design_sha256": "a9bbab6990795b64c94dd840b219d155caaec78292aca58e7d1ea92db88a0c19",
+  "training_plan": "logs/stages/stage-1/ffn_attention_allocation/plans/training_plan_faa_ffn3200_q24.json",
+  "training_plan_sha256": "b58942b08a0d447928817c8a7bdf9145aba9146790ebfe880630c026a6ca96fc",
+  "init_record": "logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn3200_q24/init_record.json",
+  "init_record_sha256": "b089589b2c82186205b424a2386235b668aa4b9966f7d252ad417fe41b0d88dd",
+  "init_model_safetensors_sha256": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
+  "structures": "logs/stages/stage-1/ffn_attention_allocation/plans/structures.json",
+  "structures_sha256": "f7603eafb4821aab0e4d3fcfef389c705d59bfceaeeb025068df4d14991a900d",
+  "execution": "configs/stages/stage-1/ffn_attention_allocation/execution.json",
+  "training_run": "faa_train_20261223_170329",
+  "finals_record": "logs/stages/stage-1/ffn_attention_allocation/storage/finals_faa_ffn3200_q24.json",
+  "final_model_safetensors_sha256": "8ff9cf7d2653f9928336c515ab0fb2448c02fa3f098360b5cd97c92391fa0de7",
+  "analysis": "logs/stages/stage-1/ffn_attention_allocation/results/faa_analysis.json",
+  "analysis_sha256": "6be118e7f8217889b198f6cfde96e8708c8f0249b9d01b6e02f2c47063e4422e"
+ },
+ "arm": {
+  "name": "mos_q24",
+  "label": "Q24 + CE / KD + per-token relative MSE on every block's attention output and FFN output",
+  "label_zh": "Q24 + 原有 CE / KD + 每层 attention 输出与 FFN 输出的逐 token 相对 MSE",
+  "module_output": {
+   "points": ["attention", "ffn"],
+   "layers": "same_index",
+   "rows": "kd",
+   "error": "relative_squared_error_v1",
+   "combine": "point_mean_of_layer_means",
+   "weight": null,
+   "weight_status": "NOT FROZEN: chosen by the registered rule (diagnostic.coefficient_rule) from the real diagnostic, then frozen after the maintainer's review in coefficient.json; until then no formal plan exists and the issue refuses"
+  }
+ },
+ "diagnostic": {
+  "batches": {
+   "n": 8,
+   "rule": "optimizer steps floor(k x 9701 / 8), k = 0..7, of seed 20260726's training stream (aadistill.training.train.stream_block_indices over the pack's 6,467 packed sequences): batches the formal run itself trains on, fixed before any reading and the same for every pass (V3-MSE's batch rule, the same pack and seed)"
+  },
+  "never_read": "eval-set-1 (every unit) and the validation sequences: no coefficient is chosen on an evaluation result",
+  "engineering": {
+   "weight": 1.0,
+   "weight_role": "engineering only: peak memory and step time do not depend on the coefficient; never a candidate and never trained on",
+   "typical_steps": 6,
+   "worst_case_steps": 3,
+   "worst_case_rule": "the two packed sequences with the most KD rows in the pack, as one batch, every step"
+  },
+  "coefficient_rule": {
+   "id": "mos.lambda.gradient_ratio_v1",
+   "target_ratio": 0.25,
+   "statistic": "rho_k = ||g_aux,k|| / ||g_b,k|| on batch k at the untrained initialization, with g_b the gradient of 0.25 CE + KD and g_aux the gradient of L_aux (weight 1), both pre-clip, through the trainer's own accumulation",
+   "value": "lambda = target_ratio / median_k rho_k, rounded half-up to two significant digits",
+   "why": "the auxiliary gradient a quarter of the base gradient's norm at the initialization the training starts from: large enough to move the student, small enough that CE + KD stay the main objective (V3-MSE reported the same target-ratio column; its accepted coefficient gave 0.22). Read at the untrained init only; the trained Q24 final is never a reading point (another state, another training budget)",
+   "frozen_by": "the maintainer's review of the diagnostic result: coefficient.json is written then (diagnostic.py freeze), binding the result file and the rule by sha256; nothing in training changes it (no schedule, no adaptation)"
+  },
+  "suitability": {
+   "rule": "each criterion is read before the coefficient; any failure means the rule gives NO coefficient and the report proposes a revision of the definition for review (never an automatic switch to another loss)",
+   "criteria": {
+    "computable": "every term of every batch computed: no zero, non-finite or inverse-overflowing teacher energy and no non-finite loss",
+    "low_energy_error_share_max": 0.10,
+    "low_energy_error_share_rule": "per point, pooled over the batches: the (block, row) units in the lowest 1% of teacher energy within their module carry at most this share of that point's summed relative error",
+    "single_unit_share_max": 0.01,
+    "single_unit_share_rule": "no one (block, point, row) unit carries more than this share of a batch's L_aux",
+    "low_energy_gradient_share_max": 0.10,
+    "low_energy_gradient_share_rule": "per point, pooled: the same lowest-1% units carry at most this share of the summed squared module-output gradient, sum_u ||d r_u / d s_u||^2 = sum_u 4 r_u / ||t_u||^2",
+    "batch_spread_max": 3.0,
+    "batch_spread_rule": "max_k rho_k / min_k rho_k",
+    "point_cancellation_min": 0.5,
+    "point_cancellation_rule": "pooled over the batches, ||g_A + g_F||^2 / (||g_A||^2 + ||g_F||^2) (equivalently cos(g_A, g_F) >= -0.25): the two points' gradients do not largely cancel",
+    "linearity_max": 0.01,
+    "linearity_rule": "per batch, ||g_aux - (g_A + g_F)|| / ||g_aux||, the whole term's pass against the two points' passes (an implementation check; GPU nondeterminism only)"
+   },
+   "reported_not_gated": "cos(g_b, g_aux), cos(g_b, g_A), cos(g_b, g_F), each point's own ratio to g_b, the per-block error distribution and the per-parameter-group shares (the groups split one term's gradient by parameters: they are not separate losses)"
+  }
+ },
+ "seed": 20260726,
+ "kinds": {
+  "diag": "mos_diag",
+  "train": "mos_train"
+ },
+ "gpu": {
+  "type": "NVIDIA L40S",
+  "price_bound_usd_per_hour": 1.11,
+  "count": 1,
+  "container_disk_gb": {
+   "diag": 100,
+   "train": 150,
+   "rule": "registered here; the launcher refuses a larger --disk-gb without the maintainer's approval"
+  },
+  "a100": "never from an estimate: only after a measured L40S out-of-memory that survives the registered memory steps, as a separate proposal (AGENTS.md P8.2)"
+ },
+ "storage": {
+  "relay_prefix_root": "durable/stage1_module_output_supervision",
+  "pod_root": "/workspace/module_output_supervision",
+  "local_store": "~/aad-artifacts/stage1_module_output_supervision"
+ },
+ "authorizes": "nothing"
+}

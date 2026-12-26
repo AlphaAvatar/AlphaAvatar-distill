@@ -1,0 +1,114 @@
+{
+ "schema": "aadistill.stage1.module_output_supervision.evidence/v1",
+ "checked_utc": "2026-12-26T08:19:54Z",
+ "pins": {
+  "design": {
+   "path": "configs/stages/stage-1/ffn_attention_allocation/design.json",
+   "sha256": "a9bbab6990795b64c94dd840b219d155caaec78292aca58e7d1ea92db88a0c19",
+   "pinned": "a9bbab6990795b64c94dd840b219d155caaec78292aca58e7d1ea92db88a0c19",
+   "equal": true
+  },
+  "training_plan": {
+   "path": "logs/stages/stage-1/ffn_attention_allocation/plans/training_plan_faa_ffn3200_q24.json",
+   "sha256": "b58942b08a0d447928817c8a7bdf9145aba9146790ebfe880630c026a6ca96fc",
+   "pinned": "b58942b08a0d447928817c8a7bdf9145aba9146790ebfe880630c026a6ca96fc",
+   "equal": true
+  },
+  "init_record": {
+   "path": "logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn3200_q24/init_record.json",
+   "sha256": "b089589b2c82186205b424a2386235b668aa4b9966f7d252ad417fe41b0d88dd",
+   "pinned": "b089589b2c82186205b424a2386235b668aa4b9966f7d252ad417fe41b0d88dd",
+   "equal": true
+  },
+  "structures": {
+   "path": "logs/stages/stage-1/ffn_attention_allocation/plans/structures.json",
+   "sha256": "f7603eafb4821aab0e4d3fcfef389c705d59bfceaeeb025068df4d14991a900d",
+   "pinned": "f7603eafb4821aab0e4d3fcfef389c705d59bfceaeeb025068df4d14991a900d",
+   "equal": true
+  },
+  "analysis": {
+   "path": "logs/stages/stage-1/ffn_attention_allocation/results/faa_analysis.json",
+   "sha256": "6be118e7f8217889b198f6cfde96e8708c8f0249b9d01b6e02f2c47063e4422e",
+   "pinned": "6be118e7f8217889b198f6cfde96e8708c8f0249b9d01b6e02f2c47063e4422e",
+   "equal": true
+  }
+ },
+ "initialization": {
+  "record_status": "COMPLETE",
+  "arm": "faa_ffn3200_q24",
+  "model_safetensors_sha256": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
+  "plan_binds": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
+  "relay": {
+   "relay": "AlphaAvatar/aadistill-artifacts",
+   "prefix": "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/init/9acc2833afc7d844",
+   "files_sha256": {
+    "init/model.safetensors": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
+    "init/config.json": "d9c2db82b99cc38234dc7a3fb33685b68b63bbe8d17c136a30be0fd78edb6e31"
+   }
+  },
+  "relay_verified_at_build": true,
+  "equal": true
+ },
+ "teacher": {
+  "plan": {
+   "model_id": "Qwen/Qwen3-4B",
+   "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+   "dtype": "bfloat16"
+  },
+  "round": {
+   "model": "Qwen/Qwen3-4B",
+   "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+   "root_teacher_id": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c"
+  },
+  "equal": true,
+  "weights_sha256": {
+   "model-00001-of-00003.safetensors": "328a91d3122359d5547f9d79521205bc0a46e1f79a792dfe650e99fc2d651223",
+   "model-00002-of-00003.safetensors": "6cd087b316306a68c562436b5492edbcf6e16c6dba3a1308279caa5a58e21ca5",
+   "model-00003-of-00003.safetensors": "e4bf436957184f4eeb86a80e9db394503f1f56446b2e6b7edeac5b81470f4ca1"
+  }
+ },
+ "training_run": {
+  "run": "faa_train_20261223_170329",
+  "config_sha256_recorded": "68ebea6131b38f3a2d64e3ef677312081c9fb31958c4f783c374847b6cb7f570",
+  "config_sha256_of_the_plan_unit": "68ebea6131b38f3a2d64e3ef677312081c9fb31958c4f783c374847b6cb7f570",
+  "equal": true,
+  "completed_all_steps": true,
+  "final_step": 9701,
+  "planned_total_steps": 9701
+ },
+ "final": {
+  "model_safetensors_sha256": "8ff9cf7d2653f9928336c515ab0fb2448c02fa3f098360b5cd97c92391fa0de7",
+  "verified": true,
+  "kept_on": "relay",
+  "prefix": "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992",
+  "equal": true
+ },
+ "comparator": {
+  "unit": "faa_ffn3200_q24-s20260726",
+  "sets": {
+   "H-T": {
+    "dir": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_train_20261223_170329/store/out/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/evaluation_thinking/generations",
+    "complete": true,
+    "protocol_digest": "030ba2acc585c3a02e09c843e148a13dce09452f47160edc8e921d0344721fa2",
+    "bound_to_the_final": true,
+    "faa_analysis_static_correct": 225,
+    "rescored_static_correct": 225,
+    "rescored_n": 570,
+    "rescore_equal": true
+   },
+   "H-N": {
+    "dir": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_train_20261223_170329/store/out/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/evaluation_non_thinking/generations",
+    "complete": true,
+    "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f",
+    "bound_to_the_final": true,
+    "faa_analysis_static_correct": 208,
+    "rescored_static_correct": 208,
+    "rescored_n": 570,
+    "rescore_equal": true
+   }
+  },
+  "rule": "complete, bound to the pinned final, the registered protocol per mode, and the static core re-scored equal to FAA's analysis: reused, never regenerated"
+ },
+ "problems": [],
+ "ok": true
+}

@@ -404,6 +404,18 @@
    "live_state": null
   },
   {
+   "logical_id": "module_output_supervision",
+   "kind": "experiment",
+   "stage_id": "1",
+   "scripts": "scripts/stages/stage-1/module_output_supervision",
+   "logs": "logs/stages/stage-1/module_output_supervision",
+   "artifacts": null,
+   "configs": "configs/stages/stage-1/module_output_supervision",
+   "data": null,
+   "docs": "docs/stages/stage-1/module_output_supervision",
+   "live_state": null
+  },
+  {
    "logical_id": "reasoning_data",
    "kind": "experiment",
    "stage_id": "2",

@@ -90,8 +90,9 @@ Pods no run record created stay listed as such (`provider_billing.py report` sep
 | [`stages/stage-1/depth_recurrence`](stages/stage-1/depth_recurrence/budget/README.md) | 8 | 49 | 0 | 3 |  |
 | [`stages/stage-1/depth_residual_selection`](stages/stage-1/depth_residual_selection/budget/README.md) | 2 | 5 | 0 | 0 |  |
 | [`stages/stage-1/families/d_series`](stages/stage-1/families/d_series/budget/README.md) | 0 | 13 | 0 | 0 |  |
-| [`stages/stage-1/ffn_attention_allocation`](stages/stage-1/ffn_attention_allocation/budget/README.md) | 2 | 4 | 0 | 0 |  |
+| [`stages/stage-1/ffn_attention_allocation`](stages/stage-1/ffn_attention_allocation/budget/README.md) | 2 | 5 | 0 | 0 |  |
 | [`stages/stage-1/measurement`](stages/stage-1/measurement/budget/README.md) | 4 | 5 | 0 | 0 |  |
+| [`stages/stage-1/module_output_supervision`](stages/stage-1/module_output_supervision/budget/README.md) | 0 | 1 | 0 | 0 |  |
 | [`stages/stage-1/phase_a`](stages/stage-1/phase_a/budget/README.md) | 6 | 32 | 1 | 0 |  |
 | [`stages/stage-1/phase_a3`](stages/stage-1/phase_a3/budget/README.md) | 1 | 2 | 6 | 0 |  |
 | [`stages/stage-1/phase_b`](stages/stage-1/phase_b/budget/README.md) | 0 | 20 | 12 | 0 |  |

@@ -254,6 +254,17 @@ class ArchitectureAdapter(ABC):
         """Linears that *write* the residual stream, by role name."""
         raise UnsupportedCapability(f"{self.family} adapter has no stream writers")
 
+    def residual_writes(self, block: Any) -> dict[str, Any]:
+        """The modules whose OUTPUT tensor the block adds, unchanged, into the residual stream, by point:
+        ``"attention"`` (the attention sublayer's output) and ``"ffn"`` (the FFN sublayer's output).
+
+        Stricter than `stream_out_projections`: a family that scales, norms or gates a projection's output before
+        its residual add (a post-sublayer norm, a layer scale) does not satisfy it with that projection and must
+        name the module whose output is what is added, or not implement this. Read by module-output distillation
+        (`aadistill.training.module_output`), which hooks these modules' outputs. Added 2026-12-26; it is not a
+        capability tag, so no family's `identity()` changes."""
+        raise UnsupportedCapability(f"{self.family} adapter names no residual writes")
+
     def attn_norm(self, block: Any) -> Any:
         raise UnsupportedCapability(f"{self.family} adapter has no attention norm")
 

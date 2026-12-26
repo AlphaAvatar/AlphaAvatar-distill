@@ -1,0 +1,79 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "MOS",
+ "status": "proposed",
+ "recorded_utc": "2026-12-26T08:30:42",
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "project_cumulative_cap_usd": 1565.0,
+ "decision": "PENDING",
+ "granted_by": "nobody",
+ "teardown_reserve_usd": 1.0,
+ "authorizes": "nothing: a proposal; the maintainer's grant decides",
+ "kind": "mos_diag",
+ "gpu_count_max": 1,
+ "scope": "the coefficient diagnostic at the untrained Q24 init on the 8 registered training batches (no evaluation set) and the engineering steps (memory and step time of the term on typical and worst-case batches, throwaway copies); nothing trained on, saved, uploaded or selected",
+ "ceiling_usd": 1.8291,
+ "per_session_hard_cap_usd": 1.8291,
+ "kinds": {
+  "mos_diag": {
+   "driver_minutes": 42.3,
+   "expected_usd": 0.82,
+   "per_session_hard_cap_usd": 1.8291,
+   "max_price_per_pod_hour": 1.11
+  }
+ },
+ "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, any datacenter, 100 GB container disk, no network volume",
+ "terms": {
+  "kind": "mos_diag",
+  "gpus": 1,
+  "price_per_hour": 1.11,
+  "container_disk_gb": 100,
+  "parts_minutes_expected": {
+   "fetch_init_and_pack": 3.0,
+   "load_and_identity_checks": 4.0,
+   "batches": 12.0,
+   "engineering": 8.7,
+   "report": 0.5
+  },
+  "basis": {
+   "assumed": {
+    "fetch_init_and_pack": 3.0,
+    "load_and_identity_checks": 4.0,
+    "per_batch": 1.5,
+    "engineering_per_case_load": 1.5,
+    "engineering_step_seconds": 9.0,
+    "report": 0.5
+   },
+   "setup_measured": "5.49 min (Q24's session)",
+   "rule": "per batch: one statistics forward pair and four gradient passes of two micro-batches (V3-MSE's diagnostic measured comparable passes at 8.5 s per step) and the per-tensor Gram with two host-staged fp32 gradients"
+  },
+  "driver_minutes_expected": 28.2,
+  "bound_factor": 1.5,
+  "driver_minutes": 42.3,
+  "expected_minutes_billed": 43.7,
+  "expected_usd": 0.82,
+  "cap": {
+   "hard_terminate_minutes": 96.4,
+   "disk_gb": 100,
+   "billable_minutes": 97.665,
+   "price_per_hour": 1.11,
+   "container_disk_gb": 100,
+   "gpu_usd": 1.8068,
+   "disk_usd": 0.0223,
+   "all_in_usd": 1.8291
+  }
+ },
+ "ceiling_rule": "every attempt inside the one ceiling; a batch already recorded is not re-measured",
+ "funding": {
+  "diag_need_usd": 2.8291,
+  "project_remaining_usd": 19.6865,
+  "balance_usd": 19.6894335317,
+  "diag_shortfall": {
+   "project_cap_usd": 0.0,
+   "balance_usd": 0.0
+  },
+  "no_transfer": "FAA's kind remainders ($1.34 build, $13.84 train) fund nothing: each kind here is funded by its own grant"
+ }
+}

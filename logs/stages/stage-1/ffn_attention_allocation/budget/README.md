@@ -9,7 +9,7 @@ This experiment's money and permission records (`logs/stages/stage-1/ffn_attenti
 * [`approvals/faa_build_grant.json`](approvals/faa_build_grant.json) — granted; project cap $1565.0
 * [`approvals/faa_train_grant.json`](approvals/faa_train_grant.json) — granted; project cap $1565.0
 
-* [`decisions.md`](decisions.md) — decision records: 4 entries, 2026-12-23 .. 2026-12-23
+* [`decisions.md`](decisions.md) — decision records: 5 entries, 2026-12-23 .. 2026-12-24
 
 ## Runs: each cost is its own closeout
 

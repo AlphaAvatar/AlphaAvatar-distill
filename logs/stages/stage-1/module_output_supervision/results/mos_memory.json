@@ -1,0 +1,85 @@
+{
+ "schema": "aadistill.stage1.module_output_supervision.memory/v1",
+ "status": "ESTIMATE, not measured",
+ "objects": [
+  {
+   "object": "teacher targets at the KD rows",
+   "where": "host, pinned (HostBuffers 'teacher')",
+   "size": "terms x rows x width x 2 B",
+   "lifetime": "the teacher's forward of a micro-batch -> that micro-batch's backward; reused by the next micro-batch (one lease at a time)",
+   "bytes_allocated": 3019530240
+  },
+  {
+   "object": "student module outputs at the KD rows",
+   "where": "host, pinned (HostBuffers 'student')",
+   "size": "terms x rows x width x 2 B",
+   "lifetime": "the student's forward -> its backward",
+   "bytes_allocated": 3019530240
+  },
+  {
+   "object": "inverse target energies, KD row indices",
+   "where": "device",
+   "size": "terms x rows x 4 B + rows x 8 B",
+   "lifetime": "teacher forward -> backward",
+   "bytes_at_max_rows": 2359416
+  },
+  {
+   "object": "per-module forward transient",
+   "where": "device",
+   "size": "1024 rows x width x (bf16 gather + fp32 copy + bf16 / fp32 target + fp32 difference + fp32 square)",
+   "lifetime": "one row chunk of one module",
+   "bytes": 52428800
+  },
+  {
+   "object": "per-module backward transient",
+   "where": "device",
+   "size": "the module output's gradient [B x T x width] in its dtype (and autograd's sum with the residual path's), plus one 1024-row chunk",
+   "lifetime": "one module's backward",
+   "bytes": 131072000
+  },
+  {
+   "object": "saved for the backward through autograd's saved-tensor hooks",
+   "where": "-",
+   "size": "nothing (the term's function keeps host views and device indices as attributes)",
+   "lifetime": "-",
+   "bytes": 0
+  },
+  {
+   "object": "the term's parameters, buffers, optimizer state",
+   "where": "-",
+   "size": "nothing: the term adds no module to the model",
+   "lifetime": "-",
+   "bytes": 0
+  }
+ ],
+ "kd_rows_per_sequence": {
+  "min": 67,
+  "median": 1634,
+  "mean": 2033.93,
+  "p99": 7024,
+  "max": 7971
+ },
+ "host_pinned_bytes_at_max_rows": 6039060480,
+ "host_pinned_rule": "two buffers of terms x 8191 rows (micro-batch x (sequence length - 1), the trainer's HostBuffers.max_rows) x width x 2 B, allocated once",
+ "host_transfer_gb_per_micro_batch": {
+  "mean": 3.749,
+  "max": 14.692,
+  "rule": "5 transfers of terms x rows x width x 2 B: teacher D2H, the forward's target H2D and student D2H, the backward's two H2D"
+ },
+ "step_time_ratio_assumed": {
+  "expected": 1.1,
+  "bound": 1.3,
+  "basis": "the transfers above at 12-25 GB/s over two micro-batches of a 6.33 s step, plus the hooks' launches: +5-10% at the mean rows; replaced by the diagnostic's measured ratio"
+ },
+ "q24_measured": {
+  "peak_allocated_gib": 39.714,
+  "peak_reserved_gib": 42.254,
+  "least_device_free_gib": 1.203,
+  "device_total_gib": 44.394,
+  "source": "FAA Q24's train_log.jsonl memory_probe events, steps 1-4 (faa_train_20261223_170329)"
+ },
+ "estimated_device_peak_increase_gib": 0.131,
+ "estimated_least_device_free_gib": 1.072,
+ "estimate_rule": "the per-module backward transient and the kept indices / inverses at the most KD rows on top of Q24's measured peak; the allocator's fragmentation is not modelled -- measured by the engineering steps (worst case: the two sequences with the most KD rows)",
+ "a100": "never from this estimate (AGENTS.md P8.2): only after a measured L40S out-of-memory error that survives the design's training.memory.on_oom steps"
+}
