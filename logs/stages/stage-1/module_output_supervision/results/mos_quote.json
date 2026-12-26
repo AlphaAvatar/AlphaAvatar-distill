@@ -1,40 +1,40 @@
 {
  "schema": "aadistill.stage1.module_output_supervision.quote/v1",
- "recorded_utc": "2026-12-26T10:05:46Z",
+ "recorded_utc": "2026-12-26T10:46:56Z",
  "readings": {
   "position": {
-   "fetched_utc": "2026-12-26T10:05:00+00:00",
+   "fetched_utc": "2026-12-26T10:46:15+00:00",
    "provider_billed_usd": 1545.3101,
-   "committed_usd": 1545.3135,
+   "committed_usd": 1545.8169,
    "project_cap_usd": 1565.0,
-   "project_remaining_usd": 19.6865,
-   "balance_usd": 19.6894335317,
+   "project_remaining_usd": 19.1831,
+   "balance_usd": 19.2401775724,
    "account_pods": [],
    "account_volumes": [],
    "spend_per_hour": 0.0
   },
   "relay": {
    "relay": "AlphaAvatar/aadistill-artifacts",
-   "headroom_bytes": 50532974592,
-   "headroom_gib": 47.062,
-   "refused_at_gib": 47.078,
-   "used_bytes": 43431022336,
-   "used_gib": 40.448,
-   "utc": "2026-12-26T10:05:45Z",
+   "headroom_bytes": 50381979648,
+   "headroom_gib": 46.922,
+   "refused_at_gib": 46.938,
+   "used_bytes": 43582261854,
+   "used_gib": 40.589,
+   "utc": "2026-12-26T10:46:54Z",
    "rule": "LFS batch endpoint bisection with fresh oids in objects of <= 10 GiB (nothing stored); used = the sum of list_lfs_files (the billing basis)",
    "lfs_paths_rule": "[sha256, bytes, paths of the whole tree referencing it] for every LFS path of at least 67108864 B or under ['durable/stage1_depth_recurrence/depth_loop_ufl_merge_mse/', 'durable/stage1_depth_recurrence/depth_loop_rfl_mse/', 'durable/stage1_depth_recurrence/depth_loop_ufl_mse/', 'transfer/stage1_depth_recurrence/ufl_merge_train_20261218_114503/', 'durable/stage1_module_output_supervision/']; 285 smaller paths are in used_bytes only"
   },
   "dev_box": {
    "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
-   "free_bytes": 61042135040,
-   "free_gib": 56.85,
+   "free_bytes": 60654137344,
+   "free_gib": 56.49,
    "peak_evidence_gib": 1.5,
-   "margin_after_peak_gib": 55.35,
-   "utc": "2026-12-26T10:05:45Z",
+   "margin_after_peak_gib": 54.99,
+   "utc": "2026-12-26T10:46:54Z",
    "note": "the filesystem is shared with another project; its use moves without this project"
   },
   "l40s": {
-   "read_utc": "2026-12-26T10:05:46Z",
+   "read_utc": "2026-12-26T10:46:56Z",
    "secure_price_per_hour": 1.09,
    "stock": "Low",
    "datacenters": [
@@ -43,11 +43,15 @@
      "stockStatus": "Low"
     },
     {
-     "dataCenterId": "OC-AU-1",
+     "dataCenterId": "EUR-IS-1",
      "stockStatus": "Low"
     },
     {
-     "dataCenterId": "US-MO-1",
+     "dataCenterId": "EUR-IS-2",
+     "stockStatus": "Low"
+    },
+    {
+     "dataCenterId": "OC-AU-1",
      "stockStatus": "Low"
     },
     {
@@ -123,9 +127,9 @@
    "source": "logs/stages/stage-1/ffn_attention_allocation/runs/faa_train_20261223_170329 (runtime/session.json start, evidence/driver.status, evidence/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/{savepoints,final}.json); measured on one GPU of the pair pod (the FL pair measured 0.3-0.7% step slowdown for two trainers on one pod)"
   },
   "step_time_ratio": {
-   "expected": 1.1,
-   "bound": 1.3,
-   "source": "ASSUMED (memory :: step_time_ratio_assumed) until the diagnostic measures it"
+   "expected": 1.0538,
+   "bound": 1.2539,
+   "source": "MEASURED: the diagnostic's engineering steps (typical batches; the bound the worse of typical and worst-case, + 5%)"
   },
   "attempt_rule": {
    "schema": "aadistill.dmr1.attempt_rule/v1",
@@ -139,19 +143,19 @@
    "closeout_minutes": 10.0,
    "training": {
     "total_steps": 9701,
-    "step_seconds_expected": 8.2555,
+    "step_seconds_expected": 7.9627,
     "monitor_steps": [],
     "monitor_node_seconds": 0.0
    },
    "measured_in": {
     "faa_q24_unit": "faa_train_20261223_170329",
     "step_time_ratio": {
-     "expected": 1.1,
-     "bound": 1.3,
-     "source": "ASSUMED (memory :: step_time_ratio_assumed) until the diagnostic measures it"
+     "expected": 1.0538,
+     "bound": 1.2539,
+     "source": "MEASURED: the diagnostic's engineering steps (typical batches; the bound the worse of typical and worst-case, + 5%)"
     }
    },
-   "basis": "measured: FAA's Q24 unit in faa_train_20261223_170329 (setup-to-train-start, step time, both evaluations, the final's copy), its training x the term's step-time ratio bound 1.3 (ASSUMED (memory :: step_time_ratio_assumed) until the diagnostic measures it); assumed: 30 min for the init's fetch, 10 min closeout; no gradient monitor",
+   "basis": "measured: FAA's Q24 unit in faa_train_20261223_170329 (setup-to-train-start, step time, both evaluations, the final's copy), its training x the term's step-time ratio bound 1.2539 (MEASURED: the diagnostic's engineering steps (typical batches; the bound the worse of typical and worst-case, + 5%)); assumed: 30 min for the init's fetch, 10 min closeout; no gradient monitor",
    "price_usd_per_hour": 1.11,
    "setup_to_train_start_minutes_measured": 1.22
   },
@@ -162,43 +166,43 @@
     "final_copies_minutes": 3.54,
     "post_training_minutes": 127.5
    },
-   "training_need_minutes": 1334.78,
-   "training_window_minutes": 1535.0,
-   "driver_minutes": 1694.3,
-   "unit_deadline_hours": 25.58
+   "training_need_minutes": 1287.44,
+   "training_window_minutes": 1480.6,
+   "driver_minutes": 1639.9,
+   "unit_deadline_hours": 24.68
   },
-  "driver_minutes": 1694.3,
-  "unit_deadline_hours": 25.58,
+  "driver_minutes": 1639.9,
+  "unit_deadline_hours": 24.68,
   "expected_timeline_minutes": {
    "setup": 5.49,
    "setup_to_train_start": 1.22,
    "init_fetch_assumed": 5.0,
-   "training": 1129.43,
+   "training": 1081.99,
    "final_durable": 2.25,
    "evaluation_thinking": 67.85,
    "evaluation_non_thinking": 8.17,
    "session_end": 0.17,
    "closeout": 10.0
   },
-  "expected_pod_minutes": 1229.6,
-  "expected_usd": 23.17,
+  "expected_pod_minutes": 1182.1,
+  "expected_usd": 22.27,
   "expected_rule": "Q24's measured parts, its training x the expected step-time ratio, the init's fetch assumed 5 min (FAA's relay copy, 4.06 GB), a 10 min closeout; one L40S and its Container Disk; the evaluations' generated lengths are the new arm's own and unknown (the bound's 1.5 covers them)",
   "cap": {
-   "hard_terminate_minutes": 1831.0,
+   "hard_terminate_minutes": 1773.9,
    "disk_gb": 150,
-   "billable_minutes": 1832.265,
+   "billable_minutes": 1775.145,
    "price_per_hour": 1.11,
    "container_disk_gb": 150,
-   "gpu_usd": 33.8969,
-   "disk_usd": 0.6271,
-   "all_in_usd": 34.524
+   "gpu_usd": 32.8402,
+   "disk_usd": 0.6075,
+   "all_in_usd": 33.4477
   }
  },
  "storage": {
   "relay": {
    "live": {
-    "used_bytes": 43431022336,
-    "headroom_bytes": 50532974592
+    "used_bytes": 43582261854,
+    "headroom_bytes": 50381979648
    },
    "diag_need_bytes": 0,
    "train_need": {
@@ -295,8 +299,8 @@
    "rule": "the training session's need against the relay's live headroom; FAA's Q24 init is read from FAA's prefix (no new copy); nothing moved, retired or bought here"
   },
   "dev_box": {
-   "free_bytes": 61042135040,
-   "free_gib": 56.85,
+   "free_bytes": 60654137344,
+   "free_gib": 56.49,
    "evidence_bound_bytes": {
     "mos_diag": 536870912,
     "mos_train": 1610612736
@@ -311,24 +315,24 @@
   }
  },
  "funding": {
-  "diag_need_usd": 2.8291,
-  "both_need_usd": 37.3531,
+  "diag_need_usd": 2.3257,
+  "both_need_usd": 35.7734,
   "still_to_spend": {
-   "diag_usd": 1.8291,
-   "train_usd": 34.524,
+   "diag_usd": 1.3257,
+   "train_usd": 33.4477,
    "reserve_usd": 1.0
   },
   "project_cap_usd": 1565.0,
-  "project_remaining_usd": 19.6865,
-  "balance_usd": 19.6894335317,
-  "committed_usd": 1545.3135,
+  "project_remaining_usd": 19.1831,
+  "balance_usd": 19.2401775724,
+  "committed_usd": 1545.8169,
   "diag_shortfall": {
    "project_cap_usd": 0.0,
    "balance_usd": 0.0
   },
   "both_shortfall": {
-   "project_cap_usd": 17.6666,
-   "balance_usd": 17.6637
+   "project_cap_usd": 16.5903,
+   "balance_usd": 16.5332
   },
   "proposed_for_training": {
    "project_cap_raise_usd": 20,

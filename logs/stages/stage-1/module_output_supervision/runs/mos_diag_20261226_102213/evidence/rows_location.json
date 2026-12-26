@@ -1,0 +1,17 @@
+{
+ "schema": "aadistill.stage1.module_output_supervision.rows_location/v1",
+ "run_id": "mos_diag_20261226_102213",
+ "kept_on": "the dev box's out-of-tree store (not in git: 74 MB of float64 / float32 row arrays)",
+ "dir": "/home/ecs-user/aad-artifacts/stage1_module_output_supervision/mos_diag_20261226_102213/store/out/module_output_supervision/rows",
+ "files_sha256": {
+  "step_00000.npz": "112d261d5e600d33cd041c48a891875e61b2fbe4f0d038819d880446d345f5d2",
+  "step_01212.npz": "224958d3946d3bab994811d519d0f1f8ee936db3726f95aeb8d705cd8b239cc8",
+  "step_02425.npz": "a77e6fc073bf6f844c7dd61baf987bb2be4a987227c4a61ff71481bb48314c87",
+  "step_03637.npz": "07d31fe502d867ae8f5f3e1d94e7058acbc2dc8dda31d327a70355d335220d62",
+  "step_04850.npz": "4853a4b043ae9ac5ffe785f063e5acf86bffe556149e428466a64e4bd679068a",
+  "step_06063.npz": "480a08c6c085386a21d4a122275d9d8d7bc6ec09eb2fd98566ad4473b8c096d9",
+  "step_07275.npz": "9291803bf5d174f66695fd2d0636e9312913105454573fd973cff7cf181b6aaf",
+  "step_08488.npz": "0c2279cb4cb3bd4204e2705b9e97da0e5f2ea17201a9b2c55ec4365c23f0f3a6"
+ },
+ "bound_by": "logs/stages/stage-1/module_output_supervision/results/mos_diagnostic.json :: verification.files_sha256 (and each batch record's rows.sha256)"
+}

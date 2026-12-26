@@ -1,0 +1,234 @@
+{
+ "schema": "aadistill.stage1.module_output_supervision.diag.engineering/v1",
+ "run_id": "mos_diag_20261226_102213",
+ "identity": {
+  "design_sha256": "d8d0c8b1529ad6b59f1840a012c690d1c59d597011f0dfc4b052edd6385f3f19",
+  "implementation": {
+   "objective": "module_output_relative_squared_error/v1",
+   "files_sha256": {
+    "src/aadistill/training/module_output.py": "a2f93d21cdfa22393bde75f2aa3f3cd5368db7dc97784043e0fa1ca3f6f4188c",
+    "src/aadistill/training/hidden_state.py": "4a549f28d077fe9accb3ce8bf250812015a766ec42d2aeee2302f8def94f5c68",
+    "src/aadistill/training/train.py": "8bc817289b2fd0a00623110918e286902c6b7224a059c393ac0c6561bf3126af",
+    "scripts/stages/stage-1/module_output_supervision/driver.py": "bf6de0c85458c7fd9bf20f3f2a3b8bf618f90d3b2496a022b65ef163e0d1dcfa"
+   }
+  },
+  "inputs": {
+   "init_model_safetensors_sha256": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
+   "pack_files_sha256": {
+    "blocks.npz": "4c794692a1d6072ced81c2192aa3493b14dab9a6904132a44645c93107cdbfee",
+    "ladder.json": "aaa6fcb0b708f7665c4e7b4f9c8fe94666f024425075984ecf90250b735d0519",
+    "audit.jsonl": "63ad3c7fbc8dd2ca2ee4992565f4f85f79184487dea15c512f41a9d40fb0b598"
+   },
+   "teacher_weights_sha256": {
+    "model-00001-of-00003.safetensors": "328a91d3122359d5547f9d79521205bc0a46e1f79a792dfe650e99fc2d651223",
+    "model-00002-of-00003.safetensors": "6cd087b316306a68c562436b5492edbcf6e16c6dba3a1308279caa5a58e21ca5",
+    "model-00003-of-00003.safetensors": "e4bf436957184f4eeb86a80e9db394503f1f56446b2e6b7edeac5b81470f4ca1"
+   }
+  }
+ },
+ "weight": 1.0,
+ "weight_role": "engineering only: peak memory and step time do not depend on the coefficient; never a candidate and never trained on",
+ "worst_case": {
+  "block_indices": [
+   593,
+   1459
+  ],
+  "kd_rows": [
+   7971,
+   7971
+  ],
+  "rule": "the two packed sequences with the most KD rows in the pack, as one batch, every step"
+ },
+ "cases": {
+  "base_typical": {
+   "steps": [
+    {
+     "seconds": 6.297104120254517,
+     "kd_positions": 4584,
+     "grad_norm": 1909.019,
+     "module": null,
+     "loss": 12.9386
+    },
+    {
+     "seconds": 6.059504508972168,
+     "kd_positions": 3601,
+     "grad_norm": 1570.0646,
+     "module": null,
+     "loss": 11.138749
+    },
+    {
+     "seconds": 5.778696537017822,
+     "kd_positions": 1046,
+     "grad_norm": 2774.4583,
+     "module": null,
+     "loss": 11.037355
+    },
+    {
+     "seconds": 5.938778400421143,
+     "kd_positions": 2568,
+     "grad_norm": 1327.4878,
+     "module": null,
+     "loss": 12.858796
+    },
+    {
+     "seconds": 5.9332685470581055,
+     "kd_positions": 2431,
+     "grad_norm": 2573.791,
+     "module": null,
+     "loss": 16.456239
+    },
+    {
+     "seconds": 6.286240577697754,
+     "kd_positions": 4759,
+     "grad_norm": 1640.0724,
+     "module": null,
+     "loss": 9.653155
+    }
+   ],
+   "memory_after": {
+    "allocated_gib": 33.394,
+    "peak_allocated_gib": 39.714,
+    "reserved_gib": 42.236,
+    "peak_reserved_gib": 42.236,
+    "device_free_gib": 1.618,
+    "device_total_gib": 44.394
+   },
+   "peak_allocated_gib": 39.714,
+   "peak_reserved_gib": 42.236,
+   "module_host_buffer_bytes": 0,
+   "status": "OK"
+  },
+  "module_typical": {
+   "steps": [
+    {
+     "seconds": 7.674736976623535,
+     "kd_positions": 4584,
+     "grad_norm": 1956.3105,
+     "module": 3.142695,
+     "loss": 16.081296
+    },
+    {
+     "seconds": 6.424120903015137,
+     "kd_positions": 3601,
+     "grad_norm": 1528.0571,
+     "module": 3.207651,
+     "loss": 14.399532
+    },
+    {
+     "seconds": 5.936102867126465,
+     "kd_positions": 1046,
+     "grad_norm": 2942.3369,
+     "module": 2.660035,
+     "loss": 13.757153
+    },
+    {
+     "seconds": 6.243642807006836,
+     "kd_positions": 2568,
+     "grad_norm": 1555.8708,
+     "module": 3.403804,
+     "loss": 16.322567
+    },
+    {
+     "seconds": 6.258551120758057,
+     "kd_positions": 2431,
+     "grad_norm": 3122.1548,
+     "module": 3.127235,
+     "loss": 19.190164
+    },
+    {
+     "seconds": 6.6637701988220215,
+     "kd_positions": 4759,
+     "grad_norm": 1623.6699,
+     "module": 2.810392,
+     "loss": 12.5355
+    }
+   ],
+   "memory_after": {
+    "allocated_gib": 33.394,
+    "peak_allocated_gib": 39.715,
+    "reserved_gib": 42.236,
+    "peak_reserved_gib": 42.236,
+    "device_free_gib": 1.618,
+    "device_total_gib": 44.394
+   },
+   "peak_allocated_gib": 39.715,
+   "peak_reserved_gib": 42.236,
+   "module_host_buffer_bytes": 6039060480,
+   "status": "OK"
+  },
+  "base_worst": {
+   "steps": [
+    {
+     "seconds": 7.470575571060181,
+     "kd_positions": 15942,
+     "grad_norm": 1437.0205,
+     "module": null,
+     "loss": 9.041769
+    },
+    {
+     "seconds": 7.4225523471832275,
+     "kd_positions": 15942,
+     "grad_norm": 1440.543,
+     "module": null,
+     "loss": 8.759715
+    },
+    {
+     "seconds": 7.437650918960571,
+     "kd_positions": 15942,
+     "grad_norm": 1456.5105,
+     "module": null,
+     "loss": 8.974238
+    }
+   ],
+   "memory_after": {
+    "allocated_gib": 33.394,
+    "peak_allocated_gib": 39.726,
+    "reserved_gib": 42.527,
+    "peak_reserved_gib": 42.527,
+    "device_free_gib": 1.327,
+    "device_total_gib": 44.394
+   },
+   "peak_allocated_gib": 39.726,
+   "peak_reserved_gib": 42.527,
+   "module_host_buffer_bytes": 0,
+   "status": "OK"
+  },
+  "module_worst": {
+   "steps": [
+    {
+     "seconds": 9.185727596282959,
+     "kd_positions": 15942,
+     "grad_norm": 1547.3575,
+     "module": 2.929978,
+     "loss": 11.971748
+    },
+    {
+     "seconds": 8.88974142074585,
+     "kd_positions": 15942,
+     "grad_norm": 1747.7357,
+     "module": 2.915479,
+     "loss": 11.799452
+    },
+    {
+     "seconds": 8.855720043182373,
+     "kd_positions": 15942,
+     "grad_norm": 1703.7484,
+     "module": 2.954781,
+     "loss": 11.987666
+    }
+   ],
+   "memory_after": {
+    "allocated_gib": 33.394,
+    "peak_allocated_gib": 39.728,
+    "reserved_gib": 42.531,
+    "peak_reserved_gib": 42.531,
+    "device_free_gib": 1.324,
+    "device_total_gib": 44.394
+   },
+   "peak_allocated_gib": 39.728,
+   "peak_reserved_gib": 42.531,
+   "module_host_buffer_bytes": 6039060480,
+   "status": "OK"
+  }
+ }
+}

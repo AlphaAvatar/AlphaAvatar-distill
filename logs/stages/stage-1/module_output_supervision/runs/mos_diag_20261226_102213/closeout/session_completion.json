@@ -1,0 +1,12 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "mos_diag_20261226_102213",
+ "kind": "mos_diag",
+ "arm": null,
+ "scr": "/home/ecs-user/aad-artifacts/stage1_module_output_supervision/mos_diag_20261226_102213",
+ "build_arm": "module_output_supervision",
+ "report": "/home/ecs-user/aad-artifacts/stage1_module_output_supervision/mos_diag_20261226_102213/store/out/report.json",
+ "status": "COMPLETE",
+ "unfinished": {},
+ "checked_utc": "2026-12-26T10:45:09Z"
+}

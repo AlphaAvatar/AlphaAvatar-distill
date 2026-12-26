@@ -12,6 +12,8 @@
 - 设计 `configs/stages/stage-1/module_output_supervision/design.json`（由 `design.py` 生成），手写参数 `round.json`。
 - 本研究的代号：MOS（module-output supervision），唯一新臂 `mos_q24`，训练单元 `mos_q24-s20260726`。
 
+- **2026-12-26 诊断结果：** `mos_diag` 已 COMPLETE（2 个 attempt，合计 $0.5034），按登记规则得到 NO COEFFICIENT：单个位置占比、低能量梯度占比、线性检查三项未通过。见 [`DIAGNOSTIC.md`](DIAGNOSTIC.md)。λ 未冻结，`mos_train` 未发行。
+
 ## 1. 研究问题、损失定义、取点和对照
 
 ### 1.1 研究问题

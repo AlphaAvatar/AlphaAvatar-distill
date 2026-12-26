@@ -1,0 +1,549 @@
+{
+ "schema": "aadistill.stage1.module_output_supervision.diag.stats/v1",
+ "step": 1212,
+ "run_id": "mos_diag_20261226_102213",
+ "identity": {
+  "design_sha256": "d8d0c8b1529ad6b59f1840a012c690d1c59d597011f0dfc4b052edd6385f3f19",
+  "implementation": {
+   "objective": "module_output_relative_squared_error/v1",
+   "files_sha256": {
+    "src/aadistill/training/module_output.py": "a2f93d21cdfa22393bde75f2aa3f3cd5368db7dc97784043e0fa1ca3f6f4188c",
+    "src/aadistill/training/hidden_state.py": "4a549f28d077fe9accb3ce8bf250812015a766ec42d2aeee2302f8def94f5c68",
+    "src/aadistill/training/train.py": "8bc817289b2fd0a00623110918e286902c6b7224a059c393ac0c6561bf3126af",
+    "scripts/stages/stage-1/module_output_supervision/driver.py": "bf6de0c85458c7fd9bf20f3f2a3b8bf618f90d3b2496a022b65ef163e0d1dcfa"
+   }
+  },
+  "inputs": {
+   "init_model_safetensors_sha256": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
+   "pack_files_sha256": {
+    "blocks.npz": "4c794692a1d6072ced81c2192aa3493b14dab9a6904132a44645c93107cdbfee",
+    "ladder.json": "aaa6fcb0b708f7665c4e7b4f9c8fe94666f024425075984ecf90250b735d0519",
+    "audit.jsonl": "63ad3c7fbc8dd2ca2ee4992565f4f85f79184487dea15c512f41a9d40fb0b598"
+   },
+   "teacher_weights_sha256": {
+    "model-00001-of-00003.safetensors": "328a91d3122359d5547f9d79521205bc0a46e1f79a792dfe650e99fc2d651223",
+    "model-00002-of-00003.safetensors": "6cd087b316306a68c562436b5492edbcf6e16c6dba3a1308279caa5a58e21ca5",
+    "model-00003-of-00003.safetensors": "e4bf436957184f4eeb86a80e9db394503f1f56446b2e6b7edeac5b81470f4ca1"
+   }
+  }
+ },
+ "block_indices": [
+  5654,
+  2044
+ ],
+ "kd_total": 3481,
+ "terms": [
+  "0:attention",
+  "0:ffn",
+  "1:attention",
+  "1:ffn",
+  "2:attention",
+  "2:ffn",
+  "3:attention",
+  "3:ffn",
+  "4:attention",
+  "4:ffn",
+  "5:attention",
+  "5:ffn",
+  "6:attention",
+  "6:ffn",
+  "7:attention",
+  "7:ffn",
+  "8:attention",
+  "8:ffn",
+  "9:attention",
+  "9:ffn",
+  "10:attention",
+  "10:ffn",
+  "11:attention",
+  "11:ffn",
+  "12:attention",
+  "12:ffn",
+  "13:attention",
+  "13:ffn",
+  "14:attention",
+  "14:ffn",
+  "15:attention",
+  "15:ffn",
+  "16:attention",
+  "16:ffn",
+  "17:attention",
+  "17:ffn",
+  "18:attention",
+  "18:ffn",
+  "19:attention",
+  "19:ffn",
+  "20:attention",
+  "20:ffn",
+  "21:attention",
+  "21:ffn",
+  "22:attention",
+  "22:ffn",
+  "23:attention",
+  "23:ffn",
+  "24:attention",
+  "24:ffn",
+  "25:attention",
+  "25:ffn",
+  "26:attention",
+  "26:ffn",
+  "27:attention",
+  "27:ffn",
+  "28:attention",
+  "28:ffn",
+  "29:attention",
+  "29:ffn",
+  "30:attention",
+  "30:ffn",
+  "31:attention",
+  "31:ffn",
+  "32:attention",
+  "32:ffn",
+  "33:attention",
+  "33:ffn",
+  "34:attention",
+  "34:ffn",
+  "35:attention",
+  "35:ffn"
+ ],
+ "counts": {
+  "0:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "0:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "1:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "1:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "2:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "2:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "3:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "3:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "4:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "4:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "5:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "5:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "6:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "6:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "7:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "7:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "8:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "8:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "9:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "9:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "10:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "10:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "11:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "11:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "12:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "12:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "13:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "13:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "14:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "14:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "15:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "15:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "16:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "16:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "17:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "17:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "18:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "18:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "19:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "19:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "20:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "20:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "21:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "21:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "22:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "22:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "23:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "23:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "24:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "24:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "25:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "25:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "26:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "26:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "27:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "27:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "28:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "28:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "29:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "29:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "30:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "30:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "31:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "31:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "32:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "32:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "33:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "33:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "34:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "34:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "35:attention": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  },
+  "35:ffn": {
+   "nonfinite_target": 0,
+   "zero_energy": 0,
+   "nonfinite_energy": 0,
+   "inverse_overflow": 0
+  }
+ },
+ "rows": {
+  "file": "rows/step_01212.npz",
+  "sha256": "224958d3946d3bab994811d519d0f1f8ee936db3726f95aeb8d705cd8b239cc8",
+  "recorded": 3481
+ },
+ "utc": "2026-12-26T10:32:37Z"
+}

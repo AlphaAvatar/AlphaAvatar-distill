@@ -23,7 +23,7 @@
   "package_id": "phase_c1.execution_package.2026-09-11 (amended 2026-09-11b)"
  },
  "baseline_commit": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json:swept_base_commit",
- "blocker": "BLOCKED NO. MOS (Q24 + attention / FFN output relative MSE) PREPARED at $0, review fixes done 2026-12-26, READY_FOR_REVIEW: lambda NOT FROZEN; mos_diag and mos_train not granted. Owner: module_output_supervision/budget/decisions.md.",
+ "blocker": "BLOCKED NO. MOS mos_diag COMPLETE 2026-12-26 ($0.5034, 2 attempts): NO COEFFICIENT (single-unit share, FFN low-energy gradient share, linearity fail); lambda NOT FROZEN; mos_train not issued; for review. Owner: module_output_supervision/budget/decisions.md.",
  "branch": "research/reasoning-inheritance (from main 50ed1a4f; not merged)",
  "budget": {
   "_amendments": "three revisions to 2026-10-03; the amounts and reasons are in decisions.md.",
@@ -42,20 +42,20 @@
   "planning_floor_usd": 13.4401,
   "remaining_is_not_permission": true,
   "terms": "configs/experiments/phase_c1/authorization.json:execution_package",
-  "records_cumulative_spend_usd": 1494.0252,
-  "records_remaining_under_cap_usd": 70.9748,
+  "records_cumulative_spend_usd": 1494.4015,
+  "records_remaining_under_cap_usd": 70.5985,
   "provider_snapshot": {
    "file": "logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json",
    "fetched_utc": "2026-12-03T08:01:37+00:00",
-   "committed_usd": 1545.9036,
-   "remaining_under_cap_usd": 19.0964
+   "committed_usd": 1546.2799,
+   "remaining_under_cap_usd": 18.7201
   },
   "latest_live_read": {
-   "utc": "2026-12-26T10:09:28+00:00",
-   "record": "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_100626/runtime/session.json :: live_position",
-   "committed_usd": 1545.3135,
-   "remaining_under_cap_usd": 19.6865,
-   "balance_usd": 19.6894335317
+   "utc": "2026-12-26T10:24:06+00:00",
+   "record": "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_102213/runtime/session.json :: live_position",
+   "committed_usd": 1545.4406,
+   "remaining_under_cap_usd": 19.5594,
+   "balance_usd": 19.565966316
   },
   "_three_positions": "records_* = anchor + closeouts, below the bill, NOT headroom; provider_snapshot as of its fetch; latest_live_read newest recorded. A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.",
   "_package_fields": "formal_*, engineering_*, package_*, per_session_*, planning_floor, fundable: C1 package 2026-09, historical"
@@ -120,11 +120,11 @@
   "_derived_by": "scripts/maintenance/consolidation/render_log_navigation.py, from logs/index.json and the run's own closeout",
   "experiment_id": "module_output_supervision",
   "index": "logs/index.json",
-  "outcome": "not recorded, and no closeout has been written for this run",
+  "outcome": "not recorded; COMPLETE, $0.3763",
   "root": "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_102213",
   "run_id": "mos_diag_20261226_102213",
-  "state": "no run manifest, and only governance inputs are present: PREPARED but not executed",
-  "recorded_utc": "2026-12-26T10:22:26+00:00",
+  "state": "no run manifest; its closeout states: COMPLETE",
+  "recorded_utc": "2026-12-26T10:45:08+00:00",
   "_rule": "newest index entry by its own records' latest time (render_log_navigation.RUN_TIME_FIELDS); 69 older state none"
  },
  "latest_verification": {
@@ -139,11 +139,11 @@
   "launch_bound_ready": false,
   "owned_by": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json"
  },
- "next": "Stage 1 OPEN. The maintainer reviews MOS's preparation (REVIEW.md): the diagnostic request first.",
+ "next": "Stage 1 OPEN. The maintainer reviews MOS's diagnostic result (DIAGNOSTIC.md): revise, re-measure or end.",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
-  "next_work": "the maintainer's review of MOS's $0 preparation; the mos_diag request, then lambda's freeze",
-  "not_next": "no paid session, no training while lambda is not frozen (the issue refuses), no second seed. Owner: module_output_supervision/budget/decisions.md 2026-12-26.",
+  "next_work": "the maintainer's review of MOS's diagnostic result (NO COEFFICIENT)",
+  "not_next": "no training while lambda is not frozen (the issue refuses), no threshold or loss change without a decision, no second seed. Owner: module_output_supervision/budget/decisions.md 2026-12-26.",
   "status": "Stage 1 OPEN; FAA trained and evaluated (Q24 above central, Q8 below); MOS prepared at $0, for review; depth: R historical baseline, U-FL fixed reference.",
   "then": "nothing follows automatically: every further grant is the maintainer's"
  },
@@ -210,13 +210,13 @@
  },
  "read_order": [
   "logs/README.md -- START HERE, the index",
-  "docs/stages/stage-1/module_output_supervision/REVIEW.md"
+  "docs/stages/stage-1/module_output_supervision/DIAGNOSTIC.md"
  ],
  "running": {
   "paid_compute": false,
   "pods": 0,
   "network_volumes": 0,
-  "run": "as recorded, not read live: newest run mos_diag_20261226_102213: no closeout recorded -- read the provider live before taking anything as stopped",
+  "run": "as recorded, not read live: newest run mos_diag_20261226_102213 closed out 2026-12-26T10:45:08+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
   "volume": "none since 2026-11-14T10:46Z (maintainer)"
  },
  "schema": "aadistill.current_state/v2",

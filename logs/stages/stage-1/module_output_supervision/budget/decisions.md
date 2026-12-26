@@ -91,3 +91,23 @@
   source would pass).
 - Risks: none to the science; the diagnostic's money and scope are unchanged.
 - Revisit when: the diagnostic is closed out and analyzed.
+
+## 2026-12-26 (UTC) — mos_diag COMPLETE: NO COEFFICIENT (three suitability criteria fail); stopped at the result review
+
+- Context: the conditional authorization of `mos_diag` (review of f8351395). Attempt 1 (`mos_diag_20261226_100626`,
+  $0.1271) stopped at the driver's preflight before any measurement (it re-derived the design on the pod and read the
+  pack at its repository path); repaired at 7707815a as an ordinary engineering failure inside the envelope. Attempt
+  2 (`mos_diag_20261226_102213`, $0.3763, issued at what the ceiling left, $1.702, driver window 35 min) COMPLETE:
+  8 batches and the four engineering cases; 31 files secured; both pods deleted, the provider confirms them gone;
+  live 10:46:15Z no pod, no volume, $19.1831 left under $1,565. Total $0.5034 of the $1.8291 ceiling.
+- Decision: the registered analysis (verified: 26 files, identity, batches, provenance) gives NO COEFFICIENT:
+  single-unit share 1.94% > 1%, the FFN's low-energy gradient share 27.8% > 10%, linearity up to 3.28% > 1%; the
+  other four pass (no anomaly at all; low-energy error share 3.2% / 2.4%; batch spread 2.42; pooled cancellation
+  0.991). Median rho 0.0663 (a reading, not a coefficient). Engineering: step-time ratio 1.054 typical / 1.194 worst,
+  peak reserved +0.000 / +0.004 GiB, least free 1.618 / 1.324 GiB, pinned host 6.04 GB, MemAvailable 1,329 GiB.
+  Training re-quoted on the measured ratio: $22.27 expected, $33.4477 cap (short ~$15.26 with the $1 reserve). λ is
+  not frozen; no formal plan; `mos_train` not issued. No threshold, loss or budget changed.
+- Alternatives considered: changing a threshold or the loss to obtain a coefficient (forbidden by the authorization);
+  revision directions are listed for discussion in DIAGNOSTIC.md section 8, none executed.
+- Risks: none outstanding; the diagnostic kind's remaining $1.3257 funds nothing without a new decision.
+- Revisit when: the maintainer reviews DIAGNOSTIC.md.
