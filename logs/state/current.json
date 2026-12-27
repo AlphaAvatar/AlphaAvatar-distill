@@ -143,7 +143,7 @@
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
   "next_work": "none until the maintainer's discussion of the next research step",
-  "not_next": "no freeze while the open item is OPEN or without the maintainer's approval, no GPU check or training without a grant, no new normalization, no lambda search. Owner: module_output_supervision/budget/decisions.md 2026-12-26.",
+  "not_next": "until the maintainer's discussion: no decision on MOS as a baseline, no second seed, no new plan, quote, grant or paid session, no lambda search; the mos_train kind is CLOSED and its remainder funds nothing. Owner: module_output_supervision/budget/decisions.md 2026-12-27.",
   "status": "Stage 1 OPEN; FAA: Q24 above central; MOS (Q24 + module-output supervision, lambda 3.8) above Q24 in both modes, one seed, closed out; depth: R historical baseline, U-FL fixed reference.",
   "then": "nothing follows automatically: every further grant is the maintainer's"
  },
@@ -210,7 +210,7 @@
  },
  "read_order": [
   "logs/README.md -- START HERE, the index",
-  "docs/stages/stage-1/module_output_supervision/DIAGNOSTIC.md"
+  "docs/stages/stage-1/module_output_supervision/RESULT.md"
  ],
  "running": {
   "paid_compute": false,
