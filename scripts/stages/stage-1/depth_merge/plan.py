@@ -64,7 +64,9 @@ EXECUTION_BY_ARM = {"depth_loop_split": REPO / "configs/stages/stage-1/depth_rec
                     "faa_ffn3200_q24": REPO / "configs/stages/stage-1/ffn_attention_allocation/execution.json",
                     "faa_ffn4480_q8": REPO / "configs/stages/stage-1/ffn_attention_allocation/execution.json",
                     #: MOS (maintainer brief 2026-12-26): Q24's own setting, unchanged
-                    "mos_q24": REPO / "configs/stages/stage-1/module_output_supervision/execution.json"}
+                    "mos_q24": REPO / "configs/stages/stage-1/module_output_supervision/execution.json",
+                    #: MOI (maintainer brief 2026-12-27): the hybrid's own file, Q24's setting
+                    "moi_ffn6912_q24_u22": REPO / "configs/stages/stage-1/multi_operator_initialization/execution.json"}
 #: the unit-config fields an execution entry may set (`loss`), each a protocol-neutral step of the design's
 #: training.memory.on_oom, recorded as a deviation in the unit's config and its hash
 EXECUTION_LOSS_KEYS = ("kd_chunk",)
@@ -128,7 +130,12 @@ def engine_validation(d: dict, arm: str) -> dict | None:
     if not ev or not DC.is_recurrent(arm):
         return None
     def ident(a: str) -> str:
-        #: the control is the recurrent model's unrolled stock equivalent, so the recurrent config decides both
+        #: the control is the recurrent model's unrolled stock equivalent, so the recurrent config decides both; an arm
+        #: whose design holds its own recurrent config (multi_operator_initialization) names it there
+        ex = (d["arms"].get(a) or {}).get("execution")
+        own = ex.get("recurrent_config") if isinstance(ex, dict) else None   #: other designs describe it in words
+        if own:
+            return own["path"]
         return d["schedules"][SCH.SCHEDULE_OF[SCH.base_of(a, d)]]["config"]["path"]
     common = {"required": True, "script": ev["script"], "gate": ev["gate"], "inputs": ev["inputs"],
               "control": ("unrolled: the same weights as a stock Qwen3 of the plan's logical layers, block "
@@ -188,6 +195,9 @@ def init_problems(arm: str, rec: dict, rec_path: str, root: Path = REPO) -> list
     if DC.is_module_output_supervision(arm):
         from stages.module_output_supervision import plans as MOSP
         return [f"{rec_path}: {b}" for b in MOSP.init_problems(rec, rec_path, root)]
+    if DC.is_multi_operator(arm):
+        from stages.multi_operator_initialization import inits as MOII
+        return [f"{rec_path}: {b}" for b in MOII.record_problems(arm, rec, root)]
     if not DC.is_recurrent(arm):
         import tempfile
         from stages.depth_merge import build_driver as BD
@@ -200,6 +210,24 @@ def init_problems(arm: str, rec: dict, rec_path: str, root: Path = REPO) -> list
         return bad
     from stages.depth_recurrence import schedule as SCH
     return SCH.init_record_problems(rec, arm=arm, root=root)
+
+
+EXECUTION_KEYS = ("layer_to_block", "root_layer_of_layer", "n_logical_layers", "n_parameter_blocks")
+
+
+def recurrent_binding(d: dict, arm: str, rec: dict | None, root: Path = REPO) -> tuple[dict, dict]:
+    """A recurrent arm's config reference (path, sha256) and execution: its init record's; for an arm whose design
+    holds its own recurrent config (multi_operator_initialization), the design's -- and the init record, once it
+    exists, must bind exactly that config and that execution (an expected plan has none yet)."""
+    if not DC.is_multi_operator(arm):
+        return rec["execution"]["config"], {k: rec["execution"][k] for k in EXECUTION_KEYS}
+    from stages.multi_operator_initialization import inits as MOII
+    ref, ex = MOII.design_execution(d, arm, root)
+    if rec is not None:
+        got = rec.get("execution") or {}
+        if got.get("config") != ref or {k: got.get(k) for k in EXECUTION_KEYS} != ex:
+            raise PlanError(f"{arm}: the init record's recurrent config / execution is not the design's")
+    return ref, ex
 
 
 def arm_module_output(d: dict, arm: str, root: Path = REPO, *, expected: bool = False) -> tuple[dict, dict] | None:
@@ -225,7 +253,14 @@ def arm_module_output(d: dict, arm: str, root: Path = REPO, *, expected: bool = 
         raise PlanError(f"{rec_rel} is not a frozen positive coefficient: {rec.get('status')!r}, {w!r}")
     if expected:
         raise PlanError(f"{arm}: the coefficient is frozen ({rec_rel}): derive the formal plan, not an expected one")
-    if DC.is_module_output_supervision(arm):
+    if d.get("study_id") == "MOI":
+        #: a multi_operator_initialization design (the hybrid's own coefficient, or MOS's frozen one for the second
+        #: seed under the compatible implementation): that study's own standing check
+        from stages.multi_operator_initialization import coefficients as MOIC
+        bad = MOIC.problems(d, arm, root)
+        if bad:
+            raise PlanError(f"{arm}: the frozen coefficient does not stand for this design: {bad}")
+    elif DC.is_module_output_supervision(arm):
         #: the frozen record must still stand on a valid diagnostic (its analysis re-derived and verified now)
         from stages.module_output_supervision import diagnostic as MOSG
         bad = MOSG.coefficient_problems(root)
@@ -292,9 +327,14 @@ def derive(arm: str, init_record: Path | None, root: Path = REPO, design: str | 
             from stages.ffn_attention_allocation import inits as FAAI
             rel = rel or FAAI.adopted_path(arm)
             rec, rec_sha, sha = None, None, None
+        elif expected and DC.is_multi_operator(arm):
+            from stages.multi_operator_initialization import inits as MOII
+            rel = rel or MOII.adopted_path(arm)
+            rec, rec_sha, sha = None, None, None
         elif expected and not DC.is_module_output_supervision(arm):
-            raise PlanError(f"{arm}: an expected plan is ffn_attention_allocation's (no init yet) or "
-                            "module_output_supervision's (no frozen coefficient yet) alone")
+            raise PlanError(f"{arm}: an expected plan is ffn_attention_allocation's (no init yet), "
+                            "module_output_supervision's (no frozen coefficient yet) or multi_operator_initialization's "
+                            "(neither yet) alone")
         else:
             rec_sha = sha256_file(root / rel)
             rec = json.loads((root / rel).read_text())
@@ -331,16 +371,14 @@ def derive(arm: str, init_record: Path | None, root: Path = REPO, design: str | 
                               "init": int(reg["init_bf16"])}
             if DC.is_recurrent(arm):
                 c["stage"] = d["training_execution_stage"]
-                cfg_p = root / rec["execution"]["config"]["path"]
+                ref, ex = recurrent_binding(d, arm, rec, root)
+                cfg_p = root / ref["path"]
                 text = cfg_p.read_text()
-                if sha256_file(cfg_p) != rec["execution"]["config"]["sha256"]:
+                if sha256_file(cfg_p) != ref["sha256"]:
                     raise PlanError(f"{cfg_p} is not the recurrent config the init record binds")
-                a["initialization"]["recurrent_config"] = {"path": rec["execution"]["config"]["path"],
-                                                           "sha256": rec["execution"]["config"]["sha256"],
+                a["initialization"]["recurrent_config"] = {"path": ref["path"], "sha256": ref["sha256"],
                                                            "text": text}
-                a["initialization"]["execution"] = {k: rec["execution"][k] for k in
-                                                    ("layer_to_block", "root_layer_of_layer", "n_logical_layers",
-                                                     "n_parameter_blocks")}
+                a["initialization"]["execution"] = ex
             if arm == "depth_loop_hidden":
                 c["loss"]["hidden_state"] = copy.deepcopy(d["hidden_state"]["config"])
             elif arm_hidden_state(d, arm) is not None:
@@ -377,7 +415,12 @@ def derive(arm: str, init_record: Path | None, root: Path = REPO, design: str | 
         if policy and len(seeds) != 1:          #: AGENTS.md 4.3: one seed per condition unless the design says so
             raise PlanError(f"{arm}: the design registers one seed per condition and names {seeds}")
         doc = {"schema": SCHEMA, "study_id": d["study_id"], "arm": arm,
-               **({"status": "EXPECTED: derived before the initialization exists; its identity fields are null and "
+               **({"status": "EXPECTED: derived before the initialization exists and before its coefficient is "
+                             "measured; the initialization's identity fields and loss.module_output.weight are null "
+                             "(the trainer refuses a null weight) and the formal plan is derived from the adopted init "
+                             "record and the frozen coefficient record"}
+                  if expected and DC.is_multi_operator(arm) else
+                  {"status": "EXPECTED: derived before the initialization exists; its identity fields are null and "
                              "the formal plan is derived from the adopted init record"}
                   if expected and module is None else
                   {"status": "EXPECTED: derived before the coefficient is frozen; loss.module_output.weight is null "

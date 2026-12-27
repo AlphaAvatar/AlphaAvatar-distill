@@ -3118,6 +3118,25 @@ ROUNDS: tuple[tuple[str, str, dict[str, str]], ...] = (
             "NEW `Qwen3Adapter.residual_writes`: {'attention': self_attn.o_proj, 'ffn': mlp.down_proj} (nothing sits "
             "between either projection and its residual add in Qwen3DecoderLayer); every existing accessor unchanged.",
      }),
+    ("56d1dcf7a6adec41bea6776564e42805161f523a",
+     "Multi-operator initialization prepared at $0 (maintainer brief 2026-12-27 UTC)",
+     {
+        "src/aadistill/training/module_output.py":
+            "SEMANTIC CHANGE: NEW layer map `logical_position` -- a recurrent student's logical layer p (block "
+            "config.layer_to_block[p]) against teacher block p, each call its own term, the shared block's gradient the "
+            "sum over its calls; the student's adapter resolved through the family of its blocks "
+            "(`families.block_family`); the student's hooks one per distinct module and point, the k-th call the k-th "
+            "logical layer executing it (a call beyond the schedule refused). Under `same_index` with a stock student "
+            "the same modules, terms, weights, arithmetic and order (scripts/stages/stage-1/multi_operator_initialization/"
+            "compat.py: bit for bit against the sealed a2f93d21 on CPU); `objective_identity` / "
+            "`implementation_identity` add the map and the schedule only for `logical_position`. CPU: "
+            "tests/training/test_module_output.py (+5: per-call supervision, gradient = autograd of the reference, "
+            "checkpointing counts each call once, an over-run module refused, identity schedule == same_index bit for "
+            "bit). Unvalidated on CUDA until moi_prep.",
+        "src/aadistill/initialization/adapters/families.py":
+            "NEW `BLOCK_FAMILIES` / `block_family`: the shipped family whose adapter describes one block of a custom "
+            "family (aad_recurrent_depth -> qwen3); nothing registered, every existing function unchanged.",
+     }),
 )
 
 

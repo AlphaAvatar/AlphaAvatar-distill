@@ -2164,6 +2164,48 @@ STAGE_1 = [
             "Stage 1 by subject: a recovery objective of the structural initialization (AGENTS.md 4.3), compared with "
             "FAA's Q24 unit; its recovery runs under the stage3_recovery entry without changing the study's stage."),
     ),
+    dict(
+        id="multi_operator_initialization",
+        kind="experiment",
+        stage_id="1",
+        status=("PREPARED at $0 2026-12-27, READY_FOR_REVIEW: round 1 = the hybrid (Q24's attention + FFN 6,912 -> "
+                "U-FL 22 blocks on 36 logical positions, 2,018,301,952 parameters) and Q24 + MOS seed 20260801 as one "
+                "pair session; the hybrid's init NOT BUILT and its coefficient NOT MEASURED (moi_prep requested); the "
+                "second seed's formal plan derived at MOS's frozen 3.8; nothing granted or issued; round 2 registered"),
+        title="Multi-operator initialization: how width and depth share the parameter deletion at a fixed budget",
+        question=("With the final parameter budget fixed, how should width (the existing attention + FFN initialization) "
+                  "and depth (U-FL's uniform selection, previous-kept fill and recurrent sharing) share the deletion?"),
+        canonical_config="configs/stages/stage-1/multi_operator_initialization/design.json",
+        evidence=[
+            E("configs/stages/stage-1/multi_operator_initialization/design.json",
+              "the hybrid's training design: the arm, the term per logical call, the coefficient's status, the engine "
+              "validation, the analysis, storage", field="authorizes", equals="nothing"),
+            E("logs/stages/stage-1/multi_operator_initialization/plans/structure.json",
+              "the three stages' real-model counts, each step's deletion, the depth schedule, the estimates, round 2's "
+              "feasibility", field="authorizes", equals="nothing"),
+            E("logs/stages/stage-1/multi_operator_initialization/results/moi_mos_compat.json",
+              "the new module_output.py computes the sealed term bit for bit on the ordinary path (CPU)",
+              field="status", equals="EQUAL"),
+            E("logs/stages/stage-1/multi_operator_initialization/results/moi_plan_diff_seed2.json",
+              "every leaf of the second seed's plan differing from seed 1's is the seed or this round's names",
+              field="ok", equals=True),
+            E("logs/stages/stage-1/multi_operator_initialization/results/moi_plan_diff_hybrid.json",
+              "every leaf of the hybrid's expected plan differing from Q24 + MOS's is declared", field="ok", equals=True),
+            E("logs/stages/stage-1/multi_operator_initialization/results/moi_quote.json",
+              "the prep and pair requests' terms, caps, storage and funding (live read 2026-12-27T20:12Z)",
+              field="authorizes", equals="nothing"),
+        ],
+        external_material=[
+            "docs/stages/stage-1/multi_operator_initialization/PREPARATION.md -- the preparation report for review",
+        ],
+        decisions=["the maintainer's brief of 2026-12-27 (round 1: one hybrid at ~2B and Q24 + MOS seed 20260801 in "
+                   "parallel; round 2 registered; $0 preparation only; deletions approximate, query heads >= 24)"],
+        canonical_log_destination="logs/stages/stage-1/multi_operator_initialization",
+        classification_reason=(
+            "Stage 1 by subject: a structural initialization composed of the width and depth operators (AGENTS.md "
+            "4.3), recurrent sharing used as an initialization before any recovery (4.8's boundary); its recovery runs "
+            "under the stage3_recovery entry without changing the study's stage."),
+    ),
 ]
 
 #: ---------------------------------------------------------------------------

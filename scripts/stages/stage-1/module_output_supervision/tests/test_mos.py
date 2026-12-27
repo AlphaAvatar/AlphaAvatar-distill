@@ -116,11 +116,20 @@ def test_the_frozen_coefficient_stands_and_the_formal_plan_is_its_derivation():
     from the eight-batch diagnostic; the formal plan its derivation, differing from FAA's Q24 unit in the declared
     leaves only; the sealed measurement and its NO COEFFICIENT unchanged."""
     rec = C.frozen_coefficient()
-    assert rec["status"] == "FROZEN" and rec["weight"] == 3.8 and G.coefficient_problems() == []
+    assert rec["status"] == "FROZEN" and rec["weight"] == 3.8
+    #: 2026-12-27 (MOI, maintainer brief): module_output.py gained the logical-position layer map, so MOS's own check
+    #: refuses THIS tree -- for the implementation's identity alone (a sealed rho is applied only to the computation
+    #: that measured it; MOS's kind is closed) -- while the record still stands for its sealed measurement under its
+    #: own identity, the ordinary path bit for bit equal (multi_operator_initialization: coefficients.seed2_problems,
+    #: compat.py). Nothing of MOS's records is re-stamped.
+    bad = G.coefficient_problems()
+    assert bad and all("identity" in x or "not the derivation of the sealed records" in x for x in bad)
+    from stages.multi_operator_initialization import coefficients as MOIK
+    assert MOIK.seed2_problems() == []
     assert rec["diagnostic"]["sha256"] == _j(C.REVISION)["sealed"]["analysis_sha256"]
     assert len(rec["rule_inputs"]["rho_per_batch"]) == 8 and rec["rule_inputs"]["target_ratio"] == 0.25
     assert "NO COEFFICIENT" in _j(C.RESULTS / G.RESULT)["coefficient"]["status"]
-    assert P.formal_problems() == []
+    assert all("does not stand on its diagnostic" in x for x in P.formal_problems())
     f = _j(P.formal_path())
     u = f["units"][0]
     assert u["config"]["loss"]["module_output"]["weight"] == 3.8 and u["seed"] == 20260726
@@ -258,11 +267,14 @@ def test_the_training_issue_refuses_while_lambda_is_not_frozen_and_the_diagnosti
     from stages.module_output_supervision import launch as L
     dev = {"free_bytes": 10 ** 12, "free_gib": 931}
     pos = {"account_pods": [], "account_volumes": []}
-    #: frozen (the real tree): the training's checks pass; the diagnostic refuses (a freeze ends it), never crashes
+    #: frozen (the real tree): since 2026-12-27 (MOI) the training's checks refuse for the implementation's identity
+    #: alone (module_output.py changed; MOS's kind is closed); the diagnostic refuses (a freeze ends it), never crashes
     t = L.train_ready(None, {"position": pos}, dev=dev)
-    assert t["ok"], t["problems"]
+    assert not t["ok"] and all("identity" in p or "not the derivation of the sealed records" in p
+                               or "does not stand on its diagnostic" in p for p in t["problems"])
+    assert set(k for k, v in t["checks"].items() if v) == {"coefficient", "formal_plan", "engineering"}
     #: the engineering steps are re-derived from the secured records wherever they are read (never a stamp)
-    assert t["checks"]["engineering"] == L.engineering_problems() == []
+    assert t["checks"]["engineering"] == L.engineering_problems()
     dg = L.diag_ready(None, {"position": pos}, dev=dev)
     assert not dg["ok"] and dg["checks"]["coefficient"] and dg["checks"]["expected_plan"]
     _unfrozen(tmp_path, monkeypatch)

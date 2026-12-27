@@ -398,3 +398,162 @@ def test_a_checkpoint_of_one_objective_never_resumes_under_the_other(tmp_path):
     with pytest.raises(ValueError, match="identities"):
         later.restore(ck_mod)
     assert "module_output" not in base.resume_identity            #: without the term nothing is added
+
+
+# ---- a recurrent student: supervision per logical call (layers "logical_position", 2026-12-27) --------------------
+
+#: 2 parameter blocks on 3 logical layers: block 0 executes logical layers 0 and 1, block 1 logical layer 2; the
+#: teacher has 3 blocks, so logical layer p is compared with teacher block p
+SCHED = (0, 0, 1)
+
+
+def recurrent_student(seed=1, sched=SCHED):
+    from aadistill.initialization.adapters import recurrent_depth as RD
+    torch.manual_seed(seed)
+    cfg = RD.RecurrentDepthConfig(num_hidden_layers=len(sched), layer_to_block=list(sched),
+                                  num_parameter_blocks=max(sched) + 1, intermediate_size=40, num_attention_heads=6,
+                                  num_key_value_heads=2, **{k: v for k, v in COMMON.items()
+                                                            if k != "num_hidden_layers"})
+    return RD.RecurrentDepthForCausalLM(cfg).float()
+
+
+def logical_cfg(weight=1.0, points=("attention", "ffn")):
+    return {**module_cfg(weight, points), "layers": "logical_position"}
+
+
+def capture_calls(model, sched, points=("attention", "ffn")):
+    """Every call's full output of one forward keyed by its logical layer: call k of block b is the k-th logical
+    layer the schedule runs b at (the reference's own bookkeeping, independent of the code under test)."""
+    from aadistill.initialization.adapters.recurrent_depth import block_calls
+    calls = block_calls(sched)
+    got, handles = {}, []
+    for b, blk in enumerate(model.model.layers):
+        for p, mod in (("attention", blk.self_attn.o_proj), ("ffn", blk.mlp.down_proj)):
+            if p not in points:
+                continue
+            def hook(_m, _a, o, b=b, p=p, seen=[]):
+                got[(calls[b][len(seen)], p)] = o
+                seen.append(1)
+            handles.append(mod.register_forward_hook(hook))
+    return got, handles
+
+
+def reference_logical(s_model, t_model, ids, mask, sched=SCHED, teacher_of=None, points=("attention", "ffn")):
+    """The formula over logical layers in float64: logical layer p against teacher block ``teacher_of(p)`` (the
+    registered map: p itself)."""
+    teacher_of = teacher_of or (lambda p: p)
+    tg, th = capture_all(t_model, points)
+    with torch.no_grad():
+        t_model.model(input_ids=ids, use_cache=False)
+    for h in th:
+        h.remove()
+    sg, sh = capture_calls(s_model, sched, points)
+    s_model.model(input_ids=ids, use_cache=False)
+    for h in sh:
+        h.remove()
+    rows = HS.flat_rows(mask[:, 1:])
+    total = torch.zeros((), dtype=torch.float64)
+    for (p, pt), s in sg.items():
+        s_r = s.reshape(-1, 32)[rows].double()
+        t_r = tg[(teacher_of(p), pt)].reshape(-1, 32)[rows].double()
+        total = total + (((s_r - t_r) ** 2).sum(-1) / (t_r ** 2).sum(-1)).sum() / (len(points) * len(sched))
+    return total / rows.numel(), rows.numel()
+
+
+def recurrent_aux(tmp_path, gc=False, blocks=None, module=None):
+    tr = Trainer(cfg(tmp_path, module=module or logical_cfg(1.0), gradient_checkpointing=gc), recurrent_student(),
+                 blocks or uneven_blocks(), teacher=teacher(), device="cpu")
+    acc = objective_gradient(tr, 0, (0.0, 0.0, 0.0, 1.0), build_unweighted=False)
+    grads = {n: p.grad.clone() for n, p in tr.student.named_parameters() if p.grad is not None}
+    return tr, acc, grads
+
+
+def test_a_recurrent_student_is_supervised_at_each_logical_layer_against_that_positions_teacher_block():
+    s, t = recurrent_student(), teacher()
+    lay = MO.resolve(logical_cfg(), s, t)
+    assert lay.layers == (0, 1, 2) and lay.schedule == SCHED and len(lay.terms) == 2 * LAYERS
+    for p, b in enumerate(SCHED):
+        assert lay.student[p]["attention"] is s.model.layers[b].self_attn.o_proj
+        assert lay.student[p]["ffn"] is s.model.layers[b].mlp.down_proj
+        assert lay.teacher[p]["attention"] is t.model.layers[p].self_attn.o_proj      #: position p, not b's source
+    assert lay.weights == {"attention": pytest.approx(1 / 6), "ffn": pytest.approx(1 / 6)}   #: 1 / (P x logical)
+    assert len(list(s.parameters())) == len({id(x) for x in s.parameters()})                  #: registered once
+    ident = MO.implementation_identity(logical_cfg(), lay)
+    assert ident["layers"] == "logical_position" and ident["schedule"] == list(SCHED)
+    #: same_index keeps its own shape: no map or schedule key enters a non-recurrent run's identity
+    assert set(MO.implementation_identity(module_cfg(), MO.resolve(module_cfg(), student(), t))) == {
+        "objective", "reduction", "row_chunk", "terms", "families", "source_sha256"}
+    with pytest.raises(HS.HiddenStateError, match="logical_position"):     #: a schedule is never read by block index
+        MO.resolve(module_cfg(), recurrent_student(sched=(0, 1, 1)), t)
+    with pytest.raises(HS.HiddenStateError, match="logical layers as teacher blocks"):
+        MO.resolve(logical_cfg(), recurrent_student(sched=(0, 1, 1, 1)), t)
+
+
+def test_the_recurrent_term_is_the_formula_per_call_and_its_gradient_sums_every_calls(tmp_path):
+    blocks = uneven_blocks()
+    tr, acc, g = recurrent_aux(tmp_path, blocks=blocks)
+    idx = acc["block_indices"]
+    ids, mask = blocks[0][idx], blocks[1][idx]
+    ref_s = recurrent_student()
+    want, n_rows = reference_logical(ref_s, teacher(), ids, mask)
+    assert acc["module_total"] == n_rows and len(acc["module_by_term"]) == 2 * LAYERS
+    assert float(acc["module"]) / acc["module_total"] == pytest.approx(float(want), rel=1e-5)
+    want.backward()
+    shared = [n for n, _ in ref_s.named_parameters() if n.startswith("model.layers.0.")]
+    assert shared and all(n in g and float(g[n].abs().sum()) > 0 for n in shared)
+    for n, p in ref_s.named_parameters():
+        if p.grad is not None and float(p.grad.abs().sum()) > 0:
+            assert torch.allclose(g[n], p.grad.float(), rtol=1e-4, atol=1e-7), n
+    #: the source-layer alignment (every call of block 0 against teacher block 0) is another objective
+    src, _ = reference_logical(recurrent_student(), teacher(), ids, mask, teacher_of=lambda p: {0: 0, 1: 0, 2: 2}[p])
+    assert abs(float(src) - float(want)) > 1e-3 * float(want)
+
+
+def test_checkpointing_a_recurrent_student_collects_and_counts_each_call_once(tmp_path):
+    blocks = uneven_blocks()
+    _, a, ga = recurrent_aux(tmp_path / "off", gc=False, blocks=blocks)
+    tr = Trainer(cfg(tmp_path / "on", module=logical_cfg(1.0), gradient_checkpointing=True), recurrent_student(),
+                 blocks, teacher=teacher(), device="cpu")
+    counts = [_Count(b.self_attn.o_proj) for b in tr.student.model.layers]
+    b = objective_gradient(tr, 0, (0.0, 0.0, 0.0, 1.0), build_unweighted=False)
+    gb = {n: p.grad.clone() for n, p in tr.student.named_parameters() if p.grad is not None}
+    #: 2 micro-batches x (each call's forward + its recompute): block 0 runs at 2 logical layers, block 1 at 1
+    assert [c.n for c in counts] == [2 * 2 * 2, 2 * 2 * 1]
+    assert a["module"] == pytest.approx(b["module"], rel=1e-6)
+    assert sorted(b["module_by_term"]) == sorted((p, q) for p in range(LAYERS) for q in ("attention", "ffn"))
+    for n in ga:
+        assert torch.allclose(ga[n], gb[n], rtol=1e-5, atol=1e-8), n
+    for c in counts:
+        c.h.remove()
+    assert not any(m._forward_hooks for blk in tr.student.model.layers for m in (blk.self_attn.o_proj,
+                                                                                  blk.mlp.down_proj))
+    assert not tr.module_buffers.leased
+    out = tr.step_once()
+    assert out["module"] > 0 and sorted(out["module_by_point_layer"]["attention"], key=int) == ["0", "1", "2"]
+
+
+def test_a_module_run_more_often_than_its_schedule_says_is_refused():
+    s, t = recurrent_student(), teacher().eval()
+    lay = MO.resolve(logical_cfg(), s, t)
+    ids = toy_blocks()[0][:1]
+    rows = torch.tensor([0, 5, 17])
+    buf = MO.HostBuffers("cpu")
+    with torch.no_grad(), MO.capture_teacher(lay, rows, buf) as tt:
+        t.model(input_ids=ids, use_cache=False)
+    sup = MO.ModuleSupervision(tt)
+    with pytest.raises(HS.HiddenStateError, match="twice"):
+        with sup.attach():
+            s.model(input_ids=ids, use_cache=False)
+            s.model.layers[1].self_attn.o_proj(torch.zeros(1, 32, 6 * 8))
+    sup.release()
+    assert not buf.leased
+
+
+def test_an_identity_schedule_by_logical_position_is_same_indexs_computation_bit_for_bit(tmp_path):
+    _, a, ga = aux_gradient(tmp_path / "same", blocks=uneven_blocks())
+    tr = Trainer(cfg(tmp_path / "logical", module=logical_cfg(1.0)), student(), uneven_blocks(), teacher=teacher(),
+                 device="cpu")
+    b = objective_gradient(tr, 0, (0.0, 0.0, 0.0, 1.0), build_unweighted=False)
+    gb = {n: p.grad.clone() for n, p in tr.student.named_parameters() if p.grad is not None}
+    assert a["module"] == b["module"] and a["module_by_term"] == b["module_by_term"]
+    assert set(ga) == set(gb) and all(torch.equal(ga[n], gb[n]) for n in ga)

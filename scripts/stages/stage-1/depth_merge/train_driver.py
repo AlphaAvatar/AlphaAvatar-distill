@@ -54,11 +54,19 @@ class DriverError(RuntimeError):
     pass
 
 
+def _moi_kinds() -> tuple[str, ...]:
+    from stages.multi_operator_initialization import common as MOIC
+    return tuple(MOIC.kinds().values())
+
+
 def launcher_of(arm: str, kind: str | None = None):
     """The variant's launch module (its STUDY, Authorization) and the training kind of ``arm``: ``kind`` -- the one
     the session's authorization names -- refused unless it is a training kind of that variant training ``arm``;
     without it, the first such kind (an arm one kind trains)."""
-    if DC.is_recurrent(arm):
+    if DC.is_multi_operator(arm) or (kind is not None and kind in _moi_kinds()):
+        #: MOI's own arm, or an arm of another study (Q24 + MOS) that MOI's pair kind trains under its second-seed design
+        from stages.multi_operator_initialization import launch as L
+    elif DC.is_recurrent(arm):
         from stages.depth_recurrence import launch as L
     elif DC.is_margin_selection(arm):
         from stages.depth_margin_selection import launch as L
@@ -271,7 +279,7 @@ def main(argv=None) -> int:
         auth = L.Authorization.load(a.authorization)
         #: the kind is the authorization's own (a later seed's kind trains the same arm), never a default
         L, kind = launcher_of(arm, (getattr(auth, "stage_conditions", None) or {}).get("kind"))
-        want, got = L.VARIANT.kind_designs.get(kind), (plan.get("training_design") or {}).get("path")
+        want, got = L.VARIANT.design_for(kind, arm), (plan.get("training_design") or {}).get("path")
         if want != got:
             own = "the arm's own design"
             raise DriverError(f"{kind} trains under {want or own}, the plan loaded names {got or own}")

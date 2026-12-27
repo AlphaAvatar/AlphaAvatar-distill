@@ -1,0 +1,455 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "MOI",
+ "status": "proposed",
+ "recorded_utc": "2026-12-27T20:12:37Z",
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "decision": "PENDING",
+ "granted_by": "nobody",
+ "teardown_reserve_usd": 1.0,
+ "authorizes": "nothing: a proposal; the maintainer's grant decides",
+ "kind": "moi_train",
+ "gpu_count_max": 2,
+ "project_cumulative_cap_usd": 1645.0,
+ "scope": "ONE pair session: the hybrid (GPU 0) and Q24 + MOS seed 20260801 (GPU 1) on one pod, one independent single-GPU trainer each, released together; each final durable and evaluated in both modes on its own GPU; a later attempt of an arm that is not done runs it alone (--arm), failure recovery only",
+ "ceiling_usd": 73.0151,
+ "per_session_hard_cap_usd": 73.0151,
+ "ceiling_rule": "the pair session's cap is the kind's CUMULATIVE ceiling over every attempt",
+ "kinds": {
+  "moi_train": {
+   "driver_minutes": 1805.8,
+   "expected_usd": 58.45,
+   "per_session_hard_cap_usd": 73.0151,
+   "max_price_per_pod_hour": 2.22,
+   "unit_deadline_hours": 26.07,
+   "attempt_rule": {
+    "schema": "aadistill.dmr1.attempt_rule/v1",
+    "bound_factor": 1.5,
+    "init_fetch_minutes": 30.0,
+    "evaluation_minutes_measured": {
+     "H-T": 94.37,
+     "H-N": 11.73
+    },
+    "final_copy_minutes_measured": 1.15,
+    "closeout_minutes": 10.0,
+    "training": {
+     "total_steps": 9701,
+     "step_seconds_expected": 8.4125,
+     "monitor_steps": [],
+     "monitor_node_seconds": 0.0
+    },
+    "measured_in": {
+     "q24_mos_session": "mos_train_20261226_185111",
+     "scaled_to": "the slowest arm per part (moi_ffn6912_q24_u22's training)"
+    },
+    "basis": "measured: Q24 + MOS's single-arm L40S session (setup-to-train-start, its step time, both evaluations, the final's copy); the hybrid's training scaled by the structure's step ratio, its engine check and evaluations bounded by U-FL seed 2's; assumed: 30 min for the init's fetch, 10 min closeout",
+    "price_usd_per_hour": 2.22,
+    "setup_to_train_start_minutes_measured": 6.22,
+    "pair": {
+     "arms": 2,
+     "barrier_timeout_minutes": 20.0,
+     "child_margin_minutes": 5.0,
+     "barrier_allowance_minutes": 25.0,
+     "first_ready_timeout_minutes": 90.0,
+     "relay_serialization_minutes": 5.76,
+     "step_slowdown_assumed": 0.05,
+     "basis": "barrier: the coordinator's timeout + the children's margin (pair_driver); relay: the other arm's final copy and one save-point rotation (V3-MSE-R's slowest: upload + verify, + 1.0 min assumed handoff and removal), serialized by the relay lock; setup x 1.2 and the step slowdown ASSUMED (two engine checks and two trainers on one pod), measured by the first pair session"
+    }
+   },
+   "per_arm": {
+    "moi_ffn6912_q24_u22": {
+     "single_arm_cap_usd": 36.0909,
+     "driver_minutes": 1773.5,
+     "unit_deadline_hours": 26.07
+    },
+    "mos_q24": {
+     "single_arm_cap_usd": 28.8894,
+     "driver_minutes": 1409.5,
+     "unit_deadline_hours": 20.8
+    }
+   }
+  }
+ },
+ "hardware": "ONE pod with two NVIDIA L40S (one per arm), secure cloud, at most $1.11/h per GPU, any datacenter with stock, 200 GB container disk (a single-arm attempt 150 GB), no network volume; an A100 only after a measured L40S out-of-memory and the maintainer's approval",
+ "terms": {
+  "kind": "moi_train",
+  "gpus": 2,
+  "price_per_hour_pod": 2.22,
+  "container_disk_gb": 200,
+  "measured_sessions": {
+   "q24_mos": {
+    "run": "mos_train_20261226_185111",
+    "unit": "mos_q24-s20260726",
+    "minutes": {
+     "setup": 5.36,
+     "setup_to_train_start": 0.62,
+     "training": 1085.05,
+     "final_durable": 1.58,
+     "evaluation_thinking": 70.3,
+     "evaluation_non_thinking": 8.7,
+     "session_end": 0.08,
+     "save_point_copy_max": 3.61,
+     "final_copy": 1.15
+    },
+    "source": "logs/stages/stage-1/module_output_supervision/runs/mos_train_20261226_185111 (runtime/session.json start, evidence/mos_q24-s20260726/{savepoints,final}.json) and its driver.status on the dev box"
+   },
+   "ufl_s2": {
+    "run": "v3_mse_ufl_train_s20260801_20261221_060914",
+    "unit": "depth_loop_ufl_mse-s20260801",
+    "minutes": {
+     "setup": 4.81,
+     "setup_to_train_start": 5.18,
+     "training": 1408.23,
+     "final_durable": 1.55,
+     "evaluation_thinking": 94.37,
+     "evaluation_non_thinking": 11.73,
+     "session_end": 0.12,
+     "save_point_copy_max": 3.59,
+     "final_copy": 1.16
+    },
+    "source": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_ufl_train_s20260801_20261221_060914 (runtime/session.json start, evidence/depth_loop_ufl_mse-s20260801/{savepoints,final}.json) and its driver.status on the dev box"
+   }
+  },
+  "per_arm": {
+   "moi_ffn6912_q24_u22": {
+    "minutes": {
+     "setup": 5.36,
+     "setup_to_train_start": 5.18,
+     "training": 1360.16,
+     "final_durable": 1.57,
+     "evaluation_thinking": 94.37,
+     "evaluation_non_thinking": 11.73,
+     "session_end": 0.08,
+     "save_point_copy_max": 3.59,
+     "final_copy": 1.14
+    },
+    "basis": "DERIVED: Q24 + MOS's measured session, training x the structure's expected step ratio 1.2535 (bound 1.4416); setup-to-train-start (engine check included) and both evaluations the larger of Q24 + MOS's and U-FL seed 2's; copies by bytes",
+    "training_ratio_expected": 1.25354,
+    "training_ratio_bound": 1.44157,
+    "training_minutes_bound": 1564.17
+   },
+   "mos_q24": {
+    "minutes": {
+     "setup": 5.36,
+     "setup_to_train_start": 0.62,
+     "training": 1085.05,
+     "final_durable": 1.58,
+     "evaluation_thinking": 70.3,
+     "evaluation_non_thinking": 8.7,
+     "session_end": 0.08,
+     "save_point_copy_max": 3.61,
+     "final_copy": 1.15
+    },
+    "basis": "MEASURED: mos_train_20261226_185111 (the same structure, init, recipe and term; another seed)",
+    "training_ratio_expected": 1.0,
+    "training_ratio_bound": 1.0,
+    "training_minutes_bound": 1085.05
+   }
+  },
+  "slowest_per_part": {
+   "setup": 5.36,
+   "setup_to_train_start": 5.18,
+   "training": 1360.16,
+   "final_durable": 1.58,
+   "evaluation_thinking": 94.37,
+   "evaluation_non_thinking": 11.73,
+   "session_end": 0.08,
+   "save_point_copy_max": 3.61,
+   "final_copy": 1.15
+  },
+  "attempt_rule": {
+   "schema": "aadistill.dmr1.attempt_rule/v1",
+   "bound_factor": 1.5,
+   "init_fetch_minutes": 30.0,
+   "evaluation_minutes_measured": {
+    "H-T": 94.37,
+    "H-N": 11.73
+   },
+   "final_copy_minutes_measured": 1.15,
+   "closeout_minutes": 10.0,
+   "training": {
+    "total_steps": 9701,
+    "step_seconds_expected": 8.4125,
+    "monitor_steps": [],
+    "monitor_node_seconds": 0.0
+   },
+   "measured_in": {
+    "q24_mos_session": "mos_train_20261226_185111",
+    "scaled_to": "the slowest arm per part (moi_ffn6912_q24_u22's training)"
+   },
+   "basis": "measured: Q24 + MOS's single-arm L40S session (setup-to-train-start, its step time, both evaluations, the final's copy); the hybrid's training scaled by the structure's step ratio, its engine check and evaluations bounded by U-FL seed 2's; assumed: 30 min for the init's fetch, 10 min closeout",
+   "price_usd_per_hour": 2.22,
+   "setup_to_train_start_minutes_measured": 6.22,
+   "pair": {
+    "arms": 2,
+    "barrier_timeout_minutes": 20.0,
+    "child_margin_minutes": 5.0,
+    "barrier_allowance_minutes": 25.0,
+    "first_ready_timeout_minutes": 90.0,
+    "relay_serialization_minutes": 5.76,
+    "step_slowdown_assumed": 0.05,
+    "basis": "barrier: the coordinator's timeout + the children's margin (pair_driver); relay: the other arm's final copy and one save-point rotation (V3-MSE-R's slowest: upload + verify, + 1.0 min assumed handoff and removal), serialized by the relay lock; setup x 1.2 and the step slowdown ASSUMED (two engine checks and two trainers on one pod), measured by the first pair session"
+   }
+  },
+  "pair_terms": {
+   "bounds": {
+    "pre_training_minutes": 64.3,
+    "evaluation_minutes": 159.2,
+    "final_copies_minutes": 2.3,
+    "post_training_minutes": 177.3,
+    "barrier_allowance_minutes": 25.0,
+    "relay_serialization_minutes": 5.76
+   },
+   "training_need_minutes": 1428.17,
+   "training_window_minutes": 1564.2,
+   "driver_minutes": 1805.8,
+   "unit_deadline_hours": 26.07
+  },
+  "one_arm_terms": {
+   "moi_ffn6912_q24_u22": {
+    "bounds": {
+     "pre_training_minutes": 37.8,
+     "evaluation_minutes": 159.2,
+     "final_copies_minutes": 2.28,
+     "post_training_minutes": 171.5
+    },
+    "training_need_minutes": 1360.16,
+    "training_window_minutes": 1564.2,
+    "driver_minutes": 1773.5,
+    "unit_deadline_hours": 26.07
+   },
+   "mos_q24": {
+    "bounds": {
+     "pre_training_minutes": 30.9,
+     "evaluation_minutes": 118.5,
+     "final_copies_minutes": 2.3,
+     "post_training_minutes": 130.8
+    },
+    "training_need_minutes": 1085.06,
+    "training_window_minutes": 1247.8,
+    "driver_minutes": 1409.5,
+    "unit_deadline_hours": 20.8
+   }
+  },
+  "driver_minutes": 1805.8,
+  "unit_deadline_hours": 26.07,
+  "expected_timeline": {
+   "moi_ffn6912_q24_u22": {
+    "parts": {
+     "setup_to_train_start_x1.2": 6.22,
+     "barrier_wait": 2.0,
+     "training_x1.05": 1428.17,
+     "final_durable_with_lock": 2.71,
+     "evaluation_thinking": 94.37,
+     "evaluation_non_thinking": 11.73
+    },
+    "minutes_after_setup": 1545.2
+   },
+   "mos_q24": {
+    "parts": {
+     "setup_to_train_start_x1.2": 0.74,
+     "barrier_wait": 2.0,
+     "training_x1.05": 1139.3,
+     "final_durable_with_lock": 2.73,
+     "evaluation_thinking": 70.3,
+     "evaluation_non_thinking": 8.7
+    },
+    "minutes_after_setup": 1223.8
+   }
+  },
+  "expected_pod_minutes": 1560.6,
+  "expected_usd": 58.45,
+  "idle_gpu_tail_minutes": 321.4,
+  "idle_gpu_tail_usd": 5.95,
+  "expected_rule": "the pod bills both GPUs from its start until the SLOWER arm's (moi_ffn6912_q24_u22) last evaluation and the closeout: setup 5.4 min + 1545.2 min + the end and a 10 min closeout, at $2.22/h plus 200 GB of Container Disk; the faster arm's GPU idles for the difference and is billed",
+  "cap": {
+   "price_per_hour_pod": 2.22,
+   "disk_gb": 200,
+   "hard_terminate_minutes": 1948.1,
+   "billable_minutes": 1949.34,
+   "price_per_hour": 2.22,
+   "container_disk_gb": 200,
+   "gpu_usd": 72.1256,
+   "disk_usd": 0.8895,
+   "all_in_usd": 73.0151
+  },
+  "one_arm_attempt_caps": {
+   "moi_ffn6912_q24_u22": {
+    "price_per_hour_pod": 1.11,
+    "disk_gb": 150,
+    "hard_terminate_minutes": 1914.2,
+    "billable_minutes": 1915.425,
+    "price_per_hour": 1.11,
+    "container_disk_gb": 150,
+    "gpu_usd": 35.4354,
+    "disk_usd": 0.6555,
+    "all_in_usd": 36.0909
+   },
+   "mos_q24": {
+    "price_per_hour_pod": 1.11,
+    "disk_gb": 150,
+    "hard_terminate_minutes": 1532.0,
+    "billable_minutes": 1533.225,
+    "price_per_hour": 1.11,
+    "container_disk_gb": 150,
+    "gpu_usd": 28.3647,
+    "disk_usd": 0.5247,
+    "all_in_usd": 28.8894
+   }
+  },
+  "measured_vs_derived": {
+   "measured": [
+    "mos_q24: every part (Q24 + MOS's session)",
+    "both arms: setup, the final's durability, the closeout's end"
+   ],
+   "derived": [
+    "moi_ffn6912_q24_u22: its training minutes (the structure's step estimate), its evaluations and setup-to-train-start as the larger of two measured sessions"
+   ],
+   "assumed": [
+    "the pair's 5% step slowdown and setup x 1.2 (FL's rule)",
+    "30 min for an init's fetch in the bound, 10 min closeout"
+   ]
+  }
+ },
+ "storage": {
+  "relay": {
+   "prep_bytes": 5114540032,
+   "prep_gib": 4.76,
+   "pair": {
+    "rotation_bytes": 63583678464,
+    "finals_bytes": 58539728896,
+    "peak_bytes": 63583678464,
+    "margin_bytes": 1073741824,
+    "need_bytes": 64657420288,
+    "need_gib": 60.22,
+    "unlocked_need_gib": 80.88,
+    "rule": "max(sum of each arm's highest settled holding + the largest single step; every arm still putting a final holding it beside its last save point at once; the arms' ends + archives) + one margin (the relay lock serializes every rotation step; no arm's final waits on another arm's removal)"
+   },
+   "per_arm_need_gib": {
+    "moi_ffn6912_q24_u22": 40.32,
+    "mos_q24": 40.56
+   },
+   "after_the_round": {
+    "kept": "both finals (fp32, ~8.1 GB each) on the relay, as MOS's final; every save point removed; the hybrid's init (4.0 GB) kept as the current experiment's init",
+    "added_bytes": 21303199744
+   },
+   "live": {
+    "headroom_gib": 39.094,
+    "used_gib": 48.43,
+    "utc": "2026-12-27T20:12:36Z",
+    "prep_fits": true,
+    "pair_fits_after_prep": false
+   }
+  },
+  "container_disk": {
+   "pair": {
+    "peak_gb": 173.2,
+    "registered_gb": 200,
+    "per_arm_gb": {
+     "moi_ffn6912_q24_u22": 67.4,
+     "mos_q24": 67.8
+    },
+    "fits": true
+   },
+   "prep": {
+    "peak_gb": 56.2,
+    "registered_gb": 100,
+    "fits": true
+   },
+   "rule": "DERIVED: environment 30 GB, the bf16 teacher 8.05 GB once; per arm its bf16 init, two save points (a handoff holds both) and its fp32 final twice (the trainer's and the evaluation package), 5 GB evaluation working set; prep: the Q24 init, the hybrid's products and a recurrent package, the fp32 student's engineering copy in memory only"
+  },
+  "relay_plan": {
+   "headroom_after_prep_gib": 34.33,
+   "pair_need_gib": 60.22,
+   "shortfall_gib": 25.89,
+   "candidates": [
+    {
+     "prefix": "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726",
+     "what": "FAA Q8 final (269b8f18...)",
+     "bytes": 8021131838,
+     "gib": 7.47,
+     "status": "FAA complete; Q8 measured below the central arm and Q24; no keep decision and no declared consumer found",
+     "options": [
+      "relocate to the dev box (place only)",
+      "retire under AGENTS.md 2.5 after the consumer audit, with its tombstone"
+     ]
+    },
+    {
+     "prefix": "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/init",
+     "what": "FAA Q8 untrained init",
+     "bytes": 4012006770,
+     "gib": 3.74,
+     "status": "FAA complete; no Q8 second seed or follow-up registered",
+     "options": [
+      "relocate to the dev box",
+      "retire under 2.5"
+     ]
+    },
+    {
+     "prefix": "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726",
+     "what": "FAA Q24 final (8ff9cf7d...)",
+     "bytes": 8115503680,
+     "gib": 7.56,
+     "status": "KEPT by the maintainer (MOS closeout 2026-12-27)",
+     "options": [
+      "relocate to the dev box (place only, verified)"
+     ]
+    },
+    {
+     "prefix": "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726",
+     "what": "Q24 + MOS seed 1 final (e4175b18...)",
+     "bytes": 8115507864,
+     "gib": 7.56,
+     "status": "KEPT by the maintainer (MOS closeout 2026-12-27); this round reads its sealed sets, not its bytes",
+     "options": [
+      "relocate to the dev box (place only, verified)"
+     ]
+    }
+   ],
+   "option_a": {
+    "what": "relocate all four to the dev box (download to a separate directory, re-hash every file against its record, load-check, register the place, tombstone the relay copy; scripts/shared/artifact_location.py), no identity changes",
+    "frees_gib": 26.32,
+    "slack_gib": 0.44,
+    "dev_box_free_after_gib": 30.52
+   },
+   "option_b": {
+    "what": "retire the Q8 final and init under AGENTS.md 2.5 (consumer audit, tombstone; FAA's sets and records stay) and relocate the two kept finals",
+    "frees_gib": 26.32,
+    "slack_gib": 0.44,
+    "dev_box_free_after_gib": 41.73
+   },
+   "not_done": "nothing is moved, retired or bought in this round; the maintainer chooses; the relay's headroom is read live again at every issue and launch"
+  },
+  "dev_box": {
+   "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
+   "free_gib": 56.84,
+   "utc": "2026-12-27T20:12:36Z",
+   "note": "the filesystem is shared with another project; its use moves without this project",
+   "need_gib": {
+    "prep_evidence": 0.5,
+    "pair_evidence": 1.5,
+    "reserve": 2.0
+   }
+  }
+ },
+ "funding": {
+  "train_need_usd": 74.0151,
+  "both_usd": 76.5591,
+  "shortfall_under_cap_usd": 59.65,
+  "shortfall_against_balance_usd": 59.62,
+  "project_cap_needed_usd": 1645.0,
+  "expected_both_usd": 59.09,
+  "live": {
+   "fetched_utc": "2026-12-27T20:12:01+00:00",
+   "provider_billed_usd": 1568.0619,
+   "committed_usd": 1568.0867,
+   "project_cap_usd": 1585.0,
+   "project_remaining_usd": 16.9133,
+   "balance_usd": 16.9376075573,
+   "account_pods": [],
+   "account_volumes": []
+  }
+ }
+}

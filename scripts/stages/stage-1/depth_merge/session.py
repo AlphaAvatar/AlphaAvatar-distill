@@ -122,7 +122,9 @@ class Variant:
     identity_files: tuple = ()
     kind_files: dict = field(default_factory=dict)    #: kind -> identity files only that kind's artifacts bind
     #: training kind -> the registered extra training design it trains under (`common.EXTRA_DESIGNS`, repo-relative):
-    #: its plan is the one that design names; a kind without an entry trains under its arm's own design and plan
+    #: its plan is the one that design names; a kind without an entry trains under its arm's own design and plan. The
+    #: value may be a mapping arm -> design (MOI, 2026-12-27: a pair whose arms train under different designs); an arm
+    #: it does not name trains under its own design (`Variant.design_for`)
     kind_designs: dict = field(default_factory=dict)
     artifact_spec: str = ""
     label: str = ""
@@ -155,6 +157,12 @@ class Variant:
 
     def is_build(self, kind: str) -> bool:
         return kind in self.build_kinds
+
+    def design_for(self, kind: str, arm: str | None) -> str | None:
+        """The registered extra design ``arm`` trains under in ``kind`` (``kind_designs``: one design for every arm of
+        the kind, or a mapping per arm), else None (the arm's own design)."""
+        d = self.kind_designs.get(kind)
+        return d.get(arm) if isinstance(d, dict) else d
 
     def grant_path(self, kind: str) -> Path:
         return self.logs / "budget/approvals" / f"{self.grant_prefix}{kind}_grant.json"  #: its experiment's budget/
@@ -207,13 +215,24 @@ def plan_path(arm: str, design: str | None = None) -> str:
 def kind_plan(v: Variant, kind: str, arm: str) -> str:
     """The plan a training session of ``kind`` runs for ``arm``: the one its kind's design names (``kind_designs``),
     else the arm's own."""
-    return plan_path(arm, v.kind_designs.get(kind))
+    return plan_path(arm, v.design_for(kind, arm))
+
+
+def kind_relay_root(v: Variant, kind: str, arms) -> str:
+    """The relay prefix root a session of ``kind`` hands its drivers: the one every arm's plan names (each plan under
+    the design its arm trains under); refused when they differ -- the pair driver passes ONE root for every arm. Every
+    plan before 2026-12-27 names its arm's own design's root, so this is the root those sessions passed."""
+    roots = {json.loads((REPO / kind_plan(v, kind, x)).read_text())["relay_prefix_root"] for x in arms}
+    if len(roots) != 1:
+        raise SE.AuthorizationError(f"the plans of {list(arms)} name relay roots {sorted(roots)}: one session passes "
+                                    "one root")
+    return roots.pop()
 
 
 def finals_record(v: Variant, kind: str, arm: str) -> Path:
     """Where a training session of ``kind`` records its finals' retention: the kind's design's
     ``storage.finals_record`` when it names one (a later seed's record of its own), else ``storage/finals_<arm>.json``."""
-    d = DC.design_of(arm, v.kind_designs.get(kind))
+    d = DC.design_of(arm, v.design_for(kind, arm))
     rel = (d.get("storage") or {}).get("finals_record")
     return REPO / rel if rel else REPO / v.logs / f"storage/finals_{arm}.json"
 
@@ -481,6 +500,9 @@ def pair_attempt(v: Variant, authorization: type, kind: str, rule: dict, *, hard
     specs = parse_resume(resume)
     if specs and set(specs) != set(pa):
         raise SE.AuthorizationError(f"a pair resume names one archive per arm {list(pa)}, not {sorted(map(str, specs))}")
+    missing = [kind_plan(v, kind, x) for x in pa if not (REPO / kind_plan(v, kind, x)).is_file()]
+    if missing:                             #: as a single arm's attempt (`attempt`): an expected plan is never issued
+        raise AB.NoFeasibleAttempt(f"{', '.join(missing)} does not exist: no formal plan, no attempt")
     states, recs, sources = {}, {}, set()
     for x in pa:
         plan_x = json.loads((REPO / kind_plan(v, kind, x)).read_text())
@@ -612,7 +634,7 @@ def gates(v: Variant, arm: str | None) -> tuple:
         if v.is_build(_kind(ctx)):
             return True, "a build session"
         arms = pair_arms(v, _kind(ctx), _arm(ctx)) or (v.arm_of(_kind(ctx), _arm(ctx)),)
-        got = [(x, *initialization_on_relay(x, v.kind_designs.get(_kind(ctx)))) for x in arms]
+        got = [(x, *initialization_on_relay(x, v.design_for(_kind(ctx), x))) for x in arms]
         return all(ok for _x, ok, _w in got), "; ".join(f"{x}: {w}" for x, _ok, w in got)
 
     def the_engine_validation_applies(ctx) -> tuple[bool, str]:
@@ -992,7 +1014,7 @@ def relay_room(v: Variant, kind: str, arm: str | None, evidence: dict, *,
     if pa:
         needs = {}
         for x in pa:
-            before = DC.bind_for(x, v.kind_designs.get(kind))
+            before = DC.bind_for(x, v.design_for(kind, x))
             try:
                 plan = json.loads((REPO / kind_plan(v, kind, x)).read_text())
                 evidence.setdefault("relay_reclaim", {})[x] = SL.reclaim_superseded(
@@ -1013,7 +1035,7 @@ def relay_room(v: Variant, kind: str, arm: str | None, evidence: dict, *,
         return res.accepted, (f"the pair's rotations need {need['need_gib']} GiB with the relay lock "
                               f"({need['unlocked_need_gib']} GiB without it): {res}")
     arm = v.arm_of(kind, arm)
-    before = DC.bind_for(arm, v.kind_designs.get(kind))
+    before = DC.bind_for(arm, v.design_for(kind, arm))
     try:
         plan = json.loads((REPO / kind_plan(v, kind, arm)).read_text())
         evidence["relay_reclaim"] = SL.reclaim_superseded(arm, plan=plan,
@@ -1086,7 +1108,7 @@ def command(v: Variant, launch, kind: str, arm: str | None, ctx, plan) -> str:
             raise SE.AuthorizationError(f"a pair resume names every arm {list(pa)}, the artifact's names {sorted(rs)}")
         cmd = (f"{DRIVERS['pair']} --authorization {auth} --out {ev} --status {status} "
                f"--plans {','.join(kind_plan(v, kind, x) for x in pa)} --unit-deadline-hours {hours} "
-               f"--gpus {','.join(str(i) for i in range(len(pa)))} --prefix-root {DC.relay_root(pa[0])} "
+               f"--gpus {','.join(str(i) for i in range(len(pa)))} --prefix-root {kind_relay_root(v, kind, pa)} "
                + (f"--session-deadline-utc {deadline} " if deadline else "")
                + f"--vllm-python /opt/vllm/bin/python --attempt {shlex.quote(ctx.args.run_id)} "
                f"--work /workspace/{v.session_kind}_parallel --relay-capacity-bytes {int(need['peak_bytes'])} "
@@ -1109,7 +1131,7 @@ def command(v: Variant, launch, kind: str, arm: str | None, ctx, plan) -> str:
                f"--relay-object-allowance-bytes {int(need.get('object_allowance_bytes') or 0)} "
                if kind in v.pair_kinds and "peak_bytes" in need else "")
         cmd = (f"{DRIVERS['train']} --authorization {auth} --out {ev} --status {status} --plan {kind_plan(v, kind, arm)} "
-               f"--prefix-root {DC.relay_root(arm)} --unit-deadline-hours {hours} "
+               f"--prefix-root {kind_relay_root(v, kind, (arm,))} --unit-deadline-hours {hours} "
                + (f"--session-deadline-utc {deadline} " if deadline else "") + cap
                + f"--vllm-python /opt/vllm/bin/python --attempt {shlex.quote(ctx.args.run_id)} {resume}")
     return (f"mkdir -p {ev} && {py} {cmd.strip()}; "
@@ -1210,7 +1232,7 @@ def launch_spec(v: Variant, authorization: type, kind: str, minutes: float = 0.0
                             "(SOB1's depth recipe) and evaluated at 8,192 tokens", DRIVERS["pair"])
         else:
             arm = v.arm_of(kind, arm)
-            n = len(PL.seeds_of(DC.design_of(arm, v.kind_designs.get(kind)), arm))
+            n = len(PL.seeds_of(DC.design_of(arm, v.design_for(kind, arm)), arm))
             seeds = {1: "one seed", 2: "two seeds"}.get(n, f"{n} seeds")
             desc, driver = (f"{v.key}: {arm}'s {seeds} trained (SOB1's depth recipe) and evaluated at 8,192 tokens",
                             DRIVERS["train"])
@@ -1296,7 +1318,7 @@ def _train_completion(v: Variant, kind: str, arm: str, run_id: str, scr: Path, o
     from stages.single_operator_budget import completion as CP
     from stages.single_operator_budget import launch as SL
     unfinished: dict = {}
-    before = DC.bind_for(arm, v.kind_designs.get(kind))
+    before = DC.bind_for(arm, v.design_for(kind, arm))
     try:
         plan = json.loads((root / kind_plan(v, kind, arm)).read_text())
         ses = CP.session(out, arm, plan=plan) if out.is_dir() else None

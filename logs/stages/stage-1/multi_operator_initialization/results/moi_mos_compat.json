@@ -1,0 +1,151 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.mos_compat/v1",
+ "status": "EQUAL",
+ "sealed": {
+  "commit": "56d1dcf7a6adec41bea6776564e42805161f523a",
+  "files_sha256": {
+   "src/aadistill/training/module_output.py": "a2f93d21cdfa22393bde75f2aa3f3cd5368db7dc97784043e0fa1ca3f6f4188c",
+   "src/aadistill/training/hidden_state.py": "4a549f28d077fe9accb3ce8bf250812015a766ec42d2aeee2302f8def94f5c68",
+   "src/aadistill/training/train.py": "8bc817289b2fd0a00623110918e286902c6b7224a059c393ac0c6561bf3126af",
+   "scripts/stages/stage-1/module_output_supervision/driver.py": "bf6de0c85458c7fd9bf20f3f2a3b8bf618f90d3b2496a022b65ef163e0d1dcfa"
+  },
+  "bound_by": [
+   "MOS's sealed diagnostic (mos_diag_20261226_102213) and its frozen coefficient 3.8",
+   "seed 1's training session commit 4126edee (the same four files)"
+  ]
+ },
+ "current": {
+  "files_sha256": {
+   "src/aadistill/training/module_output.py": "a09214c46ffb2e34fae6459552f63b37d1bc7b5a04fafa58aabf0113558503a9",
+   "src/aadistill/training/hidden_state.py": "4a549f28d077fe9accb3ce8bf250812015a766ec42d2aeee2302f8def94f5c68",
+   "src/aadistill/training/train.py": "8bc817289b2fd0a00623110918e286902c6b7224a059c393ac0c6561bf3126af",
+   "scripts/stages/stage-1/module_output_supervision/driver.py": "bf6de0c85458c7fd9bf20f3f2a3b8bf618f90d3b2496a022b65ef163e0d1dcfa"
+  }
+ },
+ "differing_files": [
+  "src/aadistill/training/module_output.py"
+ ],
+ "what_changed": "module_output.py only: the new layer map 'logical_position' (a recurrent student supervised per logical call), the student's adapter resolved through the family of its blocks, one forward hook per distinct module whose k-th call is the k-th logical layer executing it; under 'same_index' with a stock student the same modules, terms, weights, arithmetic and order",
+ "cases": [
+  {
+   "case": {
+    "mode": "step",
+    "gc": false,
+    "weight": 0.5,
+    "points": [
+     "attention",
+     "ffn"
+    ]
+   },
+   "outputs_equal": true,
+   "gradients_equal": true,
+   "tensors_compared": 35,
+   "layout_equal": true,
+   "objective_identity_equal": true,
+   "implementation_identity_differs_in": [
+    "source_sha256"
+   ],
+   "module": 2.685405
+  },
+  {
+   "case": {
+    "mode": "step",
+    "gc": true,
+    "weight": 0.5,
+    "points": [
+     "attention",
+     "ffn"
+    ]
+   },
+   "outputs_equal": true,
+   "gradients_equal": true,
+   "tensors_compared": 35,
+   "layout_equal": true,
+   "objective_identity_equal": true,
+   "implementation_identity_differs_in": [
+    "source_sha256"
+   ],
+   "module": 2.685405
+  },
+  {
+   "case": {
+    "mode": "gradient",
+    "gc": false,
+    "weight": 1.0,
+    "points": [
+     "attention",
+     "ffn"
+    ]
+   },
+   "outputs_equal": true,
+   "gradients_equal": true,
+   "tensors_compared": 34,
+   "layout_equal": true,
+   "objective_identity_equal": true,
+   "implementation_identity_differs_in": [
+    "source_sha256"
+   ],
+   "module": 104.73077805836996
+  },
+  {
+   "case": {
+    "mode": "gradient",
+    "gc": true,
+    "weight": 1.0,
+    "points": [
+     "attention",
+     "ffn"
+    ]
+   },
+   "outputs_equal": true,
+   "gradients_equal": true,
+   "tensors_compared": 34,
+   "layout_equal": true,
+   "objective_identity_equal": true,
+   "implementation_identity_differs_in": [
+    "source_sha256"
+   ],
+   "module": 104.73077805836996
+  },
+  {
+   "case": {
+    "mode": "gradient",
+    "gc": false,
+    "weight": 1.0,
+    "points": [
+     "attention"
+    ]
+   },
+   "outputs_equal": true,
+   "gradients_equal": true,
+   "tensors_compared": 30,
+   "layout_equal": true,
+   "objective_identity_equal": true,
+   "implementation_identity_differs_in": [
+    "source_sha256"
+   ],
+   "module": 121.08928807576496
+  },
+  {
+   "case": {
+    "mode": "gradient",
+    "gc": false,
+    "weight": 1.0,
+    "points": [
+     "ffn"
+    ]
+   },
+   "outputs_equal": true,
+   "gradients_equal": true,
+   "tensors_compared": 34,
+   "layout_equal": true,
+   "objective_identity_equal": true,
+   "implementation_identity_differs_in": [
+    "source_sha256"
+   ],
+   "module": 88.37226804097493
+  }
+ ],
+ "reading": "the ordinary path computes exactly what the sealed implementation computes on these inputs; the seed-2 unit binds the CURRENT implementation (its resume identity's source sha256 is the new file's), never re-labelled as the sealed one",
+ "scope": "CPU, float32, tiny Qwen3 models through the real trainer; not a CUDA claim"
+}

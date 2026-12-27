@@ -6,9 +6,21 @@ teacher's at the same block, row by row, as a relative squared error.
 ``"ffn"``): the output of the module the family's architecture adapter names as that point's residual write
 (`ArchitectureAdapter.residual_writes`; Qwen3: ``self_attn.o_proj`` and ``mlp.down_proj``) -- after the projection,
 before the residual add. Not attention probabilities, not a head, not an FFN intermediate activation, not a residual
-state after an add, not a final-norm output. Block ``l`` of the student is compared with block ``l`` of the teacher
-(``layers: "same_index"``): both models must have the same number of blocks and the same residual width; nothing is
-projected and no head or neuron is re-matched. Both models run the same input ids, each its own whole network; the
+state after an add, not a final-norm output. The layer map says which teacher block each student module output is
+compared with; nothing is projected and no head or neuron is re-matched, and both models must have the same residual
+width:
+
+* ``layers: "same_index"`` -- block ``l`` of the student with block ``l`` of the teacher: both models have the same
+  number of blocks and the student executes each of its blocks once, in order.
+* ``layers: "logical_position"`` (2026-12-27) -- the student's LOGICAL layer ``p`` (the ``p``-th block call of its
+  forward: block ``config.layer_to_block[p]`` of a recurrent-depth family, block ``p`` itself of a model without a
+  schedule) with block ``p`` of the teacher: the student executes as many logical layers as the teacher has blocks. A
+  block executed at several logical layers is supervised at EACH of them, every call its own term against its own
+  teacher block -- never once per shared block, and never all of its calls against the teacher layer its weights were
+  copied from. Its parameters are registered once (the family's), so autograd sums every call's gradient into them.
+  With an identity schedule it is ``same_index``'s computation exactly.
+
+Both models run the same input ids, each its own whole network; the
 teacher's outputs are targets only (no graph, never an input to the student), the student's keep their whole graph
 (nothing upstream is detached). The error of a module's output therefore carries every upstream difference: it is
 not that module's own causal damage.
@@ -17,8 +29,8 @@ not that module's own causal damage.
 ``t`` the position whose final state predicts token ``t + 1`` -- the KD term's rows, with no extra shift.
 
 **The error** (``error: "relative_squared_error_v1"``, ``combine: "point_mean_of_layer_means"``), with ``M`` the
-optimizer step's KD rows over every micro-batch, ``P`` the configured points and ``L_p`` the blocks carrying point
-``p``::
+optimizer step's KD rows over every micro-batch, ``P`` the configured points and ``L_p`` the supervised layers
+carrying point ``p`` (blocks under ``same_index``, logical layers under ``logical_position``)::
 
     L_aux = sum_p (1 / P) * (1 / (L_p |M|)) * sum_l sum_{u in M} ||s_{l,p,u} - t_{l,p,u}||^2 / ||t_{l,p,u}||^2
 
@@ -47,8 +59,10 @@ forward and its backward, and the transient per module is ``O(ROW_CHUNK x width)
 **Activation checkpointing.** The student's hooks (`ModuleSupervision.attach`) exist for the student's forward call
 only. Because the term saves no tensor through the saved-tensor hooks non-reentrant checkpointing packs, the
 recompute in the backward reruns each block without the hooks and has nothing of the term to repack: it can neither
-add a loss, register a point nor change any Python state a second time. A point handed over twice in one forward
-(a block run twice) is refused.
+add a loss, register a point nor change any Python state a second time. One hook per distinct module and point: its
+``k``-th call in a forward is the ``k``-th logical layer that executes the module (the schedule, in order), so a
+module run more often than its schedule says -- or a term handed over twice -- is refused, and `finish` refuses a
+term never handed over.
 
 **Lifetime.** Two host buffers (targets, student rows) are leased by one micro-batch at a time (`HostBuffers`): the
 teacher half leases them, the student's backward reads them, `ModuleSupervision.release` returns them. Every copy is
@@ -69,7 +83,7 @@ from .hidden_state import HiddenStateError, NonFiniteHiddenState, _acc
 
 OBJECTIVE_ID = "module_output_relative_squared_error/v1"
 POINTS = ("attention", "ffn")
-LAYER_MAPS = ("same_index",)
+LAYER_MAPS = ("same_index", "logical_position")
 ROW_SETS = ("kd",)
 ERRORS = ("relative_squared_error_v1",)
 COMBINES = ("point_mean_of_layer_means",)
@@ -83,8 +97,14 @@ REDUCTION_ID = ("per (block, point, KD row) ||s - t||^2 / ||t||^2 (float32; targ
 POINT_IDS = {"attention": "the attention sublayer's output, after its output projection, before the first residual "
                           "add",
              "ffn": "the FFN sublayer's output, after its down projection, before the second residual add"}
+LAYER_MAP_IDS = {"same_index": "student block l against teacher block l; each student block executed once",
+                 "logical_position": "student logical layer p (the p-th block call of its forward, "
+                                     "config.layer_to_block[p] under a schedule) against teacher block p; a block "
+                                     "executed at several logical layers is supervised at each call, its gradient the "
+                                     "sum over its calls"}
 
-__all__ = ["OBJECTIVE_ID", "POINTS", "LAYER_MAPS", "ROW_SETS", "ERRORS", "COMBINES", "ROW_CHUNK", "REDUCTION_ID",
+__all__ = ["OBJECTIVE_ID", "POINTS", "LAYER_MAPS", "LAYER_MAP_IDS", "ROW_SETS", "ERRORS", "COMBINES", "ROW_CHUNK",
+           "REDUCTION_ID", "schedule_of",
            "validate_config", "objective_identity", "implementation_identity", "Layout", "resolve", "HostBuffers",
            "TeacherTargets",
            "capture_teacher", "ModuleSupervision", "step_normalizer", "summarize"]
@@ -92,7 +112,7 @@ __all__ = ["OBJECTIVE_ID", "POINTS", "LAYER_MAPS", "ROW_SETS", "ERRORS", "COMBIN
 
 def validate_config(spec) -> dict:
     """``loss.module_output``: ``{weight: finite number >= 0, points: non-empty list of POINTS without repeats,
-    layers: "same_index", rows: "kd", error: "relative_squared_error_v1", combine: "point_mean_of_layer_means"}``.
+    layers: one of LAYER_MAPS, rows: "kd", error: "relative_squared_error_v1", combine: "point_mean_of_layer_means"}``.
     A weight of 0 computes and reports the term and adds nothing to the objective. An unset weight (None) is refused:
     a coefficient that is not frozen trains nothing."""
     if not isinstance(spec, dict):
@@ -115,14 +135,20 @@ def validate_config(spec) -> dict:
 
 
 class Layout:
-    """What the configuration resolves to on two models: the supervised blocks, the points, each (block, point)'s
-    student and teacher module, and each point's weight ``1 / (P L_p)``."""
+    """What the configuration resolves to on two models: the supervised layers, the points, each (layer, point)'s
+    student and teacher module, and each point's weight ``1 / (P L_p)``. ``layers`` index the student's logical layers
+    -- its blocks under ``same_index`` -- and the teacher block each is compared with; ``schedule[l]`` is the student
+    block logical layer ``l`` executes (``student[l]`` holds that block's modules, so a block executed at several
+    layers appears at each)."""
 
     def __init__(self, spec: Mapping, student_modules: Sequence[Mapping], teacher_modules: Sequence[Mapping],
-                 width: int, families: tuple[str, str]):
+                 width: int, families: tuple[str, str], schedule: Sequence[int] | None = None):
         self.spec = dict(spec)
         self.points = tuple(spec["points"])
         self.layers = tuple(range(len(student_modules)))
+        self.schedule = tuple(int(b) for b in schedule) if schedule is not None else self.layers
+        if len(self.schedule) != len(self.layers):
+            raise HiddenStateError(f"a schedule of {len(self.schedule)} entries for {len(self.layers)} layers")
         self.student = [dict(m) for m in student_modules]
         self.teacher = [dict(m) for m in teacher_modules]
         self.width = int(width)
@@ -141,19 +167,46 @@ class Layout:
         return tuple(p for p in self.points if p in points)
 
 
+def _adapter(reg, model):
+    """The adapter that describes ``model``'s blocks: its family's, or -- a custom family whose blocks are a shipped
+    family's decoder layers (`families.block_family`: the recurrent-depth family) -- that family's."""
+    from ..initialization.adapters.families import block_family
+    try:
+        return reg.for_config(model.config)
+    except KeyError:
+        base = block_family(getattr(model.config, "model_type", None))
+        if base is None:
+            raise
+        return reg.get(base)
+
+
+def schedule_of(model, n_blocks: int) -> tuple[int, ...]:
+    """The block each logical layer of ``model``'s forward executes, in order: ``config.layer_to_block`` when the
+    config declares a schedule (the recurrent-depth family), else each of its ``n_blocks`` blocks once."""
+    sched = getattr(model.config, "layer_to_block", None)
+    if sched is None:
+        return tuple(range(int(n_blocks)))
+    s = tuple(int(b) for b in sched)
+    if sorted(set(s)) != list(range(int(n_blocks))):
+        raise HiddenStateError(f"the schedule executes blocks {sorted(set(s))}; the model holds {n_blocks}")
+    return s
+
+
 def resolve(spec: Mapping, student, teacher, registry=None) -> Layout:
     """The configuration on the student and the teacher, through each one's family adapter (resolved from its
-    config's ``model_type`` in ``registry``, by default a new registry of the shipped families). Refused: a family
-    without `residual_writes`, a block count or residual width that differs between the models, a configured point a
-    block lacks."""
+    config's ``model_type`` in ``registry``, by default a new registry of the shipped families; a custom family
+    through the family of its blocks, `_adapter`). Refused: a family without `residual_writes`; a teacher that does
+    not execute each block once; under ``same_index`` a student that does not either, or another block count; under
+    ``logical_position`` a student whose logical layers are not as many as the teacher's blocks; a residual width
+    that differs between the models; a configured point a block lacks."""
     from ..initialization.adapters import build_registry
     from ..initialization.specs.arch import UnsupportedCapability
 
     reg = registry if registry is not None else build_registry()
-    mods, fams = [], []
+    mods, fams, scheds = [], [], []
     for role, model in (("student", student), ("teacher", teacher)):
         try:
-            ad = reg.for_config(model.config)
+            ad = _adapter(reg, model)
             blocks = ad.blocks(model)
             writes = [ad.residual_writes(b) for b in blocks]
         except (KeyError, ValueError, UnsupportedCapability) as exc:
@@ -161,20 +214,34 @@ def resolve(spec: Mapping, student, teacher, registry=None) -> Layout:
                                    f"family adapter: {exc}") from exc
         mods.append(writes)
         fams.append(ad.family)
+        scheds.append(schedule_of(model, len(writes)))
     s, t = mods
-    if spec["layers"] == "same_index" and len(s) != len(t):
-        raise HiddenStateError(f"layers 'same_index' needs as many teacher blocks as student blocks: "
-                               f"{len(s)} vs {len(t)}")
+    s_sched, t_sched = scheds
+    if t_sched != tuple(range(len(t))):
+        raise HiddenStateError(f"the teacher executes its blocks on the schedule {list(t_sched)}: its block outputs "
+                               "are no layer-by-layer target")
+    if spec["layers"] == "same_index":
+        if s_sched != tuple(range(len(s))):
+            raise HiddenStateError("layers 'same_index' needs a student that executes each block once, in order; a "
+                                   f"student executing {list(s_sched)} is supervised by logical position "
+                                   "('logical_position')")
+        if len(s) != len(t):
+            raise HiddenStateError(f"layers 'same_index' needs as many teacher blocks as student blocks: "
+                                   f"{len(s)} vs {len(t)}")
+    elif len(s_sched) != len(t):
+        raise HiddenStateError(f"layers 'logical_position' needs as many student logical layers as teacher blocks: "
+                               f"{len(s_sched)} vs {len(t)}")
     ws, wt = int(student.config.hidden_size), int(teacher.config.hidden_size)
     if ws != wt:
         raise HiddenStateError(f"the residual widths differ ({ws} vs {wt}); no projection is learned")
-    for l, (a, b) in enumerate(zip(s, t)):
+    logical = [s[b] for b in s_sched]
+    for l, (a, b) in enumerate(zip(logical, t)):
         for p in spec["points"]:
             if p not in a or p not in b:
                 raise HiddenStateError(f"block {l} has no {p!r} residual write in "
                                        f"{'the student' if p not in a else 'the teacher'}")
-    return Layout(spec, [{p: a[p] for p in spec["points"]} for a in s],
-                  [{p: b[p] for p in spec["points"]} for b in t], ws, (fams[0], fams[1]))
+    return Layout(spec, [{p: a[p] for p in spec["points"]} for a in logical],
+                  [{p: b[p] for p in spec["points"]} for b in t], ws, (fams[0], fams[1]), schedule=s_sched)
 
 
 def objective_identity(spec: Mapping, layout: Layout | None = None) -> dict:
@@ -186,22 +253,34 @@ def objective_identity(spec: Mapping, layout: Layout | None = None) -> dict:
            "student_outputs": "forward hooks on the same modules for the student's forward call only; one autograd "
                               "function per module that saves no tensor through the saved-tensor hooks (nothing for "
                               "activation checkpointing to pack or recompute)"}
+    if spec["layers"] != "same_index":
+        out["layer_map"] = LAYER_MAP_IDS[spec["layers"]]
+        out["student_calls"] = ("one hook per distinct module and point; its k-th call in a forward is the k-th "
+                                "logical layer of the schedule that executes the module")
     if layout is not None:
         out.update(blocks=len(layout.layers), terms=len(layout.terms), width=layout.width,
                    point_weights=dict(layout.weights), families=list(layout.families))
+        if spec["layers"] != "same_index":
+            out.update(blocks=len(set(layout.schedule)), logical_layers=len(layout.layers),
+                       schedule=list(layout.schedule))
     return out
 
 
 def implementation_identity(spec: Mapping, layout: Layout) -> dict:
     """What a checkpoint of a run with this term is bound to besides its config (whose hash already holds the points,
     the layer map, the rows, the error, the combine rule and the weight): the objective and reduction ids, the row
-    chunk, the resolved terms and families, and the sha256 of this module's source."""
+    chunk, the resolved terms and families, and the sha256 of this module's source; under a layer map other than
+    ``same_index`` also the map and the student's schedule (the same weights on another schedule are another model,
+    and another set of terms)."""
     import hashlib
     from pathlib import Path
     ident = objective_identity(spec, layout)
-    return {"objective": ident["objective"], "reduction": ident["reduction"], "row_chunk": ROW_CHUNK,
-            "terms": len(layout.terms), "families": list(layout.families),
-            "source_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
+    out = {"objective": ident["objective"], "reduction": ident["reduction"], "row_chunk": ROW_CHUNK,
+           "terms": len(layout.terms), "families": list(layout.families),
+           "source_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
+    if spec["layers"] != "same_index":
+        out.update(layers=spec["layers"], schedule=list(layout.schedule))
+    return out
 
 
 def step_normalizer(kd_rows: int) -> int:
@@ -472,22 +551,40 @@ class ModuleSupervision:
 
     @contextlib.contextmanager
     def attach(self, student_modules=None):
-        """Hooks on the student's residual-write modules (the layout's) for the forward run inside the block."""
+        """Hooks on the student's residual-write modules (the layout's) for the forward run inside the block: one per
+        distinct module and point, whose ``k``-th call is the ``k``-th logical layer that executes the module (module
+        docstring, Activation checkpointing)."""
         mods = student_modules if student_modules is not None else self.layout.student
         handles = []
         try:
-            for l in self.layout.layers:
-                for p in self.points:
-                    def hook(_m, _args, out, key=(l, p)):
-                        if not isinstance(out, torch.Tensor):
-                            raise HiddenStateError(f"student block {key[0]} {key[1]}: the residual write's output "
-                                                   f"is a {type(out).__name__}, not a tensor")
-                        self.add(key, out)
-                    handles.append(mods[l][p].register_forward_hook(hook))
+            for p in self.points:
+                calls: dict[int, tuple] = {}
+                for l in self.layout.layers:
+                    m = mods[l][p]
+                    calls.setdefault(id(m), (m, []))[1].append(l)
+                for m, layers in calls.values():
+                    handles.append(m.register_forward_hook(self._hook(p, tuple(layers))))
             yield self
         finally:
             for h in handles:
                 h.remove()
+
+    def _hook(self, point: str, layers: tuple[int, ...]):
+        """The forward hook of one module and point executed at ``layers`` (in order)."""
+        seen = [0]
+
+        def hook(_m, _args, out):
+            k = seen[0]
+            if k >= len(layers):
+                raise HiddenStateError(f"the student's {point} output of layer(s) {list(layers)} was handed over "
+                                       f"{k + 1} times in one forward; its schedule executes it {len(layers)} time(s) "
+                                       "(twice for one call is refused)")
+            seen[0] = k + 1
+            if not isinstance(out, torch.Tensor):
+                raise HiddenStateError(f"student layer {layers[k]} {point}: the residual write's output is a "
+                                       f"{type(out).__name__}, not a tensor")
+            self.add((layers[k], point), out)
+        return hook
 
     def finish(self) -> None:
         if self.finished:

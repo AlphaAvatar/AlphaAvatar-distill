@@ -64,6 +64,13 @@ FAA_LOGS = REPO / "logs/stages/stage-1/ffn_attention_allocation"
 #: (`module_output_supervision.design`); its coefficient is frozen in a record of its own before any formal plan
 MOS_DESIGN = REPO / "configs/stages/stage-1/module_output_supervision/design.json"
 MOS_LOGS = REPO / "logs/stages/stage-1/module_output_supervision"
+#: multi-operator initialization (Stage 1, maintainer brief 2026-12-27): the hybrid -- FAA's attention + FFN width
+#: initialization, then U-FL's depth (uniform selection, previous-kept fill, recurrent sharing) -- recovered with MOS per
+#: logical call; its unit derives from the completed Q24 + MOS unit (``training.source_plan``); variant MOI-R
+#: (recurrent: the plan carries its recurrent config and engine validation); its design is generated
+#: (`multi_operator_initialization.design`)
+MOI_DESIGN = REPO / "configs/stages/stage-1/multi_operator_initialization/design.json"
+MOI_LOGS = REPO / "logs/stages/stage-1/multi_operator_initialization"
 
 #: arm -> (variant, its design, its logs)
 ARMS = {"depth_merge": ("DMR1-M", DESIGN, LOGS),
@@ -86,7 +93,8 @@ ARMS = {"depth_merge": ("DMR1-M", DESIGN, LOGS),
         "depth_loop_ufl_next_mse": ("DMR1-R", FL_NEXT_DESIGN, RECURRENCE_LOGS),
         "faa_ffn3200_q24": ("FAA", FAA_DESIGN, FAA_LOGS),
         "faa_ffn4480_q8": ("FAA", FAA_DESIGN, FAA_LOGS),
-        "mos_q24": ("MOS", MOS_DESIGN, MOS_LOGS)}
+        "mos_q24": ("MOS", MOS_DESIGN, MOS_LOGS),
+        "moi_ffn6912_q24_u22": ("MOI-R", MOI_DESIGN, MOI_LOGS)}
 #: training designs registered for an arm BESIDE its own (``ARMS``): a later decision's session of that arm on the same
 #: chain under a design of its own (its seeds, its plan path, its storage); the arm's own design and committed plans
 #: stay exactly as they were. design path -> the arms it may bind. depth_margin_selection's second training seed of the
@@ -95,7 +103,11 @@ DMS_SEED2_DESIGN = REPO / "configs/stages/stage-1/depth_margin_selection/trainin
 #: U-FL's second training seed (maintainer 2026-12-20): seed 20260801 only, the same sealed untrained init; its own
 #: plan, finals record and archive (`depth_recurrence.ufl_seed2`)
 UFL_SEED2_DESIGN = REPO / "configs/stages/stage-1/depth_recurrence/ufl_training_design_s20260801.json"
-EXTRA_DESIGNS = {DMS_SEED2_DESIGN: ("depth_margin_real",), UFL_SEED2_DESIGN: ("depth_loop_ufl_mse",)}
+#: Q24 + MOS's second training seed (MOI round 1, maintainer brief 2026-12-27): seed 20260801 only, the same untrained Q24
+#: init, MOS's frozen coefficient; its own plan, finals record, relay prefix and pod paths (`multi_operator_initialization`)
+MOI_SEED2_DESIGN = REPO / "configs/stages/stage-1/multi_operator_initialization/mos_training_design_s20260801.json"
+EXTRA_DESIGNS = {DMS_SEED2_DESIGN: ("depth_margin_real",), UFL_SEED2_DESIGN: ("depth_loop_ufl_mse",),
+                 MOI_SEED2_DESIGN: ("mos_q24",)}
 #: the control arm of SOB1 (its sealed sets are reused, never regenerated)
 SOB1_DEPTH = "depth_only"
 
@@ -152,7 +164,7 @@ def files_of(arm: str) -> tuple[Path, Path]:
 
 
 def is_recurrent(arm: str) -> bool:
-    return ARMS[arm][0] in ("DMR1-R", "DMR1-RH")
+    return ARMS[arm][0] in ("DMR1-R", "DMR1-RH", "MOI-R")
 
 
 def is_margin_selection(arm: str) -> bool:
@@ -179,6 +191,17 @@ def is_module_output_supervision(arm: str) -> bool:
     """An arm of module_output_supervision: FAA's Q24 init record reused, its plan source and launcher that
     experiment's."""
     return ARMS[arm][0] == "MOS"
+
+
+def rel_logs(arm: str) -> str:
+    """``arm``'s experiment logs, repo-relative."""
+    return str(files_of(arm)[1].relative_to(REPO))
+
+
+def is_multi_operator(arm: str) -> bool:
+    """An arm of multi_operator_initialization's own design: its init record, plan source, coefficient and launcher are
+    that experiment's (a recurrent arm whose schedule lives in its design, not in depth_recurrence's)."""
+    return ARMS[arm][0] == "MOI-R"
 
 
 def bind_for(arm: str, design: str | Path | None = None) -> dict:

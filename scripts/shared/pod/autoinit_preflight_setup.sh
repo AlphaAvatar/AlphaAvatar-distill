@@ -1529,6 +1529,26 @@ bad = {k: v for k, v in kind_conditions(kind, arm=(a.stage_conditions or {}).get
 assert not bad, f'the artifact binds other records than this pod holds: {sorted(bad)}'
 print(f'  {a.authorization_id}: {a.STUDY.key} {got[\"kind\"]}, hard \${a.hard_cap_usd:.4f}, study {got[\"identity\"][:12]}, harness {got[\"harness\"][:12]}')
 " || { say "THE SESSION AUTHORIZATION DOES NOT BIND TO THIS SESSION'S PLAN"; mark "AUTHORIZATION_MISMATCH"; exit 98; }
+elif [ "$SESSION_KIND" = "stage1_multi_operator_initialization" ]; then
+  # multi_operator_initialization (study MOI, `stages.multi_operator_initialization.launch`): moi_prep (the hybrid's
+  # untrained init built from the original teacher, its vLLM smoke check, its coefficient's gradient passes and
+  # engineering steps) and moi_train (the pair: the hybrid and Q24 + MOS seed 20260801, one GPU each). FORMAL,
+  # never a dry-run artifact. The study identity (its round, designs, selection, structure, recurrent config and
+  # execution file), the harness and the kind's bound records (the expected plan, MOS's design and the Q24 init
+  # record / each arm's formal plan and init record) are recomputed HERE from the pod's own files.
+  cd "$REPO" && PYTHONPATH=src:scripts:scripts/stages/stage-1 SESSION_AUTH_PATH="$SESSION_AUTH_PATH" \
+    SESSION_PLAN_HASH="$SESSION_PLAN_HASH" PHASE_KIND="${PHASE_KIND:-}" /opt/train/bin/python -c "
+import os
+from shared import study_engineering as SE
+from stages.multi_operator_initialization.launch import Authorization, kind_conditions
+a = Authorization.load(os.environ['SESSION_AUTH_PATH'])
+kind = (a.stage_conditions or {}).get('kind')
+assert kind in Authorization.STUDY.kinds, f'the artifact names kind {kind!r}, none of the study kinds'
+got = SE.require_on_pod(a, Authorization.STUDY, os.environ['SESSION_PLAN_HASH'], kind=kind)
+bad = {k: v for k, v in kind_conditions(kind, arm=(a.stage_conditions or {}).get('arm') or None).items() if a.stage_conditions.get(k) != v}
+assert not bad, f'the artifact binds other records than this pod holds: {sorted(bad)}'
+print(f'  {a.authorization_id}: {a.STUDY.key} {got[\"kind\"]}, hard \${a.hard_cap_usd:.4f}, study {got[\"identity\"][:12]}, harness {got[\"harness\"][:12]}')
+" || { say "THE SESSION AUTHORIZATION DOES NOT BIND TO THIS SESSION'S PLAN"; mark "AUTHORIZATION_MISMATCH"; exit 98; }
 elif [ "$SESSION_KIND" = "stage1_depth_reasoning_importance" ]; then
   # P1 (study P1-DRI, `stages.depth_reasoning_importance.launch`): one session kind (p1_dri_measure), the teacher's
   # gradient importance against its single-block deletions on the frozen probe data. FORMAL, never a dry-run

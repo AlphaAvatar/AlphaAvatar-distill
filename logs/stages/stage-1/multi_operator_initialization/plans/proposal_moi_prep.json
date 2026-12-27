@@ -1,0 +1,91 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "MOI",
+ "status": "proposed",
+ "recorded_utc": "2026-12-27T20:12:37Z",
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "decision": "PENDING",
+ "granted_by": "nobody",
+ "teardown_reserve_usd": 1.0,
+ "authorizes": "nothing: a proposal; the maintainer's grant decides",
+ "kind": "moi_prep",
+ "gpu_count_max": 1,
+ "project_cumulative_cap_usd": 1585.0,
+ "scope": "ONE prep session: the hybrid's untrained init built from the original teacher (width -> depth), gated against Q24's bytes, durable on the relay, smoke-loaded in vLLM; its MOS coefficient's gradient passes on MOS's 8 registered batches and its engineering steps (memory, step time); nothing trained on, evaluated, selected or uploaded but the init",
+ "ceiling_usd": 1.544,
+ "per_session_hard_cap_usd": 1.544,
+ "ceiling_rule": "every attempt inside the one ceiling; a durable init and a recorded batch are never rebuilt or re-measured (the driver's takeover)",
+ "kinds": {
+  "moi_prep": {
+   "driver_minutes": 27.8,
+   "expected_usd": 0.64,
+   "per_session_hard_cap_usd": 1.544,
+   "max_price_per_pod_hour": 1.11
+  }
+ },
+ "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, any datacenter, 100 GB container disk, no network volume; the drawn container's memory admitted from the create answer before setup",
+ "terms": {
+  "kind": "moi_prep",
+  "gpus": 1,
+  "price_per_hour": 1.11,
+  "container_disk_gb": 100,
+  "parts_minutes_expected": {
+   "contract_and_host": 1.0,
+   "q24_gates": 1.0,
+   "recurrent_reload_and_layout": 1.0,
+   "report": 0.5,
+   "fetch_q24_init_and_pack": 0.68,
+   "teacher_load_materialize_keep_save": 1.91,
+   "relay_put_verify": 0.95,
+   "vllm_smoke_recurrent": 3.39,
+   "calibration_load": 0.48,
+   "calibration_passes_8_batches": 4.21,
+   "engineering_typical_and_worst": 3.38
+  },
+  "basis": {
+   "measured": [
+    "mos_diag_20261226_102213: setup 5.8 min, fetch, load, four gradient passes per batch (22.0-32.0 s), the term's engineering steps",
+    "faa_build_20261223_160231: Q24's build 106 s without its state evaluation, relay put + verify 57.3 s, vLLM smoke 135.4 s"
+   ],
+   "derived": "the passes and steps x the hybrid's training-FLOPs ratio 1.25354 to Q24; the smoke x 1.5 (the recurrent plugin)",
+   "assumed": {
+    "contract_and_host": 1.0,
+    "q24_gates": 1.0,
+    "recurrent_reload_and_layout": 1.0,
+    "report": 0.5
+   }
+  },
+  "driver_minutes_expected": 18.5,
+  "bound_factor": 1.5,
+  "driver_minutes": 27.8,
+  "expected_minutes_billed": 34.3,
+  "expected_usd": 0.64,
+  "cap": {
+   "hard_terminate_minutes": 81.2,
+   "disk_gb": 100,
+   "billable_minutes": 82.44,
+   "price_per_hour": 1.11,
+   "container_disk_gb": 100,
+   "gpu_usd": 1.5251,
+   "disk_usd": 0.0188,
+   "all_in_usd": 1.544
+  }
+ },
+ "funding": {
+  "prep_need_usd": 2.544,
+  "prep_fits_cap": true,
+  "prep_fits_balance": true,
+  "live": {
+   "fetched_utc": "2026-12-27T20:12:01+00:00",
+   "provider_billed_usd": 1568.0619,
+   "committed_usd": 1568.0867,
+   "project_cap_usd": 1585.0,
+   "project_remaining_usd": 16.9133,
+   "balance_usd": 16.9376075573,
+   "account_pods": [],
+   "account_volumes": []
+  }
+ }
+}

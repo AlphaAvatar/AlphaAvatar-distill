@@ -1,0 +1,121 @@
+{
+ "spec": "aadistill.artifact_spec/v1",
+ "session": "stage1_multi_operator_initialization",
+ "note": "One spec for success and failure; every entry may match nothing (P8.2.1: preserved when they exist, never demanded). The prep session's records (init, checks, calibration) and each training unit's records leave the pod on every poll (reasoning_inheritance.launch.secure_incremental); save points and the final go to the relay from the driver. This archive is the teardown's last copy of the evidence directory.",
+ "patterns_are_relative_to": "the collector's --root, <checkout>/artifacts",
+ "entries": [
+  {
+   "artifact_class": "driver_report",
+   "pattern": "audit/stage1_multi_operator_initialization/*/report.json",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
+  },
+  {
+   "artifact_class": "init_record",
+   "pattern": "audit/stage1_multi_operator_initialization/*/init_record.json",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
+  },
+  {
+   "artifact_class": "driver_records",
+   "pattern": "audit/stage1_multi_operator_initialization/*/records/*.json",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
+  },
+  {
+   "artifact_class": "unit_records",
+   "pattern": "audit/stage1_multi_operator_initialization/*/*/*.json",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
+  },
+  {
+   "artifact_class": "train_logs",
+   "pattern": "audit/stage1_multi_operator_initialization/*/*/train/*",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
+  },
+  {
+   "artifact_class": "driver_logs",
+   "pattern": "audit/stage1_multi_operator_initialization/*/*/*/logs/*.log",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
+  },
+  {
+   "artifact_class": "evaluation_records",
+   "pattern": "audit/stage1_multi_operator_initialization/*/evaluation/*/*/*.json",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
+  },
+  {
+   "artifact_class": "arm_records",
+   "pattern": "audit/stage1_multi_operator_initialization/*/*/records/*.json",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
+  },
+  {
+   "artifact_class": "build_scores",
+   "pattern": "audit/stage1_multi_operator_initialization/*/records/*.safetensors",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
+  },
+  {
+   "artifact_class": "arm_init_records",
+   "pattern": "audit/stage1_multi_operator_initialization/*/*/init_record.json",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
+  },
+  {
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0,
+   "artifact_class": "prep_checks",
+   "pattern": "audit/stage1_multi_operator_initialization/*/*/checks/*.json"
+  },
+  {
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0,
+   "artifact_class": "calibration_records",
+   "pattern": "audit/stage1_multi_operator_initialization/*/calibration/records/*.json"
+  },
+  {
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0,
+   "artifact_class": "calibration_engineering",
+   "pattern": "audit/stage1_multi_operator_initialization/*/calibration/*.json"
+  },
+  {
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0,
+   "artifact_class": "calibration_engineering_logs",
+   "pattern": "audit/stage1_multi_operator_initialization/*/calibration/engineering/*.jsonl"
+  },
+  {
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0,
+   "artifact_class": "engine_validation",
+   "pattern": "audit/stage1_multi_operator_initialization/*/*/engine_check/*"
+  },
+  {
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0,
+   "artifact_class": "engine_validation_single",
+   "pattern": "audit/stage1_multi_operator_initialization/*/engine_check/*"
+  }
+ ],
+ "authorizes": "nothing"
+}

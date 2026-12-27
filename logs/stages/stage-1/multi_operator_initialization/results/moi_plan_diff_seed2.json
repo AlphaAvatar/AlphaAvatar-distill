@@ -1,0 +1,268 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.plan_diff/v1",
+ "what": "Q24 + MOS seed 20260801 (formal) against seed 20260726's frozen plan",
+ "seed_1_plan": {
+  "path": "logs/stages/stage-1/module_output_supervision/plans/training_plan_mos_q24.json",
+  "sha256": "a1a4b809d41c113021d8e99d760787935f72919fedfdf79ac209caf3e20335fc"
+ },
+ "seed_2_plan": {
+  "path": "logs/stages/stage-1/multi_operator_initialization/plans/training_plan_mos_q24_s20260801.json",
+  "derived_now": true
+ },
+ "leaves_compared": 278,
+ "leaves_differing": 26,
+ "by_category": {
+  "design_binding": 11,
+  "run_identity": 6,
+  "seed": 9
+ },
+ "not_allowed": [],
+ "ok": true,
+ "leaves": [
+  {
+   "leaf": "derivation_checks.mos_q24-s20260726.differs_from_source_unit",
+   "seed_1": [
+    "loss.module_output",
+    "out_dir",
+    "run_name",
+    "student_path"
+   ],
+   "seed_2": "<absent>",
+   "category": "design_binding",
+   "why": "derived: this derivation's comparison with SOB1's unit of the same seed"
+  },
+  {
+   "leaf": "derivation_checks.mos_q24-s20260726.outside_declared",
+   "seed_1": [],
+   "seed_2": "<absent>",
+   "category": "design_binding",
+   "why": "derived: this derivation's comparison with SOB1's unit of the same seed"
+  },
+  {
+   "leaf": "derivation_checks.mos_q24-s20260726.source_unit",
+   "seed_1": "faa_ffn3200_q24-s20260726",
+   "seed_2": "<absent>",
+   "category": "design_binding",
+   "why": "derived: this derivation's comparison with SOB1's unit of the same seed"
+  },
+  {
+   "leaf": "derivation_checks.mos_q24-s20260801.differs_from_source_unit",
+   "seed_1": "<absent>",
+   "seed_2": [
+    "lineage.initialization.model_safetensors_sha256",
+    "lineage.initialization.provenance.record",
+    "lineage.initialization.provenance.record_sha256",
+    "loss.module_output",
+    "out_dir",
+    "run_name",
+    "student_path"
+   ],
+   "category": "design_binding",
+   "why": "derived: this derivation's comparison with SOB1's unit of the same seed"
+  },
+  {
+   "leaf": "derivation_checks.mos_q24-s20260801.outside_declared",
+   "seed_1": "<absent>",
+   "seed_2": [],
+   "category": "design_binding",
+   "why": "derived: this derivation's comparison with SOB1's unit of the same seed"
+  },
+  {
+   "leaf": "derivation_checks.mos_q24-s20260801.source_unit",
+   "seed_1": "<absent>",
+   "seed_2": "ffn_attention-s20260801",
+   "category": "design_binding",
+   "why": "derived: this derivation's comparison with SOB1's unit of the same seed"
+  },
+  {
+   "leaf": "derived_from.path",
+   "seed_1": "logs/stages/stage-1/ffn_attention_allocation/plans/training_plan_faa_ffn3200_q24.json",
+   "seed_2": "logs/stages/stage-1/single_operator_budget/plans/training_plan_ffn_attention.json",
+   "category": "design_binding",
+   "why": "the source plan: SOB1's FFN + attention plan, which holds the unit of this seed"
+  },
+  {
+   "leaf": "derived_from.sha256",
+   "seed_1": "b58942b08a0d447928817c8a7bdf9145aba9146790ebfe880630c026a6ca96fc",
+   "seed_2": "92318efb71034bbd650d6f7225d9c937f40d5a1771d0319d2bbf941f6fcb7502",
+   "category": "design_binding",
+   "why": "the source plan: SOB1's FFN + attention plan, which holds the unit of this seed"
+  },
+  {
+   "leaf": "design_sha256",
+   "seed_1": "d8d0c8b1529ad6b59f1840a012c690d1c59d597011f0dfc4b052edd6385f3f19",
+   "seed_2": "1e39fb95a0c9cea2ac71fac347eeecee9a2e9448e7265eae85815d748e104bc4",
+   "category": "design_binding",
+   "why": "the registered second-seed design"
+  },
+  {
+   "leaf": "pod_root",
+   "seed_1": "/workspace/module_output_supervision",
+   "seed_2": "/workspace/multi_operator_initialization",
+   "category": "run_identity",
+   "why": "this round's pod root"
+  },
+  {
+   "leaf": "relay_prefix_root",
+   "seed_1": "durable/stage1_module_output_supervision",
+   "seed_2": "durable/stage1_multi_operator_initialization",
+   "category": "run_identity",
+   "why": "this round's relay root (the pair driver passes one root for both arms)"
+  },
+  {
+   "leaf": "seed_decision.by",
+   "seed_1": "<absent>",
+   "seed_2": "maintainer brief (2026-12-27 UTC)",
+   "category": "seed",
+   "why": "the decision that adds this seed"
+  },
+  {
+   "leaf": "seed_decision.independence",
+   "seed_1": "<absent>",
+   "seed_2": "the unit's name, relay prefix, finals record, evidence and closeouts are its own; seed 1's completion never counts for it and no seed-1 save point or final is a resume source",
+   "category": "seed",
+   "why": "the decision that adds this seed"
+  },
+  {
+   "leaf": "seed_decision.what",
+   "seed_1": "<absent>",
+   "seed_2": "a second training seed (20260801) of the reference recipe; the seed changes the data order and the validation order only (plans.py :: seed_effects); lambda 3.8 unchanged",
+   "category": "seed",
+   "why": "the decision that adds this seed"
+  },
+  {
+   "leaf": "seed_policy.rule",
+   "seed_1": "AGENTS.md 4.3: one seed per condition; a second seed only after this round's review; no promotion threshold",
+   "seed_2": "one seed in THIS design: the second seed's unit alone (seed 1's unit is MOS's design's)",
+   "category": "seed",
+   "why": "the second-seed design's one-seed rule"
+  },
+  {
+   "leaf": "study_id",
+   "seed_1": "MOS",
+   "seed_2": "MOI",
+   "category": "run_identity",
+   "why": "the study whose session trains it (MOI)"
+  },
+  {
+   "leaf": "training_design.path",
+   "seed_1": "<absent>",
+   "seed_2": "configs/stages/stage-1/multi_operator_initialization/mos_training_design_s20260801.json",
+   "category": "design_binding",
+   "why": "the registered second-seed design (path and sha256)"
+  },
+  {
+   "leaf": "training_design.sha256",
+   "seed_1": "<absent>",
+   "seed_2": "1e39fb95a0c9cea2ac71fac347eeecee9a2e9448e7265eae85815d748e104bc4",
+   "category": "design_binding",
+   "why": "the registered second-seed design (path and sha256)"
+  },
+  {
+   "leaf": "unit_order",
+   "seed_1": [
+    "mos_q24-s20260726"
+   ],
+   "seed_2": [
+    "mos_q24-s20260801"
+   ],
+   "category": "seed",
+   "why": "the one unit of this seed"
+  },
+  {
+   "leaf": "units.0.config.out_dir",
+   "seed_1": "/workspace/module_output_supervision/units/mos_q24-s20260726/train",
+   "seed_2": "/workspace/multi_operator_initialization/units/mos_q24-s20260801/train",
+   "category": "run_identity",
+   "why": "the unit's training directory on the pod (this round's pod root)"
+  },
+  {
+   "leaf": "units.0.config.run_name",
+   "seed_1": "stage1_module_output_supervision_mos_q24-s20260726",
+   "seed_2": "stage1_multi_operator_initialization_mos_q24-s20260801",
+   "category": "run_identity",
+   "why": "the run name: this round's prefix and the unit name"
+  },
+  {
+   "leaf": "units.0.config.seed",
+   "seed_1": 20260726,
+   "seed_2": 20260801,
+   "category": "seed",
+   "why": "the training seed (the trainer's data order and validation order)"
+  },
+  {
+   "leaf": "units.0.config.student_path",
+   "seed_1": "/workspace/module_output_supervision/init/mos_q24",
+   "seed_2": "/workspace/multi_operator_initialization/init/mos_q24",
+   "category": "run_identity",
+   "why": "the pod path the SAME untrained Q24 bytes are placed at (this round's pod root); lineage.initialization and initialization.* are unchanged"
+  },
+  {
+   "leaf": "units.0.effective_schedule.data_order",
+   "seed_1": "per-epoch torch.randperm over the 6467 packed sequences, seed 20260726 x 1,000,003 + epoch (aadistill.training.train.epoch_permutation)",
+   "seed_2": "per-epoch torch.randperm over the 6467 packed sequences, seed 20260801 x 1,000,003 + epoch (aadistill.training.train.epoch_permutation)",
+   "category": "seed",
+   "why": "the description of the seed's data order (per-epoch randperm seeded by the training seed)"
+  },
+  {
+   "leaf": "units.0.seed",
+   "seed_1": 20260726,
+   "seed_2": 20260801,
+   "category": "seed",
+   "why": "the training seed"
+  },
+  {
+   "leaf": "units.0.unit",
+   "seed_1": "mos_q24-s20260726",
+   "seed_2": "mos_q24-s20260801",
+   "category": "seed",
+   "why": "the unit name (arm + seed)"
+  }
+ ],
+ "seed_effects": {
+  "seeded": {
+   "training_data_order": "aadistill.training.train.epoch_permutation: torch.randperm over the packed sequences per epoch, generator seeded seed x 1,000,003 + epoch",
+   "validation_order": "the validation sequences shuffled with seed + 777",
+   "code": "def epoch_permutation(n_blocks: int, seed: int, epoch: int) -> torch.Tensor:"
+  },
+  "first_8_sequences_of_epoch_0": {
+   "20260726": [
+    6246,
+    2499,
+    3801,
+    4739,
+    6124,
+    5402,
+    6293,
+    6448
+   ],
+   "20260801": [
+    6118,
+    2536,
+    1473,
+    3115,
+    5445,
+    1271,
+    334,
+    2510
+   ]
+  },
+  "not_seeded_by_it": [
+   "the pack and its own packing shuffle (fixed in the pack: 20261106)",
+   "the untrained Q24 init (the same bytes)",
+   "the evaluation's sampling seeds (the decoding protocol's, not the training seed)",
+   "the coefficient (MOS's frozen 3.8)"
+  ],
+  "same_pack": true
+ },
+ "implementation_difference": {
+  "record": "logs/stages/stage-1/multi_operator_initialization/results/moi_mos_compat.json",
+  "status": "EQUAL",
+  "differing_files": [
+   "src/aadistill/training/module_output.py"
+  ],
+  "seed_1_session": "4126edee: the sealed module_output.py (a2f93d21...)",
+  "seed_2_session": "this tree's module_output.py (a09214c4...): the logical-position layer map added; the ordinary path computes the sealed implementation's numbers bit for bit on CPU (compat.py)",
+  "not_claimed": "that the two seeds' sessions ran byte-identical code beside the seed: they did not"
+ }
+}

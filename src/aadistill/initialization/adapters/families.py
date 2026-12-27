@@ -16,7 +16,14 @@ CUSTOM_MODEL_FAMILIES = {
     "aad_recurrent_depth": "aadistill.initialization.adapters.recurrent_depth",
 }
 
-__all__ = ["CUSTOM_MODEL_FAMILIES", "register_custom_model_families"]
+#: ``model_type`` -> the shipped architecture family whose adapter describes ONE parameter block of that custom family.
+#: A recurrent-depth model's blocks are the base family's decoder layers, executed on a schedule
+#: (``config.layer_to_block``), so whatever reads a block's modules through an adapter (the module-output term's
+#: residual writes, `aadistill.training.module_output.resolve`) reads them through the base family's. A family whose
+#: blocks are not another family's has no entry.
+BLOCK_FAMILIES = {"aad_recurrent_depth": "qwen3"}
+
+__all__ = ["CUSTOM_MODEL_FAMILIES", "BLOCK_FAMILIES", "register_custom_model_families", "block_family"]
 
 
 def register_custom_model_families() -> tuple[str, ...]:
@@ -24,3 +31,8 @@ def register_custom_model_families() -> tuple[str, ...]:
     for module in CUSTOM_MODEL_FAMILIES.values():
         importlib.import_module(module).register_auto_classes()
     return tuple(CUSTOM_MODEL_FAMILIES)
+
+
+def block_family(model_type: str | None) -> str | None:
+    """The shipped family whose adapter describes one block of ``model_type`` (`BLOCK_FAMILIES`), else None."""
+    return BLOCK_FAMILIES.get(model_type) if model_type is not None else None

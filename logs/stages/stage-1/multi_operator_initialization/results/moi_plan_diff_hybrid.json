@@ -1,0 +1,683 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.plan_diff/v1",
+ "what": "the hybrid's EXPECTED plan against the completed Q24 + MOS seed 20260726 plan (the comparator)",
+ "comparator_plan": {
+  "path": "logs/stages/stage-1/module_output_supervision/plans/training_plan_mos_q24.json",
+  "sha256": "a1a4b809d41c113021d8e99d760787935f72919fedfdf79ac209caf3e20335fc"
+ },
+ "leaves_compared": 294,
+ "leaves_differing": 81,
+ "by_category": {
+  "run_identity": 17,
+  "objective": 6,
+  "design_binding": 9,
+  "structure": 15,
+  "initialization": 34
+ },
+ "not_allowed": [],
+ "ok": true,
+ "leaves": [
+  {
+   "leaf": "arm",
+   "seed_1": "mos_q24",
+   "hybrid": "moi_ffn6912_q24_u22",
+   "category": "run_identity",
+   "why": "the arm"
+  },
+  {
+   "leaf": "coefficient.record",
+   "seed_1": "configs/stages/stage-1/module_output_supervision/coefficient.json",
+   "hybrid": "configs/stages/stage-1/multi_operator_initialization/coefficient.json",
+   "category": "objective",
+   "why": "the coefficient's binding: the hybrid's own record (null while EXPECTED)"
+  },
+  {
+   "leaf": "coefficient.sha256",
+   "seed_1": "e6919aa2492814aa25c0d8c0c10368bb7f2aa53ef58cd4ac5502b8768406cdd9",
+   "hybrid": null,
+   "category": "objective",
+   "why": "the coefficient's binding: the hybrid's own record (null while EXPECTED)"
+  },
+  {
+   "leaf": "coefficient.status",
+   "seed_1": "FROZEN",
+   "hybrid": "NOT FROZEN",
+   "category": "objective",
+   "why": "the coefficient's binding: the hybrid's own record (null while EXPECTED)"
+  },
+  {
+   "leaf": "coefficient.weight",
+   "seed_1": 3.8,
+   "hybrid": null,
+   "category": "objective",
+   "why": "the coefficient's binding: the hybrid's own record (null while EXPECTED)"
+  },
+  {
+   "leaf": "derivation_checks.moi_ffn6912_q24_u22-s20260726.differs_from_source_unit",
+   "seed_1": "<absent>",
+   "hybrid": [
+    "lineage.initialization.model_safetensors_sha256",
+    "lineage.initialization.provenance.record",
+    "lineage.initialization.provenance.record_sha256",
+    "loss.module_output.layers",
+    "loss.module_output.weight",
+    "out_dir",
+    "run_name",
+    "student_path"
+   ],
+   "category": "design_binding",
+   "why": "derived: this derivation's comparison with the Q24 + MOS unit"
+  },
+  {
+   "leaf": "derivation_checks.moi_ffn6912_q24_u22-s20260726.outside_declared",
+   "seed_1": "<absent>",
+   "hybrid": [],
+   "category": "design_binding",
+   "why": "derived: this derivation's comparison with the Q24 + MOS unit"
+  },
+  {
+   "leaf": "derivation_checks.moi_ffn6912_q24_u22-s20260726.source_unit",
+   "seed_1": "<absent>",
+   "hybrid": "mos_q24-s20260726",
+   "category": "design_binding",
+   "why": "derived: this derivation's comparison with the Q24 + MOS unit"
+  },
+  {
+   "leaf": "derivation_checks.mos_q24-s20260726.differs_from_source_unit",
+   "seed_1": [
+    "loss.module_output",
+    "out_dir",
+    "run_name",
+    "student_path"
+   ],
+   "hybrid": "<absent>",
+   "category": "design_binding",
+   "why": "derived: this derivation's comparison with the Q24 + MOS unit"
+  },
+  {
+   "leaf": "derivation_checks.mos_q24-s20260726.outside_declared",
+   "seed_1": [],
+   "hybrid": "<absent>",
+   "category": "design_binding",
+   "why": "derived: this derivation's comparison with the Q24 + MOS unit"
+  },
+  {
+   "leaf": "derivation_checks.mos_q24-s20260726.source_unit",
+   "seed_1": "faa_ffn3200_q24-s20260726",
+   "hybrid": "<absent>",
+   "category": "design_binding",
+   "why": "derived: this derivation's comparison with the Q24 + MOS unit"
+  },
+  {
+   "leaf": "derived_from.path",
+   "seed_1": "logs/stages/stage-1/ffn_attention_allocation/plans/training_plan_faa_ffn3200_q24.json",
+   "hybrid": "logs/stages/stage-1/module_output_supervision/plans/training_plan_mos_q24.json",
+   "category": "design_binding",
+   "why": "the source plan: the completed Q24 + MOS plan itself"
+  },
+  {
+   "leaf": "derived_from.sha256",
+   "seed_1": "b58942b08a0d447928817c8a7bdf9145aba9146790ebfe880630c026a6ca96fc",
+   "hybrid": "a1a4b809d41c113021d8e99d760787935f72919fedfdf79ac209caf3e20335fc",
+   "category": "design_binding",
+   "why": "the source plan: the completed Q24 + MOS plan itself"
+  },
+  {
+   "leaf": "design_sha256",
+   "seed_1": "d8d0c8b1529ad6b59f1840a012c690d1c59d597011f0dfc4b052edd6385f3f19",
+   "hybrid": "553aebaf84320273b394905b04c7c8281b6444b6cbdba2758b9b2909679f8fef",
+   "category": "design_binding",
+   "why": "this round's design"
+  },
+  {
+   "leaf": "engine_validation.control",
+   "seed_1": "<absent>",
+   "hybrid": "unrolled: the same weights as a stock Qwen3 of the plan's logical layers, block layer_to_block[p]'s copy at layer p (engine_check.unrolled_dir / unrolled_config_text)",
+   "category": "structure",
+   "why": "U-FL's engine check for a recurrent model, run in the hybrid's own session"
+  },
+  {
+   "leaf": "engine_validation.engine_context.context_source",
+   "seed_1": "<absent>",
+   "hybrid": "trained_block_len",
+   "category": "structure",
+   "why": "U-FL's engine check for a recurrent model, run in the hybrid's own session"
+  },
+  {
+   "leaf": "engine_validation.engine_context.from",
+   "seed_1": "<absent>",
+   "hybrid": "plan.evaluation_protocol.context.tokens (uncapped_eval.resolve_context)",
+   "category": "structure",
+   "why": "U-FL's engine check for a recurrent model, run in the hybrid's own session"
+  },
+  {
+   "leaf": "engine_validation.engine_context.inputs_positions",
+   "seed_1": "<absent>",
+   "hybrid": 448,
+   "category": "structure",
+   "why": "U-FL's engine check for a recurrent model, run in the hybrid's own session"
+  },
+  {
+   "leaf": "engine_validation.engine_context.max_model_len",
+   "seed_1": "<absent>",
+   "hybrid": 8192,
+   "category": "structure",
+   "why": "U-FL's engine check for a recurrent model, run in the hybrid's own session"
+  },
+  {
+   "leaf": "engine_validation.engine_context.trained_context",
+   "seed_1": "<absent>",
+   "hybrid": 8192,
+   "category": "structure",
+   "why": "U-FL's engine check for a recurrent model, run in the hybrid's own session"
+  },
+  {
+   "leaf": "engine_validation.gate",
+   "seed_1": "<absent>",
+   "hybrid": "PASS iff for hf_cache and vllm_generation alike: recurrent mean |dlogp| <= 3 x control's + 0.02 nats AND recurrent top-1... (326 chars)",
+   "category": "structure",
+   "why": "U-FL's engine check for a recurrent model, run in the hybrid's own session"
+  },
+  {
+   "leaf": "engine_validation.inputs",
+   "seed_1": "<absent>",
+   "hybrid": "the first 4 validation sequences of the training pack, their first 384 tokens as prompts; 64 greedy continuation tokens each",
+   "category": "structure",
+   "why": "U-FL's engine check for a recurrent model, run in the hybrid's own session"
+  },
+  {
+   "leaf": "engine_validation.mode",
+   "seed_1": "<absent>",
+   "hybrid": "run",
+   "category": "structure",
+   "why": "U-FL's engine check for a recurrent model, run in the hybrid's own session"
+  },
+  {
+   "leaf": "engine_validation.record",
+   "seed_1": "<absent>",
+   "hybrid": "logs/stages/stage-1/multi_operator_initialization/engine_check_moi_ffn6912_q24_u22.json",
+   "category": "structure",
+   "why": "U-FL's engine check for a recurrent model, run in the hybrid's own session"
+  },
+  {
+   "leaf": "engine_validation.required",
+   "seed_1": "<absent>",
+   "hybrid": true,
+   "category": "structure",
+   "why": "U-FL's engine check for a recurrent model, run in the hybrid's own session"
+  },
+  {
+   "leaf": "engine_validation.script",
+   "seed_1": "<absent>",
+   "hybrid": "scripts/stages/stage-1/depth_recurrence/engine_check.py",
+   "category": "structure",
+   "why": "U-FL's engine check for a recurrent model, run in the hybrid's own session"
+  },
+  {
+   "leaf": "execution.deviation",
+   "seed_1": "none from the comparator: the CUDA caching allocator's expandable segments, the setting FAA's Q24 unit trained under (co... (616 chars)",
+   "hybrid": "none from the comparator: the CUDA caching allocator's expandable segments, the setting Q24 + MOS trained under (configs... (535 chars)",
+   "category": "run_identity",
+   "why": "the same trainer environment (expandable segments) from this round's execution file"
+  },
+  {
+   "leaf": "execution.evidence.inference",
+   "seed_1": "the evaluation and smoke engines (vLLM) never inherit it: the trainer process alone gets it (single_operator_budget.train_driver.train_unit sets it for the trainer and restores it after; build_driver.SMOKE_ENV_DROP)",
+   "hybrid": "the evaluation and smoke engines (vLLM) never inherit it: the trainer process alone gets it",
+   "category": "run_identity",
+   "why": "the same trainer environment (expandable segments) from this round's execution file"
+  },
+  {
+   "leaf": "execution.evidence.supported_in_this_environment",
+   "seed_1": "the same pod image and training environment ran 9,701-step trainings with PYTORCH_CUDA_ALLOC_CONF=expandable_segments:Tr... (415 chars)",
+   "hybrid": "the same pod image and training environment ran 9,701-step trainings with it: FAA's Q24 (faa_train_20261223_170329), Q24 + MOS (mos_train_20261226_185111), U-FL seed 2 (v3_mse_ufl_train_s20260801_20261221_060914, a recurrent model of 36 logical layers), no out-of-memory error in any",
+   "category": "run_identity",
+   "why": "the same trainer environment (expandable segments) from this round's execution file"
+  },
+  {
+   "leaf": "execution.evidence.why_here",
+   "seed_1": "Q24's measured least free device memory was 1.20 GiB (its first four steps' probes); the term's own device memory is transient (results/mos_memory.json), measured before the formal training by the diagnostic",
+   "hybrid": "the derived peak leaves 1.19 GiB expected and -2.10 GiB conservative (plans/structure.json :: hybrid.estimates.memory); measured by moi_prep before any formal training",
+   "category": "run_identity",
+   "why": "the same trainer environment (expandable segments) from this round's execution file"
+  },
+  {
+   "leaf": "execution.source.path",
+   "seed_1": "configs/stages/stage-1/module_output_supervision/execution.json",
+   "hybrid": "configs/stages/stage-1/multi_operator_initialization/execution.json",
+   "category": "run_identity",
+   "why": "the same trainer environment (expandable segments) from this round's execution file"
+  },
+  {
+   "leaf": "execution.source.sha256",
+   "seed_1": "f072aa0fef2c7a27177f70c047fa8ae68bbc495e7fb8913e791edc3271921d44",
+   "hybrid": "9f8fb438bfb3f74ff279be0ca65458b9ba4e0ad21618cae853ab5575f5bf88e3",
+   "category": "run_identity",
+   "why": "the same trainer environment (expandable segments) from this round's execution file"
+  },
+  {
+   "leaf": "init_record.artifact_digest",
+   "seed_1": "88554488a10af27c6780c932365be44af74b418971c567cd0a04ed473e8b3e15",
+   "hybrid": null,
+   "category": "initialization",
+   "why": "the hybrid's adopted init record (null while EXPECTED)"
+  },
+  {
+   "leaf": "init_record.model_safetensors_sha256",
+   "seed_1": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
+   "hybrid": null,
+   "category": "initialization",
+   "why": "the hybrid's adopted init record (null while EXPECTED)"
+  },
+  {
+   "leaf": "init_record.path",
+   "seed_1": "logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn3200_q24/init_record.json",
+   "hybrid": "logs/stages/stage-1/multi_operator_initialization/inits/moi_ffn6912_q24_u22/init_record.json",
+   "category": "initialization",
+   "why": "the hybrid's adopted init record (null while EXPECTED)"
+  },
+  {
+   "leaf": "init_record.sha256",
+   "seed_1": "b089589b2c82186205b424a2386235b668aa4b9966f7d252ad417fe41b0d88dd",
+   "hybrid": null,
+   "category": "initialization",
+   "why": "the hybrid's adopted init record (null while EXPECTED)"
+  },
+  {
+   "leaf": "pod_root",
+   "seed_1": "/workspace/module_output_supervision",
+   "hybrid": "/workspace/multi_operator_initialization",
+   "category": "run_identity",
+   "why": "this round's pod root"
+  },
+  {
+   "leaf": "relay_prefix_root",
+   "seed_1": "durable/stage1_module_output_supervision",
+   "hybrid": "durable/stage1_multi_operator_initialization",
+   "category": "run_identity",
+   "why": "this round's relay root"
+  },
+  {
+   "leaf": "seed_policy.rule",
+   "seed_1": "AGENTS.md 4.3: one seed per condition; a second seed only after this round's review; no promotion threshold",
+   "hybrid": "AGENTS.md 4.3: one seed per condition; no second hybrid seed this round (maintainer brief 2026-12-27); no promotion threshold",
+   "category": "run_identity",
+   "why": "this design's one-seed rule text"
+  },
+  {
+   "leaf": "status",
+   "seed_1": "<absent>",
+   "hybrid": "EXPECTED: derived before the initialization exists and before its coefficient is measured; the initialization's identity fields and loss.module_output.weight are null (the trainer refuses a null weight) and the formal plan is derived from the adopted init record and the frozen coefficient record",
+   "category": "initialization",
+   "why": "EXPECTED until the init is adopted and the coefficient frozen"
+  },
+  {
+   "leaf": "study_id",
+   "seed_1": "MOS",
+   "hybrid": "MOI",
+   "category": "run_identity",
+   "why": "the study"
+  },
+  {
+   "leaf": "unit_order",
+   "seed_1": [
+    "mos_q24-s20260726"
+   ],
+   "hybrid": [
+    "moi_ffn6912_q24_u22-s20260726"
+   ],
+   "category": "run_identity",
+   "why": "the arm's one unit"
+  },
+  {
+   "leaf": "units.0.arm",
+   "seed_1": "mos_q24",
+   "hybrid": "moi_ffn6912_q24_u22",
+   "category": "run_identity",
+   "why": "the arm"
+  },
+  {
+   "leaf": "units.0.bytes.final",
+   "seed_1": 8115451904,
+   "hybrid": 8073207808,
+   "category": "structure",
+   "why": "the hybrid's checkpoint sizes (structure.json)"
+  },
+  {
+   "leaf": "units.0.bytes.init",
+   "seed_1": 4057725952,
+   "hybrid": 4036603904,
+   "category": "structure",
+   "why": "the hybrid's checkpoint sizes (structure.json)"
+  },
+  {
+   "leaf": "units.0.bytes.save_point",
+   "seed_1": 21234706432,
+   "hybrid": 21107974144,
+   "category": "structure",
+   "why": "the hybrid's checkpoint sizes (structure.json)"
+  },
+  {
+   "leaf": "units.0.config.lineage.initialization.model_safetensors_sha256",
+   "seed_1": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
+   "hybrid": null,
+   "category": "initialization",
+   "why": "the hybrid's untrained init (width -> depth from the original teacher); null in the expected plan"
+  },
+  {
+   "leaf": "units.0.config.lineage.initialization.provenance.record",
+   "seed_1": "logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn3200_q24/init_record.json",
+   "hybrid": "logs/stages/stage-1/multi_operator_initialization/inits/moi_ffn6912_q24_u22/init_record.json",
+   "category": "initialization",
+   "why": "the hybrid's untrained init (width -> depth from the original teacher); null in the expected plan"
+  },
+  {
+   "leaf": "units.0.config.lineage.initialization.provenance.record_sha256",
+   "seed_1": "b089589b2c82186205b424a2386235b668aa4b9966f7d252ad417fe41b0d88dd",
+   "hybrid": null,
+   "category": "initialization",
+   "why": "the hybrid's untrained init (width -> depth from the original teacher); null in the expected plan"
+  },
+  {
+   "leaf": "units.0.config.loss.module_output.layers",
+   "seed_1": "same_index",
+   "hybrid": "logical_position",
+   "category": "objective",
+   "why": "logical_position: each logical call against the teacher layer of that position (same_index cannot read a schedule)"
+  },
+  {
+   "leaf": "units.0.config.loss.module_output.weight",
+   "seed_1": 3.8,
+   "hybrid": null,
+   "category": "objective",
+   "why": "the hybrid's own coefficient, calibrated on its init (null until measured): never 3.8 by default"
+  },
+  {
+   "leaf": "units.0.config.out_dir",
+   "seed_1": "/workspace/module_output_supervision/units/mos_q24-s20260726/train",
+   "hybrid": "/workspace/multi_operator_initialization/units/moi_ffn6912_q24_u22-s20260726/train",
+   "category": "run_identity",
+   "why": "the unit's training directory"
+  },
+  {
+   "leaf": "units.0.config.run_name",
+   "seed_1": "stage1_module_output_supervision_mos_q24-s20260726",
+   "hybrid": "stage1_multi_operator_initialization_moi_ffn6912_q24_u22-s20260726",
+   "category": "run_identity",
+   "why": "the run name"
+  },
+  {
+   "leaf": "units.0.config.student_path",
+   "seed_1": "/workspace/module_output_supervision/init/mos_q24",
+   "hybrid": "/workspace/multi_operator_initialization/init/moi_ffn6912_q24_u22",
+   "category": "run_identity",
+   "why": "the pod path of the hybrid's init"
+  },
+  {
+   "leaf": "units.0.initialization.artifact_digest",
+   "seed_1": "88554488a10af27c6780c932365be44af74b418971c567cd0a04ed473e8b3e15",
+   "hybrid": null,
+   "category": "initialization",
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+  },
+  {
+   "leaf": "units.0.initialization.execution.layer_to_block",
+   "seed_1": "<absent>",
+   "hybrid": [
+    0,
+    1,
+    1,
+    2,
+    3,
+    3,
+    4,
+    4,
+    5,
+    5,
+    6,
+    7,
+    7,
+    8,
+    8,
+    9,
+    10,
+    10,
+    11,
+    11,
+    12,
+    13,
+    13,
+    14,
+    14,
+    15,
+    15,
+    16,
+    17,
+    17,
+    18,
+    18,
+    19,
+    20,
+    20,
+    21
+   ],
+   "category": "initialization",
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+  },
+  {
+   "leaf": "units.0.initialization.execution.n_logical_layers",
+   "seed_1": "<absent>",
+   "hybrid": 36,
+   "category": "initialization",
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+  },
+  {
+   "leaf": "units.0.initialization.execution.n_parameter_blocks",
+   "seed_1": "<absent>",
+   "hybrid": 22,
+   "category": "initialization",
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+  },
+  {
+   "leaf": "units.0.initialization.execution.root_layer_of_layer",
+   "seed_1": "<absent>",
+   "hybrid": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35
+   ],
+   "category": "initialization",
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+  },
+  {
+   "leaf": "units.0.initialization.init_record",
+   "seed_1": "logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn3200_q24/init_record.json",
+   "hybrid": "logs/stages/stage-1/multi_operator_initialization/inits/moi_ffn6912_q24_u22/init_record.json",
+   "category": "initialization",
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+  },
+  {
+   "leaf": "units.0.initialization.recurrent_config.path",
+   "seed_1": "<absent>",
+   "hybrid": "configs/stages/stage-1/multi_operator_initialization/recurrent_config_hybrid.json",
+   "category": "initialization",
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+  },
+  {
+   "leaf": "units.0.initialization.recurrent_config.sha256",
+   "seed_1": "<absent>",
+   "hybrid": "0e931624574a1f0569dadb7d4059a0a640a462a471686e2d94e53978e0c721b3",
+   "category": "initialization",
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+  },
+  {
+   "leaf": "units.0.initialization.recurrent_config.text",
+   "seed_1": "<absent>",
+   "hybrid": "{\n  \"architectures\": [\n    \"RecurrentDepthForCausalLM\"\n  ],\n  \"attention_bias\": false,\n  \"attention_dropout\": 0.0,\n  \"bo... (1909 chars)",
+   "category": "initialization",
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+  },
+  {
+   "leaf": "units.0.initialization.relay",
+   "seed_1": "<absent>",
+   "hybrid": null,
+   "category": "initialization",
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+  },
+  {
+   "leaf": "units.0.initialization.relay.bytes.init/config.json",
+   "seed_1": 1594,
+   "hybrid": "<absent>",
+   "category": "initialization",
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+  },
+  {
+   "leaf": "units.0.initialization.relay.bytes.init/model.safetensors",
+   "seed_1": 4057771816,
+   "hybrid": "<absent>",
+   "category": "initialization",
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+  },
+  {
+   "leaf": "units.0.initialization.relay.downloaded_sha256.init/config.json",
+   "seed_1": "d9c2db82b99cc38234dc7a3fb33685b68b63bbe8d17c136a30be0fd78edb6e31",
+   "hybrid": "<absent>",
+   "category": "initialization",
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+  },
+  {
+   "leaf": "units.0.initialization.relay.downloaded_sha256.init/model.safetensors",
+   "seed_1": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
+   "hybrid": "<absent>",
+   "category": "initialization",
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+  },
+  {
+   "leaf": "units.0.initialization.relay.files_sha256.init/config.json",
+   "seed_1": "d9c2db82b99cc38234dc7a3fb33685b68b63bbe8d17c136a30be0fd78edb6e31",
+   "hybrid": "<absent>",
+   "category": "initialization",
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+  },
+  {
+   "leaf": "units.0.initialization.relay.files_sha256.init/model.safetensors",
+   "seed_1": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
+   "hybrid": "<absent>",
+   "category": "initialization",
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+  },
+  {
+   "leaf": "units.0.initialization.relay.prefix",
+   "seed_1": "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/init/9acc2833afc7d844",
+   "hybrid": "<absent>",
+   "category": "initialization",
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+  },
+  {
+   "leaf": "units.0.initialization.relay.present",
+   "seed_1": [],
+   "hybrid": "<absent>",
+   "category": "initialization",
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+  },
+  {
+   "leaf": "units.0.initialization.relay.quota",
+   "seed_1": "2 object(s), 3.78 GiB: ACCEPTED (200) 2/2 granted an upload action",
+   "hybrid": "<absent>",
+   "category": "initialization",
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+  },
+  {
+   "leaf": "units.0.initialization.relay.relay",
+   "seed_1": "AlphaAvatar/aadistill-artifacts",
+   "hybrid": "<absent>",
+   "category": "initialization",
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+  },
+  {
+   "leaf": "units.0.initialization.relay.rule",
+   "seed_1": "uploaded, downloaded again into a fresh cache and re-hashed",
+   "hybrid": "<absent>",
+   "category": "initialization",
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+  },
+  {
+   "leaf": "units.0.initialization.relay.upload_seconds",
+   "seed_1": 29.0,
+   "hybrid": "<absent>",
+   "category": "initialization",
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+  },
+  {
+   "leaf": "units.0.initialization.relay.uploaded",
+   "seed_1": [
+    "init/config.json",
+    "init/model.safetensors"
+   ],
+   "hybrid": "<absent>",
+   "category": "initialization",
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+  },
+  {
+   "leaf": "units.0.initialization.relay.utc",
+   "seed_1": "2026-12-23T16:29:59Z",
+   "hybrid": "<absent>",
+   "category": "initialization",
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+  },
+  {
+   "leaf": "units.0.initialization.relay.verified",
+   "seed_1": true,
+   "hybrid": "<absent>",
+   "category": "initialization",
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+  },
+  {
+   "leaf": "units.0.initialization.relay.verify_seconds",
+   "seed_1": 27.4,
+   "hybrid": "<absent>",
+   "category": "initialization",
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+  },
+  {
+   "leaf": "units.0.unit",
+   "seed_1": "mos_q24-s20260726",
+   "hybrid": "moi_ffn6912_q24_u22-s20260726",
+   "category": "run_identity",
+   "why": "the unit name (arm + seed)"
+  }
+ ]
+}

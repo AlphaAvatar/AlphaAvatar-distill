@@ -107,7 +107,11 @@ RECORDS = "logs/stages/stage-1/depth_recurrence"
 
 
 def record_path(arm: str) -> str:
-    """Where an arm's adopted engine-check record lives (each loop arm has its own since 2026-11-29)."""
+    """Where an arm's adopted engine-check record lives (each loop arm has its own since 2026-11-29): its experiment's
+    logs (`depth_merge.common.ARMS`; every depth_recurrence arm's are ``RECORDS``, an MOI arm's its own)."""
+    from stages.depth_merge import common as DC
+    if arm in DC.ARMS and DC.is_multi_operator(arm):
+        return f"{DC.rel_logs(arm)}/engine_check_{arm}.json"
     return f"{RECORDS}/engine_check_{arm}.json"
 #: the execution path the check validates (module docstring: the implementation half of the binding)
 IMPLEMENTATION = ("src/aadistill/initialization/adapters/recurrent_depth.py",

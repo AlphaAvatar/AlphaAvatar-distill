@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+"""Multi-operator initialization's sessions (study MOI): grant, one-use artifact, launch, closeout, resume staging
+($0 except a granted launch).
+
+    PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python \\
+        scripts/stages/stage-1/multi_operator_initialization/launch.py \\
+        {budget|grant|issue|launch|closeout|position|stage-resume} --kind <kind> [--arm <arm>] ...
+
+Two kinds on DMR1's session mechanism (`stages.depth_merge.session`; the container disk, no network volume), each
+funded by its own grant (``logs/stages/stage-1/multi_operator_initialization/budget/approvals/<kind>_grant.json``) --
+NONE EXISTS; the round is READY_FOR_REVIEW:
+
+* ``moi_prep`` (one L40S, `prep_driver`): the hybrid's untrained init built once from the original teacher (width ->
+  depth), gated against FAA's Q24 bytes, durable on the relay with its record, smoke-loaded in vLLM with the recurrent
+  plugin; then its coefficient's measurement on MOS's eight registered batches and its engineering steps (memory,
+  step time). The coefficient is computed and frozen on the dev box afterwards (`calibration.py`).
+* ``moi_train`` (two L40S on ONE pod, a pair kind): the hybrid (GPU 0, its own design) and Q24 + MOS seed 20260801
+  (GPU 1, the registered second-seed design: ``kind_designs`` per arm) trained at the same time, one independent
+  single-GPU training process each (`depth_merge.pair_driver` around `depth_merge.train_driver`), released together by
+  the start barrier once both are READY (the hybrid's READY includes its own engine check); each arm's final durable and
+  evaluated in both modes on its own GPU. With ``--arm`` the kind runs one arm alone -- only a later attempt that resumes
+  an arm the pair released, never the first training.
+
+The issue runs each kind's own pre-issue checks (``Variant.issue_checks``): ``moi_prep`` refuses once the init is
+adopted and the coefficient frozen; ``moi_train`` refuses until the hybrid's init is adopted and legal, its coefficient
+frozen and standing, its formal plan the derivation and different from the expected plan only in those fields, the
+second seed's plan the derivation and MOS's 3.8 standing for it (`coefficients`), and the prep session's engineering
+measured both training cases without an out-of-memory error. An expected plan is never issued. Dollar amounts live in
+the proposals and grants, never here. ``issue`` and ``launch`` are authorization actions: a preparation round runs
+``budget`` only.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[4]
+for _p in ("src", "scripts", "scripts/stages/stage-1"):
+    if str(REPO / _p) not in sys.path:
+        sys.path.insert(0, str(REPO / _p))
+
+from shared import study_engineering as SE  # noqa: E402
+from stages.depth_merge import session as S  # noqa: E402
+from stages.multi_operator_initialization import common as C  # noqa: E402
+
+ROUND = C.rel(C.ROUND)
+DESIGN = C.rel(C.DESIGN)
+SEED2_DESIGN = C.rel(C.SEED2_DESIGN)
+PREP, TRAIN = C.kinds()["prep"], C.kinds()["train"]
+ARMS = C.pair_arms()
+HYBRID = C.hybrid_arm()
+GIB = 2 ** 30
+DEV_BOX_RESERVE_BYTES = 2 * GIB
+SCRIPTS = tuple(f"scripts/stages/stage-1/multi_operator_initialization/{n}" for n in (
+    "__init__.py", "common.py", "structure.py", "design.py", "compat.py", "coefficients.py", "plans.py", "inits.py",
+    "calibration.py", "prep_driver.py", "quote.py", "analysis.py", "launch.py")) + tuple(
+    f"scripts/stages/stage-1/module_output_supervision/{n}" for n in (
+        "__init__.py", "common.py", "design.py", "plans.py", "driver.py", "diagnostic.py", "numerics_resources.py",
+        "analysis.py", "launch.py")) + (
+    "scripts/stages/stage-1/ffn_attention_allocation/__init__.py",
+    "scripts/stages/stage-1/ffn_attention_allocation/common.py",
+    "scripts/stages/stage-1/ffn_attention_allocation/inits.py",
+    "scripts/stages/stage-1/ffn_attention_allocation/build_driver.py",
+    "scripts/stages/stage-1/ffn_attention_allocation/analysis.py",
+    "scripts/stages/stage-1/single_operator_budget/phase1_driver.py",
+    "scripts/stages/stage-1/single_operator_budget/structures.py",
+    "scripts/stages/stage-2/teacher_modes/full_search.py", "scripts/shared/pod/teacher_cache.py")
+
+
+def prep_conditions(root: Path) -> dict:
+    """The records the prep artifact binds by sha256 (setup re-derives them from the pod's checkout): the hybrid's
+    expected plan (its unit config), MOS's design (the registered batches), FAA's Q24 init record (the gates' bytes)
+    and the selection, structure and recurrent config the build reads."""
+    from stages.multi_operator_initialization import plans as P
+    return {"expected_plan_sha256": SE.sha256_file(Path(root) / C.rel(P.hybrid_expected_path())),
+            "mos_design_sha256": SE.sha256_file(C.source_path("design", root)),
+            "q24_init_record_sha256": SE.sha256_file(C.source_path("q24_init_record", root))}
+
+
+def prep_completion(out: Path) -> dict:
+    """Why the prep session is not complete on its secured files (empty when it is): the report COMPLETE, the init
+    record legal with its smoke record (`inits.record_problems`), every registered batch's record and the engineering
+    record present and made under the report's identity and run."""
+    from stages.multi_operator_initialization import inits as I
+    from stages.multi_operator_initialization import prep_driver as PD
+    out = Path(out)
+    bad = {}
+    rep = C.read_json(out / "report.json") if (out / "report.json").is_file() else {}
+    if rep.get("status") != "COMPLETE":
+        bad["report"] = f"the driver's report is {rep.get('status')!r}, not COMPLETE"
+    rp, sp = out / HYBRID / "init_record.json", out / HYBRID / "checks" / "vllm_smoke.json"
+    if not rp.is_file():
+        bad["init"] = "no init record"
+    else:
+        probs = I.record_problems(HYBRID, C.read_json(rp), smoke=C.read_json(sp) if sp.is_file() else None)
+        if probs:
+            bad["init"] = probs
+    allowed = {rep.get("run_id"), *(rep.get("attempt_chain") or [])} - {None}
+    for b in PD.mos_diagnostic()["batches"]["block_indices"]:
+        p = PD.step_path(out, int(b["step"]))
+        r = C.read_json(p) if p.is_file() else {}
+        if r.get("identity") != rep.get("identity") or r.get("run_id") not in allowed:
+            bad[f"batch:{b['step']}"] = "missing, or made under another identity or run"
+    eng = out / "calibration" / "engineering.json"
+    if not eng.is_file() or C.read_json(eng).get("identity") != rep.get("identity"):
+        bad["engineering"] = "missing or made under another identity"
+    return bad
+
+
+def prep_admission(image_digest: str, *, scr: Path, provider=None) -> tuple[bool, str]:
+    """The drawn container's memory before setup (MOS `numerics_resources.container_admission`) against the round's
+    ``prep.admission_min_memory_gb``."""
+    from stages.module_output_supervision import numerics_resources as NR
+    need = int(float(C.round_doc()["prep"]["admission_min_memory_gb"]) * 10 ** 9)
+    return NR.container_admission(image_digest, scr=scr, min_bytes=need, provider=provider)
+
+
+def _account(pos: dict) -> list[str]:
+    if not pos:
+        return ["no live position read"]
+
+    def n(x) -> int:
+        return len(x) if isinstance(x, (list, tuple)) else int(x or 0)
+    bad = []
+    if n(pos.get("account_pods")):
+        bad.append(f"the account holds pod(s) {pos.get('account_pods')}: reconcile before any session")
+    if n(pos.get("account_volumes")):
+        bad.append(f"the account holds network volume(s) {pos.get('account_volumes')}")
+    return bad
+
+
+def _dev_box(kind: str, dev: dict | None) -> list[str]:
+    if dev is None:
+        from stages.depth_merge import storage as STO
+        dev = STO.dev_box_live()
+    need = int(S.evidence_bound_gib(kind, VARIANT) * GIB) + DEV_BOX_RESERVE_BYTES
+    return [] if int(dev["free_bytes"]) >= need else [
+        f"the dev box has {dev['free_gib']} GiB free, less than the session's evidence bound and the 2 GiB reserve"]
+
+
+def _derivations(root: Path) -> list[str]:
+    """The structure, selection, recurrent config, designs and plans are this tree's derivations."""
+    from stages.multi_operator_initialization import design as D
+    from stages.multi_operator_initialization import plans as P
+    from stages.multi_operator_initialization import structure as ST
+    bad = []
+    doc, sel, text = ST.build(root)
+    for p, t in ((C.STRUCTURE, ST.render(doc)), (C.SELECTION, ST.render(sel)), (C.RECURRENT_CONFIG, text)):
+        if (Path(root) / C.rel(p)).read_text() != t:
+            bad.append(f"{C.rel(p)} is not the derivation")
+    for p, fn in D.FILES.values():
+        if (Path(root) / C.rel(p)).read_text() != C.dumps(fn(root)):
+            bad.append(f"{C.rel(p)} is not the derivation")
+    try:
+        files = P.outputs(root, formal_hybrid=P.hybrid_formal_path().is_file())
+    except Exception as exc:                                    # noqa: BLE001
+        return bad + [f"the plans do not derive: {exc}"]
+    bad += [f"{C.rel(p)} is not the derivation" for p, t in files.items() if not p.is_file() or p.read_text() != t]
+    return bad
+
+
+def prep_ready(arm: str | None, request: dict | None = None, root: Path = REPO, *, dev: dict | None = None) -> dict:
+    """``moi_prep``'s pre-issue checks: every derived record is the derivation; the build or the calibration is still
+    owed (a session after both decides nothing); no pod or volume; the dev box keeps its reserve."""
+    from stages.multi_operator_initialization import inits as I
+    request = request or {}
+    adopted = (Path(root) / I.adopted_path(HYBRID)).is_file()
+    frozen = (Path(root) / C.rel(C.COEFFICIENT)).is_file()
+    checks = {"derivations": _derivations(root),
+              "owed": ([f"the init is adopted and the coefficient frozen ({C.rel(C.COEFFICIENT)}): nothing is owed"]
+                       if adopted and frozen else []),
+              "account": _account(request.get("position") or {}), "dev_box": _dev_box(PREP, dev)}
+    problems = [f"{k}: {x}" for k, v in checks.items() for x in v]
+    return {"schema": "aadistill.stage1.multi_operator_initialization.readiness/v1", "kind": PREP,
+            "checked_utc": C.utc(), "ok": not problems, "problems": problems, "checks": checks}
+
+
+def engineering_problems(root: Path = REPO) -> list[str]:
+    """The prep session's engineering steps, from the committed calibration (re-derived by `calibration.
+    coefficient_problems`): both training cases OK (no out-of-memory error)."""
+    from stages.multi_operator_initialization import calibration as CAL
+    p = Path(root) / C.rel(CAL.RESULT)
+    if not p.is_file():
+        return ["no results/moi_calibration.json: the prep session has not been run and analyzed"]
+    cases = C.read_json(p).get("engineering") or {}
+    bad = [f"{k}: {v.get('status')}" for k, v in cases.items() if v.get("status") != "OK"]
+    return bad if cases else ["the calibration records no engineering case"]
+
+
+def train_ready(arm: str | None, request: dict | None = None, root: Path = REPO, *, dev: dict | None = None) -> dict:
+    """``moi_train``'s pre-issue checks (module docstring)."""
+    from stages.multi_operator_initialization import coefficients as K
+    from stages.multi_operator_initialization import inits as I
+    from stages.multi_operator_initialization import plans as P
+    request = request or {}
+    ip = Path(root) / I.adopted_path(HYBRID)
+    init = (["the hybrid's init is NOT BUILT (no adopted record): moi_prep builds it"] if not ip.is_file() else
+            I.record_problems(HYBRID, C.read_json(ip), root))
+    formal = []
+    if not P.hybrid_formal_path().is_file():
+        formal = ["no formal hybrid plan (plans.py write --formal-hybrid, after the adoption and the freeze)"]
+    else:
+        formal = P.formal_problems(C.read_json(P.hybrid_formal_path()), C.read_json(P.hybrid_expected_path()))
+    checks = {"derivations": _derivations(root), "hybrid_init": init,
+              "hybrid_coefficient": K.problems(C.read_json(Path(root) / DESIGN), HYBRID, root),
+              "hybrid_formal_plan": formal, "seed2_coefficient": K.seed2_problems(root),
+              "engineering": engineering_problems(root),
+              "account": _account(request.get("position") or {}), "dev_box": _dev_box(TRAIN, dev)}
+    problems = [f"{k}: {x}" for k, v in checks.items() for x in v]
+    return {"schema": "aadistill.stage1.multi_operator_initialization.readiness/v1", "kind": TRAIN, "arms": list(ARMS),
+            "checked_utc": C.utc(), "ok": not problems, "problems": problems, "checks": checks}
+
+
+def init_relay_bytes() -> int:
+    """What the prep session adds to the relay: the hybrid's bf16 init, its config and mapping, and the margin."""
+    st = C.read_json(C.STRUCTURE)["hybrid"]["final"]
+    return int(st["checkpoint_bytes"]["init_bf16"]) + 4 * (1 << 20) + GIB
+
+
+def _teacher() -> tuple[str, str]:
+    t = C.round_doc()["teacher"]
+    return t["model"], t["revision"]
+
+
+VARIANT = S.Variant(
+    key="MOI", plan_id="stage1.multi_operator_initialization", logs=Path(C.rel(C.LOGS)),
+    session_kind="stage1_multi_operator_initialization",
+    build_kinds={PREP: HYBRID},
+    train_kinds={TRAIN: ARMS},
+    pair_kinds={TRAIN: ARMS},
+    pair_disk_gb={TRAIN: int(C.round_doc()["gpu"]["container_disk_gb"]["train_pair"])},
+    kind_designs={TRAIN: {"mos_q24": SEED2_DESIGN}},
+    identity_files=(ROUND, DESIGN, SEED2_DESIGN, C.rel(C.SELECTION), C.rel(C.RECURRENT_CONFIG), C.rel(C.STRUCTURE),
+                    C.rel(C.EXECUTION)),
+    artifact_spec=C.rel(C.ARTIFACTS),
+    label="MOI", grant_prefix="", scripts=SCRIPTS,
+    issue_checks={PREP: prep_ready, TRAIN: train_ready},
+    custom={
+        PREP: S.CustomKind(
+            arm=HYBRID,
+            driver="scripts/stages/stage-1/multi_operator_initialization/prep_driver.py",
+            description="MOI prep: the hybrid's untrained init (Q24's attention + FFN 6,912 on the teacher's 36 blocks, "
+                        "then U-FL's 22 kept blocks on 36 logical positions) built from the original teacher, gated "
+                        "against Q24's bytes, durable on the relay, smoke-loaded in vLLM; its MOS coefficient's "
+                        "gradient passes on MOS's 8 registered batches and its engineering steps; nothing trained on",
+            teacher=_teacher(), conditions=prep_conditions, completion=prep_completion,
+            relay_need_bytes=init_relay_bytes(), evidence_bound_gib=0.5, local_assets=(),
+            disk_gb=int(C.round_doc()["gpu"]["container_disk_gb"]["prep"]), takes_deadline=True,
+            driver_args="--vllm-python /opt/vllm/bin/python", host_admission=prep_admission)})
+STUDY = VARIANT.study()
+
+
+class Authorization(SE.EngineeringAuthorization):
+    """The study's artifact type: setup's ``stage1_multi_operator_initialization`` branch loads exactly this."""
+    STUDY = STUDY
+
+
+def kind_conditions(kind: str, root: Path = REPO, arm: str | None = None) -> dict:
+    return S.kind_conditions(VARIANT, kind, root, arm)
+
+
+def launch_spec(kind: str, minutes: float = 0.0, resume_from: str | None = None, arm: str | None = None):
+    return S.launch_spec(VARIANT, Authorization, kind, minutes, resume_from, arm)
+
+
+def main(argv=None) -> int:
+    return S.main(VARIANT, Authorization, argv, description=__doc__.split("\n")[0])
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

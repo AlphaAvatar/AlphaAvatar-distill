@@ -1,0 +1,280 @@
+#!/usr/bin/env python3
+"""MOI's two training designs ($0, dev box), each MOS's design with only this round's keys replaced, in SOB1's schema
+so that SOB1's phase-2 chain and DMR1's session (`depth_merge.plan`, `depth_merge.session`) read them unchanged.
+
+    PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python \\
+        scripts/stages/stage-1/multi_operator_initialization/design.py --write | --check
+
+* ``design.json`` -- the hybrid arm's own design (`depth_merge.common.ARMS`). Its unit is the completed Q24 + MOS
+  seed-20260726 unit (MOS's FROZEN formal plan, pinned by sha256) with only the declared fields replaced: the names,
+  the pod paths, the initialization's identity (the hybrid's built init) and the term (``layers: logical_position``,
+  the weight the hybrid's own calibrated coefficient -- null until it is measured and frozen). The recurrent
+  execution (the recurrent config the init record binds, ``layer_to_block``) enters the plan beside the unit config
+  (`depth_merge.plan.derive`'s recurrent branch), and the engine validation is U-FL's (run in the arm's own session).
+* ``mos_training_design_s20260801.json`` -- a training design registered BESIDE MOS's for the arm ``mos_q24``
+  (`depth_merge.common.EXTRA_DESIGNS`, the mechanism R's and U-FL's second seeds used). Its unit is SOB1's FFN +
+  attention unit of THE SAME SEED (``ffn_attention-s20260801``) with FAA's declared changes (the Q24 init) and MOS's
+  (the term, at MOS's frozen 3.8, its record unchanged); its plan, finals record, relay prefix and pod paths are this
+  round's. `plans.py` compares the derived plan leaf by leaf with seed 1's frozen plan.
+
+Kept VERBATIM from MOS's design: the teacher, the lineage, the operators, the calibration, the training execution
+stage, the evaluation protocol, the training recipe / data / durability / memory steps, and the analysis's registered
+items, independence groups, statistic, test and interval.
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[4]
+for _p in ("src", "scripts", "scripts/stages/stage-1"):
+    if str(REPO / _p) not in sys.path:
+        sys.path.insert(0, str(REPO / _p))
+
+from stages.multi_operator_initialization import common as C  # noqa: E402
+
+SCHEMA = "aadistill.stage1.multi_operator_initialization.design/v1"
+VERBATIM = ("teacher", "lineage", "operators", "calibration", "training_execution_stage")
+TRAINING_VERBATIM = ("same_for_every_arm", "recipe", "data", "counted_before_packing", "durability")
+ANALYSIS_VERBATIM = ("primary_items", "units_of_independence", "exposure", "statistic", "test", "effect_interval")
+SOB1_PLAN = "logs/stages/stage-1/single_operator_budget/plans/training_plan_ffn_attention.json"
+FL_DESIGN = "configs/stages/stage-1/depth_recurrence/v3_mse_fl_training_design.json"
+SEED2_PLAN = "logs/stages/stage-1/multi_operator_initialization/plans/training_plan_mos_q24_s20260801.json"
+SEED2_FINALS = "logs/stages/stage-1/multi_operator_initialization/storage/finals_mos_q24_s20260801.json"
+
+
+def mos_design(root: Path = C.REPO) -> dict:
+    return C.read_json(C.source_path("design", root))
+
+
+def pin(rel: str, root: Path = C.REPO) -> dict:
+    return {"path": rel, "sha256": C.sha256_file(Path(root) / rel)}
+
+
+def storage(src: dict, r: dict, placement: dict) -> dict:
+    return {**{k: copy.deepcopy(src["storage"][k]) for k in
+               ("relay_rotation", "relay_margin_gib", "closeout_archive_bytes_bound", "rotation", "object_allowance",
+                "physical_objects")},
+            **r["storage"],
+            "phase_2_finals": {"placement": placement,
+                               "_placement": "each fp32 final stays on the relay where its session verified it; the dev "
+                                             "box receives the evidence"}}
+
+
+def analysis(src: dict, hybrid: str, seed2: dict) -> dict:
+    a = {k: copy.deepcopy(src["analysis"][k]) for k in ANALYSIS_VERBATIM}
+    a.update(
+        registered_before="any MOI set exists, the hybrid's init is built or its coefficient measured (2026-12-27)",
+        comparator={"mos_q24-s20260726": "the completed Q24 + MOS seed 20260726 unit (mos_train_20261226_185111): its "
+                                         "final e4175b18... and both modes' sealed sets as MOS's analysis read them "
+                                         "(results/mos_analysis.json), never retrained or regenerated"},
+        comparisons=[[hybrid, "mos_q24"]],
+        comparison_roles={f"{hybrid} - mos_q24": "the hybrid (width ~1B + depth ~1B deleted) against Q24 + MOS (width "
+                                                 "~2B deleted): the same objective, data, recipe and recovery budget, "
+                                                 "seed 20260726 both, the comparator's final count 0.52% above"},
+        primary=(f"thinking mode (H-T), static fluid formal core (570 items), after the full recovery: the one pair "
+                 f"{hybrid} - mos_q24 at seed 20260726, each record paired with the other arm's record of the same "
+                 "item"),
+        key_secondary="non-thinking mode (H-N), the same pair",
+        multiplicity=("one pair per mode, so Holm with m = 1 (the plain two-sided test at 0.05). Family 1 (primary): "
+                      "the thinking-mode pair. Family 2 (key secondary): the non-thinking pair, tested only if family 1 "
+                      "rejects (SOB1's serial gatekeeping); otherwise reported descriptively (delta and interval, no "
+                      "test). MOS's registered analysis, one pair"),
+        decision=("formal only when both arms' records cover all 570 items in the mode; then HYBRID_BETTER / "
+                  "Q24_MOS_BETTER when the (m = 1) p <= 0.05, NOT_DISTINGUISHED otherwise -- never equivalence"),
+        repeatability={
+            "what": (f"Q24 + MOS seed {seed2['seed']} ({seed2['unit']}) and seed 20260726 (mos_q24-s20260726), each "
+                     "reported per mode in full (correct items, axes, terminations), and their difference "
+                     "(seed 20260801 - seed 20260726) with a 95% group-bootstrap interval that resamples the "
+                     "independence groups -- each item's two seeds together -- (10,000 resamples, "
+                     "default_rng(20261120)); DESCRIPTIVE: no test, no decision"),
+            "never": ["pooled with the hybrid into a two-seed paired comparison (one hybrid seed against two baseline "
+                      "seeds is not a two-seed comparison)",
+                      "a choice of the lower baseline seed as the hybrid's comparator: the primary pair is fixed "
+                      "above, before any set exists",
+                      "read as equivalence or stability: two seeds do not characterize training randomness"]},
+        no_elimination="no arm is dropped or stopped on its initial or validation figures: both train 9,701 steps "
+                       "and are evaluated in both modes",
+        scope=["eval-set-1 has been used in development: not a blind result",
+               "the intervals resample item groups at FIXED checkpoints: they do not contain the distribution of "
+               "training randomness",
+               "one hybrid seed: exploratory evidence (AGENTS.md 4.1); two Q24 + MOS seeds cannot establish "
+               "equivalence or stability",
+               "token- and step-matched, not FLOPs-matched: the hybrid executes 36 logical layers of wider FFN blocks "
+               "(training FLOPs per token 1.25 x the comparator's, structure.json); a fixed-budget comparison of "
+               "parameters, not of compute"])
+    return a
+
+
+def hybrid_design(root: Path = C.REPO) -> dict:
+    src = mos_design(root)
+    r = C.round_doc(root)
+    st = C.read_json(Path(root) / C.rel(C.STRUCTURE))
+    h = st["hybrid"]
+    arm = C.hybrid_arm(root)
+    hy = r["arms"]["hybrid"]
+    mos_plan = C.source(root)["training_plan"]
+    fl = C.read_json(Path(root) / FL_DESIGN)
+    tr = {k: copy.deepcopy(src["training"][k]) for k in TRAINING_VERBATIM}
+    tr.update(
+        changed_fields=["unit", "arm", "config.run_name", "config.student_path", "config.out_dir",
+                        "config.lineage.initialization", "config.loss.module_output"],
+        changed_fields_rule="the unit's name, run name and pod paths (this round's), the initialization's identity "
+                            "(the hybrid's built untrained init) and the term's layer map and weight (layers "
+                            "logical_position, the hybrid's own calibrated coefficient); every other field of the "
+                            "unit config is the completed Q24 + MOS unit's (depth_merge/plan.py compares them)",
+        derived_from={**pin(mos_plan, root), "rule": "the unit is the completed Q24 + MOS seed-20260726 unit (MOS's "
+                                                     "FROZEN formal plan) with only changed_fields replaced"},
+        source_plan={**pin(mos_plan, root), "unit": C.source(root)["unit"]},
+        run_name_prefix="stage1_multi_operator_initialization_",
+        seeds=[int(hy["seed"])],
+        unit_order={"arms": [arm], "seeds": [int(hy["seed"])]},
+        plans=("logs/stages/stage-1/multi_operator_initialization/plans/training_plan_" + arm + ".json, derived only "
+               "from the adopted init record and the frozen coefficient (plans.py formal); before: plans/expected/ "
+               "(status EXPECTED, the initialization's identity and the coefficient null)"),
+        memory={**{k: copy.deepcopy(src["training"]["memory"][k]) for k in ("first_steps", "on_oom")},
+                "card": "one NVIDIA L40S per arm",
+                "estimate": "plans/structure.json :: hybrid.estimates (DERIVED); the real peaks are the prep session's "
+                            "engineering steps on the built init (typical and worst-case KD rows)"},
+        single_seed={"rule": "AGENTS.md 4.3: one seed per condition; no second hybrid seed this round (maintainer "
+                             "brief 2026-12-27); no promotion threshold"},
+        coefficient={"record": C.rel(C.COEFFICIENT), "status": "NOT MEASURED",
+                     "rule": "the round's: rho_b = ||g_MOS,b|| / ||g_(0.25 CE + KD),b|| at the built untrained init on "
+                             "MOS's eight registered batches, lambda = round_2sig(0.25 / median rho) "
+                             "(calibration.py; MOS's gradient passes and rounding, a shared parameter counted once)",
+                     "binding": "the formal plan carries the frozen value in loss.module_output.weight and the record's "
+                                "sha256; the config hash binds the value and every checkpoint binds the config hash"})
+    mo = {k: hy["module_output"][k] for k in ("points", "layers", "rows", "error", "combine")}
+    mo = {"weight": None, **mo}
+    arms = {arm: {"label": hy["label"], "label_zh": hy["label_zh"],
+                  "structure": (f"FAA's attention (24 of 32 query heads, every KV head) and FFN {h['final']['geometry']['intermediate_size']:,} "
+                                f"on the teacher's 36 blocks (the ~3B width step, never persisted), then U-FL's "
+                                f"{h['depth']['n_parameter_blocks']} kept blocks executed on 36 logical positions "
+                                "(previous-kept fill, recurrent sharing)"),
+                  "initialization": {"record": C.rel(C.INITS / arm / "init_record.json"), "status": "NOT BUILT",
+                                     "rule": "built once by moi_prep from the original teacher (width -> depth, no "
+                                             "recovery between them), adopted by inits.py; never a trained weight"},
+                  "module_output": {"config": mo, "status": hy["module_output"]["weight_status"],
+                                    "objective_id": "module_output_relative_squared_error/v1"},
+                  "num_parameters": h["final"]["num_parameters"], "seeds": [int(hy["seed"])],
+                  "checkpoint_bytes": h["final"]["checkpoint_bytes"],
+                  "execution": {"layer_to_block": h["depth"]["layer_to_block"],
+                                "recurrent_config": dict(h["recurrent_config"])}}}
+    ev = copy.deepcopy(fl["engine_validation"])
+    ev["where"] = ("the hybrid's own training session (its arm of the pair), on the pod, after setup and before its "
+                   "READY: a result that does not stand trains nothing (the pair then releases neither arm)")
+    evaluation = {"set": src["evaluation"]["set"],
+                  "every_item": "every item of every unit, in both modes, for the recovered hybrid",
+                  "protocol": copy.deepcopy(src["evaluation"]["protocol"]),
+                  "models": {"post_recovery": f"{arm} x seed {hy['seed']} after the full recovery, both modes"},
+                  "comparator": "the completed Q24 + MOS seed 20260726 unit's sealed sets (both modes), reused after "
+                                "their identity and protocol are re-checked, never regenerated",
+                  "not_planned": "no evaluation of the untrained initialization (the study compares recovered models)"}
+    return {"schema": SCHEMA, "study_id": r["study_id"], "experiment": r["experiment"], "stage": r["stage"],
+            "status": r["status"], "question": r["decided"]["question"], "decided": r["decided"],
+            "round": pin(C.rel(C.ROUND), root),
+            "derived_from": {**pin(C.source(root)["design"], root),
+                             "rule": f"keys {list(VERBATIM)}, evaluation.protocol, training keys {list(TRAINING_VERBATIM)}"
+                                     f", training.memory steps and analysis keys {list(ANALYSIS_VERBATIM)} kept "
+                                     "verbatim; every other key below is this round's"},
+            **{k: copy.deepcopy(src[k]) for k in VERBATIM},
+            "evaluation": evaluation,
+            "baseline": {"comparator": {"study": "MOS", "arm": "mos_q24", "unit": C.source(root)["unit"],
+                                        "training_plan": mos_plan, "training_run": C.source(root)["training_run"],
+                                        "finals_record": C.source(root)["finals_record"],
+                                        "analysis": C.source(root)["analysis"]},
+                         "rule": "the one comparator is the completed Q24 + MOS seed 20260726 unit, reused"},
+            "arms": arms, "training": tr,
+            "structure": pin(C.rel(C.STRUCTURE), root), "selection": pin(C.rel(C.SELECTION), root),
+            "engine_validation": ev,
+            "engine_validation_rule": "U-FL's (depth_recurrence/engine_check.py): vLLM generates the recurrent model's "
+                                      "and its unrolled stock control's continuations, HF re-scores them; run in the "
+                                      "hybrid's own session (mode run), never reused from another schedule",
+            "analysis": analysis(src, arm, C.seed2(root)),
+            "storage": storage(src, r, {arm: "relay"}),
+            "budget": {"proposals": {k: f"logs/stages/stage-1/multi_operator_initialization/plans/proposal_{k}.json"
+                                     for k in C.kinds(root).values()}, "grants": None},
+            "authorizes": "nothing"}
+
+
+def seed2_design(root: Path = C.REPO) -> dict:
+    """MOS's design with only the second seed's keys replaced (module docstring)."""
+    src = mos_design(root)
+    r = C.round_doc(root)
+    s2 = C.seed2(root)
+    faa = C.read_json(Path(root) / "configs/stages/stage-1/ffn_attention_allocation/design.json")
+    d = copy.deepcopy(src)
+    seed = int(s2["seed"])
+    d.update(study_id=r["study_id"], status=("MOI round 1, the second seed of Q24 + MOS: PREPARED at $0, nothing "
+                                              "granted or issued"),
+             decided=r["decided"], round=pin(C.rel(C.ROUND), root),
+             derived_from={**pin(C.source(root)["design"], root),
+                           "rule": "MOS's design with ONLY the seed, its source unit, the unit order, the plan and "
+                                   "finals paths, the storage roots and the status replaced (design_diff in plans.py "
+                                   "lists every changed leaf)"})
+    tr = d["training"]
+    tr.update(
+        changed_fields=sorted(set(faa["training"]["changed_fields"]) | set(src["training"]["changed_fields"])),
+        changed_fields_rule="FAA's declared changes (the Q24 init's identity and paths) and MOS's (the term) over "
+                            "SOB1's FFN + attention unit of the same seed: the two derivations seed 1's unit went "
+                            "through, in one step",
+        derived_from={**pin(SOB1_PLAN, root),
+                      "rule": f"the unit is SOB1's ffn_attention-s{seed} with only changed_fields replaced; FAA's Q24 "
+                              "plan and MOS's plan hold no unit of this seed"},
+        source_plan={**pin(SOB1_PLAN, root), "unit": f"ffn_attention-s{seed}"},
+        run_name_prefix="stage1_multi_operator_initialization_",
+        seeds=[seed], unit_order={"arms": ["mos_q24"], "seeds": [seed]},
+        plan=SEED2_PLAN,
+        plans=f"{SEED2_PLAN} (plans.py seed2 --write); seed 1's plan stays as frozen",
+        seed_decision={"by": r["decided"]["by"],
+                       "what": f"a second training seed ({seed}) of the reference recipe; the seed changes the data "
+                               "order and the validation order only (plans.py :: seed_effects); lambda 3.8 unchanged",
+                       "independence": "the unit's name, relay prefix, finals record, evidence and closeouts are its "
+                                       "own; seed 1's completion never counts for it and no seed-1 save point or final "
+                                       "is a resume source"},
+        single_seed={"rule": "one seed in THIS design: the second seed's unit alone (seed 1's unit is MOS's design's)"})
+    tr["coefficient"] = {**copy.deepcopy(src["training"]["coefficient"]), "status": "FROZEN",
+                         "record_sha256": C.sha256_file(Path(root) / src["training"]["coefficient"]["record"]),
+                         "binding": "MOS's frozen record (3.8), unchanged and bound by sha256; its standing for this "
+                                    "unit is coefficients.seed2_problems (the sealed measurement re-derived under its "
+                                    "own identity; the implementation difference exactly the compat record's)"}
+    d["arms"]["mos_q24"]["seeds"] = [seed]
+    d["arms"]["mos_q24"]["module_output"]["status"] = "FROZEN: MOS's coefficient.json, 3.8"
+    d["storage"] = {**d["storage"], **r["storage"], "finals_record": SEED2_FINALS}
+    d["evaluation"]["models"] = {"post_recovery": f"mos_q24 x seed {seed} after the full recovery, both modes"}
+    d["analysis"] = {"see": "design.json :: analysis.repeatability (descriptive)", "registered_in": C.rel(C.DESIGN)}
+    d["budget"] = {"proposals": {"train": "logs/stages/stage-1/multi_operator_initialization/plans/proposal_moi_train.json"},
+                   "grants": None}
+    d.pop("diagnostic", None)
+    d["diagnostic"] = {"see": "MOS's design (the sealed coefficient diagnostic); not repeated for a second seed"}
+    return d
+
+
+FILES = {"hybrid": (C.DESIGN, hybrid_design), "seed2": (C.SEED2_DESIGN, seed2_design)}
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--write", action="store_true")
+    g.add_argument("--check", action="store_true")
+    a = ap.parse_args(argv)
+    bad = []
+    for name, (p, fn) in FILES.items():
+        text = C.dumps(fn())
+        if a.check:
+            if not p.is_file() or p.read_text() != text:
+                bad.append(C.rel(p))
+        else:
+            p.write_text(text)
+            print(f"wrote {C.rel(p)}")
+    if a.check:
+        print("REFUSED: not the derivation: " + ", ".join(bad) if bad else "both designs are the derivation")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -416,6 +416,18 @@
    "live_state": null
   },
   {
+   "logical_id": "multi_operator_initialization",
+   "kind": "experiment",
+   "stage_id": "1",
+   "scripts": "scripts/stages/stage-1/multi_operator_initialization",
+   "logs": "logs/stages/stage-1/multi_operator_initialization",
+   "artifacts": null,
+   "configs": "configs/stages/stage-1/multi_operator_initialization",
+   "data": null,
+   "docs": "docs/stages/stage-1/multi_operator_initialization",
+   "live_state": null
+  },
+  {
    "logical_id": "reasoning_data",
    "kind": "experiment",
    "stage_id": "2",
