@@ -1,0 +1,65 @@
+{
+ "state": "verified",
+ "planned_bytes": 8115506606,
+ "prefix": "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b",
+ "relay": "AlphaAvatar/aadistill-artifacts",
+ "files_sha256": {
+  "model.safetensors": "e4175b18af54157b75617fcbe4cbe246412fb75d02008969863969089fd52acc",
+  "config.json": "972a2a55ddda216bd8ba50aace5a81723dcc1ee265580cb9fc1125aa368314a2",
+  "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+  "run_completion.json": "e59f6205c323eb7d663035ee2ea7921fcfa2fb41512c3f0fc1b7112cfa47367e"
+ },
+ "bytes": {
+  "model.safetensors": 8115497416,
+  "config.json": 1593,
+  "generation_config.json": 143,
+  "run_completion.json": 7454
+ },
+ "intent_utc": "2026-12-27T13:07:34Z",
+ "intent_epoch": 1798376854.0580976,
+ "present": [],
+ "quota": "4 object(s), 7.56 GiB: ACCEPTED (200) 4/4 granted an upload action",
+ "uploaded": [
+  "config.json",
+  "generation_config.json",
+  "model.safetensors",
+  "run_completion.json"
+ ],
+ "upload_seconds": 48.3,
+ "downloaded_sha256": {
+  "config.json": "972a2a55ddda216bd8ba50aace5a81723dcc1ee265580cb9fc1125aa368314a2",
+  "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+  "model.safetensors": "e4175b18af54157b75617fcbe4cbe246412fb75d02008969863969089fd52acc",
+  "run_completion.json": "e59f6205c323eb7d663035ee2ea7921fcfa2fb41512c3f0fc1b7112cfa47367e"
+ },
+ "verified": true,
+ "verify_seconds": 20.9,
+ "utc": "2026-12-27T13:08:44Z",
+ "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+ "ended_utc": "2026-12-27T13:08:44Z",
+ "ended_epoch": 1798376924.8179371,
+ "handoff": {
+  "pointer": {
+   "prefix": "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b",
+   "files_sha256": {
+    "record.json": "88452e7379e0753335a80e297026bf66999d7a90ac59589a910637531cbd7e33"
+   },
+   "verified": true,
+   "utc": "2026-12-27T13:08:46Z",
+   "error": null,
+   "refused": null
+  },
+  "listing": "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final",
+  "listed_present": 1,
+  "verified": true,
+  "utc": "2026-12-27T13:08:47Z",
+  "why": null,
+  "attempts": [
+   {
+    "verified": true,
+    "why": null,
+    "utc": "2026-12-27T13:08:47Z"
+   }
+  ]
+ }
+}

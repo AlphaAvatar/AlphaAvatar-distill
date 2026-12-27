@@ -1,6 +1,6 @@
 # Current state
 
-**Updated:** 2026-12-26 (UTC). Module-output supervision (study MOS): the joint / split item RESOLVED by `mos_numerics_20261226_170807`; lambda = 3.8 FROZEN; the formal plan `plans/training_plan_mos_q24.json` (sha256 a1a4b809...). The maintainer authorized `mos_train` (expected $22.27, per-session and cumulative cap $33.4477, reserve $1.00, one L40S <= $1.11/h, 150 GB Container Disk) and raised the project cap to $1,585; issued `mos_train_20261226_185111`. Erratum: the admission's memory source repaired (b12614e2; DIAGNOSTIC.md section 21); the multi-draw double count repaired (6eb7e6e7). Live 18:49Z: no pod, no volume, $38.6448 left under $1,585, balance $38.6691. Stage 1 stays OPEN; not merged to main.
+**Updated:** 2026-12-27 (UTC). Module-output supervision (study MOS): `mos_train_20261226_185111` COMPLETE ($21.7303; one seed). Registered decision on the 570-item static fluid core, mos_q24 - faa_ffn3200_q24: thinking +12.11 pp (294 vs 225, p 0.00001) and non-thinking +6.14 pp (243 vs 208, p 0.0016), MOS better in both; token- and step-matched, not FLOPs-matched (median step 6.50 s vs 6.20 s); interactive episodes lower (descriptive). The final e4175b18... durable on the relay; save points removed; no pod, no volume. lambda 3.8 frozen; the joint / split item resolved earlier. Live 14:33Z: $16.9145 left under $1,585, balance $16.9376. Report `docs/stages/stage-1/module_output_supervision/RESULT.md`. Stage 1 stays OPEN; not merged to main.
 named beside it, and this file restates none of them from memory — a second
 hand-maintained copy of a cost or a status is how two documents come to
 disagree.
@@ -5114,9 +5114,9 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap, records basis (run and campaign closeouts) | `$1494.9432` spent of `$1585.0000`, leaving `$90.0568`: misses provider charges no run record owns, so it is NOT the headroom |
-| project cap, newest committed provider snapshot (fetched 2026-12-03T08:01:37+00:00, `logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json`) | committed `$1546.8216`, leaving `$38.1784` |
-| project cap, newest recorded live provider read (2026-12-26T17:10:58+00:00, `logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_170807/runtime/session.json :: live_position`) | committed `$1546.0834`, leaving `$18.9166`, balance `$38.9377` |
+| project cap, records basis (run and campaign closeouts) | `$1516.6735` spent of `$1585.0000`, leaving `$68.3265`: misses provider charges no run record owns, so it is NOT the headroom |
+| project cap, newest committed provider snapshot (fetched 2026-12-03T08:01:37+00:00, `logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json`) | committed `$1568.5519`, leaving `$16.4481` |
+| project cap, newest recorded live provider read (2026-12-26T18:56:16+00:00, `logs/stages/stage-1/module_output_supervision/runs/mos_train_20261226_185111/runtime/session.json :: live_position`) | committed `$1546.3552`, leaving `$38.6448`, balance `$38.6691` |
 
 **A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.**
 

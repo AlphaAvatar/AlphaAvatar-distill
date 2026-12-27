@@ -1,0 +1,32 @@
+{
+ "schema": "aadistill.stage1.module_output_supervision.billing_reconciliation/v1",
+ "run_id": "mos_train_20261226_185111",
+ "pods": [
+  "0am1qhuci6tx3r"
+ ],
+ "recorded_all_in_usd": 21.7303,
+ "recorded_basis": "closeout/outcome.json :: money (GPU $21.3285 at $1.09/h over 1,174.05 min plus Container Disk $0.4018 at 150 GB)",
+ "provider_balance": {
+  "before_usd": 38.6691089659,
+  "before_utc": "2026-12-26T18:56:16+00:00",
+  "before_source": "runtime/session.json :: live_position (read at the launch, before the create)",
+  "after_usd": 16.9376075573,
+  "after_utc": "2026-12-27T14:33:46+00:00",
+  "after_source": "study_engineering.live_position after the teardown",
+  "debit_usd": 21.7315,
+  "other_resources_in_window": "none: the account held no pod and no volume before the create or after the teardown; the balance is charged as the pod runs (earlier runs' late billing rows do not move it)"
+ },
+ "provider_billing_row": {
+  "posted": "partial",
+  "read_utc": "2026-12-27T14:33:49Z",
+  "usd_so_far": 20.6492,
+  "usd_so_far_exact": 20.64920791692566,
+  "days": [
+   "2026-12-26",
+   "2026-12-27"
+  ],
+  "source": "scripts/maintenance/consolidation/provider_billing.py fetch --start 2026-12-26 --end 2026-12-28 (REST v2 /v2/billing/pods; billed_by_pod)",
+  "note": "still posting three minutes after the deletion; the project position counts the larger of the posted amount and the record"
+ },
+ "reading": "the provider's balance fell $21.7315 across the session against the recorded $21.7303 ($0.0012 above the record); the billing rows had posted $20.6492 of it at 14:33Z: the record stands as the run's cost in the envelope; the kind's cap $33.4477 leaves $11.7174 unspent"
+}

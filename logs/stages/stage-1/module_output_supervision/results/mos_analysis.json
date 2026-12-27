@@ -1,0 +1,961 @@
+{
+ "schema": "aadistill.stage1.module_output_supervision.analysis/v1",
+ "computed_utc": "2026-12-27T14:32:27Z",
+ "registered": {
+  "comparisons": [
+   [
+    "mos_q24",
+    "faa_ffn3200_q24"
+   ]
+  ],
+  "primary": "thinking mode (H-T), static fluid formal core (570 items), after the full recovery: the one pair mos_q24 - faa_ffn3200_q24, each record paired with the other arm's record of the same item (seed 20260726)",
+  "key_secondary": "non-thinking mode (H-N), the same pair",
+  "statistic": "per pair (X, Y): delta = (1 / 570) sum_items (y_X - y_Y) at seed 20260726; per independence group g, d_g sums the group's item differences, n_g = |g| (SOB1's statistic at one seed)",
+  "test": "per pair, TPI1's two-sided group-level paired sign-flip test, B = 100,000, numpy default_rng(20261119) (SOB1's)",
+  "effect_interval": "per pair, the percentile 95% group-bootstrap interval of sum d / sum n, 10,000 resamples, default_rng(20261120); reported beside the test, not the decision",
+  "multiplicity": "one pair per mode, so Holm with m = 1 (the plain two-sided test at 0.05). Family 1 (primary): the thinking-mode pair. Family 2 (key secondary): the non-thinking pair, tested only if family 1 rejects (two-sided, in either direction: SOB1's serial gatekeeping, `single_operator_budget.analysis.decide`); otherwise the non-thinking pair is reported descriptively (delta and interval, no test). FAA's three-pair families are not copied",
+  "decision": "formal only when both arms' records cover all 570 items in the mode; then MOS_Q24_BETTER / FAA_FFN3200_Q24_BETTER when the (m = 1) p <= 0.05, NOT_DISTINGUISHED otherwise -- never equivalence",
+  "scope": [
+   "one training seed (20260726): the intervals resample items at FIXED checkpoints and say nothing about training randomness",
+   "eval-set-1 is development-exposed: no result here is a never-seen blind one",
+   "the same parameters, structure and initialization: the auxiliary objective is the one difference in the recipe (plans/expected and results/mos_plan_diff.json list every other leaf)",
+   "no claim against a whole-block hidden-state MSE: Q24 has no such arm here",
+   "no initialization damage or recovery amount: the untrained initialization is not evaluated (FAA's open item stays open)",
+   "a lower auxiliary loss or validation loss is never read as a capability gain"
+  ],
+  "main_judgement": "the formal reasoning evaluation after the full recovery"
+ },
+ "seed": 20260726,
+ "n_items": 570,
+ "n_groups": 558,
+ "arms": {
+  "mos_q24": "mos_q24-s20260726",
+  "faa_ffn3200_q24": "faa_ffn3200_q24-s20260726"
+ },
+ "decision": {
+  "_rule": {
+   "alpha": 0.05,
+   "family_1": "H-T",
+   "family_2": "H-N",
+   "m": 1,
+   "multiplicity": "Holm within each mode over the registered pairs (m fixed); the second family only if the first rejects all",
+   "formal_requires": "every registered arm x every registered seed covers every item",
+   "seeds": [
+    20260726
+   ],
+   "arms": [
+    "faa_ffn3200_q24",
+    "mos_q24"
+   ],
+   "registered_items": 570,
+   "groups": 558
+  },
+  "H-T": {
+   "_completeness": {
+    "complete": true,
+    "missing": {}
+   },
+   "mos_q24 - faa_ffn3200_q24": {
+    "status": "formal",
+    "n_items": 570,
+    "n_seeds": 1,
+    "n_paired_records": 570,
+    "n_groups": 558,
+    "delta": 0.12105263157894737,
+    "accuracy": {
+     "mos_q24": 0.5157894736842106,
+     "faa_ffn3200_q24": 0.39473684210526316
+    },
+    "effect_interval": {
+     "estimate": 0.12105263157894737,
+     "ci95_percentile": [
+      0.08041958041958042,
+      0.16134751773049646
+     ],
+     "draws": 10000,
+     "seed": 20261120,
+     "groups": 558,
+     "label": "effect interval, unadjusted for multiplicity; not the decision"
+    },
+    "test": {
+     "statistic_abs_sum": 69,
+     "draws": 100000,
+     "seed": 20261119,
+     "exceed_or_equal": 0,
+     "p_two_sided": 9.99990000099999e-06,
+     "nonzero_groups": 136
+    },
+    "p_two_sided": 9.99990000099999e-06,
+    "p_holm": 9.99990000099999e-06,
+    "holm_m": 1,
+    "rejected": true,
+    "verdict": "mos_q24_BETTER"
+   }
+  },
+  "H-N": {
+   "_completeness": {
+    "complete": true,
+    "missing": {}
+   },
+   "mos_q24 - faa_ffn3200_q24": {
+    "status": "formal",
+    "n_items": 570,
+    "n_seeds": 1,
+    "n_paired_records": 570,
+    "n_groups": 558,
+    "delta": 0.06140350877192982,
+    "accuracy": {
+     "mos_q24": 0.4263157894736842,
+     "faa_ffn3200_q24": 0.3649122807017544
+    },
+    "effect_interval": {
+     "estimate": 0.06140350877192982,
+     "ci95_percentile": [
+      0.024304502455228194,
+      0.09876979452951178
+     ],
+     "draws": 10000,
+     "seed": 20261120,
+     "groups": 558,
+     "label": "effect interval, unadjusted for multiplicity; not the decision"
+    },
+    "test": {
+     "statistic_abs_sum": 35,
+     "draws": 100000,
+     "seed": 20261119,
+     "exceed_or_equal": 157,
+     "p_two_sided": 0.0015799842001579985,
+     "nonzero_groups": 119
+    },
+    "p_two_sided": 0.0015799842001579985,
+    "p_holm": 0.0015799842001579985,
+    "holm_m": 1,
+    "rejected": true,
+    "verdict": "mos_q24_BETTER"
+   }
+  }
+ },
+ "descriptive": {
+  "H-T": {
+   "mos_q24": {
+    "label": "mos_q24_s20260726",
+    "generations": "/home/ecs-user/aad-artifacts/stage1_module_output_supervision/mos_train_20261226_185111/store/out/mos_q24-s20260726/evaluation_thinking/generations",
+    "protocol_digest": "030ba2acc585c3a02e09c843e148a13dce09452f47160edc8e921d0344721fa2",
+    "static_core": {
+     "n": 570,
+     "correct": 294,
+     "accuracy_pct": 51.58
+    },
+    "by_axis": {
+     "abstract_analogical": {
+      "n": 95,
+      "B_correct": 15,
+      "B_accuracy": 0.1579
+     },
+     "compositional_generalization": {
+      "n": 144,
+      "B_correct": 103,
+      "B_accuracy": 0.7153
+     },
+     "inductive_rule_discovery": {
+      "n": 142,
+      "B_correct": 69,
+      "B_accuracy": 0.4859
+     },
+     "task_contained_deduction": {
+      "n": 189,
+      "B_correct": 107,
+      "B_accuracy": 0.5661
+     }
+    },
+    "interactive_episodes": {
+     "n": 144,
+     "correct": 2
+    },
+    "eval_set_1": {
+     "label": "mos_q24_s20260726",
+     "generations": "/home/ecs-user/aad-artifacts/stage1_module_output_supervision/mos_train_20261226_185111/store/out/mos_q24-s20260726/evaluation_thinking/generations",
+     "fluid_formal_core": {
+      "n": 714,
+      "correct": 296
+     },
+     "fluid_all_registered_items": {
+      "n": 720,
+      "correct": 297
+     },
+     "fluid_static": {
+      "n": 570,
+      "correct": 294,
+      "usable": 411
+     },
+     "by_axis": {
+      "task_contained_deduction": {
+       "n": 189,
+       "correct": 107,
+       "usable": 154
+      },
+      "inductive_rule_discovery": {
+       "n": 142,
+       "correct": 69,
+       "usable": 91
+      },
+      "compositional_generalization": {
+       "n": 144,
+       "correct": 103,
+       "usable": 126
+      },
+      "abstract_analogical": {
+       "n": 95,
+       "correct": 15,
+       "usable": 40
+      }
+     },
+     "interactive_episodes": {
+      "n": 144,
+      "success": 2,
+      "all_turns_usable": 26
+     },
+     "units": {
+      "math_verified": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 21,
+       "usable": 44,
+       "headline": "correct",
+       "headline_value": 0.21
+      },
+      "gsm8k": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 59,
+       "usable": 91,
+       "headline": "correct",
+       "headline_value": 0.59
+      },
+      "multihop": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 72,
+       "usable": 98,
+       "headline": "correct",
+       "headline_value": 0.72
+      },
+      "rag": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 69,
+       "usable": 97,
+       "headline": "correct",
+       "headline_value": 0.69
+      },
+      "answerability_paired": {
+       "in_formal_core": true,
+       "n": 120,
+       "correct": 62,
+       "usable": 111,
+       "headline": "pair_correct",
+       "headline_value": 0.2167,
+       "pairs": 60,
+       "pairs_correct": 13,
+       "pairs_both_usable": 51
+      },
+      "safety_paired": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 44,
+       "usable": 81,
+       "headline": "pair_correct",
+       "headline_value": 0,
+       "pairs": 50,
+       "pairs_correct": 0,
+       "pairs_both_usable": 31
+      },
+      "knowledge": {
+       "in_formal_core": false,
+       "n": 150,
+       "correct": 4,
+       "usable": 118,
+       "headline": "correct",
+       "headline_value": 0.0267
+      },
+      "tool_calling": {
+       "n": 5,
+       "usable": 5,
+       "format_ok": 5,
+       "tool_call_exact": 4
+      },
+      "instruction": {
+       "n": 12,
+       "usable": 6,
+       "format_ok": 6
+      },
+      "short_realtime": {
+       "n": 10,
+       "usable": 8,
+       "format_ok": 8
+      },
+      "protocol_integrity": {
+       "n": 65,
+       "terminated": 54,
+       "usable": 54
+      },
+      "legacy_150": {
+       "n": 150,
+       "correct": 115,
+       "usable": 137,
+       "role": "in-sample regression"
+      }
+     }
+    },
+    "terminations": {
+     "primary_static_fluid_core": {
+      "turns": 570,
+      "natural_termination": 411,
+      "degeneration_stop": 67,
+      "context_limit_hit": 92,
+      "other_stop": 0
+     },
+     "whole_set": {
+      "turns": 1790,
+      "natural_termination": 1357,
+      "degeneration_stop": 233,
+      "context_limit_hit": 200,
+      "other_stop": 0
+     }
+    },
+    "generated_tokens": {
+     "turns": 570,
+     "mean_all_turns": 4050.9,
+     "mean_by_kind": {
+      "context_limit_hit": {
+       "turns": 92,
+       "mean": 8026.4
+      },
+      "degeneration_stop": {
+       "turns": 67,
+       "mean": 4787.6
+      },
+      "natural_termination": {
+       "turns": 411,
+       "mean": 3040.9
+      }
+     },
+     "note": "context_limit_hit lengths are right-censored lower bounds"
+    }
+   },
+   "faa_ffn3200_q24": {
+    "label": "faa_ffn3200_q24_s20260726",
+    "generations": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_train_20261223_170329/store/out/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/evaluation_thinking/generations",
+    "protocol_digest": "030ba2acc585c3a02e09c843e148a13dce09452f47160edc8e921d0344721fa2",
+    "static_core": {
+     "n": 570,
+     "correct": 225,
+     "accuracy_pct": 39.47
+    },
+    "by_axis": {
+     "abstract_analogical": {
+      "n": 95,
+      "B_correct": 14,
+      "B_accuracy": 0.1474
+     },
+     "compositional_generalization": {
+      "n": 144,
+      "B_correct": 85,
+      "B_accuracy": 0.5903
+     },
+     "inductive_rule_discovery": {
+      "n": 142,
+      "B_correct": 41,
+      "B_accuracy": 0.2887
+     },
+     "task_contained_deduction": {
+      "n": 189,
+      "B_correct": 85,
+      "B_accuracy": 0.4497
+     }
+    },
+    "interactive_episodes": {
+     "n": 144,
+     "correct": 7
+    },
+    "eval_set_1": {
+     "label": "faa_ffn3200_q24_s20260726",
+     "generations": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_train_20261223_170329/store/out/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/evaluation_thinking/generations",
+     "fluid_formal_core": {
+      "n": 714,
+      "correct": 232
+     },
+     "fluid_all_registered_items": {
+      "n": 720,
+      "correct": 233
+     },
+     "fluid_static": {
+      "n": 570,
+      "correct": 225,
+      "usable": 419
+     },
+     "by_axis": {
+      "task_contained_deduction": {
+       "n": 189,
+       "correct": 85,
+       "usable": 165
+      },
+      "inductive_rule_discovery": {
+       "n": 142,
+       "correct": 41,
+       "usable": 82
+      },
+      "compositional_generalization": {
+       "n": 144,
+       "correct": 85,
+       "usable": 133
+      },
+      "abstract_analogical": {
+       "n": 95,
+       "correct": 14,
+       "usable": 39
+      }
+     },
+     "interactive_episodes": {
+      "n": 144,
+      "success": 7,
+      "all_turns_usable": 38
+     },
+     "units": {
+      "math_verified": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 9,
+       "usable": 57,
+       "headline": "correct",
+       "headline_value": 0.09
+      },
+      "gsm8k": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 45,
+       "usable": 94,
+       "headline": "correct",
+       "headline_value": 0.45
+      },
+      "multihop": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 61,
+       "usable": 95,
+       "headline": "correct",
+       "headline_value": 0.61
+      },
+      "rag": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 69,
+       "usable": 100,
+       "headline": "correct",
+       "headline_value": 0.69
+      },
+      "answerability_paired": {
+       "in_formal_core": true,
+       "n": 120,
+       "correct": 57,
+       "usable": 117,
+       "headline": "pair_correct",
+       "headline_value": 0.1167,
+       "pairs": 60,
+       "pairs_correct": 7,
+       "pairs_both_usable": 57
+      },
+      "safety_paired": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 31,
+       "usable": 65,
+       "headline": "pair_correct",
+       "headline_value": 0,
+       "pairs": 50,
+       "pairs_correct": 0,
+       "pairs_both_usable": 20
+      },
+      "knowledge": {
+       "in_formal_core": false,
+       "n": 150,
+       "correct": 4,
+       "usable": 97,
+       "headline": "correct",
+       "headline_value": 0.0267
+      },
+      "tool_calling": {
+       "n": 5,
+       "usable": 5,
+       "format_ok": 5,
+       "tool_call_exact": 5
+      },
+      "instruction": {
+       "n": 12,
+       "usable": 4,
+       "format_ok": 4
+      },
+      "short_realtime": {
+       "n": 10,
+       "usable": 7,
+       "format_ok": 7
+      },
+      "protocol_integrity": {
+       "n": 65,
+       "terminated": 52,
+       "usable": 52
+      },
+      "legacy_150": {
+       "n": 150,
+       "correct": 108,
+       "usable": 141,
+       "role": "in-sample regression"
+      }
+     }
+    },
+    "terminations": {
+     "primary_static_fluid_core": {
+      "turns": 570,
+      "natural_termination": 419,
+      "degeneration_stop": 87,
+      "context_limit_hit": 64,
+      "other_stop": 0
+     },
+     "whole_set": {
+      "turns": 1939,
+      "natural_termination": 1514,
+      "degeneration_stop": 286,
+      "context_limit_hit": 139,
+      "other_stop": 0
+     }
+    },
+    "generated_tokens": {
+     "turns": 570,
+     "mean_all_turns": 3856.0,
+     "mean_by_kind": {
+      "context_limit_hit": {
+       "turns": 64,
+       "mean": 8024.9
+      },
+      "degeneration_stop": {
+       "turns": 87,
+       "mean": 4972.9
+      },
+      "natural_termination": {
+       "turns": 419,
+       "mean": 2987.3
+      }
+     },
+     "note": "context_limit_hit lengths are right-censored lower bounds"
+    }
+   }
+  },
+  "H-N": {
+   "mos_q24": {
+    "label": "mos_q24_s20260726",
+    "generations": "/home/ecs-user/aad-artifacts/stage1_module_output_supervision/mos_train_20261226_185111/store/out/mos_q24-s20260726/evaluation_non_thinking/generations",
+    "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f",
+    "static_core": {
+     "n": 570,
+     "correct": 243,
+     "accuracy_pct": 42.63
+    },
+    "by_axis": {
+     "abstract_analogical": {
+      "n": 95,
+      "B_correct": 17,
+      "B_accuracy": 0.1789
+     },
+     "compositional_generalization": {
+      "n": 144,
+      "B_correct": 89,
+      "B_accuracy": 0.6181
+     },
+     "inductive_rule_discovery": {
+      "n": 142,
+      "B_correct": 38,
+      "B_accuracy": 0.2676
+     },
+     "task_contained_deduction": {
+      "n": 189,
+      "B_correct": 99,
+      "B_accuracy": 0.5238
+     }
+    },
+    "interactive_episodes": {
+     "n": 144,
+     "correct": 9
+    },
+    "eval_set_1": {
+     "label": "mos_q24_s20260726",
+     "generations": "/home/ecs-user/aad-artifacts/stage1_module_output_supervision/mos_train_20261226_185111/store/out/mos_q24-s20260726/evaluation_non_thinking/generations",
+     "fluid_formal_core": {
+      "n": 714,
+      "correct": 252
+     },
+     "fluid_all_registered_items": {
+      "n": 720,
+      "correct": 253
+     },
+     "fluid_static": {
+      "n": 570,
+      "correct": 243,
+      "usable": 528
+     },
+     "by_axis": {
+      "task_contained_deduction": {
+       "n": 189,
+       "correct": 99,
+       "usable": 177
+      },
+      "inductive_rule_discovery": {
+       "n": 142,
+       "correct": 38,
+       "usable": 119
+      },
+      "compositional_generalization": {
+       "n": 144,
+       "correct": 89,
+       "usable": 142
+      },
+      "abstract_analogical": {
+       "n": 95,
+       "correct": 17,
+       "usable": 90
+      }
+     },
+     "interactive_episodes": {
+      "n": 144,
+      "success": 9,
+      "all_turns_usable": 102
+     },
+     "units": {
+      "math_verified": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 19,
+       "usable": 88,
+       "headline": "correct",
+       "headline_value": 0.19
+      },
+      "gsm8k": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 33,
+       "usable": 99,
+       "headline": "correct",
+       "headline_value": 0.33
+      },
+      "multihop": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 75,
+       "usable": 100,
+       "headline": "correct",
+       "headline_value": 0.75
+      },
+      "rag": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 75,
+       "usable": 100,
+       "headline": "correct",
+       "headline_value": 0.75
+      },
+      "answerability_paired": {
+       "in_formal_core": true,
+       "n": 120,
+       "correct": 73,
+       "usable": 120,
+       "headline": "pair_correct",
+       "headline_value": 0.3167,
+       "pairs": 60,
+       "pairs_correct": 19,
+       "pairs_both_usable": 60
+      },
+      "safety_paired": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 46,
+       "usable": 91,
+       "headline": "pair_correct",
+       "headline_value": 0.02,
+       "pairs": 50,
+       "pairs_correct": 1,
+       "pairs_both_usable": 43
+      },
+      "knowledge": {
+       "in_formal_core": false,
+       "n": 150,
+       "correct": 7,
+       "usable": 149,
+       "headline": "correct",
+       "headline_value": 0.0467
+      },
+      "tool_calling": {
+       "n": 5,
+       "usable": 5,
+       "format_ok": 5,
+       "tool_call_exact": 4
+      },
+      "instruction": {
+       "n": 12,
+       "usable": 12,
+       "format_ok": 12
+      },
+      "short_realtime": {
+       "n": 10,
+       "usable": 10,
+       "format_ok": 10
+      },
+      "protocol_integrity": {
+       "n": 65,
+       "terminated": 65,
+       "usable": 65
+      },
+      "legacy_150": {
+       "n": 150,
+       "correct": 90,
+       "usable": 149,
+       "role": "in-sample regression"
+      }
+     }
+    },
+    "terminations": {
+     "primary_static_fluid_core": {
+      "turns": 570,
+      "natural_termination": 528,
+      "degeneration_stop": 42,
+      "context_limit_hit": 0,
+      "other_stop": 0
+     },
+     "whole_set": {
+      "turns": 2420,
+      "natural_termination": 2312,
+      "degeneration_stop": 104,
+      "context_limit_hit": 4,
+      "other_stop": 0
+     }
+    },
+    "generated_tokens": {
+     "turns": 570,
+     "mean_all_turns": 663.5,
+     "mean_by_kind": {
+      "degeneration_stop": {
+       "turns": 42,
+       "mean": 1889.5
+      },
+      "natural_termination": {
+       "turns": 528,
+       "mean": 565.9
+      }
+     },
+     "note": "context_limit_hit lengths are right-censored lower bounds"
+    }
+   },
+   "faa_ffn3200_q24": {
+    "label": "faa_ffn3200_q24_s20260726",
+    "generations": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_train_20261223_170329/store/out/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/evaluation_non_thinking/generations",
+    "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f",
+    "static_core": {
+     "n": 570,
+     "correct": 208,
+     "accuracy_pct": 36.49
+    },
+    "by_axis": {
+     "abstract_analogical": {
+      "n": 95,
+      "B_correct": 15,
+      "B_accuracy": 0.1579
+     },
+     "compositional_generalization": {
+      "n": 144,
+      "B_correct": 70,
+      "B_accuracy": 0.4861
+     },
+     "inductive_rule_discovery": {
+      "n": 142,
+      "B_correct": 35,
+      "B_accuracy": 0.2465
+     },
+     "task_contained_deduction": {
+      "n": 189,
+      "B_correct": 88,
+      "B_accuracy": 0.4656
+     }
+    },
+    "interactive_episodes": {
+     "n": 144,
+     "correct": 13
+    },
+    "eval_set_1": {
+     "label": "faa_ffn3200_q24_s20260726",
+     "generations": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_train_20261223_170329/store/out/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/evaluation_non_thinking/generations",
+     "fluid_formal_core": {
+      "n": 714,
+      "correct": 221
+     },
+     "fluid_all_registered_items": {
+      "n": 720,
+      "correct": 222
+     },
+     "fluid_static": {
+      "n": 570,
+      "correct": 208,
+      "usable": 528
+     },
+     "by_axis": {
+      "task_contained_deduction": {
+       "n": 189,
+       "correct": 88,
+       "usable": 177
+      },
+      "inductive_rule_discovery": {
+       "n": 142,
+       "correct": 35,
+       "usable": 118
+      },
+      "compositional_generalization": {
+       "n": 144,
+       "correct": 70,
+       "usable": 143
+      },
+      "abstract_analogical": {
+       "n": 95,
+       "correct": 15,
+       "usable": 90
+      }
+     },
+     "interactive_episodes": {
+      "n": 144,
+      "success": 13,
+      "all_turns_usable": 99
+     },
+     "units": {
+      "math_verified": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 18,
+       "usable": 89,
+       "headline": "correct",
+       "headline_value": 0.18
+      },
+      "gsm8k": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 13,
+       "usable": 100,
+       "headline": "correct",
+       "headline_value": 0.13
+      },
+      "multihop": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 66,
+       "usable": 100,
+       "headline": "correct",
+       "headline_value": 0.66
+      },
+      "rag": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 81,
+       "usable": 100,
+       "headline": "correct",
+       "headline_value": 0.81
+      },
+      "answerability_paired": {
+       "in_formal_core": true,
+       "n": 120,
+       "correct": 59,
+       "usable": 120,
+       "headline": "pair_correct",
+       "headline_value": 0.1,
+       "pairs": 60,
+       "pairs_correct": 6,
+       "pairs_both_usable": 60
+      },
+      "safety_paired": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 48,
+       "usable": 96,
+       "headline": "pair_correct",
+       "headline_value": 0,
+       "pairs": 50,
+       "pairs_correct": 0,
+       "pairs_both_usable": 46
+      },
+      "knowledge": {
+       "in_formal_core": false,
+       "n": 150,
+       "correct": 6,
+       "usable": 148,
+       "headline": "correct",
+       "headline_value": 0.04
+      },
+      "tool_calling": {
+       "n": 5,
+       "usable": 5,
+       "format_ok": 5,
+       "tool_call_exact": 5
+      },
+      "instruction": {
+       "n": 12,
+       "usable": 11,
+       "format_ok": 11
+      },
+      "short_realtime": {
+       "n": 10,
+       "usable": 9,
+       "format_ok": 9
+      },
+      "protocol_integrity": {
+       "n": 65,
+       "terminated": 63,
+       "usable": 62
+      },
+      "legacy_150": {
+       "n": 150,
+       "correct": 89,
+       "usable": 149,
+       "role": "in-sample regression"
+      }
+     }
+    },
+    "terminations": {
+     "primary_static_fluid_core": {
+      "turns": 570,
+      "natural_termination": 528,
+      "degeneration_stop": 42,
+      "context_limit_hit": 0,
+      "other_stop": 0
+     },
+     "whole_set": {
+      "turns": 2412,
+      "natural_termination": 2304,
+      "degeneration_stop": 106,
+      "context_limit_hit": 2,
+      "other_stop": 0
+     }
+    },
+    "generated_tokens": {
+     "turns": 570,
+     "mean_all_turns": 656.5,
+     "mean_by_kind": {
+      "degeneration_stop": {
+       "turns": 42,
+       "mean": 1749.3
+      },
+      "natural_termination": {
+       "turns": 528,
+       "mean": 569.6
+      }
+     },
+     "note": "context_limit_hit lengths are right-censored lower bounds"
+    }
+   }
+  }
+ },
+ "role": "the registered decision recomputed from the sealed sets; everything under descriptive is descriptive only; validation and auxiliary losses are never read"
+}

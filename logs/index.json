@@ -3786,16 +3786,16 @@
    "run_id": "mos_numerics_20261226_170807",
    "root": "logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_170807",
    "n_files": 13,
-   "digest": "35acdea9911f1e70b871351334b78a57dafe707b835cb959acd991f0700d5fdf",
+   "digest": "a31a3208b9d8ec736b05d93fa956a14d5416519b1941e2638259a8ef57bae407",
    "why": "no run manifest; its closeout states: COMPLETE"
   },
   {
    "experiment_id": "module_output_supervision",
    "run_id": "mos_train_20261226_185111",
    "root": "logs/stages/stage-1/module_output_supervision/runs/mos_train_20261226_185111",
-   "n_files": 2,
-   "digest": "68f336deb3818abdf23a85e17c4aa20eedb923f3ce49c5f890443566a3a10173",
-   "why": "no run manifest, and only governance inputs are present: PREPARED but not executed"
+   "n_files": 25,
+   "digest": "3e607aa2bdb17db7acc1982633f0e15ecc070c4414b1e55d2f84031aad8b15f0",
+   "why": "no run manifest; its closeout states: COMPLETE"
   },
   {
    "experiment_id": "phase_a3",

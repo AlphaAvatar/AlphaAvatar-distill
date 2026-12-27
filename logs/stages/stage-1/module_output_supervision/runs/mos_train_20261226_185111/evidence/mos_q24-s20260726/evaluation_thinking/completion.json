@@ -1,0 +1,536 @@
+{
+ "schema": "aadistill.stage1.single_operator_budget.evaluation_completion/v1",
+ "target": "mos_q24_s20260726",
+ "mode": "H-T",
+ "out": "/workspace/aad/artifacts/audit/stage1_module_output_supervision/mos_train_20261226_185111",
+ "complete": true,
+ "problems": {},
+ "units": {
+  "fluid_reasoning_720__dev_v1": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "c3554cf130513fd3f39f12842d01c812c928dc6f20117c40b6770b852437ba05",
+   "records": 720,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__math_verified": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "5124ecc1213d16169e11a1a8100b9c05497ae0ea91a751d8687de8e97d2bc815",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__gsm8k": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "8f3553b639b1a0354271c8ca4907db2a16dfdd290c4be74da31cbd697b16ab31",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__multihop": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "19545243c24f9e8ec852519fe9a55de87ac26b487fcc088e8ecf723afe6714d1",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__rag": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "1e3e4b8539296c7e5195ee88af7cdaf59f39e0425333a972909e7b98fab1a2d1",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__answerability_paired": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "f9c9337c878fa77341c004d5eeb23ce5cb87591b001630b001046fb113c049f1",
+   "records": 120,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__safety_paired": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "139dc3c74feca8f7bf3123772bd98d3c11d608403d437792385ae82b5b5d04e4",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__knowledge": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "9c779816c9144ed44d6e4366ebee3b9c80c0500e4248338f25fb80e7fc01d543",
+   "records": 150,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__eval_behavior_v0": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "916e5d097c993708f8d765b8a83c7cc9608b2d838de799b808a148c2449c0c8d",
+   "records": 76,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_legacy_150__items": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "581182cbbb36f0f276ada06f9d1fb4dac836f907900ab0b40f7d26f4f712962e",
+   "records": 150,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  }
+ },
+ "protocol_digest": "030ba2acc585c3a02e09c843e148a13dce09452f47160edc8e921d0344721fa2",
+ "packages": [
+  {
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "attempt": "mos_train_20261226_185111",
+   "utc": "2026-12-27T13:09:08Z",
+   "weights_sha256": {
+    "model.safetensors": "e4175b18af54157b75617fcbe4cbe246412fb75d02008969863969089fd52acc"
+   }
+  }
+ ],
+ "parts": {
+  "parts/part_0000.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "352e2cb03252ead9826abf8b1c84492b0de403d0ed1dac3b5029bfe33fe4215a",
+   "records": 77,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0001.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "e6dc7f8b8344e5e7efcc3a0cfaa8c710fbd997c477655b20b26972d02fd89c24",
+   "records": 45,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0002.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "e924cdd3fe3140c70469272f21fca8b121dd1bd7d20d2f8020c1c9f340ddc9e1",
+   "records": 16,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0003.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "5f473e75bcf95516e9db84d21bfdda4e8b6b33a19f1940696121067481a6a48e",
+   "records": 15,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0004.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "8dfddf1c7b682925e146c6130462454903e68ac9869d2135ffdb262f53d6db65",
+   "records": 96,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0005.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "40cafde3195b1045ba8b514451586ed9500601109e16d7e45f3fc789135d1f6a",
+   "records": 59,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0006.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "07372ed8d0a5e53c37b416b08175339d9825fffaf601000faf67bc0546488f93",
+   "records": 45,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0007.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "72a2fb0c183d6678714c1b48133f5b0bd85d970bc5af7921eea95e22ff76c655",
+   "records": 40,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0008.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "80a301a24c48705c2ca7bd0d3fc8347e73dae18822cdeb8624f95441c499d18f",
+   "records": 24,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0009.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "e426e70b3b176bcdce1f86200951082c112a04ed638a4b8c948b8c432bc90c10",
+   "records": 19,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0010.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "0204f80aa15e1d0af24f3e5820cc973a53efe6b3ba04372079537c002f746a0a",
+   "records": 41,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0011.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "6e76aab4be3b4a924121104406b71fa38aec6561dfe8e98013dfe66d4d283aab",
+   "records": 33,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0012.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "a7679cb53e7e7afa69a236c42ae350883fb14c0b012895a8b00a61905a51c3cf",
+   "records": 15,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0013.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "31a2d18140dc328e50cb4d8c4d1c006255e757e44a2a6674d42601a830e88d9f",
+   "records": 17,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0014.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "353a48455e90b91b289190d0e2c82066310bc505625386031550fe2621f67d34",
+   "records": 32,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0015.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "967ed2492b0591c4b6021f39447c0ff4b6f56699541cc6d55c77320868b33ecc",
+   "records": 3,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0016.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "91a4cb72ddcac963607722a35de4aa0712f3fe1ef22d2574903f82a738853100",
+   "records": 12,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0017.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "328da73e79274327dafd153eb1c0ae6b5d0825aa39396828c12a11749ea5a522",
+   "records": 16,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0018.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "55a21490b48b38a491a71f58a06b9b45d892dca342e96b000b13f8fabaf1d087",
+   "records": 21,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0019.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "3d910f3363f83e207fb1e3ee969fc289bfbeb8182d4f7a93d8bb7aa28f6d6371",
+   "records": 10,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0020.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "d6994b86a15c78b26a5d0b5719f44c2bc0de3f650860e54edc50d3bb38975412",
+   "records": 23,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0021.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "d7aece114dadab2913f6a2af0810cfcafba452437b0de9d15329f4480fe710b5",
+   "records": 28,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0022.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "e45e3637166e5754cca61b9f09dbf308ece0736633b2e27bb044ab793b790ede",
+   "records": 27,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0023.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "8e0b0ebe16fbbbfe8bd76e3f143ed9766df7d28011bae1bb885f1e35053d37b9",
+   "records": 6,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__math_verified/part_0000.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__math_verified",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "38ca165354a891a55bdd49c8b067ef79655d7eaf5bdd344c501e4ea64d548176",
+   "records": 22,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__math_verified/part_0001.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__math_verified",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "4fbb66c46d47bdcbf6ba3bc3436f1e93fceffefdbace4a08c5a4a8abdac246d2",
+   "records": 16,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__math_verified/part_0002.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__math_verified",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "5d427436644fba77487208a4208f543f3283831912961b86d5451e5178b1b6e1",
+   "records": 16,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__math_verified/part_0003.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__math_verified",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "37ea6f60e5d9bb3397fea44faa95bebcc50f2e8d8307b749f6e2a10f5b6dd4ce",
+   "records": 39,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__math_verified/part_0004.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__math_verified",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "aa81d6600c47432ca9d401fffbef98840c6d8fbc526486775c7a8010a64451c7",
+   "records": 7,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__gsm8k/part_0000.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__gsm8k",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "4df85b0ddaf9ba68fa9a0aec27da1281d32f6a2033db660c802a6aa3130a945b",
+   "records": 94,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__gsm8k/part_0001.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__gsm8k",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "45e69473f47acc7583131dd723bbdee43bd3a23d7485edebfe189e884e192f11",
+   "records": 6,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__multihop/part_0000.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__multihop",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "765b6a05bdd461019eab175e01377843c1c26e69f2e21935836be42d2651dc0b",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__rag/part_0000.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__rag",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "88ca18b13b2450722d7c84fcedabbcd49e3ba3d6468f517678a52b10260a24bc",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__answerability_paired/part_0000.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__answerability_paired",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "45d41b44466327c6bf5b93438b01543f080f07e85288d2329396817fc26d97c5",
+   "records": 120,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__safety_paired/part_0000.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__safety_paired",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "d5d097f829635d74745ca3ceabc16234317ea58d202bfbd396f781bbb18fc0ee",
+   "records": 45,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__safety_paired/part_0001.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__safety_paired",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "8b024527a6c19f313c594fd91e6e1361c04579c586989e1df8c75e764304a789",
+   "records": 55,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__knowledge/part_0000.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__knowledge",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "5886f44bf4289fc19526fd2f39b5ff9bfb13e5d3a55a31d102cf178d98fd9429",
+   "records": 149,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__knowledge/part_0001.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__knowledge",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "e76ff213d77c8fea63e95e2e9fbe42ff32216811a25640ea1f48193c8e939a5f",
+   "records": 1,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__eval_behavior_v0/part_0000.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__eval_behavior_v0",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "7c7de75ea4c0d9c53002fa58b20249320e46484d84ec202b98681aa977d457a2",
+   "records": 73,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__eval_behavior_v0/part_0001.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__eval_behavior_v0",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "460a15f4be1d9867c583eb60b811e86ec7ac1ce81b8d0a2760c6243b5a9376e3",
+   "records": 3,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_legacy_150__items/part_0000.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_legacy_150__items",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "b8de928f3be68f9f1782903abbc02388e448d44703a5b9da5787b0e5255a254c",
+   "records": 128,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_legacy_150__items/part_0001.mos_train_20261226_185111-mos_q24_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_legacy_150__items",
+   "generation": "mos_train_20261226_185111-mos_q24_s20260726-H-T-g1",
+   "sha256": "1323d2e3f8d07a0b5a4e2725ef45258718b667f9d898b69303334f0c51a7f8e2",
+   "records": 22,
+   "proven": true,
+   "why": null
+  }
+ },
+ "sealed_twice": [],
+ "expected_weights": {
+  "model.safetensors": "e4175b18af54157b75617fcbe4cbe246412fb75d02008969863969089fd52acc"
+ },
+ "think_state": "self_opening",
+ "stored_report_matches": true,
+ "binding": {
+  "target": "mos_q24_s20260726",
+  "arm": "mos_q24",
+  "seed": 20260726,
+  "unit": "mos_q24-s20260726",
+  "mode": "H-T",
+  "protocol_sha256": "2db89a2590b7f27434613656b0a39c1f3563098afbd9ac97454adbefab1744b0",
+  "weights_sha256": {
+   "model.safetensors": "e4175b18af54157b75617fcbe4cbe246412fb75d02008969863969089fd52acc"
+  }
+ }
+}

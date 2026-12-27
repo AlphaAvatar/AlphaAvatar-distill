@@ -396,3 +396,25 @@
   feasible); readiness ok.
 - Revisit when: the training closes out: finals durable, both modes evaluated, the registered analysis, billing
   reconciled.
+
+## 2026-12-27 (UTC) — mos_train_20261226_185111 COMPLETE ($21.7303): MOS better than Q24 in both modes (registered decision); for review
+
+- Session: one draw, setup 5.4 min, training 19:02:26Z-13:07:29Z (9,701 steps, median 6.50 s/step, least device free
+  1.61 GiB, no OOM), the final durable at 13:09:04Z, both modes evaluated by 14:28:04Z, the teardown gate passed with no
+  failed check, 119 files secured (sha256 equal to the final listing), the pod deleted, the provider confirms it gone,
+  no pod or volume after it.
+- Registered decision (results/mos_analysis.json; analysis.py written before any MOS set existed): the one pair
+  mos_q24 - faa_ffn3200_q24 on the 570-item static fluid core, paired group sign-flip (B = 100,000, 558 groups), Holm
+  m = 1, serial gatekeeping: thinking +12.11 pp (294 vs 225; 95% group bootstrap [+8.04, +16.13]; p 0.00001) MOS
+  BETTER; non-thinking +6.14 pp (243 vs 208; [+2.43, +9.88]; p 0.0016) MOS BETTER. Same protocol digests per mode,
+  both arms complete on all 570 items.
+- Scope: one seed; token- and step-matched (identical packed sequences step by step), NOT FLOPs-matched (the term's
+  capture and error: median step 6.50 s vs Q24's 6.20 s, different pods); descriptive readings (by axis, eval-set-1
+  units, terminations, interactive episodes: MOS lower, 2 vs 7 thinking and 9 vs 13 non-thinking) decide nothing.
+- Persistence: the fp32 final e4175b18... on the relay (LFS sha256 checked), storage/finals_mos_q24.json; save points
+  1104-8832 removed and confirmed absent; evidence in runs/mos_train_20261226_185111/evidence (FAA's file set).
+- Money: $21.7303 recorded (expected $22.27, cap $33.44); the provider's balance fell $21.7315; billing rows $20.6492
+  posted at 14:33Z, still posting. The kind's $11.7174 unspent funds nothing else. mos_numerics' three attempts posted
+  in full ($0.1428, $0.1124, $0.2686). Live 14:33Z: $16.9145 left under $1,585, balance $16.9376.
+- Report: docs/stages/stage-1/module_output_supervision/RESULT.md.
+- Revisit when: the maintainer reviews the result (a second seed, adoption, follow-ups are the maintainer's).
