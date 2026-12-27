@@ -418,3 +418,34 @@
   in full ($0.1428, $0.1124, $0.2686). Live 14:33Z: $16.9145 left under $1,585, balance $16.9376.
 - Report: docs/stages/stage-1/module_output_supervision/RESULT.md.
 - Revisit when: the maintainer reviews the result (a second seed, adoption, follow-ups are the maintainer's).
+
+## 2026-12-27 (UTC) — MOS closeout: report errata, the provider's final bill, mos_train closed, handoff; stop for discussion
+
+- Context: the maintainer's closeout instruction after reviewing c75e95c4: finish the round's closeout ($0: no retraining,
+  no re-evaluation, no GPU work, no core suite), then stop; the next research step is decided after discussion.
+- Report errata (docs/stages/stage-1/module_output_supervision/RESULT.md section 5; no measurement, generation, score,
+  frozen plan or registered analysis changed):
+  1. Scope: eval-set-1 has been used repeatedly in development, not a blind test; the test and intervals are over item
+     groups on two fixed checkpoints and exclude training randomness.
+  2. Log check: each training log holds 970 recorded train_step nodes (every 10 steps), not 790; both arms use the same
+     pack, seed and ordering algorithm and the 970 nodes' supervised tokens, KD positions and cumulative tokens agree
+     point by point; no independent read-back of every sequence id over all 9,701 steps is claimed. The entry above
+     ("identical packed sequences step by step") is read with this limit.
+  3. Save points: 1104-7728 were removed during training by the rotation (each after the next was verified and handed
+     off); 8832 after the final's verification and handoff (13:08:46Z, removed 13:09:03Z); all eight verified absent.
+- Money (runs/mos_train_20261226_185111/closeout/billing.json, RECONCILED): recorded $21.7303 (kept); the balance fell
+  $21.7315 (18:56:16Z $38.6691 -> $16.9376, unchanged at 14:33Z, 14:47Z, 15:48Z); the provider's final bill $21.7315
+  (two daily rows, GPU $21.3253, disk $0.4063, 1,173.87 billed minutes; read 15:48:28Z), posted in full. The $0.0012
+  above the record is handled by the existing rule: the attempt counts once at the larger of bill and record, so the
+  position counts the bill and no record tail. Live 15:48:44Z: billed $1,568.0619, committed $1,568.0867 (+$0.0248:
+  the record-above-bill tails of the two mos_diag and three mos_numerics attempts inside the 72 h window),
+  $16.9133 left under $1,585, balance $16.9376, no pod, no volume.
+- mos_train CLOSED (approvals/mos_train_grant.json :: kinds.mos_train.closed): spent $21.7303; the $11.7174 the cap
+  left and the $1.00 reserve void, funding no new work; require_kind_open refuses issue and launch (checked).
+- Handoff (RESULT.md section 4): the MOS final e4175b18..., FAA's Q24 final 8ff9cf7d... and the shared untrained Q24 init
+  1d37d5f9... on the relay, each model.safetensors' LFS sha256 re-checked equal; kept under their existing records, no
+  relocation or retirement. MOS's 119 secured files and the Q24 comparator's sets on the dev box; each mode's 10 scored
+  generation files bound by sha256 in the committed evidence and re-hashed equal. Pod gone, watchdog exited (pod_gone),
+  launcher exited 0, this session's monitoring loop stopped; no ssh or monitor process left.
+- Not decided here: MOS as a new baseline, a second seed, any new plan, quote or paid session.
+- Revisit when: the maintainer opens the discussion of the next research step.

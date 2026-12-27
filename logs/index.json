@@ -3794,7 +3794,7 @@
    "run_id": "mos_train_20261226_185111",
    "root": "logs/stages/stage-1/module_output_supervision/runs/mos_train_20261226_185111",
    "n_files": 25,
-   "digest": "3e607aa2bdb17db7acc1982633f0e15ecc070c4414b1e55d2f84031aad8b15f0",
+   "digest": "f0024bbd45c858fff1a535ae2defb1e874262dbdf0eedcf83bbc01530e5d24c8",
    "why": "no run manifest; its closeout states: COMPLETE"
   },
   {

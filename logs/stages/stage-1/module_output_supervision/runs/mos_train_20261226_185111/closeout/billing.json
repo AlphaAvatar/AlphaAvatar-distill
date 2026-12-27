@@ -14,19 +14,64 @@
   "after_utc": "2026-12-27T14:33:46+00:00",
   "after_source": "study_engineering.live_position after the teardown",
   "debit_usd": 21.7315,
-  "other_resources_in_window": "none: the account held no pod and no volume before the create or after the teardown; the balance is charged as the pod runs (earlier runs' late billing rows do not move it)"
+  "other_resources_in_window": "none: the account held no pod and no volume before the create or after the teardown; the balance is charged as the pod runs (earlier runs' late billing rows do not move it)",
+  "after_rereads_utc": [
+   "2026-12-27T14:47:12+00:00",
+   "2026-12-27T15:48:44+00:00"
+  ]
  },
  "provider_billing_row": {
-  "posted": "partial",
-  "read_utc": "2026-12-27T14:33:49Z",
-  "usd_so_far": 20.6492,
-  "usd_so_far_exact": 20.64920791692566,
-  "days": [
-   "2026-12-26",
-   "2026-12-27"
+  "posted": true,
+  "read_utc": "2026-12-27T15:48:28Z",
+  "usd": 21.7315,
+  "usd_exact": 21.731501433299854,
+  "rows": [
+   {
+    "day": "2026-12-26",
+    "gpu_usd": 5.456750735640526,
+    "disk_usd": 0.10416666744276881,
+    "time_billed_ms": 18022296,
+    "total_usd": 5.560917403083295
+   },
+   {
+    "day": "2026-12-27",
+    "gpu_usd": 15.86850069463253,
+    "disk_usd": 0.30208333558402956,
+    "time_billed_ms": 52409727,
+    "total_usd": 16.17058403021656
+   }
+  ],
+  "gpu_usd": 21.3253,
+  "disk_usd": 0.4063,
+  "time_billed_minutes": 1173.87,
+  "earlier_reads": [
+   {
+    "read_utc": "2026-12-27T14:33:49Z",
+    "usd_so_far": 20.6492,
+    "posted": "partial"
+   }
   ],
   "source": "scripts/maintenance/consolidation/provider_billing.py fetch --start 2026-12-26 --end 2026-12-28 (REST v2 /v2/billing/pods; billed_by_pod)",
-  "note": "still posting three minutes after the deletion; the project position counts the larger of the posted amount and the record"
+  "complete_because": "the bill equals the balance's fall to under $0.0001 ($21.731501 vs $21.731501) and the balance read the same after the teardown at 14:33:46Z, 14:47:12Z and 15:48:44Z ($16.9376075573)"
  },
- "reading": "the provider's balance fell $21.7315 across the session against the recorded $21.7303 ($0.0012 above the record); the billing rows had posted $20.6492 of it at 14:33Z: the record stands as the run's cost in the envelope; the kind's cap $33.4477 leaves $11.7174 unspent"
+ "reading": "recorded $21.7303; the provider's balance fell $21.7315; the provider's final bill $21.7315 (posted in full by 15:48Z): the bill is $0.0012 above the record and equals the balance's fall; the position counts the bill once; the kind's cap $33.4477 leaves $11.7174 unspent, void at the kind's closure",
+ "difference": {
+  "bill_minus_record_usd": 0.0012,
+  "balance_fall_minus_bill_usd": 0.0,
+  "handling": "the existing mechanism (mixed_governance.position): the attempt counts once at the larger of its posted bill and its record, so the project position counts this pod at the bill $21.7315 and adds no record tail; the recorded $21.7303 (closeout/outcome.json :: money) is kept, not rewritten",
+  "position_read": {
+   "fetched_utc": "2026-12-27T15:48:44+00:00",
+   "provider_billed_usd": 1568.0619,
+   "committed_usd": 1568.0867,
+   "project_cap_usd": 1585.0,
+   "project_remaining_usd": 16.9133,
+   "balance_usd": 16.9376075573,
+   "account_pods": [],
+   "account_volumes": [],
+   "unposted_tails_counted": "$0.0248: the record-above-bill tails of mos_diag_20261226_100626, mos_diag_20261226_102213, mos_numerics_20261226_145104, mos_numerics_20261226_165432, mos_numerics_20261226_170807, inside the 72 h posting window (conservative); this run is not among them"
+  }
+ },
+ "kind_closure": "approvals/mos_train_grant.json :: kinds.mos_train.closed (remainder $11.7174 and the $1.00 reserve void)",
+ "status": "RECONCILED",
+ "reading_at_14_33Z": "the provider's balance fell $21.7315 across the session against the recorded $21.7303; the billing rows had posted $20.6492 of it at 14:33Z (superseded by the final bill above)"
 }

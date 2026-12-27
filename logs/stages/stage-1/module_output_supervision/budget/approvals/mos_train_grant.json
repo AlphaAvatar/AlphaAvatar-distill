@@ -54,6 +54,20 @@
      "max_price_per_pod_hour": 1.11,
      "expected_usd": 22.27
     }
+   },
+   "closed": {
+    "status": "CLOSED",
+    "utc": "2026-12-27T15:51:30Z",
+    "by": "the maintainer's 2026-12-26 approval (review of e485dc51: mos_train $33.4477 per session and cumulative, $1.00 reserve): its scope, the one unit mos_q24-s20260726 from the untrained Q24 init, 9,701 steps, both evaluation modes, the registered analysis and the closeout, reached its terminal state; closed under the maintainer's 2026-12-27 closeout instruction (the unused allowance closed by the existing rule, never an authorization of new work); recorded by the agent",
+    "record": "mos_train_20261226_185111 COMPLETE in one attempt: 9,701 steps, final e4175b18... on the relay and handed off, both eval-set-1 modes complete and bound to it, save points 1104-7728 removed by the rotation during training and 8832 after the final's handoff, all eight verified absent; pod deleted, the provider confirms it gone",
+    "spent_usd": 21.7303,
+    "by_run_usd": {
+     "mos_train_20261226_185111": 21.7303
+    },
+    "remainder_usd": 0.0,
+    "remainder": "void: the $11.7174 the $33.4477 cap left and the $1.00 reserve fund nothing, in this kind or any other",
+    "provider_settlement": "final bill $21.7315 read 2026-12-27T15:48:28Z (REST v2 /v2/billing/pods, two daily rows), equal to the balance's fall $21.7315 and $0.0012 above the record; the project position counts the larger, the bill, once. Live 2026-12-27T15:48:44Z: billed $1,568.0619, committed $1,568.0867, $16.9133 under the $1,585 cap, balance $16.9376, no pod and no volume; the recorded cost is the session's own (runs/mos_train_20261226_185111/closeout/billing.json)",
+    "enforced_by": "shared.study_engineering.require_kind_open: issue and launch refuse the kind before any artifact, bundle or provider read"
    }
   }
  },
