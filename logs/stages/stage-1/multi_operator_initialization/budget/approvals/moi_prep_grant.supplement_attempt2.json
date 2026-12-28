@@ -1,0 +1,136 @@
+{
+ "schema": "aadistill.grant_supplement/v1",
+ "name": "attempt2",
+ "study": "MOI",
+ "kind": "moi_prep",
+ "status": "granted",
+ "decision": "maintainer 2026-12-28 (UTC), on 1abde9c0: \u300cmoi_prep \u7d2f\u8ba1\u4e0a\u9650\u63d0\u5230 $1.6398\uff0c\u7ee7\u7eed attempt 2\u300d. Per-session cap $1.4889 (the registered 1.5x bound priced from this kind's own measured parts; quote 2026-12-28T10:31:38Z); the cumulative ceiling $1.6398 includes attempt 1's $0.1509; teardown reserve $1.00 unchanged; one secure L40S at most $1.11/h, 100 GB Container Disk, no network volume; the project cap $1,585 unchanged, no top-up. Scope unchanged from the 2026-12-28 brief: the registered preparation only, then adopt, calibrate, freeze, formal plan, re-quote, closeout; moi_train not authorized.",
+ "granted_by": "maintainer",
+ "granted_utc": "2026-12-28",
+ "base_grant": {
+  "path": "logs/stages/stage-1/multi_operator_initialization/budget/approvals/moi_prep_grant.json",
+  "sha256": "22663eb778675edf520cf1234a7f0a95ef88722f612efda7126254a9825eb51e"
+ },
+ "base_terms": {
+  "ceiling_usd": 1.5243,
+  "per_session_hard_cap_usd": 1.5243,
+  "teardown_reserve_usd": 1.0
+ },
+ "per_session_hard_cap_usd": 1.4889,
+ "ceiling_usd": 1.6398,
+ "spent_at_supplement": {
+  "usd": 0.1509,
+  "runs": [
+   {
+    "run_id": "moi_prep_20261228_094253",
+    "usd": 0.1509
+   }
+  ],
+  "rule": "the ceiling includes it: the kind's envelope keeps counting every run"
+ },
+ "kinds": {
+  "moi_prep": {
+   "driver_minutes": 25.0,
+   "expected_usd": 0.61,
+   "per_session_hard_cap_usd": 1.4889,
+   "max_price_per_pod_hour": 1.11
+  }
+ },
+ "terms": {
+  "kind": "moi_prep",
+  "owed": "everything",
+  "state": {
+   "owed": "everything",
+   "adopted": false,
+   "adopted_problems": null,
+   "frozen": false,
+   "frozen_problems": null,
+   "sessions": [
+    {
+     "run": "moi_prep_20261228_094253",
+     "status": "INCOMPLETE"
+    }
+   ],
+   "persisted_inits": [],
+   "rule": "nothing: no prep request; analysis: $0 on the dev box; measurement: the build, its gates and its relay copy are not priced again (the init is durable), its relay bytes already in the live usage; everything: the whole session"
+  },
+  "gpus": 1,
+  "price_per_hour": 1.11,
+  "container_disk_gb": 100,
+  "parts_minutes_expected": {
+   "contract_and_host": 0.12,
+   "q24_gates": 1.0,
+   "recurrent_reload_and_layout": 1.0,
+   "report": 0.5,
+   "fetch_q24_init_and_pack": 0.42,
+   "teacher_load_materialize_keep_save": 1.91,
+   "relay_put_verify": 0.95,
+   "vllm_smoke_recurrent": 3.39,
+   "calibration_load": 0.48,
+   "calibration_passes_8_batches": 3.74,
+   "engineering_typical_and_worst": 3.23
+  },
+  "own_measurements": {
+   "parts": {
+    "contract_and_host": {
+     "minutes": 0.12,
+     "run": "moi_prep_20261228_094253"
+    },
+    "fetch_q24_init_and_pack": {
+     "minutes": 0.42,
+     "run": "moi_prep_20261228_094253"
+    }
+   },
+   "attempts": [
+    {
+     "run": "moi_prep_20261228_094253",
+     "usd": 0.1509,
+     "status": "INCOMPLETE"
+    }
+   ],
+   "spent_usd": 0.1509
+  },
+  "basis": {
+   "measured": [
+    "mos_diag_20261226_102213: setup 5.8 min, fetch, load, four gradient passes per batch (22.0-32.0 s), the term's engineering steps",
+    "faa_build_20261223_160231: Q24's build 106 s without its state evaluation, relay put + verify 57.3 s, vLLM smoke 135.4 s"
+   ],
+   "derived": "the passes and steps x the hybrid's training-FLOPs ratio 1.11366 to Q24; the smoke x 1.5 (the recurrent plugin)",
+   "assumed": {
+    "contract_and_host": 1.0,
+    "q24_gates": 1.0,
+    "recurrent_reload_and_layout": 1.0,
+    "report": 0.5
+   }
+  },
+  "driver_minutes_expected": 16.7,
+  "bound_factor": 1.5,
+  "driver_minutes": 25.0,
+  "expected_minutes_billed": 32.5,
+  "expected_usd": 0.61,
+  "cap": {
+   "hard_terminate_minutes": 78.2,
+   "disk_gb": 100,
+   "billable_minutes": 79.5,
+   "price_per_hour": 1.11,
+   "container_disk_gb": 100,
+   "gpu_usd": 1.4708,
+   "disk_usd": 0.0181,
+   "all_in_usd": 1.4889
+  }
+ },
+ "teardown_reserve_usd": 1.0,
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 1,
+ "project_cumulative_cap_usd": 1585.0,
+ "hardware": "one NVIDIA L40S, secure cloud, at most $1.11/h, any datacenter, 100 GB container disk, no network volume; the drawn container's memory admitted from the create answer before setup",
+ "scope": "ONE prep session: the hybrid's untrained init built from the original teacher (width -> depth), gated against Q24's bytes, durable on the relay, smoke-loaded in vLLM; its MOS coefficient's gradient passes on MOS's 8 registered batches and its engineering steps (memory, step time); nothing trained on, evaluated, selected or uploaded but the init",
+ "decided_on": {
+  "logs/stages/stage-1/multi_operator_initialization/results/moi_quote.json": "217c2ea277a4a313625cd72a0ee2163d53ff1a1463402bff67236139e2f916e1",
+  "scripts/stages/stage-1/multi_operator_initialization/prep_driver.py": "fed8c7757d5f941f2cbe6f05ad3b49507023a0438d2d9dd40cf189c7bd40818d"
+ },
+ "granted_at_commit": "3da6577dbe8c27bd5e2ffa9f8784e574d81b6e90",
+ "authorizes": "MOI's moi_prep only, the base grant's scope as restated here: one session at most per_session_hard_cap_usd, every session of the kind inside ceiling_usd (its earlier spend included) and the project cap; one-use artifacts from `issue`"
+}
