@@ -1,7 +1,7 @@
 # Run a new driver's entry points as the session runs them: from fresh directories and a fresh process, as the script it is
 
 - **Date:** 2026-12-18 (UTC), twice in U-FL-Merge's first build; a third time 2026-12-26 (MOS's first diagnostic); a
-  fourth 2026-12-28 (MOI's first prep attempt)
+  fourth and a fifth 2026-12-28 (MOI's first two prep attempts)
 - **Status:** repaired (`ufl_merge_build.main` creates `--work`; `ufl_merge.py`'s `__main__` runs the package
   module's `main`; `prep_driver.main` fills the adapter registry), each with a regression test and a mutation that
   reproduces the real failure
@@ -17,6 +17,8 @@
      from the process-default registry, which a fresh interpreter leaves empty ("no architecture adapter registered
      for family 'qwen3'"); the driver never called `register_builtin_adapters()`
      (`logs/stages/stage-1/multi_operator_initialization/runs/moi_prep_20261228_094253/evidence/report.json`).
+  5. `moi_prep_20261228_103258`: past the teacher's load, the mapping's save through SOB1's `phase1_driver.
+     save_mapping` asked SOB1's bound design whether the MOI arm declares a residual width (`KeyError` on the arm).
 - **Applies to:** every new pod driver and every dev-box CLI that computes or compares an identity.
 - **Cost:**
   1. $0.9927 and one attempt. Nothing was lost: the statistics, every pair and the takeover were reused, and
@@ -25,6 +27,8 @@
   3. $0.1271 (6.9 min, stopped 8 s after setup; nothing measured).
   4. $0.1509 (8.2 min, 38 s after setup; nothing built). With a cumulative ceiling sized to one attempt, it also left
      the next attempt's registered bound outside the grant ($0.1155 short).
+  5. $0.1513 (8.23 min, 51 s after setup; nothing saved); the raised ceiling again short for the next attempt
+     ($0.1513).
 
 ## What happened
 
@@ -57,6 +61,12 @@ Registration is explicit (`aadistill.initialization.adapters`: importing registe
 driver ran in a pytest process whose earlier imports had already filled the registry, and no test ran the build's
 model calls in a fresh interpreter. The process-global state the pod starts from was never the state the tests ran in.
 
+## Cause, the fifth time
+
+A helper borrowed from another study (SOB1's mapping save) reads THAT study's bound design. Each borrowed helper was
+unit-tested where it lives, and the MOI build was tested in pieces; `build` itself, which strings the helpers
+together under MOI's records, had never run anywhere before the pod.
+
 ## Lesson
 
 A test of a new driver or CLI runs its entry point as the session invokes it: through `main`, on directories that
@@ -69,6 +79,9 @@ script it is when it computes an identity.
   not run there (a stand-in that raises). A driver checks what only it holds -- the inputs it fetched -- and leaves the
   repository's identity to setup, which binds it by sha256.
 
+- A driver's whole phase runs end to end in a test before a pod does: the driver's own function, the records in
+  their real formats (shrunk), only the expensive source (the teacher's weights) and the network (the relay) stood
+  in. Its pieces passing is not the phase passing: helpers borrowed from another study read that study's state.
 - Process-global state (a registry, an environment variable, a cwd) is tested in a fresh interpreter (a subprocess
   that first asserts the state is empty, then runs the entry point): a pytest process has usually filled it already.
 - Run the driver's `main` with fresh `--out` / `--work` paths to the end of each phase. A relay stand-in uses

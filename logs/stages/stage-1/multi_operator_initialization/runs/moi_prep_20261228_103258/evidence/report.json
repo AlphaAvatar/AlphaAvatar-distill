@@ -1,0 +1,99 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.prep_report/v1",
+ "run_id": "moi_prep_20261228_103258",
+ "started_utc": "2026-12-28T10:40:47Z",
+ "status": "FAILED",
+ "attempt_chain": [],
+ "contract": {
+  "derivations": "structure, recurrent config and both designs re-derived equal; the selection consistent (its FFN lists decode to their sha256: no score table on this machine)",
+  "ffn_lists": 36,
+  "ffn_width": 4864,
+  "selection_sha256": "a62883fad3b05bab97a0623243a56c6bb4c23eea445853f7fa1e5e0c4335554f",
+  "structure_sha256": "21d6bcc8dc86625fafb9a70f199674d0a9be5171f107973b3db0d6cdcc3c4a42"
+ },
+ "memory_trace": [
+  {
+   "label": "HOST_OK",
+   "utc": "2026-12-28T10:40:52Z",
+   "current_bytes": 43455197184,
+   "limit_bytes": 187999997952,
+   "peak_bytes": 43838296064,
+   "stat": {
+    "shmem": 8192,
+    "active_file": 2136670208,
+    "inactive_file": 40437268480,
+    "unevictable": 0,
+    "rss": 407252992,
+    "cache": 42573950976,
+    "mapped_file": 175394816,
+    "dirty": 15630336,
+    "writeback": 0
+   },
+   "events": {
+    "failcnt": 0
+   },
+   "disk_free_bytes": 51572645888,
+   "pinned_host": {}
+  },
+  {
+   "label": "INPUTS_FETCHED",
+   "utc": "2026-12-28T10:41:19Z",
+   "current_bytes": 47853424640,
+   "limit_bytes": 187999997952,
+   "peak_bytes": 47955636224,
+   "stat": {
+    "shmem": 8192,
+    "active_file": 2136670208,
+    "inactive_file": 44833218560,
+    "unevictable": 0,
+    "rss": 408506368,
+    "cache": 46969896960,
+    "mapped_file": 175497216,
+    "dirty": 4410880000,
+    "writeback": 0
+   },
+   "events": {
+    "failcnt": 0
+   },
+   "disk_free_bytes": 47176937472,
+   "pinned_host": {}
+  }
+ ],
+ "host": {
+  "memory": {
+   "cgroup": "v1",
+   "limit_bytes": 187999997952,
+   "current_bytes": 43455197184,
+   "headroom_bytes": 144544800768
+  },
+  "disk": {
+   "total_bytes": 107374182400,
+   "free_bytes": 51572645888
+  },
+  "need": {
+   "host_bytes": 39213225102,
+   "disk_free_bytes": 17481630350,
+   "peak_stage": "calibration_passes"
+  }
+ },
+ "inputs": {
+  "seconds": 26.8,
+  "bytes": 4392564878,
+  "files_sha256": {
+   "init": {
+    "init/model.safetensors": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
+    "init/config.json": "d9c2db82b99cc38234dc7a3fb33685b68b63bbe8d17c136a30be0fd78edb6e31"
+   },
+   "pack": {
+    "blocks.npz": "4c794692a1d6072ced81c2192aa3493b14dab9a6904132a44645c93107cdbfee",
+    "ladder.json": "aaa6fcb0b708f7665c4e7b4f9c8fe94666f024425075984ecf90250b735d0519",
+    "audit.jsonl": "63ad3c7fbc8dd2ca2ee4992565f4f85f79184487dea15c512f41a9d40fb0b598"
+   }
+  }
+ },
+ "error": {
+  "error": "KeyError('moi_ffn4864_q24_u28')",
+  "traceback": "Traceback (most recent call last):\n  File \"/workspace/aad/scripts/stages/stage-1/multi_operator_initialization/prep_driver.py\", line 1074, in main\n    run(out, work, a.device, status, a.run_id, _deadline(a.session_deadline_utc), a.vllm_python, report)\n  File \"/workspace/aad/scripts/stages/stage-1/multi_operator_initialization/prep_driver.py\", line 997, in run\n    rec = build(out, work, device, run_id, status, fetched[\"init_dir\"], root)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/aad/scripts/stages/stage-1/multi_operator_initialization/prep_driver.py\", line 364, in build\n    mapping, a[\"mapping\"] = P1.save_mapping(mapping, prod / \"mapping\", arm)\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/aad/scripts/stages/stage-1/single_operator_budget/phase1_driver.py\", line 302, in save_mapping\n    return back, C.mapping_manifest(saved, directory, arm)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/aad/scripts/stages/stage-1/single_operator_budget/common.py\", line 158, in mapping_manifest\n    if width != (tf is not None) or width != width_declared(arm):\n                                             ^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/aad/scripts/stages/stage-1/single_operator_budget/common.py\", line 148, in width_declared\n    return \"RESIDUAL_WIDTH\" in design()[\"arms\"][arm][\"build\"]\n                               ~~~~~~~~~~~~~~~~^^^^^\nKeyError: 'moi_ffn4864_q24_u28'\n"
+ },
+ "finished_utc": "2026-12-28T10:41:32Z"
+}

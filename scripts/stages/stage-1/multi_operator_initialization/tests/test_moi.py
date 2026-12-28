@@ -879,3 +879,98 @@ print("RC", rc, seen.get("family"))
     r = subprocess.run([sys.executable, "-c", code], cwd=REPO, capture_output=True, text=True, timeout=600)
     lines = [x for x in r.stdout.splitlines() if not x.startswith("MARKER:")]
     assert " ".join(lines).split() == ["EMPTY", "RC", "0", "qwen3"], r.stdout + r.stderr[-2000:]
+
+
+def test_the_build_runs_end_to_end_as_the_session_runs_it_on_a_tiny_world(tmp_path, monkeypatch):
+    """`prep_driver.build` -> `persist`, the driver's own code end to end (both paid failures were glue: an empty
+    registry, a lookup in another study's design), on a tiny world in the records' own formats: a 6-layer teacher,
+    3 of 4 heads per KV group, FFN 12 of 24 (Q24's 6 inside), blocks [0, 1, 3, 5] on 6 logical positions. Only the
+    teacher's source and the relay are stand-ins; the Q24 file is built from the same teacher by Q24's selection."""
+    import hashlib
+    from transformers import Qwen3Config, Qwen3ForCausalLM
+    from aadistill.initialization.adapters import QWEN3_ADAPTER as A, register_builtin_adapters
+    from aadistill.initialization.adapters.recurrent_depth import recurrent_config_from, schedule_from_spans
+    from aadistill.initialization.planning import frozen_mapping as FM
+    from aadistill.initialization.planning.layer_merge import spans_from_kept_blocks
+    from stages.multi_operator_initialization import inits as I
+    from stages.multi_operator_initialization import prep_driver as PD
+    from stages.teacher_modes import full_search as FS
+    from stages.teacher_parent_initialization import init_driver as TI
+    from stages.teacher_parent_initialization import relay as R
+    register_builtin_adapters()
+    tcfg = dict(vocab_size=128, hidden_size=32, num_hidden_layers=6, head_dim=8, num_attention_heads=8,
+                num_key_value_heads=2, intermediate_size=24, tie_word_embeddings=True, max_position_embeddings=128)
+    torch.manual_seed(0)
+    teacher = Qwen3ForCausalLM(Qwen3Config(**tcfg)).to(torch.bfloat16).eval()
+    heads = {b: (0, 1, 2, 4, 5, 6) for b in range(6)}
+    q24 = [sorted((b + j) % 24 for j in range(6)) for b in range(6)]
+    hy = [sorted(set(q) | {(q[-1] + j) % 24 for j in range(1, 7)}) for q in q24]
+    kept = [0, 1, 3, 5]
+    sch = schedule_from_spans(spans_from_kept_blocks(6, kept))
+    d = PD.design()
+    root = {"model": d["teacher"]["model"], "revision": d["teacher"]["revision"],
+            "root_teacher_sha256": d["teacher"]["root_teacher_sha256"]}
+
+    def count(**over):
+        return sum(p.numel() for p in Qwen3ForCausalLM(Qwen3Config(**{**tcfg, **over})).parameters())
+    mid = count(num_attention_heads=6, intermediate_size=12)
+    fin = count(num_attention_heads=6, intermediate_size=12, num_hidden_layers=4)
+    w = tmp_path / "world"
+    w.mkdir()
+    sha = lambda x: hashlib.sha256(x.encode()).hexdigest()                     # noqa: E731
+    sel = {"n_root_blocks": 6,
+           "attention": {"query_heads": {str(b): list(v) for b, v in heads.items()}},
+           "ffn": {"teacher_intermediate_size": 24, "intermediate_size": 12,
+                   "kept_bitmask_hex": {str(b): ST.bitmask_hex(k, 24) for b, k in enumerate(hy)},
+                   "kept_sha256": {str(b): sha(json.dumps(k)) for b, k in enumerate(hy)},
+                   "kept_sha256_all": sha(json.dumps(hy)),
+                   "q24": {"intermediate_size": 6, "kept_bitmask_hex": {str(b): ST.bitmask_hex(k, 24)
+                                                                         for b, k in enumerate(q24)},
+                           "kept_sha256_all": sha(json.dumps(q24))}},
+           "depth": {"kept": kept}}
+    sel["attention"]["query_heads_sha256"] = sha(json.dumps(sel["attention"]["query_heads"], sort_keys=True))
+    base_child = {**Qwen3Config(**{**tcfg, "num_attention_heads": 6, "intermediate_size": 12,
+                                   "num_hidden_layers": 4}).to_dict()}
+    rc = json.dumps(recurrent_config_from(base_child, sch["layer_to_block"]), indent=2, sort_keys=True) + "\n"
+    (w / "recurrent.json").write_text(rc)
+    geo = {"head_dim": 8, "hidden_size": 32, "intermediate_size": 12, "num_attention_heads": 6, "num_hidden_layers": 6,
+           "num_key_value_heads": 2, "num_parameter_blocks": 4, "tie_word_embeddings": True, "vocab_size": 128}
+    structure = {"hybrid": {"intermediate": {"num_parameters": mid}, "final": {"geometry": geo, "num_parameters": fin},
+                            "depth": {"kept": kept, "layer_to_block": sch["layer_to_block"],
+                                      "root_layer_of_layer": sch["root_layer_of_layer"], "n_logical_layers": 6,
+                                      "n_parameter_blocks": 4}}}
+    arm = C.hybrid_arm()
+    design = {**{k: d[k] for k in ("teacher", "evaluation")},
+              "arms": {arm: {"module_output": d["arms"][arm]["module_output"],
+                             "execution": {"layer_to_block": sch["layer_to_block"],
+                                           "recurrent_config": {"path": str(w / "recurrent.json"),
+                                                                "sha256": C.sha256_file(w / "recurrent.json")}}}}}
+    for name, doc in (("selection.json", sel), ("structure.json", structure), ("design.json", design)):
+        (w / name).write_text(json.dumps(doc))
+    for attr, name in (("SELECTION", "selection.json"), ("STRUCTURE", "structure.json"), ("DESIGN", "design.json"),
+                       ("RECURRENT_CONFIG", "recurrent.json")):
+        monkeypatch.setattr(C, attr, w / name)
+    qm = FM.FrozenMapping(root=root, n_root_blocks=6, kept_blocks=tuple(range(6)),
+                          ffn_neurons={b: tuple(q24[b]) for b in range(6)}, query_heads=heads)
+    TI._save(A, FM.materialize(A, teacher, qm, blocks="all", non_depth=True, seed=0)[0], tmp_path / "q24")
+    rid = {"verified": [], "root_teacher_id": d["teacher"]["root_teacher_id"],
+           "root_teacher_sha256": d["teacher"]["root_teacher_sha256"]}
+    monkeypatch.setattr(FS, "load_root", lambda device: (teacher, rid))
+
+    def put(op, payload, timeout_s=None):
+        assert op == "put"
+        return {"relay": "stand-in", "prefix": payload["prefix"], "verified": True,
+                "files_sha256": {k: C.sha256_file(Path(v)) for k, v in payload["files"].items()},
+                "bytes": {k: Path(v).stat().st_size for k, v in payload["files"].items()}}
+    monkeypatch.setattr(R, "run_online", put)
+    marks = []
+    rec = PD.build(tmp_path / "out", tmp_path / "work", "cpu", "tiny_run", type("S", (), {
+        "mark": lambda self, x: marks.append(x)})(), tmp_path / "q24")
+    assert marks[:3] == ["TEACHER_LOADED", "GATES_PASSED", "INIT_BUILT"] and "INIT_RECORD_WRITTEN" in marks
+    assert all(g["equal"] for g in rec["gates"].values()), rec["gates"]
+    assert rec["reload"]["recurrent_forward_finite"] and rec["reload"]["parameters_once"]
+    assert rec["reload"]["module_output_layout"]["terms"] == 12 and rec["reload"]["logical_layers"] == 6
+    assert rec["checkpoint"]["num_parameters"] == fin and rec["intermediate"]["num_parameters"] == mid
+    assert rec["mapping"]["files"] == ["mapping.json"] and rec["mapping"]["width_projection"] is False
+    assert [b for b in I.record_problems(arm, rec, smoke=PD._SMOKE_PLACEHOLDER) if "smoke" not in b] == []
+    assert C.read_json(tmp_path / "out" / arm / "init_record.json") == rec

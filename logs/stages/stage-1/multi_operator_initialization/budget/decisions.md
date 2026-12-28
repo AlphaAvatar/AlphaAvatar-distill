@@ -140,3 +140,25 @@
 - Not decided here: the moi_prep ceiling (+$0.1155 at least), and everything after (moi_train, its cap, the relay).
 - Revisit when: the maintainer decides the prep's ceiling; then attempt 2 under a new run id (nothing reusable from
   attempt 1).
+
+## 2026-12-28 (UTC) — moi_prep ceiling raised to $1.6398; attempt 2 failed at the mapping's save ($0.1513), repaired at $0; the next attempt is $0.1513 over the new ceiling: stopped for the maintainer
+
+- Context: the maintainer's decision of 2026-12-28 on 1abde9c0: 「moi_prep 累计上限提到 $1.6398，继续 attempt 2」.
+  Written as the grant's supplement attempt2 (`launch.py grant-supplement`: per session $1.4889 = the live quote's
+  cap; cumulative $1.6398 including attempt 1's $0.1509; the base grant unchanged).
+- What happened: `moi_prep_20261228_103258` (session commit ee81f643; L40S US-TX-4, 188 GB admitted): setup 2.0 min,
+  gate, fetch and the teacher's load passed (attempt 1's repair held); the mapping's save failed in SOB1's
+  `mapping_manifest`, which looks the arm up in SOB1's bound design. Pod deleted 10:43:14Z, provider confirms gone;
+  $0.1513. Diagnosis `runs/moi_prep_20261228_103258/closeout/diagnosis.md`.
+- Decision:
+  1. Repair: `prep_driver.save_mapping` (no design lookup; no width projection, `mapping.json` only); the contract
+     refuses unless SOB1's package rule and teacher, which the smoke's packaging reads, are MOI's.
+     `build` -> `persist` now runs end to end in a test on a tiny world (driver's own code; teacher source and relay
+     stand-ins); it reproduces this attempt's failure on the unrepaired driver.
+  2. The quote reads the grant as the issuer does (its supplement applied).
+  3. Next attempt at the registered bound: $1.4889; the kind has spent $0.3022: cumulative $1.7911 against $1.6398,
+     short $0.1513. A window that fits the remaining $1.3376 (about 18 driver-minutes, 1.09x the expected 16.7) is
+     the excluded shortening: not issued.
+- Live 2026-12-28T10:51:42Z: committed $1,568.3889, $16.6111 left under $1,585, balance $16.6411, no pod, no volume.
+- Not decided here: the prep's ceiling (at least $1.7911 cumulative), and everything after it.
+- Revisit when: the maintainer decides the prep's ceiling; then attempt 3 under a new run id.

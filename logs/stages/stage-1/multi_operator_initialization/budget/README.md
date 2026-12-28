@@ -7,11 +7,13 @@ This experiment's money and permission records (`logs/stages/stage-1/multi_opera
 ## approvals/
 
 * [`approvals/moi_prep_grant.json`](approvals/moi_prep_grant.json) — granted; project cap $1585.0
+* [`approvals/moi_prep_grant.supplement_attempt2.json`](approvals/moi_prep_grant.supplement_attempt2.json) — granted; project cap $1585.0
 
-* [`decisions.md`](decisions.md) — decision records: 4 entries, 2026-12-27 .. 2026-12-28
+* [`decisions.md`](decisions.md) — decision records: 5 entries, 2026-12-27 .. 2026-12-28
 
 ## Runs: each cost is its own closeout
 
 | run | all-in (its `closeout/outcome.json`) | status |
 | --- | --- | --- |
 | [`moi_prep_20261228_094253`](../runs/moi_prep_20261228_094253/closeout/outcome.json) | $0.1509 | INCOMPLETE |
+| [`moi_prep_20261228_103258`](../runs/moi_prep_20261228_103258/closeout/outcome.json) | $0.1513 | INCOMPLETE |

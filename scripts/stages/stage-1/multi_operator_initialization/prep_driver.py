@@ -136,6 +136,7 @@ def contract(root: Path = C.REPO) -> dict:
     files = [(C.STRUCTURE, ST.render(doc)), (C.RECURRENT_CONFIG, text)] + ([(C.SELECTION, ST.render(sel))] if table else [])
     bad = [C.rel(p) for p, t in files if (Path(root) / C.rel(p)).read_text() != t]
     bad += ST.selection_problems(C.read_json(Path(root) / C.rel(C.SELECTION)))
+    bad += package_problems(root)
     for p, fn in D.FILES.values():
         if (Path(root) / C.rel(p)).read_text() != C.dumps(fn(root)):
             bad.append(C.rel(p))
@@ -302,6 +303,37 @@ def mapping_of(root_rec: dict, root: Path = C.REPO):
                             "keeps selection.json :: depth.kept of the width model's blocks, copied verbatim"}), kept
 
 
+def save_mapping(mapping, directory: Path) -> tuple:
+    """The width step's mapping saved and loaded back under the content digest save recorded, with its file manifest
+    (SOB1's `phase1_driver.save_mapping` WITHOUT its design lookup: that one asks SOB1's bound design whether the arm
+    declares a residual-width projection, and an MOI arm is in no SOB1 design -- moi_prep_20261228_103258 failed
+    there). MOI declares none: the mapping must hold no width projection and owns ``mapping.json`` only."""
+    from aadistill.initialization.planning import frozen_mapping as FM
+    saved = FM.save(mapping, directory)
+    back = FM.load(directory, expected_content_digest=saved["content_digest"])
+    if saved.get("width") is not None or saved.get("tensor_file") is not None:
+        raise DriverError("the width step's mapping holds a residual-width projection; MOI declares none")
+    p = Path(directory) / FM.MAPPING_FILE
+    if not p.is_file():
+        raise DriverError(f"the saved mapping lacks {FM.MAPPING_FILE} in {directory}")
+    return back, {"content_digest": saved["content_digest"], "width_projection": False, "files": [FM.MAPPING_FILE],
+                  "files_sha256": {FM.MAPPING_FILE: C.sha256_file(p)}}
+
+
+def package_problems(root: Path = C.REPO) -> list[str]:
+    """The smoke check packages the init through SOB1's `common.package`, which reads SOB1's design (unbound here):
+    its package rule and teacher must be MOI's design's, or the smoke would read another protocol."""
+    from stages.single_operator_budget import common as SC
+    d, m = SC.design(), design(root)
+    bad = []
+    if d["evaluation"]["protocol"]["package"] != m["evaluation"]["protocol"]["package"]:
+        bad.append("SOB1's package rule is not MOI's design's")
+    if {k: d["teacher"][k] for k in ("model", "revision", "identity")} != \
+            {k: m["teacher"][k] for k in ("model", "revision", "identity")}:
+        bad.append("SOB1's teacher is not MOI's design's")
+    return bad
+
+
 def q24_gates(child_sd: dict, q24_file: Path, kept_layers: list[int], ffn_kept: list[list[int]],
               q24_ffn: list[list[int]]) -> dict:
     """The width step against FAA's untrained Q24 bytes (module docstring, 3), bit for bit."""
@@ -361,7 +393,7 @@ def build(out: Path, work: Path, device: str, run_id: str, status, q24_dir: Path
     if bad:
         raise DriverError(f"the width mapping is malformed: {bad}")
     prod = work / arm / "products"
-    mapping, a["mapping"] = P1.save_mapping(mapping, prod / "mapping", arm)
+    mapping, a["mapping"] = save_mapping(mapping, prod / "mapping")
     width, roots = FM.materialize(adapter, teacher, mapping, blocks="all", non_depth=True, seed=0)
     n_mid = int(sum(p.numel() for p in width.parameters()))
     spec = adapter.spec_of(width)

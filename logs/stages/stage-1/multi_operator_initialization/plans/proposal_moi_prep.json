@@ -2,7 +2,7 @@
  "schema": "aadistill.dmr1.proposal/v1",
  "study": "MOI",
  "status": "proposed",
- "recorded_utc": "2026-12-28T10:31:38Z",
+ "recorded_utc": "2026-12-28T10:51:42Z",
  "gpus": {
   "NVIDIA L40S": 1.11
  },
@@ -14,7 +14,7 @@
  "gpu_count_max": 1,
  "project_cumulative_cap_usd": 1585.0,
  "scope": "ONE prep session: the hybrid's untrained init built from the original teacher (width -> depth), gated against Q24's bytes, durable on the relay, smoke-loaded in vLLM; its MOS coefficient's gradient passes on MOS's 8 registered batches and its engineering steps (memory, step time); nothing trained on, evaluated, selected or uploaded but the init",
- "ceiling_usd": 1.6398,
+ "ceiling_usd": 1.7911,
  "per_session_hard_cap_usd": 1.4889,
  "ceiling_rule": "every attempt inside the one ceiling, the attempts already recorded included (funding.prep_kind); a durable init and a recorded batch are never rebuilt or re-measured (the driver's takeover)",
  "kinds": {
@@ -39,6 +39,10 @@
     {
      "run": "moi_prep_20261228_094253",
      "status": "INCOMPLETE"
+    },
+    {
+     "run": "moi_prep_20261228_103258",
+     "status": "INCOMPLETE"
     }
    ],
    "persisted_inits": [],
@@ -48,11 +52,11 @@
   "price_per_hour": 1.11,
   "container_disk_gb": 100,
   "parts_minutes_expected": {
-   "contract_and_host": 0.12,
+   "contract_and_host": 0.08,
    "q24_gates": 1.0,
    "recurrent_reload_and_layout": 1.0,
    "report": 0.5,
-   "fetch_q24_init_and_pack": 0.42,
+   "fetch_q24_init_and_pack": 0.45,
    "teacher_load_materialize_keep_save": 1.91,
    "relay_put_verify": 0.95,
    "vllm_smoke_recurrent": 3.39,
@@ -63,12 +67,12 @@
   "own_measurements": {
    "parts": {
     "contract_and_host": {
-     "minutes": 0.12,
-     "run": "moi_prep_20261228_094253"
+     "minutes": 0.08,
+     "run": "moi_prep_20261228_103258"
     },
     "fetch_q24_init_and_pack": {
-     "minutes": 0.42,
-     "run": "moi_prep_20261228_094253"
+     "minutes": 0.45,
+     "run": "moi_prep_20261228_103258"
     }
    },
    "attempts": [
@@ -76,9 +80,14 @@
      "run": "moi_prep_20261228_094253",
      "usd": 0.1509,
      "status": "INCOMPLETE"
+    },
+    {
+     "run": "moi_prep_20261228_103258",
+     "usd": 0.1513,
+     "status": "INCOMPLETE"
     }
    ],
-   "spent_usd": 0.1509
+   "spent_usd": 0.3022
   },
   "basis": {
    "measured": [
@@ -114,20 +123,20 @@
   "prep_fits_cap": true,
   "prep_fits_balance": true,
   "prep_kind": {
-   "spent_usd": 0.1509,
+   "spent_usd": 0.3022,
    "next_attempt_cap_usd": 1.4889,
-   "cumulative_need_usd": 1.6398,
-   "granted_ceiling_usd": 1.5243,
-   "ceiling_gap_usd": 0.1155,
+   "cumulative_need_usd": 1.7911,
+   "granted_ceiling_usd": 1.6398,
+   "ceiling_gap_usd": 0.1513,
    "rule": "the kind's cumulative ceiling carries every attempt's recorded cost: the next attempt's cap at the registered bound plus what was spent, against the grant"
   },
   "live": {
-   "fetched_utc": "2026-12-28T10:31:07+00:00",
-   "provider_billed_usd": 1568.0619,
-   "committed_usd": 1568.2376,
+   "fetched_utc": "2026-12-28T10:51:03+00:00",
+   "provider_billed_usd": 1568.0939,
+   "committed_usd": 1568.3889,
    "project_cap_usd": 1585.0,
-   "project_remaining_usd": 16.7624,
-   "balance_usd": 16.7895670091,
+   "project_remaining_usd": 16.6111,
+   "balance_usd": 16.6410765332,
    "account_pods": [],
    "account_volumes": []
   }

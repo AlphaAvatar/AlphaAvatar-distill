@@ -775,8 +775,12 @@ def funding(t: dict, pos: dict | None, root: Path = C.REPO) -> dict:
     owed = t["prep"].get("owed") not in ("nothing", "analysis")
     prep = (float(t["prep"]["cap"]["all_in_usd"]) + TEARDOWN_RESERVE_USD) if owed else 0.0
     spent = float((t["prep"].get("own_measurements") or {}).get("spent_usd") or 0.0)
-    gp = C.LOGS / "budget" / "approvals" / f"{C.kinds(root)['prep']}_grant.json"
-    ceiling = float(C.read_json(Path(root) / C.rel(gp))["ceiling_usd"]) if (Path(root) / C.rel(gp)).is_file() else None
+    from shared import study_engineering as SE
+    from stages.multi_operator_initialization import launch as L
+    try:                                       #: the grant as the issuer reads it: its supplement applied
+        ceiling = float(SE.grant(L.STUDY, Path(root), kind=C.kinds(root)["prep"])["ceiling_usd"])
+    except SE.AuthorizationError:
+        ceiling = None
     cum = round(spent + (float(t["prep"]["cap"]["all_in_usd"]) if owed else 0.0), 4)
     train = float(t["train"]["cap"]["all_in_usd"]) + TEARDOWN_RESERVE_USD
     out = {"prep_need_usd": round(prep, 4), "train_need_usd": round(train, 4), "both_usd": round(prep + train, 4),
