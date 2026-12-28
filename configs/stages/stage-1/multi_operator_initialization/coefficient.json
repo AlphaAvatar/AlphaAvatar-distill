@@ -1,0 +1,70 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.coefficient/v1",
+ "status": "FROZEN",
+ "arm": "moi_ffn4864_q24_u28",
+ "weight": 0.019,
+ "rule": {
+  "id": "moi.lambda.gradient_ratio_v1",
+  "target_ratio": 0.25,
+  "statistic": "rho_b = ||g_MOS,b|| / ||g_(0.25 CE + KD),b|| on MOS's registered batch b at the built untrained init, both pre-clip through the trainer's own accumulation, the norm over the unique trainable parameters",
+  "value": "lambda = target_ratio / median_b rho_b, rounded half-up to two significant digits",
+  "convention": "0.25 is the round's empirical convention: it describes these batches at the start only, never the term's share later in training or in AdamW's update"
+ },
+ "rule_inputs": {
+  "rho_per_batch": [
+   14.916427925895933,
+   72.65879723835917,
+   96.94517500293529,
+   10.33409885339347,
+   12.705489031320747,
+   11.989440110175952,
+   13.4630931070789,
+   7.475593280350044
+  ],
+  "rho_median": 13.084291069199823,
+  "raw": 0.019106881578666142,
+  "target_ratio": 0.25
+ },
+ "calibration": {
+  "path": "logs/stages/stage-1/multi_operator_initialization/results/moi_calibration.json",
+  "sha256": "361ec82ea7a7322a1323ccee4cb3c8eee90de0a4d4a4dd1f943525f80ab9ee52",
+  "store": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_prep_20261228_110428/store/out",
+  "run_id": "moi_prep_20261228_110428"
+ },
+ "init_record": {
+  "path": "logs/stages/stage-1/multi_operator_initialization/inits/moi_ffn4864_q24_u28/init_record.json",
+  "sha256": "80c4eaf297375121cd6154119d0d604f5c14ff9692107e7d752c9a4716476dc7"
+ },
+ "identity": {
+  "design_sha256": "af5ab175e72e057a2ff7a230cf73455b77b8ba57e5b4ac98f56b5d74ec3ebff5",
+  "implementation": {
+   "objective": "module_output_relative_squared_error/v1",
+   "files_sha256": {
+    "src/aadistill/training/module_output.py": "a09214c46ffb2e34fae6459552f63b37d1bc7b5a04fafa58aabf0113558503a9",
+    "src/aadistill/training/hidden_state.py": "4a549f28d077fe9accb3ce8bf250812015a766ec42d2aeee2302f8def94f5c68",
+    "src/aadistill/training/train.py": "8bc817289b2fd0a00623110918e286902c6b7224a059c393ac0c6561bf3126af",
+    "src/aadistill/initialization/adapters/recurrent_depth.py": "15adec365922d27938174c81613c841b646124460f85e5e2d4e44a1f58607016",
+    "scripts/stages/stage-1/module_output_supervision/driver.py": "bf6de0c85458c7fd9bf20f3f2a3b8bf618f90d3b2496a022b65ef163e0d1dcfa",
+    "scripts/stages/stage-1/multi_operator_initialization/prep_driver.py": "85b2c1acac26dea7689c7b17a29acfb5aa4e266bd639d8fbd255793fd8a9f505"
+   }
+  },
+  "inputs": {
+   "init_model_safetensors_sha256": "761ba4aae19d18de1afde675f0bb5c32012716a1684c0b00809306eed7bdcd47",
+   "recurrent_config_sha256": "c088b62843e831fd79ed5e16f3c277730f293f8c2c27fb0f054dacbf8e3de448",
+   "pack_files_sha256": {
+    "blocks.npz": "4c794692a1d6072ced81c2192aa3493b14dab9a6904132a44645c93107cdbfee",
+    "ladder.json": "aaa6fcb0b708f7665c4e7b4f9c8fe94666f024425075984ecf90250b735d0519",
+    "audit.jsonl": "63ad3c7fbc8dd2ca2ee4992565f4f85f79184487dea15c512f41a9d40fb0b598"
+   },
+   "teacher_weights_sha256": {
+    "model-00001-of-00003.safetensors": "328a91d3122359d5547f9d79521205bc0a46e1f79a792dfe650e99fc2d651223",
+    "model-00002-of-00003.safetensors": "6cd087b316306a68c562436b5492edbcf6e16c6dba3a1308279caa5a58e21ca5",
+    "model-00003-of-00003.safetensors": "e4bf436957184f4eeb86a80e9db394503f1f56446b2e6b7edeac5b81470f4ca1"
+   }
+  }
+ },
+ "design_sha256": "af5ab175e72e057a2ff7a230cf73455b77b8ba57e5b4ac98f56b5d74ec3ebff5",
+ "decision": "the round's registered rule (round.json :: decided.fixed; maintainer briefs 2026-12-27 and 2026-12-28: 「从有效测量按已批准规则计算 λ … 在证据与既定检查均满足时，按该规则冻结系数」), applied to moi_prep_20261228_110428's eight registered batches at the adopted untrained init: median rho 13.0843, lambda = round_2sig(0.25 / 13.0843) = 0.019. No search, no split coefficient, no hard check restored; the FFN pass's dominance of rho is recorded beside it, descriptively.",
+ "frozen_utc": "2026-12-28T11:44:06Z",
+ "binding": "the hybrid's formal plan carries this weight in loss.module_output.weight with this record's sha256; nothing in training changes it (no schedule, no adaptation)"
+}

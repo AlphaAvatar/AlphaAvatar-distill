@@ -1,0 +1,20 @@
+{
+ "rows": [
+  {
+   "tokens": 32,
+   "finite": true
+  },
+  {
+   "tokens": 32,
+   "finite": true
+  }
+ ],
+ "returncode": 0,
+ "context": 8192,
+ "seconds": 121.5,
+ "stderr_tail": " [00:00<00:02, 17.68it/s]\nCapturing CUDA graphs (PIECEWISE):  24%|██▎       | 12/51 [00:00<00:02, 18.17it/s]\nCapturing CUDA graphs (PIECEWISE):  29%|██▉       | 15/51 [00:00<00:01, 19.47it/s]\nCapturing CUDA graphs (PIECEWISE):  35%|███▌      | 18/51 [00:00<00:01, 20.24it/s]\nCapturing CUDA graphs (PIECEWISE):  41%|████      | 21/51 [00:01<00:01, 18.81it/s]\nCapturing CUDA graphs (PIECEWISE):  47%|████▋     | 24/51 [00:01<00:01, 20.09it/s]\nCapturing CUDA graphs (PIECEWISE):  53%|█████▎    | 27/51 [00:01<00:01, 21.57it/s]\nCapturing CUDA graphs (PIECEWISE):  59%|█████▉    | 30/51 [00:01<00:00, 22.65it/s]\nCapturing CUDA graphs (PIECEWISE):  65%|██████▍   | 33/51 [00:01<00:00, 20.32it/s]\nCapturing CUDA graphs (PIECEWISE):  71%|███████   | 36/51 [00:01<00:00, 21.90it/s]\nCapturing CUDA graphs (PIECEWISE):  76%|███████▋  | 39/51 [00:01<00:00, 23.03it/s]\nCapturing CUDA graphs (PIECEWISE):  82%|████████▏ | 42/51 [00:01<00:00, 24.03it/s]\nCapturing CUDA graphs (PIECEWISE):  88%|████████▊ | 45/51 [00:02<00:00, 21.76it/s]\nCapturing CUDA graphs (PIECEWISE):  94%|█████████▍| 48/51 [00:02<00:00, 22.57it/s]\nCapturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:02<00:00, 23.04it/s]\nCapturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:02<00:00, 21.15it/s]\n(EngineCore pid=3281) \nCapturing CUDA graphs (FULL):   0%|          | 0/35 [00:00<?, ?it/s]\nCapturing CUDA graphs (FULL):  14%|█▍        | 5/35 [00:00<00:00, 41.40it/s]\nCapturing CUDA graphs (FULL):  29%|██▊       | 10/35 [00:00<00:00, 42.86it/s]\nCapturing CUDA graphs (FULL):  43%|████▎     | 15/35 [00:00<00:00, 38.61it/s]\nCapturing CUDA graphs (FULL):  57%|█████▋    | 20/35 [00:00<00:00, 39.83it/s]\nCapturing CUDA graphs (FULL):  71%|███████▏  | 25/35 [00:00<00:00, 40.28it/s]\nCapturing CUDA graphs (FULL):  86%|████████▌ | 30/35 [00:00<00:00, 38.80it/s]\nCapturing CUDA graphs (FULL): 100%|██████████| 35/35 [00:00<00:00, 40.02it/s]\nCapturing CUDA graphs (FULL): 100%|██████████| 35/35 [00:00<00:00, 39.98it/s]\n[transformers] The tokenizer you are loading from '/workspace/stage1_multi_operator_initialization_work/moi_ffn4864_q24_u28/smoke_package' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n\nRendering prompts:   0%|          | 0/2 [00:00<?, ?it/s]\nRendering prompts: 100%|██████████| 2/2 [00:00<00:00, 158.87it/s]\n\nProcessed prompts:   0%|          | 0/2 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]\nProcessed prompts:  50%|█████     | 1/2 [00:00<00:00,  3.70it/s, est. speed input: 18.51 toks/s, output: 118.45 toks/s]\nProcessed prompts: 100%|██████████| 2/2 [00:00<00:00,  3.70it/s, est. speed input: 33.28 toks/s, output: 236.65 toks/s]\nProcessed prompts: 100%|██████████| 2/2 [00:00<00:00,  7.39it/s, est. speed input: 33.28 toks/s, output: 236.65 toks/s]\n",
+ "weights_sha256": "761ba4aae19d18de1afde675f0bb5c32012716a1684c0b00809306eed7bdcd47",
+ "config_sha256": "c088b62843e831fd79ed5e16f3c277730f293f8c2c27fb0f054dacbf8e3de448",
+ "plugin": true,
+ "utc": "2026-12-28T11:30:57Z"
+}

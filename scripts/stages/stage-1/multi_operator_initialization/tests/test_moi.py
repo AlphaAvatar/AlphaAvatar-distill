@@ -207,13 +207,20 @@ def test_the_hybrids_expected_plan_leaves_the_init_and_the_coefficient_unknown()
     assert d["ok"] and d["not_allowed"] == []
 
 
-def test_no_formal_hybrid_plan_derives_before_the_init_is_built_and_the_coefficient_frozen():
-    from stages.depth_merge.plan import PlanError
-    from stages.multi_operator_initialization import plans as P
+def test_the_formal_plan_derives_only_from_the_adopted_init_and_the_frozen_coefficient():
+    """moi_prep_20261228_110428 built the init and measured the coefficient: the formal plan derives from the adopted
+    record and the frozen coefficient, differs from the expected plan (kept as committed: an expected derivation is
+    refused once the coefficient is frozen) only in the init and the coefficient, and carries the frozen weight."""
+    from stages.depth_merge import plan as PL
     from stages.multi_operator_initialization import inits as I
-    assert not (REPO / I.adopted_path(HYBRID)).is_file() and not C.COEFFICIENT.is_file()
-    with pytest.raises((PlanError, FileNotFoundError)):
-        P.hybrid_formal()
+    from stages.multi_operator_initialization import plans as P
+    assert (REPO / I.adopted_path(HYBRID)).is_file() and C.COEFFICIENT.is_file()
+    with pytest.raises(PL.PlanError, match="derive the formal plan"):
+        PL.derive(HYBRID, None, REPO, expected=True)
+    f, e = P.hybrid_formal(), C.read_json(P.hybrid_expected_path())
+    assert P.formal_problems(f, e) == []
+    assert f["units"][0]["config"]["loss"]["module_output"]["weight"] == C.read_json(C.COEFFICIENT)["weight"]
+    assert C.read_json(P.hybrid_formal_path()) == f
 
 
 def test_a_formal_hybrid_plan_may_differ_from_the_expected_one_only_in_the_init_and_the_coefficient():
@@ -259,10 +266,18 @@ def test_the_new_implementation_computes_the_sealed_term_bit_for_bit_on_the_ordi
     assert C.read_json(C.REPO / C.rel(CO.OUT))["cases"] == doc["cases"]
 
 
-def test_the_hybrids_coefficient_is_not_measured_and_3_8_is_never_its_placeholder():
+def test_the_hybrids_coefficient_is_its_own_measurement_by_the_rule_never_3_8():
+    """Frozen once from the prep session's eight batches by the registered rule; the design (registered before the
+    measurement) still holds no weight; MOS's 3.8 is never the hybrid's."""
+    from stages.module_output_supervision import diagnostic as MG
+    from stages.multi_operator_initialization import calibration as CAL
     from stages.multi_operator_initialization import coefficients as K
-    bad = K.problems(C.read_json(C.DESIGN), HYBRID)
-    assert bad and "NOT MEASURED" in bad[0]
+    assert K.problems(C.read_json(C.DESIGN), HYBRID) == [] and CAL.coefficient_problems() == []
+    rec = C.read_json(C.COEFFICIENT)
+    rho = rec["rule_inputs"]["rho_per_batch"]
+    import statistics
+    assert len(rho) == 8 and rec["weight"] == MG.round_sig(0.25 / statistics.median(rho))
+    assert rec["weight"] != 3.8 and rec["status"] == "FROZEN"
     assert C.read_json(C.DESIGN)["arms"][HYBRID]["module_output"]["config"]["weight"] is None
 
 
@@ -386,16 +401,16 @@ def test_the_hybrids_engine_check_record_lives_with_its_experiment():
     assert EC.record_path("depth_loop_ufl_mse") == "logs/stages/stage-1/depth_recurrence/engine_check_depth_loop_ufl_mse.json"
 
 
-def test_the_pair_is_refused_until_the_init_is_built_the_coefficient_frozen_and_the_formal_plan_derived():
+def test_the_pairs_checks_stand_once_the_init_coefficient_plan_and_engineering_exist():
+    """After the prep: every pre-issue check of the pair stands on the records (an issue still needs the maintainer's
+    grant, the cap and the money, which `budget` reads); the prep refuses: nothing is owed."""
     from stages.multi_operator_initialization import launch as L
     pos = {"account_pods": [], "account_volumes": []}
     dev = {"free_bytes": 100 * 2 ** 30, "free_gib": 100.0}
     r = L.train_ready(None, {"position": pos}, dev=dev)
-    assert not r["ok"]
-    assert r["checks"]["hybrid_init"] and r["checks"]["hybrid_coefficient"] and r["checks"]["hybrid_formal_plan"]
-    assert r["checks"]["seed2_coefficient"] == [] and r["checks"]["derivations"] == []
+    assert r["ok"], r["problems"]
     p = L.prep_ready(None, {"position": pos}, dev=dev)
-    assert p["ok"], p["problems"]
+    assert not p["ok"] and p["checks"]["owed"] and "nothing is owed" in p["checks"]["owed"][0]
 
 
 def test_the_prep_proposal_prices_at_the_launchers_own_arithmetic():
@@ -656,9 +671,9 @@ def test_the_prep_is_priced_for_what_is_still_owed(tmp_path):
     is never rebuilt or re-uploaded and its bytes are already in the live usage."""
     from stages.multi_operator_initialization import quote as Q
     base = Q.prep_state()
-    assert base["owed"] == "everything" and not base["adopted"]
-    assert all(x["status"] != "COMPLETE" for x in base["sessions"])        #: a failed attempt owes the whole session
-    full = Q.prep_terms(1.11, state=base)
+    assert base["owed"] == "nothing" and base["adopted"] and base["frozen"]     #: after moi_prep_20261228_110428
+    assert any(x["status"] == "COMPLETE" for x in base["sessions"])
+    full = Q.prep_terms(1.11, state={**base, "owed": "everything"})
     meas = Q.prep_terms(1.11, state={**base, "owed": "measurement"})
     assert set(Q.BUILD_PARTS) <= set(full["parts_minutes_expected"])
     assert not set(Q.BUILD_PARTS) & set(meas["parts_minutes_expected"])
@@ -677,8 +692,8 @@ def test_the_prep_is_priced_for_what_is_still_owed(tmp_path):
     #: on the relay only when the LIVE listing shows every file at its identity; never from the record alone
     assert not Q.init_bytes(state=st)["on_relay"]
     assert Q.init_bytes(state=st)["records"][0]["presence"]["status"] == "UNVERIFIED"
-    fresh = Q.relay_need(state=base, tree={})
-    assert fresh["prep_bytes"] == Q.init_bytes(state=base)["bytes"] > 0
+    fresh = Q.relay_need(state={**base, "persisted_inits": [], "adopted_problems": ["none here"]}, tree={})
+    assert fresh["prep_bytes"] == Q.init_bytes(state={**base, "persisted_inits": [], "adopted_problems": ["none here"]})["bytes"] > 0
     assert fresh["prep_admission_bytes"] > fresh["prep_bytes"]          #: the prep's margin, before its upload only
 
 
@@ -706,11 +721,10 @@ def test_the_issue_and_closeout_checks_refuse_at_their_own_gates(tmp_path):
     from stages.multi_operator_initialization import launch as L
     pos = {"account_pods": [], "account_volumes": []}
     dev = {"free_bytes": 100 * 2 ** 30, "free_gib": 100.0}
-    assert L.prep_ready(None, {"position": pos}, dev=dev)["ok"]
-    r = L.train_ready(None, {"position": pos}, dev=dev)
-    assert not r["ok"] and {k for k, v in r["checks"].items() if v} == {
-        "hybrid_init", "hybrid_coefficient", "hybrid_formal_plan", "engineering"}
-    assert not L.prep_ready(None, {"position": {"account_pods": ["p"], "account_volumes": []}}, dev=dev)["ok"]
+    assert {k for k, v in L.prep_ready(None, {"position": pos}, dev=dev)["checks"].items() if v} == {"owed"}
+    assert L.train_ready(None, {"position": pos}, dev=dev)["ok"]
+    busy = L.train_ready(None, {"position": {"account_pods": ["p"], "account_volumes": []}}, dev=dev)
+    assert {k for k, v in busy["checks"].items() if v} == {"account"}
     scr = tmp_path / "scr"
     out = scr / "store" / "out"
     out.mkdir(parents=True)
@@ -974,3 +988,31 @@ def test_the_build_runs_end_to_end_as_the_session_runs_it_on_a_tiny_world(tmp_pa
     assert rec["mapping"]["files"] == ["mapping.json"] and rec["mapping"]["width_projection"] is False
     assert [b for b in I.record_problems(arm, rec, smoke=PD._SMOKE_PLACEHOLDER) if "smoke" not in b] == []
     assert C.read_json(tmp_path / "out" / arm / "init_record.json") == rec
+
+
+def test_adoption_carries_the_smoke_record_and_refuses_without_it(tmp_path):
+    """The driver writes the init record before the smoke check and the smoke record beside it; adoption reads both
+    from the evidence and the adopted record carries the smoke (later readers -- the formal plan, the pair's issue --
+    check it there). Without the smoke record nothing is adopted. Runs in a copy of the records the check reads."""
+    import shutil
+    from stages.multi_operator_initialization import inits as I
+    root = tmp_path / "repo"
+    for rel in (C.rel(C.DESIGN), C.rel(C.STRUCTURE), C.rel(C.SELECTION), C.rel(C.ROUND), C.rel(C.RECURRENT_CONFIG)):
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(REPO / rel, root / rel)
+    run = "moi_prep_20261228_110428"
+    src = REPO / "logs/stages/stage-1/multi_operator_initialization/runs" / run / "evidence"
+    if not (src / HYBRID / "init_record.json").is_file():
+        pytest.skip("the successful prep session's evidence is not in this tree")
+    ev = tmp_path / "ev"
+    shutil.copytree(src, ev)
+    got = I.adopt(run, ev, root)
+    doc = C.read_json(root / I.adopted_path(HYBRID))
+    assert got["model_safetensors_sha256"] == doc["checkpoint"]["files_sha256"]["model.safetensors"]
+    assert doc["vllm_smoke"]["returncode"] == 0 and I.record_problems(HYBRID, doc, root) == []
+    assert doc["adopted"]["vllm_smoke_sha256"] == C.sha256_file(ev / HYBRID / "checks/vllm_smoke.json")
+    assert I.adopt(run, ev, root)["adopted"] == I.adopted_path(HYBRID)            #: the same record again: unchanged
+    (root / I.adopted_path(HYBRID)).unlink()
+    (ev / HYBRID / "checks/vllm_smoke.json").unlink()
+    with pytest.raises(C.MOIError, match="smoke"):
+        I.adopt(run, ev, root)

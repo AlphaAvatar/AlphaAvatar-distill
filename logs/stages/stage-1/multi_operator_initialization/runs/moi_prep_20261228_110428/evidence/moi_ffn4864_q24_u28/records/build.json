@@ -1,0 +1,163 @@
+{
+ "arm": "moi_ffn4864_q24_u28",
+ "run_id": "moi_prep_20261228_110428",
+ "started_utc": "2026-12-28T11:26:30Z",
+ "root_teacher": {
+  "verified": [
+   "model-00001-of-00003.safetensors",
+   "model-00002-of-00003.safetensors",
+   "model-00003-of-00003.safetensors"
+  ],
+  "root_teacher_id": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c",
+  "root_teacher_sha256": "a8b9dec375a8f2c5238cac67e7542b3cbaed02d02385e08b05806a75be911192"
+ },
+ "seconds_teacher": 7.6,
+ "mapping": {
+  "content_digest": "3c8b051ded69d10ad7a9e663cabd7e5cc1f84d4f4764ec9f7359ee5b820c3576",
+  "width_projection": false,
+  "files": [
+   "mapping.json"
+  ],
+  "files_sha256": {
+   "mapping.json": "9875d727b61c501aec83b0b5b992b81b53596dffdd21636944f80123b84f0417"
+  }
+ },
+ "intermediate": {
+  "num_parameters": 2488925696,
+  "persisted": false,
+  "geometry": {
+   "num_hidden_layers": 36,
+   "num_attention_heads": 24,
+   "intermediate_size": 4864
+  },
+  "matches_structure": true
+ },
+ "checkpoint": {
+  "artifact_digest": "f86bf698286bbaace89f6c5dc419a48ec00f9790ad6c5c9dc599ed6612801d30",
+  "config_sha256": "c2e2f88fb6329ba8e23e0ffec46703f22ad43521e92800cc7f9c3d336b2bafce",
+  "shards": [
+   {
+    "filename": "model.safetensors",
+    "sha256": "761ba4aae19d18de1afde675f0bb5c32012716a1684c0b00809306eed7bdcd47",
+    "size_bytes": 4044568432
+   }
+  ],
+  "num_parameters": 2022266368,
+  "arch_signature": "961a0ee671f615e0ced9158ec31f6b23a4892b60d45a6cf343cfed4f4d85af22",
+  "geometry": {
+   "head_dim": 128,
+   "hidden_size": 2560,
+   "intermediate_size": 4864,
+   "num_attention_heads": 24,
+   "num_hidden_layers": 28,
+   "num_key_value_heads": 8,
+   "tie_word_embeddings": true,
+   "vocab_size": 151936
+  },
+  "files_sha256": {
+   "model.safetensors": "761ba4aae19d18de1afde675f0bb5c32012716a1684c0b00809306eed7bdcd47",
+   "config.json": "8ed0fcc72d35fbb88eff441729007a96c52ecfdedbe8c5cb0258499c566e906e"
+  },
+  "root_blocks": [
+   0,
+   1,
+   2,
+   4,
+   5,
+   6,
+   8,
+   9,
+   10,
+   11,
+   13,
+   14,
+   15,
+   17,
+   18,
+   19,
+   21,
+   22,
+   23,
+   25,
+   26,
+   27,
+   28,
+   30,
+   31,
+   32,
+   34,
+   35
+  ]
+ },
+ "gates": {
+  "attention_equals_q24": {
+   "equal": true,
+   "blocks": 28,
+   "tensors": 8,
+   "differing": []
+  },
+  "q24_neurons_equal_q24": {
+   "equal": true,
+   "neurons_per_block": 3200,
+   "differing": []
+  },
+  "outside_blocks_equal_q24": {
+   "equal": true,
+   "differing": []
+  }
+ },
+ "reload": {
+  "recurrent_forward_finite": true,
+  "parameters_once": true,
+  "num_parameters": 2022266368,
+  "logical_layers": 36,
+  "parameter_blocks": 28,
+  "module_output_layout": {
+   "terms": 72,
+   "logical_layers": 36,
+   "schedule": [
+    0,
+    1,
+    2,
+    2,
+    3,
+    4,
+    5,
+    5,
+    6,
+    7,
+    8,
+    9,
+    9,
+    10,
+    11,
+    12,
+    12,
+    13,
+    14,
+    15,
+    15,
+    16,
+    17,
+    18,
+    18,
+    19,
+    20,
+    21,
+    22,
+    22,
+    23,
+    24,
+    25,
+    25,
+    26,
+    27
+   ]
+  }
+ },
+ "gpu_peak": {
+  "max_allocated_gib": 7.57,
+  "max_reserved_gib": 7.57
+ },
+ "finished_utc": "2026-12-28T11:27:50Z"
+}

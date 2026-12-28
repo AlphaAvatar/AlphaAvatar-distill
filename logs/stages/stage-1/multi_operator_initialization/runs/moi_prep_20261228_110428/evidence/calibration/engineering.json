@@ -1,0 +1,137 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.engineering/v1",
+ "run_id": "moi_prep_20261228_110428",
+ "identity": {
+  "design_sha256": "af5ab175e72e057a2ff7a230cf73455b77b8ba57e5b4ac98f56b5d74ec3ebff5",
+  "implementation": {
+   "objective": "module_output_relative_squared_error/v1",
+   "files_sha256": {
+    "src/aadistill/training/module_output.py": "a09214c46ffb2e34fae6459552f63b37d1bc7b5a04fafa58aabf0113558503a9",
+    "src/aadistill/training/hidden_state.py": "4a549f28d077fe9accb3ce8bf250812015a766ec42d2aeee2302f8def94f5c68",
+    "src/aadistill/training/train.py": "8bc817289b2fd0a00623110918e286902c6b7224a059c393ac0c6561bf3126af",
+    "src/aadistill/initialization/adapters/recurrent_depth.py": "15adec365922d27938174c81613c841b646124460f85e5e2d4e44a1f58607016",
+    "scripts/stages/stage-1/module_output_supervision/driver.py": "bf6de0c85458c7fd9bf20f3f2a3b8bf618f90d3b2496a022b65ef163e0d1dcfa",
+    "scripts/stages/stage-1/multi_operator_initialization/prep_driver.py": "85b2c1acac26dea7689c7b17a29acfb5aa4e266bd639d8fbd255793fd8a9f505"
+   }
+  },
+  "inputs": {
+   "init_model_safetensors_sha256": "761ba4aae19d18de1afde675f0bb5c32012716a1684c0b00809306eed7bdcd47",
+   "recurrent_config_sha256": "c088b62843e831fd79ed5e16f3c277730f293f8c2c27fb0f054dacbf8e3de448",
+   "pack_files_sha256": {
+    "blocks.npz": "4c794692a1d6072ced81c2192aa3493b14dab9a6904132a44645c93107cdbfee",
+    "ladder.json": "aaa6fcb0b708f7665c4e7b4f9c8fe94666f024425075984ecf90250b735d0519",
+    "audit.jsonl": "63ad3c7fbc8dd2ca2ee4992565f4f85f79184487dea15c512f41a9d40fb0b598"
+   },
+   "teacher_weights_sha256": {
+    "model-00001-of-00003.safetensors": "328a91d3122359d5547f9d79521205bc0a46e1f79a792dfe650e99fc2d651223",
+    "model-00002-of-00003.safetensors": "6cd087b316306a68c562436b5492edbcf6e16c6dba3a1308279caa5a58e21ca5",
+    "model-00003-of-00003.safetensors": "e4bf436957184f4eeb86a80e9db394503f1f56446b2e6b7edeac5b81470f4ca1"
+   }
+  }
+ },
+ "weight": 1.0,
+ "weight_role": "engineering only: peak memory and step time do not depend on the coefficient; never a candidate and never trained on",
+ "worst_case": {
+  "block_indices": [
+   593,
+   1459
+  ],
+  "kd_rows": [
+   7971,
+   7971
+  ],
+  "rule": "the two packed sequences with the most KD rows in the pack, as one batch, every step"
+ },
+ "cases": {
+  "module_typical": {
+   "steps": [
+    {
+     "seconds": 11.558784484863281,
+     "kd_positions": 4584,
+     "grad_norm": 4026.425,
+     "module": 31.532178,
+     "loss": 42.467761
+    },
+    {
+     "seconds": 6.815248012542725,
+     "kd_positions": 3601,
+     "grad_norm": 1764.7633,
+     "module": 17.717816,
+     "loss": 27.476962
+    },
+    {
+     "seconds": 6.309725284576416,
+     "kd_positions": 1046,
+     "grad_norm": 19019.8828,
+     "module": 67.24895,
+     "loss": 79.775373
+    },
+    {
+     "seconds": 6.633033037185669,
+     "kd_positions": 2568,
+     "grad_norm": 6756.8623,
+     "module": 51.346702,
+     "loss": 63.442517
+    },
+    {
+     "seconds": 6.6225807666778564,
+     "kd_positions": 2431,
+     "grad_norm": 4140.7178,
+     "module": 26.496012,
+     "loss": 38.489747
+    },
+    {
+     "seconds": 7.083264589309692,
+     "kd_positions": 4759,
+     "grad_norm": 9067.5732,
+     "module": 62.115994,
+     "loss": 73.250326
+    }
+   ],
+   "peak_allocated_gib": 39.821,
+   "peak_reserved_gib": 43.57,
+   "device_free_gib_after": 0.284,
+   "status": "OK",
+   "registered_steps": 6,
+   "module_host_buffer_bytes": 6039060480,
+   "memory_probes": null
+  },
+  "module_worst": {
+   "steps": [
+    {
+     "seconds": 9.362000226974487,
+     "kd_positions": 15942,
+     "grad_norm": 2515.7896,
+     "module": 31.286258,
+     "loss": 41.840473
+    },
+    {
+     "seconds": 9.270620584487915,
+     "kd_positions": 15942,
+     "grad_norm": 2666.0305,
+     "module": 31.2551,
+     "loss": 41.811973
+    },
+    {
+     "seconds": 9.275739669799805,
+     "kd_positions": 15942,
+     "grad_norm": 2374.2429,
+     "module": 31.257936,
+     "loss": 41.795265
+    }
+   ],
+   "peak_allocated_gib": 39.841,
+   "peak_reserved_gib": 42.77,
+   "device_free_gib_after": 1.085,
+   "status": "OK",
+   "registered_steps": 3,
+   "module_host_buffer_bytes": 6039060480,
+   "memory_probes": null
+  }
+ },
+ "device_before": {
+  "allocated_gib": 7.561,
+  "device_free_gib": 36.163
+ },
+ "problems": []
+}

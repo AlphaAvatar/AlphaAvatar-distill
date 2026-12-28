@@ -2,7 +2,7 @@
  "schema": "aadistill.dmr1.proposal/v1",
  "study": "MOI",
  "status": "proposed",
- "recorded_utc": "2026-12-28T11:04:06Z",
+ "recorded_utc": "2026-12-28T11:48:56Z",
  "gpus": {
   "NVIDIA L40S": 1.11
  },
@@ -12,18 +12,18 @@
  "authorizes": "nothing: a proposal; the maintainer's grant decides",
  "kind": "moi_train",
  "gpu_count_max": 2,
- "project_cumulative_cap_usd": 1639.0,
+ "project_cumulative_cap_usd": 1634.0,
  "scope": "ONE pair session: the hybrid (GPU 0) and Q24 + MOS seed 20260801 (GPU 1) on one pod, one independent single-GPU trainer each, released together; each final durable and evaluated in both modes on its own GPU; a later attempt of an arm that is not done runs it alone (--arm), failure recovery only",
- "ceiling_usd": 66.1483,
- "per_session_hard_cap_usd": 66.1483,
+ "ceiling_usd": 63.5329,
+ "per_session_hard_cap_usd": 63.5329,
  "ceiling_rule": "the pair session's cap is the kind's CUMULATIVE ceiling over every attempt",
  "kinds": {
   "moi_train": {
-   "driver_minutes": 1631.2,
-   "expected_usd": 52.48,
-   "per_session_hard_cap_usd": 66.1483,
+   "driver_minutes": 1564.7,
+   "expected_usd": 50.21,
+   "per_session_hard_cap_usd": 63.5329,
    "max_price_per_pod_hour": 2.22,
-   "unit_deadline_hours": 23.16,
+   "unit_deadline_hours": 22.05,
    "attempt_rule": {
     "schema": "aadistill.dmr1.attempt_rule/v1",
     "bound_factor": 1.5,
@@ -36,7 +36,7 @@
     "closeout_minutes": 10.0,
     "training": {
      "total_steps": 9701,
-     "step_seconds_expected": 7.4737,
+     "step_seconds_expected": 7.1161,
      "monitor_steps": [],
      "monitor_node_seconds": 0.0
     },
@@ -60,9 +60,9 @@
    },
    "per_arm": {
     "moi_ffn4864_q24_u28": {
-     "single_arm_cap_usd": 32.6366,
-     "driver_minutes": 1598.9,
-     "unit_deadline_hours": 23.16
+     "single_arm_cap_usd": 31.3209,
+     "driver_minutes": 1532.4,
+     "unit_deadline_hours": 22.05
     },
     "mos_q24": {
      "single_arm_cap_usd": 28.8894,
@@ -117,7 +117,7 @@
     "minutes": {
      "setup": 5.36,
      "setup_to_train_start": 5.18,
-     "training": 1208.37,
+     "training": 1150.55,
      "final_durable": 1.57,
      "evaluation_thinking": 94.37,
      "evaluation_non_thinking": 11.73,
@@ -125,11 +125,16 @@
      "save_point_copy_max": 3.6,
      "final_copy": 1.15
     },
-    "basis": "Q24 + MOS's measured session, training x DERIVED: the structure's expected step ratio 1.1137 (bound 1.2807); setup-to-train-start (engine check included) and both evaluations the larger of Q24 + MOS's and U-FL seed 2's; copies by bytes",
-    "step_ratio": null,
-    "training_ratio_expected": 1.11365,
-    "training_ratio_bound": 1.28071,
-    "training_minutes_bound": 1389.63
+    "basis": "Q24 + MOS's measured session, training x MEASURED step ratio 1.0604 (MEASURED: logs/stages/stage-1/multi_operator_initialization/results/moi_calibration.json :: engineering.module_typical over mos_diag_20261226_102213 :: engineering.module_typical (medians); bound x 1.15); setup-to-train-start (engine check included) and both evaluations the larger of Q24 + MOS's and U-FL seed 2's; copies by bytes",
+    "step_ratio": {
+     "ratio": 1.060366539836408,
+     "hybrid_median_s": 6.724140524864197,
+     "q24_mos_median_s": 6.341336011886597,
+     "source": "MEASURED: logs/stages/stage-1/multi_operator_initialization/results/moi_calibration.json :: engineering.module_typical over mos_diag_20261226_102213 :: engineering.module_typical (medians)"
+    },
+    "training_ratio_expected": 1.06037,
+    "training_ratio_bound": 1.21942,
+    "training_minutes_bound": 1323.13
    },
    "mos_q24": {
     "minutes": {
@@ -152,7 +157,7 @@
   "slowest_per_part": {
    "setup": 5.36,
    "setup_to_train_start": 5.18,
-   "training": 1208.37,
+   "training": 1150.55,
    "final_durable": 1.58,
    "evaluation_thinking": 94.37,
    "evaluation_non_thinking": 11.73,
@@ -172,7 +177,7 @@
    "closeout_minutes": 10.0,
    "training": {
     "total_steps": 9701,
-    "step_seconds_expected": 7.4737,
+    "step_seconds_expected": 7.1161,
     "monitor_steps": [],
     "monitor_node_seconds": 0.0
    },
@@ -203,10 +208,10 @@
     "barrier_allowance_minutes": 25.0,
     "relay_serialization_minutes": 5.76
    },
-   "training_need_minutes": 1268.79,
-   "training_window_minutes": 1389.6,
-   "driver_minutes": 1631.2,
-   "unit_deadline_hours": 23.16
+   "training_need_minutes": 1208.08,
+   "training_window_minutes": 1323.1,
+   "driver_minutes": 1564.7,
+   "unit_deadline_hours": 22.05
   },
   "one_arm_terms": {
    "moi_ffn4864_q24_u28": {
@@ -216,10 +221,10 @@
      "final_copies_minutes": 2.3,
      "post_training_minutes": 171.5
     },
-    "training_need_minutes": 1208.37,
-    "training_window_minutes": 1389.6,
-    "driver_minutes": 1598.9,
-    "unit_deadline_hours": 23.16
+    "training_need_minutes": 1150.55,
+    "training_window_minutes": 1323.1,
+    "driver_minutes": 1532.4,
+    "unit_deadline_hours": 22.05
    },
    "mos_q24": {
     "bounds": {
@@ -234,19 +239,19 @@
     "unit_deadline_hours": 20.8
    }
   },
-  "driver_minutes": 1631.2,
-  "unit_deadline_hours": 23.16,
+  "driver_minutes": 1564.7,
+  "unit_deadline_hours": 22.05,
   "expected_timeline": {
    "moi_ffn4864_q24_u28": {
     "parts": {
      "setup_to_train_start_x1.2": 6.22,
      "barrier_wait": 2.0,
-     "training_x1.05": 1268.79,
+     "training_x1.05": 1208.08,
      "final_durable_with_lock": 2.72,
      "evaluation_thinking": 94.37,
      "evaluation_non_thinking": 11.73
     },
-    "minutes_after_setup": 1385.8
+    "minutes_after_setup": 1325.1
    },
    "mos_q24": {
     "parts": {
@@ -260,33 +265,33 @@
     "minutes_after_setup": 1223.8
    }
   },
-  "expected_pod_minutes": 1401.2,
-  "expected_usd": 52.48,
-  "idle_gpu_tail_minutes": 162.0,
-  "idle_gpu_tail_usd": 3.0,
-  "expected_rule": "the pod bills both GPUs from its start until the SLOWER arm's (moi_ffn4864_q24_u28) last evaluation and the closeout: setup 5.4 min + 1385.8 min + the end and a 10 min closeout, at $2.22/h plus 200 GB of Container Disk; the faster arm's GPU idles for the difference and is billed",
+  "expected_pod_minutes": 1340.5,
+  "expected_usd": 50.21,
+  "idle_gpu_tail_minutes": 101.3,
+  "idle_gpu_tail_usd": 1.87,
+  "expected_rule": "the pod bills both GPUs from its start until the SLOWER arm's (moi_ffn4864_q24_u28) last evaluation and the closeout: setup 5.4 min + 1325.1 min + the end and a 10 min closeout, at $2.22/h plus 200 GB of Container Disk; the faster arm's GPU idles for the difference and is billed",
   "cap": {
    "price_per_hour_pod": 2.22,
    "disk_gb": 200,
-   "hard_terminate_minutes": 1764.8,
-   "billable_minutes": 1766.01,
+   "hard_terminate_minutes": 1694.9,
+   "billable_minutes": 1696.185,
    "price_per_hour": 2.22,
    "container_disk_gb": 200,
-   "gpu_usd": 65.3424,
-   "disk_usd": 0.8058,
-   "all_in_usd": 66.1483
+   "gpu_usd": 62.7588,
+   "disk_usd": 0.774,
+   "all_in_usd": 63.5329
   },
   "one_arm_attempt_caps": {
    "moi_ffn4864_q24_u28": {
     "price_per_hour_pod": 1.11,
     "disk_gb": 150,
-    "hard_terminate_minutes": 1730.8,
-    "billable_minutes": 1732.095,
+    "hard_terminate_minutes": 1661.0,
+    "billable_minutes": 1662.27,
     "price_per_hour": 1.11,
     "container_disk_gb": 150,
-    "gpu_usd": 32.0438,
-    "disk_usd": 0.5928,
-    "all_in_usd": 32.6366
+    "gpu_usd": 30.752,
+    "disk_usd": 0.5689,
+    "all_in_usd": 31.3209
    },
    "mos_q24": {
     "price_per_hour_pod": 1.11,
@@ -317,15 +322,25 @@
  "storage": {
   "relay": {
    "init": {
-    "bytes": 4048727040,
-    "on_relay": false,
-    "source": "DERIVED: structure.json :: hybrid.final.checkpoint_bytes.init_bf16 + 4 MiB (config and mapping)",
-    "records": [],
-    "note": "a durable record whose copy is not verified present now is reported here, never counted as there"
+    "bytes": 4046117068,
+    "on_relay": true,
+    "source": "MEASURED: the adopted init record (/home/ecs-user/AlphaAvatar-distill/logs/stages/stage-1/multi_operator_initialization/inits/moi_ffn4864_q24_u28/init_record.json), its copy verified in the live listing",
+    "records": [
+     {
+      "record": "/home/ecs-user/AlphaAvatar-distill/logs/stages/stage-1/multi_operator_initialization/inits/moi_ffn4864_q24_u28/init_record.json",
+      "presence": {
+       "status": "PRESENT",
+       "missing": [],
+       "other_identity": [],
+       "present_bytes": 4046117068,
+       "rule": "the record's files at their prefix in the live listing; weights by LFS sha256, the rest by size"
+      }
+     }
+    ]
    },
-   "prep_bytes": 4048727040,
-   "prep_gib": 3.77,
-   "prep_admission_bytes": 5122468864,
+   "prep_bytes": 0,
+   "prep_gib": 0.0,
+   "prep_admission_bytes": 0,
    "prep_admission_rule": "the prep kind's relay admission (`launch.init_relay_bytes`: the init, its config and mapping and a 1 GiB margin), applied before the upload only",
    "pair": {
     "rotation_bytes": 63631251456,
@@ -343,12 +358,12 @@
    },
    "after_the_round": {
     "kept": "both finals (fp32, ~8.1 GB each) on the relay, as MOS's final; every save point removed; the hybrid's init (4.0 GB) kept as the current experiment's init",
-    "added_bytes": 20253244416
+    "added_bytes": 16204517376
    },
    "live": {
-    "headroom_gib": 38.938,
-    "used_gib": 48.574,
-    "utc": "2026-12-28T11:04:04Z",
+    "headroom_gib": 35.109,
+    "used_gib": 52.413,
+    "utc": "2026-12-28T11:48:55Z",
     "prep_fits": true,
     "pair_fits_after_prep": false
    }
@@ -485,12 +500,12 @@
    "rule": "the driver's gate demands host_need_bytes of the container's headroom (its cgroup limit less its usage, setup's page cache counted as used) and disk.need_free_bytes free; the runner's admission demands container_min_bytes of the drawn container (memoryInGb, read as 10^9 bytes) before setup; the kind's Container Disk is at least disk.quota_need_bytes"
   },
   "relay_plan": {
-   "headroom_now_gib": 38.94,
-   "prep_adds_gib": 3.77,
-   "headroom_after_prep_gib": 35.17,
+   "headroom_now_gib": 35.11,
+   "prep_adds_gib": 0.0,
+   "headroom_after_prep_gib": 35.11,
    "pair_need_gib": 60.26,
-   "shortfall_bytes": 26944898048,
-   "shortfall_gib": 25.09,
+   "shortfall_bytes": 27006588928,
+   "shortfall_gib": 25.15,
    "candidates": [
     {
      "name": "faa_q8_final",
@@ -573,31 +588,31 @@
       "freed_gib": 26.322,
       "shared_objects_kept": {}
      },
-     "slack_gib": 1.23,
+     "slack_gib": 1.17,
      "closes_the_gap": true,
      "to_dev_box_bytes": 28262727069,
-     "dev_box_free_after_gib": 16.72,
+     "dev_box_free_after_gib": 30.58,
      "dev_box_keeps_reserve": true,
      "stages": {
       "now": {
-       "relay_used_gib": 48.57,
-       "relay_headroom_gib": 38.94,
-       "dev_box_free_gib": 43.05
+       "relay_used_gib": 52.41,
+       "relay_headroom_gib": 35.11,
+       "dev_box_free_gib": 56.91
       },
       "after_prep": {
-       "relay_headroom_gib": 35.17,
-       "dev_box_free_gib": 42.55
+       "relay_headroom_gib": 35.11,
+       "dev_box_free_gib": 56.91
       },
       "after_storage_option": {
-       "relay_headroom_gib": 61.49,
-       "dev_box_free_gib": 16.22
+       "relay_headroom_gib": 61.43,
+       "dev_box_free_gib": 30.58
       },
       "pair_peak": {
-       "relay_headroom_left_gib": 1.23,
-       "dev_box_free_left_gib": 14.72
+       "relay_headroom_left_gib": 1.17,
+       "dev_box_free_left_gib": 29.08
       },
       "after_the_round": {
-       "relay_headroom_gib": 46.4
+       "relay_headroom_gib": 46.34
       }
      },
      "relocation_dry_run": {
@@ -619,7 +634,7 @@
          "present": 4,
          "weights_lfs_sha256_match": true,
          "problems": [],
-         "utc": "2026-12-28T11:04:04Z"
+         "utc": "2026-12-28T11:48:55Z"
         }
        },
        {
@@ -637,7 +652,7 @@
          "present": 2,
          "weights_lfs_sha256_match": true,
          "problems": [],
-         "utc": "2026-12-28T11:04:05Z"
+         "utc": "2026-12-28T11:48:55Z"
         }
        },
        {
@@ -657,7 +672,7 @@
          "present": 4,
          "weights_lfs_sha256_match": true,
          "problems": [],
-         "utc": "2026-12-28T11:04:05Z"
+         "utc": "2026-12-28T11:48:55Z"
         }
        },
        {
@@ -677,16 +692,16 @@
          "present": 4,
          "weights_lfs_sha256_match": true,
          "problems": [],
-         "utc": "2026-12-28T11:04:05Z"
+         "utc": "2026-12-28T11:48:56Z"
         }
        }
       ],
-      "free_gib": 43.05,
+      "free_gib": 56.91,
       "to_fetch_gib": 26.32,
       "reserve_gib": 3.5,
-      "free_after_gib": 16.72,
+      "free_after_gib": 30.58,
       "fits": true,
-      "utc": "2026-12-28T11:04:05Z",
+      "utc": "2026-12-28T11:48:56Z",
       "ok": true,
       "tool": "scripts/maintenance/consolidation/relocate_dms_option_a.py :: plan (its dry run)",
       "not_done": "--fetch / --retire never run here; each object's own decision names it before either runs"
@@ -710,31 +725,31 @@
       "freed_gib": 26.322,
       "shared_objects_kept": {}
      },
-     "slack_gib": 1.23,
+     "slack_gib": 1.17,
      "closes_the_gap": true,
      "to_dev_box_bytes": 16231009014,
-     "dev_box_free_after_gib": 27.93,
+     "dev_box_free_after_gib": 41.79,
      "dev_box_keeps_reserve": true,
      "stages": {
       "now": {
-       "relay_used_gib": 48.57,
-       "relay_headroom_gib": 38.94,
-       "dev_box_free_gib": 43.05
+       "relay_used_gib": 52.41,
+       "relay_headroom_gib": 35.11,
+       "dev_box_free_gib": 56.91
       },
       "after_prep": {
-       "relay_headroom_gib": 35.17,
-       "dev_box_free_gib": 42.55
+       "relay_headroom_gib": 35.11,
+       "dev_box_free_gib": 56.91
       },
       "after_storage_option": {
-       "relay_headroom_gib": 61.49,
-       "dev_box_free_gib": 27.43
+       "relay_headroom_gib": 61.43,
+       "dev_box_free_gib": 41.79
       },
       "pair_peak": {
-       "relay_headroom_left_gib": 1.23,
-       "dev_box_free_left_gib": 25.93
+       "relay_headroom_left_gib": 1.17,
+       "dev_box_free_left_gib": 40.29
       },
       "after_the_round": {
-       "relay_headroom_gib": 46.4
+       "relay_headroom_gib": 46.34
       }
      },
      "relocation_dry_run": {
@@ -756,7 +771,7 @@
          "present": 4,
          "weights_lfs_sha256_match": true,
          "problems": [],
-         "utc": "2026-12-28T11:04:05Z"
+         "utc": "2026-12-28T11:48:56Z"
         }
        },
        {
@@ -776,16 +791,16 @@
          "present": 4,
          "weights_lfs_sha256_match": true,
          "problems": [],
-         "utc": "2026-12-28T11:04:06Z"
+         "utc": "2026-12-28T11:48:56Z"
         }
        }
       ],
-      "free_gib": 43.05,
+      "free_gib": 56.91,
       "to_fetch_gib": 15.12,
       "reserve_gib": 3.5,
-      "free_after_gib": 27.93,
+      "free_after_gib": 41.79,
       "fits": true,
-      "utc": "2026-12-28T11:04:06Z",
+      "utc": "2026-12-28T11:48:56Z",
       "ok": true,
       "tool": "scripts/maintenance/consolidation/relocate_dms_option_a.py :: plan (its dry run)",
       "not_done": "--fetch / --retire never run here; each object's own decision names it before either runs"
@@ -795,9 +810,9 @@
    "preferred": "option_a: the dev-box relocation keeps every weight byte (the maintainer's preference: the existing dev-box migration path first)",
    "round_objects": {
     "root": "durable/stage1_multi_operator_initialization",
-    "paths": 0,
-    "bytes": 0,
-    "owned_by_a_record": 0,
+    "paths": 3,
+    "bytes": 4046117068,
+    "owned_by_a_record": 3,
     "unowned": {},
     "unowned_bytes": 0,
     "rule": "in the live usage at their real size; an unowned object is never assumed freeable"
@@ -806,10 +821,11 @@
     "moi_prep": {
      "sessions_on_disk": [
       "moi_prep_20261228_094253",
-      "moi_prep_20261228_103258"
+      "moi_prep_20261228_103258",
+      "moi_prep_20261228_110428"
      ],
-     "written_bytes": 48204,
-     "still_to_write_bytes": 536870912,
+     "written_bytes": 517683,
+     "still_to_write_bytes": 0,
      "rule": "written: measured, already in the live free space; still to write: the kind's evidence bound while a session of it is owed"
     },
     "moi_train": {
@@ -829,25 +845,25 @@
   },
   "dev_box": {
    "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
-   "free_gib": 43.05,
-   "utc": "2026-12-28T11:04:04Z",
+   "free_gib": 56.91,
+   "utc": "2026-12-28T11:48:55Z",
    "note": "the filesystem is shared with another project; its use moves without this project"
   }
  },
  "funding": {
-  "train_need_usd": 67.1483,
-  "both_usd": 69.6372,
-  "shortfall_under_cap_usd": 53.03,
-  "shortfall_against_balance_usd": 53.0,
-  "project_cap_needed_usd": 1639.0,
-  "expected_both_usd": 53.09,
+  "train_need_usd": 64.5329,
+  "both_usd": 64.5329,
+  "shortfall_under_cap_usd": 48.31,
+  "shortfall_against_balance_usd": 48.28,
+  "project_cap_needed_usd": 1634.0,
+  "expected_both_usd": 50.21,
   "live": {
-   "fetched_utc": "2026-12-28T11:03:28+00:00",
-   "provider_billed_usd": 1568.21,
-   "committed_usd": 1568.389,
+   "fetched_utc": "2026-12-28T11:48:22+00:00",
+   "provider_billed_usd": 1568.3584,
+   "committed_usd": 1568.7801,
    "project_cap_usd": 1585.0,
-   "project_remaining_usd": 16.611,
-   "balance_usd": 16.6410765332,
+   "project_remaining_usd": 16.2199,
+   "balance_usd": 16.2522035462,
    "account_pods": [],
    "account_volumes": []
   }

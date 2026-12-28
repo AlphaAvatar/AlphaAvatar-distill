@@ -121,21 +121,29 @@ def adopt(run_id: str, evidence: Path | None = None, root: Path = C.REPO) -> dic
         raise C.MOIError(f"{ev}: the report is {rep.get('run_id')} with build {(rep.get('build') or {}).get('status')}, "
                          f"not {run_id}'s COMPLETE build")
     rp = ev / arm / "init_record.json"
+    sp = ev / arm / "checks" / "vllm_smoke.json"
     raw = rp.read_bytes()
     rec = json.loads(raw)
-    bad = record_problems(arm, rec, root)
+    #: the driver writes the init record before the smoke check (persist) and the smoke record beside it; the adopted
+    #: record carries both, each source file bound by sha256, so every later reader checks the smoke too
+    doc = {**rec, "vllm_smoke": C.read_json(sp) if sp.is_file() else None,
+           "adopted": {"run_id": run_id, "evidence": str(ev),
+                       "init_record_sha256": C.sha256_file(rp),
+                       "vllm_smoke_sha256": C.sha256_file(sp) if sp.is_file() else None}}
+    bad = record_problems(arm, doc, root)
     if rec.get("run_id") not in {run_id, *(rep.get("attempt_chain") or [])}:
         bad.append(f"the record names run {rec.get('run_id')}, not {run_id} or a run it took over")
     if bad:
         raise C.MOIError(f"nothing adopted: {bad}")
     dest = Path(root) / adopted_path(arm)
     if dest.is_file():
-        if dest.read_bytes() != raw:
+        old = json.loads(dest.read_text())
+        if {k: v for k, v in old.items() if k != "adopted"} != {k: v for k, v in doc.items() if k != "adopted"}:
             raise C.MOIError(f"{adopted_path(arm)} already holds another record (an adopted init is never replaced)")
     else:
         dest.parent.mkdir(parents=True, exist_ok=True)
         tmp = dest.with_name("." + dest.name + ".partial")
-        tmp.write_bytes(raw)
+        tmp.write_text(C.dumps(doc))
         os.replace(tmp, dest)
     return {"adopted": adopted_path(arm), "sha256": C.sha256_file(dest), "built_by": rec["run_id"],
             "model_safetensors_sha256": rec["checkpoint"]["files_sha256"]["model.safetensors"]}

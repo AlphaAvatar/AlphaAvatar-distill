@@ -162,3 +162,41 @@
 - Live 2026-12-28T10:51:42Z: committed $1,568.3889, $16.6111 left under $1,585, balance $16.6411, no pod, no volume.
 - Not decided here: the prep's ceiling (at least $1.7911 cumulative), and everything after it.
 - Revisit when: the maintainer decides the prep's ceiling; then attempt 3 under a new run id.
+
+## 2026-12-28 (UTC) — moi_prep COMPLETE on attempt 3 ($0.3912; the kind $0.6934 of $5.00): init adopted, lambda = 0.019 frozen by the rule, the formal plan derived; stopped at the formal training review
+
+- Context: the maintainer's decision of 2026-12-28 on b7e8d0fb: 「直接给你5美元，继续直到成功，然后给我完整报告」, read
+  conservatively as moi_prep's cumulative ceiling $5.00 (attempts 1-2 included), each session at most $1.4889. Written
+  as the supplement attempt3, chained to attempt2 (`study_engineering.supplement_chain`: a later supplement binds the
+  one before it; MOS's test now states the chain).
+- `moi_prep_20261228_110428` (session commit 3bec2cd5): three capacity refusals ($0), then pod j0hl9jc3wlfnlo, L40S at
+  $1.09/h, 188 GB container admitted; setup 1.8 min; teacher on the GPU in 7.6 s; build, gates, relay copy (verified),
+  init record, vLLM smoke (121.5 s, 2 x 32 tokens, finite), the eight batches (44-50 s each), both engineering cases;
+  ALL_DONE 11:38:48Z; teardown gate clean, pod deleted 11:42:32Z, provider confirms gone; 21.27 min, $0.3912.
+- Results:
+  1. Init: model.safetensors 761ba4aa..., 2,022,266,368 parameters (28 blocks, 36 logical positions); the width
+     intermediate 2,488,925,696 (counted, not saved); Q24 gates all bit-equal (28 blocks x 8 attention tensors, 3,200 Q24
+     neurons per kept block, embedding and final norm); the recurrent reload finite, every parameter once, 72 terms on
+     36 logical positions; relay prefix .../moi_ffn4864_q24_u28/init/3c8b051ded69d10a re-downloaded and re-hashed.
+     Adopted (`inits/moi_ffn4864_q24_u28/init_record.json`, 80c4eaf2...; the smoke record merged in, both source files
+     bound by sha256 -- adoption had read the init record alone: repaired at $0, tested on the real evidence).
+  2. Coefficient: rho per batch 14.92, 72.66, 96.95, 10.33, 12.71, 11.99, 13.46, 7.48; median 13.0843; lambda =
+     round_2sig(0.25 / 13.0843) = 0.019, FROZEN (`coefficient.json`, 9f24be6e...). Descriptive: the FFN pass carries
+     rho (rho_FFN 7.4-96.9), the attention pass about 0.03 (Q24's order); cos(base, aux) -0.016..0.108; the joint term
+     within 1.1% of the split sum. MOS's Q24 measurement for contrast: median 0.0663, lambda 3.8.
+  3. Engineering (one L40S, the teacher resident): typical 6 steps, median 6.72 s (first 11.56 s), peak allocated
+     39.82 GiB, reserved 43.57 GiB, 0.28 GiB free after; worst 3 steps, median 9.28 s, 39.84 / 42.77 / 1.09 GiB; no
+     out-of-memory error. Host (cgroup v2, limit 188 GB): 42.59 GB used at the gate, peak 86.17 GB (page cache counted);
+     pinned 12,884,901,901 bytes (the plan's 12 GiB exactly). Disk: setup left 55.80 GB; 42.94 GB free at the end.
+  4. Formal plan `plans/training_plan_moi_ffn4864_q24_u28.json` (929da0a8...): 28 of 291 leaves differ from the
+     expected plan, every one FORMAL_ONLY (`results/moi_plan_formal_vs_expected.json`); 73 of 292 from Q24 + MOS's,
+     all declared. Repairs on the way, $0: the expected plan kept as committed once the coefficient is frozen; MOI's
+     init record schema registered as a checkpoint-binding record (`initialization_provenance.INIT_RECORD_SCHEMAS`).
+  5. Re-quote (live 11:48:56Z; the hybrid's step ratio MEASURED 1.0604 = 6.724 / 6.341 s): moi_train expected $50.21
+     (1,340.5 pod-minutes; the faster arm idle 101.3 min, $1.87), cap $63.5329 + $1.00; single-arm caps $31.3209 /
+     $28.8894; committed $1,568.7801, $16.2199 left under $1,585, balance $16.2522: short $48.31 (cap >= $1,634).
+     Relay 35.11 GiB free (the new init 3.77 GiB and three session bundles added); the pair needs 60.26 GiB: short 25.15
+     GiB; option A frees 26.32 GiB (slack 1.17).
+  6. `launch.train_ready`: every check stands. moi_train is NOT authorized and was not issued.
+- Not decided here: moi_train (grant, cap, top-up), the relay option.
+- Revisit when: the maintainer reviews this result for the formal training.

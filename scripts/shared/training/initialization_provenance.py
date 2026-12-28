@@ -16,8 +16,10 @@ from pathlib import Path
 
 #: initialization records that are their selection's own output and bind the checkpoint directly (no search ``commit``):
 #: a COMPLETE one whose ``checkpoint.files_sha256["model.safetensors"]`` is the checkpoint holds it. v1.1-mix's selected
-#: init (`depth_margin_selection.mix_driver.put_init`, maintainer 2026-12-09: its single-seed recovery).
-INIT_RECORD_SCHEMAS = frozenset({"aadistill.stage1.depth_margin_mix.init/v1"})
+#: init (`depth_margin_selection.mix_driver.put_init`, maintainer 2026-12-09: its single-seed recovery); MOI's hybrid init
+#: (`multi_operator_initialization.prep_driver.persist`, adopted by `inits.adopt`, maintainer 2026-12-28).
+INIT_RECORD_SCHEMAS = frozenset({"aadistill.stage1.depth_margin_mix.init/v1",
+                                 "aadistill.stage1.multi_operator_initialization.init_record/v1"})
 
 
 class ProvenanceError(ValueError):

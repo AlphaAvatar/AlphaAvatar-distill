@@ -2168,11 +2168,10 @@ STAGE_1 = [
         id="multi_operator_initialization",
         kind="experiment",
         stage_id="1",
-        status=("moi_prep AUTHORIZED 2026-12-28 (ceiling raised to $1.6398 by the supplement attempt2); attempts "
-                "moi_prep_20261228_094253 ($0.1509: empty adapter registry) and moi_prep_20261228_103258 ($0.1513: "
-                "SOB1's mapping save read SOB1's design) FAILED before anything was built, both repaired at $0; attempt 3 "
-                "awaits +$0.1513 on the kind's ceiling; the 28-block hybrid's init NOT BUILT, lambda NOT MEASURED; "
-                "moi_train NOT authorized; round 2 registered (three candidates)"),
+        status=("moi_prep COMPLETE 2026-12-28 on attempt 3 (moi_prep_20261228_110428; the kind $0.6934 of $5.00; "
+                "attempts 1-2 failed before the build, repaired): the hybrid's init adopted (761ba4aa...), lambda 0.019 "
+                "frozen by the rule, the formal plan derived; moi_train NOT authorized (expected $50.21, cap $63.5329); "
+                "round 2 registered (three candidates)"),
         title="Multi-operator initialization: how width and depth share the parameter deletion at a fixed budget",
         question=("With the final parameter budget fixed, how should width (the existing attention + FFN initialization) "
                   "and depth (U-FL's uniform selection, previous-kept fill and recurrent sharing) share the deletion?"),
@@ -2193,7 +2192,7 @@ STAGE_1 = [
             E("logs/stages/stage-1/multi_operator_initialization/results/moi_plan_diff_hybrid.json",
               "every leaf of the hybrid's expected plan differing from Q24 + MOS's is declared", field="ok", equals=True),
             E("logs/stages/stage-1/multi_operator_initialization/results/moi_quote.json",
-              "the prep and pair requests' terms, caps, storage and funding (live read 2026-12-28T10:51Z)",
+              "the prep and pair requests' terms, caps, storage and funding (live read 2026-12-28T11:48Z)",
               field="authorizes", equals="nothing"),
         ],
         external_material=[
@@ -2205,7 +2204,9 @@ STAGE_1 = [
                    "width-only ~1B, hybrid 2:1 and 3:1 registered; the preparation chain's limited repairs; $0 only)",
                    "the maintainer's second brief of 2026-12-28 (the takeover's source verification and the quote's "
                    "accounting first; moi_prep authorized at $1.5243 cumulative; attempt 1 failed, the next one over "
-                   "the ceiling by $0.1155: stopped)"],
+                   "the ceiling by $0.1155: stopped)",
+                   "the maintainer's decisions of 2026-12-28 raising moi_prep to $1.6398, then $5.00 (「直接给你5美元，继续"
+                   "直到成功」): attempt 3 COMPLETE"],
         canonical_log_destination="logs/stages/stage-1/multi_operator_initialization",
         classification_reason=(
             "Stage 1 by subject: a structural initialization composed of the width and depth operators (AGENTS.md "

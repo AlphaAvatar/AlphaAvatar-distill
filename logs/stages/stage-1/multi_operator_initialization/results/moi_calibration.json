@@ -1,0 +1,179 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.calibration/v1",
+ "computed_utc": "2026-12-28T11:43:35Z",
+ "store": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_prep_20261228_110428/store/out",
+ "rule": {
+  "id": "moi.lambda.gradient_ratio_v1",
+  "target_ratio": 0.25,
+  "statistic": "rho_b = ||g_MOS,b|| / ||g_(0.25 CE + KD),b|| on MOS's registered batch b at the built untrained init, both pre-clip through the trainer's own accumulation, the norm over the unique trainable parameters",
+  "value": "lambda = target_ratio / median_b rho_b, rounded half-up to two significant digits",
+  "convention": "0.25 is the round's empirical convention: it describes these batches at the start only, never the term's share later in training or in AdamW's update"
+ },
+ "verification": {
+  "ok": true,
+  "problems": [],
+  "files": {
+   "calibration/engineering.json": "870f88e606bdd6951fdab5c0a1d223ec2f00b465e62cd4315125d94f6dfa1786",
+   "calibration/records/step_00000.json": "b2cb7d28378605e565052eb9e840ff9769819d973cb3d79f8ff174c1294aa279",
+   "calibration/records/step_01212.json": "20ffe729e76f7168d46bc6d77d35958ef9097bddd5a1447ec2ab69f37ec519dc",
+   "calibration/records/step_02425.json": "98521bbae363dd08c6ef0cbb8e371756a5b607c75a380a3b0ecc81d597c320ab",
+   "calibration/records/step_03637.json": "39f8aaaf829ccb2e0d46daa4e37ecf416f7a5498999f85588f062aa5a2fbf247",
+   "calibration/records/step_04850.json": "13c8a920340419d51f2425b4b9b9cd1c8759cafda1bc080d1bd107182c0898f8",
+   "calibration/records/step_06063.json": "51b71d728c06f4e79b8b01edb2d870335bd51e206847fe32649d5ebf9b1a8483",
+   "calibration/records/step_07275.json": "0e3ea07436da0e33f1d530c072063d80fb6ad5a8784d91921393c80a373c00f6",
+   "calibration/records/step_08488.json": "acb3acddbaa524c3b717f02250cfa9d73e55af3fc4d33a41b0ce9bba0a87dec2"
+  },
+  "run_id": "moi_prep_20261228_110428"
+ },
+ "identity": {
+  "design_sha256": "af5ab175e72e057a2ff7a230cf73455b77b8ba57e5b4ac98f56b5d74ec3ebff5",
+  "implementation": {
+   "objective": "module_output_relative_squared_error/v1",
+   "files_sha256": {
+    "src/aadistill/training/module_output.py": "a09214c46ffb2e34fae6459552f63b37d1bc7b5a04fafa58aabf0113558503a9",
+    "src/aadistill/training/hidden_state.py": "4a549f28d077fe9accb3ce8bf250812015a766ec42d2aeee2302f8def94f5c68",
+    "src/aadistill/training/train.py": "8bc817289b2fd0a00623110918e286902c6b7224a059c393ac0c6561bf3126af",
+    "src/aadistill/initialization/adapters/recurrent_depth.py": "15adec365922d27938174c81613c841b646124460f85e5e2d4e44a1f58607016",
+    "scripts/stages/stage-1/module_output_supervision/driver.py": "bf6de0c85458c7fd9bf20f3f2a3b8bf618f90d3b2496a022b65ef163e0d1dcfa",
+    "scripts/stages/stage-1/multi_operator_initialization/prep_driver.py": "85b2c1acac26dea7689c7b17a29acfb5aa4e266bd639d8fbd255793fd8a9f505"
+   }
+  },
+  "inputs": {
+   "init_model_safetensors_sha256": "761ba4aae19d18de1afde675f0bb5c32012716a1684c0b00809306eed7bdcd47",
+   "recurrent_config_sha256": "c088b62843e831fd79ed5e16f3c277730f293f8c2c27fb0f054dacbf8e3de448",
+   "pack_files_sha256": {
+    "blocks.npz": "4c794692a1d6072ced81c2192aa3493b14dab9a6904132a44645c93107cdbfee",
+    "ladder.json": "aaa6fcb0b708f7665c4e7b4f9c8fe94666f024425075984ecf90250b735d0519",
+    "audit.jsonl": "63ad3c7fbc8dd2ca2ee4992565f4f85f79184487dea15c512f41a9d40fb0b598"
+   },
+   "teacher_weights_sha256": {
+    "model-00001-of-00003.safetensors": "328a91d3122359d5547f9d79521205bc0a46e1f79a792dfe650e99fc2d651223",
+    "model-00002-of-00003.safetensors": "6cd087b316306a68c562436b5492edbcf6e16c6dba3a1308279caa5a58e21ca5",
+    "model-00003-of-00003.safetensors": "e4bf436957184f4eeb86a80e9db394503f1f56446b2e6b7edeac5b81470f4ca1"
+   }
+  }
+ },
+ "engineering_problems": [],
+ "rule_inputs": {
+  "rho_per_batch": [
+   14.916427925895933,
+   72.65879723835917,
+   96.94517500293529,
+   10.33409885339347,
+   12.705489031320747,
+   11.989440110175952,
+   13.4630931070789,
+   7.475593280350044
+  ],
+  "rho_median": 13.084291069199823,
+  "raw": 0.019106881578666142,
+  "target_ratio": 0.25
+ },
+ "coefficient": {
+  "status": "COMPUTED",
+  "value": 0.019
+ },
+ "descriptive": {
+  "per_batch": [
+   {
+    "step": 0,
+    "rho": 14.916427925895933,
+    "rho_attention_pass": 0.03676120109971669,
+    "rho_ffn_pass": 14.99676895641418,
+    "cos_base_aux": -0.011485590992651751,
+    "joint_minus_split_relative": 0.010634663313833214,
+    "seconds": 48.7,
+    "unique_trainable_parameters": 1633310208
+   },
+   {
+    "step": 1212,
+    "rho": 72.65879723835917,
+    "rho_attention_pass": 0.030816824198675416,
+    "rho_ffn_pass": 72.65242836524617,
+    "cos_base_aux": -0.009008086108987411,
+    "joint_minus_split_relative": 0.0026612096342640418,
+    "seconds": 46.6,
+    "unique_trainable_parameters": 1633310208
+   },
+   {
+    "step": 2425,
+    "rho": 96.94517500293529,
+    "rho_attention_pass": 0.024958989392881596,
+    "rho_ffn_pass": 96.94925634357203,
+    "cos_base_aux": -0.011217351591776096,
+    "joint_minus_split_relative": 0.002495538925949773,
+    "seconds": 49.8,
+    "unique_trainable_parameters": 1633310208
+   },
+   {
+    "step": 3637,
+    "rho": 10.33409885339347,
+    "rho_attention_pass": 0.02907037399448608,
+    "rho_ffn_pass": 10.338968186255872,
+    "cos_base_aux": 0.0693333569572945,
+    "joint_minus_split_relative": 0.003034032757958045,
+    "seconds": 46.0,
+    "unique_trainable_parameters": 1633310208
+   },
+   {
+    "step": 4850,
+    "rho": 12.705489031320747,
+    "rho_attention_pass": 0.027419648446444407,
+    "rho_ffn_pass": 12.722829071061648,
+    "cos_base_aux": 0.027974114600005373,
+    "joint_minus_split_relative": 0.003935351408118474,
+    "seconds": 47.0,
+    "unique_trainable_parameters": 1633310208
+   },
+   {
+    "step": 6063,
+    "rho": 11.989440110175952,
+    "rho_attention_pass": 0.02379837246119222,
+    "rho_ffn_pass": 12.01537883592383,
+    "cos_base_aux": 0.10750722345224271,
+    "joint_minus_split_relative": 0.006166462335286755,
+    "seconds": 43.9,
+    "unique_trainable_parameters": 1633310208
+   },
+   {
+    "step": 7275,
+    "rho": 13.4630931070789,
+    "rho_attention_pass": 0.030317006273869785,
+    "rho_ffn_pass": 13.481188049424123,
+    "cos_base_aux": -0.016368837368397882,
+    "joint_minus_split_relative": 0.004723230059154479,
+    "seconds": 44.9,
+    "unique_trainable_parameters": 1633310208
+   },
+   {
+    "step": 8488,
+    "rho": 7.475593280350044,
+    "rho_attention_pass": 0.03548940129785642,
+    "rho_ffn_pass": 7.443584735723637,
+    "cos_base_aux": 0.03667430093481307,
+    "joint_minus_split_relative": 0.010826353951835838,
+    "seconds": 44.6,
+    "unique_trainable_parameters": 1633310208
+   }
+  ],
+  "role": "beside the rule, never deciding it"
+ },
+ "engineering": {
+  "module_typical": {
+   "status": "OK",
+   "peak_allocated_gib": 39.821,
+   "peak_reserved_gib": 43.57,
+   "device_free_gib_after": 0.284,
+   "module_host_buffer_bytes": 6039060480,
+   "median_step_seconds": 6.724140524864197
+  },
+  "module_worst": {
+   "status": "OK",
+   "peak_allocated_gib": 39.841,
+   "peak_reserved_gib": 42.77,
+   "device_free_gib_after": 1.085,
+   "module_host_buffer_bytes": 6039060480,
+   "median_step_seconds": 9.275739669799805
+  }
+ }
+}

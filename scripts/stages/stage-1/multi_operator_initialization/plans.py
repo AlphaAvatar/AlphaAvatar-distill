@@ -209,7 +209,11 @@ def hybrid_formal_path() -> Path:
 
 
 def hybrid_expected(root: Path = C.REPO) -> dict:
+    """The expected plan: derived while the coefficient is not frozen; once it is (`depth_merge.plan` then refuses an
+    expected derivation), the committed pre-measurement record itself, never rewritten."""
     from stages.depth_merge import plan as PL
+    if (Path(root) / C.rel(C.COEFFICIENT)).is_file():
+        return C.read_json(Path(root) / C.rel(hybrid_expected_path()))
     return PL.derive(C.hybrid_arm(root), None, root, expected=True)
 
 
@@ -256,7 +260,20 @@ def outputs(root: Path = C.REPO, formal_hybrid: bool = False) -> dict:
             raise C.MOIError(f"the formal hybrid plan differs from the expected one beyond the init and the "
                              f"coefficient: {bad[:6]}")
         out[hybrid_formal_path()] = render(f)
+        out[C.RESULTS / "moi_plan_diff_hybrid.json"] = C.dumps(hybrid_diff(f, root))
+        out[C.RESULTS / "moi_plan_formal_vs_expected.json"] = C.dumps(formal_vs_expected(f, ex))
     return out
+
+
+def formal_vs_expected(formal: dict, expected: dict) -> dict:
+    """Every leaf the formal hybrid plan differs from its expected plan in (`FORMAL_ONLY`, `formal_problems`)."""
+    a, b = _flat(formal), _flat(expected)
+    rows = [{"leaf": k, "expected": b.get(k, "<absent>"), "formal": a.get(k, "<absent>")}
+            for k in sorted(set(a) | set(b)) if a.get(k, "<absent>") != b.get(k, "<absent>")]
+    bad = formal_problems(formal, expected)
+    return {"schema": SCHEMA, "what": "the formal hybrid plan against its expected plan (registered before any "
+                                      "measurement)", "allowed": list(FORMAL_ONLY), "leaves_compared": len(set(a) | set(b)),
+            "leaves_differing": len(rows), "not_allowed": bad, "ok": not bad, "leaves": rows}
 
 
 def main(argv=None) -> int:

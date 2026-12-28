@@ -369,6 +369,7 @@ def prep_terms(p: float, root: Path = C.REPO, state: dict | None = None) -> dict
                                             2)
     if state["owed"] in ("nothing", "analysis"):
         return {"kind": C.kinds(root)["prep"], "owed": state["owed"], "state": state, "gpus": 1, "price_per_hour": p,
+                "own_measurements": prep_measured(root),
                 "parts_minutes_expected": {}, "driver_minutes": 0.0, "expected_usd": 0.0,
                 "cap": {"all_in_usd": 0.0, "hard_terminate_minutes": 0.0, "disk_gb": 0},
                 "rule": "nothing to measure on a GPU: no prep request (a completed session's cost is in the committed "
@@ -850,7 +851,10 @@ def proposals(q: dict, root: Path = C.REPO) -> dict:
     pr, tr = q["prep"], q["train"]
     cap_now = float(live.get("project_cap_usd") or 1585.0)
     out = {}
-    out[pr["kind"]] = {**base, "kind": pr["kind"], "gpu_count_max": 1, "project_cumulative_cap_usd": cap_now,
+    if pr.get("owed") in ("nothing", "analysis"):    #: the prep is done: its proposal stays the record it was
+        pass
+    else:
+        out[pr["kind"]] = {**base, "kind": pr["kind"], "gpu_count_max": 1, "project_cumulative_cap_usd": cap_now,
                        "scope": "ONE prep session: the hybrid's untrained init built from the original teacher (width -> "
                                 "depth), gated against Q24's bytes, durable on the relay, smoke-loaded in vLLM; its MOS "
                                 "coefficient's gradient passes on MOS's 8 registered batches and its engineering steps "

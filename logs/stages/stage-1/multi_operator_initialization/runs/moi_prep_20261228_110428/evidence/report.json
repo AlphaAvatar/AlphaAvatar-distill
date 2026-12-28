@@ -1,0 +1,390 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.prep_report/v1",
+ "run_id": "moi_prep_20261228_110428",
+ "started_utc": "2026-12-28T11:25:59Z",
+ "status": "COMPLETE",
+ "attempt_chain": [],
+ "contract": {
+  "derivations": "structure, recurrent config and both designs re-derived equal; the selection consistent (its FFN lists decode to their sha256: no score table on this machine)",
+  "ffn_lists": 36,
+  "ffn_width": 4864,
+  "selection_sha256": "a62883fad3b05bab97a0623243a56c6bb4c23eea445853f7fa1e5e0c4335554f",
+  "structure_sha256": "21d6bcc8dc86625fafb9a70f199674d0a9be5171f107973b3db0d6cdcc3c4a42"
+ },
+ "memory_trace": [
+  {
+   "label": "HOST_OK",
+   "utc": "2026-12-28T11:26:02Z",
+   "current_bytes": 42587238400,
+   "limit_bytes": 187999997952,
+   "peak_bytes": 43576360960,
+   "stat": {
+    "anon": 407171072,
+    "file": 41703546880,
+    "shmem": 8192,
+    "kernel": 472875008,
+    "file_dirty": 15527936,
+    "file_writeback": 0,
+    "active_file": 1252728832,
+    "inactive_file": 40450805760,
+    "unevictable": 0
+   },
+   "events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+   },
+   "disk_free_bytes": 51573260288,
+   "pinned_host": {}
+  },
+  {
+   "label": "INPUTS_FETCHED",
+   "utc": "2026-12-28T11:26:30Z",
+   "current_bytes": 46992449536,
+   "limit_bytes": 187999997952,
+   "peak_bytes": 47079284736,
+   "stat": {
+    "anon": 408412160,
+    "file": 46108729344,
+    "shmem": 8192,
+    "kernel": 474034176,
+    "file_dirty": 336265216,
+    "file_writeback": 0,
+    "active_file": 1261940736,
+    "inactive_file": 44846743552,
+    "unevictable": 0
+   },
+   "events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+   },
+   "disk_free_bytes": 47177543680,
+   "pinned_host": {}
+  },
+  {
+   "label": "BUILD_DONE",
+   "utc": "2026-12-28T11:28:51Z",
+   "current_bytes": 59358588928,
+   "limit_bytes": 187999997952,
+   "peak_bytes": 64084246528,
+   "stat": {
+    "anon": 8571813888,
+    "file": 50287980544,
+    "shmem": 19578880,
+    "kernel": 497790976,
+    "file_dirty": 1134592,
+    "file_writeback": 0,
+    "active_file": 1341140992,
+    "inactive_file": 48927260672,
+    "unevictable": 0
+   },
+   "events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+   },
+   "disk_free_bytes": 43098284032,
+   "pinned_host": {
+    "allocated_bytes.allocated": 1,
+    "allocated_bytes.current": 1,
+    "allocated_bytes.freed": 0,
+    "allocated_bytes.peak": 1
+   }
+  },
+  {
+   "label": "SMOKE_DONE",
+   "utc": "2026-12-28T11:30:57Z",
+   "current_bytes": 60528775168,
+   "limit_bytes": 187999997952,
+   "peak_bytes": 65100128256,
+   "stat": {
+    "anon": 8570425344,
+    "file": 51430457344,
+    "shmem": 19578880,
+    "kernel": 527155200,
+    "file_dirty": 20480,
+    "file_writeback": 0,
+    "active_file": 1806356480,
+    "inactive_file": 49604517888,
+    "unevictable": 0
+   },
+   "events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+   },
+   "disk_free_bytes": 42939142144,
+   "pinned_host": {
+    "allocated_bytes.allocated": 1,
+    "allocated_bytes.current": 1,
+    "allocated_bytes.freed": 0,
+    "allocated_bytes.peak": 1
+   }
+  },
+  {
+   "label": "SMOKE_PASSED",
+   "utc": "2026-12-28T11:30:57Z",
+   "current_bytes": 60528775168,
+   "limit_bytes": 187999997952,
+   "peak_bytes": 65100128256,
+   "stat": {
+    "anon": 8570425344,
+    "file": 51430457344,
+    "shmem": 19578880,
+    "kernel": 527155200,
+    "file_dirty": 20480,
+    "file_writeback": 0,
+    "active_file": 1806356480,
+    "inactive_file": 49604517888,
+    "unevictable": 0
+   },
+   "events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+   },
+   "disk_free_bytes": 42939142144,
+   "pinned_host": {
+    "allocated_bytes.allocated": 1,
+    "allocated_bytes.current": 1,
+    "allocated_bytes.freed": 0,
+    "allocated_bytes.peak": 1
+   }
+  },
+  {
+   "label": "CALIBRATION_LOADED",
+   "utc": "2026-12-28T11:31:15Z",
+   "current_bytes": 62639206400,
+   "limit_bytes": 187999997952,
+   "peak_bytes": 68730617856,
+   "stat": {
+    "anon": 10672103424,
+    "file": 51434115072,
+    "shmem": 19578880,
+    "kernel": 532733952,
+    "file_dirty": 0,
+    "file_writeback": 0,
+    "active_file": 1809481728,
+    "inactive_file": 49605054464,
+    "unevictable": 0
+   },
+   "events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+   },
+   "disk_free_bytes": 42938683392,
+   "pinned_host": {
+    "allocated_bytes.allocated": 1,
+    "allocated_bytes.current": 1,
+    "allocated_bytes.freed": 0,
+    "allocated_bytes.peak": 1
+   }
+  },
+  {
+   "label": "CALIBRATION_DONE",
+   "utc": "2026-12-28T11:37:27Z",
+   "current_bytes": 78036766720,
+   "limit_bytes": 187999997952,
+   "peak_bytes": 86029746176,
+   "stat": {
+    "anon": 13068922880,
+    "file": 64373346304,
+    "shmem": 12904480768,
+    "kernel": 593453056,
+    "file_dirty": 28672,
+    "file_writeback": 0,
+    "active_file": 1863593984,
+    "inactive_file": 49605267456,
+    "unevictable": 0
+   },
+   "events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+   },
+   "disk_free_bytes": 42938458112,
+   "pinned_host": {
+    "allocated_bytes.allocated": 12884901901,
+    "allocated_bytes.current": 12884901901,
+    "allocated_bytes.freed": 0,
+    "allocated_bytes.peak": 12884901901
+   }
+  },
+  {
+   "label": "ENGINEERING_DONE",
+   "utc": "2026-12-28T11:38:48Z",
+   "current_bytes": 78566842368,
+   "limit_bytes": 187999997952,
+   "peak_bytes": 86173245440,
+   "stat": {
+    "anon": 13580292096,
+    "file": 64390422528,
+    "shmem": 12904480768,
+    "kernel": 594694144,
+    "file_dirty": 12288,
+    "file_writeback": 0,
+    "active_file": 1880649728,
+    "inactive_file": 49605283840,
+    "unevictable": 0
+   },
+   "events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+   },
+   "disk_free_bytes": 42938437632,
+   "pinned_host": {
+    "allocated_bytes.allocated": 12884901901,
+    "allocated_bytes.current": 12884901901,
+    "allocated_bytes.freed": 0,
+    "allocated_bytes.peak": 12884901901
+   }
+  }
+ ],
+ "host": {
+  "memory": {
+   "cgroup": "v2",
+   "limit_bytes": 187999997952,
+   "current_bytes": 42587238400,
+   "headroom_bytes": 145412759552
+  },
+  "disk": {
+   "total_bytes": 107374182400,
+   "free_bytes": 51573260288
+  },
+  "need": {
+   "host_bytes": 39213225102,
+   "disk_free_bytes": 17481630350,
+   "peak_stage": "calibration_passes"
+  }
+ },
+ "inputs": {
+  "seconds": 27.9,
+  "bytes": 4392564878,
+  "files_sha256": {
+   "init": {
+    "init/model.safetensors": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
+    "init/config.json": "d9c2db82b99cc38234dc7a3fb33685b68b63bbe8d17c136a30be0fd78edb6e31"
+   },
+   "pack": {
+    "blocks.npz": "4c794692a1d6072ced81c2192aa3493b14dab9a6904132a44645c93107cdbfee",
+    "ladder.json": "aaa6fcb0b708f7665c4e7b4f9c8fe94666f024425075984ecf90250b735d0519",
+    "audit.jsonl": "63ad3c7fbc8dd2ca2ee4992565f4f85f79184487dea15c512f41a9d40fb0b598"
+   }
+  }
+ },
+ "build": {
+  "status": "COMPLETE",
+  "built_by": "moi_prep_20261228_110428"
+ },
+ "gpu_before_smoke": {
+  "cuda": true,
+  "allocated_gib": 0.008,
+  "reserved_gib": 0.02,
+  "free_gib": 43.868,
+  "total_gib": 44.394
+ },
+ "smoke": {
+  "status": "PASS",
+  "problems": []
+ },
+ "identity": {
+  "design_sha256": "af5ab175e72e057a2ff7a230cf73455b77b8ba57e5b4ac98f56b5d74ec3ebff5",
+  "implementation": {
+   "objective": "module_output_relative_squared_error/v1",
+   "files_sha256": {
+    "src/aadistill/training/module_output.py": "a09214c46ffb2e34fae6459552f63b37d1bc7b5a04fafa58aabf0113558503a9",
+    "src/aadistill/training/hidden_state.py": "4a549f28d077fe9accb3ce8bf250812015a766ec42d2aeee2302f8def94f5c68",
+    "src/aadistill/training/train.py": "8bc817289b2fd0a00623110918e286902c6b7224a059c393ac0c6561bf3126af",
+    "src/aadistill/initialization/adapters/recurrent_depth.py": "15adec365922d27938174c81613c841b646124460f85e5e2d4e44a1f58607016",
+    "scripts/stages/stage-1/module_output_supervision/driver.py": "bf6de0c85458c7fd9bf20f3f2a3b8bf618f90d3b2496a022b65ef163e0d1dcfa",
+    "scripts/stages/stage-1/multi_operator_initialization/prep_driver.py": "85b2c1acac26dea7689c7b17a29acfb5aa4e266bd639d8fbd255793fd8a9f505"
+   }
+  },
+  "inputs": {
+   "init_model_safetensors_sha256": "761ba4aae19d18de1afde675f0bb5c32012716a1684c0b00809306eed7bdcd47",
+   "recurrent_config_sha256": "c088b62843e831fd79ed5e16f3c277730f293f8c2c27fb0f054dacbf8e3de448",
+   "pack_files_sha256": {
+    "blocks.npz": "4c794692a1d6072ced81c2192aa3493b14dab9a6904132a44645c93107cdbfee",
+    "ladder.json": "aaa6fcb0b708f7665c4e7b4f9c8fe94666f024425075984ecf90250b735d0519",
+    "audit.jsonl": "63ad3c7fbc8dd2ca2ee4992565f4f85f79184487dea15c512f41a9d40fb0b598"
+   },
+   "teacher_weights_sha256": {
+    "model-00001-of-00003.safetensors": "328a91d3122359d5547f9d79521205bc0a46e1f79a792dfe650e99fc2d651223",
+    "model-00002-of-00003.safetensors": "6cd087b316306a68c562436b5492edbcf6e16c6dba3a1308279caa5a58e21ca5",
+    "model-00003-of-00003.safetensors": "e4bf436957184f4eeb86a80e9db394503f1f56446b2e6b7edeac5b81470f4ca1"
+   }
+  }
+ },
+ "calibration": {
+  "batches": {
+   "0": {
+    "reused": false,
+    "rho": 14.916427925895933
+   },
+   "1212": {
+    "reused": false,
+    "rho": 72.65879723835917
+   },
+   "2425": {
+    "reused": false,
+    "rho": 96.94517500293529
+   },
+   "3637": {
+    "reused": false,
+    "rho": 10.33409885339347
+   },
+   "4850": {
+    "reused": false,
+    "rho": 12.705489031320747
+   },
+   "6063": {
+    "reused": false,
+    "rho": 11.989440110175952
+   },
+   "7275": {
+    "reused": false,
+    "rho": 13.4630931070789
+   },
+   "8488": {
+    "reused": false,
+    "rho": 7.475593280350044
+   }
+  },
+  "parameters_unchanged": true,
+  "refused_optimizer_steps": 0
+ },
+ "engineering": {
+  "module_typical": "OK",
+  "module_worst": "OK"
+ },
+ "engineering_problems": [],
+ "engineering_sha256": "870f88e606bdd6951fdab5c0a1d223ec2f00b465e62cd4315125d94f6dfa1786",
+ "finished_utc": "2026-12-28T11:38:48Z"
+}
