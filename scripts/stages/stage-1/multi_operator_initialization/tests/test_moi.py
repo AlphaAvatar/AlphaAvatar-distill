@@ -395,6 +395,39 @@ def test_the_train_driver_takes_the_launcher_from_the_sessions_kind():
     assert TD.launcher_of(HYBRID, "moi_train")[0].VARIANT.key == "MOI"
 
 
+def test_the_train_driver_reads_its_artifact_under_the_kinds_study(tmp_path, monkeypatch):
+    """moi_train attempt 1 (2026-12-28): the Q24 + MOS arm's driver picked the loader by the ARM (MOS), and MOS's
+    loader refused ``moi_train``, so the pair aborted 5 s in. The driver's own `read_authorization` (main's one
+    caller) must read a moi_train artifact under MOI for both arms, and an arm's own kind under its own study; only
+    the study's loader is stubbed, to record which study read the file."""
+    from shared import study_engineering as SE
+    from stages.depth_merge import train_driver as TD
+
+    class Read(Exception):
+        pass
+
+    seen = []
+
+    def loader(study, path, **kw):
+        seen.append(study.key)
+        raise Read(study.key)
+
+    monkeypatch.setattr(SE, "load_authorization", loader)
+    for kind, arm, want in (("moi_train", "mos_q24", "MOI"), ("moi_train", HYBRID, "MOI"),
+                            ("mos_train", "mos_q24", "MOS")):
+        p = tmp_path / f"{kind}_{arm}.json"
+        p.write_text(json.dumps({"stage_conditions": {"kind": kind}}))
+        with pytest.raises(Read, match=want):
+            TD.read_authorization(p, arm)
+    assert seen == ["MOI", "MOI", "MOS"]
+    #: a kind that trains no such arm is refused before any loader reads the file
+    p = tmp_path / "wrong.json"
+    p.write_text(json.dumps({"stage_conditions": {"kind": "faa_train"}}))
+    with pytest.raises(TD.DriverError):
+        TD.read_authorization(p, "mos_q24")
+    assert seen == ["MOI", "MOI", "MOS"]
+
+
 def test_the_hybrids_engine_check_record_lives_with_its_experiment():
     from stages.depth_recurrence import engine_check as EC
     assert EC.record_path(HYBRID) == f"logs/stages/stage-1/multi_operator_initialization/engine_check_{HYBRID}.json"
@@ -423,9 +456,14 @@ def test_the_prep_proposal_prices_at_the_launchers_own_arithmetic():
     assert got["all_in"]["all_in_usd"] == k["per_session_hard_cap_usd"] and prop["status"] == "proposed"
     t = C.read_json(C.PLANS / "proposal_moi_train.json")
     assert t["gpu_count_max"] == 2 and t["kinds"]["moi_train"]["max_price_per_pod_hour"] == 2.22
-    assert t["project_cumulative_cap_usd"] > C.read_json(
-        REPO / "logs/stages/stage-1/module_output_supervision/budget/approvals/mos_train_grant.json")[
+    #: the CURRENT project cap (what a raising grant records as the cap it replaces) and the cap the request needs,
+    #: apart: the first moi_train grant took the needed cap as the replaced one, and `derive_budget.latest_project_cap`
+    #: could not order the day's caps (2026-12-28); whatever grants exist, the newest cap resolves
+    mos_cap = C.read_json(REPO / "logs/stages/stage-1/module_output_supervision/budget/approvals/mos_train_grant.json")[
         "project_cumulative_cap_usd"]
+    assert t["project_cumulative_cap_usd"] >= mos_cap and t["project_cap_needed_usd"] > mos_cap
+    from maintenance.consolidation import derive_budget as DB
+    assert DB.latest_project_cap(REPO, None)["cap_usd"] >= t["project_cumulative_cap_usd"]
 
 
 def test_the_registered_analysis_reads_the_completed_seed_1_sets():

@@ -88,6 +88,25 @@ def launcher_of(arm: str, kind: str | None = None):
     return L, kind
 
 
+
+def read_authorization(path, arm: str):
+    """The session's artifact read under the study of the KIND it names (`launcher_of`), with that kind: an arm of one
+    study that a later study's kind trains (Q24 + MOS under MOI's ``moi_train``) is read under the kind's study, never
+    its own. moi_train attempt 1 (2026-12-28) died 5 s in: the arm's own study (MOS) picked the loader, and MOS's loader
+    refused ``moi_train`` before the kind was looked at. The name in the file only picks the loader; that loader's
+    checks (its sha256, the kind among its study's kinds) decide, and the kind it verified must be the one that
+    picked it."""
+    try:
+        named = (json.loads(Path(path).read_text()).get("stage_conditions") or {}).get("kind")
+    except (OSError, ValueError):
+        named = None                             #: the loader refuses a missing or unreadable artifact itself
+    L, kind = launcher_of(arm, named)
+    auth = L.Authorization.load(path)
+    got = (getattr(auth, "stage_conditions", None) or {}).get("kind")
+    if got != kind:
+        raise DriverError(f"the artifact read names kind {got!r}; its loader was chosen for {kind!r}")
+    return L, kind, auth
+
 def write_recurrent_config(u: dict, student_path: Path) -> dict:
     """The plan's recurrent config text over the base's ``config.json`` (atomically), checked by sha256."""
     from stages.teacher_parent_initialization import relay as R
@@ -275,10 +294,9 @@ def main(argv=None) -> int:
             #: arm's runners keep SOB1's environment exactly (no plugin imported into vLLM's processes)
             os.environ["PYTHONPATH"] = vllm_plugin_pythonpath(REPO, os.environ.get("PYTHONPATH"))
         record["vllm_plugin_on_pythonpath"] = DC.is_recurrent(arm)
-        L, _ = launcher_of(arm)
-        auth = L.Authorization.load(a.authorization)
-        #: the kind is the authorization's own (a later seed's kind trains the same arm), never a default
-        L, kind = launcher_of(arm, (getattr(auth, "stage_conditions", None) or {}).get("kind"))
+        #: the kind is the authorization's own (a later seed's or a later study's kind trains the same arm), never a
+        #: default, and it picks the study that reads the artifact
+        L, kind, auth = read_authorization(a.authorization, arm)
         want, got = L.VARIANT.design_for(kind, arm), (plan.get("training_design") or {}).get("path")
         if want != got:
             own = "the arm's own design"

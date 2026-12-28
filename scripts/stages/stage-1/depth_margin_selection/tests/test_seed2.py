@@ -205,6 +205,9 @@ def _run_driver_to_the_contract(tmp_path, monkeypatch, kind: str, plan: Path) ->
     def stop(*a, **k):
         raise RuntimeError("stopped before the teacher (test)")
     monkeypatch.setattr(teacher_cache, "local_snapshot", stop)
+    #: the artifact's file names its kind: the driver reads it to pick the study that loads it (`read_authorization`)
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    (tmp_path / "a.json").write_text(json.dumps({"stage_conditions": sc}))
     before = {k: getattr(SC, k) for k in ("DESIGN", "SELECTION", "STRUCTURES", "LOGS")}
     try:
         TDR.main(["--authorization", str(tmp_path / "a.json"), "--out", str(tmp_path / "out"), "--status",

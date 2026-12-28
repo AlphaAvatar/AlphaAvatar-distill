@@ -1,7 +1,8 @@
 # Run a new driver's entry points as the session runs them: from fresh directories and a fresh process, as the script it is
 
 - **Date:** 2026-12-18 (UTC), twice in U-FL-Merge's first build; a third time 2026-12-26 (MOS's first diagnostic); a
-  fourth and a fifth 2026-12-28 (MOI's first two prep attempts)
+  fourth and a fifth 2026-12-28 (MOI's first two prep attempts); a sixth 2026-12-28 (MOI's first pair
+  training attempt)
 - **Status:** repaired (`ufl_merge_build.main` creates `--work`; `ufl_merge.py`'s `__main__` runs the package
   module's `main`; `prep_driver.main` fills the adapter registry), each with a regression test and a mutation that
   reproduces the real failure
@@ -19,6 +20,9 @@
      (`logs/stages/stage-1/multi_operator_initialization/runs/moi_prep_20261228_094253/evidence/report.json`).
   5. `moi_prep_20261228_103258`: past the teacher's load, the mapping's save through SOB1's `phase1_driver.
      save_mapping` asked SOB1's bound design whether the MOI arm declares a residual width (`KeyError` on the arm).
+  6. `moi_train_20261228_135952`: the Q24 + MOS arm's training driver picked the authorization's loader by its ARM
+     (MOS) before reading the kind; MOS's loader refused `moi_train` 5 s in, and the pair aborted
+     (`logs/stages/stage-1/multi_operator_initialization/budget/decisions.md`).
 - **Applies to:** every new pod driver and every dev-box CLI that computes or compares an identity.
 - **Cost:**
   1. $0.9927 and one attempt. Nothing was lost: the statistics, every pair and the takeover were reused, and
@@ -29,6 +33,8 @@
      the next attempt's registered bound outside the grant ($0.1155 short).
   5. $0.1513 (8.23 min, 51 s after setup; nothing saved); the raised ceiling again short for the next attempt
      ($0.1513).
+  6. $0.6661 (18.1 min, 5 s after the driver started, after a 5 h wait for stock at $0); the kind's envelope then
+     funded one more full window only at the provider's list price.
 
 ## What happened
 
@@ -67,6 +73,13 @@ A helper borrowed from another study (SOB1's mapping save) reads THAT study's bo
 unit-tested where it lives, and the MOI build was tested in pieces; `build` itself, which strings the helpers
 together under MOI's records, had never run anywhere before the pod.
 
+## Cause, the sixth time
+
+MOI's pair is the first to train an arm of ANOTHER study (MOS's `mos_q24`) under a new study's kind. The test
+checked the function the driver should call (`launcher_of(arm, kind)`), not the driver: `main` looked the
+loader up by the arm first and asked for the kind only after loading. A new session shape (an arm under a kind
+its own study does not have) reached a line that every earlier shape passed by coincidence.
+
 ## Lesson
 
 A test of a new driver or CLI runs its entry point as the session invokes it: through `main`, on directories that
@@ -84,6 +97,9 @@ script it is when it computes an identity.
   in. Its pieces passing is not the phase passing: helpers borrowed from another study read that study's state.
 - Process-global state (a registry, an environment variable, a cwd) is tested in a fresh interpreter (a subprocess
   that first asserts the state is empty, then runs the entry point): a pytest process has usually filled it already.
+- When a session gives an existing driver a new shape (an arm under another study's kind, a new pair), run its
+  `main` once per arm with the real artifact and the committed plan up to the first expensive call before the
+  pod (`read_authorization` and every gate after it run real).
 - Run the driver's `main` with fresh `--out` / `--work` paths to the end of each phase. A relay stand-in uses
   `scratch` and `dest` as `relay.put` / `get` / `verify` do.
 - A CLI that computes, stamps or compares a code identity runs the package module (`__main__` delegates to the

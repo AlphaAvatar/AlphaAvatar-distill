@@ -251,3 +251,26 @@
   freed exactly as computed. Live 13:55:52Z: relay 61.42 GiB free (26.09 used), dev box 30.68 GiB free.
 - Re-quote (live 13:56:56Z): moi_train expected $50.21 (1,340.5 pod-minutes, the faster arm idle 101.3 min, $1.87),
   cap $63.5329; the relay fits the pair's 60.26 GiB (slack 1.16 GiB); container disk 191.1 of 200 GB.
+
+## 2026-12-28 (UTC) — moi_train attempt 1 failed 5 s into the pair (engineering); repaired; attempt 2 at the provider's list price
+
+- `moi_train_20261228_135952`: 61 capacity refusals ($0) from 14:02Z; pod `md563gqfvc02lb` created 19:08:07Z in
+  EU-NL-1 at $2.18/h (2 x secure L40S); setup 3.4 min; driver started 19:16:20Z. The Q24 + MOS seed-20260801 arm
+  (GPU 1) died at 19:16:22Z: `train_driver.main` picked the authorization's loader by the ARM (`launcher_of(arm)`:
+  MOS), and MOS's loader refused kind `moi_train` ("not a kind of MOS"). The pair aborted; the hybrid's engine check
+  had PASSED (19:23:02Z) and it stopped at its barrier. Pod deleted 19:26:11Z, provider confirms gone: 18.1 min,
+  $0.6661 all-in ($0.6578 GPU + $0.0083 container disk). Nothing trained, nothing to reuse.
+- Cause: MOI's pair is the first that trains an arm of ANOTHER study (MOS's `mos_q24`) under a new study's kind; the
+  existing test checked `launcher_of(arm, kind)`, not the driver's real call, which looked up the class before the
+  kind. Repair: `train_driver.read_authorization` reads the kind the file names, picks that study's loader, and
+  requires the loaded kind to be the one that picked it; regression test with a mutation that reproduces the failure
+  (`test_moi.py::test_the_train_driver_reads_its_artifact_under_the_kinds_study`); DMS seed 2's driver harness now
+  writes the artifact file it stands in for. No science, plan, coefficient or stopping rule changed.
+- Money: the kind envelope leaves $62.8668 ($63.5329 - $0.6661). The pair's unshortened window (1,564.7 driver
+  minutes, hard bound 1,696.1 min) prices at $63.5329 all-in at the granted $2.22/h ceiling, $62.9675 at $2.20/h and
+  $62.4021 at $2.18/h -- the provider's list price for two secure L40S (2 x $1.09), the price attempt 1 was drawn at.
+  Attempt 2 is issued at --max-price 2.18 (inside the granted <= $2.22/h), the same window and plan; nothing
+  shortened, no cap raised. After it, $0.46 of the envelope is left: a third full window would not fit, so
+  before the launch the real driver's `main` is run on the dev box for BOTH arms with attempt 2's real artifact and
+  the committed plans, up to the training call (only the teacher lookup, the GPU engine check and the trainer stood
+  in).
