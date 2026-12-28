@@ -1,0 +1,14 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.readiness/v1",
+ "kind": "moi_prep",
+ "checked_utc": "2026-12-28T11:04:39Z",
+ "ok": true,
+ "problems": [],
+ "checks": {
+  "derivations": [],
+  "resources": [],
+  "owed": [],
+  "account": [],
+  "dev_box": []
+ }
+}
