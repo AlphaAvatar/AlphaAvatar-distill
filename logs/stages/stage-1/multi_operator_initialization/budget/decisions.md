@@ -97,3 +97,25 @@
 - Report: `docs/stages/stage-1/multi_operator_initialization/PREPARATION.md`.
 - Not decided here: the grants, the project cap, the top-up, the relay option, any retirement or relocation.
 - Revisit when: the maintainer reviews the revised preparation (moi_prep first; moi_train after the prep's review).
+
+## 2026-12-28 (UTC) — moi_prep authorized; the takeover's source verification and the quote's accounting corrected first
+
+- Context: the maintainer's brief of 2026-12-28 (second): the science unchanged (moi_ffn4864_q24_u28; Q24 + MOS seed
+  20260801 at 3.8; round 2 registered only). First repair the takeover's source verification and correct the quote;
+  then, with the checks passing and the live quote inside it, issue and run `moi_prep` without stopping for ordinary
+  engineering repairs. Authorized: kind `moi_prep`, per-session cap $1.5243, the kind's cumulative cap $1.5243 over
+  every attempt and redraw, teardown reserve $1.00 (closeout only), one secure L40S at most $1.11/h for the pod, 100 GB
+  Container Disk, no network volume, any datacenter passing the existing admission. NOT authorized: moi_train, round
+  2, a top-up, a project-cap change, any relocation or retirement (storage option A stays the direction for later).
+- Decision:
+  1. Takeover (`prep_driver.source_chain` / `take_over`): with a manifest every taken file must be one it names at the
+     bytes it names (report.json and restored.json included), the takeover record's and the report's run must be the
+     manifest's source run, report and takeover record must agree on run and chain; everything is checked BEFORE any
+     file is left behind or any run admitted; a refused source leaves none of its files. Directory sources keep the
+     same record checks without the hashes.
+  2. Quote: the dev box's prep evidence is deducted only while still to be written (`dev_box_writes`); setup's disk is
+     the MEASURED footprint (55,778,963,456 bytes at mos_numerics_20261226_170807's gate, teacher included) and the
+     teacher is never added beside it (pair peak 191.1 GB, prep quota 73.3 GB); an init counts as on the relay only
+     when the live listing shows every bound file at its identity (`presence`).
+  3. Live 2026-12-28T09:40:52Z: committed $1,568.0867, $16.9133 left under $1,585, balance $16.9376, no pod, no
+     volume; moi_prep expected $0.63, cap $1.5243 (= the authorization): issue.

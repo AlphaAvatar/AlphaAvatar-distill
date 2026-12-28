@@ -628,18 +628,22 @@ def test_the_admission_and_the_driver_gate_read_one_host_plan(monkeypatch, tmp_p
 
 def test_container_disk_is_counted_in_bytes_from_the_object_records():
     """Repair 6: one unit throughout; the Q24 init is its record's 4,057,773,410 bytes (it once entered as 4.06
-    bytes), the teacher its identity record's shards."""
+    bytes); setup is the MEASURED footprint after setup (55,778,963,456: total less free at MOS numerics' gate), which
+    holds the teacher's weights -- the teacher is never added beside it."""
     from stages.multi_operator_initialization import prep_driver as PD
     from stages.multi_operator_initialization import quote as Q
     x = Q.disk_inputs()
-    assert x["q24_init"]["bytes"] == 4_057_773_410 and x["teacher"]["bytes"] == 8_044_982_000
+    assert x["q24_init"]["bytes"] == 4_057_773_410 and x["teacher_inside_setup"]["bytes"] == 8_044_982_000
+    assert x["setup"]["bytes"] == 107_374_182_400 - 51_595_218_944 and x["setup"]["source"].startswith("MEASURED")
+    assert "teacher" not in x
     v = {k: y["bytes"] for k, y in x.items()}
     cd = Q.container_disk({})
-    assert cd["pair"]["peak_bytes"] == v["setup"] + v["teacher"] + sum(
+    assert cd["pair"]["peak_bytes"] == v["setup"] + sum(
         v[f"{a}_init"] + 2 * v[f"{a}_save_point"] + 2 * v[f"{a}_final"] + v["evaluation_working_set"]
         for a in ("hybrid", "q24"))
     plan = PD.resource_plan()["disk"]
     assert cd["prep"]["peak_bytes"] == plan["quota_need_bytes"] and plan["peak_bytes"] > v["hybrid_init"] * 2
+    assert PD.resource_plan()["inputs"]["setup_disk_bytes"]["value"] == v["setup"]
     assert all(c["fits"] for c in (cd["pair"], cd["prep"], *cd["one_arm"].values()))
 
 
@@ -665,11 +669,10 @@ def test_the_prep_is_priced_for_what_is_still_owed(tmp_path):
     rp = tmp_path / "init_record.json"
     rp.write_text(json.dumps(rec))
     st = {**base, "owed": "measurement", "persisted_inits": [{"record": str(rp), "legal_but_for_the_smoke_check": True}]}
-    ib = Q.init_bytes(state=st)
-    assert ib["bytes"] == 4_045_001_500 and ib["on_relay"] and ib["source"].startswith("MEASURED")
-    need = Q.relay_need(state=st)
-    assert need["prep_bytes"] == 0 and need["prep_admission_bytes"] == 0
-    fresh = Q.relay_need(state=base)
+    #: on the relay only when the LIVE listing shows every file at its identity; never from the record alone
+    assert not Q.init_bytes(state=st)["on_relay"]
+    assert Q.init_bytes(state=st)["records"][0]["presence"]["status"] == "UNVERIFIED"
+    fresh = Q.relay_need(state=base, tree={})
     assert fresh["prep_bytes"] == Q.init_bytes(state=base)["bytes"] > 0
     assert fresh["prep_admission_bytes"] > fresh["prep_bytes"]          #: the prep's margin, before its upload only
 
@@ -714,3 +717,132 @@ def test_the_issue_and_closeout_checks_refuse_at_their_own_gates(tmp_path):
     assert {"init", "engineering"} <= set(got["unfinished"]) and any(k.startswith("batch:") for k in got["unfinished"])
     doc = C.read_json(tmp_path / got["record"])
     assert doc["kind"] == "moi_prep" and doc["status"] == "INCOMPLETE"
+
+
+def _archive_of(tmp_path, out: Path, run: str, name: str, *, after=None) -> Path:
+    """``out`` archived the launcher's way under source run ``run``; ``after(out)`` runs between the manifest and the
+    archive (a change the manifest does not know)."""
+    from stages.depth_merge import session as S
+    from stages.multi_operator_initialization import launch as L
+    from stages.teacher_parent_initialization import launch as TL
+    man = S.resume_manifest(L.VARIANT, "moi_prep", None, out, run)
+    if after is not None:
+        after(out)
+    return TL.resume_archive(out.parent.parent, tmp_path / f"{name}.tgz", out=out, manifest=man)
+
+
+def _secured(tmp_path, name: str) -> Path:
+    out = tmp_path / name / "store" / "out"
+    out.mkdir(parents=True)
+    return out
+
+
+def test_a_takeover_record_of_another_run_than_the_manifests_source_is_refused(tmp_path):
+    """The manifest names B, the takeover record (its bytes the manifest's) is run C's: refused before any run is
+    admitted, and none of the source's files stays."""
+    from stages.multi_operator_initialization import prep_driver as PD
+    out = _secured(tmp_path, "b")
+    _prior_attempt(out, "moi_prep_A")
+    (out / "report.json").unlink()
+    C.write_json(out / "restored.json", {"schema": PD.RESTORED_SCHEMA, "run_id": "moi_prep_C",
+                                         "source_runs": ["moi_prep_A"], "problems": []})
+    tgz = _archive_of(tmp_path, out, "moi_prep_B", "b_with_c_record")
+    dest = tmp_path / "taken"
+    with pytest.raises(PD.Stop, match="restored.json is run 'moi_prep_C''s"):
+        PD.take_over(tgz, dest, "moi_prep_D")
+    rec = C.read_json(dest / "restored.json")
+    assert rec["problems"] and rec["source_runs"] == [] and rec["run_id"] == "moi_prep_D"
+    assert sorted(q.name for q in dest.rglob("*") if q.is_file()) == ["restored.json"]
+
+
+def test_a_report_changed_after_the_manifest_is_refused(tmp_path):
+    """report.json's attempt_chain extended after the manifest (its sha256 not updated): refused -- the chain is never
+    widened from bytes the manifest does not vouch for."""
+    from stages.multi_operator_initialization import prep_driver as PD
+    out = _secured(tmp_path, "a")
+    _prior_attempt(out, "moi_prep_A")
+
+    def widen(o):
+        r = C.read_json(o / "report.json")
+        r["attempt_chain"] = ["moi_prep_FOREIGN"]
+        C.write_json(o / "report.json", r)
+    tgz = _archive_of(tmp_path, out, "moi_prep_A", "a_widened", after=widen)
+    with pytest.raises(PD.Stop, match="report.json"):
+        PD.take_over(tgz, tmp_path / "taken", "moi_prep_B")
+    #: the same report widened BEFORE the manifest (its bytes vouched for) still names another run's chain than the
+    #: source's own takeover record would: a report alone is the source's, so it stands only as the source run's
+    out2 = _secured(tmp_path, "a2")
+    _prior_attempt(out2, "moi_prep_X")
+    tgz2 = _archive_of(tmp_path, out2, "moi_prep_A", "a_other_run")
+    with pytest.raises(PD.Stop, match="report.json is run 'moi_prep_X''s"):
+        PD.take_over(tgz2, tmp_path / "taken2", "moi_prep_B")
+
+
+def test_a_lawful_a_b_c_chain_passes_also_without_the_middle_attempts_report(tmp_path):
+    """A -> B -> C through the real entry point: B took A over (its takeover record) and either wrote its report or
+    died before it; C inherits [B, A] both ways, and neither the old reports nor the old engineering arrive as C's
+    completion evidence."""
+    from stages.multi_operator_initialization import launch as L
+    from stages.multi_operator_initialization import prep_driver as PD
+    a = _secured(tmp_path, "a")
+    _prior_attempt(a, "moi_prep_A")
+    tgz_a = _archive_of(tmp_path, a, "moi_prep_A", "a")
+    for with_report in (True, False):
+        b = _secured(tmp_path, f"b_{with_report}")
+        rc = PD.main(["--run-id", "moi_prep_B", "--out", str(b), "--work", str(tmp_path / "w"),
+                      "--status", str(tmp_path / "s"), "--resume", str(tgz_a), "--check-only"])
+        assert rc == 0 and C.read_json(b / "restored.json")["source_runs"] == ["moi_prep_A"]
+        C.write_json(b / "calibration/engineering.json", {"run_id": "moi_prep_B", "cases": {}})
+        if not with_report:
+            (b / "report.json").unlink()
+        tgz_b = _archive_of(tmp_path, b, "moi_prep_B", f"b_{with_report}")
+        c = tmp_path / f"c_{with_report}"
+        rc = PD.main(["--run-id", "moi_prep_C", "--out", str(c), "--work", str(tmp_path / "w"),
+                      "--status", str(tmp_path / "s"), "--resume", str(tgz_b), "--check-only"])
+        rep = C.read_json(c / "report.json")
+        assert rc == 0 and rep["attempt_chain"] == ["moi_prep_B", "moi_prep_A"], with_report
+        assert rep["status"] == "CHECK_ONLY" and rep["run_id"] == "moi_prep_C"
+        assert not (c / "calibration/engineering.json").exists()
+        assert (c / HYBRID / "init_record.json").is_file()
+        assert L.prep_completion(c)["report"].startswith("the driver's report is 'CHECK_ONLY'")
+
+
+def test_an_init_counts_as_on_the_relay_only_when_the_live_listing_shows_it(tmp_path):
+    """Quote correction 3: a legal durable record counts as written only when every file it binds is in the live
+    listing at its identity (weights by LFS sha256, the rest by size); missing, other or unread -> reported, counted
+    as a write still to come."""
+    from stages.multi_operator_initialization import quote as Q
+    w = "ab" * 32
+    rec = {"relay": {"init": {"prefix": "p/init", "files_sha256": {"init/model.safetensors": w, "init/config.json": "c"},
+                              "bytes": {"init/model.safetensors": 4_044_000_000, "init/config.json": 1_500}},
+                     "mapping": {"prefix": "p/init", "files_sha256": {"mapping/mapping.json": "m"},
+                                 "bytes": {"mapping/mapping.json": 1_000_000}}}}
+    rp = tmp_path / "init_record.json"
+    rp.write_text(json.dumps(rec))
+    good = {"p/init/init/model.safetensors": {"oid": w, "size": 4_044_000_000},
+            "p/init/init/config.json": {"oid": None, "size": 1_500},
+            "p/init/mapping/mapping.json": {"oid": None, "size": 1_000_000}}
+    assert Q.presence(rec, good)["status"] == "PRESENT"
+    assert Q.presence(rec, {k: v for k, v in good.items() if "mapping" not in k})["status"] == "MISSING"
+    assert Q.presence(rec, {**good, "p/init/init/model.safetensors": {"oid": "cd" * 32, "size": 1}})["status"] == \
+        "MISMATCH"
+    assert Q.presence(rec, None)["status"] == "UNVERIFIED"
+    st = {**Q.prep_state(), "owed": "measurement",
+          "persisted_inits": [{"record": str(rp), "legal_but_for_the_smoke_check": True}]}
+    on = Q.relay_need(state=st, tree=good)
+    assert on["init"]["on_relay"] and on["init"]["bytes"] == 4_045_001_500 and on["prep_bytes"] == 0
+    for tree in (None, {k: v for k, v in good.items() if "mapping" not in k}):
+        off = Q.relay_need(state=st, tree=tree)
+        assert not off["init"]["on_relay"] and off["prep_bytes"] > 0 and off["init"]["records"]
+
+
+def test_written_evidence_is_never_deducted_from_the_dev_box_again():
+    """Quote correction 1: a prep that is complete or analyzed owes no further dev-box write (its evidence is in the
+    live free space); one not run or not complete owes a session's bound; the pair owes its bound."""
+    from stages.multi_operator_initialization import quote as Q
+    base = Q.prep_state()
+    for owed, prep_left in (("everything", 0.5), ("measurement", 0.5), ("analysis", 0.0), ("nothing", 0.0)):
+        w = Q.dev_box_writes(state={**base, "owed": owed})
+        assert w["moi_prep"]["still_to_write_bytes"] == int(prep_left * 2 ** 30), owed
+        assert w["moi_train"]["still_to_write_bytes"] == int(1.5 * 2 ** 30)
+        assert w["moi_prep"]["written_bytes"] >= 0

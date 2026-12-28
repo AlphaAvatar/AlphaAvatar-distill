@@ -112,14 +112,44 @@ def session_parts(key: str, root: Path = C.REPO) -> dict:
                       "driver.status on the dev box"}
 
 
+def measured_step_ratio(root: Path = C.REPO) -> dict | None:
+    """The hybrid's step against Q24 + MOS's, MEASURED once the prep session's engineering stands: the median of its
+    typical-case steps (``results/moi_calibration.json``, the prep driver's real AdamW steps on one L40S) over the
+    median of MOS's own typical-case steps with the term (``mos_diag_20261226_102213``: the same trainer, recipe, term
+    weight and batches on one L40S). None before (the structure's derived ratio is used then)."""
+    import statistics
+    from stages.multi_operator_initialization import calibration as CAL
+    p = Path(root) / C.rel(CAL.RESULT)
+    if not p.is_file():
+        return None
+    doc = C.read_json(p)
+    if doc.get("engineering_problems") != []:
+        return None
+    h = (doc.get("engineering") or {}).get("module_typical") or {}
+    d = Path(root) / MOS_DIAG
+    scr = Path(C.read_json(d / "closeout/session_completion.json")["scr"])
+    eng = C.read_json(scr / "store/out/module_output_supervision/engineering.json")["cases"]["module_typical"]
+    q = statistics.median(float(x["seconds"]) for x in eng["steps"])
+    if not h.get("median_step_seconds") or not q:
+        return None
+    return {"ratio": float(h["median_step_seconds"]) / q, "hybrid_median_s": float(h["median_step_seconds"]),
+            "q24_mos_median_s": q, "source": f"MEASURED: {C.rel(p)} :: engineering.module_typical over "
+                                             f"{MOS_DIAG.rsplit('/', 1)[1]} :: engineering.module_typical (medians)"}
+
+
 def arm_parts(root: Path = C.REPO) -> dict:
-    """Each arm's parts: the second seed as Q24 + MOS measured; the hybrid derived (module docstring)."""
+    """Each arm's parts: the second seed as Q24 + MOS measured; the hybrid's training scaled by its measured step
+    ratio once the prep session measured it (`measured_step_ratio`; bound x the structure's 1.15), else derived."""
+    from stages.multi_operator_initialization import structure as STR
     st = C.read_json(Path(root) / C.rel(C.STRUCTURE))["hybrid"]
     q, u = session_parts("q24_mos", root), session_parts("ufl_s2", root)
     qm, um = q["minutes"], u["minutes"]
     est = st["estimates"]["step"]
     meas = C.read_json(Path(root) / C.rel(C.STRUCTURE))["measured"]["q24_mos"]["all_in_seconds_per_step"]
     r_exp, r_bound = est["expected_all_in_seconds"] / meas, est["bound_all_in_seconds"] / meas
+    mr = measured_step_ratio(root)
+    if mr is not None:
+        r_exp, r_bound = mr["ratio"], mr["ratio"] * STR.STEP_BOUND_FACTOR
     mos_plan = C.read_json(C.source_path("training_plan", root))["units"][0]["bytes"]
     fb = st["final"]["checkpoint_bytes"]
     sp, fn = fb["save_point"] / mos_plan["save_point"], fb["final_fp32"] / mos_plan["final"]
@@ -129,11 +159,12 @@ def arm_parts(root: Path = C.REPO) -> dict:
               setup_to_train_start=max(qm["setup_to_train_start"], um["setup_to_train_start"]),
               evaluation_thinking=max(qm["evaluation_thinking"], um["evaluation_thinking"]),
               evaluation_non_thinking=max(qm["evaluation_non_thinking"], um["evaluation_non_thinking"]))
-    return {C.hybrid_arm(root): {"minutes": hy, "basis": "DERIVED: Q24 + MOS's measured session, training x the "
-                                                        f"structure's expected step ratio {r_exp:.4f} (bound "
-                                                        f"{r_bound:.4f}); setup-to-train-start (engine check "
-                                                        "included) and both evaluations the larger of Q24 + MOS's and "
-                                                        "U-FL seed 2's; copies by bytes",
+    basis = (f"MEASURED step ratio {r_exp:.4f} ({mr['source']}; bound x {STR.STEP_BOUND_FACTOR})" if mr else
+             f"DERIVED: the structure's expected step ratio {r_exp:.4f} (bound {r_bound:.4f})")
+    return {C.hybrid_arm(root): {"minutes": hy, "basis": f"Q24 + MOS's measured session, training x {basis}; "
+                                                        "setup-to-train-start (engine check included) and both "
+                                                        "evaluations the larger of Q24 + MOS's and U-FL seed 2's; "
+                                                        "copies by bytes", "step_ratio": mr,
                                  "training_ratio_expected": round(r_exp, 5), "training_ratio_bound": round(r_bound, 5),
                                  "training_minutes_bound": round(qm["training"] * r_bound, 2)},
             C.seed2(root)["name"]: {"minutes": dict(qm), "basis": f"MEASURED: {q['run']} (the same structure, init, "
@@ -334,26 +365,58 @@ def prep_terms(p: float, root: Path = C.REPO, state: dict | None = None) -> dict
                     "disk_gb": at["launch"].disk_gb, **at["all_in"]}}
 
 
-def init_bytes(root: Path = C.REPO, state: dict | None = None) -> dict:
-    """The hybrid init's relay bytes: its durable record's (adopted, or persisted by a prep session) when one exists,
-    else derived (``structure.json``: 2P, the config and mapping bounded by `launch.init_relay_bytes`'s 4 MiB) -- and
-    whether they are on the relay already (then in the live usage, never added again)."""
+def presence(rec: dict, tree: dict | None) -> dict:
+    """A durable record's relay copies against the LIVE listing (`relay_tree`, the relay's own LFS identities): every
+    file it binds present at its prefix, a weights file's LFS sha256 the record's, every other file's size the
+    record's. ``status`` PRESENT only then; MISSING / MISMATCH name what is absent or other; UNVERIFIED when no listing
+    was read (never taken as present)."""
+    if tree is None:
+        return {"status": "UNVERIFIED", "why": "no live relay listing was read: never counted as present"}
+    missing, other, present_bytes = [], [], 0
+    for g, r in (rec.get("relay") or {}).items():
+        for k, sha in (r.get("files_sha256") or {}).items():
+            q = f"{r['prefix']}/{k}"
+            x = tree.get(q)
+            if x is None:
+                missing.append(q)
+                continue
+            present_bytes += int(x["size"])
+            if (k.endswith(".safetensors") and x["oid"] != sha) or (
+                    not k.endswith(".safetensors") and int(x["size"]) != int((r.get("bytes") or {}).get(k, -1))):
+                other.append(q)
+    status = "PRESENT" if not missing and not other and rec.get("relay") else ("MISMATCH" if other else "MISSING")
+    return {"status": status, "missing": missing, "other_identity": other, "present_bytes": present_bytes,
+            "rule": "the record's files at their prefix in the live listing; weights by LFS sha256, the rest by size"}
+
+
+def init_bytes(root: Path = C.REPO, state: dict | None = None, tree: dict | None = None) -> dict:
+    """The hybrid init's relay bytes and whether they are on the relay NOW: a legal durable record (adopted, or
+    persisted by a prep session) counts as already written only when the live listing shows every file it binds at
+    its identity (`presence`); a missing, other or unverifiable copy is reported and the init counted as a write still
+    to come. With no legal record: derived (``structure.json``: 2P, the config and mapping bounded by 4 MiB)."""
     from stages.multi_operator_initialization import inits as I
     state = state or prep_state(root)
     arm = C.hybrid_arm(root)
     ap = Path(root) / I.adopted_path(arm)
+    seen = []
     for rp, src in ([(ap, "the adopted init record")] if ap.is_file() and not state["adopted_problems"] else []) + [
             (Path(x["record"]), "a prep session's durable init record") for x in state["persisted_inits"]
             if x["legal_but_for_the_smoke_check"]]:
         rec = C.read_json(rp)
         b = int(sum(sum(int(v) for v in (r.get("bytes") or {}).values()) for r in (rec.get("relay") or {}).values()))
-        return {"bytes": b, "on_relay": True, "source": f"MEASURED: {src} ({rp})"}
+        pres = presence(rec, tree)
+        seen.append({"record": str(rp), "presence": pres})
+        if pres["status"] == "PRESENT":
+            return {"bytes": b, "on_relay": True, "source": f"MEASURED: {src} ({rp}), its copy verified in the live "
+                                                            "listing", "records": seen}
     st = C.read_json(Path(root) / C.rel(C.STRUCTURE))["hybrid"]["final"]
     return {"bytes": int(st["checkpoint_bytes"]["init_bf16"]) + 4 * (1 << 20), "on_relay": False,
-            "source": "DERIVED: structure.json :: hybrid.final.checkpoint_bytes.init_bf16 + 4 MiB (config and mapping)"}
+            "source": "DERIVED: structure.json :: hybrid.final.checkpoint_bytes.init_bf16 + 4 MiB (config and mapping)",
+            "records": seen,
+            "note": "a durable record whose copy is not verified present now is reported here, never counted as there"}
 
 
-def relay_need(root: Path = C.REPO, state: dict | None = None) -> dict:
+def relay_need(root: Path = C.REPO, state: dict | None = None, tree: dict | None = None) -> dict:
     """What each request adds to the relay: the prep session the hybrid's init with its own margin (nothing when the
     init is on the relay already); the pair the two rotations under the relay lock (`depth_merge.session.
     pair_relay_need`, first runs), each object at its admission size, with one registered margin. After the prep the
@@ -362,7 +425,7 @@ def relay_need(root: Path = C.REPO, state: dict | None = None) -> dict:
     from stages.depth_merge import session as S
     from stages.multi_operator_initialization import launch as L
     from stages.multi_operator_initialization import plans as P
-    ib = init_bytes(root, state)
+    ib = init_bytes(root, state, tree)
     plans = {C.hybrid_arm(root): C.read_json(P.hybrid_formal_path() if P.hybrid_formal_path().is_file()
                                              else P.hybrid_expected_path()),
              C.seed2(root)["name"]: C.read_json(P.seed2_path())}
@@ -391,18 +454,18 @@ def relay_need(root: Path = C.REPO, state: dict | None = None) -> dict:
 def disk_inputs(root: Path = C.REPO) -> dict:
     """The container-disk objects in bytes, each from its record where one exists (module docstring)."""
     from stages.multi_operator_initialization import prep_driver as PD
-    mos = C.read_json(Path(root) / PD.NUMERICS)["resources"]["inputs"]
     t = C.read_json(Path(root) / PD.TEACHER_IDENTITY)
+    setup = PD.setup_disk_measured(root)
     q24 = C.read_json(C.source_path("q24_init_record", root))["relay"]["init"]["bytes"]
     hy = C.read_json(Path(root) / C.rel(C.STRUCTURE))["hybrid"]["final"]["checkpoint_bytes"]
     q = C.read_json(C.source_path("training_plan", root))["units"][0]["bytes"]
     fin = C.read_json(Path(root) / RUNS["q24_mos"][0] / f"evidence/{RUNS['q24_mos'][1]}/final.json")["bytes"]
     ib = init_bytes(root)
     return {
-        "setup": {"bytes": int(mos["setup_disk_bytes"]["value"]),
-                  "source": "REUSED (ASSUMED there): module_output_supervision numerics.json :: setup_disk_bytes"},
-        "teacher": {"bytes": int(sum(int(x["size_bytes"]) for x in t["weight_shards"])),
-                    "source": f"MEASURED: {PD.TEACHER_IDENTITY} :: weight_shards"},
+        "setup": {"bytes": int(setup["value"]), "source": setup["source"]},
+        "teacher_inside_setup": {"bytes": int(sum(int(x["size_bytes"]) for x in t["weight_shards"])),
+                                 "source": f"MEASURED: {PD.TEACHER_IDENTITY} :: weight_shards -- setup downloads it, so "
+                                           "it is INSIDE the setup term and never added beside it"},
         "q24_init": {"bytes": int(sum(int(v) for v in q24.values())),
                      "source": "MEASURED: FAA's Q24 init record :: relay.init.bytes"},
         "hybrid_init": {"bytes": ib["bytes"], "source": ib["source"]},
@@ -417,10 +480,10 @@ def disk_inputs(root: Path = C.REPO) -> dict:
 
 
 def container_disk(t: dict, root: Path = C.REPO) -> dict:
-    """The pair pod's derived disk peak against its registered Container Disk (bytes throughout): setup's bound and the
-    teacher once (shared, read-only); per arm its init, two save points during a handoff, its final twice (the
-    trainer's and the evaluation package) and the evaluation's working set. The prep pod's: the prep driver's own
-    disk plan (`prep_driver.resource_plan`)."""
+    """The pair pod's disk peak against its registered Container Disk (bytes throughout): setup's measured footprint
+    once (it holds the teacher's weights: one shared, read-only copy, never counted a second time); per arm its init,
+    two save points during a handoff, its final twice (the trainer's and the evaluation package) and the evaluation's
+    working set. The prep pod's: the prep driver's own disk plan (`prep_driver.resource_plan`)."""
     from stages.multi_operator_initialization import prep_driver as PD
     inp = disk_inputs(root)
     x = {k: v["bytes"] for k, v in inp.items()}
@@ -428,8 +491,8 @@ def container_disk(t: dict, root: Path = C.REPO) -> dict:
            + x["evaluation_working_set"],
            C.seed2(root)["name"]: x["q24_init"] + 2 * x["q24_save_point"] + 2 * x["q24_final"]
            + x["evaluation_working_set"]}
-    pair_peak = x["setup"] + x["teacher"] + sum(arm.values())
-    one = {a: x["setup"] + x["teacher"] + v for a, v in arm.items()}
+    pair_peak = x["setup"] + sum(arm.values())
+    one = {a: x["setup"] + v for a, v in arm.items()}
     plan = PD.resource_plan(root)["disk"]
     reg = C.round_doc(root)["gpu"]["container_disk_gb"]
     return {"inputs": inp,
@@ -588,6 +651,28 @@ def relocation_dry_run(names) -> dict:
     return got
 
 
+def dev_box_writes(root: Path = C.REPO, state: dict | None = None) -> dict:
+    """Per kind, the evidence already written to the dev box (MEASURED: the bytes under the local store of its
+    sessions, in the live free space already) and what is still to be written (its bound, `session.evidence_bound_gib`,
+    while a session of the kind is still owed; nothing once it is not): a prep that is COMPLETE, adopted or analyzed
+    owes no more writes; one not run or not complete owes a session's bound."""
+    from stages.depth_merge import session as S
+    from stages.multi_operator_initialization import launch as L
+    state = state or prep_state(root)
+    store = C.local_store()
+    out = {}
+    for role, kind in C.kinds(root).items():
+        runs = [d for d in sorted(store.iterdir()) if d.is_dir() and d.name.startswith(kind + "_")] \
+            if store.is_dir() else []
+        written = int(sum(q.stat().st_size for d in runs for q in d.rglob("*") if q.is_file() and not q.is_symlink()))
+        owed = (state["owed"] not in ("nothing", "analysis")) if role == "prep" else True
+        out[kind] = {"sessions_on_disk": [d.name for d in runs], "written_bytes": written,
+                     "still_to_write_bytes": int(S.evidence_bound_gib(kind, L.VARIANT) * GIB) if owed else 0,
+                     "rule": "written: measured, already in the live free space; still to write: the kind's evidence "
+                             "bound while a session of it is owed"}
+    return out
+
+
 def storage_plan(relay_live: dict, need: dict, dev: dict, tree: dict, root: Path = C.REPO,
                  state: dict | None = None) -> dict:
     """The relay's and the dev box's space at each stage of the round, the pair's relay shortfall after the prep and
@@ -605,7 +690,10 @@ def storage_plan(relay_live: dict, need: dict, dev: dict, tree: dict, root: Path
         rows.append({"name": k, "prefix": c["prefix"], "what": c["what"], "keep": c["keep"], "options": c["options"],
                      **{x: r[x] for x in ("paths", "listed_bytes", "unique_lfs_objects", "freed_bytes", "freed_gib",
                                           "shared_objects_kept")}})
-    ev = {k: int(S.evidence_bound_gib(k, L.VARIANT) * GIB) for k in C.kinds(root).values()}
+    state = state or prep_state(root)
+    ev = dev_box_writes(root, state)
+    pk, tk = C.kinds(root)["prep"], C.kinds(root)["train"]
+    fut = {pk: ev[pk]["still_to_write_bytes"], tk: ev[tk]["still_to_write_bytes"]}
     reserve = int(L.DEV_BOX_RESERVE_BYTES)
     opts = {}
     for name, o in OPTIONS.items():
@@ -620,33 +708,32 @@ def storage_plan(relay_live: dict, need: dict, dev: dict, tree: dict, root: Path
             "now": {"relay_used_gib": round(used0 / GIB, 2), "relay_headroom_gib": round(head0 / GIB, 2),
                     "dev_box_free_gib": round(free0 / GIB, 2)},
             "after_prep": {"relay_headroom_gib": round(after_prep / GIB, 2),
-                           "dev_box_free_gib": round((free0 - ev[C.kinds(root)["prep"]]) / GIB, 2)},
+                           "dev_box_free_gib": round((free0 - fut[pk]) / GIB, 2)},
             "after_storage_option": {"relay_headroom_gib": round((after_prep + rel["freed_bytes"]) / GIB, 2),
-                                     "dev_box_free_gib": round((dev_after - ev[C.kinds(root)["prep"]]) / GIB, 2)},
+                                     "dev_box_free_gib": round((dev_after - fut[pk]) / GIB, 2)},
             "pair_peak": {"relay_headroom_left_gib": round((after_prep + rel["freed_bytes"] - pair_need) / GIB, 2),
-                          "dev_box_free_left_gib": round((dev_after - ev[C.kinds(root)["prep"]]
-                                                          - ev[C.kinds(root)["train"]]) / GIB, 2)},
+                          "dev_box_free_left_gib": round((dev_after - fut[pk] - fut[tk]) / GIB, 2)},
             "after_the_round": {"relay_headroom_gib": round((after_prep + rel["freed_bytes"]
                                                              - int(need["after_the_round"]["added_bytes"])
                                                              + prep_add) / GIB, 2)}}
         opts[name] = {"relocate": list(o["relocate"]), "retire": list(o["retire"]), "release": rel,
                       "slack_gib": round((rel["freed_bytes"] - short) / GIB, 2), "closes_the_gap": rel["freed_bytes"] >= short,
                       "to_dev_box_bytes": to_dev, "dev_box_free_after_gib": round(dev_after / GIB, 2),
-                      "dev_box_keeps_reserve": dev_after - ev[C.kinds(root)["prep"]] - ev[C.kinds(root)["train"]]
-                      >= reserve,
+                      "dev_box_keeps_reserve": dev_after - fut[pk] - fut[tk] >= reserve,
                       "stages": stages, "relocation_dry_run": dry}
     return {"headroom_now_gib": round(head0 / GIB, 2), "prep_adds_gib": round(prep_add / GIB, 2),
             "headroom_after_prep_gib": round(after_prep / GIB, 2), "pair_need_gib": need["pair"]["need_gib"],
             "shortfall_bytes": max(0, short), "shortfall_gib": round(max(0, short) / GIB, 2), "candidates": rows,
             "options": opts, "preferred": "option_a: the dev-box relocation keeps every weight byte (the maintainer's "
                                           "preference: the existing dev-box migration path first)",
-            "round_objects": round_objects(tree, root, state),
+            "round_objects": round_objects(tree, root, state), "dev_box_writes": ev,
             "reserves_counted_once": {
                 "relay_pair_margin": "the largest arm's registered storage.relay_margin_gib, once, inside pair_need",
                 "relay_prep_margin": "launch.init_relay_bytes' 1 GiB: the prep kind's admission before its upload only; "
                                      "after it the pair is read against the init's bytes, not the margin as well",
-                "dev_box": f"the {reserve / GIB:.0f} GiB reserve once, beside each kind's evidence bound "
-                           f"({ {k: round(v / GIB, 2) for k, v in ev.items()} } GiB)",
+                "dev_box": f"the {reserve / GIB:.0f} GiB reserve once, beside each kind's evidence STILL TO BE "
+                           "WRITTEN (dev_box_writes): a written session's evidence is in the live free space already "
+                           "and is never deducted again",
                 "pair_peak": "rotation peak (two save points per arm during a handoff, under the relay lock) and the "
                              "finals, per `depth_merge.session.pair_relay_need`"},
             "not_done": "nothing is moved, retired or bought in this round; the maintainer chooses; the relay's headroom "
@@ -681,7 +768,8 @@ def quote(live: bool = False, root: Path = C.REPO) -> dict:
     state = prep_state(root)
     t = {"prep": prep_terms(p, root, state), "train": train_terms(p, root)}
     pos = None
-    storage = {"relay": relay_need(root, state), "container_disk": container_disk(t, root),
+    tree = relay_tree() if live else None
+    storage = {"relay": relay_need(root, state, tree), "container_disk": container_disk(t, root),
                "prep_host_memory": {k: v for k, v in PD.resource_plan(root).items() if k != "inputs"}}
     if live:
         from shared import study_engineering as SE
@@ -693,7 +781,7 @@ def quote(live: bool = False, root: Path = C.REPO) -> dict:
         storage["relay"]["live"]["pair_fits_after_prep"] = (r["headroom_bytes"] - storage["relay"]["prep_bytes"]
                                                            >= storage["relay"]["pair"]["need_bytes"])
         dev = STO.dev_box_live()
-        storage["relay_plan"] = storage_plan(r, storage["relay"], dev, relay_tree(), root, state)
+        storage["relay_plan"] = storage_plan(r, storage["relay"], dev, tree, root, state)
         storage["dev_box"] = {k: dev[k] for k in ("path", "free_gib", "utc", "note")}
     return {"schema": SCHEMA, "computed_utc": C.utc(), "price_bound_usd_per_hour": p, **t,
             "funding": funding(t, pos, root), "storage": storage,

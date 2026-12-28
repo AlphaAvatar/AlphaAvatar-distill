@@ -50,7 +50,8 @@ measure its training memory and step time. Nothing is trained, saved as a traine
 with its manifest, `depth_merge.session.stage_resume`), its directory, or the session directory holding it; a missing
 source, an unreadable archive, a manifest of another kind or arm, a file that does not re-hash to its manifest, or a
 source holding none of this driver's evidence REFUSES -- never read as a fresh run. The earlier attempt's own files
-(its report, takeover record and engineering) are left behind once the runs they name are inherited; a durable init
+(its report, takeover record and engineering) are left behind once their bytes and runs verify (`source_chain`:
+the manifest's hashes, the source run's own records) and the runs they name are inherited; a durable init
 record of this tree's identity is not rebuilt (its weights are fetched from their verified relay copy when the
 calibration needs them), a passing smoke record is kept, a batch record made under THIS run's identity by a run of the
 chain is reused. ``report.json`` is written on every path; COMPLETE only when every step is.
@@ -151,9 +152,31 @@ def contract(root: Path = C.REPO) -> dict:
 #: the MOS numerics registration this plan reuses unchanged: setup's measured footprint at the gate, the host and disk
 #: margins, setup's disk bound, the fetched bytes and the pack's arrays
 NUMERICS = "configs/stages/stage-1/module_output_supervision/numerics.json"
-REUSED_INPUTS = ("setup_gate_usage_bytes", "margin_bytes", "setup_disk_bytes", "disk_margin_bytes", "fetch_bytes",
-                 "pack_train_bytes")
+REUSED_INPUTS = ("setup_gate_usage_bytes", "margin_bytes", "disk_margin_bytes", "fetch_bytes", "pack_train_bytes")
 TEACHER_IDENTITY = "configs/stages/stage-2/teacher_modes/teacher_identity.json"
+#: sessions whose driver read the container disk right after setup and before any fetch (total less free = what setup
+#: left on it, the teacher's weights included): MOS numerics' gate, and every MOI prep session's own gate
+SETUP_DISK_RECORDS = ("logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_170807/evidence/"
+                      "module_output_supervision_numerics/report.json :: disk",)
+
+
+def setup_disk_measured(root: Path = C.REPO) -> dict:
+    """Setup's footprint on the container disk, MEASURED: the largest total-less-free any recorded session read at its
+    gate before fetching (`SETUP_DISK_RECORDS`, then each MOI prep run's ``host.disk``). It holds the teacher's
+    weights: never add the teacher beside it."""
+    rows = []
+    for spec in SETUP_DISK_RECORDS:
+        rel, key = spec.split(" :: ")
+        d = C.read_json(Path(root) / rel)[key]
+        rows.append({"record": rel, "used_bytes": int(d["total_bytes"]) - int(d["free_bytes"])})
+    for rp in sorted((Path(root) / C.rel(C.LOGS) / "runs").glob("*/evidence/report.json")):
+        d = ((C.read_json(rp).get("host") or {}).get("disk") or {})
+        if d.get("total_bytes") and d.get("free_bytes") is not None:
+            rows.append({"record": C.rel(rp), "used_bytes": int(d["total_bytes"]) - int(d["free_bytes"])})
+    top = max(rows, key=lambda r: r["used_bytes"])
+    return {"value": top["used_bytes"], "readings": rows,
+            "source": f"MEASURED: {top['record']} (container disk total less free at the driver's gate, before any "
+                      "fetch; the largest of the recorded readings; it includes the teacher's weights setup downloads)"}
 
 
 def resource_inputs(root: Path = C.REPO) -> dict:
@@ -169,6 +192,8 @@ def resource_inputs(root: Path = C.REPO) -> dict:
     n_log = int(st["depth"]["n_logical_layers"])
     out = {k: {"value": int(mos[k]["value"]), "source": f"REUSED from {NUMERICS} :: resources.inputs.{k}: "
                                                          + mos[k]["source"]} for k in REUSED_INPUTS}
+    sd = setup_disk_measured(root)
+    out["setup_disk_bytes"] = {"value": int(sd["value"]), "source": sd["source"]}
     out.update(
         teacher_bf16_bytes={"value": int(sum(int(x["size_bytes"]) for x in t["weight_shards"])),
                             "source": f"MEASURED: {TEACHER_IDENTITY} :: weight_shards size_bytes (the teacher loads "
@@ -795,70 +820,97 @@ def resume_root(resume: Path) -> Path:
     return resume
 
 
-def manifest_problems(out: Path, arm: str, kind: str) -> list[str]:
-    """The archive's manifest (`depth_merge.session.resume_manifest`), when it has one: this kind's, no other arm, no
-    plan, every file it names (an attempt's own files excepted) taken over and re-hashed to it."""
-    from stages.depth_merge import train_driver as TDR
-    m = Path(out) / "resume_manifest.json"
-    if not m.is_file():
-        return []
-    doc = json.loads(m.read_text())
+def manifest_problems(manifest: dict, arm: str, kind: str) -> list[str]:
+    """The archive's manifest (`depth_merge.session.resume_manifest`) is this kind's: it names a source run, no other
+    arm and no plan. Its file hashes are `source_chain`'s."""
     bad = []
-    if doc.get("kind") != kind:
-        bad.append(f"the archive is {doc.get('kind')!r}'s evidence, not {kind}'s")
-    if doc.get("arm") not in (None, arm) or doc.get("plan"):
-        bad.append(f"the archive binds arm {doc.get('arm')!r} or a training plan; {kind}'s binds neither")
-    if bad:
-        return bad
-    files = {k: v for k, v in (doc.get("files_sha256") or {}).items()
-             if k not in ATTEMPT_FILES and not k.startswith(ATTEMPT_DIRS)}
-    missing = sorted(k for k in files if not (Path(out) / k).is_file())
-    if missing:
-        bad.append(f"named by the manifest, not taken over: {missing[:5]}")
-    return bad + TDR.resume_manifest_problems(out, arm, Path(os.devnull))
+    if manifest.get("kind") != kind:
+        bad.append(f"the archive is {manifest.get('kind')!r}'s evidence, not {kind}'s")
+    if manifest.get("arm") not in (None, arm) or manifest.get("plan"):
+        bad.append(f"the archive binds arm {manifest.get('arm')!r} or a training plan; {kind}'s binds neither")
+    if not isinstance(manifest.get("source_run"), str) or not manifest.get("source_run"):
+        bad.append("the archive's manifest names no source run")
+    if not isinstance(manifest.get("files_sha256"), dict):
+        bad.append("the archive's manifest names no files")
+    return bad
 
 
-def inherited_chain(out: Path, taken: list[str], manifest: dict | None) -> list[str]:
-    """The runs an earlier attempt's records may come from, read from that attempt's OWN files before they are left
-    behind (MOS's `driver.inherited_chain`): the manifest's source run; the earlier report's run and its chain; the
-    earlier takeover record's run and its chain, verified first (its schema, a takeover that passed, a list of runs,
-    and in an archive with a manifest the bytes the manifest names)."""
-    chain: list[str] = []
-    if (manifest or {}).get("source_run"):
-        chain.append(manifest["source_run"])
-    if "report.json" in taken:
+def _runs(x) -> bool:
+    return isinstance(x, list) and all(isinstance(r, str) and r for r in x)
+
+
+def source_chain(out: Path, taken: list[str], manifest: dict | None) -> tuple[list[str], list[str]]:
+    """The runs the taken-over records may come from, and why the source does not stand (empty when it does) -- all
+    read and verified BEFORE any file is left behind or any run is admitted:
+
+    * with a manifest: every taken file is one the manifest names, at the bytes it names (the earlier attempt's report
+      and takeover record included: nothing is exempt), and every file it names arrived;
+    * the earlier takeover record (``restored.json``): this driver's schema, a takeover that passed, its run and its
+      list of runs; its run IS the archive's source run (with a manifest);
+    * the earlier report (``report.json``), when it is there: its run is the archive's source run (with a manifest),
+      its chain a list of runs, and -- beside a takeover record -- the same run and the same chain as that record;
+    * without a manifest (a directory): the same record checks, the report's and the takeover record's runs agreeing.
+
+    The chain is the source run, then the runs the source's own takeover record (else its report) inherited."""
+    out = Path(out)
+    bad: list[str] = []
+    names = (manifest or {}).get("files_sha256") or {}
+    src = (manifest or {}).get("source_run")
+    if manifest is not None:
+        here = [r for r in taken if r != "resume_manifest.json"]
+        extra = sorted(r for r in here if r not in names)
+        if extra:
+            bad.append(f"taken over but not named by the archive's manifest: {extra[:5]}")
+        differ = sorted(r for r in here if r in names and C.sha256_file(out / r) != names[r])
+        if differ:
+            bad.append(f"not the bytes the archive's manifest names: {differ[:5]}")
+        missing = sorted(k for k in names if not (out / k).is_file())
+        if missing:
+            bad.append(f"named by the manifest, not taken over: {missing[:5]}")
+
+    def read(rel: str):
+        if rel not in taken:
+            return None
         try:
-            rep = C.read_json(out / "report.json")
+            return C.read_json(out / rel)
         except ValueError as exc:
-            raise Stop(f"the earlier attempt's report is unreadable ({exc})") from exc
-        chain += [x for x in [rep.get("run_id"), *(rep.get("attempt_chain") or [])] if x]
-    if "restored.json" in taken:
-        sp = out / "restored.json"
-        try:
-            doc = C.read_json(sp)
-        except ValueError as exc:
-            raise Stop(f"the earlier attempt's takeover record is unreadable ({exc})") from exc
-        runs, bad = doc.get("source_runs"), []
-        if doc.get("schema") != RESTORED_SCHEMA:
-            bad.append("not a takeover record of this driver")
-        if doc.get("problems"):
+            bad.append(f"the earlier attempt's {rel} is unreadable ({exc})")
+            return None
+    res, rep = read("restored.json"), read("report.json")
+    if res is not None:
+        if res.get("schema") != RESTORED_SCHEMA:
+            bad.append("restored.json is not a takeover record of this driver")
+        if res.get("problems"):
             bad.append("the earlier attempt's own takeover was refused")
-        if not doc.get("run_id") or not isinstance(runs, list) or not all(isinstance(x, str) and x for x in runs):
-            bad.append("it names no run or no list of runs")
-        if manifest is not None and (manifest.get("files_sha256") or {}).get("restored.json") != C.sha256_file(sp):
-            bad.append("its bytes are not the ones the archive's manifest names")
-        if bad:
-            raise Stop(f"the earlier attempt's takeover record does not stand: {bad}")
-        chain += [doc["run_id"], *runs]
-    return list(dict.fromkeys(chain))
+        if not isinstance(res.get("run_id"), str) or not res.get("run_id") or not _runs(res.get("source_runs")):
+            bad.append("restored.json names no run or no list of runs")
+        elif src is not None and res["run_id"] != src:
+            bad.append(f"restored.json is run {res['run_id']!r}'s, the archive's source run is {src!r}")
+    if rep is not None:
+        chain_ok = _runs(rep.get("attempt_chain") or [])
+        if not isinstance(rep.get("run_id"), str) or not rep.get("run_id") or not chain_ok:
+            bad.append("report.json names no run or no list of runs")
+        elif src is not None and rep["run_id"] != src:
+            bad.append(f"report.json is run {rep['run_id']!r}'s, the archive's source run is {src!r}")
+        elif res is not None and isinstance(res.get("run_id"), str) and (
+                rep["run_id"] != res["run_id"] or list(rep.get("attempt_chain") or []) != res.get("source_runs")):
+            bad.append("report.json and restored.json do not name the same run and chain")
+    owner = src or (res or {}).get("run_id") or (rep or {}).get("run_id")
+    inherited = (res.get("source_runs") if res is not None and _runs(res.get("source_runs")) else
+                 list(rep.get("attempt_chain") or []) if rep is not None and _runs(rep.get("attempt_chain") or [])
+                 else [])
+    chain = [x for x in [owner, *inherited] if isinstance(x, str) and x]
+    return list(dict.fromkeys(chain)), bad
 
 
 def take_over(resume: Path, out: Path, run_id: str | None = None, root: Path = C.REPO) -> dict:
     """An earlier attempt's secured evidence into this attempt's ``out`` at the same relative paths (module docstring;
     `teacher_parent_initialization.train_driver.take_over` copies, never over a file, never a live stream). Refused --
-    never read as nothing to resume -- for a missing source, an unreadable archive or one that is not a tar, a failed
-    manifest, an unverifiable takeover record, or a source with none of this driver's evidence. The takeover record
-    (``restored.json``, with this attempt's ``run_id``) is written before anything is measured."""
+    never read as nothing to resume -- for a missing source, an unreadable archive or one that is not a tar, a manifest
+    of another kind or arm, a source whose files or run do not verify (`source_chain`), or a source with none of this
+    driver's evidence. Every check runs BEFORE the earlier attempt's own files are left behind and before its runs
+    are admitted; a refused source leaves none of its files here. The takeover record (``restored.json``, with this
+    attempt's ``run_id``) is written before anything is measured."""
     import tarfile
     from stages.teacher_parent_initialization import train_driver as TD
     resume, out = Path(resume), Path(out)
@@ -881,24 +933,31 @@ def take_over(resume: Path, out: Path, run_id: str | None = None, root: Path = C
     before = files()
     got = TD.take_over(resume_root(resume), out)
     taken = sorted(files() - before)
-    m = out / "resume_manifest.json"
-    manifest = C.read_json(m) if m.is_file() and "resume_manifest.json" in taken else None
-    chain = inherited_chain(out, taken, manifest)
+    manifest, bad = None, []
+    if "resume_manifest.json" in taken:
+        try:
+            manifest = C.read_json(out / "resume_manifest.json")
+        except ValueError as exc:
+            bad.append(f"the archive's manifest is unreadable ({exc})")
+            manifest = {}
+        bad += manifest_problems(manifest, arm, kind)
+    chain, chain_bad = source_chain(out, taken, manifest)
+    bad += chain_bad
     left = [r for r in taken if r in ATTEMPT_FILES or r.startswith(ATTEMPT_DIRS)]
-    for r in left:
-        (out / r).unlink()
-    taken = [r for r in taken if r not in left]
-    bad = manifest_problems(out, arm, kind)
-    reusable = [r for r in taken if r in evidence_files(arm) or any(r.startswith(d) for d in evidence_files(arm)
-                                                                    if d.endswith("/"))]
+    kept = [r for r in taken if r not in left]
+    reusable = [r for r in kept if r in evidence_files(arm) or any(r.startswith(d) for d in evidence_files(arm)
+                                                                  if d.endswith("/"))]
     if not bad and not reusable:
         bad.append(f"{resume} holds none of this driver's evidence ({list(evidence_files(arm))}): refused, never read "
                    "as a fresh run")
+    for r in (taken if bad else left):              #: a refused source leaves nothing; a verified one its evidence
+        (out / r).unlink()
     doc = {"schema": RESTORED_SCHEMA, "run_id": run_id, "from": str(resume),
            "archive_sha256": C.sha256_file(resume) if resume.is_file() else None, "root": got.get("from"),
-           "source_run": (manifest or {}).get("source_run") or (chain[0] if chain else None), "source_runs": chain,
-           "taken": taken, "reusable": reusable, "left_behind": left, "manifest_present": manifest is not None,
-           "problems": bad, "utc": C.utc()}
+           "source_run": (manifest or {}).get("source_run") or (chain[0] if chain else None),
+           "source_runs": [] if bad else chain, "taken": [] if bad else kept, "reusable": [] if bad else reusable,
+           "left_behind": taken if bad else left, "manifest_present": manifest is not None, "problems": bad,
+           "utc": C.utc()}
     C.write_json(out / "restored.json", doc)
     if bad:
         raise Stop(f"the resume source is not this driver's evidence: {bad}")
