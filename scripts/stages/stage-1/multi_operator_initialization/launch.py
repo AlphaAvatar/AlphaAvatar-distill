@@ -288,7 +288,53 @@ def launch_spec(kind: str, minutes: float = 0.0, resume_from: str | None = None,
     return S.launch_spec(VARIANT, Authorization, kind, minutes, resume_from, arm)
 
 
+def grant_supplement(argv) -> int:
+    """``grant-supplement --kind moi_prep --name <name> --decision <text> --granted-by <who> --per-session-usd <x>
+    --ceiling-usd <y>``: the maintainer's named supplement to the prep kind's grant (`study_engineering.
+    write_grant_supplement`: the base grant kept as written, the ceiling counting the kind's every run), its terms the
+    committed live quote's (``results/moi_quote.json :: prep``), decided on the repaired driver and that quote (by
+    sha256). The per-session cap must be the quote's; the two caps are the decision's, set apart (MOS's form)."""
+    import argparse
+    ap = argparse.ArgumentParser(prog="MOI grant-supplement")
+    ap.add_argument("--kind", required=True)
+    ap.add_argument("--name", required=True)
+    ap.add_argument("--decision", required=True)
+    ap.add_argument("--granted-by", required=True)
+    ap.add_argument("--per-session-usd", type=float, required=True)
+    ap.add_argument("--ceiling-usd", type=float, required=True)
+    a = ap.parse_args(argv)
+    if a.kind != PREP:
+        print(f"REFUSED at $0: a supplement is written for {PREP} only")
+        return 11
+    from stages.multi_operator_initialization import quote as Q
+    qp = C.rel(Q.OUT)
+    pr = C.read_json(REPO / qp)["prep"]
+    if abs(float(pr["cap"]["all_in_usd"]) - a.per_session_usd) > 1e-9:
+        print(f"REFUSED at $0: the per-session cap ${a.per_session_usd} is not the quote's ${pr['cap']['all_in_usd']}")
+        return 11
+    g = SE.grant(STUDY, REPO, kind=PREP)
+    terms = {"kinds": {PREP: {"driver_minutes": pr["driver_minutes"], "expected_usd": pr["expected_usd"],
+                              "per_session_hard_cap_usd": round(a.per_session_usd, 4),
+                              "max_price_per_pod_hour": pr["price_per_hour"]}},
+             "terms": pr, "teardown_reserve_usd": g["teardown_reserve_usd"], "gpus": g["gpus"],
+             "gpu_count_max": g["gpu_count_max"], "project_cumulative_cap_usd": g["project_cumulative_cap_usd"],
+             "hardware": g["hardware"], "scope": g["scope"]}
+    driver = "scripts/stages/stage-1/multi_operator_initialization/prep_driver.py"
+    try:
+        print(SE.write_grant_supplement(STUDY, kind=PREP, name=a.name, decision=a.decision, granted_by=a.granted_by,
+                                        per_session_hard_cap_usd=a.per_session_usd, ceiling_usd=a.ceiling_usd,
+                                        terms=terms, bindings={qp: SE.sha256_file(REPO / qp),
+                                                               driver: SE.sha256_file(REPO / driver)}))
+    except SE.AuthorizationError as exc:
+        print(f"REFUSED at $0: {exc}")
+        return 11
+    return 0
+
+
 def main(argv=None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "grant-supplement":
+        return grant_supplement(argv[1:])
     return S.main(VARIANT, Authorization, argv, description=__doc__.split("\n")[0])
 
 

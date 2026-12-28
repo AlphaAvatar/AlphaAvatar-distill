@@ -2,7 +2,7 @@
  "schema": "aadistill.dmr1.proposal/v1",
  "study": "MOI",
  "status": "proposed",
- "recorded_utc": "2026-12-28T10:05:16Z",
+ "recorded_utc": "2026-12-28T10:31:38Z",
  "gpus": {
   "NVIDIA L40S": 1.11
  },
@@ -122,7 +122,7 @@
    "rule": "the kind's cumulative ceiling carries every attempt's recorded cost: the next attempt's cap at the registered bound plus what was spent, against the grant"
   },
   "live": {
-   "fetched_utc": "2026-12-28T10:04:40+00:00",
+   "fetched_utc": "2026-12-28T10:31:07+00:00",
    "provider_billed_usd": 1568.0619,
    "committed_usd": 1568.2376,
    "project_cap_usd": 1585.0,
