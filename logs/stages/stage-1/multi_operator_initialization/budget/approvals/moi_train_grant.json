@@ -1,0 +1,907 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "MOI",
+ "status": "granted",
+ "recorded_utc": "2026-12-28T13:56:56Z",
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "decision": "maintainer brief 2026-12-28 (UTC), after the top-up, on 5e8758ff: \u300c\u63a5\u53d7\u672c\u6b21 MOI \u8bca\u65ad\u8865\u5145\uff0c\u6388\u6743\u63a8\u8fdb\u7b2c\u4e00\u8f6e\u7684\u53cc\u8def\u6b63\u5f0f\u8bad\u7ec3\u3002\u6388\u6743 kind\uff1amoi_train\u3002\u9884\u8ba1\u8d39\u7528\uff1a$50.21\uff0c\u4ee5\u53d1\u884c\u524d\u91cd\u65b0\u62a5\u4ef7\u4e3a\u51c6\u3002\u5355\u6b21\u53ca\u672c kind \u7d2f\u8ba1\u4e0a\u9650\uff1a$63.5329\uff0c\u8986\u76d6\u6240\u6709 attempt\uff0c\u5305\u542b GPU \u548c Container Disk \u8d39\u7528\u3002\u6536\u5c3e\u9884\u7559\uff1a$1.00\uff0c\u6309\u73b0\u6709\u89c4\u5219\u72ec\u7acb\u9884\u7559\u3002\u9879\u76ee\u7d2f\u8ba1\u4e0a\u9650\uff1a\u63d0\u9ad8\u5230 $1,635\u3002\u786c\u4ef6\uff1a\u4e00\u4e2a pod\u3001\u4e24\u5f20 secure L40S\uff0c\u6bcf\u5f20\u5361\u4e00\u4e2a\u72ec\u7acb\u8bad\u7ec3\u8fdb\u7a0b\uff0c\u901a\u8fc7 barrier \u540c\u65f6\u5f00\u8bad\uff0c\u4e0d\u662f DDP\u3002\u6574 pod \u4ef7\u683c\u4e0d\u8d85\u8fc7 $2.22/h\uff1b\u5355\u81c2\u63a5\u7eed\u6cbf\u7528\u5df2\u767b\u8bb0\u89c4\u5219\uff0c\u5355\u5361\u4e0d\u8d85\u8fc7 $1.11/h\u3002Container Disk\uff1a\u53cc\u8def 200 GB\uff1b\u5355\u81c2\u63a5\u7eed\u6309\u5df2\u6709 150 GB \u89c4\u5219\u3002\u4f7f\u7528\u7b26\u5408\u6761\u4ef6\u4e14\u6709\u5e93\u5b58\u7684\u6570\u636e\u4e2d\u5fc3\uff0c\u4e0d\u9650\u5b9a\u67d0\u4e00\u4e2a\u5730\u533a\uff0c\u4e0d\u8d2d\u4e70 Network Volume\u3002\u300d The formal plans as reviewed (hybrid: init 761ba4aa..., lambda 0.019; Q24 + MOS seed 20260801: the untrained Q24 init 1d37d5f9..., lambda 3.8); no change to layer selection, loss, coefficient or stopping rule; the prep's and closed kinds' remainders not moved in.",
+ "granted_by": "maintainer",
+ "teardown_reserve_usd": 1.0,
+ "kind": "moi_train",
+ "gpu_count_max": 2,
+ "project_cumulative_cap_usd": 1635.0,
+ "scope": "ONE pair session: the hybrid (GPU 0) and Q24 + MOS seed 20260801 (GPU 1) on one pod, one independent single-GPU trainer each, released together; each final durable and evaluated in both modes on its own GPU; a later attempt of an arm that is not done runs it alone (--arm), failure recovery only",
+ "ceiling_usd": 63.5329,
+ "per_session_hard_cap_usd": 63.5329,
+ "ceiling_rule": "the pair session's cap is the kind's CUMULATIVE ceiling over every attempt",
+ "kinds": {
+  "moi_train": {
+   "driver_minutes": 1564.7,
+   "expected_usd": 50.21,
+   "per_session_hard_cap_usd": 63.5329,
+   "max_price_per_pod_hour": 2.22,
+   "unit_deadline_hours": 22.05,
+   "attempt_rule": {
+    "schema": "aadistill.dmr1.attempt_rule/v1",
+    "bound_factor": 1.5,
+    "init_fetch_minutes": 30.0,
+    "evaluation_minutes_measured": {
+     "H-T": 94.37,
+     "H-N": 11.73
+    },
+    "final_copy_minutes_measured": 1.15,
+    "closeout_minutes": 10.0,
+    "training": {
+     "total_steps": 9701,
+     "step_seconds_expected": 7.1161,
+     "monitor_steps": [],
+     "monitor_node_seconds": 0.0
+    },
+    "measured_in": {
+     "q24_mos_session": "mos_train_20261226_185111",
+     "scaled_to": "the slowest arm per part (moi_ffn4864_q24_u28's training)"
+    },
+    "basis": "measured: Q24 + MOS's single-arm L40S session (setup-to-train-start, its step time, both evaluations, the final's copy); the hybrid's training scaled by the structure's step ratio, its engine check and evaluations bounded by U-FL seed 2's; assumed: 30 min for the init's fetch, 10 min closeout",
+    "price_usd_per_hour": 2.22,
+    "setup_to_train_start_minutes_measured": 6.22,
+    "pair": {
+     "arms": 2,
+     "barrier_timeout_minutes": 20.0,
+     "child_margin_minutes": 5.0,
+     "barrier_allowance_minutes": 25.0,
+     "first_ready_timeout_minutes": 90.0,
+     "relay_serialization_minutes": 5.76,
+     "step_slowdown_assumed": 0.05,
+     "basis": "barrier: the coordinator's timeout + the children's margin (pair_driver); relay: the other arm's final copy and one save-point rotation (V3-MSE-R's slowest: upload + verify, + 1.0 min assumed handoff and removal), serialized by the relay lock; setup x 1.2 and the step slowdown ASSUMED (two engine checks and two trainers on one pod), measured by the first pair session"
+    }
+   },
+   "per_arm": {
+    "moi_ffn4864_q24_u28": {
+     "single_arm_cap_usd": 31.3209,
+     "driver_minutes": 1532.4,
+     "unit_deadline_hours": 22.05
+    },
+    "mos_q24": {
+     "single_arm_cap_usd": 28.8894,
+     "driver_minutes": 1409.5,
+     "unit_deadline_hours": 20.8
+    }
+   }
+  }
+ },
+ "hardware": "ONE pod with two NVIDIA L40S (one per arm), secure cloud, at most $1.11/h per GPU, any datacenter with stock, 200 GB container disk (a single-arm attempt 150 GB), no network volume; an A100 only after a measured L40S out-of-memory and the maintainer's approval",
+ "terms": {
+  "kind": "moi_train",
+  "gpus": 2,
+  "price_per_hour_pod": 2.22,
+  "container_disk_gb": 200,
+  "measured_sessions": {
+   "q24_mos": {
+    "run": "mos_train_20261226_185111",
+    "unit": "mos_q24-s20260726",
+    "minutes": {
+     "setup": 5.36,
+     "setup_to_train_start": 0.62,
+     "training": 1085.05,
+     "final_durable": 1.58,
+     "evaluation_thinking": 70.3,
+     "evaluation_non_thinking": 8.7,
+     "session_end": 0.08,
+     "save_point_copy_max": 3.61,
+     "final_copy": 1.15
+    },
+    "source": "logs/stages/stage-1/module_output_supervision/runs/mos_train_20261226_185111 (runtime/session.json start, evidence/mos_q24-s20260726/{savepoints,final}.json) and its driver.status on the dev box"
+   },
+   "ufl_s2": {
+    "run": "v3_mse_ufl_train_s20260801_20261221_060914",
+    "unit": "depth_loop_ufl_mse-s20260801",
+    "minutes": {
+     "setup": 4.81,
+     "setup_to_train_start": 5.18,
+     "training": 1408.23,
+     "final_durable": 1.55,
+     "evaluation_thinking": 94.37,
+     "evaluation_non_thinking": 11.73,
+     "session_end": 0.12,
+     "save_point_copy_max": 3.59,
+     "final_copy": 1.16
+    },
+    "source": "logs/stages/stage-1/depth_recurrence/runs/v3_mse_ufl_train_s20260801_20261221_060914 (runtime/session.json start, evidence/depth_loop_ufl_mse-s20260801/{savepoints,final}.json) and its driver.status on the dev box"
+   }
+  },
+  "per_arm": {
+   "moi_ffn4864_q24_u28": {
+    "minutes": {
+     "setup": 5.36,
+     "setup_to_train_start": 5.18,
+     "training": 1150.55,
+     "final_durable": 1.57,
+     "evaluation_thinking": 94.37,
+     "evaluation_non_thinking": 11.73,
+     "session_end": 0.08,
+     "save_point_copy_max": 3.6,
+     "final_copy": 1.15
+    },
+    "basis": "Q24 + MOS's measured session, training x MEASURED step ratio 1.0604 (MEASURED: logs/stages/stage-1/multi_operator_initialization/results/moi_calibration.json :: engineering.module_typical over mos_diag_20261226_102213 :: engineering.module_typical (medians); bound x 1.15); setup-to-train-start (engine check included) and both evaluations the larger of Q24 + MOS's and U-FL seed 2's; copies by bytes",
+    "step_ratio": {
+     "ratio": 1.060366539836408,
+     "hybrid_median_s": 6.724140524864197,
+     "q24_mos_median_s": 6.341336011886597,
+     "source": "MEASURED: logs/stages/stage-1/multi_operator_initialization/results/moi_calibration.json :: engineering.module_typical over mos_diag_20261226_102213 :: engineering.module_typical (medians)"
+    },
+    "training_ratio_expected": 1.06037,
+    "training_ratio_bound": 1.21942,
+    "training_minutes_bound": 1323.13
+   },
+   "mos_q24": {
+    "minutes": {
+     "setup": 5.36,
+     "setup_to_train_start": 0.62,
+     "training": 1085.05,
+     "final_durable": 1.58,
+     "evaluation_thinking": 70.3,
+     "evaluation_non_thinking": 8.7,
+     "session_end": 0.08,
+     "save_point_copy_max": 3.61,
+     "final_copy": 1.15
+    },
+    "basis": "MEASURED: mos_train_20261226_185111 (the same structure, init, recipe and term; another seed)",
+    "training_ratio_expected": 1.0,
+    "training_ratio_bound": 1.0,
+    "training_minutes_bound": 1085.05
+   }
+  },
+  "slowest_per_part": {
+   "setup": 5.36,
+   "setup_to_train_start": 5.18,
+   "training": 1150.55,
+   "final_durable": 1.58,
+   "evaluation_thinking": 94.37,
+   "evaluation_non_thinking": 11.73,
+   "session_end": 0.08,
+   "save_point_copy_max": 3.61,
+   "final_copy": 1.15
+  },
+  "attempt_rule": {
+   "schema": "aadistill.dmr1.attempt_rule/v1",
+   "bound_factor": 1.5,
+   "init_fetch_minutes": 30.0,
+   "evaluation_minutes_measured": {
+    "H-T": 94.37,
+    "H-N": 11.73
+   },
+   "final_copy_minutes_measured": 1.15,
+   "closeout_minutes": 10.0,
+   "training": {
+    "total_steps": 9701,
+    "step_seconds_expected": 7.1161,
+    "monitor_steps": [],
+    "monitor_node_seconds": 0.0
+   },
+   "measured_in": {
+    "q24_mos_session": "mos_train_20261226_185111",
+    "scaled_to": "the slowest arm per part (moi_ffn4864_q24_u28's training)"
+   },
+   "basis": "measured: Q24 + MOS's single-arm L40S session (setup-to-train-start, its step time, both evaluations, the final's copy); the hybrid's training scaled by the structure's step ratio, its engine check and evaluations bounded by U-FL seed 2's; assumed: 30 min for the init's fetch, 10 min closeout",
+   "price_usd_per_hour": 2.22,
+   "setup_to_train_start_minutes_measured": 6.22,
+   "pair": {
+    "arms": 2,
+    "barrier_timeout_minutes": 20.0,
+    "child_margin_minutes": 5.0,
+    "barrier_allowance_minutes": 25.0,
+    "first_ready_timeout_minutes": 90.0,
+    "relay_serialization_minutes": 5.76,
+    "step_slowdown_assumed": 0.05,
+    "basis": "barrier: the coordinator's timeout + the children's margin (pair_driver); relay: the other arm's final copy and one save-point rotation (V3-MSE-R's slowest: upload + verify, + 1.0 min assumed handoff and removal), serialized by the relay lock; setup x 1.2 and the step slowdown ASSUMED (two engine checks and two trainers on one pod), measured by the first pair session"
+   }
+  },
+  "pair_terms": {
+   "bounds": {
+    "pre_training_minutes": 64.3,
+    "evaluation_minutes": 159.2,
+    "final_copies_minutes": 2.3,
+    "post_training_minutes": 177.3,
+    "barrier_allowance_minutes": 25.0,
+    "relay_serialization_minutes": 5.76
+   },
+   "training_need_minutes": 1208.08,
+   "training_window_minutes": 1323.1,
+   "driver_minutes": 1564.7,
+   "unit_deadline_hours": 22.05
+  },
+  "one_arm_terms": {
+   "moi_ffn4864_q24_u28": {
+    "bounds": {
+     "pre_training_minutes": 37.8,
+     "evaluation_minutes": 159.2,
+     "final_copies_minutes": 2.3,
+     "post_training_minutes": 171.5
+    },
+    "training_need_minutes": 1150.55,
+    "training_window_minutes": 1323.1,
+    "driver_minutes": 1532.4,
+    "unit_deadline_hours": 22.05
+   },
+   "mos_q24": {
+    "bounds": {
+     "pre_training_minutes": 30.9,
+     "evaluation_minutes": 118.5,
+     "final_copies_minutes": 2.3,
+     "post_training_minutes": 130.8
+    },
+    "training_need_minutes": 1085.06,
+    "training_window_minutes": 1247.8,
+    "driver_minutes": 1409.5,
+    "unit_deadline_hours": 20.8
+   }
+  },
+  "driver_minutes": 1564.7,
+  "unit_deadline_hours": 22.05,
+  "expected_timeline": {
+   "moi_ffn4864_q24_u28": {
+    "parts": {
+     "setup_to_train_start_x1.2": 6.22,
+     "barrier_wait": 2.0,
+     "training_x1.05": 1208.08,
+     "final_durable_with_lock": 2.72,
+     "evaluation_thinking": 94.37,
+     "evaluation_non_thinking": 11.73
+    },
+    "minutes_after_setup": 1325.1
+   },
+   "mos_q24": {
+    "parts": {
+     "setup_to_train_start_x1.2": 0.74,
+     "barrier_wait": 2.0,
+     "training_x1.05": 1139.3,
+     "final_durable_with_lock": 2.73,
+     "evaluation_thinking": 70.3,
+     "evaluation_non_thinking": 8.7
+    },
+    "minutes_after_setup": 1223.8
+   }
+  },
+  "expected_pod_minutes": 1340.5,
+  "expected_usd": 50.21,
+  "idle_gpu_tail_minutes": 101.3,
+  "idle_gpu_tail_usd": 1.87,
+  "expected_rule": "the pod bills both GPUs from its start until the SLOWER arm's (moi_ffn4864_q24_u28) last evaluation and the closeout: setup 5.4 min + 1325.1 min + the end and a 10 min closeout, at $2.22/h plus 200 GB of Container Disk; the faster arm's GPU idles for the difference and is billed",
+  "cap": {
+   "price_per_hour_pod": 2.22,
+   "disk_gb": 200,
+   "hard_terminate_minutes": 1694.9,
+   "billable_minutes": 1696.185,
+   "price_per_hour": 2.22,
+   "container_disk_gb": 200,
+   "gpu_usd": 62.7588,
+   "disk_usd": 0.774,
+   "all_in_usd": 63.5329
+  },
+  "one_arm_attempt_caps": {
+   "moi_ffn4864_q24_u28": {
+    "price_per_hour_pod": 1.11,
+    "disk_gb": 150,
+    "hard_terminate_minutes": 1661.0,
+    "billable_minutes": 1662.27,
+    "price_per_hour": 1.11,
+    "container_disk_gb": 150,
+    "gpu_usd": 30.752,
+    "disk_usd": 0.5689,
+    "all_in_usd": 31.3209
+   },
+   "mos_q24": {
+    "price_per_hour_pod": 1.11,
+    "disk_gb": 150,
+    "hard_terminate_minutes": 1532.0,
+    "billable_minutes": 1533.225,
+    "price_per_hour": 1.11,
+    "container_disk_gb": 150,
+    "gpu_usd": 28.3647,
+    "disk_usd": 0.5247,
+    "all_in_usd": 28.8894
+   }
+  },
+  "measured_vs_derived": {
+   "measured": [
+    "mos_q24: every part (Q24 + MOS's session)",
+    "both arms: setup, the final's durability, the closeout's end"
+   ],
+   "derived": [
+    "moi_ffn4864_q24_u28: its training minutes (the structure's step estimate), its evaluations and setup-to-train-start as the larger of two measured sessions"
+   ],
+   "assumed": [
+    "the pair's 5% step slowdown and setup x 1.2 (FL's rule)",
+    "30 min for an init's fetch in the bound, 10 min closeout"
+   ]
+  }
+ },
+ "storage": {
+  "relay": {
+   "init": {
+    "bytes": 4046117068,
+    "on_relay": true,
+    "source": "MEASURED: the adopted init record (/home/ecs-user/AlphaAvatar-distill/logs/stages/stage-1/multi_operator_initialization/inits/moi_ffn4864_q24_u28/init_record.json), its copy verified in the live listing",
+    "records": [
+     {
+      "record": "/home/ecs-user/AlphaAvatar-distill/logs/stages/stage-1/multi_operator_initialization/inits/moi_ffn4864_q24_u28/init_record.json",
+      "presence": {
+       "status": "PRESENT",
+       "missing": [],
+       "other_identity": [],
+       "present_bytes": 4046117068,
+       "rule": "the record's files at their prefix in the live listing; weights by LFS sha256, the rest by size"
+      }
+     }
+    ]
+   },
+   "prep_bytes": 0,
+   "prep_gib": 0.0,
+   "prep_admission_bytes": 0,
+   "prep_admission_rule": "the prep kind's relay admission (`launch.init_relay_bytes`: the init, its config and mapping and a 1 GiB margin), applied before the upload only",
+   "pair": {
+    "rotation_bytes": 63631251456,
+    "finals_bytes": 58603159552,
+    "peak_bytes": 63631251456,
+    "margin_bytes": 1073741824,
+    "need_bytes": 64704993280,
+    "need_gib": 60.26,
+    "unlocked_need_gib": 80.97,
+    "rule": "max(sum of each arm's highest settled holding + the largest single step; every arm still putting a final holding it beside its last save point at once; the arms' ends + archives) + one margin (the relay lock serializes every rotation step; no arm's final waits on another arm's removal)"
+   },
+   "per_arm_need_gib": {
+    "moi_ffn4864_q24_u28": 40.41,
+    "mos_q24": 40.56
+   },
+   "after_the_round": {
+    "kept": "both finals (fp32, ~8.1 GB each) on the relay, as MOS's final; every save point removed; the hybrid's init (4.0 GB) kept as the current experiment's init",
+    "added_bytes": 16204517376
+   },
+   "live": {
+    "headroom_gib": 61.422,
+    "used_gib": 26.091,
+    "utc": "2026-12-28T13:56:54Z",
+    "prep_fits": true,
+    "pair_fits_after_prep": true
+   }
+  },
+  "container_disk": {
+   "inputs": {
+    "setup": {
+     "bytes": 55801733120,
+     "source": "MEASURED: logs/stages/stage-1/multi_operator_initialization/runs/moi_prep_20261228_094253/evidence/report.json (container disk total less free at the driver's gate, before any fetch; the largest of the recorded readings; it includes the teacher's weights setup downloads)"
+    },
+    "teacher_inside_setup": {
+     "bytes": 8044982000,
+     "source": "MEASURED: configs/stages/stage-2/teacher_modes/teacher_identity.json :: weight_shards -- setup downloads it, so it is INSIDE the setup term and never added beside it"
+    },
+    "q24_init": {
+     "bytes": 4057773410,
+     "source": "MEASURED: FAA's Q24 init record :: relay.init.bytes"
+    },
+    "hybrid_init": {
+     "bytes": 4048727040,
+     "source": "DERIVED: structure.json :: hybrid.final.checkpoint_bytes.init_bf16 + 4 MiB (config and mapping)"
+    },
+    "hybrid_save_point": {
+     "bytes": 21155547136,
+     "source": "DERIVED: structure.json (4P + 8T, the trainer's save point)"
+    },
+    "hybrid_final": {
+     "bytes": 8089065472,
+     "source": "DERIVED: structure.json (4P)"
+    },
+    "q24_save_point": {
+     "bytes": 21234706432,
+     "source": "MOS's frozen plan :: units.0.bytes.save_point"
+    },
+    "q24_final": {
+     "bytes": 8115506606,
+     "source": "MEASURED: logs/stages/stage-1/module_output_supervision/runs/mos_train_20261226_185111 :: evidence/mos_q24-s20260726/final.json bytes"
+    },
+    "evaluation_working_set": {
+     "bytes": 5000000000,
+     "source": "ASSUMED: 5 GB per arm (the engine's caches and the evaluation's records)"
+    }
+   },
+   "pair": {
+    "peak_bytes": 191097884862,
+    "peak_gb": 191.1,
+    "registered_gb": 200,
+    "per_arm_gb": {
+     "moi_ffn4864_q24_u28": 67.5,
+     "mos_q24": 67.8
+    },
+    "fits": true
+   },
+   "one_arm": {
+    "moi_ffn4864_q24_u28": {
+     "peak_gb": 123.3,
+     "registered_gb": 150,
+     "fits": true
+    },
+    "mos_q24": {
+     "peak_gb": 123.6,
+     "registered_gb": 150,
+     "fits": true
+    }
+   },
+   "prep": {
+    "peak_bytes": 73283363470,
+    "peak_gb": 73.3,
+    "registered_gb": 100,
+    "fits": true,
+    "from": "prep_driver.resource_plan :: disk.quota_need_bytes"
+   },
+   "rule": "bytes throughout (GB = 10^9 bytes only when printed); each object's size from its record where one exists, else derived or assumed as labelled in inputs"
+  },
+  "prep_host_memory": {
+   "host_stages_bytes": {
+    "fetch": {
+     "fetched_files_page_cache": 4392564878
+    },
+    "build_teacher_load": {
+     "fetched_files_page_cache": 4392564878,
+     "teacher_bfloat16_on_host": 8044982000
+    },
+    "build_save_and_gates": {
+     "fetched_files_page_cache": 4392564878,
+     "blocks_state_dict_on_host": 4044532736,
+     "saved_init_page_cache": 4044532736
+    },
+    "vllm_smoke": {
+     "fetched_files_page_cache": 4392564878,
+     "saved_init_page_cache": 4044532736,
+     "vllm_processes": 8589934592
+    },
+    "calibration_load": {
+     "fetched_files_page_cache": 4392564878,
+     "saved_init_page_cache": 4044532736,
+     "student_float32_on_host": 8089065472,
+     "teacher_bfloat16_on_host": 8044982000,
+     "pack_train_arrays": 529776640
+    },
+    "calibration_passes": {
+     "fetched_files_page_cache": 4392564878,
+     "saved_init_page_cache": 4044532736,
+     "pack_train_arrays": 529776640,
+     "pinned_host_buffers": 12884901888,
+     "gradient_staging_two_sets": 13066481664
+    },
+    "engineering_case_load": {
+     "fetched_files_page_cache": 4392564878,
+     "saved_init_page_cache": 4044532736,
+     "pack_train_arrays": 529776640,
+     "pinned_host_buffers_cached": 12884901888,
+     "student_float32_on_host": 8089065472
+    }
+   },
+   "host_stage_totals_bytes": {
+    "fetch": 4392564878,
+    "build_teacher_load": 12437546878,
+    "build_save_and_gates": 12481630350,
+    "vllm_smoke": 17027032206,
+    "calibration_load": 25100921726,
+    "calibration_passes": 34918257806,
+    "engineering_case_load": 29940841614
+   },
+   "host_peak_stage": "calibration_passes",
+   "host_need_bytes": 39213225102,
+   "container_min_bytes": 86812996750,
+   "disk": {
+    "peak_bytes": 12481630350,
+    "need_free_bytes": 17481630350,
+    "quota_need_bytes": 73283363470,
+    "rule": "the fetched Q24 init and pack, the saved init and the relay put's verification download of it (a temporary copy under the work directory), with the reused disk margin; a resumed attempt fetches the init instead of building it (the same bytes)"
+   },
+   "rule": "the driver's gate demands host_need_bytes of the container's headroom (its cgroup limit less its usage, setup's page cache counted as used) and disk.need_free_bytes free; the runner's admission demands container_min_bytes of the drawn container (memoryInGb, read as 10^9 bytes) before setup; the kind's Container Disk is at least disk.quota_need_bytes"
+  },
+  "relay_plan": {
+   "headroom_now_gib": 61.42,
+   "prep_adds_gib": 0.0,
+   "headroom_after_prep_gib": 61.42,
+   "pair_need_gib": 60.26,
+   "shortfall_bytes": 0,
+   "shortfall_gib": 0.0,
+   "candidates": [
+    {
+     "name": "faa_q8_final",
+     "prefix": "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726",
+     "what": "FAA Q8 final (269b8f18...)",
+     "keep": "none: FAA complete; Q8 measured below the central arm and Q24; no keep decision and no declared consumer found",
+     "options": [
+      "relocate to the dev box (place only)",
+      "retire under AGENTS.md 2.5 after the consumer audit, with its tombstone"
+     ],
+     "paths": 0,
+     "listed_bytes": 0,
+     "unique_lfs_objects": 0,
+     "freed_bytes": 0,
+     "freed_gib": 0.0,
+     "shared_objects_kept": {}
+    },
+    {
+     "name": "faa_q8_init",
+     "prefix": "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/init",
+     "what": "FAA Q8 untrained init (b1476de5...)",
+     "keep": "none: FAA complete; no Q8 second seed or follow-up registered",
+     "options": [
+      "relocate to the dev box",
+      "retire under 2.5"
+     ],
+     "paths": 1,
+     "listed_bytes": 1419281,
+     "unique_lfs_objects": 0,
+     "freed_bytes": 0,
+     "freed_gib": 0.0,
+     "shared_objects_kept": {}
+    },
+    {
+     "name": "faa_q24_final",
+     "prefix": "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726",
+     "what": "FAA Q24 final (8ff9cf7d...)",
+     "keep": "KEPT by the maintainer (MOS closeout 2026-12-27)",
+     "options": [
+      "relocate to the dev box (place only, verified)"
+     ],
+     "paths": 0,
+     "listed_bytes": 0,
+     "unique_lfs_objects": 0,
+     "freed_bytes": 0,
+     "freed_gib": 0.0,
+     "shared_objects_kept": {}
+    },
+    {
+     "name": "mos_s1_final",
+     "prefix": "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726",
+     "what": "Q24 + MOS seed 1 final (e4175b18...)",
+     "keep": "KEPT by the maintainer (MOS closeout 2026-12-27); this round reads its sealed sets, not its bytes",
+     "options": [
+      "relocate to the dev box (place only, verified)"
+     ],
+     "paths": 0,
+     "listed_bytes": 0,
+     "unique_lfs_objects": 0,
+     "freed_bytes": 0,
+     "freed_gib": 0.0,
+     "shared_objects_kept": {}
+    }
+   ],
+   "options": {
+    "option_a": {
+     "relocate": [
+      "faa_q8_final",
+      "faa_q8_init",
+      "faa_q24_final",
+      "mos_s1_final"
+     ],
+     "retire": [],
+     "release": {
+      "paths": 1,
+      "listed_bytes": 1419281,
+      "non_lfs_bytes": 1419281,
+      "unique_lfs_objects": 0,
+      "freed_bytes": 0,
+      "freed_gib": 0.0,
+      "shared_objects_kept": {}
+     },
+     "slack_gib": 1.16,
+     "closes_the_gap": true,
+     "to_dev_box_bytes": 0,
+     "dev_box_free_after_gib": 30.68,
+     "dev_box_keeps_reserve": true,
+     "stages": {
+      "now": {
+       "relay_used_gib": 26.09,
+       "relay_headroom_gib": 61.42,
+       "dev_box_free_gib": 30.68
+      },
+      "after_prep": {
+       "relay_headroom_gib": 61.42,
+       "dev_box_free_gib": 30.68
+      },
+      "after_storage_option": {
+       "relay_headroom_gib": 61.42,
+       "dev_box_free_gib": 30.68
+      },
+      "pair_peak": {
+       "relay_headroom_left_gib": 1.16,
+       "dev_box_free_left_gib": 29.18
+      },
+      "after_the_round": {
+       "relay_headroom_gib": 46.33
+      }
+     },
+     "relocation_dry_run": {
+      "objects": [
+       {
+        "object": "faa_q8_final",
+        "prefix": "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820",
+        "dest": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn4480_q8-s20260726/final/269b8f184eef9820",
+        "files": [
+         "config.json",
+         "generation_config.json",
+         "model.safetensors",
+         "run_completion.json"
+        ],
+        "bytes": 8021130566,
+        "to_fetch_bytes": 0,
+        "relay": {
+         "paths": 4,
+         "present": 0,
+         "weights_lfs_sha256_match": false,
+         "problems": [
+          "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/config.json",
+          "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/generation_config.json",
+          "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/model.safetensors",
+          "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/run_completion.json"
+         ],
+         "utc": "2026-12-28T13:56:54Z"
+        }
+       },
+       {
+        "object": "faa_q8_init",
+        "prefix": "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b",
+        "dest": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b",
+        "files": [
+         "init/config.json",
+         "init/model.safetensors"
+        ],
+        "bytes": 4010587489,
+        "to_fetch_bytes": 0,
+        "relay": {
+         "paths": 2,
+         "present": 0,
+         "weights_lfs_sha256_match": false,
+         "problems": [
+          "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b/init/config.json",
+          "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b/init/model.safetensors"
+         ],
+         "utc": "2026-12-28T13:56:55Z"
+        }
+       },
+       {
+        "object": "faa_q24_final",
+        "prefix": "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992",
+        "dest": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992",
+        "files": [
+         "config.json",
+         "generation_config.json",
+         "model.safetensors",
+         "run_completion.json"
+        ],
+        "bytes": 8115502408,
+        "to_fetch_bytes": 0,
+        "relay": {
+         "paths": 4,
+         "present": 0,
+         "weights_lfs_sha256_match": false,
+         "problems": [
+          "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/config.json",
+          "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/generation_config.json",
+          "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/model.safetensors",
+          "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/run_completion.json"
+         ],
+         "utc": "2026-12-28T13:56:55Z"
+        }
+       },
+       {
+        "object": "mos_s1_final",
+        "prefix": "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b",
+        "dest": "/home/ecs-user/aad-artifacts/stage1_module_output_supervision/mos_q24-s20260726/final/e4175b18af54157b",
+        "files": [
+         "config.json",
+         "generation_config.json",
+         "model.safetensors",
+         "run_completion.json"
+        ],
+        "bytes": 8115506606,
+        "to_fetch_bytes": 0,
+        "relay": {
+         "paths": 4,
+         "present": 0,
+         "weights_lfs_sha256_match": false,
+         "problems": [
+          "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/config.json",
+          "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/generation_config.json",
+          "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/model.safetensors",
+          "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/run_completion.json"
+         ],
+         "utc": "2026-12-28T13:56:55Z"
+        }
+       }
+      ],
+      "free_gib": 30.68,
+      "to_fetch_gib": 0.0,
+      "reserve_gib": 3.5,
+      "free_after_gib": 30.68,
+      "fits": true,
+      "utc": "2026-12-28T13:56:55Z",
+      "ok": false,
+      "tool": "scripts/maintenance/consolidation/relocate_dms_option_a.py :: plan (its dry run)",
+      "not_done": "--fetch / --retire never run here; each object's own decision names it before either runs"
+     }
+    },
+    "option_b": {
+     "relocate": [
+      "faa_q24_final",
+      "mos_s1_final"
+     ],
+     "retire": [
+      "faa_q8_final",
+      "faa_q8_init"
+     ],
+     "release": {
+      "paths": 1,
+      "listed_bytes": 1419281,
+      "non_lfs_bytes": 1419281,
+      "unique_lfs_objects": 0,
+      "freed_bytes": 0,
+      "freed_gib": 0.0,
+      "shared_objects_kept": {}
+     },
+     "slack_gib": 1.16,
+     "closes_the_gap": true,
+     "to_dev_box_bytes": 0,
+     "dev_box_free_after_gib": 30.68,
+     "dev_box_keeps_reserve": true,
+     "stages": {
+      "now": {
+       "relay_used_gib": 26.09,
+       "relay_headroom_gib": 61.42,
+       "dev_box_free_gib": 30.68
+      },
+      "after_prep": {
+       "relay_headroom_gib": 61.42,
+       "dev_box_free_gib": 30.68
+      },
+      "after_storage_option": {
+       "relay_headroom_gib": 61.42,
+       "dev_box_free_gib": 30.68
+      },
+      "pair_peak": {
+       "relay_headroom_left_gib": 1.16,
+       "dev_box_free_left_gib": 29.18
+      },
+      "after_the_round": {
+       "relay_headroom_gib": 46.33
+      }
+     },
+     "relocation_dry_run": {
+      "objects": [
+       {
+        "object": "faa_q24_final",
+        "prefix": "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992",
+        "dest": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992",
+        "files": [
+         "config.json",
+         "generation_config.json",
+         "model.safetensors",
+         "run_completion.json"
+        ],
+        "bytes": 8115502408,
+        "to_fetch_bytes": 0,
+        "relay": {
+         "paths": 4,
+         "present": 0,
+         "weights_lfs_sha256_match": false,
+         "problems": [
+          "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/config.json",
+          "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/generation_config.json",
+          "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/model.safetensors",
+          "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/run_completion.json"
+         ],
+         "utc": "2026-12-28T13:56:55Z"
+        }
+       },
+       {
+        "object": "mos_s1_final",
+        "prefix": "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b",
+        "dest": "/home/ecs-user/aad-artifacts/stage1_module_output_supervision/mos_q24-s20260726/final/e4175b18af54157b",
+        "files": [
+         "config.json",
+         "generation_config.json",
+         "model.safetensors",
+         "run_completion.json"
+        ],
+        "bytes": 8115506606,
+        "to_fetch_bytes": 0,
+        "relay": {
+         "paths": 4,
+         "present": 0,
+         "weights_lfs_sha256_match": false,
+         "problems": [
+          "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/config.json",
+          "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/generation_config.json",
+          "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/model.safetensors",
+          "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/run_completion.json"
+         ],
+         "utc": "2026-12-28T13:56:56Z"
+        }
+       }
+      ],
+      "free_gib": 30.68,
+      "to_fetch_gib": 0.0,
+      "reserve_gib": 3.5,
+      "free_after_gib": 30.68,
+      "fits": true,
+      "utc": "2026-12-28T13:56:56Z",
+      "ok": false,
+      "tool": "scripts/maintenance/consolidation/relocate_dms_option_a.py :: plan (its dry run)",
+      "not_done": "--fetch / --retire never run here; each object's own decision names it before either runs"
+     }
+    }
+   },
+   "preferred": "option_a: the dev-box relocation keeps every weight byte (the maintainer's preference: the existing dev-box migration path first)",
+   "round_objects": {
+    "root": "durable/stage1_multi_operator_initialization",
+    "paths": 3,
+    "bytes": 4046117068,
+    "owned_by_a_record": 3,
+    "unowned": {},
+    "unowned_bytes": 0,
+    "rule": "in the live usage at their real size; an unowned object is never assumed freeable"
+   },
+   "dev_box_writes": {
+    "moi_prep": {
+     "sessions_on_disk": [
+      "moi_prep_20261228_094253",
+      "moi_prep_20261228_103258",
+      "moi_prep_20261228_110428"
+     ],
+     "written_bytes": 517683,
+     "still_to_write_bytes": 0,
+     "rule": "written: measured, already in the live free space; still to write: the kind's evidence bound while a session of it is owed"
+    },
+    "moi_train": {
+     "sessions_on_disk": [],
+     "written_bytes": 0,
+     "still_to_write_bytes": 1610612736,
+     "rule": "written: measured, already in the live free space; still to write: the kind's evidence bound while a session of it is owed"
+    }
+   },
+   "reserves_counted_once": {
+    "relay_pair_margin": "the largest arm's registered storage.relay_margin_gib, once, inside pair_need",
+    "relay_prep_margin": "launch.init_relay_bytes' 1 GiB: the prep kind's admission before its upload only; after it the pair is read against the init's bytes, not the margin as well",
+    "dev_box": "the 2 GiB reserve once, beside each kind's evidence STILL TO BE WRITTEN (dev_box_writes): a written session's evidence is in the live free space already and is never deducted again",
+    "pair_peak": "rotation peak (two save points per arm during a handoff, under the relay lock) and the finals, per `depth_merge.session.pair_relay_need`"
+   },
+   "not_done": "nothing is moved, retired or bought in this round; the maintainer chooses; the relay's headroom is read live again at every issue and launch"
+  },
+  "dev_box": {
+   "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
+   "free_gib": 30.68,
+   "utc": "2026-12-28T13:56:54Z",
+   "note": "the filesystem is shared with another project; its use moves without this project"
+  }
+ },
+ "funding": {
+  "train_need_usd": 64.5329,
+  "both_usd": 64.5329,
+  "shortfall_under_cap_usd": 48.31,
+  "shortfall_against_balance_usd": 0.0,
+  "project_cap_needed_usd": 1634.0,
+  "expected_both_usd": 50.21,
+  "live": {
+   "fetched_utc": "2026-12-28T13:56:06+00:00",
+   "provider_billed_usd": 1568.7473,
+   "committed_usd": 1568.7801,
+   "project_cap_usd": 1585.0,
+   "project_remaining_usd": 16.2199,
+   "balance_usd": 66.2522035462,
+   "account_pods": [],
+   "account_volumes": []
+  }
+ },
+ "project_cap_before_usd": 1634.0,
+ "authorizes": "MOI's phase only (scope): its session kinds ['moi_train'], inside ceiling_usd cumulatively, per_session_hard_cap_usd per session and the project cap; one-use artifacts from `issue`; no other study and no follow-up",
+ "granted_utc": "2026-12-28",
+ "proposal": {
+  "path": "logs/stages/stage-1/multi_operator_initialization/plans/proposal_moi_train.json",
+  "sha256": "7d34b0b2d935899d955c5aa31ac01de4b756af3a5984fa6b3f527abfaff37921"
+ },
+ "study_identity_sha256": "9cfa01a8b205af4b5692bd341dacc23b0023921a68c8a279ce42e4718fd16ae4",
+ "granted_at_commit": "392bca905949eb1647471204a0f54c870fd84af1"
+}
