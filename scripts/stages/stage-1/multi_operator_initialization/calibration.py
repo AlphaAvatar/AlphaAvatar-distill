@@ -298,7 +298,11 @@ def readout(root: Path = C.REPO, rows_dir: Path | None = None) -> dict:
                            "position_rank_lowest_median_of_ffn_layers": sorted(meds, key=meds.get).index(POSITION) + 1,
                            "hybrid_mean_squared_error_lower_bound": float(e[i].min()) * hy["position_ffn_mean_relative_error"],
                            "bound_rule": "for every row err = ratio x energy >= ratio x min energy, so the mean of "
-                                         "||s - t||^2 over the rows is at least min energy x the mean ratio"}
+                                         "||s - t||^2 over the rows is at least min energy x the mean ratio",
+                           "scope": "a conservative bound DERIVED from the sealed teacher energies of the same teacher "
+                                    "and the same input rows, recorded in the earlier MOS diagnostic session (another "
+                                    "GPU session); not a measurement of the hybrid student's absolute error, and the two "
+                                    "sessions' teacher outputs were not compared bit for bit"}
             sources.append(_src(srel, root))
         rows.append({"step": b, "hybrid": hy, "q24_mos": q24, "teacher_side": teacher})
     ws = [r["hybrid"]["rho_weighted"] for r in rows]

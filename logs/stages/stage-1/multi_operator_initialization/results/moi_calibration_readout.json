@@ -1,6 +1,6 @@
 {
  "schema": "aadistill.stage1.multi_operator_initialization.calibration_readout/v1",
- "computed_utc": "2026-12-28T12:31:13Z",
+ "computed_utc": "2026-12-28T13:13:05Z",
  "prep_run": "moi_prep_20261228_110428",
  "lambda": 0.019,
  "problems": [],
@@ -206,7 +206,8 @@
     "position_ffn_energy_median": 82.54141464534794,
     "position_rank_lowest_median_of_ffn_layers": 7,
     "hybrid_mean_squared_error_lower_bound": 20086.306765593094,
-    "bound_rule": "for every row err = ratio x energy >= ratio x min energy, so the mean of ||s - t||^2 over the rows is at least min energy x the mean ratio"
+    "bound_rule": "for every row err = ratio x energy >= ratio x min energy, so the mean of ||s - t||^2 over the rows is at least min energy x the mean ratio",
+    "scope": "a conservative bound DERIVED from the sealed teacher energies of the same teacher and the same input rows, recorded in the earlier MOS diagnostic session (another GPU session); not a measurement of the hybrid student's absolute error, and the two sessions' teacher outputs were not compared bit for bit"
    }
   },
   {
@@ -267,7 +268,8 @@
     "position_ffn_energy_median": 78.17349476585355,
     "position_rank_lowest_median_of_ffn_layers": 7,
     "hybrid_mean_squared_error_lower_bound": 29654.581444318545,
-    "bound_rule": "for every row err = ratio x energy >= ratio x min energy, so the mean of ||s - t||^2 over the rows is at least min energy x the mean ratio"
+    "bound_rule": "for every row err = ratio x energy >= ratio x min energy, so the mean of ||s - t||^2 over the rows is at least min energy x the mean ratio",
+    "scope": "a conservative bound DERIVED from the sealed teacher energies of the same teacher and the same input rows, recorded in the earlier MOS diagnostic session (another GPU session); not a measurement of the hybrid student's absolute error, and the two sessions' teacher outputs were not compared bit for bit"
    }
   },
   {
@@ -328,7 +330,8 @@
     "position_ffn_energy_median": 82.31722491968048,
     "position_rank_lowest_median_of_ffn_layers": 7,
     "hybrid_mean_squared_error_lower_bound": 36159.111612802684,
-    "bound_rule": "for every row err = ratio x energy >= ratio x min energy, so the mean of ||s - t||^2 over the rows is at least min energy x the mean ratio"
+    "bound_rule": "for every row err = ratio x energy >= ratio x min energy, so the mean of ||s - t||^2 over the rows is at least min energy x the mean ratio",
+    "scope": "a conservative bound DERIVED from the sealed teacher energies of the same teacher and the same input rows, recorded in the earlier MOS diagnostic session (another GPU session); not a measurement of the hybrid student's absolute error, and the two sessions' teacher outputs were not compared bit for bit"
    }
   },
   {
@@ -389,7 +392,8 @@
     "position_ffn_energy_median": 73.50219711592689,
     "position_rank_lowest_median_of_ffn_layers": 7,
     "hybrid_mean_squared_error_lower_bound": 13163.707878872096,
-    "bound_rule": "for every row err = ratio x energy >= ratio x min energy, so the mean of ||s - t||^2 over the rows is at least min energy x the mean ratio"
+    "bound_rule": "for every row err = ratio x energy >= ratio x min energy, so the mean of ||s - t||^2 over the rows is at least min energy x the mean ratio",
+    "scope": "a conservative bound DERIVED from the sealed teacher energies of the same teacher and the same input rows, recorded in the earlier MOS diagnostic session (another GPU session); not a measurement of the hybrid student's absolute error, and the two sessions' teacher outputs were not compared bit for bit"
    }
   },
   {
@@ -450,7 +454,8 @@
     "position_ffn_energy_median": 71.90581849224068,
     "position_rank_lowest_median_of_ffn_layers": 7,
     "hybrid_mean_squared_error_lower_bound": 18415.398112625277,
-    "bound_rule": "for every row err = ratio x energy >= ratio x min energy, so the mean of ||s - t||^2 over the rows is at least min energy x the mean ratio"
+    "bound_rule": "for every row err = ratio x energy >= ratio x min energy, so the mean of ||s - t||^2 over the rows is at least min energy x the mean ratio",
+    "scope": "a conservative bound DERIVED from the sealed teacher energies of the same teacher and the same input rows, recorded in the earlier MOS diagnostic session (another GPU session); not a measurement of the hybrid student's absolute error, and the two sessions' teacher outputs were not compared bit for bit"
    }
   },
   {
@@ -511,7 +516,8 @@
     "position_ffn_energy_median": 103.30268926073775,
     "position_rank_lowest_median_of_ffn_layers": 8,
     "hybrid_mean_squared_error_lower_bound": 20307.117679433566,
-    "bound_rule": "for every row err = ratio x energy >= ratio x min energy, so the mean of ||s - t||^2 over the rows is at least min energy x the mean ratio"
+    "bound_rule": "for every row err = ratio x energy >= ratio x min energy, so the mean of ||s - t||^2 over the rows is at least min energy x the mean ratio",
+    "scope": "a conservative bound DERIVED from the sealed teacher energies of the same teacher and the same input rows, recorded in the earlier MOS diagnostic session (another GPU session); not a measurement of the hybrid student's absolute error, and the two sessions' teacher outputs were not compared bit for bit"
    }
   },
   {
@@ -572,7 +578,8 @@
     "position_ffn_energy_median": 73.88307392785968,
     "position_rank_lowest_median_of_ffn_layers": 7,
     "hybrid_mean_squared_error_lower_bound": 15317.341601113561,
-    "bound_rule": "for every row err = ratio x energy >= ratio x min energy, so the mean of ||s - t||^2 over the rows is at least min energy x the mean ratio"
+    "bound_rule": "for every row err = ratio x energy >= ratio x min energy, so the mean of ||s - t||^2 over the rows is at least min energy x the mean ratio",
+    "scope": "a conservative bound DERIVED from the sealed teacher energies of the same teacher and the same input rows, recorded in the earlier MOS diagnostic session (another GPU session); not a measurement of the hybrid student's absolute error, and the two sessions' teacher outputs were not compared bit for bit"
    }
   },
   {
@@ -633,7 +640,8 @@
     "position_ffn_energy_median": 80.7864156467042,
     "position_rank_lowest_median_of_ffn_layers": 7,
     "hybrid_mean_squared_error_lower_bound": 14840.691155672475,
-    "bound_rule": "for every row err = ratio x energy >= ratio x min energy, so the mean of ||s - t||^2 over the rows is at least min energy x the mean ratio"
+    "bound_rule": "for every row err = ratio x energy >= ratio x min energy, so the mean of ||s - t||^2 over the rows is at least min energy x the mean ratio",
+    "scope": "a conservative bound DERIVED from the sealed teacher energies of the same teacher and the same input rows, recorded in the earlier MOS diagnostic session (another GPU session); not a measurement of the hybrid student's absolute error, and the two sessions' teacher outputs were not compared bit for bit"
    }
   }
  ],
