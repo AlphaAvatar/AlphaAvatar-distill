@@ -48,10 +48,10 @@
  "note": "A tombstone is the precondition for deletion. Every entry carries the hash, the reason, whether reconstruction is possible, the recipe and its cost, and where the frozen results live. A scientific conclusion must never depend on a file still happening to exist at some path.",
  "totals": {
   "_owner": "the active-tombstone accounting. Derive counts and bytes from here, not by summing the list and hoping the caller remembered to skip withdrawals.",
-  "tombstones_total": 211,
-  "active": 208,
-  "active_retired_bytes": 1018619007761,
-  "active_retired_human": "948.663 GiB",
+  "tombstones_total": 215,
+  "active": 212,
+  "active_retired_bytes": 1046881734830,
+  "active_retired_human": "974.985 GiB",
   "withdrawn": 3,
   "withdrawn_ids": [
    "devbox_20261201_sob1_depth_only_init_copy",
@@ -15106,6 +15106,305 @@
      "paths_left": [],
      "shared_oids_kept": [],
      "freed_bytes": 4007722928,
+     "error": null
+    }
+   }
+  },
+  {
+   "canonical_id": "relay_moi_option_a_faa_q8_final_269b8f184eef9820",
+   "historical_paths": [
+    "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/config.json",
+    "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/generation_config.json",
+    "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/model.safetensors",
+    "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/run_completion.json"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820",
+   "retention_tier": "REDUNDANT_REMOTE_COPY",
+   "experiment": "ffn_attention_allocation",
+   "scientific_role": "FAA Q8 final (faa_ffn4480_q8-s20260726; fp32): the relay COPY; the dev box keeps the copy",
+   "weights_sha256": "269b8f184eef98203184cafd06bebea54d49fed6196bf99ffc29aef873d81dd8",
+   "config_sha256": "c88cd3029521c9b881d75f5e6156655beac36e24098495e6c735146a8afa2ffa",
+   "architecture": null,
+   "size_bytes": 8021130566,
+   "size_human": "7.470 GiB",
+   "n_files": 4,
+   "members": [
+    {
+     "path": "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/config.json",
+     "sha256": "c88cd3029521c9b881d75f5e6156655beac36e24098495e6c735146a8afa2ffa"
+    },
+    {
+     "path": "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/generation_config.json",
+     "sha256": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0"
+    },
+    {
+     "path": "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/model.safetensors",
+     "sha256": "269b8f184eef98203184cafd06bebea54d49fed6196bf99ffc29aef873d81dd8"
+    },
+    {
+     "path": "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/run_completion.json",
+     "sha256": "472577653075204bb366d983f280e00bd29e1439169f60cca20ae8c29ed6cd3f"
+    }
+   ],
+   "deletion_criterion": "byte_identical_duplicate",
+   "deletion_criterion_meaning": "byte-identical to a copy that survives",
+   "same_hash_copies": [
+    {
+     "location": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn4480_q8-s20260726/final/269b8f184eef9820",
+     "kind": "local",
+     "verified": "every file re-hashed to the sealed record just before the removal"
+    }
+   ],
+   "canonical_surviving_evidence": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn4480_q8-s20260726/final/269b8f184eef9820",
+   "frozen_results_location": "logs/stages/stage-1/ffn_attention_allocation/results",
+   "reason_physical_weights_deleted": "relocation to the dev box (MOI storage option A, maintainer brief 2026-12-28): the object is kept on the dev box, verified file by file and structurally, and registered; the relay copy is redundant and its room is the moi_train pair session's save-point rotation",
+   "maintainer_decision": "maintainer brief 2026-12-28 (UTC), the moi_train authorization: 「同意将以下四个对象经核验迁到开发机，保留全部模型权重字节，只改变存放位置：1. FAA Q8 final；2. FAA Q8 未训练初始化；3. FAA Q24 final；4. Q24＋MOS seed 1 final。执行顺序沿用已验证的迁移流程：下载完整文件 → 逐文件重新哈希及结构核验 → 更新留存位置并写迁移记录 → 写 tombstone → 删除对应 relay 副本 → 复查副本确实不存在和实际释放空间。」",
+   "tombstone_written_utc": "2026-12-28T13:51:18Z",
+   "deleted_utc": "2026-12-28T13:51:58Z",
+   "deletion": {
+    "status": "DELETED",
+    "attempts": [
+     {
+      "utc": "2026-12-28T13:51:58Z",
+      "verified_absent": true,
+      "relay_paths_present_after": 0,
+      "error": null
+     }
+    ],
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/config.json",
+      "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/generation_config.json",
+      "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/model.safetensors",
+      "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/record.json",
+      "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/run_completion.json"
+     ],
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 8021125576,
+     "error": null
+    }
+   }
+  },
+  {
+   "canonical_id": "relay_moi_option_a_faa_q8_init_b1476de574432a85",
+   "historical_paths": [
+    "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b/init/config.json",
+    "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b/init/model.safetensors"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b",
+   "retention_tier": "REDUNDANT_REMOTE_COPY",
+   "experiment": "ffn_attention_allocation",
+   "scientific_role": "FAA Q8 untrained init (faa_ffn4480_q8; bf16): the relay COPY; the dev box keeps the copy",
+   "weights_sha256": "b1476de574432a85ba63c197fd147a09f0e72f972841718ab6374b03c20860b0",
+   "config_sha256": "7ffb523fca1b7d77e399a6c8352b9bae8f5644a95354327fbed561d471d03960",
+   "architecture": null,
+   "size_bytes": 4010587489,
+   "size_human": "3.735 GiB",
+   "n_files": 2,
+   "members": [
+    {
+     "path": "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b/init/config.json",
+     "sha256": "7ffb523fca1b7d77e399a6c8352b9bae8f5644a95354327fbed561d471d03960"
+    },
+    {
+     "path": "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b/init/model.safetensors",
+     "sha256": "b1476de574432a85ba63c197fd147a09f0e72f972841718ab6374b03c20860b0"
+    }
+   ],
+   "deletion_criterion": "byte_identical_duplicate",
+   "deletion_criterion_meaning": "byte-identical to a copy that survives",
+   "same_hash_copies": [
+    {
+     "location": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b",
+     "kind": "local",
+     "verified": "every file re-hashed to the sealed record just before the removal"
+    }
+   ],
+   "canonical_surviving_evidence": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b",
+   "frozen_results_location": "logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn4480_q8/init_record.json",
+   "reason_physical_weights_deleted": "relocation to the dev box (MOI storage option A, maintainer brief 2026-12-28): the object is kept on the dev box, verified file by file and structurally, and registered; the relay copy is redundant and its room is the moi_train pair session's save-point rotation",
+   "maintainer_decision": "maintainer brief 2026-12-28 (UTC), the moi_train authorization: 「同意将以下四个对象经核验迁到开发机，保留全部模型权重字节，只改变存放位置：1. FAA Q8 final；2. FAA Q8 未训练初始化；3. FAA Q24 final；4. Q24＋MOS seed 1 final。执行顺序沿用已验证的迁移流程：下载完整文件 → 逐文件重新哈希及结构核验 → 更新留存位置并写迁移记录 → 写 tombstone → 删除对应 relay 副本 → 复查副本确实不存在和实际释放空间。」",
+   "tombstone_written_utc": "2026-12-28T13:52:15Z",
+   "deleted_utc": "2026-12-28T13:52:36Z",
+   "deletion": {
+    "status": "DELETED",
+    "attempts": [
+     {
+      "utc": "2026-12-28T13:52:36Z",
+      "verified_absent": true,
+      "relay_paths_present_after": 0,
+      "error": null
+     }
+    ],
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b/init/config.json",
+      "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b/init/model.safetensors"
+     ],
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 4010585896,
+     "error": null
+    }
+   }
+  },
+  {
+   "canonical_id": "relay_moi_option_a_faa_q24_final_8ff9cf7d2653f992",
+   "historical_paths": [
+    "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/config.json",
+    "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/generation_config.json",
+    "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/model.safetensors",
+    "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/run_completion.json"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992",
+   "retention_tier": "REDUNDANT_REMOTE_COPY",
+   "experiment": "ffn_attention_allocation",
+   "scientific_role": "FAA Q24 final (faa_ffn3200_q24-s20260726; fp32): the relay COPY; the dev box keeps the copy",
+   "weights_sha256": "8ff9cf7d2653f9928336c515ab0fb2448c02fa3f098360b5cd97c92391fa0de7",
+   "config_sha256": "972a2a55ddda216bd8ba50aace5a81723dcc1ee265580cb9fc1125aa368314a2",
+   "architecture": null,
+   "size_bytes": 8115502408,
+   "size_human": "7.558 GiB",
+   "n_files": 4,
+   "members": [
+    {
+     "path": "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/config.json",
+     "sha256": "972a2a55ddda216bd8ba50aace5a81723dcc1ee265580cb9fc1125aa368314a2"
+    },
+    {
+     "path": "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/generation_config.json",
+     "sha256": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0"
+    },
+    {
+     "path": "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/model.safetensors",
+     "sha256": "8ff9cf7d2653f9928336c515ab0fb2448c02fa3f098360b5cd97c92391fa0de7"
+    },
+    {
+     "path": "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/run_completion.json",
+     "sha256": "c36200a3bc6c92b99ea307d67e220ba7e1b487bbb754e482f9d54baf67f650f0"
+    }
+   ],
+   "deletion_criterion": "byte_identical_duplicate",
+   "deletion_criterion_meaning": "byte-identical to a copy that survives",
+   "same_hash_copies": [
+    {
+     "location": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992",
+     "kind": "local",
+     "verified": "every file re-hashed to the sealed record just before the removal"
+    }
+   ],
+   "canonical_surviving_evidence": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992",
+   "frozen_results_location": "logs/stages/stage-1/ffn_attention_allocation/results",
+   "reason_physical_weights_deleted": "relocation to the dev box (MOI storage option A, maintainer brief 2026-12-28): the object is kept on the dev box, verified file by file and structurally, and registered; the relay copy is redundant and its room is the moi_train pair session's save-point rotation",
+   "maintainer_decision": "maintainer brief 2026-12-28 (UTC), the moi_train authorization: 「同意将以下四个对象经核验迁到开发机，保留全部模型权重字节，只改变存放位置：1. FAA Q8 final；2. FAA Q8 未训练初始化；3. FAA Q24 final；4. Q24＋MOS seed 1 final。执行顺序沿用已验证的迁移流程：下载完整文件 → 逐文件重新哈希及结构核验 → 更新留存位置并写迁移记录 → 写 tombstone → 删除对应 relay 副本 → 复查副本确实不存在和实际释放空间。」",
+   "tombstone_written_utc": "2026-12-28T13:53:12Z",
+   "deleted_utc": "2026-12-28T13:53:36Z",
+   "deletion": {
+    "status": "DELETED",
+    "attempts": [
+     {
+      "utc": "2026-12-28T13:53:36Z",
+      "verified_absent": true,
+      "relay_paths_present_after": 0,
+      "error": null
+     }
+    ],
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/config.json",
+      "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/generation_config.json",
+      "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/model.safetensors",
+      "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/record.json",
+      "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/run_completion.json"
+     ],
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 8115497416,
+     "error": null
+    }
+   }
+  },
+  {
+   "canonical_id": "relay_moi_option_a_mos_s1_final_e4175b18af54157b",
+   "historical_paths": [
+    "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/config.json",
+    "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/generation_config.json",
+    "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/model.safetensors",
+    "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/run_completion.json"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b",
+   "retention_tier": "REDUNDANT_REMOTE_COPY",
+   "experiment": "module_output_supervision",
+   "scientific_role": "Q24 + MOS seed-20260726 final (mos_q24-s20260726; fp32): the relay COPY; the dev box keeps the copy",
+   "weights_sha256": "e4175b18af54157b75617fcbe4cbe246412fb75d02008969863969089fd52acc",
+   "config_sha256": "972a2a55ddda216bd8ba50aace5a81723dcc1ee265580cb9fc1125aa368314a2",
+   "architecture": null,
+   "size_bytes": 8115506606,
+   "size_human": "7.558 GiB",
+   "n_files": 4,
+   "members": [
+    {
+     "path": "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/config.json",
+     "sha256": "972a2a55ddda216bd8ba50aace5a81723dcc1ee265580cb9fc1125aa368314a2"
+    },
+    {
+     "path": "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/generation_config.json",
+     "sha256": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0"
+    },
+    {
+     "path": "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/model.safetensors",
+     "sha256": "e4175b18af54157b75617fcbe4cbe246412fb75d02008969863969089fd52acc"
+    },
+    {
+     "path": "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/run_completion.json",
+     "sha256": "e59f6205c323eb7d663035ee2ea7921fcfa2fb41512c3f0fc1b7112cfa47367e"
+    }
+   ],
+   "deletion_criterion": "byte_identical_duplicate",
+   "deletion_criterion_meaning": "byte-identical to a copy that survives",
+   "same_hash_copies": [
+    {
+     "location": "/home/ecs-user/aad-artifacts/stage1_module_output_supervision/mos_q24-s20260726/final/e4175b18af54157b",
+     "kind": "local",
+     "verified": "every file re-hashed to the sealed record just before the removal"
+    }
+   ],
+   "canonical_surviving_evidence": "/home/ecs-user/aad-artifacts/stage1_module_output_supervision/mos_q24-s20260726/final/e4175b18af54157b",
+   "frozen_results_location": "logs/stages/stage-1/module_output_supervision/results/mos_analysis.json",
+   "reason_physical_weights_deleted": "relocation to the dev box (MOI storage option A, maintainer brief 2026-12-28): the object is kept on the dev box, verified file by file and structurally, and registered; the relay copy is redundant and its room is the moi_train pair session's save-point rotation",
+   "maintainer_decision": "maintainer brief 2026-12-28 (UTC), the moi_train authorization: 「同意将以下四个对象经核验迁到开发机，保留全部模型权重字节，只改变存放位置：1. FAA Q8 final；2. FAA Q8 未训练初始化；3. FAA Q24 final；4. Q24＋MOS seed 1 final。执行顺序沿用已验证的迁移流程：下载完整文件 → 逐文件重新哈希及结构核验 → 更新留存位置并写迁移记录 → 写 tombstone → 删除对应 relay 副本 → 复查副本确实不存在和实际释放空间。」",
+   "tombstone_written_utc": "2026-12-28T13:54:11Z",
+   "deleted_utc": "2026-12-28T13:54:51Z",
+   "deletion": {
+    "status": "DELETED",
+    "attempts": [
+     {
+      "utc": "2026-12-28T13:54:51Z",
+      "verified_absent": true,
+      "relay_paths_present_after": 0,
+      "error": null
+     }
+    ],
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/config.json",
+      "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/generation_config.json",
+      "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/model.safetensors",
+      "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/record.json",
+      "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/run_completion.json"
+     ],
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 8115497416,
      "error": null
     }
    }

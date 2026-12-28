@@ -1,0 +1,473 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.relocation/v1",
+ "decision": "maintainer brief 2026-12-28 (UTC), the moi_train authorization: 「同意将以下四个对象经核验迁到开发机，保留全部模型权重字节，只改变存放位置：1. FAA Q8 final；2. FAA Q8 未训练初始化；3. FAA Q24 final；4. Q24＋MOS seed 1 final。执行顺序沿用已验证的迁移流程：下载完整文件 → 逐文件重新哈希及结构核验 → 更新留存位置并写迁移记录 → 写 tombstone → 删除对应 relay 副本 → 复查副本确实不存在和实际释放空间。」",
+ "procedure": "download -> full manifest and hashes -> location and retention registered -> migration record and tombstone -> relay copy deleted -> re-checked",
+ "objects": {
+  "faa_q8_final": {
+   "retention_transitions": [
+    {
+     "step": "fetch",
+     "path": "logs/stages/stage-1/ffn_attention_allocation/storage/finals_faa_ffn4480_q8.json",
+     "before_sha256": "16e28307db583a7b754845bd39cba80c293b9d93cf08e1afb839daf1b7ac988b",
+     "after_sha256": "1bc001d08dc2c0e5debff392fdeff4353eb5b5350b000b1c2bc58f148d4b7780",
+     "utc": "2026-12-28T13:25:21Z"
+    },
+    {
+     "step": "retire",
+     "path": "logs/stages/stage-1/ffn_attention_allocation/storage/finals_faa_ffn4480_q8.json",
+     "before_sha256": "1bc001d08dc2c0e5debff392fdeff4353eb5b5350b000b1c2bc58f148d4b7780",
+     "after_sha256": "74d650aead707c62757bae92fb79a4f536636cdb2a2d29d66d13c0c78c823f93",
+     "utc": "2026-12-28T13:51:58Z"
+    }
+   ],
+   "name": "FAA Q8 final (faa_ffn4480_q8-s20260726; fp32)",
+   "sealed": "logs/stages/stage-1/ffn_attention_allocation/runs/faa_train_20261223_170329/evidence/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final.json",
+   "prefix": "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820",
+   "files_sha256": {
+    "model.safetensors": "269b8f184eef98203184cafd06bebea54d49fed6196bf99ffc29aef873d81dd8",
+    "config.json": "c88cd3029521c9b881d75f5e6156655beac36e24098495e6c735146a8afa2ffa",
+    "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "run_completion.json": "472577653075204bb366d983f280e00bd29e1439169f60cca20ae8c29ed6cd3f"
+   },
+   "bytes": {
+    "model.safetensors": 8021125576,
+    "config.json": 1592,
+    "generation_config.json": 143,
+    "run_completion.json": 3255
+   },
+   "dest": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn4480_q8-s20260726/final/269b8f184eef9820",
+   "retention": "logs/stages/stage-1/ffn_attention_allocation/storage/finals_faa_ffn4480_q8.json",
+   "fetched": {
+    "utc": "2026-12-28T13:25:21Z",
+    "seconds": 585.0,
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-28T13:15:36Z"
+    },
+    "readable": {
+     "sha256_match": true,
+     "n_tensors": 398,
+     "n_elements": 2005270016,
+     "dtypes": [
+      "F32"
+     ],
+     "probe_tensor": "model.layers.0.self_attn.k_norm.weight",
+     "probe_finite": true,
+     "config": {
+      "model_type": "qwen3",
+      "num_hidden_layers": 36,
+      "hidden_size": 2560,
+      "torch_dtype": null
+     },
+     "utc": "2026-12-28T13:25:19Z",
+     "ok": true,
+     "structure": {
+      "model_class": "Qwen3ForCausalLM",
+      "model_type": "qwen3",
+      "tensors": 398,
+      "missing": [],
+      "unexpected": [],
+      "shape_mismatch": [],
+      "n_parameters": 2005270016,
+      "dtypes": [
+       "F32"
+      ],
+      "num_hidden_layers": 36,
+      "head_tied": true,
+      "expected": {
+       "n_parameters": 2005270016,
+       "dtype": "F32",
+       "num_hidden_layers": 36
+      },
+      "ok": true
+     }
+    }
+   },
+   "tombstone": {
+    "id": "relay_moi_option_a_faa_q8_final_269b8f184eef9820",
+    "written_utc": "2026-12-28T13:51:18Z"
+   },
+   "removal": {
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-28T13:51:18Z"
+    },
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/config.json",
+      "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/generation_config.json",
+      "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/model.safetensors",
+      "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/record.json",
+      "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/run_completion.json"
+     ],
+     "lfs_objects_deleted": 1,
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 8021125576,
+     "verified_absent": true,
+     "error": null
+    },
+    "recheck": {
+     "relay_paths_present_after": 0,
+     "local_sha256_match": true,
+     "utc": "2026-12-28T13:51:58Z"
+    }
+   }
+  },
+  "faa_q8_init": {
+   "retention_transitions": [
+    {
+     "step": "fetch",
+     "path": "logs/stages/stage-1/ffn_attention_allocation/storage/init_faa_ffn4480_q8.json",
+     "before_sha256": null,
+     "after_sha256": "2e2f2c1680034b74e075c64ee4d992d3048c4901facd53296f34f9dea2971e58",
+     "utc": "2026-12-28T13:30:27Z"
+    },
+    {
+     "step": "retire",
+     "path": "logs/stages/stage-1/ffn_attention_allocation/storage/init_faa_ffn4480_q8.json",
+     "before_sha256": "2e2f2c1680034b74e075c64ee4d992d3048c4901facd53296f34f9dea2971e58",
+     "after_sha256": "e7194354c7681ed8beaaa40d5a066866663d23d7c7d79a99ce2e1289c8037b5b",
+     "utc": "2026-12-28T13:52:36Z"
+    }
+   ],
+   "name": "FAA Q8 untrained init (faa_ffn4480_q8; bf16)",
+   "sealed": "logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn4480_q8/init_record.json",
+   "prefix": "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b",
+   "files_sha256": {
+    "init/model.safetensors": "b1476de574432a85ba63c197fd147a09f0e72f972841718ab6374b03c20860b0",
+    "init/config.json": "7ffb523fca1b7d77e399a6c8352b9bae8f5644a95354327fbed561d471d03960"
+   },
+   "bytes": {
+    "init/model.safetensors": 4010585896,
+    "init/config.json": 1593
+   },
+   "dest": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b",
+   "retention": "logs/stages/stage-1/ffn_attention_allocation/storage/init_faa_ffn4480_q8.json",
+   "fetched": {
+    "utc": "2026-12-28T13:30:27Z",
+    "seconds": 305.3,
+    "relay_check_before": {
+     "paths": 2,
+     "present": 2,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-28T13:25:21Z"
+    },
+    "readable": {
+     "sha256_match": true,
+     "n_tensors": 398,
+     "n_elements": 2005270016,
+     "dtypes": [
+      "BF16"
+     ],
+     "probe_tensor": "model.layers.0.self_attn.k_norm.weight",
+     "probe_finite": true,
+     "config": {
+      "model_type": "qwen3",
+      "num_hidden_layers": 36,
+      "hidden_size": 2560,
+      "torch_dtype": null
+     },
+     "utc": "2026-12-28T13:30:26Z",
+     "ok": true,
+     "structure": {
+      "model_class": "Qwen3ForCausalLM",
+      "model_type": "qwen3",
+      "tensors": 398,
+      "missing": [],
+      "unexpected": [],
+      "shape_mismatch": [],
+      "n_parameters": 2005270016,
+      "dtypes": [
+       "BF16"
+      ],
+      "num_hidden_layers": 36,
+      "head_tied": true,
+      "expected": {
+       "n_parameters": 2005270016,
+       "dtype": "BF16",
+       "num_hidden_layers": 36
+      },
+      "ok": true
+     }
+    }
+   },
+   "tombstone": {
+    "id": "relay_moi_option_a_faa_q8_init_b1476de574432a85",
+    "written_utc": "2026-12-28T13:52:15Z"
+   },
+   "removal": {
+    "relay_check_before": {
+     "paths": 2,
+     "present": 2,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-28T13:52:16Z"
+    },
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b/init/config.json",
+      "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b/init/model.safetensors"
+     ],
+     "lfs_objects_deleted": 1,
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 4010585896,
+     "verified_absent": true,
+     "error": null
+    },
+    "recheck": {
+     "relay_paths_present_after": 0,
+     "local_sha256_match": true,
+     "utc": "2026-12-28T13:52:36Z"
+    }
+   }
+  },
+  "faa_q24_final": {
+   "retention_transitions": [
+    {
+     "step": "fetch",
+     "path": "logs/stages/stage-1/ffn_attention_allocation/storage/finals_faa_ffn3200_q24.json",
+     "before_sha256": "258bb49e7bafc3323795ee6a06df9e810a807e8a822d2d90f9e5edeb16d28b00",
+     "after_sha256": "e00f96fb8e0b2f2049a7a1870fd29ba3efcf932050722ba5b2ed3f8a15ef0152",
+     "utc": "2026-12-28T13:40:27Z"
+    },
+    {
+     "step": "retire",
+     "path": "logs/stages/stage-1/ffn_attention_allocation/storage/finals_faa_ffn3200_q24.json",
+     "before_sha256": "e00f96fb8e0b2f2049a7a1870fd29ba3efcf932050722ba5b2ed3f8a15ef0152",
+     "after_sha256": "354783b27b3c4753b4df43cf70503f58d3b69d1ea37e1865ec7ed2a4d439c961",
+     "utc": "2026-12-28T13:53:36Z"
+    }
+   ],
+   "name": "FAA Q24 final (faa_ffn3200_q24-s20260726; fp32)",
+   "sealed": "logs/stages/stage-1/ffn_attention_allocation/runs/faa_train_20261223_170329/evidence/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final.json",
+   "prefix": "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992",
+   "files_sha256": {
+    "model.safetensors": "8ff9cf7d2653f9928336c515ab0fb2448c02fa3f098360b5cd97c92391fa0de7",
+    "config.json": "972a2a55ddda216bd8ba50aace5a81723dcc1ee265580cb9fc1125aa368314a2",
+    "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "run_completion.json": "c36200a3bc6c92b99ea307d67e220ba7e1b487bbb754e482f9d54baf67f650f0"
+   },
+   "bytes": {
+    "model.safetensors": 8115497416,
+    "config.json": 1593,
+    "generation_config.json": 143,
+    "run_completion.json": 3256
+   },
+   "dest": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992",
+   "retention": "logs/stages/stage-1/ffn_attention_allocation/storage/finals_faa_ffn3200_q24.json",
+   "fetched": {
+    "utc": "2026-12-28T13:40:27Z",
+    "seconds": 599.9,
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-28T13:30:27Z"
+    },
+    "readable": {
+     "sha256_match": true,
+     "n_tensors": 398,
+     "n_elements": 2028862976,
+     "dtypes": [
+      "F32"
+     ],
+     "probe_tensor": "model.layers.0.self_attn.k_norm.weight",
+     "probe_finite": true,
+     "config": {
+      "model_type": "qwen3",
+      "num_hidden_layers": 36,
+      "hidden_size": 2560,
+      "torch_dtype": null
+     },
+     "utc": "2026-12-28T13:40:27Z",
+     "ok": true,
+     "structure": {
+      "model_class": "Qwen3ForCausalLM",
+      "model_type": "qwen3",
+      "tensors": 398,
+      "missing": [],
+      "unexpected": [],
+      "shape_mismatch": [],
+      "n_parameters": 2028862976,
+      "dtypes": [
+       "F32"
+      ],
+      "num_hidden_layers": 36,
+      "head_tied": true,
+      "expected": {
+       "n_parameters": 2028862976,
+       "dtype": "F32",
+       "num_hidden_layers": 36
+      },
+      "ok": true
+     }
+    }
+   },
+   "tombstone": {
+    "id": "relay_moi_option_a_faa_q24_final_8ff9cf7d2653f992",
+    "written_utc": "2026-12-28T13:53:12Z"
+   },
+   "removal": {
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-28T13:53:12Z"
+    },
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/config.json",
+      "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/generation_config.json",
+      "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/model.safetensors",
+      "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/record.json",
+      "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/run_completion.json"
+     ],
+     "lfs_objects_deleted": 1,
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 8115497416,
+     "verified_absent": true,
+     "error": null
+    },
+    "recheck": {
+     "relay_paths_present_after": 0,
+     "local_sha256_match": true,
+     "utc": "2026-12-28T13:53:36Z"
+    }
+   }
+  },
+  "mos_s1_final": {
+   "retention_transitions": [
+    {
+     "step": "fetch",
+     "path": "logs/stages/stage-1/module_output_supervision/storage/finals_mos_q24.json",
+     "before_sha256": "fa74c73c8aa31a20bc9d5fd1170db220f44096610fd5a991698f1fdf3eb59dcc",
+     "after_sha256": "97f9f7033841708123d8c2e5160e7ba39f3d7444015cee041213e276b8bf5e10",
+     "utc": "2026-12-28T13:50:22Z"
+    },
+    {
+     "step": "retire",
+     "path": "logs/stages/stage-1/module_output_supervision/storage/finals_mos_q24.json",
+     "before_sha256": "97f9f7033841708123d8c2e5160e7ba39f3d7444015cee041213e276b8bf5e10",
+     "after_sha256": "a70e45e811ea3e5c51241e1f90b4f61a5778e14480b150074acfc294991a12b6",
+     "utc": "2026-12-28T13:54:51Z"
+    }
+   ],
+   "name": "Q24 + MOS seed-20260726 final (mos_q24-s20260726; fp32)",
+   "sealed": "logs/stages/stage-1/module_output_supervision/runs/mos_train_20261226_185111/evidence/mos_q24-s20260726/final.json",
+   "prefix": "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b",
+   "files_sha256": {
+    "model.safetensors": "e4175b18af54157b75617fcbe4cbe246412fb75d02008969863969089fd52acc",
+    "config.json": "972a2a55ddda216bd8ba50aace5a81723dcc1ee265580cb9fc1125aa368314a2",
+    "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "run_completion.json": "e59f6205c323eb7d663035ee2ea7921fcfa2fb41512c3f0fc1b7112cfa47367e"
+   },
+   "bytes": {
+    "model.safetensors": 8115497416,
+    "config.json": 1593,
+    "generation_config.json": 143,
+    "run_completion.json": 7454
+   },
+   "dest": "/home/ecs-user/aad-artifacts/stage1_module_output_supervision/mos_q24-s20260726/final/e4175b18af54157b",
+   "retention": "logs/stages/stage-1/module_output_supervision/storage/finals_mos_q24.json",
+   "fetched": {
+    "utc": "2026-12-28T13:50:22Z",
+    "seconds": 594.9,
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-28T13:40:27Z"
+    },
+    "readable": {
+     "sha256_match": true,
+     "n_tensors": 398,
+     "n_elements": 2028862976,
+     "dtypes": [
+      "F32"
+     ],
+     "probe_tensor": "model.layers.0.self_attn.k_norm.weight",
+     "probe_finite": true,
+     "config": {
+      "model_type": "qwen3",
+      "num_hidden_layers": 36,
+      "hidden_size": 2560,
+      "torch_dtype": null
+     },
+     "utc": "2026-12-28T13:50:22Z",
+     "ok": true,
+     "structure": {
+      "model_class": "Qwen3ForCausalLM",
+      "model_type": "qwen3",
+      "tensors": 398,
+      "missing": [],
+      "unexpected": [],
+      "shape_mismatch": [],
+      "n_parameters": 2028862976,
+      "dtypes": [
+       "F32"
+      ],
+      "num_hidden_layers": 36,
+      "head_tied": true,
+      "expected": {
+       "n_parameters": 2028862976,
+       "dtype": "F32",
+       "num_hidden_layers": 36
+      },
+      "ok": true
+     }
+    }
+   },
+   "tombstone": {
+    "id": "relay_moi_option_a_mos_s1_final_e4175b18af54157b",
+    "written_utc": "2026-12-28T13:54:11Z"
+   },
+   "removal": {
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-28T13:54:12Z"
+    },
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/config.json",
+      "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/generation_config.json",
+      "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/model.safetensors",
+      "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/record.json",
+      "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/run_completion.json"
+     ],
+     "lfs_objects_deleted": 1,
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 8115497416,
+     "verified_absent": true,
+     "error": null
+    },
+    "recheck": {
+     "relay_paths_present_after": 0,
+     "local_sha256_match": true,
+     "utc": "2026-12-28T13:54:51Z"
+    }
+   }
+  }
+ },
+ "updated_utc": "2026-12-28T13:54:51Z"
+}

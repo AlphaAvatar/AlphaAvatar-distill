@@ -228,3 +228,26 @@
      whole post-residual hidden state vs the pre-residual attention / FFN outputs: different vectors, denominators and
      gradients -- 2.5 and 0.019 are not comparable as numbers. Q24 seed 2 keeps 3.8; the hybrid is calibrated once.
 - Report: PREPARATION.md section R.3 (rewritten). moi_train, money and storage still await the maintainer.
+
+## 2026-12-28 (UTC) — moi_train authorized; storage option A executed (26.322 GiB freed, every byte kept); the pair re-quoted
+
+- Context: the maintainer's brief of 2026-12-28 (after the top-up): the diagnostic supplement accepted; moi_train
+  authorized: expected $50.21 (the pre-issue quote decides), per-session and cumulative cap $63.5329 over every
+  attempt, reserve $1.00, project cap $1,585 -> $1,635, one pod with two secure L40S (one independent trainer each,
+  released by the barrier; not DDP) at most $2.22/h, a single-arm continuation at most $1.11/h and 150 GB, 200 GB for
+  the pair, any datacenter with stock, no network volume. Storage option A authorized. The prep's and closed kinds'
+  remainders do not move into moi_train.
+- Verified read-only (13:12:44Z): balance $66.2522 (+$50.00), committed $1,568.7801, no pod, no volume.
+- Wording revisions ($0): the lower bound is derived from the old MOS session's sealed teacher energies (not a
+  measurement of the hybrid's absolute error; the sessions' teacher outputs not bit-compared); the memory and step
+  times come from the lambda = 1.0 engineering cases on throwaway copies (the lambda 0.019 trajectory and the whole-run
+  peak not measured); 1.0604 is the two engineering cases' median step ratio.
+- Option A (`relocate.py`, the verified tool with this round's decision, record `storage/relocation_option_a.json`,
+  tombstone prefix `relay_moi_option_a_*` and reason, bound at 80a454b8): FAA Q8 final, FAA Q8 init (weights and
+  config; its 1 MB mapping file stays at the prefix), FAA Q24 final and Q24 + MOS seed 1 final downloaded in full,
+  every file re-hashed, the safetensors read back and the structure checked (2,005,270,016 / 2,028,862,976
+  parameters, 36 layers, F32 finals, BF16 init); retention records moved to the dev box; tombstones first; each
+  relay copy removed (one LFS object each, none shared), confirmed absent, the local copy re-hashed after: 26.322 GiB
+  freed exactly as computed. Live 13:55:52Z: relay 61.42 GiB free (26.09 used), dev box 30.68 GiB free.
+- Re-quote (live 13:56:56Z): moi_train expected $50.21 (1,340.5 pod-minutes, the faster arm idle 101.3 min, $1.87),
+  cap $63.5329; the relay fits the pair's 60.26 GiB (slack 1.16 GiB); container disk 191.1 of 200 GB.
