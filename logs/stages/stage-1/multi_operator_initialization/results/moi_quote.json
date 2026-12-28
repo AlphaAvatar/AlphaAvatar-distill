@@ -1,6 +1,6 @@
 {
  "schema": "aadistill.stage1.multi_operator_initialization.quote/v1",
- "computed_utc": "2026-12-28T13:56:56Z",
+ "computed_utc": "2026-12-28T13:59:21Z",
  "price_bound_usd_per_hour": 1.11,
  "prep": {
   "kind": "moi_prep",
@@ -339,7 +339,7 @@
   },
   "rule": "each request's cap (the launcher's all-in at its driver-minute bound) + the $1.00 teardown reserve; a prep that owes nothing on a GPU needs nothing (a completed session's cost is in committed); the closed mos_train kind's remainder funds nothing",
   "live": {
-   "fetched_utc": "2026-12-28T13:56:06+00:00",
+   "fetched_utc": "2026-12-28T13:58:37+00:00",
    "provider_billed_usd": 1568.7473,
    "committed_usd": 1568.7801,
    "project_cap_usd": 1585.0,
@@ -399,7 +399,7 @@
    "live": {
     "headroom_gib": 61.422,
     "used_gib": 26.091,
-    "utc": "2026-12-28T13:56:54Z",
+    "utc": "2026-12-28T13:59:19Z",
     "prep_fits": true,
     "pair_fits_after_prep": true
    }
@@ -675,7 +675,7 @@
           "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/model.safetensors",
           "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/run_completion.json"
          ],
-         "utc": "2026-12-28T13:56:54Z"
+         "utc": "2026-12-28T13:59:20Z"
         }
        },
        {
@@ -696,7 +696,7 @@
           "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b/init/config.json",
           "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b/init/model.safetensors"
          ],
-         "utc": "2026-12-28T13:56:55Z"
+         "utc": "2026-12-28T13:59:20Z"
         }
        },
        {
@@ -721,7 +721,7 @@
           "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/model.safetensors",
           "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/run_completion.json"
          ],
-         "utc": "2026-12-28T13:56:55Z"
+         "utc": "2026-12-28T13:59:20Z"
         }
        },
        {
@@ -746,7 +746,7 @@
           "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/model.safetensors",
           "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/run_completion.json"
          ],
-         "utc": "2026-12-28T13:56:55Z"
+         "utc": "2026-12-28T13:59:20Z"
         }
        }
       ],
@@ -755,7 +755,7 @@
       "reserve_gib": 3.5,
       "free_after_gib": 30.68,
       "fits": true,
-      "utc": "2026-12-28T13:56:55Z",
+      "utc": "2026-12-28T13:59:20Z",
       "ok": false,
       "tool": "scripts/maintenance/consolidation/relocate_dms_option_a.py :: plan (its dry run)",
       "not_done": "--fetch / --retire never run here; each object's own decision names it before either runs"
@@ -830,7 +830,7 @@
           "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/model.safetensors",
           "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/run_completion.json"
          ],
-         "utc": "2026-12-28T13:56:55Z"
+         "utc": "2026-12-28T13:59:21Z"
         }
        },
        {
@@ -855,7 +855,7 @@
           "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/model.safetensors",
           "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/run_completion.json"
          ],
-         "utc": "2026-12-28T13:56:56Z"
+         "utc": "2026-12-28T13:59:21Z"
         }
        }
       ],
@@ -864,7 +864,7 @@
       "reserve_gib": 3.5,
       "free_after_gib": 30.68,
       "fits": true,
-      "utc": "2026-12-28T13:56:56Z",
+      "utc": "2026-12-28T13:59:21Z",
       "ok": false,
       "tool": "scripts/maintenance/consolidation/relocate_dms_option_a.py :: plan (its dry run)",
       "not_done": "--fetch / --retire never run here; each object's own decision names it before either runs"
@@ -910,7 +910,7 @@
   "dev_box": {
    "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
    "free_gib": 30.68,
-   "utc": "2026-12-28T13:56:54Z",
+   "utc": "2026-12-28T13:59:19Z",
    "note": "the filesystem is shared with another project; its use moves without this project"
   }
  },

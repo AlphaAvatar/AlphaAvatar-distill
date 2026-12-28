@@ -873,7 +873,10 @@ def proposals(q: dict, root: Path = C.REPO) -> dict:
                        "terms": pr, "funding": {k: f.get(k) for k in ("prep_need_usd", "prep_fits_cap",
                                                                       "prep_fits_balance", "prep_kind", "live")}}
     out[tr["kind"]] = {**base, "kind": tr["kind"], "gpu_count_max": 2,
-                       "project_cumulative_cap_usd": f.get("project_cap_needed_usd") or cap_now,
+                       #: the CURRENT project cap (a grant that raises it records this as project_cap_before_usd, the
+                       #: link `derive_budget.latest_project_cap` orders a day's caps by); the cap the request needs apart
+                       "project_cumulative_cap_usd": cap_now,
+                       "project_cap_needed_usd": f.get("project_cap_needed_usd"),
                        "scope": "ONE pair session: the hybrid (GPU 0) and Q24 + MOS seed 20260801 (GPU 1) on one pod, "
                                 "one independent single-GPU trainer each, released together; each final durable and "
                                 "evaluated in both modes on its own GPU; a later attempt of an arm that is not done runs "

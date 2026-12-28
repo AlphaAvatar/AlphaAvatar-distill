@@ -2,7 +2,7 @@
  "schema": "aadistill.dmr1.proposal/v1",
  "study": "MOI",
  "status": "granted",
- "recorded_utc": "2026-12-28T13:56:56Z",
+ "recorded_utc": "2026-12-28T13:59:21Z",
  "gpus": {
   "NVIDIA L40S": 1.11
  },
@@ -12,6 +12,7 @@
  "kind": "moi_train",
  "gpu_count_max": 2,
  "project_cumulative_cap_usd": 1635.0,
+ "project_cap_needed_usd": 1634.0,
  "scope": "ONE pair session: the hybrid (GPU 0) and Q24 + MOS seed 20260801 (GPU 1) on one pod, one independent single-GPU trainer each, released together; each final durable and evaluated in both modes on its own GPU; a later attempt of an arm that is not done runs it alone (--arm), failure recovery only",
  "ceiling_usd": 63.5329,
  "per_session_hard_cap_usd": 63.5329,
@@ -362,7 +363,7 @@
    "live": {
     "headroom_gib": 61.422,
     "used_gib": 26.091,
-    "utc": "2026-12-28T13:56:54Z",
+    "utc": "2026-12-28T13:59:19Z",
     "prep_fits": true,
     "pair_fits_after_prep": true
    }
@@ -638,7 +639,7 @@
           "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/model.safetensors",
           "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/run_completion.json"
          ],
-         "utc": "2026-12-28T13:56:54Z"
+         "utc": "2026-12-28T13:59:20Z"
         }
        },
        {
@@ -659,7 +660,7 @@
           "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b/init/config.json",
           "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b/init/model.safetensors"
          ],
-         "utc": "2026-12-28T13:56:55Z"
+         "utc": "2026-12-28T13:59:20Z"
         }
        },
        {
@@ -684,7 +685,7 @@
           "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/model.safetensors",
           "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/run_completion.json"
          ],
-         "utc": "2026-12-28T13:56:55Z"
+         "utc": "2026-12-28T13:59:20Z"
         }
        },
        {
@@ -709,7 +710,7 @@
           "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/model.safetensors",
           "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/run_completion.json"
          ],
-         "utc": "2026-12-28T13:56:55Z"
+         "utc": "2026-12-28T13:59:20Z"
         }
        }
       ],
@@ -718,7 +719,7 @@
       "reserve_gib": 3.5,
       "free_after_gib": 30.68,
       "fits": true,
-      "utc": "2026-12-28T13:56:55Z",
+      "utc": "2026-12-28T13:59:20Z",
       "ok": false,
       "tool": "scripts/maintenance/consolidation/relocate_dms_option_a.py :: plan (its dry run)",
       "not_done": "--fetch / --retire never run here; each object's own decision names it before either runs"
@@ -793,7 +794,7 @@
           "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/model.safetensors",
           "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/run_completion.json"
          ],
-         "utc": "2026-12-28T13:56:55Z"
+         "utc": "2026-12-28T13:59:21Z"
         }
        },
        {
@@ -818,7 +819,7 @@
           "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/model.safetensors",
           "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726/final/e4175b18af54157b/run_completion.json"
          ],
-         "utc": "2026-12-28T13:56:56Z"
+         "utc": "2026-12-28T13:59:21Z"
         }
        }
       ],
@@ -827,7 +828,7 @@
       "reserve_gib": 3.5,
       "free_after_gib": 30.68,
       "fits": true,
-      "utc": "2026-12-28T13:56:56Z",
+      "utc": "2026-12-28T13:59:21Z",
       "ok": false,
       "tool": "scripts/maintenance/consolidation/relocate_dms_option_a.py :: plan (its dry run)",
       "not_done": "--fetch / --retire never run here; each object's own decision names it before either runs"
@@ -873,7 +874,7 @@
   "dev_box": {
    "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
    "free_gib": 30.68,
-   "utc": "2026-12-28T13:56:54Z",
+   "utc": "2026-12-28T13:59:19Z",
    "note": "the filesystem is shared with another project; its use moves without this project"
   }
  },
@@ -885,7 +886,7 @@
   "project_cap_needed_usd": 1634.0,
   "expected_both_usd": 50.21,
   "live": {
-   "fetched_utc": "2026-12-28T13:56:06+00:00",
+   "fetched_utc": "2026-12-28T13:58:37+00:00",
    "provider_billed_usd": 1568.7473,
    "committed_usd": 1568.7801,
    "project_cap_usd": 1585.0,
@@ -895,13 +896,13 @@
    "account_volumes": []
   }
  },
- "project_cap_before_usd": 1634.0,
+ "project_cap_before_usd": 1585.0,
  "authorizes": "MOI's phase only (scope): its session kinds ['moi_train'], inside ceiling_usd cumulatively, per_session_hard_cap_usd per session and the project cap; one-use artifacts from `issue`; no other study and no follow-up",
  "granted_utc": "2026-12-28",
  "proposal": {
   "path": "logs/stages/stage-1/multi_operator_initialization/plans/proposal_moi_train.json",
-  "sha256": "7d34b0b2d935899d955c5aa31ac01de4b756af3a5984fa6b3f527abfaff37921"
+  "sha256": "312ff5d456887e97f9c01557273d0afb56cab612148678fab1525e19de5fae5a"
  },
  "study_identity_sha256": "9cfa01a8b205af4b5692bd341dacc23b0023921a68c8a279ce42e4718fd16ae4",
- "granted_at_commit": "392bca905949eb1647471204a0f54c870fd84af1"
+ "granted_at_commit": "9106909c3397a8a79f208e62955429632eadc450"
 }
